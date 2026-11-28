@@ -108,9 +108,17 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
 ### Framing: Nachverfolgung, not a blame counter
 
 The monitor shows what became of the input: changes made after the
-Begutachtung as prominently as standstill. No rankings by
-outcome, no accusation badges, and no figure presented as the effect of a
-Stellungnahme. This binds UI and copy.
+Begutachtung as prominently as standstill.
+
+It shows where responsibility lies, for what is done well as for what is
+not, as far as the data carries it. It does so by counting against a
+yardstick an official body set and by naming the body the source holds
+responsible, never by a verdict or a demand of its own. A mark states a
+fact in the yardstick's own words.
+
+No rankings by outcome, no sum of points, no accusation badges, and no
+figure presented as the effect of a Stellungnahme. This binds UI and copy.
+Rules in full: `docs/decisions/framing.md`.
 
 ### Accessibility and design
 

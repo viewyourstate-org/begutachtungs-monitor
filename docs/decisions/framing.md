@@ -28,12 +28,67 @@ and copy everywhere. What an entry holds, and the other areas:
 - **Rankings order objects, never actors.** The framing rule binds tone,
   completeness and conclusion; it does not forbid saying who issued a draft.
   Ruled out are a figure that counts only failures, a ranking that invites
-  „the worst", and a conclusion the data does not carry.
+  „the worst", and a conclusion the data does not carry. A table may group
+  counts by the body responsible (27.11.2026, „The monitor shows where
+  responsibility lies", below): it is ordered by name and is no ranking.
 - **No change figure is read as the effect of a Stellungnahme.** The ME→RV
   change rate (~98 %) separates nothing. Where the Regierungsvorlage was
   tabled on or before the Frist, the page says so under „Eingebracht":
   temporal, not causal (§12.38; `tabledBeforeFristEnd` in
   `app/utils/outcomes.ts`).
+- **The monitor shows where responsibility lies, for what is done well as
+  for what is not, as far as the data carries it** (27.11.2026, maintainer's
+  decision). It does so by its own counting and in the words of official
+  bodies, never by a demand or a verdict of its own: a figure or a mark set
+  against an official yardstick (next rule), and the position of an official
+  body that asked for a better rule, quoted with its source (the Nationalrat,
+  the Rechnungshof, GRECO). „Müsste" is theirs to say; the conclusion stays
+  with the reader. Three things bound it. A fact is attributed to the body
+  the source names as responsible for that step, the ministry that sent a
+  draft for its Frist and its Erläuterungen, and to nobody by guess. The
+  side that was kept stands as plainly as the side that was not. Why
+  something happened is not in the data and is not said. Ministries first:
+  the party axis stays rejected („Rejected alternatives") until the
+  maintainer decides otherwise.
+- **A figure or a mark may be set against a yardstick only if an official
+  body set it** (27.11.2026, maintainer's decision): a law or an ordinance
+  (the six-week Frist of § 9 Abs. 3 WFA-Grundsatz-Verordnung), a resolution
+  of a parliament (the Nationalrat's Entschließung of 2017 on what a
+  Regierungsvorlage says about the Begutachtung), a circular of the
+  administration, a minimum Frist in a Land's constitution, or a
+  recommendation addressed to Austria by a body it belongs to. Counting Soll
+  and Ist is Nachverfolgung; a yardstick of our own would be a verdict. The
+  yardstick stands at the figure with its source, read at the source and not
+  taken from a memo; both sides are counted, kept and not kept, with the
+  denominator and the named remainder; the wording states the fact in the
+  yardstick's own terms („unter dem Regelfall von sechs Wochen"), never a
+  verdict („zu kurz", „ignoriert"), and takes no colour or symbol of alarm.
+  Three places, each with its own limit:
+  **at a draft**, a mark may stand on every draft it is true of: that it
+  would stand on most is the finding, not a reason for silence. A mark that
+  claims an absence („the Vorlage does not say what it took up") names what
+  was searched and that nothing was found, unless the document was read by
+  hand. **For a Gesetzgebungsperiode**, one figure with both sides on a page
+  of figures, never a headline or a homepage tile („Rejected alternatives").
+  **By the body responsible**, a table with one row per ministry, ordered by
+  name, each cell a count „n von N" with N in the row, each row leading to
+  that ministry's drafts. No total across the columns, no points and no order
+  by outcome: thresholds and weights would be a yardstick of our own, and an
+  order would claim more than a handful of drafts per ministry carries.
+- **The conditions for taking part may be shown; what taking part achieved
+  may not** (27.11.2026, maintainer's decision). A condition is a fact of
+  the procedure: whether there was a Begutachtung („ohne Begutachtung",
+  never „umgangen": there is no duty), how long the Frist was, whether the
+  Vorlage was tabled before the Frist ended, whether the Vorlage says what
+  it took up. Each stands as a plain fact or against its official yardstick.
+  What a Stellungnahme achieved is not in the data: statements may have
+  agreed with the draft, a change may have come later in Parliament, and
+  nearly every draft changes with or without them. A draft that went on
+  unchanged is an outcome, shown in its comparison like a changed one, and
+  is not counted among the conditions: beside a count of statements it
+  would read as „nothing achieved". Copy says „Bedingungen". „The
+  conditions fell short" asks for better rules; „taking part achieves
+  nothing" tells people to stay away.
 - **How much a station changed is counted once, in its comparison.** The
   legend counts the units per kind, at every station alike. No share of the
   draft in the station frame and no bar against the period's range: the
@@ -105,7 +160,11 @@ and copy everywhere. What an entry holds, and the other areas:
 - **The length of a Frist is flagged only at both edges** („Kurze Frist",
   „Volle Frist"). Never a flag against the six-week norm alone: it would
   stand on most pages and work as a blame counter (`fristClassOf` in
-  `app/utils/deadlines.ts`).
+  `app/utils/deadlines.ts`). **Under review since 27.11.2026:** the rule on
+  yardsticks above allows a mark against the Regelfall on every draft and
+  no longer takes „it would stand on most pages" as a reason. Until the
+  maintainer has decided the mark's levels and wording, the two edges stand
+  as built.
 - **A number on the homepage and the same number on the page it links to
   agree.** Every change to a filter is checked against it.
 
@@ -132,6 +191,11 @@ and copy everywhere. What an entry holds, and the other areas:
   scoreboard without a win side (§12.20).
 - **Measuring a weight or effect of statements on a Vorlage.** Committee
   changes are common with or without statements (§12.14).
+- **A sum of points per ministry over several criteria** (27.11.2026). The
+  thresholds that turn a share into points and the equal weight of the
+  criteria are choices of the one who counts, and the sum is a ranking in
+  all but its order. The table per ministry shows the counts and stops
+  there.
 - **A party axis.** The sources carry no party; „blocking" is not observable
   (a Begutachtung without a Vorlage covers coalition disputes, elections,
   changed EU law, merged drafts and rightly withdrawn ones); and before
