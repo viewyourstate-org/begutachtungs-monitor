@@ -466,6 +466,43 @@ function namesPerson(segment: string): boolean {
     .split(/\s+/)
     .filter((token) => !DEPARTMENT_RE.test(token))
     .join(' ')
+  return isPersonShaped(rest, true) || namesOfficeHolder(rest)
+}
+
+/**
+ * An office one person holds, by the word that names the office: „Umweltanwalt",
+ * „Landesvolksanwältin", „Ombudsfrau". Some of them are organisation signals
+ * here („Landesumweltanwalt Tirol" is the office), so a bare name in the same
+ * segment rode on them: „Landesvolksanwältin <Vorname Nachname>" and „<Vorname
+ * Nachname> Landesumweltanwalt" were published whole (checked 25.11.2026). The
+ * maintainer's decision: the office beside a bare name is a person, whatever
+ * order they stand in.
+ *
+ * The word that names the holder only, never the authority: with
+ * „-anwaltschaft" a two-word place reads as a name, and „Staatsanwaltschaft
+ * Wiener Neustadt", „Anwaltschaft für Menschen mit Behinderung" went hidden
+ * (old against new over list 142, 27.11.2026).
+ */
+const OFFICE_HOLDER_RE = /anw[aä]lt(?:in|innen)?$|ombuds(?:mann|frau|person)$/i
+
+/** What names the office's place, not its holder: „Tirol", „OÖ", „NÖ", „Vbg." */
+const OFFICE_PLACE_RE = new RegExp(
+  `^(?:${LAENDER}|Oö\\.?|OÖ|Nö\\.?|NÖ|Stmk\\.?|Vbg\\.?|Vlbg\\.?|Sbg\\.?|Slbg\\.?|Ktn\\.?|Bgld\\.?|Tir\\.?)$`,
+)
+
+/**
+ * Whether, once the office word, its place, the lowercase words between them
+ * („für", „des Landes") and a split compound's first half („Kinder-") are
+ * gone, a name is left. Only ever withholds: a segment without an office word
+ * is not read here at all.
+ */
+function namesOfficeHolder(segment: string): boolean {
+  const tokens = segment.split(/\s+/)
+  const isOffice = (t: string) => OFFICE_HOLDER_RE.test(t.replace(/[.,:]+$/, ''))
+  if (!tokens.some(isOffice)) return false
+  const rest = tokens
+    .filter((t) => !isOffice(t) && !OFFICE_PLACE_RE.test(t) && !/^\p{Ll}/u.test(t) && !/-$/.test(t) && t !== 'Landes')
+    .join(' ')
   return isPersonShaped(rest, true)
 }
 

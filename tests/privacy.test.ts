@@ -775,3 +775,39 @@ describe('Länder Stellungnahmen: two public bodies read as persons until 23.10.
     expect(classifySubmitter(name).kind).toBe('person')
   })
 })
+
+describe('an office beside a bare name is a person (published whole until 27.11.2026)', () => {
+  it.each([
+    'Landesvolksanwältin Maria Mustermann',
+    'Maria Mustermann Landesvolksanwältin',
+    'Landesumweltanwalt Max Mustermann',
+    'Max Mustermann Landesumweltanwalt',
+    'Landesumweltanwalt Tirol Max Mustermann',
+    'Umweltanwalt des Landes Tirol Max Mustermann',
+    'Umweltanwalt Max Mustermann',
+    'Ombudsfrau Maria Mustermann',
+  ])('%s → person, with or without a flag', (name) => {
+    expect(classifySubmitter(name)).toEqual({ kind: 'person', name: null })
+    expect(classifySubmitter(name, 'I')).toEqual({ kind: 'person', name: null })
+  })
+
+  it('cuts the office holder behind an organisation', () => {
+    expect(classifySubmitter('Land Tirol; Landesumweltanwalt Max Mustermann', 'I')).toEqual({
+      kind: 'organisation',
+      name: 'Land Tirol',
+    })
+  })
+
+  it.each([
+    'Landesumweltanwalt Tirol',
+    'Tiroler Landesumweltanwalt',
+    'Kärntner Naturschutzbeirat/Umweltanwalt',
+    // The authority, not its holder: a two-word place reads like a name, so
+    // „-anwaltschaft" is not an office word here (old against new, 27.11.2026).
+    'Staatsanwaltschaft Wiener Neustadt',
+    'Anwaltschaft für Menschen mit Behinderung',
+    'Katholische Jungschar Österreichs; Entwicklungspolitische Anwaltschaft und Bildung',
+  ])('%s stays an organisation', (name) => {
+    expect(classifySubmitter(name, 'I')).toEqual({ kind: 'organisation', name })
+  })
+})

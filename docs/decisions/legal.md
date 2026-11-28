@@ -66,6 +66,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **The naming segment decides.** „Nachname, Vorname; Universität Salzburg"
   is a person with an affiliation. A person attached behind an organisation's
   name is cut off; an e.U. counts as a natural person (§12.14).
+- **An office beside a bare name is a person,** in whatever order the two
+  stand: „Landesvolksanwältin <Vorname Nachname>" is withheld, while
+  „Landesumweltanwalt Tirol" is the office and is named. Only the word for
+  the holder counts („…anwalt", „…anwältin", „Ombudsfrau"), never
+  „…anwaltschaft": that names the authority, and a two-word place beside it
+  reads like a name („Staatsanwaltschaft Wiener Neustadt")
+  (`namesOfficeHolder`).
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone
