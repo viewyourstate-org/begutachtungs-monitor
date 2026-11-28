@@ -304,7 +304,7 @@ areas: `docs/decisions.md`.
 
 | What | Value | Sample, date |
 |---|---|---|
-| Bund laws „ohne Begutachtung" + „Ausschussbegutachtung" | XXVIII 57 + 8, XXVII 320 + 8 | 205 and 923 federal laws · 12.11.2026 |
+| Bund laws „ohne Begutachtung" + „Ausschussbegutachtung" | XXVIII 60 + 8, XXVII 320 + 8 | 205 and 923 federal laws · XXVIII 28.11.2026 (57 + 8 on 12.11.2026, before laws from an Ausschussantrag were classified), XXVII 12.11.2026 |
 
 ## Rejected alternatives
 

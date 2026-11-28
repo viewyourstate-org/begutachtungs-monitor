@@ -30,8 +30,12 @@ original language. Each item carries a verification mark:
 2. **The duty to respond exists on paper since 2017.** A unanimous Nationalrat
    resolution (200/E, 16.05.2017) asked ministries to state in each
    Regierungsvorlage which Begutachtung input they followed; a BKA circular of
-   06.11.2017 turned that into an "Ersuchen". A sample of 17 GP XXVIII bills
-   found zero such statements (`docs/decisions.md`, measured figures).
+   06.11.2017 turned that into an "Ersuchen". A pilot of 17 GP XXVIII bills
+   found zero such statements (08.09.2026). The full count of 28.11.2026
+   corrects it: of 119 Regierungsvorlagen with a Ministerialentwurf none
+   gives the account as a whole, 12 say at single provisions which
+   suggestion they followed, 2 mention the Begutachtung and 105 say nothing
+   (`docs/decisions/framing.md`, „The conditions for taking part").
 3. **The six-week period is Verordnungsrecht since 2013, as a Soll-Vorschrift
    without consequence** (§ 9 Abs 3 WFA-Grundsatz-Verordnung). The one
    proposal with a sanction (NEOS 64/A, 2019) was never deliberated.
@@ -325,6 +329,11 @@ rule whose breach could be tested.
 - A future statistic worth its own script: share of Regierungsvorlagen whose
   Erläuterungen account for the Begutachtung (the 200/E-2e compliance rate),
   per GP and per ministry. The §6c sample of 18 is a pilot, not a number.
+  **Stand 28.11.2026:** counted for GP XXVIII (`pnpm corpus:bedingungen`,
+  `docs/decisions/framing.md`, „The conditions for taking part"). By
+  ministry it is a count „n von N" in a table ordered by name, never a rate
+  that orders ministries (`docs/decisions/framing.md`, the rule on
+  yardsticks of 27.11.2026).
 
 ## 10. Verification status and open leads
 

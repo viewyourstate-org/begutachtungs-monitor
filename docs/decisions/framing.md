@@ -179,9 +179,71 @@ and copy everywhere. What an entry holds, and the other areas:
 | Fristende → first RV | median 40 days, p90 189 | GP XXVII (§12.23) |
 | Nationalrat decision → promulgation | median 20 days, p90 29, max 82 | 84 laws, GP XXVIII · 03.10.2026 (§12.21) |
 | Drafts changed again in Parliament after the RV | 52 of 91 | GP XXVIII (§12.18) |
-| Regierungsvorlagen whose Erläuterungen say what became of the Begutachtung | 0 of 17 | 17 with readable Erläuterungen, GP XXVIII · 08.09.2026 |
 | Largest Begutachtung | XXVII 106,184 statements, XXVIII 846 | (§12.21) |
 | Ordinance, Frist → BGBl II | median 57 days, p90 179, max 538 | 22.10.2026 (§12.32) |
+
+### The conditions for taking part, GP XXVIII
+
+Counted on 28.11.2026 for the running period, from sources read that day:
+`pnpm corpus:bedingungen -- --gp XXVIII` (165 Ministerialentwürfe of list
+81, 155 Regierungsvorlagen of list 101) and `pnpm corpus:ohne-begutachtung
+-- XXVIII` (Parliament's lists and RIS). Every row counts both sides and
+names its remainder; each yardstick was read at its source that day.
+
+| Condition | Yardstick, or plain fact | Value | Of what, and what is left out |
+|---|---|---|---|
+| The Vorlage says what it took up from the Begutachtung | Entschließung 200/E XXV. GP, 16.05.2017, Punkt 2e: „in der Regierungsvorlage kurz begründet darzustellen, welchen Anregungen, die im Begutachtungsverfahren ergingen, bei der Formulierung der Regierungsvorlage gefolgt wurde". The Verfassungsdienst's circular of 06.11.2017 (BKA-600.614/0005-V/2/2017) recommends the Allgemeiner Teil, or a pointer there to the Besonderer Teil | as a whole 0 · at single provisions 12 · mentions the Begutachtung without saying what was taken up 2 · nothing 105 · not readable 0 | 119 Vorlagen with a linked Ministerialentwurf, 4 of them from drafts of GP XXVII. The 36 Vorlagen without a linked draft are outside the request |
+| The length of the Frist | § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen" | six weeks or more 36 · less 129 · median 28 days, from 3 to 62 | 165 drafts, none without a start or an end (`fristClassOf`, Einlangen to Fristende) |
+| The Vorlage was tabled on or before the end of the Frist | plain fact, temporal | on or before 9 · after 118 | 127 drafts with a Vorlage; 38 have none so far (`tabledBeforeFristEnd`) |
+| Begutachtung or none | plain fact, there is no duty | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
+
+- **Condition 1 is read, not matched.** The finder (`NOUN` in
+  `scripts/corpus/bedingungen.ts`) only lists candidates: 165 passages in 45
+  of the 119 Vorlagen. Each was read, and a passage counts only where it
+  does not already stand in the Erläuterungen of the draft (read for every
+  linked draft): a draft's own text cannot report on its Begutachtung. All
+  12 accounts stand in the Besonderer Teil. No Allgemeiner Teil says which
+  suggestions were followed, and none points to where the Besonderer Teil
+  does. Ten of the 12 name the Begutachtung (80, 129, 135, 136, 403, 410,
+  624, 625, 715, 731 d.B.); two name a suggestion and who made it, in a
+  passage new against the draft, without naming the Begutachtung (294,
+  621 d.B.). The two mentions are 732 d.B. („unter Berücksichtigung der
+  Ergebnisse des Begutachtungsverfahrens überarbeitete Entwurf") and 448
+  d.B., the borderline towards „as a whole": its Allgemeiner Teil says the
+  Datenschutzbehörde's recommendations „wurden berücksichtigt und der
+  Gesetzentwurf entsprechend angepasst", not what they were.
+- **The 105 that say nothing were checked against the draft, not against
+  the finder.** Of eleven Vorlagen drawn by rule (every tenth in order of
+  number) every sentence new against the draft was read, twice (934
+  sentences); across all of them, every new sentence with a word of
+  taking-up or the name of a body that files statements (297). That moved
+  one Vorlage to „at single provisions" (621 d.B.) and left 105; nothing
+  else was found. Passages that
+  read like an account and are none because the draft already had them:
+  527 d.B. („Über Vorschlag des Österreichischen Rechtsanwaltskammertags",
+  seven times), 726 d.B., 737 d.B., and in 625 d.B. four references to the
+  Begutachtung of an earlier draft (166/ME XXVI).
+- **The pilot of 08.09.2026 (0 of 17) is replaced by this count.** How its
+  17 were chosen was not recorded.
+- **Condition 2 agrees with an outside count.** APA (ORF.at, 27.11.2026)
+  counted the 158 drafts of the government in office since 03.03.2025: 21 %
+  at six weeks, 22 % under two weeks, 28 % at two weeks or less, 46 % under
+  four weeks. The same 158 rows here: 33 (20.9 %), 34 (21.5 %), 44 (27.8 %),
+  73 (46.2 %).
+- **Condition 3, the nine:** 33, 45, 46, 92, 115, 116, 117, 162 and
+  164/ME. The date of each agrees between the draft's record, list 101 and
+  the Vorlage's own record.
+- **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
+  since 14.11.2026 laws carried by an Ausschussantrag are classified too,
+  three of them without (BGBl. I Nr. 156/2024, 40/2025, 70/2026). The memo's
+  87 of 166 (16.09.2026; 80 after its text comparison) counted the 173 laws
+  reachable from Parliament's items and knew no „nicht feststellbar": of its
+  87, 25 are with a Begutachtung or nicht feststellbar here, and 6 of the 32
+  laws only RIS lists are without, 87 − 25 + 6 = 68 = 60 + 8. The script
+  prints every deviation.
+- **By ministry, nothing is recorded here.** `pnpm
+  corpus:bedingungen-ministerium -- --gp XXVIII --since 2025-03-03` prints
+  the counts „n von N", ordered by name, for a cut the caller names.
 
 ## Rejected alternatives
 

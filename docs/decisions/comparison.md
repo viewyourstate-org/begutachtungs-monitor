@@ -332,9 +332,13 @@ new law's text on its draft page. What an entry holds, and the other areas:
 - **A similarity threshold for „redaktionell".** Wrong in both directions:
   of 26 units above 0.95 only 3 were editorial and 13 hid a change of term.
 - **Quoting what the Regierungsvorlage's Erläuterungen say about the
-  Begutachtung.** They say nothing (0 of 17,
-  `docs/decisions/framing.md`, „The procedure"); the section would read
-  „nothing here" on almost every draft.
+  Begutachtung.** Rejected on a pilot that found nothing (0 of 17,
+  08.09.2026). The count of 28.11.2026 corrects the pilot: 12 of 119
+  Vorlagen say at single provisions which suggestion they followed, 2 more
+  mention the Begutachtung, 105 say nothing (`docs/decisions/framing.md`,
+  „The conditions for taking part"). „Nothing here" on most drafts still
+  holds; „they say nothing" does not, so the pilot no longer carries the
+  rejection.
 - **Pairing articles by Stammnorm alone.** One BGBl often creates several
   laws, and the cited numbers contain typos (§12.18).
 - **„Geltendes Recht → Ministerialentwurf" as a pair in the station chooser.**
