@@ -1,0 +1,249 @@
+#!/usr/bin/env vite-node
+/**
+ * The conditions for taking part over one Gesetzgebungsperiode — the RAW
+ * rows, one per draft and one per Vorlage, with the sending ministry kept on
+ * each. No class and no verdict is given here: condition 1 is decided by
+ * reading the candidate passages by hand (`docs/decisions/framing.md`).
+ *
+ *     pnpm corpus:bedingungen -- --gp XXVIII [--cache <dir>]
+ *
+ * Writes into `<cache>/<gp>/` (default `.cache/bedingungen/`):
+ *
+ * - `drafts.csv` — every draft of list 81: ministry, start (`arrivedAt`),
+ *   Frist end, the days between through `spanInDays`, the class through the
+ *   production `fristClassOf` (condition 2), the last linked Vorlage and its
+ *   date as the station map reads it (`findLastRvLink`, the `rvDate` of
+ *   `draftDetail.ts`), and `tabledBeforeFristEnd` over those two
+ *   (condition 3).
+ * - `vorlagen.csv` — every Regierungsvorlage of list 101 (`VHG` RV): the
+ *   drafts linked to it from either side (`preconst` of the Vorlage, stage
+ *   links of the draft — a missing pointer is no proof there was no draft),
+ *   the ministry of those drafts, the formats of its Erläuterungen, and how
+ *   many finder hits stand in the Allgemeiner and the Besonderer Teil.
+ * - `candidates.md` — per Vorlage every paragraph of the Erläuterungen' HTML
+ *   that the finder matches, with its part (AT/BT; „?" where the Erläuterungen have no heading
+ *   „Besonderer Teil"). The finder finds
+ *   candidates; it gives no verdict. It must find 135 d.B.
+ *
+ * `drafts.json` and `vorlagen.json` hold the same rows for
+ * `bedingungenProMinisterium.ts`.
+ *
+ * Condition 4 is not here: `pnpm corpus:ohne-begutachtung -- XXVIII`.
+ * One request at a time; everything raw is cached, so a rerun is free.
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { join } from 'node:path'
+import type { DraftSummary } from '../../shared/types'
+import { mapDocuments, findRvLinks, findLastRvLink, parseStages, type RawDocumentGroup, type RawStage } from '../../server/utils/parliament/detailJson'
+import { dedupeDraftList } from '../../server/utils/parliament/draftList'
+import { mapDraftRow } from '../../server/utils/parliament/list81'
+import { mapVorlageRow } from '../../server/utils/parliament/list101'
+import { explanationsFormats, pdfParagraphs } from '../../server/utils/parliament/namedInRv'
+import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
+import { decodeHtml } from '../../server/utils/upstream/decodeHtml'
+import { upstreamBytes } from '../../server/utils/upstream/fetch'
+import { fristClassOf } from '../../app/utils/deadlines'
+import { spanInDays } from '../../shared/utils/format'
+import { tabledBeforeFristEnd } from '../../app/utils/outcomes'
+import { cachedJson, cachedText } from '../lib/diskCache'
+import { PARLIAMENT as BASE, getJson, scriptUserAgent } from '../lib/http'
+import { argPair } from '../lib/args'
+
+const SCRIPT = 'corpus/bedingungen'
+
+const gp = argPair('gp')
+if (!gp || !/^[IVXLC]+$/.test(gp)) {
+  console.error('Usage: pnpm corpus:bedingungen -- --gp <GP, e.g. XXVIII> [--cache <dir>]')
+  process.exit(1)
+}
+const cacheDir = argPair('cache') ?? join('.cache', 'bedingungen')
+const outDir = join(cacheDir, gp)
+await mkdir(join(outDir, 'raw'), { recursive: true })
+await mkdir(join(cacheDir, 'docs'), { recursive: true })
+
+const sha1 = (s: string) => createHash('sha1').update(s).digest('hex')
+const http = { script: SCRIPT, attempts: 3, backoffMs: (n: number) => 500 * n, timeoutMs: 20_000 }
+
+interface FilterList {
+  rows?: unknown[][]
+}
+const filterList = (id: number, file: string, body: Record<string, unknown>) =>
+  cachedJson<FilterList>(join(outDir, file), () =>
+    getJson<FilterList>(`${BASE}/Filter/api/filter/data/${id}?js=eval&showAll=true`, { ...http, method: 'POST', body }),
+  )
+
+interface Detail {
+  content?: {
+    stages?: RawStage[] | null
+    documents?: RawDocumentGroup[] | null
+    preconst?: { gp_code?: string | null; ityp?: string | null; inr?: number | string | null; zitation?: string | null }[] | null
+  }
+}
+const detail = (g: string, ityp: string, inr: number) =>
+  cachedJson<Detail>(join(outDir, 'raw', `${g}-${ityp}-${inr}.json`), () => getJson<Detail>(`${BASE}/gegenstand/${g}/${ityp}/${inr}?json=True`, http))
+
+const csvCell = (v: unknown) => {
+  const s = v === null || v === undefined ? '' : String(v)
+  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+const csv = (rows: Record<string, unknown>[]) =>
+  rows.length ? [Object.keys(rows[0]!).join(','), ...rows.map((r) => Object.values(r).map(csvCell).join(','))].join('\n') + '\n' : ''
+
+// --- the period's lists ----------------------------------------------------
+const drafts: DraftSummary[] = dedupeDraftList(
+  ((await filterList(81, 'list81.json', { GP_CODE: [gp] })).rows ?? []).filter((r) => Array.isArray(r) && r[0] === gp).map(mapDraftRow),
+)
+const vorlagen = ((await filterList(101, 'list101-rv.json', { GP_CODE: [gp], ITYP: ['I'], VHG: ['RV'] })).rows ?? [])
+  .filter((r) => Array.isArray(r) && r[0] === gp)
+  .map(mapVorlageRow)
+console.error(`${gp}: ${drafts.length} Entwürfe, ${vorlagen.length} Regierungsvorlagen`)
+
+// --- conditions 2 and 3: per draft ------------------------------------------
+const rvToDrafts = new Map<string, DraftSummary[]>()
+const draftRows: Record<string, unknown>[] = []
+let i = 0
+for (const d of drafts) {
+  if (++i % 25 === 0) console.error(`  Entwürfe ${i}/${drafts.length}`)
+  let rvLinks: ReturnType<typeof findRvLinks> = []
+  let last: ReturnType<typeof findLastRvLink> = null
+  let readError = ''
+  try {
+    const trace = parseStages((await detail(gp, 'ME', d.inr)).content?.stages)
+    rvLinks = findRvLinks(trace)
+    last = findLastRvLink(trace)
+  } catch (e) {
+    readError = String(e).slice(0, 120)
+  }
+  for (const l of rvLinks) {
+    const key = `${l.gp}/${l.inr}`
+    rvToDrafts.set(key, [...(rvToDrafts.get(key) ?? []), d])
+  }
+  draftRows.push({
+    citation: d.citation,
+    inr: d.inr,
+    ministryCode: d.ministryCode,
+    ministryName: d.ministryName,
+    title: d.title,
+    arrivedAt: d.arrivedAt || '',
+    deadline: d.deadline ?? '',
+    fristDays: spanInDays(d.arrivedAt, d.deadline) ?? '',
+    fristClass: fristClassOf(d.arrivedAt, d.deadline) ?? '',
+    rvCount: rvLinks.length,
+    lastRv: last ? `${last.label} ${last.gp}` : '',
+    rvDate: last?.date ?? '',
+    rvDaysAfterFrist: last?.date && d.deadline ? (spanInDays(d.deadline, last.date) ?? '') : '',
+    tabledBeforeFristEnd: last?.date && d.deadline ? tabledBeforeFristEnd(d.deadline, last.date) : '',
+    readError,
+  })
+}
+
+// --- condition 1: per Vorlage, the finder over the Erläuterungen -------------
+/* Candidates only. The wording of the request (200/E XXV. GP, 2e) and of a
+ * Vorlage that answers it: Begutachtung, Stellungnahme, Anregung, and the
+ * verbs such a sentence carries („aufgegriffen", „berücksichtigt" only
+ * beside one of the nouns — alone it is everywhere). */
+const NOUN = /begutacht|stellungnahm|anregung|einwendung|rückmeldung/i
+const VERB_NEAR = /(aufgegriffen|aufgreifend|berücksichtigt|eingearbeitet|übernommen|Rechnung getragen|gefolgt)/i
+const splitParagraphs = (html: string) =>
+  html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    .split(/<\/(?:p|div|li|h[1-6]|tr|td)>|<br\s*\/?>/i)
+    .map((chunk) => stripHtmlToText(chunk).replace(/\s+/g, ' ').trim())
+    .filter((t) => t.length > 0)
+
+const vorlageRows: Record<string, unknown>[] = []
+const md: string[] = [`# Kandidaten, Bedingung 1, GP ${gp}`, '', `Finder: \`${NOUN.source}\` (und \`${VERB_NEAR.source}\` nur als Markierung). Kein Urteil.`, '']
+i = 0
+for (const v of vorlagen) {
+  if (++i % 25 === 0) console.error(`  Vorlagen ${i}/${vorlagen.length}`)
+  let det: Detail = {}
+  let readError = ''
+  try {
+    det = await detail(v.gp, 'I', v.inr)
+  } catch (e) {
+    readError = String(e).slice(0, 120)
+  }
+  const fromPreconst = (det.content?.preconst ?? []).filter((p) => p?.ityp === 'ME' && p.inr != null).map((p) => `${p.inr}/ME ${p.gp_code}`)
+  const fromStages = (rvToDrafts.get(`${v.gp}/${v.inr}`) ?? []).map((d) => `${d.citation} ${d.gp}`)
+  const linkedDrafts = [...new Set([...fromPreconst, ...fromStages])]
+  const ministries = [...new Set((rvToDrafts.get(`${v.gp}/${v.inr}`) ?? []).map((d) => d.ministryName))]
+  const { html, pdf } = explanationsFormats(mapDocuments(det.content?.documents))
+  let paragraphs: string[] = []
+  let btStart = -1
+  if (html) {
+    try {
+      const text = await cachedText(join(cacheDir, 'docs', `${sha1(html)}.html`), async () => {
+        const body = await upstreamBytes(html, { timeoutMs: 30_000, retries: 2, userAgent: scriptUserAgent(SCRIPT), maxBytes: Number.POSITIVE_INFINITY })
+        return decodeHtml(body.bytes, /charset=([\w-]+)/i.exec(body.contentType ?? '')?.[1])
+      })
+      paragraphs = splitParagraphs(text)
+      /* The heading „Besonderer Teil" marks where the AT ends, in the forms
+       * the period uses: „II. Besonderer Teil", „B. Besonderer Teil",
+       * „Besonderer Teil:", with a non-breaking space or without. */
+      btStart = paragraphs.findIndex((p) => /^(?:[IVX]+\.|[AB]\.)?\s*Besonderer\s+Teil\s*:?$/i.test(p))
+    } catch (e) {
+      readError ||= `Erläuterungen: ${String(e).slice(0, 100)}`
+    }
+  }
+  /* PDF only: read through the production reader (`pdfParagraphs`), the
+   * same finder after it. A scan without a text layer yields nothing and
+   * stays a candidate for „nicht lesbar". */
+  let erlSource = html ? 'html' : ''
+  if (!html && pdf) {
+    try {
+      const file = join(cacheDir, 'docs', `${sha1(pdf)}.pdf`)
+      let bytes: Uint8Array
+      try {
+        bytes = new Uint8Array(await readFile(file))
+      } catch {
+        bytes = new Uint8Array((await upstreamBytes(pdf, { timeoutMs: 60_000, retries: 2, userAgent: scriptUserAgent(SCRIPT), maxBytes: Number.POSITIVE_INFINITY })).bytes)
+        await writeFile(file, bytes)
+      }
+      /* One line per page; a candidate is a sentence. Headings cannot be
+       * told from text here, so the part stays „?" (btStart -1). */
+      const pages = await pdfParagraphs(bytes)
+      if (pages === null) throw new Error('pdf.js konnte das PDF nicht öffnen')
+      paragraphs = pages
+        .split('\n')
+        .flatMap((page) => page.split(/(?<=[.!?:])\s+(?=[A-ZÄÖÜ„])/))
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0)
+      erlSource = 'pdf'
+    } catch (e) {
+      readError ||= `Erläuterungen PDF: ${String(e).slice(0, 100)}`
+    }
+  }
+  const hits = paragraphs.flatMap((p, idx) => (NOUN.test(p) ? [{ idx, part: btStart < 0 ? '?' : idx >= btStart ? 'BT' : 'AT', text: p, verb: VERB_NEAR.test(p) }] : []))
+  vorlageRows.push({
+    citation: `${v.citation} ${v.gp}`,
+    inr: v.inr,
+    date: v.date,
+    title: v.title,
+    linkedDrafts: linkedDrafts.join(' | '),
+    linkSource: fromPreconst.length && fromStages.length ? 'both' : fromPreconst.length ? 'preconst' : fromStages.length ? 'stages' : 'none',
+    ministries: ministries.join(' | '),
+    erlHtml: html ?? '',
+    erlPdf: pdf ?? '',
+    erlSource,
+    paragraphs: paragraphs.length,
+    besondererTeilFound: btStart >= 0,
+    hitsAT: hits.filter((h) => h.part === 'AT').length,
+    hitsBT: hits.filter((h) => h.part === 'BT').length,
+    hitsNoPart: hits.filter((h) => h.part === '?').length,
+    hitsWithVerb: hits.filter((h) => h.verb).length,
+    readError,
+  })
+  md.push(`## ${v.citation} ${v.gp} — ${v.title}`, '', `Datum ${v.date} · Entwürfe: ${linkedDrafts.join(', ') || '—'} · Ministerium: ${ministries.join(', ') || '—'}`, `Erläuterungen: ${html ?? (pdf ? `nur PDF ${pdf}${erlSource === 'pdf' ? ` (gelesen, ${paragraphs.length} Absätze)` : ' (nicht gelesen)'}` : 'keine gefunden')}`, '')
+  if (!hits.length) md.push('_keine Treffer_', '')
+  for (const h of hits) md.push(`- **${h.part}** ¶${h.idx}${h.verb ? ' [Verb]' : ''}: „${h.text.length > 900 ? `${h.text.slice(0, 900)}…` : h.text}"`)
+  md.push('')
+}
+
+await writeFile(join(outDir, 'drafts.csv'), csv(draftRows))
+await writeFile(join(outDir, 'vorlagen.csv'), csv(vorlageRows))
+await writeFile(join(outDir, 'drafts.json'), JSON.stringify(draftRows, null, 1))
+await writeFile(join(outDir, 'vorlagen.json'), JSON.stringify(vorlageRows, null, 1))
+await writeFile(join(outDir, 'candidates.md'), md.join('\n'))
+await writeFile(join(outDir, 'meta.json'), JSON.stringify({ gp, readAt: new Date().toISOString(), drafts: drafts.length, vorlagen: vorlagen.length }, null, 2))
+console.error(`geschrieben: ${outDir}/{drafts.csv,vorlagen.csv,candidates.md}`)
