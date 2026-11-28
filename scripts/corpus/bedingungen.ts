@@ -18,8 +18,12 @@
  * - `vorlagen.csv` — every Regierungsvorlage of list 101 (`VHG` RV): the
  *   drafts linked to it from either side (`preconst` of the Vorlage, stage
  *   links of the draft — a missing pointer is no proof there was no draft),
- *   the ministry of those drafts, the formats of its Erläuterungen, and how
- *   many finder hits stand in the Allgemeiner and the Besonderer Teil.
+ *   the periods of those drafts (`draftGps`, so that the per-ministry
+ *   script can tell a Vorlage whose draft belongs to another period: four
+ *   of GP XXVIII come from drafts of GP XXVII, and their `ministries` stays
+ *   empty because only this period's drafts are read), the ministry of
+ *   those drafts, the formats of its Erläuterungen, and how many finder
+ *   hits stand in the Allgemeiner and the Besonderer Teil.
  * - `candidates.md` — per Vorlage every paragraph of the Erläuterungen' HTML
  *   that the finder matches, with its part (AT/BT; „?" where the Erläuterungen have no heading
  *   „Besonderer Teil"). The finder finds
@@ -142,8 +146,12 @@ for (const d of drafts) {
 /* Candidates only. The wording of the request (200/E XXV. GP, 2e) and of a
  * Vorlage that answers it: Begutachtung, Stellungnahme, Anregung, and the
  * verbs such a sentence carries („aufgegriffen", „berücksichtigt" only
- * beside one of the nouns — alone it is everywhere). */
-const NOUN = /begutacht|stellungnahm|anregung|einwendung|rückmeldung/i
+ * beside one of the nouns — alone it is everywhere). „Ministerialentwurf"
+ * since 28.11.2026: a Vorlage can say what it changed against the draft by
+ * naming the draft alone, without any of the other words („Der zunächst im
+ * Ministerialentwurf (18/ME 28. GP) zusätzlich enthaltene Begriff … soll …
+ * entfallen", 129 d.B. XXVIII). */
+const NOUN = /begutacht|stellungnahm|anregung|einwendung|rückmeldung|ministerialentwurf/i
 /* „folgend" beside „gefolgt": the commonest form in the period („Einer
  * Anregung … im Begutachtungsverfahren folgend", 624, 136, 731, 410 d.B.)
  * went unmarked. As a whole word, so „folgende" and „nachfolgend" stay out. */
@@ -225,6 +233,7 @@ for (const v of vorlagen) {
     title: v.title,
     linkedDrafts: linkedDrafts.join(' | '),
     linkSource: fromPreconst.length && fromStages.length ? 'both' : fromPreconst.length ? 'preconst' : fromStages.length ? 'stages' : 'none',
+    draftGps: [...new Set(linkedDrafts.map((c) => c.split(/\s+/).pop()!))].sort().join(' | '),
     ministries: ministries.join(' | '),
     erlHtml: html ?? '',
     erlPdf: pdf ?? '',

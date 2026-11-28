@@ -14,6 +14,15 @@
  * reading, `stationMap.chainOf`). ≈ 500 detail calls for GP XXVIII, four at
  * a time, raw JSON cached in `cacheDir` (default `.cache/ohne-begutachtung/`).
  *
+ * Every `none` is then refined twice, as the endpoint does it: the carrying
+ * item's committee (`refineByCommittee`), then its own texts
+ * (`refineByMention`, one document at a time, cached under `docs/`). The
+ * mention check runs here since 28.11.2026, when the script counted two laws
+ * „ohne Begutachtung" more than the site lists.
+ *
+ * The header dates are the days the inputs were read (the files' mtimes in
+ * the cache, which never expires), not the day of the run.
+ *
  * ONE DIFFERENCE FROM THE ENDPOINT, on purpose: the chain's Kundmachung of a
  * Vorlage (the `bgbl` signal) needs the Vorlage's own record and RIS, i.e.
  * the whole station map; the script reads the Vorlage links only and the
@@ -26,19 +35,21 @@
  * consulted / exempt / skipped for laws both know, and the laws only one of
  * them knows.
  */
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import type { CommitteeConsultation, DraftSummary } from '../../shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
 import { previousGp } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
-import { findRvLinks, parseStages, readCommitteeConsultation, type RawPhase, type RawStage } from '../../server/utils/parliament/detailJson'
+import { findRvLinks, mapDocuments, parseStages, readCommitteeConsultation, type RawDocumentGroup, type RawPhase, type RawStage } from '../../server/utils/parliament/detailJson'
+import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { DOKTYP_COLUMN, mapAntragRow, mapVorlageRow } from '../../server/utils/parliament/list101'
 import { parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
-import { bgblIKey, classifySkippedLaws, isLawOfPeriod, refineByCommittee, yearsOfPeriod, type AusschussantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
-import { PARLIAMENT, getJson } from '../lib/http'
-import { cachedJson } from '../lib/diskCache'
+import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
+import { PARLIAMENT, getJson, getParliamentHtml } from '../lib/http'
+import { cachedJson, cachedText } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
 import { pool } from '../lib/async'
 import type { SkippedRow } from '../lib/skippedReport'
@@ -77,6 +88,7 @@ if (!years) {
   process.exit(1)
 }
 await mkdir(join(cacheDir, gp), { recursive: true })
+await mkdir(join(cacheDir, 'docs'), { recursive: true })
 if (prev) await mkdir(join(cacheDir, prev), { recursive: true })
 
 // `-v2` since 14.11.2026: the records carry `ausschussberichte`, which the
@@ -157,19 +169,49 @@ const firstPass = classifySkippedLaws({ gp, records, chains, antragPaths: ANTRAG
 const candidates = firstPass.flatMap((l) => (l.class.kind === 'none' ? [l.class.item] : []))
 console.error(`Lade ${candidates.length} Detaildatensätze der tragenden Gegenstände …`)
 const consultations = new Map<string, CommitteeConsultation | null | undefined>()
-await pool(candidates, CONCURRENCY, async (item) => {
+type CarryingDetail = { content?: { phase?: RawPhase[]; documents?: RawDocumentGroup[] | null } }
+const carryingDetail = (item: (typeof candidates)[number]) => {
   const ityp = item.kind === 'antrag' ? 'A' : 'I'
+  return cachedJson<CarryingDetail>(
+    join(cacheDir, gp, `${ityp}-${item.inr}.json`),
+    () => getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${item.inr}?json=True`, http),
+  )
+}
+await pool(candidates, CONCURRENCY, async (item) => {
   try {
-    const detail = await cachedJson<{ content?: { phase?: RawPhase[] } }>(
-      join(cacheDir, gp, `${ityp}-${item.inr}.json`),
-      () => getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${item.inr}?json=True`, http),
-    )
-    consultations.set(`${item.kind}-${item.inr}`, readCommitteeConsultation(detail.content?.phase))
+    consultations.set(`${item.kind}-${item.inr}`, readCommitteeConsultation((await carryingDetail(item)).content?.phase))
   } catch {
     consultations.set(`${item.kind}-${item.inr}`, undefined)
   }
 })
-const classified = refineByCommittee(firstPass, (item) => consultations.get(`${item.kind}-${item.inr}`))
+
+// The mention check (28.11.2026): the item's own texts, as the endpoint
+// reads them (`refineByMention`). Without it the script counted two laws
+// more than the site lists (157/2024 and 93/2025 mention a Begutachtung).
+// One request at a time: these are documents, not API records, and every
+// one is cached on disk. A record or text that cannot be read leaves the
+// check unrun (`undefined`), as on the endpoint.
+const sha1 = (s: string) => createHash('sha1').update(s).digest('hex')
+console.error(`Lese die Texte von ${candidates.length} tragenden Gegenständen (Erwähnung einer Begutachtung) …`)
+const mentions = new Map<string, boolean | undefined>()
+for (const item of candidates) {
+  let mention: boolean | undefined
+  try {
+    const urls = mentionDocuments(mapDocuments((await carryingDetail(item)).content?.documents))
+    mention = false
+    for (const url of urls) {
+      const text = await cachedText(join(cacheDir, 'docs', `${sha1(url)}.html`), () => getParliamentHtml(url, http))
+      if (mentionsBegutachtung(stripHtmlToText(text))) mention = true
+    }
+  } catch {
+    mention = undefined
+  }
+  mentions.set(`${item.kind}-${item.inr}`, mention)
+}
+const classified = refineByMention(
+  refineByCommittee(firstPass, (item) => consultations.get(`${item.kind}-${item.inr}`)),
+  (item) => mentions.get(`${item.kind}-${item.inr}`),
+)
 
 const label = (c: ClassifiedLaw['class']): string =>
   c.kind === 'consulted' ? `consulted (${c.via})` : c.kind === 'unknown' ? `unknown (${c.reason})` : c.kind
@@ -177,7 +219,12 @@ const label = (c: ClassifiedLaw['class']): string =>
 const totals = new Map<string, number>()
 for (const c of classified) totals.set(label(c.class), (totals.get(label(c.class)) ?? 0) + 1)
 
-say(`GP ${gp} — Bundesgesetze laut RIS (Jahrgänge ${years.join(', ')}), gemessen ${todayIso()}`)
+// The days the inputs were read, not today: the disk cache never expires,
+// and a rerun would otherwise date old lists with its own day (28.11.2026).
+const readOn = async (file: string) => todayIso((await stat(file)).mtime)
+const listsReadOn = await readOn(join(cacheDir, gp, 'list81.json'))
+const bgblReadOn = await readOn(join(cacheDir, `bgbl-${years[years.length - 1]}-v2.json`))
+say(`GP ${gp} — Bundesgesetze laut RIS (Jahrgänge ${years.join(', ')}), Parlamentslisten gelesen ${listsReadOn}, Bundesgesetzblatt (RIS) gelesen ${bgblReadOn}`)
 say(`  Eingaben: ${records.length} BGBl-Datensätze, ${drafts.length} + ${draftsBefore.length} Ministerialentwürfe (${gp}${prev ? ` + ${prev}` : ''}, ${unread} nicht lesbar), ${vorlagen.length} Regierungsvorlagen, ${antraege.length} Anträge, ${buaRows.length} Ausschussanträge (${ausschussantraege.length} von einem Gesetz getragen, ${ausschussantraege.filter((a) => a.related === undefined).length} nicht lesbar)`)
 const typs = new Map<string, number>()
 for (const r of records) if (r.teil === 'Teil1' && r.gp === gp) typs.set(r.typ ?? '(ohne Typ)', (typs.get(r.typ ?? '(ohne Typ)') ?? 0) + 1)
