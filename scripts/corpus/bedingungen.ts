@@ -31,7 +31,7 @@
  * Condition 4 is not here: `pnpm corpus:ohne-begutachtung -- XXVIII`.
  * One request at a time; everything raw is cached, so a rerun is free.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import type { DraftSummary } from '../../shared/types'
@@ -144,7 +144,10 @@ for (const d of drafts) {
  * verbs such a sentence carries („aufgegriffen", „berücksichtigt" only
  * beside one of the nouns — alone it is everywhere). */
 const NOUN = /begutacht|stellungnahm|anregung|einwendung|rückmeldung/i
-const VERB_NEAR = /(aufgegriffen|aufgreifend|berücksichtigt|eingearbeitet|übernommen|Rechnung getragen|gefolgt)/i
+/* „folgend" beside „gefolgt": the commonest form in the period („Einer
+ * Anregung … im Begutachtungsverfahren folgend", 624, 136, 731, 410 d.B.)
+ * went unmarked. As a whole word, so „folgende" and „nachfolgend" stay out. */
+const VERB_NEAR = /(aufgegriffen|aufgreifend|berücksichtigt|eingearbeitet|übernommen|Rechnung getragen|gefolgt|(?<![A-Za-zÄÖÜäöüß])folgend(?![a-zäöüß]))/i
 const splitParagraphs = (html: string) =>
   html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
@@ -236,7 +239,10 @@ for (const v of vorlagen) {
   })
   md.push(`## ${v.citation} ${v.gp} — ${v.title}`, '', `Datum ${v.date} · Entwürfe: ${linkedDrafts.join(', ') || '—'} · Ministerium: ${ministries.join(', ') || '—'}`, `Erläuterungen: ${html ?? (pdf ? `nur PDF ${pdf}${erlSource === 'pdf' ? ` (gelesen, ${paragraphs.length} Absätze)` : ' (nicht gelesen)'}` : 'keine gefunden')}`, '')
   if (!hits.length) md.push('_keine Treffer_', '')
-  for (const h of hits) md.push(`- **${h.part}** ¶${h.idx}${h.verb ? ' [Verb]' : ''}: „${h.text.length > 900 ? `${h.text.slice(0, 900)}…` : h.text}"`)
+  /* The passage whole: cut at 900 characters, 19 of the period's 167 hits
+   * lost every word the finder had matched (135 d.B. ¶24 among them), and
+   * the classes are read from this file. */
+  for (const h of hits) md.push(`- **${h.part}** ¶${h.idx}${h.verb ? ' [Verb]' : ''}: „${h.text}"`)
   md.push('')
 }
 
@@ -245,5 +251,9 @@ await writeFile(join(outDir, 'vorlagen.csv'), csv(vorlageRows))
 await writeFile(join(outDir, 'drafts.json'), JSON.stringify(draftRows, null, 1))
 await writeFile(join(outDir, 'vorlagen.json'), JSON.stringify(vorlageRows, null, 1))
 await writeFile(join(outDir, 'candidates.md'), md.join('\n'))
-await writeFile(join(outDir, 'meta.json'), JSON.stringify({ gp, readAt: new Date().toISOString(), drafts: drafts.length, vorlagen: vorlagen.length }, null, 2))
+/* `readAt` is when the period's lists were fetched, not when this run
+ * wrote its files: the cache never expires, and a rerun days later would
+ * otherwise date old lists with its own day. */
+const listsReadAt = new Date(Math.min((await stat(join(outDir, 'list81.json'))).mtimeMs, (await stat(join(outDir, 'list101-rv.json'))).mtimeMs))
+await writeFile(join(outDir, 'meta.json'), JSON.stringify({ gp, readAt: listsReadAt.toISOString(), writtenAt: new Date().toISOString(), drafts: drafts.length, vorlagen: vorlagen.length }, null, 2))
 console.error(`geschrieben: ${outDir}/{drafts.csv,vorlagen.csv,candidates.md}`)
