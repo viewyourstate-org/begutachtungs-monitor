@@ -166,6 +166,14 @@ holds, and the other areas: `docs/decisions.md`.
   the server directly — prewarm, watchdog, archive — always wait for the
   fresh value, so the prewarm's builds keep running one after another
   instead of all at once on one heap.
+- **The Stellungnahmen keep their 30-minute cache, near a Frist too**
+  (27.11.2026, `UPSTREAM_LIST_TTL_S`). Parliament's rate limits are
+  undocumented, and load is not what decides here: since 12.11. the journal
+  shows no 403 or 429 from Parliament, its failures are timeouts in bursts,
+  and 48 requests with 16 in flight answered in 0.11 s on average with no
+  rate-limit header. What decides is what a shorter cache would buy: the
+  Frist is a date the cache cannot age, and the count is at most 30 minutes
+  old.
 - **Published documents are kept on disk across restarts, for 30 days** —
   law texts, § versions, Erläuterungen, closed Bundesgesetzblatt years, in
   the StateDirectory (`cache/documentDriver.ts`). Upstream payloads only,
