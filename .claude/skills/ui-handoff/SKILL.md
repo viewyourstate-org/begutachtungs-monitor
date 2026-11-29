@@ -72,7 +72,11 @@ In this order:
 3. **Not checked:** a real phone, a screen reader, a click only a browser
    can do, and anything else you did not see with your own eyes.
 4. **Legal pages:** if one was touched, give the old and new wording.
-5. **State:** uncommitted, and which preview servers or worktrees are still
+5. **Texts to read:** every new or changed text a reader sees, in its
+   wording, with the place it stands. `/ueber` says a person has read every
+   text of the site, and that holds only if none goes live unread
+   (`docs/decisions/legal.md`). Say so when there is none.
+6. **State:** uncommitted, and which preview servers or worktrees are still
    running. Clean them up unless they are needed for the review.
-6. **One closing question** ("Should I commit?") that a single "yes" can
+7. **One closing question** ("Should I commit?") that a single "yes" can
    answer. Committing then follows the `ship` skill.

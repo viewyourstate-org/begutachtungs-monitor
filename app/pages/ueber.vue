@@ -102,7 +102,14 @@ const contact = useContact()
            Regierungsvorlage, was sie übernommen hat?", `TakenUpFact`), so
            the paragraph names both places.
            A Vorlage the reading did not cover is searched there by ordinary
-           software at request time, which the first sentence covers. -->
+           software at request time, which the first sentence covers.
+           29.11.2026 (maintainer): the last sentence says „gelesen", where
+           it said „geprüft". A person reads every text and answers for it;
+           „geprüft" claimed that a person held each fact against its
+           source. The reading of the Vorlagen keeps „geprüft": there a
+           person did check. The sentence is a standing claim, kept true by
+           a rule: no text a reader sees goes live before a person has read
+           it (`docs/decisions/legal.md`). -->
       <p>
         Beim Programmieren und Formulieren hilft ein KI-Assistent. Was der
         Monitor zu einem Entwurf zeigt, erzeugt aber kein Sprachmodell:
@@ -114,7 +121,7 @@ const contact = useContact()
         Ob eine Regierungsvorlage sagt, was sie aus der Begutachtung
         übernommen hat, hat ein KI-Assistent gelesen und ein Mensch geprüft;
         die Stellen stehen dort im Wortlaut. Jeden Text dieser Website hat
-        ein Mensch geprüft; verantwortet wird er vom Medieninhaber.
+        ein Mensch gelesen; verantwortet wird er vom Medieninhaber.
       </p>
     </ProseSection>
 

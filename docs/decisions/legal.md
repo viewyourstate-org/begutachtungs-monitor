@@ -69,6 +69,21 @@ an entry holds, and the other areas: `docs/decisions.md`.
   or the § mark. The
   code stays AGPL-3.0-or-later. The grant cannot be withdrawn for what was
   published under it.
+- **A person reads every text a reader sees before it goes live, and
+  `/ueber` says „gelesen"** (29.11.2026, decided by the maintainer). The
+  paragraph on `/ueber` about the AI assistant ends „Jeden Text dieser
+  Website hat ein Mensch gelesen; verantwortet wird er vom Medieninhaber."
+  It said „geprüft" until then. „Gelesen" is what happens: a person reads
+  the text and answers for it. „Geprüft" claimed more, that a person held
+  each fact against its source. It stays in the sentence before it, on what
+  a Regierungsvorlage says it took up: that reading a person did check.
+  The sentence is a standing claim and the paragraph rests on it (the
+  comment at the paragraph in `app/pages/ueber.vue`), so one unread text
+  makes it untrue. Therefore every handover names each new or changed text
+  a reader sees, with its wording (`.claude/skills/ui-handoff`), and none
+  goes live unread. Rejected the same day: a weaker sentence („Fast alle
+  Texte …"), because the stronger one can be kept by this rule; and a share
+  in per cent, which would be an estimate and not a count.
 
 ## Privacy
 
