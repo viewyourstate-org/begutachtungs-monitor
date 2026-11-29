@@ -1,0 +1,69 @@
+<script lang="ts">
+/** A yardstick as `DataSection` takes it: a quoted text with its source, our own sentence with the page that explains it, or our sentence alone. */
+export interface Yardstick {
+  text: string
+  /** The link's words: the source's citation, or „Rechtslage"; absent where nothing is linked. */
+  source?: string
+  /** A text outside the site, quoted. */
+  href?: string
+  /** A page of the site that explains the position; the text is then ours and not quoted. */
+  to?: string
+  /** The words that make a quoted fragment a sentence („Der Nationalrat hat … ersucht,"). */
+  lead?: string
+}
+</script>
+
+<script setup lang="ts">
+/**
+ * The yardstick a section counts or checks against, in the words of the
+ * body that set it (29.11.2026, maintainer, option A of three; on
+ * `/zahlen` first, as `ZahlenMassstab`, then on `/genauigkeit` for what
+ * each comparison is checked against). Until then it stood as
+ * `SourceQuote`, the small muted line of a door card's fine print, and read
+ * as a footnote, though the whole section is measured against it
+ * (`docs/decisions/framing.md`, „A figure or a mark may be set against a
+ * yardstick only if an official body set it").
+ *
+ * In the grey frame, the box of facts to consult (`docs/decisions/ui.md`,
+ * „A box says what one does with it"). Its name in the style of a fact's
+ * name in a frame (`FactList`: medium weight, no small capitals, which were
+ * a third heading style): „Maßstab", and the source at the right end of
+ * that line, blue, linked to where it can be read (maintainer, 29.11.2026).
+ * The text at body size in ink, because it is what the figures are held
+ * to. No rule on the left: on this site that rule means help (`TermNote`).
+ *
+ * Three kinds of source. A text of the body that set the yardstick
+ * (`href`, outside the site, quoted: the Verordnung, the Entschließung).
+ * Our own sentence on the legal position and the page that explains it
+ * (`to`, unquoted, the link with „→" as a way on within the site). Or no
+ * link at all, where our sentence says what it is checked against, or that
+ * no text sets a yardstick, naming what was read: a claim of absence
+ * carries what was searched (`docs/decisions/framing.md`).
+ *
+ * No outer margin: `DataSection` sets it where the frame stands.
+ * `SourceQuote` stays what it is for the door cards.
+ */
+const props = defineProps<{ yardstick: Yardstick }>()
+
+/* Only a text of the body that set the yardstick is quoted; our own sentence (with `to`, or alone) is not. */
+const quoted = computed(() => Boolean(props.yardstick.href))
+</script>
+
+<template>
+  <figure class="rounded-xl border border-hairline bg-frame px-4 py-3">
+    <!-- The name left, the source right on the same line, in blue: the
+         head row of the state card (`ProcedureCard`). The source is a text
+         a reader can open and read, not a credit, so `link-quiet`, not the
+         muted ink of a credit line; it wraps under the name on a phone. -->
+    <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+      <span class="font-medium text-ink">Maßstab</span>
+      <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="tap-target font-medium link-quiet">{{ yardstick.source }} →</NuxtLink>
+      <ExternalLink v-else-if="yardstick.href" :href="yardstick.href" class="tap-target font-medium link-quiet">{{ yardstick.source }}</ExternalLink>
+    </figcaption>
+    <!-- The lead is ours, the quotation theirs: only the second is the blockquote. -->
+    <div class="mt-1.5 leading-relaxed text-ink">
+      <!-- The space as an expression: Vue drops a trailing space inside a template. -->
+      <template v-if="yardstick.lead">{{ yardstick.lead }}{{ ' ' }}</template><blockquote v-if="quoted" class="inline">„{{ yardstick.text }}“</blockquote><template v-else>{{ yardstick.text }}</template>
+    </div>
+  </figure>
+</template>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * One part of a whole as a bar: a track in hairline, the part in ink. The
- * one bar of the site's meters (`GenauigkeitMeter`, the ministry rows of
- * `/zahlen`; 29.11.2026, taken out of the meter so the two cannot drift).
+ * one bar of the site's meters, for rows a reader compares with each other
+ * (the ministries' median Frist on `/zahlen`); where the rows are parts of
+ * one whole, `StackChart` draws them (`docs/decisions/ui.md`).
  *
  * ONE SERIES, IN INK, as `StatistikChart`: blue is for what a reader can
  * do, yellow is the highlighter, and a state is never a colour. A blind

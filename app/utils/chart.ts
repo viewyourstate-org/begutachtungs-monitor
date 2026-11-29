@@ -1,0 +1,88 @@
+/**
+ * The grammar of the site's charts, in one place (29.11.2026, out of
+ * `StackBar` and `MeterStack`, when `/zahlen` and `/genauigkeit` came to
+ * draw with the same parts). The components in `app/components/chart/`
+ * draw with it; a page passes rows and columns and never a class, so no
+ * page can draw a shade, a swatch or a column grid of its own.
+ *
+ * GREYS AND SHAPES, NO HUE: blue is for what a reader can do, yellow the
+ * highlighter, a state never a colour (`docs/decisions/ui.md`). A class is
+ * drawn from the fullest to nothing, in the station rail's grammar
+ * (`SpineRail`): `ink`, `dark`, `mid` are fills; `hollow` an outline, the
+ * class where nothing took place or nothing is said; `dotted` the outline
+ * of the „nicht geprüft" pill, a check that could not run; `dashed` the
+ * outline of „nicht gezeigt" and of the gap of the sources, where nobody
+ * can tell. The difference lies in shape as much as in shade.
+ *
+ * The fills keep 3:1 against the page (WCAG 1.4.11): ink 16.99,
+ * `ink-secondary` 8.18, `#8a8981` 3.19:1 (3.51 on white), computed; the
+ * outlines are 2 px of `ink-secondary`. Pure module.
+ */
+import type { TermKey } from '~/utils/terms'
+
+export type StackTone = 'ink' | 'dark' | 'mid' | 'hollow' | 'dotted' | 'dashed'
+
+/** The tones as classes, for a segment, a column and a legend's swatch alike. */
+export const STACK_TONE: Record<StackTone, string> = {
+  ink: 'bg-ink',
+  dark: 'bg-ink-secondary',
+  mid: 'bg-[#8a8981]',
+  hollow: 'border-2 border-ink-secondary',
+  dotted: 'border-2 border-dotted border-ink-secondary',
+  dashed: 'border-2 border-dashed border-ink-secondary',
+}
+
+/** One part of a stacked bar. */
+export interface StackSegment {
+  key: string
+  part: number
+  tone: StackTone
+}
+
+/**
+ * One class of a whole, as a legend row: its label, the count in muted ink
+ * and the share last, so the shares of a list line up on the right edge.
+ *
+ * A row WITHOUT `tone` is a part of the row above it, no class of its own:
+ * it has no segment and no swatch and stands indented under its class (the
+ * reasons a § is not written out whole, under „nicht ganz ausgeschrieben").
+ */
+export interface StackRow {
+  key: string
+  label: string
+  /** „47 %"; „–" for an empty whole. */
+  figure: string
+  /** „96", the count the share is taken from; absent where there is none. */
+  count?: string
+  part: number
+  tone?: StackTone
+  /** A quiet line under the label: what the class means. */
+  note?: string
+  /** The class's definition, opened under its row; the label is the tag. */
+  term?: TermKey
+  /** Set apart from the rows above by a hairline: the gap of the sources, no class of its own (maintainer, 29.11.2026: space alone was not enough). */
+  apart?: boolean
+}
+
+/** One upright bar of a column chart: a class of a distribution. */
+export interface ChartColumn {
+  /** The class in words, for a screen reader: „4 bis unter 5 Wochen". */
+  label: string
+  /** The class for the eye, under the column: „< 5". */
+  tick: string
+  part: number
+  /** The count over the column: „36". */
+  count: string
+  /** The share, read out after the count: „22 %". */
+  figure?: string
+  /** Ink where absent. */
+  tone?: StackTone
+}
+
+/**
+ * The columns' grid, shared by a chart and the head row that names its
+ * columns, so the two cannot drift: as many equal columns as classes.
+ */
+export function columnsStyle(n: number): { gridTemplateColumns: string } {
+  return { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }
+}

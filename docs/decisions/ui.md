@@ -133,7 +133,7 @@ the reasoning in full stands in that component's header comment.
 - **Every multi-colour categorical palette passes the palette validator;**
   text never carries the data colour.
 - **Parts of one whole are one stacked bar; rows compared with each other
-  are meters** (maintainer, 29.11.2026; `MeterStack`, `GenauigkeitMeter`).
+  are meters** (maintainer, 29.11.2026; `StackChart`, `MeterBar`).
   Where every item stands in exactly one class and the question asks about
   the whole (on `/zahlen` the laws by way, the Vorlagen by what they say
   they took up), five meters on their own tracks made the reader add them
@@ -151,6 +151,25 @@ the reasoning in full stands in that component's header comment.
   borders the page, never a neighbouring grey. Rejected: four greys of one
   ramp and a hatch (the greys too close to tell apart), and the rail's
   hairline strokes (too faint for a chart, where the shape must carry).
+  A check that could not run is the dotted outline of the „nicht geprüft"
+  pill (`/genauigkeit`). A part of a class (the reasons a § is not
+  written out whole) is a legend row without a swatch, indented under its
+  class, and has no segment of its own.
+- **Figures are drawn only with the chart components, and a page passes
+  data, never a class** (maintainer, 29.11.2026: „our rules should be
+  defined by the components itself"). The shades, the row and column
+  types and the column grid stand in `app/utils/chart.ts`; the charts in
+  `app/components/chart/` (`StackChart` = `StackBar` + `StackLegend`,
+  `ColumnChart`, `MeterBar`, `MeterColumns`, `StackSwatch`, `ChartFigure`);
+  the section and its boxes in `app/components/data/`. A chapter of
+  figures is a `DataSection`, in one order: heading, what a term means,
+  the yardstick (`YardstickFrame`), how to read the figure, the figures
+  (each whole named once in its `ChartFigure` caption), the evidence
+  folded, the credits. The slots render in that order whatever order a
+  page writes them in. A figure with no whole beside it is a tile
+  (`StatTiles`); a table stands in `TableFrame`, white where its rows lead
+  on, grey (`facts`) where they are to consult. A new kind of chart is a
+  new component here, not markup in a page.
 - **What a control changes sits at it or below it, never above.** Stable
   headings, selectors in the section head, the source line as a footnote.
 - **Text runs the full width of its column** (maintainer, 17.11.2026). The

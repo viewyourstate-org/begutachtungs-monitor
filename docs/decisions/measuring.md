@@ -241,17 +241,23 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   large as a heading; what stays to check as lines that open in bold; one
   picture of an injected fault for what every share is of; and per kind of
   comparison the same order (`GenauigkeitArt`): what it is held against,
-  one figure, the faults, „Im Einzelnen". The figure is a square of 100
-  where a § can be one of several things (`GenauigkeitHundert`: no mark,
-  „nicht bestätigt", „nicht geprüft", not shown, each square drawn as the §
-  looks on the page, no hue), the same square for how many whole §§ are
-  shown (`GenauigkeitGanzGezeigt`, maintainer, 29.11.2026: ganz gezeigt and
-  not, the reasons under it in the order of the steps, each with its
-  squares and its why; until then a funnel of four shrinking bars, four
-  overlapping percentages where a reader quotes one split), and
-  frequencies („34 von 1.000") where a percentage would read as rounding.
-  Parts of one whole are rounded by largest remainder (`largestRemainder`),
-  so the squares add up to 100 and the funnel's tenths (`wegFunnel`)
+  one figure, the faults, „Im Einzelnen" — the order of `DataSection`, as
+  on `/zahlen` (29.11.2026). The figure is one stacked bar where a § can be
+  one of several things (`StackChart` with `genauigkeitRows`: no mark in
+  ink, „nicht bestätigt" dark grey, „nicht geprüft" the pill's dotted
+  outline, not shown the dashed one, each class as the § looks on the
+  page, no hue), the same bar for how many whole §§ are shown
+  (`GenauigkeitGanzGezeigt`, maintainer, 29.11.2026: ganz gezeigt in ink,
+  not written out hollow, the reasons as rows under it in the order of the
+  steps, each with its share and its why; until then a funnel of four
+  shrinking bars, four overlapping percentages where a reader quotes one
+  split), tiles where nothing splits (`StatTiles`), and frequencies („34
+  von 1.000") where a percentage would read as rounding. The squares of 100
+  that stood here from 24.11.2026 went on 29.11.2026 (maintainer): one
+  picture for one kind of figure across the site, and a share with its
+  count says what „73 von 100" said. Parts of one whole are rounded by
+  largest remainder (`largestRemainder`), so the shares add up to 100 and
+  the funnel's tenths (`wegFunnel`)
   subtract from step to step. Every count, rule and sentence stands under „Im Einzelnen" of its
   kind. A figure measured where the rules were tuned says what that means
   for a reader at its figure in the section („Bei neuen Gesetzen kann der
@@ -277,7 +283,7 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   - a § not written out whole is „nicht ganz ausgeschrieben", not
     „scheidet aus";
   - the Länder whose Textgegenüberstellung the monitor does not read are
-    named as „Nicht im Monitor" under the Länder's squares and in the
+    named as „Nicht im Monitor" under the Länder's bar and in the
     checklist, from the record and `LAND_NAME` (`landsNotRead`), never
     typed; and why Kärnten has no check stands there: its right column
     prints the draft's Anweisungen, so the new text has nothing second to

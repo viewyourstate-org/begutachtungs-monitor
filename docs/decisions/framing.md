@@ -372,7 +372,7 @@ names its remainder; each yardstick was read at its source that day.
   source a blue link at the right end of that line as on the state card
   (`ProcedureCard`; a text to read, not a credit), the quotation at body
   size in ink (maintainer, 29.11.2026,
-  `ZahlenMassstab`): in the small muted line of a door card's fine print
+  `YardstickFrame`): in the small muted line of a door card's fine print
   (`SourceQuote`) it read as a footnote, though the section is measured
   against it. Rejected: a large serif pull quote (decoration) and a rule on
   the left (that rule means help, `TermNote`). Where no text sets a
@@ -387,7 +387,7 @@ names its remainder; each yardstick was read at its source that day.
   frame holds our sentence unquoted and links „Rechtslage". The Frist's
   column chart splits its tones at the Regelfall, the columns under six
   weeks light grey and the Regelfall in ink (29.11.2026, maintainer,
-  `ZahlenFristChart`): the tones carry the yardstick's own split, and grey
+  `ColumnChart`): the tones carry the yardstick's own split, and grey
   is no colour of alarm. The two sides stand under the chart as legend rows
   in the stacked bars' style (swatch, words, count, share), in place of the
   bracket that named them until then. Rejected the same day: three zones

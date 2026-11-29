@@ -15,8 +15,8 @@
  * as a row of its own, its weakest class under it where it is lower
  * (`faultFiguresDe`), so no weakness hides in a sum or a range.
  *
- * In the grey frame: figures to consult, not rows that lead on (the box
- * grammar, `docs/decisions/ui.md`). The counts behind every share stay
+ * In the grey frame (`TableFrame facts`): figures to consult, not rows
+ * that lead on (the box grammar, `docs/decisions/ui.md`). The counts behind every share stay
  * under „Im Einzelnen" of the section.
  */
 import { type FaultBar, faultFiguresDe, faultHeadsDe, fehlerBild, fewTriesDe } from '#shared/utils/genauigkeit'
@@ -42,7 +42,7 @@ const FIGURE = 'whitespace-nowrap text-right tabular-nums'
 <template>
   <div class="mt-8">
     <h3 class="text-lg font-semibold text-ink">{{ heading ?? 'Eingebaute Fehler' }}</h3>
-    <div class="mt-3 overflow-x-auto rounded-xl border border-hairline bg-frame">
+    <TableFrame facts class="mt-3">
       <table class="w-full text-sm">
         <thead class="border-b border-hairline text-left text-ink-muted">
           <tr>
@@ -68,6 +68,6 @@ const FIGURE = 'whitespace-nowrap text-right tabular-nums'
           </tr>
         </tbody>
       </table>
-    </div>
+    </TableFrame>
   </div>
 </template>

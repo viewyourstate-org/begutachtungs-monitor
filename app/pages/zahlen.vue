@@ -18,18 +18,14 @@
  * yardstick only if an official body set it", „The conditions for taking
  * part may be shown; what taking part achieved may not").
  *
- * SCANNED, NOT READ (28.11.2026, restyled after `/genauigkeit`). Per
- * section: the yardstick where there is one, the whole once, its parts as
- * rows of the meter idiom (`GenauigkeitMeter`: name, then the count in
- * muted ink and the percentage last, in ink, so the percentages line up on
- * the right edge — they scan better, the counts stay printed, the whole
- * stands once in the line above the list; the percentages of one list are
- * rounded by largest remainder and add up to 100 (29.11.2026); a bar in
- * ink, no bar at 0), and at most one sentence the rows cannot say. Where
- * the rows are one whole, every item in one class (the laws by way, the
- * Vorlagen by what they say), the bars became one stacked bar with the
- * rows as its legend (`MeterStack`, 29.11.2026, maintainer). No
- * sentence repeats a figure the rows show. How something was counted is the
+ * SCANNED, NOT READ (28.11.2026, restyled after `/genauigkeit`). Each
+ * section is a `DataSection`, whose order is the page's order: the
+ * yardstick, how to read the figure, the whole once as the caption
+ * (`ChartFigure`), its parts as a stacked bar with the rows as its legend
+ * (`StackChart`, 29.11.2026, maintainer: name, then the count in muted ink
+ * and the percentage last, so the percentages line up on the right edge;
+ * rounded by largest remainder, they add up to 100), the evidence folded,
+ * the credits. No sentence repeats a figure the rows show. How something was counted is the
  * section's „Methode" (`app/components/method/MethodZahlen*.vue`); the
  * closing chapter „So wurde gezählt" dissolved into them, and the page's
  * own limits went into the lede.
@@ -50,10 +46,10 @@
  * `md` and a stacked list below, one of the two `display: none` at any
  * width, so a screen reader meets one.
  */
-import { COLUMNS } from '~/components/ui/MeterColumns.vue'
-import type { StackRow } from '~/components/ui/MeterStack.vue'
-import { STACK_TONE } from '~/components/ui/StackBar.vue'
+import type { Yardstick } from '~/components/data/YardstickFrame.vue'
+import { columnsStyle, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
 import { fristRangeDe } from '~/utils/deadlines'
+import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import { formatDateDe } from '#shared/utils/format'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import {
@@ -104,12 +100,34 @@ usePageSeo({
 
 const r = BEDINGUNGEN
 
+/*
+ * The yardstick of each section (`DataSection`, `YardstickFrame`). The
+ * Begutachtung: our sentence on the legal position, no single text sets it,
+ * so nothing is quoted (29.11.2026); „Maßstab: keiner" was rejected, the
+ * circulars of the Verfassungsdienst are a yardstick of the administration
+ * (`docs/decisions/framing.md`). The Vorlage's timing: no text sets it,
+ * read on 29.11.2026 — the circulars of the Verfassungsdienst on the
+ * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
+ * with its implementing circular (1999) regulate the Frist only; the box
+ * names what was read, so the absence carries its proof. No link until the
+ * Rechtslage has a place of its own that lists these texts.
+ */
+const YARDSTICK_LAWS: Yardstick = {
+  text: 'Eine Begutachtung ist weder durch Verfassung noch durch Gesetz vorgeschrieben; Grundlage sind Rundschreiben des Verfassungsdienstes.',
+  source: 'Rechtslage',
+  to: '/datenlage?ansicht=schritt#begutachtung-vorgeschrieben',
+}
+const YARDSTICK_VORLAGE: Yardstick = {
+  text: 'Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf.',
+}
+const YARDSTICK_UEBERNOMMEN: Yardstick = { ...BEDINGUNGEN_MASSSTAB.uebernommen, lead: entschliessungLeadDe() }
+
 /** The list of the period's laws without a Ministerialentwurf: the Bund's laws under „Alle ohne Entwurf" at the Bundesgesetzblatt. */
 const lawsWithoutLink = { path: '/entwuerfe', query: { begutachtung: 'ohne', station: 'bgbl', gp: r.gp, quellen: 'bund' } }
 
 /*
  * The two sections whose classes make one whole, as one stacked bar each
- * (`MeterStack`, 29.11.2026). One grammar for both, the station rail's:
+ * (`StackChart`, 29.11.2026). One grammar for both, the station rail's:
  * the fullest class in ink, the in-between ones in grey, the class where
  * nothing took place or nothing is said hollow, the gap of the sources
  * dashed and set apart. The order is the record's (`LAW_ROUTES`,
@@ -130,7 +148,28 @@ const ACCOUNT_STACK: Record<string, Pick<StackRow, 'tone' | 'apart'>> = {
   k5: { tone: 'dashed', apart: true },
 }
 const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m.key as LawRoute] }))
+
+/*
+ * THE FRIST SPLIT AT THE REGELFALL (29.11.2026, maintainer: the columns
+ * read faster as zones than under a bracket alone). The columns under six
+ * weeks in the light grey, the Regelfall in ink: the tones carry the
+ * yardstick's own split, so the chart's clearest boundary is the official
+ * one. Grey is no colour of alarm (`docs/decisions/framing.md`). Rejected
+ * the same day: three zones with the median as a boundary. Its
+ * light-to-dark step was the strongest in the chart and fell on our own
+ * statistic, while the Regelfall's step (dark grey to ink, about 2:1) was
+ * the faintest. The median keeps its dashed rule and label, no tone. The
+ * ministries' small columns take the same split (`weekColumns`).
+ */
 const frist = fristChart()
+const regelfallTone = (i: number, n: number): StackTone => (i === n - 1 ? 'ink' : 'mid')
+const fristColumns: ChartColumn[] = frist.columns.map((c, i, all) => ({ ...c, tone: regelfallTone(i, all.length) }))
+const fristSides: StackRow[] = [
+  { key: 'under', ...frist.under, tone: 'mid' },
+  { key: 'regelfall', ...frist.regelfall, tone: 'ink' },
+]
+const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[] =>
+  weeks.map((w, i) => ({ ...w, tone: regelfallTone(i, weeks.length) }))
 const earlyWhole = earlyWholeDe()
 /* The Frist as a span, as a draft's page writes it, so a reader sees whether the Vorlage came before it began, on its first day or while it ran. */
 const split = earlySplit()
@@ -142,8 +181,8 @@ const split = earlySplit()
  * statement of time").
  */
 const splitStack: StackRow[] = [
-  { key: 'after', ...split.after, part: split.part, whole: split.whole, tone: 'ink' },
-  { key: 'early', ...split.early, part: split.whole - split.part, whole: split.whole, tone: 'mid' },
+  { key: 'after', ...split.after, part: split.part, tone: 'ink' },
+  { key: 'early', ...split.early, part: split.whole - split.part, tone: 'mid' },
 ]
 const earlyRows = earlyRowsByMinistry().map((e) => ({ ...e, frist: fristRangeDe(e.fristStart, e.fristEnd) }))
 const accounts: StackRow[] = accountMeters().map((m) => ({ ...m, ...(ACCOUNT_STACK[m.key] ?? { tone: 'mid' }) }))
@@ -258,33 +297,12 @@ const shareFigures = (m: (typeof ministries)[number]) => [
   },
 ]
 
-/* The cells of the table of the nine: the site's table style (`/statistik`). */
-const TH = 'px-3 py-2 font-medium'
-const TD = 'px-3 py-2'
-
 /*
- * STICKY HEADS (28.11.2026), the pattern of `WegMatrix` and `ListBox`:
- *  - the frame clips its corners with `overflow-clip`, never `hidden` or
- *    `auto`: those make it a scroll container, and the head would stick to
- *    the frame instead of the window. The table fits its column from the
- *    breakpoint at which it shows (`md`), so nothing needs to scroll
- *    sideways; below it the stacked form stands, which has no head.
- *  - `border-separate`, not the default `collapse`: a collapsed border
- *    belongs to the table and stays behind when a head cell sticks, so rows
- *    would show through under the head. Each cell carries its own hairline
- *    instead (`BODY`: the top line of every row after the first).
- *  - the whole `<thead>` sticks, not each cell, so a head that wraps needs
- *    no offset measured or written down. The cells are opaque in the ground behind the table,
- *    white (`bg-surface`), in the frame of `ListBox`: its rows lead to a
- *    draft and open, so it is something to operate,
- *    not a frame of figures (maintainer, 29.11.2026; the box grammar in
- *    `docs/decisions/ui.md`). Until then these were unfilled frames.
+ * The tables stand in `TableFrame`, white: their rows lead to drafts. The
+ * table of the nine fits its column from the breakpoint at which it shows
+ * (`md`), so its head can stick to the window; below it the stacked form
+ * stands, which has no head. Its classes: `app/utils/table.ts`.
  */
-const FRAME = 'overflow-clip rounded-xl border border-hairline bg-surface'
-const TABLE = 'w-full border-separate border-spacing-0 text-sm'
-const HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
-const HEAD_CELL = 'border-b border-hairline bg-surface'
-const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
 </script>
 
 <template>
@@ -302,197 +320,184 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
     <!-- 1. A plain fact: there is no duty, so „ohne Begutachtung", never „umgangen". -->
     <!-- The legal position first (29.11.2026): it is what makes the count
          readable, „ohne" is no breach. Then the whole as one bar, each
-         class's definition under its own row (`MeterStack`). -->
-    <ProseSection id="begutachtung" heading="Gab es eine Begutachtung?" first>
-      <!-- The yardstick frame of the other sections, with our sentence on
-           the legal position: no single text sets it, so nothing is quoted
-           (29.11.2026). „Maßstab: keiner" was rejected: the circulars of the
-           Verfassungsdienst are a yardstick of the administration
-           (`docs/decisions/framing.md`). -->
-      <ZahlenMassstab
-        text="Eine Begutachtung ist weder durch Verfassung noch durch Gesetz vorgeschrieben; Grundlage sind Rundschreiben des Verfassungsdienstes."
-        source="Rechtslage"
-        to="/datenlage?ansicht=schritt#begutachtung-vorgeschrieben"
-      />
-      <figure class="mt-6">
-        <figcaption class="text-sm font-medium text-ink">{{ lawsWholeDe() }}</figcaption>
-        <MeterStack class="mt-3" :rows="lawStack" />
-      </figure>
+         class's definition under its own row. -->
+    <DataSection id="begutachtung" heading="Gab es eine Begutachtung?" first :yardstick="YARDSTICK_LAWS">
+      <ChartFigure :caption="lawsWholeDe()">
+        <StackChart :rows="lawStack" />
+      </ChartFigure>
       <!-- A sentence, not linked counts (maintainer, 29.11.2026): a blue
            number did not say where it led. The list holds the 60 and the
            8 together; its count line prints each apart. -->
       <p class="text-sm">
         <NuxtLink :to="lawsWithoutLink" class="link-inline">Die Gesetze ohne Begutachtung und mit Ausschussbegutachtung in der Liste</NuxtLink>
       </p>
-      <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_LAWS" :marked="false" own="Zuordnung">
-        <SourceItems :sources="SOURCES_LAWS" />
-      </SectionCredits>
-    </ProseSection>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_LAWS" :marked="false" own="Zuordnung">
+          <SourceItems :sources="SOURCES_LAWS" />
+        </SectionCredits>
+      </template>
+    </DataSection>
 
     <!-- 2. Against § 9 Abs. 3 WFA-Grundsatz-Verordnung, the yardstick first. -->
-    <ProseSection id="frist" heading="Wie lang war die Frist?">
-      <ZahlenMassstab
-        :text="BEDINGUNGEN_MASSSTAB.frist.text"
-        :source="BEDINGUNGEN_MASSSTAB.frist.source"
-        :href="BEDINGUNGEN_MASSSTAB.frist.href"
-      />
-      <figure class="mt-6">
-        <figcaption class="text-sm font-medium text-ink">{{ fristWholeDe() }}</figcaption>
-        <ZahlenFristChart class="mt-3" :chart="frist" />
-      </figure>
-      <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_FRIST" :marked="false" own="Zählung">
-        <SourceItems :sources="SOURCES_FRIST" />
-        <template #method>
-          <MethodZahlenFrist :start="fristStartDe()" :compared="startComparedDe()" :end-differs="endDiffersDe()" :apa="apaComparisonDe()" />
-        </template>
-      </SectionCredits>
-    </ProseSection>
+    <DataSection id="frist" heading="Wie lang war die Frist?" :yardstick="BEDINGUNGEN_MASSSTAB.frist">
+      <ChartFigure :caption="fristWholeDe()">
+        <ColumnChart
+          :columns="fristColumns"
+          :marker="{ at: frist.median.at, text: frist.median.text }"
+          :range="{ start: frist.shortest, end: frist.longest }"
+          :legend="fristSides"
+        />
+      </ChartFigure>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_FRIST" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_FRIST" />
+          <template #method>
+            <MethodZahlenFrist :start="fristStartDe()" :compared="startComparedDe()" :end-differs="endDiffersDe()" :apa="apaComparisonDe()" />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
 
     <!-- 3. A plain fact, temporal: never read as whether statements were taken into account. -->
-    <ProseSection id="vorlage" heading="Kam die Regierungsvorlage vor dem Ende der Frist?">
-      <!-- No text sets when the Vorlage may come: read on 29.11.2026, the
-           circulars of the Verfassungsdienst on the Begutachtung (1971,
-           2008, 2017, 2021) and the Konsultationsmechanismus with its
-           implementing circular (1999) regulate the Frist only. The box
-           names what was read, so the absence carries its proof
-           (`docs/decisions/framing.md`). No link until the Rechtslage has a
-           place of its own that lists these texts. -->
-      <ZahlenMassstab
-        text="Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf."
-      />
-      <!-- How to read the figure stands before it, as in the other sections
-           (maintainer, 29.11.2026; under the bar until then): seen first,
-           93 % invites a conclusion the data does not carry. Outside the
-           box: the box holds the yardstick, this line the reading. -->
-      <p>
-        Gezählt wird, wann die Regierungsvorlage eingebracht wurde. Ob
-        Stellungnahmen, die danach einlangten, noch berücksichtigt wurden,
-        sagt die Zahl nicht.
-      </p>
-      <figure class="mt-6">
-        <figcaption class="text-sm font-medium text-ink"><FactLine :parts="earlyWhole" /></figcaption>
-        <!-- The two parts of the 127 as the other wholes of the page draw
-             theirs (`MeterStack`, 29.11.2026; until then one bar with both
-             ends named on a line above it). -->
-        <MeterStack class="mt-3" :rows="splitStack" />
-      </figure>
+    <DataSection id="vorlage" heading="Kam die Regierungsvorlage vor dem Ende der Frist?" :yardstick="YARDSTICK_VORLAGE">
+      <!-- How to read the figure stands before it (maintainer, 29.11.2026;
+           under the bar until then): seen first, 93 % invites a conclusion
+           the data does not carry. Outside the box: the box holds the
+           yardstick, this line the reading. -->
+      <template #reading>
+        <p>
+          Gezählt wird, wann die Regierungsvorlage eingebracht wurde. Ob
+          Stellungnahmen, die danach einlangten, noch berücksichtigt wurden,
+          sagt die Zahl nicht.
+        </p>
+      </template>
+      <!-- The two parts of the 127 as the other wholes of the page draw
+           theirs (29.11.2026; until then one bar with both ends named on a
+           line above it). -->
+      <ChartFigure>
+        <template #caption><FactLine :parts="earlyWhole" /></template>
+        <StackChart :rows="splitStack" />
+      </ChartFigure>
 
       <!-- The drafts behind the bar, folded (29.11.2026, maintainer): the
            bar answers the question, the rows are its evidence, as the
            examples of #uebernommen. Grouped by ministry, so they read
            beside the „nach Fristende im Parlament" column of #ministerien; the rows
            stay here, as that column's rows are one link each. -->
-      <Disclosure size="sm" tone="secondary" class="mt-4">
-        <template #summary>{{ earlyTableCaptionDe() }}</template>
-        <!-- From md: the table. Below: one row per draft. In both the draft
-             is named as a list row names it (`EntryItem`): citation and title,
-             the ministry as the muted line under it. The two things a reader
-             compares stand side by side: the day the Vorlage was tabled, and
-             the Frist as a span from its start (29.11.2026), so it shows
-             whether the Vorlage came before the Frist began or while it ran. -->
-        <div :class="FRAME" class="mt-3 hidden md:block">
-          <table :class="TABLE">
-            <!-- The fold's summary says it to the eye; the caption names the table to a screen reader. -->
-            <caption class="sr-only">{{ earlyTableCaptionDe() }}</caption>
-            <thead :class="HEAD" class="text-left">
-              <tr>
-                <th scope="col" :class="[TH, HEAD_CELL]">Entwurf</th>
-                <th scope="col" :class="[TH, HEAD_CELL]" class="text-right whitespace-nowrap">Regierungsvorlage</th>
-                <th scope="col" :class="[TH, HEAD_CELL]" class="text-right whitespace-nowrap">eingebracht am</th>
-                <th scope="col" :class="[TH, HEAD_CELL]" class="text-right whitespace-nowrap">Frist</th>
-              </tr>
-            </thead>
-            <tbody :class="BODY" class="text-ink">
-              <tr v-for="e in earlyRows" :key="e.key" class="align-top">
-                <th scope="row" :class="TD" class="text-left font-normal">
-                  <span class="block">
-                    <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-                    {{ e.title }}
-                  </span>
-                  <span class="mt-0.5 block text-ink-secondary">{{ e.ministry }}</span>
-                </th>
-                <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rv }}</td>
-                <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rvDate }}</td>
-                <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.frist }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <!-- The same white frame as the table: one object, one ground at every width. -->
-        <div :class="FRAME" class="mt-3 md:hidden">
-          <ul role="list" class="divide-y divide-hairline text-sm" :aria-label="earlyTableCaptionDe()">
-            <li v-for="e in earlyRows" :key="e.key" class="px-3 py-3">
-              <p class="text-ink">
-                <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-                {{ e.title }}
-              </p>
-              <p class="mt-0.5 text-ink-secondary">{{ e.ministry }}</p>
-              <p class="mt-0.5 text-ink-secondary tabular-nums">
-                <FactLine :parts="[`${e.rv} eingebracht am ${e.rvDate}`, `Frist ${e.frist}`]" />
-              </p>
-            </li>
-          </ul>
-        </div>
-      </Disclosure>
-      <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_VORLAGE" :marked="false" own="Zählung">
-        <SourceItems :sources="SOURCES_VORLAGE" />
-      </SectionCredits>
-    </ProseSection>
+      <template #evidence>
+        <Disclosure size="sm" tone="secondary" class="mt-4">
+          <template #summary>{{ earlyTableCaptionDe() }}</template>
+          <!-- From md: the table. Below: one row per draft. In both the draft
+               is named as a list row names it (`EntryItem`): citation and title,
+               the ministry as the muted line under it. The two things a reader
+               compares stand side by side: the day the Vorlage was tabled, and
+               the Frist as a span from its start (29.11.2026), so it shows
+               whether the Vorlage came before the Frist began or while it ran. -->
+          <TableFrame class="mt-3 hidden md:block">
+            <table :class="TABLE">
+              <!-- The fold's summary says it to the eye; the caption names the table to a screen reader. -->
+              <caption class="sr-only">{{ earlyTableCaptionDe() }}</caption>
+              <thead :class="TABLE_HEAD" class="text-left">
+                <tr>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Entwurf</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">Regierungsvorlage</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">eingebracht am</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">Frist</th>
+                </tr>
+              </thead>
+              <tbody :class="TABLE_BODY" class="text-ink">
+                <tr v-for="e in earlyRows" :key="e.key" class="align-top">
+                  <th scope="row" :class="TD" class="text-left font-normal">
+                    <span class="block">
+                      <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
+                      {{ e.title }}
+                    </span>
+                    <span class="mt-0.5 block text-ink-secondary">{{ e.ministry }}</span>
+                  </th>
+                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rv }}</td>
+                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rvDate }}</td>
+                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.frist }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </TableFrame>
+          <!-- The same white frame as the table: one object, one ground at every width. -->
+          <TableFrame class="mt-3 md:hidden">
+            <ul role="list" class="divide-y divide-hairline text-sm" :aria-label="earlyTableCaptionDe()">
+              <li v-for="e in earlyRows" :key="e.key" class="px-3 py-3">
+                <p class="text-ink">
+                  <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
+                  {{ e.title }}
+                </p>
+                <p class="mt-0.5 text-ink-secondary">{{ e.ministry }}</p>
+                <p class="mt-0.5 text-ink-secondary tabular-nums">
+                  <FactLine :parts="[`${e.rv} eingebracht am ${e.rvDate}`, `Frist ${e.frist}`]" />
+                </p>
+              </li>
+            </ul>
+          </TableFrame>
+        </Disclosure>
+      </template>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_VORLAGE" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_VORLAGE" />
+        </SectionCredits>
+      </template>
+    </DataSection>
 
     <!-- 4. Against the Nationalrat's Entschließung of 2017, the yardstick first; read by hand. -->
-    <ProseSection id="uebernommen" heading="Sagt die Regierungsvorlage, was sie übernommen hat?">
-      <ZahlenMassstab
-        :lead="entschliessungLeadDe()"
-        :text="BEDINGUNGEN_MASSSTAB.uebernommen.text"
-        :source="BEDINGUNGEN_MASSSTAB.uebernommen.source"
-        :href="BEDINGUNGEN_MASSSTAB.uebernommen.href"
-      />
-      <figure class="mt-6">
-        <figcaption class="text-sm font-medium text-ink">{{ accountsWholeDe() }}</figcaption>
-        <MeterStack class="mt-3" :rows="accounts" />
-      </figure>
+    <DataSection id="uebernommen" heading="Sagt die Regierungsvorlage, was sie übernommen hat?" :yardstick="YARDSTICK_UEBERNOMMEN">
+      <ChartFigure :caption="accountsWholeDe()">
+        <StackChart :rows="accounts" />
+      </ChartFigure>
       <!-- Who read is said, because `/ueber` says no language model
            produces what the monitor shows about a draft and names this
            page as the exception. What a person checked follows here
            once that check is done, with its numbers. -->
       <p class="text-sm">Gelesen hat ein KI-Assistent.</p>
-      <Disclosure size="sm" tone="secondary" class="mt-4">
-        <template #summary>{{ examplesSummaryDe() }}</template>
-        <p class="mt-2 text-sm text-ink-secondary">
-          Die Stellen stehen so in den Erläuterungen, auch mit ihren
-          Schreibfehlern; eckige Klammern ergänzen, was im Dokument in der
-          Zeile davor steht.
-        </p>
-        <ul role="list" class="mt-2 divide-y divide-hairline border-y border-hairline">
-          <li v-for="e in examples" :key="e.citation" class="py-4">
-            <p class="text-ink">
-              <NuxtLink v-if="e.path" :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-              <span v-else class="font-medium">{{ e.citation }}</span>
-              {{ e.title }}
-            </p>
-            <p class="mt-0.5 text-sm text-ink-secondary">
-              {{ e.classLabel }}<template v-if="!e.begutachtungNamed">. Nennt die Begutachtung nicht.</template>
-            </p>
-            <figure class="mt-2">
-              <blockquote class="text-ink">„{{ e.quote }}“</blockquote>
-              <figcaption class="mt-1 text-xs text-ink-muted">
-                <ExternalLink :href="e.sourceUrl" class="link-muted">{{ e.sourceLabel }}</ExternalLink>
-              </figcaption>
-            </figure>
-          </li>
-        </ul>
-      </Disclosure>
-      <SectionCredits :as-of="formatDateDe(r.accounts.readOn)" :sources="SOURCES_ACCOUNTS" :marked="false" own="Lesung">
-        <SourceItems :sources="SOURCES_ACCOUNTS" />
-        <template #method>
-          <MethodZahlenUebernommen :reading="readingDe()" :scope="accountScopeDe()" />
-        </template>
-      </SectionCredits>
-    </ProseSection>
+      <template #evidence>
+        <Disclosure size="sm" tone="secondary" class="mt-4">
+          <template #summary>{{ examplesSummaryDe() }}</template>
+          <p class="mt-2 text-sm text-ink-secondary">
+            Die Stellen stehen so in den Erläuterungen, auch mit ihren
+            Schreibfehlern; eckige Klammern ergänzen, was im Dokument in der
+            Zeile davor steht.
+          </p>
+          <ul role="list" class="mt-2 divide-y divide-hairline border-y border-hairline">
+            <li v-for="e in examples" :key="e.citation" class="py-4">
+              <p class="text-ink">
+                <NuxtLink v-if="e.path" :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
+                <span v-else class="font-medium">{{ e.citation }}</span>
+                {{ e.title }}
+              </p>
+              <p class="mt-0.5 text-sm text-ink-secondary">
+                {{ e.classLabel }}<template v-if="!e.begutachtungNamed">. Nennt die Begutachtung nicht.</template>
+              </p>
+              <figure class="mt-2">
+                <blockquote class="text-ink">„{{ e.quote }}“</blockquote>
+                <figcaption class="mt-1 text-xs text-ink-muted">
+                  <ExternalLink :href="e.sourceUrl" class="link-muted">{{ e.sourceLabel }}</ExternalLink>
+                </figcaption>
+              </figure>
+            </li>
+          </ul>
+        </Disclosure>
+      </template>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.accounts.readOn)" :sources="SOURCES_ACCOUNTS" :marked="false" own="Lesung">
+          <SourceItems :sources="SOURCES_ACCOUNTS" />
+          <template #method>
+            <MethodZahlenUebernommen :reading="readingDe()" :scope="accountScopeDe()" />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
 
     <!-- 5. By the body responsible: one row per ministry, by name, never a ranking. -->
-    <ProseSection id="ministerien" heading="Nach Ministerium">
-      <p>{{ ministriesIntroDe() }}</p>
+    <DataSection id="ministerien" heading="Nach Ministerium">
+      <template #reading>
+        <p>{{ ministriesIntroDe() }}</p>
+      </template>
 
       <!-- Two tables in the white table box (29.11.2026, maintainer on a
            mock; one table of five columns until then): rows lead on, so the
@@ -507,12 +512,12 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
            window: the frame clips (`overflow-clip`) without scrolling. -->
       <h3 class="mt-8 text-lg font-semibold text-ink">{{ MINISTRY_HEAD_DE.frist.heading }}</h3>
       <p class="mt-1 text-sm text-ink-secondary">{{ MINISTRY_HEAD_DE.frist.lead }}</p>
-      <div :class="FRAME" class="mt-3 text-sm">
+      <TableFrame class="mt-3 text-sm">
         <div :class="[FRIST_GRID, MINISTRY_HEAD]" aria-hidden="true">
           <span class="hidden lg:block">{{ MINISTRY_HEAD_DE.frist.name }}</span>
           <span class="flex flex-col">
             {{ MINISTRY_HEAD_DE.frist.weeks }}
-            <span :class="COLUMNS" class="mt-auto pt-1 text-center text-xs font-normal text-ink-muted">
+            <span class="mt-auto grid gap-x-0.5 pt-1 text-center text-xs font-normal text-ink-muted" :style="columnsStyle(ministries[0]?.weeks.length ?? 0)">
               <span v-for="w in ministries[0]?.weeks" :key="w.tick">{{ w.tick }}</span>
             </span>
           </span>
@@ -529,7 +534,7 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
                    median as the summary (maintainer, 29.11.2026). -->
               <span class="block">
                 <span class="sr-only">{{ MINISTRY_FIGURES_DE.weeks }}</span>
-                <MeterColumns :columns="m.weeks" :whole="m.weeks[0]?.whole ?? 0" :ink-column="m.weeks.length - 1" />
+                <MeterColumns :columns="weekColumns(m.weeks)" :whole="m.weeks[0]?.whole ?? 0" />
               </span>
               <span class="block">
                 <span class="sr-only">{{ MINISTRY_FIGURES_DE.median }} </span>
@@ -539,11 +544,11 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
             </NuxtLink>
           </li>
         </ul>
-      </div>
+      </TableFrame>
 
       <h3 class="mt-8 text-lg font-semibold text-ink">{{ MINISTRY_HEAD_DE.vorlage.heading }}</h3>
       <p class="mt-1 text-sm text-ink-secondary">{{ MINISTRY_HEAD_DE.vorlage.lead }}</p>
-      <div :class="FRAME" class="mt-3 text-sm">
+      <TableFrame class="mt-3 text-sm">
         <div :class="[VORLAGE_GRID, MINISTRY_HEAD]" aria-hidden="true">
           <span class="hidden lg:block">{{ MINISTRY_HEAD_DE.vorlage.name }}</span>
           <!-- Each column's name, and under it what the parts of its bar
@@ -553,7 +558,7 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
             {{ col.name }}
             <span class="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1 text-xs font-normal text-ink-muted">
               <!-- An item may wrap; its swatch keeps to the first line. -->
-              <span v-for="p in col.parts" :key="p.key" class="inline-flex items-start gap-1.5"><span class="mt-1 h-2 w-4 shrink-0 rounded-[2px]" :class="STACK_TONE[p.tone]" />{{ p.label }}</span>
+              <span v-for="p in col.parts" :key="p.key" class="inline-flex items-start gap-1.5"><StackSwatch :tone="p.tone" size="sm" />{{ p.label }}</span>
             </span>
           </span>
         </div>
@@ -574,7 +579,7 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
             </NuxtLink>
           </li>
         </ul>
-      </div>
+      </TableFrame>
 
       <!-- No legend under the box (maintainer, 29.11.2026): what the two
            shares of the Vorlagen count stands in „Methode", and a cell with
@@ -582,36 +587,40 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
 
       <!-- Nothing dropped: the Vorlagen in no row, one click down, in the
            rows of `/genauigkeit`'s „Im Einzelnen". -->
-      <Disclosure size="sm" tone="secondary" class="mt-4">
-        <template #summary>{{ notInListDe() }}</template>
-        <p class="mt-2 text-sm font-medium text-ink">{{ sharedHeadDe() }}</p>
-        <p class="mt-0.5 text-sm text-ink-secondary">{{ SHARED_REASON_DE }}</p>
-        <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
-          <div v-for="s in shared" :key="s.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
-            <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
-            <dd class="mt-0.5 sm:mt-0">
-              <span class="block text-ink">{{ s.title }}</span>
-              <span class="block text-ink-secondary">{{ s.classLabel }} · {{ s.ministries }}</span>
-            </dd>
-          </div>
-        </dl>
-        <p class="mt-4 text-sm font-medium text-ink">{{ leftOutHeadDe() }}</p>
-        <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
-          <div v-for="l in leftOut" :key="l.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
-            <dt class="text-ink">{{ l.citation }}</dt>
-            <dd class="mt-0.5 text-ink-secondary sm:mt-0">
-              {{ l.reason }}:
-              <template v-for="(d, i) in l.drafts" :key="d.citation"><template v-if="i">, </template><NuxtLink v-if="d.path" :to="d.path" class="link-inline">{{ d.citation }}</NuxtLink><template v-else>{{ d.citation }}</template></template>
-            </dd>
-          </div>
-        </dl>
-      </Disclosure>
-      <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_MINISTRIES" :marked="false" own="Zählung">
-        <SourceItems :sources="SOURCES_MINISTRIES" />
-        <template #method>
-          <MethodZahlenMinisterien />
-        </template>
-      </SectionCredits>
-    </ProseSection>
+      <template #evidence>
+        <Disclosure size="sm" tone="secondary" class="mt-4">
+          <template #summary>{{ notInListDe() }}</template>
+          <p class="mt-2 text-sm font-medium text-ink">{{ sharedHeadDe() }}</p>
+          <p class="mt-0.5 text-sm text-ink-secondary">{{ SHARED_REASON_DE }}</p>
+          <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
+            <div v-for="s in shared" :key="s.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
+              <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
+              <dd class="mt-0.5 sm:mt-0">
+                <span class="block text-ink">{{ s.title }}</span>
+                <span class="block text-ink-secondary">{{ s.classLabel }} · {{ s.ministries }}</span>
+              </dd>
+            </div>
+          </dl>
+          <p class="mt-4 text-sm font-medium text-ink">{{ leftOutHeadDe() }}</p>
+          <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
+            <div v-for="l in leftOut" :key="l.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
+              <dt class="text-ink">{{ l.citation }}</dt>
+              <dd class="mt-0.5 text-ink-secondary sm:mt-0">
+                {{ l.reason }}:
+                <template v-for="(d, i) in l.drafts" :key="d.citation"><template v-if="i">, </template><NuxtLink v-if="d.path" :to="d.path" class="link-inline">{{ d.citation }}</NuxtLink><template v-else>{{ d.citation }}</template></template>
+              </dd>
+            </div>
+          </dl>
+        </Disclosure>
+      </template>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_MINISTRIES" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_MINISTRIES" />
+          <template #method>
+            <MethodZahlenMinisterien />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
   </div>
 </template>

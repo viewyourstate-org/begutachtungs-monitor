@@ -217,16 +217,16 @@ describe('wegFunnel', () => {
     }
   })
 
-  it('draws the whole §§ as a square of 100 whose reasons add up to its rest (29.11.2026)', () => {
+  it('splits the whole §§ out of 100, the reasons adding up to the rest (29.11.2026)', () => {
     const g = ganzTeile()
     expect(g.parts.map((p) => p.art)).toEqual(['ohne', 'nichtGezeigt'])
     expect(g.parts[0]!.of100 + g.parts[1]!.of100).toBe(100)
     const f = wegFunnel()
     expect(g.parts[0]!.count).toBe(f.shown)
-    // In the order of the steps, only where a § ended, their squares the square's rest.
+    // In the order of the steps, only where a § ended, their shares the rest's.
     expect(g.reasons.map((r) => r.key)).toEqual(f.stufen.filter((st) => st.dropped > 0).map((st) => st.key))
     expect(g.reasons.reduce((n, r) => n + (r.of100 === 'unter 1' ? 0 : Number(r.of100)), 0)).toBe(g.parts[1]!.of100)
-    // A reason too small for a square says so, never „0".
+    // A reason under one percent says so, never „0".
     const tiny = ganzTeile(wegFunnel({ drafts: 1, changed: 1000, shown: 990, notRun: {}, causes: { 'gesetz-unbekannt': 1, verweigert: 9 } }))
     expect(tiny.reasons.map((r) => r.of100)).toEqual(['unter 1', '1'])
   })
@@ -580,7 +580,7 @@ describe('the Länder and the rules, named (24.11.2026)', () => {
     expect(landsNotRead(r)).toEqual(['noe', 'stmk', 'vbg'])
     const land = genauigkeitArten().find((a) => a.id === 'land-gegenueberstellung')!
     expect(land.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Burgenland, Niederösterreich, Steiermark und Vorarlberg liest der Monitor noch nicht.')
-    // Kärnten: why it has no check, where the squares are.
+    // Kärnten: why it has no check, where the bar is.
     expect(land.split!.after).toContain('nicht der neue, sondern die Anweisungen des Entwurfs')
   })
 
@@ -603,7 +603,7 @@ describe('the Länder and the rules, named (24.11.2026)', () => {
 })
 
 describe('out of 100', () => {
-  it('draws the ministry\'s annex as the four things a § can be, the squares adding up to 100 and the counts to the whole', () => {
+  it('draws the ministry\'s annex as the four things a § can be, the shares adding up to 100 and the counts to the whole', () => {
     for (const r of [GENAUIGKEIT, withMarks()]) {
       const split = genauigkeitArten(r).find((a) => a.id === 'gegenueberstellung')!.split!
       expect(split.parts.map((p) => p.art)).toEqual(['ohne', 'nichtBestaetigt', 'nichtGeprueft', 'nichtGezeigt'])

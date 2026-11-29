@@ -143,10 +143,10 @@ export function partDe(count: number, whole: number): string {
 }
 
 /**
- * The parts of one whole in whole units of `unit` (100 squares, 1,000 tenths
- * of a percent) that add up to exactly `unit`: each part rounded down, the
- * units left over to the parts with the largest remainder (24.11.2026).
- * Rounded one by one, the squares of a „von 100" figure came to 99 or 101,
+ * The parts of one whole in whole units of `unit` (100 percent, 1,000
+ * tenths of a percent) that add up to exactly `unit`: each part rounded
+ * down, the units left over to the parts with the largest remainder
+ * (24.11.2026). Rounded one by one, the parts of a whole came to 99 or 101,
  * and the steps of a funnel did not subtract to the figure at its end.
  */
 export function largestRemainder(counts: readonly number[], unit: number): number[] {
@@ -468,7 +468,7 @@ export interface GenauigkeitArt {
    * time reader had taken the 0 % of a Land's comparison for one more bar
    * (20.11.2026): the warning stays at the bar.
    */
-  /** What a § of this kind can be, out of 100: the marks a reader meets on a draft's page, as squares. */
+  /** What a § of this kind can be, out of 100: the marks a reader meets on a draft's page, as one stacked bar. */
   split?: { caption: string; parts: HundertTeil[]; after?: string }
   /** Where nothing can be split into parts: the few figures that say the result, as numbers. */
   facts?: { value: string; label: string }[]
@@ -495,12 +495,11 @@ export const GENAUIGKEIT_ROW_DE = {
 /* ------------------------------------------------------------------ */
 
 /**
- * What a § can be on a draft's page, drawn as a square of 100 (24.11.2026):
- * „73 von 100 ohne Vermerk" is read at once where „4.654 von 6.353" is not,
- * and the four squares say what the marks mean on the way. Each kind of
- * square mirrors the § on the page: ink where nothing stands at it, a grey
- * where a check did not go through, the dotted outline of the „nicht
- * geprüft" pill, the dashed outline of „nicht gezeigt".
+ * What a § can be on a draft's page, out of 100 (24.11.2026): „73 % ohne
+ * Vermerk" is read at once where „4.654 von 6.353" is not, and the legend
+ * says what the marks mean on the way. Drawn as one stacked bar since
+ * 29.11.2026 (a square of 100 until then); each class in the shade of the §
+ * on the page (`GENAUIGKEIT_TONE` in `app/utils/genauigkeitRows.ts`).
  */
 export type HundertArt = 'ohne' | 'nichtBestaetigt' | 'nichtGeprueft' | 'nichtGezeigt'
 
@@ -510,7 +509,7 @@ export interface HundertTeil {
   /** What it means for the §, in one short sentence. */
   meaning: string
   count: number
-  /** Squares of 100; the parts add up to exactly 100 (`largestRemainder`). */
+  /** Its share in percent; the parts add up to exactly 100 (`largestRemainder`). */
   of100: number
 }
 
@@ -609,7 +608,7 @@ function annexArt(r: GenauigkeitRecord): GenauigkeitArt {
   return {
     ...frame,
     split: {
-      caption: 'Von 100 Paragraphen der Textgegenüberstellungen',
+      caption: `Von ${n(marks.shown + a.withheld)} Paragraphen der Textgegenüberstellungen`,
       parts: hundertTeile([
         { art: 'ohne', label: 'ohne Vermerk', meaning: 'Die Prüfungen haben nichts gefunden.', count: marks.clean },
         { art: 'nichtBestaetigt', label: '„nicht bestätigt“', meaning: 'Eine der Prüfungen ging nicht auf.', count: marks.unconfirmed },
@@ -772,7 +771,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         `In Kärnten gibt es diese Prüfung nicht. Dort tragen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“.`,
       ],
       split: {
-        caption: `Von 100 Paragraphen bei ${landNames}`,
+        caption: `Von ${n(tgu.shown + tgu.withheldAll)} Paragraphen bei ${landNames}`,
         parts: hundertTeile([
           { art: 'ohne', label: 'ohne Vermerk', meaning: 'Der neue Text stimmt Wort für Wort mit dem Entwurf, und was er streicht, ordnet der Entwurf an.', count: landClean },
           { art: 'nichtGeprueft', label: '„nicht geprüft“', meaning: 'Neuer oder gestrichener Text ließ sich nicht Wort für Wort bestätigen.', count: landMarked },
@@ -1144,46 +1143,41 @@ export function wegFunnel(funnel: GenauigkeitRecord['lesefassung']['funnel'] = G
   return { total, shown: funnel.shown, witnessed: funnel.witnessed ?? 0, stufen, outside }
 }
 
-/** One reason a changed § is not written out whole, as the square of 100 says it under its legend. */
+/** One reason a changed § is not written out whole, as a row under its class. */
 export interface GanzGrund {
   key: (typeof FUNNEL_STEPS)[number]
   label: string
   why: string
   count: number
-  /** „18", „unter 1": its share of the 100 squares. */
+  /** „18", „unter 1": its share in percent. */
   of100: string
 }
 
 /**
- * How many changed §§ the monitor writes out whole, as a square of 100
+ * How many changed §§ the monitor writes out whole, out of 100
  * (29.11.2026, maintainer; until then a funnel of four shrinking bars): the
- * same picture as the two annex squares, so the three figures of the page
- * read alike, and one quotable split („63 von 100 ganz gezeigt") instead of
- * four overlapping percentages. Two parts, each drawn as the § looks on a
- * draft's page: ink where it is shown whole, the dashed outline of „nicht
- * gezeigt" where it is not. The reasons stand under the legend in the order
- * of the steps, because a § ends at the first it fails; their squares come
- * from the same `largestRemainder` as the shown ones, so they add up to the
- * square's rest.
+ * same picture as the two annex splits, so the three figures of the page
+ * read alike, and one quotable split („63 % ganz gezeigt") instead of four
+ * overlapping percentages. Two parts; the reasons stand under the second
+ * in the order of the steps, because a § ends at the first it fails. Their
+ * shares come from the same `largestRemainder` as the shown ones, so they
+ * add up to the second part's.
  */
 export function ganzTeile(f: WegFunnel = wegFunnel()): {
   parts: HundertTeil[]
   reasons: GanzGrund[]
-  /** Of the 100, the §§ shown on the draft's own text where the annex reads otherwise (`WegFunnel.witnessed`), in the square's units: „4“; null where there are none. */
-  witnessed: string | null
 } {
-  const squares = largestRemainder([f.shown, ...f.stufen.map((st) => st.dropped)], 100)
+  const shares = largestRemainder([f.shown, ...f.stufen.map((st) => st.dropped)], 100)
   const dropped = f.total - f.shown
   const of100 = (n: number, count: number) => (n === 0 && count > 0 ? 'unter 1' : String(n))
   return {
     parts: [
-      { art: 'ohne', label: 'ganz gezeigt', meaning: 'So, wie der Paragraph lautet, wenn der Entwurf unverändert Gesetz wird.', count: f.shown, of100: squares[0]! },
-      { art: 'nichtGezeigt', label: 'nicht ganz ausgeschrieben', meaning: 'Die Textgegenüberstellung bleibt zu sehen, am Paragraphen steht der Grund.', count: dropped, of100: 100 - squares[0]! },
+      { art: 'ohne', label: 'ganz gezeigt', meaning: 'So, wie der Paragraph lautet, wenn der Entwurf unverändert Gesetz wird.', count: f.shown, of100: shares[0]! },
+      { art: 'nichtGezeigt', label: 'nicht ganz ausgeschrieben', meaning: 'Die Textgegenüberstellung bleibt zu sehen, am Paragraphen steht der Grund.', count: dropped, of100: 100 - shares[0]! },
     ],
     reasons: f.stufen
-      .map((st, i) => ({ key: st.key, label: FUNNEL_GROUP_DE[st.key], why: st.why, count: st.dropped, of100: of100(squares[i + 1]!, st.dropped) }))
+      .map((st, i) => ({ key: st.key, label: FUNNEL_GROUP_DE[st.key], why: st.why, count: st.dropped, of100: of100(shares[i + 1]!, st.dropped) }))
       .filter((r) => r.count > 0),
-    witnessed: f.witnessed ? of100(Math.round((100 * f.witnessed) / f.total), f.witnessed) : null,
   }
 }
 

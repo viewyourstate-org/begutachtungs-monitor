@@ -17,14 +17,15 @@
  * of five steps with a paragraph each, and per kind of comparison up to
  * seven bars, each with a line of counts — too much to scan, and exact
  * counts tell a reader less than shares and figures (maintainer). Now:
- *   - four shares at the top, as large as a heading, and what stays to
+ *   - four shares at the top as tiles (`StatTiles`), and what stays to
  *     check as four lines that open in bold;
  *   - one picture of an injected fault, which says what every share below
  *     is of;
- *   - per kind the same order (`GenauigkeitArt`): what it is held against,
- *     one figure — out of 100 where a § can be one of several things, a
- *     funnel for how many whole §§ arrive —, what the check catches almost
- *     always as one bar, and every short bar alone with its why;
+ *   - per kind the order of `DataSection`, as on `/zahlen`
+ *     (`GenauigkeitArt`, 29.11.2026): what it is checked against as the
+ *     yardstick, one figure — a stacked bar where a § can be one of
+ *     several things and for how many whole §§ arrive, tiles where nothing
+ *     splits —, and the injected faults as a table;
  *   - every count and sentence that stood here before, under „Im
  *     Einzelnen" of its kind. Nothing is gone, it is one click down.
  *
@@ -61,6 +62,13 @@ const probeNote = [probe.where, probe.differs, probe.notMeaning, probe.caveat].f
 const risOnly = GENAUIGKEIT.lesefassung.risOnly
 const annex = GENAUIGKEIT.annex
 const notMatched = GENAUIGKEIT.lesefassung.funnel.notRun.zuordnung ?? 0
+/* The tiles (`StatTiles`): the four shares at the top, the whole § against the law, and the strictness as two frequencies. */
+const kurzTiles = kurz.kacheln.map((k) => ({ key: k.id, value: k.value, label: k.label, note: k.note }))
+const probeTiles = [{ key: 'probe', value: probe.value, label: 'stimmen Wort für Wort mit dem späteren Gesetz.', note: probeNote }]
+const strictTiles = [
+  { key: 'without', value: formatNumberDe(probe.without), unit: 'von 1.000', label: 'ohne die Prüfung nicht das Gesetz' },
+  { key: 'with', value: formatNumberDe(probe.with), unit: 'von 1.000', label: 'mit der Prüfung nicht das Gesetz' },
+]
 /** The example's figure with one injected fault: „2029" with its digits swapped. */
 const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich …' }
 </script>
@@ -80,17 +88,9 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
     </p>
 
     <ProseSection id="kurz" heading="Auf einen Blick" first>
-      <!-- Facts to consult, so a frame each (box grammar); the serif carries
-           stat values. In a div: a list right under the section takes the
-           prose list's spacing and bullets. -->
+      <!-- In a div: a list right under the section takes the prose list's spacing. -->
       <div class="mt-6">
-        <ul class="grid list-none gap-3 pl-0 sm:grid-cols-2">
-          <li v-for="k in kurz.kacheln" :key="k.id" class="rounded-xl border border-hairline bg-frame px-4 py-4">
-            <p class="font-heading text-4xl leading-none text-ink">{{ k.value }}</p>
-            <p class="mt-2 text-sm leading-snug text-ink">{{ k.label }}</p>
-            <p v-if="k.note" class="mt-1 text-xs text-ink-secondary">{{ k.note }}</p>
-          </li>
-        </ul>
+        <StatTiles :tiles="kurzTiles" />
       </div>
       <h3 class="mt-8 text-lg font-semibold text-ink">Was selbst nachzusehen bleibt</h3>
       <ul>
@@ -178,25 +178,10 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
       </p>
       <GenauigkeitGanzGezeigt :funnel="funnel" :drafts="GENAUIGKEIT.lesefassung.funnel.drafts" />
       <h3 id="lesefassung-gesetz" class="mt-8 scroll-mt-6 text-lg font-semibold text-ink">Wie oft er dem Gesetz entspricht</h3>
-      <div class="mt-3 rounded-xl border border-hairline bg-frame px-4 py-4">
-        <p class="font-heading text-4xl leading-none text-ink">{{ probe.value }}</p>
-        <p class="mt-2 text-sm text-ink">stimmen Wort für Wort mit dem späteren Gesetz.</p>
-        <p class="mt-1 text-xs text-ink-secondary">{{ probeNote }}</p>
-      </div>
+      <StatTiles class="mt-3" :tiles="probeTiles" />
       <!-- The trade-off, in the open (20.11.2026), as frequencies since 24.11.2026: 99,9 against 96,6 % read as a rounding. -->
       <p class="mt-4 text-sm text-ink">Die Prüfung ist streng. In einem zweiten Test an Bundesgesetzblättern:</p>
-      <div class="mt-2">
-        <dl class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline bg-frame px-4 py-3">
-            <dt class="mt-1 text-sm text-ink-secondary">ohne die Prüfung nicht das Gesetz</dt>
-            <dd class="text-sm text-ink"><span class="font-heading text-3xl">{{ formatNumberDe(probe.without) }}</span> von 1.000</dd>
-          </div>
-          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline bg-frame px-4 py-3">
-            <dt class="mt-1 text-sm text-ink-secondary">mit der Prüfung nicht das Gesetz</dt>
-            <dd class="text-sm text-ink"><span class="font-heading text-3xl">{{ formatNumberDe(probe.with) }}</span> von 1.000</dd>
-          </div>
-        </dl>
-      </div>
+      <StatTiles class="mt-2" :tiles="strictTiles" />
       <p class="mt-2 text-sm text-ink-secondary">Dafür zeigt der Monitor mit der Prüfung weniger ganze Paragraphen.</p>
       <template #details>
         <div class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">

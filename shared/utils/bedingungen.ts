@@ -229,7 +229,7 @@ function medianWeeksDaysDe(days: number): string {
 }
 
 /**
- * One part of a whole as the page's meter lays it out (`GenauigkeitMeter`):
+ * One part of a whole as the page's legend rows lay it out (`StackLegend`):
  * the name, the percentage as the figure, the count as the quiet text before
  * it (29.11.2026: percentages scan better, the counts stay printed; the
  * whole stands once in the line above the list, not in every row), and the
@@ -642,7 +642,7 @@ export interface SplitEnd {
 
 /**
  * The Vorlagen by when they were tabled, as ONE bar of the 127, drawn as
- * the page's other wholes (`MeterStack`, 29.11.2026, maintainer; until
+ * the page's other wholes (`StackChart`, 29.11.2026, maintainer; until
  * then both ends named on one line above a meter): a two-part split needs
  * no second bar, and a caption, a label, a note and the prose around one
  * bar were five kinds of text for one number. The ink part is those tabled
