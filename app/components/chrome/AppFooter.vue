@@ -90,17 +90,23 @@ const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
            set apart by a gap, not a dot: the underline already marks where
            a link ends (`docs/decisions/ui.md`, „A middle dot separates
            plain facts"). Every link keeps the target size the Impressum's
-           had (`tap-target`). -->
-      <div class="flex flex-col gap-1 text-sm leading-relaxed text-ink-muted">
+           had, but as layout, not as `tap-target`: that utility cancels
+           its height with negative margins, so once the row wraps, a
+           lower line's targets cover the lower half of the line above
+           and take its clicks. Here each line is as tall as its targets,
+           and one `-my-2` on the block keeps the footer's outer rhythm.
+           The statement takes a line of the same height, so it stands at
+           the distance the link lines keep from each other. -->
+      <div class="-my-2 flex flex-col text-sm leading-relaxed text-ink-muted">
         <nav aria-label="Fußzeile">
           <ul class="flex flex-wrap items-center gap-x-5">
             <li v-for="link in footerLinks" :key="link.label">
-              <ExternalLink v-if="link.href" :href="link.href" class="tap-target link-muted">{{ link.label }}</ExternalLink>
-              <NuxtLink v-else :to="link.to!" class="tap-target link-muted">{{ link.label }}</NuxtLink>
+              <ExternalLink v-if="link.href" :href="link.href" class="inline-flex min-h-target items-center link-muted">{{ link.label }}</ExternalLink>
+              <NuxtLink v-else :to="link.to!" class="inline-flex min-h-target items-center link-muted">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </nav>
-        <p>Kein amtliches Angebot.</p>
+        <p class="flex min-h-target items-center">Kein amtliches Angebot.</p>
       </div>
     </div>
   </footer>
