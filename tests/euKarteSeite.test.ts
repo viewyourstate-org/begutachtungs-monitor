@@ -361,14 +361,14 @@ describe('the fold of acts drafts only restate', () => {
   ] satisfies EuActsResponse['restatingOnly']
 
   it('counts restating drafts, never Länder, in the dative after „wiederholt in"', () => {
-    expect(restatingCountsDe({ bund: 3, laender: 1 })).toBe('wiederholt in 3 Entwürfen des Bundes · 1 Entwurf der Länder')
+    expect(restatingCountsDe({ bund: 3, laender: 1 })).toBe('wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder')
     expect(restatingCountsDe({ bund: 1, laender: 0 })).toBe('wiederholt in 1 Entwurf des Bundes')
     expect(restatingCountsDe({ bund: 0, laender: 2 })).toBe('wiederholt in 2 Entwürfen der Länder')
   })
 
   it('gives the rows the overview\'s anatomy and order; a directive without a date says „keine bekannt"', () => {
     expect(euRestatingRows({ restatingOnly: restating }, '2026-11-16')).toEqual([
-      { key: '32009L0043', label: 'Richtlinie 2009/43/EG', path: '/eu-recht/richtlinie/2009/43', subject: null, state: { label: 'Umsetzungsfrist', detail: 'bis 30.06.2011', tone: 'inactive', actionable: false }, counts: 'wiederholt in 3 Entwürfen des Bundes · 1 Entwurf der Länder', lands: ['Salzburg'], drafts: { value: '4', counted: true, detail: 'Bund 3 · Länder 1', said: 'wiederholt in 3 Entwürfen des Bundes · 1 Entwurf der Länder (Salzburg)' }, landsLine: 'Länder: Salzburg' },
+      { key: '32009L0043', label: 'Richtlinie 2009/43/EG', path: '/eu-recht/richtlinie/2009/43', subject: null, state: { label: 'Umsetzungsfrist', detail: 'bis 30.06.2011', tone: 'inactive', actionable: false }, counts: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder', lands: ['Salzburg'], drafts: { value: '4', counted: true, detail: 'Bund 3 · Länder 1', said: 'wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder (Salzburg)' }, landsLine: 'Länder: Salzburg' },
       { key: '32014L0024', label: 'Richtlinie 2014/24/EU', path: '/eu-recht/richtlinie/2014/24', subject: null, state: { label: 'Umsetzungsfrist', detail: 'keine bekannt', tone: 'inactive', actionable: false }, counts: 'wiederholt in 2 Entwürfen der Länder', lands: ['Burgenland', 'Kärnten'], drafts: { value: '2', counted: true, detail: 'Länder', said: 'wiederholt in 2 Entwürfen der Länder (Burgenland, Kärnten)' }, landsLine: 'Länder: Burgenland, Kärnten' },
       { key: '32016R0679', label: 'Verordnung (EU) 2016/679', path: '/eu-recht/verordnung/2016/679', subject: null, state: { label: 'Gilt unmittelbar', detail: 'keine Umsetzungsfrist', tone: 'inactive', actionable: false }, counts: 'wiederholt in 1 Entwurf des Bundes', lands: [], drafts: { value: '1', counted: true, detail: 'Bund', said: 'wiederholt in 1 Entwurf des Bundes' }, landsLine: null },
     ])

@@ -56,7 +56,7 @@ export function countsDe(counts: { bund: number; laender: number }): string {
 }
 
 /**
- * „wiederholt in 3 Entwürfen des Bundes · 1 Entwurf der Länder" — the
+ * „wiederholt in 3 Entwürfen des Bundes und 1 Entwurf der Länder" — the
  * counts line of an act only restating drafts name (its own section under
  * the map, `EuActsResponse.restatingOnly`). Drafts, never Länder, as in `countsDe`;
  * the dative after „in".
@@ -65,7 +65,7 @@ export function restatingCountsDe(counts: { bund: number; laender: number }): st
   const n = (k: number) => (k === 1 ? '1 Entwurf' : `${k} Entwürfen`)
   const parts = [counts.bund > 0 ? `${n(counts.bund)} des Bundes` : null, counts.laender > 0 ? `${n(counts.laender)} der Länder` : null]
     .filter((x): x is string => x !== null)
-  return parts.length ? `wiederholt in ${parts.join(' · ')}` : ''
+  return parts.length ? `wiederholt in ${parts.join(' und ')}` : ''
 }
 
 /* ------------------------------------------------------------------ *

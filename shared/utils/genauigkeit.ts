@@ -548,7 +548,7 @@ function chainBar(label: string, faults: readonly ChainFault[], why?: string): F
  * the § stays, marked „nicht bestätigt".
  */
 export function faultNoteDe(fault: FaultBar): string {
-  const low = fault.weakest ? ` · schwächster Fall ${fault.weakest}\u00a0%` : ''
+  const low = fault.weakest ? `; schwächster Fall ${fault.weakest}\u00a0%` : ''
   if (fault.shownAsChange) return `${n(fault.caught)} von ${n(fault.tried)} eingebauten Änderungen als Änderung gezeigt${low}`
   const caught = `${n(fault.caught)} von ${n(fault.tried)} eingebauten Fehlern gefangen`
   if (fault.withheld === undefined || fault.caught === 0) return `${caught}${low}`

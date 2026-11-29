@@ -310,7 +310,7 @@ describe('genauigkeitArten', () => {
     // Below the line, under its own heading, and named as what it counts (24.11.2026).
     expect(fehlerBild(art.faults)).toMatchObject({ strong: [], weakLabel: 'Nicht immer als Änderung gezeigt' })
     // Caught there means shown as a change, the opposite of what the page's other bars count (23.11.2026).
-    expect(faultNoteDe(art.faults[0]!)).toBe('68 von 70 eingebauten Änderungen als Änderung gezeigt · schwächster Fall 93,3\u00a0%')
+    expect(faultNoteDe(art.faults[0]!)).toBe('68 von 70 eingebauten Änderungen als Änderung gezeigt; schwächster Fall 93,3\u00a0%')
     expect(art.faultsHeading).toBe('Eingebaute Änderungen im Vergleich der Fassungen')
     expect(art.missed.join(' ')).toContain('Wie oft das vorkommt, misst dieser Test nicht.')
     expect(art.measured.join(' ')).toContain('70 eingebaute Änderungen')
@@ -416,10 +416,10 @@ describe('genauigkeitArten', () => {
     ])
     expect(bars.map((b) => b.blind ?? false)).toEqual([false, false, false, false, false, false, true])
     expect(bars.slice(0, 5).map(faultNoteDe)).toEqual([
-      '492 von 500 eingebauten Fehlern gefangen: alle mit Vermerk gezeigt · schwächster Fall 98,0\u00a0%',
+      '492 von 500 eingebauten Fehlern gefangen: alle mit Vermerk gezeigt; schwächster Fall 98,0\u00a0%',
       '72 von 80 eingebauten Fehlern gefangen: alle mit Vermerk gezeigt',
       '140 von 160 eingebauten Fehlern gefangen: 4 nicht mehr gezeigt, 136 mit Vermerk gezeigt',
-      '114 von 120 eingebauten Fehlern gefangen: 100 nicht mehr gezeigt, 14 mit Vermerk gezeigt · schwächster Fall 90,0\u00a0%',
+      '114 von 120 eingebauten Fehlern gefangen: 100 nicht mehr gezeigt, 14 mit Vermerk gezeigt; schwächster Fall 90,0\u00a0%',
       '96 von 120 eingebauten Fehlern gefangen: 80 nicht mehr gezeigt, 16 mit Vermerk gezeigt',
     ])
   })

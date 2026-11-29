@@ -1047,7 +1047,7 @@ export const ECI_MATRIX: WegMatrix = {
       {
         id: 'eu-buergerinitiative',
         label: 'Europäische Bürgerinitiative',
-        note: 'unterstützen · die Kommission antwortet binnen sechs Monaten mit Gründen',
+        note: 'unterstützen; die Kommission antwortet binnen sechs Monaten mit Gründen',
         noteLink: null,
         notFollowed: null,
         cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'offen', einreichung: 'offen', antwort: 'offen' },
@@ -1118,7 +1118,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
       {
         id: 'anliegen-petition',
         label: 'Petition',
-        note: 'über Abgeordnete einbringen · der Ausschuss muss berichten',
+        note: 'über Abgeordnete einbringen; der Ausschuss muss berichten',
         noteLink: null,
         source: PARLAMENT_SOURCE,
         notFollowed: null,
@@ -1132,7 +1132,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
       {
         id: 'anliegen-buergerinitiative',
         label: 'Parlamentarische Bürgerinitiative',
-        note: 'mit 500 Unterschriften einbringen · der Ausschuss muss berichten',
+        note: 'mit 500 Unterschriften einbringen; der Ausschuss muss berichten',
         noteLink: null,
         source: PARLAMENT_SOURCE,
         notFollowed: null,
@@ -1182,7 +1182,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
       {
         id: 'anliegen-petition-bundesrat',
         label: 'Petition an den Bundesrat',
-        note: 'über Mitglieder des Bundesrates einbringen · ohne Bericht binnen sechs Monaten an die Regierung',
+        note: 'über Mitglieder des Bundesrates einbringen; ohne Bericht binnen sechs Monaten an die Regierung',
         noteLink: null,
         source: PARLAMENT_SOURCE,
         notFollowed: null,

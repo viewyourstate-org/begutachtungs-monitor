@@ -52,8 +52,8 @@ describe('newLawGroups', () => {
     const laws = [{ law: 'Neu', paragraphs: [para('1'), { id: 'Anlage 1', heading: null, lines: [{ text: 'x', sub: false }] }] }]
     const [g] = newLawGroups(everyLawEnd([], laws), laws, options())
     expect([g!.total, g!.schedules]).toEqual([2, 1])
-    expect(newLawTagDe(2, 1)).toBe('Neues Gesetz · 1 Paragraph · 1 Anlage')
-    expect(newLawTagDe(7, 0)).toBe('Neues Gesetz · 7 Paragraphen')
+    expect(newLawTagDe(2, 1)).toBe('Neues Gesetz: 1 Paragraph, 1 Anlage')
+    expect(newLawTagDe(7, 0)).toBe('Neues Gesetz: 7 Paragraphen')
   })
 
   it('names why a new law shows no text, and says nothing where it shows one', () => {

@@ -181,7 +181,7 @@ const DE = {
     CONSUMER_ORGANISATION: 'weitere',
   } satisfies Record<EuFeedbackOrganisationType, string>,
   /** The closing rows: what is counted, never named. */
-  unnamed: ' · ohne Namen',
+  unnamed: ', ohne Namen',
   citizens: (n: number) => countLabelDe(n, 'Bürgerin oder Bürger', 'Bürgerinnen und Bürger'),
   other: (n: number) => countLabelDe(n, 'sonstige Rückmeldung', 'sonstige Rückmeldungen'),
   unpublished: (n: number) => countLabelDe(n, 'nicht veröffentlichte Rückmeldung', 'nicht veröffentlichte Rückmeldungen'),

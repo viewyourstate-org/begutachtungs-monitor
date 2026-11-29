@@ -84,7 +84,7 @@ export const SEARCH_DE = {
     sources: (chosen: readonly SourceCode[]) => `Nach Ihrer Quellenwahl bei den Entwürfen: ${listDe(chosen.map((c) => SOURCE_NAME[c]))}.`,
     list: 'dieser Liste',
     /** The lists without a hit, in one line rather than a box each. */
-    noneIn: (headings: readonly string[]) => `Nichts gefunden in: ${headings.join(' · ')}.`,
+    noneIn: (headings: readonly string[]) => `Nichts gefunden in: ${listDe(headings)}.`,
   },
 } as const
 

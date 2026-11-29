@@ -306,7 +306,7 @@ describe('bedingungen page sentences', () => {
     const rows = fristWeekMeters()
     expect(rows.map((x) => x.figure)).toEqual(['4', '16', '17', '5', '22', '10', '26'].map((p) => `${p}\u00a0%`))
     expect(rows.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '43'])
-    expect(rows.at(-1)).toMatchObject({ label: '6 Wochen und mehr · Regelfall', part: 43, whole: 165 })
+    expect(rows.at(-1)).toMatchObject({ label: '6 Wochen und mehr (Regelfall)', part: 43, whole: 165 })
     expect(rows.filter((x) => x.label.includes('Regelfall'))).toHaveLength(1)
   })
 
@@ -485,7 +485,7 @@ describe('bedingungen page sentences', () => {
     const source = (code: string) => r.ministries.rows.find((x) => x.code === code)!
     const row = (code: string) => ministryRowView(source(code))
     const sign = `${String.fromCharCode(0xa0)}%`
-    const weekLabels = [...FRIST_WEEKS_DE.slice(0, -1), `${FRIST_WEEKS_DE.at(-1)} · Regelfall`]
+    const weekLabels = [...FRIST_WEEKS_DE.slice(0, -1), `${FRIST_WEEKS_DE.at(-1)} (Regelfall)`]
     const weeks = (counts: number[], whole: number) => counts.map((n, i) => ({ label: weekLabels[i], tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part: n, whole, count: String(n) }))
 
     it('Soziales: the median at half the Regelfall, two shares, seven classes', () => {

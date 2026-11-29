@@ -448,13 +448,13 @@ describe('the block\'s list and words', () => {
   it('closes the list with the counted figures: a kind\'s own under its tab, every figure under „Alle", none under the citizens\' tab', () => {
     const v = euFeedbackView(reading, AT)
     expect(labels(v.closing)).toEqual([
-      '2 weitere Unternehmen · ohne Namen',
-      '2 Bürgerinnen und Bürger · ohne Namen',
-      '2 sonstige Rückmeldungen · ohne Namen',
-      '1 nicht veröffentlichte Rückmeldung · ohne Namen',
+      '2 weitere Unternehmen, ohne Namen',
+      '2 Bürgerinnen und Bürger, ohne Namen',
+      '2 sonstige Rückmeldungen, ohne Namen',
+      '1 nicht veröffentlichte Rückmeldung, ohne Namen',
     ])
     expect(labels(closingRowsOf(v.closing, sel(), false))).toHaveLength(4)
-    expect(labels(closingRowsOf(v.closing, sel({ kind: 'COMPANY' }), false))).toEqual(['2 weitere Unternehmen · ohne Namen'])
+    expect(labels(closingRowsOf(v.closing, sel({ kind: 'COMPANY' }), false))).toEqual(['2 weitere Unternehmen, ohne Namen'])
     expect(closingRowsOf(v.closing, sel({ kind: 'NGO' }), false)).toEqual([])
     expect(closingRowsOf(v.closing, sel({ kind: 'buerger' }), false)).toEqual([])
     // Nothing a chip or a search could match: hidden under both.
@@ -468,15 +468,15 @@ describe('the block\'s list and words', () => {
     const r = (kinds: EuFeedbackReading['kinds'], extra: Partial<EuFeedbackReading> = {}): EuFeedbackReading => ({ total: 9, read: 9, contributions: [], kinds, citizens: { count: 0, byCountry: {} }, other: 0, unpublished: 0, ...extra })
     const named = (type: EuFeedbackReading['kinds'][number]['type']) => ({ name: 'Beispiel', type, country: null, date: null, url: null })
     const one = (type: EuFeedbackReading['kinds'][number]['type']) => euFeedbackView(r([{ type, count: 2, unnamed: 1 }], { contributions: [named(type)] })).closing[0]!.label
-    expect(one('NGO')).toBe('1 weitere Nichtregierungsorganisation · ohne Namen')
-    expect(one('COMPANY')).toBe('1 weiteres Unternehmen · ohne Namen')
-    expect(one('BUSINESS_ASSOCIATION')).toBe('1 weiterer Wirtschaftsverband · ohne Namen')
-    expect(euFeedbackView(r([{ type: 'NGO', count: 13, unnamed: 13 }])).closing[0]!.label).toBe('13 Nichtregierungsorganisationen · ohne Namen')
-    expect(euFeedbackView(r([{ type: 'NGO', count: 1, unnamed: 1 }])).closing[0]!.label).toBe('1 Nichtregierungsorganisation · ohne Namen')
+    expect(one('NGO')).toBe('1 weitere Nichtregierungsorganisation, ohne Namen')
+    expect(one('COMPANY')).toBe('1 weiteres Unternehmen, ohne Namen')
+    expect(one('BUSINESS_ASSOCIATION')).toBe('1 weiterer Wirtschaftsverband, ohne Namen')
+    expect(euFeedbackView(r([{ type: 'NGO', count: 13, unnamed: 13 }])).closing[0]!.label).toBe('13 Nichtregierungsorganisationen, ohne Namen')
+    expect(euFeedbackView(r([{ type: 'NGO', count: 1, unnamed: 1 }])).closing[0]!.label).toBe('1 Nichtregierungsorganisation, ohne Namen')
     expect(labels(euFeedbackView(r([], { citizens: { count: 1, byCountry: {} }, other: 1, unpublished: 2 })).closing)).toEqual([
-      '1 Bürgerin oder Bürger · ohne Namen',
-      '1 sonstige Rückmeldung · ohne Namen',
-      '2 nicht veröffentlichte Rückmeldungen · ohne Namen',
+      '1 Bürgerin oder Bürger, ohne Namen',
+      '1 sonstige Rückmeldung, ohne Namen',
+      '2 nicht veröffentlichte Rückmeldungen, ohne Namen',
     ])
   })
 
@@ -599,7 +599,7 @@ describe('the block\'s list and words', () => {
     const r640: EuFeedbackReading = { total: 640, read: 500, contributions: [], kinds: [{ type: 'COMPANY', count: 3, unnamed: 3 }], citizens: { count: 497, byCountry: { AUT: 12 } }, other: 0, unpublished: 0 }
     const persons = euFeedbackView(r640, AT)
     expect(feedbackMoreOf(r640, 5)).toMatchObject({ kind: 'offer', sentence: 'Gelesen sind die neuesten 500 von 640 Rückmeldungen.', label: 'Weitere 140 lesen' })
-    expect(labels(persons.closing)).toEqual(['3 Unternehmen · ohne Namen', '497 Bürgerinnen und Bürger · ohne Namen'])
+    expect(labels(persons.closing)).toEqual(['3 Unternehmen, ohne Namen', '497 Bürgerinnen und Bürger, ohne Namen'])
     expect(persons.tabs.map((t) => [t.value, t.count])).toEqual([['alle', 500], ['COMPANY', 3], ['buerger', 497]])
   })
 

@@ -124,7 +124,7 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
       <tbody v-for="group in matrix.groups" :key="group.key" :class="ROW_SCROLL">
         <tr>
           <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SECTION_BAR">
-            {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary"> ·&nbsp;{{ group.note }}</span>
+            {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary">: {{ group.note }}</span>
           </th>
         </tr>
         <tr
@@ -150,13 +150,13 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
               {{ row.label }}
             </span>
             <span v-if="row.note || row.source" class="mt-0.5 block text-ink-secondary">
-              <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"> ·&nbsp;<NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink>
+              <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
               </template><template v-if="row.source">
-                <template v-if="row.note"> ·&nbsp;</template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
+                <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
               </template>
             </span>
             <span v-if="row.notFollowed" class="mt-0.5 block text-ink-secondary">
-              <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}</span> ·&nbsp;{{ row.notFollowed }}
+              <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
             </span>
             <GapNote v-if="row.gap" as="span" :text="row.gap" class="mt-0.5 block text-ink-secondary" />
           </th>
@@ -216,13 +216,13 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
                 {{ row.label }}
               </span>
               <span v-if="row.note || row.source" class="block text-ink-secondary">
-                <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"> ·&nbsp;<NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink>
+                <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
                 </template><template v-if="row.source">
-                  <template v-if="row.note"> ·&nbsp;</template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
+                  <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
                 </template>
               </span>
               <span v-if="row.notFollowed" class="block text-ink-secondary">
-                <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}</span> ·&nbsp;{{ row.notFollowed }}
+                <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
               </span>
               <GapNote v-if="row.gap" as="span" :text="row.gap" class="block text-ink-secondary" />
             </p>

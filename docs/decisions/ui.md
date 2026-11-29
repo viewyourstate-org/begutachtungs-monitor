@@ -168,14 +168,27 @@ the reasoning in full stands in that component's header comment.
   h3 is sans in `text-lg` (`PageSubsection`), a box's name sans at body size
   in semibold (`card-heading`), a fact's label in a frame medium weight
   (`FactList`).
-- **The middle dot separates in credit lines and figures** („Quelle: … ·
-  Grafik: …", „1.085 · 23,0 %"; maintainer, 20.11.2026). **It is bound to
-  the text after it, so no line ends on one** (maintainer, 29.11.2026): in
-  a fact line the dot opens its fact (`FactLine`, `AnliegenFactLine`), in a
-  list row's identity line it stands inside the token it precedes
-  (`EntryItem`), and in running markup it is written „ ·&nbsp;" with the
-  next words. Until then a fact line kept it at the end of the line it
-  closed, so that no line started with one.
+- **A middle dot separates plain facts, and nothing else** (maintainer,
+  29.11.2026; first rule 20.11.2026). It stands between short facts of
+  plain text in a metadata line, where a comma would run into dates and
+  names: a list row's identity line (`EntryItem`), a fact line
+  (`FactLine`, `AnliegenFactLine`), the head of an EU or a Land's page, a
+  count with its note („12 Treffer · aus Bund und Ländern"), a count beside
+  its share in a legend („1.085 · 23,0 %", `StackLegend`), and the site's
+  name in a tab's title. **Never between links:** the underline already
+  marks where a link ends, so a row of links is set apart by a gap (the
+  footer, `SubscribeLinks`) and links inside a sentence by commas (the
+  Länder on `/rechtslage`, „Text, Erläuterungen" in a comparison's credit).
+  **Never in place of grammar:** a label and its explanation take a colon
+  („nicht im Monitor: …"), an aside takes parentheses („6 Wochen und mehr
+  (Regelfall)"), two clauses a semicolon (`/wege`'s notes), an enumeration
+  in a sentence „, … und" („Nichts gefunden in: A, B und C."). A credit
+  line under a section is set apart by gaps (`SectionCredits`), as it
+  always was. Where a dot stands, **it is bound to the text after it, so
+  no line ends on one** (maintainer, 29.11.2026): in a fact line the dot
+  opens its fact, in a list row's identity line it stands inside the token
+  it precedes, and in running markup it is written „ ·&nbsp;" with the
+  next words.
 - **A value set against a yardstick is drawn in `/zahlen`'s chart
   grammar** (maintainer, 29.11.2026; `ScaleBar` and its wrappers: a
   draft's single Frist bar, the wait for the Regierungsvorlage, the EU

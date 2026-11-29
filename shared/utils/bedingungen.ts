@@ -500,11 +500,11 @@ export function fristWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
 /**
  * The weeks as rows, each as a percentage of the 165 with its count before
  * it. The last row is the Regelfall, said
- * in its label („6 Wochen und mehr · Regelfall"), never in a colour.
+ * in its label („6 Wochen und mehr (Regelfall)"), never in a colour.
  */
 export function fristWeekMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
   return meterRows(
-    FRIST_WEEKS_DE.map((label, i) => ({ key: `w${i}`, label: i === REGELFALL ? `${label} · Regelfall` : label, part: r.frist.weeks[i] ?? 0 })),
+    FRIST_WEEKS_DE.map((label, i) => ({ key: `w${i}`, label: i === REGELFALL ? `${label} (Regelfall)` : label, part: r.frist.weeks[i] ?? 0 })),
     r.frist.drafts,
   )
 }
@@ -1179,7 +1179,7 @@ export function ministryRowView(row: BedingungenMinistryRow, gp: string = BEDING
       const part = row.weeks[i] ?? 0
       // The tick without its inner space („<2"): seven of them stand in the
       // width of seven small bars, and with the space they ran together.
-      return { label: i === REGELFALL ? `${label} · Regelfall` : label, tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part, whole: row.drafts, count: formatNumberDe(part) }
+      return { label: i === REGELFALL ? `${label} (Regelfall)` : label, tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part, whole: row.drafts, count: formatNumberDe(part) }
     }),
   }
 }

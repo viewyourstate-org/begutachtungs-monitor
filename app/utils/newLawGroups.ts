@@ -34,11 +34,11 @@ export function enactedHaystack(p: EnactedParagraph): string {
 
 const SCHEDULE_ID_RE = /^(?:Anlage|Anlagen|Anhang|Anhänge|Anl\.)\s/i
 
-/** „Neues Gesetz · 55 Paragraphen · 9 Anlagen": what the group's pill says. */
+/** „Neues Gesetz: 55 Paragraphen, 9 Anlagen": what the group's pill says. */
 export function newLawTagDe(total: number, schedules: number): string {
   const n = total - schedules
   const paragraphs = `${n} ${n === 1 ? 'Paragraph' : 'Paragraphen'}`
-  return `Neues Gesetz · ${paragraphs}${schedules ? ` · ${schedules} ${schedules === 1 ? 'Anlage' : 'Anlagen'}` : ''}`
+  return `Neues Gesetz: ${paragraphs}${schedules ? `, ${schedules} ${schedules === 1 ? 'Anlage' : 'Anlagen'}` : ''}`
 }
 
 /** A group's key, apart from the annex's keys, which are law names too. */

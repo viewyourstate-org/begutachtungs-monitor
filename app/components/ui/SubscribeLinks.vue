@@ -48,19 +48,18 @@ const rows = computed(() => {
         class="flex flex-col gap-x-4 gap-y-0.5 py-2 sm:flex-row sm:items-baseline"
       >
         <span class="w-40 shrink-0 font-medium text-ink">{{ row.name }}</span>
-        <span>
+        <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
+             already marks where a link ends (`docs/decisions/ui.md`). -->
+        <span class="flex flex-wrap gap-x-4">
           <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
                operating system hands it to Apple Calendar or Outlook and the
                tab stays here, so `_blank` would only leave an empty tab
                behind (Chrome), and „neues Fenster" and the ↗ would announce
                a window that never opens. Google and RSS are pages. -->
           <a :href="row.webcalUrl" class="tap-target link-inline">Apple/Outlook-Kalender</a>
-          ·
           <ExternalLink :href="row.googleCalUrl" class="tap-target link-inline">Google-Kalender</ExternalLink>
-          ·
           <ExternalLink :href="row.feedUrl" class="tap-target link-inline">RSS</ExternalLink>
           <template v-if="row.code === 'bund' && props.ministry">
-            ·
             <ExternalLink
               :href="`/feed.xml?ressort=${encodeURIComponent(props.ministry)}`"
               class="tap-target link-inline"
