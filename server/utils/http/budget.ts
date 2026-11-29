@@ -6,6 +6,15 @@
  */
 
 /**
+ * How long a page or list waits for the period's RIS ↔ ME map
+ * (`getRisMapForGp`) before answering without it: 2 s. Why this value and
+ * not more: the comment above its first use in `parliament/draftDetail.ts`.
+ * Shared since 28.11.2026, when the lists began reading the same map for
+ * the Frist's start (`ris/fristStartService.ts`).
+ */
+export const RIS_JOIN_BUDGET_MS = 2_000
+
+/**
  * Waits at most `ms` for `promise`, then answers `null`.
  *
  * The promise is deliberately NOT aborted when the budget runs out: it is

@@ -3,7 +3,10 @@ import {
   documentSource,
   mixedPublishers,
   parliamentDocumentSource,
+  parliamentProcedureSource,
   risSource,
+  sourceItemPartsDe,
+  sourceItemsDe,
   sourceLineDe,
 } from '../shared/utils/provenance'
 
@@ -59,5 +62,21 @@ describe('the ME→RV pair', () => {
     // 01.10.2026 and read as covering the draft too.
     expect(parliamentDocumentSource('Ministerialentwurf', 'me').terms).toBe('keine-lizenz')
     expect(parliamentDocumentSource('Regierungsvorlage', 'rv').terms).toBe('freies-werk')
+  })
+})
+
+describe('the items in parts', () => {
+  it('keeps each name with its own link and the words of sourceItemsDe', () => {
+    // A credit line under a count links each list it was read from (29.11.2026).
+    const sources = [
+      { ...parliamentProcedureSource('Ministerialentwürfe'), href: 'https://example.org/me' },
+      parliamentProcedureSource('Gesetzesvorschläge'),
+      { ...risSource('Begutachtungen'), href: 'https://example.org/begut' },
+    ]
+    expect(sourceItemPartsDe(sources)).toEqual([
+      { names: [{ what: 'Ministerialentwürfe', href: 'https://example.org/me' }, { what: 'Gesetzesvorschläge', href: undefined }], tag: ' (Parlament)' },
+      { names: [{ what: 'Begutachtungen', href: 'https://example.org/begut' }], tag: ' (RIS)' },
+    ])
+    expect(sourceItemsDe(sources)).toEqual(['Ministerialentwürfe und Gesetzesvorschläge (Parlament)', 'Begutachtungen (RIS)'])
   })
 })

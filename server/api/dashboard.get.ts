@@ -10,6 +10,7 @@ import { rankByStatements } from '#shared/utils/draftOrder'
 import { getCarryOverDrafts } from '../utils/parliament/carryOver'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 import { getRankedPeriod } from '../utils/parliament/rankedPeriod'
+import { readFristStartMap, withFristStart } from '../utils/ris/fristStartService'
 
 export default defineEventHandler(async (): Promise<DashboardPayload> => {
   const gp = await getCurrentGp()
@@ -21,6 +22,10 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
    * Only list 81 of the running period can throw: the carry-over and the
    * ranking's fallback swallow their own failures, and the ranking's read
    * of the running period is the same call that fails first. */
+  /* The Frist's start for the open rows (28.11.2026): the RIS map under its
+   * budget, started beside list 81; without it the rows count from Einlangen
+   * (`ris/fristStartService.ts`). */
+  const fristStarts = readFristStartMap(gp)
   const [{ items: rawItems }, carried, ranked] = await Promise.all([
     getDraftsForGp(gp),
     getCarryOverDrafts(gp),
@@ -45,10 +50,13 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
   const open = dedupeDraftList([...items.filter((item) => item.active), ...carried]).sort(
     (a, b) => (a.deadline ?? '9999-12-31').localeCompare(b.deadline ?? '9999-12-31'),
   )
+  // Each row from its own period's map; a carried-over row asks the period
+  // before for its map, under the same budget, only when there is one.
+  const openWithStart = await withFristStart(open, [fristStarts])
 
   return {
     gp,
-    open,
+    open: openWithStart,
     ranked: {
       gp: ranked.gp,
       items: rankByStatements(ranked.items),

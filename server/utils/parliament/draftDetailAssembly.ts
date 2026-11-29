@@ -43,6 +43,7 @@ import {
 } from './detailJson'
 import { deriveShortTitle } from './list81'
 import { buildStatementsSummary } from './statementsSummary'
+import { attachFristStart } from '../ris/fristStart'
 
 /**
  * As much of the Gegenstand payload as the assembly reads — structurally,
@@ -93,7 +94,12 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   // carries exactly ONE statements number — from list 142, the same source
   // as the breakdown below it. Sole exception: when list 142 is down, the
   // list-81 count is the only truth left and travels flagged as `degraded`.
-  const { statementCount: listCount, ...base } = summary
+  //
+  // `fristStart` (28.11.2026): the start the ministry recorded in RIS, from
+  // the same map row as `risDraft` below, through the lists' one helper;
+  // absent where the join found no record or the map missed its budget, and
+  // the page then counts the Frist from Einlangen.
+  const { statementCount: listCount, ...base } = attachFristStart([summary], [risMap && { gp, rows: risMap.rows }])[0]!
 
   const documents = mapDocuments(content.documents)
   // The draft's own document URLs are what upstream repeats while no RV

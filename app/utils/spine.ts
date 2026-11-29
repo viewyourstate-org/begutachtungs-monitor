@@ -51,6 +51,7 @@ import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLEN
 import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME } from '#shared/utils/laender'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
+import { draftFristStart } from '#shared/utils/fristStart'
 import { fristClassLineDe, fristRangeDe, fristSpanDe } from './deadlines'
 import { landLawBegutachtungFacts } from './landLaw'
 import { namedInRvFactDe, namedInRvShortDe } from './outcomes'
@@ -136,8 +137,8 @@ export interface StationContext {
 }
 
 /**
- * How long the Begutachtungsfrist ran — Einlangen im Nationalrat (for a
- * RIS record: Beginn der Begutachtungsfrist) until Fristende. The one number that says at a glance whether a consultation
+ * How long the Begutachtungsfrist ran — from the Frist's start until
+ * Fristende. The one number that says at a glance whether a consultation
  * was a real one: the Legistische Richtlinien recommend six weeks, and a
  * ten-day Frist is the finding, not the dates it sits between.
  *
@@ -145,11 +146,17 @@ export interface StationContext {
  * and the duration LEADS the fact, because a bare "(42 Tage)" next to a
  * badge that says "Noch 5 Tage" would read as a second countdown.
  *
- * Measured against RIS's own Begutachtungsbeginn on 2026-09-16 (all 133
- * GP-XXVIII rows of `/api/ris-map`): identical for 112, one day apart for
- * 12, more than four days apart for 3. So the parliamentary Einlangen is
- * the Frist's start to within a day in 94 % of cases — and it is the date
- * the row above states, so a reader can do the subtraction.
+ * THE START (decided 28.11.2026): for a Ministerialentwurf the start the
+ * ministry recorded in RIS where the join pairs the draft with a record,
+ * else Parliament's Einlangen (`draftFristStart`); for a RIS record its own
+ * Beginn, for a Land's draft its own start. § 9 Abs. 3 WFA-Grundsatz-
+ * Verordnung speaks of the Frist the ministry sets and the invited bodies
+ * have at their disposal, and they are invited when the ministry sends the
+ * draft out, not when Parliament logs it: 12/ME XXVIII was sent out
+ * 11.04.2025 and logged 29.04. (31 days, not 13). Until then the rail
+ * counted from Einlangen, on a measurement of 16.09.2026 (133 rows of GP
+ * XXVIII, 94 % within a day of RIS's start). The Entwurf's row above still
+ * states Einlangen, so the range here can begin before it.
  */
 function fristDurationDe(start: string | null, deadline: string | null): string | null {
   // At the edges the class leads, so the row says at a glance what the
@@ -193,8 +200,11 @@ function fristLineDe(start: string | null, deadline: string | null, active: bool
  * Two identical dates in two rows hid that completely; naming the span is
  * the whole reason this line exists.
  *
- * Where the Vorlage is dated on or before the Einlangen, the sharper fact is
- * that the Begutachtung had not begun (`start`, the Regierungsvorlage only).
+ * Where the Vorlage is dated on or before the Frist's start, the sharper
+ * fact is that the Begutachtung had not begun (`start`, the Regierungsvorlage
+ * only). For a Ministerialentwurf that start is `draftFristStart` since
+ * 28.11.2026 (RIS's start where the join has it, else Einlangen); the
+ * measurement below was made against Einlangen.
  * Measured on 01.10.2026 over the 482 closed drafts of GP XXVII and XXVIII:
  * 8 Vorlagen before the Fristende, 5 of them on or before the Einlangen
  * (115, 116, 92, 33/ME XXVIII, 132/ME XXVII). Three of the five are dated a
@@ -1144,7 +1154,8 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
         ? `ändert ${ctx.amendedLawCount} Gesetze`
         : null
 
-  const fristLine = fristLineDe(d.arrivedAt, d.deadline, d.active)
+  const fristStart = draftFristStart(d)
+  const fristLine = fristLineDe(fristStart, d.deadline, d.active)
 
   /** The Initiativantrag route: no Vorlage, and the text reached the house
    *  and the Bundesgesetzblatt anyway (`antragPath.ts`). Only where the
@@ -1159,7 +1170,9 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
 
   /** The RV's date with its distance to the Fristende as an apposition —
    *  one fact, not two, so the row does not grow a third middot. */
-  const latency = e ? afterFristDe(d.deadline, e.rvDate, d.arrivedAt) : null
+  // „noch vor Beginn der Begutachtung" is about the Begutachtung's start, so
+  // it follows the Frist's start (28.11.2026), not Einlangen.
+  const latency = e ? afterFristDe(d.deadline, e.rvDate, fristStart) : null
   const rvWhen = e
     ? e.rvDate
       ? latency ? `${formatDateDe(e.rvDate)}, ${latency}` : formatDateDe(e.rvDate)

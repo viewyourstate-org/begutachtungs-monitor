@@ -61,6 +61,11 @@ import { FULL_FRIST_DAYS, fristClassLineDe, fristClassOf, fristPeriodFor, fristS
  * text, so a screen reader loses nothing.
  */
 const props = withDefaults(defineProps<{
+  /**
+   * The day the Frist began: for a Ministerialentwurf `draftFristStart`
+   * (RIS's start where the server attached it, else Einlangen; 28.11.2026),
+   * for a RIS record its Beginn. The period whose median is drawn follows it.
+   */
   start: string | null | undefined
   deadline: string | null | undefined
   /** Whose practice the median is: Ministerialentwürfe or Verordnungen. */

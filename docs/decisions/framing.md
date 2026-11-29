@@ -235,6 +235,7 @@ names its remainder; each yardstick was read at its source that day.
   the Vorlage's own record.
 - **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
   since 14.11.2026 laws carried by an Ausschussantrag are classified too,
+| Frist of a Ministerialentwurf from the ministry's start: median · six weeks or more · under three weeks | XXV 28 days · 18.2 % · 24.1 %, XXVI 28 · 21.5 % · 24.5 %, XXVII 28 · 27.1 % · 23.4 %, XXVIII 28 · 26.1 % · 37.0 % | 324, 163, 350, 165 drafts (XXVIII running); paired with a RIS record 81.8 / 92.6 / 96.6 / 99.4 %, the rest from Einlangen · `pnpm corpus:frist-praxis` · 28.11.2026 |
   three of them without (BGBl. I Nr. 156/2024, 40/2025, 70/2026). The memo's
   87 of 166 (16.09.2026; 80 after its text comparison) counted the 173 laws
   reachable from Parliament's items and knew no „nicht feststellbar": of its

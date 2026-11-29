@@ -3,6 +3,7 @@ import type { AmendedLawsResponse, DraftDetail, RvStatementsResponse } from '#sh
 import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { fristFact } from '~/utils/deadlines'
+import { draftFristStart } from '#shared/utils/fristStart'
 import { STATEMENT_QUOTE_BEGUTACHTUNG, STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from '~/utils/statementQuote'
 import {
   SECOND_ROUND_CLAUSE,
@@ -25,7 +26,7 @@ import { aliasesFor } from '#shared/utils/draftAliases'
 import { citeLineDe, draftCitationDe } from '#shared/utils/citations'
 import { countLabelDe, formatDateDe, todayIso } from '#shared/utils/format'
 import { GP_RE, parseInr } from '#shared/utils/gp'
-import type { SourceEntry } from '#shared/utils/provenance'
+import { PUBLISHER_NAME_DE, mixedPublishers, risSource, sourceItemsDe, type SourceEntry } from '#shared/utils/provenance'
 
 definePageMeta({
   // One address per draft (one URL truth for SEO). Messenger/autocorrect
@@ -243,7 +244,7 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => {
     : e?.bgblNumber && beschluss
       ? { date: beschluss, label: 'Beschluss' }
       : { date: todayIso(), label: 'Heute' }
-  return { begutachtung: { start: d.arrivedAt, end: d.deadline }, stand }
+  return { begutachtung: { start: draftFristStart(d), end: d.deadline }, stand }
 })
 /* The Kurzinformation's „Hauptgesichtspunkte" is, on most drafts, the
  * Allgemeiner Teil of the Erläuterungen in shorter words — and that part
@@ -271,6 +272,15 @@ const divergence = computed(() =>
  * The other frames name their own sources (`EntwurfFrame`,
  * `PARLIAMENT_HISTORY_SOURCES`, `DraftStatementsBlock`). */
 const DRAFT_HISTORY_SOURCES: SourceEntry[] = [{ what: 'Verlauf des Entwurfs', publisher: 'parlament', terms: 'keine-lizenz' }]
+/* Where the Frist counts from RIS's start (`fristStart`, 28.11.2026), the
+ * range and the bar carry a date from RIS, so the line names RIS for it;
+ * otherwise Parliament alone, as before. Mixed, the line opens „Quellen:"
+ * and each item names its publisher (`sourceLineDe`, `sourceItemsDe`). */
+const RIS_FRIST_START_SOURCE = risSource('Beginn der Frist')
+const begutachtungSources = computed<SourceEntry[]>(() =>
+  data.value?.fristStart ? [...DRAFT_HISTORY_SOURCES, RIS_FRIST_START_SOURCE] : DRAFT_HISTORY_SOURCES)
+const historyTag = computed(() => (mixedPublishers(begutachtungSources.value) ? ` (${PUBLISHER_NAME_DE.parlament})` : ''))
+const risFristStartItem = computed(() => sourceItemsDe(begutachtungSources.value).at(1) ?? null)
 
 /** Debate names for this procedure, if any (`shared/utils/draftAliases.ts`). */
 const aliases = computed(() => (data.value ? aliasesFor(data.value.gp, data.value.inr) : []))
@@ -297,11 +307,16 @@ const handoffFact = computed<Fact | null>(() => {
  * raised. Its length and dates stand here although the rail names them too:
  * the bar under them needs the value it draws beside it (01.10.2026; the
  * sentence that stood here alone compared nothing a reader could see). */
+/* Where the Frist is counted from (28.11.2026): the start the ministry
+ * recorded in RIS where the server attached it, else Einlangen
+ * (`draftFristStart`). The range, the bar, its period's median and the EU
+ * timeline all read this one value; the method under the bar says which. */
+const fristStart = computed(() => (data.value ? draftFristStart(data.value) : null))
 const begutachtungFacts = computed<Fact[]>(() => {
   const d = data.value
   if (!d) return []
   const facts: Fact[] = []
-  if (d.deadline) facts.push(fristFact(d.arrivedAt, d.deadline))
+  if (d.deadline) facts.push(fristFact(fristStart.value, d.deadline))
   if (handoffFact.value) facts.push(handoffFact.value)
   return facts
 })
@@ -632,7 +647,7 @@ const ministryLinks = computed(() => {
               <div v-if="begutachtungFacts.length">
                 <FactList :facts="begutachtungFacts">
                   <template #after-frist>
-                    <FristBar :start="data.arrivedAt" :deadline="data.deadline" />
+                    <FristBar :start="fristStart" :deadline="data.deadline" />
                   </template>
                 </FactList>
                 <!-- The bar's median is ours, computed over Parliament's
@@ -640,13 +655,17 @@ const ministryLinks = computed(() => {
                    „Methode" opens what the Frist is held against
                    (`MethodFrist`, 14.11.2026). -->
                 <SectionCredits
-                  :sources="DRAFT_HISTORY_SOURCES"
+                  :sources="begutachtungSources"
                   :marked="false"
                   :own="begutachtungFacts.some((f) => f.key === 'frist') ? 'Median' : undefined"
                 >
-                  <ExternalLink :href="data.parliamentUrl" class="link-muted">Verlauf</ExternalLink>
+                  <ExternalLink :href="data.parliamentUrl" class="link-muted">Verlauf{{ historyTag }}</ExternalLink>
+                  <template v-if="risFristStartItem">
+                    <ExternalLink v-if="data.risDraft?.risUrl" :href="data.risDraft.risUrl" class="link-muted">{{ risFristStartItem }}</ExternalLink>
+                    <span v-else>{{ risFristStartItem }}</span>
+                  </template>
                   <template #method>
-                    <MethodFrist />
+                    <MethodFrist :start-source="data.fristStart ? 'ris' : 'parlament'" />
                   </template>
                 </SectionCredits>
               </div>

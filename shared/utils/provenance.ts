@@ -45,6 +45,20 @@ export interface SourceEntry {
   what: string
   publisher: Publisher
   terms: SourceTerms
+  /**
+   * Where a reader finds it at the publisher, linked from the item's name
+   * (29.11.2026). A draft's sections link the one document in the slot
+   * instead; this is for a whole list a page counted (`/zahlen`), whose
+   * item names the publisher's list rather than a document.
+   */
+  href?: string
+}
+
+/** One item after „Quellen:": its names, each with its link where it has one, and the publisher's tag where the line mixes them. */
+export interface SourceItemParts {
+  names: { what: string; href?: string }[]
+  /** „ (RIS)", or empty where one publisher stands behind the line. */
+  tag: string
 }
 
 /** The stations whose documents Parliament itself calls freie Werke — the Ministerialentwurf is not one.
@@ -106,10 +120,15 @@ export function eurLexSource(what: string): SourceEntry {
  * „Quelle: RIS" the items name only what.
  */
 export function sourceItemsDe(sources: readonly SourceEntry[]): string[] {
+  return sourceItemPartsDe(sources).map((item) => `${item.names.map((n) => n.what).join(' und ')}${item.tag}`)
+}
+
+/** The same items, in parts, so each name can carry its own link (`SourceItems`). */
+export function sourceItemPartsDe(sources: readonly SourceEntry[]): SourceItemParts[] {
   const mixed = mixedPublishers(sources)
-  const byPublisher = new Map<Publisher, string[]>()
-  for (const s of sources) byPublisher.set(s.publisher, [...(byPublisher.get(s.publisher) ?? []), s.what])
-  return [...byPublisher].map(([p, whats]) => `${whats.join(' und ')}${mixed ? ` (${PUBLISHER_NAME_DE[p]})` : ''}`)
+  const byPublisher = new Map<Publisher, SourceItemParts['names']>()
+  for (const s of sources) byPublisher.set(s.publisher, [...(byPublisher.get(s.publisher) ?? []), { what: s.what, href: s.href }])
+  return [...byPublisher].map(([p, names]) => ({ names, tag: mixed ? ` (${PUBLISHER_NAME_DE[p]})` : '' }))
 }
 
 /** Whether a section's documents come from more than one publisher — then each item has to name its own. */

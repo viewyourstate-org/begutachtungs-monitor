@@ -33,6 +33,7 @@ import type {
 } from '../../../shared/types'
 import { euActPath } from '../../../shared/utils/eu'
 import { gpOfDay } from '../../../shared/utils/gp'
+import { draftFristStart } from '../../../shared/utils/fristStart'
 import { withinBudget } from '../http/budget'
 import { LAND_CODES, landDraftPath } from '../../../shared/utils/laender'
 import { landKey, meKey, risKey, type EuStoreFile } from './euMapStore'
@@ -180,7 +181,9 @@ export function assembleEuMap(inputs: EuMapInputs): EuMap {
       title: d.title,
       citation: d.citation,
       kind: 'gesetz',
-      begutachtung: { start: d.arrivedAt || null, end: d.deadline },
+      // From the Frist's start where the service attached RIS's (28.11.2026), so
+      // the range reads as on the draft's own page.
+      begutachtung: { start: draftFristStart(d), end: d.deadline },
       stand: standOfMe(chain, chainsRead, today),
     }, { kind: 'me', key: meKey(d.gp, d.inr), draft: withoutEu(chain ? { ...d, chain } : d) })
   }

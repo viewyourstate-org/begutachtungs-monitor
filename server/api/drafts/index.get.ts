@@ -16,6 +16,7 @@ import { ministryFilterOptions, readListQuery, requirePlausibleGp } from '../../
 import { dedupeDraftList, filterDraftList, sortDraftList } from '../../utils/parliament/draftList'
 import { getCarryOverDrafts } from '../../utils/parliament/carryOver'
 import { meKey } from '../../utils/eu/euMapStore'
+import { readFristStartMap, withFristStart } from '../../utils/ris/fristStartService'
 
 /** How long the list waits for the station map before answering without it.
  *  2,5 s: warm the map costs 8 ms, cold 35 s — there is nothing in between
@@ -50,6 +51,11 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * list 81 throws; the carry-over never throws, and both enrichments fold
    * a failure into `null` (`withinBudget`), so `Promise.all` cannot reject
    * for any of them. */
+  /* THE FRIST'S START (28.11.2026), a fifth enrichment of the same kind:
+   * the RIS map under `RIS_JOIN_BUDGET_MS`, started here so it runs beside
+   * list 81. Without it no row carries `fristStart`, and the rows count
+   * their Frist from Einlangen (`ris/fristStartService.ts`). */
+  const fristStarts = readFristStartMap(gp)
   const [{ items: ownItems }, carried, chains, markers, named] = await Promise.all([
     getDraftsForGp(gp),
     /* CARRY-OVER, und nur wenn der Aufruf KEINE Periode genannt hat.
@@ -97,7 +103,13 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * reported 353 of 350 entries for GP XXVII (`dedupeDraftList`). Every
    * list answer this endpoint gives — the rows, `total`, the Ressort
    * options — comes through here, so the fold belongs at this one point. */
-  const rows = dedupeDraftList([...ownItems.map(reconcileActive), ...carried])
+  const folded = dedupeDraftList([...ownItems.map(reconcileActive), ...carried])
+  /* Each row gets the start of its OWN period's map: `inr` restarts per
+   * period (see „DIE KARTE GILT NUR FÜR IHRE PERIODE" below). A carried-over
+   * row of the period before costs one more budgeted read of that period's
+   * cached map, and only when there is such a row: an open Frist shows its
+   * class on the row. */
+  const rows = await withFristStart(folded, [fristStarts])
 
   /* A READABLE MAP IS NOT THE SAME AS A PERIOD ONE MAY SPEAK ABOUT.
    * In the old periods every draft's

@@ -479,6 +479,7 @@ export function buildSitemap(
     `${siteUrl}/wege`,
     `${siteUrl}/datenlage`,
     `${siteUrl}/genauigkeit`,
+    `${siteUrl}/zahlen`,
     `${siteUrl}/quellen`,
     `${siteUrl}/ueber`,
     `${siteUrl}/impressum`,

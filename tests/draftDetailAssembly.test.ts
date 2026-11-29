@@ -269,6 +269,20 @@ describe('assembleDraftDetail — the enrichments that may simply be absent', ()
     expect(assembleDraftDetail(inputs({ risMap: { rows: [rows[0]!] } })).risDraft).toBeNull()
   })
 
+  /* 28.11.2026: the Frist counts from the ministry's start in RIS, taken from
+     the same map row as `risDraft`. */
+  it('sets `fristStart` from the map row, and leaves it absent without one', () => {
+    const rows = [{ inr: 1, citation: '1/ME', risBeginn: '2025-01-01' }, { inr: 88, citation: '88/ME', risBeginn: '2025-06-18' }] as RisMapRow[]
+    const withRis = assembleDraftDetail(inputs({ risMap: { rows } }))
+    expect(withRis.fristStart).toBe('2025-06-18')
+    expect(withRis.arrivedAt).toBe(draftSummary().arrivedAt)
+    // The join failed or ran past its budget.
+    expect('fristStart' in assembleDraftDetail(inputs({ risMap: null }))).toBe(false)
+    // No row for this draft, or a row without a start.
+    expect('fristStart' in assembleDraftDetail(inputs({ risMap: { rows: [rows[0]!] } }))).toBe(false)
+    expect('fristStart' in assembleDraftDetail(inputs({ risMap: { rows: [{ ...rows[1]!, risBeginn: null }] } }))).toBe(false)
+  })
+
   it('keeps the list row it was handed', () => {
     const detail = assembleDraftDetail(inputs())
     expect(detail.citation).toBe('88/ME')

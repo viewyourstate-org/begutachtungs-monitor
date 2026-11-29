@@ -54,6 +54,7 @@ import { parseRisXml } from '../lawtext/risXml'
 import { ministryTokens, type MinistryToken } from '#shared/utils/searchHaystack'
 import { getDraftsForGp, getCurrentGp, reconcileActive } from '../parliament/drafts'
 import { getRisBegutCorpus, getRisMapForGp } from '../ris/begutCorpus'
+import { attachFristStart } from '../ris/fristStart'
 import { mapWithConcurrency } from '../pool'
 import { getRisConsultation } from '../ris/risOnly'
 import { asArray, isOpenOn } from '../ris/risRecord'
@@ -451,7 +452,9 @@ export async function searchRunningBegut(raw: string): Promise<BegutSearchRespon
     const draft = inr !== undefined ? drafts?.items.find((d) => d.inr === inr) : undefined
     const hit: BegutSearchHit = {
       entry: draft
-        ? { kind: 'draft', draft: reconcileActive(draft) }
+        // With the Frist's start from the same map (28.11.2026), so the hit's
+        // „Kurze/Volle Frist" reads as on the list.
+        ? { kind: 'draft', draft: attachFristStart([reconcileActive(draft)], [map])[0]! }
         : { kind: 'ris', consultation: toConsultationView(detail) },
       ...evidence,
     }

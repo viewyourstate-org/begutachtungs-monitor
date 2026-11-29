@@ -32,12 +32,13 @@ import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { rebuildMark, staleWithin } from '../cache/stale'
 import { DAY_SCALE_TTL_S, DAY_STALE_S } from '../cache/ttl'
-import { settleWithinBudget, withinBudget } from '../http/budget'
+import { RIS_JOIN_BUDGET_MS, settleWithinBudget, withinBudget } from '../http/budget'
 import { getCurrentGp, getDraftsForGp, reconcileActive } from '../parliament/drafts'
 import { dedupeDraftList } from '../parliament/draftList'
 import { getStationMapForGp } from '../parliament/stationMap'
 import { findBgblIForVorlage, getBgblIssueDate, getBgblOutcomesForGp } from '../ris/bgblService'
 import { getRisBegutRecord, getRisMapForGp } from '../ris/begutCorpus'
+import { attachFristStart } from '../ris/fristStart'
 import { getRisOnlyForGp } from '../ris/risOnly'
 import { withRisActiveOn, type RisBegutFlat } from '../ris/risRecord'
 import { readLaenderInWindow, readLandDraft } from '../laender/sources'
@@ -295,7 +296,9 @@ async function runBuild(gp: string): Promise<EuMapBuildReport> {
 
 /**
  * The stored facts joined with today's lists. Incomplete where the station
- * map or the outcomes missed their budget: the rows then carry `stand: null`,
+ * map, the outcomes or the RIS map missed their budget (the last since
+ * 28.11.2026: without it a Ministerialentwurf's Begutachtung starts at
+ * Einlangen): the rows then carry `stand: null` or the weaker start,
  * and the map is kept a minute where one failed and seconds where it was
  * still building (`INCOMPLETE_MAP_TTL_MS`, `PENDING_MAP_TTL_MS`). Not where
  * a Kundmachung's day or a Vorlage's Kundmachung went unanswered: that is a
@@ -307,16 +310,23 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
   const window = gpWindow(gp)
   if (!store?.builtAt || !window) return { value: null, complete: true }
 
-  const [drafts, risOnly, laender, chainsRead, outcomesRead, currentGp] = await Promise.all([
+  const [drafts, risOnly, laender, chainsRead, outcomesRead, currentGp, risMapRead] = await Promise.all([
     getDraftsForGp(gp),
     getRisOnlyForGp(gp),
     readLaenderInWindow(window, 'all'),
     settleWithinBudget(getStationMapForGp(gp), STAND_BUDGET_MS),
     settleWithinBudget(getBgblOutcomesForGp(gp), STAND_BUDGET_MS),
     getCurrentGp(),
+    /* The Frist's start (28.11.2026): a Ministerialentwurf's Begutachtung
+     * reads from the start the ministry recorded in RIS, as on its own page
+     * and in the lists (`ris/fristStart.ts`). Under the RIS join's budget;
+     * a miss counts from Einlangen and makes the map incomplete below, so
+     * it is not kept a day with the weaker start. */
+    settleWithinBudget(getRisMapForGp(gp), RIS_JOIN_BUDGET_MS),
   ])
   const chains = chainsRead.state === 'answered' ? chainsRead.value : null
   const outcomes = outcomesRead.state === 'answered' ? outcomesRead.value : null
+  const risMap = risMapRead.state === 'answered' ? risMapRead.value : null
   // A readable map is not yet a period one may speak about: where
   // it may not, no Ministerialentwurf gets a stand.
   const speakable = chains && mayClaimOutcome(chainCoverageOf(Object.values(chains), gpHasEnded(gp, currentGp)))
@@ -345,7 +355,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
     gp,
     window,
     store,
-    me: dedupeDraftList(drafts.items),
+    me: attachFristStart(dedupeDraftList(drafts.items), [risMap]),
     chains: stands,
     ris: risOnly.items,
     outcomes,
@@ -358,9 +368,9 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
   // the next build asks again.
   // Calling the map incomplete here would hold it a minute only and
   // re-assemble it, with the wait, every minute while RIS is slow.
-  const complete = chains !== null && outcomes !== null
+  const complete = chains !== null && outcomes !== null && risMap !== null
   // Only still building, nothing failed: kept seconds, not the failure's minute.
-  const pending = !complete && chainsRead.state !== 'failed' && outcomesRead.state !== 'failed'
+  const pending = !complete && chainsRead.state !== 'failed' && outcomesRead.state !== 'failed' && risMapRead.state !== 'failed'
   return { value: map, complete, ...(pending ? { pending: true } : {}) }
 }
 

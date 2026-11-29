@@ -121,6 +121,20 @@ describe('Zone 4 — Stand', () => {
     expect(state.detail).toMatch(/^bis \w+\., 16\.10\.2099$/)
   })
 
+  /* 28.11.2026: the class counts from the Frist's start the server attached
+     (RIS's start), else from Einlangen; the „Neu" mark keeps Einlangen. */
+  it('counts the open window\'s class from `fristStart` where present', () => {
+    const open = (over: Partial<DraftSummary>) => viewOfDraft(draft({ active: true, deadline: '2099-10-16', ...over })).note
+    // 30/ME's shape: 40 days by Einlangen, 42 by RIS → „Volle Frist".
+    expect(open({ arrivedAt: '2099-09-06' })).toBeNull()
+    expect(open({ arrivedAt: '2099-09-06', fristStart: '2099-09-04' })).toBe('Volle Frist: 6 Wochen')
+    // 84/ME's shape: 20 days by Einlangen, 21 by RIS → no longer „Kurze Frist".
+    expect(open({ arrivedAt: '2099-09-26' })).toBe('Kurze Frist: 20 Tage')
+    expect(open({ arrivedAt: '2099-09-26', fristStart: '2099-09-25' })).toBeNull()
+    // `fristStart: null` is the same as absent.
+    expect(open({ arrivedAt: '2099-09-26', fristStart: null })).toBe('Kurze Frist: 20 Tage')
+  })
+
   it('names a short or full window in zone 2, on an open entry only', () => {
     const open = (arrivedAt: string, deadline: string) =>
       viewOfDraft(draft({ active: true, arrivedAt, deadline })).note

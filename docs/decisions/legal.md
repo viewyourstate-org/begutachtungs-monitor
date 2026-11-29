@@ -100,7 +100,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   non-public statements (§12.14).
 - **Statement texts and covering letters are linked, never fetched or
   parsed.** Covering letters are mostly scans, and the readable ones name an
-  official's personal service address (§12.16).
+  official's personal service address (§12.16). The rule binds the site and
+  every script that reads documents in bulk. A covering letter may be read by
+  hand to check a date the sources disagree on (maintainer, 28.11.2026):
+  nothing but the date is kept, the file is deleted afterwards, and what the
+  letter showed is said in the decision file, not on a page.
 - **Page views are counted, visitors are not.** Daily sums per page class and
   referring host; no address, no hash, no cookie, no per-request line
   (§12.65). Fetches of the feed and the calendar are counted apart and

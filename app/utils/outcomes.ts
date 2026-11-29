@@ -131,8 +131,11 @@ export function tabledBeforeFristEnd(deadline: string | null | undefined, rvDate
  * ignored (`tabledBeforeFristEnd`). Under the change share's row until
  * 17.11.2026, when that row went.
  */
-export function earlyVorlageWhenDe(dates: { arrivedAt: string | null; deadline: string; rvDate: string }): string {
-  const sinceStart = spanInDays(dates.arrivedAt, dates.rvDate)
+export function earlyVorlageWhenDe(dates: { fristStart: string | null; deadline: string; rvDate: string }): string {
+  // „vor Beginn der Begutachtung" is measured against the Frist's start
+  // (`draftFristStart`, 28.11.2026), the day the rail's „noch vor Beginn"
+  // counts from too (`afterFristDe`).
+  const sinceStart = spanInDays(dates.fristStart, dates.rvDate)
   if (sinceStart !== null && sinceStart <= 0) return 'Eingebracht noch vor Beginn der Begutachtung'
   if (spanInDays(dates.deadline, dates.rvDate) === 0) return 'Eingebracht am letzten Tag der Begutachtungsfrist'
   return 'Eingebracht noch während der Begutachtung'

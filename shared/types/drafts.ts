@@ -28,8 +28,18 @@ export interface DraftSummary {
    * return. Both are facts of the draft, so both stand in the row.
    */
   coMinistries: { code: string; name: string }[]
-  /** ISO date (Einlangen) */
+  /** ISO date (Einlangen): the day Parliament logged the draft. Not the Frist's start (`fristStart`). */
   arrivedAt: string
+  /**
+   * ISO date — the start of the Begutachtungsfrist the ministry recorded in
+   * RIS (`RisMapRow.risBeginn` of the record the join pairs with the draft),
+   * which is where the Frist is counted from (decided 28.11.2026,
+   * `shared/utils/fristStart.ts`). ABSENT where the draft has no RIS record,
+   * or where the RIS map was not at hand within its budget for this answer:
+   * then this answer counts the Frist from Einlangen. Read it only through
+   * `draftFristStart`; `arrivedAt` keeps its meaning.
+   */
+  fristStart?: string | null
   /** ISO date — end of Begutachtungsfrist; null when upstream has none */
   deadline: string | null
   /** Frist still running (upstream server-computed AKTIV flag) */

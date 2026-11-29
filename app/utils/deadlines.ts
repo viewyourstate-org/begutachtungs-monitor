@@ -195,7 +195,11 @@ export function noRvVerdictDe(deadline: string | null | undefined): string | nul
  * Below this many days a Begutachtungsfrist is called short. Measured on
  * 30.09.2026 over list 81, Einlangen → Frist, GP XXV–XXVIII (983 drafts):
  * the median is 28 days in every period, with peaks at 28 and 42; under 21
- * days ran 26–33 % of drafts, under 14 days 11–17 %.
+ * days ran 26–33 % of drafts, under 14 days 11–17 %. Re-measured 28.11.2026
+ * from the Frist's start (`fristStartOf`: the ministry's start in RIS where
+ * the join has the record, else Einlangen; `pnpm corpus:frist-praxis`, 1,002
+ * drafts): median still 28 everywhere, under 21 days 24,1 / 24,5 / 23,4 /
+ * 37,0 % for XXV–XXVIII.
  *
  * Three weeks and not two, because two would miss the case the flag is for:
  * 115/ME XXVIII, the Sterbeverfügungsgesetz, ran exactly 14 days.
@@ -205,7 +209,8 @@ export const SHORT_FRIST_DAYS = 21
 /**
  * From this many days on the Frist is the one § 9 Abs. 3
  * WFA-Grundsatz-Verordnung names for the Regelfall: six weeks. Reached by
- * 22–25 % of drafts in the same measurement.
+ * 22–25 % of drafts in the same measurement; by 18–27 % counted from the
+ * Frist's start (28.11.2026, `FRIST_PRACTICE` below).
  */
 export const FULL_FRIST_DAYS = 42
 
@@ -216,17 +221,26 @@ export const FULL_FRIST_DAYS = 42
  * draft; readers who write Stellungnahmen asked to be compared with the
  * practice of the government in office, not with an average over four.
  *
- * Measured 21.10.2026, Beginn → Frist (`spanInDays`, Frists of at least a
- * day): Ministerialentwürfe from list 81 (`/api/drafts?gp=`), Verordnungs-
- * entwürfe from the RIS Begut corpus (`/api/ris-drafts?gp=&art=verordnung`,
- * assigned to a period by `gpWindow`). The median barely moves — 28 days
- * everywhere but the Verordnungen of XXV (29) — the share that reaches the
- * Regelfall does: 17 → 25 % for the Entwürfe, 15–21 % for the Verordnungen.
- * The running period's row is a snapshot (Stand 21.10.2026) and is
+ * Ministerialentwürfe: measured 28.11.2026 by `pnpm corpus:frist-praxis`,
+ * Frist's start → Parliament's Fristende (`spanInDays`, Frists of at least a
+ * day). The start is the one the site counts from (`fristStartOf`, decided
+ * 28.11.2026): the ministry's start in RIS where the shipped join pairs the
+ * draft with a record — XXV 269 of 329 drafts, XXVI 151 of 163, XXVII 338 of
+ * 350, XXVIII 164 of 165 — else Einlangen. Until then the rows were counted
+ * from Einlangen through the endpoints (21.10.2026, no script); from
+ * Einlangen the same lists give 17,3 / 22,1 / 24,0 / 21,8 % at six weeks.
+ * The running period's row is a snapshot (Stand 28.11.2026) and is
  * re-measured when the period closes, with `outcomes.ts`.
  *
- * Under three weeks, for the record and not on the page: Entwürfe 26,2 /
- * 27,0 / 25,7 / 31,9 %, Verordnungen 16,6 / 15,3 / 21,8 / 21,1 %.
+ * Verordnungsentwürfe: measured 21.10.2026 from the RIS Begut corpus
+ * (`/api/ris-drafts?gp=&art=verordnung`, assigned to a period by
+ * `gpWindow`), from RIS's own Beginn, as always. The median barely moves —
+ * 28 days everywhere but the Verordnungen of XXV (29) — the share that
+ * reaches the Regelfall does: 18–27 % for the Entwürfe, 15–21 % for the
+ * Verordnungen.
+ *
+ * Under three weeks, for the record and not on the page: Entwürfe 24,1 /
+ * 24,5 / 23,4 / 37,0 % (28.11.2026), Verordnungen 16,6 / 15,3 / 21,8 / 21,1 %.
  */
 export interface FristPractice {
   /** Frists measured. */
@@ -240,10 +254,10 @@ export interface FristPractice {
 // --- Measured surface: exported for tests and harness scripts, not for the app. ---
 export const FRIST_PRACTICE: Readonly<Record<FristKind, Readonly<Record<string, FristPractice>>>> = {
   entwurf: {
-    XXVIII: { drafts: 144, median: 28, fullShare: 0.25 },
-    XXVII: { drafts: 350, median: 28, fullShare: 0.24 },
-    XXVI: { drafts: 163, median: 28, fullShare: 0.221 },
-    XXV: { drafts: 324, median: 28, fullShare: 0.173 },
+    XXVIII: { drafts: 165, median: 28, fullShare: 0.261 },
+    XXVII: { drafts: 350, median: 28, fullShare: 0.271 },
+    XXVI: { drafts: 163, median: 28, fullShare: 0.215 },
+    XXV: { drafts: 324, median: 28, fullShare: 0.182 },
   },
   verordnung: {
     XXVIII: { drafts: 204, median: 28, fullShare: 0.206 },

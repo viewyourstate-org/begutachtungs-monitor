@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { gpNameDe } from '#shared/utils/gp'
+import { draftFristStart } from '#shared/utils/fristStart'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
 import { antragUrl } from '#shared/utils/antragPath'
@@ -58,7 +59,7 @@ const earlyVorlageWhen = computed(() => {
   const d = props.draft
   const rvDate = d.enactment?.rvDate
   if (!d.deadline || !rvDate || !tabledBeforeFristEnd(d.deadline, rvDate)) return null
-  return earlyVorlageWhenDe({ arrivedAt: d.arrivedAt, deadline: d.deadline, rvDate })
+  return earlyVorlageWhenDe({ fristStart: draftFristStart(d), deadline: d.deadline, rvDate })
 })
 
 /* The wait's bar stands under the last waiting row: „Beim Ministerium" where

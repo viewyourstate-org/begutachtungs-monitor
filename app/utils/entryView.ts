@@ -54,6 +54,7 @@ import type {
   TreatyState,
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
+import { draftFristStart } from '#shared/utils/fristStart'
 import { isLandLaw, type DraftListRow } from '#shared/utils/draftOrder'
 import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristClassLineDe, isNewArrival, isWithinNewWindow } from './deadlines'
@@ -492,7 +493,9 @@ export function viewOfDraft(
      * the Vorlage route („Kundgemacht") and the station is OUR inference —
      * matched by wording, not read off a pointer (`antragPath.ts`). A
      * procedural fact beside the citation, like „ohne Begutachtung". */
-    note: antrag ? `als Initiativantrag ${antrag}` : openFristNote(draft.arrivedAt, draft.deadline, draft.active),
+    // The Frist's class from its start (`draftFristStart`, 28.11.2026), as on
+    // the draft's own page; the „Neu" mark above keeps Einlangen.
+    note: antrag ? `als Initiativantrag ${antrag}` : openFristNote(draftFristStart(draft), draft.deadline, draft.active),
     eu: euLeadOf(draft.eu),
     newLabel: draftNewLabel(draft, outcome),
     participation: { kind: 'count', count: draft.statementCount },

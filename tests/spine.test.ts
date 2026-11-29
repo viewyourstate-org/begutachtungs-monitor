@@ -144,6 +144,46 @@ describe('stations — how long the Frist ran', () => {
     expect(beg(draft({ deadline: null })))
       .toEqual(['keine Frist angegeben', '143 Stellungnahmen'])
   })
+
+  /* Decided 28.11.2026: from the start the ministry recorded in RIS where the
+     server attached it (`fristStart`), else from Einlangen. Real cases of
+     GP XXVIII. */
+  describe('counted from the Frist\'s start (28.11.2026)', () => {
+    it('30/ME: RIS 18.06., Einlangen 20.06., Frist 30.07.2025 → 42 days, „Volle Frist"', () => {
+      expect(beg(draft({ arrivedAt: '2025-06-20', fristStart: '2025-06-18', deadline: '2025-07-30' })).slice(0, 2))
+        .toEqual(['Volle Frist: 6 Wochen', '18.06.–30.07.2025'])
+    })
+
+    it('12/ME: RIS 11.04., Einlangen 29.04., Frist 12.05.2025 → 31 days, no class', () => {
+      expect(beg(draft({ arrivedAt: '2025-04-29', fristStart: '2025-04-11', deadline: '2025-05-12' })).slice(0, 2))
+        .toEqual(['31 Tage Frist', '11.04.–12.05.2025'])
+    })
+
+    it('60/ME: no RIS record, so from Einlangen 13.10. to 10.11.2025 → 4 Wochen', () => {
+      expect(beg(draft({ arrivedAt: '2025-10-13', deadline: '2025-11-10' })).slice(0, 2))
+        .toEqual(['4 Wochen Frist', '13.10.–10.11.2025'])
+    })
+
+    it('keeps Einlangen as the Entwurf row\'s own date', () => {
+      const d = draft({ arrivedAt: '2025-06-20', fristStart: '2025-06-18', deadline: '2025-07-30' })
+      expect(stations(d).find((s) => s.id === 'entwurf')!.facts[0]).toBe('20.06.2025')
+    })
+
+    it('says „vor Beginn der Begutachtung" against the Frist\'s start, not Einlangen', () => {
+      const at = (rvDate: string, fristStart?: string) => rvRow(draft({
+        arrivedAt: '2026-06-10',
+        ...(fristStart ? { fristStart } : {}),
+        deadline: '2026-06-24',
+        enactment: { ...draft().enactment!, rvDate },
+      })).facts[0]
+      // RIS's start two days before Einlangen: a Vorlage the day before
+      // Einlangen came after the Begutachtung began.
+      expect(at('2026-06-09', '2026-06-08')).toBe('09.06.2026, noch vor Fristende')
+      expect(at('2026-06-08', '2026-06-08')).toBe('08.06.2026, noch vor Beginn der Begutachtung')
+      // Without `fristStart` Einlangen decides, as before.
+      expect(at('2026-06-09')).toBe('09.06.2026, noch vor Beginn der Begutachtung')
+    })
+  })
 })
 
 describe('a draft another Vorlage names (14.11.2026)', () => {

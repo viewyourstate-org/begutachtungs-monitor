@@ -43,7 +43,7 @@ import { getStatementsWithFallback } from './statements'
 import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjection } from './bundesratObjection'
 import { findRelatedDrafts } from './related'
 import { stripHtmlToText } from './htmlText'
-import { answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
+import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
 import { treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
@@ -66,8 +66,11 @@ import { resolveMergedInto } from './mergedInto'
  * the cache still fills — whoever pays the cold cost, it is never a visitor.
  * The unbounded call stays where it belongs: /api/ris-map, which is what the
  * prewarm timer hits.
+ *
+ * The constant itself, `RIS_JOIN_BUDGET_MS`, lives in `http/budget.ts` since
+ * 28.11.2026: the lists read the same map under the same budget to attach
+ * the Frist's start (`ris/fristStartService.ts`).
  */
-const RIS_JOIN_BUDGET_MS = 2_000
 
 /**
  * Same bargain for the period's station map, which the detail page needs for

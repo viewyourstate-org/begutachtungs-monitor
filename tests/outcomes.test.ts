@@ -131,15 +131,26 @@ describe('a Vorlage tabled while the Begutachtung ran (29.09.2026)', () => {
   })
 
   it('says when an early Vorlage came', () => {
-    const at = (arrivedAt: string, rvDate: string, deadline: string) => earlyVorlageWhenDe({ arrivedAt, deadline, rvDate })
+    const at = (fristStart: string, rvDate: string, deadline: string) => earlyVorlageWhenDe({ fristStart, deadline, rvDate })
     expect(at('2026-06-10', '2026-06-10', '2026-06-24')).toBe('Eingebracht noch vor Beginn der Begutachtung') // 115/ME
     expect(at('2026-03-25', '2026-03-24', '2026-04-09')).toBe('Eingebracht noch vor Beginn der Begutachtung') // 92/ME
     expect(at('2025-09-15', '2025-09-24', '2025-09-29')).toBe('Eingebracht noch während der Begutachtung') // 45/ME
     expect(at('2025-09-15', '2025-09-29', '2025-09-29')).toBe('Eingebracht am letzten Tag der Begutachtungsfrist')
   })
 
+  /* 28.11.2026: „vor Beginn" is measured against the Frist's start, which the
+     page passes as `draftFristStart` — RIS's start where the server attached
+     it. A Vorlage dated between RIS's start and Einlangen came while the
+     Begutachtung ran. */
+  it('measures „vor Beginn" against the Frist\'s start, not Einlangen', () => {
+    expect(earlyVorlageWhenDe({ fristStart: '2026-03-22', deadline: '2026-04-09', rvDate: '2026-03-24' }))
+      .toBe('Eingebracht noch während der Begutachtung')
+    expect(earlyVorlageWhenDe({ fristStart: null, deadline: '2026-04-09', rvDate: '2026-03-24' }))
+      .toBe('Eingebracht noch während der Begutachtung')
+  })
+
   it('never says why', () => {
-    expect(earlyVorlageWhenDe({ arrivedAt: '2026-06-11', deadline: '2026-06-21', rvDate: '2026-06-10' }))
+    expect(earlyVorlageWhenDe({ fristStart: '2026-06-11', deadline: '2026-06-21', rvDate: '2026-06-10' }))
       .not.toMatch(/Zum Vergleich|ignoriert|konnte|nicht aufgenommen|Wirkung|erfolgreich/)
   })
 })

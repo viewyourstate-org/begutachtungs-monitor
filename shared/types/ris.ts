@@ -63,6 +63,11 @@ export interface RisMapRow {
    * (`server/utils/annex/verdict.ts`): taking it from elsewhere moved a score
    * from 66,7 % to 88,9 %, which made the measurement an argument about the
    * date rather than about the parse.
+   *
+   * And the day a federal draft's Frist is counted from (decided 28.11.2026):
+   * the server copies it onto the draft as `DraftSummary.fristStart`
+   * (`server/utils/ris/fristStart.ts`), and every Frist length, class and
+   * range reads it through `draftFristStart`, never from here.
    */
   risBeginn: string | null
   /** RIS Ende − Parliament Frist, days; a non-zero value is a Fristabweichung */
