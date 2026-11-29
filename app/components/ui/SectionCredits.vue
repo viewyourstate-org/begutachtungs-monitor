@@ -84,6 +84,13 @@ const props = withDefaults(defineProps<{
   paired?: boolean
   /** What else on the box is ours, e.g. „Zählung" → „Zählung: Begutachtungs-Monitor". */
   own?: string
+  /**
+   * The day the figures were counted, as printed: „28.11.2026" → „Stand:
+   * 28.11.2026", after our claims (29.11.2026). For a dated count that a
+   * page does not re-run, such as `/zahlen`: the caption convention dates a
+   * chart under it, so a section screenshotted on its own keeps its day.
+   */
+  asOf?: string
   /** The section's anchor on the method page, e.g. `/so-funktionierts#vergleich`;
    *  superseded by the `#method` slot, kept until every section has moved. */
   method?: string
@@ -128,6 +135,7 @@ const group = useId()
     <span v-if="own">{{ own }}: Begutachtungs-Monitor</span>
     <span v-if="paired && marked">Zeilenzuordnung und Markierung: Begutachtungs-Monitor</span>
     <span v-else-if="marked">Markierung: Begutachtungs-Monitor</span>
+    <span v-if="asOf">Stand: {{ asOf }}</span>
     <!-- The last item of the line, its text on a line of its own under it
          (`TermNote`). In the help size (`text-sm`, as a term's definition)
          and its terms in medium weight, not `prose-flow`'s semibold

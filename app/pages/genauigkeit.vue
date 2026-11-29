@@ -42,6 +42,7 @@ import {
   genauigkeitKurz,
   gesetzProbe,
   measuredLineDe,
+  measuredOnDe,
   wegFunnel,
 } from '#shared/utils/genauigkeit'
 
@@ -97,6 +98,8 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
           <strong class="font-semibold text-ink">{{ c.lead }}</strong> {{ c.text }}
         </li>
       </ul>
+      <!-- The four figures are the ones quoted; their day stands under them (29.11.2026). -->
+      <SectionCredits :sources="[]" :marked="false" own="Messung" :as-of="measuredOnDe()" />
     </ProseSection>
 
     <!-- What every share below is of, once, as a picture: until 24.11.2026 a
@@ -173,7 +176,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         ganze Paragraph, bleibt die Textgegenüberstellung zu sehen, soweit sie
         den Paragraphen enthält, und am Paragraphen steht der Grund.
       </p>
-      <GenauigkeitTrichter :funnel="funnel" :drafts="GENAUIGKEIT.lesefassung.funnel.drafts" />
+      <GenauigkeitGanzGezeigt :funnel="funnel" :drafts="GENAUIGKEIT.lesefassung.funnel.drafts" />
       <h3 id="lesefassung-gesetz" class="mt-8 scroll-mt-6 text-lg font-semibold text-ink">Wie oft er dem Gesetz entspricht</h3>
       <div class="mt-3 rounded-xl border border-hairline px-4 py-4">
         <p class="font-heading text-4xl leading-none text-ink">{{ probe.value }}</p>

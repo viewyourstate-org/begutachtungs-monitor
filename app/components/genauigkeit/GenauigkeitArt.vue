@@ -7,8 +7,9 @@
  * the page before — the result in sentences, the rule, the measurement,
  * what the check misses, and every bar with its counts.
  *
- * WHAT IT MISSES STANDS AT A SHORT BAR, its why under it. A kind with no
- * short bar — a station comparison, where no fault of reading can be
+ * WHAT IT MISSES STANDS IN THE FAULT TABLE, a row of its own under „Nicht
+ * immer gefangen" with its why (a short bar until 29.11.2026). A kind with
+ * no such row — a station comparison, where no fault of reading can be
  * injected — says its first blind spot in words under its own heading; the
  * rest are in the fold.
  *
@@ -16,7 +17,7 @@
  * and funnel), `#lead` a sentence before what it is held against, and
  * `#details` what its fold has alone.
  */
-import { GENAUIGKEIT_ROW_DE, type GenauigkeitArt, faultNoteDe, fehlerBild, shareDe } from '#shared/utils/genauigkeit'
+import { GENAUIGKEIT_ROW_DE, type GenauigkeitArt, faultNoteDe, fehlerBild, measuredOnDe, shareDe } from '#shared/utils/genauigkeit'
 
 const props = defineProps<{ art: GenauigkeitArt }>()
 
@@ -80,5 +81,9 @@ const details = computed(() => [
         <slot name="details" />
       </dl>
     </Disclosure>
+    <!-- The day of the measurement under each chapter (29.11.2026): a
+         chapter travels alone, in a quote or a screenshot. „Messung" is ours,
+         so the line ends with „Fehler melden". -->
+    <SectionCredits :sources="[]" :marked="false" own="Messung" :as-of="measuredOnDe()" />
   </ProseSection>
 </template>

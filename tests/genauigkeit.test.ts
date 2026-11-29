@@ -30,7 +30,8 @@ import {
   FAST_IMMER,
   fewTriesDe,
   landsNotRead,
-  weakFigureDe,
+  faultFiguresDe,
+  faultHeadsDe,
   WEG_BEISPIEL,
   faultNoteDe,
   fehlerBild,
@@ -45,6 +46,7 @@ import {
   shareDe,
   tenthsDe,
   wegFunnel,
+  ganzTeile,
 } from '../shared/utils/genauigkeit'
 
 /**
@@ -213,6 +215,20 @@ describe('wegFunnel', () => {
       // The figure at the page's top is the funnel's last.
       expect(genauigkeitKurz().kacheln[1]!.value).toBe(`${tenthsDe(wegFunnel().stufen.at(-1)!.remainingTenths)}\u00a0%`)
     }
+  })
+
+  it('draws the whole §§ as a square of 100 whose reasons add up to its rest (29.11.2026)', () => {
+    const g = ganzTeile()
+    expect(g.parts.map((p) => p.art)).toEqual(['ohne', 'nichtGezeigt'])
+    expect(g.parts[0]!.of100 + g.parts[1]!.of100).toBe(100)
+    const f = wegFunnel()
+    expect(g.parts[0]!.count).toBe(f.shown)
+    // In the order of the steps, only where a § ended, their squares the square's rest.
+    expect(g.reasons.map((r) => r.key)).toEqual(f.stufen.filter((st) => st.dropped > 0).map((st) => st.key))
+    expect(g.reasons.reduce((n, r) => n + (r.of100 === 'unter 1' ? 0 : Number(r.of100)), 0)).toBe(g.parts[1]!.of100)
+    // A reason too small for a square says so, never „0".
+    const tiny = ganzTeile(wegFunnel({ drafts: 1, changed: 1000, shown: 990, notRun: {}, causes: { 'gesetz-unbekannt': 1, verweigert: 9 } }))
+    expect(tiny.reasons.map((r) => r.of100)).toEqual(['unter 1', '1'])
   })
 
   it('names a step that no § ended at, without a reason under it', () => {
@@ -522,9 +538,14 @@ describe('the injected faults, as a reader sees them (24.11.2026)', () => {
     // A share of few tries says so at its bar, the counts being folded away.
     expect(fewTriesDe({ label: 'g', tried: 14, caught: 3 })).toBe('Gemessen an nur 14 Versuchen; der Anteil ist ungenau.')
     expect(fewTriesDe({ label: 'h', tried: 100, caught: 3 })).toBeNull()
-    // A short bar's figure says what it counts: bare, 0,2 % read as „almost never wrong" (24.11.2026).
-    expect(weakFigureDe({ label: 'i', tried: 1000, caught: 2 })).toBe('0,2\u00a0% gefangen')
-    expect(weakFigureDe({ label: 'j', tried: 30, caught: 28, shownAsChange: true })).toBe('93,3\u00a0% als Änderung gezeigt')
+    // A row's figures, the verb in the column heads: bare, 0,2 % read as „almost never wrong" (24.11.2026).
+    expect(faultFiguresDe({ label: 'i', tried: 1000, caught: 2 })).toEqual({ caught: '0,2\u00a0%', missed: '100', weakest: null })
+    expect(faultFiguresDe({ label: 'k', tried: 1000, caught: 792 })).toMatchObject({ caught: '79,2\u00a0%', missed: '21' })
+    // Never „0 of 100" where one was missed; the weakest class under the label.
+    expect(faultFiguresDe({ label: 'l', tried: 1000, caught: 996, weakest: '96,3', weakestShare: 0.963 })).toEqual({ caught: '99,6\u00a0%', missed: 'unter 1', weakest: 'schwächster Fall 96,3\u00a0%' })
+    expect(faultFiguresDe({ label: 'm', tried: 10, caught: 10 }).missed).toBe('0')
+    expect(faultHeadsDe([{ label: 'j', tried: 30, caught: 28, shownAsChange: true }])).toEqual({ fault: 'Eingebaute Änderung', caught: 'als Änderung gezeigt', missed: 'nicht als Änderung gezeigt', per: 'von 100' })
+    expect(faultHeadsDe([{ label: 'i', tried: 1000, caught: 2 }])).toMatchObject({ missed: 'unbemerkt', per: 'von 100' })
   })
 
   it('gives every bar of the published round that is not caught almost always a why of its own', () => {

@@ -8,7 +8,7 @@
  * own, the rule of the check in full, the example in a frame, and the §§
  * that end at the step as bars with their reasons — the answer to „how many
  * arrive" stood in pieces between the sentences. The counts are the funnel
- * now (`GenauigkeitTrichter`); the rule in full stands under „Im Einzelnen";
+ * now (`GenauigkeitGanzGezeigt`); the rule in full stands under „Im Einzelnen";
  * here only the example speaks.
  *
  * THE RAIL'S GEOMETRY, NOT ITS STATES. Dots and line as in `SpineRail`, so a

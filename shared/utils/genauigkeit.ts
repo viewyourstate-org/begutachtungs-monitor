@@ -343,10 +343,11 @@ export interface FaultBar {
 
 /**
  * A check that catches at least this share of a kind of fault, in its
- * weakest class too, catches it „fast immer" (24.11.2026). Those bars stand
- * as one, with the range of their shares; every other bar stands alone with
- * its why. Until then every bar stood alone, six of seven at 98 to 100 %,
- * and the two a reader has to know about were the seventh.
+ * weakest class too, catches it „fast immer" (24.11.2026). Those kinds
+ * stand in one group of the fault table; every other kind stands in the
+ * second group with its why (`GenauigkeitFehler`, a table since 29.11.2026;
+ * until 24.11.2026 every bar stood alone, six of seven at 98 to 100 %, and
+ * the two a reader has to know about were the seventh).
  */
 export const FAST_IMMER = 0.95
 
@@ -375,12 +376,36 @@ export interface FehlerBild {
 }
 
 /**
- * A short bar's figure with its verb: „0,2 % gefangen", „93,3 % als Änderung
- * gezeigt" (24.11.2026). Bare, „Ein Komma fehlt … 0,2 %" read to both readers
- * as „commas almost never go missing" — the opposite of the measurement.
+ * The injected faults as a table (29.11.2026, maintainer; until then one bar
+ * per short fault and one for the rest, all of them 80 to 100 % long, so the
+ * gap a reader has to know about hardly showed). Each kind of fault is a
+ * row with two figures: the share caught, rounded down as every catch is,
+ * and how many of 100 went unnoticed, the figure a journalist quotes („jeder
+ * fünfte bleibt unbemerkt"). The column heads carry the verb, which a bare
+ * „0,2 %" lacked: it read as „almost never wrong" (24.11.2026). A comparison
+ * whose catch is a change shown says so in its heads.
  */
-export function weakFigureDe(f: FaultBar): string {
-  return `${shareDe(f.caught, f.tried)}\u00a0% ${f.shownAsChange ? 'als Änderung gezeigt' : 'gefangen'}`
+export function faultHeadsDe(faults: readonly FaultBar[]): { fault: string; caught: string; missed: string; per: string } {
+  const change = faults.some((f) => f.shownAsChange)
+  return change
+    ? { fault: 'Eingebaute Änderung', caught: 'als Änderung gezeigt', missed: 'nicht als Änderung gezeigt', per: 'von 100' }
+    : { fault: 'Eingebauter Fehler', caught: 'gefangen', missed: 'unbemerkt', per: 'von 100' }
+}
+
+/**
+ * One row's figures: „79,2 %" and „21". The second rounds the share missed
+ * to whole ones and never claims none where one was missed („unter 1"); a
+ * row's weakest class, where it is lower than the row, stands under the
+ * label, so a sum never hides it.
+ */
+export function faultFiguresDe(f: FaultBar): { caught: string; missed: string; weakest: string | null } {
+  const missed = f.tried - f.caught
+  const per100 = (100 * missed) / f.tried
+  return {
+    caught: `${shareDe(f.caught, f.tried)}\u00a0%`,
+    missed: missed === 0 ? '0' : per100 < 1 ? 'unter 1' : String(Math.round(per100)),
+    weakest: f.weakest ? `schwächster Fall ${f.weakest}\u00a0%` : null,
+  }
 }
 
 /** The lowest share a bar stands for: its weakest class where it names one. */
@@ -1119,9 +1144,61 @@ export function wegFunnel(funnel: GenauigkeitRecord['lesefassung']['funnel'] = G
   return { total, shown: funnel.shown, witnessed: funnel.witnessed ?? 0, stufen, outside }
 }
 
+/** One reason a changed § is not written out whole, as the square of 100 says it under its legend. */
+export interface GanzGrund {
+  key: (typeof FUNNEL_STEPS)[number]
+  label: string
+  why: string
+  count: number
+  /** „18", „unter 1": its share of the 100 squares. */
+  of100: string
+}
+
+/**
+ * How many changed §§ the monitor writes out whole, as a square of 100
+ * (29.11.2026, maintainer; until then a funnel of four shrinking bars): the
+ * same picture as the two annex squares, so the three figures of the page
+ * read alike, and one quotable split („63 von 100 ganz gezeigt") instead of
+ * four overlapping percentages. Two parts, each drawn as the § looks on a
+ * draft's page: ink where it is shown whole, the dashed outline of „nicht
+ * gezeigt" where it is not. The reasons stand under the legend in the order
+ * of the steps, because a § ends at the first it fails; their squares come
+ * from the same `largestRemainder` as the shown ones, so they add up to the
+ * square's rest.
+ */
+export function ganzTeile(f: WegFunnel = wegFunnel()): {
+  parts: HundertTeil[]
+  reasons: GanzGrund[]
+  /** Of the 100, the §§ shown on the draft's own text where the annex reads otherwise (`WegFunnel.witnessed`), in the square's units: „4“; null where there are none. */
+  witnessed: string | null
+} {
+  const squares = largestRemainder([f.shown, ...f.stufen.map((st) => st.dropped)], 100)
+  const dropped = f.total - f.shown
+  const of100 = (n: number, count: number) => (n === 0 && count > 0 ? 'unter 1' : String(n))
+  return {
+    parts: [
+      { art: 'ohne', label: 'ganz gezeigt', meaning: 'So, wie der Paragraph lautet, wenn der Entwurf unverändert Gesetz wird.', count: f.shown, of100: squares[0]! },
+      { art: 'nichtGezeigt', label: 'nicht ganz ausgeschrieben', meaning: 'Die Textgegenüberstellung bleibt zu sehen, am Paragraphen steht der Grund.', count: dropped, of100: 100 - squares[0]! },
+    ],
+    reasons: f.stufen
+      .map((st, i) => ({ key: st.key, label: FUNNEL_GROUP_DE[st.key], why: st.why, count: st.dropped, of100: of100(squares[i + 1]!, st.dropped) }))
+      .filter((r) => r.count > 0),
+    witnessed: f.witnessed ? of100(Math.round((100 * f.witnessed) / f.total), f.witnessed) : null,
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* The stamp                                                            */
 /* ------------------------------------------------------------------ */
+
+/**
+ * „28.11.2026": the day of the measurement, for the credit line under each
+ * chapter (`SectionCredits` `asOf`, 29.11.2026). A chapter is quoted and
+ * screenshotted on its own; the line under the lede does not travel with it.
+ */
+export function measuredOnDe(r: GenauigkeitRecord = GENAUIGKEIT): string {
+  return formatDateDe(r.date)
+}
 
 /** „Gemessen am 19.11.2026 an den Entwürfen der XXVIII. Gesetzgebungsperiode." */
 export function measuredLineDe(r: GenauigkeitRecord = GENAUIGKEIT): string {

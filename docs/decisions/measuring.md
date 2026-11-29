@@ -244,12 +244,15 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   one figure, the faults, „Im Einzelnen". The figure is a square of 100
   where a § can be one of several things (`GenauigkeitHundert`: no mark,
   „nicht bestätigt", „nicht geprüft", not shown, each square drawn as the §
-  looks on the page, no hue), a funnel for how many whole §§ arrive
-  (`GenauigkeitTrichter`: the steps' figures, each drop with its why), and
+  looks on the page, no hue), the same square for how many whole §§ are
+  shown (`GenauigkeitGanzGezeigt`, maintainer, 29.11.2026: ganz gezeigt and
+  not, the reasons under it in the order of the steps, each with its
+  squares and its why; until then a funnel of four shrinking bars, four
+  overlapping percentages where a reader quotes one split), and
   frequencies („34 von 1.000") where a percentage would read as rounding.
   Parts of one whole are rounded by largest remainder (`largestRemainder`),
-  so the squares add up to 100 and a funnel's drops subtract to its next
-  figure. Every count, rule and sentence stands under „Im Einzelnen" of its
+  so the squares add up to 100 and the funnel's tenths (`wegFunnel`)
+  subtract from step to step. Every count, rule and sentence stands under „Im Einzelnen" of its
   kind. A figure measured where the rules were tuned says what that means
   for a reader at its figure in the section („Bei neuen Gesetzen kann der
   Anteil niedriger sein"); the tile at the top carries only where it was
@@ -260,8 +263,9 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
 - **The copy follows what simulated readers misread** (24.11.2026): two
   agents given only the page's screenshots and text, an NGO's policy
   officer on a laptop and a citizen without legal training on a phone.
-  - a catch rate prints its verb („0,2 % gefangen", `weakFigureDe`): bare,
-    the comma's 0,2 % read as „commas almost never go missing";
+  - a catch rate carries its verb („0,2 % gefangen"; since 29.11.2026 in
+    the fault table's column heads, `faultHeadsDe`): bare, the comma's
+    0,2 % read as „commas almost never go missing";
   - not „zweite Lesung" (a stage in Parliament the monitor follows) but
     „Gegenlesen am PDF" and „liest den Entwurf ein zweites Mal";
   - each share at the top says what it is not or what remains: read bare,
@@ -270,7 +274,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   - „Was selbst nachzusehen bleibt" opens with the instruction and gives
     each mark its own line and action; the term „Textgegenüberstellung" is
     explained where it first appears again;
-  - the funnel says „werden nicht ganz ausgeschrieben", not „scheiden aus";
+  - a § not written out whole is „nicht ganz ausgeschrieben", not
+    „scheidet aus";
   - the Länder whose Textgegenüberstellung the monitor does not read are
     named as „Nicht im Monitor" under the Länder's squares and in the
     checklist, from the record and `LAND_NAME` (`landsNotRead`), never
@@ -284,7 +289,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   A simulated reader is not a user test (those wait for 2027); it finds
   wording a reader stumbles on, not whether the page serves its people.
 - **On `/genauigkeit` a § that is not shown is counted at the step it ended
-  at, and a blind spot is a short bar** (19.11.2026). The harnesses and the
+  at, and a blind spot is a row of its own** (19.11.2026; a short bar until
+  29.11.2026). The harnesses and the
   commit measured are not on the page, which is for a reader and not for a
   developer — the record carries both.
 - **Each kind of comparison names on `/genauigkeit` what its check does not
@@ -292,20 +298,24 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   in exactly one of the page's groups (`tests/genauigkeit.test.ts` fails on
   a key no group names), and a blind spot by construction — a unit RIS
   lacks too, a foreign sentence in both columns alike, one misread word in
-  a Land's right column — is a bar of its own, never left out of a range,
+  a Land's right column — is a row of its own, never left out of a range,
   and its count of tries stands under „Im Einzelnen" (since 24.11.2026; a
-  bar of fewer than 100 tries says so under it). Shares are rounded down,
+  row of fewer than 100 tries says so under its label). Shares are rounded down,
   so the page never claims a catch that was not measured.
-- **A kind of fault the check catches „fast immer" stands in one bar with
-  the others; every other one alone, with its why** (24.11.2026,
-  `FAST_IMMER`, `fehlerBild`). „Fast immer" is at least 95 %, in the bar's
-  weakest class too, so a sum never shows more than its weakest class
-  caught. Every bar below the line carries one sentence of what it means
-  for a reader (`FaultBar.why`), so a new round that moves a bar needs a
-  sentence, not a silent place.
-- **A bar names its weakest class, and a catch rate is not an accuracy**
+- **The injected faults are a table: a row per kind of fault, the share
+  caught and how many of 100 went unnoticed, in two groups** (maintainer,
+  29.11.2026, `GenauigkeitFehler`, `faultFiguresDe`; `FAST_IMMER`,
+  `fehlerBild`). „Fast immer gefangen" is at least 95 %, in the row's
+  weakest class too; every other kind stands under „Nicht immer gefangen"
+  with one sentence of what it means for a reader (`FaultBar.why`), so a
+  new round that moves a row needs a sentence, not a silent place. Until
+  then each group was a bar: every bar stood between 80 and 100 %, so they
+  all looked full, and the strong group's bar drew a range as one share.
+  The figure a reader quotes is the one missed („jeder fünfte bleibt
+  unbemerkt"), and „unter 1" stands where one was missed, never „0".
+- **A row names its weakest class, and a catch rate is not an accuracy**
   (23.11.2026): a sum over classes hides its weakest, and `weakestOf`
-  prints it under the bar. A part of a whole is rounded to the nearest
+  prints it under the row's label („schwächster Fall …"). A part of a whole is rounded to the nearest
   tenth (`partDe`), a catch rate down (`shareDe`): otherwise the same share
   stands on the page twice, differently.
 - **The share of whole §§ shown counts only the §§ that have a proposed
