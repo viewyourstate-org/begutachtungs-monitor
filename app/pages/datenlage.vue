@@ -25,7 +25,6 @@ import {
   DATENLAGE_DEFAULT_VIEW,
   DATENLAGE_BEDARF_ID,
   DATENLAGE_FIGURES,
-  DATENLAGE_LAW_STATES,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
   DATENLAGE_OUTSIDE_STATES,
@@ -46,6 +45,7 @@ import {
   type DatenlageView,
 } from '#shared/utils/datenlage'
 import { GENAUIGKEIT_PATH } from '#shared/utils/genauigkeit'
+import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 
 usePageSeo({
   title: 'Datenlage',
@@ -80,11 +80,11 @@ const bedarf = datenlageBedarf()
 const stepsById = new Map(DATENLAGE_STEPS.map((s) => [s.key, s]))
 const stepInfo = (key: DatenlageStep) => stepsById.get(key)!
 
-/* The legend in the halves the page is about: whose gap a state is. The
-   law step's states stand apart (14.11.2026): a legal fact is nobody's gap. */
+/* The legend in the halves the page is about: whose gap a state is. What
+   the law prescribes stood here as a fourth group until 29.11.2026 and is
+   `/rechtslage` now. */
 const legend = [
-  { heading: 'Was das Recht vorschreibt', states: DATENLAGE_LAW_STATES },
-  { heading: 'Was die Quelle veröffentlicht', states: DATENLAGE_STATE_ORDER.filter((s) => !DATENLAGE_OUTSIDE_STATES.includes(s) && !DATENLAGE_LAW_STATES.includes(s) && DATENLAGE_STATE_META[s].owner !== 'monitor') },
+  { heading: 'Was die Quelle veröffentlicht', states: DATENLAGE_STATE_ORDER.filter((s) => !DATENLAGE_OUTSIDE_STATES.includes(s) && DATENLAGE_STATE_META[s].owner !== 'monitor') },
   { heading: 'Was der Monitor liest', states: DATENLAGE_STATE_ORDER.filter((s) => DATENLAGE_STATE_META[s].owner === 'monitor') },
   // 16.11.2026, „Was nicht geprüft ist" until then: the EU's own procedure joined what nobody surveyed.
   { heading: 'Was diese Übersicht nicht sagt', states: DATENLAGE_OUTSIDE_STATES },
@@ -105,6 +105,14 @@ function cellText(cell: DatenlageCell): string | undefined {
       Was die EU, der Bund und die neun Länder zu den Schritten
       veröffentlichen, die der Monitor verfolgt. Wo etwas fehlt, steht dabei, warum – und ob die Quelle
       es nicht veröffentlicht oder der Monitor es noch nicht liest.
+    </p>
+    <!-- 29.11.2026: the legal question left the grid for a page of its own.
+         An old link to `#begutachtung-vorgeschrieben` opens this page at
+         its top (old anchors are not mapped, `docs/decisions/foundations.md`),
+         where this sentence says where it went. -->
+    <p class="mt-3 leading-relaxed text-ink-secondary">
+      Ob Verfassung oder Gesetz eine Begutachtung vorschreiben, steht unter
+      <NuxtLink :to="RECHTSLAGE_PATH" class="link-inline">Rechtslage</NuxtLink>.
     </p>
 
     <ProseSection id="angaben" heading="Was die Angaben heißen" first>

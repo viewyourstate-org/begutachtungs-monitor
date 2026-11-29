@@ -420,7 +420,10 @@ names its remainder; each yardstick was read at its source that day.
   Konsultationsmechanismus with its implementing circular (1999), read on
   29.11.2026, regulate the Frist and nothing about that point in time. The
   1971 circular's Pkt 3 (late statements may be left aside only where
-  evaluating them would delay the Vorlage) is no yardstick for it. Where the
+  evaluating them would delay the Vorlage) is no yardstick for it. The frame
+  links „Rechtslage" (`/rechtslage#vorlage`, 29.11.2026), where these texts
+  stand with their addresses, on `/zahlen` and in a draft's „Maßstab" fold
+  alike. Where the
   basis is circulars and no single text (the Begutachtung itself), the
   frame holds our sentence unquoted and links „Rechtslage". The Frist's
   column chart splits its tones at the Regelfall, the columns under six

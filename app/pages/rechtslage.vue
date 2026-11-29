@@ -1,0 +1,141 @@
+<script setup lang="ts">
+/**
+ * Rechtslage (29.11.2026): what constitution and law require of a
+ * Begutachtung, for the Bund and the nine Länder. The facts are
+ * `shared/utils/rechtslage.ts`; this page only lays them out.
+ *
+ * Split from `/datenlage`, where the legal question stood as one step of
+ * the by-step view („Begutachtung vorgeschrieben"), one row among eleven
+ * sources: a reader who followed „Rechtslage" from `/zahlen` or `/wege`
+ * landed in the middle of a grid about what sources publish. Here the
+ * answer comes first, the Bund in a few sentences and the Länder grouped by
+ * whether their law requires one, and the detail under it.
+ *
+ * Descriptive, never grading: the Länder in the alphabet's order, the
+ * texts' own words in quotation marks, and what follows from a missing
+ * Begutachtung only as the text says it. A statement in law changes only
+ * with the maintainer's decision (CLAUDE.md, „Legal").
+ */
+import {
+  LAND_DUTY_DE,
+  LAND_ROW_DE,
+  RECHTSLAGE_ANCHOR,
+  RECHTSLAGE_BUND,
+  RECHTSLAGE_CIRCULARS,
+  RECHTSLAGE_LAENDER,
+  RECHTSLAGE_NOT_COVERED,
+  RECHTSLAGE_READ_ON,
+  laenderByDuty,
+  type LandRow,
+} from '#shared/utils/rechtslage'
+import { formatDateDe } from '#shared/utils/format'
+
+usePageSeo({
+  title: 'Rechtslage',
+  description:
+    'Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist. Für den Bund und die neun Länder.',
+})
+
+const readOn = formatDateDe(RECHTSLAGE_READ_ON)
+const byDuty = laenderByDuty()
+
+/** The rows a Land's block shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
+const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((k): k is LandRow => k !== 'basis')
+</script>
+
+<template>
+  <div class="mx-auto w-full max-w-2xl">
+    <h1 class="page-title">
+      Rechtslage
+    </h1>
+    <p class="mt-3 leading-relaxed text-ink-secondary">
+      Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob
+      es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist und
+      was folgt, wenn sie unterbleibt. Für den Bund und die neun Länder,
+      gelesen im Rechtsinformationssystem am {{ readOn }}. Was die Quellen zu
+      jedem Schritt veröffentlichen, steht unter
+      <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+    </p>
+
+    <ProseSection :id="RECHTSLAGE_ANCHOR.bund" heading="Bund" first>
+      <p>{{ RECHTSLAGE_BUND.summary }}</p>
+      <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
+        <div v-for="fact in RECHTSLAGE_BUND.facts" :key="fact.label" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+          <dt class="text-ink-secondary">{{ fact.label }}</dt>
+          <dd class="mt-0.5 sm:mt-0">
+            <span class="block text-ink"><template v-if="fact.quoted">„{{ fact.text }}“</template><template v-else>{{ fact.text }}</template></span>
+            <span class="block text-ink-secondary">
+              <template v-for="(source, i) in fact.sources" :key="source.href"><template v-if="i">, </template><ExternalLink :href="source.href" class="link-muted">{{ source.label }}</ExternalLink></template>
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      <!-- `/zahlen`'s „Maßstab: Keiner" links here: the absence of a rule
+           carries what was read (`docs/decisions/framing.md`). -->
+      <section :id="RECHTSLAGE_ANCHOR.vorlage" aria-labelledby="vorlage-heading" class="mt-8 scroll-mt-6">
+        <h3 id="vorlage-heading" class="text-lg font-semibold text-ink">{{ RECHTSLAGE_BUND.vorlage.heading }}</h3>
+        <p class="mt-2">{{ RECHTSLAGE_BUND.vorlage.text }}</p>
+        <ul class="mt-2 list-none space-y-1 pl-0 text-sm">
+          <li v-for="text in RECHTSLAGE_CIRCULARS" :key="text.href">
+            <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
+          </li>
+        </ul>
+      </section>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn" />
+    </ProseSection>
+
+    <ProseSection :id="RECHTSLAGE_ANCHOR.laender" heading="Länder">
+      <p>
+        Jedes Land regelt die Begutachtung seiner Entwürfe selbst, die meisten
+        in der Landesverfassung. Ob sie Gesetzesentwürfe der Landesregierung
+        vorschreibt:
+      </p>
+      <dl class="mt-4 space-y-3 text-sm">
+        <div v-for="group in byDuty" :key="group.duty">
+          <dt class="font-medium text-ink">{{ LAND_DUTY_DE[group.duty] }}</dt>
+          <dd class="mt-0.5">
+            <template v-for="(l, i) in group.laender" :key="l.land"><template v-if="i">, </template><a :href="`#${l.id}`" class="link-inline">{{ l.name }}</a></template>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="mt-8 space-y-10">
+        <section
+          v-for="l in RECHTSLAGE_LAENDER"
+          :id="l.id"
+          :key="l.land"
+          :aria-labelledby="`${l.id}-heading`"
+          class="scroll-mt-6"
+        >
+          <h3 :id="`${l.id}-heading`" class="text-lg font-semibold text-ink">{{ l.name }}</h3>
+          <p class="mt-1 text-sm font-medium text-ink">{{ LAND_DUTY_DE[l.duty] }}</p>
+          <p v-if="l.note" class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ l.note }}</p>
+          <dl class="mt-3 divide-y divide-hairline border-y border-hairline text-sm">
+            <template v-for="row in ROWS" :key="row">
+              <div v-if="l.rows[row]" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+                <dt class="text-ink-secondary">{{ LAND_ROW_DE[row] }}</dt>
+                <dd class="mt-0.5 text-ink sm:mt-0">{{ l.rows[row] }}</dd>
+              </div>
+            </template>
+            <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+              <dt class="text-ink-secondary">{{ LAND_ROW_DE.basis }}</dt>
+              <dd class="mt-0.5 sm:mt-0">
+                <span v-for="text in l.basis" :key="text.href" class="block">
+                  <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn" />
+    </ProseSection>
+
+    <ProseSection id="grenzen" heading="Was diese Seite nicht sagt">
+      <ul class="mt-2 list-disc space-y-2 pl-5">
+        <li v-for="line in RECHTSLAGE_NOT_COVERED" :key="line">{{ line }}</li>
+      </ul>
+    </ProseSection>
+  </div>
+</template>

@@ -258,7 +258,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
            grant cannot be withdrawn for what was published under it. -->
       <p id="eigene-texte">
         Die eigenen Texte des Monitors – Erklärungen, Methodentexte, die
-        Beschreibung der Wege und der Datenlage – stehen unter
+        Beschreibung der Wege, der Datenlage und der Rechtslage – stehen unter
         <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
         Als Quellenangabe genügt „Begutachtungs-Monitor“ mit einem Link auf
         die Seite. Das gilt nicht für das Material der amtlichen Quellen, für

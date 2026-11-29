@@ -45,6 +45,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -222,9 +223,9 @@ export const WEG_LEVEL_STATION_LABEL: Record<WegLevel, Partial<Record<StationId,
  * (`useSourceChoice`), so a Länder row opens the Länder alone. */
 const LAENDER_SOURCES = formatSourceList(LAND_CODES)
 
-/* The Begutachtung per Land, as the law has it: the step „Begutachtung
- * vorgeschrieben" on /datenlage (`shared/utils/datenlage.ts`). */
-const LAND_LAW_LINK = { label: 'Rechtslage', href: '/datenlage?ansicht=schritt#begutachtung-vorgeschrieben' }
+/* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
+ * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
+const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.laender}` }
 
 const row = (
   cells: [entwurf: WegCell, begutachtung: WegCell, rv: WegCell, parlament: WegCell, bgbl: WegCell],

@@ -32,6 +32,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   a Gesetzgebungsperiode against their official yardsticks and by ministry,
   with how they were counted; a dated count, where the pages of the drafts
   show the running state (`docs/decisions/framing.md`).
+  `/rechtslage` (29.11.2026): what constitution and law require of a
+  Begutachtung, for the Bund and each Land, every provision read at the RIS
+  and linked; until then a step of `/datenlage`, which now says what a
+  source publishes and nothing about what the law requires. `/daten`
+  (29.11.2026): the header's way to the pages about the data, one line each,
+  and no fact of its own.
   `/ueber`: what the monitor is, its limits, how to subscribe and support.
   The others link there instead of repeating it: a fact stated in two
   places drifts apart, as the licences on `/ueber` and in the Impressum
@@ -56,8 +62,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   together.
 - **The monitor's own texts are CC BY 4.0** (16.11.2026, decided by the
   maintainer; `/quellen#eigene-texte`): explanations, method texts, the
-  descriptions of routes and of the Datenlage. Not the material of the
-  sources, which keeps its own terms, and not the name or the § mark. The
+  descriptions of routes, of the Datenlage and of the Rechtslage (named
+  29.11.2026, maintainer, when it left the Datenlage for a page of its own;
+  the provisions it quotes are official texts and outside the grant). Not
+  the material of the sources, which keeps its own terms, and not the name
+  or the § mark. The
   code stays AGPL-3.0-or-later. The grant cannot be withdrawn for what was
   published under it.
 

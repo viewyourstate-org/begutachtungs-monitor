@@ -120,7 +120,7 @@ not yet followed, or the EU cycle, starts there.
   mark. Whether the monitor follows a row is read from the code and named at
   the row. Rows that are a DRAFT in Begutachtung (a Verordnungsentwurf, a
   Land's Gesetzesentwurf) keep their blue mark, and a sibling row or a link
-  to `/datenlage#begutachtung-vorgeschrieben` says that the law does not
+  to `/rechtslage#laender` says that the law does not
   prescribe it everywhere. Routes that pass only „Kundgemacht"
   (Notverordnung, Wiederverlautbarung, VfGH-Aufhebung) are not rows: nobody
   can take part on them.

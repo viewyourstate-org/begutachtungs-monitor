@@ -118,7 +118,7 @@ describe('wege matrix', () => {
 
   it('a Land row with a blue Begutachtung points to the law per Land, not to one right', () => {
     for (const w of WEGE.filter((x) => x.level === 'land' && x.cells.begutachtung === 'stellungnahme')) {
-      expect(w.noteLink?.href, w.id).toMatch(/^\/datenlage\?ansicht=schritt#begutachtung-vorgeschrieben$/)
+      expect(w.noteLink?.href, w.id).toBe('/rechtslage#laender')
     }
   })
 
@@ -477,7 +477,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
   it('every internal link of a page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
       [euPath()]: new Set(['eu-fenster', 'eu-umsetzung', 'eu-buergerinitiativen']),
-      '/datenlage': new Set(['begutachtung-vorgeschrieben']),
+      '/rechtslage': new Set(['laender']),
     }
     for (const p of pages) {
       const links = [
@@ -494,7 +494,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
           if (url.hash) expect(wegePageRows(target).some((r) => `#weg-${r.id}` === url.hash), href).toBe(true)
           continue
         }
-        expect(['/entwuerfe', ANLIEGEN_PATH, '/datenlage', euPath()], href).toContain(url.pathname)
+        expect(['/entwuerfe', ANLIEGEN_PATH, '/datenlage', '/rechtslage', euPath()], href).toContain(url.pathname)
         if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
       }
     }

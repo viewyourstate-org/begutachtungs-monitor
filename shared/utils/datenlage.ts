@@ -25,12 +25,11 @@
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
  * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
- * One step is a fact of LAW, not of publication: „Begutachtung
- * vorgeschrieben" (`LAW_STEP`, 14.11.2026), from the constitutions as read
- * in `docs/research/wege-zu-einer-rechtsnorm.md`. Its cells take states of
- * their own (`DATENLAGE_LAW_STATES`) with no owner: a Land whose
- * constitution prescribes nothing has no gap, and the lists' notices
- * (`landsIncompleteFor`) never read this step.
+ * What the LAW prescribes is no step here (29.11.2026): „Begutachtung
+ * vorgeschrieben" stood among the steps from 14.11.2026, with states of its
+ * own, and moved to `/rechtslage` (`shared/utils/rechtslage.ts`), which
+ * answers the legal question for a reader who asks it. This module answers
+ * what a source publishes.
  *
  * German copy lives here, beside the keys, so a second language can replace
  * it without touching the page.
@@ -51,10 +50,8 @@ import { GENAUIGKEIT, landList, wegFunnel } from './genauigkeit'
  * MONITOR does — the distinction the page exists for — and one says that
  * nobody has looked (`notSurveyed`). No „not applicable": every step exists
  * at every source read so far, and a state no cell uses would only stand in
- * the legend. Three more describe the law (`DATENLAGE_LAW_STATES`), for
- * the one step that asks what the law prescribes: the publication states
- * do not fit a legal fact, and bending one („published" for „prescribed")
- * would mix two questions in one word.
+ * the legend. The three states of the law step went with it to
+ * `/rechtslage` (29.11.2026).
  *
  * `ownObject` (16.11.2026) is the EU's: its lawmaking does not walk a
  * draft's steps, and since the EU cycle the monitor reads feedback
@@ -65,9 +62,6 @@ import { GENAUIGKEIT, landList, wegFunnel } from './genauigkeit'
  * „Begutachtung" to fit feedback to the Commission.
  */
 export type DatenlageState =
-  | 'required'
-  | 'optional'
-  | 'notRequired'
   | 'published'
   | 'partial'
   | 'inferred'
@@ -90,9 +84,6 @@ export interface DatenlageStateMeta {
 
 /** The order of the groups in the by-step view and of the legend. */
 export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
-  'required',
-  'optional',
-  'notRequired',
   'published',
   'partial',
   'inferred',
@@ -109,25 +100,7 @@ const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
 /** The states that say where this overview stops: another object's block, or nobody has looked. */
 export const DATENLAGE_OUTSIDE_STATES: readonly DatenlageState[] = ['ownObject', 'notSurveyed']
 
-/** The states of the law step; no other step uses them, and they own no gap. */
-export const DATENLAGE_LAW_STATES: readonly DatenlageState[] = ['required', 'optional', 'notRequired']
-
 export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = {
-  required: {
-    label: 'vorgeschrieben',
-    meaning: 'Die Verfassung schreibt die Begutachtung vor.',
-    owner: null,
-  },
-  optional: {
-    label: 'vorgesehen, nicht vorgeschrieben',
-    meaning: 'Die Verfassung sieht sie vor, macht sie aber von einem Beschluss oder von der Bedeutung des Entwurfs abhängig.',
-    owner: null,
-  },
-  notRequired: {
-    label: 'nicht vorgeschrieben',
-    meaning: 'Die Verfassung schreibt sie nicht vor; was darüber hinaus gelesen ist, steht dabei.',
-    owner: null,
-  },
   published: {
     label: 'veröffentlicht',
     meaning: 'Die Quelle veröffentlicht es, und der Monitor liest es.',
@@ -171,7 +144,7 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
 }
 
 /** A step: the Länder table's rows plus two the Länder table does not have. */
-export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'begutachtungRecht'
+export type DatenlageStep = CoverageRow | 'statementCount' | 'eu'
 
 export interface DatenlageStepInfo {
   key: DatenlageStep
@@ -222,13 +195,6 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     id: 'eu-bezug',
     label: 'EU-Bezug',
     question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches; bei der EU: bis wann.',
-  },
-  {
-    key: 'begutachtungRecht',
-    id: 'begutachtung-vorgeschrieben',
-    label: 'Begutachtung vorgeschrieben',
-    // § 93 Abs. 2 AKG and § 10 Abs. 1 WKG bind Bund and Länder alike.
-    question: 'Ob Verfassung oder Gesetz eine öffentliche Begutachtung vorschreiben. Den Kammern sind Entwürfe überall zu übermitteln (§ 93 AKG, § 10 WKG).',
   },
   {
     key: 'frist',
@@ -283,7 +249,7 @@ export const DATENLAGE_STEP_KEYS: readonly DatenlageStep[] = DATENLAGE_STEPS.map
 /** The steps grouped by the stretch of the procedure they belong to. */
 export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: readonly DatenlageStep[] }[] = [
   { id: 'phase-entwurf', label: 'Der Entwurf', steps: ['verordnungen', 'archive', 'tgu', 'eu'] },
-  { id: 'phase-begutachtung', label: 'Die Begutachtung', steps: ['begutachtungRecht', 'frist', 'statements', 'statementCount'] },
+  { id: 'phase-begutachtung', label: 'Die Begutachtung', steps: ['frist', 'statements', 'statementCount'] },
   { id: 'phase-danach', label: 'Nach der Begutachtung', steps: ['way', 'texts', 'kundmachung'] },
 ]
 
@@ -498,84 +464,9 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', DatenlageCell
   },
 }
 
-/**
- * What each Landesverfassung prescribes (docs/research/wege-zu-einer-rechtsnorm.md,
- * „Länder · Begutachtung" and „Landesverordnungen", RIS, Fassung 14.11.2026;
- * a second source read only for Vorarlberg). Laws first, then Verordnungen,
- * and the publication of the Stellungnahmen, which only the Steiermark
- * prescribes. Descriptive: the order is the alphabet's, as everywhere here.
- */
-const LAND_LAW: Record<LandCode, DatenlageCell> = {
-  // Art. 68 Abs. 4 L-VG Burgenland; Bürgerinnen- und Bürgerbegutachtungsgesetz §§ 6–10
-  // („sollen"); the Stellungnahmen go to the Landtag with the Vorlage (§ 9 Abs. 2).
-  // Verordnungen: not in the L-VG.
-  bgld: {
-    text: 'Gesetzesentwürfe von grundsätzlicher Bedeutung „sollen“ begutachtet werden',
-    state: 'optional',
-    reason: 'Verordnungen: in der Verfassung nicht geregelt',
-  },
-  // Art. 33 K-LVG („sind … einem Begutachtungsverfahren zu unterziehen"), Abs. 3 „jede
-  // Person", four weeks. Verordnungen: not in the K-LVG.
-  ktn: {
-    text: 'für Gesetzesentwürfe',
-    state: 'required',
-    reason: 'Verordnungen: in der Verfassung nicht geregelt',
-  },
-  // Art. 25 NÖ LV (Gesetze, „Bürgerbegutachtung" Abs. 3); Art. 45a (Verordnungen der
-  // Landesregierung „von allgemeiner Bedeutung").
-  noe: {
-    text: 'für Gesetzesentwürfe und Verordnungsentwürfe',
-    state: 'required',
-    reason: 'Verordnungen „von allgemeiner Bedeutung“',
-  },
-  // Art. 58 Oö. L-VG: Bürger-Begutachtung of drafts „von grundsätzlicher Bedeutung", if
-  // the Landesregierung so decides; Art. 61 the same for Verordnungen. A general duty
-  // outside the L-VG: not found, not ruled out (memo „Offen").
-  ooe: {
-    text: 'Gesetzesentwürfe von grundsätzlicher Bedeutung, wenn die Landesregierung es beschließt',
-    state: 'optional',
-    reason: 'Verordnungen ebenso',
-  },
-  // L-VG 1999 silent; § 55 Abs. 7 Landtags-GO presupposes drafts „die von der
-  // Landesregierung zur Begutachtung ausgesandt werden". Outside the constitution:
-  // not found, not ruled out.
-  sbg: {
-    text: 'nicht in der Landesverfassung',
-    state: 'notRequired',
-    reason: 'die Geschäftsordnung des Landtags setzt sie voraus',
-  },
-  // Art. 68 L-VG 2010: Gesetzes- and Verordnungsentwürfe; „Jede Person"; „Die
-  // Stellungnahmen sind zu veröffentlichen." (Abs. 4) — the only Land that says so.
-  stmk: {
-    text: 'für Gesetzesentwürfe und Verordnungsentwürfe',
-    state: 'required',
-    reason: 'die Stellungnahmen sind zu veröffentlichen',
-  },
-  // Art. 36 TLO: required „es sei denn, daß die besondere Dringlichkeit … nicht
-  // zuläßt"; who may comment the TLO does not say. Verordnungen: not in the TLO.
-  t: {
-    text: 'für Gesetzesentwürfe, außer bei besonderer Dringlichkeit',
-    state: 'required',
-    reason: 'Verordnungen: in der Verfassung nicht geregelt',
-  },
-  // Art. 34 L-V: „wird … durchgeführt"; „Jede Person kann … Änderungsvorschläge
-  // erstatten", published on the Land's homepage (Abs. 2). Verordnungen: not in the L-V.
-  vbg: {
-    text: 'für Gesetzesentwürfe',
-    state: 'required',
-    reason: 'Verordnungen: in der Verfassung nicht geregelt',
-  },
-  // WStV silent (RIS full-text search „Begutachtungsverfahren" in Wien: no hit on the
-  // legislative procedure). Outside the WStV: not found, not ruled out.
-  w: {
-    text: 'nicht in der Stadtverfassung',
-    state: 'notRequired',
-  },
-}
-
 function landSource(land: LandCode): DatenlageSource {
   const coverage = LAND_COVERAGE[land]
-  const cells = { ...LAND_EXTRA[land], begutachtungRecht: LAND_LAW[land] } as Record<DatenlageStep, DatenlageCell>
+  const cells = { ...LAND_EXTRA[land] } as Record<DatenlageStep, DatenlageCell>
   for (const row of COVERAGE_ROWS) {
     const [state, reason] = LAND_STATE[land][row.key]
     cells[row.key] = { text: coverage.cells[row.key], state, ...(reason ? { reason } : {}) }
@@ -599,16 +490,6 @@ const BUND: DatenlageSource = {
   name: 'Bund',
   summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem, Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
-    // wege-zu-einer-rechtsnorm.md, „Begutachtung vor dem Parlament: die Rechtslage":
-    // neither the B-VG nor a law prescribes one; its basis are the Rundschreiben of the
-    // Verfassungsdienst (1971, renewed 2008, RLW 03.02.2026). § 9 Abs. 3
-    // WFA-Grundsatz-Verordnung sets the Frist („im Regelfall … mindestens sechs Wochen"),
-    // Abs. 4 counts on Verordnungen without one.
-    begutachtungRecht: {
-      text: 'für Entwürfe der Ministerien nicht durch Verfassung oder Gesetz',
-      state: 'notRequired',
-      reason: 'Grundlage sind Rundschreiben des Verfassungsdienstes; die WFA-Grundsatz-Verordnung regelt die Frist',
-    },
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
     verordnungen: { text: 'ja, im RIS', state: 'published' },
     // api-exploration §2: closed consultations are retained, practical coverage from ~2004.
@@ -677,8 +558,6 @@ const EU: DatenlageSource = {
   // 16.11.2026: the sentence listed what the monitor reads of the EU's own procedure and had fallen behind twice in two days; that list is `DATENLAGE_EU`'s now, and this one says what the cells are about — the act a draft names.
   summary: `Zu einem Entwurf liest der Monitor von der EU den Rechtsakt, den er umsetzt, mit Titel und Umsetzungsfrist aus EUR-Lex. Die Gesetzgebung der EU selbst geht nicht die Schritte eines Entwurfs; was der Monitor davon liest, steht unter „${EU_OBJECT_NAME_DE}“.`,
   cells: {
-    // Whether the EU's law prescribes a consultation was not read for this table.
-    begutachtungRecht: EU_NOT_SURVEYED,
     // Draft acts of the Commission open for feedback: the portal's windows (`DATENLAGE_EU`).
     verordnungen: EU_OWN_OBJECT,
     archive: EU_OWN_OBJECT,

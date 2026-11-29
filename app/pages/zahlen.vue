@@ -52,6 +52,7 @@ import { fristRangeDe } from '~/utils/deadlines'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import {
   BEDINGUNGEN,
@@ -111,13 +112,13 @@ const r = BEDINGUNGEN
  * read on 29.11.2026 — the circulars of the Verfassungsdienst on the
  * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
  * with its implementing circular (1999) regulate the Frist only; the box
- * names what was read, so the absence carries its proof. No link until the
- * Rechtslage has a place of its own that lists these texts.
+ * names what was read, so the absence carries its proof, and links the
+ * texts on `/rechtslage` (29.11.2026).
  */
 const YARDSTICK_LAWS: Yardstick = {
   text: 'Eine Begutachtung ist weder durch Verfassung noch durch Gesetz vorgeschrieben; Grundlage sind Rundschreiben des Verfassungsdienstes.',
   source: 'Rechtslage',
-  to: '/datenlage?ansicht=schritt#begutachtung-vorgeschrieben',
+  to: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.bund}`,
 }
 // The two checks a draft's Vorlage shows too: question and yardstick from
 // one place (`CHECK_DE`, 29.11.2026).

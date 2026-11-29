@@ -4,7 +4,6 @@ import {
   DATENLAGE_EU,
   DATENLAGE_OBJECTS,
   DATENLAGE_FIGURES,
-  DATENLAGE_LAW_STATES,
   DATENLAGE_PHASES,
   DATENLAGE_SOURCES,
   DATENLAGE_STATE_META,
@@ -128,27 +127,9 @@ describe('datenlage', () => {
     }
   })
 
-  it('keeps the law step and the law states to each other (14.11.2026)', () => {
-    for (const source of DATENLAGE_SOURCES) {
-      for (const step of DATENLAGE_STEP_KEYS) {
-        const isLaw = DATENLAGE_LAW_STATES.includes(source.cells[step].state)
-        if (step === 'begutachtungRecht') expect(isLaw || source.cells[step].state === 'notSurveyed', source.key).toBe(true)
-        else expect(isLaw, `${source.key}/${step}`).toBe(false)
-      }
-    }
-  })
-
-  it('a legal fact is nobody\'s gap, and no Länder-table row', () => {
-    for (const state of DATENLAGE_LAW_STATES) expect(DATENLAGE_STATE_META[state].owner).toBeNull()
-    expect(COVERAGE_ROWS.map((r) => r.key as string)).not.toContain('begutachtungRecht')
-  })
-
-  it('states the constitutions as read: required in K, N, St, T, V; soll/kann in B, O; nothing in S, W', () => {
-    const state = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells.begutachtungRecht.state
-    for (const land of ['ktn', 'noe', 'stmk', 't', 'vbg']) expect(state(land), land).toBe('required')
-    for (const land of ['bgld', 'ooe']) expect(state(land), land).toBe('optional')
-    for (const land of ['sbg', 'w', 'bund']) expect(state(land), land).toBe('notRequired')
-    expect(state('eu')).toBe('notSurveyed')
+  it('holds no legal step: what the law prescribes is /rechtslage (29.11.2026)', () => {
+    expect(DATENLAGE_STEP_KEYS as readonly string[]).not.toContain('begutachtungRecht')
+    for (const state of ['required', 'optional', 'notRequired']) expect(Object.keys(DATENLAGE_STATE_META)).not.toContain(state)
   })
 
   it('keeps the states datenlage-pruefung.md found against the sources (14.11.2026)', () => {

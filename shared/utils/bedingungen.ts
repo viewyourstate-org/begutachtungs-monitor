@@ -35,6 +35,7 @@ import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDa
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
 import { vorlagePath } from './procedureRoot'
 import { takenUpWordsDe } from './takenUpSearch'
 
@@ -346,11 +347,13 @@ export const CHECK_DE = {
      * 29.11.2026 — the circulars of the Verfassungsdienst on the
      * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
      * with its implementing circular (1999) regulate the Frist only; the box
-     * names what was read, so the absence carries its proof. No link until
-     * the Rechtslage has a place of its own that lists these texts.
+     * names what was read, so the absence carries its proof, and links
+     * `/rechtslage`, which lists these texts (29.11.2026).
      */
     yardstick: {
       text: 'Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf.',
+      source: 'Rechtslage',
+      to: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.vorlage}`,
     },
   },
   uebernommen: {
