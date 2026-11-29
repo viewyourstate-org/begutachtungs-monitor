@@ -5,8 +5,8 @@
  * shown whole: the same sums the day files hold, per day and per referring
  * host, and nothing the files do not hold.
  *
- * Plain tables in the grey frame (`TableFrame facts`) — figures to
- * consult, not an instrument (box grammar). Their heads stick to the window
+ * Plain tables on the white sheet (`TableFrame`; in the grey frame until
+ * 29.11.2026, where the row lines nearly vanished). Their heads stick to the window
  * (29.11.2026, maintainer), as on `/zahlen`: the day table grows by a row a
  * day, and below two weeks the columns' names had scrolled away. So no
  * table scrolls sideways inside its frame (a scroll container would hold
@@ -133,7 +133,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
             </p>
             <StatistikChart :tage="stats.tage" class="mt-6" />
             <!-- The pager stands at the foot inside the frame. -->
-            <TableFrame facts class="mt-4">
+            <TableFrame class="mt-4">
               <table :class="TABLE">
                 <caption class="sr-only">
                   Seitenaufrufe je Tag, neuester Tag zuerst
@@ -175,7 +175,6 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
               { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo },
             ]"
             :key="tabelle.kopf"
-            facts
             :class="i ? 'mt-4' : 'mt-6'"
           >
             <table :class="TABLE">
@@ -217,7 +216,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
           <p v-if="!stats.herkunft.length">
             Bisher ist keine verweisende Domain gezählt.
           </p>
-          <TableFrame v-else facts class="mt-6">
+          <TableFrame v-else class="mt-6">
             <table :class="TABLE">
               <caption class="sr-only">
                 Die häufigsten verweisenden Domains seit Beginn der Zählung

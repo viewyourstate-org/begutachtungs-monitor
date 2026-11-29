@@ -63,10 +63,26 @@ the reasoning in full stands in that component's header comment.
 - **A box says what one does with it** (03.10.2026, the docblock of
   `FactList`): the accent-washed box is the door you act on, the white card
   an instrument you operate (state card, comparison, statement tables), the
-  grey frame facts to consult, bare text to read. A table
-  follows the same grammar (maintainer, 29.11.2026): on white where its
-  rows lead on or open, as the drafts and the ministries on `/zahlen` do,
-  and in the grey frame where it only holds figures (`/statistik`).
+  grey frame a few facts to consult, bare text to read. **A table is
+  always a white sheet** (`TableFrame`, maintainer, 29.11.2026), whether
+  its rows lead on or only hold figures: on the grey frame its row lines
+  fell to 1.14:1 and nearly vanished (1.36 on white), the muted head text
+  to 7.55:1 (9.0), and the light grey of the charts to 2.94:1 (3.51),
+  under WCAG 1.4.11's 3:1, so a grey table could not hold a bar. A table
+  is read across and down, row by row, and needs its lines more than any
+  box. A row that leads on says so by its hover ground and underlined
+  name, not by the table's ground. Rejected the same day: tables of
+  figures in the grey frame (`/statistik`, the fault tables of
+  `/genauigkeit`), the grammar's first reading.
+- **Every table's head sticks to the window** (maintainer, 29.11.2026):
+  past the first screen, figures nobody named are no use. The tables of the
+  pages through `app/utils/table.ts`, the lists through `ColumnHeader`, the
+  Wege through `WegMatrix`; a law's table in a comparison sticks under its
+  group's stuck header (`--sticky-top`, `DiffGroup` → `EnactedTable`). A
+  head cannot stick inside a box that scrolls sideways, so a table fits its
+  column wherever it can (a stacked form below a breakpoint, breaking
+  words); only a law's table wider than the column scrolls in its own box,
+  and there its head scrolls with it.
   The frame is filled since 29.11.2026 (maintainer): `frame`, the page
   with 4 % ink, under its hairline. Unfilled, its hairline (1.24:1 on the
   page) left a frame lost on the page; a darker line would have added
@@ -167,8 +183,7 @@ the reasoning in full stands in that component's header comment.
   (each whole named once in its `ChartFigure` caption), the evidence
   folded, the credits. The slots render in that order whatever order a
   page writes them in. A figure with no whole beside it is a tile
-  (`StatTiles`); a table stands in `TableFrame`, white where its rows lead
-  on, grey (`facts`) where they are to consult. A new kind of chart is a
+  (`StatTiles`); a table stands in `TableFrame`, always white. A new kind of chart is a
   new component here, not markup in a page.
 - **What a control changes sits at it or below it, never above.** Stable
   headings, selectors in the section head, the source line as a footnote.

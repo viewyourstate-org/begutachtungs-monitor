@@ -298,7 +298,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
 ]
 
 /*
- * The tables stand in `TableFrame`, white: their rows lead to drafts. The
+ * The tables stand on the white sheet of every table (`TableFrame`). The
  * table of the nine fits its column from the breakpoint at which it shows
  * (`md`), so its head can stick to the window; below it the stacked form
  * stands, which has no head. Its classes: `app/utils/table.ts`.

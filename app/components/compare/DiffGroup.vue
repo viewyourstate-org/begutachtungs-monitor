@@ -167,7 +167,9 @@ async function showMore(event: MouseEvent) {
 <template>
   <!-- `last-of-type`, not `last`: the box's status line follows the last
        group as a <p>, and the last group must still drop its rule. -->
-  <section ref="section" class="border-b border-hairline last-of-type:border-b-0">
+  <!-- `--sticky-top`: the stuck header's height, so a table's head in the
+       group's text sticks right under it (`EnactedTable`, 29.11.2026). -->
+  <section ref="section" class="border-b border-hairline last-of-type:border-b-0" :style="stuckHeight ? { '--sticky-top': `${stuckHeight}px` } : undefined">
     <div ref="sentinel" class="h-px -mb-px" aria-hidden="true" />
     <!-- The hairline under a stuck header is a shadow, not a border: a
          border would make it 1px taller each time it sticks.

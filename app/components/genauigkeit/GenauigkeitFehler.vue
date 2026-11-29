@@ -15,11 +15,13 @@
  * as a row of its own, its weakest class under it where it is lower
  * (`faultFiguresDe`), so no weakness hides in a sum or a range.
  *
- * In the grey frame (`TableFrame facts`): figures to consult, not rows
- * that lead on (the box grammar, `docs/decisions/ui.md`). The counts behind every share stay
+ * On the white sheet of every table (`TableFrame`, 29.11.2026; in the
+ * grey frame until then, where its row lines nearly vanished), its head
+ * sticking to the window as every table's does (`app/utils/table.ts`). The counts behind every share stay
  * under „Im Einzelnen" of the section.
  */
 import { type FaultBar, faultFiguresDe, faultHeadsDe, fehlerBild, fewTriesDe } from '#shared/utils/genauigkeit'
+import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL } from '~/utils/table'
 
 const props = defineProps<{
   faults: FaultBar[]
@@ -42,14 +44,14 @@ const FIGURE = 'whitespace-nowrap text-right tabular-nums'
 <template>
   <div class="mt-8">
     <h3 class="text-lg font-semibold text-ink">{{ heading ?? 'Eingebaute Fehler' }}</h3>
-    <TableFrame facts class="mt-3">
-      <table class="w-full text-sm">
-        <thead class="border-b border-hairline text-left text-ink-muted">
+    <TableFrame class="mt-3">
+      <table :class="TABLE">
+        <thead :class="TABLE_HEAD" class="text-left">
           <tr>
-            <th scope="col" :class="CELL" class="font-medium">{{ heads.fault }}</th>
+            <th scope="col" :class="[CELL, TABLE_HEAD_CELL]" class="font-medium">{{ heads.fault }}</th>
             <!-- At phone width the heads wrap and the label column keeps its room; from sm each head stands on its lines unbroken. -->
-            <th scope="col" :class="CELL" class="w-px text-right font-medium sm:whitespace-nowrap">{{ heads.caught }}</th>
-            <th scope="col" :class="CELL" class="w-px text-right font-medium sm:whitespace-nowrap">{{ heads.missed }} <span class="block font-normal">{{ heads.per }}</span></th>
+            <th scope="col" :class="[CELL, TABLE_HEAD_CELL]" class="w-px text-right font-medium sm:whitespace-nowrap">{{ heads.caught }}</th>
+            <th scope="col" :class="[CELL, TABLE_HEAD_CELL]" class="w-px text-right font-medium sm:whitespace-nowrap">{{ heads.missed }} <span class="block font-normal">{{ heads.per }}</span></th>
           </tr>
         </thead>
         <tbody v-for="g in groups" :key="g.key" class="text-ink [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline [&:not(:first-of-type)>tr:first-child>*]:border-t [&:not(:first-of-type)>tr:first-child>*]:border-hairline">
