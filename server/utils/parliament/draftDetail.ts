@@ -47,6 +47,7 @@ import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } f
 import { treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
+import { takenUpWithin } from './takenUpService'
 
 /**
  * How long a page waits for the RIS join before rendering without it.
@@ -458,10 +459,15 @@ export async function getDraftDetail(
   // The „genannt" index in the same round, and only where it can matter: a
   // closed draft whose stage record names no Vorlage. (Auto-imported from
   // ./namedInRvIndex, as the station map above.)
-  const [enactment, related, namedIndex] = await Promise.all([
+  //
+  // What the last Vorlage's Erläuterungen say about the Begutachtung, in
+  // the same round: it needs the Vorlage's address only, which the stage
+  // list gives (`takenUpService.ts`, under its own budget).
+  const [enactment, related, namedIndex, takenUp] = await Promise.all([
     enactmentOf(rvLinks, currentGp),
     findRelated(summary, currentGp, rvLinks.length > 0),
     rvLinks.length > 0 || summary.active ? Promise.resolve(null) : namedInRvWithin(gp, NAMED_IN_RV_BUDGET_MS),
+    takenUpWithin(rvLinks.at(-1)),
   ])
 
   // Everything is here; what the page says out of it is
@@ -478,6 +484,7 @@ export async function getDraftDetail(
     enactment,
     related,
     namedIndex,
+    takenUp,
   })
 }
 

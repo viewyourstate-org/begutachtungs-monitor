@@ -29,10 +29,13 @@
  * count, so a regenerated record that moves a number fails loudly. Every
  * sentence takes its numbers from the record.
  */
+import type { TakenUp } from '../types'
 import data from '../data/bedingungen.json'
-import { countLabelDe, formatDateDe, formatNumberDe } from './format'
+import { countLabelDe, formatDateDe, formatNumberDe, spanInDays } from './format'
+import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
 import { vorlagePath } from './procedureRoot'
+import { takenUpWordsDe } from './takenUpSearch'
 
 /** What the hand reading of condition 1 covered (`data/bedingungen-gp<n>-klassen.json`). */
 export interface BedingungenReading {
@@ -368,6 +371,55 @@ export function entschliessungLeadDe(): string {
 }
 
 /**
+ * The checks `/zahlen` counts that also stand at a draft's Vorlage
+ * (29.11.2026, maintainer): the same question, the same yardstick in the
+ * same frame (`YardstickFrame`), a link to the section. The questions are
+ * `/zahlen`'s section headings and the draft's row names; the frame takes
+ * the yardsticks as they stand here (the shape of `Yardstick` in
+ * `app/components/data/YardstickFrame.vue`).
+ */
+export const CHECK_DE = {
+  vorlage: {
+    question: 'Kam die Regierungsvorlage vor dem Ende der Frist?',
+    anchor: 'vorlage',
+    /**
+     * Not a yardstick: no text sets when a Vorlage may be tabled, read on
+     * 29.11.2026 — the circulars of the Verfassungsdienst on the
+     * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
+     * with its implementing circular (1999) regulate the Frist only; the box
+     * names what was read, so the absence carries its proof. No link until
+     * the Rechtslage has a place of its own that lists these texts.
+     */
+    yardstick: {
+      text: 'Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf.',
+    },
+  },
+  uebernommen: {
+    question: 'Sagt die Regierungsvorlage, was sie übernommen hat?',
+    anchor: 'uebernommen',
+    yardstick: { ...BEDINGUNGEN_MASSSTAB.uebernommen, lead: entschliessungLeadDe() },
+  },
+} as const
+
+/**
+ * The way from a draft's check to the section that counts it, one text per
+ * check so the two links of one section differ (maintainer, 29.11.2026):
+ * „Alle Vorlagen: Kam sie vor dem Ende der Frist?". The count covers one
+ * period; on a draft of another the text names it, „Alle Vorlagen der
+ * XXVIII. GP: …", so the link does not promise that draft's period.
+ */
+export function checkLinkDe(check: keyof typeof CHECK_DE, draftGp: string, r: BedingungenRecord = BEDINGUNGEN): string {
+  const whose = draftGp === r.gp ? 'Alle Vorlagen' : `Alle Vorlagen der ${r.gp}. GP`
+  return `${whose}: ${CHECK_LINK_QUESTION_DE[check]}`
+}
+
+/** The question of each check as the link asks it, about all Vorlagen. */
+const CHECK_LINK_QUESTION_DE: Record<keyof typeof CHECK_DE, string> = {
+  vorlage: 'Kam sie vor dem Ende der Frist?',
+  uebernommen: 'Was haben sie übernommen?',
+}
+
+/**
  * THE ONE OUTSIDE FIGURE, typed because it is theirs, not ours: the APA
  * reported on 27.11.2026 (published on ORF.at) that 21 % of the drafts of
  * the government in office since 03.03.2025 had a Frist of six weeks or
@@ -658,13 +710,31 @@ export function earlySplit(r: BedingungenRecord = BEDINGUNGEN): { after: SplitEn
   const late = e.withVorlage - e.early
   const [after, early] = meterRows(
     [
-      { key: 'after', label: 'nach Fristende im Parlament', part: late },
-      { key: 'early', label: r.early.items.some((i) => i.rvDate === i.deadline) ? 'bis Fristende im Parlament' : 'vor Fristende im Parlament', part: e.early },
+      { key: 'after', label: VORLAGE_TIMING_DE.after, part: late },
+      { key: 'early', label: r.early.items.some((i) => i.rvDate === i.deadline) ? VORLAGE_TIMING_DE.lastDay : VORLAGE_TIMING_DE.before, part: e.early },
     ],
     e.withVorlage,
   ) as [MeterRow, MeterRow]
   const end = ({ label, count, figure }: MeterRow): SplitEnd => ({ label, figure, ...(count ? { count } : {}) })
   return { after: end(after), early: end(early), part: late, whole: e.withVorlage }
+}
+
+/**
+ * When a Vorlage came, against the Frist: the ends of `#vorlage`'s bar and,
+ * for one Vorlage, the fact at a draft's Vorlage. The last day counts as
+ * early (`tabledBeforeFristEnd`).
+ */
+export const VORLAGE_TIMING_DE = {
+  after: 'nach Fristende im Parlament',
+  before: 'vor Fristende im Parlament',
+  lastDay: 'bis Fristende im Parlament',
+} as const
+
+/** One Vorlage's timing in those words, by whole Vienna days from the Fristende to its Einlangen; null where a date is missing. */
+export function vorlageTimingOf(deadline: string | null | undefined, rvDate: string | null | undefined): keyof typeof VORLAGE_TIMING_DE | null {
+  const days = spanInDays(deadline, rvDate)
+  if (days === null) return null
+  return days > 0 ? 'after' : days === 0 ? 'lastDay' : 'before'
 }
 
 /** „Die 9 Entwürfe, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war": the table's caption. */
@@ -778,7 +848,11 @@ export function accountScopeDe(r: BedingungenRecord = BEDINGUNGEN): string {
 
 /** „Die 14 Stellen im Wortlaut": the disclosure's label. */
 export function examplesSummaryDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  const n = r.accounts.examples.length
+  return passagesSummaryDe(r.accounts.examples.length)
+}
+
+/** „Die Stelle im Wortlaut", „Die 3 Stellen im Wortlaut": the label of a disclosure that quotes passages, on `/zahlen` and at a draft's Vorlage. */
+export function passagesSummaryDe(n: number): string {
   return n === 1 ? 'Die Stelle im Wortlaut' : `Die ${formatNumberDe(n)} Stellen im Wortlaut`
 }
 
@@ -807,6 +881,156 @@ export function accountExampleView(e: BedingungenAccountExample): AccountExample
     sourceUrl: e.sourceUrl,
     begutachtungNamed: e.begutachtungNamed,
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4a. At a draft's Regierungsvorlage (`TakenUp`, 29.11.2026)          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * One fact line in „Die Regierungsvorlage" of a draft's page, in the same
+ * words as `#uebernommen` above: the class labels (`ACCOUNT_CLASS_DE`), the
+ * yardstick (`BEDINGUNGEN_MASSSTAB.uebernommen`, `entschliessungLeadDe`),
+ * the label of the folded passages (`passagesSummaryDe`) and who read.
+ * The rule: `docs/decisions/comparison.md`, „The Begründungen".
+ */
+
+/** The fact's name in the frame: `/zahlen`'s question (`CHECK_DE`, 29.11.2026; „Übernommene Anregungen" until then). */
+export const TAKEN_UP_TITLE_DE = CHECK_DE.uebernommen.question
+
+/**
+ * Who read, on `/zahlen#uebernommen` and at a draft's Vorlage alike
+ * (`/ueber` names both places as the exception to „no model produces what
+ * the site shows about a draft").
+ */
+export const READ_BY_DE = 'Gelesen hat ein KI-Assistent.'
+
+/**
+ * How the passages are quoted, on `/zahlen` („Die Stellen stehen so in den
+ * Erläuterungen, auch mit ihren Schreibfehlern; eckige Klammern ergänzen,
+ * was im Dokument in der Zeile davor steht.") and at a draft's Vorlage,
+ * said only of what the passages carry: one passage in the singular, the brackets
+ * where one stands, and what „…" stands for where a passage is cut.
+ */
+export function passagesNoteDe(passages: readonly string[]): string | null {
+  if (!passages.length) return null
+  const one = passages.length === 1
+  const brackets = passages.some((p) => /\[[^\]]*\]/.test(p))
+  const head = `${one ? 'Die Stelle steht' : 'Die Stellen stehen'} so in den Erläuterungen, auch mit ihren Schreibfehlern${brackets ? '; eckige Klammern ergänzen, was im Dokument in der Zeile davor steht' : ''}.`
+  return passages.some((p) => p.includes('…')) ? `${head} „…“ steht für Sätze, die ausgelassen sind.` : head
+}
+
+/**
+ * Class 4, read by hand and found to say nothing (maintainer, 29.11.2026):
+ * in the yardstick's own words, a fact about the document and no verdict.
+ * Only for a Vorlage read by hand; a Vorlage only searched never gets it.
+ */
+export const NOTHING_SAID_DE = 'Die Erläuterungen sagen nicht, welchen Anregungen aus der Begutachtung gefolgt wurde.'
+
+/**
+ * Class 1, 2 or 3 as a sentence about one Vorlage, from the row labels of
+ * `#uebernommen`, with „Die Erläuterungen" as the subject of every class
+ * line (maintainer, 29.11.2026), as the class-4 sentence has it: the labels'
+ * verb in the plural, their words otherwise as they stand. The second row's
+ * „es" is the first row's clause, which on `/zahlen` the row above carries;
+ * here it stands alone, so it is spelled out. `/zahlen`'s „Nennt die
+ * Begutachtung nicht." follows the subject: „Sie nennen …".
+ */
+export function accountSentenceDe(k: number, begutachtungNamed = true): string {
+  if (k < 1 || k > 3) return ''
+  const whole = ACCOUNT_CLASS_DE[0]
+  const label = k === 2 ? `${ACCOUNT_CLASS_DE[1].replace(/^sagt es /, 'sagt ')}${whole.slice(whole.indexOf(','))}` : accountClassDe(k)
+  const plural = label.replace(/^sagt /, 'sagen ').replace(/^erwähnt /, 'erwähnen ')
+  return `Die Erläuterungen ${plural}.${begutachtungNamed ? '' : ' Sie nennen die Begutachtung nicht.'}`
+}
+
+/** What the fact line lays out. */
+export interface TakenUpView {
+  /** The fact; null where a gap sentence stands instead. */
+  line: string | null
+  /** A gap sentence (`GapNote`). */
+  gap: string | null
+  /** Who read it, or that it was only searched: a quiet line under the fact. */
+  how: string | null
+  /** The label of the folded passages; null where there is no passage to fold. */
+  summary: string | null
+  passages: string[]
+  /** How the passages are quoted; null without passages. */
+  passagesNote: string | null
+  /** Passages that are not shown, and where they are. */
+  more: string | null
+  /** Passages nobody read that are not quoted because they might name a person (`withheldDe`). */
+  withheld: string | null
+  /** The Erläuterungen, linked under the passages, or under the gap. */
+  source: { label: string; url: string } | null
+  /** What in the line is the monitor's, for the section's credit line: „Lesung" as on `/zahlen`, „Suche"; null for a gap. */
+  own: string | null
+}
+
+export function takenUpView(t: TakenUp): TakenUpView {
+  const source = t.explanationsUrl ? { label: `Erläuterungen zu ${t.citation}`, url: t.explanationsUrl } : null
+  const base = { gap: null, more: null, withheld: null, source, own: null }
+  if (t.kind === 'gap') {
+    return { ...base, line: null, gap: t.text, how: null, summary: null, passages: [], passagesNote: null }
+  }
+  if (t.kind === 'read') {
+    if (t.class === 5) {
+      return { ...base, line: null, gap: gapDe('unreadable', 'Die Erläuterungen dieser Regierungsvorlage ließen sich nicht lesen.'), how: null, summary: null, passages: [], passagesNote: null }
+    }
+    const line = t.class === 4 ? NOTHING_SAID_DE : accountSentenceDe(t.class, t.begutachtungNamed)
+    const more = t.notShown
+      ? `${countLabelDe(t.notShown, 'weitere Stelle', 'weitere Stellen')}, die die Lesung dazu zählt, ${t.notShown === 1 ? 'steht' : 'stehen'} in den Erläuterungen.`
+      : null
+    return {
+      ...base,
+      own: 'Lesung',
+      line,
+      how: READ_BY_DE,
+      summary: t.passages.length ? passagesSummaryDe(t.passages.length) : null,
+      passages: t.passages,
+      passagesNote: passagesNoteDe(t.passages),
+      more,
+    }
+  }
+  // Searched, not read: candidates, never a class; and never „sagt nicht".
+  const words = takenUpWordsDe()
+  if (t.total === 0) {
+    return {
+      ...base,
+      own: 'Suche',
+      line: `Keine Stelle gefunden, an der die Erläuterungen ${words} nennen.`,
+      how: 'Die Erläuterungen sind durchsucht, nicht gelesen.',
+      summary: null,
+      passages: [],
+      passagesNote: null,
+    }
+  }
+  // Withheld by the person guard: counted in the line, said in the fold,
+  // never quoted (`takenUpGuard.ts`).
+  const shown = t.passages.length
+  const quotable = t.total - t.withheld
+  return {
+    ...base,
+    own: 'Suche',
+    line: `Eine Suche hat ${countLabelDe(t.total, 'Stelle', 'Stellen')} gefunden, an ${t.total === 1 ? 'der' : 'denen'} die Erläuterungen ${words} nennen.`,
+    how: 'Gefunden durch Suche, nicht gelesen: Ob eine Stelle sagt, welchen Anregungen gefolgt wurde, ist offen.',
+    summary: shown === 0 ? null : shown < quotable ? `Die ersten ${formatNumberDe(shown)} von ${formatNumberDe(quotable)} Stellen im Wortlaut` : passagesSummaryDe(shown),
+    passages: t.passages,
+    passagesNote: passagesNoteDe(t.passages),
+    more: shown < quotable ? `Die übrigen ${formatNumberDe(quotable - shown)} stehen in den Erläuterungen.` : null,
+    withheld: t.withheld ? withheldDe(t.withheld) : null,
+  }
+}
+
+/**
+ * Why passages nobody has read are not quoted (29.11.2026, maintainer): one
+ * sentence in the fold, beside the link to the Erläuterungen where they
+ * stand. A natural person is counted, never named.
+ */
+export function withheldDe(n: number): string {
+  return n === 1
+    ? '1 Stelle ist hier nicht wiedergegeben, weil sie eine Person nennen könnte; sie steht in den Erläuterungen.'
+    : `${formatNumberDe(n)} Stellen sind hier nicht wiedergegeben, weil sie eine Person nennen könnten; sie stehen in den Erläuterungen.`
 }
 
 /* ------------------------------------------------------------------ */

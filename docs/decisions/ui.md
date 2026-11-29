@@ -89,7 +89,12 @@ the reasoning in full stands in that component's header comment.
   weight, not meaning. Set back for what one consults, raised (white) for
   what one operates. Text stays AAA on it (ink 15.7:1, `ink-secondary`
   7.55:1). A mark cut out of a line by a ring takes the ring from
-  `--ground`, which a frame sets to its own grey.
+  `--ground`, which a frame sets to its own grey. The separators inside a
+  frame take `hairline-on-frame` (maintainer, 29.11.2026): on the grey the
+  plain hairline fell to 1.14:1, the faintest line on the site; one step
+  darker gives it back the 1.36:1 it has on white, and no more, since the
+  lines group and carry no meaning. The frame's own border and a white
+  sheet inside a frame keep the plain hairline.
 - **A table's head: names at the top, their info at the bottom**
   (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
   A head cell holds a column's name and may hold an info under it (ticks
@@ -106,6 +111,21 @@ the reasoning in full stands in that component's header comment.
   after it; the Ministerialentwurf is the left side only for the Vorlage
   itself, so each change is attributed to who made it. Both ends stay freely
   selectable. Details: `defaultFromFor` in `shared/utils/lawStations.ts`.
+- **A check `/zahlen` counts is recognisable where a draft's page shows
+  it** (29.11.2026, maintainer; `CountedCheck`). One rule for every check:
+  the row's name is `/zahlen`'s section question; then the fact in
+  `/zahlen`'s words (with „Gelesen hat ein KI-Assistent." where it
+  applies); then „Die Stelle im Wortlaut" where there are passages; last,
+  in the same place every time, a CLOSED „Maßstab" fold holding the
+  yardstick (quotation and source, or our own sentence) and the link to
+  the section (`YardstickFrame` `compact`). No link line outside the fold,
+  no badge, no icon, no hue. `/zahlen` keeps its open frames. Today two, under „Die
+  Regierungsvorlage": „Kam die Regierungsvorlage vor dem Ende der Frist?"
+  (where the Vorlage and both dates are known; „Nach / Vor / Bis
+  Fristende im Parlament") and „Sagt die Regierungsvorlage, was sie
+  übernommen hat?" (`docs/decisions/comparison.md`). Question, yardstick
+  and words come from one place (`CHECK_DE`, `VORLAGE_TIMING_DE` in
+  `shared/utils/bedingungen.ts`), which `/zahlen` reads too.
 - **The Erläuterungen's Allgemeiner Teil stands on the page in the
   ministry's words** (17.09.2026, `ExplanationsSection` under „Was das
   Ministerium begründet"); Parliament's Kurzinformation stays under „Worum

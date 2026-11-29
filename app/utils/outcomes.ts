@@ -23,6 +23,8 @@ import { carriesDraft } from '#shared/utils/antragPath'
 import { mayClaimOutcome } from '#shared/utils/draftStations'
 import { formatDateDe, spanInDays } from '#shared/utils/format'
 import { gpInSentenceDe } from '#shared/utils/gp'
+import { CHECK_DE, TAKEN_UP_TITLE_DE, VORLAGE_TIMING_DE, takenUpView, vorlageTimingOf, type TakenUpView } from '#shared/utils/bedingungen'
+import { draftFristStart } from '#shared/utils/fristStart'
 
 export interface RvBaseRate {
   gp: string
@@ -269,6 +271,38 @@ export interface RvStationView {
   facts: RvFact[]
   /** What explains the verdict, under the frame — for „genannt" why no § comparison follows. */
   context: string | null
+  /** „Sagt die Regierungsvorlage, was sie übernommen hat?": what the Vorlage's Erläuterungen say about the Begutachtung (`TakenUp`); the row `uebernommen`. */
+  takenUp: TakenUpView | null
+  /** „Kam die Regierungsvorlage vor dem Ende der Frist?": the row `vorlage-frist`, where the Vorlage and both dates are known. */
+  vorlageTiming: VorlageTimingView | null
+}
+
+/** The timing check at a draft's Vorlage, in `/zahlen#vorlage`'s words. */
+export interface VorlageTimingView {
+  /** „Nach Fristende im Parlament", „Vor …", „Bis …" (`VORLAGE_TIMING_DE`). */
+  fact: string
+  /** „Fristende am 21.06.2026". */
+  deadline: string
+  /** For a Vorlage tabled by the Fristende, when it came (`earlyVorlageWhenDe`); null after it. */
+  when: string | null
+}
+
+/**
+ * The timing check, where it can be told: a Vorlage with a date and a
+ * Fristende. The same arithmetic as `tabledBeforeFristEnd` and the count
+ * (`vorlageTimingOf`). Until 29.11.2026 the page said only the early case,
+ * under „Eingebracht"; that sentence is now the row's second line.
+ */
+export function vorlageTimingView(d: Pick<DraftDetail, 'deadline' | 'enactment' | 'arrivedAt' | 'fristStart'>): VorlageTimingView | null {
+  const rvDate = d.enactment?.rvDate
+  const key = vorlageTimingOf(d.deadline, rvDate)
+  if (!key || !d.deadline || !rvDate) return null
+  const words = VORLAGE_TIMING_DE[key]
+  return {
+    fact: words.charAt(0).toUpperCase() + words.slice(1),
+    deadline: `Fristende am ${formatDateDe(d.deadline)}`,
+    when: key === 'after' ? null : earlyVorlageWhenDe({ fristStart: draftFristStart(d), deadline: d.deadline, rvDate }),
+  }
 }
 
 /**
@@ -291,6 +325,8 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
       noRvBaseRate: null,
       facts: [],
       context: null,
+      takenUp: null,
+      vorlageTiming: null,
     }
   }
 
@@ -369,8 +405,18 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
   /* The station frame. The verdict is the row; what explains it (`context`,
    * the base rate, the Antrag's matching) stands under the frame. */
   const facts: RvFact[] = []
+  /* „Sagt die Regierungsvorlage, was sie übernommen hat?" (29.11.2026): beside the Vorlage it is about,
+   * right under „Eingebracht". The server sends it only with a Vorlage, and
+   * only for one the Entschließung of 2017 addresses (`takenUpApplies`);
+   * a Vorlage without a Ministerialentwurf has no draft page to stand on. */
+  const takenUp = d.enactment && d.takenUp ? takenUpView(d.takenUp) : null
+  /* The two checks `/zahlen` counts, in its order and under its questions
+   * (`CHECK_DE`, 29.11.2026): when the Vorlage came, then what it says. */
+  const vorlageTiming = d.enactment ? vorlageTimingView(d) : null
   if (d.enactment) {
     facts.push({ key: 'rv', title: 'Eingebracht' })
+    if (vorlageTiming) facts.push({ key: 'vorlage-frist', title: CHECK_DE.vorlage.question })
+    if (takenUp) facts.push({ key: 'uebernommen', title: TAKEN_UP_TITLE_DE })
     // Nothing from the comparison since 17.11.2026. How much of the text
     // changed and how many Begründungen were rows here from 02.10.2026; the
     // comparison under the frame shows both where the reader asks, at the
@@ -413,6 +459,8 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     noRvBaseRate,
     facts,
     context,
+    takenUp,
+    vorlageTiming,
   }
 }
 

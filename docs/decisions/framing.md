@@ -258,7 +258,8 @@ names its remainder; each yardstick was read at its source that day.
 | The Vorlage was tabled on or before the end of the Frist | plain fact, temporal | on or before 9 · after 118 | 127 drafts with a Vorlage; 38 have none so far (`tabledBeforeFristEnd`) |
 | Begutachtung or none | plain fact, there is no duty | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
 
-- **Condition 1 is read, not matched.** The finder (`NOUN` in
+- **Condition 1 is read, not matched.** The finder (`TAKEN_UP_NOUN` in
+  `server/utils/parliament/takenUpFinder.ts`, run by
   `scripts/corpus/bedingungen.ts`) only lists candidates: 165 passages in 45
   of the 119 Vorlagen. Each was read, and a passage counts only where it
   does not already stand in the Erläuterungen of the draft (read for every

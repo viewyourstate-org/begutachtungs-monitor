@@ -29,7 +29,8 @@
  *   hits stand in the Allgemeiner and the Besonderer Teil.
  * - `candidates.md` — per Vorlage every paragraph of the Erläuterungen' HTML
  *   that the finder matches, with its part (AT/BT; „?" where the Erläuterungen have no heading
- *   „Besonderer Teil"). The finder finds
+ *   „Besonderer Teil"), through the finder of `server/utils/parliament/takenUpFinder.ts`,
+ *   which the draft's page runs too. The finder finds
  *   candidates; it gives no verdict. It must find 135 d.B.
  *
  * `drafts.json` and `vorlagen.json` hold the same rows for
@@ -59,7 +60,7 @@ import { dedupeDraftList } from '../../server/utils/parliament/draftList'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { mapVorlageRow } from '../../server/utils/parliament/list101'
 import { explanationsFormats, pdfParagraphs } from '../../server/utils/parliament/namedInRv'
-import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
+import { besondererTeilStart, erlParagraphsOfHtml, erlSentencesOfPdfText, takenUpHits, TAKEN_UP_NOUN, TAKEN_UP_VERB } from '../../server/utils/parliament/takenUpFinder'
 import { decodeHtml } from '../../server/utils/upstream/decodeHtml'
 import { upstreamBytes } from '../../server/utils/upstream/fetch'
 import { fristClassOf } from '../../app/utils/deadlines'
@@ -182,28 +183,12 @@ for (const d of drafts) {
 }
 
 // --- condition 1: per Vorlage, the finder over the Erläuterungen -------------
-/* Candidates only. The wording of the request (200/E XXV. GP, 2e) and of a
- * Vorlage that answers it: Begutachtung, Stellungnahme, Anregung, and the
- * verbs such a sentence carries („aufgegriffen", „berücksichtigt" only
- * beside one of the nouns — alone it is everywhere). „Ministerialentwurf"
- * since 28.11.2026: a Vorlage can say what it changed against the draft by
- * naming the draft alone, without any of the other words („Der zunächst im
- * Ministerialentwurf (18/ME 28. GP) zusätzlich enthaltene Begriff … soll …
- * entfallen", 129 d.B. XXVIII). */
-const NOUN = /begutacht|stellungnahm|anregung|einwendung|rückmeldung|ministerialentwurf/i
-/* „folgend" beside „gefolgt": the commonest form in the period („Einer
- * Anregung … im Begutachtungsverfahren folgend", 624, 136, 731, 410 d.B.)
- * went unmarked. As a whole word, so „folgende" and „nachfolgend" stay out. */
-const VERB_NEAR = /(aufgegriffen|aufgreifend|berücksichtigt|eingearbeitet|übernommen|Rechnung getragen|gefolgt|(?<![A-Za-zÄÖÜäöüß])folgend(?![a-zäöüß]))/i
-const splitParagraphs = (html: string) =>
-  html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
-    .split(/<\/(?:p|div|li|h[1-6]|tr|td)>|<br\s*\/?>/i)
-    .map((chunk) => stripHtmlToText(chunk).replace(/\s+/g, ' ').trim())
-    .filter((t) => t.length > 0)
-
+/* Candidates only, through the finder the draft's page runs too
+ * (`server/utils/parliament/takenUpFinder.ts`, moved there on 29.11.2026):
+ * the words of the request and of a Vorlage that answers it, the verbs as a
+ * mark, the paragraphs of the HTML, the heading of the Besonderer Teil. */
 const vorlageRows: Record<string, unknown>[] = []
-const md: string[] = [`# Kandidaten, Bedingung 1, GP ${gp}`, '', `Finder: \`${NOUN.source}\` (und \`${VERB_NEAR.source}\` nur als Markierung). Kein Urteil.`, '']
+const md: string[] = [`# Kandidaten, Bedingung 1, GP ${gp}`, '', `Finder: \`${TAKEN_UP_NOUN.source}\` (und \`${TAKEN_UP_VERB.source}\` nur als Markierung). Kein Urteil.`, '']
 i = 0
 for (const v of vorlagen) {
   if (++i % 25 === 0) console.error(`  Vorlagen ${i}/${vorlagen.length}`)
@@ -227,11 +212,9 @@ for (const v of vorlagen) {
         const body = await upstreamBytes(html, { timeoutMs: 30_000, retries: 2, userAgent: scriptUserAgent(SCRIPT), maxBytes: Number.POSITIVE_INFINITY })
         return decodeHtml(body.bytes, /charset=([\w-]+)/i.exec(body.contentType ?? '')?.[1])
       })
-      paragraphs = splitParagraphs(text)
-      /* The heading „Besonderer Teil" marks where the AT ends, in the forms
-       * the period uses: „II. Besonderer Teil", „B. Besonderer Teil",
-       * „Besonderer Teil:", with a non-breaking space or without. */
-      btStart = paragraphs.findIndex((p) => /^(?:[IVX]+\.|[AB]\.)?\s*Besonderer\s+Teil\s*:?$/i.test(p))
+      paragraphs = erlParagraphsOfHtml(text)
+      /* The heading „Besonderer Teil" marks where the AT ends. */
+      btStart = besondererTeilStart(paragraphs)
     } catch (e) {
       readError ||= `Erläuterungen: ${String(e).slice(0, 100)}`
     }
@@ -250,21 +233,16 @@ for (const v of vorlagen) {
         bytes = new Uint8Array((await upstreamBytes(pdf, { timeoutMs: 60_000, retries: 2, userAgent: scriptUserAgent(SCRIPT), maxBytes: Number.POSITIVE_INFINITY })).bytes)
         await writeFile(file, bytes)
       }
-      /* One line per page; a candidate is a sentence. Headings cannot be
-       * told from text here, so the part stays „?" (btStart -1). */
+      /* A candidate is a sentence; the part stays „?" (btStart -1). */
       const pages = await pdfParagraphs(bytes)
       if (pages === null) throw new Error('pdf.js konnte das PDF nicht öffnen')
-      paragraphs = pages
-        .split('\n')
-        .flatMap((page) => page.split(/(?<=[.!?:])\s+(?=[A-ZÄÖÜ„])/))
-        .map((t) => t.trim())
-        .filter((t) => t.length > 0)
+      paragraphs = erlSentencesOfPdfText(pages)
       erlSource = 'pdf'
     } catch (e) {
       readError ||= `Erläuterungen PDF: ${String(e).slice(0, 100)}`
     }
   }
-  const hits = paragraphs.flatMap((p, idx) => (NOUN.test(p) ? [{ idx, part: btStart < 0 ? '?' : idx >= btStart ? 'BT' : 'AT', text: p, verb: VERB_NEAR.test(p) }] : []))
+  const hits = takenUpHits(paragraphs, btStart)
   vorlageRows.push({
     citation: `${v.citation} ${v.gp}`,
     inr: v.inr,

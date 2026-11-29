@@ -42,15 +42,47 @@ export interface Yardstick {
  *
  * No outer margin: `DataSection` sets it where the frame stands.
  * `SourceQuote` stays what it is for the door cards.
+ *
+ * `compact` (29.11.2026, maintainer): the form a check takes where it is
+ * not the page's subject, inside another frame (`CountedCheck` on a draft's
+ * page). One rule for every such check: a CLOSED `Disclosure` whose summary
+ * is „Maßstab", in the size and tone of „Die Stelle im Wortlaut"; inside,
+ * the yardstick as above (the lead and the quotation with the source
+ * linked, or our own sentence) and, where given, `link`: the way to the
+ * place that counts the check. No frame: a grey frame inside a grey frame
+ * was the weight of the section's own facts. `/zahlen` renders the open
+ * frame as before. Generic: nothing in it knows which check it shows.
  */
-const props = defineProps<{ yardstick: Yardstick }>()
+const props = defineProps<{
+  yardstick: Yardstick
+  /** The closed fold instead of the open frame. */
+  compact?: boolean
+  /** With `compact`: the way on, inside the fold, after the yardstick („Alle Vorlagen: … →"). */
+  link?: { to: string; text: string }
+}>()
 
 /* Only a text of the body that set the yardstick is quoted; our own sentence (with `to`, or alone) is not. */
 const quoted = computed(() => Boolean(props.yardstick.href))
 </script>
 
 <template>
-  <figure class="rounded-xl border border-hairline bg-frame px-4 py-3">
+  <Disclosure v-if="compact" size="sm" tone="secondary">
+    <template #summary>Maßstab</template>
+    <figure class="mt-1 pb-1 text-sm text-ink">
+      <!-- The lead is ours, the quotation theirs; the source under it. -->
+      <p>
+        <template v-if="yardstick.lead">{{ yardstick.lead }}{{ ' ' }}</template><template v-if="quoted">„{{ yardstick.text }}“</template><template v-else>{{ yardstick.text }}</template>
+      </p>
+      <figcaption v-if="yardstick.href || yardstick.to" class="mt-1">
+        <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="font-medium link-quiet">{{ yardstick.source }} →</NuxtLink>
+        <ExternalLink v-else :href="yardstick.href!" class="font-medium link-quiet">{{ yardstick.source }}</ExternalLink>
+      </figcaption>
+    </figure>
+    <p v-if="link" class="mt-2 pb-1 text-sm">
+      <NuxtLink :to="link.to" class="link-inline">{{ link.text }} →</NuxtLink>
+    </p>
+  </Disclosure>
+  <figure v-else :class="compact ? '' : 'rounded-xl border border-hairline bg-frame px-4 py-3'">
     <!-- The name left, the source right on the same line, in blue: the
          head row of the state card (`ProcedureCard`). The source is a text
          a reader can open and read, not a credit, so `link-quiet`, not the
@@ -61,7 +93,7 @@ const quoted = computed(() => Boolean(props.yardstick.href))
       <ExternalLink v-else-if="yardstick.href" :href="yardstick.href" class="tap-target font-medium link-quiet">{{ yardstick.source }}</ExternalLink>
     </figcaption>
     <!-- The lead is ours, the quotation theirs: only the second is the blockquote. -->
-    <div class="mt-1.5 leading-relaxed text-ink">
+    <div :class="compact ? 'mt-0.5 text-sm text-ink' : 'mt-1.5 leading-relaxed text-ink'">
       <!-- The space as an expression: Vue drops a trailing space inside a template. -->
       <template v-if="yardstick.lead">{{ yardstick.lead }}{{ ' ' }}</template><blockquote v-if="quoted" class="inline">„{{ yardstick.text }}“</blockquote><template v-else>{{ yardstick.text }}</template>
     </div>

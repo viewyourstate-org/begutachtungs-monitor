@@ -46,6 +46,7 @@
     "corpus:rv-latenz": "vite-node scripts/corpus/rvLatency.ts --",
     "corpus:rv-genannt": "vite-node -c vitest.config.ts scripts/corpus/rvGenannt.ts --",
     "corpus:bedingungen": "vite-node -c vitest.config.ts scripts/corpus/bedingungen.ts --",
+    "corpus:taken-up-unread": "vite-node -c vitest.config.ts scripts/corpus/takenUpUnread.ts --",
     "corpus:bedingungen-ministerium": "vite-node scripts/corpus/bedingungenProMinisterium.ts --",
     "corpus:bedingungen-record": "vite-node scripts/corpus/bedingungenRecord.ts --",
     "corpus:frist-praxis": "vite-node -c vitest.config.ts scripts/corpus/fristPraxis.ts --",

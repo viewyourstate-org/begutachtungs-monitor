@@ -23,6 +23,7 @@ import type {
   RelatedDraft,
   NamedInRv,
   RisMapRow,
+  TakenUp,
   StatementMeta,
   TraceStep,
 } from '../../../shared/types'
@@ -85,6 +86,8 @@ export interface DraftDetailInputs {
   related: { predecessor: RelatedDraft | null; successor: RelatedDraft | null }
   /** The period's „genannt" index (`namedInRvIndex.ts`); null where it was not asked, not ready or not whole. */
   namedIndex?: Record<number, NamedInRv> | null
+  /** What the last Vorlage's Erläuterungen say about the Begutachtung (`takenUpService.ts`); null where not asked. */
+  takenUp?: TakenUp | null
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -174,6 +177,8 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
     enactment,
     antragPath,
     namedInRv,
+    // Only beside the Vorlage it is about.
+    takenUp: enactment ? (input.takenUp ?? null) : null,
   }
 }
 

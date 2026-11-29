@@ -196,6 +196,8 @@ describe('rvStationView', () => {
       noRvBaseRate: null,
       facts: [],
       context: null,
+      takenUp: null,
+      vorlageTiming: null,
     })
   })
 

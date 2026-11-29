@@ -297,6 +297,64 @@ export interface NamedInRv {
 }
 
 /**
+ * What the Erläuterungen of the draft's Regierungsvorlage say about the
+ * Begutachtung (29.11.2026): whether they say which suggestions were
+ * followed, as the Nationalrat asked in 2017 (Entschließung 200/E XXV. GP,
+ * Punkt 2e). Three ways to know, never mixed:
+ *
+ * - `read`: the Vorlage is in the count read by hand
+ *   (`data/bedingungen-gp<n>-klassen.json`), and its class is that reading's.
+ * - `searched`: it is not (newer than the count, or of a period not read);
+ *   the finder searched its Erläuterungen, and what it found is candidates,
+ *   never a class (`server/utils/parliament/takenUpFinder.ts`).
+ * - `gap`: the Erläuterungen could not be searched; `text` is a gap sentence
+ *   (`gapDe`), never „nothing found".
+ *
+ * The rule and what was rejected: `docs/decisions/comparison.md`, „The
+ * Begründungen".
+ */
+export type TakenUp =
+  | {
+    kind: 'read'
+    /** The Vorlage, „135 d.B.". */
+    citation: string
+    /** 1 says it as a whole, 2 at single provisions, 3 mentions the Begutachtung only, 4 says nothing, 5 not readable (`ACCOUNT_CLASS_DE`). */
+    class: number
+    /** False where the passage names a suggestion and who made it, not the Begutachtung. */
+    begutachtungNamed: boolean
+    /** The day the classes were read, ISO. */
+    readOn: string
+    /**
+       * The passages that put it in its class, in the document's order: the
+       * one the reading quotes as it quotes it (square brackets add context),
+       * the others whole. Empty for class 4 and 5.
+       */
+    passages: string[]
+    /** Passages the reading counted that are not in `passages`: the document could not be read just now, or no longer stands as it was read. */
+    notShown: number
+    /** The Erläuterungen at Parliament; null where the document list could not be read just now. */
+    explanationsUrl: string | null
+  }
+  | {
+    kind: 'searched'
+    citation: string
+    /** The candidates shown, each the sentences of its paragraph that hold a searched word („…" where cut). */
+    passages: string[]
+    /** All candidates found; more than `passages` where the list was cut or a passage is withheld. */
+    total: number
+    /** Candidates not quoted because they might name a person (`takenUpGuard.ts`); counted in `total`. */
+    withheld: number
+    explanationsUrl: string
+  }
+  | {
+    kind: 'gap'
+    citation: string
+    /** A gap sentence (`shared/utils/gaps.ts`). */
+    text: string
+    explanationsUrl: string | null
+  }
+
+/**
  * A Ministerialentwurf whose Gesetzestext came to the Nationalrat as an
  * Initiativantrag instead of a Regierungsvorlage — matched by wording, since
  * no pointer in the data connects the two
@@ -662,6 +720,10 @@ export interface DraftDetail extends Omit<DraftSummary, 'statementCount'> {
       built whole, and always beside an `enactment`, an `antragPath` or a
       `successor`. */
   namedInRv: NamedInRv | null
+  /** What the Erläuterungen of the last Regierungsvorlage say about the
+      Begutachtung (`TakenUp`); null without a Vorlage and for a Vorlage
+      before the Entschließung of 16.05.2017, which asked for it. */
+  takenUp: TakenUp | null
 }
 
 export type DraftStatus = 'open' | 'closed' | 'all'

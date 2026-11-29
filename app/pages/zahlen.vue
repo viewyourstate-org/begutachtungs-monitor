@@ -55,6 +55,7 @@ import { parliamentDocumentSource, parliamentProcedureSource, risSource, type So
 import {
   BEDINGUNGEN,
   BEDINGUNGEN_MASSSTAB,
+  CHECK_DE,
   MINISTRY_FIGURES_DE,
   MINISTRY_HEAD_DE,
   MINISTRY_NOTHING_DE,
@@ -74,8 +75,9 @@ import {
   earlyTableCaptionDe,
   earlyWholeDe,
   endDiffersDe,
-  entschliessungLeadDe,
   examplesSummaryDe,
+  passagesNoteDe,
+  READ_BY_DE,
   fristChart,
   fristStartDe,
   fristWholeDe,
@@ -105,7 +107,7 @@ const r = BEDINGUNGEN
  * Begutachtung: our sentence on the legal position, no single text sets it,
  * so nothing is quoted (29.11.2026); „Maßstab: keiner" was rejected, the
  * circulars of the Verfassungsdienst are a yardstick of the administration
- * (`docs/decisions/framing.md`). The Vorlage's timing: no text sets it,
+ * (`docs/decisions/framing.md`). The Vorlage's timing (`CHECK_DE.vorlage`): no text sets it,
  * read on 29.11.2026 — the circulars of the Verfassungsdienst on the
  * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
  * with its implementing circular (1999) regulate the Frist only; the box
@@ -117,10 +119,10 @@ const YARDSTICK_LAWS: Yardstick = {
   source: 'Rechtslage',
   to: '/datenlage?ansicht=schritt#begutachtung-vorgeschrieben',
 }
-const YARDSTICK_VORLAGE: Yardstick = {
-  text: 'Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf.',
-}
-const YARDSTICK_UEBERNOMMEN: Yardstick = { ...BEDINGUNGEN_MASSSTAB.uebernommen, lead: entschliessungLeadDe() }
+// The two checks a draft's Vorlage shows too: question and yardstick from
+// one place (`CHECK_DE`, 29.11.2026).
+const YARDSTICK_VORLAGE: Yardstick = CHECK_DE.vorlage.yardstick
+const YARDSTICK_UEBERNOMMEN: Yardstick = CHECK_DE.uebernommen.yardstick
 
 /** The list of the period's laws without a Ministerialentwurf: the Bund's laws under „Alle ohne Entwurf" at the Bundesgesetzblatt. */
 const lawsWithoutLink = { path: '/entwuerfe', query: { begutachtung: 'ohne', station: 'bgbl', gp: r.gp, quellen: 'bund' } }
@@ -359,7 +361,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
     </DataSection>
 
     <!-- 3. A plain fact, temporal: never read as whether statements were taken into account. -->
-    <DataSection id="vorlage" heading="Kam die Regierungsvorlage vor dem Ende der Frist?" :yardstick="YARDSTICK_VORLAGE">
+    <DataSection :id="CHECK_DE.vorlage.anchor" :heading="CHECK_DE.vorlage.question" :yardstick="YARDSTICK_VORLAGE">
       <!-- How to read the figure stands before it (maintainer, 29.11.2026;
            under the bar until then): seen first, 93 % invites a conclusion
            the data does not carry. Outside the box: the box holds the
@@ -446,7 +448,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
     </DataSection>
 
     <!-- 4. Against the Nationalrat's Entschließung of 2017, the yardstick first; read by hand. -->
-    <DataSection id="uebernommen" heading="Sagt die Regierungsvorlage, was sie übernommen hat?" :yardstick="YARDSTICK_UEBERNOMMEN">
+    <DataSection :id="CHECK_DE.uebernommen.anchor" :heading="CHECK_DE.uebernommen.question" :yardstick="YARDSTICK_UEBERNOMMEN">
       <ChartFigure :caption="accountsWholeDe()">
         <StackChart :rows="accounts" />
       </ChartFigure>
@@ -454,15 +456,13 @@ const shareFigures = (m: (typeof ministries)[number]) => [
            produces what the monitor shows about a draft and names this
            page as the exception. What a person checked follows here
            once that check is done, with its numbers. -->
-      <p class="text-sm">Gelesen hat ein KI-Assistent.</p>
+      <p class="text-sm">{{ READ_BY_DE }}</p>
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ examplesSummaryDe() }}</template>
-          <p class="mt-2 text-sm text-ink-secondary">
-            Die Stellen stehen so in den Erläuterungen, auch mit ihren
-            Schreibfehlern; eckige Klammern ergänzen, was im Dokument in der
-            Zeile davor steht.
-          </p>
+          <!-- The note and „Gelesen hat …" in the words a draft's page uses
+               too (`passagesNoteDe`, `READ_BY_DE`, 29.11.2026). -->
+          <p class="mt-2 text-sm text-ink-secondary">{{ passagesNoteDe(examples.map((e) => e.quote)) }}</p>
           <ul role="list" class="mt-2 divide-y divide-hairline border-y border-hairline">
             <li v-for="e in examples" :key="e.citation" class="py-4">
               <p class="text-ink">

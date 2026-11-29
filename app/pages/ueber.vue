@@ -97,14 +97,20 @@ const contact = useContact()
            28.11.2026: one page does show a model's reading, and the
            paragraph names it: on `/zahlen`, whether a Regierungsvorlage
            says what it took up was read by the assistant and checked by a
-           person, with every passage quoted there. -->
+           person, with every passage quoted there. 29.11.2026: the same
+           reading stands at each draft's Regierungsvorlage („Sagt die
+           Regierungsvorlage, was sie übernommen hat?", `TakenUpFact`), so
+           the paragraph names both places.
+           A Vorlage the reading did not cover is searched there by ordinary
+           software at request time, which the first sentence covers. -->
       <p>
         Beim Programmieren und Formulieren hilft ein KI-Assistent. Was der
         Monitor zu einem Entwurf zeigt, erzeugt aber kein Sprachmodell:
         Fristen, Zahlen und Texte kommen aus den amtlichen Quellen, die
         Vergleiche rechnet gewöhnliche Software, und beim Aufruf einer Seite
         wird kein KI-System befragt. Eine Ausnahme steht auf der Seite
-        <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung in Zahlen</NuxtLink>:
+        <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung in Zahlen</NuxtLink>
+        und bei den Entwürfen unter „Die Regierungsvorlage“:
         Ob eine Regierungsvorlage sagt, was sie aus der Begutachtung
         übernommen hat, hat ein KI-Assistent gelesen und ein Mensch geprüft;
         die Stellen stehen dort im Wortlaut. Jeden Text dieser Website hat

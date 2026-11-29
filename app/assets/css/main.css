@@ -91,6 +91,11 @@
 
   /* Lines (hairline darkened one step for the white sheets) */
   --color-hairline: #deddd5;
+  /* The hairline inside a filled frame (29.11.2026, maintainer): one step
+     darker, so a separator there keeps the contrast it has on white
+     (1.36:1 on frame, as #deddd5 on surface; #deddd5 on frame is 1.14:1).
+     Set on the frame's descendants only, see `--ground` below. */
+  --color-hairline-on-frame: #cccbc3;
   --color-baseline: #c3c2b7;
 
   /* Accent — "you can do something here" (see above). Full scale from the
@@ -800,6 +805,19 @@ body {
 }
 [class~='bg-frame'] {
   --ground: var(--color-frame);
+}
+
+/*
+ * Separators inside a filled frame take the darker hairline; the frame's
+ * own border (on the frame itself) keeps the page's. A white sheet inside
+ * a frame stands on white again and gets the plain hairline back.
+ */
+[class~='bg-frame'] * {
+  --color-hairline: var(--color-hairline-on-frame);
+}
+[class~='bg-frame'] [class~='bg-surface'],
+[class~='bg-frame'] [class~='bg-surface'] * {
+  --color-hairline: #deddd5;
 }
 
 /* Page and section headings carry the serif; h3 and below stay in the UI

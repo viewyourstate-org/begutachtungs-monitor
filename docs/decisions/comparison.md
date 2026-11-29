@@ -9,6 +9,9 @@ paths:
   - "scripts/lib/{stationMutations,stationChecks,unitCensus}.ts"
   - "server/utils/text/**"
   - "scripts/audit/paraTitle.ts"
+  - "server/utils/parliament/takenUp*.ts"
+  - "shared/utils/takenUpSearch.ts"
+  - "app/components/draft/TakenUpFact.vue"
 ---
 
 # The § comparison and the Begründungen
@@ -284,6 +287,56 @@ new law's text on its draft page. What an entry holds, and the other areas:
   a change. The § join reads a § inside an Artikel of the law („In Artikel
   II § 9 …"), which the § name does not (`addressedParagraph(line, 'join')`).
 
+- **What the Erläuterungen say about the Begutachtung stands as one fact
+  in „Die Regierungsvorlage"** (29.11.2026, maintainer's decision;
+  `TakenUpFact`, `takenUpView` in `shared/utils/bedingungen.ts`,
+  `server/utils/parliament/takenUp*.ts`). The row „Sagt die
+  Regierungsvorlage, was sie übernommen hat?" under „Eingebracht" answers
+  the Entschließung 200/E XXV. GP, Punkt 2e, which stands under it in a
+  closed „Maßstab" fold with the way on to `/zahlen#uebernommen`
+  (`CountedCheck`, `docs/decisions/ui.md`). Same words as there, from one
+  place (`CHECK_DE`, `READ_BY_DE`, `passagesNoteDe`): the class labels, the
+  yardstick, „Die Stelle im Wortlaut", „Gelesen hat ein KI-Assistent.".
+  Every class line opens with „Die Erläuterungen …", the labels' verb in
+  the plural. Three ways to know, never mixed:
+  - **Read by hand** (the Vorlage is in `data/bedingungen-gp<n>-klassen.json`,
+    read at request time, never copied): classes 1 to 3 say so in the row
+    labels' words and quote the passages, the reading's quote as it stands
+    there and the other counted paragraphs whole, from the document as it
+    is now, and only where the quote still stands in one of them; otherwise
+    the quote alone and how many more the reading counted. Class 4: „Die
+    Erläuterungen sagen nicht, welchen Anregungen aus der Begutachtung
+    gefolgt wurde." Class 5: „Nicht lesbar".
+  - **Searched, not read** (a Vorlage newer than the count, or of a period
+    not read): the count's finder runs over the Erläuterungen
+    (`takenUpFinder.ts`, plain text, no model, cached). Found passages stand
+    as „Gefunden durch Suche, nicht gelesen", cut to the sentences with a
+    searched word or a verb of taking up; none found is „Keine Stelle
+    gefunden, an der die Erläuterungen „Begutachtung“, … oder
+    „Ministerialentwurf“ nennen." Never a class, never „sagen nicht": an
+    absence is claimed as read only where a person or the reading read it.
+    **A passage nobody read that names, or might name, a natural person is
+    not quoted** (`takenUpGuard.ts`): a personal title, a name-shaped
+    segment beside a searched noun that the submitter classifier of
+    `privacy.ts` (used, not changed) does not call an organisation, or an
+    author citation („Philipp in Höpfel/Ratz"). In doubt, not quoted. It
+    still counts in the line, and the fold says how many were left out and
+    why. Measured over GP XXVI–XXVIII (907 candidates in 515 Vorlagen): 32
+    of the 742 unread candidates withheld, nearly all author citations.
+    Passages read by hand are not guarded.
+  - **To be read** (`pnpm corpus:taken-up-unread`, skill
+    `taken-up-reading`): a session classes the unread Vorlagen offline into
+    a classes file per period, which the maintainer checks before it is
+    committed. No model is called by the product.
+  - **Could not be searched**: a gap sentence, „Nicht lesbar" for a document
+    missing or refused (a PDF through the reader that refuses what it cannot
+    vouch for), „Gerade nicht abrufbar" past the two-second budget. Never
+    „nothing found".
+  Only for a Vorlage tabled on or after 16.05.2017, the day the request was
+  made; only on a draft's page, so a Vorlage without a Ministerialentwurf
+  has no such row. No word on what a Stellungnahme achieved, no link from a
+  passage to a single Stellungnahme, no colour or symbol.
+
 ## A new law's text
 
 - **A new law's text stands on its draft page** (23.11.2026,
@@ -331,14 +384,17 @@ new law's text on its draft page. What an entry holds, and the other areas:
 
 - **A similarity threshold for „redaktionell".** Wrong in both directions:
   of 26 units above 0.95 only 3 were editorial and 13 hid a change of term.
-- **Quoting what the Regierungsvorlage's Erläuterungen say about the
-  Begutachtung.** Rejected on a pilot that found nothing (0 of 17,
-  08.09.2026). The count of 28.11.2026 corrects the pilot: 12 of 119
-  Vorlagen say at single provisions which suggestion they followed, 2 more
-  mention the Begutachtung, 105 say nothing (`docs/decisions/framing.md`,
-  „The conditions for taking part"). „Nothing here" on most drafts still
-  holds; „they say nothing" does not, so the pilot no longer carries the
-  rejection.
+- **Leaving out what the Regierungsvorlage's Erläuterungen say about the
+  Begutachtung** (lifted 29.11.2026). It was rejected on a pilot that found
+  nothing (0 of 17, 08.09.2026), so that the section would have read
+  „nothing here" on almost every draft. The count of 28.11.2026 found
+  accounts in 12 of 119 Vorlagen, and the reasoning no longer holds even
+  where it is true: a request the Nationalrat addressed to every Vorlage may
+  be answered at every Vorlage, and that the answer is „nothing" on most of
+  them is the finding (`docs/decisions/framing.md`, „A figure or a mark may
+  be set against a yardstick only if an official body set it"). The rule
+  that replaces it: „The Begründungen", „What the Erläuterungen say about
+  the Begutachtung".
 - **Pairing articles by Stammnorm alone.** One BGBl often creates several
   laws, and the cited numbers contain typos (§12.18).
 - **„Geltendes Recht → Ministerialentwurf" as a pair in the station chooser.**

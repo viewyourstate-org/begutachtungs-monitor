@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { gpNameDe } from '#shared/utils/gp'
-import { draftFristStart } from '#shared/utils/fristStart'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
 import { antragUrl } from '#shared/utils/antragPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 import {
-  earlyVorlageWhenDe,
   namedInRvSourceDe,
   relatedGpSuffixDe,
-  tabledBeforeFristEnd,
 } from '~/utils/outcomes'
+import { CHECK_DE, checkLinkDe } from '#shared/utils/bedingungen'
 import { parliamentDocumentSource } from '#shared/utils/provenance'
 import { PARLIAMENT_HISTORY_SOURCES } from '~/utils/spine'
 import { TERMS } from '~/utils/terms'
@@ -52,15 +50,10 @@ const rvCite = computed(() => {
   const cited = b ? blgNrDe('RV', b.citation, b.gp) : null
   return cited && props.draft.enactment ? citeLineDe(cited, props.draft.enactment.rvUrl) : null
 })
-/* A Vorlage tabled while the Frist still ran says so under „Eingebracht"
- * (`tabledBeforeFristEnd`, 115/ME): when it came, before the comparison
- * shows how little it changed. */
-const earlyVorlageWhen = computed(() => {
-  const d = props.draft
-  const rvDate = d.enactment?.rvDate
-  if (!d.deadline || !rvDate || !tabledBeforeFristEnd(d.deadline, rvDate)) return null
-  return earlyVorlageWhenDe({ fristStart: draftFristStart(d), deadline: d.deadline, rvDate })
-})
+/* When the Vorlage came against the Frist is its own row since 29.11.2026,
+ * under `/zahlen`'s question (`vorlageTimingView`); a Vorlage tabled while
+ * the Frist still ran says when there (115/ME), before the comparison shows
+ * how little it changed. */
 
 /* The wait's bar stands under the last waiting row: „Beim Ministerium" where
  * the handoff is dated, „Stand" where it is not. */
@@ -81,14 +74,18 @@ const credit = computed<{ own: string; method: 'genannt' | null } | null>(() => 
   const v = props.view
   if (v.named) return { own: 'Abgleich der Titel', method: 'genannt' }
   if (v.noRvBaseRate) return { own: `Vergleichswerte (${gpNameDe(v.noRvBaseRate.gp)})`, method: null }
+  // „Sagt die Regierungsvorlage, was sie übernommen hat?": the reading or the search is ours; how it
+  // was done opens at the fact, the way on to `/zahlen#uebernommen`.
+  if (v.takenUp?.own) return { own: v.takenUp.own, method: null }
   return null
 })
 
 /* „In 298 d.B. genannt" (14.11.2026): the quote is the Vorlage's
  * Erläuterungen — a free work, the Vorlage's station — beside the Verlauf
  * the frame rests on, and the match of title and sentence is ours. */
+/* „Sagt die Regierungsvorlage, was sie übernommen hat?" quotes the same document, where it shows a passage or a search of it. */
 const sources = computed(() =>
-  props.view.named ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Erläuterungen', 'rv')] : PARLIAMENT_HISTORY_SOURCES,
+  props.view.named || props.view.takenUp?.own ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Erläuterungen', 'rv')] : PARLIAMENT_HISTORY_SOURCES,
 )
 </script>
 
@@ -132,8 +129,19 @@ const sources = computed(() =>
               <CiteButton v-if="rvCite" :text="rvCite" subject="Die Regierungsvorlage" />
             </p>
           </template>
-          <template v-if="draft.enactment && earlyVorlageWhen" #after-rv>
-            <p class="mt-0.5 text-ink-secondary">{{ earlyVorlageWhen }}</p>
+          <!-- „Kam die Regierungsvorlage vor dem Ende der Frist?", as
+               `/zahlen#vorlage` counts it (`CountedCheck`). -->
+          <template v-if="view.vorlageTiming" #value-vorlage-frist>
+            <CountedCheck :yardstick="CHECK_DE.vorlage.yardstick" :to="`/zahlen#${CHECK_DE.vorlage.anchor}`" :link-text="checkLinkDe('vorlage', draft.gp)">
+              <p>{{ view.vorlageTiming.fact }}</p>
+              <p class="mt-0.5 text-ink-secondary">{{ view.vorlageTiming.deadline }}<template v-if="view.vorlageTiming.when"> · {{ view.vorlageTiming.when }}</template></p>
+            </CountedCheck>
+          </template>
+          <!-- „Sagt die Regierungsvorlage, was sie übernommen hat?"
+               (29.11.2026): what the Vorlage's Erläuterungen say about the
+               Begutachtung, opening its passages in place (`TakenUpFact`). -->
+          <template v-if="view.takenUp" #value-uebernommen>
+            <TakenUpFact :view="view.takenUp" :gp="draft.gp" />
           </template>
           <template v-if="draft.enactment?.furtherRv.length" #value-weitere>
             <p>
