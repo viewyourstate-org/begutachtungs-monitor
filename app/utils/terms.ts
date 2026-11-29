@@ -120,6 +120,32 @@ export const TERMS = {
     definition:
       'Diesem Landesgesetz ist kein Entwurf aus dem Register des Landes zugeordnet. So heißt es nur, wo das Land seine Entwürfe zwei Jahre vor dem Gesetz noch zeigt; wo es sie früher abnimmt (Niederösterreich, Vorarlberg, Wien und die Gesetze Tirols), heißt es nur „Landesgesetz“, weil es einen Entwurf gegeben haben kann. Ob eine Begutachtung stattfand, sagt der Monitor nur für Salzburg, aus den Erläuterungen der Regierungsvorlage; die Unterlagen der anderen Landtage liest er für diese Frage nicht.',
   },
+  /*
+   * The period's count on `/zahlen` (28.11.2026): the same words under
+   * a table of counts, so about „the" Gesetzesvorschlag, not „this" one. The
+   * two keys above stay for the page of one law.
+   */
+  'bedingungen-ohne-begutachtung': {
+    label: 'Was „ohne Begutachtung“ heißt',
+    definition:
+      'Vor dem Gesetzesvorschlag ist kein Ministerialentwurf in Begutachtung erkennbar. Stellungnahmen an den Nationalrat sind während des Verfahrens möglich (§ 23b GOG-NR).',
+  },
+  'bedingungen-ausschussbegutachtung': {
+    label: 'Was „Ausschussbegutachtung“ heißt',
+    definition:
+      'Der Ausschuss des Nationalrats hat zu dem Gesetzesvorschlag selbst schriftliche Stellungnahmen eingeholt; ein Ministerialentwurf in Begutachtung ist davor nicht erkennbar.',
+  },
+  /* What `shared/utils/budgetExempt.ts` exempts, and nothing more: a Budgetprovisorium stays out of it. */
+  'bedingungen-budgetverfahren': {
+    label: 'Was „Budgetverfahren“ heißt',
+    definition:
+      'Das Bundesfinanzgesetz und das Bundesfinanzrahmengesetz, ihre Änderungen im Budgetverfahren und Gesetze, die Vorbelastungen künftiger Budgets genehmigen. Sie folgen dem Zeitplan des Budgetverfahrens (Art. 51 B-VG); eine Begutachtung ist für sie nicht vorgesehen, deshalb zählt der Monitor sie für sich.',
+  },
+  'bedingungen-nicht-feststellbar': {
+    label: 'Was „nicht feststellbar“ heißt',
+    definition:
+      'Ob dem Gesetz ein Ministerialentwurf in Begutachtung vorausging, lässt sich aus den Quellen nicht belegen: etwa weil ein Antrag nur einen Teil eines Entwurfs trägt, ein Entwurf mit ähnlichem Titel in Begutachtung war oder das Parlament zu dem Gesetz keinen Gegenstand führt. Der Monitor zählt es dann weder als mit noch als ohne Begutachtung.',
+  },
 } as const satisfies Record<string, Term>
 
 export type TermKey = keyof typeof TERMS

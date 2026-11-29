@@ -28,6 +28,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   monitor makes of a source, beside what the source publishes. The short
   „Methode" at each comparison stays, because it is about that document, and
   links there for the measurement.
+  `/zahlen` (28.11.2026): the conditions for taking part, counted for
+  a Gesetzgebungsperiode against their official yardsticks and by ministry,
+  with how they were counted; a dated count, where the pages of the drafts
+  show the running state (`docs/decisions/framing.md`).
   `/ueber`: what the monitor is, its limits, how to subscribe and support.
   The others link there instead of repeating it: a fact stated in two
   places drifts apart, as the licences on `/ueber` and in the Impressum

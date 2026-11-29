@@ -64,6 +64,14 @@ the reasoning in full stands in that component's header comment.
   `FactList`): the accent-washed box is the door you act on, the white card
   an instrument you operate (state card, comparison, statement tables), the
   unfilled hairline frame facts to consult, bare text to read.
+- **A table's head: names at the top, their info at the bottom**
+  (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
+  A head cell holds a column's name and may hold an info under it (ticks
+  of a scale, the legend of a bar). The cells stretch to the row's height;
+  the name starts at the top, the info is pushed to the bottom, so names
+  line up with names and infos with infos across the table, however a name
+  wraps. Bottom-aligned cells set a wrapping name higher than its
+  neighbours. A legend item may wrap; its swatch keeps to its first line.
 - **A comparison opens with its list** (02.10.2026 for the Bund, 23.10.2026
   for the Länder): no sentence above it repeats what the legend and the
   group pills count. Only a rare warning that the list may be misread
@@ -114,6 +122,25 @@ the reasoning in full stands in that component's header comment.
 - **A sheet holds rows or one object with a job of its own, never prose.**
 - **Every multi-colour categorical palette passes the palette validator;**
   text never carries the data colour.
+- **Parts of one whole are one stacked bar; rows compared with each other
+  are meters** (maintainer, 29.11.2026; `MeterStack`, `GenauigkeitMeter`).
+  Where every item stands in exactly one class and the question asks about
+  the whole (on `/zahlen` the laws by way, the Vorlagen by what they say
+  they took up), five meters on their own tracks made the reader add them
+  up and left small classes as slivers. The rows under the bar are its
+  legend: a swatch, the label, count and share; a class's definition opens
+  under its row (`TermNote`, the label the tag). A class of 0 gets no
+  segment and keeps its row, because a zero can be the finding.
+  The classes differ by shape as well as shade, in the station rail's
+  grammar: the fullest class in ink, the ones in between in two greys, the
+  class where nothing took place or nothing is said hollow, the gap of the
+  sources dashed and set apart by a hairline (space alone did not set it
+  apart). Fills and outlines keep 3:1 against the page (WCAG 1.4.11;
+  ink, `ink-secondary` and `#8a8981`, the lightest grey that does),
+  computed, and a 2 px gap of the page separates the segments, so a segment
+  borders the page, never a neighbouring grey. Rejected: four greys of one
+  ramp and a hatch (the greys too close to tell apart), and the rail's
+  hairline strokes (too faint for a chart, where the shape must carry).
 - **What a control changes sits at it or below it, never above.** Stable
   headings, selectors in the section head, the source line as a footnote.
 - **Text runs the full width of its column** (maintainer, 17.11.2026). The

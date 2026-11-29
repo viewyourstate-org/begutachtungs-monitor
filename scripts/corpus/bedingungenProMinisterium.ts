@@ -12,14 +12,25 @@
  * draft of several ministries keeps the name the source gives it and is not
  * split.
  *
+ * The Frist is `fristDays` of `drafts.json`: from the start the ministry
+ * recorded in RIS where RIS has the draft, else from Parliament's Einlangen,
+ * to Parliament's Fristende (decided 28.11.2026, the head comment of
+ * `bedingungen.ts`). The first table gives its median in days and whole
+ * weeks of it, the last bin six weeks and more, the Regelfall of § 9 Abs. 3
+ * WFA-Grundsatz-Verordnung. Plain counts and no threshold of our own: the
+ * earlier column „< 3 Wochen" was one and is gone (28.11.2026).
+ *
  * `--since` counts only the drafts that arrived on or after that day (the
  * caller names the cut, e.g. the day a government took office; no date is
  * fixed here), and says how many earlier ones were left out.
  *
  * Condition 1 (28.11.2026) is the second table: the classes read by hand
- * from `candidates.md`, in `<cache>/<gp>/classes.json` (or `--classes`), a
- * JSON array of `{ citation, class }` with class 1–5, joined to the Vorlagen
- * of `vorlagen.json`. A Vorlage counts when a draft of this period is linked
+ * from `candidates.md`, joined to the Vorlagen of `vorlagen.json`. They live
+ * in the repository, `data/bedingungen-gp<n>-klassen.json` (n the period's
+ * number, 28 for XXVIII), because a hand reading cannot be regenerated from
+ * the cache; `--classes` names another file. Either shape is read: the
+ * repository's object `{ gp, readOn, yardstick, reading, rows }`, or a bare
+ * JSON array of rows, each `{ citation, class }` with class 1–5. A Vorlage counts when a draft of this period is linked
  * to it and, with `--since`, every such draft arrived on or after the cut.
  * Its row is its `ministries` exactly as written, so a Vorlage of several
  * ministries is one row under the joined name. Every Vorlage with a linked
@@ -27,6 +38,7 @@
  */
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { romanToInt } from '../../shared/utils/gp'
 import { argPair } from '../lib/args'
 
 const USAGE = 'Usage: pnpm corpus:bedingungen-ministerium -- --gp <GP> [--cache <dir>] [--since <YYYY-MM-DD>] [--classes <file>]'
@@ -41,14 +53,14 @@ if (since !== null && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
   process.exit(1)
 }
 const dir = join(argPair('cache') ?? join('.cache', 'bedingungen'), gp)
-const classesFile = argPair('classes') ?? join(dir, 'classes.json')
+const classesFile = argPair('classes') ?? join('data', `bedingungen-gp${romanToInt(gp)}-klassen.json`)
 
 interface DraftRow {
   citation: string
   ministryName: string
   arrivedAt: string
+  /** From RIS's start where RIS has the draft, else from Einlangen. */
   fristDays: number | ''
-  fristClass: 'short' | 'full' | ''
   rvDate: string
   tabledBeforeFristEnd: boolean | ''
 }
@@ -62,22 +74,35 @@ const rows = allRows.filter(inCut)
 interface Tally {
   drafts: number
   fristKnown: number
-  full: number
-  short: number
+  /** Known Frist lengths in days, for the median. */
+  days: number[]
+  /** Whole weeks, `<1` … `6+`. */
+  weeks: number[]
   withRv: number
   beforeEnd: number
 }
 const by = new Map<string, Tally>()
 for (const r of rows) {
-  const t = by.get(r.ministryName) ?? { drafts: 0, fristKnown: 0, full: 0, short: 0, withRv: 0, beforeEnd: 0 }
+  const t = by.get(r.ministryName) ?? { drafts: 0, fristKnown: 0, days: [], weeks: [0, 0, 0, 0, 0, 0, 0], withRv: 0, beforeEnd: 0 }
   t.drafts++
-  if (r.fristDays !== '' && r.fristDays >= 1) t.fristKnown++
-  if (r.fristClass === 'full') t.full++
-  if (r.fristClass === 'short') t.short++
+  if (r.fristDays !== '' && r.fristDays >= 1) {
+    t.fristKnown++
+    t.days.push(r.fristDays)
+    t.weeks[Math.min(6, Math.floor(r.fristDays / 7))]!++
+  }
   if (r.tabledBeforeFristEnd !== '') t.withRv++
   if (r.tabledBeforeFristEnd === true) t.beforeEnd++
   by.set(r.ministryName, t)
 }
+
+/* Sorted days; an even count takes the mean of the two middle values. */
+const median = (days: readonly number[]) => {
+  const s = [...days].sort((a, b) => a - b)
+  const mid = Math.floor(s.length / 2)
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2
+}
+const daysDe = (n: number) => String(n).replace('.', ',')
+const WEEK_HEADS = ['<1', '1', '2', '3', '4', '5', '6+']
 
 /* Ordered by name, never by a result. */
 const byName = (a: string, b: string) => a.localeCompare(b, 'de')
@@ -85,11 +110,12 @@ const names = [...by.keys()].sort(byName)
 const w = Math.max(...names.map((n) => n.length), 12)
 const cut = since === null ? `${rows.length} Entwürfe` : `${rows.length} Entwürfe ab ${since}; ${allRows.length - rows.length} frühere nicht gezählt`
 console.log(`GP ${gp} — Bedingungen 2 und 3 je Ministerium (Rohzählung, ${cut})\n`)
-console.log(`${'Ministerium'.padEnd(w)}  Entwürfe  Frist bekannt  ≥ 6 Wochen  < 3 Wochen  mit Vorlage  vor Fristende`)
+console.log('Frist in Tagen (Median) und in ganzen Wochen, vom Beginn laut RIS (sonst Einlangen im Parlament) bis zum Fristende des Parlaments.\n')
+console.log(`${'Ministerium'.padEnd(w)}  Entwürfe  Frist bekannt  Median  ${WEEK_HEADS.map((h) => h.padStart(3)).join(' ')}  mit Vorlage  vor Fristende`)
 for (const n of names) {
   const t = by.get(n)!
   console.log(
-    `${n.padEnd(w)}  ${String(t.drafts).padStart(8)}  ${String(t.fristKnown).padStart(13)}  ${`${t.full} von ${t.fristKnown}`.padStart(10)}  ${`${t.short} von ${t.fristKnown}`.padStart(10)}  ${String(t.withRv).padStart(11)}  ${`${t.beforeEnd} von ${t.withRv}`.padStart(13)}`,
+    `${n.padEnd(w)}  ${String(t.drafts).padStart(8)}  ${String(t.fristKnown).padStart(13)}  ${(t.days.length ? daysDe(median(t.days)) : '–').padStart(6)}  ${t.weeks.map((x) => String(x).padStart(3)).join(' ')}  ${String(t.withRv).padStart(11)}  ${`${t.beforeEnd} von ${t.withRv}`.padStart(13)}`,
   )
 }
 const small = names.filter((n) => by.get(n)!.drafts < 5)
@@ -105,7 +131,9 @@ try {
   process.exit(0)
 }
 const classOf = new Map<string, number>()
-for (const c of JSON.parse(classesRaw) as { citation: string; class: number }[]) classOf.set(c.citation, c.class)
+type ClassRow = { citation: string; class: number }
+const classesJson = JSON.parse(classesRaw) as ClassRow[] | { rows: ClassRow[] }
+for (const c of Array.isArray(classesJson) ? classesJson : classesJson.rows) classOf.set(c.citation, c.class)
 
 interface VorlageRow {
   citation: string

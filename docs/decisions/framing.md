@@ -68,13 +68,72 @@ and copy everywhere. What an entry holds, and the other areas:
   would stand on most is the finding, not a reason for silence. A mark that
   claims an absence („the Vorlage does not say what it took up") names what
   was searched and that nothing was found, unless the document was read by
-  hand. **For a Gesetzgebungsperiode**, one figure with both sides on a page
-  of figures, never a headline or a homepage tile („Rejected alternatives").
-  **By the body responsible**, a table with one row per ministry, ordered by
-  name, each cell a count „n von N" with N in the row, each row leading to
-  that ministry's drafts. No total across the columns, no points and no order
-  by outcome: thresholds and weights would be a yardstick of our own, and an
-  order would claim more than a handful of drafts per ministry carries.
+  hand. **For a Gesetzgebungsperiode**, a figure with both sides and its
+  yardstick, on the page of figures or anywhere else on the site, the
+  homepage included (29.11.2026, maintainer's decision). The limit that
+  stood here until then, „never a headline or a homepage tile", is removed.
+  It came from the four counter tiles of the first release (17.09.2026),
+  which repeated what stood right below them and answered no question a
+  reader had asked; these figures are asked for, and they carry both sides.
+  **By the body responsible**, one row per ministry in two table boxes,
+  ordered by name, each row leading to that ministry's drafts. Under
+  „Frist" a row holds the seven week classes and the median of its Fristen;
+  under „Regierungsvorlage" the Vorlagen tabled after the Frist had ended
+  and the Vorlagen that say what they took up. Each share stands in per
+  cent with the count it is taken from in sight (29.11.2026, maintainer's
+  decision; counts alone until then). Two boxes, each with a head of one
+  tier, since 29.11.2026 (maintainer's decision on a mock): one box of five
+  columns under a two-tier head was too dense to read and repeated every
+  label in every row on a phone. The share at six weeks or more went the
+  same day: it repeated the last of the seven week classes. It is a full count, so a share is exact; the count stays in
+  sight because a share alone hides how few drafts a row may hold. No total
+  across the columns, no points and no order by outcome: thresholds and
+  weights would be a yardstick of our own, and an order would claim more
+  than a handful of drafts per ministry carries.
+  Every figure has a bar, and every bar grows towards the same side
+  (29.11.2026, maintainer's decision): a full bar is every Vorlage after the
+  end of the Frist, every Vorlage saying what it took up, and for the
+  median the Regelfall. So the row counts „nach Fristende im Parlament", the other side of the
+  nine the section above lists; with „vor Fristende" a longer bar meant the
+  opposite of the bar beside it. The label stays a statement of time: no
+  official body set a yardstick for it, and no word judges.
+  The length of the Frist stands in whole weeks, every week a class and the
+  Regelfall the last one (28.11.2026): a class „under three weeks" would be
+  a threshold of our own. In a row the seven classes are small upright bars
+  with their counts, always in sight, because the row is one link and can
+  hold nothing to open; the head names each class once by its upper bound
+  („<2"; 29.11.2026, maintainer's decision), in signs because seven words do
+  not fit, with the class in words („1 bis unter 2 Wochen") as its spoken
+  text. One measure stands beside the shares (28.11.2026, maintainer's
+  decision): the median of the ministry's Fristen, next to the number of
+  drafts it is the median of, in weeks with one decimal, the unit of the
+  yardstick (5,9 is 41 days, 6,0 the Regelfall's 42). Its bar is full at the
+  Regelfall's six weeks, the one fixed length an official body set. It is a
+  length, not a share and not a threshold, and the rows are never ordered
+  by it.
+  **A Vorlage whose drafts come from several ministries counts to none**
+  (29.11.2026, checked at the source on the maintainer's question). Its
+  drafts count to their own ministries; the Vorlage itself, and with it
+  whether it says what it took up, stands in no row but in the list „Von
+  mehreren Ministerien" under the boxes, with the reason in one sentence
+  under that head. Parliament's detail record of a
+  Vorlage names one „Mitglied der Bundesregierung" (`content.names[]`), but
+  that is who submitted it, not who wrote its Erläuterungen. Measured on
+  the 119 Vorlagen of GP XXVIII with a linked draft: for the 114 of one
+  ministry the named member's ministry is the drafts' wherever both are
+  known, apart from a renamed ministry and the Büro der Bundesministerin,
+  which Parliament names as the Bundeskanzleramt it sits in. For the four
+  of several ministries it names the Bundeskanzleramt for the
+  Budgetbegleitgesetz 2025 (69 d.B.) and the
+  Informationsfreiheits-Anpassungsgesetz (129 d.B.), whose WFA list the
+  „Einbringende Stelle" of their parts as nine and eleven ministries
+  (Finanzen ten parts of 69 d.B., the Bundeskanzleramt nine). Booking such a
+  Vorlage to the named member would hold one ministry responsible for text
+  several wrote; splitting it would need to know who wrote which sentence.
+  Only 473 d.B. has one Einbringende Stelle (Justiz, the named member too);
+  an exception for one Vorlage, read from WFA PDFs, was not worth a second
+  rule. Nor does the named member replace the drafts' ministry for the
+  rest: it would move the Büro's Vorlagen to the Bundeskanzleramt.
 - **The conditions for taking part may be shown; what taking part achieved
   may not** (27.11.2026, maintainer's decision). A condition is a fact of
   the procedure: whether there was a Begutachtung („ohne Begutachtung",
@@ -176,6 +235,7 @@ and copy everywhere. What an entry holds, and the other areas:
 |---|---|---|
 | ME→RV text changed | XXVII 98.9 %, XXVI 97.0 % | 274/277, 98/101 · 27.09.2026 (§12.38) |
 | Change share of a draft's own provisions, p25 / median / p75 | XXVII 46 / 63 / 77 %, XXVI 35 / 50 / 73 % | 03.10.2026 (§12.38, §12.40) |
+| Frist of a Ministerialentwurf from the ministry's start: median · six weeks or more · under three weeks | XXV 28 days · 18.2 % · 24.1 %, XXVI 28 · 21.5 % · 24.5 %, XXVII 28 · 27.1 % · 23.4 %, XXVIII 28 · 26.1 % · 37.0 % | 324, 163, 350, 165 drafts (XXVIII running); paired with a RIS record 81.8 / 92.6 / 96.6 / 99.4 %, the rest from Einlangen · `pnpm corpus:frist-praxis` · 28.11.2026 |
 | Fristende → first RV | median 40 days, p90 189 | GP XXVII (§12.23) |
 | Nationalrat decision → promulgation | median 20 days, p90 29, max 82 | 84 laws, GP XXVIII · 03.10.2026 (§12.21) |
 | Drafts changed again in Parliament after the RV | 52 of 91 | GP XXVIII (§12.18) |
@@ -186,14 +246,15 @@ and copy everywhere. What an entry holds, and the other areas:
 
 Counted on 28.11.2026 for the running period, from sources read that day:
 `pnpm corpus:bedingungen -- --gp XXVIII` (165 Ministerialentwürfe of list
-81, 155 Regierungsvorlagen of list 101) and `pnpm corpus:ohne-begutachtung
--- XXVIII` (Parliament's lists and RIS). Every row counts both sides and
+81, 155 Regierungsvorlagen of list 101, the 4,627 records of RIS's
+Begutachtungen) and `pnpm corpus:ohne-begutachtung -- XXVIII` (Parliament's
+lists and RIS). Every row counts both sides and
 names its remainder; each yardstick was read at its source that day.
 
 | Condition | Yardstick, or plain fact | Value | Of what, and what is left out |
 |---|---|---|---|
 | The Vorlage says what it took up from the Begutachtung | Entschließung 200/E XXV. GP, 16.05.2017, Punkt 2e: „in der Regierungsvorlage kurz begründet darzustellen, welchen Anregungen, die im Begutachtungsverfahren ergingen, bei der Formulierung der Regierungsvorlage gefolgt wurde". The Verfassungsdienst's circular of 06.11.2017 (BKA-600.614/0005-V/2/2017) recommends the Allgemeiner Teil, or a pointer there to the Besonderer Teil | as a whole 0 · at single provisions 12 · mentions the Begutachtung without saying what was taken up 2 · nothing 105 · not readable 0 | 119 Vorlagen with a linked Ministerialentwurf, 4 of them from drafts of GP XXVII. The 36 Vorlagen without a linked draft are outside the request |
-| The length of the Frist | § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen" | six weeks or more 36 · less 129 · median 28 days, from 3 to 62 | 165 drafts, none without a start or an end (`fristClassOf`, Einlangen to Fristende) |
+| The length of the Frist | § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen" | six weeks or more 43 · less 122 · median 28 days, from 3 to 62 | 165 drafts, none without a start or an end (`fristClassOf`). From the start the ministry recorded in RIS (164 drafts) or, where RIS has no record, from Parliament's Einlangen (1), to Parliament's Fristende |
 | The Vorlage was tabled on or before the end of the Frist | plain fact, temporal | on or before 9 · after 118 | 127 drafts with a Vorlage; 38 have none so far (`tabledBeforeFristEnd`) |
 | Begutachtung or none | plain fact, there is no duty | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
 
@@ -225,17 +286,57 @@ names its remainder; each yardstick was read at its source that day.
   Begutachtung of an earlier draft (166/ME XXVI).
 - **The pilot of 08.09.2026 (0 of 17) is replaced by this count.** How its
   17 were chosen was not recorded.
-- **Condition 2 agrees with an outside count.** APA (ORF.at, 27.11.2026)
-  counted the 158 drafts of the government in office since 03.03.2025: 21 %
-  at six weeks, 22 % under two weeks, 28 % at two weeks or less, 46 % under
-  four weeks. The same 158 rows here: 33 (20.9 %), 34 (21.5 %), 44 (27.8 %),
-  73 (46.2 %).
+- **The Frist runs from the ministry's own start** (28.11.2026, maintainer's
+  decision): `BeginnBegutachtungsfrist` of the RIS record the shipped join
+  pairs with the draft, and Parliament's Einlangen only where RIS has no
+  record (60/ME). The Verordnung speaks of the Frist the ministry sets and
+  the invited bodies have at their disposal; they are invited when the
+  ministry sends the draft out, and Parliament logs it when it arrives
+  there. Of the 164 paired drafts
+  141 start the same day in both sources, 21 earlier in RIS (15 by one day,
+  the others by 2, 3, 3, 4, 13 and 18) and 2 one day later. The two largest
+  were read in the ministries' cover letters: 12/ME is dated 11.04.2025, as
+  in RIS, and reached Parliament on 29.04. (31 days, not 13); 98/ME is dated
+  16.04.2026 and reached Parliament on 29.04. (36 days, not 23). Counted
+  from Einlangen, 36 of the 165 reach six weeks; from the ministry's start,
+  43: 30, 36, 37, 83, 86 and 138/ME ran exactly 42 days by it and 40 or 41
+  by Parliament's date, 3/ME 42 and 38. None moves the other way.
+- **The site's own Frist labels count the same way** (28.11.2026,
+  maintainer's decision): the rail, the bar, the date range, the note on an
+  open row of a list, the EU views. One rule in one function (`fristStartOf`,
+  `shared/utils/fristStart.ts`); the server attaches RIS's start to a row as
+  `fristStart`, an enrichment under a two-second budget like the station
+  map, and the app counts from it where it is there (`draftFristStart`). A
+  list never waits for RIS beyond the budget and never fails on it: where
+  the RIS map is not at hand, in the first minute after a restart or while
+  RIS is down past the cache's limits, that answer counts from Einlangen,
+  and the bar's „Methode" says which start the page shows. `arrivedAt`
+  keeps its meaning, the day Parliament logged the draft: the „Neu" mark,
+  every order, the feeds and the joins stay on it. In GP XXVIII nine drafts
+  read differently: 3, 30, 36, 37, 83, 86 and 138/ME gain „Volle Frist",
+  12/ME (13 → 31 days) and 84/ME (20 → 21) lose „Kurze Frist". Rejected:
+  RIS's start on the draft page only, which would let a list and the page
+  it leads to disagree.
+- **The end of the Frist stays Parliament's.** RIS names the same end for
+  163 of the 164; for 56/ME it says 10.11.2025 where Parliament says
+  10.10.2025, and the cover letter says „bis längstens 10. Oktober 2025".
+- **Counted from Einlangen, condition 2 agrees with an outside count.** APA
+  (ORF.at, 27.11.2026) counted the 158 drafts of the government in office
+  since 03.03.2025: 21 % at six weeks, 22 % under two weeks, 28 % at two
+  weeks or less, 46 % under four weeks. The same 158 rows here, from
+  Einlangen: 33 (20.9 %), 34 (21.5 %), 44 (27.8 %), 73 (46.2 %). From the
+  ministry's start: 39 (24.7 %), 33 (20.9 %), 43 (27.2 %), 68 (43.0 %).
 - **Condition 3, the nine:** 33, 45, 46, 92, 115, 116, 117, 162 and
   164/ME. The date of each agrees between the draft's record, list 101 and
-  the Vorlage's own record.
+  the Vorlage's own record. Three of the Vorlagen were tabled before the
+  Frist began (33, 92 and 116/ME, one or two days before, by Parliament's
+  Einlangen and by RIS's start alike), three on its first day (115, 162 and
+  164/ME) and three while it ran (45, 46 and 117/ME; 5, 5 and 16 days before
+  its end). The page's table shows each Frist as a span, start to end, so a
+  row does not read as a Begutachtung cut short where it ran in parallel
+  (29.11.2026).
 - **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
   since 14.11.2026 laws carried by an Ausschussantrag are classified too,
-| Frist of a Ministerialentwurf from the ministry's start: median · six weeks or more · under three weeks | XXV 28 days · 18.2 % · 24.1 %, XXVI 28 · 21.5 % · 24.5 %, XXVII 28 · 27.1 % · 23.4 %, XXVIII 28 · 26.1 % · 37.0 % | 324, 163, 350, 165 drafts (XXVIII running); paired with a RIS record 81.8 / 92.6 / 96.6 / 99.4 %, the rest from Einlangen · `pnpm corpus:frist-praxis` · 28.11.2026 |
   three of them without (BGBl. I Nr. 156/2024, 40/2025, 70/2026). The memo's
   87 of 166 (16.09.2026; 80 after its text comparison) counted the 173 laws
   reachable from Parliament's items and knew no „nicht feststellbar": of its
@@ -244,12 +345,79 @@ names its remainder; each yardstick was read at its source that day.
   prints every deviation.
 - **By ministry, nothing is recorded here.** `pnpm
   corpus:bedingungen-ministerium -- --gp XXVIII --since 2025-03-03` prints
-  the counts „n von N", ordered by name, for a cut the caller names.
+  the counts „n von N", the Frist in whole weeks and its median, ordered by
+  name, for a cut the caller names.
+- **The page `/zahlen`, „Begutachtung in Zahlen", shows one count of one
+  day, not live figures** (28.11.2026). The page is named for what it
+  holds: „Bedingungen" alone reads as terms and conditions, so the word
+  stays in the running text and in the names of the count's files. The ministries are sent their figures before the page goes
+  live, so the page must show the figures they were sent; and condition 1
+  is read by hand and dated anyway. The record is
+  `shared/data/bedingungen.json`, written by `pnpm
+  corpus:bedingungen-record` from the rows above and the classes read by
+  hand (`data/bedingungen-gp28-klassen.json`); `tests/bedingungen.test.ts`
+  fails when a regenerated record moves a number. Shares lead and the
+  counts stand quietly beside them (29.11.2026, maintainer's decision), as
+  on `/genauigkeit` („scanned, not read", `docs/decisions/measuring.md`):
+  the whole stands once, in the line above a list, and parts of one whole
+  are rounded by largest remainder, so they add up to 100. Where the
+  classes of a section make one whole, they stand as one stacked bar
+  (29.11.2026, `docs/decisions/ui.md`, „Parts of one whole"), ordered by
+  how much input the way opened or how much the Vorlage says, the gap of
+  the sources last: an order of ways and statements, never of actors.
+  The legal position („weder durch Verfassung noch durch Gesetz
+  vorgeschrieben") opens the section on the Begutachtung, before the bar:
+  it is what keeps „ohne" from reading as a breach. A yardstick stands in
+  the grey frame of facts to consult, named „Maßstab", its
+  source a blue link at the right end of that line as on the state card
+  (`ProcedureCard`; a text to read, not a credit), the quotation at body
+  size in ink (maintainer, 29.11.2026,
+  `ZahlenMassstab`): in the small muted line of a door card's fine print
+  (`SourceQuote`) it read as a footnote, though the section is measured
+  against it. Rejected: a large serif pull quote (decoration) and a rule on
+  the left (that rule means help, `TermNote`). Where no text sets a
+  yardstick, the frame says „Keiner" and names what was read: for when a
+  Regierungsvorlage may be tabled, the circulars of the Verfassungsdienst
+  on the Begutachtung (1971, 2008, 2017, 2021) and the
+  Konsultationsmechanismus with its implementing circular (1999), read on
+  29.11.2026, regulate the Frist and nothing about that point in time. The
+  1971 circular's Pkt 3 (late statements may be left aside only where
+  evaluating them would delay the Vorlage) is no yardstick for it. Where the
+  basis is circulars and no single text (the Begutachtung itself), the
+  frame holds our sentence unquoted and links „Rechtslage". The Frist's
+  column chart splits its tones at the Regelfall, the columns under six
+  weeks light grey and the Regelfall in ink (29.11.2026, maintainer,
+  `ZahlenFristChart`): the tones carry the yardstick's own split, and grey
+  is no colour of alarm. The two sides stand under the chart as legend rows
+  in the stacked bars' style (swatch, words, count, share), in place of the
+  bracket that named them until then. Rejected the same day: three zones
+  with the median as a boundary, whose strongest step fell on our own
+  statistic while the Regelfall's was the faintest. The median stays a
+  dashed rule. The ministries' small columns take the same split, the
+  Regelfall in ink and the rest light grey (29.11.2026, maintainer:
+  the yardstick holds for every row as for the whole). Their two shares are
+  stacked bars too (`StackBar`, the same day): „nach Fristende im Parlament"
+  in ink with the early ones light grey, as section 3; „nennt übernommene
+  Anregungen" in ink with those that only mention the Begutachtung light grey and
+  those that say nothing hollow, as section 4. The head's share is ink in
+  both, and the record keeps „im Ganzen" and „bei einzelnen Bestimmungen"
+  together per ministry. The median keeps its bar on a track: a length
+  against the Regelfall, not parts. How to read a section's
+  figure stands before it in every section. One sentence under the
+  bar links the list that holds the laws „ohne Begutachtung" and those with
+  „Ausschussbegutachtung", whose count line prints each apart (maintainer,
+  29.11.2026). Rejected the same day: the two counts as links (a blue number
+  did not say where it led), and a filter per class (the select „Art" sorts
+  by kind of item and would gain a second axis, `docs/decisions/lists.md`).
+  „Mit Begutachtung" stands in the list as drafts, not laws, and the budget
+  laws and „nicht feststellbar" are no rows, so nothing links them.
+  Rejected: figures computed
+  per request, which would move under the letter a ministry answers; one
+  dot per draft on a week scale, a chart that needs a text twin; hiding
+  ministries with few drafts, which needs a threshold of our own.
 
 ## Rejected alternatives
 
-- **KPI tiles or a summary sentence on the homepage.** No user question asks
-  for those numbers; a number stands at what it counts (§12.20).
 - **„X % ohne Begutachtung" or „X drafts changed" as a headline.** A
   scoreboard without a win side (§12.20).
 - **Measuring a weight or effect of statements on a Vorlage.** Committee

@@ -1,0 +1,562 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { FULL_FRIST_DAYS } from '../app/utils/deadlines'
+import {
+  ACCOUNT_CLASS_DE,
+  APA_FRIST_COUNT,
+  BEDINGUNGEN,
+  BEDINGUNGEN_MASSSTAB,
+  FRIST_WEEKS_DE,
+  FRIST_WEEKS_SHORT_DE,
+  GOVERNMENT_CUT,
+  LAW_ROUTE_DE,
+  MINISTRY_NOTHING_DE,
+  accountExampleView,
+  accountMeters,
+  accountScopeDe,
+  accountsWholeDe,
+  apaComparisonDe,
+  bedingungenDescriptionDe,
+  bedingungenLedeDe,
+  countedLineDe,
+  daysDe,
+  weeksDe,
+  draftRefOf,
+  earlySplit,
+  earlyRowsByMinistry,
+  earlyRowView,
+  earlyTableCaptionDe,
+  earlyWholeDe,
+  endDiffersDe,
+  entschliessungLeadDe,
+  examplesSummaryDe,
+  fristChart,
+  fristStartDe,
+  fristWeekMeters,
+  fristWholeDe,
+  lawRouteMeters,
+  lawsWholeDe,
+  leftOutHeadDe,
+  leftOutItemView,
+  ministriesIntroDe,
+  ministryListQuery,
+  ministryRowView,
+  ministryRowsByShortName,
+  ministryShortDe,
+  nVonN,
+  percentDe,
+  percentLabelDe,
+  notInListDe,
+  REGELFALL_DAYS,
+  readingDe,
+  shareTenthDe,
+  sharedHeadDe,
+  sharedItemView,
+  startComparedDe,
+} from '../shared/utils/bedingungen'
+
+/**
+ * The conditions for taking part (28.11.2026): the record holds the count
+ * the ministries are sent, so these hold it against that day's count. A
+ * regenerated record that moves a number fails here; the expectation is
+ * changed only with a new count on purpose, never to make a run pass.
+ */
+
+const r = BEDINGUNGEN
+const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0)
+
+describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
+  it('is of the period and the day', () => {
+    expect(r.gp).toBe('XXVIII')
+    expect(r.countedOn).toBe('2026-11-28')
+  })
+
+  it('counts the Frist in whole weeks, from RIS\'s start where RIS has the draft', () => {
+    const { drafts, weeks, medianDays, minDays, maxDays, unknown } = r.frist
+    expect({ drafts, weeks, medianDays, minDays, maxDays, unknown }).toEqual({ drafts: 165, weeks: [7, 26, 28, 8, 36, 17, 43], medianDays: 28, minDays: 3, maxDays: 62, unknown: 0 })
+    expect(sum(r.frist.weeks)).toBe(r.frist.drafts - r.frist.unknown)
+    expect(r.frist.weeks[6]).toBe(43)
+  })
+
+  it('says where each start came from', () => {
+    expect(r.frist.startFromRis).toBe(164)
+    expect(r.frist.startFromParliament).toEqual([{ citation: '60/ME', inr: 60 }])
+    expect(r.frist.startFromRis + r.frist.startFromParliament.length).toBe(r.frist.drafts)
+  })
+
+  it('compares RIS\'s start with Einlangen', () => {
+    expect(r.frist.startCompared).toEqual({ same: 141, risEarlier: 21, risLater: 2 })
+    expect(sum(Object.values(r.frist.startCompared))).toBe(r.frist.startFromRis)
+  })
+
+  it('names the draft whose end differs between the sources, counted with Parliament\'s', () => {
+    expect(r.frist.endDiffers).toEqual([{ citation: '56/ME', inr: 56, parliament: '2025-10-10', ris: '2025-11-10' }])
+  })
+
+  it('keeps the count from Einlangen for comparison', () => {
+    expect(r.frist.byArrival).toEqual({ weeks: [7, 27, 29, 11, 32, 23, 36], medianDays: 28 })
+    expect(sum(r.frist.byArrival.weeks)).toBe(r.frist.drafts - r.frist.unknown)
+  })
+
+  it('has seven week bins whose last is the production Regelfall', () => {
+    expect(FRIST_WEEKS_DE).toHaveLength(7)
+    expect(r.frist.weeks).toHaveLength(FRIST_WEEKS_DE.length)
+    expect(FULL_FRIST_DAYS).toBe(6 * 7)
+    // The median's bar is full at the Regelfall; shared/ derives it from the week classes and cannot import the app's constant.
+    expect(REGELFALL_DAYS).toBe(FULL_FRIST_DAYS)
+  })
+
+  it('counts the Vorlagen tabled on or before the end of the Frist', () => {
+    expect(r.early.withVorlage).toBe(127)
+    expect(r.early.early).toBe(9)
+    expect(r.early.withoutVorlage).toBe(38)
+    expect(r.early.withVorlage + r.early.withoutVorlage).toBe(r.frist.drafts)
+    expect(r.early.items.map((i) => i.inr)).toEqual([33, 45, 46, 92, 115, 116, 117, 162, 164])
+  })
+
+  it('counts the accounts of what a Vorlage took up', () => {
+    const a = r.accounts
+    expect(a.vorlagen).toBe(119)
+    expect(a.fromEarlierPeriod).toBe(4)
+    expect(a.withoutDraft).toBe(36)
+    expect(a.classes).toEqual([0, 12, 2, 105, 0])
+    expect(sum(a.classes)).toBe(a.vorlagen)
+    expect(a.singleWithoutNaming).toBe(2)
+    expect(a.examples.map((e) => e.inr)).toEqual([80, 129, 135, 136, 294, 403, 410, 448, 621, 624, 625, 715, 731, 732])
+    for (const e of a.examples) {
+      expect(e.quote.trim(), e.citation).not.toBe('')
+      expect(new URL(e.sourceUrl).host, e.citation).toBe('www.parlament.gv.at')
+    }
+  })
+
+  it('agrees with the classes read by hand', () => {
+    const file = JSON.parse(readFileSync(join(process.cwd(), 'data', 'bedingungen-gp28-klassen.json'), 'utf8')) as { rows: { class: number }[] }
+    expect(file.rows).toHaveLength(119)
+    const counts = [1, 2, 3, 4, 5].map((k) => file.rows.filter((row) => row.class === k).length)
+    expect(counts).toEqual(r.accounts.classes)
+  })
+
+  it('counts the laws with and without a Begutachtung', () => {
+    const l = r.laws
+    expect([l.total, l.consulted, l.none, l.committee, l.exempt, l.unknown]).toEqual([205, 96, 60, 8, 7, 34])
+    expect(l.consulted + l.none + l.committee + l.exempt + l.unknown).toBe(l.total)
+  })
+
+  it('counts the drafts since the cut', () => {
+    const { since, drafts, earlier, weeks, medianDays } = r.sinceCut
+    expect({ since, drafts, earlier, weeks, medianDays }).toEqual({ since: '2025-03-03', drafts: 158, earlier: 7, weeks: [7, 26, 27, 8, 34, 17, 39], medianDays: 28 })
+    expect(r.sinceCut.drafts + r.sinceCut.earlier).toBe(r.frist.drafts)
+    expect(sum(r.sinceCut.weeks)).toBe(r.sinceCut.drafts)
+  })
+
+  it('keeps the cut\'s count from Einlangen, the figures the APA count of 27.11.2026 is held against', () => {
+    expect(r.sinceCut.byArrival).toEqual({ regelfall: 33, under14: 34, upTo14: 44, under28: 73 })
+  })
+
+  describe('per ministry', () => {
+    const rows = r.ministries.rows
+    const byCode = new Map(rows.map((row) => [row.code, row]))
+
+    it('has 13 rows ordered by name, never by a result', () => {
+      expect(rows).toHaveLength(13)
+      expect(rows.map((row) => row.name)).toEqual([...rows.map((row) => row.name)].sort((a, b) => a.localeCompare(b, 'de')))
+      expect(sum(rows.map((row) => row.drafts))).toBe(158)
+      for (const row of rows) expect(sum(row.weeks), row.code).toBe(row.drafts)
+    })
+
+    it.each([
+      ['BKA', 10, [0, 2, 1, 0, 1, 1, 5], 40],
+      ['BMASGPK', 27, [2, 7, 4, 2, 2, 2, 8], 21],
+      ['BMB', 10, [0, 1, 0, 0, 8, 0, 1], 28],
+      ['BMEIF', 4, [0, 0, 2, 0, 0, 1, 1], 28],
+      ['BMF', 24, [2, 5, 3, 2, 8, 3, 1], 24.5],
+      ['BMFWF', 4, [1, 1, 1, 0, 0, 0, 1], 11.5],
+      ['BMI', 3, [0, 0, 1, 0, 1, 0, 1], 28],
+      ['BMIMI', 17, [1, 5, 3, 0, 2, 1, 5], 18],
+      ['BMJ', 25, [0, 1, 9, 3, 3, 4, 5], 22],
+      ['BMLUK', 7, [0, 0, 1, 0, 1, 1, 4], 42],
+      ['BMLV', 2, [0, 0, 0, 0, 1, 1, 0], 33.5],
+      ['BMWET', 17, [1, 4, 1, 0, 4, 3, 4], 29],
+      ['BMWKMS', 8, [0, 0, 1, 1, 3, 0, 3], 28],
+    ] as const)('%s: %i drafts, weeks %j, median %d days', (code, drafts, weeks, medianDays) => {
+      const row = byCode.get(code)!
+      expect(row.drafts).toBe(drafts)
+      expect(row.weeks).toEqual(weeks)
+      expect(row.medianDays).toBe(medianDays)
+    })
+
+    it('adds the ministries\' week bins up to the cut\'s', () => {
+      expect([0, 1, 2, 3, 4, 5, 6].map((k) => sum(rows.map((row) => row.weeks[k]!)))).toEqual(r.sinceCut.weeks)
+    })
+
+    it.each([
+      ['BKA', 7, 1], ['BMASGPK', 24, 5], ['BMB', 8, 0], ['BMF', 20, 0], ['BMFWF', 3, 0], ['BMI', 3, 0], ['BMIMI', 13, 0],
+      ['BMJ', 20, 2], ['BMLUK', 2, 0], ['BMLV', 2, 0], ['BMWET', 11, 0], ['BMWKMS', 5, 0], ['BMEIF', 4, 1],
+    ] as const)('%s: %i with a Vorlage, %i early', (code, withVorlage, early) => {
+      const row = byCode.get(code)!
+      expect([row.withVorlage, row.early]).toEqual([withVorlage, early])
+    })
+
+    it.each([
+      ['BKA', 5, 0, 1, 4], ['BMASGPK', 20, 0, 1, 19], ['BMB', 8, 0, 0, 8], ['BMF', 18, 2, 0, 16], ['BMFWF', 3, 0, 0, 3],
+      ['BMI', 3, 1, 0, 2], ['BMIMI', 12, 2, 0, 10], ['BMJ', 18, 4, 0, 14], ['BMLUK', 2, 0, 0, 2], ['BMLV', 0, 0, 0, 0],
+      ['BMWET', 11, 0, 0, 11], ['BMWKMS', 4, 1, 0, 3], ['BMEIF', 2, 0, 0, 2],
+    ] as const)('%s: %i Vorlagen, %i say, %i mention, %i nothing', (code, vorlagen, says, mentions, nothing) => {
+      const row = byCode.get(code)!
+      expect([row.vorlagen, row.says, row.mentions, row.nothing]).toEqual([vorlagen, says, mentions, nothing])
+    })
+
+    it('lists the Vorlagen of several ministries and those left out', () => {
+      expect(r.ministries.shared.map((s) => s.inr)).toEqual([69, 129, 473, 740])
+      expect(r.ministries.leftOut).toHaveLength(9)
+      expect(r.ministries.leftOut.filter((l) => l.reason === 'earlier-period')).toHaveLength(4)
+      expect(r.ministries.leftOut.filter((l) => l.reason === 'before-cut')).toHaveLength(5)
+    })
+  })
+})
+
+describe('bedingungen words', () => {
+  it('says „n von N" and a dash for an empty whole', () => {
+    expect(nVonN(4, 25)).toBe('4 von 25')
+    expect(nVonN(0, 0)).toBe('–')
+  })
+
+  it('rounds a share to the nearest tenth with a German comma, as the APA comparison reads', () => {
+    expect(shareTenthDe(33, 158)).toBe('20,9')
+    expect(shareTenthDe(34, 158)).toBe('21,5')
+    expect(shareTenthDe(44, 158)).toBe('27,8')
+    expect(shareTenthDe(73, 158)).toBe('46,2')
+    expect(shareTenthDe(1, 0)).toBe('–')
+  })
+
+  it('writes a meter\'s percentage in whole per cent, never rounding a part to none or to all', () => {
+    expect(percentDe(96, 205)).toBe('47\u00a0%')
+    expect(percentDe(0, 119)).toBe('0\u00a0%')
+    expect(percentDe(1, 1000)).toBe('unter 1\u00a0%')
+    expect(percentDe(4, 1000)).toBe('unter 1\u00a0%')
+    expect(percentDe(5, 1000)).toBe('1\u00a0%')
+    expect(percentDe(999, 1000)).toBe('über 99\u00a0%')
+    expect(percentDe(995, 1000)).toBe('über 99\u00a0%')
+    expect(percentDe(994, 1000)).toBe('99\u00a0%')
+    expect(percentDe(7, 7)).toBe('100\u00a0%')
+    expect(percentDe(0, 0)).toBe('')
+  })
+
+  it('labels a percentage rounded in a list with the same edges', () => {
+    const sign = `${String.fromCharCode(0xa0)}%`
+    expect(percentLabelDe(1, 1000, 0)).toBe(`unter 1${sign}`)
+    expect(percentLabelDe(0, 1000, 0)).toBe(`0${sign}`)
+    expect(percentLabelDe(199, 200, 100)).toBe(`über 99${sign}`)
+    expect(percentLabelDe(7, 7, 100)).toBe(`100${sign}`)
+    expect(percentLabelDe(3, 9, 34)).toBe(`34${sign}`)
+    expect(percentLabelDe(0, 0, 0)).toBe('')
+  })
+
+  it('writes a median in days with a German comma, whole numbers without a decimal', () => {
+    expect(daysDe(28)).toBe('28')
+    expect(daysDe(24.5)).toBe('24,5')
+    expect(daysDe(r.frist.medianDays)).toBe('28')
+  })
+
+  it('filters the list by the ministry code of the period', () => {
+    expect(ministryListQuery('BMJ')).toEqual({ gp: 'XXVIII', ministry: 'BMJ' })
+  })
+})
+
+/* The sentences of `/zahlen`, each from the record: the words are held
+ * here as the page shows them for the count of 28.11.2026, and a few against
+ * a changed record, so a singular or an empty list reads right too. */
+describe('bedingungen page sentences', () => {
+  const clone = (): typeof r => JSON.parse(JSON.stringify(r)) as typeof r
+
+  it('names the period in the head and dates the count', () => {
+    expect(bedingungenDescriptionDe()).toBe('Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
+    expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzentwurf Stellung nehmen will, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
+    expect(countedLineDe()).toBe('Gezählt am 28.11.2026 aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.')
+  })
+
+  it('counts the laws by way as rows of one whole, in the site\'s words for each', () => {
+    expect(lawsWholeDe()).toBe('205 Bundesgesetze der XXVIII. Gesetzgebungsperiode im Bundesgesetzblatt')
+    expect(lawRouteMeters().map((x) => [x.label, x.figure, x.count, x.part, x.whole])).toEqual([
+      ['mit Begutachtung', '47\u00a0%', '96', 96, 205],
+      ['Ausschussbegutachtung', '4\u00a0%', '8', 8, 205],
+      ['Budgetverfahren', '3\u00a0%', '7', 7, 205],
+      ['ohne Begutachtung', '29\u00a0%', '60', 60, 205],
+      ['nicht feststellbar', '17\u00a0%', '34', 34, 205],
+    ])
+    expect(sum(lawRouteMeters().map((x) => x.part))).toBe(r.laws.total)
+    expect(Object.keys(LAW_ROUTE_DE)).toHaveLength(5)
+  })
+
+  it('draws the Frist as columns with both sides of the Regelfall named, the median on the axis and the spread at its ends', () => {
+    expect(fristWholeDe()).toBe('165 Entwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen')
+    const c = fristChart()
+    expect(c.under).toEqual({ label: 'unter sechs Wochen', count: '122', figure: '74\u00a0%', part: 122 })
+    expect(c.regelfall).toEqual({ label: 'Regelfall: 6 Wochen und mehr', count: '43', figure: '26\u00a0%', part: 43 })
+    expect([c.shortest, c.longest, c.max]).toEqual(['kürzeste Frist 3 Tage', 'längste 62 Tage', 43])
+    expect(c.columns.map((x) => [x.tick, x.count])).toEqual([['<\u00a01', '7'], ['<\u00a02', '26'], ['<\u00a03', '28'], ['<\u00a04', '8'], ['<\u00a05', '36'], ['<\u00a06', '17'], ['≥\u00a06', '43']])
+    // 28 days stand at the start of the fifth column, „4 bis unter 5"; six weeks or more at the start of the last.
+    expect(c.median.at).toBeCloseTo((100 * 4) / 7)
+    const long = clone()
+    long.frist.medianDays = 50
+    expect(fristChart(long).median.at).toBeCloseTo((100 * 6) / 7)
+  })
+
+  it('marks the Regelfall in the last week row\'s words, every row of the 165', () => {
+    const rows = fristWeekMeters()
+    expect(rows.map((x) => x.figure)).toEqual(['4', '16', '17', '5', '22', '10', '26'].map((p) => `${p}\u00a0%`))
+    expect(rows.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '43'])
+    expect(rows.at(-1)).toMatchObject({ label: '6 Wochen und mehr · Regelfall', part: 43, whole: 165 })
+    expect(rows.filter((x) => x.label.includes('Regelfall'))).toHaveLength(1)
+  })
+
+  it('rounds the percentages of each list by largest remainder, so they add up to 100, with the edges said', () => {
+    const percents = (rows: { figure: string }[]) => rows.map((x) => Number.parseInt(x.figure, 10))
+    for (const rows of [lawRouteMeters(), fristWeekMeters(), accountMeters()]) {
+      expect(sum(percents(rows))).toBe(100)
+    }
+    const sign = `${String.fromCharCode(0xa0)}%`
+    const edge = clone()
+    edge.accounts.vorlagen = 201
+    edge.accounts.classes = [1, 0, 0, 200, 0]
+    expect(accountMeters(edge).map((x) => x.figure)).toEqual([`unter 1${sign}`, `0${sign}`, `0${sign}`, `über 99${sign}`])
+  })
+
+  it('says where the Frist starts, linking the drafts RIS lacks, and drops that sentence when it has all', () => {
+    expect(fristStartDe()).toEqual({
+      ris: 'Für 164 der 165 Entwürfe gibt es diesen Eintrag.',
+      parliament: { drafts: [{ citation: '60/ME', path: '/entwuerfe/XXVIII/60' }], rest: 'steht nicht im RIS; dort zählt der Tag, an dem der Entwurf im Parlament eingelangt ist.' },
+    })
+    const all = clone()
+    all.frist.startFromParliament = []
+    expect(fristStartDe(all).parliament).toBeNull()
+  })
+
+  it('holds the APA\'s one typed figure beside the cut counted here both ways', () => {
+    expect(APA_FRIST_COUNT).toEqual({ publishedOn: '2026-11-27', regelfallPercent: 21 })
+    expect(apaComparisonDe()).toBe('Die APA hat am 27.11.2026 für die 158 Entwürfe seit dem 03.03.2025 gemeldet, dass 21 % eine Frist von sechs Wochen oder mehr hatten. Vom Einlangen im Parlament gezählt, sind es hier 33 von 158 (20,9 %); vom Beginn laut RIS 39 von 158 (24,7 %).')
+  })
+
+  it('quotes the two yardsticks from one place', () => {
+    expect(BEDINGUNGEN_MASSSTAB.frist.source).toBe('§ 9 Abs. 3 WFA-Grundsatz-Verordnung')
+    expect(new URL(BEDINGUNGEN_MASSSTAB.frist.href).host).toBe('www.ris.bka.gv.at')
+    expect(new URL(BEDINGUNGEN_MASSSTAB.uebernommen.href).host).toBe('www.parlament.gv.at')
+    expect(entschliessungLeadDe()).toBe('Der Nationalrat hat die Mitglieder der Bundesregierung am 16.05.2017 ersucht,')
+  })
+
+  it('counts the Vorlagen before the end of the Frist with the remainder named', () => {
+    expect(earlyWholeDe()).toEqual(['127 von 165 Entwürfen der XXVIII. Gesetzgebungsperiode mit Regierungsvorlage', '38 bisher ohne'])
+    // One bar, both ends named (29.11.2026); the ink is the side the ministries' „nach Fristende" column shows.
+    expect(earlySplit()).toEqual({
+      after: { label: 'nach Fristende im Parlament', count: '118', figure: '93\u00a0%' },
+      early: { label: 'vor Fristende im Parlament', count: '9', figure: '7\u00a0%' },
+      part: 118,
+      whole: 127,
+    })
+    expect(earlyTableCaptionDe()).toBe('Die 9 Entwürfe, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war')
+    // Not „während die Begutachtung noch lief": three of the nine were tabled before their draft reached Parliament.
+    expect(r.early.items.filter((i) => i.rvDate < i.arrivedAt).map((i) => i.citation)).toEqual(['33/ME', '92/ME', '116/ME'])
+    const lastDay = clone()
+    lastDay.early.items = [{ ...lastDay.early.items[0]!, rvDate: lastDay.early.items[0]!.deadline }]
+    expect(earlySplit(lastDay).early.label).toBe('bis Fristende im Parlament')
+    expect(earlyTableCaptionDe(lastDay)).toBe('Der Entwurf, dessen Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war, oder an ihrem letzten Tag')
+    // Grouped by ministry for the fold, the record's order kept within one.
+    expect(earlyRowsByMinistry().map((e) => e.ministry)).toEqual([...r.early.items.map((i) => earlyRowView(i).ministry)].sort((a, b) => a.localeCompare(b, 'de')))
+    expect(earlyRowView(r.early.items[0]!)).toEqual({
+      key: 33,
+      citation: '33/ME',
+      title: 'Allgemeines bürgerliches Gesetzbuch, Arbeitsvertragsrechts-Anpassungsgesetz u.a., Änderung',
+      path: '/entwuerfe/XXVIII/33',
+      ministry: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
+      fristStart: '2025-07-11',
+      fristEnd: '2025-08-22',
+      rv: '187 d.B.',
+      rvDate: '09.07.2025',
+    })
+    // The start the count reckons from, RIS's for all nine (28.11.2026): 33/ME and 92/ME start a day after Einlangen in RIS.
+    expect(r.early.items.map((i) => [i.citation, i.fristStart])).toEqual([
+      ['33/ME', '2025-07-11'],
+      ['45/ME', '2025-09-15'],
+      ['46/ME', '2025-09-15'],
+      ['92/ME', '2026-03-26'],
+      ['115/ME', '2026-06-10'],
+      ['116/ME', '2026-06-11'],
+      ['117/ME', '2026-06-12'],
+      ['162/ME', '2026-11-11'],
+      ['164/ME', '2026-11-18'],
+    ])
+  })
+
+  it('counts the accounts by class as rows of the 119, a 0 kept as its row', () => {
+    expect(ACCOUNT_CLASS_DE).toHaveLength(r.accounts.classes.length)
+    expect(accountsWholeDe()).toBe('119 Regierungsvorlagen der XXVIII. Gesetzgebungsperiode mit Ministerialentwurf, ihre Erläuterungen gelesen')
+    const rows = accountMeters()
+    expect(rows.map((x) => x.figure)).toEqual(['0', '10', '2', '88'].map((p) => `${p}\u00a0%`))
+    expect(rows.map((x) => x.count)).toEqual(['0', '12', '2', '105'])
+    // „nicht lesbar" is a row only where there is one; „sagt im Ganzen" stays at 0.
+    expect(rows.map((x) => x.label)).not.toContain('nicht lesbar')
+    expect(rows[0]).toMatchObject({ label: ACCOUNT_CLASS_DE[0], part: 0 })
+    const unreadable = clone()
+    unreadable.accounts.classes = [0, 12, 2, 104, 1]
+    expect(accountMeters(unreadable).map((x) => x.label)).toEqual([...ACCOUNT_CLASS_DE])
+    expect(accountScopeDe(unreadable)).not.toContain('lesbar')
+    expect(rows[0]).toMatchObject({ part: 0, whole: 119 })
+    // An empty whole has no percentage: the row shows the count alone.
+    const empty = clone()
+    empty.accounts.vorlagen = 0
+    empty.accounts.classes = [0, 0, 0, 0, 0]
+    expect(accountMeters(empty)[0]).toMatchObject({ figure: '–', part: 0, whole: 0 })
+    expect(accountMeters(empty)[0]).not.toHaveProperty('count')
+    expect(rows[1]!.note).toBe('2 davon nennen eine Anregung und wer sie gemacht hat, ohne die Begutachtung zu nennen.')
+    expect(rows.filter((x) => x.note)).toHaveLength(1)
+    const none = clone()
+    none.accounts.singleWithoutNaming = 0
+    expect(accountMeters(none).filter((x) => x.note)).toHaveLength(0)
+    expect(accountScopeDe()).toBe('4 der 119 Vorlagen gehen auf Entwürfe einer früheren Gesetzgebungsperiode zurück. Alle 119 waren lesbar. 36 weitere Regierungsvorlagen sind mit keinem Ministerialentwurf verknüpft und nicht gezählt.')
+    expect(examplesSummaryDe()).toBe('Die 14 Stellen im Wortlaut')
+  })
+
+  it('links each passage to the page of its first draft and its Erläuterungen', () => {
+    const v = accountExampleView(r.accounts.examples[0]!)
+    expect(v).toMatchObject({ citation: '80 d.B.', path: '/entwuerfe/XXVIII/2', classLabel: 'sagt es bei einzelnen Bestimmungen', sourceLabel: 'Erläuterungen zu 80 d.B.', begutachtungNamed: true })
+    expect(r.accounts.examples.map((e) => accountExampleView(e).path).every(Boolean)).toBe(true)
+    expect(r.accounts.examples.filter((e) => !e.begutachtungNamed).map((e) => e.citation)).toEqual(['294 d.B.', '621 d.B.'])
+    expect(draftRefOf('209/ME XXVII')).toEqual({ citation: '209/ME XXVII', gp: 'XXVII', inr: 209, path: '/entwuerfe/XXVII/209' })
+    expect(draftRefOf('69 d.B.')).toBeNull()
+  })
+
+  it('cuts the ministries by the day the government took office, and says so only for that day', () => {
+    expect(r.sinceCut.since).toBe(GOVERNMENT_CUT)
+    expect(r.ministries.since).toBe(GOVERNMENT_CUT)
+    expect(ministriesIntroDe()).toBe('Die beiden Listen zählen die 158 Entwürfe, die seit dem 03.03.2025 im Parlament eingelangt sind, dem Tag, an dem die Bundesregierung ihr Amt angetreten hat; 7 frühere der Periode stehen nicht darin. Sie sind nach dem Namen geordnet und keine Ranglisten.')
+    const other = clone()
+    other.sinceCut.since = '2025-06-01'
+    expect(ministriesIntroDe(other)).not.toContain('Bundesregierung')
+  })
+
+  it('writes a length in days as weeks with one decimal, rounded half up', () => {
+    expect([40, 42, 28, 24.5, 11.5, 33.5, 41].map(weeksDe)).toEqual(['5,7', '6,0', '4,0', '3,5', '1,6', '4,8', '5,9'])
+  })
+
+  it('states the period\'s median in weeks, whole weeks without a decimal, the days in brackets', () => {
+    expect(fristChart().median.text).toBe('Median 4 Wochen (28 Tage)')
+    const odd = clone()
+    odd.frist.medianDays = 26
+    expect(fristChart(odd).median.text).toBe('Median 3,7 Wochen (26 Tage)')
+    odd.frist.medianDays = 7
+    expect(fristChart(odd).median.text).toBe('Median 1 Woche (7 Tage)')
+  })
+
+  it('names each ministry of the record short, without „Bundesministerium für" or the Büro\'s prefix', () => {
+    expect(r.ministries.rows.map((row) => ministryShortDe(row.name))).toEqual([
+      'Bundeskanzleramt',
+      'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
+      'Bildung',
+      'Finanzen',
+      'Frauen, Wissenschaft und Forschung',
+      'Inneres',
+      'Innovation, Mobilität und Infrastruktur',
+      'Justiz',
+      'Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft',
+      'Landesverteidigung',
+      'Wirtschaft, Energie und Tourismus',
+      'Wohnen, Kunst, Kultur, Medien und Sport',
+      'Europa, Integration und Familie',
+    ])
+    expect(ministryShortDe('Büro des Bundesministers für Europa, Integration und Familie')).toBe('Europa, Integration und Familie')
+    expect(ministryShortDe('Bundesministerium für')).toBe('Bundesministerium für')
+  })
+
+  it('orders the ministry rows by the displayed name in German collation, never by a figure', () => {
+    const rows = ministryRowsByShortName()
+    expect(rows.map((m) => m.code)).toEqual(['BMASGPK', 'BMB', 'BKA', 'BMEIF', 'BMF', 'BMFWF', 'BMI', 'BMIMI', 'BMJ', 'BMLUK', 'BMLV', 'BMWET', 'BMWKMS'])
+    expect(rows.map((m) => m.name)).toEqual([...rows.map((m) => m.name)].sort((a, b) => a.localeCompare(b, 'de')))
+    expect(rows[0]!.query).toEqual({ gp: 'XXVIII', ministry: 'BMASGPK' })
+  })
+
+  it.each([
+    ['BKA', '5,7'], ['BMASGPK', '3,0'], ['BMB', '4,0'], ['BMF', '3,5'], ['BMFWF', '1,6'], ['BMI', '4,0'], ['BMIMI', '2,6'],
+    ['BMJ', '3,1'], ['BMLUK', '6,0'], ['BMLV', '4,8'], ['BMWET', '4,1'], ['BMWKMS', '4,0'], ['BMEIF', '4,0'],
+  ] as const)('%s: median of the Frist %s weeks', (code, median) => {
+    expect(ministryRowView(r.ministries.rows.find((x) => x.code === code)!).median.text).toBe(`${median} Wochen`)
+  })
+
+  describe('a ministry\'s row: the median, the week classes as counts, two Vorlage shares', () => {
+    const source = (code: string) => r.ministries.rows.find((x) => x.code === code)!
+    const row = (code: string) => ministryRowView(source(code))
+    const sign = `${String.fromCharCode(0xa0)}%`
+    const weekLabels = [...FRIST_WEEKS_DE.slice(0, -1), `${FRIST_WEEKS_DE.at(-1)} · Regelfall`]
+    const weeks = (counts: number[], whole: number) => counts.map((n, i) => ({ label: weekLabels[i], tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part: n, whole, count: String(n) }))
+
+    it('Soziales: the median at half the Regelfall, two shares, seven classes', () => {
+      expect(row('BMASGPK')).toMatchObject({
+        name: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
+        drafts: '27 Entwürfe',
+        median: { text: '3,0 Wochen', days: 21, part: 21, whole: 42 },
+        // The side after the Frist: 24 with a Vorlage, 5 of them early.
+        afterFrist: { count: '19 von 24', percent: `79${sign}`, part: 19, whole: 24 },
+        says: { count: '0 von 20', percent: `0${sign}`, part: 0, whole: 20 },
+        query: { gp: 'XXVIII', ministry: 'BMASGPK' },
+      })
+      expect(row('BMASGPK').weeks).toEqual(weeks([2, 7, 4, 2, 2, 2, 8], 27))
+    })
+
+    it('Inneres: each share rounded on its own', () => {
+      expect(row('BMI')).toMatchObject({
+        drafts: '3 Entwürfe',
+        median: { text: '4,0 Wochen', days: 28, part: 28, whole: 42 },
+        afterFrist: { count: '3 von 3', percent: `100${sign}` },
+        says: { count: '1 von 3', percent: `33${sign}` },
+      })
+      expect(row('BMI').weeks).toEqual(weeks([0, 0, 1, 0, 1, 0, 1], 3))
+    })
+
+    it('says in words where a share has nothing to count, never a dash that needs a legend', () => {
+      expect(MINISTRY_NOTHING_DE.says).toBe('keine eigene Vorlage')
+      expect(MINISTRY_NOTHING_DE.afterFrist).toBe('bisher keine Vorlage')
+    })
+
+    it('Landesverteidigung: a base of 0 is null, no figure and no bar', () => {
+      expect(row('BMLV')).toMatchObject({
+        drafts: '2 Entwürfe',
+        median: { text: '4,8 Wochen', part: source('BMLV').medianDays, whole: 42 },
+        afterFrist: { count: '2 von 2', percent: `100${sign}`, part: 2, whole: 2 },
+        says: null,
+      })
+      expect(row('BMLV').weeks).toEqual(weeks([0, 0, 0, 0, 1, 1, 0], 2))
+    })
+
+    it('caps the median\'s bar at the Regelfall, and writes one draft in the singular', () => {
+      const long = { ...source('BMLUK'), medianDays: 62, drafts: 1 }
+      expect(ministryRowView(long).median).toEqual({ text: '8,9 Wochen', days: 62, part: 42, whole: 42 })
+      expect(ministryRowView(long).drafts).toBe('1 Entwurf')
+      expect(row('BMLUK').median).toMatchObject({ text: '6,0 Wochen', part: 42, whole: 42 })
+    })
+  })
+
+  it('lists the shared Vorlagen and those left out, with the reason in words', () => {
+    expect(notInListDe()).toBe('Nicht in der Liste: 13 Regierungsvorlagen')
+    expect(sharedHeadDe()).toBe('Von mehreren Ministerien: 4')
+    expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({ path: '/entwuerfe/XXVIII/vorlage/69', classLabel: 'sagt dazu nichts', ministries: 'Finanzen, Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz' })
+    expect(leftOutHeadDe()).toBe('Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9')
+    expect(leftOutItemView(r.ministries.leftOut[0]!)).toEqual({ citation: '255 d.B.', reason: 'Entwurf aus einer früheren Gesetzgebungsperiode', drafts: [{ citation: '209/ME XXVII', path: '/entwuerfe/XXVII/209' }] })
+    expect(leftOutItemView(r.ministries.leftOut[2]!).reason).toBe('Entwurf vor dem 03.03.2025')
+  })
+
+  it('compares the two starts in the method text', () => {
+    expect(startComparedDe()).toBe('Bei 141 von 164 Entwürfen nennen RIS und Parlament denselben Tag. Bei 21 liegt der Beginn im RIS früher, bei 2 später: Das Parlament verzeichnet den Tag, an dem ein Entwurf dort einlangt. Vom Einlangen gezählt, hätten 36 statt 43 Entwürfe sechs Wochen oder mehr.')
+  })
+
+  it('names each draft whose end differs between the sources, and falls away when none does', () => {
+    expect(r.frist.endDiffers.map((d) => d.citation)).toEqual(['56/ME'])
+    expect(endDiffersDe()).toEqual(['Bei 56/ME nennt das RIS ein anderes Ende (10.11.2025) als das Parlament (10.10.2025); gezählt ist das Ende laut Parlament.'])
+    const none = clone()
+    none.frist.endDiffers = []
+    expect(endDiffersDe(none)).toEqual([])
+  })
+
+  it('says what the hand reading covered', () => {
+    expect(readingDe()).toBe('Eine Suche nach Wörtern wie „Begutachtung“, „Stellungnahme“ und „Anregung“ hat 165 Stellen in 45 Regierungsvorlagen gefunden. Jede wurde gelesen und mit den Erläuterungen des Entwurfs verglichen (136 Dokumente): Eine Stelle zählt, wenn sie im Entwurf noch nicht stand, denn der Entwurf kann über seine Begutachtung nichts berichten. In 11 der Vorlagen, die dazu nichts sagen, wurde jeder neue Satz gelesen (934 Sätze), in allen jeder neue Satz, der vom Übernehmen spricht oder eine Stelle nennt, die Stellungnahmen abgibt (297). Das hat 1 Vorlage in eine andere Zeile gebracht.')
+  })
+})

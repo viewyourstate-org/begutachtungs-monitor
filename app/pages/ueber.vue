@@ -93,14 +93,22 @@ const contact = useContact()
            read as a legal opinion; the facts are what a reader can check. If
            a model ever produces what a page shows, this paragraph stops
            being true. The sentence names the two apart since 25.11.2026:
-           the Medieninhaber is a Verein, and a Verein reviews nothing. -->
+           the Medieninhaber is a Verein, and a Verein reviews nothing.
+           28.11.2026: one page does show a model's reading, and the
+           paragraph names it: on `/zahlen`, whether a Regierungsvorlage
+           says what it took up was read by the assistant and checked by a
+           person, with every passage quoted there. -->
       <p>
         Beim Programmieren und Formulieren hilft ein KI-Assistent. Was der
         Monitor zu einem Entwurf zeigt, erzeugt aber kein Sprachmodell:
         Fristen, Zahlen und Texte kommen aus den amtlichen Quellen, die
         Vergleiche rechnet gewöhnliche Software, und beim Aufruf einer Seite
-        wird kein KI-System befragt. Jeden Text dieser Website hat ein Mensch
-        geprüft; verantwortet wird er vom Medieninhaber.
+        wird kein KI-System befragt. Eine Ausnahme steht auf der Seite
+        <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung in Zahlen</NuxtLink>:
+        Ob eine Regierungsvorlage sagt, was sie aus der Begutachtung
+        übernommen hat, hat ein KI-Assistent gelesen und ein Mensch geprüft;
+        die Stellen stehen dort im Wortlaut. Jeden Text dieser Website hat
+        ein Mensch geprüft; verantwortet wird er vom Medieninhaber.
       </p>
     </ProseSection>
 
@@ -202,7 +210,10 @@ const contact = useContact()
       <p>
         Was der Monitor selbst ableitet, sagt er dazu: welche
         Regierungsvorlage und welche Kundmachung zu einem Entwurf gehören,
-        wo die Quelle es nicht nennt, und die Textvergleiche. Unter jedem
+        wo die Quelle es nicht nennt, die Textvergleiche und die Zählungen
+        auf der Seite
+        <NuxtLink to="/zahlen" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
+        Unter jedem
         solchen Abschnitt steht, was vom Monitor stammt, und „Methode“ öffnet
         dort, wie es entsteht. Eine fehlende
         Zuordnung heißt, dass der Monitor keine gefunden hat, nicht, dass es

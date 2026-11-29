@@ -1,0 +1,923 @@
+{
+ "gp": "XXVIII",
+ "countedOn": "2026-11-28",
+ "frist": {
+  "drafts": 165,
+  "weeks": [
+   7,
+   26,
+   28,
+   8,
+   36,
+   17,
+   43
+  ],
+  "medianDays": 28,
+  "minDays": 3,
+  "maxDays": 62,
+  "unknown": 0,
+  "startFromRis": 164,
+  "startFromParliament": [
+   {
+    "citation": "60/ME",
+    "inr": 60
+   }
+  ],
+  "startCompared": {
+   "same": 141,
+   "risEarlier": 21,
+   "risLater": 2
+  },
+  "endDiffers": [
+   {
+    "citation": "56/ME",
+    "inr": 56,
+    "parliament": "2025-10-10",
+    "ris": "2025-11-10"
+   }
+  ],
+  "byArrival": {
+   "weeks": [
+    7,
+    27,
+    29,
+    11,
+    32,
+    23,
+    36
+   ],
+   "medianDays": 28
+  }
+ },
+ "early": {
+  "withVorlage": 127,
+  "early": 9,
+  "withoutVorlage": 38,
+  "items": [
+   {
+    "gp": "XXVIII",
+    "inr": 33,
+    "citation": "33/ME",
+    "title": "Allgemeines bürgerliches Gesetzbuch, Arbeitsvertragsrechts-Anpassungsgesetz u.a., Änderung",
+    "ministry": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "arrivedAt": "2025-07-10",
+    "fristStart": "2025-07-11",
+    "deadline": "2025-08-22",
+    "rvCitation": "187 d.B.",
+    "rvDate": "2025-07-09"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 45,
+    "citation": "45/ME",
+    "title": "Niederlassungs- und Aufenthaltsgesetz, Ausländerbeschäftigungsgesetz, Änderung",
+    "ministry": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "arrivedAt": "2025-09-15",
+    "fristStart": "2025-09-15",
+    "deadline": "2025-09-29",
+    "rvCitation": "211 d.B.",
+    "rvDate": "2025-09-24"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 46,
+    "citation": "46/ME",
+    "title": "Arbeitsmarktservicegesetz, Arbeitsmarktpolitik-Finanzierungsgesetz u.a., Änderung",
+    "ministry": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "arrivedAt": "2025-09-15",
+    "fristStart": "2025-09-15",
+    "deadline": "2025-09-29",
+    "rvCitation": "209 d.B.",
+    "rvDate": "2025-09-24"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 92,
+    "citation": "92/ME",
+    "title": "Lebenshaltungs- und Wohnkosten-Ausgleichs-Gesetz, Änderung",
+    "ministry": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "arrivedAt": "2026-03-25",
+    "fristStart": "2026-03-26",
+    "deadline": "2026-04-09",
+    "rvCitation": "446 d.B.",
+    "rvDate": "2026-03-24"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 115,
+    "citation": "115/ME",
+    "title": "Sterbeverfügungsgesetz, Änderung",
+    "ministry": "Bundesministerium für Justiz",
+    "arrivedAt": "2026-06-10",
+    "fristStart": "2026-06-10",
+    "deadline": "2026-06-24",
+    "rvCitation": "525 d.B.",
+    "rvDate": "2026-06-10"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 116,
+    "citation": "116/ME",
+    "title": "Budgetbegleitgesetz 2027-2028",
+    "ministry": "Bundeskanzleramt",
+    "arrivedAt": "2026-06-11",
+    "fristStart": "2026-06-11",
+    "deadline": "2026-06-21",
+    "rvCitation": "523 d.B.",
+    "rvDate": "2026-06-10"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 117,
+    "citation": "117/ME",
+    "title": "Familienlastenausgleichsgesetz, Kinderbetreuungsgeldgesetz, Änderung",
+    "ministry": "Büro der Bundesministerin für Europa, Integration und Familie",
+    "arrivedAt": "2026-06-12",
+    "fristStart": "2026-06-12",
+    "deadline": "2026-07-24",
+    "rvCitation": "590 d.B.",
+    "rvDate": "2026-07-08"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 162,
+    "citation": "162/ME",
+    "title": "Sanktionengesetz, Außenwirtschaftsgesetz u.a., Änderung",
+    "ministry": "Bundesministerium für Justiz",
+    "arrivedAt": "2026-11-11",
+    "fristStart": "2026-11-11",
+    "deadline": "2026-11-30",
+    "rvCitation": "711 d.B.",
+    "rvDate": "2026-11-11"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 164,
+    "citation": "164/ME",
+    "title": "Lebenshaltungs- und Wohnkosten-Ausgleichs-Gesetz, Änderung",
+    "ministry": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "arrivedAt": "2026-11-18",
+    "fristStart": "2026-11-18",
+    "deadline": "2026-11-25",
+    "rvCitation": "734 d.B.",
+    "rvDate": "2026-11-18"
+   }
+  ]
+ },
+ "accounts": {
+  "readOn": "2026-11-28",
+  "vorlagen": 119,
+  "fromEarlierPeriod": 4,
+  "withoutDraft": 36,
+  "classes": [
+   0,
+   12,
+   2,
+   105,
+   0
+  ],
+  "singleWithoutNaming": 2,
+  "reading": {
+   "passages": 165,
+   "vorlagenWithPassages": 45,
+   "draftDocuments": 136,
+   "sampleVorlagen": 11,
+   "sampleSentences": 934,
+   "sweepSentences": 297,
+   "movedBySweep": 1
+  },
+  "examples": [
+   {
+    "gp": "XXVIII",
+    "inr": 80,
+    "citation": "80 d.B.",
+    "title": "Strafrechtliches EU-Anpassungsgesetz 2025 – StrEU-AG 2025",
+    "ministries": [
+     "Bundesministerium für Justiz"
+    ],
+    "drafts": [
+     "2/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶115 BT",
+     "¶204 BT",
+     "¶240 BT",
+     "¶255 BT",
+     "¶262 BT",
+     "¶263 BT"
+    ],
+    "quote": "Im Begutachtungsverfahren wurde u.a. der Wunsch geäußert, dass dem Gericht aus Gründen der Ressourcenschonung auch die Möglichkeit gegeben werden soll, die Befassung des EuGH abzulehnen. Diesem Wunsch soll dadurch nachgekommen werden, dass das Gericht die Befassung lediglich mit Verfügung ablehnen können soll, wenn nach Ansicht des Gerichts ein Vorabentscheidugnsersuchen nicht geboten ist.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/80/fnameorig_1684355.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 129,
+    "citation": "129 d.B.",
+    "title": "Informationsfreiheits-Anpassungsgesetz",
+    "ministries": [
+     "Bundesministerium für Landesverteidigung",
+     "Bundesministerium für Bildung",
+     "Bundesministerium für Justiz",
+     "Büro der Bundesministerin für Europa, Integration und Familie",
+     "Bundeskanzleramt",
+     "Bundesministerium für Finanzen",
+     "Bundesministerium für Innovation, Mobilität und Infrastruktur",
+     "Bundesministerium für Inneres",
+     "Bundesministerium für Wohnen, Kunst, Kultur, Medien und Sport",
+     "Bundesministerium für Wirtschaft, Energie und Tourismus",
+     "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
+    ],
+    "drafts": [
+     "12/ME XXVIII",
+     "17/ME XXVIII",
+     "18/ME XXVIII",
+     "19/ME XXVIII",
+     "20/ME XXVIII",
+     "21/ME XXVIII",
+     "22/ME XXVIII",
+     "23/ME XXVIII",
+     "24/ME XXVIII",
+     "25/ME XXVIII",
+     "26/ME XXVIII",
+     "27/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶1180 BT",
+     "¶1182 BT",
+     "¶1226 BT"
+    ],
+    "quote": "Anregungen im Begutachtungsverfahren, u.a. des Obersten Gerichtshofs (8/SN-18/ME, 28. GP), aufgreifend soll dem Paradigmenwechsel hin zur Informationsfreiheit dadurch stärker Rechnung getragen werden, dass die Verletzung einer Pflicht zur Geheimhaltung nur dann strafbar ist, wenn ein öffentliches oder ein überwiegendes berechtigtes privates Interesse konkret gefährdet wird (vgl. auch § 353b des deutschen StGB).",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/129/fnameorig_1693600.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 135,
+    "citation": "135 d.B.",
+    "title": "Strafgesetzbuch, Änderung",
+    "ministries": [
+     "Bundesministerium für Justiz"
+    ],
+    "drafts": [
+     "11/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶23 BT"
+    ],
+    "quote": "Da anders als bei § 120a StGB und § 207a StGB nicht klar aus dem Kontext ersichtlich, soll – Stellungnahmen im Begutachtungsverfahren 11/ME, 28. GP aufgreifend – ausdrücklich darauf abgestellt werden, dass es sich um Bildaufnahmen menschlicher Genitalien handeln muss.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/135/fnameorig_1693644.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 136,
+    "citation": "136 d.B.",
+    "title": "Staatsschutz- und Nachrichtendienst-Gesetz, Sicherheitspolizeigesetz u.a., Änderung",
+    "ministries": [
+     "Bundesministerium für Inneres"
+    ],
+    "drafts": [
+     "8/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶17 BT",
+     "¶37 BT",
+     "¶97 BT"
+    ],
+    "quote": "Anregungen aus dem Begutachtungsverfahren folgend soll das Ermittlungsverbot für personenbezogene Daten, für die gemäß § 157 Abs. 1 Z 2 bis 4 StPO ein Recht auf Aussageverweigerung besteht, auf Daten, die gemäß § 155 Abs. 1 Z 1 StPO der geistlichen Amtsverschwiegenheit unterliegen, erstreckt werden.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/136/fnameorig_1693650.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 294,
+    "citation": "294 d.B.",
+    "title": "Abgabenänderungsgesetz 2025 – AbgÄG 2025",
+    "ministries": [
+     "Bundesministerium für Finanzen"
+    ],
+    "drafts": [
+     "61/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": false,
+    "passages": [
+     "¶94 BT"
+    ],
+    "quote": "Erstens soll auf Anregung der Kammer der Steuerberater und Wirtschaftsprüfer anstelle des zwingenden Ansatzes der fiktiven Anschaffungskosten ein Wahlrecht treten.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/294/fnameorig_1722508.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 403,
+    "citation": "403 d.B.",
+    "title": "Politische-Werbung-Gesetz; KommAustria-Gesetz, Mediengesetz, Änderung",
+    "ministries": [
+     "Bundesministerium für Wohnen, Kunst, Kultur, Medien und Sport"
+    ],
+    "drafts": [
+     "49/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶95 BT",
+     "¶107 BT"
+    ],
+    "quote": "Diese Ergänzung folgt der Anregung der Kommunikationsbehörde Austria und diverser Interessenvertretungen im Begutachtungsverfahren, eine Übergangsfrist für die Implementierungsmaßnahmen vorzusehen.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/403/fnameorig_1740929.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 410,
+    "citation": "410 d.B.",
+    "title": "IVS-Gesetz, Änderung",
+    "ministries": [
+     "Bundesministerium für Innovation, Mobilität und Infrastruktur"
+    ],
+    "drafts": [
+     "51/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶41 BT"
+    ],
+    "quote": "Im Begutachtungsverfahren wurde jedoch die Auffassung geäußert, dass das verfassungsrechtliche Legalitätsprinzip (Art. 18 Abs. 1 und 2 B-VG) eine Umsetzung ins österreichische Recht verlangt. Um jeden Zweifel auszuschließen, soll – einer Anregung folgend – mit § 8 Abs. 3 Z 1 eine entsprechende Verordnungsermächtigung geschaffen werden.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/410/fnameorig_1741151.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 448,
+    "citation": "448 d.B.",
+    "title": "Bundespflegegeldgesetz, Änderung",
+    "ministries": [
+     "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
+    ],
+    "drafts": [
+     "65/ME XXVIII"
+    ],
+    "class": 3,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶147 AT",
+     "¶277 AT",
+     "¶281 AT"
+    ],
+    "quote": "Im Rahmen des Begutachtungsverfahrens hat die Datenschutzbehörde eine Stellungnahme zum gegenständlichen Gesetzentwurf für die Datenübermittlung abgegeben. Die Empfehlungen der Datenschutzbehörde wurden berücksichtigt und der Gesetzentwurf entsprechend angepasst.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/448/fnameorig_1747491.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 621,
+    "citation": "621 d.B.",
+    "title": "Bankwesengesetz, Finanzmarktaufsichtsbehördengesetz u.a., Änderung",
+    "ministries": [
+     "Bundesministerium für Finanzen"
+    ],
+    "drafts": [
+     "108/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": false,
+    "passages": [
+     "¶481 BT"
+    ],
+    "quote": "Durch diese Bestimmung wird eine auf Wunsch der Bundesverwaltungsgerichts eine Berichtspflicht der FMA an das Bundesverwaltungsgericht etabliert, um im Zusammenhang mit Verständigungen der Staatsanwaltschaft an die FMA gemäß den §§ 99e1 bis 99e3 auch einen Informationsfluss zwischen FMA und der ordentlichen Gerichtsbarkeit betreffend beim Bundesverwaltungsgericht bereits anhängige Beschwerdeverfahren zu gewährleisten.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/621/fnameorig_1779239.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 624,
+    "citation": "624 d.B.",
+    "title": "Strafrechtsänderungsgesetz, Änderung",
+    "ministries": [
+     "Bundesministerium für Justiz"
+    ],
+    "drafts": [
+     "122/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶85 BT",
+     "¶115 BT",
+     "¶127 BT"
+    ],
+    "quote": "Einer Anregung des OGH im Begutachtungsverfahren folgend, soll im Sinne der Rechtssicherheit ausdrücklich im Gesetzestext festgehalten werden, dass der Organbegriff im Sinn des § 3 Z 6 OTPG zu verstehen ist (s. dazu im Detail unten die Erläuterungen zu § 110a Abs. 1 StGB).",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/624/fnameorig_1779287.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 625,
+    "citation": "625 d.B.",
+    "title": "Strafvollzugsnovelle 2026",
+    "ministries": [
+     "Bundesministerium für Justiz"
+    ],
+    "drafts": [
+     "121/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶64 BT"
+    ],
+    "quote": "[Die Zuständigkeit für Entscheidungen nach § 4 StVG] vor Strafantritt soll hingegen – Stellungnahmen des Obersten Gerichtshofs und der Generalprokuratur im Begutachtungsverfahren 122/ME, 28. GP aufgreifend – weiterhin beim erkennenden Gericht verbleiben (§ 7 Abs. 1 StVG).",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/625/fnameorig_1779329.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 715,
+    "citation": "715 d.B.",
+    "title": "Gefahrgutbeförderungsgesetz, Änderung",
+    "ministries": [
+     "Bundesministerium für Innovation, Mobilität und Infrastruktur"
+    ],
+    "drafts": [
+     "153/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶39 BT",
+     "¶40 BT"
+    ],
+    "quote": "Für Statistiken und Berichte, die national und international zu erstellen sind, wurde in der Begutachtung angeregt, dass ein Inkrafttreten mit Jahresbeginn sinnvoll erscheint.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/715/fnameorig_1789777.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 731,
+    "citation": "731 d.B.",
+    "title": "Bundesgesetz über die Einführung einer Bundesstaatsanwaltschaft",
+    "ministries": [
+     "Bundesministerium für Justiz"
+    ],
+    "drafts": [
+     "126/ME XXVIII"
+    ],
+    "class": 2,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶211 BT"
+    ],
+    "quote": "Anregungen im Begutachtungsverfahren folgend soll in Abs. 2a die Dauer der Erneuerung der Sicherheitsüberprüfung (§ 55 Abs. 3 Z 3 SPG) in Angleichung an § 91b Abs. 1a SPG auf fünf Jahre angehoben werden.",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/731/fnameorig_1790260.html"
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 732,
+    "citation": "732 d.B.",
+    "title": "Bundes-Verfassungsgesetz, Verfassungsgerichtshofgesetz, Änderung",
+    "ministries": [
+     "Bundeskanzleramt"
+    ],
+    "drafts": [
+     "127/ME XXVIII"
+    ],
+    "class": 3,
+    "begutachtungNamed": true,
+    "passages": [
+     "¶5 AT",
+     "¶6 AT"
+    ],
+    "quote": "Im Einzelnen sieht der unter Berücksichtigung der Ergebnisse des Begutachtungsverfahrens überarbeitete Entwurf Folgendes vor:",
+    "sourceUrl": "https://www.parlament.gv.at/dokument/XXVIII/I/732/fnameorig_1790272.html"
+   }
+  ]
+ },
+ "laws": {
+  "readOn": "2026-11-28",
+  "total": 205,
+  "consulted": 96,
+  "none": 60,
+  "committee": 8,
+  "exempt": 7,
+  "unknown": 34
+ },
+ "sinceCut": {
+  "since": "2025-03-03",
+  "drafts": 158,
+  "earlier": 7,
+  "weeks": [
+   7,
+   26,
+   27,
+   8,
+   34,
+   17,
+   39
+  ],
+  "medianDays": 28,
+  "byArrival": {
+   "regelfall": 33,
+   "under14": 34,
+   "upTo14": 44,
+   "under28": 73
+  }
+ },
+ "ministries": {
+  "since": "2025-03-03",
+  "rows": [
+   {
+    "code": "BKA",
+    "name": "Bundeskanzleramt",
+    "drafts": 10,
+    "weeks": [
+     0,
+     2,
+     1,
+     0,
+     1,
+     1,
+     5
+    ],
+    "medianDays": 40,
+    "withVorlage": 7,
+    "early": 1,
+    "vorlagen": 5,
+    "says": 0,
+    "mentions": 1,
+    "nothing": 4
+   },
+   {
+    "code": "BMASGPK",
+    "name": "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz",
+    "drafts": 27,
+    "weeks": [
+     2,
+     7,
+     4,
+     2,
+     2,
+     2,
+     8
+    ],
+    "medianDays": 21,
+    "withVorlage": 24,
+    "early": 5,
+    "vorlagen": 20,
+    "says": 0,
+    "mentions": 1,
+    "nothing": 19
+   },
+   {
+    "code": "BMB",
+    "name": "Bundesministerium für Bildung",
+    "drafts": 10,
+    "weeks": [
+     0,
+     1,
+     0,
+     0,
+     8,
+     0,
+     1
+    ],
+    "medianDays": 28,
+    "withVorlage": 8,
+    "early": 0,
+    "vorlagen": 8,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 8
+   },
+   {
+    "code": "BMF",
+    "name": "Bundesministerium für Finanzen",
+    "drafts": 24,
+    "weeks": [
+     2,
+     5,
+     3,
+     2,
+     8,
+     3,
+     1
+    ],
+    "medianDays": 24.5,
+    "withVorlage": 20,
+    "early": 0,
+    "vorlagen": 18,
+    "says": 2,
+    "mentions": 0,
+    "nothing": 16
+   },
+   {
+    "code": "BMFWF",
+    "name": "Bundesministerium für Frauen, Wissenschaft und Forschung",
+    "drafts": 4,
+    "weeks": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "medianDays": 11.5,
+    "withVorlage": 3,
+    "early": 0,
+    "vorlagen": 3,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 3
+   },
+   {
+    "code": "BMI",
+    "name": "Bundesministerium für Inneres",
+    "drafts": 3,
+    "weeks": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "medianDays": 28,
+    "withVorlage": 3,
+    "early": 0,
+    "vorlagen": 3,
+    "says": 1,
+    "mentions": 0,
+    "nothing": 2
+   },
+   {
+    "code": "BMIMI",
+    "name": "Bundesministerium für Innovation, Mobilität und Infrastruktur",
+    "drafts": 17,
+    "weeks": [
+     1,
+     5,
+     3,
+     0,
+     2,
+     1,
+     5
+    ],
+    "medianDays": 18,
+    "withVorlage": 13,
+    "early": 0,
+    "vorlagen": 12,
+    "says": 2,
+    "mentions": 0,
+    "nothing": 10
+   },
+   {
+    "code": "BMJ",
+    "name": "Bundesministerium für Justiz",
+    "drafts": 25,
+    "weeks": [
+     0,
+     1,
+     9,
+     3,
+     3,
+     4,
+     5
+    ],
+    "medianDays": 22,
+    "withVorlage": 20,
+    "early": 2,
+    "vorlagen": 18,
+    "says": 4,
+    "mentions": 0,
+    "nothing": 14
+   },
+   {
+    "code": "BMLUK",
+    "name": "Bundesministerium für Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft",
+    "drafts": 7,
+    "weeks": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     4
+    ],
+    "medianDays": 42,
+    "withVorlage": 2,
+    "early": 0,
+    "vorlagen": 2,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 2
+   },
+   {
+    "code": "BMLV",
+    "name": "Bundesministerium für Landesverteidigung",
+    "drafts": 2,
+    "weeks": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "medianDays": 33.5,
+    "withVorlage": 2,
+    "early": 0,
+    "vorlagen": 0,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 0
+   },
+   {
+    "code": "BMWET",
+    "name": "Bundesministerium für Wirtschaft, Energie und Tourismus",
+    "drafts": 17,
+    "weeks": [
+     1,
+     4,
+     1,
+     0,
+     4,
+     3,
+     4
+    ],
+    "medianDays": 29,
+    "withVorlage": 11,
+    "early": 0,
+    "vorlagen": 11,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 11
+   },
+   {
+    "code": "BMWKMS",
+    "name": "Bundesministerium für Wohnen, Kunst, Kultur, Medien und Sport",
+    "drafts": 8,
+    "weeks": [
+     0,
+     0,
+     1,
+     1,
+     3,
+     0,
+     3
+    ],
+    "medianDays": 28,
+    "withVorlage": 5,
+    "early": 0,
+    "vorlagen": 4,
+    "says": 1,
+    "mentions": 0,
+    "nothing": 3
+   },
+   {
+    "code": "BMEIF",
+    "name": "Büro der Bundesministerin für Europa, Integration und Familie",
+    "drafts": 4,
+    "weeks": [
+     0,
+     0,
+     2,
+     0,
+     0,
+     1,
+     1
+    ],
+    "medianDays": 28,
+    "withVorlage": 4,
+    "early": 1,
+    "vorlagen": 2,
+    "says": 0,
+    "mentions": 0,
+    "nothing": 2
+   }
+  ],
+  "shared": [
+   {
+    "gp": "XXVIII",
+    "inr": 69,
+    "citation": "69 und Zu 69 d.B.",
+    "title": "Budgetbegleitgesetz 2025",
+    "ministries": [
+     "Bundesministerium für Finanzen",
+     "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
+    ],
+    "class": 4
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 129,
+    "citation": "129 d.B.",
+    "title": "Informationsfreiheits-Anpassungsgesetz",
+    "ministries": [
+     "Bundesministerium für Landesverteidigung",
+     "Bundesministerium für Bildung",
+     "Bundesministerium für Justiz",
+     "Büro der Bundesministerin für Europa, Integration und Familie",
+     "Bundeskanzleramt",
+     "Bundesministerium für Finanzen",
+     "Bundesministerium für Innovation, Mobilität und Infrastruktur",
+     "Bundesministerium für Inneres",
+     "Bundesministerium für Wohnen, Kunst, Kultur, Medien und Sport",
+     "Bundesministerium für Wirtschaft, Energie und Tourismus",
+     "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
+    ],
+    "class": 2
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 473,
+    "citation": "473 d.B.",
+    "title": "Verbraucherkreditrechts-Änderungsgesetz 2026 – VerKRÄG 2026",
+    "ministries": [
+     "Bundesministerium für Justiz",
+     "Bundesministerium für Finanzen"
+    ],
+    "class": 4
+   },
+   {
+    "gp": "XXVIII",
+    "inr": 740,
+    "citation": "740 d.B.",
+    "title": "Wehr- und Zivildienstreformgesetz – WZDRG",
+    "ministries": [
+     "Bundesministerium für Landesverteidigung",
+     "Büro der Bundesministerin für Europa, Integration und Familie"
+    ],
+    "class": 4
+   }
+  ],
+  "leftOut": [
+   {
+    "citation": "255 d.B.",
+    "reason": "earlier-period",
+    "drafts": [
+     "209/ME XXVII"
+    ]
+   },
+   {
+    "citation": "89 d.B.",
+    "reason": "earlier-period",
+    "drafts": [
+     "351/ME XXVII"
+    ]
+   },
+   {
+    "citation": "186 d.B.",
+    "reason": "before-cut",
+    "drafts": [
+     "1/ME XXVIII"
+    ]
+   },
+   {
+    "citation": "80 d.B.",
+    "reason": "before-cut",
+    "drafts": [
+     "2/ME XXVIII"
+    ]
+   },
+   {
+    "citation": "127 d.B.",
+    "reason": "earlier-period",
+    "drafts": [
+     "352/ME XXVII"
+    ]
+   },
+   {
+    "citation": "367 d.B.",
+    "reason": "before-cut",
+    "drafts": [
+     "7/ME XXVIII"
+    ]
+   },
+   {
+    "citation": "300 d.B.",
+    "reason": "before-cut",
+    "drafts": [
+     "4/ME XXVIII"
+    ]
+   },
+   {
+    "citation": "90 d.B.",
+    "reason": "before-cut",
+    "drafts": [
+     "3/ME XXVIII"
+    ]
+   },
+   {
+    "citation": "308 d.B.",
+    "reason": "earlier-period",
+    "drafts": [
+     "326/ME XXVII"
+    ]
+   }
+  ]
+ }
+}

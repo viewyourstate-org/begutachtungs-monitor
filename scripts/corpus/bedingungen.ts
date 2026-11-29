@@ -9,12 +9,15 @@
  *
  * Writes into `<cache>/<gp>/` (default `.cache/bedingungen/`):
  *
- * - `drafts.csv` — every draft of list 81: ministry, start (`arrivedAt`),
- *   Frist end, the days between through `spanInDays`, the class through the
- *   production `fristClassOf` (condition 2), the last linked Vorlage and its
- *   date as the station map reads it (`findLastRvLink`, the `rvDate` of
- *   `draftDetail.ts`), and `tabledBeforeFristEnd` over those two
- *   (condition 3).
+ * - `drafts.csv` — every draft of list 81: ministry, Einlangen
+ *   (`arrivedAt`), Frist end (`deadline`), the RIS record the shipped join
+ *   pairs with the draft (`risBeginn`, `risEnde`, `risJoin`), the start the
+ *   Frist is counted from (`fristStart`, `fristStartSource`), the days
+ *   between through `spanInDays` (`fristDays`; `fristDaysByArrival` the same
+ *   from Einlangen), the class through the production `fristClassOf`
+ *   (condition 2), the last linked Vorlage and its date as the station map
+ *   reads it (`findLastRvLink`, the `rvDate` of `draftDetail.ts`), and
+ *   `tabledBeforeFristEnd` over those two (condition 3).
  * - `vorlagen.csv` — every Regierungsvorlage of list 101 (`VHG` RV): the
  *   drafts linked to it from either side (`preconst` of the Vorlage, stage
  *   links of the draft — a missing pointer is no proof there was no draft),
@@ -31,6 +34,18 @@
  *
  * `drafts.json` and `vorlagen.json` hold the same rows for
  * `bedingungenProMinisterium.ts`.
+ *
+ * WHICH DAY THE FRIST STARTS (decided 28.11.2026). § 9 Abs. 3
+ * WFA-Grundsatz-Verordnung speaks of the Frist the ministry sets, so the
+ * Frist is counted from the start the ministry recorded in RIS
+ * (`BeginnBegutachtungsfrist`, `beginn` of the record `joinRisToMe` pairs
+ * with the draft), and from Parliament's Einlangen only where RIS has no
+ * record. Parliament often logs a draft days after the consultation opened:
+ * of the 164 drafts of GP XXVIII with a record, 141 start the same day, 21
+ * earlier in RIS (up to 18 days) and 2 one day later; the ministries' cover
+ * letters bear RIS out (12/ME sent out 11.04.2025, logged 29.04.). The END
+ * stays Parliament's Fristende: where the two differ (56/ME, RIS 10.11.2025)
+ * the cover letter says „bis längstens 10. Oktober 2025", Parliament's day.
  *
  * Condition 4 is not here: `pnpm corpus:ohne-begutachtung -- XXVIII`.
  * One request at a time; everything raw is cached, so a rerun is free.
@@ -49,8 +64,11 @@ import { decodeHtml } from '../../server/utils/upstream/decodeHtml'
 import { upstreamBytes } from '../../server/utils/upstream/fetch'
 import { fristClassOf } from '../../app/utils/deadlines'
 import { spanInDays } from '../../shared/utils/format'
+import { fristStartOf } from '../../shared/utils/fristStart'
 import { tabledBeforeFristEnd } from '../../app/utils/outcomes'
+import { dedupeMeRows, joinRisToMe, toMeListRows } from '../../server/utils/ris/risJoin'
 import { cachedJson, cachedText } from '../lib/diskCache'
+import { fetchRisBegutCorpus, type RisCorpus } from '../lib/corpus'
 import { PARLIAMENT as BASE, getJson, scriptUserAgent } from '../lib/http'
 import { argPair } from '../lib/args'
 
@@ -103,6 +121,13 @@ const vorlagen = ((await filterList(101, 'list101-rv.json', { GP_CODE: [gp], ITY
   .map(mapVorlageRow)
 console.error(`${gp}: ${drafts.length} Entwürfe, ${vorlagen.length} Regierungsvorlagen`)
 
+/* The RIS record of each draft, through the SHIPPED join, so the start
+ * counted here is the one the site pairs with the draft. Ascending is the
+ * order of the site's own corpus; the join is stable, so the order matters
+ * only for ties. */
+const corpus = await cachedJson<RisCorpus>(join(outDir, 'ris-begut.json'), () => fetchRisBegutCorpus(SCRIPT, 'Ascending'))
+const joinByInr = new Map(joinRisToMe(dedupeMeRows(toMeListRows(drafts)), corpus.records).map((row) => [row.inr, row]))
+
 // --- conditions 2 and 3: per draft ------------------------------------------
 const rvToDrafts = new Map<string, DraftSummary[]>()
 const draftRows: Record<string, unknown>[] = []
@@ -123,16 +148,30 @@ for (const d of drafts) {
     const key = `${l.gp}/${l.inr}`
     rvToDrafts.set(key, [...(rvToDrafts.get(key) ?? []), d])
   }
+  const joined = joinByInr.get(d.inr)
+  const ris = joined?.risId ? joined.candidates.find((c) => c.risId === joined.risId) ?? null : null
+  const risBeginn = ris?.beginn ?? ''
+  const arrivedAt = d.arrivedAt || ''
+  // The one rule (`shared/utils/fristStart.ts`); `?? ''` keeps the row's
+  // empty cell as it was.
+  const fristStart = fristStartOf(arrivedAt, risBeginn) ?? ''
   draftRows.push({
     citation: d.citation,
     inr: d.inr,
     ministryCode: d.ministryCode,
     ministryName: d.ministryName,
     title: d.title,
-    arrivedAt: d.arrivedAt || '',
+    arrivedAt,
     deadline: d.deadline ?? '',
-    fristDays: spanInDays(d.arrivedAt, d.deadline) ?? '',
-    fristClass: fristClassOf(d.arrivedAt, d.deadline) ?? '',
+    risBeginn,
+    risJoin: joined?.status ?? '',
+    risEnde: ris?.ende ?? '',
+    risEndeOffsetDays: ris?.endOffset ?? '',
+    fristStart,
+    fristStartSource: risBeginn ? 'ris' : 'parlament',
+    fristDays: spanInDays(fristStart, d.deadline) ?? '',
+    fristDaysByArrival: spanInDays(d.arrivedAt, d.deadline) ?? '',
+    fristClass: fristClassOf(fristStart, d.deadline) ?? '',
     rvCount: rvLinks.length,
     lastRv: last ? `${last.label} ${last.gp}` : '',
     rvDate: last?.date ?? '',
@@ -264,5 +303,7 @@ await writeFile(join(outDir, 'candidates.md'), md.join('\n'))
  * wrote its files: the cache never expires, and a rerun days later would
  * otherwise date old lists with its own day. */
 const listsReadAt = new Date(Math.min((await stat(join(outDir, 'list81.json'))).mtimeMs, (await stat(join(outDir, 'list101-rv.json'))).mtimeMs))
-await writeFile(join(outDir, 'meta.json'), JSON.stringify({ gp, readAt: listsReadAt.toISOString(), writtenAt: new Date().toISOString(), drafts: drafts.length, vorlagen: vorlagen.length }, null, 2))
+/* The same for the RIS corpus, read on its own day. */
+const risReadAt = new Date((await stat(join(outDir, 'ris-begut.json'))).mtimeMs)
+await writeFile(join(outDir, 'meta.json'), JSON.stringify({ gp, readAt: listsReadAt.toISOString(), risReadAt: risReadAt.toISOString(), writtenAt: new Date().toISOString(), drafts: drafts.length, vorlagen: vorlagen.length }, null, 2))
 console.error(`geschrieben: ${outDir}/{drafts.csv,vorlagen.csv,candidates.md}`)

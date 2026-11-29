@@ -1,0 +1,600 @@
+{
+ "gp": "XXVIII",
+ "readOn": "2026-11-28",
+ "yardstick": "Entschließung 200/E XXV. GP, 16.05.2017, Punkt 2e",
+ "reading": {
+  "passages": 165,
+  "vorlagenWithPassages": 45,
+  "draftDocuments": 136,
+  "sampleVorlagen": 11,
+  "sampleSentences": 934,
+  "sweepSentences": 297,
+  "movedBySweep": 1
+ },
+ "rows": [
+  {
+   "citation": "623 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "573 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "737 d.B. XXVIII",
+   "class": 4,
+   "note": "¶194 „trägt Rückmeldungen der Vollzugsbehörden Rechnung\" already stood in the draft."
+  },
+  {
+   "citation": "212 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "203 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "248 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "624 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶85 BT",
+    "¶115 BT",
+    "¶127 BT"
+   ],
+   "quote": "Einer Anregung des OGH im Begutachtungsverfahren folgend, soll im Sinne der Rechtssicherheit ausdrücklich im Gesetzestext festgehalten werden, dass der Organbegriff im Sinn des § 3 Z 6 OTPG zu verstehen ist (s. dazu im Detail unten die Erläuterungen zu § 110a Abs. 1 StGB)."
+  },
+  {
+   "citation": "626 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "721 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "252 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "210 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "228 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "594 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "592 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "720 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "254 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "269 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "657 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "621 d.B. XXVIII",
+   "class": 2,
+   "begutachtungNamed": false,
+   "paragraphs": [
+    "¶481 BT"
+   ],
+   "quote": "Durch diese Bestimmung wird eine auf Wunsch der Bundesverwaltungsgerichts eine Berichtspflicht der FMA an das Bundesverwaltungsgericht etabliert, um im Zusammenhang mit Verständigungen der Staatsanwaltschaft an die FMA gemäß den §§ 99e1 bis 99e3 auch einen Informationsfluss zwischen FMA und der ordentlichen Gerichtsbarkeit betreffend beim Bundesverwaltungsgericht bereits anhängige Beschwerdeverfahren zu gewährleisten.",
+   "note": "Names the wish and who voiced it, not the Begutachtung. The passage (and § 99e5) does not stand in the draft's Erläuterungen."
+  },
+  {
+   "citation": "209 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "211 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "255 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "590 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "625 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶64 BT"
+   ],
+   "otherPassages": [
+    "¶4 AT",
+    "¶6 AT",
+    "¶53 BT",
+    "¶133 BT"
+   ],
+   "quote": "[Die Zuständigkeit für Entscheidungen nach § 4 StVG] vor Strafantritt soll hingegen – Stellungnahmen des Obersten Gerichtshofs und der Generalprokuratur im Begutachtungsverfahren 122/ME, 28. GP aufgreifend – weiterhin beim erkennenden Gericht verbleiben (§ 7 Abs. 1 StVG).",
+   "note": "The one new passage (¶64) takes up statements made in the Begutachtung of 122/ME XXVIII, the draft consulted in parallel (624 d.B.); its own draft is 121/ME. ¶4, ¶6, ¶53 and ¶133 already stood in the draft and refer to the Begutachtung of 166/ME XXVI (2019)."
+  },
+  {
+   "citation": "622 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "723 d.B. XXVIII",
+   "class": 4,
+   "note": "¶504 „langjährigen Forderung des Rechnungshofes … Rechnung getragen\" refers to audit reports."
+  },
+  {
+   "citation": "253 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "250 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "249 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "620 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "498 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "502 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "366 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "301 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "305 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "396 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "136 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶17 BT",
+    "¶37 BT",
+    "¶97 BT"
+   ],
+   "quote": "Anregungen aus dem Begutachtungsverfahren folgend soll das Ermittlungsverbot für personenbezogene Daten, für die gemäß § 157 Abs. 1 Z 2 bis 4 StPO ein Recht auf Aussageverweigerung besteht, auf Daten, die gemäß § 155 Abs. 1 Z 1 StPO der geistlichen Amtsverschwiegenheit unterliegen, erstreckt werden."
+  },
+  {
+   "citation": "89 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "186 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "129 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶1180 BT",
+    "¶1182 BT",
+    "¶1226 BT"
+   ],
+   "otherPassages": [
+    "¶6 AT",
+    "¶1177 BT"
+   ],
+   "quote": "Anregungen im Begutachtungsverfahren, u.a. des Obersten Gerichtshofs (8/SN-18/ME, 28. GP), aufgreifend soll dem Paradigmenwechsel hin zur Informationsfreiheit dadurch stärker Rechnung getragen werden, dass die Verletzung einer Pflicht zur Geheimhaltung nur dann strafbar ist, wenn ein öffentliches oder ein überwiegendes berechtigtes privates Interesse konkret gefährdet wird (vgl. auch § 353b des deutschen StGB).",
+   "note": "Allgemeiner Teil ¶6 says only that the results of the Begutachtungsverfahren were worked in; it names no suggestion and does not point to the Besonderer Teil. ¶1177 names a change against the Ministerialentwurf without a suggestion."
+  },
+  {
+   "citation": "445 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "527 d.B. XXVIII",
+   "class": 4,
+   "note": "„Über Vorschlag des Österreichischen Rechtsanwaltskammertags …\" (7 passages) and ¶157 „Einer Anregung aus der gerichtlichen Praxis folgend\" already stood in the draft."
+  },
+  {
+   "citation": "473 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "526 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "384 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "298 d.B. XXVIII",
+   "class": 4,
+   "note": "Cites an expert „Stellungnahme zu der Frage des Kopftuchtragens …\" four times in passages new against the draft (¶21, 24, 25, 47), as a source; it is not said to be a statement in the Begutachtung and no suggestion is said to be followed. Borderline 3/4."
+  },
+  {
+   "citation": "130 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "187 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "503 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "525 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "403 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶95 BT",
+    "¶107 BT"
+   ],
+   "otherPassages": [
+    "¶75 BT",
+    "¶87 BT",
+    "¶97 BT",
+    "¶98 BT"
+   ],
+   "quote": "Diese Ergänzung folgt der Anregung der Kommunikationsbehörde Austria und diverser Interessenvertretungen im Begutachtungsverfahren, eine Übergangsfrist für die Implementierungsmaßnahmen vorzusehen.",
+   "note": "Also says which suggestions were not followed (¶87, ¶95, ¶97)."
+  },
+  {
+   "citation": "404 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "397 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "313 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "96 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "80 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶115 BT",
+    "¶204 BT",
+    "¶240 BT",
+    "¶255 BT",
+    "¶262 BT",
+    "¶263 BT"
+   ],
+   "quote": "Im Begutachtungsverfahren wurde u.a. der Wunsch geäußert, dass dem Gericht aus Gründen der Ressourcenschonung auch die Möglichkeit gegeben werden soll, die Befassung des EuGH abzulehnen. Diesem Wunsch soll dadurch nachgekommen werden, dass das Gericht die Befassung lediglich mit Verfügung ablehnen können soll, wenn nach Ansicht des Gerichts ein Vorabentscheidugnsersuchen nicht geboten ist."
+  },
+  {
+   "citation": "127 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "447 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "523 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "530 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "449 d.B. XXVIII",
+   "class": 4,
+   "note": "All 13 hits are the vocabulary of the approval procedure the law regulates."
+  },
+  {
+   "citation": "504 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "497 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "367 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "297 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "312 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "131 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "135 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶23 BT"
+   ],
+   "otherPassages": [
+    "¶24 BT"
+   ],
+   "quote": "Da anders als bei § 120a StGB und § 207a StGB nicht klar aus dem Kontext ersichtlich, soll – Stellungnahmen im Begutachtungsverfahren 11/ME, 28. GP aufgreifend – ausdrücklich darauf abgestellt werden, dass es sich um Bildaufnahmen menschlicher Genitalien handeln muss."
+  },
+  {
+   "citation": "476 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "474 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "688 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "368 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "300 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "302 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "128 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "134 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "90 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "531 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "524 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "406 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "410 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶41 BT"
+   ],
+   "quote": "Im Begutachtungsverfahren wurde jedoch die Auffassung geäußert, dass das verfassungsrechtliche Legalitätsprinzip (Art. 18 Abs. 1 und 2 B-VG) eine Umsetzung ins österreichische Recht verlangt. Um jeden Zweifel auszuschließen, soll – einer Anregung folgend – mit § 8 Abs. 3 Z 1 eine entsprechende Verordnungsermächtigung geschaffen werden."
+  },
+  {
+   "citation": "411 und Zu 411 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "132 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "69 und Zu 69 d.B. XXVIII",
+   "class": 4,
+   "note": "¶1775 „der Einschätzung des Rechnungshofs folgend\" is new against 15/ME and 16/ME, but names no Begutachtung, and the Vorlage holds far more than the two drafts."
+  },
+  {
+   "citation": "475 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "446 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "518 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "539 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "448 d.B. XXVIII",
+   "class": 3,
+   "paragraphs": [
+    "¶147 AT",
+    "¶277 AT",
+    "¶281 AT"
+   ],
+   "quote": "Im Rahmen des Begutachtungsverfahrens hat die Datenschutzbehörde eine Stellungnahme zum gegenständlichen Gesetzentwurf für die Datenübermittlung abgegeben. Die Empfehlungen der Datenschutzbehörde wurden berücksichtigt und der Gesetzentwurf entsprechend angepasst.",
+   "note": "BORDERLINE 1/3. In the Allgemeiner Teil (data protection impact assessment), twice: the Datenschutzbehörde's recommendations „wurden berücksichtigt und der Gesetzentwurf entsprechend angepasst\". Whose suggestions is said, what they were or what changed is not."
+  },
+  {
+   "citation": "308 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "294 d.B. XXVIII",
+   "class": 2,
+   "begutachtungNamed": false,
+   "paragraphs": [
+    "¶94 BT"
+   ],
+   "quote": "Erstens soll auf Anregung der Kammer der Steuerberater und Wirtschaftsprüfer anstelle des zwingenden Ansatzes der fiktiven Anschaffungskosten ein Wahlrecht treten.",
+   "note": "Names the suggestion and who made it, not the Begutachtung. The passage does not stand in the Erläuterungen of 61/ME."
+  },
+  {
+   "citation": "532 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "443 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "444 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "292 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "279 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "296 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "412 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "650 d.B. XXVIII",
+   "class": 4,
+   "note": "¶5 „mehr als 300 Rückmeldungen\" came from an initiative before the draft, not from the Begutachtung."
+  },
+  {
+   "citation": "649 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "712 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "648 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "719 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "717 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "711 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "715 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶39 BT",
+    "¶40 BT"
+   ],
+   "quote": "Für Statistiken und Berichte, die national und international zu erstellen sind, wurde in der Begutachtung angeregt, dass ein Inkrafttreten mit Jahresbeginn sinnvoll erscheint."
+  },
+  {
+   "citation": "738 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "730 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "731 d.B. XXVIII",
+   "class": 2,
+   "paragraphs": [
+    "¶211 BT"
+   ],
+   "quote": "Anregungen im Begutachtungsverfahren folgend soll in Abs. 2a die Dauer der Erneuerung der Sicherheitsüberprüfung (§ 55 Abs. 3 Z 3 SPG) in Angleichung an § 91b Abs. 1a SPG auf fünf Jahre angehoben werden."
+  },
+  {
+   "citation": "734 d.B. XXVIII",
+   "class": 4,
+   "note": "¶102 cites a Stellungnahme of 10.04.2026, older than the draft; the passage already stood in the draft."
+  },
+  {
+   "citation": "716 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "722 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "725 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "726 d.B. XXVIII",
+   "class": 4,
+   "note": "¶69 „einem Vorschlag der Ombudsstelle für Studierende entsprochen\" already stood in the draft."
+  },
+  {
+   "citation": "736 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "732 d.B. XXVIII",
+   "class": 3,
+   "paragraphs": [
+    "¶5 AT",
+    "¶6 AT"
+   ],
+   "quote": "Im Einzelnen sieht der unter Berücksichtigung der Ergebnisse des Begutachtungsverfahrens überarbeitete Entwurf Folgendes vor:"
+  },
+  {
+   "citation": "733 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "740 d.B. XXVIII",
+   "class": 4
+  },
+  {
+   "citation": "724 d.B. XXVIII",
+   "class": 4
+  }
+ ]
+}

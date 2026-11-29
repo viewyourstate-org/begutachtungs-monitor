@@ -5,7 +5,7 @@
  * shown whole: the same sums the day files hold, per day and per referring
  * host, and nothing the files do not hold.
  *
- * Plain tables in the unfilled frame — figures to consult, not an
+ * Plain tables in the grey frame — figures to consult, not an
  * instrument (box grammar).
  *
  * EVERY DAY SINCE COUNTING BEGAN, in every section (14.11.2026); until
@@ -54,6 +54,8 @@ const KLASSE_NAME: Record<string, string> = {
   datenlage: 'Datenlage',
   // Counted since 19.11.2026, the day the page was made.
   genauigkeit: 'Genauigkeit',
+  // Counted since 28.11.2026, the day the page was made.
+  zahlen: 'Begutachtung in Zahlen',
   // A page of its own since 16.11.2026; before, a section of the Impressum.
   quellen: 'Quellen & Lizenzen',
   // Counted since 17.11.2026; before, `/suche` redirected and was not counted.

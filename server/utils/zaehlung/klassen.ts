@@ -55,6 +55,9 @@ export const KLASSEN = [
   // How the monitor's comparisons are checked and how often they hold,
   // `/genauigkeit` (19.11.2026). Before, its figures stood on /datenlage.
   'genauigkeit',
+  // „Begutachtung in Zahlen“, the conditions for taking part counted for
+  // the period, `/zahlen` (28.11.2026).
+  'zahlen',
   // The register of sources and licences, a page of its own since
   // 16.11.2026; before, a section of `/impressum`.
   'quellen',
@@ -90,6 +93,7 @@ const FIXED: Record<string, Klasse> = {
   [euWegePath()]: 'eu-wege',
   '/datenlage': 'datenlage',
   '/genauigkeit': 'genauigkeit',
+  '/zahlen': 'zahlen',
   '/quellen': 'quellen',
   '/suche': 'suche',
   '/ueber': 'ueber',

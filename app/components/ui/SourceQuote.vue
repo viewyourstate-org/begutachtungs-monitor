@@ -12,15 +12,21 @@
  * right-aligned source under a wrapping quote stood alone anyway. Quote and
  * source stay a <blockquote> and a <figcaption>, only set inline; the source
  * never breaks from its dash.
+ *
+ * `href` (28.11.2026, `/zahlen`): a yardstick quoted from a law or a
+ * resolution links its source, so a reader can read it there; the source
+ * then leaves the site, with `ExternalLink`'s warning, in the line's muted
+ * ink (`link-muted`, metadata).
  */
 defineProps<{
   text: string
   source: string
+  href?: string
 }>()
 </script>
 
 <template>
   <figure class="mt-3 text-sm text-ink-secondary">
-    <blockquote class="inline">„{{ text }}“</blockquote>{{ ' ' }}<figcaption class="inline whitespace-nowrap text-xs text-ink-muted">– {{ source }}</figcaption>
+    <blockquote class="inline">„{{ text }}“</blockquote>{{ ' ' }}<figcaption class="inline whitespace-nowrap text-xs text-ink-muted">– <ExternalLink v-if="href" :href="href" class="link-muted">{{ source }}</ExternalLink><template v-else>{{ source }}</template></figcaption>
   </figure>
 </template>

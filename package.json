@@ -47,6 +47,7 @@
     "corpus:rv-genannt": "vite-node -c vitest.config.ts scripts/corpus/rvGenannt.ts --",
     "corpus:bedingungen": "vite-node -c vitest.config.ts scripts/corpus/bedingungen.ts --",
     "corpus:bedingungen-ministerium": "vite-node scripts/corpus/bedingungenProMinisterium.ts --",
+    "corpus:bedingungen-record": "vite-node scripts/corpus/bedingungenRecord.ts --",
     "corpus:frist-praxis": "vite-node -c vitest.config.ts scripts/corpus/fristPraxis.ts --",
     "corpus:inner-elision": "vite-node scripts/corpus/innerElision.ts --",
     "corpus:absatz-marker": "vite-node scripts/corpus/absatzMarker.ts --",

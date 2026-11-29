@@ -23,6 +23,13 @@
  * The header dates are the days the inputs were read (the files' mtimes in
  * the cache, which never expires), not the day of the run.
  *
+ * Besides the printout it writes `<cacheDir>/<GP>-totals.json` (28.11.2026):
+ * the five counts of the classification with both read dates, `{ gp,
+ * listsReadOn, bgblReadOn, total, consulted, none, committee, exempt,
+ * unknown }` — every `consulted` route in one count, every `unknown` reason
+ * in another. `bedingungenRecord.ts` reads it into `shared/data/bedingungen.json`,
+ * so the page's figure is the one this script printed, not a copy by hand.
+ *
  * ONE DIFFERENCE FROM THE ENDPOINT, on purpose: the chain's Kundmachung of a
  * Vorlage (the `bgbl` signal) needs the Vorlage's own record and RIS, i.e.
  * the whole station map; the script reads the Vorlage links only and the
@@ -35,7 +42,7 @@
  * consulted / exempt / skipped for laws both know, and the laws only one of
  * them knows.
  */
-import { readFile, mkdir, stat } from 'node:fs/promises'
+import { readFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import type { CommitteeConsultation, DraftSummary } from '../../shared/types'
@@ -224,6 +231,22 @@ for (const c of classified) totals.set(label(c.class), (totals.get(label(c.class
 const readOn = async (file: string) => todayIso((await stat(file)).mtime)
 const listsReadOn = await readOn(join(cacheDir, gp, 'list81.json'))
 const bgblReadOn = await readOn(join(cacheDir, `bgbl-${years[years.length - 1]}-v2.json`))
+const kindCount = (kind: ClassifiedLaw['class']['kind']) => classified.filter((c) => c.class.kind === kind).length
+const lawTotals = {
+  gp,
+  listsReadOn,
+  bgblReadOn,
+  total: classified.length,
+  consulted: kindCount('consulted'),
+  none: kindCount('none'),
+  committee: kindCount('committee'),
+  exempt: kindCount('exempt'),
+  unknown: kindCount('unknown'),
+}
+if (lawTotals.consulted + lawTotals.none + lawTotals.committee + lawTotals.exempt + lawTotals.unknown !== lawTotals.total) {
+  throw new Error(`GP ${gp}: die Klassen ergeben nicht die ${lawTotals.total} Gesetze – eine neue Klasse braucht einen Platz in ${gp}-totals.json`)
+}
+await writeFile(join(cacheDir, `${gp}-totals.json`), `${JSON.stringify(lawTotals, null, 1)}\n`)
 say(`GP ${gp} — Bundesgesetze laut RIS (Jahrgänge ${years.join(', ')}), Parlamentslisten gelesen ${listsReadOn}, Bundesgesetzblatt (RIS) gelesen ${bgblReadOn}`)
 say(`  Eingaben: ${records.length} BGBl-Datensätze, ${drafts.length} + ${draftsBefore.length} Ministerialentwürfe (${gp}${prev ? ` + ${prev}` : ''}, ${unread} nicht lesbar), ${vorlagen.length} Regierungsvorlagen, ${antraege.length} Anträge, ${buaRows.length} Ausschussanträge (${ausschussantraege.length} von einem Gesetz getragen, ${ausschussantraege.filter((a) => a.related === undefined).length} nicht lesbar)`)
 const typs = new Map<string, number>()
