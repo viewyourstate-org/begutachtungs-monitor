@@ -563,11 +563,13 @@ const BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
               <span :class="MINISTRY_NAME" class="text-base font-medium text-ink group-hover:underline group-hover:decoration-2">{{ m.name }}</span>
               <span v-for="f in shareFigures(m)" :key="f.key" class="block">
                 <span class="sr-only">{{ f.label }} </span>
-                <!-- On one line: Vue drops the space between two elements across a line break. -->
-                <span v-if="f.share" :class="SHARE_LINE"><span class="text-ink-muted">{{ f.share.count }}</span> <span class="font-medium text-ink">{{ f.share.percent }}</span></span>
-                <span v-if="f.share && f.rest" class="sr-only">; {{ f.rest }}</span>
+                <template v-if="f.share">
+                  <!-- On one line: Vue drops the space between two elements across a line break. -->
+                  <span :class="SHARE_LINE"><span class="text-ink-muted">{{ f.share.count }}</span> <span class="font-medium text-ink">{{ f.share.percent }}</span></span>
+                  <span v-if="f.rest" class="sr-only">; {{ f.rest }}</span>
+                  <StackBar class="mt-1" :segments="f.segments" thin />
+                </template>
                 <span v-else class="text-ink-muted">{{ MINISTRY_NOTHING_DE[f.key] }}</span>
-                <StackBar v-if="f.share" class="mt-1" :segments="f.segments" thin />
               </span>
             </NuxtLink>
           </li>
