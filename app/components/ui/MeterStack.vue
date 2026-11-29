@@ -43,6 +43,9 @@ export interface StackRow extends MeterRow {
  * hidden from screen readers; each row prints its label, count and share,
  * and its swatch says which segment is its own.
  */
+/* In `<script setup>`, so the template's name is one the setup declares (tests/templateImports.test.ts). */
+const TONE = STACK_TONE
+
 withDefaults(defineProps<{
   rows: StackRow[]
   /**
@@ -71,7 +74,7 @@ withDefaults(defineProps<{
         :class="r.apart ? 'mt-4! border-t border-hairline pt-3' : ''"
       >
         <!-- A short piece of the bar, not a square: at 12 px a dashed outline reads as a solid one. On the first line of the label, wherever it wraps. -->
-        <span class="mt-1 h-3 w-6 shrink-0 self-start rounded-[2px]" :class="STACK_TONE[r.tone]" aria-hidden="true" />
+        <span class="mt-1 h-3 w-6 shrink-0 self-start rounded-[2px]" :class="TONE[r.tone]" aria-hidden="true" />
         <div class="flex min-w-0 flex-1 flex-wrap items-baseline">
           <TermNote v-if="r.term" :term="r.term" class="text-ink">{{ r.label }}</TermNote>
           <span v-else class="text-ink">{{ r.label }}</span>

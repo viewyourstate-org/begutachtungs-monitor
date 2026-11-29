@@ -46,6 +46,9 @@ const props = withDefaults(defineProps<{
   thin?: boolean
 }>(), { thin: false })
 
+/* In `<script setup>`, so the template's name is one the setup declares (tests/templateImports.test.ts). */
+const TONE = STACK_TONE
+
 const shown = computed(() => props.segments.filter((s) => s.part > 0))
 </script>
 
@@ -55,7 +58,7 @@ const shown = computed(() => props.segments.filter((s) => s.part > 0))
       v-for="s in shown"
       :key="s.key"
       class="first:rounded-l-full last:rounded-r-full"
-      :class="STACK_TONE[s.tone]"
+      :class="TONE[s.tone]"
       :style="{ flexGrow: s.part, flexBasis: 0, minWidth: '4px' }"
     />
   </div>
