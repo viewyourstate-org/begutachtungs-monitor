@@ -10,16 +10,28 @@
  * the authorities, a different question for a different reader, and the
  * place `/zahlen` and `/wege` link as „Rechtslage".
  *
- * EVERY SENTENCE IS READ AT ITS SOURCE, in the RIS on 29.11.2026, and
- * quotes stand in the provision's own words. Descriptive, as the Datenlage
- * is: the Länder in the alphabet's order, no grade. What a text does not
- * say („nicht geregelt") means the provision named under „Grundlage" is
- * silent, not that no other text exists: where a rule outside the
- * constitution was searched and not found, the entry says so. What follows
- * in law from a missing Begutachtung is quoted, never interpreted
- * (`docs/decisions/framing.md`; the Konsultationsmechanismus' consequence is
- * a cost, and whether a Vorlage before the end of its four weeks breaches it
- * is a question for the Verfassungsdienst, not for this page).
+ * EVERY SENTENCE IS READ AT ITS SOURCE, on 29.11.2026, in the RIS, for the
+ * circulars the RIS does not hold at the Bundeskanzleramt, and for the
+ * practice of the Bund in Parliament's Fachinfo; quotes stand in the text's
+ * own words. Descriptive, as the Datenlage is: the Länder in the alphabet's
+ * order, no grade. What a text does not say („nicht geregelt") means the
+ * provision named under „Grundlage" is silent, not that no other text
+ * exists: where a rule outside the constitution was searched and not found,
+ * the entry says so. What follows in law from a missing Begutachtung is
+ * quoted, never interpreted (`docs/decisions/framing.md`; whether a Vorlage
+ * before the end of the Konsultationsmechanismus' four weeks breaches it is
+ * a question for the Verfassungsdienst, not for this page).
+ *
+ * READ TWICE ON THAT DAY. The first reading said „Weder die Verfassung noch
+ * ein Gesetz" and „Kein Text regelt es", and that a search in Wien and in
+ * Salzburg found nothing. The second searched the whole federal and Land
+ * law in the RIS (full text, „Begutachtungsverfahren", „Begutachtungsrecht",
+ * Gesetzentwürfe and Gesetzesentwürfe with Begutachtung, Stellungnahme or
+ * Einbringung) and found what narrows each of them: § 7
+ * Verhältnismäßigkeitsprüfungs-Gesetz, the rights of chambers and other
+ * bodies „vor ihrer Einbringung", Pkt 2.1.9 of the 1999 circular, § 31 of
+ * two Landesgesetze, Art. 38 Abs. 2 K-LVG for Kärnten's Verordnungen. A
+ * claim of absence on this page is a claim about that search.
  *
  * Copy in German, out of the page's logic, so a second language can replace
  * it in one place.
@@ -58,14 +70,36 @@ const KONSULTATION: LawText = {
   label: 'Art. 1 Abs. 4 Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999',
   href: ris('Bundesnormen', '10001558', 'Artikel', '1'),
 }
+const KONSULTATION_COST: LawText = {
+  label: 'Art. 4 Abs. 2 und 5 Vereinbarung über einen Konsultationsmechanismus',
+  href: ris('Bundesnormen', '10001558', 'Artikel', '4'),
+}
+const DURCHFUEHRUNG: LawText = {
+  label: 'Durchführungsrundschreiben zum Konsultationsmechanismus, 1999, GZ 603.767/1-V/1/99',
+  href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:4df864d7-29ec-4656-89e5-3110cfb9a0e7/rs_1999.pdf',
+}
+/** Parliament's own account of the practice, the source where no provision says it. */
+const FACHINFO: LawText = {
+  label: 'Fachdossier des Parlaments „Wie funktionieren Begutachtungsverfahren zu Gesetzentwürfen?“, Stand 03.02.2026',
+  href: 'https://www.parlament.gv.at/fachinfos/rlw/Wie-funktionieren-Begutachtungsverfahren-zu-Gesetzentwuerfen',
+}
+const WFA_GV: LawText = { label: BEDINGUNGEN_MASSSTAB.frist.source, href: BEDINGUNGEN_MASSSTAB.frist.href }
+const AKG: LawText = { label: '§ 93 Abs. 2 Arbeiterkammergesetz 1992', href: ris('Bundesnormen', '10008787', 'Paragraf', '93') }
+const WKG: LawText = { label: '§ 10 Abs. 1 Wirtschaftskammergesetz 1998', href: ris('Bundesnormen', '10007962', 'Paragraf', '10') }
+const AERZTEG: LawText = { label: '§ 66c Ärztegesetz 1998', href: ris('Bundesnormen', '10011138', 'Paragraf', '66c') }
+const TAERZTEKG: LawText = { label: '§ 3 Tierärztekammergesetz', href: ris('Bundesnormen', '20007942', 'Paragraf', '3') }
+const HSG: LawText = { label: '§ 4 Abs. 3 Hochschülerinnen- und Hochschülerschaftsgesetz 2014', href: ris('Bundesnormen', '20008892', 'Paragraf', '4') }
+const VPG: LawText = { label: '§ 7 Verhältnismäßigkeitsprüfungs-Gesetz (mit §§ 2 und 4)', href: ris('Bundesnormen', '20011518', 'Paragraf', '7') }
+const bvg = (n: string, abs: string): LawText => ({ label: `Art. ${n} Abs. ${abs} B-VG`, href: ris('Bundesnormen', '10000138', 'Artikel', n) })
 
 /**
- * The circulars and agreements read on 29.11.2026 for when a Regierungsvorlage
- * may be tabled; none of them says. The same list `/zahlen`'s „Maßstab:
- * Keiner" names (`CHECK_DE.vorlage`, `shared/utils/bedingungen.ts`), so its
- * absence carries its proof here, with the links.
+ * The texts read on 29.11.2026 for when a Regierungsvorlage may be tabled.
+ * None says it in general; the 1999 circular and the rights of chambers and
+ * other bodies rule a part (`VORLAGE_RULES_DE`). `/zahlen`'s Maßstab for
+ * the question (`CHECK_DE.vorlage`, `shared/utils/bedingungen.ts`) links
+ * this list, so the absence carries its proof here, with the addresses.
  */
-export const RECHTSLAGE_CIRCULARS: readonly LawText[] = [
+export const RECHTSLAGE_VORLAGE_TEXTS: readonly LawText[] = [
   {
     label: 'Rundschreiben des Verfassungsdienstes vom 19.07.1971, GZ 53.567-2a/71',
     href: 'https://www.ris.bka.gv.at/Dokumente/Erlaesse/ERL_BKA_19710719_53567_2a_71/ERL_BKA_19710719_53567_2a_71.html',
@@ -83,14 +117,29 @@ export const RECHTSLAGE_CIRCULARS: readonly LawText[] = [
     href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:1d08cc8e-65fe-4780-a2ff-c9bf623ae481/rs_6072021.pdf',
   },
   KONSULTATION,
-  {
-    label: 'Durchführungsrundschreiben zum Konsultationsmechanismus, 1999, GZ 603.767/1-V/1/99',
-    href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:4df864d7-29ec-4656-89e5-3110cfb9a0e7/rs_1999.pdf',
-  },
+  DURCHFUEHRUNG,
+  WFA_GV,
+  AKG,
+  WKG,
+  AERZTEG,
+  TAERZTEKG,
+  HSG,
 ]
 
-/** One fact of the Bund's block: a label, our sentence or a quotation, and the text it stands on. */
-export interface BundFact {
+/**
+ * The legal position of the Bund in two sentences, here and as `/zahlen`'s
+ * Maßstab on the question whether there was a Begutachtung: no general duty,
+ * and what single laws ask. „Weder die Verfassung noch ein Gesetz" alone was
+ * wrong (29.11.2026): § 7 Verhältnismäßigkeitsprüfungs-Gesetz prescribes a
+ * public Begutachtung, and several laws give a body the right to one.
+ */
+export const BUND_DUTY_DE = 'Eine allgemeine Pflicht zur Begutachtung steht weder in der Verfassung noch in einem Gesetz. Einzelne Gesetze schreiben sie für bestimmte Vorhaben vor oder verlangen, Entwürfe bestimmten Stellen zu übermitteln.'
+
+/** What the texts read do say about when a Vorlage may be tabled; here and in the Maßstab of `CHECK_DE.vorlage`. Stated, never applied to a draft. */
+export const VORLAGE_RULES_DE = 'Den Arbeiter- und Wirtschaftskammern und einzelnen anderen Stellen sind Gesetzentwürfe vor der Einbringung mit ausreichender oder angemessener Frist zu übermitteln. Und verlangt ein Land, der Gemeindebund oder der Städtebund Verhandlungen über die Kosten, darf der Ministerratsvortrag laut Durchführungsrundschreiben nicht eingebracht werden, solange das Konsultationsgremium keine Empfehlung ausgesprochen hat.'
+
+/** One fact of a block that holds for the Bund, or for all Länder alike: a label, our sentence or a quotation, and the texts it stands on. */
+export interface LawFact {
   label: string
   text: string
   /** `text` is the source's own words. */
@@ -99,13 +148,20 @@ export interface BundFact {
 }
 
 export const RECHTSLAGE_BUND = {
-  summary: 'Weder die Verfassung noch ein Gesetz schreiben dem Bund eine Begutachtung vor. Die Ministerien senden ihre Entwürfe zur Begutachtung aus, weil Rundschreiben des Verfassungsdienstes im Bundeskanzleramt es so vorsehen; eine Verordnung regelt die Frist.',
+  summary: `${BUND_DUTY_DE} Dass die Ministerien ihre Entwürfe zur Begutachtung aussenden, ist laut Parlament eine „seit den 1960er-Jahren etablierte Praxis“. Rundschreiben des Verfassungsdienstes im Bundeskanzleramt setzen sie voraus; eine Verordnung regelt die Frist.`,
+  summarySources: [FACHINFO],
   facts: [
+    {
+      label: 'Wer Stellung nehmen kann',
+      text: 'Jede und jeder kann nun im Begutachtungsverfahren Stellungnahmen abgeben und Stellungnahmen anderer unterstützen.',
+      quoted: true,
+      sources: [FACHINFO],
+    },
     {
       label: 'Frist',
       text: BEDINGUNGEN_MASSSTAB.frist.text,
       quoted: true,
-      sources: [{ label: BEDINGUNGEN_MASSSTAB.frist.source, href: BEDINGUNGEN_MASSSTAB.frist.href }],
+      sources: [WFA_GV],
     },
     {
       label: 'Frist für Länder und Gemeinden',
@@ -113,18 +169,36 @@ export const RECHTSLAGE_BUND = {
       sources: [KONSULTATION],
     },
     {
-      label: 'Kammern',
-      text: 'Den Arbeiterkammern und den Wirtschaftskammern sind Entwürfe von Gesetzen und Verordnungen zur Stellungnahme zu übermitteln, im Bund wie in den Ländern.',
-      sources: [
-        { label: '§ 93 Abs. 2 Arbeiterkammergesetz 1992', href: ris('Bundesnormen', '10008787', 'Paragraf', '93') },
-        { label: '§ 10 Abs. 1 Wirtschaftskammergesetz 1998', href: ris('Bundesnormen', '10007962', 'Paragraf', '10') },
-      ],
+      label: 'Mitwirkung der Länder',
+      text: 'Bei Gesetzen über das öffentliche Auftragswesen, die Informationsfreiheit und das Verfahren der Verwaltungsgerichte hat der Bund den Ländern Gelegenheit zu geben, „an der Vorbereitung“ mitzuwirken. Über Vorhaben im Dienstrecht haben Bund und Länder einander zu informieren.',
+      sources: [bvg('14b', '4'), bvg('22a', '4'), bvg('136', '2'), bvg('21', '4')],
     },
-  ] satisfies BundFact[],
-  /** When the Regierungsvorlage may be tabled: no text says; `RECHTSLAGE_CIRCULARS` were read. */
+    {
+      label: 'Kammern',
+      text: 'Gesetzentwürfe sind den Arbeiterkammern und den Wirtschaftskammern „vor ihrer Einbringung“ zu übermitteln, mit ausreichender oder angemessener Frist; ebenso Verordnungsentwürfe, die ihre Aufgaben oder Interessen berühren.',
+      sources: [AKG, WKG],
+    },
+    {
+      label: 'Andere Stellen',
+      text: 'Weitere Gesetze verlangen, Entwürfe bestimmten Stellen mit angemessener Frist zu übermitteln, wenn sie deren Interessen oder Angelegenheiten berühren, darunter der Ärztekammer, der Tierärztekammer und der Österreichischen Hochschülerinnen- und Hochschülerschaft.',
+      sources: [AERZTEG, TAERZTEKG, HSG],
+    },
+    {
+      label: 'Reglementierte Berufe',
+      text: 'Entwürfe der Ministerien, die den Zugang zu einem reglementierten Beruf oder seine Ausübung beschränken, sind, von Ausnahmen abgesehen, „vor der Erlassung einem allgemeinen Begutachtungsverfahren zu unterziehen“ und „für jedermann zugänglich zu veröffentlichen“.',
+      sources: [VPG],
+    },
+    {
+      label: 'Wenn sie unterbleibt',
+      text: 'Wird Ländern und Gemeinden innerhalb ihrer Frist keine Gelegenheit zur Stellungnahme gegeben, „ist ein Ersatz der durch die Verwirklichung des Vorhabens zusätzlich verursachten finanziellen Ausgaben zu leisten“, über einer Bagatellgrenze. Bei der Mitwirkung der Länder nach Art. 14b und Art. 21 B-VG „kann ein Gesetzesbeschluss verfassungswidrig sein“, so das Parlament. In den übrigen hier genannten Bestimmungen ist es nicht geregelt.',
+      sources: [KONSULTATION_COST, FACHINFO],
+    },
+  ] satisfies LawFact[],
+  /** When the Regierungsvorlage may be tabled: no text says it in general; `RECHTSLAGE_VORLAGE_TEXTS` were read. */
   vorlage: {
     heading: 'Wann die Regierungsvorlage eingebracht werden darf',
-    text: 'Kein Text regelt es. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf. Gelesen wurden:',
+    text: `Keiner der gelesenen Texte regelt es allgemein. ${VORLAGE_RULES_DE}`,
+    read: 'Gelesen wurden:',
   },
 } as const
 
@@ -147,6 +221,24 @@ export const LAND_DUTY_DE: Record<LandDuty, string> = {
   byDecision: 'Wenn die Landesregierung es beschließt',
   notInConstitution: 'In der Landesverfassung nicht geregelt',
 }
+
+/**
+ * What binds every Land alike, beside its own law (29.11.2026): until then
+ * it stood under the Bund only, and a Land whose constitution names no
+ * Frist read as if none were set.
+ */
+export const RECHTSLAGE_LAENDER_ALL: readonly LawFact[] = [
+  {
+    label: 'Frist für Bund und Gemeinden',
+    text: 'Dem Bund, dem Gemeindebund und dem Städtebund sind Gesetzes- und Verordnungsentwürfe mit einer Frist von mindestens vier Wochen zu übermitteln, Gesetzesvorschläge einer Landesregierung mit mindestens einer Woche.',
+    sources: [{ ...KONSULTATION, label: KONSULTATION.label.replace('Abs. 4', 'Abs. 2 und 4') }],
+  },
+  {
+    label: 'Kammern',
+    text: 'Gesetzentwürfe sind den Arbeiterkammern und den Wirtschaftskammern „vor ihrer Einbringung“ zu übermitteln, mit ausreichender oder angemessener Frist.',
+    sources: [AKG, WKG],
+  },
+]
 
 /** The rows of a Land's block, in the order a reader follows a draft. */
 export const LAND_ROW_DE = {
@@ -177,13 +269,18 @@ export interface LandRechtslage {
 }
 
 /**
- * Per Land, read in the RIS on 29.11.2026 (the provisions under `basis`).
- * The memo `docs/research/wege-zu-einer-rechtsnorm.md` („Länder ·
- * Begutachtung", „Landesverordnungen") read them on 14.11.2026; the second
- * reading agrees, except Burgenland: its constitution says „sollen", the
- * Landesgesetz that carries it out says „hat … einzuräumen" — a duty,
- * with an exception for urgency — and lets the Vorlage reach the Landtag
- * only after the six weeks (§ 9 Abs. 1), the one text found that says when.
+ * Per Land, read in the RIS on 29.11.2026 (the provisions under `basis`;
+ * every mention of the Begutachtung in each constitution, and the Land's law
+ * searched for „Begutachtungsverfahren"). The memo
+ * `docs/research/wege-zu-einer-rechtsnorm.md` („Länder · Begutachtung",
+ * „Landesverordnungen") read them on 14.11.2026; corrected there since:
+ * Burgenland, whose constitution says „sollen" and the Landesgesetz that
+ * carries it out „hat … einzuräumen" — a duty, with an exception for
+ * urgency — and lets the Vorlage reach the Landtag only after the six weeks
+ * (§ 9 Abs. 1), the one text found that ties the Vorlage to the end of the
+ * Frist; Kärnten, whose Art. 38 Abs. 2 sends the Landesregierung's
+ * Verordnungen into a Begutachtung too; and Salzburg and Wien, where single
+ * laws ask for one although the constitution does not.
  */
 const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   bgld: {
@@ -207,13 +304,17 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
     duty: 'required',
     rows: {
       laws: 'jede Vorlage der Landesregierung, die einen Gesetzesvorschlag zum Gegenstand hat',
-      ordinances: NOT_IN_CONSTITUTION,
+      ordinances: 'Verordnungen der Landesregierung, außer ihrer Geschäftsordnung und vorläufigen gesetzesändernden Verordnungen',
       motions: 'wenn der zuständige Ausschuss es beschließt',
       who: 'jede Person',
       frist: 'mindestens vier Wochen',
+      vorlage: 'nach dem Begutachtungsverfahren („bevor sie an den Landtag gelangen“)',
       omission: '„kein Rechtsanspruch“; ohne Einfluss auf die Rechtmäßigkeit des Gesetzes',
     },
-    basis: [{ label: 'Art. 33 K-LVG', href: ris('LrK', '10000208', 'Artikel', '33') }],
+    basis: [
+      { label: 'Art. 33 K-LVG', href: ris('LrK', '10000208', 'Artikel', '33') },
+      { label: 'Art. 38 Abs. 2 K-LVG', href: ris('LrK', '10000208', 'Artikel', '38') },
+    ],
   },
   noe: {
     duty: 'required',
@@ -223,6 +324,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
       motions: NOT_IN_CONSTITUTION,
       who: '„Jedermann“, den Entwurf gegen Kostenersatz (Bürgerbegutachtung)',
       frist: NOT_IN_CONSTITUTION,
+      vorlage: 'nach dem Begutachtungsverfahren („bevor sie an den Landtag gelangen“)',
       omission: '„kein Rechtsanspruch“; ohne Einfluss auf das gültige Zustandekommen des Landtagsbeschlusses',
     },
     basis: [
@@ -247,9 +349,12 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   sbg: {
     duty: 'notInConstitution',
-    note: 'Die Geschäftsordnung des Landtags setzt sie voraus: „Gesetzentwürfe, die von der Landesregierung zur Begutachtung ausgesandt werden“, erhält jede Landtagspartei. Eine Pflicht außerhalb der Verfassung wurde nicht gefunden; ausgeschlossen ist sie damit nicht.',
+    note: 'Die Geschäftsordnung des Landtags setzt sie voraus: „Gesetzentwürfe, die von der Landesregierung zur Begutachtung ausgesandt werden“, erhält jede Landtagspartei. Eine Volltextsuche nach „Begutachtungsverfahren“ im Salzburger Landesrecht fand sonst Bestimmungen nur für einzelne Fälle, darunter: Entwürfe, die den Zugang zu einem Beruf oder seine Ausübung beschränken, sind im Begutachtungsverfahren zu veröffentlichen, und „jedermann“ ist Gelegenheit zur Stellungnahme zu geben. Eine allgemeine Pflicht fand sie nicht; ausgeschlossen ist sie damit nicht.',
     rows: {},
-    basis: [{ label: '§ 55 Abs. 7 Landtags-Geschäftsordnungsgesetz', href: ris('LrSbg', '10001124', 'Paragraf', '55') }],
+    basis: [
+      { label: '§ 55 Abs. 7 Landtags-Geschäftsordnungsgesetz', href: ris('LrSbg', '10001124', 'Paragraf', '55') },
+      { label: '§ 31 Salzburger Berufsqualifikationen-Anerkennungsgesetz', href: ris('LrSbg', '20001087', 'Paragraf', '31') },
+    ],
   },
   stmk: {
     duty: 'required',
@@ -259,7 +364,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
       motions: 'wenn der befasste Ausschuss es beschließt',
       who: 'jede Person',
       frist: '„soll nicht kürzer als vier Wochen sein“',
-      statements: '„sind zu veröffentlichen“, als einziges Land',
+      statements: '„sind zu veröffentlichen“',
       omission: 'ohne Einfluss auf die Rechtmäßigkeit',
     },
     basis: [{ label: 'Art. 68 L-VG 2010', href: ris('LrStmk', '20000229', 'Artikel', '68') }],
@@ -270,7 +375,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
       laws: 'jeder Gesetzentwurf der Landesregierung, außer die besondere Dringlichkeit lässt es nicht zu',
       ordinances: NOT_IN_CONSTITUTION,
       motions: NOT_IN_CONSTITUTION,
-      who: 'in der Landesordnung nicht geregelt; Gemeindeverbände und Kammern sind „jedenfalls … zu hören“',
+      who: 'in der Landesordnung nicht geregelt; „jedenfalls … zu hören“ sind Interessenvertretungen der Gemeinden und die Stadt Innsbruck, wenn der Entwurf Interessen von Gemeinden berührt, und die gesetzlichen beruflichen Vertretungen (Kammern), wenn er ihren Wirkungsbereich berührt',
       frist: NOT_IN_CONSTITUTION,
       omission: 'hindert das Zustandekommen des Gesetzes nicht',
     },
@@ -290,9 +395,14 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   w: {
     duty: 'notInConstitution',
-    note: 'Die Stadtverfassung schweigt dazu, und eine Volltextsuche im Wiener Landesrecht fand keine Bestimmung zum Begutachtungsverfahren bei Gesetzen. Ausgeschlossen ist eine solche damit nicht.',
+    note: 'Eine Volltextsuche nach „Begutachtungsverfahren“ im Wiener Landesrecht fand Bestimmungen nur für einzelne Fälle, darunter: Entwürfe, die den Zugang zu einem Beruf oder seine Ausübung beschränken, sind zu veröffentlichen, und „Jedermann“ kann mindestens eine Woche lang Stellung nehmen. Findet ein Begutachtungsverfahren statt, ist der Stadtrechnungshof einzubeziehen, und bei Fragen der Gleichbehandlung im Dienst der Gemeinde die Stellen dafür. Eine allgemeine Pflicht fand sie nicht; ausgeschlossen ist sie damit nicht.',
     rows: {},
-    basis: [{ label: 'Wiener Stadtverfassung', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000308' }],
+    basis: [
+      { label: 'Wiener Stadtverfassung', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000308' },
+      { label: '§ 31 Wiener Dienstleistungsgesetz', href: ris('LrW', '20000046', 'Paragraf', '31') },
+      { label: '§ 16 Stadtrechnungshofgesetz', href: ris('LrW', '20000684', 'Paragraf', '16') },
+      { label: '§ 26a Wiener Gleichbehandlungsgesetz', href: ris('LrW', '20000144', 'Paragraf', '26a') },
+    ],
   },
 }
 
@@ -314,7 +424,7 @@ export function laenderByDuty(): { duty: LandDuty; laender: LandRechtslage[] }[]
 /** What the page does not say, one sentence each. */
 export const RECHTSLAGE_NOT_COVERED: readonly string[] = [
   'Ob das Recht der EU eine Konsultation vorschreibt, ist hier nicht erhoben; was der Monitor von der Gesetzgebung der EU liest, steht unter EU-Recht.',
-  'Art. 14b Abs. 4 und Art. 21 Abs. 4 B-VG, die besondere Anhörungen zwischen Bund und Ländern regeln, sind nicht gelesen.',
-  'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Weitere Gesetze und Richtlinien der Landesregierungen sind nicht systematisch durchsucht.',
+  'Dass eine allgemeine Pflicht im Bundesrecht nicht steht, stützt sich auf das Bundes-Verfassungsgesetz, in dem das Wort „Begutachtung“ nicht vorkommt, auf eine Volltextsuche im Bundesrecht und auf das Fachdossier des Parlaments. Weitere Gesetze, die eine Begutachtung durch bestimmte Stellen verlangen, sind damit nicht ausgeschlossen.',
+  'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Das übrige Landesrecht ist nur nach „Begutachtungsverfahren“ durchsucht. Mehrere Länder haben eigene Regeln für Entwürfe, die den Zugang zu einem Beruf beschränken; sie stehen hier nur bei Salzburg und Wien, deren Verfassung die Begutachtung nicht regelt. Richtlinien der Landesregierungen sind nicht gelesen.',
   'Für Verordnungen der Bezirkshauptmannschaften und Gemeinden ist nichts erhoben.',
 ]

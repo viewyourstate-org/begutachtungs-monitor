@@ -46,6 +46,7 @@ import {
   shareDe,
   tenthsDe,
   wegFunnel,
+  funnelDraftsDe,
   ganzTeile,
 } from '../shared/utils/genauigkeit'
 
@@ -187,6 +188,13 @@ describe('wegFunnel', () => {
   it('carries the §§ shown on the draft\'s own text apart, and none in a round before them', () => {
     expect(wegFunnel({ drafts: 1, changed: 10, shown: 5, witnessed: 2, notRun: {}, causes: { verweigert: 5 } }).witnessed).toBe(2)
     expect(wegFunnel({ drafts: 1, changed: 10, shown: 5, notRun: {}, causes: { verweigert: 5 } }).witnessed).toBe(0)
+  })
+
+  it('names the drafts the §§ do not come from, with the reason of each (29.11.2026)', () => {
+    const f = (drafts: number, notRun: GenauigkeitRecord['lesefassung']['funnel']['notRun']) => funnelDraftsDe({ drafts, changed: 10, shown: 5, notRun, causes: { verweigert: 5 } })
+    expect(f(164, { zuordnung: 2, 'keine-novelle': 15 })).toBe('Von den 164 Ministerialentwürfen sind 17 nicht dabei: 15 ändern, so wie der Monitor sie liest, kein bestehendes Gesetz, und 2 kann er keinem Eintrag im RIS sicher zuordnen.')
+    expect(f(5, { 'keine-novelle': 1 })).toBe('Von den 5 Ministerialentwürfen ist 1 nicht dabei: 1 ändert, so wie der Monitor ihn liest, kein bestehendes Gesetz.')
+    expect(f(5, {})).toBe('')
   })
 
   it('counts only the §§ with a proposed version to compose, and names the others beside the figure', () => {

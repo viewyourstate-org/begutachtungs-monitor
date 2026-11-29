@@ -44,6 +44,7 @@ import {
   gesetzProbe,
   measuredLineDe,
   measuredOnDe,
+  funnelDraftsDe,
   wegFunnel,
 } from '#shared/utils/genauigkeit'
 
@@ -176,7 +177,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         ganze Paragraph, bleibt die Textgegenüberstellung zu sehen, soweit sie
         den Paragraphen enthält, und am Paragraphen steht der Grund.
       </p>
-      <GenauigkeitGanzGezeigt :funnel="funnel" :drafts="GENAUIGKEIT.lesefassung.funnel.drafts" />
+      <GenauigkeitGanzGezeigt :funnel="funnel" :drafts="funnelDraftsDe()" />
       <h3 id="lesefassung-gesetz" class="mt-8 scroll-mt-6 text-lg font-semibold text-ink">Wie oft er dem Gesetz entspricht</h3>
       <StatTiles class="mt-3" :tiles="probeTiles" />
       <!-- The trade-off, in the open (20.11.2026), as frequencies since 24.11.2026: 99,9 against 96,6 % read as a rounding. -->

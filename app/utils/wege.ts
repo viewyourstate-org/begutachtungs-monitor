@@ -242,8 +242,9 @@ export const WEGE: readonly Weg[] = [
 
   /* The rail of a Ministerialentwurf (`stations`).
    *  - Begutachtung: anyone may file, though no law prescribes it for the
-   *    Bund — Rundschreiben of the Verfassungsdienst; § 9 Abs. 3
-   *    WFA-Grundsatz-Verordnung sets only the Frist.
+   *    Bund in general (single laws do: § 7 Verhältnismäßigkeitsprüfungs-
+   *    Gesetz; `BUND_DUTY_DE`); § 9 Abs. 3 WFA-Grundsatz-Verordnung sets
+   *    only the Frist.
    *  - Regierungsvorlage, Parlament: Art. 41 Abs. 1 B-VG; § 23b Abs. 1
    *    GOG-NR admits Stellungnahmen on „Vorlagen der Bundesregierung"
    *    „während des parlamentarischen Gesetzgebungsverfahrens"
@@ -651,9 +652,10 @@ export const WEGE: readonly Weg[] = [
   },
   /* A Verordnung of the Landesregierung (Art. 101 Abs. 1, Art. 18 Abs. 2
    * B-VG) whose DRAFT is in Begutachtung, as the Land lists it. Begutachtung
-   * required only in N (Art. 45a NÖ LV, „von allgemeiner Bedeutung") and St
-   * (Art. 68 Abs. 1 L-VG 2010), possible in O (Art. 61), otherwise not in
-   * the constitution — hence the note and the link. No Landtag.
+   * required only in K (Art. 38 Abs. 2 K-LVG), N (Art. 45a NÖ LV, „von
+   * allgemeiner Bedeutung") and St (Art. 68 Abs. 1 L-VG 2010), possible in O
+   * (Art. 61), otherwise not in the constitution — hence the note and the
+   * link. No Landtag.
    * Kundgemacht: where each Land orders it (not checked in the memo); the
    * monitor reads the Landesgesetzblatt. */
   {

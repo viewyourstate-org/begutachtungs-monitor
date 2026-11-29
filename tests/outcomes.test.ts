@@ -132,7 +132,7 @@ describe('a Vorlage tabled while the Begutachtung ran (29.09.2026)', () => {
 
   it('says when an early Vorlage came', () => {
     const at = (fristStart: string, rvDate: string, deadline: string) => earlyVorlageWhenDe({ fristStart, deadline, rvDate })
-    expect(at('2026-06-10', '2026-06-10', '2026-06-24')).toBe('Eingebracht noch vor Beginn der Begutachtung') // 115/ME
+    expect(at('2026-06-10', '2026-06-10', '2026-06-24')).toBe('Eingebracht am ersten Tag der Begutachtungsfrist') // 115/ME
     expect(at('2026-03-25', '2026-03-24', '2026-04-09')).toBe('Eingebracht noch vor Beginn der Begutachtung') // 92/ME
     expect(at('2025-09-15', '2025-09-24', '2025-09-29')).toBe('Eingebracht noch während der Begutachtung') // 45/ME
     expect(at('2025-09-15', '2025-09-29', '2025-09-29')).toBe('Eingebracht am letzten Tag der Begutachtungsfrist')

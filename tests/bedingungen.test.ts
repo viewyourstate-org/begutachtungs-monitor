@@ -259,7 +259,7 @@ describe('bedingungen words', () => {
   })
 
   it('filters the list by the ministry code of the period', () => {
-    expect(ministryListQuery('BMJ')).toEqual({ gp: 'XXVIII', ministry: 'BMJ' })
+    expect(ministryListQuery('BMJ')).toEqual({ art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' })
   })
 })
 
@@ -271,7 +271,7 @@ describe('bedingungen page sentences', () => {
 
   it('names the period in the head and dates the count', () => {
     expect(bedingungenDescriptionDe()).toBe('Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
-    expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzentwurf Stellung nehmen will, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
+    expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
     expect(countedLineDe()).toBe('Gezählt am 28.11.2026 aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.')
   })
 
@@ -289,7 +289,7 @@ describe('bedingungen page sentences', () => {
   })
 
   it('draws the Frist as columns with both sides of the Regelfall named, the median on the axis and the spread at its ends', () => {
-    expect(fristWholeDe()).toBe('165 Entwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen')
+    expect(fristWholeDe()).toBe('165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen')
     const c = fristChart()
     expect(c.under).toEqual({ label: 'unter sechs Wochen', count: '122', figure: '74\u00a0%', part: 122 })
     expect(c.regelfall).toEqual({ label: 'Regelfall: 6 Wochen und mehr', count: '43', figure: '26\u00a0%', part: 43 })
@@ -333,7 +333,7 @@ describe('bedingungen page sentences', () => {
   })
 
   it('holds the APA\'s one typed figure beside the cut counted here both ways', () => {
-    expect(APA_FRIST_COUNT).toEqual({ publishedOn: '2026-11-27', regelfallPercent: 21 })
+    expect(APA_FRIST_COUNT).toMatchObject({ publishedOn: '2026-11-27', regelfallPercent: 21 })
     expect(apaComparisonDe()).toBe('Die APA hat am 27.11.2026 für die 158 Entwürfe seit dem 03.03.2025 gemeldet, dass 21 % eine Frist von sechs Wochen oder mehr hatten. Vom Einlangen im Parlament gezählt, sind es hier 33 von 158 (20,9 %); vom Beginn laut RIS 39 von 158 (24,7 %).')
   })
 
@@ -345,7 +345,7 @@ describe('bedingungen page sentences', () => {
   })
 
   it('counts the Vorlagen before the end of the Frist with the remainder named', () => {
-    expect(earlyWholeDe()).toEqual(['127 von 165 Entwürfen der XXVIII. Gesetzgebungsperiode mit Regierungsvorlage', '38 bisher ohne'])
+    expect(earlyWholeDe()).toEqual(['127 von 165 Ministerialentwürfen der XXVIII. Gesetzgebungsperiode mit Regierungsvorlage', '38 bisher ohne'])
     // One bar, both ends named (29.11.2026); the ink is the side the ministries' „nach Fristende" column shows.
     expect(earlySplit()).toEqual({
       after: { label: 'nach Fristende im Parlament', count: '118', figure: '93\u00a0%' },
@@ -428,7 +428,7 @@ describe('bedingungen page sentences', () => {
   it('cuts the ministries by the day the government took office, and says so only for that day', () => {
     expect(r.sinceCut.since).toBe(GOVERNMENT_CUT)
     expect(r.ministries.since).toBe(GOVERNMENT_CUT)
-    expect(ministriesIntroDe()).toBe('Die beiden Listen zählen die 158 Entwürfe, die seit dem 03.03.2025 im Parlament eingelangt sind, dem Tag, an dem die Bundesregierung ihr Amt angetreten hat; 7 frühere der Periode stehen nicht darin. Sie sind nach dem Namen geordnet und keine Ranglisten.')
+    expect(ministriesIntroDe()).toBe('Die beiden Listen zählen die 158 Ministerialentwürfe, die seit dem 03.03.2025 im Parlament eingelangt sind, dem Tag, an dem die Bundesregierung ihr Amt angetreten hat; 7 frühere der Periode stehen nicht darin. Sie sind nach dem Namen geordnet und keine Ranglisten. Eine Zeile führt zu allen Gesetzesentwürfen des Ministeriums in der Periode, auch zu früheren und zu denen, die nur im RIS stehen.')
     const other = clone()
     other.sinceCut.since = '2025-06-01'
     expect(ministriesIntroDe(other)).not.toContain('Bundesregierung')
@@ -471,7 +471,7 @@ describe('bedingungen page sentences', () => {
     const rows = ministryRowsByShortName()
     expect(rows.map((m) => m.code)).toEqual(['BMASGPK', 'BMB', 'BKA', 'BMEIF', 'BMF', 'BMFWF', 'BMI', 'BMIMI', 'BMJ', 'BMLUK', 'BMLV', 'BMWET', 'BMWKMS'])
     expect(rows.map((m) => m.name)).toEqual([...rows.map((m) => m.name)].sort((a, b) => a.localeCompare(b, 'de')))
-    expect(rows[0]!.query).toEqual({ gp: 'XXVIII', ministry: 'BMASGPK' })
+    expect(rows[0]!.query).toEqual({ art: 'gesetz', gp: 'XXVIII', ministry: 'BMASGPK' })
   })
 
   it.each([
@@ -491,19 +491,19 @@ describe('bedingungen page sentences', () => {
     it('Soziales: the median at half the Regelfall, two shares, seven classes', () => {
       expect(row('BMASGPK')).toMatchObject({
         name: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
-        drafts: '27 Entwürfe',
+        drafts: '27 Ministerialentwürfe',
         median: { text: '3,0 Wochen', days: 21, part: 21, whole: 42 },
         // The side after the Frist: 24 with a Vorlage, 5 of them early.
         afterFrist: { count: '19 von 24', percent: `79${sign}`, part: 19, whole: 24 },
         says: { count: '0 von 20', percent: `0${sign}`, part: 0, whole: 20 },
-        query: { gp: 'XXVIII', ministry: 'BMASGPK' },
+        query: { art: 'gesetz', gp: 'XXVIII', ministry: 'BMASGPK' },
       })
       expect(row('BMASGPK').weeks).toEqual(weeks([2, 7, 4, 2, 2, 2, 8], 27))
     })
 
     it('Inneres: each share rounded on its own', () => {
       expect(row('BMI')).toMatchObject({
-        drafts: '3 Entwürfe',
+        drafts: '3 Ministerialentwürfe',
         median: { text: '4,0 Wochen', days: 28, part: 28, whole: 42 },
         afterFrist: { count: '3 von 3', percent: `100${sign}` },
         says: { count: '1 von 3', percent: `33${sign}` },
@@ -518,7 +518,7 @@ describe('bedingungen page sentences', () => {
 
     it('Landesverteidigung: a base of 0 is null, no figure and no bar', () => {
       expect(row('BMLV')).toMatchObject({
-        drafts: '2 Entwürfe',
+        drafts: '2 Ministerialentwürfe',
         median: { text: '4,8 Wochen', part: source('BMLV').medianDays, whole: 42 },
         afterFrist: { count: '2 von 2', percent: `100${sign}`, part: 2, whole: 2 },
         says: null,
@@ -529,7 +529,7 @@ describe('bedingungen page sentences', () => {
     it('caps the median\'s bar at the Regelfall, and writes one draft in the singular', () => {
       const long = { ...source('BMLUK'), medianDays: 62, drafts: 1 }
       expect(ministryRowView(long).median).toEqual({ text: '8,9 Wochen', days: 62, part: 42, whole: 42 })
-      expect(ministryRowView(long).drafts).toBe('1 Entwurf')
+      expect(ministryRowView(long).drafts).toBe('1 Ministerialentwurf')
       expect(row('BMLUK').median).toMatchObject({ text: '6,0 Wochen', part: 42, whole: 42 })
     })
   })

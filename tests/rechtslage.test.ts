@@ -3,8 +3,11 @@ import { LAND_CODES } from '../shared/utils/laender'
 import {
   LAND_DUTY_ORDER,
   RECHTSLAGE_ANCHOR,
-  RECHTSLAGE_CIRCULARS,
+  RECHTSLAGE_BUND,
   RECHTSLAGE_LAENDER,
+  RECHTSLAGE_LAENDER_ALL,
+  RECHTSLAGE_VORLAGE_TEXTS,
+  VORLAGE_RULES_DE,
   laenderByDuty,
 } from '../shared/utils/rechtslage'
 import { CHECK_DE } from '../shared/utils/bedingungen'
@@ -40,8 +43,30 @@ describe('Rechtslage', () => {
     expect(groups.flatMap((g) => g.laender).length).toBe(LAND_CODES.length)
   })
 
-  it('the Vorlage check\'s „Keiner" links the list of texts read', () => {
+  it('the Vorlage check\'s yardstick says what is ruled in part, in the page\'s words, and links the texts read', () => {
     expect(CHECK_DE.vorlage.yardstick).toMatchObject({ source: 'Rechtslage', to: `/rechtslage#${RECHTSLAGE_ANCHOR.vorlage}` })
-    expect(RECHTSLAGE_CIRCULARS.length).toBe(6)
+    expect(CHECK_DE.vorlage.yardstick.text).toContain(VORLAGE_RULES_DE)
+    expect(RECHTSLAGE_BUND.vorlage.text).toContain(VORLAGE_RULES_DE)
+    expect(new Set(RECHTSLAGE_VORLAGE_TEXTS.map((t) => t.href)).size).toBe(RECHTSLAGE_VORLAGE_TEXTS.length)
+  })
+
+  /* 29.11.2026: the first reading claimed „Weder die Verfassung noch ein
+   * Gesetz" and „Kein Text regelt es", and Kärnten's Verordnungen as „nicht
+   * geregelt"; each was narrowed by a text found on the second. */
+  it('claims no duty only in general, and names the laws that ask for one', () => {
+    expect(RECHTSLAGE_BUND.summary).toContain('allgemeine Pflicht')
+    expect(RECHTSLAGE_BUND.vorlage.text).not.toMatch(/Kein Text regelt/)
+    const labels = RECHTSLAGE_BUND.facts.flatMap((f) => f.sources.map((x) => x.label)).join('\n')
+    for (const text of ['Verhältnismäßigkeitsprüfungs-Gesetz', 'Arbeiterkammergesetz', 'Wirtschaftskammergesetz', 'Art. 14b Abs. 4 B-VG']) expect(labels).toContain(text)
+  })
+
+  it('states Kärnten\'s duty for Verordnungen of the Landesregierung with its article', () => {
+    const ktn = RECHTSLAGE_LAENDER.find((l) => l.land === 'ktn')!
+    expect(ktn.rows.ordinances).toMatch(/^Verordnungen der Landesregierung/)
+    expect(ktn.basis.map((t) => t.label)).toContain('Art. 38 Abs. 2 K-LVG')
+  })
+
+  it('every fact names a source', () => {
+    for (const f of [...RECHTSLAGE_BUND.facts, ...RECHTSLAGE_LAENDER_ALL]) expect(f.sources.length, f.label).toBeGreaterThan(0)
   })
 })

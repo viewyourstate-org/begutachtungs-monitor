@@ -35,7 +35,7 @@ import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDa
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
-import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH, VORLAGE_RULES_DE } from './rechtslage'
 import { vorlagePath } from './procedureRoot'
 import { takenUpWordsDe } from './takenUpSearch'
 
@@ -311,14 +311,18 @@ export function percentLabelDe(count: number, whole: number, percent: number): s
 }
 
 /**
- * The list `/entwuerfe` filtered to one ministry's drafts of the period,
- * open and closed: the query the list reads (`draftFiltersFromQuery` in
- * `app/utils/draftFilters.ts`: `gp`, and `ministry` as the code; status
- * „all" is its default and stays out of the address). A query, not an
- * address, so the caller resolves it under the site's own path.
+ * The list `/entwuerfe` filtered to one ministry's Gesetzesentwürfe of the
+ * period, open and closed: the query the list reads (`draftFiltersFromQuery`
+ * in `app/utils/draftFilters.ts`: `art`, `gp`, and `ministry` as the code;
+ * status „all" is its default and stays out of the address). Gesetzesentwürfe
+ * only (29.11.2026): without `art` the list held the ministry's
+ * Verordnungsentwürfe too, and „27 Entwürfe" led to 61 rows. It still holds
+ * the drafts before the cut and the few the RIS alone holds, which
+ * `ministriesIntroDe` says. A query, not an address, so the caller resolves
+ * it under the site's own path.
  */
-export function ministryListQuery(code: string, gp: string = BEDINGUNGEN.gp): { gp: string; ministry: string } {
-  return { gp, ministry: code }
+export function ministryListQuery(code: string, gp: string = BEDINGUNGEN.gp): { art: 'gesetz'; gp: string; ministry: string } {
+  return { art: 'gesetz', gp, ministry: code }
 }
 
 /* ------------------------------------------------------------------ */
@@ -343,15 +347,15 @@ export const CHECK_DE = {
     question: 'Kam die Regierungsvorlage vor dem Ende der Frist?',
     anchor: 'vorlage',
     /**
-     * Not a yardstick: no text sets when a Vorlage may be tabled, read on
-     * 29.11.2026 — the circulars of the Verfassungsdienst on the
-     * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
-     * with its implementing circular (1999) regulate the Frist only; the box
-     * names what was read, so the absence carries its proof, and links
-     * `/rechtslage`, which lists these texts (29.11.2026).
+     * No general yardstick: no text read on 29.11.2026 sets in general when
+     * a Vorlage may be tabled. „Keiner" stood here for an afternoon and was
+     * wrong: the rights of the chambers and other bodies and the 1999
+     * circular rule a part (`VORLAGE_RULES_DE`). Stated, never applied to a
+     * draft: whether one of them binds a draft is not in the data. The link
+     * leads to the texts read, so the absence carries its proof.
      */
     yardstick: {
-      text: 'Keiner. Die Rundschreiben des Verfassungsdienstes zur Begutachtung und die Vereinbarung über den Konsultationsmechanismus mit Ländern und Gemeinden regeln die Frist, nicht aber, wann die Regierungsvorlage eingebracht werden darf.',
+      text: `Kein allgemeiner. ${VORLAGE_RULES_DE}`,
       source: 'Rechtslage',
       to: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.vorlage}`,
     },
@@ -391,6 +395,8 @@ const CHECK_LINK_QUESTION_DE: Record<keyof typeof CHECK_DE, string> = {
 export const APA_FRIST_COUNT = {
   publishedOn: '2026-11-27',
   regelfallPercent: 21,
+  source: 'Meldung auf ORF.at',
+  href: 'https://orf.at/stories/3449432/',
 } as const
 
 /**
@@ -434,7 +440,7 @@ export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN): st
 
 /** What the page counts, and what it does not say: the sources name no reasons and no effect. */
 export function bedingungenLedeDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Wer zu einem Gesetzentwurf Stellung nehmen will, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.`
+  return `Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.`
 }
 
 /**
@@ -492,9 +498,9 @@ export function lawRouteMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
 
 const REGELFALL = FRIST_WEEKS_DE.length - 1
 
-/** „165 Entwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen": the whole above the rows. */
+/** „165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen": the whole above the rows. „Ministerialentwürfe", since a section is quoted on its own (29.11.2026): „Entwürfe" took in the Verordnungsentwürfe, and „Gesetzesentwürfe" the few that stand in the RIS alone. */
 export function fristWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `${countLabelDe(r.frist.drafts, 'Entwurf', 'Entwürfe')} der ${periodDe(r)}, nach der Frist in ganzen Wochen`
+  return `${countLabelDe(r.frist.drafts, 'Ministerialentwurf', 'Ministerialentwürfe')} der ${periodDe(r)}, nach der Frist in ganzen Wochen`
 }
 
 /**
@@ -616,13 +622,13 @@ export function apaComparisonDe(r: BedingungenRecord = BEDINGUNGEN): string {
 
 /**
  * The whole above the rows, as a line of figures: the drafts with a
- * Vorlage, of all, and the remainder named. „127 von 165 Entwürfen mit
+ * Vorlage, of all, and the remainder named. „127 von 165 Ministerialentwürfen mit
  * Regierungsvorlage · 38 bisher ohne".
  */
 export function earlyWholeDe(r: BedingungenRecord = BEDINGUNGEN): string[] {
   const e = r.early
   return [
-    `${formatNumberDe(e.withVorlage)} von ${countLabelDe(r.frist.drafts, 'Entwurf', 'Entwürfen')} der ${periodDe(r)} mit Regierungsvorlage`,
+    `${formatNumberDe(e.withVorlage)} von ${countLabelDe(r.frist.drafts, 'Ministerialentwurf', 'Ministerialentwürfen')} der ${periodDe(r)} mit Regierungsvorlage`,
     `${formatNumberDe(e.withoutVorlage)} bisher ohne`,
   ]
 }
@@ -630,13 +636,11 @@ export function earlyWholeDe(r: BedingungenRecord = BEDINGUNGEN): string[] {
 /**
  * When the early Vorlagen came, as a clause true of every one of them.
  * NOT „während die Begutachtung noch lief" (the draft pages' „Eingebracht
- * noch während der Begutachtung", `earlyVorlageWhenDe`): that page also
- * says „noch vor Beginn der Begutachtung" where it applies, and of the nine
- * of 28.11.2026 three Vorlagen (33, 92, 116/ME) were tabled the day before
- * their draft reached Parliament, three more (115, 162, 164/ME) the same
- * day. The record holds Parliament's Einlangen, not RIS's start, so which
- * of them came before the Begutachtung began cannot be told here; the
- * clause says only what holds for all. The last day counts as early
+ * noch während der Begutachtung", `earlyVorlageWhenDe`): of the nine of
+ * 28.11.2026 three Vorlagen (33, 92, 116/ME) were tabled before the Frist
+ * began, three (115, 162, 164/ME) on its first day and three while it ran,
+ * and each draft's page says which. The clause says only what holds for
+ * all; the table shows each Frist as a span. The last day counts as early
  * (`tabledBeforeFristEnd`), so the clause names it where one Vorlage came
  * on it.
  */
@@ -1004,7 +1008,7 @@ export function ministriesIntroDe(r: BedingungenRecord = BEDINGUNGEN): string {
   const since = formatDateDe(c.since)
   const day = c.since === GOVERNMENT_CUT ? `, ${GOVERNMENT_CUT_CLAUSE_DE}` : ''
   const earlier = `${formatNumberDe(c.earlier)} ${c.earlier === 1 ? 'früherer' : 'frühere'} der Periode ${c.earlier === 1 ? 'steht' : 'stehen'} nicht darin`
-  return `Die beiden Listen zählen die ${countLabelDe(c.drafts, 'Entwurf', 'Entwürfe')}, die seit dem ${since} im Parlament eingelangt sind${day}; ${earlier}. Sie sind nach dem Namen geordnet und keine Ranglisten.`
+  return `Die beiden Listen zählen die ${countLabelDe(c.drafts, 'Ministerialentwurf', 'Ministerialentwürfe')}, die seit dem ${since} im Parlament eingelangt sind${day}; ${earlier}. Sie sind nach dem Namen geordnet und keine Ranglisten. Eine Zeile führt zu allen Gesetzesentwürfen des Ministeriums in der Periode, auch zu früheren und zu denen, die nur im RIS stehen.`
 }
 
 /**
@@ -1154,8 +1158,8 @@ export function ministryRowView(row: BedingungenMinistryRow, gp: string = BEDING
     code: row.code,
     name: ministryShortDe(row.name),
     query: ministryListQuery(row.code, gp),
-    /** „27 Entwürfe", „1 Entwurf". */
-    drafts: countLabelDe(row.drafts, 'Entwurf', 'Entwürfe'),
+    /** „27 Ministerialentwürfe", „1 Ministerialentwurf". */
+    drafts: countLabelDe(row.drafts, 'Ministerialentwurf', 'Ministerialentwürfe'),
     median: {
       /** „3,0 Wochen". */
       text: `${weeksDe(row.medianDays)} Wochen`,

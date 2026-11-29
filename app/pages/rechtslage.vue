@@ -21,10 +21,11 @@ import {
   LAND_ROW_DE,
   RECHTSLAGE_ANCHOR,
   RECHTSLAGE_BUND,
-  RECHTSLAGE_CIRCULARS,
   RECHTSLAGE_LAENDER,
+  RECHTSLAGE_LAENDER_ALL,
   RECHTSLAGE_NOT_COVERED,
   RECHTSLAGE_READ_ON,
+  RECHTSLAGE_VORLAGE_TEXTS,
   laenderByDuty,
   type LandRow,
 } from '#shared/utils/rechtslage'
@@ -51,33 +52,28 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob
       es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist und
-      was folgt, wenn sie unterbleibt. Für den Bund und die neun Länder,
-      gelesen im Rechtsinformationssystem am {{ readOn }}. Was die Quellen zu
-      jedem Schritt veröffentlichen, steht unter
+      was folgt, wenn sie unterbleibt, soweit die Texte es regeln. Für den
+      Bund und die neun Länder, am {{ readOn }} an den Quellen gelesen, die
+      meisten im Rechtsinformationssystem. Was die Quellen zu jedem Schritt
+      veröffentlichen, steht unter
       <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.bund" heading="Bund" first>
       <p>{{ RECHTSLAGE_BUND.summary }}</p>
-      <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
-        <div v-for="fact in RECHTSLAGE_BUND.facts" :key="fact.label" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-          <dt class="text-ink-secondary">{{ fact.label }}</dt>
-          <dd class="mt-0.5 sm:mt-0">
-            <span class="block text-ink"><template v-if="fact.quoted">„{{ fact.text }}“</template><template v-else>{{ fact.text }}</template></span>
-            <span class="block text-ink-secondary">
-              <template v-for="(source, i) in fact.sources" :key="source.href"><template v-if="i">, </template><ExternalLink :href="source.href" class="link-muted">{{ source.label }}</ExternalLink></template>
-            </span>
-          </dd>
-        </div>
-      </dl>
+      <p class="mt-1 text-sm text-ink-secondary">
+        <template v-for="(source, i) in RECHTSLAGE_BUND.summarySources" :key="source.href"><template v-if="i">, </template><ExternalLink :href="source.href" class="link-muted">{{ source.label }}</ExternalLink></template>
+      </p>
+      <LawFactList class="mt-4" :facts="RECHTSLAGE_BUND.facts" />
 
-      <!-- `/zahlen`'s „Maßstab: Keiner" links here: the absence of a rule
-           carries what was read (`docs/decisions/framing.md`). -->
+      <!-- `/zahlen`'s Maßstab „Kein allgemeiner" links here: the absence of
+           a general rule carries what was read (`docs/decisions/framing.md`). -->
       <section :id="RECHTSLAGE_ANCHOR.vorlage" aria-labelledby="vorlage-heading" class="mt-8 scroll-mt-6">
         <h3 id="vorlage-heading" class="text-lg font-semibold text-ink">{{ RECHTSLAGE_BUND.vorlage.heading }}</h3>
         <p class="mt-2">{{ RECHTSLAGE_BUND.vorlage.text }}</p>
+        <p class="mt-2">{{ RECHTSLAGE_BUND.vorlage.read }}</p>
         <ul class="mt-2 list-none space-y-1 pl-0 text-sm">
-          <li v-for="text in RECHTSLAGE_CIRCULARS" :key="text.href">
+          <li v-for="text in RECHTSLAGE_VORLAGE_TEXTS" :key="text.href">
             <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
           </li>
         </ul>
@@ -88,8 +84,8 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
     <ProseSection :id="RECHTSLAGE_ANCHOR.laender" heading="Länder">
       <p>
         Jedes Land regelt die Begutachtung seiner Entwürfe selbst, die meisten
-        in der Landesverfassung. Ob sie Gesetzesentwürfe der Landesregierung
-        vorschreibt:
+        in der Landesverfassung. Ob sie für Gesetzesentwürfe der
+        Landesregierung vorgeschrieben ist:
       </p>
       <dl class="mt-4 space-y-3 text-sm">
         <div v-for="group in byDuty" :key="group.duty">
@@ -99,6 +95,9 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
           </dd>
         </div>
       </dl>
+
+      <p class="mt-6">Dazu gilt für alle neun Länder:</p>
+      <LawFactList class="mt-2" :facts="RECHTSLAGE_LAENDER_ALL" />
 
       <div class="mt-8 space-y-10">
         <section

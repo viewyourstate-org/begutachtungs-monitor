@@ -36,9 +36,9 @@ export interface Yardstick {
  * (`href`, outside the site, quoted: the Verordnung, the Entschließung).
  * Our own sentence on the legal position and the page that explains it
  * (`to`, unquoted, the link with „→" as a way on within the site). Or no
- * link at all, where our sentence says what it is checked against, or that
- * no text sets a yardstick, naming what was read: a claim of absence
- * carries what was searched (`docs/decisions/framing.md`).
+ * link at all, where our sentence says what it is checked against. A claim
+ * that no text sets a general yardstick links what was read: a claim of
+ * absence carries what was searched (`docs/decisions/framing.md`).
  *
  * No outer margin: `DataSection` sets it where the frame stands.
  * `SourceQuote` stays what it is for the door cards.

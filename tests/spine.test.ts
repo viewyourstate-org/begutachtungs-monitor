@@ -91,16 +91,17 @@ describe('stations — the Regierungsvorlage row', () => {
     expect(at('2026-12-24')).toBe('24.12.2026, 6 Monate nach Fristende')
   })
 
-  /* 115/ME XXVIII again, and 116/ME, whose Vorlage is dated the day before
-     the draft reached Parliament: the Begutachtung had not begun, which says
-     more than „vor Fristende" — and it never counts the day. */
-  it('says the Begutachtung had not begun where the Vorlage came on or before the Einlangen', () => {
+  /* 115/ME XXVIII again, tabled on the Frist's first day, and 116/ME, whose
+     Vorlage is dated the day before the draft reached Parliament: the
+     Begutachtung had not begun, which says more than „vor Fristende" — and it
+     never counts the day. */
+  it('says the Begutachtung had not begun where the Vorlage came before the Einlangen, and names the first day', () => {
     const at = (rvDate: string) => rvRow(draft({
       arrivedAt: '2026-06-10',
       deadline: '2026-06-24',
       enactment: { ...draft().enactment!, rvDate },
     })).facts[0]
-    expect(at('2026-06-10')).toBe('10.06.2026, noch vor Beginn der Begutachtung')
+    expect(at('2026-06-10')).toBe('10.06.2026, am Tag des Fristbeginns')
     expect(at('2026-06-09')).toBe('09.06.2026, noch vor Beginn der Begutachtung')
   })
 
@@ -179,7 +180,8 @@ describe('stations — how long the Frist ran', () => {
       // RIS's start two days before Einlangen: a Vorlage the day before
       // Einlangen came after the Begutachtung began.
       expect(at('2026-06-09', '2026-06-08')).toBe('09.06.2026, noch vor Fristende')
-      expect(at('2026-06-08', '2026-06-08')).toBe('08.06.2026, noch vor Beginn der Begutachtung')
+      expect(at('2026-06-08', '2026-06-08')).toBe('08.06.2026, am Tag des Fristbeginns')
+      expect(at('2026-06-07', '2026-06-08')).toBe('07.06.2026, noch vor Beginn der Begutachtung')
       // Without `fristStart` Einlangen decides, as before.
       expect(at('2026-06-09')).toBe('09.06.2026, noch vor Beginn der Begutachtung')
     })

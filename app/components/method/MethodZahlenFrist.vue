@@ -16,8 +16,8 @@ defineProps<{
   compared: string
   /** `endDiffersDe()`: one sentence per draft whose end differs; none, no entry. */
   endDiffers: string[]
-  /** `apaComparisonDe()`. */
-  apa: string
+  /** `apaComparisonDe()`, and where the APA's figure stands (`APA_FRIST_COUNT`). */
+  apa: { text: string; source: string; href: string }
 }>()
 </script>
 
@@ -40,7 +40,7 @@ defineProps<{
     </div>
     <div>
       <dt>Zum Vergleich: die Zählung der APA</dt>
-      <dd>{{ apa }}</dd>
+      <dd>{{ apa.text }} <ExternalLink :href="apa.href" class="link-inline">{{ apa.source }}</ExternalLink></dd>
     </div>
   </dl>
 </template>

@@ -137,7 +137,7 @@ and copy everywhere. What an entry holds, and the other areas:
 - **The conditions for taking part may be shown; what taking part achieved
   may not** (27.11.2026, maintainer's decision). A condition is a fact of
   the procedure: whether there was a Begutachtung („ohne Begutachtung",
-  never „umgangen": there is no duty), how long the Frist was, whether the
+  never „umgangen": there is no general duty), how long the Frist was, whether the
   Vorlage was tabled before the Frist ended, whether the Vorlage says what
   it took up. Each stands as a plain fact or against its official yardstick.
   What a Stellungnahme achieved is not in the data: statements may have
@@ -293,7 +293,7 @@ names its remainder; each yardstick was read at its source that day.
 | The Vorlage says what it took up from the Begutachtung | Entschließung 200/E XXV. GP, 16.05.2017, Punkt 2e: „in der Regierungsvorlage kurz begründet darzustellen, welchen Anregungen, die im Begutachtungsverfahren ergingen, bei der Formulierung der Regierungsvorlage gefolgt wurde". The Verfassungsdienst's circular of 06.11.2017 (BKA-600.614/0005-V/2/2017) recommends the Allgemeiner Teil, or a pointer there to the Besonderer Teil | as a whole 0 · at single provisions 12 · mentions the Begutachtung without saying what was taken up 2 · nothing 105 · not readable 0 | 119 Vorlagen with a linked Ministerialentwurf, 4 of them from drafts of GP XXVII. The 36 Vorlagen without a linked draft are outside the request |
 | The length of the Frist | § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen" | six weeks or more 43 · less 122 · median 28 days, from 3 to 62 | 165 drafts, none without a start or an end (`fristClassOf`). From the start the ministry recorded in RIS (164 drafts) or, where RIS has no record, from Parliament's Einlangen (1), to Parliament's Fristende |
 | The Vorlage was tabled on or before the end of the Frist | plain fact, temporal | on or before 9 · after 118 | 127 drafts with a Vorlage; 38 have none so far (`tabledBeforeFristEnd`) |
-| Begutachtung or none | plain fact, there is no duty | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
+| Begutachtung or none | plain fact, there is no general duty (`BUND_DUTY_DE`) | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
 
 - **Condition 1 is read, not matched.** The finder (`TAKEN_UP_NOUN` in
   `server/utils/parliament/takenUpFinder.ts`, run by
@@ -372,7 +372,10 @@ names its remainder; each yardstick was read at its source that day.
   164/ME) and three while it ran (45, 46 and 117/ME; 5, 5 and 16 days before
   its end). The page's table shows each Frist as a span, start to end, so a
   row does not read as a Begutachtung cut short where it ran in parallel
-  (29.11.2026).
+  (29.11.2026). The draft's page says the same: „vor Beginn der
+  Begutachtung" only before the Frist's start, „am Tag des Fristbeginns"
+  and „am ersten Tag der Begutachtungsfrist" on it (29.11.2026; until then
+  the first day read „vor Beginn", on the pages of 115, 162 and 164/ME).
 - **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
   since 14.11.2026 laws carried by an Ausschussantrag are classified too,
   three of them without (BGBl. I Nr. 156/2024, 40/2025, 70/2026). The memo's
@@ -403,9 +406,15 @@ names its remainder; each yardstick was read at its source that day.
   (29.11.2026, `docs/decisions/ui.md`, „Parts of one whole"), ordered by
   how much input the way opened or how much the Vorlage says, the gap of
   the sources last: an order of ways and statements, never of actors.
-  The legal position („weder durch Verfassung noch durch Gesetz
-  vorgeschrieben") opens the section on the Begutachtung, before the bar:
-  it is what keeps „ohne" from reading as a breach. A yardstick stands in
+  The legal position („Eine allgemeine Pflicht … steht weder in der
+  Verfassung noch in einem Gesetz", `BUND_DUTY_DE`, the words of
+  `/rechtslage`) opens the section on the Begutachtung, before the bar:
+  it is what keeps „ohne" from reading as a breach. „Allgemein" is
+  load-bearing (29.11.2026): § 7 Verhältnismäßigkeitsprüfungs-Gesetz
+  prescribes a public Begutachtung for rules on regulated professions, and
+  several laws give chambers and other bodies the right to one. Whether a
+  law „ohne Begutachtung" is one of these cases is not checked and not
+  said. A yardstick stands in
   the grey frame of facts to consult, named „Maßstab", its
   source a blue link at the right end of that line as on the state card
   (`ProcedureCard`; a text to read, not a credit), the quotation at body
@@ -414,16 +423,22 @@ names its remainder; each yardstick was read at its source that day.
   (`SourceQuote`) it read as a footnote, though the section is measured
   against it. Rejected: a large serif pull quote (decoration) and a rule on
   the left (that rule means help, `TermNote`). Where no text sets a
-  yardstick, the frame says „Keiner" and names what was read: for when a
-  Regierungsvorlage may be tabled, the circulars of the Verfassungsdienst
-  on the Begutachtung (1971, 2008, 2017, 2021) and the
-  Konsultationsmechanismus with its implementing circular (1999), read on
-  29.11.2026, regulate the Frist and nothing about that point in time. The
-  1971 circular's Pkt 3 (late statements may be left aside only where
-  evaluating them would delay the Vorlage) is no yardstick for it. The frame
-  links „Rechtslage" (`/rechtslage#vorlage`, 29.11.2026), where these texts
-  stand with their addresses, on `/zahlen` and in a draft's „Maßstab" fold
-  alike. Where the
+  general yardstick, the frame says „Kein allgemeiner", states what is
+  ruled in part and links what was read: for when a Regierungsvorlage may
+  be tabled, twelve texts read on 29.11.2026. Two rule a part
+  (`VORLAGE_RULES_DE`): drafts go to the chambers and some other bodies
+  „vor ihrer Einbringung" with a Frist that is ausreichend or angemessen
+  (§ 93 Abs. 2 AKG, § 10 Abs. 1 WKG, § 3 Tierärztekammergesetz, § 4 Abs. 3
+  HSG 2014), and the 1999 circular bars the Ministerratsvortrag while the
+  Konsultationsgremium, once demanded, has made no recommendation (Pkt
+  2.1.9). „Keiner" stood there for an afternoon; the second reading of the
+  same circular took it back. Neither is applied to a draft: whether a
+  chamber was given its Frist, or the Gremium was demanded, is not in the
+  data, so no Vorlage is said to breach them. The 1971 circular's Pkt 3
+  (late statements may be left aside only where evaluating them would delay
+  the Vorlage) is no yardstick for it. The frame links „Rechtslage"
+  (`/rechtslage#vorlage`, 29.11.2026), where these texts stand with their
+  addresses, on `/zahlen` and in a draft's „Maßstab" fold alike. Where the
   basis is circulars and no single text (the Begutachtung itself), the
   frame holds our sentence unquoted and links „Rechtslage". The Frist's
   column chart splits its tones at the Regelfall, the columns under six

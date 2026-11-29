@@ -55,7 +55,7 @@ const GENAUIGKEIT: DatenPage = {
 const RECHTSLAGE: DatenPage = {
   path: RECHTSLAGE_PATH,
   title: 'Rechtslage',
-  answers: 'Ob Verfassung oder Gesetz eine Begutachtung vorschreiben, wer Stellung nehmen kann und wie lang die Frist ist, für den Bund und jedes Land.',
+  answers: 'Was Verfassung und Gesetz über die Begutachtung sagen, für den Bund und die neun Länder: ob es sie geben muss, wer Stellung nehmen kann und wie lang die Frist ist, soweit die Texte es regeln.',
 }
 
 /**

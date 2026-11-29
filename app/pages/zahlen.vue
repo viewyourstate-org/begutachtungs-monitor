@@ -52,9 +52,10 @@ import { fristRangeDe } from '~/utils/deadlines'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
-import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
+import { BUND_DUTY_DE, RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import {
+  APA_FRIST_COUNT,
   BEDINGUNGEN,
   CHECK_DE,
   MINISTRY_FIGURES_DE,
@@ -105,18 +106,16 @@ const r = BEDINGUNGEN
 
 /*
  * The yardstick of each section (`DataSection`, `YardstickFrame`). The
- * Begutachtung: our sentence on the legal position, no single text sets it,
- * so nothing is quoted (29.11.2026); „Maßstab: keiner" was rejected, the
- * circulars of the Verfassungsdienst are a yardstick of the administration
- * (`docs/decisions/framing.md`). The Vorlage's timing (`CHECK_DE.vorlage`): no text sets it,
- * read on 29.11.2026 — the circulars of the Verfassungsdienst on the
- * Begutachtung (1971, 2008, 2017, 2021) and the Konsultationsmechanismus
- * with its implementing circular (1999) regulate the Frist only; the box
- * names what was read, so the absence carries its proof, and links the
- * texts on `/rechtslage` (29.11.2026).
+ * Begutachtung: our sentence on the legal position (`BUND_DUTY_DE`, the
+ * words of `/rechtslage`), no single text sets it, so nothing is quoted
+ * (29.11.2026); „Maßstab: keiner" was rejected, the circulars of the
+ * Verfassungsdienst are a yardstick of the administration
+ * (`docs/decisions/framing.md`). The Vorlage's timing (`CHECK_DE.vorlage`):
+ * no text read sets it in general; the box says what is ruled in part and
+ * links the texts read on `/rechtslage`, so the absence carries its proof.
  */
 const YARDSTICK_LAWS: Yardstick = {
-  text: 'Eine Begutachtung ist weder durch Verfassung noch durch Gesetz vorgeschrieben; Grundlage sind Rundschreiben des Verfassungsdienstes.',
+  text: `${BUND_DUTY_DE} Rundschreiben des Verfassungsdienstes setzen sie voraus.`,
   source: 'Rechtslage',
   to: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.bund}`,
 }
@@ -319,7 +318,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
       {{ countedLineDe() }}
     </p>
 
-    <!-- 1. A plain fact: there is no duty, so „ohne Begutachtung", never „umgangen". -->
+    <!-- 1. A plain fact: there is no general duty, so „ohne Begutachtung", never „umgangen". -->
     <!-- The legal position first (29.11.2026): it is what makes the count
          readable, „ohne" is no breach. Then the whole as one bar, each
          class's definition under its own row. -->
@@ -354,7 +353,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
         <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_FRIST" :marked="false" own="Zählung">
           <SourceItems :sources="SOURCES_FRIST" />
           <template #method>
-            <MethodZahlenFrist :start="fristStartDe()" :compared="startComparedDe()" :end-differs="endDiffersDe()" :apa="apaComparisonDe()" />
+            <MethodZahlenFrist :start="fristStartDe()" :compared="startComparedDe()" :end-differs="endDiffersDe()" :apa="{ text: apaComparisonDe(), source: APA_FRIST_COUNT.source, href: APA_FRIST_COUNT.href }" />
           </template>
         </SectionCredits>
       </template>
@@ -523,7 +522,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
           </span>
           <span>{{ MINISTRY_HEAD_DE.frist.median }}</span>
         </div>
-        <ul role="list" class="divide-y divide-hairline" :aria-label="`Frist der Entwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
+        <ul role="list" class="divide-y divide-hairline" :aria-label="`Frist der Ministerialentwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
           <li v-for="m in ministries" :key="m.code">
             <NuxtLink :to="{ path: '/entwuerfe', query: m.query }" :class="[FRIST_GRID, MINISTRY_ROW]">
               <span :class="MINISTRY_NAME">
@@ -562,7 +561,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
             </span>
           </span>
         </div>
-        <ul role="list" class="divide-y divide-hairline" :aria-label="`Regierungsvorlagen der Entwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
+        <ul role="list" class="divide-y divide-hairline" :aria-label="`Regierungsvorlagen der Ministerialentwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
           <li v-for="m in ministries" :key="m.code">
             <NuxtLink :to="{ path: '/entwuerfe', query: m.query }" :class="[VORLAGE_GRID, MINISTRY_ROW]">
               <span :class="MINISTRY_NAME" class="text-base font-medium text-ink group-hover:underline group-hover:decoration-2">{{ m.name }}</span>

@@ -156,6 +156,11 @@ abgeschlossenen 2238 d.B.
 ### Begutachtung vor dem Parlament: die Rechtslage
 
 Verfassung und Gesetz schreiben dem Bund keine öffentliche Begutachtung vor.
+(Korrektur 29.11.2026: nicht allgemein. § 7 Verhältnismäßigkeitsprüfungs-Gesetz
+verlangt für Regeln zu reglementierten Berufen ein „allgemeines
+Begutachtungsverfahren", auch vor einer Regierungsvorlage, § 4 Abs. 1. Weitere
+Gesetze geben einzelnen Stellen ein Begutachtungsrecht, siehe
+`shared/utils/rechtslage.ts`.)
 RLW (03.02.2026): Grundlage sind Rundschreiben des Verfassungsdienstes (1971,
 erneuert 2008). Was es gibt:
 
@@ -180,7 +185,10 @@ erneuert 2008). Was es gibt:
   Verordnungsentwürfe zur Stellungnahme übermitteln" (RLW). Den Text der
   Vereinbarung hat `begutachtung-reformvorschlaege.md` §1 gelesen.
 - RLW nennt zusätzlich Art. 14b Abs. 4 und Art. 21 Abs. 4 B-VG als
-  besondere Konsultationsregeln zwischen Bund und Ländern (nicht gelesen).
+  besondere Konsultationsregeln zwischen Bund und Ländern (gelesen am
+  29.11.2026: Mitwirkung der Länder beim öffentlichen Auftragswesen,
+  gegenseitige Information im Dienstrecht; dieselbe Mitwirkung auch in
+  Art. 22a Abs. 4 und Art. 136 Abs. 2).
 
 ## Bund — im Parlament
 
@@ -260,11 +268,11 @@ jeweiligen Geschäftsordnung, nicht geprüft.
 | Kärnten | Art. 33 K-LVG | **Pflicht** („sind … einem Begutachtungsverfahren zu unterziehen") | auf Beschluss des Ausschusses (Abs. 2) | „jede Person", mindestens vier Wochen (Abs. 3) | „kein Rechtsanspruch", ohne Einfluss auf die Rechtmäßigkeit (Abs. 4) |
 | Niederösterreich | Art. 25 NÖ LV | **Pflicht**; begutachtende Stellen genannt (Bund, Interessenvertretungen, Gemeindevertretungen) | nicht geregelt | „Jedermann" gegen Kostenersatz, „(Bürgerbegutachtung)" (Abs. 3) | ohne Einfluss (Abs. 4) |
 | Oberösterreich | Art. 58 Oö. L-VG | Bürger-Begutachtung „von grundsätzlicher Bedeutung", **wenn die Landesregierung dies beschließt** | auf Beschluss des Ausschusses (Abs. 2) | Landesbürgerinnen und -bürger, sechs Wochen | ohne Einfluss (Abs. 4). Eine Pflicht zur allgemeinen Begutachtung steht nicht im L-VG (nicht belegt, ob anderswo) |
-| Salzburg | — (L-VG schweigt); § 55 Abs. 7 Landtags-GO setzt sie voraus: „Gesetzentwürfe, die von der Landesregierung zur Begutachtung ausgesandt werden, sind … jeder Landtagspartei … zur Verfügung zu stellen" | keine Pflicht gefunden | nicht geregelt | nicht geregelt | — |
+| Salzburg | — (L-VG schweigt); § 55 Abs. 7 Landtags-GO setzt sie voraus: „Gesetzentwürfe, die von der Landesregierung zur Begutachtung ausgesandt werden, sind … jeder Landtagspartei … zur Verfügung zu stellen" (Korrektur 29.11.2026: § 31 Salzburger Berufsqualifikationen-Anerkennungsgesetz verlangt sie für einzelne Entwürfe) | keine allgemeine Pflicht gefunden | nicht geregelt | nicht geregelt | — |
 | Steiermark | Art. 68 L-VG; § 24 GeoLT | **Pflicht**, auch für **Verordnungsentwürfe** | „können vom jeweils befassten Ausschuss … unterzogen werden" | „Jede Person"; Frist „soll nicht kürzer als vier Wochen sein"; „Die Stellungnahmen sind zu veröffentlichen." (Abs. 4) | ohne Einfluss (Abs. 5) |
-| Tirol | Art. 36 TLO | **Pflicht**, „es sei denn, daß die besondere Dringlichkeit … nicht zuläßt"; Gemeindeverbände und Kammern „jedenfalls … zu hören" | nicht geregelt | in der TLO nicht geregelt | hindert das Zustandekommen nicht (Abs. 3) |
+| Tirol | Art. 36 TLO | **Pflicht**, „es sei denn, daß die besondere Dringlichkeit … nicht zuläßt"; Interessenvertretungen der Gemeinden, die Stadt Innsbruck und die gesetzlichen beruflichen Vertretungen „jedenfalls … zu hören" | nicht geregelt | in der TLO nicht geregelt | hindert das Zustandekommen nicht (Abs. 3) |
 | Vorarlberg | Art. 34 L-V | **Pflicht** („wird … durchgeführt") | nicht geregelt | „Jede Person kann während der Begutachtungsfrist Änderungsvorschläge erstatten"; Veröffentlichung „auf der Homepage des Landes" (Abs. 2) | nur zur Anhörung der Kammern geregelt (Abs. 3) |
-| Wien | — (WStV schweigt; RIS-Volltextsuche „Begutachtungsverfahren" in Wien ohne Treffer zum Gesetzgebungsverfahren) | keine Pflicht gefunden | nicht geregelt | nicht geregelt | — |
+| Wien | — (WStV schweigt; RIS-Volltextsuche „Begutachtungsverfahren" in Wien ohne Treffer zum Gesetzgebungsverfahren; Korrektur 29.11.2026: sie trifft § 31 Wiener Dienstleistungsgesetz, § 16 Stadtrechnungshofgesetz, §§ 21 und 26a Wiener Gleichbehandlungsgesetz) | keine allgemeine Pflicht gefunden | nicht geregelt | nicht geregelt | — |
 
 Für alle neun gilt zusätzlich § 93 Abs. 2 AKG (Entwürfe von Gesetzen „vor
 ihrer Einbringung in die jeweilige gesetzgebende Körperschaft") und § 10 WKG
@@ -360,7 +368,7 @@ ihrer Einbringung in die jeweilige gesetzgebende Körperschaft") und § 10 WKG
 
 | Wer | Rechtsgrundlage | Begutachtung |
 |---|---|---|
-| Landesregierung | Art. 101 Abs. 1 B-VG („Die Vollziehung jedes Landes übt eine vom Landtag zu wählende Landesregierung aus"), Art. 18 Abs. 2 B-VG | Pflicht: Niederösterreich (Art. 45a, „von allgemeiner Bedeutung"), Steiermark (Art. 68 Abs. 1); kann: Oberösterreich (Art. 61, Bürger-Begutachtung); sonst in der Landesverfassung nicht geregelt; Kammern nach AKG § 93 Abs. 2, WKG § 10 |
+| Landesregierung | Art. 101 Abs. 1 B-VG („Die Vollziehung jedes Landes übt eine vom Landtag zu wählende Landesregierung aus"), Art. 18 Abs. 2 B-VG | Pflicht: Kärnten (Art. 38 Abs. 2; ergänzt 29.11.2026), Niederösterreich (Art. 45a, „von allgemeiner Bedeutung"), Steiermark (Art. 68 Abs. 1); kann: Oberösterreich (Art. 61, Bürger-Begutachtung); sonst in der Landesverfassung nicht geregelt; Kammern nach AKG § 93 Abs. 2, WKG § 10 |
 | Landeshauptmann (mittelbare Bundesverwaltung) | Art. 102 Abs. 1 B-VG | WKG § 10 Abs. 1 nennt Verordnungen „aus dem Bereich der mittelbaren Bundesverwaltung"; sonst nicht belegt |
 | Bezirksverwaltungsbehörden | Art. 18 Abs. 2 B-VG | nicht belegt. Tirol veröffentlicht 158 Verkehrsverordnungen der Bezirkshauptmannschaften im IFG-Register (`laender-luecken.md`) |
 | Gemeinden | nur Hinweis: eigene Verordnungen im eigenen Wirkungsbereich | nicht geprüft |
@@ -457,7 +465,7 @@ Weg verfolgt (aus Code und Doku).
 | Gemeindeinitiative (St) und Volksbegehren von Gemeinden (B, N, T, V) | **fehlt** | – | – | – | ✓ | ? | Gemeinderat | nein |
 | Bürgerinitiative (O) | **fehlt** | – | ? (Art. 58 Abs. 2) | – | ✓ | ? | Unterstützung, Befragung | nein |
 | Gesetz mit Volksabstimmung | **fehlt** | wie Herkunft | wie Herkunft | wie Herkunft | ✓ | ✓ bei Annahme | Verlangen (B, N, St, T, V), Stimmabgabe | nein |
-| Verordnung der Landesregierung | `landesverordnung` | ✓ | ◆ Pflicht in N, St; kann in O; sonst nicht geregelt | – | – | ✓ | Begutachtung | ja, wo das Land sie veröffentlicht |
+| Verordnung der Landesregierung | `landesverordnung` | ✓ | ◆ Pflicht in K, N, St; kann in O; sonst nicht geregelt | – | – | ✓ | Begutachtung | ja, wo das Land sie veröffentlicht |
 | Verordnung des Landeshauptmanns oder einer Bezirksverwaltungsbehörde | **fehlt** | ? | ? | – | – | ? | nicht belegt | nein (Tirol: BH-Verordnungen ausgeschlossen) |
 | Notverordnung der Landesregierung (Art. 97 Abs. 3) | **fehlt** | – | – | – | Nachbehandlung | ? | — | nein |
 | Vereinbarung zwischen Ländern (Art. 15a Abs. 2) | **fehlt** | ? | ? | – | je Land (N: Genehmigung) | nicht geprüft | — | nicht geprüft |

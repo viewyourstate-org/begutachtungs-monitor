@@ -24,7 +24,7 @@
  * which sentence it belongs to, not a silent place in a range.
  */
 import data from '../data/genauigkeit.json'
-import type { ConsolidatedWithheldCause, GenauigkeitFault, GenauigkeitPaths, GenauigkeitRecord, LandCode, LawDiffSegment } from '../types'
+import type { ConsolidatedNotRun, ConsolidatedWithheldCause, GenauigkeitFault, GenauigkeitPaths, GenauigkeitRecord, LandCode, LawDiffSegment } from '../types'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { LAND_NAME } from './laender'
@@ -655,7 +655,11 @@ function annexArt(r: GenauigkeitRecord): GenauigkeitArt {
 export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): GenauigkeitArt[] {
   const bench = r.lesefassung.bench
   // Of every draft the page shows a Lesefassung for, with a Gegenstand at Parliament or RIS's alone (23.11.2026: only the first were counted).
-  const witnessed = (r.lesefassung.funnel.witnessed ?? 0) + (r.lesefassung.risOnly.witnessed ?? 0)
+  const witnessedMe = r.lesefassung.funnel.witnessed ?? 0
+  const witnessedRis = r.lesefassung.risOnly.witnessed ?? 0
+  const witnessed = witnessedMe + witnessedRis
+  // The two parts named (29.11.2026): the chart above prints the first alone, and the two figures read as one fact with two counts.
+  const witnessedParts = witnessedMe && witnessedRis ? ` (${n(witnessedMe)} aus Ministerialentwürfen, ${n(witnessedRis)} aus Entwürfen, die nur im RIS stehen)` : ''
   const notLaw = bench.shown - bench.identical
   const dp = bench.draftPath
   // Shown §§ no enacted law of the bench joins (24.11.2026): counted since the bench reads the whole period, left out without a word before.
@@ -693,7 +697,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         // The trade-off, in the open (20.11.2026): a first-time reader found it only under the fold, and it is what the share shown is paid for.
         `Die Prüfung ist streng. In einem zweiten Test wendet der Monitor die Anweisungen von ${n(bench.bgbl)} Bundesgesetzblättern selbst an. Mit der Prüfung bleiben ${n(bench.shown)} Paragraphen, ${bench.identical === bench.shown ? 'alle' : n(bench.identical)} Wort für Wort das Gesetz. Ohne sie wären es ${n(bench.ungated.shown)}, ${n(bench.ungated.shown - bench.ungated.identical)} davon mit Abweichungen.`,
         ...(witnessed
-          ? [`Bei ${n(witnessed)} gezeigten Paragraphen der Entwürfe lautet die Textgegenüberstellung anders als unser Ergebnis. Gezeigt sind sie, weil der Gesetzestext des Entwurfs auch in seiner PDF-Fassung genau unser Ergebnis sagt. Am Paragraphen stehen beide Wortlaute.`]
+          ? [`Bei ${n(witnessed)} gezeigten Paragraphen der Entwürfe${witnessedParts} lautet die Textgegenüberstellung anders als unser Ergebnis. Gezeigt sind sie, weil der Gesetzestext des Entwurfs auch in seiner PDF-Fassung genau unser Ergebnis sagt. Am Paragraphen stehen beide Wortlaute.`]
           : []),
       ],
       faultsHeading: 'Eingebaute Fehler im ganzen Paragraphen',
@@ -1141,6 +1145,28 @@ export function wegFunnel(funnel: GenauigkeitRecord['lesefassung']['funnel'] = G
     return { key, label: FUNNEL_STEP_DE[key], why: FUNNEL_GROUP_WHY_DE[key], row: rowOf(key), dropped: counts[i]!, droppedTenths: tenths[i]!, remaining, remainingTenths }
   })
   return { total, shown: funnel.shown, witnessed: funnel.witnessed ?? 0, stufen, outside }
+}
+
+const NOT_RUN_DE: Record<ConsolidatedNotRun, (count: string, one: boolean) => string> = {
+  'keine-novelle': (count, one) => `${count} ${one ? 'ändert' : 'ändern'}, so wie der Monitor ${one ? 'ihn' : 'sie'} liest, kein bestehendes Gesetz`,
+  zuordnung: (count) => `${count} kann er keinem Eintrag im RIS sicher zuordnen`,
+  stichtag: (count) => `bei ${count} nennt das RIS keinen Beginn der Begutachtung`,
+  'kein-xml': (count) => `${count} gibt es im RIS nicht in der maschinenlesbaren Fassung`,
+}
+
+/**
+ * Which of the Ministerialentwürfe the counted §§ do not come from, and why
+ * (29.11.2026): the page said „4.694 geänderte Paragraphen in 164
+ * Ministerialentwürfen", and at 17 of the 164 nothing was composed at all.
+ * The empty string where every draft ran.
+ */
+export function funnelDraftsDe(funnel: GenauigkeitRecord['lesefassung']['funnel'] = GENAUIGKEIT.lesefassung.funnel): string {
+  const reasons = (Object.entries(funnel.notRun) as [ConsolidatedNotRun, number][]).filter(([, count]) => count > 0).sort((a, b) => b[1] - a[1])
+  const out = reasons.reduce((sum, [, count]) => sum + count, 0)
+  if (out === 0) return ''
+  const parts = reasons.map(([key, count]) => NOT_RUN_DE[key](n(count), count === 1))
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, und ${parts.at(-1)}` : parts[0]
+  return `Von den ${n(funnel.drafts)} Ministerialentwürfen ${out === 1 ? 'ist 1' : `sind ${n(out)}`} nicht dabei: ${list}.`
 }
 
 /** One reason a changed § is not written out whole, as a row under its class. */

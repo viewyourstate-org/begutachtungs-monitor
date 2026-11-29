@@ -18,8 +18,8 @@ import { lesefassungCauseText } from '~/utils/lesefassung'
 
 const props = defineProps<{
   funnel: WegFunnel
-  /** The Ministerialentwürfe counted. */
-  drafts: number
+  /** Which Ministerialentwürfe the §§ do not come from (`funnelDraftsDe`). */
+  drafts: string
 }>()
 
 const rows = computed(() => {
@@ -44,8 +44,9 @@ const steps = computed(() => props.funnel.stufen.filter((s) => s.row))
       <template #summary>Wie es am Paragraphen steht</template>
       <!-- The whole the shares are of (24.11.2026): /datenlage cites it as this page's figure. -->
       <p class="mt-1 text-sm text-ink">
-        Gezählt sind {{ formatNumberDe(funnel.total) }} geänderte Paragraphen in
-        {{ formatNumberDe(drafts) }} Ministerialentwürfen, {{ formatNumberDe(funnel.shown) }} davon ganz gezeigt.
+        Gezählt sind {{ formatNumberDe(funnel.total) }} geänderte Paragraphen,
+        {{ formatNumberDe(funnel.shown) }} davon ganz gezeigt.
+        {{ drafts }}
       </p>
       <dl class="mt-3 space-y-3 text-sm">
         <div v-for="s in steps" :key="s.key">

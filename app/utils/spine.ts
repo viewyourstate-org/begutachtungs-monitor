@@ -201,11 +201,14 @@ function fristLineDe(start: string | null, deadline: string | null, active: bool
  * Two identical dates in two rows hid that completely; naming the span is
  * the whole reason this line exists.
  *
- * Where the Vorlage is dated on or before the Frist's start, the sharper
- * fact is that the Begutachtung had not begun (`start`, the Regierungsvorlage
- * only). For a Ministerialentwurf that start is `draftFristStart` since
- * 28.11.2026 (RIS's start where the join has it, else Einlangen); the
- * measurement below was made against Einlangen.
+ * Where the Vorlage is dated before the Frist's start, the sharper fact is
+ * that the Begutachtung had not begun (`start`, the Regierungsvorlage only);
+ * dated on the start itself, it came on the Frist's first day, which is not
+ * before it (29.11.2026: until then the first day read „vor Beginn", and
+ * 115, 162 and 164/ME said on their pages what `/zahlen`'s table, which
+ * shows each Frist as a span, did not). For a Ministerialentwurf that start
+ * is `draftFristStart` since 28.11.2026 (RIS's start where the join has it,
+ * else Einlangen); the measurement below was made against Einlangen.
  * Measured on 01.10.2026 over the 482 closed drafts of GP XXVII and XXVIII:
  * 8 Vorlagen before the Fristende, 5 of them on or before the Einlangen
  * (115, 116, 92, 33/ME XXVIII, 132/ME XXVII). Three of the five are dated a
@@ -219,7 +222,8 @@ function fristLineDe(start: string | null, deadline: string | null, active: bool
  */
 export function afterFristDe(deadline: string | null, date: string | null, start?: string | null): string | null {
   const sinceStart = spanInDays(start, date)
-  if (sinceStart !== null && sinceStart <= 0) return 'noch vor Beginn der Begutachtung'
+  if (sinceStart !== null && sinceStart < 0) return 'noch vor Beginn der Begutachtung'
+  if (sinceStart === 0) return 'am Tag des Fristbeginns'
   return daysAfterFristDe(spanInDays(deadline, date))
 }
 
@@ -1171,8 +1175,9 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
 
   /** The RV's date with its distance to the Fristende as an apposition —
    *  one fact, not two, so the row does not grow a third middot. */
-  // „noch vor Beginn der Begutachtung" is about the Begutachtung's start, so
-  // it follows the Frist's start (28.11.2026), not Einlangen.
+  // „noch vor Beginn der Begutachtung" and „am Tag des Fristbeginns" are
+  // about the Begutachtung's start, so they follow the Frist's start
+  // (28.11.2026), not Einlangen.
   const latency = e ? afterFristDe(d.deadline, e.rvDate, fristStart) : null
   const rvWhen = e
     ? e.rvDate
