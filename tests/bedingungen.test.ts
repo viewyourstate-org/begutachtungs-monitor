@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FULL_FRIST_DAYS } from '../app/utils/deadlines'
+import { daysDe, weeksDe } from '../shared/utils/format'
+import { BEDINGUNGEN_MASSSTAB } from '../shared/utils/massstab'
 import {
   ACCOUNT_CLASS_DE,
   APA_FRIST_COUNT,
   BEDINGUNGEN,
-  BEDINGUNGEN_MASSSTAB,
   FRIST_WEEKS_DE,
   FRIST_WEEKS_SHORT_DE,
   GOVERNMENT_CUT,
@@ -20,8 +21,6 @@ import {
   bedingungenDescriptionDe,
   bedingungenLedeDe,
   countedLineDe,
-  daysDe,
-  weeksDe,
   draftRefOf,
   earlySplit,
   earlyRowsByMinistry,

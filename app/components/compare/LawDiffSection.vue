@@ -796,7 +796,7 @@ const objectionNote = computed(() => (scope === 'parlament' && props.changedAfte
                name. The links are there for the reader. -->
           <span v-for="side in credits.sides" :key="side.station">
             {{ side.label }}:
-            <ExternalLink v-if="side.text" :href="side.text.url" class="link-muted">Text{{ side.textTag }}</ExternalLink><template v-if="side.text && side.reasoning"> · </template><ExternalLink v-if="side.reasoning" :href="side.reasoning.url" class="link-muted">Erläuterungen{{ side.reasoningTag }}</ExternalLink>
+            <ExternalLink v-if="side.text" :href="side.text.url" class="link-muted">Text{{ side.textTag }}</ExternalLink><template v-if="side.text && side.reasoning"> ·&nbsp;</template><ExternalLink v-if="side.reasoning" :href="side.reasoning.url" class="link-muted">Erläuterungen{{ side.reasoningTag }}</ExternalLink>
           </span>
           <!-- The § names come from a third source; a page that shows text has
                to say where it is from, even when the text is one word long.

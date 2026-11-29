@@ -47,14 +47,14 @@
  * width, so a screen reader meets one.
  */
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
-import { columnsStyle, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
+import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
 import { fristRangeDe } from '~/utils/deadlines'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import { formatDateDe } from '#shared/utils/format'
+import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import {
   BEDINGUNGEN,
-  BEDINGUNGEN_MASSSTAB,
   CHECK_DE,
   MINISTRY_FIGURES_DE,
   MINISTRY_HEAD_DE,
@@ -164,7 +164,6 @@ const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m
  * ministries' small columns take the same split (`weekColumns`).
  */
 const frist = fristChart()
-const regelfallTone = (i: number, n: number): StackTone => (i === n - 1 ? 'ink' : 'mid')
 const fristColumns: ChartColumn[] = frist.columns.map((c, i, all) => ({ ...c, tone: regelfallTone(i, all.length) }))
 const fristSides: StackRow[] = [
   { key: 'under', ...frist.under, tone: 'mid' },
@@ -597,7 +596,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
               <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
               <dd class="mt-0.5 sm:mt-0">
                 <span class="block text-ink">{{ s.title }}</span>
-                <span class="block text-ink-secondary">{{ s.classLabel }} · {{ s.ministries }}</span>
+                <span class="block text-ink-secondary">{{ s.classLabel }} ·&nbsp;{{ s.ministries }}</span>
               </dd>
             </div>
           </dl>

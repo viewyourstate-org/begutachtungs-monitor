@@ -89,7 +89,7 @@ const hasNotes = computed(() => (view.value?.notes.length ?? 0) > 0)
     <template v-if="asList">
       <ul class="space-y-1 text-sm text-ink-secondary" :class="{ 'mt-1': view.attach === 'named' }">
         <li v-for="act in shownActs" :key="act.url">
-          <NuxtLink v-if="pageOf.get(act.celex)" :to="pageOf.get(act.celex)!" class="link-inline">{{ act.label }}</NuxtLink><ExternalLink v-else :href="act.url" class="link-inline">{{ act.label }}</ExternalLink><span v-if="others.get(act.celex)" class="text-ink-muted"> · {{ others.get(act.celex) }}</span>
+          <NuxtLink v-if="pageOf.get(act.celex)" :to="pageOf.get(act.celex)!" class="link-inline">{{ act.label }}</NuxtLink><ExternalLink v-else :href="act.url" class="link-inline">{{ act.label }}</ExternalLink><span v-if="others.get(act.celex)" class="text-ink-muted"> ·&nbsp;{{ others.get(act.celex) }}</span>
         </li>
       </ul>
       <button v-if="folded" type="button" class="link-inline mt-1 text-sm" :aria-expanded="expanded" @click="expanded = true">
@@ -100,7 +100,7 @@ const hasNotes = computed(() => (view.value?.notes.length ?? 0) > 0)
       </p>
     </template>
     <p v-else class="text-sm text-ink-secondary" :class="{ 'mt-1': view.attach === 'named' }">
-      <template v-for="act in shownActs" :key="act.url"><NuxtLink v-if="pageOf.get(act.celex)" :to="pageOf.get(act.celex)!" class="link-inline">{{ act.label }}</NuxtLink><ExternalLink v-else :href="act.url" class="link-inline">{{ act.label }}</ExternalLink><template v-if="view.adoptedNote">, {{ view.adoptedNote }}</template><span v-if="others.get(act.celex)" class="text-ink-muted"> · {{ others.get(act.celex) }}</span></template>.
+      <template v-for="act in shownActs" :key="act.url"><NuxtLink v-if="pageOf.get(act.celex)" :to="pageOf.get(act.celex)!" class="link-inline">{{ act.label }}</NuxtLink><ExternalLink v-else :href="act.url" class="link-inline">{{ act.label }}</ExternalLink><template v-if="view.adoptedNote">, {{ view.adoptedNote }}</template><span v-if="others.get(act.celex)" class="text-ink-muted"> ·&nbsp;{{ others.get(act.celex) }}</span></template>.
       <template v-if="quote">
         Laut Vorblatt: „{{ quote }}“.
       </template>

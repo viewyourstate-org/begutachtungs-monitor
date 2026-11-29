@@ -278,7 +278,7 @@ function cellText(cell: DatenlageCell): string | undefined {
       </p>
       <ul class="mt-4 list-none space-y-3 border-y border-hairline py-3 pl-0 text-sm">
         <li v-for="(figure, i) in DATENLAGE_FIGURES" :key="i">
-          <span class="font-medium text-ink">{{ datenlageFigureSourceName(figure.source) }} · {{ datenlageStepLabel(figure.step) }}</span>
+          <span class="font-medium text-ink">{{ datenlageFigureSourceName(figure.source) }} ·&nbsp;{{ datenlageStepLabel(figure.step) }}</span>
           <span class="block text-ink-secondary">{{ figure.text }}</span>
           <span class="block text-ink-secondary">{{ figure.population }}, {{ figure.date }}</span>
         </li>

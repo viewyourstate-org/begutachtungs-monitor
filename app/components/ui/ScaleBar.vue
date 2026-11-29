@@ -10,19 +10,37 @@ export interface ScaleMark {
   /** Percent of the track, 0–100. */
   at: number
   align: ScaleAlign
-  /** Draw a tick across the line here too — a yardstick point, never a dot. */
+  /**
+   * A yardstick an official body or the procedure set (the Regelfall, the
+   * Fristende, an Umsetzungsfrist): a solid ink tick across the line, its
+   * label in ink — `/zahlen`'s Regelfall column. Never a dot.
+   */
   tick?: boolean
+  /**
+   * A comparison figure from the data (a median, a share of Vorlagen within
+   * a window): `/zahlen`'s dashed rule through the track, its label in ink
+   * (`ColumnChart`'s marker). Not a tick: no body set it.
+   */
+  rule?: 'dashed'
 }
 </script>
 
 <script setup lang="ts" generic="M extends ScaleMark">
 /**
  * One value against a yardstick, drawn the one way the page has for it
- * (`FristBar`, `RvWaitBar`; extracted 03.10.2026, when two bars had grown
- * the same anatomy twice): a hairline track, the ink line up to the value, one
- * filled dot on it — the rail's station grammar turned on its side, the same
- * 12 px dot with its 2 px border. The yardstick is
- * ticks across it, and its labels stand in a row under the track.
+ * (`DraftFristChart`'s single bar, `RvWaitBar`, the EU timelines; extracted
+ * 03.10.2026, when two bars had grown the same anatomy twice): a hairline
+ * track, the ink line up to the value, one filled dot on it — the rail's
+ * station grammar turned on its side, the same 12 px dot with its 2 px
+ * border. Its labels stand in a row under the track.
+ *
+ * `/zahlen`'s chart grammar since 29.11.2026 (maintainer: every graphic
+ * that sets a value against a yardstick follows it): a yardstick is a solid
+ * ink tick with its label in ink, as the Regelfall's column there; a
+ * comparison from the data is the dashed rule of its median, label in ink;
+ * any other label is the muted ink of the column ticks, `text-xs` all.
+ * Until then every tick was the same muted grey, the yardstick and the
+ * median alike.
  *
  * Domain-free on purpose: every position comes in as a percent of the track,
  * and every label's alignment is decided by the caller. Its wrappers own what
@@ -71,7 +89,16 @@ const props = withDefaults(defineProps<{
    * date of another row.
    */
   from?: number
-}>(), { labels: true, valueAlign: 'auto', from: 0 })
+  /**
+   * A span the draft went through, percent of the track (the Begutachtung
+   * on the EU timelines): a thicker ink bar on the line, so it is a mark of
+   * its own and its label under it has a point to belong to. The line runs
+   * on from it to the dot, the station reached later (29.11.2026; callers
+   * passed it since 04.11.2026, but the bar had lost it and drew the line
+   * alone, so „Begutachtung" and „Bundesgesetzblatt" stood under one dot).
+   */
+  band?: [number, number] | null
+}>(), { labels: true, valueAlign: 'auto', from: 0, band: null })
 
 defineSlots<{
   mark(props: { mark: M }): unknown
@@ -94,6 +121,9 @@ const MARK_ALIGN: Record<ScaleAlign, string> = {
 }
 
 const ticks = computed(() => (props.marks ?? []).filter((m) => m.tick))
+const rules = computed(() => (props.marks ?? []).filter((m) => m.rule === 'dashed'))
+/** Ink for a yardstick's or a median's label, the muted ink of a column tick for the rest. */
+const labelTone = (m: ScaleMark) => (m.tick || m.rule ? 'text-ink' : '')
 
 const DOT = computed(() => `absolute top-0 box-border size-3 -translate-x-1/2 rounded-full border-2 border-ink ${props.dot === 'mark' ? 'bg-mark' : 'bg-ink'}`)
 </script>
@@ -110,10 +140,17 @@ const DOT = computed(() => `absolute top-0 box-border size-3 -translate-x-1/2 ro
     <div :class="valueLabel ? 'relative mt-1 h-3' : 'relative h-3'" aria-hidden="true">
       <div class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-hairline" />
       <div class="absolute top-1/2 h-0.5 -translate-y-1/2 bg-ink" :style="{ left: pct(from), width: pct(value - from) }" />
+      <div v-if="band" class="absolute top-1/2 h-1.5 min-w-1.5 -translate-y-1/2 rounded-full bg-ink" :style="{ left: pct(band[0]), width: pct(band[1] - band[0]) }" />
       <span
         v-for="mark in ticks"
         :key="mark.key"
-        class="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-ink-muted ring-2 ring-(--ground)"
+        class="absolute -top-0.5 h-4 w-0.5 -translate-x-1/2 bg-ink ring-2 ring-(--ground)"
+        :style="{ left: pct(mark.at) }"
+      />
+      <span
+        v-for="mark in rules"
+        :key="mark.key"
+        class="absolute -top-1.5 h-[calc(100%+0.75rem)] border-l border-dashed border-ink"
         :style="{ left: pct(mark.at) }"
       />
       <span :class="DOT" :style="{ left: pct(value) }" />
@@ -123,7 +160,7 @@ const DOT = computed(() => `absolute top-0 box-border size-3 -translate-x-1/2 ro
         v-for="mark in marks"
         :key="mark.key"
         class="absolute whitespace-nowrap"
-        :class="MARK_ALIGN[mark.align]"
+        :class="[MARK_ALIGN[mark.align], labelTone(mark)]"
         :style="{ left: pct(mark.at) }"
       ><slot name="mark" :mark="mark" /></span>
     </div>

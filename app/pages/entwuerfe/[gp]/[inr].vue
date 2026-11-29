@@ -645,13 +645,13 @@ const ministryLinks = computed(() => {
                  align to. The frame gives it that edge without the white sheet
                  of the instruments you operate. -->
               <div v-if="begutachtungFacts.length">
-                <FactList :facts="begutachtungFacts">
-                  <template #after-frist>
-                    <FristBar :start="fristStart" :deadline="data.deadline" />
-                  </template>
-                </FactList>
+                <FactList :facts="begutachtungFacts" />
+                <!-- „Wie lang war die Frist?": one bar against the Regelfall
+                   and the period's median (`DraftFristChart`, 29.11.2026; a
+                   single dot on a line in the frame until then). -->
+                <DraftFristChart class="mt-8" :start="fristStart" :deadline="data.deadline" />
                 <!-- The bar's median is ours, computed over Parliament's
-                   drafts since 2013; the Regelfall is the regulation's.
+                   drafts of the period; the Regelfall is the regulation's.
                    „Methode" opens what the Frist is held against
                    (`MethodFrist`, 14.11.2026). -->
                 <SectionCredits

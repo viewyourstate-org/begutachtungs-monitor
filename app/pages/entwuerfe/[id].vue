@@ -489,11 +489,10 @@ const doorHref = computed(() => {
           <div class="mt-4 space-y-8">
             <!-- In both states, as on the draft page: the action card counts
                down, the bar measures the window against the Regelfall. -->
-            <FactList v-if="fristFacts.length" :facts="fristFacts">
-              <template #after-frist>
-                <FristBar :start="data.startedAt" :deadline="data.deadline" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
-              </template>
-            </FactList>
+            <FactList v-if="fristFacts.length" :facts="fristFacts" />
+            <!-- „Wie lang war die Frist?": the bar against the Regelfall and
+               the period's median (`DraftFristChart`), as on the draft page. -->
+            <DraftFristChart v-if="fristFacts.length" :start="data.startedAt" :deadline="data.deadline" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
             <PageSubsection heading="Stellungnahmen">
               <!-- Why there is no list opens in place (14.11.2026; on
                  /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In

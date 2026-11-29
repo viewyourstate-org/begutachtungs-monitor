@@ -216,14 +216,51 @@ and copy everywhere. What an entry holds, and the other areas:
 - **The Gegenstand half and the RIS half of the corpus are never pooled into
   one total** and never share a schema with invented empty fields (§12.19,
   §12.28).
-- **The length of a Frist is flagged only at both edges** („Kurze Frist",
-  „Volle Frist"). Never a flag against the six-week norm alone: it would
-  stand on most pages and work as a blame counter (`fristClassOf` in
-  `app/utils/deadlines.ts`). **Under review since 27.11.2026:** the rule on
-  yardsticks above allows a mark against the Regelfall on every draft and
-  no longer takes „it would stand on most pages" as a reason. Until the
-  maintainer has decided the mark's levels and wording, the two edges stand
-  as built.
+- **The length of a federal draft's Frist is marked against the Regelfall
+  in three levels** (29.11.2026, maintainer's decisions; `fristClassOf` in
+  `app/utils/deadlines.ts`), counted from the Frist's start as the site
+  counts it (`fristStartOf`). The fact comes first and the middle level
+  carries no word of judgement: six weeks or more „Volle Frist: 6 Wochen",
+  the Frist reaches the Regelfall; three weeks up to six „Frist 38 Tage";
+  under three weeks „Kurze Frist: 19 Tage". The wording stands once, in
+  `FRIST_CLASS_DE`. „· Regelfall 6 Wochen" stood beside every Frist below it
+  in rail and list for an afternoon and went the same day: the draft's page
+  sets the Frist against the Regelfall, and the list does not need to say
+  it on every row. The short level is under the Regelfall too; its three
+  weeks are a line of our own, kept because ten days and five weeks are
+  different things for someone who wants to file, and the „Methode" says
+  so. `/zahlen` keeps its whole weeks and draws no line at three (above).
+  Where it stands: the rail's Begutachtung row on the draft's page and on a
+  RIS record's page (Gesetz or Verordnung of the Bund, which § 9 Abs. 3
+  covers as well), and the identity line of an open row in every list, as
+  plain text; no pill, no colour and no symbol, which stay with the urgency
+  of a running Frist. A closed row carries none; its page says it.
+  **On the draft's page** the Frist is a check `/zahlen` counts
+  (`DraftFristChart` in `CountedCheck`, 29.11.2026): `/zahlen`'s question
+  „Wie lang war die Frist?" as the heading, also while the Frist runs; the
+  length; one bar, the same for every draft of every period — a track of
+  seven weeks with the week numbers under it, the draft's Frist in
+  `/zahlen`'s Frist tones (light grey under six weeks, ink from six weeks
+  on; not the highlighter, which marks what is current or stands out among
+  many), the Regelfall the ink tick at
+  six weeks, the median of the period the Frist began in (`FRIST_PRACTICE`)
+  the dashed rule; then the closed „Maßstab" fold with § 9 Abs. 3 in its
+  own words (`BEDINGUNGEN_MASSSTAB.frist`, `shared/utils/massstab.ts`) and
+  the link to `/zahlen#frist`. Rejected the same day: `/zahlen`'s column
+  chart of the counted period with the draft's column marked (it explained
+  more than the page asks, and existed for one period only), and the
+  yardstick in an open frame. Never „zu kurz": the Verordnung allows less
+  where a matter is urgent, so one short Frist is no breach. **A Land's
+  Frist carries no level** (`landStations`, `viewOfLand`): it reads „Frist
+  6 Wochen", whatever its length. The Verordnung binds „die Organe des
+  Bundes", and a Land gets a mark only against a yardstick of its own, read
+  at its source. The Land's page says nothing about it: it shows no bar and
+  no Regelfall a reader could miss. Until 29.11.2026 only the two edges
+  were marked, on the reasoning that a mark against six weeks alone would
+  stand on three quarters of all pages and work as a blame counter; the
+  rule on yardsticks above (27.11.2026) took that back. The Land rail
+  printed „Volle Frist" until the same day, against the list, which never
+  marked a Land's row.
 - **A number on the homepage and the same number on the page it links to
   agree.** Every change to a filter is checked against it.
 

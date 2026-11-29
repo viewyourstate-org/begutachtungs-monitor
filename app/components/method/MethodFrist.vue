@@ -1,28 +1,34 @@
 <!--
-  What a draft's Frist is held against — the „Methode" under the Frist and
-  its bar (`FristBar`) in „Die Begutachtung" (14.11.2026; until then the
-  Begutachtung station of /so-funktionierts#stationen).
+  What a draft's Frist is held against — the „Methode" under „Wie lang war
+  die Frist?" in „Die Begutachtung" (`DraftFristChart`; 14.11.2026 under the
+  single bar, until then the Begutachtung station of
+  /so-funktionierts#stationen).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
-  „voll" and „kurz" are said here because the bar prints them at the edges
-  (`fristClassLineDe`) and this is where they are defined; where a tag does
-  (`frist-voll`, `frist-kurz` in `app/utils/terms.ts`), it opens its own
-  definition.
+  (docs/decisions.md, „A method text is the credit line in full sentences"),
+  in the order of what the bar draws: the Regelfall's tick, the median's
+  rule. The three levels of the Frist (`fristClassOf`, 29.11.2026) are
+  defined here because the rail and the list print them (`fristLevelDe`);
+  where a tag does (`frist-voll`, `frist-unter-regelfall`, `frist-kurz` in
+  `app/utils/terms.ts`), it opens its own definition. How the Fristen of a
+  period fall is not explained again: the entry links `/zahlen#frist`.
 
   Where the Frist is counted from varies with the draft (28.11.2026,
-  `shared/utils/fristStart.ts`): from the start the ministry recorded in RIS
-  where the server attached it, else from Parliament's Einlangen. So the
-  entry says which of the two THIS draft's bar and range use, never both
-  („a sentence true on one page and false on another", docs/decisions/ui.md).
+  `shared/utils/fristStart.ts`): RIS's start where the server attached it,
+  else Parliament's Einlangen. So the entry says which of the two THIS
+  draft's bar and range use, never both („a sentence true on one page and
+  false on another", docs/decisions/ui.md).
 -->
 <template>
   <dl>
     <div>
-      <dt>Die Frist setzt das Ministerium</dt>
+      <dt>Die Frist setzt das Ministerium, der Maßstab ist der Regelfall</dt>
       <dd>
-        Im Regelfall vorgesehen sind sechs Wochen (§&nbsp;9 Abs.&nbsp;3
-        WFA-Grundsatz-Verordnung).
+        Im Regelfall sollen es mindestens sechs Wochen sein
+        (<ExternalLink :href="BEDINGUNGEN_MASSSTAB.frist.href" class="link-inline">{{ BEDINGUNGEN_MASSSTAB.frist.source }}</ExternalLink>);
+        die schwarze Marke im Balken steht bei sechs Wochen. Der Balken ist
+        grau, wo die Frist kürzer ist, und schwarz ab sechs Wochen, wie auf
+        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
       </dd>
     </div>
     <div v-if="startSource === 'ris'">
@@ -40,24 +46,29 @@
       </dd>
     </div>
     <div>
-      <dt>„Voll“ und „kurz“ sind unsere Wörter</dt>
+      <dt>Drei Stufen, gemessen am Regelfall</dt>
       <dd>
-        Der Monitor nennt eine Frist ab sechs Wochen „voll“ und unter drei
-        Wochen „kurz“.
+        „Volle Frist“ heißt: Die Frist erreicht den Regelfall von sechs
+        Wochen. Eine kürzere Frist liegt unter dem Regelfall von sechs
+        Wochen und steht mit ihrer Länge da, unter drei Wochen als „Kurze
+        Frist“. Die Grenze von drei Wochen zieht der Monitor.
       </dd>
     </div>
     <div>
       <dt>Der Vergleichswert ist der Median der Periode</dt>
       <dd>
-        Der Balken zeigt den Median der Gesetzgebungsperiode, in der die Frist
-        begann – seit 2013 in jeder Periode rund vier Wochen. Gemessen wird
-        ein Entwurf so an der Praxis seiner eigenen Periode.
+        Die gestrichelte Linie ist der Median der Gesetzgebungsperiode, in
+        der die Frist begann. Wie sich die Fristen verteilen, auch je
+        Ministerium, zeigt
+        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
       </dd>
     </div>
   </dl>
 </template>
 
 <script setup lang="ts">
+import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
+
 defineProps<{
   /** Where this draft's Frist is counted from: RIS's start (`fristStart` present) or Einlangen. */
   startSource: 'ris' | 'parlament'

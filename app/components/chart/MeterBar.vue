@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { STACK_TONE } from '~/utils/chart'
 /**
  * One part of a whole as a bar: a track in hairline, the part in ink. The
  * one bar of the site's meters, for rows a reader compares with each other
@@ -14,10 +15,17 @@
  * A part of 0 has no bar at all — the half-percent sliver that keeps a
  * small part visible would read as „a few" where the measurement says
  * none. Where there is no whole, the caller draws no bar and no track.
+ *
+ * `tone: 'mid'`: the light grey of the stacked bars' tones (`STACK_TONE`),
+ * for a bar split at a yardstick as `/zahlen`'s Frist columns are
+ * (`regelfallTone`; a draft's Frist under six weeks, `DraftFristChart`,
+ * 29.11.2026). Absent or `ink`, the bar renders as on `/zahlen`, to the
+ * byte.
  */
 const props = defineProps<{
   part: number
   whole: number
+  tone?: 'ink' | 'mid'
 }>()
 
 const width = computed(() => (props.part > 0 ? `${Math.max(0.5, (100 * props.part) / props.whole)}%` : '0'))
@@ -25,6 +33,6 @@ const width = computed(() => (props.part > 0 ? `${Math.max(0.5, (100 * props.par
 
 <template>
   <div class="h-2 rounded-full bg-hairline" aria-hidden="true">
-    <div class="h-2 rounded-full bg-ink" :style="{ width }" />
+    <div :class="tone === 'mid' ? `h-2 rounded-full ${STACK_TONE.mid}` : 'h-2 rounded-full bg-ink'" :style="{ width }" />
   </div>
 </template>

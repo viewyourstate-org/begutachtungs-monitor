@@ -21,7 +21,7 @@ import { carriesDraft } from '#shared/utils/antragPath'
 // Explicit: `draftStations.ts` is a pure module and stays out of the
 // auto-imports, so that server map and vitest run the same functions.
 import { mayClaimOutcome } from '#shared/utils/draftStations'
-import { formatDateDe, spanInDays } from '#shared/utils/format'
+import { formatDateDe, medianWeeksDaysDe, spanInDays } from '#shared/utils/format'
 import { gpInSentenceDe } from '#shared/utils/gp'
 import { CHECK_DE, TAKEN_UP_TITLE_DE, VORLAGE_TIMING_DE, takenUpView, vorlageTimingOf, type TakenUpView } from '#shared/utils/bedingungen'
 import { draftFristStart } from '#shared/utils/fristStart'
@@ -57,7 +57,8 @@ export interface RvWaitMark {
   /** Percent of the track. */
   at: number
   align: 'start' | 'center' | 'end'
-  tick: true
+  /** Both are figures of the data, no body's yardstick: `/zahlen`'s dashed rule (`ScaleBar`, 29.11.2026; a muted tick until then). */
+  rule: 'dashed'
   lines: [string, string]
 }
 
@@ -72,8 +73,8 @@ export interface RvWaitMark {
  * the handoff is Parliament forwarding the papers a few days later.
  *
  * The track is the latency window, or the wait where it ran longer — the
- * dot then passes the window's tick, as a long Frist passes the Regelfall
- * on `FristBar`. Past twice the window the median's label would run into
+ * dot then passes the window's rule, as a long Frist passes the Regelfall
+ * on a draft's single Frist bar (`DraftFristChart`). Past twice the window the median's label would run into
  * the window's, and the verdict row has long said it in words, so the
  * median goes.
  */
@@ -82,7 +83,7 @@ export function rvWaitScale(days: number, r: RvBaseRate): { value: number; marks
   const pct = (n: number) => (n / scale) * 100
   const marks: RvWaitMark[] = []
   if (scale <= 2 * RV_LATENCY_CONTEXT_DAYS) {
-    marks.push({ key: 'median', at: pct(r.medianDays), align: 'center', tick: true, lines: ['Hälfte der Vorlagen', `nach ${r.medianDays} Tagen`] })
+    marks.push({ key: 'median', at: pct(r.medianDays), align: 'center', rule: 'dashed', lines: ['Median', medianWeeksDaysDe(r.medianDays)] })
   }
   const window = pct(RV_LATENCY_CONTEXT_DAYS)
   const tenths = Math.round(r.withinLatencyWindow * 10)
@@ -90,8 +91,10 @@ export function rvWaitScale(days: number, r: RvBaseRate): { value: number; marks
   marks.push({
     key: 'window',
     at: window,
-    align: window >= 100 ? 'end' : window < 20 ? 'start' : 'center',
-    tick: true,
+    // Ends at its rule from 80 % on: centred at 99 % (a wait just past the
+    // window) its two lines ran off a phone's track (29.11.2026).
+    align: window >= 80 ? 'end' : window < 20 ? 'start' : 'center',
+    rule: 'dashed',
     lines: [`${tenths} von 10 Vorlagen`, `binnen ${months} Monaten`],
   })
   return { value: pct(days), marks }

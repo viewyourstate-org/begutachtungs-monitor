@@ -19,7 +19,7 @@
  * PURE MODULE — relative imports only.
  */
 import type { TakenUp } from '../../../shared/types'
-import { BEDINGUNGEN_MASSSTAB } from '../../../shared/utils/bedingungen'
+import { BEDINGUNGEN_MASSSTAB } from '../../../shared/utils/massstab'
 import { romanToInt } from '../../../shared/utils/gp'
 import { TAKEN_UP_NOUN, TAKEN_UP_VERB, type TakenUpHit } from './takenUpFinder'
 import { guardCandidates } from './takenUpGuard'

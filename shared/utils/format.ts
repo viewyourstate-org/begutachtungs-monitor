@@ -263,3 +263,32 @@ export function spanInDays(
   if (Number.isNaN(a) || Number.isNaN(b)) return null
   return Math.round((b - a) / 86_400_000)
 }
+
+/** „24,5": a median in days with a German comma; whole numbers without a decimal. */
+export function daysDe(days: number): string {
+  return days.toLocaleString('de-AT', { maximumFractionDigits: 1, useGrouping: false })
+}
+
+/** „5,7": a length in days as weeks with one decimal and a German comma (40 days → „5,7", 42 → „6,0", 28 → „4,0"). One decimal tells 41 days („5,9") from the Regelfall's 42 („6,0"). */
+export function weeksDe(days: number): string {
+  // Tenths of a week, rounded half up; days × 10 / 7 keeps 24,5 days at exactly 35.
+  return (Math.round((days * 10) / 7) / 10).toFixed(1).replace('.', ',')
+}
+
+/**
+ * „4 Wochen (28 Tage)", „3,7 Wochen (26 Tage)": a median in a line of
+ * figures, whole weeks without a decimal, the days in brackets — the label
+ * of every dashed median rule (`/zahlen`, a draft's Frist chart, the wait
+ * for the Regierungsvorlage). Here, out of `bedingungen.ts`, since
+ * 29.11.2026, so a chart can say it without loading the count's record.
+ */
+export function medianWeeksDaysDe(days: number): string {
+  const weeks = days % 7 === 0 ? String(days / 7) : weeksDe(days)
+  return `${weeks} ${weeks === '1' ? 'Woche' : 'Wochen'} (${daysDe(days)} ${days === 1 ? 'Tag' : 'Tage'})`
+}
+
+/** „4 Wochen", „4,1 Wochen": a length in days as weeks, whole weeks without a decimal (`weeksDe`) — the label of a median rule beside a week axis (`DraftFristChart`). */
+export function weeksOfDaysDe(days: number): string {
+  const weeks = days % 7 === 0 ? String(days / 7) : weeksDe(days)
+  return `${weeks} ${weeks === '1' ? 'Woche' : 'Wochen'}`
+}

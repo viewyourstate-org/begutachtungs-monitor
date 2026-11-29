@@ -233,7 +233,7 @@ useSeoMeta({
           :ui="{ base: 'min-h-target' }"
         />
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
-          {{ countLine }}<template v-if="searchTerm && filtered.length"> · {{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
+          {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
       </template>

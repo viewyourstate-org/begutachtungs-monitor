@@ -69,6 +69,13 @@ const props = defineProps<{
  */
 const displayTitle = computed(() => keepDashWithPrecedingWord(props.entry.title))
 
+/* Zone 2's separator stands INSIDE the token it precedes (29.11.2026,
+ * maintainer): as a flex item of its own a „·" stayed at the end of a line
+ * whenever the token after it wrapped to the next one. Bound to that
+ * token, it moves with it, and no line ends on a dot. The margin is the
+ * line's own gap, so the spacing reads as before. */
+const SEP = 'me-1.5'
+
 /**
  * The outward target, or null when there is none or `isSafeLinkHref` refuses
  * it. Then the row is no link at all: a `<div>`, without the ↗, the hover
@@ -184,8 +191,8 @@ const externalHost = computed(() => {
         <span>{{ entry.kindLabel }}</span>
         <span v-if="entry.citation"><HighlightedText :text="entry.citation" :query="query" /></span>
         <template v-if="entry.ministry">
-          <span aria-hidden="true">·</span>
           <span :title="entry.ministry.name">
+            <span aria-hidden="true" :class="SEP">·</span>
             <span aria-hidden="true"><HighlightedText :text="entry.ministry.code" :query="query" /></span>
             <span class="sr-only">{{ entry.ministry.name }}</span>
           </span>
@@ -198,34 +205,25 @@ const externalHost = computed(() => {
                one that turns them into chips, because there each is a link
                (`DraftHeader`). -->
           <template v-for="co in entry.coMinistries" :key="co.code">
-            <span aria-hidden="true">·</span>
             <span :title="co.name">
+              <span aria-hidden="true" :class="SEP">·</span>
               <span aria-hidden="true"><HighlightedText :text="co.code" :query="query" /></span>
               <span class="sr-only">{{ co.name }}</span>
             </span>
           </template>
         </template>
-        <template v-if="entry.note">
-          <span aria-hidden="true">·</span>
-          <span>{{ entry.note }}</span>
-        </template>
+        <span v-if="entry.note"><span aria-hidden="true" :class="SEP">·</span>{{ entry.note }}</span>
         <!-- What the draft does with EU law, in the words of the fact on its
              page („Setzt EU-Recht um"): a property of the draft,
              not a state of the procedure, so plain text like the note and
              not a chip — the box grammar reads bare text as „read this",
              and a coloured marker would claim a status. Before the debate
              names, which stay the line's last tokens. -->
-        <template v-if="entry.eu">
-          <span aria-hidden="true">·</span>
-          <span>{{ entry.eu }}</span>
-        </template>
+        <span v-if="entry.eu"><span aria-hidden="true" :class="SEP">·</span>{{ entry.eu }}</span>
         <!-- Every debate name, one token each, as the draft's header joins
              them („A“ · „B“): the search reads all of them, so the row prints
              all of them (12.11.2026; it printed only the first). -->
-        <template v-for="alias in entry.aliases" :key="alias">
-          <span aria-hidden="true">·</span>
-          <span class="text-ink">„<HighlightedText :text="alias" :query="query" />“</span>
-        </template>
+        <span v-for="alias in entry.aliases" :key="alias"><span aria-hidden="true" :class="SEP">·</span><span class="text-ink">„<HighlightedText :text="alias" :query="query" />“</span></span>
         <!-- „Neu" on a row whose current station was reached inside the last
              week. Until 03.10.2026 only a Begutachtung that began in it
              (`isNewArrival`, `app/utils/deadlines.ts`); since then every

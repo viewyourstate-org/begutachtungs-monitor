@@ -128,23 +128,23 @@ const selected = computed(() => wegSelected(page.value, route.query.weg))
            card like the matrices' groups. -->
       <section v-if="page.instruments.length" aria-labelledby="wege-nicht-im-monitor" class="border-t border-hairline">
         <h2 id="wege-nicht-im-monitor" :class="WEG_SECTION_BAR">
-          {{ WEGE_COPY.instrumentsHeading }}<span class="font-normal text-ink-secondary"> · {{ WEGE_COPY.instrumentsLede }}</span>
+          {{ WEGE_COPY.instrumentsHeading }}<span class="font-normal text-ink-secondary"> ·&nbsp;{{ WEGE_COPY.instrumentsLede }}</span>
         </h2>
         <ul role="list" class="divide-y divide-hairline text-sm">
           <li v-for="item in page.instruments" :key="item.id" class="px-4 py-3">
             <p class="text-ink">
               <span class="font-medium">{{ item.name }}</span>
-              <span class="text-ink-secondary"> · {{ WEG_INSTRUMENT_LEVEL_LABEL[item.level] }}</span>
+              <span class="text-ink-secondary"> ·&nbsp;{{ WEG_INSTRUMENT_LEVEL_LABEL[item.level] }}</span>
             </p>
             <p class="mt-0.5 text-ink-secondary">
               {{ item.act }}<template v-if="item.duty">
-                · {{ item.duty }}
+                ·&nbsp;{{ item.duty }}
               </template><template v-if="item.source">
-                · <ExternalLink :href="item.source.href" class="link-inline">{{ item.source.label }}</ExternalLink>
+                ·&nbsp;<ExternalLink :href="item.source.href" class="link-inline">{{ item.source.label }}</ExternalLink>
               </template>
             </p>
             <p class="mt-0.5 text-ink-secondary">
-              <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}</span> · {{ item.notFollowed }}
+              <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}</span> ·&nbsp;{{ item.notFollowed }}
             </p>
           </li>
         </ul>

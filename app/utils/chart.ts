@@ -86,3 +86,13 @@ export interface ChartColumn {
 export function columnsStyle(n: number): { gridTemplateColumns: string } {
   return { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }
 }
+
+/**
+ * The Frist's columns split at the Regelfall (29.11.2026, maintainer): the
+ * last week class, six weeks and more, in ink, every class under it light
+ * grey — the yardstick's own split, and grey no colour of alarm. One rule
+ * for `/zahlen` and a draft's chart (`DraftFristChart`).
+ */
+export function regelfallTone(i: number, n: number): StackTone {
+  return i === n - 1 ? 'ink' : 'mid'
+}

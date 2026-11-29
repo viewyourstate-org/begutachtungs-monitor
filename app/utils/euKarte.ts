@@ -467,7 +467,7 @@ export function euActPageView(r: EuActResponse): EuActPageView {
   if (drawn.length && span > 0) {
     chart = {
       deadlines: t
-        ? [{ key: 'frist', at: at(t.deadline), align: edgeAlign(at(t.deadline)), lines: ['Umsetzungsfrist', `${formatDateDe(t.deadline)}${note}`] }]
+        ? [{ key: 'frist', at: at(t.deadline), align: edgeAlign(at(t.deadline), ['Umsetzungsfrist', `${formatDateDe(t.deadline)}${note}`]), lines: ['Umsetzungsfrist', `${formatDateDe(t.deadline)}${note}`] }]
         : [],
       lanes: drawn.map((d) => ({
         key: d.key,

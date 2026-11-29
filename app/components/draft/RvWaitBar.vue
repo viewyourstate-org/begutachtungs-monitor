@@ -13,8 +13,10 @@ import { daysSinceFristDe, rvWaitScale } from '~/utils/outcomes'
  * That bar went because the comparison's legend already counts the changes;
  * this one stays, since nothing else on the page says how long drafts waited.
  *
- * `FristBar`'s grammar: the median and the window are yardsticks the draft
- * does not pass through, so ticks, never dots. Neutral as both siblings: no
+ * `/zahlen`'s chart grammar (`ScaleBar`, 29.11.2026): the median and the
+ * window are figures of the data, no body's yardstick, so dashed rules,
+ * never dots, the median labelled as on `/zahlen` („Median 5,7 Wochen (40
+ * Tage)"). Neutral as both siblings: no
  * colour once the dot passes the window — a late Vorlage is rare, not
  * impossible, and the verdict row says so in words (`noRvVerdictDe`).
  *

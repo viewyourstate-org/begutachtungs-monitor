@@ -219,7 +219,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                its Landtag, where the Begutachtung is the Landtag's (`runBy`). -->
           <template #identity>
             <span class="text-sm font-medium text-ink-muted">
-              {{ kindLabel }} · {{ draft ? landPublisherDe(draft) : `Land ${landName}` }}
+              {{ kindLabel }} ·&nbsp;{{ draft ? landPublisherDe(draft) : `Land ${landName}` }}
             </span>
           </template>
           <p v-if="shortTitle" class="mt-1 text-sm text-ink-secondary">

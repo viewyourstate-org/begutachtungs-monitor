@@ -314,9 +314,22 @@ function overlap(left: EuTimelineMark, right: EuTimelineMark, charPct = CHAR_PCT
   return extent(left, charPct)[1] + 1 > extent(right, charPct)[0]
 }
 
-/** A label within this distance of either end of the track aligns inward, as on the Frist bar. */
-export function edgeAlign(pos: number): EuTimelineMark['align'] {
-  return pos < 8 ? 'start' : pos > 92 ? 'end' : 'center'
+/**
+ * A label within this distance of either end of the track aligns inward, as
+ * on the Frist bar. Given its `lines`, it also aligns inward wherever,
+ * centred, it would leave the track at a phone's width (29.11.2026): „Bundes-
+ * gesetzblatt" centred at 12 % of a 330 px track began left of the frame.
+ */
+export function edgeAlign(pos: number, lines?: string[]): EuTimelineMark['align'] {
+  if (pos < 8) return 'start'
+  if (pos > 92) return 'end'
+  if (lines) {
+    // Two percent of slack: the axis keeps `pr-1.5` (about 2 % of a phone's track) and the frame its padding.
+    const [a, b] = placed(lines, pos, 'center', NARROW_CHAR_PCT)
+    if (a < -2) return 'start'
+    if (b > 102) return 'end'
+  }
+  return 'center'
 }
 
 /** A label of `lines` placed at `at`: its text's extent, for testing a placement before taking it. */
@@ -417,8 +430,9 @@ export function dateRangeDe(start: string, end: string | null | undefined): stri
  */
 export function begutachtungMark(band: [number, number], dates: string): EuTimelineMark {
   const centre = (band[0] + band[1]) / 2
-  const [pos, align]: [number, EuTimelineMark['align']] = centre > 60 ? [band[1], 'end'] : centre < 40 ? [band[0], 'start'] : [centre, 'center']
-  return { key: 'begutachtung', at: pos, align, lines: ['Begutachtung', dates] }
+  const lines = ['Begutachtung', dates]
+  const [pos, align]: [number, EuTimelineMark['align']] = centre > 60 ? [band[1], 'end'] : centre < 40 ? [band[0], 'start'] : [centre, edgeAlign(centre, lines)]
+  return { key: 'begutachtung', at: pos, align, lines }
 }
 
 /**
@@ -440,7 +454,8 @@ export function laneBarOf(
   const band: [number, number] | null = start ? [at(start), at(end ?? start)] : null
   const first = start ?? end
   const from = first ? at(first) : value
-  const standMark: EuTimelineMark = { key: 'stand', at: value, align: edgeAlign(value), lines: [stand.label, formatDateDe(stand.date)] }
+  const standLines = [stand.label, formatDateDe(stand.date)]
+  const standMark: EuTimelineMark = { key: 'stand', at: value, align: edgeAlign(value, standLines), lines: standLines }
   const marks: EuTimelineMark[] = [standMark]
   if (first) {
     const dates = start ? (end ? dateRangeDe(start, end) : `ab ${formatDateDe(start)}`) : `bis ${formatDateDe(end!)}`

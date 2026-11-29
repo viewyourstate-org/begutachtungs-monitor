@@ -192,7 +192,9 @@ export function noRvVerdictDe(deadline: string | null | undefined): string | nul
 }
 
 /**
- * Below this many days a Begutachtungsfrist is called short. Measured on
+ * Below this many days a Begutachtungsfrist is called short, the lowest of
+ * the three levels (`fristClassOf`); a line of our own, not the
+ * Verordnung's. Measured on
  * 30.09.2026 over list 81, Einlangen → Frist, GP XXV–XXVIII (983 drafts):
  * the median is 28 days in every period, with peaks at 28 and 42; under 21
  * days ran 26–33 % of drafts, under 14 days 11–17 %. Re-measured 28.11.2026
@@ -201,22 +203,23 @@ export function noRvVerdictDe(deadline: string | null | undefined): string | nul
  * drafts): median still 28 everywhere, under 21 days 24,1 / 24,5 / 23,4 /
  * 37,0 % for XXV–XXVIII.
  *
- * Three weeks and not two, because two would miss the case the flag is for:
+ * Three weeks and not two, because two would miss the case the level is for:
  * 115/ME XXVIII, the Sterbeverfügungsgesetz, ran exactly 14 days.
  */
 export const SHORT_FRIST_DAYS = 21
 
 /**
  * From this many days on the Frist is the one § 9 Abs. 3
- * WFA-Grundsatz-Verordnung names for the Regelfall: six weeks. Reached by
+ * WFA-Grundsatz-Verordnung names for the Regelfall: six weeks, „Volle
+ * Frist"; below it „unter dem Regelfall" (`fristClassOf`). Reached by
  * 22–25 % of drafts in the same measurement; by 18–27 % counted from the
  * Frist's start (28.11.2026, `FRIST_PRACTICE` below).
  */
 export const FULL_FRIST_DAYS = 42
 
 /**
- * Frist practice per Gesetzgebungsperiode — the context the `FristBar` and
- * the yardstick sentence give, measured for the period the draft's Frist
+ * Frist practice per Gesetzgebungsperiode — the median the single Frist bar
+ * draws where a draft stands outside the count (`DraftFristChart`), measured for the period the draft's Frist
  * began in (21.10.2026). Until then one median „seit 2013" stood for every
  * draft; readers who write Stellungnahmen asked to be compared with the
  * practice of the government in office, not with an average over four.
@@ -295,23 +298,38 @@ export function fristPeriodFor(start: string | null | undefined, kind: FristKind
 }
 
 /**
- * Where a Frist sits against practice and the Verordnung — only at the
- * edges, and at both of them.
+ * Where a federal draft's Frist sits against the Regelfall of § 9 Abs. 3
+ * WFA-Grundsatz-Verordnung (`BEDINGUNGEN_MASSSTAB.frist`), in three levels
+ * (29.11.2026, maintainer's decision; `docs/decisions/framing.md`, „The
+ * length of a Frist"):
  *
- * A flag against the six-week norm alone would stand on three quarters of
- * all pages: a blame counter, and one that stops meaning anything. So the
- * middle says nothing beyond its length, and a full Frist is named as
- * plainly as a short one (framing rule: what became of the procedure, both
- * ways).
+ *  - `full`, six weeks or more: „Volle Frist", the Frist reaches the
+ *    Regelfall;
+ *  - `under`, three weeks up to six: below the Regelfall, worded as the
+ *    fact alone, „Frist 38 Tage", no verdict word;
+ *  - `short`, under three weeks: „Kurze Frist: 19 Tage", as before. Under
+ *    the Regelfall as well; the three weeks are our own line
+ *    (`SHORT_FRIST_DAYS`), kept because ten days and five weeks are
+ *    different things for someone who wants to file.
+ *
+ * Every Frist with a length gets a level. Until 29.11.2026 only the edges
+ * did, on the reasoning that a mark against six weeks alone would stand on
+ * three quarters of all pages; the rule of 27.11.2026 on yardsticks took
+ * that back: that it stands on most is the finding. Never „zu kurz": the
+ * Verordnung allows less where a matter is urgent, so one short Frist is no
+ * breach, and no level takes a colour or a symbol of alarm.
+ *
+ * The Bund's only. A Land's Frist is not held against it (`landStations`,
+ * `viewOfLand`): the Verordnung binds „die Organe des Bundes".
  */
-export type FristClass = 'short' | 'full' | null
+export type FristClass = 'short' | 'under' | 'full' | null
 
 export function fristClassOf(start: string | null | undefined, deadline: string | null | undefined): FristClass {
   const days = spanInDays(start, deadline)
   if (days === null || days < 1) return null
   if (days < SHORT_FRIST_DAYS) return 'short'
-  if (days >= FULL_FRIST_DAYS) return 'full'
-  return null
+  if (days < FULL_FRIST_DAYS) return 'under'
+  return 'full'
 }
 
 /** The length alone — „2 Wochen", „10 Tage": weeks wherever the span is a
@@ -324,13 +342,49 @@ export function fristSpanDe(start: string | null | undefined, deadline: string |
   return days === 1 ? '1 Tag' : `${days} Tage`
 }
 
-/** „Kurze Frist: 2 Wochen" / „Volle Frist: 6 Wochen" at the edges, null in
- *  the middle — the one wording of the class, for rail and list alike. */
-export function fristClassLineDe(start: string | null | undefined, deadline: string | null | undefined): string | null {
+/**
+ * Each level's words, in one record: the one place a second language
+ * replaces them (29.11.2026, maintainer's decisions): the fact first and no
+ * verdict word for the middle level. The Regelfall stood beside every
+ * Frist below it for an afternoon („· Regelfall 6 Wochen"); it went from
+ * rail and list the same day: the draft's page sets the Frist against it
+ * (`DraftFristChart`), and „Kurze" and „Volle" already say where a Frist
+ * stands.
+ */
+const FRIST_CLASS_DE = {
+  short: (span: string) => `Kurze Frist: ${span}`,
+  under: (span: string) => `Frist ${span}`,
+  full: (span: string) => `Volle Frist: ${span}`,
+  /** The length where no yardstick applies (a Land's Frist): the middle level's words. */
+  plain: (span: string) => `Frist ${span}`,
+} as const
+
+/**
+ * The Frist as a check `/zahlen` counts for the period (`CountedCheck`,
+ * 29.11.2026): its question, in `/zahlen`'s words, and the way to the
+ * section that counts it, the link's words naming what it shows.
+ */
+export const FRIST_CHECK_DE = {
+  question: 'Wie lang war die Frist?',
+  to: '/zahlen#frist',
+  linkText: 'Alle Entwürfe: Wie lang war die Frist?',
+} as const
+
+/** The level with the length — „Kurze Frist: 19 Tage", „Frist 38 Tage",
+ *  „Volle Frist: 6 Wochen": the one wording for rail and list alike. Null
+ *  without a length. */
+export function fristLevelDe(start: string | null | undefined, deadline: string | null | undefined): string | null {
   const cls = fristClassOf(start, deadline)
   const span = fristSpanDe(start, deadline)
   if (!cls || !span) return null
-  return `${cls === 'short' ? 'Kurze' : 'Volle'} Frist: ${span}`
+  return FRIST_CLASS_DE[cls](span)
+}
+
+/** The length alone where no yardstick applies — „Frist 6 Wochen" for a
+ *  Land's draft (`landStations`). */
+export function fristPlainDe(start: string | null | undefined, deadline: string | null | undefined): string | null {
+  const span = fristSpanDe(start, deadline)
+  return span ? FRIST_CLASS_DE.plain(span) : null
 }
 
 /** „03.06.–17.06.2026", the year once where both ends share it; the
@@ -344,9 +398,8 @@ export function fristRangeDe(start: string | null | undefined, deadline: string)
 
 /**
  * The Frist, running or closed, as the fact under „Die Begutachtung": its
- * range, with the `FristBar` hung under it through the slot `after-frist`.
- * One row for both detail pages, so the title and the key the bar's slot is
- * named by cannot part. Structurally a `Fact` (`FactList`), kept free of the component here.
+ * range; the bar of its length stands under the frame
+ * (`DraftFristChart`, 29.11.2026). One row for both detail pages. Structurally a `Fact` (`FactList`), kept free of the component here.
  */
 export function fristFact(
   start: string | null | undefined,

@@ -12,9 +12,12 @@
  * itself — `nowrap` would have scrolled the page sideways there, and some of
  * these facts are sentences.
  *
- * The dot stays at the end of the line it closes (no-break space before it),
- * so no line starts with one. A slot, if given, stands after the last fact
- * as one more — a link, typically.
+ * The dot opens the fact after it (no-break space after it), so it moves to
+ * the next line with that fact and no line ends on one (29.11.2026,
+ * maintainer; until then it closed the fact before it, so that no line
+ * started with one, and a wrapped line ended on a dangling „·"). A slot, if
+ * given, stands after the last fact as one more — a link, typically — and
+ * takes its dot the same way.
  */
 defineProps<{
   parts: readonly string[]
@@ -25,7 +28,7 @@ const slots = defineSlots<{ default?: () => unknown }>()
 
 <template>
   <template v-for="(part, i) in parts" :key="i">
-    <span class="inline-block">{{ part }}<template v-if="i < parts.length - 1 || slots.default">&nbsp;·</template></span>{{ ' ' }}
+    <span class="inline-block"><template v-if="i > 0">·&nbsp;</template>{{ part }}</span>{{ ' ' }}
   </template>
-  <slot />
+  <span v-if="slots.default" class="inline-block"><template v-if="parts.length">·&nbsp;</template><slot /></span>
 </template>

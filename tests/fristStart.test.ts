@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { draftFristStart, fristStartOf } from '../shared/utils/fristStart'
 import { attachFristStart } from '../server/utils/ris/fristStart'
-import { fristClassLineDe } from '../app/utils/deadlines'
+import { fristLevelDe } from '../app/utils/deadlines'
 import { spanInDays } from '../shared/utils/format'
 import { draftSummary } from './helpers/builders'
 
@@ -41,14 +41,14 @@ describe('draftFristStart — for a draft object', () => {
   /* The real cases of GP XXVIII the decision moves, end to end through the
      production class. */
   it('moves the drafts the decision names', () => {
-    const line = (d: { arrivedAt: string; fristStart?: string }, deadline: string) => fristClassLineDe(draftFristStart(d), deadline)
+    const line = (d: { arrivedAt: string; fristStart?: string }, deadline: string) => fristLevelDe(draftFristStart(d), deadline)
     // 30/ME: 40 → 42 days, gains „Volle Frist".
-    expect(line({ arrivedAt: '2025-06-20' }, '2025-07-30')).toBeNull()
+    expect(line({ arrivedAt: '2025-06-20' }, '2025-07-30')).toBe('Frist 40 Tage')
     expect(line({ arrivedAt: '2025-06-20', fristStart: '2025-06-18' }, '2025-07-30')).toBe('Volle Frist: 6 Wochen')
-    // 12/ME: 13 → 31 days, loses „Kurze Frist".
+    // 12/ME: 13 → 31 days, from „Kurze Frist" to under the Regelfall.
     expect(line({ arrivedAt: '2025-04-29' }, '2025-05-12')).toBe('Kurze Frist: 13 Tage')
     expect(spanInDays(draftFristStart({ arrivedAt: '2025-04-29', fristStart: '2025-04-11' }), '2025-05-12')).toBe(31)
-    expect(line({ arrivedAt: '2025-04-29', fristStart: '2025-04-11' }, '2025-05-12')).toBeNull()
+    expect(line({ arrivedAt: '2025-04-29', fristStart: '2025-04-11' }, '2025-05-12')).toBe('Frist 31 Tage')
     // 60/ME: no RIS record — 28 days from Einlangen.
     expect(spanInDays(draftFristStart({ arrivedAt: '2025-10-13' }), '2025-11-10')).toBe(28)
   })

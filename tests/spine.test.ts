@@ -120,15 +120,15 @@ describe('stations — how long the Frist ran', () => {
       .toEqual(['Kurze Frist: 2 Wochen', '10.06.–24.06.2026', '143 Stellungnahmen'])
   })
 
-  it('names the class only at the edges: short under three weeks, full from six', () => {
+  it('names every level: short under three weeks, under the Regelfall up to six, full from six', () => {
     expect(beg(draft({ arrivedAt: '2026-06-01', deadline: '2026-06-29' }))[0])
-      .toBe('4 Wochen Frist')
+      .toBe('Frist 4 Wochen')
     expect(beg(draft({ arrivedAt: '2026-06-01', deadline: '2026-06-22' }))[0])
-      .toBe('3 Wochen Frist')
+      .toBe('Frist 3 Wochen')
     expect(beg(draft({ arrivedAt: '2026-06-01', deadline: '2026-06-21' }))[0])
       .toBe('Kurze Frist: 20 Tage')
     expect(beg(draft({ arrivedAt: '2026-06-01', deadline: '2026-07-12' }))[0])
-      .toBe('41 Tage Frist')
+      .toBe('Frist 41 Tage')
   })
 
   it('stays in days for spans that are not whole weeks', () => {
@@ -154,14 +154,14 @@ describe('stations — how long the Frist ran', () => {
         .toEqual(['Volle Frist: 6 Wochen', '18.06.–30.07.2025'])
     })
 
-    it('12/ME: RIS 11.04., Einlangen 29.04., Frist 12.05.2025 → 31 days, no class', () => {
+    it('12/ME: RIS 11.04., Einlangen 29.04., Frist 12.05.2025 → 31 days, under the Regelfall', () => {
       expect(beg(draft({ arrivedAt: '2025-04-29', fristStart: '2025-04-11', deadline: '2025-05-12' })).slice(0, 2))
-        .toEqual(['31 Tage Frist', '11.04.–12.05.2025'])
+        .toEqual(['Frist 31 Tage', '11.04.–12.05.2025'])
     })
 
     it('60/ME: no RIS record, so from Einlangen 13.10. to 10.11.2025 → 4 Wochen', () => {
       expect(beg(draft({ arrivedAt: '2025-10-13', deadline: '2025-11-10' })).slice(0, 2))
-        .toEqual(['4 Wochen Frist', '13.10.–10.11.2025'])
+        .toEqual(['Frist 4 Wochen', '13.10.–10.11.2025'])
     })
 
     it('keeps Einlangen as the Entwurf row\'s own date', () => {
@@ -677,7 +677,7 @@ describe('landStations — a Land\'s draft', () => {
   it('draws three rows where the monitor does not follow the draft, and the last one says so', () => {
     const list = landStations(land())
     expect(names(list)).toEqual(['Entwurf', 'Begutachtung', 'Landesgesetzblatt'])
-    expect(list[1]!.facts).toEqual(['Volle Frist: 6 Wochen', '05.01.–16.02.2026'])
+    expect(list[1]!.facts).toEqual(['Frist 6 Wochen', '05.01.–16.02.2026'])
     expect(list[2]).toMatchObject({ state: 'open', facts: ['Nicht im Monitor'] })
     expect(list[2]!.source?.href).toBe('https://www.ris.bka.gv.at/Ergebnis.wxe?Abfrage=LgblAuth&Bundesland=Salzburg')
     expect(landStatusDe(land())).toBe('Begutachtung beendet')
@@ -715,7 +715,8 @@ describe('landStations — a Land\'s draft', () => {
     expect(landStations(land(), 1)[1]!.facts.at(-1)).toBe('1 Stellungnahme veröffentlicht')
     expect(landStations(land(), 0)[1]!.facts.at(-1)).toBe('keine veröffentlicht')
     expect(landStations(land({ active: true }), 0)[1]!.facts.at(-1)).toBe('noch keine veröffentlicht')
-    expect(landStations(land(), null)[1]!.facts).toEqual(['Volle Frist: 6 Wochen', '05.01.–16.02.2026'])
+    // The length alone: the Regelfall is the Bund's, no Land's (29.11.2026).
+    expect(landStations(land(), null)[1]!.facts).toEqual(['Frist 6 Wochen', '05.01.–16.02.2026'])
   })
 
   it('draws five rows from the Landtag\'s record, and „bisher keine" where no Vorlage came', () => {

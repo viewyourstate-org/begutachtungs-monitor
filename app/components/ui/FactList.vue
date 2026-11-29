@@ -33,8 +33,8 @@
  * surface and so made the two look alike. Since 29.11.2026 it is filled a
  * step below the page (`frame`, maintainer): transparent, its hairline
  * left it lost on the page. Set back for what one consults, raised for
- * what one operates. A ring that cuts a mark out of a line (`ScaleBar`, in
- * the FristBar) takes the frame's grey through `--ground`.
+ * what one operates. A ring that cuts a mark out of a line (`ScaleBar`)
+ * takes the frame's grey through `--ground`.
  * Always framed since 04.10.2026: every caller passed `frame`, so the bare
  * form it switched off was a second layout nobody rendered.
  *

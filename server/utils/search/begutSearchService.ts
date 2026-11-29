@@ -453,7 +453,7 @@ export async function searchRunningBegut(raw: string): Promise<BegutSearchRespon
     const hit: BegutSearchHit = {
       entry: draft
         // With the Frist's start from the same map (28.11.2026), so the hit's
-        // „Kurze/Volle Frist" reads as on the list.
+        // Frist level (`fristLevelDe`) reads as on the list.
         ? { kind: 'draft', draft: attachFristStart([reconcileActive(draft)], [map])[0]! }
         : { kind: 'ris', consultation: toConsultationView(detail) },
       ...evidence,

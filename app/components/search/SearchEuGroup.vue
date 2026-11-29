@@ -59,7 +59,7 @@ const none = computed(() => answers.value.filter((a) => a.group.hits?.length ===
       <ListBox class="mt-2">
         <template #header>
           <p class="text-sm text-ink-muted">
-            {{ SEARCH_DE.count(group.hits!.length) }}<template v-if="bySources(group)"> · {{ SEARCH_DE.eu.sources(chosen) }}</template>
+            {{ SEARCH_DE.count(group.hits!.length) }}<template v-if="bySources(group)"> ·&nbsp;{{ SEARCH_DE.eu.sources(chosen) }}</template>
           </p>
         </template>
         <SearchHitList :hits="group.hits!.slice(0, SEARCH_HITS_SHOWN)" :query="query" :heading-level="4" />

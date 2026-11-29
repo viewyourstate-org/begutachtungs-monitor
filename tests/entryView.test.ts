@@ -126,26 +126,40 @@ describe('Zone 4 — Stand', () => {
   it('counts the open window\'s class from `fristStart` where present', () => {
     const open = (over: Partial<DraftSummary>) => viewOfDraft(draft({ active: true, deadline: '2099-10-16', ...over })).note
     // 30/ME's shape: 40 days by Einlangen, 42 by RIS → „Volle Frist".
-    expect(open({ arrivedAt: '2099-09-06' })).toBeNull()
+    expect(open({ arrivedAt: '2099-09-06' })).toBe('Frist 40 Tage')
     expect(open({ arrivedAt: '2099-09-06', fristStart: '2099-09-04' })).toBe('Volle Frist: 6 Wochen')
-    // 84/ME's shape: 20 days by Einlangen, 21 by RIS → no longer „Kurze Frist".
+    // 84/ME's shape: 20 days by Einlangen, 21 by RIS → under the Regelfall, no longer „Kurze Frist".
     expect(open({ arrivedAt: '2099-09-26' })).toBe('Kurze Frist: 20 Tage')
-    expect(open({ arrivedAt: '2099-09-26', fristStart: '2099-09-25' })).toBeNull()
+    expect(open({ arrivedAt: '2099-09-26', fristStart: '2099-09-25' })).toBe('Frist 3 Wochen')
     // `fristStart: null` is the same as absent.
     expect(open({ arrivedAt: '2099-09-26', fristStart: null })).toBe('Kurze Frist: 20 Tage')
   })
 
-  it('names a short or full window in zone 2, on an open entry only', () => {
+  it('names every level of the window in zone 2, on an open entry only', () => {
     const open = (arrivedAt: string, deadline: string) =>
       viewOfDraft(draft({ active: true, arrivedAt, deadline })).note
     expect(open('2099-10-02', '2099-10-16')).toBe('Kurze Frist: 2 Wochen')
     expect(open('2099-09-04', '2099-10-16')).toBe('Volle Frist: 6 Wochen')
-    expect(open('2099-09-18', '2099-10-16')).toBeNull()
-    // Closed: the archive carries no class, the detail page says it.
+    expect(open('2099-09-18', '2099-10-16')).toBe('Frist 4 Wochen')
+    // Closed: the archive carries no level, the detail page says it.
     expect(viewOfDraft(draft({ active: false, arrivedAt: '2025-08-17', deadline: PAST })).note).toBeNull()
     // And never in the Stand box, whose height every row shares.
     expect(viewOfDraft(draft({ active: true, arrivedAt: '2099-10-02', deadline: '2099-10-16' })).state)
       .not.toHaveProperty('span')
+  })
+
+  /* 29.11.2026: the Regelfall is the Bund's. A federal RIS record carries the
+     level; a Land's row carries none, whatever its length. */
+  it('marks a federal RIS record, and never a Land\'s row', () => {
+    expect(viewOfRis(ris({ active: true, startedAt: '2099-09-18', deadline: '2099-10-16' })).note)
+      .toBe('Frist 4 Wochen')
+    const land: LandConsultation = {
+      id: 'ooe-2026-16120', land: 'ooe', kind: 'gesetz', title: 'Oö. Gleichbehandlungsgesetz', startedAt: '2099-09-18',
+      deadline: '2099-10-16', url: 'https://www.land-oberoesterreich.gv.at/', documents: [], active: true,
+    }
+    expect(viewOfLand(land).note).toBeNull()
+    expect(viewOfLand({ ...land, startedAt: '2099-10-06' }).note).toBeNull()
+    expect(viewOfLand({ ...land, startedAt: '2099-08-01' }).note).toBeNull()
   })
 
   /* A status reached is evidenced by its citation, not by the deadline's end

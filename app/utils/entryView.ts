@@ -57,7 +57,7 @@ import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { isLandLaw, type DraftListRow } from '#shared/utils/draftOrder'
 import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStations'
-import { type DeadlineTone, deadlineTone, fristClassLineDe, isNewArrival, isWithinNewWindow } from './deadlines'
+import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
 import { antragRouteCitation } from '#shared/utils/antragPath'
@@ -159,8 +159,8 @@ export interface EntryView {
   aliases: readonly string[]
   /**
    * A procedural fact that belongs to the identity, e.g. „ohne Begutachtung"
-   * — or, on an open Entwurf, „Kurze Frist: 2 Wochen" / „Volle Frist: 6
-   * Wochen" (`openFristNote`).
+   * — or, on an open federal Entwurf, its Frist's level: „Kurze Frist: 2
+   * Wochen", „Frist 4 Wochen", „Volle Frist: 6 Wochen" (`openFristNote`).
    */
   note: string | null
   /**
@@ -205,15 +205,20 @@ function openState(deadline: string | null, active: boolean): EntryState {
 }
 
 /**
- * Zone 2's Frist token: the class of an OPEN window, at the edges only
- * (`fristClassLineDe`). In the identity line and not in the Stand box: the
- * box answers „how much time is left", this answers „how long was the
- * window", and a third line in the box made that one row taller than every
- * other (30.09.2026). Closed entries carry none — on the archive it would
- * stand on a quarter of the rows; the detail page says it there.
+ * Zone 2's Frist token: the level of an OPEN window against the Regelfall
+ * (`fristLevelDe`), all three levels since 29.11.2026 (maintainer's
+ * decision): plain text like every token of the line, the short one too,
+ * and no colour, which stays with the urgency in the Stand box. The middle
+ * level stands on most open rows; that is the finding, not noise
+ * (`docs/decisions/framing.md`). In the identity line and not in the
+ * Stand box: the box answers „how much time is left", this answers „how
+ * long was the window", and a third line in the box made that one row
+ * taller than every other (30.09.2026). Closed entries carry none — on the
+ * archive it would stand on every row and say nothing a reader filters for;
+ * the detail page says it there.
  */
 function openFristNote(start: string | null, deadline: string | null, active: boolean): string | null {
-  return active ? fristClassLineDe(start, deadline) : null
+  return active ? fristLevelDe(start, deadline) : null
 }
 
 /**
@@ -493,7 +498,7 @@ export function viewOfDraft(
      * the Vorlage route („Kundgemacht") and the station is OUR inference —
      * matched by wording, not read off a pointer (`antragPath.ts`). A
      * procedural fact beside the citation, like „ohne Begutachtung". */
-    // The Frist's class from its start (`draftFristStart`, 28.11.2026), as on
+    // The Frist's level from its start (`draftFristStart`, 28.11.2026), as on
     // the draft's own page; the „Neu" mark above keeps Einlangen.
     note: antrag ? `als Initiativantrag ${antrag}` : openFristNote(draftFristStart(draft), draft.deadline, draft.active),
     eu: euLeadOf(draft.eu),
@@ -651,8 +656,8 @@ export function viewOfLand(c: LandConsultation): EntryView {
     ministry: { code: name, name: landPublisherDe(c) },
     coMinistries: [],
     aliases: [],
-    // No Frist class: „kurz" and „voll" are measured against the Bund's
-    // Regelfall, which binds no Land.
+    // No Frist level: all three are measured against the Bund's Regelfall,
+    // which binds no Land (`fristClassOf`).
     note: null,
     eu: euLeadOf(c.eu),
     // A station the Land recorded this week, else a Begutachtung that began this week.

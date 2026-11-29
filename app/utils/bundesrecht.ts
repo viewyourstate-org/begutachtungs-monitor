@@ -201,7 +201,7 @@ export function bundLandActPageView(r: BundLandActResponse): BundLandActPageView
   const laneOf = (d: (typeof drawn)[number]) => laneBarOf(at, d.begutachtung, d.stand!, ticks)
   const chart: EuChartView | null = drawn.length && span > 0
     ? {
-        deadlines: act.kundmachung ? [{ key: 'kundmachung', at: at(act.kundmachung), align: edgeAlign(at(act.kundmachung)), lines: ['Kundmachung', formatDateDe(act.kundmachung)] }] : [],
+        deadlines: act.kundmachung ? [{ key: 'kundmachung', at: at(act.kundmachung), align: edgeAlign(at(act.kundmachung), ['Kundmachung', formatDateDe(act.kundmachung)]), lines: ['Kundmachung', formatDateDe(act.kundmachung)] }] : [],
         lanes: drawn.map((d) => ({
           key: d.key,
           path: d.path,

@@ -16,7 +16,12 @@
  */
 import type { EuTimelineMark } from '~/utils/euRecht'
 
-const props = defineProps<{ marks: EuTimelineMark[]; tier?: 0 | 1 }>()
+const props = defineProps<{
+  marks: EuTimelineMark[]
+  tier?: 0 | 1
+  /** The labels of a yardstick (the Umsetzungsfristen), in ink as `ScaleBar`'s (29.11.2026); else the muted ink of a column tick. */
+  yardstick?: boolean
+}>()
 
 const ALIGN: Record<EuTimelineMark['align'], string> = {
   start: '',
@@ -36,7 +41,7 @@ const rowClass = computed(() => shown(props.marks.some(narrowIn), props.marks.so
 
 <template>
   <div class="w-full pr-1.5" :class="rowClass">
-    <div class="relative text-xs leading-4 text-ink-muted" :style="{ height }">
+    <div class="relative text-xs leading-4" :class="yardstick ? 'text-ink' : 'text-ink-muted'" :style="{ height }">
       <span
         v-for="mark in marks"
         :key="mark.key"

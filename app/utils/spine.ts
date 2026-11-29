@@ -52,7 +52,7 @@ import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME } from '#shared/utils/laender'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { fristClassLineDe, fristRangeDe, fristSpanDe } from './deadlines'
+import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
 import { landLawBegutachtungFacts } from './landLaw'
 import { namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
@@ -158,13 +158,12 @@ export interface StationContext {
  * XXVIII, 94 % within a day of RIS's start). The Entwurf's row above still
  * states Einlangen, so the range here can begin before it.
  */
-function fristDurationDe(start: string | null, deadline: string | null): string | null {
-  // At the edges the class leads, so the row says at a glance what the
-  // bar under „Die Begutachtung" draws (`fristClassLineDe`, `FristBar`).
-  const edge = fristClassLineDe(start, deadline)
-  if (edge) return edge
-  const span = fristSpanDe(start, deadline)
-  return span ? `${span} Frist` : null
+function fristDurationDe(start: string | null, deadline: string | null, yardstick: boolean): string | null {
+  // A federal draft's level against the Regelfall leads (`fristLevelDe`,
+  // three levels since 29.11.2026), so the row says at a glance what the bar
+  // under „Die Begutachtung" draws (`DraftFristChart`). A Land's Frist
+  // states its length alone: the Regelfall is the Bund's (`landStations`).
+  return yardstick ? fristLevelDe(start, deadline) : fristPlainDe(start, deadline)
 }
 
 /**
@@ -173,7 +172,9 @@ function fristDurationDe(start: string | null, deadline: string | null): string 
  * Duration, then the dates — „Kurze Frist: 2 Wochen · 10.06.–24.06.2026" —
  * in the words of „Die Begutachtung" below („2 Wochen · 10.06.–24.06.2026",
  * `fristRangeDe`), so the rail and the section it summarises state one fact
- * one way. The class prefix stays the rail's own, at the edges only.
+ * one way. The level against the Regelfall leads on a federal draft
+ * (`fristLevelDe`); a Land's row (`yardstick` false) states the length
+ * alone, „Frist 5 Wochen", since the Regelfall binds no Land.
  *
  * Two parts, not one phrase: until 01.10.2026 the date rode on the duration
  * as „…, endete am 24.06.2026" and „…, bis …", a third wording beside the
@@ -181,9 +182,9 @@ function fristDurationDe(start: string | null, deadline: string | null): string 
  * so the line no longer changes shape with the state. Without a duration the
  * line is the absence or the bare date, as before (`fristEndedDe`).
  */
-function fristLineDe(start: string | null, deadline: string | null, active: boolean): string[] {
+function fristLineDe(start: string | null, deadline: string | null, active: boolean, yardstick = true): string[] {
   if (!deadline) return ['keine Frist angegeben']
-  const dur = fristDurationDe(start, deadline)
+  const dur = fristDurationDe(start, deadline, yardstick)
   if (dur) return [dur, fristRangeDe(start, deadline)]
   return [active ? `Frist bis ${formatDateDe(deadline)}` : fristEndedDe(deadline)]
 }
@@ -1653,7 +1654,11 @@ export function landStations(
       state: d.active || (d.fristUnknown && !(d.stage && d.stage !== 'unknown')) ? 'current' : 'done',
       // A closed draft's Frist is gone from some registers (Salzburg): no
       // „keine Frist angegeben", which would blame the Land for our gap.
-      facts: kept(...(d.deadline ? fristLineDe(d.startedAt, d.deadline, d.active) : d.fristUnknown ? ['Frist unbekannt'] : []), count),
+      // The length alone, no level: the Regelfall of six weeks is the
+      // Bund's (§ 9 Abs. 3 WFA-Grundsatz-Verordnung binds its organs), and
+      // „Volle Frist" stood here until 29.11.2026 against the list, which
+      // never marked a Land's row.
+      facts: kept(...(d.deadline ? fristLineDe(d.startedAt, d.deadline, d.active, false) : d.fristUnknown ? ['Frist unbekannt'] : []), count),
       comparison: null,
     },
   ]

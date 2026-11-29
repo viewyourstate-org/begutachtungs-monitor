@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   deadlineTone,
+  fristLevelDe,
+  fristPlainDe,
   fristClassOf,
   fristDivergence,
   fristFact,
@@ -143,12 +145,26 @@ describe('isWithinNewWindow', () => {
   })
 })
 
-describe('fristClassOf — only the edges carry a class', () => {
-  it('is short under 21 days, full from 42, silent between', () => {
+describe('fristClassOf — three levels against the Regelfall', () => {
+  it('is short under 21 days, under the Regelfall from 21, full from 42', () => {
+    expect(fristClassOf('2026-06-01', '2026-06-02')).toBe('short') // 1
     expect(fristClassOf('2026-06-01', '2026-06-21')).toBe('short') // 20
-    expect(fristClassOf('2026-06-01', '2026-06-22')).toBeNull() // 21
-    expect(fristClassOf('2026-06-01', '2026-07-12')).toBeNull() // 41
+    expect(fristClassOf('2026-06-01', '2026-06-22')).toBe('under') // 21
+    expect(fristClassOf('2026-06-01', '2026-07-12')).toBe('under') // 41
     expect(fristClassOf('2026-06-01', '2026-07-13')).toBe('full') // 42
+    expect(fristClassOf('2026-06-01', '2026-08-01')).toBe('full') // 61
+  })
+
+  it('words every level, the fact first and no verdict word for the middle one', () => {
+    expect(fristLevelDe('2026-06-01', '2026-06-11')).toBe('Kurze Frist: 10 Tage')
+    expect(fristLevelDe('2026-06-01', '2026-06-20')).toBe('Kurze Frist: 19 Tage')
+    expect(fristLevelDe('2026-06-01', '2026-06-29')).toBe('Frist 4 Wochen')
+    expect(fristLevelDe('2026-06-01', '2026-07-09')).toBe('Frist 38 Tage')
+    expect(fristLevelDe('2026-06-01', '2026-07-12')).toBe('Frist 41 Tage')
+    expect(fristLevelDe('2026-06-01', '2026-07-13')).toBe('Volle Frist: 6 Wochen')
+    expect(fristLevelDe(null, '2026-07-13')).toBeNull()
+    // A Land's Frist: the length alone.
+    expect(fristPlainDe('2026-06-01', '2026-07-13')).toBe('Frist 6 Wochen')
   })
 
   it('says nothing where the span cannot be made', () => {

@@ -173,7 +173,7 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
                   </p>
                   <!-- The card says stage and act in words; from `md` the columns carry them. -->
                   <p class="mt-0.5 text-sm text-ink-muted md:hidden">
-                    {{ DE.said.stage }}: {{ row.stage }}<template v-if="row.act"> · {{ DE.said.act }}: {{ row.act }}</template>
+                    {{ DE.said.stage }}: {{ row.stage }}<template v-if="row.act"> ·&nbsp;{{ DE.said.act }}: {{ row.act }}</template>
                   </p>
                 </div>
                 <p class="hidden w-40 shrink-0 text-sm text-ink-secondary md:block">

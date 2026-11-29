@@ -178,6 +178,17 @@ describe('euFactView — two dates, no verdict', () => {
     expect(t.narrowDeadlines!.length).toBeLessThan(t.deadlines.length)
   })
 
+  it('aligns a label near the start inward where, centred, it would leave a phone\'s track (11/ME, 2024/1385)', () => {
+    // 25.04.2025 → 14.06.2027: the Begutachtung to 06.06.2025, the Bundesgesetzblatt of 24.07.2025 at 12 %.
+    const at = (iso: string) => ((dayOf(iso) - dayOf('2025-04-25')) / (dayOf('2027-06-14') - dayOf('2025-04-25'))) * 100
+    const bar = laneBarOf(at, { start: '2025-04-25', end: '2025-06-06' }, { date: '2025-07-24', label: 'Bundesgesetzblatt' }, ['2027-06-14'])
+    expect(bar.marks.map((m) => [m.key, m.align, m.tier])).toEqual([
+      ['begutachtung', 'start', undefined],
+      ['stand', 'start', 1],
+    ])
+    expect(bar.band![1]).toBeCloseTo(5.4, 0)
+  })
+
   it('drops the stand a tier on a phone only, where the labels meet at its width alone (the act page, Oberösterreich)', () => {
     // A track of 07.10.2025 → 30.09.2026; the Begutachtung dated only by its end, the Landesgesetzblatt six weeks later.
     const at = (iso: string) => ((dayOf(iso) - dayOf('2025-10-07')) / (dayOf('2026-09-30') - dayOf('2025-10-07'))) * 100

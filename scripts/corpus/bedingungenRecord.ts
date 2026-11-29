@@ -97,7 +97,7 @@ interface DraftRow {
   fristDays: number | ''
   /** From Einlangen, for comparison. */
   fristDaysByArrival: number | ''
-  fristClass: 'short' | 'full' | ''
+  fristClass: 'short' | 'under' | 'full' | ''
   lastRv: string
   rvDate: string
   tabledBeforeFristEnd: boolean | ''

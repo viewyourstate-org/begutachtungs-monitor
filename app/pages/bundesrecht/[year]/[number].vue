@@ -90,7 +90,7 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
             {{ page.subject }}
           </p>
           <p class="mt-2 text-sm text-ink-secondary">
-            <template v-if="page.kundmachung">{{ page.kundmachung }}</template><template v-if="page.vorlage"><template v-if="page.kundmachung"> · </template>Vorlage {{ page.vorlage }}</template><template v-if="page.me"> · Ministerialentwurf <NuxtLink :to="page.me.path" class="link-inline">{{ page.me.citation }}</NuxtLink></template>
+            <template v-if="page.kundmachung">{{ page.kundmachung }}</template><template v-if="page.vorlage"><template v-if="page.kundmachung"> ·&nbsp;</template>Vorlage {{ page.vorlage }}</template><template v-if="page.me"> ·&nbsp;Ministerialentwurf <NuxtLink :to="page.me.path" class="link-inline">{{ page.me.citation }}</NuxtLink></template>
           </p>
           <!-- The Frist as the act sets it, in its own words (D6). -->
           <p v-if="page.fristClause" class="mt-2 text-sm text-ink-secondary">

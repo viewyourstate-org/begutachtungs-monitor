@@ -161,7 +161,34 @@ the reasoning in full stands in that component's header comment.
   in semibold (`card-heading`), a fact's label in a frame medium weight
   (`FactList`).
 - **The middle dot separates in credit lines and figures** („Quelle: … ·
-  Grafik: …", „1.085 · 23,0 %"; maintainer, 20.11.2026).
+  Grafik: …", „1.085 · 23,0 %"; maintainer, 20.11.2026). **It is bound to
+  the text after it, so no line ends on one** (maintainer, 29.11.2026): in
+  a fact line the dot opens its fact (`FactLine`, `AnliegenFactLine`), in a
+  list row's identity line it stands inside the token it precedes
+  (`EntryItem`), and in running markup it is written „ ·&nbsp;" with the
+  next words. Until then a fact line kept it at the end of the line it
+  closed, so that no line started with one.
+- **A value set against a yardstick is drawn in `/zahlen`'s chart
+  grammar** (maintainer, 29.11.2026; `ScaleBar` and its wrappers: a
+  draft's single Frist bar, the wait for the Regierungsvorlage, the EU
+  timelines). A yardstick an official body or the procedure set (the
+  Regelfall, an Umsetzungsfrist) is a solid ink tick with its label in
+  ink, as the Regelfall's column; a comparison figure from the data (a
+  median, a share within a window) is the dashed rule with its label in
+  ink, the median as on `/zahlen` („Median 4 Wochen (28 Tage)"); the
+  value keeps the ink line and dot, or, where it is a length (a draft's
+  Frist, `DraftFristChart`), `MeterBar` in `/zahlen`'s two tones split at
+  the yardstick: light grey under six weeks, ink from six weeks on, as the
+  Frist columns (`regelfallTone`). Not the highlighter: yellow marks what
+  is current or stands out among many, and one bar of a fixed length is
+  neither (maintainer, 29.11.2026). A dashed rule that crosses a bar is cut
+  out of it by a ring of the ground (`--ground`); other labels are
+  the muted ink of a column tick, `text-xs`. A span the draft went through
+  (the Begutachtung on the EU timelines) is a thicker ink band on the line
+  (`ScaleBar` `band`). A label never leaves its track: near either end, or
+  where centred it would leave a phone's track, it aligns inward
+  (`edgeAlign`). The question and the „Maßstab" fold (`CountedCheck`)
+  stand only where `/zahlen` counts the same check.
 - **A marked change is also spoken** (23.11.2026, `DiffText`), through CSS
   generated content, never a hidden span, which would land in copied law
   text and the page search.

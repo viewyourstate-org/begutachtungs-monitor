@@ -15,6 +15,7 @@
  * Pure module.
  */
 import { EDITORIAL_BADGE_DEFINITION } from '#shared/utils/lawStations'
+import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
 
 export interface Term {
@@ -27,10 +28,10 @@ export interface Term {
    (`/so-funktionierts#wartezeit` until 14.11.2026). */
 const NAMED_WINDOW_MONTHS = Math.round(RV_LATENCY_CONTEXT_DAYS / 30.44)
 
-/* The Regelfall and the yardstick are the same for both Frist words; only
-   the threshold differs. */
-const FRIST_CONTEXT =
-  'Im Regelfall vorgesehen sind sechs Wochen (§ 9 Abs. 3 WFA-Grundsatz-Verordnung). Zum Vergleich steht der Median der Gesetzgebungsperiode, in der die Frist begann – seit 2013 in jeder Periode rund vier Wochen.'
+/* The yardstick is the same for the three levels of a federal draft's
+   Frist (`fristClassOf`), quoted in its own words from the one constant
+   `/zahlen` quotes too; only the level differs. */
+const FRIST_CONTEXT = `${BEDINGUNGEN_MASSSTAB.frist.source}: „${BEDINGUNGEN_MASSSTAB.frist.text}“ Zum Vergleich steht der Median der Gesetzgebungsperiode, in der die Frist begann – seit 2013 in jeder Periode rund vier Wochen.`
 
 export const TERMS = {
   /** The § comparison after the Begutachtung (`LawDiffSection`). */
@@ -78,12 +79,16 @@ export const TERMS = {
       'Eine Stellungnahme geht direkt an das Land, und wie viele eingehen, zählt kein Land öffentlich. Hier steht deshalb keine Zahl.',
   },
   'frist-voll': {
-    label: 'voll',
-    definition: `Eine Frist von sechs Wochen oder mehr. ${FRIST_CONTEXT}`,
+    label: 'Volle Frist',
+    definition: `Die Frist erreicht den Regelfall von sechs Wochen: sechs Wochen und mehr. ${FRIST_CONTEXT}`,
+  },
+  'frist-unter-regelfall': {
+    label: 'unter dem Regelfall von sechs Wochen',
+    definition: `Die Frist ist kürzer als der Regelfall von sechs Wochen, aber drei Wochen oder länger. ${FRIST_CONTEXT}`,
   },
   'frist-kurz': {
-    label: 'kurz',
-    definition: `Eine Frist unter drei Wochen. ${FRIST_CONTEXT}`,
+    label: 'Kurze Frist',
+    definition: `Die Frist ist kürzer als drei Wochen und liegt damit ebenfalls unter dem Regelfall von sechs Wochen; die Grenze von drei Wochen zieht der Monitor. ${FRIST_CONTEXT}`,
   },
   genannt: {
     label: 'genannt',

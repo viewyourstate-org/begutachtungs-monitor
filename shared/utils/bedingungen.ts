@@ -31,9 +31,10 @@
  */
 import type { TakenUp } from '../types'
 import data from '../data/bedingungen.json'
-import { countLabelDe, formatDateDe, formatNumberDe, spanInDays } from './format'
+import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDays, weeksDe } from './format'
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
+import { BEDINGUNGEN_MASSSTAB } from './massstab'
 import { vorlagePath } from './procedureRoot'
 import { takenUpWordsDe } from './takenUpSearch'
 
@@ -211,26 +212,6 @@ export function nVonN(n: number, whole: number): string {
   return `${formatNumberDe(n)} von ${formatNumberDe(whole)}`
 }
 
-/** „24,5": a median in days with a German comma; whole numbers without a decimal. */
-export function daysDe(days: number): string {
-  return days.toLocaleString('de-AT', { maximumFractionDigits: 1, useGrouping: false })
-}
-
-/** „5,7": a length in days as weeks with one decimal and a German comma (40 days → „5,7", 42 → „6,0", 28 → „4,0"). One decimal tells 41 days („5,9") from the Regelfall's 42 („6,0"). */
-export function weeksDe(days: number): string {
-  // Tenths of a week, rounded half up; days × 10 / 7 keeps 24,5 days at exactly 35.
-  return (Math.round((days * 10) / 7) / 10).toFixed(1).replace('.', ',')
-}
-
-/**
- * „4 Wochen (28 Tage)", „3,7 Wochen (26 Tage)": the period's median in a
- * line of figures, whole weeks without a decimal, the days in brackets.
- */
-function medianWeeksDaysDe(days: number): string {
-  const weeks = days % 7 === 0 ? String(days / 7) : weeksDe(days)
-  return `${weeks} ${weeks === '1' ? 'Woche' : 'Wochen'} (${daysDe(days)} ${days === 1 ? 'Tag' : 'Tage'})`
-}
-
 /**
  * One part of a whole as the page's legend rows lay it out (`StackLegend`):
  * the name, the percentage as the figure, the count as the quiet text before
@@ -342,28 +323,6 @@ export function ministryListQuery(code: string, gp: string = BEDINGUNGEN.gp): { 
 /* ------------------------------------------------------------------ */
 /* The yardsticks and the one outside figure                           */
 /* ------------------------------------------------------------------ */
-
-/**
- * The two official yardsticks `/zahlen` counts against, each read at
- * its source (`docs/decisions/framing.md`, „The conditions for taking part,
- * GP XXVIII"). Their wording, date and address are constants of the
- * yardstick, not figures of the count, so they stand here once and the page
- * quotes them from here.
- */
-export const BEDINGUNGEN_MASSSTAB = {
-  frist: {
-    text: 'Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen.',
-    source: '§ 9 Abs. 3 WFA-Grundsatz-Verordnung',
-    href: 'https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008150&Paragraf=9',
-  },
-  uebernommen: {
-    /** The day the Nationalrat adopted the Entschließung. */
-    adoptedOn: '2017-05-16',
-    text: 'in der Regierungsvorlage kurz begründet darzustellen, welchen Anregungen, die im Begutachtungsverfahren ergingen, bei der Formulierung der Regierungsvorlage gefolgt wurde',
-    source: 'Entschließung 200/E XXV. GP, Punkt 2e',
-    href: 'https://www.parlament.gv.at/dokument/XXV/E/200/fnameorig_637132.html',
-  },
-} as const
 
 /** „Der Nationalrat hat die Mitglieder der Bundesregierung am 16.05.2017 ersucht,": the lead-in to the Entschließung's words. */
 export function entschliessungLeadDe(): string {

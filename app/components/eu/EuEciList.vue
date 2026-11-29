@@ -102,7 +102,7 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
           <!-- The count line, and on a phone the order beside it: from `md` the column header orders. -->
           <div v-if="ready" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p class="text-sm text-ink-muted" aria-live="polite">
-              {{ DE.count(rows.length) }} · {{ DE.countSource }}
+              {{ DE.count(rows.length) }} ·&nbsp;{{ DE.countSource }}
             </p>
             <div v-if="rows.length > 1" class="flex min-w-0 items-center gap-2 md:hidden">
               <label :for="sortId" class="shrink-0 text-sm text-ink-secondary">{{ DE.sortLabel }}</label>

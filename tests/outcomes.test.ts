@@ -66,12 +66,12 @@ describe('RV base rates (scripts/corpus/rvLatency.ts, 2026-09-08)', () => {
     expect(RV_BASE_RATES[0]!.gp).toBe(ended[0])
   })
 
-  it('draws the wait on the latency window, with the median and the window as ticks', () => {
+  it('draws the wait on the latency window, with the median and the window as dashed rules', () => {
     const r = rvBaseRateFor('XXVIII')
     const { value, marks } = rvWaitScale(18, r)
     expect(value).toBeCloseTo(10)
     expect(marks.map((m) => [m.key, Math.round(m.at), m.align, m.lines.join(' ')])).toEqual([
-      ['median', 22, 'center', 'Hälfte der Vorlagen nach 40 Tagen'],
+      ['median', 22, 'center', 'Median 5,7 Wochen (40 Tage)'],
       ['window', 100, 'end', '9 von 10 Vorlagen binnen 6 Monaten'],
     ])
   })

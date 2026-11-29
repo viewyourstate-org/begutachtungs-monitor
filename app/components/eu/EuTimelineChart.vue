@@ -59,8 +59,8 @@ const TIERS = [0, 1] as const
   <figure>
     <div v-if="chart.deadlines.length" class="mb-1" :class="grid">
       <div v-if="named" class="hidden lg:block" />
-      <EuScaleAxis :marks="chart.deadlines" :class="chart.narrowDeadlines ? 'hidden sm:block' : ''" />
-      <EuScaleAxis v-if="chart.narrowDeadlines" :marks="chart.narrowDeadlines" class="sm:hidden" />
+      <EuScaleAxis :marks="chart.deadlines" yardstick :class="chart.narrowDeadlines ? 'hidden sm:block' : ''" />
+      <EuScaleAxis v-if="chart.narrowDeadlines" :marks="chart.narrowDeadlines" yardstick class="sm:hidden" />
     </div>
     <ul role="list" :aria-hidden="named ? 'true' : undefined">
       <li v-for="lane in chart.lanes" :key="lane.key">
