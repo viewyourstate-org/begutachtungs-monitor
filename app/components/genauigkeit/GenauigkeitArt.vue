@@ -47,7 +47,7 @@ const details = computed(() => [
          the section takes the method text's spacing and bold terms. -->
     <div v-if="art.facts?.length" class="mt-6">
       <dl class="grid gap-3 sm:grid-cols-2">
-        <div v-for="f in art.facts" :key="f.label" class="flex flex-col-reverse justify-end rounded-xl border border-hairline px-4 py-3">
+        <div v-for="f in art.facts" :key="f.label" class="flex flex-col-reverse justify-end rounded-xl border border-hairline bg-frame px-4 py-3">
           <dt class="mt-1 text-sm text-ink-secondary">{{ f.label }}</dt>
           <dd class="font-heading text-3xl text-ink">{{ f.value }}</dd>
         </div>

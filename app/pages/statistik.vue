@@ -130,7 +130,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
             <!-- The frame clips, the table scrolls inside it, so the pager
                  at the foot stays put while a narrow screen scrolls the
                  columns. -->
-            <div class="mt-4 overflow-clip rounded-xl border border-hairline">
+            <div class="mt-4 overflow-clip rounded-xl border border-hairline bg-frame">
               <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                   <caption class="sr-only">
@@ -174,7 +174,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
               { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo },
             ]"
             :key="tabelle.kopf"
-            class="overflow-x-auto rounded-xl border border-hairline"
+            class="overflow-x-auto rounded-xl border border-hairline bg-frame"
             :class="i ? 'mt-4' : 'mt-6'"
           >
             <table class="w-full text-sm">
@@ -216,7 +216,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
           <p v-if="!stats.herkunft.length">
             Bisher ist keine verweisende Domain gezählt.
           </p>
-          <div v-else class="mt-6 overflow-x-auto rounded-xl border border-hairline">
+          <div v-else class="mt-6 overflow-x-auto rounded-xl border border-hairline bg-frame">
             <table class="w-full text-sm">
               <caption class="sr-only">
                 Die häufigsten verweisenden Domains seit Beginn der Zählung

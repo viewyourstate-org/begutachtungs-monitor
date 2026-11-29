@@ -42,7 +42,7 @@ const FIGURE = 'whitespace-nowrap text-right tabular-nums'
 <template>
   <div class="mt-8">
     <h3 class="text-lg font-semibold text-ink">{{ heading ?? 'Eingebaute Fehler' }}</h3>
-    <div class="mt-3 overflow-x-auto rounded-xl border border-hairline">
+    <div class="mt-3 overflow-x-auto rounded-xl border border-hairline bg-frame">
       <table class="w-full text-sm">
         <thead class="border-b border-hairline text-left text-ink-muted">
           <tr>

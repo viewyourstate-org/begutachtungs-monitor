@@ -85,7 +85,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
            prose list's spacing and bullets. -->
       <div class="mt-6">
         <ul class="grid list-none gap-3 pl-0 sm:grid-cols-2">
-          <li v-for="k in kurz.kacheln" :key="k.id" class="rounded-xl border border-hairline px-4 py-4">
+          <li v-for="k in kurz.kacheln" :key="k.id" class="rounded-xl border border-hairline bg-frame px-4 py-4">
             <p class="font-heading text-4xl leading-none text-ink">{{ k.value }}</p>
             <p class="mt-2 text-sm leading-snug text-ink">{{ k.label }}</p>
             <p v-if="k.note" class="mt-1 text-xs text-ink-secondary">{{ k.note }}</p>
@@ -111,7 +111,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
         Prüfung bemerkt. Auf den Seiten der Entwürfe steht nie ein
         eingebauter Fehler.
       </p>
-      <figure class="mt-4 rounded-xl border border-hairline px-4 py-3 text-sm">
+      <figure class="mt-4 rounded-xl border border-hairline bg-frame px-4 py-3 text-sm">
         <dl class="grid gap-x-4 gap-y-1 sm:grid-cols-[11rem_1fr] sm:gap-y-2">
           <dt class="text-ink-secondary">Richtig</dt>
           <dd class="mb-2 text-ink sm:mb-0">{{ WEG_BEISPIEL.annex.right }}</dd>
@@ -178,7 +178,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
       </p>
       <GenauigkeitGanzGezeigt :funnel="funnel" :drafts="GENAUIGKEIT.lesefassung.funnel.drafts" />
       <h3 id="lesefassung-gesetz" class="mt-8 scroll-mt-6 text-lg font-semibold text-ink">Wie oft er dem Gesetz entspricht</h3>
-      <div class="mt-3 rounded-xl border border-hairline px-4 py-4">
+      <div class="mt-3 rounded-xl border border-hairline bg-frame px-4 py-4">
         <p class="font-heading text-4xl leading-none text-ink">{{ probe.value }}</p>
         <p class="mt-2 text-sm text-ink">stimmen Wort für Wort mit dem späteren Gesetz.</p>
         <p class="mt-1 text-xs text-ink-secondary">{{ probeNote }}</p>
@@ -187,11 +187,11 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
       <p class="mt-4 text-sm text-ink">Die Prüfung ist streng. In einem zweiten Test an Bundesgesetzblättern:</p>
       <div class="mt-2">
         <dl class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline px-4 py-3">
+          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline bg-frame px-4 py-3">
             <dt class="mt-1 text-sm text-ink-secondary">ohne die Prüfung nicht das Gesetz</dt>
             <dd class="text-sm text-ink"><span class="font-heading text-3xl">{{ formatNumberDe(probe.without) }}</span> von 1.000</dd>
           </div>
-          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline px-4 py-3">
+          <div class="flex flex-col-reverse justify-end rounded-xl border border-hairline bg-frame px-4 py-3">
             <dt class="mt-1 text-sm text-ink-secondary">mit der Prüfung nicht das Gesetz</dt>
             <dd class="text-sm text-ink"><span class="font-heading text-3xl">{{ formatNumberDe(probe.with) }}</span> von 1.000</dd>
           </div>

@@ -46,7 +46,7 @@ const quoted = computed(() => Boolean(props.href))
 </script>
 
 <template>
-  <figure class="mt-4 rounded-xl border border-hairline px-4 py-3">
+  <figure class="mt-4 rounded-xl border border-hairline bg-frame px-4 py-3">
     <!-- The name left, the source right on the same line, in blue: the
          head row of the state card (`ProcedureCard`). The source is a text
          a reader can open and read, not a credit, so `link-quiet`, not the

@@ -71,6 +71,12 @@
      #fcfcfb on #f9f9f7). */
   --color-page: #f5f4ef;
   --color-surface: #ffffff;
+  /* The frame of facts to consult (29.11.2026, maintainer): the page with
+     4 % ink, a step below the paper as the white sheet is a step above it.
+     Set back = consult, raised = operate (the box grammar,
+     docs/decisions/ui.md). A hairline alone (1.24:1 on the page) left the
+     frame lost. Text stays AAA on it: ink 15.7:1, ink-secondary 7.55:1. */
+  --color-frame: #ecebe6;
 
   /* Ink — AAA contrast system (WCAG 2.2, 1.4.6: 7:1 for body text,
      computationally verified):
@@ -781,6 +787,19 @@ body {
   background-color: var(--color-page);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The ground an element stands on, for a ring that cuts a mark out of a
+ * line in the ground's own colour (`ScaleBar`'s ticks): the page, and the
+ * frame's grey inside a frame (29.11.2026, when frames got their fill;
+ * a page-coloured ring showed as a pale halo there).
+ */
+:root {
+  --ground: var(--color-page);
+}
+[class~='bg-frame'] {
+  --ground: var(--color-frame);
 }
 
 /* Page and section headings carry the serif; h3 and below stay in the UI

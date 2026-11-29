@@ -63,7 +63,17 @@ the reasoning in full stands in that component's header comment.
 - **A box says what one does with it** (03.10.2026, the docblock of
   `FactList`): the accent-washed box is the door you act on, the white card
   an instrument you operate (state card, comparison, statement tables), the
-  unfilled hairline frame facts to consult, bare text to read.
+  grey frame facts to consult, bare text to read. A table
+  follows the same grammar (maintainer, 29.11.2026): on white where its
+  rows lead on or open, as the drafts and the ministries on `/zahlen` do,
+  and in the grey frame where it only holds figures (`/statistik`).
+  The frame is filled since 29.11.2026 (maintainer): `frame`, the page
+  with 4 % ink, under its hairline. Unfilled, its hairline (1.24:1 on the
+  page) left a frame lost on the page; a darker line would have added
+  weight, not meaning. Set back for what one consults, raised (white) for
+  what one operates. Text stays AAA on it (ink 15.7:1, `ink-secondary`
+  7.55:1). A mark cut out of a line by a ring takes the ring from
+  `--ground`, which a frame sets to its own grey.
 - **A table's head: names at the top, their info at the bottom**
   (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
   A head cell holds a column's name and may hold an info under it (ticks

@@ -19,18 +19,22 @@
  * already does not belong here. A fact whose value carries a link fills the
  * slot `value-<key>`.
  *
- * The facts stand in an unfilled hairline frame (03.10.2026), and every
+ * The facts stand in the grey frame (03.10.2026; unfilled until 29.11.2026,
+ * when every frame of facts got the `frame` fill, see below), and every
  * station section of the draft page opens with one — the section's state
  * and its facts, before any comparison or list. The pages box by what the reader
  * does with a thing: the accent-washed box is the door you act on, the
  * white card the instrument you operate (the rail, the comparison, the
  * statement tables), the frame the facts you consult, and prose you read
  * stands bare, its caption attached by proximity. Facts are delimited so
- * the credit line under them has an object; they are not filled, because
+ * the credit line under them has an object; they are not white, because
  * the white surface belongs to what you work with. The frame replaced the
  * white station card of 01.10.2026, which gave facts the instruments'
- * surface and so made the two look alike. Transparent, it leaves the
- * page as the ground the FristBar's page-coloured ring cuts against.
+ * surface and so made the two look alike. Since 29.11.2026 it is filled a
+ * step below the page (`frame`, maintainer): transparent, its hairline
+ * left it lost on the page. Set back for what one consults, raised for
+ * what one operates. A ring that cuts a mark out of a line (`ScaleBar`, in
+ * the FristBar) takes the frame's grey through `--ground`.
  * Always framed since 04.10.2026: every caller passed `frame`, so the bare
  * form it switched off was a second layout nobody rendered.
  *
@@ -54,7 +58,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="rounded-xl border border-hairline px-4">
+  <div class="rounded-xl border border-hairline bg-frame px-4">
     <ul role="list" class="flex flex-col divide-y divide-hairline text-sm text-ink">
       <li v-for="fact in facts" :key="fact.key" class="py-4">
         <p v-if="fact.title" class="font-medium text-ink">{{ fact.title }}</p>

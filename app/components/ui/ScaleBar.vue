@@ -113,7 +113,7 @@ const DOT = computed(() => `absolute top-0 box-border size-3 -translate-x-1/2 ro
       <span
         v-for="mark in ticks"
         :key="mark.key"
-        class="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-ink-muted ring-2 ring-page"
+        class="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-ink-muted ring-2 ring-(--ground)"
         :style="{ left: pct(mark.at) }"
       />
       <span :class="DOT" :style="{ left: pct(value) }" />

@@ -9,7 +9,7 @@ import MethodBundLand from '~/components/method/MethodBundLand.vue'
 import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
 
 /**
- * The opening frame of „Der Entwurf" — the section's lede, in the unfilled
+ * The opening frame of „Der Entwurf" — the section's lede, in the grey
  * hairline frame of the facts you consult (box grammar, 03.10.2026), with
  * its credit line under the edge. `AmendedLawsFrame` until 06.11.2026, when
  * the draft's origin joined the law it changes: the rows mirror the Entwurf station's line — „Ändert" ·
