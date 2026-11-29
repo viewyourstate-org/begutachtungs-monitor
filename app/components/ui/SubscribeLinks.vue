@@ -49,20 +49,24 @@ const rows = computed(() => {
       >
         <span class="w-40 shrink-0 font-medium text-ink">{{ row.name }}</span>
         <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
-             already marks where a link ends (`docs/decisions/ui.md`). -->
-        <span class="flex flex-wrap gap-x-4">
+             already marks where a link ends (`docs/decisions/ui.md`).
+             The targets are layout, not `tap-target` (29.11.2026): its
+             negative margins let a wrapped line's targets cover the lower
+             half of the line above and take its clicks. One `-my-2` on the
+             row keeps the row's rhythm, as in `AppFooter`. -->
+        <span class="-my-2 flex flex-wrap gap-x-4">
           <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
                operating system hands it to Apple Calendar or Outlook and the
                tab stays here, so `_blank` would only leave an empty tab
                behind (Chrome), and „neues Fenster" and the ↗ would announce
                a window that never opens. Google and RSS are pages. -->
-          <a :href="row.webcalUrl" class="tap-target link-inline">Apple/Outlook-Kalender</a>
-          <ExternalLink :href="row.googleCalUrl" class="tap-target link-inline">Google-Kalender</ExternalLink>
-          <ExternalLink :href="row.feedUrl" class="tap-target link-inline">RSS</ExternalLink>
+          <a :href="row.webcalUrl" class="inline-flex min-h-target items-center link-inline">Apple/Outlook-Kalender</a>
+          <ExternalLink :href="row.googleCalUrl" class="inline-flex min-h-target items-center link-inline">Google-Kalender</ExternalLink>
+          <ExternalLink :href="row.feedUrl" class="inline-flex min-h-target items-center link-inline">RSS</ExternalLink>
           <template v-if="row.code === 'bund' && props.ministry">
             <ExternalLink
               :href="`/feed.xml?ressort=${encodeURIComponent(props.ministry)}`"
-              class="tap-target link-inline"
+              class="inline-flex min-h-target items-center link-inline"
             >RSS nur für dieses Ministerium</ExternalLink>
           </template>
         </span>
