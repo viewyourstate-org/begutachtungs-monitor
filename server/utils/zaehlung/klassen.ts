@@ -58,6 +58,11 @@ export const KLASSEN = [
   // „Begutachtung in Zahlen“, the conditions for taking part counted for
   // the period, `/zahlen` (28.11.2026).
   'zahlen',
+  // What constitution and law require of a Begutachtung, `/rechtslage`
+  // (29.11.2026); before, a step of `/datenlage`.
+  'rechtslage',
+  // The pages about the data behind the header's „Daten", `/daten` (29.11.2026).
+  'daten',
   // The register of sources and licences, a page of its own since
   // 16.11.2026; before, a section of `/impressum`.
   'quellen',
@@ -94,6 +99,8 @@ const FIXED: Record<string, Klasse> = {
   '/datenlage': 'datenlage',
   '/genauigkeit': 'genauigkeit',
   '/zahlen': 'zahlen',
+  '/rechtslage': 'rechtslage',
+  '/daten': 'daten',
   '/quellen': 'quellen',
   '/suche': 'suche',
   '/ueber': 'ueber',

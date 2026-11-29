@@ -61,6 +61,9 @@ const KLASSE_NAME: Record<string, string> = {
   genauigkeit: 'Genauigkeit',
   // Counted since 28.11.2026, the day the page was made.
   zahlen: 'Begutachtung in Zahlen',
+  // Counted since 29.11.2026, the day the pages were made.
+  rechtslage: 'Rechtslage',
+  daten: 'Daten',
   // A page of its own since 16.11.2026; before, a section of the Impressum.
   quellen: 'Quellen & Lizenzen',
   // Counted since 17.11.2026; before, `/suche` redirected and was not counted.

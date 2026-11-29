@@ -17,13 +17,10 @@
  *     lists, which show facts, not documents — it is the CC-BY attribution
  *     for the RIS rows, which CC BY 4.0 § 3 a (2) expressly allows to be a
  *     link to the page carrying it;
- *   - „Datenlage" — what each source publishes, the pages' gaps by source;
- *   - „Genauigkeit" (19.11.2026) — how the comparisons are checked and
- *     which faults the checks miss: the other half of how far a page can be
- *     trusted, beside the source's half, on every page because a reader
- *     doubts a comparison where they meet it;
  *   - „Kein amtliches Angebot" — the load-bearing line on a .at address about
  *     ministries;
+ *   - „Über das Projekt" (29.11.2026) — the project page, whose header label
+ *     gave way to „Daten" (`AppHeader`);
  *   - source code — AGPL § 13 requires offering users the source on network
  *     interaction: this link is the implementation, not an extra;
  *   - „Am Monitor mitwirken" with the address, the first line and the one
@@ -50,12 +47,26 @@
  * concretely in the Impressum, the real limits in the status section on
  * /ueber. Nor „Anliegen an das Parlament" (15. to 16.11.2026): it stood here
  * while the section had no header label; it has one since, and a colophon
- * repeats no navigation.
+ * repeats no navigation. For the same reason „Datenlage" and „Genauigkeit"
+ * left on 29.11.2026, when the header's „Daten" came to lead to them
+ * (`/daten`). „Quellen und Lizenzen" stays: it is the CC BY attribution
+ * above, a licence condition on every page, not a way to a page.
  */
 
 import { COOPERATION_DE } from '~/utils/contact'
 
 const contact = useContact()
+
+/* In the order a reader looks for them: the project, the sources it
+   credits, the two pages the law asks for, then support and the code. */
+const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
+  { label: 'Über das Projekt', to: '/ueber' },
+  { label: 'Quellen und Lizenzen', to: '/quellen' },
+  { label: 'Impressum', to: '/impressum' },
+  { label: 'Datenschutz', to: '/datenschutz' },
+  { label: 'Projekt unterstützen', to: '/ueber#support' },
+  { label: 'Quellcode auf GitHub', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor' },
+]
 </script>
 
 <template>
@@ -72,50 +83,24 @@ const contact = useContact()
           <a :href="contact.mailtoWith(COOPERATION_DE.subject)" class="link-inline whitespace-nowrap">{{ contact.email }}</a>
         </span>
       </p>
-      <div class="flex flex-col gap-2 text-sm leading-relaxed text-ink-muted">
-        <p>
-          <NuxtLink
-            to="/quellen"
-            class="link-muted"
-          >Quellen und Lizenzen</NuxtLink>
-          ·
-          <NuxtLink
-            to="/datenlage"
-            class="link-muted"
-          >Datenlage: was die Quellen veröffentlichen</NuxtLink>
-          ·
-          <NuxtLink
-            to="/genauigkeit"
-            class="link-muted"
-          >Genauigkeit: wie der Monitor vergleicht</NuxtLink>. Kein amtliches Angebot.
-        </p>
-        <p>
-          <ExternalLink
-            href="https://github.com/viewyourstate-org/begutachtungs-monitor"
-            class="link-muted"
-          >Quellcode auf GitHub</ExternalLink>
-          ·
-          <NuxtLink
-            to="/ueber#support"
-            class="link-muted"
-          >Projekt unterstützen</NuxtLink>
-        </p>
-        <nav aria-label="Rechtliches">
-          <ul class="flex flex-wrap items-center gap-x-4">
-            <li>
-              <NuxtLink
-                to="/impressum"
-                class="tap-target link-muted"
-              >Impressum</NuxtLink>
-            </li>
-            <li>
-              <NuxtLink
-                to="/datenschutz"
-                class="tap-target link-muted"
-              >Datenschutz</NuxtLink>
+      <!-- Two lines since 29.11.2026 (maintainer): one row of links in one
+           grammar, and the one statement apart. Until then three rows took
+           three separators (a full stop, middle dots, a gap). The row is
+           one list, so a screen reader hears it as one, and its links are
+           set apart by a gap, not a dot: the underline already marks where
+           a link ends (`docs/decisions/ui.md`, „A middle dot separates
+           plain facts"). Every link keeps the target size the Impressum's
+           had (`tap-target`). -->
+      <div class="flex flex-col gap-1 text-sm leading-relaxed text-ink-muted">
+        <nav aria-label="Fußzeile">
+          <ul class="flex flex-wrap items-center gap-x-5">
+            <li v-for="link in footerLinks" :key="link.label">
+              <ExternalLink v-if="link.href" :href="link.href" class="tap-target link-muted">{{ link.label }}</ExternalLink>
+              <NuxtLink v-else :to="link.to!" class="tap-target link-muted">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </nav>
+        <p>Kein amtliches Angebot.</p>
       </div>
     </div>
   </footer>

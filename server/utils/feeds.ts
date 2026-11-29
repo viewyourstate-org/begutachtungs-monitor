@@ -480,6 +480,8 @@ export function buildSitemap(
     `${siteUrl}/datenlage`,
     `${siteUrl}/genauigkeit`,
     `${siteUrl}/zahlen`,
+    `${siteUrl}/rechtslage`,
+    `${siteUrl}/daten`,
     `${siteUrl}/quellen`,
     `${siteUrl}/ueber`,
     `${siteUrl}/impressum`,

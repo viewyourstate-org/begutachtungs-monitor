@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
+import { DATEN_PAGES, DATEN_PATH } from '#shared/utils/daten'
 
 const route = useRoute()
 
@@ -15,14 +16,22 @@ const route = useRoute()
 // sites; the Anliegen an das Parlament, a second object with a list of its
 // own, had no label and were reached from the homepage, `/wege` and the
 // footer. In the order of the objects: drafts, Anliegen, EU law; then the
-// ways and the project.
-const navItems = [
+// ways and the data.
+//
+// „Daten" for „Über" since 29.11.2026 (maintainer): the pages that explain
+// the data (`/zahlen`, `/genauigkeit`, `/datenlage`, `/rechtslage`,
+// `/quellen`, `/statistik`) had no label, and `/zahlen` is a page readers
+// come for. A sixth label does not fit (below), and the three object lists
+// and the ways each carry the site; „Über" moved to the footer, beside
+// Impressum and Datenschutz, as on most sites, and `/daten` links it. The
+// label is current on its page and on each page it leads to (`also`).
+const navItems: readonly { label: string; to: string; also?: readonly string[] }[] = [
   { label: 'Entwürfe', to: '/entwuerfe' },
   { label: 'Anliegen', to: ANLIEGEN_PATH },
   { label: 'EU-Recht', to: '/eu-recht' },
   { label: 'Wege', to: '/wege' },
-  { label: 'Über', to: '/ueber' },
-] as const
+  { label: 'Daten', to: DATEN_PATH, also: DATEN_PAGES.map((p) => p.path) },
+]
 
 /*
  * The site search (`/suche`, 17.11.2026), from every page: most readers
@@ -50,6 +59,11 @@ const MOTTO_REST = ' – state your view'
 /* A label is current on its page and every page below it (`/anliegen/…`). */
 function isActive(to: string): boolean {
   return route.path === to || route.path.startsWith(`${to}/`)
+}
+
+/* A nav label, also on the pages it groups („Daten"). */
+function isItemActive(item: { to: string; also?: readonly string[] }): boolean {
+  return isActive(item.to) || (item.also ?? []).some(isActive)
 }
 </script>
 
@@ -139,8 +153,15 @@ function isActive(to: string): boolean {
              More air from 360 px (17.11.2026): the labels take 246.3 px,
              so `gap-x-4` needs a 310.3 px column — a 342 px viewport;
              from 360 px, where nearly every phone starts, it stands with
-             17.7 px to spare. Only the 320 px phone keeps `gap-x-2`. -->
-        <ul class="flex flex-wrap items-center gap-x-2 gap-y-1 min-[360px]:gap-x-4 sm:gap-x-6">
+             17.7 px to spare. Only the 320 px phone keeps `gap-x-2`.
+             Re-measured 29.11.2026 (headless Chrome, the system font): the
+             column is 276.6 px at 320 and 308.6 px at 360, and the five
+             labels with „Über" took 276.7 and 308.7 — the spare had gone.
+             „Daten" for „Über" is 6.6 px wider (38.3 against 31.7): the
+             labels take 251.3 px, so the gaps are 6 px below 360
+             (275.3 px, 1.3 to spare) and 14 px from 360 (307.3 px, 1.3 to
+             spare). A sixth label fits at neither. -->
+        <ul class="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-[360px]:gap-x-3.5 sm:gap-x-6">
           <li v-for="item in navItems" :key="item.to">
             <!-- Hover is the site's one hover state, the 2 px underline
                  (16.11.2026): the step from secondary ink to ink alone was
@@ -157,10 +178,10 @@ function isActive(to: string): boolean {
                  320 px (see above). Colour and line carry it. -->
             <NuxtLink
               :to="item.to"
-              :aria-current="isActive(item.to) ? 'page' : undefined"
+              :aria-current="isItemActive(item) ? 'page' : undefined"
               class="inline-flex min-h-target items-end rounded-t-sm pb-2.5 text-sm transition-colors"
               :class="
-                isActive(item.to)
+                isItemActive(item)
                   ? 'text-ink shadow-[inset_0_-2px_0_var(--color-ink)]'
                   : 'text-ink-secondary hover:text-ink hover:shadow-[inset_0_-2px_0_var(--color-ink-secondary)]'
               "

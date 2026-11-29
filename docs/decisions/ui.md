@@ -133,6 +133,14 @@ the reasoning in full stands in that component's header comment.
 
 ## Design and accessibility
 
+- **The header holds five labels: Entwürfe, Anliegen, EU-Recht, Wege,
+  Daten** (maintainer, 29.11.2026; `AppHeader`). „Daten" leads to `/daten`,
+  a page that lists the pages about the data with the question each
+  answers, and is current on each of them; „Über" moved to the footer.
+  A page, not a menu that opens: the names „Datenlage", „Genauigkeit",
+  „Rechtslage" do not explain themselves, and a label that opens a menu is
+  a button among links. A sixth label fits at no phone width (measured at
+  320 and 360 px, the comment in `AppHeader`); a new one replaces one.
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one
   you cannot act on.
