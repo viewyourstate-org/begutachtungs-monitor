@@ -14,6 +14,11 @@
  * shows a stacked form below its breakpoint. The table classes that go
  * with it (`border-separate`, cells with their own hairline) stand in
  * `app/utils/table.ts`.
+ *
+ * The frame hands its ground to the head through `--table-ground`
+ * (29.11.2026, the grey tables of `/statistik`): a head that sticks must be
+ * opaque, in the frame's own ground, so the table cannot paint it in
+ * another.
  */
 withDefaults(defineProps<{
   facts?: boolean
@@ -21,7 +26,10 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div class="overflow-clip rounded-xl border border-hairline" :class="facts ? 'bg-frame' : 'bg-surface'">
+  <div
+    class="overflow-clip rounded-xl border border-hairline"
+    :class="facts ? 'bg-frame [--table-ground:var(--color-frame)]' : 'bg-surface [--table-ground:var(--color-surface)]'"
+  >
     <slot />
   </div>
 </template>

@@ -5,8 +5,12 @@
  * shown whole: the same sums the day files hold, per day and per referring
  * host, and nothing the files do not hold.
  *
- * Plain tables in the grey frame — figures to consult, not an
- * instrument (box grammar).
+ * Plain tables in the grey frame (`TableFrame facts`) — figures to
+ * consult, not an instrument (box grammar). Their heads stick to the window
+ * (29.11.2026, maintainer), as on `/zahlen`: the day table grows by a row a
+ * day, and below two weeks the columns' names had scrolled away. So no
+ * table scrolls sideways inside its frame (a scroll container would hold
+ * the head); each fits a phone's column, the long host names break.
  *
  * EVERY DAY SINCE COUNTING BEGAN, in every section (14.11.2026); until
  * then the last 30 days. With the window open-ended the day table grows by
@@ -19,6 +23,7 @@
 import type { StatistikPayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
+import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
   title: 'Statistik',
@@ -127,35 +132,31 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
               stammen.
             </p>
             <StatistikChart :tage="stats.tage" class="mt-6" />
-            <!-- The frame clips, the table scrolls inside it, so the pager
-                 at the foot stays put while a narrow screen scrolls the
-                 columns. -->
-            <div class="mt-4 overflow-clip rounded-xl border border-hairline bg-frame">
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                  <caption class="sr-only">
-                    Seitenaufrufe je Tag, neuester Tag zuerst
-                  </caption>
-                  <thead class="border-b border-hairline text-left text-ink-muted">
-                    <tr>
-                      <th scope="col" class="px-3 py-2 font-medium">Datum</th>
-                      <th scope="col" class="px-3 py-2 text-right font-medium">Seitenaufrufe</th>
-                      <th scope="col" class="px-3 py-2 text-right font-medium">Abonnements</th>
-                      <th scope="col" class="px-3 py-2 text-right font-medium">Programme</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-hairline tabular-nums text-ink">
-                    <tr v-for="row in tage.shown.value" :key="row.tag">
-                      <th scope="row" class="whitespace-nowrap px-3 py-2 text-left font-normal">
-                        {{ formatDateWeekdayDe(row.tag) }}
-                      </th>
-                      <td class="px-3 py-2 text-right font-medium">{{ formatNumberDe(row.seiten) }}</td>
-                      <td class="px-3 py-2 text-right">{{ formatNumberDe(row.feedKalender) }}</td>
-                      <td class="px-3 py-2 text-right text-ink-muted">{{ formatNumberDe(row.bots) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <!-- The pager stands at the foot inside the frame. -->
+            <TableFrame facts class="mt-4">
+              <table :class="TABLE">
+                <caption class="sr-only">
+                  Seitenaufrufe je Tag, neuester Tag zuerst
+                </caption>
+                <thead :class="TABLE_HEAD" class="text-left">
+                  <tr>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Datum</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Seitenaufrufe</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Abonnements</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Programme</th>
+                  </tr>
+                </thead>
+                <tbody :class="TABLE_BODY" class="text-ink">
+                  <tr v-for="row in tage.shown.value" :key="row.tag">
+                    <th scope="row" :class="TD" class="whitespace-nowrap text-left font-normal">
+                      {{ formatDateWeekdayDe(row.tag) }}
+                    </th>
+                    <td :class="TD" class="text-right font-medium">{{ formatNumberDe(row.seiten) }}</td>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(row.feedKalender) }}</td>
+                    <td :class="TD" class="text-right text-ink-muted">{{ formatNumberDe(row.bots) }}</td>
+                  </tr>
+                </tbody>
+              </table>
               <ListMore
                 :visible="tage.visible.value"
                 :total="stats.tage.length"
@@ -163,47 +164,47 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
                 @more="tage.more()"
                 @all="tage.all()"
               />
-            </div>
+            </TableFrame>
           </template>
         </ProseSection>
 
         <ProseSection v-if="stats.seit" id="seiten" heading="Was aufgerufen wird">
-          <div
+          <TableFrame
             v-for="(tabelle, i) in [
               { kopf: 'Seite', zahl: 'Aufrufe', caption: 'Seitenaufrufe seit Beginn der Zählung nach Art der Seite', zeilen: stats.nachSeite },
               { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo },
             ]"
             :key="tabelle.kopf"
-            class="overflow-x-auto rounded-xl border border-hairline bg-frame"
+            facts
             :class="i ? 'mt-4' : 'mt-6'"
           >
-            <table class="w-full text-sm">
+            <table :class="TABLE">
               <caption class="sr-only">
                 {{ tabelle.caption }}
               </caption>
-              <thead class="border-b border-hairline text-left text-ink-muted">
+              <thead :class="TABLE_HEAD" class="text-left">
                 <tr>
-                  <th scope="col" class="px-3 py-2 font-medium">{{ tabelle.kopf }}</th>
-                  <th scope="col" class="px-3 py-2 text-right font-medium">{{ tabelle.zahl }}</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]">{{ tabelle.kopf }}</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">{{ tabelle.zahl }}</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-hairline tabular-nums text-ink">
+              <tbody :class="TABLE_BODY" class="text-ink">
                 <tr
                   v-for="row in tabelle.zeilen"
                   :key="row.klasse"
                   :class="KLASSE_ENTFALLEN.has(row.klasse) && 'text-ink-muted'"
                 >
-                  <th scope="row" class="px-3 py-2 text-left font-normal">
+                  <th scope="row" :class="TD" class="text-left font-normal">
                     {{ KLASSE_NAME[row.klasse] ?? row.klasse }}<span
                       v-if="KLASSE_ENTFALLEN.has(row.klasse)"
                       class="sr-only"
                     > (gibt es nicht mehr)</span>
                   </th>
-                  <td class="px-3 py-2 text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                  <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         </ProseSection>
 
         <ProseSection v-if="stats.seit" id="herkunft" heading="Woher Besuche kommen">
@@ -216,25 +217,25 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
           <p v-if="!stats.herkunft.length">
             Bisher ist keine verweisende Domain gezählt.
           </p>
-          <div v-else class="mt-6 overflow-x-auto rounded-xl border border-hairline bg-frame">
-            <table class="w-full text-sm">
+          <TableFrame v-else facts class="mt-6">
+            <table :class="TABLE">
               <caption class="sr-only">
                 Die häufigsten verweisenden Domains seit Beginn der Zählung
               </caption>
-              <thead class="border-b border-hairline text-left text-ink-muted">
+              <thead :class="TABLE_HEAD" class="text-left">
                 <tr>
-                  <th scope="col" class="px-3 py-2 font-medium">Domain</th>
-                  <th scope="col" class="px-3 py-2 text-right font-medium">Besuche</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Domain</th>
+                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Besuche</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-hairline tabular-nums text-ink">
+              <tbody :class="TABLE_BODY" class="text-ink">
                 <tr v-for="row in stats.herkunft" :key="row.host">
-                  <th scope="row" class="break-all px-3 py-2 text-left font-normal">{{ row.host }}</th>
-                  <td class="px-3 py-2 text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                  <th scope="row" :class="TD" class="break-all text-left font-normal">{{ row.host }}</th>
+                  <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         </ProseSection>
       </template>
     </FetchGate>
