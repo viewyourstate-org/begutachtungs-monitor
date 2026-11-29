@@ -304,7 +304,12 @@ new law's text on its draft page. What an entry holds, and the other areas:
     labels' words and quote the passages, the reading's quote as it stands
     there and the other counted paragraphs whole, from the document as it
     is now, and only where the quote still stands in one of them; otherwise
-    the quote alone and how many more the reading counted. Class 4: „Die
+    the quote alone and how many more the reading counted. A counted
+    paragraph that repeats another word for word is quoted once, at its
+    first place (29.11.2026, maintainer; `readPassages`): 448 d.B. says the
+    same two sentences under two headings of its data protection impact
+    assessment, and the second quote read as a fault of the page. The
+    classes file keeps both places. Class 4: „Die
     Erläuterungen sagen nicht, welchen Anregungen aus der Begutachtung
     gefolgt wurde." Class 5: „Nicht lesbar".
   - **Searched, not read** (a Vorlage newer than the count, or of a period

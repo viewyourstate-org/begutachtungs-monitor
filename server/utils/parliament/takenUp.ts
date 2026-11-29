@@ -96,6 +96,14 @@ function quoteRuns(quote: string): string[] {
  * place must exist, or the places would point at other text. Otherwise, or
  * without the document (`paragraphs` null), the quote alone, and
  * `notShown` counts the rest.
+ *
+ * A listed paragraph that repeats another word for word is quoted once, at
+ * its first place (29.11.2026, maintainer): 448 d.B. says the same two
+ * sentences under two headings of its data protection impact assessment
+ * (¶147 and ¶277), and the second quote told a reader nothing and read as a
+ * fault of the page. The reading keeps both places; only the page folds
+ * them. Compared by paragraph, not by what is shown, because the quote may
+ * be a part of its paragraph.
  */
 export function readPassages(row: TakenUpClassRow, paragraphs: readonly string[] | null): { passages: string[]; notShown: number } {
   const quote = row.quote?.trim()
@@ -110,7 +118,16 @@ export function readPassages(row: TakenUpClassRow, paragraphs: readonly string[]
     return runs.length > 0 && runs.every((run) => text.includes(run))
   })
   if (at === undefined) return alone
-  return { passages: [...places].sort((a, b) => a - b).map((i) => (i === at ? quote : squash(paragraphs[i]!))), notShown: 0 }
+  const quoted = squash(paragraphs[at]!)
+  const seen = new Set<string>()
+  const passages: string[] = []
+  for (const i of [...places].sort((a, b) => a - b)) {
+    const text = squash(paragraphs[i]!)
+    if (seen.has(text)) continue
+    seen.add(text)
+    passages.push(text === quoted ? quote : text)
+  }
+  return { passages, notShown: 0 }
 }
 
 /** What the hand reading says of the Vorlage, with its passages (`readPassages`). */

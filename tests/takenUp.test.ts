@@ -73,6 +73,16 @@ describe('the passages of a Vorlage read by hand', () => {
     expect(readPassages(row, doc)).toEqual({ passages: [row.quote, 'Einer Stellungnahme nach wird die Frist verlängert. Sonst bleibt alles gleich.'], notShown: 0 })
   })
 
+  it('quotes a paragraph the document holds twice once, at its first place', () => {
+    const twice = { citation: '448 d.B. XXVIII', class: 3, paragraphs: ['¶1 AT', '¶3 AT', '¶4 AT'], quote: 'Die Empfehlungen wurden berücksichtigt.' }
+    const said = 'Die Behörde hat eine Stellungnahme abgegeben. Die Empfehlungen wurden berücksichtigt.'
+    const text = ['Vorherige Konsultation', said, 'Stellungnahme der Behörde', said, 'Allen stand es offen, Stellungnahmen abzugeben.']
+    const once = { passages: [twice.quote, 'Allen stand es offen, Stellungnahmen abzugeben.'], notShown: 0 }
+    expect(readPassages(twice, text)).toEqual(once)
+    // The reading may list the later place first: the first place in the document still carries the quote.
+    expect(readPassages({ ...twice, paragraphs: ['¶3 AT', '¶1 AT', '¶4 AT'] }, text)).toEqual(once)
+  })
+
   it('falls back to the quote alone where the document no longer stands as read', () => {
     expect(readPassages(row, ['Besonderer Teil', 'Anderer Text.', 'x', 'y'])).toEqual({ passages: [row.quote], notShown: 1 })
     expect(readPassages(row, doc.slice(0, 2))).toEqual({ passages: [row.quote], notShown: 1 })
