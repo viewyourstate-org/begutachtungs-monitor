@@ -6,8 +6,11 @@
  *  - The Land's list (`gesetzentwuerfe-in-begutachtung/`, TYPO3): per entry
  *    the title, „Fassung: 28. September 2026 - Begutachtungsfrist: 30.
  *    Oktober 2026", and a link into the Landtag's records,
- *    `risLink.xhtml?gn=722&gj=2026`. Expired entries stay on it for weeks;
- *    older ones go. There is no archive page.
+ *    `risLink.xhtml?gn=722&gj=2026`. An editor writes them by hand: on
+ *    23.10.2026 an `<h3>` in a list item with a link each for title and
+ *    dates, on 29.11.2026 an `<h3>` on its own with one link for both. The
+ *    `<h3>` with the dates after a line break is what they share. Expired
+ *    entries stay on it for weeks; older ones go. There is no archive page.
  *  - The Landtagsevidenz (JSF): ONE Geschäftsgegenstand per draft, under the
  *    same number for its whole way. It opens as „Begutachtungsverfahren/
  *    Stellungnahmen" with the Begutachtungsentwurf, its Erläuternde
@@ -30,8 +33,10 @@
  * servlet. A Stellungnahme's label names its submitter, so its link is
  * numbered instead (`tirolStatementUrl`) — none is read through it.
  *
- * THE GATE. The list is held to its heading and every entry to a Landtag
- * link and a Frist; the Landtag's page to its „Allgemein" block with a GZ.
+ * THE GATE. The list is held to its heading, every entry to a Landtag link
+ * and a Frist, and the entries read to the Fristen the page states: one in a
+ * markup the reader does not know is never dropped from a list that reads
+ * (29.11.2026). The Landtag's page is held to its „Allgemein" block with a GZ.
  * A page that fails is refused (`LandSourceError`), and Tirol reads as
  * „nicht abrufbar", never as „keine Begutachtung offen".
  */
@@ -94,14 +99,16 @@ export function tirolFilingEmail(html: string): string | null {
 export function parseTirolList(html: string): LandConsultation[] {
   if (!/<h1>\s*Gesetzentwürfe in Begutachtung\s*<\/h1>/.test(html)) throw new LandSourceError('t', 'Liste ohne ihre Überschrift')
   const out: LandConsultation[] = []
-  for (const [, item] of html.matchAll(/<li data-list-item-id="[^"]*">([\s\S]*?)<\/li>/g)) {
-    const links = [...item!.matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: decodeEntities(m[1]!), label: text(m[2]!) }))
-    // Two links to the same record: the title, and the line with its dates.
-    const record = links.find((l) => /risLink\.xhtml/.test(l.href))
-    const gn = /[?&]gn=(\d+)/.exec(record?.href ?? '')?.[1]
-    const gj = /[?&]gj=(20\d{2})/.exec(record?.href ?? '')?.[1]
-    const dates = links.find((l) => /Begutachtungsfrist/.test(l.label))?.label ?? ''
-    const title = links.find((l) => /risLink\.xhtml/.test(l.href) && !/Begutachtungsfrist/.test(l.label))?.label ?? ''
+  for (const [, item] of html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)) {
+    if (!/risLink\.xhtml|Begutachtungsfrist/.test(item!)) continue
+    const record = [...item!.matchAll(/<a href="([^"]+)"/g)].map((m) => decodeEntities(m[1]!)).find((href) => /risLink\.xhtml/.test(href))
+    const gn = /[?&]gn=(\d+)/.exec(record ?? '')?.[1]
+    const gj = /[?&]gj=(20\d{2})/.exec(record ?? '')?.[1]
+    // Lines, not links: title and dates stand in two links or share one.
+    const lines = item!.split(/<br\s*\/?>/).map(text)
+    const at = lines.findIndex((l) => /Begutachtungsfrist/.test(l))
+    const dates = lines[at] ?? ''
+    const title = lines.slice(0, Math.max(0, at)).join(' ').trim()
     const deadline = longDate(/Begutachtungsfrist:?\s*(.+)$/.exec(dates)?.[1])
     if (!gn || !gj || !title || !deadline) {
       throw new LandSourceError('t', `Eintrag „${title.slice(0, 40)}" ohne ${!gn || !gj ? 'Landtagsnummer' : 'Frist'}`)
@@ -119,6 +126,8 @@ export function parseTirolList(html: string): LandConsultation[] {
       active: false,
     })
   }
+  const stated = html.match(/Begutachtungsfrist/g)?.length ?? 0
+  if (out.length && stated !== out.length) throw new LandSourceError('t', `Liste nennt ${stated} Fristen, gelesen sind ${out.length}`)
   if (!out.length) {
     /* No running Gesetzentwurf is an answer (23.11.2026): the heading stands
      * with nothing under it, and that read as a failure took Tirol's

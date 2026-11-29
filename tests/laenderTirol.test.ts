@@ -8,6 +8,7 @@ vi.mock('../server/utils/laender/lgblIndex', () => ({ lgblXmlUrl: vi.fn() }))
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 const LIST = fixture('tirol-liste-2026-10-23.html')
+const LIST_ONE_LINK = fixture('tirol-liste-2026-11-29.html')
 const BEGUTACHTUNG = fixture('tirol-landtag-2026-722-2026-10-23.html')
 const VORLAGE = fixture('tirol-landtag-2026-573-2026-10-23.html')
 const KUNDGEMACHT = fixture('tirol-landtag-2026-135-2026-10-23.html')
@@ -24,6 +25,31 @@ describe('Tirol — the list, as served on 23.10.2026', () => {
       url: 'https://lte.tirol.gv.at/public/ggs/risLink.xhtml?gn=734&gj=2026',
     })
     expect(tirolFilingEmail(LIST)).toBe('verfassungsdienst@tirol.gv.at')
+  })
+
+  /* 29.11.2026: title and dates in ONE link of an <h3> that stands in no
+   * list item. The page read as „Liste ohne Eintrag", and Tirol as „gerade
+   * nicht abrufbar" while a Begutachtung ran. */
+  it('reads an entry whose title and dates share one link, outside any list item', () => {
+    expect(parseTirolList(LIST_ONE_LINK)).toEqual([expect.objectContaining({
+      id: 't-2026-841',
+      kind: 'gesetz',
+      title: 'Gesetz, mit dem das Tiroler Sportförderungsgesetz 2006 geändert wird',
+      startedAt: '2026-11-25',
+      deadline: '2027-01-10',
+      url: 'https://lte.tirol.gv.at/public/ggs/risLink.xhtml?gn=841&gj=2026',
+    })])
+    expect(tirolFilingEmail(LIST_ONE_LINK)).toBe('verfassungsdienst@tirol.gv.at')
+  })
+
+  it('reads both shapes on one page, and refuses a page that states a Frist it could not read', () => {
+    const entry = /<h3>[\s\S]*?<\/h3>/.exec(LIST_ONE_LINK)![0]
+    const mixed = LIST.replace('<ul class="item-listing square">', `${entry}<ul class="item-listing square">`)
+    expect(parseTirolList(mixed).map((d) => d.id)).toEqual(expect.arrayContaining(['t-2026-841', 't-2026-734']))
+    expect(parseTirolList(mixed)).toHaveLength(11)
+    // The same entry in a shape nobody has seen: never dropped from a list that reads.
+    const unknown = LIST.replace('<ul class="item-listing square">', `${entry.replace(/h3>/g, 'h4>')}<ul class="item-listing square">`)
+    expect(() => parseTirolList(unknown)).toThrow(LandSourceError)
   })
 
   it('refuses a page that is not the list', () => {
