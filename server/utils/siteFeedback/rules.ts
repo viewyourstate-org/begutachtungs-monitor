@@ -5,12 +5,17 @@
  * hands what it read to these two functions.
  *
  * WHY THE TEXT IS CLEANED. Someone from the Verein reads an entry once, in a
- * terminal (`scripts/feedback/`). A terminal obeys what a text carries: an
- * escape sequence can move the cursor, rewrite earlier lines or retitle the
- * window, and a bidi override can make the reader see a different text than
- * the one stored. So every control character goes, except the line break
- * (a reader writes paragraphs) and the tab, which becomes a space. What
- * remains is what a person typed.
+ * terminal (`scripts/feedback/`), and a local model writes the rewrite that
+ * is published. A terminal obeys what a text carries: an escape sequence
+ * can move the cursor, rewrite earlier lines or retitle the window, and a
+ * bidi override can make the reader see a different text than the one
+ * stored. A model reads what a person cannot see: Unicode's tag characters
+ * spell out an instruction that renders as nothing. So what goes is chosen
+ * by Unicode category, not by a list of known tricks (`STRIP_RE`): every
+ * control, format, private-use and unassigned character, and the few
+ * letters and marks that render as nothing. Kept: the line break (a reader
+ * writes paragraphs), the tab as a space, and the two joiners. What remains
+ * is what a person can see on the screen.
  *
  * WHAT IS NOT KEPT. The page is cut at the first `?` or `#`: a query can
  * carry a search term the reader typed on `/suche`, and the contract keeps
@@ -23,57 +28,78 @@ import {
   SITE_FEEDBACK_MIN_ELAPSED_MS,
   type SiteFeedbackRefusal,
   type StoredSiteFeedback,
-} from '#shared/utils/siteFeedback'
+} from '../../../shared/utils/siteFeedback'
 
 export type SiteFeedbackCheck =
   | { ok: true; entry: StoredSiteFeedback }
   | { ok: false; reason: SiteFeedbackRefusal }
 
 /**
- * What goes from a text, besides C0/C1 and DEL:
+ * What goes from a text (01.12.2026: by category, after a list of
+ * hand-picked code points let the soft hyphen, the tag characters and a
+ * dozen more through):
  *
- * - the bidi embeddings, overrides and isolates (U+202A–U+202E,
- *   U+2066–U+2069) and the marks (U+200E, U+200F, U+061C): they reorder
- *   what the terminal shows, the trick behind „Trojan Source";
- * - the zero-width space, the word joiner and the BOM (U+200B, U+2060,
- *   U+FEFF): invisible, so a reader cannot tell they are there.
+ * - every control (`Cc`): C0, DEL and C1, the escape sequences' material;
+ * - every format character (`Cf`): the bidi embeddings, overrides, isolates
+ *   and marks (the trick behind „Trojan Source"), the zero-width space, the
+ *   word joiner, the BOM, the soft hyphen, the invisible operators
+ *   (U+2061–2064), the deprecated shaping controls (U+206A–206F), the
+ *   interlinear annotation marks (U+FFF9–FFFB) and the tag characters
+ *   (U+E0001, U+E0020–E007F), which a terminal shows as nothing and a
+ *   language model reads as ASCII: the known way to hide an instruction;
+ * - every private-use and unassigned code point (`Co`, `Cn`): they have no
+ *   agreed glyph, so a reader cannot know what was sent. The price: an
+ *   emoji newer than the server's Unicode tables is dropped too;
+ * - the combining grapheme joiner U+034F and the variation selectors
+ *   (U+FE00–FE0F, U+E0100–E01EF): invisible, and a known channel to smuggle
+ *   bytes past a reader. An emoji without its selector still reads;
+ * - the fillers that are letters but render as nothing (U+115F, U+1160,
+ *   U+3164, U+FFA0), so a text of fillers alone counts as empty.
  *
- * Kept on purpose: the zero-width joiner and non-joiner (U+200D, U+200C).
- * Emoji sequences and several scripts need them, and they cannot reorder
- * or hide text.
+ * Kept on purpose: the line break, and the zero-width joiner and non-joiner
+ * (U+200D, U+200C). Emoji sequences and several scripts need them, and they
+ * cannot reorder or hide text. Letters and combining marks are untouched,
+ * so Hebrew, Arabic and Devanagari keep their vowel signs and viramas.
+ * The blank Braille pattern U+2800 is not stripped but made a space
+ * (`BLANK_RE`): it stands for a space, and trimmed it counts as none.
  */
-const STRIP_SOURCE = '[\\u0000-\\u0008\\u000B-\\u001F\\u007F-\\u009F\\u061C\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]'
-const STRIP_RE = new RegExp(STRIP_SOURCE, 'g')
-const HAS_STRIPPED_RE = new RegExp(STRIP_SOURCE)
+const STRIP_SOURCE = '(?![\\n\\u200C\\u200D])[\\p{Cc}\\p{Cf}\\p{Co}\\p{Cn}\\u034F\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}\\u115F\\u1160\\u3164\\uFFA0]'
+const STRIP_RE = new RegExp(STRIP_SOURCE, 'gu')
+const HAS_STRIPPED_RE = new RegExp(STRIP_SOURCE, 'u')
+/** The blank Braille pattern: renders as a space, so it becomes one. */
+const BLANK_RE = /\u2800/g
 
 /** A surrogate without its partner: it would reach the file as U+FFFD anyway, so it is made one here, before the length is measured. */
 const LONE_SURROGATE_RE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
 
 /**
- * The text as it is kept: NFC (a precomposed „ä" and an „a" with a
- * combining mark are the same letter and count the same), one kind of line
- * break, no tabs, none of `STRIP_RE`, trimmed.
+ * The text as it is kept: one kind of line break, no tabs, none of
+ * `STRIP_RE`, blank Braille as a space, NFC (a precomposed „ä" and an „a"
+ * with a combining mark are the same letter and count the same), trimmed.
+ * NFC comes after the strip: taking out a joiner between a letter and its
+ * mark can leave a pair that composes.
  */
 export function normaliseSiteFeedbackText(raw: string): string {
   return raw
     .replace(LONE_SURROGATE_RE, '\uFFFD')
-    .normalize('NFC')
     .replace(/\r\n?|[\u2028\u2029]/g, '\n')
     .replace(/\t/g, ' ')
     .replace(STRIP_RE, '')
+    .replace(BLANK_RE, ' ')
+    .normalize('NFC')
     .trim()
 }
 
 /**
  * The page as it is kept, or null when it is not a path of this site: it
  * starts with one `/` (two would be another host), and after the cut at
- * `?` or `#` holds no whitespace, no control or bidi character and no
- * backslash (browsers read `/\` as `//`).
+ * `?` or `#` holds no whitespace, no backslash (browsers read `/\` as
+ * `//`), nothing `STRIP_RE` would take from a text and no blank Braille.
  */
 export function siteFeedbackPage(raw: string): string | null {
   const page = raw.split(/[?#]/, 1)[0] ?? ''
   if (!page.startsWith('/') || page.startsWith('//')) return null
-  if (/[\s\\]/u.test(page)) return null
+  if (/[\s\\\u2800]/u.test(page)) return null
   if (HAS_STRIPPED_RE.test(page)) return null
   return page
 }
