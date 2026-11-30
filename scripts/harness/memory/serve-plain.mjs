@@ -2,7 +2,7 @@
 // fetch cache under the server's one fetch: what a harness fetched once is replayed from disk, the rest is fetched
 // and kept. For measuring the heap of the deploy sequence and of the comparisons before a deploy.
 // usage (cwd = a worktree after pnpm build):
-//   HARNESS_CACHE=<dir> PORT=3111 node --max-old-space-size=320 --trace-gc <this file>
+//   HARNESS_CACHE=<dir> PORT=3111 node --max-old-space-size=384 --trace-gc <this file>
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import v8 from 'node:v8'

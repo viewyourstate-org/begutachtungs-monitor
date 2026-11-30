@@ -186,7 +186,8 @@ holds, and the other areas: `docs/decisions.md`.
   deletes files past 32 days. It saves the document fetches after a deploy,
   not the cold wait of a comparison: that wait is RIS's query answers, which
   stay in memory.
-- **Memory:** `--max-old-space-size=320`, `MemoryMax=704M`,
+- **Memory:** `--max-old-space-size=384` (320 until 30.11.2026, reasons in
+  `deploy/systemd/…/memory.conf`), `MemoryMax=704M`,
   `MemorySwapMax=0`, so a leak hits V8's clean limit and restarts instead of
   swapping. Through the deploy sequence and then every draft's comparison,
   the built server peaked at 288 MB of heap before a collection and 234 MB

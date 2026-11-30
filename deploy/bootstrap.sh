@@ -151,7 +151,7 @@ WorkingDirectory=$APP_DIR
 # The heap limit is a flag here and not NODE_OPTIONS: the drop-in
 # begutachtungs-monitor.service.d/diagnostics.conf sets NODE_OPTIONS, and a
 # drop-in's assignment replaces this file's — the limit would silently vanish.
-ExecStart=/usr/bin/node --max-old-space-size=320 $APP_DIR/server/index.mjs
+ExecStart=/usr/bin/node --max-old-space-size=384 $APP_DIR/server/index.mjs
 # Persistent app state in /var/lib/begutachtungs-monitor (created and
 # chowned to the service user by systemd, exported as \$STATE_DIRECTORY).
 # Must live OUTSIDE $APP_DIR: deploy.sh rsyncs .output/ with --delete.
@@ -168,8 +168,9 @@ Restart=always
 RestartSec=3
 
 # --- memory ---
-# The box has 952 MB and a 1 GB swapfile. The V8 old space (320 MB,
-# ExecStart) sits below this ceiling with ~190 MB for code, young
+# The box has 952 MB and a 1 GB swapfile. The V8 old space (384 MB,
+# ExecStart; 320 from 27.10. to 30.11.2026, the drop-in memory.conf says
+# why) sits below this ceiling with ~320 MB for code, young
 # generation, buffers and the cache values Node keeps beside the heap
 # (server/utils/cache/memoryDriver.ts), so a leak ends as a clean V8 "heap
 # out of memory" exit and a restart. MemorySwapMax=0 makes that true:
@@ -179,7 +180,7 @@ RestartSec=3
 # 217 MB, live ~137 MB. 704M since 14.11.2026: under 512M the box thrashed
 # on its own code pages and hung (reasoning and measurements in
 # deploy/systemd/begutachtungs-monitor.service.d/memory.conf, the drop-in
-# that sets the same value on a box bootstrapped earlier).
+# that sets the same values on a box bootstrapped earlier).
 MemoryMax=704M
 MemorySwapMax=0
 

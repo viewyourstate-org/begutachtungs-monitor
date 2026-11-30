@@ -11,7 +11,7 @@ mkdir -p "$T"; cd "$WT" || exit 2
 : > "$T/progress.log"
 t() { echo "$(date +%H:%M:%S) $*" >> "$T/progress.log"; }
 
-HARNESS_CACHE="$CACHE" PORT=$PORT node --max-old-space-size=320 --trace-gc "$HERE/serve-plain.mjs" > "$T/server.log" 2>&1 &
+HARNESS_CACHE="$CACHE" PORT=$PORT node --max-old-space-size=384 --trace-gc "$HERE/serve-plain.mjs" > "$T/server.log" 2>&1 &
 SP=$!
 echo $SP > "$T/server.pid"
 ( while kill -0 $SP 2>/dev/null; do echo "$(date +%H:%M:%S) $(ps -o rss= -p $SP)"; sleep 0.5; done > "$T/rss.txt" ) &
