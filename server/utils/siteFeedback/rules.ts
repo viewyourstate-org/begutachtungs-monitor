@@ -1,0 +1,180 @@
+/**
+ * „Feedback zum Monitor" (30.11.2026): what decides whether an entry is
+ * taken, and what of it is kept. Pure, no I/O: the endpoint
+ * (`server/api/site-feedback.post.ts`) reads the request and the disk, and
+ * hands what it read to these two functions.
+ *
+ * WHY THE TEXT IS CLEANED. Someone from the Verein reads an entry once, in a
+ * terminal (`scripts/feedback/`). A terminal obeys what a text carries: an
+ * escape sequence can move the cursor, rewrite earlier lines or retitle the
+ * window, and a bidi override can make the reader see a different text than
+ * the one stored. So every control character goes, except the line break
+ * (a reader writes paragraphs) and the tab, which becomes a space. What
+ * remains is what a person typed.
+ *
+ * WHAT IS NOT KEPT. The page is cut at the first `?` or `#`: a query can
+ * carry a search term the reader typed on `/suche`, and the contract keeps
+ * the path only (`shared/utils/siteFeedback.ts`).
+ */
+import {
+  SITE_FEEDBACK_MAX_CHARS,
+  SITE_FEEDBACK_MAX_CLAIM_CHARS,
+  SITE_FEEDBACK_MAX_PAGE_CHARS,
+  SITE_FEEDBACK_MIN_ELAPSED_MS,
+  type SiteFeedbackRefusal,
+  type StoredSiteFeedback,
+} from '#shared/utils/siteFeedback'
+
+export type SiteFeedbackCheck =
+  | { ok: true; entry: StoredSiteFeedback }
+  | { ok: false; reason: SiteFeedbackRefusal }
+
+/**
+ * What goes from a text, besides C0/C1 and DEL:
+ *
+ * - the bidi embeddings, overrides and isolates (U+202A–U+202E,
+ *   U+2066–U+2069) and the marks (U+200E, U+200F, U+061C): they reorder
+ *   what the terminal shows, the trick behind „Trojan Source";
+ * - the zero-width space, the word joiner and the BOM (U+200B, U+2060,
+ *   U+FEFF): invisible, so a reader cannot tell they are there.
+ *
+ * Kept on purpose: the zero-width joiner and non-joiner (U+200D, U+200C).
+ * Emoji sequences and several scripts need them, and they cannot reorder
+ * or hide text.
+ */
+const STRIP_SOURCE = '[\\u0000-\\u0008\\u000B-\\u001F\\u007F-\\u009F\\u061C\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]'
+const STRIP_RE = new RegExp(STRIP_SOURCE, 'g')
+const HAS_STRIPPED_RE = new RegExp(STRIP_SOURCE)
+
+/** A surrogate without its partner: it would reach the file as U+FFFD anyway, so it is made one here, before the length is measured. */
+const LONE_SURROGATE_RE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
+
+/**
+ * The text as it is kept: NFC (a precomposed „ä" and an „a" with a
+ * combining mark are the same letter and count the same), one kind of line
+ * break, no tabs, none of `STRIP_RE`, trimmed.
+ */
+export function normaliseSiteFeedbackText(raw: string): string {
+  return raw
+    .replace(LONE_SURROGATE_RE, '\uFFFD')
+    .normalize('NFC')
+    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
+    .replace(/\t/g, ' ')
+    .replace(STRIP_RE, '')
+    .trim()
+}
+
+/**
+ * The page as it is kept, or null when it is not a path of this site: it
+ * starts with one `/` (two would be another host), and after the cut at
+ * `?` or `#` holds no whitespace, no control or bidi character and no
+ * backslash (browsers read `/\` as `//`).
+ */
+export function siteFeedbackPage(raw: string): string | null {
+  const page = raw.split(/[?#]/, 1)[0] ?? ''
+  if (!page.startsWith('/') || page.startsWith('//')) return null
+  if (/[\s\\]/u.test(page)) return null
+  if (HAS_STRIPPED_RE.test(page)) return null
+  return page
+}
+
+/** `now` in UTC, to the minute: `2026-12-01T08:15Z`. */
+export function siteFeedbackMinute(now: Date): string {
+  return `${now.toISOString().slice(0, 16)}Z`
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Whether the body is an entry to keep, and the entry if so. The checks run
+ * in a fixed order, so a body that fails several gets the first reason:
+ * shape, hidden field, time on the form, empty text, length.
+ *
+ * Lengths are UTF-16 code units, what `String.length` and a textarea's
+ * `maxlength` count, so the form and the server agree on where the limit
+ * is.
+ */
+export function checkSiteFeedback(body: unknown, now: Date): SiteFeedbackCheck {
+  if (!isRecord(body)) return { ok: false, reason: 'bad-request' }
+  const { text, page: rawPage, claim, elapsedMs, website } = body
+  if (typeof text !== 'string' || typeof rawPage !== 'string') return { ok: false, reason: 'bad-request' }
+  // `null` is read as „not sent": a form may serialise an unset field so.
+  if (claim !== undefined && claim !== null && typeof claim !== 'string') return { ok: false, reason: 'bad-request' }
+  if (website !== undefined && website !== null && typeof website !== 'string') return { ok: false, reason: 'bad-request' }
+  const page = siteFeedbackPage(rawPage)
+  if (page === null) return { ok: false, reason: 'bad-request' }
+
+  if (typeof website === 'string' && website.length > 0) return { ok: false, reason: 'bot' }
+
+  if (typeof elapsedMs !== 'number' || !Number.isFinite(elapsedMs)) return { ok: false, reason: 'bad-request' }
+  if (elapsedMs < SITE_FEEDBACK_MIN_ELAPSED_MS) return { ok: false, reason: 'too-fast' }
+
+  const cleanText = normaliseSiteFeedbackText(text)
+  if (!cleanText) return { ok: false, reason: 'empty' }
+
+  // The claim is the section's credit line as the page reads it, and a
+  // credit line's text can carry the line breaks of its markup: they
+  // collapse to one space rather than refuse an entry the reader wrote.
+  const cleanClaim = typeof claim === 'string' ? normaliseSiteFeedbackText(claim).replace(/\s+/g, ' ') : ''
+
+  if (
+    cleanText.length > SITE_FEEDBACK_MAX_CHARS ||
+    cleanClaim.length > SITE_FEEDBACK_MAX_CLAIM_CHARS ||
+    page.length > SITE_FEEDBACK_MAX_PAGE_CHARS
+  ) {
+    return { ok: false, reason: 'too-long' }
+  }
+
+  // Built in the order the file shows it: where, what about, then the text.
+  const entry: StoredSiteFeedback = {
+    v: 1,
+    at: siteFeedbackMinute(now),
+    page,
+    ...(cleanClaim ? { claim: cleanClaim } : {}),
+    text: cleanText,
+  }
+  return { ok: true, entry }
+}
+
+/**
+ * Whether a POST came from a page of this site. A browser sends `Origin`
+ * on every POST made with fetch, so its absence means no browser of ours;
+ * `Sec-Fetch-Site`, where the browser sends it, says the same in its own
+ * words and is believed when it says anything but `same-origin`.
+ *
+ * The Origin is compared by host and port with the request's `Host` (the
+ * dev server, a copy under another name, a preview) and with the host of
+ * `siteUrl` (the site as configured, should a proxy ever rewrite `Host`).
+ * Not a defence against a program, which sets any header it likes; the
+ * door against those is the rate limit and the day's cap. It keeps another
+ * site from posting through its readers' browsers.
+ */
+export function isSameSite(input: {
+  origin: string | null | undefined
+  host: string | null | undefined
+  secFetchSite: string | null | undefined
+  siteUrl: string | null | undefined
+}): boolean {
+  const fetchSite = input.secFetchSite?.trim().toLowerCase()
+  if (fetchSite && fetchSite !== 'same-origin') return false
+  const originHost = hostOf(input.origin)
+  if (!originHost) return false
+  const host = input.host?.trim().toLowerCase()
+  if (host && originHost === host) return true
+  const siteHost = hostOf(input.siteUrl)
+  return siteHost !== null && originHost === siteHost
+}
+
+/** `host[:port]` of an absolute http(s) URL, lower case, or null (an `Origin: null` included). */
+function hostOf(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
+    return parsed.host.toLowerCase() || null
+  } catch {
+    return null
+  }
+}

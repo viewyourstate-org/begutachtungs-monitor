@@ -75,6 +75,12 @@ describe('which routes', () => {
     expect(strictClassFor('/entwuerfe/XXVIII/123'.toLowerCase())).toBeNull()
   })
 
+  it('puts „Feedback zum Monitor" into its own bucket', () => {
+    expect(strictClassFor('/api/site-feedback')).toBe('siteFeedback')
+    expect(strictClassFor('/api/site-feedback/')).toBe('siteFeedback')
+    expect(strictClassFor('/api/site-feedbackx')).toBeNull()
+  })
+
   it('does not count assets', () => {
     expect(isUncountedPath('/_nuxt/entry.js')).toBe(true)
     expect(isUncountedPath('/fonts/SourceSerif4-Semibold.woff2')).toBe(true)
@@ -107,5 +113,18 @@ describe('the token bucket', () => {
   it('is generous enough globally for fast reading', () => {
     const limiter = createRateLimiter(RATE_RULES.global)
     for (let i = 0; i < 200; i++) expect(limiter.take('reader', i * 100)).toBe(0)
+  })
+
+  /* Three entries at once, then one a minute, and the sender's address is
+   * forgotten three minutes after the last one (30.11.2026). */
+  it('takes three feedback entries at once, then one a minute, and forgets the sender after three minutes', () => {
+    const limiter = createRateLimiter(RATE_RULES.siteFeedback)
+    expect([0, 1, 2].map(() => limiter.take('sender', 0))).toEqual([0, 0, 0])
+    expect(limiter.take('sender', 0)).toBe(60)
+    expect(limiter.take('sender', 60_000)).toBe(0)
+    expect(limiter.take('sender', 60_000)).toBeGreaterThan(0)
+    // Three minutes after the last token taken, the bucket is full again and swept.
+    limiter.take('other', 60_000 + 3 * 60_000)
+    expect(limiter.size).toBe(1)
   })
 })

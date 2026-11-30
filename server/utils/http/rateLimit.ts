@@ -29,6 +29,7 @@
  * a per-address limit there is a limit nobody has to respect.
  */
 import { LAND_SLUG } from '#shared/utils/laender'
+import { SITE_FEEDBACK_API } from '#shared/utils/siteFeedback'
 
 /**
  * Whether a request is an in-process sub-request of a page being rendered —
@@ -124,12 +125,21 @@ export interface BucketRule {
  *   draft spends about five (page, detail, comparison, Erläuterungen,
  *   Begründung): 60 at once and 30 a minute is a dozen drafts in a row,
  *   then one every two seconds.
+ * - `siteFeedback` is „Feedback zum Monitor" (`api/site-feedback.post.ts`,
+ *   30.11.2026): every call that passes writes a file. Three entries at
+ *   once, then one a minute, so the limiter forgets a sender's address
+ *   three minutes after the last entry, as short as the other buckets. A
+ *   stricter limit (one per half hour, say) would keep an address in
+ *   memory for an hour and a half. The price is accepted: one determined
+ *   sender can fill the day's cap (`SITE_FEEDBACK_DAILY_CAP`), which bounds
+ *   the disk; the form then says so and offers the mail address.
  */
 export const RATE_RULES = {
   global: { burst: 240, perMinute: 240 },
   search: { burst: 20, perMinute: 12 },
   statementDocs: { burst: 30, perMinute: 20 },
   landDraft: { burst: 60, perMinute: 30 },
+  siteFeedback: { burst: 3, perMinute: 1 },
 } as const satisfies Record<string, BucketRule>
 
 export type RateClass = keyof typeof RATE_RULES
@@ -141,6 +151,7 @@ const LAND_DRAFT_RE = new RegExp(`^(?:/api/laender/[a-z]+|/entwuerfe/(?:${Object
 export function strictClassFor(path: string): RateClass | null {
   if (path === '/api/suche' || path === '/api/suche/') return 'search'
   if (path === '/api/stellungnahmen/dokumente' || path === '/api/stellungnahmen/dokumente/') return 'statementDocs'
+  if (path === SITE_FEEDBACK_API || path === `${SITE_FEEDBACK_API}/`) return 'siteFeedback'
   if (LAND_DRAFT_RE.test(path)) return 'landDraft'
   return null
 }
