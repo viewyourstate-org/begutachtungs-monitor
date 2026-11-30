@@ -8,6 +8,7 @@ import {
   isDay,
   lastDayOfMonth,
   nextMonthId,
+  SITE_FEEDBACK_ROUND_EARLY_DAYS,
   siteFeedbackByStatus,
   siteFeedbackOwedMonths,
   siteFeedbackProblems,
@@ -208,7 +209,7 @@ describe('siteFeedbackProblems', () => {
 
   it('finds a bad month, page or text', () => {
     finds((e) => { e.months[0]!.month = '2026-13' }, /not a valid YYYY-MM/)
-    finds((e) => { e.entries[0]!.page = 'entwuerfe' }, /not a path/)
+    finds((e) => { e.entries[0]!.page = 'entwuerfe' }, /not a plain path/)
     finds((e) => { e.entries[0]!.text = '  ' }, /text is empty/)
     finds((e) => { e.entries[0]!.claim = '' }, /claim is present but empty/)
   })
@@ -250,6 +251,55 @@ describe('siteFeedbackProblems', () => {
     finds((_, g) => { g.collectingSince = '2026-09-01' }, /before collectingSince/)
     finds((_, g) => { g.collectingSince = null }, /collectingSince is null/)
     finds((_, g) => { g.rounds = [] }, /concerns, but no round/)
+  })
+
+  /** The problems of the fixtures after `break_`, which must find none before it. */
+  const problemsAfter = (break_: (e: SiteFeedbackEntriesFile, g: SiteFeedbackGroupsFile) => void) => {
+    const e = entries()
+    const g = groups()
+    break_(e, g)
+    return siteFeedbackProblems(e, g, TODAY)
+  }
+
+  it('finds an entry no concern gathers although its month\'s round has passed', () => {
+    // f-2026-09-004 is of September; the last round closes October.
+    finds((_, g) => { g.groups[2]!.entries = ['f-2026-10-002'] }, /f-2026-09-004: stands in no concern, but its month 2026-09 is before the last round \(2026-10\)/)
+  })
+
+  it('lets an entry of the last round\'s month, or later, wait ungrouped', () => {
+    // f-2026-10-002 is of October, the last round's own month: read after it, it waits.
+    expect(problemsAfter((_, g) => { g.groups[2]!.entries = ['f-2026-09-004'] })).toEqual([])
+    // f-2026-11-001 and -002 stand in no concern in the fixtures already.
+    expect(siteFeedbackUngrouped(entries(), groups()).map((e) => e.month)).toEqual(['2026-11', '2026-11'])
+  })
+
+  it('finds a concern that gathers an entry later than the last round', () => {
+    finds((_, g) => { g.groups[3]!.entries.push('f-2026-11-001') }, /gathers f-2026-11-001 of 2026-11, later than the last round \(2026-10\)/)
+  })
+
+  it('finds a round published more than seven days before its month ends, and takes one within them', () => {
+    finds((_, g) => { g.rounds[2]!.published = '2026-10-02' }, /round 2026-10: published 2026-10-02, more than 7 days before the month ends \(2026-10-31\)/)
+    finds((_, g) => { g.rounds[2]!.published = '2026-10-23' }, /more than 7 days before the month ends/)
+    // The concerns decided on the 31st are moved with it, or that check would speak instead.
+    expect(problemsAfter((_, g) => {
+      g.rounds[2]!.published = '2026-10-24'
+      for (const x of g.groups) if (x.since > '2026-10-24') x.since = '2026-10-24'
+    })).toEqual([])
+    // February: 28 days, so seven before the end is the 21st.
+    expect(siteFeedbackProblems(
+      { entries: [], months: [] },
+      { collectingSince: '2027-02-01', rounds: [{ month: '2027-02', published: '2027-02-20' }], groups: [] },
+      '2027-03-01',
+    ).some((p) => /more than 7 days/.test(p))).toBe(true)
+    expect(SITE_FEEDBACK_ROUND_EARLY_DAYS).toBe(7)
+  })
+
+  it('finds a where or page that is not a plain path of this site', () => {
+    for (const where of ['/\\evil.example', '/a\\b', '/a b', '/a\tb', '/a\nb', '/a\u0007b', '/a\u0085b', '//evil.example', 'entwuerfe']) {
+      finds((_, g) => { g.groups[0]!.where = where }, /umgesetzt needs a where that is a plain path/)
+    }
+    finds((e) => { e.entries[0]!.page = '/\\evil.example' }, /is not a plain path on this site/)
+    expect(problemsAfter((_, g) => { g.groups[0]!.where = '/entwuerfe/XXVIII/88' })).toEqual([])
   })
 
   it('does not count an owed round as a fault of the files', () => {

@@ -58,6 +58,12 @@ export function isDay(s: unknown): s is string {
   return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d
 }
 
+/** The day `days` before `day`: `2026-12-01`, 7 → `2026-11-24`. */
+function daysBefore(day: string, days: number): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10)
+}
+
 /** The month a day lies in: `2026-11-30` → `2026-11`. */
 export function monthOfDay(day: string): SiteFeedbackMonthId {
   return day.slice(0, 7)
@@ -268,8 +274,21 @@ export function siteFeedbackView(
 
 const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
 const isText = (s: unknown): s is string => typeof s === 'string' && s.trim().length > 0
-/** An internal path: one leading slash, not `//host` (which a browser reads as another site). */
-const isPath = (s: unknown): s is string => typeof s === 'string' && s.startsWith('/') && !s.startsWith('//')
+/**
+ * A plain path of this site: one leading slash, not `//host`, and no
+ * backslash, whitespace or control character anywhere (01.12.2026). A
+ * browser reads `/\` as `//`, so `/\evil.example` led to another site
+ * while it passed the check for one slash.
+ */
+const isPath = (s: unknown): s is string => typeof s === 'string' && s.startsWith('/') && !s.startsWith('//') && !/[\\\s\p{Cc}]/u.test(s)
+
+/**
+ * How long before the end of its month a round may appear. The round is
+ * promised for the end of each month: one published on the 2nd would leave
+ * the month's later entries without a round while the page calls the month
+ * done. Seven days leave room for a round done before a holiday.
+ */
+export const SITE_FEEDBACK_ROUND_EARLY_DAYS = 7
 
 /**
  * Everything wrong with the two files, in plain English, one problem per
@@ -287,6 +306,7 @@ export function siteFeedbackProblems(
 
   /* Entries */
   const entryIds = new Set<string>()
+  const entryMonth = new Map<string, string>()
   const keptByMonth = new Map<string, number>()
   for (const [i, e] of entriesFile.entries.entries()) {
     const at = `entry ${typeof e.id === 'string' && e.id ? e.id : `#${i}`}`
@@ -295,9 +315,10 @@ export function siteFeedbackProblems(
     else if (idMatch[1] !== e.month) say(`${at}: id names month ${idMatch[1]}, but the entry says ${e.month}`)
     if (entryIds.has(e.id)) say(`${at}: id occurs more than once`)
     entryIds.add(e.id)
+    entryMonth.set(e.id, e.month)
     if (!isMonthId(e.month)) say(`${at}: month "${e.month}" is not a valid YYYY-MM`)
     else if (e.month > thisMonth) say(`${at}: month ${e.month} is later than today (${today})`)
-    if (!isPath(e.page)) say(`${at}: page "${e.page}" is not a path on this site starting with /`)
+    if (!isPath(e.page)) say(`${at}: page "${e.page}" is not a plain path on this site (one leading /, no backslash, whitespace or control character)`)
     if (!isText(e.text)) say(`${at}: text is empty`)
     if (e.claim !== undefined && !isText(e.claim)) say(`${at}: claim is present but empty`)
     keptByMonth.set(e.month, (keptByMonth.get(e.month) ?? 0) + 1)
@@ -351,6 +372,8 @@ export function siteFeedbackProblems(
       if (r.published > today) say(`${at}: published ${r.published} is later than today (${today})`)
       if (isMonthId(r.month) && r.published < `${r.month}-01`) {
         say(`${at}: published ${r.published} before the month it closes began`)
+      } else if (isMonthId(r.month) && r.published < daysBefore(lastDayOfMonth(r.month), SITE_FEEDBACK_ROUND_EARLY_DAYS)) {
+        say(`${at}: published ${r.published}, more than ${SITE_FEEDBACK_ROUND_EARLY_DAYS} days before the month ends (${lastDayOfMonth(r.month)}): the month's later entries would have no round`)
       }
     }
   }
@@ -373,7 +396,9 @@ export function siteFeedbackProblems(
     if (!(SITE_FEEDBACK_STATUSES as readonly string[]).includes(g.status)) {
       say(`${at}: status "${g.status}" is not one of ${SITE_FEEDBACK_STATUSES.join(', ')}`)
     }
-    if (g.status === 'umgesetzt' && !isPath(g.where)) say(`${at}: umgesetzt needs a where that starts with /`)
+    if (g.status === 'umgesetzt' && !isPath(g.where)) {
+      say(`${at}: umgesetzt needs a where that is a plain path on this site (one leading /, no backslash, whitespace or control character)`)
+    }
     if (g.status !== 'umgesetzt' && g.where !== undefined) {
       say(`${at}: where is set, but only umgesetzt shows it (status ${g.status})`)
     }
@@ -390,15 +415,29 @@ export function siteFeedbackProblems(
       if (seen.has(id)) say(`${at}: names ${id} twice`)
       seen.add(id)
       if (!entryIds.has(id)) say(`${at}: names ${id}, which no entry carries`)
+      const month = entryMonth.get(id)
+      if (lastRound && month && isMonthId(month) && month > lastRound.month) {
+        say(`${at}: gathers ${id} of ${month}, later than the last round (${lastRound.month}): it was grouped before its round`)
+      }
       const other = groupOfEntry.get(id)
       if (other && other !== g.id) say(`${at}: ${id} stands in group ${other} too`)
       else groupOfEntry.set(id, g.id)
     }
   }
 
-  // Not checked on purpose: that every entry of a closed month stands in a
-  // concern. An entry written on the 30th and read after that month's round
-  // keeps its month and waits, ungrouped, for the next round.
+  // An entry that stands in no concern is listed as „read since the last
+  // round". For an entry of a month before the last round's that is false:
+  // its month's round has passed it by. An entry of the last round's own
+  // month, or later, may wait: written on the 30th and read after that
+  // round, it keeps its month and waits, ungrouped, for the next one. That
+  // is the one thing deliberately not flagged here.
+  if (lastRound && isMonthId(lastRound.month)) {
+    for (const e of entriesFile.entries) {
+      if (!groupOfEntry.has(e.id) && isMonthId(e.month) && e.month < lastRound.month) {
+        say(`entry ${e.id}: stands in no concern, but its month ${e.month} is before the last round (${lastRound.month}), so the page would call it read since that round`)
+      }
+    }
+  }
 
   return problems
 }
