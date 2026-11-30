@@ -85,6 +85,7 @@ import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTi
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, NOE_STATEMENTS_GAP, noeDraftUrl, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
 import { STMK_LIST, STMK_NUMBER_RE, STMK_ORIGIN, STMK_PACER, STMK_PERIODS, parseStmkDraftPage, parseStmkRows, stmkDraftUrl, stmkListUrl, stmkNumber, stmkPageSizes, stmkPartsOf, stmkRowCount, stmkRowsPostback, type StmkDraft, type StmkPeriod } from './steiermark'
+import { stmkPastDrafts } from './stmkPastStore'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
 import { LandSourceError } from './gate'
 import { draftKindOfTitle } from './draftKind'
@@ -1016,41 +1017,24 @@ async function stmkDrafts(refs: readonly string[]): Promise<StmkDraft[]> {
   })
 }
 
-/** One draft of a closed period, parsed, held by itself so a read that breaks off goes on where it stopped (`stmkPastPeriod`). */
-const stmkPastDraft = defineCachedFunction(
-  async (ref: string, period: StmkPeriod, session: LandSession): Promise<LandConsultation> => {
-    const parsed = parseStmkDraftPage(await readStmkPage(stmkDraftUrl(ref, period), session), ref, period)
-    if (!parsed) throw new LandSourceError('stmk', `${period.gp}: keine Begutachtung: ${ref}`)
-    return parsed.draft
-  },
-  {
-    name: 'land-stmk-past-draft',
-    base: DERIVED_CACHE,
-    // The session is how the page is fetched, not which draft it is.
-    getKey: (ref: string, period: StmkPeriod, _session: LandSession) => stmkNumber(ref, period),
-    ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
-  },
-)
-
 /**
  * A closed period's drafts, parsed — held a week in the derived layer, as
- * Burgenland's past years (`bgldPastYear`): nothing in a closed period moves.
+ * Burgenland's past years (`bgldPastYear`), and on disk, where a restart
+ * does not lose them (`stmkPastStore.ts`): nothing in a closed period moves.
  * Read one page at a time in one session, at PALLAST's pace (`STMK_PACER`):
- * a cold read is some 170 pages for XVIII. and XVII. Its pages are not held;
- * the drafts are.
- *
- * EACH DRAFT IS HELD AS IT IS READ (30.11.2026, `stmkPastDraft`). Held only
- * as a whole, a read that a 403 broke off began again at the first page, so
- * every cold read asked for all of them once more.
+ * the first read ever is some 170 pages for XVIII. and XVII., a later one
+ * the two lists. Its pages are not held; the drafts are.
  */
 const stmkPastPeriod = defineCachedFunction(
   async (key: string): Promise<LandConsultation[]> => {
     const period = STMK_PERIODS.find((p) => p.key === key)!
     const rows = parseStmkRows(await readStmkRows(period))
     const session = new LandSession(STMK_ORIGIN, LAND_POLICY, STMK_PACER)
-    const out: LandConsultation[] = []
-    for (const { ref } of rows) out.push(await stmkPastDraft(ref, period, session))
-    return out
+    return stmkPastDrafts(rows.map((r) => r.ref), period, async (ref) => {
+      const parsed = parseStmkDraftPage(await readStmkPage(stmkDraftUrl(ref, period), session), ref, period)
+      if (!parsed) throw new LandSourceError('stmk', `${period.gp}: keine Begutachtung: ${ref}`)
+      return parsed.draft
+    })
   },
   { name: 'land-stmk-past-period', base: DERIVED_CACHE, getKey: (key: string) => key, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
 )

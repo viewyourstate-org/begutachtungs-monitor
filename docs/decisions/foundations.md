@@ -106,7 +106,9 @@ holds, and the other areas: `docs/decisions.md`.
   site goes through the shared session and its pace too
   (`laender/session.ts`, `SitePacer`). The pause outlives a restart
   (30.11.2026, `pauseFile.ts`), because a deploy that forgot it asked into
-  the block again. A local test does not show where a
+  the block again. The drafts of its closed periods are on disk too
+  (`stmkPastStore.ts`), so a restart reads their lists and not their 170
+  pages. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
 - **A `robots.txt` that excludes everything is a question to the publisher,

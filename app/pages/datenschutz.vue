@@ -217,7 +217,9 @@ const contact = useContact()
         zuletzt erfolgreich abgerufenen Stand. Veröffentlichte Gesetzes-
         und Entwurfstexte aus dem Parlament und dem RIS werden zusätzlich
         bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
-        sind nicht darunter. Die Zählung der
+        sind nicht darunter. Von den abgeschlossenen Perioden des Landtags
+        Steiermark bleiben Titel, Daten und Dokumentnamen der Entwürfe als
+        Datei auf dem Server, ebenfalls ohne Stellungnahmen. Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.
       </p>
