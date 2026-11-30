@@ -52,7 +52,8 @@
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.
  */
-import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
+import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
+import { REPORT_LABEL_DE } from '~/utils/contact'
 
 usePageSeo({
   title: 'Datenschutz',
@@ -61,7 +62,7 @@ usePageSeo({
 })
 
 const contact = useContact()
-const { siteFeedback } = useRuntimeConfig().public
+const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 </script>
 
 <template>
@@ -226,7 +227,9 @@ const { siteFeedback } = useRuntimeConfig().public
       <p>
         Wer dem Monitor über „Feedback zum Monitor“ schreibt, übermittelt
         den Text, die Adresse der Seite, von der aus geschrieben wurde, und
-        den Zeitpunkt. Ein Name oder eine E-Mail-Adresse wird nicht
+        den Zeitpunkt. Wer das Feld über „{{ REPORT_LABEL_DE }}“ öffnet,
+        übermittelt außerdem, worauf sich der Hinweis bezieht, etwa
+        „Markierung“. Ein Name oder eine E-Mail-Adresse wird nicht
         abgefragt, die IP-Adresse wird nicht gespeichert.
       </p>
       <p>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PUBLISHER } from '~/utils/publisher'
@@ -11,7 +12,8 @@ usePageSeo({
 })
 
 const { webcalUrl, googleCalUrl, icsDisplayUrl } = useFeedUrls()
-const { siteUrl, siteFeedback } = useRuntimeConfig().public
+const { siteUrl, siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
+const siteFeedback = isSiteFeedbackOn(siteFeedbackSwitch)
 const contact = useContact()
 </script>
 
