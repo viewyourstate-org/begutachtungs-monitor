@@ -27,6 +27,7 @@ import { halfState, pendingHalvesLine, type HalfState } from '~/utils/draftFilte
 import { blockStateLine, settledCount } from '~/utils/lateBlocks'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
+import { noSourceReadable } from '~/utils/readableSources'
 import {
   DOORS,
   HOME_DE,
@@ -386,6 +387,7 @@ const openState = computed<ListBoxStatus>(() => {
     if (status.value === 'pending' || status.value === 'idle') return { loading: HOME_LIST_DE.openLoading }
     if (error.value) return { failed: { text: LIST_STATE_DE.failed } }
   }
+  if (noSourceReadable(bund.value, chosenLaender.value, unreadableLaender.value) && !openRows.value.length) return { failed: { text: LIST_STATE_DE.failed } }
   return openWaiting.value ? { loading: HOME_LIST_DE.openLoading } : null
 })
 const openPendingLine = computed(() =>
@@ -830,7 +832,7 @@ function submitSearch() {
               <!-- The no-open moment is exactly the moment to subscribe. Said
                      only when every chosen half is known to be empty — with the
                      RIS half missing this would be a claim the page cannot make. -->
-              <div v-if="!bund || risOnly" class="p-4">
+              <div v-if="(!bund || risOnly) && !unreadableLaender.length" class="p-4">
                 <EmptyState
                   title="Derzeit ist keine Begutachtung offen"
                   description="Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen."
@@ -1013,11 +1015,11 @@ function submitSearch() {
             <p v-if="!bund && noneApply(ENACTED_UNAVAILABLE)" class="p-4 text-sm text-ink-muted">
               {{ noneApply(ENACTED_UNAVAILABLE) }}
             </p>
-            <p v-else-if="enactedAnswered && enactedLaender.length" class="p-4 text-sm text-ink-muted">
+            <p v-else-if="enactedAnswered && enactedLaender.length && !unreadableRecent.length" class="p-4 text-sm text-ink-muted">
               Aus den gewählten Quellen ist in diesem Zeitraum bisher kein Entwurf
               kundgemacht worden.
             </p>
-            <p v-else-if="enactedAnswered" class="p-4 text-sm text-ink-muted">
+            <p v-else-if="enactedAnswered && !unreadableRecent.length" class="p-4 text-sm text-ink-muted">
               Aus der <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
               ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.
             </p>

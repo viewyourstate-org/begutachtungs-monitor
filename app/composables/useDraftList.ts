@@ -43,6 +43,7 @@ import {
   vorlageRow,
 } from '#shared/utils/draftOrder'
 import { antragRouteCitation } from '#shared/utils/antragPath'
+import { noSourceReadable } from '~/utils/readableSources'
 import { viewOfRow } from '~/utils/entryView'
 import {
   type ArtChoice,
@@ -474,6 +475,9 @@ export function useDraftList(filters: DraftFilters, sources: {
       .map((land) => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable' as const, listUrl: null })
       .filter((s) => s.state === 'unavailable')
   })
+  /* Every source the list asked failed (30.11.2026): it has no rows because
+   * nobody could be asked, and neither a zero nor „Keine Entwürfe gefunden" says that. */
+  const nothingReadable = computed(() => noSourceReadable(bund.value, chosenLaender.value, unreadableLaender.value))
 
   /**
    * The third row kind, since 18.09.2026: a Regierungsvorlage that never had a
@@ -1032,7 +1036,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The Länder whose laws the option counts: under „Landesgesetze ohne
    * zugeordneten Entwurf" every applying Land, under the rest Salzburg. */
   const landLawsCounted = computed(() => (appliedArt.value === 'ohne-landesgesetz' ? landsApply.value : ohneLandsApply.value))
-  const countLabel = computed(() =>
+  const rowsCountLabel = computed(() =>
     ohneApplied.value
       ? draftCountLabel({
           me: null,
@@ -1063,6 +1067,8 @@ export function useDraftList(filters: DraftFilters, sources: {
         treaties: treatiesForCount.value,
       }) || (landUnavailable.value ?? ''),
   )
+  /* No „0 Entwürfe" for sources nobody could ask (`nothingReadable`): the list's failed state says it. */
+  const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
 
   /** Every fetch settled — on the server, the late ones at their deadline at most. */
   const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, otherMeFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch]).then(() => {})
@@ -1111,6 +1117,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     stationsUnavailable,
     treatyNotes,
     unreadStageCount,
+    nothingReadable,
     unreadableLaender,
     unreadableLandLaws,
     visibleLaws,

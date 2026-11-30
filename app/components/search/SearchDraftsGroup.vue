@@ -22,13 +22,14 @@ const route = useRoute()
 const { bund, laender } = useSourceChoice()
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
-const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, sourceUnavailable, unreadableLaender, unreadableLandLaws, retry } = list
+const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, sourceUnavailable, unreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
 const DE = SEARCH_DE.drafts
 /* The list's box states, as `/entwuerfe` has them: loading until the lead
  * half answered, and while a late part may still bring the first row. */
 const listState = computed<ListBoxStatus>(() => {
+  if (nothingReadable.value && !entries.value.length) return { failed: { text: gapLabelDe('Entwürfe', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
   if (gateData.value && (entries.value.length || !listPending.value)) return null
   if (gateData.value || gateStatus.value === 'pending' || gateStatus.value === 'idle') return { loading: 'Entwürfe werden geladen …' }
   return { failed: { text: gapLabelDe('Entwürfe', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' } }
@@ -52,7 +53,7 @@ const listLink = computed(() => {
              none). A Land the view cannot take stands with its reason. The
              EU's two act lists follow it too and say so. -->
         <SourceChips :unavailable="sourceUnavailable" />
-        <p v-if="gateData" class="text-sm text-ink-muted" aria-live="polite">
+        <p v-if="gateData && countLabel" class="text-sm text-ink-muted" aria-live="polite">
           {{ countLabel }}
         </p>
         <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />

@@ -308,6 +308,7 @@ const {
   stationsUnavailable,
   treatyNotes,
   unreadStageCount,
+  nothingReadable,
   unreadableLaender,
   unreadableLandLaws,
   visibleLaws,
@@ -408,6 +409,7 @@ const LIST_DE = {
  * be a claim the late half may falsify a second later.
  */
 const listState = computed<ListBoxStatus>(() => {
+  if (nothingReadable.value && !entries.value.length) return { failed: LIST_DE.failed }
   if (gateData.value && (entries.value.length || !listPending.value)) return null
   if (gateData.value || gateStatus.value === 'pending' || gateStatus.value === 'idle') return { loading: LIST_DE.loading }
   return { failed: LIST_DE.failed }
@@ -551,7 +553,7 @@ const countSummary = computed(() => [
 const searchPlaceholder = computed(() => {
   /* No count while a half is on its way (12.11.2026): the number would
    * grow under the reader's cursor. */
-  if (!gateData.value || listPending.value) return 'Entwürfe durchsuchen …'
+  if (!gateData.value || listPending.value || (nothingReadable.value && !entries.value.length)) return 'Entwürfe durchsuchen …'
   const parts = [
     ...(visibleTotal.value || !visibleLaws.value ? [countLabelDe(visibleTotal.value, 'Entwurf', 'Entwürfen')] : []),
     ...(visibleLaws.value ? [countLabelDe(visibleLaws.value, 'Gesetz', 'Gesetzen')] : []),
