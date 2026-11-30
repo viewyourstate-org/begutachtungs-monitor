@@ -84,8 +84,12 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    ist kein JSON" there is an error page or a bot check served with HTTP
    200. The command is "App logs" in `deploy/infrastructure.md`; run it with
    `--since -2d --no-pager` and a `grep -E '\[(laender|eu)\]'`, not with
-   `-f`. Where the journal holds no line or leaves the cause open, step 4
-   answers it.
+   `-f`. For a session Land go back to the last good read, and set the
+   restarts beside the refusals: a block that follows a restart or a deploy
+   by minutes points to our own bulk read. Where a Land keeps its pause on
+   disk (`pauses/<land>.json` in the state directory), the file says until
+   when nothing is asked. Where the journal holds no line or leaves the cause
+   open, step 4 answers it.
 4. **The page, once.** Write a scratch script in the scratchpad and run it
    from the repository root:
 
@@ -105,6 +109,10 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    reader's exported parser over the saved file in a second script, offline,
    as often as needed; a refusal prints the gate's sentence
    (`LandSourceError: w: Seite ohne die Abschnitte …`).
+   - **A source the journal already shows as blocked (403) is not probed,**
+     from no connection: the journal is the evidence. For a source that is
+     not blocked, pass a complete policy (`retries` included): without it the
+     probe throws before it asks, which looks like a result.
    - **Tirol's Landtag, Steiermark and Burgenland's archive pages** need a
      session. Read them through the reader's own functions, `LandSession`
      and the Land's pacer; do not rebuild a postback by hand.
@@ -123,7 +131,7 @@ Then name the cause. One row fits:
 |---|---|---|
 | A timeout, a 5xx or a DNS error, and it reads again later | outage | nothing to repair; report |
 | HTTP 200 with a maintenance or error page | outage, and the gate did its job | nothing to repair; report |
-| 403, a bot check, `LandSiteBlockedError` | block | stop and report the time of the first 403 in the journal, and the deploy before it if there was one |
+| 403, a bot check, `LandSiteBlockedError` | block | stop and report the first 403 in the journal, the restarts and deploys before it, and what we read in bulk then; a fix on our side (pace, pause, what a restart reads again) is the maintainer's decision, and a mail to the publisher is his to send (skill `outreach-mail`; look in `private/timeline/` first) |
 | A redirect to another host, a 404 at the list's address, another system behind the same address | moved or relaunched | stop and report: a new source |
 | The same address and the same content in another shape; the old fixture still parses, the new page does not | changed page | section 3 |
 | The old fixture fails too, or the page equals the fixture and `git log` shows a recent change to the reader | our regression | section 3, with the test built on the existing fixture; name the commit |

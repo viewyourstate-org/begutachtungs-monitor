@@ -78,7 +78,7 @@ from there, so the script stays the single source.
    | Area | Instruments |
    |---|---|
    | Annex reading (PDF/XML) | `harness:annex`, `harness:fault-injection` (both paths, `--xml`) |
-   | Comparison engine, consolidated reading | `harness:kons --cache --oracle` |
+   | Comparison engine, consolidated reading | `harness:kons -- --seit=2024-10-24 --cache --oracle --entwurf`; it covers Bundesgesetze only, so a Verordnung or a Land law is proven over the cached RIS documents instead |
    | Stations and their badges | `station.ts` against `stationBaseline.json` |
    | Länder | `harness:land-guard`, `landStations.ts --cached-only` |
    | What the page shows per § | `accounting.ts`, which needs a running server |
@@ -89,6 +89,13 @@ from there, so the script stays the single source.
    3. Re-run the instruments that cover its path.
    4. **Read every verdict that moved** and explain each one: an intended
       gain, a regression, or an instrument artefact.
+   5. **One list for both sides.** Before and after run with
+      `--liste-aus-cache`. A run that fetches the list afresh replaces the
+      shared one, so it never overlaps a comparison: the two sides would
+      measure different windows, and a move of the window reads as a move of
+      the fix.
+   6. **Diff the two logs whole.** A diff cut to its first lines hides the
+      class that moved; every unmarked fault that is new is named.
 4. **Agents** implement on `fx-*` branches, each with an independent reviewer.
    You re-measure their figures yourself. Set up their worktrees yourself:
    - `git worktree add -b fx-<name> <scratchpad>/wt/<name> <base>`, naming
