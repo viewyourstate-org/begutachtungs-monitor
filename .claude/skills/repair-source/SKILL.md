@@ -20,7 +20,7 @@ before a real alarm was repaired with it. See the last section.
 
 | Issue label | What fired | Where it goes |
 |---|---|---|
-| `land-quelle` | a Land's `state` in `/api/laender` is not `ok`, twice, 90 s apart | this skill |
+| `land-quelle`, one issue per Land | a Land's `state` in `/api/laender` is not `ok`, twice, 90 s apart | this skill |
 | `eu-quelle` | the portal's or the register's list answers `initiatives: null` | this skill |
 | `downtime`, reason opens „canary:" | a known organisation is missing from a draft's Stellungnahmen | section 2 only, then stop and report. The fix is in list 142's mapping or `privacy.ts`, where who is named changes only with the maintainer (CLAUDE.md, "Legal") |
 | `downtime`, any other reason | the site does not answer | `deploy/infrastructure.md` |

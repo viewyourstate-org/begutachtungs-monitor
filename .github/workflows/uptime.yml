@@ -27,7 +27,10 @@
 # OWN issue, labelled `land-quelle`, not `downtime`: the site is up, one
 # source is not, and the page already says so to its readers. Judged twice,
 # 90 s apart, because a failed read is not cached and a single slow answer
-# from a Land's server is not a broken parser.
+# from a Land's server is not a broken parser. One issue per Land, closed on
+# its own (29.11.2026): until then all nine shared one, and while
+# Steiermark's stood open Tirol failed for two days without an alarm. The
+# Land is the last word of the title, so the title is never edited by hand.
 #
 # Fourth probe, the EU canary (23.11.2026): /api/eu-recht/fenster and
 # /api/eu-recht/buergerinitiativen answer `initiatives: null` where the
@@ -162,7 +165,9 @@ jobs:
         id: laender
         if: steps.probe.outputs.reason == ''
         run: |
-          set +e
+          # pipefail: without it a curl that got no answer ends in jq's exit 0,
+          # and no answer read as „every Land reads" (29.11.2026).
+          set +e -o pipefail
           unreadable() {
             curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$LAENDER_API" \
               | jq -r '[.sources[] | select(.state != "ok") | .land] | join(",")' 2>/dev/null
@@ -176,39 +181,54 @@ jobs:
           else
             second=""
           fi
-          echo "lands=$second" >> "$GITHUB_OUTPUT"
+          # Unreadable both times: opens an issue. Unreadable the second time,
+          # whatever the first said: keeps an open one open.
+          both=""
+          for land in ${second//,/ }; do
+            case ",$first," in *",$land,"*) both="${both:+$both,}$land" ;; esac
+          done
+          echo "both=$both" >> "$GITHUB_OUTPUT"
+          echo "second=$second" >> "$GITHUB_OUTPUT"
           if [ -n "$second" ]; then echo "::warning::Länder nicht lesbar: $second"; else echo "alle Länder lesbar"; fi
 
-      - name: Open or close the Länder issue
+      - name: Open or close the Länder issues
         if: steps.probe.outputs.reason == ''
         env:
           GH_TOKEN: ${{ github.token }}
-          LANDS: ${{ steps.laender.outputs.lands }}
+          BOTH: ${{ steps.laender.outputs.both }}
+          SECOND: ${{ steps.laender.outputs.second }}
           MENTION: ${{ vars.ALERT_MENTION || github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           now=$(date -u '+%Y-%m-%d %H:%M UTC')
+          prefix='Land-Quelle nicht lesbar: '
           gh label create "$LAND_LABEL" --repo "$GITHUB_REPOSITORY" --force \
             --color D93F0B --description "A Land's source cannot be read; opened and closed by the Uptime workflow" >/dev/null
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" --state open \
-                   --json number --jq '.[0].number // empty')
-          if [ -n "$LANDS" ]; then
-            if [ -z "$open" ]; then
-              body=$(printf '%s\n\n%s\n%s\n\n%s' \
-                "@$MENTION — a Land's list could not be read at $now (twice, 90 s apart)." \
-                "**Länder:** $LANDS (\`api\` = /api/laender itself did not answer)" \
-                "**Probe:** $RUN_URL" \
-                "The site shows these Länder as „gerade nicht abrufbar“ meanwhile. Check the Land's page against its parser and gate in \`server/utils/laender/\` (a relaunch, or a maintenance page). Closes itself when every Land reads again.")
-              gh issue create --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" \
-                --title "Land-Quelle nicht lesbar: $LANDS" --body "$body"
-            else
-              echo "still unreadable, issue #$open already open"
+          # "number land" per open issue; the Land is what the title says after the prefix.
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" --state open --limit 50 \
+                   --json number,title --jq ".[] | \"\(.number) \(.title | ltrimstr(\"$prefix\"))\"")
+          for land in ${BOTH//,/ }; do
+            if grep -q " $land\$" <<< "$open"; then
+              echo "$land still unreadable, its issue is open"
+              continue
             fi
-          elif [ -n "$open" ]; then
-            gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
-              --comment "Every Land reads again at $now. Probe: $RUN_URL"
-          fi
+            body=$(printf '%s\n\n%s\n%s\n\n%s' \
+              "@$MENTION — a Land's list could not be read at $now (twice, 90 s apart)." \
+              "**Land:** $land (\`api\` = /api/laender itself did not answer)" \
+              "**Probe:** $RUN_URL" \
+              "The site shows the Land as „gerade nicht abrufbar“ meanwhile. Check the Land's page against its parser and gate in \`server/utils/laender/\` (a relaunch, or a maintenance page). Closes itself when the Land reads again.")
+            gh issue create --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" \
+              --title "$prefix$land" --body "$body"
+          done
+          # No answer from /api/laender says nothing about any Land: nothing is closed on it.
+          if [ "$SECOND" = "api" ]; then exit 0; fi
+          while read -r number land; do
+            if [ -z "$number" ]; then continue; fi
+            case ",$SECOND," in *",$land,"*) continue ;; esac
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
+              --comment "Reads again at $now. Probe: $RUN_URL"
+          done <<< "$open"
 
       - name: Probe the EU sources
         id: eu
