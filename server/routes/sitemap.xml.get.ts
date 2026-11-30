@@ -10,6 +10,7 @@
 import { anliegenPath } from '#shared/utils/anliegen'
 import { euActPath, euCitizensInitiativePath, euInitiativePath, euUmsetzungWindow } from '#shared/utils/eu'
 import { todayIso } from '#shared/utils/format'
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { gpWindow } from '#shared/utils/gp'
 import { landLawPath } from '#shared/utils/laender'
 import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
@@ -78,7 +79,7 @@ export default defineEventHandler(async (event) => {
     ...(landLaws?.items ?? []).map((l) => landLawPath(l.land, l)),
   ].sort()
   const anliegenPaths = [...(anliegen?.entries ?? []), ...(bundesrat ?? [])].map((e) => anliegenPath(e.root)).sort()
-  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, siteFeedback ? ['/feedback'] : [])
+  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, isSiteFeedbackOn(siteFeedback) ? ['/feedback'] : [])
 
   return respondWithEtag(event, body, 'application/xml; charset=utf-8')
 })

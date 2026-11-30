@@ -14,8 +14,8 @@
  * copy to another disk changes mtime, and an entry must not live longer
  * because it was copied.
  *
- * Only `storeSiteFeedback` throws; the endpoint turns that into
- * `store-failed`. Counting answers 0 when the inbox cannot be read (the
+ * Only `storeSiteFeedback` and `storeSiteFeedbackUnderCap` throw; the
+ * endpoint turns that into `store-failed`. Counting answers 0 when the inbox cannot be read (the
  * write then fails and says so), and the sweep is the plugin's, which
  * warns.
  */
@@ -118,6 +118,45 @@ export async function countTodaysSiteFeedback(dir = siteFeedbackDir(), now = new
   }
   const today = now.toISOString().slice(0, 10).replace(/-/g, '')
   return names.filter((n) => SITE_FEEDBACK_FILE_RE.test(n) && n.startsWith(`${today}T`)).length
+}
+
+/**
+ * The tail of the queue every capped store joins: count and write run for
+ * one entry at a time, in the order the requests arrived.
+ */
+let capQueue: Promise<unknown> = Promise.resolve()
+
+/**
+ * Stores one entry unless `cap` entries of `now`'s UTC day lie in the inbox
+ * already; returns the file name, or null when the day is full.
+ *
+ * WHY A QUEUE (01.12.2026). Counting and writing are two awaits. Run side by
+ * side, every request in flight counted the same number before any of them
+ * wrote: 300 requests at 199 stored entries stored all 300. Chained, each
+ * counts only after the one before has written, so the cap holds exactly
+ * within this process. One process serves the site; a second one writing
+ * to the same inbox would need a lock on disk.
+ *
+ * Chosen over a count held in memory: that one would have to be loaded from
+ * the directory at each UTC midnight and after every restart, and would
+ * drift from the disk whenever the reading tool deletes an entry. The queue
+ * keeps the directory the only record. Its cost is that entries are written
+ * one after another, which at a few per minute is no cost.
+ *
+ * A failed write rejects this call only: the queue goes on with the next.
+ */
+export function storeSiteFeedbackUnderCap(
+  entry: StoredSiteFeedback,
+  cap: number,
+  dir = siteFeedbackDir(),
+  now = new Date(),
+): Promise<string | null> {
+  const run = capQueue.then(async () => {
+    if ((await countTodaysSiteFeedback(dir, now)) >= cap) return null
+    return storeSiteFeedback(entry, dir, now)
+  })
+  capQueue = run.catch(() => {})
+  return run
 }
 
 export interface SweepResult {

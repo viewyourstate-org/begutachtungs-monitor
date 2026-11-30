@@ -6,9 +6,9 @@
  *
  * The checks run cheapest first, and none reads the body before the
  * request has shown it may be read: off, content type, origin, size, JSON,
- * the rules (`utils/siteFeedback/rules.ts`), the day's cap, the write. The
- * door (`middleware/guard.ts`) has already counted the request against the
- * sender's `siteFeedback` bucket.
+ * the rules (`utils/siteFeedback/rules.ts`), then the day's cap and the
+ * write as one step. The door (`middleware/guard.ts`) has already counted
+ * the request against the sender's `siteFeedback` bucket.
  *
  * NOTHING ABOUT THE SENDER IS KEPT OR LOGGED: no address, no browser, no
  * header. And the entry itself never reaches a log, not even when its
@@ -17,9 +17,9 @@
  * deleted. A failure logs that it happened and the error's code.
  */
 import type { H3Event } from 'h3'
-import { SITE_FEEDBACK_DAILY_CAP, type SiteFeedbackRefusal } from '#shared/utils/siteFeedback'
+import { SITE_FEEDBACK_DAILY_CAP, isSiteFeedbackOn, type SiteFeedbackRefusal } from '#shared/utils/siteFeedback'
 import { checkSiteFeedback, isSameSite } from '../utils/siteFeedback/rules'
-import { countTodaysSiteFeedback, storeSiteFeedback } from '../utils/siteFeedback/store'
+import { storeSiteFeedbackUnderCap } from '../utils/siteFeedback/store'
 
 /**
  * The largest body read. A full entry is 4,000 characters of text, which
@@ -28,21 +28,27 @@ import { countTodaysSiteFeedback, storeSiteFeedback } from '../utils/siteFeedbac
  */
 const BODY_MAX_BYTES = 32 * 1024
 
-const REFUSAL: Record<SiteFeedbackRefusal, { statusCode: number; statusMessage: string }> = {
+/**
+ * Status and status line per refusal. The status lines are ASCII only
+ * (01.12.2026): h3 drops every other character from a status message, so
+ * „Ungültige Anfrage" went out as `Ungltige Anfrage`. The form reads
+ * `data.reason`, never the line; it is for whoever looks at the response.
+ */
+export const SITE_FEEDBACK_REFUSAL_STATUS: Record<SiteFeedbackRefusal, { statusCode: number; statusMessage: string }> = {
   // The guard's own words for a 404: from outside, the endpoint does not exist.
   off: { statusCode: 404, statusMessage: 'Seite nicht gefunden' },
-  'bad-request': { statusCode: 400, statusMessage: 'Ungültige Anfrage' },
+  'bad-request': { statusCode: 400, statusMessage: 'Anfrage nicht lesbar' },
   empty: { statusCode: 422, statusMessage: 'Kein Text' },
   'too-long': { statusCode: 413, statusMessage: 'Eintrag zu lang' },
   bot: { statusCode: 422, statusMessage: 'Nicht angenommen' },
   'too-fast': { statusCode: 422, statusMessage: 'Zu schnell gesendet' },
   'cross-site': { statusCode: 403, statusMessage: 'Nur von dieser Website aus' },
-  'day-full': { statusCode: 503, statusMessage: 'Für heute voll' },
+  'day-full': { statusCode: 503, statusMessage: 'Heute voll' },
   'store-failed': { statusCode: 500, statusMessage: 'Gerade nicht gespeichert' },
 }
 
 function refuse(reason: SiteFeedbackRefusal) {
-  return createError({ ...REFUSAL[reason], data: { reason } })
+  return createError({ ...SITE_FEEDBACK_REFUSAL_STATUS[reason], data: { reason } })
 }
 
 /**
@@ -50,6 +56,12 @@ function refuse(reason: SiteFeedbackRefusal) {
  * refused before a byte is read, and without one the stream is counted and
  * dropped at the ceiling (as in `api/stellungnahmen/dokumente.post.ts`,
  * whose comment says why the request is paused and not destroyed).
+ *
+ * A reader who goes away mid-send (a closed tab, a lost connection) makes
+ * the stream fail with `ECONNRESET aborted`, or only close. Either is
+ * refused as `bad-request` and not logged (01.12.2026): uncaught, the error
+ * reached Nitro's log as an unhandled one, and there is nothing in it
+ * anyone needs.
  */
 async function readCappedBody(event: H3Event): Promise<string> {
   const declared = getRequestHeader(event, 'content-length')
@@ -74,6 +86,11 @@ async function readCappedBody(event: H3Event): Promise<string> {
     req.on('data', onData)
     req.once('end', () => resolve(Buffer.concat(chunks)))
     req.once('error', reject)
+    // Closed before its end: settles a read that would otherwise wait for
+    // ever. After `end` or the ceiling, the promise is settled and this is a no-op.
+    req.once('close', () => reject(new Error('closed before the end of the body')))
+  }).catch(() => {
+    throw refuse('bad-request')
   })
   if (raw === null) {
     setResponseHeader(event, 'Connection', 'close')
@@ -91,7 +108,7 @@ function secondsToUtcMidnight(now: Date): number {
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event).public as { siteFeedback?: unknown; siteUrl?: string }
   // A copy that has not switched it on has no inbox, and promises none.
-  if (config.siteFeedback !== true && config.siteFeedback !== 'true') throw refuse('off')
+  if (!isSiteFeedbackOn(config.siteFeedback)) throw refuse('off')
   setResponseHeader(event, 'Cache-Control', 'no-store')
 
   const mediaType = getRequestHeader(event, 'content-type')?.split(';', 1)[0]?.trim().toLowerCase()
@@ -117,20 +134,19 @@ export default defineEventHandler(async (event) => {
   const checked = checkSiteFeedback(body, now)
   if (!checked.ok) throw refuse(checked.reason)
 
-  // Counted before the write, not under a lock: two entries arriving in the
-  // same instant at the cap can both pass. One process serves the site and
-  // the rate limit allows three at once, so the cap can be overrun by a
-  // handful, never without bound.
-  if ((await countTodaysSiteFeedback(undefined, now)) >= SITE_FEEDBACK_DAILY_CAP) {
-    setResponseHeader(event, 'Retry-After', secondsToUtcMidnight(now))
-    throw refuse('day-full')
-  }
-
+  // Counted and written as one step, one request at a time
+  // (`storeSiteFeedbackUnderCap`): the cap holds exactly, however many
+  // requests arrive in the same instant.
+  let stored: string | null
   try {
-    await storeSiteFeedback(checked.entry, undefined, now)
+    stored = await storeSiteFeedbackUnderCap(checked.entry, SITE_FEEDBACK_DAILY_CAP, undefined, now)
   } catch (err) {
     console.warn('[site-feedback] storing an entry failed:', (err as NodeJS.ErrnoException)?.code ?? 'no code')
     throw refuse('store-failed')
+  }
+  if (stored === null) {
+    setResponseHeader(event, 'Retry-After', secondsToUtcMidnight(now))
+    throw refuse('day-full')
   }
 
   // h3 answers a null with 204 and no body.

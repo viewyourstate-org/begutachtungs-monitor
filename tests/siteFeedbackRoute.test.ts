@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import type { H3Event } from 'h3'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SITE_FEEDBACK_DAILY_CAP } from '../shared/utils/siteFeedback'
+import { SITE_FEEDBACK_DAILY_CAP, SITE_FEEDBACK_REFUSALS } from '../shared/utils/siteFeedback'
 
 /**
  * POST /api/site-feedback (`server/api/site-feedback.post.ts`), run for real
@@ -37,7 +37,7 @@ vi.stubGlobal('setResponseHeader', (_event: unknown, name: string, value: unknow
 })
 vi.stubGlobal('createError', (input: Refusal): Refusal => ({ ...input }))
 
-const { default: handler } = await import('../server/api/site-feedback.post')
+const { default: handler, SITE_FEEDBACK_REFUSAL_STATUS } = await import('../server/api/site-feedback.post')
 
 let stateDir: string
 const savedStateDir = process.env.BM_STATE_DIR
@@ -60,9 +60,9 @@ beforeEach(() => {
 
 const SAME_SITE = { 'content-type': 'application/json', origin: 'https://monitor.example', host: 'monitor.example' }
 
-function post(body: string | object, headers: Record<string, string> = SAME_SITE) {
-  const raw = typeof body === 'string' ? body : JSON.stringify(body)
-  const event = { __headers: headers, node: { req: Readable.from([Buffer.from(raw)]) } }
+function post(body: string | object | Readable, headers: Record<string, string> = SAME_SITE) {
+  const req = body instanceof Readable ? body : Readable.from([Buffer.from(typeof body === 'string' ? body : JSON.stringify(body))])
+  const event = { __headers: headers, node: { req } }
   return (handler as unknown as (e: H3Event) => Promise<unknown>)(event as unknown as H3Event)
 }
 
@@ -114,6 +114,49 @@ describe('POST /api/site-feedback', () => {
       expect(await refusal(promise)).toEqual([status, reason])
     }
     expect(await inbox()).toHaveLength(before)
+  })
+
+  it('refuses a body the reader broke off mid-send as bad-request, and logs nothing', async () => {
+    const before = (await inbox()).length
+    const warn = vi.spyOn(console, 'warn')
+    const error = vi.spyOn(console, 'error')
+    // What Node's request does when the connection goes: an error, then close.
+    const aborted = new Readable({
+      read() {
+        this.push('{"text":"Geheimer Probe')
+        this.destroy(Object.assign(new Error('aborted'), { code: 'ECONNRESET' }))
+      },
+    })
+    expect(await refusal(post(aborted))).toEqual([400, 'bad-request'])
+    // Only closed, without an error: it must not wait for ever.
+    const closed = new Readable({
+      read() {
+        this.push('{"text":"Geheimer Probe')
+        this.destroy()
+      },
+    })
+    expect(await refusal(post(closed))).toEqual([400, 'bad-request'])
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    expect(await inbox()).toHaveLength(before)
+    warn.mockRestore()
+    error.mockRestore()
+  })
+
+  it('has a status line of ASCII only for every refusal, so none loses a letter', () => {
+    expect(Object.keys(SITE_FEEDBACK_REFUSAL_STATUS).sort()).toEqual([...SITE_FEEDBACK_REFUSALS].sort())
+    for (const [reason, { statusMessage }] of Object.entries(SITE_FEEDBACK_REFUSAL_STATUS)) {
+      expect(statusMessage, reason).toMatch(/^[\x20-\x7E]+$/)
+    }
+  })
+
+  it('reads the switch as the contract does', async () => {
+    for (const value of [false, 'false', 1, '1', 'yes', undefined, null]) {
+      config.public.siteFeedback = value
+      expect(await refusal(post(ENTRY, {})), String(value)).toEqual([404, 'off'])
+    }
+    config.public.siteFeedback = 'true'
+    expect(await post(ENTRY)).toBeNull()
   })
 
   it('answers „off" with the door\'s 404 when the feature is not on, before reading anything', async () => {

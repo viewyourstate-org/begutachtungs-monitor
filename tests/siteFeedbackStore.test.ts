@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SITE_FEEDBACK_FILE_RE, SITE_FEEDBACK_KEEP_DAYS, type StoredSiteFeedback } from '../shared/utils/siteFeedback'
+import { SITE_FEEDBACK_DAILY_CAP, SITE_FEEDBACK_FILE_RE, SITE_FEEDBACK_KEEP_DAYS, type StoredSiteFeedback } from '../shared/utils/siteFeedback'
 import {
   SITE_FEEDBACK_SWEEP_INTERVAL_MS,
   arrivalOf,
@@ -11,6 +11,7 @@ import {
   siteFeedbackFileName,
   siteFeedbackTempName,
   storeSiteFeedback,
+  storeSiteFeedbackUnderCap,
   sweepSiteFeedback,
 } from '../server/utils/siteFeedback/store'
 
@@ -88,6 +89,44 @@ describe('countTodaysSiteFeedback', () => {
     await put(dir, siteFeedbackTempName(now.getTime()))
     await put(dir, '20261201T0815Z-notours.json')
     expect(await countTodaysSiteFeedback(dir, now)).toBe(2)
+  })
+})
+
+describe('storeSiteFeedbackUnderCap', () => {
+  const now = new Date('2026-12-01T08:15:30Z')
+
+  /** Fills today up to `n` entries, as earlier requests would have. */
+  async function fill(dir: string, n: number) {
+    for (let i = 0; i < n; i++) await put(dir, `20261201T0000Z-${i.toString(16).padStart(12, '0')}.json`)
+  }
+
+  it('stores exactly up to the cap however many requests arrive at once', async () => {
+    const dir = await tempDir()
+    await fill(dir, SITE_FEEDBACK_DAILY_CAP - 1)
+    // A review put 300 in flight at 199 stored, and all 300 were stored.
+    const results = await Promise.all(
+      Array.from({ length: 300 }, () => storeSiteFeedbackUnderCap(entry('2026-12-01T08:15Z'), SITE_FEEDBACK_DAILY_CAP, dir, now)),
+    )
+    expect(results.filter((r) => r !== null)).toHaveLength(1)
+    expect(await countTodaysSiteFeedback(dir, now)).toBe(SITE_FEEDBACK_DAILY_CAP)
+    expect((await readdir(join(dir, 'inbox'))).filter((n) => SITE_FEEDBACK_FILE_RE.test(n))).toHaveLength(SITE_FEEDBACK_DAILY_CAP)
+  })
+
+  it('counts only today: yesterday\'s entries leave room', async () => {
+    const dir = await tempDir()
+    for (let i = 0; i < 3; i++) await put(dir, `20261130T2359Z-${i.toString(16).padStart(12, '0')}.json`)
+    expect(await storeSiteFeedbackUnderCap(entry('2026-12-01T08:15Z'), 3, dir, now)).toMatch(SITE_FEEDBACK_FILE_RE)
+  })
+
+  it('goes on with the next store after one whose write failed', async () => {
+    const broken = await tempDir()
+    // A file where the inbox directory should be.
+    await writeFile(join(broken, 'inbox'), '')
+    const dir = await tempDir()
+    const failed = storeSiteFeedbackUnderCap(entry('2026-12-01T08:15Z'), 5, broken, now)
+    const next = storeSiteFeedbackUnderCap(entry('2026-12-01T08:15Z'), 5, dir, now)
+    await expect(failed).rejects.toThrow()
+    await expect(next).resolves.toMatch(SITE_FEEDBACK_FILE_RE)
   })
 })
 
