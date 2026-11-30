@@ -316,7 +316,7 @@ const contact = useContact()
 
     <ProseSection id="version" heading="Stand">
       <p>
-        16. November 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        30. November 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>
