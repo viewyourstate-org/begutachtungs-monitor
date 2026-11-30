@@ -52,7 +52,7 @@
  * and what the switch does not hide: `shared/utils/bedingungenSections.ts`.
  */
 import { MINISTRIES_SECTION_LIVE } from '#shared/utils/bedingungenSections'
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
 import { fristRangeDe } from '~/utils/deadlines'
@@ -316,6 +316,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.zahlen }}
     </h1>

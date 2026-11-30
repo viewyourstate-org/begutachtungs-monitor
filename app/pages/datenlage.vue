@@ -45,7 +45,7 @@ import {
   type DatenlageStep,
   type DatenlageView,
 } from '#shared/utils/datenlage'
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 import { GENAUIGKEIT_PATH } from '#shared/utils/genauigkeit'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -101,6 +101,7 @@ function cellText(cell: DatenlageCell): string | undefined {
 
 <template>
   <div class="mx-auto w-full max-w-2xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.datenlage }}
     </h1>

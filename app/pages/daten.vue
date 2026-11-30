@@ -7,9 +7,9 @@
  * One plain list in bare text (maintainer, 30.11.2026; why not in groups:
  * `DATEN_PAGES`), each title the link and the question it answers under it:
  * text to read, not an instrument, so no card and no
- * sheet (`docs/decisions/ui.md`, „A box says what one does with it"). The
- * project page closes the page, because „Über" left the header for this
- * label and is no data page.
+ * sheet (`docs/decisions/ui.md`, „A box says what one does with it"). No
+ * line to `/ueber` (maintainer, 30.11.2026; one closed the page for a
+ * day): it is no data page, and the footer leads there from every page.
  */
 import { DATEN_DE, DATEN_PAGES } from '#shared/utils/daten'
 
@@ -34,10 +34,5 @@ usePageSeo({
         <p class="mt-1 leading-relaxed text-ink-secondary">{{ page.answers }}</p>
       </li>
     </ul>
-
-    <p class="page-section leading-relaxed text-ink-secondary">
-      {{ DATEN_DE.about.lead }}
-      <NuxtLink :to="DATEN_DE.about.path" class="link-inline">{{ DATEN_DE.about.label }}</NuxtLink>.
-    </p>
   </div>
 </template>

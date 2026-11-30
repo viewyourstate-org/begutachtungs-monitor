@@ -29,7 +29,7 @@ import {
   laenderByDuty,
   type LandRow,
 } from '#shared/utils/rechtslage'
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 
 usePageSeo({
@@ -47,6 +47,7 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
 
 <template>
   <div class="mx-auto w-full max-w-2xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.rechtslage }}
     </h1>

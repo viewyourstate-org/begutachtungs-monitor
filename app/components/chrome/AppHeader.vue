@@ -23,7 +23,7 @@ const route = useRoute()
 // `/quellen`, `/zugriffe`) had no label, and `/zahlen` is a page readers
 // come for. A sixth label does not fit (below), and the three object lists
 // and the ways each carry the site; „Über" moved to the footer, beside
-// Impressum and Datenschutz, as on most sites, and `/daten` links it. The
+// Impressum and Datenschutz, as on most sites. The
 // label is current on its page and on each page it leads to (`also`).
 const navItems: readonly { label: string; to: string; also?: readonly string[] }[] = [
   { label: 'Entwürfe', to: '/entwuerfe' },

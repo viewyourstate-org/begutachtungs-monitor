@@ -22,7 +22,7 @@
  */
 import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
@@ -91,6 +91,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
 
 <template>
   <div class="mx-auto w-full max-w-2xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.zugriffe }}
     </h1>

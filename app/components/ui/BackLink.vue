@@ -9,6 +9,9 @@
  * `art=verordnung` on the other) claims an origin the lander never had —
  * and the list's own filter bar is where narrowing belongs. `DraftBackLink` until 05.11.2026, when the
  * EU act page traded its eyebrow for the same link.
+ *
+ * Also on each page „Daten" leads to („← Daten", 30.11.2026), for the same
+ * lander: `DATEN_BACK_DE`.
  */
 defineProps<{ to: string; label: string }>()
 </script>

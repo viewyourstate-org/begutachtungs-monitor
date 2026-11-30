@@ -47,7 +47,7 @@
  *
  * A new source ships only with its entry here (CLAUDE.md, „Legal").
  */
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
@@ -72,6 +72,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
 
 <template>
   <div class="mx-auto w-full max-w-2xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.quellen }}
     </h1>

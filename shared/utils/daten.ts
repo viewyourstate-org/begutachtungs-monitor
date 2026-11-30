@@ -91,5 +91,12 @@ export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE,
 export const DATEN_DE = {
   title: 'Daten',
   lede: 'Zahlen und Rechtslage zur Begutachtung, und worauf die Angaben des Monitors beruhen.',
-  about: { lead: 'Wer den Monitor macht und warum:', label: 'Über das Projekt', path: '/ueber' },
 } as const
+
+/**
+ * The back link on top of each of `DATEN_PAGES` (30.11.2026): a reader who
+ * landed on one from a shared link has the others one click away. „Daten",
+ * the header's word and the title it opens; „Alle Daten" would promise a
+ * data set.
+ */
+export const DATEN_BACK_DE = { to: DATEN_PATH, label: DATEN_DE.title } as const

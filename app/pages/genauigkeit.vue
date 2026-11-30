@@ -34,7 +34,7 @@
  * third of the changes were missing (19.11.2026), so the annex's share
  * stands first, at the top and in the order of the chapters.
  */
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatNumberDe } from '#shared/utils/format'
 import {
   GENAUIGKEIT,
@@ -77,6 +77,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
 
 <template>
   <div class="mx-auto w-full max-w-2xl">
+    <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.genauigkeit }}
     </h1>
