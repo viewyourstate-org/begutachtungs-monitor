@@ -193,6 +193,26 @@ holds, and the other areas: `docs/decisions.md`.
   live after a full one (22./23.11.2026). The process's total on a Mac is
   not production's figure, so compare two revisions on the same machine
   rather than read one alone.
+- **The RIS corpus is parsed once and shared while a reader holds it**
+  (29.11.2026, `getRisBegutCorpus`). Five crashes in ten days
+  (20.–29.11.2026, „Reached heap limit", 315 MB live): each reader parsed
+  its own copy of the 10 MB, some 50 MB of objects; the join maps and the
+  lists of drafts without a Gegenstand live 30 minutes and rebuild together,
+  each holding its copy while it waits for the others, and five copies stood
+  in the replayed crash. The copy answers by the cache's own rules
+  (`isWaitingForFresh` included), is held weakly, and no reader changes it:
+  the test runs them on a frozen one. Measured on the live revision with Node
+  22.23.5 at production's limit, the caches full and then aged by seven hours
+  at a time, one to eight visitors each: the old build died in the fifth
+  round (315 MB live after a full collection), the new one lived through six
+  rounds (process peak 672 MB against 682) and through 16 requests at once
+  with sections among them, where 293 of 332 MB were live. Replayed on
+  `main` on 30.11.2026 beside the live revision: it died in the fourth
+  round, `main` with the shared copy kept to 268 MB.
+- **A memory measurement sends visitors at expired caches**
+  (`X-Forwarded-For`, so stale values are served and rebuilt behind the
+  request). The deploy sequence alone, direct and one request at a time,
+  stays under 175 MB and never showed the crash.
 - **Measure bundle size only after a clean install.** `node_modules` keeps
   orphaned packages and Nitro's trace picks them up (13.8 MB against
   5.26 MB for one commit).
@@ -203,6 +223,11 @@ holds, and the other areas: `docs/decisions.md`.
   labelled on the page, and a failed prewarm costs seconds (§12.7).
 - **A language model for the Erläuterungen.** The typed RIS XML is parsed
   (§12.29).
+- **Cache values as Buffers beside the heap** (29.11.2026). The heap at rest
+  fell from 200 to 105 MB, but alone it did not stop the crash (309 MB live),
+  and with the shared corpus the process peaked at 734 to 814 MB on the
+  measuring Mac against 682 before (probably freed buffers the allocator kept),
+  under a ceiling of 704 MB. To be tried again only with a Linux measurement.
 - **Two lanes in the upstream slot queue** (`upstream/fetch.ts`). Only
   several fan-outs at once add 0.5–2 s to a cold draft request
   (12.11.2026). Not built until a slow Parliament shows a queue in

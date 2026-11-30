@@ -23,8 +23,7 @@ import {
 // nothing is re-exported here.
 import { asArray, begutCollector, flattenRisRecord, risDocumentUrl, type RisBegutFlat } from './risRecord'
 import { RIS_API_BASE, risJson, sleep, type UpstreamPolicy } from '../upstream/fetch'
-import { unpack } from '../cache/memoryDriver'
-import { staleWithin } from '../cache/stale'
+import { isWaitingForFresh, staleWithin } from '../cache/stale'
 import { RIS_CORPUS_STALE_S, RIS_JOIN_STALE_S } from '../cache/ttl'
 
 const RIS_PAGE_SIZE = 100
@@ -52,10 +51,11 @@ const RIS_POLICY: UpstreamPolicy = {
   retryOnHttpError: true,
 }
 
+/** One copy serves several readers at once (`getRisBegutCorpus`): a reader changes nothing in it. */
 interface RisBegutCorpus {
-  fetchedAt: string
-  hits: number
-  records: RisBegutFlat[]
+  readonly fetchedAt: string
+  readonly hits: number
+  readonly records: readonly RisBegutFlat[]
 }
 
 // Loosely typed: the OGD JSON is generated from XML and not contractual.
@@ -135,14 +135,14 @@ const risOpenOn = defineCachedFunction(
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /**
- * The whole Begut corpus, flattened and deduped by ID.
+ * The whole Begut corpus, flattened and deduped by ID, as the cache holds it.
  *
  * Derived, not fetched: `flattenRisRecord` decides among other things
  * whether a draft has a Textgegenüberstellung, and a field it stopped
  * writing would read as "there is none" — a wrong answer, not a stale one.
  * The pages underneath are the cached half (`cache/base.ts`).
  */
-export const getRisBegutCorpus = defineCachedFunction(
+const readRisBegutCorpus = defineCachedFunction(
   async (): Promise<RisBegutCorpus> => {
     const collected = begutCollector(flattenRisRecord)
     let hits = 0
@@ -161,10 +161,71 @@ export const getRisBegutCorpus = defineCachedFunction(
     const records = collected.records('Ascending')
     const corpus = { fetchedAt: new Date().toISOString(), hits, records }
     corpusIndex = indexOf(corpus)
+    share(corpus)
     return corpus
   },
   { name: 'ris-begut-corpus', base: DERIVED_CACHE, getKey: () => 'all', ...staleWithin(RIS_CORPUS_TTL_S, RIS_CORPUS_STALE_S) },
 )
+
+/**
+ * ONE COPY FOR EVERY READER OF THE MOMENT (29.11.2026). A hit on the cache
+ * parses 10 MB of JSON into some 50 MB of objects, for each reader its own.
+ * The readers come together: the join map and the list of drafts without a
+ * Gegenstand live 30 minutes each and for two periods, so after a quiet half
+ * hour one page rebuilds all four, and each build holds its copy while it
+ * waits for the others. Five copies at once stood in the heap snapshot of a
+ * replayed crash (23,433 records of 4,624), with the caches full and eight
+ * visitors at the door.
+ *
+ * So a read under way is shared, and a copy some reader still holds is handed
+ * to the next one. Weakly: what nobody holds any more is the collector's, and
+ * nothing is kept for a reader who may never come.
+ *
+ * The same answer as the cache's, by the cache's own rules. A copy answers
+ * only while the cache still holds the corpus, as the index below does. Within
+ * its lifetime it is what the cache would serve. Past it, only a reader who
+ * takes stale values gets it (`isWaitingForFresh`), for a minute after the
+ * read that started the refresh: the next read asks the cache again, so a
+ * refresh that failed is tried again. A build in this process replaces it.
+ */
+let shared: { readAt: number; corpus: WeakRef<RisBegutCorpus> } | null = null
+
+/** The reads under way: a reader waiting for fresh values may wait for a rebuild, a visitor may not. */
+const reading: { fresh: Promise<RisBegutCorpus> | null; stale: Promise<RisBegutCorpus> | null } = { fresh: null, stale: null }
+
+const SHARE_STALE_MS = 60_000
+
+function share(corpus: RisBegutCorpus): void {
+  // A stale read that ends after the refresh it started does not take the fresh copy's place.
+  const held = shared?.corpus.deref()
+  if (held && held.fetchedAt > corpus.fetchedAt) return
+  shared = { readAt: Date.now(), corpus: new WeakRef(corpus) }
+}
+
+async function sharedCorpus(): Promise<RisBegutCorpus | null> {
+  const corpus = shared?.corpus.deref()
+  if (!shared || !corpus) return null
+  const fresh = Date.now() - Date.parse(corpus.fetchedAt) <= RIS_CORPUS_TTL_S * 1000
+  const staleAllowed = !isWaitingForFresh() && Date.now() - shared.readAt <= SHARE_STALE_MS
+  if (!fresh && !staleAllowed) return null
+  return (await useStorage().hasItem(CORPUS_STORAGE_KEY)) ? corpus : null
+}
+
+/** The whole Begut corpus. Shared between readers: read it, never change it. */
+export async function getRisBegutCorpus(): Promise<RisBegutCorpus> {
+  const held = await sharedCorpus()
+  if (held) return held
+  const way = isWaitingForFresh() ? 'fresh' : 'stale'
+  reading[way] ??= readRisBegutCorpus()
+    .then((corpus) => {
+      share(corpus)
+      return corpus
+    })
+    .finally(() => {
+      reading[way] = null
+    })
+  return reading[way]
+}
 
 /**
  * ONE RECORD WITHOUT THE CORPUS (26.10.2026). A draft page, or one of its
@@ -175,8 +236,8 @@ export const getRisBegutCorpus = defineCachedFunction(
  * on the heap.
  *
  * So the build that makes a corpus files its records by id as well: their
- * JSON as one block of UTF-8 bytes, one per character as the cache keeps a
- * value (`cache/memoryDriver.ts`), and where each record lies in it. A
+ * JSON as one block of UTF-8 bytes beside the heap, and where each record
+ * lies in it. A
  * lookup decodes a few kilobytes and parses a fresh copy, so no reader
  * shares an object with another. The block is the corpus once more, ~10 MB
  * beside the heap; there is one, and the next build replaces it.
@@ -191,8 +252,8 @@ export const getRisBegutCorpus = defineCachedFunction(
 interface CorpusIndex {
   fetchedAt: string
   builtAt: number
-  /** Every record's JSON, its UTF-8 bytes one per character. */
-  block: string
+  /** Every record's JSON, its UTF-8 bytes. */
+  block: Buffer
   /** Where each record's bytes lie in `block`, by RIS id. */
   spans: Map<string, readonly [number, number]>
 }
@@ -208,23 +269,24 @@ let corpusIndex: CorpusIndex | null = null
  */
 const CORPUS_STORAGE_KEY = [DERIVED_CACHE, 'nitro/functions', 'ris-begut-corpus', 'all.json'].join(':')
 
+/** Each record is written out twice, once for its length: no more than one stands as a string, where all 4,600 took 20 MB of the heap beside the corpus. */
 function indexOf(corpus: RisBegutCorpus): CorpusIndex {
-  const json = corpus.records.map((r) => JSON.stringify(r))
-  const lengths = json.map((j) => Buffer.byteLength(j))
-  const bytes = Buffer.allocUnsafeSlow(lengths.reduce((sum, n) => sum + n, 0))
+  let size = 0
+  for (const r of corpus.records) size += Buffer.byteLength(JSON.stringify(r))
+  const block = Buffer.allocUnsafeSlow(size)
   const spans = new Map<string, readonly [number, number]>()
   let at = 0
-  corpus.records.forEach((r, i) => {
-    bytes.write(json[i]!, at, 'utf8')
-    spans.set(r.id, [at, at + lengths[i]!])
-    at += lengths[i]!
-  })
-  return { fetchedAt: corpus.fetchedAt, builtAt: Date.now(), block: bytes.toString('latin1'), spans }
+  for (const r of corpus.records) {
+    const end = at + block.write(JSON.stringify(r), at)
+    spans.set(r.id, [at, end])
+    at = end
+  }
+  return { fetchedAt: corpus.fetchedAt, builtAt: Date.now(), block, spans }
 }
 
 function recordIn(index: CorpusIndex, id: string): RisBegutFlat | null {
   const span = index.spans.get(id)
-  return span ? (JSON.parse(unpack(index.block.slice(span[0], span[1]))) as RisBegutFlat) : null
+  return span ? (JSON.parse(index.block.toString('utf8', span[0], span[1])) as RisBegutFlat) : null
 }
 
 /** Whether the cache still serves the corpus `index` was built with. */
@@ -242,7 +304,9 @@ export async function getRisBegutRecord(id: string): Promise<RisBegutFlat | null
   const corpus = await getRisBegutCorpus()
   // Read just now, or built just now with its index.
   if (corpusIndex?.fetchedAt === corpus.fetchedAt) return recordIn(corpusIndex, id)
-  return corpus.records.find((r) => r.id === id) ?? null
+  const record = corpus.records.find((r) => r.id === id)
+  // The reader's own, as `recordIn` gives it: the corpus is shared.
+  return record ? structuredClone(record) : null
 }
 
 function toMapRow(
