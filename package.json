@@ -66,6 +66,8 @@
     "ci:annex-drift": "vite-node scripts/ci/annexDrift.ts --",
     "ci:ssr-smoke": "vite-node scripts/ci/ssrSmoke.ts --",
     "ci:gate-record": "vite-node -c vitest.config.ts scripts/ci/gateGoldenRecord.ts --",
+    "feedback:read": "vite-node scripts/feedback/read.ts --",
+    "feedback:rewrite-bench": "vite-node scripts/feedback/bench.ts --",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
