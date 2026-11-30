@@ -163,6 +163,18 @@ an entry holds, and the other areas: `docs/decisions.md`.
   it is public and cannot be taken back out of the history: the decision
   per entry is the only gate, and there is no „accept all". What the
   server deleted unread is counted, and the next round states the number.
+- **The local model proposes; the reader's eyes are the gate** (01.12.2026,
+  „Measured figures"). With the instruction in use no planted name, contact
+  or role reached a rewrite, but an earlier instruction let a writer's
+  municipality through and no check noticed, and the wording changes from
+  run to run. So nothing in the tool or on a page may rest on the model
+  alone: the tool shows the original beside every proposal, warns where a
+  pattern or a name from the original survives, and never keeps a rewrite
+  without a key pressed for it. The model also finds no concern in about
+  one real entry in sixteen, so the original is read before an entry is
+  dropped on its word. The bench's entries and expectations were written
+  by the same hand as the instruction: it shows what fails, not a rate for
+  real entries.
 - **The originals never reach a hosted AI service; the round reads only
   what is published** (30.11.2026). The reading tool refuses to read the
   server from inside an AI coding session or without a terminal: the
@@ -189,6 +201,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
 | What | Value | Sample, date |
 |---|---|---|
 | List 142 flag agrees with the name heuristic | 96.8 / 99.7 / 94.2 % | 106,626 rows · 16.09.2026 |
+| The local model's rewrite of a feedback entry still carries a planted name, contact or role | 0 of 36 entries, in each of three runs of the instruction in use | 36 made-up entries, `pnpm feedback:rewrite-bench`, `mistral-small:24b` · 30.11. and 01.12.2026 |
+| The same, over every instruction tried | 2 of 216 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | six runs of the bench · 30.11. and 01.12.2026 |
+| The local model answers „KEIN ANLIEGEN" to an entry that has a concern | 2 of 32, the same two in each run: both heavy with personal detail | as above |
 
 ## Rejected alternatives
 
@@ -208,7 +223,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   half hour would keep a sender's address in the limiter's memory for an
   hour and a half; the bucket forgets it after three minutes, like the
   others (`RATE_RULES.siteFeedback`). The price: one determined sender can
-  fill a day's cap, and the form then points to the mail address.
+  fill a day's cap, and the form then points to the mail address. With an
+  IPv6 prefix of their own (a home connection has 256 of the /64s the
+  limiter keys by) that takes seconds, not hours. What it costs is the
+  form until the next UTC midnight, never the disk: the cap itself is
+  exact.
 
 ## Open questions
 

@@ -61,7 +61,10 @@ export const TEXT = {
       case 'longer': return 'Länger als das Original.'
       case 'short': return 'Sehr kurz: Ist das Anliegen noch erkennbar?'
       case 'empty': return 'Das Modell hat nichts geantwortet.'
-      case 'no-concern': return 'Das Modell sieht kein Anliegen zur Website. Vorschlag: verwerfen.'
+      // Not „Vorschlag: verwerfen" (01.12.2026): measured, the model finds
+      // no concern in about one real entry in sixteen, the ones heavy with
+      // personal detail (`docs/decisions/legal.md`, „Measured figures").
+      case 'no-concern': return 'Das Modell sieht kein Anliegen zur Website. Bitte am Original prüfen: Zwischen vielen persönlichen Angaben übersieht es manchmal eines.'
     }
   },
   menu: (withProposal: boolean) => withProposal
@@ -174,7 +177,7 @@ async function decide(ui: Ui, proposal: string | null): Promise<Step> {
       return { decision: { kind: 'keep', text: proposal } }
     }
     if ((key === 'e' && keepable) || key === 'n') {
-      const written = terminalSafe(await ui.edit(key === 'e' ? TEXT.editHint : TEXT.newHint, key === 'e' ? proposal ?? '' : ''), { singleLine: true })
+      const written = publishable(await ui.edit(key === 'e' ? TEXT.editHint : TEXT.newHint, key === 'e' ? proposal ?? '' : ''))
       if (!written) continue
       if (isNoConcern(written)) {
         ui.print(TEXT.cannotKeepNoConcern)
@@ -198,6 +201,17 @@ function reason(err: unknown): string {
  * been through today's, and the tag characters it might carry are read by
  * the model while the screen shows nothing.
  */
+/**
+ * A rewrite as it may be kept: one line, safe for the terminal, and through
+ * the endpoint's cleaner like the entry itself (01.12.2026). This is the
+ * text that is published, whether the model proposed it or the reader
+ * typed or pasted it, so no invisible character rides along into the
+ * repository.
+ */
+function publishable(text: string): string {
+  return normaliseSiteFeedbackText(terminalSafe(text, { singleLine: true }))
+}
+
 function shown(entry: StoredSiteFeedback): StoredSiteFeedback {
   const clean = (s: string, singleLine = false) => normaliseSiteFeedbackText(terminalSafe(s, { singleLine }))
   const claim = entry.claim ? clean(entry.claim, true) : ''
@@ -252,7 +266,7 @@ export async function runSession(deps: SessionDeps): Promise<Summary> {
     if (model) {
       ui.print(TEXT.working)
       try {
-        proposal = terminalSafe(await deps.rewrite(entry), { singleLine: true })
+        proposal = publishable(await deps.rewrite(entry))
       } catch (err) {
         modelError = reason(err)
       }
