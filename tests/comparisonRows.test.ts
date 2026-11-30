@@ -702,6 +702,17 @@ describe('a heading of the law printed in both columns', () => {
     ])
   })
 
+  it('opens an Anlage at the head of a row whose text changes further down', () => {
+    const rows = parse(annex([
+      pair('Anlage 4 zu § 12 Abs. 1', 'Anlage 4 zu § 12 Abs. 1'),
+      pair('1. Alter Punkt.', '1. Neuer Punkt.'),
+      pair('Anlage 5 zu § 26 Abs. 3 Teil I Daten 1.1 Der alte Datensatz.', 'Anlage 5 zu § 26 Abs. 3 Teil I Daten 1.1 Der neue Datensatz.'),
+      pair('2. und 2.1 …', '2. und 2.1 …'),
+      pair('Anlage 4 gilt sinngemäß, alt.', 'Anlage 4 gilt sinngemäß, neu.'),
+    ]))
+    expect(rows.map((r) => r.para)).toEqual(['Anlage 4 zu § 12 Abs. 1', 'Anlage 4 zu § 12 Abs. 1', 'Anlage 5 zu § 26 Abs. 3', 'Anlage 5 zu § 26 Abs. 3', 'Anlage 5 zu § 26 Abs. 3'])
+  })
+
   it('lets a two-sided schedule heading go on opening its own Anlage', () => {
     // An Anlage heading is a designation, not a title: it opens its own unit
     // instead of waiting for a § that never comes, and stays the pair row it is.

@@ -297,6 +297,21 @@ function opensAnlage(text: string, html: string): boolean {
   return text.length <= DIVISION_MAX && ANLAGE_TEXT_RE.test(text)
 }
 
+/**
+ * The schedule both columns open at the head of a row that goes on with its
+ * text (30.11.2026): „Anlage 5 zu § 26 Abs. 3 Teil I Daten des
+ * Personalaufwands …". Too long for `opensAnlage` and changed further down,
+ * so the rows of the Bildungsdokumentationsverordnung's Anlage 5 stood under
+ * Anlage 4. Only the full form „Anlage n zu § m", and only where both columns
+ * print it alike: a provision can begin with „Anlage 5" and be about it.
+ */
+const SCHEDULE_HEAD_RE = /^Anlage\s+\d+[a-z]?\s+zu\s+§+\s*\d+[a-z]*(?:\s+Abs\.\s*\d+[a-z]?)?(?=[\s,]|$)/
+
+function openingSchedule(current: string, proposed: string): string | null {
+  const left = SCHEDULE_HEAD_RE.exec(current)?.[0]
+  return left && SCHEDULE_HEAD_RE.exec(proposed)?.[0] === left ? left : null
+}
+
 export interface ComparisonParse {
   rows: ComparisonRow[]
   /**
@@ -657,6 +672,9 @@ export function parseTextComparison(xml: string | readonly string[], articles: r
     const typedOwn = !gldMatch && !headingGld ? gld : null
     const current = withoutTyped(cellText(stripGld(currentHtml, gld)), typedOwn)
     const proposed = withoutTyped(cellText(stripGld(proposedHtml, gld)), typedOwn)
+    const schedule = gld === null ? openingSchedule(current, proposed) : null
+    // A schedule already open under this designation keeps the fuller line it was opened by.
+    if (schedule !== null && (openPara === null || designationKey(openPara) !== designationKey(schedule))) openPara = schedule
     // Where the two designations differ, the § is renumbered. The right one is
     // the column's own Gliederungssymbol, or — where the ressort typed it as
     // text — a designation at the head of the column that the left one does
