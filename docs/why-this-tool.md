@@ -143,4 +143,4 @@ interfaces and adds what follows the consultation.
   the effect of a Stellungnahme.
 
 Which licence applies to which source is stated on the site:
-[Quellen & Lizenzen](https://begutachtungs-monitor.at/quellen).
+[Quellen und Lizenzen](https://begutachtungs-monitor.at/quellen).

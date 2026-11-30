@@ -44,11 +44,12 @@ import {
   type DatenlageStep,
   type DatenlageView,
 } from '#shared/utils/datenlage'
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import { GENAUIGKEIT_PATH } from '#shared/utils/genauigkeit'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 
 usePageSeo({
-  title: 'Datenlage',
+  title: DATEN_TITLE_DE.datenlage,
   description:
     'Was die EU, der Bund und die neun Länder zu den Schritten veröffentlichen, die der Monitor verfolgt – und wo etwas fehlt, ob die Quelle es nicht veröffentlicht oder der Monitor es noch nicht liest.',
 })
@@ -99,7 +100,7 @@ function cellText(cell: DatenlageCell): string | undefined {
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Datenlage
+      {{ DATEN_TITLE_DE.datenlage }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Was die EU, der Bund und die neun Länder zu den Schritten
@@ -112,7 +113,7 @@ function cellText(cell: DatenlageCell): string | undefined {
          where this sentence says where it went. -->
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Ob Verfassung oder Gesetz eine Begutachtung vorschreiben, steht unter
-      <NuxtLink :to="RECHTSLAGE_PATH" class="link-inline">Rechtslage</NuxtLink>.
+      <NuxtLink :to="RECHTSLAGE_PATH" class="link-inline">{{ DATEN_TITLE_DE.rechtslage }}</NuxtLink>.
     </p>
 
     <ProseSection id="angaben" heading="Was die Angaben heißen" first>

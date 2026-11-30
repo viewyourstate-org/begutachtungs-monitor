@@ -46,6 +46,7 @@
  * `md` and a stacked list below, one of the two `display: none` at any
  * width, so a screen reader meets one.
  */
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
 import { fristRangeDe } from '~/utils/deadlines'
@@ -98,7 +99,7 @@ import {
 } from '#shared/utils/bedingungen'
 
 usePageSeo({
-  title: 'Begutachtung in Zahlen',
+  title: DATEN_TITLE_DE.zahlen,
   description: bedingungenDescriptionDe(),
 })
 
@@ -309,7 +310,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
 <template>
   <div class="mx-auto w-full max-w-4xl">
     <h1 class="page-title">
-      Begutachtung in Zahlen
+      {{ DATEN_TITLE_DE.zahlen }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       {{ bedingungenLedeDe() }}

@@ -34,6 +34,7 @@
  * third of the changes were missing (19.11.2026), so the annex's share
  * stands first, at the top and in the order of the chapters.
  */
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatNumberDe } from '#shared/utils/format'
 import {
   GENAUIGKEIT,
@@ -49,7 +50,7 @@ import {
 } from '#shared/utils/genauigkeit'
 
 usePageSeo({
-  title: 'Wie genau der Monitor vergleicht',
+  title: DATEN_TITLE_DE.genauigkeit,
   description:
     'Wogegen der Begutachtungs-Monitor seine Textvergleiche prüft, wie oft sie an kundgemachten Gesetzen stimmen, welche Fehler die Prüfungen fangen und welche nicht.',
 })
@@ -77,7 +78,7 @@ const fault = { before: '… ab dem Jahr ', wrong: '2092', after: ' jährlich �
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Wie genau der Monitor vergleicht
+      {{ DATEN_TITLE_DE.genauigkeit }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Der Monitor prüft seine Vergleiche, bevor er sie zeigt. Hier steht, wie

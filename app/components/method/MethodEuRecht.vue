@@ -55,7 +55,7 @@
         seiner Richtlinie. Verordnungen gelten unmittelbar und haben keine
         Umsetzungsfrist. Woher die Daten stammen und unter welchen
         Bedingungen, steht
-        <NuxtLink to="/quellen#eurlex" class="link-inline">unter Quellen &amp; Lizenzen</NuxtLink>.
+        <NuxtLink to="/quellen#eurlex" class="link-inline">unter Quellen und Lizenzen</NuxtLink>.
       </dd>
     </div>
     <div>

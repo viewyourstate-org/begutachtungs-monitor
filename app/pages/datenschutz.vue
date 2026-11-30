@@ -109,7 +109,7 @@ const contact = useContact()
       </p>
       <p>
         Die Zahlen sind öffentlich unter
-        <NuxtLink to="/statistik" class="link-inline">Statistik</NuxtLink>.
+        <NuxtLink to="/statistik" class="link-inline">Zugriffe auf den Monitor</NuxtLink>.
         Die gespeicherten Zahlen sind keine personenbezogenen Daten. Dass
         Browserangabe und verweisende Adresse während der Anfrage kurz
         ausgewertet werden, gehört zur Verarbeitung beim Aufruf und stützt
@@ -275,7 +275,7 @@ const contact = useContact()
         Burgenland, Kärnten, Oberösterreich, Salzburg, Tirol und Wien, der
         Landtage Steiermark und Tirol und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
-        <NuxtLink to="/quellen" class="link-inline">Quellen &amp; Lizenzen</NuxtLink>.
+        <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>
       <p>
         Wer findet, dass ein Name hier nicht stehen sollte, bekommt das ohne

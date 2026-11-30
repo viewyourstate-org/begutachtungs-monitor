@@ -197,7 +197,7 @@ const boardLine = boardLineOf(PUBLISHER.board)
     <ProseSection id="license" former-id="imp-license" heading="Urheberrecht & Lizenzen">
       <p>
         Welche Quelle unter welcher Lizenz steht, zeigt die Seite
-        <NuxtLink to="/quellen" class="link-inline">Quellen &amp; Lizenzen</NuxtLink>.
+        <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
         Der Quellcode des Monitors ist unter der
         <ExternalLink
           href="https://github.com/viewyourstate-org/begutachtungs-monitor"

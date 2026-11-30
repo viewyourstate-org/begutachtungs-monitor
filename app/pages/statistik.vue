@@ -22,11 +22,12 @@
  */
 import type { StatistikPayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
-  title: 'Statistik',
+  title: DATEN_TITLE_DE.statistik,
   description:
     'Wie oft die Seiten des Begutachtungs-Monitors aufgerufen werden: Seitenaufrufe je Tag und die Domains, von denen Besuche kommen – gezählt ohne IP-Adressen, Cookies oder Kennungen.',
 })
@@ -56,16 +57,16 @@ const KLASSE_NAME: Record<string, string> = {
   wege: 'Wege',
   // Counted on its own since 16.11.2026; before, the EU's ways stood on `/wege`.
   'eu-wege': 'Wege der Gesetzgebung in der EU',
-  datenlage: 'Datenlage',
+  datenlage: DATEN_TITLE_DE.datenlage,
   // Counted since 19.11.2026, the day the page was made.
-  genauigkeit: 'Genauigkeit',
+  genauigkeit: DATEN_TITLE_DE.genauigkeit,
   // Counted since 28.11.2026, the day the page was made.
-  zahlen: 'Begutachtung in Zahlen',
+  zahlen: DATEN_TITLE_DE.zahlen,
   // Counted since 29.11.2026, the day the pages were made.
-  rechtslage: 'Rechtslage',
+  rechtslage: DATEN_TITLE_DE.rechtslage,
   daten: 'Daten',
   // A page of its own since 16.11.2026; before, a section of the Impressum.
-  quellen: 'Quellen & Lizenzen',
+  quellen: DATEN_TITLE_DE.quellen,
   // Counted since 17.11.2026; before, `/suche` redirected and was not counted.
   suche: 'Suche',
   // A page until 14.11.2026; its counts stay, the row stands in the lighter gray.
@@ -73,7 +74,7 @@ const KLASSE_NAME: Record<string, string> = {
   ueber: 'Über',
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
-  statistik: 'Statistik',
+  statistik: DATEN_TITLE_DE.statistik,
   sonstige: 'Andere Seiten',
   feed: 'RSS-Feed (feed.xml)',
   kalender: 'Fristen-Kalender (kalender.ics)',
@@ -91,7 +92,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Statistik
+      {{ DATEN_TITLE_DE.statistik }}
     </h1>
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Der Monitor zählt, wie oft seine Seiten aufgerufen werden, und von

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Quellen & Lizenzen: which source the monitor reads and under which terms
+ * Quellen und Lizenzen: which source the monitor reads and under which terms
  * (16.11.2026). Until then this was a section of the Impressum, and by then
  * 420 of its 576 lines.
  *
@@ -47,8 +47,10 @@
  *
  * A new source ships only with its entry here (CLAUDE.md, „Legal").
  */
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
+
 usePageSeo({
-  title: 'Quellen & Lizenzen',
+  title: DATEN_TITLE_DE.quellen,
   description:
     'Aus welchen amtlichen Quellen der Begutachtungs-Monitor seine Daten bezieht und unter welcher Lizenz jede steht: RIS, Parlament, die neun Länder, EUR-Lex und die Europäische Kommission.',
 })
@@ -71,7 +73,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Quellen &amp; Lizenzen
+      {{ DATEN_TITLE_DE.quellen }}
     </h1>
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Alle Daten stammen aus amtlichen Quellen, und jede hat eigene
@@ -258,7 +260,8 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
            grant cannot be withdrawn for what was published under it. -->
       <p id="eigene-texte">
         Die eigenen Texte des Monitors – Erklärungen, Methodentexte, die
-        Beschreibung der Wege, der Datenlage und der Rechtslage – stehen unter
+        Beschreibung der Wege, der Datenlage und der Rechtslage zur
+        Begutachtung – stehen unter
         <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
         Als Quellenangabe genügt „Begutachtungs-Monitor“ mit einem Link auf
         die Seite. Das gilt nicht für das Material der amtlichen Quellen, für

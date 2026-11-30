@@ -139,7 +139,12 @@ the reasoning in full stands in that component's header comment.
   answers, and is current on each of them; „Über" moved to the footer.
   A page, not a menu that opens: the names „Datenlage", „Genauigkeit",
   „Rechtslage" do not explain themselves, and a label that opens a menu is
-  a button among links. A sixth label fits at no phone width (measured at
+  a button among links. Since 30.11.2026 each page's title carries its
+  subject (`DATEN_TITLE_DE`: „Rechtslage zur Begutachtung", „Zugriffe auf
+  den Monitor"); links whose sentence names the subject and the addresses
+  keep the short word. So `/daten` is one list without group headings
+  (maintainer, 30.11.2026): four stood there for a day, most over a single
+  page. A sixth label fits at no phone width (measured at
   320 and 360 px, the comment in `AppHeader`); a new one replaces one.
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one

@@ -29,10 +29,11 @@ import {
   laenderByDuty,
   type LandRow,
 } from '#shared/utils/rechtslage'
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 
 usePageSeo({
-  title: 'Rechtslage',
+  title: DATEN_TITLE_DE.rechtslage,
   description:
     'Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist. Für den Bund und die neun Länder.',
 })
@@ -47,7 +48,7 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Rechtslage
+      {{ DATEN_TITLE_DE.rechtslage }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob

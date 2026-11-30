@@ -4,8 +4,9 @@
  * from running text only, and `/zahlen` and `/statistik` from neither.
  *
  * A page, not a menu that opens (maintainer, 29.11.2026): the pages' names
- * do not explain themselves („Datenlage", „Genauigkeit", „Rechtslage"), so
- * each needs the question it answers, which a menu has no room for; and the
+ * do not explain themselves („Datenlage", „Genauigkeit", „Rechtslage"; each
+ * carries its subject since 30.11.2026, `DATEN_TITLE_DE`), so each needs the
+ * question it answers, which a menu has no room for; and the
  * label stays a link like its neighbours, with a page to land on and to
  * send. `/wege` is not one of them: it shows where one can take part, not
  * what the data are, and keeps its own label. `/statistik` is, last: the
@@ -19,6 +20,23 @@ import { RECHTSLAGE_PATH } from './rechtslage'
 
 export const DATEN_PATH = '/daten'
 
+/**
+ * The pages' titles, each a topic with its subject (30.11.2026): „Rechtslage"
+ * alone reads on this site as the law a draft would change, „Statistik"
+ * under „Begutachtung in Zahlen" as figures about laws, „Datenlage" does not
+ * say whose. A link in running text may keep the short „Rechtslage",
+ * „Datenlage" or „Genauigkeit" where the sentence names the subject; the
+ * addresses keep the short word too.
+ */
+export const DATEN_TITLE_DE = {
+  zahlen: 'Begutachtung in Zahlen',
+  quellen: 'Quellen und Lizenzen',
+  datenlage: 'Datenlage der Quellen',
+  genauigkeit: 'Genauigkeit der Textvergleiche',
+  rechtslage: 'Rechtslage zur Begutachtung',
+  statistik: 'Zugriffe auf den Monitor',
+} as const
+
 export interface DatenPage {
   path: string
   /** The page's own title, so the link names where it lands. */
@@ -29,55 +47,47 @@ export interface DatenPage {
 
 const ZAHLEN: DatenPage = {
   path: '/zahlen',
-  title: 'Begutachtung in Zahlen',
+  title: DATEN_TITLE_DE.zahlen,
   answers: 'Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode, auch je Ministerium.',
 }
 const STATISTIK: DatenPage = {
   path: '/statistik',
-  title: 'Statistik',
+  title: DATEN_TITLE_DE.statistik,
   answers: 'Wie oft die Seiten des Monitors aufgerufen werden, gezählt ohne IP-Adressen, Cookies oder Kennungen.',
 }
 const QUELLEN: DatenPage = {
   path: '/quellen',
-  title: 'Quellen & Lizenzen',
+  title: DATEN_TITLE_DE.quellen,
   answers: 'Aus welchen amtlichen Quellen der Monitor liest und unter welcher Lizenz jede steht.',
 }
 const DATENLAGE: DatenPage = {
   path: '/datenlage',
-  title: 'Datenlage',
+  title: DATEN_TITLE_DE.datenlage,
   answers: 'Was die EU, der Bund und die neun Länder zu jedem Schritt eines Entwurfs veröffentlichen, und warum etwas fehlt.',
 }
 const GENAUIGKEIT: DatenPage = {
   path: GENAUIGKEIT_PATH,
-  title: 'Wie genau der Monitor vergleicht',
+  title: DATEN_TITLE_DE.genauigkeit,
   answers: 'Wogegen der Monitor seine Textvergleiche prüft, wie oft sie stimmen und welche Fehler die Prüfungen nicht finden.',
 }
 const RECHTSLAGE: DatenPage = {
   path: RECHTSLAGE_PATH,
-  title: 'Rechtslage',
+  title: DATEN_TITLE_DE.rechtslage,
   answers: 'Was Verfassung und Gesetz über die Begutachtung sagen, für den Bund und die neun Länder: ob es sie geben muss, wer Stellung nehmen kann und wie lang die Frist ist, soweit die Texte es regeln.',
 }
 
 /**
- * The pages under four headings (maintainer, 29.11.2026): the headings say
- * what kind of question each group answers, which a flat list of six left
- * to the titles, and those titles („Datenlage", „Rechtslage") do not explain
- * themselves. In the order a reader comes for: the figures first, the law
- * last. `/statistik` stands with `/zahlen` because both count; what they
- * count is in their lines.
+ * Every page the header's „Daten" leads to, in one list (maintainer,
+ * 30.11.2026). Four groups under headings stood here for a day, because the
+ * titles did not explain themselves; they do since (`DATEN_TITLE_DE`), and
+ * most headings had one page under them. First the Begutachtung, the count
+ * and the law it is read against; then what the monitor's statements rest
+ * on; last the site's own use.
  */
-export const DATEN_GROUPS: readonly { id: string; heading: string; pages: readonly DatenPage[] }[] = [
-  { id: 'zaehlung', heading: 'Was der Monitor zählt', pages: [ZAHLEN, STATISTIK] },
-  { id: 'herkunft', heading: 'Woher die Angaben kommen', pages: [QUELLEN, DATENLAGE] },
-  { id: 'genauigkeit', heading: 'Wie verlässlich sie sind', pages: [GENAUIGKEIT] },
-  { id: 'recht', heading: 'Was das Recht vorschreibt', pages: [RECHTSLAGE] },
-]
-
-/** Every page the header's „Daten" leads to, flat. */
-export const DATEN_PAGES: readonly DatenPage[] = DATEN_GROUPS.flatMap((g) => g.pages)
+export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE, GENAUIGKEIT, QUELLEN, STATISTIK]
 
 export const DATEN_DE = {
   title: 'Daten',
-  lede: 'Was der Monitor zählt, woher seine Angaben kommen, wie verlässlich sie sind und was das Recht über die Begutachtung vorschreibt.',
+  lede: 'Zahlen und Rechtslage zur Begutachtung, und worauf die Angaben des Monitors beruhen.',
   about: { lead: 'Wer den Monitor macht und warum:', label: 'Über das Projekt', path: '/ueber' },
 } as const

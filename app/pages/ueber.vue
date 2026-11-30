@@ -73,7 +73,7 @@ const contact = useContact()
       </p>
       <ul>
         <li>
-          <NuxtLink to="/quellen" class="link-inline">Quellen &amp; Lizenzen</NuxtLink>:
+          <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>:
           welche Quelle unter welcher Lizenz steht.
         </li>
         <li>
