@@ -112,8 +112,8 @@ by itself.
 - **Hand the list to the maintainer before anything is committed:** a sheet
   in the shape of the count's (`.cache/bedingungen/XXVIII/reading-sheet.md`):
   Part A the Vorlagen of classes 1 to 3 with their quotes, Part B the class-4
-  sample and the sweep, each with „- [ ] ok". The pages say „Gelesen hat ein
-  KI-Assistent." and `/ueber` says a person checked it; that is only true
-  after his check.
+  sample and the sweep, each with „- [ ] ok". A draft's page and
+  `/ueber` say a person checked every class that rests on a passage (Part A)
+  and the rest in samples; that is only true after his check.
 - The commit follows the `ship` skill. `/zahlen` counts GP XXVIII only; a new
   period's classes reach draft pages, not its figures.

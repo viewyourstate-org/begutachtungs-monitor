@@ -106,8 +106,9 @@ const contact = useContact()
            29.11.2026 (maintainer): the last sentence says „gelesen", where
            it said „geprüft". A person reads every text and answers for it;
            „geprüft" claimed that a person held each fact against its
-           source. The reading of the Vorlagen keeps „geprüft": there a
-           person did check. The sentence is a standing claim, kept true by
+           source. The reading of the Vorlagen keeps „geprüft" for
+           the classes with a passage; the others are checked in samples,
+           and the sentence says so (30.11.2026). The sentence is a standing claim, kept true by
            a rule: no text a reader sees goes live before a person has read
            it (`docs/decisions/legal.md`). -->
       <p>
@@ -119,8 +120,9 @@ const contact = useContact()
         <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung in Zahlen</NuxtLink>
         und bei den Entwürfen unter „Die Regierungsvorlage“:
         Ob eine Regierungsvorlage sagt, was sie aus der Begutachtung
-        übernommen hat, hat ein KI-Assistent gelesen und ein Mensch geprüft;
-        die Stellen stehen dort im Wortlaut. Jeden Text dieser Website hat
+        übernommen hat, hat ein KI-Assistent gelesen. Ein Mensch hat jede
+        Einordnung geprüft, zu der dort eine Stelle im Wortlaut steht, die
+        übrigen nur in Stichproben. Jeden Text dieser Website hat
         ein Mensch gelesen; verantwortet wird er vom Medieninhaber.
       </p>
     </ProseSection>

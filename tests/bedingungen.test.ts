@@ -35,6 +35,7 @@ import {
   fristWeekMeters,
   fristWholeDe,
   lawRouteMeters,
+  readAndCheckedDe,
   lawsWholeDe,
   leftOutHeadDe,
   leftOutItemView,
@@ -557,5 +558,12 @@ describe('bedingungen page sentences', () => {
 
   it('says what the hand reading covered', () => {
     expect(readingDe()).toBe('Eine Suche nach Wörtern wie „Begutachtung“, „Stellungnahme“ und „Anregung“ hat 165 Stellen in 45 Regierungsvorlagen gefunden. Jede wurde gelesen und mit den Erläuterungen des Entwurfs verglichen (136 Dokumente): Eine Stelle zählt, wenn sie im Entwurf noch nicht stand, denn der Entwurf kann über seine Begutachtung nichts berichten. In 11 der Vorlagen, die dazu nichts sagen, wurde jeder neue Satz gelesen (934 Sätze), in allen jeder neue Satz, der vom Übernehmen spricht oder eine Stelle nennt, die Stellungnahmen abgibt (297). Das hat 1 Vorlage in eine andere Zeile gebracht.')
+  })
+})
+
+describe('who read and who checked', () => {
+  it('says a person checked the classes with a passage, and the others only in samples', () => {
+    expect(readAndCheckedDe()).toBe('Gelesen hat ein KI-Assistent. Die Einordnung der 14 Regierungsvorlagen, zu denen hier eine Stelle im Wortlaut steht, hat ein Mensch geprüft, die der 105 Regierungsvorlagen, die dazu nichts sagen, nur in Stichproben.')
+    expect(BEDINGUNGEN.accounts.examples).toHaveLength(BEDINGUNGEN.accounts.classes.slice(0, 3).reduce((a, b) => a + b, 0))
   })
 })

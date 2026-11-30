@@ -865,11 +865,25 @@ export function accountExampleView(e: BedingungenAccountExample): AccountExample
 export const TAKEN_UP_TITLE_DE = CHECK_DE.uebernommen.question
 
 /**
- * Who read, on `/zahlen#uebernommen` and at a draft's Vorlage alike
+ * Who read, at a draft's Vorlage and as the opening of `/zahlen#uebernommen`
  * (`/ueber` names both places as the exception to „no model produces what
  * the site shows about a draft").
  */
 export const READ_BY_DE = 'Gelesen hat ein KI-Assistent.'
+/**
+ * Who read and who checked, at a draft's Vorlage of a class that rests on a
+ * passage (1 to 3). A person checks every one of these before a classes file
+ * is committed (skill `taken-up-reading`); of the others a person checked
+ * only samples (30.11.2026), so those stay with `READ_BY_DE`.
+ */
+export const READ_AND_CHECKED_DE = 'Gelesen hat ein KI-Assistent, die Einordnung hat ein Mensch geprüft.'
+
+/** Who read and what a person checked of the whole count, on `/zahlen#uebernommen`: never more than was checked (30.11.2026). */
+export function readAndCheckedDe(r: BedingungenRecord = BEDINGUNGEN): string {
+  const checked = r.accounts.examples.length
+  const nothing = r.accounts.classes[3] ?? 0
+  return `${READ_BY_DE} Die Einordnung der ${formatNumberDe(checked)} Regierungsvorlagen, zu denen hier eine Stelle im Wortlaut steht, hat ein Mensch geprüft, die der ${formatNumberDe(nothing)} Regierungsvorlagen, die dazu nichts sagen, nur in Stichproben.`
+}
 
 /**
  * How the passages are quoted, on `/zahlen` („Die Stellen stehen so in den
@@ -951,7 +965,7 @@ export function takenUpView(t: TakenUp): TakenUpView {
       ...base,
       own: 'Lesung',
       line,
-      how: READ_BY_DE,
+      how: t.class === 4 ? READ_BY_DE : READ_AND_CHECKED_DE,
       summary: t.passages.length ? passagesSummaryDe(t.passages.length) : null,
       passages: t.passages,
       passagesNote: passagesNoteDe(t.passages),

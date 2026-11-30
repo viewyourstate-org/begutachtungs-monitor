@@ -6,6 +6,7 @@ import {
   ACCOUNT_CLASS_DE,
   BEDINGUNGEN,
   NOTHING_SAID_DE,
+  READ_AND_CHECKED_DE,
   READ_BY_DE,
   accountSentenceDe,
   passagesNoteDe,
@@ -122,7 +123,7 @@ describe('the class → the fact line', () => {
     for (const k of [1, 2, 3, 4]) expect(takenUpView(read(k)).line).toMatch(/^Die Erläuterungen /)
     for (const k of [1, 2, 3]) {
       const v = takenUpView(read(k))
-      expect(v.how).toBe(READ_BY_DE)
+      expect(v.how).toBe(READ_AND_CHECKED_DE)
       expect(v.summary).toBe('Die Stelle im Wortlaut')
       expect(v.passages).toEqual(['Eine Stelle.'])
       expect(v.source?.label).toBe('Erläuterungen zu 135 d.B.')

@@ -80,7 +80,7 @@ import {
   endDiffersDe,
   examplesSummaryDe,
   passagesNoteDe,
-  READ_BY_DE,
+  readAndCheckedDe,
   fristChart,
   fristStartDe,
   fristWholeDe,
@@ -454,14 +454,14 @@ const shareFigures = (m: (typeof ministries)[number]) => [
       </ChartFigure>
       <!-- Who read is said, because `/ueber` says no language model
            produces what the monitor shows about a draft and names this
-           page as the exception. What a person checked follows here
-           once that check is done, with its numbers. -->
-      <p class="text-sm">{{ READ_BY_DE }}</p>
+           page as the exception. What a person checked is said with
+           its numbers, and never more than was checked (30.11.2026). -->
+      <p class="text-sm">{{ readAndCheckedDe() }}</p>
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ examplesSummaryDe() }}</template>
-          <!-- The note and „Gelesen hat …" in the words a draft's page uses
-               too (`passagesNoteDe`, `READ_BY_DE`, 29.11.2026). -->
+          <!-- The note in the words a draft's page uses too
+               (`passagesNoteDe`, 29.11.2026). -->
           <p class="mt-2 text-sm text-ink-secondary">{{ passagesNoteDe(examples.map((e) => e.quote)) }}</p>
           <ul role="list" class="mt-2 divide-y divide-hairline border-y border-hairline">
             <li v-for="e in examples" :key="e.citation" class="py-4">

@@ -295,8 +295,12 @@ new law's text on its draft page. What an entry holds, and the other areas:
   the Entschließung 200/E XXV. GP, Punkt 2e, which stands under it in a
   closed „Maßstab" fold with the way on to `/zahlen#uebernommen`
   (`CountedCheck`, `docs/decisions/ui.md`). Same words as there, from one
-  place (`CHECK_DE`, `READ_BY_DE`, `passagesNoteDe`): the class labels, the
-  yardstick, „Die Stelle im Wortlaut", „Gelesen hat ein KI-Assistent.".
+  place (`CHECK_DE`, `READ_BY_DE` and `READ_AND_CHECKED_DE`,
+  `passagesNoteDe`): the class labels, the yardstick, „Die Stelle im
+  Wortlaut", „Gelesen hat ein KI-Assistent.". Where the class rests on a
+  passage the line adds „die Einordnung hat ein Mensch geprüft"; the Vorlagen that say
+  nothing were checked by a person only in samples, and no page claims more
+  (30.11.2026, maintainer).
   Every class line opens with „Die Erläuterungen …", the labels' verb in
   the plural. Three ways to know, never mixed:
   - **Read by hand** (the Vorlage is in `data/bedingungen-gp<n>-klassen.json`,
