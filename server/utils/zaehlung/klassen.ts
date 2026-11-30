@@ -78,6 +78,9 @@ export const KLASSEN = [
   // The page of these counts, `/zugriffe`; `/statistik` until 30.11.2026,
   // the days before stored it as `statistik` (`KLASSE_VORHER`).
   'zugriffe',
+  // The page for feedback on the monitor itself, `/feedback` (30.11.2026).
+  // Only the page is counted; the POST of an entry never is.
+  'feedback',
   'feed',
   'kalender',
   'sonstige',
@@ -116,6 +119,7 @@ const FIXED: Record<string, Klasse> = {
   '/impressum': 'impressum',
   '/datenschutz': 'datenschutz',
   '/zugriffe': 'zugriffe',
+  '/feedback': 'feedback',
   '/feed.xml': 'feed',
   '/kalender.ics': 'kalender',
 }

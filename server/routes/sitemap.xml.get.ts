@@ -19,7 +19,7 @@ import { dedupeDraftList } from '../utils/parliament/draftList'
 const EU_MAP_BUDGET_MS = 2_500
 
 export default defineEventHandler(async (event) => {
-  const siteUrl = useRuntimeConfig(event).public.siteUrl
+  const { siteUrl, siteFeedback } = useRuntimeConfig(event).public
   const gp = await getCurrentGp()
   const umsetzung = euUmsetzungWindow(todayIso())
   const [{ items }, risOnly, euMap, bundLandMap, bundLaws, landLaws, anliegen, bundesrat, directives, windows, eci] = await Promise.all([
@@ -78,7 +78,7 @@ export default defineEventHandler(async (event) => {
     ...(landLaws?.items ?? []).map((l) => landLawPath(l.land, l)),
   ].sort()
   const anliegenPaths = [...(anliegen?.entries ?? []), ...(bundesrat ?? [])].map((e) => anliegenPath(e.root)).sort()
-  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths)
+  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, siteFeedback ? ['/feedback'] : [])
 
   return respondWithEtag(event, body, 'application/xml; charset=utf-8')
 })

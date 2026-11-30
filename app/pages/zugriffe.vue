@@ -75,6 +75,8 @@ const KLASSE_NAME: Record<string, string> = {
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
   zugriffe: DATEN_TITLE_DE.zugriffe,
+  // Counted since 30.11.2026, the day the page was made.
+  feedback: 'Feedback zum Monitor',
   sonstige: 'Andere Seiten',
   feed: 'RSS-Feed (feed.xml)',
   kalender: 'Fristen-Kalender (kalender.ics)',

@@ -468,6 +468,12 @@ export function buildSitemap(
    * register was not read in time.
    */
   eciPaths: string[] = [],
+  /**
+   * Static pages that exist only where a feature is switched on
+   * (`/feedback`, 30.11.2026): a sitemap must not advertise a page that
+   * answers 404.
+   */
+  optionalPaths: string[] = [],
 ): string {
   const urls = [
     siteUrl,
@@ -487,6 +493,7 @@ export function buildSitemap(
     `${siteUrl}/impressum`,
     `${siteUrl}/datenschutz`,
     `${siteUrl}/zugriffe`,
+    ...optionalPaths.map((path) => `${siteUrl}${path}`),
     `${siteUrl}/eu-recht`,
     // The EU's „Wege der Gesetzgebung“, a page of its own since 16.11.2026.
     `${siteUrl}${euWegePath()}`,

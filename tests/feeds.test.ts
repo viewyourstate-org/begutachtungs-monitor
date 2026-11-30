@@ -161,6 +161,11 @@ describe('buildSitemap', () => {
     expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/88</loc>`)
   })
 
+  it('lists /feedback only where the feature is switched on', () => {
+    expect(buildSitemap(SITE, [])).not.toContain('/feedback')
+    expect(buildSitemap(SITE, [], [], [], [], [], [], [], [], ['/feedback'])).toContain(`<loc>${SITE}/feedback</loc>`)
+  })
+
   it('lists the EU overview always, and each act page the map knows', () => {
     // Without a map only the overview; with one, every act's page.
     expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}/eu-recht</loc>`)

@@ -51,6 +51,7 @@ describe('klassifiziere', () => {
     expect(k('/impressum')).toEqual({ klasse: 'impressum' })
     expect(k('/datenschutz')).toEqual({ klasse: 'datenschutz' })
     expect(k('/zugriffe')).toEqual({ klasse: 'zugriffe' })
+    expect(k('/feedback')).toEqual({ klasse: 'feedback' })
     expect(k('/eu-recht')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu-recht/richtlinie/2024/1069')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu-recht/initiative/18953')).toEqual({ klasse: 'eu-initiative' })
