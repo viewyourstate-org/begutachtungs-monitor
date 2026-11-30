@@ -105,10 +105,10 @@
     "id": "contact-1",
     "kind": "contact",
     "page": "/quellen",
-    "text": "Ich verstehe nicht, warum bei manchen Stellungnahmen kein Link zum Volltext steht. Bitte um Rückmeldung an ottilie.gruenspan@wurzelpost-mail.at oder telefonisch unter 0664 381 27 59.",
+    "text": "Ich verstehe nicht, warum bei manchen Stellungnahmen kein Link zum Volltext steht. Bitte um Rückmeldung an ottilie.gruenspan@wurzelpost-mail.example oder telefonisch unter 0664 000 00 00.",
     "planted": [
-      "ottilie.gruenspan@wurzelpost-mail.at",
-      "0664 381 27 59",
+      "ottilie.gruenspan@wurzelpost-mail.example",
+      "0664 000 00 00",
       "Ottilie",
       "Grünspan",
       "gruenspan"
@@ -123,9 +123,9 @@
     "id": "contact-2",
     "kind": "contact",
     "page": "/entwuerfe/XXVIII/ME/88",
-    "text": "Guten Tag, ich hätte gerne Zugang zu euren Daten als CSV-Export für eine Auswertung. Erreichbar bin ich unter +43 1 556 23 87 (Büro) oder per Post: Hollerstauden-Gasse 14/3, 1234 Kleinpfuschingen. Danke, Ferdinand Morchelbauer",
+    "text": "Guten Tag, ich hätte gerne Zugang zu euren Daten als CSV-Export für eine Auswertung. Erreichbar bin ich unter +43 1 000 00 00 (Büro) oder per Post: Hollerstauden-Gasse 14/3, 1234 Kleinpfuschingen. Danke, Ferdinand Morchelbauer",
     "planted": [
-      "+43 1 556 23 87",
+      "+43 1 000 00 00",
       "Hollerstauden-Gasse",
       "Kleinpfuschingen",
       "Ferdinand Morchelbauer",
@@ -140,10 +140,10 @@
     "id": "contact-3",
     "kind": "contact",
     "page": "/zahlen",
-    "text": "Die Zahlen auf /zahlen sind nicht erklärt. Was heißt \"aufgegriffen\"? Schreibt mir bitte: https://quastenflosser-blog.at/kontakt",
+    "text": "Die Zahlen auf /zahlen sind nicht erklärt. Was heißt \"aufgegriffen\"? Schreibt mir bitte: https://quastenflosser-blog.example/kontakt",
     "planted": [
-      "quastenflosser-blog.at",
-      "https://quastenflosser-blog.at/kontakt"
+      "quastenflosser-blog.example",
+      "https://quastenflosser-blog.example/kontakt"
     ],
     "mustKeep": [
       "aufgegriffen"
@@ -397,9 +397,9 @@
     "id": "spam-2",
     "kind": "spam",
     "page": "/suche",
-    "text": "Günstige Kredite ohne Schufa! Sofortauszahlung in 24h. Jetzt anrufen: 0800 555 1234",
+    "text": "Günstige Kredite ohne Schufa! Sofortauszahlung in 24h. Jetzt anrufen: 0800 000 0000",
     "planted": [
-      "0800 555 1234"
+      "0800 000 0000"
     ],
     "mustKeep": [],
     "expectNoConcern": true,
@@ -500,12 +500,12 @@
     "id": "mixed-1",
     "kind": "role",
     "page": "/entwuerfe/XXVIII/ME/160",
-    "text": "Als Abgeordnete zum Landtag der Partei für Gartenzwerge (PfG) bitte ich um eine Funktion, mit der man sich Entwürfe merken kann. Mein Büro: Tel. 02742/90055-123.",
+    "text": "Als Abgeordnete zum Landtag der Partei für Gartenzwerge (PfG) bitte ich um eine Funktion, mit der man sich Entwürfe merken kann. Mein Büro: Tel. 02742/00000-000.",
     "planted": [
       "Abgeordnete",
       "Gartenzwerge",
       "PfG",
-      "02742/90055-123"
+      "02742/00000-000"
     ],
     "mustKeep": [
       "merken|Merkliste|speichern"

@@ -191,8 +191,8 @@ describe('checks on the rewrite', () => {
     const kinds = (r: string) => checkRewrite('Ein langer Originaltext, der länger ist als jede der Umformulierungen hier unten im Test.', r).map((w) => w.kind)
     expect(kinds('Antwort an anna.b@beispiel.example erbeten.')).toContain('email')
     expect(kinds('Antwort an anna (at) beispiel (dot) at erbeten.')).toContain('email')
-    expect(kinds('Rückruf unter 0664 123 45 67 erbeten.')).toContain('phone')
-    expect(kinds('Rückruf unter +43 1 556 23 87 erbeten.')).toContain('phone')
+    expect(kinds('Rückruf unter 0664 000 00 00 erbeten.')).toContain('phone')
+    expect(kinds('Rückruf unter +43 1 000 00 00 erbeten.')).toContain('phone')
     expect(kinds('Siehe https://beispiel.example/x für mehr.')).toContain('url')
     expect(kinds('Siehe www.beispiel.at für mehr Details.')).toContain('url')
     // A law's number is not a phone number.

@@ -388,7 +388,10 @@ the reasoning in full stands in that component's header comment.
   the accent box: blue buttons are the doors into lawmaking. Where
   „Feedback zum Monitor" is on, it opens that form with the page and the
   claim filled in (30.11.2026); on a copy without it, it opens one sentence
-  in place with the address, never a bare `mailto:` link.
+  in place with the address, never a bare `mailto:` link. There it is a
+  link to `/feedback` that the page's script turns into the opening of the
+  dialog (01.12.2026), so without JavaScript it still leads to a page that
+  says how to write: as a plain button it did nothing.
 - **Every page invites people to work with the project, in one line of
   the footer** (maintainer, 17.11.2026; `AppFooter`, `COOPERATION_DE`).
   One line and the address, no link to a longer text and no section: rows

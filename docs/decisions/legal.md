@@ -201,8 +201,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
 | What | Value | Sample, date |
 |---|---|---|
 | List 142 flag agrees with the name heuristic | 96.8 / 99.7 / 94.2 % | 106,626 rows · 16.09.2026 |
-| The local model's rewrite of a feedback entry still carries a planted name, contact or role | 0 of 36 entries, in each of three runs of the instruction in use | 36 made-up entries, `pnpm feedback:rewrite-bench`, `mistral-small:24b` · 30.11. and 01.12.2026 |
-| The same, over every instruction tried | 2 of 216 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | six runs of the bench · 30.11. and 01.12.2026 |
+| The local model's rewrite of a feedback entry still carries a planted name, contact or role | 0 of 36 entries, in each of four runs of the instruction in use | 36 made-up entries, `pnpm feedback:rewrite-bench`, `mistral-small:24b` · 30.11. and 01.12.2026 |
+| The same, over every instruction tried | 2 of 252 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | seven runs of the bench · 30.11. and 01.12.2026 |
 | The local model answers „KEIN ANLIEGEN" to an entry that has a concern | 2 of 32, the same two in each run: both heavy with personal detail | as above |
 
 ## Rejected alternatives
