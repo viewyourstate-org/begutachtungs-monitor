@@ -84,9 +84,17 @@
  * the chevron, because nothing opens beneath the line any more. Whoever
  * wants an answer still finds the address in the dialog. Switched off, or
  * where no layout provides the dialog, the note opens as before.
+ *
+ * Since 01.12.2026 the words are a link to `/feedback`, and only once the
+ * page has hydrated does a click open the dialog instead, as the floating
+ * button does (`SiteFeedbackButton`: NuxtLink with `custom`, so the address
+ * is the router's and the only click handler is ours). As a button they
+ * did nothing at all without JavaScript, where the `<details>` before had
+ * worked; the link leads to the page that says where to write then.
  */
 import { sourceLineDe, type SourceEntry } from '#shared/utils/provenance'
 import { REPORT_LABEL_DE, REPORT_LEAD_DE } from '~/utils/contact'
+import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 const props = withDefaults(defineProps<{
   sources: readonly SourceEntry[]
@@ -162,14 +170,15 @@ const group = useId()
       </template>
     </TermNote>
     <NuxtLink v-else-if="method" :to="method" class="link-muted">Methode</NuxtLink>
-    <button
-      v-if="claim && feedback?.enabled"
-      type="button"
-      class="-mx-1 -my-2 inline-flex min-h-target items-center rounded px-1 py-2 hover:bg-hover"
-      @click="feedback.open(claim)"
-    >
-      {{ REPORT_LABEL_DE }}
-    </button>
+    <NuxtLink v-if="claim && feedback?.enabled" v-slot="{ href }" :to="SITE_FEEDBACK_PATH" custom>
+      <a
+        :href="href"
+        class="-mx-1 -my-2 inline-flex min-h-target items-center rounded px-1 py-2 hover:bg-hover"
+        @click.prevent="feedback.open(claim)"
+      >
+        {{ REPORT_LABEL_DE }}
+      </a>
+    </NuxtLink>
     <TermNote v-else-if="claim" :name="group">
       {{ REPORT_LABEL_DE }}
       <template #note>
