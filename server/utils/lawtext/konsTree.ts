@@ -203,8 +203,16 @@ const OPENS_ITALIC_RE = /^\s*<i>/
  * A footnote's own number, set upright: „<super>1</super> LGBl. für
  * Burgenland …" behind a rule. Its text reads „1 LGBl. …" with no „)", so
  * neither the italic test nor the „1)" form saw it (19.11.2026).
+ *
+ * **Only in a §** (30.11.2026). In an Anlage the same shape is the law's own
+ * footnote: „Hexan 1) 2)" in the Extraktionslösungsmittelverordnung, a
+ * Stundentafel's „Typenbildender Pflichtgegenstand". Over the cache, all 12
+ * such blocks behind a rule in a § are RIS's notes, and all 20 in an Anlage
+ * are law.
  */
 const OPENS_FOOTNOTE_MARK_RE = /^\s*<super>\s*\d{1,2}[a-z]?\s*<\/super>/
+/** The document is an Anlage, by the designation RIS files it under (`Anl. 2`, „Anlage 5 zu § 14"). */
+const SCHEDULE_ID_RE = /^(?:Anl\b|Anlage\b|Anhang\b)/i
 /**
  * An `erltext` block that is a note, not law, wherever it stands: RIS's
  * italics, its own „Anm", a footnote („*) Die Kundmachung des Abkommens …",
@@ -347,6 +355,7 @@ export function parseKonsParagraph(xml: string): LawNode | null {
 
   const paraId = /<absatz[^>]*ct="artikel_anlage"[^>]*>([\s\S]*?)<\/absatz>/.exec(body)
   const idText = paraId ? text(paraId[1]!) : ''
+  const isSchedule = SCHEDULE_ID_RE.test(idText)
   // A law that is itself divided into Artikel prints both designations in one
   // Gliederungssymbol: RIS carries „Art. 2 § 3" for the third § of the second
   // Artikel. The general reading below takes the first number it finds, so
@@ -458,7 +467,7 @@ export function parseKonsParagraph(xml: string): LawNode | null {
         footnotes = true
         continue
       }
-      if (footnotes && (OPENS_ITALIC_RE.test(inner) || OPENS_FOOTNOTE_MARK_RE.test(inner))) continue
+      if (footnotes && (OPENS_ITALIC_RE.test(inner) || (!isSchedule && OPENS_FOOTNOTE_MARK_RE.test(inner)))) continue
     }
     footnotes = false
     if (tag === 'table') {

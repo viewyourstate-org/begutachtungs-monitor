@@ -499,6 +499,23 @@ describe('parseKonsParagraph', () => {
     expect(plainText(node)).toBe('Die Behörde entscheidet.')
   })
 
+  // The same shape in an Anlage is the law's own footnote (30.11.2026): the
+  // Extraktionslösungsmittelverordnung's Anlage 2 explains „Hexan 1) 2)" this
+  // way, and dropped they cost the annex's Anlage 2 „nicht bestätigt".
+  it('keeps the upright footnotes of an Anlage in its text', () => {
+    const xml = (id: string) => `<risdok><nutzdaten><abschnitt>
+      <absatz typ="erltext" ct="artikel_anlage">${id}</absatz>
+      <absatz typ="abs" ct="text">Hexan ist zulässig.</absatz>
+      <absatz typ="erltext" ct="text">_____________________________</absatz>
+      <absatz typ="abs" ct="text"><super>1</super>) Erzeugnis, das zwischen 64 ºC und 70 ºC destilliert.</absatz>
+      <absatz typ="abs" ct="text"><super>2</super>) Die gleichzeitige Verwendung ist unzulässig.</absatz>
+    </abschnitt></nutzdaten></risdok>`
+    expect(plainText(parseKonsParagraph(xml('Anl. 2'))!)).toContain('destilliert')
+    expect(plainText(parseKonsParagraph(xml('Anl. 2'))!)).toContain('gleichzeitige')
+    // In a § the number upright behind a rule stays RIS's own note.
+    expect(plainText(parseKonsParagraph(xml('§ 5'))!)).not.toContain('destilliert')
+  })
+
   // RIS spells the closing clause of an enumeration two ways, and which one a
   // document uses depends on the converter that produced it, not on the law:
   // `<schlussteil>` from version 4.0 on, `<schluss typ="Abs">` before it.
