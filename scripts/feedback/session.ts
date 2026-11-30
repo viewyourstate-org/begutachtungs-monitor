@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs'
 import { addExpired, applyDecision, parseEntriesFile, writeEntriesFile, type Decision } from './entriesFile'
 import type { Inbox } from './inbox'
 import { checkRewrite, isNoConcern, type RewriteInput, type RewriteWarning } from './rewrite'
+import { normaliseSiteFeedbackText } from '../../server/utils/siteFeedback/rules'
 import type { StoredSiteFeedback } from '../../shared/utils/siteFeedback'
 import type { SiteFeedbackEntriesFile } from '../../shared/utils/siteFeedbackData'
 
@@ -189,10 +190,18 @@ function reason(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
-/** The entry as it is shown and, when kept, published: page and claim made safe. */
+/**
+ * The entry as it is shown, handed to the model and, when kept, published.
+ * First made safe for the terminal (whole escape sequences go), then cleaned
+ * again by the endpoint's own cleaner (01.12.2026): an entry stored by an
+ * older version of the endpoint, or put into the inbox by hand, has not
+ * been through today's, and the tag characters it might carry are read by
+ * the model while the screen shows nothing.
+ */
 function shown(entry: StoredSiteFeedback): StoredSiteFeedback {
-  const claim = entry.claim ? terminalSafe(entry.claim, { singleLine: true }) : ''
-  return { ...entry, page: terminalSafe(entry.page, { singleLine: true }), ...(claim ? { claim } : { claim: undefined }), text: terminalSafe(entry.text) }
+  const clean = (s: string, singleLine = false) => normaliseSiteFeedbackText(terminalSafe(s, { singleLine }))
+  const claim = entry.claim ? clean(entry.claim, true) : ''
+  return { ...entry, page: clean(entry.page, true), ...(claim ? { claim } : { claim: undefined }), text: clean(entry.text) }
 }
 
 export async function runSession(deps: SessionDeps): Promise<Summary> {
