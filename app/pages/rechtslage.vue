@@ -134,7 +134,9 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
 
     <ProseSection id="grenzen" heading="Was diese Seite nicht sagt">
       <ul class="mt-2 list-disc space-y-2 pl-5">
-        <li v-for="line in RECHTSLAGE_NOT_COVERED" :key="line">{{ line }}</li>
+        <li v-for="line in RECHTSLAGE_NOT_COVERED" :key="line.text">
+          {{ line.text }}<NuxtLink v-if="line.link" :to="line.link.to" class="link-inline">{{ line.link.label }}</NuxtLink>{{ line.after }}
+        </li>
       </ul>
     </ProseSection>
   </div>

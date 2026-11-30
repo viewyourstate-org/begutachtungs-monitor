@@ -66,10 +66,18 @@ export const RECHTSLAGE_ANCHOR = {
   laender: 'laender',
 } as const
 
-const KONSULTATION: LawText = {
-  label: 'Art. 1 Abs. 4 Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999',
+/**
+ * Art. 1 of the Konsultationsmechanismus: Abs. 1 names the Bund's drafts and
+ * who is sent them, Abs. 2 the Länder's, Abs. 4 the Fristen for both. Each
+ * side is cited with its own Absatz and Abs. 4 (30.11.2026; the Bund's stood
+ * as „Abs. 4" alone beside the Länder's „Abs. 2 und 4").
+ */
+const konsultation = (abs: string): LawText => ({
+  label: `Art. 1 Abs. ${abs} Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999`,
   href: ris('Bundesnormen', '10001558', 'Artikel', '1'),
-}
+})
+const KONSULTATION = konsultation('1 und 4')
+const KONSULTATION_LAENDER = konsultation('2 und 4')
 const KONSULTATION_COST: LawText = {
   label: 'Art. 4 Abs. 2 und 5 Vereinbarung über einen Konsultationsmechanismus',
   href: ris('Bundesnormen', '10001558', 'Artikel', '4'),
@@ -231,7 +239,7 @@ export const RECHTSLAGE_LAENDER_ALL: readonly LawFact[] = [
   {
     label: 'Frist für Bund und Gemeinden',
     text: 'Dem Bund, dem Gemeindebund und dem Städtebund sind Gesetzes- und Verordnungsentwürfe mit einer Frist von mindestens vier Wochen zu übermitteln, Gesetzesvorschläge einer Landesregierung mit mindestens einer Woche.',
-    sources: [{ ...KONSULTATION, label: KONSULTATION.label.replace('Abs. 4', 'Abs. 2 und 4') }],
+    sources: [KONSULTATION_LAENDER],
   },
   {
     label: 'Kammern',
@@ -375,7 +383,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
       laws: 'jeder Gesetzentwurf der Landesregierung, außer die besondere Dringlichkeit lässt es nicht zu',
       ordinances: NOT_IN_CONSTITUTION,
       motions: NOT_IN_CONSTITUTION,
-      who: 'in der Landesordnung nicht geregelt; „jedenfalls … zu hören“ sind Interessenvertretungen der Gemeinden und die Stadt Innsbruck, wenn der Entwurf Interessen von Gemeinden berührt, und die gesetzlichen beruflichen Vertretungen (Kammern), wenn er ihren Wirkungsbereich berührt',
+      who: `${NOT_IN_CONSTITUTION}; „jedenfalls … zu hören“ sind Interessenvertretungen der Gemeinden und die Stadt Innsbruck, wenn der Entwurf Interessen von Gemeinden berührt, und die gesetzlichen beruflichen Vertretungen (Kammern), wenn er ihren Wirkungsbereich berührt`,
       frist: NOT_IN_CONSTITUTION,
       omission: 'hindert das Zustandekommen des Gesetzes nicht',
     },
@@ -421,10 +429,21 @@ export function laenderByDuty(): { duty: LandDuty; laender: LandRechtslage[] }[]
     .filter((g) => g.laender.length > 0)
 }
 
+/**
+ * One sentence of „Was diese Seite nicht sagt". Where it points to another
+ * page, the page's name is a link, as every „steht unter …" of the site is
+ * (30.11.2026): `text` runs up to the link and `after` closes the sentence.
+ */
+export interface NotCovered {
+  text: string
+  link?: { label: string; to: string }
+  after?: string
+}
+
 /** What the page does not say, one sentence each. */
-export const RECHTSLAGE_NOT_COVERED: readonly string[] = [
-  'Ob das Recht der EU eine Konsultation vorschreibt, ist hier nicht erhoben; was der Monitor von der Gesetzgebung der EU liest, steht unter EU-Recht.',
-  'Dass eine allgemeine Pflicht im Bundesrecht nicht steht, stützt sich auf das Bundes-Verfassungsgesetz, in dem das Wort „Begutachtung“ nicht vorkommt, auf eine Volltextsuche im Bundesrecht und auf das Fachdossier des Parlaments. Weitere Gesetze, die eine Begutachtung durch bestimmte Stellen verlangen, sind damit nicht ausgeschlossen.',
-  'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Das übrige Landesrecht ist nur nach „Begutachtungsverfahren“ durchsucht. Mehrere Länder haben eigene Regeln für Entwürfe, die den Zugang zu einem Beruf beschränken; sie stehen hier nur bei Salzburg und Wien, deren Verfassung die Begutachtung nicht regelt. Richtlinien der Landesregierungen sind nicht gelesen.',
-  'Für Verordnungen der Bezirkshauptmannschaften und Gemeinden ist nichts erhoben.',
+export const RECHTSLAGE_NOT_COVERED: readonly NotCovered[] = [
+  { text: 'Ob das Recht der EU eine Konsultation vorschreibt, ist hier nicht erhoben; was der Monitor von der Gesetzgebung der EU liest, steht unter ', link: { label: 'EU-Recht', to: '/eu-recht' }, after: '.' },
+  { text: 'Dass eine allgemeine Pflicht im Bundesrecht nicht steht, stützt sich auf das Bundes-Verfassungsgesetz, in dem das Wort „Begutachtung“ nicht vorkommt, auf eine Volltextsuche im Bundesrecht und auf das Fachdossier des Parlaments. Weitere Gesetze, die eine Begutachtung durch bestimmte Stellen verlangen, sind damit nicht ausgeschlossen.' },
+  { text: 'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Das übrige Landesrecht ist nur nach „Begutachtungsverfahren“ durchsucht. Mehrere Länder haben eigene Regeln für Entwürfe, die den Zugang zu einem Beruf beschränken; sie stehen hier nur bei Salzburg und Wien, deren Verfassung die Begutachtung nicht regelt. Richtlinien der Landesregierungen sind nicht gelesen.' },
+  { text: 'Für Verordnungen der Bezirkshauptmannschaften und Gemeinden ist nichts erhoben.' },
 ]

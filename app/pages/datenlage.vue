@@ -24,6 +24,7 @@
 import {
   DATENLAGE_DEFAULT_VIEW,
   DATENLAGE_BEDARF_ID,
+  DATENLAGE_CHECKED_ON,
   DATENLAGE_FIGURES,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
@@ -45,6 +46,7 @@ import {
   type DatenlageView,
 } from '#shared/utils/datenlage'
 import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { formatDateDe } from '#shared/utils/format'
 import { GENAUIGKEIT_PATH } from '#shared/utils/genauigkeit'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 
@@ -204,6 +206,11 @@ function cellText(cell: DatenlageCell): string | undefined {
           </section>
         </section>
       </div>
+      <!-- Under both views (30.11.2026): what a source publishes is the
+           monitor's summary, so the line says whose it is, of which day, and
+           where to report an error, as `/rechtslage` does under its
+           sections. A Land that is sent this page finds it here. -->
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
     </ProseSection>
 
     <!-- The objects that are no drafts — the EU's lawmaking (16.11.2026)

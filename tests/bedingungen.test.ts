@@ -40,6 +40,7 @@ import {
   lawsWholeDe,
   leftOutHeadDe,
   leftOutItemView,
+  leftOutViews,
   ministriesIntroDe,
   ministryListQuery,
   ministryRowView,
@@ -54,6 +55,7 @@ import {
   shareTenthDe,
   sharedHeadDe,
   sharedItemView,
+  sharedViews,
   startComparedDe,
 } from '../shared/utils/bedingungen'
 
@@ -310,8 +312,8 @@ describe('bedingungen page sentences', () => {
   it('draws the Frist as columns with both sides of the Regelfall named, the median on the axis and the spread at its ends', () => {
     expect(fristWholeDe()).toBe('165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in Wochen')
     const c = fristChart()
-    expect(c.under).toEqual({ label: 'unter sechs Wochen', count: '122', figure: '74\u00a0%', part: 122 })
-    expect(c.regelfall).toEqual({ label: 'Regelfall: 6 Wochen und mehr', count: '43', figure: '26\u00a0%', part: 43 })
+    expect(c.under).toEqual({ label: 'unter 6 Wochen', count: '122', figure: '74\u00a0%', part: 122 })
+    expect(c.regelfall).toEqual({ label: '6 Wochen und mehr (Regelfall)', count: '43', figure: '26\u00a0%', part: 43 })
     expect([c.shortest, c.longest]).toEqual(['kürzeste Frist 3 Tage', 'längste 62 Tage'])
     expect(c.columns.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '37', '2', '4'])
     expect(c.edges).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
@@ -559,7 +561,15 @@ describe('bedingungen page sentences', () => {
   it('lists the shared Vorlagen and those left out, with the reason in words', () => {
     expect(notInListDe()).toBe('Nicht in der Liste: 13 Regierungsvorlagen')
     expect(sharedHeadDe()).toBe('Von mehreren Ministerien: 4')
-    expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({ path: '/entwuerfe/XXVIII/vorlage/69', classLabel: 'sagt dazu nichts', ministries: 'Finanzen, Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz' })
+    // The citation leads where it leads among the passages, to the first linked draft; the ministries stand by name.
+    expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({ path: '/entwuerfe/XXVIII/15', classLabel: 'sagt dazu nichts', ministries: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz, Finanzen' })
+    expect(sharedItemView({ ...r.ministries.shared[0]!, drafts: [] }).path).toBe('/entwuerfe/XXVIII/vorlage/69')
+    // 129 d.B. stands among the passages too: one citation, one address.
+    const passage = r.accounts.examples.map(accountExampleView).find((e) => e.citation === '129 d.B.')!
+    expect(sharedViews().find((v) => v.citation === '129 d.B.')!.path).toBe(passage.path)
+    expect(sharedViews().map((v) => v.citation)).toEqual(['69 und Zu 69 d.B.', '129 d.B.', '473 d.B.', '740 d.B.'])
+    // By number, whatever order the record holds them in.
+    expect(leftOutViews().map((v) => v.citation)).toEqual(['80 d.B.', '89 d.B.', '90 d.B.', '127 d.B.', '186 d.B.', '255 d.B.', '300 d.B.', '308 d.B.', '367 d.B.'])
     expect(leftOutHeadDe()).toBe('Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9')
     expect(leftOutItemView(r.ministries.leftOut[0]!)).toEqual({ citation: '255 d.B.', reason: 'Entwurf aus einer früheren Gesetzgebungsperiode', drafts: [{ citation: '209/ME XXVII', path: '/entwuerfe/XXVII/209' }] })
     expect(leftOutItemView(r.ministries.leftOut[2]!).reason).toBe('Entwurf vor dem 03.03.2025')

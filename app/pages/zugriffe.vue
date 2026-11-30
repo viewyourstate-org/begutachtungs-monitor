@@ -94,7 +94,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.zugriffe }}
     </h1>
-    <p class="mt-4 leading-relaxed text-ink-secondary">
+    <p class="mt-3 leading-relaxed text-ink-secondary">
       Der Monitor zählt, wie oft seine Seiten aufgerufen werden, und von
       welchen Domains Besuche kommen – als Summe je Tag, ohne IP-Adresse,
       Cookie oder Kennung. Wer was gelesen hat, lässt sich daraus nicht

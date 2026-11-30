@@ -144,6 +144,17 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
 }
 
 /** A step: the Länder table's rows plus two the Länder table does not have. */
+/**
+ * The day the cells were held against the sources: the Länder's states
+ * against their own pages and the monitor's lists
+ * (`docs/research/datenlage-pruefung.md`), the Bund's and the EU's as the
+ * site explained them that day. A cell corrected later says so in the
+ * comment beside it; the figures under „Gemessen" carry their own days. The
+ * page prints it as „Stand" in the credit line under the overview
+ * (30.11.2026), where `/rechtslage` prints the day its provisions were read.
+ */
+export const DATENLAGE_CHECKED_ON = '2026-11-14'
+
 export type DatenlageStep = CoverageRow | 'statementCount' | 'eu'
 
 export interface DatenlageStepInfo {

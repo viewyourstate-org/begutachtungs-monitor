@@ -316,7 +316,7 @@ for (const v of linkedVorlagen) {
   }
   const names = split(v.ministries)
   if (names.length !== 1) {
-    shared.push({ gp, inr: v.inr, citation: withoutGp(v.citation), title: v.title, ministries: names, class: k })
+    shared.push({ gp, inr: v.inr, citation: withoutGp(v.citation), title: v.title, ministries: names, drafts: linked, class: k })
     continue
   }
   const row = rowsByName.get(names[0]!)

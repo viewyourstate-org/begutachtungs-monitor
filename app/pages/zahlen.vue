@@ -89,13 +89,13 @@ import {
   type LawRoute,
   lawsWholeDe,
   leftOutHeadDe,
-  leftOutItemView,
+  leftOutViews,
   ministriesIntroDe,
   ministryRowsByShortName,
   notInListDe,
   readingDe,
   sharedHeadDe,
-  sharedItemView,
+  sharedViews,
   startComparedDe,
 } from '#shared/utils/bedingungen'
 
@@ -191,8 +191,8 @@ const earlyRows = earlyRowsByMinistry().map((e) => ({ ...e, frist: fristRangeDe(
 const accounts: StackRow[] = accountMeters().map((m) => ({ ...m, ...(ACCOUNT_STACK[m.key] ?? { tone: 'mid' }) }))
 const examples = r.accounts.examples.map(accountExampleView)
 const ministries = ministryRowsByShortName()
-const shared = r.ministries.shared.map(sharedItemView)
-const leftOut = r.ministries.leftOut.map((l) => leftOutItemView(l))
+const shared = sharedViews()
+const leftOut = leftOutViews()
 
 /* Each section names who published what it counts; the licence follows
  * from publisher and kind (`shared/utils/provenance.ts`) and stands on

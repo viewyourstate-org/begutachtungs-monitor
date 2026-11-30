@@ -846,6 +846,10 @@
      "Bundesministerium für Finanzen",
      "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
     ],
+    "drafts": [
+     "15/ME XXVIII",
+     "16/ME XXVIII"
+    ],
     "class": 4
    },
    {
@@ -866,6 +870,20 @@
      "Bundesministerium für Wirtschaft, Energie und Tourismus",
      "Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz"
     ],
+    "drafts": [
+     "12/ME XXVIII",
+     "17/ME XXVIII",
+     "18/ME XXVIII",
+     "19/ME XXVIII",
+     "20/ME XXVIII",
+     "21/ME XXVIII",
+     "22/ME XXVIII",
+     "23/ME XXVIII",
+     "24/ME XXVIII",
+     "25/ME XXVIII",
+     "26/ME XXVIII",
+     "27/ME XXVIII"
+    ],
     "class": 2
    },
    {
@@ -877,6 +895,10 @@
      "Bundesministerium für Justiz",
      "Bundesministerium für Finanzen"
     ],
+    "drafts": [
+     "77/ME XXVIII",
+     "79/ME XXVIII"
+    ],
     "class": 4
    },
    {
@@ -887,6 +909,10 @@
     "ministries": [
      "Bundesministerium für Landesverteidigung",
      "Büro der Bundesministerin für Europa, Integration und Familie"
+    ],
+    "drafts": [
+     "141/ME XXVIII",
+     "142/ME XXVIII"
     ],
     "class": 4
    }

@@ -6,6 +6,7 @@ import {
   RECHTSLAGE_BUND,
   RECHTSLAGE_LAENDER,
   RECHTSLAGE_LAENDER_ALL,
+  RECHTSLAGE_NOT_COVERED,
   RECHTSLAGE_VORLAGE_TEXTS,
   VORLAGE_RULES_DE,
   laenderByDuty,
@@ -64,6 +65,27 @@ describe('Rechtslage', () => {
     const ktn = RECHTSLAGE_LAENDER.find((l) => l.land === 'ktn')!
     expect(ktn.rows.ordinances).toMatch(/^Verordnungen der Landesregierung/)
     expect(ktn.basis.map((t) => t.label)).toContain('Art. 38 Abs. 2 K-LVG')
+  })
+
+  it('cites the Konsultationsmechanismus for each side with its own Absatz and the Fristen\' Abs. 4', () => {
+    const label = (facts: readonly { label: string; sources: readonly { label: string }[] }[], fact: string) => facts.find((f) => f.label === fact)!.sources[0]!.label
+    expect(label(RECHTSLAGE_BUND.facts, 'Frist für Länder und Gemeinden')).toBe('Art. 1 Abs. 1 und 4 Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999')
+    expect(label(RECHTSLAGE_LAENDER_ALL, 'Frist für Bund und Gemeinden')).toBe('Art. 1 Abs. 2 und 4 Vereinbarung über einen Konsultationsmechanismus, BGBl. I Nr. 35/1999')
+  })
+
+  it('calls a Land\'s constitution by one word within its block', () => {
+    for (const l of RECHTSLAGE_LAENDER) {
+      const words = new Set(Object.values(l.rows).flatMap((row) => row.match(/in der (Landesverfassung|Landesordnung|Stadtverfassung) nicht geregelt/g) ?? []))
+      expect(words.size, l.name).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('links the page a sentence of „Was diese Seite nicht sagt" points to', () => {
+    for (const line of RECHTSLAGE_NOT_COVERED) {
+      if (/steht unter\s*$/.test(line.text)) expect(line.link, line.text).toBeDefined()
+      if (line.link) expect(line.link.to).toMatch(/^\//)
+    }
+    expect(RECHTSLAGE_NOT_COVERED[0]!.link).toEqual({ label: 'EU-Recht', to: '/eu-recht' })
   })
 
   it('every fact names a source', () => {

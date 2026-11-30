@@ -127,6 +127,8 @@ export interface BedingungenSharedVorlage {
   citation: string
   title: string
   ministries: string[]
+  /** Its linked drafts („15/ME XXVIII"); the first one's page is where the citation leads. */
+  drafts: string[]
   class: number
 }
 
@@ -583,8 +585,11 @@ export function fristChart(r: BedingungenRecord = BEDINGUNGEN): {
   const shorter = f.drafts - f.unknown - full
   const [under, regelfall] = meterRows(
     [
-      { key: 'under', label: 'unter sechs Wochen', part: shorter },
-      { key: 'regelfall', label: 'Regelfall: 6 Wochen und mehr', part: full },
+      // In the words of the ministries' rows (`ministryRowView`; 30.11.2026:
+      // „unter sechs Wochen" and „Regelfall: 6 Wochen und mehr" until then,
+      // a word beside a figure and a second form of the same class).
+      { key: 'under', label: 'unter 6 Wochen', part: shorter },
+      { key: 'regelfall', label: `${FRIST_WEEKS_DE[REGELFALL]} (Regelfall)`, part: full },
     ],
     f.drafts,
   ) as [MeterRow, MeterRow]
@@ -1237,14 +1242,25 @@ export function sharedHeadDe(r: BedingungenRecord = BEDINGUNGEN): string {
 export const SHARED_REASON_DE = 'Sie zählen zu keinem Ministerium, weil sich nicht verlässlich sagen lässt, welches für ihre Erläuterungen verantwortlich ist.'
 
 export function sharedItemView(s: BedingungenSharedVorlage): { citation: string; path: string; title: string; classLabel: string; ministries: string } {
+  const first = s.drafts.map(draftRefOf).find(Boolean) ?? null
   return {
     citation: s.citation,
-    // The Vorlage's own address; it leads on to its draft's page.
-    path: vorlagePath(s.gp, 'I', s.inr),
+    // The page of its first linked draft, where the same citation leads among
+    // the passages (`accountExampleView`; 30.11.2026: until then the Vorlage's
+    // own address, which reached that page through a redirect). The Vorlage's
+    // address only where no draft citation can be read.
+    path: first?.path ?? vorlagePath(s.gp, 'I', s.inr),
     title: s.title,
     classLabel: accountClassDe(s.class),
-    ministries: s.ministries.map(ministryShortDe).join(', '),
+    // By the displayed name, as the rows above (30.11.2026; the order of the
+    // lists until then, which differed from run to run).
+    ministries: s.ministries.map(ministryShortDe).sort((a, b) => a.localeCompare(b, 'de')).join(', '),
   }
+}
+
+/** The Vorlagen of several ministries, by number. */
+export function sharedViews(r: BedingungenRecord = BEDINGUNGEN): ReturnType<typeof sharedItemView>[] {
+  return [...r.ministries.shared].sort((a, b) => a.inr - b.inr).map(sharedItemView)
 }
 
 /** „Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9". */
@@ -1262,6 +1278,17 @@ export function leftOutItemView(l: BedingungenLeftOut, r: BedingungenRecord = BE
     reason: l.reason === 'earlier-period' ? 'Entwurf aus einer früheren Gesetzgebungsperiode' : `Entwurf vor dem ${formatDateDe(r.ministries.since)}`,
     drafts: l.drafts.map((d) => ({ citation: d, path: draftRefOf(d)?.path ?? null })),
   }
+}
+
+/**
+ * The Vorlagen left out, by number (30.11.2026): every other list of the
+ * page stands by number or by name, and the record's order is the order
+ * Parliament's list had on the day of the count.
+ */
+export function leftOutViews(r: BedingungenRecord = BEDINGUNGEN): ReturnType<typeof leftOutItemView>[] {
+  return r.ministries.leftOut
+    .map((l) => leftOutItemView(l, r))
+    .sort((a, b) => Number.parseInt(a.citation, 10) - Number.parseInt(b.citation, 10))
 }
 
 /* ------------------------------------------------------------------ */

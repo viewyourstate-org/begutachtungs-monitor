@@ -75,7 +75,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.quellen }}
     </h1>
-    <p class="mt-4 leading-relaxed text-ink-secondary">
+    <p class="mt-3 leading-relaxed text-ink-secondary">
       Alle Daten stammen aus amtlichen Quellen, und jede hat eigene
       Bedingungen. Unter jedem Text auf einer Entwurfsseite steht, woher er
       stammt; Gliederung und Markierung sind vom Monitor. Was eine Quelle
