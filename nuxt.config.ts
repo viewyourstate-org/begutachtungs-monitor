@@ -31,6 +31,13 @@ export default defineNuxtConfig({
       // (`useContact`); override via NUXT_PUBLIC_CONTACT_EMAIL. A copy run by
       // someone else sets its own; no page writes the address out.
       contactEmail: 'kontakt@begutachtungs-monitor.at',
+      // „Feedback zum Monitor" (`shared/utils/siteFeedback.ts`): the button
+      // on every page, the page `/feedback` and the endpoint behind them.
+      // Off unless NUXT_PUBLIC_SITE_FEEDBACK=true: an inbox is a promise to
+      // read it, and a copy run by someone else must not inherit one. Off,
+      // no button renders, the endpoint and the page answer 404, and the
+      // sentences about it on `/datenschutz` and `/ueber` are not shown.
+      siteFeedback: false,
     },
   },
   // Nuxt 4.6.4 resolves an unset devServer.host to `{}` — an empty config
