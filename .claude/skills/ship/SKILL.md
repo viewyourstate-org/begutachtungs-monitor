@@ -5,9 +5,8 @@ description: Commit, merge, push and deploy changes to the Begutachtungs-Monitor
 
 # Ship
 
-Work happens on a local branch, and branches are never pushed. Only `main`
-leaves the machine. The steps run in this order, and each needs its own word
-from the maintainer:
+Work happens on a local branch. The steps run in this order, and each needs
+its own word from the maintainer:
 
 1. **Commit:** commit on the branch, then stop.
 2. **Merge:** merge the branch into `main` locally.
@@ -114,7 +113,6 @@ A rule that outlives the change goes into its area file in `docs/decisions/`
    onto it first and re-run the checks. Use a merge commit only when the
    maintainer asks for one.
 3. Delete the branch (`git branch -d <branch>`) once the maintainer agrees.
-   It was never pushed, so there is nothing remote to delete.
 
 The maintainer may be editing in this checkout. Switching branches carries
 his uncommitted changes along, which is fine. If git refuses the switch
@@ -131,7 +129,6 @@ session had merged minutes before, which nobody had asked to push.
 
 ## 6. Push main
 
-- Never push a branch. `git push origin main` only.
 - Run `git log origin/main..main --oneline` first. If it lists commits that
   are not yours, ask before pushing them along.
 - If the pre-push hook rejects the push, fix it on the branch and merge

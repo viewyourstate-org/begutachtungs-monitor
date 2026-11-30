@@ -133,8 +133,7 @@ Rules in full: `docs/decisions/framing.md`.
 
 - **New work starts on a new local branch, never on `main`.** Before the
   first edit, open a branch from `main` named after the work and say so;
-  work that continues an existing branch stays on it. Branches are never
-  pushed: only `main` is, after the branch is merged into it locally.
+  work that continues an existing branch stays on it.
   Commit, merge, push and deploy each need their own go-ahead from the
   maintainer (skill `ship`). Others edit
   this checkout at the same time: commit only your own hunks, and never
