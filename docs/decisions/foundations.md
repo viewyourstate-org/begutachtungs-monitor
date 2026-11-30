@@ -104,7 +104,9 @@ holds, and the other areas: `docs/decisions.md`.
   check is not bypassed, only the Cellar is queried (§12.64, §12.66). The
   `User-Agent` is never changed to get past a block, and a probe of a Land's
   site goes through the shared session and its pace too
-  (`laender/session.ts`, `SitePacer`). A local test does not show where a
+  (`laender/session.ts`, `SitePacer`). The pause outlives a restart
+  (30.11.2026, `pauseFile.ts`), because a deploy that forgot it asked into
+  the block again. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
 - **A `robots.txt` that excludes everything is a question to the publisher,

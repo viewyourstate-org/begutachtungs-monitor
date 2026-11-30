@@ -46,15 +46,17 @@ import { classifySubmitter } from '../parliament/privacy'
 import type { UpstreamPolicy } from '../upstream/fetch'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
+import { pauseFile } from './pauseFile'
 import { LandSession, SitePacer, documentLink, documentLinkParts, pageForms, postbackDocument, type Postback } from './session'
 
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
 /**
  * Every request to PALLAST, from every session in this process: one a
- * second, and two hours of silence after a 403 (`SitePacer`).
+ * second, and two hours of silence after a 403 (`SitePacer`), which a
+ * restart does not forget (`pauseFile.ts`).
  */
-export const STMK_PACER = new SitePacer(1_000, 2 * 60 * 60 * 1000)
+export const STMK_PACER = new SitePacer(1_000, 2 * 60 * 60 * 1000, 60_000, pauseFile('stmk'))
 
 /** One Landtag period's PALLAST: `key` prefixes its drafts' numbers — none for the current one. */
 export interface StmkPeriod {

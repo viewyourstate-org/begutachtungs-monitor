@@ -14,6 +14,7 @@
  * it as it is.
  */
 import { decodeEntities } from '../parliament/htmlText'
+import type { PauseStore } from './pauseFile'
 import { UpstreamHttpError, sleep, upstreamExchange, type UpstreamPolicy } from '../upstream/fetch'
 
 export interface SessionPage {
@@ -38,6 +39,8 @@ const MAX_HOPS = 6
 export class SitePacer {
   private next = 0
   private blockedUntil = 0
+  /** Whether the stored pause has been read; done on the first turn, not at import. */
+  private recalled = false
 
   constructor(
     private readonly gapMs: number,
@@ -48,20 +51,30 @@ export class SitePacer {
      * queues every reader behind it; past it the request fails at once.
      */
     private readonly maxWaitMs = 60_000,
+    /** Where the pause outlives the process, for a site that blocks (`pauseFile.ts`). */
+    private readonly pauses?: PauseStore,
   ) {}
 
   /** Waits for this request's turn; throws while the site blocks us, or when the queue is full. */
   async turn(): Promise<void> {
     const now = Date.now()
+    if (!this.recalled) {
+      this.recalled = true
+      // A stored pause is never longer than ours: a clock set back must not silence the reader for days.
+      this.blockedUntil = Math.max(this.blockedUntil, Math.min(this.pauses?.load() ?? 0, now + this.pauseMs))
+    }
     if (now < this.blockedUntil) throw new LandSiteBlockedError(this.blockedUntil)
     if (this.next - now > this.maxWaitMs) throw new LandSiteBusyError()
     const at = Math.max(now, this.next)
     this.next = at + this.gapMs
     if (at > now) await sleep(at - now)
+    // A 403 may have arrived while this turn was waiting: the request behind it would be a second one into the block.
+    if (Date.now() < this.blockedUntil) throw new LandSiteBlockedError(this.blockedUntil)
   }
 
   block(): void {
     this.blockedUntil = Date.now() + this.pauseMs
+    this.pauses?.save(this.blockedUntil)
   }
 }
 

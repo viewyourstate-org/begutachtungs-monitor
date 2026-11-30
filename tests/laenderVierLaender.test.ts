@@ -243,6 +243,33 @@ describe('SitePacer', () => {
     await expect(pacer.turn()).rejects.toBeInstanceOf(LandSiteBlockedError)
   })
 
+  it('keeps its pause across a restart, and forgets it once it is over', async () => {
+    let stored = 0
+    const pauses = { load: () => stored, save: (until: number) => { stored = until } }
+    const before = new SitePacer(1, 60_000, 60_000, pauses)
+    await before.turn()
+    before.block()
+    expect(stored).toBeGreaterThan(Date.now() + 50_000)
+    // A new process over the same store.
+    await expect(new SitePacer(1, 60_000, 60_000, pauses).turn()).rejects.toBeInstanceOf(LandSiteBlockedError)
+    stored = Date.now() - 1
+    await expect(new SitePacer(1, 60_000, 60_000, pauses).turn()).resolves.toBeUndefined()
+  })
+
+  it('never trusts a stored pause for longer than its own', async () => {
+    const pauses = { load: () => Date.now() + 1e9, save: () => {} }
+    const err = await new SitePacer(1, 60_000, 60_000, pauses).turn().catch((e: unknown) => e)
+    expect((err as LandSiteBlockedError).until).toBeLessThanOrEqual(Date.now() + 60_000)
+  })
+
+  it('stops a turn that was waiting when the block came', async () => {
+    const pacer = new SitePacer(50, 60_000)
+    await pacer.turn()
+    const waiting = pacer.turn()
+    pacer.block()
+    await expect(waiting).rejects.toBeInstanceOf(LandSiteBlockedError)
+  })
+
   it('refuses a turn at once when the queue is longer than it may wait', async () => {
     const pacer = new SitePacer(1_000, 60_000, 2_500)
     // Turns at 0, 1 and 2 s are booked; a fourth would wait 3 s.
