@@ -11,6 +11,14 @@
  * (`/datenschutz#mail`). What a form would add is a report without a
  * sender's address; that waits for a decision.
  *
+ * DECIDED 30.11.2026 (maintainer): that report is built, as „Feedback zum
+ * Monitor" (`shared/utils/siteFeedback.ts`, `app/utils/siteFeedback.ts`).
+ * It is still no contact form: it has no sender, the server sends no mail,
+ * and nobody answers directly. So the mail stays for everything that wants
+ * an answer, the form itself names this address for it, and on a copy
+ * that has not switched the form on, „Fehler melden" opens the mail as
+ * before.
+ *
  * WHY THE PAGE IS IN THE MAIL. „Paragraph 4 ist falsch zugeordnet" is no use
  * without knowing on which page: the reader is on it and the link knows it,
  * so the link writes it down. The reader sees it before sending and can

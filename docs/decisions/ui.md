@@ -2,7 +2,7 @@
 paths:
   - "app/**/*.vue"
   - "app/assets/**"
-  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact}.ts"
+  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage}.ts"
   - "shared/utils/gaps.ts"
 ---
 
@@ -384,19 +384,55 @@ the reasoning in full stands in that component's header comment.
 - **The monitor asks for a correction where it makes a claim of its own**
   (17.11.2026, `SectionCredits`). „Fehler melden" ends a section's credit
   line exactly when the line names something as the monitor's; a line that
-  only credits publishers gets none. It opens in place, never a bare
-  `mailto:` link, and is a muted item of the line, never the accent box:
-  blue buttons are the doors into lawmaking.
+  only credits publishers gets none. It is a muted item of the line, never
+  the accent box: blue buttons are the doors into lawmaking. Where
+  „Feedback zum Monitor" is on, it opens that form with the page and the
+  claim filled in (30.11.2026); on a copy without it, it opens one sentence
+  in place with the address, never a bare `mailto:` link.
 - **Every page invites people to work with the project, in one line of
   the footer** (maintainer, 17.11.2026; `AppFooter`, `COOPERATION_DE`).
   One line and the address, no link to a longer text and no section: rows
   in the doors' grammar would be read as doors into lawmaking. It names no
   price and promises nothing.
 - **Mail leaves from the reader's program, not from the server**
-  (17.11.2026, `app/utils/contact.ts`): no contact form. Not built until
-  readers are seen to answer the invitations; if built, it sends only to the
-  monitor's own address, never a copy to an address typed in, and does not
-  render where no sending path is configured.
+  (17.11.2026, `app/utils/contact.ts`): the server sends no mail, and
+  whoever wants an answer writes one. „No contact form" stood here until
+  30.11.2026; what was built since is no contact form either (next entry).
+- **A reader can write to the monitor from every page, and nobody answers
+  directly** (30.11.2026, maintainer; `app/components/feedback/`,
+  `shared/utils/siteFeedback.ts`). What a form adds over a mail is a note
+  without a sender, and that is what it is: one text field, no field for a
+  name or an address. The form says before the field that no answer comes
+  and where to write for one, because a reader who expects an answer and
+  gets none was misled. Entries are read once and published only as
+  rewrites, with what became of them (`/feedback`,
+  `docs/decisions/legal.md`). It renders only where a copy switched it on
+  (`runtimeConfig.public.siteFeedback`): an inbox is a promise to read it.
+  The mail address stays beside it, and the footer's line stays.
+- **It is called „Feedback zum Monitor", never „Rückmeldung"**
+  (30.11.2026). On the EU pages „Rückmeldung" is what a reader gives the
+  Commission; a button with that word beside that list would read as a
+  door into lawmaking. The field's label still asks by name („unklar,
+  falsch, schlecht benannt oder fehlt"), for the reason „Feedback" was kept
+  out of the footer's invitation: alone it addresses nobody.
+- **One fixed button, neutral, with words** (30.11.2026, maintainer;
+  `SiteFeedbackButton`). The only element of the site that stays in view.
+  Surface, ink and a hairline, never blue: it is a note to the monitor,
+  not a door. A label and no icon. It is a link to `/feedback`, so it
+  works without JavaScript. It never hides the keyboard focus or a page's
+  last line (WCAG 2.2, 2.4.11), and at low viewport heights (a phone in
+  landscape, 400 % zoom) it stands at the end of the page instead of over
+  it. Not on a failure page, which depends on nothing but itself.
+- **The form opens in the browser's own `<dialog>`** (30.11.2026,
+  `SiteFeedbackDialog`). The one modal of the site: „help opens in place"
+  cannot hold for a button that has no place on the page. `showModal()`
+  keeps the focus inside, closes on Esc and returns the focus, without a
+  script of ours. The focus lands on the heading, not on the field: the
+  notice has to be read first, and on a phone a focused field brings the
+  keyboard over it. The typed text stays in memory while the page is open,
+  so a reader can close the dialog, look and come back; it is never
+  written to the browser's storage (`/datenschutz`: nothing is kept
+  there).
 - **The contact address is configuration**
   (`runtimeConfig.public.contactEmail`, `useContact`), as the site's
   address is: no page writes it out.
@@ -430,3 +466,11 @@ the reasoning in full stands in that component's header comment.
 - **„Geltendes Recht" as a station, Ausschuss and Plenum as two.** The law in
   force is no step of the procedure (it is a fact of the Entwurf, „ändert 2
   Gesetze"); readers ask what Parliament did, not which body did it.
+- **Nuxt UI's modal for the feedback form** (30.11.2026). A scripted focus
+  trap where the browser has one.
+- **A corner panel that leaves the page readable, as a chat widget does**
+  (30.11.2026). Its focus handling would be hand-made, and on a phone it
+  covers the page anyway. The text survives closing instead.
+- **A reply address in the feedback form** (30.11.2026). It contradicts
+  „nobody answers directly", and it would be the one identifying field in
+  the store. The mail address serves whoever wants an answer.

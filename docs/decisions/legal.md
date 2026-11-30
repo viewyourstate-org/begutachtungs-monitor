@@ -4,7 +4,11 @@ paths:
   - "server/utils/zaehlung/**"
   - "scripts/audit/classifier.ts"
   - "server/utils/annex/annexSource.ts"
-  - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe}.vue"
+  - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe,feedback}.vue"
+  - "shared/utils/siteFeedback*.ts"
+  - "server/utils/siteFeedback/**"
+  - "server/api/site-feedback.post.ts"
+  - "scripts/feedback/**"
   - "server/plugins/zaehlung.ts"
   - "server/api/zugriffe.get.ts"
   - "server/api/stellungnahmen/**"
@@ -38,7 +42,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   and linked; until then a step of `/datenlage`, which now says what a
   source publishes and nothing about what the law requires. `/daten`
   (29.11.2026): the header's way to the pages about the data, one line each,
-  and no fact of its own.
+  and no fact of its own. `/feedback` (30.11.2026): what readers wrote to
+  the monitor, as rewrites, and what became of it; what is stored and for
+  how long stands on `/datenschutz#feedback`, and `/feedback` links there.
   `/ueber`: what the monitor is, its limits, how to subscribe and support.
   The others link there instead of repeating it: a fact stated in two
   places drifts apart, as the licences on `/ueber` and in the Impressum
@@ -142,6 +148,41 @@ an entry holds, and the other areas: `docs/decisions.md`.
   left out of every figure: counting starts inside that day, so it is always
   cut short (a rule, not a date, so a copy drops its own). A referring host
   is shown only from five visits, summed over the whole history.
+- **Feedback to the monitor is read once and published only as a rewrite**
+  (30.11.2026, maintainer; `shared/utils/siteFeedback.ts`,
+  `server/utils/siteFeedback/`, `scripts/feedback/`). An entry carries the
+  text, the page's path, what the section called ours and the minute it
+  arrived; never an address of the device, a browser name, a query string
+  or a sender. It lies on the server until someone from the Verein has read
+  it, 45 days at most (`SITE_FEEDBACK_KEEP_DAYS`: longer than a month,
+  because the round is at the end of each month). The reading tool shows
+  it once; a language model on the reader's own machine proposes a rewrite
+  without names, and the reader keeps, changes or drops it, entry by entry.
+  The original is then deleted and written nowhere else, not to a file on
+  the reader's machine either. The rewrite is committed with the code, so
+  it is public and cannot be taken back out of the history: the decision
+  per entry is the only gate, and there is no „accept all". What the
+  server deleted unread is counted, and the next round states the number.
+- **The originals never reach a hosted AI service; the round reads only
+  what is published** (30.11.2026). The reading tool refuses to read the
+  server from inside an AI coding session or without a terminal: the
+  originals would go to the provider and into the session's transcript. At
+  the end of each month an AI service orders the rewrites into concerns
+  and drafts what became of them (`.claude/skills/feedback-round`), and
+  someone from the Verein reads the draft before it is committed.
+  `/datenschutz#feedback` names the service, and „Was nicht passiert"
+  carries the exception to „keine Übermittlung in Drittstaaten": whether a
+  recipient is named is judged from the controller's side at the time of
+  collection, not by what the recipient can identify (CJEU, C-413/23 P,
+  4.9.2025, as its commentaries read it), and the page has to be true on
+  the day a rewrite misses something.
+- **No person is named for it** (maintainer, 30.11.2026): on the pages, in
+  comments and in the procedure it is „jemand aus dem Verein". It stays
+  true whoever reads.
+- **The sentences about feedback on `/datenschutz` and `/ueber` show only
+  where the feature is on** (30.11.2026, `siteFeedback`). A copy without
+  the form takes no entry and must not describe one, and the days on the
+  page are printed from the constant the app deletes by.
 
 ## Measured figures
 
@@ -155,6 +196,19 @@ an entry holds, and the other areas: `docs/decisions.md`.
 
 - **Extending the e.U. rule to GmbH, AG, OG and KG.** It hid 95 strings,
   among them Flughafen Wien AG (§12.14).
+- **Keeping the original feedback texts on the reader's machine**
+  (planned for up to two years, dropped 30.11.2026). One home and one
+  deadline for the original: the server, until it is read.
+- **Sending redacted originals to the AI service** (30.11.2026). Redaction
+  leaves the writer's own sentences minus the names; style and indirect
+  giveaways stay. A rewrite is another person's sentence about the same
+  concern, and it is published anyway, so the service sees nothing that is
+  not public.
+- **A stricter limit per sender for feedback** (30.11.2026). One entry per
+  half hour would keep a sender's address in the limiter's memory for an
+  hour and a half; the bucket forgets it after three minutes, like the
+  others (`RATE_RULES.siteFeedback`). The price: one determined sender can
+  fill a day's cap, and the form then points to the mail address.
 
 ## Open questions
 
