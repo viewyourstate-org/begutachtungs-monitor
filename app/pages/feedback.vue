@@ -17,6 +17,12 @@
  * ships. Today the date the state line is measured against: a month whose
  * round is due and missing is named as such.
  *
+ * TODAY IS WORKED OUT ONCE, on the server, and carried to the browser in
+ * the payload (`useState`, 01.12.2026). Worked out again in the browser,
+ * with the reader's clock, it could name another day around a month's end
+ * or on a device whose clock is wrong: a hydration mismatch, and the line
+ * „Die Auswertung für … steht noch aus" could flip.
+ *
  * OFF unless `siteFeedback` is set: an inbox is a promise to read it, and a
  * copy run by someone else must not inherit one (`nuxt.config.ts`).
  */
@@ -24,11 +30,12 @@ import entriesData from '#shared/data/site-feedback-entries.json'
 import groupsData from '#shared/data/site-feedback-groups.json'
 import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '#shared/utils/siteFeedbackData'
 import { siteFeedbackView } from '#shared/utils/siteFeedbackRounds'
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { todayIso } from '#shared/utils/format'
 import { siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
 import { PUBLISHER } from '~/utils/publisher'
 
-if (!useRuntimeConfig().public.siteFeedback) {
+if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
   throw createError({ statusCode: 404, statusMessage: 'Seite nicht gefunden', fatal: true })
 }
 
@@ -42,7 +49,8 @@ const contact = useContact()
 
 const ENTRIES: SiteFeedbackEntriesFile = entriesData
 const GROUPS: SiteFeedbackGroupsFile = groupsData
-const view = siteFeedbackView(ENTRIES, GROUPS, todayIso())
+const today = useState('site-feedback-today', () => todayIso())
+const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
 </script>
 
 <template>

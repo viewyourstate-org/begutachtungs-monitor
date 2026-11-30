@@ -1,4 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 
 /**
  * „Feedback zum Monitor": whether the dialog is open, what it was opened
@@ -14,7 +15,7 @@ import type { InjectionKey, Ref } from 'vue'
  * A reload ends it, and a sent entry clears it.
  */
 export interface SiteFeedbackContext {
-  /** `runtimeConfig.public.siteFeedback`; off, nothing of the feature renders. */
+  /** `runtimeConfig.public.siteFeedback` as `isSiteFeedbackOn` reads it; off, nothing of the feature renders. */
   enabled: boolean
   isOpen: Readonly<Ref<boolean>>
   /** What the section's credit line called ours, when „Fehler melden" opened it. */
@@ -28,7 +29,7 @@ const SITE_FEEDBACK: InjectionKey<SiteFeedbackContext> = Symbol('siteFeedback')
 
 /** Called once, in the layout. */
 export function provideSiteFeedback(): SiteFeedbackContext {
-  const enabled = useRuntimeConfig().public.siteFeedback === true
+  const enabled = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
   const isOpen = ref(false)
   const claim = ref<string>()
   const draft = ref('')
