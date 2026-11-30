@@ -121,6 +121,14 @@ his uncommitted changes along, which is fine. If git refuses the switch
 because one of his changes would be overwritten, stop and tell him; never
 force the switch.
 
+**The switch, the merge and the push are three commands, never one line.**
+Each has succeeded before the next is run: after the switch,
+`git branch --show-current` says `main`; before the push,
+`git log origin/main..main` lists your commits and no others. On 30.11.2026
+a chained `switch; pull; merge; push` ran on after a refused switch: the
+merge did nothing, and the push sent what `main` held, a commit another
+session had merged minutes before, which nobody had asked to push.
+
 ## 6. Push main
 
 - Never push a branch. `git push origin main` only.
