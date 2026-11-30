@@ -50,8 +50,15 @@
  * `MINISTRIES_SECTION_LIVE`, a switch set by hand. Each ministry is sent its
  * row and has two weeks to report an error before the row is public; why,
  * and what the switch does not hide: `shared/utils/bedingungenSections.ts`.
+ *
+ * UNTIL THEN A MINISTRY SEES ITS OWN ROW (same day): with its key in the
+ * address (`?vorschau=<key>`) the section renders with that one row, the
+ * Vorlagen it shares with other ministries, and a note that says what this
+ * is. The address stands in the mail to the ministry and is linked nowhere.
+ * Read from the route, so the server renders it and a change of the query
+ * alone (the page stays mounted) is followed.
  */
-import { MINISTRIES_SECTION_LIVE } from '#shared/utils/bedingungenSections'
+import { MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewMinistryOf, previewNoteDe } from '#shared/utils/bedingungenSections'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
@@ -196,8 +203,23 @@ const splitStack: StackRow[] = [
 const earlyRows = earlyRowsByMinistry().map((e) => ({ ...e, frist: fristRangeDe(e.fristStart, e.fristEnd) }))
 const accounts: StackRow[] = accountMeters().map((m) => ({ ...m, ...(ACCOUNT_STACK[m.key] ?? { tone: 'mid' }) }))
 const examples = r.accounts.examples.map(accountExampleView)
-const ministries = ministryRowsByShortName()
-const shared = sharedViews()
+/* A ministry's preview of its own row (header). `previewRow` is the record's
+ * row behind the key in the address, if there is one and the section is not
+ * live yet; the two tables and the Vorlagen of several ministries then hold
+ * that ministry alone. The Vorlagen left out name no ministry and stay whole. */
+const route = useRoute()
+const previewRow = computed(() => {
+  const code = previewMinistryOf(route.query[MINISTRY_PREVIEW_PARAM])
+  return code ? r.ministries.rows.find((row) => row.code === code) ?? null : null
+})
+const previewNote = computed(() => (previewRow.value ? previewNoteDe(previewRow.value.name) : null))
+const showMinistries = computed(() => MINISTRIES_SECTION_LIVE || previewRow.value !== null)
+/* Not for a search engine: one ministry's row is not the page (`suche.vue` does the same for a query). */
+useSeoMeta({ robots: () => (previewRow.value ? 'noindex' : undefined) })
+
+const allMinistries = ministryRowsByShortName()
+const ministries = computed(() => (previewRow.value ? allMinistries.filter((m) => m.code === previewRow.value?.code) : allMinistries))
+const shared = computed(() => sharedViews(r, previewRow.value?.name))
 const leftOut = leftOutViews()
 
 /* Each section names who published what it counts; the licence follows
@@ -282,7 +304,7 @@ const vorlageHead = [
   },
 ]
 
-const shareFigures = (m: (typeof ministries)[number]) => [
+const shareFigures = (m: (typeof allMinistries)[number]) => [
   {
     key: 'afterFrist' as const,
     label: MINISTRY_FIGURES_DE.afterFrist,
@@ -505,9 +527,13 @@ const shareFigures = (m: (typeof ministries)[number]) => [
     </DataSection>
 
     <!-- 5. By the body responsible: one row per ministry, by name, never a ranking.
-         Not rendered until the switch is set (`MINISTRIES_SECTION_LIVE`). -->
-    <DataSection v-if="MINISTRIES_SECTION_LIVE" id="ministerien" heading="Nach Ministerium">
+         Not rendered until the switch is set (`MINISTRIES_SECTION_LIVE`),
+         except as a ministry's preview of its own row (`previewRow`). -->
+    <DataSection v-if="showMinistries" id="ministerien" heading="Nach Ministerium">
       <template #reading>
+        <!-- The lead word in semibold and the text's own ink, as a gap
+             sentence's (`GapNote`): weight carries it, no colour and no box. -->
+        <p v-if="previewNote"><span class="font-semibold">{{ previewNote.lead }}</span> {{ previewNote.rest }}</p>
         <p>{{ ministriesIntroDe() }}</p>
       </template>
 
@@ -601,19 +627,22 @@ const shareFigures = (m: (typeof ministries)[number]) => [
            rows of `/genauigkeit`'s „Im Einzelnen". -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
-          <template #summary>{{ notInListDe() }}</template>
-          <p class="mt-2 text-sm font-medium text-ink">{{ sharedHeadDe() }}</p>
-          <p class="mt-0.5 text-sm text-ink-secondary">{{ SHARED_REASON_DE }}</p>
-          <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
-            <div v-for="s in shared" :key="s.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
-              <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
-              <dd class="mt-0.5 sm:mt-0">
-                <span class="block text-ink">{{ s.title }}</span>
-                <span class="block text-ink-secondary">{{ s.classLabel }} ·&nbsp;{{ s.ministries }}</span>
-              </dd>
-            </div>
-          </dl>
-          <p class="mt-4 text-sm font-medium text-ink">{{ leftOutHeadDe() }}</p>
+          <template #summary>{{ notInListDe(r, previewRow?.name) }}</template>
+          <!-- A preview of a ministry without a shared Vorlage has none to list. -->
+          <template v-if="shared.length">
+            <p class="mt-2 text-sm font-medium text-ink">{{ sharedHeadDe(r, previewRow?.name) }}</p>
+            <p class="mt-0.5 text-sm text-ink-secondary">{{ SHARED_REASON_DE }}</p>
+            <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
+              <div v-for="s in shared" :key="s.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
+                <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
+                <dd class="mt-0.5 sm:mt-0">
+                  <span class="block text-ink">{{ s.title }}</span>
+                  <span class="block text-ink-secondary">{{ s.classLabel }} ·&nbsp;{{ s.ministries }}</span>
+                </dd>
+              </div>
+            </dl>
+          </template>
+          <p class="text-sm font-medium text-ink" :class="shared.length ? 'mt-4' : 'mt-2'">{{ leftOutHeadDe() }}</p>
           <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
             <div v-for="l in leftOut" :key="l.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
               <dt class="text-ink">{{ l.citation }}</dt>

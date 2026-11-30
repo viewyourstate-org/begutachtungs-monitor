@@ -1222,15 +1222,25 @@ export function ministryRowView(row: BedingungenMinistryRow, gp: string = BEDING
   }
 }
 
+/**
+ * The Vorlagen of several ministries: all of them, or those one ministry had
+ * a part in. The second is a ministry's preview of its own row
+ * (`bedingungenSections.ts`), which shows no other ministry's Vorlagen;
+ * `ministry` is the record's full name.
+ */
+function sharedOf(r: BedingungenRecord, ministry?: string): BedingungenSharedVorlage[] {
+  return ministry ? r.ministries.shared.filter((s) => s.ministries.includes(ministry)) : r.ministries.shared
+}
+
 /** „Nicht in der Liste: 13 Regierungsvorlagen": the disclosure's label, the shared and the left-out together. */
-export function notInListDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  const n = r.ministries.shared.length + r.ministries.leftOut.length
+export function notInListDe(r: BedingungenRecord = BEDINGUNGEN, ministry?: string): string {
+  const n = sharedOf(r, ministry).length + r.ministries.leftOut.length
   return `Nicht in der Liste: ${countLabelDe(n, 'Regierungsvorlage', 'Regierungsvorlagen')}`
 }
 
 /** „Von mehreren Ministerien: 4". */
-export function sharedHeadDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Von mehreren Ministerien: ${formatNumberDe(r.ministries.shared.length)}`
+export function sharedHeadDe(r: BedingungenRecord = BEDINGUNGEN, ministry?: string): string {
+  return `Von mehreren Ministerien: ${formatNumberDe(sharedOf(r, ministry).length)}`
 }
 
 /**
@@ -1260,9 +1270,9 @@ export function sharedItemView(s: BedingungenSharedVorlage): { citation: string;
   }
 }
 
-/** The Vorlagen of several ministries, by number. */
-export function sharedViews(r: BedingungenRecord = BEDINGUNGEN): ReturnType<typeof sharedItemView>[] {
-  return [...r.ministries.shared].sort((a, b) => a.inr - b.inr).map(sharedItemView)
+/** The Vorlagen of several ministries, by number; with `ministry`, those it had a part in (`sharedOf`). */
+export function sharedViews(r: BedingungenRecord = BEDINGUNGEN, ministry?: string): ReturnType<typeof sharedItemView>[] {
+  return [...sharedOf(r, ministry)].sort((a, b) => a.inr - b.inr).map(sharedItemView)
 }
 
 /** „Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9". */

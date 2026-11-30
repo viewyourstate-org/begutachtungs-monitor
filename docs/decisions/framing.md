@@ -406,6 +406,22 @@ names its remainder; each yardstick was read at its source that day.
   the page's script: the switch decides what a reader of the page sees. The
   nine Vorlagen tabled before the end of the Frist keep their ministry in
   the folded list, as every row of a draft on the site names its sender.
+  **Until then a ministry sees its own row, and only that** (same day,
+  maintainer's decision): `/zahlen?vorschau=<key>#ministerien`, the address
+  in its mail, renders the section with that one row, the Vorlagen it
+  shares with other ministries and a note that says what this is („Vorschau
+  für das …, noch nicht veröffentlicht"). A row is checked more surely in
+  the form it will appear in than from three lines of a mail, and no
+  ministry sees another's row before that one has had its two weeks. The
+  address is linked nowhere and asks search engines to leave it out. The
+  keys stand in the open in `bedingungenSections.ts` and are no secret,
+  since the record beside them holds every row: they keep one ministry's
+  address from becoming another's by changing a word in it. Once the switch
+  is set a key does nothing, and the address a ministry was sent opens the
+  whole section. Rejected: one preview of all rows (each unchecked row
+  before twelve other ministries), readable names as keys („bmf" invites
+  „bmj"), and keys in the server's configuration (one more thing to operate
+  that hides nothing the repository does not show).
 - **By ministry, nothing is recorded here.** `pnpm
   corpus:bedingungen-ministerium -- --gp XXVIII --since 2025-03-03` prints
   the counts „n von N", the Frist in whole weeks and its median, ordered by

@@ -58,7 +58,15 @@ import {
   sharedViews,
   startComparedDe,
 } from '../shared/utils/bedingungen'
-import { MINISTRIES_SECTION_LIVE, alsoByMinistryDe } from '../shared/utils/bedingungenSections'
+import {
+  MINISTRIES_ANNOUNCED_FOR,
+  MINISTRIES_HINTS_UNTIL,
+  MINISTRIES_SECTION_LIVE,
+  MINISTRY_PREVIEW_KEYS,
+  alsoByMinistryDe,
+  previewMinistryOf,
+  previewNoteDe,
+} from '../shared/utils/bedingungenSections'
 import { DATEN_PAGES } from '../shared/utils/daten'
 
 /**
@@ -307,6 +315,58 @@ describe('the section by ministry', () => {
     const zahlen = DATEN_PAGES.find((p) => p.path === '/zahlen')!
     expect(zahlen.answers.includes('je Ministerium')).toBe(MINISTRIES_SECTION_LIVE)
     expect(zahlen.answers.endsWith('Gesetzgebungsperiode.') || zahlen.answers.endsWith('je Ministerium.')).toBe(true)
+  })
+
+  /* A MINISTRY'S PREVIEW OF ITS OWN ROW (30.11.2026): `/zahlen?vorschau=<key>`,
+   * the address in the mail to the ministry. The keys are no secret (the
+   * rows stand in the record); they keep one ministry's address from being
+   * another's by changing a word. */
+  it('gives every ministry of the record one key, and none that its name gives away', () => {
+    const codes = r.ministries.rows.map((row) => row.code).sort()
+    expect(Object.values(MINISTRY_PREVIEW_KEYS).sort()).toEqual(codes)
+    const keys = Object.keys(MINISTRY_PREVIEW_KEYS)
+    expect(keys).toHaveLength(codes.length)
+    for (const key of keys) {
+      expect(key).toMatch(/^[a-z0-9]{8}$/)
+      expect(codes.map((code) => code.toLowerCase())).not.toContain(key)
+    }
+  })
+
+  it('reads a key only while the section is held back, and nothing else as a key', () => {
+    expect(previewMinistryOf('7q87h9kd', false)).toBe('BMF')
+    // Live, the address a ministry was sent opens the whole section.
+    expect(previewMinistryOf('7q87h9kd', true)).toBeNull()
+    for (const value of ['bmf', 'BMF', '', 'constructor', 'toString', ['7q87h9kd'], undefined, null, 1]) {
+      expect(previewMinistryOf(value, false)).toBeNull()
+    }
+  })
+
+  it('says above a preview whose row it is, and the two days the mail names', () => {
+    expect(previewNoteDe('Bundesministerium für Finanzen')).toEqual({
+      lead: 'Vorschau',
+      rest: 'für das Bundesministerium für Finanzen, noch nicht veröffentlicht. Ab 16.12.2026 stehen hier alle Ministerien, nach dem Namen geordnet. Fehler bitte bis 14.12.2026 melden.',
+    })
+    // „für das …" holds for every name of the record.
+    for (const row of r.ministries.rows) expect(row.name).toMatch(/^(Bundesministerium für |Bundeskanzleramt$|Büro der )/)
+    expect(MINISTRIES_HINTS_UNTIL < MINISTRIES_ANNOUNCED_FOR).toBe(true)
+  })
+
+  it('shows a ministry, of the Vorlagen of several ministries, only those it had a part in', () => {
+    // The filter matches on the record's full names: every name a shared Vorlage carries is a row's.
+    const names = new Set(r.ministries.rows.map((row) => row.name))
+    for (const s of r.ministries.shared) for (const m of s.ministries) expect(names.has(m)).toBe(true)
+
+    const bmf = 'Bundesministerium für Finanzen'
+    expect(sharedViews(r, bmf).map((v) => v.citation)).toEqual(['69 und Zu 69 d.B.', '129 d.B.', '473 d.B.'])
+    expect(sharedHeadDe(r, bmf)).toBe('Von mehreren Ministerien: 3')
+    // The Vorlagen left out name no ministry and stay whole: 3 and 9.
+    expect(notInListDe(r, bmf)).toBe('Nicht in der Liste: 12 Regierungsvorlagen')
+
+    const bmfwf = 'Bundesministerium für Frauen, Wissenschaft und Forschung'
+    expect(sharedViews(r, bmfwf)).toEqual([])
+    expect(notInListDe(r, bmfwf)).toBe('Nicht in der Liste: 9 Regierungsvorlagen')
+    // Without a ministry, all of them, as the section shows once it is live.
+    expect(sharedViews(r)).toHaveLength(4)
   })
 })
 
