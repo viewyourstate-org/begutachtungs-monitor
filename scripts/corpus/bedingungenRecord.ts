@@ -174,6 +174,12 @@ function median(days: readonly number[], what: string): number {
   const mid = Math.floor(sorted.length / 2)
   return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
 }
+/* How many drafts per length in days: the histogram of `/zahlen` bins it into weeks. */
+function countByDay(days: readonly number[]): Record<string, number> {
+  const counts: Record<string, number> = {}
+  for (const n of days) counts[n] = (counts[n] ?? 0) + 1
+  return counts
+}
 const daysOf = (rows: readonly DraftRow[]) => rows.filter(knownFrist).map((d) => d.fristDays)
 const daysByArrivalOf = (rows: readonly DraftRow[]) =>
   rows.flatMap((d) => (d.fristDaysByArrival !== '' && d.fristDaysByArrival >= 1 ? [d.fristDaysByArrival] : []))
@@ -333,6 +339,7 @@ const record: BedingungenRecord = {
   frist: {
     drafts: drafts.length,
     weeks: weeksOf(drafts, `GP ${gp}`),
+    byDay: countByDay(known),
     medianDays,
     minDays: known[0]!,
     maxDays: known[known.length - 1]!,

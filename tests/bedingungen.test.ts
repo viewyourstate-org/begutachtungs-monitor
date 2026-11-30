@@ -31,6 +31,7 @@ import {
   entschliessungLeadDe,
   examplesSummaryDe,
   fristChart,
+  fristExactDe,
   fristStartDe,
   fristWeekMeters,
   fristWholeDe,
@@ -77,6 +78,23 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
     expect({ drafts, weeks, medianDays, minDays, maxDays, unknown }).toEqual({ drafts: 165, weeks: [7, 26, 28, 8, 36, 17, 43], medianDays: 28, minDays: 3, maxDays: 62, unknown: 0 })
     expect(sum(r.frist.weeks)).toBe(r.frist.drafts - r.frist.unknown)
     expect(r.frist.weeks[6]).toBe(43)
+  })
+
+  it('counts the Frist by day, the same drafts as the week bins', () => {
+    const { byDay, weeks, medianDays, minDays, maxDays, drafts, unknown } = r.frist
+    const days = Object.entries(byDay).flatMap(([d, n]) => Array.from({ length: n }, () => Number(d))).sort((a, b) => a - b)
+    expect(days).toHaveLength(drafts - unknown)
+    expect([days[0], days.at(-1), days[Math.floor(days.length / 2)]]).toEqual([minDays, maxDays, medianDays])
+    expect(weeks).toEqual(weeks.map((_, i) => days.filter((d) => Math.min(6, Math.floor(d / 7)) === i).length))
+  })
+
+  it('says the two lengths that hold the most drafts, exactly four and exactly six weeks', () => {
+    const top = Object.entries(r.frist.byDay).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([d]) => Number(d))
+    expect(top.sort((a, b) => a - b)).toEqual([28, 42])
+    expect(fristExactDe()).toBe('Genau vier Wochen hatten 28 Entwürfe, genau sechs Wochen 30.')
+    const one = structuredClone(r)
+    one.frist.byDay['28'] = 1
+    expect(fristExactDe(one)).toBe('Genau vier Wochen hatte 1 Entwurf, genau sechs Wochen 30.')
   })
 
   it('says where each start came from', () => {
@@ -290,25 +308,28 @@ describe('bedingungen page sentences', () => {
   })
 
   it('draws the Frist as columns with both sides of the Regelfall named, the median on the axis and the spread at its ends', () => {
-    expect(fristWholeDe()).toBe('165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen')
+    expect(fristWholeDe()).toBe('165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in Wochen')
     const c = fristChart()
     expect(c.under).toEqual({ label: 'unter sechs Wochen', count: '122', figure: '74\u00a0%', part: 122 })
     expect(c.regelfall).toEqual({ label: 'Regelfall: 6 Wochen und mehr', count: '43', figure: '26\u00a0%', part: 43 })
-    expect([c.shortest, c.longest, c.max]).toEqual(['kürzeste Frist 3 Tage', 'längste 62 Tage', 43])
-    expect(c.columns.map((x) => [x.tick, x.count])).toEqual([['<\u00a01', '7'], ['<\u00a02', '26'], ['<\u00a03', '28'], ['<\u00a04', '8'], ['<\u00a05', '36'], ['<\u00a06', '17'], ['≥\u00a06', '43']])
-    // 28 days stand at the start of the fifth column, „4 bis unter 5"; six weeks or more at the start of the last.
-    expect(c.median.at).toBeCloseTo((100 * 4) / 7)
+    expect([c.shortest, c.longest]).toEqual(['kürzeste Frist 3 Tage', 'längste 62 Tage'])
+    expect(c.columns.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '37', '2', '4'])
+    expect(c.edges).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
+    expect(sum(c.columns.slice(6).map((x) => x.part))).toBe(c.regelfall.part)
+    // 28 days stand on the edge „4"; the weeks run to the longest Frist, 62 days.
+    expect(c.median.at).toBeCloseTo((100 * 4) / 9)
     const long = clone()
     long.frist.medianDays = 50
-    expect(fristChart(long).median.at).toBeCloseTo((100 * 6) / 7)
+    expect(fristChart(long).median.at).toBeCloseTo((100 * 50) / 63)
   })
 
-  it('marks the Regelfall in the last week row\'s words, every row of the 165', () => {
+  it('marks the Regelfall in the words of its weeks, every row of the 165', () => {
     const rows = fristWeekMeters()
-    expect(rows.map((x) => x.figure)).toEqual(['4', '16', '17', '5', '22', '10', '26'].map((p) => `${p}\u00a0%`))
-    expect(rows.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '43'])
-    expect(rows.at(-1)).toMatchObject({ label: '6 Wochen und mehr (Regelfall)', part: 43, whole: 165 })
-    expect(rows.filter((x) => x.label.includes('Regelfall'))).toHaveLength(1)
+    expect(rows.map((x) => x.figure)).toEqual(['4', '16', '17', '5', '22', '10', '23', '1', '2'].map((p) => `${p}\u00a0%`))
+    expect(rows.map((x) => x.count)).toEqual(['7', '26', '28', '8', '36', '17', '37', '2', '4'])
+    expect(rows.at(-1)).toMatchObject({ label: '8 bis unter 9 Wochen (Regelfall)', part: 4, whole: 165 })
+    expect(rows.slice(0, 6).map((x) => x.label)).toEqual(FRIST_WEEKS_DE.slice(0, 6))
+    expect(rows.filter((x) => x.label.includes('Regelfall'))).toHaveLength(3)
   })
 
   it('rounds the percentages of each list by largest remainder, so they add up to 100, with the edges said', () => {
@@ -487,7 +508,7 @@ describe('bedingungen page sentences', () => {
     const row = (code: string) => ministryRowView(source(code))
     const sign = `${String.fromCharCode(0xa0)}%`
     const weekLabels = [...FRIST_WEEKS_DE.slice(0, -1), `${FRIST_WEEKS_DE.at(-1)} (Regelfall)`]
-    const weeks = (counts: number[], whole: number) => counts.map((n, i) => ({ label: weekLabels[i], tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part: n, whole, count: String(n) }))
+    const weeks = (counts: number[], whole: number) => counts.map((n, i) => ({ label: weekLabels[i], tick: FRIST_WEEKS_SHORT_DE[i]!, part: n, whole, count: String(n) }))
 
     it('Soziales: the median at half the Regelfall, two shares, seven classes', () => {
       expect(row('BMASGPK')).toMatchObject({

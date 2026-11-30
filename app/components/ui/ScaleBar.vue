@@ -19,7 +19,7 @@ export interface ScaleMark {
   /**
    * A comparison figure from the data (a median, a share of Vorlagen within
    * a window): `/zahlen`'s dashed rule through the track, its label in ink
-   * (`ColumnChart`'s marker). Not a tick: no body set it.
+   * (`HistogramChart`'s marker). Not a tick: no body set it.
    */
   rule?: 'dashed'
 }

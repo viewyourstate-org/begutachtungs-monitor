@@ -244,12 +244,22 @@ the reasoning in full stands in that component's header comment.
   pill (`/genauigkeit`). A part of a class (the reasons a § is not
   written out whole) is a legend row without a swatch, indented under its
   class, and has no segment of its own.
+- **A distribution of a length is a histogram** (30.11.2026, maintainer;
+  `HistogramChart`, the Frist on `/zahlen`): columns touch, 2 px of the page
+  between them, the axis values stand at the columns' edges, and no class is
+  open, so every column is one step wide and a rule (the median) has a place
+  on the axis. Rejected: separate columns with „< 5" under each (read as a
+  running total, and the rule stood in a gap), the same with „4–5" (no axis
+  still), and a column per day (62 counts cannot be printed, and every
+  figure is text). The ministries' small columns (`MeterColumns`) touch too,
+  with the week under the middle and an open last class: seven columns are
+  what a row on a phone holds.
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer, 29.11.2026: „our rules should be
   defined by the components itself"). The shades, the row and column
   types and the column grid stand in `app/utils/chart.ts`; the charts in
   `app/components/chart/` (`StackChart` = `StackBar` + `StackLegend`,
-  `ColumnChart`, `MeterBar`, `MeterColumns`, `StackSwatch`, `ChartFigure`);
+  `HistogramChart`, `MeterBar`, `MeterColumns`, `StackSwatch`, `ChartFigure`);
   the section and its boxes in `app/components/data/`. A chapter of
   figures is a `DataSection`, in one order: heading, what a term means,
   the yardstick (`YardstickFrame`), how to read the figure, the figures

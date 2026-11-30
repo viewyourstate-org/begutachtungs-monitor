@@ -101,9 +101,10 @@ and copy everywhere. What an entry holds, and the other areas:
   Regelfall the last one (28.11.2026): a class „under three weeks" would be
   a threshold of our own. In a row the seven classes are small upright bars
   with their counts, always in sight, because the row is one link and can
-  hold nothing to open; the head names each class once by its upper bound
-  („<2"; 29.11.2026, maintainer's decision), in signs because seven words do
-  not fit, with the class in words („1 bis unter 2 Wochen") as its spoken
+  hold nothing to open; the head names each class once by the whole
+  weeks reached („1", „6+"; 30.11.2026, maintainer's decision; the upper
+  bound „<2" until then read as a running total), in figures because seven
+  words do not fit, with the class in words („1 bis unter 2 Wochen") as its spoken
   text. One measure stands beside the shares (28.11.2026, maintainer's
   decision): the median of the ministry's Fristen, next to the number of
   drafts it is the median of, in weeks with one decimal, the unit of the
@@ -441,10 +442,12 @@ names its remainder; each yardstick was read at its source that day.
   addresses, on `/zahlen` and in a draft's „Maßstab" fold alike. Where the
   basis is circulars and no single text (the Begutachtung itself), the
   frame holds our sentence unquoted and links „Rechtslage". The Frist's
-  column chart splits its tones at the Regelfall, the columns under six
-  weeks light grey and the Regelfall in ink (29.11.2026, maintainer,
-  `ColumnChart`): the tones carry the yardstick's own split, and grey
-  is no colour of alarm. The two sides stand under the chart as legend rows
+  histogram splits its tones at the Regelfall, the columns under six
+  weeks light grey and the weeks of the Regelfall in ink (29.11.2026,
+  maintainer, `HistogramChart`): the tones carry the yardstick's own split,
+  and grey is no colour of alarm. A line under it says how many drafts had
+  exactly four and exactly six weeks (30.11.2026), since ministries set
+  round lengths and a column hides it; it counts and judges nothing. The two sides stand under the chart as legend rows
   in the stacked bars' style (swatch, words, count, share), in place of the
   bracket that named them until then. Rejected the same day: three zones
   with the median as a boundary, whose strongest step fell on our own

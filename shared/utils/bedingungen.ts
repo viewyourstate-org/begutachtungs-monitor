@@ -145,6 +145,8 @@ export interface BedingungenRecord {
     drafts: number
     /** The seven week bins of `FRIST_WEEKS_DE`. */
     weeks: number[]
+    /** Drafts per length of the Frist in days, the known ones: what the histogram bins into weeks. */
+    byDay: Record<string, number>
     medianDays: number
     minDays: number
     maxDays: number
@@ -498,24 +500,45 @@ export function lawRouteMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
 
 const REGELFALL = FRIST_WEEKS_DE.length - 1
 
-/** „165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in ganzen Wochen": the whole above the rows. „Ministerialentwürfe", since a section is quoted on its own (29.11.2026): „Entwürfe" took in the Verordnungsentwürfe, and „Gesetzesentwürfe" the few that stand in the RIS alone. */
+/** „165 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode, nach der Frist in Wochen": the whole above the rows. „Ministerialentwürfe", since a section is quoted on its own (29.11.2026): „Entwürfe" took in the Verordnungsentwürfe, and „Gesetzesentwürfe" the few that stand in the RIS alone. */
 export function fristWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `${countLabelDe(r.frist.drafts, 'Ministerialentwurf', 'Ministerialentwürfe')} der ${periodDe(r)}, nach der Frist in ganzen Wochen`
+  return `${countLabelDe(r.frist.drafts, 'Ministerialentwurf', 'Ministerialentwürfe')} der ${periodDe(r)}, nach der Frist in Wochen`
+}
+
+/** A whole week as a class in words: „unter 1 Woche", „4 bis unter 5 Wochen". */
+function weekClassDe(week: number): string {
+  return week === 0 ? 'unter 1 Woche' : `${week} bis unter ${week + 1} Wochen`
 }
 
 /**
- * The weeks as rows, each as a percentage of the 165 with its count before
- * it. The last row is the Regelfall, said
- * in its label („6 Wochen und mehr (Regelfall)"), never in a colour.
+ * The weeks of the histogram as rows, each as a percentage of the 165 with
+ * its count before it: every week one class up to the longest Frist, none
+ * of them open, so all have one width (30.11.2026). The weeks of the
+ * Regelfall say so in their words, never in a colour alone.
  */
 export function fristWeekMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
+  const weeks = Array.from({ length: Math.max(REGELFALL, Math.floor(r.frist.maxDays / 7)) + 1 }, () => 0)
+  for (const [days, n] of Object.entries(r.frist.byDay)) weeks[Math.floor(Number(days) / 7)]! += n
   return meterRows(
-    FRIST_WEEKS_DE.map((label, i) => ({ key: `w${i}`, label: i === REGELFALL ? `${label} (Regelfall)` : label, part: r.frist.weeks[i] ?? 0 })),
+    weeks.map((part, i) => ({ key: `w${i}`, label: i >= REGELFALL ? `${weekClassDe(i)} (Regelfall)` : weekClassDe(i), part })),
     r.frist.drafts,
   )
 }
 
-/** One side of the Regelfall, as the line above the columns names it. */
+/**
+ * „Genau vier Wochen hatten 28 Entwürfe, genau sechs Wochen 30.": what a
+ * week's column hides (30.11.2026). Ministries set round lengths, so the
+ * column „4 bis unter 5" is mostly exactly four weeks. The two lengths that
+ * hold the most drafts (a test says when that stops being so); the second
+ * is the Regelfall's.
+ */
+export function fristExactDe(r: BedingungenRecord = BEDINGUNGEN): string {
+  const four = r.frist.byDay[4 * 7] ?? 0
+  const six = r.frist.byDay[REGELFALL * 7] ?? 0
+  return `Genau vier Wochen ${four === 1 ? 'hatte' : 'hatten'} ${countLabelDe(four, 'Entwurf', 'Entwürfe')}, genau sechs Wochen ${formatNumberDe(six)}.`
+}
+
+/** One side of the Regelfall, as the legend under the histogram names it. */
 export interface FristSide {
   label: string
   /** „122"; absent for an empty whole. */
@@ -526,29 +549,23 @@ export interface FristSide {
 }
 
 /**
- * The Frist as one column chart (29.11.2026, maintainer; until then seven
- * lying bars and a line of figures under them). The weeks are ordered, so
- * they are a distribution, drawn as the ministries' rows draw it
- * (`MeterColumns`), here large and scaled to the tallest column. Every
- * figure of the old line now stands where it belongs in the chart:
+ * The Frist as a histogram (30.11.2026, maintainer; a column chart of seven
+ * classes, the last one open, for a day before). A length is continuous, so
+ * the columns touch, the weeks stand at their edges and every column is one
+ * week wide: the median and the Regelfall have a place on the axis.
  *
- *  - the two sides of the Regelfall on ONE line above the columns, each
- *    over a bracket of its columns, in the grammar of the Vorlage split
- *    (`earlySplit`): label, count, percentage, so „122 von 165" can be
- *    quoted off the chart;
- *  - the median as a rule at its place on the axis of weeks: a column
- *    spans its week, so 28 days stand at the start of „4 bis unter 5";
- *    a median of six weeks or more stands at the start of the open last
- *    column, which has no width in days;
+ *  - the two sides of the Regelfall as legend rows under it: label, count,
+ *    percentage, so „122 von 165" can be quoted off the chart;
+ *  - the median as a rule at its place on the axis of weeks;
  *  - the shortest and the longest Frist at the two ends of the axis.
  *
  * The percentages of the columns and of the two sides each add up to 100
  * (largest remainder, as the meters).
  */
 export function fristChart(r: BedingungenRecord = BEDINGUNGEN): {
-  columns: { label: string; tick: string; part: number; count: string; figure: string }[]
-  /** The tallest column, the chart's full height. */
-  max: number
+  columns: { label: string; part: number; count: string; figure: string }[]
+  /** The weeks at the columns' edges: „0" to the end of the last column, one more than columns. */
+  edges: string[]
   under: FristSide
   regelfall: FristSide
   median: { text: string; /** Its place on the axis, 0 to 100, in percent of the chart's width. */ at: number }
@@ -556,9 +573,8 @@ export function fristChart(r: BedingungenRecord = BEDINGUNGEN): {
   longest: string
 } {
   const f = r.frist
-  const columns = fristWeekMeters(r).map((m, i) => ({
+  const columns = fristWeekMeters(r).map((m) => ({
     label: m.label,
-    tick: FRIST_WEEKS_SHORT_DE[i]!,
     part: m.part,
     count: formatNumberDe(m.part),
     figure: m.figure,
@@ -575,10 +591,10 @@ export function fristChart(r: BedingungenRecord = BEDINGUNGEN): {
   const side = ({ label, count, figure, part }: MeterRow): FristSide => ({ label, figure, part, ...(count ? { count } : {}) })
   return {
     columns,
-    max: Math.max(0, ...f.weeks),
+    edges: Array.from({ length: columns.length + 1 }, (_, week) => formatNumberDe(week)),
     under: side(under),
     regelfall: side(regelfall),
-    median: { text: `Median ${medianWeeksDaysDe(f.medianDays)}`, at: (100 * Math.min(f.medianDays / 7, REGELFALL)) / FRIST_WEEKS_DE.length },
+    median: { text: `Median ${medianWeeksDaysDe(f.medianDays)}`, at: (100 * f.medianDays) / (7 * columns.length) },
     shortest: `kürzeste Frist ${countLabelDe(f.minDays, 'Tag', 'Tage')}`,
     longest: `längste ${countLabelDe(f.maxDays, 'Tag', 'Tage')}`,
   }
@@ -1095,7 +1111,7 @@ export const MINISTRY_HEAD_DE = {
     heading: 'Frist',
     lead: 'Wie lange jedes Ministerium Zeit für Stellungnahmen gegeben hat. Beim Median ist der volle Balken der Regelfall von sechs Wochen.',
     name: 'Ministerium',
-    weeks: 'Frist nach Wochen',
+    weeks: 'Frist in ganzen Wochen',
     median: 'Median der Frist',
   },
   vorlage: {
@@ -1133,16 +1149,15 @@ function ministryShare(part: number, whole: number): MinistryShare | null {
 }
 
 /**
- * The ticks of the seven week classes, short: each names the upper bound of
- * its class, so a Frist of 12 days is found without a note („< 2"). In
- * signs because the words do not fit under seven small upright bars of a
- * ministry's row (`MeterColumns`, 29.11.2026; in the ministries' table
- * before it, „unter 2" in seven heads pushed the last column out of the
- * frame). The ticks are for the eye; the class in full („1 bis unter 2
- * Wochen", `FRIST_WEEKS_DE`) is what a screen reader is given. A no-break
- * space keeps sign and number together.
+ * The ticks of the seven week classes, short: the whole weeks the Frist
+ * reached, so a Frist of 12 days stands at „1" (30.11.2026, maintainer; the
+ * upper bounds „< 2" until then, which read as running totals: „< 2" over
+ * 26, where 33 drafts had under two weeks). The head names the unit
+ * („Frist in ganzen Wochen"). For the eye, under seven small upright bars
+ * (`MeterColumns`) the words do not fit; the class in full („1 bis unter 2
+ * Wochen", `FRIST_WEEKS_DE`) is what a screen reader is given.
  */
-export const FRIST_WEEKS_SHORT_DE = ['<\u00A01', '<\u00A02', '<\u00A03', '<\u00A04', '<\u00A05', '<\u00A06', '≥\u00A06'] as const
+export const FRIST_WEEKS_SHORT_DE = ['0', '1', '2', '3', '4', '5', '6+'] as const
 
 /**
  * The ministries' rows in the order of their DISPLAYED names
@@ -1195,9 +1210,7 @@ export function ministryRowView(row: BedingungenMinistryRow, gp: string = BEDING
     nothing: row.nothing,
     weeks: FRIST_WEEKS_DE.map((label, i) => {
       const part = row.weeks[i] ?? 0
-      // The tick without its inner space („<2"): seven of them stand in the
-      // width of seven small bars, and with the space they ran together.
-      return { label: i === REGELFALL ? `${label} (Regelfall)` : label, tick: FRIST_WEEKS_SHORT_DE[i]!.replace(/\s/g, ''), part, whole: row.drafts, count: formatNumberDe(part) }
+      return { label: i === REGELFALL ? `${label} (Regelfall)` : label, tick: FRIST_WEEKS_SHORT_DE[i]!, part, whole: row.drafts, count: formatNumberDe(part) }
     }),
   }
 }

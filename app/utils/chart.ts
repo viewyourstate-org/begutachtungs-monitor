@@ -18,6 +18,7 @@
  * `ink-secondary` 8.18, `#8a8981` 3.19:1 (3.51 on white), computed; the
  * outlines are 2 px of `ink-secondary`. Pure module.
  */
+import { FULL_FRIST_DAYS } from '~/utils/deadlines'
 import type { TermKey } from '~/utils/terms'
 
 export type StackTone = 'ink' | 'dark' | 'mid' | 'hollow' | 'dotted' | 'dashed'
@@ -64,12 +65,10 @@ export interface StackRow {
   apart?: boolean
 }
 
-/** One upright bar of a column chart: a class of a distribution. */
+/** One upright bar: a class of a distribution (`HistogramChart`, `MeterColumns`). */
 export interface ChartColumn {
   /** The class in words, for a screen reader: „4 bis unter 5 Wochen". */
   label: string
-  /** The class for the eye, under the column: „< 5". */
-  tick: string
   part: number
   /** The count over the column: „36". */
   count: string
@@ -89,10 +88,11 @@ export function columnsStyle(n: number): { gridTemplateColumns: string } {
 
 /**
  * The Frist's columns split at the Regelfall (29.11.2026, maintainer): the
- * last week class, six weeks and more, in ink, every class under it light
- * grey — the yardstick's own split, and grey no colour of alarm. One rule
- * for `/zahlen` and a draft's chart (`DraftFristChart`).
+ * weeks from six on in ink, every week under it light grey — the
+ * yardstick's own split, and grey no colour of alarm. One rule for the
+ * histogram and the ministries' small columns on `/zahlen`. `week` is the
+ * whole weeks at the column's start, so an open last class splits alike.
  */
-export function regelfallTone(i: number, n: number): StackTone {
-  return i === n - 1 ? 'ink' : 'mid'
+export function regelfallTone(week: number): StackTone {
+  return week * 7 >= FULL_FRIST_DAYS ? 'ink' : 'mid'
 }

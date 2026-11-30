@@ -4,7 +4,7 @@
  * ministry's drafts by the week class of their Frist on `/zahlen`
  * (29.11.2026). The row is a link, so the distribution stands in it rather
  * than behind a disclosure, which a link may not hold; seven columns fit
- * where seven lying bars would not. `ColumnChart` is the same picture at a
+ * where seven lying bars would not. `HistogramChart` draws the period's at a
  * section's size.
  *
  * ONE SCALE FOR EVERY ROW: a bar is its share of the whole, 100 % at the
@@ -13,13 +13,16 @@
  * where it has none): the Regelfall in ink and the rest in the light grey,
  * split as the Frist's chart above the table (29.11.2026, maintainer). A
  * part of 0 has no bar; a part above 0 gets at least 2 px, so a single
- * draft never vanishes. Square columns, as `ColumnChart`.
+ * draft never vanishes. Square columns that touch, 2 px of the ground
+ * between two, as `HistogramChart` (30.11.2026, maintainer; narrow bars on
+ * a broken baseline until then, which drew one distribution in two ways).
+ * The class stays under the middle, not at the edges: the last one is open.
  *
  * Under each bar its count as text (a 0 in the muted ink); the bars are
  * hidden from screen readers, and each column gives them its class in words
- * („1 bis unter 2 Wochen: 7"). The ticks („< 2") are for the eye, once in
+ * („1 bis unter 2 Wochen: 7"). The ticks („1") are for the eye, once in
  * the head row above, which lines up with these columns through
- * `columnsStyle` and the same gap (`gap-x-0.5`). Spans and no list: the
+ * `columnsStyle`, both without a gap. Spans and no list: the
  * columns stand inside a link, whose text a screen reader reads in one go.
  */
 import { STACK_TONE, columnsStyle, type ChartColumn } from '~/utils/chart'
@@ -38,10 +41,10 @@ const heights = computed(() =>
 </script>
 
 <template>
-  <span class="grid gap-x-0.5" :style="columnsStyle(columns.length)">
+  <span class="grid" :style="columnsStyle(columns.length)">
     <span v-for="(c, i) in columns" :key="c.label" class="flex flex-col items-center">
-      <span class="flex h-9 w-full items-end justify-center border-b border-hairline" aria-hidden="true">
-        <span v-if="c.part > 0" class="box-border w-3.5" :class="STACK_TONE[c.tone ?? 'ink']" :style="{ height: heights[i] }" />
+      <span class="flex h-9 w-full items-end border-b px-px border-hairline" aria-hidden="true">
+        <span v-if="c.part > 0" class="box-border w-full" :class="STACK_TONE[c.tone ?? 'ink']" :style="{ height: heights[i] }" />
       </span>
       <span class="mt-0.5 text-xs tabular-nums" :class="c.part === 0 ? 'text-ink-muted' : 'text-ink'"><span class="sr-only">{{ c.label }}: </span>{{ c.count }}<span class="sr-only">;</span></span>
     </span>

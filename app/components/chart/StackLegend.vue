@@ -4,7 +4,7 @@
  * ink and the share last, so the shares line up on the right edge and
  * scan; the counts stay printed (29.11.2026, out of `MeterStack`). Under a
  * stacked bar (`StackChart`) and under a column chart whose columns carry
- * the same tones (`ColumnChart`).
+ * the same tones (`HistogramChart`).
  *
  * Every figure is text, never a hover; the swatch is hidden from screen
  * readers, so each row says its class in words. A class of 0 keeps its row

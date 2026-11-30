@@ -82,6 +82,7 @@ import {
   passagesNoteDe,
   readAndCheckedDe,
   fristChart,
+  fristExactDe,
   fristStartDe,
   fristWholeDe,
   lawRouteMeters,
@@ -165,13 +166,13 @@ const lawStack: StackRow[] = lawRouteMeters().map((m) => ({ ...m, ...LAW_STACK[m
  * ministries' small columns take the same split (`weekColumns`).
  */
 const frist = fristChart()
-const fristColumns: ChartColumn[] = frist.columns.map((c, i, all) => ({ ...c, tone: regelfallTone(i, all.length) }))
+const fristColumns: ChartColumn[] = frist.columns.map((c, week) => ({ ...c, tone: regelfallTone(week) }))
 const fristSides: StackRow[] = [
   { key: 'under', ...frist.under, tone: 'mid' },
   { key: 'regelfall', ...frist.regelfall, tone: 'ink' },
 ]
 const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[] =>
-  weeks.map((w, i) => ({ ...w, tone: regelfallTone(i, weeks.length) }))
+  weeks.map((w, week) => ({ ...w, tone: regelfallTone(week) }))
 const earlyWhole = earlyWholeDe()
 /* The Frist as a span, as a draft's page writes it, so a reader sees whether the Vorlage came before it began, on its first day or while it ran. */
 const split = earlySplit()
@@ -343,12 +344,15 @@ const shareFigures = (m: (typeof ministries)[number]) => [
     <!-- 2. Against § 9 Abs. 3 WFA-Grundsatz-Verordnung, the yardstick first. -->
     <DataSection id="frist" heading="Wie lang war die Frist?" :yardstick="BEDINGUNGEN_MASSSTAB.frist">
       <ChartFigure :caption="fristWholeDe()">
-        <ColumnChart
+        <HistogramChart
           :columns="fristColumns"
+          :edges="frist.edges"
+          unit="Wochen"
           :marker="{ at: frist.median.at, text: frist.median.text }"
           :range="{ start: frist.shortest, end: frist.longest }"
           :legend="fristSides"
         />
+        <p class="mt-4 text-sm text-ink-secondary">{{ fristExactDe() }}</p>
       </ChartFigure>
       <template #credits>
         <SectionCredits :as-of="formatDateDe(r.countedOn)" :sources="SOURCES_FRIST" :marked="false" own="Zählung">
@@ -517,7 +521,7 @@ const shareFigures = (m: (typeof ministries)[number]) => [
           <span class="hidden lg:block">{{ MINISTRY_HEAD_DE.frist.name }}</span>
           <span class="flex flex-col">
             {{ MINISTRY_HEAD_DE.frist.weeks }}
-            <span class="mt-auto grid gap-x-0.5 pt-1 text-center text-xs font-normal text-ink-muted" :style="columnsStyle(ministries[0]?.weeks.length ?? 0)">
+            <span class="mt-auto grid pt-1 text-center text-xs font-normal text-ink-muted" :style="columnsStyle(ministries[0]?.weeks.length ?? 0)">
               <span v-for="w in ministries[0]?.weeks" :key="w.tick">{{ w.tick }}</span>
             </span>
           </span>
