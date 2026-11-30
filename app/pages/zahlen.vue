@@ -45,7 +45,13 @@
  * sorting control. The table of the nine early Vorlagen is a table from
  * `md` and a stacked list below, one of the two `display: none` at any
  * width, so a screen reader meets one.
+ *
+ * THE SECTION BY MINISTRY IS HELD BACK (30.11.2026, maintainer's decision):
+ * `MINISTRIES_SECTION_LIVE`, a switch set by hand. Each ministry is sent its
+ * row and has two weeks to report an error before the row is public; why,
+ * and what the switch does not hide: `shared/utils/bedingungenSections.ts`.
  */
+import { MINISTRIES_SECTION_LIVE } from '#shared/utils/bedingungenSections'
 import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
@@ -497,8 +503,9 @@ const shareFigures = (m: (typeof ministries)[number]) => [
       </template>
     </DataSection>
 
-    <!-- 5. By the body responsible: one row per ministry, by name, never a ranking. -->
-    <DataSection id="ministerien" heading="Nach Ministerium">
+    <!-- 5. By the body responsible: one row per ministry, by name, never a ranking.
+         Not rendered until the switch is set (`MINISTRIES_SECTION_LIVE`). -->
+    <DataSection v-if="MINISTRIES_SECTION_LIVE" id="ministerien" heading="Nach Ministerium">
       <template #reading>
         <p>{{ ministriesIntroDe() }}</p>
       </template>

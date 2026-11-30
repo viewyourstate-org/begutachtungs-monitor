@@ -29,8 +29,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   „Methode" at each comparison stays, because it is about that document, and
   links there for the measurement.
   `/zahlen` (28.11.2026): the conditions for taking part, counted for
-  a Gesetzgebungsperiode against their official yardsticks and by ministry,
-  with how they were counted; a dated count, where the pages of the drafts
+  a Gesetzgebungsperiode against their official yardsticks and by ministry
+  (by ministry once that section is live, `docs/decisions/framing.md`,
+  „„Nach Ministerium" goes live …"), with how they were counted; a dated count, where the pages of the drafts
   show the running state (`docs/decisions/framing.md`).
   `/rechtslage` (29.11.2026): what constitution and law require of a
   Begutachtung, for the Bund and each Land, every provision read at the RIS

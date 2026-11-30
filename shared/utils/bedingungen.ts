@@ -31,6 +31,7 @@
  */
 import type { TakenUp } from '../types'
 import data from '../data/bedingungen.json'
+import { MINISTRIES_SECTION_LIVE, alsoByMinistryDe } from './bedingungenSections'
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDays, weeksDe } from './format'
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
@@ -438,8 +439,9 @@ export function periodDe(r: BedingungenRecord = BEDINGUNGEN): string {
   return `${r.gp}. Gesetzgebungsperiode`
 }
 
-export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die ${periodDe(r)}, auch je Ministerium.`
+/** The page's description; „auch je Ministerium" only while the section stands on the page (`bedingungenSections.ts`). */
+export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN, byMinistry: boolean = MINISTRIES_SECTION_LIVE): string {
+  return `Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die ${periodDe(r)}${alsoByMinistryDe(byMinistry)}.`
 }
 
 /** What the page counts, and what it does not say: the sources name no reasons and no effect. */

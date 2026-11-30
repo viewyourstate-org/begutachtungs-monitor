@@ -58,6 +58,8 @@ import {
   sharedViews,
   startComparedDe,
 } from '../shared/utils/bedingungen'
+import { MINISTRIES_SECTION_LIVE, alsoByMinistryDe } from '../shared/utils/bedingungenSections'
+import { DATEN_PAGES } from '../shared/utils/daten'
 
 /**
  * The conditions for taking part (28.11.2026): the record holds the count
@@ -287,11 +289,35 @@ describe('bedingungen words', () => {
 /* The sentences of `/zahlen`, each from the record: the words are held
  * here as the page shows them for the count of 28.11.2026, and a few against
  * a changed record, so a singular or an empty list reads right too. */
+/*
+ * THE SWITCH OF „NACH MINISTERIUM" IS SET ON PURPOSE (30.11.2026). This test
+ * pins its state so that nobody turns it by accident. Before it is set to
+ * `true`: every ministry has had its row for the two weeks the mail names,
+ * every reported error is checked at the document, and a correction has
+ * gone into the classes file, the record and the tests above.
+ */
+describe('the section by ministry', () => {
+  it('is held back until the ministries have had their figures', () => {
+    expect(MINISTRIES_SECTION_LIVE).toBe(false)
+  })
+
+  it('takes the clause „auch je Ministerium" with it, on the page and on /daten', () => {
+    expect(alsoByMinistryDe(true)).toBe(', auch je Ministerium')
+    expect(alsoByMinistryDe(false)).toBe('')
+    const zahlen = DATEN_PAGES.find((p) => p.path === '/zahlen')!
+    expect(zahlen.answers.includes('je Ministerium')).toBe(MINISTRIES_SECTION_LIVE)
+    expect(zahlen.answers.endsWith('Gesetzgebungsperiode.') || zahlen.answers.endsWith('je Ministerium.')).toBe(true)
+  })
+})
+
 describe('bedingungen page sentences', () => {
   const clone = (): typeof r => JSON.parse(JSON.stringify(r)) as typeof r
 
   it('names the period in the head and dates the count', () => {
-    expect(bedingungenDescriptionDe()).toBe('Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
+    // „auch je Ministerium" only while the page shows that section.
+    expect(bedingungenDescriptionDe(r, false)).toBe('Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode.')
+    expect(bedingungenDescriptionDe(r, true)).toBe('Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
+    expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE))
     expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
     expect(countedLineDe()).toBe('Gezählt am 28.11.2026 aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.')
   })

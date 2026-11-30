@@ -15,6 +15,7 @@
  * Copy here, not in the page, so a second language can replace it.
  * Pure module.
  */
+import { alsoByMinistryDe } from './bedingungenSections'
 import { GENAUIGKEIT_PATH } from './genauigkeit'
 import { RECHTSLAGE_PATH } from './rechtslage'
 
@@ -48,7 +49,8 @@ export interface DatenPage {
 const ZAHLEN: DatenPage = {
   path: '/zahlen',
   title: DATEN_TITLE_DE.zahlen,
-  answers: 'Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode, auch je Ministerium.',
+  // „auch je Ministerium" only while the page shows that section (`bedingungenSections.ts`).
+  answers: `Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode${alsoByMinistryDe()}.`,
 }
 const ZUGRIFFE: DatenPage = {
   path: '/zugriffe',

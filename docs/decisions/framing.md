@@ -385,6 +385,27 @@ names its remainder; each yardstick was read at its source that day.
   87, 25 are with a Begutachtung or nicht feststellbar here, and 6 of the 32
   laws only RIS lists are without, 87 − 25 + 6 = 68 = 60 + 8. The script
   prints every deviation.
+- **„Nach Ministerium" goes live after the ministries have had their rows
+  for two weeks** (30.11.2026, maintainer's decision;
+  `MINISTRIES_SECTION_LIVE` in `shared/utils/bedingungenSections.ts`). The
+  page went live with its four sections on the period, which name no single
+  body; the two tables by ministry name thirteen. Each ministry is sent its
+  row, the day the section appears and one request, to report an error. The
+  section appears that day whatever is answered, so the notice asks for no
+  sign-off, and the page never says that the ministries were asked or that
+  none objected: silence is not agreement. The switch is set by hand, never
+  by a date: a reported error is checked at the document and may change the
+  classes file, the record and the tests first, and a section that appeared
+  by the calendar would appear unattended. With the switch go the section
+  and the clause „auch je Ministerium" in the page's description and on
+  `/daten`; `tests/bedingungen.test.ts` pins its state. Rejected the same
+  day: the whole page at once with the notice on the same day (a row would
+  be public while its ministry is still checking it), and the notice first
+  for the whole page (weeks without the count of the period, which names
+  nobody). The record keeps the rows, so they stand in the repository and in
+  the page's script: the switch decides what a reader of the page sees. The
+  nine Vorlagen tabled before the end of the Frist keep their ministry in
+  the folded list, as every row of a draft on the site names its sender.
 - **By ministry, nothing is recorded here.** `pnpm
   corpus:bedingungen-ministerium -- --gp XXVIII --since 2025-03-03` prints
   the counts „n von N", the Frist in whole weeks and its median, ordered by
@@ -392,9 +413,9 @@ names its remainder; each yardstick was read at its source that day.
 - **The page `/zahlen`, „Begutachtung in Zahlen", shows one count of one
   day, not live figures** (28.11.2026). The page is named for what it
   holds: „Bedingungen" alone reads as terms and conditions, so the word
-  stays in the running text and in the names of the count's files. The ministries are sent their figures before the page goes
-  live, so the page must show the figures they were sent; and condition 1
-  is read by hand and dated anyway. The record is
+  stays in the running text and in the names of the count's files. The ministries are sent their figures before their section
+  goes live (above), so the page must show the figures they were sent;
+  and condition 1 is read by hand and dated anyway. The record is
   `shared/data/bedingungen.json`, written by `pnpm
   corpus:bedingungen-record` from the rows above and the classes read by
   hand (`data/bedingungen-gp28-klassen.json`); `tests/bedingungen.test.ts`
