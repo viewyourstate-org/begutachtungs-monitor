@@ -1,12 +1,12 @@
 /**
- * The public summary of the day files (`/api/statistik`),
+ * The public summary of the day files (`/api/zugriffe`),
  * pure so a test can hold it to its sums.
  */
-import type { StatistikPayload, StatistikSeite, StatistikTag } from '#shared/types'
-import { KLASSEN, type Klasse } from './klassen'
+import type { ZugriffePayload, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
 import { ANDERE, utcTag, type Tagesstand } from './tag'
 
-export const STATISTIK_HERKUNFT = 20
+export const ZUGRIFFE_HERKUNFT = 20
 /**
  * Visits a referring host needs before it is published: a single link from
  * someone's own page or an intranet stays off the public page, and putting
@@ -18,8 +18,8 @@ export const HERKUNFT_MINDESTENS = 5
 const ABOS: readonly Klasse[] = ['feed', 'kalender', 'frist-kalender']
 const FEED_KALENDER = new Set<string>(ABOS)
 
-function zeile(tag: string, d: Tagesstand | undefined): StatistikTag {
-  const row: StatistikTag = { tag, seiten: 0, feedKalender: 0, bots: 0 }
+function zeile(tag: string, d: Tagesstand | undefined): ZugriffeTag {
+  const row: ZugriffeTag = { tag, seiten: 0, feedKalender: 0, bots: 0 }
   for (const [klasse, z] of Object.entries(d?.seiten ?? {})) {
     row.bots += z.bots
     if (FEED_KALENDER.has(klasse)) row.feedKalender += z.aufrufe
@@ -32,7 +32,7 @@ function zeile(tag: string, d: Tagesstand | undefined): StatistikTag {
  * Most views first; a tie keeps the given order, so equal counts do not
  * shuffle. `sonstige` is a bucket, not a page, and stays last.
  */
-function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>): StatistikSeite[] {
+function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>): ZugriffeSeite[] {
   return order
     .map((klasse, i) => ({ klasse, aufrufe: counts.get(klasse)!, i }))
     .sort((a, b) => Number(a.klasse === 'sonstige') - Number(b.klasse === 'sonstige') || b.aufrufe - a.aufrufe || a.i - b.i)
@@ -52,7 +52,7 @@ function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>)
  * elsewhere drops its own first day; `seit` is the first full day, and the
  * page says the starting day is not in the figures.
  */
-export function fasseZusammen(days: readonly Tagesstand[], today: Date): StatistikPayload {
+export function fasseZusammen(days: readonly Tagesstand[], today: Date): ZugriffePayload {
   const byTag = new Map(days.map((d) => [d.tag, d]))
   byTag.delete([...byTag.keys()].sort()[0]!)
   const sorted = [...byTag.keys()].sort()
@@ -65,7 +65,7 @@ export function fasseZusammen(days: readonly Tagesstand[], today: Date): Statist
     gesamt.bots += r.bots
   }
 
-  const tage: StatistikTag[] = []
+  const tage: ZugriffeTag[] = []
   const hosts = new Map<string, number>()
   const klassen = new Map<string, number>(KLASSEN.map((k) => [k, 0]))
   const seit = sorted[0] ?? null
@@ -77,7 +77,10 @@ export function fasseZusammen(days: readonly Tagesstand[], today: Date): Statist
     tage.push(zeile(tag, d))
     for (const [h, n] of Object.entries(d?.herkunft ?? {})) hosts.set(h, (hosts.get(h) ?? 0) + n)
     // A class a later release dropped still has its count; it is not shown.
-    for (const [k, z] of Object.entries(d?.seiten ?? {})) if (klassen.has(k)) klassen.set(k, klassen.get(k)! + z.aufrufe)
+    for (const [stored, z] of Object.entries(d?.seiten ?? {})) {
+      const k = KLASSE_VORHER[stored] ?? stored
+      if (klassen.has(k)) klassen.set(k, klassen.get(k)! + z.aufrufe)
+    }
   }
 
   const nachSeite = rangiere(KLASSEN.filter((k) => !FEED_KALENDER.has(k)), klassen)
@@ -88,7 +91,7 @@ export function fasseZusammen(days: readonly Tagesstand[], today: Date): Statist
   const herkunft = [...hosts]
     .filter(([, n]) => n >= HERKUNFT_MINDESTENS)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, STATISTIK_HERKUNFT)
+    .slice(0, ZUGRIFFE_HERKUNFT)
     .map(([host, aufrufe]) => ({ host, aufrufe }))
 
   const stand = [...byTag.values()].map((d) => d.stand).filter((s): s is string => s !== null).sort().at(-1) ?? null

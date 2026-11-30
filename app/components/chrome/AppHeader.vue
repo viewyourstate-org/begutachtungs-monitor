@@ -20,7 +20,7 @@ const route = useRoute()
 //
 // „Daten" for „Über" since 29.11.2026 (maintainer): the pages that explain
 // the data (`/zahlen`, `/genauigkeit`, `/datenlage`, `/rechtslage`,
-// `/quellen`, `/statistik`) had no label, and `/zahlen` is a page readers
+// `/quellen`, `/zugriffe`) had no label, and `/zahlen` is a page readers
 // come for. A sixth label does not fit (below), and the three object lists
 // and the ways each carry the site; „Über" moved to the footer, beside
 // Impressum and Datenschutz, as on most sites, and `/daten` links it. The

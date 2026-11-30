@@ -75,13 +75,22 @@ export const KLASSEN = [
   'ueber',
   'impressum',
   'datenschutz',
-  'statistik',
+  // The page of these counts, `/zugriffe`; `/statistik` until 30.11.2026,
+  // the days before stored it as `statistik` (`KLASSE_VORHER`).
+  'zugriffe',
   'feed',
   'kalender',
   'sonstige',
 ] as const
 
 export type Klasse = (typeof KLASSEN)[number]
+
+/**
+ * Classes the day files name by an old key, read as today's: the same page
+ * under a new address. A later page takes a key that stands here under
+ * neither name, or its views would join this page's.
+ */
+export const KLASSE_VORHER: Readonly<Record<string, Klasse>> = { statistik: 'zugriffe' }
 
 export interface Treffer {
   klasse: Klasse
@@ -106,7 +115,7 @@ const FIXED: Record<string, Klasse> = {
   '/ueber': 'ueber',
   '/impressum': 'impressum',
   '/datenschutz': 'datenschutz',
-  '/statistik': 'statistik',
+  '/zugriffe': 'zugriffe',
   '/feed.xml': 'feed',
   '/kalender.ics': 'kalender',
 }

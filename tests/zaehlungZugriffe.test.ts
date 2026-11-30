@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { HERKUNFT_MINDESTENS, fasseZusammen } from '../server/utils/zaehlung/statistik'
+import { HERKUNFT_MINDESTENS, fasseZusammen } from '../server/utils/zaehlung/zugriffe'
+import { KLASSEN, KLASSE_VORHER } from '../server/utils/zaehlung/klassen'
 import { ANDERE, erfasse, leererTag } from '../server/utils/zaehlung/tag'
 
 const tag = leererTag
@@ -13,7 +14,7 @@ function start(t: string) {
   return d
 }
 
-/** The public summary behind /statistik. */
+/** The public summary behind /zugriffe. */
 describe('fasseZusammen', () => {
   it('sums the window and the totals, newest day first, hosts ranked without „andere“', () => {
     const d1 = tag('2026-10-28')
@@ -39,7 +40,7 @@ describe('fasseZusammen', () => {
     // Every page class, most views first, ties in KLASSEN order; bots never.
     expect(s.nachSeite.map((r) => r.klasse)).toEqual([
       'entwurf-bund', 'entwurf-land', 'start', 'entwuerfe', 'vorlage-bund', 'anliegen', 'anliegen-gegenstand', 'eu-recht', 'eu-initiative', 'eu-vorschlag', 'eu-buergerinitiative', 'wege', 'eu-wege', 'datenlage', 'genauigkeit', 'zahlen', 'rechtslage', 'daten', 'quellen', 'suche', 'so-funktionierts',
-      'ueber', 'impressum', 'datenschutz', 'statistik', 'sonstige',
+      'ueber', 'impressum', 'datenschutz', 'zugriffe', 'sonstige',
     ])
     expect(s.nachSeite.filter((r) => r.aufrufe)).toEqual([
       { klasse: 'entwurf-bund', aufrufe: 1 }, { klasse: 'entwurf-land', aufrufe: 1 },
@@ -49,6 +50,17 @@ describe('fasseZusammen', () => {
     ])
     expect(s.herkunft).toEqual([{ host: 'b.example', aufrufe: HERKUNFT_MINDESTENS }])
     expect(s.stand).toBe('2026-10-30T12:00:00.000Z')
+  })
+
+  it('counts days stored under a renamed class with the page it is today', () => {
+    const before = tag('2026-11-29')
+    before.seiten.statistik = { aufrufe: 3, bots: 0 }
+    const after = tag('2026-11-30')
+    erfasse(after, { klasse: 'zugriffe', bot: false, herkunft: null })
+    const s = fasseZusammen([start('2026-11-28'), before, after], new Date('2026-11-30T15:00:00Z'))
+    expect(s.nachSeite.find((r) => r.klasse === 'zugriffe')).toEqual({ klasse: 'zugriffe', aufrufe: 4 })
+    // An old key is never a class again: its views would join the renamed page's.
+    expect(Object.keys(KLASSE_VORHER).filter((k) => (KLASSEN as readonly string[]).includes(k))).toEqual([])
   })
 
   it('answers an empty directory with nothing counted', () => {

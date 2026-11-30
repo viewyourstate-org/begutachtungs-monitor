@@ -50,7 +50,7 @@ describe('klassifiziere', () => {
     expect(k('/ueber')).toEqual({ klasse: 'ueber' })
     expect(k('/impressum')).toEqual({ klasse: 'impressum' })
     expect(k('/datenschutz')).toEqual({ klasse: 'datenschutz' })
-    expect(k('/statistik')).toEqual({ klasse: 'statistik' })
+    expect(k('/zugriffe')).toEqual({ klasse: 'zugriffe' })
     expect(k('/eu-recht')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu-recht/richtlinie/2024/1069')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu-recht/initiative/18953')).toEqual({ klasse: 'eu-initiative' })
@@ -103,7 +103,7 @@ describe('klassifiziere', () => {
   it('counts nothing that is not a page', () => {
     for (const path of [
       '/api/drafts',
-      '/api/statistik',
+      '/api/zugriffe',
       '/api',
       '/_nuxt/entry.abc123.js',
       '/__nuxt_error?statusCode=404',

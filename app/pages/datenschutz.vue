@@ -18,7 +18,7 @@
  *     the page, a bot flag from the user agent, the referrer's host; no
  *     address, no user agent, no cookie is stored. Files under the
  *     StateDirectory, deploy/infrastructure.md; published whole on
- *     /statistik;
+ *     /zugriffe;
  *   - one cookie, `quellen`, and only after a source chip was pressed:
  *     app/composables/useSourceChoice.ts (22.10.2026). The only browser
  *     storage on the site — grep for localStorage/useCookie before changing
@@ -109,7 +109,7 @@ const contact = useContact()
       </p>
       <p>
         Die Zahlen sind öffentlich unter
-        <NuxtLink to="/statistik" class="link-inline">Zugriffe auf den Monitor</NuxtLink>.
+        <NuxtLink to="/zugriffe" class="link-inline">Zugriffe auf den Monitor</NuxtLink>.
         Die gespeicherten Zahlen sind keine personenbezogenen Daten. Dass
         Browserangabe und verweisende Adresse während der Anfrage kurz
         ausgewertet werden, gehört zur Verarbeitung beim Aufruf und stützt

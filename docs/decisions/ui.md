@@ -72,7 +72,7 @@ the reasoning in full stands in that component's header comment.
   is read across and down, row by row, and needs its lines more than any
   box. A row that leads on says so by its hover ground and underlined
   name, not by the table's ground. Rejected the same day: tables of
-  figures in the grey frame (`/statistik`, the fault tables of
+  figures in the grey frame (`/zugriffe`, the fault tables of
   `/genauigkeit`), the grammar's first reading.
 - **Every table's head sticks to the window** (maintainer, 29.11.2026):
   past the first screen, figures nobody named are no use. The tables of the

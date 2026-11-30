@@ -486,7 +486,7 @@ export function buildSitemap(
     `${siteUrl}/ueber`,
     `${siteUrl}/impressum`,
     `${siteUrl}/datenschutz`,
-    `${siteUrl}/statistik`,
+    `${siteUrl}/zugriffe`,
     `${siteUrl}/eu-recht`,
     // The EU's „Wege der Gesetzgebung“, a page of its own since 16.11.2026.
     `${siteUrl}${euWegePath()}`,

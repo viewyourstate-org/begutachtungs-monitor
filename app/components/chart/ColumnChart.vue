@@ -20,7 +20,7 @@
  * Every figure is printed text, never a hover. The columns are hidden from
  * screen readers; each column says its class in words („4 bis unter 5
  * Wochen: 36, 22 %"), and marker, range and legend are text where they
- * stand. Square columns, as `MeterColumns` and `StatistikChart`: with
+ * stand. Square columns, as `MeterColumns` and `ZugriffeChart`: with
  * rounded tops a short column read as a dot. The plot keeps a band above
  * the tallest column for its count and the marker's label; the scale is the
  * tallest column.

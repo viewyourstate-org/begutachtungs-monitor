@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { StatistikTag } from '../shared/types'
-import { TAGE_HOECHSTENS, saeulenAus, skala } from '../app/utils/statistikChart'
+import type { ZugriffeTag } from '../shared/types'
+import { TAGE_HOECHSTENS, saeulenAus, skala } from '../app/utils/zugriffeChart'
 
 /** `n` days ending on `bis`, newest first, as the payload has them; day i has i + 1 views. */
-function tage(n: number, bis: string): StatistikTag[] {
+function tage(n: number, bis: string): ZugriffeTag[] {
   const ende = new Date(`${bis}T00:00:00Z`).getTime()
   return Array.from({ length: n }, (_, i) => ({
     tag: new Date(ende - i * 86_400_000).toISOString().slice(0, 10),

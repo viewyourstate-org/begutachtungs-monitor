@@ -156,7 +156,7 @@ describe('buildSitemap', () => {
     expect(xml).not.toContain('so-funktionierts')
     expect(xml).toContain(`<loc>${SITE}/ueber</loc>`)
     expect(xml).toContain(`<loc>${SITE}/impressum</loc>`)
-    expect(xml).toContain(`<loc>${SITE}/statistik</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/zugriffe</loc>`)
     expect(xml).toContain(`<loc>${SITE}/datenschutz</loc>`)
     expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/88</loc>`)
   })

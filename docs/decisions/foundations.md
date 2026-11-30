@@ -80,12 +80,16 @@ holds, and the other areas: `docs/decisions.md`.
   never to the homepage, with the date and the reason in a comment; the
   line is never removed and the slug is never reused. Links in mails,
   newsletters and podcast notes do not expire. Its class in the page count
-  (`zaehlung/klassen.ts`) stays, labelled „bis <date>" on `/statistik`, for
+  (`zaehlung/klassen.ts`) stays, labelled „bis <date>" on `/zugriffe`, for
   the days already counted; the 301 itself is not counted, the successor's
   page is. Old anchors are not mapped: the fragment never reaches the
   server, and a section dissolved into the places it describes has no one
   target. The move to `viewyourstate.org/at` needs a path-keeping 301 from
   the old host, under which these rules still apply.
+  **One exception** (maintainer, 30.11.2026): `/statistik`, the page of the
+  page views, became `/zugriffe` without a 301. The word is kept free for
+  another page, and hardly anyone links a page about the site's own use. The
+  views counted before are read as `zugriffe`'s (`KLASSE_VORHER`).
 - **A section's anchor does not repeat its page** (maintainer, 24.11.2026).
   The path already names the page: `/ueber#a11y`, not `/ueber#about-a11y`.
   An id is a word or a short compound that reads on its own beside the

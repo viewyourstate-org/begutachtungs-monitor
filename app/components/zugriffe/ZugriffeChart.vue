@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Page views over time, as bars: the one series a reader asks a trend of.
- * Since 14.11.2026, when `/statistik` began to show every day since
+ * Since 14.11.2026, when `/zugriffe` began to show every day since
  * counting began — a table that grows by a row a day answers „how is it
  * going" no more, the exact figures stay in it, under the chart.
  *
@@ -16,13 +16,13 @@
  * squashed. The bars are hidden from screen readers: the caption says what
  * is drawn, and the table below carries every value.
  */
-import type { StatistikTag } from '#shared/types'
+import type { ZugriffeTag } from '#shared/types'
 import { formatDateDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
-import { saeulenAus, skala } from '~/utils/statistikChart'
+import { saeulenAus, skala } from '~/utils/zugriffeChart'
 
 const props = defineProps<{
-  /** Newest first, as `StatistikPayload.tage`. */
-  tage: StatistikTag[]
+  /** Newest first, as `ZugriffePayload.tage`. */
+  tage: ZugriffeTag[]
 }>()
 
 const bild = computed(() => saeulenAus(props.tage))

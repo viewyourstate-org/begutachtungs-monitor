@@ -6,7 +6,7 @@ import { STACK_TONE } from '~/utils/chart'
  * (the ministries' median Frist on `/zahlen`); where the rows are parts of
  * one whole, `StackChart` draws them (`docs/decisions/ui.md`).
  *
- * ONE SERIES, IN INK, as `StatistikChart`: blue is for what a reader can
+ * ONE SERIES, IN INK, as `ZugriffeChart`: blue is for what a reader can
  * do, yellow is the highlighter, and a state is never a colour. A blind
  * spot is a short bar, not a red one. The bar is hidden from screen
  * readers; the figure beside it is text, and the caller prints it. No

@@ -37,7 +37,7 @@ pages of their own and never enter the list of Entwürfe
 5. **No sixth header label** (the five measure the width the header has).
    The section is reached from a block on the homepage, from `/wege` and
    from the footer. A header label only if the section proves to be read
-   (`/statistik`).
+   (`/zugriffe`).
 6. **The members who hand in a Petition** are shown as the page of an
    Initiativantrag shows its movers, mandate holders in their function;
    never in list rows, no filter by club.

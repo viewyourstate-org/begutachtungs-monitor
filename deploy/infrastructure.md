@@ -150,7 +150,7 @@ minutes and at shutdown — sums per page class, per Land and per referring
 host name, and nothing else. **No personal data**: no IP address, no user
 agent, no cookie value, no time finer than the day, so nothing in it needs
 a deletion period; the files stay. The same numbers are public on
-`/statistik`. Losing the directory costs the series, not the site. Read
+`/zugriffe`. Losing the directory costs the series, not the site. Read
 it like list 81 (commands below). Otherwise the box is
 disposable: a full rebuild is bootstrap + deploy, ~15 minutes, on any Ubuntu
 VPS (the scripts are provider-agnostic).
@@ -178,7 +178,7 @@ VPS (the scripts are provider-agnostic).
 | Diagnostic report by hand | `ssh root@begutachtungs-monitor.at 'kill -USR2 $(systemctl show -p MainPID --value begutachtungs-monitor)'` — does not stop the app; the file lands in `/var/lib/begutachtungs-monitor/reports/` |
 | list-81 snapshots: are they arriving | `ssh root@begutachtungs-monitor.at 'ls -la /var/lib/begutachtungs-monitor/list81/'` — one file per day; a gap means the run failed, and `journalctl -u begutachtungs-monitor-list81-snapshot` says why |
 | list-81 snapshots: read the series | `rsync -az root@begutachtungs-monitor.at:/var/lib/begutachtungs-monitor/list81/ .cache/list81/ && pnpm corpus:list81-drift` |
-| Page views: read the day files | `rsync -az root@begutachtungs-monitor.at:/var/lib/begutachtungs-monitor/zaehlung/ .cache/zaehlung/` — one JSON per UTC day; the summary is `/statistik` |
+| Page views: read the day files | `rsync -az root@begutachtungs-monitor.at:/var/lib/begutachtungs-monitor/zaehlung/ .cache/zaehlung/` — one JSON per UTC day; the summary is `/zugriffe` |
 | list-81 snapshots: stop collecting | `ssh root@begutachtungs-monitor.at 'systemctl disable --now begutachtungs-monitor-list81-snapshot.timer'` — and take the `enable` line out of [deploy.sh](deploy.sh), or the next deploy turns it back on |
 | Service status | `ssh root@begutachtungs-monitor.at 'systemctl status begutachtungs-monitor caddy'` |
 | Memory: is it thrashing | `ssh root@begutachtungs-monitor.at 'CG=/sys/fs/cgroup/system.slice/begutachtungs-monitor.service; cat $CG/memory.pressure; grep -E "^(anon\|file\|workingset_refault_file) " $CG/memory.stat; grep read_bytes /proc/$(systemctl show -p MainPID --value begutachtungs-monitor)/io'` — the alarm is `workingset_refault_file` climbing by millions a day (with `read_bytes` far above what the app reads) or a growing `full` total in `memory.pressure`; `anon` near the ceiling is the other one. `memory.events` `max` alone counts page-cache reclaim and is no alarm |

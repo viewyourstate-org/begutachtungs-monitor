@@ -15,24 +15,24 @@
  * EVERY DAY SINCE COUNTING BEGAN, in every section (14.11.2026); until
  * then the last 30 days. With the window open-ended the day table grows by
  * a row a day, so the page views stand as a chart above it
- * (`StatistikChart`), and the table opens on two weeks — this one against
+ * (`ZugriffeChart`), and the table opens on two weeks — this one against
  * the last — with the rest behind `ListMore`. A host still needs
  * `HERKUNFT_MINDESTENS` visits, now summed over the longer window; kept
  * at five on purpose, to be raised once a private page shows up.
  */
-import type { StatistikPayload } from '#shared/types'
+import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
-  title: DATEN_TITLE_DE.statistik,
+  title: DATEN_TITLE_DE.zugriffe,
   description:
     'Wie oft die Seiten des Begutachtungs-Monitors aufgerufen werden: Seitenaufrufe je Tag und die Domains, von denen Besuche kommen – gezählt ohne IP-Adressen, Cookies oder Kennungen.',
 })
 
-const { data, status, error, refresh } = useFetch<StatistikPayload>('/api/statistik', { lazy: true })
+const { data, status, error, refresh } = useFetch<ZugriffePayload>('/api/zugriffe', { lazy: true })
 
 /** Two weeks stand, so this week reads against the one before it; the rest behind `ListMore`. */
 const TAGE_STEP = 14
@@ -74,7 +74,7 @@ const KLASSE_NAME: Record<string, string> = {
   ueber: 'Über',
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
-  statistik: DATEN_TITLE_DE.statistik,
+  zugriffe: DATEN_TITLE_DE.zugriffe,
   sonstige: 'Andere Seiten',
   feed: 'RSS-Feed (feed.xml)',
   kalender: 'Fristen-Kalender (kalender.ics)',
@@ -92,7 +92,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      {{ DATEN_TITLE_DE.statistik }}
+      {{ DATEN_TITLE_DE.zugriffe }}
     </h1>
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Der Monitor zählt, wie oft seine Seiten aufgerufen werden, und von
@@ -135,7 +135,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
               erkennen, ein Teil der Seitenaufrufe kann also von Software
               stammen.
             </p>
-            <StatistikChart :tage="stats.tage" class="mt-6" />
+            <ZugriffeChart :tage="stats.tage" class="mt-6" />
             <!-- The pager stands at the foot inside the frame. -->
             <TableFrame class="mt-4">
               <table :class="TABLE">

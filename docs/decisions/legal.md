@@ -4,9 +4,9 @@ paths:
   - "server/utils/zaehlung/**"
   - "scripts/audit/classifier.ts"
   - "server/utils/annex/annexSource.ts"
-  - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,statistik}.vue"
+  - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe}.vue"
   - "server/plugins/zaehlung.ts"
-  - "server/api/statistik.get.ts"
+  - "server/api/zugriffe.get.ts"
   - "server/api/stellungnahmen/**"
 ---
 
@@ -137,7 +137,7 @@ an entry holds, and the other areas: `docs/decisions.md`.
   referring host; no address, no hash, no cookie, no per-request line
   (§12.65). Fetches of the feed and the calendar are counted apart and
   never added to the page views: readers and calendar apps ask on a timer.
-  `/statistik` shows every counted day. The oldest day file is
+  `/zugriffe` shows every counted day. The oldest day file is
   left out of every figure: counting starts inside that day, so it is always
   cut short (a rule, not a date, so a copy drops its own). A referring host
   is shown only from five visits, summed over the whole history.

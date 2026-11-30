@@ -1,7 +1,7 @@
 /**
  * „Daten" (29.11.2026): the pages that explain the monitor's data, behind
  * one label of the header. Until then they were reached from the footer and
- * from running text only, and `/zahlen` and `/statistik` from neither.
+ * from running text only, and `/zahlen` and `/zugriffe` from neither.
  *
  * A page, not a menu that opens (maintainer, 29.11.2026): the pages' names
  * do not explain themselves („Datenlage", „Genauigkeit", „Rechtslage"; each
@@ -9,7 +9,7 @@
  * question it answers, which a menu has no room for; and the
  * label stays a link like its neighbours, with a page to land on and to
  * send. `/wege` is not one of them: it shows where one can take part, not
- * what the data are, and keeps its own label. `/statistik` is, last: the
+ * what the data are, and keeps its own label. `/zugriffe` is, last: the
  * site's own account of what it counts about its readers.
  *
  * Copy here, not in the page, so a second language can replace it.
@@ -34,7 +34,7 @@ export const DATEN_TITLE_DE = {
   datenlage: 'Datenlage der Quellen',
   genauigkeit: 'Genauigkeit der Textvergleiche',
   rechtslage: 'Rechtslage zur Begutachtung',
-  statistik: 'Zugriffe auf den Monitor',
+  zugriffe: 'Zugriffe auf den Monitor',
 } as const
 
 export interface DatenPage {
@@ -50,9 +50,9 @@ const ZAHLEN: DatenPage = {
   title: DATEN_TITLE_DE.zahlen,
   answers: 'Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode, auch je Ministerium.',
 }
-const STATISTIK: DatenPage = {
-  path: '/statistik',
-  title: DATEN_TITLE_DE.statistik,
+const ZUGRIFFE: DatenPage = {
+  path: '/zugriffe',
+  title: DATEN_TITLE_DE.zugriffe,
   answers: 'Wie oft die Seiten des Monitors aufgerufen werden, gezählt ohne IP-Adressen, Cookies oder Kennungen.',
 }
 const QUELLEN: DatenPage = {
@@ -84,7 +84,7 @@ const RECHTSLAGE: DatenPage = {
  * and the law it is read against; then what the monitor's statements rest
  * on; last the site's own use.
  */
-export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE, GENAUIGKEIT, QUELLEN, STATISTIK]
+export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE, GENAUIGKEIT, QUELLEN, ZUGRIFFE]
 
 export const DATEN_DE = {
   title: 'Daten',

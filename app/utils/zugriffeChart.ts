@@ -1,5 +1,5 @@
 /**
- * The pure half of the page-view chart on `/statistik` (`StatistikChart`):
+ * The pure half of the page-view chart on `/zugriffe` (`ZugriffeChart`):
  * which bars it draws and the scale they stand on. Imports only types, so
  * vitest reads it as it is.
  *
@@ -12,7 +12,7 @@
  * is still running, and the first week when counting began inside it. Such
  * a bar is drawn as an outline, so a short last bar does not read as a drop.
  */
-import type { StatistikTag } from '#shared/types'
+import type { ZugriffeTag } from '#shared/types'
 
 /** Above this many days, the chart sums weeks. */
 export const TAGE_HOECHSTENS = 120
@@ -40,7 +40,7 @@ function montag(tag: string): string {
 }
 
 /** `tage` as the payload has them: newest first, the newest is today. */
-export function saeulenAus(tage: readonly StatistikTag[]): Saeulen {
+export function saeulenAus(tage: readonly ZugriffeTag[]): Saeulen {
   const alt = [...tage].reverse()
   if (alt.length <= TAGE_HOECHSTENS) {
     return {

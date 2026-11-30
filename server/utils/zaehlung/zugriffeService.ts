@@ -1,18 +1,18 @@
 /**
- * The cached read behind `/api/statistik`. Ten minutes, because the day
+ * The cached read behind `/api/zugriffe`. Ten minutes, because the day
  * files are written every five: the page is at most one write behind
  * twice over, and a reload loop costs one directory read per ten minutes.
  * Derived, so it lives in memory and dies with the process.
  */
-import type { StatistikPayload } from '#shared/types'
+import type { ZugriffePayload } from '#shared/types'
 import { DERIVED_CACHE } from '../cache/base'
 import { ladeAlleTage, zaehlVerzeichnis } from './speicher'
-import { fasseZusammen } from './statistik'
+import { fasseZusammen } from './zugriffe'
 
-export const getStatistik = defineCachedFunction(
-  async (): Promise<StatistikPayload> => fasseZusammen(await ladeAlleTage(zaehlVerzeichnis()), new Date()),
+export const getZugriffe = defineCachedFunction(
+  async (): Promise<ZugriffePayload> => fasseZusammen(await ladeAlleTage(zaehlVerzeichnis()), new Date()),
   {
-    name: 'zaehlung-statistik',
+    name: 'zaehlung-zugriffe',
     base: DERIVED_CACHE,
     getKey: () => 'alle',
     maxAge: 60 * 10,
