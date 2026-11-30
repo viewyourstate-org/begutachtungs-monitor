@@ -1,0 +1,22 @@
+{
+  "entries": [
+    { "id": "f-2026-08-001", "month": "2026-08", "page": "/entwuerfe", "text": "In der Liste steht bei jedem Entwurf „ME“, aber nirgends steht, was das heißt." },
+    { "id": "f-2026-08-002", "month": "2026-08", "page": "/", "text": "Ich hätte gern eine E-Mail, wenn zu meinem Thema ein neuer Entwurf in Begutachtung geht." },
+    { "id": "f-2026-08-003", "month": "2026-08", "page": "/entwuerfe", "claim": "Spalte „Frist“", "text": "Die Spalte heißt „Frist“, zeigt aber das Datum, an dem der Entwurf eingelangt ist." },
+    { "id": "f-2026-09-001", "month": "2026-09", "page": "/ueber", "text": "Gibt es eine Benachrichtigung per Mail? Den RSS-Feed nutze ich nicht." },
+    { "id": "f-2026-09-002", "month": "2026-09", "page": "/wege", "text": "Was bedeutet die Abkürzung „ME“ neben der Nummer?" },
+    { "id": "f-2026-09-003", "month": "2026-09", "page": "/entwuerfe", "text": "Eine Mail-Erinnerung eine Woche vor Fristende wäre hilfreich." },
+    { "id": "f-2026-09-004", "month": "2026-09", "page": "/suche", "text": "Die Suche nach dem neuen Naturschutzgesetz eines Landes findet nichts, obwohl der Entwurf in der Liste steht." },
+    { "id": "f-2026-10-001", "month": "2026-10", "page": "/entwuerfe/ein-beispiel-mit-einer-sehr-langen-adresse-die-umbrechen-muss", "text": "Die Kürzel in der Liste versteht man nur, wenn man schon weiß, wie Gesetzgebung abläuft." },
+    { "id": "f-2026-10-002", "month": "2026-10", "page": "/suche", "text": "Landesgesetze tauchen in der Suche nur unter ihrem langen Titel auf, nicht unter der Abkürzung." },
+    { "id": "f-2026-10-003", "month": "2026-10", "page": "/entwuerfe", "claim": "Spalte „Frist“", "text": "Die Beschriftung der Datumsspalte passt nicht zu ihrem Inhalt." },
+    { "id": "f-2026-11-001", "month": "2026-11", "page": "/zahlen", "text": "Die Grafik zur Fristlänge ist am Telefon schwer zu lesen, die Beschriftung überlappt." },
+    { "id": "f-2026-11-002", "month": "2026-11", "page": "/eu-recht", "text": "Mir ist nicht klar, wann ein EU-Vorschlag in Österreich umgesetzt werden muss." }
+  ],
+  "months": [
+    { "month": "2026-08", "kept": 3, "dropped": 2, "expired": 0 },
+    { "month": "2026-09", "kept": 4, "dropped": 0, "expired": 1 },
+    { "month": "2026-10", "kept": 3, "dropped": 1, "expired": 0 },
+    { "month": "2026-11", "kept": 2, "dropped": 0, "expired": 0 }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "collectingSince": "2026-08-03",
+  "rounds": [
+    { "month": "2026-08", "published": "2026-08-31" },
+    { "month": "2026-09", "published": "2026-09-30" },
+    { "month": "2026-10", "published": "2026-10-31" }
+  ],
+  "groups": [
+    {
+      "id": "abkuerzung-me",
+      "title": "Die Abkürzung „ME“ wird nicht erklärt",
+      "summary": "Neben der Nummer eines Entwurfs steht „ME“, und die Seite sagt nicht, wofür es steht.",
+      "status": "umgesetzt",
+      "reason": "Die Abkürzung öffnet jetzt ihre Erklärung an Ort und Stelle.",
+      "where": "/entwuerfe",
+      "since": "2026-10-31",
+      "entries": ["f-2026-08-001", "f-2026-09-002", "f-2026-10-001"]
+    },
+    {
+      "id": "benachrichtigung-mail",
+      "title": "Benachrichtigung per E-Mail",
+      "summary": "Eine Mail, wenn ein neuer Entwurf in Begutachtung geht oder eine Frist bald endet.",
+      "status": "nicht-geplant",
+      "reason": "Dafür müsste der Monitor Adressen speichern und einen Versand betreiben. Feed und Fristen-Kalender leisten dasselbe ohne gespeicherte Adresse.",
+      "since": "2026-09-30",
+      "entries": ["f-2026-08-002", "f-2026-09-001", "f-2026-09-003"]
+    },
+    {
+      "id": "suche-landesgesetze",
+      "title": "Die Suche findet Landesgesetze nicht unter ihrer Abkürzung",
+      "summary": "Ein Entwurf eines Landes steht in der Liste, die Suche nach seinem Kurztitel findet ihn aber nicht.",
+      "status": "geplant",
+      "reason": "Die Suche soll auch die Kurztitel der Länder durchsuchen.",
+      "since": "2026-10-31",
+      "entries": ["f-2026-09-004", "f-2026-10-002"]
+    },
+    {
+      "id": "spalte-frist",
+      "title": "Die Spalte „Frist“ zeigt ein anderes Datum",
+      "summary": "In der Liste der Entwürfe passt die Überschrift einer Datumsspalte nicht zu dem, was darin steht.",
+      "status": "offen",
+      "reason": "Gelesen; ob die Spalte umbenannt oder ihr Inhalt geändert wird, ist noch nicht entschieden.",
+      "since": "2026-08-31",
+      "entries": ["f-2026-08-003", "f-2026-10-003"]
+    }
+  ]
+}
