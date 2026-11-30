@@ -76,7 +76,8 @@
  *
  * Since 30.11.2026, where „Feedback zum Monitor" is switched on
  * (`runtimeConfig.public.siteFeedback`), the words open its dialog instead
- * (`useSiteFeedback`), with the claim as „Betrifft: …". The mail needed a
+ * (`useSiteFeedback`), and the form's line on what is sent along names the
+ * claim beside the page. The mail needed a
  * mail program, and a reader without one met a sentence instead of a way
  * to say it; the form needs nothing but the page. The look stays: muted,
  * at the same place, with the summary's hit area and ground, but without

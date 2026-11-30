@@ -29,6 +29,20 @@
 /** The endpoint the form posts to. */
 export const SITE_FEEDBACK_API = '/api/site-feedback'
 
+/**
+ * Whether a copy has switched the feature on: `runtimeConfig.public.siteFeedback`
+ * as every part reads it. One reading for all of them (30.11.2026): the
+ * button, the page, the endpoint, the sitemap and the sentences on
+ * `/datenschutz` and `/ueber` each read the value their own way at first,
+ * so `NUXT_PUBLIC_SITE_FEEDBACK=1` showed the page and the legal sentences
+ * while the button stayed away and the endpoint answered 404. `true` is
+ * what Nuxt makes of the environment's `true`; the string is accepted for
+ * a value that reached the config unparsed. Anything else is off.
+ */
+export function isSiteFeedbackOn(value: unknown): boolean {
+  return value === true || value === 'true'
+}
+
 /** Longest text an entry may carry, in characters, after trimming. */
 export const SITE_FEEDBACK_MAX_CHARS = 4000
 
