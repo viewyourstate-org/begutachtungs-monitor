@@ -11,7 +11,7 @@ usePageSeo({
 })
 
 const { webcalUrl, googleCalUrl, icsDisplayUrl } = useFeedUrls()
-const { siteUrl } = useRuntimeConfig().public
+const { siteUrl, siteFeedback } = useRuntimeConfig().public
 const contact = useContact()
 </script>
 
@@ -317,7 +317,25 @@ const contact = useContact()
         stehen im
         <NuxtLink to="/impressum#owner" class="link-inline">Impressum</NuxtLink>.
       </p>
-      <p>
+      <!-- 30.11.2026: where „Feedback zum Monitor" is on, it is the first
+           way named, and „Fehler melden" opens its field instead of a mail
+           (`SectionCredits`). A copy without it keeps the paragraph below. -->
+      <p v-if="siteFeedback">
+        Eine Angabe stimmt nicht, ein Paragraph ist falsch zugeordnet, etwas
+        fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft: über
+        „Feedback zum Monitor“ auf jeder Seite (ohne Absender, ohne Antwort),
+        per E-Mail oder als
+        <ExternalLink
+          href="https://github.com/viewyourstate-org/begutachtungs-monitor/issues"
+          class="link-inline"
+        >GitHub-Issue</ExternalLink>.
+        Was aus dem Feedback wird, steht auf der Seite
+        <NuxtLink to="/feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink>.
+        Wo der Monitor selbst vergleicht, zählt oder einordnet, steht unter
+        dem Abschnitt „{{ REPORT_LABEL_DE }}“; das öffnet dasselbe Feld und
+        trägt Seite und Abschnitt gleich ein.
+      </p>
+      <p v-else>
         Eine Angabe stimmt nicht, ein Paragraph ist falsch zugeordnet, etwas
         fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft, per
         E-Mail oder als

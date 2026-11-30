@@ -30,6 +30,17 @@
  *     app/composables/useSourceChoice.ts (22.10.2026). The only browser
  *     storage on the site — grep for localStorage/useCookie before changing
  *     the sentence;
+ *   - „Feedback zum Monitor" (30.11.2026), shown only where the feature is
+ *     on (`siteFeedback`): what an entry carries and what it never carries,
+ *     shared/utils/siteFeedback.ts and server/utils/siteFeedback/; the days
+ *     on the server are printed from `SITE_FEEDBACK_KEEP_DAYS`, so the
+ *     figure cannot drift from what the app deletes; the one reading, the
+ *     local model and the deletion of the original, scripts/feedback/; the
+ *     round at the end of each month, .claude/skills/feedback-round. The
+ *     section names the AI service because the rewrites go to it, and the
+ *     bullet under „Was nicht passiert" carries the exception for the same
+ *     reason: both change together. No person is named: it is „jemand aus
+ *     dem Verein" (maintainer, 30.11.2026), which stays true whoever reads;
  *   - processors and locations: deploy/infrastructure.md;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
@@ -41,6 +52,8 @@
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.
  */
+import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
+
 usePageSeo({
   title: 'Datenschutz',
   description:
@@ -48,6 +61,7 @@ usePageSeo({
 })
 
 const contact = useContact()
+const { siteFeedback } = useRuntimeConfig().public
 </script>
 
 <template>
@@ -59,7 +73,9 @@ const contact = useContact()
       Der Monitor kennt keine Konten, bindet keine Drittanbieter ein und
       führt keine Zugriffsprotokolle. Er zählt Seitenaufrufe, aber nur als
       Summe je Tag. Ein Cookie setzt er nur, wenn Sie
-      auswählen, aus welchen Quellen die Liste der Entwürfe stammt. Deshalb ist diese
+      auswählen, aus welchen Quellen die Liste der Entwürfe stammt.
+      <template v-if="siteFeedback">Einen Text speichert er nur, wenn Sie ihm Feedback schreiben.</template>
+      Deshalb ist diese
       Erklärung kurz – und sie beschreibt nur, was tatsächlich passiert.
     </p>
 
@@ -162,7 +178,8 @@ const contact = useContact()
         <li>Keine Benutzerkonten und keine Registrierung.</li>
         <li>
           Keine Weitergabe von Daten an Dritte und keine Übermittlung in
-          Drittstaaten außerhalb der EU.
+          Drittstaaten außerhalb der EU<template v-if="siteFeedback">, mit einer Ausnahme: die Neufassungen von Feedback, beschrieben unter
+            <NuxtLink to="#feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink></template>.
         </li>
       </ul>
       <p>
@@ -202,6 +219,34 @@ const contact = useContact()
       </p>
     </ProseSection>
 
+    <!-- 30.11.2026, with the form. Only where the feature is on: a copy
+         without the form takes no entry and must not describe one. The
+         days are the constant the app deletes by. -->
+    <ProseSection v-if="siteFeedback" id="feedback" heading="Feedback zum Monitor">
+      <p>
+        Wer dem Monitor über „Feedback zum Monitor“ schreibt, übermittelt
+        den Text, die Adresse der Seite, von der aus geschrieben wurde, und
+        den Zeitpunkt. Ein Name oder eine E-Mail-Adresse wird nicht
+        abgefragt, die IP-Adresse wird nicht gespeichert.
+      </p>
+      <p>
+        Die Texte liegen auf dem Server, bis sie gelesen sind, längstens
+        {{ SITE_FEEDBACK_KEEP_DAYS }} Tage. Jemand aus dem Verein liest jedes Feedback einmal. Dabei
+        fasst ein Sprachmodell, das nur auf dem Rechner dieser Person läuft,
+        es in eigenen Worten neu: ohne Namen, Kontaktdaten und alles, woran
+        man eine Person erkennt. Der ursprüngliche Text wird danach gelöscht
+        und nirgends sonst gespeichert. Die Neufassung liegt im öffentlichen
+        Quellcode des Monitors und ist damit veröffentlicht. Am Ende jedes
+        Monats ordnet ein KI-Dienst (Anthropic, USA) die Neufassungen zu
+        Anliegen und entwirft, was aus ihnen geworden ist; das erscheint auf
+        der Seite
+        <NuxtLink to="/feedback" class="link-inline">„Feedback zum Monitor“</NuxtLink>,
+        nachdem jemand aus dem Verein es gelesen hat. Rechtsgrundlage ist
+        Art 6 Abs 1 lit f DSGVO (berechtigtes Interesse an der Verbesserung
+        des Monitors).
+      </p>
+    </ProseSection>
+
     <!-- 25.11.2026: the account is a person's, not the Medieninhaber's. The
          Verein has none yet; `/impressum#shares` says why. -->
     <ProseSection id="donations" heading="Spenden">
@@ -232,6 +277,7 @@ const contact = useContact()
         Datei auf dem Server, ebenfalls ohne Stellungnahmen. Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.
+        <template v-if="siteFeedback">Feedback zum Monitor liegt dort, bis es gelesen ist, längstens {{ SITE_FEEDBACK_KEEP_DAYS }} Tage.</template>
       </p>
     </ProseSection>
 
