@@ -12,17 +12,38 @@
  * draft and wrong on the next is the fault the method texts avoid.
  *
  * TWO USES, ONE SET OF PROPS. In the dialog the text is the layout's
- * `draft` (`v-model`), so it survives closing the dialog, and `claim` comes
- * from „Fehler melden". On `/feedback` the form keeps its own text.
- * `closable` adds „Schließen" beside „Noch etwas schreiben" after a send,
- * for the dialog. `plain` leaves out the notice and the address for an
- * answer: on `/feedback` the section right above the form says both, and
+ * `draft` (`v-model`), so it survives a navigation within the site, and
+ * `claim` comes from „Fehler melden". On `/feedback` the form keeps its own
+ * text. `closable` adds „Schließen" beside „Noch etwas schreiben" after
+ * a send, for the dialog. `plain` leaves out the notice and the address for
+ * an answer: on `/feedback` the section right above the form says both, and
  * said twice within one screen they read as a warning, with a link to the
  * page the reader is on.
  *
+ * `active`: whether the reader can see the form (01.12.2026). The dialog
+ * keeps the form mounted once it was first opened and says here whether it
+ * is open. Unmounted on close, a send that finished after the reader closed
+ * the dialog landed in a dead component: the sent text stayed in the field,
+ * no thanks showed, and the reader sent it twice. Now the answer still
+ * clears the draft and sets the state, and the reader sees it on reopening.
+ * Closing ends a finished send's thanks or failure, so the next opening
+ * starts fresh; a send still under way is left alone.
+ *
  * NEVER „ANGEKOMMEN" WITHOUT 204. Only a 204 from the endpoint is a stored
- * entry; any other answer, or none, is a failure, and the text stays in
- * the field.
+ * entry; any other answer, or none within `SITE_FEEDBACK_TIMEOUT_MS`, is a
+ * failure, and the text stays in the field.
+ *
+ * NEVER REFUSED FOR A REASON THE READER CANNOT HELP (01.12.2026). Pressed
+ * sooner than the endpoint's minimum after the form was shown, the form
+ * waits out the rest before it sends; a text that NFC makes longer than
+ * the limit is stopped here, with its own sentence, not on the server with
+ * „try again", which would never help.
+ *
+ * THE ADDRESS ONLY. The request goes with `referrerPolicy: 'origin'`: the
+ * form says it sends the page's address and nothing else, and under the
+ * site's own policy the browser would add the full address with its query
+ * string in `Referer`. Not `no-referrer`: on a POST that makes the browser
+ * send `Origin: null`, which the endpoint refuses as cross-site.
  *
  * The characters-left line is read to a screen reader only once typing
  * pauses: the visible line changes with every key, and a live region that
@@ -33,21 +54,26 @@ import { SITE_FEEDBACK_API, SITE_FEEDBACK_MAX_CHARS } from '#shared/utils/siteFe
 import {
   charsLeftDe,
   failureOf,
+  isSiteFeedbackTooLong,
   SITE_FEEDBACK_DE,
   SITE_FEEDBACK_FAILURES_DE,
   SITE_FEEDBACK_PATH,
+  SITE_FEEDBACK_TIMEOUT_MS,
   siteFeedbackRequestOf,
+  siteFeedbackWaitMs,
   type SiteFeedbackFailure,
 } from '~/utils/siteFeedback'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** What the section's credit line called ours; only from „Fehler melden". */
   claim?: string
   /** Offer „Schließen" after a send (the dialog). */
   closable?: boolean
   /** Without the notice and the address for an answer (`/feedback`, which says both above the form). */
   plain?: boolean
-}>()
+  /** Whether the reader can see the form: the dialog is open. Always on `/feedback`. */
+  active?: boolean
+}>(), { active: true })
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -74,12 +100,28 @@ const failureCopy = computed(() => SITE_FEEDBACK_FAILURES_DE[failure.value])
 const website = ref('')
 
 /* From the first time the form is shown, not from the page's load: in the
-   dialog it mounts when the dialog opens. Unset until mounted, so the
-   server-rendered form cannot be sent before the script has taken over;
-   sent without script, the text would go to the page's own address. */
+   dialog it mounts when the dialog first opens, and stays. Restarted when a
+   fresh form follows a send. Unset until mounted, so the server-rendered
+   form cannot be sent before the script has taken over; sent without
+   script, the text would go to the page's own address. */
 const shownAt = ref<number>()
 onMounted(() => {
   shownAt.value = performance.now()
+})
+
+/** A fresh form after a send: the field is empty, and its time starts again. */
+function startOver() {
+  state.value = 'idle'
+  shownAt.value = performance.now()
+}
+
+/* Closed after a send had finished: the next opening starts fresh. A failed
+   send keeps its text and its time; one still sending is left alone, and its
+   result is what the reader sees on reopening. */
+watch(() => props.active, (active) => {
+  if (active) return
+  if (state.value === 'sent') startOver()
+  else if (state.value === 'failed') state.value = 'idle'
 })
 
 const charsLeft = computed(() => charsLeftDe(text.value))
@@ -95,27 +137,38 @@ onBeforeUnmount(() => clearTimeout(sayTimer))
 const field = useTemplateRef<HTMLTextAreaElement>('field')
 const thanks = useTemplateRef<HTMLElement>('thanks')
 
+/** A failure the form finds itself, before anything is sent. */
+function refuse(why: SiteFeedbackFailure) {
+  failure.value = why
+  state.value = 'failed'
+  field.value?.focus()
+}
+
 async function submit() {
   if (state.value === 'sending' || shownAt.value === undefined) return
-  if (!text.value.trim()) {
-    failure.value = 'empty'
-    state.value = 'failed'
-    field.value?.focus()
-    return
-  }
+  if (!text.value.trim()) return refuse('empty')
+  if (isSiteFeedbackTooLong(text.value)) return refuse('too-long')
   state.value = 'sending'
-  const body = siteFeedbackRequestOf({
-    text: text.value,
-    path: route.path,
-    claim: props.claim,
-    elapsedMs: performance.now() - shownAt.value,
-    website: website.value,
-  })
+  // What the reader saw when pressing goes, even if the dialog is closed
+  // and opened for another claim while the form waits.
+  const press = { text: text.value, path: route.path, claim: props.claim, website: website.value }
+  const wait = siteFeedbackWaitMs(performance.now() - shownAt.value)
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+  const body = siteFeedbackRequestOf({ ...press, elapsedMs: performance.now() - shownAt.value })
   try {
-    const response = await $fetch.raw(SITE_FEEDBACK_API, { method: 'POST', body })
+    const response = await $fetch.raw(SITE_FEEDBACK_API, {
+      method: 'POST',
+      body,
+      timeout: SITE_FEEDBACK_TIMEOUT_MS,
+      // A POST that timed out may have been stored; sent again it would be twice.
+      retry: 0,
+      referrerPolicy: 'origin',
+    })
     if (response.status !== 204) throw Object.assign(new Error('unexpected status'), { status: response.status })
     text.value = ''
     state.value = 'sent'
+    // Only where the reader can see it: a closed dialog shows the thanks on reopening, with the focus on its heading.
+    if (!props.active) return
     await nextTick()
     thanks.value?.focus()
   } catch (error) {
@@ -126,8 +179,7 @@ async function submit() {
 }
 
 async function writeAnother() {
-  state.value = 'idle'
-  shownAt.value = performance.now()
+  startOver()
   await nextTick()
   field.value?.focus()
 }
@@ -154,7 +206,7 @@ async function writeAnother() {
         </p>
         <p class="mt-3 leading-relaxed">
           {{ COPY.answerLead }}
-          <a :href="contact.mailto" class="link-inline whitespace-nowrap">{{ contact.email }}</a>.
+          <a :href="contact.mailto" class="link-inline wrap-anywhere">{{ contact.email }}</a>.
         </p>
       </template>
 
@@ -216,7 +268,7 @@ async function writeAnother() {
           {{ failureCopy.text }}
           <template v-if="failureCopy.mailLead">
             {{ failureCopy.mailLead }}
-            <a :href="contact.mailto" class="link-inline whitespace-nowrap">{{ contact.email }}</a>.
+            <a :href="contact.mailto" class="link-inline wrap-anywhere">{{ contact.email }}</a>.
           </template>
         </p>
       </div>

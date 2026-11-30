@@ -15,6 +15,7 @@ import {
   SITE_FEEDBACK_MAX_CHARS,
   SITE_FEEDBACK_MAX_CLAIM_CHARS,
   SITE_FEEDBACK_MAX_PAGE_CHARS,
+  SITE_FEEDBACK_MIN_ELAPSED_MS,
   SITE_FEEDBACK_REFUSALS,
   type SiteFeedbackRefusal,
   type SiteFeedbackRequest,
@@ -89,12 +90,44 @@ export function charsLeftDe(text: string): string | null {
 }
 
 /**
- * Why a send failed, in the reader's terms. Only three things differ for
- * the reader: the day is full (try tomorrow), the site's rate limit
- * answered (wait a minute), or anything else (try again). `empty` is the
- * form's own check before it sends: whitespace passes `required`.
+ * Whether the text is longer than the endpoint takes, counted as the
+ * endpoint counts it: after NFC and trimming (01.12.2026). The field's
+ * `maxlength` counts the text as typed, and a few characters grow under
+ * NFC (U+FB2C becomes three, U+0958 two), so 4,000 typed could be refused
+ * on the server, and sending again would never help.
  */
-export type SiteFeedbackFailure = 'empty' | 'day-full' | 'rate' | 'other'
+export function isSiteFeedbackTooLong(text: string): boolean {
+  return text.normalize('NFC').trim().length > SITE_FEEDBACK_MAX_CHARS
+}
+
+/**
+ * The form never sends sooner than this after it was shown (01.12.2026):
+ * the endpoint's minimum and a margin for the clocks of two processes. A
+ * reader who presses „Senden" sooner waits out the rest under „Wird
+ * gesendet …", so an honest reader never meets the refusal `too-fast`.
+ */
+export const SITE_FEEDBACK_SEND_AFTER_MS = SITE_FEEDBACK_MIN_ELAPSED_MS + 300
+
+/** How long the form still waits before it sends, `elapsedMs` after it was shown. */
+export function siteFeedbackWaitMs(elapsedMs: number): number {
+  return Math.max(0, SITE_FEEDBACK_SEND_AFTER_MS - elapsedMs)
+}
+
+/**
+ * How long the form waits for an answer (01.12.2026). Without a limit a
+ * request that never returns left „Wird gesendet …" up for good; after it
+ * the form says it failed and the text stays in the field.
+ */
+export const SITE_FEEDBACK_TIMEOUT_MS = 15_000
+
+/**
+ * Why a send failed, in the reader's terms. Only these things differ for
+ * the reader: the day is full (try tomorrow), the site's rate limit
+ * answered (wait a minute), the text is too long (shorten it), or anything
+ * else (try again). `empty` and `too-long` are also the form's own checks
+ * before it sends: whitespace passes `required`, and NFC passes `maxlength`.
+ */
+export type SiteFeedbackFailure = 'empty' | 'too-long' | 'day-full' | 'rate' | 'other'
 
 /** What a failure says: a sentence, and optionally a lead to the address and the address. */
 export interface SiteFeedbackFailureCopy {
@@ -106,6 +139,9 @@ export interface SiteFeedbackFailureCopy {
 export const SITE_FEEDBACK_FAILURES_DE: Record<SiteFeedbackFailure, SiteFeedbackFailureCopy> = {
   empty: {
     text: 'Das Feld ist noch leer.',
+  },
+  'too-long': {
+    text: `Der Text ist zu lang. Möglich sind höchstens ${formatNumberDe(SITE_FEEDBACK_MAX_CHARS)} Zeichen. Ihr Text steht noch im Feld.`,
   },
   'day-full': {
     text: 'Für heute nimmt der Monitor kein Feedback mehr an. Ihr Text steht noch im Feld.',
@@ -134,6 +170,7 @@ export function failureOf(status: number | undefined, data: unknown): SiteFeedba
   if (isRefusal(reason)) {
     if (reason === 'day-full') return 'day-full'
     if (reason === 'empty') return 'empty'
+    if (reason === 'too-long') return 'too-long'
     return 'other'
   }
   if (status === 429) return 'rate'
@@ -144,8 +181,9 @@ export function failureOf(status: number | undefined, data: unknown): SiteFeedba
  * The request body. The page is the path alone, never the query or the
  * fragment (the contract keeps no query string), and both it and the claim
  * are cut to what the endpoint takes, so a long path cannot refuse an
- * entry. The text goes as typed; the endpoint trims it. The hidden field is
- * sent only when something filled it.
+ * entry. The text goes in NFC, the form the endpoint keeps and counts
+ * (01.12.2026); the endpoint trims it. The hidden field is sent only when
+ * something filled it.
  */
 export function siteFeedbackRequestOf(input: {
   text: string
@@ -156,7 +194,7 @@ export function siteFeedbackRequestOf(input: {
 }): SiteFeedbackRequest {
   const page = (input.path.split(/[?#]/)[0] || '/').slice(0, SITE_FEEDBACK_MAX_PAGE_CHARS)
   const request: SiteFeedbackRequest = {
-    text: input.text,
+    text: input.text.normalize('NFC'),
     page,
     elapsedMs: Math.max(0, Math.round(input.elapsedMs)),
   }

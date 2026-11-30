@@ -14,10 +14,25 @@
  * to be read first, and on a phone a focused field brings up the keyboard
  * over it.
  *
+ * THE FORM STAYS MOUNTED once the dialog was first opened (01.12.2026); a
+ * closed <dialog> shows nothing. Mounted only while open, a send that the
+ * reader closed the dialog on finished in an unmounted form: the sent text
+ * stayed and no thanks came. `active` tells the form whether it is seen.
+ *
  * Below `sm` a sheet across the bottom of the screen, from `sm` a centred
- * box; never taller than the screen, its content scrolls inside. A click on
- * the backdrop closes it, which is harmless: the text stays (`draft`).
- * No animation.
+ * box; never wider or taller than the screen, its content scrolls inside.
+ * A click on the backdrop closes it, which is harmless: the text stays
+ * (`draft`). No animation.
+ *
+ * PLACED BY THE SCREEN, NOT BY THE PAGE (01.12.2026, WCAG 1.4.12). With
+ * larger text spacing at 320 px the dialog stood 336 px wide and its end,
+ * the failure line under „Senden", below the screen. Inside, the address
+ * and the heading now wrap. Outside, a phone's browser widens the layout
+ * viewport to the widest line of the page behind (the footer's address,
+ * a long law's name), and a fixed element's `100 %` and `bottom: 0` follow
+ * that, not the screen. So the box is placed and sized by `min(100%,
+ * 100dvw)` and `min(100%, 100dvh)`: the screen where the page is wider,
+ * the page where a scrollbar makes it narrower than the screen.
  */
 import { SITE_FEEDBACK_DE } from '~/utils/siteFeedback'
 
@@ -29,13 +44,17 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const heading = useTemplateRef<HTMLElement>('heading')
 let opener: HTMLElement | null = null
 
+/** Set on the first opening and never unset: from then on the form stays. */
+const opened = ref(false)
+
 watch(() => feedback?.isOpen.value, (open) => {
   const el = dialog.value
   if (!el) return
   if (open && !el.open) {
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    opened.value = true
     el.showModal()
-    // The form mounts with the open state; the heading is there already.
+    // The heading is outside the form and there already.
     heading.value?.focus()
   } else if (!open && el.open) {
     el.close()
@@ -68,14 +87,14 @@ function onClick(event: MouseEvent) {
     v-if="feedback?.enabled"
     ref="dialog"
     :aria-labelledby="headingId"
-    class="m-0 mt-auto max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-t-xl border border-b-0 border-hairline bg-surface p-0 text-ink backdrop:bg-ink/40 sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:rounded-xl sm:border-b print:hidden"
+    class="inset-auto top-[min(100%,100dvh)] left-0 m-0 max-h-[min(100%,100dvh)] w-[min(100%,100dvw)] max-w-none -translate-y-full overflow-y-auto overscroll-contain rounded-t-xl border border-b-0 border-hairline bg-surface p-0 text-ink backdrop:bg-ink/40 sm:top-[min(50%,50dvh)] sm:left-[min(50%,50dvw)] sm:max-h-[calc(min(100%,100dvh)-2rem)] sm:w-[calc(min(100%,100dvw)-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border-b print:hidden"
     @close="onClose"
     @pointerdown="onPointerDown"
     @click="onClick"
   >
     <div class="px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
       <div class="flex items-start justify-between gap-4">
-        <h2 :id="headingId" ref="heading" tabindex="-1" class="card-heading mt-1.5 rounded text-lg">
+        <h2 :id="headingId" ref="heading" tabindex="-1" class="card-heading mt-1.5 min-w-0 rounded text-lg">
           {{ COPY.name }}
         </h2>
         <UButton color="neutral" variant="ghost" class="-mr-2 shrink-0" @click="dialog?.close()">
@@ -83,10 +102,11 @@ function onClick(event: MouseEvent) {
         </UButton>
       </div>
       <SiteFeedbackForm
-        v-if="feedback.isOpen.value"
+        v-if="opened"
         v-model="feedback.draft.value"
         class="mt-3"
         :claim="feedback.claim.value"
+        :active="feedback.isOpen.value"
         closable
         @close="dialog?.close()"
       />

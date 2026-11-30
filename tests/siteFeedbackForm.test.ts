@@ -3,6 +3,7 @@ import {
   SITE_FEEDBACK_MAX_CHARS,
   SITE_FEEDBACK_MAX_CLAIM_CHARS,
   SITE_FEEDBACK_MAX_PAGE_CHARS,
+  SITE_FEEDBACK_MIN_ELAPSED_MS,
   SITE_FEEDBACK_REFUSALS,
 } from '../shared/utils/siteFeedback'
 import {
@@ -10,9 +11,11 @@ import {
   charsLeftDe,
   charsLeftOf,
   failureOf,
+  isSiteFeedbackTooLong,
   SITE_FEEDBACK_DE,
   SITE_FEEDBACK_FAILURES_DE,
   siteFeedbackRequestOf,
+  siteFeedbackWaitMs,
 } from '../app/utils/siteFeedback'
 
 describe('charsLeftDe', () => {
@@ -46,8 +49,13 @@ describe('failureOf', () => {
     expect(failureOf(422, { reason: 'empty' })).toBe('empty')
   })
 
+  it('reads a text too long from its reason', () => {
+    expect(failureOf(413, { reason: 'too-long' })).toBe('too-long')
+  })
+
   it('takes every other refusal, a missing endpoint and no answer at all as a plain failure', () => {
-    for (const reason of SITE_FEEDBACK_REFUSALS.filter((r) => r !== 'day-full' && r !== 'empty')) {
+    const own = ['day-full', 'empty', 'too-long']
+    for (const reason of SITE_FEEDBACK_REFUSALS.filter((r) => !own.includes(r))) {
       expect(failureOf(400, { reason })).toBe('other')
     }
     expect(failureOf(404, { statusMessage: 'Page not found' })).toBe('other')
@@ -57,6 +65,36 @@ describe('failureOf', () => {
 
   it('has words for every failure', () => {
     for (const copy of Object.values(SITE_FEEDBACK_FAILURES_DE)) expect(copy.text).toBeTruthy()
+  })
+
+  it('names the limit of a text too long, grouped the German way', () => {
+    expect(SITE_FEEDBACK_FAILURES_DE['too-long'].text).toContain('4.000 Zeichen')
+  })
+})
+
+describe('isSiteFeedbackTooLong', () => {
+  it('lets the limit through and stops one more', () => {
+    expect(isSiteFeedbackTooLong('x'.repeat(SITE_FEEDBACK_MAX_CHARS))).toBe(false)
+    expect(isSiteFeedbackTooLong('x'.repeat(SITE_FEEDBACK_MAX_CHARS + 1))).toBe(true)
+  })
+
+  it('counts after trimming, as the endpoint does', () => {
+    expect(isSiteFeedbackTooLong(`  ${'x'.repeat(SITE_FEEDBACK_MAX_CHARS)}\n\n`)).toBe(false)
+  })
+
+  it('counts after NFC, where a character can grow', () => {
+    // U+FB2C is one character typed and three after NFC.
+    const typed = '\uFB2C'.repeat(2000)
+    expect(typed.length).toBe(2000)
+    expect(isSiteFeedbackTooLong(typed)).toBe(true)
+  })
+})
+
+describe('siteFeedbackWaitMs', () => {
+  it('waits out the endpoint\'s minimum and a margin, and never less than nothing', () => {
+    expect(siteFeedbackWaitMs(0)).toBeGreaterThan(SITE_FEEDBACK_MIN_ELAPSED_MS)
+    expect(siteFeedbackWaitMs(500)).toBe(siteFeedbackWaitMs(0) - 500)
+    expect(siteFeedbackWaitMs(60_000)).toBe(0)
   })
 })
 
@@ -69,6 +107,10 @@ describe('siteFeedbackRequestOf', () => {
       page: '/entwuerfe/XXVIII/168',
       elapsedMs: 12346,
     })
+  })
+
+  it('sends the text in NFC, the form the endpoint counts', () => {
+    expect(siteFeedbackRequestOf({ ...base, text: 'a\u0308' }).text).toBe('\u00E4')
   })
 
   it('never sends a query or a fragment', () => {
