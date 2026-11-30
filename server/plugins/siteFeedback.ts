@@ -9,10 +9,21 @@
  *
  * The timer is unref'd, so it never keeps a process alive, and cleared on
  * Nitro's `close`.
+ *
+ * It also warns, once at start, when the form is on but
+ * `shared/data/site-feedback-groups.json` has no `collectingSince` (01.12.2026):
+ * until that day is set, `/feedback` cannot name a month that owes its
+ * round, and the promise of a round at the end of each month goes unwatched.
  */
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
+import groups from '../../shared/data/site-feedback-groups.json'
 import { SITE_FEEDBACK_SWEEP_INTERVAL_MS, sweepSiteFeedback } from '../utils/siteFeedback/store'
 
 export default defineNitroPlugin((nitroApp) => {
+  if (isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback) && groups.collectingSince === null) {
+    console.warn('[site-feedback] the form is on, but collectingSince is null: set it in shared/data/site-feedback-groups.json to the day the form went live, or /feedback never says that a month owes its round')
+  }
+
   let warned = false
   const sweep = async () => {
     try {
