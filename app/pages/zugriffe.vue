@@ -75,7 +75,8 @@ const KLASSE_NAME: Record<string, string> = {
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
   zugriffe: DATEN_TITLE_DE.zugriffe,
-  // Counted since 30.11.2026, the day the page was made.
+  // Made 30.11.2026; counted from the day „Feedback zum Monitor" is
+  // switched on (`siteFeedback`), since the page answers 404 before.
   feedback: 'Feedback zum Monitor',
   sonstige: 'Andere Seiten',
   feed: 'RSS-Feed (feed.xml)',

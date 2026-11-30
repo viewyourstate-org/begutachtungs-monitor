@@ -23,17 +23,6 @@ defineProps<{ view: SiteFeedbackView }>()
 
 <template>
   <div>
-    <section v-if="view.rounds.length" aria-labelledby="auswertungen-heading" class="mt-8">
-      <h3 id="auswertungen-heading" class="text-lg font-semibold text-ink">Gelesen je Monat</h3>
-      <ul class="mt-3 space-y-2 leading-relaxed text-ink-secondary">
-        <li v-for="round in view.rounds" :key="round.month">
-          <span class="font-medium text-ink">{{ monthLabelDe(round.month) }}</span>
-          (Auswertung vom {{ formatDateDe(round.published) }}):
-          {{ siteFeedbackFiguresDe(round) }}
-        </li>
-      </ul>
-    </section>
-
     <section
       v-for="block in view.byStatus"
       :key="block.status"
@@ -48,6 +37,16 @@ defineProps<{ view: SiteFeedbackView }>()
       </div>
     </section>
 
+    <!-- Under the concerns, because it is about them and nothing else on
+         the page: the rewrites below are the reader's, the figures are
+         counted. A caption at the foot, as a source line stands under its
+         table (`SectionCredits`). -->
+    <p v-if="view.byStatus.length" class="mt-6 text-xs leading-relaxed text-ink-muted">
+      Die Anliegen und was aus ihnen wurde, hat ein KI-Dienst aus den
+      Neufassungen entworfen. Jemand aus dem Verein hat es gelesen, bevor es
+      hier erschien.
+    </p>
+
     <section v-if="view.ungrouped.length" aria-labelledby="ungrouped-heading" class="mt-10">
       <h3 id="ungrouped-heading" class="text-lg font-semibold text-ink">{{ SITE_FEEDBACK_UNGROUPED_DE }}</h3>
       <p class="mt-1 leading-relaxed text-ink-secondary">
@@ -55,6 +54,20 @@ defineProps<{ view: SiteFeedbackView }>()
         werden sie einem Anliegen zugeordnet.
       </p>
       <SiteFeedbackGroupsEntries :entries="view.ungrouped" class="mt-4 border-t border-hairline pt-4" />
+    </section>
+
+    <!-- Last: a reader comes for what became of a concern; how many entries
+         a month had is the bookkeeping behind it, and the list grows by a
+         line every month. -->
+    <section v-if="view.rounds.length" aria-labelledby="auswertungen-heading" class="mt-10">
+      <h3 id="auswertungen-heading" class="text-lg font-semibold text-ink">Gelesen je Monat</h3>
+      <ul class="mt-3 space-y-2 leading-relaxed text-ink-secondary">
+        <li v-for="round in view.rounds" :key="round.month">
+          <span class="font-medium text-ink">{{ monthLabelDe(round.month) }}</span>
+          (Auswertung vom {{ formatDateDe(round.published) }}):
+          {{ siteFeedbackFiguresDe(round) }}
+        </li>
+      </ul>
     </section>
   </div>
 </template>

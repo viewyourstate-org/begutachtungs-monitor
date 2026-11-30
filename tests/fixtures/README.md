@@ -1,12 +1,15 @@
 # Fixture provenance
 
-Nothing in this directory is invented: every file is a recording of an official
+Nothing in this directory is invented, with one exception named at the end of
+this paragraph: every file is a recording of an official
 document or of an official list, checked in so the tests need no network. The
 table says for each one what it holds, where it came from, under which licence,
 and when it was fetched. The date is the first commit that carries the file
 (`git log --follow --format=%as -- <file> | tail -1`), which is the day it was
 pulled from upstream; a document recorded again later shows up as a commit, not
-as a silent overwrite.
+as a silent overwrite. The exception is `site-feedback/`: its entries, concerns
+and rounds are made up for the tests of `/feedback`, and its own README says
+so.
 
 The monitor draws on two upstreams and their terms are not the same, so the
 per-dataset split the site prints on `/impressum` holds here too.

@@ -84,7 +84,7 @@ const view = siteFeedbackView(ENTRIES, GROUPS, todayIso())
            the wrapper gives it the paragraph gap under the heading. -->
       <ClientOnly>
         <div class="mt-3">
-          <SiteFeedbackForm />
+          <SiteFeedbackForm plain />
         </div>
         <template #fallback>
           <p>
@@ -98,11 +98,6 @@ const view = siteFeedbackView(ENTRIES, GROUPS, todayIso())
 
     <ProseSection id="anliegen" heading="Was eingegangen ist und was daraus wurde">
       <p>{{ siteFeedbackStateDe(view.state) }}</p>
-      <p>
-        Die Anliegen und was aus ihnen wurde, fasst ein KI-Dienst aus den
-        Neufassungen zusammen. Jemand aus dem Verein liest es, bevor es hier
-        erscheint.
-      </p>
       <p v-if="view.empty">
         Bisher steht hier nichts: Noch ist kein Feedback gelesen worden.
       </p>

@@ -38,18 +38,25 @@ export const SITE_FEEDBACK_DE = {
   noticeBefore: 'Das ist kein Kontaktformular: Niemand antwortet Ihnen darauf. Wir lesen jedes Feedback, sammeln es und zeigen auf der Seite „',
   /** The page's name, the link to it. */
   pageName: 'Feedback zum Monitor',
-  noticeAfter: '", was eingegangen ist und was daraus wird, in eigenen Worten neu gefasst und ohne Namen.',
+  noticeAfter: '“, was eingegangen ist und was daraus wird, in eigenen Worten neu gefasst und ohne Namen.',
 
   /** Then the address, then a full stop. */
   answerLead: 'Sie möchten eine Antwort? Schreiben Sie an',
 
   label: 'Was ist unklar, falsch, schlecht benannt oder fehlt?',
 
-  /** Then the path, then `sentAfter`. */
+  /**
+   * What is sent along. Two wordings, because „nur die Adresse" is untrue
+   * when the form was opened from „Fehler melden": then what the section's
+   * credit line called ours („Markierung") goes along too, and the
+   * sentence names both. Order: `sentBefore`, the path, `sentAfter`; or
+   * `sentBeforeWithClaim`, the path, `sentClaimLead`, the claim,
+   * `sentAfter`.
+   */
   sentBefore: 'Mitgeschickt wird nur die Adresse dieser Seite:',
+  sentBeforeWithClaim: 'Mitgeschickt werden nur die Adresse dieser Seite,',
+  sentClaimLead: ', und worauf sich Ihr Hinweis bezieht:',
   sentAfter: '. Kein Name, keine E-Mail-Adresse. Bitte schreiben Sie nichts hinein, woran man Sie erkennt.',
-  /** Then what the section's credit line called ours („Markierung"). */
-  claimLead: 'Betrifft:',
 
   notAStatement: 'Das ist auch keine Stellungnahme zu einem Entwurf.',
 
@@ -57,7 +64,7 @@ export const SITE_FEEDBACK_DE = {
   sending: 'Wird gesendet …',
 
   thanksBefore: 'Angekommen, danke. Was aus dem Feedback wird, steht auf der Seite „',
-  thanksAfter: '".',
+  thanksAfter: '“.',
   another: 'Noch etwas schreiben',
 
   /** Opens every failure message, so the state is said in words, not by a colour. */

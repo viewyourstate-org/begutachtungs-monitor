@@ -13,9 +13,12 @@
  *
  * TWO USES, ONE SET OF PROPS. In the dialog the text is the layout's
  * `draft` (`v-model`), so it survives closing the dialog, and `claim` comes
- * from „Fehler melden". On `/feedback` the form takes no props and keeps
- * its own text. `closable` adds „Schließen" beside „Noch etwas schreiben"
- * after a send, for the dialog.
+ * from „Fehler melden". On `/feedback` the form keeps its own text.
+ * `closable` adds „Schließen" beside „Noch etwas schreiben" after a send,
+ * for the dialog. `plain` leaves out the notice and the address for an
+ * answer: on `/feedback` the section right above the form says both, and
+ * said twice within one screen they read as a warning, with a link to the
+ * page the reader is on.
  *
  * NEVER „ANGEKOMMEN" WITHOUT 204. Only a 204 from the endpoint is a stored
  * entry; any other answer, or none, is a failure, and the text stays in
@@ -42,6 +45,8 @@ const props = defineProps<{
   claim?: string
   /** Offer „Schließen" after a send (the dialog). */
   closable?: boolean
+  /** Without the notice and the address for an answer (`/feedback`, which says both above the form). */
+  plain?: boolean
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -143,15 +148,17 @@ async function writeAnother() {
     </div>
 
     <form v-else class="text-ink-secondary" @submit.prevent="submit">
-      <p class="leading-relaxed">
-        {{ COPY.noticeBefore }}<NuxtLink :to="SITE_FEEDBACK_PATH" class="link-inline">{{ COPY.pageName }}</NuxtLink>{{ COPY.noticeAfter }}
-      </p>
-      <p class="mt-3 leading-relaxed">
-        {{ COPY.answerLead }}
-        <a :href="contact.mailto" class="link-inline whitespace-nowrap">{{ contact.email }}</a>.
-      </p>
+      <template v-if="!plain">
+        <p class="leading-relaxed">
+          {{ COPY.noticeBefore }}<NuxtLink :to="SITE_FEEDBACK_PATH" class="link-inline">{{ COPY.pageName }}</NuxtLink>{{ COPY.noticeAfter }}
+        </p>
+        <p class="mt-3 leading-relaxed">
+          {{ COPY.answerLead }}
+          <a :href="contact.mailto" class="link-inline whitespace-nowrap">{{ contact.email }}</a>.
+        </p>
+      </template>
 
-      <label :for="ids.field" class="mt-5 block font-medium text-ink">{{ COPY.label }}</label>
+      <label :for="ids.field" class="block font-medium text-ink" :class="plain ? '' : 'mt-5'">{{ COPY.label }}</label>
       <!-- `field-sizing` is left alone: a field that grows with its text
            would push „Senden" out of the dialog's view on a phone. -->
       <textarea
@@ -176,12 +183,14 @@ async function writeAnother() {
         <input :id="ids.website" v-model="website" type="text" name="website" tabindex="-1" autocomplete="off">
       </div>
 
-      <div :id="ids.hint" class="mt-3 text-sm leading-relaxed">
-        <p v-if="claim">{{ COPY.claimLead }} {{ claim }}</p>
-        <p>
+      <p :id="ids.hint" class="mt-3 text-sm leading-relaxed">
+        <template v-if="claim">
+          {{ COPY.sentBeforeWithClaim }} <span class="font-medium text-ink wrap-anywhere">{{ route.path }}</span>{{ COPY.sentClaimLead }} <span class="font-medium text-ink">{{ claim }}</span>{{ COPY.sentAfter }}
+        </template>
+        <template v-else>
           {{ COPY.sentBefore }} <span class="font-medium text-ink wrap-anywhere">{{ route.path }}</span>{{ COPY.sentAfter }}
-        </p>
-      </div>
+        </template>
+      </p>
       <p class="mt-3 text-sm leading-relaxed">{{ COPY.notAStatement }}</p>
 
       <div class="mt-5">
