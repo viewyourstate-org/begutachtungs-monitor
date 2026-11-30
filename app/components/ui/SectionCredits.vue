@@ -73,6 +73,16 @@
  * address written out, which is the link; whoever's link opens nothing
  * reads the address. A second sentence explaining the link and a copy
  * button stood there briefly and were taken out again as over-explaining.
+ *
+ * Since 30.11.2026, where „Feedback zum Monitor" is switched on
+ * (`runtimeConfig.public.siteFeedback`), the words open its dialog instead
+ * (`useSiteFeedback`), with the claim as „Betrifft: …". The mail needed a
+ * mail program, and a reader without one met a sentence instead of a way
+ * to say it; the form needs nothing but the page. The look stays: muted,
+ * at the same place, with the summary's hit area and ground, but without
+ * the chevron, because nothing opens beneath the line any more. Whoever
+ * wants an answer still finds the address in the dialog. Switched off, or
+ * where no layout provides the dialog, the note opens as before.
  */
 import { sourceLineDe, type SourceEntry } from '#shared/utils/provenance'
 import { REPORT_LABEL_DE, REPORT_LEAD_DE } from '~/utils/contact'
@@ -115,6 +125,7 @@ const claim = computed(() => {
   return claims.join(', ')
 })
 const { email, reportHref } = useContact()
+const feedback = useSiteFeedback()
 
 /**
  * „Methode" and „Fehler melden" share a `name`, so the browser keeps one of
@@ -150,7 +161,15 @@ const group = useId()
       </template>
     </TermNote>
     <NuxtLink v-else-if="method" :to="method" class="link-muted">Methode</NuxtLink>
-    <TermNote v-if="claim" :name="group">
+    <button
+      v-if="claim && feedback?.enabled"
+      type="button"
+      class="-mx-1 -my-2 inline-flex min-h-target items-center rounded px-1 py-2 hover:bg-hover"
+      @click="feedback.open(claim)"
+    >
+      {{ REPORT_LABEL_DE }}
+    </button>
+    <TermNote v-else-if="claim" :name="group">
       {{ REPORT_LABEL_DE }}
       <template #note>
         <p class="text-sm leading-relaxed text-ink-secondary">

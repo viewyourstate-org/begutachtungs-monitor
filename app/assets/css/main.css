@@ -781,6 +781,28 @@
   }
 }
 
+/*
+ * A short screen (30.11.2026): a phone held sideways, or a laptop at 400 %
+ * zoom (WCAG 1.4.10). There a thing fixed to the screen's edge covers a
+ * fifth of it, so it stands in the page's flow instead
+ * (`SiteFeedbackButton`).
+ */
+@custom-variant short (@media (max-height: 30rem));
+
+/*
+ * The button „Feedback zum Monitor" floats at the bottom right; a focused
+ * element or an anchor jump stops above it, never behind it (WCAG 2.2,
+ * 2.4.11). As tall as the room its wrapper keeps in the page. Only where it
+ * floats: not while the feature is off, not on `/feedback`, not on a short
+ * screen.
+ */
+html:has(.site-feedback-dock) {
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  @media (max-height: 30rem) {
+    scroll-padding-bottom: 0;
+  }
+}
+
 /* In-page anchor jumps glide — but only for users without reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {

@@ -1,3 +1,12 @@
+<script setup lang="ts">
+/* „Feedback zum Monitor": the dialog's state, shared by the button, the
+   dialog and „Fehler melden" in the pages' credit lines
+   (`useSiteFeedback`). Here, because the layout stays mounted across
+   client-side navigation, and a text typed so far survives it. The
+   missing-page variant of `error.vue` renders this layout too. */
+provideSiteFeedback()
+</script>
+
 <template>
   <div class="flex min-h-screen flex-col">
     <a
@@ -12,5 +21,10 @@
       <slot />
     </main>
     <AppFooter />
+    <!-- „Feedback zum Monitor" (30.11.2026): after the footer, so on a
+         short screen, where it stops floating, it stands at the page's
+         end. Both render nothing while the feature is off. -->
+    <SiteFeedbackButton />
+    <SiteFeedbackDialog />
   </div>
 </template>
