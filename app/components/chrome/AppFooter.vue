@@ -21,6 +21,11 @@
  *     ministries;
  *   - „Über das Projekt" (29.11.2026) — the project page, whose header label
  *     gave way to „Daten" (`AppHeader`);
+ *   - „Feedback zum Monitor" (01.12.2026), only where the feature is on —
+ *     the way to write to the monitor that is there on every page: without
+ *     script, on a page too short to scroll, and while the floating button
+ *     is still hidden (it appears only once the reader has scrolled). A
+ *     plain link to the page, not the dialog;
  *   - source code — AGPL § 13 requires offering users the source on network
  *     interaction: this link is the implementation, not an extra;
  *   - „Am Monitor mitwirken" with the address, the first line and the one
@@ -53,14 +58,19 @@
  * above, a licence condition on every page, not a way to a page.
  */
 
+import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { COOPERATION_DE } from '~/utils/contact'
+import { SITE_FEEDBACK_DE, SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 const contact = useContact()
+const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
-/* In the order a reader looks for them: the project, the sources it
-   credits, the two pages the law asks for, then support and the code. */
+/* In the order a reader looks for them: the project and the way to write
+   to it, the sources it credits, the two pages the law asks for, then
+   support and the code. */
 const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
   { label: 'Über das Projekt', to: '/ueber' },
+  ...(siteFeedback ? [{ label: SITE_FEEDBACK_DE.name, to: SITE_FEEDBACK_PATH }] : []),
   { label: 'Quellen und Lizenzen', to: '/quellen' },
   { label: 'Impressum', to: '/impressum' },
   { label: 'Datenschutz', to: '/datenschutz' },

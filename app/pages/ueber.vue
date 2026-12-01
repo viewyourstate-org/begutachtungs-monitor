@@ -4,6 +4,7 @@ import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PUBLISHER } from '~/utils/publisher'
+import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 usePageSeo({
   title: 'Über das Projekt',
@@ -15,6 +16,14 @@ const { webcalUrl, googleCalUrl, icsDisplayUrl } = useFeedUrls()
 const { siteUrl, siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
 const siteFeedback = isSiteFeedbackOn(siteFeedbackSwitch)
 const contact = useContact()
+const feedback = useSiteFeedback()
+
+/** Hydrated and where the layout provides the dialog, it opens; otherwise the link leads to `/feedback`. */
+function openFeedback(event: MouseEvent) {
+  if (!feedback?.enabled) return
+  event.preventDefault()
+  feedback.open()
+}
 </script>
 
 <template>
@@ -321,11 +330,16 @@ const contact = useContact()
       </p>
       <!-- 30.11.2026: where „Feedback zum Monitor" is on, it is the first
            way named, and „Fehler melden" opens its field instead of a mail
-           (`SectionCredits`). A copy without it keeps the paragraph below. -->
+           (`SectionCredits`). A copy without it keeps the paragraph below.
+           Since 01.12.2026 its first mention opens the field, as „Fehler
+           melden" does, and leads to `/feedback` without script. -->
       <p v-if="siteFeedback">
         Eine Angabe stimmt nicht, ein Paragraph ist falsch zugeordnet, etwas
         fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft: über
-        „Feedback zum Monitor“ auf jeder Seite (ohne Absender, ohne Antwort),
+        <NuxtLink v-slot="{ href }" :to="SITE_FEEDBACK_PATH" custom>
+          <a :href="href" class="link-inline" @click="openFeedback">„Feedback zum Monitor“</a>
+        </NuxtLink>
+        auf jeder Seite (ohne Absender, ohne Antwort),
         per E-Mail oder als
         <ExternalLink
           href="https://github.com/viewyourstate-org/begutachtungs-monitor/issues"
