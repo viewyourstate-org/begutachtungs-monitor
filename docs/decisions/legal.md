@@ -181,12 +181,22 @@ an entry holds, and the other areas: `docs/decisions.md`.
   erkennt", which one missed rewrite would have made untrue, and it did
   not name the check that is the gate.
 - **The originals never reach a hosted AI service; the round reads only
-  what is published** (30.11.2026). The reading tool refuses to read the
+  the rewrites, before they are pushed** (30.11.2026; the order
+  01.12.2026, maintainer). The reading tool refuses to read the
   server from inside an AI coding session or without a terminal: the
   originals would go to the provider and into the session's transcript. At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
-  someone from the Verein reads the draft before it is committed.
+  someone from the Verein reads the draft before it is committed. The
+  month's new rewrites are committed on the round's branch and not pushed
+  before the round has read them, first of all for what still points to a
+  person: the push is the one step that cannot be undone, and this is the
+  last reading before it. It is a second reading and no second gate: the
+  service does not see the original, so it cannot tell a writer's own
+  municipality from the Land a concern is about. The price is that the
+  service may read a rewrite that is then changed and never published in
+  that wording. Until 01.12.2026 this entry said the round reads „only
+  what is published", which nothing in the procedure ensured.
   `/datenschutz#feedback` names the service, and „Was nicht passiert"
   carries the exception to „keine Übermittlung in Drittstaaten": whether a
   recipient is named is judged from the controller's side at the time of
@@ -226,7 +236,7 @@ an entry holds, and the other areas: `docs/decisions.md`.
   leaves the writer's own sentences minus the names; style and indirect
   giveaways stay. A rewrite is another person's sentence about the same
   concern, and it is published anyway, so the service sees nothing that is
-  not public.
+  not about to be public (the order of the round: „Privacy", above).
 - **A stricter limit per sender for feedback** (30.11.2026). One entry per
   half hour would keep a sender's address in the limiter's memory for an
   hour and a half; the bucket forgets it after three minutes, like the

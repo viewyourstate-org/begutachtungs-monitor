@@ -86,6 +86,9 @@ export const TEXT = {
     '',
     'Die Umformulierungen sind veröffentlicht, sobald die Datei committet und gepusht ist, und lassen sich dann nicht mehr aus der Geschichte nehmen.',
     `Vor dem Commit den Diff lesen: git diff -- ${s.dataPath}`,
+    // 01.12.2026: the round reads the new rewrites once more before the
+    // push, the one step that cannot be undone (`docs/decisions/legal.md`).
+    'Auf dem Zweig der Auswertung committen und erst pushen, wenn die Auswertung des Monats sie gelesen hat (.claude/skills/feedback-round).',
   ].join('\n'),
 } as const
 

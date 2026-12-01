@@ -6,7 +6,9 @@
  * `shared/data/site-feedback-entries.json`: written by the reading tool
  * (`pnpm feedback:read`), run by someone from the Verein in a plain
  * terminal. For each entry read it keeps the rewrite, or counts the entry
- * as dropped (spam, nothing to act on). Nothing else writes this file.
+ * as dropped (spam, nothing to act on). Nothing else writes this file,
+ * with one exception: a rewrite the round finds still pointing to a person
+ * is changed or taken out by hand before it is pushed (01.12.2026).
  *
  * `shared/data/site-feedback-groups.json`: written in the round at the end
  * of each month (`.claude/skills/feedback-round`). An AI service orders the
@@ -17,7 +19,8 @@
  *
  * Both lie in the public repository, so a rewrite is published the moment
  * it is pushed and cannot be taken back out of the history. That is why
- * the reading tool asks for a decision per entry.
+ * the reading tool asks for a decision per entry, and why the round reads
+ * a month's new rewrites once more before they are pushed.
  */
 
 /** A month as `YYYY-MM`. */
