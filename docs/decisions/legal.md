@@ -206,6 +206,20 @@ an entry holds, and the other areas: `docs/decisions.md`.
   says „keine eingebundenen Drittanbieter" since 01.12.2026 (maintainer):
   the bare „keine Drittanbieter" stood against the service named here,
   and nothing is embedded in a page either way.
+- **The AI service is named as a precaution, and the round runs without a
+  processor contract** (01.12.2026, maintainer). A person checks every
+  rewrite against the original before it is kept, and a rewrite is
+  published anyway, so the service receives nothing the public does not.
+  Naming it concedes nothing about a rewrite being personal data: no
+  contract under Art 28 GDPR is sought, and the page names no basis for a
+  transfer. The service stays named all the same, on
+  `/datenschutz#feedback` and under the list on `/feedback`. The
+  repository shows that an AI service orders the rewrites, and a page
+  silent about what its own code says is what a reader could hold against
+  the monitor; and the page stays true on the day a rewrite misses
+  something. Rejected the same day: no mention at all, and a business
+  account with a contract for a text that is public. This rests on our own
+  reasoning, not on a lawyer's reading.
 - **No person is named for it** (maintainer, 30.11.2026): on the pages, in
   comments and in the procedure it is „jemand aus dem Verein". It stays
   true whoever reads.
