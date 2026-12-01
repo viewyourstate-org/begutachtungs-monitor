@@ -238,8 +238,9 @@ and copy everywhere. What an entry holds, and the other areas:
   of a running Frist. A closed row carries none; its page says it.
   **On the draft's page** the Frist is a check `/zahlen` counts
   (`DraftFristChart` in `CountedCheck`, 29.11.2026): `/zahlen`'s question
-  „Wie lang war die Frist?" as the heading, also while the Frist runs; the
-  length; one bar, the same for every draft of every period — a track of
+  „Wie lang war die Frist?" as the heading, „Wie lang ist die Frist?" while
+  it runs (01.12.2026, maintainer; „war" in both states until then, which
+  said of an open Frist that it was over); the length; one bar, the same for every draft of every period — a track of
   seven weeks with the week numbers under it, the draft's Frist in
   `/zahlen`'s Frist tones (light grey under six weeks, ink from six weeks
   on; not the highlighter, which marks what is current or stands out among

@@ -361,11 +361,13 @@ const FRIST_CLASS_DE = {
 
 /**
  * The Frist as a check `/zahlen` counts for the period (`CountedCheck`,
- * 29.11.2026): its question, in `/zahlen`'s words, and the way to the
- * section that counts it, the link's words naming what it shows.
+ * 29.11.2026): its question and the way to the section that counts it, the
+ * link's words naming what it shows. The question is `/zahlen`'s, in the
+ * present tense while the Frist runs (01.12.2026); `/zahlen` and the link to
+ * it are about a whole period and keep „war".
  */
 export const FRIST_CHECK_DE = {
-  question: 'Wie lang war die Frist?',
+  question: { running: 'Wie lang ist die Frist?', closed: 'Wie lang war die Frist?' },
   to: '/zahlen#frist',
   linkText: 'Alle Entwürfe: Wie lang war die Frist?',
 } as const

@@ -649,7 +649,7 @@ const ministryLinks = computed(() => {
                 <!-- „Wie lang war die Frist?": one bar against the Regelfall
                    and the period's median (`DraftFristChart`, 29.11.2026; a
                    single dot on a line in the frame until then). -->
-                <DraftFristChart class="mt-8" :start="fristStart" :deadline="data.deadline" />
+                <DraftFristChart class="mt-8" :start="fristStart" :deadline="data.deadline" :running="windows.begutachtung" />
                 <!-- The bar's median is ours, computed over Parliament's
                    drafts of the period; the Regelfall is the regulation's.
                    „Methode" opens what the Frist is held against

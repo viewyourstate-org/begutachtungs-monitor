@@ -492,7 +492,7 @@ const doorHref = computed(() => {
             <FactList v-if="fristFacts.length" :facts="fristFacts" />
             <!-- „Wie lang war die Frist?": the bar against the Regelfall and
                the period's median (`DraftFristChart`), as on the draft page. -->
-            <DraftFristChart v-if="fristFacts.length" :start="data.startedAt" :deadline="data.deadline" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
+            <DraftFristChart v-if="fristFacts.length" :start="data.startedAt" :deadline="data.deadline" :running="data.active" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
             <PageSubsection heading="Stellungnahmen">
               <!-- Why there is no list opens in place (14.11.2026; on
                  /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In

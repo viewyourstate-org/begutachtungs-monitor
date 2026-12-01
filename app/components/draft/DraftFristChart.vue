@@ -4,7 +4,7 @@ import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristSpanDe, type FristKind } from '~/utils/deadlines'
 
 /**
- * „Wie lang war die Frist?" on a draft's page: one bar, the same for every
+ * „Wie lang war die Frist?" on a draft's page („ist" while it runs): one bar, the same for every
  * draft of every period (29.11.2026, maintainer; a column chart of the
  * counted period for an afternoon, a single dot on a line before that).
  *
@@ -33,6 +33,8 @@ const props = withDefaults(defineProps<{
   /** The day the Frist began, as the page counts it (`draftFristStart`, or the RIS record's Beginn). */
   start: string | null | undefined
   deadline: string | null | undefined
+  /** Whether the Frist still runs: the question's tense. */
+  running: boolean
   /** Whose practice the median is: Ministerialentwürfe or Verordnungen. */
   kind?: FristKind
 }>(), { kind: 'entwurf' })
@@ -51,7 +53,7 @@ const median = computed(() => fristPeriodFor(props.start, props.kind)?.practice.
 </script>
 
 <template>
-  <PageSubsection v-if="days" :heading="FRIST_CHECK_DE.question">
+  <PageSubsection v-if="days" :heading="FRIST_CHECK_DE.question[running ? 'running' : 'closed']">
     <CountedCheck :yardstick="BEDINGUNGEN_MASSSTAB.frist" :to="FRIST_CHECK_DE.to" :link-text="FRIST_CHECK_DE.linkText">
       <p class="text-sm text-ink tabular-nums">
         {{ length }}
