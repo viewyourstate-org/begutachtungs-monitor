@@ -82,11 +82,11 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   be fixed by now" is `offen`. `reason` says what was done, as it was on
   that day: no „jetzt", „inzwischen" or „bald", and no promise. It is not
   edited afterwards, and the round never checks an `umgesetzt` concern
-  again; after a year the page folds it away.
+  again.
 - **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
   decided. The honest default. `reason` says what is open about the
   concern („Offen ist, ob …"); that it was read and that nothing is
-  decided already stands under the heading and is not repeated.
+  decided already stands under the tab and is not repeated.
 - **`nicht-geplant`** (shown as „Derzeit nicht geplant"): the reason in
   one or two sentences, from the public rules (`CLAUDE.md`, „Deferred on
   purpose"; `docs/decisions/`). Where something else serves the need, name

@@ -7,17 +7,17 @@ import { SITE_FEEDBACK_STATUSES, type SiteFeedbackEntriesFile, type SiteFeedback
 import {
   isDay,
   lastDayOfMonth,
-  SITE_FEEDBACK_RECENT_YEARS,
   SITE_FEEDBACK_ROUND_EARLY_DAYS,
+  siteFeedbackAnswerMonths,
   siteFeedbackByStatus,
   siteFeedbackEntriesByMonth,
+  siteFeedbackInMonth,
   siteFeedbackProblems,
   siteFeedbackRoundFigures,
   siteFeedbackState,
   siteFeedbackView,
-  yearsBefore,
 } from '../shared/utils/siteFeedbackRounds'
-import { dayMonthLabelDe, monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_STATUS_DE, siteFeedbackOlderDe, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
+import { dayMonthLabelDe, monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
 // Made up for these tests, not a real round: tests/fixtures/site-feedback/README.md.
 import fixtureEntries from './fixtures/site-feedback/entries.json'
 import fixtureGroups from './fixtures/site-feedback/groups.json'
@@ -50,15 +50,6 @@ describe('months and days', () => {
     expect(isDay('2026-13-01')).toBe(false)
     expect(isDay('30.11.2026')).toBe(false)
   })
-
-  it('steps a year back, 29 February included', () => {
-    expect(yearsBefore('2026-12-01', 1)).toBe('2025-12-01')
-    expect(yearsBefore('2027-01-01', 1)).toBe('2026-01-01')
-    // 29 February 2027 does not exist; Date.UTC rolls it to 1 March, which is fine for a fold.
-    expect(yearsBefore('2028-02-29', 1)).toBe('2027-03-01')
-    expect(SITE_FEEDBACK_RECENT_YEARS).toBe(1)
-  })
-
   it('names months in Austrian German', () => {
     expect(monthLabelDe('2027-01')).toBe('Jänner 2027')
     expect(monthLabelDe('2026-11')).toBe('November 2026')
@@ -146,61 +137,48 @@ describe('concerns by status', () => {
   it('know three answers, in this order, under these headings', () => {
     expect(SITE_FEEDBACK_STATUSES).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
     expect(SITE_FEEDBACK_STATUSES.map((s) => SITE_FEEDBACK_STATUS_DE[s])).toEqual(['Umgesetzt', 'Vorgemerkt', 'Derzeit nicht geplant'])
-    expect(siteFeedbackByStatus(entries(), groups(), TODAY).map((b) => b.status)).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
+    expect(siteFeedbackByStatus(entries(), groups()).map((b) => b.status)).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
   })
 
-  it('leave out a status without a concern', () => {
+  it('keep a status without a concern, as a tab that counts none', () => {
     const g = groups()
     g.groups = g.groups.filter((x) => x.status !== 'offen')
-    expect(siteFeedbackByStatus(entries(), g, TODAY).map((b) => b.status)).toEqual(['umgesetzt', 'nicht-geplant'])
+    expect(siteFeedbackByStatus(entries(), g).map((b) => [b.status, b.groups.length])).toEqual([['umgesetzt', 1], ['offen', 0], ['nicht-geplant', 1]])
   })
 
   it('stand most recently decided first within a status, never by how often they were named', () => {
     const g = groups()
     for (const x of g.groups) x.status = 'offen'
-    const order = siteFeedbackByStatus(entries(), g, TODAY)[0]!.groups.map((v) => v.group.id)
+    const order = siteFeedbackByStatus(entries(), g)[1]!.groups.map((v) => v.group.id)
     // Two share 2026-10-31; the id breaks the tie so the order never flickers.
     expect(order).toEqual(['abkuerzung-me', 'suche-landesgesetze', 'benachrichtigung-mail', 'spalte-frist'])
   })
 
   it('carry their rewrites newest first', () => {
-    const umgesetzt = siteFeedbackByStatus(entries(), groups(), TODAY)[0]!
+    const umgesetzt = siteFeedbackByStatus(entries(), groups())[0]!
     expect(umgesetzt.groups[0]!.entries.map((e) => e.id)).toEqual(['f-2026-10-001', 'f-2026-09-002', 'f-2026-08-001'])
   })
 
-  it('fold an Umgesetzt record away the day after it is a year old, and keep it in view on that day', () => {
-    // abkuerzung-me was answered 2026-10-31.
-    const onTheDay = siteFeedbackByStatus(entries(), groups(), '2027-10-31')[0]!
-    expect(onTheDay.groups.map((v) => v.group.id)).toEqual(['abkuerzung-me'])
-    expect(onTheDay.older).toEqual([])
-    const dayAfter = siteFeedbackByStatus(entries(), groups(), '2027-11-01')[0]!
-    expect(dayAfter.status).toBe('umgesetzt')
-    expect(dayAfter.groups).toEqual([])
-    expect(dayAfter.older.map((v) => v.group.id)).toEqual(['abkuerzung-me'])
-    expect(siteFeedbackOlderDe(dayAfter.older.length)).toBe('Älter als ein Jahr (1)')
+  it('offer the months an answer on the page was given in, newest first', () => {
+    expect(siteFeedbackAnswerMonths(siteFeedbackByStatus(entries(), groups()))).toEqual(['2026-10', '2026-09', '2026-08'])
+    expect(siteFeedbackAnswerMonths([])).toEqual([])
   })
 
-  it('keep a block whose concerns are all older than a year, and sort the old ones as the rest', () => {
-    const g = groups()
-    for (const x of g.groups) { x.status = 'umgesetzt'; x.where = '/entwuerfe' }
-    const blocks = siteFeedbackByStatus(entries(), g, '2028-06-01')
-    expect(blocks.map((b) => b.status)).toEqual(['umgesetzt'])
-    expect(blocks[0]!.groups).toEqual([])
-    expect(blocks[0]!.older.map((v) => v.group.id)).toEqual(['abkuerzung-me', 'suche-landesgesetze', 'benachrichtigung-mail', 'spalte-frist'])
+  it('narrow to the month of the answer under every status at once', () => {
+    const blocks = siteFeedbackByStatus(entries(), groups())
+    const ids = (month: string) => siteFeedbackInMonth(blocks, month).map((b) => b.groups.map((v) => v.group.id))
+    expect(ids('2026-10')).toEqual([['abkuerzung-me'], ['suche-landesgesetze'], []])
+    expect(ids('2026-09')).toEqual([[], [], ['benachrichtigung-mail']])
+    expect(ids('')).toEqual([['abkuerzung-me'], ['suche-landesgesetze', 'spalte-frist'], ['benachrichtigung-mail']])
   })
 
-  it('never fold Vorgemerkt or Derzeit nicht geplant, however old', () => {
-    const blocks = siteFeedbackByStatus(entries(), groups(), '2030-01-01')
-    const offen = blocks.find((b) => b.status === 'offen')!
-    const nicht = blocks.find((b) => b.status === 'nicht-geplant')!
-    expect(offen.groups.map((v) => v.group.id)).toEqual(['suche-landesgesetze', 'spalte-frist'])
-    expect(offen.older).toEqual([])
-    expect(nicht.groups.map((v) => v.group.id)).toEqual(['benachrichtigung-mail'])
-    expect(nicht.older).toEqual([])
+  it('say which tab has none, and in which month', () => {
+    expect(SITE_FEEDBACK_LIST_DE.empty('offen', '')).toBe('Kein Anliegen unter „Vorgemerkt“')
+    expect(SITE_FEEDBACK_LIST_DE.empty('nicht-geplant', '2026-10')).toBe('Kein Anliegen unter „Derzeit nicht geplant“ im Oktober 2026')
   })
 
   it('group rewrites by month, newest month first, keeping the order within a month', () => {
-    const umgesetzt = siteFeedbackByStatus(entries(), groups(), TODAY)[0]!
+    const umgesetzt = siteFeedbackByStatus(entries(), groups())[0]!
     expect(siteFeedbackEntriesByMonth(umgesetzt.groups[0]!.entries).map((m) => [m.month, m.entries.map((e) => e.id)])).toEqual([
       ['2026-10', ['f-2026-10-001']],
       ['2026-09', ['f-2026-09-002']],
@@ -217,7 +195,7 @@ describe('concerns by status', () => {
   })
 
   it('leave out what no concern gathers', () => {
-    const shown = siteFeedbackByStatus(entries(), groups(), TODAY).flatMap((b) => [...b.groups, ...b.older]).flatMap((g) => g.entries.map((e) => e.id))
+    const shown = siteFeedbackByStatus(entries(), groups()).flatMap((b) => b.groups).flatMap((g) => g.entries.map((e) => e.id))
     const all = entries().entries.map((e) => e.id)
     expect(all.filter((id) => !shown.includes(id))).toEqual(['f-2026-11-001', 'f-2026-11-002'])
   })

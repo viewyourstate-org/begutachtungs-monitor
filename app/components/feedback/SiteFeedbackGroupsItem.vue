@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * One concern on `/feedback` (30.11.2026), a row of its status's sheet:
+ * One concern on `/feedback` (30.11.2026), a row of the list's sheet:
  * what readers asked for, what became of it and why, named as such because
  * it is what a reader comes for, and the rewrites it gathers behind a
  * native fold (`Disclosure`), so a long month does not push the next
@@ -38,9 +38,9 @@ defineProps<{ concern: SiteFeedbackGroupView }>()
   <article :aria-labelledby="`anliegen-${concern.group.id}`" class="p-4">
     <!-- The title first in the source; on a phone the month stands above it. -->
     <div class="flex flex-col-reverse gap-x-4 sm:flex-row sm:items-baseline sm:justify-between">
-      <h4 :id="`anliegen-${concern.group.id}`" class="card-heading">
+      <h3 :id="`anliegen-${concern.group.id}`" class="card-heading">
         {{ concern.group.title }}
-      </h4>
+      </h3>
       <p class="shrink-0 text-sm text-ink-muted">{{ dayMonthLabelDe(concern.group.since) }}</p>
     </div>
     <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ concern.group.summary }}</p>

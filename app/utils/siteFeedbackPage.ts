@@ -1,5 +1,5 @@
 /**
- * The words `/feedback` chooses between (30.11.2026): the headings of the
+ * The words `/feedback` chooses between (30.11.2026): the tabs of the
  * three answers and the words of a concern's card, the state line, the
  * table of figures and the pages' names. The logic
  * that picks one is `shared/utils/siteFeedbackRounds.ts`; the running prose
@@ -14,9 +14,9 @@
  * which it is not. It is a state, like „noch keine Regierungsvorlage", and
  * takes none.
  *
- * WHY THE STATUS STANDS AS A HEADING IN WORDS. No colour, no icon, no
+ * WHY THE STATUS STANDS AS A TAB IN WORDS. No colour, no icon, no
  * badge: a green „Umgesetzt" would read as praise and a grey „Derzeit
- * nicht geplant" as a verdict on the reader who asked. The heading states
+ * nicht geplant" as a verdict on the reader who asked. The tab states
  * the fact and the concern's `reason` says why.
  *
  * WHY THESE THREE WORDS (01.12.2026, the maintainer). „Vorgemerkt" for
@@ -51,7 +51,7 @@ import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
 import { WEGE_COPY } from './wege'
 
-/** The headings, in the order the page shows the statuses. */
+/** The tabs, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
   umgesetzt: 'Umgesetzt',
   offen: 'Vorgemerkt',
@@ -59,7 +59,7 @@ export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string
 }
 
 /**
- * A sentence under a status's heading, where the word alone says too
+ * A sentence in the list's head under a status's tab, where the word alone says too
  * little: „Vorgemerkt" says the concern is on the list, this says that
  * nothing more is meant by it.
  */
@@ -73,10 +73,19 @@ export const SITE_FEEDBACK_STATUS_NOTE_DE: Readonly<Partial<Record<SiteFeedbackS
  */
 export const SITE_FEEDBACK_DONE_ON_DE = 'Umgesetzt auf der Seite'
 
-/** The fold over `umgesetzt` concerns answered more than a year ago: „Älter als ein Jahr (3)". */
-export function siteFeedbackOlderDe(n: number): string {
-  return `Älter als ein Jahr (${formatNumberDe(n)})`
-}
+/**
+ * The list's controls (01.12.2026): the tabs' axis, the month select and
+ * the notice of a tab with nothing to show. The month is the card's, the
+ * one its answer was given in.
+ */
+export const SITE_FEEDBACK_LIST_DE = {
+  tabs: 'Was daraus wurde',
+  month: 'Monat',
+  allMonths: 'Alle Monate',
+  shown: (n: number) => `${formatNumberDe(n)} Anliegen`,
+  empty: (status: SiteFeedbackStatus, month: SiteFeedbackMonthId | '') =>
+    `Kein Anliegen unter „${SITE_FEEDBACK_STATUS_DE[status]}“${month ? ` im ${monthLabelDe(month)}` : ''}`,
+} as const
 
 /**
  * The small headline over a concern's `reason`, the answer the reader came

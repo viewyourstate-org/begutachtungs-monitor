@@ -18,12 +18,10 @@
  * owed and announced the next one. The month alone lets a reader see how
  * current the list is, and it promises nothing (`siteFeedbackState`).
  *
- * WHY OLD „UMGESETZT" RECORDS FOLD AWAY (01.12.2026). An `umgesetzt`
- * answer is a dated record and is never checked again, so after a year it
- * is history: the page keeps it, behind one fold per page
- * (`siteFeedbackByStatus`, `older`), so the page does not grow forever.
- * `offen` and `nicht-geplant` never fold: they are the living part, and
- * standstill stays as visible as change.
+ * WHY NOTHING FOLDS BY AGE (01.12.2026). „Umgesetzt" records older than a
+ * year stood behind a fold until the list got tabs and a pager; the newest
+ * answer stands first, so the pager alone keeps the page short, and the
+ * same way under every answer.
  */
 import {
   SITE_FEEDBACK_STATUSES,
@@ -70,22 +68,6 @@ export function isDay(s: unknown): s is string {
 function daysBefore(day: string, days: number): string {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number]
   return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10)
-}
-
-/**
- * How far back an `umgesetzt` concern stays in view before it folds away:
- * one year (01.12.2026).
- */
-export const SITE_FEEDBACK_RECENT_YEARS = 1
-
-/**
- * The same day `years` years before `day`: `2026-12-01`, 1 → `2025-12-01`.
- * From 29 February the day does not exist in the target year; `Date.UTC`
- * rolls it to 1 March, which is fine for a fold.
- */
-export function yearsBefore(day: string, years: number): string {
-  const [y, m, d] = day.split('-').map(Number) as [number, number, number]
-  return new Date(Date.UTC(y - years, m - 1, d)).toISOString().slice(0, 10)
 }
 
 /** The month a day lies in: `2026-11-30` → `2026-11`. */
@@ -193,37 +175,28 @@ export interface SiteFeedbackGroupView {
   entries: SiteFeedbackEntry[]
 }
 
-/**
- * The concerns of one status. `older` holds the `umgesetzt` concerns
- * answered more than a year before today, shown behind a fold; for the
- * other statuses it is always empty. A status with neither is left out.
- */
+/** The concerns of one status, possibly none. */
 export interface SiteFeedbackStatusBlock {
   status: SiteFeedbackStatus
   groups: SiteFeedbackGroupView[]
-  older: SiteFeedbackGroupView[]
 }
 
 /**
- * The concerns under their status, in the order the contract lists the
- * three (done first, decided against last), and within a status the most
+ * The concerns under their status: always all three, in the order the
+ * contract lists them (done first, decided against last), since each is a
+ * tab that stands with or without concerns. Within a status the most
  * recently answered first. No order by how often a concern was named: that
  * would rank readers' concerns against one another, and the page ranks
  * nothing.
- *
- * An `umgesetzt` concern whose `since` lies before the same day one year
- * before `today` goes into `older`; one dated exactly that day stays in
- * view.
  */
 export function siteFeedbackByStatus(
   entries: SiteFeedbackEntriesFile,
   groups: SiteFeedbackGroupsFile,
-  today: string,
 ): SiteFeedbackStatusBlock[] {
   const byId = new Map(entries.entries.map((e) => [e.id, e]))
-  const foldBefore = yearsBefore(today, SITE_FEEDBACK_RECENT_YEARS)
-  return SITE_FEEDBACK_STATUSES.map((status) => {
-    const views = groups.groups
+  return SITE_FEEDBACK_STATUSES.map((status) => ({
+    status,
+    groups: groups.groups
       .filter((g) => g.status === status)
       .sort((a, b) => b.since.localeCompare(a.since) || a.id.localeCompare(b.id))
       .map((group) => ({
@@ -232,10 +205,26 @@ export function siteFeedbackByStatus(
           .map((id) => byId.get(id))
           .filter((e): e is SiteFeedbackEntry => e !== undefined)
           .sort(byMonthDesc),
-      }))
-    const folds = (v: SiteFeedbackGroupView) => status === 'umgesetzt' && v.group.since < foldBefore
-    return { status, groups: views.filter((v) => !folds(v)), older: views.filter(folds) }
-  }).filter((block) => block.groups.length > 0 || block.older.length > 0)
+      })),
+  }))
+}
+
+/**
+ * The months the list can be narrowed to, newest first: those a card's
+ * current answer was given in, under any status, so the choice stays the
+ * same from tab to tab.
+ */
+export function siteFeedbackAnswerMonths(blocks: readonly SiteFeedbackStatusBlock[]): SiteFeedbackMonthId[] {
+  const months = new Set(blocks.flatMap((b) => b.groups.map((v) => monthOfDay(v.group.since))))
+  return [...months].sort((a, b) => b.localeCompare(a))
+}
+
+/** The blocks with only the concerns answered in `month`; '' keeps all. */
+export function siteFeedbackInMonth(
+  blocks: readonly SiteFeedbackStatusBlock[],
+  month: SiteFeedbackMonthId | '',
+): SiteFeedbackStatusBlock[] {
+  return blocks.map((b) => ({ ...b, groups: b.groups.filter((v) => !month || monthOfDay(v.group.since) === month) }))
 }
 
 /** Rewrites of one month, as a concern's fold shows them. */
@@ -283,12 +272,12 @@ export function siteFeedbackView(
   today: string,
 ): SiteFeedbackView {
   const rounds = siteFeedbackRoundFigures(entries, groups)
-  const byStatus = siteFeedbackByStatus(entries, groups, today)
+  const byStatus = siteFeedbackByStatus(entries, groups)
   return {
     state: siteFeedbackState(groups, today),
     rounds,
     byStatus,
-    empty: !rounds.length && !byStatus.length,
+    empty: !rounds.length && !byStatus.some((b) => b.groups.length),
   }
 }
 

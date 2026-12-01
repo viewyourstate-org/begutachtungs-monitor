@@ -411,7 +411,7 @@ the reasoning in full stands in that component's header comment.
   who expects an answer and gets none was misled; the rest stands on
   `/datenschutz#feedback`. Entries are read once and published only as
   rewrites, with what became of them (`/feedback`,
-  `docs/decisions/legal.md`): a sheet per status with a row per concern, the
+  `docs/decisions/legal.md`): one list with a row per concern, the
   outcome named as such, the rewrites behind „3 Mal genannt" by month,
   the figures in a table (01.12.2026).
   A rewrite no concern gathers yet is not on the page: the section „Neu
@@ -425,8 +425,8 @@ the reasoning in full stands in that component's header comment.
   answer replaces the old one** (01.12.2026, maintainer;
   `shared/utils/siteFeedbackData.ts`, `app/utils/siteFeedbackPage.ts`,
   `SiteFeedbackGroupsItem`). „Umgesetzt", „Vorgemerkt" (`offen`) and
-  „Derzeit nicht geplant" (`nicht-geplant`), in that order, as headings in
-  words; under „Vorgemerkt" one sentence: „Gelesen und notiert für die
+  „Derzeit nicht geplant" (`nicht-geplant`), in that order, as the tabs of
+  one list, in words (next entry); under „Vorgemerkt" one sentence: „Gelesen und notiert für die
   Weiterentwicklung. Entschieden ist noch nichts." „Vorgemerkt" is true by
   construction: the concern is on the list until it has another answer.
   „Derzeit", because a decision can change and the bare form reads as a
@@ -443,9 +443,7 @@ the reasoning in full stands in that component's header comment.
   history does). Behind the fold the
   rewrites stand by the month they were written in, newest month first;
   the page each was written on is kept in the data (`page`) and not shown.
-  „Umgesetzt" records answered more than a year ago stand behind one fold
-  („Älter als ein Jahr (n)"), so the page does not grow forever; the other
-  two never fold, so standstill stays as visible as change. An answer may
+  An answer may
   travel with the fix: a commit that does what a concern asked may set
   „umgesetzt" in that same commit, on any day; „Vorgemerkt" and „Derzeit
   nicht geplant" are set in a monthly round
@@ -455,6 +453,14 @@ the reasoning in full stands in that component's header comment.
   its second column „Nicht übernommen": „Ohne Anliegen", which stood there
   until 01.12.2026, read as „not yet ordered into one" on a page where an
   „Anliegen" is a card.
+- **The concerns are one list in the box's grammar** (01.12.2026,
+  maintainer; `SiteFeedbackGroups`): a tab per answer with its count, a
+  select for the month, `ListMore` by ten, tab and month in the address
+  (`?stand=`, `?monat=`). The month is the card's, the one its answer was
+  given in, and the tabs count within it. No tab „Alle": a card does not
+  carry its answer. The page opens on the first answer that has a concern.
+  On a phone the tabs wrap instead of folding into a select, so standstill
+  stays as visible as change.
 - **It is called „Feedback zum Monitor", never „Rückmeldung"**
   (30.11.2026). On the EU pages „Rückmeldung" is what a reader gives the
   Commission; a button with that word beside that list would read as a
@@ -548,6 +554,10 @@ the reasoning in full stands in that component's header comment.
 - **The date between the answer and the fold** (mock, 01.12.2026). Like
   the two above, it rearranged a line instead of giving it a fixed place;
   the month belongs to the head.
+- **A sheet per answer under its own heading, with „Umgesetzt" records
+  older than a year behind a fold** (stood 30.11. to 01.12.2026). Three
+  lists grew side by side without end, and only one of them had a fold;
+  the pager keeps all three short alike.
 - **Grouping the page by month only** (mock, 01.12.2026). A concern noted
   months ago would sink under old months, and the three answers would mix.
 - **Naming an owed round above the list** („Die Auswertung für November
