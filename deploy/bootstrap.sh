@@ -225,9 +225,15 @@ systemctl enable begutachtungs-monitor
 # first start.
 
 # --- Caddy -------------------------------------------------------------------
-# NO `log` directive, on purpose: without one Caddy keeps no access log, and
-# the privacy statement (app/pages/datenschutz.vue, "kein Zugriffsprotokoll")
-# cites exactly this. Adding one means changing that page in the same commit.
+# NO `log` directive in a site block, on purpose: without one Caddy keeps no
+# access log, and the privacy statement (app/pages/datenschutz.vue, "kein
+# Zugriffsprotokoll") cites exactly this. Adding one means changing that page
+# in the same commit.
+# The global `log` below is the other half: Caddy's own ERROR lines (a 502 while
+# the app restarts) carry the whole request by default, the visitor's IP
+# address, the page and the browser among it, into the journal (found
+# 01.12.2026). The filter deletes the whole `request` field, not the single
+# fields in it: Caddy updates itself, and a new version may add one.
 # The page-view count (server/plugins/zaehlung.ts) is the app's, not Caddy's:
 # daily sums in the StateDirectory, no line per request.
 #
@@ -241,6 +247,15 @@ systemctl enable begutachtungs-monitor
 # Caddy must not overwrite it — `?` sets the framing-only fallback ONLY when
 # the response carries none, i.e. when the app is down.
 cat > /etc/caddy/Caddyfile.new <<CADDY
+{
+	log {
+		format filter {
+			wrap json
+			request delete
+		}
+	}
+}
+
 $DOMAIN {
 	encode zstd gzip
 	request_body {

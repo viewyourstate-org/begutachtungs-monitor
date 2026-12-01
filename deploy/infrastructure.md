@@ -74,7 +74,9 @@ box only through the retrofit in [README.md](README.md) ("Retrofit
 - **Caddy** (official apt repo) — TLS termination + reverse proxy in front
   of the app; Let's Encrypt certificates renew automatically. Sets the
   security headers (HSTS, nosniff, Referrer-Policy, frame denial), drops
-  `Server:`, caps request bodies at 1 MB. **No access log** — the privacy
+  `Server:`, caps request bodies at 1 MB. **No access log**, and
+  its error lines go to the journal without the request (a global log filter:
+  no IP address, no page, no browser) — the privacy
   statement (`/datenschutz`) says so and cites the Caddyfile. The page-view
   count (below) is the app's and keeps sums, not lines.
 - **ufw** — default deny inbound; only 22/80/443 open (443 over TCP and UDP — UDP for HTTP/3; on the live box since the one-line retrofit in README.md "Notes").

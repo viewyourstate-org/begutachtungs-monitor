@@ -10,7 +10,9 @@
  * Evidence for the claims here, so it can be changed along at the next
  * infrastructure change:
  *   - no access logs: the Caddyfile in deploy/bootstrap.sh has no `log`
- *     directive, and without one Caddy writes no access log;
+ *     directive in a site block, and without one Caddy writes no access log;
+ *     its error lines lose the whole request, the IP address with it, to
+ *     the global log filter there (01.12.2026);
  *   - the IP address in memory for a while after the request (01.12.2026):
  *     server/utils/http/rateLimit.ts keeps it (an IPv6 address as its /64)
  *     with a count and a time. A key goes at the first sweep after its budget
