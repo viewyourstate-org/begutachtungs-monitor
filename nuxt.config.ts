@@ -1,4 +1,3 @@
-import siteFeedbackEntries from './shared/data/site-feedback-entries.json'
 import siteFeedbackGroups from './shared/data/site-feedback-groups.json'
 
 export default defineNuxtConfig({
@@ -42,10 +41,11 @@ export default defineNuxtConfig({
       // sentences about it on `/datenschutz` and `/ueber` are not shown.
       siteFeedback: false,
       // Whether `/feedback` has anything to show yet: what `siteFeedbackView`
-      // calls not `empty`. Worked out at build time from the page's own two
-      // files, not set by anyone: the thanks link there only then, and the
-      // form is on every page, where the files themselves must not ship.
-      siteFeedbackShows: siteFeedbackEntries.entries.length > 0 || siteFeedbackGroups.rounds.length > 0,
+      // calls not `empty`, which is once a round exists: the rounds check
+      // lets no concern stand without one. Worked out at build time from the
+      // page's own file, not set by anyone: the thanks link there only then,
+      // and the form is on every page, where the file itself must not ship.
+      siteFeedbackShows: siteFeedbackGroups.rounds.length > 0,
     },
   },
   // Nuxt 4.6.4 resolves an unset devServer.host to `{}` — an empty config

@@ -36,12 +36,6 @@ export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string
   'nicht-geplant': 'Nicht geplant',
 }
 
-/**
- * The heading over rewrites no concern gathers yet. „Neu eingegangen", not
- * „seit der letzten Auswertung": before the first round there is none.
- */
-export const SITE_FEEDBACK_UNGROUPED_DE = 'Neu eingegangen'
-
 /** Before a concern's `reason`, the answer the reader came for. */
 export const SITE_FEEDBACK_OUTCOME_DE = 'Was daraus wurde:'
 

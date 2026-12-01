@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * Rewrites of what readers wrote, as `/feedback` shows them (30.11.2026):
- * under a concern, behind its fold, and on their own while no concern
- * gathers them yet. Never the original: the original is deleted once read
- * (`shared/utils/siteFeedbackData.ts`).
+ * under a concern, behind its fold. Never the original: the original is
+ * deleted once read (`shared/utils/siteFeedbackData.ts`).
  *
  * The page an entry was written on stands by its name (`pageNameDe`), as
  * text, not as a link: the page

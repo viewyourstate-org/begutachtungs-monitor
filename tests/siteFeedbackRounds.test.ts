@@ -14,7 +14,6 @@ import {
   siteFeedbackProblems,
   siteFeedbackRoundFigures,
   siteFeedbackState,
-  siteFeedbackUngrouped,
   siteFeedbackView,
 } from '../shared/utils/siteFeedbackRounds'
 import { monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
@@ -165,8 +164,10 @@ describe('concerns by status', () => {
     expect(umgesetzt.groups[0]!.entries.map((e) => e.id)).toEqual(['f-2026-10-001', 'f-2026-09-002', 'f-2026-08-001'])
   })
 
-  it('leave out what no concern gathers, and show that apart', () => {
-    expect(siteFeedbackUngrouped(entries(), groups()).map((e) => e.id)).toEqual(['f-2026-11-001', 'f-2026-11-002'])
+  it('leave out what no concern gathers', () => {
+    const shown = siteFeedbackByStatus(entries(), groups()).flatMap((b) => b.groups).flatMap((g) => g.entries.map((e) => e.id))
+    const all = entries().entries.map((e) => e.id)
+    expect(all.filter((id) => !shown.includes(id))).toEqual(['f-2026-11-001', 'f-2026-11-002'])
   })
 })
 
@@ -177,11 +178,10 @@ describe('the whole section', () => {
     expect(view.state).toEqual({ kind: 'not-started' })
   })
 
-  it('is not empty while only unsorted rewrites are there', () => {
-    const e = entries()
-    const view = siteFeedbackView(e, { collectingSince: '2026-08-03', rounds: [], groups: [] }, '2026-08-20')
-    expect(view.empty).toBe(false)
-    expect(view.ungrouped).toHaveLength(12)
+  it('is empty while only rewrites no concern gathers are there', () => {
+    const view = siteFeedbackView(entries(), { collectingSince: '2026-08-03', rounds: [], groups: [] }, '2026-08-20')
+    expect(view.empty).toBe(true)
+    expect(view.state).toEqual({ kind: 'first-pending', firstMonth: '2026-08' })
   })
 })
 
@@ -264,11 +264,11 @@ describe('siteFeedbackProblems', () => {
     finds((_, g) => { g.groups[2]!.entries = ['f-2026-10-002'] }, /f-2026-09-004: stands in no concern, but its month 2026-09 is before the last round \(2026-10\)/)
   })
 
-  it('lets an entry of the last round\'s month, or later, wait ungrouped', () => {
+  it('lets an entry of the last round\'s month, or later, wait for the next round', () => {
     // f-2026-10-002 is of October, the last round's own month: read after it, it waits.
     expect(problemsAfter((_, g) => { g.groups[2]!.entries = ['f-2026-09-004'] })).toEqual([])
     // f-2026-11-001 and -002 stand in no concern in the fixtures already.
-    expect(siteFeedbackUngrouped(entries(), groups()).map((e) => e.month)).toEqual(['2026-11', '2026-11'])
+    expect(problemsAfter(() => {})).toEqual([])
   })
 
   it('finds a concern that gathers an entry later than the last round', () => {

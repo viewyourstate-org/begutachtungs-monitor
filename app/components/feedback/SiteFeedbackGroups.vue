@@ -1,19 +1,19 @@
 <script setup lang="ts">
 /**
  * The body of `/feedback#anliegen` below its state line (30.11.2026): the
- * figures of each round, the concerns under their status, and the rewrites
- * no concern gathers yet. The view comes whole from
- * `siteFeedbackView`; this component only lays it out.
+ * figures of each round and the concerns under their status. The view comes
+ * whole from `siteFeedbackView`; this component only lays it out.
  *
  * ORDER. The four statuses in the contract's order, a status without a
- * concern without its heading; then what was read since the last round, so
- * the writer of an entry sees within days that it was read; the figures
- * last. Each status is a sheet with a row per concern (`ListBox`), as every
+ * concern without its heading; the figures last. A rewrite no concern
+ * gathers yet is not shown: until 01.12.2026 it stood under „Neu
+ * eingegangen"; it appears with the round that answers it, as the form says
+ * („Einmal im Monat"). Each status is a sheet with a row per concern (`ListBox`), as every
  * list of the site (01.12.2026). The figures are a table, newest round
  * first: at one a month that is twelve rows a year; a fold for older ones
  * waits until it is long.
  */
-import { SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_STATUS_DE, SITE_FEEDBACK_UNGROUPED_DE, monthLabelDe, siteFeedbackShowsExpired } from '~/utils/siteFeedbackPage'
+import { SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_STATUS_DE, monthLabelDe, siteFeedbackShowsExpired } from '~/utils/siteFeedbackPage'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import type { SiteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
@@ -44,24 +44,12 @@ const showsExpired = computed(() => siteFeedbackShowsExpired(props.view.rounds))
 
     <!-- Right under the last concern, as a credit line stands under its
          list (`SectionCredits`): it is about the concerns and nothing else
-         on the page; the rewrites below are the reader's, the figures are
-         counted. -->
+         on the page; the figures below are counted. -->
     <p v-if="view.byStatus.length" class="mt-3 text-xs leading-relaxed text-ink-muted">
       Die Anliegen und was aus ihnen wurde, hat ein KI-Dienst aus den
       Neufassungen entworfen. Jemand aus dem Verein hat es gelesen, bevor es
       hier erschien.
     </p>
-
-    <section v-if="view.ungrouped.length" aria-labelledby="ungrouped-heading" class="mt-10">
-      <h3 id="ungrouped-heading" class="text-lg font-semibold text-ink">{{ SITE_FEEDBACK_UNGROUPED_DE }}</h3>
-      <p class="mt-1 leading-relaxed text-ink-secondary">
-        Gelesen und neu gefasst. In der nächsten Auswertung werden sie einem
-        Anliegen zugeordnet.
-      </p>
-      <ListBox class="mt-3">
-        <SiteFeedbackGroupsEntries :entries="view.ungrouped" class="p-4" />
-      </ListBox>
-    </section>
 
     <!-- Last: a reader comes for what became of a concern; how many entries
          a month had is the bookkeeping behind it, and the table grows by a

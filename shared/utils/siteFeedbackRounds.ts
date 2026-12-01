@@ -182,7 +182,7 @@ export function siteFeedbackRoundFigures(
 }
 
 /* ------------------------------------------------------------------ */
-/* Concerns by status, and what stands in none yet                      */
+/* Concerns by status                                                   */
 /* ------------------------------------------------------------------ */
 
 /** Rewrites newest month first, then by id (the running number) within a month. */
@@ -229,15 +229,6 @@ export function siteFeedbackByStatus(
   })).filter((block) => block.groups.length > 0)
 }
 
-/** Rewrites no concern gathers yet: read since the last round. Newest first. */
-export function siteFeedbackUngrouped(
-  entries: SiteFeedbackEntriesFile,
-  groups: SiteFeedbackGroupsFile,
-): SiteFeedbackEntry[] {
-  const grouped = new Set(groups.groups.flatMap((g) => g.entries))
-  return entries.entries.filter((e) => !grouped.has(e.id)).sort(byMonthDesc)
-}
-
 /* ------------------------------------------------------------------ */
 /* The whole section                                                    */
 /* ------------------------------------------------------------------ */
@@ -246,8 +237,11 @@ export interface SiteFeedbackView {
   state: SiteFeedbackState
   rounds: SiteFeedbackRoundFigures[]
   byStatus: SiteFeedbackStatusBlock[]
-  ungrouped: SiteFeedbackEntry[]
-  /** Nothing read, no concern, no round: the section says so in a sentence. */
+  /**
+   * No concern and no round: the section says so in a sentence. Rewrites no
+   * concern gathers yet do not count, for the page does not show them
+   * (01.12.2026).
+   */
   empty: boolean
 }
 
@@ -258,13 +252,11 @@ export function siteFeedbackView(
 ): SiteFeedbackView {
   const rounds = siteFeedbackRoundFigures(entries, groups)
   const byStatus = siteFeedbackByStatus(entries, groups)
-  const ungrouped = siteFeedbackUngrouped(entries, groups)
   return {
     state: siteFeedbackState(groups, today),
     rounds,
     byStatus,
-    ungrouped,
-    empty: !rounds.length && !byStatus.length && !ungrouped.length,
+    empty: !rounds.length && !byStatus.length,
   }
 }
 
@@ -425,16 +417,16 @@ export function siteFeedbackProblems(
     }
   }
 
-  // An entry that stands in no concern is listed as „read since the last
-  // round". For an entry of a month before the last round's that is false:
-  // its month's round has passed it by. An entry of the last round's own
-  // month, or later, may wait: written on the 30th and read after that
-  // round, it keeps its month and waits, ungrouped, for the next one. That
-  // is the one thing deliberately not flagged here.
+  // An entry that stands in no concern is not on the page, so a forgotten
+  // one would be gone without a trace: an entry of a month before the last
+  // round's was passed by and is named here. An entry of the last round's
+  // own month, or later, may wait: written on the 30th and read after that
+  // round, it keeps its month and waits for the next one. That is the one
+  // thing deliberately not flagged here.
   if (lastRound && isMonthId(lastRound.month)) {
     for (const e of entriesFile.entries) {
       if (!groupOfEntry.has(e.id) && isMonthId(e.month) && e.month < lastRound.month) {
-        say(`entry ${e.id}: stands in no concern, but its month ${e.month} is before the last round (${lastRound.month}), so the page would call it read since that round`)
+        say(`entry ${e.id}: stands in no concern, but its month ${e.month} is before the last round (${lastRound.month}), so no round will show it`)
       }
     }
   }

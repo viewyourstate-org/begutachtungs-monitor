@@ -413,7 +413,12 @@ the reasoning in full stands in that component's header comment.
   rewrites, with what became of them (`/feedback`,
   `docs/decisions/legal.md`): a sheet per status with a row per concern, the
   outcome named as such, the rewrites behind „3 Mal genannt", pages by
-  their names, the figures in a table (01.12.2026). It renders only where a copy switched it on
+  their names, the figures in a table (01.12.2026).
+  A rewrite no concern gathers yet is not on the page: the section „Neu
+  eingegangen" went on 01.12.2026 (maintainer). The form promises the
+  outcome once a month, so a rewrite appears with the round that answers
+  it, and the rounds check names one that a round passed by.
+  It renders only where a copy switched it on
   (`runtimeConfig.public.siteFeedback`): an inbox is a promise to read it.
   The mail address stays beside it, and the footer's line stays.
 - **It is called „Feedback zum Monitor", never „Rückmeldung"**
