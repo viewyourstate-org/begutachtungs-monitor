@@ -409,7 +409,9 @@ the reasoning in full stands in that component's header comment.
   and where to write for one, because a reader who expects an answer and
   gets none was misled. Entries are read once and published only as
   rewrites, with what became of them (`/feedback`,
-  `docs/decisions/legal.md`). It renders only where a copy switched it on
+  `docs/decisions/legal.md`): a sheet per status with a row per concern, the
+  outcome named as such, the rewrites behind „3 Mal genannt", pages by
+  their names, the figures in a table (01.12.2026). It renders only where a copy switched it on
   (`runtimeConfig.public.siteFeedback`): an inbox is a promise to read it.
   The mail address stays beside it, and the footer's line stays.
 - **It is called „Feedback zum Monitor", never „Rückmeldung"**

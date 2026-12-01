@@ -17,7 +17,7 @@ import {
   siteFeedbackUngrouped,
   siteFeedbackView,
 } from '../shared/utils/siteFeedbackRounds'
-import { monthLabelDe, siteFeedbackFiguresDe, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
+import { monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
 // Made up for these tests, not a real round: tests/fixtures/site-feedback/README.md.
 import fixtureEntries from './fixtures/site-feedback/entries.json'
 import fixtureGroups from './fixtures/site-feedback/groups.json'
@@ -126,24 +126,22 @@ describe('the figures of each round', () => {
     expect(siteFeedbackRoundFigures(e, groups())[0]).toEqual({ month: '2026-10', published: '2026-10-31', read: 0, dropped: 0, expired: 0 })
   })
 
-  it('print the unread ones only above zero, and then always, with the kept days', () => {
-    const f = { month: '2026-09', published: '2026-09-30' }
-    expect(siteFeedbackFiguresDe({ ...f, read: 4, dropped: 1, expired: 0 })).toBe(
-      '4 Einträge gelesen, 1 davon nicht übernommen (Spam oder kein Anliegen an den Monitor).',
-    )
-    expect(siteFeedbackFiguresDe({ ...f, read: 4, dropped: 0, expired: 1 })).toBe(
-      `4 Einträge gelesen und alle übernommen. 1 Eintrag wurde ungelesen nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht.`,
-    )
-    expect(siteFeedbackFiguresDe({ ...f, read: 0, dropped: 0, expired: 3 })).toBe(
-      `kein Eintrag gelesen. 3 Einträge wurden ungelesen nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht.`,
-    )
-    expect(siteFeedbackFiguresDe({ ...f, read: 1, dropped: 0, expired: 0 })).toBe('1 Eintrag gelesen und übernommen.')
-    expect(siteFeedbackFiguresDe({ ...f, read: 1, dropped: 1, expired: 0 })).toBe(
-      '1 Eintrag gelesen, nicht übernommen (Spam oder kein Anliegen an den Monitor).',
-    )
-    expect(siteFeedbackFiguresDe({ ...f, read: 2, dropped: 2, expired: 0 })).toBe(
-      '2 Einträge gelesen, keiner davon übernommen (Spam oder kein Anliegen an den Monitor).',
-    )
+  it('show the unread ones once a month had any, for every month', () => {
+    const f = { month: '2026-09', published: '2026-09-30', read: 4, dropped: 1 }
+    expect(siteFeedbackShowsExpired([{ ...f, expired: 0 }])).toBe(false)
+    expect(siteFeedbackShowsExpired([{ ...f, expired: 0 }, { ...f, expired: 1 }])).toBe(true)
+    expect(SITE_FEEDBACK_FIGURES_DE.expiredNote).toContain(`${SITE_FEEDBACK_KEEP_DAYS} Tagen`)
+  })
+})
+
+describe('pageNameDe', () => {
+  it('names a page of the site and keeps the address of one without a name', () => {
+    expect(pageNameDe('/zahlen')).toBe('„Begutachtung in Zahlen“')
+    expect(pageNameDe('/zahlen/')).toBe('„Begutachtung in Zahlen“')
+    expect(pageNameDe('/zahlen#frist')).toBe('„Begutachtung in Zahlen“')
+    expect(pageNameDe('/')).toBe('„Startseite“')
+    expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/entwuerfe/XXVIII/166')
+    expect(pageNameDe('/constructor')).toBe('/constructor')
   })
 })
 

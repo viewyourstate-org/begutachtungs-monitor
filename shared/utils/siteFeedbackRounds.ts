@@ -153,7 +153,7 @@ export interface SiteFeedbackRoundFigures {
   read: number
   /** Of them, not taken over (spam, nothing to act on). */
   dropped: number
-  /** Deleted unread after `SITE_FEEDBACK_KEEP_DAYS`; the page prints it only above zero. */
+  /** Deleted unread after `SITE_FEEDBACK_KEEP_DAYS`; the page shows the column once any month had some. */
   expired: number
 }
 

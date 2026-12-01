@@ -1,6 +1,6 @@
 /**
  * The words `/feedback` chooses between (30.11.2026): the headings of the
- * four statuses, the state line and a round's line of figures. The logic
+ * four statuses, the state line, the table of figures and the pages' names. The logic
  * that picks one is `shared/utils/siteFeedbackRounds.ts`; the running prose
  * stands in the page's template, as on the other prose pages. One place per
  * language.
@@ -18,22 +18,32 @@
  * geplant" as a verdict on the reader who asked. The heading states the
  * fact and the concern's `reason` says why.
  */
+import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { DATEN_TITLE_DE } from '#shared/utils/daten'
+import { EU_PAGE_TITLE_DE, euWegePath } from '#shared/utils/eu'
 import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'
 import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/siteFeedbackRounds'
 import { lastDayOfMonth } from '#shared/utils/siteFeedbackRounds'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
+import { WEGE_COPY } from './wege'
 
 /** The headings, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
   umgesetzt: 'Umgesetzt',
   geplant: 'Geplant',
-  offen: 'Gelesen, noch offen',
+  offen: 'Noch nicht entschieden',
   'nicht-geplant': 'Nicht geplant',
 }
 
-/** The heading over rewrites no concern gathers yet. */
-export const SITE_FEEDBACK_UNGROUPED_DE = 'Gelesen, noch nicht eingeordnet'
+/**
+ * The heading over rewrites no concern gathers yet. „Neu eingegangen", not
+ * „seit der letzten Auswertung": before the first round there is none.
+ */
+export const SITE_FEEDBACK_UNGROUPED_DE = 'Neu eingegangen'
+
+/** Before a concern's `reason`, the answer the reader came for. */
+export const SITE_FEEDBACK_OUTCOME_DE = 'Was daraus wurde:'
 
 /** Austrian German, as the site writes it: „Jänner". */
 const MONTH_NAMES_DE = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
@@ -69,26 +79,62 @@ export function siteFeedbackStateDe(state: SiteFeedbackState): string {
   }
 }
 
-const entriesDe = (n: number) => (n === 1 ? '1 Eintrag' : `${formatNumberDe(n)} Einträge`)
+/**
+ * The table of the rounds: what each read (01.12.2026; until then a sentence
+ * per round). Short heads, explained under the table, so it fits 320 px.
+ */
+export const SITE_FEEDBACK_FIGURES_DE = {
+  heading: 'Gelesen je Monat',
+  caption: 'Gelesene Einträge je Monat, neuester Monat zuerst',
+  month: 'Monat',
+  read: 'Gelesen',
+  dropped: 'Ohne Anliegen',
+  expired: 'Ungelesen',
+  published: (day: string) => `ausgewertet am ${formatDateDe(day)}`,
+  droppedNote: 'Ohne Anliegen: gelesen, aber Spam oder kein Anliegen an den Monitor, deshalb nicht übernommen.',
+  expiredNote: `Ungelesen: nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht, ohne gelesen worden zu sein.`,
+} as const
 
 /**
- * What a round read, after its month's name: „12 Einträge gelesen, 3 davon
- * nicht übernommen (…)". The unread ones only when there were any, and then
- * always: a zero there would read as a boast, a number above zero is never
- * left out.
+ * Whether the table carries the column of entries deleted unread: only once
+ * a month had any, and then for every month. A column of zeros would read
+ * as a boast, a number above zero is never left out.
  */
-export function siteFeedbackFiguresDe(f: SiteFeedbackRoundFigures): string {
-  const dropped = '(Spam oder kein Anliegen an den Monitor)'
-  let read: string
-  if (f.read === 0) read = 'kein Eintrag gelesen.'
-  else if (f.dropped === 0) read = f.read === 1 ? '1 Eintrag gelesen und übernommen.' : `${entriesDe(f.read)} gelesen und alle übernommen.`
-  else if (f.dropped === f.read) read = f.read === 1 ? `1 Eintrag gelesen, nicht übernommen ${dropped}.` : `${entriesDe(f.read)} gelesen, keiner davon übernommen ${dropped}.`
-  else read = `${entriesDe(f.read)} gelesen, ${formatNumberDe(f.dropped)} davon nicht übernommen ${dropped}.`
-  if (f.expired === 0) return read
-  const expired = f.expired === 1
-    ? `1 Eintrag wurde ungelesen nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht.`
-    : `${formatNumberDe(f.expired)} Einträge wurden ungelesen nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht.`
-  return `${read} ${expired}`
+export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigures[]): boolean {
+  return rounds.some((r) => r.expired > 0)
+}
+
+/**
+ * The site's pages by the name they carry (01.12.2026), for „auf der Seite
+ * …" at a rewrite and „Zu sehen auf …" at a concern. A page of one draft,
+ * law or Anliegen has no name of its own here and keeps its address.
+ */
+const PAGE_NAME_DE: Readonly<Record<string, string>> = {
+  '/': 'Startseite',
+  '/entwuerfe': 'Entwürfe',
+  '/anliegen': ANLIEGEN_SECTION_DE,
+  '/eu-recht': EU_PAGE_TITLE_DE,
+  '/wege': WEGE_COPY.title,
+  [euWegePath()]: `${WEGE_COPY.title} in der EU`,
+  '/daten': 'Daten',
+  '/zahlen': DATEN_TITLE_DE.zahlen,
+  '/quellen': DATEN_TITLE_DE.quellen,
+  '/datenlage': DATEN_TITLE_DE.datenlage,
+  '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
+  '/rechtslage': DATEN_TITLE_DE.rechtslage,
+  '/zugriffe': DATEN_TITLE_DE.zugriffe,
+  '/suche': 'Suche',
+  '/ueber': 'Über das Projekt',
+  '/impressum': 'Impressum',
+  '/datenschutz': 'Datenschutz',
+  '/feedback': 'Feedback zum Monitor',
+}
+
+/** „Begutachtung in Zahlen" for `/zahlen`; the address itself where the page has no name. */
+export function pageNameDe(path: string): string {
+  const bare = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
+  const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare] : undefined
+  return name ? `„${name}“` : path
 }
 
 /** „3 Mal genannt", „1 Mal genannt". */
