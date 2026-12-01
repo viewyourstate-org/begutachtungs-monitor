@@ -62,6 +62,7 @@ import { MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewMinistryOf, pre
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
+import { viewOfAccountExample } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
@@ -83,7 +84,6 @@ import {
   accountsWholeDe,
   apaComparisonDe,
   bedingungenDescriptionDe,
-  beforeStatementsView,
   bedingungenLedeDe,
   countedLineDe,
   earlySplit,
@@ -204,8 +204,9 @@ const splitStack: StackRow[] = [
 const statementsTile = earlyStatementsTile()
 const earlyRows = earlyRowsByMinistry().map(viewOfEarlyRow)
 const accounts: StackRow[] = accountMeters().map((m) => ({ ...m, ...(ACCOUNT_STACK[m.key] ?? { tone: 'mid' }) }))
-const beforeStatements = beforeStatementsView()
-const examples = r.accounts.examples.map(accountExampleView)
+const examples = r.accounts.examples.map((e) => accountExampleView(e))
+const exampleRows = examples.map(viewOfAccountExample)
+const passages = Object.fromEntries(examples.map((e) => [e.citation, e]))
 /* A ministry's preview of its own row (header). `previewRow` is the record's
  * row behind the key in the address, if there is one and the section is not
  * live yet; the two tables and the Vorlagen of several ministries then hold
@@ -443,11 +444,6 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       <ChartFigure :caption="accountsWholeDe()">
         <StackChart :rows="accounts" />
       </ChartFigure>
-      <!-- The Vorlagen of the note under „sagt dazu nichts", named (01.12.2026). -->
-      <p v-if="beforeStatements" class="text-sm">
-        {{ beforeStatements.lead }}
-        <template v-for="(d, i) in beforeStatements.drafts" :key="d.citation"><template v-if="i">{{ i === beforeStatements.drafts.length - 1 ? ' und ' : ', ' }}</template><NuxtLink :to="d.path" class="link-inline">{{ d.citation }}</NuxtLink></template>.
-      </p>
       <!-- Who read is said, because `/ueber` says no language model
            produces what the monitor shows about a draft and names this
            page as the exception. What a person checked is said with
@@ -459,24 +455,19 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <!-- The note in the words a draft's page uses too
                (`passagesNoteDe`, 29.11.2026). -->
           <p class="mt-2 text-sm text-ink-secondary">{{ passagesNoteDe(examples.map((e) => e.quote)) }}</p>
-          <ul role="list" class="mt-2 divide-y divide-hairline border-y border-hairline">
-            <li v-for="e in examples" :key="e.citation" class="py-4">
-              <p class="text-ink">
-                <NuxtLink v-if="e.path" :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-                <span v-else class="font-medium">{{ e.citation }}</span>
-                {{ e.title }}
-              </p>
-              <p class="mt-0.5 text-sm text-ink-secondary">
-                {{ e.classLabel }}<template v-if="!e.begutachtungNamed">. Nennt die Begutachtung nicht.</template>
-              </p>
-              <figure class="mt-2">
-                <blockquote class="text-ink">„{{ e.quote }}“</blockquote>
+          <!-- The drafts list's rows, as the nine above (01.12.2026,
+               maintainer); the passage below the row and outside its link,
+               because it brings a link of its own. -->
+          <EntryList class="mt-3" :entries="exampleRows">
+            <template #below="{ entry }">
+              <figure v-if="passages[entry.key]" class="px-4 pb-4">
+                <blockquote class="text-ink">„{{ passages[entry.key]!.quote }}“</blockquote>
                 <figcaption class="mt-1 text-xs text-ink-muted">
-                  <ExternalLink :href="e.sourceUrl" class="link-muted">{{ e.sourceLabel }}</ExternalLink>
+                  <ExternalLink :href="passages[entry.key]!.sourceUrl" class="link-muted">{{ passages[entry.key]!.sourceLabel }}</ExternalLink>
                 </figcaption>
               </figure>
-            </li>
-          </ul>
+            </template>
+          </EntryList>
         </Disclosure>
       </template>
       <template #credits>

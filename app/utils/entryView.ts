@@ -185,6 +185,9 @@ export interface EntryView {
   state: EntryState
 }
 
+/** What a list draws: an entry, or a row with neither Stand nor count (`viewOfAccountExample`), which has no right-hand columns. */
+export type EntryRow = Omit<EntryView, 'state'> & { state: EntryState | null }
+
 /* ------------------------------------------------------------------ *
  * Zone 4, one wording per fact
  * ------------------------------------------------------------------ */

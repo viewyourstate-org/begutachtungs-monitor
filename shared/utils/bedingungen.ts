@@ -870,24 +870,6 @@ export function accountMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
   )
 }
 
-/**
- * The Vorlagen of that note, by the drafts they came of, each linked: „Die 5
- * sind die Regierungsvorlagen zu" 33/ME, … Null without one. Each is among
- * the early ones (`tests/bedingungen.test.ts`): nothing is dated before a
- * Vorlage tabled after the Frist.
- */
-export function beforeStatementsView(r: BedingungenRecord = BEDINGUNGEN): { lead: string; drafts: { citation: string; path: string }[] } | null {
-  const vorlagen = r.accounts.beforeStatements.filter((v) => v.class === 4)
-  if (!vorlagen.length) return null
-  const citations = new Set(vorlagen.map((v) => v.citation))
-  return {
-    lead: vorlagen.length === 1 ? 'Es ist die Regierungsvorlage zu' : `Die ${formatNumberDe(vorlagen.length)} sind die Regierungsvorlagen zu`,
-    drafts: r.early.items
-      .filter((i) => citations.has(i.rvCitation))
-      .map((i) => ({ citation: i.citation, path: draftPath(i.gp, i.inr) })),
-  }
-}
-
 /** The place of „nicht lesbar" among the classes: the last one. */
 const UNREADABLE = ACCOUNT_CLASS_DE.length - 1
 
@@ -921,24 +903,30 @@ export interface AccountExampleView {
   /** The page of the Vorlage's first linked draft; null where no draft citation can be read. */
   path: string | null
   title: string
-  classLabel: string
+  /** In the record's order, with the code the drafts list writes. */
+  ministries: { code: string; name: string }[]
+  /** The row's grey line: the class, how many drafts a Vorlage of several joins (the row leads to the first), and where the Begutachtung is not named. */
+  note: string
   quote: string
   sourceLabel: string
   sourceUrl: string
-  begutachtungNamed: boolean
 }
 
-export function accountExampleView(e: BedingungenAccountExample): AccountExampleView {
+export function accountExampleView(e: BedingungenAccountExample, r: BedingungenRecord = BEDINGUNGEN): AccountExampleView {
   const first = e.drafts.map(draftRefOf).find(Boolean) ?? null
   return {
     citation: e.citation,
     path: first?.path ?? null,
     title: e.title,
-    classLabel: accountClassDe(e.class),
+    ministries: e.ministries.map((name) => ({ name, code: r.ministries.rows.find((row) => row.name === name)?.code ?? ministryShortDe(name) })),
+    note: [
+      ...(e.drafts.length > 1 ? [`zu ${formatNumberDe(e.drafts.length)} Entwürfen`] : []),
+      accountClassDe(e.class),
+      ...(e.begutachtungNamed ? [] : ['nennt die Begutachtung nicht']),
+    ].join(' ·\u00a0'),
     quote: e.quote,
     sourceLabel: `Erläuterungen zu ${e.citation}`,
     sourceUrl: e.sourceUrl,
-    begutachtungNamed: e.begutachtungNamed,
   }
 }
 

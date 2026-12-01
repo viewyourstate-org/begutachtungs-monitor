@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EntryView } from '~/utils/entryView'
+import type { EntryRow } from '~/utils/entryView'
 import type { ListBoxStatus } from '~/utils/listState'
 
 /**
@@ -39,11 +39,14 @@ import type { ListBoxStatus } from '~/utils/listState'
  * full-text hit's Fundstelle. Passed through and evaluated per
  * entry, because in a mixed list only some rows have one.
  *
+ * The `below` slot is what stands under a row and OUTSIDE its link: a quotation
+ * with a link of its own (`/zahlen`), which a row that is one link cannot hold.
+ *
  * The title stands whole in both densities and wraps as often as it must; the
  * measurement and the trade-off are in `EntryItem`, zone 1.
  */
-defineProps<{
-  entries: EntryView[]
+const props = defineProps<{
+  entries: EntryRow[]
   /**
    * `ol` instead of `ul`: only where the ORDER is itself the statement (the
    * ranking by Stellungnahmen). A deadline list is sorted, not ranked — that
@@ -112,6 +115,9 @@ defineProps<{
 }>()
 
 defineEmits<{ 'update:sort': [key: string]; retry: [] }>()
+
+/* Rows without a Stand bring no columns, and then no header stands over them. */
+const columns = computed(() => !props.entries.length || props.entries.some((e) => e.state))
 </script>
 
 <template>
@@ -140,7 +146,7 @@ defineEmits<{ 'update:sort': [key: string]; retry: [] }>()
     <div class="sticky top-0 z-20 h-0" aria-hidden="true">
       <div class="stale-bar" :data-stale="stale || undefined" />
     </div>
-    <ColumnHeader v-if="entries.length || $slots.state || state" :sortable="!!sortable" class="gap-4 md:flex">
+    <ColumnHeader v-if="columns && (entries.length || $slots.state || state)" :sortable="!!sortable" class="gap-4 md:flex">
       <ColumnLabel :label="lead ?? 'Entwurf'" class="min-w-0 flex-1" />
       <ColumnLabel
         v-if="secondColumn"
@@ -198,6 +204,7 @@ defineEmits<{ 'update:sort': [key: string]; retry: [] }>()
               <slot name="evidence" :entry="entry" />
             </template>
           </EntryItem>
+          <slot name="below" :entry="entry" />
         </li>
       </component>
     </ListBoxState>

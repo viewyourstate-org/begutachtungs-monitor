@@ -402,9 +402,10 @@ names its remainder; each yardstick was read at its source that day.
   credit line.
 - **Five of the 105 that say nothing were tabled before Parliament listed a
   Stellungnahme** to any of their drafts (187, 446, 523, 525, 711 d.B.; none
-  of the 119 has no Stellungnahme at all). Said as a note under the row, and the
-  five are named by their drafts under the bar; the
-  classes and the 119 stay. Rejected: leaving them out, which would make
+  of the 119 has no Stellungnahme at all). Said as a note under the row; the
+  classes and the 119 stay. The five stand in the record, not on the page
+  (maintainer): a line naming their drafts under the bar was louder than the
+  note it explained. Rejected: leaving them out, which would make
   the share depend on a reading of the cause and reward tabling early.
 - **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
   since 14.11.2026 laws carried by an Ausschussantrag are classified too,

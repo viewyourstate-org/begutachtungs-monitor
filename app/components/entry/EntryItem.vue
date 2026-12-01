@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
-import type { EntryView } from '~/utils/entryView'
+import type { EntryRow } from '~/utils/entryView'
 import { keepDashWithPrecedingWord } from '~/utils/typography'
 
 /**
@@ -48,7 +48,7 @@ import { keepDashWithPrecedingWord } from '~/utils/typography'
  * in exactly one place, zone 4, line 2.**
  */
 const props = defineProps<{
-  entry: EntryView
+  entry: EntryRow
   /**
    * The search the list was filtered by. Its words are marked in every field
    * the filter reads — title, Zitat, Ressortkürzel, Debattenname — so a row
@@ -287,6 +287,7 @@ const externalHost = computed(() => {
          stands before it. `contents`, so both become direct flex children of
          the row and line up with the column header. -->
     <div
+      v-if="entry.state"
       class="mt-auto flex flex-col items-start gap-1.5 text-left sm:mt-0 sm:shrink-0 sm:items-end sm:text-right md:contents"
     >
       <!-- ZONE 4 — Stand. In the DOM it stands before the number, so a

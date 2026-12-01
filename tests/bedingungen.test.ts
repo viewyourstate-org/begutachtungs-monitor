@@ -20,7 +20,6 @@ import {
   apaComparisonDe,
   bedingungenDescriptionDe,
   bedingungenLedeDe,
-  beforeStatementsView,
   countedLineDe,
   draftRefOf,
   earlySplit,
@@ -544,13 +543,10 @@ describe('bedingungen page sentences', () => {
     expect(accountMeters(empty)[0]).not.toHaveProperty('count')
     expect(rows[1]!.note).toBe('2 davon nennen eine Anregung und wer sie gemacht hat, ohne die Begutachtung zu nennen.')
     expect(rows[3]!.note).toBe('5 davon wurden eingebracht, bevor das Parlament eine Stellungnahme zum Entwurf verzeichnete.')
-    expect(beforeStatementsView()!.lead).toBe('Die 5 sind die Regierungsvorlagen zu')
-    expect(beforeStatementsView()!.drafts.map((d) => d.citation)).toEqual(['33/ME', '92/ME', '115/ME', '116/ME', '162/ME'])
     expect(rows.filter((x) => x.note)).toHaveLength(2)
     const none = clone()
     none.accounts.singleWithoutNaming = 0
     none.accounts.beforeStatements = []
-    expect(beforeStatementsView(none)).toBeNull()
     expect(accountMeters(none).filter((x) => x.note)).toHaveLength(0)
     expect(accountScopeDe()).toBe('4 der 119 Vorlagen gehen auf Entwürfe einer früheren Gesetzgebungsperiode zurück. Alle 119 waren lesbar. 36 weitere Regierungsvorlagen sind mit keinem Ministerialentwurf verknüpft und nicht gezählt.')
     expect(examplesSummaryDe()).toBe('Die 14 Stellen im Wortlaut')
@@ -558,7 +554,10 @@ describe('bedingungen page sentences', () => {
 
   it('links each passage to the page of its first draft and its Erläuterungen', () => {
     const v = accountExampleView(r.accounts.examples[0]!)
-    expect(v).toMatchObject({ citation: '80 d.B.', path: '/entwuerfe/XXVIII/2', classLabel: 'sagt es bei einzelnen Bestimmungen', sourceLabel: 'Erläuterungen zu 80 d.B.', begutachtungNamed: true })
+    expect(v).toMatchObject({ citation: '80 d.B.', path: '/entwuerfe/XXVIII/2', ministries: [{ code: 'BMJ', name: 'Bundesministerium für Justiz' }], note: 'sagt es bei einzelnen Bestimmungen', sourceLabel: 'Erläuterungen zu 80 d.B.' })
+    const notes = Object.fromEntries(r.accounts.examples.map((e) => [e.citation, accountExampleView(e).note]))
+    expect(notes['129 d.B.']).toBe('zu 12 Entwürfen ·\u00a0sagt es bei einzelnen Bestimmungen')
+    expect(notes['294 d.B.']).toBe('sagt es bei einzelnen Bestimmungen ·\u00a0nennt die Begutachtung nicht')
     expect(r.accounts.examples.map((e) => accountExampleView(e).path).every(Boolean)).toBe(true)
     expect(r.accounts.examples.filter((e) => !e.begutachtungNamed).map((e) => e.citation)).toEqual(['294 d.B.', '621 d.B.'])
     expect(draftRefOf('209/ME XXVII')).toEqual({ citation: '209/ME XXVII', gp: 'XXVII', inr: 209, path: '/entwuerfe/XXVII/209' })
@@ -681,7 +680,7 @@ describe('bedingungen page sentences', () => {
     expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({ path: '/entwuerfe/XXVIII/15', classLabel: 'sagt dazu nichts', ministries: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz, Finanzen' })
     expect(sharedItemView({ ...r.ministries.shared[0]!, drafts: [] }).path).toBe('/entwuerfe/XXVIII/vorlage/69')
     // 129 d.B. stands among the passages too: one citation, one address.
-    const passage = r.accounts.examples.map(accountExampleView).find((e) => e.citation === '129 d.B.')!
+    const passage = r.accounts.examples.map((e) => accountExampleView(e)).find((e) => e.citation === '129 d.B.')!
     expect(sharedViews().find((v) => v.citation === '129 d.B.')!.path).toBe(passage.path)
     expect(sharedViews().map((v) => v.citation)).toEqual(['69 und Zu 69 d.B.', '129 d.B.', '473 d.B.', '740 d.B.'])
     // By number, whatever order the record holds them in.
