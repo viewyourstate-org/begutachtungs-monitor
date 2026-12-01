@@ -81,7 +81,8 @@ import { mergedDe } from '#shared/utils/miterledigung'
  * one: we asked and could not read it.
  */
 export type Participation =
-  | { kind: 'count'; count: number }
+  /** `one`, `many`: the unit where a list counts a part of them (`viewOfEarlyRow`), beside its own `countColumn`. */
+  | { kind: 'count'; count: number; one?: string; many?: string }
   | { kind: 'unpublished' }
   | { kind: 'unavailable' }
   /**

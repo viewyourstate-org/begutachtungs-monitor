@@ -48,6 +48,7 @@
     "corpus:bedingungen": "vite-node -c vitest.config.ts scripts/corpus/bedingungen.ts --",
     "corpus:taken-up-unread": "vite-node -c vitest.config.ts scripts/corpus/takenUpUnread.ts --",
     "corpus:bedingungen-ministerium": "vite-node scripts/corpus/bedingungenProMinisterium.ts --",
+    "corpus:bedingungen-statements": "vite-node -c vitest.config.ts scripts/corpus/bedingungenStatements.ts --",
     "corpus:bedingungen-record": "vite-node scripts/corpus/bedingungenRecord.ts --",
     "corpus:frist-praxis": "vite-node -c vitest.config.ts scripts/corpus/fristPraxis.ts --",
     "corpus:inner-elision": "vite-node scripts/corpus/innerElision.ts --",

@@ -372,12 +372,38 @@ names its remainder; each yardstick was read at its source that day.
   Frist began (33, 92 and 116/ME, one or two days before, by Parliament's
   Einlangen and by RIS's start alike), three on its first day (115, 162 and
   164/ME) and three while it ran (45, 46 and 117/ME; 5, 5 and 16 days before
-  its end). The page's table shows each Frist as a span, start to end, so a
-  row does not read as a Begutachtung cut short where it ran in parallel
-  (29.11.2026). The draft's page says the same: „vor Beginn der
+  its end). From 29.11. to 01.12.2026 the page's table showed each Frist as a
+  span, so that a row did not read as a Begutachtung cut short where it ran
+  in parallel; since then a row holds the two dates that prove it (tabled,
+  „Frist bis") and the Stellungnahmen after it, without the Vorlage's number
+  and the total, drawn as a row of the drafts list (`EntryList`; maintainer). The draft's page says it: „vor Beginn der
   Begutachtung" only before the Frist's start, „am Tag des Fristbeginns"
   and „am ersten Tag der Begutachtungsfrist" on it (29.11.2026; until then
   the first day read „vor Beginn", on the pages of 115, 162 and 164/ME).
+- **The Stellungnahmen dated after an early Vorlage** (01.12.2026,
+  maintainer's decision; `pnpm corpus:bedingungen-statements`, counts per day
+  from list 142, each draft equal to list 81's counter, no name kept). To the
+  nine drafts Parliament lists 214 Stellungnahmen: 189 dated after the
+  Vorlage, 5 on its day, 20 before. The 189 is a tile under the bar
+  (`StatTiles`): how many came after is the message, not their share. Its
+  note names the nine drafts, or it would read as a figure about all 127; the
+  fold's column gives it per draft and adds up to the 189; each draft's
+  total stands on its page. Rejected: a quiet line
+  under the early row (read as a footnote), a second stacked bar of the 214
+  (its subject is the total, and „88 %“ under „93 %“ reads as a share of all
+  Stellungnahmen) and the highlighter (an accusation). The 118 get none: 17 of their
+  5,115 are dated after the Vorlage, all after the Frist. The wording is „mit
+  einem Datum nach", since the list's date may lie after the day one was
+  sent and a ministry may have received it directly. Rejected for the same
+  reason: 176, those within the Frist. It carries its own day
+  (`statementsReadOn`): the Frist of 162/ME ended two days after
+  `countedOn`, and 12 of its 26 are dated that last day.
+- **Five of the 105 that say nothing were tabled before Parliament listed a
+  Stellungnahme** to any of their drafts (187, 446, 523, 525, 711 d.B.; none
+  of the 119 has no Stellungnahme at all). Said as a note under the row, and the
+  five are named by their drafts under the bar; the
+  classes and the 119 stay. Rejected: leaving them out, which would make
+  the share depend on a reading of the cause and reward tabling early.
 - **Condition 4 against the older figures.** 57 + 8 of 205 on 12.11.2026:
   since 14.11.2026 laws carried by an Ausschussantrag are classified too,
   three of them without (BGBl. I Nr. 156/2024, 40/2025, 70/2026). The memo's

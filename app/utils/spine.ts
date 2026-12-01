@@ -206,7 +206,7 @@ function fristLineDe(start: string | null, deadline: string | null, active: bool
  * dated on the start itself, it came on the Frist's first day, which is not
  * before it (29.11.2026: until then the first day read „vor Beginn", and
  * 115, 162 and 164/ME said on their pages what `/zahlen`'s table, which
- * shows each Frist as a span, did not). For a Ministerialentwurf that start
+ * then showed each Frist as a span, did not). For a Ministerialentwurf that start
  * is `draftFristStart` since 28.11.2026 (RIS's start where the join has it,
  * else Einlangen); the measurement below was made against Einlangen.
  * Measured on 01.10.2026 over the 482 closed drafts of GP XXVII and XXVIII:

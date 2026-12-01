@@ -62,8 +62,7 @@ import { MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewMinistryOf, pre
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
-import { fristRangeDe } from '~/utils/deadlines'
-import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
+import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { BUND_DUTY_DE, RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -84,12 +83,15 @@ import {
   accountsWholeDe,
   apaComparisonDe,
   bedingungenDescriptionDe,
+  beforeStatementsView,
   bedingungenLedeDe,
   countedLineDe,
   earlySplit,
+  earlyStatementsTile,
   earlyRowsByMinistry,
   earlyTableCaptionDe,
   earlyWholeDe,
+  EARLY_ROW_DE,
   endDiffersDe,
   examplesSummaryDe,
   passagesNoteDe,
@@ -187,7 +189,6 @@ const fristSides: StackRow[] = [
 const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[] =>
   weeks.map((w, week) => ({ ...w, tone: regelfallTone(week) }))
 const earlyWhole = earlyWholeDe()
-/* The Frist as a span, as a draft's page writes it, so a reader sees whether the Vorlage came before it began, on its first day or while it ran. */
 const split = earlySplit()
 /*
  * After the end of the Frist in ink, the side the ministries' column
@@ -200,8 +201,10 @@ const splitStack: StackRow[] = [
   { key: 'after', ...split.after, part: split.part, tone: 'ink' },
   { key: 'early', ...split.early, part: split.whole - split.part, tone: 'mid' },
 ]
-const earlyRows = earlyRowsByMinistry().map((e) => ({ ...e, frist: fristRangeDe(e.fristStart, e.fristEnd) }))
+const statementsTile = earlyStatementsTile()
+const earlyRows = earlyRowsByMinistry().map(viewOfEarlyRow)
 const accounts: StackRow[] = accountMeters().map((m) => ({ ...m, ...(ACCOUNT_STACK[m.key] ?? { tone: 'mid' }) }))
+const beforeStatements = beforeStatementsView()
 const examples = r.accounts.examples.map(accountExampleView)
 /* A ministry's preview of its own row (header). `previewRow` is the record's
  * row behind the key in the address, if there is one and the section is not
@@ -238,14 +241,14 @@ const RIS_BEGUT = 'https://www.ris.bka.gv.at/Begut/'
 const at = (source: SourceEntry, href: string): SourceEntry => ({ ...source, href })
 
 const MINISTERIALENTWUERFE: SourceEntry = { what: 'Ministerialentwürfe', publisher: 'parlament', terms: 'keine-lizenz', href: PARLIAMENT_ME_LIST }
+// Counted by date, never named; no grant (`/quellen`).
+const STELLUNGNAHMEN: SourceEntry = { what: 'Stellungnahmen', publisher: 'parlament', terms: 'keine-lizenz' }
 const REGIERUNGSVORLAGEN = at(parliamentProcedureSource('Regierungsvorlagen'), PARLIAMENT_RV_LIST)
 const BEGUTACHTUNGEN = at(risSource('Begutachtungen'), RIS_BEGUT)
 const SOURCES_LAWS: SourceEntry[] = [MINISTERIALENTWUERFE, at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL), BEGUTACHTUNGEN]
 const SOURCES_FRIST: SourceEntry[] = [MINISTERIALENTWUERFE, BEGUTACHTUNGEN]
-// RIS since 29.11.2026: the table of the nine shows each Frist from its
-// start, and the start is RIS's (`fristStart`), a CC BY record to be named.
-const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, at(risSource('Beginn der Frist'), RIS_BEGUT)]
-const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST)]
+const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, STELLUNGNAHMEN]
+const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST), STELLUNGNAHMEN]
 const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, BEGUTACHTUNGEN]
 
 /*
@@ -327,13 +330,6 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
     ],
   },
 ]
-
-/*
- * The tables stand on the white sheet of every table (`TableFrame`). The
- * table of the nine fits its column from the breakpoint at which it shows
- * (`md`), so its head can stick to the window; below it the stacked form
- * stands, which has no head. Its classes: `app/utils/table.ts`.
- */
 </script>
 
 <template>
@@ -413,6 +409,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         <template #caption><FactLine :parts="earlyWhole" /></template>
         <StackChart :rows="splitStack" />
       </ChartFigure>
+      <StatTiles v-if="statementsTile" class="mt-6" :tiles="[statementsTile]" />
 
       <!-- The drafts behind the bar, folded (29.11.2026, maintainer): the
            bar answers the question, the rows are its evidence, as the
@@ -422,55 +419,16 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ earlyTableCaptionDe() }}</template>
-          <!-- From md: the table. Below: one row per draft. In both the draft
-               is named as a list row names it (`EntryItem`): citation and title,
-               the ministry as the muted line under it. The two things a reader
-               compares stand side by side: the day the Vorlage was tabled, and
-               the Frist as a span from its start (29.11.2026), so it shows
-               whether the Vorlage came before the Frist began or while it ran. -->
-          <TableFrame class="mt-3 hidden md:block">
-            <table :class="TABLE">
-              <!-- The fold's summary says it to the eye; the caption names the table to a screen reader. -->
-              <caption class="sr-only">{{ earlyTableCaptionDe() }}</caption>
-              <thead :class="TABLE_HEAD" class="text-left">
-                <tr>
-                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Entwurf</th>
-                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">Regierungsvorlage</th>
-                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">eingebracht am</th>
-                  <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right whitespace-nowrap">Frist</th>
-                </tr>
-              </thead>
-              <tbody :class="TABLE_BODY" class="text-ink">
-                <tr v-for="e in earlyRows" :key="e.key" class="align-top">
-                  <th scope="row" :class="TD" class="text-left font-normal">
-                    <span class="block">
-                      <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-                      {{ e.title }}
-                    </span>
-                    <span class="mt-0.5 block text-ink-secondary">{{ e.ministry }}</span>
-                  </th>
-                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rv }}</td>
-                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.rvDate }}</td>
-                  <td :class="TD" class="text-right whitespace-nowrap tabular-nums">{{ e.frist }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </TableFrame>
-          <!-- The same white frame as the table: one object, one ground at every width. -->
-          <TableFrame class="mt-3 md:hidden">
-            <ul role="list" class="divide-y divide-hairline text-sm" :aria-label="earlyTableCaptionDe()">
-              <li v-for="e in earlyRows" :key="e.key" class="px-3 py-3">
-                <p class="text-ink">
-                  <NuxtLink :to="e.path" class="link-inline font-medium">{{ e.citation }}</NuxtLink>
-                  {{ e.title }}
-                </p>
-                <p class="mt-0.5 text-ink-secondary">{{ e.ministry }}</p>
-                <p class="mt-0.5 text-ink-secondary tabular-nums">
-                  <FactLine :parts="[`${e.rv} eingebracht am ${e.rvDate}`, `Frist ${e.frist}`]" />
-                </p>
-              </li>
-            </ul>
-          </TableFrame>
+          <!-- The drafts list's rows (01.12.2026, maintainer; a table and a
+               stacked list of its own until then): a draft is a draft, and
+               the count and the Stand say here what came after the Vorlage
+               and the two dates that make it early. -->
+          <EntryList
+            class="mt-3"
+            :entries="earlyRows"
+            :count-column="EARLY_ROW_DE.countColumn"
+            :state-column="EARLY_ROW_DE.stateColumn"
+          />
         </Disclosure>
       </template>
       <template #credits>
@@ -485,6 +443,11 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       <ChartFigure :caption="accountsWholeDe()">
         <StackChart :rows="accounts" />
       </ChartFigure>
+      <!-- The Vorlagen of the note under „sagt dazu nichts", named (01.12.2026). -->
+      <p v-if="beforeStatements" class="text-sm">
+        {{ beforeStatements.lead }}
+        <template v-for="(d, i) in beforeStatements.drafts" :key="d.citation"><template v-if="i">{{ i === beforeStatements.drafts.length - 1 ? ' und ' : ', ' }}</template><NuxtLink :to="d.path" class="link-inline">{{ d.citation }}</NuxtLink></template>.
+      </p>
       <!-- Who read is said, because `/ueber` says no language model
            produces what the monitor shows about a draft and names this
            page as the exception. What a person checked is said with

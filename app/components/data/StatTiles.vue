@@ -26,7 +26,8 @@ export interface StatTile {
  * not a reversed column, so a note can follow the label. A note is a quiet
  * line under the label, what the figure is of.
  *
- * One column on a phone, two from `sm`.
+ * One column on a phone, two from `sm`; a single tile keeps the full width,
+ * so no second one seems to be missing.
  */
 defineProps<{
   tiles: readonly StatTile[]
@@ -36,7 +37,7 @@ defineProps<{
 <template>
   <div>
     <!-- In a div: a <dl> right under a section takes the prose's term style (`prose-flow`). -->
-    <dl class="grid gap-3 sm:grid-cols-2">
+    <dl class="grid gap-3" :class="{ 'sm:grid-cols-2': tiles.length > 1 }">
       <div v-for="t in tiles" :key="t.key" class="flex flex-col rounded-xl border border-hairline bg-frame px-4 py-4">
         <dt class="mt-2 text-sm leading-snug text-ink">{{ t.label }}</dt>
         <dd class="order-first text-ink">

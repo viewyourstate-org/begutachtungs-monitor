@@ -90,6 +90,7 @@
   "withVorlage": 127,
   "early": 9,
   "withoutVorlage": 38,
+  "statementsReadOn": "2026-12-01",
   "items": [
    {
     "gp": "XXVIII",
@@ -101,7 +102,11 @@
     "fristStart": "2025-07-11",
     "deadline": "2025-08-22",
     "rvCitation": "187 d.B.",
-    "rvDate": "2025-07-09"
+    "rvDate": "2025-07-09",
+    "statements": {
+     "total": 9,
+     "after": 9
+    }
    },
    {
     "gp": "XXVIII",
@@ -113,7 +118,11 @@
     "fristStart": "2025-09-15",
     "deadline": "2025-09-29",
     "rvCitation": "211 d.B.",
-    "rvDate": "2025-09-24"
+    "rvDate": "2025-09-24",
+    "statements": {
+     "total": 11,
+     "after": 6
+    }
    },
    {
     "gp": "XXVIII",
@@ -125,7 +134,11 @@
     "fristStart": "2025-09-15",
     "deadline": "2025-09-29",
     "rvCitation": "209 d.B.",
-    "rvDate": "2025-09-24"
+    "rvDate": "2025-09-24",
+    "statements": {
+     "total": 31,
+     "after": 20
+    }
    },
    {
     "gp": "XXVIII",
@@ -137,7 +150,11 @@
     "fristStart": "2026-03-26",
     "deadline": "2026-04-09",
     "rvCitation": "446 d.B.",
-    "rvDate": "2026-03-24"
+    "rvDate": "2026-03-24",
+    "statements": {
+     "total": 15,
+     "after": 15
+    }
    },
    {
     "gp": "XXVIII",
@@ -149,7 +166,11 @@
     "fristStart": "2026-06-10",
     "deadline": "2026-06-24",
     "rvCitation": "525 d.B.",
-    "rvDate": "2026-06-10"
+    "rvDate": "2026-06-10",
+    "statements": {
+     "total": 20,
+     "after": 20
+    }
    },
    {
     "gp": "XXVIII",
@@ -161,7 +182,11 @@
     "fristStart": "2026-06-11",
     "deadline": "2026-06-21",
     "rvCitation": "523 d.B.",
-    "rvDate": "2026-06-10"
+    "rvDate": "2026-06-10",
+    "statements": {
+     "total": 45,
+     "after": 45
+    }
    },
    {
     "gp": "XXVIII",
@@ -173,7 +198,11 @@
     "fristStart": "2026-06-12",
     "deadline": "2026-07-24",
     "rvCitation": "590 d.B.",
-    "rvDate": "2026-07-08"
+    "rvDate": "2026-07-08",
+    "statements": {
+     "total": 37,
+     "after": 28
+    }
    },
    {
     "gp": "XXVIII",
@@ -185,7 +214,11 @@
     "fristStart": "2026-11-11",
     "deadline": "2026-11-30",
     "rvCitation": "711 d.B.",
-    "rvDate": "2026-11-11"
+    "rvDate": "2026-11-11",
+    "statements": {
+     "total": 26,
+     "after": 26
+    }
    },
    {
     "gp": "XXVIII",
@@ -197,7 +230,11 @@
     "fristStart": "2026-11-18",
     "deadline": "2026-11-25",
     "rvCitation": "734 d.B.",
-    "rvDate": "2026-11-18"
+    "rvDate": "2026-11-18",
+    "statements": {
+     "total": 20,
+     "after": 20
+    }
    }
   ]
  },
@@ -214,6 +251,28 @@
    0
   ],
   "singleWithoutNaming": 2,
+  "beforeStatements": [
+   {
+    "citation": "187 d.B.",
+    "class": 4
+   },
+   {
+    "citation": "446 d.B.",
+    "class": 4
+   },
+   {
+    "citation": "523 d.B.",
+    "class": 4
+   },
+   {
+    "citation": "525 d.B.",
+    "class": 4
+   },
+   {
+    "citation": "711 d.B.",
+    "class": 4
+   }
+  ],
   "reading": {
    "passages": 165,
    "vorlagenWithPassages": 45,

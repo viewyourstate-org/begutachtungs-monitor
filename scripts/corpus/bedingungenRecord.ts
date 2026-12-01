@@ -3,9 +3,10 @@
  * The record of the conditions for taking part (28.11.2026):
  * `shared/data/bedingungen.json`, the dated count a page lays out
  * (`shared/utils/bedingungen.ts`). It fetches nothing and classifies
- * nothing; it adds up rows three other steps wrote:
+ * nothing; it adds up rows four other steps wrote:
  *
  *     pnpm corpus:bedingungen -- --gp XXVIII              # drafts.json, vorlagen.json, meta.json
+ *     pnpm corpus:bedingungen-statements -- --gp XXVIII   # statements.json, a day of its own
  *     pnpm corpus:ohne-begutachtung -- XXVIII > /dev/null # <GP>-totals.json
  *     # the classes read by hand: data/bedingungen-gp28-klassen.json
  *     pnpm corpus:bedingungen-record -- --gp XXVIII --since 2025-03-03 [--cache <dir>] [--laws <totals.json>]
@@ -105,6 +106,7 @@ interface DraftRow {
 interface VorlageRow {
   citation: string
   inr: number
+  date: string
   title: string
   linkedDrafts: string
   draftGps: string
@@ -142,7 +144,9 @@ const vorlagen = await readJson<VorlageRow[]>(join(dir, 'vorlagen.json'))
 const meta = await readJson<{ readAt: string }>(join(dir, 'meta.json'))
 const classes = await readJson<ClassesFile>(classesFile)
 const laws = await readJson<LawTotals>(lawsFile)
+const statements = await readJson<{ gp: string; readOn: string; drafts: Record<string, Record<string, number>> }>(join(dir, 'statements.json'))
 if (classes.gp !== gp) fail(`${classesFile} gilt für GP ${classes.gp}, nicht ${gp}`)
+if (statements.gp !== gp) fail(`${dir}/statements.json gilt für GP ${statements.gp}, nicht ${gp}`)
 if (laws.gp !== gp) fail(`${lawsFile} gilt für GP ${laws.gp}, nicht ${gp}`)
 /* The record carries one day for the laws. Two days would be two counts
  * mixed: the lists and RIS are re-read together or not at all. */
@@ -203,6 +207,18 @@ const endDiffers = drafts
 
 // --- tabled on or before the end of the Frist ---------------------------------
 
+/* The Stellungnahmen Parliament lists to a draft („164/ME XXVIII"), and how
+ * many are dated after a day. One dated the day itself is not „after". */
+function statementsAfter(citation: string, day: string): { total: number; after: number } {
+  const days = statements.drafts[citation]
+  if (!days) fail(`${citation}: steht nicht in ${dir}/statements.json`)
+  const entries = Object.entries(days)
+  return {
+    total: entries.reduce((a, [, n]) => a + n, 0),
+    after: entries.reduce((a, [d, n]) => a + (d > day ? n : 0), 0),
+  }
+}
+
 const earlyItems: BedingungenEarlyItem[] = drafts
   .filter((d) => d.tabledBeforeFristEnd === true)
   .sort((a, b) => a.inr - b.inr)
@@ -218,6 +234,7 @@ const earlyItems: BedingungenEarlyItem[] = drafts
     deadline: d.deadline,
     rvCitation: withoutGp(d.lastRv),
     rvDate: d.rvDate,
+    statements: statementsAfter(`${d.inr}/ME ${gp}`, d.rvDate),
   }))
 const withVorlage = drafts.filter((d) => d.tabledBeforeFristEnd !== '').length
 
@@ -261,6 +278,18 @@ const examples: BedingungenAccountExample[] = linkedVorlagen
       sourceUrl,
     }
   })
+
+/* Vorlagen tabled before Parliament listed a Stellungnahme to any of their
+ * drafts: every one is dated after the Vorlage. A Vorlage whose drafts have
+ * none at all stops the count: a zero nobody has decided how to show. */
+const beforeStatements = linkedVorlagen
+  .filter((v) => {
+    const all = split(v.linkedDrafts).map((c) => statementsAfter(c, v.date))
+    if (all.every((s) => s.total === 0)) fail(`${v.citation}: keine Stellungnahme zu einem verknüpften Entwurf – wie das steht, ist nicht entschieden`)
+    return all.every((s) => s.after === s.total)
+  })
+  .sort((a, b) => a.inr - b.inr)
+  .map((v) => ({ citation: withoutGp(v.citation), class: classOf.get(v.citation)!.class }))
 
 // --- the cut, and per ministry ------------------------------------------------
 
@@ -354,6 +383,7 @@ const record: BedingungenRecord = {
     withVorlage,
     early: earlyItems.length,
     withoutVorlage: drafts.length - withVorlage,
+    statementsReadOn: statements.readOn,
     items: earlyItems,
   },
   accounts: {
@@ -366,6 +396,7 @@ const record: BedingungenRecord = {
       const c = classOf.get(v.citation)!
       return c.class === 2 && c.begutachtungNamed === false
     }).length,
+    beforeStatements,
     reading: classes.reading,
     examples,
   },

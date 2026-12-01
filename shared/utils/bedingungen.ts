@@ -76,6 +76,8 @@ export interface BedingungenEarlyItem {
   /** „734 d.B.", without the period. */
   rvCitation: string
   rvDate: string
+  /** The Stellungnahmen Parliament lists to the draft, and how many are dated after the day the Vorlage was tabled (`statementsReadOn`). */
+  statements: { total: number; after: number }
 }
 
 /** A Vorlage of class 1, 2 or 3, with the passage that puts it there. */
@@ -166,7 +168,14 @@ export interface BedingungenRecord {
     /** The same count from Parliament's Einlangen, for comparison with counts made that way. */
     byArrival: { weeks: number[]; medianDays: number }
   }
-  early: { withVorlage: number; early: number; withoutVorlage: number; items: BedingungenEarlyItem[] }
+  early: {
+    withVorlage: number
+    early: number
+    withoutVorlage: number
+    /** The Vienna day the Stellungnahmen were read: a day of its own (`bedingungenStatements.ts`). */
+    statementsReadOn: string
+    items: BedingungenEarlyItem[]
+  }
   accounts: {
     readOn: string
     vorlagen: number
@@ -175,6 +184,8 @@ export interface BedingungenRecord {
     /** Counts of class 1..5. */
     classes: number[]
     singleWithoutNaming: number
+    /** Vorlagen tabled before Parliament listed a Stellungnahme to any of their drafts. */
+    beforeStatements: { citation: string; class: number }[]
     reading: BedingungenReading
     examples: BedingungenAccountExample[]
   }
@@ -663,13 +674,36 @@ export function earlyWholeDe(r: BedingungenRecord = BEDINGUNGEN): string[] {
  * 28.11.2026 three Vorlagen (33, 92, 116/ME) were tabled before the Frist
  * began, three (115, 162, 164/ME) on its first day and three while it ran,
  * and each draft's page says which. The clause says only what holds for
- * all; the table shows each Frist as a span. The last day counts as early
+ * all; the linked pages say which. The last day counts as early
  * (`tabledBeforeFristEnd`), so the clause names it where one Vorlage came
  * on it.
  */
 function earlyClauseDe(r: BedingungenRecord): string {
   const onLastDay = r.early.items.some((i) => i.rvDate === i.deadline)
   return onLastDay ? 'bevor die Frist abgelaufen war, oder an ihrem letzten Tag' : 'bevor die Frist abgelaufen war'
+}
+
+/**
+ * The Stellungnahmen dated after an early Vorlage, as a tile under the bar
+ * (01.12.2026, maintainer): „189", „Stellungnahmen mit einem Datum nach der
+ * Einbringung der Regierungsvorlage". How many came after is the message,
+ * not their share, so the total stands on each draft's page. The note
+ * names the early drafts: without it the figure would read as one about all
+ * 127. „mit einem Datum nach", never „danach eingebracht": the date is the
+ * list's, and whether a ministry had one earlier is not in the data.
+ * `undefined` without a Stellungnahme.
+ */
+export function earlyStatementsTile(r: BedingungenRecord = BEDINGUNGEN): { key: string; value: string; label: string; note: string } | undefined {
+  const items = r.early.items
+  if (!items.some((i) => i.statements.total)) return undefined
+  const after = items.reduce((a, i) => a + i.statements.after, 0)
+  const drafts = items.length === 1 ? 'zu dem Entwurf, dessen' : `zu den ${formatNumberDe(items.length)} Entwürfen, deren`
+  return {
+    key: 'statements-after',
+    value: formatNumberDe(after),
+    label: `${after === 1 ? 'Stellungnahme' : 'Stellungnahmen'} mit einem Datum nach der Einbringung der Regierungsvorlage`,
+    note: `${drafts} Regierungsvorlage eingebracht wurde, ${earlyClauseDe(r)} ·\u00a0Stand ${formatDateDe(r.early.statementsReadOn)}`,
+  }
 }
 
 /** One end of the split bar: its words, its count and its percentage. */
@@ -735,17 +769,21 @@ export function earlyTableCaptionDe(r: BedingungenRecord = BEDINGUNGEN): string 
 }
 
 /** One draft whose Vorlage came early, as a row of the table: link, short ministry, and the dates. */
-export function earlyRowView(item: BedingungenEarlyItem): {
+export function earlyRowView(item: BedingungenEarlyItem, r: BedingungenRecord = BEDINGUNGEN): {
   key: number
   citation: string
   title: string
   path: string
+  /** The short name, by which the rows are ordered. */
   ministry: string
-  /** ISO: the Frist from its start to its end, for the page to write as a span (`fristRangeDe` in `app/utils/deadlines.ts`). */
-  fristStart: string
+  ministryName: string
+  /** „BMASGPK", as the drafts list writes it; null for a ministry without a row in the record. */
+  ministryCode: string | null
+  /** The last day of the Frist: with the day of tabling, the two dates that prove the row. */
   fristEnd: string
-  rv: string
   rvDate: string
+  /** Dated after the Vorlage; the column adds up to the tile. */
+  statements: number
 } {
   return {
     key: item.inr,
@@ -753,12 +791,23 @@ export function earlyRowView(item: BedingungenEarlyItem): {
     title: item.title,
     path: draftPath(item.gp, item.inr),
     ministry: ministryShortDe(item.ministry),
-    fristStart: item.fristStart,
-    fristEnd: item.deadline,
-    rv: item.rvCitation,
+    ministryName: item.ministry,
+    ministryCode: r.ministries.rows.find((row) => row.name === item.ministry)?.code ?? null,
+    fristEnd: formatDateDe(item.deadline),
     rvDate: formatDateDe(item.rvDate),
+    statements: item.statements.after,
   }
 }
+
+/** The words of an early draft's row: its two columns, its two dates, and the count's unit where no column says it. */
+export const EARLY_ROW_DE = {
+  countColumn: 'Stellungnahmen danach',
+  stateColumn: 'Zeitpunkt',
+  tabled: 'Regierungsvorlage',
+  fristEnd: 'Frist bis',
+  one: 'Stellungnahme danach',
+  many: 'Stellungnahmen danach',
+} as const
 
 /**
  * The early drafts as the rows of the folded list, grouped by ministry
@@ -767,7 +816,7 @@ export function earlyRowView(item: BedingungenEarlyItem): {
  * Fristende" column of `#ministerien`. By name, never by a count.
  */
 export function earlyRowsByMinistry(r: BedingungenRecord = BEDINGUNGEN): ReturnType<typeof earlyRowView>[] {
-  return r.early.items.map(earlyRowView).sort((a, b) => a.ministry.localeCompare(b.ministry, 'de'))
+  return r.early.items.map((i) => earlyRowView(i, r)).sort((a, b) => a.ministry.localeCompare(b.ministry, 'de'))
 }
 
 /* ------------------------------------------------------------------ */
@@ -795,7 +844,9 @@ export function accountsWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
 
 /**
  * The Vorlagen by what their Erläuterungen say, each as a percentage of the
- * 119 with its count before it. Under the
+ * 119 with its count before it. Under the row „sagt dazu nichts", the ones
+ * tabled before Parliament listed a Stellungnahme: a fact of dates, the
+ * class stays (`docs/decisions/framing.md`). Under the
  * row „bei einzelnen Bestimmungen", the ones that name a suggestion and who
  * made it without naming the Begutachtung (no note at 0).
  *
@@ -807,15 +858,37 @@ export function accountsWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
  */
 export function accountMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
   const a = r.accounts
+  // „nothing": how many could not have answered a published Stellungnahme (01.12.2026).
+  const early = a.beforeStatements.filter((v) => v.class === 4).length
   return meterRows(
     ACCOUNT_CLASS_DE.map((label, i) => {
       const note = i === 1 && a.singleWithoutNaming
         ? `${formatNumberDe(a.singleWithoutNaming)} davon ${a.singleWithoutNaming === 1 ? 'nennt' : 'nennen'} eine Anregung und wer sie gemacht hat, ohne die Begutachtung zu nennen.`
-        : undefined
+        : i === 3 && early
+          ? `${formatNumberDe(early)} davon ${early === 1 ? 'wurde' : 'wurden'} eingebracht, bevor das Parlament eine Stellungnahme zum Entwurf verzeichnete.`
+          : undefined
       return { key: `k${i + 1}`, label, part: a.classes[i] ?? 0, ...(note ? { note } : {}) }
     }).filter((row, i) => i !== UNREADABLE || row.part > 0),
     a.vorlagen,
   )
+}
+
+/**
+ * The Vorlagen of that note, by the drafts they came of, each linked: „Die 5
+ * sind die Regierungsvorlagen zu" 33/ME, … Null without one. Each is among
+ * the early ones (`tests/bedingungen.test.ts`): nothing is dated before a
+ * Vorlage tabled after the Frist.
+ */
+export function beforeStatementsView(r: BedingungenRecord = BEDINGUNGEN): { lead: string; drafts: { citation: string; path: string }[] } | null {
+  const vorlagen = r.accounts.beforeStatements.filter((v) => v.class === 4)
+  if (!vorlagen.length) return null
+  const citations = new Set(vorlagen.map((v) => v.citation))
+  return {
+    lead: vorlagen.length === 1 ? 'Es ist die Regierungsvorlage zu' : `Die ${formatNumberDe(vorlagen.length)} sind die Regierungsvorlagen zu`,
+    drafts: r.early.items
+      .filter((i) => citations.has(i.rvCitation))
+      .map((i) => ({ citation: i.citation, path: draftPath(i.gp, i.inr) })),
+  }
 }
 
 /** The place of „nicht lesbar" among the classes: the last one. */

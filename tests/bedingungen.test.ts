@@ -20,9 +20,11 @@ import {
   apaComparisonDe,
   bedingungenDescriptionDe,
   bedingungenLedeDe,
+  beforeStatementsView,
   countedLineDe,
   draftRefOf,
   earlySplit,
+  earlyStatementsTile,
   earlyRowsByMinistry,
   earlyRowView,
   earlyTableCaptionDe,
@@ -143,6 +145,11 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
     expect(r.early.withoutVorlage).toBe(38)
     expect(r.early.withVorlage + r.early.withoutVorlage).toBe(r.frist.drafts)
     expect(r.early.items.map((i) => i.inr)).toEqual([33, 45, 46, 92, 115, 116, 117, 162, 164])
+    // The Stellungnahmen dated after the Vorlage, of all (01.12.2026).
+    expect(r.early.statementsReadOn).toBe('2026-12-01')
+    expect(r.early.items.map((i) => [i.inr, i.statements.after, i.statements.total])).toEqual([
+      [33, 9, 9], [45, 6, 11], [46, 20, 31], [92, 15, 15], [115, 20, 20], [116, 45, 45], [117, 28, 37], [162, 26, 26], [164, 20, 20],
+    ])
   })
 
   it('counts the accounts of what a Vorlage took up', () => {
@@ -153,6 +160,10 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
     expect(a.classes).toEqual([0, 12, 2, 105, 0])
     expect(sum(a.classes)).toBe(a.vorlagen)
     expect(a.singleWithoutNaming).toBe(2)
+    // All of class 4, and every one among the early Vorlagen: one section explains the other.
+    expect(a.beforeStatements).toEqual(['187 d.B.', '446 d.B.', '523 d.B.', '525 d.B.', '711 d.B.'].map((citation) => ({ citation, class: 4 })))
+    const early = r.early.items.map((i) => i.rvCitation)
+    for (const v of a.beforeStatements) expect(early).toContain(v.citation)
     expect(a.examples.map((e) => e.inr)).toEqual([80, 129, 135, 136, 294, 403, 410, 448, 621, 624, 625, 715, 731, 732])
     for (const e of a.examples) {
       expect(e.quote.trim(), e.citation).not.toBe('')
@@ -463,6 +474,16 @@ describe('bedingungen page sentences', () => {
       part: 118,
       whole: 127,
     })
+    // A tile of its own (01.12.2026): the count is the message; the note names the nine.
+    expect(earlyStatementsTile()).toEqual({
+      key: 'statements-after',
+      value: '189',
+      label: 'Stellungnahmen mit einem Datum nach der Einbringung der Regierungsvorlage',
+      note: 'zu den 9 Entwürfen, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war ·\u00a0Stand 01.12.2026',
+    })
+    const noStatements = clone()
+    for (const i of noStatements.early.items) i.statements = { total: 0, after: 0 }
+    expect(earlyStatementsTile(noStatements)).toBeUndefined()
     expect(earlyTableCaptionDe()).toBe('Die 9 Entwürfe, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war')
     // Not „während die Begutachtung noch lief": three of the nine were tabled before their draft reached Parliament.
     expect(r.early.items.filter((i) => i.rvDate < i.arrivedAt).map((i) => i.citation)).toEqual(['33/ME', '92/ME', '116/ME'])
@@ -478,11 +499,15 @@ describe('bedingungen page sentences', () => {
       title: 'Allgemeines bürgerliches Gesetzbuch, Arbeitsvertragsrechts-Anpassungsgesetz u.a., Änderung',
       path: '/entwuerfe/XXVIII/33',
       ministry: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
-      fristStart: '2025-07-11',
-      fristEnd: '2025-08-22',
-      rv: '187 d.B.',
+      ministryName: 'Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz',
+      ministryCode: 'BMASGPK',
+      fristEnd: '22.08.2025',
       rvDate: '09.07.2025',
+      statements: 9,
     })
+    // The column adds up to the tile.
+    expect(earlyRowsByMinistry().every((e) => e.ministryCode)).toBe(true)
+    expect(String(sum(earlyRowsByMinistry().map((e) => e.statements)))).toBe(earlyStatementsTile()!.value)
     // The start the count reckons from, RIS's for all nine (28.11.2026): 33/ME and 92/ME start a day after Einlangen in RIS.
     expect(r.early.items.map((i) => [i.citation, i.fristStart])).toEqual([
       ['33/ME', '2025-07-11'],
@@ -518,9 +543,14 @@ describe('bedingungen page sentences', () => {
     expect(accountMeters(empty)[0]).toMatchObject({ figure: '–', part: 0, whole: 0 })
     expect(accountMeters(empty)[0]).not.toHaveProperty('count')
     expect(rows[1]!.note).toBe('2 davon nennen eine Anregung und wer sie gemacht hat, ohne die Begutachtung zu nennen.')
-    expect(rows.filter((x) => x.note)).toHaveLength(1)
+    expect(rows[3]!.note).toBe('5 davon wurden eingebracht, bevor das Parlament eine Stellungnahme zum Entwurf verzeichnete.')
+    expect(beforeStatementsView()!.lead).toBe('Die 5 sind die Regierungsvorlagen zu')
+    expect(beforeStatementsView()!.drafts.map((d) => d.citation)).toEqual(['33/ME', '92/ME', '115/ME', '116/ME', '162/ME'])
+    expect(rows.filter((x) => x.note)).toHaveLength(2)
     const none = clone()
     none.accounts.singleWithoutNaming = 0
+    none.accounts.beforeStatements = []
+    expect(beforeStatementsView(none)).toBeNull()
     expect(accountMeters(none).filter((x) => x.note)).toHaveLength(0)
     expect(accountScopeDe()).toBe('4 der 119 Vorlagen gehen auf Entwürfe einer früheren Gesetzgebungsperiode zurück. Alle 119 waren lesbar. 36 weitere Regierungsvorlagen sind mit keinem Ministerialentwurf verknüpft und nicht gezählt.')
     expect(examplesSummaryDe()).toBe('Die 14 Stellen im Wortlaut')

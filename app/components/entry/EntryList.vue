@@ -64,6 +64,12 @@ defineProps<{
    */
   secondColumn?: string
   /**
+   * Other headings of the count and the Stand, where the rows carry a part of
+   * the Stellungnahmen or a past station (`/zahlen`'s early drafts).
+   */
+  countColumn?: string
+  stateColumn?: string
+  /**
    * Columns whose label orders the list (`SortHeader`, 02.10.2026): the
    * order's key and what it does. Only `/entwuerfe` passes it; every other
    * list keeps plain labels. Below `md` there is no header to carry it, and
@@ -149,14 +155,14 @@ defineEmits<{ 'update:sort': [key: string]; retry: [] }>()
            right-aligned text box overflows to the right, and the site-wide
            `overflow-wrap: break-word` broke it as „STELLUNGNAHME / N". -->
       <ColumnLabel
-        label="Stellungnahmen"
+        :label="countColumn ?? 'Stellungnahmen'"
         :sort="sortable?.count ? { order: sortable.count.order, reverseOrder: sortable.count.reverseOrder, active: sort === sortable.count.key, reversed } : null"
         align="end"
         class="entry-col-count flex justify-end whitespace-nowrap"
         @choose="sortable?.count && $emit('update:sort', sortable.count.key)"
       />
       <ColumnLabel
-        label="Stand"
+        :label="stateColumn ?? 'Stand'"
         :sort="sortable?.state ? { order: sortable.state.order, reverseOrder: sortable.state.reverseOrder, active: sort === sortable.state.key, reversed } : null"
         align="end"
         class="entry-col-state"

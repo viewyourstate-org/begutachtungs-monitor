@@ -358,7 +358,7 @@ const externalHost = computed(() => {
         >
           {{ formatNumberDe(entry.participation.count) }}
           <span class="font-normal text-ink-secondary md:sr-only">{{
-            entry.participation.count === 1 ? 'Stellungnahme' : 'Stellungnahmen'
+            entry.participation.count === 1 ? (entry.participation.one ?? 'Stellungnahme') : (entry.participation.many ?? 'Stellungnahmen')
           }}</span>
         </p>
         <!-- No digit, on purpose. These records carry no count and never
