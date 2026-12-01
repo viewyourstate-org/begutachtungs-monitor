@@ -197,6 +197,12 @@ Gotchas that cost time before:
 - The current legislative period is never hardcoded without a fallback.
 - An address that goes away keeps a 301 to its nearest successor, for good.
 - No model call while a request is served.
+- A Land's or the EU's site is never asked by hand: no `curl`, no browser's
+  identity, no loop. Ask the live site's API (`/api/laender`) or read the
+  server's log; if the page itself is needed, fetch it once through
+  `scripts/lib/http.ts` and work on the saved copy. A source that answered
+  403 is not asked at all (`docs/decisions/foundations.md`, „Upstream
+  blocks are respected"; skill `repair-source`).
 - Never send a message to a running Workflow agent: it starts a second copy
   in the same worktree. Stop the workflow and relaunch it with the note.
 
