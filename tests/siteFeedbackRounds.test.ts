@@ -106,7 +106,7 @@ describe('owed months and the state line', () => {
     expect(siteFeedbackOwedMonths(empty, TODAY)).toEqual([])
     expect(siteFeedbackState(empty, TODAY)).toEqual({ kind: 'not-started' })
     expect(siteFeedbackStateDe({ kind: 'not-started' })).toBe(
-      'Noch ist keine Auswertung erschienen. Sie erscheinen jeweils am Ende eines Monats.',
+      'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.',
     )
   })
 })

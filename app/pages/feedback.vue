@@ -91,10 +91,9 @@ const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
 
     <ProseSection id="anliegen" heading="Was eingegangen ist und was daraus wurde">
       <p>{{ siteFeedbackStateDe(view.state) }}</p>
-      <p v-if="view.empty">
-        Bisher steht hier nichts: Noch ist kein Feedback gelesen worden.
-      </p>
-      <SiteFeedbackGroups v-else :view="view" />
+      <!-- Empty, the line above says it all; a second sentence that nothing
+           was read yet went on 01.12.2026. -->
+      <SiteFeedbackGroups v-if="!view.empty" :view="view" />
     </ProseSection>
   </div>
 </template>

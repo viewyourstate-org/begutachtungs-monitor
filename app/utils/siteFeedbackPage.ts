@@ -71,7 +71,7 @@ export function siteFeedbackStateDe(state: SiteFeedbackState): string {
         : owed
     }
     case 'not-started':
-      return 'Noch ist keine Auswertung erschienen. Sie erscheinen jeweils am Ende eines Monats.'
+      return 'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.'
     case 'first-pending':
       return `Noch ist keine Auswertung erschienen. Die erste erscheint am Ende des Monats, am ${formatDateDe(lastDayOfMonth(state.firstMonth))}.`
     case 'current':

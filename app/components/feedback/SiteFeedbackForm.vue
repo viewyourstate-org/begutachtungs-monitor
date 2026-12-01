@@ -90,8 +90,12 @@ const route = useRoute()
 const contact = useContact()
 const COPY = SITE_FEEDBACK_DE
 
-/** There the outcomes stand right below; the thanks link them only elsewhere. */
-const onFeedbackPage = computed(() => route.path.replace(/\/$/, '') === SITE_FEEDBACK_PATH)
+/**
+ * The thanks link to earlier feedback once there is any, and not on
+ * `/feedback`, where it stands right below.
+ */
+const { siteFeedbackShows } = useRuntimeConfig().public
+const linksEarlier = computed(() => siteFeedbackShows && route.path.replace(/\/$/, '') !== SITE_FEEDBACK_PATH)
 
 const ids = {
   field: useId(),
@@ -209,7 +213,7 @@ async function writeAnother() {
       </p>
       <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ COPY.thanksNext }}</p>
       <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
-        <NuxtLink v-if="!onFeedbackPage" :to="`${SITE_FEEDBACK_PATH}#anliegen`" class="tap-target text-sm font-medium link-quiet">{{ COPY.thanksLink }} →</NuxtLink>
+        <NuxtLink v-if="linksEarlier" :to="`${SITE_FEEDBACK_PATH}#anliegen`" class="tap-target text-sm font-medium link-quiet">{{ COPY.thanksLink }} →</NuxtLink>
         <UButton color="neutral" variant="ghost" class="-mx-2.5 min-h-target" @click="writeAnother">{{ COPY.another }}</UButton>
       </div>
     </div>
