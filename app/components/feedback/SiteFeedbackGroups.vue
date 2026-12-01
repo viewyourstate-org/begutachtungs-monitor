@@ -27,7 +27,7 @@
  * rows a year; a fold for older ones waits until it is long. A row names
  * its month only (01.12.2026): the month is all a reader needs.
  */
-import { SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, SITE_FEEDBACK_STATUS_NOTE_DE, monthLabelDe, siteFeedbackShowsExpired } from '~/utils/siteFeedbackPage'
+import { SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, monthLabelDe, siteFeedbackShowsExpired } from '~/utils/siteFeedbackPage'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 import type { SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'
 import { siteFeedbackAnswerMonths, siteFeedbackInMonth, type SiteFeedbackView } from '#shared/utils/siteFeedbackRounds'
@@ -92,9 +92,6 @@ const { visible, shown, more, all } = usePagedList(concerns, PAGE_STEP, [status,
             <TokenOption v-for="m in months" :key="m" :value="m">{{ monthLabelDe(m) }}</TokenOption>
           </TokenSelect>
         </div>
-        <p v-if="SITE_FEEDBACK_STATUS_NOTE_DE[status]" class="text-sm text-ink-secondary">
-          {{ SITE_FEEDBACK_STATUS_NOTE_DE[status] }}
-        </p>
         <!-- The tab's count says it to the eye. -->
         <p class="sr-only" aria-live="polite">{{ LIST.shown(concerns.length) }}</p>
       </template>

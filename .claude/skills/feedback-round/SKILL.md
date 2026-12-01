@@ -84,9 +84,10 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   edited afterwards, and the round never checks an `umgesetzt` concern
   again.
 - **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
-  decided. The honest default. `reason` says what is open about the
-  concern („Offen ist, ob …"); that it was read and that nothing is
-  decided already stands under the tab and is not repeated.
+  decided. The honest default. `reason` always says what is open about
+  the concern („Offen ist, ob …"): nothing else on the page says that
+  nothing is decided, and without it „Vorgemerkt" reads as a promise.
+  That it was read is not repeated.
 - **`nicht-geplant`** (shown as „Derzeit nicht geplant"): the reason in
   one or two sentences, from the public rules (`CLAUDE.md`, „Deferred on
   purpose"; `docs/decisions/`). Where something else serves the need, name

@@ -59,15 +59,6 @@ export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string
 }
 
 /**
- * A sentence in the list's head under a status's tab, where the word alone says too
- * little: „Vorgemerkt" says the concern is on the list, this says that
- * nothing more is meant by it.
- */
-export const SITE_FEEDBACK_STATUS_NOTE_DE: Readonly<Partial<Record<SiteFeedbackStatus, string>>> = {
-  offen: 'Gelesen und notiert für die Weiterentwicklung. Entschieden ist noch nichts.',
-}
-
-/**
  * After the sentence of an `umgesetzt` answer, in the same paragraph, and
  * before the page's name, which is the link (01.12.2026).
  */

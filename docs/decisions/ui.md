@@ -426,9 +426,9 @@ the reasoning in full stands in that component's header comment.
   `shared/utils/siteFeedbackData.ts`, `app/utils/siteFeedbackPage.ts`,
   `SiteFeedbackGroupsItem`). „Umgesetzt", „Vorgemerkt" (`offen`) and
   „Derzeit nicht geplant" (`nicht-geplant`), in that order, as the tabs of
-  one list, in words (next entry); under „Vorgemerkt" one sentence: „Gelesen und notiert für die
-  Weiterentwicklung. Entschieden ist noch nichts." „Vorgemerkt" is true by
-  construction: the concern is on the list until it has another answer.
+  one list, in words (next entry). „Vorgemerkt" is true by construction:
+  the concern is on the list until it has another answer. That nothing is
+  decided, each such answer says itself („Offen ist, ob …").
   „Derzeit", because a decision can change and the bare form reads as a
   verdict on the reader who asked. A concern's card has four fixed places:
   the head (the title, and at its top right, muted, the month the current
@@ -545,6 +545,10 @@ the reasoning in full stands in that component's header comment.
   01.12.2026). In the usual case it said only that an „Umgesetzt" was
   „Vorgemerkt" before, which every one was. The repository's history keeps
   what an answer said before.
+- **A sentence under „Vorgemerkt" („Gelesen und notiert für die
+  Weiterentwicklung. Entschieden ist noch nichts.")** (stood on 01.12.2026;
+  maintainer). It repeated what each answer there says, and made the
+  list's head change height from tab to tab.
 - **The day of an answer on the card („Stand vom 31.10.2026")**
   (01.12.2026). The rounds are monthly, and the month is all a reader
   needs.
