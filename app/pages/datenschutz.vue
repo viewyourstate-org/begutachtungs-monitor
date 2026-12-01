@@ -235,10 +235,13 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       <p>
         Die Texte liegen auf dem Server, bis sie gelesen sind, längstens
         {{ SITE_FEEDBACK_KEEP_DAYS }} Tage. Jemand aus dem Verein liest jedes Feedback einmal. Dabei
-        fasst ein Sprachmodell, das nur auf dem Rechner dieser Person läuft,
-        es in eigenen Worten neu: ohne Namen, Kontaktdaten und alles, woran
-        man eine Person erkennt. Der ursprüngliche Text wird danach gelöscht
-        und nirgends sonst gespeichert. Die Neufassung liegt im öffentlichen
+        schlägt ein Sprachmodell auf dem Rechner dieser Person eine
+        Neufassung in eigenen Worten vor, die keine Namen, keine
+        Kontaktdaten und nichts enthalten soll, woran man eine Person
+        erkennt. Die Person prüft jede Neufassung am ursprünglichen Text
+        und entscheidet, ob sie übernommen wird. Der ursprüngliche Text wird
+        danach gelöscht und nirgends sonst gespeichert.
+        Die Neufassung liegt im öffentlichen
         Quellcode des Monitors und ist damit veröffentlicht. Am Ende jedes
         Monats ordnet ein KI-Dienst (Anthropic, USA) die Neufassungen zu
         Anliegen und entwirft, was aus ihnen geworden ist; das erscheint auf

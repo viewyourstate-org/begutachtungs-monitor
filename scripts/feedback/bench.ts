@@ -1,10 +1,12 @@
 #!/usr/bin/env vite-node
 /**
  * How well the local model rewrites „Feedback zum Monitor" entries
- * (30.11.2026). This decides whether `/datenschutz#feedback` may promise a
- * rewrite „without names, contact details and anything that identifies a
- * person": a promise the reading tool keeps only as well as the model
- * proposes and the reader checks.
+ * (30.11.2026). `/datenschutz#feedback` says a rewrite is to hold no names,
+ * no contact details and nothing that identifies a person, and that the
+ * reader checks each one: the reading tool keeps that only as well as the
+ * model proposes and the reader checks, and this measures the model's
+ * part. Until 01.12.2026 the page promised the outcome
+ * (`docs/decisions/legal.md`, „The local model proposes …").
  *
  *     pnpm feedback:rewrite-bench
  *     pnpm feedback:rewrite-bench -- --model mistral-small:24b --only role-1,spam-1

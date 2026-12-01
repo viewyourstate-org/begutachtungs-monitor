@@ -174,7 +174,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   one real entry in sixteen, so the original is read before an entry is
   dropped on its word. The bench's entries and expectations were written
   by the same hand as the instruction: it shows what fails, not a rate for
-  real entries.
+  real entries. `/datenschutz#feedback` therefore says what a rewrite is
+  to hold („enthalten soll") and that the reader checks each one against
+  the original and decides (01.12.2026, maintainer). Until then it stated
+  the outcome, „ohne Namen, Kontaktdaten und alles, woran man eine Person
+  erkennt", which one missed rewrite would have made untrue, and it did
+  not name the check that is the gate.
 - **The originals never reach a hosted AI service; the round reads only
   what is published** (30.11.2026). The reading tool refuses to read the
   server from inside an AI coding session or without a terminal: the
@@ -187,7 +192,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   recipient is named is judged from the controller's side at the time of
   collection, not by what the recipient can identify (CJEU, C-413/23 P,
   4.9.2025, as its commentaries read it), and the page has to be true on
-  the day a rewrite misses something.
+  the day a rewrite misses something. `/ueber`'s line on `/datenschutz`
+  says „keine eingebundenen Drittanbieter" since 01.12.2026 (maintainer):
+  the bare „keine Drittanbieter" stood against the service named here,
+  and nothing is embedded in a page either way.
 - **No person is named for it** (maintainer, 30.11.2026): on the pages, in
   comments and in the procedure it is „jemand aus dem Verein". It stays
   true whoever reads.
