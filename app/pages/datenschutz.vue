@@ -11,6 +11,11 @@
  * infrastructure change:
  *   - no access logs: the Caddyfile in deploy/bootstrap.sh has no `log`
  *     directive, and without one Caddy writes no access log;
+ *   - the IP address in memory for a while after the request (01.12.2026):
+ *     server/utils/http/rateLimit.ts keeps it (an IPv6 address as its /64)
+ *     with a count and a time. A key goes at the first sweep after its budget
+ *     has refilled, and the sweep waits for a request, so „meist wenige
+ *     Minuten“ names no limit. A longer budget makes that sentence untrue;
  *   - no third parties at runtime: the fonts live in public/fonts, no CDN,
  *     no analytics service;
  *   - page views counted as daily sums and nothing else (30.10.2026):
@@ -72,8 +77,11 @@ const contact = useContact()
       <p>
         Damit eine Seite ausgeliefert werden kann, verarbeitet der Server
         technisch notwendig die IP-Adresse des Geräts, die angefragte
-        Adresse und die vom Browser mitgeschickten Angaben. Diese Daten
-        werden nur für die Dauer der Anfrage verarbeitet und
+        Adresse und die vom Browser mitgeschickten Angaben. Die
+        angefragte Adresse und die Angaben des Browsers werden nur für die
+        Dauer der Anfrage verarbeitet. Die IP-Adresse bleibt danach noch kurz
+        im Arbeitsspeicher, meist wenige Minuten, damit der Server zu viele
+        Anfragen von einer Adresse begrenzen kann. Diese Daten werden
         <strong class="font-semibold text-ink">nicht protokolliert</strong>:
         Der Webserver führt kein Zugriffsprotokoll. Es entsteht also keine
         Aufzeichnung, wer wann welche Seite aufgerufen hat.
@@ -316,7 +324,7 @@ const contact = useContact()
 
     <ProseSection id="version" heading="Stand">
       <p>
-        30. November 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        1. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>
