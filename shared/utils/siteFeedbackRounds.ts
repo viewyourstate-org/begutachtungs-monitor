@@ -12,10 +12,18 @@
  * names each in plain English, and `tests/siteFeedbackRounds.test.ts` runs
  * it over the real files: a round that does not pass does not ship.
  *
- * WHY THE PAGE NAMES AN OWED ROUND. The page promises a round at the end of
- * each month. A month that has ended without one is the monitor's own
- * promise not yet kept, and the page says so rather than letting the last
- * round stand as if it were current (`siteFeedbackOwedMonths`).
+ * WHY THE PAGE NAMES THE LAST ROUND'S MONTH AND NOTHING ELSE (01.12.2026,
+ * the maintainer). Above the list stands „Letzte Auswertung: Oktober 2026".
+ * Until then the line named every month that had ended without a round as
+ * owed and announced the next one. The month alone lets a reader see how
+ * current the list is, and it promises nothing (`siteFeedbackState`).
+ *
+ * WHY OLD „UMGESETZT" RECORDS FOLD AWAY (01.12.2026). An `umgesetzt`
+ * answer is a dated record and is never checked again, so after a year it
+ * is history: the page keeps it, behind one fold per page
+ * (`siteFeedbackByStatus`, `older`), so the page does not grow forever.
+ * `offen` and `nicht-geplant` never fold: they are the living part, and
+ * standstill stays as visible as change.
  */
 import {
   SITE_FEEDBACK_STATUSES,
@@ -64,16 +72,25 @@ function daysBefore(day: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10)
 }
 
+/**
+ * How far back an `umgesetzt` concern stays in view before it folds away:
+ * one year (01.12.2026).
+ */
+export const SITE_FEEDBACK_RECENT_YEARS = 1
+
+/**
+ * The same day `years` years before `day`: `2026-12-01`, 1 → `2025-12-01`.
+ * From 29 February the day does not exist in the target year; `Date.UTC`
+ * rolls it to 1 March, which is fine for a fold.
+ */
+export function yearsBefore(day: string, years: number): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(y - years, m - 1, d)).toISOString().slice(0, 10)
+}
+
 /** The month a day lies in: `2026-11-30` → `2026-11`. */
 export function monthOfDay(day: string): SiteFeedbackMonthId {
   return day.slice(0, 7)
-}
-
-/** The month after: `2026-12` → `2027-01`. */
-export function nextMonthId(month: SiteFeedbackMonthId): SiteFeedbackMonthId {
-  const y = Number(month.slice(0, 4))
-  const m = Number(month.slice(5, 7))
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
 }
 
 /** The last day of a month: `2026-02` → `2026-02-28`. */
@@ -86,26 +103,8 @@ export function lastDayOfMonth(month: SiteFeedbackMonthId): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Owed months and the state line                                       */
+/* The state line                                                       */
 /* ------------------------------------------------------------------ */
-
-/**
- * The months that owe a round, oldest first. A month owes one when
- * collecting had begun by then (not before the month of
- * `collectingSince`), its last day lies before `today`, and no round closes
- * it. Before collecting begins, nothing is owed.
- *
- * The month of `today` never owes: its last day is today or later.
- */
-export function siteFeedbackOwedMonths(groups: SiteFeedbackGroupsFile, today: string): SiteFeedbackMonthId[] {
-  if (!groups.collectingSince || !isDay(groups.collectingSince)) return []
-  const closed = new Set(groups.rounds.map((r) => r.month))
-  const owed: SiteFeedbackMonthId[] = []
-  for (let m = monthOfDay(groups.collectingSince); lastDayOfMonth(m) < today; m = nextMonthId(m)) {
-    if (!closed.has(m)) owed.push(m)
-  }
-  return owed
-}
 
 /** The newest round by the month it closes, or null before the first. */
 export function siteFeedbackLastRound(groups: SiteFeedbackGroupsFile): SiteFeedbackRound | null {
@@ -115,30 +114,28 @@ export function siteFeedbackLastRound(groups: SiteFeedbackGroupsFile): SiteFeedb
 }
 
 /**
- * What the section's first line says. One of four, chosen in this order:
+ * What the section's first line says. One of three:
  *
- * - `owed`: a month that has ended has no round. Named before anything
- *   else, with the last round beside it when there is one, so an old round
- *   never stands as if it were current.
- * - `not-started`: nothing collected and no round; the form is not live.
- * - `first-pending`: collecting, and the first month has not ended yet.
- * - `current`: the last round, and the month whose round comes next.
+ * - `current`: a round exists. The line names the month of the newest one
+ *   and nothing else.
+ * - `first-pending`: collecting has begun, no round has appeared and the
+ *   first month has not ended. The line says when the first one comes.
+ * - `none`: no round and none announced: the form is not live, or the
+ *   first month ended without its round.
  */
 export type SiteFeedbackState =
-  | { kind: 'owed'; months: SiteFeedbackMonthId[]; lastRound: SiteFeedbackRound | null }
-  | { kind: 'not-started' }
+  | { kind: 'current'; lastRound: SiteFeedbackRound }
   | { kind: 'first-pending'; firstMonth: SiteFeedbackMonthId }
-  | { kind: 'current'; lastRound: SiteFeedbackRound; nextMonth: SiteFeedbackMonthId }
+  | { kind: 'none' }
 
 export function siteFeedbackState(groups: SiteFeedbackGroupsFile, today: string): SiteFeedbackState {
-  const owed = siteFeedbackOwedMonths(groups, today)
   const lastRound = siteFeedbackLastRound(groups)
-  if (owed.length) return { kind: 'owed', months: owed, lastRound }
-  if (lastRound) return { kind: 'current', lastRound, nextMonth: nextMonthId(lastRound.month) }
+  if (lastRound) return { kind: 'current', lastRound }
   if (groups.collectingSince && isDay(groups.collectingSince)) {
-    return { kind: 'first-pending', firstMonth: monthOfDay(groups.collectingSince) }
+    const firstMonth = monthOfDay(groups.collectingSince)
+    if (lastDayOfMonth(firstMonth) >= today) return { kind: 'first-pending', firstMonth }
   }
-  return { kind: 'not-started' }
+  return { kind: 'none' }
 }
 
 /* ------------------------------------------------------------------ */
@@ -196,27 +193,37 @@ export interface SiteFeedbackGroupView {
   entries: SiteFeedbackEntry[]
 }
 
-/** The concerns of one status; a status without any is left out. */
+/**
+ * The concerns of one status. `older` holds the `umgesetzt` concerns
+ * answered more than a year before today, shown behind a fold; for the
+ * other statuses it is always empty. A status with neither is left out.
+ */
 export interface SiteFeedbackStatusBlock {
   status: SiteFeedbackStatus
   groups: SiteFeedbackGroupView[]
+  older: SiteFeedbackGroupView[]
 }
 
 /**
  * The concerns under their status, in the order the contract lists the
- * statuses (done first, decided against last), and within a status the most
- * recently decided first. No order by how often a concern was named: that
+ * three (done first, decided against last), and within a status the most
+ * recently answered first. No order by how often a concern was named: that
  * would rank readers' concerns against one another, and the page ranks
  * nothing.
+ *
+ * An `umgesetzt` concern whose `since` lies before the same day one year
+ * before `today` goes into `older`; one dated exactly that day stays in
+ * view.
  */
 export function siteFeedbackByStatus(
   entries: SiteFeedbackEntriesFile,
   groups: SiteFeedbackGroupsFile,
+  today: string,
 ): SiteFeedbackStatusBlock[] {
   const byId = new Map(entries.entries.map((e) => [e.id, e]))
-  return SITE_FEEDBACK_STATUSES.map((status) => ({
-    status,
-    groups: groups.groups
+  const foldBefore = yearsBefore(today, SITE_FEEDBACK_RECENT_YEARS)
+  return SITE_FEEDBACK_STATUSES.map((status) => {
+    const views = groups.groups
       .filter((g) => g.status === status)
       .sort((a, b) => b.since.localeCompare(a.since) || a.id.localeCompare(b.id))
       .map((group) => ({
@@ -225,8 +232,33 @@ export function siteFeedbackByStatus(
           .map((id) => byId.get(id))
           .filter((e): e is SiteFeedbackEntry => e !== undefined)
           .sort(byMonthDesc),
-      })),
-  })).filter((block) => block.groups.length > 0)
+      }))
+    const folds = (v: SiteFeedbackGroupView) => status === 'umgesetzt' && v.group.since < foldBefore
+    return { status, groups: views.filter((v) => !folds(v)), older: views.filter(folds) }
+  }).filter((block) => block.groups.length > 0 || block.older.length > 0)
+}
+
+/** Rewrites of one month, as a concern's fold shows them. */
+export interface SiteFeedbackEntriesMonth {
+  month: SiteFeedbackMonthId
+  entries: SiteFeedbackEntry[]
+}
+
+/**
+ * Rewrites grouped by the month they were written in, newest month first;
+ * within a month in the order given (01.12.2026). The page names the month
+ * once over its rewrites instead of at each.
+ */
+export function siteFeedbackEntriesByMonth(entries: readonly SiteFeedbackEntry[]): SiteFeedbackEntriesMonth[] {
+  const byMonth = new Map<SiteFeedbackMonthId, SiteFeedbackEntry[]>()
+  for (const entry of entries) {
+    const list = byMonth.get(entry.month)
+    if (list) list.push(entry)
+    else byMonth.set(entry.month, [entry])
+  }
+  return [...byMonth.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([month, list]) => ({ month, entries: list }))
 }
 
 /* ------------------------------------------------------------------ */
@@ -251,7 +283,7 @@ export function siteFeedbackView(
   today: string,
 ): SiteFeedbackView {
   const rounds = siteFeedbackRoundFigures(entries, groups)
-  const byStatus = siteFeedbackByStatus(entries, groups)
+  const byStatus = siteFeedbackByStatus(entries, groups, today)
   return {
     state: siteFeedbackState(groups, today),
     rounds,
@@ -369,8 +401,8 @@ export function siteFeedbackProblems(
       }
     }
   }
-  // A month read but closed by no round is not a fault of the files: it is
-  // a round owed, and the page says so (`siteFeedbackOwedMonths`).
+  // A month read but closed by no round is not a fault of the files: the
+  // page names the month of the last round, so a reader sees how old it is.
   const lastRound = siteFeedbackLastRound(groupsFile)
 
   /* Groups */
@@ -395,11 +427,16 @@ export function siteFeedbackProblems(
       say(`${at}: where is set, but only umgesetzt shows it (status ${g.status})`)
     }
     if (!isDay(g.since)) say(`${at}: since "${g.since}" is not a real date YYYY-MM-DD`)
-    else {
-      if (g.since > today) say(`${at}: since ${g.since} is later than today (${today})`)
-      if (lastRound && isDay(lastRound.published) && g.since > lastRound.published) {
-        say(`${at}: since ${g.since} is later than the last round (${lastRound.published})`)
-      }
+    else if (g.since > today) say(`${at}: since ${g.since} is later than today (${today})`)
+
+    // An `offen` or `nicht-geplant` answer is set in a round, so it is not
+    // later than the last one; an `umgesetzt` answer may travel with the
+    // commit that does what the concern asked, on any day up to today
+    // (01.12.2026). Since a changed answer replaces the old one, the file
+    // can no longer tell a first answer from a changed one: the status is
+    // what decides.
+    if (g.status !== 'umgesetzt' && lastRound && isDay(lastRound.published) && isDay(g.since) && g.since > lastRound.published) {
+      say(`${at}: its ${g.status} answer (${g.since}) is later than the last round (${lastRound.published}): only an umgesetzt answer may come without a round`)
     }
     if (!Array.isArray(g.entries) || !g.entries.length) say(`${at}: gathers no entry`)
     const seen = new Set<string>()

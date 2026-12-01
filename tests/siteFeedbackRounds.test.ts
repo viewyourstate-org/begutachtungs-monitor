@@ -3,20 +3,21 @@ import realEntries from '../shared/data/site-feedback-entries.json'
 import realGroups from '../shared/data/site-feedback-groups.json'
 import { todayIso } from '../shared/utils/format'
 import { SITE_FEEDBACK_KEEP_DAYS } from '../shared/utils/siteFeedback'
-import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
+import { SITE_FEEDBACK_STATUSES, type SiteFeedbackEntriesFile, type SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
 import {
   isDay,
   lastDayOfMonth,
-  nextMonthId,
+  SITE_FEEDBACK_RECENT_YEARS,
   SITE_FEEDBACK_ROUND_EARLY_DAYS,
   siteFeedbackByStatus,
-  siteFeedbackOwedMonths,
+  siteFeedbackEntriesByMonth,
   siteFeedbackProblems,
   siteFeedbackRoundFigures,
   siteFeedbackState,
   siteFeedbackView,
+  yearsBefore,
 } from '../shared/utils/siteFeedbackRounds'
-import { monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
+import { dayMonthLabelDe, monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_STATUS_DE, siteFeedbackOlderDe, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
 // Made up for these tests, not a real round: tests/fixtures/site-feedback/README.md.
 import fixtureEntries from './fixtures/site-feedback/entries.json'
 import fixtureGroups from './fixtures/site-feedback/groups.json'
@@ -43,11 +44,6 @@ describe('months and days', () => {
     expect(lastDayOfMonth('2028-02')).toBe('2028-02-29')
   })
 
-  it('steps over the turn of the year', () => {
-    expect(nextMonthId('2026-12')).toBe('2027-01')
-    expect(nextMonthId('2026-09')).toBe('2026-10')
-  })
-
   it('takes only days that exist', () => {
     expect(isDay('2026-11-30')).toBe(true)
     expect(isDay('2026-02-30')).toBe(false)
@@ -55,56 +51,58 @@ describe('months and days', () => {
     expect(isDay('30.11.2026')).toBe(false)
   })
 
+  it('steps a year back, 29 February included', () => {
+    expect(yearsBefore('2026-12-01', 1)).toBe('2025-12-01')
+    expect(yearsBefore('2027-01-01', 1)).toBe('2026-01-01')
+    // 29 February 2027 does not exist; Date.UTC rolls it to 1 March, which is fine for a fold.
+    expect(yearsBefore('2028-02-29', 1)).toBe('2027-03-01')
+    expect(SITE_FEEDBACK_RECENT_YEARS).toBe(1)
+  })
+
   it('names months in Austrian German', () => {
     expect(monthLabelDe('2027-01')).toBe('Jänner 2027')
     expect(monthLabelDe('2026-11')).toBe('November 2026')
+    expect(dayMonthLabelDe('2026-10-31')).toBe('Oktober 2026')
+    expect(dayMonthLabelDe('2027-01-01')).toBe('Jänner 2027')
   })
 })
 
-describe('owed months and the state line', () => {
-  it('owes nothing while the current month runs', () => {
-    expect(siteFeedbackOwedMonths(groups(), TODAY)).toEqual([])
+describe('the state line', () => {
+  it('names the month of the last round and nothing else', () => {
     const state = siteFeedbackState(groups(), TODAY)
-    expect(state).toEqual({ kind: 'current', lastRound: { month: '2026-10', published: '2026-10-31' }, nextMonth: '2026-11' })
-    expect(siteFeedbackStateDe(state)).toBe(
-      'Die letzte Auswertung erschien am 31.10.2026 und gilt für Oktober 2026. Die nächste erscheint Ende November 2026.',
-    )
+    expect(state).toEqual({ kind: 'current', lastRound: { month: '2026-10', published: '2026-10-31' } })
+    expect(siteFeedbackStateDe(state)).toBe('Letzte Auswertung: Oktober 2026')
   })
 
-  it('owes a month the day after it ended', () => {
-    expect(siteFeedbackOwedMonths(groups(), '2026-12-01')).toEqual(['2026-11'])
-    expect(siteFeedbackStateDe(siteFeedbackState(groups(), '2026-12-01'))).toBe(
-      'Die Auswertung für November 2026 steht noch aus. Die letzte erschien am 31.10.2026 und gilt für Oktober 2026.',
-    )
+  it('says the same when a later month has ended without its round', () => {
+    expect(siteFeedbackStateDe(siteFeedbackState(groups(), '2026-12-01'))).toBe('Letzte Auswertung: Oktober 2026')
+    expect(siteFeedbackStateDe(siteFeedbackState(groups(), '2027-01-05'))).toBe('Letzte Auswertung: Oktober 2026')
   })
 
-  it('names every owed month, oldest first, a gap in the middle too', () => {
+  it('names the newest round, whatever the order in the file', () => {
     const g = groups()
-    g.rounds = g.rounds.filter((r) => r.month !== '2026-09')
-    expect(siteFeedbackOwedMonths(g, '2027-01-05')).toEqual(['2026-09', '2026-11', '2026-12'])
-    expect(siteFeedbackStateDe(siteFeedbackState(g, '2027-01-05'))).toBe(
-      'Die Auswertungen für September 2026, November 2026 und Dezember 2026 stehen noch aus. Die letzte erschien am 31.10.2026 und gilt für Oktober 2026.',
-    )
+    g.rounds = [...g.rounds].reverse()
+    expect(siteFeedbackStateDe(siteFeedbackState(g, TODAY))).toBe('Letzte Auswertung: Oktober 2026')
   })
 
-  it('owes nothing before collecting began', () => {
+  it('announces the first round only while its month runs', () => {
     const g = groups()
     g.collectingSince = '2026-11-03'
     g.rounds = []
-    expect(siteFeedbackOwedMonths(g, '2026-11-30')).toEqual([])
     expect(siteFeedbackState(g, '2026-11-30')).toEqual({ kind: 'first-pending', firstMonth: '2026-11' })
     expect(siteFeedbackStateDe(siteFeedbackState(g, '2026-11-30'))).toBe(
-      'Noch ist keine Auswertung erschienen. Die erste erscheint am Ende des Monats, am 30.11.2026.',
+      'Noch ist keine Auswertung erschienen. Die erste erscheint Ende November 2026.',
     )
-    expect(siteFeedbackState(g, '2026-12-01')).toEqual({ kind: 'owed', months: ['2026-11'], lastRound: null })
-    expect(siteFeedbackStateDe(siteFeedbackState(g, '2026-12-01'))).toBe('Die Auswertung für November 2026 steht noch aus.')
+    expect(siteFeedbackState(g, '2026-12-01')).toEqual({ kind: 'none' })
+    expect(siteFeedbackStateDe(siteFeedbackState(g, '2026-12-01'))).toBe(
+      'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.',
+    )
   })
 
   it('says no round has appeared before the form is live', () => {
     const empty: SiteFeedbackGroupsFile = { collectingSince: null, rounds: [], groups: [] }
-    expect(siteFeedbackOwedMonths(empty, TODAY)).toEqual([])
-    expect(siteFeedbackState(empty, TODAY)).toEqual({ kind: 'not-started' })
-    expect(siteFeedbackStateDe({ kind: 'not-started' })).toBe(
+    expect(siteFeedbackState(empty, TODAY)).toEqual({ kind: 'none' })
+    expect(siteFeedbackStateDe({ kind: 'none' })).toBe(
       'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.',
     )
   })
@@ -145,27 +143,81 @@ describe('pageNameDe', () => {
 })
 
 describe('concerns by status', () => {
-  it('stand in the contract order, a status without a concern left out', () => {
+  it('know three answers, in this order, under these headings', () => {
+    expect(SITE_FEEDBACK_STATUSES).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
+    expect(SITE_FEEDBACK_STATUSES.map((s) => SITE_FEEDBACK_STATUS_DE[s])).toEqual(['Umgesetzt', 'Vorgemerkt', 'Derzeit nicht geplant'])
+    expect(siteFeedbackByStatus(entries(), groups(), TODAY).map((b) => b.status)).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
+  })
+
+  it('leave out a status without a concern', () => {
     const g = groups()
-    g.groups = g.groups.filter((x) => x.status !== 'geplant')
-    expect(siteFeedbackByStatus(entries(), g).map((b) => b.status)).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
+    g.groups = g.groups.filter((x) => x.status !== 'offen')
+    expect(siteFeedbackByStatus(entries(), g, TODAY).map((b) => b.status)).toEqual(['umgesetzt', 'nicht-geplant'])
   })
 
   it('stand most recently decided first within a status, never by how often they were named', () => {
     const g = groups()
     for (const x of g.groups) x.status = 'offen'
-    const order = siteFeedbackByStatus(entries(), g)[0]!.groups.map((v) => v.group.id)
+    const order = siteFeedbackByStatus(entries(), g, TODAY)[0]!.groups.map((v) => v.group.id)
     // Two share 2026-10-31; the id breaks the tie so the order never flickers.
     expect(order).toEqual(['abkuerzung-me', 'suche-landesgesetze', 'benachrichtigung-mail', 'spalte-frist'])
   })
 
   it('carry their rewrites newest first', () => {
-    const umgesetzt = siteFeedbackByStatus(entries(), groups())[0]!
+    const umgesetzt = siteFeedbackByStatus(entries(), groups(), TODAY)[0]!
     expect(umgesetzt.groups[0]!.entries.map((e) => e.id)).toEqual(['f-2026-10-001', 'f-2026-09-002', 'f-2026-08-001'])
   })
 
+  it('fold an Umgesetzt record away the day after it is a year old, and keep it in view on that day', () => {
+    // abkuerzung-me was answered 2026-10-31.
+    const onTheDay = siteFeedbackByStatus(entries(), groups(), '2027-10-31')[0]!
+    expect(onTheDay.groups.map((v) => v.group.id)).toEqual(['abkuerzung-me'])
+    expect(onTheDay.older).toEqual([])
+    const dayAfter = siteFeedbackByStatus(entries(), groups(), '2027-11-01')[0]!
+    expect(dayAfter.status).toBe('umgesetzt')
+    expect(dayAfter.groups).toEqual([])
+    expect(dayAfter.older.map((v) => v.group.id)).toEqual(['abkuerzung-me'])
+    expect(siteFeedbackOlderDe(dayAfter.older.length)).toBe('Älter als ein Jahr (1)')
+  })
+
+  it('keep a block whose concerns are all older than a year, and sort the old ones as the rest', () => {
+    const g = groups()
+    for (const x of g.groups) { x.status = 'umgesetzt'; x.where = '/entwuerfe' }
+    const blocks = siteFeedbackByStatus(entries(), g, '2028-06-01')
+    expect(blocks.map((b) => b.status)).toEqual(['umgesetzt'])
+    expect(blocks[0]!.groups).toEqual([])
+    expect(blocks[0]!.older.map((v) => v.group.id)).toEqual(['abkuerzung-me', 'suche-landesgesetze', 'benachrichtigung-mail', 'spalte-frist'])
+  })
+
+  it('never fold Vorgemerkt or Derzeit nicht geplant, however old', () => {
+    const blocks = siteFeedbackByStatus(entries(), groups(), '2030-01-01')
+    const offen = blocks.find((b) => b.status === 'offen')!
+    const nicht = blocks.find((b) => b.status === 'nicht-geplant')!
+    expect(offen.groups.map((v) => v.group.id)).toEqual(['suche-landesgesetze', 'spalte-frist'])
+    expect(offen.older).toEqual([])
+    expect(nicht.groups.map((v) => v.group.id)).toEqual(['benachrichtigung-mail'])
+    expect(nicht.older).toEqual([])
+  })
+
+  it('group rewrites by month, newest month first, keeping the order within a month', () => {
+    const umgesetzt = siteFeedbackByStatus(entries(), groups(), TODAY)[0]!
+    expect(siteFeedbackEntriesByMonth(umgesetzt.groups[0]!.entries).map((m) => [m.month, m.entries.map((e) => e.id)])).toEqual([
+      ['2026-10', ['f-2026-10-001']],
+      ['2026-09', ['f-2026-09-002']],
+      ['2026-08', ['f-2026-08-001']],
+    ])
+    // Out of order in, newest month first out; within a month the order given.
+    const e = entries().entries
+    const mixed = [e.find((x) => x.id === 'f-2026-08-002')!, e.find((x) => x.id === 'f-2026-11-002')!, e.find((x) => x.id === 'f-2026-08-001')!, e.find((x) => x.id === 'f-2026-11-001')!]
+    expect(siteFeedbackEntriesByMonth(mixed).map((m) => [m.month, m.entries.map((x) => x.id)])).toEqual([
+      ['2026-11', ['f-2026-11-002', 'f-2026-11-001']],
+      ['2026-08', ['f-2026-08-002', 'f-2026-08-001']],
+    ])
+    expect(siteFeedbackEntriesByMonth([])).toEqual([])
+  })
+
   it('leave out what no concern gathers', () => {
-    const shown = siteFeedbackByStatus(entries(), groups()).flatMap((b) => b.groups).flatMap((g) => g.entries.map((e) => e.id))
+    const shown = siteFeedbackByStatus(entries(), groups(), TODAY).flatMap((b) => [...b.groups, ...b.older]).flatMap((g) => g.entries.map((e) => e.id))
     const all = entries().entries.map((e) => e.id)
     expect(all.filter((id) => !shown.includes(id))).toEqual(['f-2026-11-001', 'f-2026-11-002'])
   })
@@ -175,7 +227,7 @@ describe('the whole section', () => {
   it('is empty, and says so, when nothing is there', () => {
     const view = siteFeedbackView({ entries: [], months: [] }, { collectingSince: null, rounds: [], groups: [] }, TODAY)
     expect(view.empty).toBe(true)
-    expect(view.state).toEqual({ kind: 'not-started' })
+    expect(view.state).toEqual({ kind: 'none' })
   })
 
   it('is empty while only rewrites no concern gathers are there', () => {
@@ -197,6 +249,14 @@ describe('siteFeedbackProblems', () => {
     break_(e, g)
     const problems = siteFeedbackProblems(e, g, today)
     expect(problems.some((p) => pattern.test(p)), problems.join('\n')).toBe(true)
+  }
+
+  /** The problems of the fixtures after `break_`, which must find none before it. */
+  const problemsAfter = (break_: (e: SiteFeedbackEntriesFile, g: SiteFeedbackGroupsFile) => void) => {
+    const e = entries()
+    const g = groups()
+    break_(e, g)
+    return siteFeedbackProblems(e, g, TODAY)
   }
 
   it('finds a malformed or duplicate entry id', () => {
@@ -237,10 +297,25 @@ describe('siteFeedbackProblems', () => {
 
   it('finds dates that do not exist or lie ahead', () => {
     finds((_, g) => { g.groups[0]!.since = '2026-02-30' }, /not a real date/)
-    finds((_, g) => { g.groups[0]!.since = '2026-11-15' }, /later than the last round/)
+    finds((_, g) => { g.groups[1]!.since = '2026-11-15' }, /answer \(2026-11-15\) is later than the last round/)
     finds((_, g) => { g.rounds[2]!.published = '2026-12-01' }, /later than today/)
     finds((_, g) => { g.collectingSince = '2026-12-01' }, /collectingSince 2026-12-01 is later than today/)
     finds((e) => { e.months[3]!.month = '2026-12'; for (const x of e.entries) if (x.month === '2026-11') { x.month = '2026-12'; x.id = x.id.replace('2026-11', '2026-12') } }, /later than today/)
+  })
+
+  it('refuses geplant, which went on 01.12.2026', () => {
+    finds((_, g) => { (g.groups[2] as { status: string }).status = 'geplant' }, /status "geplant" is not one of umgesetzt, offen, nicht-geplant/)
+  })
+
+  it('holds an offen or nicht-geplant answer to the last round, and lets an umgesetzt one travel with the fix', () => {
+    // spalte-frist is offen, benachrichtigung-mail nicht-geplant: both are set in a round.
+    finds((_, g) => { g.groups[3]!.since = '2026-11-20' }, /group spalte-frist: its offen answer \(2026-11-20\) is later than the last round \(2026-10-31\)/)
+    finds((_, g) => { g.groups[1]!.since = '2026-11-20' }, /group benachrichtigung-mail: its nicht-geplant answer \(2026-11-20\) is later than the last round/)
+    // abkuerzung-me is umgesetzt: set in the commit that did it, any day up to today.
+    expect(problemsAfter((_, g) => { g.groups[0]!.since = '2026-11-20' })).toEqual([])
+    expect(problemsAfter((_, g) => { g.groups[0]!.since = TODAY })).toEqual([])
+    // But not after today.
+    finds((_, g) => { g.groups[0]!.since = '2026-12-01' }, /group abkuerzung-me: since 2026-12-01 is later than today/)
   })
 
   it('finds rounds that cannot be', () => {
@@ -250,14 +325,6 @@ describe('siteFeedbackProblems', () => {
     finds((_, g) => { g.collectingSince = null }, /collectingSince is null/)
     finds((_, g) => { g.rounds = [] }, /concerns, but no round/)
   })
-
-  /** The problems of the fixtures after `break_`, which must find none before it. */
-  const problemsAfter = (break_: (e: SiteFeedbackEntriesFile, g: SiteFeedbackGroupsFile) => void) => {
-    const e = entries()
-    const g = groups()
-    break_(e, g)
-    return siteFeedbackProblems(e, g, TODAY)
-  }
 
   it('finds an entry no concern gathers although its month\'s round has passed', () => {
     // f-2026-09-004 is of September; the last round closes October.

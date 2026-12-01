@@ -11,7 +11,9 @@
  * `shared/data/site-feedback-groups.json`: written in the round at the end
  * of each month (`.claude/skills/feedback-round`). An AI service orders the
  * rewrites into concerns and drafts what became of each; someone from the
- * Verein reads the draft before it is committed.
+ * Verein reads the draft before it is committed. Since 01.12.2026 a commit
+ * that does what a concern asked may also set its answer to `umgesetzt`,
+ * on any day; `offen` and `nicht-geplant` are still set in a round.
  *
  * Both lie in the public repository, so a rewrite is published the moment
  * it is pushed and cannot be taken back out of the history. That is why
@@ -52,15 +54,22 @@ export interface SiteFeedbackEntriesFile {
 }
 
 /**
- * What became of a concern. Four states and no fifth: each is a fact the
- * page can show.
+ * What became of a concern. Three answers and no fourth (01.12.2026, the
+ * maintainer); the array is also the order the page shows them in.
  *
- * - `umgesetzt`: done, and `where` leads to the place on the site.
- * - `geplant`: the Verein has decided to do it; no date is promised.
- * - `offen`: read, not decided.
- * - `nicht-geplant`: decided against, and `reason` says why.
+ * - `umgesetzt` („Umgesetzt"): done, and `where` leads to the place on the
+ *   site. A record: written once, dated, and not checked again, because it
+ *   says what was done on that day and stays true of that day.
+ * - `offen` („Vorgemerkt"): read and on the list; nothing decided yet.
+ * - `nicht-geplant` („Derzeit nicht geplant"): decided against for now,
+ *   and `reason` says why.
+ *
+ * `offen` and `nicht-geplant` are the living part: each round goes through
+ * them again, and either may change. `geplant` went on 01.12.2026: it was
+ * the only status that is a promise and the only one without proof, and
+ * when plans change the page would have said something untrue.
  */
-export const SITE_FEEDBACK_STATUSES = ['umgesetzt', 'geplant', 'offen', 'nicht-geplant'] as const
+export const SITE_FEEDBACK_STATUSES = ['umgesetzt', 'offen', 'nicht-geplant'] as const
 
 export type SiteFeedbackStatus = typeof SITE_FEEDBACK_STATUSES[number]
 
@@ -77,7 +86,16 @@ export interface SiteFeedbackGroup {
   reason: string
   /** For `umgesetzt`: a path on this site where the change shows. */
   where?: string
-  /** The day the status was set, `YYYY-MM-DD`; never later than the round. */
+  /**
+   * The day this answer was set, `YYYY-MM-DD`; the page shows only its
+   * month. An `offen` or `nicht-geplant` answer is set in a round, so it is
+   * never later than the last round; an `umgesetzt` answer may be set on
+   * any day up to today, in the commit that does what the concern asked.
+   *
+   * When an answer changes, the new one replaces it in place and `since`
+   * becomes the day of the new answer (01.12.2026, the maintainer). Neither
+   * the file nor the page keeps the old one; the repository's history does.
+   */
   since: string
   /** Ids of the entries it gathers; an entry stands in one group. */
   entries: string[]

@@ -1,6 +1,7 @@
 /**
  * The words `/feedback` chooses between (30.11.2026): the headings of the
- * four statuses, the state line, the table of figures and the pages' names. The logic
+ * three answers and the words of a concern's card, the state line, the
+ * table of figures and the pages' names. The logic
  * that picks one is `shared/utils/siteFeedbackRounds.ts`; the running prose
  * stands in the page's template, as on the other prose pages. One place per
  * language.
@@ -14,9 +15,31 @@
  * takes none.
  *
  * WHY THE STATUS STANDS AS A HEADING IN WORDS. No colour, no icon, no
- * badge: a green „Umgesetzt" would read as praise and a grey „Nicht
- * geplant" as a verdict on the reader who asked. The heading states the
- * fact and the concern's `reason` says why.
+ * badge: a green „Umgesetzt" would read as praise and a grey „Derzeit
+ * nicht geplant" as a verdict on the reader who asked. The heading states
+ * the fact and the concern's `reason` says why.
+ *
+ * WHY THESE THREE WORDS (01.12.2026, the maintainer). „Vorgemerkt" for
+ * `offen`, where „Noch nicht entschieden" stood: that read like a waiting
+ * room. „Fließt in die Weiterentwicklung ein" was rejected: it is the
+ * standard non-answer an office gives to a Stellungnahme, nobody can check
+ * it, and it would stand over concerns that later end up under „Derzeit
+ * nicht geplant". „Vorgemerkt" is true by construction: the concern is on
+ * the list and stays there until it has another answer. „Derzeit nicht
+ * geplant", where „Nicht geplant" stood: a decision can change, and the
+ * bare form takes the tone of a verdict on the reader who asked. „Geplant"
+ * went as a status altogether: it was a promise without proof.
+ *
+ * WHY „UMGESETZT AUF DER SEITE …" (01.12.2026). An `umgesetzt` answer is
+ * a record written once, so it says in the past what was done and where,
+ * not a present-tense „Zu sehen auf …" that nothing re-checks.
+ *
+ * WHY MONTHS AND NO DAYS (01.12.2026, the maintainer). The rounds are
+ * monthly, and the month is all a reader needs: a card names the month its
+ * answer was given in, the state line the month a round is for. A changed
+ * answer replaces the old one and the page shows only the current one; the
+ * repository's history keeps what stood. What went and why:
+ * `docs/decisions/ui.md`, „Rejected alternatives".
  */
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_TITLE_DE } from '#shared/utils/daten'
@@ -24,20 +47,42 @@ import { EU_PAGE_TITLE_DE, euWegePath } from '#shared/utils/eu'
 import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'
 import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/siteFeedbackRounds'
-import { lastDayOfMonth } from '#shared/utils/siteFeedbackRounds'
-import { formatDateDe, formatNumberDe } from '#shared/utils/format'
+import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
+import { formatNumberDe } from '#shared/utils/format'
 import { WEGE_COPY } from './wege'
 
 /** The headings, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
   umgesetzt: 'Umgesetzt',
-  geplant: 'Geplant',
-  offen: 'Noch nicht entschieden',
-  'nicht-geplant': 'Nicht geplant',
+  offen: 'Vorgemerkt',
+  'nicht-geplant': 'Derzeit nicht geplant',
 }
 
-/** Before a concern's `reason`, the answer the reader came for. */
-export const SITE_FEEDBACK_OUTCOME_DE = 'Was daraus wurde:'
+/**
+ * A sentence under a status's heading, where the word alone says too
+ * little: „Vorgemerkt" says the concern is on the list, this says that
+ * nothing more is meant by it.
+ */
+export const SITE_FEEDBACK_STATUS_NOTE_DE: Readonly<Partial<Record<SiteFeedbackStatus, string>>> = {
+  offen: 'Gelesen und notiert für die Weiterentwicklung. Entschieden ist noch nichts.',
+}
+
+/**
+ * After the sentence of an `umgesetzt` answer, in the same paragraph, and
+ * before the page's name, which is the link (01.12.2026).
+ */
+export const SITE_FEEDBACK_DONE_ON_DE = 'Umgesetzt auf der Seite'
+
+/** The fold over `umgesetzt` concerns answered more than a year ago: „Älter als ein Jahr (3)". */
+export function siteFeedbackOlderDe(n: number): string {
+  return `Älter als ein Jahr (${formatNumberDe(n)})`
+}
+
+/**
+ * The small headline over a concern's `reason`, the answer the reader came
+ * for (01.12.2026: a headline of its own, so no colon).
+ */
+export const SITE_FEEDBACK_OUTCOME_DE = 'Was daraus wurde'
 
 /** Austrian German, as the site writes it: „Jänner". */
 const MONTH_NAMES_DE = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
@@ -47,45 +92,44 @@ export function monthLabelDe(month: SiteFeedbackMonthId): string {
   return `${MONTH_NAMES_DE[Number(month.slice(5, 7)) - 1] ?? month} ${month.slice(0, 4)}`
 }
 
-/** „Oktober 2026", „September 2026 und Oktober 2026", „A, B und C". */
-function monthListDe(months: SiteFeedbackMonthId[]): string {
-  const labels = months.map(monthLabelDe)
-  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} und ${labels.at(-1)}` : (labels[0] ?? '')
+/** `2026-10-31` → „Oktober 2026": a day shown by its month only, as a card's answer is. */
+export function dayMonthLabelDe(day: string): string {
+  return monthLabelDe(monthOfDay(day))
 }
 
-/** The section's first line, one or two sentences. */
+/**
+ * The section's first line. With a round it is a label and a month, no
+ * sentence (01.12.2026, the maintainer): until then it also named each
+ * month whose round was owed and announced the next one.
+ */
 export function siteFeedbackStateDe(state: SiteFeedbackState): string {
   switch (state.kind) {
-    case 'owed': {
-      const owed = state.months.length > 1
-        ? `Die Auswertungen für ${monthListDe(state.months)} stehen noch aus.`
-        : `Die Auswertung für ${monthListDe(state.months)} steht noch aus.`
-      return state.lastRound
-        ? `${owed} Die letzte erschien am ${formatDateDe(state.lastRound.published)} und gilt für ${monthLabelDe(state.lastRound.month)}.`
-        : owed
-    }
-    case 'not-started':
-      return 'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.'
-    case 'first-pending':
-      return `Noch ist keine Auswertung erschienen. Die erste erscheint am Ende des Monats, am ${formatDateDe(lastDayOfMonth(state.firstMonth))}.`
     case 'current':
-      return `Die letzte Auswertung erschien am ${formatDateDe(state.lastRound.published)} und gilt für ${monthLabelDe(state.lastRound.month)}. Die nächste erscheint Ende ${monthLabelDe(state.nextMonth)}.`
+      return `Letzte Auswertung: ${monthLabelDe(state.lastRound.month)}`
+    case 'first-pending':
+      return `Noch ist keine Auswertung erschienen. Die erste erscheint Ende ${monthLabelDe(state.firstMonth)}.`
+    case 'none':
+      return 'Noch ist keine Auswertung erschienen. Sie erscheint einmal im Monat.'
   }
 }
 
 /**
  * The table of the rounds: what each read (01.12.2026; until then a sentence
  * per round). Short heads, explained under the table, so it fits 320 px.
+ * „Nicht übernommen", where „Ohne Anliegen" stood until 01.12.2026: on this
+ * page an „Anliegen" is a card of the lists above, so the old head read as
+ * „not yet ordered into one". The longer word carries a soft hyphen
+ * (U+00AD), as the station names in the table on `/wege` do, so the head
+ * may break at „über-" and four columns still fit 320 px.
  */
 export const SITE_FEEDBACK_FIGURES_DE = {
   heading: 'Gelesen je Monat',
   caption: 'Gelesene Einträge je Monat, neuester Monat zuerst',
   month: 'Monat',
   read: 'Gelesen',
-  dropped: 'Ohne Anliegen',
+  dropped: 'Nicht über\u00ADnommen',
   expired: 'Ungelesen',
-  published: (day: string) => `ausgewertet am ${formatDateDe(day)}`,
-  droppedNote: 'Ohne Anliegen: gelesen, aber Spam oder kein Anliegen an den Monitor, deshalb nicht übernommen.',
+  droppedNote: 'Nicht übernommen: gelesen, aber Spam oder kein Anliegen an den Monitor.',
   expiredNote: `Ungelesen: nach ${SITE_FEEDBACK_KEEP_DAYS} Tagen gelöscht, ohne gelesen worden zu sein.`,
 } as const
 
@@ -99,9 +143,9 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
 }
 
 /**
- * The site's pages by the name they carry (01.12.2026), for „auf der Seite
- * …" at a rewrite and „Zu sehen auf …" at a concern. A page of one draft,
- * law or Anliegen has no name of its own here and keeps its address.
+ * The site's pages by the name they carry (01.12.2026), for „Umgesetzt auf
+ * der Seite …" at a concern. A page of one draft, law or Anliegen has no
+ * name of its own here and keeps its address.
  */
 const PAGE_NAME_DE: Readonly<Record<string, string>> = {
   '/': 'Startseite',

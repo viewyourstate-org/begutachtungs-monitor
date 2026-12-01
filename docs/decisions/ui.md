@@ -412,8 +412,8 @@ the reasoning in full stands in that component's header comment.
   `/datenschutz#feedback`. Entries are read once and published only as
   rewrites, with what became of them (`/feedback`,
   `docs/decisions/legal.md`): a sheet per status with a row per concern, the
-  outcome named as such, the rewrites behind „3 Mal genannt", pages by
-  their names, the figures in a table (01.12.2026).
+  outcome named as such, the rewrites behind „3 Mal genannt" by month,
+  the figures in a table (01.12.2026).
   A rewrite no concern gathers yet is not on the page: the section „Neu
   eingegangen" went on 01.12.2026 (maintainer). The form promises the
   outcome once a month, so a rewrite appears with the round that answers
@@ -421,6 +421,40 @@ the reasoning in full stands in that component's header comment.
   It renders only where a copy switched it on
   (`runtimeConfig.public.siteFeedback`): an inbox is a promise to read it.
   The mail address stays beside it, and the footer's line stays.
+- **What became of a concern is one of three answers, and a changed
+  answer replaces the old one** (01.12.2026, maintainer;
+  `shared/utils/siteFeedbackData.ts`, `app/utils/siteFeedbackPage.ts`,
+  `SiteFeedbackGroupsItem`). „Umgesetzt", „Vorgemerkt" (`offen`) and
+  „Derzeit nicht geplant" (`nicht-geplant`), in that order, as headings in
+  words; under „Vorgemerkt" one sentence: „Gelesen und notiert für die
+  Weiterentwicklung. Entschieden ist noch nichts." „Vorgemerkt" is true by
+  construction: the concern is on the list until it has another answer.
+  „Derzeit", because a decision can change and the bare form reads as a
+  verdict on the reader who asked. A concern's card has four fixed places:
+  the head (the title, and at its top right, muted, the month the current
+  answer was given in, „Oktober 2026"; on a phone the month stands above
+  the title), the description, „Was daraus wurde" as a small headline with
+  the answer's sentence under it, and the fold „3 Mal genannt" as the foot.
+  No day stands on the card. „Umgesetzt" is a record, written once and
+  never re-checked, so its sentence is followed, in the same paragraph, by
+  „Umgesetzt auf der Seite „Entwürfe“.", the page's name the link. When an
+  answer changes, the new one replaces it and `since` becomes its day;
+  neither the page nor the data keeps the old one (the repository's
+  history does). Behind the fold the
+  rewrites stand by the month they were written in, newest month first;
+  the page each was written on is kept in the data (`page`) and not shown.
+  „Umgesetzt" records answered more than a year ago stand behind one fold
+  („Älter als ein Jahr (n)"), so the page does not grow forever; the other
+  two never fold, so standstill stays as visible as change. An answer may
+  travel with the fix: a commit that does what a concern asked may set
+  „umgesetzt" in that same commit, on any day; „Vorgemerkt" and „Derzeit
+  nicht geplant" are set in a monthly round
+  (`.claude/skills/feedback-round`). Above the list one line names the
+  month of the last round and nothing else: „Letzte Auswertung: Oktober
+  2026". The table „Gelesen je Monat" names months, not days, and heads
+  its second column „Nicht übernommen": „Ohne Anliegen", which stood there
+  until 01.12.2026, read as „not yet ordered into one" on a page where an
+  „Anliegen" is a card.
 - **It is called „Feedback zum Monitor", never „Rückmeldung"**
   (30.11.2026). On the EU pages „Rückmeldung" is what a reader gives the
   Commission; a button with that word beside that list would read as a
@@ -489,3 +523,38 @@ the reasoning in full stands in that component's header comment.
 - **A reply address in the feedback form** (30.11.2026). It contradicts
   „nobody answers directly", and it would be the one identifying field in
   the store. The mail address serves whoever wants an answer.
+- **„Geplant" as a fourth answer on `/feedback`** (stood 30.11. to
+  01.12.2026). It was the only status that is a promise and the only one
+  without proof; when plans change, the page would have said something
+  untrue, and nothing re-checks it.
+- **„Fließt in die Weiterentwicklung ein" as the name of the open state**
+  (01.12.2026). It is the standard non-answer an office gives to a
+  Stellungnahme, nobody can check it, and it would stand over concerns
+  that later end up under „Derzeit nicht geplant". „Noch nicht
+  entschieden", which stood until then, read like a waiting room.
+- **„Umgesetzt am" on a done concern** (01.12.2026). `since` is the day
+  the answer was set, which can be later than the day of the change. Since
+  the same day the card names no day at all (next entries).
+- **Earlier answers under the current one („Davor:")** (stood on
+  01.12.2026). In the usual case it said only that an „Umgesetzt" was
+  „Vorgemerkt" before, which every one was. The repository's history keeps
+  what an answer said before.
+- **The day of an answer on the card („Stand vom 31.10.2026")**
+  (01.12.2026). The rounds are monthly, and the month is all a reader
+  needs.
+- **The answer's part of a card indented behind a rule, and the answers as
+  a dated two-column list** (mocks, 01.12.2026). Both rearranged the lines
+  instead of giving the card fixed places.
+- **The date between the answer and the fold** (mock, 01.12.2026). Like
+  the two above, it rearranged a line instead of giving it a fixed place;
+  the month belongs to the head.
+- **Grouping the page by month only** (mock, 01.12.2026). A concern noted
+  months ago would sink under old months, and the three answers would mix.
+- **Naming an owed round above the list** („Die Auswertung für November
+  2026 steht noch aus. Die letzte gilt für Oktober 2026.", stood 30.11. to
+  01.12.2026, with the next round announced beside it; maintainer). The
+  month of the last round alone lets a reader see how current the list
+  is, and it promises nothing.
+- **A monthly note only, without an answer per concern** (01.12.2026). The
+  cheapest form, but silent on what was not done: a concern nobody acted
+  on would simply never be mentioned again.

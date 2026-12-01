@@ -19,14 +19,15 @@
  * (`shared/utils/siteFeedbackData.ts`), read at build time like
  * `/genauigkeit`'s record; `siteFeedbackView` makes the section of them,
  * and `tests/siteFeedbackRounds.test.ts` checks every round before it
- * ships. Today the date the state line is measured against: a month whose
- * round is due and missing is named as such.
+ * ships. Today decides which „Umgesetzt" records are older than a year
+ * and fold away, and, before the first round, whether the line above the
+ * list can still announce it (01.12.2026).
  *
  * TODAY IS WORKED OUT ONCE, on the server, and carried to the browser in
  * the payload (`useState`, 01.12.2026). Worked out again in the browser,
  * with the reader's clock, it could name another day around a month's end
- * or on a device whose clock is wrong: a hydration mismatch, and the line
- * „Die Auswertung für … steht noch aus" could flip.
+ * or on a device whose clock is wrong: a hydration mismatch, and a record
+ * could fold on one side and not on the other.
  *
  * OFF unless `siteFeedback` is set: an inbox is a promise to read it, and a
  * copy run by someone else must not inherit one (`nuxt.config.ts`).

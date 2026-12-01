@@ -1,6 +1,6 @@
 ---
 name: feedback-round
-description: Run the round at the end of each month for „Feedback zum Monitor": order the published rewrites of readers' entries into concerns, say what became of each with proof, and write shared/data/site-feedback-groups.json for the maintainer to read before it is committed. Use when the maintainer says "feedback round", "do the feedback for November", "group the feedback", "what became of the feedback", or when /feedback says a round is owed („Die Auswertung für … steht noch aus"). Never reads the inbox on the server: that is the maintainer's step, in a plain terminal.
+description: Run the round at the end of each month for „Feedback zum Monitor": order the published rewrites of readers' entries into concerns, say what became of each with proof, and write shared/data/site-feedback-groups.json for the maintainer to read before it is committed. Use when the maintainer says "feedback round", "do the feedback for November", "group the feedback", "what became of the feedback", or when the month under „Letzte Auswertung" on /feedback is older than last month. Never reads the inbox on the server: that is the maintainer's step, in a plain terminal.
 ---
 
 # The feedback round
@@ -72,37 +72,55 @@ read once and published only as a rewrite" and the entry after it.
 
 ## 3. What became of it
 
-A status is a fact, and a fact needs proof. Without proof, the weaker
-status.
+Three answers, no fourth (01.12.2026). `geplant` is gone: it was the only
+status that is a promise and the only one without proof. Each answer is a
+fact, and a fact needs proof. Without proof, the weaker answer.
 
-- **`umgesetzt`**: only with the place on the site that shows it, looked at
-  in the browser or with `curl`, and the commit that did it. `where` is
-  that path. „Should be fixed by now" is `offen`.
-- **`geplant`**: only on the maintainer's word in this session. Never taken
-  from `private/`, and no date is promised.
-- **`nicht-geplant`**: the reason in one or two sentences, from the public
-  rules (`CLAUDE.md`, „Deferred on purpose"; `docs/decisions/`). Where
-  something else serves the need, name it: no e-mail alerts, but the feed
-  and the calendar.
-- **`offen`**: read, not decided. The honest default.
-- Go through the older concerns too: has an `offen` or `geplant` one been
-  done since the last round? `git log --since=<last round>` and the page
-  itself answer that.
+- **`umgesetzt`** (shown as „Umgesetzt") is a record: written once. Only
+  with the place on the site that shows it, looked at in the browser or
+  with `curl`, and the commit that did it. `where` is that path. „Should
+  be fixed by now" is `offen`. `reason` says what was done, as it was on
+  that day: no „jetzt", „inzwischen" or „bald", and no promise. It is not
+  edited afterwards, and the round never checks an `umgesetzt` concern
+  again; after a year the page folds it away.
+- **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
+  decided. The honest default. `reason` says what is open about the
+  concern („Offen ist, ob …"); that it was read and that nothing is
+  decided already stands under the heading and is not repeated.
+- **`nicht-geplant`** (shown as „Derzeit nicht geplant"): the reason in
+  one or two sentences, from the public rules (`CLAUDE.md`, „Deferred on
+  purpose"; `docs/decisions/`). Where something else serves the need, name
+  it: no e-mail alerts, but the feed and the calendar.
+- `offen` and `nicht-geplant` are the living part of the page. **Go
+  through every `offen` concern**: has it been done since the last round?
+  `git log --since=<last round>` and the page itself answer that. A
+  `nicht-geplant` one changes only on the maintainer's word in this
+  session, never taken from `private/`.
+- **When an answer changes**, the new answer replaces the old one in
+  place, and `since` becomes the day it was set. Nothing in the file keeps
+  the old one; git does.
+- **An answer may travel with the fix.** A commit that does what a concern
+  asked may set `umgesetzt` in that same commit, on any day of the month,
+  replacing the answer that stood. `offen` and `nicht-geplant` are set in
+  a round. The round catches what was missed.
 - `reason` states what was done or decided. No thanks, no praise, no
   blame, and no promise.
 
 ## 4. Write the file
 
-- Add or change `groups`. `since` is the day the status was set, from
-  `date +%F`, never from a date already in a file.
+- Add or change `groups`. `since` is the day the answer was set, from
+  `date +%F`, never from a date already in a file. A changed answer
+  replaces the old one in place (section 3).
 - Add `{ "month": "<YYYY-MM>", "published": "<today>" }` to `rounds`. The
   month is the one the round closes. **A month without a single entry gets
-  its round too**; otherwise the page says that one is owed.
+  its round too**; otherwise „Letzte Auswertung" on the page falls behind.
 - `collectingSince` is set once, on the day the form goes live. It is not
   touched afterwards.
 - `pnpm vitest run tests/siteFeedbackRounds.test.ts`: it holds the real
   files against the rules (every entry in at most one concern, every
-  status with its reason, no date after today).
+  answer with its reason, an `offen` or `nicht-geplant` answer not after
+  the last round, an `umgesetzt` one on any day up to today, no date after
+  today).
 - Look at `/feedback` on a preview server (skill `ui-handoff`).
 
 ## 5. Hand over, then ship
@@ -113,9 +131,9 @@ the Verein read the round. So the handover carries:
 
 1. every new or changed text, in its wording: each `title`, `summary` and
    `reason`;
-2. every status with its proof (the path, the commit), and each `geplant`
-   with the sentence of the maintainer it rests on;
-3. the figures of the month: read, not taken over, deleted unread;
-4. what was not checked.
+2. every answer with its proof (the path, the commit);
+3. every answer that changed, with what it said before (from `git diff`);
+4. the figures of the month: read, not taken over, deleted unread;
+5. what was not checked.
 
 Then skill `ship`. The round is published by the deploy.
