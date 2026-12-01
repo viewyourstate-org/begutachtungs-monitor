@@ -133,6 +133,12 @@
      paper and over a wash. Replaced five near-identical grounds (bg-page,
      bg-hairline/40, bg-ink/6, #ebe9e1, none) on 03.10.2026. */
   --color-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  /* The same ground for a thing that floats over the page's text
+     (01.12.2026, the button „Feedback zum Monitor"): the same share of ink,
+     laid over the surface, so it is opaque. With the translucent ground
+     the button's white gave way under the pointer and the text behind it
+     showed through its label. Keep the share equal to the one above. */
+  --color-hover-on-surface: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
   /* The hover edge — what a bordered form control's border (or ring)
      darkens to under the pointer: buttons, selects, text inputs. Two steps
      past baseline, 3.3:1 on surface and 3.0:1 on page, so the change is
@@ -800,6 +806,82 @@ html:has(.site-feedback-dock) {
   scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   @media (max-height: 30rem) {
     scroll-padding-bottom: 0;
+  }
+}
+
+/*
+ * The button appears only once the page has been scrolled 15rem
+ * (01.12.2026), and goes again at the top. On arrival nobody has feedback
+ * yet, and the first screen is where a fixed button covers the most; the
+ * footer's link to `/feedback` is the way that is always there. It fades
+ * in over 0.2 s and rises by 0.5rem, on a timer and not with the scroll
+ * position, so it never rests half shown; until the maintainer found it
+ * abrupt (01.12.2026) it appeared with a hard step, which readers who ask
+ * for reduced motion keep. CSS only:
+ *   - a scroll-driven animation on the WRAPPER sets a flag, 1 from the top
+ *     to `min(15rem, 100%)` and 0 from there (`step-end`, `both`); the
+ *     button reads it through a container style query. The animation sits
+ *     on the wrapper because a property an animation sets on an element
+ *     starts no transition on that element: the button's own `transition`
+ *     runs only because its style changes through the query;
+ *   - `min(15rem, 100%)`: a page that scrolls less than 15rem shows it at
+ *     its end, not never;
+ *   - shown is the base state and only the query hides: a page that does
+ *     not scroll (inactive timeline, the flag unset), a browser without
+ *     scroll-driven animations or without style queries, and a short
+ *     screen, where the button stands below the footer, all show it;
+ *   - `visibility` is in the transition: it turns visible at once and
+ *     hidden only at the fade's end, so the hidden button can be neither
+ *     focused nor clicked and the fade-out is still seen;
+ *   - `:not(:focus-visible)`: a keyboard reader on the button who presses
+ *     Home keeps it, and the focus;
+ *   - the transition lists the button's own colour properties again, with
+ *     its own duration, so its hover keeps fading (`transition-colors`).
+ * The timeline and the range come after the shorthand, which resets them.
+ */
+@keyframes site-feedback-at-top {
+  from {
+    --site-feedback-at-top: 1;
+  }
+  to {
+    --site-feedback-at-top: 0;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media not (max-height: 30rem) {
+    .site-feedback-dock {
+      animation: site-feedback-at-top step-end both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 min(15rem, 100%);
+    }
+
+    @container style(--site-feedback-at-top: 1) {
+      .site-feedback-float:not(:focus-visible) {
+        visibility: hidden;
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .site-feedback-float {
+        transition:
+          opacity 0.2s ease-out,
+          translate 0.2s ease-out,
+          visibility 0.2s,
+          color var(--default-transition-duration) var(--default-transition-timing-function),
+          background-color var(--default-transition-duration) var(--default-transition-timing-function),
+          border-color var(--default-transition-duration) var(--default-transition-timing-function),
+          outline-color var(--default-transition-duration) var(--default-transition-timing-function),
+          text-decoration-color var(--default-transition-duration) var(--default-transition-timing-function),
+          fill var(--default-transition-duration) var(--default-transition-timing-function),
+          stroke var(--default-transition-duration) var(--default-transition-timing-function),
+          --tw-gradient-from var(--default-transition-duration) var(--default-transition-timing-function),
+          --tw-gradient-via var(--default-transition-duration) var(--default-transition-timing-function),
+          --tw-gradient-to var(--default-transition-duration) var(--default-transition-timing-function);
+      }
+    }
   }
 }
 

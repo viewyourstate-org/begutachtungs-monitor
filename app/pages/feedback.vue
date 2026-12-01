@@ -2,13 +2,18 @@
 /**
  * „Feedback zum Monitor" (30.11.2026): what readers write to the monitor,
  * as rewrites and never the originals, and what became of it. The form
- * (`SiteFeedbackForm`) stands here too, for a reader who comes by link
+ * (`SiteFeedbackPanel`) stands here too, for a reader who comes by link
  * rather than through the button on every page.
  *
- * WHAT THE PAGE STATES AND WHERE ELSE. How an entry is handled stands here
- * in four steps; what is stored and for how long stands on `/datenschutz`
- * only, and this page links there: on this site each fact stands on one
- * page. Nobody is named; it is always „jemand aus dem Verein".
+ * WHAT THE PAGE STATES AND WHERE ELSE. That nobody answers, and what
+ * happens to an entry, stands under the form (`SiteFeedbackNote`, the
+ * dialog's too). It renders with the form: without script there is no
+ * form, and the fallback names the address. Until 01.12.2026 it stood in a
+ * section above the form, then in a fold under it; the maintainer asked
+ * that the page get to the field first and say only what is necessary.
+ * What is stored and for how long stands on `/datenschutz` only, and this
+ * page links there: on this site each fact stands on one page. Nobody is
+ * named.
  *
  * THE DATA. Two files in the public repository
  * (`shared/utils/siteFeedbackData.ts`), read at build time like
@@ -33,7 +38,6 @@ import { siteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { todayIso } from '#shared/utils/format'
 import { siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
-import { PUBLISHER } from '~/utils/publisher'
 
 if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
   throw createError({ statusCode: 404, statusMessage: 'Seite nicht gefunden', fatal: true })
@@ -47,8 +51,12 @@ usePageSeo({
 
 const contact = useContact()
 
-const ENTRIES: SiteFeedbackEntriesFile = entriesData
-const GROUPS: SiteFeedbackGroupsFile = groupsData
+/* A JSON import reads `status` and the like as plain strings, so the first
+   real round would fail the typecheck. The content is held to the types by
+   `siteFeedbackProblems`, which `tests/siteFeedbackRounds.test.ts` runs over
+   these very files (01.12.2026). */
+const ENTRIES = entriesData as SiteFeedbackEntriesFile
+const GROUPS = groupsData as SiteFeedbackGroupsFile
 const today = useState('site-feedback-today', () => todayIso())
 const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
 </script>
@@ -64,35 +72,12 @@ const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
       und warum.
     </p>
 
-    <ProseSection id="umgang" heading="Was mit Ihrem Feedback geschieht" first>
-      <p>
-        Niemand antwortet einzeln auf ein Feedback. Wenn Sie eine Antwort
-        möchten, schreiben Sie an
-        <a :href="contact.mailto" class="link-inline">{{ contact.email }}</a>.
-      </p>
-      <p>
-        Jemand aus dem Verein {{ PUBLISHER.shortName }}, der den Monitor
-        betreibt, liest jedes Feedback einmal. Dabei wird es in eigenen
-        Worten neu gefasst, ohne Namen und ohne alles, woran man eine Person
-        erkennt. Der ursprüngliche Text wird danach gelöscht.
-      </p>
-      <p>
-        Am Ende jedes Monats ordnet ein KI-Dienst die Neufassungen zu
-        Anliegen und entwirft, was aus ihnen geworden ist. Jemand aus dem
-        Verein liest das, bevor es hier erscheint.
-      </p>
-      <p>
-        Was dabei gespeichert wird und wie lange, steht in der
-        <NuxtLink to="/datenschutz#feedback" class="link-inline">Datenschutzerklärung</NuxtLink>.
-      </p>
-    </ProseSection>
-
-    <ProseSection id="schreiben" heading="Feedback schreiben">
-      <!-- The form's root is no paragraph, so `prose-flow` spaces it not:
-           the wrapper gives it the paragraph gap under the heading. -->
+    <ProseSection id="schreiben" heading="Feedback schreiben" first>
+      <!-- The dialog's sheet without its head: the heading above names it.
+           No paragraph, so `prose-flow` spaces it not (`mt-4`). -->
       <ClientOnly>
-        <div class="mt-3">
-          <SiteFeedbackForm plain />
+        <div class="mt-4 overflow-clip rounded-xl border border-hairline bg-surface">
+          <SiteFeedbackPanel />
         </div>
         <template #fallback>
           <p>

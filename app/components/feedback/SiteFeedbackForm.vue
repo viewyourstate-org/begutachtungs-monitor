@@ -3,22 +3,30 @@
  * The form of „Feedback zum Monitor" (30.11.2026): in the dialog every page
  * opens, and on its own on the page `/feedback`.
  *
- * TOP TO BOTTOM, AND WHY. The notice that nobody answers, then where to
- * write for an answer, then the field: a reader learns that this is no
- * contact form before typing, not after sending. Under the field what is
- * sent along, and that this is no Stellungnahme. The last is plain text:
- * a link to where a draft's Stellungnahme is filed would have to know
- * whether that draft's door is open, and a sentence that is right on one
- * draft and wrong on the next is the fault the method texts avoid.
+ * TOP TO BOTTOM, AND WHY (01.12.2026). From „Fehler melden" first a line
+ * „Betrifft: …", so the reader sees that the section goes along. Then the
+ * question and the field; at the field the hint on what to type
+ * (the place it is about, nothing that identifies a person); then „Senden" and the failure line
+ * under it. What happens to the text and that nobody answers is no part of
+ * the form: it stands under it, placed by `SiteFeedbackPanel`
+ * (`SiteFeedbackNote`), by the site's rule that what a control changes sits
+ * at it or below it, never above. Where what becomes of an entry is shown
+ * stands in the thanks after a send. Until 01.12.2026 a notice with all of
+ * that stood above the field, and a line under it said what is sent along;
+ * the maintainer asked for this order, and what is transmitted stands on
+ * `/datenschutz`. A second hint, that this is no Stellungnahme on a draft,
+ * went the same day and comes back if readers file one here
+ * (`app/utils/siteFeedback.ts`, at `hint`).
+ *
+ * ONE SIZE, `text-sm`, for question, hint and note, as in a frame's facts
+ * (`FactList`: label in medium weight): at body size the question competed
+ * with the dialog's heading.
  *
  * TWO USES, ONE SET OF PROPS. In the dialog the text is the layout's
  * `draft` (`v-model`), so it survives a navigation within the site, and
  * `claim` comes from „Fehler melden". On `/feedback` the form keeps its own
- * text. `closable` adds „Schließen" beside „Noch etwas schreiben" after
- * a send, for the dialog. `plain` leaves out the notice and the address for
- * an answer: on `/feedback` the section right above the form says both, and
- * said twice within one screen they read as a warning, with a link to the
- * page the reader is on.
+ * text. „Schließen" is the dialog's alone, in its head band: a second one
+ * beside „Noch etwas schreiben" went on 01.12.2026.
  *
  * `active`: whether the reader can see the form (01.12.2026). The dialog
  * keeps the form mounted once it was first opened and says here whether it
@@ -39,8 +47,9 @@
  * the limit is stopped here, with its own sentence, not on the server with
  * „try again", which would never help.
  *
- * THE ADDRESS ONLY. The request goes with `referrerPolicy: 'origin'`: the
- * form says it sends the page's address and nothing else, and under the
+ * THE ADDRESS ONLY. The request goes with `referrerPolicy: 'origin'`:
+ * `/datenschutz` says the page's address goes along and nothing else (the
+ * form said it too until 01.12.2026), and under the
  * site's own policy the browser would add the full address with its query
  * string in `Referer`. Not `no-referrer`: on a POST that makes the browser
  * send `Origin: null`, which the endpoint refuses as cross-site.
@@ -67,15 +76,12 @@ import {
 const props = withDefaults(defineProps<{
   /** What the section's credit line called ours; only from „Fehler melden". */
   claim?: string
-  /** Offer „Schließen" after a send (the dialog). */
-  closable?: boolean
-  /** Without the notice and the address for an answer (`/feedback`, which says both above the form). */
-  plain?: boolean
   /** Whether the reader can see the form: the dialog is open. Always on `/feedback`. */
   active?: boolean
 }>(), { active: true })
 
-const emit = defineEmits<{ close: [] }>()
+/** Whether the thanks stand in place of the form; written here, read by the parent. */
+const sent = defineModel<boolean>('sent', { default: false })
 
 /** The text; bound to the layout's draft in the dialog, local on `/feedback`. */
 const text = defineModel<string>({ default: '' })
@@ -83,6 +89,9 @@ const text = defineModel<string>({ default: '' })
 const route = useRoute()
 const contact = useContact()
 const COPY = SITE_FEEDBACK_DE
+
+/** There the outcomes stand right below; the thanks link them only elsewhere. */
+const onFeedbackPage = computed(() => route.path.replace(/\/$/, '') === SITE_FEEDBACK_PATH)
 
 const ids = {
   field: useId(),
@@ -93,6 +102,9 @@ const ids = {
 
 type State = 'idle' | 'sending' | 'sent' | 'failed'
 const state = ref<State>('idle')
+/* The thanks replace the form, and with it the note the page or the dialog
+   puts under it: that is for before sending. */
+watch(state, (now) => { sent.value = now === 'sent' })
 const failure = ref<SiteFeedbackFailure>('other')
 const failureCopy = computed(() => SITE_FEEDBACK_FAILURES_DE[failure.value])
 
@@ -134,14 +146,15 @@ watch(charsLeft, (line) => {
 })
 onBeforeUnmount(() => clearTimeout(sayTimer))
 
-const field = useTemplateRef<HTMLTextAreaElement>('field')
+/* `UTextarea` exposes its element as `textareaRef`. */
+const field = useTemplateRef<{ textareaRef: HTMLTextAreaElement | null }>('field')
 const thanks = useTemplateRef<HTMLElement>('thanks')
 
 /** A failure the form finds itself, before anything is sent. */
 function refuse(why: SiteFeedbackFailure) {
   failure.value = why
   state.value = 'failed'
-  field.value?.focus()
+  field.value?.textareaRef?.focus()
 }
 
 async function submit() {
@@ -181,7 +194,7 @@ async function submit() {
 async function writeAnother() {
   startOver()
   await nextTick()
-  field.value?.focus()
+  field.value?.textareaRef?.focus()
 }
 </script>
 
@@ -190,39 +203,40 @@ async function writeAnother() {
     <!-- Sent: the form gives way to the thanks. Focus moves here, because
          the button that was pressed is gone. -->
     <div v-if="state === 'sent'" ref="thanks" role="status" tabindex="-1" class="rounded">
-      <p class="leading-relaxed text-ink">
-        {{ COPY.thanksBefore }}<NuxtLink :to="SITE_FEEDBACK_PATH" class="link-inline">{{ COPY.pageName }}</NuxtLink>{{ COPY.thanksAfter }}
+      <p class="card-heading flex items-start gap-2">
+        <UIcon name="i-lucide-check" class="mt-1 size-4 shrink-0" aria-hidden="true" />
+        {{ COPY.thanks }}
       </p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <UButton color="neutral" variant="outline" @click="writeAnother">{{ COPY.another }}</UButton>
-        <UButton v-if="closable" color="neutral" variant="ghost" @click="emit('close')">{{ COPY.close }}</UButton>
+      <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ COPY.thanksNext }}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+        <NuxtLink v-if="!onFeedbackPage" :to="`${SITE_FEEDBACK_PATH}#anliegen`" class="tap-target text-sm font-medium link-quiet">{{ COPY.thanksLink }} →</NuxtLink>
+        <UButton color="neutral" variant="ghost" class="-mx-2.5 min-h-target" @click="writeAnother">{{ COPY.another }}</UButton>
       </div>
     </div>
 
-    <form v-else class="text-ink-secondary" @submit.prevent="submit">
-      <template v-if="!plain">
-        <p class="leading-relaxed">
-          {{ COPY.noticeBefore }}<NuxtLink :to="SITE_FEEDBACK_PATH" class="link-inline">{{ COPY.pageName }}</NuxtLink>{{ COPY.noticeAfter }}
-        </p>
-        <p class="mt-3 leading-relaxed">
-          {{ COPY.answerLead }}
-          <a :href="contact.mailto" class="link-inline wrap-anywhere">{{ contact.email }}</a>.
-        </p>
-      </template>
+    <form v-else @submit.prevent="submit">
+      <p v-if="claim" class="mb-3 text-sm text-ink-muted">
+        {{ COPY.claimLead }} <span class="font-medium text-ink">{{ claim }}</span> {{ COPY.claimAfter }}
+      </p>
 
-      <label :for="ids.field" class="block font-medium text-ink" :class="plain ? '' : 'mt-5'">{{ COPY.label }}</label>
-      <!-- `field-sizing` is left alone: a field that grows with its text
-           would push „Senden" out of the dialog's view on a phone. -->
-      <textarea
+      <label :for="ids.field" class="block text-sm font-medium text-ink">{{ COPY.label }}</label>
+      <!-- Nuxt UI's shared control, as every `UInput` here. No `autoresize`
+           and no `field-sizing`: a field that grew with its text would push
+           „Senden" out of the dialog's view on a phone; the reader can
+           still drag it taller (`resize-y`). The type size is the
+           control's own, as in the search field: 16 px on a phone, where
+           iOS zooms the page for anything smaller, 14 px from `md`. -->
+      <UTextarea
         :id="ids.field"
         ref="field"
         v-model="text"
         name="text"
-        rows="5"
+        :rows="5"
         required
         :maxlength="SITE_FEEDBACK_MAX_CHARS"
         :aria-describedby="`${ids.hint} ${ids.left}`"
-        class="mt-2 block w-full resize-y rounded-md border-0 bg-surface px-3 py-2 text-base text-ink ring ring-inset ring-baseline hover:ring-hover-edge"
+        class="mt-2 w-full"
+        :ui="{ base: 'resize-y' }"
       />
       <p v-if="charsLeft" class="mt-1 text-sm text-ink-secondary" aria-hidden="true">{{ charsLeft }}</p>
       <p :id="ids.left" class="sr-only" aria-live="polite">{{ charsLeftSaid }}</p>
@@ -235,17 +249,12 @@ async function writeAnother() {
         <input :id="ids.website" v-model="website" type="text" name="website" tabindex="-1" autocomplete="off">
       </div>
 
-      <p :id="ids.hint" class="mt-3 text-sm leading-relaxed">
-        <template v-if="claim">
-          {{ COPY.sentBeforeWithClaim }} <span class="font-medium text-ink wrap-anywhere">{{ route.path }}</span>{{ COPY.sentClaimLead }} <span class="font-medium text-ink">{{ claim }}</span>{{ COPY.sentAfter }}
-        </template>
-        <template v-else>
-          {{ COPY.sentBefore }} <span class="font-medium text-ink wrap-anywhere">{{ route.path }}</span>{{ COPY.sentAfter }}
-        </template>
-      </p>
-      <p class="mt-3 text-sm leading-relaxed">{{ COPY.notAStatement }}</p>
+      <!-- The hint on what to type, at the field (`/suche`'s hint line). -->
+      <p :id="ids.hint" class="mt-2 text-sm leading-relaxed text-ink-muted">{{ COPY.hint }}</p>
 
-      <div class="mt-5">
+      <!-- Close under the hint (`mt-3`): the button belongs to the field
+           and its hint, not to the text below it. -->
+      <div class="mt-3">
         <!-- Neutral outline, the search form's „Suchen": the primary action
              of a form on this site that is no door into lawmaking. Blue
              solid is the door (`DoorButton`). `aria-disabled`, not
@@ -254,6 +263,7 @@ async function writeAnother() {
           type="submit"
           color="neutral"
           variant="outline"
+          class="min-h-target"
           :aria-disabled="state === 'sending' || shownAt === undefined ? 'true' : undefined"
         >
           {{ state === 'sending' ? COPY.sending : COPY.send }}
@@ -262,8 +272,8 @@ async function writeAnother() {
 
       <!-- Always in the page, filled on failure: a region that appears
            together with its text is not read by every screen reader. -->
-      <div role="alert" class="mt-3 text-sm leading-relaxed text-ink">
-        <p v-if="state === 'failed'">
+      <div role="alert" class="text-sm leading-relaxed text-ink">
+        <p v-if="state === 'failed'" class="mt-3">
           <strong class="font-semibold">{{ COPY.failedLead }}</strong>
           {{ failureCopy.text }}
           <template v-if="failureCopy.mailLead">

@@ -76,8 +76,9 @@
  *
  * Since 30.11.2026, where „Feedback zum Monitor" is switched on
  * (`runtimeConfig.public.siteFeedback`), the words open its dialog instead
- * (`useSiteFeedback`), and the form's line on what is sent along names the
- * claim beside the page. The mail needed a
+ * (`useSiteFeedback`), and the form names the claim above its field
+ * („Betrifft: …"; until 01.12.2026 in its line on what is sent along,
+ * beside the page). The mail needed a
  * mail program, and a reader without one met a sentence instead of a way
  * to say it; the form needs nothing but the page. The look stays: muted,
  * at the same place, with the summary's hit area and ground, but without
@@ -87,8 +88,8 @@
  *
  * Since 01.12.2026 the words are a link to `/feedback`, and only once the
  * page has hydrated does a click open the dialog instead, as the floating
- * button does (`SiteFeedbackButton`: NuxtLink with `custom`, so the address
- * is the router's and the only click handler is ours). As a button they
+ * button does (`SiteFeedbackButton`). NuxtLink with `custom`, so the address
+ * is the router's and the only click handler is ours. As a button they
  * did nothing at all without JavaScript, where the `<details>` before had
  * worked; the link leads to the page that says where to write then.
  */

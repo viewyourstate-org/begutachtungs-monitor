@@ -10,14 +10,23 @@
  * close: Safari does not focus a button on click, so the browser's own
  * return would land on the page, not on „Fehler melden".
  *
- * THE FOCUS GOES TO THE HEADING, not to the field: the notice under it has
- * to be read first, and on a phone a focused field brings up the keyboard
- * over it.
+ * THE FOCUS GOES TO THE HEADING, not to the field: on a phone a focused
+ * field brings up the keyboard over the dialog's lower half, where
+ * „Senden" and what sending does stand, and a screen reader starts at the
+ * dialog's name. (Until 01.12.2026 a notice also stood between heading
+ * and field that had to be read first; it now stands under „Senden".)
  *
  * THE FORM STAYS MOUNTED once the dialog was first opened (01.12.2026); a
  * closed <dialog> shows nothing. Mounted only while open, a send that the
  * reader closed the dialog on finished in an unmounted form: the sent text
  * stayed and no thanks came. `active` tells the form whether it is seen.
+ *
+ * A SHEET LIKE THE OTHERS (01.12.2026): a head band, the form, a foot band,
+ * set apart by hairlines at the sheets' own padding (`ListBox`). The head
+ * names it and closes it, by an X whose name is „Schließen" (maintainer);
+ * form and foot are `SiteFeedbackPanel`, the same as on `/feedback`. Bare
+ * in one padding, heading, question
+ * and small print ran together.
  *
  * Below `sm` a sheet across the bottom of the screen, from `sm` a centred
  * box; never wider or taller than the screen, its content scrolls inside.
@@ -92,24 +101,25 @@ function onClick(event: MouseEvent) {
     @pointerdown="onPointerDown"
     @click="onClick"
   >
-    <div class="px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
-      <div class="flex items-start justify-between gap-4">
-        <h2 :id="headingId" ref="heading" tabindex="-1" class="card-heading mt-1.5 min-w-0 rounded text-lg">
-          {{ COPY.name }}
-        </h2>
-        <UButton color="neutral" variant="ghost" class="-mr-2 shrink-0" @click="dialog?.close()">
-          {{ COPY.close }}
-        </UButton>
-      </div>
-      <SiteFeedbackForm
-        v-if="opened"
-        v-model="feedback.draft.value"
-        class="mt-3"
-        :claim="feedback.claim.value"
-        :active="feedback.isOpen.value"
-        closable
-        @close="dialog?.close()"
+    <div class="flex items-center justify-between gap-4 border-b border-hairline px-4 py-2">
+      <h2 :id="headingId" ref="heading" tabindex="-1" class="card-heading min-w-0 rounded">
+        {{ COPY.name }}
+      </h2>
+      <UButton
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-x"
+        :aria-label="COPY.close"
+        class="-mr-2 size-11 shrink-0 pointer-fine:size-9 justify-center"
+        @click="dialog?.close()"
       />
     </div>
+    <SiteFeedbackPanel
+      v-if="opened"
+      v-model="feedback.draft.value"
+      :claim="feedback.claim.value"
+      :active="feedback.isOpen.value"
+      class="pb-[env(safe-area-inset-bottom)]"
+    />
   </dialog>
 </template>

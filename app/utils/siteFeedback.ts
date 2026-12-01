@@ -4,10 +4,14 @@
  * One place per language, as `contact.ts` is for the mail links; the
  * contract with the endpoint is `shared/utils/siteFeedback.ts`.
  *
- * WHY THE NOTICE COMES FIRST. A form with a text field reads as a contact
- * form, and a reader who expects an answer would wait for one that never
- * comes. So the form says before the field that nobody answers, where the
- * entries are shown, and where to write for an answer.
+ * THE QUESTION FIRST, WHAT SENDING DOES UNDER „SENDEN" (01.12.2026). The
+ * form opens with its question; the hint on what to type stands at the
+ * field. What happens to the text and that nobody answers stands under the
+ * form (`SiteFeedbackNote`), by the site's rule that what a control changes
+ * sits at it or below it, never above. Until then a notice stood above the
+ * field, and the maintainer asked for this order. Where what becomes of an
+ * entry is shown stands in the thanks after a send; what is transmitted
+ * stands on `/datenschutz`, which the note links.
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
@@ -36,36 +40,67 @@ export const SITE_FEEDBACK_DE = {
   short: 'Feedback',
   close: 'Schließen',
 
-  noticeBefore: 'Das ist kein Kontaktformular: Niemand antwortet Ihnen darauf. Wir lesen jedes Feedback, sammeln es und zeigen auf der Seite „',
-  /** The page's name, the link to it. */
-  pageName: 'Feedback zum Monitor',
-  noticeAfter: '“, was eingegangen ist und was daraus wird, in eigenen Worten neu gefasst und ohne Namen.',
-
-  /** Then the address, then a full stop. */
-  answerLead: 'Sie möchten eine Antwort? Schreiben Sie an',
-
-  label: 'Was ist unklar, falsch, schlecht benannt oder fehlt?',
+  /**
+   * Under the form, all a reader needs before sending (01.12.2026,
+   * maintainer: only what is necessary). First that no answer comes, in
+   * words and set off, then the address and a full stop. „Antworten gibt es
+   * nur per E-Mail:" stood here for an hour and could be read as the promise
+   * of one.
+   */
+  noAnswer: 'Sie bekommen hier keine Antwort.',
+  answerLead: 'Wenn Sie eine möchten, schreiben Sie an',
 
   /**
-   * What is sent along. Two wordings, because „nur die Adresse" is untrue
-   * when the form was opened from „Fehler melden": then what the section's
-   * credit line called ours („Markierung") goes along too, and the
-   * sentence names both. Order: `sentBefore`, the path, `sentAfter`; or
-   * `sentBeforeWithClaim`, the path, `sentClaimLead`, the claim,
-   * `sentAfter`.
+   * „Was Sie hier senden" and „davon": it follows the mail address, and
+   * „Ihren Text" could be read as the mail, for which it is not true
+   * (maintainer, 01.12.2026). „nur": an entry the reading drops is not
+   * published at all.
    */
-  sentBefore: 'Mitgeschickt wird nur die Adresse dieser Seite:',
-  sentBeforeWithClaim: 'Mitgeschickt werden nur die Adresse dieser Seite,',
-  sentClaimLead: ', und worauf sich Ihr Hinweis bezieht:',
-  sentAfter: '. Kein Name, keine E-Mail-Adresse. Bitte schreiben Sie nichts hinein, woran man Sie erkennt.',
+  handling: 'Was Sie hier senden, lesen wir und löschen es danach. Öffentlich wird davon nur eine Neufassung ohne Namen.',
+  privacy: 'Datenschutz',
 
-  notAStatement: 'Das ist auch keine Stellungnahme zu einem Entwurf.',
+  /** „schlecht benannt" stood here until 01.12.2026: what is badly named is unclear. */
+  label: 'Was ist unklar, falsch oder fehlt?',
+
+  /**
+   * „Betrifft: {claim} auf dieser Seite.", above the label and only from
+   * „Fehler melden": it shows the reader that the section goes along, which
+   * `/ueber` says. „Betrifft" is the word `/feedback` prints at a rewrite.
+   */
+  claimLead: 'Betrifft:',
+  claimAfter: 'auf dieser Seite.',
+
+  /**
+   * The hint at the field: what helps, then what not to type. What helps
+   * came on 01.12.2026 (maintainer), here and not as a placeholder, which
+   * goes at the first key: an entry carries the page's path only, so
+   * without the place a note on a long comparison cannot be acted on.
+   * Another hint stood under it until 01.12.2026, „Was Sie hier schreiben,
+   * erreicht nur den Monitor. Eine Stellungnahme zu einem Entwurf ist es
+   * nicht." It went on the
+   * maintainer's decision: the form now says under „Senden" what
+   * becomes of the text, a short hint is read, and every entry is read by a person, so a
+   * Stellungnahme filed here by mistake would be seen. It comes back, in
+   * that wording, the first time one is (the monthly round asks:
+   * `.claude/skills/feedback-round`). As plain text then, without a link: a
+   * link to where a draft's Stellungnahme is filed would have to know
+   * whether that draft's door is open.
+   */
+  hint: 'Am besten mit der Stelle, um die es geht. Bitte keine Namen und keine persönlichen Angaben.',
 
   send: 'Senden',
   sending: 'Wird gesendet …',
 
-  thanksBefore: 'Angekommen, danke. Was aus dem Feedback wird, steht auf der Seite „',
-  thanksAfter: '“.',
+  /**
+   * After a send (01.12.2026, maintainer): that it arrived, as a heading;
+   * when its outcome shows, and once more that no answer comes, because the
+   * note under the form goes with the form; then the way to the outcomes.
+   * „das Feedback", not „Ihr": an entry the reading drops is not published.
+   * „einmal im Monat" and no day: `/feedback` says when a round is late.
+   */
+  thanks: 'Danke, Ihr Feedback ist angekommen.',
+  thanksNext: 'Einmal im Monat werten wir das Feedback aus und veröffentlichen, was daraus wird. Eine persönliche Antwort bekommen Sie nicht.',
+  thanksLink: 'Bisheriges Feedback',
   another: 'Noch etwas schreiben',
 
   /** Opens every failure message, so the state is said in words, not by a colour. */

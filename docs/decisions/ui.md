@@ -405,9 +405,11 @@ the reasoning in full stands in that component's header comment.
   directly** (30.11.2026, maintainer; `app/components/feedback/`,
   `shared/utils/siteFeedback.ts`). What a form adds over a mail is a note
   without a sender, and that is what it is: one text field, no field for a
-  name or an address. The form says before the field that no answer comes
-  and where to write for one, because a reader who expects an answer and
-  gets none was misled. Entries are read once and published only as
+  name or an address. Under „Senden" a short note says first, in words, that no
+  answer comes and where to write for one, then what happens to the text (`SiteFeedbackNote`,
+  01.12.2026, maintainer: only what is necessary, no fold), because a reader
+  who expects an answer and gets none was misled; the rest stands on
+  `/datenschutz#feedback`. Entries are read once and published only as
   rewrites, with what became of them (`/feedback`,
   `docs/decisions/legal.md`): a sheet per status with a row per concern, the
   outcome named as such, the rewrites behind „3 Mal genannt", pages by
@@ -418,12 +420,14 @@ the reasoning in full stands in that component's header comment.
   (30.11.2026). On the EU pages „Rückmeldung" is what a reader gives the
   Commission; a button with that word beside that list would read as a
   door into lawmaking. The field's label still asks by name („unklar,
-  falsch, schlecht benannt oder fehlt"), for the reason „Feedback" was kept
+  falsch oder fehlt"), for the reason „Feedback" was kept
   out of the footer's invitation: alone it addresses nobody.
 - **One fixed button, neutral, with words** (30.11.2026, maintainer;
   `SiteFeedbackButton`). The only element of the site that stays in view.
   Surface, ink and a hairline, never blue: it is a note to the monitor,
-  not a door. A label and no icon. It is a link to `/feedback`, so it
+  not a door. A label, and since 01.12.2026 a muted
+  speech bubble before it (maintainer), because it floats outside any
+  context; „Senden" has none, as „Suchen". It is a link to `/feedback`, so it
   works without JavaScript. It never hides the keyboard focus or a page's
   last line (WCAG 2.2, 2.4.11), and at low viewport heights (a phone in
   landscape, 400 % zoom) it stands at the end of the page instead of over
@@ -432,9 +436,10 @@ the reasoning in full stands in that component's header comment.
   `SiteFeedbackDialog`). The one modal of the site: „help opens in place"
   cannot hold for a button that has no place on the page. `showModal()`
   keeps the focus inside, closes on Esc and returns the focus, without a
-  script of ours. The focus lands on the heading, not on the field: the
-  notice has to be read first, and on a phone a focused field brings the
-  keyboard over it. The typed text stays in memory while the page is open,
+  script of ours. It has a sheet's bands (`ListBox`): head, form,
+  foot; `/feedback` shows form and foot in a white card
+  (`SiteFeedbackPanel`, both). The focus lands on the heading, not on the field: on a phone a
+  focused field brings the keyboard over „Senden" and the foot. The typed text stays in memory while the page is open,
   so a reader can close the dialog, look and come back; it is never
   written to the browser's storage (`/datenschutz`: nothing is kept
   there).

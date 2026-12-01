@@ -24,7 +24,17 @@ export default defineAppConfig({
     },
     // Every text input here is the default `primary`, which differs from
     // neutral only in its focus ring, so this one matches by variant alone.
+    // The same for the text area (01.12.2026, the feedback form's field),
+    // so both controls answer the pointer alike.
     input: {
+      compoundVariants: [
+        {
+          variant: 'outline',
+          class: 'not-disabled:hover:ring-hover-edge',
+        },
+      ],
+    },
+    textarea: {
       compoundVariants: [
         {
           variant: 'outline',
