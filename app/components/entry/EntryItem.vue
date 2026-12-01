@@ -127,11 +127,13 @@ const externalHost = computed(() => {
 </script>
 
 <template>
+  <!-- A named group: a list can stand in a fold, whose `<details>` is a
+       `group` too, and hovering that would underline every row. -->
   <component
     :is="linkComponent"
     v-bind="linkProps"
     :class="{ 'hover:bg-hover': isLink }"
-    class="group flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4 md:min-h-target md:scroll-mt-12 md:items-center md:py-3"
+    class="group/entry flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:gap-4 md:min-h-target md:scroll-mt-12 md:items-center md:py-3"
   >
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <!-- ZONE 1 — the title, WHOLE, in both densities. No `truncate`, no
@@ -164,7 +166,7 @@ const externalHost = computed(() => {
       <component
         :is="headingLevel === 4 ? 'h4' : 'h3'"
         class="font-medium text-ink"
-        :class="{ 'group-hover:underline group-hover:decoration-2': isLink }"
+        :class="{ 'group-hover/entry:underline group-hover/entry:decoration-2': isLink }"
         :title="entry.titleFull ?? entry.title"
       >
         <HighlightedText :text="displayTitle" :query="query" /><span v-if="externalHref" aria-hidden="true">&nbsp;↗</span><span v-if="externalHost" class="sr-only"> (auf {{ externalHost }}, neues Fenster)</span>

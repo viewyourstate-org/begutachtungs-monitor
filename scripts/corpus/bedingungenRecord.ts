@@ -6,7 +6,7 @@
  * nothing; it adds up rows four other steps wrote:
  *
  *     pnpm corpus:bedingungen -- --gp XXVIII              # drafts.json, vorlagen.json, meta.json
- *     pnpm corpus:bedingungen-statements -- --gp XXVIII   # statements.json, a day of its own
+ *     pnpm corpus:bedingungen-statements -- --gp XXVIII   # statements.json, read on that day or later
  *     pnpm corpus:ohne-begutachtung -- XXVIII > /dev/null # <GP>-totals.json
  *     # the classes read by hand: data/bedingungen-gp28-klassen.json
  *     pnpm corpus:bedingungen-record -- --gp XXVIII --since 2025-03-03 [--cache <dir>] [--laws <totals.json>]
@@ -147,6 +147,8 @@ const laws = await readJson<LawTotals>(lawsFile)
 const statements = await readJson<{ gp: string; readOn: string; drafts: Record<string, Record<string, number>> }>(join(dir, 'statements.json'))
 if (classes.gp !== gp) fail(`${classesFile} gilt für GP ${classes.gp}, nicht ${gp}`)
 if (statements.gp !== gp) fail(`${dir}/statements.json gilt für GP ${statements.gp}, nicht ${gp}`)
+const countedOn = todayIso(new Date(meta.readAt))
+if (statements.readOn < countedOn) fail(`${dir}/statements.json ist vom ${statements.readOn}, die Entwürfe vom ${countedOn} – neu lesen`)
 if (laws.gp !== gp) fail(`${lawsFile} gilt für GP ${laws.gp}, nicht ${gp}`)
 /* The record carries one day for the laws. Two days would be two counts
  * mixed: the lists and RIS are re-read together or not at all. */
@@ -207,12 +209,13 @@ const endDiffers = drafts
 
 // --- tabled on or before the end of the Frist ---------------------------------
 
-/* The Stellungnahmen Parliament lists to a draft („164/ME XXVIII"), and how
- * many are dated after a day. One dated the day itself is not „after". */
+/* The Stellungnahmen Parliament lists to a draft („164/ME XXVIII"), dated up
+ * to the day of the count, and how many are dated after a day. One dated the
+ * day itself is not „after". */
 function statementsAfter(citation: string, day: string): { total: number; after: number } {
   const days = statements.drafts[citation]
   if (!days) fail(`${citation}: steht nicht in ${dir}/statements.json`)
-  const entries = Object.entries(days)
+  const entries = Object.entries(days).filter(([d]) => d <= countedOn)
   return {
     total: entries.reduce((a, [, n]) => a + n, 0),
     after: entries.reduce((a, [d, n]) => a + (d > day ? n : 0), 0),
@@ -364,7 +367,7 @@ const ministryRows = [...rowsByName.values()].sort((a, b) => a.name.localeCompar
 
 const record: BedingungenRecord = {
   gp,
-  countedOn: todayIso(new Date(meta.readAt)),
+  countedOn,
   frist: {
     drafts: drafts.length,
     weeks: weeksOf(drafts, `GP ${gp}`),
@@ -383,7 +386,6 @@ const record: BedingungenRecord = {
     withVorlage,
     early: earlyItems.length,
     withoutVorlage: drafts.length - withVorlage,
-    statementsReadOn: statements.readOn,
     items: earlyItems,
   },
   accounts: {

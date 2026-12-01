@@ -76,7 +76,7 @@ export interface BedingungenEarlyItem {
   /** „734 d.B.", without the period. */
   rvCitation: string
   rvDate: string
-  /** The Stellungnahmen Parliament lists to the draft, and how many are dated after the day the Vorlage was tabled (`statementsReadOn`). */
+  /** The Stellungnahmen Parliament lists to the draft, and how many are dated after the day the Vorlage was tabled; both dated up to `countedOn`. */
   statements: { total: number; after: number }
 }
 
@@ -172,8 +172,6 @@ export interface BedingungenRecord {
     withVorlage: number
     early: number
     withoutVorlage: number
-    /** The Vienna day the Stellungnahmen were read: a day of its own (`bedingungenStatements.ts`). */
-    statementsReadOn: string
     items: BedingungenEarlyItem[]
   }
   accounts: {
@@ -685,13 +683,14 @@ function earlyClauseDe(r: BedingungenRecord): string {
 
 /**
  * The Stellungnahmen dated after an early Vorlage, as a tile under the bar
- * (01.12.2026, maintainer): „189", „Stellungnahmen mit einem Datum nach der
+ * (01.12.2026, maintainer): „177", „Stellungnahmen mit einem Datum nach der
  * Einbringung der Regierungsvorlage". How many came after is the message,
  * not their share, so the total stands on each draft's page. The note
  * names the early drafts: without it the figure would read as one about all
  * 127. „mit einem Datum nach", never „danach eingebracht": the date is the
  * list's, and whether a ministry had one earlier is not in the data.
- * `undefined` without a Stellungnahme.
+ * Dated up to `countedOn`, so the section's one Stand covers it. `undefined`
+ * without a Stellungnahme.
  */
 export function earlyStatementsTile(r: BedingungenRecord = BEDINGUNGEN): { key: string; value: string; label: string; note: string } | undefined {
   const items = r.early.items
@@ -702,7 +701,7 @@ export function earlyStatementsTile(r: BedingungenRecord = BEDINGUNGEN): { key: 
     key: 'statements-after',
     value: formatNumberDe(after),
     label: `${after === 1 ? 'Stellungnahme' : 'Stellungnahmen'} mit einem Datum nach der Einbringung der Regierungsvorlage`,
-    note: `${drafts} Regierungsvorlage eingebracht wurde, ${earlyClauseDe(r)} ·\u00a0Stand ${formatDateDe(r.early.statementsReadOn)}`,
+    note: `${drafts} Regierungsvorlage eingebracht wurde, ${earlyClauseDe(r)}`,
   }
 }
 
@@ -760,12 +759,10 @@ export function vorlageTimingOf(deadline: string | null | undefined, rvDate: str
   return days > 0 ? 'after' : days === 0 ? 'lastDay' : 'before'
 }
 
-/** „Die 9 Entwürfe, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war": the table's caption. */
-export function earlyTableCaptionDe(r: BedingungenRecord = BEDINGUNGEN): string {
+/** „Die 9 Entwürfe im Einzelnen": the fold's summary. Which nine stands in the tile above it, which is quoted on its own (01.12.2026). */
+export function earlySummaryDe(r: BedingungenRecord = BEDINGUNGEN): string {
   const n = r.early.items.length
-  return n === 1
-    ? `Der Entwurf, dessen Regierungsvorlage eingebracht wurde, ${earlyClauseDe(r)}`
-    : `Die ${formatNumberDe(n)} Entwürfe, deren Regierungsvorlage eingebracht wurde, ${earlyClauseDe(r)}`
+  return n === 1 ? 'Der Entwurf im Einzelnen' : `Die ${formatNumberDe(n)} Entwürfe im Einzelnen`
 }
 
 /** One draft whose Vorlage came early, as a row of the table: link, short ministry, and the dates. */

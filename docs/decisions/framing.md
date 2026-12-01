@@ -383,21 +383,23 @@ names its remainder; each yardstick was read at its source that day.
 - **The Stellungnahmen dated after an early Vorlage** (01.12.2026,
   maintainer's decision; `pnpm corpus:bedingungen-statements`, counts per day
   from list 142, each draft equal to list 81's counter, no name kept). To the
-  nine drafts Parliament lists 214 Stellungnahmen: 189 dated after the
-  Vorlage, 5 on its day, 20 before. The 189 is a tile under the bar
+  nine drafts Parliament lists 202 Stellungnahmen up to `countedOn`: 177 dated
+  after the Vorlage, 5 on its day, 20 before. The 177 is a tile under the bar
   (`StatTiles`): how many came after is the message, not their share. Its
   note names the nine drafts, or it would read as a figure about all 127; the
-  fold's column gives it per draft and adds up to the 189; each draft's
+  fold's column gives it per draft and adds up to the 177; each draft's
   total stands on its page. Rejected: a quiet line
-  under the early row (read as a footnote), a second stacked bar of the 214
+  under the early row (read as a footnote), a second stacked bar of the 202
   (its subject is the total, and „88 %“ under „93 %“ reads as a share of all
-  Stellungnahmen) and the highlighter (an accusation). The 118 get none: 17 of their
-  5,115 are dated after the Vorlage, all after the Frist. The wording is „mit
+  Stellungnahmen) and the highlighter (an accusation). The 118 get none: 15 of their
+  5,113 are dated after the Vorlage, all after the Frist. The wording is „mit
   einem Datum nach", since the list's date may lie after the day one was
   sent and a ministry may have received it directly. Rejected for the same
-  reason: 176, those within the Frist. It carries its own day
-  (`statementsReadOn`): the Frist of 162/ME ended two days after
-  `countedOn`, and 12 of its 26 are dated that last day.
+  reason: 164, those within the Frist. It is cut at `countedOn`, so the page
+  has one Stand (maintainer). What that leaves out: the Frist of 162/ME ran to
+  30.11.2026, two days longer, and 12 more are dated that last day (189 on
+  01.12.2026). Rejected: a Stand of its own in the tile, and two dates in the
+  credit line.
 - **Five of the 105 that say nothing were tabled before Parliament listed a
   Stellungnahme** to any of their drafts (187, 446, 523, 525, 711 d.B.; none
   of the 119 has no Stellungnahme at all). Said as a note under the row, and the

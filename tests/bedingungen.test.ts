@@ -27,7 +27,7 @@ import {
   earlyStatementsTile,
   earlyRowsByMinistry,
   earlyRowView,
-  earlyTableCaptionDe,
+  earlySummaryDe,
   earlyWholeDe,
   endDiffersDe,
   entschliessungLeadDe,
@@ -145,10 +145,9 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
     expect(r.early.withoutVorlage).toBe(38)
     expect(r.early.withVorlage + r.early.withoutVorlage).toBe(r.frist.drafts)
     expect(r.early.items.map((i) => i.inr)).toEqual([33, 45, 46, 92, 115, 116, 117, 162, 164])
-    // The Stellungnahmen dated after the Vorlage, of all (01.12.2026).
-    expect(r.early.statementsReadOn).toBe('2026-12-01')
+    // The Stellungnahmen dated after the Vorlage, of all, up to the day of the count (01.12.2026).
     expect(r.early.items.map((i) => [i.inr, i.statements.after, i.statements.total])).toEqual([
-      [33, 9, 9], [45, 6, 11], [46, 20, 31], [92, 15, 15], [115, 20, 20], [116, 45, 45], [117, 28, 37], [162, 26, 26], [164, 20, 20],
+      [33, 9, 9], [45, 6, 11], [46, 20, 31], [92, 15, 15], [115, 20, 20], [116, 45, 45], [117, 28, 37], [162, 14, 14], [164, 20, 20],
     ])
   })
 
@@ -477,20 +476,21 @@ describe('bedingungen page sentences', () => {
     // A tile of its own (01.12.2026): the count is the message; the note names the nine.
     expect(earlyStatementsTile()).toEqual({
       key: 'statements-after',
-      value: '189',
+      value: '177',
       label: 'Stellungnahmen mit einem Datum nach der Einbringung der Regierungsvorlage',
-      note: 'zu den 9 Entwürfen, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war ·\u00a0Stand 01.12.2026',
+      note: 'zu den 9 Entwürfen, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war',
     })
     const noStatements = clone()
     for (const i of noStatements.early.items) i.statements = { total: 0, after: 0 }
     expect(earlyStatementsTile(noStatements)).toBeUndefined()
-    expect(earlyTableCaptionDe()).toBe('Die 9 Entwürfe, deren Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war')
+    expect(earlySummaryDe()).toBe('Die 9 Entwürfe im Einzelnen')
     // Not „während die Begutachtung noch lief": three of the nine were tabled before their draft reached Parliament.
     expect(r.early.items.filter((i) => i.rvDate < i.arrivedAt).map((i) => i.citation)).toEqual(['33/ME', '92/ME', '116/ME'])
     const lastDay = clone()
     lastDay.early.items = [{ ...lastDay.early.items[0]!, rvDate: lastDay.early.items[0]!.deadline }]
     expect(earlySplit(lastDay).early.label).toBe('bis Fristende im Parlament')
-    expect(earlyTableCaptionDe(lastDay)).toBe('Der Entwurf, dessen Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war, oder an ihrem letzten Tag')
+    expect(earlySummaryDe(lastDay)).toBe('Der Entwurf im Einzelnen')
+    expect(earlyStatementsTile(lastDay)!.note).toContain('zu dem Entwurf, dessen Regierungsvorlage eingebracht wurde, bevor die Frist abgelaufen war, oder an ihrem letzten Tag')
     // Grouped by ministry for the fold, the record's order kept within one.
     expect(earlyRowsByMinistry().map((e) => e.ministry)).toEqual([...r.early.items.map((i) => earlyRowView(i).ministry)].sort((a, b) => a.localeCompare(b, 'de')))
     expect(earlyRowView(r.early.items[0]!)).toEqual({

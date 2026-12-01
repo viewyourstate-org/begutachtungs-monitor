@@ -90,7 +90,6 @@
   "withVorlage": 127,
   "early": 9,
   "withoutVorlage": 38,
-  "statementsReadOn": "2026-12-01",
   "items": [
    {
     "gp": "XXVIII",
@@ -216,8 +215,8 @@
     "rvCitation": "711 d.B.",
     "rvDate": "2026-11-11",
     "statements": {
-     "total": 26,
-     "after": 26
+     "total": 14,
+     "after": 14
     }
    },
    {

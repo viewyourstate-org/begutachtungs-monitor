@@ -89,7 +89,7 @@ import {
   earlySplit,
   earlyStatementsTile,
   earlyRowsByMinistry,
-  earlyTableCaptionDe,
+  earlySummaryDe,
   earlyWholeDe,
   EARLY_ROW_DE,
   endDiffersDe,
@@ -418,7 +418,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
            stay here, as that column's rows are one link each. -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
-          <template #summary>{{ earlyTableCaptionDe() }}</template>
+          <template #summary>{{ earlySummaryDe() }}</template>
           <!-- The drafts list's rows (01.12.2026, maintainer; a table and a
                stacked list of its own until then): a draft is a draft, and
                the count and the Stand say here what came after the Vorlage

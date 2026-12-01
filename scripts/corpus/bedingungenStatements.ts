@@ -13,8 +13,8 @@
  * Stellungnahmen per day, and the day they were read. NO NAME AND NO ROW IS
  * KEPT: list 142 names private persons, and this count needs dates alone.
  *
- * Its own day, not the record's `countedOn`: the Frist of a draft can end
- * after the rest was counted, and its last days bring most of what comes.
+ * Read on the day of the count or later: the record takes what is dated up
+ * to its own `countedOn`, so the page has one Stand.
  *
  * The date is the one Parliament's list gives (column 5, else 4). It may lie
  * after the day somebody sent theirs, and a ministry may have received one
