@@ -226,6 +226,21 @@ holds, and the other areas: `docs/decisions.md`.
 
 - **A health endpoint, a dead man's switch, a status page.** Stale data is
   labelled on the page, and a failed prewarm costs seconds (§12.7).
+- **A faster alarm than GitHub's schedule gives** (01.12.2026). The uptime
+  workflow asks for a run twice an hour. GitHub starts this repository's
+  scheduled runs hours late and skips most of them: 397 runs from 08.09. to
+  01.12.2026 where the schedule gives about 4,000, a gap between two runs of
+  4.0 h at the median in September and 7.0 h in November, 14.8 h at the
+  longest; the weekly drift run started 5.6 to 11.8 h after its time on
+  eight Mondays, the nightly smoke test 8 to 17 h on eight days. So an
+  alarm follows a failure by hours. Accepted: the app restarts itself, an
+  unreadable source says so on its page, and what stays unseen for hours is
+  only the server itself being gone, which has not happened. Not built: a
+  timer on the server that triggers the workflow (a token on the server
+  that can expire unnoticed, and the timer dies with the server), and an
+  outside monitoring service (an account with a third party, one more
+  thing a successor would have to take over). To be reopened when the site
+  has been down for long without anyone noticing.
 - **A language model for the Erläuterungen.** The typed RIS XML is parsed
   (§12.29).
 - **Cache values as Buffers beside the heap** (29.11.2026). The heap at rest

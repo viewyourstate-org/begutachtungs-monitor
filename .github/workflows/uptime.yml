@@ -1,6 +1,12 @@
 # Uptime check without a monitoring account (deploy/infrastructure.md):
-# GitHub's runners probe the live site twice an
-# hour. On failure the workflow opens ONE issue labelled `downtime` and
+# GitHub's runners probe the live site, by the schedule twice an hour. In
+# practice about three times a day: GitHub starts this repository's
+# scheduled runs hours late and skips most of them (measured 01.12.2026:
+# 397 runs since 08.09.2026 where the schedule gives about 4,000; the gap
+# between two runs was 7 h at the median in November and 14.8 h at the
+# longest). So an alarm follows a failure by hours. Accepted, with the
+# reasons: docs/decisions/foundations.md, „Rejected alternatives".
+# On failure the workflow opens ONE issue labelled `downtime` and
 # @mentions the handle in the repository variable ALERT_MENTION — GitHub
 # mails that — and closes it when the site answers again. Without the
 # variable it mentions the repository owner, which reaches a person only
@@ -29,7 +35,8 @@
 # 90 s apart, because a failed read is not cached and a single slow answer
 # from a Land's server is not a broken parser. One issue per Land, closed on
 # its own (29.11.2026): until then all nine shared one, and while
-# Steiermark's stood open Tirol failed for two days without an alarm. The
+# Steiermark's stood open Tirol was unreadable twice, for days each time
+# (18.–23.11. and from 26.11.2026), without an alarm. The
 # Land is the last word of the title, so the title is never edited by hand.
 #
 # Fourth probe, the EU canary (23.11.2026): /api/eu-recht/fenster and
@@ -149,7 +156,7 @@ jobs:
                 "@$MENTION — the start page failed the uptime probe at $now." \
                 "**Reason:** $REASON" \
                 "**Probe:** $RUN_URL" \
-                "The workflow re-checks twice an hour and closes this issue when the site answers again. Runbook: \`deploy/infrastructure.md\` (service status, app logs, redeploy).")
+                "The workflow closes this issue when a later run finds the site answering again. GitHub starts the scheduled runs hours apart, so to know sooner run it by hand (Actions tab, Run workflow). Runbook: \`deploy/infrastructure.md\` (service status, app logs, redeploy).")
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
                 --title "Downtime: begutachtungs-monitor.at — $REASON" \
                 --body "$body"
