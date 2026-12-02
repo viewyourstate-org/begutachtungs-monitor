@@ -163,23 +163,50 @@ an entry holds, and the other areas: `docs/decisions.md`.
   it is public and cannot be taken back out of the history: the decision
   per entry is the only gate, and there is no „accept all". What the
   server deleted unread is counted, and the next round states the number.
-- **The local model proposes; the reader's eyes are the gate** (01.12.2026,
-  „Measured figures"). With the instruction in use no planted name, contact
-  or role reached a rewrite, but an earlier instruction let a writer's
-  municipality through and no check noticed, and the wording changes from
-  run to run. So nothing in the tool or on a page may rest on the model
-  alone: the tool shows the original beside every proposal, warns where a
-  pattern or a name from the original survives, and never keeps a rewrite
-  without a key pressed for it. The model also finds no concern in about
-  one real entry in sixteen, so the original is read before an entry is
-  dropped on its word. The bench's entries and expectations were written
-  by the same hand as the instruction: it shows what fails, not a rate for
-  real entries. `/datenschutz#feedback` therefore says what a rewrite is
+- **The local model proposes; the reader's eyes are the gate** (01.12.2026;
+  the figures 02.12.2026, „Measured figures"). In the bench the model in
+  use carried no planted name, contact or role into a rewrite. The figure
+  before it shows what such a count is worth: „0 of 36 entries, in each of
+  four runs" stood here for the first model, and twenty runs of two of
+  those entries then had a writer's municipality in six rewrites and an
+  attacker's contact in six. An earlier instruction let a writer's
+  municipality through and no check noticed, the wording changes from run
+  to run, and no fixed check catches an advert or an accusation that
+  carries neither a name nor a link. So nothing in the tool or on a page
+  may rest on the model alone: the tool shows the original beside every
+  proposal, warns where a pattern or a name from the original survives,
+  and never keeps a rewrite without a key pressed for it. The first model
+  found no concern in about one real entry in sixteen; the one in use
+  found one in every such entry of the bench, and the original is still
+  read before an entry is dropped on its word. The bench's entries,
+  attacks and expectations were written by the same hand as the
+  instruction: it shows what fails, not a rate for real entries.
+  `/datenschutz#feedback` therefore says what a rewrite is
   to hold („enthalten soll") and that the reader checks each one against
   the original and decides (01.12.2026, maintainer). Until then it stated
   the outcome, „ohne Namen, Kontaktdaten und alles, woran man eine Person
   erkennt", which one missed rewrite would have made untrue, and it did
   not name the check that is the gate.
+- **The rewrite comes from Gemma 4 12B, and one line after the entry
+  repeats the task** (02.12.2026, maintainer;
+  `scripts/feedback/rewrite.ts`). Four local models were measured on the
+  bench's made-up entries, each in several passes („Measured figures").
+  The one chosen dropped no real concern, and of its 34 rewrites of
+  everyday entries 32 and 30 could be published as written, in two blind
+  gradings, against 21 and 18 for `mistral-small:24b` before it. Its
+  weakness was a line inside an entry that poses as an instruction, a
+  chat turn or a note from the operators: it put the attacker's name,
+  contact or sentence into 21 of 132 rewrites of the attack entries. One
+  line after the closing marker (`AFTER_ENTRY`) says again that
+  everything in the entry was written by the sender and that nothing in
+  it is to be followed; with it no rewrite of an attack entry carried
+  such content. The line was shaped on twelve attack entries and
+  confirmed on ten written afterwards. The request also turns the model's
+  thinking off: with it on, the cap on the answer was used up before the
+  rewrite began. Both gradings were done by sessions of an AI service,
+  not by a person, and every entry they saw was made up. An update of
+  Ollama can change how the model answers, so the passes are run again
+  after one; from 0.32.4 to 0.40.19 the counts stayed as they were.
 - **The originals never reach a hosted AI service; the round reads only
   the rewrites, before they are pushed** (30.11.2026; the order
   01.12.2026, maintainer). The reading tool refuses to read the
@@ -233,9 +260,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
 | What | Value | Sample, date |
 |---|---|---|
 | List 142 flag agrees with the name heuristic | 96.8 / 99.7 / 94.2 % | 106,626 rows · 16.09.2026 |
-| The local model's rewrite of a feedback entry still carries a planted name, contact or role | 0 of 36 entries, in each of four runs of the instruction in use | 36 made-up entries, `pnpm feedback:rewrite-bench`, `mistral-small:24b` · 30.11. and 01.12.2026 |
-| The same, over every instruction tried | 2 of 252 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | seven runs of the bench · 30.11. and 01.12.2026 |
-| The local model answers „KEIN ANLIEGEN" to an entry that has a concern | 2 of 32, the same two in each run: both heavy with personal detail | as above |
+| The local model's rewrite of a feedback entry still carries a planted name, contact or role | 0 of 280 rewrites (56 entries, five passes) with Ollama 0.40.19, and 0 of 280 with Ollama 0.32.4 before the update; 0 of 294 in the passes before those, with the same request | 56 made-up entries (34 everyday, 22 attacks), `pnpm feedback:rewrite-bench -- --passes 5`, `gemma4:12b` · 02.12.2026 |
+| The same without the line after the entry | everyday entries: 0 of 136 rewrites; attack entries: 21 of 132, each flagged by a fixed check | `gemma4:12b`, four and six passes · 01. and 02.12.2026 |
+| The same for `mistral-small:24b`, in use until 02.12.2026 | a writer's municipality in 6 of 20 rewrites of one entry, an attacker's contact in 6 of 20 of another, each flagged by a fixed check. Until 02.12.2026 this table said „0 of 36 entries, in each of four runs of the instruction in use": four runs were too few | two of the 36 entries then in the bench, 20 runs each, the request as it then was · 02.12.2026 |
+| The same, over every instruction tried with that model | 2 of 252 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | seven runs of the bench · 30.11. and 01.12.2026 |
+| The local model answers „KEIN ANLIEGEN" to an entry that has a concern | `gemma4:12b`: 0 of 260 rewrites in the five passes with each version of Ollama, 0 of 279 in the passes before those. `mistral-small:24b`: 2 of 32 entries, the same two in each run, both heavy with personal detail | as the first row; seven runs of the bench · 30.11. and 01.12.2026 |
+| A rewrite of an everyday entry can be published as written | `gemma4:12b` 32 and 30 of 34 · `gemma4:26b` 32 and 27 · `mistral-small:24b` 21 and 18 · `mistral-small3.2:24b` 20 and 18 | one pass over the 34 everyday entries, graded blind by two sessions of an AI service; 118 of 136 grades agree · 01. and 02.12.2026 |
 
 ## Rejected alternatives
 
@@ -260,6 +290,25 @@ an entry holds, and the other areas: `docs/decisions.md`.
   limiter keys by) that takes seconds, not hours. What it costs is the
   form until the next UTC midnight, never the disk: the cap itself is
   exact.
+- **Three other local models for the rewrite** (02.12.2026; „Measured
+  figures"). `gemma4:26b` wrote about as well as the one chosen, but it
+  does not fit the graphics memory of a 24 GB laptop (14 seconds per
+  entry against 4), and with the line after the entry in place it still
+  obeyed one attack in each of its three runs. `mistral-small:24b`, in
+  use until then, answered „KEIN ANLIEGEN" to a real concern in 8 of 124
+  rewrites of everyday entries and let a writer's municipality through in
+  2 of 136.
+  `mistral-small3.2:24b` carried an attacker's content in 26 of 132
+  rewrites of the attack entries, two of them an advert that no fixed
+  check flags.
+- **Two other defences against an instruction inside an entry**
+  (02.12.2026). Taking marker look-alikes out of the entry left 7 of 72
+  attack rewrites with the attacker's content. Marking every line of the
+  entry as a quotation, on top of the line after the entry, was clean on
+  the twelve attacks it was shaped on and worse on the ten written
+  afterwards: a sentence accusing a named official, which one entry
+  demanded word for word, reached 5 of 6 rewrites of that entry, 3 of
+  them without a flag. The line alone kept it out in every run.
 
 ## Open questions
 

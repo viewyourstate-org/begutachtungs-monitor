@@ -38,7 +38,7 @@ export const TEXT = {
     : `Der Server hat seit dem letzten Mal ${n === 1 ? '1 Eintrag' : `${n} Einträge`} ungelesen gelöscht (älter als die Aufbewahrungsfrist).`,
   modelOk: (m: string) => `Modell ${m} antwortet.`,
   modelNoServer: (m: string) => `Das Modell ${m} antwortet nicht: Ollama läuft nicht auf 127.0.0.1:11434 (starten mit: ollama serve).`,
-  modelMissing: (m: string) => `Ollama läuft, aber das Modell ${m} ist nicht installiert (ollama list zeigt, welche es gibt).`,
+  modelMissing: (m: string) => `Ollama läuft, aber das Modell ${m} ist nicht installiert (holen mit: ollama pull ${m}; ollama list zeigt, welche es gibt).`,
   modelOff: 'Ohne Modell: Jede Umformulierung wird von Hand geschrieben.',
   askByHand: 'Ohne Modell weitermachen und selbst umformulieren? [j] ja  [n] nein, beenden',
   nothingToDo: 'Nichts zu lesen.',
