@@ -133,6 +133,15 @@ fact, and a fact needs proof. Without proof, the weaker answer.
 
 ## 4. Write the file
 
+- **First show the maintainer the round as a proposal, and write nothing
+  before the maintainer has agreed** (02.12.2026). Three things are the
+  maintainer's to decide, and each is shown in chat: how the entries are
+  grouped (each concern with the ids it would gather), which of the three
+  answers each concern gets, and the wording of `title`, `summary` and,
+  where the concern carries one, `reason`. Name every choice that could go
+  the other way: one concern or two, „Vorgemerkt" or „Derzeit nicht
+  geplant". The trial round wrote the file and handed it over finished; a
+  round is easier to correct before it is a file and a page.
 - Add or change `groups`. `since` is the day the answer was set, from
   `date +%F`, never from a date already in a file. A changed answer
   replaces the old one in place (section 3).
