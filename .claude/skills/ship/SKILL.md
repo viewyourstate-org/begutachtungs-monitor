@@ -133,6 +133,21 @@ session had merged minutes before, which nobody had asked to push.
   are not yours, ask before pushing them along.
 - If the pre-push hook rejects the push, fix it on the branch and merge
   again. Amend only commits that were never pushed.
+- The hook checks the working copy the push starts from, not the commits.
+  Twice on 02.12.2026 it failed on a commit whose tests were green, each
+  time because of that working copy:
+  - **Push from the main checkout, not from a linked worktree.** Started
+    from a scratch worktree the hook fails on
+    `tests/harnessRecord.test.ts`, „does not know the commit outside a
+    checkout": git hands a hook its own directory, so the test's git call
+    outside the checkout finds a repository after all.
+  - **`tests/templateImports.test.ts` red in the main checkout and green
+    elsewhere** means the list of auto-imported components in `.nuxt/` is
+    stale. The dev server writes it; after a merge that adds components
+    it knows them only once that server was restarted. Ask the maintainer
+    to restart it, then push.
+
+  Neither is a reason for `--no-verify`; that needs the maintainer's word.
 - If `gh` holds several accounts, run each `gh` command with the repo owner's
   token, as in `GH_TOKEN=$(gh auth token -u <owner>) gh …`. Never run
   `gh auth switch`, because it changes the account for every checkout on the
