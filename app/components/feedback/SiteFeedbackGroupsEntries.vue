@@ -7,10 +7,11 @@
  * BY MONTH (01.12.2026, the maintainer). The rewrites stand under the month
  * they were written in, newest month first (`siteFeedbackEntriesByMonth`),
  * the month named once instead of at each. The page an entry was written on
- * stays in the data (`page`) and is no longer shown. What the section
- * called ours, when the entry came from „Fehler melden", stands as a small
- * line of its own over the rewrite; it breaks anywhere, so a long claim
- * never pushes the column wider than a phone.
+ * stays in the data (`page`) and is no longer shown. Nor is what the section
+ * called ours, when the entry came from „Fehler melden" (`claim`): the
+ * line „Betrifft: Zählung" over a rewrite said neither which count nor on
+ * which page, and only some entries had it. Where the section matters, the
+ * rewrite can name it.
  */
 import type { SiteFeedbackEntry } from '#shared/utils/siteFeedbackData'
 import { siteFeedbackEntriesByMonth } from '#shared/utils/siteFeedbackRounds'
@@ -27,7 +28,6 @@ const months = computed(() => siteFeedbackEntriesByMonth(props.entries))
       <p class="text-xs leading-relaxed text-ink-muted [overflow-wrap:anywhere]">{{ monthLabelDe(group.month) }}</p>
       <ul class="mt-0.5 space-y-2">
         <li v-for="entry in group.entries" :key="entry.id">
-          <p v-if="entry.claim" class="text-xs leading-relaxed text-ink-muted [overflow-wrap:anywhere]">Betrifft: {{ entry.claim }}</p>
           <p class="text-sm leading-relaxed text-ink">{{ entry.text }}</p>
         </li>
       </ul>

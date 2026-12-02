@@ -65,7 +65,7 @@ export const SITE_FEEDBACK_DE = {
   /**
    * „Betrifft: {claim} auf dieser Seite.", above the label and only from
    * „Fehler melden": it shows the reader that the section goes along, which
-   * `/ueber` says. „Betrifft" is the word `/feedback` prints at a rewrite.
+   * `/ueber` says. `/feedback` does not print it (01.12.2026).
    */
   claimLead: 'Betrifft:',
   claimAfter: 'auf dieser Seite.',

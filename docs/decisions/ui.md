@@ -442,7 +442,8 @@ the reasoning in full stands in that component's header comment.
   neither the page nor the data keeps the old one (the repository's
   history does). Behind the fold the
   rewrites stand by the month they were written in, newest month first;
-  the page each was written on is kept in the data (`page`) and not shown.
+  the page each was written on and the section it came from („Fehler
+  melden") are kept in the data (`page`, `claim`) and not shown.
   An answer may
   travel with the fix: a commit that does what a concern asked may set
   „umgesetzt" in that same commit, on any day; „Vorgemerkt" and „Derzeit
