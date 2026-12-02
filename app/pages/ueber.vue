@@ -326,7 +326,7 @@ const contact = useContact()
            melden" does, and leads to `/feedback` without script. -->
       <p v-if="siteFeedback">
         Eine Angabe stimmt nicht, ein Paragraph ist falsch zugeordnet, etwas
-        fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft: über
+        fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft, über
         <SiteFeedbackLink />
         auf jeder Seite (ohne Absender, ohne Antwort),
         per E-Mail oder als

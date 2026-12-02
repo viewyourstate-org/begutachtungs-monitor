@@ -231,7 +231,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         geschrieben wurde, und den Zeitpunkt. Wer das Feld über „{{ REPORT_LABEL_DE }}“ öffnet,
         übermittelt außerdem, worauf sich der Hinweis bezieht, etwa
         „Markierung“. Ein Name oder eine E-Mail-Adresse wird nicht
-        abgefragt, die IP-Adresse wird nicht gespeichert.
+        abgefragt, und zum Text wird keine IP-Adresse gespeichert.
       </p>
       <p>
         Die Texte liegen auf dem Server, bis sie gelesen sind, längstens
@@ -381,7 +381,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="version" heading="Stand">
       <p>
-        1. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        2. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>
