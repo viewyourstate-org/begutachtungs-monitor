@@ -9,6 +9,7 @@ import {
   isUncountedPath,
   strictClassFor,
 } from '../server/utils/http/rateLimit'
+import { RATE_SWEEP_INTERVAL_MS, rateLimiters, sweepRateLimiters } from '../server/utils/http/limiters'
 
 /**
  * The door policy (`server/middleware/guard.ts`). What costs the most if it
@@ -126,5 +127,42 @@ describe('the token bucket', () => {
     // Three minutes after the last token taken, the bucket is full again and swept.
     limiter.take('other', 60_000 + 3 * 60_000)
     expect(limiter.size).toBe(1)
+  })
+
+  /* 02.12.2026: the test above proves the forgetting by sending another
+   * request. Nobody may write for days, and until this day the sender's
+   * address then stayed in memory for as long. */
+  it('forgets a sender although no further request reaches the limiter', () => {
+    const limiter = createRateLimiter(RATE_RULES.siteFeedback)
+    limiter.take('sender', 0)
+    limiter.sweep(3 * 60_000 - 1)
+    expect(limiter.size).toBe(1)
+    limiter.sweep(3 * 60_000)
+    expect(limiter.size).toBe(0)
+  })
+
+  it('still owes a sender who used up the budget: a sweep before the refill keeps the debt', () => {
+    const limiter = createRateLimiter(RATE_RULES.siteFeedback)
+    for (let i = 0; i < 4; i++) limiter.take('sender', 0)
+    limiter.sweep(30_000)
+    expect(limiter.take('sender', 30_000)).toBeGreaterThan(0)
+  })
+})
+
+/* The timer's sweep (`server/plugins/rateLimit.ts`): one call makes every
+ * limiter of the site forget, whichever paths had requests since. */
+describe('sweepRateLimiters', () => {
+  it('empties every limiter once each bucket has refilled, with no request in between', () => {
+    const start = 1_800_000_000_000
+    for (const limiter of Object.values(rateLimiters)) limiter.take('203.0.113.7', start)
+    expect(Object.values(rateLimiters).map((l) => l.size)).toEqual(Object.keys(RATE_RULES).map(() => 1))
+    sweepRateLimiters(start + 3 * 60_000)
+    expect(Object.values(rateLimiters).map((l) => l.size)).toEqual(Object.keys(RATE_RULES).map(() => 0))
+  })
+
+  it('keeps no address longer than a few minutes: the longest refill plus one interval', () => {
+    const longestRefillMs = Math.max(...Object.values(RATE_RULES).map((r) => (r.burst / r.perMinute) * 60_000))
+    // `/datenschutz` says „wenige Minuten"; a longer rule or interval makes that untrue.
+    expect(longestRefillMs + RATE_SWEEP_INTERVAL_MS).toBeLessThanOrEqual(4 * 60_000)
   })
 })

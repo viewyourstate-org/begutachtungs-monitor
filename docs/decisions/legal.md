@@ -6,6 +6,7 @@ paths:
   - "server/utils/annex/annexSource.ts"
   - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe,feedback}.vue"
   - "shared/utils/siteFeedback*.ts"
+  - "server/utils/http/{rateLimit,limiters}.ts"
   - "server/utils/siteFeedback/**"
   - "server/api/site-feedback.post.ts"
   - "scripts/feedback/**"
@@ -163,6 +164,18 @@ an entry holds, and the other areas: `docs/decisions.md`.
   it is public and cannot be taken back out of the history: the decision
   per entry is the only gate, and there is no „accept all". What the
   server deleted unread is counted, and the next round states the number.
+- **A visitor's address leaves the rate limiters' memory within minutes,
+  on a timer** (02.12.2026; `server/utils/http/limiters.ts`). A limiter
+  was swept only by a request that reached it, and the feedback limiter is
+  reached only when somebody writes: it kept the last sender's address,
+  with the time of the request, until the next entry or a restart, while
+  its rule said three minutes and `/datenschutz` „meist wenige Minuten".
+  Run through the module, the key was still there after 48 hours of
+  requests to other pages. A timer now sweeps every limiter once a
+  minute: four minutes at the longest, for whoever sent feedback, two to
+  three for the others. `tests/rateLimit.test.ts` fails on a rule or an
+  interval that stretches it, and proves the forgetting without a second
+  request, which the test before it needed.
 - **The local model proposes; the reader's eyes are the gate** (01.12.2026;
   the figures 02.12.2026, „Measured figures"). In the bench the model in
   use carried no planted name, contact or role into a rewrite. The figure

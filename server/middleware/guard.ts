@@ -27,25 +27,19 @@
  *    early below and keep the context of the request that rendered it, so a
  *    prewarmed page waits all the way down and a visitor's page does not.
  *
- * In memory, per process — one Node process serves the site, and a restart
- * forgetting the counts is harmless.
+ * The limiters themselves, and the timer that makes them forget an address
+ * a few minutes after its last request, are `utils/http/limiters.ts`.
  */
 import { waitForFresh } from '../utils/cache/stale'
+import { rateLimiters as limiters } from '../utils/http/limiters'
 import {
-  RATE_RULES,
   clientKeyFromForwardedFor,
-  createRateLimiter,
   isInProcessRequest,
   isPrewarmOnlyPath,
   isUncountedPath,
   normalisedPath,
   strictClassFor,
-  type RateClass,
 } from '../utils/http/rateLimit'
-
-const limiters = Object.fromEntries(
-  Object.entries(RATE_RULES).map(([name, rule]) => [name, createRateLimiter(rule)]),
-) as Record<RateClass, ReturnType<typeof createRateLimiter>>
 
 export default defineEventHandler((event) => {
   // Before anything else, and without entering anything: an in-process call

@@ -128,7 +128,8 @@ export interface BucketRule {
  * - `siteFeedback` is „Feedback zum Monitor" (`api/site-feedback.post.ts`,
  *   30.11.2026): every call that passes writes a file. Three entries at
  *   once, then one a minute, so the limiter forgets a sender's address
- *   three minutes after the last entry, as short as the other buckets. A
+ *   three minutes after the last entry (at the timer's next sweep,
+ *   `limiters.ts`), as short as the other buckets. A
  *   stricter limit (one per half hour, say) would keep an address in
  *   memory for an hour and a half. The price is accepted: one determined
  *   sender can fill the day's cap (`SITE_FEEDBACK_DAILY_CAP`), which bounds
@@ -188,17 +189,26 @@ interface Bucket {
 export interface RateLimiter {
   /** Takes one token; returns 0 when allowed, else the seconds until one is free. */
   take(key: string, now?: number): number
+  /** Forgets every key whose bucket has refilled, and the oldest beyond `maxKeys`. */
+  sweep(now?: number): void
   readonly size: number
 }
 
 /**
  * A token bucket per key, in a Map that cannot grow without bound.
  *
- * Idle keys are swept once a minute (lazily, on a request — no timer to
- * leak): a bucket that has refilled completely carries no information. If
- * the map still exceeds `maxKeys` — many distinct addresses at once — the
- * oldest entries go first; losing one forgets a client's debt, which errs
- * towards letting a request through.
+ * Idle keys are swept once a minute: a bucket that has refilled completely
+ * carries no information. If the map still exceeds `maxKeys` — many distinct
+ * addresses at once — the oldest entries go first; losing one forgets a
+ * client's debt, which errs towards letting a request through.
+ *
+ * WHO SWEEPS (02.12.2026). A request sweeps its own limiter, and a timer
+ * sweeps them all (`limiters.ts`, `plugins/rateLimit.ts`). Until then only
+ * the request did, and a limiter that gets few requests kept its keys
+ * until the next one: the `siteFeedback` bucket held a sender's address
+ * until somebody else wrote, hours or days later, while its rule and
+ * `/datenschutz` spoke of minutes. The factory itself starts no timer, so
+ * a test can make as many limiters as it likes.
  */
 export function createRateLimiter(rule: BucketRule, maxKeys = 10_000): RateLimiter {
   const buckets = new Map<string, Bucket>()
@@ -228,6 +238,9 @@ export function createRateLimiter(rule: BucketRule, maxKeys = 10_000): RateLimit
       buckets.delete(key)
       buckets.set(key, { tokens: tokens - 1, at: now })
       return 0
+    },
+    sweep(now = Date.now()) {
+      sweep(now)
     },
     get size() {
       return buckets.size

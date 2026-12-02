@@ -16,8 +16,11 @@
  *   - the IP address in memory for a while after the request (01.12.2026):
  *     server/utils/http/rateLimit.ts keeps it (an IPv6 address as its /64)
  *     with a count and a time. A key goes at the first sweep after its budget
- *     has refilled, and the sweep waits for a request, so „meist wenige
- *     Minuten“ names no limit. A longer budget makes that sentence untrue;
+ *     has refilled, and since 02.12.2026 a timer sweeps every minute
+ *     (server/utils/http/limiters.ts): four minutes at the longest, for
+ *     whoever sent feedback, two to three otherwise. Until then the sweep
+ *     waited for a request, which is why the sentence says „meist“. A longer
+ *     budget or interval makes it untrue (tests/rateLimit.test.ts);
  *   - no third parties at runtime: the fonts live in public/fonts, no CDN,
  *     no analytics service;
  *   - page views counted as daily sums and nothing else (30.10.2026):
