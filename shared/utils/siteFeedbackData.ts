@@ -63,7 +63,8 @@ export interface SiteFeedbackEntriesFile {
  * - `umgesetzt` („Umgesetzt"): done, and `where` leads to the place on the
  *   site. A record: written once, dated, and not checked again, because it
  *   says what was done on that day and stays true of that day.
- * - `offen` („Vorgemerkt"): read and on the list; nothing decided yet.
+ * - `offen` („Vorgemerkt"): read and on the list; nothing decided yet, so
+ *   as a rule it carries no `reason` (02.12.2026, the maintainer).
  * - `nicht-geplant` („Derzeit nicht geplant"): decided against for now,
  *   and `reason` says why.
  *
@@ -85,8 +86,17 @@ export interface SiteFeedbackGroup {
   /** The concern in one or two sentences, in the monitor's words. */
   summary: string
   status: SiteFeedbackStatus
-  /** What became of it and why, in one or two sentences. Required for every status. */
-  reason: string
+  /**
+   * The answer's sentence, one or two. Required for `umgesetzt` (what was
+   * done) and `nicht-geplant` (why not). Optional for `offen` (02.12.2026,
+   * the maintainer): under „Vorgemerkt" nothing has become of the concern
+   * yet, and the „Offen ist, ob …" sentence required until then made the
+   * round invent open questions nobody had decided. An `offen` one says
+   * only what the site already offers that serves the need (the feed for
+   * someone who asks to be notified); never an open question, never a
+   * promise.
+   */
+  reason?: string
   /** For `umgesetzt`: a path on this site where the change shows. */
   where?: string
   /**

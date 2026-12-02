@@ -103,14 +103,18 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   edited afterwards, and the round never checks an `umgesetzt` concern
   again.
 - **`offen`** (shown as „Vorgemerkt"): read and on the list, nothing
-  decided. The honest default. `reason` always says what is open about
-  the concern („Offen ist, ob …"): nothing else on the page says that
-  nothing is decided, and without it „Vorgemerkt" reads as a promise.
-  That it was read is not repeated.
-- **`nicht-geplant`** (shown as „Derzeit nicht geplant"): the reason in
-  one or two sentences, from the public rules (`CLAUDE.md`, „Deferred on
-  purpose"; `docs/decisions/`). Where something else serves the need, name
-  it: no e-mail alerts, but the feed and the calendar.
+  decided. The honest default. It carries no `reason`; the card is head,
+  description and fold. One exception: where the site already offers
+  something that serves the need (the feed for someone who asks how to be
+  notified), one sentence says what exists, shown without a headline.
+  Never an open question, never a promise. The duty to write „Offen ist,
+  ob …" went on 02.12.2026: it made the round invent open questions
+  nobody had decided, and put them on a public list.
+- **`nicht-geplant`** (shown as „Derzeit nicht geplant", its sentence
+  under the headline „Warum nicht"): the reason in one or two sentences,
+  from the public rules (`CLAUDE.md`, „Deferred on purpose";
+  `docs/decisions/`). Where something else serves the need, name it: no
+  e-mail alerts, but the feed and the calendar.
 - `offen` and `nicht-geplant` are the living part of the page. **Go
   through every `offen` concern**: has it been done since the last round?
   `git log --since=<last round>` and the page itself answer that. A
@@ -123,8 +127,9 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   asked may set `umgesetzt` in that same commit, on any day of the month,
   replacing the answer that stood. `offen` and `nicht-geplant` are set in
   a round. The round catches what was missed.
-- `reason` states what was done or decided. No thanks, no praise, no
-  blame, and no promise.
+- `reason`, where a concern carries one, states what was done, what was
+  decided or what already exists. No thanks, no praise, no blame, and no
+  promise.
 
 ## 4. Write the file
 
@@ -138,9 +143,10 @@ fact, and a fact needs proof. Without proof, the weaker answer.
   touched afterwards.
 - `pnpm vitest run tests/siteFeedbackRounds.test.ts`: it holds the real
   files against the rules (every entry in at most one concern, every
-  answer with its reason, an `offen` or `nicht-geplant` answer not after
-  the last round, an `umgesetzt` one on any day up to today, no date after
-  today).
+  `umgesetzt` and `nicht-geplant` answer with its reason, an `offen` one's
+  sentence not empty where it has one, an `offen` or `nicht-geplant`
+  answer not after the last round, an `umgesetzt` one on any day up to
+  today, no date after today).
 - Look at `/feedback` on a preview server (skill `ui-handoff`).
 
 ## 5. Hand over, then ship
@@ -149,8 +155,8 @@ The maintainer reads the round before it is committed: `/ueber` says a
 person has read every text of the site, and `/feedback` says someone from
 the Verein read the round. So the handover carries:
 
-1. every new or changed text, in its wording: each `title`, `summary` and
-   `reason`;
+1. every new or changed text, in its wording: each `title`, `summary` and,
+   where there is one, `reason`;
 2. every answer with its proof (the path, the commit);
 3. every answer that changed, with what it said before (from `git diff`);
 4. the figures of the month: read, not taken over, deleted unread;

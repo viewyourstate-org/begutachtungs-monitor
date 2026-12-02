@@ -30,7 +30,7 @@
       "title": "Die Suche findet Landesgesetze nicht unter ihrer Abkürzung",
       "summary": "Ein Entwurf eines Landes steht in der Liste, die Suche nach seinem Kurztitel findet ihn aber nicht.",
       "status": "offen",
-      "reason": "Die Suche durchsucht die Kurztitel der Länder nicht. Offen ist, ob und wie sie es soll.",
+      "reason": "Die Liste der Entwürfe lässt sich nach Land eingrenzen.",
       "since": "2026-10-31",
       "entries": ["f-2026-09-004", "f-2026-10-002"]
     },
@@ -39,7 +39,6 @@
       "title": "Die Spalte „Frist“ zeigt ein anderes Datum",
       "summary": "In der Liste der Entwürfe passt die Überschrift einer Datumsspalte nicht zu dem, was darin steht.",
       "status": "offen",
-      "reason": "Offen ist, ob die Spalte umbenannt oder ihr Inhalt geändert wird.",
       "since": "2026-08-31",
       "entries": ["f-2026-08-003", "f-2026-10-003"]
     }

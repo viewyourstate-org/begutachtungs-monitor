@@ -6,17 +6,27 @@
  * native fold (`Disclosure`), so a long month does not push the next
  * concern out of sight.
  *
- * How often it was named is the fold's label and orders
+ * How often it came in is the fold's label and orders
  * nothing: within a status the concerns stand by date
  * (`siteFeedbackByStatus`).
  *
- * FIXED PLACES (01.12.2026, the maintainer). Every card has the same four:
- * the head (the title, and at its top right the month the current answer
- * was given in, muted; on a phone the month stands above the title), the
- * description, „Was daraus wurde" as a small headline with the answer's
- * sentence, and the fold as the foot. Until then the lines moved with what
- * a concern carried, and no two cards read alike. The title comes first in
- * the source, so a screen reader meets it before the month.
+ * FIXED PLACES (01.12.2026, the maintainer). Every card has the same
+ * places: the head (the title, and at its top right the month the current
+ * answer was given in, muted; on a phone the month stands above the
+ * title), the description, the answer, and the fold as the foot. Until
+ * then the lines moved with what a concern carried, and no two cards read
+ * alike. The title comes first in the source, so a screen reader meets it
+ * before the month.
+ *
+ * THE ANSWER BY STATUS (02.12.2026, the maintainer). Under „Umgesetzt" a
+ * small headline „Was daraus wurde" with the answer's sentence, under
+ * „Derzeit nicht geplant" the headline „Warum nicht" with the reason
+ * (`SITE_FEEDBACK_ANSWER_HEADING_DE`). Under „Vorgemerkt" no headline:
+ * nothing has become of the concern yet. Such a card is head, description
+ * and fold; where the site already offers something that serves the need,
+ * one plain sentence stands under the description and says what. Until
+ * then every card carried „Was daraus wurde", and under „Vorgemerkt" a
+ * required „Offen ist, ob …" sentence.
  *
  * NO DAY, AND ONLY THE CURRENT ANSWER. The rounds are monthly, and the
  * month is all a reader needs. When an answer changes, the new one replaces
@@ -29,7 +39,7 @@
  * there, which nothing re-checks.
  */
 import type { SiteFeedbackGroupView } from '#shared/utils/siteFeedbackRounds'
-import { dayMonthLabelDe, namedTimesDe, pageNameDe, SITE_FEEDBACK_DONE_ON_DE, SITE_FEEDBACK_OUTCOME_DE } from '~/utils/siteFeedbackPage'
+import { dayMonthLabelDe, receivedTimesDe, pageNameDe, SITE_FEEDBACK_ANSWER_HEADING_DE, SITE_FEEDBACK_DONE_ON_DE } from '~/utils/siteFeedbackPage'
 
 defineProps<{ concern: SiteFeedbackGroupView }>()
 </script>
@@ -44,8 +54,8 @@ defineProps<{ concern: SiteFeedbackGroupView }>()
       <p class="shrink-0 text-sm text-ink-muted">{{ dayMonthLabelDe(concern.group.since) }}</p>
     </div>
     <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ concern.group.summary }}</p>
-    <dl class="mt-3 text-sm leading-relaxed">
-      <dt class="font-semibold text-ink">{{ SITE_FEEDBACK_OUTCOME_DE }}</dt>
+    <dl v-if="SITE_FEEDBACK_ANSWER_HEADING_DE[concern.group.status]" class="mt-3 text-sm leading-relaxed">
+      <dt class="font-semibold text-ink">{{ SITE_FEEDBACK_ANSWER_HEADING_DE[concern.group.status] }}</dt>
       <dd class="mt-0.5 text-ink">
         {{ concern.group.reason }}
         <template v-if="concern.group.status === 'umgesetzt' && concern.group.where">
@@ -54,8 +64,10 @@ defineProps<{ concern: SiteFeedbackGroupView }>()
         </template>
       </dd>
     </dl>
+    <!-- „Vorgemerkt": no headline; at most one plain sentence on what the site already offers. -->
+    <p v-else-if="concern.group.reason" class="mt-3 text-sm leading-relaxed text-ink">{{ concern.group.reason }}</p>
     <Disclosure v-if="concern.entries.length" size="sm" tone="secondary" class="mt-2">
-      <template #summary>{{ namedTimesDe(concern.entries.length) }}</template>
+      <template #summary>{{ receivedTimesDe(concern.entries.length) }}</template>
       <SiteFeedbackGroupsEntries :entries="concern.entries" class="mt-2 mb-1 pl-6" />
     </Disclosure>
   </article>

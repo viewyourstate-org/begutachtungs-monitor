@@ -405,7 +405,11 @@ export function siteFeedbackProblems(
     groupIds.add(g.id)
     if (!isText(g.title)) say(`${at}: title is empty`)
     if (!isText(g.summary)) say(`${at}: summary is empty`)
-    if (!isText(g.reason)) say(`${at}: reason is empty`)
+    // An `offen` answer may come without a sentence (02.12.2026); the
+    // other two need theirs: what was done, or why not.
+    if (g.status === 'offen') {
+      if (g.reason !== undefined && !isText(g.reason)) say(`${at}: reason is present but empty`)
+    } else if (!isText(g.reason)) say(`${at}: reason is empty`)
     if (!(SITE_FEEDBACK_STATUSES as readonly string[]).includes(g.status)) {
       say(`${at}: status "${g.status}" is not one of ${SITE_FEEDBACK_STATUSES.join(', ')}`)
     }

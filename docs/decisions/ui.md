@@ -412,8 +412,8 @@ the reasoning in full stands in that component's header comment.
   `/datenschutz#feedback`. Entries are read once and published only as
   rewrites, with what became of them (`/feedback`,
   `docs/decisions/legal.md`): one list with a row per concern, the
-  outcome named as such, the rewrites behind „3 Mal genannt" by month,
-  the figures in a table (01.12.2026).
+  outcome named as such, the rewrites behind „3 Mal eingegangen" by
+  month, the figures in a table (01.12.2026).
   A rewrite no concern gathers yet is not on the page: the section „Neu
   eingegangen" went on 01.12.2026 (maintainer). The form promises the
   outcome once a month, so a rewrite appears with the round that answers
@@ -427,15 +427,29 @@ the reasoning in full stands in that component's header comment.
   `SiteFeedbackGroupsItem`). „Umgesetzt", „Vorgemerkt" (`offen`) and
   „Derzeit nicht geplant" (`nicht-geplant`), in that order, as the tabs of
   one list, in words (next entry). „Vorgemerkt" is true by construction:
-  the concern is on the list until it has another answer. That nothing is
-  decided, each such answer says itself („Offen ist, ob …").
-  „Derzeit", because a decision can change and the bare form reads as a
-  verdict on the reader who asked. A concern's card has four fixed places:
-  the head (the title, and at its top right, muted, the month the current
-  answer was given in, „Oktober 2026"; on a phone the month stands above
-  the title), the description, „Was daraus wurde" as a small headline with
-  the answer's sentence under it, and the fold „3 Mal genannt" as the foot.
-  No day stands on the card. „Umgesetzt" is a record, written once and
+  the concern is on the list until it has another answer, and it says
+  itself that nothing is decided. „Derzeit", because a decision can change
+  and the bare form reads as a verdict on the reader who asked. A
+  concern's card has fixed places: the head (the title, and at its top
+  right, muted, the month the current answer was given in, „Oktober 2026";
+  on a phone the month stands above the title), the description, the
+  answer, and the fold „3 Mal eingegangen" as the foot (02.12.2026,
+  maintainer: the word of the list's heading, so a reader meets one word
+  for one thing; until then „genannt", which read as a passing mention).
+  No day stands on the card.
+  The answer differs by status (02.12.2026, maintainer): under
+  „Umgesetzt" a small headline „Was daraus wurde" with the sentence under
+  it; under „Derzeit nicht geplant" the headline „Warum nicht" with the
+  reason, which stays required, because the page's first sentence promises
+  „was nicht, und warum" and a bare refusal is what the page was built to
+  avoid, while „Was daraus wurde" over a refusal has nothing to report.
+  Under „Vorgemerkt" no headline and, as a rule, no sentence: nothing has
+  become of the concern yet, so „Was daraus wurde" had nothing true to
+  say. The card is head, description and fold. One plain sentence may
+  stand under the description where the site already offers something
+  that serves the need (the feed for someone who asks to be notified); it
+  says what exists, never an open question and never a promise.
+  „Umgesetzt" is a record, written once and
   never re-checked, so its sentence is followed, in the same paragraph, by
   „Umgesetzt auf der Seite „Entwürfe“.", the page's name the link. When an
   answer changes, the new one replaces it and `since` becomes its day;
@@ -550,6 +564,19 @@ the reasoning in full stands in that component's header comment.
   Weiterentwicklung. Entschieden ist noch nichts.")** (stood on 01.12.2026;
   maintainer). It repeated what each answer there says, and made the
   list's head change height from tab to tab.
+- **„Offen ist, ob …" as the required sentence under „Vorgemerkt"**
+  (stood 01.12. to 02.12.2026; maintainer). It made the round invent open
+  questions nobody had decided, and put them on a public list.
+- **A line under the tab „Vorgemerkt" („Gelesen und notiert. Entschieden
+  ist dazu noch nichts.")** (proposed 02.12.2026; maintainer). It only
+  repeats what „Vorgemerkt" says next to the other two tabs.
+- **„3 Mal eingebracht" and „3 Mal angesprochen" as the fold's label**
+  (proposed 02.12.2026; maintainer). On this site „eingebracht" is the
+  formal step in Parliament (a Regierungsvorlage, an Antrag, a petition's
+  first station); an entry in the form would borrow the word of a legal
+  act, and it nudges a reader towards taking the form for a way to file
+  something with the state. „Angesprochen" has no such meaning, but it is
+  a second word for what the heading already calls „eingegangen".
 - **The day of an answer on the card („Stand vom 31.10.2026")**
   (01.12.2026). The rounds are monthly, and the month is all a reader
   needs.

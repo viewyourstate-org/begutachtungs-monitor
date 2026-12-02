@@ -17,7 +17,7 @@ import {
   siteFeedbackState,
   siteFeedbackView,
 } from '../shared/utils/siteFeedbackRounds'
-import { dayMonthLabelDe, monthLabelDe, pageNameDe, SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
+import { dayMonthLabelDe, monthLabelDe, pageNameDe, SITE_FEEDBACK_ANSWER_HEADING_DE, SITE_FEEDBACK_FIGURES_DE, SITE_FEEDBACK_LIST_DE, SITE_FEEDBACK_STATUS_DE, siteFeedbackShowsExpired, siteFeedbackStateDe } from '../app/utils/siteFeedbackPage'
 // Made up for these tests, not a real round: tests/fixtures/site-feedback/README.md.
 import fixtureEntries from './fixtures/site-feedback/entries.json'
 import fixtureGroups from './fixtures/site-feedback/groups.json'
@@ -137,6 +137,8 @@ describe('concerns by status', () => {
   it('know three answers, in this order, under these headings', () => {
     expect(SITE_FEEDBACK_STATUSES).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
     expect(SITE_FEEDBACK_STATUSES.map((s) => SITE_FEEDBACK_STATUS_DE[s])).toEqual(['Umgesetzt', 'Vorgemerkt', 'Derzeit nicht geplant'])
+    // The headline over the answer's sentence: none under „Vorgemerkt" (02.12.2026).
+    expect(SITE_FEEDBACK_STATUSES.map((s) => SITE_FEEDBACK_ANSWER_HEADING_DE[s])).toEqual(['Was daraus wurde', null, 'Warum nicht'])
     expect(siteFeedbackByStatus(entries(), groups()).map((b) => b.status)).toEqual(['umgesetzt', 'offen', 'nicht-geplant'])
   })
 
@@ -279,6 +281,17 @@ describe('siteFeedbackProblems', () => {
     finds((_, g) => { g.rounds[2]!.published = '2026-12-01' }, /later than today/)
     finds((_, g) => { g.collectingSince = '2026-12-01' }, /collectingSince 2026-12-01 is later than today/)
     finds((e) => { e.months[3]!.month = '2026-12'; for (const x of e.entries) if (x.month === '2026-11') { x.month = '2026-12'; x.id = x.id.replace('2026-11', '2026-12') } }, /later than today/)
+  })
+
+  it('needs a reason for umgesetzt and nicht-geplant, and lets an offen answer go without one (02.12.2026)', () => {
+    // abkuerzung-me is umgesetzt, benachrichtigung-mail nicht-geplant,
+    // suche-landesgesetze offen with a sentence, spalte-frist offen without.
+    finds((_, g) => { delete g.groups[0]!.reason }, /group abkuerzung-me: reason is empty/)
+    finds((_, g) => { delete g.groups[1]!.reason }, /group benachrichtigung-mail: reason is empty/)
+    finds((_, g) => { g.groups[1]!.reason = ' ' }, /group benachrichtigung-mail: reason is empty/)
+    expect(problemsAfter((_, g) => { delete g.groups[2]!.reason })).toEqual([])
+    finds((_, g) => { g.groups[3]!.reason = '' }, /group spalte-frist: reason is present but empty/)
+    finds((_, g) => { (g.groups[3] as { reason: unknown }).reason = 3 }, /group spalte-frist: reason is present but empty/)
   })
 
   it('refuses geplant, which went on 01.12.2026', () => {

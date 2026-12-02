@@ -17,7 +17,8 @@
  * WHY THE STATUS STANDS AS A TAB IN WORDS. No colour, no icon, no
  * badge: a green „Umgesetzt" would read as praise and a grey „Derzeit
  * nicht geplant" as a verdict on the reader who asked. The tab states
- * the fact and the concern's `reason` says why.
+ * the fact, and the concern's `reason`, where it carries one, says the
+ * rest.
  *
  * WHY THESE THREE WORDS (01.12.2026, the maintainer). „Vorgemerkt" for
  * `offen`, where „Noch nicht entschieden" stood: that read like a waiting
@@ -79,10 +80,19 @@ export const SITE_FEEDBACK_LIST_DE = {
 } as const
 
 /**
- * The small headline over a concern's `reason`, the answer the reader came
- * for (01.12.2026: a headline of its own, so no colon).
+ * The small headline over a concern's `reason`, per answer (01.12.2026: a
+ * headline of its own, so no colon). Since 02.12.2026 (the maintainer) it
+ * differs by status. „Warum nicht" over „Derzeit nicht geplant": a refusal
+ * has nothing to report under „Was daraus wurde", and the page promises to
+ * say why. None over „Vorgemerkt": nothing has become of the concern yet,
+ * so the headline would have nothing true to say; an optional sentence
+ * there stands plain under the description.
  */
-export const SITE_FEEDBACK_OUTCOME_DE = 'Was daraus wurde'
+export const SITE_FEEDBACK_ANSWER_HEADING_DE: Readonly<Record<SiteFeedbackStatus, string | null>> = {
+  umgesetzt: 'Was daraus wurde',
+  offen: null,
+  'nicht-geplant': 'Warum nicht',
+}
 
 /** Austrian German, as the site writes it: „Jänner". */
 const MONTH_NAMES_DE = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
@@ -175,7 +185,14 @@ export function pageNameDe(path: string): string {
   return name ? `„${name}“` : path
 }
 
-/** „3 Mal genannt", „1 Mal genannt". */
-export function namedTimesDe(n: number): string {
-  return `${formatNumberDe(n)} Mal genannt`
+/**
+ * „3 Mal eingegangen", „1 Mal eingegangen" (02.12.2026, the maintainer):
+ * the word of the list's heading, „Was eingegangen ist und was daraus
+ * wurde", so a reader meets one word for one thing. Until then „genannt",
+ * which read as a passing mention. Not „eingebracht": on this site that is
+ * the formal step in Parliament (a Regierungsvorlage, an Antrag, a
+ * petition's first station), and an entry in the form is none.
+ */
+export function receivedTimesDe(n: number): string {
+  return `${formatNumberDe(n)} Mal eingegangen`
 }
