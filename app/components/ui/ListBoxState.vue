@@ -7,9 +7,17 @@
  * renders its heading, lede, `ListBox`, column header and the controls whose
  * content is known without the data at once, and puts its rows inside this
  * component. While `state` is `{ loading }` the list's own line stands
- * here with the spinner, left-aligned like a row; on `{ failed }` the
- * failure stands here, set through `GapNote`, with „Erneut versuchen"
- * beside it (`retry`); with `null` the rows (the default slot).
+ * here, left-aligned like a row, under the stripe (`LoadingStripe`); on
+ * `{ failed }` the failure stands here, set through `GapNote`, with
+ * „Erneut versuchen" beside it (`retry`); with `null` the rows (the default
+ * slot).
+ *
+ * ONE SIGN FOR „ON ITS WAY" (02.12.2026, maintainer): the stripe along the
+ * top of the rows' place, whether no rows stand yet or the rows that stand
+ * answer the previous filter (`stale`, `EntryList`). A spinning circle
+ * stood beside the loading line until then, so a list had two signs for
+ * one thing. Without rows the stripe alone would read as an empty list:
+ * the line says in words what is on its way, and the stripe moves.
  *
  * THE HEIGHT. Loading line and failure hold `min-h-48` (12rem, 192 px):
  * two and a half rows of two lines (about 72–76 px each), a fraction of a
@@ -38,6 +46,8 @@ const props = defineProps<{
   noRetry?: boolean
   /** The caller speaks for the list (its own live region): no live region here, and the failure no alert. */
   quiet?: boolean
+  /** The rows that stand answer the previous filter while the next answer is on its way: the stripe runs over them (`EntryList`'s `stale`). */
+  stale?: boolean
 }>()
 
 defineEmits<{ retry: [] }>()
@@ -62,11 +72,9 @@ watch(loading, (now) => {
 <template>
   <div>
     <p v-if="!quiet" class="sr-only" aria-live="polite">{{ said }}</p>
+    <LoadingStripe :active="loading !== null || stale" />
     <div :aria-busy="loading !== null || undefined">
-      <div v-if="loading !== null" class="flex min-h-48 items-start gap-2.5 px-4 py-3 text-sm text-ink-secondary">
-        <span class="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-accent" aria-hidden="true" />
-        <span>{{ loading }}</span>
-      </div>
+      <p v-if="loading !== null" class="min-h-48 px-4 py-3 text-sm text-ink-secondary">{{ loading }}</p>
       <div v-else-if="failed" :role="quiet ? undefined : 'alert'" class="flex min-h-48 flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
         <div>
           <GapNote :text="failed.text" class="text-ink" />

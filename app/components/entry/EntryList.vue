@@ -89,10 +89,12 @@ const props = defineProps<{
   /**
    * The rows answer the previous filter while the next answer is on the way
    * (24.10.2026): they stay where they are, faded and `aria-busy`, under a
-   * bar at the sheet's top edge. Stale-while-revalidate instead of clearing
+   * stripe. Stale-while-revalidate instead of clearing
    * to a loading state: the reader keeps place and scroll, and nothing moves
    * until the new rows replace the old. Both marks come in after 200 ms
-   * (`stale-fade`, `stale-bar`), so a fast answer does not flicker.
+   * (`stale-fade`, `LoadingStripe`), so a fast answer does not flicker. The
+   * stripe stands at the rows' top edge, under the column header, as while
+   * no rows stand yet (02.12.2026: until then it stood above the header).
    */
   stale?: boolean
   /**
@@ -139,13 +141,6 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
     <!-- With `sortable`, `aria-hidden` moves from the row to its plain
          labels: the sort buttons are the one part a screen reader must
          reach (`SortHeader`). Sticky inside its own sheet (`ColumnHeader`). -->
-    <!-- The refresh bar: its own sticky line of no height rather than part
-         of the column header, which is hidden below `md` — on a phone,
-         scrolled down, the bar is the one sign that the rows are being
-         replaced. Drawn over the header's top edge, it takes no space. -->
-    <div class="sticky top-0 z-20 h-0" aria-hidden="true">
-      <div class="stale-bar" :data-stale="stale || undefined" />
-    </div>
     <ColumnHeader v-if="columns && (entries.length || $slots.state || state)" :sortable="!!sortable" class="gap-4 md:flex">
       <ColumnLabel :label="lead ?? 'Entwurf'" class="min-w-0 flex-1" />
       <ColumnLabel
@@ -183,7 +178,9 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
          state alike — „Keine Entwürfe gefunden" would be a claim about an
          answer that does not exist yet. The `state` slot is for a list
          that says something else there. -->
-    <ListBoxState :state="state ?? null" :loaded="loaded" :no-retry="noRetry" @retry="$emit('retry')">
+    <!-- `stale`: the stripe at the rows' top edge runs over the rows that
+         stand, the same stripe as while no rows stand yet (`LoadingStripe`). -->
+    <ListBoxState :state="state ?? null" :loaded="loaded" :no-retry="noRetry" :stale="stale" @retry="$emit('retry')">
       <slot v-if="$slots.state" name="state" />
       <!-- No rows: the list's own empty state, in the sheet's grammar (a
            name, the fact under it) instead of a card in the card. -->

@@ -48,4 +48,20 @@ describe('every list box loads through the one piece', () => {
       expect(src, file).toMatch(/<ListBoxState|:state="/)
     }
   })
+
+  it('moves only the stripe: no spinning circle in a list (02.12.2026)', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const file of [
+      'app/components/ui/ListBoxState.vue',
+      'app/components/entry/EntryList.vue',
+      'app/components/eu/EuFeedbackPanel.vue',
+      'app/components/eu/EuFeedbackBlock.vue',
+      'app/pages/entwuerfe/index.vue',
+    ]) {
+      const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+      expect(src, file).not.toMatch(/animate-spin|<LoadingState/)
+    }
+    const box = readFileSync(new URL('../app/components/ui/ListBoxState.vue', import.meta.url), 'utf8')
+    expect(box).toMatch(/<LoadingStripe :active="loading !== null \|\| stale"/)
+  })
 })

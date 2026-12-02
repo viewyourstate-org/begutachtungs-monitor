@@ -258,10 +258,7 @@ watch(() => props.moreRow?.kind ?? null, async (kind, before) => {
             <template v-else-if="moreRow.kind === 'reading'">
               <p class="text-sm text-ink-muted">{{ moreRow.sentence }}</p>
               <!-- In the button's place; focusable only to take the focus from it (`pressMore`). -->
-              <p ref="progressLine" tabindex="-1" class="flex items-center gap-2.5 text-sm text-ink-secondary">
-                <span class="size-4 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-accent" aria-hidden="true" />
-                <span>{{ moreRow.progress }}</span>
-              </p>
+              <p ref="progressLine" tabindex="-1" class="text-sm text-ink-secondary">{{ moreRow.progress }}</p>
             </template>
             <template v-else-if="moreRow.kind === 'failed'">
               <GapNote :text="moreRow.gap" class="text-sm text-ink-secondary" />
@@ -280,10 +277,7 @@ watch(() => props.moreRow?.kind ?? null, async (kind, before) => {
               <GapNote :text="DE.restUnread(reading.read)" class="text-sm text-ink-secondary" />
               <UButton color="primary" @click="$emit('retry')">{{ DE.retry }}</UButton>
             </template>
-            <p v-else class="flex items-center gap-2.5 text-sm text-ink-secondary">
-              <span class="size-4 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-accent" aria-hidden="true" />
-              <span>{{ DE.partialLoading }}</span>
-            </p>
+            <p v-else class="text-sm text-ink-secondary">{{ DE.partialLoading }}</p>
           </div>
           <div v-if="showChip || showSort || showSearch" class="flex flex-wrap items-center gap-3">
             <ToggleChip
@@ -325,6 +319,8 @@ watch(() => props.moreRow?.kind ?? null, async (kind, before) => {
              or the chip narrows the list, or where none is named; else for
              a screen reader alone. Mounted anew per reading, so a further
              step's new count is not said a second time. -->
+        <!-- More rows on their way, the rest of a partial reading or a further step: the one sign of a list (`LoadingStripe`), at the rows' top edge; the words stand in the head. -->
+        <LoadingStripe :active="(partial !== null && !partial.restFailed) || moreRow?.kind === 'reading'" />
         <p v-if="!isPartial" :key="reading.read" :class="setLineVisible ? 'px-4 pt-3 text-sm text-ink-muted' : 'sr-only'" aria-live="polite">{{ setLine }}</p>
 
         <!-- The citizens: one row per country, counted. -->

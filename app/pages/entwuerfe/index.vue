@@ -1106,7 +1106,10 @@ const statementsSortNote = computed(() => {
         <code>Klima*</code> findet auch zusammengesetzte.<template v-if="landsApply"> In den Dokumenten der Länder sucht der Monitor nicht, nur in ihren Titeln.</template>
       </p>
 
-      <LoadingState v-if="fullTextPending" label="Im Volltext wird gesucht …" />
+      <!-- While RIS searches: the list's own loading state, the words under
+           the stripe where the hits will be (`ListBoxState`, 02.12.2026; a
+           centred spinner until then, the one list that loaded otherwise). -->
+      <EntryList v-if="fullTextPending" :entries="[]" :state="{ loading: 'Im Volltext wird gesucht …' }" loaded="Die Suche im Volltext ist abgeschlossen." class="mt-3" />
       <!-- AN ERROR IS NOT AN ANSWER: „kommt
            nicht vor" would be this product's most expensive lie. -->
       <GapNote v-else-if="fullTextError" kind="unavailable" text="die Volltextsuche im RIS. Die Liste oben ist davon nicht betroffen." class="mt-3 text-sm text-ink-secondary" />

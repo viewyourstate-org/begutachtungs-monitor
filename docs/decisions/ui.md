@@ -328,6 +328,17 @@ the reasoning in full stands in that component's header comment.
   disabled; a count line waits. No fake rows and no grey bars: decoration
   that carries no information. One piece for every list; a detail page
   gated as a whole has no frame to show and keeps `FetchGate`.
+  **One sign for „on its way": the stripe** (maintainer, 02.12.2026,
+  `LoadingStripe`). A 2 px segment slides along the top of the rows' place,
+  whether no rows stand yet (under it the loading line, in words), rows
+  that answer the previous filter are being replaced (faded, `stale`), or
+  more rows are being read into a list that stands (the EU feedback list).
+  No spinning circle in a list: until then the circle stood beside the
+  loading line and the stripe over stale rows, two signs for one thing.
+  The stripe alone never carries an empty box, which without words reads
+  as an empty list. A late half of `/entwuerfe` or the homepage is said in
+  words beside the rows that stand and takes no stripe: those rows are no
+  previous answer.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
   rows stands only what is true of the list right now and differs from what
   its controls claim, one sentence each: a source that failed, a filter that

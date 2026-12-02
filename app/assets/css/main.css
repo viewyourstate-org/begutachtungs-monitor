@@ -747,8 +747,9 @@
 }
 
 /*
- * Its bar: 2 px along the sheet's top edge, a segment sliding across while
- * the answer is on the way. Ink, not blue — blue says „you can do something
+ * The stripe, a list's one sign that something is on its way
+ * (`LoadingStripe`, 02.12.2026): 2 px along the top of the rows' place, a
+ * segment sliding across while the answer is on the way. Ink, not blue — blue says „you can do something
  * here", and there is nothing to do but wait. Under reduced motion it stands
  * still at full width.
  */
