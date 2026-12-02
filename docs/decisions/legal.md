@@ -185,7 +185,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
   words, and an entry written on a missing page keeps none; whoever reads
   it names the draft in the rewrite where the concern needs it. The
   rewrite bench does not go through this rule and has no attack in these
-  two fields.
+  two fields. `/datenschutz#feedback` says since the same day
+  (maintainer) what stands in the public source beside a rewrite: „der
+  Monat, die Adresse der Seite und, bei einem Hinweis über „Fehler
+  melden“, worauf er sich bezieht". Until then it named the rewrite alone,
+  as if nothing else were published. The sentence does not spell out that
+  an address the site cannot check is left out: it names the most that
+  stands there.
 - **A visitor's address leaves the rate limiters' memory within minutes,
   on a timer** (02.12.2026; `server/utils/http/limiters.ts`). A limiter
   was swept only by a request that reached it, and the feedback limiter is
@@ -197,7 +203,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   minute: four minutes at the longest, for whoever sent feedback, two to
   three for the others. `tests/rateLimit.test.ts` fails on a rule or an
   interval that stretches it, and proves the forgetting without a second
-  request, which the test before it needed.
+  request, which the test before it needed. The page says „höchstens
+  wenige Minuten" since the same day (maintainer): „meist" stood for the
+  exceptions the timer ended. No figure, which would tie the sentence to
+  a setting.
 - **The local model proposes; the reader's eyes are the gate** (01.12.2026;
   the figures 02.12.2026, „Measured figures"). In the bench the model in
   use carried no planted name, contact or role into a rewrite. The figure

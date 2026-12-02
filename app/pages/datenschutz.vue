@@ -18,9 +18,11 @@
  *     with a count and a time. A key goes at the first sweep after its budget
  *     has refilled, and since 02.12.2026 a timer sweeps every minute
  *     (server/utils/http/limiters.ts): four minutes at the longest, for
- *     whoever sent feedback, two to three otherwise. Until then the sweep
- *     waited for a request, which is why the sentence says „meist“. A longer
- *     budget or interval makes it untrue (tests/rateLimit.test.ts);
+ *     whoever sent feedback, two to three otherwise. So the sentence says
+ *     „höchstens wenige Minuten“ since that day (maintainer); „meist“ stood
+ *     there while the sweep waited for a request. No figure: it would tie
+ *     the page to a setting. A longer budget or interval makes the sentence
+ *     untrue (tests/rateLimit.test.ts);
  *   - no third parties at runtime: the fonts live in public/fonts, no CDN,
  *     no analytics service;
  *   - page views counted as daily sums and nothing else (30.10.2026):
@@ -38,7 +40,12 @@
  *     shared/utils/siteFeedback.ts and server/utils/siteFeedback/; the days
  *     on the server are printed from `SITE_FEEDBACK_KEEP_DAYS`, so the
  *     figure cannot drift from what the app deletes; the one reading, the
- *     local model and the deletion of the original, scripts/feedback/; the
+ *     local model and the deletion of the original, scripts/feedback/; what
+ *     stands in the public file beside a rewrite (02.12.2026, maintainer):
+ *     the month, the page and the claim, `SiteFeedbackEntry` in
+ *     shared/utils/siteFeedbackData.ts, the last two only where they are
+ *     the site's own (`publishedParts`, scripts/feedback/entriesFile.ts), so
+ *     an entry can stand there without them; the
  *     round at the end of each month, .claude/skills/feedback-round. The
  *     section names the AI service because the rewrites go to it, and the
  *     bullet under „Was nicht passiert" carries the exception for the same
@@ -102,7 +109,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Adresse und die vom Browser mitgeschickten Angaben. Die
         angefragte Adresse und die Angaben des Browsers werden nur für die
         Dauer der Anfrage verarbeitet. Die IP-Adresse bleibt danach noch kurz
-        im Arbeitsspeicher, meist wenige Minuten, damit der Server zu viele
+        im Arbeitsspeicher, höchstens wenige Minuten, damit der Server zu viele
         Anfragen von einer Adresse begrenzen kann. Diese Daten werden
         <strong class="font-semibold text-ink">nicht protokolliert</strong>:
         Der Webserver führt kein Zugriffsprotokoll. Es entsteht also keine
@@ -248,7 +255,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         und entscheidet, ob sie übernommen wird. Der ursprüngliche Text wird
         danach gelöscht und nirgends sonst gespeichert.
         Die Neufassung liegt im öffentlichen
-        Quellcode des Monitors und ist damit veröffentlicht. Am Ende jedes
+        Quellcode des Monitors und ist damit veröffentlicht. Mit ihr stehen
+        dort der Monat, die Adresse der Seite und, bei einem Hinweis über
+        „{{ REPORT_LABEL_DE }}“, worauf er sich bezieht. Am Ende jedes
         Monats ordnet ein KI-Dienst (Anthropic, USA) die Neufassungen zu
         Anliegen und entwirft, was aus ihnen geworden ist; das erscheint auf
         der Seite
