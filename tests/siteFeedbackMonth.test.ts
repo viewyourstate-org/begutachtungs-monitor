@@ -309,6 +309,28 @@ describe('the reading', () => {
     await runMonth(run.deps)
     expect(run.out).toContain(MONTH_TEXT.notCommitted(ENTRIES_PATH))
   })
+
+  it('still offers the commit after a failed reading, but announces no round and ends non-zero', async () => {
+    const failing: [string, () => Promise<number>][] = [
+      ['exit 1', async () => 1],
+      ['throws', async () => { throw new Error('ssh endete mit 255') }],
+    ]
+    for (const [, reader] of failing) {
+      const run = setup({ entries: formatEntriesFile(READ), answers: ['j'] })
+      run.deps.runReader = reader
+      expect(await runMonth(run.deps)).not.toBe(0)
+      expect(run.git.filter((a) => a[0] === 'commit')).toHaveLength(1)
+      expect(run.out).not.toContain(MONTH_TEXT.next)
+      expect(run.out.at(-1)).toBe(MONTH_TEXT.readerBroke)
+    }
+  })
+
+  it('announces the round after a reading that ran through', async () => {
+    const run = setup({ entries: formatEntriesFile(READ), answers: ['j'] })
+    expect(await runMonth(run.deps)).toBe(0)
+    expect(run.out.at(-1)).toBe(MONTH_TEXT.next)
+    expect(run.out).not.toContain(MONTH_TEXT.readerBroke)
+  })
 })
 
 describe('the commit', () => {

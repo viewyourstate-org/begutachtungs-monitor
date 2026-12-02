@@ -43,6 +43,7 @@ export const MONTH_TEXT = {
   notCommitted: (path: string) => `Nicht committet. ACHTUNG: Die Originale sind gelöscht. Die Umformulierungen stehen nur in ${path}, bis sie committet sind.`,
   commitFailed: (why: string, path: string) => `ACHTUNG: Der Commit ging nicht (${why}). Die Originale sind gelöscht, die Umformulierungen stehen nur in ${path}. Bitte von Hand committen.`,
   noReason: 'ohne Meldung',
+  readerBroke: 'Das Lesen endete mit einem Fehler. Am Server können noch Einträge warten. Die Auswertung des Monats kommt erst nach einem Lesen, das ganz durchgelaufen ist.',
   next: 'Als Nächstes: die Auswertung des Monats (.claude/skills/feedback-round). Gepusht wird erst danach.',
 } as const
 
@@ -274,18 +275,26 @@ export async function runMonth(deps: MonthDeps): Promise<number> {
 
   const server = o.noModel ? null : await startModelServer(deps)
   let code: number
+  let readerBroke: boolean
   try {
     try {
-      await deps.runReader(readerArgs(o))
+      readerBroke = (await deps.runReader(readerArgs(o))) !== 0
     } catch (err) {
+      readerBroke = true
       ui.print(MONTH_TEXT.readerFailed(err instanceof Error ? err.message : String(err)))
     }
+    // Also after a broken reading: each original is deleted as it is decided,
+    // so the rewrites of a reading that stopped half-way still need the commit.
     code = await commitEntries(deps, today, branch, Boolean(o.dir))
   } finally {
     if (server) {
       server.stop()
       ui.print(MONTH_TEXT.serverStopped)
     }
+  }
+  if (readerBroke) {
+    ui.print(MONTH_TEXT.readerBroke)
+    return code !== 0 ? code : 1
   }
   ui.print(MONTH_TEXT.next)
   return code

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addExpired, applyDecision, formatEntriesFile, monthOf, nextId, parseEntriesFile, publishedParts, writeEntriesFile } from '../scripts/feedback/entriesFile'
-import { checkedHost, checkedName, localInbox, remoteCommand, shellQuote, sshArgs, type Inbox } from '../scripts/feedback/inbox'
+import { checkedHost, checkedName, controlPathIn, localInbox, remoteCommand, shellQuote, SOCKET_PATH_MAX, SSH_SOCKET_SUFFIX, sshArgs, type Inbox } from '../scripts/feedback/inbox'
 import { AFTER_ENTRY, checkRewrite, cleanAnswer, entryMessage, modelAnswers, nameCandidates, requestRewrite } from '../scripts/feedback/rewrite'
 import { CLEAR, refusal, runSession, terminalSafe, TEXT, type Ui } from '../scripts/feedback/session'
 import type { StoredSiteFeedback } from '../shared/utils/siteFeedback'
@@ -177,6 +177,22 @@ describe('remote commands', () => {
     const args = sshArgs('/tmp/cm/%C', 'srv', 'ls')
     expect(args.slice(-2)).toEqual(['srv', 'ls'])
     expect(args).toContain('ControlMaster=auto')
+  })
+
+  it('keeps the control path short enough for a Unix socket with ssh’s suffix', () => {
+    const path = controlPathIn('/tmp/bm-fb-AbCdEf')
+    expect(path).toBe('/tmp/bm-fb-AbCdEf/s')
+    expect(path.length + SSH_SOCKET_SUFFIX).toBeLessThanOrEqual(SOCKET_PATH_MAX)
+  })
+
+  it('shows why macOS’s temporary folder with `%C` failed, and throws where even `s` does not fit', () => {
+    const macDir = '/var/folders/ab/0123456789abcdefghijklmnopqrst/T/bm-fb-AbCdEf'
+    const failed = join(macDir, 'f'.repeat(40))
+    expect(failed.length + SSH_SOCKET_SUFFIX).toBe(119)
+    expect(failed.length + SSH_SOCKET_SUFFIX).toBeGreaterThan(SOCKET_PATH_MAX)
+    const tooLong = '/' + 'd'.repeat(SOCKET_PATH_MAX - SSH_SOCKET_SUFFIX - 2)
+    expect(() => controlPathIn(tooLong)).toThrow(/1 Byte zu lang/)
+    expect(() => controlPathIn(tooLong.slice(0, -1))).not.toThrow()
   })
 })
 

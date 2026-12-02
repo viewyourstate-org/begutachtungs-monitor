@@ -22,7 +22,6 @@
  */
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   SITE_FEEDBACK_DIR,
@@ -167,6 +166,35 @@ export function sshArgs(controlPath: string, host: string, command: string): str
   return ['-o', 'ControlMaster=auto', '-o', `ControlPath=${controlPath}`, '-o', 'ControlPersist=300', checkedHost(host), command]
 }
 
+/**
+ * The bytes a Unix socket's path may use: `sun_path` holds 104 on macOS
+ * (108 on Linux), one of them the closing NUL.
+ */
+export const SOCKET_PATH_MAX = 103
+
+/**
+ * What ssh appends to the control path while it sets up the listener: a dot
+ * and 16 random characters, before it renames the socket into place.
+ */
+export const SSH_SOCKET_SUFFIX = 17
+
+/**
+ * The control path inside `socketDir`. The directory is unique to the run,
+ * so the socket's name is the one letter `s`. The first run against the real
+ * server (02.12.2026) failed with `tmpdir()` and `%C`: 62 characters of
+ * `/var/folders/…/T/bm-fb-XXXXXX/`, 40 of `%C` and 17 of ssh's suffix make
+ * 119, more than the 103 a socket's path may hold. Throws where even `s`
+ * does not fit, before ssh is asked.
+ */
+export function controlPathIn(socketDir: string): string {
+  const path = join(socketDir, 's')
+  const over = Buffer.byteLength(path) + SSH_SOCKET_SUFFIX - SOCKET_PATH_MAX
+  if (over > 0) {
+    throw new Error(`Der Pfad für die ssh-Verbindung ist ${over} Byte zu lang für einen Unix-Socket (höchstens ${SOCKET_PATH_MAX} Byte samt ${SSH_SOCKET_SUFFIX} Byte, die ssh anhängt): ${path}`)
+  }
+  return path
+}
+
 function run(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
     // stdin is not handed over: ssh must not read the keys meant for the tool.
@@ -185,10 +213,12 @@ function run(args: string[]): Promise<string> {
 export function remoteInbox(host: string, stateDir: string = REMOTE_STATE_DIR): Inbox {
   checkedHost(host)
   remoteCommand(stateDir, { kind: 'list' })
-  // The socket only, never content. `%C` keeps the path short enough for
-  // the 104-byte limit of a Unix socket on macOS.
-  const socketDir = mkdtempSync(join(tmpdir(), 'bm-fb-'))
-  const controlPath = join(socketDir, '%C')
+  // The socket only, never content. Under `/tmp`, not `tmpdir()`: macOS's
+  // `/var/folders/…/T/` is too long for a socket (see `controlPathIn`).
+  // `/tmp` is world-writable, but `mkdtemp` makes the directory with mode
+  // 0700, so only this user reaches the socket in it.
+  const socketDir = mkdtempSync('/tmp/bm-fb-')
+  const controlPath = controlPathIn(socketDir)
   const call = (op: RemoteOp) => run(sshArgs(controlPath, host, remoteCommand(stateDir, op)))
   return {
     where: `${host}:${stateDir}/${SITE_FEEDBACK_DIR}/${SITE_FEEDBACK_INBOX}`,
