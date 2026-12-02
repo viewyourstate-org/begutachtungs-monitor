@@ -239,7 +239,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         schlägt ein Sprachmodell auf dem Rechner dieser Person eine
         Neufassung in eigenen Worten vor, die keine Namen, keine
         Kontaktdaten und nichts enthalten soll, woran man eine Person
-        erkennt. Die Person prüft jede Neufassung am ursprünglichen Text
+        erkennt. Das Sprachmodell läuft nur auf diesem Rechner; der
+        ursprüngliche Text wird an keinen Dienst gesendet, auch an keinen
+        KI-Dienst. Die Person prüft jede Neufassung am ursprünglichen Text
         und entscheidet, ob sie übernommen wird. Der ursprüngliche Text wird
         danach gelöscht und nirgends sonst gespeichert.
         Die Neufassung liegt im öffentlichen

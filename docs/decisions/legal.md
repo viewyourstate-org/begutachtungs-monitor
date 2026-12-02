@@ -232,7 +232,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   the day a rewrite misses something. `/ueber`'s line on `/datenschutz`
   says „keine eingebundenen Drittanbieter" since 01.12.2026 (maintainer):
   the bare „keine Drittanbieter" stood against the service named here,
-  and nothing is embedded in a page either way.
+  and nothing is embedded in a page either way. Since 02.12.2026
+  (maintainer) `/datenschutz#feedback` says in a sentence of its own that
+  the model runs only on the reader's machine and that the original is
+  sent to no service, „auch an keinen KI-Dienst". „Auf dem Rechner
+  dieser Person" said where the model runs and left the reader to
+  conclude the rest, three sentences before a hosted service is named.
 - **The AI service is named as a precaution, and the round runs without a
   processor contract** (01.12.2026, maintainer). A person checks every
   rewrite against the original before it is kept, and a rewrite is
