@@ -19,8 +19,9 @@ read once and published only as a rewrite" and the entry after it.
 
 ## 0. What a session never does
 
-- **Never read the inbox.** No `pnpm feedback:read` against the server, no
-  `ssh` or `rsync` into `site-feedback/`, no request to paste an entry. The
+- **Never read the inbox.** No `pnpm feedback:month` or `pnpm feedback:read`
+  against the server, no `ssh` or `rsync` into `site-feedback/`, no request
+  to paste an entry. The
   originals would go to the AI provider and into this session's transcript,
   and `/datenschutz` says they are stored nowhere but the server. The tool
   refuses under `CLAUDECODE` for the same reason; do not work around it.
@@ -31,13 +32,14 @@ read once and published only as a rewrite" and the entry after it.
   maintainer reads them first:
 
   ```sh
-  pnpm feedback:read -- --host <ssh target>
+  pnpm feedback:month -- --host <ssh target>
   ```
 
-  in a plain terminal, then reads the diff of the entries file and commits
-  it on the round's branch, without pushing it: the round reads the new
-  rewrites before they are published (section 1). The round starts after
-  that.
+  in a plain terminal. The command opens the round's branch
+  (`feedback-<month>`), runs the reading tool, shows the diff of the
+  entries file and commits it there, without pushing it: the round reads
+  the new rewrites before they are published (section 1). The round
+  starts after that.
 
 ## 1. Before
 

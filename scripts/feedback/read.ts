@@ -11,7 +11,8 @@
  * here. `--model <name>` picks the local model (Ollama on 127.0.0.1),
  * `--no-model` has every rewrite written by hand, `--data` names the entries
  * file (default `shared/data/site-feedback-entries.json` below the current
- * directory).
+ * directory). For the monthly run, `pnpm feedback:month` wraps this tool:
+ * branch, model server, reading, local commit (`month.ts`).
  *
  * WHY IT REFUSES TO RUN AGAINST THE SERVER IN AN AI SESSION OR A PIPE. The
  * originals may exist on this screen only. In an AI coding session (the
