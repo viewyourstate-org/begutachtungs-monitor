@@ -168,6 +168,14 @@ the reasoning in full stands in that component's header comment.
   `link-inline`, `link-quiet`, `link-muted` in `main.css`). Hover never
   removes an underline. What has an edge (a row, a chip, a control) answers
   with the hover ground instead.
+- **A chapter head whose section has an id carries a `#` link to it**
+  (maintainer, 02.12.2026; `SectionHeading`). At the heading's size and
+  serif, muted ink; where the device can hover it shows only on hover of
+  the heading and on keyboard focus, on a touch screen always. Visible at
+  rest it was too dominant beside every chapter head, at body size an
+  afterthought, and a lighter grey would break the 7:1 text contrast. A
+  plain link, no copy button. It stands beside the h2, not inside it, so
+  the section's name stays the heading's text.
 - **A link in metadata wears the line's muted ink** (03.10.2026,
   `link-muted`): captions and credit lines under a box, the footer. Blue
   `link-inline` and `link-quiet` stay for content.

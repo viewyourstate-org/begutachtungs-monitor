@@ -375,7 +375,7 @@ const doorHref = computed(() => {
            reason: a reader who opens a draft wants the diff, and nobody comes
            for the PDFs. Until then the Erläuterungen led here. -->
         <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-          <h2 id="entwurf-heading" class="section-heading">Der Entwurf</h2>
+          <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
           <div class="mt-4 space-y-8">
             <!-- What kind of record this is, where it is no Verordnung
                (`RIS_KIND_HINT`). It stood in the state card under the
@@ -485,7 +485,7 @@ const doorHref = computed(() => {
            Stellungnahmen are not published — where the draft page has its
            list. -->
         <section id="begutachtung" class="page-section scroll-mt-6" aria-labelledby="begutachtung-heading">
-          <h2 id="begutachtung-heading" class="section-heading">Die Begutachtung</h2>
+          <SectionHeading id="begutachtung-heading" anchor="begutachtung">Die Begutachtung</SectionHeading>
           <div class="mt-4 space-y-8">
             <!-- In both states, as on the draft page: the action card counts
                down, the bar measures the window against the Regelfall. -->

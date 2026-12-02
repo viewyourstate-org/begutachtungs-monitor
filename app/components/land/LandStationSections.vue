@@ -107,7 +107,7 @@ const reportName = computed(() => {
     class="page-section scroll-mt-6"
     aria-labelledby="regierungsvorlage-heading"
   >
-    <h2 id="regierungsvorlage-heading" class="section-heading">Regierungsvorlage</h2>
+    <SectionHeading id="regierungsvorlage-heading" anchor="regierungsvorlage">Regierungsvorlage</SectionHeading>
     <div class="mt-4">
       <FactList :facts="rvFacts">
         <template #value-vorlage>
@@ -139,7 +139,7 @@ const reportName = computed(() => {
     class="page-section scroll-mt-6"
     aria-labelledby="landtag-heading"
   >
-    <h2 id="landtag-heading" class="section-heading">Im Landtag</h2>
+    <SectionHeading id="landtag-heading" anchor="landtag">Im Landtag</SectionHeading>
     <div class="mt-4 space-y-8">
       <div v-if="landtagFacts.length">
         <FactList :facts="landtagFacts">
@@ -215,7 +215,7 @@ const reportName = computed(() => {
     class="page-section scroll-mt-6"
     aria-labelledby="lgbl-heading"
   >
-    <h2 id="lgbl-heading" class="section-heading">Im Landesgesetzblatt</h2>
+    <SectionHeading id="lgbl-heading" anchor="landesgesetzblatt">Im Landesgesetzblatt</SectionHeading>
     <div class="mt-4">
       <FactList :facts="lgblFacts">
         <template #value-kundmachung>

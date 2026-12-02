@@ -43,7 +43,7 @@ defineProps<{
     :class="first ? 'mt-10' : 'page-section'"
   >
     <div v-if="formerId" :id="formerId" class="scroll-mt-6" />
-    <h2 :id="`${id}-heading`" class="section-heading">{{ heading }}</h2>
+    <SectionHeading :id="`${id}-heading`" :anchor="id">{{ heading }}</SectionHeading>
     <slot />
   </section>
 </template>

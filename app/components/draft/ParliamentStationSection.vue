@@ -127,7 +127,7 @@ const documents = computed(() =>
     class="page-section scroll-mt-6"
     aria-labelledby="parlament-heading"
   >
-    <h2 id="parlament-heading" class="section-heading">Im Parlament</h2>
+    <SectionHeading id="parlament-heading" anchor="parlament">Im Parlament</SectionHeading>
     <div class="mt-4 space-y-8">
       <!-- The station frame (a card from 01.10.2026, the frame since
            03.10.2026): the outcome, who carried it, and the record. The vote stood under the comparison until then, cut

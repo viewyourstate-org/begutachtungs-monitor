@@ -95,7 +95,7 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
     class="page-section scroll-mt-6"
     aria-labelledby="bgbl-heading"
   >
-    <h2 id="bgbl-heading" class="section-heading">Im Bundesgesetzblatt</h2>
+    <SectionHeading id="bgbl-heading" anchor="bundesgesetzblatt">Im Bundesgesetzblatt</SectionHeading>
     <div class="mt-4 space-y-8">
       <div>
         <FactList :facts="facts">

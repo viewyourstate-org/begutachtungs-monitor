@@ -95,7 +95,7 @@ const sources = computed(() =>
     class="page-section scroll-mt-6"
     aria-labelledby="rv-heading"
   >
-    <h2 id="rv-heading" class="section-heading">Die Regierungsvorlage</h2>
+    <SectionHeading id="rv-heading" anchor="regierungsvorlage">Die Regierungsvorlage</SectionHeading>
     <div class="mt-4 space-y-8">
       <!-- The station frame (a card from 01.10.2026, the frame since
            03.10.2026), in both outcomes — the win and the non-win get

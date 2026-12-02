@@ -47,7 +47,7 @@ const credits = computed(() => fassungSources(props.fassung))
     class="page-section scroll-mt-6"
     aria-labelledby="bgbl-heading"
   >
-    <h2 id="bgbl-heading" class="section-heading">Im Bundesgesetzblatt</h2>
+    <SectionHeading id="bgbl-heading" anchor="bundesgesetzblatt">Im Bundesgesetzblatt</SectionHeading>
     <div class="mt-4">
       <FactList :facts="facts">
         <template #value-kundmachung>

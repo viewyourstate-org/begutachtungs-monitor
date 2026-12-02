@@ -341,7 +341,7 @@ useSeoMeta({
                Nationalrat" stood here on every kind — two sections the rail
                does not have. `#entwurf` stays the Vorlage's anchor. -->
           <section v-if="kindCopy.section" id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-            <h2 id="entwurf-heading" class="section-heading">{{ kindCopy.section }}</h2>
+            <SectionHeading id="entwurf-heading" anchor="entwurf">{{ kindCopy.section }}</SectionHeading>
             <div class="mt-4 space-y-8">
               <ItemOwnBlocks
                 :item="data"

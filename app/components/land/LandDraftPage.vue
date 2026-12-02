@@ -279,7 +279,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         </DraftDoorCard>
 
         <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-          <h2 id="entwurf-heading" class="section-heading">Der Entwurf</h2>
+          <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
           <div class="mt-4 space-y-8">
             <!-- The Land's own summary, where it writes one (OÖ). Its words,
                  point by point, as the Landtag's page lists them. -->
@@ -322,7 +322,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         </section>
 
         <section id="begutachtung" class="page-section scroll-mt-6" aria-labelledby="begutachtung-heading">
-          <h2 id="begutachtung-heading" class="section-heading">Die Begutachtung</h2>
+          <SectionHeading id="begutachtung-heading" anchor="begutachtung">Die Begutachtung</SectionHeading>
           <div class="mt-4 space-y-8">
             <FactList v-if="fristFacts.length" :facts="fristFacts" />
             <!-- A Frist the monitor reckoned from the Land's cover letter

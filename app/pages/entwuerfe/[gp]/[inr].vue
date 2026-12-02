@@ -549,7 +549,7 @@ const ministryLinks = computed(() => {
              its own until the bar became five stations — it is not a step of
              the procedure, it is what this draft would do to the law. -->
           <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-            <h2 id="entwurf-heading" class="section-heading">Der Entwurf</h2>
+            <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
             <div class="mt-4 space-y-8">
 
               <!-- FIRST what the draft changes, then why, then the law in force,
@@ -633,7 +633,7 @@ const ministryLinks = computed(() => {
              of it has its own section now — an outcome is a station, not a
              sub-heading of the stage before it. -->
           <section id="begutachtung" class="page-section scroll-mt-6" aria-labelledby="begutachtung-heading">
-            <h2 id="begutachtung-heading" class="section-heading">Die Begutachtung</h2>
+            <SectionHeading id="begutachtung-heading" anchor="begutachtung">Die Begutachtung</SectionHeading>
             <div class="mt-4 space-y-8">
               <!-- Before the Stellungnahmen: how long the window was is the
                  condition under which every one of them was written. The

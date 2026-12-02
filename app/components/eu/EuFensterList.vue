@@ -88,7 +88,7 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
 
 <template>
   <section id="eu-fenster" aria-labelledby="eu-fenster-heading" class="page-section scroll-mt-6">
-    <h2 id="eu-fenster-heading" class="section-heading">{{ DE.heading }}</h2>
+    <SectionHeading id="eu-fenster-heading" anchor="eu-fenster">{{ DE.heading }}</SectionHeading>
     <p class="mt-2 text-ink-secondary">
       {{ DE.lede }}
     </p>

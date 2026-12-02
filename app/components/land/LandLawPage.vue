@@ -180,7 +180,7 @@ useSeoMeta({
           </ProcedureCard>
 
           <section id="gesetz" class="page-section scroll-mt-6" aria-labelledby="gesetz-heading">
-            <h2 id="gesetz-heading" class="section-heading">Das Gesetz</h2>
+            <SectionHeading id="gesetz-heading" anchor="gesetz">Das Gesetz</SectionHeading>
             <div class="mt-4 space-y-8">
               <!-- What it changes: the Artikel of a package name each law;
                    a law without Artikel names its law in the title — no
@@ -228,7 +228,7 @@ useSeoMeta({
           </section>
 
           <section id="landtag" class="page-section scroll-mt-6" aria-labelledby="landtag-heading">
-            <h2 id="landtag-heading" class="section-heading">Im Landtag</h2>
+            <SectionHeading id="landtag-heading" anchor="landtag">Im Landtag</SectionHeading>
             <div class="mt-4 space-y-8">
               <div>
                 <FactList :facts="landtagFacts">
@@ -289,7 +289,7 @@ useSeoMeta({
           </section>
 
           <section id="landesgesetzblatt" class="page-section scroll-mt-6" aria-labelledby="lgbl-heading">
-            <h2 id="lgbl-heading" class="section-heading">Im Landesgesetzblatt</h2>
+            <SectionHeading id="lgbl-heading" anchor="landesgesetzblatt">Im Landesgesetzblatt</SectionHeading>
             <div class="mt-4">
               <FactList :facts="lgblFacts">
                 <template #value-kundmachung>

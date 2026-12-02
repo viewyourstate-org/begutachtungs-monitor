@@ -163,7 +163,7 @@ useSeoMeta({
             class="page-section scroll-mt-6"
             :aria-labelledby="`${section.anchor}-heading`"
           >
-            <h2 :id="`${section.anchor}-heading`" class="section-heading">{{ section.heading }}</h2>
+            <SectionHeading :id="`${section.anchor}-heading`" :anchor="section.anchor">{{ section.heading }}</SectionHeading>
             <div class="mt-4 space-y-8">
               <div v-if="section.rows.length || section.note">
                 <FactList v-if="section.rows.length" :facts="factsOf(section)">
@@ -223,7 +223,7 @@ useSeoMeta({
           </section>
 
           <section id="nicht-gezeigt" class="page-section scroll-mt-6" aria-labelledby="nicht-gezeigt-heading">
-            <h2 id="nicht-gezeigt-heading" class="section-heading">{{ view.notShownHeading }}</h2>
+            <SectionHeading id="nicht-gezeigt-heading" anchor="nicht-gezeigt">{{ view.notShownHeading }}</SectionHeading>
             <ul role="list" class="mt-4 list-disc space-y-3 pl-5 text-ink-secondary">
               <li v-for="(item, i) in view.notShown" :key="i">
                 <template v-if="item.lead"><span class="font-medium text-ink">{{ item.lead }}</span>{{ ' ' }}</template>

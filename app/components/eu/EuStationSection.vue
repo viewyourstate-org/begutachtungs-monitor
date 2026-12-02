@@ -38,7 +38,7 @@ defineProps<{
 
 <template>
   <section :id="section.elementId" :aria-labelledby="`${section.elementId}-heading`" class="page-section scroll-mt-6">
-    <h2 :id="`${section.elementId}-heading`" class="section-heading">{{ section.heading }}</h2>
+    <SectionHeading :id="`${section.elementId}-heading`" :anchor="section.elementId">{{ section.heading }}</SectionHeading>
     <div class="mt-4 space-y-8">
       <div>
         <FactList :facts="section.facts.map((f) => ({ key: f.key, title: f.title ?? undefined }))">
