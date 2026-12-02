@@ -4,7 +4,6 @@ import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PUBLISHER } from '~/utils/publisher'
-import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 usePageSeo({
   title: 'Über das Projekt',
@@ -16,14 +15,6 @@ const { webcalUrl, googleCalUrl, icsDisplayUrl } = useFeedUrls()
 const { siteUrl, siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
 const siteFeedback = isSiteFeedbackOn(siteFeedbackSwitch)
 const contact = useContact()
-const feedback = useSiteFeedback()
-
-/** Hydrated and where the layout provides the dialog, it opens; otherwise the link leads to `/feedback`. */
-function openFeedback(event: MouseEvent) {
-  if (!feedback?.enabled) return
-  event.preventDefault()
-  feedback.open()
-}
 </script>
 
 <template>
@@ -336,9 +327,7 @@ function openFeedback(event: MouseEvent) {
       <p v-if="siteFeedback">
         Eine Angabe stimmt nicht, ein Paragraph ist falsch zugeordnet, etwas
         fehlt oder ist schwer zu verstehen: Jeder solche Hinweis hilft: über
-        <NuxtLink v-slot="{ href }" :to="SITE_FEEDBACK_PATH" custom>
-          <a :href="href" class="link-inline" @click="openFeedback">„Feedback zum Monitor“</a>
-        </NuxtLink>
+        <SiteFeedbackLink />
         auf jeder Seite (ohne Absender, ohne Antwort),
         per E-Mail oder als
         <ExternalLink

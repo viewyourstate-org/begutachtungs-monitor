@@ -225,9 +225,10 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
          days are the constant the app deletes by. -->
     <ProseSection v-if="siteFeedback" id="feedback" heading="Feedback zum Monitor">
       <p>
-        Wer dem Monitor über „Feedback zum Monitor“ schreibt, übermittelt
-        den Text, die Adresse der Seite, von der aus geschrieben wurde, und
-        den Zeitpunkt. Wer das Feld über „{{ REPORT_LABEL_DE }}“ öffnet,
+        Wer dem Monitor über
+        <SiteFeedbackLink />
+        schreibt, übermittelt den Text, die Adresse der Seite, von der aus
+        geschrieben wurde, und den Zeitpunkt. Wer das Feld über „{{ REPORT_LABEL_DE }}“ öffnet,
         übermittelt außerdem, worauf sich der Hinweis bezieht, etwa
         „Markierung“. Ein Name oder eine E-Mail-Adresse wird nicht
         abgefragt, die IP-Adresse wird nicht gespeichert.
