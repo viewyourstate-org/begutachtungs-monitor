@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import realEntries from '../shared/data/site-feedback-entries.json'
 import realGroups from '../shared/data/site-feedback-groups.json'
 import { todayIso } from '../shared/utils/format'
+import { isSectionClaim } from '../shared/utils/sectionClaims'
 import { SITE_FEEDBACK_KEEP_DAYS } from '../shared/utils/siteFeedback'
+import { isSitePage } from '../shared/utils/sitePages'
 import { SITE_FEEDBACK_STATUSES, type SiteFeedbackEntriesFile, type SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
 import {
   isDay,
@@ -33,6 +35,17 @@ describe('the real data files', () => {
   // the page reads, against the day it runs.
   it('have no problems today', () => {
     expect(siteFeedbackProblems(realEntries as SiteFeedbackEntriesFile, realGroups as SiteFeedbackGroupsFile, todayIso())).toEqual([])
+  })
+
+  /* 02.12.2026. A page and a claim are published as sent, so each must be
+   * the site's own: the reading tool keeps nothing else (`publishedParts`),
+   * and this holds an entry changed by hand to the same rule. If a page or a
+   * claim word has since left the site, take the field out of the entry. */
+  it('carry no page and no claim but the site\'s own', () => {
+    for (const e of (realEntries as SiteFeedbackEntriesFile).entries) {
+      if (e.page !== undefined) expect(isSitePage(e.page), `${e.id}: page ${e.page}`).toBe(true)
+      if (e.claim !== undefined) expect(isSectionClaim(e.claim), `${e.id}: claim ${e.claim}`).toBe(true)
+    }
   })
 })
 

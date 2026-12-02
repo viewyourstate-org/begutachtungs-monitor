@@ -331,7 +331,8 @@ export function siteFeedbackProblems(
     entryMonth.set(e.id, e.month)
     if (!isMonthId(e.month)) say(`${at}: month "${e.month}" is not a valid YYYY-MM`)
     else if (e.month > thisMonth) say(`${at}: month ${e.month} is later than today (${today})`)
-    if (!isPath(e.page)) say(`${at}: page "${e.page}" is not a plain path on this site (one leading /, no backslash, whitespace or control character)`)
+    // An entry may come without a page (02.12.2026, `SiteFeedbackEntry.page`).
+    if (e.page !== undefined && !isPath(e.page)) say(`${at}: page "${e.page}" is not a plain path on this site (one leading /, no backslash, whitespace or control character)`)
     if (!isText(e.text)) say(`${at}: text is empty`)
     if (e.claim !== undefined && !isText(e.claim)) say(`${at}: claim is present but empty`)
     keptByMonth.set(e.month, (keptByMonth.get(e.month) ?? 0) + 1)

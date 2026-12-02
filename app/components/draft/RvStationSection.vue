@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { gpNameDe } from '#shared/utils/gp'
+import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
 import { antragUrl } from '#shared/utils/antragPath'
@@ -70,10 +70,10 @@ const waitSlot = computed(() => `after-${props.view.facts.some((f) => f.key === 
  *    of the period got a Vorlage at all — left the site on 14.11.2026 by the
  *    maintainer's decision (kept in docs/research/wartezeit-bis-regierungsvorlage.md).
  *    The bar labels its own marks, and the credit still names the period. */
-const credit = computed<{ own: string; method: 'genannt' | null } | null>(() => {
+const credit = computed<{ own: OwnClaim; method: 'genannt' | null } | null>(() => {
   const v = props.view
   if (v.named) return { own: 'Abgleich der Titel', method: 'genannt' }
-  if (v.noRvBaseRate) return { own: `Vergleichswerte (${gpNameDe(v.noRvBaseRate.gp)})`, method: null }
+  if (v.noRvBaseRate) return { own: comparisonValuesClaimDe(v.noRvBaseRate.gp), method: null }
   // „Sagt die Regierungsvorlage, was sie übernommen hat?": the reading or the search is ours; how it
   // was done opens at the fact, the way on to `/zahlen#uebernommen`.
   if (v.takenUp?.own) return { own: v.takenUp.own, method: null }

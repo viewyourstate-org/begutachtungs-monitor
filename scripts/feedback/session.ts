@@ -13,9 +13,18 @@
  * The original text is held in memory and shown on the screen, nothing
  * else: it is not logged, not written, and the screen and its scrollback
  * are cleared after each entry.
+ *
+ * THE PAGE AND THE CLAIM ARE THE SENDER'S TOO (02.12.2026). An entry's page
+ * and its „Betrifft" stand above the original as the site's own facts only
+ * where they are (`publishedParts`): an address of a page, a claim a credit
+ * line can send. Anything else was typed into a request by hand, or comes
+ * from an address that cannot be checked (a missing page, a draft of
+ * Niederösterreich, whose numbers are words). It is shown inside the
+ * original, marked as not published, and neither the model nor the file
+ * gets it.
  */
 import { readFileSync } from 'node:fs'
-import { addExpired, applyDecision, parseEntriesFile, writeEntriesFile, type Decision } from './entriesFile'
+import { addExpired, applyDecision, parseEntriesFile, publishedParts, writeEntriesFile, type Decision } from './entriesFile'
 import type { Inbox } from './inbox'
 import { checkRewrite, isNoConcern, type RewriteInput, type RewriteWarning } from './rewrite'
 import { normaliseSiteFeedbackText } from '../../server/utils/siteFeedback/rules'
@@ -46,6 +55,11 @@ export const TEXT = {
   arrived: (at: string) => `Eingegangen: ${dayAndMonth(at)}`,
   page: 'Seite: ',
   claim: 'Betrifft: ',
+  // 02.12.2026: what the sender's request carried as page or claim and the
+  // site does not know as its own. „Nicht prüfbar", not „keine Seite": a
+  // draft of Niederösterreich is a page, and its address is still words.
+  unknownPage: 'Mitgeschickte Adresse, nicht als Seite dieser Website prüfbar (wird nicht veröffentlicht): ',
+  unknownClaim: 'Mitgeschicktes „Betrifft", keine Angabe dieser Website (wird nicht veröffentlicht): ',
   original: 'ORIGINAL (wird nach der Entscheidung gelöscht):',
   proposal: 'VORSCHLAG DES MODELLS (wird veröffentlicht, wenn behalten):',
   working: 'Das Modell formuliert um …',
@@ -264,21 +278,32 @@ export async function runSession(deps: SessionDeps): Promise<Summary> {
       continue
     }
 
+    // The page and the claim as far as they are the site's own; the rest is
+    // the sender's and is shown with the original (header).
+    const own = publishedParts(entry)
+    const unknown = [
+      ...(own.page ? [] : [`${TEXT.unknownPage}${entry.page}`]),
+      ...(entry.claim && !own.claim ? [`${TEXT.unknownClaim}${entry.claim}`] : []),
+    ]
+
     let proposal: string | null = null
     let modelError: string | null = null
     if (model) {
       ui.print(TEXT.working)
       try {
-        proposal = publishable(await deps.rewrite(entry))
+        proposal = publishable(await deps.rewrite({ text: entry.text, ...own }))
       } catch (err) {
         modelError = reason(err)
       }
     }
 
     ui.clear()
-    const block = [TEXT.heading(i + 1, names.length), TEXT.arrived(entry.at), `${TEXT.page}${entry.page}`]
-    if (entry.claim) block.push(`${TEXT.claim}${entry.claim}`)
-    block.push('', TEXT.original, entry.text, '', TEXT.proposal, proposal ?? TEXT.noProposal)
+    const block = [TEXT.heading(i + 1, names.length), TEXT.arrived(entry.at)]
+    if (own.page) block.push(`${TEXT.page}${own.page}`)
+    if (own.claim) block.push(`${TEXT.claim}${own.claim}`)
+    block.push('', TEXT.original)
+    if (unknown.length) block.push(...unknown, '')
+    block.push(entry.text, '', TEXT.proposal, proposal ?? TEXT.noProposal)
     if (modelError) block.push('', TEXT.modelFailed(modelError))
     const warnings = proposal !== null ? checkRewrite(entry.text, proposal) : []
     if (warnings.length) block.push('', TEXT.warningsHead, ...warnings.map((w) => `  ! ${TEXT.warning(w)}`))

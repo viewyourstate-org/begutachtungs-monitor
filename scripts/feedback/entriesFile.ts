@@ -9,11 +9,23 @@
  * and the tests hold it without a terminal. The one function with a side
  * effect, `writeEntriesFile`, writes then renames, so a crash between two
  * decisions leaves the previous file, never half of one.
+ *
+ * ONLY THE REWRITE IS A STRANGER'S TEXT IN THE FILE (02.12.2026). An entry
+ * also carries the page it was written on and, from „Fehler melden", what
+ * the section called ours. Both were copied into the file as sent, and a
+ * request written by hand can send any words there: a name and a phone
+ * number in the claim reached the published file with no rewrite and no
+ * warning. `publishedParts` therefore keeps each only where it is the
+ * site's own, an address of a page (`isSitePage`) and a claim a credit
+ * line can send (`isSectionClaim`). It is the one place that decides, and
+ * `session.ts` asks it too, for what it shows and what the model reads.
  */
 import { renameSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { isSectionClaim } from '../../shared/utils/sectionClaims'
 import type { SiteFeedbackEntriesFile, SiteFeedbackEntry, SiteFeedbackMonth } from '../../shared/utils/siteFeedbackData'
 import type { StoredSiteFeedback } from '../../shared/utils/siteFeedback'
+import { isSitePage } from '../../shared/utils/sitePages'
 
 const MONTH_RE = /^\d{4}-(?:0[1-9]|1[0-2])$/
 const ID_RE = /^f-(\d{4}-\d{2})-(\d{3,})$/
@@ -64,6 +76,24 @@ function count(months: SiteFeedbackMonth[], month: string, what: Count, n: numbe
   return [...months.filter((m) => m.month !== month), updated].sort((a, b) => a.month.localeCompare(b.month))
 }
 
+/** What of an entry is published beside its rewrite. */
+export interface PublishedParts {
+  page?: string
+  claim?: string
+}
+
+/**
+ * The entry's page and claim, each only where it is the site's own
+ * (header). What is left out here is never published; the reading tool
+ * shows it to the reader with the original and says so.
+ */
+export function publishedParts(entry: Pick<StoredSiteFeedback, 'page' | 'claim'>): PublishedParts {
+  return {
+    ...(isSitePage(entry.page) ? { page: entry.page } : {}),
+    ...(entry.claim && isSectionClaim(entry.claim) ? { claim: entry.claim } : {}),
+  }
+}
+
 export type Decision =
   | { kind: 'keep'; text: string }
   | { kind: 'drop' }
@@ -90,7 +120,7 @@ export function applyDecision(file: SiteFeedbackEntriesFile, entry: StoredSiteFe
   const text = decision.text.trim()
   if (!text) throw new Error('Leerer Text wird nicht behalten.')
   const id = nextId(file, month)
-  const kept: SiteFeedbackEntry = { id, month, page: entry.page, ...(entry.claim ? { claim: entry.claim } : {}), text }
+  const kept: SiteFeedbackEntry = { id, month, ...publishedParts(entry), text }
   return {
     file: { entries: [...file.entries, kept], months: count(file.months, month, 'kept', 1) },
     action: 'delete',

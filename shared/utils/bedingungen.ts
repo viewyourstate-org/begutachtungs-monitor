@@ -38,6 +38,7 @@ import { largestRemainder } from './genauigkeit'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH, VORLAGE_RULES_DE } from './rechtslage'
 import { vorlagePath } from './procedureRoot'
+import type { OwnClaim } from './sectionClaims'
 import { takenUpWordsDe } from './takenUpSearch'
 
 /** What the hand reading of condition 1 covered (`data/bedingungen-gp<n>-klassen.json`). */
@@ -1025,7 +1026,7 @@ export interface TakenUpView {
   /** The Erläuterungen, linked under the passages, or under the gap. */
   source: { label: string; url: string } | null
   /** What in the line is the monitor's, for the section's credit line: „Lesung" as on `/zahlen`, „Suche"; null for a gap. */
-  own: string | null
+  own: OwnClaim | null
 }
 
 export function takenUpView(t: TakenUp): TakenUpView {

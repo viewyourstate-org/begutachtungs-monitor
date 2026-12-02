@@ -6,6 +6,7 @@ paths:
   - "server/utils/annex/annexSource.ts"
   - "app/pages/{impressum,datenschutz,quellen,ueber,datenlage,zugriffe,feedback}.vue"
   - "shared/utils/siteFeedback*.ts"
+  - "shared/utils/{sitePages,sectionClaims}.ts"
   - "server/utils/http/{rateLimit,limiters}.ts"
   - "server/utils/siteFeedback/**"
   - "server/api/site-feedback.post.ts"
@@ -164,6 +165,27 @@ an entry holds, and the other areas: `docs/decisions.md`.
   it is public and cannot be taken back out of the history: the decision
   per entry is the only gate, and there is no „accept all". What the
   server deleted unread is counted, and the next round states the number.
+- **An entry's page and claim are published only where they are the
+  site's own** (02.12.2026; `publishedParts` in
+  `scripts/feedback/entriesFile.ts`, `shared/utils/sitePages.ts`,
+  `shared/utils/sectionClaims.ts`). Both were copied into the published
+  file as sent. The endpoint cannot know where a reader was, so it takes
+  any 120 characters as a claim and any path without whitespace as a
+  page: an entry made up for the test, with a name, a street, a mail
+  address and a phone number in those two fields, came out of the reading
+  tool with all of it in the file, no rewrite and no warning. Now a page
+  is kept only if its shape is an address of the site, every changing
+  part a number or an identifier in a fixed format, and a claim only if a
+  credit line can send it: a closed set, and `SectionCredits` is typed to
+  it, so a section cannot name a word the set does not hold. What is not
+  kept stands inside the original on the reader's screen, marked as not
+  published, and is not handed to the model either: there it would stand
+  outside the markers, as the site's word. The price: a draft of
+  Niederösterreich never keeps its page, because the Land's numbers are
+  words, and an entry written on a missing page keeps none; whoever reads
+  it names the draft in the rewrite where the concern needs it. The
+  rewrite bench does not go through this rule and has no attack in these
+  two fields.
 - **A visitor's address leaves the rate limiters' memory within minutes,
   on a timer** (02.12.2026; `server/utils/http/limiters.ts`). A limiter
   was swept only by a request that reached it, and the feedback limiter is
@@ -308,6 +330,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
   limiter keys by) that takes seconds, not hours. What it costs is the
   form until the next UTC midnight, never the disk: the cap itself is
   exact.
+- **A warning beside an entry's page and claim, or a check at the
+  endpoint** (02.12.2026). A warning would rest on the reader's attention
+  again, on two lines the tool showed as the site's own facts, and the
+  reader could only keep both or drop the entry. The endpoint cannot tell
+  the address of a missing page, where the form also stands, from one
+  made up, and refusing would turn an honest entry away. The file is
+  where it counts, so the rule sits where the file is written.
 - **Three other local models for the rewrite** (02.12.2026; „Measured
   figures"). `gemma4:26b` wrote about as well as the one chosen, but it
   does not fit the graphics memory of a 24 GB laptop (14 seconds per

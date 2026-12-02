@@ -32,9 +32,18 @@ export interface SiteFeedbackEntry {
   id: string
   /** The month the entry was written in. The day is not kept. */
   month: SiteFeedbackMonthId
-  /** The path of the page it was written on. */
-  page: string
-  /** What the section called ours, when it came from „Fehler melden". */
+  /**
+   * The path of the page it was written on. Absent where the entry's
+   * address is none the site can check (02.12.2026, `isSitePage`): a
+   * missing page, a draft of Niederösterreich, or words somebody put into
+   * a request by hand. The field is published as sent, so it holds only
+   * what cannot carry a stranger's sentence.
+   */
+  page?: string
+  /**
+   * What the section called ours, when it came from „Fehler melden"; only
+   * a claim a credit line can send (`isSectionClaim`), for the same reason.
+   */
   claim?: string
   /** The concern in the reader's or the local model's words. */
   text: string

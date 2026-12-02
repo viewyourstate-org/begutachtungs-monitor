@@ -94,6 +94,7 @@
  * worked; the link leads to the page that says where to write then.
  */
 import { sourceLineDe, type SourceEntry } from '#shared/utils/provenance'
+import { sectionClaimOf, type OwnClaim } from '#shared/utils/sectionClaims'
 import { REPORT_LABEL_DE, REPORT_LEAD_DE } from '~/utils/contact'
 import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
@@ -102,8 +103,13 @@ const props = withDefaults(defineProps<{
   marked?: boolean
   /** The section paired the rows itself (`readFrom: 'pdf'`). */
   paired?: boolean
-  /** What else on the box is ours, e.g. „Zählung" → „Zählung: Begutachtungs-Monitor". */
-  own?: string
+  /**
+   * What else on the box is ours, e.g. „Zählung" → „Zählung: Begutachtungs-Monitor".
+   * One of a closed set (02.12.2026, `shared/utils/sectionClaims.ts`): the
+   * word goes along with „Fehler melden" and is published beside the
+   * entry's rewrite, so only a word that file lists is one.
+   */
+  own?: OwnClaim
   /**
    * The day the figures were counted, as printed: „28.11.2026" → „Stand:
    * 28.11.2026", after our claims (29.11.2026). For a dated count that a
@@ -126,14 +132,7 @@ defineSlots<{
 const line = computed(() => sourceLineDe(props.sources))
 
 /** What the line calls ours, in the line's own words; none, no report link. */
-const claim = computed(() => {
-  const claims: string[] = []
-  if (props.own) claims.push(props.own)
-  if (props.paired && props.marked) claims.push('Zeilenzuordnung und Markierung')
-  else if (props.paired) claims.push('Zeilenzuordnung')
-  else if (props.marked) claims.push('Markierung')
-  return claims.join(', ')
-})
+const claim = computed(() => sectionClaimOf(props))
 const { email, reportHref } = useContact()
 const feedback = useSiteFeedback()
 
