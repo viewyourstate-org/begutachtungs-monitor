@@ -8,7 +8,12 @@ import FoldSection from '~/components/ui/FoldSection.vue'
  *
  * Its section headings are h4, open and folded alike (03.12.2026): the
  * component stands under the h3 sub-section „Worum geht es?" in „Der
- * Entwurf", its only place. The face stays the one it had as an h3.
+ * Entwurf". Their face is the label's, `text-sm font-semibold text-ink`,
+ * as the headings inside „Was das Ministerium begründet"
+ * (`ExplanationsSection`): at 16 px over 16 px text, 2 px under the
+ * sub-section's 18 px h3, the two bold lines stood stacked without a step.
+ * The rhythm is the reasoning's too: 20 px between sections (`mt-5` on the
+ * wrapper), 12 px from a heading to its text (`mt-3`).
  *
  * Folded sections use a native <details> rather than a scripted toggle: no
  * hydration needed, keyboard accessible as-is, find-in-page reveals it in
@@ -67,7 +72,7 @@ const sections = computed<Section[]>(() => {
          right, and the heading stands IN the summary (since 18.09.2026 —
          before that the open section carried an <h3> and the closed one a
          <span>, so the page's outline depended on what the reader happened
-         to have open). Open, the same h4 face without the fold.
+         to have open). Open, the same h4 label face without the fold.
          No border-t since 04.10.2026, as at the „Dokumente" folds
          (03.10.2026): the hairline outranked the section boundary, and the
          summary's hover ground and the chevron carry the fold alone. -->
@@ -75,10 +80,10 @@ const sections = computed<Section[]>(() => {
       :is="section.collapsed ? FoldSection : 'div'"
       v-for="(section, s) in sections"
       :key="s"
-      v-bind="section.collapsed ? { heading: section.heading ?? '', size: 'base', level: 4 } : {}"
+      v-bind="section.collapsed ? { heading: section.heading ?? '', size: 'sm', level: 4 } : {}"
       class="mt-5 first:mt-0"
     >
-      <h4 v-if="!section.collapsed && section.heading" class="text-base font-semibold text-ink">
+      <h4 v-if="!section.collapsed && section.heading" class="text-sm font-semibold text-ink">
         {{ section.heading }}
       </h4>
 

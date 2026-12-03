@@ -16,7 +16,12 @@
  * hover ground and the chevron carry the fold alone.
  *
  * `size`: `lg` is a station's sub-section (the h3 of `PageSubsection`),
- * `base` a part of the Kurzinformation, under its own sub-heading.
+ * `base` the face the folded parts of the Kurzinformation had until
+ * 03.12.2026 (no fold uses it since), `sm` a label below a sub-section's
+ * h3: the folded parts of the source's summary, in the face of the open
+ * ones and of the reasoning's headings (03.12.2026). The row
+ * keeps its target height whatever the size: `min-h-target` and `py-3`
+ * set it, not the text.
  *
  * `level`: the heading's element, h3 unless the fold stands under an h3
  * sub-section (03.12.2026: the parts of the Kurzinformation, under „Worum
@@ -25,6 +30,8 @@
  * `toggle` says whether the fold is now open — for a fold whose content is
  * read only when a reader opens it.
  */
+const SIZE_CLASS = { lg: 'text-lg', base: 'text-base', sm: 'text-sm' } as const
+
 const emit = defineEmits<{ toggle: [open: boolean] }>()
 const onToggle = (event: Event) => emit('toggle', (event.target as HTMLDetailsElement).open)
 
@@ -33,7 +40,7 @@ withDefaults(
     heading: string
     /** For an anchor that points at the heading (`/entwuerfe/[id]#dokumente`). */
     headingId?: string
-    size?: 'lg' | 'base'
+    size?: 'lg' | 'base' | 'sm'
     /** The heading level: 3 for a station's sub-section, 4 under an h3 sub-section. */
     level?: 3 | 4
     /** Opens the fold from outside — a search with hits inside (`/eu-recht`). Closing it stays the reader's. */
@@ -48,7 +55,7 @@ withDefaults(
     <summary
       class="-mx-3 flex min-h-target cursor-pointer list-none items-center justify-between gap-3 rounded px-3 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden"
     >
-      <component :is="`h${level}`" :id="headingId" class="font-semibold text-ink" :class="size === 'lg' ? 'text-lg' : 'text-base'">
+      <component :is="`h${level}`" :id="headingId" class="font-semibold text-ink" :class="SIZE_CLASS[size]">
         {{ heading }}
       </component>
       <UIcon

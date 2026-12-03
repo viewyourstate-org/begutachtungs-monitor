@@ -197,6 +197,13 @@ the reasoning in full stands in that component's header comment.
   h3 is sans in `text-lg` (`PageSubsection`), a box's name sans at body size
   in semibold (`card-heading`), a fact's label in a frame medium weight
   (`FactList`).
+- **Below a sub-section's h3 a heading is a label** (03.12.2026):
+  `text-sm font-semibold text-ink`, in the source's summary
+  (`DraftDescription`, open and folded alike, `FoldSection` `size="sm"`) as
+  in the reasoning (`ExplanationsSection`), 20 px between sections and 12
+  px to the text. Three steps, one each: chapter 2xl/3xl, sub-section lg,
+  label sm. The element follows the outline (h4 under an h3), the face
+  this rule.
 - **A middle dot separates plain facts, and nothing else** (maintainer,
   29.11.2026; first rule 20.11.2026). It stands between short facts of
   plain text in a metadata line, where a comma would run into dates and
@@ -565,6 +572,9 @@ the reasoning in full stands in that component's header comment.
   highlighter points, it does not invite, and links without their blue lost
   the one convention every reader brings. Green collides with the diff's
   inserted green, violet with link blue.
+- **A 16 px heading inside the source's summary** (until 03.12.2026). It
+  stood 2 px under the sub-section's 18 px h3, and the two bold lines read
+  as stacked without a step.
 - **The source's summary before the frame in „Der Entwurf"** (03.12.2026,
   for some hours of the same day). It does not jump when the frame fills,
   but it made „Der Entwurf" the one station section that did not open with
