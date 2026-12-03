@@ -7,11 +7,12 @@
  * (`DATENLAGE_MARK_OF`), which tone a mark takes is this component's
  * (`MARK_TONE`), so no page draws a mark of its own.
  *
- * A ROW OPENS IN PLACE to the words of its cells, grouped by state, and
- * the step's target. Its label is a link to `?schritt=<id>` (`replace`,
- * and a change of the query alone never scrolls, `app/router.options.ts`):
- * it works without JavaScript, the server renders the row open, and the
- * address can be sent. One row at a time; the open row's label closes it.
+ * A ROW OPENS IN PLACE to the words of its cells, grouped by state, each
+ * state under its mark, and the step's target. Its label is a link to
+ * `?schritt=<id>` (`replace`, and a change of the query alone never
+ * scrolls, `app/router.options.ts`): it works without JavaScript, the
+ * server renders the row open, and the address can be sent. One row at a
+ * time; the open row's label closes it.
  * It opens in place, so it answers with the hover ground, not an
  * underline, in ink, not blue, with the chevron of `Disclosure`.
  *
@@ -31,7 +32,7 @@
  *
  * Copy is `shared/utils/datenlage.ts`'s.
  */
-import { DATENLAGE_STEP_PARAM, DATENLAGE_MARKS, DATENLAGE_MATRIX_DE, DATENLAGE_STATE_META, datenlageByState, datenlageCellText, datenlageMark, type DatenlageMark, type DatenlageMatrixSource, type DatenlageStep, type DatenlageStepInfo } from '#shared/utils/datenlage'
+import { DATENLAGE_STEP_PARAM, DATENLAGE_MARKS, DATENLAGE_MATRIX_DE, DATENLAGE_STATE_GROUPS, DATENLAGE_STATE_META, datenlageByState, datenlageCellText, datenlageMark, type DatenlageMark, type DatenlageMatrixSource, type DatenlageStep, type DatenlageStepInfo } from '#shared/utils/datenlage'
 import type { StackTone } from '~/utils/chart'
 import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL } from '~/utils/table'
 
@@ -73,13 +74,41 @@ const SCROLL = 'scroll-mt-16'
 
 <template>
   <div class="@container">
-    <!-- The legend: the six marks, in the order of the table above. -->
-    <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 border-b border-hairline px-4 py-3 text-sm text-ink-secondary">
-      <li v-for="mark in DATENLAGE_MARKS" :key="mark.key" class="flex items-start gap-1.5">
-        <StackSwatch :tone="MARK_TONE[mark.key]" />
-        <span>{{ mark.label }}</span>
-      </li>
-    </ul>
+    <!-- The legend: the six marks, in the order of the table above, and
+         under them what each state means, folded (03.12.2026; a section of
+         its own further down the page until then). Open, it is help text,
+         so it stands behind the help rule (`TermNote`). `#angaben` was the
+         section's anchor; an old link lands on the fold, closed. -->
+    <div class="border-b border-hairline px-4 pt-3 pb-0.5">
+      <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
+        <li v-for="mark in DATENLAGE_MARKS" :key="mark.key" class="flex items-start gap-1.5">
+          <StackSwatch :tone="MARK_TONE[mark.key]" />
+          <span>{{ mark.label }}</span>
+        </li>
+      </ul>
+      <Disclosure id="angaben" tone="secondary" :class="[SCROLL, 'mt-0.5']">
+        <template #summary>{{ DATENLAGE_MATRIX_DE.meanings }}</template>
+        <div class="mt-1 mb-3 border-l-4 border-baseline pl-4">
+          <!-- Three short lists, not one: the first two halves are the
+               distinction the page exists for. Each state with the mark
+               the table draws for it. -->
+          <div class="grid gap-x-8 gap-y-5 text-sm @[32rem]:grid-cols-2">
+            <section v-for="group in DATENLAGE_STATE_GROUPS" :key="group.heading" :aria-label="group.heading">
+              <h3 class="font-semibold text-ink">{{ group.heading }}</h3>
+              <dl class="mt-1 space-y-2">
+                <div v-for="state in group.states" :key="state" class="grid grid-cols-[1.5rem_1fr] gap-x-1.5">
+                  <dt class="col-span-2 flex gap-1.5 font-medium text-ink">
+                    <StackSwatch :tone="MARK_TONE[datenlageMark(state)]" />
+                    <span>{{ DATENLAGE_STATE_META[state].label }}</span>
+                  </dt>
+                  <dd class="col-start-2 text-ink-secondary">{{ DATENLAGE_STATE_META[state].meaning }}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </Disclosure>
+    </div>
 
     <table :class="[TABLE, 'block @[40rem]:table @[40rem]:table-fixed']">
       <caption class="sr-only">
@@ -151,7 +180,10 @@ const SCROLL = 'scroll-mt-16'
               <p>{{ stepOf(key).question }}</p>
               <dl class="mt-3 space-y-3">
                 <div v-for="group in datenlageByState(key, sources)" :key="group.state">
-                  <dt class="font-medium text-ink">{{ DATENLAGE_STATE_META[group.state].label }}</dt>
+                  <dt class="flex items-start gap-1.5 font-medium text-ink">
+                    <StackSwatch :tone="MARK_TONE[datenlageMark(group.state)]" />
+                    <span>{{ DATENLAGE_STATE_META[group.state].label }}</span>
+                  </dt>
                   <dd>
                     <ul class="mt-1 list-none space-y-1 pl-0">
                       <li v-for="entry in group.entries" :key="entry.source.key">

@@ -108,9 +108,6 @@ export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
 /** The name of the EU's own block (`DATENLAGE_EU`), which the state `ownObject` points to. */
 const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
 
-/** The states that say where this overview stops: another object's block, or nobody has looked. */
-export const DATENLAGE_OUTSIDE_STATES: readonly DatenlageState[] = ['ownObject', 'notSurveyed']
-
 export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = {
   published: {
     label: 'veröffentlicht',
@@ -1217,11 +1214,32 @@ export function datenlageMark(state: DatenlageState): DatenlageMark {
   return DATENLAGE_MARK_OF[state]
 }
 
-/** The matrix's words: its hidden caption, the hidden name of the step column, the label of a step's target. */
+/**
+ * What the states mean, in the halves the page is about: whose gap a state
+ * is (03.12.2026). The fold under the matrix's legend reads them, „Was die
+ * Angaben heißen", which stood as a section of its own further down the
+ * page until then: a reader met the marks at the top and their words two
+ * sections later. Each state draws its mark beside its sentence.
+ *
+ * `ownObject` („eigenes Verfahren") is left out: the EU is no column, so no
+ * mark stands for it, and its sentence already stands under the sheet
+ * (`datenlageOwnObjectNote`). The third group holds „nicht erhoben" alone.
+ * What the law prescribes stood here as a fourth group until 29.11.2026
+ * and is `/rechtslage` now.
+ */
+export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonly DatenlageMatrixState[] }[] = [
+  { heading: 'Was die Quelle veröffentlicht', states: ['published', 'partial', 'inferred', 'notPublished'] },
+  { heading: 'Was der Monitor liest', states: ['partlyRead', 'notRead'] },
+  // 16.11.2026, „Was nicht geprüft ist" until then: the EU's own procedure joined what nobody surveyed.
+  { heading: 'Was diese Übersicht nicht sagt', states: ['notSurveyed'] },
+]
+
+/** The matrix's words: its hidden caption, the hidden name of the step column, the label of a step's target, the label of the legend's fold. */
 export const DATENLAGE_MATRIX_DE = {
   caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
   stepColumn: 'Schritt',
   target: 'Ziel für die Länder',
+  meanings: 'Was die Angaben heißen',
 } as const
 
 /** The short name over a column, so ten columns fit a phone; the full name is the head's accessible name. */

@@ -6,6 +6,7 @@ import {
   DATENLAGE_FIGURES,
   DATENLAGE_PHASES,
   DATENLAGE_SOURCES,
+  DATENLAGE_STATE_GROUPS,
   DATENLAGE_STATE_META,
   DATENLAGE_STATE_ORDER,
   DATENLAGE_STEP_KEYS,
@@ -195,6 +196,15 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.key)).toEqual(DATENLAGE_SOURCES.map((s) => s.key).filter((k) => k !== 'eu'))
     expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.code)).toEqual(['Bund', 'Bgld', 'Ktn', 'NÖ', 'OÖ', 'Sbg', 'Stmk', 'T', 'Vbg', 'W'])
     for (const source of DATENLAGE_MATRIX_SOURCES) expect(source.code).toBe(DATENLAGE_SOURCE_CODE[source.key as keyof typeof DATENLAGE_SOURCE_CODE])
+  })
+
+  it('explains every state but ownObject in exactly one group of the legend\'s fold, under its three headings', () => {
+    expect(DATENLAGE_STATE_GROUPS.map((g) => g.heading)).toEqual(['Was die Quelle veröffentlicht', 'Was der Monitor liest', 'Was diese Übersicht nicht sagt'])
+    const listed: string[] = DATENLAGE_STATE_GROUPS.flatMap((g) => [...g.states])
+    for (const state of DATENLAGE_STATE_ORDER.filter((s) => s !== 'ownObject')) {
+      expect(listed.filter((s) => s === state), state).toHaveLength(1)
+    }
+    expect(listed).not.toContain('ownObject')
   })
 
   it('lists six unique marks in the legend, covering every mark a cell draws', () => {

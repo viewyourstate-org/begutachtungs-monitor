@@ -307,7 +307,8 @@ the reasoning in full stands in that component's header comment.
   source has one state per step, the page shows them as a table of marks:
   the sources as columns under short codes, the steps as rows under their
   phases' bars, and the words one click away. A row opens in place to the
-  texts of its cells, and the open row stands in the address (`?schritt=`),
+  texts of its cells, grouped by state and each state under its mark, and
+  the open row stands in the address (`?schritt=`),
   so it works without JavaScript and can be sent. Until then the page held
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
@@ -322,7 +323,11 @@ the reasoning in full stands in that component's header comment.
   for „teilweise". The EU is no column: eight of its ten cells said „eigenes
   Verfahren" or „nicht erhoben", and its own block says what is read. On a
   narrow sheet the same table is a block per step, its swatches in a strip
-  under the codes, which stick to the window. Rejected on mocks the same
+  under the codes, which stick to the window. What each state means is a
+  fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
+  closed, each state beside its mark: as a section of its own further down,
+  a reader met the marks first and their words two sections later. Open, it
+  is help text and stands behind the help rule. Rejected on mocks the same
   day: round marks for the source and square ones for the monitor (seven
   marks to learn); a cell of two halves, source and monitor (twice the
   marks); a second grey for the inferred link (alone it reads as ink, so a

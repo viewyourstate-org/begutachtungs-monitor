@@ -16,13 +16,15 @@
  * the nine Länder against the steps, a mark per cell, so where a step is
  * thin shows at a glance; a row opens in place to the cells' words
  * (`?schritt=`, server-rendered and linkable). The EU is no column, its
- * lawmaking walks other steps, which the line under the sheet says. Under
- * it what the states mean, then the words per source, always rendered, so
- * a bare `#tirol` lands on its block. The two views in `?ansicht=` it
- * replaced made a reader read the cells to see their pattern; an old
- * `?ansicht=` is ignored.
+ * lawmaking walks other steps, which the line under the sheet says. What
+ * the states mean is a fold under the matrix's legend, on the sheet
+ * (`#angaben`, a section of its own until 03.12.2026). Then the two tables
+ * of the count, then the words per source, always rendered, so a bare
+ * `#tirol` lands on its block. The two views in `?ansicht=` it replaced
+ * made a reader read the cells to see their pattern; an old `?ansicht=` is
+ * ignored.
  *
- * TWO TABLES OF THE COUNT (03.12.2026) stand under the legend: what the
+ * TWO TABLES OF THE COUNT (03.12.2026) stand under the overview: what the
  * monitor finds itself where a source names nothing, and what a source
  * takes offline again, read from the dated count of the monitor's own lists
  * (`shared/data/datenlage.json`, `DatenlageTable`).
@@ -38,11 +40,9 @@ import {
   DATENLAGE_MATRIX_SOURCES,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
-  DATENLAGE_OUTSIDE_STATES,
   DATENLAGE_PHASES,
   DATENLAGE_SOURCES,
   DATENLAGE_STATE_META,
-  DATENLAGE_STATE_ORDER,
   DATENLAGE_STEP_PARAM,
   DATENLAGE_STEPS,
   datenlageFigureSourceName,
@@ -80,16 +80,6 @@ const bedarf = datenlageBedarf()
 
 /** The two tables of the count, in the page's order. */
 const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlageVerschwindet()]
-
-/* The legend in the halves the page is about: whose gap a state is. What
-   the law prescribes stood here as a fourth group until 29.11.2026 and is
-   `/rechtslage` now. */
-const legend = [
-  { heading: 'Was die Quelle veröffentlicht', states: DATENLAGE_STATE_ORDER.filter((s) => !DATENLAGE_OUTSIDE_STATES.includes(s) && DATENLAGE_STATE_META[s].owner !== 'monitor') },
-  { heading: 'Was der Monitor liest', states: DATENLAGE_STATE_ORDER.filter((s) => DATENLAGE_STATE_META[s].owner === 'monitor') },
-  // 16.11.2026, „Was nicht geprüft ist" until then: the EU's own procedure joined what nobody surveyed.
-  { heading: 'Was diese Übersicht nicht sagt', states: DATENLAGE_OUTSIDE_STATES },
-]
 
 /** The cell's text in a source's block, unless it only repeats its state („nicht erhoben"). */
 function cellText(cell: DatenlageCell): string | undefined {
@@ -136,22 +126,6 @@ function cellText(cell: DatenlageCell): string | undefined {
            error, as `/rechtslage` does under its sections. A Land that is
            sent this page finds it here. -->
       <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
-    </ProseSection>
-
-    <ProseSection id="angaben" heading="Was die Angaben heißen">
-      <!-- Three short lists, not one: the first two halves are the
-           distinction the page exists for. -->
-      <div class="mt-4 grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
-        <section v-for="group in legend" :key="group.heading" :aria-label="group.heading">
-          <h3 class="font-semibold text-ink">{{ group.heading }}</h3>
-          <dl class="mt-1 space-y-2">
-            <div v-for="state in group.states" :key="state">
-              <dt class="font-medium text-ink">{{ DATENLAGE_STATE_META[state].label }}</dt>
-              <dd class="text-ink-secondary">{{ DATENLAGE_STATE_META[state].meaning }}</dd>
-            </div>
-          </dl>
-        </section>
-      </div>
     </ProseSection>
 
     <!-- Two tables out of the count of the monitor's own lists (03.12.2026,
