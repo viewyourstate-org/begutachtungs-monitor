@@ -10,8 +10,15 @@ import {
   DATENLAGE_STATE_ORDER,
   DATENLAGE_STEP_KEYS,
   DATENLAGE_STEPS,
+  DATENLAGE_MARK_OF,
+  DATENLAGE_MARKS,
+  DATENLAGE_MATRIX_SOURCES,
+  DATENLAGE_SOURCE_CODE,
   datenlageByState,
-  parseDatenlageView,
+  datenlageCellText,
+  datenlageMark,
+  datenlageOwnObjectNote,
+  parseDatenlageStep,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
@@ -167,12 +174,68 @@ describe('datenlage', () => {
       }
     }
   })
+})
 
-  it('reads the view from the query, defaulting to the sources', () => {
-    expect(parseDatenlageView(undefined)).toBe('quelle')
-    expect(parseDatenlageView('schritt')).toBe('schritt')
-    expect(parseDatenlageView(['schritt'])).toBe('schritt')
-    expect(parseDatenlageView('quatsch')).toBe('quelle')
+describe('the matrix of the overview (03.12.2026)', () => {
+  it('gives every state but ownObject a mark, and refuses ownObject aloud', () => {
+    for (const state of DATENLAGE_STATE_ORDER.filter((s) => s !== 'ownObject')) {
+      expect(datenlageMark(state), state).toBe(DATENLAGE_MARK_OF[state as Exclude<typeof state, 'ownObject'>])
+    }
+    expect(Object.keys(DATENLAGE_MARK_OF)).not.toContain('ownObject')
+    expect(() => datenlageMark('ownObject')).toThrow()
+  })
+
+  it('holds no ownObject cell in any column', () => {
+    for (const source of DATENLAGE_MATRIX_SOURCES) {
+      for (const step of DATENLAGE_STEP_KEYS) expect(source.cells[step].state, `${source.key}/${step}`).not.toBe('ownObject')
+    }
+  })
+
+  it('has every source but the EU as a column, in the page\'s order, each with a code', () => {
+    expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.key)).toEqual(DATENLAGE_SOURCES.map((s) => s.key).filter((k) => k !== 'eu'))
+    expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.code)).toEqual(['Bund', 'Bgld', 'Ktn', 'NÖ', 'OÖ', 'Sbg', 'Stmk', 'T', 'Vbg', 'W'])
+    for (const source of DATENLAGE_MATRIX_SOURCES) expect(source.code).toBe(DATENLAGE_SOURCE_CODE[source.key as keyof typeof DATENLAGE_SOURCE_CODE])
+  })
+
+  it('lists six unique marks in the legend, covering every mark a cell draws', () => {
+    const keys = DATENLAGE_MARKS.map((m) => m.key)
+    expect(keys).toHaveLength(6)
+    expect(new Set(keys).size).toBe(6)
+    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(6)
+    for (const mark of Object.values(DATENLAGE_MARK_OF)) expect(keys).toContain(mark)
+    const drawn = DATENLAGE_MATRIX_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
+    for (const mark of drawn) expect(keys).toContain(mark)
+  })
+
+  it('leaves a bare „–" and a text that repeats its state out of an opened row', () => {
+    expect(datenlageCellText({ text: '–', state: 'notPublished', reason: 'Entwurf verschwindet mit Fristende' })).toBeUndefined()
+    expect(datenlageCellText({ text: 'nicht erhoben', state: 'notSurveyed' })).toBeUndefined()
+    expect(datenlageCellText({ text: 'ja, ohne Beginn', state: 'partial', reason: 'Beginn nicht genannt' })).toBe('ja, ohne Beginn')
+    const noe = DATENLAGE_MATRIX_SOURCES.find((s) => s.key === 'noe')!
+    expect(datenlageCellText(noe.cells.kundmachung)).toBeUndefined()
+  })
+
+  it('groups an opened row over the matrix\'s sources only, without the EU', () => {
+    for (const step of DATENLAGE_STEP_KEYS) {
+      const keys = datenlageByState(step, DATENLAGE_MATRIX_SOURCES).flatMap((g) => g.entries.map((e) => e.source.key))
+      expect(keys.sort()).toEqual(DATENLAGE_MATRIX_SOURCES.map((s) => s.key).sort())
+    }
+  })
+
+  it('reads the open row from ?schritt=, opening nothing for an unknown value', () => {
+    expect(parseDatenlageStep('kundmachung')).toBe('kundmachung')
+    expect(parseDatenlageStep(['frist', 'kundmachung'])).toBe('frist')
+    expect(parseDatenlageStep('quatsch')).toBeNull()
+    expect(parseDatenlageStep('tgu')).toBeNull() // a key, not an anchor
+    expect(parseDatenlageStep(undefined)).toBeNull()
+    expect(parseDatenlageStep(null)).toBeNull()
+  })
+
+  it('links the EU block by its name without retyping the sentence', () => {
+    const note = datenlageOwnObjectNote()
+    expect(`${note.before}${note.name}${note.after}`).toBe(DATENLAGE_STATE_META.ownObject.meaning)
+    expect(note.name).toBe(DATENLAGE_EU.name)
+    expect(note.after).toBe('“.')
   })
 })
 

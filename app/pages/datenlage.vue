@@ -12,20 +12,25 @@
  * not publish it or the monitor does not read it yet. Only the first is the
  * source's.
  *
- * TWO VIEWS of the same cells, chosen in `?ansicht=` so a view is linkable
- * and server-rendered: by source (the default, so a bare `#tirol` lands on
- * its block) and by step, each step's sources grouped by state. No table:
- * eleven columns fit no text column, and a table that scrolls sideways hides
- * the sources on the right (`laenderCoverage.ts`).
+ * THE OVERVIEW IS A MATRIX (03.12.2026, `DatenlageMatrix`): the Bund and
+ * the nine Länder against the steps, a mark per cell, so where a step is
+ * thin shows at a glance; a row opens in place to the cells' words
+ * (`?schritt=`, server-rendered and linkable). The EU is no column, its
+ * lawmaking walks other steps, which the line under the sheet says. Under
+ * it what the states mean, then the words per source, always rendered, so
+ * a bare `#tirol` lands on its block. The two views in `?ansicht=` it
+ * replaced made a reader read the cells to see their pattern; an old
+ * `?ansicht=` is ignored.
  *
- * States ride on words, never on colour: blue is for what a reader can do,
- * yellow is the highlighter, and neither means a state.
+ * States ride on words and shapes, never on colour: blue is for what a
+ * reader can do, yellow is the highlighter, and neither means a state.
  */
 import {
-  DATENLAGE_DEFAULT_VIEW,
   DATENLAGE_BEDARF_ID,
   DATENLAGE_CHECKED_ON,
+  DATENLAGE_EU,
   DATENLAGE_FIGURES,
+  DATENLAGE_MATRIX_SOURCES,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
   DATENLAGE_OUTSIDE_STATES,
@@ -33,17 +38,15 @@ import {
   DATENLAGE_SOURCES,
   DATENLAGE_STATE_META,
   DATENLAGE_STATE_ORDER,
+  DATENLAGE_STEP_PARAM,
   DATENLAGE_STEPS,
-  DATENLAGE_VIEW_PARAM,
-  datenlageByState,
   datenlageFigureSourceName,
   datenlageBedarf,
   datenlageBedarfDateDe,
+  datenlageOwnObjectNote,
   datenlageStepLabel,
-  parseDatenlageView,
+  parseDatenlageStep,
   type DatenlageCell,
-  type DatenlageStep,
-  type DatenlageView,
 } from '#shared/utils/datenlage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
@@ -57,31 +60,14 @@ usePageSeo({
 })
 
 const route = useRoute()
-const router = useRouter()
 
-/* `replace`, not `push`, as the step toggle of the § comparison does: the
-   view belongs in the URL so it can be sent, but flipping between the two
-   should not fill the back button. The default leaves the query empty. The
-   hash goes: a change of the query without a hash never scrolls
-   (`app/router.options.ts`), while a kept `#tirol` would scroll to an anchor
-   the other view does not have. */
-const view = computed<DatenlageView>({
-  get: () => parseDatenlageView(route.query[DATENLAGE_VIEW_PARAM]),
-  set: (value) => {
-    const { [DATENLAGE_VIEW_PARAM]: _old, ...rest } = route.query
-    void router.replace({ query: value === DATENLAGE_DEFAULT_VIEW ? rest : { ...rest, [DATENLAGE_VIEW_PARAM]: value } })
-  },
-})
+/** The matrix's open row, from `?schritt=`; an unknown value opens none. */
+const openStep = computed(() => parseDatenlageStep(route.query[DATENLAGE_STEP_PARAM], DATENLAGE_STEPS))
 
-const viewOptions: { value: DatenlageView; label: string }[] = [
-  { value: 'quelle', label: 'Nach Quelle' },
-  { value: 'schritt', label: 'Nach Schritt' },
-]
+/** Why the EU is no column, its block's name a link. */
+const ownObjectNote = datenlageOwnObjectNote()
 
 const bedarf = datenlageBedarf()
-
-const stepsById = new Map(DATENLAGE_STEPS.map((s) => [s.key, s]))
-const stepInfo = (key: DatenlageStep) => stepsById.get(key)!
 
 /* The legend in the halves the page is about: whose gap a state is. What
    the law prescribes stood here as a fourth group until 29.11.2026 and is
@@ -93,7 +79,7 @@ const legend = [
   { heading: 'Was diese Übersicht nicht sagt', states: DATENLAGE_OUTSIDE_STATES },
 ]
 
-/** The cell's text, unless it only repeats its state („nicht erhoben"). */
+/** The cell's text in a source's block, unless it only repeats its state („nicht erhoben"). */
 function cellText(cell: DatenlageCell): string | undefined {
   return cell.text === DATENLAGE_STATE_META[cell.state].label ? undefined : cell.text
 }
@@ -119,10 +105,30 @@ function cellText(cell: DatenlageCell): string | undefined {
       <NuxtLink :to="RECHTSLAGE_PATH" class="link-inline">{{ DATEN_TITLE_DE.rechtslage }}</NuxtLink>.
     </p>
 
-    <ProseSection id="angaben" heading="Was die Angaben heißen" first>
+    <!-- The overview (03.12.2026): the matrix on a white sheet, and under
+         it why the EU is no column and whose summary the cells are. -->
+    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" first>
+      <TableFrame class="mt-4">
+        <DatenlageMatrix
+          :sources="DATENLAGE_MATRIX_SOURCES"
+          :steps="DATENLAGE_STEPS"
+          :phases="DATENLAGE_PHASES"
+          :open="openStep"
+        />
+      </TableFrame>
+      <p class="text-sm text-ink-secondary">
+        {{ ownObjectNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU.id}` }" class="link-muted">{{ ownObjectNote.name }}</NuxtLink>{{ ownObjectNote.after }}
+      </p>
+      <!-- What a source publishes is the monitor's summary (30.11.2026), so
+           the line says whose it is, of which day, and where to report an
+           error, as `/rechtslage` does under its sections. A Land that is
+           sent this page finds it here. -->
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
+    </ProseSection>
+
+    <ProseSection id="angaben" heading="Was die Angaben heißen">
       <!-- Three short lists, not one: the first two halves are the
-           distinction the page exists for, and a reader should see it before
-           reading a single cell. -->
+           distinction the page exists for. -->
       <div class="mt-4 grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
         <section v-for="group in legend" :key="group.heading" :aria-label="group.heading">
           <h3 class="font-semibold text-ink">{{ group.heading }}</h3>
@@ -136,12 +142,11 @@ function cellText(cell: DatenlageCell): string | undefined {
       </div>
     </ProseSection>
 
-    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt">
-      <ListTabs v-model="view" :options="viewOptions" group-label="Ansicht" class="mt-4 border-b border-hairline" />
-
-      <!-- By source: one block per source, the per-Land dl of the former
-           /so-funktionierts#laender with a state line under each cell. -->
-      <div v-if="view === 'quelle'" class="mt-6 space-y-10">
+    <!-- By source: one block per source, the EU's included, the per-Land dl
+         of the former /so-funktionierts#laender with a state line under
+         each cell. Always rendered, so `/datenlage#tirol` lands here. -->
+    <ProseSection id="nach-quelle" heading="Nach Quelle">
+      <div class="mt-6 space-y-10">
         <section
           v-for="source in DATENLAGE_SOURCES"
           :id="source.id"
@@ -168,50 +173,6 @@ function cellText(cell: DatenlageCell): string | undefined {
           </dl>
         </section>
       </div>
-
-      <!-- By step: for each step, the sources grouped by state, and what
-           would close the gap. -->
-      <div v-else class="mt-6 space-y-10">
-        <section
-          v-for="phase in DATENLAGE_PHASES"
-          :id="phase.id"
-          :key="phase.id"
-          :aria-labelledby="`${phase.id}-heading`"
-          class="scroll-mt-6"
-        >
-          <h3 :id="`${phase.id}-heading`" class="text-lg font-semibold text-ink">{{ phase.label }}</h3>
-          <section
-            v-for="key in phase.steps"
-            :id="stepInfo(key).id"
-            :key="key"
-            :aria-labelledby="`${stepInfo(key).id}-heading`"
-            class="mt-5 scroll-mt-6 border-t border-hairline pt-4"
-          >
-            <h4 :id="`${stepInfo(key).id}-heading`" class="text-base font-semibold text-ink">{{ stepInfo(key).label }}</h4>
-            <p class="mt-1 text-sm text-ink-secondary">{{ stepInfo(key).question }}</p>
-            <dl class="mt-3 space-y-3 text-sm">
-              <div v-for="group in datenlageByState(key)" :key="group.state">
-                <dt class="font-medium text-ink">{{ DATENLAGE_STATE_META[group.state].label }}</dt>
-                <dd>
-                  <ul class="mt-1 space-y-1 text-ink-secondary">
-                    <li v-for="entry in group.entries" :key="entry.source.key">
-                      <span class="text-ink">{{ entry.source.name }}</span><template v-if="cellText(entry.cell)">: {{ cellText(entry.cell) }}</template><template v-if="entry.cell.reason"> – {{ entry.cell.reason }}</template>
-                    </li>
-                  </ul>
-                </dd>
-              </div>
-            </dl>
-            <p v-if="stepInfo(key).target" class="mt-3 text-sm text-ink-secondary">
-              <span class="font-medium text-ink">Ziel für die Länder:</span> {{ stepInfo(key).target }}
-            </p>
-          </section>
-        </section>
-      </div>
-      <!-- Under both views (30.11.2026): what a source publishes is the
-           monitor's summary, so the line says whose it is, of which day, and
-           where to report an error, as `/rechtslage` does under its
-           sections. A Land that is sent this page finds it here. -->
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
     </ProseSection>
 
     <!-- The objects that are no drafts — the EU's lawmaking (16.11.2026)

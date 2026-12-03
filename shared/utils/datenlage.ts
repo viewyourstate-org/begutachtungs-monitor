@@ -10,6 +10,11 @@
  * source's to close; a gap of the monitor is ours (`DATENLAGE_STATE_META`,
  * `owner`).
  *
+ * The page shows the cells twice (03.12.2026): as a matrix of marks, the
+ * Bund and the Länder against the steps, whose row opens to the cells'
+ * words (`DATENLAGE_MARKS`, `?schritt=`); and as a block per source, the
+ * EU's included, so a Land sent `/datenlage#tirol` reads its own words.
+ *
  * The Länder's cell texts are `LAND_COVERAGE`'s, imported and never copied:
  * the lists' notice reads the same facts (`landsIncompleteFor` reads the
  * states below), and a test holds the two equal. What
@@ -82,7 +87,7 @@ export interface DatenlageStateMeta {
   owner: DatenlageGapOwner
 }
 
-/** The order of the groups in the by-step view and of the legend. */
+/** The order of the groups in an opened row of the overview and of the legend. */
 export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
   'published',
   'partial',
@@ -159,7 +164,7 @@ export type DatenlageStep = CoverageRow | 'statementCount' | 'eu'
 
 export interface DatenlageStepInfo {
   key: DatenlageStep
-  /** The anchor of the step's block in the by-step view. */
+  /** The anchor of the step's row in the overview: `/datenlage#kundmachung`. */
   id: string
   label: string
   /** What the step asks of a source, in one sentence. */
@@ -276,7 +281,7 @@ export type DatenlageSourceKey = 'eu' | 'bund' | LandCode
 
 export interface DatenlageSource {
   key: DatenlageSourceKey
-  /** The block's anchor: `/datenlage?ansicht=quelle#tirol`. */
+  /** The block's anchor under „Nach Quelle“: `/datenlage#tirol`. */
   id: string
   name: string
   /** One sentence on what the monitor can follow of this source. */
@@ -594,11 +599,14 @@ const EU: DatenlageSource = {
 export const DATENLAGE_SOURCES: readonly DatenlageSource[] = [EU, BUND, ...LAND_CODES.map(landSource)]
 
 /** Each source's entry for one step, grouped by state in `DATENLAGE_STATE_ORDER`; empty groups left out. */
-export function datenlageByState(step: DatenlageStep): { state: DatenlageState; entries: { source: DatenlageSource; cell: DatenlageCell }[] }[] {
+export function datenlageByState<S extends DatenlageSource = DatenlageSource>(
+  step: DatenlageStep,
+  sources: readonly S[] = DATENLAGE_SOURCES as readonly S[],
+): { state: DatenlageState; entries: { source: S; cell: DatenlageCell }[] }[] {
   return DATENLAGE_STATE_ORDER
     .map((state) => ({
       state,
-      entries: DATENLAGE_SOURCES
+      entries: sources
         .filter((source) => source.cells[step].state === state)
         .map((source) => ({ source, cell: source.cells[step] })),
     }))
@@ -1007,17 +1015,121 @@ export function datenlageStepLabel(step: DatenlageStep): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* The view in the URL                                                 */
+/* The overview: a matrix of marks                                     */
 /* ------------------------------------------------------------------ */
 
-/** `?ansicht=schritt`; without it the page shows the sources, so `/datenlage#tirol` works too. */
-export const DATENLAGE_VIEW_PARAM = 'ansicht'
+/**
+ * The marks of the overview (03.12.2026): the sources as columns, the steps
+ * as rows, each cell a swatch of the charts' grammar (`app/utils/chart.ts`).
+ * The text views alone made a reader read 110 cells to see where a step is
+ * thin; marks show it at a glance, and the words stay one click away (the
+ * opened row, the blocks „Nach Quelle").
+ *
+ * SIX CLASSES FOR SEVEN STATES. „liest der Monitor teilweise" draws as
+ * „teilweise": a mark that is part there either way, and the opened row
+ * names whose part. `ownObject` draws as nothing: the EU is no column,
+ * because its lawmaking walks other steps (`DATENLAGE_STATE_META.ownObject`);
+ * a test proves no column holds it. The page maps a class to a tone, never
+ * a state, so the module decides what a mark means.
+ */
+export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'notRead' | 'notSurveyed'
 
-export type DatenlageView = 'quelle' | 'schritt'
+/** The states a column of the matrix can hold. */
+export type DatenlageMatrixState = Exclude<DatenlageState, 'ownObject'>
 
-export const DATENLAGE_DEFAULT_VIEW: DatenlageView = 'quelle'
+export const DATENLAGE_MARK_OF: Record<DatenlageMatrixState, DatenlageMark> = {
+  published: 'published',
+  partial: 'partial',
+  partlyRead: 'partial',
+  inferred: 'inferred',
+  notPublished: 'notPublished',
+  notRead: 'notRead',
+  notSurveyed: 'notSurveyed',
+}
 
-export function parseDatenlageView(value: unknown): DatenlageView {
+/** The legend over the matrix, in its order: from the fullest to where nobody has looked. */
+export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] = [
+  { key: 'published', label: 'veröffentlicht' },
+  { key: 'partial', label: 'teilweise' },
+  { key: 'inferred', label: 'nicht genannt, vom Monitor erschlossen' },
+  { key: 'notPublished', label: 'nicht veröffentlicht' },
+  { key: 'notRead', label: 'liest der Monitor noch nicht' },
+  { key: 'notSurveyed', label: 'nicht erhoben' },
+]
+
+/** A cell's mark. Throws on `ownObject`: such a cell belongs in no column, and a silent mark would hide that. */
+export function datenlageMark(state: DatenlageState): DatenlageMark {
+  if (state === 'ownObject') throw new Error('datenlageMark: `ownObject` has no mark; the EU is no column of the matrix')
+  return DATENLAGE_MARK_OF[state]
+}
+
+/** The matrix's words: its hidden caption, the hidden name of the step column, the label of a step's target. */
+export const DATENLAGE_MATRIX_DE = {
+  caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
+  stepColumn: 'Schritt',
+  target: 'Ziel für die Länder',
+} as const
+
+/** The short name over a column, so ten columns fit a phone; the full name is the head's accessible name. */
+export const DATENLAGE_SOURCE_CODE: Record<Exclude<DatenlageSourceKey, 'eu'>, string> = {
+  bund: 'Bund',
+  bgld: 'Bgld',
+  ktn: 'Ktn',
+  noe: 'NÖ',
+  ooe: 'OÖ',
+  sbg: 'Sbg',
+  stmk: 'Stmk',
+  t: 'T',
+  vbg: 'Vbg',
+  w: 'W',
+}
+
+export interface DatenlageMatrixSource extends DatenlageSource {
+  code: string
+}
+
+/** The matrix's columns: every source but the EU, in the page's order. */
+export const DATENLAGE_MATRIX_SOURCES: readonly DatenlageMatrixSource[] = DATENLAGE_SOURCES
+  .filter((source): source is DatenlageSource & { key: Exclude<DatenlageSourceKey, 'eu'> } => source.key !== 'eu')
+  .map((source) => ({ ...source, code: DATENLAGE_SOURCE_CODE[source.key] }))
+
+/**
+ * What an opened row prints of a cell beside the source's name: nothing
+ * where the text only repeats its state („nicht erhoben") or is a bare „–"
+ * (the Länder table's sign for nothing, which the state already says:
+ * „Niederösterreich: Entwurf verschwindet mit Fristende").
+ */
+export function datenlageCellText(cell: DatenlageCell): string | undefined {
+  const text = cell.text.trim()
+  return text === '–' || text === DATENLAGE_STATE_META[cell.state].label ? undefined : cell.text
+}
+
+/**
+ * The sentence under the matrix that says why the EU is no column
+ * (`DATENLAGE_STATE_META.ownObject`), cut around the block's name where the
+ * sentence points to it, so the page can link the name without retyping
+ * the sentence.
+ */
+export function datenlageOwnObjectNote(): { before: string; name: string; after: string } {
+  const sentence = DATENLAGE_STATE_META.ownObject.meaning
+  const at = sentence.lastIndexOf(EU_OBJECT_NAME_DE)
+  return { before: sentence.slice(0, at), name: EU_OBJECT_NAME_DE, after: sentence.slice(at + EU_OBJECT_NAME_DE.length) }
+}
+
+/* ------------------------------------------------------------------ */
+/* The open row in the URL                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * `?schritt=kundmachung`: the row of the matrix that stands open, one at a
+ * time, so an opened row can be sent and the server renders it open. An
+ * unknown value opens nothing. `?ansicht=`, the parameter of the two views
+ * the matrix replaced, is simply ignored: `?ansicht=schritt#frist` lands
+ * on the row `#frist`.
+ */
+export const DATENLAGE_STEP_PARAM = 'schritt'
+
+export function parseDatenlageStep(value: unknown, steps: readonly DatenlageStepInfo[] = DATENLAGE_STEPS): string | null {
   const v = Array.isArray(value) ? value[0] : value
-  return v === 'schritt' ? 'schritt' : DATENLAGE_DEFAULT_VIEW
+  return typeof v === 'string' && steps.some((s) => s.id === v) ? v : null
 }

@@ -302,6 +302,34 @@ the reasoning in full stands in that component's header comment.
   figure is text). The ministries' small columns (`MeterColumns`) touch too,
   with the week under the middle and an open last class: seven columns are
   what a row on a phone holds.
+- **A grid of states is a matrix of the charts' swatches** (maintainer,
+  03.12.2026; `DatenlageMatrix`, the overview of `/datenlage`). Where every
+  source has one state per step, the page shows them as a table of marks:
+  the sources as columns under short codes, the steps as rows under their
+  phases' bars, and the words one click away. A row opens in place to the
+  texts of its cells, and the open row stands in the address (`?schritt=`),
+  so it works without JavaScript and can be sent. Until then the page held
+  the cells as text only, in two views; a reader had to read them to see
+  where a step is thin, and the first screen was the legend. A page comment
+  of 14.11.2026 said „no table: eleven columns fit no text column", which
+  holds for cells of words and not for marks. Six marks in `STACK_TONE`'s
+  grammar: ink for „veröffentlicht"; the light grey for „teilweise", whose
+  part the opened row says; the dashed outline for the source's gap, the
+  hollow one for the monitor's, the dotted one for „nicht erhoben"; and the
+  one texture, diagonal stripes (`hatch`), for what the source does not name
+  and the monitor infers. Stripes are the usual chart sign for an estimated
+  value, and the one mark here that cannot be taken for „veröffentlicht" or
+  for „teilweise". The EU is no column: eight of its ten cells said „eigenes
+  Verfahren" or „nicht erhoben", and its own block says what is read. On a
+  narrow sheet the same table is a block per step, its swatches in a strip
+  under the codes, which stick to the window. Rejected on mocks the same
+  day: round marks for the source and square ones for the monitor (seven
+  marks to learn); a cell of two halves, source and monitor (twice the
+  marks); a second grey for the inferred link (alone it reads as ink, so a
+  fragile link looks „veröffentlicht"); the dashed outline filled grey (the
+  busiest mark of the sheet). The hatch rejected for the stacked bar on
+  29.11.2026 stood beside four greys; here it is the one texture among flat
+  fills.
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer, 29.11.2026: „our rules should be
   defined by the components itself"). The shades, the row and column
