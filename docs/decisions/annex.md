@@ -237,6 +237,17 @@ in `docs/decisions/draft-check.md`. What an entry holds, and the other areas:
   compared: 625 d.B. XXVIII §§ 90b and 96a, 1493 d.B. XXVII § 27.
 - **`normalizeText` turns an en dash into a hyphen** on every path, so a
   column shows „-" where the document prints „–". It is one sign and no word.
+- **A heading between two §§ can be read at the foot of the § above it**
+  (PDF reader, found 03.12.2026). Where the draft inserts a § beside
+  another, the two columns differ in what stands under that one: 116/ME
+  XXVIII prints the next part's heading („Sechster Teil …") under EO § 74a
+  on the left and under the new § 74b on the right, and 4/ME prints the new
+  § 271d's heading under UGB § 271c on the right. The § above then shows a
+  change no instruction makes, and since such a § has no Lesefassung of its
+  own (`docs/decisions/lesefassung.md`), the page says „nicht gefunden"
+  there: § 74a and § 271c among the 13 of GP XXVIII. A third, QJF-G § 15
+  (123/ME), is no misreading: the draft retitles the Abschnitt the § opens,
+  and a line on a division names no §.
 
 ## Rejected alternatives
 

@@ -34,7 +34,7 @@
 
 import type { Instruction, RefusedInstruction } from './lawApply'
 import type { LawNode } from '../lawtext/konsTree'
-import { articleQualifier, createdParagraphs, createdUnits, isTocInstruction, mentionedUnits, namedParagraphs, opAddress, refusedAddresses } from './novao'
+import { articleQualifier, createdParagraphs, createdUnits, isTocInstruction, mentionedUnits, namedParagraphs, opAddress, refusedAddresses, type NovaoOp } from './novao'
 import type { ConsolidatedWithheldCause } from '../../../shared/types'
 import { articleNumberKey, isDivision, isSchedule, unitKey } from '../text/designation'
 import { PARAGRAPH_NUMBER } from '../../../shared/utils/paragraphNumber'
@@ -299,6 +299,9 @@ export function refusedUnits(unresolved: Iterable<string>, refusedLines: readonl
  * ersetzt"), of a renumbering („erhält die Paragraphenbezeichnung ‚§ 15.'")
  * and of a refused insertion were locked but never counted: no outcome, and
  * the page labelled their annex block „Anweisung nicht gefunden".
+ *
+ * **The § a new § is inserted beside does not count** (03.12.2026,
+ * `insertsBeside`): it is fetched (`anchorParagraphs`), never changed.
  */
 export function addressedParagraphs(
   instructions: readonly Instruction[],
@@ -311,7 +314,7 @@ export function addressedParagraphs(
     // Anl. 1, and everything downstream holds the unit under this key. Every
     // § of „Die §§ 12a und 13 entfallen", not the first one only — the second
     // was neither counted nor fetched, and the instruction failed on it.
-    for (const para of address ? namedParagraphs(address) : []) {
+    for (const para of address && !insertsBeside(op, payload, line) ? namedParagraphs(address) : []) {
       // „Abschnitt 4" is no § of the denominator, and § 4 even less.
       if (isDivision(para)) continue
       const id = unitKey(para)
@@ -336,6 +339,60 @@ export function addressedParagraphs(
       if (isDivision(para)) continue
       const id = unitKey(para)
       if (id) out.add(id)
+    }
+  }
+  return [...out].sort(byParagraphOrder)
+}
+
+/**
+ * Whether the operation inserts whole §§ beside the § it names: „Nach § 505
+ * wird folgender § 506 samt Überschrift angefügt", „Vor § 5 wird folgender
+ * § 4a eingefügt". The named § only says where the new one goes, and the
+ * engine leaves its text as it stands (`insertAfter` in `kons/lawApply.ts`
+ * splices the new § in beside it).
+ *
+ * Not where the new § is placed by its number (`where: 'number'`): there the
+ * address is the new § itself. Not an insertion inside the § („Nach § 5
+ * Abs. 2 wird folgender Abs. 2a eingefügt"), which writes into it. And not
+ * `append`, which adds the new unit to the unit it names.
+ *
+ * **And only where the line brings a unit into being** (`createdParagraphs`,
+ * the reading the denominator counts the new § by). „In § 17 wird nach der
+ * Paragraphenbezeichnung die Absatzbezeichnung „(1)" eingefügt" (107/ME
+ * XXVIII) is read as a § inserted, writes „(1)" into § 17 and creates
+ * nothing: taken for an anchor, § 17 lost the refusal it carries for an
+ * „Anweisung nicht gefunden" it does not deserve.
+ */
+function insertsBeside(op: NovaoOp, payload: Instruction['payload'], line: string): op is Extract<NovaoOp, { kind: 'insertAfter' }> {
+  return op.kind === 'insertAfter' && op.child === 'para' && op.where !== 'number' && createdParagraphs(op, payload, line).length > 0
+}
+
+/**
+ * The §§ an Artikel needs in the stock and does not change: the anchors of
+ * the §§ it inserts beside them (`insertsBeside`), where no other
+ * instruction counts them (03.12.2026).
+ *
+ * Fetched, so the new § has its place — without it the insertion fails
+ * („Anker nicht im geltenden Text"). Never counted and never given an
+ * outcome: 116/ME XXVIII counted § 505 EO beside the § 506 it gains, and the
+ * page said of § 505, which the Beilage prints unchanged as the place, that
+ * the Beilage showed no change to check our result against („Ganzer
+ * Paragraph in der vorgeschlagenen Fassung nicht gezeigt"); its § 74a, the
+ * anchor of § 74b, was shown whole „in der vorgeschlagenen Fassung" as RIS
+ * has it. Both read as a change the draft does not make.
+ *
+ * A refused line keeps every § it names (`refusedLineUnits`): what it would
+ * have done is unknown, and over-counting is the safe direction there.
+ */
+export function anchorParagraphs(instructions: readonly Instruction[], addressed: readonly string[]): string[] {
+  const counted = new Set(addressed)
+  const out = new Set<string>()
+  for (const { op, payload, line } of instructions) {
+    if (!insertsBeside(op, payload, line)) continue
+    for (const para of namedParagraphs(opAddress(op))) {
+      if (isDivision(para)) continue
+      const id = unitKey(para)
+      if (id && !counted.has(id)) out.add(id)
     }
   }
   return [...out].sort(byParagraphOrder)

@@ -36,6 +36,28 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **Silence is not „unchanged".** Every list of shown §§ carries its balance
   („gezeigt N von M"). A refused § stays in the denominator, and our own load
   ceilings are named as ours, never as an engine refusal (§12.12a).
+- **The § a new § is inserted beside is not a § the draft changes**
+  (03.12.2026, `anchorParagraphs` in `kons/konsGate.ts`). „Nach § 505 wird
+  folgender § 506 samt Überschrift angefügt" changes § 506; § 505 only says
+  where it goes. It is fetched, since the insertion needs it, and loaded on
+  top of the § budget; it is not counted and has no outcome. Counted, every
+  such anchor stood for a change the draft does not make: „Ganzer Paragraph
+  … nicht gezeigt: … keine Änderung, an der sich unser Ergebnis prüfen
+  ließe" (116/ME XXVIII, EO § 505), the whole § „in der vorgeschlagenen
+  Fassung" as RIS has it (EO § 74a), or, where the Beilage does not print
+  it, a § the draft „also changes" at the end of its law. Only where the
+  line brings a unit into being (`createdParagraphs`): „In § 17 wird nach
+  der Paragraphenbezeichnung die Absatzbezeichnung „(1)" eingefügt"
+  (107/ME) reads as a § inserted and writes into § 17. Not an insertion
+  inside the § („Nach § 5 Abs. 2 …"), a § placed by its number, an
+  `append`, a refused line, or an anchor another line changes. The
+  Beilage's own print of such a § stays „unverändert" in the annex section:
+  the ministry prints it as the place. Measured over the 168
+  Ministerialentwürfe of GP XXVIII (built server, accounting before and
+  after): 162 §§ out of the count (4,852 → 4,690), „anhang-schweigt" 185 →
+  39, §§ at the end of a law 218 → 69, three more „nicht gefunden" (see
+  „A heading between two §§" in `docs/decisions/annex.md`); no annex mark
+  moved on either path.
 - **„Confirmed" is a finding, never the default,** and unchecked is not
   checked-and-wrong. Withheld text is emptied on the server (§12.13).
 - **Real states answer, outages throw.** A timeout is never cached as a fact

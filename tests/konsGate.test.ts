@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addressedLabels, addressedParagraphs, byParagraphOrder, gateParagraph, inPrintedOrder, refusedUnits, touchedKey, unitsByKey } from '../server/utils/kons/konsGate'
+import { addressedLabels, addressedParagraphs, anchorParagraphs, byParagraphOrder, gateParagraph, inPrintedOrder, refusedUnits, touchedKey, unitsByKey } from '../server/utils/kons/konsGate'
 import { unitKey } from '../server/utils/text/designation'
 import { applyNovelle, instructionsFromUnits, parsePayload, type Instruction, type StandingLaw } from '../server/utils/kons/lawApply'
 import { createdUnits, opAddress, parseInstruction, refusedAddresses } from '../server/utils/kons/novao'
@@ -68,6 +68,44 @@ describe('addressedParagraphs — der Nenner der Anzeige', () => {
   it('counts a § the draft inserts, which the standing law does not have', () => {
     const instructions = instr('Nach § 5 wird folgender § 5a samt Überschrift eingefügt:', ['Neue Überschrift', '§ 5a. (1) Neuer Paragraph.'])
     expect(addressedParagraphs(instructions, [])).toContain('5a')
+  })
+
+  // 116/ME XXVIII: „Nach § 505 wird folgender § 506 samt Überschrift
+  // angefügt" changes § 506 alone, and the page said of § 505 that the
+  // Beilage showed no change to check our result against (03.12.2026).
+  it('counts the § inserted beside an anchor, and fetches the anchor without counting it', () => {
+    const after = instr('Nach § 505 wird folgender § 506 samt Überschrift angefügt:', ['Inkrafttretens- und Übergangsbestimmung', '§ 506. Neuer Text.'])
+    expect(addressedParagraphs(after, [])).toEqual(['506'])
+    expect(anchorParagraphs(after, addressedParagraphs(after, []))).toEqual(['505'])
+    const before = instr('Vor § 5 wird folgender § 4a samt Überschrift eingefügt:', ['Neue Überschrift', '§ 4a. Neuer Text.'])
+    expect(addressedParagraphs(before, [])).toEqual(['4a'])
+    expect(anchorParagraphs(before, addressedParagraphs(before, []))).toEqual(['5'])
+    // Its label is still read: the anchor is fetched under it.
+    expect(addressedLabels(after, []).labels.get('505')).toBe('§ 505')
+  })
+
+  it('keeps counting an anchor that another instruction changes, or that the insertion changes inside', () => {
+    const both = [
+      ...instr('In § 505 Abs. 2 wird das Wort "A" durch das Wort "B" ersetzt.'),
+      ...instr('Nach § 505 wird folgender § 506 samt Überschrift angefügt:', ['Überschrift', '§ 506. Neuer Text.']),
+    ]
+    expect(addressedParagraphs(both, [])).toEqual(['505', '506'])
+    expect(anchorParagraphs(both, addressedParagraphs(both, []))).toEqual([])
+    // „Nach § 5 Abs. 2 wird folgender Abs. 2a eingefügt" writes into § 5.
+    const inside = instr('Nach § 5 Abs. 2 wird folgender Abs. 2a eingefügt:', ['(2a) Neu.'])
+    expect(addressedParagraphs(inside, [])).toEqual(['5'])
+    expect(anchorParagraphs(inside, addressedParagraphs(inside, []))).toEqual([])
+  })
+
+  // 107/ME XXVIII, Bundesstraßengesetz 1971: „Paragraphenbezeichnung" reads
+  // as a § inserted, but the line writes „(1)" into § 17 and creates nothing.
+  // Taken for an anchor, § 17 lost its „verweigert" for „Anweisung nicht
+  // gefunden" (the first measurement of 03.12.2026).
+  it('keeps counting a § where the line inserting „beside" it creates no unit', () => {
+    const designation = instr('In § 17 wird nach der Paragraphenbezeichnung die Absatzbezeichnung "(1)" eingefügt.')
+    expect(designation[0]!.op).toMatchObject({ kind: 'insertAfter', child: 'para' })
+    expect(addressedParagraphs(designation, [])).toEqual(['17'])
+    expect(anchorParagraphs(designation, addressedParagraphs(designation, []))).toEqual([])
   })
 
   it('orders lettered §§ after their number', () => {
@@ -344,7 +382,9 @@ describe('the denominator counts what the draft brings into being (26.10.2026)',
       ...instr('§ 14a erhält die Paragraphenbezeichnung "§ 15." .'),
       ...instr('Nach Anlage 2 wird folgende Anlage 3 samt Überschrift angefügt:', ['Anlage 3', 'Inhalt.']),
     ]
-    expect(addressedParagraphs(instructions, [])).toEqual(['14a', '15', '42', '42a', '42b', 'Anl. 2', 'Anl. 3'])
+    // Anlage 2 is only where Anlage 3 goes: fetched, not counted (03.12.2026).
+    expect(addressedParagraphs(instructions, [])).toEqual(['14a', '15', '42', '42a', '42b', 'Anl. 3'])
+    expect(anchorParagraphs(instructions, addressedParagraphs(instructions, []))).toEqual(['Anl. 2'])
     expect(addressedLabels(instructions, []).labels.get('42b')).toBe('§ 42b')
   })
 

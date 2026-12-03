@@ -325,6 +325,45 @@ describe('annexKeepsUnit', () => {
   })
 })
 
+describe('consolidate — the § a new § is inserted beside (03.12.2026)', () => {
+  // 116/ME XXVIII, Artikel 13: „Nach § 505 wird folgender § 506 samt
+  // Überschrift angefügt". § 505 only says where § 506 goes; the Beilage
+  // prints it unchanged as the place, and the page said of it that the
+  // Beilage showed no change to check our result against.
+  const T = 'Änderung des Testgesetzes'
+  const II = 'Änderung des Testgesetzes (Teil II)'
+  const insert = (anchor: string, id: string) =>
+    `<absatz typ="novao1">1. Nach &sect; ${anchor} wird folgender &sect; ${id} samt &Uuml;berschrift angef&uuml;gt:</absatz><ueberschrift typ="para">&bdquo;Neu ${id}</ueberschrift><absatz typ="abs"><gldsym>&sect; ${id}.</gldsym> Neu ${id} gilt.&ldquo;</absatz>`
+
+  it('gives the anchor no outcome and counts only the new §, which it still inserts', async () => {
+    const blocks = draft(artikel('1', T, insert('5', '5a')))
+    const rows = [pair(T, '§ 5. (1) bis (2) …', '§ 5. (1) bis (2) …', '§ 5.', true), pair(T, '', 'Neu 5a § 5a. Neu 5a gilt.', '§ 5a.')]
+    const fetched: string[] = []
+    const r = await consolidate(who, blocks, '2026-01-01', { ...sources(rows), paragraphXml: async (ref) => (fetched.push(ref.label), PARA_5) })
+    expect(r.paragraphs.map((p) => p.id)).toEqual(['5a'])
+    expect(r.withheld).toEqual([])
+    expect(r.touched).toBe(1)
+    // The anchor is read all the same: without it the new § has no place.
+    expect(fetched).toEqual(['§ 5'])
+    expect(consolidationBalance(r)).toEqual({ balanced: true, missing: 0, twice: [] })
+  })
+
+  it('still places a § beside one the Artikel before created', async () => {
+    // Teil II's anchor is no RIS document: it stands in what Teil I left.
+    const blocks = draft(artikel('1', T, insert('5', '5a')) + artikel('2', II, insert('5a', '5b')))
+    const rows = [
+      pair(T, '§ 5. (1) bis (2) …', '§ 5. (1) bis (2) …', '§ 5.', true),
+      pair(T, '', 'Neu 5a § 5a. Neu 5a gilt.', '§ 5a.'),
+      pair(II, '§ 5a. …', '§ 5a. …', '§ 5a.', true),
+      pair(II, '', 'Neu 5b § 5b. Neu 5b gilt.', '§ 5b.'),
+    ]
+    const r = await consolidate(who, blocks, '2026-01-01', sources(rows))
+    expect(r.paragraphs.map((p) => [p.annexLaw, p.id])).toEqual([[T, '5a'], [II, '5b']])
+    expect(r.withheld).toEqual([])
+    expect(r.touched).toBe(2)
+  })
+})
+
 describe('consolidate — no ceiling on laws (19.11.2026)', () => {
   // 116/ME XXVIII amends 65 laws in 289 §§: a ceiling of 40 laws withheld the
   // §§ of Artikel 42 onward as „more §§ than we load", under the budget.

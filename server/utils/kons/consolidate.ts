@@ -31,7 +31,7 @@ import type {
 } from '../../../shared/types'
 import type { DraftIdentity } from '../ris/draftIdentity'
 import { guardParagraph } from './applyGuard'
-import { addressedLabels, addressedParagraphs, byParagraphOrder, gateParagraph, inPrintedOrder, refusedUnits, unitsByKey } from './konsGate'
+import { addressedLabels, addressedParagraphs, anchorParagraphs, byParagraphOrder, gateParagraph, inPrintedOrder, refusedUnits, unitsByKey } from './konsGate'
 import { anlageLabelKey, bareParaId, isSchedule, kapitelLabelWithoutPoint, unitKey } from '../text/designation'
 import { konsLawUrl, type KonsLawAtDate, type KonsParagraphRef } from '../ris/konsLaw'
 import { diffTokens } from '../diff/wordDiff'
@@ -201,6 +201,8 @@ interface ArticleWork {
   instructions: Instruction[]
   refused: RefusedInstruction[]
   addressed: string[]
+  /** §§ fetched as the place of a § inserted beside them, and not changed: no outcome, not counted (`anchorParagraphs`). */
+  anchors: string[]
   /** The RIS label of every addressed § but the doubled ones (`addressedLabels`). */
   labels: Map<string, string>
   /** Numbers the Artikel names under two labels: withheld as `nummer-doppelt`, nothing fetched for them. */
@@ -236,6 +238,8 @@ function wholeTextParagraphs(w: ArticleWork, annex: AnnexOf): void {
   if (added.length === 0) return
   for (const id of added) labels.set(id, isSchedule(id) ? id : `§ ${id}`)
   w.addressed = [...w.addressed, ...added].sort(byParagraphOrder)
+  // An anchor the line on the whole text may change is counted with the rest.
+  w.anchors = w.anchors.filter((id) => !added.includes(id))
   if (refused) for (const id of added) w.locked.add(id)
 }
 
@@ -315,7 +319,8 @@ export async function consolidate(
     // a law divided into Artikel files its § 3 as „Art. 2 § 3", and a
     // number addressed under two labels has none (`doubled`).
     const { labels, doubled } = addressedLabels(instructions, refused)
-    return [{ article, instructions, refused, addressed: addressedParagraphs(instructions, refused), labels, doubled, locked: new Set<string>() }]
+    const addressed = addressedParagraphs(instructions, refused)
+    return [{ article, instructions, refused, addressed, anchors: anchorParagraphs(instructions, addressed), labels, doubled, locked: new Set<string>() }]
   })
   /**
    * The §§ of a law the draft enacts anew that the annex shows changing
@@ -428,7 +433,8 @@ export async function consolidate(
     // answer for the other: that number is fetched for neither and withheld
     // (`doubled`), the rest of the Artikel runs.
     const labels = w.labels
-    const fetched = w.addressed.filter((id) => !w.doubled.has(id))
+    // The anchors too: an insertion beside a § needs that § in the stock.
+    const fetched = [...w.addressed, ...w.anchors].filter((id) => !w.doubled.has(id))
 
     // Where the budget bites, it should bite the §§ that could show
     // nothing anyway.
@@ -485,7 +491,11 @@ export async function consolidate(
   })
 
   // The allotment, pure and in order — before the fetching, not inside it.
-  const budget = { left: KONS_MAX_PARAGRAPHS }
+  // The ceiling is one on the §§ the draft changes, which the page's
+  // sentence names („mehr Paragraphen, als wir für eine Seite laden"); the
+  // anchors they need are loaded on top of it, or a draft under the ceiling
+  // could lose a § to them (`obergrenze`).
+  const budget = { left: KONS_MAX_PARAGRAPHS + workable.reduce((n, w) => n + w.anchors.length, 0) }
   const jobs = resolved.flatMap((r) => {
     if (r.kind === 'failed') {
       withhold(r.w, r.w.addressed, r.cause)
@@ -517,7 +527,7 @@ export async function consolidate(
     const refusedBefore = new Set<string>()
     for (const job of chain) {
       const { w, law, queue, skipped, labelOf, inRis, joined } = job
-      const { instructions, refused, addressed } = w
+      const { instructions, refused, addressed, anchors } = w
       // The budget chose WHICH §§ (the covered ones first); the engine reads
       // them in the order the law prints them, or a range replacement fails
       // on a stock whose §§ came back out of turn (`inPrintedOrder`).
@@ -527,7 +537,8 @@ export async function consolidate(
       // addresses it.
       const stock = loaded.map((tree) => carried.get(stockKey(tree)) ?? tree)
       const present = new Set(stock.map(stockKey))
-      for (const id of addressed) {
+      // An anchor too: Teil II may insert beside a § Teil I created.
+      for (const id of [...addressed, ...anchors]) {
         const earlier = carried.get(id)
         if (earlier && !present.has(id)) stock.push(earlier)
       }
