@@ -953,7 +953,7 @@ const niederoesterreich: LandReader = {
  * draft page was answered 403 under the monitor's User-Agent, and so was
  * the production server's first cold read after the deploy — some 210
  * pages from three reads at once. So every request goes through one pace
- * (`STMK_PACER`: one a second, silence after a 403), a batch of pages
+ * (`STMK_PACER`: one every ten seconds, silence after a 403), a batch of pages
  * shares a session, and every page is held for hours.
  */
 const STMK_TTL_S = 60 * 60 * 6
@@ -1081,8 +1081,9 @@ const steiermark: LandReader = {
    * minutes (06.11.2026). */
   open: stmkCurrent,
   all: async () => {
-    /* A cold read of a period takes a minute or more at PALLAST's pace —
-     * the current one's 38 pages, the closed ones' 170 — and a draft's page
+    /* A cold read of a period takes minutes at PALLAST's pace — about
+     * seven for the current one's 38 pages, half an hour for the closed
+     * ones' 170 — and a draft's page
      * waits for this list (its Kundmachung search). No request waits for it:
      * it goes on in the background, and until it is in, Steiermark is „nicht
      * abrufbar" rather than a list that leaves drafts out without a word. */

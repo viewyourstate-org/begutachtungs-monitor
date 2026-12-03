@@ -52,11 +52,20 @@ import { LandSession, SitePacer, documentLink, documentLinkParts, pageForms, pos
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
 /**
- * Every request to PALLAST, from every session in this process: one a
- * second, and two hours of silence after a 403 (`SitePacer`), which a
+ * Every request to PALLAST, from every session in this process: one every
+ * ten seconds, and two hours of silence after a 403 (`SitePacer`), which a
  * restart does not forget (`pauseFile.ts`).
+ *
+ * TEN SECONDS (03.12.2026): one a second was enough load on PALLAST to be
+ * noticed, above all for drafts with large Beilagen; the operator asked for
+ * one request every 5 to 10 seconds, and below that its bot filter stays
+ * quiet. Ten, the slow end, because the closed periods are on disk
+ * (`stmkPastStore.ts`) and little else is read in a row. With two pages at
+ * a time (`STMK_CONCURRENCY`) a request waits about 20 seconds for its
+ * turn, inside the queue's 60; the current period's some 40 pages take
+ * about seven minutes, served from the cache meanwhile.
  */
-export const STMK_PACER = new SitePacer(1_000, 2 * 60 * 60 * 1000, 60_000, pauseFile('stmk'))
+export const STMK_PACER = new SitePacer(10_000, 2 * 60 * 60 * 1000, 60_000, pauseFile('stmk'))
 
 /** One Landtag period's PALLAST: `key` prefixes its drafts' numbers — none for the current one. */
 export interface StmkPeriod {
