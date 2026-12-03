@@ -5,6 +5,7 @@ import type { Component } from 'vue'
 import { entwurfFrameCredits, entwurfFrameView, NEW_LAW_DE, type CarriedDraftLine, type EntwurfFrameMethod } from '~/utils/entwurfFrame'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { BUNDESRECHT_FACT_ANCHOR, EU_FACT_ANCHOR } from '~/utils/origin'
+import { vorblattRowView, type VorblattFact } from '~/utils/vorblattView'
 import MethodBundLand from '~/components/method/MethodBundLand.vue'
 import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
 
@@ -13,7 +14,8 @@ import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
  * hairline frame of the facts you consult (box grammar, 03.10.2026), with
  * its credit line under the edge. `AmendedLawsFrame` until 06.11.2026, when
  * the draft's origin joined the law it changes: the rows mirror the Entwurf station's line — „Ändert" ·
- * „Setzt EU-Recht um" (the marker's own words: acts, related counts, the
+ * „Wesentliche Auswirkungen" (what the ministry's Vorblatt names, in its
+ * words; 03.12.2026) · „Setzt EU-Recht um" (the marker's own words: acts, related counts, the
  * deadline strip and its footnotes inside the frame, as the Frist bar sits
  * in the Begutachtung's) · on a Land's draft „Führt aus" (Grundsatzgesetze)
  * and „Setzt um" (Art.-15a agreements). A draft that creates a law has
@@ -27,6 +29,8 @@ import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
  */
 const props = defineProps<{
   laws?: AmendedLawsResponse | null
+  /** A federal draft's Vorblatt answer (`useVorblatt`); a Land's page passes none and shows no row. */
+  vorblatt?: VorblattFact | null
   eu?: EuRechtResponse | null
   bundesrecht?: LandBundesrechtResponse | null
   /** The page's side of the EU strip; without it the dates stay a row of text. */
@@ -44,6 +48,7 @@ const props = defineProps<{
 const LAW_FOLD_AT = 5
 const view = computed(() => entwurfFrameView(props))
 const credits = computed(() => entwurfFrameCredits(props, view.value))
+const wirkungen = computed(() => vorblattRowView(props.vorblatt))
 const euId = EU_FACT_ANCHOR.slice(1)
 const bundId = BUNDESRECHT_FACT_ANCHOR.slice(1)
 /* The method texts the credit line's „Methode" opens, by the id the pure
@@ -87,6 +92,12 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
           </ul>
         </Disclosure>
       </template>
+      <!-- The ministry's statement, then what could not be read under it
+           (`vorblattView.ts`). No colour, no icon: the words are theirs. -->
+      <template v-if="wirkungen" #value-wirkungen>
+        <p v-if="wirkungen.text" class="mt-1 text-ink-secondary">{{ wirkungen.text }}</p>
+        <GapNote v-if="wirkungen.gap" :text="wirkungen.gap" class="mt-1 text-ink-secondary" />
+      </template>
       <template #value-eu>
         <div :id="euId" class="mt-1 scroll-mt-6">
           <DraftEuFact :data="eu" :timeline="timeline" />
@@ -109,8 +120,9 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
     </FactList>
     <!-- ONE line for every row: which documents, of whom, which Fassung. -->
     <SectionCredits :sources="[]" :marked="false">
-      <span v-if="credits.items.length || credits.landDocs.length">Quellen:</span>
+      <span v-if="credits.ris || credits.items.length || credits.landDocs.length">Quellen:</span>
       <span v-if="credits.landDocs.length"><template v-for="(doc, i) in credits.landDocs" :key="doc.url + doc.label"><template v-if="i > 0">{{ i === credits.landDocs.length - 1 ? ' und ' : ', ' }}</template><ExternalLink :href="doc.url" class="link-muted">{{ doc.label }}</ExternalLink></template> ({{ credits.landPublisher }})</span>
+      <span v-if="credits.ris"><template v-for="(name, i) in credits.ris.names" :key="name.what + (name.href ?? '')"><template v-if="i > 0">{{ i === credits.ris.names.length - 1 ? ' und ' : ', ' }}</template><ExternalLink v-if="name.href" :href="name.href" class="link-muted">{{ name.what }}</ExternalLink><template v-else>{{ name.what }}</template></template>{{ credits.ris.tag }}</span>
       <span v-for="item in credits.items" :key="item">{{ item }}</span>
       <span v-if="credits.asOf">Verlinkt in der Fassung vom {{ formatDateDe(credits.asOf) }}</span>
       <template v-if="credits.methods.length" #method>

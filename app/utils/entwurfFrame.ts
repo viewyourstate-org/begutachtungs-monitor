@@ -1,17 +1,20 @@
 /**
  * The opening frame of „Der Entwurf":
  * the facts of the draft as a reader consults them, in the order of the
- * Entwurf station's line — „Ändert …" · „Setzt EU-Recht um" · „Führt aus"
- * · „Setzt um" —, in the grey frame of the box grammar, with
+ * Entwurf station's line — „Ändert …" · „Wesentliche Auswirkungen" ·
+ * „Setzt EU-Recht um" · „Führt aus" · „Setzt um" —, in the grey frame of
+ * the box grammar, with
  * ONE credit line under its edge naming every source once.
  *
  * Pure: `EntwurfFrame.vue` renders what this returns.
  */
 import type { AmendedLawsResponse, DraftDocument, EuRechtResponse, LandBundesrechtResponse, TraceLink } from '#shared/types'
 import { citeLineDe } from '#shared/utils/citations'
+import type { SourceItemParts } from '#shared/utils/provenance'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
 import { bundesrechtRows, type BundesrechtRowView } from './bundesrecht'
 import { euFactView } from './euRecht'
+import { VORBLATT_DE, vorblattRowView, vorblattSourceLinks, type VorblattFact } from './vorblattView'
 
 /** A row of the frame — `FactList`'s `Fact`, restated so this module stays free of `.vue` imports. */
 export interface Fact {
@@ -77,12 +80,15 @@ const UNREAD_DE: Record<NonNullable<AmendedLawsResponse['unread']>, string> = {
  * Gesetzestext linked — „Geltendes Recht: Keines" until 20.11.2026, a row
  * that told the reader what the draft is not and hid what it is, its text,
  * in the folded „Dokumente"; `unread`: „Geltendes Recht: Nicht lesbar");
+ * „Wesentliche Auswirkungen", the Vorblatt's own heading, on a federal
+ * draft whose Vorblatt answer is there — a reading or a gap, never while it
+ * is on its way (03.12.2026, `vorblattView.ts`);
  * the EU marker's own words as the label („Setzt EU-Recht um", „Begleitet
  * EU-Verordnungen", „Begleitet eine EU-Richtlinie"), only with a named act
  * — without one the station says it, and a row would only repeat it; „Führt
  * aus" and „Setzt um" on a Land's draft, named acts only.
  */
-export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; carried?: CarriedDraftLine | null; documents?: readonly DraftDocument[] | null; citeAs?: string | null }): EntwurfFrameView {
+export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; vorblatt?: VorblattFact | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; carried?: CarriedDraftLine | null; documents?: readonly DraftDocument[] | null; citeAs?: string | null }): EntwurfFrameView {
   const facts: Fact[] = []
   // An Initiativantrag's consulted draft first (decision 9 of 14.11.2026):
   // where the text came from, before what it changes.
@@ -98,6 +104,7 @@ export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; eu?
     // Gesetz" needs evidence, and without a law named the frame vanished.
     facts.push({ key: 'recht-offen', title: 'Geltendes Recht', text: UNREAD_DE[a.unread] })
   }
+  if (vorblattRowView(input.vorblatt)) facts.push({ key: 'wirkungen', title: VORBLATT_DE.title })
   const eu = euFactView(input.eu)
   if (eu?.acts.length) facts.push({ key: 'eu', title: eu.lead })
   const rows = bundesrechtRows(input.bundesrecht)
@@ -118,13 +125,15 @@ export interface CarriedDraftLine {
   after: string
 }
 
-/** „Geltende Fassung, Vorblatt und Bundesgesetzblatt". */
-function listDe(names: readonly string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`
-}
-
 export interface EntwurfFrameCredits {
-  /** „Quellen:" before the items. */
+  /**
+   * What the rows read from RIS, one item, each name linked where the line
+   * links its document: „Geltende Fassung, Vorblatt und Gesetzestext (RIS)",
+   * the Vorblatt PDFs of „Wesentliche Auswirkungen" linked (03.12.2026).
+   * Null where no row read RIS.
+   */
+  ris: SourceItemParts | null
+  /** „Quellen:" before the items; the RIS item stands before them. */
   items: string[]
   /** The Land's documents the facts were read from, linked, once each — then „(Land Tirol)". */
   landDocs: TraceLink[]
@@ -143,17 +152,26 @@ export interface EntwurfFrameCredits {
 export type EntwurfFrameMethod = 'eu-recht' | 'bund-land'
 
 /** The one credit line under the frame: every source the rows read, once. */
-export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; publisher?: string | null }, view: EntwurfFrameView): EntwurfFrameCredits {
+export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; vorblatt?: VorblattFact | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; publisher?: string | null }, view: EntwurfFrameView): EntwurfFrameCredits {
   const shows = (key: string) => view.facts.some((f) => f.key === key)
-  const ris: string[] = []
-  if (shows('recht')) ris.push('Geltende Fassung')
+  const ris: SourceItemParts['names'] = []
+  const has = (what: string) => ris.some((n) => n.what === what)
+  if (shows('recht')) ris.push({ what: 'Geltende Fassung' })
+  // The Vorblatt PDFs „Wesentliche Auswirkungen" read, linked; the EU fact
+  // reads the same PDFs and names no second „Vorblatt".
+  const vorblaetter = shows('wirkungen') && !input.publisher ? vorblattSourceLinks(input.vorblatt) : []
+  for (const v of vorblaetter) ris.push({ what: v.label, href: v.url })
   const eu = shows('eu') ? euFactView(input.eu) : null
   // A Bund draft's EU fact reads RIS documents; a Land's reads the Land's own (`input.publisher`).
-  if (eu && !input.publisher) for (const s of eu.sources) if (s.publisher === 'ris' && !ris.includes(s.what)) ris.push(s.what)
+  if (eu && !input.publisher) {
+    for (const s of eu.sources) {
+      if (s.publisher !== 'ris' || has(s.what) || (s.what === VORBLATT_DE.source && vorblaetter.length)) continue
+      ris.push({ what: s.what })
+    }
+  }
   const bundShown = shows('fuehrt-aus') || shows('setzt-um')
-  if (bundShown && (input.bundesrecht?.findings ?? []).some((f) => f.risUrl)) ris.push('Bundesgesetzblatt')
+  if (bundShown && (input.bundesrecht?.findings ?? []).some((f) => f.risUrl)) ris.push({ what: 'Bundesgesetzblatt' })
   const items = [
-    ...(ris.length ? [`${listDe(ris)} (RIS)`] : []),
     ...(eu?.deadlines.length ? ['Fristen (EUR-Lex)'] : []),
     // The documents list is Parliament's (`DraftDetail.documents`).
     ...(view.newLaw ? [`${view.newLaw.title} (Parlament)`] : []),
@@ -168,6 +186,7 @@ export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; 
     }
   }
   return {
+    ris: ris.length ? { names: ris, tag: ' (RIS)' } : null,
     items,
     landDocs,
     landPublisher: landDocs.length ? input.publisher ?? null : null,

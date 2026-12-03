@@ -65,8 +65,8 @@ const gp = computed(() => String(route.params.gp ?? ''))
 const inr = computed(() => Number(route.params.inr ?? 0))
 const url = computed(() => `/api/drafts/${gp.value}/${inr.value}`)
 
-/* The three fetches with a server deadline (`useExplanations`, `useEuRecht`,
- * `useMeBundesrecht`) need nothing but the address, so they start BEFORE the
+/* The four fetches with a server deadline (`useExplanations`, `useEuRecht`,
+ * `useVorblatt`, `useMeBundesrecht`) need nothing but the address, so they start BEFORE the
  * draft's awaited fetch (12.11.2026): on the server that await holds setup,
  * and registered after it each began its ~800 ms deadline only once the
  * draft had arrived — the page waited for the sum, not the longer of the two.
@@ -77,6 +77,10 @@ const { data: explanations } = useExplanations(() => ({ gp: gp.value, inr: inr.v
 /* Whether the draft implements EU law — one bare fact in the ProcedureCard,
  * a row of „Der Entwurf"'s opening frame (`EntwurfFrame`). */
 const { data: euRecht } = useEuRecht(() => ({ gp: gp.value, inr: inr.value }))
+/* What the ministry's Vorblatt names as significant effects, or its
+ * sentence that none arise — the row „Wesentliche Auswirkungen" of the same
+ * frame, read from the same PDF. */
+const { fact: vorblatt } = useVorblatt(() => ({ gp: gp.value, inr: inr.value }))
 /* Once the draft's Grundsatzgesetz is kundgemacht: the Land drafts that
  * carry it out, as a detail line of the Bundesgesetzblatt station — the
  * procedure after the Kundmachung, not a property of the draft. Its sources join the card's credit line. */
@@ -579,7 +583,7 @@ const ministryLinks = computed(() => {
                  implements, their deadlines beside the Begutachtung —
                  in the order of the Entwurf station's line, one credit line
                  under the frame. -->
-              <EntwurfFrame :laws="amendedLaws" :eu="euRecht" :timeline="euTimelineCtx" :documents="data.documents" :cite-as="draftCitationDe(data.citation, data.gp)" />
+              <EntwurfFrame :laws="amendedLaws" :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" :documents="data.documents" :cite-as="draftCitationDe(data.citation, data.gp)" />
 
               <!-- The ressort's own comparison, available from day one.
                  `#gegenueberstellung` is kept as the anchor because that link is

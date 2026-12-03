@@ -8,9 +8,11 @@
  * may take seconds; the page never waits for it. `null` therefore means
  * one thing: the server did not wait. The client fetches it after
  * hydration, and until then the frame simply has no row — nothing that
- * says „wird geladen".
+ * says „wird geladen". A failed request is a gap the row states
+ * (`vorblattRowView`), never an absent row.
  */
 import type { VorblattResponse } from '#shared/types'
+import type { VorblattFact } from '~/utils/vorblattView'
 
 /** As for the EU fact: the page's own cold render is ~800 ms. */
 const SSR_DEADLINE_MS = 800
@@ -45,5 +47,8 @@ export function useVorblatt(source: () => VorblattSource) {
     if (status.value === 'success' && data.value === null) refresh()
   })
 
-  return { data, status }
+  /** The answer, `'failed'` where the request failed, null while it is on its way. */
+  const fact = computed<VorblattFact | null>(() => (status.value === 'error' ? 'failed' : data.value ?? null))
+
+  return { data, status, fact }
 }

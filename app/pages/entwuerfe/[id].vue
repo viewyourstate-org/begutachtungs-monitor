@@ -56,6 +56,9 @@ const id = computed(() => String(route.params.id ?? ''))
  * Ministerialentwurf's page: it needs only the id, and after the await its
  * server deadline would start only once the record had arrived. */
 const { data: euRecht } = useEuRecht(() => ({ risId: id.value }))
+/* What the ministry's Vorblatt names as significant effects — the row
+ * „Wesentliche Auswirkungen", read from the same PDF and fetched as late. */
+const { fact: vorblatt } = useVorblatt(() => ({ risId: id.value }))
 
 /* `lazy` (04.10.2026), as on the Ministerialentwurf's page and for its
  * reason: a click shows this page at once as `DraftSkeleton`, and the server
@@ -394,9 +397,10 @@ const doorHref = computed(() => {
                says what would change. Shown since 26.09.2026; until then both
                services were keyed on (GP, Nummer) and two thirds of the corpus
                had no section at all. -->
-            <!-- The section's lede (`EntwurfFrame`): where the draft comes from
-               — EU law, with its deadlines. Only with a named act. -->
-            <EntwurfFrame :eu="euRecht" :timeline="euTimelineCtx" />
+            <!-- The section's lede (`EntwurfFrame`): what the Vorblatt names as
+               significant effects, then where the draft comes from — EU law,
+               with its deadlines, only with a named act. -->
+            <EntwurfFrame :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" />
 
             <PageSubsection id="gegenueberstellung" heading="Was ändert der Entwurf?">
               <TextComparisonSection :ris-id="data.id" :cite-as="citeAs" />
