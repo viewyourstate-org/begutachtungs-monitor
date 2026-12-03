@@ -214,6 +214,11 @@ const externalHost = computed(() => {
             </span>
           </template>
         </template>
+        <!-- Parliament's topics (03.12.2026): plain text after the Ressorts,
+             one token each, as the line's other facts — what the draft is
+             about, beside who sent it. The search reads them, so a hit is
+             marked here as on an alias. -->
+        <span v-for="topic in entry.topics" :key="`thema-${topic}`"><span aria-hidden="true" :class="SEP">·</span><HighlightedText :text="topic" :query="query" /></span>
         <span v-if="entry.note"><span aria-hidden="true" :class="SEP">·</span>{{ entry.note }}</span>
         <!-- What the draft does with EU law, in the words of the fact on its
              page („Setzt EU-Recht um"): a property of the draft,

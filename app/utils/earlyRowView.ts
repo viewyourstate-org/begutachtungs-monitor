@@ -16,6 +16,7 @@ export function viewOfEarlyRow(row: ReturnType<typeof earlyRowView>): EntryView 
     ministry: { code: row.ministryCode ?? row.ministry, name: row.ministryName },
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: null,
     eu: null,
     newLabel: null,

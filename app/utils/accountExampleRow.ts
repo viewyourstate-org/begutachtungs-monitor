@@ -15,6 +15,7 @@ export function viewOfAccountExample(e: AccountExampleView): EntryRow {
     ministry,
     coMinistries,
     aliases: [],
+    topics: [],
     note: e.note,
     eu: null,
     newLabel: null,

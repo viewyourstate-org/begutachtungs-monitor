@@ -153,6 +153,7 @@ describe('the row’s words', () => {
       ministry: null,
       coMinistries: [],
       aliases: [],
+      topics: [],
       note: null,
       eu: null,
       newLabel: null,

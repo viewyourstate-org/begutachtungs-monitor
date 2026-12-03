@@ -38,7 +38,7 @@ import { matchesQuery, queryReadings } from './textMatch'
  * ------------------------------------------------------------------ */
 
 /** The fields of a Ministerialentwurf the search reads. */
-export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries'>
+export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries' | 'topics'>
 
 /**
  * A Ministerialentwurf: title, Geschäftszahl, every Ressort code it carries,
@@ -49,10 +49,14 @@ export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'cit
  * - **The co-ressort** since 23.09.2026: the row prints „BMFFIM · BMJ", so
  *   „bmj" has to find it, whichever of the two the fold put first.
  * - **Never the Ressort name**, since 21.09.2026 (above).
+ * - **Parliament's topics** since 03.12.2026: the row prints them
+ *   (`EntryItem`), so „bildung" finds a draft tagged „Bildung" — where the
+ *   row carries them; a row whose topics are unknown is searched without.
  */
 export function draftHaystack(item: DraftSearchFields): string {
   const codes = [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
-  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}`
+  const topics = item.topics?.length ? ` ${item.topics.join(' ')}` : ''
+  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}`
 }
 
 /** The fields of a RIS record the search reads. */

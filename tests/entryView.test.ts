@@ -494,6 +494,24 @@ describe('Zone 2 — Kennung', () => {
     }
   })
 
+  /* Parliament's topics (03.12.2026): a Ministerialentwurf's, in its order;
+   * nothing on an untagged or unknown one, nothing on any other kind. The
+   * search reads them, so the row prints them. */
+  it('prints a Ministerialentwurf\'s topics, and none where it has none or they are unknown', () => {
+    expect(viewOfDraft(draft({ topics: ['Bildung', 'Klima, Umwelt und Energie'] })).topics).toEqual(['Bildung', 'Klima, Umwelt und Energie'])
+    expect(viewOfDraft(draft({ topics: [] })).topics).toEqual([])
+    expect(viewOfDraft(draft()).topics).toEqual([])
+    expect(viewOfRis(ris()).topics).toEqual([])
+    expect(viewOfVorlage(vorlage()).topics).toEqual([])
+  })
+
+  it('finds by a topic only the rows that print it', () => {
+    const tagged = draft({ topics: ['Klima, Umwelt und Energie'] })
+    expect(draftHaystack(tagged).toLowerCase()).toContain('umwelt')
+    expect(viewOfDraft(tagged).topics.join(' ').toLowerCase()).toContain('umwelt')
+    expect(draftHaystack(draft())).toBe(draftHaystack(draft({ topics: [] })))
+  })
+
   /* „Neu" is tied to a running procedure: on a closed one it would mark the
    * one thing nobody can change any more. */
   it('never marks a closed entry as new', () => {

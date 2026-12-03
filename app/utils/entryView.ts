@@ -159,6 +159,13 @@ export interface EntryView {
    */
   aliases: readonly string[]
   /**
+   * Zone 2, after the Ressorts — the topics Parliament assigned a
+   * Ministerialentwurf („Bildung"), plain tokens in its order (03.12.2026,
+   * `DraftSummary.topics`). Empty on every other kind of row, and on a draft
+   * untagged or whose topics are unknown: the row says nothing then.
+   */
+  topics: readonly string[]
+  /**
    * A procedural fact that belongs to the identity, e.g. „ohne Begutachtung"
    * — or, on an open federal Entwurf, its Frist's level: „Kurze Frist: 2
    * Wochen", „Frist 4 Wochen", „Volle Frist: 6 Wochen" (`openFristNote`).
@@ -498,6 +505,10 @@ export function viewOfDraft(
      * (`draftHaystack`), and a row must show what found it — „Staatstrojaner"
      * found 8/ME while the row printed only „Bundestrojaner". */
     aliases: aliasesFor(draft.gp, draft.inr),
+    /* Parliament's topics (03.12.2026), each a token after the Ressorts; none
+     * where the draft is untagged or its topics unknown — the row claims
+     * nothing then, and the list's sentences under a topic count them. */
+    topics: draft.topics ?? [],
     /* The Antrag route is named in zone 2, because zone 4 then reads like
      * the Vorlage route („Kundgemacht") and the station is OUR inference —
      * matched by wording, not read off a pointer (`antragPath.ts`). A
@@ -551,6 +562,7 @@ export function viewOfRis(c: RisConsultation): EntryView {
     // One record, one Stelle: RIS has no joint Begutachtung.
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: openFristNote(c.startedAt, c.deadline, c.active),
     eu: euLeadOf(c.eu),
     // Its two events: the Begutachtung, and — the one later station such a
@@ -626,6 +638,7 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: c.kind === 'none' ? 'ohne Begutachtung' : c.kind === 'committee' ? 'Ausschussbegutachtung' : null,
     // A Vorlage carries no EU fact in the list; its draft's page has one.
     eu: null,
@@ -660,6 +673,7 @@ export function viewOfLand(c: LandConsultation): EntryView {
     ministry: { code: name, name: landPublisherDe(c) },
     coMinistries: [],
     aliases: [],
+    topics: [],
     // No Frist level: all three are measured against the Bund's Regelfall,
     // which binds no Land (`fristClassOf`).
     note: null,
@@ -720,6 +734,7 @@ export function viewOfLaw(law: LawWithoutBegutachtung): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
+    topics: [],
     // The row's class (10.11.2026): never both notes on one row.
     note: law.consultation === 'committee' ? 'Ausschussbegutachtung' : 'ohne Begutachtung',
     eu: null,
@@ -754,6 +769,7 @@ export function viewOfLandLaw(law: LandLaw): EntryView {
     ministry: { code: name, name: `Land ${name}` },
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: law.begutachtung.kind === 'none' ? 'ohne Begutachtung' : law.route?.kind === 'antrag' ? 'Initiativantrag' : null,
     eu: null,
     newLabel: stationNewLabel('bgbl', law.date),
@@ -804,6 +820,7 @@ export function viewOfAntrag(a: AntragRow): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: null,
     eu: null,
     newLabel: a.state === 'promulgated' && a.bgbl
@@ -851,6 +868,7 @@ export function viewOfTreaty(t: TreatyRow): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: null,
     eu: null,
     newLabel: t.state === 'promulgated' && t.bgbl ? stationNewLabel('bgbl', t.bgbl.date) : null,

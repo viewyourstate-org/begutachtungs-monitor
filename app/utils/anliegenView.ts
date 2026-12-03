@@ -1366,6 +1366,7 @@ export function anliegenRowView(row: AnliegenRow): EntryView {
     ministry: null,
     coMinistries: [],
     aliases: [],
+    topics: [],
     note: null,
     eu: null,
     newLabel: null,
