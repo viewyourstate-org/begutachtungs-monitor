@@ -234,6 +234,11 @@ systemctl enable begutachtungs-monitor
 # address, the page and the browser among it, into the journal (found
 # 01.12.2026). The filter deletes the whole `request` field, not the single
 # fields in it: Caddy updates itself, and a new version may add one.
+# `exclude http.handlers.reverse_proxy` drops that logger's lines whole: its
+# warning "aborting with incomplete response" (a visitor's connection broke
+# off mid-answer) names the visitor's address in its error text, outside the
+# request field (found 03.12.2026). The 502 lines are `http.log.error` and
+# stay; their text names only the app's own connection on 127.0.0.1.
 # The page-view count (server/plugins/zaehlung.ts) is the app's, not Caddy's:
 # daily sums in the StateDirectory, no line per request.
 #
@@ -249,6 +254,7 @@ systemctl enable begutachtungs-monitor
 cat > /etc/caddy/Caddyfile.new <<CADDY
 {
 	log {
+		exclude http.handlers.reverse_proxy
 		format filter {
 			wrap json
 			request delete
