@@ -785,15 +785,19 @@ function submitSearch() {
           <!-- What the open drafts are about, before the box (03.12.2026): a
                row of links set apart by gaps, never by dots, each a target of
                its own like the subscribe links, the count beside the topic in
-               figures that line up. -->
+               figures that line up. One anchor per topic, its name „<label>
+               <count>"; only the label wears the link's look — underlined at
+               rest, 2 px when the anchor is hovered or focused, the door
+               rows' `group-hover` — and the count stands after it in the
+               line's ink, so label and count do not read as two links. -->
           <p v-if="openTopics" class="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-ink-secondary">
             <span>{{ HOME_DE.topicsLead }}</span>
             <NuxtLink
               v-for="t in openTopics"
               :key="t.to"
               :to="t.to"
-              class="inline-flex min-h-target items-center gap-1 link-inline"
-            >{{ t.label }} <span class="tabular-nums">{{ formatNumberDe(t.count) }}</span></NuxtLink>
+              class="group inline-flex min-h-target items-center gap-1 rounded"
+            ><span class="link-inline group-hover:decoration-2 group-focus-visible:decoration-2">{{ t.label }}</span> <span class="tabular-nums text-ink-secondary">{{ formatNumberDe(t.count) }}</span></NuxtLink>
           </p>
           <!-- Directly under the heading, not under the list: this one is
                  not provenance but a correction to what the list claims, and a

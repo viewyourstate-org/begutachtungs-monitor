@@ -114,6 +114,16 @@ export function topicLeadDe(n: number): string {
   return n === 1 ? 'Thema laut Parlament: ' : 'Themen laut Parlament: '
 }
 
+/**
+ * What stands between a draft's topics in a sentence: „, " as between any
+ * links in running text — but „; " wherever one of its labels carries a
+ * comma itself, since „Inneres und Recht, Klima, Umwelt und Energie" reads
+ * as four topics where Parliament assigned two.
+ */
+export function topicSeparator(labels: readonly string[]): string {
+  return labels.some((label) => label.includes(',')) ? '; ' : ', '
+}
+
 /** A topic as a link into the list (`thema`), with the parameter written as the list writes it. */
 export function topicQuery(thema: string): string {
   return `thema=${encodeURIComponent(thema)}`

@@ -8,13 +8,14 @@
  *
  * „laut Parlament", because the topic is Parliament's tag, not the
  * monitor's reading. Links inside a sentence take commas, never a middle
- * dot (`docs/decisions/ui.md`), and `link-inline`, the byline's link, with
+ * dot (`docs/decisions/ui.md`) — semicolons where a label carries a comma
+ * of its own (`topicSeparator`), and `link-inline`, the byline's link, with
  * no `tap-target` for the reason `MinistryLinks` gives.
  *
  * Renders nothing for a draft without topics: untagged and unknown both
  * leave the header as it was, since neither is something to say here.
  */
-import { topicLeadDe, topicLinkFor } from '~/utils/topics'
+import { topicLeadDe, topicLinkFor, topicSeparator } from '~/utils/topics'
 
 const props = defineProps<{
   topics: readonly string[]
@@ -22,6 +23,7 @@ const props = defineProps<{
 }>()
 
 const links = computed(() => props.topics.map((label) => topicLinkFor(label, props.gp)))
+const separator = computed(() => topicSeparator(props.topics))
 </script>
 
 <template>
@@ -32,7 +34,7 @@ const links = computed(() => props.topics.map((label) => topicLinkFor(label, pro
         :aria-label="t.title"
         :title="t.title"
         class="link-inline"
-      >{{ t.label }}</NuxtLink><template v-if="i < links.length - 1">, </template>
+      >{{ t.label }}</NuxtLink><template v-if="i < links.length - 1">{{ separator }}</template>
     </template>
   </p>
 </template>
