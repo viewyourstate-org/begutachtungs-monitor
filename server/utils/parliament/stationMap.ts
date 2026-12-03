@@ -41,6 +41,11 @@
  * A DRAFT WHOSE RECORD COULD NOT BE READ IS NOT IN THE MAP (22.10.2026), and
  * a map with such a gap is kept for minutes, not hours (`chainOf`,
  * `INCOMPLETE_MAP_TTL_MS`).
+ *
+ * THE TOPICS RIDE ALONG (03.12.2026, `topics.ts`): the record each chain is
+ * read from carries the topics Parliament assigned the draft, so the build
+ * keeps them beside the chains — not one request more. `getTopicsForGp`
+ * reads them; `getStationMapForGp` keeps its shape.
  */
 import type { BundesratObjection, DraftChain, NoPromulgation, TreatyKind } from '#shared/types'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED, furtherChain, stationFor } from '#shared/utils/draftStations'
@@ -67,6 +72,7 @@ import { staleWithin } from '../cache/stale'
 import { DAY_STALE_S } from '../cache/ttl'
 import { findBgblForTreaty, findBgblIForVorlage, getBgblIssueDate } from '../ris/bgblService'
 import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjection } from './bundesratObjection'
+import { topicsOf } from './topics'
 
 /** Six hours: a station moves on the scale of days. Past them the map is
  *  still served, up to a day old (`DAY_STALE_S`), while it rebuilds behind
@@ -133,6 +139,11 @@ function kundmachungDateOf(bgblNumber: string): Promise<Budgeted<string | null>>
 interface ChainRead {
   chain: DraftChain | null
   complete: boolean
+  /** The draft's topics from the same record (`topicsOf`): absent where it
+   *  was not read or its `topics` key has a shape the reader does not know. */
+  topics?: string[]
+  /** True where the record came and its `topics` key has an unknown shape. */
+  topicsUnread?: boolean
 }
 
 /**
@@ -170,8 +181,13 @@ async function chainOf(
     bgblNumber: null,
     filingOpen: false,
   }
+  /* The topics, from the record the chain is read from: set once it came,
+   * and returned with every answer below, the broken walk's included. */
+  let topicsRead: Pick<ChainRead, 'topics' | 'topicsUnread'> = {}
   try {
     const detail = await getGegenstand(gp, 'ME', inr)
+    const topics = topicsOf(detail.content)
+    topicsRead = topics ? { topics } : { topicsUnread: detail.content != null }
     // Every Vorlage the stage record links; the outcome hangs off the last
     // (`findLastRvLink`), the list of laws without a Begutachtung reads all.
     const rvLinks = findRvLinks(parseStages(detail.content?.stages))
@@ -183,7 +199,7 @@ async function chainOf(
        * Antrag route skips the Vorlage, so `rvCitation` stays null and the
        * Kundmachung is the Antrag's. A table lookup, no request. */
       const path = antragPathFor(gp, inr)
-      if (!carriesDraft(path)) return { chain: nothing, complete: true }
+      if (!carriesDraft(path)) return { chain: nothing, complete: true, ...topicsRead }
       const day = await kundmachungDateOf(path.antrag.bgblNumber)
       const chain: DraftChain = {
         ...nothing,
@@ -192,7 +208,7 @@ async function chainOf(
         antragCitation: path.antrag.citation,
         bgblDate: day.answered ? day.value : null,
       }
-      return { chain, complete: day.answered }
+      return { chain, complete: day.answered, ...topicsRead }
     }
 
     /* The Vorlage's OWN period, not the draft's: a carry-over names the
@@ -354,17 +370,27 @@ async function chainOf(
         ...(bgblSearch ? { bgblSearch } : {}),
       },
       complete,
+      ...topicsRead,
     }
   } catch {
     // The draft's own record unread — or the walk broken by anything else
-    // past it: no chain, never `nothing` (see above).
-    return { chain: null, complete: false }
+    // past it: no chain, never `nothing` (see above). Topics read before the
+    // break still stand: they rest on the draft's record alone.
+    return { chain: null, complete: false, ...topicsRead }
   }
+}
+
+/** What one build holds: the chains, and beside them the topics (`getTopicsForGp`). */
+interface StationMapBuild {
+  chains: Record<number, DraftChain>
+  /** `inr` → the labels; `[]` for a draft not tagged yet. A draft whose
+   *  record was not read, or whose topics could not be, has no entry. */
+  topics: Record<number, string[]>
 }
 
 /** The map below, and whether every read it rests on answered — the cached half. */
 const buildStationMap = defineCachedFunction(
-  async (gp: string): Promise<Gathered<Record<number, DraftChain>>> => {
+  async (gp: string): Promise<Gathered<StationMapBuild>> => {
     const [{ items }, currentGp] = await Promise.all([getDraftsForGp(gp), getCurrentGp()])
 
     /* The Vorlagen list of a period, for the two facts the Vorlage's own
@@ -398,14 +424,28 @@ const buildStationMap = defineCachedFunction(
     // the further chain is the true one for the draft. A row whose record
     // could not be read adds nothing.
     const out: Record<number, DraftChain> = {}
+    // The topics of a duplicate row are its twin's: the same record.
+    const topics: Record<number, string[]> = {}
+    let topicsUnread = 0
     items.forEach((item, i) => {
-      const { chain } = reads[i]!
+      const { chain, topics: labels, topicsUnread: unread } = reads[i]!
       if (chain) out[item.inr] = furtherChain(out[item.inr], chain)
+      if (labels && !topics[item.inr]) topics[item.inr] = labels
+      if (unread) topicsUnread++
     })
-    return { value: out, complete: housesRead && reads.every((r) => r.complete) }
+    /* A shape the reader does not know is said once per build, not per
+     * draft: those drafts are unknown on every list (no entry), never
+     * „noch ohne Thema" — and a changed record format shows here first. */
+    if (topicsUnread) console.warn(`[stations] ${gp}: Themen bei ${topicsUnread} Entwürfen in unbekannter Form, nicht gelesen`)
+    return { value: { chains: out, topics }, complete: housesRead && reads.every((r) => r.complete) }
   },
   {
-    name: 'stations-gp',
+    /* `-v2` since 03.12.2026: the value holds the topics beside the chains.
+     * An entry written before holds the chains alone, and read as the new
+     * shape it would answer every draft of the period as unknown at best —
+     * or, read carelessly, as „noch ohne Thema". The new name leaves it
+     * unread until it expires. */
+    name: 'stations-gp-v2',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     // A complete map is served up to a day old while it rebuilds; one with a
@@ -422,5 +462,16 @@ const buildStationMap = defineCachedFunction(
  * chain anywhere: its row reads as it does without the map.
  */
 export async function getStationMapForGp(gp: string): Promise<Record<number, DraftChain>> {
-  return (await buildStationMap(gp)).value
+  return (await buildStationMap(gp)).value.chains
+}
+
+/**
+ * The topics of every draft of the period whose record could be read and
+ * whose topics are in a shape the reader knows, keyed by `inr` — from the
+ * same cached build as the chains, so it costs nothing the map does not
+ * already cost. `[]` is a draft Parliament has not tagged yet; a draft
+ * without an entry is unknown.
+ */
+export async function getTopicsForGp(gp: string): Promise<Record<number, string[]>> {
+  return (await buildStationMap(gp)).value.topics
 }

@@ -51,7 +51,7 @@ vi.mock('../server/utils/ris/bgblService', () => ({
 
 const { getDraftsForGp, getGegenstand, getVorlagenForGp } = vi.mocked(await import('../server/utils/parliament/drafts'))
 const { findBgblForTreaty, findBgblIForVorlage, getBgblIssueDate } = vi.mocked(await import('../server/utils/ris/bgblService'))
-const { getStationMapForGp } = await import('../server/utils/parliament/stationMap')
+const { getStationMapForGp, getTopicsForGp } = await import('../server/utils/parliament/stationMap')
 
 // ---------------------------------------------------------------------------
 // Two closed drafts of the running period: 1/ME became 10 d.B., 2/ME did not
@@ -149,7 +149,7 @@ describe('a draft\'s own record does not arrive', () => {
   it('keeps that map ten minutes, not six hours — and then the row says what the record says', async () => {
     unreachable.add('ME-1')
     await getStationMapForGp('XXVIII')
-    expect(nitroCacheKeys()).toEqual(['stations-gp:XXVIII'])
+    expect(nitroCacheKeys()).toEqual(['stations-gp-v2:XXVIII'])
 
     // Upstream recovers; inside the ten minutes the map is not rebuilt.
     unreachable.clear()
@@ -267,5 +267,73 @@ describe('a treaty whose RIS lookup does not answer (14.11.2026)', () => {
     // RIS answers „no record" on the next build: now the link stands.
     vi.setSystemTime(Date.now() + 11 * MINUTE)
     expect((await getStationMapForGp('XXVIII'))[WITH_RV.inr]).toMatchObject({ station: 'bgbl', bgblNumber: 'BGBl. III Nr. 128/2019' })
+  })
+})
+
+describe('the topics, carried in the same walk (03.12.2026)', () => {
+  /** Parliament's `topics` field, in the shape the record carries it. */
+  const bubbles = (...labels: string[]) => ({
+    rendertype: 'bubbles',
+    data: { title: '', bubbles: labels.map((label) => ({ label, link: `/suche?thema=${label}` })), pretext: null, subtitle: null },
+  })
+  const THIRD = draftSummary({ inr: 3, citation: '3/ME', active: true, deadline: '2026-11-01' })
+
+  /** 1/ME tagged with two topics, 2/ME not yet (no key), 3/ME in a shape the reader does not know. */
+  function withTopics(): void {
+    getDraftsForGp.mockResolvedValue({ items: [WITH_RV, WITHOUT_RV, THIRD] } as never)
+    getGegenstand.mockImplementation((async (_gp: string, ityp: string, inr: number) => {
+      if (unreachable.has(`${ityp}-${inr}`)) throw new Error('Parlament: The operation was aborted due to timeout')
+      if (ityp !== 'ME') return { content: {} }
+      const { content } = meRecord(inr === WITH_RV.inr)
+      if (inr === 1) return { content: { ...content, topics: bubbles('Bildung', 'Klima, Umwelt und Energie') } }
+      if (inr === 3) return { content: { ...content, topics: ['Soziales'] } }
+      return { content }
+    }) as never)
+  }
+
+  it('keeps the labels, `[]` for a draft not tagged yet, and no entry for a shape it cannot read', async () => {
+    withTopics()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(await getTopicsForGp('XXVIII')).toEqual({ 1: ['Bildung', 'Klima, Umwelt und Energie'], 2: [] })
+    // Said once per build, never per draft.
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain('1 Entwürfen')
+    warn.mockRestore()
+  })
+
+  it('asks upstream nothing the chains did not already ask', async () => {
+    withTopics()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const chains = await getStationMapForGp('XXVIII')
+    const calls = getGegenstand.mock.calls.length
+    await getTopicsForGp('XXVIII')
+    expect(getGegenstand).toHaveBeenCalledTimes(calls)
+    // One read per draft, and the Vorlage's: the topics added none.
+    expect(getGegenstand.mock.calls.filter(([, ityp]) => ityp === 'ME')).toHaveLength(3)
+    // The chains keep their shape for every caller.
+    expect(chains[WITH_RV.inr]).toMatchObject({ station: 'rv', rvCitation: '10 d.B.' })
+    vi.mocked(console.warn).mockRestore()
+  })
+
+  it('leaves a draft whose record did not arrive unknown — never „noch ohne Thema"', async () => {
+    withTopics()
+    unreachable.add('ME-2')
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const topics = await getTopicsForGp('XXVIII')
+    expect(topics).not.toHaveProperty('2')
+    expect(topics[1]).toEqual(['Bildung', 'Klima, Umwelt und Energie'])
+    vi.mocked(console.warn).mockRestore()
+  })
+
+  it('keeps the topics where the walk past the record broke', async () => {
+    withTopics()
+    // The Vorlagen list throwing synchronously is past the draft's record.
+    getVorlagenForGp.mockImplementation((() => { throw new Error('boom') }) as never)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const topics = await getTopicsForGp('XXVIII')
+    // No chain for 1/ME: the walk broke after its record had come.
+    expect(await getStationMapForGp('XXVIII')).not.toHaveProperty('1')
+    expect(topics[1]).toEqual(['Bildung', 'Klima, Umwelt und Energie'])
+    vi.mocked(console.warn).mockRestore()
   })
 })
