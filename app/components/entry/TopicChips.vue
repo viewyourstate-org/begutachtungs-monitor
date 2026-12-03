@@ -63,15 +63,19 @@ function toggle(value: string): void {
 <template>
   <div v-if="open" role="group" :aria-label="TOPIC_DE.topics" class="flex flex-wrap items-center gap-2">
     <span class="text-sm text-ink-secondary">{{ TOPIC_DE.topics }}:</span>
+    <!-- A chip is never wider than its line (03.12.2026): the longest
+         topic, „Innovation, Technologie und Forschung", is 316 px wide and
+         ran out of the box at 320 px, cut off at its edge. It shrinks to
+         the line and its name wraps; the count keeps to the name's last
+         word. `ToggleChip` itself stays `shrink-0` for every other chip. -->
     <ToggleChip
       v-for="o in props.options"
       :key="o.value"
       :pressed="chosen.includes(o.value)"
+      class="max-w-full shrink text-left"
       @toggle="toggle(o.value)"
     >
-      {{ o.label }}<template v-if="o.count !== undefined">
-        {{ ' ' }}<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span>
-      </template>
+      <span class="min-w-0">{{ o.label }}<template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
     </ToggleChip>
   </div>
   <div v-else class="flex min-w-0 flex-wrap items-center gap-2">
@@ -111,11 +115,10 @@ function toggle(value: string): void {
         v-for="o in props.options"
         :key="o.value"
         :pressed="chosen.includes(o.value)"
+        class="max-w-full shrink text-left"
         @toggle="toggle(o.value)"
       >
-        {{ o.label }}<template v-if="o.count !== undefined">
-          {{ ' ' }}<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span>
-        </template>
+        <span class="min-w-0">{{ o.label }}<template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
       </ToggleChip>
     </div>
   </div>
