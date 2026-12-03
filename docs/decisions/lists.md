@@ -4,10 +4,11 @@ paths:
   - "app/pages/entwuerfe/index.vue"
   - "app/pages/anliegen/index.vue"
   - "app/composables/{useDraftList,useDraftFilters,useFullTextSearch,useArrivalQuery,usePagedList}.ts"
-  - "app/utils/{doors,draftFilters,siteSearch,listState,entryView,pagedList}.ts"
+  - "app/utils/{doors,draftFilters,siteSearch,listState,entryView,pagedList,topics}.ts"
   - "app/components/{entry,search}/**"
   - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton}.vue"
-  - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams}.ts"
+  - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams,topics}.ts"
+  - "server/utils/parliament/{topics,topicsService}.ts"
   - "server/api/suche.get.ts"
   - "server/utils/search/**"
   - "server/api/dashboard/**"
@@ -202,6 +203,56 @@ and the site search. What an entry holds, and the other areas:
   the calendar starts with `ANLIEGEN_FIRST_LIST_GP`, and a link's earlier
   start moves there. The tab „Petitionen an den Bundesrat" is cut by the
   reader's days unclipped, since the Bundesrat has no period.
+
+## Topics
+
+- **A Ministerialentwurf's topic is Parliament's tag, and it has three
+  states** (03.12.2026, `server/utils/parliament/topics.ts`,
+  `shared/utils/topics.ts`): unknown (no `topics` on the row — the record
+  not read, the station map that carries the topics not at hand, or a
+  `topics` key in a shape the reader does not know), not tagged yet (`[]`),
+  or the labels in Parliament's order. Unknown is never shown or counted as
+  „noch ohne Thema" and matches no topic, „ohne" included. The tag comes
+  days after the draft: 169/ME XXVIII, Einlangen 02.12.2026, was untagged
+  on 03.12.2026; 134/ME, Einlangen 15.09.2026, was untagged on 17.09.2026.
+  So a missing key reads as „not tagged yet". The topics ride in the
+  station map's build, which holds every draft's record already: no
+  request of their own.
+- **Without the map the topic filter is not applied** (`topicsAvailable`,
+  the rule of „Setzt EU-Recht um"): the Ministerialentwürfe stand
+  unfiltered and one „Gerade nicht abrufbar" sentence says so. With it, a
+  draft whose topics are unknown matches no topic and is counted in a
+  sentence of its own, never dropped in silence.
+- **An untagged draft stays reachable.** The select ends with „Noch ohne
+  Thema" (`?thema=ohne`) while a draft of the period is untagged, and under
+  every other topic one „Nicht veröffentlicht" sentence counts the untagged
+  drafts the other filters leave and links to them.
+- **Under a topic only Ministerialentwürfe stand.** Verordnungsentwürfe,
+  the Länder's drafts, the Vorlagen, Anträge and treaties and the laws
+  without a draft stand under none: Parliament assigns the topic, and in
+  this list only to a Ministerialentwurf. One „Nicht im Monitor" sentence
+  says so wherever the view would hold such rows, decided by what the view
+  asks for, so it does not come and go while a half loads; the Länder chips
+  name their reason, as under a Ministerium. Under „Ohne Entwurf" the
+  topic is cleared, as the Ministerium is.
+- **The page filters by topic itself, the endpoint can too** (`topicMatches`,
+  one predicate): `/entwuerfe` cuts its Ministerialentwürfe as it searches
+  them, so the sentences under a topic count what every other filter
+  leaves, the search included, and a topic costs no request;
+  `/api/drafts?thema=` filters the same way for every other caller. The
+  menu is taken over the whole period before any filter, as the
+  Ministerium's.
+- **The homepage's count beside a topic is the list's.** „Nach Thema:"
+  under the first door counts with `topicCounts`, the menu's function,
+  over the open drafts `/api/dashboard` holds — the carried-over ones
+  included, as the list without a period gathers them — and links the
+  door's own list (`status=open&station=begutachtung`) under the topic.
+  `status=open` alone would add the drafts open in the Nationalrat, which
+  the homepage's rows do not hold (`openTopicLinks`, asserted in
+  `tests/doors.test.ts`).
+- **A row prints its topics, and the search reads them**: one token each in
+  the identity line after the ministries; a draft's page names them under
+  the ministry as links into the period's list.
 
 ## Search
 

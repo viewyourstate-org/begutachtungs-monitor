@@ -122,8 +122,9 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
           <dt>Parlamentsdirektion: Begutachtungsverfahren</dt>
           <dd>
             Keine Open-Data-Lizenz. Der Monitor zeigt Fristen,
-            Geschäftszahlen, die Zahl der Einreichungen und Zustimmungen und
-            die Kurzinformation des Parlaments zu einem Entwurf. Im
+            Geschäftszahlen, die Zahl der Einreichungen und Zustimmungen, die
+            Kurzinformation des Parlaments zu einem Entwurf und die Themen, die
+            es ihm zuordnet. Im
             Textvergleich zeigt er Gesetzestext und Erläuterungen in der
             Fassung des Parlaments – Dokumente des Ministeriums, die das RIS unter
             CC BY 4.0 führt.
