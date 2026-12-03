@@ -309,7 +309,9 @@ the reasoning in full stands in that component's header comment.
   phases' bars, and the words one click away. A row opens in place to the
   texts of its cells, grouped by state and each state under its mark, and
   the open row stands in the address (`?schritt=`),
-  so it works without JavaScript and can be sent. Until then the page held
+  so it works without JavaScript and can be sent. The whole line is the
+  target of the row's one link, name and marks, since the line answers to
+  the pointer as a whole. Until then the page held
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which

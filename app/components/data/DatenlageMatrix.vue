@@ -12,9 +12,16 @@
  * `?schritt=<id>` (`replace`, and a change of the query alone never
  * scrolls, `app/router.options.ts`): it works without JavaScript, the
  * server renders the row open, and the address can be sent. One row at a
- * time; the open row's label closes it.
+ * time; the open row's line closes it.
  * It opens in place, so it answers with the hover ground, not an
  * underline, in ink, not blue, with the chevron of `Disclosure`.
+ * The whole line is the link's target, by a stretched `::after` (one link,
+ * no script). Its anchor changes with the width, because a positioned
+ * `table-row` is not reliable in every browser and its overlay would cover
+ * the sheet: below 40rem the line is a grid `<tr>` and holds it; from 40rem
+ * the `<th>` holds it and it reaches the sheet's right edge
+ * (`right: calc(100% - 100cqw)`); a browser without container units drops
+ * that rule and keeps the label alone, as before.
  *
  * ONE TABLE AT EVERY WIDTH, restyled by the sheet's width (`@container`,
  * as `WegMatrix`): a table from 40rem (13.5rem for the steps, ten columns
@@ -67,6 +74,15 @@ function toggleTo(id: string) {
 }
 
 const detailId = (id: string) => `${id}-angaben`
+
+/* The link's hit area over its whole line (below 40rem the <tr>, from
+ * 40rem the <th> plus the sheet's width), and its focus ring there, inside
+ * the line so the frame's clipping cannot cut it (`railLink.ts` for the two
+ * halves of the ring). */
+const STRETCH = [
+  'after:absolute after:inset-0 @[40rem]:after:right-[calc(100%_-_100cqw)] after:rounded-lg',
+  'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
+].join(' ')
 
 /* The scroll margin of a row and a bar: the sticky head's height and air. */
 const SCROLL = 'scroll-mt-16'
@@ -144,18 +160,18 @@ const SCROLL = 'scroll-mt-16'
         <template v-for="(key, si) in phase.steps" :key="key">
           <tr
             :id="stepOf(key).id"
-            :class="[SCROLL, 'grid grid-cols-10 hover:bg-hover @[40rem]:table-row']"
+            :class="[SCROLL, 'relative grid grid-cols-10 hover:bg-hover @[40rem]:static @[40rem]:table-row']"
           >
             <th
               scope="row"
-              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[40rem]:table-cell']"
+              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[40rem]:relative @[40rem]:table-cell']"
             >
               <NuxtLink
                 :to="toggleTo(stepOf(key).id)"
                 replace
                 :aria-expanded="open === stepOf(key).id ? 'true' : 'false'"
                 :aria-controls="detailId(stepOf(key).id)"
-                class="flex min-h-target w-full items-center gap-2 px-4 py-2 text-sm leading-snug font-medium text-ink"
+                :class="['flex min-h-target w-full items-center gap-2 px-4 py-2 text-sm leading-snug font-medium text-ink', STRETCH]"
               >
                 <UIcon
                   name="i-lucide-chevron-down"
