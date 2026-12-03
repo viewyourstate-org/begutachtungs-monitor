@@ -47,7 +47,8 @@ import { pagesOf } from '../annex/annexPdfPages'
 import { parseAnnexPdf, type AnnexLayout, type AnnexPage } from '../annex/annexPdf'
 import { HEADER_CURRENT_RE, HEADER_PROPOSED_RE } from '../annex/tableCells'
 import { ktnTguReading } from './landTguKaernten'
-import { tirolTguPages, tirolTguReading } from './landTguTirol'
+import { tirolTguReading } from './landTguTirol'
+import { colourTguPages } from './landTguColourPages'
 import { guardTguUnits, instructedAccount, notHeld, undrafted, unprintedInstructed, withoutDraftRules } from './landTguGuard'
 import type { Gathered } from '../cache/gathered'
 
@@ -475,8 +476,8 @@ function readOwn<Page>({ publisher, load, parse, dated, guardDeletes }: OwnReade
   }
 }
 const readKaernten = readOwn({ publisher: 'Land Kärnten', load: pagesOf, parse: ktnTguReading, dated: kaerntenDated, guardDeletes: true })
-// Tirol marks its changes by colour and rule, as Oberösterreich does: its pages need their drawing, not only their text (`tirolTguPages`).
-const readTirol = readOwn({ publisher: 'Land Tirol', load: tirolTguPages, parse: tirolTguReading, dated: tirolDated, guardDeletes: false })
+// Tirol marks its changes by colour and rule, as Oberösterreich does: its pages need their drawing, not only their text (`colourTguPages`).
+const readTirol = readOwn({ publisher: 'Land Tirol', load: colourTguPages, parse: tirolTguReading, dated: tirolDated, guardDeletes: false })
 
 /* No document of the draft titled so (21.11.2026): a list without an entry
    proves no absence — the Land may print it inside another document, or

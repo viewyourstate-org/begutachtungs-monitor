@@ -21,8 +21,8 @@
  *  - The page is a portrait page turned by /Rotate 90, and its content is
  *    drawn under a scaled CTM (0.24, then 4.17). The rules therefore come out
  *    of the operator list as tall thin boxes in a frame of their own;
- *    `landTguPdf.ts` reads the box raw and finds none. Here every box goes
- *    through the CTM and the viewport, like the text.
+ *    `landTguPdf.ts` reads the box raw and finds none. `landTguColourPages.ts`
+ *    puts every box through the CTM and the viewport, like the text.
  *  - The colour is a second witness. A character that a rule marks must be
  *    coloured, and a coloured one must be marked; where the two disagree the
  *    line is unsure and its § is withheld. Rules alone cannot tell a strike from a
@@ -51,215 +51,13 @@
  * and „entfallen" of the six drafts still in Begutachtung or before the
  * Landtag was checked against the draft's own amending instructions.
  *
- * ONLY PAGES FROM `tirolTguPages` CAN BE READ: the text layer alone
- * (`pagesOf`) knows neither rules nor colour.
+ * ONLY PAGES FROM `colourTguPages` (`landTguColourPages.ts`) CAN BE READ:
+ * the text layer alone (`pagesOf`) knows neither rules nor colour. That
+ * loader keeps each character's hue; Tirol asks only whether it has one.
  */
 import type { AnnexPage } from '../annex/annexPdf'
-import { withPdf, type PdfDocument } from '../text/pdfDocument'
+import { isColourPage, type ColourRun, type ColourTguPage } from './landTguColourPages'
 import { joinLines, tguParagraphKey, type TguParagraph, type TguReading } from './landTgu'
-
-/* ------------------------------------------------------------------ *
- * The page geometry
- * ------------------------------------------------------------------ */
-
-/** One text run, upright, in PDF user space (y upwards), each character with its colour. */
-export interface TirolRun {
-  s: string
-  x: number
-  y: number
-  w: number
-  /** The font size */
-  h: number
-  /** Per character of `s`: drawn in a colour other than black or grey; null where the run could not be matched to its glyphs */
-  coloured: boolean[] | null
-  /** Per character of `s`: its advance width in 1/1000 em; null as above */
-  widths: number[] | null
-}
-
-/** A page as this reader needs it: the runs and the thin rules, both upright. */
-export interface TirolTguPage {
-  width: number
-  runs: TirolRun[]
-  /** [x0, y0, x1, y1] of every filled box at most 2.5 pt high, upright */
-  rules: [number, number, number, number][]
-}
-
-type Matrix = [number, number, number, number, number, number]
-
-function compose(m: readonly number[], n: readonly number[]): Matrix {
-  return [
-    m[0]! * n[0]! + m[2]! * n[1]!,
-    m[1]! * n[0]! + m[3]! * n[1]!,
-    m[0]! * n[2]! + m[2]! * n[3]!,
-    m[1]! * n[2]! + m[3]! * n[3]!,
-    m[0]! * n[4]! + m[2]! * n[5]! + m[4]!,
-    m[1]! * n[4]! + m[3]! * n[5]! + m[5]!,
-  ]
-}
-
-const apply = (m: readonly number[], x: number, y: number) => ({ x: m[0]! * x + m[2]! * y + m[4]!, y: m[1]! * x + m[3]! * y + m[5]! })
-
-/** A rule is a filled box at most this high (upright), and wider than a speck. */
-const RULE_MAX_HEIGHT = 2.5
-const RULE_MIN_WIDTH = 1.5
-
-/** Black and the greys: every channel alike. Tirol's markup is #2e97d3. */
-function isColoured(fill: string): boolean {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(fill)
-  if (!m) return false
-  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((h) => parseInt(h, 16))
-  return Math.max(r!, g!, b!) - Math.min(r!, g!, b!) > 40
-}
-
-/* eslint-disable @typescript-eslint/no-explicit-any -- pdf.js's operator arguments and text items */
-/**
- * The document's bytes → its pages, upright. The text comes from the text
- * layer, the colour and the rules from the operator list, and the two are
- * joined by the glyphs both draw in the same order.
- */
-export async function tirolTguPages(bytes: Uint8Array): Promise<TirolTguPage[]> {
-  return withPdf(bytes, tirolPagesOfDocument)
-}
-
-async function tirolPagesOfDocument(doc: PdfDocument): Promise<TirolTguPage[]> {
-  const { getResolvedPDFJS } = await import('unpdf')
-  const { OPS } = (await getResolvedPDFJS()) as any
-  const showText = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText])
-  const pages: TirolTguPage[] = []
-  for (let n = 1; n <= doc.numPages; n++) {
-    const page = await doc.getPage(n)
-    const viewport = page.getViewport({ scale: 1 })
-    const ops = await page.getOperatorList()
-    const rawRules: { m: Matrix; box: [number, number, number, number] }[] = []
-    const glyphs: { u: string; w: number; coloured: boolean }[] = []
-    let ctm: Matrix = [1, 0, 0, 1, 0, 0]
-    let fill = '#000000'
-    const stack: { ctm: Matrix; fill: string }[] = []
-    for (let i = 0; i < ops.fnArray.length; i++) {
-      const fn = ops.fnArray[i]
-      const args = ops.argsArray[i] as any[]
-      if (fn === OPS.save) stack.push({ ctm, fill })
-      else if (fn === OPS.restore) ({ ctm, fill } = stack.pop() ?? { ctm, fill })
-      else if (fn === OPS.transform) ctm = compose(ctm, args)
-      else if (fn === OPS.paintFormXObjectBegin) {
-        stack.push({ ctm, fill })
-        if (Array.isArray(args[0]) || ArrayBuffer.isView(args[0])) ctm = compose(ctm, Array.from(args[0] as ArrayLike<number>))
-      } else if (fn === OPS.paintFormXObjectEnd) ({ ctm, fill } = stack.pop() ?? { ctm, fill })
-      else if (fn === OPS.setFillRGBColor) fill = typeof args[0] === 'string' ? args[0] : `#${Array.from(args as number[]).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-      else if (fn === OPS.setFillGray) fill = '#000000'
-      else if (fn === OPS.constructPath) {
-        const box = args.at(-1)
-        if (box && box.length === 4) rawRules.push({ m: ctm, box: Array.from(box as ArrayLike<number>) as [number, number, number, number] })
-      } else if (showText.has(fn)) {
-        const coloured = isColoured(fill)
-        for (const g of (args.at(-1) as any[]) ?? []) {
-          if (g && typeof g === 'object' && typeof g.unicode === 'string') glyphs.push({ u: g.unicode, w: g.width ?? 0, coloured })
-        }
-      }
-    }
-    const content = await page.getTextContent()
-    const items = (content.items as any[]).filter((it) => typeof it.str === 'string' && it.str.length)
-    pages.push(upright(viewport, items, glyphs, rawRules))
-    page.cleanup()
-  }
-  // Ended by `withPdf`, not only cleaned up: nothing returned holds a pdf.js object.
-  return pages
-}
-
-/**
- * The visible glyphs as characters, each with the glyph it came from: the
- * text layer normalises („ﬁ" → „fi"), the glyph keeps the ligature.
- */
-function glyphChars(glyphs: readonly { u: string }[]): { text: string; of: number[] } {
-  let text = ''
-  const of: number[] = []
-  glyphs.forEach((g, k) => {
-    for (const c of g.u.normalize('NFKC')) {
-      if (/\s/.test(c)) continue
-      text += c
-      of.push(k)
-    }
-  })
-  return { text, of }
-}
-
-function upright(
-  viewport: { transform: number[]; width: number; height: number },
-  items: any[],
-  glyphs: { u: string; w: number; coloured: boolean }[],
-  rawRules: { m: Matrix; box: [number, number, number, number] }[],
-): TirolTguPage {
-  const vp = viewport.transform
-  // The quarter turn the text runs in, as `uprightRuns` decides it (annexPdfPages.ts).
-  const turns = new Map<number, number>()
-  const placed = items.map((it) => ({ it, m: compose(vp, it.transform) }))
-  for (const p of placed) {
-    if (!p.it.str.trim()) continue
-    const q = ((Math.round(Math.atan2(p.m[1], p.m[0]) / (Math.PI / 2)) % 4) + 4) % 4
-    turns.set(q, (turns.get(q) ?? 0) + 1)
-  }
-  const quarter = [...turns].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0
-  const cos = Math.round(Math.cos((quarter * Math.PI) / 2))
-  const sin = Math.round(Math.sin((quarter * Math.PI) / 2))
-  const place = (x: number, y: number) => ({ x: x * cos + y * sin, y: x * sin - y * cos })
-  const corners = [place(0, 0), place(viewport.width, 0), place(viewport.width, viewport.height), place(0, viewport.height)]
-  const minX = Math.min(...corners.map((c) => c.x))
-  const minY = Math.min(...corners.map((c) => c.y))
-  const width = Math.max(...corners.map((c) => c.x)) - minX
-
-  const g = glyphChars(glyphs)
-  let cursor = 0
-  const runs: TirolRun[] = placed.map(({ it, m }) => {
-    const at = place(m[4], m[5])
-    const chars = [...(it.str as string)]
-    // Both sides through NFKC: the text layer keeps „²" and „…" that the
-    // glyph's own string may spell „2" and „..." — or the other way round.
-    const visible: { k: number; at: number }[] = []
-    let want = ''
-    chars.forEach((c, k) => {
-      if (/\s/.test(c)) return
-      visible.push({ k, at: want.length })
-      want += c.normalize('NFKC').replace(/\s/g, '')
-    })
-    let coloured: boolean[] | null = null
-    let widths: number[] | null = null
-    if (want) {
-      const found = g.text.indexOf(want, cursor)
-      // Near the cursor only: the same word further down is another run.
-      if (found >= 0 && found - cursor < 400) {
-        coloured = chars.map(() => false)
-        widths = chars.map(() => -1)
-        for (const { k, at } of visible) {
-          const glyph = glyphs[g.of[found + at]!]!
-          coloured[k] = glyph.coloured
-          widths[k] = glyph.w
-        }
-        cursor = found + want.length
-      }
-    }
-    return {
-      s: it.str,
-      x: at.x - minX,
-      y: at.y - minY,
-      w: it.width ?? 0,
-      h: it.height || Math.hypot(m[2], m[3]) || 10,
-      coloured,
-      widths,
-    }
-  })
-
-  const rules: TirolTguPage['rules'] = []
-  for (const { m, box } of rawRules) {
-    const full = compose(vp, m)
-    const pts = [apply(full, box[0], box[1]), apply(full, box[2], box[1]), apply(full, box[2], box[3]), apply(full, box[0], box[3])].map((p) => place(p.x, p.y))
-    const xs = pts.map((p) => p.x - minX)
-    const ys = pts.map((p) => p.y - minY)
-    const r: [number, number, number, number] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-    if (r[3] - r[1] < RULE_MAX_HEIGHT && r[2] - r[0] > RULE_MIN_WIDTH) rules.push(r)
-  }
-  return { width, runs, rules }
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /* ------------------------------------------------------------------ *
  * Lines
@@ -297,7 +95,7 @@ interface Char { c: string; ins: boolean; del: boolean; unsure: boolean }
  * character instead, it put a struck comma two points right of its rule
  * (722/2026).
  */
-function spans(run: TirolRun): [number, number][] {
+function spans(run: ColourRun): [number, number][] {
   const chars = [...run.s]
   const known = (run.widths ?? []).filter((w) => w > 0)
   const average = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 500
@@ -334,13 +132,13 @@ function markOf(span: [number, number], coloured: boolean, under: number, strike
 }
 
 /** One column's lines, top to bottom. */
-function columnLines(runs: readonly TirolRun[], rules: TirolTguPage['rules'], page: number): TirolLine[] {
-  const byLine: { y: number; h: number; runs: TirolRun[] }[] = []
+function columnLines(runs: readonly ColourRun[], rules: ColourTguPage['rules'], page: number): TirolLine[] {
+  const byLine: { y: number; h: number; runs: ColourRun[] }[] = []
   const body = Math.max(...runs.map((r) => r.h))
   // The text's own size first, then the small runs — a superscript „²" sits
   // 3 pt above its line and would be a line of its own, „m" on one and „2"
   // on the next (133/2026).
-  const small = (r: TirolRun) => r.h < 0.8 * body
+  const small = (r: ColourRun) => r.h < 0.8 * body
   for (const r of [...runs].filter((r) => !small(r)).sort((a, b) => b.y - a.y)) {
     const line = byLine.find((l) => Math.abs(l.y - r.y) <= 2)
     if (line) line.runs.push(r)
@@ -371,8 +169,8 @@ function columnLines(runs: readonly TirolRun[], rules: TirolTguPage['rules'], pa
       }, 0)
       ;[...r.s].forEach((c, k) => {
         if (/\s/.test(c)) return chars.push({ c, ins: false, del: false, unsure: false })
-        if (!r.coloured) return chars.push({ c, ins: false, del: false, unsure: true })
-        chars.push({ c, ...markOf(xs[k]!, r.coloured[k]!, cover(xs[k]!, UNDERLINE), cover(xs[k]!, STRIKE)) })
+        if (!r.colour) return chars.push({ c, ins: false, del: false, unsure: true })
+        chars.push({ c, ...markOf(xs[k]!, r.colour[k] !== null, cover(xs[k]!, UNDERLINE), cover(xs[k]!, STRIKE)) })
       })
       lastEnd = r.x + r.w
     }
@@ -425,7 +223,7 @@ const MIN_GUTTER = 12
  * gutter parts them — a run across the middle, or text on one side only of
  * a page that has neither (the reading order would be ours).
  */
-export function pageLines(page: TirolTguPage, n: number): { left: TirolLine[]; right: TirolLine[] } | null {
+export function pageLines(page: ColourTguPage, n: number): { left: TirolLine[]; right: TirolLine[] } | null {
   const runs = page.runs.filter((r) => r.s.trim() && !PAGE_HEAD_RE.test(r.s.trim()))
   if (!runs.length) return { left: [], right: [] }
   const lo = page.width * GUTTER_RANGE[0]
@@ -505,12 +303,12 @@ export function lawOfArticle(title: string, laws: readonly string[]): string | n
  * amends, or in a package under the law its Artikel names (null where it
  * names none we know — RIS decides then, `compareTgu`).
  */
-export function tirolParagraphs(pages: readonly TirolTguPage[], laws: readonly string[]): TguParagraph[] {
+export function tirolParagraphs(pages: readonly ColourTguPage[], laws: readonly string[]): TguParagraph[] {
   return tirolReading(pages, laws).paragraphs
 }
 
 /** `tirolParagraphs`, and how many pages had no gutter and so were not read (26.10.2026). */
-function tirolReading(pages: readonly TirolTguPage[], laws: readonly string[]): TguReading {
+function tirolReading(pages: readonly ColourTguPage[], laws: readonly string[]): TguReading {
   const done: Open[] = []
   /** The Anlagen the draft changes, each once (`because: 'annex'`) */
   const annexes: TguParagraph[] = []
@@ -709,20 +507,18 @@ function retitled(p: Open): { old: string[]; neu: string[] } {
   return { old: glue(p.old, p.titled.old), neu: glue(p.neu, p.titled.neu) }
 }
 
-const isTirolPage = (p: AnnexPage | TirolTguPage): p is TirolTguPage => 'runs' in p && 'rules' in p
-
 /**
- * The §§ of the document. Only pages from `tirolTguPages` can be read: the
+ * The §§ of the document. Only pages from `colourTguPages` can be read: the
  * text layer alone (`pagesOf`) has neither the rules nor the colour, and
  * without them a struck and an underlined word read alike — so it yields
  * nothing rather than a guess.
  */
-export function tirolTguParagraphs(pages: readonly (AnnexPage | TirolTguPage)[], laws: readonly string[]): TguParagraph[] {
+export function tirolTguParagraphs(pages: readonly (AnnexPage | ColourTguPage)[], laws: readonly string[]): TguParagraph[] {
   return tirolTguReading(pages, laws).paragraphs
 }
 
 /** `tirolTguParagraphs`, with the pages it did not read (`TguReading`). */
-export function tirolTguReading(pages: readonly (AnnexPage | TirolTguPage)[], laws: readonly string[]): TguReading {
-  if (!pages.length || !pages.every(isTirolPage)) return { paragraphs: [] }
+export function tirolTguReading(pages: readonly (AnnexPage | ColourTguPage)[], laws: readonly string[]): TguReading {
+  if (!pages.length || !pages.every(isColourPage)) return { paragraphs: [] }
   return tirolReading(pages, laws)
 }

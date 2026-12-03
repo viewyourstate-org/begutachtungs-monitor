@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { lawOfArticle, pageLines, tirolTguParagraphs, tirolTguReading, type TirolRun, type TirolTguPage } from '../server/utils/laender/landTguTirol'
+import { lawOfArticle, pageLines, tirolTguParagraphs, tirolTguReading } from '../server/utils/laender/landTguTirol'
+import type { ColourRun, ColourTguPage } from '../server/utils/laender/landTguColourPages'
 
 /*
  * Synthetic pages in the geometry Tirol's Textgegenüberstellung has once
@@ -16,14 +17,14 @@ type Mark = 'plain' | 'ins' | 'del'
 interface Piece { s: string; mark?: Mark }
 
 /** One line of runs from x, each piece a run of its own; its rules alongside. */
-function line(x: number, y: number, ...pieces: (string | Piece)[]): { runs: TirolRun[]; rules: TirolTguPage['rules'] } {
-  const runs: TirolRun[] = []
-  const rules: TirolTguPage['rules'] = []
+function line(x: number, y: number, ...pieces: (string | Piece)[]): { runs: ColourRun[]; rules: ColourTguPage['rules'] } {
+  const runs: ColourRun[] = []
+  const rules: ColourTguPage['rules'] = []
   let at = x
   for (const p of pieces.map((q) => (typeof q === 'string' ? { s: q } : q))) {
     const w = p.s.length * 5
     const coloured = p.mark && p.mark !== 'plain'
-    runs.push({ s: p.s, x: at, y, w, h: 10, coloured: [...p.s].map(() => !!coloured), widths: [...p.s].map((c) => (c === ' ' ? -1 : 500)) })
+    runs.push({ s: p.s, x: at, y, w, h: 10, colour: [...p.s].map(() => (coloured ? 'blue' : null)), widths: [...p.s].map((c) => (c === ' ' ? -1 : 500)) })
     if (p.mark === 'ins') rules.push([at, y - 1.3, at + w, y - 0.9])
     if (p.mark === 'del') rules.push([at, y + 2.1, at + w, y + 2.5])
     at += w
@@ -31,7 +32,7 @@ function line(x: number, y: number, ...pieces: (string | Piece)[]): { runs: Tiro
   return { runs, rules }
 }
 
-function page(...lines: { runs: TirolRun[]; rules: TirolTguPage['rules'] }[]): TirolTguPage {
+function page(...lines: { runs: ColourRun[]; rules: ColourTguPage['rules'] }[]): ColourTguPage {
   return { width: 842, runs: lines.flatMap((l) => l.runs), rules: lines.flatMap((l) => l.rules) }
 }
 
@@ -47,7 +48,7 @@ describe('pageLines', () => {
 
   it('takes a coloured character without a rule as unsure, and a black one under a rule as well', () => {
     const coloured = page(line(LEFT, 400, 'Text ', { s: 'blau', mark: 'plain' }))
-    coloured.runs[1]!.coloured = [true, true, true, true]
+    coloured.runs[1]!.colour = ['blue', 'blue', 'blue', 'blue']
     expect(pageLines(coloured, 1)!.left[0]!.unsure).toBe(true)
     const ruled = page(line(LEFT, 400, 'schwarz unter Strich'))
     ruled.rules.push([LEFT, 401.9, LEFT + 100, 402.3])
@@ -68,7 +69,7 @@ describe('pageLines', () => {
 
   it('keeps a superscript on its line: „m²", not „m" and a line „2"', () => {
     const p = page(line(LEFT, 400, 'bis zu 50 m'))
-    p.runs.push({ s: '2', x: LEFT + 55, y: 403, w: 3, h: 6, coloured: [false], widths: [500] })
+    p.runs.push({ s: '2', x: LEFT + 55, y: 403, w: 3, h: 6, colour: [null], widths: [500] })
     expect(pageLines(p, 1)!.left.map((l) => l.raw)).toEqual(['bis zu 50 m2'])
   })
 
@@ -161,7 +162,7 @@ describe('tirolTguParagraphs', () => {
 
   it('names a § with an unsure line as withheld for that reason, whatever RIS knows of its number', () => {
     const p = page(line(235, 500, '§ 5'), line(LEFT + 20, 480, 'Text ', { s: 'blau', mark: 'plain' }))
-    p.runs[2]!.coloured = [true, true, true, true]
+    p.runs[2]!.colour = ['blue', 'blue', 'blue', 'blue']
     expect(tirolTguParagraphs([p], laws)).toEqual([{ law: laws[0], number: '5', old: [], neu: [], changed: true, unread: true, because: 'unsure' }])
   })
 
