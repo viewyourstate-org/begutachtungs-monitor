@@ -1,5 +1,5 @@
 {
- "at": "2026-11-22T04:35:47.509Z",
+ "at": "2026-12-03T15:50:29.448Z",
  "documents": {
   "ktn-104907-2025-32": {
    "land": "ktn",
@@ -1008,10 +1008,8 @@
    "land": "ooe",
    "state": "beantwortet",
    "available": true,
-   "shown": 13,
-   "withheld": [
-    "draftDiffers · Oö. Bodenschutzgesetz 1991 · §33"
-   ]
+   "shown": 14,
+   "withheld": []
   },
   "ooe-2025-16106": {
    "land": "ooe",
@@ -1096,9 +1094,8 @@
    "land": "ooe",
    "state": "beantwortet",
    "available": true,
-   "shown": 67,
+   "shown": 68,
    "withheld": [
-    "draftDiffers · Oö. Chancengleichheitsgesetz · §10",
     "draftDiffers · Oö. Chancengleichheitsgesetz · §15",
     "draftDiffers · Oö. Gemeinde-Dienstrechts- und Gehaltsgesetz 2002 · §193b",
     "title · Oö. Chancengleichheitsgesetz · Titel"
@@ -1115,9 +1112,8 @@
    "land": "ooe",
    "state": "beantwortet",
    "available": true,
-   "shown": 53,
+   "shown": 54,
    "withheld": [
-    "draftDiffers · Oö. Agrarrecht-Organisationsgesetz · §7",
     "inserted · Oö. Gleichbehandlungsgesetz 2021 · §8b"
    ]
   },
@@ -2877,6 +2873,75 @@
    "available": false,
    "shown": 0,
    "withheld": []
+  },
+  "vbg-34682067": {
+   "land": "vbg",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 28,
+   "withheld": []
+  },
+  "vbg-34773103": {
+   "land": "vbg",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 30,
+   "withheld": [
+    "annex · Gesetz über Betreiberpflichten zum Schutz der Umwelt · Anlage 1",
+    "draftDiffers · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §23",
+    "foreign · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §2",
+    "foreign · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §22",
+    "foreign · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §5",
+    "foreign · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §6",
+    "inserted · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §7e",
+    "leftCheck · Gesetz über Betreiberpflichten zum Schutz der Umwelt · §7e → §7c",
+    "unprinted · Landes-Luftreinhaltegesetz · §12"
+   ]
+  },
+  "vbg-34853902": {
+   "land": "vbg",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 38,
+   "withheld": []
+  },
+  "vbg-34986492": {
+   "land": "vbg",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 91,
+   "withheld": [
+    "inserted · Bezügegesetz 1998 · §28",
+    "inserted · Landesbedienstetengesetz 2000 · §54",
+    "leftCheck · Gemeindeangestelltengesetz 2005 · §119",
+    "leftCheck · Landesbedienstetengesetz 1988 · §101",
+    "leftCheck · Landesbedienstetengesetz 2000 · §133",
+    "unsure · Gemeindebedienstetengesetz 1988 · §73",
+    "unsure · Landesbedienstetengesetz 1988 · §70"
+   ]
+  },
+  "vbg-35019198": {
+   "land": "vbg",
+   "state": "beantwortet",
+   "available": true,
+   "shown": 79,
+   "withheld": [
+    "draftDiffers · Raumplanungsgesetz · §12",
+    "draftDiffers · Raumplanungsgesetz · §29",
+    "foreign · Raumplanungsgesetz · §10",
+    "foreign · Raumplanungsgesetz · §10e",
+    "foreign · Raumplanungsgesetz · §26",
+    "foreign · Raumplanungsgesetz · §38",
+    "foreign · Raumplanungsgesetz · §43",
+    "foreign · Raumplanungsgesetz · §5",
+    "foreign · Raumplanungsgesetz · §57",
+    "foreign · Raumplanungsgesetz · §65 → §64",
+    "foreign · Raumplanungsgesetz · §66 → §65",
+    "foreign · Raumplanungsgesetz · §8",
+    "foreign · Raumplanungsgesetz · §9",
+    "unsure · Raumplanungsgesetz · §10a",
+    "unsure · Raumplanungsgesetz · §56"
+   ]
   },
   "w-2026003": {
    "land": "w",
