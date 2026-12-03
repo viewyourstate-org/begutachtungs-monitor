@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * The topics Parliament assigned a draft, in its header under the ministry
- * (03.12.2026): „Thema laut Parlament: Bildung" / „Themen laut Parlament:
- * Bildung, Soziales". Each topic leads into the period's list under it —
- * the way from one draft to „more like this", as the ministry's name leads
- * into its own list (`MinistryLinks`).
+ * (03.12.2026): „Thema: Bildung" / „Themen: Bildung, Soziales". Each topic
+ * leads into the period's list under it — the way from one draft to „more
+ * like this", as the ministry's name leads into its own list
+ * (`MinistryLinks`).
  *
- * „laut Parlament", because the topic is Parliament's tag, not the
- * monitor's reading. Links inside a sentence take commas, never a middle
+ * The topic is Parliament's tag, not the monitor's reading; „laut
+ * Parlament" left the lead on 03.12.2026 (maintainer's decision), which now
+ * speaks as the list's tick boxes do. Links inside a sentence take commas, never a middle
  * dot (`docs/decisions/ui.md`) — semicolons where a label carries a comma
  * of its own (`topicSeparator`), and `link-inline`, the byline's link, with
  * no `tap-target` for the reason `MinistryLinks` gives.

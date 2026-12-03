@@ -159,8 +159,8 @@ describe('the tick boxes', () => {
 
 describe('the line on a draft\'s page', () => {
   it('names one topic in the singular, several in the plural', () => {
-    expect(topicLeadDe(1)).toBe('Thema laut Parlament: ')
-    expect(topicLeadDe(2)).toBe('Themen laut Parlament: ')
+    expect(topicLeadDe(1)).toBe('Thema: ')
+    expect(topicLeadDe(2)).toBe('Themen: ')
   })
 
   it('separates the topics by commas, by semicolons where a label carries a comma itself', () => {

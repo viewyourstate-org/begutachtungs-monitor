@@ -146,9 +146,9 @@ export function topicScopeApplies(v: { topic: boolean; ris: boolean; laender: bo
   return v.topic && (v.ris || v.laender || v.antraege || v.treaties || v.withoutDraft)
 }
 
-/** „Thema laut Parlament: " / „Themen laut Parlament: " — the line on a draft's page. */
+/** „Thema: " / „Themen: " — the line on a draft's page (without „laut Parlament" since 03.12.2026). */
 export function topicLeadDe(n: number): string {
-  return n === 1 ? 'Thema laut Parlament: ' : 'Themen laut Parlament: '
+  return n === 1 ? 'Thema: ' : 'Themen: '
 }
 
 /**
