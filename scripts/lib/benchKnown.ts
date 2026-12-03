@@ -10,7 +10,10 @@
  * five kinds the engine carries out (a phrase struck in and a heading
  * restated for an Abschnitt, a Litera, a sentence and an Abschnitt
  * renumbered), each scored on the bench against RIS. A new kind is added
- * here once a law with it has been read.
+ * here once a law with it has been read. Since then: „Mehrere Einheiten,
+ * eine Stelle", from BGBl. I Nr. 104/2026 (NoVAG § 3, „In Z 2 entfallen die
+ * lit. a und b sowie der Schlussteil."), read on 03.12.2026: the line is
+ * declined, § 3 carries the refusal and the page holds it back.
  *
  * `BENCH_READ`: findings read and found to be no fault, each with why: a law
  * the bench cannot score for a reason that is no fault of the page, say.
@@ -85,6 +88,7 @@ export const KNOWN_KINDS: readonly string[] = [
   'verweigert:Ersetzung in der grammatikalisch richtigen Form — nicht mechanisch',
   'verweigert:Ersetzung ohne zwei Operanden',
   'verweigert:Hauptstück ohne eigene Ebene',
+  'verweigert:Mehrere Einheiten, eine Stelle — ohne „jeweils" nicht entscheidbar',
   'verweigert:N Operanden für eine Einfügung',
   'verweigert:N Operanden unter zwei „durch" — Paarbildung unklar',
   'verweigert:N Operanden, Paarbildung unklar',
