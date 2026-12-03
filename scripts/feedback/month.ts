@@ -12,7 +12,9 @@
  *     pnpm feedback:month -- --dir <local state dir>        # trial with made-up entries
  *     options: --month <YYYY-MM>  --base <branch, default main>  --model <name>  --no-model
  *
- * The ssh target can also come from `BM_FEEDBACK_HOST`.
+ * The ssh target can also come from `BM_FEEDBACK_HOST`. The double-click
+ * launcher `Feedback lesen.command` relies on that: it runs this command in
+ * Terminal without arguments.
  *
  * WHY ONE COMMAND. The step that can hurt is the commit: once the reading
  * is carried out the originals are deleted, so until the commit the

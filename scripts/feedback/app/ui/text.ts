@@ -35,7 +35,7 @@ export const T = {
     if (status === 'no-server') return `Modell ${name} antwortet nicht: Ollama läuft nicht (starten mit: ollama serve)`
     return `Ollama läuft, aber das Modell ${name} ist nicht installiert (holen mit: ollama pull ${name})`
   },
-  lost: 'Die Verbindung zum Terminal ist unterbrochen. Läuft pnpm feedback:month noch?',
+  lost: 'Die Verbindung zum Terminal ist unterbrochen. Ist das Terminal-Fenster dieser Auswertung noch offen?',
 
   // Overview
   tally: (kept: number, dropped: number, open: number) => `${kept} behalten · ${dropped} verworfen · ${open} ohne Entscheidung`,
