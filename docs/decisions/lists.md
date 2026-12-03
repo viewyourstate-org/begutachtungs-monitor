@@ -224,10 +224,12 @@ and the site search. What an entry holds, and the other areas:
   draft whose topics are unknown matches no topic and is counted in a
   sentence of its own, never dropped in silence.
 - **A tick box per topic, and several mean OR** (03.12.2026,
-  `TopicChips`). On `/entwuerfe` one button „Themen" in the row of
-  „Stellungnahme möglich", saying what is chosen („Themen: alle", „Themen:
-  Bildung", „Themen: 2 gewählt"), opens the period's topics in place below
-  it, the Länder control's grammar; without counts, since the menu is the
+  `TopicChips`). On `/entwuerfe` one button „Themen", the first control of
+  the row of „Stellungnahme möglich", saying what is chosen („Themen:
+  alle", „Themen: Bildung", „Themen: 2 gewählt"), opens the period's topics
+  in place below it, the Länder control's grammar. First, because its panel
+  opens at the row's left edge and the button belongs directly above it,
+  and because each panel then follows its own button for the keyboard; without counts, since the menu is the
   whole period's. A row stands if it carries any chosen topic; „Noch ohne
   Thema" is one possible member. None ticked narrows nothing, so there is no
   „Alle Themen" and no select-all: every topic ticked is not the same as

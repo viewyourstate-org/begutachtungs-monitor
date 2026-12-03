@@ -696,6 +696,29 @@ const statementsSortNote = computed(() => {
             <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
         </GapNote>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
+               behind one button that says what is chosen, in this row
+               because a topic narrows. FIRST in the row, at every width:
+               its panel opens at the row's left edge with its rule, so the
+               button stands directly above it; and each panel follows its
+               own button in the DOM, so the keyboard reaches the topics
+               right after „Themen" and the „Filter" panel right after
+               „Filter". The order: „Themen", its panel, „Stellungnahme
+               möglich", „Setzt EU-Recht um" (from `md` up), „Filter" (phone),
+               the „Filter" panel — no `order` utility. On a phone the
+               topics take the whole first line (`basis-full`), the panel
+               under the button, and „Stellungnahme möglich" and „Filter"
+               keep their one line below (25.11.2026). From `md` up the button
+               is an item of the row (`md:contents`): closed, the three
+               controls share one line; open, the panel takes a line of its
+               own (`basis-full`) and the two chips follow under it.
+               Unavailable with the Ressort's reasons, in the same place. -->
+          <TopicChips
+            v-model="thema"
+            :options="topicChips"
+            :unavailable="topicUnavailable"
+            class="basis-full md:contents"
+          />
           <!-- „Was kann ich tun", reduced to its one value that matters:
                the question people arrive with, and the filter
                the homepage's sections link through
@@ -758,23 +781,6 @@ const statementsSortNote = computed(() => {
               aria-hidden="true"
             />
           </UButton>
-          <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
-               behind one button that says what is chosen, in this row
-               because a topic narrows, as the two chips before it do. After
-               „Filter" in the DOM: on a phone „Stellungnahme möglich" and
-               „Filter" keep their one line (25.11.2026) and the topics take
-               the next, the whole line (`basis-full`), their panel opening
-               under the button; from `md` up the button joins the row after
-               „Setzt EU-Recht um" (`md:contents`, „Filter" being hidden
-               there) and its panel opens as a line of its own. On a phone
-               the keyboard therefore meets the topics between „Filter" and
-               its panel. Unavailable with the Ressort's reasons. -->
-          <TopicChips
-            v-model="thema"
-            :options="topicChips"
-            :unavailable="topicUnavailable"
-            class="basis-full md:contents"
-          />
           <!-- Set widths and `block` selects: a native <select> sizes
                itself by its LONGEST option, so the widths are set here.
                From `md` up the selects take a line of their own (since
