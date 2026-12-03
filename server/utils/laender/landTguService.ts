@@ -85,9 +85,10 @@ const TGU_TITLE_RE = /gegenüber|\bTGÜ(?!\p{L})/iu
 /**
  * The Land's Textgegenüberstellung among the draft's documents, if it
  * published one — the draft's, never the Regierungsvorlage's, which Kärnten
- * and Tirol list beside it (`kaernten.ts`).
+ * and Tirol list beside it (`kaernten.ts`). Exported for the count of
+ * `/datenlage` (`scripts/lib/datenlageCount.ts`), which calls it, never a copy.
  */
-const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title)
+export const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title)
 export function tguDocument(detail: LandDraftRecord) {
   return detail.draft.documents.find((d) => isDraftTgu(d.title)) ?? null
 }

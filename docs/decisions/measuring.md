@@ -185,6 +185,30 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   a § never compared before: only a run against RIS shows a newly matched
   law's comparisons.
 
+- **The counts on `/datenlage` are a dated record of the monitor's own
+  lists** (03.12.2026; `scripts/corpus/datenlage.ts`,
+  `scripts/lib/datenlageCount.ts`, `shared/data/datenlage.json`). Four
+  answers of the site's own `/api/laender`, the running list and one per
+  period, are fetched one at a time, saved, and counted by a pure function:
+  per Land and kind of draft, how many rows carry a start and an end of the
+  Frist, a found Kundmachung and whether the monitor's search found it with
+  one candidate or several, the furthest station, and a Textgegenüberstellung
+  among the documents. No request goes to a Land for it. A Land the answers
+  could not read has no counts, never a zero. The record holds counts only,
+  no title and no name. It names a day and no commit: what is measured is
+  the deployed site's lists, not the checkout. The two tables of the page,
+  „Was der Monitor selbst erschließt" and „Was wieder verschwindet", compose
+  their figures from it, so no figure is typed and each stands once.
+- **The states kept by hand are held against that record, one rule per case
+  a list count can decide** (03.12.2026, `tests/datenlageRecord.test.ts`).
+  When the states were first held against a count, on 14.11.2026, eleven
+  cells were wrong. Each rule says in its comment what the count cannot
+  show: closed rows prove an archive is read, not how far back it reaches;
+  a draft without a Regierungsvorlage may not have gone on, so a missing
+  station is never proof of a gap. A rule that fails on a regenerated record
+  is read at the source and the state or the reason is corrected; the rule
+  is never bent.
+
 ## From a round to /genauigkeit
 
 - **The figures on `/genauigkeit` come out of a measurement round, never

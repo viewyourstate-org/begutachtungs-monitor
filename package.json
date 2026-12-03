@@ -65,6 +65,7 @@
     "corpus:eu-laender": "vite-node -c vitest.config.ts scripts/corpus/euLaender.ts --",
     "corpus:bund-land": "vite-node -c vitest.config.ts scripts/corpus/bundLand.ts --",
     "corpus:laender-ohne-begutachtung": "vite-node -c vitest.config.ts scripts/corpus/laenderOhneBegutachtung.ts --",
+    "corpus:datenlage": "vite-node -c vitest.config.ts scripts/corpus/datenlage.ts --",
     "ci:annex-drift": "vite-node scripts/ci/annexDrift.ts --",
     "ci:ssr-smoke": "vite-node scripts/ci/ssrSmoke.ts --",
     "ci:gate-record": "vite-node -c vitest.config.ts scripts/ci/gateGoldenRecord.ts --",

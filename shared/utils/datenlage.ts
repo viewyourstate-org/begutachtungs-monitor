@@ -30,6 +30,11 @@
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
  * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
+ * A count of the monitor's own lists checks the states since 03.12.2026
+ * (`DATENLAGE_COUNT`, `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts`
+ * holds each state a list count can decide against it, and two tables of
+ * the page are composed from it.
+ *
  * What the LAW prescribes is no step here (29.11.2026): „Begutachtung
  * vorgeschrieben" stood among the steps from 14.11.2026, with states of its
  * own, and moved to `/rechtslage` (`shared/utils/rechtslage.ts`), which
@@ -41,7 +46,8 @@
  *
  * Pure module (auto-imported; vitest imports it relatively).
  */
-import type { LandCode } from '../types'
+import type { DatenlageGroupCount, DatenlageLandCount, DatenlageRecord, LandCode } from '../types'
+import countData from '../data/datenlage.json'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { COVERAGE_ROWS, LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
 import { ANLIEGEN_SECTION_DE } from './anliegen'
@@ -635,7 +641,12 @@ export interface DatenlageFigure {
  * right — stands on `/genauigkeit` since 19.11.2026, from a measurement
  * round's record (`shared/data/genauigkeit.json`); the two Lesefassung
  * figures that stood here moved there. What stays is what a source
- * publishes and how often the monitor finds it.
+ * publishes. How often the monitor finds by a join or a search of its own
+ * what a source does not name stands since 03.12.2026 in the table „Was der
+ * Monitor selbst erschließt" (`datenlageErschlossen`): the five figures of
+ * that kind that stood here (the Bund's RIS record and Kundmachung,
+ * Kärnten's Vorlage and Kundmachung, Tirol's Kundmachung) moved there, so
+ * each figure stands once.
  */
 export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
   {
@@ -656,28 +667,12 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     date: '18.11.2026',
   },
   {
-    // decisions.md, „The monitor's own accuracy and coverage" (`pnpm corpus:tgu-deckung`).
-    source: 'bund',
-    step: 'tgu',
-    text: 'Zu 162 findet der Monitor den Datensatz im RIS, aus dem er Entwurf und Textgegenüberstellung liest – zu einem davon nur über Datum und Ministerium. Einer steht nicht im RIS.',
-    population: '163 Ministerialentwürfe der XXVIII. GP',
-    date: '18.11.2026',
-  },
-  {
     // so-funktionierts #eu-recht.
     source: 'bund',
     step: 'eu',
     text: 'Bei 43 sagt das Vorblatt, der Entwurf setze eine Richtlinie um (28 %); einen Bezug zum EU-Recht nennen 64 (42 %).',
     population: '154 Ministerialentwürfe der XXVIII. GP mit Datensatz im RIS',
     date: '04.11.2026',
-  },
-  {
-    // so-funktionierts, step „bundesgesetzblatt-ii".
-    source: 'bund',
-    step: 'kundmachung',
-    text: 'Der Abgleich findet 85,4 % der Kundmachungen, bei Fristen von vor mehr als einem Jahr 91,1 %.',
-    population: '294 Verordnungsentwürfe seit 2024',
-    date: 'Oktober 2026',
   },
   {
     // api-exploration §2d, „Several dates, unlabelled".
@@ -694,22 +689,6 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     text: '57 sagen, dass sie EU-Recht umsetzen (12 %), 37 davon mit Akt.',
     population: '489 Landesentwürfe der XXVIII. GP',
     date: '04.11.2026',
-  },
-  {
-    // laender-luecken.md, table and §6a/§6b.
-    source: 'ktn',
-    step: 'way',
-    text: 'Die Regierungsvorlage findet der Monitor über die Geschäftszahl bei 108; 27 ohne Vorlage stehen in keinem Zeitraum.',
-    population: '135 Entwürfe seit 2021',
-    date: '23.10.2026',
-  },
-  {
-    // laender-luecken.md, table.
-    source: 'ktn',
-    step: 'kundmachung',
-    text: 'Die Kundmachung findet der Monitor über das Beschlussdatum bei 89.',
-    population: '98 vom Landtag beschlossene Entwürfe',
-    date: '23.10.2026',
   },
   {
     // laender-luecken.md, table („Verordnungen") and §6d.
@@ -743,15 +722,190 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     population: '130 Gesetzesentwürfe im Zeitraum der XXVII. GP',
     date: '14.11.2026',
   },
-  {
-    // datenlage-pruefung.md, „Was nicht stimmt" (Tirol).
-    source: 't',
-    step: 'kundmachung',
-    text: 'Die Kundmachung findet der Monitor über den Titel bei 3.',
-    population: '17 Verordnungsentwürfe',
-    date: '14.11.2026',
-  },
 ]
+
+/* ------------------------------------------------------------------ */
+/* The count of the monitor's own lists                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The monitor's own lists of the Länder, counted on one day (03.12.2026):
+ * `shared/data/datenlage.json`, written by `pnpm corpus:datenlage` from
+ * saved answers of `/api/laender`, never by hand. Two tables read it: the
+ * links the monitor makes itself, and what a source takes offline again.
+ * `tests/datenlageRecord.test.ts` holds the states above against it, where
+ * a count of the lists can decide one.
+ *
+ * A Land the answers could not read has no counts (`read: false`); its
+ * cell says so with the record's day, never a zero.
+ */
+export const DATENLAGE_COUNT: DatenlageRecord = countData as DatenlageRecord
+
+/** A table of the page: its anchor, heading, column heads by key, and rows of words. */
+export interface DatenlageTable<K extends string> {
+  id: string
+  heading: string
+  columns: readonly { key: K; label: string }[]
+  rows: readonly Record<K, string>[]
+}
+
+export type DatenlageErschlossenKey = 'source' | 'what' | 'how' | 'measured'
+export type DatenlageVerschwindetKey = 'source' | 'what' | 'when' | 'kept'
+
+const num = formatNumberDe
+
+type LandCountOf = DatenlageLandCount
+type GroupKey = 'open' | 'closed' | 'fristUnknown'
+
+/** A Land's counts, or null where the answers could not read it. */
+function landCount(r: DatenlageRecord, land: LandCode): LandCountOf | null {
+  const c = r.lands[land]
+  return c.read ? c : null
+}
+
+/** One figure summed over the kinds a sentence speaks of. */
+function sumOf(c: LandCountOf, kinds: readonly ('gesetz' | 'verordnung')[], groups: readonly GroupKey[], pick: (g: DatenlageGroupCount) => number): number {
+  return kinds.reduce((sum, kind) => sum + groups.reduce((s, group) => s + pick(c[kind][group]), 0), 0)
+}
+
+/** „am 03.12.2026 nicht abrufbar": a Land the answers of the record's day could not read. */
+function unreadDe(r: DatenlageRecord): string {
+  return `am ${formatDateDe(r.date)} nicht abrufbar`
+}
+
+/**
+ * How often the monitor's own search found the Kundmachung of a closed
+ * draft, and how often it had more than one candidate. „Jedes Mal mit einem
+ * einzigen Kandidaten" only where every find was the search's and none had
+ * a second.
+ */
+export function kundmachungFoundDe(land: LandCode, r: DatenlageRecord = DATENLAGE_COUNT): string {
+  const c = landCount(r, land)
+  if (!c) return unreadDe(r)
+  const all = ['gesetz', 'verordnung'] as const
+  const closed = sumOf(c, all, ['closed'], (g) => g.rows)
+  const found = sumOf(c, all, ['closed'], (g) => g.kundmachung.found)
+  const bySearch = sumOf(c, all, ['closed'], (g) => g.kundmachung.bySearch)
+  const notUnique = sumOf(c, all, ['closed'], (g) => g.kundmachung.notUnique)
+  if (found === 0) return `${num(closed)} abgeschlossene Entwürfe, zu keinem eine gefunden`
+  const head = `${num(found)} von ${num(closed)} abgeschlossenen Entwürfen gefunden`
+  if (notUnique > 0) return `${head}; bei ${num(notUnique)} gab es mehr als einen Kandidaten`
+  return bySearch === found ? `${head}, jedes Mal mit einem einzigen Kandidaten` : head
+}
+
+/**
+ * How often the monitor found the Kundmachung of a Land's Verordnungsentwurf,
+ * over every one the list holds, closed or not: Tirol names no Frist for
+ * its Verordnungen (`fristUnknown`), so none of them is „abgeschlossen".
+ */
+export function verordnungKundmachungFoundDe(land: LandCode, r: DatenlageRecord = DATENLAGE_COUNT): string {
+  const c = landCount(r, land)
+  if (!c) return unreadDe(r)
+  const groups = ['open', 'closed', 'fristUnknown'] as const
+  const found = sumOf(c, ['verordnung'], groups, (g) => g.kundmachung.found)
+  const rows = c.verordnung.rows
+  if (found === 0) return `${num(rows)} Verordnungsentwürfe, zu keinem eine gefunden`
+  return `${num(found)} von ${num(rows)} Verordnungsentwürfen gefunden`
+}
+
+/** „keiner", „alle" or the number: how many of `of` rows carry a field. */
+function howManyDe(count: number, of: number): string {
+  if (count === 0) return 'keiner'
+  return count === of ? 'alle' : num(count)
+}
+
+/**
+ * The end of the Frist on closed and open rows: a Land that names it while
+ * the Begutachtung runs and drops it once it is over. `kinds` is what the
+ * sentence speaks of: Kärnten's Gesetzesentwürfe, all of Salzburg's.
+ */
+export function deadlineDroppedDe(land: LandCode, kinds: readonly ('gesetz' | 'verordnung')[], r: DatenlageRecord = DATENLAGE_COUNT): string {
+  const c = landCount(r, land)
+  if (!c) return unreadDe(r)
+  const noun = kinds.length === 1 && kinds[0] === 'gesetz' ? 'Gesetzesentwürfen' : kinds.length === 1 ? 'Verordnungsentwürfen' : 'Entwürfen'
+  const closed = sumOf(c, kinds, ['closed'], (g) => g.rows)
+  const closedWith = sumOf(c, kinds, ['closed'], (g) => g.frist.deadline)
+  const open = sumOf(c, kinds, ['open'], (g) => g.rows)
+  const openWith = sumOf(c, kinds, ['open'], (g) => g.frist.deadline)
+  return `Mit dem Abschluss der Begutachtung: von ${num(closed)} abgeschlossenen ${noun} trägt es ${howManyDe(closedWith, closed)}, von ${num(open)} laufenden ${howManyDe(openWith, open)}`
+}
+
+/** The section anchors and headings of the two tables, and their column heads. */
+export const DATENLAGE_ERSCHLOSSEN_DE = {
+  id: 'erschlossen',
+  heading: 'Was der Monitor selbst erschließt',
+  columns: [
+    { key: 'source', label: 'Quelle' },
+    { key: 'what', label: 'Was' },
+    { key: 'how', label: 'Wie' },
+    { key: 'measured', label: 'Gemessen' },
+  ],
+} as const satisfies Omit<DatenlageTable<DatenlageErschlossenKey>, 'rows'>
+
+export const DATENLAGE_VERSCHWINDET_DE = {
+  id: 'verschwindet',
+  heading: 'Was wieder verschwindet',
+  columns: [
+    { key: 'source', label: 'Quelle' },
+    { key: 'what', label: 'Was verschwindet' },
+    { key: 'when', label: 'Wann' },
+    { key: 'kept', label: 'Bewahrt der Monitor es auf?' },
+  ],
+} as const satisfies Omit<DatenlageTable<DatenlageVerschwindetKey>, 'rows'>
+
+/**
+ * The links the monitor makes itself where a source does not name them: a
+ * join of two lists or a search of its own, each with how often it holds.
+ * A figure of the record is composed from its counts; one measured
+ * elsewhere carries its own day in parentheses (its source in the comment).
+ */
+export function datenlageErschlossen(r: DatenlageRecord = DATENLAGE_COUNT): DatenlageTable<DatenlageErschlossenKey> {
+  const kundmachung = 'Die Kundmachung'
+  const byTitle = 'Suche über den Titel'
+  return {
+    ...DATENLAGE_ERSCHLOSSEN_DE,
+    rows: [
+      // `pnpm corpus:tgu-deckung -- --gp XXVIII` (decisions.md, „The monitor's own accuracy and coverage"): one only by date and ministry, one not in RIS.
+      { source: 'Bund', what: 'Der Datensatz im RIS zu einem Ministerialentwurf', how: 'Abgleich von RIS und Parlament', measured: '162 von 163 Ministerialentwürfen der XXVIII. GP (18.11.2026)' },
+      // so-funktionierts, step „bundesgesetzblatt-ii": 91,1 % where the Frist ended more than a year before.
+      { source: 'Bund', what: 'Die Kundmachung einer Verordnung', how: 'Über Titel, Ministerium und Datum', measured: '85,4 % von 294 Verordnungsentwürfen seit 2024 (Oktober 2026)' },
+      { source: LAND_NAME.bgld, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('bgld', r) },
+      // laender-luecken.md, table and §6a/§6b: 27 without a Vorlage stand in no period.
+      { source: LAND_NAME.ktn, what: 'Regierungsvorlage und Beschluss', how: 'Über die Geschäftszahl', measured: '108 von 135 Entwürfen seit 2021 (23.10.2026)' },
+      { source: LAND_NAME.ktn, what: kundmachung, how: 'Über das Beschlussdatum', measured: kundmachungFoundDe('ktn', r) },
+      { source: LAND_NAME.sbg, what: 'Die Regierungsvorlage', how: 'Erst nach der Kundmachung über das RIS', measured: 'nicht gemessen' },
+      { source: LAND_NAME.sbg, what: kundmachung, how: 'Suche im Landesgesetzblatt, aus dem Text entschieden', measured: kundmachungFoundDe('sbg', r) },
+      { source: LAND_NAME.stmk, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('stmk', r) },
+      { source: LAND_NAME.t, what: 'Die Kundmachung einer Verordnung', how: byTitle, measured: verordnungKundmachungFoundDe('t', r) },
+      { source: LAND_NAME.w, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('w', r) },
+    ],
+  }
+}
+
+/**
+ * What a source takes offline again, and when, in the order of the sources'
+ * names. Two rows name a field and are composed from the record; the test
+ * holds them: the field stands on every open row and on no closed one.
+ */
+export function datenlageVerschwindet(r: DatenlageRecord = DATENLAGE_COUNT): DatenlageTable<DatenlageVerschwindetKey> {
+  const no = 'nein'
+  return {
+    ...DATENLAGE_VERSCHWINDET_DE,
+    rows: [
+      { source: LAND_NAME.ktn, what: 'Das Ende der Frist eines Gesetzesentwurfs (eine Angabe, kein Dokument)', when: deadlineDroppedDe('ktn', ['gesetz'], r), kept: no },
+      { source: LAND_NAME.noe, what: 'Der Entwurf', when: 'Mit dem Ende der Frist', kept: no },
+      { source: LAND_NAME.sbg, what: 'Das Ende der Frist (eine Angabe, kein Dokument)', when: deadlineDroppedDe('sbg', ['gesetz', 'verordnung'], r), kept: no },
+      { source: LAND_NAME.t, what: 'Der Entwurf in der Liste', when: 'Nach Wochen; der Landtag führt ihn hinter einem Suchformular', kept: 'nicht erhoben' },
+      { source: LAND_NAME.vbg, what: 'Der Entwurf auf der Seite der laufenden Begutachtungen', when: 'Mit dem Ende der Frist; das Land führt ihn auf der Seite des Gesetzesvorhabens weiter, wie lange, sagt es nicht', kept: no },
+      { source: LAND_NAME.w, what: 'Der Entwurf mit seinen Dokumenten', when: 'Mit dem Beschluss des Landtags, höchstens nach einem Jahr', kept: no },
+    ],
+  }
+}
+
+/** „03.12.2026": the day the record's answers were fetched, for the credit lines. */
+export function datenlageCountDateDe(r: DatenlageRecord = DATENLAGE_COUNT): string {
+  return formatDateDe(r.date)
+}
 
 /* ------------------------------------------------------------------ */
 /* Anliegen an das Parlament                                           */

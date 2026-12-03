@@ -22,6 +22,11 @@
  * replaced made a reader read the cells to see their pattern; an old
  * `?ansicht=` is ignored.
  *
+ * TWO TABLES OF THE COUNT (03.12.2026) stand under the legend: what the
+ * monitor finds itself where a source names nothing, and what a source
+ * takes offline again, read from the dated count of the monitor's own lists
+ * (`shared/data/datenlage.json`, `DatenlageTable`).
+ *
  * States ride on words and shapes, never on colour: blue is for what a
  * reader can do, yellow is the highlighter, and neither means a state.
  */
@@ -43,10 +48,14 @@ import {
   datenlageFigureSourceName,
   datenlageBedarf,
   datenlageBedarfDateDe,
+  datenlageCountDateDe,
+  datenlageErschlossen,
   datenlageOwnObjectNote,
+  datenlageVerschwindet,
   datenlageStepLabel,
   parseDatenlageStep,
   type DatenlageCell,
+  type DatenlageTable,
 } from '#shared/utils/datenlage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
@@ -68,6 +77,9 @@ const openStep = computed(() => parseDatenlageStep(route.query[DATENLAGE_STEP_PA
 const ownObjectNote = datenlageOwnObjectNote()
 
 const bedarf = datenlageBedarf()
+
+/** The two tables of the count, in the page's order. */
+const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlageVerschwindet()]
 
 /* The legend in the halves the page is about: whose gap a state is. What
    the law prescribes stood here as a fourth group until 29.11.2026 and is
@@ -140,6 +152,18 @@ function cellText(cell: DatenlageCell): string | undefined {
           </dl>
         </section>
       </div>
+    </ProseSection>
+
+    <!-- Two tables out of the count of the monitor's own lists (03.12.2026,
+         `shared/data/datenlage.json`): the links the monitor makes itself,
+         with how often they hold, and what a source takes offline again.
+         No sentence above a table; the credit line says whose count and of
+         which day. -->
+    <ProseSection v-for="table in countTables" :id="table.id" :key="table.id" :heading="table.heading">
+      <TableFrame class="mt-4">
+        <DatenlageTable :caption="table.heading" :columns="table.columns" :rows="table.rows" />
+      </TableFrame>
+      <SectionCredits :sources="[]" :marked="false" own="Zählung" :as-of="datenlageCountDateDe()" />
     </ProseSection>
 
     <!-- By source: one block per source, the EU's included, the per-Land dl
