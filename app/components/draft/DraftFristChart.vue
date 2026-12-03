@@ -20,7 +20,10 @@ import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristSpanDe, type Fris
  * out of the bar by a ring of the ground (`--ground`), so it stays visible
  * where it crosses an ink bar (ink on ink 1:1; ink on the ground's gap
  * 17.0:1, the gap against the ink bar 17.0:1, against the grey bar 3.2:1). Under it the week numbers, and under those the two labels,
- * so nothing meets on a phone. Above it only the length.
+ * so nothing meets on a phone. The labels name the line, not its value:
+ * the week axis carries that (maintainer, 3.12.2026), and only a screen
+ * reader, which sees no axis, hears the median's weeks. Above it only the
+ * length.
  *
  * A check `/zahlen` counts (`CountedCheck`): the question as the
  * subsection's heading, the bar as the fact, then the closed „Maßstab"
@@ -67,7 +70,7 @@ const median = computed(() => fristPeriodFor(props.start, props.kind)?.practice.
         <span v-for="w in WEEKS" :key="w" class="absolute" :class="w === 0 ? '' : '-translate-x-1/2'" :style="{ left: pct(w * 7) }">{{ w }}</span>
       </div>
       <div class="relative mt-1 h-4 text-xs text-ink">
-        <span v-if="median" class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(median) }">Median {{ weeksOfDaysDe(median) }}</span>
+        <span v-if="median" class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(median) }">Median<span class="sr-only">&nbsp;{{ weeksOfDaysDe(median) }}</span></span>
         <span class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(FULL_FRIST_DAYS) }">Regelfall</span>
       </div>
     </CountedCheck>

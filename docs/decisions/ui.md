@@ -213,7 +213,10 @@ the reasoning in full stands in that component's header comment.
   Regelfall, an Umsetzungsfrist) is a solid ink tick with its label in
   ink, as the Regelfall's column; a comparison figure from the data (a
   median, a share within a window) is the dashed rule with its label in
-  ink, the median as on `/zahlen` („Median 4 Wochen (28 Tage)"); the
+  ink, the median as on `/zahlen` („Median 4 Wochen (28 Tage)"); on a
+  draft's Frist bar the labels name the line and not its value, since the
+  week axis under them carries it: „Median" as „Regelfall", the weeks
+  spoken only (maintainer, 03.12.2026, `DraftFristChart`); the
   value keeps the ink line and dot, or, where it is a length (a draft's
   Frist, `DraftFristChart`), `MeterBar` in `/zahlen`'s two tones split at
   the yardstick: light grey under six weeks, ink from six weeks on, as the
