@@ -22,7 +22,7 @@
 import type { TraceLink, VorblattResponse } from '#shared/types'
 import { hasTextLayer, isVorblattDocument, linesOfPages } from '../eu/vorblatt'
 import { vorblattPages } from '../eu/euService'
-import { combineWirkungsdimensionen, readWirkungsdimensionen, type WfaDocumentReading } from './wirkungsdimensionen'
+import { combineVorblaetter, wirkungsdimensionenParts, type WfaDocumentReading } from './wirkungsdimensionen'
 import { DERIVED_CACHE } from '../cache/base'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
 import { getRisMapForGp, getRisBegutRecord } from '../ris/begutCorpus'
@@ -38,7 +38,7 @@ const NO_RIS_RECORD: VorblattResponse = { reading: null, gap: 'no-ris-record', s
  */
 async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
   const docs = record.otherDocuments.filter((d) => isVorblattDocument(d.name))
-  const readings: (WfaDocumentReading | null)[] = []
+  const readings: (WfaDocumentReading[] | null)[] = []
   const sources: TraceLink[] = []
   for (const d of docs) {
     const url = d.urls.pdf
@@ -49,9 +49,9 @@ async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
     sources.push({ label: 'Vorblatt', url })
     const pages = await vorblattPages(url)
     const lines = pages ? linesOfPages(pages) : []
-    readings.push(pages && hasTextLayer(lines) ? readWirkungsdimensionen(lines) : null)
+    readings.push(pages && hasTextLayer(lines) ? wirkungsdimensionenParts(lines) : null)
   }
-  return { ...combineWirkungsdimensionen(readings), sources }
+  return { ...combineVorblaetter(readings), sources }
 }
 
 /** The cached half of `getVorblatt`. */

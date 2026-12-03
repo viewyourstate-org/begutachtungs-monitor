@@ -50,11 +50,14 @@ export type WfaReading =
  *   alone its Vorblatt stands.
  * - `no-vorblatt`: its record lists no Vorblatt.
  * - `no-text`: no Vorblatt has a text layer.
- * - `unknown-form`: a Vorblatt with text, and neither fixed sentence in it.
+ * - `unknown-form`: a Vorblatt with text, and no section „Wesentliche
+ *   Auswirkungen" in the form the reader knows.
  * - `partly-unread`: beside the reading, another Vorblatt of the draft
  *   could not be read.
+ * - `part-unread`: beside the reading, another part of a Vorblatt (another
+ *   section „Wesentliche Auswirkungen") could not be read.
  */
-export type VorblattGap = 'no-ris-record' | 'no-vorblatt' | 'no-text' | 'unknown-form' | 'partly-unread'
+export type VorblattGap = 'no-ris-record' | 'no-vorblatt' | 'no-text' | 'unknown-form' | 'partly-unread' | 'part-unread'
 
 /** GET /api/drafts/:gp/:inr/vorblatt and /api/ris-drafts/:id/vorblatt. */
 export interface VorblattResponse {

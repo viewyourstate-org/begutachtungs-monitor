@@ -38,8 +38,9 @@ export const VORBLATT_DE = {
     'no-ris-record': gapDe('unreadable', 'Der Entwurf ließ sich keinem RIS-Dokument zuordnen; nur von dort liest der Monitor das Vorblatt.'),
     'no-vorblatt': gapDe('unreadable', 'Im RIS-Eintrag dieses Entwurfs findet der Monitor kein Vorblatt.'),
     'no-text': gapDe('unreadable', 'Das Vorblatt dieses Entwurfs hat keinen lesbaren Text.'),
-    'unknown-form': gapDe('unreadable', 'Im Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen.'),
+    'unknown-form': gapDe('unreadable', 'Im Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen in der Form, die er liest.'),
     'partly-unread': gapDe('unreadable', 'ein weiteres Vorblatt dieses Entwurfs.'),
+    'part-unread': gapDe('unreadable', 'ein weiterer Teil des Vorblatts dieses Entwurfs.'),
   } satisfies Record<VorblattGap, string>,
   /** The request failed, as the page says it for its other late blocks. */
   failed: gapDe('unavailable', 'das Vorblatt dieses Entwurfs.'),

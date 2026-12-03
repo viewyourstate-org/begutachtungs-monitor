@@ -29,7 +29,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { withPdf } from '../../server/utils/text/pdfDocument'
 import { PAGE_NOISE, hasTextLayer, linesOfPages } from '../../server/utils/eu/vorblatt'
-import { WFA_NEGATIVE, WFA_POSITIVE, readWirkungsdimensionen, type WfaDocumentReading } from '../../server/utils/wfa/wirkungsdimensionen'
+import { WFA_HEADING, WFA_NEGATIVE, WFA_POSITIVE, readWirkungsdimensionen, wirkungsdimensionenParts, type WfaDocumentReading } from '../../server/utils/wfa/wirkungsdimensionen'
 import { WFA_DIMENSIONS } from '../../shared/types/wfa'
 import { argPair } from '../lib/args'
 
@@ -82,6 +82,15 @@ interface Row {
   /** How often each fixed sentence stands, on one line or over two. */
   positives: number
   negatives: number
+  /** The sections „Wesentliche Auswirkungen", each read (`wirkungsdimensionenParts`). */
+  parts: WfaDocumentReading[]
+  /** Fixed sentences standing directly under the heading — the ones read. */
+  anchored: number
+}
+
+/** How many fixed sentences stand directly under a heading line. */
+function anchoredSentences(lines: readonly string[]): number {
+  return lines.filter((l, i) => l === WFA_HEADING && [WFA_POSITIVE, WFA_NEGATIVE].some((s) => lines[i + 1] === s || `${lines[i + 1]} ${lines[i + 2]}` === s)).length
 }
 
 /** How often `sentence` stands as one line or as two joined — the reader's own test, counted. */
@@ -94,9 +103,9 @@ async function readFileRow(file: string): Promise<Row> {
   try {
     lines = visibleLines(linesOfPages(await pdfPages(new Uint8Array(await readFile(join(dir, file))))))
   } catch {
-    return { file, text: false, reading: null, lines, negativeOneLine: false, after: null, mentions: false, positives: 0, negatives: 0 }
+    return { file, text: false, reading: null, lines, negativeOneLine: false, after: null, mentions: false, positives: 0, negatives: 0, parts: [], anchored: 0 }
   }
-  if (!hasTextLayer(lines)) return { file, text: false, reading: null, lines, negativeOneLine: false, after: null, mentions: false, positives: 0, negatives: 0 }
+  if (!hasTextLayer(lines)) return { file, text: false, reading: null, lines, negativeOneLine: false, after: null, mentions: false, positives: 0, negatives: 0, parts: [], anchored: 0 }
   const reading = readWirkungsdimensionen(lines)
   let after: string | null = null
   if (reading.kind === 'named') {
@@ -116,6 +125,8 @@ async function readFileRow(file: string): Promise<Row> {
     mentions: lines.some((l) => /Wirkungsdimension/.test(l)),
     positives: occurrences(lines, WFA_POSITIVE),
     negatives: occurrences(lines, WFA_NEGATIVE),
+    parts: wirkungsdimensionenParts(lines),
+    anchored: anchoredSentences(lines),
   }
 }
 
@@ -164,8 +175,19 @@ async function main() {
   console.log(`  with a text layer             ${withText.length}`)
   console.log(`    named                       ${named.length}`)
   console.log(`    none                        ${none.length}  (on one line ${none.filter((r) => r.negativeOneLine).length}, over two ${none.filter((r) => !r.negativeOneLine).length})`)
-  console.log(`    unknown                     ${unknown.length}  (both sentences ${unknown.filter((r) => r.positives && r.negatives).length}; without „Wirkungsdimension" anywhere ${unknown.filter((r) => !r.mentions).length})`)
-  console.log(`  the sentence more than once:  named ${named.filter((r) => r.positives > 1).length}, none ${none.filter((r) => r.negatives > 1).length}`)
+  console.log(`    unknown                     ${unknown.length}  (no part ${unknown.filter((r) => !r.parts.length).length}, only unknown parts ${unknown.filter((r) => r.parts.length).length}; without „Wirkungsdimension" anywhere ${unknown.filter((r) => !r.mentions).length})`)
+  const outside = (r: Row) => r.positives + r.negatives - r.anchored
+  console.log(`  more than one part:            ${withText.filter((r) => r.parts.length > 1).length} documents  (named ${named.filter((r) => r.parts.length > 1).length}, none ${none.filter((r) => r.parts.length > 1).length})`)
+  console.log(`  a read part beside an unknown: ${withText.filter((r) => r.reading?.kind !== 'unknown' && r.parts.some((p) => p.kind === 'unknown')).length} documents`)
+  console.log(`  sentences outside a heading:   ${withText.reduce((n, r) => n + outside(r), 0)}, not read  (in ${withText.filter((r) => outside(r) > 0).length} documents)`)
+  for (const r of withText.filter((x) => outside(x) > 0)) {
+    console.log(`    ${r.file}  ${names.get(r.file) ?? ''}`)
+    r.lines.forEach((l, i) => {
+      if ((l === WFA_POSITIVE || l === WFA_NEGATIVE || `${l} ${r.lines[i + 1] ?? ''}` === WFA_NEGATIVE || `${l} ${r.lines[i + 1] ?? ''}` === WFA_POSITIVE) && r.lines[i - 1] !== WFA_HEADING) {
+        console.log(`      ${String(i).padStart(4)}  under „${r.lines[i - 1]}": ${l}`)
+      }
+    })
+  }
   console.log(`\n  Names, by documents:`)
   for (const d of WFA_DIMENSIONS) console.log(`    ${d.padEnd(28)}${named.filter((r) => dims(r).includes(d)).length}`)
   console.log(`\n  named with a name other than „Finanzielle Auswirkungen": ${named.filter((r) => dims(r).some((d) => d !== 'Finanzielle Auswirkungen')).length}`)

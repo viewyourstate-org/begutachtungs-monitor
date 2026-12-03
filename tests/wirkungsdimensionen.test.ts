@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WFA_NEGATIVE, WFA_POSITIVE, combineWirkungsdimensionen, readWirkungsdimensionen } from '../server/utils/wfa/wirkungsdimensionen'
+import { WFA_NEGATIVE, WFA_POSITIVE, combineVorblaetter, combineWirkungsdimensionen, readWirkungsdimensionen, wirkungsdimensionenParts } from '../server/utils/wfa/wirkungsdimensionen'
 
 /*
  * Short line arrays in the shape `linesOfPages` hands the reader: the WFA
@@ -70,19 +70,39 @@ describe('readWirkungsdimensionen', () => {
       .toEqual({ kind: 'unknown' })
   })
 
-  it('is unknown where both sentences stand in one document', () => {
-    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Finanzielle Auswirkungen auf den Bundeshaushalt und andere öffentliche Haushalte', 'Aus dem Vorhaben ergeben sich keine finanziellen Auswirkungen.', WFA_NEGATIVE]))
-      .toEqual({ kind: 'unknown' })
+  it('reads a sentence only directly under the heading: the 187c0491 shape, a negative sentence in the body after a named part', () => {
+    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Finanzielle Auswirkungen auf den Bundeshaushalt und andere öffentliche Haushalte', 'Aus dem Vorhaben ergeben sich keine finanziellen', 'Auswirkungen für Länder, Gemeinden und Sozialversicherungsträger.', WFA_NEGATIVE]))
+      .toEqual({ kind: 'named', dimensions: ['Finanzielle Auswirkungen'] })
   })
 
-  it('reads the parts of a Sammelgesetz together: the same sentence again is no contradiction', () => {
+  it('does not read a negative sentence under „Sonstige wesentliche Auswirkungen" alone', () => {
+    expect(readWirkungsdimensionen(['Vorblatt', 'Unternehmen', 'Sonstige wesentliche Auswirkungen', WFA_NEGATIVE, 'Soziale Auswirkungen']))
+      .toEqual({ kind: 'unknown' })
+    expect(wirkungsdimensionenParts(['Sonstige wesentliche Auswirkungen', WFA_NEGATIVE])).toEqual([])
+  })
+
+  it('reads each section as one part, and combines the parts', () => {
+    // named + none → named
+    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Soziales', 'Maßnahme 2', 'Wesentliche Auswirkungen', WFA_NEGATIVE]))
+      .toEqual({ kind: 'named', dimensions: ['Finanzielle Auswirkungen', 'Soziales'] })
+    // none + none → none
     expect(readWirkungsdimensionen([...head, WFA_NEGATIVE, 'Maßnahme 1', 'Wesentliche Auswirkungen', WFA_NEGATIVE]))
       .toEqual({ kind: 'none', sentence: WFA_NEGATIVE })
-    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Teil 2', WFA_POSITIVE, 'Umwelt', 'Finanzielle Auswirkungen', 'Klima', 'Finanzierungshaushalt für die ersten fünf Jahre:']))
+    // two lists → their union in first-seen order
+    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Teil 2', 'Wesentliche Auswirkungen', WFA_POSITIVE, 'Umwelt', 'Finanzielle Auswirkungen', 'Klima', 'Finanzierungshaushalt für die ersten fünf Jahre:']))
       .toEqual({ kind: 'named', dimensions: ['Finanzielle Auswirkungen', 'Umwelt', 'Klima'] })
-    // A part whose list holds no known name makes the whole unknown.
-    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Teil 2', WFA_POSITIVE, 'Tourismus']))
-      .toEqual({ kind: 'unknown' })
+  })
+
+  it('makes a heading followed by free text an unknown part beside the named one', () => {
+    const lines = [...head, WFA_POSITIVE, 'Umwelt', 'Teil 2', 'Wesentliche Auswirkungen', 'Mit der Einführung eines Bietermechanismus können die Ziele erreicht werden.']
+    expect(wirkungsdimensionenParts(lines)).toEqual([{ kind: 'named', dimensions: ['Umwelt'] }, { kind: 'unknown' }])
+    expect(readWirkungsdimensionen(lines)).toEqual({ kind: 'named', dimensions: ['Umwelt'] })
+    expect(combineVorblaetter([wirkungsdimensionenParts(lines)])).toEqual({ reading: { kind: 'named', dimensions: ['Umwelt'] }, gap: 'part-unread' })
+  })
+
+  it('is unknown where a positive part lists no known name, and where no section is there', () => {
+    expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Tourismus'])).toEqual({ kind: 'unknown' })
+    expect(readWirkungsdimensionen([WFA_POSITIVE, 'Umwelt'])).toEqual({ kind: 'unknown' })
   })
 })
 
@@ -117,5 +137,30 @@ describe('combineWirkungsdimensionen', () => {
     expect(combineWirkungsdimensionen([null, null])).toEqual({ reading: null, gap: 'no-text' })
     expect(combineWirkungsdimensionen([unknown])).toEqual({ reading: null, gap: 'unknown-form' })
     expect(combineWirkungsdimensionen([null, unknown])).toEqual({ reading: null, gap: 'unknown-form' })
+  })
+})
+
+describe('combineVorblaetter', () => {
+  const none = { kind: 'none' as const, sentence: WFA_NEGATIVE }
+  const umwelt = { kind: 'named' as const, dimensions: ['Umwelt' as const] }
+  const unknown = { kind: 'unknown' as const }
+
+  it('combines over the parts of every Vorblatt', () => {
+    expect(combineVorblaetter([[none, umwelt], [none]])).toEqual({ reading: umwelt, gap: null })
+    expect(combineVorblaetter([[none], [none, none]])).toEqual({ reading: none, gap: null })
+  })
+
+  it('says whether a whole Vorblatt or a part of one is unread', () => {
+    expect(combineVorblaetter([[umwelt], null])).toEqual({ reading: umwelt, gap: 'partly-unread' })
+    expect(combineVorblaetter([[umwelt], []])).toEqual({ reading: umwelt, gap: 'partly-unread' })
+    expect(combineVorblaetter([[umwelt], [unknown]])).toEqual({ reading: umwelt, gap: 'partly-unread' })
+    expect(combineVorblaetter([[umwelt, unknown], [none]])).toEqual({ reading: umwelt, gap: 'part-unread' })
+  })
+
+  it('has no reading where nothing is read', () => {
+    expect(combineVorblaetter([])).toEqual({ reading: null, gap: 'no-vorblatt' })
+    expect(combineVorblaetter([null])).toEqual({ reading: null, gap: 'no-text' })
+    expect(combineVorblaetter([[]])).toEqual({ reading: null, gap: 'unknown-form' })
+    expect(combineVorblaetter([[unknown, unknown]])).toEqual({ reading: null, gap: 'unknown-form' })
   })
 })

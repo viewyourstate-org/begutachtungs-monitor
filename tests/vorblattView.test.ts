@@ -21,7 +21,7 @@ describe('vorblattRowView', () => {
   it('says each gap with its lead word', () => {
     expect(vorblattRowView(answer({ gap: 'no-vorblatt', sources: [] }))).toEqual({ text: null, gap: 'Nicht lesbar: Im RIS-Eintrag dieses Entwurfs findet der Monitor kein Vorblatt.' })
     expect(vorblattRowView(answer({ gap: 'no-text' }))).toEqual({ text: null, gap: 'Nicht lesbar: Das Vorblatt dieses Entwurfs hat keinen lesbaren Text.' })
-    expect(vorblattRowView(answer({ gap: 'unknown-form' }))).toEqual({ text: null, gap: 'Nicht lesbar: Im Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen.' })
+    expect(vorblattRowView(answer({ gap: 'unknown-form' }))).toEqual({ text: null, gap: 'Nicht lesbar: Im Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen in der Form, die er liest.' })
     expect(vorblattRowView(answer({ gap: 'no-ris-record', sources: [] }))).toEqual({ text: null, gap: 'Nicht lesbar: Der Entwurf ließ sich keinem RIS-Dokument zuordnen; nur von dort liest der Monitor das Vorblatt.' })
     expect(vorblattRowView('failed')).toEqual({ text: null, gap: 'Gerade nicht abrufbar: das Vorblatt dieses Entwurfs.' })
   })
@@ -29,6 +29,8 @@ describe('vorblattRowView', () => {
   it('shows what was read, then the Vorblatt it could not read', () => {
     expect(vorblattRowView(answer({ reading: { kind: 'named', dimensions: ['Umwelt'] }, gap: 'partly-unread' })))
       .toEqual({ text: 'Das Ministerium nennt im Vorblatt: Umwelt.', gap: 'Nicht lesbar: ein weiteres Vorblatt dieses Entwurfs.' })
+    expect(vorblattRowView(answer({ reading: { kind: 'none', sentence: NEGATIVE }, gap: 'part-unread' }))!.gap)
+      .toBe('Nicht lesbar: ein weiterer Teil des Vorblatts dieses Entwurfs.')
   })
 
   it('has no row while the answer is on its way', () => {

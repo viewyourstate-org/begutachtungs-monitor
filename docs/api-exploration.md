@@ -757,8 +757,9 @@ others). EUR-Lex pages are behind a bot check for scripted clients; the
 site only links there and never fetches.
 
 **The same Vorblatt, „Wesentliche Auswirkungen"** (03.12.2026, the row of
-that name; `server/utils/wfa/wirkungsdimensionen.ts`). Under that heading
-the WFA tool prints one of two fixed sentences:
+that name; `server/utils/wfa/wirkungsdimensionen.ts`). The statement is a
+section: a line that is exactly „Wesentliche Auswirkungen", directly
+followed by one of two fixed sentences:
 
 - „Das Vorhaben hat wesentliche Auswirkungen auf folgende
   Wirkungsdimension(en):", then one name per line. Exactly ten names occur:
@@ -768,32 +769,37 @@ the WFA tool prints one of two fixed sentences:
   The WFA-Grundsatz-Verordnung lists nine dimensions (§ 6 Abs. 1) beside
   the financial effects (§ 6 Abs. 2); the tool prints shorter names.
 - „In den Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine
-  wesentlichen Auswirkungen auf." — over two lines in 69 of 222.
+  wesentlichen Auswirkungen auf." — over two lines in 69 of the 222
+  documents that say it.
 
-Traps, each seen in the corpus:
+All 278 positive sentences of the corpus stand directly under the heading,
+and 228 of the 231 negative ones; of 508 heading lines, two are followed by
+something else. Traps, each seen in the corpus:
 
+- A fixed sentence outside the section is body text and not read: twice in
+  the prose of the Wertschöpfungskettenstatistik-Verordnung's WFA, after it
+  named „Finanzielle Auswirkungen", and once under „Sonstige wesentliche
+  Auswirkungen" in a WFA of the ABGB and AVRAG.
 - The line after the list is a body heading: „Finanzielle Auswirkungen auf
-  den Bundeshaushalt und andere öffentliche Haushalte" (128, once with a
+  den Bundeshaushalt und andere öffentliche Haushalte" (129, once with a
   stray mark after it), „Finanzierungshaushalt für die ersten fünf Jahre:"
-  (113), and „Finanzielle Auswirkungen
-  pro Maßnahme" (6), which looks like a name. The list is the run of lines
-  that equal a name.
+  (114), and „Finanzielle Auswirkungen pro Maßnahme" (6), which looks like
+  a name. The list is the run of lines that equal a name.
 - A Vorblatt that says none can carry a later section headed
-  „Unternehmen" (113/ME XXVIII): only the sentence decides, never a
-  heading.
+  „Unternehmen" (113/ME XXVIII): only the section's sentence decides, never
+  a heading.
 - The page footer „2 von 12" can stand between the sentence and the list.
-- Both sentences in one document: a WFA that names „Finanzielle
-  Auswirkungen" and quotes the negative sentence in its prose
-  (Wertschöpfungskettenstatistik-Verordnung), and the Budgetbegleitgesetz
-  2027-2028 (116/ME XXVIII), whose parts say one or the other. Read as
-  unknown.
-- A Sammelgesetz's WFA repeats the form per part: the
-  Informationsfreiheits-Anpassungsgesetz of the Bundeskanzleramt says none
-  three times. The same sentence again is no contradiction.
-- „In den weiteren Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten
-  keine wesentlichen Auswirkungen auf." after a cost table (Psychotherapiegesetz
-  2024, Wasserstoffförderungsgesetz), and free text („… kommt es
-  daher in keiner Wirkungsdimension …").
+- A Sammelgesetz's WFA repeats the section per part: the
+  Budgetbegleitgesetz 2027-2028 (116/ME XXVIII) 33 times, 29 naming and 4
+  saying none; the Informationsfreiheits-Anpassungsgesetz of the
+  Bundeskanzleramt three times, all none. The parts are combined like
+  several Vorblätter: the union of the names, none only where all say none.
+- A heading followed by free text is an unknown part: the
+  Psychotherapiegesetz 2024 („Die wesentlichen Auswirkungen betreffen …")
+  and the Wasserstoffförderungsgesetz. Both say „In den weiteren
+  Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine wesentlichen
+  Auswirkungen auf." further down, after a cost table, which is not the
+  fixed sentence and is not read.
 - The simplified WFA („Vereinfachte wirkungsorientierte
   Folgenabschätzung") has no such section, only „Anmerkungen zu sonstigen,
   nicht wesentlichen Auswirkungen:".
@@ -811,7 +817,7 @@ zu Wirkungsdimensionen"), to which § 5 Abs. 7 and 9 point: per
 subdimension a threshold, „Mindestens 10 000 betroffene Unternehmen oder
 2,5 Mio. € Gesamtbe- bzw. -entlastung pro Jahr", „Mindestens 1 000 junge
 Menschen sind betroffen"; for the public budgets „Vorhandensein
-finanzieller Auswirkungen", which is why 216 of the 248 lists hold
+finanzieller Auswirkungen", which is why 218 of the 250 documents that name dimensions hold
 „Finanzielle Auswirkungen". Read at RIS on 03.12.2026 (NOR40276495,
 NOR40276489, NOR40276491).
 
@@ -823,30 +829,39 @@ Verordnungen, fetched by `pnpm corpus:eu` on 04.11.2026, read from disk.
 |---|---|
 | PDF files | 523 |
 | with a text layer | 518 |
-| named | 248 |
+| named | 250 |
 | none (69 over two lines) | 222 |
-| unknown | 48 |
-| of them both sentences | 2 |
-| of them „In den weiteren …" or free text | 2 |
-| of them no „Wirkungsdimension" at all | 44 |
+| unknown | 46 |
+| of them without a section | 44 |
+| of them only unknown parts (a heading followed by free text) | 2 |
+| with more than one part (named 1, none 1) | 2 |
+| a read part beside an unknown part | 0 |
+| fixed sentences outside a section, not read | 3, in 2 documents |
 
 | Name | Documents |
 |---|---|
-| Finanzielle Auswirkungen | 216 |
-| Kinder und Jugend | 32 |
-| Unternehmen | 32 |
-| Umwelt | 18 |
-| Gesamtwirtschaft | 15 |
-| Klima | 11 |
-| Verwaltungskosten | 11 |
-| Gleichstellung | 10 |
+| Finanzielle Auswirkungen | 218 |
+| Kinder und Jugend | 33 |
+| Unternehmen | 33 |
+| Umwelt | 19 |
+| Gesamtwirtschaft | 16 |
+| Klima | 12 |
+| Verwaltungskosten | 12 |
+| Gleichstellung | 11 |
 | Konsumentenschutz | 8 |
-| Soziales | 4 |
+| Soziales | 5 |
 
-156 of the 248 name „Finanzielle Auswirkungen" alone, 92 another
-dimension. Thirty documents, ten per class drawn at even steps of the
-sorted file list, were checked against an independent `pdftotext -layout`
-reading: no misreading. The ten unknown were five simplified WFA (one a
+157 of the 250 name „Finanzielle Auswirkungen" alone, 93 another
+dimension. Against a first reader of the same day, which read a fixed
+sentence anywhere and both sentences in one document as unknown, exactly
+two documents moved, both from unknown to named: the
+Wertschöpfungskettenstatistik-Verordnung („Finanzielle Auswirkungen") and
+the Budgetbegleitgesetz 2027-2028 (the union of its 29 lists: Finanzielle
+Auswirkungen, Soziales, Unternehmen, Kinder und Jugend, Gesamtwirtschaft,
+Gleichstellung, Umwelt, Verwaltungskosten, Klima). Thirty documents, ten
+per class of the first reader drawn at even steps of the sorted file list,
+were checked against an independent `pdftotext -layout` reading: no
+misreading, and none of the thirty moved. The ten unknown were five simplified WFA (one a
 „Digi-Ready-Check"), three Erläuterungen and two garbage text layers.
 
 ---

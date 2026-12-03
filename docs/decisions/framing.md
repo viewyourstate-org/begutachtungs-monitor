@@ -281,17 +281,24 @@ and copy everywhere. What an entry holds, and the other areas:
   below them is no effect the Vorblatt has to name. No colour, no icon, no
   badge. The negative sentence is shown, not only the names: without it a
   reader cannot tell „the ministry says none" from „not read".
-  **Only the two fixed sentences decide**, never a heading: a Vorblatt that
-  says none can carry a later section „Unternehmen" (113/ME XXVIII), and
-  the line after a list of names is a body heading that may look like one
-  („Finanzielle Auswirkungen pro Maßnahme"). A form the reader does not know
-  (both sentences, „In den weiteren Wirkungsdimensionen …", free text, the
-  simplified WFA without the section) is said as such, „Nicht lesbar: Im
-  Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen
-  Auswirkungen.", and never guessed; so is a missing Vorblatt, a scan
-  without text and a second Vorblatt beside the one read. Several
-  Vorblätter of one draft give the union of their names, and „none" only
-  where all say none. **No list ranks, sorts or filters by cost or by the
+  **The statement is the section, and only its fixed sentence decides**:
+  a part is a line „Wesentliche Auswirkungen" directly followed by one of
+  the two sentences. A sentence elsewhere is body text and is not read (two
+  in one WFA's prose, one under „Sonstige wesentliche Auswirkungen"), and
+  no heading is read: a Vorblatt that says none can carry a later section
+  „Unternehmen" (113/ME XXVIII), and the line after a list of names is a
+  body heading that may look like one („Finanzielle Auswirkungen pro
+  Maßnahme"). A form the reader does not know (a heading followed by free
+  text or „In den weiteren Wirkungsdimensionen …", the simplified WFA
+  without the section) is said as such, „Nicht lesbar: Im Vorblatt dieses
+  Entwurfs findet der Monitor keine Angabe zu wesentlichen Auswirkungen in
+  der Form, die er liest.", and never guessed: the words „in der Form, die
+  er liest" keep the sentence true of a Vorblatt that states something in
+  free text. So is a missing Vorblatt, a scan without text, and a second
+  Vorblatt or a second part beside the one read. The parts of a
+  Sammelgesetz's WFA (the Budgetbegleitgesetz 2027-2028 has 33) and the
+  Vorblätter of one draft are combined alike: the union of their names,
+  and „none" only where all say none. **No list ranks, sorts or filters by cost or by the
   number of people affected**: the thresholds decide whether a ministry
   must assess an effect in depth (§ 5 Abs. 7 WFA-Grundsatz-Verordnung), not
   how much a draft matters, and an order by them would be a ranking of our
