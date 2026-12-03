@@ -80,11 +80,15 @@ export default withNuxt(
       // one-word name like `DiffText.vue` is legitimate here. Flags nothing
       // today.
       'vue/multi-word-component-names': 'off',
-      // 106 `any` in the tree — 29 in `server/`, 77 in `scripts/`, none in
-      // `app/` or `shared/` — and every one of them sits at an untyped
-      // upstream JSON boundary. Typing them is its own piece of work, so the
-      // rule reports and does not block.
-      '@typescript-eslint/no-explicit-any': 'warn',
+      // An `any` belongs only at an untyped upstream JSON boundary, and there
+      // the part of the answer the code reads is typed instead: as
+      // `BrKonsSearchAnswer` (`eu/bundesrecht.ts`) or `BgblAuthSearchResult`
+      // (`ris/bgblService.ts`) do, or with the shared response types where a
+      // script reads our own API. Where typing is not worth it, the `any`
+      // carries an explicit `eslint-disable` and stays a visible decision.
+      // A warning until 03.12.2026: the last 22 unmarked ones were typed then,
+      // and as a warning they had piled up unnoticed.
+      '@typescript-eslint/no-explicit-any': 'error',
       // The rule's fix reorders the whole file, and it pulls `watchers`
       // away from `vite.server.watch` — two keys that are one decision and
       // share one comment. One place flagged, and the fix costs more than
