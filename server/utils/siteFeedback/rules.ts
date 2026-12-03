@@ -4,10 +4,11 @@
  * (`server/api/site-feedback.post.ts`) reads the request and the disk, and
  * hands what it read to these two functions.
  *
- * WHY THE TEXT IS CLEANED. Someone from the Verein reads an entry once, in a
- * terminal (`scripts/feedback/`), and a local model writes the rewrite that
- * is published. A terminal obeys what a text carries: an escape sequence
- * can move the cursor, rewrite earlier lines or retitle the window, and a
+ * WHY THE TEXT IS CLEANED. Someone from the Verein reads an entry once, in
+ * the reading app's window (`scripts/feedback/`; in a terminal until
+ * 03.12.2026), and a local model writes the rewrite that is published. A
+ * terminal obeyed what a text carries: an escape sequence could move the
+ * cursor, rewrite earlier lines or retitle the window. On any screen a
  * bidi override can make the reader see a different text than the one
  * stored. A model reads what a person cannot see: Unicode's tag characters
  * spell out an instruction that renders as nothing. So what goes is chosen

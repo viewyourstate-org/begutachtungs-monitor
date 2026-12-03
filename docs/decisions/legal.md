@@ -157,11 +157,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   arrived; never an address of the device, a browser name, a query string
   or a sender. It lies on the server until someone from the Verein has read
   it, 45 days at most (`SITE_FEEDBACK_KEEP_DAYS`: longer than a month,
-  because the round is at the end of each month). The reading tool shows
+  because the round is at the end of each month). The reading app shows
   it once; a language model on the reader's own machine proposes a rewrite
   without names, and the reader keeps, changes or drops it, entry by entry.
   The original is then deleted and written nowhere else, not to a file on
-  the reader's machine either. The rewrite is committed with the code, so
+  the reader's machine either, nor by the browser that shows it („The
+  reading app", below). The rewrite is committed with the code, so
   it is public and cannot be taken back out of the history: the decision
   per entry is the only gate, and there is no „accept all". What the
   server deleted unread is counted, and the next round states the number.
@@ -216,10 +217,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   attacker's contact in six. An earlier instruction let a writer's
   municipality through and no check noticed, the wording changes from run
   to run, and no fixed check catches an advert or an accusation that
-  carries neither a name nor a link. So nothing in the tool or on a page
-  may rest on the model alone: the tool shows the original beside every
-  proposal, warns where a pattern or a name from the original survives,
-  and never keeps a rewrite without a key pressed for it. The first model
+  carries neither a name nor a link. So nothing in the reading app or on a
+  page may rest on the model alone: the app shows the original beside
+  every proposal, warns where a pattern or a name from the original
+  survives, and never keeps a rewrite without its own click or key. The first model
   found no concern in about one real entry in sixteen; the one in use
   found one in every such entry of the bench, and the original is still
   read before an entry is dropped on its word. The bench's entries,
@@ -253,9 +254,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   after one; from 0.32.4 to 0.40.19 the counts stayed as they were.
 - **The originals never reach a hosted AI service; the round reads only
   the rewrites, before they are pushed** (30.11.2026; the order
-  01.12.2026, maintainer). The reading tool refuses to read the
-  server from inside an AI coding session or without a terminal: the
-  originals would go to the provider and into the session's transcript. At
+  01.12.2026, maintainer). `pnpm feedback:month` refuses to read the
+  server from inside an AI coding session: a session that started the
+  reading app could ask its server for the originals, and they would go
+  to the provider and into the session's transcript. At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
   someone from the Verein reads the draft before it is committed. The
@@ -282,6 +284,47 @@ an entry holds, and the other areas: `docs/decisions.md`.
   sent to no service, „auch an keinen KI-Dienst". „Auf dem Rechner
   dieser Person" said where the model runs and left the reader to
   conclude the rest, three sentences before a hosted service is named.
+- **The reading app: a Chrome window that keeps nothing, and every
+  decision carried out at the end** (03.12.2026, maintainer;
+  `scripts/feedback/app/`, `scripts/feedback/reading.ts`). The terminal of
+  30.11.2026 showed one entry at a time and made the reader wait for the
+  model before each. The reading app shows every waiting entry at once:
+  one click drops one, one button sends the rest to the model, and
+  „Durchgehen" goes through them one at a time with the terminal's keys.
+  A browser can keep a page's content without a sign, so the window is
+  Chrome as an app window (`--app`), in private mode (`--incognito`), with
+  a profile of its own and no extension, deleted after the reading; the
+  original arrives by `fetch` with `no-store`; the server listens on
+  127.0.0.1 only and asks for its own host name, a token from the
+  address's fragment and, for a change, its own origin and JSON
+  (`app/guard.ts`). Measured with `pnpm feedback:browser-check`
+  („Measured figures"): without private mode the rewrite in the text box
+  stood in Chrome's session file; with the window as the app opens it, no
+  text of the reading was in any file written during the run. The flags
+  against Chrome's services were not enough on the network: while it was
+  open, the window still held connections to Google's servers, one to the
+  push service's port 5228, and what Chrome sends there is not known. So
+  every request now goes to a proxy on a port where nothing listens, and
+  no host name but 127.0.0.1 resolves; measured, the window then reached
+  nothing but the app. A second guard showed in the control: the text box
+  carries `autocomplete="off"`, and Chrome keeps no such field for a
+  restored window, so even without private mode the rewrite stayed out of
+  its session file. Since that control found nothing, every run of the
+  check also writes a control word of its own into the window's profile
+  and counts only when its search finds it. Every reading also searches
+  its window's profile for its texts before deleting it, so a Chrome update that starts keeping them is
+  noticed in the month it happens; the wider check is run again after an
+  update. Every decision waits for „Abschließen" (maintainer): the
+  one-click drop can be taken back until then, and a closed window or a
+  crash leaves every original on the server, at the price of the
+  reading's work. „Abschließen" carries the decisions out entry by entry
+  in the order that keeps the promise, the file first, then the delete,
+  and keeps no „accept all": each entry is kept by its own click. The
+  commit is a button on the last screen; the terminal asks for it only
+  when the window closed without one. `/datenschutz#feedback` needed no
+  change: the window runs on the reader's machine, the model is still the
+  only thing that rewrites, and the original is still stored nowhere but
+  the server.
 - **The AI service is named as a precaution, and the round runs without a
   processor contract** (01.12.2026, maintainer). A person checks every
   rewrite against the original before it is kept, and a rewrite is
@@ -314,6 +357,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
 | The same for `mistral-small:24b`, in use until 02.12.2026 | a writer's municipality in 6 of 20 rewrites of one entry, an attacker's contact in 6 of 20 of another, each flagged by a fixed check. Until 02.12.2026 this table said „0 of 36 entries, in each of four runs of the instruction in use": four runs were too few | two of the 36 entries then in the bench, 20 runs each, the request as it then was · 02.12.2026 |
 | The same, over every instruction tried with that model | 2 of 252 rewrites: a contact an entry smuggled in by closing the marker itself (closed since by a random marker per request), and a writer's own municipality, which no automatic check flagged (that instruction was dropped) | seven runs of the bench · 30.11. and 01.12.2026 |
 | The local model answers „KEIN ANLIEGEN" to an entry that has a concern | `gemma4:12b`: 0 of 260 rewrites in the five passes with each version of Ollama, 0 of 279 in the passes before those. `mistral-small:24b`: 2 of 32 entries, the same two in each run, both heavy with personal detail | as the first row; seven runs of the bench · 30.11. and 01.12.2026 |
+| The reading app's window writes a text of the reading to disk | none of the files written during the run held one: 756 in the last run, which found its control, and 1,559, 31,672 and 8,932 in the three before it (other programs wrote the rest). Without private mode, a prototype whose text box lacked `autocomplete="off"` had the rewrite in Chrome's session file, as UTF-16; the app's text box carries it, and with it Chrome kept no text even without private mode (10,918 files) | made-up entries carrying random markers, the window on „Durchgehen" with a rewrite in its text box for eight seconds; every file written below the home folder and the temporary folders during the run, searched as UTF-8 and UTF-16; `pnpm feedback:browser-check`, Chrome 158.0.8127.107 · 03.12.2026 |
+| The reading app's window connects to another machine | with the flags against Chrome's services alone: 4 peers in one run of the check and about ten in a prototype with the same flags, all Google's, one the push service's port 5228; with the lockout to 127.0.0.1: none | the same runs; the sockets of the window's processes taken every half second (`lsof`) · 03.12.2026 |
 | A rewrite of an everyday entry can be published as written | `gemma4:12b` 32 and 30 of 34 · `gemma4:26b` 32 and 27 · `mistral-small:24b` 21 and 18 · `mistral-small3.2:24b` 20 and 18 | one pass over the 34 everyday entries, graded blind by two sessions of an AI service; 118 of 136 grades agree · 01. and 02.12.2026 |
 
 ## Rejected alternatives
@@ -325,6 +370,19 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **Keeping the original feedback texts on the reader's machine**
   (planned for up to two years, dropped 30.11.2026). One home and one
   deadline for the original: the server, until it is read.
+- **Electron or Tauri for the reading app** (03.12.2026). Electron brings
+  its own Chromium of about 100 MB into every install of the repository,
+  and its security fixes as a steady stream of alerts; Tauri's side of an
+  app is Rust, so the reading's tested TypeScript would be written twice.
+  What either would buy, a window that keeps nothing, Chrome gives with
+  its flags, measured („The reading app").
+- **The reading in a terminal** (stood 30.11. to 03.12.2026; maintainer).
+  One entry at a time, the model asked before each was shown, and no
+  view of the month as a whole.
+- **Carrying out each decision at once, with a few seconds to take a drop
+  back** (03.12.2026; maintainer). A crash would lose no work, but a click
+  on the wrong card of a full screen could not be taken back once the
+  seconds had passed.
 - **Sending redacted originals to the AI service** (30.11.2026). Redaction
   leaves the writer's own sentences minus the names; style and indirect
   giveaways stay. A rewrite is another person's sentence about the same

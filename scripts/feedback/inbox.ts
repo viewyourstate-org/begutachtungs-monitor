@@ -1,5 +1,5 @@
 /**
- * The two ways the reading tool reaches an inbox of „Feedback zum Monitor"
+ * The two ways the reading app reaches an inbox of „Feedback zum Monitor"
  * (30.11.2026): a local state directory (trial runs, tests) and the
  * server's, over ssh.
  *

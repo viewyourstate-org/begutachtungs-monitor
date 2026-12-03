@@ -19,6 +19,6 @@ function openDialog(event: MouseEvent) {
 
 <template>
   <NuxtLink v-slot="{ href }" :to="SITE_FEEDBACK_PATH" custom>
-    <a :href="href" class="link-inline" @click="openDialog">„{{ SITE_FEEDBACK_DE.name }}“</a>
+    <a :href="href ?? undefined" class="link-inline" @click="openDialog">„{{ SITE_FEEDBACK_DE.name }}“</a>
   </NuxtLink>
 </template>

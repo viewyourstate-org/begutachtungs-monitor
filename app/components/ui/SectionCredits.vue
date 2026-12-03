@@ -172,7 +172,7 @@ const group = useId()
     <NuxtLink v-else-if="method" :to="method" class="link-muted">Methode</NuxtLink>
     <NuxtLink v-if="claim && feedback?.enabled" v-slot="{ href }" :to="SITE_FEEDBACK_PATH" custom>
       <a
-        :href="href"
+        :href="href ?? undefined"
         class="-mx-1 -my-2 inline-flex min-h-target items-center rounded px-1 py-2 hover:bg-hover"
         @click.prevent="feedback.open(claim)"
       >

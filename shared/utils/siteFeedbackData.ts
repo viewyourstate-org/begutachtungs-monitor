@@ -3,9 +3,9 @@
  * The reader of an entry never sees its wording here, only a rewrite, and
  * the two files have one writer each.
  *
- * `shared/data/site-feedback-entries.json`: written by the reading tool
- * (`pnpm feedback:read`), run by someone from the Verein in a plain
- * terminal. For each entry read it keeps the rewrite, or counts the entry
+ * `shared/data/site-feedback-entries.json`: written by the reading app
+ * (`scripts/feedback/`), which someone from the Verein starts from a plain
+ * terminal with `pnpm feedback:month`. For each entry read it keeps the rewrite, or counts the entry
  * as dropped (spam, nothing to act on). Nothing else writes this file,
  * with one exception: a rewrite the round finds still pointing to a person
  * is changed or taken out by hand before it is pushed (01.12.2026).
@@ -19,7 +19,7 @@
  *
  * Both lie in the public repository, so a rewrite is published the moment
  * it is pushed and cannot be taken back out of the history. That is why
- * the reading tool asks for a decision per entry, and why the round reads
+ * the reading app asks for a decision per entry, and why the round reads
  * a month's new rewrites once more before they are pushed.
  */
 
@@ -49,7 +49,7 @@ export interface SiteFeedbackEntry {
   text: string
 }
 
-/** What was read of one month's entries, counted by the reading tool. */
+/** What was read of one month's entries, counted by the reading app. */
 export interface SiteFeedbackMonth {
   month: SiteFeedbackMonthId
   /** Entries whose rewrite was kept. */

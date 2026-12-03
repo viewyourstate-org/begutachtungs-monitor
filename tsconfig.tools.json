@@ -18,5 +18,7 @@
   // makes the next one fail the build instead of ageing in place.
   "compilerOptions": { "noUnusedLocals": true },
   "include": ["scripts/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", ".nuxt", ".output"]
+  // The reading app's window is browser code with `.vue` files: checked
+  // by vue-tsc with its own config, in the same script.
+  "exclude": ["node_modules", ".nuxt", ".output", "scripts/feedback/app/ui"]
 }

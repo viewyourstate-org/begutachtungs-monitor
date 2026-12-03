@@ -5,7 +5,7 @@
  * name alone says how old an entry is and which day it counts against.
  *
  * WRITTEN WHOLE OR NOT AT ALL. An entry is written under a temporary name
- * that the reading tool never takes (it does not match the regex), then
+ * that the reading app never takes (it does not match the regex), then
  * renamed: a crash mid-write leaves a temporary file, never a half entry
  * under a real name. Temporary files a crash left behind are removed by
  * `sweepSiteFeedback` after a day.
@@ -139,7 +139,7 @@ let capQueue: Promise<unknown> = Promise.resolve()
  *
  * Chosen over a count held in memory: that one would have to be loaded from
  * the directory at each UTC midnight and after every restart, and would
- * drift from the disk whenever the reading tool deletes an entry. The queue
+ * drift from the disk whenever the reading app deletes an entry. The queue
  * keeps the directory the only record. Its cost is that entries are written
  * one after another, which at a few per minute is no cost.
  *
@@ -200,7 +200,7 @@ export async function sweepSiteFeedback(dir = siteFeedbackDir(), now = new Date(
       if (arrived !== null) result.expired++
       else result.temps++
     } catch (err) {
-      // Gone in between — the reading tool deleted it after reading: not ours to count.
+      // Gone in between — the reading app deleted it after reading: not ours to count.
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') continue
       firstError ??= err
     }
@@ -227,7 +227,7 @@ export async function readExpired(dir = siteFeedbackDir()): Promise<number> {
   }
 }
 
-/** Read, add, write-then-rename: the reading tool never sees a half-written counter. */
+/** Read, add, write-then-rename: the reading app never sees a half-written counter. */
 async function addExpired(dir: string, n: number): Promise<void> {
   const count = (await readExpired(dir)) + n
   const file = join(dir, SITE_FEEDBACK_EXPIRED_FILE)

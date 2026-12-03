@@ -1,5 +1,5 @@
 /**
- * `shared/data/site-feedback-entries.json` as the reading tool changes it
+ * `shared/data/site-feedback-entries.json` as the reading app changes it
  * (30.11.2026): one decision on one entry at a time.
  *
  * WHY PURE. What a decision does to the published file (a new id, a count)
@@ -84,7 +84,7 @@ export interface PublishedParts {
 
 /**
  * The entry's page and claim, each only where it is the site's own
- * (header). What is left out here is never published; the reading tool
+ * (header). What is left out here is never published; the reading app
  * shows it to the reader with the original and says so.
  */
 export function publishedParts(entry: Pick<StoredSiteFeedback, 'page' | 'claim'>): PublishedParts {

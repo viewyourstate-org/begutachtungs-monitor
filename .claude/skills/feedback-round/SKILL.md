@@ -1,6 +1,6 @@
 ---
 name: feedback-round
-description: Run the round at the end of each month for „Feedback zum Monitor": read the month's new rewrites of readers' entries once more before they are pushed, order them into concerns, say what became of each with proof, and write shared/data/site-feedback-groups.json for the maintainer to read before it is committed. Use when the maintainer says "feedback round", "do the feedback for November", "group the feedback", "what became of the feedback", or when the month under „Letzte Auswertung" on /feedback is older than last month. Never reads the inbox on the server: that is the maintainer's step, in a plain terminal.
+description: Run the round at the end of each month for „Feedback zum Monitor": read the month's new rewrites of readers' entries once more before they are pushed, order them into concerns, say what became of each with proof, and write shared/data/site-feedback-groups.json for the maintainer to read before it is committed. Use when the maintainer says "feedback round", "do the feedback for November", "group the feedback", "what became of the feedback", or when the month under „Letzte Auswertung" on /feedback is older than last month. Never reads the inbox on the server: that is the maintainer's step, in the reading app started from a plain terminal.
 ---
 
 # The feedback round
@@ -10,7 +10,8 @@ in and what became of it. Two files carry that page, and each has one
 writer (`shared/utils/siteFeedbackData.ts` has the shapes and the reasons):
 
 - `shared/data/site-feedback-entries.json`: the rewrites. Written only by
-  the reading tool, which someone from the Verein runs in a plain terminal.
+  the reading app, a Chrome window of its own that someone from the Verein
+  starts from a plain terminal (`pnpm feedback:month`).
 - `shared/data/site-feedback-groups.json`: the concerns, what became of
   them, and the rounds. Written in this round.
 
@@ -19,12 +20,14 @@ read once and published only as a rewrite" and the entry after it.
 
 ## 0. What a session never does
 
-- **Never read the inbox.** No `pnpm feedback:month` or `pnpm feedback:read`
-  against the server, no `ssh` or `rsync` into `site-feedback/`, no request
-  to paste an entry. The
+- **Never read the inbox.** No `pnpm feedback:month` against the server,
+  no `ssh` or `rsync` into `site-feedback/`, no request to paste an entry,
+  and no look at the reading app's window: no browser tool, no screenshot,
+  no request to its address on 127.0.0.1. The
   originals would go to the AI provider and into this session's transcript,
-  and `/datenschutz` says they are stored nowhere but the server. The tool
-  refuses under `CLAUDECODE` for the same reason; do not work around it.
+  and `/datenschutz` says they are stored nowhere but the server. The
+  command refuses under `CLAUDECODE` for the same reason; do not work
+  around it.
 - If the maintainer pastes an original anyway, do not use it. Say that it
   should not be here and go on with the rewrites.
 - If entries are still waiting on the server
@@ -36,8 +39,9 @@ read once and published only as a rewrite" and the entry after it.
   ```
 
   in a plain terminal. The command opens the round's branch
-  (`feedback-<month>`), runs the reading tool, shows the diff of the
-  entries file and commits it there, without pushing it: the round reads
+  (`feedback-<month>`) and the reading app, a Chrome window of its own in
+  which the entries are read and the entries file is committed there,
+  without pushing it: the round reads
   the new rewrites before they are published (section 1). The round
   starts after that.
 

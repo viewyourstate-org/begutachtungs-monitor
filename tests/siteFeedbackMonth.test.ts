@@ -1,7 +1,8 @@
 /**
  * `pnpm feedback:month` (`scripts/feedback/monthSteps.ts`, 02.12.2026):
- * the month, the branch, the model server and the commit, with git, the
- * terminal and the processes faked. No real git runs here.
+ * the month, the branch, the model server, what the reading app is handed
+ * and the commit, with git, the terminal, the processes and the app
+ * faked. No real git runs here.
  */
 import { describe, expect, it } from 'vitest'
 import { formatEntriesFile } from '../scripts/feedback/entriesFile'
@@ -12,13 +13,16 @@ import {
   GROUPS_PATH,
   MONTH_TEXT,
   nextRoundMonth,
+  refusal,
   runMonth,
+  type AppContext,
+  type AppOutcome,
   type GitResult,
   type MonthDeps,
   type MonthOptions,
   type ServerHandle,
 } from '../scripts/feedback/monthSteps'
-import { TEXT } from '../scripts/feedback/session'
+import { DEFAULT_MODEL } from '../scripts/feedback/rewrite'
 import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
 
 const EMPTY = formatEntriesFile({ entries: [], months: [] })
@@ -49,7 +53,8 @@ interface Run {
   out: string[]
   asked: string[]
   git: string[][]
-  reader: string[][]
+  /** What each start of the reading app was handed. */
+  apps: AppContext[]
   stops: number
   started: number
   checks: number
@@ -69,7 +74,7 @@ function setup(over: {
   const repo: Repo = { current: 'feedback-2026-12', branches: ['main', 'feedback-2026-12'], dirty: 0, head: EMPTY, ...over.repo }
   const answers = [...(over.answers ?? [])]
   const models = [...(over.models ?? ['ok'])]
-  const run: Run = { out: [], asked: [], git: [], reader: [], stops: 0, started: 0, checks: 0, deps: undefined as unknown as MonthDeps }
+  const run: Run = { out: [], asked: [], git: [], apps: [], stops: 0, started: 0, checks: 0, deps: undefined as unknown as MonthDeps }
   const ok = (stdout = ''): GitResult => ({ ok: true, stdout, stderr: '' })
   const no = (stderr = ''): GitResult => ({ ok: false, stdout: '', stderr })
   const git = (args: string[]): GitResult => {
@@ -123,13 +128,16 @@ function setup(over: {
       return { failed: () => null, stop: () => run.stops++ }
     }),
     sleep: async () => {},
-    runReader: async (args) => {
-      run.reader.push(args)
-      return 0
+    runApp: async (ctx) => {
+      run.apps.push(ctx)
+      return CARRIED_OUT
     },
   }
   return run
 }
+
+/** A reading that was carried out and closed without a commit in the window. */
+const CARRIED_OUT: AppOutcome = { end: 'finished', applied: true, incomplete: false, committed: null }
 
 const groups = (rounds: string[], collectingSince: string | null = null): SiteFeedbackGroupsFile =>
   ({ collectingSince, rounds: rounds.map((month) => ({ month, published: `${month}-28` })), groups: [] })
@@ -165,7 +173,7 @@ describe('the branch', () => {
     expect(await runMonth(run.deps)).toBe(0)
     expect(run.asked).toEqual([])
     expect(run.git.some((a) => a[0] === 'switch')).toBe(false)
-    expect(run.reader).toHaveLength(1)
+    expect(run.apps).toHaveLength(1)
   })
 
   it('creates a new branch from the base after one question, once the base is verified', async () => {
@@ -185,7 +193,7 @@ describe('the branch', () => {
     expect(await runMonth(run.deps)).toBe(1)
     expect(run.out).toContain(MONTH_TEXT.noBase('release'))
     expect(run.git.some((a) => a[0] === 'switch')).toBe(false)
-    expect(run.reader).toEqual([])
+    expect(run.apps).toEqual([])
   })
 
   it('switches to a branch that exists', async () => {
@@ -200,7 +208,7 @@ describe('the branch', () => {
     expect(await runMonth(run.deps)).toBe(0)
     expect(run.out).toEqual([MONTH_TEXT.declined])
     expect(run.git.some((a) => a[0] === 'switch')).toBe(false)
-    expect(run.reader).toEqual([])
+    expect(run.apps).toEqual([])
   })
 
   it('stops on a detached HEAD and outside a repository', async () => {
@@ -218,7 +226,7 @@ describe('the branch', () => {
     const run = setup({ repo: { current: 'main', switchFails: 'error: Your local changes would be overwritten' }, answers: ['j'] })
     expect(await runMonth(run.deps)).toBe(1)
     expect(run.out).toContain(MONTH_TEXT.switchFailed('error: Your local changes would be overwritten'))
-    expect(run.reader).toEqual([])
+    expect(run.apps).toEqual([])
   })
 
   it('names the changed files that go along, only when there are some', async () => {
@@ -263,14 +271,14 @@ describe('the model server', () => {
     const thrown = setup({ models: ['no-server'], server: () => { throw new Error('spawn ollama ENOENT') } })
     expect(await runMonth(thrown.deps)).toBe(0)
     expect(thrown.out).toContain(MONTH_TEXT.serverNotStarted)
-    expect(thrown.reader).toHaveLength(1)
+    expect(thrown.apps).toHaveLength(1)
     let stopped = 0
     const gone = setup({ models: ['no-server'], server: () => ({ failed: () => 'spawn ollama ENOENT', stop: () => stopped++ }) })
     expect(await runMonth(gone.deps)).toBe(0)
     expect(gone.out).toContain(MONTH_TEXT.serverNotStarted)
     expect(gone.out).not.toContain(MONTH_TEXT.serverStopped)
     expect(stopped).toBe(1)
-    expect(gone.reader).toHaveLength(1)
+    expect(gone.apps).toHaveLength(1)
   })
 
   it('gives up after twenty seconds', async () => {
@@ -289,43 +297,94 @@ describe('the model server', () => {
     const run = setup({ options: { noModel: true } })
     await runMonth(run.deps)
     expect(run.checks).toBe(0)
-    expect(run.reader[0]).toEqual(['--dir', '/tmp/probe', '--no-model'])
+    expect(run.apps[0]).toMatchObject({ dir: '/tmp/probe', model: null })
   })
 })
 
-describe('the reading', () => {
-  it('passes on only what was given on the command line', async () => {
-    const run = setup({ options: { dir: null, host: 'reader@box', state: '/srv/state', model: 'gemma4:12b' } })
+describe('the reading app', () => {
+  it('is handed only what was given on the command line, and the default model', async () => {
+    const run = setup({ options: { dir: null, host: 'reader@box', state: '/srv/state', model: 'qwen3:14b' } })
     await runMonth(run.deps)
-    expect(run.reader).toEqual([['--host', 'reader@box', '--state', '/srv/state', '--model', 'gemma4:12b']])
+    expect(run.apps).toHaveLength(1)
+    expect(run.apps[0]).toMatchObject({ host: 'reader@box', dir: null, state: '/srv/state', model: 'qwen3:14b', branch: 'feedback-2026-12', trial: false })
     const env = setup({ options: { dir: null }, env: { [HOST_ENV]: 'reader@box' } })
     expect(await runMonth(env.deps)).toBe(0)
-    expect(env.reader).toEqual([[]])
+    expect(env.apps[0]).toMatchObject({ host: 'reader@box', state: null, model: DEFAULT_MODEL })
+    const byHand = setup({ options: { noModel: true } })
+    await runMonth(byHand.deps)
+    expect(byHand.apps[0]).toMatchObject({ dir: '/tmp/probe', model: null, trial: true })
   })
 
-  it('goes on to the commit whatever the reading tool returned', async () => {
-    const run = setup({ entries: formatEntriesFile(READ), answers: ['n'] })
-    run.deps.runReader = async () => 130
+  it('counts the app\'s commit against HEAD and commits the entries file alone', async () => {
+    const run = setup({ entries: formatEntriesFile(READ) })
+    run.deps.runApp = async (ctx) => {
+      expect(ctx.pendingCommit()).toEqual({ kept: 2, dropped: 1, expired: 0 })
+      const done = ctx.commit()
+      expect(done).toEqual({ hash: 'abc1234' })
+      return { ...CARRIED_OUT, committed: 'abc1234' }
+    }
+    expect(await runMonth(run.deps)).toBe(0)
+    // The window committed: the terminal asks nothing.
+    expect(run.asked).toEqual([])
+    const commits = run.git.filter((a) => a[0] === 'commit')
+    expect(commits).toHaveLength(1)
+    expect(commits[0]!.slice(-2)).toEqual(['--', ENTRIES_PATH])
+    expect(commits[0]![3]).toBe('Feedback entries read on 2026-12-02: 2 kept, 1 dropped (trial with a local directory)')
+    expect(run.out).toContain(MONTH_TEXT.committed('abc1234', 'feedback-2026-12'))
+    expect(run.out.at(-1)).toBe(MONTH_TEXT.next)
+  })
+
+  it('hands the app nothing to commit when the file equals HEAD', async () => {
+    const run = setup()
+    run.deps.runApp = async (ctx) => {
+      expect(ctx.pendingCommit()).toBeNull()
+      expect(ctx.commit()).toEqual({ why: MONTH_TEXT.nothingNew })
+      return CARRIED_OUT
+    }
     await runMonth(run.deps)
-    expect(run.out).toContain(MONTH_TEXT.notCommitted(ENTRIES_PATH))
+    expect(run.git.some((a) => a[0] === 'commit')).toBe(false)
   })
 
-  it('still offers the commit after a failed reading, but announces no round and ends non-zero', async () => {
-    const failing: [string, () => Promise<number>][] = [
-      ['exit 1', async () => 1],
-      ['throws', async () => { throw new Error('ssh endete mit 255') }],
+  it('says that nothing was deleted when the window closed before the end, and still offers the commit', async () => {
+    const run = setup({ entries: formatEntriesFile(READ), answers: ['n'] })
+    run.deps.runApp = async () => ({ end: 'window-closed', applied: false, incomplete: false, committed: null })
+    expect(await runMonth(run.deps)).toBe(0)
+    expect(run.out).toContain(MONTH_TEXT.closedEarly)
+    expect(run.out).toContain(MONTH_TEXT.notCommitted(ENTRIES_PATH))
+    expect(run.out).not.toContain(MONTH_TEXT.next)
+  })
+
+  it('says so when nothing waited', async () => {
+    const run = setup()
+    run.deps.runApp = async () => ({ end: 'nothing', applied: false, incomplete: false, committed: null })
+    expect(await runMonth(run.deps)).toBe(0)
+    expect(run.out).toContain(MONTH_TEXT.nothingToRead)
+    expect(run.out).not.toContain(MONTH_TEXT.closedEarly)
+  })
+
+  it('still offers the commit after a failed or incomplete reading, but announces no round and ends non-zero', async () => {
+    const failing: (() => Promise<AppOutcome>)[] = [
+      async () => ({ end: 'failed', why: 'Google Chrome ist nicht zu finden', applied: false, incomplete: false, committed: null }),
+      async () => {
+        throw new Error('ssh endete mit 255')
+      },
+      async () => ({ ...CARRIED_OUT, incomplete: true }),
     ]
-    for (const [, reader] of failing) {
+    for (const app of failing) {
       const run = setup({ entries: formatEntriesFile(READ), answers: ['j'] })
-      run.deps.runReader = reader
+      run.deps.runApp = app
       expect(await runMonth(run.deps)).not.toBe(0)
       expect(run.git.filter((a) => a[0] === 'commit')).toHaveLength(1)
       expect(run.out).not.toContain(MONTH_TEXT.next)
       expect(run.out.at(-1)).toBe(MONTH_TEXT.readerBroke)
     }
+    const thrown = setup()
+    thrown.deps.runApp = failing[1]!
+    await runMonth(thrown.deps)
+    expect(thrown.out).toContain(MONTH_TEXT.appFailed('ssh endete mit 255'))
   })
 
-  it('announces the round after a reading that ran through', async () => {
+  it('announces the round after a reading that was carried out', async () => {
     const run = setup({ entries: formatEntriesFile(READ), answers: ['j'] })
     expect(await runMonth(run.deps)).toBe(0)
     expect(run.out.at(-1)).toBe(MONTH_TEXT.next)
@@ -341,7 +400,7 @@ describe('the commit', () => {
     expect(run.git.some((a) => a[0] === 'commit')).toBe(false)
   })
 
-  it('commits the entries file alone after one question, with the counts', async () => {
+  it('commits the entries file alone after one question in the terminal, with the counts', async () => {
     const run = setup({ entries: formatEntriesFile(READ), answers: ['j'] })
     expect(await runMonth(run.deps)).toBe(0)
     expect(run.asked).toEqual([MONTH_TEXT.askCommit(2, 1, 0)])
@@ -388,7 +447,7 @@ describe('the early refusals', () => {
     for (const options of [{}, { dir: null, host: 'reader@box' }]) {
       const run = setup({ options, tty: false })
       expect(await runMonth(run.deps)).toBe(1)
-      expect(run.out).toEqual([TEXT.refuseTty])
+      expect(run.out).toEqual([MONTH_TEXT.refuseTty])
       expect(run.git).toEqual([])
     }
   })
@@ -396,15 +455,23 @@ describe('the early refusals', () => {
   it('refuses the server in an AI session before any git call', async () => {
     const run = setup({ options: { dir: null, host: 'reader@box' }, env: { CLAUDECODE: '1' } })
     expect(await runMonth(run.deps)).toBe(1)
-    expect(run.out).toEqual([TEXT.refuseClaude])
+    expect(run.out).toEqual([MONTH_TEXT.refuseClaude])
     expect(run.git).toEqual([])
   })
 
   it('runs a trial with a local directory in an AI session', async () => {
     const run = setup({ env: { CLAUDECODE: '1' } })
     expect(await runMonth(run.deps)).toBe(0)
-    expect(run.out).not.toContain(TEXT.refuseClaude)
-    expect(run.reader).toHaveLength(1)
+    expect(run.out).not.toContain(MONTH_TEXT.refuseClaude)
+    expect(run.apps).toHaveLength(1)
+  })
+
+  it('names why: an AI session, or no terminal for the questions', () => {
+    expect(refusal({ CLAUDECODE: '1' }, true, true)).toBe(MONTH_TEXT.refuseClaude)
+    expect(refusal({}, false, true)).toBe(MONTH_TEXT.refuseTty)
+    expect(refusal({}, true, false)).toBe(MONTH_TEXT.refuseTty)
+    expect(refusal({}, true, true)).toBeNull()
+    expect(MONTH_TEXT.refuseClaude).toContain('CLAUDECODE')
   })
 
   it('asks for exactly one of --host and --dir', async () => {

@@ -19,6 +19,7 @@
  * 127.0.0.1 only.
  */
 import { randomBytes } from 'node:crypto'
+import type { RewriteWarning } from './types'
 
 /** Ollama's HTTP API. Local only: the original must never leave the machine. */
 export const OLLAMA_URL = 'http://127.0.0.1:11434'
@@ -182,10 +183,7 @@ export function isNoConcern(rewrite: string): boolean {
   return rewrite.trim().replace(/[.!]+$/, '').toUpperCase() === NO_CONCERN
 }
 
-export type RewriteWarning =
-  | { kind: 'email' | 'phone' | 'url'; match: string }
-  | { kind: 'name'; match: string }
-  | { kind: 'longer' | 'short' | 'no-concern' | 'empty' }
+export type { RewriteWarning }
 
 const EMAIL_RE = /[\w.+-]+\s*(?:@|\(at\)|\[at\]|\{at\})\s*[\w-]+(?:\s*(?:\.|\(dot\)|\[dot\])\s*[\w-]+)+/gi
 const URL_RE = /\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:at|de|ch|com|org|net|eu|info|io|gv\.at)\b(?:\/\S*)?/gi

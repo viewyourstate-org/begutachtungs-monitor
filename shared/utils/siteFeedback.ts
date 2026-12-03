@@ -2,7 +2,7 @@
  * „Feedback zum Monitor" (30.11.2026): what the form sends, what the server
  * answers, and what lies on the server until someone has read it. One
  * module for the three parties that must agree: the form (`app/`), the
- * endpoint (`server/`) and the reading tool (`scripts/feedback/`).
+ * endpoint (`server/`) and the reading app (`scripts/feedback/`).
  *
  * WHY THE WORD. On this site „Rückmeldung" is what a reader gives the
  * European Commission („Jetzt offen: Rückmeldung an die Kommission"). A
@@ -20,7 +20,7 @@
  * a mail. The minute, not the second: nothing needs more.
  *
  * WHERE IT GOES. An entry lies in the inbox until someone from the Verein
- * has read it, at most `SITE_FEEDBACK_KEEP_DAYS`. The reading tool shows it
+ * has read it, at most `SITE_FEEDBACK_KEEP_DAYS`. The reading app shows it
  * once, keeps a rewrite in the reader's own words in
  * `shared/data/site-feedback-entries.json` and deletes the original
  * (`siteFeedbackData.ts`). The original is never written anywhere else.
@@ -134,14 +134,14 @@ export const SITE_FEEDBACK_INBOX = 'inbox'
 
 /**
  * `{ "count": n }`, below `SITE_FEEDBACK_DIR`: how many entries the app
- * deleted unread since the reading tool last asked. The next round states
+ * deleted unread since the reading app last asked. The next round states
  * the number, so „every entry is read" is never claimed where it was not.
  */
 export const SITE_FEEDBACK_EXPIRED_FILE = 'expired.json'
 
 /**
  * An inbox file's name: the minute it arrived (UTC) and twelve random hex
- * digits, `20261201T0815Z-3fa9c07b12de.json`. The reading tool builds
+ * digits, `20261201T0815Z-3fa9c07b12de.json`. The reading app builds
  * remote commands from names, so it takes none that does not match.
  */
 export const SITE_FEEDBACK_FILE_RE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z-[0-9a-f]{12}\.json$/

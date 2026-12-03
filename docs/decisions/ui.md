@@ -4,6 +4,7 @@ paths:
   - "app/assets/**"
   - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage}.ts"
   - "shared/utils/gaps.ts"
+  - "scripts/feedback/app/ui/**"
 ---
 
 # Design, accessibility and the detail pages

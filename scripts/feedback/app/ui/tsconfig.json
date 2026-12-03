@@ -1,0 +1,21 @@
+{
+  // The reading app's window: browser code, checked with vue-tsc as part of
+  // `pnpm typecheck:tools` (`tsconfig.tools.json` leaves this folder out,
+  // since plain tsc cannot read a `.vue` file). It imports types only from
+  // `../../types.ts`, never code that runs on the server.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["./**/*.ts", "./**/*.vue", "../../types.ts"]
+}

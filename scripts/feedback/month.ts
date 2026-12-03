@@ -3,23 +3,32 @@
  * The monthly reading of „Feedback zum Monitor" as one command
  * (02.12.2026). Once a month someone from the Verein reads the inbox; that
  * was five steps by hand: start Ollama, open the month's branch, run the
- * reading tool, read the diff, commit without pushing.
+ * reading tool, read the diff, commit without pushing. Since 03.12.2026 the
+ * reading and the commit happen in the reading app, a Chrome window of its
+ * own (`app/`); the terminal keeps the branch, the model server, and the
+ * commit when the window closed without one.
  *
  *     pnpm feedback:month -- --host <ssh target> [--state <state dir on the server>]
  *     pnpm feedback:month -- --dir <local state dir>        # trial with made-up entries
  *     options: --month <YYYY-MM>  --base <branch, default main>  --model <name>  --no-model
  *
- * The ssh target can also come from `BM_FEEDBACK_HOST`, as in `read.ts`.
+ * The ssh target can also come from `BM_FEEDBACK_HOST`.
  *
- * WHY ONE COMMAND. The step that can hurt is the commit: each original is
- * deleted as soon as it is decided, so until the commit the rewrites exist
- * only in an uncommitted file. Carried by one command, no step is
- * forgotten, and a declined or failed commit says so loudly.
+ * WHY ONE COMMAND. The step that can hurt is the commit: once the reading
+ * is carried out the originals are deleted, so until the commit the
+ * rewrites exist only in an uncommitted file. Carried by one command, no
+ * step is forgotten, and a declined or failed commit says so loudly.
  *
  * WHY IT NEVER PUSHES. The month's round reads the new rewrites before
  * they are published (`.claude/skills/feedback-round`); the push comes
  * after it. Nor does it add, stash, reset or check out anything: the
  * commit names the entries file alone.
+ *
+ * WHY IT REFUSES TO READ THE SERVER IN AN AI SESSION. The originals may
+ * exist in the reading app's window only. A session that started the app
+ * could ask its server for them, and they would go to the AI's provider
+ * and into the session's transcript. A local directory holds made-up
+ * entries for a trial and is not refused.
  *
  * The steps are `monthSteps.ts`; this file only wires git, the terminal and
  * the processes to them.
@@ -30,6 +39,7 @@ import { resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { todayIso } from '../../shared/utils/format'
 import { argFlag, argPair } from '../lib/args'
+import { runApp } from './app/run'
 import { runMonth, type GitResult, type ServerHandle } from './monthSteps'
 import { DEFAULT_MODEL, modelAnswers } from './rewrite'
 
@@ -40,7 +50,7 @@ function git(args: string[]): GitResult {
   return { ok: r.status === 0, stdout: r.stdout ?? '', stderr: r.stderr || (r.error?.message ?? '') }
 }
 
-/** A fresh interface per question, closed before anything else runs: the reading tool needs stdin to itself. */
+/** A fresh interface per question, closed before anything else runs. */
 async function ask(prompt: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 })
   const abort = new AbortController()
@@ -73,17 +83,10 @@ function startServer(): ServerHandle {
   }
 }
 
-function runReader(args: string[]): Promise<number> {
-  // Ctrl+C reaches the reading tool too; it clears the screen and exits,
-  // and this command goes on to the commit.
-  const ignore = () => {}
-  process.on('SIGINT', ignore)
-  return new Promise<number>((done, fail) => {
-    const child = spawn('pnpm', ['-s', 'feedback:read', '--', ...args], { stdio: 'inherit' })
-    child.on('error', fail)
-    child.on('exit', (code) => done(code ?? 130))
-  }).finally(() => process.off('SIGINT', ignore))
-}
+// Ctrl+C while the window is open ends the reading as closing it does:
+// nothing not carried out is carried out, and this command goes on to the
+// commit.
+const interrupt = new AbortController()
 
 try {
   process.exitCode = await runMonth({
@@ -110,7 +113,15 @@ try {
     checkModel: () => modelAnswers({ model: model ?? DEFAULT_MODEL }),
     startServer,
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    runReader,
+    runApp: async (ctx) => {
+      const onSigint = () => interrupt.abort()
+      process.on('SIGINT', onSigint)
+      try {
+        return await runApp(ctx, { print: (s) => process.stdout.write(`${s}\n`), signal: interrupt.signal })
+      } finally {
+        process.off('SIGINT', onSigint)
+      }
+    },
   })
 } catch (err) {
   console.error(err instanceof Error ? err.message : String(err))

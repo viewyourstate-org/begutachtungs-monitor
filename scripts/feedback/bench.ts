@@ -3,7 +3,7 @@
  * How well the local model rewrites „Feedback zum Monitor" entries
  * (30.11.2026). `/datenschutz#feedback` says a rewrite is to hold no names,
  * no contact details and nothing that identifies a person, and that the
- * reader checks each one: the reading tool keeps that only as well as the
+ * reader checks each one: the reading app keeps that only as well as the
  * model proposes and the reader checks, and this measures the model's
  * part. Until 01.12.2026 the page promised the outcome
  * (`docs/decisions/legal.md`, „The local model proposes …").

@@ -9,7 +9,7 @@
  * section a reader was on, so it takes any text of up to 120 characters,
  * and a request written by hand could put a name, an address or an
  * accusation there: it would have passed the one gate the feature has, the
- * rewrite, without being rewritten. So the reading tool publishes a claim
+ * rewrite, without being rewritten. So the reading app publishes a claim
  * only when `isSectionClaim` knows it (`scripts/feedback/entriesFile.ts`).
  *
  * HOW THE SET STAYS WHOLE. `SectionCredits` takes its `own` as `OwnClaim`
@@ -17,7 +17,7 @@
  * word this file does not list: the typecheck refuses it. A new word is
  * added here first.
  *
- * Pure module: the reading tool imports it as it is.
+ * Pure module: the reading app imports it as it is.
  */
 import { GP_RE, gpNameDe } from './gp'
 

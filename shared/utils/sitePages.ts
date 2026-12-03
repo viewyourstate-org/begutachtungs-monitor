@@ -8,9 +8,9 @@
  * was written on, and the path is published beside the entry's rewrite,
  * unchanged. The form sends the address the reader is on, but a request
  * written by hand can send any text that starts with a slash:
- * `/Vorname-Nachname-aus-Linz-…` passed the endpoint, the reading tool and
+ * `/Vorname-Nachname-aus-Linz-…` passed the endpoint, the reading app and
  * the rounds check, and so the one gate the feature has, the rewrite. The
- * reading tool therefore publishes a page only when `isSitePage` knows it
+ * reading app therefore publishes a page only when `isSitePage` knows it
  * (`scripts/feedback/entriesFile.ts`).
  *
  * A SHAPE, NOT A LOOKUP. Whether draft 123 exists is not asked: the tool
@@ -37,7 +37,7 @@
  * is not held against today, as their pages do: four digits carry no words
  * either way.
  *
- * Pure module: the reading tool imports it as it is.
+ * Pure module: the reading app imports it as it is.
  */
 import type { LandCode } from '../types'
 import { anliegenRootOf } from './anliegen'

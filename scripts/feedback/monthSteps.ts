@@ -5,7 +5,8 @@
  */
 import { formatEntriesFile, parseEntriesFile } from './entriesFile'
 import { HOST_ENV } from './inbox'
-import { refusal, TEXT } from './session'
+import { DEFAULT_MODEL } from './rewrite'
+import type { EntriesChange } from './types'
 import { isDay, isMonthId, monthOfDay, siteFeedbackLastRound } from '../../shared/utils/siteFeedbackRounds'
 import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '../../shared/utils/siteFeedbackData'
 
@@ -19,6 +20,11 @@ const SERVER_WAIT_MS = 20_000
 
 /** Every text the command shows, in one place. German, short, plain. */
 export const MONTH_TEXT = {
+  refuseClaude: 'Abgebrochen: Dieses Werkzeug läuft hier in einer KI-Sitzung (CLAUDECODE ist gesetzt). Die Originale gingen damit an den Anbieter der KI und in das Protokoll der Sitzung. Bitte in einem normalen Terminal starten.',
+  // 03.12.2026: the originals no longer pass through the terminal (they
+  // stand in the app's window), but its questions do: a person answers
+  // them, not a script.
+  refuseTty: 'Abgebrochen: Ein- oder Ausgabe ist kein Terminal. Die Fragen dieses Befehls beantwortet eine Person, kein Skript. Bitte direkt in einem Terminal starten.',
   usage: 'Aufruf: pnpm feedback:month -- --host <ssh-Ziel> [--state <Zustandsordner am Server>]\n   oder: pnpm feedback:month -- --dir <Zustandsordner>   (Probe mit erfundenen Einträgen)\nWeitere Optionen: --month <JJJJ-MM>, --base <Zweig, sonst main>, --model <Name>, --no-model',
   badMonth: (m: string) => `Abgebrochen: „${m}" ist kein Monat der Form JJJJ-MM.`,
   noBase: (b: string) => `Abgebrochen: Den Zweig „${b}" gibt es nicht.`,
@@ -32,9 +38,10 @@ export const MONTH_TEXT = {
   declined: 'Beendet. Nichts wurde gelesen.',
   serverStarting: 'Ollama läuft nicht und wird für dieses Lesen gestartet …',
   serverStarted: 'Ollama läuft.',
-  serverNotStarted: 'Ollama ließ sich nicht starten. Das Lesewerkzeug sagt gleich, wie es ohne Modell weitergeht.',
+  serverNotStarted: 'Ollama ließ sich nicht starten. Die Auswertung zeigt es an; jede Neufassung lässt sich dort auch von Hand schreiben.',
   serverStopped: 'Ollama wieder beendet.',
-  readerFailed: (why: string) => `Das Lesewerkzeug ließ sich nicht starten (${why}).`,
+  appFailed: (why: string) => `Die Auswertung ließ sich nicht öffnen oder brach ab (${why}).`,
+  closedEarly: 'Das Fenster wurde geschlossen, bevor abgeschlossen war. Nichts wurde gelöscht: Alle Einträge liegen weiter am Server.',
   nothingNew: 'Die Einträge-Datei ist unverändert. Es gibt nichts zu committen.',
   diffHead: 'Das kommt in den Commit:',
   askCommit: (kept: number, dropped: number, expired: number) =>
@@ -44,6 +51,7 @@ export const MONTH_TEXT = {
   commitFailed: (why: string, path: string) => `ACHTUNG: Der Commit ging nicht (${why}). Die Originale sind gelöscht, die Umformulierungen stehen nur in ${path}. Bitte von Hand committen.`,
   noReason: 'ohne Meldung',
   readerBroke: 'Das Lesen endete mit einem Fehler. Am Server können noch Einträge warten. Die Auswertung des Monats kommt erst nach einem Lesen, das ganz durchgelaufen ist.',
+  nothingToRead: 'Nichts zu lesen: Am Server wartet kein Eintrag, und keiner wurde ungelesen gelöscht.',
   next: 'Als Nächstes: die Auswertung des Monats (.claude/skills/feedback-round). Gepusht wird erst danach.',
 } as const
 
@@ -79,6 +87,46 @@ export interface ServerHandle {
   stop: () => void
 }
 
+/**
+ * Why the reading must not run here, or null. Remote mode only: a local
+ * directory holds made-up entries for a trial, and the tests drive it.
+ */
+export function refusal(env: NodeJS.ProcessEnv, stdinTty: boolean, stdoutTty: boolean): string | null {
+  if (env.CLAUDECODE) return MONTH_TEXT.refuseClaude
+  if (!stdinTty || !stdoutTty) return MONTH_TEXT.refuseTty
+  return null
+}
+
+/** What the reading app is handed: where to read, and the commit as two calls. */
+export interface AppContext {
+  host: string | null
+  dir: string | null
+  state: string | null
+  /** Null: no model, every rewrite by hand. */
+  model: string | null
+  branch: string
+  trial: boolean
+  /** What the entries file holds that HEAD does not; null when nothing. */
+  pendingCommit: () => EntriesChange | null
+  /** The local commit of the entries file alone. Never a push. */
+  commit: () => { hash: string } | { why: string }
+}
+
+/**
+ * How the reading app ended. `nothing`: no entry waited and none expired,
+ * so no window opened. `applied`: the decisions were carried out;
+ * `incomplete`: then not all of them (a file that could not be written, an
+ * original that could not be deleted), and the app said which.
+ */
+export interface AppOutcome {
+  end: 'finished' | 'window-closed' | 'chrome-quit' | 'interrupted' | 'never-connected' | 'nothing' | 'failed'
+  why?: string
+  applied: boolean
+  incomplete: boolean
+  /** The short hash, when the app committed. */
+  committed: string | null
+}
+
 export interface MonthUi {
   print: (s: string) => void
   /** A message that ends the command. */
@@ -101,8 +149,8 @@ export interface MonthDeps {
   checkModel: () => Promise<'ok' | 'no-server' | 'no-model'>
   startServer: () => ServerHandle
   sleep: (ms: number) => Promise<void>
-  /** `pnpm feedback:read` with these arguments; resolves with its exit code. */
-  runReader: (args: string[]) => Promise<number>
+  /** The reading app; resolves when its window is gone. */
+  runApp: (ctx: AppContext) => Promise<AppOutcome>
 }
 
 const EMPTY: SiteFeedbackEntriesFile = { entries: [], months: [] }
@@ -196,46 +244,54 @@ async function startModelServer(deps: MonthDeps): Promise<ServerHandle | null> {
   return null
 }
 
-/** Step 4. What the reading tool gets: only what was given on the command line. */
-export function readerArgs(o: MonthOptions): string[] {
-  const args: string[] = []
-  if (o.host) args.push('--host', o.host)
-  if (o.dir) args.push('--dir', o.dir)
-  if (o.state) args.push('--state', o.state)
-  if (o.model) args.push('--model', o.model)
-  if (o.noModel) args.push('--no-model')
-  return args
-}
-
 const sum = (f: SiteFeedbackEntriesFile, key: 'dropped' | 'expired') => f.months.reduce((n, m) => n + m[key], 0)
 
-/** Step 5. The exit code. */
+type FileDeps = Pick<MonthDeps, 'git' | 'readFile'>
+
+/** What the entries file holds that HEAD does not; null when they are the same. */
+export function entriesChange(deps: FileDeps): EntriesChange | null {
+  const shown = deps.git(['show', `HEAD:${ENTRIES_PATH}`])
+  const before = shown.ok ? parseEntriesFile(shown.stdout) : EMPTY
+  const after = parseEntriesFile(deps.readFile(ENTRIES_PATH))
+  if (formatEntriesFile(before) === formatEntriesFile(after)) return null
+  const known = new Set(before.entries.map((e) => e.id))
+  return {
+    kept: after.entries.filter((e) => !known.has(e.id)).length,
+    dropped: sum(after, 'dropped') - sum(before, 'dropped'),
+    expired: sum(after, 'expired') - sum(before, 'expired'),
+  }
+}
+
+/** The local commit of the entries file alone: no add, no push. */
+export function commitEntriesFile(deps: FileDeps, day: string, change: EntriesChange, trial: boolean): { hash: string } | { why: string } {
+  const committed = deps.git(['commit', '-q', '-m', commitSubject(day, change.kept, change.dropped, change.expired, trial), '-m', COMMIT_BODY, '--', ENTRIES_PATH])
+  if (!committed.ok) return { why: why(committed) }
+  return { hash: deps.git(['rev-parse', '--short', 'HEAD']).stdout.trim() }
+}
+
+/**
+ * Step 5, in the terminal: the commit the app did not make, because its
+ * window was closed before or the commit was declined there. The exit code.
+ */
 async function commitEntries(deps: MonthDeps, day: string, branch: string, trial: boolean): Promise<number> {
   const { git, ui } = deps
-  const path = ENTRIES_PATH
-  const shown = git(['show', `HEAD:${path}`])
-  const before = shown.ok ? parseEntriesFile(shown.stdout) : EMPTY
-  const after = parseEntriesFile(deps.readFile(path))
-  if (formatEntriesFile(before) === formatEntriesFile(after)) {
+  const change = entriesChange(deps)
+  if (!change) {
     ui.print(MONTH_TEXT.nothingNew)
     return 0
   }
   ui.print(MONTH_TEXT.diffHead)
-  ui.print(git(['--no-pager', 'diff', '--', path]).stdout.trimEnd())
-  const known = new Set(before.entries.map((e) => e.id))
-  const kept = after.entries.filter((e) => !known.has(e.id)).length
-  const dropped = sum(after, 'dropped') - sum(before, 'dropped')
-  const expired = sum(after, 'expired') - sum(before, 'expired')
-  if (await ui.ask(MONTH_TEXT.askCommit(kept, dropped, expired)) !== 'j') {
-    ui.print(MONTH_TEXT.notCommitted(path))
+  ui.print(git(['--no-pager', 'diff', '--', ENTRIES_PATH]).stdout.trimEnd())
+  if (await ui.ask(MONTH_TEXT.askCommit(change.kept, change.dropped, change.expired)) !== 'j') {
+    ui.print(MONTH_TEXT.notCommitted(ENTRIES_PATH))
     return 0
   }
-  const committed = git(['commit', '-q', '-m', commitSubject(day, kept, dropped, expired, trial), '-m', COMMIT_BODY, '--', path])
-  if (!committed.ok) {
-    ui.fail(MONTH_TEXT.commitFailed(why(committed), path))
+  const committed = commitEntriesFile(deps, day, change, trial)
+  if ('why' in committed) {
+    ui.fail(MONTH_TEXT.commitFailed(committed.why, ENTRIES_PATH))
     return 1
   }
-  ui.print(MONTH_TEXT.committed(git(['rev-parse', '--short', 'HEAD']).stdout.trim(), branch))
+  ui.print(MONTH_TEXT.committed(committed.hash, branch))
   return 0
 }
 
@@ -248,7 +304,7 @@ export async function runMonth(deps: MonthDeps): Promise<number> {
     return 2
   }
   if (!deps.stdinTty || !deps.stdoutTty) {
-    ui.fail(TEXT.refuseTty)
+    ui.fail(MONTH_TEXT.refuseTty)
     return 1
   }
   if (host) {
@@ -273,29 +329,50 @@ export async function runMonth(deps: MonthDeps): Promise<number> {
   const stop = await onMonthBranch(deps, branch, base)
   if (stop !== null) return stop
 
+  const trial = Boolean(o.dir)
   const server = o.noModel ? null : await startModelServer(deps)
   let code: number
-  let readerBroke: boolean
+  let outcome: AppOutcome
   try {
     try {
-      readerBroke = (await deps.runReader(readerArgs(o))) !== 0
+      outcome = await deps.runApp({
+        host,
+        dir: o.dir,
+        state: o.state,
+        model: o.noModel ? null : o.model ?? DEFAULT_MODEL,
+        branch,
+        trial,
+        pendingCommit: () => entriesChange(deps),
+        commit: () => {
+          const change = entriesChange(deps)
+          return change ? commitEntriesFile(deps, today, change, trial) : { why: MONTH_TEXT.nothingNew }
+        },
+      })
     } catch (err) {
-      readerBroke = true
-      ui.print(MONTH_TEXT.readerFailed(err instanceof Error ? err.message : String(err)))
+      outcome = { end: 'failed', why: err instanceof Error ? err.message : String(err), applied: false, incomplete: false, committed: null }
     }
-    // Also after a broken reading: each original is deleted as it is decided,
-    // so the rewrites of a reading that stopped half-way still need the commit.
-    code = await commitEntries(deps, today, branch, Boolean(o.dir))
+    if (outcome.end === 'failed') ui.print(MONTH_TEXT.appFailed(outcome.why ?? MONTH_TEXT.noReason))
+    else if (outcome.end === 'nothing') ui.print(MONTH_TEXT.nothingToRead)
+    else if (!outcome.applied) ui.print(MONTH_TEXT.closedEarly)
+    if (outcome.committed) {
+      ui.print(MONTH_TEXT.committed(outcome.committed, branch))
+      code = 0
+    } else {
+      // Also after a broken reading: what the app carried out before it
+      // broke is in the file, the originals are deleted, and only the
+      // commit keeps the rewrites.
+      code = await commitEntries(deps, today, branch, trial)
+    }
   } finally {
     if (server) {
       server.stop()
       ui.print(MONTH_TEXT.serverStopped)
     }
   }
-  if (readerBroke) {
+  if (outcome.end === 'failed' || outcome.incomplete) {
     ui.print(MONTH_TEXT.readerBroke)
     return code !== 0 ? code : 1
   }
-  ui.print(MONTH_TEXT.next)
+  if (outcome.applied) ui.print(MONTH_TEXT.next)
   return code
 }

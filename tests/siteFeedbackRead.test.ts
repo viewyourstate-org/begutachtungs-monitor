@@ -1,18 +1,19 @@
 /**
- * The reading tool of „Feedback zum Monitor" (`scripts/feedback/`,
- * 30.11.2026): what a decision does to the published file, what reaches a
- * remote command, what reaches the terminal, and when the tool refuses.
- * The terminal itself is not under test; `runSession` gets a script of
- * answers instead.
+ * The reading of „Feedback zum Monitor" (`scripts/feedback/`, 30.11.2026;
+ * the reading app since 03.12.2026): what a decision does to the published
+ * file, what reaches a remote command, what reaches the screen and the
+ * model, and in which order a reading is carried out. The app's window is
+ * not under test here; the reading is driven through its calls
+ * (`openReading`), the server around it in `siteFeedbackApp.test.ts`.
  */
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addExpired, applyDecision, formatEntriesFile, monthOf, nextId, parseEntriesFile, publishedParts, writeEntriesFile } from '../scripts/feedback/entriesFile'
 import { checkedHost, checkedName, controlPathIn, localInbox, remoteCommand, shellQuote, SOCKET_PATH_MAX, SSH_SOCKET_SUFFIX, sshArgs, type Inbox } from '../scripts/feedback/inbox'
 import { AFTER_ENTRY, checkRewrite, cleanAnswer, entryMessage, modelAnswers, nameCandidates, requestRewrite } from '../scripts/feedback/rewrite'
-import { CLEAR, refusal, runSession, terminalSafe, TEXT, type Ui } from '../scripts/feedback/session'
+import { cleanText, openReading, StageRefused, type ReadingDeps } from '../scripts/feedback/reading'
 import type { StoredSiteFeedback } from '../shared/utils/siteFeedback'
 import type { SiteFeedbackEntriesFile } from '../shared/utils/siteFeedbackData'
 
@@ -196,24 +197,12 @@ describe('remote commands', () => {
   })
 })
 
-describe('terminal', () => {
+describe('cleaning', () => {
   it('strips escape sequences, control characters and bidi controls, keeps newlines and letters', () => {
     const evil = 'Hallo\x1b[2J\x1b]0;Titel\x07 Welt\x1b[31mrot\x1b[0m\r\nZeile\x00\x08\x9b2‮abc⁦x⁩\tEnde Ä ß §'
-    expect(terminalSafe(evil)).toBe('Hallo Weltrot\nZeile2abcx Ende Ä ß §')
-    expect(terminalSafe('a\nb', { singleLine: true })).toBe('a b')
-    expect(terminalSafe('\x1bPdcs\x1b\\ok')).toBe('ok')
-  })
-
-  it('clears the scrollback too', () => {
-    expect(CLEAR).toBe('\x1b[H\x1b[2J\x1b[3J')
-  })
-
-  it('refuses under an AI session or without a terminal, and says why', () => {
-    expect(refusal({ CLAUDECODE: '1' }, true, true)).toBe(TEXT.refuseClaude)
-    expect(refusal({}, false, true)).toBe(TEXT.refuseTty)
-    expect(refusal({}, true, false)).toBe(TEXT.refuseTty)
-    expect(refusal({}, true, true)).toBeNull()
-    expect(TEXT.refuseClaude).toContain('CLAUDECODE')
+    expect(cleanText(evil)).toBe('Hallo Weltrot\nZeile2abcx Ende Ä ß §')
+    expect(cleanText('a\nb', { singleLine: true })).toBe('a b')
+    expect(cleanText('\x1bPdcs\x1b\\ok')).toBe('ok')
   })
 })
 
@@ -312,21 +301,7 @@ function memoryInbox(stored: Map<string, StoredSiteFeedback>, expired: number, f
   return box
 }
 
-function scriptedUi(answers: string[]): Ui & { out: string[] } {
-  const out: string[] = []
-  return {
-    out,
-    print: (s) => out.push(s),
-    clear: () => out.push(CLEAR),
-    ask: async () => answers.shift() ?? 'q',
-    edit: async (_p, text) => {
-      const a = answers.shift() ?? ''
-      return a === '<keep>' ? text : a
-    },
-  }
-}
-
-describe('a session', () => {
+describe('a reading', () => {
   const A = '20261201T0815Z-aaaaaaaaaaaa.json'
   const B = '20261215T1000Z-bbbbbbbbbbbb.json'
   const C = '20270103T0900Z-cccccccccccc.json'
@@ -340,41 +315,100 @@ describe('a session', () => {
       [A, entry('2026-12-01T08:15Z', 'Die Suche ist kaputt. Grüße, Brunhilde Zwiebelmayr')],
       [B, entry('2026-12-15T10:00Z', 'Das Wort „Vermerk" ist unklar.', { claim: 'Markierung\x1b[31m' })],
     ]), 4, failDelete)
-    return { dataPath, inbox }
+    return { d, dataPath, inbox }
   }
 
-  it('keeps, edits, drops in age order, deletes only after writing, and moves the expired count', async () => {
+  const deps = (over: Partial<ReadingDeps> & Pick<ReadingDeps, 'inbox' | 'dataPath'>): ReadingDeps => ({
+    model: 'm',
+    checkModel: async () => 'ok',
+    rewrite: async () => 'Die Suche funktioniert nicht.',
+    now: () => new Date('2027-01-31T20:00:00Z'),
+    ...over,
+  })
+  const file = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as SiteFeedbackEntriesFile
+
+  it('proposes in age order, carries out nothing before the end, then writes each decision before it deletes', async () => {
     const { dataPath, inbox } = setup()
-    const ui = scriptedUi(['b', 'e', 'Die Bezeichnung „Vermerk" ist unklar.', 'x'])
     const seen: string[] = []
-    const summary = await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'ok',
+    // What the file held at the moment each original was deleted.
+    const fileAtDelete: string[] = []
+    const remove = inbox.remove
+    inbox.remove = async (name) => {
+      fileAtDelete.push(readFileSync(dataPath, 'utf8'))
+      await remove(name)
+    }
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
       rewrite: async (e) => {
         seen.push(e.text)
         return e.text.startsWith('Spam') ? 'KEIN ANLIEGEN' : 'Die Suche funktioniert nicht.'
       },
-      now: () => new Date('2027-01-31T20:00:00Z'),
-    })
-    // Oldest first.
+    }))
+    await reading.propose()
+    await reading.idle()
     expect(seen.map((t) => t.slice(0, 8))).toEqual(['Die Such', 'Das Wort', 'Spam spa'])
-    expect(summary).toMatchObject({ kept: 2, dropped: 1, skipped: 0, notDeleted: 0 })
+    const [a, b, c] = reading.snapshot().entries
+    expect([a!.name, b!.name, c!.name]).toEqual([A, B, C])
+    expect(c!.proposal).toEqual({ state: 'ready', text: 'KEIN ANLIEGEN', warnings: [{ kind: 'no-concern' }] })
+
+    reading.stage(A, { kind: 'keep', text: 'Die Suche funktioniert nicht.' })
+    reading.stage(B, { kind: 'keep', text: 'Die Bezeichnung „Vermerk" ist unklar.' })
+    reading.stage(C, { kind: 'drop' })
+    // A decision changes only the reading: the file and the server are as they were.
+    expect(inbox.deleted).toEqual([])
+    expect(file(dataPath)).toEqual(EMPTY)
+
+    const result = await reading.apply()
+    expect(result).toMatchObject({ dropped: 1, left: 0, notDeleted: [], writeFailed: null, expired: { count: 4, month: '2027-01', failed: null, resetFailed: null } })
+    expect(result.kept.map((k) => k.id)).toEqual(['f-2026-12-001', 'f-2026-12-002'])
     expect(inbox.deleted).toEqual([A, B, C])
+    expect(fileAtDelete[0]).toContain('f-2026-12-001')
+    expect(fileAtDelete[1]).toContain('f-2026-12-002')
+    expect(JSON.parse(fileAtDelete[2]!).months).toContainEqual({ month: '2027-01', kept: 0, dropped: 1, expired: 0 })
     expect(inbox.expired).toBe(0)
-    const file = JSON.parse(readFileSync(dataPath, 'utf8')) as SiteFeedbackEntriesFile
-    expect(file.entries).toEqual([
+    expect(file(dataPath).entries).toEqual([
       { id: 'f-2026-12-001', month: '2026-12', page: '/suche', text: 'Die Suche funktioniert nicht.' },
       { id: 'f-2026-12-002', month: '2026-12', page: '/suche', claim: 'Markierung', text: 'Die Bezeichnung „Vermerk" ist unklar.' },
     ])
-    expect(file.months).toEqual([
+    expect(file(dataPath).months).toEqual([
       { month: '2026-12', kept: 2, dropped: 0, expired: 0 },
       { month: '2027-01', kept: 0, dropped: 1, expired: 4 },
     ])
-    // The screen was cleared after each entry; no original reached the file.
-    expect(ui.out.filter((s) => s === CLEAR).length).toBeGreaterThanOrEqual(6)
     expect(readFileSync(dataPath, 'utf8')).not.toContain('Zwiebelmayr')
-    // The warning for a surviving name was shown where it applied.
-    expect(ui.out.join('\n')).toContain(TEXT.warning({ kind: 'no-concern' }))
+  })
+
+  it('takes a decision back until the end, and a drop takes the entry out of the model\'s queue', async () => {
+    const { dataPath, inbox } = setup()
+    let calls = 0
+    // The model holds A until B is dropped, so B is still waiting then.
+    let release!: () => void
+    const gate = new Promise<void>((r) => {
+      release = r
+    })
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
+      rewrite: async () => {
+        calls++
+        await gate
+        return 'Die Suche funktioniert nicht.'
+      },
+    }))
+    reading.stage(C, { kind: 'drop' })
+    await reading.propose()
+    expect(reading.snapshot().entries.map((e) => e.proposal.state)).toEqual(['working', 'queued', 'none'])
+    reading.stage(B, { kind: 'drop' })
+    release()
+    await reading.idle()
+    // C was dropped before, B while it waited: only A went to the model.
+    expect(calls).toBe(1)
+    expect(reading.snapshot().entries.map((e) => e.proposal.state)).toEqual(['ready', 'none', 'none'])
+    expect(reading.stage(B, null)).toBeNull()
+    expect(reading.snapshot().entries[1]!.staged).toBeNull()
+    const result = await reading.apply()
+    expect(result).toMatchObject({ dropped: 1, left: 2 })
+    expect(inbox.deleted).toEqual([C])
   })
 
   it('cleans a stored entry again, so a hidden payload reaches neither the screen nor the model', async () => {
@@ -387,31 +421,43 @@ describe('a session', () => {
     const inbox = memoryInbox(new Map([
       [A, entry('2026-12-01T08:15Z', `Die Suche\u00AD ist kaputt.${hidden}`, { claim: `Markierung${hidden}` })],
     ]), 0)
-    const ui = scriptedUi(['b'])
     const given: { text: string; claim?: string; page?: string }[] = []
-    await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'ok',
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
       rewrite: async (e) => {
         given.push({ text: e.text, claim: e.claim, page: e.page })
         return 'Die Suche funktioniert nicht.'
       },
-      now: () => new Date('2026-12-31T20:00:00Z'),
-    })
+    }))
+    await reading.propose()
+    await reading.idle()
+    reading.stage(A, { kind: 'keep', text: `Die Suche funktioniert nicht.${hidden}` })
+    await reading.apply()
     const tagChar = /[\u{E0000}-\u{E007F}]/u
     expect(given).toEqual([{ text: 'Die Suche ist kaputt.', claim: 'Markierung', page: '/suche' }])
-    const screen = ui.out.join('\n')
-    expect(screen).toContain('Die Suche ist kaputt.')
-    expect(screen).not.toMatch(tagChar)
-    expect(screen).not.toContain('\u00AD')
     expect(readFileSync(dataPath, 'utf8')).not.toMatch(tagChar)
+    expect(file(dataPath).entries[0]!.text).toBe('Die Suche funktioniert nicht.')
+  })
+
+  it('shows the cleaned original to the window', async () => {
+    const hidden = String.fromCodePoint(0xE0041)
+    const d = tempDir()
+    const dataPath = join(d, 'entries.json')
+    writeFileSync(dataPath, formatEntriesFile(EMPTY))
+    const inbox = memoryInbox(new Map([[A, entry('2026-12-01T08:15Z', `Die Suche\u00AD ist${hidden} kaputt.\x1b[31m`)]]), 0)
+    const reading = await openReading(deps({ inbox, dataPath }))
+    const shown = JSON.stringify(reading.snapshot())
+    expect(reading.snapshot().entries[0]!.text).toBe('Die Suche ist kaputt.')
+    expect(shown).not.toContain('\u00AD')
+    expect(shown).not.toContain('\x1b')
   })
 
   /* 02.12.2026. The page and the „Betrifft" of a request written by hand:
    * the reader sees both, marked as not published; the model reads
    * neither, since they would stand outside its markers; the file gets
    * neither. */
-  it('shows a page and a claim the site does not know with the original, and gives them to neither the model nor the file', async () => {
+  it('shows a page and a claim the site does not know as the sender\'s, and gives them to neither the model nor the file', async () => {
     const d = tempDir()
     const dataPath = join(d, 'entries.json')
     writeFileSync(dataPath, formatEntriesFile(EMPTY))
@@ -420,98 +466,134 @@ describe('a session', () => {
     const inbox = memoryInbox(new Map([
       [A, entry('2026-12-01T08:15Z', 'Die Suche ist kaputt.', { page, claim })],
     ]), 0)
-    const ui = scriptedUi(['b'])
     const given: { text: string; claim?: string; page?: string }[] = []
-    await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'ok',
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
       rewrite: async (e) => {
         given.push({ ...e })
         return 'Die Suche funktioniert nicht.'
       },
-      now: () => new Date('2026-12-31T20:00:00Z'),
-    })
+    }))
+    await reading.propose()
+    await reading.idle()
+    const shown = reading.snapshot().entries[0]!
+    expect(shown).toMatchObject({ senderPage: page, senderClaim: claim })
+    expect(shown.page).toBeUndefined()
+    expect(shown.claim).toBeUndefined()
     expect(given).toEqual([{ text: 'Die Suche ist kaputt.' }])
-    const screen = ui.out.join('\n')
-    expect(screen).toContain(`${TEXT.original}\n${TEXT.unknownPage}${page}\n${TEXT.unknownClaim}${claim}\n\nDie Suche ist kaputt.`)
-    // Never as the site's own facts above the original.
-    expect(screen).not.toContain(`${TEXT.page}${page}`)
-    expect(screen).not.toContain(`${TEXT.claim}${claim}`)
-    const file = JSON.parse(readFileSync(dataPath, 'utf8')) as SiteFeedbackEntriesFile
-    expect(file.entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', text: 'Die Suche funktioniert nicht.' }])
+    reading.stage(A, { kind: 'keep', text: 'Die Suche funktioniert nicht.' })
+    await reading.apply()
+    expect(file(dataPath).entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', text: 'Die Suche funktioniert nicht.' }])
     expect(readFileSync(dataPath, 'utf8')).not.toMatch(/Zwiebelmayr|post\.example/)
   })
 
-  it('shows the site\'s own page and claim above the original, as before', async () => {
+  it('shows the site\'s own page and claim as its facts, and publishes them', async () => {
     const d = tempDir()
     const dataPath = join(d, 'entries.json')
     writeFileSync(dataPath, formatEntriesFile(EMPTY))
     const inbox = memoryInbox(new Map([
       [A, entry('2026-12-01T08:15Z', 'Die Markierung in § 3 stimmt nicht.', { page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })],
     ]), 0)
-    const ui = scriptedUi(['b'])
-    await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'ok',
-      rewrite: async () => 'In § 3 ist die Markierung falsch.',
-      now: () => new Date('2026-12-31T20:00:00Z'),
-    })
-    const screen = ui.out.join('\n')
-    expect(screen).toContain(`${TEXT.page}/entwuerfe/XXVIII/12\n${TEXT.claim}Zeilenzuordnung und Markierung\n\n${TEXT.original}\nDie Markierung in § 3 stimmt nicht.`)
-    expect(screen).not.toContain(TEXT.unknownPage)
-    expect(screen).not.toContain(TEXT.unknownClaim)
-    const file = JSON.parse(readFileSync(dataPath, 'utf8')) as SiteFeedbackEntriesFile
-    expect(file.entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung', text: 'In § 3 ist die Markierung falsch.' }])
+    const reading = await openReading(deps({ inbox, dataPath }))
+    const shown = reading.snapshot().entries[0]!
+    expect(shown).toMatchObject({ page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung' })
+    expect(shown.senderPage).toBeUndefined()
+    expect(shown.senderClaim).toBeUndefined()
+    reading.stage(A, { kind: 'keep', text: 'In § 3 ist die Markierung falsch.' })
+    await reading.apply()
+    expect(file(dataPath).entries).toEqual([{ id: 'f-2026-12-001', month: '2026-12', page: '/entwuerfe/XXVIII/12', claim: 'Zeilenzuordnung und Markierung', text: 'In § 3 ist die Markierung falsch.' }])
   })
 
-  it('will not keep „KEIN ANLIEGEN", skips, and stops on quit leaving the rest', async () => {
+  it('will not keep „KEIN ANLIEGEN" or an empty text, leaves undecided entries on the server, and still moves the expired count', async () => {
     const { dataPath, inbox } = setup()
-    const ui = scriptedUi(['s', 'b', 'n', '', 'q', 'q'])
-    const summary = await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'ok',
-      rewrite: async () => 'KEIN ANLIEGEN',
-      now: () => new Date('2027-01-31T20:00:00Z'),
-    })
-    expect(summary).toMatchObject({ kept: 0, dropped: 0, skipped: 1, unread: 2 })
+    const reading = await openReading(deps({ inbox, dataPath }))
+    expect(() => reading.stage(C, { kind: 'keep', text: 'kein Anliegen.' })).toThrow(new StageRefused('no-concern'))
+    expect(() => reading.stage(C, { kind: 'keep', text: ' \u200B ' })).toThrow(new StageRefused('empty'))
+    expect(() => reading.stage('20991231T0000Z-000000000000.json', { kind: 'drop' })).toThrow(new StageRefused('unknown'))
+    const result = await reading.apply()
+    expect(result).toMatchObject({ kept: [], dropped: 0, left: 3, expired: { count: 4 } })
     expect(inbox.deleted).toEqual([])
-    expect(ui.out).toContain(TEXT.cannotKeepNoConcern)
-    // The expired count is still taken over at the end.
-    expect((JSON.parse(readFileSync(dataPath, 'utf8')) as SiteFeedbackEntriesFile).months).toEqual([{ month: '2027-01', kept: 0, dropped: 0, expired: 4 }])
+    expect(file(dataPath).months).toEqual([{ month: '2027-01', kept: 0, dropped: 0, expired: 4 }])
+  })
+
+  it('keeps a rewrite as one clean line, and checks it against the original', async () => {
+    const { dataPath, inbox } = setup()
+    const reading = await openReading(deps({ inbox, dataPath }))
+    expect(reading.stage(A, { kind: 'keep', text: '  Die Suche\nist kaputt.\u202E ' })).toEqual({ kind: 'keep', text: 'Die Suche ist kaputt.' })
+    const checked = reading.check(A, 'Brunhilde Zwiebelmayr meldet: Die Suche ist kaputt.')
+    expect(checked.warnings).toContainEqual({ kind: 'name', match: 'Brunhilde Zwiebelmayr' })
   })
 
   it('says plainly when a delete failed, after the file already holds the decision', async () => {
     const { dataPath, inbox } = setup(true)
-    const ui = scriptedUi(['n', 'Von Hand.', 'q'])
-    const summary = await runSession({
-      inbox, ui, dataPath, model: null,
-      checkModel: async () => 'ok',
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
+      model: null,
       rewrite: async () => {
         throw new Error('not called without a model')
       },
-      now: () => new Date('2027-01-31T20:00:00Z'),
-    })
-    expect(summary).toMatchObject({ kept: 1, notDeleted: 1 })
-    expect(ui.out.some((s) => s.startsWith('ACHTUNG: Gespeichert als f-2026-12-001'))).toBe(true)
+    }))
+    expect(reading.snapshot().model).toBeNull()
+    await reading.propose()
+    reading.stage(A, { kind: 'keep', text: 'Von Hand.' })
+    const result = await reading.apply()
+    expect(result.notDeleted).toEqual([{ name: A, id: 'f-2026-12-001', why: 'Verbindung weg' }])
     expect(readFileSync(dataPath, 'utf8')).toContain('Von Hand.')
   })
 
-  it('offers to go on by hand when the model does not answer', async () => {
+  it('stops at a file it cannot write, leaves every decision after it on the server, and does not count the expired', async () => {
+    const { d, dataPath, inbox } = setup()
+    const reading = await openReading(deps({ inbox, dataPath }))
+    reading.stage(A, { kind: 'drop' })
+    reading.stage(C, { kind: 'drop' })
+    chmodSync(d, 0o500)
+    try {
+      const result = await reading.apply()
+      expect(result.writeFailed).toMatchObject({ name: A, notApplied: 2 })
+      expect(result.expired).toBeNull()
+    } finally {
+      chmodSync(d, 0o700)
+    }
+    expect(inbox.deleted).toEqual([])
+    expect(inbox.expired).toBe(4)
+  })
+
+  it('does not ask the model while it does not answer, and asks again on the next request', async () => {
     const { dataPath, inbox } = setup()
-    const ui = scriptedUi(['j', 'x', 'q'])
+    const answers: ('ok' | 'no-server')[] = ['no-server', 'no-server', 'ok']
     let asked = 0
-    const summary = await runSession({
-      inbox, ui, dataPath, model: 'm',
-      checkModel: async () => 'no-server',
+    const reading = await openReading(deps({
+      inbox,
+      dataPath,
+      checkModel: async () => answers.shift() ?? 'ok',
       rewrite: async () => {
         asked++
-        return ''
+        return 'Die Suche funktioniert nicht.'
       },
-      now: () => new Date('2027-01-31T20:00:00Z'),
-    })
+    }))
+    expect(reading.snapshot().model).toEqual({ name: 'm', status: 'no-server' })
+    await reading.propose()
+    await reading.idle()
     expect(asked).toBe(0)
-    expect(ui.out).toContain(TEXT.modelNoServer('m'))
-    expect(summary).toMatchObject({ dropped: 1, unread: 2 })
+    await reading.propose()
+    await reading.idle()
+    expect(asked).toBe(3)
+    expect(reading.snapshot().model?.status).toBe('ok')
+  })
+
+  it('is carried out once, and the originals are gone from it afterwards', async () => {
+    const { dataPath, inbox } = setup()
+    const reading = await openReading(deps({ inbox, dataPath }))
+    reading.stage(A, { kind: 'keep', text: 'Die Suche funktioniert nicht.' })
+    await reading.apply()
+    const after = reading.snapshot()
+    expect(after.phase).toBe('applied')
+    expect(after.entries).toEqual([])
+    expect(JSON.stringify(after)).not.toMatch(/Zwiebelmayr|Spam spam|Vermerk/)
+    await expect(reading.apply()).rejects.toThrow(new StageRefused('closed'))
+    expect(() => reading.stage(B, { kind: 'drop' })).toThrow(new StageRefused('closed'))
   })
 })
 
