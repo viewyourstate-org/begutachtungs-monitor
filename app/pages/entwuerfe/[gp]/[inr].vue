@@ -262,7 +262,7 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => {
  * the top). „Hauptgesichtspunkte" is folded by default (`DraftDescription`,
  * OPEN_SECTIONS), so where the Erläuterungen arrive only after hydration,
  * what disappears is one closed row of „Worum geht es?", the first
- * sub-section of „Der Entwurf" since 03.12.2026, above the frame. */
+ * sub-section of „Der Entwurf" after its frame since 03.12.2026. */
 const kurzinfoBlocks = computed(() => {
   const e = explanations.value
   return e?.available && e.passages.length ? withoutMainPoints(description.value) : description.value
@@ -540,11 +540,10 @@ const ministryLinks = computed(() => {
              one stated exception. Since 03.12.2026 that holds without a gap:
              „Worum geht es?" was a chapter of its own between the door card
              and „Der Entwurf", the one h2 the rail had no station for, and is
-             now the first sub-section of „Der Entwurf", as the Land's draft
-             page has always placed its Kurzinformation. -->
+             now a sub-section of „Der Entwurf", after its frame. -->
 
-          <!-- The draft and everything that IS the draft: Parliament's summary
-             of it, the law it would change, its own documents, the second
+          <!-- The draft and everything that IS the draft: the law it would
+             change, Parliament's summary of it, its own documents, the second
              official copy of them, and the ressort's own comparison.
              "Geltendes Recht" had a section of its own until the bar became
              five stations — it is not a step of the procedure, it is what
@@ -553,23 +552,33 @@ const ministryLinks = computed(() => {
             <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
             <div class="mt-4 space-y-8">
 
-              <!-- „Worum geht es?" first (03.12.2026): Parliament's
-                 Kurzinformation, the quick overview of what the draft is
-                 about. Before the frame, not after it: the frame's rows
-                 arrive in the browser after first paint and the frame
-                 renders nothing until then, so a summary below it would jump
-                 while it is being read. The Land's draft page has the same
-                 order (`LandDraftPage`, „Kurzinformation des Landes"). Its
-                 parts („Ziele", „Inhalt", the folded rest) are h4 under this
-                 h3 (`DraftDescription`). -->
+              <!-- The section's lede (`EntwurfFrame`), first, as every station
+                 section opens with its facts (03.12.2026, maintainer's
+                 decision): the law in force the draft would change, then
+                 what the ministry's Vorblatt names as significant effects,
+                 then where it comes from — the EU acts it implements, their
+                 deadlines beside the Begutachtung — in the order of the
+                 Entwurf station's line, one credit line under the frame. -->
+              <EntwurfFrame :laws="amendedLaws" :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" :documents="data.documents" :cite-as="draftCitationDe(data.citation, data.gp)" />
+
+              <!-- „Worum geht es?", Parliament's Kurzinformation, the first
+                 sub-section after the frame (03.12.2026), as on a Land's draft
+                 page („Kurzinformation des Landes"). What it costs: the
+                 frame's rows arrive in the browser after first paint and the
+                 frame renders nothing until then, so this summary moves down
+                 when they come. Measured on 03.12.2026, on 165/ME and 116/ME
+                 the chapter starts 845 to 1,046 px down the page on screens
+                 900 and 844 px high, so it happens below the first screen; a
+                 reader who lands on `#entwurf` by a link can see it. Accepted.
+                 Its parts („Ziele", „Inhalt", the folded rest) are h4 under
+                 this h3 (`DraftDescription`). -->
               <PageSubsection v-if="kurzinfoBlocks.length" id="worum-geht-es" heading="Worum geht es?">
                 <DraftDescription :blocks="kurzinfoBlocks" />
               </PageSubsection>
 
-              <!-- Then what the draft changes, then why, then the law in force,
-                 and the documents last, folded. The order in which a reader
-                 actually uses the section: a reader who opens a draft wants the
-                 diff, and nobody comes for the PDFs — feedback from a user
+              <!-- Then what the draft changes, then why, and the documents last,
+                 folded. The order in which a reader actually uses the
+                 section: a reader who opens a draft wants the diff, and nobody comes for the PDFs — feedback from a user
                  conversation in September 2026, and the Verordnung page had
                  already put its documents last. Until 30.09.2026 the reasoning
                  led („was soll das Gesetz?" before the text) and two document
@@ -583,13 +592,6 @@ const ministryLinks = computed(() => {
                  Kurzbeschreibung, written for the parliamentary process. The
                  Erläuterungen are the Ressort's own reasoning, and they keep
                  their own sub-section, „Was das Ministerium begründet". -->
-
-              <!-- After the summary, the frame (`EntwurfFrame`): the law in force the
-                 draft would change, then where it comes from — the EU acts it
-                 implements, their deadlines beside the Begutachtung —
-                 in the order of the Entwurf station's line, one credit line
-                 under the frame. -->
-              <EntwurfFrame :laws="amendedLaws" :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" :documents="data.documents" :cite-as="draftCitationDe(data.citation, data.gp)" />
 
               <!-- The ressort's own comparison, available from day one.
                  `#gegenueberstellung` is kept as the anchor because that link is

@@ -23,16 +23,20 @@ the reasoning in full stands in that component's header comment.
   open, then one section per station in the stations' order — Der Entwurf,
   Die Begutachtung, Die Regierungsvorlage, Im Parlament, Im
   Bundesgesetzblatt. Every chapter under the door card is a station of the
-  rail. Where the source summarises the draft, its summary is the first
-  sub-section of „Der Entwurf": „Worum geht es?" on a Ministerialentwurf
+  rail, and every station section opens with its facts: „Der Entwurf" with
+  its frame (`EntwurfFrame`), on a Ministerialentwurf and on a Land's draft
+  alike. Where the source summarises the draft, its summary is the first
+  sub-section after the frame: „Worum geht es?" on a Ministerialentwurf
   (Parliament's Kurzinformation), „Kurzinformation des Landes" on a Land's
-  draft. It stands before the frame (`EntwurfFrame`) because the frame's
-  rows fill after first paint, and a summary below them would jump while it
-  is read. Until 03.12.2026 „Worum geht es?" was a chapter of its own
-  before „Der Entwurf", the one chapter the rail had no station for. The
-  door card is the one deliberate break with the stations' order: the
-  page's action must not sink below a long comparison
-  (`app/pages/entwuerfe/[gp]/[inr].vue`).
+  draft. The cost, accepted (maintainer, 03.12.2026): the frame fills in
+  the browser after first paint and pushes the summary down, which on
+  165/ME and 116/ME happens below the first screen (the chapter starts 845
+  to 1,046 px down on screens 900 and 844 px high, measured 03.12.2026) and
+  is seen by a reader who lands on `#entwurf`. Until 03.12.2026 „Worum geht
+  es?" was a chapter of its own before „Der Entwurf", the one chapter the
+  rail had no station for. The door card is the one deliberate break with
+  the stations' order: the page's action must not sink below a long
+  comparison (`app/pages/entwuerfe/[gp]/[inr].vue`).
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
   sections of their own: the rail has no station for them.
@@ -561,6 +565,10 @@ the reasoning in full stands in that component's header comment.
   highlighter points, it does not invite, and links without their blue lost
   the one convention every reader brings. Green collides with the diff's
   inserted green, violet with link blue.
+- **The source's summary before the frame in „Der Entwurf"** (03.12.2026,
+  for some hours of the same day). It does not jump when the frame fills,
+  but it made „Der Entwurf" the one station section that did not open with
+  its facts.
 - **The stations as a horizontal stepper** (15.09.2026). The German station
   names hyphenate in the prose column („Regierungsvorla-ge").
 - **„Geltendes Recht" as a station, Ausschuss and Plenum as two.** The law in

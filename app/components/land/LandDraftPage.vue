@@ -281,8 +281,22 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
           <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
           <div class="mt-4 space-y-8">
-            <!-- The Land's own summary, where it writes one (OÖ). Its words,
-                 point by point, as the Landtag's page lists them. -->
+            <!-- The section's lede (`EntwurfFrame`), first, as every station
+                 section opens with its facts (03.12.2026, maintainer's
+                 decision; the Land's summary stood above it until then):
+                 where the draft comes from — EU law, a Grundsatzgesetz it
+                 carries out, an Art.-15a agreement it implements — one
+                 credit line under it. -->
+            <EntwurfFrame :eu="euRecht" :bundesrecht="bundesrecht" :timeline="euTimelineCtx" :publisher="landPublisher" />
+            <!-- The Land's own summary, where it writes one (OÖ), the first
+                 sub-section after the frame, as „Worum geht es?" on a
+                 Ministerialentwurf's page (03.12.2026). Its words, point by
+                 point, as the Landtag's page lists them. What it costs: the
+                 frame's rows arrive in the browser after first paint and the
+                 frame renders nothing until then, so the summary moves down
+                 when they come. On the Ministerialentwurf's page this happens
+                 below the first screen (measured 03.12.2026); a reader who
+                 lands on `#entwurf` by a link can see it. Accepted. -->
             <PageSubsection v-if="detail.summary?.length" heading="Kurzinformation des Landes">
               <ul class="list-disc space-y-1 pl-5 text-sm text-ink">
                 <li v-for="point in detail.summary" :key="point">{{ point }}</li>
@@ -292,11 +306,6 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                  from the Land's own Textgegenüberstellung — where the
                  Ministerialentwurf's page asks the same question, after the
                  summary and before the documents (22.10.2026). -->
-            <!-- The section's lede (`EntwurfFrame`), directly over the
-                 comparison: where the draft comes from — EU law, a
-                 Grundsatzgesetz it carries out, an Art.-15a agreement it
-                 implements — one credit line under it. -->
-            <EntwurfFrame :eu="euRecht" :bundesrecht="bundesrecht" :timeline="euTimelineCtx" :publisher="landPublisher" />
             <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" />
             <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
               <GapNote v-if="tguListed" kind="outOfScope" text="Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten." class="text-sm text-ink-secondary" />
