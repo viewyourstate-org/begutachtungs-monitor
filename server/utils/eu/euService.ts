@@ -87,8 +87,11 @@ const fetchVorblattPdf = defineCachedFunction(
  * page footer is cut where it stands (`vorblatt.ts`). Null for a PDF pdf.js
  * cannot open or that is too long: a stable property of the document. The
  * fetch stands outside the try and throws through.
+ *
+ * Shared with the row „Wesentliche Auswirkungen" (`wfa/vorblattService.ts`),
+ * which reads the same PDF for another heading: one fetch, one text.
  */
-const vorblattPages = defineCachedFunction(
+export const vorblattPages = defineCachedFunction(
   async (url: string): Promise<string[] | null> => {
     const bytes = new Uint8Array(Buffer.from(await fetchVorblattPdf(url), 'base64'))
     try {

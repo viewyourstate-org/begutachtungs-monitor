@@ -31,6 +31,7 @@ const GUARDED: Record<string, string> = {
   'eu-recht.get.ts': 'getEuRecht',
   'konsolidiert.get.ts': 'getConsolidatedText',
   'neue-gesetze.get.ts': 'getEnactedLaws',
+  'vorblatt.get.ts': 'getVorblatt',
 }
 
 /**
