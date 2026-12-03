@@ -15,15 +15,18 @@
  * measurement's or the Land's own. Since 12.11.2026 that side is held
  * against the draft's own Gesetzestext too (`withoutUndrafted`).
  *
- * Five Länder, each as it sets the document (`READ_TGU`). Oberösterreich's
+ * Six Länder, each as it sets the document (`READ_TGU`). Oberösterreich's
  * own form, one column with underline and strike, and its two-column one
  * (`landTgu.ts`); Salzburg's two columns and Wien's, the Bund's template at
  * the end of the draft's PDF, both read by the Bund's reader
  * (`annex/annexPdf.ts`) and checked stretch by stretch between its elisions
  * (`standsInRis`); Kärnten's and Tirol's own forms, each read by its module
- * (`landTguKaernten.ts`, `landTguTirol.ts`). The other four Länder are not
- * read. (Until 22.11.2026 this comment still said „two formats" and that
- * Salzburg publishes none measured here.)
+ * (`landTguKaernten.ts`, `landTguTirol.ts`); Vorarlberg's one column in
+ * colour and rule (`landTguColour.ts`, 03.12.2026), which reads the
+ * Steiermark's form too, not switched on until PALLAST is read through its
+ * interface. The other three Länder are not read. (Until 22.11.2026 this
+ * comment still said „two formats" and that Salzburg publishes none
+ * measured here.)
  *
  * A READ THAT FAILED IS NO VERDICT (25.10.2026). Every RIS read was caught
  * into „not found", and the comparison held for a day: one timeout made a
@@ -49,6 +52,7 @@ import { HEADER_CURRENT_RE, HEADER_PROPOSED_RE } from '../annex/tableCells'
 import { ktnTguReading } from './landTguKaernten'
 import { tirolTguReading } from './landTguTirol'
 import { colourTguPages } from './landTguColourPages'
+import { colourTguDated, colourTguReading } from './landTguColour'
 import { guardTguUnits, instructedAccount, notHeld, undrafted, unprintedInstructed, withoutDraftRules } from './landTguGuard'
 import type { Gathered } from '../cache/gathered'
 
@@ -478,6 +482,8 @@ function readOwn<Page>({ publisher, load, parse, dated, guardDeletes }: OwnReade
 const readKaernten = readOwn({ publisher: 'Land Kärnten', load: pagesOf, parse: ktnTguReading, dated: kaerntenDated, guardDeletes: true })
 // Tirol marks its changes by colour and rule, as Oberösterreich does: its pages need their drawing, not only their text (`colourTguPages`).
 const readTirol = readOwn({ publisher: 'Land Tirol', load: colourTguPages, parse: tirolTguReading, dated: tirolDated, guardDeletes: false })
+// Vorarlberg's „Kunsttext": one column in colour and rule, as Tirol's is read (`landTguColour.ts`). Its struck text is seen as such, as Tirol's: no deletion guard.
+const readVorarlberg = readOwn({ publisher: 'Land Vorarlberg', load: colourTguPages, parse: colourTguReading, dated: colourTguDated, guardDeletes: false })
 
 /* No document of the draft titled so (21.11.2026): a list without an entry
    proves no absence — the Land may print it inside another document, or
@@ -496,7 +502,7 @@ export function hasTgu(land: LandCode, documents: readonly LandDocument[]): bool
   if (!READ_TGU[land]) return false
   return land === 'w' || documents.some((d) => isDraftTgu(d.title))
 }
-const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, t: readTirol, w: readWien }
+const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, t: readTirol, vbg: readVorarlberg, w: readWien }
 const LAW_LABEL: Record<LandCode, string> = { bgld: 'Burgenländisches Landesrecht', ktn: 'Kärntner Landesrecht', noe: 'NÖ Landesrecht', ooe: 'Oö. Landesrecht', sbg: 'Salzburger Landesrecht', stmk: 'Steiermärkisches Landesrecht', t: 'Tiroler Landesrecht', vbg: 'Vorarlberger Landesrecht', w: 'Wiener Landesrecht' }
 
 const whole = (value: LandLawDiffResponse): Gathered<LandLawDiffResponse> => ({ value, complete: true })

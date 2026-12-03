@@ -117,6 +117,13 @@ const NOTES: Record<WithheldCause, { lead: string; one: string; many: string }> 
     one: 'Seinen Text oder die Änderungszeichen darin liest der Monitor aus der Textgegenüberstellung nicht sicher heraus',
     many: 'Ihren Text oder die Änderungszeichen darin liest der Monitor aus der Textgegenüberstellung nicht sicher heraus',
   },
+  // A third colour beside the draft's two (03.12.2026, `landTguColourFlow.ts`): Vorarlberg sets another draft's changes in green.
+  // „etwa": the monitor reads that there is a third colour, not what it stands for.
+  foreign: {
+    lead: 'Nicht gezeigt:',
+    one: 'Die Textgegenüberstellung markiert in ihm auch Änderungen in einer weiteren Farbe, etwa die eines anderen Entwurfs; welche davon zu diesem Entwurf gehören, liest der Monitor nicht sicher heraus',
+    many: 'Die Textgegenüberstellung markiert in ihnen auch Änderungen in einer weiteren Farbe, etwa die eines anderen Entwurfs; welche davon zu diesem Entwurf gehören, liest der Monitor nicht sicher heraus',
+  },
   unchecked: {
     lead: 'Nicht gezeigt:',
     one: 'Beim Abgleich antwortete eine Quelle nicht, das RIS oder die Seite des Landes; der Monitor prüft beim nächsten Aufruf erneut',
@@ -195,7 +202,7 @@ const NOTES: Record<WithheldCause, { lead: string; one: string; many: string }> 
 }
 
 /** The order the causes stand in under a law: what RIS or the reading refused, then what the reader does not compose. */
-const ORDER: WithheldCause[] = ['unchecked', 'unpaired', 'lawUnmatched', 'uninstructed', 'renumbered', 'wordingNotInRis', 'enactedUnread', 'standing', 'inserted', 'elided', 'deletion', 'notInDraft', 'draftDiffers', 'unprinted', 'announced', 'twice', 'unsure', 'division', 'gap', 'wording', 'unread', 'annex', 'title']
+const ORDER: WithheldCause[] = ['unchecked', 'unpaired', 'lawUnmatched', 'uninstructed', 'renumbered', 'wordingNotInRis', 'enactedUnread', 'standing', 'inserted', 'elided', 'deletion', 'notInDraft', 'draftDiffers', 'unprinted', 'announced', 'twice', 'unsure', 'foreign', 'division', 'gap', 'wording', 'unread', 'annex', 'title']
 
 /**
  * The numbers other §§ of a group move to: „§ 34 → § 33" makes § 33 one

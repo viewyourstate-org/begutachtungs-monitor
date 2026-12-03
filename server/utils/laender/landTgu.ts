@@ -265,9 +265,11 @@ export interface TguParagraph {
    * division the Novelle replaces, inserts or repeals as a whole; `gap`, a
    * law whose instructions the reader did not all find; `annex`, an Anlage
    * or Anhang (26.10.2026); `title`, the law's title (26.10.2026); `twice`,
-   * a § printed more than once in a package read as one (`ColumnRow.repeated`).
+   * a § printed more than once in a package read as one (`ColumnRow.repeated`);
+   * `foreign`, a § with changes in a colour that is not the draft's own
+   * (Vorarlberg's green: another draft's, `landTguColourFlow.ts`, 03.12.2026).
    */
-  because?: 'wording' | 'unsure' | 'division' | 'gap' | 'annex' | 'title' | 'twice'
+  because?: 'wording' | 'unsure' | 'division' | 'gap' | 'annex' | 'title' | 'twice' | 'foreign'
   /**
    * The heading of a division the draft changes, printed over this § — on
    * each side, joined into one line (`tguParagraphs`, 26.10.2026). Shown
@@ -804,6 +806,12 @@ export function risLawText(risText: string): string | null {
     .replace(/<gldsym>[\s\S]*?<\/gldsym>/g, ' ')
     .replace(/<absatz\b[^>]*\bhalign="c"[^>]*>\s*<b>[^<]*<\/b>\s*<\/absatz>/g, ' ')
     .replace(/\(\s*Anm\b\.?:?[^)<]*(?:\)|(?=<))/g, ' ')
+    // Vorarlberg's note under a §, an Absatz of its own: „*) Fassung LGBl.Nr.
+    // 17/2010, 44/2013" (03.12.2026). Not the law's wording, as on the law
+    // page (`RIS_NOTE_LINE`, `landLawChanges.ts`); left in, every § the
+    // Kunsttext prints unchanged lacked its words and was withheld as cut
+    // short. All 238 RIS §§ of the harness cache that carry it are Vorarlberg's.
+    .replace(/<absatz\b[^>]*>\s*\*\)\s*Fassung\s*LGBl[^<]*<\/absatz>/g, ' ')
 }
 
 /**

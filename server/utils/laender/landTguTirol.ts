@@ -54,65 +54,25 @@
  * ONLY PAGES FROM `colourTguPages` (`landTguColourPages.ts`) CAN BE READ:
  * the text layer alone (`pagesOf`) knows neither rules nor colour. That
  * loader keeps each character's hue; Tirol asks only whether it has one.
+ *
+ * Since 03.12.2026 the lines come from `landTguColourLines.ts` and the §
+ * flow from `landTguColourFlow.ts`, which Vorarlberg and the Steiermark
+ * share (`landTguColour.ts`); what stays here is Tirol's own: the page's
+ * two columns (`pageLines`), how Tirol's colour and rule are read
+ * (`tirolMark`), and the law an Artikel's title names (`lawOfArticle`).
  */
 import type { AnnexPage } from '../annex/annexPdf'
 import { isColourPage, type ColourRun, type ColourTguPage } from './landTguColourPages'
-import { joinLines, tguParagraphKey, type TguParagraph, type TguReading } from './landTgu'
+import { inkLines, markedLine, type ColourLine, type InkChar } from './landTguColourLines'
+import { colourFlow, PARA_RE } from './landTguColourFlow'
+import type { TguParagraph, TguReading } from './landTgu'
 
 /* ------------------------------------------------------------------ *
  * Lines
  * ------------------------------------------------------------------ */
 
-export interface TirolLine {
-  raw: string
-  /** The text in force: without the underlined characters */
-  old: string
-  /** The draft's text: without the struck-through characters */
-  neu: string
-  marked: boolean
-  /** Rule and colour disagree somewhere on the line, or a run's colour is unknown */
-  unsure: boolean
-  /** Where the line starts and ends, against its column */
-  x0: number
-  x1: number
-  page: number
-}
-
-/**
- * Where a rule sits relative to the baseline, in font heights. Measured on
- * the corpus (23.10.2026): underlines lie 0.11 below the baseline, strikes
- * 0.23 above it — the windows are OÖ's, which hold both with room.
- */
-const UNDERLINE = [-0.45, -0.02] as const
-const STRIKE = [0.1, 0.65] as const
-
-interface Char { c: string; ins: boolean; del: boolean; unsure: boolean }
-
-/**
- * Each character's [start, end] along x. A glyph takes its own advance at
- * the run's font size; what the run is wider than its glyphs is the word
- * spacing of a justified line, and goes to its spaces. Spread over every
- * character instead, it put a struck comma two points right of its rule
- * (722/2026).
- */
-function spans(run: ColourRun): [number, number][] {
-  const chars = [...run.s]
-  const known = (run.widths ?? []).filter((w) => w > 0)
-  const average = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 500
-  const own = chars.map((c, k) => (/\s/.test(c) ? 0 : run.widths && run.widths[k]! > 0 ? run.widths[k]! : average) * run.h / 1000)
-  const spaces = chars.filter((c) => /\s/.test(c)).length
-  const rest = run.w - own.reduce((a, b) => a + b, 0)
-  let scale = 1
-  if (spaces && rest >= 0) chars.forEach((c, k) => { if (/\s/.test(c)) own[k] = rest / spaces })
-  else scale = run.w / (own.reduce((a, b) => a + b, 0) || 1)
-  const out: [number, number][] = []
-  let acc = run.x
-  for (const w of own) {
-    out.push([acc, acc + w * scale])
-    acc += w * scale
-  }
-  return out
-}
+/** A line of one of Tirol's columns (`ColourLine`). */
+export type TirolLine = ColourLine
 
 /**
  * How a character is marked. The COLOUR decides whether it is marked at
@@ -123,9 +83,11 @@ function spans(run: ColourRun): [number, number][] {
  * it; with none, or a tie, it is unsure. A black one under a rule is unsure
  * only where the rule covers most of it — at its edge, that is the estimate.
  */
-function markOf(span: [number, number], coloured: boolean, under: number, strike: number): { ins: boolean; del: boolean; unsure: boolean } {
+function tirolMark({ span, hue, under, strike }: InkChar): { ins: boolean; del: boolean; unsure: boolean } {
+  // A run whose colour is not known: every character of it is unsure.
+  if (hue === undefined) return { ins: false, del: false, unsure: true }
   const w = Math.max(span[1] - span[0], 0.5)
-  if (!coloured) return { ins: false, del: false, unsure: Math.max(under, strike) > 0.7 * w }
+  if (hue === null) return { ins: false, del: false, unsure: Math.max(under, strike) > 0.7 * w }
   if (under > strike && under > 0.2 * w) return { ins: true, del: false, unsure: false }
   if (strike > under && strike > 0.2 * w) return { ins: false, del: true, unsure: false }
   return { ins: false, del: false, unsure: true }
@@ -133,83 +95,7 @@ function markOf(span: [number, number], coloured: boolean, under: number, strike
 
 /** One column's lines, top to bottom. */
 function columnLines(runs: readonly ColourRun[], rules: ColourTguPage['rules'], page: number): TirolLine[] {
-  const byLine: { y: number; h: number; runs: ColourRun[] }[] = []
-  const body = Math.max(...runs.map((r) => r.h))
-  // The text's own size first, then the small runs — a superscript „²" sits
-  // 3 pt above its line and would be a line of its own, „m" on one and „2"
-  // on the next (133/2026).
-  const small = (r: ColourRun) => r.h < 0.8 * body
-  for (const r of [...runs].filter((r) => !small(r)).sort((a, b) => b.y - a.y)) {
-    const line = byLine.find((l) => Math.abs(l.y - r.y) <= 2)
-    if (line) line.runs.push(r)
-    else byLine.push({ y: r.y, h: r.h, runs: [r] })
-  }
-  for (const r of runs.filter(small)) {
-    const line = byLine.filter((l) => Math.abs(l.y - r.y) <= 0.6 * l.h).sort((a, b) => Math.abs(a.y - r.y) - Math.abs(b.y - r.y))[0]
-    if (line) line.runs.push(r)
-    else byLine.push({ y: r.y, h: r.h, runs: [r] })
-  }
-  byLine.sort((a, b) => b.y - a.y)
-  const lines: TirolLine[] = []
-  for (const { runs: lineRuns, y: baseline, h: size } of byLine) {
-    lineRuns.sort((a, b) => a.x - b.x)
-    const chars: Char[] = []
-    let lastEnd = -1
-    for (const r of lineRuns) {
-      if (lastEnd >= 0 && r.x - lastEnd > 1 && chars.length && chars.at(-1)!.c !== ' ' && !r.s.startsWith(' ')) {
-        chars.push({ c: ' ', ins: false, del: false, unsure: false })
-      }
-      const xs = spans(r)
-      /** How much of [a, b] the rules in the window cover */
-      const cover = ([a, b]: [number, number], [lo, hi]: readonly [number, number]) => rules.reduce((sum, q) => {
-        // Against the line's baseline: a superscript's rule is its line's.
-        const mid = (q[1] + q[3]) / 2
-        if (mid < baseline + lo * size || mid > baseline + hi * size) return sum
-        return sum + Math.max(0, Math.min(b, q[2]) - Math.max(a, q[0]))
-      }, 0)
-      ;[...r.s].forEach((c, k) => {
-        if (/\s/.test(c)) return chars.push({ c, ins: false, del: false, unsure: false })
-        if (!r.colour) return chars.push({ c, ins: false, del: false, unsure: true })
-        chars.push({ c, ...markOf(xs[k]!, r.colour[k] !== null, cover(xs[k]!, UNDERLINE), cover(xs[k]!, STRIKE)) })
-      })
-      lastEnd = r.x + r.w
-    }
-    const text = (keep: (c: Char) => boolean) => {
-      // Where a left-out run held a space, its neighbours stay two words (`tguLines`).
-      let out = ''
-      let gap = false
-      for (const c of chars) {
-        if (!keep(c)) {
-          gap ||= /\s/.test(c.c)
-          continue
-        }
-        if (gap && out && !/\s$/.test(out) && !/\s/.test(c.c)) out += ' '
-        gap = false
-        out += c.c
-      }
-      // A word left out between a space and a punctuation mark leaves the
-      // space: „Personen sowie Lehrlinge." without the underlined words reads
-      // „Personen ." (730/2026), „228/2021 BGBl. I Nr. 98/2025," without the
-      // underlined number „228/2021 ," (575/2026).
-      return out.replace(/\s+/g, ' ').replace(/ (?=[.,;:)])/g, '').trim()
-    }
-    const raw = text(() => true)
-    if (!raw) continue
-    const ink = chars.filter((c) => c.c.trim() !== '')
-    const unsure = ink.some((c) => c.unsure)
-    const last = lineRuns.at(-1)!
-    lines.push({
-      raw,
-      old: text((c) => !c.ins),
-      neu: text((c) => !c.del),
-      marked: ink.some((c) => c.ins || c.del),
-      unsure,
-      x0: lineRuns[0]!.x,
-      x1: last.x + last.w,
-      page,
-    })
-  }
-  return lines
+  return inkLines(runs, rules, page).flatMap((line) => markedLine(line, tirolMark) ?? [])
 }
 
 /** The page head, „1 von 12". */
@@ -250,35 +136,6 @@ export function pageLines(page: ColourTguPage, n: number): { left: TirolLine[]; 
  * §§
  * ------------------------------------------------------------------ */
 
-const PARA_RE = /^§\s*(\d+[a-z]*)\.?$/
-/** „§§ 1 bis 3 unverändert.", „§ 6 unverändert.", „Art. II unverändert." — what the document leaves out. */
-const ELIDED_RE = /^(?:§§?|Art(?:ikel|\.)?)\s[^.]{0,60}?\bunverändert\.?$/
-/** „4. Abschnitt", „II. Teil": a division's heading, which closes the § above it. */
-const DIVISION_RE = /^(?:\d+[a-z]?|[IVXL]+)\.\s+(?:Hauptstück|Abschnitt|Teil|Unterabschnitt)$/
-const ARTICLE_RE = /^Artikel\s+(?:[IVXL]+|\d+)$/
-/** „Anlage 1 (§§ 39 Abs. 1 und 41)": an annex after the last §, which it would otherwise run on into (730/2026). */
-const ANNEX_RE = /^Anlage(?:\s+\d+[a-z]?)?(?:\s+\(.*\))?$/
-/** A heading stands centred: further in from the column's left edge than any indented first line (+20) or list item (+45). */
-const CENTRED_INDENT = 60
-
-interface Open {
-  law: string | null
-  number: string
-  /** The number a renumbered § has in force („§ 72 74" → number „74", from „72"); null where it keeps its own */
-  from: string | null
-  /** Whether the heading itself was struck („old") or underlined („neu") whole */
-  side: 'both' | 'old' | 'neu'
-  old: string[]
-  neu: string[]
-  marked: boolean
-  /** Withhold: an unsure line, a renumbered heading, a page without its gutter */
-  bad: boolean
-  /** How many of `old` and `neu` are the §'s own heading: its centred lines right under „§ 4" */
-  titled: { old: number; neu: number; done: boolean }
-  /** The heading of a division the draft changes, over this § (`TguParagraph.division`) */
-  division?: { old?: string; neu?: string }
-}
-
 /**
  * The law an Artikel's title names: „Änderung des Tiroler
  * Raumordnungsgesetzes 2022" → „Tiroler Raumordnungsgesetz 2022". One of
@@ -309,202 +166,13 @@ export function tirolParagraphs(pages: readonly ColourTguPage[], laws: readonly 
 
 /** `tirolParagraphs`, and how many pages had no gutter and so were not read (26.10.2026). */
 function tirolReading(pages: readonly ColourTguPage[], laws: readonly string[]): TguReading {
-  const done: Open[] = []
-  /** The Anlagen the draft changes, each once (`because: 'annex'`) */
-  const annexes: TguParagraph[] = []
-  let law: string | null = laws.length === 1 ? laws[0]! : null
-  let open: Open | null = null
-  /** After „Artikel II": its title lines, until the first § */
-  let articleTitle: string[] | null = null
-  /**
-   * The division headings since the last § of each side, and whether the
-   * draft marks any of them: a changed one goes to the § below it on its
-   * side, as Oberösterreich's (`tguParagraphs`, 26.10.2026) — 728/2026
-   * renames its 2. to 4. Abschnitt, 723/2026 repeals its 7a. Abschnitt, and
-   * neither stood on the page.
-   */
-  let division: { old: string[]; neu: string[]; marked: boolean } | null = null
-  const close = () => {
-    if (open) done.push(open)
-    open = null
-  }
-  let dropped = 0
-  pages.forEach((page, n) => {
+  return colourFlow(pages.map((page, n) => {
     const cols = pageLines(page, n + 1)
-    // No gutter: the page's reading order would be ours. The § running into
-    // it, and every § on it, is withheld — and named (26.10.2026): a § that
-    // began on such a page was opened nowhere and vanished. Its heading is
-    // a run of its own, „§ 4", wherever it stands; what follows on the next
-    // page is the last one's, withheld with it.
-    if (!cols) {
-      dropped++
-      if (open) open.bad = true
-      const headings = page.runs.filter((r) => PARA_RE.test(r.s.trim())).sort((a, b) => b.y - a.y || a.x - b.x)
-      for (const r of headings) {
-        close()
-        open = { law, number: PARA_RE.exec(r.s.trim())![1]!, from: null, side: 'both', old: [], neu: [], marked: false, bad: true, titled: { old: 0, neu: 0, done: true } }
-      }
-      return
-    }
-    for (const lines of [cols.left, cols.right]) {
-      const left = Math.min(...lines.map((l) => l.x0))
-      for (const line of lines) {
-        const centred = line.x0 - left > CENTRED_INDENT
-        const raw = line.raw
-        // An Artikel's title: its lines up to the first §, division or
-        // elision, three at most. Not held to the centre: a long title is
-        // wider than its column's indent (728/2026, x 132 in a column from 85).
-        if (articleTitle && articleTitle.length < 3 && !PARA_RE.test(raw) && !ELIDED_RE.test(raw) && !DIVISION_RE.test(raw)) {
-          articleTitle.push(raw)
-          continue
-        }
-        if (articleTitle) {
-          law = lawOfArticle(articleTitle.join(' '), laws)
-          articleTitle = null
-        }
-        // A renumbered heading reads „§ 72 74" whole — 72 struck, 74
-        // underlined (723/2026) — so the two readings are asked as well.
-        const para = centred ? PARA_RE.exec(raw) ?? (line.marked ? PARA_RE.exec(line.old) ?? PARA_RE.exec(line.neu) : null) : null
-        if (para) {
-          close()
-          let number = para[1]!
-          let side: Open['side'] = 'both'
-          let bad = line.unsure
-          let from: string | null = null
-          if (line.marked) {
-            const o = PARA_RE.exec(line.old)?.[1]
-            const nu = PARA_RE.exec(line.neu)?.[1]
-            if (o && nu && o !== nu) {
-              // „§ 72 74": the § in force as § 72 is § 74 now
-              number = nu
-              from = o
-            } else if (o && nu) {
-              number = o
-            } else if (o) {
-              number = o
-              side = 'old'
-            } else if (nu) {
-              number = nu
-              side = 'neu'
-            } else {
-              bad = true
-            }
-          }
-          const opened: Open = { law, number, from, side, old: [], neu: [], marked: line.marked, bad, titled: { old: 0, neu: 0, done: false } }
-          if (division) {
-            for (const s of ['old', 'neu'] as const) {
-              if ((side !== 'both' && side !== s) || !division[s].length) continue
-              if (division.marked) opened.division = { ...opened.division, [s]: joinLines(division[s]) }
-              division[s] = []
-            }
-            if (!division.old.length && !division.neu.length) division = null
-          }
-          open = opened
-          continue
-        }
-        const sideDivision = line.marked && (DIVISION_RE.test(line.old.trim()) || DIVISION_RE.test(line.neu.trim()))
-        if (centred && (DIVISION_RE.test(raw) || sideDivision)) {
-          close()
-          division = { old: [...(division?.old ?? []), ...(line.old ? [line.old] : [])], neu: [...(division?.neu ?? []), ...(line.neu ? [line.neu] : [])], marked: !!division?.marked || line.marked }
-          continue
-        }
-        if (ELIDED_RE.test(raw) || (centred && ANNEX_RE.test(raw))) {
-          close()
-          division = null
-          // An Anlage the draft rewrites or repeals is named, as withheld —
-          // the monitor does not read Anlagen (`because: 'annex'`, as
-          // Oberösterreich's). Dropped until 21.11.2026: 730/2026's Anlagen
-          // 1 and 9 stood on the page neither shown nor withheld.
-          const label = centred && line.marked ? /^Anlage(?:\s+\d+[a-z]?)?/.exec(raw)![0] : null
-          if (label && !annexes.some((a) => a.law === law && a.number === label)) annexes.push({ law, number: label, old: [], neu: [], changed: true, unread: true, because: 'annex' })
-          continue
-        }
-        if (centred && ARTICLE_RE.test(raw)) {
-          close()
-          division = null
-          law = null
-          articleTitle = []
-          continue
-        }
-        if (!open) {
-          // A division's name, under its designation — wider than the centre's indent where it is long (728/2026).
-          if (division && division.old.length + division.neu.length < 12) {
-            division = { old: [...division.old, ...(line.old ? [line.old] : [])], neu: [...division.neu, ...(line.neu ? [line.neu] : [])], marked: division.marked || line.marked }
-          } else division = null
-          continue
-        }
-        const o: Open = open
-        const title = !o.titled.done && centred
-        if (!title) o.titled.done = true
-        if (line.old) { o.old.push(line.old); if (title) o.titled.old++ }
-        if (line.neu) { o.neu.push(line.neu); if (title) o.titled.neu++ }
-        o.marked ||= line.marked
-        o.bad ||= line.unsure
-      }
-    }
-  })
-  close()
-  return { paragraphs: [...pairTwins(done), ...annexes], ...(dropped ? { droppedPages: dropped } : {}) }
-}
-
-/**
- * One entry per § and law. A § the draft rewrites whole may stand twice —
- * its struck heading and text, then its underlined heading and text (722/2026
- * § 26) — and is one provision. Any other second entry under the same
- * number is a reading we cannot vouch for: both are withheld.
- */
-function pairTwins(entries: readonly Open[]): TguParagraph[] {
-  const byKey = new Map<string, Open[]>()
-  // A renumbered § is a group of its own: the new § that takes its old
-  // number (723/2026: § 72 new, the old § 72 now § 74) is another provision.
-  const keyOf = (e: Open) => tguParagraphKey({ law: e.law, number: e.number, from: e.from ?? undefined })
-  for (const e of entries) byKey.set(keyOf(e), [...(byKey.get(keyOf(e)) ?? []), e])
-  const out: TguParagraph[] = []
-  for (const group of byKey.values()) {
-    let p: Open | null = group[0]!
-    if (group.length === 2) {
-      const [a, b] = group as [Open, Open]
-      p = a.side === 'old' && !a.neu.length && b.side === 'neu' && !b.old.length
-        ? { ...a, side: 'both', neu: b.neu, bad: a.bad || b.bad, marked: true, ...(a.division || b.division ? { division: { ...b.division, ...a.division } } : {}) }
-        : null
-    } else if (group.length > 2) p = null
-    // Withheld, and named as unsure (25.10.2026). Handed on without text
-    // and without a reason, it was taken for a new § — shown, with nothing
-    // to show, where RIS lacks its number, and where RIS has it refused as
-    // „nicht wortgleich", which is not why (728/2026, §§ 73 and 32).
-    const moved = group[0]!.from
-    const withheld: TguParagraph = { law: group[0]!.law, number: group[0]!.number, ...(moved ? { from: moved } : {}), old: [], neu: [], changed: true, unread: true, because: 'unsure' }
-    if (!p || p.bad) {
-      out.push(withheld)
-      continue
-    }
-    // A heading struck whole whose text is not, or the other way round: not a reading.
-    if ((p.side === 'old' && p.neu.length) || (p.side === 'neu' && p.old.length)) {
-      out.push(withheld)
-      continue
-    }
-    out.push({ law: p.law, number: p.number, ...(p.from ? { from: p.from } : {}), ...retitled(p), changed: p.marked || !!p.division, ...(p.division ? { division: p.division } : {}) })
-  }
-  // A placeholder under a number a § read in full also carries is dropped:
-  // the page would name „§ 72" as withheld beside „§ 72" shown.
-  const shown = new Set(out.filter((p) => p.old.length || p.neu.length).map(tguParagraphKey))
-  return out.filter((p) => p.old.length || p.neu.length || !shown.has(tguParagraphKey(p)))
-}
-
-/**
- * A § whose heading the draft changes, adds or drops. The comparison sets
- * the heading aside and compares the text below it (`tguUnits`), so „§ 52
- * Herstellung des gesetzmäßigen Zustandes" → „… nach Abbruch" (723/2026)
- * and a heading added over § 8 (575/2026) came out „unverändert". Where the
- * two headings differ, each goes into the §'s first line of text instead:
- * the change is then in the text compared, at the cost of the printed
- * heading above it.
- */
-function retitled(p: Open): { old: string[]; neu: string[] } {
-  const glue = (lines: string[], n: number) => (n && lines.length > n ? [lines.slice(0, n + 1).join(' '), ...lines.slice(n + 1)] : lines)
-  const same = p.old.slice(0, p.titled.old).join(' ') === p.neu.slice(0, p.titled.neu).join(' ')
-  if (same || !p.old.length || !p.neu.length) return { old: p.old, neu: p.neu }
-  return { old: glue(p.old, p.titled.old), neu: glue(p.neu, p.titled.neu) }
+    // No gutter: the page's reading order would be ours (`FlowPage`). Its
+    // headings are runs of their own, „§ 4", wherever they stand.
+    if (!cols) return { columns: null, headings: page.runs.filter((r) => PARA_RE.test(r.s.trim())).sort((a, b) => b.y - a.y || a.x - b.x).map((r) => r.s.trim()) }
+    return { columns: [{ lines: cols.left }, { lines: cols.right }] }
+  }), laws, { lawOfArticle })
 }
 
 /**

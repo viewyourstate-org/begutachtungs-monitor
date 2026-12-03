@@ -537,9 +537,13 @@ export interface LandLawDiffResponse {
  *  - `renumbered`: an instruction gives the § another number, or gives its
  *    number to another § („Die bisherigen §§ 2a, 3 und 4 werden als §§ 3,
  *    4 und 5 bezeichnet"): what RIS holds under the number before and after
- *    are two paragraphs (`lgblRenumberedParagraphs`, 22.11.2026).
+ *    are two paragraphs (`lgblRenumberedParagraphs`, 22.11.2026);
+ *  - `foreign`: the Textgegenüberstellung marks changes in the § in a
+ *    colour that is not the draft's own — Vorarlberg sets another draft's
+ *    changes in green — and which of them are this draft's is not read
+ *    (`landTguColourFlow.ts`, 03.12.2026).
  */
-export type LandWithheldReason = 'unread' | 'wording' | 'unsure' | 'inserted' | 'elided' | 'twice' | 'deletion' | 'unchecked' | 'division' | 'gap' | 'annex' | 'title' | 'uninstructed' | 'unpaired' | 'lawUnmatched' | 'enactedUnread' | 'wordingNotInRis' | 'renumbered' | 'notInDraft' | 'draftDiffers' | 'unprinted' | 'announced'
+export type LandWithheldReason = 'unread' | 'wording' | 'unsure' | 'inserted' | 'elided' | 'twice' | 'deletion' | 'unchecked' | 'division' | 'gap' | 'annex' | 'title' | 'uninstructed' | 'unpaired' | 'lawUnmatched' | 'enactedUnread' | 'wordingNotInRis' | 'renumbered' | 'notInDraft' | 'draftDiffers' | 'unprinted' | 'announced' | 'foreign'
 
 /**
  * Why a § shown was not held word for word against the draft

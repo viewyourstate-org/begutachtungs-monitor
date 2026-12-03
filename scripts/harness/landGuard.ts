@@ -4,8 +4,8 @@
  * draft — what the Bund's rule „nicht im Entwurf" (`annex/rightColumn.ts`)
  * would say of every § a Land's comparison shows (12.11.2026).
  *
- *   pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|w|ktn] [--show ooe-2025-16106] [--cached-only] [--mindestens=<pct>]
- *     [--baseline=<file> | --baseline-schreiben=<file>]
+ *   pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|vbg|w|ktn] [--show ooe-2025-16106] [--cached-only] [--mindestens=<pct>]
+ *     [--baseline=<file> | --baseline-schreiben=<file>] [--laufende=<site>]
  *
  * THE PIPELINE IS THE PRODUCT'S: `compareTgu` reads the document and holds
  * its left column against RIS as the page does; `tguDraftBlocks` reads the
@@ -18,7 +18,14 @@
  *
  * The population is the cached Länder list of GP XXVIII
  * (`.cache/eu-laender/server`, written by `corpus:eu-laender`), so no dev
- * server is needed. PDFs come from `.cache/eu-laender/docs`,
+ * server is needed — and every draft this harness has kept
+ * (`.harness-cache/land-guard-drafts`, 03.12.2026). A Land that takes a
+ * draft off its page with the end of its Frist, as Vorarlberg does, leaves
+ * the cached list with the drafts of one day; `--laufende=<site>` asks the
+ * site's own API (`/api/laender`, the open list) for the drafts running now
+ * and keeps each one's detail as the site served it, so the population
+ * grows with every run and nothing kept drops out. Never a Land's site: the
+ * site's API reads it, at its own pace. PDFs come from `.cache/eu-laender/docs`,
  * `.harness-cache/tirol-tgu/docs` and this harness's own
  * `.harness-cache/land-guard-docs`; a PDF in none of them is fetched through
  * `landPdfBytes` at one request per second and kept. RIS answers go through
@@ -120,6 +127,7 @@ import type { LaenderResponse, LandCode, LandDraftDetail, LawDiffUnit } from '..
 import { installFetchCache } from '../lib/harnessCache'
 import { harnessStamp, landListWindows } from '../lib/harnessRecord'
 import { argAssigned, argFlag, argPair } from '../lib/args'
+import { getJson } from '../lib/http'
 import { MIN_TRIES, accountFor, accountingFailed, baselineDocument, floorFailed, floorLine, floorRows, landBaselineFindings, landRecord, markTallies, reachByLand, toLandBaseline, unmarkedFloor, type Accounting, type Reach, type FaultTally, type LandBaseline, type LandBaselineDocument, type MarkOutcome } from '../lib/landGuardReport'
 import { landPdfBytes, pagesOfBytes } from '../../server/utils/laender/texts/read'
 import { compareTgu, sideBySide, tguDocument, tguDraftBlocks } from '../../server/utils/laender/landTguService'
@@ -135,7 +143,7 @@ import type { TextBlock } from '../../server/utils/lawtext/lawUnits'
 import { diffTokens } from '../../server/utils/diff/wordDiff'
 import { donorSentence, keptSentenceGone, lastSentenceGone, raisedNumber, secondSentenceGone, swappedWord } from '../lib/rightColumnFaults'
 
-const LANDS: LandCode[] = ['ooe', 'sbg', 't', 'w']
+const LANDS: LandCode[] = ['ooe', 'sbg', 't', 'vbg', 'w']
 /* Kärnten's answers are dumped too (`tgu.jsonl`): the RIS check is the same
    for every Land, the guard is not asked of Kärnten (`withoutUndrafted`). */
 const TGU_LANDS: LandCode[] = [...LANDS, 'ktn']
@@ -147,9 +155,10 @@ const floorArg = argAssigned('mindestens')
 const floor = floorArg === null ? null : Number(floorArg)
 const baselinePath = argAssigned('baseline')
 const baselineWrite = argAssigned('baseline-schreiben')
+const runningFrom = argAssigned('laufende')
 // A baseline is drawn from the whole population only: one drawn from `--land` or `--show` would report every other document as unknown.
 if (!outDir || (floor !== null && !(floor >= 0 && floor <= 100)) || (baselinePath && baselineWrite) || (baselineWrite && (onlyLand || show))) {
-  console.error('Usage: pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|w|ktn] [--show <id>] [--cached-only] [--mindestens=<pct>] [--baseline=<file> | --baseline-schreiben=<file> (ohne --land, --show)]')
+  console.error('Usage: pnpm harness:land-guard -- --out <dir> [--land ooe|sbg|t|vbg|w|ktn] [--show <id>] [--cached-only] [--mindestens=<pct>] [--baseline=<file> | --baseline-schreiben=<file> (ohne --land, --show)] [--laufende=<site>]')
   process.exit(1)
 }
 // Read before the run: a baseline that cannot be read is a failed run, not one with no finding.
@@ -163,10 +172,33 @@ if (baselinePath) {
   }
 }
 mkdirSync(outDir, { recursive: true })
-installFetchCache('.harness-cache/land-guard')
 
 const sha1 = (s: string) => createHash('sha1').update(s).digest('hex')
 const EU = '.cache/eu-laender'
+/** The drafts kept from the site's open list (`--laufende`): each detail under the hash of its path, as the cached list's are, and the items in `items.json`. */
+const KEPT = '.harness-cache/land-guard-drafts'
+mkdirSync(KEPT, { recursive: true })
+const keptItemsFile = `${KEPT}/items.json`
+const keptItems = (existsSync(keptItemsFile) ? JSON.parse(readFileSync(keptItemsFile, 'utf8')) : []) as LaenderResponse['items']
+const detailPath = (item: { land: LandCode; id: string }) => `/api/laender/${item.land}/${encodeURIComponent(item.id.slice(item.id.indexOf('-') + 1))}`
+
+// Asked before the fetch cache is installed: served from it, the open list would freeze on its first day.
+if (runningFrom) {
+  const site = runningFrom.replace(/\/$/, '')
+  const opts = { script: 'harness/land-guard', attempts: 2, backoffMs: () => 2_000 }
+  const open = await getJson<LaenderResponse>(`${site}/api/laender`, opts)
+  const running = open.items.filter((i) => TGU_LANDS.includes(i.land) && (!onlyLand || i.land === onlyLand))
+  for (const item of running) {
+    const path = detailPath(item)
+    writeFileSync(`${KEPT}/${sha1(path)}.json`, JSON.stringify(await getJson(`${site}${path}`, opts)))
+    const at = keptItems.findIndex((k) => k.id === item.id)
+    if (at >= 0) keptItems[at] = item
+    else keptItems.push(item)
+  }
+  writeFileSync(keptItemsFile, JSON.stringify(keptItems))
+  console.log(`Laufende Entwürfe von ${site}: ${running.length} (${running.map((i) => i.id).join(', ')}); behalten: ${keptItems.length}`)
+}
+installFetchCache('.harness-cache/land-guard')
 const OWN_DOCS = '.harness-cache/land-guard-docs'
 mkdirSync(OWN_DOCS, { recursive: true })
 
@@ -199,11 +231,12 @@ const pagesOf = (url: string) => {
 
 // --- The population ------------------------------------------------------
 const list = JSON.parse(readFileSync(`${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`, 'utf8')) as LaenderResponse
-const items = list.items
+// The cached list first, then every kept draft it does not hold.
+const items = [...list.items, ...keptItems.filter((k) => !list.items.some((i) => i.id === k.id))]
   .filter((i) => TGU_LANDS.includes(i.land) && (!onlyLand || i.land === onlyLand) && (!show || i.id === show))
   .sort((a, b) => a.id.localeCompare(b.id))
 
-type Layout = 'zwei Spalten' | 'OÖ Spalten' | 'OÖ Striche' | 'Tirol' | 'Wien' | 'Kärnten'
+type Layout = 'zwei Spalten' | 'OÖ Spalten' | 'OÖ Striche' | 'Tirol' | 'Vorarlberg' | 'Wien' | 'Kärnten'
 interface UnitRecord {
   land: LandCode
   draft: string
@@ -357,9 +390,8 @@ function foundIn(blocks: readonly TextBlock[], words: readonly string[]): string
 }
 
 for (const item of items) {
-  const number = item.id.slice(item.id.indexOf('-') + 1)
-  const path = `/api/laender/${item.land}/${encodeURIComponent(number)}`
-  const file = `${EU}/server/${sha1(path)}.json`
+  const path = detailPath(item)
+  const file = [`${EU}/server/${sha1(path)}.json`, `${KEPT}/${sha1(path)}.json`].find((f) => existsSync(f)) ?? `${EU}/server/${sha1(path)}.json`
   const rec: DraftRecord = { land: item.land, id: item.id, layout: null, state: '', shown: 0, checked: 0, blocks: null, instructions: 0, addressed: 0, draftLaws: [], tguLaws: [], productWithheld: [], productDiffers: [], guardMs: null }
   drafts.push(rec)
   if (!existsSync(file)) {
@@ -379,7 +411,7 @@ for (const item of items) {
   const missingBefore = missing.length
   let answered = false
   try {
-    const layout: Layout = item.land === 'sbg' ? 'zwei Spalten' : item.land === 't' ? 'Tirol' : item.land === 'w' ? 'Wien' : item.land === 'ktn' ? 'Kärnten' : sideBySide(await tguPages((await bytesOf(doc.url)).slice())) ? 'OÖ Spalten' : 'OÖ Striche'
+    const layout: Layout = item.land === 'sbg' ? 'zwei Spalten' : item.land === 't' ? 'Tirol' : item.land === 'vbg' ? 'Vorarlberg' : item.land === 'w' ? 'Wien' : item.land === 'ktn' ? 'Kärnten' : sideBySide(await tguPages((await bytesOf(doc.url)).slice())) ? 'OÖ Spalten' : 'OÖ Striche'
     rec.layout = layout
     // The §§ as the comparison holds them before its draft check: what the two rules are asked of here, as `withoutUndrafted` asks them.
     let compared: LawDiffUnit[] = []
@@ -695,7 +727,7 @@ const LEFT_FAULTS: LeftFault[] = ['Zahl links', 'Wort links', 'Verweis links']
  */
 type BundFault = 'L' | 'R-alt' | 'U'
 const BUND_FAULTS: BundFault[] = ['L', 'R-alt', 'U']
-const ONE_COLUMN: readonly Layout[] = ['OÖ Striche', 'Tirol']
+const ONE_COLUMN: readonly Layout[] = ['OÖ Striche', 'Tirol', 'Vorarlberg']
 interface ColumnFaultRecord { fault: LeftFault | BundFault; land: LandCode; layout: Layout; columns: 'eine' | 'zwei'; draft: string; law: string | null; id: string; markedBefore: boolean; outcome: MarkOutcome; by: 'RIS' | 'Entwurf' | null; edit: string }
 const leftFaults: ColumnFaultRecord[] = []
 const bundFaults: ColumnFaultRecord[] = []
