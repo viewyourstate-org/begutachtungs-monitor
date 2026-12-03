@@ -36,7 +36,7 @@ import {
 } from '#shared/utils/periodCalendar'
 import { LAND_NAME, LAND_SLUG } from '#shared/utils/laender'
 import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
-import { DATENLAGE_SOURCES, type DatenlageState } from '#shared/utils/datenlage'
+import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, type DatenlageState } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
@@ -1684,7 +1684,7 @@ export function ohneUnreadNoteDe(counts: Partial<Record<LandCode, number>>): str
   return `ob ${countLabelDe(n, 'Landesgesetz', 'Landesgesetze')} ${landGenitiveDe(lands)} ohne Begutachtung ${n === 1 ? 'entstand' : 'entstanden'}. ${n === 1 ? 'Es steht' : 'Sie stehen'} deshalb hier nicht.`
 }
 
-/** One piece of the coverage line: plain text, or a Land linked to its block on /datenlage. */
+/** One piece of the coverage line: plain text, or a Land linked to its opened row on /datenlage. */
 export type CoverageNotePart = { text: string; href?: string }
 
 /**
@@ -1727,8 +1727,9 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
 
 /**
  * The applying Länder that a list does not hold in full, as one line: each
- * named and linked to its block on /datenlage (`/datenlage#tirol` — the
- * default view is by source, which carries the anchors). Null with only
+ * named and linked to its row on /datenlage, opened and in view
+ * (`/datenlage?quelle=tirol#tirol`, 03.12.2026: the blocks by source the
+ * bare anchor led to are the matrix's opened rows now). Null with only
  * complete Länder. Shown by `LandCoverageNote` on both pages.
  *
  * `where`: `list`, the one list of `/entwuerfe`, judged by the Land's
@@ -1746,7 +1747,7 @@ export function landCoverageNote(lands: readonly LandCode[], undatedKtn?: number
   const parts: CoverageNotePart[] = [{ text: where === 'list' ? 'Nicht vollständig in der Liste: ' : 'Nicht vollständig in dieser Liste: ' }]
   incomplete.forEach((land, i) => {
     if (i > 0) parts.push({ text: i === incomplete.length - 1 ? ' und ' : ', ' })
-    parts.push({ text: LAND_NAME[land], href: `/datenlage#${LAND_SLUG[land]}` })
+    parts.push({ text: LAND_NAME[land], href: `/datenlage?${DATENLAGE_SOURCE_PARAM}=${LAND_SLUG[land]}#${LAND_SLUG[land]}` })
     if (where === 'list' && land === 'ktn' && undatedKtn) {
       parts.push({ text: ` (${formatNumberDe(undatedKtn)} ${undatedKtn === 1 ? 'Entwurf ohne Datum steht' : 'Entwürfe ohne Datum stehen'} in keinem Zeitraum)` })
     }

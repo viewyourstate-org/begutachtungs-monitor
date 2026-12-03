@@ -1,0 +1,24 @@
+/**
+ * The levels of a country's lawmaking the site follows, and their names
+ * (03.12.2026): one list for every page that groups by level, so the bars
+ * of `/wege` and of `/datenlage` say the same words. Until then `/wege`
+ * kept them alone (`WEG_LEVEL_LABEL`, which reads them from here now).
+ *
+ * The EU is no level here: its lawmaking is a jurisdiction of its own
+ * (`docs/decisions/routes.md`, „One page of ways per jurisdiction"). A
+ * second country's levels join this list when it comes.
+ *
+ * German copy lives here, beside the keys, so a second language can replace
+ * it without touching a page. Pure module (auto-imported; vitest imports
+ * it relatively).
+ */
+export type Level = 'bund' | 'land'
+
+/** The levels top down, the order every grouping keeps. */
+export const LEVELS: readonly Level[] = ['bund', 'land']
+
+/** A level's name over its group: the bar of a matrix. */
+export const LEVEL_LABEL_DE: Record<Level, string> = {
+  bund: 'Bund',
+  land: 'Länder',
+}

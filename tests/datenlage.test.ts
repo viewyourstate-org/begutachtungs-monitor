@@ -13,16 +13,26 @@ import {
   DATENLAGE_STEPS,
   DATENLAGE_MARK_OF,
   DATENLAGE_MARKS,
-  DATENLAGE_MATRIX_SOURCES,
-  DATENLAGE_SOURCE_CODE,
+  DATENLAGE_LEVEL_GROUPS,
+  DATENLAGE_NAMES_DE,
+  DATENLAGE_SOURCE_PARAM,
+  DATENLAGE_STEP_PARAM,
   datenlageByState,
+  datenlageCellRest,
   datenlageCellText,
+  datenlageEuNote,
+  datenlageFigureSourceName,
   datenlageMark,
-  datenlageOwnObjectNote,
+  datenlageOpenFromQuery,
+  datenlageRowName,
+  datenlageStepLabel,
+  parseDatenlageSource,
   parseDatenlageStep,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
+import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
+import { WEG_LEVEL_LABEL } from '../app/utils/wege'
 import type { LandCode } from '../shared/types'
 
 const isLand = (key: string): key is LandCode => (LAND_CODES as readonly string[]).includes(key)
@@ -46,10 +56,24 @@ describe('datenlage', () => {
     }
   })
 
-  it('names the step as the Länder table does', () => {
-    for (const row of COVERAGE_ROWS) {
-      expect(DATENLAGE_STEPS.find((s) => s.key === row.key)?.label).toBe(row.label)
+  it('names each step by its short name, the same in its head, and leaves the Länder table its long labels (03.12.2026)', () => {
+    expect(DATENLAGE_STEPS.map((s) => s.label)).toEqual(['Verordnungen', 'Archiv', 'Änderungen', 'EU-Bezug', 'Frist', 'Stellungnahmen', 'Anzahl', 'Weg', 'Texte', 'Kundmachung'])
+    for (const step of DATENLAGE_STEPS) {
+      expect(step.label).toBe(DATENLAGE_NAMES_DE.steps[step.key])
+      // The head is the name, with at most soft hyphens where it may break.
+      expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
+      expect(datenlageStepLabel(step.key)).toBe(step.label)
     }
+    expect(DATENLAGE_STEPS.filter((s) => s.head !== s.label).map((s) => s.head.split('\u00AD'))).toEqual([
+      ['Verord', 'nungen'], ['Ände', 'rungen'], ['Stellung', 'nahmen'], ['Kund', 'machung'],
+    ])
+    expect(new Set(DATENLAGE_STEPS.map((s) => s.label)).size).toBe(DATENLAGE_STEPS.length)
+    // The Länder's table and the lists' notices keep theirs, untouched.
+    expect(COVERAGE_ROWS.find((r) => r.key === 'archive')!.label).not.toBe('Archiv')
+  })
+
+  it('keeps the steps\' anchors', () => {
+    expect(DATENLAGE_STEPS.map((s) => s.id)).toEqual(['verordnungsentwuerfe', 'abgeschlossene', 'textgegenueberstellung', 'eu-bezug', 'frist', 'stellungnahmen', 'zahl-der-stellungnahmen', 'weg', 'texte-im-vergleich', 'kundmachung'])
   })
 
   it('never calls a „–" of the Länder table published', () => {
@@ -60,8 +84,8 @@ describe('datenlage', () => {
     }
   })
 
-  it('lists the EU, the Bund, then every Land in alphabetical order, each once', () => {
-    expect(DATENLAGE_SOURCES.map((s) => s.key)).toEqual(['eu', 'bund', ...LAND_CODES])
+  it('lists the Bund, then every Land in alphabetical order, each once, and no EU (03.12.2026)', () => {
+    expect(DATENLAGE_SOURCES.map((s) => s.key)).toEqual(['bund', ...LAND_CODES])
     const ids = DATENLAGE_SOURCES.map((s) => s.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
@@ -90,9 +114,15 @@ describe('datenlage', () => {
     }
   })
 
-  it('gives the EU\'s lawmaking a block of its own, and no EU cell says nobody looked where the EU pages show it (16.11.2026)', () => {
+  it('gives the EU\'s lawmaking a block of its own, its anchors unique, and no cells (03.12.2026)', () => {
     expect(DATENLAGE_OBJECTS).toEqual([DATENLAGE_EU, DATENLAGE_ANLIEGEN])
-    const anchors = [...DATENLAGE_STEPS.map((s) => s.id), ...DATENLAGE_SOURCES.map((s) => s.id), ...DATENLAGE_PHASES.map((p) => p.id), ...DATENLAGE_OBJECTS.map((o) => o.id)]
+    const anchors = [
+      ...DATENLAGE_STEPS.map((s) => s.id), ...DATENLAGE_STEPS.map((s) => `${s.id}-angaben`),
+      ...DATENLAGE_SOURCES.map((s) => s.id), ...DATENLAGE_SOURCES.map((s) => `${s.id}-angaben`),
+      ...DATENLAGE_PHASES.map((p) => p.id),
+      ...DATENLAGE_OBJECTS.flatMap((o) => [o.id, ...(o.formerId ? [o.formerId] : [])]),
+      'angaben', 'schritte', 'nach-quelle', 'uebersicht',
+    ]
     expect(new Set(anchors).size).toBe(anchors.length)
     for (const object of DATENLAGE_OBJECTS) {
       expect(object.covered.length).toBeGreaterThan(0)
@@ -100,17 +130,23 @@ describe('datenlage', () => {
       for (const gap of object.notCovered) expect(gap.why.length, gap.what).toBeGreaterThan(0)
       for (const f of object.figures) expect(f.date).toMatch(/^\d{2}\.\d{2}\.\d{4}$/)
     }
-    const eu = DATENLAGE_SOURCES.find((s) => s.key === 'eu')!
-    // The windows, the feedback and the procedure are on the EU pages: „nicht erhoben" (legend: „Der Monitor zeigt es nicht") would be false.
-    for (const step of ['frist', 'statements', 'statementCount', 'way'] as const) expect(eu.cells[step].state, step).toBe('ownObject')
-    // The state names the block it points to, in the legend and in the cell.
-    expect(DATENLAGE_STATE_META.ownObject.meaning).toContain(DATENLAGE_EU.name)
-    expect(eu.cells.frist.reason).toContain(DATENLAGE_EU.name)
-    expect(eu.summary).toContain(DATENLAGE_EU.name)
-    // Only the EU has an object of its own beside its cells.
-    for (const source of DATENLAGE_SOURCES.filter((s) => s.key !== 'eu')) {
-      for (const step of DATENLAGE_STEP_KEYS) expect(source.cells[step].state, `${source.key}/${step}`).not.toBe('ownObject')
-    }
+    // The EU's block stood at `#eu` until 03.12.2026: an old link lands on this one.
+    expect(DATENLAGE_EU.formerId).toBe('eu')
+    // No state of its own is left for it, and no source is the EU.
+    expect(Object.keys(DATENLAGE_STATE_META)).not.toContain('ownObject')
+    expect(DATENLAGE_STATE_ORDER as readonly string[]).not.toContain('ownObject')
+    expect(DATENLAGE_SOURCES.map((s) => s.key as string)).not.toContain('eu')
+    // Its two facts are the block's: the act it carries out, and the deadline EUR-Lex leaves open.
+    expect(DATENLAGE_EU.covered.join(' ')).toMatch(/Rechtsakte, die ein Entwurf umsetzt/)
+    expect(DATENLAGE_EU.notCovered.some((g) => /Umsetzungsfrist/.test(g.what) && /welches die allgemeine Frist ist/.test(g.why))).toBe(true)
+  })
+
+  it('still names the EU\'s measured figure under „Gemessen", and the Länder\'s by their level', () => {
+    expect(DATENLAGE_FIGURES.filter((f) => f.source === 'eu')).toHaveLength(1)
+    expect(datenlageFigureSourceName('eu')).toBe('EU')
+    expect(datenlageFigureSourceName('laender')).toBe('Länder')
+    expect(datenlageFigureSourceName('bund')).toBe('Bund')
+    expect(datenlageFigureSourceName('t')).toBe('Tirol')
   })
 
   it('has a meaning for every state', () => {
@@ -131,7 +167,7 @@ describe('datenlage', () => {
       expect(DATENLAGE_STEP_KEYS).toContain(f.step)
       expect(f.population).toBeTruthy()
       expect(f.date).toMatch(/\d{4}/)
-      if (f.source !== 'laender') expect(DATENLAGE_SOURCES.map((s) => s.key)).toContain(f.source)
+      if (f.source !== 'laender' && f.source !== 'eu') expect(DATENLAGE_SOURCES.map((s) => s.key)).toContain(f.source)
     }
   })
 
@@ -178,33 +214,46 @@ describe('datenlage', () => {
 })
 
 describe('the matrix of the overview (03.12.2026)', () => {
-  it('gives every state but ownObject a mark, and refuses ownObject aloud', () => {
-    for (const state of DATENLAGE_STATE_ORDER.filter((s) => s !== 'ownObject')) {
-      expect(datenlageMark(state), state).toBe(DATENLAGE_MARK_OF[state as Exclude<typeof state, 'ownObject'>])
-    }
-    expect(Object.keys(DATENLAGE_MARK_OF)).not.toContain('ownObject')
-    expect(() => datenlageMark('ownObject')).toThrow()
+  it('gives every state a mark', () => {
+    for (const state of DATENLAGE_STATE_ORDER) expect(datenlageMark(state), state).toBe(DATENLAGE_MARK_OF[state])
+    expect(Object.keys(DATENLAGE_MARK_OF).sort()).toEqual([...DATENLAGE_STATE_ORDER].sort())
   })
 
-  it('holds no ownObject cell in any column', () => {
-    for (const source of DATENLAGE_MATRIX_SOURCES) {
-      for (const step of DATENLAGE_STEP_KEYS) expect(source.cells[step].state, `${source.key}/${step}`).not.toBe('ownObject')
-    }
+  it('takes its levels from the one list the site keeps, as /wege does', () => {
+    expect(LEVELS).toEqual(['bund', 'land'])
+    expect(LEVEL_LABEL_DE).toEqual({ bund: 'Bund', land: 'Länder' })
+    expect(WEG_LEVEL_LABEL).toBe(LEVEL_LABEL_DE)
   })
 
-  it('has every source but the EU as a column, in the page\'s order, each with a code', () => {
-    expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.key)).toEqual(DATENLAGE_SOURCES.map((s) => s.key).filter((k) => k !== 'eu'))
-    expect(DATENLAGE_MATRIX_SOURCES.map((s) => s.code)).toEqual(['Bund', 'Bgld', 'Ktn', 'NÖ', 'OÖ', 'Sbg', 'Stmk', 'T', 'Vbg', 'W'])
-    for (const source of DATENLAGE_MATRIX_SOURCES) expect(source.code).toBe(DATENLAGE_SOURCE_CODE[source.key as keyof typeof DATENLAGE_SOURCE_CODE])
+  it('has the sources as rows under two bars: the Bund alone, then the nine Länder', () => {
+    expect(DATENLAGE_LEVEL_GROUPS.map((g) => [g.level, g.label])).toEqual([['bund', 'Bund'], ['land', 'Länder']])
+    expect(DATENLAGE_LEVEL_GROUPS.map((g) => g.sources.map((s) => s.key))).toEqual([['bund'], [...LAND_CODES]])
+    expect(DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).toEqual(DATENLAGE_SOURCES)
+    for (const group of DATENLAGE_LEVEL_GROUPS) for (const source of group.sources) expect(source.level).toBe(group.level)
   })
 
-  it('explains every state but ownObject in exactly one group of the legend\'s fold, under its three headings', () => {
+  it('calls the Bund\'s row by its two lists, and the Bund „Bund" everywhere else', () => {
+    const bund = DATENLAGE_SOURCES.find((s) => s.key === 'bund')!
+    expect(datenlageRowName(bund)).toBe('Parlament und RIS')
+    expect(bund.name).toBe('Bund')
+    for (const source of DATENLAGE_SOURCES.filter((s) => s.key !== 'bund')) expect(datenlageRowName(source)).toBe(source.name)
+    // In an opened step's list the entry names the source.
+    expect(datenlageByState('frist').flatMap((g) => g.entries.map((e) => e.source.name))).toContain('Bund')
+  })
+
+  it('explains every state in exactly one group of the legend\'s fold, under its three headings', () => {
     expect(DATENLAGE_STATE_GROUPS.map((g) => g.heading)).toEqual(['Was die Quelle veröffentlicht', 'Was der Monitor liest', 'Was diese Übersicht nicht sagt'])
     const listed: string[] = DATENLAGE_STATE_GROUPS.flatMap((g) => [...g.states])
-    for (const state of DATENLAGE_STATE_ORDER.filter((s) => s !== 'ownObject')) {
-      expect(listed.filter((s) => s === state), state).toHaveLength(1)
-    }
-    expect(listed).not.toContain('ownObject')
+    for (const state of DATENLAGE_STATE_ORDER) expect(listed.filter((s) => s === state), state).toHaveLength(1)
+    expect(listed).toHaveLength(DATENLAGE_STATE_ORDER.length)
+  })
+
+  it('lists every step once in the second fold, under its phase, in the columns\' order', () => {
+    expect(DATENLAGE_NAMES_DE.stepsFold).toBe('Was die Schritte heißen')
+    expect(DATENLAGE_PHASES.map((p) => [p.label, p.steps.length])).toEqual([['Der Entwurf', 4], ['Die Begutachtung', 3], ['Nach der Begutachtung', 3]])
+    const listed = DATENLAGE_PHASES.flatMap((p) => p.steps)
+    expect(listed).toEqual(DATENLAGE_STEP_KEYS)
+    for (const step of DATENLAGE_STEPS) expect(step.question.length, step.key).toBeGreaterThan(0)
   })
 
   it('lists six unique marks in the legend, covering every mark a cell draws', () => {
@@ -213,7 +262,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(new Set(keys).size).toBe(6)
     expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(6)
     for (const mark of Object.values(DATENLAGE_MARK_OF)) expect(keys).toContain(mark)
-    const drawn = DATENLAGE_MATRIX_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
+    const drawn = DATENLAGE_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
     for (const mark of drawn) expect(keys).toContain(mark)
   })
 
@@ -221,29 +270,57 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(datenlageCellText({ text: '–', state: 'notPublished', reason: 'Entwurf verschwindet mit Fristende' })).toBeUndefined()
     expect(datenlageCellText({ text: 'nicht erhoben', state: 'notSurveyed' })).toBeUndefined()
     expect(datenlageCellText({ text: 'ja, ohne Beginn', state: 'partial', reason: 'Beginn nicht genannt' })).toBe('ja, ohne Beginn')
-    const noe = DATENLAGE_MATRIX_SOURCES.find((s) => s.key === 'noe')!
+    const noe = DATENLAGE_SOURCES.find((s) => s.key === 'noe')!
     expect(datenlageCellText(noe.cells.kundmachung)).toBeUndefined()
   })
 
-  it('groups an opened row over the matrix\'s sources only, without the EU', () => {
+  it('joins an entry\'s words by one rule: text after a colon, the reason after a dash, or after the colon alone', () => {
+    expect(datenlageCellRest({ text: 'ja, ohne Beginn', state: 'partial', reason: 'Beginn nicht genannt' })).toBe(': ja, ohne Beginn – Beginn nicht genannt')
+    expect(datenlageCellRest({ text: '–', state: 'notPublished', reason: 'Entwurf verschwindet mit Fristende' })).toBe(': Entwurf verschwindet mit Fristende')
+    expect(datenlageCellRest({ text: 'ja', state: 'published' })).toBe(': ja')
+    expect(datenlageCellRest({ text: 'nicht erhoben', state: 'notSurveyed' })).toBe('')
+  })
+
+  it('groups an opened step over every source', () => {
     for (const step of DATENLAGE_STEP_KEYS) {
-      const keys = datenlageByState(step, DATENLAGE_MATRIX_SOURCES).flatMap((g) => g.entries.map((e) => e.source.key))
-      expect(keys.sort()).toEqual(DATENLAGE_MATRIX_SOURCES.map((s) => s.key).sort())
+      const keys = datenlageByState(step, DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).flatMap((g) => g.entries.map((e) => e.source.key))
+      expect(keys.sort()).toEqual(DATENLAGE_SOURCES.map((s) => s.key).sort())
     }
   })
 
-  it('reads the open row from ?schritt=, opening nothing for an unknown value', () => {
+  it('reads an open step from ?schritt=, opening nothing for an unknown value', () => {
+    expect(DATENLAGE_STEP_PARAM).toBe('schritt')
     expect(parseDatenlageStep('kundmachung')).toBe('kundmachung')
     expect(parseDatenlageStep(['frist', 'kundmachung'])).toBe('frist')
     expect(parseDatenlageStep('quatsch')).toBeNull()
     expect(parseDatenlageStep('tgu')).toBeNull() // a key, not an anchor
+    expect(parseDatenlageStep('tirol')).toBeNull()
     expect(parseDatenlageStep(undefined)).toBeNull()
     expect(parseDatenlageStep(null)).toBeNull()
   })
 
+  it('reads an open source from ?quelle=, by its anchor, opening nothing for an unknown value', () => {
+    expect(DATENLAGE_SOURCE_PARAM).toBe('quelle')
+    expect(parseDatenlageSource('tirol')).toBe('tirol')
+    expect(parseDatenlageSource('bund')).toBe('bund')
+    expect(parseDatenlageSource(['vorarlberg', 'tirol'])).toBe('vorarlberg')
+    expect(parseDatenlageSource('t')).toBeNull() // a key, not an anchor
+    expect(parseDatenlageSource('eu')).toBeNull()
+    expect(parseDatenlageSource('frist')).toBeNull()
+    expect(parseDatenlageSource(undefined)).toBeNull()
+  })
+
+  it('opens one thing at a time: the source wins over the step, an unknown source leaves the step, ?ansicht= is ignored', () => {
+    expect(datenlageOpenFromQuery({ quelle: 'tirol', schritt: 'frist' })).toEqual({ source: 'tirol', step: null })
+    expect(datenlageOpenFromQuery({ quelle: 'quatsch', schritt: 'frist' })).toEqual({ source: null, step: 'frist' })
+    expect(datenlageOpenFromQuery({ schritt: 'weg' })).toEqual({ source: null, step: 'weg' })
+    expect(datenlageOpenFromQuery({ ansicht: 'schritt' })).toEqual({ source: null, step: null })
+    expect(datenlageOpenFromQuery({})).toEqual({ source: null, step: null })
+  })
+
   it('links the EU block by its name without retyping the sentence', () => {
-    const note = datenlageOwnObjectNote()
-    expect(`${note.before}${note.name}${note.after}`).toBe(DATENLAGE_STATE_META.ownObject.meaning)
+    const note = datenlageEuNote()
+    expect(`${note.before}${note.name}${note.after}`).toBe('Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „Gesetzgebung der EU“.')
     expect(note.name).toBe(DATENLAGE_EU.name)
     expect(note.after).toBe('“.')
   })

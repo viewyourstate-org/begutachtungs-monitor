@@ -2,18 +2,23 @@
  * What each source publishes for each step of following a law, and why
  * something is missing — the facts behind /datenlage (14.11.2026).
  *
- * The EU, the Bund and the nine Länder side by side. Two readers: someone
- * who wonders why a page shows a gap, and a Land that is sent the link and
+ * The Bund and the nine Länder side by side. Two readers: someone who
+ * wonders why a page shows a gap, and a Land that is sent the link and
  * sees its own state beside the others'. So the page describes and never
  * grades: no totals per source, no order but the levels and the alphabet,
  * and every missing piece says whose it is. Only a gap of the source is the
  * source's to close; a gap of the monitor is ours (`DATENLAGE_STATE_META`,
  * `owner`).
  *
- * The page shows the cells twice (03.12.2026): as a matrix of marks, the
- * Bund and the Länder against the steps, whose row opens to the cells'
- * words (`DATENLAGE_MARKS`, `?schritt=`); and as a block per source, the
- * EU's included, so a Land sent `/datenlage#tirol` reads its own words.
+ * The page shows the cells once since 03.12.2026, as a matrix of marks:
+ * the sources down the page under their levels' bars, the steps across
+ * (`DATENLAGE_LEVEL_GROUPS`, `DATENLAGE_MARKS`). A source's row opens to
+ * its words (`?quelle=`), a step's column to every source's words for it
+ * (`?schritt=`), so a Land sent `/datenlage?quelle=tirol#tirol` reads its
+ * own. The blocks „Nach Quelle" that said it a second time went with it.
+ * The EU's cells went too (03.12.2026): eight of ten said „eigenes
+ * Verfahren" or „nicht erhoben", and its own block (`DATENLAGE_EU`) says
+ * what is read; another procedure gets a matrix of its own.
  *
  * The Länder's cell texts are `LAND_COVERAGE`'s, imported and never copied:
  * the lists' notice reads the same facts (`landsIncompleteFor` reads the
@@ -26,7 +31,7 @@
  * so beside them. Where neither memo nor another measured source settles a
  * cell, its state is `notSurveyed` — never a guess.
  *
- * Bund and EU cells come from `docs/api-exploration.md` (§1 Parliament, §2
+ * The Bund's cells come from `docs/api-exploration.md` (§1 Parliament, §2
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
  * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
@@ -55,6 +60,7 @@ import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } 
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE, EU_UMSETZUNG_YEARS, euPath } from './eu'
 import { formatDateDe, formatNumberDe } from './format'
 import { GENAUIGKEIT, landList, wegFunnel } from './genauigkeit'
+import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
  * The state of one cell. Four say what the SOURCE does, two what the
@@ -64,13 +70,10 @@ import { GENAUIGKEIT, landList, wegFunnel } from './genauigkeit'
  * the legend. The three states of the law step went with it to
  * `/rechtslage` (29.11.2026).
  *
- * `ownObject` (16.11.2026) is the EU's: its lawmaking does not walk a
- * draft's steps, and since the EU cycle the monitor reads feedback
- * windows, feedback and the procedure between the institutions. Those
- * cells said „nicht erhoben" — whose legend says „Der Monitor zeigt es
- * nicht" — which the EU pages had made false. They point to the EU's own
- * block (`DATENLAGE_EU`) instead of bending „Stellungnahmen" and
- * „Begutachtung" to fit feedback to the Commission.
+ * `ownObject` („eigenes Verfahren", 16.11.2026 to 03.12.2026) was the
+ * EU's, for the steps its lawmaking does not walk. It went with the EU's
+ * cells: what the monitor reads of the EU stands in its own block
+ * (`DATENLAGE_EU`).
  */
 export type DatenlageState =
   | 'published'
@@ -79,7 +82,6 @@ export type DatenlageState =
   | 'notPublished'
   | 'partlyRead'
   | 'notRead'
-  | 'ownObject'
   | 'notSurveyed'
 
 /** Whose gap a state is: the source's, the monitor's, or nobody's. */
@@ -101,11 +103,10 @@ export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
   'notPublished',
   'partlyRead',
   'notRead',
-  'ownObject',
   'notSurveyed',
 ]
 
-/** The name of the EU's own block (`DATENLAGE_EU`), which the state `ownObject` points to. */
+/** The name of the EU's own block (`DATENLAGE_EU`), which the sentence under the matrix points to. */
 const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
 
 export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = {
@@ -139,11 +140,6 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
     meaning: 'Die Quelle veröffentlicht es; der Monitor liest es noch nicht.',
     owner: 'monitor',
   },
-  ownObject: {
-    label: 'eigenes Verfahren',
-    meaning: `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`,
-    owner: null,
-  },
   notSurveyed: {
     label: 'nicht erhoben',
     meaning: 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.',
@@ -167,9 +163,12 @@ export type DatenlageStep = CoverageRow | 'statementCount' | 'eu'
 
 export interface DatenlageStepInfo {
   key: DatenlageStep
-  /** The anchor of the step's row in the overview: `/datenlage#kundmachung`. */
+  /** The anchor of the step's column head in the overview, and its `?schritt=`: `/datenlage#kundmachung`. */
   id: string
+  /** The step's short name: its column head, and its name everywhere on the page (`DATENLAGE_NAMES_DE`). */
   label: string
+  /** The same name as the column head sets it, with a soft hyphen where it may break. */
+  head: string
   /** What the step asks of a source, in one sentence. */
   question: string
   /**
@@ -180,15 +179,65 @@ export interface DatenlageStepInfo {
   target?: string
 }
 
-const coverageLabel = (key: CoverageRow): string =>
-  COVERAGE_ROWS.find((row) => row.key === key)!.label
+/** A soft hyphen: where a column head may break, and only there. */
+const SHY = '\u00AD'
+
+/**
+ * The words this page's matrix brought (03.12.2026), together so they can
+ * be swapped in one place: they are provisional, and the maintainer has not
+ * read them yet.
+ *
+ *  - `steps`: each step's short name, its column head and its name
+ *    everywhere on `/datenlage` (one word for one thing). Ten columns of
+ *    the long names („Abgeschlossene Begutachtungen") fit no sheet, and a
+ *    head that said something else than the row it opens would be a second
+ *    word for one thing. The Länder's table and the lists' notices keep
+ *    their long labels (`COVERAGE_ROWS`), so the steps no longer take their
+ *    name from there.
+ *  - `stepHeads`: where a name breaks in a column of the table's width.
+ *  - `bundRow`: the Bund's row under the bar „Bund", which would repeat the
+ *    bar; in sentences and lists the source stays „Bund".
+ *  - `stepsFold`: the fold under the legend that explains the short heads.
+ */
+export const DATENLAGE_NAMES_DE = {
+  steps: {
+    verordnungen: 'Verordnungen',
+    archive: 'Archiv',
+    tgu: 'Änderungen',
+    eu: 'EU-Bezug',
+    frist: 'Frist',
+    statements: 'Stellungnahmen',
+    statementCount: 'Anzahl',
+    way: 'Weg',
+    texts: 'Texte',
+    kundmachung: 'Kundmachung',
+  },
+  stepHeads: {
+    verordnungen: `Verord${SHY}nungen`,
+    tgu: `Ände${SHY}rungen`,
+    statements: `Stellung${SHY}nahmen`,
+    kundmachung: `Kund${SHY}machung`,
+  },
+  bundRow: 'Parlament und RIS',
+  stepsFold: 'Was die Schritte heißen',
+} as const satisfies {
+  steps: Record<DatenlageStep, string>
+  stepHeads: Partial<Record<DatenlageStep, string>>
+  bundRow: string
+  stepsFold: string
+}
+
+const stepName = (key: DatenlageStep): Pick<DatenlageStepInfo, 'label' | 'head'> => {
+  const heads: Partial<Record<DatenlageStep, string>> = DATENLAGE_NAMES_DE.stepHeads
+  return { label: DATENLAGE_NAMES_DE.steps[key], head: heads[key] ?? DATENLAGE_NAMES_DE.steps[key] }
+}
 
 /** Every step, in procedure order. */
 export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'verordnungen',
     id: 'verordnungsentwuerfe',
-    label: coverageLabel('verordnungen'),
+    ...stepName('verordnungen'),
     question: 'Ob die Quelle neben Gesetzesentwürfen auch Verordnungsentwürfe zur Begutachtung veröffentlicht.',
     // §5 (Oberösterreich) and §6d (Kärnten, Tirol).
     target: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Registereintrag.',
@@ -196,7 +245,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'archive',
     id: 'abgeschlossene',
-    label: coverageLabel('archive'),
+    ...stepName('archive'),
     question: 'Ob ein Entwurf nach dem Ende seiner Begutachtung auffindbar bleibt.',
     // §1 (Wien) and §6c (Tirol).
     target: 'Entwürfe bleiben dauerhaft online, in einer Liste der abgeschlossenen Begutachtungen.',
@@ -204,7 +253,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'tgu',
     id: 'textgegenueberstellung',
-    label: coverageLabel('tgu'),
+    ...stepName('tgu'),
     question: 'Ob dem Entwurf eine Textgegenüberstellung beiliegt – geltende und vorgeschlagene Fassung nebeneinander.',
     // §3.
     target: 'Zu jedem ändernden Entwurf eine Textgegenüberstellung, zweispaltig nach der Vorlage des Bundes, als eigenes Dokument.',
@@ -212,13 +261,13 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'eu',
     id: 'eu-bezug',
-    label: 'EU-Bezug',
-    question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches; bei der EU: bis wann.',
+    ...stepName('eu'),
+    question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches.',
   },
   {
     key: 'frist',
     id: 'frist',
-    label: coverageLabel('frist'),
+    ...stepName('frist'),
     question: 'Beginn und Ende der Begutachtung, als Datum.',
     // §6a (Kärnten) and §6d.
     target: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
@@ -226,7 +275,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'statements',
     id: 'stellungnahmen',
-    label: coverageLabel('statements'),
+    ...stepName('statements'),
     question: 'Ob die eingelangten Stellungnahmen öffentlich sind.',
     // §6.
     target: 'Die Stellungnahmen von Organisationen vollständig – Namen von Privatpersonen nicht.',
@@ -234,7 +283,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'statementCount',
     id: 'zahl-der-stellungnahmen',
-    label: 'Zahl der Stellungnahmen',
+    ...stepName('statementCount'),
     question: 'Wie viele Stellungnahmen eingelangt sind.',
     // §6.
     target: 'Die Zahl der eingelangten Stellungnahmen.',
@@ -242,7 +291,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'way',
     id: 'weg',
-    label: coverageLabel('way'),
+    ...stepName('way'),
     question: 'Welche Regierungsvorlage und welcher Beschluss aus dem Entwurf wurden.',
     // §2 (Salzburg, Wien) and §6b (Kärnten).
     target: 'Der Registereintrag nennt die Regierungsvorlage, die aus dem Entwurf wurde.',
@@ -250,13 +299,13 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
   {
     key: 'texts',
     id: 'texte-im-vergleich',
-    label: coverageLabel('texts'),
+    ...stepName('texts'),
     question: 'Welche späteren Fassungen der Monitor mit dem Entwurf vergleichen kann.',
   },
   {
     key: 'kundmachung',
     id: 'kundmachung',
-    label: coverageLabel('kundmachung'),
+    ...stepName('kundmachung'),
     question: 'In welchem Gesetzblatt das Ergebnis kundgemacht wurde.',
     // §2 and §5.
     target: 'Der Registereintrag nennt nach der Kundmachung das Gesetzblatt.',
@@ -280,13 +329,16 @@ export interface DatenlageCell {
   reason?: string
 }
 
-export type DatenlageSourceKey = 'eu' | 'bund' | LandCode
+export type DatenlageSourceKey = 'bund' | LandCode
 
 export interface DatenlageSource {
   key: DatenlageSourceKey
-  /** The block's anchor under „Nach Quelle“: `/datenlage#tirol`. */
+  /** The anchor of the source's row in the overview, and its `?quelle=`: `/datenlage?quelle=tirol#tirol`. */
   id: string
+  /** The source's name in sentences and lists: „Bund", „Tirol". Its row may say more (`datenlageRowName`). */
   name: string
+  /** The bar it stands under. */
+  level: Level
   /** One sentence on what the monitor can follow of this source. */
   summary: string
   cells: Record<DatenlageStep, DatenlageCell>
@@ -494,19 +546,21 @@ function landSource(land: LandCode): DatenlageSource {
     key: land,
     id: LAND_SLUG[land],
     name: LAND_NAME[land],
+    level: 'land',
     summary: `${LAND_NAME[land]} ${coverage.summary}`,
     cells,
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Bund and EU                                                         */
+/* The Bund                                                            */
 /* ------------------------------------------------------------------ */
 
 const BUND: DatenlageSource = {
   key: 'bund',
   id: 'bund',
   name: 'Bund',
+  level: 'bund',
   summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem, Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
@@ -557,49 +611,8 @@ const BUND: DatenlageSource = {
   },
 }
 
-/** An EU cell nobody has surveyed for this table. */
-const EU_NOT_SURVEYED: DatenlageCell = { text: 'nicht erhoben', state: 'notSurveyed' }
-
-/**
- * A step of a draft that the EU's lawmaking walks in its own way
- * (16.11.2026): the cell points to `DATENLAGE_EU`, which says what is read.
- */
-const EU_OWN_OBJECT: DatenlageCell = {
-  text: 'eigenes Verfahren',
-  state: 'ownObject',
-  reason: `was der Monitor liest, steht unter „${EU_OBJECT_NAME_DE}“`,
-}
-
-const EU: DatenlageSource = {
-  key: 'eu',
-  id: 'eu',
-  name: 'EU',
-  // 16.11.2026: the sentence listed what the monitor reads of the EU's own procedure and had fallen behind twice in two days; that list is `DATENLAGE_EU`'s now, and this one says what the cells are about — the act a draft names.
-  summary: `Zu einem Entwurf liest der Monitor von der EU den Rechtsakt, den er umsetzt, mit Titel und Umsetzungsfrist aus EUR-Lex. Die Gesetzgebung der EU selbst geht nicht die Schritte eines Entwurfs; was der Monitor davon liest, steht unter „${EU_OBJECT_NAME_DE}“.`,
-  cells: {
-    // Draft acts of the Commission open for feedback: the portal's windows (`DATENLAGE_EU`).
-    verordnungen: EU_OWN_OBJECT,
-    archive: EU_OWN_OBJECT,
-    tgu: EU_NOT_SURVEYED,
-    // api-exploration §2d (Cellar); so-funktionierts #eu-recht.
-    eu: {
-      text: 'Umsetzungsfrist',
-      state: 'partial',
-      reason: 'bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist',
-    },
-    // The feedback windows, who gave feedback and the procedure between the institutions (steps 1–4 of the EU cycle).
-    frist: EU_OWN_OBJECT,
-    statements: EU_OWN_OBJECT,
-    statementCount: EU_OWN_OBJECT,
-    way: EU_OWN_OBJECT,
-    texts: EU_OWN_OBJECT,
-    // api-exploration §2d (title from the Cellar, ELI link to EUR-Lex).
-    kundmachung: { text: 'Rechtsakt mit Titel, in EUR-Lex', state: 'published' },
-  },
-}
-
 /** Every source in the page's order: the levels top down, then the Länder alphabetically. */
-export const DATENLAGE_SOURCES: readonly DatenlageSource[] = [EU, BUND, ...LAND_CODES.map(landSource)]
+export const DATENLAGE_SOURCES: readonly DatenlageSource[] = [BUND, ...LAND_CODES.map(landSource)]
 
 /** Each source's entry for one step, grouped by state in `DATENLAGE_STATE_ORDER`; empty groups left out. */
 export function datenlageByState<S extends DatenlageSource = DatenlageSource>(
@@ -621,7 +634,8 @@ export function datenlageByState<S extends DatenlageSource = DatenlageSource>(
 /* ------------------------------------------------------------------ */
 
 export interface DatenlageFigure {
-  source: DatenlageSourceKey | 'laender'
+  /** A source of the matrix, the Länder together, or the EU (no row of the matrix since 03.12.2026). */
+  source: DatenlageSourceKey | 'laender' | 'eu'
   step: DatenlageStep
   text: string
   /** What was counted. */
@@ -917,6 +931,8 @@ export function datenlageCountDateDe(r: DatenlageRecord = DATENLAGE_COUNT): stri
 export interface DatenlageObject {
   /** The block's anchor: `/datenlage#anliegen`. */
   id: string
+  /** An anchor the block answers to as well, for an old link (`ProseSection` `formerId`). */
+  formerId?: string
   name: string
   summary: string
   /** The object's own pages. */
@@ -1007,6 +1023,8 @@ export const DATENLAGE_ANLIEGEN: DatenlageObject = {
  */
 export const DATENLAGE_EU: DatenlageObject = {
   id: 'eu-gesetzgebung',
+  // The EU's block „Nach Quelle" stood at `#eu` until 03.12.2026; what it said is this block's now.
+  formerId: 'eu',
   name: EU_OBJECT_NAME_DE,
   summary: 'Ein Vorhaben der Kommission, ein Rechtsakt der EU und eine Europäische Bürgerinitiative sind keine Entwürfe und gehen keinen der Schritte oben. Der Monitor folgt ihnen auf eigenen Seiten.',
   link: { label: EU_PAGE_TITLE_DE, href: euPath() },
@@ -1048,6 +1066,12 @@ export const DATENLAGE_EU: DatenlageObject = {
       // umsetzungsplan-eu-zyklus.md, „Not in this plan".
       what: 'Der Vergleich eines Vorschlags mit dem beschlossenen Rechtsakt',
       why: 'Eine amtliche Textgegenüberstellung gibt es nicht; von EUR-Lex liest der Monitor Angaben zum Verfahren, keine Texte.',
+    },
+    {
+      // api-exploration §2d, „Several dates, unlabelled"; the EU's cell „Umsetzungsfrist"
+      // („teilweise") said it until 03.12.2026. The figure is under „Gemessen".
+      what: 'Die allgemeine Umsetzungsfrist einer Richtlinie, wenn EUR-Lex mehrere Daten nennt',
+      why: 'Bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist.',
     },
     {
       // `cellarUmsetzung.ts`, „A notified measure is the member state's claim".
@@ -1155,9 +1179,10 @@ export function datenlageBedarfDateDe(r = GENAUIGKEIT): string {
 /** The objects that walk rails of their own, in the page's order: the levels top down. */
 export const DATENLAGE_OBJECTS: readonly DatenlageObject[] = [DATENLAGE_EU, DATENLAGE_ANLIEGEN]
 
-/** The name a figure's source goes by on the page. */
+/** The name a figure's source goes by on the page: a row's source by its name, the Länder by their level, the EU as before. */
 export function datenlageFigureSourceName(source: DatenlageFigure['source']): string {
-  if (source === 'laender') return 'Länder'
+  if (source === 'laender') return LEVEL_LABEL_DE.land
+  if (source === 'eu') return 'EU'
   return DATENLAGE_SOURCES.find((s) => s.key === source)!.name
 }
 
@@ -1170,25 +1195,19 @@ export function datenlageStepLabel(step: DatenlageStep): string {
 /* ------------------------------------------------------------------ */
 
 /**
- * The marks of the overview (03.12.2026): the sources as columns, the steps
- * as rows, each cell a swatch of the charts' grammar (`app/utils/chart.ts`).
- * The text views alone made a reader read 110 cells to see where a step is
- * thin; marks show it at a glance, and the words stay one click away (the
- * opened row, the blocks „Nach Quelle").
+ * The marks of the overview (03.12.2026): each cell a swatch of the charts'
+ * grammar (`app/utils/chart.ts`). The text views alone made a reader read
+ * 110 cells to see where a step is thin; marks show it at a glance, and the
+ * words stay one click away (an opened source, an opened step).
  *
- * SIX CLASSES FOR SEVEN STATES. „liest der Monitor teilweise" draws as
- * „teilweise": a mark that is part there either way, and the opened row
- * names whose part. `ownObject` draws as nothing: the EU is no column,
- * because its lawmaking walks other steps (`DATENLAGE_STATE_META.ownObject`);
- * a test proves no column holds it. The page maps a class to a tone, never
- * a state, so the module decides what a mark means.
+ * SIX CLASSES FOR SIX STATES AND ONE: „liest der Monitor teilweise" draws
+ * as „teilweise", a mark that is part there either way, and the opened row
+ * names whose part. The page maps a class to a tone, never a state, so the
+ * module decides what a mark means.
  */
 export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'notRead' | 'notSurveyed'
 
-/** The states a column of the matrix can hold. */
-export type DatenlageMatrixState = Exclude<DatenlageState, 'ownObject'>
-
-export const DATENLAGE_MARK_OF: Record<DatenlageMatrixState, DatenlageMark> = {
+export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
   published: 'published',
   partial: 'partial',
   partlyRead: 'partial',
@@ -1208,9 +1227,8 @@ export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] =
   { key: 'notSurveyed', label: 'nicht erhoben' },
 ]
 
-/** A cell's mark. Throws on `ownObject`: such a cell belongs in no column, and a silent mark would hide that. */
+/** A cell's mark. */
 export function datenlageMark(state: DatenlageState): DatenlageMark {
-  if (state === 'ownObject') throw new Error('datenlageMark: `ownObject` has no mark; the EU is no column of the matrix')
   return DATENLAGE_MARK_OF[state]
 }
 
@@ -1221,49 +1239,47 @@ export function datenlageMark(state: DatenlageState): DatenlageMark {
  * page until then: a reader met the marks at the top and their words two
  * sections later. Each state draws its mark beside its sentence.
  *
- * `ownObject` („eigenes Verfahren") is left out: the EU is no column, so no
- * mark stands for it, and its sentence already stands under the sheet
- * (`datenlageOwnObjectNote`). The third group holds „nicht erhoben" alone.
- * What the law prescribes stood here as a fourth group until 29.11.2026
- * and is `/rechtslage` now.
+ * The third group holds „nicht erhoben" alone; the EU's „eigenes
+ * Verfahren" stood there from 16.11.2026 until its cells left the page
+ * (03.12.2026). What the law prescribes stood here as a fourth group until
+ * 29.11.2026 and is `/rechtslage` now.
  */
-export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonly DatenlageMatrixState[] }[] = [
+export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonly DatenlageState[] }[] = [
   { heading: 'Was die Quelle veröffentlicht', states: ['published', 'partial', 'inferred', 'notPublished'] },
   { heading: 'Was der Monitor liest', states: ['partlyRead', 'notRead'] },
-  // 16.11.2026, „Was nicht geprüft ist" until then: the EU's own procedure joined what nobody surveyed.
+  // 16.11.2026, „Was nicht geprüft ist" until then.
   { heading: 'Was diese Übersicht nicht sagt', states: ['notSurveyed'] },
 ]
 
-/** The matrix's words: its hidden caption, the hidden name of the step column, the label of a step's target, the label of the legend's fold. */
+/**
+ * The matrix's words: its hidden caption, the hidden name of the sources'
+ * column (the word the count tables' first column says), the label of a
+ * step's target, the label of the legend's fold. The words this matrix
+ * brought stand together in `DATENLAGE_NAMES_DE`.
+ */
 export const DATENLAGE_MATRIX_DE = {
   caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
-  stepColumn: 'Schritt',
+  sourceColumn: 'Quelle',
   target: 'Ziel für die Länder',
   meanings: 'Was die Angaben heißen',
 } as const
 
-/** The short name over a column, so ten columns fit a phone; the full name is the head's accessible name. */
-export const DATENLAGE_SOURCE_CODE: Record<Exclude<DatenlageSourceKey, 'eu'>, string> = {
-  bund: 'Bund',
-  bgld: 'Bgld',
-  ktn: 'Ktn',
-  noe: 'NÖ',
-  ooe: 'OÖ',
-  sbg: 'Sbg',
-  stmk: 'Stmk',
-  t: 'T',
-  vbg: 'Vbg',
-  w: 'W',
-}
+/**
+ * The matrix's rows (03.12.2026): the sources under their levels' bars,
+ * the Bund's one row under „Bund", the nine Länder under „Länder". Sources
+ * go down the page because they grow (more levels, more countries) and
+ * the steps stay near ten.
+ */
+export const DATENLAGE_LEVEL_GROUPS: readonly { level: Level; label: string; sources: readonly DatenlageSource[] }[] = LEVELS.map((level) => ({
+  level,
+  label: LEVEL_LABEL_DE[level],
+  sources: DATENLAGE_SOURCES.filter((source) => source.level === level),
+}))
 
-export interface DatenlageMatrixSource extends DatenlageSource {
-  code: string
+/** A source's name on its row: the Bund's says which two lists it is, since the bar above already says „Bund". */
+export function datenlageRowName(source: DatenlageSource): string {
+  return source.key === 'bund' ? DATENLAGE_NAMES_DE.bundRow : source.name
 }
-
-/** The matrix's columns: every source but the EU, in the page's order. */
-export const DATENLAGE_MATRIX_SOURCES: readonly DatenlageMatrixSource[] = DATENLAGE_SOURCES
-  .filter((source): source is DatenlageSource & { key: Exclude<DatenlageSourceKey, 'eu'> } => source.key !== 'eu')
-  .map((source) => ({ ...source, code: DATENLAGE_SOURCE_CODE[source.key] }))
 
 /**
  * What an opened row prints of a cell beside the source's name: nothing
@@ -1277,31 +1293,61 @@ export function datenlageCellText(cell: DatenlageCell): string | undefined {
 }
 
 /**
- * The sentence under the matrix that says why the EU is no column
- * (`DATENLAGE_STATE_META.ownObject`), cut around the block's name where the
- * sentence points to it, so the page can link the name without retyping
- * the sentence.
+ * The words after an entry's lead, by one rule for both things that open:
+ * the source's name in an opened step („Tirol: ja – nur Gesetze"), the
+ * state's label in an opened source („teilweise veröffentlicht: nur
+ * Gesetze – Verordnungsentwürfe ohne Frist"). The text after a colon, the
+ * reason after a dash, or after the colon where there is no text.
  */
-export function datenlageOwnObjectNote(): { before: string; name: string; after: string } {
-  const sentence = DATENLAGE_STATE_META.ownObject.meaning
-  const at = sentence.lastIndexOf(EU_OBJECT_NAME_DE)
-  return { before: sentence.slice(0, at), name: EU_OBJECT_NAME_DE, after: sentence.slice(at + EU_OBJECT_NAME_DE.length) }
+export function datenlageCellRest(cell: DatenlageCell): string {
+  const text = datenlageCellText(cell)
+  return `${text ? `: ${text}` : ''}${cell.reason ? `${text ? ' – ' : ': '}${cell.reason}` : ''}`
+}
+
+/** The sentence under the matrix: why the EU is no row, and where its block is. */
+const EU_NOTE_DE = `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`
+
+/**
+ * The sentence under the matrix, cut around the block's name where it
+ * points to it, so the page can link the name without retyping the
+ * sentence. It was the meaning of the state `ownObject` until 03.12.2026.
+ */
+export function datenlageEuNote(): { before: string; name: string; after: string } {
+  const at = EU_NOTE_DE.lastIndexOf(EU_OBJECT_NAME_DE)
+  return { before: EU_NOTE_DE.slice(0, at), name: EU_OBJECT_NAME_DE, after: EU_NOTE_DE.slice(at + EU_OBJECT_NAME_DE.length) }
 }
 
 /* ------------------------------------------------------------------ */
-/* The open row in the URL                                             */
+/* What stands open, in the URL                                        */
 /* ------------------------------------------------------------------ */
 
 /**
- * `?schritt=kundmachung`: the row of the matrix that stands open, one at a
- * time, so an opened row can be sent and the server renders it open. An
- * unknown value opens nothing. `?ansicht=`, the parameter of the two views
- * the matrix replaced, is simply ignored: `?ansicht=schritt#frist` lands
- * on the row `#frist`.
+ * `?quelle=tirol` opens a source's row, `?schritt=kundmachung` a step's
+ * column (03.12.2026; `?schritt=` opened a step's row before the matrix
+ * turned). One thing at a time, so an opened row or column can be sent and
+ * the server renders it open; given both, the source wins, as a link that
+ * names a source is the more specific. An unknown value opens nothing.
+ * `?ansicht=`, the parameter of the two views the matrix replaced, is
+ * simply ignored. Not `?quellen=`, the lists' choice of sources
+ * (`SOURCE_PARAM`).
  */
+export const DATENLAGE_SOURCE_PARAM = 'quelle'
 export const DATENLAGE_STEP_PARAM = 'schritt'
 
-export function parseDatenlageStep(value: unknown, steps: readonly DatenlageStepInfo[] = DATENLAGE_STEPS): string | null {
-  const v = Array.isArray(value) ? value[0] : value
+const firstOf = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value)
+
+export function parseDatenlageSource(value: unknown, sources: readonly Pick<DatenlageSource, 'id'>[] = DATENLAGE_SOURCES): string | null {
+  const v = firstOf(value)
+  return typeof v === 'string' && sources.some((s) => s.id === v) ? v : null
+}
+
+export function parseDatenlageStep(value: unknown, steps: readonly Pick<DatenlageStepInfo, 'id'>[] = DATENLAGE_STEPS): string | null {
+  const v = firstOf(value)
   return typeof v === 'string' && steps.some((s) => s.id === v) ? v : null
+}
+
+/** What stands open from a query: a source, a step, or nothing; never both. */
+export function datenlageOpenFromQuery(query: Record<string, unknown>): { source: string | null; step: string | null } {
+  const source = parseDatenlageSource(query[DATENLAGE_SOURCE_PARAM])
+  return { source, step: source ? null : parseDatenlageStep(query[DATENLAGE_STEP_PARAM]) }
 }

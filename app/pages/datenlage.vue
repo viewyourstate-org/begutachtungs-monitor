@@ -5,23 +5,30 @@
  * The facts are `shared/utils/datenlage.ts`; this page only lays them out.
  *
  * Two readers. Someone who wonders why a draft page shows a gap, and a Land
- * the maintainer sends the link to — `/datenlage#tirol` — so it sees its own
- * state, the other Länder's, and what would close a gap. So the page
- * describes and never grades: no totals, no order but the levels and the
- * alphabet, and every missing piece says in words whether the source does
- * not publish it or the monitor does not read it yet. Only the first is the
- * source's.
+ * the maintainer sends the link to — `/datenlage?quelle=tirol#tirol` — so it
+ * sees its own state, the other Länder's, and what would close a gap. So the
+ * page describes and never grades: no totals, no order but the levels and
+ * the alphabet, and every missing piece says in words whether the source
+ * does not publish it or the monitor does not read it yet. Only the first
+ * is the source's.
  *
  * THE OVERVIEW IS A MATRIX (03.12.2026, `DatenlageMatrix`): the Bund and
- * the nine Länder against the steps, a mark per cell, so where a step is
- * thin shows at a glance; a row opens in place to the cells' words
- * (`?schritt=`, server-rendered and linkable). The EU is no column, its
- * lawmaking walks other steps, which the line under the sheet says. What
- * the states mean is a fold under the matrix's legend, on the sheet
- * (`#angaben`, a section of its own until 03.12.2026). Then the two tables
- * of the count, then the words per source, always rendered, so a bare
- * `#tirol` lands on its block. The two views in `?ansicht=` it replaced
- * made a reader read the cells to see their pattern; an old `?ansicht=` is
+ * the nine Länder down the page under their levels' bars, the steps across
+ * under their phases, a mark per cell, so where a step is thin shows at a
+ * glance. Turned the same day, sources down and steps across, because
+ * sources grow and steps do not. Two things open in place, one at a time,
+ * from the address and rendered by the server: a source's row
+ * (`?quelle=tirol`) to its summary and its words per step, a step's column
+ * (`?schritt=frist`) to every source's words for it. The section „Nach
+ * Quelle" said the words per source a second time and went: opening a row
+ * is opening a source. A bare `#tirol` lands on the row, closed; the old
+ * section's `#nach-quelle` on the overview, the EU's old block `#eu` on
+ * „Gesetzgebung der EU" (`formerId`). The EU is no row, its lawmaking
+ * walks other steps, which the line under the sheet says. What the states
+ * mean and what the steps ask are two folds under the matrix's legend, on
+ * the sheet (`#angaben`, a section of its own until 03.12.2026;
+ * `#schritte`). The two views in `?ansicht=` the matrix replaced made a
+ * reader read the cells to see their pattern; an old `?ansicht=` is
  * ignored.
  *
  * TWO TABLES OF THE COUNT (03.12.2026) stand under the overview: what the
@@ -37,24 +44,20 @@ import {
   DATENLAGE_CHECKED_ON,
   DATENLAGE_EU,
   DATENLAGE_FIGURES,
-  DATENLAGE_MATRIX_SOURCES,
+  DATENLAGE_LEVEL_GROUPS,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
   DATENLAGE_PHASES,
-  DATENLAGE_SOURCES,
-  DATENLAGE_STATE_META,
-  DATENLAGE_STEP_PARAM,
   DATENLAGE_STEPS,
   datenlageFigureSourceName,
   datenlageBedarf,
   datenlageBedarfDateDe,
   datenlageCountDateDe,
   datenlageErschlossen,
-  datenlageOwnObjectNote,
+  datenlageEuNote,
+  datenlageOpenFromQuery,
   datenlageVerschwindet,
   datenlageStepLabel,
-  parseDatenlageStep,
-  type DatenlageCell,
   type DatenlageTable,
 } from '#shared/utils/datenlage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
@@ -70,21 +73,16 @@ usePageSeo({
 
 const route = useRoute()
 
-/** The matrix's open row, from `?schritt=`; an unknown value opens none. */
-const openStep = computed(() => parseDatenlageStep(route.query[DATENLAGE_STEP_PARAM], DATENLAGE_STEPS))
+/** What stands open in the matrix, from `?quelle=` or `?schritt=` (the source wins); an unknown value opens nothing. */
+const open = computed(() => datenlageOpenFromQuery(route.query))
 
-/** Why the EU is no column, its block's name a link. */
-const ownObjectNote = datenlageOwnObjectNote()
+/** Why the EU is no row, its block's name a link. */
+const euNote = datenlageEuNote()
 
 const bedarf = datenlageBedarf()
 
 /** The two tables of the count, in the page's order. */
 const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlageVerschwindet()]
-
-/** The cell's text in a source's block, unless it only repeats its state („nicht erhoben"). */
-function cellText(cell: DatenlageCell): string | undefined {
-  return cell.text === DATENLAGE_STATE_META[cell.state].label ? undefined : cell.text
-}
 </script>
 
 <template>
@@ -108,18 +106,21 @@ function cellText(cell: DatenlageCell): string | undefined {
     </p>
 
     <!-- The overview (03.12.2026): the matrix on a white sheet, and under
-         it why the EU is no column and whose summary the cells are. -->
-    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" first>
+         it why the EU is no row and whose summary the cells are. The
+         section „Nach Quelle" it absorbed stood at `#nach-quelle`; an old
+         link lands here. -->
+    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" former-id="nach-quelle" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
-          :sources="DATENLAGE_MATRIX_SOURCES"
+          :groups="DATENLAGE_LEVEL_GROUPS"
           :steps="DATENLAGE_STEPS"
           :phases="DATENLAGE_PHASES"
-          :open="openStep"
+          :open-source="open.source"
+          :open-step="open.step"
         />
       </TableFrame>
       <p class="text-sm text-ink-secondary">
-        {{ ownObjectNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU.id}` }" class="link-muted">{{ ownObjectNote.name }}</NuxtLink>{{ ownObjectNote.after }}
+        {{ euNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU.id}` }" class="link-muted">{{ euNote.name }}</NuxtLink>{{ euNote.after }}
       </p>
       <!-- What a source publishes is the monitor's summary (30.11.2026), so
            the line says whose it is, of which day, and where to report an
@@ -140,46 +141,13 @@ function cellText(cell: DatenlageCell): string | undefined {
       <SectionCredits :sources="[]" :marked="false" own="Zählung" :as-of="datenlageCountDateDe()" />
     </ProseSection>
 
-    <!-- By source: one block per source, the EU's included, the per-Land dl
-         of the former /so-funktionierts#laender with a state line under
-         each cell. Always rendered, so `/datenlage#tirol` lands here. -->
-    <ProseSection id="nach-quelle" heading="Nach Quelle">
-      <div class="mt-6 space-y-10">
-        <section
-          v-for="source in DATENLAGE_SOURCES"
-          :id="source.id"
-          :key="source.key"
-          :aria-labelledby="`${source.id}-heading`"
-          class="scroll-mt-6"
-        >
-          <h3 :id="`${source.id}-heading`" class="text-lg font-semibold text-ink">{{ source.name }}</h3>
-          <p class="mt-1 text-sm leading-relaxed text-ink-secondary">{{ source.summary }}</p>
-          <dl class="mt-3 divide-y divide-hairline border-y border-hairline text-sm">
-            <div
-              v-for="step in DATENLAGE_STEPS"
-              :key="step.key"
-              class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4"
-            >
-              <dt class="text-ink-secondary">{{ step.label }}</dt>
-              <dd class="mt-0.5 sm:mt-0">
-                <span v-if="cellText(source.cells[step.key])" class="block text-ink">{{ cellText(source.cells[step.key]) }}</span>
-                <span class="block text-ink-secondary">
-                  <span class="font-medium">{{ DATENLAGE_STATE_META[source.cells[step.key].state].label }}</span><template v-if="source.cells[step.key].reason">: {{ source.cells[step.key].reason }}</template>
-                </span>
-              </dd>
-            </div>
-          </dl>
-        </section>
-      </div>
-    </ProseSection>
-
     <!-- The objects that are no drafts — the EU's lawmaking (16.11.2026)
          and the Anliegen an das Parlament (15.11.2026): no cells, but what
          is covered, from which source, and each gap with its reason, in the
          sources' grammar. Their figures stand here and not under
          „Gemessen": that list is keyed by the draft's steps, which these
          objects do not walk. -->
-    <ProseSection v-for="object in DATENLAGE_OBJECTS" :id="object.id" :key="object.id" :heading="object.name">
+    <ProseSection v-for="object in DATENLAGE_OBJECTS" :id="object.id" :key="object.id" :heading="object.name" :former-id="object.formerId">
       <p>{{ object.summary }}</p>
       <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
         <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">

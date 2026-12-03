@@ -1094,7 +1094,7 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(landCoverageNote([])).toBeNull()
     const parts = landCoverageNote(['sbg', 't', 'ktn', 'noe'], 27)!
     expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
-    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/datenlage#tirol', '/datenlage#kaernten', '/datenlage#niederoesterreich'])
+    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/datenlage?quelle=tirol#tirol', '/datenlage?quelle=kaernten#kaernten', '/datenlage?quelle=niederoesterreich#niederoesterreich'])
     expect(landCoverageNote(['ktn'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Kärnten.')
   })
   it('judges each homepage list by what it shows (14.11.2026)', () => {

@@ -44,6 +44,7 @@
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
 import { gapDe } from '#shared/utils/gaps'
+import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
 import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
@@ -150,7 +151,8 @@ export const EU_WEG_IDS = ['eu-richtlinie', 'eu-verordnung', 'eu-kommission', 'e
 
 export type EuWegId = (typeof EU_WEG_IDS)[number]
 
-export type WegLevel = 'bund' | 'land'
+/** The level a row belongs to: the site's levels (`shared/utils/levels.ts`, 03.12.2026), under this page's old name. */
+export type WegLevel = Level
 
 export interface Weg {
   id: WegId
@@ -191,10 +193,8 @@ const anliegenListHref = (kind: AnliegenKind): string => `${ANLIEGEN_PATH}?art=$
  * 16.11.2026: none open of either), and a row's link should show the kind. */
 const anliegenListAllHref = (kind: AnliegenKind): string => `${anliegenListHref(kind)}&alle=1`
 
-export const WEG_LEVEL_LABEL: Record<WegLevel, string> = {
-  bund: 'Bund',
-  land: 'Länder',
-}
+/** A group's bar: the site's level names (`LEVEL_LABEL_DE`, 03.12.2026), so `/datenlage`'s bars read the same words. */
+export const WEG_LEVEL_LABEL: Record<WegLevel, string> = LEVEL_LABEL_DE
 
 /**
  * What a group's bar adds to its name. Nothing since 16.11.2026: the

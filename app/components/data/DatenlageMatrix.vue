@@ -1,54 +1,91 @@
 <script setup lang="ts">
 /**
- * The overview of `/datenlage` (03.12.2026): the sources as columns, the
- * steps as rows under their phases' bars, each cell a swatch of the charts'
- * grammar (`StackSwatch`, `app/utils/chart.ts`). The page passes sources,
- * steps and phases; which mark a state draws is the module's
- * (`DATENLAGE_MARK_OF`), which tone a mark takes is this component's
- * (`MARK_TONE`), so no page draws a mark of its own.
+ * The overview of `/datenlage` (03.12.2026): the sources as rows under
+ * their levels' bars, the steps as columns under their phases, each cell a
+ * swatch of the charts' grammar (`StackSwatch`, `app/utils/chart.ts`). The
+ * page passes the level groups, steps and phases; which mark a state draws
+ * is the module's (`DATENLAGE_MARK_OF`), which tone a mark takes is this
+ * component's (`MARK_TONE`), so no page draws a mark of its own.
  *
- * A ROW OPENS IN PLACE to the words of its cells, grouped by state, each
- * state under its mark, and the step's target. Its label is a link to
- * `?schritt=<id>` (`replace`, and a change of the query alone never
- * scrolls, `app/router.options.ts`): it works without JavaScript, the
- * server renders the row open, and the address can be sent. One row at a
- * time; the open row's line closes it.
- * It opens in place, so it answers with the hover ground, not an
- * underline, in ink, not blue, with the chevron of `Disclosure`.
- * The whole line is the link's target, by a stretched `::after` (one link,
- * no script). Its anchor changes with the width, because a positioned
- * `table-row` is not reliable in every browser and its overlay would cover
- * the sheet: below 40rem the line is a grid `<tr>` and holds it; from 40rem
- * the `<th>` holds it and it reaches the sheet's right edge
- * (`right: calc(100% - 100cqw)`); a browser without container units drops
- * that rule and keeps the label alone, as before.
+ * TURNED THE SAME DAY. The first matrix had the sources as columns under
+ * short codes and the steps as rows. Sources grow without bound (more
+ * levels, more countries), steps stay near ten, so the sources go down the
+ * page and the steps across, as `WegMatrix` has ways down and stations
+ * across. The section „Nach Quelle" dissolved into it: opening a row IS
+ * opening a source. The EU is no row (its lawmaking walks other steps; the
+ * sentence under the sheet says so).
  *
- * ONE TABLE AT EVERY WIDTH, restyled by the sheet's width (`@container`,
- * as `WegMatrix`): a table from 40rem (13.5rem for the steps, ten columns
- * of at least 2.6rem for the swatches); below it each step is a block, its
- * label on a line of its own and the ten swatches under it in ten equal
- * columns, under the codes in a strip that sticks to the window. One
- * markup and not two renderings because every step's anchor
- * (`#kundmachung`) must exist once and work at every width. Below 40rem a
- * swatch's hidden text names its source too, since a block has no column
- * head a screen reader could fall back on. Below 20rem (a phone of 320 to
- * about 350 px; at 360 px the sheet is 326 px) the codes are set in 11 px
- * and the swatches narrow (`StackSwatch` `cell`), so a code never wraps
- * and two neighbouring outlines stay apart. The container variants are
- * written out in every class, so Tailwind finds them.
+ * TWO THINGS OPEN, ONE AT A TIME, both links that work without JavaScript,
+ * render open on the server and can be sent (`replace`, and a change of the
+ * query alone never scrolls, `app/router.options.ts`):
+ *  - a SOURCE's row, `?quelle=<id>`: in place under the row, its summary
+ *    and its ten steps under the phases, each with its mark and words. The
+ *    whole line is the link's target, by a stretched `::after` (one link,
+ *    no script). Its anchor changes with the width, because a positioned
+ *    `table-row` is not reliable in every browser and its overlay would
+ *    cover the sheet: below 40rem the line is a grid `<tr>` and holds it;
+ *    from 40rem the `<th>` holds it and it reaches the sheet's right edge
+ *    (`right: calc(100% - 100cqw)`); a browser without container units
+ *    drops that rule and keeps the name alone.
+ *  - a STEP's column, `?schritt=<id>`: its head is the link. The column
+ *    stands on a ground band, head and cells, and a panel under the head,
+ *    above the first bar, says every source's words for the step, grouped
+ *    by state, and the step's target.
+ * Both answer with the hover ground, not an underline, in ink, not blue,
+ * with the chevron of `Disclosure` where there is room for one. No detail
+ * text is part of a link.
+ *
+ * ONE TABLE AT EVERY WIDTH, restyled by the sheet's width (`@container`, as
+ * `WegMatrix`): a table from 40rem (10.25rem for the sources, ten equal
+ * columns, a sticky head of the phases over the step names, a hairline
+ * between the phases). Below it each source is a block, its name on a line
+ * of its own and its ten swatches under it in three clusters, under a strip
+ * that sticks to the window with the phase names over their clusters. No
+ * step names and no step links there: ten targets of 29 to 36 px would
+ * break the 44 px for touch. The phone's way to a step is the second fold
+ * under the legend, „Was die Schritte heißen", which also explains the
+ * short heads; an opened step's panel stands at the top of the body and
+ * its swatch in every strip on the band. One markup and not two renderings
+ * because every anchor must exist once and work at every width: a source's
+ * row keeps its id (`#tirol`), a step's head its own (`#kundmachung`; below
+ * 40rem the head row is laid flat and invisible, so the anchor still lands
+ * at the strip). Below 40rem a swatch's hidden text names its step, since a
+ * block has no column head a screen reader could fall back on. Below 20rem
+ * (a phone of 320 to about 350 px) the swatches narrow (`StackSwatch`
+ * `cell`), so two neighbours stay apart. The container variants are written
+ * out in every class, so Tailwind finds them.
  *
  * Copy is `shared/utils/datenlage.ts`'s.
  */
-import { DATENLAGE_STEP_PARAM, DATENLAGE_MARKS, DATENLAGE_MATRIX_DE, DATENLAGE_STATE_GROUPS, DATENLAGE_STATE_META, datenlageByState, datenlageCellText, datenlageMark, type DatenlageMark, type DatenlageMatrixSource, type DatenlageStep, type DatenlageStepInfo } from '#shared/utils/datenlage'
+import {
+  DATENLAGE_MARKS,
+  DATENLAGE_MATRIX_DE,
+  DATENLAGE_NAMES_DE,
+  DATENLAGE_SOURCE_PARAM,
+  DATENLAGE_STATE_GROUPS,
+  DATENLAGE_STATE_META,
+  DATENLAGE_STEP_PARAM,
+  datenlageByState,
+  datenlageCellRest,
+  datenlageMark,
+  datenlageRowName,
+  type DatenlageMark,
+  type DatenlageSource,
+  type DatenlageStep,
+  type DatenlageStepInfo,
+} from '#shared/utils/datenlage'
+import type { Level } from '#shared/utils/levels'
 import type { StackTone } from '~/utils/chart'
-import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL } from '~/utils/table'
+import { TABLE, TABLE_HEAD } from '~/utils/table'
 
 const props = defineProps<{
-  sources: readonly DatenlageMatrixSource[]
+  groups: readonly { level: Level; label: string; sources: readonly DatenlageSource[] }[]
   steps: readonly DatenlageStepInfo[]
   phases: readonly { id: string; label: string; steps: readonly DatenlageStep[] }[]
+  /** The source id `?quelle=` names, or null. */
+  openSource: string | null
   /** The step id `?schritt=` names, or null. */
-  open: string | null
+  openStep: string | null
 }>()
 
 /* The six marks in the charts' tones: full, part, inferred (the one
@@ -62,18 +99,55 @@ const MARK_TONE: Record<DatenlageMark, StackTone> = {
   notRead: 'hollow',
   notSurveyed: 'dotted',
 }
+const toneOf = (state: DatenlageSource['cells'][DatenlageStep]['state']) => MARK_TONE[datenlageMark(state)]
 
 const route = useRoute()
 const stepsByKey = computed(() => new Map(props.steps.map((s) => [s.key, s])))
 const stepOf = (key: DatenlageStep) => stepsByKey.value.get(key)!
+/** The columns in the phases' order, and where a phase begins among them. */
+const columns = computed(() => props.phases.flatMap((p) => p.steps.map(stepOf)))
+const phaseStarts = computed(() => {
+  const starts = new Set<number>()
+  let at = 0
+  for (const phase of props.phases) {
+    if (at > 0) starts.add(at)
+    at += phase.steps.length
+  }
+  return starts
+})
+const span = computed(() => columns.value.length + 1)
 
-/** The address that opens a row, or closes it when it is the open one; the hash goes, so nothing scrolls. */
-function toggleTo(id: string) {
-  const { [DATENLAGE_STEP_PARAM]: _old, ...rest } = route.query
-  return { query: props.open === id ? rest : { ...rest, [DATENLAGE_STEP_PARAM]: id } }
+/** The query without what opens something: one thing at a time, and the hash goes, so nothing scrolls. */
+function restOfQuery() {
+  const { [DATENLAGE_SOURCE_PARAM]: _source, [DATENLAGE_STEP_PARAM]: _step, ...rest } = route.query
+  return rest
 }
+/** The address that opens a source or a step, or closes it when it is the open one. */
+function toggleTo(param: string, id: string, isOpen: boolean) {
+  const rest = restOfQuery()
+  return { query: isOpen ? rest : { ...rest, [param]: id } }
+}
+/** The fold's link to a step: opens it and brings its column into view. */
+const stepLink = (id: string) => ({ query: { ...restOfQuery(), [DATENLAGE_STEP_PARAM]: id }, hash: `#${id}` })
 
 const detailId = (id: string) => `${id}-angaben`
+
+/* Below 40rem, a strip of ten columns in three clusters, the gap between
+ * clusters a column of its own; the first cell of the second and the third
+ * cluster is placed after its gap, the rest follow. The phase names in the
+ * strip span their clusters the same way. */
+const STRIP = 'grid grid-cols-[repeat(4,minmax(0,1fr))_0.5rem_repeat(3,minmax(0,1fr))_0.5rem_repeat(3,minmax(0,1fr))]'
+const STRIP_CELL: Record<number, string> = { 4: 'col-start-6', 7: 'col-start-10' }
+const STRIP_PHASE = ['col-span-4', 'col-start-6 col-span-3', 'col-start-10 col-span-3']
+/* From 40rem, a hairline before the first column of a phase. */
+const PHASE_EDGE = '@[40rem]:border-l @[40rem]:border-hairline'
+const edgeAt = (i: number) => phaseStarts.value.has(i) && PHASE_EDGE
+
+/* The opened step's column: one step stronger than the hover ground, so a
+ * hovered row still shows across it; in the sticky head laid on the white,
+ * so no row shows through. Grey, no hue. */
+const BAND = 'bg-[color-mix(in_srgb,var(--color-ink)_8%,transparent)]'
+const BAND_HEAD = 'bg-[color-mix(in_srgb,var(--color-ink)_8%,var(--color-surface))]'
 
 /* The link's hit area over its whole line (below 40rem the <tr>, from
  * 40rem the <th> plus the sheet's width), and its focus ring there, inside
@@ -84,17 +158,20 @@ const STRETCH = [
   'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
 ].join(' ')
 
-/* The scroll margin of a row and a bar: the sticky head's height and air. */
+/* A bar of the sheet, the levels' and before them the phases'. */
+const BAR = 'block border-b border-hairline bg-page px-4 py-1.5 text-left text-[0.8125rem] font-semibold text-ink @[40rem]:table-cell'
+
+/* The scroll margin of a row and a head: the sticky head's height and air. */
 const SCROLL = 'scroll-mt-16'
 </script>
 
 <template>
   <div class="@container">
-    <!-- The legend: the six marks, in the order of the table above, and
-         under them what each state means, folded (03.12.2026; a section of
-         its own further down the page until then). Open, it is help text,
-         so it stands behind the help rule (`TermNote`). `#angaben` was the
-         section's anchor; an old link lands on the fold, closed. -->
+    <!-- The legend: the six marks, and under them two folds, what each
+         state means and what each step asks. Open, they are help text, so
+         they stand behind the help rule (`TermNote`). `#angaben` was a
+         section's anchor until 03.12.2026; an old link lands on the fold,
+         closed. -->
     <div class="border-b border-hairline px-4 pt-3 pb-0.5">
       <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
         <li v-for="mark in DATENLAGE_MARKS" :key="mark.key" class="flex items-start gap-1.5">
@@ -114,7 +191,7 @@ const SCROLL = 'scroll-mt-16'
               <dl class="mt-1 space-y-2">
                 <div v-for="state in group.states" :key="state" class="grid grid-cols-[1.5rem_1fr] gap-x-1.5">
                   <dt class="col-span-2 flex gap-1.5 font-medium text-ink">
-                    <StackSwatch :tone="MARK_TONE[datenlageMark(state)]" />
+                    <StackSwatch :tone="toneOf(state)" />
                     <span>{{ DATENLAGE_STATE_META[state].label }}</span>
                   </dt>
                   <dd class="col-start-2 text-ink-secondary">{{ DATENLAGE_STATE_META[state].meaning }}</dd>
@@ -124,94 +201,201 @@ const SCROLL = 'scroll-mt-16'
           </div>
         </div>
       </Disclosure>
+      <!-- What each step asks (03.12.2026): the short heads in full, and on
+           a phone, where the strip has no step links, the way to a step.
+           Each name opens its step and brings its column into view. -->
+      <Disclosure id="schritte" tone="secondary" :class="SCROLL">
+        <template #summary>{{ DATENLAGE_NAMES_DE.stepsFold }}</template>
+        <div class="mt-1 mb-3 grid gap-x-6 gap-y-4 border-l-4 border-baseline pl-4 text-sm @[40rem]:grid-cols-3">
+          <section v-for="phase in phases" :key="phase.id" :aria-label="phase.label">
+            <h3 class="font-semibold text-ink">{{ phase.label }}</h3>
+            <ul class="mt-0.5 list-none space-y-1 pl-0">
+              <li v-for="key in phase.steps" :key="key">
+                <NuxtLink
+                  :to="stepLink(stepOf(key).id)"
+                  replace
+                  class="-mx-2 flex min-h-target items-center rounded px-2 font-medium text-ink hover:bg-hover"
+                >
+                  {{ stepOf(key).label }}
+                </NuxtLink>
+                <p class="text-ink-secondary">{{ stepOf(key).question }}</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </Disclosure>
     </div>
 
     <table :class="[TABLE, 'block @[40rem]:table @[40rem]:table-fixed']">
       <caption class="sr-only">
         {{ DATENLAGE_MATRIX_DE.caption }}
       </caption>
-      <thead :class="[TABLE_HEAD, 'block @[40rem]:table-header-group']">
-        <tr class="grid grid-cols-10 @[40rem]:table-row">
-          <th scope="col" :class="[TABLE_HEAD_CELL, 'hidden @[40rem]:table-cell @[40rem]:w-[13.5rem]']">
-            <span class="sr-only">{{ DATENLAGE_MATRIX_DE.stepColumn }}</span>
-          </th>
-          <th
-            v-for="source in sources"
-            :key="source.key"
-            scope="col"
-            :class="[TABLE_HEAD_CELL, 'block px-0 py-1.5 text-center text-xs font-medium whitespace-nowrap text-ink @max-[20rem]:text-[0.6875rem] @[40rem]:table-cell @[40rem]:py-2 @[40rem]:text-[0.8125rem]']"
-          >
-            <span aria-hidden="true">{{ source.code }}</span><span class="sr-only">{{ source.name }}</span>
-          </th>
-        </tr>
-      </thead>
+      <colgroup class="hidden @[40rem]:table-column-group">
+        <col class="w-[10.25rem]">
+      </colgroup>
+      <colgroup v-for="phase in phases" :key="phase.id" :span="phase.steps.length" class="hidden @[40rem]:table-column-group" />
 
-      <tbody v-for="(phase, pi) in phases" :key="phase.id" class="block @[40rem]:table-row-group">
-        <tr class="block @[40rem]:table-row">
+      <thead :class="[TABLE_HEAD, 'block @[40rem]:table-header-group']">
+        <!-- The phases over their steps; below 40rem over their clusters of
+             swatches, the strip's hairline drawn by the row, so it runs
+             through the gaps between the clusters. -->
+        <tr :class="[STRIP, 'shadow-[inset_0_-1px_0_var(--color-hairline)] @[40rem]:table-row @[40rem]:shadow-none']">
+          <th rowspan="2" scope="col" class="hidden border-b border-hairline bg-surface @[40rem]:table-cell">
+            <span class="sr-only">{{ DATENLAGE_MATRIX_DE.sourceColumn }}</span>
+          </th>
           <th
+            v-for="(phase, pi) in phases"
             :id="phase.id"
-            :colspan="sources.length + 1"
-            scope="rowgroup"
-            :class="[SCROLL, pi > 0 && 'border-t border-hairline', 'block border-b border-hairline bg-page px-4 py-1.5 text-left text-[0.8125rem] font-semibold text-ink @[40rem]:table-cell']"
+            :key="phase.id"
+            :colspan="phase.steps.length"
+            scope="colgroup"
+            :class="[
+              SCROLL,
+              STRIP_PHASE[pi],
+              pi > 0 && PHASE_EDGE,
+              'flex items-end justify-center px-0.5 pt-2 pb-1.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink @[40rem]:table-cell @[40rem]:px-1 @[40rem]:pt-2 @[40rem]:pb-0.5 @[40rem]:align-bottom @[40rem]:text-xs',
+            ]"
           >
             {{ phase.label }}
           </th>
         </tr>
-        <template v-for="(key, si) in phase.steps" :key="key">
+        <!-- The step names, each the link that opens its column. Below 40rem
+             laid flat and invisible (out of the tab order and the
+             accessibility tree), so `#frist` still lands at the strip. -->
+        <tr :class="[STRIP, 'invisible h-0 overflow-hidden @[40rem]:visible @[40rem]:table-row @[40rem]:h-auto']">
+          <th
+            v-for="(step, i) in columns"
+            :id="step.id"
+            :key="step.key"
+            scope="col"
+            :class="[
+              SCROLL,
+              STRIP_CELL[i],
+              edgeAt(i),
+              openStep === step.id ? BAND_HEAD : 'bg-surface',
+              'block border-b border-hairline p-0 align-bottom font-medium @[40rem]:table-cell',
+            ]"
+          >
+            <NuxtLink
+              :to="toggleTo(DATENLAGE_STEP_PARAM, step.id, openStep === step.id)"
+              replace
+              :aria-expanded="openStep === step.id ? 'true' : 'false'"
+              :aria-controls="detailId(step.id)"
+              class="focus-ring-off flex min-h-target w-full items-end justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            >
+              {{ step.head }}
+            </NuxtLink>
+          </th>
+        </tr>
+      </thead>
+
+      <!-- An opened step: its panel under the head, above the first bar. -->
+      <tbody class="block @[40rem]:table-row-group">
+        <tr v-for="step in columns" :id="detailId(step.id)" :key="step.key" :hidden="openStep !== step.id" class="block @[40rem]:table-row">
+          <td :colspan="span" class="block border-b border-hairline px-4 pt-2 pb-4 text-sm leading-relaxed text-ink-secondary @[40rem]:table-cell @[40rem]:pt-3">
+            <template v-if="openStep === step.id">
+              <!-- Below 40rem the strip has no step head: the step's name
+                   stands here, and closes it as the head does. -->
+              <NuxtLink
+                :to="toggleTo(DATENLAGE_STEP_PARAM, step.id, true)"
+                replace
+                aria-expanded="true"
+                :aria-controls="detailId(step.id)"
+                class="-mx-2 mb-1 flex min-h-target w-fit items-center gap-2 rounded px-2 font-semibold text-ink hover:bg-hover @[40rem]:hidden"
+              >
+                <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 rotate-180 text-ink-muted" aria-hidden="true" />
+                <span>{{ step.label }}</span>
+              </NuxtLink>
+              <p>{{ step.question }}</p>
+              <dl class="mt-3 space-y-3">
+                <div v-for="group in datenlageByState(step.key, groups.flatMap((g) => g.sources))" :key="group.state">
+                  <dt class="flex items-start gap-1.5 font-medium text-ink">
+                    <StackSwatch :tone="toneOf(group.state)" />
+                    <span>{{ DATENLAGE_STATE_META[group.state].label }}</span>
+                  </dt>
+                  <dd>
+                    <ul class="mt-1 list-none space-y-1 pl-0">
+                      <li v-for="entry in group.entries" :key="entry.source.key">
+                        <span class="text-ink">{{ entry.source.name }}</span>{{ datenlageCellRest(entry.cell) }}
+                      </li>
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+              <p v-if="step.target" class="mt-3">
+                <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
+              </p>
+            </template>
+          </td>
+        </tr>
+      </tbody>
+
+      <tbody v-for="(group, gi) in groups" :key="group.level" class="block @[40rem]:table-row-group">
+        <tr class="block @[40rem]:table-row">
+          <th :colspan="span" scope="rowgroup" :class="[BAR, gi > 0 && 'border-t border-hairline']">
+            {{ group.label }}
+          </th>
+        </tr>
+        <template v-for="(source, si) in group.sources" :key="source.key">
           <tr
-            :id="stepOf(key).id"
-            :class="[SCROLL, 'relative grid grid-cols-10 hover:bg-hover @[40rem]:static @[40rem]:table-row']"
+            :id="source.id"
+            :class="[SCROLL, STRIP, 'relative hover:bg-hover @[40rem]:static @[40rem]:table-row']"
           >
             <th
               scope="row"
               :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[40rem]:relative @[40rem]:table-cell']"
             >
               <NuxtLink
-                :to="toggleTo(stepOf(key).id)"
+                :to="toggleTo(DATENLAGE_SOURCE_PARAM, source.id, openSource === source.id)"
                 replace
-                :aria-expanded="open === stepOf(key).id ? 'true' : 'false'"
-                :aria-controls="detailId(stepOf(key).id)"
-                :class="['flex min-h-target w-full items-center gap-2 px-4 py-2 text-sm leading-snug font-medium text-ink', STRETCH]"
+                :aria-expanded="openSource === source.id ? 'true' : 'false'"
+                :aria-controls="detailId(source.id)"
+                :class="['flex min-h-target w-full items-center gap-2 py-2 pr-2 pl-4 text-sm leading-snug font-medium text-ink', STRETCH]"
               >
                 <UIcon
                   name="i-lucide-chevron-down"
                   class="size-4 shrink-0 text-ink-muted transition-transform"
-                  :class="open === stepOf(key).id && 'rotate-180'"
+                  :class="openSource === source.id && 'rotate-180'"
                   aria-hidden="true"
                 />
-                <span>{{ stepOf(key).label }}</span>
+                <span>{{ datenlageRowName(source) }}</span>
               </NuxtLink>
             </th>
             <td
-              v-for="source in sources"
-              :key="source.key"
-              :class="[si > 0 && '@[40rem]:border-t @[40rem]:border-hairline', 'flex h-8 items-center justify-center p-0 @[40rem]:table-cell @[40rem]:h-10 @[40rem]:text-center @[40rem]:align-middle']"
+              v-for="(step, i) in columns"
+              :key="step.key"
+              :class="[
+                STRIP_CELL[i],
+                edgeAt(i),
+                si > 0 && '@[40rem]:border-t @[40rem]:border-hairline',
+                openStep === step.id && BAND,
+                'flex h-8 items-center justify-center p-0 @[40rem]:table-cell @[40rem]:h-10 @[40rem]:text-center @[40rem]:align-middle',
+              ]"
             >
-              <StackSwatch :tone="MARK_TONE[datenlageMark(source.cells[key].state)]" size="cell" />
-              <span class="sr-only"><span class="@[40rem]:hidden">{{ source.name }}: </span>{{ DATENLAGE_STATE_META[source.cells[key].state].label }}<template v-if="source.cells[key].reason">: {{ source.cells[key].reason }}</template></span>
+              <StackSwatch :tone="toneOf(source.cells[step.key].state)" size="cell" />
+              <span class="sr-only"><span class="@[40rem]:hidden">{{ step.label }}: </span>{{ DATENLAGE_STATE_META[source.cells[step.key].state].label }}<template v-if="source.cells[step.key].reason">: {{ source.cells[step.key].reason }}</template></span>
             </td>
           </tr>
-          <tr :id="detailId(stepOf(key).id)" :hidden="open !== stepOf(key).id" class="block @[40rem]:table-row">
-            <td :colspan="sources.length + 1" class="block px-4 pt-1 pb-4 text-sm leading-relaxed text-ink-secondary @[40rem]:table-cell">
-              <p>{{ stepOf(key).question }}</p>
-              <dl class="mt-3 space-y-3">
-                <div v-for="group in datenlageByState(key, sources)" :key="group.state">
-                  <dt class="flex items-start gap-1.5 font-medium text-ink">
-                    <StackSwatch :tone="MARK_TONE[datenlageMark(group.state)]" />
-                    <span>{{ DATENLAGE_STATE_META[group.state].label }}</span>
-                  </dt>
-                  <dd>
-                    <ul class="mt-1 list-none space-y-1 pl-0">
-                      <li v-for="entry in group.entries" :key="entry.source.key">
-                        <span class="text-ink">{{ entry.source.name }}</span><template v-if="datenlageCellText(entry.cell)">: {{ datenlageCellText(entry.cell) }}</template><template v-if="entry.cell.reason">{{ datenlageCellText(entry.cell) ? ' – ' : ': ' }}{{ entry.cell.reason }}</template>
-                      </li>
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-              <p v-if="stepOf(key).target" class="mt-3">
-                <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ stepOf(key).target }}
-              </p>
+          <!-- An opened source: its summary, then its steps under the
+               phases, each with its mark and words; from 40rem in two
+               columns, the words starting where the swatches do. -->
+          <tr :id="detailId(source.id)" :hidden="openSource !== source.id" class="block @[40rem]:table-row">
+            <td :colspan="span" class="block px-4 pt-1 pb-4 text-sm leading-relaxed text-ink-secondary @[40rem]:table-cell">
+              <template v-if="openSource === source.id">
+                <p>{{ source.summary }}</p>
+                <section v-for="phase in phases" :key="phase.id" :aria-label="phase.label" class="mt-3">
+                  <h3 class="text-[0.8125rem] font-semibold text-ink">{{ phase.label }}</h3>
+                  <dl class="mt-1 space-y-2 @[40rem]:space-y-1">
+                    <div v-for="key in phase.steps" :key="key" class="@[40rem]:grid @[40rem]:grid-cols-[9.25rem_1fr]">
+                      <dt class="text-ink">{{ stepOf(key).label }}</dt>
+                      <dd class="flex gap-1.5">
+                        <StackSwatch :tone="toneOf(source.cells[key].state)" />
+                        <span><span class="font-medium text-ink">{{ DATENLAGE_STATE_META[source.cells[key].state].label }}</span>{{ datenlageCellRest(source.cells[key]) }}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              </template>
             </td>
           </tr>
         </template>

@@ -304,14 +304,27 @@ the reasoning in full stands in that component's header comment.
   what a row on a phone holds.
 - **A grid of states is a matrix of the charts' swatches** (maintainer,
   03.12.2026; `DatenlageMatrix`, the overview of `/datenlage`). Where every
-  source has one state per step, the page shows them as a table of marks:
-  the sources as columns under short codes, the steps as rows under their
-  phases' bars, and the words one click away. A row opens in place to the
-  texts of its cells, grouped by state and each state under its mark, and
-  the open row stands in the address (`?schritt=`),
-  so it works without JavaScript and can be sent. The whole line is the
-  target of the row's one link, name and marks, since the line answers to
-  the pointer as a whole. Until then the page held
+  source has one state per step, the page shows them as a table of marks,
+  and the words one click away. Sources are the rows, under their levels'
+  bars („Bund", „Länder", the words of `/wege`, `shared/utils/levels.ts`),
+  and steps the columns, under their phases: sources grow with every level
+  and country the monitor adds, steps stay near ten, and `/wege` already
+  runs its ways down and its stations across. The first build of the same
+  day had them the other way round, the Länder's codes over the columns,
+  and a section „Nach Quelle" that repeated every cell per source; turned,
+  opening a row is opening a source, and the section is gone. A source
+  opens in place to its sentence and its ten steps, each with its mark and
+  words (`?quelle=`). A step opens from its column head to the sources
+  grouped by state, each state under its mark, in a panel under the head,
+  its column on a ground band (`?schritt=`). One of the two at a time, both
+  in the address, so they work without JavaScript and can be sent. The
+  whole line is the target of a row's one link, name and marks, since the
+  line answers to the pointer as a whole. A step goes by one short name,
+  its column head and its name everywhere on the page; what each asks
+  stands in a second fold under the legend („Was die Schritte heißen"),
+  whose lines are also a phone's way to a step: the narrow strip shows the
+  three phases over their clusters of marks and no step links, because ten
+  targets of about 30 px would break the target size. Until then the page held
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which
@@ -322,10 +335,12 @@ the reasoning in full stands in that component's header comment.
   one texture, diagonal stripes (`hatch`), for what the source does not name
   and the monitor infers. Stripes are the usual chart sign for an estimated
   value, and the one mark here that cannot be taken for „veröffentlicht" or
-  for „teilweise". The EU is no column: eight of its ten cells said „eigenes
-  Verfahren" or „nicht erhoben", and its own block says what is read. On a
-  narrow sheet the same table is a block per step, its swatches in a strip
-  under the codes, which stick to the window. What each state means is a
+  for „teilweise". The EU is no row: its lawmaking is another procedure and
+  gets a matrix of its own („The five stations stay five",
+  `docs/decisions/routes.md`); until that is built, its own block says what
+  is read. On a narrow sheet the same table is a block per source, its
+  swatches in a strip under the phases' names, which stick to the window.
+  What each state means is a
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
   closed, each state beside its mark: as a section of its own further down,
   a reader met the marks first and their words two sections later. Open, it

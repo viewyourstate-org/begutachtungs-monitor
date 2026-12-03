@@ -992,7 +992,7 @@ const statementsSortNote = computed(() => {
         <GapNote v-for="note in treatyNotes" :key="note" :text="note" class="text-sm text-ink-muted" />
         <GapNote v-if="withoutDraftGap" :text="withoutDraftGap" class="text-sm text-ink-muted" />
         <!-- The applying Länder the list does not hold in full, each linked
-             to its block on /datenlage (`LandCoverageNote`, the homepage's
+             to its opened row on /datenlage (`LandCoverageNote`, the homepage's
              too), Kärnten's undated drafts by their live count. -->
         <LandCoverageNote :lands="applyingLaender" :undated-ktn="laenderData?.undated?.ktn" />
         <!-- Like the sort caveat below it: a statement about what the list is

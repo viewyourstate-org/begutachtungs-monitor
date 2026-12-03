@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The one line naming the chosen Länder a list does not hold in full, each
- * linked to its block on /datenlage (`landCoverageNote`), and nothing while
+ * linked to its opened row on /datenlage (`landCoverageNote`), and nothing while
  * every chosen Land is complete. One component for `/entwuerfe` and the
  * homepage (14.11.2026), so wording and links cannot drift; it replaced the
  * fold „Wie vollständig die Länder-Entwürfe sind" on both („A list's notes
