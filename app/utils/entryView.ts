@@ -160,7 +160,8 @@ export interface EntryView {
   aliases: readonly string[]
   /**
    * Zone 2, after the Ressorts — the topics Parliament assigned a
-   * Ministerialentwurf („Bildung"), plain tokens in its order (03.12.2026,
+   * Ministerialentwurf („Bildung"), in its order, printed as one token
+   * joined by commas (03.12.2026,
    * `DraftSummary.topics`). Empty on every other kind of row, and on a draft
    * untagged or whose topics are unknown: the row says nothing then.
    */

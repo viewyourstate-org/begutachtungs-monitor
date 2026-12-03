@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { filterDraftList } from '../server/utils/parliament/draftList'
 import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, topicMatches } from '../shared/utils/topics'
-import { TOPIC_SCOPE_DE, topicButtonLabelDe, topicChipsFor, topicLeadDe, topicLinkFor, topicScopeApplies, topicSeparator, topicsFromQuery, topicUnknownDe, topicUntaggedDe } from '../app/utils/topics'
+import { TOPIC_SCOPE_DE, topicButtonLabelDe, topicChipsFor, topicLeadDe, topicLinkFor, topicScopeApplies, topicsFromQuery, topicUnknownDe, topicUntaggedDe } from '../app/utils/topics'
 import { draftFiltersFromQuery, draftUrlQuery } from '../app/utils/draftFilters'
 import { draftSummary } from './helpers/builders'
 
@@ -161,14 +161,6 @@ describe('the line on a draft\'s page', () => {
   it('names one topic in the singular, several in the plural', () => {
     expect(topicLeadDe(1)).toBe('Thema: ')
     expect(topicLeadDe(2)).toBe('Themen: ')
-  })
-
-  it('separates the topics by commas, by semicolons where a label carries a comma itself', () => {
-    expect(topicSeparator(['Bildung'])).toBe(', ')
-    expect(topicSeparator(['Inneres und Recht', 'Bildung'])).toBe(', ')
-    expect(topicSeparator(['Inneres und Recht', 'Klima, Umwelt und Energie'])).toBe('; ')
-    expect(topicSeparator(['Klima, Umwelt und Energie'])).toBe('; ')
-    expect(topicSeparator([])).toBe(', ')
   })
 
   it('links each topic into the period\'s list under it, the label written as the list reads it', () => {

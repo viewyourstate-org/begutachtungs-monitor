@@ -290,9 +290,17 @@ and the site search. What an entry holds, and the other areas:
   the list says so; a choice no open draft carries keeps its chip at 0 and
   the box says „Derzeit trägt kein offener Ministerialentwurf dieses
   Thema." — only while the topics are at hand.
-- **A row prints its topics, and the search reads them**: one token each in
-  the identity line after the ministries; a draft's page names them under
-  the ministry as links into the period's list.
+- **A row prints its topics, and the search reads them**: one token of
+  the identity line after the ministries, the labels in Parliament's order
+  joined by „, " („BMASGPK · Gesundheit und Ernährung, Wirtschaft · Frist
+  41 Tage"); a draft's page names them under the ministry, each a link,
+  the commas outside the links. Commas only, also where a label has commas
+  of its own („Klima, Umwelt und Energie"): Parliament's labels already
+  list their parts with commas, so a comma list of labels loses nothing a
+  reader needs, and where a label must stay whole it does — as a link on
+  the draft's page, as a tick box in the filter. In a row one token keeps
+  the topics together and apart from the facts beside them, which a dot
+  between each did not.
 
 ## Search
 
@@ -334,6 +342,9 @@ and the site search. What an entry holds, and the other areas:
 
 ## Rejected alternatives
 
+- **A semicolon between a draft's topics wherever a label carries a comma**
+  (built and dropped 03.12.2026): correct typography, but heavier than the
+  ambiguity it removed.
 - **The homepage's topics as an always-open line of chips without a
   button** (built and replaced 03.12.2026): it could not be folded, and on
   a phone it took five lines above the first draft. The button with its

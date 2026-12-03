@@ -215,10 +215,14 @@ const externalHost = computed(() => {
           </template>
         </template>
         <!-- Parliament's topics (03.12.2026): plain text after the Ressorts,
-             one token each, as the line's other facts — what the draft is
-             about, beside who sent it. The search reads them, so a hit is
-             marked here as on an alias. -->
-        <span v-for="topic in entry.topics" :key="`thema-${topic}`"><span aria-hidden="true" :class="SEP">·</span><HighlightedText :text="topic" :query="query" /></span>
+             ONE token for all of them, the labels in Parliament's order
+             joined by „, " — what the draft is about, beside who sent it. One
+             token keeps the topics together and apart from the facts beside
+             them (Ressort, Frist), which a dot between each did not; the
+             labels' own commas lose nothing (`TopicLinks` says why). The
+             search reads them, so a hit is marked in each label as on an
+             alias, the commas outside the marks. -->
+        <span v-if="entry.topics.length"><span aria-hidden="true" :class="SEP">·</span><template v-for="(topic, i) in entry.topics" :key="`thema-${topic}`"><HighlightedText :text="topic" :query="query" /><template v-if="i < entry.topics.length - 1">, </template></template></span>
         <span v-if="entry.note"><span aria-hidden="true" :class="SEP">·</span>{{ entry.note }}</span>
         <!-- What the draft does with EU law, in the words of the fact on its
              page („Setzt EU-Recht um"): a property of the draft,
