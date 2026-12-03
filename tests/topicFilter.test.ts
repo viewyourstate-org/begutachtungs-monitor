@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { filterDraftList } from '../server/utils/parliament/draftList'
 import { TOPIC_NONE, topicMatches } from '../shared/utils/topics'
-import { TOPIC_SCOPE_DE, topicScopeApplies, topicSelectFor, topicUnknownDe, topicUntaggedDe } from '../app/utils/topics'
+import { TOPIC_SCOPE_DE, topicLeadDe, topicLinkFor, topicScopeApplies, topicSelectFor, topicUnknownDe, topicUntaggedDe } from '../app/utils/topics'
 import { draftSummary } from './helpers/builders'
 
 /**
@@ -88,5 +88,20 @@ describe('topicSelectFor', () => {
   it('keeps a chosen value the menu lacks as itself, never a blank select', () => {
     expect(topicSelectFor(options, 0, 'Verkehr').at(-1)).toEqual({ value: 'Verkehr', label: 'Verkehr' })
     expect(topicSelectFor([], 0, 'ohne')).toEqual([{ value: 'ohne', label: 'Noch ohne Thema' }])
+  })
+})
+
+describe('the line on a draft\'s page', () => {
+  it('names one topic in the singular, several in the plural', () => {
+    expect(topicLeadDe(1)).toBe('Thema laut Parlament: ')
+    expect(topicLeadDe(2)).toBe('Themen laut Parlament: ')
+  })
+
+  it('links each topic into the period\'s list under it, the label written as the list reads it', () => {
+    const link = topicLinkFor('Klima, Umwelt und Energie', 'XXVIII')
+    expect(link.to).toBe('/entwuerfe?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII')
+    expect(new URLSearchParams(link.to.split('?')[1]).get('thema')).toBe('Klima, Umwelt und Energie')
+    // The accessible name contains the visible one (WCAG 2.5.3).
+    expect(link.title).toContain(link.label)
   })
 })

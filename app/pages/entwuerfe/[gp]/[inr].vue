@@ -403,6 +403,11 @@ const ministryLinks = computed(() => {
             <p class="mt-2 text-sm text-ink-secondary">
               <MinistryLinks :ministries="ministryLinks" /><template v-if="data.invitedBy">, übermittelt von <span class="inline-block">{{ data.invitedBy }}</span></template>
             </p>
+            <!-- What the draft is about, in Parliament's words (03.12.2026):
+               one line under who sent it, each topic a link into the
+               period's list under it. Nothing where the draft is untagged
+               or its topics unknown (`TopicLinks`). -->
+            <TopicLinks v-if="data.topics?.length" :topics="data.topics" :gp="data.gp" class="mt-1 text-sm text-ink-secondary" />
           </DraftHeader>
 
           <!-- The map. Five stations, read vertically, so it needs no more
