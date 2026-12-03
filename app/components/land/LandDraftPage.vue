@@ -12,6 +12,7 @@ import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
 import { allRoutesLink, landStations, landStatusDe } from '~/utils/spine'
 import { landStatementRound } from '~/utils/statementQuote'
+import { landSummaryBlocks } from '~/utils/landSummary'
 
 /**
  * A Land's draft (22.10.2026), behind `/entwuerfe/<land>/<number>`.
@@ -95,6 +96,8 @@ const publicationNote = computed(() => (props.land === 't' && draft.value?.kind 
   ? 'Das Land veröffentlicht die Stellungnahmen im Informationsregister beim Entwurf.'
   : LAND_PUBLICATION_NOTE[props.land]))
 const draft = computed(() => data.value?.draft ?? null)
+/* The Land's own summary as the blocks of „Worum geht es?": one entry a paragraph, several a list. */
+const summaryBlocks = computed(() => landSummaryBlocks(data.value?.summary))
 /* The row's short name as the heading where the title ends with one; the
    whole title then stands under it, as on the RIS page. */
 const shortTitle = computed(() => (draft.value ? landShortTitle(draft.value.title) : null))
@@ -291,16 +294,17 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             <!-- The Land's own summary, where it writes one (OÖ), the first
                  sub-section after the frame, as „Worum geht es?" on a
                  Ministerialentwurf's page (03.12.2026). Its words, point by
-                 point, as the Landtag's page lists them. What it costs: the
+                 point, as the Landtag's page lists them, drawn by the
+                 component of „Worum geht es?" (`DraftDescription`): one entry
+                 is a paragraph, several a list (`landSummaryBlocks`). What
+                 it costs: the
                  frame's rows arrive in the browser after first paint and the
                  frame renders nothing until then, so the summary moves down
                  when they come. On the Ministerialentwurf's page this happens
                  below the first screen (measured 03.12.2026); a reader who
                  lands on `#entwurf` by a link can see it. Accepted. -->
-            <PageSubsection v-if="detail.summary?.length" heading="Kurzinformation des Landes">
-              <ul class="list-disc space-y-1 pl-5 text-sm text-ink">
-                <li v-for="point in detail.summary" :key="point">{{ point }}</li>
-              </ul>
+            <PageSubsection v-if="summaryBlocks.length" heading="Kurzinformation des Landes">
+              <DraftDescription :blocks="summaryBlocks" />
             </PageSubsection>
             <!-- What the draft would do to the law in force, § by §, read
                  from the Land's own Textgegenüberstellung — where the

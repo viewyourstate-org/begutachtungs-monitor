@@ -4,11 +4,13 @@ import type { DescriptionBlock } from '#shared/types'
 import FoldSection from '~/components/ui/FoldSection.vue'
 
 /**
- * Kurzinformation of a Ministerialentwurf, grouped into its own sections.
+ * The source's summary of a draft, grouped into its own sections:
+ * Parliament's Kurzinformation of a Ministerialentwurf („Worum geht es?"),
+ * and since 03.12.2026 a Land's „Kurzinformation des Landes"
+ * (`landSummaryBlocks`), so both page kinds draw it alike.
  *
  * Its section headings are h4, open and folded alike (03.12.2026): the
- * component stands under the h3 sub-section „Worum geht es?" in „Der
- * Entwurf". Their face is the label's, `text-sm font-semibold text-ink`,
+ * component stands under an h3 sub-section in „Der Entwurf". Their face is the label's, `text-sm font-semibold text-ink`,
  * as the headings inside „Was das Ministerium begründet"
  * (`ExplanationsSection`): at 16 px over 16 px text, 2 px under the
  * sub-section's 18 px h3, the two bold lines stood stacked without a step.

@@ -28,7 +28,9 @@ the reasoning in full stands in that component's header comment.
   alike. Where the source summarises the draft, its summary is the first
   sub-section after the frame: „Worum geht es?" on a Ministerialentwurf
   (Parliament's Kurzinformation), „Kurzinformation des Landes" on a Land's
-  draft. The cost, accepted (maintainer, 03.12.2026): the frame fills in
+  draft. One component draws it on both page kinds (`DraftDescription`),
+  and a summary of one entry is a paragraph, not a list of one bullet
+  (`landSummaryBlocks`). The cost, accepted (maintainer, 03.12.2026): the frame fills in
   the browser after first paint and pushes the summary down, which on
   165/ME and 116/ME happens below the first screen (the chapter starts 845
   to 1,046 px down on screens 900 and 844 px high, measured 03.12.2026) and
