@@ -18,6 +18,10 @@
  * `size`: `lg` is a station's sub-section (the h3 of `PageSubsection`),
  * `base` a part of the Kurzinformation, under its own sub-heading.
  *
+ * `level`: the heading's element, h3 unless the fold stands under an h3
+ * sub-section (03.12.2026: the parts of the Kurzinformation, under „Worum
+ * geht es?" inside „Der Entwurf"). The face follows `size`, never the level.
+ *
  * `toggle` says whether the fold is now open — for a fold whose content is
  * read only when a reader opens it.
  */
@@ -30,10 +34,12 @@ withDefaults(
     /** For an anchor that points at the heading (`/entwuerfe/[id]#dokumente`). */
     headingId?: string
     size?: 'lg' | 'base'
+    /** The heading level: 3 for a station's sub-section, 4 under an h3 sub-section. */
+    level?: 3 | 4
     /** Opens the fold from outside — a search with hits inside (`/eu-recht`). Closing it stays the reader's. */
     open?: boolean
   }>(),
-  { headingId: undefined, size: 'lg', open: false },
+  { headingId: undefined, size: 'lg', level: 3, open: false },
 )
 </script>
 
@@ -42,9 +48,9 @@ withDefaults(
     <summary
       class="-mx-3 flex min-h-target cursor-pointer list-none items-center justify-between gap-3 rounded px-3 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden"
     >
-      <h3 :id="headingId" class="font-semibold text-ink" :class="size === 'lg' ? 'text-lg' : 'text-base'">
+      <component :is="`h${level}`" :id="headingId" class="font-semibold text-ink" :class="size === 'lg' ? 'text-lg' : 'text-base'">
         {{ heading }}
-      </h3>
+      </component>
       <UIcon
         name="i-lucide-chevron-down"
         class="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180"

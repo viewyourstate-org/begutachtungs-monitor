@@ -259,9 +259,10 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => {
  * the rendered blocks: the SEO snippet still reads the whole Kurzinformation.
  *
  * Same key as ExplanationsSection, so one request (`useExplanations`, at
- * the top). The section is folded by default (`DraftDescription`,
+ * the top). „Hauptgesichtspunkte" is folded by default (`DraftDescription`,
  * OPEN_SECTIONS), so where the Erläuterungen arrive only after hydration,
- * what disappears is one closed row. */
+ * what disappears is one closed row of „Worum geht es?", the first
+ * sub-section of „Der Entwurf" since 03.12.2026, above the frame. */
 const kurzinfoBlocks = computed(() => {
   const e = explanations.value
   return e?.available && e.passages.length ? withoutMainPoints(description.value) : description.value
@@ -532,36 +533,40 @@ const ministryLinks = computed(() => {
             </template>
           </DraftDoorCard>
 
-          <section
-            v-if="kurzinfoBlocks.length"
-            class="page-section"
-            aria-labelledby="kurzinfo-heading"
-          >
-            <!-- Was sr-only: sighted readers got a section whose first visible
-               marker was a 14px "Ziel". The page now reads as a question
-               sequence — worum geht es, was wurde daraus. -->
-            <h2 id="kurzinfo-heading" class="section-heading">Worum geht es?</h2>
-            <div class="mt-4">
-              <DraftDescription :blocks="kurzinfoBlocks" />
-            </div>
-          </section>
-
           <!-- From here the page follows the STATIONS of the bar, in the bar's
              order, and each section exists exactly when its station has
              something to say — the bar is this page's table of contents, so
              every link in it has to find a chapter. The CTA card above is the
-             one stated exception. -->
+             one stated exception. Since 03.12.2026 that holds without a gap:
+             „Worum geht es?" was a chapter of its own between the door card
+             and „Der Entwurf", the one h2 the rail had no station for, and is
+             now the first sub-section of „Der Entwurf", as the Land's draft
+             page has always placed its Kurzinformation. -->
 
-          <!-- The draft and everything that IS the draft: the law it would
-             change, its own documents, the second official copy of them, and
-             the ressort's own comparison. "Geltendes Recht" had a section of
-             its own until the bar became five stations — it is not a step of
-             the procedure, it is what this draft would do to the law. -->
+          <!-- The draft and everything that IS the draft: Parliament's summary
+             of it, the law it would change, its own documents, the second
+             official copy of them, and the ressort's own comparison.
+             "Geltendes Recht" had a section of its own until the bar became
+             five stations — it is not a step of the procedure, it is what
+             this draft would do to the law. -->
           <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
             <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
             <div class="mt-4 space-y-8">
 
-              <!-- FIRST what the draft changes, then why, then the law in force,
+              <!-- „Worum geht es?" first (03.12.2026): Parliament's
+                 Kurzinformation, the quick overview of what the draft is
+                 about. Before the frame, not after it: the frame's rows
+                 arrive in the browser after first paint and the frame
+                 renders nothing until then, so a summary below it would jump
+                 while it is being read. The Land's draft page has the same
+                 order (`LandDraftPage`, „Kurzinformation des Landes"). Its
+                 parts („Ziele", „Inhalt", the folded rest) are h4 under this
+                 h3 (`DraftDescription`). -->
+              <PageSubsection v-if="kurzinfoBlocks.length" id="worum-geht-es" heading="Worum geht es?">
+                <DraftDescription :blocks="kurzinfoBlocks" />
+              </PageSubsection>
+
+              <!-- Then what the draft changes, then why, then the law in force,
                  and the documents last, folded. The order in which a reader
                  actually uses the section: a reader who opens a draft wants the
                  diff, and nobody comes for the PDFs — feedback from a user
@@ -573,12 +578,13 @@ const ministryLinks = computed(() => {
                  moving: its Besonderer Teil already hangs at the §§ of the
                  comparison.
 
-                 Not under „Worum geht es?": that is Parliament's
+                 Not under „Worum geht es?", although that sub-section now
+                 stands in this chapter too (03.12.2026): it is Parliament's
                  Kurzbeschreibung, written for the parliamentary process. The
-                 Erläuterungen are the Ressort's own reasoning, and they belong
-                 to the draft, not to the procedure. -->
+                 Erläuterungen are the Ressort's own reasoning, and they keep
+                 their own sub-section, „Was das Ministerium begründet". -->
 
-              <!-- The section's lede (`EntwurfFrame`): the law in force the
+              <!-- After the summary, the frame (`EntwurfFrame`): the law in force the
                  draft would change, then where it comes from — the EU acts it
                  implements, their deadlines beside the Begutachtung —
                  in the order of the Entwurf station's line, one credit line

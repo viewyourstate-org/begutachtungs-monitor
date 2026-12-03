@@ -17,13 +17,21 @@ A detail page is the page of one draft, law, Vorlage or Anliegen. These
 rules hold for all of them; each names the component that carries it, and
 the reasoning in full stands in that component's header comment.
 
-- **One order, top to bottom** (15.09.2026): the header (kind and number,
-  title, sender, the source and „Zitieren"), the state card, the door card
-  while a window for input is open, „Worum geht es?" where the source
-  summarises the item, then one section per station in the stations' order
-  — Der Entwurf, Die Begutachtung, Die Regierungsvorlage, Im Parlament, Im
-  Bundesgesetzblatt. The door card is the one deliberate break with that
-  order: the page's action must not sink below a long comparison
+- **One order, top to bottom** (15.09.2026; the summary moved on
+  03.12.2026): the header (kind and number, title, sender, the source and
+  „Zitieren"), the state card, the door card while a window for input is
+  open, then one section per station in the stations' order — Der Entwurf,
+  Die Begutachtung, Die Regierungsvorlage, Im Parlament, Im
+  Bundesgesetzblatt. Every chapter under the door card is a station of the
+  rail. Where the source summarises the draft, its summary is the first
+  sub-section of „Der Entwurf": „Worum geht es?" on a Ministerialentwurf
+  (Parliament's Kurzinformation), „Kurzinformation des Landes" on a Land's
+  draft. It stands before the frame (`EntwurfFrame`) because the frame's
+  rows fill after first paint, and a summary below them would jump while it
+  is read. Until 03.12.2026 „Worum geht es?" was a chapter of its own
+  before „Der Entwurf", the one chapter the rail had no station for. The
+  door card is the one deliberate break with the stations' order: the
+  page's action must not sink below a long comparison
   (`app/pages/entwuerfe/[gp]/[inr].vue`).
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
