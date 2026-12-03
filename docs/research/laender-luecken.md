@@ -117,6 +117,9 @@ und ein mitkopierter RIS-Fußtext darunter.
 **Ziel:** Eine Textgegenüberstellung zu jedem ändernden Entwurf, zweispaltig
 nach der Vorlage des Bundes, als eigenes Dokument.
 
+Wie der Monitor die einspaltigen, farbig markierten Textgegenüberstellungen
+der Steiermark und Vorarlbergs lesen soll: `tgu-steiermark-vorarlberg.md`.
+
 ### 4. Nur PDF
 
 Alle fünf veröffentlichen Entwürfe nur als PDF. Alles, was der Monitor
