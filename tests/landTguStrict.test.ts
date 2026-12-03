@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LawDiffSegment, LawDiffUnit } from '../shared/types'
 import { lawBlocksFromPdfPages } from '../server/utils/laender/draftPdfLaw'
 import { guardTguUnits, undrafted } from '../server/utils/laender/landTguGuard'
-import { draftWording, quoteRoles, strictCheck, strictTokens } from '../server/utils/laender/landTguStrict'
+import { draftWording, numberingOf, quoteRoles, renumberedWording, strictCheck, strictTokens, unitRenumberingsOf } from '../server/utils/laender/landTguStrict'
 
 const unit = (over: Partial<LawDiffUnit>): LawDiffUnit => ({
   article: null, articleKey: null, fromArticleKey: null, id: '§5', fromId: '§5', heading: null, quotedHeading: null,
@@ -475,5 +475,63 @@ describe('what an instruction strikes (22.11.2026)', () => {
     const unit = changed('§5', '(1) Die Behörde ist zuständig. {Sie ist an Weisungen nicht gebunden.} (2) Die Frist beträgt {vier} [sechs] Wochen.')
     expect(strictCheck(unit, [wording.byKey.get('§ 5')], { general: [], elsewhere: [] })).toMatchObject({ state: 'holds', struckNotInDraft: ['sie', 'ist', 'an', 'weisungen', 'nicht', 'gebunden'] })
     expect(strictCheck(unit, [wording.byKey.get('§ 5')], { general: [], elsewhere: [], struck: true }).state).toBe('differs')
+  })
+})
+
+describe('Vorarlberg’s phrasings (03.12.2026)', () => {
+  it('reads new designations given as an address, before or behind the verb, and never a § or a text', () => {
+    const of = (line: string) => unitRenumberingsOf(line).renumberings.map((r) => `${r.level}:${r.from}>${r.to}`)
+    expect(of('Der § 24 Abs. 4 entfällt; die bisherigen Abs. 5 bis 7 werden als Abs. 4 bis 6 bezeichnet.')).toEqual(['1:5>4', '1:6>5', '1:7>6'])
+    expect(of('Im § 2 Abs. 1 werden die bisherigen lit. g bis i als lit. n bis p bezeichnet.')).toEqual(['3:g>n', '3:h>o', '3:i>p'])
+    expect(of('Die bisherigen § 12 Abs. 6 und 7 werden als Abs. 7 und 8 bezeichnet.')).toEqual(['1:6>7', '1:7>8'])
+    // Not as many on both sides, a § (`movedOf` reads those), a text taking its first designation: no unit moves.
+    expect(of('Im § 7 werden die bisherigen Abs. 6 bis 9 als Abs. 7 bis 9 bezeichnet.')).toEqual([])
+    expect(of('Der bisherige § 7e wird als § 7c bezeichnet.')).toEqual([])
+    expect(of('Im § 3 wird der bisherige Text als Abs. 1 bezeichnet.')).toEqual([])
+  })
+
+  it('reads a division’s designation named as a place as a place, not as new wording', () => {
+    expect(quoteRoles('Nach der Unterabschnittsbezeichnung „4. Unterabschnitt“ im 2. Abschnitt wird folgender § 7k eingefügt:').map((q) => q.role)).toEqual(['anchor'])
+  })
+
+  it('reads the numbering a line names a § by, from the § it writes only', () => {
+    expect(numberingOf('Der nunmehrige § 3 lautet:', '§ 3')).toBe('new')
+    expect(numberingOf('Nach § 5 wird folgender § 5a (neu) eingefügt:', '§ 5a')).toBe('new')
+    expect(numberingOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 4')).toBe('old')
+    // Both numberings, or none: the line says nothing of which § it means.
+    expect(numberingOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 3')).toBeNull()
+    expect(numberingOf('Im § 3 Abs. 2 wird das Wort „X“ durch das Wort „Y“ ersetzt.', '§ 3')).toBeNull()
+    // „bisherigen" is the Absätze', and a § inside a quotation is wording.
+    expect(numberingOf('Im nunmehrigen § 6c werden die bisherigen Abs. 2 und 3 durch folgende Abs. 2 bis 6 ersetzt:', '§ 6c')).toBe('new')
+    expect(numberingOf('Im nunmehrigen § 6c Abs. 7 wird der Ausdruck „§ 6b“ durch „§ 6c“ ersetzt.', '§ 6b')).toBeNull()
+  })
+
+  it('holds a § that moves under each number for what the draft says of it there', () => {
+    const w = { wordings: [{ tokens: ['a'], optional: [false], repeats: false }, { tokens: ['b'], optional: [false], repeats: false, numbering: 'old' as const }, { tokens: ['c'], optional: [false], repeats: false, numbering: 'new' as const }], text: [['x'], ['y']], written: [['x'], ['y']], numbering: [null, 'new' as const], unread: null }
+    expect(renumberedWording(w, 'new')!.wordings.map((x) => x.tokens[0])).toEqual(['a', 'c'])
+    expect(renumberedWording(w, 'old')!.wordings.map((x) => x.tokens[0])).toEqual(['a', 'b'])
+    expect(renumberedWording(w, 'old')!.text).toEqual([['x']])
+  })
+})
+
+describe('a division heading printed at the start of a Land §’s new text (03.12.2026)', () => {
+  const draft = lawBlocksFromPdfPages([[
+    'Gesetz vom ……, mit dem das Fischereigesetz 2002 geändert wird',
+    'Der Salzburger Landtag hat beschlossen:',
+    'Das Fischereigesetz 2002, LGBl Nr 81/2002, wird geändert wie folgt:',
+    // As the draft's reader leaves it (`draftPdfLaw.ts`): the heading under the line is no block.
+    '1. Vor dem § 5 wird folgende Unterabschnittsbezeichnung eingefügt:',
+    '2. Im § 5 Abs 2 wird das Wort „alte“ durch das Wort „neue“ ersetzt.',
+  ].join('\n')])!
+  const state = (marked: string, over: Partial<LawDiffUnit>) => guardTguUnits([changed('§5', marked, over)], draft).strict.get(0)!.state
+
+  it('reads the heading’s words as no text of the §, and only those, only where the text opens with them', () => {
+    const marked = '[1. Unterabschnitt] (2) Die {alte} [neue] Regel.'
+    expect(state(marked, {})).toBe('differs')
+    expect(state(marked, { leadingDivision: '1. Unterabschnitt' })).toBe('holds')
+    // A word the draft does not write behind the heading still differs.
+    expect(state('[1. Unterabschnitt] (2) Die {alte} [andere] Regel.', { leadingDivision: '1. Unterabschnitt' })).toBe('differs')
+    // A heading the text does not open with frees nothing.
+    expect(state(marked, { leadingDivision: '2. Unterabschnitt' })).toBe('differs')
   })
 })

@@ -51,7 +51,7 @@ import { designationKey } from '../annex/annexText'
 import { draftBags, draftReference, draftWordBag, rightColumnCheck, type DraftBags, type RightColumnCheck, type WordBag } from '../annex/rightColumn'
 import { draftUnits, type DraftUnit } from '../annex/annexDraft'
 import { bareLawName } from './landTgu'
-import { STRICT_UNCHECKED, draftWording, strictCheck, type LawWording, type StrictCheck } from './landTguStrict'
+import { STRICT_UNCHECKED, draftWording, renumberedWording, strictCheck, strictTokens, type LawWording, type StrictCheck } from './landTguStrict'
 
 /** „§5" → „§ 5"; an article or annex id as it stands („Art. 46a", „Anlage 2"). */
 const designationOf = (id: string): string => id.replace(/^§\s*/, '§ ')
@@ -375,7 +375,30 @@ function strictOf(u: LawDiffUnit, para: string, lawKey: string | null | undefine
   const law = wording.get(lawKey)
   // What the draft writes for §§ the document prints no block of its own for (`draftReference`).
   const elsewhere = [...(law?.generalText ?? []), ...[...(law?.byKey ?? [])].filter(([k]) => !shown.has(k)).flatMap(([, w]) => [...w.wordings.map((x) => x.tokens), ...w.text])]
-  return strictCheck(u, [...new Set(keys)].map((k) => law?.byKey.get(k)), { general: law?.general ?? [], elsewhere })
+  // A § that moves is held under each number for what the draft says of it there (`renumberedWording`, 03.12.2026).
+  const moved = keys.length === 2 && keys[0] !== keys[1]
+  const asked = moved ? [renumberedWording(law?.byKey.get(keys[0]!), 'new'), renumberedWording(law?.byKey.get(keys[1]!), 'old')] : [...new Set(keys)].map((k) => law?.byKey.get(k))
+  return strictCheck(u, asked, { general: law?.general ?? [], elsewhere, ...(u.leadingDivision ? { layout: divisionLayout(u.leadingDivision, u.heading) } : {}) })
+}
+
+/**
+ * The words of a division heading printed at the start of a §'s new text
+ * (`LawDiffUnit.leadingDivision`, 03.12.2026), read as no text of the §, as
+ * the Bund's annex reads one (`layout` in `strictCheck`): the draft's reader
+ * leaves quoted division headings out („9. Vor dem § 3 wird folgende
+ * Unterabschnittsbezeichnung eingefügt: 1. Unterabschnitt Allgemeines"), so
+ * no wording of the draft holds them, and Vorarlberg's Betreiberpflichten-
+ * gesetz §§ 3 and 4 were withheld for their headings alone. The heading is
+ * shown, unheld. Only where its words stand exactly where the text opens:
+ * first, or right behind the § heading the check reads ahead of the text.
+ */
+function divisionLayout(division: string, paragraphHeading: string | null): (words: readonly string[]) => { notText: boolean[]; elided: boolean[] } {
+  const heading = strictTokens(division)
+  const titled = strictTokens(paragraphHeading ?? '').length
+  return (words) => {
+    const at = [0, titled].find((k) => heading.length > 0 && heading.every((w, i) => words[k + i] === w))
+    return { notText: words.map((_, i) => at !== undefined && i >= at && i < at + heading.length), elided: words.map(() => false) }
+  }
 }
 
 export interface TguGuard {

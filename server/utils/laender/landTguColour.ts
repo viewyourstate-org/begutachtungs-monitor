@@ -332,7 +332,7 @@ export function colourTguLines(pages: readonly ColourTguPage[]): { form: Documen
   // its five Kunsttexte, every one alone): read as the „…" the comparison
   // knows (`standsInRis`), not as a word RIS lacks. Not inside a line: the
   // Steiermark's „LGBl. Nr. […]" is a number not yet known.
-  const lines = ink.flat().flatMap((line) => markedLine(line, mark) ?? []).map((l) => (l.raw === '[…]' ? { ...l, raw: '…', old: l.old && '…', neu: l.neu && '…' } : l))
+  const lines = ink.flat().flatMap((line) => markedLine(line, mark) ?? []).map((l) => (l.raw === '[…]' ? { ...l, raw: '…', old: l.old && '…', neu: l.neu && '…', ...(l.segments ? { segments: l.segments.map((x) => ({ ...x, text: '…' })) } : {}) } : l))
   const named = lawNamed(lines, textLeft(lines))
   return { form, pages: pages.map((_, n) => named.filter((l) => l.page === n + 1)) }
 }

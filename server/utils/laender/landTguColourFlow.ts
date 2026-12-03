@@ -37,6 +37,7 @@
  */
 import { joinLines, tguParagraphKey, type TguParagraph, type TguReading } from './landTgu'
 import type { ColourLine } from './landTguColourLines'
+import type { LawDiffSegment } from '../../../shared/types'
 
 /** „§ 4", „§ 22*)" — a heading with Vorarlberg's footnote mark. */
 export const PARA_RE = /^§\s*(\d+[a-z]*)\.?(?:\s*\*\))?$/
@@ -87,6 +88,8 @@ interface Open {
   titled: { old: number; neu: number; done: boolean }
   /** The heading of a division the draft changes, over this § (`TguParagraph.division`) */
   division?: { old?: string; neu?: string }
+  /** Its lines as the document marks them (`TguParagraph.marks`); null where one could not be traced */
+  marks: LawDiffSegment[][] | null
 }
 
 /**
@@ -114,7 +117,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
    * Abschnitt, and neither stood on the page.
    */
   // Declared, not narrowed from `null`: inside the loop TypeScript would take it for null throughout.
-  let division = null as { old: string[]; neu: string[]; marked: boolean } | null
+  let division = null as { old: string[]; neu: string[]; marked: boolean; marks: LawDiffSegment[][] | null } | null
   const close = () => {
     if (open) done.push(open)
     open = null
@@ -130,7 +133,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
       if (open) open.bad = true
       for (const heading of page.headings) {
         close()
-        open = { law, number: PARA_RE.exec(heading)![1]!, from: null, side: 'both', old: [], neu: [], marked: false, bad: true, foreign: false, titled: { old: 0, neu: 0, done: true } }
+        open = { law, number: PARA_RE.exec(heading)![1]!, from: null, side: 'both', old: [], neu: [], marked: false, bad: true, foreign: false, titled: { old: 0, neu: 0, done: true }, marks: null }
       }
       continue
     }
@@ -198,7 +201,9 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
               bad = true
             }
           }
-          const opened: Open = { law, number, from, side, old: [], neu: [], marked: line.marked, bad, foreign: line.foreign, titled: { old: 0, neu: 0, done: false } }
+          const opened: Open = { law, number, from, side, old: [], neu: [], marked: line.marked, bad, foreign: line.foreign, titled: { old: 0, neu: 0, done: false }, marks: [] }
+          // The division's lines open the §'s marks where they go over it on both sides (`TguParagraph.marks`).
+          if (division?.marked) opened.marks = side === 'both' && division.marks ? [...division.marks] : null
           if (division) {
             for (const s of ['old', 'neu'] as const) {
               if ((side !== 'both' && side !== s) || !division[s].length) continue
@@ -213,7 +218,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
         const sideDivision = line.marked && (DIVISION_RE.test(line.old.trim()) || DIVISION_RE.test(line.neu.trim()))
         if (centred && (DIVISION_RE.test(raw) || sideDivision)) {
           close()
-          division = { old: [...(division?.old ?? []), ...(line.old ? [line.old] : [])], neu: [...(division?.neu ?? []), ...(line.neu ? [line.neu] : [])], marked: !!division?.marked || line.marked }
+          division = { old: [...(division?.old ?? []), ...(line.old ? [line.old] : [])], neu: [...(division?.neu ?? []), ...(line.neu ? [line.neu] : [])], marked: !!division?.marked || line.marked, marks: withLine(division ? division.marks : [], line) }
           continue
         }
         if (ELIDED_RE.test(raw) || (centred && ANNEX_RE.test(raw))) {
@@ -237,7 +242,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
         if (!open) {
           // A division's name, under its designation — wider than the centre's indent where it is long (Tirol 728/2026).
           if (division && division.old.length + division.neu.length < 12) {
-            division = { old: [...division.old, ...(line.old ? [line.old] : [])], neu: [...division.neu, ...(line.neu ? [line.neu] : [])], marked: division.marked || line.marked }
+            division = { old: [...division.old, ...(line.old ? [line.old] : [])], neu: [...division.neu, ...(line.neu ? [line.neu] : [])], marked: division.marked || line.marked, marks: withLine(division.marks, line) }
           } else division = null
           continue
         }
@@ -246,6 +251,10 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
         if (!title) o.titled.done = true
         if (line.old) { o.old.push(line.old); if (title) o.titled.old++ }
         if (line.neu) { o.neu.push(line.neu); if (title) o.titled.neu++ }
+        if ((line.old || line.neu) && o.marks) {
+          if (line.segments) o.marks.push(line.segments)
+          else o.marks = null
+        }
         o.marked ||= line.marked
         o.bad ||= line.unsure
         o.foreign ||= line.foreign
@@ -254,6 +263,12 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
   }
   close()
   return { paragraphs: [...pairTwins(done), ...annexes], ...(dropped ? { droppedPages: dropped } : {}) }
+}
+
+/** Marked lines with one more line's marks; null where one could not be traced. */
+function withLine(marks: LawDiffSegment[][] | null, line: ColourLine): LawDiffSegment[][] | null {
+  if (!marks || !(line.old || line.neu)) return marks
+  return line.segments ? [...marks, line.segments] : null
 }
 
 /**
@@ -274,7 +289,7 @@ function pairTwins(entries: readonly Open[]): TguParagraph[] {
     if (group.length === 2) {
       const [a, b] = group as [Open, Open]
       p = a.side === 'old' && !a.neu.length && b.side === 'neu' && !b.old.length
-        ? { ...a, side: 'both', neu: b.neu, bad: a.bad || b.bad, foreign: a.foreign || b.foreign, marked: true, ...(a.division || b.division ? { division: { ...b.division, ...a.division } } : {}) }
+        ? { ...a, side: 'both', neu: b.neu, marks: a.marks && b.marks ? [...a.marks, ...b.marks] : null, bad: a.bad || b.bad, foreign: a.foreign || b.foreign, marked: true, ...(a.division || b.division ? { division: { ...b.division, ...a.division } } : {}) }
         : null
     } else if (group.length > 2) p = null
     // Withheld, and named as unsure (25.10.2026). Handed on without text
@@ -297,7 +312,7 @@ function pairTwins(entries: readonly Open[]): TguParagraph[] {
       out.push(withheld('unsure'))
       continue
     }
-    out.push({ law: p.law, number: p.number, ...(p.from ? { from: p.from } : {}), ...retitled(p), changed: p.marked || !!p.division, ...(p.division ? { division: p.division } : {}) })
+    out.push({ law: p.law, number: p.number, ...(p.from ? { from: p.from } : {}), ...retitled(p), changed: p.marked || !!p.division, ...(p.division ? { division: p.division } : {}), ...(p.marks ? { marks: p.marks } : {}) })
   }
   // A placeholder under a number a § read in full also carries is dropped:
   // the page would name „§ 72" as withheld beside „§ 72" shown.

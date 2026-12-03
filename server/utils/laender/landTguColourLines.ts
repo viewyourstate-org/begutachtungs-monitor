@@ -12,6 +12,8 @@
  * window cover.
  */
 import type { ColourRun, ColourTguPage, Hue } from './landTguColourPages'
+import type { LawDiffSegment } from '../../../shared/types'
+import { lineSegments } from './landTguMarks'
 
 /**
  * Where a rule sits relative to the baseline, in font heights. Measured on
@@ -69,6 +71,8 @@ export interface ColourLine {
   x0: number
   x1: number
   page: number
+  /** The line's words as the document marks them (`lineSegments`); absent where they could not be traced */
+  segments?: LawDiffSegment[]
   /** Where the line names the law the lines below it belong to (`landTguColour.ts`, `lawNamed`); the flow takes it as the law and reads no text from it */
   law?: string
 }
@@ -181,10 +185,14 @@ export function markedLine(line: InkLine, mark: Marker): ColourLine | null {
   const raw = text(() => true)
   if (!raw) return null
   const ink = chars.filter((c) => c.c.trim() !== '')
+  const old = text((c) => !c.ins)
+  const neu = text((c) => !c.del)
+  const segments = lineSegments(chars, old, neu)
   return {
     raw,
-    old: text((c) => !c.ins),
-    neu: text((c) => !c.del),
+    old,
+    neu,
+    ...(segments ? { segments } : {}),
     marked: ink.some((c) => c.ins || c.del),
     unsure: ink.some((c) => c.unsure),
     foreign: ink.some((c) => !!c.foreign),

@@ -36,6 +36,8 @@ function page(...lines: { runs: ColourRun[]; rules: ColourTguPage['rules'] }[]):
   return { width: 842, runs: lines.flatMap((l) => l.runs), rules: lines.flatMap((l) => l.rules) }
 }
 
+/** A § without its marks (`TguParagraph.marks`), which `landTguMarks.test.ts` holds. */
+const unmarked = <T extends { marks?: unknown }>({ marks: _, ...rest }: T) => rest
 const ins = (s: string): Piece => ({ s, mark: 'ins' })
 const del = (s: string): Piece => ({ s, mark: 'del' })
 
@@ -95,7 +97,7 @@ describe('tirolTguParagraphs', () => {
     )
     const [p4, ...rest] = tirolTguParagraphs([p], laws)
     expect(rest).toEqual([])
-    expect(p4).toEqual({
+    expect(unmarked(p4!)).toEqual({
       law: 'Tiroler Vergabenachprüfungsgesetz 2018',
       number: '4',
       old: ['Verfahrenshilfe', '(1) Der alte Absatz eins des Paragraphen.', '(2) Ein Absatz, der bleibt.'],
@@ -111,7 +113,7 @@ describe('tirolTguParagraphs', () => {
       line(589, 500, ins('§ 26')),
       line(RIGHT + 20, 480, ins('Die neue Fassung.')),
     )
-    expect(tirolTguParagraphs([p], laws)).toEqual([{ law: laws[0], number: '26', old: ['Die alte Fassung.'], neu: ['Die neue Fassung.'], changed: true }])
+    expect(tirolTguParagraphs([p], laws).map(unmarked)).toEqual([{ law: laws[0], number: '26', old: ['Die alte Fassung.'], neu: ['Die neue Fassung.'], changed: true }])
   })
 
   it('reads a § underlined whole as new and one struck whole as deleted', () => {
@@ -136,7 +138,7 @@ describe('tirolTguParagraphs', () => {
       line(RIGHT + 20, 480, 'Inkrafttreten.'),
     )
     // Withheld under both numbers until then; now compared with itself, „§ 72 → § 74".
-    expect(tirolTguParagraphs([p], laws)).toEqual([
+    expect(tirolTguParagraphs([p], laws).map(unmarked)).toEqual([
       { law: laws[0], number: '72', old: [], neu: ['Die neue Übergangsbestimmung.'], changed: true },
       { law: laws[0], number: '74', from: '72', old: ['Inkrafttreten.'], neu: ['Inkrafttreten.'], changed: true },
     ])

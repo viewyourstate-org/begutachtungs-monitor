@@ -123,7 +123,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { LaenderResponse, LandCode, LandDraftDetail, LawDiffUnit } from '../../shared/types'
+import type { LaenderResponse, LandCode, LandDraftDetail, LawDiffSegment, LawDiffUnit } from '../../shared/types'
 import { installFetchCache } from '../lib/harnessCache'
 import { harnessStamp, landListWindows } from '../lib/harnessRecord'
 import { argAssigned, argFlag, argPair } from '../lib/args'
@@ -742,14 +742,26 @@ const countOf = (text: string, token: string) => [...text.matchAll(whole(token))
  * in the right where one text feeds both, and in a stretch both columns
  * share — with the text(s) edited. Null where none does.
  */
-function leftEdited(candidates: readonly string[], by: (token: string) => string | null, from: string, to: string, equal: string, mirrored: boolean): { from: string; to: string; edit: string } | null {
+function leftEdited(candidates: readonly string[], by: (token: string) => string | null, from: string, to: string, equal: string, mirrored: boolean): { from: string; to: string; edit: string; token: string; into: string } | null {
   for (const token of candidates) {
     if (countOf(from, token) !== 1 || countOf(equal, token) < 1 || (mirrored && countOf(to, token) !== 1)) continue
     const into = by(token)
     if (into === null || into === token) continue
-    return { from: from.replace(whole(token), into), to: mirrored ? to.replace(whole(token), into) : to, edit: `${token} → ${into}` }
+    return { from: from.replace(whole(token), into), to: mirrored ? to.replace(whole(token), into) : to, edit: `${token} → ${into}`, token, into }
   }
   return null
+}
+/**
+ * The segments of a one-column § with a misread in a word the document
+ * leaves unmarked, as the product would show them (`withDocumentMarks`,
+ * 03.12.2026): the word misread where it stands, equal on both sides. Re-diffed
+ * instead, the fault was judged on a reading the product no longer shows.
+ * Null where the token does not stand once in the unit's equal text.
+ */
+function misreadInPlace(segments: readonly LawDiffSegment[], token: string, into: string): LawDiffSegment[] | null {
+  const at = segments.findIndex((x) => x.type === 'equal' && countOf(x.text, token) === 1)
+  if (at < 0 || segments.filter((x) => x.type === 'equal').reduce((n, x) => n + countOf(x.text, token), 0) !== 1) return null
+  return segments.map((x, i) => (i === at ? { ...x, text: x.text.replace(whole(token), into) } : x))
 }
 /** The candidates of each class in a text: a number outside a citation, the longest words first, a citation's „§ N". */
 function leftCandidates(fault: LeftFault, text: string): string[] {
@@ -789,17 +801,17 @@ for (const site of sites) {
   const mirrored = ONE_COLUMN.includes(record.layout)
   const equal = unit.segments.filter((s) => s.type === 'equal').map((s) => s.text).join(' | ')
   /** The § with both texts as the fault leaves them, asked as the product asks it: RIS on the left column, then the draft rules on the § re-diffed. */
-  const ask = (fault: LeftFault | BundFault, from: string, to: string, edit: string): ColumnFaultRecord => {
+  const ask = (fault: LeftFault | BundFault, from: string, to: string, edit: string, segments?: LawDiffSegment[] | null): ColumnFaultRecord => {
     const base = { fault, land: record.land, layout: record.layout, columns: mirrored ? ('eine' as const) : ('zwei' as const), draft: record.draft, law: unit.article, id: unit.id, markedBefore: record.marked, edit }
     if (!standsInRis(from, ris, bare)) return { ...base, outcome: 'withheld', by: 'RIS' }
-    const faulted: LawDiffUnit = { ...unit, fromText: from, toText: to, segments: diffTokens(from, to).segments }
+    const faulted: LawDiffUnit = { ...unit, fromText: from, toText: to, segments: segments ?? diffTokens(from, to).segments }
     const guard = guardTguUnits(all.map((x) => (x === unit ? faulted : x)), blocks, at)
     const outcome: MarkOutcome = undrafted(guard).has(at) ? 'withheld' : notHeld(guard).has(at) ? 'marked' : 'unmarked'
     return { ...base, outcome, by: outcome === 'withheld' ? 'Entwurf' : null }
   }
   for (const fault of LEFT_FAULTS) {
     const edited = leftEdited(leftCandidates(fault, unit.fromText), leftEdit[fault], unit.fromText, unit.toText, equal, mirrored)
-    if (edited) leftFaults.push(ask(fault, edited.from, edited.to, edited.edit))
+    if (edited) leftFaults.push(ask(fault, edited.from, edited.to, edited.edit, mirrored ? misreadInPlace(unit.segments, edited.token, edited.into) : null))
   }
   const lost = secondSentenceGone(unit.fromText, SENTENCE_SPLIT, toks)
   if (lost) bundFaults.push(ask('L', lost, unit.toText, lostOf(unit.fromText, lost)))

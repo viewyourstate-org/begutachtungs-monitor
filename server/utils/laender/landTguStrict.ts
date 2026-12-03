@@ -300,6 +300,13 @@ export interface Wording {
    * designation (`designationForm`), not for the same figure in the text.
    */
   designation?: boolean
+  /**
+   * The numbering its line names the § by, where it says (`numberingOf`, 03.12.2026): „der bisherige § 3" (`old`), „der
+   * nunmehrige § 3", „§ 3 (neu)" or a § inserted under its own heading (`new`). A § that moves is held under both its numbers
+   * (`renumberedWording`), and each number names two §§: under its old one, Vorarlberg's Vergabenachprüfungsgesetz § 2 (until
+   * now § 3) was asked for the wording of the nunmehrige § 3.
+   */
+  numbering?: 'old' | 'new'
 }
 
 /** What the draft writes for one §, or why that cannot be said. */
@@ -318,6 +325,8 @@ export interface DraftWording {
    * line it is an address („Z 8", „Abs. 10"), not wording.
    */
   written: string[][]
+  /** For each of `text` and `written`, the numbering its instruction names the § by (`Wording.numbering`), where it says. */
+  numbering?: ('old' | 'new' | null)[]
   /** Set where an instruction naming the § could not be read as wording; the § is then not held strictly. */
   unread: string | null
   /** What the instructions naming the § strike (`Struck`); none where they strike nothing. */
@@ -371,7 +380,9 @@ const UNIT_WORD = '(?:Wort(?:e|es|folge|folgen|laut|lautes|gruppe)?|Wörter|Wör
  * place is named by (`UNIT_WORD`), not any noun behind „nach" or „vor": „… wird vor dem Schlusspunkt die Wortfolge „X“
  * eingefügt" would read the new wording as the place (rejected, 22.11.2026).
  */
-const ANCHOR_RE = new RegExp(`(?<![\\p{L}])(?:[Nn]ach|[Vv]or|[Hh]inter)\\s+(?:(?:de[mnr]\\s+|die\\s+|das\\s+)?(?:\\p{L}+\\s+)?${UNIT_WORD}\\s*)?$`, 'u')
+// „Nach der Unterabschnittsbezeichnung „4. Unterabschnitt“ … wird folgender § 7k eingefügt" (Vorarlberg, 03.12.2026): a division's
+// designation, named as a place, is one too; read as new by its noun („…bezeichnung"), it was wording the column had to print.
+const ANCHOR_RE = new RegExp(`(?<![\\p{L}])(?:[Nn]ach|[Vv]or|[Hh]inter)\\s+(?:(?:de[mnr]\\s+|die\\s+|das\\s+)?(?:(?:\\p{L}+\\s+)?${UNIT_WORD}|(?:Abschnitts|Unterabschnitts|Teil|Hauptstück|Kapitel)bezeichnung)\\s*)?$`, 'u')
 /** Between an old wording and the quotation that says where it stands, nothing else: „das Zitat „X“ nach der Wortfolge „Y“ durch …". */
 const PLACE_BEHIND_RE = new RegExp(`^\\s*(?:[Nn]ach|[Vv]or|[Hh]inter)\\s+(?:(?:de[mnr]\\s+|die\\s+|das\\s+)?(?:\\p{L}+\\s+)?${UNIT_WORD}\\s*)?$`, 'u')
 const NEW_AFTER_RE = /:\s*$|(?<![\p{L}])(?:lautet|lauten|eingefügt|angefügt|vorangestellt|\p{L}*[Bb]ezeichn?ung(?:en)?|folgende[rnms]?(?:\s+\p{L}+){0,3})\s*$/u
@@ -648,6 +659,8 @@ function rangeDesignations(roles: readonly { text: string; role: Role; range: bo
 }
 
 const designationWording = (t: string): Wording => ({ tokens: [t], optional: [false], repeats: true, designation: true })
+/** „wird der bisherige Text (des § 4) als Abs. 1 bezeichnet" (Vorarlberg, 03.12.2026): the unquoted twin of „erhält die Absatzbezeichnung „(1)“". */
+const TEXT_DESIGNATED_RE = /(?<![\p{L}])(?:wird|werden)\s+der\s+bisherige\s+Text\s+(?:des\s+§\s*\d+[a-z]*\s+)?als\s+(?:Abs\.?|Absatz)\s*(\d+[a-z]*)\s+bezeichnet(?![\p{L}])/u
 
 /** What a draft writes, for one law. */
 export interface LawWording {
@@ -857,7 +870,14 @@ export function newNumbers(raw: string): string[] {
 }
 
 /** A unit a line gives another number: „die Abs. 5 bis 9 erhalten die Absatzbezeichnungen „(4)“ bis „(8)“" is five of these. */
-export interface UnitRenumbering { level: number; from: string; to: string; path: AddressPart[] }
+export interface UnitRenumbering {
+  level: number
+  from: string
+  to: string
+  path: AddressPart[]
+  /** The new designation given as an address („als Abs. 4 bis 10 bezeichnet"), not quoted: no quotation writes it (`draftWording`). */
+  unquoted?: true
+}
 
 /** The noun of a line that speaks of a unit's designation. The § has its own reading (`movedOf`). */
 const UNIT_DESIGNATION_RE = /(?:Absatz|Ziffern?|Litera|Buchstaben|Unterabsatz)bezeichn?ung(?:en)?|(?<![\p{L}])Bezeichn?ung(?:en)?(?=\s*[„»]\s*(?:\(\s*\d+[a-z]*\s*\)|\d+[a-z]*\.?|[a-z]{1,2}\)?)\s*[“”«])|[Nn]ummerierung/gu
@@ -928,6 +948,24 @@ export function unitRenumberingsOf(raw: string): { renumberings: UnitRenumbering
     if (!units) continue
     read.add(nounAt)
     units.flatMap((u) => u.ids).forEach((id, i) => renumberings.push({ level, from: id, to: to[i]!, path: units[0]!.path }))
+  }
+  // „die bisherigen Abs. 5 bis 11 werden als Abs. 4 bis 10 bezeichnet", „Im § 2 Abs. 1 werden die bisherigen lit. g bis i als lit. n
+  // bis p bezeichnet" (Vorarlberg, 03.12.2026): the new designations as an address, not quoted. Read the same way: the subject the
+  // address right before the verb or right behind it, as many units of one level on both sides.
+  for (const verb of flat.matchAll(new RegExp(String.raw`(?<![\p{L}])(?:wird|werden)\s+(?:(?:die|der|das)\s+(?:bisherigen?\s+)?(?<inner>${ADDRESS_SOURCE})\s*)?(?:nunmehr\s+)?als\s+(?<target>${ADDRESS_SOURCE})\s*bezeichnet(?![\p{L}])`, 'gu'))) {
+    const inner = verb.groups!.inner
+    const last = inner === undefined ? [...flat.slice(0, verb.index).matchAll(ADDRESS_RE)].at(-1) : null
+    if (inner === undefined && (!last || !/^\s*$/u.test(flat.slice(last.index + last[0].length, verb.index)))) continue
+    const subjectText = inner ?? last![0]
+    const context = contextAt(flat, inner !== undefined ? verb.index + verb[0].indexOf(inner) : last!.index)
+    const subject = addressUnits(subjectText, context)
+    const target = addressUnits(verb.groups!.target!, context)
+    const level = subject.at(-1)?.level
+    if (level === undefined || level === 0 || ![...subject, ...target].every((u) => u.level === level)) continue
+    const from = subject.flatMap((u) => u.ids)
+    const to = target.flatMap((u) => u.ids)
+    if (from.length !== to.length || !from.length) continue
+    from.forEach((id, i) => renumberings.push({ level, from: id, to: to[i]!, path: subject[0]!.path, unquoted: true }))
   }
   // A noun no clause was read for. A first „(1)" set before a §'s text moves no unit („Dem Text des § 27 wird die Absatzbezeichnung „(1)“ vorangestellt").
   const unread = [...flat.matchAll(UNIT_DESIGNATION_RE)].some((m) => !read.has(m.index) && !/^\s*[„»]\s*\(\s*1\s*\)\s*[“”«]\s*vorangestellt(?![\p{L}])/u.test(line.slice(m.index + m[0].length)))
@@ -1368,9 +1406,15 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
       }
       return
     }
+    // The numbering each line names a key by: one per unit, where all its lines that say agree.
+    const numberingOfUnit = (key: string): 'old' | 'new' | null => {
+      const said = new Set(runs.flatMap((r) => (r.line === null ? [] : [numberingOf(r.line, key)])).filter((n) => n !== null))
+      return said.size === 1 ? [...said][0]! : null
+    }
     for (const key of keys) {
       at(draft.law, key).text.push(standing)
       at(draft.law, key).written.push(written)
+      ;(at(draft.law, key).numbering ??= []).push(numberingOfUnit(key))
     }
     for (const run of runs) {
       const roles = run.line === null ? [] : quoteRoles(run.line)
@@ -1387,6 +1431,11 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
           ;(into.numbering ??= []).push({ line: run.line, ...numbering })
           if (struck.moves) (into.moves ??= []).push(...struck.moves)
         }
+        // The designations it gives as an address, as a quoted one gives them (`rangeDesignations`): held as designations only.
+        for (const r of numbering.renumberings) if (r.unquoted) for (const key of keys) at(draft.law, key).wordings.push(designationWording(r.to))
+        // „Im § 35 wird der bisherige Text als Abs. 1 bezeichnet": the first Absatz's designation, given as an address.
+        const textDesignation = TEXT_DESIGNATED_RE.exec(withoutResidue(run.line).replace(QUOTE_RE, ' '))
+        if (textDesignation) for (const key of keys) at(draft.law, key).wordings.push(designationWording(textDesignation[1]!.toLowerCase()))
       }
       for (const t of rangeDesignations(roles)) for (const key of keys) at(draft.law, key).wordings.push(designationWording(t))
       for (const quote of roles) {
@@ -1397,7 +1446,10 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
         if (quote.role !== 'new') continue
         const tokens = strictTokens(quote.text)
         if (!tokens.length) continue
-        for (const key of keys) at(draft.law, key).wordings.push({ tokens, optional: tokens.map(() => false), repeats: true, once: keys.length === 1, ...(quote.designation ? { designation: true } : {}), ...(quote.rewrites && !roles.some((q) => q.role === 'old') ? { bridges: true as const } : {}), ...(quote.heading ? { heading: true as const } : {}) })
+        for (const key of keys) {
+          const numbering = numberingOf(run.line!, key)
+          at(draft.law, key).wordings.push({ tokens, optional: tokens.map(() => false), repeats: true, once: keys.length === 1, ...(quote.designation ? { designation: true } : {}), ...(quote.rewrites && !roles.some((q) => q.role === 'old') ? { bridges: true as const } : {}), ...(quote.heading ? { heading: true as const } : {}), ...(numbering ? { numbering } : {}) })
+        }
       }
       if (!run.payload.length || removesPayload(run.line ?? '')) continue
       const pieces = payloadPieces(run.payload)
@@ -1408,16 +1460,20 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
       for (const piece of pieces) {
         if (piece.key !== null) {
           const into = at(draft.law, piece.key)
-          into.wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}) })
+          // A § the line inserts under its own heading is that number's new §.
+          const numbering = 'adds' in adds ? 'new' : run.line !== null ? numberingOf(run.line, piece.key) : null
+          into.wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(numbering ? { numbering } : {}) })
           if (!keys.includes(piece.key)) {
             into.text.push(standing)
             into.written.push(written)
+            ;(into.numbering ??= []).push(numbering)
           }
         } else if (keyed) {
           // Text before the first § of a payload that prints §§: a division heading, or what the reader did not cut. Whose it is, is not read.
           for (const key of keys) at(draft.law, key).unread ??= STRICT_UNCHECKED.beforeFirst
         } else if (keys.length === 1) {
-          at(draft.law, keys[0]!).wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}) })
+          const numbering = run.line !== null ? numberingOf(run.line, keys[0]!) : null
+          at(draft.law, keys[0]!).wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(numbering ? { numbering } : {}) })
         } else {
           for (const key of keys) at(draft.law, key).unread ??= STRICT_UNCHECKED.severalUnnamed
         }
@@ -1425,6 +1481,46 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
     }
   })
   return out
+}
+
+/**
+ * The numbering a line names the § `key` („§ 3") by (03.12.2026): `old` where every place it names it says „bisherig", `new`
+ * where every one says „nunmehrig" or „(neu)"; null where the line says neither, or both. Inside a quotation a § is wording,
+ * not an address.
+ */
+export function numberingOf(line: string, key: string): 'old' | 'new' | null {
+  const bare = withoutResidue(line).replace(QUOTE_RE, (m) => ' '.repeat(m.length))
+  const id = key.replace(/^§\s*/u, '').toLowerCase()
+  const said = new Set<'old' | 'new' | null>()
+  for (const m of bare.matchAll(ADDRESS_RE)) {
+    const units = addressUnits(m[0], contextAt(bare, m.index))
+    // „§ 6c Abs. 7" is the Absatz, under the § its path names — only where the address writes the § itself: in „Im
+    // nunmehrigen § 6c werden die bisherigen Abs. 2 und 3 …" the „bisherigen" is the Absätze'.
+    if (!/§/u.test(m[0]) || !units.some((u) => (u.level === 0 && u.ids.includes(id)) || u.path.some((x) => x.level === 0 && x.ids.includes(id)))) continue
+    const before = bare.slice(Math.max(0, m.index - 30), m.index)
+    const after = bare.slice(m.index + m[0].length)
+    said.add(/(?<![\p{L}])bisherigen?\s*$/u.test(before) ? 'old' : /(?<![\p{L}])nunmehrigen?\s*$/u.test(before) || /^\s*\(neu\)/u.test(after) ? 'new' : null)
+  }
+  return said.size === 1 ? [...said][0]! : null
+}
+
+/**
+ * The draft's wording for a § that moves, under one of its two numbers (`numberingOf`): under its new number without what a line
+ * says of the § that had it before („der bisherige § 3"), under its old one without what a line says of the § that takes it („der
+ * nunmehrige § 3", a § inserted under it). What says neither stays under both, as before.
+ */
+export function renumberedWording(w: DraftWording | undefined, as: 'new' | 'old'): DraftWording | undefined {
+  if (!w) return w
+  const other = as === 'new' ? 'old' : 'new'
+  const keep = (n: 'old' | 'new' | null | undefined) => n !== other
+  const numbering = w.numbering ?? []
+  return {
+    ...w,
+    wordings: w.wordings.filter((x) => keep(x.numbering)),
+    text: w.text.filter((_, i) => keep(numbering[i])),
+    written: w.written.filter((_, i) => keep(numbering[i])),
+    numbering: numbering.filter((n) => keep(n)),
+  }
 }
 
 /**

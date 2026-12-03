@@ -27,6 +27,8 @@
 import type { LawUnit } from '../lawtext/lawUnits'
 import type { DraftArticle } from '../lawtext/draftArticles'
 import { articleNumberKey, romanOf } from '../text/designation'
+import type { LawDiffSegment, LawDiffUnit } from '../../../shared/types'
+import { lineSegments, withOwnMarks } from './landTguMarks'
 
 /** One text run of a page, upright, in PDF user space (y upwards). */
 export interface TguItem {
@@ -61,6 +63,8 @@ export interface TguLine {
   /** The draft's text: without the struck-through characters */
   neu: string
   marked: boolean
+  /** The line's words as the document marks them (`lineSegments`); absent where they could not be traced */
+  segments?: LawDiffSegment[]
 }
 
 /**
@@ -238,7 +242,10 @@ export function tguLines(page: TguPage): TguLine[] {
     }
     const raw = text(() => true)
     if (!raw) continue
-    lines.push({ raw, old: text((c) => !c.ins), neu: text((c) => !c.del), marked: chars.some((c) => (c.ins || c.del) && c.c.trim() !== '') })
+    const old = text((c) => !c.ins)
+    const neu = text((c) => !c.del)
+    const segments = lineSegments(chars, old, neu)
+    lines.push({ raw, old, neu, marked: chars.some((c) => (c.ins || c.del) && c.c.trim() !== ''), ...(segments ? { segments } : {}) })
   }
   return lines
 }
@@ -283,6 +290,13 @@ export interface TguParagraph {
    * never guessed. Its text in force is § `from`'s, and RIS checks it there.
    */
   from?: string
+  /**
+   * The § as the document marks it, line by line (`TguLine.segments`), for
+   * the page to show the document's own marks (`withOwnMarks`, 03.12.2026).
+   * Absent where a line's marks could not be traced or the § was not read
+   * as one run of lines.
+   */
+  marks?: LawDiffSegment[][]
 }
 
 /** A §'s identity in the comparison: its number, and where it moves, the number it comes from. */
@@ -489,6 +503,8 @@ export function tguParagraphs(lines: readonly TguLine[]): TguParagraph[] {
   let prev = ''
   const retractFrom = (at: number) => {
     if (!open) return
+    delete open.old.marks
+    delete open.neu.marks
     while (openAt.old.length && openAt.old.at(-1)! >= at) { openAt.old.pop(); open.old.old.pop() }
     while (openAt.neu.length && openAt.neu.at(-1)! >= at) { openAt.neu.pop(); open.neu.neu.pop() }
   }
@@ -507,6 +523,8 @@ export function tguParagraphs(lines: readonly TguLine[]): TguParagraph[] {
       openAt = { old: [], neu: [] }
       out.push(unit.old)
       if (unit.neu !== unit.old) out.push(unit.neu)
+      // A renumbered § is two entries: its marks are not one run.
+      else unit.old.marks = []
       if (line.marked) { unit.old.changed = true; unit.neu.changed = true }
       if (/^[„"“]/.test(raw)) quoted.add(unit.neu)
       // The division headings above it, on each side its designation stands on.
@@ -557,6 +575,10 @@ export function tguParagraphs(lines: readonly TguLine[]): TguParagraph[] {
       if (line.old) { old.old.push(line.old); openAt.old.push(i) }
       if (line.neu) { neu.neu.push(line.neu); openAt.neu.push(i) }
       if (line.marked) { old.changed = true; neu.changed = true }
+      if ((line.old || line.neu) && old.marks) {
+        if (line.segments) old.marks.push(line.segments)
+        else delete old.marks
+      }
     } else if (division) {
       // A division's name, under its designation — or an entry of the contents,
       // „§ 5 Begriffe", where the designation was the contents' own.
@@ -585,10 +607,12 @@ export function mergeParagraphs(paragraphs: readonly TguParagraph[]): TguParagra
   for (const p of paragraphs) {
     const key = tguParagraphKey(p)
     const seen = byKey.get(key)
-    if (!seen) byKey.set(key, { ...p, old: [...p.old], neu: [...p.neu] })
+    if (!seen) byKey.set(key, { ...p, old: [...p.old], neu: [...p.neu], ...(p.marks ? { marks: [...p.marks] } : {}) })
     else {
       seen.old.push(...p.old)
       seen.neu.push(...p.neu)
+      if (seen.marks && p.marks) seen.marks.push(...p.marks)
+      else delete seen.marks
       seen.changed ||= p.changed
       // The struck § carries the division heading in force, the underlined one the new.
       if (p.division) seen.division = { ...p.division, ...seen.division }
@@ -685,6 +709,16 @@ function withDivision(lines: readonly string[], division: string | undefined): s
 }
 
 /**
+ * The compared units with the document's own marks as their segments
+ * (`withOwnMarks`, 03.12.2026), found by the marker each unit carries
+ * (`markOf`) — so before `withHeadings` puts the printed headings back.
+ */
+export function withDocumentMarks(units: readonly LawDiffUnit[], paragraphs: readonly TguParagraph[]): LawDiffUnit[] {
+  const byMark = new Map(paragraphs.map((p) => [markOf(p), p] as const))
+  return withOwnMarks(units, (u) => (u.heading?.startsWith(SAME_PARA) ? byMark.get(u.heading)?.marks : undefined))
+}
+
+/**
  * The printed heading of each §, back on the compared units (`tguUnits`) —
  * and the number a renumbered § comes from, where the document prints no
  * text of it in force: 2021-16019 renumbers § 61 to § 83 and underlines all
@@ -698,7 +732,9 @@ export function withHeadings<U extends { heading: string | null; article: string
     const p = u.heading?.startsWith(SAME_PARA) ? byMark.get(u.heading) : undefined
     if (!u.heading?.startsWith(SAME_PARA)) return u
     const heading = p ? (unitOf(p, p.neu.length ? p.neu : p.old)?.heading ?? null) : null
-    return { ...u, heading, ...(p?.from && !u.fromId ? { fromId: paraId(p.from) } : {}) }
+    // The division heading `withDivision` put at the start of the new text (`LawDiffUnit.leadingDivision`).
+    const division = p?.division?.neu && p.neu.length ? { leadingDivision: p.division.neu } : {}
+    return { ...u, heading, ...(p?.from && !u.fromId ? { fromId: paraId(p.from) } : {}), ...division }
   })
 }
 

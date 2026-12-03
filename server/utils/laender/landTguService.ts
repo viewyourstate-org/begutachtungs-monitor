@@ -41,7 +41,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { formatDateDe } from '#shared/utils/format'
 import { diffLawUnits, summarizeDiff } from '../diff/lawDiff'
 import { lawInForce, paragraphByPhrase, paragraphText } from './landKons'
-import { amendedLawsOf, bareLawName, columnParagraphs, cutShort, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, paraId, renamedTo, renumberingsOf, replacementsOf, tguParagraphKey, searchPhrase, standsInRis, tguLines, tguParagraphs, tguUnits, withHeadings, withRenumberings, type ColumnRow, type TguParagraph, type TguReading } from './landTgu'
+import { amendedLawsOf, bareLawName, columnParagraphs, cutShort, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, paraId, renamedTo, renumberingsOf, replacementsOf, tguParagraphKey, searchPhrase, standsInRis, tguLines, tguParagraphs, tguUnits, withDocumentMarks, withHeadings, withRenumberings, type ColumnRow, type TguParagraph, type TguReading } from './landTgu'
 import { draftSource, isMailTitle, landPdfBytes, pagesOfBytes, type PagesReader } from './texts/read'
 import { lawBlocksFromPdfPages } from './draftPdfLaw'
 import type { TextBlock } from '../lawtext/lawUnits'
@@ -768,7 +768,8 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
   if (!kept.length) return { value: unavailable(NONE_SHOWN, { fromDocument, toDocument, withheld, ...beside }), complete }
 
   const { from, to } = tguUnits(kept)
-  const compared = withHeadings(diffLawUnits(from, to), kept)
+  // The changes as the document marks them, where it marks them in one text (`withDocumentMarks`, 03.12.2026).
+  const compared = withHeadings(withDocumentMarks(diffLawUnits(from, to), kept), kept)
   beforeDraftCheck?.(compared)
   const guard = await withoutUndrafted(land, detail, compared, draftPagesOf, bytesOf)
   if (!guard.complete) complete = false

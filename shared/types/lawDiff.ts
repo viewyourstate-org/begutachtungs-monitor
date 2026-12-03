@@ -321,6 +321,14 @@ export interface LawDiffUnit {
   /** Word-level diff for changed units; null when unchanged, inserted, removed or too long */
   segments: LawDiffSegment[] | null
   /**
+   * A Land's Textgegenüberstellung: the heading of a division the draft
+   * changes, printed at the start of `toText` (`tguUnits`, 03.12.2026). The
+   * draft check reads its words as no text of the § (`landTguGuard.ts`),
+   * as the Bund's annex reads a division heading over a §: the draft's
+   * reader leaves quoted division headings out, so no wording holds them.
+   */
+  leadingDivision?: string
+  /**
    * Either side holds text from a table (21.11.2026, `TextBlock.table`): its
    * cells were compared as one run of words, and the page says so
    * (`TABLE_AS_TEXT_DE`).
