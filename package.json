@@ -60,6 +60,7 @@
     "corpus:anhoerungen": "vite-node scripts/corpus/anhoerungen.ts --",
     "corpus:annex-census": "vite-node scripts/corpus/annexCensus.ts --",
     "corpus:eu": "vite-node scripts/corpus/eu.ts --",
+    "corpus:wirkungsdimensionen": "vite-node scripts/corpus/wirkungsdimensionen.ts --",
     "corpus:eu-laender": "vite-node -c vitest.config.ts scripts/corpus/euLaender.ts --",
     "corpus:bund-land": "vite-node -c vitest.config.ts scripts/corpus/bundLand.ts --",
     "corpus:laender-ohne-begutachtung": "vite-node -c vitest.config.ts scripts/corpus/laenderOhneBegutachtung.ts --",

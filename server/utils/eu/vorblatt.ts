@@ -52,8 +52,8 @@ export const EU_HEADING = /Verhältnis\s+zu\s+(?:den\s+)?Rechtsvorschriften\s+de
  * there. A numbered heading's „VI." is left out of the section.
  */
 const AFTER_EU = /(?:\b[IVX]+\.\s*|\b\d+\.\s*)?Auswirkungen\s+auf\s+die\s+verschiedenen\s+Gruppen|Besonderheiten\s+des\s+(?:Normerzeugungs|Normsetzungs|Gesetzgebungs)verfahrens|Vereinfachte\s+wirkungsorientierte|Wirkungsorientierte\s+Folgenabschätzung|Datenschutz-Folgenabschätzung|Inkrafttreten/
-/** The WFA tool's page footer and header lines, dropped before the lines are joined. */
-const PAGE_NOISE = /^\s*(?:\d+\s+von\s+\d+|Seite\s+\d+(?:\s+von\s+\d+)?|www\.ris\.bka\.gv\.at.*)\s*$/i
+/** The WFA tool's page footer and header lines, dropped before the lines are joined — here and in `wfa/wirkungsdimensionen.ts`. */
+export const PAGE_NOISE = /^\s*(?:\d+\s+von\s+\d+|Seite\s+\d+(?:\s+von\s+\d+)?|www\.ris\.bka\.gv\.at.*)\s*$/i
 
 export type VorblattClass =
   /** „Das Vorhaben dient der Umsetzung einer EU-Richtlinie" */
