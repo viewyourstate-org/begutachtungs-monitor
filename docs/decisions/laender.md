@@ -108,7 +108,27 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   text the reader missed (§12.52). „Entfallen" in Oberösterreich's
   one-column form and in Tirol's is not held against the draft (21.11.2026,
   measured): all 42 removed §§ are real repeals, 14 of them in forms
-  `draftDeletes` cannot read (a division, a range, a renumbering).
+  `draftDeletes` cannot read (a division, a range, a renumbering). Nor in
+  Vorarlberg's (03.12.2026): every „neu" and „entfallen" of its five
+  drafts read against the instructions by hand, all backed.
+- **A one-column Textgegenüberstellung shows the changes as the Land marks
+  them** (03.12.2026, `landTguMarks.ts`, `withDocumentMarks`): Oberösterreich,
+  Tirol, Vorarlberg. The words the Land leaves unmarked are fixed, and the
+  word diff no longer aligns across them: where several instructions met in
+  a sentence it showed kept words as new, and the draft check withheld the
+  § (Vorarlberg's Landesbedienstetengesetz § 57). Inside a stretch the Land
+  strikes and writes anew the word diff still says which words differ. The
+  marks are taken only where they rebuild both compared texts word for
+  word; elsewhere the diff stays. Rejected: the marks as blocks — a struck
+  and rewritten sentence where the draft changes two words put „nicht
+  geprüft" on 21 sound §§.
+- **A division heading printed at the start of a §'s new text is no text
+  of it for the draft check** (03.12.2026, the maintainer's decision;
+  `LawDiffUnit.leadingDivision`, `divisionLayout` in `landTguGuard.ts`), as
+  the Bund's annex reads one: the draft's reader leaves quoted division
+  headings out, so no wording held them, and the § was withheld for its
+  heading alone. The heading is shown unheld, without a Vermerk; only where
+  its words stand exactly where the text opens.
 - **What a draft's instructions change and the comparison does not print
   is withheld as `unprinted`** (21.11.2026, `unprintedInstructed`), only for
   a law the comparison holds and never for an anchor („Nach § N wird …
@@ -205,6 +225,14 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 
 ### Reading a Land's PDFs
 
+- **Vorarlberg's Textgegenüberstellung is read by colour and rule**
+  (03.12.2026, `landTguColour.ts` over Tirol's flow, `landTguColourFlow.ts`).
+  The form is decided once per document: ruled, where the coloured text
+  stands underlined (5 % or more); colour only, where nothing is underlined
+  but something is struck. A hue's side is the rule it keeps to; its rule
+  must touch the character. A third colour (Vorarlberg's green: another
+  draft's changes) withholds the § as `foreign`. The Steiermark's form reads
+  the same way in tests and stays off while PALLAST blocks the monitor.
 - **Oberösterreich's marks are read where the page puts each letter**
   (20.11.2026, `landTguPdf.ts` `textState`, `landTgu.ts` `placedCentres`).
   A run's width shared out over its glyphs put a letter after a space up
@@ -456,6 +484,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Oberösterreich Textgegenüberstellung: §§ confirmed / new / withheld | 1,301 / 239 / 213 | 73 drafts · 22.10.2026 (§12.45) |
 | Salzburg title search against the Land's own link | laws 262 of 267, Verordnungen 355 of 357 | 22.10.2026 (§12.47) |
 | Salzburg Textgegenüberstellung: §§ shown / withheld | 1,716 / 451 | 147 drafts, 140 with a comparison · 14.11.2026 |
+| Vorarlberg Textgegenüberstellung: §§ compared / shown / withheld | 269 / 266 / 31; „weicht ab" 3, another draft's colour (`foreign`) 15 | 5 drafts of the survey, from the cache · 03.12.2026 |
 | Changed §§ with a per-§ reasoning | Oberösterreich 88 %, Salzburg 65 % | 25 drafts each (§12.53) |
 | Land Textgegenüberstellung, right column found in the draft | 552 of 552 judgeable §§ | 63 documents, Oberösterreich, Salzburg, Tirol, Wien, 1,160 §§ shown, GP XXVIII · 19.11.2026 |
 | The same check under fault injection, caught | another § of the same draft appended 57.0 % (312/547), another draft's sentence 76.4 % (422/552); with the word-for-word rule (`landTguStrict.ts`), where the draft quotes the wording: a number changed 611 of 652, one word swapped 876 of 934, a sentence dropped 315 of 348. The Bund's annex gate has no such rule | same · 20.11.2026 |

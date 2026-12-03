@@ -33,6 +33,13 @@ holds, and the other areas: `docs/decisions.md`.
 - **Only typography is normalised, in both directions** (21.11.2026): no
   letter, no digit, no order, no threshold; a single word is a finding.
   Details: the header of `laender/landTguStrict.ts`, `respace`.
+- **A § that moves is held under each number only for what the draft says
+  of it there** (03.12.2026, `numberingOf`, `renumberedWording`): under the
+  new number without the lines that call it „bisherig", under the old one
+  without those that call it „nunmehrig" or „(neu)" and without a § the
+  draft inserts under that number. A line that says neither counts for
+  both, as before. Vorarlberg's Vergabenachprüfungsgesetz § 2 (until then
+  § 3) was asked for the wording of the nunmehrige § 3.
 - **A corpus that moves correctly says nothing about a rule that loosens
   the check** (23.11.2026): of nine rules that let the draft check account
   for more, whose 17 real §§ all read sound, two readers told to break them
@@ -137,6 +144,10 @@ cleared KommAustria-G § 2 wrongly.
   come from the payload (about 10 of 1,207); a payload stretch printed
   twice; „1-5" against „15"; a renumbering in an unread phrasing is
   compared by number (a net on text likeness would cost two sound §§).
+  Read since 03.12.2026 (`unitRenumberingsOf`, `TEXT_DESIGNATED_RE`): new
+  designations given as an address („die bisherigen Abs. 5 bis 11 werden
+  als Abs. 4 bis 10 bezeichnet", „der bisherige Text als Abs. 1"), held as
+  designations only, never as the same figure in the text.
 - **„(entfällt)" over an elided row** passes 330 of 399 injected faults on
   the table path; no such row of the corpus stands opposite an elided left
   column.
