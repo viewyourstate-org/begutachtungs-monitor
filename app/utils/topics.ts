@@ -1,9 +1,9 @@
 /**
  * The topics Parliament assigns a Ministerialentwurf, as the pages say them
  * (03.12.2026): the select „Thema" on `/entwuerfe`, its chip and its notes,
- * the line on a draft's page, the line under the homepage's first door. The
- * German copy of all of them stands here, so a second language replaces
- * this module and no template.
+ * and the line on a draft's page. The German copy of all of them stands
+ * here, so a second language replaces this module and no template; the
+ * homepage's line keeps its words with the page's (`HOME_DE`).
  *
  * What a row's topics are and how they are counted and matched is
  * `shared/utils/topics.ts`; this module only words and links them.
@@ -21,9 +21,6 @@ export const TOPIC_DE = {
   all: 'Alle Themen',
   /** The select's last option and the chip for `?thema=ohne`. */
   none: 'Noch ohne Thema',
-  /** The same in the homepage's line, where it follows the topics in lower case. */
-  homeNone: 'noch ohne Thema',
-  homeLead: 'Nach Thema:',
   /** The link after the sentence on the untagged drafts in view. */
   untaggedLink: 'Noch ohne Thema ansehen',
   /** A Land's chip while a topic is chosen (`SourceChips`), as the Ministerium's. */

@@ -26,16 +26,18 @@
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { AnliegenListResponse, DashboardSecondRound, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
+import type { AnliegenListResponse, DashboardSecondRound, DraftSummary, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
 import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
 import { formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
+import { TOPIC_NONE, topicCounts } from '#shared/utils/topics'
 import { anliegenOpenCount, anliegenUnreadDe } from './anliegenView'
 import type { HalfState } from './draftFilters'
 import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView } from './euFenster'
 import { blockStateLine } from './lateBlocks'
 import { SECOND_ROUND_WINDOW } from './spine'
+import { topicQuery } from './topics'
 import { EU_BUERGERINITIATIVEN_HREF, EU_FENSTER_HREF, WEGE_PATH, WEGE_STATE, type WegeJurisdiction } from './wege'
 
 /* ------------------------------------------------------------------ */
@@ -64,6 +66,9 @@ export const HOME_DE = {
     'Und was danach aus jedem Entwurf wurde – Regierungsvorlage, Beschluss, Gesetzblatt –, soweit Bund und Länder es veröffentlichen.',
   ],
   actHeading: 'Jetzt mitreden',
+  /** The first door's line of topics (`openTopicLinks`), and its last link. */
+  topicsLead: 'Nach Thema:',
+  topicsNone: 'noch ohne Thema',
   followHeading: 'Was daraus wurde',
   wegeLink: { label: 'Alle Wege der Gesetzgebung', href: WEGE_PATH },
 } as const
@@ -163,6 +168,39 @@ export function homeDoorOf(id: DoorId): Door {
   const door = DOORS.find((d) => d.id === id)
   if (!door) throw new Error(`unknown door ${id}`)
   return door
+}
+
+/**
+ * „Nach Thema:" under the first door (03.12.2026): every topic Parliament
+ * assigned an open Ministerialentwurf among the rows the page holds
+ * (`/api/dashboard`'s `open`), sorted by label, each with its count and a
+ * link into the door's own list under that topic; last, while there is
+ * one, „noch ohne Thema". Null where no row's topics are known — the map
+ * that carries them was not at hand — and the line then stands back.
+ *
+ * THE COUNT IS THE LIST'S (`docs/decisions/lists.md`): counted by
+ * `topicCounts`, the function the list's menu counts with, over the open
+ * rows — every running Frist of the period, the carried-over ones
+ * included, as `/api/drafts` without a period gathers them. The link is the
+ * door's own list, `status=open&station=begutachtung`, and not
+ * `status=open` alone: that one adds the drafts whose Regierungsvorlage
+ * takes Stellungnahmen, which these rows do not hold. So a topic's number
+ * is the number of rows its link opens, by the door's own equivalence: a
+ * running Frist stands at the Begutachtung.
+ *
+ * `suffix` is what every list link of the page carries after its own
+ * parameters (the sources, `&quellen=…`).
+ */
+export function openTopicLinks(
+  open: readonly Pick<DraftSummary, 'topics'>[],
+  suffix = '',
+): { label: string; count: number; to: string }[] | null {
+  if (!open.some((d) => d.topics !== undefined)) return null
+  const href = (thema: string) => `${homeDoorOf('begutachtung').href}&${topicQuery(thema)}${suffix}`
+  const { options, untagged } = topicCounts(open)
+  const links = options.map((o) => ({ label: o.label, count: o.count, to: href(o.label) }))
+  if (untagged > 0) links.push({ label: HOME_DE.topicsNone, count: untagged, to: href(TOPIC_NONE) })
+  return links.length ? links : null
 }
 
 /* ------------------------------------------------------------------ */

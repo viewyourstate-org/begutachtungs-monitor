@@ -16,8 +16,13 @@ import {
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
+  openTopicLinks,
   parlamentDoorAnswer,
 } from '../app/utils/doors'
+import { filterDraftList } from '../server/utils/parliament/draftList'
+import { topicMatches } from '../shared/utils/topics'
+import { draftFiltersFromQuery } from '../app/utils/draftFilters'
+import { draftSummary } from './helpers/builders'
 
 /* The homepage's doors (16.11.2026): what is open, said only once the
  * source answered, never as a zero for a failure, and the same number the
@@ -210,5 +215,45 @@ describe('a door\'s `open` flag — whether the row shows the blue chip (16.11.2
     for (const a of answers) expect(a).toMatchObject({ open: false })
     expect(parlamentDoorAnswer({ items: [vorlage('1 d.B.')] })).toMatchObject({ open: true })
     expect(anliegenDoorAnswer(anliegenList([anliegenRow({ open: true })]))).toMatchObject({ open: true })
+  })
+})
+
+describe('„Nach Thema" under the first door (03.12.2026)', () => {
+  const open = [
+    draftSummary({ inr: 1, active: true, topics: ['Bildung'] }),
+    draftSummary({ inr: 2, active: true, topics: ['Soziales', 'Bildung'] }),
+    draftSummary({ inr: 3, active: true, topics: [] }),
+    draftSummary({ inr: 4, active: true }),
+    // Carried over from the period before, its own map read.
+    draftSummary({ gp: 'XXVII', inr: 1, active: true, topics: ['Arbeit'] }),
+  ]
+
+  it('names every topic of an open draft, sorted, then „noch ohne Thema", each into the door\'s list', () => {
+    expect(openTopicLinks(open, '&quellen=bund')).toEqual([
+      { label: 'Arbeit', count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=Arbeit&quellen=bund' },
+      { label: 'Bildung', count: 2, to: '/entwuerfe?status=open&station=begutachtung&thema=Bildung&quellen=bund' },
+      { label: 'Soziales', count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=Soziales&quellen=bund' },
+      { label: HOME_DE.topicsNone, count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=ohne&quellen=bund' },
+    ])
+  })
+
+  it('stands back where no open row\'s topics are known', () => {
+    expect(openTopicLinks([draftSummary({ active: true })])).toBeNull()
+    expect(openTopicLinks([])).toBeNull()
+  })
+
+  /* The number beside a topic is the number of rows its link opens: the
+   * list's steps for its Ministerialentwürfe — the endpoint's filter under
+   * the link's status and station, then the page's topic cut — over the
+   * rows the list holds besides: a draft in the second round, open on its
+   * Regierungsvorlage and not on its Frist. */
+  it('counts what the list behind each link shows', () => {
+    const secondRound = draftSummary({ inr: 9, active: false, topics: ['Bildung'], chain: { station: 'rv', rvCitation: '9 d.B.', rvDate: null, bgblNumber: null, filingOpen: true } })
+    const listRows = [...open, secondRound]
+    for (const link of openTopicLinks(open)!) {
+      const f = draftFiltersFromQuery(Object.fromEntries(new URLSearchParams(link.to.split('?')[1])))
+      const served = filterDraftList(listRows, { status: f.status, stations: f.stations, ministry: undefined, q: undefined, stationsUsable: true })
+      expect(served.filter((d) => topicMatches(d.topics, f.thema))).toHaveLength(link.count)
+    }
   })
 })

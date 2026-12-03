@@ -33,6 +33,7 @@ import {
   HOME_DE,
   anliegenDoorAnswer,
   homeDoorOf,
+  openTopicLinks,
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
@@ -40,6 +41,7 @@ import {
   type DoorAnswer,
   type DoorId,
 } from '~/utils/doors'
+import { formatNumberDe } from '#shared/utils/format'
 
 /* The sentence that travels with every shared link (16.11.2026): where one
    can take part, then what became of a draft — the page's order. Until then
@@ -326,6 +328,11 @@ const unreadableLaender = computed(() => unreadableOf(laender.value?.sources, la
 const sourcesParam = computed(() => (sourcesQuery.value ? `&quellen=${sourcesQuery.value}` : ''))
 const openDoor = homeDoorOf('begutachtung')
 const openListHref = computed(() => `${openDoor.href}${sourcesParam.value}`)
+/* „Nach Thema:" under the first door (03.12.2026, `openTopicLinks`): the
+ * topics of the open Ministerialentwürfe the page holds, each with the count
+ * of rows its link opens. The topics are the Bund's: not while it is
+ * unticked, nor before the dashboard's answer. */
+const openTopics = computed(() => (bund.value && data.value ? openTopicLinks(data.value.open, sourcesParam.value) : null))
 
 /**
  * What is open right now, both kinds, in ONE deadline-ordered list.
@@ -775,6 +782,19 @@ function submitSearch() {
           >
             {{ openDoor.label }}
           </ListHeader>
+          <!-- What the open drafts are about, before the box (03.12.2026): a
+               row of links set apart by gaps, never by dots, each a target of
+               its own like the subscribe links, the count beside the topic in
+               figures that line up. -->
+          <p v-if="openTopics" class="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-ink-secondary">
+            <span>{{ HOME_DE.topicsLead }}</span>
+            <NuxtLink
+              v-for="t in openTopics"
+              :key="t.to"
+              :to="t.to"
+              class="inline-flex min-h-target items-center gap-1 link-inline"
+            >{{ t.label }} <span class="tabular-nums">{{ formatNumberDe(t.count) }}</span></NuxtLink>
+          </p>
           <!-- Directly under the heading, not under the list: this one is
                  not provenance but a correction to what the list claims, and a
                  reader who learns at the bottom that rows are missing has
