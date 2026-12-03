@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WFA_NEGATIVE, WFA_POSITIVE, readWirkungsdimensionen } from '../server/utils/wfa/wirkungsdimensionen'
+import { WFA_NEGATIVE, WFA_POSITIVE, combineWirkungsdimensionen, readWirkungsdimensionen } from '../server/utils/wfa/wirkungsdimensionen'
 
 /*
  * Short line arrays in the shape `linesOfPages` hands the reader: the WFA
@@ -83,5 +83,39 @@ describe('readWirkungsdimensionen', () => {
     // A part whose list holds no known name makes the whole unknown.
     expect(readWirkungsdimensionen([...head, WFA_POSITIVE, 'Finanzielle Auswirkungen', 'Teil 2', WFA_POSITIVE, 'Tourismus']))
       .toEqual({ kind: 'unknown' })
+  })
+})
+
+describe('combineWirkungsdimensionen', () => {
+  const none = { kind: 'none' as const, sentence: WFA_NEGATIVE }
+  const named = (...dimensions: ('Finanzielle Auswirkungen' | 'Umwelt' | 'Klima' | 'Unternehmen')[]) => ({ kind: 'named' as const, dimensions })
+  const unknown = { kind: 'unknown' as const }
+
+  it('takes one Vorblatt as it is', () => {
+    expect(combineWirkungsdimensionen([named('Umwelt')])).toEqual({ reading: named('Umwelt'), gap: null })
+    expect(combineWirkungsdimensionen([none])).toEqual({ reading: none, gap: null })
+  })
+
+  it('joins the names of several in first-seen order, and none counts for nothing beside a name (14/ME XXVIII: Art. I none, Art. II named)', () => {
+    expect(combineWirkungsdimensionen([named('Finanzielle Auswirkungen', 'Klima'), named('Umwelt', 'Finanzielle Auswirkungen')]))
+      .toEqual({ reading: named('Finanzielle Auswirkungen', 'Klima', 'Umwelt'), gap: null })
+    expect(combineWirkungsdimensionen([none, named('Finanzielle Auswirkungen')])).toEqual({ reading: named('Finanzielle Auswirkungen'), gap: null })
+  })
+
+  it('says none only where all say none, with the sentence kept', () => {
+    expect(combineWirkungsdimensionen([none, none, none])).toEqual({ reading: none, gap: null })
+  })
+
+  it('shows what was read beside one that could not be read', () => {
+    expect(combineWirkungsdimensionen([named('Unternehmen'), unknown])).toEqual({ reading: named('Unternehmen'), gap: 'partly-unread' })
+    expect(combineWirkungsdimensionen([null, none])).toEqual({ reading: none, gap: 'partly-unread' })
+  })
+
+  it('has no reading where none is readable, and the gap that fits', () => {
+    expect(combineWirkungsdimensionen([])).toEqual({ reading: null, gap: 'no-vorblatt' })
+    expect(combineWirkungsdimensionen([null])).toEqual({ reading: null, gap: 'no-text' })
+    expect(combineWirkungsdimensionen([null, null])).toEqual({ reading: null, gap: 'no-text' })
+    expect(combineWirkungsdimensionen([unknown])).toEqual({ reading: null, gap: 'unknown-form' })
+    expect(combineWirkungsdimensionen([null, unknown])).toEqual({ reading: null, gap: 'unknown-form' })
   })
 })

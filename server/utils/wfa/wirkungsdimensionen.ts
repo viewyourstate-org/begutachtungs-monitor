@@ -42,7 +42,7 @@
  * (`PAGE_NOISE`), and so are blank lines.
  */
 import { PAGE_NOISE } from '../eu/vorblatt'
-import { WFA_DIMENSIONS, type WfaDimension, type WfaReading } from '../../../shared/types/wfa'
+import { WFA_DIMENSIONS, type VorblattGap, type WfaDimension, type WfaReading } from '../../../shared/types/wfa'
 
 /** One Vorblatt read: one of the two fixed sentences, or neither. */
 export type WfaDocumentReading = WfaReading | { kind: 'unknown' }
@@ -103,4 +103,36 @@ export function readWirkungsdimensionen(raw: readonly string[]): WfaDocumentRead
     if (!listed) return { kind: 'unknown' }
   }
   return { kind: 'named', dimensions }
+}
+
+/** What a draft's Vorblätter say together, and what is missing beside it. */
+export interface WfaCombined {
+  reading: WfaReading | null
+  gap: VorblattGap | null
+}
+
+/**
+ * The Vorblätter of one draft together — a draft can carry two (14/ME
+ * XXVIII). `null` stands for one without a text layer.
+ *
+ * Every readable one (`named` or `none`) counts: the names are their union
+ * in first-seen order, and `none` stands only where all of them say none
+ * (its sentence kept). Where one at least is readable and another is not,
+ * the reading goes out with `partly-unread`. Where none is readable, no
+ * reading: `unknown-form` if one had text, `no-text` if none had, and
+ * `no-vorblatt` for a draft without a Vorblatt at all.
+ */
+export function combineWirkungsdimensionen(readings: readonly (WfaDocumentReading | null)[]): WfaCombined {
+  if (!readings.length) return { reading: null, gap: 'no-vorblatt' }
+  const read = readings.filter((r): r is WfaReading => r !== null && r.kind !== 'unknown')
+  if (!read.length) return { reading: null, gap: readings.some((r) => r !== null) ? 'unknown-form' : 'no-text' }
+  const gap = read.length < readings.length ? 'partly-unread' : null
+  const dimensions: WfaDimension[] = []
+  for (const r of read) {
+    if (r.kind !== 'named') continue
+    for (const d of r.dimensions) if (!dimensions.includes(d)) dimensions.push(d)
+  }
+  if (dimensions.length) return { reading: { kind: 'named', dimensions }, gap }
+  const none = read.find((r) => r.kind === 'none')!
+  return { reading: none, gap }
 }
