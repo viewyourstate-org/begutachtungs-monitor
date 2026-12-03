@@ -1,0 +1,223 @@
+/*
+ * The site's look as far as the reading app of „Feedback zum Monitor"
+ * shares it (03.12.2026, `scripts/feedback/app/`): the heading face and
+ * the design tokens. `main.css` imports this file first; the app's window
+ * imports it without Nuxt UI, which it does not use. Moved here unchanged,
+ * so the window and the site read one set of colours.
+ */
+
+/*
+ * Heading face: Source Serif 4 SemiBold, self-hosted from public/fonts
+ * (SIL OFL, license alongside the file) — the zero-third-party-requests
+ * story stays true. Body text deliberately stays system-ui; the serif
+ * carries wordmark, h1/h2 and stat values only: Aktenlage, not Startup.
+ */
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/SourceSerif4-Semibold.woff2") format("woff2");
+}
+
+/*
+ * Design tokens — light mode only for the prototype (dark mode is a
+ * deliberate later step).
+ * Identity: Tinte, Papier, Textmarker — warm black ink and white sheets
+ * on a deeper warm paper.
+ *
+ * TWO HUES, ONE MEANING EACH (03.10.2026):
+ *
+ *   blue (accent)    YOU CAN DO SOMETHING HERE — on the page (links,
+ *                    buttons) and in the procedure (an open Frist, a
+ *                    Vorlage that still takes Stellungnahmen: the open
+ *                    Stand box, the deadline card). Both are the
+ *                    same sentence, and wherever blue is a ground, WORDS on
+ *                    it say what can be done („Noch 13 Tage",
+ *                    „Stellungnahme möglich", the card's button). Not on the
+ *                    spine: a blue station row was tried and dropped the
+ *                    same day — its dates and counts did not say why it
+ *                    was blue, and the card below it already did.
+ *   yellow (mark)    LOOK AT THIS — the highlighter: the brand, „Neu" (a
+ *                    station reached this week), a search hit, and on the
+ *                    spine the station where the text stands (the dot) and
+ *                    the line it is on now (the wash). It points, it never
+ *                    invites.
+ *
+ * Selection is ink, in neither hue: the active tab's underline, the active
+ * nav item's, the active filter chips, the Filter count, and the ring of
+ * the ticked „Stellungnahme möglich", ink where the unticked one is grey.
+ * A selected control is the one you cannot act on, and blue means you can;
+ * ink is already how the spine marks position (its rail and dots).
+ *
+ * The diff's own kinds are in neither hue either (21.10.2026): „geändert"
+ * amber, „redaktionell" a neutral grey fill (the `diff-*` tokens below). Until then
+ * „geändert" was hueless ink and „redaktionell" wore „unverändert"'s
+ * outline, and readers who write Stellungnahmen could no longer tell the
+ * categories apart — the substance looked the quietest thing on the page.
+ * Status colours below carry urgency and the diff direction, nothing else.
+ *
+ * Tried for a day and reverted: Graphit, the chrome in ink only with
+ * yellow as "you can act". Two reasons it did not hold: a highlighter
+ * reads as "look", not as "go", and links without their blue lost the
+ * one convention every reader brings.
+ *
+ * `static`: Nuxt UI references the accent scale at RUNTIME
+ * (--ui-color-primary-N → var(--color-accent-N)); without `static`,
+ * Tailwind strips unused steps from the build and filled buttons lose
+ * their background color.
+ */
+@theme static {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* Surfaces — Papier & Blätter: cards are true white sheets on a deeper
+     warm paper, so the surface change is perceptible (it wasn't at
+     #fcfcfb on #f9f9f7). */
+  --color-page: #f5f4ef;
+  --color-surface: #ffffff;
+  /* The frame of facts to consult (29.11.2026, maintainer): the page with
+     4 % ink, a step below the paper as the white sheet is a step above it.
+     Set back = consult, raised = operate (the box grammar,
+     docs/decisions/ui.md). A hairline alone (1.24:1 on the page) left the
+     frame lost. Text stays AAA on it: ink 15.7:1, ink-secondary 7.55:1. */
+  --color-frame: #ecebe6;
+
+  /* Ink — AAA contrast system (WCAG 2.2, 1.4.6: 7:1 for body text,
+     computationally verified):
+       ink            16.9:1 on page, 18.4:1 on surface
+       ink-secondary   8.2:1 on page,  9.0:1 on surface
+     ink-muted is an ALIAS of ink-secondary: the two old grays were
+     visually indistinguishable, and #57554f fell below 7:1 on the deeper
+     paper. Hierarchy comes from size and weight, not from lightness. */
+  --color-ink: #14120d;
+  --color-ink-secondary: #4a4945;
+  --color-ink-muted: #4a4945;
+
+  /* Lines (hairline darkened one step for the white sheets) */
+  --color-hairline: #deddd5;
+  /* The hairline inside a filled frame (29.11.2026, maintainer): one step
+     darker, so a separator there keeps the contrast it has on white
+     (1.36:1 on frame, as #deddd5 on surface; #deddd5 on frame is 1.14:1).
+     Set on the frame's descendants only, see `--ground` below. */
+  --color-hairline-on-frame: #cccbc3;
+  --color-baseline: #c3c2b7;
+
+  /* Accent — "you can do something here" (see above). Full scale from the
+     validated sequential blue ramp; Nuxt UI's 'primary' alias consumes it
+     (see app.config.ts). */
+  /* accent-deep is the TEXT-safe accent (links): #104281 = step 800,
+     ≥7:1 on page (9.0), surface (9.7), accent-wash (7.5) AND mark-wash
+     (8.9) — AAA everywhere. accent (500) stays reserved for bar fills /
+     non-text. */
+  --color-accent: #2a78d6;
+  --color-accent-deep: #104281;
+  /* On accent-wash only ink (14.9:1) and accent-deep (7.5:1) stay AAA —
+     ink-secondary lands at 6.0:1 and ink-muted at 5.6:1, both below 7:1.
+     Never put secondary/muted text on the wash. */
+  --color-accent-wash: #cde2fb;
+  --color-accent-50: #e6f0fd;
+  --color-accent-100: #cde2fb;
+  --color-accent-200: #9ec5f4;
+  --color-accent-300: #6da7ec;
+  --color-accent-400: #3987e5;
+  --color-accent-500: #2a78d6;
+  --color-accent-600: #1c5cab;
+  --color-accent-700: #184f95;
+  --color-accent-800: #104281;
+  --color-accent-900: #0d366b;
+  --color-accent-950: #092647;
+
+  /* The link colour as a role, so the two link utilities below say what
+     they mean rather than which step of the scale they use. */
+  --color-link: var(--color-accent-deep);
+
+  /* The hover ground — ONE for every clickable surface: rows, row buttons,
+     summaries, the spine's stations, Nuxt UI's ghost and outline buttons.
+     Translucent ink, so it reads the same over the white sheet, over the
+     paper and over a wash. Replaced five near-identical grounds (bg-page,
+     bg-hairline/40, bg-ink/6, #ebe9e1, none) on 03.10.2026. */
+  --color-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  /* The same ground for a thing that floats over the page's text
+     (01.12.2026, the button „Feedback zum Monitor"): the same share of ink,
+     laid over the surface, so it is opaque. With the translucent ground
+     the button's white gave way under the pointer and the text behind it
+     showed through its label. Keep the share equal to the one above. */
+  --color-hover-on-surface: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+  /* The hover edge — what a bordered form control's border (or ring)
+     darkens to under the pointer: buttons, selects, text inputs. Two steps
+     past baseline, 3.3:1 on surface and 3.0:1 on page, so the change is
+     visible as a change and not as a rendering artefact (hairline →
+     baseline was 1.4 → 1.8, which nobody saw). */
+  --color-hover-edge: #8f8e84;
+
+  /* Der Textmarker — LOOK AT THIS: the brand, „Neu", a search hit, the
+     spine's "the text is here" dot and current row. NEVER a text color, only a ground
+     carrying full ink: ink on mark 13.5:1, ink on mark-wash 16.9:1 — all
+     AAA. Not an open window (that is something to DO — blue). */
+  --color-mark: #ffd84d;
+  --color-mark-wash: #fff3c8;
+
+  /* Status (reserved for state, never decoration; always paired with text).
+     A warning colour, should one come back, sits in the orange zone, NOT
+     yellow — yellow is the highlighter above, and a warning must never
+     read as a highlight.
+     Since 08.09.2026 critical/good carry a second state besides deadlines:
+     the diff direction in the Textvergleich, red for a passage that goes,
+     green for one that arrives — the convention every reader knows from
+     GitHub. Still state, never decoration, and never colour alone: the
+     block names it in words and the gutter repeats it. The strikethrough
+     stays in the word-level diff only — on a whole removed passage it would
+     just make the text harder to read. The diff's grounds use the /18 and
+     /15 washes with full ink (red /10 until 21.10.2026, when the pills were
+     weighed against each other — `diff-*` below); the deadline tones use /30, also under full
+     ink, since 03.10.2026. Serious moved toward orange then: #ec835a at
+     /15 composited to #fcece6 beside critical's #f8e2e2 — two pinks (CIE76
+     ΔE 4.7), and fainter than the common calm box, accent-50, that the
+     rarer urgent tones must outshine (ΔE from white 8.6 against 9.3; the
+     rule is in `deadlineGroundClass`). #ee8c2a sits in the orange zone
+     named above, but a light hue tints little — at /15 it is near white,
+     #fceedf — so it takes /30: #faddbf, ink on it 14.4:1, clearly apart
+     from the „Neu" mark-wash #fff3c8 (ΔE 11.5). Critical followed to /30
+     so that it stays the loudest: #f1c4c4, ink on it 12.0:1, ΔE from white
+     24.1 against serious's 21.7 and accent-50's 9.3 — open < serious <
+     critical, and the two urgent washes 16.9 apart. On the page under the
+     deadline card the order holds (23.6 / 20.8 / 10.1, ink 11.0:1 on the
+     critical ground). */
+  --color-status-good: #0ca30c;
+  --color-status-serious: #ee8c2a;
+  --color-status-critical: #d03b3b;
+
+  /* The diff's middle kinds, between red (goes) and green (arrives)
+     (21.10.2026). Amber for an edited passage — the warm middle between the
+     two, and the colour diff tools use for „modified" where blue is taken.
+     Neutral grey for an editorial change — something moved, but only
+     numbers, dates or punctuation: nothing of substance, so no hue; the
+     hues stay with the substance.
+
+     WEIGHT FOLLOWS THE ORDER OF EVENTS (`BADGE_ORDER`): neu ≈ entfallen >
+     geändert > redaktionell > unverändert, measured as ΔE from the white
+     card the pills stand on — green /15 15.5, red /18 14.1, amber 13.8,
+     grey 8.3. The first amber (#f0d28a, ΔE 42) was the loudest thing in the
+     row and made the edit outshout the whole paragraphs that came and went;
+     red at /10 (7.9) was the quietest. The price of a light amber is its
+     nearness to mark-wash, the highlighter: ΔE 10.2, so it leans to ochre
+     (#d18f00 at 16 %), away from the lemon of `mark`; 11.9 from serious /30.
+     Ink on amber 16.1:1, on grey 15.2:1. The gutters carry the strong
+     tones, paired with words like every diff state.
+
+     Three forms, not three shades: amber fill, grey fill, no fill
+     („unverändert" is white with a hairline ring). Two warm grounds were
+     tried the same day and failed side by side — a sand (#edebe6) read as
+     the page grey „unverändert" then stood on, a tan (#f2e8de) as a paler
+     amber (ΔE 6,8); the grey is 12,6 from amber. Refused on the numbers:
+     yellow for „geändert" (ΔE 3,5 from mark-wash, the colour of a search
+     hit in the very same text), a more orange amber (ΔE 4 from this one,
+     and nearer serious and red), a slate grey (5,4 from accent-50 — blue
+     means act), a lilac grey (a hue with no meaning, near the violet
+     already refused). */
+  --color-diff-changed: #a87d1c;
+  --color-diff-changed-wash: #f8edd6;
+  --color-diff-editorial: #9a988f;
+  --color-diff-editorial-wash: #e8e7e7;
+}
