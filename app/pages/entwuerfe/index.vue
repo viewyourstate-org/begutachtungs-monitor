@@ -19,7 +19,7 @@ import {
 import { cutKeeping } from '~/utils/pagedList'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
-import { TOPIC_DE, topicSelectFor } from '~/utils/topics'
+import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -217,7 +217,7 @@ onNavigate(() => {
  * anyway — every control writes the URL through Vue.
  */
 const moreFilters = computed(
-  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(thema.value !== ''),
+  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== ''),
 )
 const filtersOpen = ref(false)
 
@@ -232,7 +232,6 @@ const activeFilters = computed(() =>
     bis: customSpan.value ? bis.value : '',
     ministry: ministry.value,
     eu: eu.value,
-    thema: thema.value,
   }, periodView.value),
 )
 const clearChip: Record<FilterChipKey, () => void> = {
@@ -243,7 +242,6 @@ const clearChip: Record<FilterChipKey, () => void> = {
   landtag: () => { landtag.value = '' },
   zeitraum: () => { von.value = ''; bis.value = '' },
   ministry: () => { ministry.value = '' },
-  thema: () => { thema.value = '' },
 }
 
 /* With the panel open its selects state their own values; the status chip
@@ -404,11 +402,15 @@ const artSelect = computed(() => artSelectFor({
 const ministryUnavailable = computed(() =>
   !bund.value ? 'Nur für Entwürfe des Bundes' : ohneApplied.value ? OHNE_MINISTRY_REASON : null,
 )
-/* The select „Thema" (03.12.2026), built as the Ressort's: the period's
- * topics from the Ministerialentwürfe, „Noch ohne Thema" last while one is
- * untagged, a chosen value the menu lacks as itself (`topicSelectFor`);
- * unavailable where the Ressort is, for the same reasons in its own words. */
-const topicSelect = computed(() => topicSelectFor(topicOptions.value, topicsUntagged.value, thema.value))
+/* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
+ * from the Ministerialentwürfe, „Noch ohne Thema" last while one is
+ * untagged, a chosen value the menu lacks drawn ticked all the same
+ * (`topicChipsFor`). No counts: the menu is the whole period's before any
+ * filter, and a number beside a chip would not be the rows below it.
+ * Unavailable where the Ressort is, for the same reasons in its own words;
+ * it stays out of the „Filter" count and the closed panel's chips — its own
+ * button, always in view, says what is chosen. */
+const topicChips = computed(() => topicChipsFor(topicOptions.value, topicsUntagged.value, thema.value))
 const topicUnavailable = computed(() =>
   !bund.value ? TOPIC_DE.bundOnly : ohneApplied.value ? TOPIC_DE.ohneReason : null,
 )
@@ -756,6 +758,23 @@ const statementsSortNote = computed(() => {
               aria-hidden="true"
             />
           </UButton>
+          <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
+               behind one button that says what is chosen, in this row
+               because a topic narrows, as the two chips before it do. After
+               „Filter" in the DOM: on a phone „Stellungnahme möglich" and
+               „Filter" keep their one line (25.11.2026) and the topics take
+               the next, the whole line (`basis-full`), their panel opening
+               under the button; from `md` up the button joins the row after
+               „Setzt EU-Recht um" (`md:contents`, „Filter" being hidden
+               there) and its panel opens as a line of its own. On a phone
+               the keyboard therefore meets the topics between „Filter" and
+               its panel. Unavailable with the Ressort's reasons. -->
+          <TopicChips
+            v-model="thema"
+            :options="topicChips"
+            :unavailable="topicUnavailable"
+            class="basis-full md:contents"
+          />
           <!-- Set widths and `block` selects: a native <select> sizes
                itself by its LONGEST option, so the widths are set here.
                From `md` up the selects take a line of their own (since
@@ -827,48 +846,23 @@ const statementsSortNote = computed(() => {
                 </template>
               </TokenSelect>
             </div>
-            <!-- The Ressort and the Thema (03.12.2026) share the rest: a
-                 wrapper that takes the rest of the line where it holds two
-                 readable selects and a line of its own where it does not
-                 (`basis-80`), each select half of it — beside span and Art
-                 the rest is about 300 px, and two selects in it would show
-                 neither name. On a phone a cell of the panel's column. -->
-            <div class="grid min-w-0 grid-cols-1 gap-2 md:flex md:flex-1 md:basis-80">
-              <!-- The Ressort; its names are the longest. -->
-              <div class="min-w-0 md:flex-1">
-                <label for="filter-ministry" class="sr-only">Ministerium</label>
-                <!-- Off with the Bund: a Land's draft has no Ministerium; and
-                     under „Ohne Entwurf" its rows carry none. -->
-                <TokenSelect
-                  id="filter-ministry"
-                  v-model="ministry"
-                  block
-                  :unavailable="ministryUnavailable"
-                >
-                  <TokenOption value="">Alle Ministerien</TokenOption>
-                  <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
-                    {{ m.name || m.code }}
-                  </TokenOption>
-                </TokenSelect>
-              </div>
-              <!-- The topic Parliament assigns a Ministerialentwurf, built
-                   as the Ressort's select and beside it: off with the Bund
-                   and under „Ohne Entwurf"; no counts, as the Ressort has
-                   none. What it cannot hold is said above the rows. -->
-              <div class="min-w-0 md:flex-1">
-                <label for="filter-thema" class="sr-only">{{ TOPIC_DE.select }}</label>
-                <TokenSelect
-                  id="filter-thema"
-                  v-model="thema"
-                  block
-                  :unavailable="topicUnavailable"
-                >
-                  <TokenOption value="">{{ TOPIC_DE.all }}</TokenOption>
-                  <TokenOption v-for="t in topicSelect" :key="t.value" :value="t.value">
-                    {{ t.label }}
-                  </TokenOption>
-                </TokenSelect>
-              </div>
+            <!-- The Ressort takes the rest of the line, so the filters end
+                 where the search below ends; its names are the longest. -->
+            <div class="min-w-0 md:flex-1">
+              <label for="filter-ministry" class="sr-only">Ministerium</label>
+              <!-- Off with the Bund: a Land's draft has no Ministerium; and
+                   under „Ohne Entwurf" its rows carry none. -->
+              <TokenSelect
+                id="filter-ministry"
+                v-model="ministry"
+                block
+                :unavailable="ministryUnavailable"
+              >
+                <TokenOption value="">Alle Ministerien</TokenOption>
+                <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
+                  {{ m.name || m.code }}
+                </TokenOption>
+              </TokenSelect>
             </div>
           </div>
         </div>

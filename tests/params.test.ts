@@ -210,12 +210,16 @@ describe('readListQuery', () => {
     expect(readListQuery(query({ q: Array(MAX_LIST_QUERY_TERMS).fill('wort').join(' ') })).q).toBeDefined()
   })
 
-  /* `?thema=` (03.12.2026): one label, case kept — Parliament's own words. */
-  it('reads a topic as written, trimmed, and caps it like the search', () => {
-    expect(readListQuery(query({ thema: ' Klima, Umwelt und Energie ' })).thema).toBe('Klima, Umwelt und Energie')
-    expect(readListQuery(query({ thema: 'ohne' })).thema).toBe('ohne')
+  /* `?thema=` (03.12.2026; repeated): labels as written,
+   * case kept — Parliament's own words — in the menu's order. */
+  it('reads every topic as written, trimmed, in the menu\'s order, and caps them like the search', () => {
+    expect(readListQuery(query({ thema: ' Klima, Umwelt und Energie ' })).thema).toEqual(['Klima, Umwelt und Energie'])
+    expect(readListQuery(query({ thema: ['ohne', 'Soziales', 'Bildung', 'Soziales'] })).thema).toEqual(['Bildung', 'Soziales', 'ohne'])
     expect(readListQuery(query({ thema: '  ' })).thema).toBeUndefined()
     expect(refusal(() => readListQuery(query({ thema: 'x'.repeat(MAX_LIST_QUERY_CHARS + 1) })))).toEqual({ statusCode: 400, statusMessage: 'Das Thema ist zu lang' })
+    const many = Array.from({ length: 26 }, (_, i) => `Thema ${i}`)
+    expect(readListQuery(query({ thema: many.slice(0, 25) })).thema).toHaveLength(25)
+    expect(refusal(() => readListQuery(query({ thema: many })))).toEqual({ statusCode: 400, statusMessage: 'Zu viele Themen' })
   })
 
   it('refuses a search longer than the cap, the way /api/suche does', () => {

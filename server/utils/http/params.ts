@@ -26,6 +26,7 @@ import { RIS_ID_RE } from '#shared/utils/risConsultations'
 import { itypOfKind } from '#shared/utils/procedureRoot'
 import { firstQueryValue, MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from '#shared/utils/queryParams'
 import { queryReadings } from '#shared/utils/textMatch'
+import { MAX_TOPICS, normalizeTopics, queryValues } from '#shared/utils/topics'
 import { readEuFilter, type EuFilter } from '../eu/euFilter'
 
 const INVALID_GP = 'Ungültige Gesetzgebungsperiode (römische Ziffern erwartet)'
@@ -300,13 +301,14 @@ export interface ListQuery {
    */
   eu?: EuFilter
   /**
-   * `?thema=<label>`: only the drafts Parliament assigned that topic;
-   * `ohne` (`TOPIC_NONE`) the drafts not tagged yet. One value, trimmed,
-   * case kept — the labels are Parliament's („Klima, Umwelt und Energie").
-   * The RIS half reads the vocabulary and ignores it: its records carry no
-   * topic.
+   * `?thema=<label>`, repeated for several (`?thema=A&thema=B`, 03.12.2026):
+   * the drafts Parliament assigned ANY of those topics; `ohne`
+   * (`TOPIC_NONE`) the drafts not tagged yet. Trimmed, case kept — the
+   * labels are Parliament's („Klima, Umwelt und Energie") — repeats dropped,
+   * in the menu's order (`normalizeTopics`). Empty is no filter. The RIS
+   * half reads the vocabulary and ignores it: its records carry no topic.
    */
-  thema?: string
+  thema?: string[]
 }
 
 /**
@@ -348,15 +350,20 @@ export function readListQuery(event: H3Event): ListQuery {
     ministry: firstQueryValue(query.ministry)?.toUpperCase(),
     q: readListSearch(firstQueryValue(query.q)),
     eu: readEuFilter(firstQueryValue(query.eu)),
-    thema: readListTopic(firstQueryValue(query.thema)),
+    thema: readListTopics(queryValues(query.thema)),
   }
 }
 
-/** `?thema=`, trimmed, within `MAX_LIST_QUERY_CHARS` — else 400; empty is none. */
-function readListTopic(raw: string | undefined): string | undefined {
-  if (raw === undefined) return undefined
-  if (raw.length > MAX_LIST_QUERY_CHARS) throw createError({ statusCode: 400, statusMessage: 'Das Thema ist zu lang' })
-  return raw.trim() || undefined
+/**
+ * `?thema=`, every value: each within `MAX_LIST_QUERY_CHARS`, at most
+ * `MAX_TOPICS` of them — else 400, as the search's caps. Never a choice cut
+ * short: fewer topics would answer a different question. None is no filter.
+ */
+function readListTopics(raw: readonly string[]): string[] | undefined {
+  if (raw.some((v) => v.length > MAX_LIST_QUERY_CHARS)) throw createError({ statusCode: 400, statusMessage: 'Das Thema ist zu lang' })
+  const topics = normalizeTopics(raw)
+  if (topics.length > MAX_TOPICS) throw createError({ statusCode: 400, statusMessage: 'Zu viele Themen' })
+  return topics.length ? topics : undefined
 }
 
 /** `?q=`, lowercased, within `MAX_LIST_QUERY_CHARS` and `MAX_LIST_QUERY_TERMS` — else 400. */

@@ -223,10 +223,29 @@ and the site search. What an entry holds, and the other areas:
   unfiltered and one „Gerade nicht abrufbar" sentence says so. With it, a
   draft whose topics are unknown matches no topic and is counted in a
   sentence of its own, never dropped in silence.
-- **An untagged draft stays reachable.** The select ends with „Noch ohne
-  Thema" (`?thema=ohne`) while a draft of the period is untagged, and under
-  every other topic one „Nicht veröffentlicht" sentence counts the untagged
-  drafts the other filters leave and links to them.
+- **A tick box per topic, and several mean OR** (03.12.2026,
+  `TopicChips`). On `/entwuerfe` one button „Themen" in the row of
+  „Stellungnahme möglich", saying what is chosen („Themen: alle", „Themen:
+  Bildung", „Themen: 2 gewählt"), opens the period's topics in place below
+  it, the Länder control's grammar; without counts, since the menu is the
+  whole period's. A row stands if it carries any chosen topic; „Noch ohne
+  Thema" is one possible member. None ticked narrows nothing, so there is no
+  „Alle Themen" and no select-all: every topic ticked is not the same as
+  none, it drops the untagged drafts and every row without a topic. A
+  chosen value the menu lacks stays drawn, ticked. Not in the „Filter"
+  count nor its chips: the button itself says it. Unavailable, dashed with
+  the Ministerium's reasons, without the Bund and under „Ohne Entwurf".
+- **The address carries the choice, and nothing stores it.** The parameter
+  repeats, `?thema=A&thema=B`, in the menu's order, repeats dropped, at most
+  25 (`/api/drafts` answers 400 above); a single value is `?thema=Bildung`
+  as before. Values are never joined: labels carry commas. Neither cookie
+  nor browser storage keeps it, because a stored narrowing would by default
+  hide the drafts Parliament has not tagged yet, which are the newest, and
+  every Verordnungsentwurf.
+- **An untagged draft stays reachable.** The menu ends with „Noch ohne
+  Thema" (`?thema=ohne`) while a draft of the period is untagged, and
+  unless it is among the chosen, one „Nicht veröffentlicht" sentence counts
+  the untagged drafts the other filters leave and links to them alone.
 - **Under a topic only Ministerialentwürfe stand.** Verordnungsentwürfe,
   the Länder's drafts, the Vorlagen, Anträge and treaties and the laws
   without a draft stand under none: Parliament assigns the topic, and in
@@ -241,7 +260,7 @@ and the site search. What an entry holds, and the other areas:
   leaves, the search included, and a topic costs no request;
   `/api/drafts?thema=` filters the same way for every other caller. The
   menu is taken over the whole period before any filter, as the
-  Ministerium's.
+  Ministerium's. One predicate everywhere, several topics included.
 - **The homepage's count beside a topic is the list's.** „Nach Thema:"
   under the first door counts with `topicCounts`, the menu's function,
   over the open drafts `/api/dashboard` holds — the carried-over ones
@@ -293,6 +312,11 @@ and the site search. What an entry holds, and the other areas:
     may show the groups' counts as links, with Enter opening the page.
 
 ## Rejected alternatives
+
+- **A select „Thema" in the „Filter" panel** (built 03.12.2026, replaced
+  03.12.2026). A select takes one topic; a tick box per topic lets a reader
+  with two concerns choose both, and the control stands at what it changes,
+  in the row that narrows, not behind „Filter".
 
 - **Our own full-text index.** RIS already indexes the full text; a copy
   means operating it (§12.31).

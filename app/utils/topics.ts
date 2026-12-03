@@ -1,9 +1,10 @@
 /**
  * The topics Parliament assigns a Ministerialentwurf, as the pages say them
- * (03.12.2026): the select „Thema" on `/entwuerfe`, its chip and its notes,
- * and the line on a draft's page. The German copy of all of them stands
- * here, so a second language replaces this module and no template; the
- * homepage's line keeps its words with the page's (`HOME_DE`).
+ * (03.12.2026): the tick boxes „Themen" on `/entwuerfe` and in the
+ * homepage's open list (`TopicChips`, 03.12.2026), the list's notes under a
+ * choice, and the line on a draft's page. The German copy of all of them
+ * stands here, so a second language replaces this module and no template;
+ * the homepage's own sentences stay with the page's (`HOME_DE`).
  *
  * What a row's topics are and how they are counted and matched is
  * `shared/utils/topics.ts`; this module only words and links them.
@@ -13,21 +14,23 @@
 import type { TopicOption } from '#shared/types'
 import { formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { TOPIC_NONE } from '#shared/utils/topics'
+import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
+import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues } from '#shared/utils/topics'
 
 export const TOPIC_DE = {
-  /** The select's name, for the screen reader (its label is `sr-only`, as the others'). */
-  select: 'Thema',
-  all: 'Alle Themen',
-  /** The select's last option and the chip for `?thema=ohne`. */
+  /** The control's word: the closed button's lead, the open line's lead, the panel's name. */
+  topics: 'Themen',
+  /** The closed button with nothing chosen: nothing narrowed, as the Länder's „keine". */
+  noneChosen: 'alle',
+  /** The chip for `ohne`, last of the menu. */
   none: 'Noch ohne Thema',
   /** The link after the sentence on the untagged drafts in view. */
   untaggedLink: 'Noch ohne Thema ansehen',
   /** A Land's chip while a topic is chosen (`SourceChips`), as the Ministerium's. */
   laenderReason: 'Länder-Entwürfe haben kein Thema des Parlaments',
-  /** The select's reason under „Ohne Entwurf" (`coherentFilters` clears it there). */
+  /** The button's reason under „Ohne Entwurf" (`coherentFilters` clears the choice there). */
   ohneReason: 'Gesetze und Vorlagen ohne Entwurf stehen unter keinem Thema',
-  /** The select's reason without the Bund — the Ministerium's words. */
+  /** The button's reason without the Bund — the Ministerium's words. */
   bundOnly: 'Nur für Entwürfe des Bundes',
   /**
    * The map that carries the topics was not at hand: the rows stand
@@ -41,9 +44,32 @@ export const TOPIC_DE = {
   },
 } as const
 
-/** The closed panel's chip: „Thema: Bildung", or „Noch ohne Thema". */
-export function topicChipDe(thema: string): string {
-  return thema === TOPIC_NONE ? TOPIC_DE.none : `Thema: ${thema}`
+/** A chosen value in words: its label, „Noch ohne Thema" for `ohne`. */
+export function topicLabelDe(thema: string): string {
+  return thema === TOPIC_NONE ? TOPIC_DE.none : thema
+}
+
+/**
+ * What the closed button says (03.12.2026), so a closed control never hides
+ * a choice: „Themen: alle" with none chosen — nothing narrowed —, the one
+ * topic by its name, and a count from two on: two labels of up to 30
+ * characters do not fit a phone's line.
+ */
+export function topicButtonLabelDe(chosen: readonly string[]): string {
+  if (!chosen.length) return `${TOPIC_DE.topics}: ${TOPIC_DE.noneChosen}`
+  if (chosen.length === 1) return `${TOPIC_DE.topics}: ${topicLabelDe(chosen[0]!)}`
+  return `${TOPIC_DE.topics}: ${chosen.length} gewählt`
+}
+
+/**
+ * The chosen topics an address names (`?thema=A&thema=B`, a single
+ * `?thema=A` as before): every value, trimmed, repeats dropped, in the
+ * menu's order (`normalizeTopics`). Where the endpoint answers 400 the page
+ * reads what it can instead of an error card: a value longer than
+ * `MAX_LIST_QUERY_CHARS` is dropped, and past `MAX_TOPICS` the rest.
+ */
+export function topicsFromQuery(value: unknown): string[] {
+  return normalizeTopics(queryValues(value).filter((v) => v.length <= MAX_LIST_QUERY_CHARS)).slice(0, MAX_TOPICS)
 }
 
 /**
@@ -84,18 +110,29 @@ export function topicUnknownDe(n: number): string | null {
   )
 }
 
+/** One tick box of `TopicChips`: the value it writes, its words, and its count where the view gives one. */
+export interface TopicChip {
+  value: string
+  label: string
+  count?: number
+}
+
 /**
- * The select's options after „Alle Themen": the period's topics, then
- * „Noch ohne Thema" while a draft of the period is untagged. A chosen value
- * the menu does not hold stands as itself at the end — a link from another
- * period, or before the menu is there — never as a blank select (the
- * Ministerium's rule, `ministries` on `/entwuerfe`).
+ * The tick boxes (03.12.2026): the topics, then „Noch ohne Thema" while a
+ * draft is untagged. A chosen value the menu lacks — a link from another
+ * period, a bookmark weeks later, the menu not there yet — is drawn too, a
+ * choice is never hidden; with `counts` it stands at 0. In the menu's order
+ * (`compareTopics`), so a chosen chip does not jump. No „Alle Themen": none
+ * ticked is no narrowing, and all ticked is not the same (it drops the rows
+ * without a topic).
  */
-export function topicSelectFor(options: readonly TopicOption[], untagged: number, chosen: string): { value: string; label: string }[] {
-  const out = options.map((o) => ({ value: o.label, label: o.label }))
-  if (untagged > 0 || chosen === TOPIC_NONE) out.push({ value: TOPIC_NONE, label: TOPIC_DE.none })
-  if (chosen && !out.some((o) => o.value === chosen)) out.push({ value: chosen, label: chosen })
-  return out
+export function topicChipsFor(options: readonly TopicOption[], untagged: number, chosen: readonly string[], counts = false): TopicChip[] {
+  const chip = (value: string, count: number): TopicChip => ({ value, label: topicLabelDe(value), ...(counts ? { count } : {}) })
+  const out = options.map((o) => chip(o.label, o.count))
+  if (untagged > 0) out.push(chip(TOPIC_NONE, untagged))
+  for (const value of chosen) if (!out.some((c) => c.value === value)) out.push(chip(value, 0))
+  const order = normalizeTopics(out.map((c) => c.value))
+  return order.map((value) => out.find((c) => c.value === value)!)
 }
 
 /**

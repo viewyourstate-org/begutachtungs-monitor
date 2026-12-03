@@ -67,8 +67,8 @@ export interface DraftFilters {
   eu: Ref<EuFilter>
   /** „Ohne Entwurf" / „Alle mit Entwurf" — the page's own filter, no endpoint takes it (`BegutachtungFilter`); the select „Art" writes it with `art` (`artChoiceParams`). */
   begutachtung: Ref<BegutachtungFilter>
-  /** `?thema=` (03.12.2026): a topic's label, `ohne`, or '' — filtered on the page, never sent (`DraftFilterValues.thema`). */
-  thema: Ref<string>
+  /** `?thema=A&thema=B` (03.12.2026, several): labels and `ohne`, in the menu's order; empty for none — filtered on the page, never sent (`DraftFilterValues.thema`). */
+  thema: Ref<string[]>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
    * The URL query of the filters as they stand, with `patch` applied — what
@@ -137,7 +137,7 @@ export function useDraftFilters(sources: {
   const stations = ref<DraftStation[]>(initial.stations)
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
-  const thema = ref(initial.thema)
+  const thema = ref<string[]>(initial.thema)
 
   let qTimer: ReturnType<typeof setTimeout> | undefined
   watch(q, (value) => {

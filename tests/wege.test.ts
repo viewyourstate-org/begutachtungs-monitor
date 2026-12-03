@@ -595,7 +595,8 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       expect(f.status).toBe('open')
       expect(f.stations).toHaveLength(1)
       expect(stationTabsFor(f.art).find((t) => t.value === f.stations[0])?.disabled).toBeFalsy()
-      const own = new URLSearchParams(draftUrlQuery(f))
+      // No topic in these links: every value a string (`draftUrlQuery`).
+      const own = new URLSearchParams(draftUrlQuery(f) as Record<string, string>)
       own.forEach((v, k) => expect(params.get(k)).toBe(v))
     }
   })

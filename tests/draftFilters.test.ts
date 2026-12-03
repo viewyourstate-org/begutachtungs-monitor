@@ -73,7 +73,7 @@ const empty: DraftFilterValues = {
   reversed: false,
   eu: '',
   begutachtung: '',
-  thema: '',
+  thema: [],
 }
 
 describe('draftFiltersFromQuery', () => {
@@ -90,7 +90,7 @@ describe('draftFiltersFromQuery', () => {
         reverse: '1',
         eu: 'umsetzung',
         begutachtung: 'ohne',
-        thema: ' Klima, Umwelt und Energie ',
+        thema: [' Klima, Umwelt und Energie ', 'Bildung', 'Bildung'],
       }),
     ).toEqual({
       status: 'open',
@@ -106,7 +106,7 @@ describe('draftFiltersFromQuery', () => {
       reversed: true,
       eu: 'umsetzung',
       begutachtung: 'ohne',
-      thema: 'Klima, Umwelt und Energie',
+      thema: ['Bildung', 'Klima, Umwelt und Energie'],
     })
   })
 
@@ -182,7 +182,7 @@ describe('the round trip', () => {
     { ...empty, stations: ['rv'] },
     { ...empty, art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' },
     { ...empty, q: 'klimaschutz', sort: 'stellungnahmen' },
-    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: '' },
+    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: [] },
     { ...empty, reversed: true },
     { ...empty, eu: 'umsetzung' },
     { ...empty, status: 'open', art: 'verordnung', eu: 'umsetzung' },
@@ -190,8 +190,9 @@ describe('the round trip', () => {
     { ...empty, begutachtung: 'ohne', stations: ['bgbl'], gp: 'XXVII', q: 'orf' },
     { ...empty, von: '2026-11-09', bis: '2026-11-15' },
     { ...empty, von: '2026-11-09', status: 'open', art: 'gesetz' },
-    { ...empty, status: 'open', thema: 'Klima, Umwelt und Energie', ministry: 'BMLUK' },
-    { ...empty, thema: 'ohne' },
+    { ...empty, status: 'open', thema: ['Klima, Umwelt und Energie'], ministry: 'BMLUK' },
+    { ...empty, thema: ['ohne'] },
+    { ...empty, thema: ['Bildung', 'Klima, Umwelt und Energie', 'ohne'] },
   ]
 
   it('reopens the list the link was written from', () => {
@@ -341,12 +342,9 @@ describe('activeFilterChips', () => {
     ])
   })
 
-  it('states the topic last, after the Ministerium, as the panel orders them (03.12.2026)', () => {
-    expect(activeFilterChips({ ...empty, ministry: 'BMB', thema: 'Bildung' })).toEqual([
-      { key: 'ministry', label: 'BMB' },
-      { key: 'thema', label: 'Thema: Bildung' },
-    ])
-    expect(activeFilterChips({ ...empty, thema: 'ohne' })).toEqual([{ key: 'thema', label: 'Noch ohne Thema' }])
+  it('states no topic: its own button, always in view, says what is chosen (03.12.2026)', () => {
+    const f: DraftFilterValues = { ...empty, ministry: 'BMB', thema: ['Bildung'] }
+    expect(activeFilterChips(f)).toEqual([{ key: 'ministry', label: 'BMB' }])
   })
 
   it('states „Setzt EU-Recht um" first, where it stands in the panel on a phone', () => {
@@ -1109,9 +1107,9 @@ describe('the Ressort under „Ohne Ministerialentwurf" (10.11.2026)', () => {
     expect(activeFilterChips(dropped)).toEqual([])
   })
   it('drops the topic by the same rule (03.12.2026): no row without a draft stands under one', () => {
-    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: 'Bildung' }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: '' })
-    expect(coherentFilters({ art: '' as const, ministry: '', thema: 'Bildung' }, 'ohne', false).thema).toBe('Bildung')
-    expect(coherentFilters({ art: '' as const, ministry: '', thema: 'Bildung' }, '', false).thema).toBe('Bildung')
+    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: ['Bildung', 'ohne'] }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: [] })
+    expect(coherentFilters({ art: '' as const, ministry: '', thema: ['Bildung'] }, 'ohne', false).thema).toEqual(['Bildung'])
+    expect(coherentFilters({ art: '' as const, ministry: '', thema: ['Bildung'] }, '', false).thema).toEqual(['Bildung'])
     // A caller without a topic gets none added.
     expect(coherentFilters(f, 'ohne', true)).not.toHaveProperty('thema')
   })

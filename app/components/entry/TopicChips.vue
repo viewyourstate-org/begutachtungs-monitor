@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { formatNumberDe } from '#shared/utils/format'
+import { normalizeTopics } from '#shared/utils/topics'
+import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
+
+/**
+ * Themen — the topics Parliament assigns a Ministerialentwurf, as tick
+ * boxes in a list box's head (03.12.2026), beside `SourceChips`: on
+ * `/entwuerfe` and in the homepage's open list. It replaced a select
+ * „Thema" in the „Filter" panel: a tick box per topic lets a reader with
+ * two concerns choose both, and the control stands at what it changes.
+ *
+ * WHY IT LOOKS LIKE THE LÄNDER CONTROL: it is the same kind of choice —
+ * several of a dozen named things, read by a phone without hover — so it
+ * takes the same grammar. On `/entwuerfe` one button that says what is
+ * chosen („Themen: alle", „Themen: Bildung", „Themen: 2 gewählt"), drawn as
+ * a ticked chip while something is, and a panel of the same `ToggleChip`s
+ * that opens IN PLACE below it, edged by a rule on its left. A closed
+ * control never hides a choice. On the homepage, where the open list holds
+ * a handful of topics, no button: the lead „Themen:" and the chips, open,
+ * each with the number of rows it holds.
+ *
+ * WHERE IT DIFFERS from the Länder:
+ *  - It NARROWS, where the Länder add. Several topics mean OR: a row stands
+ *    if it carries any of them (`topicMatches`).
+ *  - None ticked means all — not narrowed, like „Setzt EU-Recht um" off.
+ *    So there is no „Alle Themen" chip and no select-all: ticking every
+ *    topic is NOT the same as none, it drops the drafts Parliament has not
+ *    tagged yet and every row that carries no topic.
+ *  - It is not stored: the choice lives in the address alone (`?thema=`),
+ *    no cookie. A stored narrowing would by default hide the drafts not
+ *    tagged yet — the newest — and every Verordnungsentwurf.
+ *
+ * A chosen value the menu lacks is drawn as a ticked chip all the same
+ * (`topicChipsFor`). Unavailable (without the Bund, under „Ohne Entwurf"),
+ * the button is drawn dashed with its reason and opens nothing, as the
+ * Länder button where no Land can join.
+ */
+const props = defineProps<{
+  /** The tick boxes, in the menu's order (`topicChipsFor`). */
+  options: readonly TopicChip[]
+  /** Open: the lead and the chips in the line, no button (the homepage). */
+  open?: boolean
+  /** Why the control cannot be used here; the button is then dashed and opens nothing. */
+  unavailable?: string | null
+}>()
+
+/** The chosen topics, in the menu's order. */
+const chosen = defineModel<string[]>({ required: true })
+
+const expanded = ref(false)
+const panelId = useId()
+
+const label = computed(() => topicButtonLabelDe(chosen.value))
+
+function toggle(value: string): void {
+  chosen.value = chosen.value.includes(value)
+    ? chosen.value.filter((v) => v !== value)
+    : normalizeTopics([...chosen.value, value])
+}
+</script>
+
+<template>
+  <div v-if="open" role="group" :aria-label="TOPIC_DE.topics" class="flex flex-wrap items-center gap-2">
+    <span class="text-sm text-ink-secondary">{{ TOPIC_DE.topics }}:</span>
+    <ToggleChip
+      v-for="o in props.options"
+      :key="o.value"
+      :pressed="chosen.includes(o.value)"
+      @toggle="toggle(o.value)"
+    >
+      {{ o.label }}<template v-if="o.count !== undefined">
+        {{ ' ' }}<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span>
+      </template>
+    </ToggleChip>
+  </div>
+  <div v-else class="flex min-w-0 flex-wrap items-center gap-2">
+    <!-- The Länder button's grammar (`SourceChips`): a ticked chip while a
+         topic is chosen, an outline while none is. The label truncates
+         where a long topic does not fit a 320 px line; the text stays whole
+         in the button, so its name is the full value. -->
+    <UButton
+      color="neutral"
+      :variant="chosen.length && !props.unavailable ? 'subtle' : 'outline'"
+      class="min-w-0 max-w-full shrink"
+      :class="props.unavailable ? 'cursor-not-allowed outline-1 outline-dashed -outline-offset-1 outline-baseline bg-page text-ink-muted ring-0 hover:bg-page' : chosen.length && 'ring-ink'"
+      :aria-expanded="props.unavailable ? undefined : expanded"
+      :aria-controls="props.unavailable ? undefined : panelId"
+      :aria-disabled="props.unavailable ? true : undefined"
+      :title="props.unavailable ?? undefined"
+      @click="props.unavailable || (expanded = !expanded)"
+    >
+      <span class="min-w-0 truncate">{{ label }}</span>
+      <span v-if="props.unavailable" class="sr-only">({{ props.unavailable }})</span>
+      <UIcon
+        v-else
+        name="i-lucide-chevron-down"
+        class="size-4 shrink-0 text-ink-muted transition-transform"
+        :class="expanded && 'rotate-180'"
+        aria-hidden="true"
+      />
+    </UButton>
+    <div
+      v-if="expanded && !props.unavailable"
+      :id="panelId"
+      role="group"
+      :aria-label="TOPIC_DE.topics"
+      class="flex basis-full flex-wrap items-center gap-2 border-l-2 border-baseline pl-3"
+    >
+      <ToggleChip
+        v-for="o in props.options"
+        :key="o.value"
+        :pressed="chosen.includes(o.value)"
+        @toggle="toggle(o.value)"
+      >
+        {{ o.label }}<template v-if="o.count !== undefined">
+          {{ ' ' }}<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span>
+        </template>
+      </ToggleChip>
+    </div>
+  </div>
+</template>

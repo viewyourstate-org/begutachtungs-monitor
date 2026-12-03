@@ -157,7 +157,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (bund.value && ministry.value) return 'Länder-Entwürfe haben kein Ministerium'
     /* A topic is Parliament's, given to a Ministerialentwurf: a Land's draft
      * stands under none (03.12.2026), the Ministerium's rule. */
-    if (bund.value && thema.value) return TOPIC_DE.laenderReason
+    if (bund.value && thema.value.length) return TOPIC_DE.laenderReason
     return null
   }
   const applyingLaenderAt = (st: readonly DraftStation[]) => chosenLaender.value.filter((land) => !landUnavailableFor(land, st))
@@ -193,7 +193,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   } = halves
 
   /**
-   * A topic chosen (`?thema=`, 03.12.2026): Parliament's tag on a
+   * A topic chosen (`?thema=`, 03.12.2026; several, meaning
+   * OR — a row stands if it carries any): Parliament's tag on a
    * Ministerialentwurf. With the Bund only — a Land's draft carries none,
    * and its chip says so (`landUnavailableFor`) — and cleared under „Ohne
    * Entwurf" as the Ministerium is (`coherentFilters`). It leaves every
@@ -208,7 +209,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * (`topicsAvailable`); without it the rows stand unfiltered and the list
    * says so, the EU filter's rule.
    */
-  const topicChosen = computed(() => bund.value && thema.value !== '')
+  const topicChosen = computed(() => bund.value && thema.value.length > 0)
   const topicsMissing = computed(() => meData.value?.topicsAvailable === false)
   const topicFilters = computed(() => topicChosen.value && !topicsMissing.value)
   /* The Ministerialentwürfe under the topic, where it filters — for the rows
@@ -536,7 +537,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   function vorlagenInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value || statusFilter.value === 'closed' || ministry.value) return false
     /* Under a topic no Vorlage without a draft: it stands under none. */
-    if (thema.value) return false
+    if (thema.value.length) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`):
      * „Alle Arten", „Alle ohne Entwurf", „Regierungsvorlagen ohne Entwurf" —
      * no longer under „Gesetzesentwürfe" since 14.11.2026, a Vorlage without a
@@ -660,7 +661,8 @@ export function useDraftList(filters: DraftFilters, sources: {
   watch([ohneApplied, ministry, thema], ([applies]) => {
     const f = coherentFilters({ art: art.value, ministry: ministry.value, thema: thema.value }, begutachtung.value, applies)
     ministry.value = f.ministry
-    thema.value = f.thema ?? ''
+    // Only a real change: a new empty array would wake this watcher again.
+    if (f.thema && f.thema.length !== thema.value.length) thema.value = f.thema
   }, { immediate: true })
 
   /* The chip's count: the rows it would show for the period in view, once
@@ -680,7 +682,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   function lawsInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value) return false
-    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value) return false
+    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value.length) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`) — no
      * longer under „Gesetzesentwürfe" since 14.11.2026: a law is no draft. */
     if (!withoutDraftRowsOf(appliedArt.value).bundLaws) return false
@@ -849,7 +851,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * An Antrag whose draft's row already names it (the stated successor of a
    * Beschluss not promulgated, 2/ME → 416/A) is not listed twice.
    */
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value && !thema.value)
+  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value && !thema.value.length)
   /* For a given station set and the Ministerialentwürfe standing beside them
    * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`). */
   function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
@@ -876,7 +878,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * they reach: none under „Stellungnahme möglich" — Parliament takes none on
    * a treaty —, the station tabs by where each stands (`treatyStationOf`), a
    * Ressort or „Setzt EU-Recht um" leaves them out. */
-  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value && !thema.value)
+  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value && !thema.value.length)
   function treatyItemsAt(st: readonly DraftStation[]) {
     const data = treatiesData.value
     if (!treatiesInView.value || !data) return []
@@ -1055,11 +1057,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    *  - drafts whose topics could not be read although the map was there:
    *    they match no topic and are counted, not dropped.
    */
+  /* Not where „ohne" is among the chosen: they stand in the list then. The
+   * link opens „Noch ohne Thema" alone. */
   const topicUntaggedCount = computed(() =>
-    topicFilters.value && thema.value !== TOPIC_NONE ? meBeforeTopic.value.filter((d) => d.topics?.length === 0).length : 0)
+    topicFilters.value && !thema.value.includes(TOPIC_NONE) ? meBeforeTopic.value.filter((d) => d.topics?.length === 0).length : 0)
   const topicUntaggedNote = computed(() => {
     const text = topicUntaggedDe(topicUntaggedCount.value)
-    return text ? { text, to: { query: urlQueryWith({ thema: TOPIC_NONE }) } } : null
+    return text ? { text, to: { query: urlQueryWith({ thema: [TOPIC_NONE] }) } } : null
   })
   const topicScopeNote = computed(() => {
     const withoutDraft = withoutDraftRowsOf(appliedArt.value)

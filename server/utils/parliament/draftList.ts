@@ -34,8 +34,8 @@ export interface DraftListFilter {
    * nobody looked up — the response says so (`euAvailable`).
    */
   euUsable?: boolean
-  /** `?thema=<label>` or `ohne`; applied only where `topicsUsable`. */
-  thema?: string
+  /** `?thema=`: labels and `ohne`, any of them (OR); applied only where `topicsUsable`. */
+  thema?: readonly string[]
   /**
    * Whether the station map, which carries the topics, was at hand. False
    * turns the topic filter off rather than applying it to rows nobody
@@ -145,7 +145,7 @@ export function filterDraftList<T extends DraftSummary>(
     // with one, a row whose topics are unknown (a record not read, a
     // carried-over row whose period's map was not at hand) does not pass —
     // under „ohne" neither: unknown is not untagged (`topicMatches`).
-    if (filter.thema && filter.topicsUsable && !topicMatches(item.topics, filter.thema)) return false
+    if (filter.thema?.length && filter.topicsUsable && !topicMatches(item.topics, filter.thema)) return false
     // What the term is matched against — title, citation, every Ressort
     // code, the debate names, never the Ressort name — and how: in
     // `shared/utils/searchHaystack.ts` since 12.11.2026, because `/entwuerfe`
