@@ -1,5 +1,5 @@
 /**
- * GET /api/drafts?gp&status&station&ministry&q&eu → DraftsResponse.
+ * GET /api/drafts?gp&status&station&ministry&q&eu&thema → DraftsResponse.
  * Without `gp` the answer carries the Fristen that outlive a Periodenwechsel;
  * with one it is strictly that period.
  * status: open|closed|all (default all); station: a comma list of
@@ -159,7 +159,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * any filter, so a narrowed list cannot narrow its own menu. */
   const topics = topicsAvailable ? topicCounts(items) : { options: [], untagged: 0 }
 
-  const filtered = filterDraftList(items, { ...query, stationsUsable: Boolean(speakable), euUsable: markers !== null })
+  const filtered = filterDraftList(items, { ...query, stationsUsable: Boolean(speakable), euUsable: markers !== null, topicsUsable: topicsAvailable })
 
   const availableGps = listAvailableGps(currentGp)
   if (!availableGps.includes(gp)) availableGps.push(gp)

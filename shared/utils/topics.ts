@@ -12,6 +12,24 @@
  */
 import type { TopicOption } from '../types'
 
+/**
+ * `?thema=ohne`: the drafts Parliament has not tagged yet („Noch ohne
+ * Thema"). A reserved word, not a label: Parliament's topics are policy
+ * fields with capitals („Bildung"), and none is „ohne".
+ */
+export const TOPIC_NONE = 'ohne'
+
+/**
+ * Whether a row stands under `?thema=` — the one predicate the endpoint's
+ * filter and the page call. A label matches a row that carries it;
+ * `TOPIC_NONE` a row read and not tagged (`[]`). A row whose topics are
+ * unknown matches nothing, „ohne" included: unknown is not untagged.
+ */
+export function topicMatches(topics: readonly string[] | undefined, thema: string): boolean {
+  if (!topics) return false
+  return thema === TOPIC_NONE ? topics.length === 0 : topics.includes(thema)
+}
+
 /** The counts of a set of rows: per topic, sorted by label, and the untagged ones. */
 export interface TopicCounts {
   options: TopicOption[]

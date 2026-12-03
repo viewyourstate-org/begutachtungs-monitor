@@ -210,6 +210,10 @@ export function useDraftHalves(filters: {
   /* The menus: the union of the halves that are asked for (`unionGps`). */
   const availableGps = computed(() => unionGps(meData.value?.availableGps, risData.value?.availableGps, laenderData.value?.availableGps))
   const ministries = computed(() => unionMinistries(meData.value?.ministries, risData.value?.ministries))
+  /* The topic menu (03.12.2026): the Ministerialentwürfe's alone — no other
+   * half carries a topic. Empty before the answer and without its map. */
+  const topicOptions = computed(() => meData.value?.topicOptions ?? [])
+  const topicsUntagged = computed(() => meData.value?.topicsUntagged ?? 0)
 
   /** The fetches settled — on the server, the late halves at their
    *  deadline at most. The page awaits this beside its own fetch. */
@@ -234,6 +238,8 @@ export function useDraftHalves(filters: {
     selectedGp,
     availableGps,
     ministries,
+    topicOptions,
+    topicsUntagged,
     ready,
   }
 }

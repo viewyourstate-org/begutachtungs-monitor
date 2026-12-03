@@ -40,6 +40,7 @@ import { DATENLAGE_SOURCES, type DatenlageState } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation } from '#shared/utils/antragPath'
+import { topicChipDe } from './topics'
 
 /**
  * Filter by WHAT a draft is — a law or a Verordnung — since 23.10.2026, the
@@ -655,6 +656,8 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
  * list is the default and whose foot carries the Methode; not under an Art
  * that cannot hold them, a Ressort or „Setzt EU-Recht um" (they carry
  * neither, and step back by those filters' own rule); only with the Bund.
+ * Not under a topic either (03.12.2026): they stand under none, and the
+ * topic's own sentence says so (`TOPIC_SCOPE_DE`).
  */
 export function withoutDraftGapDe(v: {
   bund: boolean
@@ -663,8 +666,9 @@ export function withoutDraftGapDe(v: {
   art: ArtChoice
   ministry: string
   eu: boolean
+  topic?: boolean
 }): string | null {
-  if (!v.bund || v.status === 'open' || v.ministry || v.eu || !v.stations.length) return null
+  if (!v.bund || v.status === 'open' || v.ministry || v.eu || v.topic || !v.stations.length) return null
   const atParlament = v.stations.includes('parlament')
   if (!atParlament && !v.stations.includes('rv')) return null
   const vorlagen = choiceAdmitsOpenVorlage(v.art, 'none', 'regierungsvorlage')
@@ -888,14 +892,21 @@ export const OHNE_MINISTRY_REASON = 'Gesetze ohne Entwurf sind keinem Ministeriu
  * and a per-ministry filter over them would be the ranking by ministry this
  * product does not make. Only while it applies (`chipApplies`: chosen, and
  * not unavailable for the period or the sources); choosing another option
- * restores nothing.
+ * restores nothing. The topic (03.12.2026) by the same rule: no row without
+ * a draft stands under one.
  */
-export function coherentFilters<T extends { art: ArtFilter; ministry: string }>(
+export function coherentFilters<T extends { art: ArtFilter; ministry: string; thema?: string }>(
   f: T,
   begutachtung: BegutachtungFilter,
   chipApplies: boolean = begutachtung === 'ohne',
 ): T {
-  return { ...f, art: coherentArt(f.art, begutachtung), ministry: begutachtung === 'ohne' && chipApplies ? '' : f.ministry }
+  const clears = begutachtung === 'ohne' && chipApplies
+  return {
+    ...f,
+    art: coherentArt(f.art, begutachtung),
+    ministry: clears ? '' : f.ministry,
+    ...(f.thema !== undefined ? { thema: clears ? '' : f.thema } : {}),
+  }
 }
 
 /** The instrument kind the draft halves are asked for (`/api/ris-drafts?art=`),
@@ -973,6 +984,15 @@ export interface DraftFilterValues extends DraftQueryFilters {
   bis: string
   art: ArtFilter
   begutachtung: BegutachtungFilter
+  /**
+   * `?thema=<label>`, or `ohne` for the drafts not tagged yet (03.12.2026,
+   * `shared/utils/topics.ts`); '' for none. Not in `DraftQueryFilters`: the
+   * page filters the Ministerialentwürfe itself, as it searches them
+   * (`useDraftList`), so the sentences under a topic can count the drafts
+   * its other filters leave — the endpoint still takes `thema` for every
+   * other caller.
+   */
+  thema: string
   sort: SortKey
   /** The order turned round (`SortHeader`, 06.11.2026): `?reverse=1`. */
   reversed: boolean
@@ -1076,6 +1096,7 @@ export function draftFiltersFromQuery(
     reversed: firstQueryValue(query.reverse) === '1',
     eu: parseEu(query.eu),
     begutachtung,
+    thema: (firstQueryValue(query.thema) ?? '').trim(),
   }
 }
 
@@ -1118,6 +1139,7 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string> {
     if (f.landtag) query.landtag = f.landtag
   }
   if (f.ministry) query.ministry = f.ministry
+  if (f.thema) query.thema = f.thema
   if (f.q) query.q = f.q
   if (f.sort !== 'frist') query.sort = f.sort
   if (f.reversed) query.reverse = '1'
@@ -1278,7 +1300,7 @@ export function unionMinistries(
   return [...byCode].map(([code, name]) => ({ code, name })).sort((a, b) => a.code.localeCompare(b.code, 'de-AT'))
 }
 
-export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry'
+export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitraum' | 'ministry' | 'thema'
 
 /**
  * The closed panel's values, each as a chip that removes it. Data, not
@@ -1302,13 +1324,13 @@ export type FilterChipKey = 'status' | 'art' | 'eu' | 'gp' | 'landtag' | 'zeitra
  * compact form („seit 24.10.2024", „23.10.2019–23.10.2024").
  */
 export function activeFilterChips(
-  f: Pick<DraftFilterValues, 'status' | 'art' | 'gp' | 'ministry'> & { landtag?: string; begutachtung?: BegutachtungFilter; von?: string; bis?: string; eu?: string },
+  f: Pick<DraftFilterValues, 'status' | 'art' | 'gp' | 'ministry'> & { landtag?: string; begutachtung?: BegutachtungFilter; von?: string; bis?: string; eu?: string; thema?: string },
   view: PeriodView = { mode: 'bund' },
   calendars: LandPeriodCalendars = LAND_PERIODS,
 ): { key: FilterChipKey; label: string }[] {
   const out: { key: FilterChipKey; label: string }[] = []
   if (f.status === 'closed') out.push({ key: 'status', label: 'Nicht möglich' })
-  /* In the panel's order (25.11.2026): the EU chip, the span, Art, Ministerium. */
+  /* In the panel's order (25.11.2026): the EU chip, the span, Art, Ministerium, Thema. */
   if (f.eu === 'umsetzung') out.push({ key: 'eu', label: 'Setzt EU-Recht um' })
   /* A span of the reader's own by its days, as asked — „09.11.2026–15.11.2026",
    * „seit 09.11.2026" — and no period chip beside it: the period it is
@@ -1325,6 +1347,7 @@ export function activeFilterChips(
   const choice = artChoiceOf(f.art, f.begutachtung ?? '')
   if (choice) out.push({ key: 'art', label: artChoiceLabel(choice) })
   if (f.ministry) out.push({ key: 'ministry', label: f.ministry })
+  if (f.thema) out.push({ key: 'thema', label: topicChipDe(f.thema) })
   return out
 }
 

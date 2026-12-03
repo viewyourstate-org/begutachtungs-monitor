@@ -84,6 +84,8 @@ import {
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
+import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
+import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 
 export function useDraftList(filters: DraftFilters, sources: {
@@ -92,7 +94,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith } = filters
+  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, thema, query, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -153,6 +155,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     const byStation = landStationsReason(land, st)
     if (byStation) return byStation
     if (bund.value && ministry.value) return 'Länder-Entwürfe haben kein Ministerium'
+    /* A topic is Parliament's, given to a Ministerialentwurf: a Land's draft
+     * stands under none (03.12.2026), the Ministerium's rule. */
+    if (bund.value && thema.value) return TOPIC_DE.laenderReason
     return null
   }
   const applyingLaenderAt = (st: readonly DraftStation[]) => chosenLaender.value.filter((land) => !landUnavailableFor(land, st))
@@ -183,7 +188,35 @@ export function useDraftList(filters: DraftFilters, sources: {
     selectedGp,
     availableGps,
     ministries: ministriesFetched,
+    topicOptions,
+    topicsUntagged,
   } = halves
+
+  /**
+   * A topic chosen (`?thema=`, 03.12.2026): Parliament's tag on a
+   * Ministerialentwurf. With the Bund only — a Land's draft carries none,
+   * and its chip says so (`landUnavailableFor`) — and cleared under „Ohne
+   * Entwurf" as the Ministerium is (`coherentFilters`). It leaves every
+   * other kind of row out: the RIS half's, the Länder's, the Vorlagen,
+   * Anträge, treaties and laws without a draft (`TOPIC_SCOPE_DE` says so).
+   *
+   * The Ministerialentwürfe are filtered HERE, by `topicMatches`, the
+   * endpoint's predicate — not by the endpoint, as the search is not since
+   * 12.11.2026: so the sentences under a topic count the drafts the other
+   * filters leave, the search and a span of the reader's own included, and a
+   * new topic costs no request. Only with the map that carries the topics
+   * (`topicsAvailable`); without it the rows stand unfiltered and the list
+   * says so, the EU filter's rule.
+   */
+  const topicChosen = computed(() => bund.value && thema.value !== '')
+  const topicsMissing = computed(() => meData.value?.topicsAvailable === false)
+  const topicFilters = computed(() => topicChosen.value && !topicsMissing.value)
+  /* The Ministerialentwürfe under the topic, where it filters — for the rows
+   * of this tab and those the pointer counts on the other (`available`: that
+   * answer's map). */
+  function underTopic(me: readonly DraftSummary[], available: boolean): DraftSummary[] {
+    return topicChosen.value && available ? me.filter((d) => topicMatches(d.topics, thema.value)) : [...me]
+  }
 
   /**
    * The Bund halves under the search term, searched HERE since 12.11.2026
@@ -502,6 +535,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    * there, so the count line can say they are on their way (`vorlagenPending`). */
   function vorlagenInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value || statusFilter.value === 'closed' || ministry.value) return false
+    /* Under a topic no Vorlage without a draft: it stands under none. */
+    if (thema.value) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`):
      * „Alle Arten", „Alle ohne Entwurf", „Regierungsvorlagen ohne Entwurf" —
      * no longer under „Gesetzesentwürfe" since 14.11.2026, a Vorlage without a
@@ -587,8 +622,17 @@ export function useDraftList(filters: DraftFilters, sources: {
    * „als Initiativantrag" the Ministerialentwürfe alone, those whose row names
    * the Antrag (`choiceAdmitsMinisterialentwurf`). The other options take every
    * row their halves bring, as before. */
-  const halvesShown = computed(() => draftRowsOf(appliedArt.value))
-  const meOfView = computed(() => (searched.value.me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))))
+  /* Under a topic the RIS half shows no row (`topicChosen`): it is still
+   * asked for — its answer decides nothing here, but the next view needs it. */
+  const halvesShown = computed(() => {
+    const shown = draftRowsOf(appliedArt.value)
+    return topicChosen.value ? { ...shown, ris: false } : shown
+  })
+  /* The Ministerialentwürfe under every filter but the topic — what the
+   * sentences under a topic count (`topicUntaggedNote`, `topicUnknownNote`) —
+   * and under the topic too: the rows. */
+  const meBeforeTopic = computed(() => (searched.value.me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))))
+  const meOfView = computed(() => underTopic(meBeforeTopic.value, !topicsMissing.value))
   const risOfView = computed(() => (halvesShown.value.ris ? (searched.value.ris ?? []).filter((item) => inSpan(risRow(item))) : []))
   const artNote = computed(() => {
     const reason = artUnavailable.value[chosenArt.value]
@@ -613,8 +657,10 @@ export function useDraftList(filters: DraftFilters, sources: {
 
   /* While the chip applies, no Ressort (`coherentFilters`): one chosen before,
    * or carried by a link, is dropped — from the state, and so from the URL. */
-  watch([ohneApplied, ministry], ([applies]) => {
-    ministry.value = coherentFilters({ art: art.value, ministry: ministry.value }, begutachtung.value, applies).ministry
+  watch([ohneApplied, ministry, thema], ([applies]) => {
+    const f = coherentFilters({ art: art.value, ministry: ministry.value, thema: thema.value }, begutachtung.value, applies)
+    ministry.value = f.ministry
+    thema.value = f.thema ?? ''
   }, { immediate: true })
 
   /* The chip's count: the rows it would show for the period in view, once
@@ -634,7 +680,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   function lawsInViewAt(st: readonly DraftStation[]): boolean {
     if (!bund.value) return false
-    if (statusFilter.value === 'open' || ministry.value || eu.value) return false
+    if (statusFilter.value === 'open' || ministry.value || eu.value || thema.value) return false
     /* Only under the Arts that can hold one (`withoutDraftRowsOf`) — no
      * longer under „Gesetzesentwürfe" since 14.11.2026: a law is no draft. */
     if (!withoutDraftRowsOf(appliedArt.value).bundLaws) return false
@@ -803,7 +849,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * An Antrag whose draft's row already names it (the stated successor of a
    * Beschluss not promulgated, 2/ME → 416/A) is not listed twice.
    */
-  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value)
+  const antraegeInView = computed(() => antraegeWanted.value && antragRowsOf(appliedArt.value, statusFilter.value) && !ministry.value && !eu.value && !thema.value)
   /* For a given station set and the Ministerialentwürfe standing beside them
    * there (`me`), whose rows may already name an Antrag (16.11.2026, `rowsAt`). */
   function antragItemsAt(st: readonly DraftStation[], me: readonly DraftSummary[]) {
@@ -830,7 +876,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * they reach: none under „Stellungnahme möglich" — Parliament takes none on
    * a treaty —, the station tabs by where each stands (`treatyStationOf`), a
    * Ressort or „Setzt EU-Recht um" leaves them out. */
-  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value)
+  const treatiesInView = computed(() => treatiesWanted.value && treatyRowsOf(appliedArt.value) && !ministry.value && !eu.value && !thema.value)
   function treatyItemsAt(st: readonly DraftStation[]) {
     const data = treatiesData.value
     if (!treatiesInView.value || !data) return []
@@ -856,6 +902,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     art: appliedArt.value,
     ministry: ministry.value,
     eu: Boolean(eu.value),
+    topic: topicChosen.value,
   }))
 
   const latePending = computed<string[]>(() => [
@@ -964,10 +1011,14 @@ export function useDraftList(filters: DraftFilters, sources: {
    * selbst. */
   /* Nach der Suche festgestellt (12.11.2026, `searchBundHalves`): die
    * Endpunkte kennen den Suchbegriff nicht mehr. */
-  const carriedOverFrom = computed(() =>
+  const carriedOverFrom = computed(() => {
     /* A carried-over row is a running Frist: never under „als Initiativantrag". */
-    ohneApplied.value || appliedArt.value === 'als-antrag' ? null : searched.value.carriedOverFrom,
-  )
+    if (ohneApplied.value || appliedArt.value === 'als-antrag') return null
+    /* Under a topic only the Ministerialentwürfe stand, and only those it
+     * left: said only where one of the period before survived it. */
+    if (topicChosen.value) return meOfView.value.find((d) => d.gp !== meData.value?.gp)?.gp ?? null
+    return searched.value.carriedOverFrom
+  })
 
   /* The station map costs hundreds of fetches on a cold build and can fail
    * (`server/utils/parliament/stationMap.ts`). The page then says that nothing
@@ -988,6 +1039,44 @@ export function useDraftList(filters: DraftFilters, sources: {
   const stationsUnavailable = computed(
     () => !ohneApplied.value && stationsMissing.value && (stations.value.length > 0 || statusFilter.value === 'closed'),
   )
+
+  /**
+   * WHAT A TOPIC CANNOT HOLD (03.12.2026), one sentence per gap above the
+   * rows, never two gaps in one and never an empty list in silence:
+   *
+   *  - the drafts in view Parliament has not tagged yet — counted under the
+   *    same other filters, with the way to them („Noch ohne Thema"); not
+   *    under „ohne" itself, whose rows they are;
+   *  - the rows of other kinds the view would hold, which stand under no
+   *    topic — by what the view asks for, so the sentence does not come and
+   *    go with a late half (`topicScopeApplies`);
+   *  - the map that carries the topics, not at hand: the
+   *    Ministerialentwürfe stand unfiltered;
+   *  - drafts whose topics could not be read although the map was there:
+   *    they match no topic and are counted, not dropped.
+   */
+  const topicUntaggedCount = computed(() =>
+    topicFilters.value && thema.value !== TOPIC_NONE ? meBeforeTopic.value.filter((d) => d.topics?.length === 0).length : 0)
+  const topicUntaggedNote = computed(() => {
+    const text = topicUntaggedDe(topicUntaggedCount.value)
+    return text ? { text, to: { query: urlQueryWith({ thema: TOPIC_NONE }) } } : null
+  })
+  const topicScopeNote = computed(() => {
+    const withoutDraft = withoutDraftRowsOf(appliedArt.value)
+    return topicScopeApplies({
+      topic: topicChosen.value,
+      ris: wantsRis.value && draftRowsOf(appliedArt.value).ris,
+      laender: chosenLaender.value.some((land) => landUnavailableFor(land) === TOPIC_DE.laenderReason),
+      antraege: antragRowsOf(appliedArt.value, statusFilter.value),
+      treaties: treatyRowsOf(appliedArt.value),
+      withoutDraft: withoutDraft.vorlagen || withoutDraft.bundLaws,
+    })
+      ? TOPIC_SCOPE_DE
+      : null
+  })
+  const topicsUnavailable = computed(() => topicChosen.value && topicsMissing.value)
+  const topicUnknownNote = computed(() =>
+    topicFilters.value ? topicUnknownDe(meBeforeTopic.value.filter((d) => d.topics === undefined).length) : null)
 
   /**
    * „1 weitere unter „Parlament / Landtag“ →" (16.11.2026): under
@@ -1015,7 +1104,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (wantsMe.value && !ohneApplied.value) {
       const data = otherMeData.value
       if (!data || otherMeError.value || otherMeStatus.value !== 'success' || data.stationsAvailable === false) return null
-      me = (searchBundHalves(data, null, qDebounced.value).me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d)))
+      me = underTopic((searchBundHalves(data, null, qDebounced.value).me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))), data.topicsAvailable !== false)
     }
     const text = otherStationPointerDe(rowsAt(st, me, []).length, other)
     return text ? { text, to: { query: urlQueryWith({ stations: st }) } } : null
@@ -1115,6 +1204,12 @@ export function useDraftList(filters: DraftFilters, sources: {
     sourceUnavailable,
     stationConflict,
     stationsUnavailable,
+    topicOptions,
+    topicScopeNote,
+    topicsUnavailable,
+    topicsUntagged,
+    topicUnknownNote,
+    topicUntaggedNote,
     treatyNotes,
     unreadStageCount,
     nothingReadable,

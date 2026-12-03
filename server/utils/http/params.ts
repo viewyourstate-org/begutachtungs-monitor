@@ -299,10 +299,18 @@ export interface ListQuery {
    * Any other value is dropped like an unknown station.
    */
   eu?: EuFilter
+  /**
+   * `?thema=<label>`: only the drafts Parliament assigned that topic;
+   * `ohne` (`TOPIC_NONE`) the drafts not tagged yet. One value, trimmed,
+   * case kept — the labels are Parliament's („Klima, Umwelt und Energie").
+   * The RIS half reads the vocabulary and ignores it: its records carry no
+   * topic.
+   */
+  thema?: string
 }
 
 /**
- * `?gp&status&station&ministry&q&eu`, read the same way for `/api/drafts` and
+ * `?gp&status&station&ministry&q&eu&thema`, read the same way for `/api/drafts` and
  * `/api/ris-drafts` — the two halves of one list, so a query that narrows
  * one has to narrow the other identically.
  *
@@ -340,7 +348,15 @@ export function readListQuery(event: H3Event): ListQuery {
     ministry: firstQueryValue(query.ministry)?.toUpperCase(),
     q: readListSearch(firstQueryValue(query.q)),
     eu: readEuFilter(firstQueryValue(query.eu)),
+    thema: readListTopic(firstQueryValue(query.thema)),
   }
+}
+
+/** `?thema=`, trimmed, within `MAX_LIST_QUERY_CHARS` — else 400; empty is none. */
+function readListTopic(raw: string | undefined): string | undefined {
+  if (raw === undefined) return undefined
+  if (raw.length > MAX_LIST_QUERY_CHARS) throw createError({ statusCode: 400, statusMessage: 'Das Thema ist zu lang' })
+  return raw.trim() || undefined
 }
 
 /** `?q=`, lowercased, within `MAX_LIST_QUERY_CHARS` and `MAX_LIST_QUERY_TERMS` — else 400. */

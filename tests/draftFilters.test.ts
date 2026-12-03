@@ -73,6 +73,7 @@ const empty: DraftFilterValues = {
   reversed: false,
   eu: '',
   begutachtung: '',
+  thema: '',
 }
 
 describe('draftFiltersFromQuery', () => {
@@ -89,6 +90,7 @@ describe('draftFiltersFromQuery', () => {
         reverse: '1',
         eu: 'umsetzung',
         begutachtung: 'ohne',
+        thema: ' Klima, Umwelt und Energie ',
       }),
     ).toEqual({
       status: 'open',
@@ -104,6 +106,7 @@ describe('draftFiltersFromQuery', () => {
       reversed: true,
       eu: 'umsetzung',
       begutachtung: 'ohne',
+      thema: 'Klima, Umwelt und Energie',
     })
   })
 
@@ -179,7 +182,7 @@ describe('the round trip', () => {
     { ...empty, stations: ['rv'] },
     { ...empty, art: 'gesetz', gp: 'XXVIII', ministry: 'BMJ' },
     { ...empty, q: 'klimaschutz', sort: 'stellungnahmen' },
-    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '' },
+    { status: 'closed', stations: ['bgbl'], art: 'verordnung', gp: 'XXVII', landtag: '', von: '', bis: '', ministry: 'BMF', q: 'x', sort: 'stellungnahmen', reversed: true, eu: '', begutachtung: '', thema: '' },
     { ...empty, reversed: true },
     { ...empty, eu: 'umsetzung' },
     { ...empty, status: 'open', art: 'verordnung', eu: 'umsetzung' },
@@ -187,6 +190,8 @@ describe('the round trip', () => {
     { ...empty, begutachtung: 'ohne', stations: ['bgbl'], gp: 'XXVII', q: 'orf' },
     { ...empty, von: '2026-11-09', bis: '2026-11-15' },
     { ...empty, von: '2026-11-09', status: 'open', art: 'gesetz' },
+    { ...empty, status: 'open', thema: 'Klima, Umwelt und Energie', ministry: 'BMLUK' },
+    { ...empty, thema: 'ohne' },
   ]
 
   it('reopens the list the link was written from', () => {
@@ -334,6 +339,14 @@ describe('activeFilterChips', () => {
       { key: 'art', label: 'Verordnungsentwürfe' },
       { key: 'ministry', label: 'BMF' },
     ])
+  })
+
+  it('states the topic last, after the Ministerium, as the panel orders them (03.12.2026)', () => {
+    expect(activeFilterChips({ ...empty, ministry: 'BMB', thema: 'Bildung' })).toEqual([
+      { key: 'ministry', label: 'BMB' },
+      { key: 'thema', label: 'Thema: Bildung' },
+    ])
+    expect(activeFilterChips({ ...empty, thema: 'ohne' })).toEqual([{ key: 'thema', label: 'Noch ohne Thema' }])
   })
 
   it('states „Setzt EU-Recht um" first, where it stands in the panel on a phone', () => {
@@ -1095,6 +1108,13 @@ describe('the Ressort under „Ohne Ministerialentwurf" (10.11.2026)', () => {
     const dropped = coherentFilters({ status: 'all' as const, art: '' as const, gp: '', ministry: 'BMF' }, 'ohne', true)
     expect(activeFilterChips(dropped)).toEqual([])
   })
+  it('drops the topic by the same rule (03.12.2026): no row without a draft stands under one', () => {
+    expect(coherentFilters({ art: '' as const, ministry: 'BMF', thema: 'Bildung' }, 'ohne', true)).toEqual({ art: '', ministry: '', thema: '' })
+    expect(coherentFilters({ art: '' as const, ministry: '', thema: 'Bildung' }, 'ohne', false).thema).toBe('Bildung')
+    expect(coherentFilters({ art: '' as const, ministry: '', thema: 'Bildung' }, '', false).thema).toBe('Bildung')
+    // A caller without a topic gets none added.
+    expect(coherentFilters(f, 'ohne', true)).not.toHaveProperty('thema')
+  })
 })
 
 /**
@@ -1280,6 +1300,8 @@ describe('withoutDraftGapDe — the rows without a draft between their window an
     expect(view({ bund: false })).toBeNull()
     expect(view({ ministry: 'BMF' })).toBeNull()
     expect(view({ eu: true })).toBeNull()
+    // Under a topic its own sentence names them (03.12.2026).
+    expect(view({ topic: true })).toBeNull()
     for (const art of ['mit', 'gesetz', 'als-antrag', 'verordnung', 'andere', 'ohne-antrag', 'ohne-landesgesetz', 'initiativantraege', 'staatsvertraege'] as const) {
       expect(view({ art })).toBeNull()
     }

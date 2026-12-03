@@ -19,6 +19,7 @@ import {
 import { cutKeeping } from '~/utils/pagedList'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
+import { TOPIC_DE, topicSelectFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
@@ -127,7 +128,7 @@ const { bund, laender: chosenLaender } = useSourceChoice()
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
 const filters = useDraftFilters({ bund, laender: chosenLaender })
-const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
+const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
 /* Either column turned round by a second click (`SortHeader`, 06.11.2026). */
 const { choose: chooseColumn, selectValue: sortSelect } = useReversibleSort(sort, reversed)
 
@@ -216,7 +217,7 @@ onNavigate(() => {
  * anyway — every control writes the URL through Vue.
  */
 const moreFilters = computed(
-  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== ''),
+  () => Number(chosenArt.value !== '') + Number(eu.value !== '') + Number(span.value.gp !== '' || span.value.landtag !== '') + Number(ministry.value !== '') + Number(thema.value !== ''),
 )
 const filtersOpen = ref(false)
 
@@ -231,6 +232,7 @@ const activeFilters = computed(() =>
     bis: customSpan.value ? bis.value : '',
     ministry: ministry.value,
     eu: eu.value,
+    thema: thema.value,
   }, periodView.value),
 )
 const clearChip: Record<FilterChipKey, () => void> = {
@@ -241,6 +243,7 @@ const clearChip: Record<FilterChipKey, () => void> = {
   landtag: () => { landtag.value = '' },
   zeitraum: () => { von.value = ''; bis.value = '' },
   ministry: () => { ministry.value = '' },
+  thema: () => { thema.value = '' },
 }
 
 /* With the panel open its selects state their own values; the status chip
@@ -306,6 +309,12 @@ const {
   sourceUnavailable,
   stationConflict,
   stationsUnavailable,
+  topicOptions,
+  topicScopeNote,
+  topicsUnavailable,
+  topicsUntagged,
+  topicUnknownNote,
+  topicUntaggedNote,
   treatyNotes,
   unreadStageCount,
   nothingReadable,
@@ -394,6 +403,14 @@ const artSelect = computed(() => artSelectFor({
 /* The Ressort select's reason where it cannot be used (`TokenSelect`). */
 const ministryUnavailable = computed(() =>
   !bund.value ? 'Nur für Entwürfe des Bundes' : ohneApplied.value ? OHNE_MINISTRY_REASON : null,
+)
+/* The select „Thema" (03.12.2026), built as the Ressort's: the period's
+ * topics from the Ministerialentwürfe, „Noch ohne Thema" last while one is
+ * untagged, a chosen value the menu lacks as itself (`topicSelectFor`);
+ * unavailable where the Ressort is, for the same reasons in its own words. */
+const topicSelect = computed(() => topicSelectFor(topicOptions.value, topicsUntagged.value, thema.value))
+const topicUnavailable = computed(() =>
+  !bund.value ? TOPIC_DE.bundOnly : ohneApplied.value ? TOPIC_DE.ohneReason : null,
 )
 /** What the list's box says before it has rows (`ListBoxState`). */
 const LIST_DE = {
@@ -810,23 +827,48 @@ const statementsSortNote = computed(() => {
                 </template>
               </TokenSelect>
             </div>
-            <!-- The Ressort takes the rest of the line, so the filters end
-                 where the search below ends; its names are the longest. -->
-            <div class="min-w-0 md:flex-1">
-              <label for="filter-ministry" class="sr-only">Ministerium</label>
-              <!-- Off with the Bund: a Land's draft has no Ministerium; and
-                   under „Ohne Entwurf" its rows carry none. -->
-              <TokenSelect
-                id="filter-ministry"
-                v-model="ministry"
-                block
-                :unavailable="ministryUnavailable"
-              >
-                <TokenOption value="">Alle Ministerien</TokenOption>
-                <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
-                  {{ m.name || m.code }}
-                </TokenOption>
-              </TokenSelect>
+            <!-- The Ressort and the Thema (03.12.2026) share the rest: a
+                 wrapper that takes the rest of the line where it holds two
+                 readable selects and a line of its own where it does not
+                 (`basis-80`), each select half of it — beside span and Art
+                 the rest is about 300 px, and two selects in it would show
+                 neither name. On a phone a cell of the panel's column. -->
+            <div class="grid min-w-0 grid-cols-1 gap-2 md:flex md:flex-1 md:basis-80">
+              <!-- The Ressort; its names are the longest. -->
+              <div class="min-w-0 md:flex-1">
+                <label for="filter-ministry" class="sr-only">Ministerium</label>
+                <!-- Off with the Bund: a Land's draft has no Ministerium; and
+                     under „Ohne Entwurf" its rows carry none. -->
+                <TokenSelect
+                  id="filter-ministry"
+                  v-model="ministry"
+                  block
+                  :unavailable="ministryUnavailable"
+                >
+                  <TokenOption value="">Alle Ministerien</TokenOption>
+                  <TokenOption v-for="m in ministries" :key="m.code" :value="m.code">
+                    {{ m.name || m.code }}
+                  </TokenOption>
+                </TokenSelect>
+              </div>
+              <!-- The topic Parliament assigns a Ministerialentwurf, built
+                   as the Ressort's select and beside it: off with the Bund
+                   and under „Ohne Entwurf"; no counts, as the Ressort has
+                   none. What it cannot hold is said above the rows. -->
+              <div class="min-w-0 md:flex-1">
+                <label for="filter-thema" class="sr-only">{{ TOPIC_DE.select }}</label>
+                <TokenSelect
+                  id="filter-thema"
+                  v-model="thema"
+                  block
+                  :unavailable="topicUnavailable"
+                >
+                  <TokenOption value="">{{ TOPIC_DE.all }}</TokenOption>
+                  <TokenOption v-for="t in topicSelect" :key="t.value" :value="t.value">
+                    {{ t.label }}
+                  </TokenOption>
+                </TokenSelect>
+              </div>
             </div>
           </div>
         </div>
@@ -973,6 +1015,19 @@ const statementsSortNote = computed(() => {
             v-else
           >sie stehen <span class="font-medium text-ink">ungefiltert</span> in der Liste.</template>
         </GapNote>
+        <!-- What a topic cannot hold (03.12.2026, `useDraftList`), one
+             sentence per gap: the untagged drafts in view with the way to
+             them, the drafts whose topics could not be read, the map that
+             carries the topics, and the kinds that stand under none. -->
+        <GapNote v-if="topicUntaggedNote" kind="notPublished" class="text-sm text-ink-muted">
+          {{ topicUntaggedNote.text }}
+          <NuxtLink :to="topicUntaggedNote.to" class="link-inline font-medium">{{ TOPIC_DE.untaggedLink }}</NuxtLink>
+        </GapNote>
+        <GapNote v-if="topicUnknownNote" :text="topicUnknownNote" class="text-sm text-ink-muted" />
+        <GapNote v-if="topicsUnavailable" kind="unavailable" class="text-sm text-ink-muted">
+          {{ TOPIC_DE.unavailable.before }}<span class="font-medium text-ink">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+        </GapNote>
+        <GapNote v-if="topicScopeNote" :text="topicScopeNote" class="text-sm text-ink-muted" />
         <!-- The gap is named rather than passed off as a finding: without this
                sentence a list without stations would read as if nothing had ever
                become of any of these drafts. -->

@@ -210,6 +210,14 @@ describe('readListQuery', () => {
     expect(readListQuery(query({ q: Array(MAX_LIST_QUERY_TERMS).fill('wort').join(' ') })).q).toBeDefined()
   })
 
+  /* `?thema=` (03.12.2026): one label, case kept — Parliament's own words. */
+  it('reads a topic as written, trimmed, and caps it like the search', () => {
+    expect(readListQuery(query({ thema: ' Klima, Umwelt und Energie ' })).thema).toBe('Klima, Umwelt und Energie')
+    expect(readListQuery(query({ thema: 'ohne' })).thema).toBe('ohne')
+    expect(readListQuery(query({ thema: '  ' })).thema).toBeUndefined()
+    expect(refusal(() => readListQuery(query({ thema: 'x'.repeat(MAX_LIST_QUERY_CHARS + 1) })))).toEqual({ statusCode: 400, statusMessage: 'Das Thema ist zu lang' })
+  })
+
   it('refuses a search longer than the cap, the way /api/suche does', () => {
     const err = refusal(() => readListQuery(query({ q: 'x'.repeat(MAX_LIST_QUERY_CHARS + 1) })))
     expect(err).toEqual({ statusCode: 400, statusMessage: 'Die Suche ist zu lang' })

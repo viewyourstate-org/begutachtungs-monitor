@@ -67,6 +67,8 @@ export interface DraftFilters {
   eu: Ref<EuFilter>
   /** „Ohne Entwurf" / „Alle mit Entwurf" — the page's own filter, no endpoint takes it (`BegutachtungFilter`); the select „Art" writes it with `art` (`artChoiceParams`). */
   begutachtung: Ref<BegutachtungFilter>
+  /** `?thema=` (03.12.2026): a topic's label, `ohne`, or '' — filtered on the page, never sent (`DraftFilterValues.thema`). */
+  thema: Ref<string>
   query: ComputedRef<ReturnType<typeof draftApiQuery>>
   /**
    * The URL query of the filters as they stand, with `patch` applied — what
@@ -135,6 +137,7 @@ export function useDraftFilters(sources: {
   const stations = ref<DraftStation[]>(initial.stations)
   const eu = ref<EuFilter>(initial.eu)
   const begutachtung = ref<BegutachtungFilter>(initial.begutachtung)
+  const thema = ref(initial.thema)
 
   let qTimer: ReturnType<typeof setTimeout> | undefined
   watch(q, (value) => {
@@ -178,6 +181,7 @@ export function useDraftFilters(sources: {
     reversed: reversed.value,
     eu: eu.value,
     begutachtung: begutachtung.value,
+    thema: thema.value,
   })
 
   /* An Art the new state does not pair with reads as „Alle Arten" — the
@@ -203,7 +207,7 @@ export function useDraftFilters(sources: {
    * has landed (the navigation watcher below), and that writes. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
-  watch([rawQuery, qDebounced, art, sort, reversed, begutachtung], writeUrl)
+  watch([rawQuery, qDebounced, art, sort, reversed, begutachtung, thema], writeUrl)
 
   /* A link whose `art` the state does not offer (`coherentArt`) is read as
    * „Alle Arten" — and the value leaves the URL too, so the address says
@@ -267,6 +271,7 @@ export function useDraftFilters(sources: {
     stations.value = next.stations
     eu.value = next.eu
     begutachtung.value = next.begutachtung
+    thema.value = next.thema
     for (const handler of navigateHandlers) handler()
   })
 
@@ -289,6 +294,7 @@ export function useDraftFilters(sources: {
     stations,
     eu,
     begutachtung,
+    thema,
     query,
     urlQueryWith,
     onNavigate: (handler) => {
