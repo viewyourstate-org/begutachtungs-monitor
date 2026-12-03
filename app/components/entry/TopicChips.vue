@@ -12,13 +12,23 @@ import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
  *
  * WHY IT LOOKS LIKE THE LÄNDER CONTROL: it is the same kind of choice —
  * several of a dozen named things, read by a phone without hover — so it
- * takes the same grammar. On `/entwuerfe` one button that says what is
- * chosen („Themen: alle", „Themen: Bildung", „Themen: 2 gewählt"), drawn as
- * a ticked chip while something is, and a panel of the same `ToggleChip`s
- * that opens IN PLACE below it, edged by a rule on its left. A closed
- * control never hides a choice. On the homepage, where the open list holds
- * a handful of topics, no button: the lead „Themen:" and the chips, open,
- * each with the number of rows it holds.
+ * takes the same grammar: one button that says what is chosen („Themen:
+ * alle", „Themen: Bildung", „Themen: 2 gewählt"), drawn as a ticked chip
+ * while something is, and a panel of the same `ToggleChip`s that opens IN
+ * PLACE below it, edged by a rule on its left. A closed control never hides
+ * a choice.
+ *
+ * ONE FORM, TWO STARTS (03.12.2026, `startOpen`). On the homepage the panel
+ * starts open: it holds only the topics of the open drafts, a handful, each
+ * with the rows it holds, and a reader should see what is there without a
+ * press. On `/entwuerfe` it holds the period's twenty and starts closed.
+ * The button is the same in both, so the control reads as one and a reader
+ * can fold it away. Plain component state after that: nothing writes it to
+ * the address or stores it, and every load starts from the default; the
+ * server renders the start, so nothing jumps at hydration. Rejected: the
+ * homepage's first form, the lead „Themen:" and the chips always open in
+ * the line, without a button — it could not be folded, and on a phone it
+ * took five lines above the first draft.
  *
  * WHERE IT DIFFERS from the Länder:
  *  - It NARROWS, where the Länder add. Several topics mean OR: a row stands
@@ -39,8 +49,8 @@ import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
 const props = defineProps<{
   /** The tick boxes, in the menu's order (`topicChipsFor`). */
   options: readonly TopicChip[]
-  /** Open: the lead and the chips in the line, no button (the homepage). */
-  open?: boolean
+  /** The panel starts expanded (the homepage); closed by default (`/entwuerfe`). */
+  startOpen?: boolean
   /** Why the control cannot be used here; the button is then dashed and opens nothing. */
   unavailable?: string | null
 }>()
@@ -48,7 +58,8 @@ const props = defineProps<{
 /** The chosen topics, in the menu's order. */
 const chosen = defineModel<string[]>({ required: true })
 
-const expanded = ref(false)
+/* The start only: a press after that is the reader's, never written back. */
+const expanded = ref(props.startOpen ?? false)
 const panelId = useId()
 
 const label = computed(() => topicButtonLabelDe(chosen.value))
@@ -61,24 +72,7 @@ function toggle(value: string): void {
 </script>
 
 <template>
-  <div v-if="open" role="group" :aria-label="TOPIC_DE.topics" class="flex flex-wrap items-center gap-2">
-    <span class="text-sm text-ink-secondary">{{ TOPIC_DE.topics }}:</span>
-    <!-- A chip is never wider than its line (03.12.2026): the longest
-         topic, „Innovation, Technologie und Forschung", is 316 px wide and
-         ran out of the box at 320 px, cut off at its edge. It shrinks to
-         the line and its name wraps; the count keeps to the name's last
-         word. `ToggleChip` itself stays `shrink-0` for every other chip. -->
-    <ToggleChip
-      v-for="o in props.options"
-      :key="o.value"
-      :pressed="chosen.includes(o.value)"
-      class="max-w-full shrink text-left"
-      @toggle="toggle(o.value)"
-    >
-      <span class="min-w-0">{{ o.label }}<template v-if="o.count !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(o.count) }}</span></template></span>
-    </ToggleChip>
-  </div>
-  <div v-else class="flex min-w-0 flex-wrap items-center gap-2">
+  <div class="flex min-w-0 flex-wrap items-center gap-2">
     <!-- The Länder button's grammar (`SourceChips`): a ticked chip while a
          topic is chosen, an outline while none is. The label truncates
          where a long topic does not fit a 320 px line; the text stays whole
@@ -111,6 +105,11 @@ function toggle(value: string): void {
       :aria-label="TOPIC_DE.topics"
       class="flex basis-full flex-wrap items-center gap-2 border-l-2 border-baseline pl-3"
     >
+      <!-- A chip is never wider than its line (03.12.2026): the longest
+           topic, „Innovation, Technologie und Forschung", is 316 px wide and
+           ran out of the box at 320 px, cut off at its edge. It shrinks to
+           the line and its name wraps; the count keeps to the name's last
+           word. `ToggleChip` itself stays `shrink-0` for every other chip. -->
       <ToggleChip
         v-for="o in props.options"
         :key="o.value"

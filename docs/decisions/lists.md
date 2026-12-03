@@ -262,10 +262,15 @@ and the site search. What an entry holds, and the other areas:
   menu is taken over the whole period before any filter, as the
   Ministerium's. One predicate everywhere, several topics included.
 - **The homepage filters its open list in place, and its count is the
-  list's** (03.12.2026). The first box's head carries the tick boxes, open,
-  each topic of the open drafts with the rows it holds and „Noch ohne
-  Thema" while one is untagged; the other two boxes do not react to the
-  choice and carry none. Ticked, the box shows the Ministerialentwürfe that
+  list's** (03.12.2026). The first box's head carries the button „Themen"
+  of `/entwuerfe`, its panel open from the start: each topic of the open
+  drafts with the rows it holds and „Noch ohne Thema" while one is
+  untagged. Open, because it holds only the open drafts' topics, a
+  handful, and a reader should see what is there without a press; on
+  `/entwuerfe` it holds the period's twenty and starts closed. One button
+  in both, so the control reads as one and folds away; folded, it still
+  names the choice. The start is not stored or written to the address.
+  The other two boxes do not react to the choice and carry none. Ticked, the box shows the Ministerialentwürfe that
   carry a chosen topic; the Verordnungsentwürfe and the Länder's rows step
   back, the „Länder" button is dashed with its reason, the scope sentence
   stands under the chips, and the notes about halves the view does not hold
@@ -327,6 +332,10 @@ and the site search. What an entry holds, and the other areas:
 
 ## Rejected alternatives
 
+- **The homepage's topics as an always-open line of chips without a
+  button** (built and replaced 03.12.2026): it could not be folded, and on
+  a phone it took five lines above the first draft. The button with its
+  panel open from the start replaced it.
 - **A select „Thema" in the „Filter" panel** (built 03.12.2026, replaced
   03.12.2026). A select takes one topic; a tick box per topic lets a reader
   with two concerns choose both, and the control stands at what it changes,

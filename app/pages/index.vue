@@ -886,14 +886,16 @@ function submitSearch() {
                      (`landsIncompleteFor`, `laufend`); not under a topic, which
                      holds none of their rows. -->
               <LandCoverageNote :lands="topicApplies ? [] : chosenLaender" where="laufend" />
-              <!-- The topics (03.12.2026, `TopicChips`), open: the lead and a
-                   tick box per topic of the open drafts, each with the rows
-                   it holds; this box narrows in place. What the choice
-                   cannot hold stands under them, one sentence per gap, as on
+              <!-- The topics (03.12.2026, `TopicChips`): the button of
+                   `/entwuerfe`, its panel open from the start — a tick box
+                   per topic of the open drafts, each with the rows it holds;
+                   this box narrows in place. Folded, the button still names
+                   the choice. What the choice cannot hold stands under it,
+                   one sentence per gap and open or folded alike, as on
                    `/entwuerfe`: the rows of other kinds, the topics not at
                    hand (the rows then unfiltered), the drafts whose topics
                    could not be read. -->
-              <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" open />
+              <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" start-open />
               <GapNote v-if="topicApplies" :text="TOPIC_SCOPE_DE" class="text-sm text-ink-muted" />
               <GapNote v-if="topicApplies && data && !topicsAtHand" kind="unavailable" class="text-sm text-ink-muted">
                 {{ TOPIC_DE.unavailable.before }}<span class="font-medium text-ink">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
