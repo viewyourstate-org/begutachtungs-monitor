@@ -2,7 +2,8 @@
 paths:
   - "app/pages/**"
   - "app/components/{draft,entry,statements}/**"
-  - "app/utils/{outcomes,deadlines,doors,entryView,statementRows}.ts"
+  - "app/utils/{outcomes,deadlines,doors,entryView,statementRows,vorblattView}.ts"
+  - "server/utils/wfa/**"
   - "shared/utils/{promulgation,draftStations,clubs,changeShare,rvLatency}.ts"
 ---
 
@@ -265,6 +266,36 @@ and copy everywhere. What an entry holds, and the other areas:
   marked a Land's row.
 - **A number on the homepage and the same number on the page it links to
   agree.** Every change to a filter is checked against it.
+- **The row „Wesentliche Auswirkungen" says what the ministry's Vorblatt
+  says, in its words and as its statement** (03.12.2026, maintainer's
+  decisions; `app/utils/vorblattView.ts`, the reader
+  `server/utils/wfa/wirkungsdimensionen.ts`). On a federal draft's page,
+  before the EU row, titled with the Vorblatt's own heading. Where the
+  ministry names Wirkungsdimensionen: „Das Ministerium nennt im Vorblatt:"
+  and the names as the WFA tool prints them. Where it says none: „Das
+  Ministerium schreibt im Vorblatt:" and its sentence whole, in quotation
+  marks. The page says nothing about a draft's effects in its own voice, no
+  sentence reads as „betrifft niemanden", and „wesentlich" is never
+  dropped: „keine wesentlichen Auswirkungen" is the ministry's finding under
+  the thresholds of Anlage 1 of the WFA-Grundsatz-Verordnung, and an effect
+  below them is no effect the Vorblatt has to name. No colour, no icon, no
+  badge. The negative sentence is shown, not only the names: without it a
+  reader cannot tell „the ministry says none" from „not read".
+  **Only the two fixed sentences decide**, never a heading: a Vorblatt that
+  says none can carry a later section „Unternehmen" (113/ME XXVIII), and
+  the line after a list of names is a body heading that may look like one
+  („Finanzielle Auswirkungen pro Maßnahme"). A form the reader does not know
+  (both sentences, „In den weiteren Wirkungsdimensionen …", free text, the
+  simplified WFA without the section) is said as such, „Nicht lesbar: Im
+  Vorblatt dieses Entwurfs findet der Monitor keine Angabe zu wesentlichen
+  Auswirkungen.", and never guessed; so is a missing Vorblatt, a scan
+  without text and a second Vorblatt beside the one read. Several
+  Vorblätter of one draft give the union of their names, and „none" only
+  where all say none. **No list ranks, sorts or filters by cost or by the
+  number of people affected**: the thresholds decide whether a ministry
+  must assess an effect in depth (§ 5 Abs. 7 WFA-Grundsatz-Verordnung), not
+  how much a draft matters, and an order by them would be a ranking of our
+  own. Measured: `docs/api-exploration.md` §2d.
 
 ## Measured figures
 

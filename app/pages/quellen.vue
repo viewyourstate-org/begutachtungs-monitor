@@ -90,7 +90,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
           <dt>Rechtsinformationssystem des Bundes (Bundeskanzleramt)</dt>
           <dd>
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
-            Entwurfstexte und Erläuterungen der Ministerien, Beginn und Ende
+            Entwurfstexte, Vorblätter und Erläuterungen der Ministerien, Beginn und Ende
             der Begutachtungsfristen,
             Textgegenüberstellungen, geltendes Bundes- und Landesrecht, das
             Bundesgesetzblatt und die Landesgesetzblätter.

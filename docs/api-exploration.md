@@ -756,6 +756,99 @@ zero-padded number — „Richtlinie (EU) 2024/1069“ → `32024L1069`, „Vero
 others). EUR-Lex pages are behind a bot check for scripted clients; the
 site only links there and never fetches.
 
+**The same Vorblatt, „Wesentliche Auswirkungen"** (03.12.2026, the row of
+that name; `server/utils/wfa/wirkungsdimensionen.ts`). Under that heading
+the WFA tool prints one of two fixed sentences:
+
+- „Das Vorhaben hat wesentliche Auswirkungen auf folgende
+  Wirkungsdimension(en):", then one name per line. Exactly ten names occur:
+  Finanzielle Auswirkungen, Kinder und Jugend, Unternehmen, Umwelt,
+  Gesamtwirtschaft, Klima, Verwaltungskosten, Gleichstellung,
+  Konsumentenschutz, Soziales (`WFA_DIMENSIONS`, `shared/types/wfa.ts`).
+  The WFA-Grundsatz-Verordnung lists nine dimensions (§ 6 Abs. 1) beside
+  the financial effects (§ 6 Abs. 2); the tool prints shorter names.
+- „In den Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine
+  wesentlichen Auswirkungen auf." — over two lines in 69 of 222.
+
+Traps, each seen in the corpus:
+
+- The line after the list is a body heading: „Finanzielle Auswirkungen auf
+  den Bundeshaushalt und andere öffentliche Haushalte" (128, once with a
+  stray mark after it), „Finanzierungshaushalt für die ersten fünf Jahre:"
+  (113), and „Finanzielle Auswirkungen
+  pro Maßnahme" (6), which looks like a name. The list is the run of lines
+  that equal a name.
+- A Vorblatt that says none can carry a later section headed
+  „Unternehmen" (113/ME XXVIII): only the sentence decides, never a
+  heading.
+- The page footer „2 von 12" can stand between the sentence and the list.
+- Both sentences in one document: a WFA that names „Finanzielle
+  Auswirkungen" and quotes the negative sentence in its prose
+  (Wertschöpfungskettenstatistik-Verordnung), and the Budgetbegleitgesetz
+  2027-2028 (116/ME XXVIII), whose parts say one or the other. Read as
+  unknown.
+- A Sammelgesetz's WFA repeats the form per part: the
+  Informationsfreiheits-Anpassungsgesetz of the Bundeskanzleramt says none
+  three times. The same sentence again is no contradiction.
+- „In den weiteren Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten
+  keine wesentlichen Auswirkungen auf." after a cost table (Psychotherapiegesetz
+  2024, Wasserstoffförderungsgesetz), and free text („… kommt es
+  daher in keiner Wirkungsdimension …").
+- The simplified WFA („Vereinfachte wirkungsorientierte
+  Folgenabschätzung") has no such section, only „Anmerkungen zu sonstigen,
+  nicht wesentlichen Auswirkungen:".
+- The name pattern `VORBLATT_NAME` also catches Erläuterungen filed under a
+  Vorblatt's name, and two PDFs carry a text layer of garbage that passes
+  `hasTextLayer` (`pdftotext` garbles them too, 70/ME XXVIII).
+- A draft may carry several Vorblätter, one per Artikel or law: in GP
+  XXVIII 14/ME (Art. I none, Art. II „Finanzielle Auswirkungen"), 24/ME
+  three, 96/ME, 117/ME, 135/ME and 138/ME two each, of the 155 drafts the
+  EU corpus's copy of list 81 (04.11.2026) joins to a RIS record.
+
+What „wesentlich" means is set in Anlage 1 of the WFA-Grundsatz-Verordnung
+(BGBl. II Nr. 489/2012 idF BGBl. II Nr. 42/2026, „Wesentlichkeitskriterien
+zu Wirkungsdimensionen"), to which § 5 Abs. 7 and 9 point: per
+subdimension a threshold, „Mindestens 10 000 betroffene Unternehmen oder
+2,5 Mio. € Gesamtbe- bzw. -entlastung pro Jahr", „Mindestens 1 000 junge
+Menschen sind betroffen"; for the public budgets „Vorhandensein
+finanzieller Auswirkungen", which is why 216 of the 248 lists hold
+„Finanzielle Auswirkungen". Read at RIS on 03.12.2026 (NOR40276495,
+NOR40276489, NOR40276491).
+
+The run, `pnpm corpus:wirkungsdimensionen` (03.12.2026): the 523 Vorblatt
+PDFs in `.cache/eu/docs`, the Begutachtungen since 2024, Gesetze and
+Verordnungen, fetched by `pnpm corpus:eu` on 04.11.2026, read from disk.
+
+| Form | Documents |
+|---|---|
+| PDF files | 523 |
+| with a text layer | 518 |
+| named | 248 |
+| none (69 over two lines) | 222 |
+| unknown | 48 |
+| of them both sentences | 2 |
+| of them „In den weiteren …" or free text | 2 |
+| of them no „Wirkungsdimension" at all | 44 |
+
+| Name | Documents |
+|---|---|
+| Finanzielle Auswirkungen | 216 |
+| Kinder und Jugend | 32 |
+| Unternehmen | 32 |
+| Umwelt | 18 |
+| Gesamtwirtschaft | 15 |
+| Klima | 11 |
+| Verwaltungskosten | 11 |
+| Gleichstellung | 10 |
+| Konsumentenschutz | 8 |
+| Soziales | 4 |
+
+156 of the 248 name „Finanzielle Auswirkungen" alone, 92 another
+dimension. Thirty documents, ten per class drawn at even steps of the
+sorted file list, were checked against an independent `pdftotext -layout`
+reading: no misreading. The ten unknown were five simplified WFA (one a
+„Digi-Ready-Check"), three Erläuterungen and two garbage text layers.
+
 ---
 
 ## 3. Accountability chain: ME → RV → BGBl
