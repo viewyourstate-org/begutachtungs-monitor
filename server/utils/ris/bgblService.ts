@@ -242,6 +242,31 @@ export function getBgblTeil3Year(year: number): Promise<BgblRecord[]> {
 
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** RIS sends one record as an object and several as an array. */
+type OneOrMany<T> = T | T[] | null
+
+/**
+ * The part of a BgblAuth search answer read here and by
+ * `bund-land/bgblActService.ts`, as `risJson` hands it over (unwrapped from
+ * `OgdSearchResult`). Loosely typed: upstream is not contractual.
+ */
+export interface BgblAuthSearchResult {
+  OgdDocumentResults?: { OgdDocumentReference?: OneOrMany<BgblAuthReference> } | null
+}
+interface BgblAuthReference {
+  Data?: {
+    Metadaten?: {
+      Technisch?: { ID?: string | null } | null
+      Bundesrecht?: { Kurztitel?: string | null; BgblAuth?: { Ausgabedatum?: string | null } | null } | null
+    } | null
+    Dokumentliste?: { ContentReference?: OneOrMany<RisContentReference> } | null
+  } | null
+}
+interface RisContentReference {
+  ContentType?: string | null
+  Urls?: { ContentUrl?: OneOrMany<{ DataType?: string | null; Url?: string | null }> } | null
+}
+
 /**
  * The search for ONE Kundmachung, by its citation.
  *
@@ -252,7 +277,7 @@ export function getBgblTeil3Year(year: number): Promise<BgblRecord[]> {
  * similarity.
  */
 export const fetchBgblByNumber = defineCachedFunction(
-  async (nummer: string): Promise<any> => {
+  async (nummer: string): Promise<BgblAuthSearchResult> => {
     const params = new URLSearchParams({
       Applikation: 'BgblAuth',
       DokumenteProSeite: 'Ten',
@@ -261,7 +286,7 @@ export const fetchBgblByNumber = defineCachedFunction(
       // own short form.
       Bgblnummer: bgblShort(nummer),
     })
-    return risJson<any>(`${RIS_API_BASE}?${params}`, BGBL_POLICY)
+    return risJson<BgblAuthSearchResult>(`${RIS_API_BASE}?${params}`, BGBL_POLICY)
   },
   { name: 'bgbl-nummer-suche', getKey: (nummer: string) => storageKeyOf(nummer), maxAge: PUBLISHED_DOCUMENT_TTL_S, swr: false },
 )
@@ -302,14 +327,14 @@ export const getBgblDocument = defineCachedFunction(
     const id = String(ref?.Data?.Metadaten?.Technisch?.ID ?? '')
     if (!id) return null
     const crs = [ref?.Data?.Dokumentliste?.ContentReference ?? []].flat()
-    const main = crs.find((c: any) => c?.ContentType === 'MainDocument')
+    const main = crs.find((c) => c?.ContentType === 'MainDocument')
     const urls = [main?.Urls?.ContentUrl ?? []].flat()
     return {
       id,
       // Held to the upstream allowlist: the comparison fetches the XML and
       // the page links the HTML. A refused URL reads as a missing format.
-      xml: safeExternalUrl(urls.find((u: any) => u?.DataType === 'Xml')?.Url),
-      html: safeExternalUrl(urls.find((u: any) => u?.DataType === 'Html')?.Url),
+      xml: safeExternalUrl(urls.find((u) => u?.DataType === 'Xml')?.Url),
+      html: safeExternalUrl(urls.find((u) => u?.DataType === 'Html')?.Url),
       page: `https://www.ris.bka.gv.at/Dokument.wxe?Abfrage=BgblAuth&Dokumentnummer=${encodeURIComponent(id)}`,
       kurztitel: String(ref?.Data?.Metadaten?.Bundesrecht?.Kurztitel ?? '').trim() || null,
       datum: String(ref?.Data?.Metadaten?.Bundesrecht?.BgblAuth?.Ausgabedatum ?? '').slice(0, 10) || null,

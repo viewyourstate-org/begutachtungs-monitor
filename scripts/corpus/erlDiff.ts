@@ -37,6 +37,8 @@ import { parseExplanationsHtml, passagesByParagraph } from '../../server/utils/e
 import { diffTokens } from '../../server/utils/diff/wordDiff'
 import { PARLIAMENT as BASE, getJson, getParliamentHtml } from '../lib/http'
 import { cachedJson, cachedText } from '../lib/diskCache'
+import type { RawStage } from '../../server/utils/parliament/detailJson'
+import type { DraftDetailContent } from '../../server/utils/parliament/draftDetailAssembly'
 
 const SCRIPT = 'corpus/erlDiff'
 const CONCURRENCY = 4
@@ -52,10 +54,15 @@ function fetchJson(url: string, body?: unknown): Promise<any> {
   return getJson(url, { script: SCRIPT, ...(body === undefined ? {} : { method: 'POST' as const, body }) })
 }
 
+/** The part of Parliament's item JSON this script reads, in the server's loose shapes (`detailJson.ts`). */
+interface ItemJson {
+  content?: (Pick<DraftDetailContent, 'documents'> & { stages?: RawStage[] | null }) | null
+}
+
 async function explanationsHtml(kind: 'ME' | 'I', inr: number): Promise<string | null> {
-  const detail = await cachedJson(join(cacheDir, gp, `${kind}-${inr}.json`), () => fetchJson(`${BASE}/gegenstand/${gp}/${kind}/${inr}?json=True`))
-  const group = (detail?.content?.documents ?? []).find((g: any) => /^Erläuterungen$/i.test(String(g?.title ?? '').trim()))
-  const link = (group?.documents ?? []).find((f: any) => /html/i.test(String(f?.type ?? '')))?.link
+  const detail = await cachedJson<ItemJson | null>(join(cacheDir, gp, `${kind}-${inr}.json`), () => fetchJson(`${BASE}/gegenstand/${gp}/${kind}/${inr}?json=True`))
+  const group = (detail?.content?.documents ?? []).find((g) => /^Erläuterungen$/i.test(String(g?.title ?? '').trim()))
+  const link = (group?.documents ?? []).find((f) => /html/i.test(String(f?.type ?? '')))?.link
   if (!link) return null
   return cachedText(join(cacheDir, gp, `${kind}-${inr}-erl.html`), () => getParliamentHtml(`${BASE}${link}`, { script: SCRIPT }))
 }
@@ -126,10 +133,11 @@ function drift(a: string, b: string): { value: number | null; exact: boolean } {
 }
 
 // --- List 81 and the join onto the Regierungsvorlage ------------------------
-const list = await cachedJson(join(cacheDir, `${gp}-list81.json`), () =>
+const list = await cachedJson<{ rows?: unknown[] | null }>(join(cacheDir, `${gp}-list81.json`), () =>
   fetchJson(`${BASE}/Filter/api/filter/data/81?js=eval&showAll=true&sortrnr=11&ascDesc=DESC`, { GP_CODE: [gp] }),
 )
-const drafts = (list.rows ?? []).filter((r: any) => Array.isArray(r) && r[0] === gp).map((r: any) => ({ inr: Number(r[2]), cite: String(r[5] ?? '') }))
+// A row is an array of cells: the period, the number at index 2, the citation at index 5.
+const drafts = (list.rows ?? []).filter((r): r is unknown[] => Array.isArray(r) && r[0] === gp).map((r) => ({ inr: Number(r[2]), cite: String(r[5] ?? '') }))
 console.log(`${gp}: ${drafts.length} Ministerialentwürfe`)
 
 interface Row { inr: number; cite: string; rv: number | null; note: string | null; meWords?: number; rvWords?: number; all?: number | null; bes?: number | null; total?: number | null; exact?: boolean; meParas?: number; rvParas?: number; bothParas?: number; changedParas?: number }
@@ -142,9 +150,9 @@ async function worker(): Promise<void> {
     const d = queue.shift()
     if (!d || scored >= limit) return
     try {
-      const detail = await cachedJson(join(cacheDir, gp, `ME-${d.inr}.json`), () => fetchJson(`${BASE}/gegenstand/${gp}/ME/${d.inr}?json=True`))
+      const detail = await cachedJson<ItemJson | null>(join(cacheDir, gp, `ME-${d.inr}.json`), () => fetchJson(`${BASE}/gegenstand/${gp}/ME/${d.inr}?json=True`))
       const stages = detail?.content?.stages ?? []
-      const rv = stages.flatMap((st: any) => [...String(st?.text ?? '').matchAll(/\/gegenstand\/[IVXLC]+\/I\/(\d+)/g)].map((m) => Number(m[1])))[0] ?? null
+      const rv = stages.flatMap((st) => [...String(st?.text ?? '').matchAll(/\/gegenstand\/[IVXLC]+\/I\/(\d+)/g)].map((m) => Number(m[1])))[0] ?? null
       if (!rv) { rows.push({ ...d, rv: null, note: 'keine Regierungsvorlage' }); continue }
       const [meHtml, rvHtml] = await Promise.all([explanationsHtml('ME', d.inr), explanationsHtml('I', rv)])
       if (!meHtml || !rvHtml) { rows.push({ ...d, rv, note: !meHtml ? 'Entwurf ohne Erläuterungen-HTML' : 'Vorlage ohne Erläuterungen-HTML' }); continue }

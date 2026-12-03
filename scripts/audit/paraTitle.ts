@@ -34,7 +34,9 @@
  * carries the law's current name after a rename ("Waldfondsgesetz" →
  * "Waldresilienzfondsgesetz").
  */
-import { getText, resolveLawByBgbl } from '../../server/utils/ris/konsLaw'
+import { getText, resolveLawByBgbl, type KonsLawAtDate } from '../../server/utils/ris/konsLaw'
+import type { BgblCitation } from '../../server/utils/lawtext/bgblCitation'
+import type { DraftsResponse, LawDiffResponse, ParagraphTitlesResponse, RisMapResponse } from '../../shared/types'
 import { fetchParagraphTree } from '../../server/utils/harness/risKonsHistory'
 import { parseParliamentHtml } from '../../server/utils/lawtext/parliamentHtml'
 import { getParliamentHtml } from '../lib/http'
@@ -68,9 +70,11 @@ async function json<T>(url: string, fallback: T, timeoutMs = 15 * 60 * 1000): Pr
   }
 }
 
-const map = await json<any>(`${ORIGIN}/api/ris-map/${GP}`, { rows: [] })
-const list = await json<any>(`${ORIGIN}/api/drafts?gp=${GP}`, { items: [] })
-const arrived = new Map<number, string>(list.items.map((i: any) => [i.inr, i.arrivedAt]))
+const map = await json<Pick<RisMapResponse, 'rows'>>(`${ORIGIN}/api/ris-map/${GP}`, { rows: [] })
+const list = await json<Pick<DraftsResponse, 'items'>>(`${ORIGIN}/api/drafts?gp=${GP}`, { items: [] })
+const arrived = new Map<number, string>(list.items.map((i): [number, string] => [i.inr, i.arrivedAt]))
+/** A row of the map whose draft RIS offers as XML. */
+type RowWithXml = RisMapResponse['rows'][number] & { risDocument: { xml: string } }
 
 /**
  * "Änderung des Telekommunikationsgesetzes 2021" names "Telekommunikationsgesetz
@@ -96,16 +100,16 @@ let names = 0, ok = 0, badLaw = 0, badHeading = 0, skipped = 0, noClause = 0, am
 let drafts = 0, unanswered = 0, changed = 0, byQuoted = 0, byLookup = 0, byOwn = 0
 const shares: number[] = []
 const problems: string[] = []
-for (const row of map.rows.filter((r: any) => r.risDocument?.xml)) {
+for (const row of map.rows.filter((r): r is RowWithXml => !!r.risDocument?.xml)) {
   if (drafts >= MAX_DRAFTS) break
   const asOf = arrived.get(row.inr)
   if (!asOf) continue
-  const diff = await json<any>(`${BASE}/${row.inr}/diff`, null)
+  const diff = await json<LawDiffResponse | null>(`${BASE}/${row.inr}/diff`, null)
   if (!diff?.available) continue
   // A draft whose names never arrived is NOT a draft with no names: counting
   // the timeout as zero would report the server's load as the engine's
   // coverage. It leaves the sample and says so.
-  const titleResponse = await json<any>(`${BASE}/${row.inr}/paragraphtitel`, null)
+  const titleResponse = await json<ParagraphTitlesResponse | null>(`${BASE}/${row.inr}/paragraphtitel`, null)
   if (!titleResponse) { unanswered++; continue }
   const titles = titleResponse.titles ?? {}
   drafts++
@@ -131,11 +135,11 @@ for (const row of map.rows.filter((r: any) => r.risDocument?.xml)) {
   // Same sources as the service: the diff's Artikel are the later side's, so
   // that document's clauses must be read too, or the audit blames its own
   // blind spot. The audit runs the default pair (ME → RV).
-  const clauses = new Map<any, any>()
+  const clauses = new Map<string | null, BgblCitation>()
   for (const [a, b] of promulgationByArticle(parseRisXml(await getText(row.risDocument.xml)))) clauses.set(a, b)
   if (diff.fromDocument?.url?.endsWith('.html')) for (const [a, b] of promulgationByArticle(parseParliamentHtml(await getParliamentHtml(diff.fromDocument.url, { script: 'audit/paraTitle' })))) clauses.set(a, b)
   if (diff.toDocument?.url) for (const [a, b] of promulgationByArticle(parseParliamentHtml(await getParliamentHtml(diff.toDocument.url, { script: 'audit/paraTitle' })))) clauses.set(a, b)
-  const laws = new Map<string, any>()
+  const laws = new Map<string, KonsLawAtDate | null>()
   for (const u of diff.units) {
     const shown = titles[`${u.article ?? ''}|${u.id}|${u.change}`]
     if (!shown) continue

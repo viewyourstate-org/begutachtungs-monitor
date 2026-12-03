@@ -165,8 +165,10 @@ export function installFetchCache(dir: string, options: FetchCacheOptions = {}):
   mkdirSync(dir, { recursive: true })
   const real = globalThis.fetch
   const served: ServedRequest[] = []
-  globalThis.fetch = (async (input: any, init?: any) => {
-    const url = typeof input === 'string' ? input : String(input?.url ?? input)
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    // The cache key: a Request's url, a URL's href (as `String` gives it),
+    // the string itself. Not `instanceof URL`, which a URL of another realm fails.
+    const url = typeof input === 'string' ? input : 'url' in input ? input.url : String(input)
     const rule = options.fresh?.(url) ?? false
     const tracked = rule === true
     // Bodies are stored as bytes, not as a string. Round-tripping a PDF

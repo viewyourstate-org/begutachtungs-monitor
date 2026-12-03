@@ -33,6 +33,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mapDocuments, mapTextEvolution, RV_STATION, type RawDocumentGroup } from '../../server/utils/parliament/detailJson'
+import type { DraftDetailContent } from '../../server/utils/parliament/draftDetailAssembly'
 import { argPair } from '../lib/args'
 import { PARLIAMENT as BASE, getJson } from '../lib/http'
 
@@ -105,7 +106,7 @@ async function measure(gp: string): Promise<Row[]> {
           detail = await fetchJson(`${BASE}/gegenstand/${gp}/ME/${inr}?json=True`)
           writeFileSync(join('.cache', 'stations', gp, `ME-${inr}.json`), JSON.stringify(detail))
         }
-        const content = (detail as any)?.content ?? {}
+        const content: DraftDetailContent = (detail as { content?: DraftDetailContent | null } | null)?.content ?? {}
         // Exactly what the detail endpoint does (server/utils/parliament/draftDetail.ts).
         const documents = mapDocuments(content.documents as RawDocumentGroup[] | null)
         const meUrls = new Set(documents.flatMap((d) => d.formats.map((f) => f.url)))
