@@ -31,9 +31,10 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
    * budget, started beside list 81; without it the rows count from Einlangen
    * (`ris/fristStartService.ts`). */
   const fristStarts = readFristStartMap(gp)
-  /* The open rows' topics (03.12.2026), for the rows and the first door's
-   * line „Nach Thema": the station map's build under the list's brake;
-   * without it the rows carry none and the line stands back. */
+  /* The open rows' topics (03.12.2026), for the rows and the tick boxes in
+   * the first door's head: the station map's build under the list's brake;
+   * without it the rows carry none, the answer says so (`topicsAvailable`)
+   * and a topic chosen there leaves the rows unfiltered. */
   const topicsMap = readTopicsMap(gp, STATION_MAP_BUDGET_MS)
   const [{ items: rawItems }, carried, ranked] = await Promise.all([
     getDraftsForGp(gp),
@@ -72,6 +73,7 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
   return {
     gp,
     open: openWithStart,
+    topicsAvailable: (await topicsMap.map) !== null,
     ranked: {
       gp: ranked.gp,
       items: rankByStatements(rankedItems),

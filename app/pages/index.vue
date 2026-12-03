@@ -33,7 +33,9 @@ import {
   HOME_DE,
   anliegenDoorAnswer,
   homeDoorOf,
-  openTopicLinks,
+  openDoorHref,
+  openDraftsUnder,
+  openTopicsEmptyDe,
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
@@ -41,7 +43,8 @@ import {
   type DoorAnswer,
   type DoorId,
 } from '~/utils/doors'
-import { formatNumberDe } from '#shared/utils/format'
+import { topicCounts } from '#shared/utils/topics'
+import { TOPIC_DE, TOPIC_SCOPE_DE, topicChipsFor, topicsFromQuery, topicUnknownDe } from '~/utils/topics'
 
 /* The sentence that travels with every shared link (16.11.2026): where one
    can take part, then what became of a draft — the page's order. Until then
@@ -327,12 +330,55 @@ const unreadableLaender = computed(() => unreadableOf(laender.value?.sources, la
  * cookie would carry it otherwise, a shared link has none. */
 const sourcesParam = computed(() => (sourcesQuery.value ? `&quellen=${sourcesQuery.value}` : ''))
 const openDoor = homeDoorOf('begutachtung')
-const openListHref = computed(() => `${openDoor.href}${sourcesParam.value}`)
-/* „Nach Thema:" under the first door (03.12.2026, `openTopicLinks`): the
- * topics of the open Ministerialentwürfe the page holds, each with the count
- * of rows its link opens. The topics are the Bund's: not while it is
- * unticked, nor before the dashboard's answer. */
-const openTopics = computed(() => (bund.value && data.value ? openTopicLinks(data.value.open, sourcesParam.value) : null))
+
+/**
+ * THE TOPICS OF THE OPEN LIST (03.12.2026, `TopicChips` in the first box's
+ * head): tick a topic and the box shows the open Ministerialentwürfe that
+ * carry it, in place; the Verordnungsentwürfe and the Länder's rows step
+ * back, as on `/entwuerfe` under a topic, and the head says so. Only this
+ * box: the other two do not react to the choice, so they carry no chips.
+ *
+ * The choice lives in the address alone, `/?thema=…` read as the list reads
+ * it (`topicsFromQuery`), so the server renders the filtered box and nothing
+ * flashes; written with `router.replace`, which keeps `quellen` and never
+ * scrolls (`router.options.ts`). Nothing stores it — no cookie, no browser
+ * storage: a stored narrowing would by default hide the drafts not tagged
+ * yet, the newest, and every Verordnungsentwurf. The canonical address is
+ * the path alone (`app.vue`), so it never carries the choice.
+ */
+const route = useRoute()
+const router = useRouter()
+const chosenTopics = computed<string[]>({
+  get: () => topicsFromQuery(route.query.thema),
+  set: (topics) => {
+    const query = { ...route.query }
+    if (topics.length) query.thema = topics.length === 1 ? topics[0]! : [...topics]
+    else delete query.thema
+    void router.replace({ query })
+  },
+})
+/* A topic narrows the Bund's drafts; with the Bund unticked it does nothing. */
+const topicApplies = computed(() => bund.value && chosenTopics.value.length > 0)
+/* The topics at hand: the dashboard answered with the map that carries them. */
+const topicsAtHand = computed(() => bund.value && data.value?.topicsAvailable === true)
+/* The chips: the open drafts' topics with their counts (`topicCounts`, the
+ * list menu's function), „Noch ohne Thema" while one is untagged. Without
+ * the Bund or the topics only what the address chose, ticked, without a
+ * number — a choice is never hidden. */
+const topicChips = computed(() => {
+  if (!topicsAtHand.value) return topicChipsFor([], 0, chosenTopics.value)
+  const counts = topicCounts(data.value?.open ?? [])
+  return topicChipsFor(counts.options, counts.untagged, chosenTopics.value, true)
+})
+/* Under a topic, where the topics are at hand: the open drafts whose topics
+ * could not be read, said and not dropped in silence (the list's rule). */
+const topicUnknown = computed(() =>
+  topicApplies.value && topicsAtHand.value ? topicUnknownDe((data.value?.open ?? []).filter((d) => d.topics === undefined).length) : null)
+/* Every Land of this box steps back under a topic, with the list's reason. */
+const OPEN_TOPIC_UNAVAILABLE = everyLand(TOPIC_DE.laenderReason)
+/* The heading's link: the door's own list with the same topics, so its
+ * total is the number of rows the list shows (`openDoorHref`). */
+const openListHref = computed(() => openDoorHref(topicApplies.value ? chosenTopics.value : [], sourcesParam.value))
 
 /**
  * What is open right now, both kinds, in ONE deadline-ordered list.
@@ -351,14 +397,20 @@ const openTopics = computed(() => (bund.value && data.value ? openTopicLinks(dat
  * this page exists, past a third viewport on an ordinary week. What sits
  * behind the cap is named in the link above the list, and only there.
  */
+/* Under a topic (03.12.2026) the Ministerialentwürfe that carry one of the
+ * chosen, by the list's predicate (`openDraftsUnder`) — unfiltered while
+ * the topics are not at hand —, and no row of another kind. */
 const openRows = computed(() =>
   draftRows(
-    bund.value ? (data.value?.open ?? []) : [],
-    bund.value ? (risOnly.value?.items ?? []) : [],
+    bund.value ? openDraftsUnder(data.value?.open ?? [], topicApplies.value ? chosenTopics.value : [], topicsAtHand.value) : [],
+    bund.value && !topicApplies.value ? (risOnly.value?.items ?? []) : [],
     [],
-    chosenLandItems.value,
+    topicApplies.value ? [] : chosenLandItems.value,
   ).sort(compareRowsByFrist),
 )
+/* A choice no open draft carries: said in the empty box, only with proof. */
+const openTopicsEmpty = computed(() =>
+  topicApplies.value && topicsAtHand.value && !openRows.value.length ? openTopicsEmptyDe(chosenTopics.value.length) : null)
 
 /* The mapping onto the anatomy happens HERE, not in the template:
  * `EntryList` receives finished `EntryView`s, and every section of the page
@@ -373,8 +425,11 @@ const visibleOpenRows = computed(() => openRows.value.slice(0, HOME_LIST_LENGTH)
  * wait is the list's own loading state. The rows' number in the header waits
  * for every half, like the count line on `/entwuerfe`.
  */
-const openRisPending = computed(() => bund.value && risState.value === 'loading')
-const openLaenderPending = computed(() => bund.value && laenderState.value === 'loading')
+/* Under a topic neither half is part of the view: nothing waits for it and
+ * nothing is said about it — decided by the choice, not by the answers, so
+ * no line comes and goes while a half loads. */
+const openRisPending = computed(() => bund.value && !topicApplies.value && risState.value === 'loading')
+const openLaenderPending = computed(() => bund.value && !topicApplies.value && laenderState.value === 'loading')
 /** The loading lines of the homepage's list boxes, in the rows' place (`ListBoxState`). */
 const HOME_LIST_DE = {
   openLoading: 'Offene Entwürfe werden geladen …',
@@ -400,8 +455,8 @@ const openState = computed<ListBoxStatus>(() => {
 const openPendingLine = computed(() =>
   pendingHalvesLine(openRisPending.value, openLaenderPending.value ? chosenLaender.value : null))
 const openTotal = computed(() => settledCount(openRows.value.length, [
-  bund.value ? risState.value : 'off',
-  laenderState.value,
+  bund.value && !topicApplies.value ? risState.value : 'off',
+  topicApplies.value ? 'off' : laenderState.value,
 ]))
 
 /**
@@ -782,23 +837,6 @@ function submitSearch() {
           >
             {{ openDoor.label }}
           </ListHeader>
-          <!-- What the open drafts are about, before the box (03.12.2026): a
-               row of links set apart by gaps, never by dots, each a target of
-               its own like the subscribe links, the count beside the topic in
-               figures that line up. One anchor per topic, its name „<label>
-               <count>"; only the label wears the link's look — underlined at
-               rest, 2 px when the anchor is hovered or focused, the door
-               rows' `group-hover` — and the count stands after it in the
-               line's ink, so label and count do not read as two links. -->
-          <p v-if="openTopics" class="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-ink-secondary">
-            <span>{{ HOME_DE.topicsLead }}</span>
-            <NuxtLink
-              v-for="t in openTopics"
-              :key="t.to"
-              :to="t.to"
-              class="group inline-flex min-h-target items-center gap-1 rounded"
-            ><span class="link-inline group-hover:decoration-2 group-focus-visible:decoration-2">{{ t.label }}</span> <span class="tabular-nums text-ink-secondary">{{ formatNumberDe(t.count) }}</span></NuxtLink>
-          </p>
           <!-- Directly under the heading, not under the list: this one is
                  not provenance but a correction to what the list claims, and a
                  reader who learns at the bottom that rows are missing has
@@ -812,11 +850,13 @@ function submitSearch() {
           <!-- A chosen Land that could not be read, said like the RIS half
                  below: its rows are missing, and the list must not read as if
                  that Land had nothing open. -->
-          <GapNote v-for="s in unreadableLaender" :key="s.land" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+          <!-- Not under a topic (03.12.2026): neither the Länder nor the RIS
+                 half is part of that view. -->
+          <GapNote v-for="s in topicApplies ? [] : unreadableLaender" :key="s.land" kind="unavailable" class="mt-2 text-sm text-ink-muted">
             {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
               <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
           </GapNote>
-          <GapNote v-if="bund && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+          <GapNote v-if="bund && !topicApplies && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
             die Verordnungsentwürfe aus dem RIS –
             <NuxtLink
               to="/entwuerfe?art=verordnung&status=open"
@@ -838,11 +878,27 @@ function submitSearch() {
             <!-- Where the rows come from (`SourceChips`), in the box's head
                    like every list's controls. -->
             <template #header>
-              <SourceChips />
+              <!-- Under a topic every Land steps back with the list's reason:
+                   the Länder button is drawn dashed. -->
+              <SourceChips :unavailable="topicApplies ? OPEN_TOPIC_UNAVAILABLE : undefined" />
               <!-- The chosen Länder this list does not hold in full, under the
                      chips that chose them — true of this list only
-                     (`landsIncompleteFor`, `laufend`). -->
-              <LandCoverageNote :lands="chosenLaender" where="laufend" />
+                     (`landsIncompleteFor`, `laufend`); not under a topic, which
+                     holds none of their rows. -->
+              <LandCoverageNote :lands="topicApplies ? [] : chosenLaender" where="laufend" />
+              <!-- The topics (03.12.2026, `TopicChips`), open: the lead and a
+                   tick box per topic of the open drafts, each with the rows
+                   it holds; this box narrows in place. What the choice
+                   cannot hold stands under them, one sentence per gap, as on
+                   `/entwuerfe`: the rows of other kinds, the topics not at
+                   hand (the rows then unfiltered), the drafts whose topics
+                   could not be read. -->
+              <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" open />
+              <GapNote v-if="topicApplies" :text="TOPIC_SCOPE_DE" class="text-sm text-ink-muted" />
+              <GapNote v-if="topicApplies && data && !topicsAtHand" kind="unavailable" class="text-sm text-ink-muted">
+                {{ TOPIC_DE.unavailable.before }}<span class="font-medium text-ink">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+              </GapNote>
+              <GapNote v-if="topicUnknown" :text="topicUnknown" class="text-sm text-ink-muted" />
             </template>
             <!-- Until 12.11.2026 the list waited here for every half, because
                    the RIS rows sort in between the others by Frist and a list
@@ -856,7 +912,12 @@ function submitSearch() {
               <!-- The no-open moment is exactly the moment to subscribe. Said
                      only when every chosen half is known to be empty — with the
                      RIS half missing this would be a claim the page cannot make. -->
-              <div v-if="(!bund || risOnly) && !unreadableLaender.length" class="p-4">
+              <!-- A choice no open draft carries (03.12.2026): said, never an
+                   empty box — and only while the topics are at hand. -->
+              <div v-if="openTopicsEmpty" class="p-4">
+                <EmptyState :title="openTopicsEmpty" />
+              </div>
+              <div v-else-if="!topicApplies && (!bund || risOnly) && !unreadableLaender.length" class="p-4">
                 <EmptyState
                   title="Derzeit ist keine Begutachtung offen"
                   description="Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen."

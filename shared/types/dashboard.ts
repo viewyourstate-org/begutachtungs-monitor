@@ -8,6 +8,12 @@ export interface DashboardPayload {
   gp: string
   /** Drafts whose Frist is still running, soonest deadline first */
   open: DraftSummary[]
+  /**
+   * Whether the station map, which carries the topics, was at hand for this
+   * answer (03.12.2026): false means no row carries `topics`, and the
+   * homepage leaves its rows unfiltered under a topic and says so.
+   */
+  topicsAvailable: boolean
   ranked: RankedByStatements
 }
 

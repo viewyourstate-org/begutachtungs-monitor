@@ -212,7 +212,7 @@ and the site search. What an entry holds, and the other areas:
   not read, the station map that carries the topics not at hand, or a
   `topics` key in a shape the reader does not know), not tagged yet (`[]`),
   or the labels in Parliament's order. Unknown is never shown or counted as
-  „noch ohne Thema" and matches no topic, „ohne" included. The tag comes
+  „Noch ohne Thema" and matches no topic, „ohne" included. The tag comes
   days after the draft: 169/ME XXVIII, Einlangen 02.12.2026, was untagged
   on 03.12.2026; 134/ME, Einlangen 15.09.2026, was untagged on 17.09.2026.
   So a missing key reads as „not tagged yet". The topics ride in the
@@ -261,14 +261,28 @@ and the site search. What an entry holds, and the other areas:
   `/api/drafts?thema=` filters the same way for every other caller. The
   menu is taken over the whole period before any filter, as the
   Ministerium's. One predicate everywhere, several topics included.
-- **The homepage's count beside a topic is the list's.** „Nach Thema:"
-  under the first door counts with `topicCounts`, the menu's function,
-  over the open drafts `/api/dashboard` holds — the carried-over ones
-  included, as the list without a period gathers them — and links the
-  door's own list (`status=open&station=begutachtung`) under the topic.
-  `status=open` alone would add the drafts open in the Nationalrat, which
-  the homepage's rows do not hold (`openTopicLinks`, asserted in
-  `tests/doors.test.ts`).
+- **The homepage filters its open list in place, and its count is the
+  list's** (03.12.2026). The first box's head carries the tick boxes, open,
+  each topic of the open drafts with the rows it holds and „Noch ohne
+  Thema" while one is untagged; the other two boxes do not react to the
+  choice and carry none. Ticked, the box shows the Ministerialentwürfe that
+  carry a chosen topic; the Verordnungsentwürfe and the Länder's rows step
+  back, the „Länder" button is dashed with its reason, the scope sentence
+  stands under the chips, and the notes about halves the view does not hold
+  (loading, failed) do not show — decided by the choice, not by the
+  answers. The counts come from `topicCounts`, the menu's function, over
+  the open drafts `/api/dashboard` holds, the carried-over ones included,
+  as the list without a period gathers them; the heading's total is the
+  filtered one, and its link opens the door's own list
+  (`status=open&station=begutachtung`) with the same topics. `status=open`
+  alone would add the drafts open in the Nationalrat, which these rows do
+  not hold (`openDraftsUnder`, `openDoorHref`, asserted in
+  `tests/doors.test.ts`). The choice is `/?thema=…`, server-rendered,
+  never stored, and the canonical address (the path) does not carry it.
+  Without the topics at hand the rows stand unfiltered and the sentence of
+  the list says so; a choice no open draft carries keeps its chip at 0 and
+  the box says „Derzeit trägt kein offener Ministerialentwurf dieses
+  Thema." — only while the topics are at hand.
 - **A row prints its topics, and the search reads them**: one token each in
   the identity line after the ministries; a draft's page names them under
   the ministry as links into the period's list.

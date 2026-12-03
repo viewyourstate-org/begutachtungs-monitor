@@ -435,7 +435,7 @@ const buildStationMap = defineCachedFunction(
     })
     /* A shape the reader does not know is said once per build, not per
      * draft: those drafts are unknown on every list (no entry), never
-     * „noch ohne Thema" — and a changed record format shows here first. */
+     * „Noch ohne Thema" — and a changed record format shows here first. */
     if (topicsUnread) console.warn(`[stations] ${gp}: Themen bei ${topicsUnread} Entwürfen in unbekannter Form, nicht gelesen`)
     return { value: { chains: out, topics }, complete: housesRead && reads.every((r) => r.complete) }
   },
@@ -443,7 +443,7 @@ const buildStationMap = defineCachedFunction(
     /* `-v2` since 03.12.2026: the value holds the topics beside the chains.
      * An entry written before holds the chains alone, and read as the new
      * shape it would answer every draft of the period as unknown at best —
-     * or, read carelessly, as „noch ohne Thema". The new name leaves it
+     * or, read carelessly, as „Noch ohne Thema". The new name leaves it
      * unread until it expires. */
     name: 'stations-gp-v2',
     base: DERIVED_CACHE,

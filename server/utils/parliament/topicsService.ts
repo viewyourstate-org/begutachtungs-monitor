@@ -7,7 +7,7 @@
  * without the topics, a failure or a cold map folds into `null`
  * (`withinBudget`), the build runs on and fills the cache for the next
  * request. Without the map the rows carry no `topics` — unknown, never
- * „noch ohne Thema" — and `/api/drafts` says so (`topicsAvailable`).
+ * „Noch ohne Thema" — and `/api/drafts` says so (`topicsAvailable`).
  */
 import type { DraftSummary } from '#shared/types'
 import { withinBudget } from '../http/budget'

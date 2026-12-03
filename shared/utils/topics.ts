@@ -5,7 +5,7 @@
  *
  * Three states per row (`DraftSummary.topics`): absent is unknown, `[]` is
  * not tagged yet, else the labels. Unknown is counted nowhere: not under a
- * topic, not as „noch ohne Thema".
+ * topic, not as „Noch ohne Thema".
  *
  * Pure, relative imports only, so the server's handlers and vitest reach
  * it; imported in `app/` as `#shared/utils/topics`.

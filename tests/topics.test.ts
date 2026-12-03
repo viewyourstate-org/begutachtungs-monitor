@@ -9,7 +9,7 @@ import { draftSummary } from './helpers/builders'
  * record (`server/utils/parliament/topics.ts`). Three states: the labels,
  * `[]` for a draft not tagged yet (no `topics` key — new drafts arrive
  * without one), and `undefined` for what cannot be read, which no page may
- * show or count as „noch ohne Thema".
+ * show or count as „Noch ohne Thema".
  *
  * The fixtures are cut from real records (`tests/fixtures/README.md`):
  * 71/ME XXVI, tagged „Soziales", and 134/ME XXVIII as read two days after

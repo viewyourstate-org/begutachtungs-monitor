@@ -69,7 +69,7 @@ export interface DraftSummary {
    * draft is tagged days after it arrives. ABSENT means unknown: the record
    * was not read or the station map, which carries the topics, was not at
    * hand for this answer (`topicsAvailable`). Never shown or counted as
-   * „noch ohne Thema".
+   * „Noch ohne Thema".
    */
   topics?: string[]
 }

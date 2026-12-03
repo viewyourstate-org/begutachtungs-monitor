@@ -315,7 +315,7 @@ describe('the topics, carried in the same walk (03.12.2026)', () => {
     vi.mocked(console.warn).mockRestore()
   })
 
-  it('leaves a draft whose record did not arrive unknown — never „noch ohne Thema"', async () => {
+  it('leaves a draft whose record did not arrive unknown — never „Noch ohne Thema"', async () => {
     withTopics()
     unreachable.add('ME-2')
     vi.spyOn(console, 'warn').mockImplementation(() => {})

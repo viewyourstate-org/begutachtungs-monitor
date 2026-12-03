@@ -16,7 +16,9 @@ import {
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
-  openTopicLinks,
+  openDoorHref,
+  openDraftsUnder,
+  openTopicsEmptyDe,
   parlamentDoorAnswer,
 } from '../app/utils/doors'
 import { filterDraftList } from '../server/utils/parliament/draftList'
@@ -218,42 +220,47 @@ describe('a door\'s `open` flag — whether the row shows the blue chip (16.11.2
   })
 })
 
-describe('„Nach Thema" under the first door (03.12.2026)', () => {
+describe('the open list under the topics ticked in its head (03.12.2026)', () => {
   const open = [
     draftSummary({ inr: 1, active: true, topics: ['Bildung'] }),
     draftSummary({ inr: 2, active: true, topics: ['Soziales', 'Bildung'] }),
     draftSummary({ inr: 3, active: true, topics: [] }),
     draftSummary({ inr: 4, active: true }),
     // Carried over from the period before, its own map read.
-    draftSummary({ gp: 'XXVII', inr: 1, active: true, topics: ['Arbeit'] }),
+    draftSummary({ gp: 'XXVII', inr: 1, active: true, topics: ['Klima, Umwelt und Energie'] }),
   ]
 
-  it('names every topic of an open draft, sorted, then „noch ohne Thema", each into the door\'s list', () => {
-    expect(openTopicLinks(open, '&quellen=bund')).toEqual([
-      { label: 'Arbeit', count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=Arbeit&quellen=bund' },
-      { label: 'Bildung', count: 2, to: '/entwuerfe?status=open&station=begutachtung&thema=Bildung&quellen=bund' },
-      { label: 'Soziales', count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=Soziales&quellen=bund' },
-      { label: HOME_DE.topicsNone, count: 1, to: '/entwuerfe?status=open&station=begutachtung&thema=ohne&quellen=bund' },
-    ])
+  it('keeps the drafts that carry any chosen topic, and all of them where none is chosen or the topics are not at hand', () => {
+    expect(openDraftsUnder(open, ['Soziales', 'ohne'], true).map((d) => d.inr)).toEqual([2, 3])
+    expect(openDraftsUnder(open, [], true)).toHaveLength(5)
+    expect(openDraftsUnder(open, ['Bildung'], false)).toHaveLength(5)
   })
 
-  it('stands back where no open row\'s topics are known', () => {
-    expect(openTopicLinks([draftSummary({ active: true })])).toBeNull()
-    expect(openTopicLinks([])).toBeNull()
+  it('links the door\'s own list with every chosen topic, each its own parameter', () => {
+    expect(openDoorHref([])).toBe('/entwuerfe?status=open&station=begutachtung')
+    expect(openDoorHref(['Bildung', 'Klima, Umwelt und Energie'], '&quellen=bund'))
+      .toBe('/entwuerfe?status=open&station=begutachtung&thema=Bildung&thema=Klima%2C%20Umwelt%20und%20Energie&quellen=bund')
   })
 
-  /* The number beside a topic is the number of rows its link opens: the
-   * list's steps for its Ministerialentwürfe — the endpoint's filter under
-   * the link's status and station, then the page's topic cut — over the
-   * rows the list holds besides: a draft in the second round, open on its
-   * Regierungsvorlage and not on its Frist. */
-  it('counts what the list behind each link shows', () => {
+  it('says a choice no open draft carries, for one and for several', () => {
+    expect(openTopicsEmptyDe(1)).toBe('Derzeit trägt kein offener Ministerialentwurf dieses Thema.')
+    expect(openTopicsEmptyDe(2)).toBe('Derzeit trägt kein offener Ministerialentwurf eines dieser Themen.')
+  })
+
+  /* The box's total under a choice is the number of rows its link opens:
+   * the list's steps for its Ministerialentwürfe — the endpoint's filter
+   * under the link's status and station, then the page's topic cut — over
+   * the rows the list holds besides: a draft in the second round, open on
+   * its Regierungsvorlage and not on its Frist. */
+  it('totals what the list behind its link shows', () => {
     const secondRound = draftSummary({ inr: 9, active: false, topics: ['Bildung'], chain: { station: 'rv', rvCitation: '9 d.B.', rvDate: null, bgblNumber: null, filingOpen: true } })
     const listRows = [...open, secondRound]
-    for (const link of openTopicLinks(open)!) {
-      const f = draftFiltersFromQuery(Object.fromEntries(new URLSearchParams(link.to.split('?')[1])))
+    for (const chosen of [['Bildung'], ['Soziales', 'ohne'], ['ohne'], ['Klima, Umwelt und Energie', 'Bildung'], ['Verkehr']]) {
+      const params = new URLSearchParams(openDoorHref(chosen).split('?')[1])
+      const f = draftFiltersFromQuery({ ...Object.fromEntries(params), thema: params.getAll('thema') })
+      expect(f.thema).toEqual(chosen.slice().sort((a, b) => (a === 'ohne' ? 1 : b === 'ohne' ? -1 : a.localeCompare(b, 'de'))))
       const served = filterDraftList(listRows, { status: f.status, stations: f.stations, ministry: undefined, q: undefined, stationsUsable: true })
-      expect(served.filter((d) => topicMatches(d.topics, f.thema))).toHaveLength(link.count)
+      expect(served.filter((d) => topicMatches(d.topics, f.thema))).toHaveLength(openDraftsUnder(open, chosen, true).length)
     }
   })
 })
