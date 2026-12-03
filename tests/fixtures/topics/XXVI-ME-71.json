@@ -1,0 +1,23 @@
+{
+  "content": {
+    "gp_code": "XXVI",
+    "ityp": "ME",
+    "inr": 71,
+    "zitation": "71/ME",
+    "title": "Allgemeine Sozialversicherungsgesetz (ASVG), Änderung",
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "title": "",
+        "bubbles": [
+          {
+            "label": "Soziales",
+            "link": "/suche?thema=Soziales"
+          }
+        ],
+        "pretext": null,
+        "subtitle": null
+      }
+    }
+  }
+}
