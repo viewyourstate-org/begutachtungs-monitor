@@ -111,6 +111,13 @@ export interface GegenstandResponse {
      * (`docs/research/begutachtung-uebersprungen.md` §2).
      */
     preconst?: { gp_code?: string | null; ityp?: string | null; inr?: number | string | null; zitation?: string | null; betreff?: string | null }[] | null
+    /**
+     * The topics Parliament assigns the item, `{ rendertype: 'bubbles', data:
+     * { bubbles: [{ label, link }] } }` — ABSENT on a draft not tagged yet.
+     * Read only through `topicsOf` (`parliament/topics.ts`), which decides
+     * what an unknown shape means.
+     */
+    topics?: unknown
   } | null
 }
 

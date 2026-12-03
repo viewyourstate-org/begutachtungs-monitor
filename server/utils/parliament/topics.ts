@@ -21,6 +21,8 @@
  * Unknown is never shown or counted as untagged: a key in a shape this
  * reader does not know is unknown too, never „no topic".
  */
+import type { DraftSummary } from '../../../shared/types'
+
 /** One bubble of the record's `topics.data.bubbles`. */
 function labelOf(bubble: unknown): string | null | undefined {
   if (!bubble || typeof bubble !== 'object') return undefined
@@ -55,4 +57,27 @@ export function topicsOf(content: unknown): string[] | undefined {
     if (label && !out.includes(label)) out.push(label)
   }
   return out
+}
+
+/** One period's topics as the station map's build holds them: `inr` → labels. */
+export interface TopicsMap {
+  gp: string
+  topics: Readonly<Record<number, readonly string[]>>
+}
+
+/**
+ * `rows` with `topics` set wherever a map of the row's OWN period holds the
+ * draft — `inr` restarts at 1 in every period, so a carried-over row of the
+ * period before would otherwise get another draft's topics
+ * (`attachFristStart`'s rule). A row the map does not hold, or whose
+ * period's map is `null`, comes back unchanged: no `topics` key, unknown.
+ */
+export function attachTopics<T extends DraftSummary>(rows: readonly T[], maps: readonly (TopicsMap | null)[]): T[] {
+  const byGp = new Map<string, TopicsMap['topics']>()
+  for (const map of maps) if (map) byGp.set(map.gp, map.topics)
+  if (!byGp.size) return [...rows]
+  return rows.map((row) => {
+    const topics = byGp.get(row.gp)?.[row.inr]
+    return topics ? { ...row, topics: [...topics] } : row
+  })
 }

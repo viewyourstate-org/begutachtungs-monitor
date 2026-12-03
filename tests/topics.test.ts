@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { topicsOf } from '../server/utils/parliament/topics'
+import { attachTopics, topicsOf } from '../server/utils/parliament/topics'
+import { topicCounts } from '../shared/utils/topics'
+import { draftSummary } from './helpers/builders'
 
 /**
  * The topics Parliament assigns a Ministerialentwurf, read from its detail
@@ -44,5 +46,51 @@ describe('topicsOf', () => {
     expect(topicsOf({ topics: { rendertype: 'list', data: { bubbles: [{ label: 'Bildung' }] } } })).toBeUndefined()
     expect(topicsOf({ topics: { rendertype: 'bubbles', data: { bubbles: [{ label: 'Bildung' }, { link: '/suche' }] } } })).toBeUndefined()
     expect(topicsOf({ topics: { rendertype: 'bubbles', data: {} } })).toBeUndefined()
+  })
+})
+
+describe('attachTopics', () => {
+  const map = { gp: 'XXVIII', topics: { 1: ['Bildung'], 2: [] } }
+
+  it('sets each row\'s topics from its own period\'s map, `[]` included', () => {
+    const [a, b, c] = attachTopics([draftSummary({ inr: 1 }), draftSummary({ inr: 2 }), draftSummary({ inr: 3 })], [map])
+    expect(a!.topics).toEqual(['Bildung'])
+    expect(b!.topics).toEqual([])
+    // Not in the map: unknown, no key.
+    expect(c).not.toHaveProperty('topics')
+  })
+
+  it('never gives a carried-over row the topics of another period\'s draft with the same number', () => {
+    const [carried] = attachTopics([draftSummary({ gp: 'XXVII', inr: 1 })], [map])
+    expect(carried).not.toHaveProperty('topics')
+    const [own] = attachTopics([draftSummary({ gp: 'XXVII', inr: 1 })], [map, { gp: 'XXVII', topics: { 1: ['Soziales'] } }])
+    expect(own!.topics).toEqual(['Soziales'])
+  })
+
+  it('changes nothing without a map', () => {
+    expect(attachTopics([draftSummary({ inr: 1 })], [null])[0]).not.toHaveProperty('topics')
+  })
+})
+
+describe('topicCounts', () => {
+  it('counts each topic, the untagged apart, and the unknown nowhere', () => {
+    const rows = [
+      { topics: ['Soziales', 'Bildung'] },
+      { topics: ['Bildung'] },
+      { topics: [] },
+      {},
+      { topics: ['Äußeres und Europa'] },
+      { topics: ['Arbeit'] },
+    ]
+    expect(topicCounts(rows)).toEqual({
+      // German order: „Äußeres" among the A, not after „Soziales".
+      options: [
+        { label: 'Arbeit', count: 1 },
+        { label: 'Äußeres und Europa', count: 1 },
+        { label: 'Bildung', count: 2 },
+        { label: 'Soziales', count: 1 },
+      ],
+      untagged: 1,
+    })
   })
 })

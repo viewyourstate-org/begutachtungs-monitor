@@ -319,3 +319,15 @@ describe('assembleDraftDetail — „genannt" (14.11.2026)', () => {
     expect(assembleDraftDetail(inputs({ ...base, namedIndex: null })).namedInRv).toBeNull()
   })
 })
+
+describe('assembleDraftDetail — the topics (03.12.2026)', () => {
+  it('reads them from the draft\'s own record: the labels, or `[]` before Parliament tags it', () => {
+    const tagged = { topics: { rendertype: 'bubbles', data: { bubbles: [{ label: 'Bildung', link: '/suche?thema=Bildung' }] } } }
+    expect(assembleDraftDetail(inputs({ content: tagged })).topics).toEqual(['Bildung'])
+    expect(assembleDraftDetail(inputs({ content: {} })).topics).toEqual([])
+  })
+
+  it('leaves them out where the record\'s `topics` cannot be read: unknown, never untagged', () => {
+    expect(assembleDraftDetail(inputs({ content: { topics: ['Bildung'] } }))).not.toHaveProperty('topics')
+  })
+})

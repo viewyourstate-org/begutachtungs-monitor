@@ -45,6 +45,7 @@ import {
 import { deriveShortTitle } from './list81'
 import { buildStatementsSummary } from './statementsSummary'
 import { attachFristStart } from '../ris/fristStart'
+import { topicsOf } from './topics'
 
 /**
  * As much of the Gegenstand payload as the assembly reads — structurally,
@@ -59,6 +60,8 @@ export interface DraftDetailContent {
   statements?: { documents?: RawDocumentGroup[] | null } | null
   shortinfo?: RawShortinfo | null
   names?: RawName[] | null
+  /** Parliament's topics for the draft, read only through `topicsOf`. */
+  topics?: unknown
 }
 
 export interface DraftDetailInputs {
@@ -104,6 +107,11 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   // the page then counts the Frist from Einlangen.
   const { statementCount: listCount, ...base } = attachFristStart([summary], [risMap && { gp, rows: risMap.rows }])[0]!
 
+  /* The topics (03.12.2026) from the record the page reads anyway — the
+   * draft's own, fresher than the station map the lists read. Unknown (no
+   * key on the answer) where the record's `topics` cannot be read. */
+  const topics = topicsOf(content)
+
   const documents = mapDocuments(content.documents)
   // The draft's own document URLs are what upstream repeats while no RV
   // exists — excluded, so only what really came after the ME survives.
@@ -145,6 +153,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
 
   return {
     ...base,
+    ...(topics ? { topics } : {}),
     shortTitle: deriveShortTitle(summary.title),
     description: parseShortinfo(content.shortinfo),
     invitedBy: mapInvitedBy(content.names),

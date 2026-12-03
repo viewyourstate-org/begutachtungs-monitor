@@ -62,6 +62,22 @@ export interface DraftSummary {
    * EU-Bezug"; the response says so (`euAvailable`).
    */
   eu?: EuMarker | null
+  /**
+   * The topics Parliament assigned the draft, in its order („Bildung",
+   * „Klima, Umwelt und Energie"; `server/utils/parliament/topics.ts`). `[]`
+   * where its record was read and Parliament has assigned none yet — a new
+   * draft is tagged days after it arrives. ABSENT means unknown: the record
+   * was not read or the station map, which carries the topics, was not at
+   * hand for this answer (`topicsAvailable`). Never shown or counted as
+   * „noch ohne Thema".
+   */
+  topics?: string[]
+}
+
+/** One topic of a period's menu, with the drafts that carry it (`topicCounts`). */
+export interface TopicOption {
+  label: string
+  count: number
 }
 
 /**
@@ -757,6 +773,20 @@ export interface DraftsResponse {
    * the list says so instead of filtering silently.
    */
   euAvailable: boolean
+  /**
+   * Whether the station map, which carries the topics, could be read for
+   * this period. False means no row of the period carries `topics` and a
+   * `thema` filter was NOT applied — the list says so.
+   */
+  topicsAvailable: boolean
+  /**
+   * The period's topics for the filter menu, sorted by label, each with the
+   * drafts that carry it — every draft of the answer before any filter, as
+   * `ministries` (`topicCounts`). Empty while `topicsAvailable` is false.
+   */
+  topicOptions: TopicOption[]
+  /** The drafts of the same set Parliament has not tagged yet (`topics: []`). */
+  topicsUntagged: number
   /**
    * Whether this period's ME→RV links are in the archive at all. `unlinked`
    * means the rows deliberately carry no `chain` although the map was read

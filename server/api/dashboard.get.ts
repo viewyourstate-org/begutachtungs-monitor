@@ -11,6 +11,11 @@ import { getCarryOverDrafts } from '../utils/parliament/carryOver'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 import { getRankedPeriod } from '../utils/parliament/rankedPeriod'
 import { readFristStartMap, withFristStart } from '../utils/ris/fristStartService'
+import { readTopicsMap, withTopics } from '../utils/parliament/topicsService'
+
+/** How long the open rows wait for their topics: the station map's brake in
+ *  `/api/drafts`, whose build carries them — warm 8 ms, cold minutes. */
+const STATION_MAP_BUDGET_MS = 2_500
 
 export default defineEventHandler(async (): Promise<DashboardPayload> => {
   const gp = await getCurrentGp()
@@ -26,6 +31,10 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
    * budget, started beside list 81; without it the rows count from Einlangen
    * (`ris/fristStartService.ts`). */
   const fristStarts = readFristStartMap(gp)
+  /* The open rows' topics (03.12.2026), for the rows and the first door's
+   * line „Nach Thema": the station map's build under the list's brake;
+   * without it the rows carry none and the line stands back. */
+  const topicsMap = readTopicsMap(gp, STATION_MAP_BUDGET_MS)
   const [{ items: rawItems }, carried, ranked] = await Promise.all([
     getDraftsForGp(gp),
     getCarryOverDrafts(gp),
@@ -52,14 +61,20 @@ export default defineEventHandler(async (): Promise<DashboardPayload> => {
   )
   // Each row from its own period's map; a carried-over row asks the period
   // before for its map, under the same budget, only when there is one.
-  const openWithStart = await withFristStart(open, [fristStarts])
+  /* The ranking's rows carry their topics too: they are Ministerialentwürfe,
+   * and every row of one prints them. From the same map, or the ranked
+   * period's own around a Periodenwechsel. */
+  const [openWithStart, rankedItems] = await Promise.all([
+    withFristStart(open, [fristStarts]).then((rows) => withTopics(rows, [topicsMap], STATION_MAP_BUDGET_MS)),
+    withTopics(ranked.items, [topicsMap], STATION_MAP_BUDGET_MS),
+  ])
 
   return {
     gp,
     open: openWithStart,
     ranked: {
       gp: ranked.gp,
-      items: rankByStatements(ranked.items),
+      items: rankByStatements(rankedItems),
       /* The count belongs to the RANKED period, not the running one: it is
        * the size of the set behind the section's one link, and a header
        * reading „Alle 3 Ministerialentwürfe →" over five rows of the period
