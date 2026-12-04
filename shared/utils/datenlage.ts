@@ -575,12 +575,19 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Gesetzesentwürfe from November 2000; June 2015 is where the monitor's reading starts.
     archive: ['publishedPart', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
     frist: ['published'],
-    // Proven from a saved page of a Begutachtung. The Landtag's page of a Vorlage nobody could
-    // open: its system answers the monitor with 403 (datenlage-pruefung.md, 04.12.2026).
-    way: ['unknown', 'die Seite der Begutachtung nennt keine Vorlage; ob die Vorlage im Landtag die Begutachtung nennt, ist offen'],
+    // datenlage-pruefung.md, „Erhebung 04.12.2026" 1: RIS's `Materialien` names Vorlage or
+    // Antrag and the committee report for 437 of 438 laws (2014–2026), only once promulgated;
+    // the Begutachtung's page names no Vorlage („EZ/OZ: n/v"), and the Landtag's page of a
+    // Vorlage could not be opened (its system answers the monitor with 403). The monitor reads
+    // `Materialien` only for laws without a draft (`routeOf`). „Nicht erhoben" until then.
+    way: ['partialNone', 'das RIS nennt zu jedem Gesetz Vorlage und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage'],
     kundmachung: ['derived', R.byTitle],
     tgu: ['publishedNone', R.oneTextColoured],
-    texts: ['unknown', 'Vorlage und Beschluss führt der Landtag als eigene Einträge; ob sie den Gesetzestext tragen, ist offen'],
+    // datenlage-pruefung.md, „Erhebung 04.12.2026" 2: the Landesgesetzblatt's text is in RIS for
+    // 438 of 438 laws, no law carries a „Material" attachment there; whether the Landtag's
+    // system holds Vorlage and Beschluss with their text stays open (403). The Steiermark is not
+    // in `RESOLVED`, so nothing is compared. „Nicht erhoben" until then.
+    texts: ['partialNone', 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen'],
     statements: ['published'],
   },
   t: {
@@ -608,9 +615,12 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   // Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. How long „kürzlich"
   // lasts the Land does not say.
   vbg: {
-    // Five central pages read in full on 04.12.2026 (datenlage-pruefung.md); the portal's
-    // categories per subject law were not opened, so no absence is claimed.
-    verordnungen: ['unknown', 'die zentralen Seiten des Landes führen nur Gesetzesentwürfe; ob Fachrubriken seines Veröffentlichungsportals Verordnungsentwürfe auflegen, ist offen'],
+    // datenlage-pruefung.md, „Erhebung 04.12.2026" 3: Raumplanungsgesetz § 6 Abs. 5–6 and
+    // Gesetz über Naturschutz und Landschaftsentwicklung § 46a Abs. 2 require drafts of
+    // Landesraumpläne and some Verordnungen to stand four weeks on the Veröffentlichungsportal
+    // for comment; on 04.12.2026 none stood there (16 entries, all in the page), and an entry
+    // leaves at its end. „Nicht erhoben" until then (five central pages, read the same morning).
+    verordnungen: ['partialNone', 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort'],
     archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     frist: ['partial', R.noStart],
     way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],

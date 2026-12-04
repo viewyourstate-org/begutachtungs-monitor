@@ -11,8 +11,9 @@
  * BARS „EU", „Bund" and „Länder"; rows named as `/wege` names them.
  * A Land's row is the petition to its Landtag, and its cells come from one
  * reading of the Länder's sources
- * (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
- * reads no Land's petitions. Wien has no row with marks: Wien's law
+ * (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026, and its
+ * section 4, which measured every cell „nicht erhoben“ on 04.12.2026); the
+ * monitor reads no Land's petitions. Wien has no row with marks: Wien's law
  * regulates no petition to the Landtag, and its one regulated petition
  * goes to the Gemeinderat and concerns the administration of the Gemeinde,
  * so it is not taken up (PLE section 3, 04.12.2026). It stood under a bar
@@ -74,8 +75,9 @@ export const DATENLAGE_ANLIEGEN_DE = {
   // Länder is not surveyed, stood here until 04.12.2026; the bar „Länder" says it since
   // (`DATENLAGE_ANLIEGEN_LAND_BARS`).
   // Salzburg's row was held against the law and the Land's list on 04.12.2026 (PLE section 3);
-  // „für Salzburg und Wien“ until Wien's row left the table the same day.
-  note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.',
+  // „für Salzburg und Wien“ until Wien's row left the table the same day. Every Land's cells
+  // „nicht erhoben“ were measured the same day (PLE section 4); „für Salzburg ergänzt“ until then.
+  note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.',
 } as const
 
 /**
@@ -182,8 +184,11 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     unterstuetzung: { source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` },
     // EBI:19-47; DE „The rail comes from the register's progress".
     verlauf: { source: 'published', monitor: 'all', text: 'Registrierung, Sammlung, Prüfung, Einreichung' },
-    // No memo or reader names any.
-    stellungnahmen: { source: 'unknown', text: 'ob das Register Stellungnahmen zu einer Initiative führt, ist nicht geprüft' },
+    // PLE section 4, „Europäische Bürgerinitiative · Stellungnahmen“ (04.12.2026): the register
+    // carries none; resolutions of the EP and opinions of the EESC exist (4 and 2 on a named
+    // initiative in ten years), and the Cellar joins 4 of the 6 to a document the register names.
+    // „Nicht erhoben“ until then.
+    stellungnahmen: { source: 'partial', monitor: 'none', text: 'Entschließungen des Europäischen Parlaments und Stellungnahmen des Wirtschafts- und Sozialausschusses; das Register nennt sie nicht' },
     // ECR `ECI_ANSWER_FIELDS`; EBI:142-152 (Mitteilung, Pressemitteilung, Folgemaßnahmen).
     erledigung: { source: 'published', monitor: 'all', text: 'die Antwort der Kommission mit ihren Dokumenten' },
     // ECR:166 (`FOLLOW_UP`); eu-zyklus.md „Was nicht gezeigt werden kann" 9; DE „no field of
@@ -204,12 +209,15 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     unterstuetzung: { source: 'closed', text: 'öffentlich nur die Zahl der Unterstützungen' },
     // PLE §1 „Quelle": the statuses „Available to supporters", „Not available to supporters".
     verlauf: { source: 'closed', text: 'ein Status je Petition, etwa „Available to supporters“' },
-    // PLE §1: the committee may ask the Commission for one; whether the portal publishes it, not read.
-    stellungnahmen: ns,
+    // PLE §1: the committee may ask the Commission for one. PLE section 4: the EP's vocabulary has
+    // the type „NOTICE_MEMBERS_PETI“, its open-data API serves none (HTTP 204); the portal turns
+    // programs away, so whether it shows them is not proven.
+    stellungnahmen: { source: 'unknown', text: 'die offene Schnittstelle des Parlaments führt die Mitteilungen zu Petitionen nicht; ob das Portal sie zeigt, ist nicht geprüft' },
     // PLE §1 „Quelle": the statuses „Closed", „Not admissible".
     erledigung: { source: 'closed', text: 'der Status „Closed“ oder „Not admissible“' },
-    // Nothing on the EP in the memos.
-    folge: ns,
+    // PLE section 4: no field of the open-data API joins a petition to a legal act; numbers stand
+    // only in the titles of a few EP resolutions. The portal is not read.
+    folge: { source: 'unknown', text: 'die offene Schnittstelle des Parlaments verknüpft keine Petition mit einem Rechtsakt; das Portal ist nicht geprüft' },
   },
 }
 
@@ -278,24 +286,29 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
   },
 }
 
-/** The petition to each Landtag (PLE, 15.11.2026). `folge`: nobody read a Land's item page. */
+/** The petition to each Landtag (PLE, 15.11.2026; its cells „nicht erhoben“ measured on 04.12.2026, PLE section 4). `folge`: no Land's source read has a field for it. */
 const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
   bgld: {
     // PLE Burgenland; LTR:268-280.
     liste: { source: 'published', monitor: 'none', text: 'eine Ansicht „Petitionen“ je Gesetzgebungsperiode, mit Zahl und Betreff' },
-    // PLE Burgenland („Einzelseite … nicht geprüft").
-    wer: { source: 'unknown', text: 'die Seite einer Petition ist nicht gelesen' },
-    unterstuetzung: ns,
-    // PLE Burgenland (it opens by an XPages request, not by an address); PLE „Offen" 2.
-    verlauf: { source: 'unknown', text: 'die Seite einer Petition hat keine eigene Adresse und ist nicht gelesen' },
-    stellungnahmen: ns,
-    erledigung: ns,
+    // PLE section 4, Burgenland (04.12.2026): one petition's page read, a Gemeinde's. Since GP
+    // XXII every petition has an address of its own; „hat keine eigene Adresse“ until then held
+    // only for GP XIX to XXI. Names in „von“ and in the Enderledigung are the Land's, and private.
+    wer: { source: 'published', monitor: 'none', text: 'auf der Seite der Petition, nach dem Tag des Einlangens' },
+    // GO Landtag § 34 knows no number; the page has no field.
+    unterstuetzung: { source: 'none', text: 'die Geschäftsordnung kennt keine Zahl, die Seite einer Petition kein Feld dafür' },
+    verlauf: { source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens und den der Behandlung im Ausschuss, keine Zuweisung und keinen Schritt im Landtag' },
+    // „Anhänge Endfassung“: the Äußerung of a department under GO Landtag § 34 Abs. 3.
+    stellungnahmen: { source: 'published', monitor: 'none', text: 'als Anhang der Petition, etwa die Äußerung einer Abteilung des Landes' },
+    erledigung: { source: 'published', monitor: 'none', text: 'unter „Enderledigung“, mit dem Antwortschreiben als Anhang' },
     folge: ns,
   },
   ktn: {
     // LTR:244-256 (one PDF per session); PLE „Salzburg, Niederösterreich, Kärnten".
     liste: { source: 'none', text: 'kein Register; eine Petition steht nur im PDF ihrer Sitzung' },
-    wer: ns,
+    // K-LTGO § 26 Abs. 1 (PLE section 4, Kärnten). The session PDFs were not read again: the
+    // host's robots.txt excludes programs since at least 04.12.2026.
+    wer: { source: 'unknown', text: 'überreicht wird eine Petition von einem Mitglied des Landtages oder der Landesregierung; ob das PDF der Sitzung die Einbringer nennt, ist nicht geprüft' },
     unterstuetzung: ns,
     // One PDF read is no proof of the course (brief, 03.12.2026).
     verlauf: ns,
@@ -304,13 +317,17 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     folge: ns,
   },
   noe: {
-    // PLE „Salzburg, Niederösterreich, Kärnten"; LTR:52.
-    liste: { source: 'unknown', text: 'kein Typ „Petition“; ob Petitionen unter „Eingabe an den Landtag“ stehen, ist nicht geprüft' },
-    wer: ns,
-    unterstuetzung: ns,
-    verlauf: ns,
-    stellungnahmen: ns,
-    erledigung: ns,
+    // PLE section 4, Niederösterreich (04.12.2026): 51 items of the type „Eingabe an den Landtag“
+    // (EL) since 2015, both hits of a search for „Petition“ among them; two items' pages read.
+    liste: { source: 'published', monitor: 'none', text: 'als „Eingabe an den Landtag“ im Register des Landtags' },
+    // 25 Gemeinden, 13 private persons by name, the rest associations and initiatives.
+    wer: { source: 'published', monitor: 'none', text: 'am Ende des Titels' },
+    unterstuetzung: { source: 'none', text: 'die Geschäftsordnung kennt keine Zahl, die Seite einer Eingabe kein Feld dafür' },
+    // The item's „Historie“: Einbringung, Zuweisung an <Ausschuss>, Behandlung im Ausschuss.
+    verlauf: { source: 'published', monitor: 'none', text: 'Einbringung, Zuweisung an einen Ausschuss und Behandlung, je mit Datum' },
+    stellungnahmen: { source: 'unknown', text: 'die Geschäftsordnung sieht keine vor; die gelesenen Seiten tragen keine' },
+    // „erledigt durch Brief an den Verein …, kein Antrag an den Landtag“; the letter is not attached.
+    erledigung: { source: 'partial', monitor: 'none', text: 'der Verlauf nennt, wie die Behandlung endete, etwa mit einem Brief; den Brief selbst nicht' },
     folge: ns,
   },
   ooe: {
@@ -320,16 +337,20 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // Gemeinde, the Verein or the person. The text says where, not whom: beside „der Monitor
     // liest es nicht" a private person's name would read as one it might show.
     wer: { source: 'published', monitor: 'none', text: 'im Titel der Petition' },
-    // PLE Oberösterreich „Recht": „Eine elektronische Unterstützung gibt es nicht." The memo
-    // says no more: whether signatures on paper are counted, nobody checked. So „nicht
-    // erhoben", the weakest state the evidence carries; „nicht veröffentlicht" read as if
-    // the Land withheld a number (04.12.2026).
-    unterstuetzung: { source: 'unknown', text: 'eine elektronische Unterstützung gibt es nicht; ob Unterschriften gezählt werden, ist nicht geprüft' },
-    // PLE Oberösterreich „Was nicht gelesen ist"; PLE „Offen" 1.
-    verlauf: { source: 'unknown', text: 'die Seite einer Petition antwortet unter der bekannten Adresse nicht' },
-    stellungnahmen: ns,
-    // PLE Oberösterreich („PETAT", 270 in GP XXIX; subject match 170 of 281).
-    erledigung: { source: 'published', monitor: 'none', text: 'als eigene Beantwortung; zu welcher Petition sie gehört, ist nicht geprüft' },
+    // PLE section 4, Oberösterreich (04.12.2026): no field on a petition's page, no number in any
+    // of 554 titles, and the law sets none (only § 8 Oö. Bürgerinnen- und Bürgerrechtegesetz
+    // names a threshold, for Anträge). „Nicht erhoben“ until then; the text says that no number
+    // is foreseen, since „nicht veröffentlicht“ alone read as if the Land withheld one.
+    unterstuetzung: { source: 'none', text: 'eine Zahl sieht das Landesrecht nicht vor, und die Seite einer Petition hat kein Feld dafür' },
+    // The page (`InternetLtgBeilagenAnzeige.jsp`, not the drafts' `…2020.jsp`) names no step; the
+    // answer's text names the committee's sessions.
+    verlauf: { source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt keinen Schritt; die Sitzungen des Ausschusses stehen in der Beantwortung' },
+    // § 59 Abs. 1 Z 2 LGO; read as the annex of one answer.
+    stellungnahmen: { source: 'published', monitor: 'none', text: 'die des zuständigen Mitglieds der Landesregierung, als Beilage der Beantwortung' },
+    // PLE section 4: each page names the other („Bezüge auf andere Landtagsbeilagen“), and 268 of
+    // 270 answers carry their petition's number plus 5000. „zu welcher Petition sie gehört, ist
+    // nicht geprüft“ until then.
+    erledigung: { source: 'published', monitor: 'none', text: 'als eigene Beantwortung, mit der Petition verknüpft' },
     folge: ns,
   },
   sbg: {
@@ -347,52 +368,72 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // The list's column „elektronische Unterstützungen".
     unterstuetzung: { source: 'published', monitor: 'none', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
     verlauf: { source: 'unknown', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
-    stellungnahmen: ns,
+    // PLE section 4, Salzburg: §§ 83, 83a, 46 and 50 of the Landtags-Geschäftsordnungsgesetz
+    // provide none. The portal was not asked again: its robots.txt answered 503 twice.
+    stellungnahmen: { source: 'unknown', text: 'das Landtags-Geschäftsordnungsgesetz sieht keine vor; die Seite einer Petition ist nicht gelesen' },
     // The list's column „Status": „Offen" once, „Erledigt" 24 times. That a treatment
-    // ended is published; how, the list does not say.
-    erledigung: { source: 'unknown', text: 'die Liste nennt den Status „Offen“ oder „Erledigt“; wie die Behandlung endet, ist nicht gelesen' },
+    // ended is published; how, the list does not say. PLE section 4: the committee reports to
+    // the Landtag (§ 83 Abs. 3) in a numbered Beilage; one read was not on a listed petition.
+    erledigung: { source: 'unknown', text: 'die Liste nennt „Offen“ oder „Erledigt“; der Ausschuss berichtet dem Landtag, doch welcher Bericht zu welcher Petition gehört, ist nicht gelesen' },
     folge: ns,
   },
   stmk: {
     // PLE Steiermark; DF „Upstream blocks are respected". Whether the platform lists
     // petitions is not proven (LTR:204-211): `unknown` (brief, 03.12.2026).
-    liste: { source: 'unknown', text: 'die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe; ob sie Petitionen auflistet, ist nicht geprüft' },
+    // PLE section 4, Steiermark (04.12.2026): the Landtag describes the platform only for filing
+    // and supporting; no duty to publish a list was found in the law.
+    liste: { source: 'unknown', text: 'die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe; ob sie Petitionen auflistet, sagt der Landtag nicht' },
     wer: ns,
-    unterstuetzung: ns,
-    verlauf: ns,
+    // The Landtag's page: support is possible until the petition is filed.
+    unterstuetzung: { source: 'unknown', text: 'unterstützt wird bis zur Einbringung, auf Papier oder auf der Plattform; ob sie eine Zahl zeigt, ist nicht geprüft' },
+    // The Landtag's page: „Die Beratungen des Petitionsausschusses sind nicht öffentlich.“
+    verlauf: { source: 'none', text: 'die Beratungen des Petitionsausschusses sind nicht öffentlich; über den Stand wird nur verständigt, wer die Petition eingebracht hat' },
     stellungnahmen: ns,
-    // LTR:49, 204; LTR „Nicht geprüft".
-    erledigung: { source: 'unknown', text: 'das Register des Landtags führt Berichte des Petitionsausschusses; sie sind nicht gelesen' },
+    // GeoLT § 32 Abs. 4 (a written answer; a yearly report to the Landtag); LTR:49, 204. The
+    // report stands in the Landtag's document system, which turns the monitor away.
+    erledigung: { source: 'unknown', text: 'der Ausschuss beantwortet eine Petition schriftlich; dem Landtag berichtet er jährlich, im Dokumentensystem des Landtags' },
     folge: ns,
   },
   t: {
     // PLE Tirol („Petitionsübersicht" on the Landtagsevidenz); LTR:120-152; DF (a source whose
     // `robots.txt` excludes everything is asked before it is built).
     liste: { source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; ihre robots.txt schließt Programme aus' },
-    // LTR „Nicht geprüft" („Tirol, alles").
-    wer: { source: 'unknown', text: 'die Übersicht ist nicht gelesen' },
-    // PLE Tirol „Recht" (since 1 September 2013).
-    unterstuetzung: { source: 'unknown', text: 'eine elektronische Zustimmung gibt es; die Übersicht ist nicht gelesen' },
-    verlauf: ns,
-    stellungnahmen: ns,
-    erledigung: ns,
+    // PLE section 4, Tirol (04.12.2026): the overview read once, its first 25 of 221 rows. What
+    // the monitor may not read is not „veröffentlicht“ for it (maintainer, 04.12.2026): the cells
+    // from the overview are „für Programme gesperrt“ until the Landtagsdirektion answers
+    // (`docs/decisions/ui.md`); with a yes they turn to „veröffentlicht, der Monitor liest es nicht“.
+    wer: { source: 'unknown', text: 'die Übersicht nennt es nicht; die Seite einer Petition ist nicht gelesen' },
+    // „Anzahl Zustimmungen“, the total including people not named.
+    unterstuetzung: { source: 'closed', text: 'die Übersicht nennt die Zahl der elektronischen Zustimmungen' },
+    // „Zustimmung von“, „Zustimmung bis“, „Aktueller Status“.
+    verlauf: { source: 'closed', text: 'die Übersicht nennt die Frist der Zustimmung und den Stand' },
+    // The status „Stellungnahme zur Petition“ on 3 of 25 rows; the petition's page is not read.
+    stellungnahmen: { source: 'unknown', text: 'der Stand „Stellungnahme zur Petition“ kommt vor; was er heißt, ist nicht gelesen' },
+    // „Kenntnisnahme Ausschuss - enderledigt“ 17, „Weitere Bearbeitung durch ein Regierungsmitglied“ 3,
+    // „keine Angelegenheit im Wirkungsbereiches des Landes“ 2 (GO 2015 § 65 Abs. 5).
+    erledigung: { source: 'closed', text: 'der Stand nennt die Art der Erledigung, etwa „Kenntnisnahme Ausschuss“' },
     folge: ns,
   },
   vbg: {
     // PLE Vorarlberg („Quelle": the field type „Petition").
     liste: { source: 'published', monitor: 'none', text: 'Typ „Petition“ im Landtagsinformationssystem' },
-    // The fields of one item page are no proof of absence.
-    wer: ns,
-    unterstuetzung: ns,
+    // PLE section 4, Vorarlberg (04.12.2026): no title names a person; the page's field
+    // „Person(en)“ holds a name, whose is not proven.
+    wer: { source: 'unknown', text: 'die Seite einer Petition nennt im Feld „Person(en)“ einen Namen; wessen, ist nicht geprüft' },
+    // No field, no number in 86 titles; GO § 13 speaks only of „Unterzeichner“.
+    unterstuetzung: { source: 'none', text: 'die Geschäftsordnung kennt keine Zahl, die Seite einer Petition kein Feld dafür' },
     // PLE Vorarlberg „Einzelseite": title, period, type, „Eingelangt in der Landtagsdirektion"
     // with a date; no assignment, no treatment, no status. „liest der Monitor noch nicht“, not
     // `partial`, since a first reader's test (04.12.2026): a grey mark whose meaning then ended
     // „und der Monitor liest es" read as if the monitor read something here; it reads no Land's
     // petitions. Mapped as it stood when the marks got two channels the same day.
-    verlauf: { source: 'published', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' },
-    stellungnahmen: ns,
-    // PLE Vorarlberg; PLE „Offen" 3.
-    erledigung: { source: 'unknown', text: 'ob die Antwort als eigenes Dokument im Landtagsinformationssystem steht, ist nicht geprüft' },
+    // PLE section 4: a second page (2020) also names the „Anhörung des erweiterten Präsidiums“
+    // (GO § 13 Abs. 3); „aber keine Zuweisung, keine Behandlung“ until then.
+    verlauf: { source: 'published', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, manchmal die Anhörung des erweiterten Präsidiums, keine Zuweisung und keinen Status' },
+    // None among the 66 documents since 2010 that mention „Petition“.
+    stellungnahmen: { source: 'unknown', text: 'die Geschäftsordnung sieht keine vor, und im Landtagsinformationssystem fand sich keine' },
+    // GO § 13 Abs. 4: a letter; no document type for an answer; 33 minutes not read. PLE „Offen“ 3.
+    erledigung: { source: 'unknown', text: 'der Präsident teilt die Behandlung brieflich mit; als Dokument fand sich im Landtagsinformationssystem keine Antwort' },
     folge: ns,
   },
 }
@@ -406,8 +447,8 @@ const SUMMARY: Readonly<Record<string, string>> = {
   volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
   'petition-bundesrat': 'Der Monitor folgt Petitionen an den Bundesrat auf eigenen Seiten, solange der Bundesrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
   bgld: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag führt sie in einer Ansicht je Gesetzgebungsperiode.',
-  ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt.',
-  noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Ob das Register des Landtags sie führt, ist nicht geprüft.',
+  ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt. Die Seiten des Landes schließen Programme in ihrer robots.txt aus.',
+  noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags führt sie als „Eingabe an den Landtag“, mit ihrem Verlauf.',
   ooe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.',
   sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“.',
   stmk: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe.',

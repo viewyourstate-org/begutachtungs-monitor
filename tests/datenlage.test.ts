@@ -206,7 +206,7 @@ describe('datenlage', () => {
     for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements']) {
       expect(datenlageCellMark(cell('vbg', step)), `vbg/${step}`).toBe('publishedNone')
     }
-    expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('unknown')
+    expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('partialNone')
     expect(datenlageCellMark(cell('stmk', 'archive'))).toBe('publishedPart')
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('partial')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
@@ -268,7 +268,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
       const mark = datenlageCellMark(source.cells[step])
       n[mark] = (n[mark] ?? 0) + 1
     }
-    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, unknown: 3, partialNone: 5 })
+    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, partialNone: 8 })
   })
 
   it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
@@ -284,10 +284,14 @@ describe('the matrix of the overview (03.12.2026)', () => {
     for (const source of DATENLAGE_SOURCES) for (const [step, c] of Object.entries(source.cells)) {
       if (c.source !== 'none' && datenlageCellDerived(c)) expect((c as { monitor?: string }).monitor, `${source.key} · ${step}`).toBe('none')
     }
-    // „Nicht erhoben" stays where no page could be opened or an absence is not proven, with what is known.
-    expect(of('stmk').way).toEqual({ source: 'unknown', text: 'die Seite der Begutachtung nennt keine Vorlage; ob die Vorlage im Landtag die Begutachtung nennt, ist offen' })
-    expect(of('stmk').texts).toEqual({ source: 'unknown', text: 'Vorlage und Beschluss führt der Landtag als eigene Einträge; ob sie den Gesetzestext tragen, ist offen' })
-    expect(of('vbg').verordnungen).toEqual({ source: 'unknown', text: 'die zentralen Seiten des Landes führen nur Gesetzesentwürfe; ob Fachrubriken seines Veröffentlichungsportals Verordnungsentwürfe auflegen, ist offen' })
+    // The three cells „nicht erhoben“ were measured on 04.12.2026 (datenlage-pruefung.md, „Erhebung
+    // 04.12.2026“): each source publishes a part, the monitor reads none of it, and what stays open
+    // is said in the words.
+    expect(of('stmk').way).toEqual({ source: 'partial', monitor: 'none', text: 'das RIS nennt zu jedem Gesetz Vorlage und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage' })
+    expect(of('stmk').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen' })
+    expect(of('vbg').verordnungen).toEqual({ source: 'partial', monitor: 'none', text: 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort' })
+    // No cell of the drafts' sheet is „nicht erhoben“ since.
+    for (const source of DATENLAGE_SOURCES) for (const [step, c] of Object.entries(source.cells)) expect(c.source, `${source.key} · ${step}`).not.toBe('unknown')
   })
 
   it('takes its levels from the one list the site keeps, as /wege does', () => {

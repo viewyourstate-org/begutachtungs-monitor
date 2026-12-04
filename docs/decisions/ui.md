@@ -354,7 +354,13 @@ the reasoning in full stands in that component's header comment.
   Monitor liest es nicht", without „noch", since some such cells are
   names of private persons the monitor never shows. A source that shuts
   programs out draws as „nicht veröffentlicht" (white, solid frame) and is
-  named „für Programme gesperrt", because it is published for people. The
+  named „für Programme gesperrt", because it is published for people. What
+  the monitor is not allowed to read is not „veröffentlicht" for it
+  (maintainer, 04.12.2026): a `robots.txt` that excludes programs makes a
+  new source's cells „für Programme gesperrt" until the publisher has
+  answered (Tirol's petition overview: Liste, Unterstützungen, Verlauf,
+  Erledigung). A source the monitor already reads keeps its cells while it
+  asks (`foundations.md`); with a no they turn too. The
   label composes the two answers („teilweise veröffentlicht, der Monitor
   liest es nicht"), an opened step groups its sources by mark, and the
   legend has a line for the fill and a line for the frame, the frame's
