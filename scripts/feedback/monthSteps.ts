@@ -25,7 +25,7 @@ export const MONTH_TEXT = {
   // 03.12.2026: the originals no longer pass through the terminal (they
   // stand in the app's window), but its questions do: a person answers
   // them, not a script.
-  busy: (pid: number) => `Abgebrochen: In diesem Arbeitsordner läuft schon eine Auswertung (Prozess ${pid}). Erst diese beenden, dann neu starten.`,
+  busy: (pid: number) => `Abgebrochen: In diesem Projekt läuft schon eine Auswertung (Prozess ${pid}), hier oder in einem anderen Arbeitsordner. Erst diese beenden, dann neu starten.`,
   refuseTty: 'Abgebrochen: Ein- oder Ausgabe ist kein Terminal. Die Fragen dieses Befehls beantwortet eine Person, kein Skript. Bitte direkt in einem Terminal starten.',
   usage: 'Aufruf: pnpm feedback:month -- --host <ssh-Ziel> [--state <Zustandsordner am Server>]\n   oder: pnpm feedback:month -- --dir <Zustandsordner>   (Probe mit erfundenen Einträgen)\nWeitere Optionen: --month <JJJJ-MM>, --base <Zweig, sonst main>, --model <Name>, --no-model',
   badMonth: (m: string) => `Abgebrochen: „${m}" ist kein Monat der Form JJJJ-MM.`,
@@ -153,7 +153,7 @@ export interface MonthDeps {
   sleep: (ms: number) => Promise<void>
   /** The reading app; resolves when its window is gone. */
   runApp: (ctx: AppContext) => Promise<AppOutcome>
-  /** The one reading this checkout may run at a time (`monthLock.ts`). */
+  /** The one reading this repository may run at a time, in any worktree (`monthLock.ts`). */
   lock: () => MonthLock
 }
 

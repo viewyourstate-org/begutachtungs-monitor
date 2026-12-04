@@ -29,6 +29,13 @@ describe('no-feedback-launcher', () => {
     '"scripts/feedback/Feedback lesen.app/Contents/MacOS/feedback-lesen"',
     'if true; then "scripts/feedback/Feedback lesen.command"; fi',
     'osascript -e \'tell app "Terminal" to do script "/x/Feedback lesen.command"\'',
+    'bash -c \'open "scripts/feedback/Feedback lesen.app"\'',
+    'sh -c "open scripts/feedback/Feedback\\ lesen.app"',
+    'zsh -lc \'"scripts/feedback/Feedback lesen.command"\'',
+    'cd "scripts/feedback/Feedback lesen.app/Contents/MacOS" && ./feedback-lesen',
+    'open scripts/feedback/Feedback*.app',
+    'open scripts/feedback/*.command',
+    'open -b org.viewyourstate.feedback-lesen',
   ])('blocks %s', (command) => {
     expect(verdict(command)).toBe(2)
   })
@@ -41,10 +48,22 @@ describe('no-feedback-launcher', () => {
     'sed -n 1,20p scripts/feedback/Feedback\\ lesen.command',
     'ls "scripts/feedback/Feedback lesen.app/Contents/MacOS/"',
     'plutil -lint "scripts/feedback/Feedback lesen.app/Contents/Info.plist"',
+    'cat "scripts/feedback/Feedback lesen.app/Contents/MacOS/feedback-lesen"',
+    'git add scripts/feedback/feedback-lesen-icon.svg',
     'open https://begutachtungs-monitor.at',
     'pnpm test',
   ])('allows %s', (command) => {
     expect(verdict(command)).toBe(0)
+  })
+
+  it('blocks a call that names a launcher when jq is missing, and lets others through', () => {
+    const withoutJq = (command: string) => spawnSync('/bin/bash', [HOOK], {
+      input: JSON.stringify({ tool_input: { command } }),
+      encoding: 'utf8',
+      env: { PATH: '/nonexistent' },
+    }).status
+    expect(withoutJq('open "scripts/feedback/Feedback lesen.app"')).toBe(2)
+    expect(withoutJq('pnpm test')).toBe(0)
   })
 
   it('lets a call through that carries no command', () => {

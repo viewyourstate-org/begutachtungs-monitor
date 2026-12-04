@@ -262,8 +262,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   the app beside it that opens it from the Dock (`Feedback lesen.app`,
   04.12.2026), start the same command in Terminal, where that check does
   not reach, so a session opens neither (`.claude/skills/feedback-round`);
-  a hook blocks it (`.claude/hooks/no-feedback-launcher.sh`, 04.12.2026,
-  maintainer). At
+  a hook blocks the usual ways of opening them
+  (`.claude/hooks/no-feedback-launcher.sh`, 04.12.2026, maintainer). At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
   someone from the Verein reads the draft before it is committed. The
@@ -298,10 +298,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   one click drops one, one button sends the rest to the model, one click
   keeps a proposal as its card shows it (04.12.2026, maintainer), and
   „Durchgehen" goes through them one at a time with the terminal's keys.
-  One reading runs at a time per checkout: a second start (a second click
-  on the Dock icon) stops before it touches the branch, since two windows
-  on one inbox could both carry out their decisions (04.12.2026,
-  maintainer; `scripts/feedback/monthLock.ts`). A browser can keep a page's content without a sign, so the window is
+  One reading runs at a time per repository, in any of its worktrees: a
+  second start (a second click on the Dock icon) stops before it touches
+  the branch, since two windows on one inbox could both carry out their
+  decisions (04.12.2026, maintainer; `scripts/feedback/monthLock.ts`). A
+  browser can keep a page's content without a sign, so the window is
   Chrome as an app window (`--app`), in private mode (`--incognito`), with
   a profile of its own and no extension, deleted after the reading; the
   original arrives by `fetch` with `no-store`; the server listens on

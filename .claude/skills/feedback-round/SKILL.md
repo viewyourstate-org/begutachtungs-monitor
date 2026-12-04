@@ -32,7 +32,7 @@ read once and published only as a rewrite" and the entry after it.
   around it. Opening `scripts/feedback/Feedback lesen.command` or
   `Feedback lesen.app` (with `open` or otherwise) is such a way around:
   it starts the command in Terminal, where that variable is not set.
-  `.claude/hooks/no-feedback-launcher.sh` blocks it.
+  `.claude/hooks/no-feedback-launcher.sh` blocks the usual ways of doing it.
 - If the maintainer pastes an original anyway, do not use it. Say that it
   should not be here and go on with the rewrites.
 - If entries are still waiting on the server

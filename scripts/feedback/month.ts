@@ -42,12 +42,12 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { todayIso } from '../../shared/utils/format'
 import { argFlag, argPair } from '../lib/args'
 import { runApp } from './app/run'
-import { LOCK_NAME, takeMonthLock } from './monthLock'
+import { takeMonthLock } from './monthLock'
 import { runMonth, type GitResult, type ServerHandle } from './monthSteps'
 import { DEFAULT_MODEL, modelAnswers } from './rewrite'
 
@@ -124,7 +124,7 @@ try {
     lock: () => {
       // Outside a repository there is nothing to lock; the branch step stops it.
       const dir = git(['rev-parse', '--git-common-dir'])
-      return dir.ok ? takeMonthLock(join(resolve(dir.stdout.trim()), LOCK_NAME)) : { release: () => {} }
+      return dir.ok ? takeMonthLock(resolve(dir.stdout.trim())) : { release: () => {} }
     },
     runApp: async (ctx) => {
       const onSigint = () => interrupt.abort()
