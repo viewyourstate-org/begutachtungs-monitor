@@ -47,6 +47,15 @@
  *     stated. Wien states CC BY 4.0 for its pages; Tirol's
  *     Verordnungsentwürfe come from data.gv.at under CC BY 4.0. That the
  *     comparisons read the Länder's documents is said once (15.11.2026).
+ *     Since 05.12.2026 the paragraph says what is shown and leaves what is
+ *     read from which Land to `/datenlage`: „je Land so weit, wie es sie
+ *     veröffentlicht" claimed more than the readers do (no Landtag steps
+ *     for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
+ *     Niederösterreich and Vorarlberg, which publish them), and a second
+ *     account of the readers beside `/datenlage` drifts. It names the
+ *     Ausschussbericht, read as text for Oberösterreich, and keeps
+ *     „Stellungnahmen verlinkt er beim Land" word for word, because
+ *     `docs/decisions/legal.md` rests a rule on that sentence.
  *
  * Read again at the sources on 04.12.2026, nothing changed: Parliament's
  * overview „Daten und Lizenz" („25 Datensätze, die unter CC BY 4.0
@@ -171,14 +180,15 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also
 
     <ProseSection id="laender" heading="Länder">
       <p>
-        Von den Seiten der Länder und Landtage liest der Monitor Titel und
-        Frist der Entwürfe, die einreichenden Organisationen der
-        Stellungnahmen und die Schritte im Landtag – je Land so weit, wie es
-        sie veröffentlicht, in Oberösterreich auch die Kurzinformation des
-        Landes. Für die Vergleiche liest er außerdem Entwurf,
-        Erläuterungen, Textgegenüberstellung und Vorlage und zeigt daraus die
-        verglichenen Stellen, jeweils mit Link auf das Dokument.
-        Stellungnahmen verlinkt er beim Land.
+        Von den Seiten der Länder und Landtage zeigt der Monitor Titel und
+        Frist der Entwürfe, die Schritte im Landtag und die Namen der
+        Organisationen, die Stellung genommen haben, in Oberösterreich auch
+        die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
+        Textgegenüberstellung, Vorlage und Ausschussbericht zeigt er Stellen
+        im Wortlaut, jeweils mit Link auf das Dokument. Stellungnahmen
+        verlinkt er beim Land. Was er von welchem Land liest und was nicht,
+        steht in der
+        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
       </p>
       <dl>
         <div id="wien">
