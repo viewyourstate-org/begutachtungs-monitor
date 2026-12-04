@@ -255,8 +255,8 @@ nicht. Die bestlesbare Quelle aller Länder.
 **Einschätzung.** Nicht verfolgen. Die Wiener Petition betrifft nach dem
 Gesetz die Verwaltung der Gemeinde (eine Straße, ein Park, ein
 Bauvorhaben), keine Gesetzgebung; der Monitor folgt dem Weg einer Norm.
-Ob es in Wien einen Petitionsweg zum Landtag als Gesetzgeber gibt, ist
-nicht geprüft.
+Einen Petitionsweg zum Landtag als Gesetzgeber regelt das Wiener
+Landesrecht nicht (Abschnitt 3, geprüft am 04.12.2026).
 
 ### Salzburg, Niederösterreich, Kärnten
 
@@ -266,6 +266,126 @@ Typ „Petition" im Register. Niederösterreich: kein Typ „Petition", ein
 Typ „Eingabe an den Landtag (EL)"; ob Petitionen darunter stehen, nicht
 geprüft. Kärnten: kein Register, Petitionen nur in den PDFs je Sitzung
 (`landtagsregister.md`).
+
+Nachtrag 04.12.2026: In Salzburg sind Eingaben an den Landtag seit
+1. Juli 2025 auf der Internetseite des Landes zu veröffentlichen (§ 83a
+Landtags-Geschäftsordnungsgesetz, Abschnitt 3). Diese Seite ist nicht
+gelesen; „kein Typ im Register" heißt daher nicht „nicht veröffentlicht".
+
+## 3. Was eine Petition betreffen darf, und an wen sie geht
+
+**04.12.2026.** Zwei Fragen, die die Durchsicht vom 15.11.2026 offen ließ:
+Gibt es in Wien eine Petition an den Landtag? Und betreffen Petitionen auch
+in den anderen Ländern die Verwaltung, oder nur in Wien?
+
+**Methode.** Das konsolidierte Landesrecht im RIS, über die offene
+Schnittstelle (`Landesrecht`, `Applikation=LrKons`), Fassung vom 04.12.2026:
+je Land eine Suche nach allen Wörtern, die mit „Petition" beginnen, wo sie
+nichts fand zusätzlich nach „Eingabe" und „Bittschrift"; die gefundenen
+Paragraphen gelesen. Rund 60 Abfragen, eine je Sekunde. Keine Seite eines
+Landes wurde abgefragt.
+
+### Wien: kein geregelter Weg zum Landtag
+
+- Die Suche nach „Petition…" im gesamten Wiener Landesrecht findet nur die
+  Paragraphen des Gesetzes über Petitionen in Wien (acht Treffer).
+- Dieses Gesetz gilt Petitionen, die „eine Angelegenheit der Verwaltung der
+  Gemeinde einschließlich der Bezirke betreffen" (§ 1 Abs. 1 Z 2). Sie
+  behandelt der „für Petitionen zuständige Gemeinderatsausschuss"; berichtet
+  wird jährlich dem Gemeinderat (§ 5 Abs. 2).
+- Die Wiener Stadtverfassung enthält weder „Petition…" noch „Eingabe…" noch
+  „Bittschrift…".
+- Die Geschäftsordnung des Landtages für Wien enthält weder „Petition…" noch
+  „Eingabe…". § 17 Abs. 1: „In den Sitzungen des Landtages dürfen
+  Verwaltungsangelegenheiten der Gemeinde nicht verhandelt werden."
+
+Es bleibt das allgemeine Petitionsrecht (Art. 11 Staatsgrundgesetz, auf das
+sich Art. 64 Oö. L-VG ausdrücklich bezieht): Jede Person kann dem Landtag
+schreiben. Dass er eine solche Eingabe verzeichnet, behandelt, beantwortet
+oder veröffentlicht, regelt das Wiener Landesrecht nicht. Die offene Frage 6
+ist damit für das Recht beantwortet; die Praxis des Landtags ist nicht
+geprüft.
+
+### Die anderen Länder: Petitionen an den Landtag
+
+| Land | Worum es gehen darf | Fundstelle |
+|---|---|---|
+| Burgenland | Gesetzgebung und Vollziehung des Landes: nicht zu behandeln sind Eingaben, „die Angelegenheiten betreffen, die nicht in Gesetzgebung oder Vollziehung Landessache sind" | GO Landtag § 34 Abs. 4 |
+| Kärnten | keine Grenze genannt; „Petitionen und sonstige Eingaben an den Landtag gelten nur dann als Verhandlungsgegenstände des Landtages, wenn sie von einem Mitglied des Landtages oder der Landesregierung überreicht werden". Sie „werden weder verlesen noch in Druck gelegt" | K-LTGO § 26 |
+| Niederösterreich | das Wort „Petition" kommt in Landesverfassung und Geschäftsordnung nicht vor; „Eingaben an den Landtag sind vom Präsidenten, je nach ihrem sachlichen Zusammenhang, dem hiefür zuständigen Ausschuss zuzuweisen" | LGO 2001 § 41 Abs. 1 |
+| Oberösterreich | „an die Organe der Gesetzgebung und der Verwaltung des Landes" | Art. 64 Abs. 1 Oö. L-VG |
+| Salzburg | die Verfassung: „an die Organe der Gesetzgebung oder Vollziehung"; der Landtag behandelt eine Eingabe aber nur, wenn sie „eine Angelegenheit betreffen, die in der Gesetzgebung in den selbstständigen Wirkungsbereich des Landes fällt, und wenigstens von einem Mitglied des Landtages oder der Landesregierung unterstützt werden" | Art. 55 Abs. 1 L-VG; Landtags-Geschäftsordnungsgesetz § 83 Abs. 1 |
+| Steiermark | „Eingaben allgemeiner Art an Organe des Landes"; Eingaben an den Landtag behandelt der Petitionsausschuss, über die an andere Organe berichtet die Landesregierung ihm jährlich | Art. 76 L-VG 2010; Volksrechtegesetz §§ 110 bis 112 |
+| Tirol | keine Grenze genannt: „Das Petitionsrecht steht jedermann zu"; der Landtag hat einen Ausschuss für Petitionen einzurichten | Art. 12 TLO; Geschäftsordnung 2015 § 62 Abs. 2 |
+| Vorarlberg | „an die Organe der Gesetzgebung und der Verwaltung des Landes" | Art. 10 Abs. 1 Landesverfassung |
+
+Nur Salzburg beschränkt die Behandlung im Landtag auf die Gesetzgebung. In
+den anderen Ländern kann eine Petition an den Landtag auch die Verwaltung
+des Landes betreffen. Was Wien unterscheidet, ist also nicht die Verwaltung,
+sondern die Ebene: Die einzige geregelte Petition geht an den Gemeinderat
+und betrifft die Gemeinde.
+
+### Salzburg veröffentlicht Eingaben seit 1. Juli 2025
+
+§ 83a des Landtags-Geschäftsordnungsgesetzes (in Kraft seit 01.07.2025):
+„Der Präsident hat unter Berücksichtigung des Datenschutzes an den Landtag
+gerichtete Eingaben auf der Internetseite des Landes Salzburg in geeigneter
+Weise zu veröffentlichen." Ab dann können sie im Internet unterstützt werden
+(„elektronische Unterstützungserklärung"), „längstens bis zum Ende der
+Behandlung der Petition im Ausschuss für Petitionen".
+
+Die Durchsicht vom 15.11.2026 las nur das Register des Landtags und fand
+dort keinen Typ „Petition". Ob und wo das Land die Eingaben veröffentlicht,
+ist **nicht gelesen**. Der Befund „kein Typ im Register" belegt daher nicht,
+dass Salzburg Petitionen nicht veröffentlicht.
+
+### Petitionen an die Gemeinde
+
+Wien ist nicht das einzige Land mit einer Petition an Gemeindeorgane. Das
+Wort steht im Gemeinderecht von fünf weiteren Ländern:
+
+| Land | Regel | Fundstelle |
+|---|---|---|
+| Burgenland | „Jedermann hat das Recht, Petitionen an die Gemeinde zu richten"; Antwort binnen zwei Monaten; im eigenen und im übertragenen Wirkungsbereich | Gemeindevolksrechtegesetz § 62; Gemeindeordnung 2003 § 55 |
+| Kärnten | „Petitionsrecht": ein Begehren oder eine Anregung allgemeiner Art | K-AGO § 61a; Klagenfurter Stadtrecht § 60a; Villacher Stadtrecht § 61a |
+| Steiermark | „Jedermann hat das Recht, Eingaben an Organe der Gemeinde zu richten" | Volksrechtegesetz § 181; Statut der Landeshauptstadt Graz § 45 |
+| Tirol | Wünsche oder Beschwerden im eigenen Wirkungsbereich der Gemeinde; von 10 v. H. der Stimmberechtigten unterstützt, binnen drei Monaten im Gemeinderat | TGO 2001 § 67 |
+| Vorarlberg | „Jede Person ist berechtigt, an die Gemeinde Petitionen zu richten"; Antwort binnen zwei Monaten | Gemeindegesetz § 25 |
+
+In Oberösterreich, Salzburg und Niederösterreich fand die Suche nach
+„Petition…" im Gemeinderecht nichts; unter einem anderen Wort ist nicht
+gesucht.
+
+### Nicht geprüft
+
+- Die Praxis des Wiener Landtags mit Eingaben nach Art. 11 StGG.
+- Wo Salzburg Eingaben nach § 83a veröffentlicht.
+- Das Gemeinderecht von Oberösterreich, Salzburg und Niederösterreich unter
+  anderen Wörtern als „Petition"; die Stadtrechte im Einzelnen.
+- Ob das Gemeinderecht eine Liste der Petitionen oder eine veröffentlichte
+  Antwort verlangt, wie es das Wiener Gesetz tut; gelesen sind nur die Sätze,
+  die das Wort „Petition" oder „Eingabe" tragen.
+- Der Wortlaut des Art. 11 StGG (hier nur über den Verweis in Art. 64 Oö.
+  L-VG belegt).
+
+### Quellen (RIS, gelesen 04.12.2026)
+
+Gesetz über Petitionen in Wien, Art. I §§ 1 bis 5 (LWI40015597 bis
+LWI40015601); Geschäftsordnung des Landtages für Wien § 17 (LWI40017486);
+Geschäftsordnung des Burgenländischen Landtages § 34 (LBG40015078);
+Burgenländisches Gemeindevolksrechtegesetz § 62 (LBG40025220);
+Burgenländische Gemeindeordnung 2003 § 55 (LBG40004159); K-LTGO § 26
+(LKT12004078); K-AGO § 61a (LKT40017162); NÖ LGO 2001 § 41 (LNO40000578);
+Oö. L-VG Art. 64 (LOO40002419); Oö. Bürgerinnen- und Bürgerrechtegesetz § 8
+(LOO40016974); Salzburger L-VG 1999 Art. 55 (LSB12014106);
+Landtags-Geschäftsordnungsgesetz §§ 83 und 83a (LSB40003830, LSB40029282);
+Steiermärkisches L-VG 2010 Art. 76 (LST40003828); Steiermärkisches
+Volksrechtegesetz §§ 110 bis 112 und 181 (LST40035192, LST40009079,
+LST40009080, LST40035194); Statut der Landeshauptstadt Graz § 45
+(LST40035494); Tiroler Landesordnung 1989 Art. 12 (LTI40052226);
+Geschäftsordnung des Tiroler Landtages 2015 § 62 (LTI40048472); Tiroler
+Gemeindeordnung 2001 § 67 (LTI40046610); Vorarlberger Landesverfassung
+Art. 10 (LVB40000005); Vorarlberger Gemeindegesetz § 25 (LVB40000660).
 
 ## Was sich nicht zeigen lässt, und warum
 
@@ -289,7 +409,11 @@ geprüft. Kärnten: kein Register, Petitionen nur in den PDFs je Sitzung
 4. Ob das Informationssystem Oberösterreichs unter die Nutzungsbedingungen
    des Landes fällt; die Weiterverwendung in Vorarlberg und Burgenland.
 5. Wie viele Petitionen an das Europäische Parlament Österreich betreffen.
-6. Ob es in Wien einen Petitionsweg zum Landtag gibt.
+6. Ob es in Wien einen Petitionsweg zum Landtag gibt. Beantwortet am
+   04.12.2026: das Wiener Landesrecht regelt keinen (Abschnitt 3).
+7. Wo Salzburg Eingaben an den Landtag veröffentlicht (§ 83a
+   Landtags-Geschäftsordnungsgesetz), und ob die Seite für Programme lesbar
+   ist.
 
 ## Quellen
 
