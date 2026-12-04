@@ -1312,10 +1312,13 @@ export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; 
  * The legend over a sheet (04.12.2026): a line for the fill and a line for
  * the frame, each under its lead, and the dot alone. The white fill is
  * named by what the sheet's white cells are (`noneOrClosed` where both).
+ * A lead says whose mark it is in parentheses, as an aside (maintainer,
+ * 04.12.2026; „Füllung · die Quelle" until then, a middle dot in place of
+ * grammar, `docs/decisions/ui.md`).
  */
 export const DATENLAGE_LEGEND_DE = {
-  fill: 'Füllung · die Quelle',
-  frame: 'Rahmen · der Monitor',
+  fill: 'Füllung (Quelle)',
+  frame: 'Rahmen (Monitor)',
   noneOrClosed: `${SOURCE_DE.none} oder ${SOURCE_DE.closed}`,
 } as const
 

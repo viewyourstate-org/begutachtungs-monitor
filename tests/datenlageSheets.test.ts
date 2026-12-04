@@ -179,18 +179,18 @@ describe('the legend and the fold of each sheet', () => {
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
     const legend = (sheet: typeof DATENLAGE_EU_SHEET) => datenlageSheetLegend(sheet).map((l) => [l.lead, l.entries.map((e) => [e.mark, e.label])])
     expect(legend(DATENLAGE_DRAFT_SHEET)).toEqual([
-      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht'], ['derived', 'nicht veröffentlicht, vom Monitor selbst zugeordnet']]],
-      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+      ['Füllung (Quelle)', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht'], ['derived', 'nicht veröffentlicht, vom Monitor selbst zugeordnet']]],
+      ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
       [null, [['unknown', 'nicht erhoben']]],
     ])
     expect(legend(DATENLAGE_EU_SHEET)).toEqual([
-      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht']]],
-      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+      ['Füllung (Quelle)', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht']]],
+      ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
     ])
     // Both kinds of white: one entry, named by both.
     expect(legend(DATENLAGE_ANLIEGEN_SHEET)).toEqual([
-      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht oder für Programme gesperrt']]],
-      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+      ['Füllung (Quelle)', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht oder für Programme gesperrt']]],
+      ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
       [null, [['unknown', 'nicht erhoben']]],
     ])
     // A sheet with only one kind of white names it alone.

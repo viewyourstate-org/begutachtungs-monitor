@@ -334,7 +334,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
       const used = DATENLAGE_KEY_GROUPS.flatMap((g) => g.entries).filter((e) => e.uses(datenlageCell(mark)))
       expect(used.length, mark).toBe(['published', 'publishedPart', 'publishedNone', 'partial', 'partialPart', 'partialNone'].includes(mark) ? 2 : 1)
     }
-    expect(DATENLAGE_LEGEND_DE).toEqual({ fill: 'Füllung · die Quelle', frame: 'Rahmen · der Monitor', noneOrClosed: 'nicht veröffentlicht oder für Programme gesperrt' })
+    expect(DATENLAGE_LEGEND_DE).toEqual({ fill: 'Füllung (Quelle)', frame: 'Rahmen (Monitor)', noneOrClosed: 'nicht veröffentlicht oder für Programme gesperrt' })
   })
 
   it('lists every step once in the second fold, under its phase, in the columns\' order', () => {

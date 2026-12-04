@@ -377,7 +377,9 @@ the reasoning in full stands in that component's header comment.
   marks in a strip under the phases' names, which stick to the window.
   What each mark means is a
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
-  closed, in three groups (the fill, the frame, what the overview does not
+  closed, its toggle beside the one of „Was die Schritte heißen", and one of
+  the two open at a time, its text under both (maintainer, 04.12.2026; two
+  `<details>` stacked until then), in three groups (the fill, the frame, what the overview does not
   say), each entry beside its mark: as a section of its own further down,
   a reader met the marks first and their words two sections later. Open, it
   is help text and stands behind the help rule. A counted figure stands at
