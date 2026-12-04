@@ -88,6 +88,8 @@ export interface DatenlageSheetRow {
   rowName: string
   /** One or two sentences on what the monitor follows of it. */
   summary: string
+  /** A gap sentence for the row as a whole, under its summary in an opened row, before its figures (the Steiermark's, `DATENLAGE_ROW_GAPS`, 04.12.2026). */
+  gap?: string
   cells: Readonly<Record<string, DatenlageCell>>
   /** Where an opened row leads, at its end. */
   links: readonly DatenlageLink[]
@@ -242,6 +244,7 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
       name: s.name,
       rowName: datenlageRowName(s),
       summary: s.summary,
+      ...(s.gap ? { gap: s.gap } : {}),
       cells: s.cells,
       links: datenlageSourceLinks(s.key),
       ...(DATENLAGE_ROW_FIGURES[s.key] ? { figures: DATENLAGE_ROW_FIGURES[s.key] } : {}),

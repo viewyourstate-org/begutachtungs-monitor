@@ -592,6 +592,10 @@ onBeforeUnmount(() => headObserver?.disconnect())
             <td :colspan="span" class="block px-4 pt-1 pb-4 text-sm leading-relaxed text-ink-secondary @[44rem]:table-cell">
               <template v-if="openSource === source.id">
                 <p>{{ source.summary }}</p>
+                <!-- A gap of the row as a whole (04.12.2026, the Steiermark's
+                     source cannot be reached): typed and dated, no live
+                     status; the cells keep what the source publishes. -->
+                <GapNote v-if="source.gap" :text="source.gap" class="mt-2" />
                 <!-- A figure of the row as a whole (the Bund's join of
                      its two sources): under the summary, in no step. -->
                 <DatenlageFigureNote v-if="source.figures" :figures="source.figures" />

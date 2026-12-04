@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlage'
+import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
@@ -28,12 +28,14 @@ import {
   datenlageSheetsOpenFromQuery,
 } from '../shared/utils/datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
+import { GAP_LEAD_DE, splitGap } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '../shared/utils/laender'
 import { LEVELS } from '../shared/utils/levels'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
 import { EU_BUERGERINITIATIVEN_HREF, WEG_MATRICES } from '../app/utils/wege'
 
 const page = readFileSync(new URL('../app/pages/datenlage.vue', import.meta.url), 'utf8')
+const matrix = readFileSync(new URL('../app/components/data/DatenlageMatrix.vue', import.meta.url), 'utf8')
 const cell = (row: string, step: string) => DATENLAGE_ANLIEGEN_CELLS[row]![step as 'liste']!
 
 /** Every object in a tree with the given `id` (the rows of `/wege`'s matrices). */
@@ -426,5 +428,34 @@ describe('the two tables folded into the first (04.12.2026)', () => {
     expect(cellOf('t', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
     expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
     expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor' })
+  })
+})
+
+describe('a row\'s gap sentence (the Steiermark, 04.12.2026)', () => {
+  const STMK_GAP = 'Gerade nicht abrufbar: das Dokumentensystem des Landtags, seit 25.11.2026. Die Zeile zeigt, was der Monitor bis dahin las.'
+
+  it('reads word for word, opening with the lead word of „unavailable"', () => {
+    const stmk = datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === 'stmk')!
+    expect(stmk.gap).toBe(STMK_GAP)
+    expect(DATENLAGE_SOURCES.find((s) => s.key === 'stmk')!.gap).toBe(STMK_GAP)
+    expect(stmk.gap!.startsWith(`${GAP_LEAD_DE.unavailable}: `)).toBe(true)
+    expect(splitGap(stmk.gap)?.kind).toBe('unavailable')
+  })
+
+  it('stands on no other row of any sheet', () => {
+    expect(Object.keys(DATENLAGE_ROW_GAPS)).toEqual(['stmk'])
+    for (const sheet of DATENLAGE_SHEETS) {
+      for (const row of datenlageSheetRows(sheet)) if (!(sheet === DATENLAGE_DRAFT_SHEET && row.key === 'stmk')) expect(row.gap, `${sheet.id} · ${row.key}`).toBeUndefined()
+    }
+  })
+
+  it('renders in the opened row with GapNote, between the summary and the row\'s counts', () => {
+    const summary = matrix.indexOf('<p>{{ source.summary }}</p>')
+    const gap = matrix.indexOf('<GapNote v-if="source.gap" :text="source.gap"')
+    const figures = matrix.indexOf('<DatenlageFigureNote v-if="source.figures"')
+    expect(summary).toBeGreaterThan(-1)
+    expect(gap).toBeGreaterThan(summary)
+    expect(figures).toBeGreaterThan(gap)
+    expect(matrix.indexOf('<section v-for="phase in phases"', summary)).toBeGreaterThan(gap)
   })
 })

@@ -527,6 +527,17 @@ the reasoning in full stands in that component's header comment.
   only there, so it stands clear of the hairline or breaks at its soft
   hyphen. On every head the padding cost the long names a line
   („Textgegenüberstellung" in three at 1280 px).
+  **A row may carry a gap sentence for a source the monitor cannot reach at
+  the moment** (maintainer, 04.12.2026; `DATENLAGE_ROW_GAPS`, the row's
+  `gap`, drawn with `GapNote` in the opened row under its summary and
+  before its counts). First case: the Steiermark, whose Landtag's document
+  system the monitor has not reached since late November: „Gerade nicht
+  abrufbar: …", dated. The cells keep saying what the source publishes and
+  what the reader takes from it. The table is no live status (that is
+  `/api/laender`, per source), and repainting ten cells for a block that may
+  pass would say the Land publishes nothing. The sentence goes when the
+  source answers again; if the Landtag declines automated reading, the row
+  becomes „für Programme gesperrt".
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer, 29.11.2026: „our rules should be
   defined by the components itself"). The shades, the row and column

@@ -74,6 +74,7 @@ import countData from '../data/datenlage.json'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
 import { formatDateDe, formatNumberDe } from './format'
+import { gapDe } from './gaps'
 import { romanToInt } from './gp'
 import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
@@ -437,6 +438,8 @@ export interface DatenlageSource {
   level: Level
   /** One sentence on what the monitor can follow of this source. */
   summary: string
+  /** A gap sentence for the row as a whole (`gapDe`), under its summary in an opened row; `DATENLAGE_ROW_GAPS`. */
+  gap?: string
   cells: Record<DatenlageStep, DatenlageCell>
 }
 
@@ -648,6 +651,22 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   w: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
 }
 
+/**
+ * A gap sentence for a row as a whole (04.12.2026), under its summary in an
+ * opened row: for a source the monitor cannot reach at the moment. The cells
+ * keep saying what the source publishes and what the reader takes from it.
+ *
+ * Typed and dated, not a live status: the live state is what `/api/laender`
+ * reports per source. Worded as a gap sentence is, the thing and then a
+ * sentence, with the day the monitor's own log shows the first refusal;
+ * never „derzeit" (`gaps.ts`). The Steiermark's sentence goes when the source answers
+ * again; if the Landtag declines automated reading, the row becomes „für
+ * Programme gesperrt" instead.
+ */
+export const DATENLAGE_ROW_GAPS: Partial<Record<DatenlageSourceKey, string>> = {
+  stmk: gapDe('unavailable', 'das Dokumentensystem des Landtags, seit 25.11.2026. Die Zeile zeigt, was der Monitor bis dahin las.'),
+}
+
 const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
   const cell = datenlageCell(mark, text)
   return derived && (cell.source === 'published' || cell.source === 'partial') ? { ...cell, derived: true } : cell
@@ -662,6 +681,7 @@ function landSource(land: LandCode): DatenlageSource {
     name: LAND_NAME[land],
     level: 'land',
     summary: `${LAND_NAME[land]} ${LAND_COVERAGE[land].summary}`,
+    ...(DATENLAGE_ROW_GAPS[land] ? { gap: DATENLAGE_ROW_GAPS[land] } : {}),
     cells,
   }
 }
