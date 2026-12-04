@@ -40,6 +40,13 @@
  * holds each state a list count can decide against it, and two tables of
  * the page are composed from it.
  *
+ * Every figure stands where its mark is since 03.12.2026: a measured figure
+ * under its cell's words, in the opened source and the opened step
+ * (`datenlageFiguresAt`), and what the text comparison would need in the
+ * panel of the step it belongs to (`datenlageBedarfAt`). The sections
+ * „Gemessen" and „Was der Textvergleich bräuchte" at the page's end went;
+ * their anchors land on the overview (`DATENLAGE_OVERVIEW_FORMER_IDS`).
+ *
  * What the LAW prescribes is no step here (29.11.2026): „Begutachtung
  * vorgeschrieben" stood among the steps from 14.11.2026, with states of its
  * own, and moved to `/rechtslage` (`shared/utils/rechtslage.ts`), which
@@ -59,7 +66,7 @@ import { ANLIEGEN_SECTION_DE } from './anliegen'
 import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } from './euPortal'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE, EU_UMSETZUNG_YEARS, euPath } from './eu'
 import { formatDateDe, formatNumberDe } from './format'
-import { GENAUIGKEIT, landList, wegFunnel } from './genauigkeit'
+import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
@@ -153,7 +160,7 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
  * against their own pages and the monitor's lists
  * (`docs/research/datenlage-pruefung.md`), the Bund's and the EU's as the
  * site explained them that day. A cell corrected later says so in the
- * comment beside it; the figures under „Gemessen" carry their own days. The
+ * comment beside it; the measured figures carry their own days. The
  * page prints it as „Stand" in the credit line under the overview
  * (30.11.2026), where `/rechtslage` prints the day its provisions were read.
  */
@@ -630,112 +637,6 @@ export function datenlageByState<S extends DatenlageSource = DatenlageSource>(
 }
 
 /* ------------------------------------------------------------------ */
-/* Measured figures                                                    */
-/* ------------------------------------------------------------------ */
-
-export interface DatenlageFigure {
-  /** A source of the matrix, the Länder together, or the EU (no row of the matrix since 03.12.2026). */
-  source: DatenlageSourceKey | 'laender' | 'eu'
-  step: DatenlageStep
-  text: string
-  /** What was counted. */
-  population: string
-  /** When — a day, or the month where the source names only that. */
-  date: string
-}
-
-/**
- * The measured figures behind the cells, each with its population and day.
- * They are not re-measured here: re-measure in the named source first.
- *
- * What the monitor makes of a source — how often its own comparisons are
- * right — stands on `/genauigkeit` since 19.11.2026, from a measurement
- * round's record (`shared/data/genauigkeit.json`); the two Lesefassung
- * figures that stood here moved there. What stays is what a source
- * publishes. How often the monitor finds by a join or a search of its own
- * what a source does not name stands since 03.12.2026 in the table „Was der
- * Monitor selbst erschließt" (`datenlageErschlossen`): the five figures of
- * that kind that stood here (the Bund's RIS record and Kundmachung,
- * Kärnten's Vorlage and Kundmachung, Tirol's Kundmachung) moved there, so
- * each figure stands once.
- */
-export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
-  {
-    // api-exploration §2, „The type split".
-    source: 'bund',
-    step: 'statements',
-    text: '65,9 % der Begutachtungen betreffen Verordnungen; zu ihren Stellungnahmen gibt es keine öffentliche Liste.',
-    population: '4.574 Datensätze im RIS',
-    date: '17.09.2026',
-  },
-  {
-    // `pnpm corpus:tgu-deckung -- --gp XXVIII`, line „(d) Vereinigung": at Parliament
-    // or in the joined RIS record. 121 of 132 on 10.09.2026 (api-exploration §2c).
-    source: 'bund',
-    step: 'tgu',
-    text: '147 haben eine Textgegenüberstellung.',
-    population: '163 Ministerialentwürfe der XXVIII. GP',
-    date: '18.11.2026',
-  },
-  {
-    // so-funktionierts #eu-recht.
-    source: 'bund',
-    step: 'eu',
-    text: 'Bei 43 sagt das Vorblatt, der Entwurf setze eine Richtlinie um (28 %); einen Bezug zum EU-Recht nennen 64 (42 %).',
-    population: '154 Ministerialentwürfe der XXVIII. GP mit Datensatz im RIS',
-    date: '04.11.2026',
-  },
-  {
-    // api-exploration §2d, „Several dates, unlabelled".
-    source: 'eu',
-    step: 'eu',
-    text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.',
-    population: '168 Richtlinien mit Umsetzungsdatum',
-    date: '04.11.2026',
-  },
-  {
-    // so-funktionierts #eu-recht.
-    source: 'laender',
-    step: 'eu',
-    text: '57 sagen, dass sie EU-Recht umsetzen (12 %), 37 davon mit Akt.',
-    population: '489 Landesentwürfe der XXVIII. GP',
-    date: '04.11.2026',
-  },
-  {
-    // laender-luecken.md, table („Verordnungen") and §6d.
-    source: 'ktn',
-    step: 'frist',
-    text: 'Die Frist steht bei 14 auf der Seite, bei 9 ist sie aus dem Anschreiben gerechnet, bei 3 fehlt sie.',
-    population: '26 Verordnungsentwürfe',
-    date: '23.10.2026',
-  },
-  {
-    // laender-luecken.md, table.
-    source: 'ooe',
-    step: 'tgu',
-    text: '73 haben eine Textgegenüberstellung.',
-    population: '90 Gesetzesentwürfe',
-    date: '23.10.2026',
-  },
-  {
-    // laender-luecken.md, table and §3 („42 %").
-    source: 'sbg',
-    step: 'tgu',
-    text: '151 haben eine Textgegenüberstellung (42 %).',
-    population: '357 Gesetzesentwürfe',
-    date: '23.10.2026',
-  },
-  {
-    // datenlage-pruefung.md, „Was nicht stimmt" (Burgenland).
-    source: 'bgld',
-    step: 'tgu',
-    text: '6 haben eine Textgegenüberstellung; in den Zeiträumen der XXVI. GP (71) und der XXVIII. GP (40) keiner.',
-    population: '130 Gesetzesentwürfe im Zeitraum der XXVII. GP',
-    date: '14.11.2026',
-  },
-]
-
-/* ------------------------------------------------------------------ */
 /* The count of the monitor's own lists                                */
 /* ------------------------------------------------------------------ */
 
@@ -919,6 +820,151 @@ export function datenlageCountDateDe(r: DatenlageRecord = DATENLAGE_COUNT): stri
 }
 
 /* ------------------------------------------------------------------ */
+/* Measured figures                                                    */
+/* ------------------------------------------------------------------ */
+
+export interface DatenlageFigure {
+  /** A source of the matrix, or the Länder together. The EU's figure is its block's since 03.12.2026 (`DATENLAGE_EU`). */
+  source: DatenlageSourceKey | 'laender'
+  step: DatenlageStep
+  text: string
+  /** What was counted. */
+  population: string
+  /** When — a day, or the month where the source names only that. */
+  date: string
+}
+
+/**
+ * Where a Land's Verordnungsentwürfe carry the end of their Frist, from the
+ * count (03.12.2026): on the Land's page, reckoned by the monitor from the
+ * cover letter (`deadlineFrom`, set only where the page names no day), or
+ * nowhere. Over every Verordnungsentwurf the list holds, open, closed or
+ * neither. A clause whose number is zero goes, except the first, which
+ * carries the sentence's subject. Kärnten's figure, typed from
+ * `laender-luecken.md` on 23.10.2026 until the count could say it.
+ */
+export function verordnungFristFigure(land: LandCode, r: DatenlageRecord = DATENLAGE_COUNT): Pick<DatenlageFigure, 'text' | 'population' | 'date'> {
+  const date = formatDateDe(r.date)
+  const c = landCount(r, land)
+  // The table's words for a Land the record could not read, never a zero.
+  if (!c) return { text: unreadDe(r), population: 'Verordnungsentwürfe', date }
+  const groups = ['open', 'closed', 'fristUnknown'] as const
+  const rows = c.verordnung.rows
+  const withEnd = sumOf(c, ['verordnung'], groups, (g) => g.frist.deadline)
+  const reckoned = sumOf(c, ['verordnung'], groups, (g) => g.frist.deadlineFrom)
+  const missing = rows - withEnd
+  const clauses = [
+    `Die Frist steht bei ${num(withEnd - reckoned)} auf der Seite`,
+    ...(reckoned > 0 ? [`bei ${num(reckoned)} ist sie aus dem Anschreiben gerechnet`] : []),
+    ...(missing > 0 ? [`bei ${num(missing)} fehlt sie`] : []),
+  ]
+  return { text: `${clauses.join(', ')}.`, population: `${num(rows)} Verordnungsentwürfe`, date }
+}
+
+/**
+ * The measured figures behind the cells, each with its population and day.
+ * They are not re-measured here: re-measure in the named source first. One
+ * is the count's (Kärnten's Frist, `verordnungFristFigure`) and moves with
+ * it.
+ *
+ * Each stands where its mark is (03.12.2026): in the opened source under the
+ * step's words, and in the opened step under the source's entry; the
+ * Länder's together as a line of their own after the step's groups
+ * (`datenlageFiguresAt`). Until then they stood in a list „Gemessen" at the
+ * page's end, far from the cells they explain; the EU's went to its own
+ * block, which its lawmaking walks instead of these steps.
+ *
+ * What the monitor makes of a source — how often its own comparisons are
+ * right — stands on `/genauigkeit` since 19.11.2026, from a measurement
+ * round's record (`shared/data/genauigkeit.json`); the two Lesefassung
+ * figures that stood here moved there. What stays is what a source
+ * publishes. How often the monitor finds by a join or a search of its own
+ * what a source does not name stands since 03.12.2026 in the table „Was der
+ * Monitor selbst erschließt" (`datenlageErschlossen`): the five figures of
+ * that kind that stood here (the Bund's RIS record and Kundmachung,
+ * Kärnten's Vorlage and Kundmachung, Tirol's Kundmachung) moved there, so
+ * each figure stands once.
+ *
+ * Three typed figures of the Länder are held against the count or say why
+ * not (`tests/datenlageRecord.test.ts`): Burgenland's is the count's numbers
+ * with a split by period the count does not have; Oberösterreich's the
+ * count cannot say, its list carries no documents; Salzburg's counts the
+ * Land's register since 2004, the count only the three periods' lists.
+ */
+export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
+  {
+    // api-exploration §2, „The type split".
+    source: 'bund',
+    step: 'statements',
+    text: '65,9 % der Begutachtungen betreffen Verordnungen; zu ihren Stellungnahmen gibt es keine öffentliche Liste.',
+    population: '4.574 Datensätze im RIS',
+    date: '17.09.2026',
+  },
+  {
+    // `pnpm corpus:tgu-deckung -- --gp XXVIII`, line „(d) Vereinigung": at Parliament
+    // or in the joined RIS record. 121 of 132 on 10.09.2026 (api-exploration §2c).
+    source: 'bund',
+    step: 'tgu',
+    text: '147 haben eine Textgegenüberstellung.',
+    population: '163 Ministerialentwürfe der XXVIII. GP',
+    date: '18.11.2026',
+  },
+  {
+    // so-funktionierts #eu-recht.
+    source: 'bund',
+    step: 'eu',
+    text: 'Bei 43 sagt das Vorblatt, der Entwurf setze eine Richtlinie um (28 %); einen Bezug zum EU-Recht nennen 64 (42 %).',
+    population: '154 Ministerialentwürfe der XXVIII. GP mit Datensatz im RIS',
+    date: '04.11.2026',
+  },
+  {
+    // so-funktionierts #eu-recht.
+    source: 'laender',
+    step: 'eu',
+    text: '57 sagen, dass sie EU-Recht umsetzen (12 %), 37 davon mit Akt.',
+    population: '489 Landesentwürfe der XXVIII. GP',
+    date: '04.11.2026',
+  },
+  // The count of 03.12.2026; typed until then from laender-luecken.md (table, „Verordnungen",
+  // and §6d) as 14 on the page, 9 reckoned, 3 missing of 26 (23.10.2026).
+  { source: 'ktn', step: 'frist', ...verordnungFristFigure('ktn') },
+  {
+    // laender-luecken.md, table. The count cannot say it: Oberösterreich's list rows carry
+    // no documents (`tgu.withDocuments` 0), the Land's page is read per draft.
+    source: 'ooe',
+    step: 'tgu',
+    text: '73 haben eine Textgegenüberstellung.',
+    population: '90 Gesetzesentwürfe',
+    date: '23.10.2026',
+  },
+  {
+    // laender-luecken.md, table („151 seit Mitte 2014 (von 357 Gesetzesentwürfen)") and §3
+    // („42 %"): the Land's register since July 2004 on the build day. The count of 03.12.2026
+    // sees 93 of 239 `gesetz` rows of the three periods' lists, another set of drafts; which
+    // the page shows is the maintainer's to decide.
+    source: 'sbg',
+    step: 'tgu',
+    text: '151 haben eine Textgegenüberstellung (42 %).',
+    population: '357 Gesetzesentwürfe',
+    date: '23.10.2026',
+  },
+  {
+    // datenlage-pruefung.md, „Was nicht stimmt" (Burgenland). The count of 03.12.2026 has
+    // the same 6 of 241 over the three periods; the test holds the two together.
+    source: 'bgld',
+    step: 'tgu',
+    text: '6 haben eine Textgegenüberstellung; in den Zeiträumen der XXVI. GP (71) und der XXVIII. GP (40) keiner.',
+    population: '130 Gesetzesentwürfe im Zeitraum der XXVII. GP',
+    date: '14.11.2026',
+  },
+]
+
+/** The figures of one source, or of the Länder together, at one step: what its cell shows under its words. */
+export function datenlageFiguresAt(source: DatenlageFigure['source'], step: DatenlageStep): DatenlageFigure[] {
+  return DATENLAGE_FIGURES.filter((f) => f.source === source && f.step === step)
+}
+
+/* ------------------------------------------------------------------ */
 /* Anliegen an das Parlament                                           */
 /* ------------------------------------------------------------------ */
 
@@ -1069,7 +1115,7 @@ export const DATENLAGE_EU: DatenlageObject = {
     },
     {
       // api-exploration §2d, „Several dates, unlabelled"; the EU's cell „Umsetzungsfrist"
-      // („teilweise") said it until 03.12.2026. The figure is under „Gemessen".
+      // („teilweise") said it until 03.12.2026. The figure is the block's second, below.
       what: 'Die allgemeine Umsetzungsfrist einer Richtlinie, wenn EUR-Lex mehrere Daten nennt',
       why: 'Bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist.',
     },
@@ -1095,6 +1141,13 @@ export const DATENLAGE_EU: DatenlageObject = {
       text: 'Zu 29 fand der Monitor im Portal das Vorhaben; zu keinem von 15 weiteren Vorschlägen aus der Zeit vor 2017.',
       population: '36 Vorschläge der Kommission ab 2017, eine Stichprobe',
       date: '14.11.2026',
+    },
+    {
+      // api-exploration §2d, „Several dates, unlabelled". Under „Gemessen" at the page's
+      // end until 03.12.2026, keyed to the EU and the step „EU-Bezug"; word for word.
+      text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.',
+      population: '168 Richtlinien mit Umsetzungsdatum',
+      date: '04.11.2026',
     },
   ],
 }
@@ -1123,14 +1176,47 @@ export const DATENLAGE_EU: DatenlageObject = {
  * RIS" stood here for an hour as a need towards RIS, until all 232 were held
  * against every Fassung — in 152 the monitor misread the annex or the RIS
  * text, or looked up a Fassung promulgated after the reference date.
+ *
+ * IN ITS STEPS (03.12.2026). It stood as a section of its own under the
+ * object blocks; each need belongs to one step and stands now in that
+ * step's opened panel, after „Ziel für die Länder", under the section's
+ * heading and with its intro (`DATENLAGE_BEDARF_DE`): the
+ * Textgegenüberstellung and the whole Paragraph under „Änderungen" (`tgu`),
+ * documents as text under „Texte" (`texts`). The section's anchor lands on
+ * the overview (`DATENLAGE_OVERVIEW_FORMER_IDS`).
  */
+export interface DatenlageNeed {
+  what: string
+  today: string
+  /** The step whose opened panel shows it. */
+  step: DatenlageStep
+}
+
 export interface DatenlageBedarf {
   /** Whose data it would be: „Vom Bund". */
   from: string
-  needs: readonly { what: string; today: string }[]
+  needs: readonly DatenlageNeed[]
 }
 
+/** The section's anchor until 03.12.2026; an old link lands on the overview. */
 export const DATENLAGE_BEDARF_ID = 'vergleich-bedarf'
+
+/** The block's heading, the section's until 03.12.2026, the same words. */
+export const DATENLAGE_BEDARF_DE = {
+  heading: 'Was der Textvergleich bräuchte',
+} as const
+
+/**
+ * The block's intro, the section's three sentences, cut around the link to
+ * `/genauigkeit` so the component can link the name without retyping them.
+ */
+export function datenlageBedarfIntro(r = GENAUIGKEIT): { before: string; link: { label: string; href: string }; after: string } {
+  return {
+    before: 'Wie viel der Monitor von einer Änderung zeigen kann, hängt an dem, was die Quellen veröffentlichen. Mit diesen Angaben könnte er mehr zeigen und sicherer prüfen. Die Zahlen sind die der Seite ',
+    link: { label: 'Genauigkeit', href: GENAUIGKEIT_PATH },
+    after: `, gemessen am ${datenlageBedarfDateDe(r)}.`,
+  }
+}
 
 export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
   const n = formatNumberDe
@@ -1143,14 +1229,17 @@ export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
       needs: [
         {
           what: 'Den ganzen Paragraphen in der vorgeschlagenen Fassung, vom Ministerium selbst veröffentlicht',
+          step: 'tgu',
           today: `Ein Entwurf enthält nur die Anweisungen, was zu ändern ist. Der Monitor wendet sie selbst an; bei ${n(cause.verweigert ?? 0)} von ${n(funnel.total)} Paragraphen gelingt das nicht sicher.`,
         },
         {
           what: 'Die Textgegenüberstellung als Daten: je Paragraph, mit dem Gesetz, zu dem er gehört',
+          step: 'tgu',
           today: `Der Monitor liest sie aus einer Tabelle oder einem PDF. Bei ${n(cause['anhang-ungeteilt'] ?? 0)} Paragraphen liest er nicht heraus, wo ein Gesetz endet und das nächste beginnt.`,
         },
         {
           what: 'Eine Textgegenüberstellung, die jeden geänderten Paragraphen ganz zeigt',
+          step: 'tgu',
           today: `Oft zeigt sie Auszüge. Bei ${n(cause['anhang-schweigt'] ?? 0)} Paragraphen zeigt sie keine Änderung, an der sich unser Ergebnis prüfen ließe.`,
         },
       ],
@@ -1160,15 +1249,26 @@ export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
       needs: [
         {
           what: 'Eine Textgegenüberstellung zu jedem Gesetzesentwurf, in einer Form, die sich lesen lässt',
+          step: 'tgu',
+          // „…sagt die Übersicht oben unter Änderungen" was written for the section under the
+          // matrix; inside the step „Änderungen" it points at itself. Left for the maintainer.
           today: `Der Monitor liest sie bei ${landList(r.laender.tgu.lands)}. Wie es bei den anderen Ländern steht, sagt die Übersicht oben unter ${datenlageStepLabel('tgu')}.`,
         },
         {
           what: 'Die Dokumente von Land und Landtag als Text, nicht nur als PDF',
+          step: 'texts',
           today: `Aus den PDFs liest der Monitor nicht alles: ${n(ls.unread)} Anweisungen sind als „Nicht lesbar“ benannt, ${n(ls.withheld)} nicht gezeigt.`,
         },
       ],
     },
   ]
+}
+
+/** The needs one step's panel shows, in their groups; a group without a need for the step left out. */
+export function datenlageBedarfAt(step: DatenlageStep, r = GENAUIGKEIT): DatenlageBedarf[] {
+  return datenlageBedarf(r)
+    .map((group) => ({ from: group.from, needs: group.needs.filter((need) => need.step === step) }))
+    .filter((group) => group.needs.length > 0)
 }
 
 /** „Die Zahlen sind vom 19.11.2026." */
@@ -1179,10 +1279,9 @@ export function datenlageBedarfDateDe(r = GENAUIGKEIT): string {
 /** The objects that walk rails of their own, in the page's order: the levels top down. */
 export const DATENLAGE_OBJECTS: readonly DatenlageObject[] = [DATENLAGE_EU, DATENLAGE_ANLIEGEN]
 
-/** The name a figure's source goes by on the page: a row's source by its name, the Länder by their level, the EU as before. */
+/** The name a figure's source goes by on the page: a row's source by its name, the Länder by their level. */
 export function datenlageFigureSourceName(source: DatenlageFigure['source']): string {
   if (source === 'laender') return LEVEL_LABEL_DE.land
-  if (source === 'eu') return 'EU'
   return DATENLAGE_SOURCES.find((s) => s.key === source)!.name
 }
 
@@ -1332,6 +1431,16 @@ export function datenlageEuNote(): { before: string; name: string; after: string
  * (`SOURCE_PARAM`).
  */
 export const DATENLAGE_SOURCE_PARAM = 'quelle'
+
+/**
+ * The anchors the overview answers to besides its own (`ProseSection`
+ * `formerId`), each a section the overview absorbed: „Nach Quelle"
+ * (03.12.2026, the opened source), „Gemessen" and „Was der Textvergleich
+ * bräuchte" (03.12.2026, the figures at their cells, the needs in their
+ * steps). A fragment cannot open a step, so an old link lands on the
+ * matrix, closed.
+ */
+export const DATENLAGE_OVERVIEW_FORMER_IDS: readonly string[] = ['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID]
 export const DATENLAGE_STEP_PARAM = 'schritt'
 
 const firstOf = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value)

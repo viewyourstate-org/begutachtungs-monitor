@@ -9,6 +9,9 @@
  * the last block that fails on a new record says a state kept by hand no
  * longer holds: the state is checked against the source, and changed or
  * kept with a reason, not the rule.
+ *
+ * The figures at the cells are held here too (03.12.2026): Kärnten's Frist
+ * is composed from the record, Burgenland's typed one must agree with it.
  */
 import { describe, expect, it } from 'vitest'
 import type { DatenlageLandCount, DatenlageRecord, LandCode, LandStage } from '../shared/types'
@@ -18,7 +21,9 @@ import {
   DATENLAGE_FIGURES,
   DATENLAGE_SOURCES,
   datenlageErschlossen,
+  datenlageFiguresAt,
   datenlageVerschwindet,
+  verordnungFristFigure,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
 
@@ -252,13 +257,48 @@ describe('the tables of /datenlage', () => {
     expect(datenlageVerschwindet(moved).rows[0]!.when).toBe('am 15.01.2027 nicht abrufbar')
   })
 
-  it('names each figure once: the five that moved into the table are no longer under „Gemessen"', () => {
+  it('names each figure once: the five that moved into the table are not among the cells\' figures', () => {
     const at = (source: string, step: string) => DATENLAGE_FIGURES.filter((f) => f.source === source && f.step === step).map((f) => f.text)
     expect(at('bund', 'tgu').some((t) => t.startsWith('Zu 162 findet der Monitor'))).toBe(false)
     expect(at('bund', 'kundmachung')).toEqual([])
     expect(at('ktn', 'way')).toEqual([])
     expect(at('ktn', 'kundmachung')).toEqual([])
     expect(at('t', 'kundmachung')).toEqual([])
+  })
+})
+
+/* ------------------------------------------------------------------ */
+/* A figure built from the record                                      */
+/* ------------------------------------------------------------------ */
+
+describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () => {
+  it('composes the figure at its cell from the counts, with the record\'s day', () => {
+    expect(datenlageFiguresAt('ktn', 'frist')).toEqual([{
+      source: 'ktn',
+      step: 'frist',
+      text: 'Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet.',
+      population: '25 Verordnungsentwürfe',
+      date: '03.12.2026',
+    }])
+    const v = land('ktn').verordnung
+    const all = [v.open, v.closed, v.fristUnknown]
+    expect(v.rows).toBe(25)
+    expect(all.reduce((s, g) => s + g.frist.deadline, 0)).toBe(25)
+    expect(all.reduce((s, g) => s + g.frist.deadlineFrom, 0)).toBe(11)
+  })
+
+  it('moves with the record: a missing Frist gets its clause, a zero none, an unread Land no count', () => {
+    const moved = structuredClone(r) as DatenlageRecord
+    const v = (moved.lands.ktn as DatenlageLandCount).verordnung
+    v.closed.rows += 3
+    v.rows += 3
+    expect(verordnungFristFigure('ktn', moved).text).toBe('Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet, bei 3 fehlt sie.')
+    v.closed.frist.deadlineFrom = 0
+    v.open.frist.deadlineFrom = 0
+    expect(verordnungFristFigure('ktn', moved).text).toBe('Die Frist steht bei 25 auf der Seite, bei 3 fehlt sie.')
+    moved.lands.ktn = { read: false }
+    moved.date = '2027-01-15'
+    expect(verordnungFristFigure('ktn', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
 })
 
@@ -329,6 +369,23 @@ describe('the states kept by hand, against the record', () => {
     for (const { source, c } of readLands.filter(({ source }) => source.cells.verordnungen.state === 'published')) {
       expect(c.verordnung.rows, source.key).toBeGreaterThan(0)
     }
+  })
+
+  /* Burgenland's typed figure (datenlage-pruefung.md, 14.11.2026): 6 with a
+   * Textgegenüberstellung among 71 + 130 + 40 Gesetzesentwürfe of three
+   * periods. The record holds the same lists and must give the same total
+   * and the same 6. It has no split by period, so that all 6 lie in the
+   * period of GP XXVII and none in the two others, it cannot show. */
+  it('Burgenland\'s figure „Änderungen": its Gesetzesentwürfe and those with a Textgegenüberstellung are the record\'s', () => {
+    if (!r.lands.bgld.read) return
+    const [figure] = datenlageFiguresAt('bgld', 'tgu')
+    const numbers = `${figure!.text} ${figure!.population}`.match(/\d+/g)!.map(Number)
+    // „6 haben …; … der XXVI. GP (71) und der XXVIII. GP (40) …" and „130 Gesetzesentwürfe …".
+    const [withTgu, xxvi, xxviii, xxvii] = numbers
+    expect([withTgu, xxvi, xxviii, xxvii]).toEqual([6, 71, 40, 130])
+    const g = land('bgld').gesetz
+    expect(xxvi! + xxvii! + xxviii!, 'Gesetzesentwürfe').toBe(g.rows)
+    expect([g.open, g.closed, g.fristUnknown].reduce((s, x) => s + x.tgu.withTgu, 0), 'with a Textgegenüberstellung').toBe(withTgu)
   })
 
   /* The two rows of „Was wieder verschwindet" that name a field: it stands

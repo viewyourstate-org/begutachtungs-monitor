@@ -25,14 +25,17 @@
  * renamed, for one that is linked from outside. A fragment never reaches
  * the server and so cannot be redirected; the old id stays as an empty
  * target at the section's top and lands where the section does. Only for a
- * link known to exist, never for every old name.
+ * link known to exist, never for every old name. Several (03.12.2026) where
+ * a section absorbed more than one: `/datenlage`'s overview answers for
+ * „Nach Quelle", „Gemessen" and „Was der Textvergleich bräuchte".
  */
-defineProps<{
+const props = defineProps<{
   id: string
   heading: string
   first?: boolean
-  formerId?: string
+  formerId?: string | readonly string[]
 }>()
+const formerIds = computed(() => (props.formerId === undefined ? [] : typeof props.formerId === 'string' ? [props.formerId] : props.formerId))
 </script>
 
 <template>
@@ -42,7 +45,7 @@ defineProps<{
     class="prose-flow scroll-mt-6"
     :class="first ? 'mt-10' : 'page-section'"
   >
-    <div v-if="formerId" :id="formerId" class="scroll-mt-6" />
+    <div v-for="former in formerIds" :id="former" :key="former" class="scroll-mt-6" />
     <SectionHeading :id="`${id}-heading`" :anchor="id">{{ heading }}</SectionHeading>
     <slot />
   </section>

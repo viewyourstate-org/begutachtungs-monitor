@@ -3,7 +3,10 @@ import {
   DATENLAGE_ANLIEGEN,
   DATENLAGE_EU,
   DATENLAGE_OBJECTS,
+  DATENLAGE_BEDARF_DE,
+  DATENLAGE_BEDARF_ID,
   DATENLAGE_FIGURES,
+  DATENLAGE_OVERVIEW_FORMER_IDS,
   DATENLAGE_PHASES,
   DATENLAGE_SOURCES,
   DATENLAGE_STATE_GROUPS,
@@ -17,11 +20,15 @@ import {
   DATENLAGE_NAMES_DE,
   DATENLAGE_SOURCE_PARAM,
   DATENLAGE_STEP_PARAM,
+  datenlageBedarf,
+  datenlageBedarfAt,
+  datenlageBedarfIntro,
   datenlageByState,
   datenlageCellRest,
   datenlageCellText,
   datenlageEuNote,
   datenlageFigureSourceName,
+  datenlageFiguresAt,
   datenlageMark,
   datenlageOpenFromQuery,
   datenlageRowName,
@@ -121,7 +128,7 @@ describe('datenlage', () => {
       ...DATENLAGE_SOURCES.map((s) => s.id), ...DATENLAGE_SOURCES.map((s) => `${s.id}-angaben`),
       ...DATENLAGE_PHASES.map((p) => p.id),
       ...DATENLAGE_OBJECTS.flatMap((o) => [o.id, ...(o.formerId ? [o.formerId] : [])]),
-      'angaben', 'schritte', 'nach-quelle', 'uebersicht',
+      'angaben', 'schritte', 'uebersicht', ...DATENLAGE_OVERVIEW_FORMER_IDS,
     ]
     expect(new Set(anchors).size).toBe(anchors.length)
     for (const object of DATENLAGE_OBJECTS) {
@@ -141,9 +148,9 @@ describe('datenlage', () => {
     expect(DATENLAGE_EU.notCovered.some((g) => /Umsetzungsfrist/.test(g.what) && /welches die allgemeine Frist ist/.test(g.why))).toBe(true)
   })
 
-  it('still names the EU\'s measured figure under „Gemessen", and the Länder\'s by their level', () => {
-    expect(DATENLAGE_FIGURES.filter((f) => f.source === 'eu')).toHaveLength(1)
-    expect(datenlageFigureSourceName('eu')).toBe('EU')
+  it('names the Länder\'s figure by their level, and keeps the EU\'s in its block (03.12.2026)', () => {
+    expect(DATENLAGE_FIGURES.map((f) => f.source as string)).not.toContain('eu')
+    expect(DATENLAGE_EU.figures.map((f) => f.text)).toContain('Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.')
     expect(datenlageFigureSourceName('laender')).toBe('Länder')
     expect(datenlageFigureSourceName('bund')).toBe('Bund')
     expect(datenlageFigureSourceName('t')).toBe('Tirol')
@@ -167,7 +174,7 @@ describe('datenlage', () => {
       expect(DATENLAGE_STEP_KEYS).toContain(f.step)
       expect(f.population).toBeTruthy()
       expect(f.date).toMatch(/\d{4}/)
-      if (f.source !== 'laender' && f.source !== 'eu') expect(DATENLAGE_SOURCES.map((s) => s.key)).toContain(f.source)
+      if (f.source !== 'laender') expect(DATENLAGE_SOURCES.map((s) => s.key)).toContain(f.source)
     }
   })
 
@@ -346,5 +353,53 @@ describe('what the text comparison would need', () => {
       expect(need.today).toMatch(/\.$/)
       expect(`${need.what} ${need.today}`).not.toMatch(/undefined|NaN|Paragraf(?!h)/)
     }
+  })
+})
+
+describe('every figure where its mark is (03.12.2026)', () => {
+  it('reaches each figure at its source and step, and loses none of the nine', () => {
+    const keys = [...DATENLAGE_SOURCES.map((s) => s.key), 'laender'] as const
+    const reached = keys.flatMap((source) => DATENLAGE_STEP_KEYS.flatMap((step) => datenlageFiguresAt(source, step)))
+    // Eight in the matrix (seven at a source's cell, one on the Länder's line), each once.
+    expect(reached).toHaveLength(8)
+    expect(new Set(reached)).toEqual(new Set(DATENLAGE_FIGURES))
+    for (const f of DATENLAGE_FIGURES) expect(datenlageFiguresAt(f.source, f.step), `${f.source}/${f.step}`).toContain(f)
+    expect(reached.filter((f) => f.source === 'laender').map((f) => f.step)).toEqual(['eu'])
+    // The ninth, the EU's, in its block beside the one it had.
+    expect(DATENLAGE_EU.figures).toHaveLength(2)
+    expect(DATENLAGE_EU.figures[1]).toEqual({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
+  })
+
+  it('shows the Bund\'s three figures in its opened row, one per step', () => {
+    const bund = DATENLAGE_STEP_KEYS.filter((step) => datenlageFiguresAt('bund', step).length > 0)
+    expect(bund).toEqual(['tgu', 'eu', 'statements'])
+  })
+})
+
+describe('what the text comparison would need, in its steps (03.12.2026)', () => {
+  const needs = datenlageBedarf().flatMap((g) => g.needs)
+
+  it('attaches every need to exactly one step: the Textgegenüberstellung and the whole Paragraph to „Änderungen", the text to „Texte"', () => {
+    expect(needs.map((n) => n.step)).toEqual(['tgu', 'tgu', 'tgu', 'tgu', 'texts'])
+    const shown = DATENLAGE_STEP_KEYS.flatMap((step) => datenlageBedarfAt(step).flatMap((g) => g.needs.map((n) => ({ step, what: n.what }))))
+    expect(shown.map((n) => n.what).sort()).toEqual(needs.map((n) => n.what).sort())
+    for (const n of shown) expect(needs.find((x) => x.what === n.what)!.step).toBe(n.step)
+  })
+
+  it('keeps a step\'s groups in their order, leaving out a group without a need for it', () => {
+    expect(datenlageBedarfAt('tgu').map((g) => [g.from, g.needs.length])).toEqual([['Vom Bund', 3], ['Von den Ländern', 1]])
+    expect(datenlageBedarfAt('texts').map((g) => [g.from, g.needs.length])).toEqual([['Von den Ländern', 1]])
+    expect(datenlageBedarfAt('frist')).toEqual([])
+  })
+
+  it('keeps the section\'s heading and its three sentences, word for word', () => {
+    expect(DATENLAGE_BEDARF_DE.heading).toBe('Was der Textvergleich bräuchte')
+    const intro = datenlageBedarfIntro()
+    expect(`${intro.before}${intro.link.label}${intro.after}`).toMatch(/^Wie viel der Monitor von einer Änderung zeigen kann, hängt an dem, was die Quellen veröffentlichen\. Mit diesen Angaben könnte er mehr zeigen und sicherer prüfen\. Die Zahlen sind die der Seite Genauigkeit, gemessen am \d{2}\.\d{2}\.\d{4}\.$/)
+    expect(intro.link.href).toBe('/genauigkeit')
+  })
+
+  it('lands the old sections\' anchors on the overview', () => {
+    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID])
   })
 })

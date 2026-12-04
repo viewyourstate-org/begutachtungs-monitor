@@ -36,33 +36,33 @@
  * takes offline again, read from the dated count of the monitor's own lists
  * (`shared/data/datenlage.json`, `DatenlageTable`).
  *
+ * EVERY FIGURE WHERE ITS MARK IS (03.12.2026): the measured figures stand
+ * in the opened source and the opened step, the needs of the text
+ * comparison in the panel of their step. The page ends with the matrix, the
+ * two tables and the object blocks; the sections „Gemessen" and „Was der
+ * Textvergleich bräuchte" went, and their anchors land on the overview.
+ *
  * States ride on words and shapes, never on colour: blue is for what a
  * reader can do, yellow is the highlighter, and neither means a state.
  */
 import {
-  DATENLAGE_BEDARF_ID,
   DATENLAGE_CHECKED_ON,
   DATENLAGE_EU,
-  DATENLAGE_FIGURES,
   DATENLAGE_LEVEL_GROUPS,
   DATENLAGE_OBJECT_DE,
   DATENLAGE_OBJECTS,
+  DATENLAGE_OVERVIEW_FORMER_IDS,
   DATENLAGE_PHASES,
   DATENLAGE_STEPS,
-  datenlageFigureSourceName,
-  datenlageBedarf,
-  datenlageBedarfDateDe,
   datenlageCountDateDe,
   datenlageErschlossen,
   datenlageEuNote,
   datenlageOpenFromQuery,
   datenlageVerschwindet,
-  datenlageStepLabel,
   type DatenlageTable,
 } from '#shared/utils/datenlage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
-import { GENAUIGKEIT_PATH } from '#shared/utils/genauigkeit'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 
 usePageSeo({
@@ -78,8 +78,6 @@ const open = computed(() => datenlageOpenFromQuery(route.query))
 
 /** Why the EU is no row, its block's name a link. */
 const euNote = datenlageEuNote()
-
-const bedarf = datenlageBedarf()
 
 /** The two tables of the count, in the page's order. */
 const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlageVerschwindet()]
@@ -107,9 +105,9 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
 
     <!-- The overview (03.12.2026): the matrix on a white sheet, and under
          it why the EU is no row and whose summary the cells are. The
-         section „Nach Quelle" it absorbed stood at `#nach-quelle`; an old
-         link lands here. -->
-    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" former-id="nach-quelle" first>
+         sections it absorbed stood at `#nach-quelle`, `#gemessen` and
+         `#vergleich-bedarf`; an old link lands here. -->
+    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
           :groups="DATENLAGE_LEVEL_GROUPS"
@@ -144,9 +142,10 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
     <!-- The objects that are no drafts — the EU's lawmaking (16.11.2026)
          and the Anliegen an das Parlament (15.11.2026): no cells, but what
          is covered, from which source, and each gap with its reason, in the
-         sources' grammar. Their figures stand here and not under
-         „Gemessen": that list is keyed by the draft's steps, which these
-         objects do not walk. -->
+         sources' grammar. Their figures stand here and not in the matrix,
+         whose figures are keyed by the draft's steps, which these objects
+         do not walk; the EU's second came from the list „Gemessen" when
+         that went (03.12.2026). -->
     <ProseSection v-for="object in DATENLAGE_OBJECTS" :id="object.id" :key="object.id" :heading="object.name" :former-id="object.formerId">
       <p>{{ object.summary }}</p>
       <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
@@ -184,49 +183,6 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
       <p class="mt-4 text-sm">
         <NuxtLink :to="object.link.href" class="link-inline">{{ object.link.label }}</NuxtLink>
       </p>
-    </ProseSection>
-
-    <!-- What the text comparison would need from a source (20.11.2026): the
-         other side of /genauigkeit, in the object blocks' grammar. -->
-    <ProseSection :id="DATENLAGE_BEDARF_ID" heading="Was der Textvergleich bräuchte">
-      <p>
-        Wie viel der Monitor von einer Änderung zeigen kann, hängt an dem,
-        was die Quellen veröffentlichen. Mit diesen Angaben könnte er mehr
-        zeigen und sicherer prüfen. Die Zahlen sind die der Seite
-        <NuxtLink :to="GENAUIGKEIT_PATH" class="link-inline">Genauigkeit</NuxtLink>,
-        gemessen am {{ datenlageBedarfDateDe() }}.
-      </p>
-      <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
-        <div v-for="group in bedarf" :key="group.from" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-          <dt class="text-ink-secondary">{{ group.from }}</dt>
-          <dd class="mt-0.5 sm:mt-0">
-            <ul class="list-none space-y-2 pl-0">
-              <li v-for="need in group.needs" :key="need.what">
-                <span class="block text-ink">{{ need.what }}</span>
-                <span class="block text-ink-secondary">{{ need.today }}</span>
-              </li>
-            </ul>
-          </dd>
-        </div>
-      </dl>
-    </ProseSection>
-
-    <!-- The measured figures, one compact block: each with what was counted
-         and when, never re-derived here. -->
-    <ProseSection id="gemessen" heading="Gemessen">
-      <p>
-        Die Zahlen hinter einzelnen Angaben, jede mit dem, was gezählt wurde,
-        und dem Tag der Messung. Wie genau der Monitor selbst Texte
-        vergleicht, steht unter
-        <NuxtLink :to="GENAUIGKEIT_PATH" class="link-inline">Genauigkeit</NuxtLink>.
-      </p>
-      <ul class="mt-4 list-none space-y-3 border-y border-hairline py-3 pl-0 text-sm">
-        <li v-for="(figure, i) in DATENLAGE_FIGURES" :key="i">
-          <span class="font-medium text-ink">{{ datenlageFigureSourceName(figure.source) }} ·&nbsp;{{ datenlageStepLabel(figure.step) }}</span>
-          <span class="block text-ink-secondary">{{ figure.text }}</span>
-          <span class="block text-ink-secondary">{{ figure.population }}, {{ figure.date }}</span>
-        </li>
-      </ul>
     </ProseSection>
   </div>
 </template>

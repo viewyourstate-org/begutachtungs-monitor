@@ -55,9 +55,18 @@
  * `cell`), so two neighbours stay apart. The container variants are written
  * out in every class, so Tailwind finds them.
  *
+ * EVERY FIGURE WHERE ITS MARK IS (03.12.2026). A measured figure stands
+ * under its cell's words in both things that open (`DatenlageFigureNote`,
+ * `datenlageFiguresAt`): in the opened source under the step, in the
+ * opened step under the source's entry, the Länder's together as a line
+ * of their own under the groups. An opened step whose step a need of the
+ * text comparison belongs to (`datenlageBedarfAt`) closes with that block,
+ * after its target. Both stood in sections at the page's end until then.
+ *
  * Copy is `shared/utils/datenlage.ts`'s.
  */
 import {
+  DATENLAGE_BEDARF_DE,
   DATENLAGE_MARKS,
   DATENLAGE_MATRIX_DE,
   DATENLAGE_NAMES_DE,
@@ -65,8 +74,12 @@ import {
   DATENLAGE_STATE_GROUPS,
   DATENLAGE_STATE_META,
   DATENLAGE_STEP_PARAM,
+  datenlageBedarfAt,
+  datenlageBedarfIntro,
   datenlageByState,
   datenlageCellRest,
+  datenlageFigureSourceName,
+  datenlageFiguresAt,
   datenlageMark,
   datenlageRowName,
   type DatenlageMark,
@@ -131,6 +144,9 @@ function toggleTo(param: string, id: string, isOpen: boolean) {
 const stepLink = (id: string) => ({ query: { ...restOfQuery(), [DATENLAGE_STEP_PARAM]: id }, hash: `#${id}` })
 
 const detailId = (id: string) => `${id}-angaben`
+
+/** The intro of „Was der Textvergleich bräuchte", the same in every step that has a need. */
+const bedarfIntro = datenlageBedarfIntro()
 
 /* Below 40rem, a strip of ten columns in three clusters, the gap between
  * clusters a column of its own; the first cell of the second and the third
@@ -317,14 +333,46 @@ const SCROLL = 'scroll-mt-16'
                     <ul class="mt-1 list-none space-y-1 pl-0">
                       <li v-for="entry in group.entries" :key="entry.source.key">
                         <span class="text-ink">{{ entry.source.name }}</span>{{ datenlageCellRest(entry.cell) }}
+                        <DatenlageFigureNote :figures="datenlageFiguresAt(entry.source.key, step.key)" />
                       </li>
                     </ul>
                   </dd>
                 </div>
               </dl>
+              <!-- A figure of the Länder together: no source's entry, a
+                   line of its own under the groups. -->
+              <div v-if="datenlageFiguresAt('laender', step.key).length > 0" class="mt-3">
+                <span class="text-ink">{{ datenlageFigureSourceName('laender') }}</span>
+                <DatenlageFigureNote :figures="datenlageFiguresAt('laender', step.key)" />
+              </div>
               <p v-if="step.target" class="mt-3">
                 <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
               </p>
+              <!-- What the text comparison would need for this step: the
+                   section of that name at the page's end until 03.12.2026,
+                   its heading, intro and groups unchanged. Folded under its
+                   heading: open, it made the step's panel a third longer and
+                   pushed the rows a screen and a half down. It is content,
+                   not help, so it stands behind no help rule. -->
+              <Disclosure v-if="datenlageBedarfAt(step.key).length > 0" class="mt-2">
+                <template #summary>{{ DATENLAGE_BEDARF_DE.heading }}</template>
+                <p class="mt-1">
+                  {{ bedarfIntro.before }}<NuxtLink :to="bedarfIntro.link.href" class="link-inline">{{ bedarfIntro.link.label }}</NuxtLink>{{ bedarfIntro.after }}
+                </p>
+                <dl class="mt-2 space-y-3">
+                  <div v-for="group in datenlageBedarfAt(step.key)" :key="group.from">
+                    <dt class="font-medium text-ink">{{ group.from }}</dt>
+                    <dd>
+                      <ul class="mt-1 list-none space-y-2 pl-0">
+                        <li v-for="need in group.needs" :key="need.what">
+                          <span class="block text-ink">{{ need.what }}</span>
+                          <span class="block">{{ need.today }}</span>
+                        </li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+              </Disclosure>
             </template>
           </td>
         </tr>
@@ -390,7 +438,10 @@ const SCROLL = 'scroll-mt-16'
                       <dt class="text-ink">{{ stepOf(key).label }}</dt>
                       <dd class="flex gap-1.5">
                         <StackSwatch :tone="toneOf(source.cells[key].state)" />
-                        <span><span class="font-medium text-ink">{{ DATENLAGE_STATE_META[source.cells[key].state].label }}</span>{{ datenlageCellRest(source.cells[key]) }}</span>
+                        <div>
+                          <span class="font-medium text-ink">{{ DATENLAGE_STATE_META[source.cells[key].state].label }}</span>{{ datenlageCellRest(source.cells[key]) }}
+                          <DatenlageFigureNote :figures="datenlageFiguresAt(source.key, key)" />
+                        </div>
                       </dd>
                     </div>
                   </dl>
