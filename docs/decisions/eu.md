@@ -216,14 +216,20 @@ The code names the EU rules D1 to D7; this is where they are defined
     quote. A Citizens' Initiative's door quotes the three sentences under
     the heading of the Commission's German home page for the instrument
     (`EU_ECI_QUOTE`, read 16.11.2026).
-  - **The door stands twice** (`EuRailSection.door`, set by the view):
-    once more, solid, with the card's label, at the end of the section
+  - **The door stands twice** (`EuRailSection.doors`, set by the view):
+    once more as the short door card (`DraftDoorCard` `compact`,
+    04.12.2026; `docs/decisions/ui.md`, „The door stands twice"): the
+    card's tone, its countdown or own heading, the window's name where two
+    cards stand, and the card's label, at the end of the section
     that holds the window the door counts down to — „Konsultation", or the
     Commission's own station („Vorschlag", „Rechtsakt der Kommission") for
     feedback on a proposal or a draft act; „Sammlung" for a Citizens'
     Initiative — under „Wer Rückmeldung gegeben hat", where the decision
     is made; only while the card shows and has a button. Two windows on
-    that day in two sections: the later one, where the reading ends.
+    that day in two sections: the later one, where the reading ends. Two
+    cards whose windows stand in one section: both short cards there,
+    stacked and soonest first, as at the top (maintainer, 04.12.2026; one
+    door until then, both leading to the same page of the portal).
 
 ### The proposal
 

@@ -215,8 +215,8 @@ describe('the page of an initiative', () => {
     })
     const sammlung = v.sections.find((s) => s.id === 'sammlung')!
     // The door once more at the end of „Sammlung", with the card's label, and nowhere else.
-    expect(v.sections.filter((s) => s.door).map((s) => s.id)).toEqual(['sammlung'])
-    expect(sammlung.door).toEqual({ href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen', deadline: '2027-11-13' })
+    expect(v.sections.filter((s) => s.doors).map((s) => s.id)).toEqual(['sammlung'])
+    expect(sammlung.doors).toEqual([{ href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen', deadline: '2027-11-13' }])
     expect(sammlung.facts.map((f) => [f.title, f.parts])).toEqual([
       ['Beginn', ['13.11.2026']],
       ['Ende', ['bis 13.11.2027']],
@@ -230,7 +230,7 @@ describe('the page of an initiative', () => {
   it('has no door once the last day has passed, whatever the cached status says', () => {
     const v = view('ongoing', '2027-11-14')
     expect(v.action).toBeNull()
-    expect(v.sections.some((s) => s.door)).toBe(false)
+    expect(v.sections.some((s) => s.doors)).toBe(false)
     expect(v.status).toBe('Sammlung beendet')
     expect(v.stations.find((s) => s.id === 'sammlung')!.facts).toEqual(['begonnen am 13.11.2026', 'beendet am 13.11.2027'])
     // On the last day itself, the door stands.
@@ -242,7 +242,7 @@ describe('the page of an initiative', () => {
     // No link, no sentence about it: the gap sentence alone, and no second door.
     expect(v.action).toMatchObject({ href: null, note: null, quote: null })
     expect(splitGap(v.action!.gap)?.lead).toBe('Nicht veröffentlicht')
-    expect(v.sections.some((s) => s.door)).toBe(false)
+    expect(v.sections.some((s) => s.doors)).toBe(false)
   })
 
   it('registered, no start set: „Registriert", the collection ahead with one line', () => {

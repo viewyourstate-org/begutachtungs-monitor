@@ -13,7 +13,7 @@
  *   5. „Wer Rückmeldung gegeben hat": an open block per feedback window
  *      the frame shows (`EuFeedbackBlock`, step 4), read when it nears
  *      the viewport;
- *      then the door once more (`section.door`, `DoorButton`), while the
+ *      then the doors once more (`section.doors`, the short door cards), while the
  *      page's door card shows — under who has given feedback, where the
  *      decision to act is made, as a draft's second door stands under its
  *      Stellungnahmen; then the default slot: what the section holds
@@ -67,24 +67,29 @@ defineProps<{
       </div>
       <!-- One block per window, each a sub-section of the section's body. -->
       <EuFeedbackBlock v-for="block in feedbackBlocksOf(section.facts)" :key="block.key" :block="block" />
-      <!-- The card's door once more: the short door card, with the card's
-           heading, tone and label (`DraftDoorCard` `compact`). The view
-           sets it only while the card shows. -->
-      <DraftDoorCard
-        v-if="section.door"
-        compact
-        frist
-        :deadline="section.door.deadline"
-        :filing-href="section.door.href"
-        :station="section.door.station"
-      >
-        <template v-if="section.door.heading" #heading>
-          {{ section.door.heading }}
-        </template>
-        <template #filing>
-          {{ section.door.label }}
-        </template>
-      </DraftDoorCard>
+      <!-- The cards' doors once more: a short door card per card whose
+           windows this section holds, with its heading, tone and label
+           (`DraftDoorCard` `compact`), stacked as at the top, soonest
+           first. The view sets them only while the cards show. -->
+      <div v-if="section.doors?.length">
+        <DraftDoorCard
+          v-for="(door, n) in section.doors"
+          :key="door.deadline ?? n"
+          compact
+          frist
+          :stacked="n > 0"
+          :deadline="door.deadline"
+          :filing-href="door.href"
+          :station="door.station"
+        >
+          <template v-if="door.heading" #heading>
+            {{ door.heading }}
+          </template>
+          <template #filing>
+            {{ door.label }}
+          </template>
+        </DraftDoorCard>
+      </div>
       <slot />
       <FoldSection v-if="section.record" :heading="section.record.heading">
         <div class="pb-2">

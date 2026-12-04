@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { spanInDays, weeksOfDaysDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
-import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristRangeDe, fristSpanDe, type FristKind } from '~/utils/deadlines'
+import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristMedianDays, fristRangeDe, fristSpanDe, type FristKind } from '~/utils/deadlines'
 
 /**
  * „Wie lang war die Frist?" on a draft's page („ist" while it runs): one bar, the same for every
@@ -31,7 +31,7 @@ import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristRangeDe, fristSpa
  *
  * A check `/zahlen` counts (`CountedCheck`), as the row's content: the
  * question is the row's name (`fristCheckFact`, which the page puts into
- * the `FactList` under the Frist's range), the bar the fact, then the
+ * the `FactList` in place of the range's row, `fristRowFact`), the bar the fact, then the
  * closed „Maßstab" fold with § 9 Abs. 3 and the way to `/zahlen#frist`.
  * In the frame since 04.12.2026 (maintainer), like the two checks under
  * „Die Regierungsvorlage"; a subsection under the frame from 29.11.2026.
@@ -58,7 +58,7 @@ const days = computed(() => {
 const length = computed(() => fristSpanDe(props.start, props.deadline))
 const range = computed(() => (props.deadline ? fristRangeDe(props.start, props.deadline) : null))
 const pct = (n: number) => `${(100 * Math.min(n, TRACK_DAYS)) / TRACK_DAYS}%`
-const median = computed(() => fristPeriodFor(props.start, props.kind)?.practice.median ?? null)
+const median = computed(() => fristMedianDays(props.start, props.kind))
 </script>
 
 <template>

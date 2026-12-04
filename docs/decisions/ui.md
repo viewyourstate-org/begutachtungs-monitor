@@ -88,7 +88,9 @@ the reasoning in full stands in that component's header comment.
   its rows lead on or only hold figures: on the grey frame its row lines
   fell to 1.14:1 and nearly vanished (1.36 on white), the muted head text
   to 7.55:1 (9.0), and the light grey of the charts to 2.94:1 (3.51),
-  under WCAG 1.4.11's 3:1, so a grey table could not hold a bar. A table
+  under WCAG 1.4.11's 3:1, so a grey table could not hold a bar (the grey
+  was `#8a8981` then; `#88877f` keeps 3.02 on the frame since 04.12.2026,
+  „Parts of one whole" below). A table
   is read across and down, row by row, and needs its lines more than any
   box. A row that leads on says so by its hover ground and underlined
   name, not by the table's ground. Rejected the same day: tables of

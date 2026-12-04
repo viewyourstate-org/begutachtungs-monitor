@@ -27,7 +27,7 @@ import type { EuWindowActionView } from '~/utils/euInitiative'
  * countdown can only count to one day (`DraftDoorCard`, 20.11.2026).
  *
  * The same door stands once more at the end of the section where the
- * decision is made (`EuStationSection`, `EuRailSection.door`).
+ * decision is made (`EuStationSection`, `EuRailSection.doors`).
  */
 defineProps<{ action: EuWindowActionView; stacked?: boolean }>()
 </script>

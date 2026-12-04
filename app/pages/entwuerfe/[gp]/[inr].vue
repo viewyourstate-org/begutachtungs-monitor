@@ -2,7 +2,7 @@
 import type { AmendedLawsResponse, DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
 import type { Fact } from '~/components/ui/FactList.vue'
-import { fristCheckFact, fristFact } from '~/utils/deadlines'
+import { fristMedianDays, fristRowFact } from '~/utils/deadlines'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { STATEMENT_QUOTE_BEGUTACHTUNG, STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from '~/utils/statementQuote'
 import {
@@ -323,10 +323,15 @@ const begutachtungFacts = computed<Fact[]>(() => {
   const facts: Fact[] = []
   // „Wie lang war die Frist?" with the range and its bar in the row's slot;
   // the range alone where no bar can be drawn.
-  if (d.deadline) facts.push(fristCheckFact(fristStart.value, d.deadline, windows.value.begutachtung) ?? fristFact(fristStart.value, d.deadline))
+  if (d.deadline) facts.push(fristRowFact(fristStart.value, d.deadline, windows.value.begutachtung))
   if (handoffFact.value) facts.push(handoffFact.value)
   return facts
 })
+
+/* Whether the bar draws the period's median, which the credit line then
+ * names as ours: only with the bar, and only for a counted period. */
+const medianShown = computed(() =>
+  begutachtungFacts.value.some((f) => f.key === 'frist-dauer') && fristMedianDays(fristStart.value) !== null)
 
 useDraftSeo(data, description)
 
@@ -681,7 +686,7 @@ const ministryLinks = computed(() => {
                 <SectionCredits
                   :sources="begutachtungSources"
                   :marked="false"
-                  :own="begutachtungFacts.some((f) => f.key === 'frist-dauer') ? 'Median' : undefined"
+                  :own="medianShown ? 'Median' : undefined"
                 >
                   <ExternalLink :href="data.parliamentUrl" class="link-muted">Verlauf{{ historyTag }}</ExternalLink>
                   <template v-if="risFristStartItem">
@@ -697,6 +702,7 @@ const ministryLinks = computed(() => {
                 :draft="data"
                 :list-url="`${url}/statements`"
                 :filing-open="windows.begutachtung"
+                :station="windows.vorlage ? 'Begutachtung' : null"
               />
             </div>
           </section>

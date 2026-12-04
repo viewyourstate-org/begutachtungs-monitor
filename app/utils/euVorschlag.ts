@@ -350,7 +350,7 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   // The door again, at the end of „Vorschlag", which holds the period.
   const door = doorOf(action)
   const vorschlagSection = sections.find((sec) => sec.id === 'vorschlag')
-  if (door && vorschlagSection) vorschlagSection.door = door
+  if (door && vorschlagSection) vorschlagSection.doors = [door]
   return {
     title: record?.title ?? DE.untitled(r.reference),
     titleNote: record?.title && !record.titleIsGerman ? DE.englishTitle : null,

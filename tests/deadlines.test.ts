@@ -7,6 +7,8 @@ import {
   fristDivergence,
   doorFristDe,
   fristCheckFact,
+  fristMedianDays,
+  fristRowFact,
   fristFact,
   fristPeriodFor,
   fristRangeDe,
@@ -244,6 +246,21 @@ describe('fristCheckFact', () => {
     expect(fristCheckFact(null, '2026-06-17', false)).toBeNull()
     expect(fristCheckFact('2026-06-17', '2026-06-17', false)).toBeNull()
     expect(fristCheckFact('2026-06-03', null, false)).toBeNull()
+  })
+})
+
+describe('fristRowFact', () => {
+  it('is the check where a bar can be drawn, the range where not', () => {
+    expect(fristRowFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Frist?' })
+    expect(fristRowFact(null, '2026-06-17', true)).toEqual({ key: 'frist', title: 'Begutachtungsfrist', text: 'bis 17.06.2026' })
+  })
+})
+
+describe('fristMedianDays', () => {
+  it('is the median of a counted period and null outside one, so no line credits a median the bar does not draw', () => {
+    expect(fristMedianDays('2025-04-11')).toBe(28)
+    expect(fristMedianDays('2010-05-03')).toBeNull()
+    expect(fristMedianDays(null)).toBeNull()
   })
 })
 

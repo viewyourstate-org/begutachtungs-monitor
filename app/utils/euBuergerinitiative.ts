@@ -11,7 +11,7 @@
  * rail (`EuRail`), the door under the card while one can sign, a section per
  * REACHED station (`EuStationSection`), with the act page's builders
  * (`fact`, `framed`). The door stands once more at the end of „Sammlung"
- * (`EuRailSection.door`). It carries no sentence of ours (the heading
+ * (`EuRailSection.doors`). It carries no sentence of ours (the heading
  * says the day, the button where it leads) and, above the button, the
  * Commission's own words on what a million signatures bring
  * (`EU_ECI_QUOTE`, `euFeedbackQuote.ts`).
@@ -400,7 +400,7 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
   // The door again, at the end of „Sammlung", where one decides to sign.
   const door = doorOf(action)
   const sammlung = sections.find((sec) => sec.id === 'sammlung')
-  if (door && sammlung) sammlung.door = door
+  if (door && sammlung) sammlung.doors = [door]
   return {
     title: i.title ?? DE.untitled(i.reference),
     titleNote: i.title && !i.titleIsGerman ? DE.originalTitle : null,

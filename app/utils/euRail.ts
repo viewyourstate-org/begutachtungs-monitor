@@ -141,12 +141,13 @@ export interface EuRailSection {
   /** The credit line's items under the frame. */
   credits: string[]
   /**
-   * The door once more, at the end of the section where the decision to
-   * act is made (`DoorButton`, „The door stands twice" in
-   * `docs/decisions.md`): set by the page's view on the section that holds
-   * the open window, only while its door card shows; absent otherwise.
+   * The doors once more, at the end of the section where the decision to
+   * act is made (the short door card, „The door stands twice" in
+   * `docs/decisions/ui.md`): one per door card whose windows the section
+   * holds, soonest first, set by the page's view only while the cards
+   * show; absent otherwise.
    */
-  door?: EuDoor | null
+  doors?: EuDoor[]
 }
 
 /** Where a door leads and its label: the door card's button, word for word. */

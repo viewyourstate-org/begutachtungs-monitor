@@ -33,7 +33,7 @@
  * under its heading: the heading says the day, the button the portal.
  * Above the button the Commission's own sentence for the open stage
  * (`euFeedbackQuote.ts`), where one was read. The same door stands once
- * more at the end of the section that holds the window (`EuRailSection.door`).
+ * more at the end of the section that holds the window (`EuRailSection.doors`).
  *
  * All German copy of the page lives here. Pure: no Vue.
  */
@@ -349,13 +349,14 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   })
   // Each door again, at the end of the section that holds its windows: „Konsultation" for a stage before the draft,
   // the Commission's own station otherwise. Windows of one door in two sections: the later section, where the reading
-  // ends. Two doors in one section are one door there: both lead to the same page of the portal.
+  // ends. Two doors in one section stand there both, stacked as at the top: each counts to its own day (04.12.2026,
+  // maintainer; one door until then, both leading to the same page of the portal).
   days.forEach((end, n) => {
     const door = doorOf(actions[n]!)
     if (!door) return
     const ids = new Set(open.filter((p) => p.feedbackEnd === end).map((p): EuRailStationId => (CONSULTATION_STAGES.has(p.stage) && showConsultation ? 'konsultation' : 'vorschlag')))
     const target = [...sections].reverse().find((s) => ids.has(s.id))
-    if (target && !target.door) target.door = door
+    if (target) (target.doors ??= []).push(door)
   })
   return {
     title: i.titleDe ?? i.title ?? DE.untitled(i.id),

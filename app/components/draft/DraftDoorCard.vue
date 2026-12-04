@@ -44,8 +44,9 @@ import { deadlineCardClass, deadlineTone, doorFristDe } from '~/utils/deadlines'
  * and for an afternoon the countdown as a line over them, which read as
  * loose text; in the card's box it reads as the same door. Its heading is
  * a paragraph in the heading's style, not an h2: inside a chapter an h2
- * would break the outline and list the door twice as a chapter. The page
- * sets its margin: 32 px, the block rhythm of a station section
+ * would break the outline and list the door twice as a chapter. Several
+ * short cards in one section stack as the cards at the top do (`stacked`).
+ * The page sets the first one's margin: 32 px, the block rhythm of a station section
  * (`space-y-8`), so it stands off the credit line above, which belongs to
  * the list.
  *
@@ -88,10 +89,12 @@ const doorClass = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-xl border p-4" :class="[doorClass, compact ? '' : stacked ? 'mt-3' : 'mt-6']">
+  <div class="rounded-xl border p-4" :class="[doorClass, stacked ? 'mt-3' : compact ? '' : 'mt-6']">
     <!-- A heading, not a paragraph (18.09.2026): this is the only action
          the page offers, and for heading navigation it did not appear in
-         the outline at all. Countdown, then date (`fristHeading`). -->
+         the outline at all. On the `compact` card a paragraph in the
+         heading's style (see the header). Countdown, then date
+         (`fristHeading`). -->
     <component :is="compact ? 'p' : 'h2'" class="font-sans text-base font-semibold text-ink">
       <template v-if="station">{{ station }} · </template><slot name="heading">{{ fristHeading }}</slot>
     </component>

@@ -8,7 +8,7 @@ import { RIS_ID_RE, RIS_KIND_HINT } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
-import { fristCheckFact, fristFact, fristStateDe } from '~/utils/deadlines'
+import { fristRowFact, fristStateDe } from '~/utils/deadlines'
 import { allRoutesLink, regulationStations, regulationStatusDe } from '~/utils/spine'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { todayIso } from '#shared/utils/format'
@@ -146,7 +146,7 @@ const spineStations = computed(() => withOrigin(stationList.value, originTokens(
 const fristFacts = computed<Fact[]>(() => {
   const d = data.value
   if (!d || !d.deadline) return []
-  return [fristCheckFact(d.startedAt, d.deadline, d.active) ?? fristFact(d.startedAt, d.deadline)]
+  return [fristRowFact(d.startedAt, d.deadline, d.active)]
 })
 
 /* Same contract as on the draft page: only a section this page renders.

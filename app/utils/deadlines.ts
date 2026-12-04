@@ -427,9 +427,30 @@ export function fristCheckFact(
   deadline: string | null | undefined,
   running: boolean,
 ): { key: 'frist-dauer'; title: string } | null {
-  const days = spanInDays(start, deadline)
-  if (days === null || days < 1) return null
+  if (fristSpanDe(start, deadline) === null) return null
   return { key: 'frist-dauer', title: FRIST_CHECK_DE.question[running ? 'running' : 'closed'] }
+}
+
+/**
+ * The Frist's row in the frame of „Die Begutachtung", on both detail
+ * pages: the check with its bar where one can be drawn, else the range.
+ */
+export function fristRowFact(
+  start: string | null | undefined,
+  deadline: string,
+  running: boolean,
+): NonNullable<ReturnType<typeof fristCheckFact>> | ReturnType<typeof fristFact> {
+  return fristCheckFact(start, deadline, running) ?? fristFact(start, deadline)
+}
+
+/**
+ * The median the Frist bar draws as its dashed rule: that of the period the
+ * Frist began in (`FRIST_PRACTICE`), null where that period was not counted.
+ * The bar and the credit line that names the median as ours both ask here,
+ * so the line never claims a rule the bar does not draw.
+ */
+export function fristMedianDays(start: string | null | undefined, kind: FristKind = 'entwurf'): number | null {
+  return fristPeriodFor(start, kind)?.practice.median ?? null
 }
 
 /**
