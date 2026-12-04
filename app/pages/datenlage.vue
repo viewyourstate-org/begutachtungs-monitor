@@ -42,25 +42,32 @@
  * two tables and the object blocks; the sections „Gemessen" and „Was der
  * Textvergleich bräuchte" went, and their anchors land on the overview.
  *
+ * THREE SHEETS, ONE COMPONENT (04.12.2026, `shared/utils/datenlageSheet.ts`):
+ * the two object blocks, „Gesetzgebung der EU" and the Anliegen, became
+ * tables in the matrix's grammar, one per procedure: rows are who publishes,
+ * under level bars, columns the procedure's own steps in its own words.
+ * Their lists „Erfasst", „Quelle" and „Nicht erfasst" went; every line
+ * stands in a cell, a row's summary or the section's sentence. `?quelle=`
+ * and `?schritt=` open one row or step on the whole page, and every id is
+ * unique across the three. The page is as wide as `/wege` and `/zahlen`
+ * (`max-w-4xl`, maintainer, 03.12.2026), so ten step columns keep room for
+ * their heads.
+ *
  * States ride on words and shapes, never on colour: blue is for what a
  * reader can do, yellow is the highlighter, and neither means a state.
  */
 import {
   DATENLAGE_CHECKED_ON,
-  DATENLAGE_EU,
-  DATENLAGE_LEVEL_GROUPS,
-  DATENLAGE_OBJECT_DE,
-  DATENLAGE_OBJECTS,
   DATENLAGE_OVERVIEW_FORMER_IDS,
-  DATENLAGE_PHASES,
-  DATENLAGE_STEPS,
   datenlageCountDateDe,
   datenlageErschlossen,
   datenlageEuNote,
-  datenlageOpenFromQuery,
   datenlageVerschwindet,
   type DatenlageTable,
 } from '#shared/utils/datenlage'
+import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
+import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
+import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -73,10 +80,10 @@ usePageSeo({
 
 const route = useRoute()
 
-/** What stands open in the matrix, from `?quelle=` or `?schritt=` (the source wins); an unknown value opens nothing. */
-const open = computed(() => datenlageOpenFromQuery(route.query))
+/** What stands open on the page, from `?quelle=` or `?schritt=` (the row wins), in any of the three sheets; an unknown value opens nothing. */
+const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_SHEETS))
 
-/** Why the EU is no row, its block's name a link. */
+/** Why the EU is no row, its table's name a link. */
 const euNote = datenlageEuNote()
 
 /** The two tables of the count, in the page's order. */
@@ -84,7 +91,7 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl">
+  <div class="mx-auto w-full max-w-4xl">
     <BackLink :to="DATEN_BACK_DE.to" :label="DATEN_BACK_DE.label" />
     <h1 class="page-title">
       {{ DATEN_TITLE_DE.datenlage }}
@@ -110,15 +117,13 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
     <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
-          :groups="DATENLAGE_LEVEL_GROUPS"
-          :steps="DATENLAGE_STEPS"
-          :phases="DATENLAGE_PHASES"
+          :sheet="DATENLAGE_DRAFT_SHEET"
           :open-source="open.source"
           :open-step="open.step"
         />
       </TableFrame>
       <p class="text-sm text-ink-secondary">
-        {{ euNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU.id}` }" class="link-muted">{{ euNote.name }}</NuxtLink>{{ euNote.after }}
+        {{ euNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU_DE.id}` }" class="link-muted">{{ euNote.name }}</NuxtLink>{{ euNote.after }}
       </p>
       <!-- What a source publishes is the monitor's summary (30.11.2026), so
            the line says whose it is, of which day, and where to report an
@@ -139,49 +144,26 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
       <SectionCredits :sources="[]" :marked="false" own="Zählung" :as-of="datenlageCountDateDe()" />
     </ProseSection>
 
-    <!-- The objects that are no drafts — the EU's lawmaking (16.11.2026)
-         and the Anliegen an das Parlament (15.11.2026): no cells, but what
-         is covered, from which source, and each gap with its reason, in the
-         sources' grammar. Their figures stand here and not in the matrix,
-         whose figures are keyed by the draft's steps, which these objects
-         do not walk; the EU's second came from the list „Gemessen" when
-         that went (03.12.2026). -->
-    <ProseSection v-for="object in DATENLAGE_OBJECTS" :id="object.id" :key="object.id" :heading="object.name" :former-id="object.formerId">
-      <p>{{ object.summary }}</p>
-      <dl class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
-        <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-          <dt class="text-ink-secondary">{{ DATENLAGE_OBJECT_DE.covered }}</dt>
-          <dd class="mt-0.5 sm:mt-0">
-            <span v-for="line in object.covered" :key="line" class="block text-ink">{{ line }}</span>
-          </dd>
-        </div>
-        <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-          <dt class="text-ink-secondary">{{ DATENLAGE_OBJECT_DE.sources }}</dt>
-          <dd class="mt-0.5 sm:mt-0">
-            <span v-for="line in object.sources" :key="line" class="block text-ink">{{ line }}</span>
-          </dd>
-        </div>
-        <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-          <dt class="text-ink-secondary">{{ DATENLAGE_OBJECT_DE.notCovered }}</dt>
-          <dd class="mt-0.5 sm:mt-0">
-            <ul class="list-none space-y-2 pl-0">
-              <li v-for="gap in object.notCovered" :key="gap.what">
-                <span class="block text-ink">{{ gap.what }}</span>
-                <span class="block text-ink-secondary">{{ gap.why }}</span>
-              </li>
-            </ul>
-          </dd>
-        </div>
-      </dl>
-      <ul class="mt-4 list-none space-y-3 pl-0 text-sm">
-        <li v-for="figure in object.figures" :key="figure.text">
-          <span class="font-medium text-ink">{{ DATENLAGE_OBJECT_DE.counted }}</span>
-          <span class="block text-ink-secondary">{{ figure.text }}</span>
-          <span class="block text-ink-secondary">{{ figure.population }}, {{ figure.date }}</span>
-        </li>
-      </ul>
-      <p class="mt-4 text-sm">
-        <NuxtLink :to="object.link.href" class="link-inline">{{ object.link.label }}</NuxtLink>
+    <!-- The two procedures that are no drafts (04.12.2026), each a sheet
+         of its own in the matrix's grammar: the EU's lawmaking (a block
+         since 16.11.2026, at `#eu` before that) and the Anliegen (a block
+         „Anliegen an das Parlament" since 15.11.2026). One sentence above
+         each; under the Anliegen what its Länder rows are and of which
+         day. -->
+    <ProseSection :id="DATENLAGE_EU_DE.id" :heading="DATENLAGE_EU_DE.heading" :former-id="DATENLAGE_EU_DE.formerId">
+      <p>{{ DATENLAGE_EU_DE.intro }}</p>
+      <TableFrame class="mt-4">
+        <DatenlageMatrix :sheet="DATENLAGE_EU_SHEET" :open-source="open.source" :open-step="open.step" />
+      </TableFrame>
+    </ProseSection>
+
+    <ProseSection :id="DATENLAGE_ANLIEGEN_DE.id" :heading="DATENLAGE_ANLIEGEN_DE.heading">
+      <p>{{ DATENLAGE_ANLIEGEN_DE.intro }}</p>
+      <TableFrame class="mt-4">
+        <DatenlageMatrix :sheet="DATENLAGE_ANLIEGEN_SHEET" :open-source="open.source" :open-step="open.step" />
+      </TableFrame>
+      <p class="text-sm text-ink-secondary">
+        {{ DATENLAGE_ANLIEGEN_DE.note }}
       </p>
     </ProseSection>
   </div>

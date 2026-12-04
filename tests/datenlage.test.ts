@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DATENLAGE_ANLIEGEN,
-  DATENLAGE_EU,
-  DATENLAGE_OBJECTS,
   DATENLAGE_BEDARF_DE,
   DATENLAGE_BEDARF_ID,
   DATENLAGE_FIGURES,
@@ -36,6 +33,9 @@ import {
   parseDatenlageStep,
   type DatenlageState,
 } from '../shared/utils/datenlage'
+import { DATENLAGE_EU_DE, DATENLAGE_EU_FIGURES } from '../shared/utils/datenlageEu'
+import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
+import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
 import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
@@ -77,9 +77,10 @@ describe('datenlage', () => {
    * label and a colon. Two texts stood in a cell until then, and printed
    * together they said one thing twice („selten beigelegt – selten
    * beigelegt; …") or the label again („liest der Monitor noch nicht:
-   * nicht gelesen – …").
+   * nicht gelesen – …"). The guard holds every sheet of the page: the
+   * drafts' matrix, „Gesetzgebung der EU" and „Anliegen" (04.12.2026).
    */
-  describe('one text per cell', () => {
+  describe('one text per cell, on every sheet', () => {
     /** The words of each state's label a text must not say again. */
     const LABEL_WORDS: Record<DatenlageState, readonly string[]> = {
       published: ['veröffentlicht'],
@@ -88,12 +89,20 @@ describe('datenlage', () => {
       notPublished: ['nicht veröffentlicht'],
       partlyRead: ['liest der Monitor teilweise', 'teilweise'],
       notRead: ['liest der Monitor noch nicht', 'nicht gelesen'],
+      outOfScope: ['nicht im Monitor'],
       notSurveyed: ['nicht erhoben'],
     }
-    const cells = DATENLAGE_SOURCES.flatMap((source) => DATENLAGE_STEP_KEYS.map((step) => ({ at: `${source.key}/${step}`, cell: source.cells[step] })))
+    const draftCells = DATENLAGE_SOURCES.flatMap((source) => DATENLAGE_STEP_KEYS.map((step) => ({ at: `${source.key}/${step}`, cell: source.cells[step] })))
+    const cells = DATENLAGE_SHEETS.flatMap((sheet) => datenlageSheetRows(sheet).flatMap((row) => sheet.steps.map((step) => ({ at: `${sheet.id}/${row.key}/${step.key}`, cell: row.cells[step.key]! }))))
 
-    it('gives every gap a text: a gap says why', () => {
-      for (const { at, cell } of cells) if (cell.state !== 'published') expect(cell.text, at).toBeTruthy()
+    it('reaches every cell of the three sheets, the drafts\' among them', () => {
+      expect(cells).toHaveLength(10 * 10 + 8 + 15 * 7)
+      for (const { at, cell } of cells) expect(DATENLAGE_STATE_ORDER, at).toContain(cell.state)
+    })
+
+    it('gives every gap a text: a gap says why; „nicht erhoben" may stand alone on the new sheets, never on the drafts\'', () => {
+      for (const { at, cell } of draftCells) if (cell.state !== 'published') expect(cell.text, at).toBeTruthy()
+      for (const { at, cell } of cells) if (cell.state !== 'published' && cell.state !== 'notSurveyed') expect(cell.text, at).toBeTruthy()
     })
 
     it('never repeats the state\'s label', () => {
@@ -133,53 +142,18 @@ describe('datenlage', () => {
     expect(new Set(anchors).size).toBe(anchors.length)
   })
 
-  it('gives the Anliegen an das Parlament a block of their own, its anchor unique, every gap with its reason', () => {
-    const anchors = [...DATENLAGE_STEPS.map((s) => s.id), ...DATENLAGE_SOURCES.map((s) => s.id), ...DATENLAGE_PHASES.map((p) => p.id)]
-    expect(anchors).not.toContain(DATENLAGE_ANLIEGEN.id)
-    expect(DATENLAGE_ANLIEGEN.link.href).toBe('/anliegen')
-    expect(DATENLAGE_ANLIEGEN.covered.length).toBeGreaterThan(0)
-    expect(DATENLAGE_ANLIEGEN.sources.join(' ')).toMatch(/Liste 101/)
-    expect(DATENLAGE_ANLIEGEN.sources.join(' ')).toMatch(/Liste 143/)
-    for (const gap of DATENLAGE_ANLIEGEN.notCovered) {
-      expect(gap.what.length).toBeGreaterThan(0)
-      expect(gap.why.length, gap.what).toBeGreaterThan(0)
-    }
-    for (const f of DATENLAGE_ANLIEGEN.figures) {
-      expect(f.population.length).toBeGreaterThan(0)
-      expect(f.date).toMatch(/^\d{2}\.\d{2}\.\d{4}$/)
-    }
-  })
-
-  it('gives the EU\'s lawmaking a block of its own, its anchors unique, and no cells (03.12.2026)', () => {
-    expect(DATENLAGE_OBJECTS).toEqual([DATENLAGE_EU, DATENLAGE_ANLIEGEN])
-    const anchors = [
-      ...DATENLAGE_STEPS.map((s) => s.id), ...DATENLAGE_STEPS.map((s) => `${s.id}-angaben`),
-      ...DATENLAGE_SOURCES.map((s) => s.id), ...DATENLAGE_SOURCES.map((s) => `${s.id}-angaben`),
-      ...DATENLAGE_PHASES.map((p) => p.id),
-      ...DATENLAGE_OBJECTS.flatMap((o) => [o.id, ...(o.formerId ? [o.formerId] : [])]),
-      'angaben', 'schritte', 'uebersicht', ...DATENLAGE_OVERVIEW_FORMER_IDS,
-    ]
-    expect(new Set(anchors).size).toBe(anchors.length)
-    for (const object of DATENLAGE_OBJECTS) {
-      expect(object.covered.length).toBeGreaterThan(0)
-      expect(object.sources.length).toBeGreaterThan(0)
-      for (const gap of object.notCovered) expect(gap.why.length, gap.what).toBeGreaterThan(0)
-      for (const f of object.figures) expect(f.date).toMatch(/^\d{2}\.\d{2}\.\d{4}$/)
-    }
-    // The EU's block stood at `#eu` until 03.12.2026: an old link lands on this one.
-    expect(DATENLAGE_EU.formerId).toBe('eu')
-    // No state of its own is left for it, and no source is the EU.
+  it('keeps the anchors of the two blocks that became tables (04.12.2026): `#eu-gesetzgebung`, its old `#eu`, `#anliegen`', () => {
+    expect(DATENLAGE_EU_DE.id).toBe('eu-gesetzgebung')
+    expect(DATENLAGE_EU_DE.formerId).toBe('eu')
+    expect(DATENLAGE_SHEETS.map((s) => s.id)).toEqual(['uebersicht', 'eu-gesetzgebung', 'anliegen'])
+    // No state of its own is left for the EU, and no source of the drafts is the EU.
     expect(Object.keys(DATENLAGE_STATE_META)).not.toContain('ownObject')
-    expect(DATENLAGE_STATE_ORDER as readonly string[]).not.toContain('ownObject')
     expect(DATENLAGE_SOURCES.map((s) => s.key as string)).not.toContain('eu')
-    // Its two facts are the block's: the act it carries out, and the deadline EUR-Lex leaves open.
-    expect(DATENLAGE_EU.covered.join(' ')).toMatch(/Rechtsakte, die ein Entwurf umsetzt/)
-    expect(DATENLAGE_EU.notCovered.some((g) => /Umsetzungsfrist/.test(g.what) && /welches die allgemeine Frist ist/.test(g.why))).toBe(true)
   })
 
-  it('names the Länder\'s figure by their level, and keeps the EU\'s in its block (03.12.2026)', () => {
+  it('names the Länder\'s figure by their level, and keeps the EU\'s at the cells of its table (04.12.2026)', () => {
     expect(DATENLAGE_FIGURES.map((f) => f.source as string)).not.toContain('eu')
-    expect(DATENLAGE_EU.figures.map((f) => f.text)).toContain('Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.')
+    expect(DATENLAGE_EU_FIGURES.map((f) => f.text)).toContain('Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.')
     expect(datenlageFigureSourceName('laender')).toBe('Länder')
     expect(datenlageFigureSourceName('bund')).toBe('Bund')
     expect(datenlageFigureSourceName('t')).toBe('Tirol')
@@ -292,14 +266,27 @@ describe('the matrix of the overview (03.12.2026)', () => {
     for (const step of DATENLAGE_STEPS) expect(step.question.length, step.key).toBeGreaterThan(0)
   })
 
-  it('lists six unique marks in the legend, covering every mark a cell draws', () => {
+  it('lists seven unique marks, covering every mark a cell draws; the drafts\' cells draw six, never „nicht im Monitor" (04.12.2026)', () => {
     const keys = DATENLAGE_MARKS.map((m) => m.key)
-    expect(keys).toHaveLength(6)
-    expect(new Set(keys).size).toBe(6)
-    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(6)
+    expect(keys).toHaveLength(7)
+    expect(new Set(keys).size).toBe(7)
+    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(7)
     for (const mark of Object.values(DATENLAGE_MARK_OF)) expect(keys).toContain(mark)
     const drawn = DATENLAGE_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
     for (const mark of drawn) expect(keys).toContain(mark)
+    expect(new Set(drawn).size).toBe(6)
+    expect(drawn).not.toContain('outOfScope')
+  })
+
+  it('calls the seventh state by the gap kind\'s lead word, lower case, and makes it the monitor\'s, under „Was der Monitor liest" (04.12.2026)', () => {
+    const lead = GAP_LEAD_DE.outOfScope
+    expect(DATENLAGE_STATE_META.outOfScope.label).toBe(`${lead.charAt(0).toLowerCase()}${lead.slice(1)}`)
+    expect(DATENLAGE_STATE_META.outOfScope.label).toBe('nicht im Monitor')
+    expect(DATENLAGE_STATE_META.outOfScope.owner).toBe('monitor')
+    expect(DATENLAGE_MARKS.find((m) => m.key === 'outOfScope')!.label).toBe('nicht im Monitor')
+    expect(DATENLAGE_STATE_GROUPS.find((g) => g.heading === 'Was der Monitor liest')!.states).toEqual(['partlyRead', 'notRead', 'outOfScope'])
+    expect(DATENLAGE_STATE_META.outOfScope.meaning.split('. ')).toHaveLength(2)
+    expect(Object.keys(DATENLAGE_STATE_META)).not.toContain('notApplicable')
   })
 
   it('joins an entry\'s words by one rule: the cell\'s text after a colon, or nothing', () => {
@@ -350,7 +337,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
   it('links the EU block by its name without retyping the sentence', () => {
     const note = datenlageEuNote()
     expect(`${note.before}${note.name}${note.after}`).toBe('Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „Gesetzgebung der EU“.')
-    expect(note.name).toBe(DATENLAGE_EU.name)
+    expect(note.name).toBe(DATENLAGE_EU_DE.heading)
     expect(note.after).toBe('“.')
   })
 })
@@ -387,9 +374,12 @@ describe('every figure where its mark is (03.12.2026)', () => {
     expect(new Set(reached)).toEqual(new Set(DATENLAGE_FIGURES))
     for (const f of DATENLAGE_FIGURES) expect(datenlageFiguresAt(f.source, f.step), `${f.source}/${f.step}`).toContain(f)
     expect(reached.filter((f) => f.source === 'laender').map((f) => f.step)).toEqual(['eu'])
-    // The ninth, the EU's, in its block beside the one it had.
-    expect(DATENLAGE_EU.figures).toHaveLength(2)
-    expect(DATENLAGE_EU.figures[1]).toEqual({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
+    // The ninth, the EU's, at its cell of the EU's table beside the one it had.
+    expect(DATENLAGE_EU_FIGURES.map((f) => f.step)).toEqual(['vorhaben', 'umsetzungsfrist'])
+    expect(DATENLAGE_EU_FIGURES[1]).toMatchObject({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
+    // The drafts' sheet carries the same eight, the Länder's on a line of its own and in no Land's row.
+    expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(8)
+    expect(DATENLAGE_DRAFT_SHEET.figures.filter((f) => f.joint !== null)).toEqual([expect.objectContaining({ step: 'eu', joint: 'Länder', rows: [] })])
   })
 
   it('shows the Bund\'s three figures in its opened row, one per step', () => {

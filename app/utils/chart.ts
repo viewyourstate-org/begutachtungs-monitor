@@ -25,6 +25,14 @@
  * rhythm at standard density; at 2 px it repeated every 5.66 px and the
  * stripes came out unevenly spaced.
  *
+ * `struck` (04.12.2026, the state „nicht im Monitor" of `/datenlage`) is
+ * the `hollow` outline with ONE diagonal stroke, 2 px across, from the
+ * lower left corner to the upper right (against the hatch's slant), in the
+ * outline's ink: something the monitor leaves out by design, struck
+ * through. One stroke on an empty ground, so it reads apart from `hatch`
+ * (many strokes, a filled look) and from the plain outlines, at the
+ * legend's 24 × 12 and the narrowed cell's 20 × 12.
+ *
  * The fills keep 3:1 against the page and the grey frame (WCAG 1.4.11):
  * ink 16.99 (15.68 on the frame), `ink-secondary` 8.18 (7.55), `#88877f`
  * 3.28 (3.02; 3.61 on white), computed; the outlines are 2 px of
@@ -35,7 +43,7 @@
 import { FULL_FRIST_DAYS } from '~/utils/deadlines'
 import type { TermKey } from '~/utils/terms'
 
-export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'dotted' | 'dashed'
+export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'dotted' | 'dashed' | 'struck'
 
 /** The tones as classes, for a segment, a column and a legend's swatch alike. */
 export const STACK_TONE: Record<StackTone, string> = {
@@ -46,6 +54,7 @@ export const STACK_TONE: Record<StackTone, string> = {
   hollow: 'border-2 border-ink-secondary',
   dotted: 'border-2 border-dotted border-ink-secondary',
   dashed: 'border-2 border-dashed border-ink-secondary',
+  struck: 'border-2 border-ink-secondary bg-[linear-gradient(to_bottom_right,transparent_calc(50%_-_1px),var(--color-ink-secondary)_calc(50%_-_1px)_calc(50%_+_1px),transparent_calc(50%_+_1px))]',
 }
 
 /** One part of a stacked bar. */

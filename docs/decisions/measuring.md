@@ -235,7 +235,8 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
 - **`/datenlage` says „Gezählt", `/genauigkeit` says „Gemessen"**
   (03.12.2026). The first page counts what is there, the second measures
   how often the monitor is right, and each keeps its word: over a figure at
-  a cell, over the figures of the EU's and the Anliegen's blocks and as the
+  a cell (on every sheet, the EU's and the Anliegen's tables too, since
+  04.12.2026; over the figures of their blocks before) and as the
   last column of „Was der Monitor selbst erschließt" (how often a link was
   found is a count, and the credit line under that table says „Zählung").
   All three said „Gemessen" until then. „Gezählt" is the word `/zahlen`

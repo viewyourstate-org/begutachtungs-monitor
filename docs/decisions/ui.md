@@ -329,7 +329,8 @@ the reasoning in full stands in that component's header comment.
   stands in a second fold under the legend („Was die Schritte heißen"),
   whose lines are also a phone's way to a step: the narrow strip shows the
   three phases over their clusters of marks and no step links, because ten
-  targets of about 30 px would break the target size. Until then the page held
+  targets of about 30 px would break the target size (the step names stand
+  there as upright labels since 04.12.2026, below). Until then the page held
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which
@@ -342,8 +343,7 @@ the reasoning in full stands in that component's header comment.
   value, and the one mark here that cannot be taken for „veröffentlicht" or
   for „teilweise". The EU is no row: its lawmaking is another procedure and
   gets a matrix of its own („The five stations stay five",
-  `docs/decisions/routes.md`); until that is built, its own block says what
-  is read. On a narrow sheet the same table is a block per source, its
+  `docs/decisions/routes.md`), built 04.12.2026 (below). On a narrow sheet the same table is a block per source, its
   swatches in a strip under the phases' names, which stick to the window.
   What each state means is a
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
@@ -382,6 +382,54 @@ the reasoning in full stands in that component's header comment.
   busiest mark of the sheet). The hatch rejected for the stacked bar on
   29.11.2026 stood beside four greys; here it is the one texture among flat
   fills.
+- **One sheet per procedure on `/datenlage`, drawn by one component**
+  (maintainer, 03.12.2026; built 04.12.2026, `shared/utils/datenlageSheet.ts`,
+  `datenlageEu.ts`, `datenlageAnliegen.ts`). The blocks „Gesetzgebung der
+  EU" and „Anliegen an das Parlament" listed „Erfasst", „Quelle" and „Nicht
+  erfasst" in prose; they are tables in the matrix's grammar now. Rows are
+  who publishes, under level bars; columns are the procedure's own steps
+  in its own words, under its phases: the EU's lawmaking one row
+  („Kommission und EUR-Lex", as the Bund's is „Parlament und RIS") over
+  eight steps ending in „Gemeldet", never „Umsetzung" (a notified measure is
+  the member state's claim, `eu.md`); the Anliegen fifteen rows under „EU",
+  „Bund" and „Länder" over seven steps, „Eingebracht von" and
+  „Unterstützungen" the item page's own words. The section's heading is
+  „Anliegen", the header's label: „Anliegen an das Parlament" is false for
+  a table with EU and Länder rows. The European Citizens' Initiative moved
+  from the EU's section to the Anliegen. A Land's row of the Anliegen is the
+  petition to its Landtag, from one reading of the Länder's sources
+  (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
+  reads no Land's petitions, and the paragraph under the table says both.
+  Every line of the old blocks stands in a cell, a row's summary or the
+  section's one sentence; no text states a licence. The bar „EU" is no level
+  of `LEVELS` (`EU_BAR_LABEL_DE`): `/wege` draws a group per level and would
+  gain an empty one. One component draws the three sheets from data, and
+  every row and step id is unique on the page, so `?quelle=` and
+  `?schritt=` open one thing; the new sheets prefix theirs. Over each sheet
+  the legend lists only the marks it draws, and „Was die Angaben heißen"
+  only the states it uses. A seventh state, „nicht im Monitor"
+  (`outOfScope`), is the gap kind of that name (`shared/utils/gaps.ts`), its
+  label the lead word: what the monitor leaves out for every case of its
+  kind, and the cell says why (a private person, a source that turns
+  programs away, a subject that is no lawmaking). It stands under „Was der
+  Monitor liest", and its mark (`struck`) is the hollow outline with one
+  diagonal stroke, against the hatch's slant: one stroke on an empty
+  ground reads apart from the hatch's many at 24 × 12 and 20 × 12. No
+  „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
+  stand without a text where nobody has read anything to say; on the
+  drafts' sheet every gap keeps its text. The page is as wide as `/wege`
+  and `/zahlen` (`max-w-4xl`), and the table layout starts at a sheet of
+  44rem (40rem until then: at 650 px the drafts' heads overran their
+  48.6 px columns); the sources' column is 10.75rem, so „Parlament und RIS"
+  stands on one line. Below 44rem the step names stand upright over their
+  swatches in the strip that sticks, read from the bottom up, breaking at
+  their soft hyphens into at most two lines (the strip grows by 82 px).
+  They are labels, not links: a column of 27 to 49 px would break the
+  44 px for touch, and the phone's way to a step stays the fold „Was die
+  Schritte heißen". Screen readers do not hear them; every cell's hidden
+  text names its step already. A phase of one column (the Anliegen's „Nach
+  der Erledigung") breaks at a soft hyphen and may reach into the gap to
+  its left, no further.
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer, 29.11.2026: „our rules should be
   defined by the components itself"). The shades, the row and column

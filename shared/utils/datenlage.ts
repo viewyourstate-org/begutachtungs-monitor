@@ -17,8 +17,11 @@
  * (`?schritt=`), so a Land sent `/datenlage?quelle=tirol#tirol` reads its
  * own. The blocks „Nach Quelle" that said it a second time went with it.
  * The EU's cells went too (03.12.2026): eight of ten said „eigenes
- * Verfahren" or „nicht erhoben", and its own block (`DATENLAGE_EU`) says
- * what is read; another procedure gets a matrix of its own.
+ * Verfahren" or „nicht erhoben", and its own table says
+ * what is read; another procedure gets a sheet of its own: since
+ * 04.12.2026 „Gesetzgebung der EU" (`datenlageEu.ts`) and „Anliegen"
+ * (`datenlageAnliegen.ts`), drawn by the one component from
+ * `datenlageSheet.ts`.
  *
  * Each cell is a state and one text (03.12.2026): the words a reader reads
  * after the state's label and a colon. Until then a cell carried two, a few
@@ -67,26 +70,31 @@ import type { DatenlageGroupCount, DatenlageLandCount, DatenlageRecord, LandCode
 import countData from '../data/datenlage.json'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
-import { ANLIEGEN_SECTION_DE } from './anliegen'
-import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } from './euPortal'
-import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE, EU_UMSETZUNG_YEARS, euPath } from './eu'
 import { formatDateDe, formatNumberDe } from './format'
+import { GAP_LEAD_DE } from './gaps'
 import { romanToInt } from './gp'
 import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
- * The state of one cell. Four say what the SOURCE does, two what the
+ * The state of one cell. Four say what the SOURCE does, three what the
  * MONITOR does — the distinction the page exists for — and one says that
  * nobody has looked (`notSurveyed`). No „not applicable": every step exists
  * at every source read so far, and a state no cell uses would only stand in
  * the legend. The three states of the law step went with it to
  * `/rechtslage` (29.11.2026).
  *
+ * `outOfScope` („nicht im Monitor", 04.12.2026, with the tables „Anliegen"
+ * and „Gesetzgebung der EU") is the gap kind of the same name
+ * (`shared/utils/gaps.ts`): what the monitor does not take up, for every
+ * case of its kind, by design. Its label is that gap's lead word, so the
+ * page and every gap sentence say one word for one thing. No cell of the
+ * drafts' matrix has it.
+ *
  * `ownObject` („eigenes Verfahren", 16.11.2026 to 03.12.2026) was the
  * EU's, for the steps its lawmaking does not walk. It went with the EU's
- * cells: what the monitor reads of the EU stands in its own block
- * (`DATENLAGE_EU`).
+ * cells: what the monitor reads of the EU stands in its own table
+ * (`datenlageEu.ts`).
  */
 export type DatenlageState =
   | 'published'
@@ -95,6 +103,7 @@ export type DatenlageState =
   | 'notPublished'
   | 'partlyRead'
   | 'notRead'
+  | 'outOfScope'
   | 'notSurveyed'
 
 /** Whose gap a state is: the source's, the monitor's, or nobody's. */
@@ -116,11 +125,12 @@ export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
   'notPublished',
   'partlyRead',
   'notRead',
+  'outOfScope',
   'notSurveyed',
 ]
 
-/** The name of the EU's own block (`DATENLAGE_EU`), which the sentence under the matrix points to. */
-const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
+/** The name of the EU's own table (`datenlageEu.ts`), which the sentence under the drafts' matrix points to. */
+export const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
 
 export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = {
   published: {
@@ -153,6 +163,12 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
     meaning: 'Die Quelle veröffentlicht es; der Monitor liest es noch nicht.',
     owner: 'monitor',
   },
+  outOfScope: {
+    // The gap kind's lead word, lower case (`GAP_LEAD_DE.outOfScope`).
+    label: `${GAP_LEAD_DE.outOfScope.charAt(0).toLowerCase()}${GAP_LEAD_DE.outOfScope.slice(1)}`,
+    meaning: 'Der Monitor nimmt es nicht auf, für jeden Fall dieser Art. Warum, steht dabei: der Schutz von Personen, eine Quelle, die Programme abweist, oder ein Gegenstand, der keine Gesetzgebung ist.',
+    owner: 'monitor',
+  },
   notSurveyed: {
     label: 'nicht erhoben',
     meaning: 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.',
@@ -160,7 +176,6 @@ export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = 
   },
 }
 
-/** A step: the Länder table's rows plus two the Länder table does not have. */
 /**
  * The day the cells were held against the sources: the Länder's states
  * against their own pages and the monitor's lists
@@ -713,7 +728,7 @@ export function deadlineDroppedDe(land: LandCode, kinds: readonly ('gesetz' | 'v
  * heads. The last column of the first says „Gezählt" („Gemessen" until
  * 03.12.2026): how often a link was found is a count, as the credit line
  * under the table says („Zählung"), and the page has one word for its
- * figures (`DATENLAGE_OBJECT_DE.counted`).
+ * figures (`DATENLAGE_FIGURE_DE.counted`).
  */
 export const DATENLAGE_ERSCHLOSSEN_DE = {
   id: 'erschlossen',
@@ -796,7 +811,7 @@ export function datenlageCountDateDe(r: DatenlageRecord = DATENLAGE_COUNT): stri
 /* ------------------------------------------------------------------ */
 
 export interface DatenlageFigure {
-  /** A source of the matrix, or the Länder together. The EU's figure is its block's since 03.12.2026 (`DATENLAGE_EU`). */
+  /** A source of the matrix, or the Länder together. The EU's figures are its table's (`datenlageEu.ts`). */
   source: DatenlageSourceKey | 'laender'
   step: DatenlageStep
   text: string
@@ -884,7 +899,8 @@ export function gesetzTguFigure(land: LandCode, r: DatenlageRecord = DATENLAGE_C
  * Länder's together as a line of their own after the step's groups
  * (`datenlageFiguresAt`). Until then they stood in a list „Gemessen" at the
  * page's end, far from the cells they explain; the EU's went to its own
- * block, which its lawmaking walks instead of these steps.
+ * block, which its lawmaking walks instead of these steps, and stand at the
+ * cells of its table since (`datenlageEu.ts`).
  *
  * What the monitor makes of a source — how often its own comparisons are
  * right — stands on `/genauigkeit` since 19.11.2026, from a measurement
@@ -967,200 +983,18 @@ export function datenlageFiguresAt(source: DatenlageFigure['source'], step: Date
   return DATENLAGE_FIGURES.filter((f) => f.source === source && f.step === step)
 }
 
-/* ------------------------------------------------------------------ */
-/* Anliegen an das Parlament                                           */
-/* ------------------------------------------------------------------ */
-
 /**
- * An object of its own beside the drafts (15.11.2026): Petitionen,
- * Bürgerinitiativen and Volksbegehren walk none of the steps above, so they
- * get no cells but a block — what is covered, from which source, and what
- * is not, each with its reason (`docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
+ * The word over a counted figure, wherever the page shows one: under a
+ * cell's words in an opened row or step (`DatenlageFigureNote`) and as the
+ * last column of „Was der Monitor selbst erschließt". „Gemessen" until
+ * 03.12.2026: this page counts what is there; `/genauigkeit` measures how
+ * often the monitor is right and keeps „Gemessen". „Gezählt" is the word
+ * `/zahlen` gives its counts. It stood among the row labels of the object
+ * blocks (`DATENLAGE_OBJECT_DE`) until they became tables (04.12.2026).
  */
-export interface DatenlageObject {
-  /** The block's anchor: `/datenlage#anliegen`. */
-  id: string
-  /** An anchor the block answers to as well, for an old link (`ProseSection` `formerId`). */
-  formerId?: string
-  name: string
-  summary: string
-  /** The object's own pages. */
-  link: { label: string; href: string }
-  covered: readonly string[]
-  sources: readonly string[]
-  notCovered: readonly { what: string; why: string }[]
-  /** Measured, each with what was counted and when — a description, never a score. */
-  figures: readonly { text: string; population: string; date: string }[]
-}
-
-/**
- * The row labels of an object's block. `counted` is also the word over a
- * figure at a cell of the matrix (`DatenlageFigureNote`) and the last
- * column of „Was der Monitor selbst erschließt": „Gezählt", „Gemessen"
- * until 03.12.2026. This page counts what is there; `/genauigkeit` measures
- * how often the monitor is right and keeps „Gemessen". „Gezählt" is the
- * word `/zahlen` gives its counts.
- */
-export const DATENLAGE_OBJECT_DE = {
-  covered: 'Erfasst',
-  sources: 'Quelle',
-  notCovered: 'Nicht erfasst',
+export const DATENLAGE_FIGURE_DE = {
   counted: 'Gezählt',
 } as const
-
-export const DATENLAGE_ANLIEGEN: DatenlageObject = {
-  id: 'anliegen',
-  name: ANLIEGEN_SECTION_DE,
-  summary: 'Petitionen, Bürgerinitiativen und Volksbegehren sind keine Entwürfe und gehen keinen der Schritte oben. Der Monitor folgt ihnen auf eigenen Seiten, solange der Nationalrat oder der Bundesrat sie behandelt.',
-  // The section's path, as `ANLIEGEN_PATH` in `shared/utils/anliegen.ts`.
-  link: { label: `Alle ${ANLIEGEN_SECTION_DE}`, href: '/anliegen' },
-  covered: [
-    'Petitionen und Bürgerinitiativen an den Nationalrat',
-    // The first period: `VOLKSBEGEHREN_FIRST_GP` (`anliegenIsFollowed`); before it the
-    // record carries no course (step 0, all 85 Volksbegehren).
-    'Volksbegehren ab der XXII. Gesetzgebungsperiode, für ihre Zeit im Nationalrat',
-    // Since 15.11.2026: a fourth kind with a rail of its own (`PET-BR`, filed under „BR").
-    'Petitionen an den Bundesrat',
-  ],
-  sources: [
-    'Die Liste der Gegenstände des Parlaments (Liste 101) und der Verlauf jedes Gegenstands',
-    'Die Liste der Beteiligungen des Parlaments (Liste 143): die Zahl der Unterstützungen und der Stellungnahmen',
-  ],
-  notCovered: [
-    {
-      what: 'Unterstützung und Eintragung eines Volksbegehrens, bevor es im Nationalrat einlangt',
-      why: 'Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.',
-    },
-    {
-      what: 'Wer eine Bürgerinitiative eingebracht hat',
-      why: 'Die Erstunterzeichnerin oder der Erstunterzeichner ist eine Privatperson und wird nie genannt.',
-    },
-    {
-      what: 'Von wem der Ausschuss Stellungnahmen angefordert hat',
-      why: 'Das Parlament führt das als freien Text, der auch einzelne Personen nennt; der Monitor zeigt nur die Zahl.',
-    },
-    {
-      what: 'Was die Verwaltung mit einer Petition an den Bundesrat getan hat, die ihr übermittelt wurde',
-      why: 'Der Verlauf des Parlaments endet mit der Übermittlung.',
-    },
-    {
-      what: 'Was aus einem Anliegen nach dem Nationalrat wurde',
-      why: 'Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
-    },
-  ],
-  figures: [
-    {
-      // Step 0 of the plan (`pnpm corpus:anliegen`), 15.11.2026.
-      text: 'Der Ausschuss für Petitionen und Bürgerinitiativen hat 354 durch Kenntnisnahme erledigt und 122 an einen Fachausschuss weitergeleitet.',
-      population: '616 Petitionen und Bürgerinitiativen der XXV. bis XXVIII. GP',
-      date: '15.11.2026',
-    },
-    {
-      // `pnpm corpus:anliegen` and the reader over the 42 cached records: 0 stages unread.
-      text: 'Jeden Eintrag im Verlauf der Petitionen an den Bundesrat ordnet der Monitor einem bekannten Schritt zu.',
-      population: '42 Petitionen an den Bundesrat, die letzte vom April 2024',
-      date: '15.11.2026',
-    },
-  ],
-}
-
-/**
- * The EU's lawmaking (16.11.2026): an object of its own, as the Anliegen.
- * A proposal, an act and a Citizens' Initiative walk their own rails
- * (`/eu-recht/wege`), so what the monitor reads of them stands here and
- * not in a draft's cells. Every line names something a page shows or a
- * reader's header says it does not read:
- * `server/utils/eu/haveYourSay.ts` and `portalFeedback.ts` (the portal),
- * `cellarDossier.ts`, `cellarVorschlag.ts` and `cellarUmsetzung.ts`
- * (EUR-Lex), `eciRegister.ts` (the register), and
- * `docs/research/umsetzungsplan-eu-zyklus.md` („Not in this plan").
- * Who is named among those who gave feedback is `/datenschutz#names`'s
- * to say, not this page's.
- */
-export const DATENLAGE_EU: DatenlageObject = {
-  id: 'eu-gesetzgebung',
-  // The EU's block „Nach Quelle" stood at `#eu` until 03.12.2026; what it said is this block's now.
-  formerId: 'eu',
-  name: EU_OBJECT_NAME_DE,
-  summary: 'Ein Vorhaben der Kommission, ein Rechtsakt der EU und eine Europäische Bürgerinitiative sind keine Entwürfe und gehen keinen der Schritte oben. Der Monitor folgt ihnen auf eigenen Seiten.',
-  link: { label: EU_PAGE_TITLE_DE, href: euPath() },
-  covered: [
-    'Vorhaben, zu denen die Kommission gerade Rückmeldungen entgegennimmt, mit Beginn und Ende jeder Frist',
-    'Wer zu einer Frist Rückmeldung gegeben hat',
-    'Vorschläge der Kommission mit ihrem Verfahren zwischen Parlament und Rat',
-    'Rechtsakte, die ein Entwurf umsetzt, mit ihrem Verfahren bis zum Amtsblatt',
-    // `EU_UMSETZUNG_YEARS`; the count of notified measures, never the measures' verdict.
-    `Richtlinien, deren Umsetzungsfrist in den ${EU_UMSETZUNG_YEARS} Jahren vor oder nach heute liegt, und wie viele Maßnahmen ${EU_MEMBER_STATE_NAME_DE} der Kommission dazu gemeldet hat`,
-    `Europäische Bürgerinitiativen von der Registrierung bis zur Antwort der Kommission, mit den Unterstützungen insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}`,
-  ],
-  sources: [
-    'Das Portal „Ihre Meinung zählt“ der Europäischen Kommission: Vorhaben, Fristen und Rückmeldungen',
-    'EUR-Lex: Rechtsakte, Vorschläge, ihr Verfahren und die gemeldeten Maßnahmen',
-    'Das Register der Europäischen Bürgerinitiative',
-  ],
-  notCovered: [
-    {
-      // `euInitiative.ts`, `notFollowedRail`: the rail continues only where a publication carries a COM number (`euProposalPathOfReference`).
-      what: 'Was nach der Kommission aus einem Vorhaben wird, zu dem das Portal keinen Vorschlag nennt',
-      why: 'Der Monitor verknüpft ein Vorhaben nur über die Nummer des Vorschlags mit dem Verfahren in EUR-Lex.',
-    },
-    {
-      // docs/research/eu-zyklus.md, sample of 14.11.2026 (the figure below).
-      what: 'Die Konsultation zu einem Vorschlag von vor 2017',
-      why: 'Im Portal war in der Stichprobe keine zu finden.',
-    },
-    {
-      // `EU_FEEDBACK_MAX_PAGES` × `EU_FEEDBACK_PAGE_SIZE`; what is read unasked is `EU_FEEDBACK_AUTO_PAGES` pages (16.11.2026).
-      what: `Rückmeldungen über die neuesten ${formatNumberDe(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist hinaus`,
-      why: `Der Monitor liest zunächst die neuesten ${formatNumberDe(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} und weitere nur, wenn jemand sie anfordert.`,
-    },
-    {
-      what: 'Der Text einer Rückmeldung',
-      why: 'Der Monitor liest ihn nicht und verlinkt die Rückmeldung im Portal.',
-    },
-    {
-      // umsetzungsplan-eu-zyklus.md, „Not in this plan".
-      what: 'Der Vergleich eines Vorschlags mit dem beschlossenen Rechtsakt',
-      why: 'Eine amtliche Textgegenüberstellung gibt es nicht; von EUR-Lex liest der Monitor Angaben zum Verfahren, keine Texte.',
-    },
-    {
-      // api-exploration §2d, „Several dates, unlabelled"; the EU's cell „Umsetzungsfrist"
-      // („teilweise") said it until 03.12.2026. The figure is the block's second, below.
-      what: 'Die allgemeine Umsetzungsfrist einer Richtlinie, wenn EUR-Lex mehrere Daten nennt',
-      why: 'Bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist.',
-    },
-    {
-      // `cellarUmsetzung.ts`, „A notified measure is the member state's claim".
-      what: 'Ob eine Richtlinie vollständig umgesetzt ist',
-      why: 'Die gemeldeten Maßnahmen sind Angaben des Mitgliedstaats; dass sie vollständig sind, bestätigt die Kommission in diesen Daten nicht.',
-    },
-    {
-      // umsetzungsplan-eu-zyklus.md, step 5: members and funders are never read.
-      what: 'Wer eine Europäische Bürgerinitiative organisiert oder finanziert',
-      why: 'Das Register nennt dazu Personen; der Monitor liest diese Angaben nicht.',
-    },
-    {
-      // `app/utils/wege.ts`, `eu-petition` (petitionen-laender-und-eu.md, 15.11.2026).
-      what: 'Petitionen an das Europäische Parlament',
-      why: 'Das Petitionsportal des Parlaments hat keine Schnittstelle und weist automatische Abfragen ab.',
-    },
-  ],
-  figures: [
-    {
-      // docs/research/eu-zyklus.md, the portal sample: 36 asked from 2017 on, 29 proven; 15 before, none.
-      text: 'Zu 29 fand der Monitor im Portal das Vorhaben; zu keinem von 15 weiteren Vorschlägen aus der Zeit vor 2017.',
-      population: '36 Vorschläge der Kommission ab 2017, eine Stichprobe',
-      date: '14.11.2026',
-    },
-    {
-      // api-exploration §2d, „Several dates, unlabelled". Under „Gemessen" at the page's
-      // end until 03.12.2026, keyed to the EU and the step „EU-Bezug"; word for word.
-      text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.',
-      population: '168 Richtlinien mit Umsetzungsdatum',
-      date: '04.11.2026',
-    },
-  ],
-}
 
 /* ------------------------------------------------------------------ */
 /* What the text comparison would need                                 */
@@ -1287,9 +1121,6 @@ export function datenlageBedarfDateDe(r = GENAUIGKEIT): string {
   return formatDateDe(r.date)
 }
 
-/** The objects that walk rails of their own, in the page's order: the levels top down. */
-export const DATENLAGE_OBJECTS: readonly DatenlageObject[] = [DATENLAGE_EU, DATENLAGE_ANLIEGEN]
-
 /** The name a figure's source goes by on the page: a row's source by its name, the Länder by their level. */
 export function datenlageFigureSourceName(source: DatenlageFigure['source']): string {
   if (source === 'laender') return LEVEL_LABEL_DE.land
@@ -1310,12 +1141,14 @@ export function datenlageStepLabel(step: DatenlageStep): string {
  * 110 cells to see where a step is thin; marks show it at a glance, and the
  * words stay one click away (an opened source, an opened step).
  *
- * SIX CLASSES FOR SIX STATES AND ONE: „liest der Monitor teilweise" draws
- * as „teilweise", a mark that is part there either way, and the opened row
- * names whose part. The page maps a class to a tone, never a state, so the
- * module decides what a mark means.
+ * SEVEN CLASSES FOR SEVEN STATES AND ONE: „liest der Monitor teilweise"
+ * draws as „teilweise", a mark that is part there either way, and the opened
+ * row names whose part. The page maps a class to a tone, never a state, so
+ * the module decides what a mark means. The seventh, „nicht im Monitor"
+ * (`outOfScope`, 04.12.2026), came with the tables of the Anliegen and of the
+ * EU's lawmaking; the drafts' matrix draws none.
  */
-export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'notRead' | 'notSurveyed'
+export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'notRead' | 'outOfScope' | 'notSurveyed'
 
 export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
   published: 'published',
@@ -1324,16 +1157,18 @@ export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
   inferred: 'inferred',
   notPublished: 'notPublished',
   notRead: 'notRead',
+  outOfScope: 'outOfScope',
   notSurveyed: 'notSurveyed',
 }
 
-/** The legend over the matrix, in its order: from the fullest to where nobody has looked. */
+/** The legend over a sheet, in its order: from the fullest to where nobody has looked. A sheet lists the marks it draws (`datenlageSheetMarks`). */
 export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] = [
   { key: 'published', label: 'veröffentlicht' },
   { key: 'partial', label: 'teilweise' },
   { key: 'inferred', label: 'nicht genannt, vom Monitor erschlossen' },
   { key: 'notPublished', label: 'nicht veröffentlicht' },
   { key: 'notRead', label: 'liest der Monitor noch nicht' },
+  { key: 'outOfScope', label: DATENLAGE_STATE_META.outOfScope.label },
   { key: 'notSurveyed', label: 'nicht erhoben' },
 ]
 
@@ -1356,7 +1191,7 @@ export function datenlageMark(state: DatenlageState): DatenlageMark {
  */
 export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonly DatenlageState[] }[] = [
   { heading: 'Was die Quelle veröffentlicht', states: ['published', 'partial', 'inferred', 'notPublished'] },
-  { heading: 'Was der Monitor liest', states: ['partlyRead', 'notRead'] },
+  { heading: 'Was der Monitor liest', states: ['partlyRead', 'notRead', 'outOfScope'] },
   // 16.11.2026, „Was nicht geprüft ist" until then.
   { heading: 'Was diese Übersicht nicht sagt', states: ['notSurveyed'] },
 ]
@@ -1403,11 +1238,11 @@ export function datenlageCellRest(cell: DatenlageCell): string {
   return cell.text ? `: ${cell.text}` : ''
 }
 
-/** The sentence under the matrix: why the EU is no row, and where its block is. */
+/** The sentence under the matrix: why the EU is no row, and where its table is. */
 const EU_NOTE_DE = `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`
 
 /**
- * The sentence under the matrix, cut around the block's name where it
+ * The sentence under the matrix, cut around the table's name where it
  * points to it, so the page can link the name without retyping the
  * sentence. It was the meaning of the state `ownObject` until 03.12.2026.
  */

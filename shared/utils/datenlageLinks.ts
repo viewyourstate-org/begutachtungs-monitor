@@ -32,10 +32,13 @@
  * Pure module; `tests/datenlageLinks.test.ts` holds every target against
  * the constant that defines it.
  */
+import { ANLIEGEN_KIND_LABEL, ANLIEGEN_PATH } from './anliegen'
+import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
 import { DATENLAGE_ERSCHLOSSEN_DE, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
+import { EU_PAGE_TITLE_DE, euPath } from './eu'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
 
 export interface DatenlageLink {
@@ -48,8 +51,8 @@ const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
 
-/** The sections of `/quellen`, by level: `app/pages/quellen.vue`. */
-export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender' } as const
+/** The sections of `/quellen`, by level, and the EU's: `app/pages/quellen.vue`. */
+export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender', eu: 'eu' } as const
 
 /** A source's neighbours, in the order of the row: its drafts, its law, its licence. */
 export function datenlageSourceLinks(source: DatenlageSourceKey): DatenlageLink[] {
@@ -86,4 +89,48 @@ export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title:
     genauigkeit: chapters.length ? { title: DATEN_TITLE_DE.genauigkeit, chapters } : null,
     erschlossen: DATENLAGE_STEP_ERSCHLOSSEN.includes(step) ? { label: DATENLAGE_ERSCHLOSSEN_DE.heading, id: DATENLAGE_ERSCHLOSSEN_DE.id } : null,
   }
+}
+
+/**
+ * The row of „Gesetzgebung der EU" (03.12.2026): the EU's page, and the
+ * EU's section of `/quellen`, where the licences of the portal and of
+ * EUR-Lex stand.
+ */
+export function datenlageEuLinks(): DatenlageLink[] {
+  return [
+    { label: EU_PAGE_TITLE_DE, href: euPath() },
+    { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${QUELLEN_SECTION.eu}` },
+  ]
+}
+
+/**
+ * The list of `/anliegen` narrowed to one kind, as `/wege` links its rows
+ * (`anliegenListHref`, `anliegenListAllHref` in `app/utils/wege.ts`, which
+ * `shared/` cannot import; `tests/datenlageLinks.test.ts` holds the two
+ * together): the kinds of which hardly one is open on a given day without
+ * „Nur offene" (`&alle=1`).
+ */
+const ANLIEGEN_ALL: readonly AnliegenKind[] = ['volksbegehren', 'petition-bundesrat']
+
+/**
+ * The section of the EU's page that lists the European Citizens'
+ * Initiatives, by its heading (`EU_ECI_LIST_DE.heading`) and anchor
+ * (`EU_BUERGERINITIATIVEN_HREF`), both in `app/`; the test holds them.
+ */
+export const DATENLAGE_ECI_LINK: DatenlageLink = {
+  label: 'Jetzt unterstützbar: Europäische Bürgerinitiativen',
+  href: `${euPath()}#eu-buergerinitiativen`,
+}
+
+/**
+ * Where an opened row of the table „Anliegen" leads (03.12.2026): a kind of
+ * the Bund to its list on `/anliegen`, named by the list's tab; the European
+ * Citizens' Initiative to its section of the EU's page. The Länder and the
+ * petition to the European Parliament have no page of the monitor: none.
+ */
+export function datenlageAnliegenLinks(row: string): DatenlageLink[] {
+  if (row === 'eci') return [DATENLAGE_ECI_LINK]
+  const kind = (Object.keys(ANLIEGEN_KIND_LABEL) as AnliegenKind[]).find((k) => k === row)
+  if (!kind) return []
+  return [{ label: ANLIEGEN_KIND_LABEL[kind].many, href: `${ANLIEGEN_PATH}?art=${kind}${ANLIEGEN_ALL.includes(kind) ? '&alle=1' : ''}` }]
 }

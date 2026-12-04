@@ -1,0 +1,275 @@
+/**
+ * The sheets of `/datenlage` (04.12.2026): the drafts' matrix, „Gesetzgebung
+ * der EU" and „Anliegen", drawn by one component from
+ * `shared/utils/datenlageSheet.ts`. The guard over every cell's text is
+ * `tests/datenlage.test.ts` („one text per cell, on every sheet"); this
+ * file holds the sheets' shape, the brief's rulings on single cells, the
+ * page's anchors, the figures' places and the rows' links.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ERSCHLOSSEN_DE, DATENLAGE_VERSCHWINDET_DE, type DatenlageState } from '../shared/utils/datenlage'
+import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
+import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
+import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
+import {
+  DATENLAGE_DRAFT_SHEET,
+  DATENLAGE_SHEETS,
+  datenlageSheetAnchors,
+  datenlageSheetByState,
+  datenlageSheetFiguresAt,
+  datenlageSheetJointFiguresAt,
+  datenlageSheetMarks,
+  datenlageSheetRowFiguresAt,
+  datenlageSheetRows,
+  datenlageSheetStateGroups,
+  datenlageSheetsOpenFromQuery,
+} from '../shared/utils/datenlageSheet'
+import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
+import { LAND_CODES, LAND_NAME } from '../shared/utils/laender'
+import { LEVELS } from '../shared/utils/levels'
+import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
+import { EU_BUERGERINITIATIVEN_HREF, WEG_MATRICES } from '../app/utils/wege'
+
+const page = readFileSync(new URL('../app/pages/datenlage.vue', import.meta.url), 'utf8')
+const cell = (row: string, step: string) => DATENLAGE_ANLIEGEN_CELLS[row]![step as 'liste']!
+
+/** Every object in a tree with the given `id` (the rows of `/wege`'s matrices). */
+function findById(tree: unknown, id: string): Record<string, unknown>[] {
+  if (Array.isArray(tree)) return tree.flatMap((x) => findById(x, id))
+  if (tree && typeof tree === 'object') {
+    const o = tree as Record<string, unknown>
+    return [...(o.id === id ? [o] : []), ...Object.values(o).flatMap((v) => findById(v, id))]
+  }
+  return []
+}
+
+describe('the sheets of the page', () => {
+  it('draws three, in the page\'s order, each row with a cell for every step in a phase', () => {
+    expect(DATENLAGE_SHEETS).toEqual([DATENLAGE_DRAFT_SHEET, DATENLAGE_EU_SHEET, DATENLAGE_ANLIEGEN_SHEET])
+    for (const sheet of DATENLAGE_SHEETS) {
+      const keys = sheet.steps.map((s) => s.key)
+      expect(sheet.phases.flatMap((p) => p.steps), sheet.id).toEqual(keys)
+      for (const row of datenlageSheetRows(sheet)) expect(Object.keys(row.cells).sort(), `${sheet.id}/${row.key}`).toEqual([...keys].sort())
+    }
+  })
+
+  it('gives „Gesetzgebung der EU" one row under the bar „EU", eight steps in three phases, the last „Gemeldet"', () => {
+    expect(DATENLAGE_EU_SHEET.groups.map((g) => [g.label, g.rows.map((r) => r.rowName)])).toEqual([['EU', ['Kommission und EUR-Lex']]])
+    expect(DATENLAGE_EU_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Bei der Kommission', 3], ['Der Beschluss', 3], ['Die Umsetzung', 2]])
+    expect(DATENLAGE_EU_SHEET.steps.map((s) => s.label)).toEqual(['Vorhaben', 'Rückmeldungen', 'Vorschlag', 'Verfahren', 'Texte', 'Amtsblatt', 'Umsetzungsfrist', 'Gemeldet'])
+    expect(DATENLAGE_EU_SHEET.steps.at(-1)!.question).toContain(EU_MEMBER_STATE_NAME_DE)
+    expect(DATENLAGE_EU_SHEET.steps.map((s) => s.label)).not.toContain('Umsetzung')
+  })
+
+  it('gives „Anliegen" the bars EU, Bund, Länder, fifteen rows named as /wege names them, seven steps in three phases', () => {
+    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder'])
+    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.rows.map((r) => r.key))).toEqual([
+      ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], [...LAND_CODES],
+    ])
+    const wegeNames = { eci: 'eu-buergerinitiative', petition: 'anliegen-petition', buergerinitiative: 'anliegen-buergerinitiative', volksbegehren: 'anliegen-volksbegehren', 'petition-bundesrat': 'anliegen-petition-bundesrat' } as const
+    for (const [key, wegeId] of Object.entries(wegeNames)) {
+      const row = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!
+      expect(findById(WEG_MATRICES, wegeId)[0]!.label, key).toBe(row.name)
+    }
+    for (const land of LAND_CODES) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === land)!.name).toBe(LAND_NAME[land])
+    expect(DATENLAGE_ANLIEGEN_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Das Anliegen', 3], ['Die Behandlung', 3], ['Nach der Erledigung', 1]])
+    expect(DATENLAGE_ANLIEGEN_SHEET.steps.map((s) => s.label)).toEqual(['Liste', 'Eingebracht von', 'Unterstützungen', 'Verlauf', 'Stellungnahmen', 'Erledigung', 'Folge'])
+    // A head and a phase's head are their names, with at most soft hyphens.
+    for (const sheet of DATENLAGE_SHEETS) {
+      for (const step of sheet.steps) expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
+      for (const phase of sheet.phases) expect((phase.head ?? phase.label).replaceAll('\u00AD', '')).toBe(phase.label)
+    }
+  })
+
+  it('leaves /wege\'s levels as they were: the EU is a bar of /datenlage, no level', () => {
+    expect(LEVELS).toEqual(['bund', 'land'])
+  })
+})
+
+describe('the anchors of the page', () => {
+  const all = [
+    ...DATENLAGE_SHEETS.flatMap(datenlageSheetAnchors),
+    ...[...DATENLAGE_SHEETS.map((s) => s.id), DATENLAGE_ERSCHLOSSEN_DE.id, DATENLAGE_VERSCHWINDET_DE.id].flatMap((id) => [id, `${id}-heading`]),
+    DATENLAGE_EU_DE.formerId,
+    ...DATENLAGE_OVERVIEW_FORMER_IDS,
+  ]
+
+  it('are unique across the three sheets, the sections and the old anchors, so `?quelle=` and `?schritt=` open one thing', () => {
+    const doubled = all.filter((id, i) => all.indexOf(id) !== i)
+    expect(doubled).toEqual([])
+  })
+
+  it('keep the drafts\' matrix\'s ids', () => {
+    for (const id of ['tirol', 'bund', 'frist', 'eu-bezug', 'textgegenueberstellung', 'angaben', 'schritte', 'phase-entwurf']) expect(datenlageSheetAnchors(DATENLAGE_DRAFT_SHEET)).toContain(id)
+  })
+
+  it('prefix the new sheets\' ids', () => {
+    for (const id of datenlageSheetAnchors(DATENLAGE_EU_SHEET)) expect(id).toMatch(/^eu-/)
+    for (const id of datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)) expect(id).toMatch(/^anliegen-/)
+  })
+
+  it('answer the old anchors: `#eu` lands on „Gesetzgebung der EU", `#anliegen` on the Anliegen', () => {
+    expect(DATENLAGE_EU_DE.id).toBe('eu-gesetzgebung')
+    expect(DATENLAGE_EU_DE.formerId).toBe('eu')
+    expect(DATENLAGE_ANLIEGEN_DE.id).toBe('anliegen')
+    expect(page).toContain(':id="DATENLAGE_EU_DE.id" :heading="DATENLAGE_EU_DE.heading" :former-id="DATENLAGE_EU_DE.formerId"')
+    expect(page).toContain(':id="DATENLAGE_ANLIEGEN_DE.id" :heading="DATENLAGE_ANLIEGEN_DE.heading"')
+  })
+
+  it('open one row or step on the page, of any sheet; the row wins; an unknown value opens nothing', () => {
+    const open = (q: Record<string, unknown>) => datenlageSheetsOpenFromQuery(q, DATENLAGE_SHEETS)
+    expect(open({ quelle: 'tirol' })).toEqual({ source: 'tirol', step: null })
+    expect(open({ quelle: 'anliegen-tirol' })).toEqual({ source: 'anliegen-tirol', step: null })
+    expect(open({ quelle: 'eu-kommission-eur-lex', schritt: 'frist' })).toEqual({ source: 'eu-kommission-eur-lex', step: null })
+    expect(open({ schritt: 'anliegen-eingebracht-von' })).toEqual({ source: null, step: 'anliegen-eingebracht-von' })
+    expect(open({ schritt: 'eu-gemeldet' })).toEqual({ source: null, step: 'eu-gemeldet' })
+    expect(open({ quelle: 'quatsch', schritt: 'eu-texte' })).toEqual({ source: null, step: 'eu-texte' })
+    expect(open({ quelle: 'petition' })).toEqual({ source: null, step: null }) // a key, not an anchor
+  })
+})
+
+describe('the legend and the fold of each sheet', () => {
+  it('lists only the marks a sheet draws: „nicht im Monitor" on the Anliegen, never on the drafts\'', () => {
+    expect(datenlageSheetMarks(DATENLAGE_DRAFT_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'inferred', 'notPublished', 'notRead', 'notSurveyed'])
+    expect(datenlageSheetMarks(DATENLAGE_EU_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notRead'])
+    expect(datenlageSheetMarks(DATENLAGE_ANLIEGEN_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notPublished', 'notRead', 'outOfScope', 'notSurveyed'])
+  })
+
+  it('explains only the states a sheet uses', () => {
+    const used = (s: typeof DATENLAGE_EU_SHEET) => datenlageSheetStateGroups(s).flatMap((g) => g.states)
+    expect(used(DATENLAGE_DRAFT_SHEET)).toHaveLength(7)
+    expect(used(DATENLAGE_EU_SHEET)).toEqual(['published', 'partial', 'partlyRead', 'notRead'])
+    expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual(['published', 'partial', 'notPublished', 'partlyRead', 'notRead', 'outOfScope', 'notSurveyed'])
+  })
+
+  it('groups an opened step over every row of its sheet, losing none', () => {
+    for (const sheet of DATENLAGE_SHEETS) {
+      for (const step of sheet.steps) {
+        const keys = datenlageSheetByState(sheet, step.key).flatMap((g) => g.entries.map((e) => e.row.key))
+        expect(keys.sort()).toEqual(datenlageSheetRows(sheet).map((r) => r.key).sort())
+      }
+    }
+  })
+})
+
+describe('the cells of „Gesetzgebung der EU" (brief, 03.12.2026)', () => {
+  it('reads as ruled', () => {
+    const states = Object.fromEntries(Object.entries(DATENLAGE_EU_CELLS).map(([k, c]) => [k, c.state]))
+    expect(states).toEqual({
+      vorhaben: 'partial', rueckmeldungen: 'partlyRead', vorschlag: 'partlyRead', verfahren: 'partlyRead',
+      texte: 'notRead', amtsblatt: 'published', umsetzungsfrist: 'partial', gemeldet: 'partial',
+    } satisfies Record<string, DatenlageState>)
+    // The old line „Der Text einer Rückmeldung" lives in the cell; no note under the table.
+    expect(DATENLAGE_EU_CELLS.rueckmeldungen.text).toMatch(/den Text einer Rückmeldung/)
+    expect(DATENLAGE_EU_CELLS.gemeldet.text).toMatch(/bestätigt die Kommission in diesen Daten nicht$/)
+    expect(DATENLAGE_EU_SUMMARY).toContain(EU_MEMBER_STATE_NAME_DE)
+  })
+
+  it('moves the Bürgerinitiative to the Anliegen: the EU\'s sentence names none', () => {
+    expect(DATENLAGE_EU_DE.intro).not.toMatch(/Bürgerinitiative/)
+    expect(DATENLAGE_EU_SUMMARY).not.toMatch(/Bürgerinitiative/)
+  })
+})
+
+describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
+  const texts = [
+    ...Object.values(DATENLAGE_ANLIEGEN_CELLS).flatMap((cells) => Object.values(cells).map((c) => c.text ?? '')),
+    ...Object.values(DATENLAGE_EU_CELLS).map((c) => c.text ?? ''),
+    ...[DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_EU_SHEET].flatMap((s) => datenlageSheetRows(s).map((r) => r.summary)),
+    DATENLAGE_ANLIEGEN_DE.intro, DATENLAGE_ANLIEGEN_DE.note, DATENLAGE_EU_DE.intro,
+  ]
+
+  it('states no licence or reuse, and promises nothing', () => {
+    for (const t of texts) expect(t).not.toMatch(/weiterverwend|Weiterverwendung|Lizenz|Quellenangabe|CC BY|künftig|demnächst|geplant|bald|wird .* (?:lesen|folgen|zeigen)/i)
+  })
+
+  it('carries no gap in a `published` cell', () => {
+    for (const [row, cells] of Object.entries(DATENLAGE_ANLIEGEN_CELLS)) {
+      for (const [step, c] of Object.entries(cells)) if (c.state === 'published') expect(c.text ?? '', `${row}/${step}`).not.toMatch(/nicht|kein|fehlt|oft|nur /)
+    }
+  })
+
+  it('rules single cells as the brief does', () => {
+    expect(cell('petition', 'verlauf').state).toBe('partial')
+    expect(cell('buergerinitiative', 'verlauf').state).toBe('partial')
+    expect(cell('petition', 'wer')).toEqual({ state: 'partlyRead', text: 'den Klub, nicht den Namen des Mitglieds' })
+    expect(cell('petition-bundesrat', 'wer')).toEqual(cell('petition', 'wer'))
+    for (const row of ['petition', 'buergerinitiative']) {
+      expect(cell(row, 'stellungnahmen').state).toBe('partlyRead')
+      expect(cell(row, 'stellungnahmen').text).toMatch(/^wen der Ausschuss um eine gebeten hat, nur als Zahl; .*Personen/)
+    }
+    for (const row of ['petition', 'buergerinitiative', 'volksbegehren']) expect(cell(row, 'erledigung')).toEqual({ state: 'published' })
+    expect(cell('eci', 'unterstuetzung')).toEqual({ state: 'published', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` })
+    expect(cell('volksbegehren', 'unterstuetzung').state).toBe('outOfScope')
+    expect(cell('volksbegehren', 'unterstuetzung').text).toMatch(/Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich/)
+    expect(cell('volksbegehren', 'unterstuetzung').text).not.toMatch(/Schnittstelle/)
+    expect(cell('volksbegehren', 'wer').state).toBe('outOfScope')
+    expect(cell('ooe', 'unterstuetzung')).toEqual({ state: 'notSurveyed', text: 'eine elektronische Unterstützung gibt es nicht; ob Unterschriften gezählt werden, ist nicht geprüft' })
+    expect(cell('stmk', 'liste').state).toBe('notSurveyed')
+    expect(cell('ktn', 'liste').state).toBe('notPublished')
+    expect(cell('ktn', 'verlauf')).toEqual({ state: 'notSurveyed' })
+    expect(cell('vbg', 'verlauf').state).toBe('partial')
+    for (const land of LAND_CODES) expect(cell(land, 'folge'), land).toEqual({ state: 'notSurveyed' })
+  })
+
+  it('says for Wien first what the city\'s platform shows, then the one reason; for the EP petition that its portal turns programs away', () => {
+    const wien = DATENLAGE_ANLIEGEN_CELLS.w!
+    const out = Object.entries(wien).filter(([, c]) => c.state === 'outOfScope')
+    expect(out.map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'stellungnahmen', 'erledigung'])
+    // The first cell says the reason in full, the five after it in two words: six lines
+    // ending in one long clause repeated the row's summary.
+    const reason = 'die Wiener Petition betrifft die Verwaltung der Gemeinde, nicht die Gesetzgebung'
+    for (const [k, c] of out) {
+      expect(c.text, k).toMatch(new RegExp(`.+; ${k === 'liste' ? reason : 'keine Gesetzgebung'}$`))
+    }
+    expect(wien.folge).toEqual({ state: 'notSurveyed' })
+    const ep = DATENLAGE_ANLIEGEN_CELLS['ep-petition']!
+    for (const [k, c] of Object.entries(ep).filter(([, c]) => c.state === 'outOfScope')) expect(c.text, k).toMatch(/.+; das Portal weist Programme ab$/)
+  })
+
+  it('uses no state „entfällt": no cell needs one', () => {
+    for (const sheet of DATENLAGE_SHEETS) for (const row of datenlageSheetRows(sheet)) for (const c of Object.values(row.cells)) expect(c.state as string).not.toBe('notApplicable')
+  })
+})
+
+describe('the figures of the two tables', () => {
+  it('stands the 354 and 122 at „Erledigung", Petition and Bürgerinitiative together: a line of its own in the opened step, under both rows in an opened row', () => {
+    const [joint] = datenlageSheetJointFiguresAt(DATENLAGE_ANLIEGEN_SHEET, 'erledigung')
+    expect(joint!.text).toMatch(/354 .* 122 /)
+    expect(joint!.joint).toBe('Petition und Parlamentarische Bürgerinitiative')
+    for (const row of ['petition', 'buergerinitiative']) {
+      expect(datenlageSheetFiguresAt(DATENLAGE_ANLIEGEN_SHEET, row, 'erledigung')).toEqual([joint])
+      expect(datenlageSheetRowFiguresAt(DATENLAGE_ANLIEGEN_SHEET, row, 'erledigung')).toEqual([])
+    }
+  })
+
+  it('stands the 42 Bundesrat petitions at their „Verlauf", the EU\'s two at „Vorhaben" and „Umsetzungsfrist"', () => {
+    expect(datenlageSheetRowFiguresAt(DATENLAGE_ANLIEGEN_SHEET, 'petition-bundesrat', 'verlauf').map((f) => f.population)).toEqual(['42 Petitionen an den Bundesrat, die letzte vom April 2024'])
+    expect(datenlageSheetRowFiguresAt(DATENLAGE_EU_SHEET, 'eu', 'vorhaben').map((f) => f.population)).toEqual(['36 Vorschläge der Kommission ab 2017, eine Stichprobe'])
+    expect(datenlageSheetRowFiguresAt(DATENLAGE_EU_SHEET, 'eu', 'umsetzungsfrist').map((f) => f.population)).toEqual(['168 Richtlinien mit Umsetzungsdatum'])
+    expect(DATENLAGE_ANLIEGEN_SHEET.figures).toHaveLength(2)
+    expect(DATENLAGE_EU_SHEET.figures).toHaveLength(2)
+  })
+})
+
+describe('the links at the end of an opened row', () => {
+  it('leads a Bund kind to its list on /anliegen, by the href /wege gives its row', () => {
+    for (const kind of ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat']) {
+      const wege = findById(WEG_MATRICES, `anliegen-${kind}`)[0]!
+      expect(datenlageAnliegenLinks(kind).map((l) => l.href), kind).toEqual([wege.href])
+    }
+    expect(datenlageAnliegenLinks('petition')[0]!.label).toBe('Petitionen')
+  })
+
+  it('leads the European Citizens\' Initiative to its section of the EU page, named by its heading', () => {
+    expect(datenlageAnliegenLinks('eci')).toEqual([DATENLAGE_ECI_LINK])
+    expect(DATENLAGE_ECI_LINK.href).toBe(EU_BUERGERINITIATIVEN_HREF)
+    expect(DATENLAGE_ECI_LINK.label).toBe(EU_ECI_LIST_DE.heading)
+  })
+
+  it('gives the Länder and the EP petition no link, and the EU row its page and its section of /quellen', () => {
+    for (const key of ['ep-petition', ...LAND_CODES]) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.links, key).toEqual([])
+    expect(DATENLAGE_EU_SHEET.groups[0]!.rows[0]!.links.map((l) => l.href)).toEqual(['/eu-recht', '/quellen#eu'])
+  })
+})
