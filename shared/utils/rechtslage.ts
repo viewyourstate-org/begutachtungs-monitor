@@ -201,10 +201,17 @@ export const RECHTSLAGE_BUND = {
     },
     /* 04.12.2026, with the column „Anträge im Parlament": the Bund's window
      * in Parliament (§ 23b, since 1.8.2021) and the committees' invitation
-     * (§ 40 Abs. 1), which the GOG-NR does not call a Begutachtung. */
+     * (§ 40 Abs. 1), which the GOG-NR does not call a Begutachtung.
+     * Both read again in the RIS on 05.12.2026, and two wordings corrected.
+     * The window stood as „solange der Nationalrat sie behandelt": § 23b
+     * says „Während des parlamentarischen Gesetzgebungsverfahrens", which
+     * the Bundesrat's phase belongs to, and the doors say „bis zum Beschluss
+     * im Bundesrat" for that reason (`SECOND_ROUND_WINDOW`, `app/utils/spine.ts`,
+     * where the shorter wording was dropped on 03.10.2026). And § 40 says
+     * „einzuladen": the verb stood inside the quotation marks as „einladen". */
     {
       label: 'Anträge im Parlament',
-      text: 'Zu Vorlagen der Bundesregierung, Anträgen von Abgeordneten oder Ausschüssen, Gesetzesanträgen des Bundesrates und Volksbegehren „können … Stellungnahmen abgegeben werden“, solange der Nationalrat sie behandelt; sie werden veröffentlicht, die von Privatpersonen nur mit deren Einwilligung. Die Ausschüsse können Sachverständige oder andere Auskunftspersonen „zur mündlichen oder schriftlichen Äußerung einladen“.',
+      text: 'Zu Vorlagen der Bundesregierung, Anträgen von Abgeordneten oder Ausschüssen, Gesetzesanträgen des Bundesrates und Volksbegehren „können … Stellungnahmen abgegeben werden“, solange das parlamentarische Gesetzgebungsverfahren läuft; sie werden veröffentlicht, die von Privatpersonen nur mit deren Einwilligung. Die Ausschüsse können Sachverständige oder andere Auskunftspersonen „zur mündlichen oder schriftlichen Äußerung“ einladen.',
       sources: [GOG_23B, GOG_40],
     },
     {

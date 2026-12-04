@@ -224,14 +224,16 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrK', '10000208', 'Art. 31, 34 und 43 K-LVG'), law('LrK', '20000574', 'Kärntner Volksbegehrensgesetz 2023')],
   },
   noe: {
-    short: sh('25.000\noder 50 Gemeinden', 'online', 'Volks\u00ADbefragung\nab 10 %', 'Amtstafel, Internet', '25.000\noder 50 Gemeinden', '25.000\noder 50 Gemeinden'),
+    short: sh('25.000\noder 50 Gemeinden', 'online', 'Volks\u00ADbefragung\nüber 10 %', 'Amtstafel, Internet', '25.000\noder 50 Gemeinden', '25.000\noder 50 Gemeinden'),
     begehren: {
       // NÖ LV Art. 26 Abs. 2.
       wer: '25.000 Wahlberechtigte oder 50 Gemeinden',
       // NÖ VVVG § 9 (online), § 10 Abs. 8, § 12 Abs. 1 (Gemeinde); NÖ LV Art. 26 Abs. 4.
       unterschreiben: ONLINE,
-      // NÖ LV Art. 47a Abs. 3.
-      folge: 'ab 10 % Unterstützung: eine Volksbefragung, wenn der Landtag ihm binnen eines Jahres nicht wenigstens den Grundsätzen nach Rechnung trägt',
+      // NÖ LV Art. 47a Abs. 3: „von mehr als 10 %", and the Volksbefragung only where the
+      // Bevollmächtigte demands it within four weeks of the year's end. Read again in the RIS
+      // on 05.12.2026: the row said „ab 10 %" until then, and left the demand out.
+      folge: 'über 10 % Unterstützung: eine Volksbefragung, wenn der Landtag ihm binnen eines Jahres nicht wenigstens den Grundsätzen nach Rechnung trägt und die oder der Bevollmächtigte sie verlangt',
       // NÖ VVVG § 19 Abs. 3: „auf der Amtstafel des Amtes der NÖ Landesregierung und auf der Homepage des Landes NÖ" (read again 04.12.2026 in the review).
       ergebnis: 'Amtstafel und Homepage des Landes',
     },
@@ -250,8 +252,11 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       wer: '2 % der Wahlberechtigten',
       // Bürgerinnen- und Bürgerrechtegesetz §§ 4–6: Unterstützungslisten, Wahlrechtsbestätigung, Eintragung beim Gemeindeamt.
       unterschreiben: 'auf Papier, im Gemeindeamt oder mit Bestätigung der Gemeinde',
-      // Oö. L-VG Art. 59 Abs. 5–7.
-      folge: 'ab 4 %: eine Befragung; fällt sie für die Initiative aus, beschließt der Landtag binnen sechs Monaten neu und begründet es',
+      // Oö. L-VG Art. 59 Abs. 5–7. Abs. 5 read again in the RIS on 05.12.2026 („von mindestens
+      // 4 %"): the Befragung follows only where Landtag or Landesregierung pass nothing that
+      // meets the Initiative within six months and the zustellungsbevollmächtigte Person
+      // demands it within four weeks; the row named neither condition until then.
+      folge: 'ab 4 %: eine Befragung, wenn Landtag oder Landesregierung binnen sechs Monaten nichts beschließen, das der Initiative wenigstens den Grundsätzen nach entspricht, und die zustellungsbevollmächtigte Person sie verlangt; fällt sie für die Initiative aus, beschließt der Landtag binnen sechs Monaten neu und begründet es',
       // Bürgerinnen- und Bürgerrechtegesetz § 9 Abs. 2: „in der Amtlichen Linzer Zeitung".
       ergebnis: 'Amtsblatt: Amtliche Linzer Zeitung',
     },
@@ -285,10 +290,14 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     ],
   },
   stmk: {
-    short: sh('17.000', 'Papier', 'Volks\u00ADabstimmung\nab 50.000', 'Amtstafel, Presse', '50.000\noder 50 Gemeinden', '17.000\noder 50 Gemeinden'),
+    short: sh('17.000\noder 50 Gemeinden', 'Papier', 'Volks\u00ADabstimmung\nab 50.000', 'Amtstafel, Presse', '50.000\noder 50 Gemeinden', '17.000\noder 50 Gemeinden'),
     begehren: {
-      // L-VG 2010 Art. 69 Abs. 3.
-      wer: '17.000 Wahlberechtigte; der Landtag beschließt binnen eines Jahres',
+      // L-VG 2010 Art. 69 Abs. 3; Art. 71 (Gemeindeinitiative: gleich lautende Beschlüsse
+      // von mindestens 50 Gemeinden, als Gesetzesentwurf; the Landtag decides within a year
+      // as well). Art. 71 read in the RIS on 05.12.2026: until then the row named the
+      // voters only, and `/wege` counted six Länder with such an initiative where this
+      // table showed five.
+      wer: '17.000 Wahlberechtigte oder 50 Gemeinden; der Landtag beschließt binnen eines Jahres',
       // Volksrechtegesetz § 17 Abs. 1 (Antragslisten), § 23 Abs. 1 (Eintragungslisten der Gemeinde).
       unterschreiben: 'auf Papier, in der Gemeinde',
       // L-VG 2010 Art. 70 Abs. 1.
@@ -301,7 +310,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       volksabstimmung: '50.000 Wahlberechtigten oder 50 Gemeinden, binnen sechs Wochen',
       volksbefragung: '17.000 Wahlberechtigten, 50 Gemeinden oder einem Drittel der Abgeordneten',
     },
-    basis: [law('LrStmk', '20000229', 'Art. 69, 70, 72 und 74 L-VG 2010'), law('LrStmk', '20000542', 'Steiermärkisches Volksrechtegesetz')],
+    basis: [law('LrStmk', '20000229', 'Art. 69 bis 72 und 74 L-VG 2010'), law('LrStmk', '20000542', 'Steiermärkisches Volksrechtegesetz')],
   },
   t: {
     short: sh('7.500\noder 40 Gemeinden', 'Papier', NG, 'Landesgesetzblatt', '7.500\noder 40 Gemeinden', '7.500\noder 40 Gemeinden'),
