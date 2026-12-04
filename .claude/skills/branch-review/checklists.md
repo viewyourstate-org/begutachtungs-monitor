@@ -1,13 +1,18 @@
 # Branch review: the reviewers' checklists
 
-One section per reviewer. Each item is a question to put to the branch's
-diff, with the rule behind it. The rules themselves stand in `CLAUDE.md` and
-`docs/decisions/`; where an item and a decision file disagree, the decision
-file wins and the item is out of date.
+One section per reviewer. The items are questions to put to the branch's
+diff, not the rules: each points to where its rule stands, and a finding
+cites that source, never this list. Read the named entries in full; they
+carry exceptions an item does not repeat. Where an item and its source
+disagree, the source wins and the item is out of date.
 
-Every reviewer reads the code around a change, not only the changed lines:
-the caller of a changed function, the component that renders a changed
-field, the test that should have caught it.
+Read the code around a change, not only the changed lines: the caller of a
+changed function, the component that renders a changed field, the test that
+should have caught it.
+
+Stay in your section. Something outside it goes into one line at the end of
+your report („Outside my section: …"), not into a finding: another reviewer
+owns it, and the same finding found twice is paid twice.
 
 ## A. Code quality and architecture
 
@@ -45,27 +50,25 @@ a patch beside the code it changes. Long-term over quick.
 **Types and errors**
 
 - `any`, a cast that hides a mismatch, a non-null `!` without a reason, an
-  `@ts-ignore` or `eslint-disable` without its reason beside it?
+  `@ts-expect-error` or `eslint-disable` without its reason beside it?
 - Types that cross client and server live in `shared/types/`.
 - An upstream failure becomes a gap that the page names, never an empty
   list, a zero or a swallowed `catch` (CLAUDE.md, „Say what cannot be
   shown").
 
-**Architecture**
+**Architecture** (CLAUDE.md, „What this is", „Working rules" and the gotchas)
 
-- Nothing hardcodes Austria where configuration would do; countries are
-  path segments. No host name: the address comes from
-  `runtimeConfig.public.siteUrl`, and nothing assumes the site sits at the
-  root path.
-- The current legislative period is never hardcoded without a fallback.
-  A table keyed by period for measured data is fine; „the current one" is not.
-- In `app/`, `shared/` is imported as `#shared/…`. A helper used only in a
-  `<template>` is imported explicitly.
-- A shared `useFetch`/`useAsyncData` key is never registered with
-  `enabled: false` as a placeholder.
-- Low-ops: no database, no accounts, no state layer, nothing that needs
-  operating. A new standing cost is a finding (CLAUDE.md, „Deferred on
-  purpose").
+- Does anything hardcode Austria where configuration would do, write a host
+  name, assume the site sits at the root path, or hardcode the current
+  legislative period without a fallback? A table of measured data keyed by
+  period is fine.
+- In `app/`, is `shared/` imported as `#shared/…`, and is a helper used only
+  in a `<template>` imported explicitly? (`pnpm check:rules` and
+  `tests/templateImports.test.ts` catch the usual forms, not every one.)
+- Is a shared `useFetch`/`useAsyncData` key registered with options it
+  should not keep?
+- Does the change add a standing cost: a database, an account, a state
+  layer, anything that needs operating (CLAUDE.md, „Deferred on purpose")?
 - Does the change bend around a structural problem (a third special case,
   a flag threaded through four layers, a module that knows too much)? Then
   name the refactor that would remove it, with its size. That is a proposal
@@ -81,10 +84,17 @@ a patch beside the code it changes. Long-term over quick.
 - „Changes nothing" in a measurement is suspect until the harness is shown
   to cover the path (CLAUDE.md, „Measure, then show").
 
+**Procedures** (when the branch changes a skill, a script or a hook)
+
+- Can the instructions be carried out as written, in this checkout where
+  others edit at the same time? Do they agree with CLAUDE.md and the other
+  skills, especially `ship`?
+
 ## B. Performance and operations
 
 The site runs on one small server for under €100 a year, as a caching proxy
-in front of official APIs.
+in front of official APIs (CLAUDE.md, „Boring, low-ops tech";
+`docs/decisions/foundations.md`, „Operations").
 
 - **SSR payload:** does a page ship only what it renders? Upstream data is
   reduced on the server; a whole upstream record in the payload is a
@@ -100,8 +110,8 @@ in front of official APIs.
   it could stream? A timer or listener without cleanup?
 - **Algorithms:** quadratic work over a law's full text or a list of
   hundreds of drafts, where an index or a single pass would do?
-- **Request path:** no model call while a request is served; no blocking
-  file read or synchronous heavy work in a handler.
+- **Request path:** a model call while a request is served; blocking file
+  reads or synchronous heavy work in a handler?
 - **Client:** a heavy library imported on every page where one page needs
   it; a component that could be lazy; a watcher that refetches on every
   keystroke.
@@ -110,72 +120,82 @@ in front of official APIs.
 
 ## C. Legal, sources and privacy
 
-Read `CLAUDE.md`, „Non-negotiables", and `docs/decisions/legal.md` first.
+Sources: CLAUDE.md, „Private information is never committed" and „Legal:
+licences and data protection"; `docs/decisions/legal.md`, „The prose pages
+and the monitor's own texts", „Privacy" and „Open questions". Read the
+bullets of CLAUDE.md in full: each carries its condition.
 
 - **Legal pages:** could the change make a sentence on `/impressum`,
   `/datenschutz`, `/quellen` or `/ueber` untrue, or leave something unsaid?
-  Typical causes: a new or changed source, a field or a name newly shown or
-  withheld, anything stored, cached or counted, a cookie, a third party,
-  hosting, money, a feature added or removed. Read the pages; quote the
-  sentence that goes wrong.
-- **Each fact on one page:** does the change add a fact a second page
-  already states?
-- **Sources and licences:** a new source ships with its licence checked and
-  stated on `/quellen`, and a credit line at the content. No blanket CC BY
-  claim: the licence differs per source and per kind of data
-  (Parliament's Begutachtung data carries no grant; everything about
-  Stellungnahmen is excluded from reuse). New dependencies: licence
-  compatible with AGPL-3.0-or-later?
-- **RIS first:** where a document exists in both sources, RIS is read first
-  (`annexSourceFor`); `READ_PARLIAMENT_COPY` does not move.
-- **Statement texts** are linked, never fetched or parsed by the product.
-- **Private persons are counted, never named.** The filter runs on the
-  server before anything reaches the SSR payload; in doubt a submitter is a
-  person. A new field from a submitter's record, a new list that shows
-  names, or a change to `privacy.ts` (which requires the corpus comparison,
-  not tests) is a finding until shown safe.
-- **No third-party resources at runtime:** web fonts, CDN, analytics, an
-  embedded frame, a third-party cookie. The one cookie is `quellen`.
-  Page views are counted, visitors are not: nothing per visitor is stored.
+  Read the pages and quote the sentence. CLAUDE.md lists the typical
+  causes. Does the change state a fact a second page already states?
+- **Sources and licences:** does a new or changed source carry its licence,
+  stated on `/quellen` and at the content, in the terms CLAUDE.md gives per
+  source and per kind of data? Is any licence claim broader than that? A
+  new dependency: is its licence compatible with AGPL-3.0-or-later?
+- **RIS first:** does the change move the order of `annexSourceFor` or
+  `READ_PARLIAMENT_COPY` while the licence question in legal.md „Open
+  questions" is still open?
+- **Statement texts and covering letters:** does the site or any script
+  that reads documents in bulk fetch or parse them, outside the research
+  use under § 42h UrhG that legal.md allows?
+- **Persons:** can a name, or a field from a submitter's record, reach a
+  page, a feed or the SSR payload before the server's filter? A change to
+  `privacy.ts` needs the steps CLAUDE.md names, not tests alone, and what is
+  named changes only with the maintainer.
+- **Third parties, storage, counting:** a resource from a third party at
+  runtime, a cookie besides `quellen`, anything kept in the reader's
+  browser, anything counted per visitor?
 - **Private information:** personal data, credentials, e-mail addresses,
   server details, anything from `private/`, and any name, quote or
   identifying paraphrase from private correspondence, in code, comments,
-  docs, tests or fixtures.
+  docs, tests, fixtures or data files.
 - **„Gelesen" on `/ueber`:** list every new or changed text a reader sees,
-  with its wording and place, so the maintainer reads each before it goes
-  live.
+  with its wording and place (legal.md, „A person reads every text …").
 
 ## D. Product rules: gaps, framing, words, accessibility
 
-Read `docs/decisions/ui.md` and, where the change touches figures or
-outcomes, `docs/decisions/framing.md`.
+Sources: CLAUDE.md, „Say what cannot be shown, and why", „Framing", „Words"
+and „Accessibility and design"; `docs/decisions/ui.md` and
+`docs/decisions/framing.md`. The frame binds every UI and copy change, not
+only figures: read the framing.md entries above „Measured figures" for any
+change a reader sees.
 
-- **Gaps:** wherever the change can fail to show a step, does the page say
-  so and why? Every gap sentence opens with one of the four lead words,
-  written through `shared/utils/gaps.ts` and rendered with `GapNote`. A gap
-  that renders as an empty result, a zero or silence is a finding.
-- **Absence needs proof:** „no Regierungsvorlage yet", „not promulgated":
-  without proof, the weakest state the evidence supports.
-- **Comparisons** show only what is verified; an unmatched section is listed
-  as such, never dropped or guessed.
-- **Framing:** no ranking by outcome, no sum of points, no accusation badge,
-  no figure presented as the effect of a Stellungnahme. A mark states a
-  fact in the yardstick's own words and names the body the source holds
-  responsible.
-- **Words** in our own German text: „Paragraph", „Ministerium",
-  „Anweisung", „Vermerk" for the pill at a §, „Entwurf" for the object,
-  „Begutachtung" for the stage.
-- **Accessibility, WCAG 2.2 AA:** semantic elements before ARIA; every
-  control reachable and operable by keyboard with a visible focus; labels on
-  inputs; heading order; text alternatives; target size; nothing conveyed by
-  colour alone. Text contrast is 7:1 and computed, never judged by eye.
-- **Design:** two hues with one meaning each (blue: you can do something
-  here; yellow: the highlighter). Hierarchy from size and weight. Decoration
-  that carries no information is a finding.
+- **Gaps** (ui.md, „A gap sentence opens with one of four lead words …" and
+  „A list's notes state, they do not explain"): wherever the change can
+  fail to show a step, does the page say so and why, with the right lead
+  word for whose gap it is? Is a form the entry allows (a label first, an
+  error box's heading, a state of the procedure, a sentence that follows a
+  named gap) mistaken for a break? Is a forbidden wording used? Do two gaps
+  share one sentence?
+- **Absence and comparisons** (framing.md, „„Bisher keine
+  Regierungsvorlage" only when proven." and the entries after it): does a
+  claim of absence have its proof, and does a comparison show only what is
+  verified, listing what it could not match?
+- **Framing** (framing.md, „Nachverfolgung, not pillory." through „No
+  change figure is read as the effect of a Stellungnahme.", and „Club
+  votes"): are changes after the Begutachtung as prominent as standstill?
+  Is a yardstick one an official body set, both sides counted, the fact in
+  the yardstick's words? Does a list sort by outcome, a ranking order
+  actors, a word judge, a colour alarm, or a figure read as an effect?
+- **Words** (CLAUDE.md, „Words"; ui.md, „The page says „Ministerium" …",
+  „The page says „Anweisung" …" and „It is called „Feedback zum Monitor"
+  …"): our own German text uses the house words; quoted sources, their
+  regexes, API parameters and English comments keep theirs.
+- **Accessibility** (ui.md, „Design and accessibility"; WCAG 2.2 AA):
+  semantics, keyboard and visible focus, labels, heading order, text
+  alternatives, the decided target size, nothing by colour alone. Contrast
+  is computed, never judged by eye: 7:1 for text, 3:1 for non-text marks.
+- **Design** (ui.md, „Two hues, one meaning each."): blue for what one can
+  do, yellow the highlighter, selection in ink; hierarchy from size and
+  weight; no decoration that carries no information, with the exception
+  ui.md names.
 - **Addresses:** an address that goes away keeps a 301 to its nearest
-  successor.
-- **Dates** come from `date` or the data, never from text; a date later than
-  today is an error.
+  successor (CLAUDE.md, gotchas).
+- **Dates:** a date on a page comes from the data, never from a constant in
+  the code. A date the change writes into docs, a decision entry or a
+  comment comes from `date` and lies no later than today (CLAUDE.md,
+  „Dates come from `date`").
 - **Decisions:** does the change set a rule that outlives it? Then it
   belongs in its area file in `docs/decisions/` in the same change. Does it
   contradict an entry there? Then one of the two is wrong.
@@ -198,5 +218,5 @@ nothing else:
 ```
 
 No finding without a place. No style preference without a rule or a reason
-that would convince the maintainer. If a dimension has nothing, say
-„No findings" and list what was checked.
+that would convince the maintainer. If a section has nothing, say „No
+findings" and list what was checked.

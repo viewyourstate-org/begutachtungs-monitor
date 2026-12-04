@@ -48,7 +48,7 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   quotes and no paraphrase that identifies the sender of private
   correspondence or a conversation.
 - No personal data, credentials, e-mail addresses or server details in the
-  repository.
+  repository. Before every commit, read the staged diff for exactly this.
 - When unsure whether something is private, treat it as private and ask the
   maintainer (Manu).
 
@@ -134,7 +134,8 @@ Rules in full: `docs/decisions/framing.md`.
 - **New work starts on a new local branch, never on `main`.** Before the
   first edit, open a branch from `main` named after the work and say so;
   work that continues an existing branch stays on it.
-  A branch's work ends with the skill `branch-review` before it ships.
+  A branch is reviewed once, after its work is committed and before the
+  merge into `main` (skill `branch-review`).
   Commit, merge, push and deploy each need their own go-ahead from the
   maintainer (skill `ship`). Others edit
   this checkout at the same time: commit only your own hunks, and never
@@ -187,6 +188,9 @@ pnpm build               # run before a deploy, always after moving files
 
 Gotchas that cost time before:
 
+- In `app/`, import `shared/` only as `#shared/…`, and import a helper used
+  only in a `<template>` explicitly: both pass dev and typecheck and break
+  the build or the page (`pnpm check:rules`, `tests/templateImports.test.ts`).
 - Do not start a second dev server. If the browser and `curl` disagree, the
   running one is stale and needs a restart.
 - A shared `useFetch`/`useAsyncData` key keeps the options of its first

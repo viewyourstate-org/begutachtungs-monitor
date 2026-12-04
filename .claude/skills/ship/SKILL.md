@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Commit, merge, push and deploy changes to the Begutachtungs-Monitor. Use before every git commit in this repo, even a one-line one, before starting work that will be committed (it opens the local branch), and whenever the maintainer says "commit", "merge", "merge to main", "push", "commit push", "commit push deploy", "ship", "deploy", "is it live?" or "is it in?". Covers working on a local branch, staging only your own changes in a checkout other people edit at the same time, the checks, the commit message, the local merge into main, the push of main and the deploy with its checks afterwards.
+description: Commit, merge, push and deploy changes to the Begutachtungs-Monitor. Use before every git commit in this repo, even a one-line one, before starting work that will be committed (it opens the local branch), and whenever the maintainer says "commit", "merge", "merge to main", "push", "commit push", "commit push deploy", "ship", "deploy", "is it live?" or "is it in?". Covers working on a local branch, staging only your own changes in a checkout other people edit at the same time, the checks, the commit message, the check that the branch was reviewed, the local merge into main, the push of main and the deploy with its checks afterwards.
 ---
 
 # Ship
@@ -104,14 +104,31 @@ A rule that outlives the change goes into its area file in `docs/decisions/`
   tracks. After hunk staging, use a plain `git commit -F <msg>` instead,
   because `-- <paths>` would commit the whole files.
 - Afterwards, say what you left unstaged and whose it is.
+- If the commit carries the fixes of a finished `branch-review`, mark it as
+  reviewed, as that skill's step 5 says.
 
 ## 5. Merge into main (local)
 
+0. **Was the branch reviewed?** A branch is reviewed once, after its work
+   is committed and before this merge (`branch-review`). The review marks
+   the commit it reviewed with a local git note, which is never pushed:
+
+   ```sh
+   git notes --ref=branch-review show <branch>
+   ```
+
+   No note on the branch's newest commit means it was not reviewed, or a
+   commit came after the review. Say so, with the commits since the last
+   note (`git log --show-notes=branch-review --format='%h %s%n%N' main..<branch>`),
+   and ask: review now, or merge anyway. Even under „ship" this stops,
+   like a red check.
 1. `git switch main && git pull --ff-only`, so the merge lands on what the
    remote has.
 2. `git merge --ff-only <branch>`. If `main` has moved, rebase the branch
-   onto it first and re-run the checks. Use a merge commit only when the
-   maintainer asks for one.
+   onto it first, carrying the notes along
+   (`git -c notes.rewriteRef=refs/notes/branch-review rebase main`), and
+   re-run the checks. Use a merge commit only when the maintainer asks for
+   one.
 3. Delete the branch (`git branch -d <branch>`) once the maintainer agrees.
 
 The maintainer may be editing in this checkout. Switching branches carries

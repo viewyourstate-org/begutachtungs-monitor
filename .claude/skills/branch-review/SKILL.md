@@ -1,11 +1,12 @@
 ---
 name: branch-review
-description: Review a finished branch of the Begutachtungs-Monitor before it ships, fix what is clearly wrong, and ask the maintainer only about fixes someone would notice. Covers bugs, code quality and architecture, performance, licences and sources, privacy, the legal pages, gaps, framing, words and accessibility, held against CLAUDE.md and the branch's areas in docs/decisions/. Use when the maintainer says "review the branch", "self review", "is it done?", "check it before we ship", "review before commit" or "/branch-review", and at the end of every branch's work before the `ship` skill's commit or merge.
+description: Review a finished branch of the Begutachtungs-Monitor before it ships, fix what is clearly wrong, and ask the maintainer only about fixes someone would notice. Covers bugs, code quality and architecture, performance, licences and sources, privacy, the legal pages, gaps, framing, words and accessibility, held against CLAUDE.md and the branch's areas in docs/decisions/. Runs once per branch, after its work is committed and before the merge into main; `ship` checks for it before merging. Use when the maintainer says "review the branch", "self review", "is it done?", "check it before we ship", "review before merge" or "/branch-review", and when `ship` reports a branch as not reviewed.
 ---
 
 # Branch review
 
-The end of a branch, before `ship`. Independent reviewers read the branch
+Once per branch: after its work is committed, before `ship` merges it.
+Independent reviewers read the branch
 against the project's rules; this session checks every finding against the
 code, fixes what is clearly a fix, and brings the maintainer only the
 decisions that are his.
@@ -17,6 +18,8 @@ written well from the start. Long-term over quick.
 
 1. `git branch --show-current`. Never review `main`; the work is on a branch
    (`ship`, step 0). If the branch lives in a worktree, run everything there.
+   Your own work should be committed (`ship`, step 4), so the review has a
+   commit to mark; if it is not, say so and review it anyway.
 2. Run the scope script from the repository root:
 
    ```sh
@@ -26,10 +29,11 @@ written well from the start. Long-term over quick.
    It lists the changed files (committed, uncommitted, untracked), the
    decision areas that govern them, the duties a change carries (a moved
    file, `privacy.ts`, a legal page, a new source, a dependency) and hints:
-   added lines that match a rule in `scripts/lib/houseRules.ts`. A hint
+   added lines that break a rule in `scripts/rules/houseRules.ts`. A hint
    marked „fails check:rules" breaks an enforced rule and fails
-   `pnpm test`: fix the line, or give the rule a reviewed exception with
-   its reason. Any other hint is a lead, not a finding.
+   `pnpm test`: fix the line. If the line is right, a new exception to the
+   rule is a decision for the maintainer (step 3). Any other hint is a
+   lead, not a finding.
 3. **Whose changes are these?** Others edit this checkout at the same time.
    Uncommitted and untracked files may be someone else's half-done work.
    Review only the branch's commits and the files you changed in this
@@ -50,36 +54,42 @@ written well from the start. Long-term over quick.
 
 ## 1. Review
 
-Two kinds of reviewer, started in one message so they run in parallel.
+Two kinds of reviewer, started in one message so they run in parallel. The
+scope script's „Reviewers" says which are needed; it errs towards running
+one. Most of a review's cost is reading, and the same finding found twice
+is paid twice, so each reviewer reads only what its section names and
+stays in its section.
 
-**Bugs:** invoke the built-in `/code-review` without `--fix`, at `high` for
-a branch over about 200 added lines and `medium` below. Pass the branch as
-the target. If your own changes are still uncommitted, run it without a
-target as well, which reviews the working tree's diff. Its findings join
-the others in step 2; nothing is applied yet.
+**Bugs:** invoke the built-in `/code-review` without `--fix`, at the level
+the scope script names: `medium`, or `high` for a branch over about 400
+added lines or one that carries a privacy, legal-page or source duty. Pass
+the branch as the target. If your own changes are still uncommitted, run
+it once more with your own files as path targets. Never run it without a
+target in this checkout: the working tree's diff holds other people's
+half-done work. Its findings join the others in step 2; nothing is applied
+yet.
 
 **Project rules:** reviewer agents (`general-purpose`, model `opus`),
-read-only. Each gets the checklist sections of `checklists.md` it owns:
-
-| Branch size | Agents |
-|---|---|
-| up to ~200 added lines, one or two areas | one agent with A, B, C and D |
-| larger | four agents: A (quality and architecture), B (performance), C (legal, sources, privacy), D (gaps, framing, words, accessibility) |
-
-Skip B for a branch that changes only docs, copy or tests. A full run at
-`high` with four agents is about one wave of the five-hour session limit;
-say so before starting a large one.
+read-only, one per section the scope script calls for: A (quality and
+architecture), B (performance), C (legal, sources, privacy), D (gaps,
+framing, words, accessibility). Up to about 200 added lines, one agent
+takes all the sections called for. Say before starting what the run will
+cost: four agents and `/code-review` at `high` are about one wave of the
+five-hour session limit.
 
 **The brief** carries the material, never your view of it. A reviewer that
 is handed the author's reasoning tends to confirm it. Each brief holds:
 
 - the repository root, the branch, the base, and the files to review (from
   the scope script, without other people's files);
-- the decision files the scope script named, to read in full;
+- the decision files the scope script named, for the entries that govern
+  the changed code; the checklist names the entries its section needs,
+  so no file is read whole for its own sake;
 - the duties and hints the scope script printed;
-- „Read `.claude/skills/branch-review/checklists.md`, section(s) X, and
-  return findings in the format at its end. Read-only: edit nothing, run
-  no command that writes, start no server.";
+- „Read `.claude/skills/branch-review/checklists.md`, its introduction and
+  section(s) X, and return findings in the format at its end. Stay in your
+  section. Read-only: edit nothing, run no command that writes, start no
+  server.";
 - the rule from CLAUDE.md that a Land's or the EU's site is never asked by
   hand.
 
@@ -131,7 +141,9 @@ maintainer reading the page.
 - a refactor that reaches beyond the branch's own code, however good: name
   it with its size and reason;
 - a change to `server/utils/parliament/privacy.ts`, which needs the corpus
-  comparison first.
+  comparison first;
+- a new exception to an enforced rule in `scripts/rules/houseRules.ts`:
+  it decides what the check lets through.
 
 A reviewer's „Noticeable" field is a suggestion; the decision is yours, by
 the question above.
@@ -174,3 +186,15 @@ In this order, in plain words:
 7. **State:** uncommitted, other people's files left alone, worktrees or
    servers still running. Close with one question a single „yes" answers,
    usually „Should I commit?".
+
+**Mark the review.** `ship` merges a branch only when its newest commit
+carries the review's note, a local git note that is never pushed. When the
+review changed nothing, write it now; otherwise it goes on the commit that
+carries the fixes and the answered decisions (`ship`, step 4):
+
+```sh
+git notes --ref=branch-review add -f -m "reviewed $(date +%F): code-review <level>, sections <A,C,…>, <n> fixed, <n> decided" HEAD
+```
+
+A commit made after that is unreviewed, and `ship` says so before the
+merge.

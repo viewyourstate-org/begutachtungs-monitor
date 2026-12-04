@@ -1,61 +1,67 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { HOUSE_RULES, lineBreaks, ruleCovers, SCANNED_EXTENSIONS } from '../scripts/lib/houseRules'
+import {
+  commentLines,
+  findBreaks,
+  HOUSE_RULES,
+  type HouseRule,
+  isScanned,
+  pathMatches,
+  ruleCovers,
+} from '../scripts/rules/houseRules'
 
 /**
- * The house rules a pattern can hold a line against (`scripts/lib/houseRules.ts`).
+ * The house rules a pattern can hold a line against (`scripts/rules/houseRules.ts`).
  * `pnpm check:rules` runs this file alone; `pnpm test` runs it with the rest,
  * so the pre-push hook and CI hold every push to it.
  *
  * A source scan in the shape of `templateImports.test.ts`: it reads the
  * working tree, untracked files included, so a new file is held to the rules
  * before it is committed. A failure names the line and the rule's reason;
- * either the line changes, or the rule gets a reviewed exception with its
- * reason beside it.
+ * either the line changes, or the maintainer grants the rule an exception
+ * with its reason beside it.
  */
 
 const ROOT = join(import.meta.dirname, '..')
 
-/** Every scanned file under the rules' prefixes, as repository paths with `/`. */
+/** Every scanned file under any rule's prefixes, as repository paths with `/`. */
 function sourceFiles(): string[] {
-  const roots = new Set(HOUSE_RULES.filter((r) => r.enforced).flatMap((r) => r.files))
-  const out: string[] = []
-  for (const root of roots) {
+  const out = new Set<string>()
+  for (const root of new Set(HOUSE_RULES.flatMap((r) => r.files))) {
     const abs = join(ROOT, root)
     if (!existsSync(abs)) continue
     const paths = statSync(abs).isDirectory()
       ? readdirSync(abs, { recursive: true, encoding: 'utf8' }).map((p) => join(abs, p))
       : [abs]
     for (const p of paths) {
-      if (!SCANNED_EXTENSIONS.some((ext) => p.endsWith(ext))) continue
-      if (!statSync(p).isFile()) continue
-      out.push(relative(ROOT, p).split(sep).join('/'))
+      const path = relative(ROOT, p).split(sep).join('/')
+      if (isScanned(path) && statSync(p).isFile()) out.add(path)
     }
   }
-  return [...new Set(out)].sort()
+  return [...out].sort()
 }
 
-const files = sourceFiles()
-const lines = new Map(files.map((f) => [f, readFileSync(join(ROOT, f), 'utf8').split('\n')]))
+const texts = new Map(sourceFiles().map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]))
+
+const breaksOf = (rule: HouseRule) =>
+  [...texts].flatMap(([path, text]) =>
+    ruleCovers(rule, path) ? findBreaks(rule, path, text).map((b) => `${path}:${b.line}  ${b.text.slice(0, 120)}`) : [],
+  )
+
+const rule = (id: string) => HOUSE_RULES.find((r) => r.id === id)!
+const breaks = (id: string, line: string, path = 'app/x.ts') => findBreaks(rule(id), path, line).length > 0
 
 describe('house rules', () => {
   it('reads the source tree', () => {
     // Guards the scan itself: a wrong root would turn every rule green.
-    expect(files).toContain('app/app.vue')
-    expect(files.filter((f) => f.startsWith('server/')).length).toBeGreaterThan(50)
+    expect(texts.has('app/app.vue')).toBe(true)
+    expect([...texts.keys()].filter((f) => f.startsWith('server/')).length).toBeGreaterThan(50)
   })
 
-  for (const rule of HOUSE_RULES.filter((r) => r.enforced)) {
-    it(`${rule.id}: ${rule.why}`, () => {
-      const hits: string[] = []
-      for (const [file, text] of lines) {
-        if (!ruleCovers(rule, file)) continue
-        text.forEach((line, i) => {
-          if (lineBreaks(rule, line)) hits.push(`${file}:${i + 1}  ${line.trim().slice(0, 120)}`)
-        })
-      }
-      expect(hits).toEqual([])
+  for (const r of HOUSE_RULES.filter((x) => x.enforced)) {
+    it(`${r.id}: ${r.why}`, () => {
+      expect(breaksOf(r)).toEqual([])
     })
   }
 
@@ -63,14 +69,16 @@ describe('house rules', () => {
     // An exception that matches nothing any more is a hole waiting for a
     // line it was never meant for.
     const stale: string[] = []
-    for (const rule of HOUSE_RULES) {
-      for (const exception of rule.except ?? []) {
-        const used = [...lines].some(
-          ([file, text]) =>
-            (file === exception.path || (exception.path.endsWith('/') && file.startsWith(exception.path))) &&
-            text.some((line) => lineBreaks(rule, line)),
+    for (const r of HOUSE_RULES) {
+      for (const exception of r.except ?? []) {
+        const without: HouseRule = { ...r, except: r.except!.filter((e) => e !== exception) }
+        const used = [...texts].some(
+          ([path, text]) =>
+            pathMatches([exception.path], path) &&
+            ruleCovers(without, path) &&
+            findBreaks(without, path, text).some((b) => !exception.line || exception.line.test(b.text)),
         )
-        if (!used) stale.push(`${rule.id}: ${exception.path}`)
+        if (!used) stale.push(`${r.id}: ${exception.path}`)
       }
     }
     expect(stale).toEqual([])
@@ -85,23 +93,41 @@ describe('house rules', () => {
       'no-third-party-runtime': '<link href="https://fonts.googleapis.com/css2">',
       'no-email-address': "const contact = 'jemand@example.org'",
       'no-debug-output': 'console.log(draft)',
-      'word-paragraph': "const label = 'Paragraf 3'",
-      'word-anweisung': "const label = 'eine Anordnung'",
+      'word-paragraph': "label: 'Paragraf'",
+      'word-ministerium': "const label = 'zuständiges Ressort'",
+      'word-anweisung': "const label = 'die Novellierungsanordnung'",
       'no-ts-ignore': '// @ts-ignore',
       'no-model-call-in-server': "import Anthropic from '@anthropic-ai/sdk'",
-      'one-cookie': "const c = useCookie('seen')",
+      'one-cookie': "localStorage.setItem('seen', '1')",
       // Assembled, or this file would break the rule it tests.
       'nothing-from-private': `readFileSync('${'private'}/outreach/x.md')`,
     }
-    for (const rule of HOUSE_RULES.filter((r) => r.enforced)) {
-      expect(examples[rule.id], `an example for ${rule.id}`).toBeDefined()
-      expect(lineBreaks(rule, examples[rule.id]!), rule.id).toBe(true)
+    for (const r of HOUSE_RULES.filter((x) => x.enforced)) {
+      expect(examples[r.id], `an example for ${r.id}`).toBeDefined()
+      expect(findBreaks(r, 'app/x.ts', examples[r.id]!).length, r.id).toBe(1)
     }
-    const email = HOUSE_RULES.find((r) => r.id === 'no-email-address')!
-    expect(lineBreaks(email, "'post.begutachtung@noel.gv.at'")).toBe(false)
-    const paragraph = HOUSE_RULES.find((r) => r.id === 'word-paragraph')!
-    expect(lineBreaks(paragraph, "ris('LrW', '20000046', 'Paragraf', '31')")).toBe(false)
-    expect(lineBreaks(paragraph, 'NormDokument.wxe?Paragraf=9')).toBe(false)
-    expect(lineBreaks(paragraph, "'Paragraf 3 gilt'")).toBe(true)
+  })
+
+  it('holds the edges of the patterns', () => {
+    expect(breaks('shared-import-alias', "const m = await import('../../shared/utils/gaps')")).toBe(true)
+    expect(breaks('shared-import-alias', "import '../shared/styles.css'")).toBe(true)
+    expect(breaks('word-paragraph', "'Paragrafenbezeichnung'")).toBe(true)
+    expect(breaks('word-paragraph', 'NormDokument.wxe?Paragraf=9')).toBe(false)
+    expect(breaks('word-paragraph', "ris('LrW', '20000046', 'Paragraf', '31')", 'shared/utils/rechtslage.ts')).toBe(false)
+    expect(breaks('word-paragraph', "label: 'Paragraf'", 'shared/utils/rechtslage.ts')).toBe(true)
+    expect(breaks('no-email-address', "x = 'vorname.nachname@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(true)
+    expect(breaks('no-email-address', "export const SALZBURG_FILING_EMAIL = 'post@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(false)
+    expect(breaks('no-host-name', "const url = 'https://begutachtungs-monitor.at/feed'", 'server/utils/feeds.ts')).toBe(true)
+    expect(breaks('one-cookie', "setResponseHeader(event, 'Set-Cookie', c)")).toBe(true)
+    expect(breaks('one-cookie', "import { AsyncLocalStorage } from 'node:async_hooks'")).toBe(false)
+    expect(breaks('nothing-from-private', `join(ROOT, '${'private'}', 'outreach')`)).toBe(true)
+  })
+
+  it('reads comments as prose', () => {
+    const vue = ['<!-- a comment', 'console.log( in prose', '-->', 'console.log(x)'].join('\n')
+    expect(findBreaks(rule('no-debug-output'), 'app/x.vue', vue).map((b) => b.line)).toEqual([4])
+    const ts = ['/* opens', ' still prose: console.log(', ' */ const a = 1', 'const b = 2 /* inline */ ; console.log(b)'].join('\n')
+    expect([...commentLines(ts)]).toEqual([0, 1, 2])
+    expect(findBreaks(rule('no-debug-output'), 'app/x.ts', ts).map((b) => b.line)).toEqual([4])
   })
 })
