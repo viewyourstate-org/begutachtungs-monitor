@@ -7,23 +7,25 @@
  *
  * Keeping here (04.12.2026, maintainer) keeps the proposal as the card
  * shows it, beside its original and its warnings: one click for one
- * entry, as „b" in „Durchgehen". Not offered where nothing could be kept
- * (no concern, an empty proposal), nor where the text was changed in
- * „Durchgehen" and not kept there: the card would show one text and keep
- * another.
+ * entry, as „b" in „Durchgehen". When it is offered: `cardKeep.ts`.
+ *
+ * An action takes away the button that was pressed, so focus moves on
+ * by hand (WCAG 2.4.3): after keeping or dropping to the „Rückgängig"
+ * that appears, after taking a decision back to the entry's heading.
  */
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import EntryFacts from './EntryFacts.vue'
 import MarkedText from './MarkedText.vue'
 import OriginalText from './OriginalText.vue'
 import ProposalState from './ProposalState.vue'
 import UiButton from './UiButton.vue'
 import WarningList from './WarningList.vue'
+import { cardKeep } from '../cardKeep'
 import { marksOf } from '../marks'
 import { act, current, drafts, view } from '../store'
 import { api } from '../api'
 import { T } from '../text'
-import type { ReadingEntry } from '../../../types'
+import type { ReadingEntry, Staged } from '../../../types'
 
 const props = defineProps<{ entry: ReadingEntry; modelOn: boolean }>()
 
@@ -35,20 +37,23 @@ const excerpt = computed(() => {
   return line.length > 90 ? `„${line.slice(0, 90)} …“` : `„${line}“`
 })
 
-const keepable = computed(() => {
-  const p = proposal.value
-  if (!p || props.entry.staged?.kind === 'keep') return false
-  if (p.warnings.some((w) => w.kind === 'no-concern' || w.kind === 'empty')) return false
-  const typed = drafts.get(props.entry.name)
-  return typed === undefined || typed === p.text
-})
+const offer = computed(() => cardKeep(props.entry, drafts.get(props.entry.name)))
 
-const keep = () => {
-  const p = proposal.value
-  if (p) void act(() => api.stage(props.entry.name, { kind: 'keep', text: p.text }))
+const heading = ref<HTMLElement | null>(null)
+const undoButton = ref<InstanceType<typeof UiButton> | null>(null)
+
+async function decide(staged: Staged | null): Promise<void> {
+  if (!(await act(() => api.stage(props.entry.name, staged)))) return
+  await nextTick()
+  if (staged) (undoButton.value?.$el as HTMLElement | undefined)?.focus()
+  else heading.value?.focus()
 }
-const drop = () => act(() => api.stage(props.entry.name, { kind: 'drop' }))
-const undo = () => act(() => api.stage(props.entry.name, null))
+function keep(): void {
+  const p = proposal.value
+  if (p) void decide({ kind: 'keep', text: p.text })
+}
+const drop = () => void decide({ kind: 'drop' })
+const undo = () => void decide(null)
 function open(): void {
   current.value = props.entry.n
   view.value = 'durchgehen'
@@ -64,7 +69,7 @@ function open(): void {
       <span class="font-semibold text-ink">{{ T.entryNo(entry.n) }}</span>
       {{ ' ·\u00A0' }}{{ T.dropped }}: {{ excerpt }}
     </p>
-    <UiButton @click="undo">
+    <UiButton ref="undoButton" @click="undo">
       {{ T.undo }}
     </UiButton>
   </article>
@@ -72,21 +77,24 @@ function open(): void {
   <article v-else class="rounded-md border border-hairline bg-surface">
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hairline px-4 py-2">
       <div class="min-w-0">
-        <h3 class="font-semibold">
+        <h3 ref="heading" tabindex="-1" class="font-semibold">
           {{ T.entryNo(entry.n) }}
         </h3>
         <EntryFacts :entry="entry" />
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <UiButton @click="open">
           {{ T.open }}
         </UiButton>
-        <UiButton v-if="keepable" @click="keep">
+        <UiButton v-if="offer === 'keep'" @click="keep">
           {{ T.keep }}
         </UiButton>
         <UiButton @click="drop">
           {{ T.drop }}
         </UiButton>
+        <span v-if="offer === 'edited'" class="text-sm text-ink-secondary">
+          {{ T.editedInReview }}
+        </span>
       </div>
     </header>
     <div class="grid gap-6 p-4 md:grid-cols-2">
@@ -111,7 +119,7 @@ function open(): void {
       <p class="min-w-0 text-sm break-words">
         <span class="font-semibold">{{ T.keptAs }}</span> {{ entry.staged.text }}
       </p>
-      <UiButton @click="undo">
+      <UiButton ref="undoButton" @click="undo">
         {{ T.undo }}
       </UiButton>
     </footer>

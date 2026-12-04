@@ -53,6 +53,7 @@ export const T = {
   undo: 'Rückgängig',
   dropped: 'Verworfen',
   kept: 'Behalten',
+  editedInReview: 'In „Durchgehen“ geändert, dort behalten',
 
   // An entry
   entryNo: (n: number) => `Eintrag ${n}`,
