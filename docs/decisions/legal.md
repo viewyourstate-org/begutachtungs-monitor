@@ -292,7 +292,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `scripts/feedback/app/`, `scripts/feedback/reading.ts`). The terminal of
   30.11.2026 showed one entry at a time and made the reader wait for the
   model before each. The reading app shows every waiting entry at once:
-  one click drops one, one button sends the rest to the model, and
+  one click drops one, one button sends the rest to the model, one click
+  keeps a proposal as its card shows it (04.12.2026, maintainer), and
   „Durchgehen" goes through them one at a time with the terminal's keys.
   A browser can keep a page's content without a sign, so the window is
   Chrome as an app window (`--app`), in private mode (`--incognito`), with

@@ -1,9 +1,16 @@
 <script setup lang="ts">
 /**
  * One entry in the overview: the original beside the model's proposal,
- * with one click to drop it or to go through it. A dropped entry shrinks
- * to a line that can be taken back; nothing is carried out before
- * „Abschließen" (`reading.ts`).
+ * with one click to keep the proposal, to drop the entry or to go through
+ * it. A dropped entry shrinks to a line that can be taken back; nothing is
+ * carried out before „Abschließen" (`reading.ts`).
+ *
+ * Keeping here (04.12.2026, maintainer) keeps the proposal as the card
+ * shows it, beside its original and its warnings: one click for one
+ * entry, as „b" in „Durchgehen". Not offered where nothing could be kept
+ * (no concern, an empty proposal), nor where the text was changed in
+ * „Durchgehen" and not kept there: the card would show one text and keep
+ * another.
  */
 import { computed } from 'vue'
 import EntryFacts from './EntryFacts.vue'
@@ -13,7 +20,7 @@ import ProposalState from './ProposalState.vue'
 import UiButton from './UiButton.vue'
 import WarningList from './WarningList.vue'
 import { marksOf } from '../marks'
-import { act, current, view } from '../store'
+import { act, current, drafts, view } from '../store'
 import { api } from '../api'
 import { T } from '../text'
 import type { ReadingEntry } from '../../../types'
@@ -28,6 +35,18 @@ const excerpt = computed(() => {
   return line.length > 90 ? `„${line.slice(0, 90)} …“` : `„${line}“`
 })
 
+const keepable = computed(() => {
+  const p = proposal.value
+  if (!p || props.entry.staged?.kind === 'keep') return false
+  if (p.warnings.some((w) => w.kind === 'no-concern' || w.kind === 'empty')) return false
+  const typed = drafts.get(props.entry.name)
+  return typed === undefined || typed === p.text
+})
+
+const keep = () => {
+  const p = proposal.value
+  if (p) void act(() => api.stage(props.entry.name, { kind: 'keep', text: p.text }))
+}
 const drop = () => act(() => api.stage(props.entry.name, { kind: 'drop' }))
 const undo = () => act(() => api.stage(props.entry.name, null))
 function open(): void {
@@ -58,9 +77,12 @@ function open(): void {
         </h3>
         <EntryFacts :entry="entry" />
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <UiButton @click="open">
           {{ T.open }}
+        </UiButton>
+        <UiButton v-if="keepable" @click="keep">
+          {{ T.keep }}
         </UiButton>
         <UiButton @click="drop">
           {{ T.drop }}

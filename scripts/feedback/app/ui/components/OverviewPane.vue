@@ -3,8 +3,9 @@
  * Every waiting entry at once (03.12.2026, maintainer): drop what needs no
  * reading twice, then let the model rewrite the rest with one button. The
  * model works through them one after another; each proposal appears in
- * its card as it arrives. Kept is nothing here: that is one decision per
- * entry, in „Durchgehen", and there is no „accept all".
+ * its card as it arrives. Keeping is one decision per entry: on its card
+ * (04.12.2026, maintainer) or in „Durchgehen", where its text can also be
+ * changed. There is no „accept all".
  */
 import { computed } from 'vue'
 import EntryCard from './EntryCard.vue'
