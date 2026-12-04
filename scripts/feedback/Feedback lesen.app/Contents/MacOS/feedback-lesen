@@ -3,5 +3,12 @@
 # own (04.12.2026, maintainer). It does nothing but open the launcher
 # beside it in Terminal, as a double-click on that file does; every rule
 # of the reading stands there and in `month.ts`. The path is relative to
-# this file, so the app works in every checkout, wherever it lies.
-exec /usr/bin/open -a Terminal "${0:A:h}/../../../Feedback lesen.command"
+# this file, so the app works in every checkout, wherever it lies; a copy
+# of the app outside the checkout finds nothing and says so, since a Dock
+# icon that only bounces would leave the month unread without a word.
+launcher="${0:A:h}/../../../Feedback lesen.command"
+if [[ ! -f $launcher ]]; then
+  /usr/bin/osascript -e 'display alert "Feedback lesen" message "Die App findet „Feedback lesen.command“ nicht. Sie wirkt nur im Ordner scripts/feedback des Projekts: von dort ins Dock ziehen, nicht anderswohin kopieren."' >/dev/null
+  exit 1
+fi
+exec /usr/bin/open -a Terminal "$launcher"
