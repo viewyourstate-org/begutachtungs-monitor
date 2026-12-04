@@ -44,6 +44,14 @@ can stop everything else. Never assume CC BY.
 
 - A few requests, cached locally, at 1 per second at most. Some sites sit
   behind firewalls that block bursts.
+- A batch of addresses is read from a file, one per line, by a script
+  that fetches through `scripts/lib/http.ts` at one request per second per
+  host and prints the first address before the rest go. Never pass the
+  list through a shell variable: zsh does not split it into words, so the
+  whole list goes out as one address. On 04.12.2026 that happened three
+  times, and once it tripped RIS's firewall. A batch reads a Land's or the
+  EU's site only where CLAUDE.md allows it, and a subagent's brief says
+  all of this.
 - Send no personal data in requests.
 - Skip pages that name private persons. Say that you did.
 
