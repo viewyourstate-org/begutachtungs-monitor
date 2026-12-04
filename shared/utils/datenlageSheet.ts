@@ -100,8 +100,9 @@ export interface DatenlageSheetGroup {
   label: string
   /**
    * What the bar's rows are, where the label alone does not say it: under
-   * the Anliegen's „Länder" a row is a Land and stands for its petition to
-   * the Landtag, under „EU" and „Bund" a row is an instrument (04.12.2026).
+   * the Anliegen's two bars „Länder" a row is a Land and stands for its
+   * petition to the Landtag, or in Wien to the Gemeinderat, under „EU" and
+   * „Bund" a row is an instrument (04.12.2026).
    * Drawn in the bar after the label and a middle dot, in normal weight.
    */
   of?: string
@@ -256,8 +257,15 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
  * line under each of the two (a first reader's test, 04.12.2026, found no
  * day and no way to report an error under them); the drafts' sheet keeps
  * its own day (`DATENLAGE_CHECKED_ON`).
+ *
+ * „Anliegen" has a later day of its own (04.12.2026): Wien's and Salzburg's
+ * rows were held against the law texts that day and changed
+ * (`docs/research/petitionen-laender-und-eu.md`, section 3). A line that
+ * said 03.12. under words of 04.12. would name a day older than its
+ * content; the EU's sheet was not read again and keeps its day.
  */
 export const DATENLAGE_SHEETS_CHECKED_ON = '2026-12-03'
+export const DATENLAGE_ANLIEGEN_CHECKED_ON = '2026-12-04'
 
 /** The page's sheets in its order: the drafts, the EU's lawmaking, the Anliegen. */
 export const DATENLAGE_SHEETS: readonly DatenlageSheet[] = [DATENLAGE_DRAFT_SHEET, DATENLAGE_EU_SHEET, DATENLAGE_ANLIEGEN_SHEET]

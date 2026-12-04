@@ -15,6 +15,7 @@ import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/date
 import {
   DATENLAGE_DRAFT_SHEET,
   DATENLAGE_SHEETS,
+  DATENLAGE_ANLIEGEN_CHECKED_ON,
   DATENLAGE_SHEETS_CHECKED_ON,
   datenlageSheetAnchors,
   datenlageSheetByState,
@@ -63,11 +64,12 @@ describe('the sheets of the page', () => {
     expect(DATENLAGE_EU_SHEET.steps.map((s) => s.label)).not.toContain('Umsetzung')
   })
 
-  it('gives „Anliegen" the bars EU, Bund, Länder, fifteen rows named as /wege names them, seven steps in three phases', () => {
-    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder'])
+  it('gives „Anliegen" the bars EU, Bund and Länder twice, fifteen rows named as /wege names them, seven steps in three phases', () => {
+    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder', 'Länder'])
     expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.rows.map((r) => r.key))).toEqual([
-      ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], [...LAND_CODES],
+      ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], LAND_CODES.filter((l) => l !== 'w'), ['w'],
     ])
+    expect(new Set(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.key)).size).toBe(DATENLAGE_ANLIEGEN_SHEET.groups.length)
     const wegeNames = { eci: 'eu-buergerinitiative', buergerinitiative: 'anliegen-buergerinitiative', volksbegehren: 'anliegen-volksbegehren', 'petition-bundesrat': 'anliegen-petition-bundesrat' } as const
     for (const [key, wegeId] of Object.entries(wegeNames)) {
       const row = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!
@@ -97,10 +99,14 @@ describe('the sheets of the page', () => {
 describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.2026)', () => {
   it('puts the overview\'s line under „Gesetzgebung der EU" and „Anliegen", with the day their cells were held against code and memos', () => {
     expect(DATENLAGE_SHEETS_CHECKED_ON).toBe('2026-12-03')
-    const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_SHEETS_CHECKED_ON\)" \/>/g) ?? []
+    // „Anliegen" carries the day Wien's and Salzburg's rows were held against the law: never older than its words.
+    expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
+    const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_(SHEETS|ANLIEGEN)_CHECKED_ON\)" \/>/g) ?? []
     expect(lines).toHaveLength(2)
+    expect(lines[0]).toContain('DATENLAGE_SHEETS_CHECKED_ON')
+    expect(lines[1]).toContain('DATENLAGE_ANLIEGEN_CHECKED_ON')
     // Under „Anliegen" after the paragraph about the Länder.
-    expect(page.indexOf('DATENLAGE_ANLIEGEN_DE.note')).toBeLessThan(page.lastIndexOf('DATENLAGE_SHEETS_CHECKED_ON'))
+    expect(page.indexOf('DATENLAGE_ANLIEGEN_DE.note')).toBeLessThan(page.lastIndexOf('DATENLAGE_ANLIEGEN_CHECKED_ON'))
   })
 })
 
@@ -166,27 +172,32 @@ describe('the legend and the fold of each sheet', () => {
   it('gives no cell of a Land\'s row in the Anliegen a state that says the monitor reads it: it reads no Land\'s petitions (04.12.2026)', () => {
     const reads: readonly DatenlageState[] = ['published', 'partial', 'inferred', 'partlyRead']
     expect(reads.map((s) => DATENLAGE_STATE_META[s].label)).toEqual(['veröffentlicht', 'teilweise veröffentlicht', 'nicht genannt, vom Monitor erschlossen', 'liest der Monitor teilweise'])
-    const lands = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!.rows
-    expect(lands.map((r) => r.key)).toEqual([...LAND_CODES])
+    // The rows of both bars „Länder": the Landtag's and Wien's Gemeinderat.
+    const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder').flatMap((g) => g.rows)
+    expect(lands.map((r) => r.key).sort()).toEqual([...LAND_CODES].sort())
     for (const row of lands) for (const [step, c] of Object.entries(row.cells)) expect(reads, `${row.key}/${step}`).not.toContain(c.state)
     expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/der Monitor liest die Petitionen keines Landes\.$/)
   })
 
-  it('says in the bar „Länder" what its rows are, and in its note what is not surveyed; no other bar gets either (04.12.2026)', () => {
-    const land = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!
-    expect(land.of).toBe('Petition an den Landtag')
-    expect(land.note).toBe('Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.')
+  it('says in the two bars „Länder" what their rows are, and in their notes what is not surveyed; no other bar gets either (04.12.2026)', () => {
+    const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder')
+    expect(lands.map((g) => [g.of, g.note])).toEqual([
+      ['Petition an den Landtag', 'Das Wiener Landesrecht regelt keine Petition an den Landtag. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.'],
+      ['Petition an den Gemeinderat', 'Petitionen an Gemeinden in den anderen Ländern sind hier nicht erhoben.'],
+    ])
     for (const sheet of DATENLAGE_SHEETS) {
-      for (const g of sheet.groups) if (g !== land) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
+      for (const g of sheet.groups) if (!lands.includes(g)) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
     }
     expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
-  it('names Wien\'s row „Wien (Gemeinderat)" on the row and „Wien" in an opened step, as the summary says (04.12.2026)', () => {
-    const wien = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!.rows.find((r) => r.key === 'w')!
-    expect([wien.rowName, wien.name]).toEqual(['Wien (Gemeinderat)', 'Wien'])
-    expect(wien.summary).toContain('Gemeinderat')
-    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) if (row.key !== 'w') expect(row.rowName, row.key).toBe(row.name)
+  it('stands Wien under the bar of the Gemeinderat and under no other, named „Wien" on its row; no row has a bracket (04.12.2026)', () => {
+    const holding = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.rows.some((r) => r.key === 'w'))
+    expect(holding.map((g) => g.of)).toEqual(['Petition an den Gemeinderat'])
+    const wien = holding[0]!.rows[0]!
+    expect([wien.rowName, wien.name, wien.id]).toEqual(['Wien', 'Wien', 'anliegen-wien'])
+    expect(wien.summary).toBe('Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde; der Monitor folgt ihr nicht. Eine Petition an den Landtag regelt das Wiener Landesrecht nicht.')
+    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) expect(row.rowName, row.key).toBe(row.name)
   })
 
   it('explains only the states a sheet uses', () => {
@@ -264,6 +275,18 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     expect(cell('ktn', 'verlauf')).toEqual({ state: 'notSurveyed' })
     expect(cell('vbg', 'verlauf')).toEqual({ state: 'notRead', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' })
     for (const land of LAND_CODES) expect(cell(land, 'folge'), land).toEqual({ state: 'notSurveyed' })
+  })
+
+  it('leaves Salzburg\'s list „nicht erhoben": since 1 July 2025 the Land publishes submissions on a page nobody has read (§ 83a, 04.12.2026)', () => {
+    expect(cell('sbg', 'liste')).toEqual({ state: 'notSurveyed', text: 'kein Typ für Petitionen im Register des Landtags; seit 1. Juli 2025 sind Eingaben an den Landtag auf der Internetseite des Landes zu veröffentlichen, diese Seite ist nicht gelesen' })
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; wo das Land Eingaben seit 1. Juli 2025 veröffentlicht, ist nicht gelesen.')
+    for (const [step, c] of Object.entries(DATENLAGE_ANLIEGEN_CELLS.sbg!)) if (step !== 'liste') expect(c, step).toEqual({ state: 'notSurveyed' })
+  })
+
+  it('counts the states of the table: Salzburg\'s list moved from „nicht veröffentlicht" to „nicht erhoben" (04.12.2026)', () => {
+    const n: Partial<Record<DatenlageState, number>> = {}
+    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) for (const c of Object.values(row.cells)) n[c.state] = (n[c.state] ?? 0) + 1
+    expect(n).toEqual({ published: 15, partial: 4, notPublished: 5, partlyRead: 7, notRead: 6, outOfScope: 16, notSurveyed: 52 })
   })
 
   it('says for Wien first what the city\'s platform shows, then the one reason; for the EP petition that its portal turns programs away', () => {

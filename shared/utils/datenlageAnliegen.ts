@@ -8,13 +8,15 @@
  * summary now. The European Citizens' Initiative came over from the EU's
  * block.
  *
- * BARS „EU", „Bund", „Länder"; rows named as `/wege` names them. A Land's
- * row is the petition to its Landtag, and its cells come from one reading
- * of the Länder's sources (`docs/research/petitionen-laender-und-eu.md`,
- * 15.11.2026); the monitor reads no Land's petitions. Wien's row describes
- * the city's petition to the Gemeinderat, which concerns the administration
- * of the Gemeinde and so is not taken up; whether a petition to the Landtag
- * exists there is not checked.
+ * BARS „EU", „Bund" and twice „Länder"; rows named as `/wege` names them.
+ * A Land's row under the first bar of the Länder is the petition to its
+ * Landtag, and its cells come from one reading of the Länder's sources
+ * (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
+ * reads no Land's petitions. Wien stands under a bar of its own, the
+ * petition to the Gemeinderat: Wien's law regulates no petition to the
+ * Landtag, and its one regulated petition goes to the Gemeinderat and
+ * concerns the administration of the Gemeinde, so it is not taken up (PLE
+ * section 3, 04.12.2026).
  *
  * SEVEN STEPS in three phases. „Eingebracht von" and „Unterstützungen" are
  * the item page's own row titles (`anliegenView.ts`), „Verlauf" its
@@ -62,21 +64,35 @@ export const DATENLAGE_ANLIEGEN_DE = {
   intro: 'Petitionen, Bürgerinitiativen und Volksbegehren sind keine Entwürfe und gehen keinen der Schritte oben.',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
-  // Länder is not surveyed, stood here until 04.12.2026; the bar „Länder" says it since
-  // (`DATENLAGE_ANLIEGEN_LAND_BAR`), and Wien's row names its Gemeinderat.
+  // Länder is not surveyed, stood here until 04.12.2026; the two bars „Länder" say it since
+  // (`DATENLAGE_ANLIEGEN_LAND_BARS`).
   note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
 } as const
 
 /**
- * The bar „Länder" says what its rows are (04.12.2026): under „EU" and
+ * The two bars „Länder" say what their rows are (04.12.2026): under „EU" and
  * „Bund" a row is an instrument, under „Länder" a Land, standing for the
- * petition to its Landtag; until then only the sentence under the table said
- * so. PLE, introduction (only petitions examined).
+ * petition to its Landtag, or in Wien to the Gemeinderat; until then only the
+ * sentence under the table said so. One bar with Wien's row named „Wien
+ * (Gemeinderat)" until the same day: PLE section 3 found that Wien's law
+ * regulates no petition to the Landtag, only the one to the Gemeinderat
+ * (Gesetz über Petitionen in Wien § 1 Abs. 1 Z 2; GO Landtag § 17 Abs. 1).
+ * PLE, introduction (only petitions examined); the Gemeinden of the other
+ * Länder: PLE section 3, „Petitionen an die Gemeinde" (not surveyed here).
  */
-export const DATENLAGE_ANLIEGEN_LAND_BAR = {
-  of: 'Petition an den Landtag',
-  note: 'Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
+export const DATENLAGE_ANLIEGEN_LAND_BARS = {
+  landtag: {
+    of: 'Petition an den Landtag',
+    note: 'Das Wiener Landesrecht regelt keine Petition an den Landtag. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
+  },
+  gemeinderat: {
+    of: 'Petition an den Gemeinderat',
+    note: 'Petitionen an Gemeinden in den anderen Ländern sind hier nicht erhoben.',
+  },
 } as const
+
+/** The Land whose row stands under the second bar. */
+const GEMEINDERAT_LAND: LandCode = 'w'
 
 export type DatenlageAnliegenStep = 'liste' | 'wer' | 'unterstuetzung' | 'verlauf' | 'stellungnahmen' | 'erledigung' | 'folge'
 
@@ -293,8 +309,12 @@ const LAENDER: Readonly<Record<LandCode, Cells>> = {
     folge: ns,
   },
   sbg: {
-    // LTR:359-375 (the full type list); PLE „Salzburg, …".
-    liste: { state: 'notPublished', text: 'kein Typ für Petitionen im Register des Landtags' },
+    // LTR:359-375 (the full type list); PLE „Salzburg, …". `notSurveyed`, no longer
+    // `notPublished`, since 04.12.2026: § 83a Landtags-Geschäftsordnungsgesetz (RIS
+    // LSB40029282, read 04.12.2026) has the Land publish submissions to the Landtag on its
+    // website since 1 July 2025, a page nobody has read (PLE section 3, „Salzburg
+    // veröffentlicht Eingaben seit 1. Juli 2025"); the register's missing type proves no gap.
+    liste: { state: 'notSurveyed', text: 'kein Typ für Petitionen im Register des Landtags; seit 1. Juli 2025 sind Eingaben an den Landtag auf der Internetseite des Landes zu veröffentlichen, diese Seite ist nicht gelesen' },
     wer: ns,
     unterstuetzung: ns,
     verlauf: ns,
@@ -373,11 +393,11 @@ const SUMMARY: Readonly<Record<string, string>> = {
   ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt.',
   noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Ob das Register des Landtags sie führt, ist nicht geprüft.',
   ooe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.',
-  sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie.',
+  sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; wo das Land Eingaben seit 1. Juli 2025 veröffentlicht, ist nicht gelesen.',
   stmk: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe.',
   t: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Landtagsevidenz schließt Programme in ihrer robots.txt aus.',
   vbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie mit dem Tag des Einlangens.',
-  w: 'Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde; der Monitor folgt ihr nicht. Ob es eine Petition an den Landtag gibt, ist nicht geprüft.',
+  w: 'Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde; der Monitor folgt ihr nicht. Eine Petition an den Landtag regelt das Wiener Landesrecht nicht.',
 }
 
 /**
@@ -405,16 +425,11 @@ const ROW_SLUG: Readonly<Record<keyof typeof EU | keyof typeof BUND, string>> = 
   'petition-bundesrat': 'petition-bundesrat',
 }
 
-function row(key: string, name: string, slug: string, cells: Cells, rowName = name): DatenlageSheetRow {
-  return { key, id: `anliegen-${slug}`, name, rowName, summary: SUMMARY[key]!, cells, links: datenlageAnliegenLinks(key) }
+function row(key: string, name: string, slug: string, cells: Cells): DatenlageSheetRow {
+  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key]!, cells, links: datenlageAnliegenLinks(key) }
 }
 
-/**
- * Wien's row names its addressee on the row (04.12.2026): under the bar's „Petition an den
- * Landtag" it is the petition to the Gemeinderat (PLE, Wien). In an opened step, in
- * sentences and lists it stays „Wien".
- */
-const LAND_ROW_NAME: Readonly<Partial<Record<LandCode, string>>> = { w: 'Wien (Gemeinderat)' }
+const landRow = (land: LandCode) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land])
 
 /** Every row's cells, by row key: for the tests and the reading page. */
 export const DATENLAGE_ANLIEGEN_CELLS: Readonly<Record<string, Cells>> = { ...EU, ...BUND, ...LAENDER }
@@ -451,8 +466,14 @@ export const DATENLAGE_ANLIEGEN_SHEET: DatenlageSheet = {
     {
       key: 'land',
       label: LEVEL_LABEL_DE.land,
-      ...DATENLAGE_ANLIEGEN_LAND_BAR,
-      rows: LAND_CODES.map((land) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land], LAND_ROW_NAME[land])),
+      ...DATENLAGE_ANLIEGEN_LAND_BARS.landtag,
+      rows: LAND_CODES.filter((land) => land !== GEMEINDERAT_LAND).map(landRow),
+    },
+    {
+      key: 'land-gemeinderat',
+      label: LEVEL_LABEL_DE.land,
+      ...DATENLAGE_ANLIEGEN_LAND_BARS.gemeinderat,
+      rows: [landRow(GEMEINDERAT_LAND)],
     },
   ],
   steps: DATENLAGE_ANLIEGEN_STEPS,

@@ -419,7 +419,7 @@ the reasoning in full stands in that component's header comment.
   „Anliegen", the header's label: „Anliegen an das Parlament" is false for
   a table with EU and Länder rows. The European Citizens' Initiative moved
   from the EU's section to the Anliegen. A Land's row of the Anliegen is the
-  petition to its Landtag, from one reading of the Länder's sources
+  petition to its Landtag (Wien's to its Gemeinderat, below), from one reading of the Länder's sources
   (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
   reads no Land's petitions, and the paragraph under the table says so.
   **A bar names what its rows are when they are not what the other bars'
@@ -428,13 +428,19 @@ the reasoning in full stands in that component's header comment.
   an den Landtag", the addition in normal weight (`DatenlageSheetGroup`
   `of`), and its note says what of the Länder is not surveyed. Until then
   only the paragraph under the table said what a Land's row stands for, and
-  a reader found the bar confusing. The note is a row of its own under the
+  a reader found the bar confusing. Two bars of one level differ in what
+  their rows are: Wien stands under a bar of its own, „Länder · Petition an
+  den Gemeinderat", because Wien's law regulates no petition to the
+  Landtag and its one regulated petition goes to the Gemeinderat
+  (`docs/research/petitionen-laender-und-eu.md`, section 3, 04.12.2026).
+  Each bar's note says what it leaves out. No row carries a bracket: Wien's
+  row read „Wien (Gemeinderat)" under the Landtag's bar the same morning,
+  until the reading of the law texts. The note is a row of its own under the
   bar, one cell across the table, not part of the bar's `<th
   scope="rowgroup">`: a screen reader repeats a row group's header at every
   cell of the group, and a sentence there would be read at each mark. Bar
   and note read as one band; the note carries the bar's bottom hairline.
-  Wien's row reads „Wien (Gemeinderat)", its name in an opened step stays
-  „Wien"; in this table alone the Bund's „Petition" is „Petition an den
+  In this table alone the Bund's „Petition" is „Petition an den
   Nationalrat", beside „Petition an den Bundesrat" and the bar of the
   Landtage. Every line of the old blocks stands in a cell, a row's summary or the
   section's one sentence; no text states a licence. The bar „EU" is no level

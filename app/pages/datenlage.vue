@@ -62,7 +62,7 @@
 import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS, datenlageEuNote } from '#shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
-import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
+import { DATENLAGE_ANLIEGEN_CHECKED_ON, DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -148,7 +148,7 @@ const euNote = datenlageEuNote()
       <p class="text-sm text-ink-secondary">
         {{ DATENLAGE_ANLIEGEN_DE.note }}
       </p>
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_SHEETS_CHECKED_ON)" />
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_ANLIEGEN_CHECKED_ON)" />
     </ProseSection>
   </div>
 </template>
