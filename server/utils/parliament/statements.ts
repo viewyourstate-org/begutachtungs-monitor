@@ -13,6 +13,7 @@
  * sizing and the cap, which only exist here.)
  */
 import type { StatementMeta } from '#shared/types'
+import { gapLabelDe } from '#shared/utils/gaps'
 import { findLastRvLink, parseStages, type RvLink } from './detailJson'
 import { getDraftsForGp, getGegenstand } from './drafts'
 import {
@@ -100,7 +101,7 @@ const getStatementsForMe = defineCachedFunction(
       if (total === 0) {
         throw createError({
           statusCode: 502,
-          statusMessage: 'Stellungnahmen-Liste ist auf parlament.gv.at derzeit nicht abrufbar',
+          statusMessage: gapLabelDe('Stellungnahmen-Liste auf parlament.gv.at', 'unavailable'),
         })
       }
     }
@@ -120,7 +121,7 @@ const getStatementsForMe = defineCachedFunction(
       if (!institutions) {
         throw createError({
           statusCode: 502,
-          statusMessage: 'Organisationen der Stellungnahmen-Liste derzeit nicht abrufbar',
+          statusMessage: gapLabelDe('Organisationen der Stellungnahmen-Liste', 'unavailable'),
         })
       }
       stored = institutions
@@ -208,7 +209,7 @@ async function fetchWholeList(
     if (rows.length === 0) {
       throw createError({
         statusCode: 502,
-        statusMessage: 'Stellungnahmen-Liste ist auf parlament.gv.at derzeit nicht abrufbar',
+        statusMessage: gapLabelDe('Stellungnahmen-Liste auf parlament.gv.at', 'unavailable'),
       })
     }
   }
