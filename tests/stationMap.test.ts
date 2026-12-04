@@ -49,7 +49,6 @@ vi.mock('../server/utils/parliament/routePathsService', async () => {
   const { ANTRAG_PATHS } = await import('../shared/utils/antragPathTable')
   return {
     routePathsWithin: vi.fn(async (gp: string) => ({ paths: ANTRAG_PATHS[gp] ?? {}, partial: { initiativantrag: new Set(), ausschussantrag: new Set() }, checkedThrough: null })),
-    routePathOf: (routes: { paths: Record<number, unknown> }, inr: number) => routes.paths[inr] ?? null,
   }
 })
 vi.mock('../server/utils/ris/bgblService', () => ({
@@ -158,7 +157,7 @@ describe('a draft\'s own record does not arrive', () => {
   it('keeps that map ten minutes, not six hours — and then the row says what the record says', async () => {
     unreachable.add('ME-1')
     await getStationMapForGp('XXVIII')
-    expect(nitroCacheKeys()).toEqual(['stations-gp-v2:XXVIII'])
+    expect(nitroCacheKeys()).toEqual(['stations-gp-v3:XXVIII'])
 
     // Upstream recovers; inside the ten minutes the map is not rebuilt.
     unreachable.clear()

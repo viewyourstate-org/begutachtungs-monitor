@@ -54,7 +54,6 @@
  * with its own way of fetching.
  */
 import type { ChainCoverage, DraftDocument, DraftSummary, NamedInRv } from '../../../shared/types'
-import { antragPathFor } from '../../../shared/utils/antragPath'
 import { RV_LATENCY_CONTEXT_DAYS } from '../../../shared/utils/rvLatency'
 import { spanInDays } from '../../../shared/utils/format'
 import { mapWithConcurrency } from '../pool'
@@ -494,10 +493,10 @@ export function mayBeNamed(d: {
   active: boolean
   hasRv: boolean
   coverage: ChainCoverage
-  antragPath: unknown
+  motionPath: unknown
   successor: unknown
 }): boolean {
-  return !d.active && !d.hasRv && d.coverage === 'linked' && d.antragPath == null && d.successor == null
+  return !d.active && !d.hasRv && d.coverage === 'linked' && d.motionPath == null && d.successor == null
 }
 
 /** The state the page shows, out of an accepted verdict. */
@@ -516,7 +515,7 @@ export function namedInRvOf(v: Extract<NamedVerdict, { named: true }>): NamedInR
 export type NamedExclusion =
   /** Parliament links it to a Vorlage, or its text went as an Initiativantrag. */
   | 'verknuepft'
-  /** The wording ties it to an Initiativantrag (`antragPath.ts`), whole or in part. */
+  /** The wording ties it to an Initiativantrag (`motionPath.ts`), whole or in part. */
   | 'antrag'
   /** A same-title later draft exists (`related.ts`) — that one is where the story goes on. */
   | 'nachfolger'
@@ -536,9 +535,9 @@ export interface NamedIndexInput {
   linked: (inr: number) => boolean | null
   /**
    * Whether a motion route carries the draft's text, in whole or in part
-   * (`routePathsService.ts`, 04.12.2026). Absent: the measured table.
+   * (`routePathsService.ts`, 04.12.2026).
    */
-  hasRoute?: (inr: number) => boolean
+  hasRoute: (inr: number) => boolean
   /** List 101 of the period. */
   vorlagen: readonly VorlageRow[]
   /** The drafts the station map links to a Vorlage, beside what the Vorlage's own record names. */
@@ -574,7 +573,7 @@ export function namedCandidates(input: Pick<NamedIndexInput, 'gp' | 'drafts' | '
   for (const d of input.drafts) {
     if (d.gp !== input.gp) continue
     if (input.linked(d.inr) === true) excluded.push({ draft: d, reason: 'verknuepft' })
-    else if (input.hasRoute ? input.hasRoute(d.inr) : antragPathFor(d.gp, d.inr)) excluded.push({ draft: d, reason: 'antrag' })
+    else if (input.hasRoute(d.inr)) excluded.push({ draft: d, reason: 'antrag' })
     else if (findRelatedDrafts(d, pool).successor) excluded.push({ draft: d, reason: 'nachfolger' })
     else {
       const t = titleCoreOf(d.title)

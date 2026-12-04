@@ -58,7 +58,7 @@ import {
 } from '../app/utils/draftFilters'
 import type { BegutSearchEntry, RisConsultationKind } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { antragPathFor, carriesDraft } from '../shared/utils/antragPath'
+import { antragPathFor, carriesDraft } from '../shared/utils/motionPath'
 
 const empty: DraftFilterValues = {
   status: 'all',
@@ -923,17 +923,17 @@ describe('the select „Art" (14.11.2026)', () => {
     })
   })
   describe('„Gesetzesentwürfe, als Initiativantrag eingebracht"', () => {
-    const viaAntrag = { active: false, chain: { antragCitation: '1065/A' } }
+    const viaAntrag = { active: false, chain: { motionCitation: '1065/A' } }
     const plain = { active: false, chain: {} }
     const noChain = { active: false }
-    const running = { active: true, chain: { antragCitation: '1065/A' } }
+    const running = { active: true, chain: { motionCitation: '1065/A' } }
     const bundOnly = { bund: true, landsApply: false, ohneLandsApply: false }
 
     /* 04.12.2026: the committee's own motion, a row and an option of its own. */
     it('holds under „als Ausschussantrag" the drafts whose row names a committee motion, for the running period only', () => {
       expect(choiceOf({ art: 'als-ausschussantrag' })).toBe('als-ausschussantrag')
-      const committee = { active: false, chain: { antragCitation: '684 d.B.', antragRoute: 'ausschussantrag' as const } }
-      const antrag = { active: false, chain: { antragCitation: '1162/A' } }
+      const committee = { active: false, chain: { motionCitation: '684 d.B.', motionRoute: 'ausschussantrag' as const } }
+      const antrag = { active: false, chain: { motionCitation: '1162/A' } }
       expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', committee)).toBe(true)
       expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', antrag)).toBe(false)
       expect(choiceAdmitsMinisterialentwurf('als-antrag', committee)).toBe(false)
@@ -941,6 +941,16 @@ describe('the select „Art" (14.11.2026)', () => {
       expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBeNull()
       expect(artUnavailableFor(bundOnly, { gp: 'XXVII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
       expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII', chainsMissing: true })['als-ausschussantrag']).toBe(begutachtungGapReason('unread'))
+    })
+
+    it('stands both route options down while the chains were built before the live match finished, never empty', () => {
+      const unfinished = { gp: 'XXVIII', currentGp: 'XXVIII', routesUnfinished: true }
+      expect(artUnavailableFor(bundOnly, unfinished)['als-ausschussantrag']).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
+      expect(artUnavailableFor(bundOnly, unfinished)['als-antrag']).toBe('Die Daten werden gerade eingelesen – gleich verfügbar')
+      expect(artOptionReasonsFor(bundOnly, unfinished)['als-ausschussantrag']).toBe('wird gerade eingelesen')
+      // A closed period's reason comes first; chains missing outrank it.
+      expect(artUnavailableFor(bundOnly, { ...unfinished, gp: 'XXVII' })['als-ausschussantrag']).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
+      expect(artUnavailableFor(bundOnly, { ...unfinished, chainsMissing: true })['als-antrag']).toBe(begutachtungGapReason('unread'))
     })
 
     it('reads and writes `art=als-antrag`, apart from `antrag` (Initiativanträge ohne Entwurf)', () => {
@@ -979,7 +989,7 @@ describe('the select „Art" (14.11.2026)', () => {
       for (const [gp, byInr] of Object.entries(ANTRAG_PATHS)) {
         for (const inr of Object.keys(byInr).map(Number)) {
           const path = antragPathFor(gp, inr)
-          const row = { active: false, chain: carriesDraft(path) ? { antragCitation: path.antrag.citation } : {} }
+          const row = { active: false, chain: carriesDraft(path) ? { motionCitation: path.motion.citation } : {} }
           expect(choiceAdmitsMinisterialentwurf('als-antrag', row), `${gp}/${inr}`).toBe(carriesDraft(path))
         }
       }

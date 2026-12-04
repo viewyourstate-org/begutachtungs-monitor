@@ -169,7 +169,7 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
     const today = '2026-06-01'
     const running = treatyDetail(enactment())
     expect(vorlageStatusDe(running, today)).toBe('Genehmigt – Kundmachung ausstehend')
-    const [parlament, bgbl] = laterStations({ enactment: running.enactment, textEvolution: [], gpEnded: false, active: false, antragPath: null }, today)
+    const [parlament, bgbl] = laterStations({ enactment: running.enactment, textEvolution: [], gpEnded: false, active: false, motionPath: null }, today)
     expect(parlament.facts).toContain('genehmigt')
     expect(parlament.facts.join(' ')).not.toMatch(/beschlossen|kundgemacht/)
     expect(bgbl.facts).toEqual(['ausstehend'])
@@ -177,7 +177,7 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
 
     const ended = treatyDetail(enactment({ rvGpEnded: true }))
     expect(vorlageStatusDe(ended, today)).toBe('Genehmigt – im RIS bisher nicht verzeichnet')
-    const [, endedBgbl] = laterStations({ enactment: ended.enactment, textEvolution: [], gpEnded: true, active: false, antragPath: null }, today)
+    const [, endedBgbl] = laterStations({ enactment: ended.enactment, textEvolution: [], gpEnded: true, active: false, motionPath: null }, today)
     expect(endedBgbl.facts).toEqual(['im RIS bisher nicht verzeichnet'])
   })
 

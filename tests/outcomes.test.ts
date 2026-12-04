@@ -13,7 +13,8 @@ import {
   rvStationView,
   namedInRvNoComparisonDe,
   relatedGpSuffixDe,
-  antragCheckDe,
+  motionCheckDe,
+  motionUnreadableDe,
 } from '../app/utils/outcomes'
 import { RV_LATENCY_CONTEXT_DAYS } from '../shared/utils/rvLatency'
 import type { DraftDetail } from '../shared/types'
@@ -177,14 +178,14 @@ describe('rvStationView', () => {
       gpEnded: false,
       gpEndedOn: null,
       chainCoverage: 'linked',
-      antragPath: null,
+      motionPath: null,
       successor: null,
       enactment: null,
       ...overrides,
     } as unknown as DraftDetail
   }
   const enactment = (furtherRv: unknown[] = []) => ({ rvCitation: '518 d.B.', furtherRv }) as unknown as DraftDetail['enactment']
-  const antragPath = (draftShare: number) => ({ antrag: { citation: '1065/A' }, draftShare }) as unknown as DraftDetail['antragPath']
+  const motionPath = (draftShare: number) => ({ motion: { citation: '1065/A' }, draftShare }) as unknown as DraftDetail['motionPath']
 
   it('is all off without a draft', () => {
     expect(rvStationView(null)).toEqual({
@@ -192,12 +193,12 @@ describe('rvStationView', () => {
       named: null,
       lapsed: false,
       chainUnlinked: false,
-      viaAntrag: false,
+      viaMotion: false,
       noRvVerdict: null,
       noRvBaseRate: null,
       facts: [],
       context: null,
-      antragCheck: null,
+      motionCheck: null,
       takenUp: null,
       vorlageTiming: null,
     })
@@ -246,30 +247,38 @@ describe('rvStationView', () => {
 
   /* 04.12.2026: the motion routes are matched live. Only where that match
    * did not finish does the waiting state say up to when the search
-   * reaches (`antragCheckedThrough`). */
+   * reaches (`motionCheckedThrough`). */
   it('says how far the Antrag search reaches only where the live match did not finish', () => {
-    const behind = { antragCheckedThrough: '2026-12-04' } as Partial<DraftDetail>
-    expect(rvStationView(draft()).antragCheck).toBeNull()
-    expect(rvStationView(draft({ antragCheckedThrough: null })).antragCheck).toBeNull()
-    expect(rvStationView(draft(behind)).antragCheck).toBe(antragCheckDe('2026-12-04'))
-    expect(rvStationView(draft({ ...behind, deadline: daysAgo(400) })).antragCheck).toBe(antragCheckDe('2026-12-04'))
-    expect(rvStationView(draft({ ...behind, active: true, deadline: daysAgo(-10) })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ ...behind, enactment: enactment() })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ ...behind, antragPath: antragPath(0.9) })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ ...behind, gp: 'XXVII', gpEnded: true, gpEndedOn: '2024-10-23' })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ ...behind, chainCoverage: 'unknown' })).antragCheck).toBeNull()
+    const behind = { motionCheckedThrough: '2026-12-04' } as Partial<DraftDetail>
+    expect(rvStationView(draft()).motionCheck).toBeNull()
+    expect(rvStationView(draft({ motionCheckedThrough: null })).motionCheck).toBeNull()
+    expect(rvStationView(draft(behind)).motionCheck).toBe(motionCheckDe('2026-12-04'))
+    expect(rvStationView(draft({ ...behind, deadline: daysAgo(400) })).motionCheck).toBe(motionCheckDe('2026-12-04'))
+    expect(rvStationView(draft({ ...behind, active: true, deadline: daysAgo(-10) })).motionCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, enactment: enactment() })).motionCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, motionPath: motionPath(0.9) })).motionCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, gp: 'XXVII', gpEnded: true, gpEndedOn: '2024-10-23' })).motionCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, chainCoverage: 'unknown' })).motionCheck).toBeNull()
   })
 
   it('words the unfinished search as a passing gap, dated by the table', () => {
-    expect(antragCheckDe('2026-12-04')).toBe(
-      'Gerade nicht abrufbar: der Abgleich mit Initiativ- und Ausschussanträgen, die nach dem 04.12.2026 Gesetz wurden. ' +
+    expect(motionCheckDe('2026-12-04')).toBe(
+      'Gerade nicht abrufbar: der Abgleich mit Ausschussanträgen dieser Gesetzgebungsperiode und mit Initiativanträgen, die nach dem 04.12.2026 Gesetz wurden. ' +
       'Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.',
     )
   })
 
+  it('says the match cannot reach a draft whose own Gesetzestext is unreadable, in its place', () => {
+    const unreadable = { motionUnreadable: true, motionCheckedThrough: '2026-12-04' } as Partial<DraftDetail>
+    expect(rvStationView(draft(unreadable)).motionCheck).toBe(motionUnreadableDe())
+    expect(motionUnreadableDe()).toBe('Nicht lesbar: der Gesetzestext dieses Entwurfs; ob er als Antrag ins Parlament kam, lässt sich daher nicht prüfen.')
+    expect(rvStationView(draft({ ...unreadable, enactment: enactment() })).motionCheck).toBeNull()
+    expect(rvStationView(draft({ ...unreadable, active: true, deadline: daysAgo(-10) })).motionCheck).toBeNull()
+  })
+
   it('names the Initiativantrag instead of any waiting sentence, and the successor draft', () => {
-    const v = rvStationView(draft({ deadline: daysAgo(400), antragPath: antragPath(0.9), successor: {} as DraftDetail['successor'] }))
-    expect(v.viaAntrag).toBe(true)
+    const v = rvStationView(draft({ deadline: daysAgo(400), motionPath: motionPath(0.9), successor: {} as DraftDetail['successor'] }))
+    expect(v.viaMotion).toBe(true)
     expect(v.noRvVerdict).toBeNull()
     expect(v.context).toBeNull()
     expect(v.noRvBaseRate).toBeNull()
@@ -289,8 +298,8 @@ describe('rvStationView', () => {
   })
 
   it('keeps the waiting sentence where the Antrag carries too little of the draft', () => {
-    const v = rvStationView(draft({ antragPath: antragPath(0.2) }))
-    expect(v.viaAntrag).toBe(false)
+    const v = rvStationView(draft({ motionPath: motionPath(0.2) }))
+    expect(v.viaMotion).toBe(false)
     expect(v.facts.map((f) => f.key)).toEqual(['stand'])
   })
 
@@ -336,7 +345,7 @@ describe('rvStationView', () => {
 
   it('shows no „genannt" beside a Vorlage, an Antrag route or a period without links', () => {
     expect(rvStationView(draft({ namedInRv: named298, enactment: enactment() })).named).toBeNull()
-    expect(rvStationView(draft({ namedInRv: named298, antragPath: antragPath(0.9) })).named).toBeNull()
+    expect(rvStationView(draft({ namedInRv: named298, motionPath: motionPath(0.9) })).named).toBeNull()
     expect(rvStationView(draft({ namedInRv: named298, chainCoverage: 'unknown' })).named).toBeNull()
   })
 

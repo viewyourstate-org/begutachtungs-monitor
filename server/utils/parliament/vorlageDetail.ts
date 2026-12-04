@@ -6,7 +6,9 @@
  *
  * Deliberately uncached, like `getDraftDetail`: composition over leaf caches.
  */
-import type { NotFollowedData, ProcedureItemKind, ProcedureRoot, VorlageDetail } from '#shared/types'
+import type { MotionRoute, NotFollowedData, ProcedureItemKind, ProcedureRoot, VorlageDetail } from '#shared/types'
+import { draftCarriedBy } from '#shared/utils/motionPath'
+import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
 import { itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
 import { withinBudget } from '../http/budget'
@@ -14,7 +16,7 @@ import { getLawsWithoutBegutachtung } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
 import { getCurrentGp, getDraftsForGp, getGegenstand } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
-import { draftCarriedBy, routePathsWithin } from './routePathsService'
+import { routePathsWithin } from './routePathsService'
 import { assembleVorlageDetail, draftOfPreconst, pageKindOf, relatedItemsOf, relatedWithPages, type VorlageContent } from './vorlageDetailAssembly'
 import { EBR_DOKTYP, findBundesratObjection, lawOfEbr, type EbrContent } from './detailJson'
 import { anliegenPath } from '#shared/utils/anliegen'
@@ -148,23 +150,27 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   )
   // A Vorlage that names its draft redirects there; the check would be moot.
   const named = itemKind === 'regierungsvorlage' && (content.preconst ?? []).some((p) => p?.ityp === 'ME')
-  const motion = itemKind === 'initiativantrag' || itemKind === 'ausschussantrag'
-  const routes = motion ? await routePathsWithin(root.gp, ROUTES_BUDGET_MS) : null
-  const [evidence, relatedItems] = await Promise.all([
+  // The motion routes of the page's period, beside the other reads.
+  const motionRoute: MotionRoute | null = itemKind === 'initiativantrag' || itemKind === 'ausschussantrag' ? itemKind : null
+  const routesP = motionRoute ? routePathsWithin(root.gp, ROUTES_BUDGET_MS) : Promise.resolve(null)
+  const [evidence, relatedItems, routes] = await Promise.all([
     named ? false : evidenceOfNoBegutachtung(root, itemKind, content, Boolean(enactment.bgblNumber)),
     // Only a committee's motion links what it relates to (its parent); the
-    // other kinds name nothing on the page yet, so no record is read.
+    // other kinds name nothing on the page yet, so no record is read. A
+    // parent of another period is read off that period's measured table.
     itemKind === 'ausschussantrag'
-      ? relatedWithPages(content, getGegenstand, (gp, inr) => (gp === root.gp && routes ? draftCarriedBy(routes, gp, 'initiativantrag', inr) : null))
+      ? routesP.then((own) => relatedWithPages(content, getGegenstand, (gp, inr) =>
+          draftCarriedBy(gp === root.gp && own ? own.paths : (ANTRAG_PATHS[gp] ?? {}), gp, 'initiativantrag', inr)))
       : Promise.resolve(relatedItemsOf(content.reference)),
+    routesP,
   ])
   /* The draft whose text this motion carries (04.12.2026): the motion
    * routes, read on the server, so the page says what the draft's page
    * says. */
-  const carriedDraft = routes && motion ? draftCarriedBy(routes, root.gp, itemKind, root.inr) : null
+  const carriedDraft = routes && motionRoute ? draftCarriedBy(routes.paths, root.gp, motionRoute, root.inr) : null
   // A parent this page names as consulted outranks the list: the station
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
   const withoutBegutachtung = evidence && !relatedItems.some((r) => r.consultedDraft)
-  return { ...assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems }), carriedDraft }
+  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems, carriedDraft })
 }

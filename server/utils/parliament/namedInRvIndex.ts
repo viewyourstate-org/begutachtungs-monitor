@@ -130,7 +130,7 @@ const buildIndex = defineCachedFunction(
       // The map's word where it has the draft: a Vorlage, or the Antrag route.
       linked: (inr) => {
         const c = chains[inr]
-        return c ? Boolean(c.rvCitation || c.antragCitation) : null
+        return c ? Boolean(c.rvCitation || c.motionCitation) : null
       },
       vorlagen,
       linksOf: (v: WitnessVorlage) => linkedTo.get(`${v.gp}/${v.inr}`) ?? [],

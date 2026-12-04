@@ -49,7 +49,7 @@
  */
 import type { BundesratObjection, DraftChain, NoPromulgation, TreatyKind } from '#shared/types'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED, furtherChain, stationFor } from '#shared/utils/draftStations'
-import { carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/motionPath'
 import {
   extractBgblLink,
   findBundesratArrival,
@@ -73,7 +73,7 @@ import { DAY_STALE_S } from '../cache/ttl'
 import { findBgblForTreaty, findBgblIForVorlage, getBgblIssueDate } from '../ris/bgblService'
 import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjection } from './bundesratObjection'
 import { topicsOf } from './topics'
-import { routePathOf, routePathsWithin, type RoutePaths } from './routePathsService'
+import { routePathsWithin, type RoutePaths } from './routePathsService'
 
 /** Six hours: a station moves on the scale of days. Past them the map is
  *  still served, up to a day old (`DAY_STALE_S`), while it rebuilds behind
@@ -203,19 +203,19 @@ async function chainOf(
     if (!rv) {
       /* No Vorlage in the stage record — but the text may have come as an
        * Initiativantrag or as the committee's own motion, which no pointer
-       * records (`antragPath.ts`, `routePathsService.ts`). Only where the
+       * records (`motionPath.ts`, `routePathsService.ts`). Only where the
        * motion carries the draft does the station move; the route skips
        * the Vorlage, so `rvCitation` stays null and the Kundmachung is the
        * motion's. A lookup in the routes read once per map, no request. */
-      const path = routePathOf(routes, inr)
+      const path = routes.paths[inr] ?? null
       if (!carriesDraft(path)) return { chain: nothing, complete: true, ...topicsRead }
-      const day = await kundmachungDateOf(path.antrag.bgblNumber)
+      const day = await kundmachungDateOf(path.motion.bgblNumber)
       const chain: DraftChain = {
         ...nothing,
         station: 'bgbl',
-        bgblNumber: path.antrag.bgblNumber,
-        antragCitation: path.antrag.citation,
-        ...(path.route ? { antragRoute: path.route } : {}),
+        bgblNumber: path.motion.bgblNumber,
+        motionCitation: path.motion.citation,
+        ...(path.route ? { motionRoute: path.route } : {}),
         bgblDate: day.answered ? day.value : null,
       }
       return { chain, complete: day.answered, ...topicsRead }
@@ -234,7 +234,7 @@ async function chainOf(
     let bundesratObjection: BundesratObjection | null = null
     let treaty: TreatyKind | null = null
     let treatyLink: ReturnType<typeof extractBgblLink> = null
-    let antragCitation: string | undefined
+    let motionCitation: string | undefined
     // False where a read of the Vorlage's side failed — the chain stands on
     // what did answer, and the map is kept only briefly.
     let complete = true
@@ -291,7 +291,7 @@ async function chainOf(
           const link = extractBgblLink(antrag.content?.status?.bgbllinks)
           if (link?.number) {
             bgblNumber = link.number
-            antragCitation = successor.citation
+            motionCitation = successor.citation
           }
         } catch {
           // Per-item tolerance: the stated successor is enrichment.
@@ -376,7 +376,7 @@ async function chainOf(
         ...(bundesratObjection ? { bundesratObjection } : {}),
         ...(treaty ? { treaty } : {}),
         rvLinks: rvLinks.map((l) => ({ gp: l.gp, inr: l.inr })),
-        ...(antragCitation ? { antragCitation } : {}),
+        ...(motionCitation ? { motionCitation } : {}),
         ...(bgblSearch ? { bgblSearch } : {}),
       },
       complete,
@@ -396,6 +396,8 @@ interface StationMapBuild {
   /** `inr` → the labels; `[]` for a draft not tagged yet. A draft whose
    *  record was not read, or whose topics could not be, has no entry. */
   topics: Record<number, string[]>
+  /** How far the motion routes reach that the chains were built with (`RoutePaths.checkedThrough`). */
+  routesCheckedThrough: string | null
 }
 
 /** The map below, and whether every read it rests on answered — the cached half. */
@@ -448,15 +450,16 @@ const buildStationMap = defineCachedFunction(
      * draft: those drafts are unknown on every list (no entry), never
      * „Noch ohne Thema" — and a changed record format shows here first. */
     if (topicsUnread) console.warn(`[stations] ${gp}: Themen bei ${topicsUnread} Entwürfen in unbekannter Form, nicht gelesen`)
-    return { value: { chains: out, topics }, complete: housesRead && routes.checkedThrough === null && reads.every((r) => r.complete) }
+    return { value: { chains: out, topics, routesCheckedThrough: routes.checkedThrough }, complete: housesRead && routes.checkedThrough === null && reads.every((r) => r.complete) }
   },
   {
     /* `-v2` since 03.12.2026: the value holds the topics beside the chains.
      * An entry written before holds the chains alone, and read as the new
      * shape it would answer every draft of the period as unknown at best —
      * or, read carelessly, as „Noch ohne Thema". The new name leaves it
-     * unread until it expires. */
-    name: 'stations-gp-v2',
+     * unread until it expires. `-v3` since 04.12.2026: it also holds how far
+     * the motion routes it was built with reach (`routesCheckedThrough`). */
+    name: 'stations-gp-v3',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     // A complete map is served up to a day old while it rebuilds; one with a
@@ -474,6 +477,16 @@ const buildStationMap = defineCachedFunction(
  */
 export async function getStationMapForGp(gp: string): Promise<Record<number, DraftChain>> {
   return (await buildStationMap(gp)).value.chains
+}
+
+/**
+ * How far the motion routes reached that the map was built with
+ * (`RoutePaths.checkedThrough`): null where every law of the period was
+ * matched, else the day the search reaches — until the map is rebuilt
+ * (within `INCOMPLETE_MAP_TTL_MS`), a draft row may lack its motion route.
+ */
+export async function getRoutesReachForGp(gp: string): Promise<string | null> {
+  return (await buildStationMap(gp)).value.routesCheckedThrough
 }
 
 /**

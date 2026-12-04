@@ -39,7 +39,7 @@ import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
 import { DATENLAGE_SOURCES, type DatenlageState } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
-import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/antragPath'
+import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { topicsFromQuery } from './topics'
 
 /**
@@ -323,7 +323,7 @@ export function searchBundHalves(
  * (`choiceAdmitsMinisterialentwurf`), all of them also under
  * „Gesetzesentwürfe" and „Alle mit Entwurf" — never a RIS record, a Land's
  * draft or a row without a draft. The list's one option on an inferred fact
- * (`antragPath.ts`, matched by wording; the row says so itself), offered only
+ * (`motionPath.ts`, matched by wording; the row says so itself), offered only
  * for the periods the table covers (`ANTRAG_ROUTE_UNAVAILABLE`).
  */
 export type ArtChoice = '' | 'mit' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'
@@ -528,7 +528,7 @@ export function choiceAdmitsSearchHit(choice: ArtChoice, entry: BegutSearchEntry
  *  for the Antrag that carries its text (`/api/antraege` leaves it out). */
 export function choiceAdmitsMinisterialentwurf(
   choice: ArtChoice,
-  draft: Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null },
+  draft: Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null },
 ): boolean {
   if (choice === 'als-antrag' || choice === 'initiativantraege') return antragRouteCitation(draft) !== null
   if (choice === 'als-ausschussantrag') return committeeRouteCitation(draft) !== null
@@ -831,20 +831,28 @@ export interface ArtAnswers {
   chainsMissing?: boolean
   /** The running period ('' while unknown): the committee's route is matched for it alone. */
   currentGp?: string
+  /** The rows' chains were built before the motion routes' live match finished (`routesCheckedThrough`). */
+  routesUnfinished?: boolean
 }
 
-/* „als Initiativantrag": a period the route table does not cover, or rows
- * that came without the chain that names the route. */
+/* Both route options: rows that came without the chain that names the
+ * route, or chains built before the live match finished — then a row may
+ * lack its route for a while (04.12.2026), never an empty list. */
+function routeRowsReason(a: ArtAnswers, gapText: GapText): string | null {
+  if (a.chainsMissing) return gapText('unread')
+  return a.routesUnfinished ? gapText('pending') : null
+}
+
+/* „als Initiativantrag": a period the route table does not cover, else as both. */
 function antragRouteReason(a: ArtAnswers, gapText: GapText): string | null {
   if (a.gp && !antragPathsCover(a.gp)) return ANTRAG_ROUTE_UNAVAILABLE
-  return a.chainsMissing ? gapText('unread') : null
+  return routeRowsReason(a, gapText)
 }
 
-/* „als Ausschussantrag": a period other than the running one, or rows
- * that came without the chain that names the route. */
+/* „als Ausschussantrag": a period other than the running one, else as both. */
 function committeeRouteReason(a: ArtAnswers, gapText: GapText): string | null {
   if (a.gp && a.currentGp && a.gp !== a.currentGp) return COMMITTEE_ROUTE_UNAVAILABLE
-  return a.chainsMissing ? gapText('unread') : null
+  return routeRowsReason(a, gapText)
 }
 
 type GapText = (gap: LawsWithoutBegutachtungGap | null | undefined, coversFrom?: string) => string | null

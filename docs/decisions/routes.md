@@ -140,8 +140,8 @@ not yet followed, or the EU cycle, starts there.
   where it leads („Stellungnahme möglich: Ausschussantrag, Parlament –
   offene anzeigen", `wegCellLinkName`); on the rails the mark's word is the
   link. A mark whose kind no view holds open there gets no link, its reason
-  at the row (`openSkip`): „als Initiativantrag" (the route is known only
-  once kundgemacht), the Ausschussantrag (a row under its own option only
+  at the row (`openSkip`): „als Initiativantrag" and „als Ausschussantrag"
+  (the route is known only once kundgemacht), the Ausschussantrag (a row under its own option only
   where „ohne Entwurf" is evidenced, never before its law), the Bundesrat's
   motion (no option of its own). The header „Parlament" of the Bund leads
   to the list's tab, although it is empty on days when nothing is between

@@ -13,7 +13,7 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
-import { carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/motionPath'
 
 export interface ItemKindCopy {
   /** The kind as a noun: the identity line, the title, and on the rail the

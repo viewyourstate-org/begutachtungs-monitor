@@ -223,7 +223,7 @@ describe('Zone 4 — Stand', () => {
         rvDate: '2025-05-07',
         bgblNumber: 'Bundesgesetzblatt I Nr. 65/2025',
         filingOpen: false,
-        antragCitation: '416/A',
+        motionCitation: '416/A',
         notPromulgated: { date: '2025-09-24', reason: 'formalfehler', successorAntrag: { gp: 'XXVIII', inr: 416, citation: '416/A' } },
       },
     }))

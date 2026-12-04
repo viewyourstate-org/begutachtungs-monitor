@@ -33,14 +33,14 @@
  * Pure module: no Nuxt auto-imports, so server, app and vitest read the same
  * table.
  */
-import type { AntragPath, DraftChain } from '../types'
+import type { MotionPath, DraftChain, MotionRoute } from '../types'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from './antragPathTable'
 
 /** From this share of the draft's own Gesetzestext on, the draft took the Antrag route. */
 export const CARRIES_DRAFT_SHARE = 0.5
 
 /** The path for one draft, or null where the table names none. */
-export function antragPathFor(gp: string, inr: number): AntragPath | null {
+export function antragPathFor(gp: string, inr: number): MotionPath | null {
   return ANTRAG_PATHS[gp]?.[inr] ?? null
 }
 
@@ -60,11 +60,11 @@ export function antragPathsCover(gp: string): boolean {
  * („als Initiativantrag 1065/A", `viewOfDraft`), or null — the one condition
  * the row's words and the list's option „Gesetzesentwürfe, als Initiativantrag
  * eingebracht" share, so the option holds exactly the rows that say so. Both
- * routes of `DraftChain.antragCitation`: the inferred one (this table) and the
+ * routes of `DraftChain.motionCitation`: the inferred one (this table) and the
  * stated successor of a Beschluss not promulgated.
  */
-export function antragRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null }): string | null {
-  return !d.active && d.chain?.antragCitation && d.chain.antragRoute !== 'ausschussantrag' ? d.chain.antragCitation : null
+export function antragRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null }): string | null {
+  return !d.active && d.chain?.motionCitation && d.chain.motionRoute !== 'ausschussantrag' ? d.chain.motionCitation : null
 }
 
 /**
@@ -72,12 +72,12 @@ export function antragRouteCitation(d: { active: boolean; chain?: Pick<DraftChai
  * („als Ausschussantrag 684 d.B.", 04.12.2026), or null. Not a row of the
  * option „als Initiativantrag eingebracht", whose name it would make untrue.
  */
-export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null }): string | null {
-  return !d.active && d.chain?.antragCitation && d.chain.antragRoute === 'ausschussantrag' ? d.chain.antragCitation : null
+export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'motionCitation' | 'motionRoute'> | null }): string | null {
+  return !d.active && d.chain?.motionCitation && d.chain.motionRoute === 'ausschussantrag' ? d.chain.motionCitation : null
 }
 
-/** The route's word: „Initiativantrag" or „Ausschussantrag" (`AntragPath.route`). */
-export function routeWordDe(path: Pick<AntragPath, 'route'>): string {
+/** The route's word: „Initiativantrag" or „Ausschussantrag" (`MotionPath.route`). */
+export function routeWordDe(path: Pick<MotionPath, 'route'>): string {
   return path.route === 'ausschussantrag' ? 'Ausschussantrag' : 'Initiativantrag'
 }
 
@@ -85,7 +85,7 @@ export function routeWordDe(path: Pick<AntragPath, 'route'>): string {
  * The same condition on a draft's own page, which carries no `chain`
  * (14.11.2026): the path graphic's row „als Initiativantrag eingebracht"
  * (`wegFor`) must hold the drafts the list's option holds. Both routes, as
- * `stationMap.ts` sets `antragCitation`: the inferred one (no Vorlage, the
+ * `stationMap.ts` sets `motionCitation`: the inferred one (no Vorlage, the
  * Antrag carries the draft) and the stated successor of a Gesetzesbeschluss
  * not promulgated whose Antrag links a Kundmachung (2/ME XXVIII → 80 d.B. →
  * 416/A). Before only the first was asked, so 2/ME's page pointed at the
@@ -93,51 +93,57 @@ export function routeWordDe(path: Pick<AntragPath, 'route'>): string {
  */
 export function draftTookAntragRoute(d: {
   active: boolean
-  antragPath: AntragPath | null | undefined
+  motionPath: MotionPath | null | undefined
   enactment: { bgblNumber: string | null; successor: { bgblNumber: string | null } | null } | null
 }): boolean {
   if (d.active) return false
   // The Initiativantrag only: a committee's motion is its own route (04.12.2026).
-  if (!d.enactment) return carriesDraft(d.antragPath) && d.antragPath.route !== 'ausschussantrag'
+  if (!d.enactment) return carriesDraft(d.motionPath) && d.motionPath.route !== 'ausschussantrag'
   return !d.enactment.bgblNumber && Boolean(d.enactment.successor?.bgblNumber)
 }
 
 /**
  * The committee's route on a draft's own page (04.12.2026): no Vorlage, and
- * the committee's motion carries the draft (`AntragPath.route`). The row
+ * the committee's motion carries the draft (`MotionPath.route`). The row
  * „als Ausschussantrag eingebracht" of the route graphic (`wegFor`).
  */
 export function draftTookCommitteeRoute(d: {
   active: boolean
-  antragPath: AntragPath | null | undefined
+  motionPath: MotionPath | null | undefined
   enactment: unknown
 }): boolean {
-  return !d.active && !d.enactment && carriesDraft(d.antragPath) && d.antragPath.route === 'ausschussantrag'
+  return !d.active && !d.enactment && carriesDraft(d.motionPath) && d.motionPath.route === 'ausschussantrag'
 }
 
 /** Does the Antrag carry most of the draft — may the station move? */
-export function carriesDraft(path: AntragPath | null | undefined): path is AntragPath {
+export function carriesDraft(path: MotionPath | null | undefined): path is MotionPath {
   return Boolean(path && path.draftShare >= CARRIES_DRAFT_SHARE)
 }
 
 /**
- * The other direction (decision 9 of 14.11.2026): the draft whose text an
- * Antrag carries in full or in part, for the Antrag's own page — or null.
- * The table is keyed by the draft's period and the Antrag is of the same
- * one (`meAntragJoin.ts` joins within a period). Which of the two claims the
- * page may make is `carriesDraft(path)`.
+ * The other direction (decision 9 of 14.11.2026; the committee's motion
+ * since 04.12.2026): the draft whose text a motion carries in full or in
+ * part, for the motion's own page — or null. `paths` are one period's, by
+ * draft number (the measured table, or the live routes on top of it); the
+ * motion is of the same period (`meAntragJoin.ts` joins within one). Which
+ * of the two claims the page may make is `carriesDraft(path)`.
  */
-export function draftOfAntrag(gp: string, antragInr: number): { gp: string; inr: number; path: AntragPath } | null {
-  for (const [draftInr, path] of Object.entries(ANTRAG_PATHS[gp] ?? {})) {
-    if (path.antrag.inr === antragInr) return { gp, inr: Number(draftInr), path }
+export function draftCarriedBy(
+  paths: Readonly<Record<number, MotionPath>>,
+  gp: string,
+  route: MotionRoute,
+  motionInr: number,
+): { gp: string; inr: number; path: MotionPath } | null {
+  for (const [draftInr, path] of Object.entries(paths)) {
+    if (path.motion.inr === motionInr && (path.route ?? 'initiativantrag') === route) return { gp, inr: Number(draftInr), path }
   }
   return null
 }
 
 /** The Antrag's page at Parliament. */
-export function antragUrl(gp: string, path: AntragPath): string {
+export function motionUrl(gp: string, path: MotionPath): string {
   // A committee's motion is filed under its Ausschussbericht, item `I`.
-  return `https://www.parlament.gv.at/gegenstand/${gp}/${path.route === 'ausschussantrag' ? 'I' : 'A'}/${path.antrag.inr}`
+  return `https://www.parlament.gv.at/gegenstand/${gp}/${path.route === 'ausschussantrag' ? 'I' : 'A'}/${path.motion.inr}`
 }
 
 /** „81 %" — whole percent, the precision the shingle measure supports. */

@@ -42,7 +42,7 @@ import {
   rowDay,
   vorlageRow,
 } from '#shared/utils/draftOrder'
-import { antragRouteCitation } from '#shared/utils/antragPath'
+import { antragRouteCitation } from '#shared/utils/motionPath'
 import { noSourceReadable } from '~/utils/readableSources'
 import { viewOfRow } from '~/utils/entryView'
 import {
@@ -616,6 +616,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     gp: span.value.gp || meData.value?.gp || '',
     chainsMissing: meData.value?.stationsAvailable === false,
     currentGp: availableGps.value[0] ?? '',
+    routesUnfinished: Boolean(meData.value?.routesCheckedThrough),
   }))
   const artUnavailable = computed(() => artUnavailableFor(artSources.value, artAnswers.value))
   /* The option that filters: the chosen one, or „Alle Arten" where it cannot. */

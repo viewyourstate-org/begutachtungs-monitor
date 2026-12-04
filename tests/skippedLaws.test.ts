@@ -7,7 +7,7 @@
  * row that is not there, never in one that says too much.
  */
 import { describe, expect, it } from 'vitest'
-import type { AntragPath } from '../shared/types'
+import type { MotionPath } from '../shared/types'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
 import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
 import { EXEMPT, budgetExemptReason, exemptReasonFor, isBudgetLawTitle } from '../shared/utils/budgetExempt'
@@ -39,10 +39,10 @@ const vorlage = (inr: number, title: string, date = '2026-01-14'): ParliamentIte
   ({ inr, citation: `${inr} d.B.`, title, date })
 
 /** XXVIII/42/ME → 460/A, the Stromkosten-Ausgleichsgesetz (`antragPathTable.ts`). */
-const PATH_460: AntragPath = {
-  antrag: { citation: '460/A', inr: 460, title: 'Stromkosten-Ausgleichsgesetz 2025 – SAG 2025', einlangen: '2025-09-24', bgblNumber: 'Bundesgesetzblatt I Nr. 67/2025' },
+const PATH_460: MotionPath = {
+  motion: { citation: '460/A', inr: 460, title: 'Stromkosten-Ausgleichsgesetz 2025 – SAG 2025', einlangen: '2025-09-24', bgblNumber: 'Bundesgesetzblatt I Nr. 67/2025' },
   draftShare: 1,
-  antragShare: 1,
+  motionShare: 1,
   duringFrist: false,
 }
 
@@ -51,7 +51,7 @@ function input(over: Partial<SkippedLawsInput> = {}): SkippedLawsInput {
     gp: 'XXVIII',
     records: [record()],
     chains: [],
-    antragPaths: {},
+    motionPaths: {},
     vorlagen: [],
     antraege: [antrag(667)],
     // A draft on another law, before the Antrag: the title check runs and finds nothing.
@@ -111,15 +111,15 @@ describe('classifySkippedLaws — consulted', () => {
 
   it('via the Antrag table, whatever share of the draft the Antrag carries', () => {
     const r = record({ nummer: 'BGBl. I Nr. 67/2025', initiativantraege: [460] })
-    expect(classOf(input({ records: [r], antragPaths: { XXVIII: { 42: PATH_460 } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
+    expect(classOf(input({ records: [r], motionPaths: { XXVIII: { 42: PATH_460 } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
     // 72/A carries 3 % of XXVIII/6/ME — still a consulted text in the Antrag.
-    const weak = { ...PATH_460, antrag: { ...PATH_460.antrag, inr: 667, citation: '667/A', bgblNumber: 'Bundesgesetzblatt I Nr. 99/2099' }, draftShare: 0.03 }
-    expect(classOf(input({ antragPaths: { XXVIII: { 6: weak } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
+    const weak = { ...PATH_460, motion: { ...PATH_460.motion, inr: 667, citation: '667/A', bgblNumber: 'Bundesgesetzblatt I Nr. 99/2099' }, draftShare: 0.03 }
+    expect(classOf(input({ motionPaths: { XXVIII: { 6: weak } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
   })
 
   it('via an Antrag a draft of the period before carries, by its Kundmachung', () => {
     const r = record({ nummer: 'BGBl. I Nr. 67/2025', initiativantraege: [460] })
-    expect(classOf(input({ records: [r], antragPaths: { XXVII: { 999: PATH_460 } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
+    expect(classOf(input({ records: [r], motionPaths: { XXVII: { 999: PATH_460 } } }))[0]).toEqual({ kind: 'consulted', via: 'antrag' })
   })
 
   it('wins when a record names a Vorlage and an Antrag, whichever carries the draft', () => {
@@ -127,7 +127,7 @@ describe('classifySkippedLaws — consulted', () => {
     const r = record({ regierungsvorlagen: [300], initiativantraege: [667] })
     const viaRv = classOf(input({ records: [r], chains: [{ rvLinks: [{ gp: 'XXVIII', inr: 300 }] }], vorlagen: [vorlage(300, 'ASVG, Änderung')] }))
     expect(viaRv[0]!.kind).toBe('consulted')
-    const viaAntrag = classOf(input({ records: [r], vorlagen: [vorlage(300, 'ASVG, Änderung')], antragPaths: { XXVIII: { 1: { ...PATH_460, antrag: { ...PATH_460.antrag, inr: 667 } } } } }))
+    const viaAntrag = classOf(input({ records: [r], vorlagen: [vorlage(300, 'ASVG, Änderung')], motionPaths: { XXVIII: { 1: { ...PATH_460, motion: { ...PATH_460.motion, inr: 667 } } } } }))
     expect(viaAntrag[0]!.kind).toBe('consulted')
   })
 })
@@ -235,7 +235,7 @@ describe('classifySkippedLaws — a law from a committee\'s motion (decision 2, 
 
   it('says nothing where its „Bezug zu" parent was consulted', () => {
     // An Antrag in the route table (any share), or one with a part of a consulted text.
-    expect(classOf(buaInput({ antragPaths: { XXVIII: { 42: { ...PATH_460, antrag: { ...PATH_460.antrag, inr: 14, citation: '14/A' } } } } }))[0])
+    expect(classOf(buaInput({ motionPaths: { XXVIII: { 42: { ...PATH_460, motion: { ...PATH_460.motion, inr: 14, citation: '14/A' } } } } }))[0])
       .toEqual({ kind: 'unknown', reason: 'related-consulted' })
     expect(classOf(buaInput({ antragPartial: { XXVIII: [14] } }))[0]).toEqual({ kind: 'unknown', reason: 'related-consulted' })
     // A Regierungsvorlage a draft's stage record links (365 d.B. → 312 d.B. → XXVIII/32/ME).
@@ -250,12 +250,12 @@ describe('classifySkippedLaws — a law from a committee\'s motion (decision 2, 
   /* 04.12.2026: the motion routes match a committee's motion to the draft
    * whose text it carries (129/ME XXVIII → 684 d.B.). */
   it('is consulted where the committee\'s motion carries a draft\'s text, and says nothing on a part of one', () => {
-    const route = { ...PATH_460, antrag: { ...PATH_460.antrag, inr: 14, citation: '14 d.B.' }, route: 'ausschussantrag' as const }
-    expect(classOf(buaInput({ antragPaths: { XXVIII: { 42: route } } }))[0]).toEqual({ kind: 'consulted', via: 'ausschussantrag' })
+    const route = { ...PATH_460, motion: { ...PATH_460.motion, inr: 14, citation: '14 d.B.' }, route: 'ausschussantrag' as const }
+    expect(classOf(buaInput({ motionPaths: { XXVIII: { 42: route } } }))[0]).toEqual({ kind: 'consulted', via: 'ausschussantrag' })
     expect(classOf(buaInput({ ausschussPartial: { XXVIII: [14] } }))[0]).toEqual({ kind: 'unknown', reason: 'partial-text' })
     // The committee's route is no Antrag: an Antrag 14/A of the period stays unrelated to it.
     const antragWithSameNumber = record({ id: 'BGBLA_2024_I_157', nummer: 'BGBl. I Nr. 157/2024', initiativantraege: [14] })
-    expect(classOf(buaInput({ records: [antragWithSameNumber], antragPaths: { XXVIII: { 42: route } } }))[0]!.kind).not.toBe('consulted')
+    expect(classOf(buaInput({ records: [antragWithSameNumber], motionPaths: { XXVIII: { 42: route } } }))[0]!.kind).not.toBe('consulted')
   })
 
   it('errs towards silence on every other doubt', () => {

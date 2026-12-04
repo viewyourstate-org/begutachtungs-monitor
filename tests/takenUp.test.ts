@@ -194,7 +194,7 @@ describe('the class → the fact line', () => {
 
 describe('the row in „Die Regierungsvorlage"', () => {
   const taken: TakenUp = { kind: 'read', citation: '135 d.B.', class: 4, begutachtungNamed: true, readOn: '2026-11-28', passages: [], notShown: 0, explanationsUrl: null }
-  const draft = (o: Partial<DraftDetail>) => ({ gp: 'XXVIII', active: false, gpEnded: false, chainCoverage: 'linked', antragPath: null, successor: null, deadline: '2025-05-01', ...o }) as unknown as DraftDetail
+  const draft = (o: Partial<DraftDetail>) => ({ gp: 'XXVIII', active: false, gpEnded: false, chainCoverage: 'linked', motionPath: null, successor: null, deadline: '2025-05-01', ...o }) as unknown as DraftDetail
   const enactment = { rvCitation: '135 d.B.', furtherRv: [] } as unknown as DraftDetail['enactment']
 
   it('stands under „Eingebracht", in /zahlen\'s order and words', () => {

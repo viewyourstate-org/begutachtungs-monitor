@@ -34,7 +34,7 @@ const STATION_MAP_BUDGET_MS = 2_500
  */
 function namedChain(item: DraftSummary, chain: DraftChain | undefined, named: Record<number, NamedInRv> | null): DraftChain | undefined {
   const n = named?.[item.inr]
-  if (!n || !chain || item.active || chain.station !== 'begutachtung' || chain.rvCitation || chain.antragCitation) return chain
+  if (!n || !chain || item.active || chain.station !== 'begutachtung' || chain.rvCitation || chain.motionCitation) return chain
   return { ...chain, namedInRvCitation: n.rv.citation }
 }
 
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
    * one another. Without it no row carries `topics` and a `thema` filter is
    * not applied (`topicsAvailable`). */
   const topicsMap = readTopicsMap(gp, STATION_MAP_BUDGET_MS)
-  const [{ items: ownItems }, carried, chains, markers, named] = await Promise.all([
+  const [{ items: ownItems }, carried, chains, markers, named, routesReach] = await Promise.all([
     getDraftsForGp(gp),
     /* CARRY-OVER, und nur wenn der Aufruf KEINE Periode genannt hat.
      * `?gp=XXVII` ist eine Frage nach einer Periode und wird
@@ -103,6 +103,10 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
      * ready, or not whole — leaves every row as it was, „Bisher keine
      * Regierungsvorlage" included, exactly as the draft page does. */
     namedInRvWithin(gp, STATION_MAP_BUDGET_MS),
+    /* How far the motion routes reached that the map was built with: the
+     * same cached build as `chains`. Where the search did not finish, the
+     * list's route options say so instead of standing empty. */
+    withinBudget(getRoutesReachForGp(gp), STATION_MAP_BUDGET_MS),
   ])
 
   /* Folded before anything counts or filters: a draft two ressorts sent
@@ -176,6 +180,7 @@ export default defineEventHandler(async (event): Promise<DraftsResponse> => {
     availableGps,
     ministries,
     stationsAvailable: Boolean(speakable),
+    routesCheckedThrough: speakable ? (routesReach ?? null) : null,
     euAvailable: markers !== null,
     topicsAvailable,
     topicOptions: topics.options,

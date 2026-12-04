@@ -17,16 +17,18 @@
  * motion is named as carrying a part of a consulted text only. A text under
  * MIN_JUDGED_SHINGLES is judged by nothing.
  *
- * ONLY DRAFTS WITHOUT A VORLAGE are held against the motions here (the
- * script holds all and drops the hit where the draft became a Vorlage):
- * the live match must not read every draft of a period. A motion that
- * carries part of a draft WITH a Vorlage is therefore not named as partial
- * by this function; the measured table keeps naming the ones it found.
+ * EVERY DRAFT is held against the motions, as in the script (04.12.2026):
+ * a motion's best draft may be one that became a Regierungsvorlage — the
+ * same text then went both ways, and the documented chain wins, so the
+ * motion is the route of no draft (`hasVorlage`). Choosing among the drafts
+ * without a Vorlage alone would hand such a motion to the next-best one, an
+ * older Novelle to the same law. A hit below „belegt" is partial whichever
+ * draft it lands on, as in the script.
  *
  * PURE MODULE — no Nuxt auto-imports, no I/O.
  */
-import type { AntragPath } from '../../../shared/types'
-import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, STRONG_SHARE, sharedShingles } from '../lawtext/textMatch'
+import type { MotionPath, MotionRoute } from '../../../shared/types'
+import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, STRONG_SHARE, sharesOf } from '../lawtext/textMatch'
 
 export interface RouteDraft {
   inr: number
@@ -34,11 +36,13 @@ export interface RouteDraft {
   start: string
   /** The Fristende, ISO, or null. */
   deadline: string | null
+  /** The draft's record names a Regierungsvorlage: it competes for a motion, and is the route of none. */
+  hasVorlage: boolean
   shingles: Uint32Array
 }
 
 export interface RouteMotion {
-  route: 'initiativantrag' | 'ausschussantrag'
+  route: MotionRoute
   inr: number
   /** „1162/A", „684 d.B." */
   citation: string
@@ -52,39 +56,49 @@ export interface RouteMotion {
 
 export interface RouteMatch {
   /** By draft number: the motion that carries the draft's text („belegt"). */
-  paths: Record<number, AntragPath>
-  /** Motions with a part of a consulted text, by route and number. */
-  partial: { initiativantrag: number[]; ausschussantrag: number[] }
+  paths: Record<number, MotionPath>
+  /**
+   * Motions with a part of a consulted text, by route and number — and a
+   * motion that carries a draft another motion carries more of: its law is
+   * no law „ohne Begutachtung“, and only one motion can be the draft's route.
+   */
+  partial: Record<MotionRoute, number[]>
 }
 
 export function matchRoutes(drafts: readonly RouteDraft[], motions: readonly RouteMotion[]): RouteMatch {
-  const paths: Record<number, AntragPath> = {}
+  const paths: Record<number, MotionPath> = {}
   const partial: RouteMatch['partial'] = { initiativantrag: [], ausschussantrag: [] }
   const judged = drafts.filter((d) => d.shingles.length >= MIN_JUDGED_SHINGLES)
   for (const m of motions) {
     if (m.shingles.length < MIN_JUDGED_SHINGLES) continue
-    let best: { draft: RouteDraft; shared: number; score: number } | null = null
+    let best: { draft: RouteDraft; draftShare: number; motionShare: number; score: number } | null = null
     for (const d of judged) {
       if (!(d.start < m.einlangen)) continue
-      const shared = sharedShingles(m.shingles, d.shingles)
-      const score = shared / Math.min(m.shingles.length, d.shingles.length)
-      if (score >= FLOOR_SHARE && (!best || score > best.score)) best = { draft: d, shared, score }
+      // The share of the shorter text found in the longer (`containment`).
+      const { aInB: motionShare, bInA: draftShare } = sharesOf(m.shingles, d.shingles)
+      const score = Math.max(motionShare, draftShare)
+      if (score >= FLOOR_SHARE && (!best || score > best.score)) best = { draft: d, draftShare, motionShare, score }
     }
     if (!best) continue
     if (best.score < STRONG_SHARE) {
       partial[m.route].push(m.inr)
       continue
     }
-    const path: AntragPath = {
-      antrag: { citation: m.citation, inr: m.inr, title: m.title, einlangen: m.einlangen, bgblNumber: m.bgblNumber },
-      draftShare: round2(best.shared / best.draft.shingles.length),
-      antragShare: round2(best.shared / m.shingles.length),
+    if (best.draft.hasVorlage) continue
+    const path: MotionPath = {
+      motion: { citation: m.citation, inr: m.inr, title: m.title, einlangen: m.einlangen, bgblNumber: m.bgblNumber },
+      draftShare: round2(best.draftShare),
+      motionShare: round2(best.motionShare),
       duringFrist: best.draft.deadline !== null && m.einlangen <= best.draft.deadline,
       ...(m.route === 'ausschussantrag' ? { route: 'ausschussantrag' as const } : {}),
     }
-    // Two motions on one draft: the one that carries more of it.
+    // Two motions on one draft: the one that carries more of it is the
+    // route, the other one carries a part of a consulted text.
     const held = paths[best.draft.inr]
-    if (!held || path.draftShare > held.draftShare) paths[best.draft.inr] = path
+    if (!held || path.draftShare > held.draftShare) {
+      if (held) partial[held.route ?? 'initiativantrag'].push(held.motion.inr)
+      paths[best.draft.inr] = path
+    } else partial[m.route].push(m.inr)
   }
   partial.initiativantrag.sort((a, b) => a - b)
   partial.ausschussantrag.sort((a, b) => a - b)

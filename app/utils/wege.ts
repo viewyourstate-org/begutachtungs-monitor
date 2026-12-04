@@ -265,7 +265,7 @@ export const WEGE: readonly Weg[] = [
   /* A Ministerialentwurf whose text became law as an Initiativantrag — both
    * routes of the list's option of the same name in the plural (`ART_CHOICES`,
    * `antragRouteCitation`): the inferred one (no Vorlage, the Antrag carries
-   * the draft, `antragPath.ts`) and the stated one (the Vorlage's
+   * the draft, `motionPath.ts`) and the stated one (the Vorlage's
    * Gesetzesbeschluss was not promulgated and Parliament names the Antrag
    * that followed: 2/ME XXVIII → 80 d.B. → 416/A). What all its rows share is
    * the Antrag, so the note says that; the Regierungsvorlage is therefore
@@ -1618,7 +1618,7 @@ export function euWegFor(f: EuWegFacts): EuWegId | null {
  * whose title names no legal form may be a programme, not a Staatsvertrag.
  *
  * `viaAntrag` on a Ministerialentwurf is `draftTookAntragRoute`
- * (`shared/utils/antragPath.ts`): both routes the list's option holds, so a
+ * (`shared/utils/motionPath.ts`): both routes the list's option holds, so a
  * draft's page and the list point at the same row.
  */
 export type WegFacts =

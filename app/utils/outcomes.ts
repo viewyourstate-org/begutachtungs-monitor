@@ -17,7 +17,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { DraftDetail, NamedInRv } from '#shared/types'
 import { noRvVerdictDe } from './deadlines'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
-import { carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/motionPath'
 // Explicit: `draftStations.ts` is a pure module and stays out of the
 // auto-imports, so that server map and vitest run the same functions.
 import { mayClaimOutcome } from '#shared/utils/draftStations'
@@ -194,8 +194,19 @@ export function gpEndedHeadlineDe(gp: string, endedOn: string | null): string {
  * reaches the laws promulgated by its day. Temporary — the next request
  * asks again — so „Gerade nicht abrufbar", never „Nicht im Monitor".
  */
-export function antragCheckDe(checkedThrough: string): string {
-  return gapDe('unavailable', `der Abgleich mit Initiativ- und Ausschussanträgen, die nach dem ${formatDateDe(checkedThrough)} Gesetz wurden. Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.`)
+export function motionCheckDe(checkedThrough: string): string {
+  // The measured table holds Initiativanträge only: the committee's motions
+  // of the period are unchecked whatever the day (04.12.2026).
+  return gapDe('unavailable', `der Abgleich mit Ausschussanträgen dieser Gesetzgebungsperiode und mit Initiativanträgen, die nach dem ${formatDateDe(checkedThrough)} Gesetz wurden. Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.`)
+}
+
+/**
+ * Where the draft's own Gesetzestext cannot be read for good (04.12.2026,
+ * `DraftDetail.motionUnreadable`): no motion can be matched to it, and
+ * asking again changes nothing — so „Nicht lesbar".
+ */
+export function motionUnreadableDe(): string {
+  return gapDe('unreadable', 'der Gesetzestext dieses Entwurfs; ob er als Antrag ins Parlament kam, lässt sich daher nicht prüfen.')
 }
 
 /**
@@ -277,7 +288,7 @@ export interface RvStationView {
   /** The period records no draft→Vorlage link at all. */
   chainUnlinked: boolean
   /** The text became law through an Initiativantrag instead. */
-  viaAntrag: boolean
+  viaMotion: boolean
   /** The verdict sentence, in the frame's „Stand" row. */
   noRvVerdict: string | null
   /** The period's base rate, drawn under the waiting rows (`RvWaitBar`). */
@@ -285,8 +296,8 @@ export interface RvStationView {
   facts: RvFact[]
   /** What explains the verdict, under the frame — for „genannt" why no § comparison follows. */
   context: string | null
-  /** How far the search for an Antrag route reaches, beside „Bisher keine Regierungsvorlage" (`antragCheckDe`). */
-  antragCheck: string | null
+  /** How far the search for an Antrag route reaches, beside „Bisher keine Regierungsvorlage" (`motionCheckDe`). */
+  motionCheck: string | null
   /** „Sagt die Regierungsvorlage, was sie übernommen hat?": what the Vorlage's Erläuterungen say about the Begutachtung (`TakenUp`); the row `uebernommen`. */
   takenUp: TakenUpView | null
   /** „Kam die Regierungsvorlage vor dem Ende der Frist?": the row `vorlage-frist`, where the Vorlage and both dates are known. */
@@ -336,12 +347,12 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
       named: null,
       lapsed: false,
       chainUnlinked: false,
-      viaAntrag: false,
+      viaMotion: false,
       noRvVerdict: null,
       noRvBaseRate: null,
       facts: [],
       context: null,
-      antragCheck: null,
+      motionCheck: null,
       takenUp: null,
       vorlageTiming: null,
     }
@@ -376,8 +387,8 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
   const chainUnlinked = !d.enactment && !d.active && !mayClaimOutcome(d.chainCoverage)
 
   /* The Initiativantrag route replaces all three sentences below: no Vorlage,
-   * and still a law (`AntragPathNote`). */
-  const viaAntrag = carriesDraft(d.antragPath)
+   * and still a law (`MotionPathNote`). */
+  const viaMotion = carriesDraft(d.motionPath)
 
   /* Fifth state, beside them: no Vorlage of its own, and another draft's
    * Vorlage names this one in its Erläuterungen. The server lets it through
@@ -386,9 +397,9 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
    * follows (`namedInRvNoComparisonDe`) — the draft is no longer
    * waiting, and it is counted neither with the drafts that got a Vorlage
    * nor with those that did not. */
-  const named = !d.enactment && !d.active && !viaAntrag && !chainUnlinked ? (d.namedInRv ?? null) : null
+  const named = !d.enactment && !d.active && !viaMotion && !chainUnlinked ? (d.namedInRv ?? null) : null
 
-  const noRvVerdict = viaAntrag || named
+  const noRvVerdict = viaMotion || named
     ? null
     : chainUnlinked
       ? chainUnlinkedHeadlineDe(d.gp)
@@ -416,11 +427,17 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
    * or have the committee move it, and neither route is linked in the data.
    * Both are matched by wording as the laws arrive (`routePathsService.ts`).
    * Where that match did not finish, the page says up to when it reaches
-   * (`antragCheckedThrough`). Not once the period is over or its links are
+   * (`motionCheckedThrough`); where the draft's own text cannot be read, it
+   * says that (`motionUnreadable`). Not once the period is over or its links are
    * missing: those states already claim less. */
-  const antragCheck = !d.enactment && !d.active && !viaAntrag && !named && !chainUnlinked && !lapsed && d.antragCheckedThrough
-    ? antragCheckDe(d.antragCheckedThrough)
-    : null
+  const searched = !d.enactment && !d.active && !viaMotion && !named && !chainUnlinked && !lapsed
+  const motionCheck = !searched
+    ? null
+    : d.motionUnreadable
+      ? motionUnreadableDe()
+      : d.motionCheckedThrough
+        ? motionCheckDe(d.motionCheckedThrough)
+        : null
 
   /* The base rate under the waiting rows, while the GP still runs: how
    * many drafts of the last closed GP got their Regierungsvorlage and how
@@ -428,7 +445,7 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
    * weighing it for them. */
   // Not with a Vorlage either: nothing waits then, and the frame's credit
   // line would name „Vergleichswerte" for a bar that is not drawn.
-  const noRvBaseRate = d.enactment || lapsed || chainUnlinked || viaAntrag || named ? null : rvBaseRateFor(d.gp)
+  const noRvBaseRate = d.enactment || lapsed || chainUnlinked || viaMotion || named ? null : rvBaseRateFor(d.gp)
 
   /* The station frame. The verdict is the row; what explains it (`context`,
    * the base rate, the Antrag's matching) stands under the frame. */
@@ -451,7 +468,7 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     // Paragraph, and says there when the Erläuterungen could not be read.
     if (d.enactment.furtherRv.length) facts.push({ key: 'weitere', title: 'Außerdem aus dem Entwurf hervorgegangen' })
   } else if (!d.active) {
-    if (viaAntrag) {
+    if (viaMotion) {
       facts.push({ key: 'antrag', title: 'Eingebracht' })
     } else if (named) {
       // The state, then what carries it: the sentence that names the draft
@@ -471,7 +488,7 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     // (`handoffFact` on the page), and „beim Ressort" would claim a wait
     // the period's end has closed.
     // Not beside „genannt" either: the draft is no longer waiting there.
-    if (!viaAntrag && !named && !d.gpEnded && d.handoff?.date) {
+    if (!viaMotion && !named && !d.gpEnded && d.handoff?.date) {
       facts.push({ key: 'ressort', title: 'Beim Ministerium', text: `seit ${formatDateDe(d.handoff.date)}` })
     }
     if (d.successor) facts.push({ key: 'nachfolger', title: 'Gleichlautender späterer Entwurf' })
@@ -482,12 +499,12 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     named,
     lapsed,
     chainUnlinked,
-    viaAntrag,
+    viaMotion,
     noRvVerdict,
     noRvBaseRate,
     facts,
     context,
-    antragCheck,
+    motionCheck,
     takenUp,
     vorlageTiming,
   }

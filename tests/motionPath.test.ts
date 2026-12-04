@@ -9,9 +9,9 @@
  * through it.
  */
 import { describe, expect, it } from 'vitest'
-import type { AntragPath, DraftDetail, DraftSummary } from '../shared/types'
+import type { MotionPath, DraftDetail, DraftSummary } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { CARRIES_DRAFT_SHARE, antragPathFor, antragUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/antragPath'
+import { CARRIES_DRAFT_SHARE, antragPathFor, motionUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
 import { procedureStatusDe, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
@@ -24,16 +24,16 @@ describe('the table', () => {
   it('names only promulgated Anträge, with shares that are shares', () => {
     expect(all.length).toBeGreaterThan(0)
     for (const { path } of all) {
-      expect(path.antrag.citation).toBe(`${path.antrag.inr}/A`)
-      expect(path.antrag.bgblNumber).toMatch(/^Bundesgesetzblatt I Nr\. \d+\/\d{4}$/)
-      expect(path.antrag.einlangen).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-      for (const share of [path.draftShare, path.antragShare]) {
+      expect(path.motion.citation).toBe(`${path.motion.inr}/A`)
+      expect(path.motion.bgblNumber).toMatch(/^Bundesgesetzblatt I Nr\. \d+\/\d{4}$/)
+      expect(path.motion.einlangen).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      for (const share of [path.draftShare, path.motionShare]) {
         expect(share).toBeGreaterThanOrEqual(0)
         expect(share).toBeLessThanOrEqual(1)
       }
       // The join's „belegt" step: the shorter text sits to at least 0,6 in
       // the longer, so ONE of the two shares carries it.
-      expect(Math.max(path.draftShare, path.antragShare)).toBeGreaterThanOrEqual(0.55)
+      expect(Math.max(path.draftShare, path.motionShare)).toBeGreaterThanOrEqual(0.55)
     }
   })
 
@@ -45,10 +45,10 @@ describe('the table', () => {
   })
 
   it('looks a draft up by period and number, and nothing else', () => {
-    expect(antragPathFor('XXVII', 69)?.antrag.citation).toBe('1065/A')
+    expect(antragPathFor('XXVII', 69)?.motion.citation).toBe('1065/A')
     expect(antragPathFor('XXVIII', 69)).toBeNull()
     expect(antragPathFor('XVI', 1)).toBeNull()
-    expect(antragUrl('XXVII', antragPathFor('XXVII', 69)!)).toBe('https://www.parlament.gv.at/gegenstand/XXVII/A/1065')
+    expect(motionUrl('XXVII', antragPathFor('XXVII', 69)!)).toBe('https://www.parlament.gv.at/gegenstand/XXVII/A/1065')
   })
 
   /* XXVIII/6/ME: the Antrag's 570 words sit in the draft, but they are 3 %
@@ -60,10 +60,10 @@ describe('the table', () => {
   })
 })
 
-const PATH: AntragPath = {
-  antrag: { citation: '1065/A', inr: 1065, title: 'Schulorganisationsgesetz, Änderung', einlangen: '2020-11-20', bgblNumber: 'Bundesgesetzblatt I Nr. 19/2021' },
+const PATH: MotionPath = {
+  motion: { citation: '1065/A', inr: 1065, title: 'Schulorganisationsgesetz, Änderung', einlangen: '2020-11-20', bgblNumber: 'Bundesgesetzblatt I Nr. 19/2021' },
   draftShare: 0.81,
-  antragShare: 0.8,
+  motionShare: 0.8,
   duringFrist: false,
 }
 
@@ -79,7 +79,7 @@ function detail(overrides: Partial<DraftDetail> = {}): DraftDetail {
     textEvolution: [],
     statements: { total: 12, organisations: 10, privatePersons: 2, nonPublic: 0, organisationList: [] },
     enactment: null,
-    antragPath: PATH,
+    motionPath: PATH,
     ...overrides,
   } as unknown as DraftDetail
 }
@@ -87,7 +87,7 @@ function detail(overrides: Partial<DraftDetail> = {}): DraftDetail {
 describe('the spine on the Antrag route', () => {
   it('names the route in the headline', () => {
     expect(procedureStatusDe(detail())).toBe('Gesetz geworden – als Initiativantrag')
-    expect(procedureStatusDe(detail({ antragPath: { ...PATH, draftShare: 0.1 } }))).toBe(
+    expect(procedureStatusDe(detail({ motionPath: { ...PATH, draftShare: 0.1 } }))).toBe(
       'Ohne Regierungsvorlage – Gesetzgebungsperiode beendet',
     )
   })
@@ -101,7 +101,7 @@ describe('the spine on the Antrag route', () => {
 
   /* A partial match moves nothing: the bar says what it says without one. */
   it('leaves the stations alone on a partial match', () => {
-    const rows = Object.fromEntries(stations(detail({ antragPath: { ...PATH, draftShare: 0.1 } })).map((s) => [s.id, s]))
+    const rows = Object.fromEntries(stations(detail({ motionPath: { ...PATH, draftShare: 0.1 } })).map((s) => [s.id, s]))
     expect(rows.rv).toMatchObject({ state: 'never', facts: ['keine – GP beendet'] })
     expect(rows.bgbl).toMatchObject({ state: 'never', facts: [] })
   })
@@ -112,7 +112,7 @@ describe('the list row on the Antrag route', () => {
 
   it('reads Kundgemacht, and names the route beside the citation', () => {
     const v = row({
-      chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber: PATH.antrag.bgblNumber, filingOpen: false, antragCitation: '1065/A' },
+      chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber: PATH.motion.bgblNumber, filingOpen: false, motionCitation: '1065/A' },
     })
     expect(v.state).toMatchObject({ label: 'Kundgemacht', detail: 'BGBl. I Nr. 19/2021' })
     expect(v.note).toBe('als Initiativantrag 1065/A')
@@ -120,7 +120,7 @@ describe('the list row on the Antrag route', () => {
 
   it('carries no note on the Vorlage route', () => {
     const v = row({
-      chain: { station: 'bgbl', rvCitation: '594 d.B.', rvDate: null, bgblNumber: PATH.antrag.bgblNumber, filingOpen: false },
+      chain: { station: 'bgbl', rvCitation: '594 d.B.', rvDate: null, bgblNumber: PATH.motion.bgblNumber, filingOpen: false },
     })
     expect(v.note).toBeNull()
   })
@@ -133,14 +133,14 @@ describe('draftTookAntragRoute (the page\'s side of the list option, 14.11.2026)
   })
 
   it('takes the inferred route: no Vorlage, the Antrag carries the draft', () => {
-    expect(draftTookAntragRoute({ active: false, antragPath: PATH, enactment: null })).toBe(true)
-    expect(draftTookAntragRoute({ active: true, antragPath: PATH, enactment: null })).toBe(false)
-    expect(draftTookAntragRoute({ active: false, antragPath: { ...PATH, draftShare: 0.3 }, enactment: null })).toBe(false)
+    expect(draftTookAntragRoute({ active: false, motionPath: PATH, enactment: null })).toBe(true)
+    expect(draftTookAntragRoute({ active: true, motionPath: PATH, enactment: null })).toBe(false)
+    expect(draftTookAntragRoute({ active: false, motionPath: { ...PATH, draftShare: 0.3 }, enactment: null })).toBe(false)
   })
 
   it('takes the stated route: a Beschluss not promulgated, its successor Antrag promulgated (80 d.B. → 416/A)', () => {
-    expect(draftTookAntragRoute({ active: false, antragPath: null, enactment: enacted(null, 'BGBl. I Nr. 65/2025') })).toBe(true)
-    expect(draftTookAntragRoute({ active: false, antragPath: null, enactment: enacted(null, null) })).toBe(false)
-    expect(draftTookAntragRoute({ active: false, antragPath: null, enactment: enacted('BGBl. I Nr. 1/2025', undefined) })).toBe(false)
+    expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted(null, 'BGBl. I Nr. 65/2025') })).toBe(true)
+    expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted(null, null) })).toBe(false)
+    expect(draftTookAntragRoute({ active: false, motionPath: null, enactment: enacted('BGBl. I Nr. 1/2025', undefined) })).toBe(false)
   })
 })

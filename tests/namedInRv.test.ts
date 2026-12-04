@@ -1,3 +1,4 @@
+import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { describe, expect, it } from 'vitest'
 import type { DraftSummary } from '../shared/types'
 import {
@@ -202,13 +203,13 @@ describe('decideNamedInRv — conditions 4 and 5', () => {
 })
 
 describe('mayBeNamed — condition 1 at the page', () => {
-  const base = { active: false, hasRv: false, coverage: 'linked' as const, antragPath: null, successor: null }
+  const base = { active: false, hasRv: false, coverage: 'linked' as const, motionPath: null, successor: null }
   it('holds only for a closed draft without Vorlage, Antrag or successor, in a period whose links exist', () => {
     expect(mayBeNamed(base)).toBe(true)
     expect(mayBeNamed({ ...base, active: true })).toBe(false)
     expect(mayBeNamed({ ...base, hasRv: true })).toBe(false)
     expect(mayBeNamed({ ...base, coverage: 'unknown' })).toBe(false)
-    expect(mayBeNamed({ ...base, antragPath: {} })).toBe(false)
+    expect(mayBeNamed({ ...base, motionPath: {} })).toBe(false)
     expect(mayBeNamed({ ...base, successor: {} })).toBe(false)
   })
 })
@@ -252,6 +253,7 @@ describe('buildNamedIndex', () => {
     drafts: [summary(44, KOPFTUCH, '2025-10-23'), summary(54, 'Schulunterrichtsgesetz, Pflichtschulerhaltungs-Grundsatzgesetz u.a., Änderung', '2025-10-31')],
     laterDrafts: [],
     linked: (inr) => inr === 54,
+    hasRoute: () => false,
     vorlagen: [row(298, '2025-11-18'), row(296, '2025-11-18'), row(68, '2025-05-13')],
     linksOf: (v) => (v.inr === 298 ? [{ gp: 'XXVIII', inr: 54, citation: '54/ME', title: 'Schulunterrichtsgesetz …' }] : []),
     read: async (v) =>
@@ -289,8 +291,8 @@ describe('buildNamedIndex', () => {
   it('does not look for a draft with a same-title successor or an Initiativantrag route', async () => {
     const r = await buildNamedIndex(input({ laterDrafts: [summary(3, KOPFTUCH, '2026-01-10', 'XXIX')] }))
     expect(r.excluded.find((e) => e.draft.inr === 44)?.reason).toBe('nachfolger')
-    // 228/ME XXVII stands in the Antrag table (`antragPathTable.ts`).
-    const r2 = await buildNamedIndex(input({ gp: 'XXVII', drafts: [summary(228, 'Bundesgesetz über die Wiener Zeitung GmbH und Einrichtung einer elektronischen Verlautbarungs- und Informationsplattform des Bundes – WZEVI-Gesetz', '2022-11-30', 'XXVII')] }))
+    // 228/ME XXVII stands in the Antrag table (`antragPathTable.ts`); the index reads the motion routes.
+    const r2 = await buildNamedIndex(input({ gp: 'XXVII', hasRoute: (inr) => Boolean(ANTRAG_PATHS.XXVII?.[inr]), drafts: [summary(228, 'Bundesgesetz über die Wiener Zeitung GmbH und Einrichtung einer elektronischen Verlautbarungs- und Informationsplattform des Bundes – WZEVI-Gesetz', '2022-11-30', 'XXVII')] }))
     expect(r2.excluded[0]?.reason).toBe('antrag')
   })
 })

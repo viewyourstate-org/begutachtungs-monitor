@@ -175,7 +175,7 @@ export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; 
     ...(eu?.deadlines.length ? ['Fristen (EUR-Lex)'] : []),
     // The documents list is Parliament's (`DraftDetail.documents`).
     ...(view.newLaw ? [`${view.newLaw.title} (Parlament)`] : []),
-    // The draft an Antrag carries is matched by wording (`antragPath.ts`):
+    // The draft an Antrag carries is matched by wording (`motionPath.ts`):
     // Parliament links neither way, and the credit says so.
     ...(shows('begutachtet') ? ['Ministerialentwurf über den Wortlaut zugeordnet, das Parlament verweist nicht darauf'] : []),
   ]

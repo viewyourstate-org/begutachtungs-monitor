@@ -169,7 +169,7 @@ const chains = await pool(unique, CONCURRENCY, async (me) => {
 // 2. The production classification
 // ---------------------------------------------------------------------------
 
-const firstPass = classifySkippedLaws({ gp, records, chains, antragPaths: ANTRAG_PATHS, antragPartial: ANTRAG_PARTIAL, vorlagen, antraege, drafts, ausschussantraege })
+const firstPass = classifySkippedLaws({ gp, records, chains, motionPaths: ANTRAG_PATHS, antragPartial: ANTRAG_PARTIAL, vorlagen, antraege, drafts, ausschussantraege })
 
 // The committee check (10.11.2026): every `none` against its carrying item's
 // Verlauf, as the endpoint does it (`refineByCommittee`).

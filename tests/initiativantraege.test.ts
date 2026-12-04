@@ -7,7 +7,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, EnactmentInfo, VorlageDetail } from '../shared/types'
-import { draftOfAntrag } from '../shared/utils/antragPath'
+import { draftCarriedBy } from '../shared/utils/motionPath'
+import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { antragRow, compareRowsByFrist, vorlageRow } from '../shared/utils/draftOrder'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, readAntragOutcome } from '../server/utils/parliament/antraege'
 import { mapAntragRow } from '../server/utils/parliament/list101'
@@ -35,6 +36,9 @@ import {
   draftRowsOf,
   withoutDraftRowsOf,
 } from '../app/utils/draftFilters'
+
+/** The draft the measured table names for an Antrag (`draftCarriedBy` over a period's table). */
+const draftOfTable = (gp: string, inr: number) => draftCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr)
 
 describe('readAntragOutcome — Parliament’s prose, read for the end it names', () => {
   it('tells a rejection from a withdrawal and a Miterledigung (GP XXVII, read 14.11.2026)', () => {
@@ -167,7 +171,7 @@ describe('the option „Alle Initiativanträge"', () => {
   })
   it('holds the Antrag rows and the drafts whose row names their Antrag — nothing else', () => {
     expect(draftRowsOf('initiativantraege')).toEqual({ me: true, ris: false, laender: false })
-    expect(choiceAdmitsMinisterialentwurf('initiativantraege', { active: false, chain: { antragCitation: '1065/A' } })).toBe(true)
+    expect(choiceAdmitsMinisterialentwurf('initiativantraege', { active: false, chain: { motionCitation: '1065/A' } })).toBe(true)
     expect(choiceAdmitsMinisterialentwurf('initiativantraege', { active: false, chain: null })).toBe(false)
     expect(choiceAdmitsDraft('initiativantraege', 'gesetz')).toBe(false)
     expect(choiceAdmitsOpenVorlage('initiativantraege', 'none')).toBe(false)
@@ -235,15 +239,15 @@ function antragDetail(gp: string, inr: number): VorlageDetail {
     committeeConsultation: null,
     // What the server reads off the motion routes (`draftCarriedBy`); for a
     // measured period, the table.
-    carriedDraft: draftOfAntrag(gp, inr),
+    carriedDraft: draftOfTable(gp, inr),
   }
 }
 
 describe('an Antrag that carries a consulted draft’s text (decision 9)', () => {
   it('finds the draft from the Antrag', () => {
-    expect(draftOfAntrag('XXVIII', 72)).toMatchObject({ gp: 'XXVIII', inr: 6 })
-    expect(draftOfAntrag('XXVII', 2173)).toMatchObject({ gp: 'XXVII', inr: 164 })
-    expect(draftOfAntrag('XXVIII', 497)).toBeNull()
+    expect(draftOfTable('XXVIII', 72)).toMatchObject({ gp: 'XXVIII', inr: 6 })
+    expect(draftOfTable('XXVII', 2173)).toMatchObject({ gp: 'XXVII', inr: 164 })
+    expect(draftOfTable('XXVIII', 497)).toBeNull()
   })
   it('words the row by the match', () => {
     const full = carriedDraftDe(antragDetail('XXVII', 2173))!
@@ -258,7 +262,7 @@ describe('an Antrag that carries a consulted draft’s text (decision 9)', () =>
   /* 04.12.2026: the committee's own motion that carried 129/ME XXVIII
    * (684 d.B., matched live): its page names the draft as an Antrag's does. */
   it('words a committee motion’s row as an Antrag’s', () => {
-    const path = { antrag: { citation: '684 d.B.', inr: 684, title: 'Zeitungszustellungs-Förderungsgesetz', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.63, antragShare: 0.52, duringFrist: false, route: 'ausschussantrag' as const }
+    const path = { motion: { citation: '684 d.B.', inr: 684, title: 'Zeitungszustellungs-Förderungsgesetz', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.63, motionShare: 0.52, duringFrist: false, route: 'ausschussantrag' as const }
     const committee = { ...antragDetail('XXVIII', 684), itemKind: 'ausschussantrag' as const, carriedDraft: { gp: 'XXVIII', inr: 129, path } }
     const line = carriedDraftDe(committee)!.line
     expect(`${line.before}${line.link.label}${line.after}`).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 129/ME, der begutachtet wurde.')

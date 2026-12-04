@@ -60,7 +60,7 @@ import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStation
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
-import { antragRouteCitation, committeeRouteCitation } from '#shared/utils/antragPath'
+import { antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { LAND_NAME, landDraftPath, landLawName, landLawPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
 import { euLeadOf } from './euRecht'
@@ -513,7 +513,7 @@ export function viewOfDraft(
     topics: draft.topics ?? [],
     /* The Antrag route is named in zone 2, because zone 4 then reads like
      * the Vorlage route („Kundgemacht") and the station is OUR inference —
-     * matched by wording, not read off a pointer (`antragPath.ts`). A
+     * matched by wording, not read off a pointer (`motionPath.ts`). A
      * procedural fact beside the citation, like „ohne Begutachtung". */
     // The Frist's level from its start (`draftFristStart`, 28.11.2026), as on
     // the draft's own page; the „Neu" mark above keeps Einlangen.

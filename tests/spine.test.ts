@@ -196,7 +196,7 @@ describe('a draft another Vorlage names (14.11.2026)', () => {
     daysAfterFrist: 26,
     linkedDrafts: [{ gp: 'XXVIII', inr: 54, citation: '54/ME', title: 'Schulunterrichtsgesetz, Pflichtschulerhaltungs-Grundsatzgesetz u.a., Änderung' }],
   }
-  const d = () => draft({ enactment: null, active: false, gpEnded: false, antragPath: null, namedInRv: named })
+  const d = () => draft({ enactment: null, active: false, gpEnded: false, motionPath: null, namedInRv: named })
   it('heads the card with the Vorlage, not with „Bisher keine"', () => {
     expect(procedureStatusDe(d())).toBe('In 298 d.B. genannt')
   })

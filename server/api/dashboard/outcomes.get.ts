@@ -17,8 +17,8 @@
  * screen.
  */
 import type { ClosedOutcome, DraftSummary, DashboardOutcomes } from '#shared/types'
-import { carriesDraft } from '#shared/utils/antragPath'
-import { routePathOf, routePathsWithin } from '../../utils/parliament/routePathsService'
+import { carriesDraft } from '#shared/utils/motionPath'
+import { routePathsWithin, type RoutePaths } from '../../utils/parliament/routePathsService'
 import { rankByStatements } from '#shared/utils/draftOrder'
 import { getRankedPeriod } from '../../utils/parliament/rankedPeriod'
 
@@ -27,20 +27,20 @@ const NAMED_IN_RV_BUDGET_MS = 2_500
 /** The motion routes, within the same brake; past it the measured table answers. */
 const ROUTES_BUDGET_MS = 2_500
 
-async function resolveOutcome(item: DraftSummary): Promise<ClosedOutcome | null> {
+async function resolveOutcome(item: DraftSummary, routesOf: (gp: string) => Promise<RoutePaths>): Promise<ClosedOutcome | null> {
   try {
     const outcome = await getDraftOutcome(item.gp, item.inr)
     /* The Initiativantrag route, as on the list (`stationMap.ts`): no
      * Vorlage, and the Antrag's Kundmachung instead — with the chain the
      * row reads its „als Initiativantrag" note from (`entryView.ts`). */
-    const path = outcome.rvCitation ? null : routePathOf(await routePathsWithin(item.gp, ROUTES_BUDGET_MS), item.inr)
+    const path = outcome.rvCitation ? null : ((await routesOf(item.gp)).paths[item.inr] ?? null)
     if (carriesDraft(path)) {
-      const bgblNumber = path.antrag.bgblNumber
+      const bgblNumber = path.motion.bgblNumber
       return {
         ...item,
         rvCitation: null,
         bgblNumber,
-        chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber, filingOpen: false, antragCitation: path.antrag.citation, ...(path.route ? { antragRoute: path.route } : {}) },
+        chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber, filingOpen: false, motionCitation: path.motion.citation, ...(path.route ? { motionRoute: path.route } : {}) },
       }
     }
     /* No Vorlage of its own: another draft's may name it (`NamedInRv`), by
@@ -72,7 +72,14 @@ export default defineEventHandler(async (): Promise<DashboardOutcomes> => {
    * upstream fetch per row to learn what the `active` flag already says. */
   const rankedClosed = rankByStatements(ranked.items).filter((item) => !item.active)
 
-  const rankedOutcomes = (await Promise.all(rankedClosed.map(resolveOutcome))).filter(
+  /* The motion routes once per period of the request, and only where a row
+   * has no Vorlage to follow. */
+  const routes = new Map<string, Promise<RoutePaths>>()
+  const routesOf = (gp: string): Promise<RoutePaths> => {
+    if (!routes.has(gp)) routes.set(gp, routePathsWithin(gp, ROUTES_BUDGET_MS))
+    return routes.get(gp)!
+  }
+  const rankedOutcomes = (await Promise.all(rankedClosed.map((item) => resolveOutcome(item, routesOf)))).filter(
     (o): o is ClosedOutcome => o !== null,
   )
 

@@ -280,7 +280,7 @@ describe('the five laws, as their pages say it', () => {
     const e = enactmentFor('XXVII-I-2455', { gp: 'XXVII', ityp: 'I', inr: 2455 }, 'XXVII-I-2705', 'XXVIII')
     expect(enactmentStatusDe({ enactment: e, textEvolution: [] }, TODAY)).toBe('Einspruch des Bundesrates – Gesetzgebungsperiode beendet')
     expect(parliamentStandDe({ enactment: e, textEvolution: [] }, TODAY)).toBe('Der Nationalrat hat den Text beschlossen.')
-    const [parlament, bgbl] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, antragPath: null }, TODAY)
+    const [parlament, bgbl] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
     expect(parlament.facts).toContain('Einspruch des Bundesrates')
     expect(parlament.facts.join(' ')).not.toMatch(/nicht kundgemacht/)
     expect(bgbl).toMatchObject({ state: 'never', facts: [] })
@@ -291,7 +291,7 @@ describe('the five laws, as their pages say it', () => {
     const pending: EnactmentInfo = { ...base, rvGpEnded: false, bundesratObjection: { ...base.bundesratObjection!, outcome: 'pending' } }
     expect(enactmentStatusDe({ enactment: pending, textEvolution: [] }, TODAY)).toBe('Einspruch des Bundesrates')
     expect(bundesratRowDe(pending.bundesratObjection!).tail).toBe('; der Nationalrat hat darüber noch nicht entschieden.')
-    const [, bgbl] = laterStations({ enactment: pending, textEvolution: [], gpEnded: false, active: false, antragPath: null }, TODAY)
+    const [, bgbl] = laterStations({ enactment: pending, textEvolution: [], gpEnded: false, active: false, motionPath: null }, TODAY)
     expect(bgbl).toMatchObject({ state: 'open', facts: ['ausstehend'] })
 
     const unread: BundesratObjection = { date: '2022-06-29', ebr: { citation: '1615 d.B.', url: 'https://www.parlament.gv.at/gegenstand/XXVII/I/1615' }, outcome: 'unknown', unknownCause: 'unread', decidedAt: null }
@@ -323,7 +323,7 @@ describe('„unverändert" needs more than a missing Plenarfassung', () => {
     }
     expect(parliamentOutcome({ enactment: e, textEvolution: [] })).toBe('unchanged')
     expect(parliamentOutcome({ enactment: withMotion, textEvolution: [] })).toBe('amended')
-    const [parlament] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, antragPath: null }, TODAY)
+    const [parlament] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
     expect(parlament.facts.slice(0, 2)).toEqual(['beschlossen', 'im Plenum geändert'])
   })
 
@@ -334,14 +334,14 @@ describe('„unverändert" needs more than a missing Plenarfassung', () => {
     const e: EnactmentInfo = { ...enactmentFor('XXVII-A-84', A(84), 'XXVII-I-20', 'XXVIII'), amendedIn: null }
     expect(parliamentOutcome({ enactment: e, textEvolution: [] })).toBe('decided')
     expect(parliamentStandDe({ enactment: e, textEvolution: [] }, TODAY, 'antrag')).toBe('Der Nationalrat hat den Text beschlossen.')
-    const [parlament] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, antragPath: null }, TODAY)
+    const [parlament] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
     expect(parlament.facts.slice(0, 3)).toEqual(['beschlossen', 'Einspruch des Bundesrates', 'Beharrungsbeschluss'])
 
     const withMotion: EnactmentInfo = {
       ...e,
       plenaryAmendments: { session: null, amendments: [{ label: 'AA-38', url: 'https://www.parlament.gv.at/gegenstand/XXVII/AA/38' }] },
     }
-    const [amended] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, antragPath: null }, TODAY)
+    const [amended] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
     expect(amended.facts.slice(0, 2)).toEqual(['beschlossen', 'im Plenum geändert'])
   })
 })

@@ -209,7 +209,7 @@ read samples, not only rates.
   consulted.
 - Measure: `pnpm corpus:ohne-begutachtung -- XXVIII` and `-- XXVII`, every
   BUA row read; the class of the 15 + 84 BUA laws; how many `no-item` remain.
-- Risk: a BUA's text may be a ministry's consulted text; `antragPath` joins
+- Risk: a BUA's text may be a ministry's consulted text; `motionPath` joins
   Anträge only. `related-consulted` and the title check err towards silence.
 
 ### Step 2 — motions of the Bundesrat (GABR, GABR13)

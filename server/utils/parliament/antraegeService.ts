@@ -20,8 +20,8 @@
  * run on into the leaf cache, so the next request has them. The Jahrgänge
  * failing makes no row `promulgated` and says so (`bgblUnread`).
  */
-import type { AntraegeResponse } from '#shared/types'
-import { carriesDraft } from '#shared/utils/antragPath'
+import type { AntraegeResponse, DraftChain } from '#shared/types'
+import { carriesDraft } from '#shared/utils/motionPath'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -33,6 +33,7 @@ import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'
 import { routePathsWithin, type RoutePaths } from './routePathsService'
+import { getStationMapForGp } from './stationMap'
 
 /** Detail reads at a time — the committee reads' limit (`skippedLawsService`). */
 const READ_CONCURRENCY = 4
@@ -40,6 +41,8 @@ const READ_CONCURRENCY = 4
 const READ_BUDGET_MS = 20_000
 /** How long it waits for the live motion routes before the table answers (`routePathsWithin`). */
 const ROUTES_BUDGET_MS = 2_500
+/** How long it waits for the station map whose draft rows name the carried Anträge (`api/drafts`'s brake). */
+const STATION_MAP_BUDGET_MS = 2_500
 
 /**
  * The Anträge whose text carries a consulted draft (the motion routes,
@@ -47,13 +50,27 @@ const ROUTES_BUDGET_MS = 2_500
  * Initiativantrag …"), so they are no row of their own here. An Antrag with
  * only a part of a draft's text (72/A XXVIII) stays a row: its draft's row
  * does not name it. A committee's motion is no Antrag of this list.
+ *
+ * ONLY WHERE THE DRAFT'S ROW NAMES IT (04.12.2026): the routes are matched
+ * live and fresh within the hour, the station map the draft rows read is
+ * rebuilt every six. An Antrag the routes carry and the map does not name
+ * yet stays a row here, so it is never in neither list; an unread map
+ * (`chains` null) names none.
  */
-function carriedAntraege(routes: RoutePaths): Set<number> {
-  return new Set(Object.values(routes.paths).filter((p) => p.route !== 'ausschussantrag' && carriesDraft(p)).map((p) => p.antrag.inr))
+export function carriedAntraege(routes: RoutePaths, chains: Readonly<Record<number, Pick<DraftChain, 'motionCitation' | 'motionRoute'>>> | null): Set<number> {
+  const named = new Set(Object.values(chains ?? {}).filter((c) => c.motionCitation && c.motionRoute !== 'ausschussantrag').map((c) => c.motionCitation))
+  return new Set(Object.values(routes.paths)
+    .filter((p) => p.route !== 'ausschussantrag' && carriesDraft(p) && named.has(p.motion.citation))
+    .map((p) => p.motion.inr))
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
-  const [rows, currentGp, routes] = await Promise.all([getAntraegeForGp(gp), getCurrentGp(), routePathsWithin(gp, ROUTES_BUDGET_MS)])
+  const [rows, currentGp, routes, chains] = await Promise.all([
+    getAntraegeForGp(gp),
+    getCurrentGp(),
+    routePathsWithin(gp, ROUTES_BUDGET_MS),
+    withinBudget(getStationMapForGp(gp), STATION_MAP_BUDGET_MS),
+  ])
   const running = !gpHasEnded(gp, currentGp) && gp === currentGp
   const years = yearsOfPeriod(gp, todayIso()) ?? []
   let records: BgblRecord[] | null
@@ -62,7 +79,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   } catch {
     records = null
   }
-  const carried = carriedAntraege(routes)
+  const carried = carriedAntraege(routes, chains)
   const own = rows.filter((row) => !carried.has(row.inr))
   const bgblOf = new Map(own.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'A', inr: row.inr }) : null]))
 

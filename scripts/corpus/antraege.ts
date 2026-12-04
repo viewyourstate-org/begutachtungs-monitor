@@ -29,7 +29,7 @@
 import { access, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { AntragState } from '../../shared/types'
-import { carriesDraft } from '../../shared/utils/antragPath'
+import { carriesDraft } from '../../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
 import { gpHasEnded } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
@@ -96,7 +96,7 @@ const details = await pool(rows, 1, async (row) => {
 }, (done, total) => { if (done % 50 === 0) console.error(`  ${done}/${total}`) })
 console.error(`${fetched} Details neu gelesen.`)
 
-const carried = new Set(Object.values(ANTRAG_PATHS[gp] ?? {}).filter((p) => carriesDraft(p)).map((p) => p.antrag.inr))
+const carried = new Set(Object.values(ANTRAG_PATHS[gp] ?? {}).filter((p) => carriesDraft(p)).map((p) => p.motion.inr))
 const flagOf = (d: Detail | null): string => {
   const s = d?.content?.statementsstate
   if (d === null) return 'unread'

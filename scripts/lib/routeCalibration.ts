@@ -2,6 +2,7 @@
  * Whether the motion routes' calibration still separates (04.12.2026): the
  * judgement of `scripts/ci/routeCalibration.ts`, apart so vitest runs it.
  */
+import { FLOOR_SHARE } from '../../server/utils/lawtext/textMatch'
 import type { MeAntragReport } from './skippedReport'
 
 /** Below this share of documented pairs over the threshold the matcher misses true routes. */
@@ -24,10 +25,15 @@ export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'c
       text: `Nur ${Math.round(c.recall * 100)} % der ${c.truePairs} belegten Paare (Entwurf → eigene Regierungsvorlage) liegen über der Schwelle ${r.method.threshold} (verlangt: ${MIN_RECALL * 100} %). Das schlechteste falsche Paar liegt bei ${c.noiseMax}.`,
     })
   }
-  if (c.falsePositives > 0) {
+  /* The script sets its threshold at three times the worst false pair, so
+   * no false pair ever clears it; what breaks is the server's side. The
+   * server judges with fixed constants and names a partial match from
+   * FLOOR_SHARE on. Where the false pairs lift the script's threshold above
+   * that floor, a partial match on the server can be noise. */
+  if (r.method.threshold > FLOOR_SHARE) {
     out.push({
-      title: `${c.falsePositives} falsche Paare über der Schwelle`,
-      text: `${c.falsePositives} der ${c.noisePairs} versetzten falschen Paare liegen über der Schwelle ${r.method.threshold}.`,
+      title: `Schwelle ${r.method.threshold} über dem Boden ${FLOOR_SHARE}`,
+      text: `Das schlechteste der ${c.noisePairs} versetzten falschen Paare liegt bei ${c.noiseMax}; die Schwelle stieg damit auf ${r.method.threshold}. Der Server nennt Teil-Treffer weiter ab ${FLOOR_SHARE}, darunter können jetzt falsche sein.`,
     })
   }
   return out

@@ -210,7 +210,7 @@ const buildSkippedLaws = defineCachedFunction(
       gp,
       records,
       chains: [...Object.values(own.chains), ...(before?.ok ? Object.values(before.chains) : [])],
-      antragPaths: { ...ANTRAG_PATHS, [gp]: routes.paths },
+      motionPaths: { ...ANTRAG_PATHS, [gp]: routes.paths },
       antragPartial: { ...ANTRAG_PARTIAL, [gp]: [...routes.partial.initiativantrag] },
       ausschussPartial: { [gp]: [...routes.partial.ausschussantrag] },
       vorlagen,
@@ -254,11 +254,19 @@ const buildSkippedLaws = defineCachedFunction(
     const items: LawWithoutBegutachtung[] = []
     /* Where the live match did not finish, a law that came without a
      * Vorlage after the table's day may be a draft's motion not matched
-     * yet: it says nothing, as any check that did not run. */
+     * yet: it says nothing, as any check that did not run. So does a law a
+     * committee's motion alone carried, whatever its day: the table never
+     * measured those (`meAntragJoin.ts` reads Initiativanträge only). */
     let unmatched = false
     for (const { record, class: c } of refined) {
       if (c.kind !== 'none' && c.kind !== 'committee') continue
-      if (routes.checkedThrough !== null && record.datum > routes.checkedThrough) {
+      const committeeOnly = !record.regierungsvorlagen.length && !record.initiativantraege.length && Boolean(record.ausschussberichte?.length)
+      /* A law whose motion's Gesetzestext cannot be read for good says
+       * nothing either, for good (`RoutePaths.unreadable`). */
+      const motionUnreadable = record.initiativantraege.some((inr) => routes.unreadable.motions.initiativantrag.has(inr)) ||
+        (committeeOnly && (record.ausschussberichte ?? []).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr)))
+      if (motionUnreadable) continue
+      if (routes.checkedThrough !== null && (record.datum > routes.checkedThrough || committeeOnly)) {
         unmatched = true
         continue
       }

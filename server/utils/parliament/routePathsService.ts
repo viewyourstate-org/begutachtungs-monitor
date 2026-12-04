@@ -13,29 +13,33 @@
  * and each draft's record (`gegenstand`), the Bundesgesetzblatt Teil I of the
  * period's years from RIS (the laws, keyed by the Antrag or the
  * Ausschussbericht that carried them), list 101's Anträge and items, and one
- * Gesetzestext per draft without a Vorlage and per such law
- * (`fetchDocument`, the `documents` layer on disk: a published text does not
- * change, so a deploy does not read them again). Measured for GP XXVIII on
- * 04.12.2026: about 60 drafts and 70 laws, a few hundred reads once, then
- * one per new law.
+ * Gesetzestext per draft — every draft, as the script reads them
+ * (`routeMatch.ts`) — and per such law (`fetchDocument`, the `documents`
+ * layer on disk: a published text does not change, so a deploy does not
+ * read them again). GP XXVIII on 04.12.2026: about 60 drafts without a
+ * Vorlage, the ones with one besides, and 70 laws; a few hundred reads
+ * once, then one per new law.
  *
  * THE TABLE IS THE FLOOR. Live results are added to it, never in its place:
- * a read that fails takes no link away. Closed periods read the table alone
- * — their laws are all in it.
+ * a read that fails takes no link away. Closed periods read the table alone:
+ * it holds their Initiativanträge; their committees' motions were never
+ * measured (`meAntragJoin.ts` reads `A` only).
  *
  * HOW FAR IT REACHES is part of the answer (`checkedThrough`): null where
- * every law of the period was read; the table's day where the live match
- * did not finish, so the page can say up to when the search reaches
- * (`antragCheckDe`).
+ * every law of the period was read; where the live match did not finish,
+ * the table's day — or, for a period the table has no day for, the day the
+ * period began — so the page can say up to when the search reaches
+ * (`motionCheckDe`). Never null for a match that did not finish.
  *
- * The same measure as the script (`lawtext/textMatch.ts`), and the
- * formulae it filtered (`shared/data/law-text-formulae.json`, written by
- * `scripts/corpus/meAntragTable.ts`).
+ * The same constants and text reading as the script (`lawtext/textMatch.ts`),
+ * and the formulae it filtered (`shared/data/law-text-formulae.json`,
+ * written by `scripts/corpus/meAntragTable.ts`).
  */
-import type { AntragPath } from '#shared/types'
+import type { MotionPath, MotionRoute } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from '#shared/utils/antragPathTable'
 import { bgblLong, todayIso } from '#shared/utils/format'
 import { draftFristStart } from '#shared/utils/fristStart'
+import { GP_STARTS } from '#shared/utils/gp'
 import formulaeList from '../../../shared/data/law-text-formulae.json'
 import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
@@ -45,25 +49,44 @@ import { withinBudget } from '../http/budget'
 import { gesetzestextLink, plainLawText, shinglesOf } from '../lawtext/textMatch'
 import { mapWithConcurrency } from '../pool'
 import { getBgblTeil1Year } from '../ris/bgblService'
-import { isLawOfPeriod, yearsOfPeriod } from '../ris/skippedLaws'
+import { BGBL_AUTH_FROM, isLawOfPeriod, yearsOfPeriod } from '../ris/skippedLaws'
 import { fetchDocument } from '../upstream/fetchDocument'
 import { findRvLinks, parseStages } from './detailJson'
 import { getAntraegeForGp, getCurrentGp, getDraftsForGp, getGegenstand, getItemsForGp } from './drafts'
+import { dedupeDraftList } from './draftList'
 import { absolutizeUrl } from './htmlText'
 import { matchRoutes, type RouteDraft, type RouteMotion } from './routeMatch'
 
 /** What a page may say about the motion routes of one period. */
 export interface RoutePaths {
   /** By draft number: the motion that carries (all or part of) the draft's text. */
-  paths: Readonly<Record<number, AntragPath>>
+  paths: Readonly<Record<number, MotionPath>>
   /** Motions with a part of a consulted text, by number. */
   partial: { initiativantrag: ReadonlySet<number>; ausschussantrag: ReadonlySet<number> }
   /**
    * Null where every law of the period was matched — live, or a closed
-   * period's measured table. Otherwise the day the table was measured: laws
-   * after it may carry a draft that is not named yet.
+   * period's measured table. Otherwise the day the search reaches
+   * (`tableReachOf`): laws after it may carry a draft that is not named yet.
    */
   checkedThrough: string | null
+  /**
+   * What could not be read for good (a document that answers 4xx, is too
+   * large or refused, or a motion whose record names no Gesetzestext): a
+   * draft so named is matched by nothing, and a motion so named carries
+   * nothing — its law is no law „ohne Begutachtung" (`skippedLawsService`).
+   * The match still counts as whole: asking again changes nothing.
+   */
+  unreadable: { drafts: ReadonlySet<number>; motions: Readonly<Record<MotionRoute, ReadonlySet<number>>> }
+}
+
+/**
+ * How far the measured table reaches for a period whose live match did not
+ * finish: the day it was measured, else the day the period began (nothing
+ * of it is checked), else the first day RIS's Bundesgesetzblatt is read
+ * from. Never null: null would claim every law was matched.
+ */
+export function tableReachOf(gp: string): string {
+  return ANTRAG_PATHS_MEASURED[gp] ?? GP_STARTS[gp] ?? BGBL_AUTH_FROM
 }
 
 /** Reads at a time: Parliament's records and documents. */
@@ -81,21 +104,42 @@ export function tableRoutePaths(gp: string, checkedThrough: string | null): Rout
     paths: ANTRAG_PATHS[gp] ?? {},
     partial: { initiativantrag: new Set(ANTRAG_PARTIAL[gp] ?? []), ausschussantrag: new Set() },
     checkedThrough,
+    unreadable: { drafts: new Set(), motions: { initiativantrag: new Set(), ausschussantrag: new Set() } },
   }
 }
 
-interface LiveRoutes {
-  paths: Record<number, AntragPath>
-  partial: { initiativantrag: number[]; ausschussantrag: number[] }
+export interface LiveRoutes {
+  paths: Record<number, MotionPath>
+  partial: Record<MotionRoute, number[]>
+  unreadable: { drafts: number[]; motions: Record<MotionRoute, number[]> }
 }
 
-/** A Gegenstand's Gesetzestext as shingles, or null where it has none or it could not be read. */
-async function shinglesOfItem(gp: string, ityp: string, inr: number): Promise<Uint32Array | null> {
-  const detail = await getGegenstand(gp, ityp, inr)
+/**
+ * A read that fails the same way every time (`fetchDocument`'s refusals:
+ * a 4xx, a document too large, an address refused). A timeout or a 5xx is
+ * not: it may answer next time.
+ */
+export function failsForGood(err: unknown): boolean {
+  const e = err as { statusMessage?: unknown; message?: unknown } | null
+  return /zu groß|abgelehnt|Status 4\d\d/.test(String(e?.statusMessage ?? e?.message ?? ''))
+}
+
+/**
+ * A Gegenstand's Gesetzestext as shingles; `none` where its record names
+ * none, `unreadable` where the document fails for good (`failsForGood`).
+ * Any other failure throws.
+ */
+async function shinglesOfRecord(detail: { content?: { documents?: unknown } | null }): Promise<Uint32Array | 'none' | 'unreadable'> {
   const link = gesetzestextLink(detail.content?.documents as Parameters<typeof gesetzestextLink>[0])
   const url = link ? absolutizeUrl(link) : null
-  if (!url) return null
-  return shinglesOf(plainLawText(await fetchDocument(url)), FORMULAE)
+  if (!url) return 'none'
+  try {
+    return shinglesOf(plainLawText(await fetchDocument(url)), FORMULAE)
+  } catch (err) {
+    if (!failsForGood(err)) throw err
+    console.warn(`[routes] Gesetzestext nicht lesbar, für den Abgleich übergangen: ${url}`)
+    return 'unreadable'
+  }
 }
 
 const buildLiveRoutes = defineCachedFunction(
@@ -112,46 +156,53 @@ const buildLiveRoutes = defineCachedFunction(
     /* The laws that came without a Vorlage, and the motion that carried
      * each: an Initiativantrag RIS names, else the committee's motion
      * filed under the Ausschussbericht. A Bundesrat motion stands among the
-     * Vorlagen in RIS and is left out with them. */
+     * Vorlagen in RIS and is left out with them. A motion RIS names and
+     * Parliament's cached list does not hold yet (the list is older than
+     * the law) is not judged, and the match is not whole. */
     const antragRows = new Map(antraege.map((r) => [r.inr, r]))
     const buaRows = new Map(periodItems.filter((r) => r.doktyp === 'BUA').map((r) => [r.inr, r]))
     const wanted: Omit<RouteMotion, 'shingles'>[] = []
     for (const r of records) {
       if (!isLawOfPeriod(r, gp) || r.regierungsvorlagen.length) continue
       const bgblNumber = bgblLong(r.nummer)
-      if (r.initiativantraege.length) {
-        for (const inr of r.initiativantraege) {
-          const row = antragRows.get(inr)
-          if (row) wanted.push({ route: 'initiativantrag', inr, citation: row.citation, title: row.title, einlangen: row.date, bgblNumber })
-        }
-        continue
-      }
-      for (const inr of r.ausschussberichte) {
-        const row = buaRows.get(inr)
-        if (row) wanted.push({ route: 'ausschussantrag', inr, citation: row.citation, title: row.title, einlangen: row.date, bgblNumber })
+      const route = r.initiativantraege.length ? 'initiativantrag' : 'ausschussantrag'
+      const rows = route === 'initiativantrag' ? antragRows : buaRows
+      for (const inr of route === 'initiativantrag' ? r.initiativantraege : r.ausschussberichte) {
+        const row = rows.get(inr)
+        if (row) wanted.push({ route, inr, citation: row.citation, title: row.title, einlangen: row.date, bgblNumber })
+        else complete = false
       }
     }
 
-    /* The drafts without a Vorlage of their own: the only ones a motion
-     * can be the route of (`routeMatch.ts`). */
+    /* Every draft of the period, as in the script: one with a Vorlage
+     * competes for a motion and is the route of none (`routeMatch.ts`). A
+     * draft without a Vorlage whose Gesetzestext fails for good is named,
+     * so its page can say the match could not reach it. */
     const routeDrafts: RouteDraft[] = []
-    await mapWithConcurrency(drafts, CONCURRENCY, async (d) => {
+    const unreadable: LiveRoutes['unreadable'] = { drafts: [], motions: { initiativantrag: [], ausschussantrag: [] } }
+    await mapWithConcurrency(dedupeDraftList(drafts), CONCURRENCY, async (d) => {
       try {
         const detail = await getGegenstand(gp, 'ME', d.inr)
-        if (findRvLinks(parseStages(detail.content?.stages)).length) return
-        const shingles = await shinglesOfItem(gp, 'ME', d.inr)
+        const hasVorlage = findRvLinks(parseStages(detail.content?.stages)).length > 0
         const start = draftFristStart(d) ?? d.arrivedAt
-        if (shingles && start) routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, shingles })
+        const shingles = await shinglesOfRecord(detail)
+        // A record with no Gesetzestext at all is no failed read.
+        if (shingles === 'unreadable') {
+          if (!hasVorlage) unreadable.drafts.push(d.inr)
+        } else if (shingles !== 'none' && start) routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, hasVorlage, shingles })
       } catch {
         complete = false
       }
     })
 
+    /* A motion whose Gesetzestext cannot be read for good, or whose
+     * record names none, carries nothing the match can see. */
     const motions: RouteMotion[] = []
     await mapWithConcurrency(wanted, CONCURRENCY, async (m) => {
       try {
-        const shingles = await shinglesOfItem(gp, m.route === 'initiativantrag' ? 'A' : 'I', m.inr)
-        if (shingles) motions.push({ ...m, shingles })
+        const shingles = await shinglesOfRecord(await getGegenstand(gp, m.route === 'initiativantrag' ? 'A' : 'I', m.inr))
+        if (typeof shingles === 'string') unreadable.motions[m.route].push(m.inr)
+        else motions.push({ ...m, shingles })
       } catch {
         complete = false
       }
@@ -160,10 +211,14 @@ const buildLiveRoutes = defineCachedFunction(
     // The order the reads finished in must not decide a tie.
     routeDrafts.sort((a, b) => a.inr - b.inr)
     motions.sort((a, b) => a.route.localeCompare(b.route) || a.inr - b.inr)
-    return { value: matchRoutes(routeDrafts, motions), complete }
+    unreadable.drafts.sort((a, b) => a - b)
+    unreadable.motions.initiativantrag.sort((a, b) => a - b)
+    unreadable.motions.ausschussantrag.sort((a, b) => a - b)
+    return { value: { ...matchRoutes(routeDrafts, motions), unreadable }, complete }
   },
   {
-    name: 'route-paths-v1',
+    // `-v2` since 04.12.2026: the value names what could not be read.
+    name: 'route-paths-v2',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     ...staleWithin(ROUTES_TTL_S, DAY_STALE_S, keepIncompleteFor(INCOMPLETE_ROUTES_TTL_MS)),
@@ -171,7 +226,7 @@ const buildLiveRoutes = defineCachedFunction(
 )
 
 /** The table with the live match on top; the live one wins for a draft both name. */
-function merged(gp: string, live: Gathered<LiveRoutes>): RoutePaths {
+export function mergedRoutePaths(gp: string, live: Gathered<LiveRoutes>): RoutePaths {
   const table = tableRoutePaths(gp, null)
   return {
     paths: { ...table.paths, ...live.value.paths },
@@ -179,51 +234,33 @@ function merged(gp: string, live: Gathered<LiveRoutes>): RoutePaths {
       initiativantrag: new Set([...table.partial.initiativantrag, ...live.value.partial.initiativantrag]),
       ausschussantrag: new Set(live.value.partial.ausschussantrag),
     },
-    checkedThrough: live.complete ? null : (ANTRAG_PATHS_MEASURED[gp] ?? null),
+    checkedThrough: live.complete ? null : tableReachOf(gp),
+    unreadable: {
+      drafts: new Set(live.value.unreadable.drafts),
+      motions: { initiativantrag: new Set(live.value.unreadable.motions.initiativantrag), ausschussantrag: new Set(live.value.unreadable.motions.ausschussantrag) },
+    },
   }
 }
 
 /**
  * The routes of one period, waited for. A closed period answers from the
  * table at once; the running one waits for the live match, and where that
- * fails, answers from the table with its day.
+ * fails, answers from the table with its reach.
  */
 export async function getRoutePaths(gp: string): Promise<RoutePaths> {
   if (gp !== await getCurrentGp()) return tableRoutePaths(gp, null)
   try {
-    return merged(gp, await buildLiveRoutes(gp))
+    return mergedRoutePaths(gp, await buildLiveRoutes(gp))
   } catch {
-    return tableRoutePaths(gp, ANTRAG_PATHS_MEASURED[gp] ?? null)
+    return tableRoutePaths(gp, tableReachOf(gp))
   }
 }
 
 /**
  * The same within a budget, for a caller that must answer (a station map,
- * a page): past it the table answers with its day, and the match goes on
+ * a page): past it the table answers with its reach, and the match goes on
  * into the cache for the next request.
  */
 export async function routePathsWithin(gp: string, ms: number): Promise<RoutePaths> {
-  return (await withinBudget(getRoutePaths(gp), ms)) ?? tableRoutePaths(gp, ANTRAG_PATHS_MEASURED[gp] ?? null)
-}
-
-/** The draft's route, or null. */
-export function routePathOf(routes: RoutePaths, inr: number): AntragPath | null {
-  return routes.paths[inr] ?? null
-}
-
-/**
- * The other direction, for a motion's own page: the draft whose text the
- * motion carries, in whole or in part, or null. Which claim the page may
- * make is `carriesDraft(path)`.
- */
-export function draftCarriedBy(
-  routes: RoutePaths,
-  gp: string,
-  route: 'initiativantrag' | 'ausschussantrag',
-  inr: number,
-): { gp: string; inr: number; path: AntragPath } | null {
-  for (const [draftInr, path] of Object.entries(routes.paths)) {
-    if (path.antrag.inr === inr && (path.route === 'ausschussantrag') === (route === 'ausschussantrag')) return { gp, inr: Number(draftInr), path }
-  }
-  return null
+  return (await withinBudget(getRoutePaths(gp), ms)) ?? tableRoutePaths(gp, tableReachOf(gp))
 }

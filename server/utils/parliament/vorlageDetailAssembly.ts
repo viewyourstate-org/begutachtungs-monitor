@@ -8,7 +8,6 @@
  */
 import type { BundesratMotionVariant, DraftDocument, EnactmentInfo, ProcedureItemKind, ProcedureRoot, RelatedItem, TreatyKind, VorlageDetail } from '../../../shared/types'
 import { gpHasEnded } from '../../../shared/utils/gp'
-import { draftOfAntrag } from '../../../shared/utils/antragPath'
 import { itemPath, parliamentItemUrl, rootCitation } from '../../../shared/utils/procedureRoot'
 import { CLUB_NAMES } from '../../../shared/utils/clubs'
 import { mapDocuments, mapTextEvolution, readCommitteeConsultation, type RawDocumentGroup, type RawPhase } from './detailJson'
@@ -166,8 +165,8 @@ const RELATED_LOOKUPS = 3
 export async function relatedWithPages(
   content: Pick<VorlageContent, 'reference'>,
   read: (gp: string, ityp: 'I' | 'A', inr: number) => Promise<{ content?: unknown } | null | undefined>,
-  /** The draft an Antrag carries (the motion routes); the measured table where not given. */
-  carriedBy: (gp: string, inr: number) => { gp: string; inr: number } | null = draftOfAntrag,
+  /** The draft an Antrag carries (`draftCarriedBy` over the motion routes). */
+  carriedBy: (gp: string, inr: number) => { gp: string; inr: number } | null,
 ): Promise<RelatedItem[]> {
   const items = relatedItemsOf(content.reference)
   let lookups = 0
@@ -306,6 +305,8 @@ export interface VorlageDetailInputs {
   enactment: EnactmentInfo
   currentGp: string
   withoutBegutachtung: boolean
+  /** A motion's page: the draft whose text it carries (`draftCarriedBy` over the motion routes); absent or null elsewhere. */
+  carriedDraft?: VorlageDetail['carriedDraft']
 }
 
 export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail {
@@ -342,6 +343,7 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     // (§ 23b GOG-NR), on which no copy claims anything.
     filing: kind === 'staatsvertrag' ? { possible: false, reason: 'treaty' } : { possible: true },
     relatedItems: input.relatedItems ?? relatedItemsOf(content.reference),
+    carriedDraft: input.carriedDraft ?? null,
     moverClubs: kind === 'initiativantrag' ? moverClubsOf(content.names, content.vote) : null,
     documents,
     // Parliament's own versions only: the list opens with the item's text,

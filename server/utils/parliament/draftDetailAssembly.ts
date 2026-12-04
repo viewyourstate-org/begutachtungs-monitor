@@ -92,7 +92,7 @@ export interface DraftDetailInputs {
   /** What the last Vorlage's Erläuterungen say about the Begutachtung (`takenUpService.ts`); null where not asked. */
   takenUp?: TakenUp | null
   /** The period's motion routes (`routePathsService.ts`); null where not asked — a draft with a Vorlage. */
-  routes?: Pick<RoutePaths, 'paths' | 'checkedThrough'> | null
+  routes?: Pick<RoutePaths, 'paths' | 'checkedThrough' | 'unreadable'> | null
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -136,7 +136,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   const chainCoverage = chainCoverageOf(stationMap ? Object.values(stationMap) : null, gpHasEnded(gp, input.currentGp))
   // The documented chain wins: a draft with a Vorlage keeps it, even where
   // the same text ALSO went as an Antrag.
-  const antragPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
+  const motionPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
   /* „In 298 d.B. genannt" only where every other state is ruled out by the
    * draft's own record (`mayBeNamed`) — the index checked the Antrag and the
    * successor too, but against its own lists, which may be older. */
@@ -147,7 +147,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
       active: summary.active,
       hasRv: Boolean(enactment),
       coverage: chainCoverage,
-      antragPath,
+      motionPath,
       successor: related.successor,
     })
       ? named
@@ -186,8 +186,9 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
           degraded: true,
         },
     enactment,
-    antragPath,
-    antragCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
+    motionPath,
+    motionCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
+    motionUnreadable: !enactment && Boolean(input.routes?.unreadable.drafts.has(summary.inr)),
     namedInRv,
     // Only beside the Vorlage it is about.
     takenUp: enactment ? (input.takenUp ?? null) : null,

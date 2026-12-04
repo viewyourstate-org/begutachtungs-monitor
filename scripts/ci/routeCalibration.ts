@@ -4,8 +4,8 @@
  *
  * Reads the report `scripts/corpus/meAntragJoin.ts` writes for the running
  * period and exits 1 as soon as the calibration no longer separates: the
- * documented draft → Vorlage pairs must still clear the threshold, and no
- * shifted false pair may. The workflow
+ * documented draft → Vorlage pairs must still clear the threshold, and the
+ * shifted false pairs must not lift it above the floor the server judges by. The workflow
  * `.github/workflows/route-calibration.yml` turns that into an issue.
  *
  * **Why this alarm exists.** The server matches a draft to the motion that
@@ -48,7 +48,7 @@ const findings = calibrationFindings(report)
 const c = report.calibration
 const lines = [
   `GP ${report.gp}, gemessen ${report.measuredAt}: Schwelle ${report.method.threshold}, ${Math.round(c.recall * 100)} % von ${c.truePairs} belegten Paaren darüber, ` +
-  `${c.falsePositives} von ${c.noisePairs} falschen, das schlechteste falsche bei ${c.noiseMax}.`,
+  `das schlechteste von ${c.noisePairs} falschen bei ${c.noiseMax}.`,
 ]
 const aside = setAsideLines(report)
 if (aside.length) lines.push('', 'Als Paare mit gemeinsamer Bestimmung beiseitegelegt:', ...aside)

@@ -43,7 +43,7 @@
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
 import type { BgblOutcome, BundesratObjection, DraftDetail, EnactmentInfo, HouseVote, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, RisConsultation, VorlageDetail } from '#shared/types'
-import { carriesDraft, routeWordDe } from '#shared/utils/antragPath'
+import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
@@ -318,7 +318,7 @@ export function procedureStatusDe(d: DraftDetail, today: string = todayIso()): s
   // The Antrag route (30.09.2026): no Vorlage,
   // and still a law — matched by wording, so the headline names the route
   // it rests on instead of reading like the Vorlage's „Gesetz geworden".
-  if (carriesDraft(d.antragPath)) return `Gesetz geworden – als ${routeWordDe(d.antragPath)}`
+  if (carriesDraft(d.motionPath)) return `Gesetz geworden – als ${routeWordDe(d.motionPath)}`
   // Another draft's Vorlage names this one (14.11.2026): no longer „bisher
   // keine", and not „Gesetz geworden" either — what became of that Vorlage
   // is the other draft's story, and its page tells it.
@@ -916,10 +916,10 @@ const kept = (...facts: (string | null | undefined)[]): string[] =>
  * outcome's record and the draft's few facts that bound it. A
  * Ministerialentwurf's page passes its `DraftDetail`; the page of a Vorlage
  * or Antrag without a Begutachtung passes its own record with `active`
- * false and no `antragPath` (10.11.2026), so both pages say the same thing
+ * false and no `motionPath` (10.11.2026), so both pages say the same thing
  * about the same stations.
  */
-export type LaterStationFacts = Pick<DraftDetail, 'enactment' | 'textEvolution' | 'gpEnded' | 'active' | 'antragPath'>
+export type LaterStationFacts = Pick<DraftDetail, 'enactment' | 'textEvolution' | 'gpEnded' | 'active' | 'motionPath'>
 
 /** The Parlament and Bundesgesetzblatt stations, out of `stations()`. */
 export function laterStations(d: LaterStationFacts, today: string = todayIso()): [Station, Station] {
@@ -972,7 +972,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
   const voteLine = voteLineDe(e?.vote)
 
   /** As in `stations()`: the Initiativantrag route of a draft. */
-  const viaAntrag = !e && !d.active && carriesDraft(d.antragPath) ? d.antragPath : null
+  const viaMotion = !e && !d.active && carriesDraft(d.motionPath) ? d.motionPath : null
 
   /** The Bundesrat's Einspruch (14.11.2026): an event of this station. It
    *  replaces the outcome word with the event and what followed, and keeps
@@ -988,7 +988,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
       // own dates live on the Vorlage's record, not on ours. So the row
       // says what happened, not when.
       state: !e
-        ? viaAntrag ? 'done' : d.gpEnded && !d.active ? 'never' : 'open'
+        ? viaMotion ? 'done' : d.gpEnded && !d.active ? 'never' : 'open'
         : objection && !e.bgblNumber && objection.outcome === 'pending'
           ? 'current'
           : e.bgblNumber || houseDone || unpromulgated || objection
@@ -1011,7 +1011,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
         // The Antrag route: the Antrag and its own Einlangen, the one date
         // this station has here. `outcome` is null on that route (no
         // Vorlage), so the chain below adds nothing to it.
-        ...(viaAntrag ? [`${routeWordDe(viaAntrag)} ${viaAntrag.antrag.citation}`, formatDateDe(viaAntrag.antrag.einlangen)] : []),
+        ...(viaMotion ? [`${routeWordDe(viaMotion)} ${viaMotion.motion.citation}`, formatDateDe(viaMotion.motion.einlangen)] : []),
         // The Bundesrat objected: the Beschluss, what it went through, the
         // event and what followed it, then — after a decision on it — the
         // Kundmachung's gap, counted from that decision.
@@ -1116,7 +1116,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
               }
             : { state: 'never' as const, facts: [] }
           : {
-              state: e?.bgblNumber || viaAntrag
+              state: e?.bgblNumber || viaMotion
                 ? 'done' as const
                 : noBgblEver
                   ? 'never' as const
@@ -1127,8 +1127,8 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
               // once it cannot, because the station before it already says why.
               facts: e?.bgblNumber
                 ? [bgblShort(e.bgblNumber)]
-                : viaAntrag
-                  ? [bgblShort(viaAntrag.antrag.bgblNumber)]
+                : viaMotion
+                  ? [bgblShort(viaMotion.motion.bgblNumber)]
                   : noBgblEver
                     ? []
                     : unpromulgated === 'overdue'
@@ -1163,15 +1163,15 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
   const fristLine = fristLineDe(fristStart, d.deadline, d.active)
 
   /** The Initiativantrag route: no Vorlage, and the text reached the house
-   *  and the Bundesgesetzblatt anyway (`antragPath.ts`). Only where the
+   *  and the Bundesgesetzblatt anyway (`motionPath.ts`). Only where the
    *  Antrag carries the draft; a partial match stays a sentence on the page
    *  and moves no station. */
-  const viaAntrag = !e && !d.active && carriesDraft(d.antragPath) ? d.antragPath : null
+  const viaMotion = !e && !d.active && carriesDraft(d.motionPath) ? d.motionPath : null
 
   /** Another draft's Vorlage names this one (`NamedInRv`); the server lets it
    *  through only where there is no Vorlage, no Antrag route and the Frist
    *  is over. */
-  const named = !e && !viaAntrag ? (d.namedInRv ?? null) : null
+  const named = !e && !viaMotion ? (d.namedInRv ?? null) : null
 
   /** The RV's date with its distance to the Fristende as an apposition —
    *  one fact, not two, so the row does not grow a third middot. */
@@ -1237,7 +1237,7 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
     {
       id: 'rv',
       name: 'Regierungsvorlage',
-      state: e || named ? 'done' : d.active ? 'open' : d.gpEnded || viaAntrag ? 'never' : 'current',
+      state: e || named ? 'done' : d.active ? 'open' : d.gpEnded || viaMotion ? 'never' : 'current',
       // "bisher keine" is temporal, never accusatory (framing rule), and it
       // is only claimed once the Frist has ended — while it runs the
       // Vorlage is simply not due yet. Once the GP itself is over the
@@ -1247,8 +1247,8 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
         ? kept(rvWhen, rvCount)
         : d.active
           ? ['ausstehend']
-          : viaAntrag
-            ? [`keine – als ${routeWordDe(viaAntrag)} eingebracht`]
+          : viaMotion
+            ? [`keine – als ${routeWordDe(viaMotion)} eingebracht`]
             : named
               ? [namedInRvFactDe(named.rv.citation)]
               : d.gpEnded
@@ -1401,7 +1401,7 @@ function vorlageItemStations(d: VorlageDetail, ctx: VorlageStationContext, today
   const count = n === 0 ? null : n === 1 ? '1 Stellungnahme' : `${formatNumberDe(n)} Stellungnahmen`
   const arrival = d.arrivedAt ? formatDateDe(d.arrivedAt) : d.citation
   const own = ctx.showsAnnex && !ctx.createsNewLaw ? { id: 'vorschlag' as const, question: 'Was ändert der Entwurf?' } : null
-  const later = laterStations({ enactment: d.enactment, textEvolution: d.textEvolution, gpEnded: d.gpEnded, active: false, antragPath: null }, today)
+  const later = laterStations({ enactment: d.enactment, textEvolution: d.textEvolution, gpEnded: d.gpEnded, active: false, motionPath: null }, today)
   const noRv = noRvReasonDe(d)
   if (!noRv) {
     return [

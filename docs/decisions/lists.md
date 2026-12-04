@@ -131,7 +131,7 @@ and the site search. What an entry holds, and the other areas:
   that sum but a subset of both: the Bund's Ministerialentwürfe whose row
   says „als Initiativantrag …" (`antragRouteCitation`, the row's own
   condition). It is the list's one filter on an inferred fact (the wording
-  match of `antragPath.ts`, plus the stated successor of a Beschluss not
+  match of `motionPath.ts`, plus the stated successor of a Beschluss not
   promulgated), and its rows state the route themselves; outside the
   periods the table covers, or without the chains, it stands disabled with
   its reason, never as an empty list. „Gesetzesentwürfe, als
@@ -140,7 +140,11 @@ and the site search. What an entry holds, and the other areas:
   the committee's own motion (`committeeRouteCitation`), the same kind of
   subset; it is matched live for the running period only, so another period
   disables it („nur für die laufende GP erfasst"). The two never share a
-  row, and „als Initiativantrag" stays true to its name.
+  row, and „als Initiativantrag" stays true to its name. Where the rows'
+  chains were built before the live match finished (`/api/drafts`'
+  `routesCheckedThrough`, for up to ten minutes after a cold start), a row
+  may still lack its route: both options then stand disabled as „wird
+  gerade eingelesen" (`routeRowsReason`), never as „0 Gesetzesentwürfe".
 
 ## The span select
 

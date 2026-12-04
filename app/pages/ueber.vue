@@ -226,7 +226,8 @@ const contact = useContact()
       </p>
       <p>
         Was der Monitor selbst ableitet, sagt er dazu: welche
-        Regierungsvorlage und welche Kundmachung zu einem Entwurf gehören,
+        Regierungsvorlage oder welcher Antrag und welche Kundmachung zu
+        einem Entwurf gehören,
         wo die Quelle es nicht nennt, die Textvergleiche und die Zählungen
         auf der Seite
         <NuxtLink to="/zahlen" class="link-inline">Begutachtung in Zahlen</NuxtLink>.

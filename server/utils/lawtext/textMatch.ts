@@ -5,11 +5,13 @@
  *
  * WHY WORDING: no pointer in Parliament's data leads from a
  * Ministerialentwurf to the Initiativantrag or the committee's own motion
- * that carried its text (`shared/utils/antragPath.ts`). The measure and its
+ * that carried its text (`shared/utils/motionPath.ts`). The measure and its
  * thresholds were calibrated by the script against documented draft →
- * Vorlage pairs and against shifted false pairs; the server's live match
- * (`routePathsService.ts`) and the script read this one module, so both
- * judge a pair alike.
+ * Vorlage pairs and against shifted false pairs. The server's live match
+ * (`routePathsService.ts`) and the script share this module's constants,
+ * text reading, hash and link finder. The script still counts shingles in
+ * its own `Set`s (`sketch`, `containment`): the same words in, the same
+ * share out, kept apart until a corpus run proves a switch changes no row.
  *
  * CONTAINMENT, NOT JACCARD: an Antrag often lifts a piece out of a large
  * draft, and Jaccard punishes the size ratio (the comment at the script's
@@ -90,12 +92,6 @@ export function sharesOf(a: Uint32Array, b: Uint32Array): { aInB: number; bInA: 
   if (!a.length || !b.length) return { aInB: 0, bInA: 0 }
   const n = sharedShingles(a, b)
   return { aInB: n / a.length, bInA: n / b.length }
-}
-
-/** The script's measure: the share of the shorter text found in the longer. */
-export function containmentOf(a: Uint32Array, b: Uint32Array): number {
-  const { aInB, bInA } = sharesOf(a, b)
-  return Math.max(aInB, bInA)
 }
 
 /**

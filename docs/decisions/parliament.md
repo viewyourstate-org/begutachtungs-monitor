@@ -3,7 +3,7 @@ paths:
   - "server/utils/{parliament,ris}/**"
   - "server/api/{antraege.get.ts,ohne-begutachtung.get.ts,staatsvertraege.get.ts}"
   - "server/api/{genannt,ris-map,stations,drafts}/**"
-  - "shared/utils/{antragPath,antragPathTable,budgetExempt,miterledigung,citations,secondRound,promulgation,rvLatency,draftStations,risConsultations}.ts"
+  - "shared/utils/{motionPath,antragPathTable,budgetExempt,miterledigung,citations,secondRound,promulgation,rvLatency,draftStations,risConsultations}.ts"
   - "scripts/corpus/**"
   - "data/**"
   - "server/api/{ris-drafts,verfahren,bgbl,stellungnahmen}/**"
@@ -119,12 +119,22 @@ areas: `docs/decisions.md`.
   weeks after 1162/A was promulgated, and 129/ME (→ 684 d.B.) was not
   matched at all. Where the live match did not finish, the page says how
   far the table reaches („Gerade nicht abrufbar: der Abgleich …",
-  `antragCheckDe`), and a law after the table's day is no row of „ohne
-  Begutachtung" until it ran. **Its calibration is re-measured every week**
+  `motionCheckDe`): the table holds Initiativanträge only, so the
+  sentence names the period's committee motions as unchecked whatever
+  their day. A law after the table's day, and a law a committee's motion
+  alone carried, is no row of „ohne Begutachtung" until it ran. A
+  document that fails for good (4xx, too large, refused) is named per
+  item instead of holding the whole match open: the draft's page says
+  „Nicht lesbar: der Gesetzestext dieses Entwurfs …" (`motionUnreadableDe`),
+  a motion's law is no row of „ohne Begutachtung". The match holds every
+  draft against a motion, as the script does: a motion whose best draft
+  became a Vorlage is the route of none (`routeMatch.ts`). **Its calibration is re-measured every week**
   (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`):
   on the running period's fresh lists, an issue opens where fewer than 95 %
-  of the documented draft → Vorlage pairs clear the threshold or a false
-  pair does, because a broken measure reads exactly like a draft no motion
+  of the documented draft → Vorlage pairs clear the threshold or the
+  false pairs lift it above the floor the server names partial matches
+  from (`FLOOR_SHARE`; the script's threshold is three times the worst
+  false pair, so no false pair ever clears it), because a broken measure reads exactly like a draft no motion
   carried. A shifted pair that shares a passage of 50 words word for word
   shares a provision and is set aside, by name (26/ME against 129 d.B.
   XXVIII lifted the threshold to 1,36 until 04.12.2026).
@@ -137,7 +147,7 @@ areas: `docs/decisions.md`.
   constructed join, so shown with the sentence that carries it and a link
   to the document. All six conditions or no state:
   1. closed, no linked Vorlage, the period's links exist
-     (`mayClaimOutcome`), no Initiativantrag route (`antragPath`, whole or
+     (`mayClaimOutcome`), no Initiativantrag route (`motionPath`, whole or
      in part), no same-title successor;
   2. a title core — normalised, without a leading „Bundes(verfassungs)gesetz
      zur/über …/mit dem" and a trailing „, Änderung"/„-Novelle …" — of at

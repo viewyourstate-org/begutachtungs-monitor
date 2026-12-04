@@ -103,7 +103,7 @@ export type ChainCoverage = 'linked' | 'unlinked' | 'unknown'
  * 03.10.2026). A fact read upstream, like everything in
  * the chain: the cause is named only where that stage names it
  * (`formalfehler`), and the successor only where it names an Antrag — no
- * similarity, unlike `AntragPath`.
+ * similarity, unlike `MotionPath`.
  */
 export interface NoPromulgation {
   /** The stage's date, ISO; null when undated. */
@@ -193,7 +193,7 @@ export interface DraftChain {
    * The Initiativantrag this draft's Gesetzestext came to the Nationalrat
    * as, e.g. „1065/A" — THE ONE FIELD HERE THAT IS AN INFERENCE, not a
    * fact read upstream: no pointer connects a draft to an Antrag, the match
-   * is by wording (`shared/utils/antragPath.ts`). Set only where it carries
+   * is by wording (`shared/utils/motionPath.ts`). Set only where it carries
    * the draft (`carriesDraft`), and then the station is `bgbl` with the
    * Antrag's Kundmachung as `bgblNumber` and no `rvCitation`.
    *
@@ -204,13 +204,13 @@ export interface DraftChain {
    * stays — the draft did become a Vorlage — and this names the route the
    * text finally took to the Bundesgesetzblatt.
    */
-  antragCitation?: string
+  motionCitation?: string
   /**
-   * Set where `antragCitation` is a committee's own motion under § 27
+   * Set where `motionCitation` is a committee's own motion under § 27
    * GOG-NR (04.12.2026): the citation is then its Ausschussbericht
    * („684 d.B."). Absent: an Initiativantrag.
    */
-  antragRoute?: 'ausschussantrag'
+  motionRoute?: 'ausschussantrag'
   /**
    * When the Nationalrat decided the Vorlage, ISO — the date of the stage
    * „Beschluss im Nationalrat" in the Vorlage's `phase` record
@@ -246,7 +246,7 @@ export interface DraftChain {
    * Vorlage's record carries it (`NoPromulgation`). Absent or null: no such
    * stage was read. Where it names a successor Antrag whose own record links
    * a Kundmachung, the chain stands at `bgbl` with that number and the
-   * Antrag as `antragCitation`.
+   * Antrag as `motionCitation`.
    */
   notPromulgated?: NoPromulgation | null
   /**
@@ -300,7 +300,7 @@ export interface DraftChain {
 /**
  * The Regierungsvorlage of ANOTHER draft whose Erläuterungen name this
  * draft's title — the state „In 298 d.B. genannt" (14.11.2026), between a
- * linked Vorlage and „bisher keine". AN INFERENCE, like `AntragPath`: no
+ * linked Vorlage and „bisher keine". AN INFERENCE, like `MotionPath`: no
  * link of Parliament's connects the two, the Vorlage's own words do, and the
  * page shows them (`quote`) so the reader can check. The rule and its five
  * conditions: `server/utils/parliament/namedInRv.ts`.
@@ -377,13 +377,20 @@ export type TakenUp =
   }
 
 /**
- * A Ministerialentwurf whose Gesetzestext came to the Nationalrat as an
- * Initiativantrag instead of a Regierungsvorlage — matched by wording, since
- * no pointer in the data connects the two
- * (`scripts/corpus/meAntragJoin.ts`).
+ * The two motions that can carry a draft's text past the Regierungsvorlage
+ * (04.12.2026): the MPs' Initiativantrag and the committee's own motion
+ * under § 27 GOG-NR, filed under its Ausschussbericht.
  */
-export interface AntragPath {
-  antrag: {
+export type MotionRoute = 'initiativantrag' | 'ausschussantrag'
+
+/**
+ * A Ministerialentwurf whose Gesetzestext came to the Nationalrat as a
+ * motion (`MotionRoute`) instead of a Regierungsvorlage — matched by
+ * wording, since no pointer in the data connects the two
+ * (`scripts/corpus/meAntragJoin.ts`, `routePathsService.ts`).
+ */
+export interface MotionPath {
+  motion: {
     /** „1065/A" */
     citation: string
     inr: number
@@ -396,7 +403,7 @@ export interface AntragPath {
   /** Share of the DRAFT's Gesetzestext found word for word in the Antrag, 0…1. */
   draftShare: number
   /** Share of the ANTRAG's Gesetzestext found word for word in the draft, 0…1. */
-  antragShare: number
+  motionShare: number
   /** Filed on or before the draft's Fristende — while the Begutachtung ran. */
   duringFrist: boolean
   /**
@@ -743,15 +750,19 @@ export interface DraftDetail extends Omit<DraftSummary, 'statementCount'> {
       where the draft has no Regierungsvorlage and the wording ties it to a
       promulgated motion (`routePathsService.ts`); null otherwise, and
       always null beside an `enactment`. */
-  antragPath: AntragPath | null
+  motionPath: MotionPath | null
   /** How far the search for a motion route reached (04.12.2026): null
       where every law of the period was matched; otherwise the day the
-      measured table reaches, laws after it unmatched (`antragCheckDe`).
+      measured table reaches, laws after it unmatched (`motionCheckDe`).
       Absent in an older payload: read as null. */
-  antragCheckedThrough?: string | null
+  motionCheckedThrough?: string | null
+  /** The draft's own Gesetzestext could not be read for good, so no motion
+      can be matched to it (04.12.2026, `RoutePaths.unreadable`). Absent in
+      an older payload: read as false. */
+  motionUnreadable?: boolean
   /** The Vorlage of another draft that names this one (`NamedInRv`); null
       where the rule does not hold, where the period's index could not be
-      built whole, and always beside an `enactment`, an `antragPath` or a
+      built whole, and always beside an `enactment`, an `motionPath` or a
       `successor`. */
   namedInRv: NamedInRv | null
   /** What the Erläuterungen of the last Regierungsvorlage say about the
@@ -785,6 +796,13 @@ export interface DraftsResponse {
    * says so instead of showing an unfiltered list under an active filter.
    */
   stationsAvailable: boolean
+  /**
+   * How far the motion routes reach that the station map was built with
+   * (04.12.2026): null where every law was matched or there is no map; a
+   * day where the search did not finish, so a row may still lack its route
+   * (`routePathsService.ts`). Absent in an older payload: read as null.
+   */
+  routesCheckedThrough?: string | null
   /**
    * Whether the EU map could be read for this period.
    * False means the rows carry no `eu` and an `eu` filter was NOT applied —

@@ -37,6 +37,7 @@ import { cachedJson, cachedText } from '../lib/diskCache'
 import { PARLIAMENT as BASE, getJson, scriptUserAgent } from '../lib/http'
 import { pool } from '../lib/async'
 import { argFlag, argPair } from '../lib/args'
+import { antragPathFor } from '../../shared/utils/motionPath'
 
 const SCRIPT = 'corpus/rvGenannt'
 const CONCURRENCY = 4
@@ -104,6 +105,8 @@ let readVorlagen = 0
 const result = await buildNamedIndex({
   gp,
   drafts,
+  // The measured table: the script runs without the server's live match.
+  hasRoute: (inr) => antragPathFor(gp, inr) !== null,
   laterDrafts,
   linked: (inr) => (linkedRvs.get(inr)?.length ?? 0) > 0,
   vorlagen,

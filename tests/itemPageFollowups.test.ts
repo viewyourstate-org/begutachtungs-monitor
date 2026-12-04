@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EnactmentInfo } from '../shared/types'
-import { draftOfAntrag } from '../shared/utils/antragPath'
+import { draftCarriedBy } from '../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { mergedWithRefOf } from '../shared/utils/miterledigung'
 import { filingPredatesSecondRound, statementsPredateSecondRound } from '../server/utils/parliament/detailJson'
@@ -110,7 +110,7 @@ describe('a treaty whose RIS lookup did not answer (14.11.2026)', () => {
     houseStatus: '5', houseStatusText: 'Beschlossen im Nationalrat', vote: null, filingOpen: false, rvGpEnded: true,
     notPromulgated: null, successor: null, treaty: 'staatsvertrag', ...over,
   })
-  const page = (e: EnactmentInfo) => ({ enactment: e, textEvolution: [], gpEnded: true, active: false, antragPath: null })
+  const page = (e: EnactmentInfo) => ({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null })
 
   it('says „gerade nicht abrufbar", never „im RIS bisher nicht verzeichnet"', () => {
     const unread = enactment({ bgblUnread: true })
@@ -124,14 +124,14 @@ describe('a treaty whose RIS lookup did not answer (14.11.2026)', () => {
 })
 
 describe('the one Antrag→draft lookup (task 7)', () => {
-  it('a committee motion\'s parent Antrag names the draft whose text it carries, as `draftOfAntrag` reads it', async () => {
+  it('a committee motion\'s parent Antrag names the draft whose text it carries, as `draftCarriedBy` reads it', async () => {
     // Every Antrag of the table, read as before: the draft keyed to it.
     for (const [gp, byDraft] of Object.entries(ANTRAG_PATHS)) {
       for (const [draftInr, path] of Object.entries(byDraft)) {
-        expect(draftOfAntrag(gp, path.antrag.inr)?.inr).toBe(Number(draftInr))
+        expect(draftCarriedBy(byDraft, gp, 'initiativantrag', path.motion.inr)?.inr).toBe(Number(draftInr))
       }
     }
-    const related = await relatedWithPages({ reference: [{ text: 'Bezug zu', zitation: '72/A', url: '/gegenstand/XXVIII/A/72' }] }, async () => ({ content: { doktyp: 'A' } }))
+    const related = await relatedWithPages({ reference: [{ text: 'Bezug zu', zitation: '72/A', url: '/gegenstand/XXVIII/A/72' }] }, async () => ({ content: { doktyp: 'A' } }), (gp, inr) => draftCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr))
     expect(related[0]).toMatchObject({ kind: 'initiativantrag', path: '/entwuerfe/XXVIII/antrag/72', consultedDraft: { gp: 'XXVIII', inr: 6, path: '/entwuerfe/XXVIII/6' } })
     expect(Object.keys(related[0]!.consultedDraft!)).toEqual(['gp', 'inr', 'path'])
   })

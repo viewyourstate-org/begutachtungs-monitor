@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { AntragPath } from '#shared/types'
-import { antragUrl, carriesDraft, routeWordDe, sharePercentDe } from '#shared/utils/antragPath'
+import type { MotionPath } from '#shared/types'
+import { motionUrl, carriesDraft, routeWordDe, sharePercentDe } from '#shared/utils/motionPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 
 /**
- * The Initiativantrag route, under „Die Regierungsvorlage" on a draft that
- * has none (30.09.2026).
+ * The motion route — an Initiativantrag (30.09.2026) or, since 04.12.2026,
+ * the committee's own motion (`routeWordDe`) — under „Die Regierungsvorlage"
+ * on a draft that has none.
  *
  * THREE SENTENCES, each a fact the reader can check: which Antrag carried
  * the text and where it was promulgated; how that was matched — by wording,
@@ -20,16 +21,16 @@ import { bgblShort, formatDateDe } from '#shared/utils/format'
  * saying what it says without a Vorlage.
  */
 const props = withDefaults(defineProps<{
-  path: AntragPath
+  path: MotionPath
   gp: string
   deadline: string | null
   lead?: boolean
 }>(), { lead: true })
 
 const carries = computed(() => carriesDraft(props.path))
-const url = computed(() => antragUrl(props.gp, props.path))
+const url = computed(() => motionUrl(props.gp, props.path))
 /** The Antrag holds much more than this draft (159/ME in the Gewaltschutzgesetz 2019). */
-const antragIsLarger = computed(() => props.path.antragShare < 0.5)
+const antragIsLarger = computed(() => props.path.motionShare < 0.5)
 </script>
 
 <template>
@@ -37,9 +38,9 @@ const antragIsLarger = computed(() => props.path.antragShare < 0.5)
     <p v-if="lead" class="text-sm text-ink" :class="carries ? 'font-medium' : ''">
       <template v-if="carries">Der Gesetzestext kam nicht als Regierungsvorlage ins Parlament, sondern als</template>
       <template v-else>Ein Teil dieses Gesetzestexts kam als</template>
-      <ExternalLink :href="url" class="link-inline">{{ routeWordDe(path) }} {{ path.antrag.citation }}</ExternalLink>
+      <ExternalLink :href="url" class="link-inline">{{ routeWordDe(path) }} {{ path.motion.citation }}</ExternalLink>
       <template v-if="!carries"> ins Parlament</template>
-      und ist kundgemacht: {{ bgblShort(path.antrag.bgblNumber) }}.
+      und ist kundgemacht: {{ bgblShort(path.motion.bgblNumber) }}.
     </p>
     <p class="text-sm text-ink-secondary" :class="lead ? 'mt-2' : ''">
       Zugeordnet über den Wortlaut – einen Verweis zwischen Entwurf und Antrag
@@ -47,17 +48,17 @@ const antragIsLarger = computed(() => props.path.antragShare < 0.5)
       <template v-if="carries">
         {{ sharePercentDe(path.draftShare) }} des Entwurfstexts stehen wörtlich im Antrag.
         <template v-if="antragIsLarger">
-          Der Antrag („{{ path.antrag.title }}“) enthält darüber hinaus weitere Änderungen.
+          Der Antrag („{{ path.motion.title }}“) enthält darüber hinaus weitere Änderungen.
         </template>
       </template>
       <template v-else>
-        Der Antrag steht zu {{ sharePercentDe(path.antragShare) }} wörtlich in diesem
+        Der Antrag steht zu {{ sharePercentDe(path.motionShare) }} wörtlich in diesem
         Entwurf, umfasst aber nur einen Teil davon ({{ sharePercentDe(path.draftShare) }}
         des Entwurfstexts).
       </template>
     </p>
     <p v-if="path.duringFrist" class="mt-2 text-sm text-ink-secondary">
-      Eingebracht wurde der Antrag am {{ formatDateDe(path.antrag.einlangen) }}, noch
+      Eingebracht wurde der Antrag am {{ formatDateDe(path.motion.einlangen) }}, noch
       während der Begutachtung<template v-if="deadline"> – die Frist für
         Stellungnahmen lief bis {{ formatDateDe(deadline) }}</template>.
     </p>

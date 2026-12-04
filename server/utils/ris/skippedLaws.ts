@@ -47,7 +47,7 @@
  * `precedingDraft.ts`), or a draft of the period before that the title check
  * does not see.
  */
-import type { AntragPath, CommitteeConsultation, DraftSummary } from '../../../shared/types'
+import type { MotionPath, CommitteeConsultation, DraftSummary } from '../../../shared/types'
 import { budgetExemptReason } from '../../../shared/utils/budgetExempt'
 import { GP_STARTS, gpEndedOn, periodAgainstSource } from '../../../shared/utils/gp'
 import { findPrecedingDraft } from '../parliament/precedingDraft'
@@ -144,7 +144,7 @@ export interface SkippedLawsInput {
    * `route: 'ausschussantrag'` names the Ausschussbericht that carried a
    * committee's motion (04.12.2026).
    */
-  antragPaths: Readonly<Record<string, Readonly<Record<number, AntragPath>>>>
+  motionPaths: Readonly<Record<string, Readonly<Record<number, MotionPath>>>>
   /**
    * `ANTRAG_PARTIAL` — by the Antrag's period: Anträge in which a part of a
    * consulted draft's text stands, below the „belegt" step. A doubt, so
@@ -238,16 +238,16 @@ function consultedIndex(input: SkippedLawsInput): ConsultedIndex {
     const key = bgblIKey(chain.bgblNumber)
     if (key) bgbl.add(key)
   }
-  const ofPeriod = Object.values(input.antragPaths[input.gp] ?? {})
-  const antraegeOfPeriod = new Set(ofPeriod.filter((p) => p.route !== 'ausschussantrag').map((p) => p.antrag.inr))
-  const ausschussOfPeriod = new Set(ofPeriod.filter((p) => p.route === 'ausschussantrag').map((p) => p.antrag.inr))
+  const ofPeriod = Object.values(input.motionPaths[input.gp] ?? {})
+  const antraegeOfPeriod = new Set(ofPeriod.filter((p) => p.route !== 'ausschussantrag').map((p) => p.motion.inr))
+  const ausschussOfPeriod = new Set(ofPeriod.filter((p) => p.route === 'ausschussantrag').map((p) => p.motion.inr))
   // The table is keyed by the DRAFT's period; an Antrag of the next one is
   // still recognised by the Kundmachung it names.
   const antragBgbl = new Set<string>()
-  for (const byDraft of Object.values(input.antragPaths)) {
+  for (const byDraft of Object.values(input.motionPaths)) {
     for (const path of Object.values(byDraft)) {
       if (path.route === 'ausschussantrag') continue
-      const key = bgblIKey(path.antrag.bgblNumber)
+      const key = bgblIKey(path.motion.bgblNumber)
       if (key) antragBgbl.add(key)
     }
   }

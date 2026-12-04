@@ -1,6 +1,6 @@
 import type { DraftDocument } from './common'
 import type { CommitteeConsultation } from './statements'
-import type { AntragPath, EnactmentInfo } from './drafts'
+import type { MotionPath, EnactmentInfo } from './drafts'
 
 /**
  * The Gegenstand a procedure page starts from.
@@ -139,7 +139,7 @@ export interface VorlageDetail {
    * `routePathsService.ts`, 04.12.2026); null for every other item and
    * where none is matched. Absent in an older payload: read as null.
    */
-  carriedDraft?: { gp: string; inr: number; path: AntragPath } | null
+  carriedDraft?: { gp: string; inr: number; path: MotionPath } | null
   /** The Klubs of an Antrag's movers, in upstream order, by upstream's own
    *  club names; null on a Vorlage, or where a code could not be named — the
    *  byline then says „von Abgeordneten" without clubs rather than half of

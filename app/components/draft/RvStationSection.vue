@@ -2,7 +2,7 @@
 import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
-import { antragUrl, routeWordDe } from '#shared/utils/antragPath'
+import { motionUrl, routeWordDe } from '#shared/utils/motionPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 import {
   namedInRvSourceDe,
@@ -151,10 +151,10 @@ const sources = computed(() =>
               ><span v-if="i > 0">, </span><ExternalLink :href="rv.url" class="link-inline">{{ rv.label }}</ExternalLink></template>
             </p>
           </template>
-          <template v-if="draft.antragPath && view.viaAntrag" #value-antrag>
+          <template v-if="draft.motionPath && view.viaMotion" #value-antrag>
             <p>
-              <ExternalLink :href="antragUrl(draft.gp, draft.antragPath)" class="link-inline">{{ routeWordDe(draft.antragPath) }} {{ draft.antragPath.antrag.citation }}</ExternalLink>,
-              kundgemacht: {{ bgblShort(draft.antragPath.antrag.bgblNumber) }}
+              <ExternalLink :href="motionUrl(draft.gp, draft.motionPath)" class="link-inline">{{ routeWordDe(draft.motionPath) }} {{ draft.motionPath.motion.citation }}</ExternalLink>,
+              kundgemacht: {{ bgblShort(draft.motionPath.motion.bgblNumber) }}
             </p>
           </template>
           <!-- The win side of the same mechanism: the draft that finds a
@@ -214,18 +214,18 @@ const sources = computed(() =>
             <p>{{ TERMS.genannt.definition }}</p>
           </template>
         </SectionCredits>
-        <!-- What explains the frame's verdict: what is open, how an
-             Initiativantrag was matched, or for „genannt" why no
-             comparison follows. -->
-        <div v-if="!draft.enactment && !draft.active && (view.context || view.antragCheck || draft.antragPath)" class="mt-4 space-y-2">
+        <!-- What explains the frame's verdict: what is open, how far the
+             search for a motion reaches, how a motion was matched, or for
+             „genannt" why no comparison follows. -->
+        <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || draft.motionPath)" class="mt-4 space-y-2">
           <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
-          <GapNote v-if="view.antragCheck" :text="view.antragCheck" class="text-sm text-ink-secondary" />
-          <AntragPathNote
-            v-if="draft.antragPath"
-            :path="draft.antragPath"
+          <GapNote v-if="view.motionCheck" :text="view.motionCheck" class="text-sm text-ink-secondary" />
+          <MotionPathNote
+            v-if="draft.motionPath"
+            :path="draft.motionPath"
             :gp="draft.gp"
             :deadline="draft.deadline"
-            :lead="!view.viaAntrag"
+            :lead="!view.viaMotion"
             :class="view.context ? 'pt-1' : ''"
           />
         </div>
