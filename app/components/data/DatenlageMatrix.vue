@@ -67,18 +67,19 @@
  * column is 53.2 px and every head line fits. Below it each source is a
  * block, its name on a line of its own and its swatches under it, one
  * cluster per phase (derived from the sheet's phases), under a strip that
- * sticks to the window with the phase names over their clusters and the
- * step names upright over their swatches (04.12.2026; laid flat and
- * invisible until then). The names are labels, no links: a column of 27
- * to 49 px would break the 44 px for touch. The phone's way to a step is
+ * sticks to the window with the phase names over their clusters; the step
+ * heads are laid flat and invisible there. The step names stood upright
+ * over their swatches from 03.12.2026 (a first reader could not tell the
+ * squares apart on a phone) and went on 04.12.2026: upright text is not
+ * readable. The opened row names every step. The phone's way to a step is
  * the second fold under the legend, „Was die Schritte heißen", which also
- * explains the short heads; an opened step's panel stands at the top of
- * the body and its swatch in every strip on the band. One markup and not
+ * explains the short heads (a column of 27 to 49 px would break the 44 px
+ * for touch); an opened step's panel stands at the top of the body, with
+ * its name, and its swatch in every row on the band. One markup and not
  * two renderings because every anchor must exist once and work at every
  * width: a source's row keeps its id (`#tirol`), a step's head its own
  * (`#kundmachung`). Below 44rem a swatch's hidden text names its step, as
- * a block has no column head a screen reader could fall back on; the
- * upright names are hidden from it, so a step is not read twice. A row's
+ * a block has no column head a screen reader could fall back on. A row's
  * scroll margin is the sticky head's measured height (`ROW_SCROLL`). Below 20rem (a phone
  * of 320 to about 350 px) the swatches narrow (`StackSwatch` `cell`), so
  * two neighbours stay apart. The container variants are written out in
@@ -286,18 +287,17 @@ const STRETCH = [
 const BAR = 'block bg-page px-4 text-left text-[0.8125rem] font-semibold text-ink @[44rem]:table-cell'
 
 /* The scroll margin of a head and a fold: the sticky head's height and air. */
-const SCROLL = 'scroll-mt-[8.5rem] @[44rem]:scroll-mt-16'
+const SCROLL = 'scroll-mt-16'
 
 /* A row's scroll margin is the sticky head's own height, measured
  * (`--datenlage-head`), so a row followed by its address (`#tirol`) lands
  * with its top edge at the head's bottom edge, and nothing of the row above
- * shows. The head's height differs by sheet and width (the upright step
- * names of a phone's strip, the heads that break in the table); a fixed
- * margin, 8.5rem below 44rem and 4rem from it until a first reader's test
- * (04.12.2026), left half-cut marks of the row above under a phone's strip
- * and set a row's name against the Anliegen's taller head. Without
- * JavaScript the fixed margins stay. */
-const ROW_SCROLL = 'scroll-mt-[var(--datenlage-head,8.5rem)] @[44rem]:scroll-mt-[var(--datenlage-head,4rem)]'
+ * shows. The head's height differs by sheet and width (phase names that
+ * break on a phone's strip, the heads that break in the table); a fixed
+ * margin until a first reader's test (04.12.2026) left half-cut marks of
+ * the row above under a phone's strip and set a row's name against the
+ * Anliegen's taller head. Without JavaScript the fixed margin stays. */
+const ROW_SCROLL = 'scroll-mt-[var(--datenlage-head,4rem)]'
 const root = ref<HTMLElement | null>(null)
 const head = ref<HTMLElement | null>(null)
 let headObserver: ResizeObserver | null = null
@@ -311,12 +311,6 @@ onMounted(() => {
   headObserver.observe(head.value)
 })
 onBeforeUnmount(() => headObserver?.disconnect())
-
-/* A step's name upright over its swatches below 44rem: read from the
- * bottom up, as a rotated column head is, its foot on the swatches; a long
- * name breaks at its soft hyphens into a second line, so the row stays
- * under 4.5rem tall. */
-const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1.2] text-ink hyphens-manual [writing-mode:vertical-rl]'
 </script>
 
 <template>
@@ -391,8 +385,9 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
 
       <thead ref="head" :class="[TABLE_HEAD, 'block @[44rem]:table-header-group']">
         <!-- The phases over their steps; below 44rem over their clusters of
-             swatches and step names. -->
-        <tr :class="[STRIP, '@[44rem]:table-row']" :style="stripStyle">
+             swatches, the strip's hairline drawn by the row, so it runs
+             through the gaps between the clusters. -->
+        <tr :class="[STRIP, 'shadow-[inset_0_-1px_0_var(--color-hairline)] @[44rem]:table-row @[44rem]:shadow-none']" :style="stripStyle">
           <th rowspan="2" scope="col" class="hidden border-b border-hairline bg-surface @[44rem]:table-cell">
             <span class="sr-only">{{ DATENLAGE_MATRIX_DE.sourceColumn }}</span>
           </th>
@@ -413,12 +408,11 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
           </th>
         </tr>
         <!-- The step names, each the link that opens its column. Below 44rem
-             the names stand upright over their swatches, labels and no
-             links (a column is about 31 px wide, the house rule for touch
-             is 44 px; a phone opens a step from the fold „Was die Schritte
-             heißen"). The row sticks with the phases' names, its hairline
-             running through the gaps between the clusters. -->
-        <tr :class="[STRIP, 'shadow-[inset_0_-1px_0_var(--color-hairline)] @[44rem]:table-row @[44rem]:shadow-none']" :style="stripStyle">
+             laid flat and invisible (out of the tab order and the
+             accessibility tree), so `#frist` still lands at the strip: the
+             strip names the phases only (04.12.2026), and a phone opens a
+             step from the fold „Was die Schritte heißen". -->
+        <tr :class="[STRIP, 'invisible h-0 overflow-hidden @[44rem]:visible @[44rem]:table-row @[44rem]:h-auto']" :style="stripStyle">
           <th
             v-for="(step, i) in columns"
             :id="step.id"
@@ -430,18 +424,15 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
               SCROLL,
               edgeAt(i),
               openStep === step.id ? BAND_HEAD : 'bg-surface',
-              'flex items-end justify-center px-0 pt-1 pb-1.5 align-bottom font-medium shadow-[inset_0_-1px_0_var(--color-hairline)] @[44rem]:table-cell @[44rem]:border-b @[44rem]:border-hairline @[44rem]:p-0 @[44rem]:shadow-none',
+              'block border-b border-hairline p-0 align-bottom font-medium @[44rem]:table-cell',
             ]"
           >
-            <!-- Read once: the hidden text of every cell below names its
-                 step already. -->
-            <span aria-hidden="true" :class="[UPRIGHT, '@[44rem]:hidden']">{{ step.head }}</span>
             <NuxtLink
               :to="toggleTo(DATENLAGE_STEP_PARAM, step.id, openStep === step.id)"
               replace
               :aria-expanded="openStep === step.id ? 'true' : 'false'"
               :aria-controls="detailId(step.id)"
-              :class="['focus-ring-off hidden min-h-target w-full items-end @[44rem]:flex justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent', headPad(i)]"
+              :class="['focus-ring-off flex min-h-target w-full items-end justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent', headPad(i)]"
             >
               {{ step.head }}
             </NuxtLink>

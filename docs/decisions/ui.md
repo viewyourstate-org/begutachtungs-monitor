@@ -329,8 +329,8 @@ the reasoning in full stands in that component's header comment.
   stands in a second fold under the legend („Was die Schritte heißen"),
   whose lines are also a phone's way to a step: the narrow strip shows the
   three phases over their clusters of marks and no step links, because ten
-  targets of about 30 px would break the target size (the step names stand
-  there as upright labels since 04.12.2026, below). Until then the page held
+  targets of about 30 px would break the target size (the strip names the
+  phases only, below). Until then the page held
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which
@@ -457,13 +457,16 @@ the reasoning in full stands in that component's header comment.
   and `/zahlen` (`max-w-4xl`), and the table layout starts at a sheet of
   44rem (40rem until then: at 650 px the drafts' heads overran their
   48.6 px columns); the sources' column is 10.75rem, so „Parlament und RIS"
-  stands on one line. Below 44rem the step names stand upright over their
-  swatches in the strip that sticks, read from the bottom up, breaking at
-  their soft hyphens into at most two lines (the strip grows by 82 px).
-  They are labels, not links: a column of 27 to 49 px would break the
-  44 px for touch, and the phone's way to a step stays the fold „Was die
-  Schritte heißen". Screen readers do not hear them; every cell's hidden
-  text names its step already. The Anliegen's phase of one column is
+  stands on one line. Below 44rem the strip that sticks names the phases
+  only, each over its group of marks. The step names stood upright over
+  their swatches from 03.12.2026, after a first reader could not tell the
+  squares apart on a phone, and went on 04.12.2026 (maintainer): upright
+  text is not readable. That a phone's closed grid does not name its
+  steps is accepted: the opened row names every one, with its mark and
+  words, and the phone's way to a step is the fold „Was die Schritte
+  heißen" (a column of 27 to 49 px would break the 44 px for touch).
+  Every cell's hidden text names its step for a screen reader. The
+  Anliegen's phase of one column is
   „Danach" („Nach der Erledigung" until a first reader's test, 04.12.2026:
   over one column on a phone it broke into three lines against the card's
   edge); at 320 px the word reaches 2.4 px past its column on each side,
