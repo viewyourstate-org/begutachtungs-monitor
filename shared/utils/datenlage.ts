@@ -453,13 +453,10 @@ const R = {
   noStart: 'ohne Beginn',
   gone: 'Entwurf verschwindet mit Fristende',
   byTitle: 'Suche über den Titel',
-  formNotRead: 'die Form, in der das Land sie veröffentlicht',
   // Steiermark and Vorarlberg print Word's tracked changes: one text in one column, what
   // the draft adds in one colour and what it deletes in another (a survey of eight of
   // their documents, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`). „Die
-  // Form, in der das Land sie veröffentlicht" until 04.12.2026, which named no form;
-  // Niederösterreich keeps that text: on 04.12.2026 none of its running drafts carried a
-  // Textgegenüberstellung to look at.
+  // Form, in der das Land sie veröffentlicht" until 04.12.2026, which named no form.
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
   proseOnly: 'meist im Fließtext; welcher Akt, liest der Monitor dort nicht',
   lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
@@ -532,7 +529,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // what is missing (as in Wien). Unchecked against the Landtag (datenlage-pruefung.md).
     way: ['none', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
     kundmachung: ['none', R.gone],
-    tgu: ['publishedNone', R.formNotRead],
+    // One read in the survey of 24.11.2026 (two more were offline by then): two columns,
+    // „Geltende Fassung" and „Vorgeschlagene Fassung", the right one keeping the old words
+    // struck through (13 strike rules, 625 struck characters, no colour). The Land keeps no
+    // archive, so the document goes with the draft at the end of the Frist; on 04.12.2026
+    // none of its five running drafts, all Verordnungsentwürfe, carried one. So „teilweise".
+    // „Die Form, in der das Land sie veröffentlicht" until 04.12.2026, which named no form.
+    tgu: ['partialNone', 'nicht jedem Entwurf beigelegt und nach Fristende vom Netz; zweispaltig, das Gestrichene steht durchgestrichen in der rechten Spalte'],
     texts: ['none', R.gone],
     // datenlage-pruefung.md (14.11.2026): published at the Landtag, so by the legend the
     // monitor's gap — it cannot tie them to the draft.

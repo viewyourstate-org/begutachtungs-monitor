@@ -169,7 +169,7 @@ describe('the legend and the fold of each sheet', () => {
   }
 
   it('counts each sheet\'s marks as decided (04.12.2026)', () => {
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 6, publishedPart: 6, unknown: 3, partialNone: 4 })
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, unknown: 3, partialNone: 5 })
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
     expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, none: 5, publishedPart: 7, publishedNone: 12, closed: 6, unknown: 49 })
   })

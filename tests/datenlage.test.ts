@@ -268,7 +268,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
       const mark = datenlageCellMark(source.cells[step])
       n[mark] = (n[mark] ?? 0) + 1
     }
-    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 6, publishedPart: 6, unknown: 3, partialNone: 4 })
+    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, unknown: 3, partialNone: 5 })
   })
 
   it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
@@ -350,7 +350,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(datenlageCellRest({ source: 'partial', monitor: 'all', text: 'ohne Beginn' })).toBe(': ohne Beginn')
     expect(datenlageCellRest({ source: 'published', monitor: 'all' })).toBe('')
     const noe = DATENLAGE_SOURCES.find((s) => s.key === 'noe')!
-    expect(`${datenlageCellLabel(noe.cells.tgu)}${datenlageCellRest(noe.cells.tgu)}`).toBe('veröffentlicht, der Monitor liest es nicht: die Form, in der das Land sie veröffentlicht')
+    expect(`${datenlageCellLabel(noe.cells.tgu)}${datenlageCellRest(noe.cells.tgu)}`).toBe('teilweise veröffentlicht, der Monitor liest es nicht: nicht jedem Entwurf beigelegt und nach Fristende vom Netz; zweispaltig, das Gestrichene steht durchgestrichen in der rechten Spalte')
     expect(`${datenlageCellLabel(noe.cells.archive)}${datenlageCellRest(noe.cells.archive)}`).toBe('nicht veröffentlicht: Entwurf verschwindet mit Fristende')
   })
 
