@@ -292,7 +292,7 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
 }
 
 /**
- * The day the cells of the two new sheets, „Gesetzgebung der EU" and
+ * The day the cells of the two new sheets, „Entwürfe der EU" and
  * „Anliegen", were held against the code and the research memos their
  * comments name (03.12.2026). The page prints it as „Stand" in the credit
  * line under each of the two (a first reader's test, 04.12.2026, found no

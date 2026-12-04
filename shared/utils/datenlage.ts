@@ -17,7 +17,7 @@
  * its words (`?quelle=`), a step's column to every source's words for it
  * (`?schritt=`), so a Land sent `/datenlage?quelle=tirol#tirol` reads its
  * own. The EU is no row: another procedure gets a sheet of its own,
- * „Gesetzgebung der EU" (`datenlageEu.ts`) and „Anliegen"
+ * „Entwürfe der EU" (`datenlageEu.ts`) and „Anliegen"
  * (`datenlageAnliegen.ts`), drawn by the one component from
  * `datenlageSheet.ts`.
  *

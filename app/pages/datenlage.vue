@@ -77,7 +77,7 @@ const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_
          summary the cells are. Why the EU is no row needs no sentence: its
          own table follows as the next section (maintainer, 04.12.2026). Old
          anchors of the sections it absorbed land here. -->
-    <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
+    <ProseSection id="uebersicht" heading="Entwürfe von Bund und Ländern" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
           :sheet="DATENLAGE_DRAFT_SHEET"

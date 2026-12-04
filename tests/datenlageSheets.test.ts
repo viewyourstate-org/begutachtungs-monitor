@@ -63,7 +63,7 @@ describe('the sheets of the page', () => {
     }
   })
 
-  it('gives „Gesetzgebung der EU" one row under the bar „EU", eight steps in three phases, the last „Gemeldet"', () => {
+  it('gives „Entwürfe der EU" one row under the bar „EU", eight steps in three phases, the last „Gemeldet"', () => {
     expect(DATENLAGE_EU_SHEET.groups.map((g) => [g.label, g.rows.map((r) => r.rowName)])).toEqual([['EU', ['Kommission und EUR-Lex']]])
     expect(DATENLAGE_EU_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Bei der Kommission', 3], ['Der Beschluss', 3], ['Die Umsetzung', 2]])
     expect(DATENLAGE_EU_SHEET.steps.map((s) => s.label)).toEqual(['Vorhaben', 'Rückmeldungen', 'Vorschlag', 'Verfahren', 'Texte', 'Amtsblatt', 'Umsetzungsfrist', 'Gemeldet'])
@@ -104,7 +104,7 @@ describe('the sheets of the page', () => {
 })
 
 describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.2026)', () => {
-  it('puts the overview\'s line under „Gesetzgebung der EU" and „Anliegen", with the day their cells were held against code and memos', () => {
+  it('puts the overview\'s line under „Entwürfe der EU" and „Anliegen", with the day their cells were held against code and memos', () => {
     expect(DATENLAGE_SHEETS_CHECKED_ON).toBe('2026-12-03')
     // „Anliegen" carries the day Salzburg's row was held against the law: never older than its words.
     expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
@@ -147,7 +147,7 @@ describe('the anchors of the page', () => {
     for (const id of datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)) expect(id).toMatch(/^anliegen-/)
   })
 
-  it('answer the old anchors: `#eu` lands on „Gesetzgebung der EU", `#anliegen` on the Anliegen', () => {
+  it('answer the old anchors: `#eu` lands on „Entwürfe der EU", `#anliegen` on the Anliegen', () => {
     expect(DATENLAGE_EU_DE.id).toBe('eu-gesetzgebung')
     expect(DATENLAGE_EU_DE.formerId).toBe('eu')
     expect(DATENLAGE_ANLIEGEN_DE.id).toBe('anliegen')
@@ -278,7 +278,7 @@ describe('the legend and the fold of each sheet', () => {
   })
 })
 
-describe('the cells of „Gesetzgebung der EU" (brief, 03.12.2026)', () => {
+describe('the cells of „Entwürfe der EU" (brief, 03.12.2026)', () => {
   it('reads as ruled', () => {
     const marks = Object.fromEntries(Object.entries(DATENLAGE_EU_CELLS).map(([k, c]) => [k, datenlageCellMark(c)]))
     expect(marks).toEqual({

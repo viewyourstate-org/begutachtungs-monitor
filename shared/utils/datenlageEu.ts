@@ -1,5 +1,5 @@
 /**
- * The table „Gesetzgebung der EU" of `/datenlage` (04.12.2026): what the
+ * The table „Entwürfe der EU" of `/datenlage` (04.12.2026): what the
  * Commission's portal and EUR-Lex publish for each step of the EU's
  * lawmaking, and what the monitor reads of it, in the grammar of the
  * drafts' matrix (`datenlageSheet.ts`). The European Citizens' Initiative
@@ -36,7 +36,8 @@ export const DATENLAGE_EU_DE = {
   id: 'eu-gesetzgebung',
   // An old anchor of the EU's block; a link to it lands here.
   formerId: 'eu',
-  heading: 'Gesetzgebung der EU',
+  // „Gesetzgebung der EU" until 04.12.2026 (maintainer): the three tables of the page now name what they follow, „Entwürfe von Bund und Ländern", „Entwürfe der EU" and „Anliegen".
+  heading: 'Entwürfe der EU',
   caption: 'Was die Kommission und EUR-Lex zu jedem Schritt der Gesetzgebung der EU veröffentlichen und was der Monitor davon liest',
   row: 'Kommission und EUR-Lex',
 } as const

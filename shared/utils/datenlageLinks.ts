@@ -85,7 +85,7 @@ export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title:
 }
 
 /**
- * The row of „Gesetzgebung der EU" (03.12.2026): the EU's page, and the
+ * The row of „Entwürfe der EU" (03.12.2026): the EU's page, and the
  * EU's section of `/quellen`, where the licences of the portal and of
  * EUR-Lex stand.
  */

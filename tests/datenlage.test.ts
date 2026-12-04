@@ -84,7 +84,7 @@ describe('datenlage', () => {
    * together they said one thing twice („selten beigelegt – selten
    * beigelegt; …") or the label again („liest der Monitor noch nicht:
    * nicht gelesen – …"). The guard holds every sheet of the page: the
-   * drafts' matrix, „Gesetzgebung der EU" and „Anliegen" (04.12.2026).
+   * drafts' matrix, „Entwürfe der EU" and „Anliegen" (04.12.2026).
    */
   describe('one text per cell, on every sheet', () => {
     /**

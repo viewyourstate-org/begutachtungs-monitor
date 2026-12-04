@@ -5,7 +5,7 @@
  * source's entry or the Länder's line. Two lines (the text; the population
  * and the day), under the page's one word over a figure
  * (`DATENLAGE_FIGURE_DE.counted`, „Gezählt"). Every sheet of the page
- * uses it, the tables „Gesetzgebung der EU" and „Anliegen" too.
+ * uses it, the tables „Entwürfe der EU" and „Anliegen" too.
  *
  * Quiet: secondary ink and a step smaller than the words it explains, a
  * hairline on its left that ties it to its line. No colour of its own.

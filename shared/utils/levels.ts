@@ -25,7 +25,7 @@ export const LEVEL_LABEL_DE: Record<Level, string> = {
 
 /**
  * The bar over the EU's rows on `/datenlage` (04.12.2026: the tables
- * „Gesetzgebung der EU" and „Anliegen"). No level of `LEVELS`: the EU is a
+ * „Entwürfe der EU" and „Anliegen"). No level of `LEVELS`: the EU is a
  * jurisdiction of its own, and `/wege` draws a group for every level, so
  * the EU stays out of that list and its bar's word stands here beside the
  * levels' words.
