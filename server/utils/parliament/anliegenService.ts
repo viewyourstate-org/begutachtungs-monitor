@@ -213,7 +213,10 @@ export const getBundesratPetitions = defineCachedFunction(
       const { inr, citation } = read[i]!
       const v = mapVorlageRow(row)
       const root: AnliegenRoot = { gp: BUNDESRAT_SEGMENT, kind: 'petition-bundesrat', inr }
-      return { root, title: v.title, arrivedAt: v.date || null, parliamentUrl: anliegenParliamentUrl(root), ...(citation ? { citation } : {}) }
+      // The same cut as the Nationalrat's list (05.12.2026): until then this
+      // title went out as list 101 gives it. None of the 42 rows carried a
+      // presenter on 04.12.2026; the rule must not rest on that.
+      return { root, title: anliegenTitleOf(v.title), arrivedAt: v.date || null, parliamentUrl: anliegenParliamentUrl(root), ...(citation ? { citation } : {}) }
     })
   },
   { name: 'anliegen-bundesrat', base: DERIVED_CACHE, getKey: () => 'all', ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },

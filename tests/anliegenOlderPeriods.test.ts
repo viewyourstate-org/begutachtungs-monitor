@@ -294,6 +294,16 @@ describe('no name of a person survives the older records', () => {
     expect(anliegenTitleOf('Eine Petition ohne Zusatz')).toBe('Eine Petition ohne Zusatz')
   })
 
+  // The lists are read inside cached functions, which no test drives; so the
+  // source is held to it. The Bundesrat's list handed its titles out uncut
+  // until 05.12.2026, beside the Nationalrat's, which cut them.
+  it('hands out no list-101 title that has not passed the cut', () => {
+    const service = readFileSync(new URL('../server/utils/parliament/anliegenService.ts', import.meta.url), 'utf8')
+    expect(service.match(/mapVorlageRow\(row\)/g)).toHaveLength(2)
+    expect(service.match(/title: anliegenTitleOf\(v\.title\)/g)).toHaveLength(2)
+    expect(service).not.toMatch(/title: v\.title\b/)
+  })
+
   // Every placeholder of every fixture — names[], members, authors and headlines — against
   // the record as the cache keeps it, the detail and the page.
   it.each(FIXTURES)('lets no placeholder of %s through', (name) => {
