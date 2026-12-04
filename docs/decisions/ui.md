@@ -317,11 +317,13 @@ the reasoning in full stands in that component's header comment.
   words (`?quelle=`). A step opens from its column head to the sources
   grouped by state, each state under its mark, in a panel under the head,
   its head on the selected ground (`?schritt=`). The ground stops at the
-  head, and a row's hover tints its name alone (04.12.2026): a ground under
-  the marks cost the grey of a partial mark its 3:1 against its ground
-  (WCAG 1.4.11), 2.78:1 on the column's band and 2.50:1 with a row's hover
-  over it, against 3.28:1 on the page's ground. One of the two at a time, both
-  in the address, so they work without JavaScript and can be sent. The
+  head (04.12.2026): a band down the column, with a row's hover on top,
+  cost the grey of a partial mark its 3:1 against its ground (WCAG
+  1.4.11), 2.76:1 on the sheet's white. A row's hover tints its whole line,
+  marks included (maintainer, 04.12.2026): the grey keeps 3.26:1 under it,
+  3.61:1 on the white. The same day's first reading tinted the name alone,
+  from figures taken on the page's ground, not the sheet's. One of the two
+  at a time, both in the address, so they work without JavaScript and can be sent. The
   whole line is the target of a row's one link, name and marks, since the
   line answers to the pointer as a whole. A step goes by one name, its
   column head and its name everywhere on the page. The maintainer read the

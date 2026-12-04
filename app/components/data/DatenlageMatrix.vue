@@ -130,9 +130,9 @@ const headPad = (i: number) => [phaseStarts.value.has(i) && 'pl-1', phaseStarts.
  * hover ground and laid on the white, so no row shows through the sticky
  * head. Grey, no hue. The head alone: under a band down the column, with a
  * row's hover on top, the grey of a partial mark fell below the 3:1 a
- * graphic needs against its ground (WCAG 1.4.11): 2.78:1 on the band,
- * 2.50:1 with the hover, 3.28:1 on the page's ground. For the same reason a
- * row's hover tints its name's cell only, never a cell with a mark. */
+ * graphic needs against its ground (WCAG 1.4.11), 2.76:1 on the sheet's
+ * white. A row's hover alone keeps it at 3.26:1 (3.61:1 on the white), so
+ * the hover tints the whole line, marks included. */
 const BAND_HEAD = 'bg-selected-on-surface'
 
 /* A row's one link covers its whole line by a stretched `::after` (one
@@ -274,12 +274,12 @@ onBeforeUnmount(() => headObserver?.disconnect())
           <tr
             :id="source.id"
             :data-deep-link="openSource === source.id || undefined"
-            :class="[DATENLAGE_ROW_SCROLL, STRIP, 'relative @[44rem]:static @[44rem]:table-row']"
+            :class="[DATENLAGE_ROW_SCROLL, STRIP, 'relative hover:bg-hover @[44rem]:static @[44rem]:table-row']"
             :style="stripStyle"
           >
             <th
               scope="row"
-              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal hover:bg-hover @[44rem]:relative @[44rem]:table-cell']"
+              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[44rem]:relative @[44rem]:table-cell']"
             >
               <NuxtLink
                 :to="toggleTo(DATENLAGE_SOURCE_PARAM, source.id, openSource === source.id)"

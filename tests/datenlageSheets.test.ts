@@ -521,12 +521,12 @@ describe('the matrix\'s marks and focus (04.12.2026)', () => {
   const mark = readFileSync(new URL('../app/components/data/DatenlageMark.vue', import.meta.url), 'utf8')
   const theme = readFileSync(new URL('../app/assets/css/theme.css', import.meta.url), 'utf8')
 
-  it('lays no tint under a mark: the opened step\'s ground on its head alone, a row\'s hover on its name\'s cell (WCAG 1.4.11)', () => {
-    // The grey of a partial mark keeps 3:1 only on the plain ground: 2.78:1 on the band, 2.50:1 with the hover.
+  it('lays the opened step\'s ground on its head alone, and a row\'s hover over its whole line (WCAG 1.4.11)', () => {
+    // On the sheet's white the grey of a partial mark has 3.61:1, 3.26:1 under a row's hover, 2.76:1 under a band with the hover on top.
     expect(matrix).toContain("openStep === step.id ? BAND_HEAD : 'bg-surface'")
     expect(matrix).not.toMatch(/openStep === step\.id && BAND\b/)
-    expect(matrix).not.toMatch(/'relative hover:bg-hover/)
-    expect(matrix).toMatch(/scope="row"\n\s+:class="\[si > 0 && 'border-t border-hairline', '[^']*hover:bg-hover/)
+    expect(matrix).toContain("'relative hover:bg-hover @[44rem]:static @[44rem]:table-row'")
+    expect(matrix).not.toMatch(/scope="row"\n\s+:class="\[si > 0 && 'border-t border-hairline', '[^']*hover:bg-hover/)
   })
 
   it('draws the band and the mid grey from theme tokens, not arbitrary values', () => {
