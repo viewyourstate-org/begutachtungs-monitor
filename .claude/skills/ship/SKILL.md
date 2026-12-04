@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Commit, merge, push and deploy changes to the Begutachtungs-Monitor. Use before every git commit in this repo, even a one-line one, before starting work that will be committed (it opens the local branch), and whenever the maintainer says "commit", "merge", "merge to main", "push", "commit push", "commit push deploy", "ship", "deploy", "is it live?" or "is it in?". Covers working on a local branch, staging only your own changes in a checkout other people edit at the same time, the checks, the commit message, the check that the branch was reviewed, the local merge into main, the push of main and the deploy with its checks afterwards.
+description: Commit, review, merge, clean up, push and deploy changes to the Begutachtungs-Monitor. Use before every git commit in this repo, even a one-line one, before starting work that will be committed (it opens the local branch), and whenever the maintainer says "commit", "merge", "merge to main", "push", "commit push", "commit push deploy", "ship", "deploy", "is it live?" or "is it in?". "Ship" means commit, review, merge and clean up, never push or deploy; "deploy" pushes main and then deploys. Covers working on a local branch, staging only your own changes in a checkout other people edit at the same time, the checks, the commit message, the review before the merge, the local merge into main, removing the merged branch and its worktree, the push of main and the deploy with its checks afterwards.
 ---
 
 # Ship
@@ -9,14 +9,21 @@ Work happens on a local branch. The steps run in this order, and each needs
 its own word from the maintainer:
 
 1. **Commit:** commit on the branch, then stop.
-2. **Merge:** merge the branch into `main` locally.
+2. **Merge:** merge the branch into `main` locally (step 5), then clean up
+   (step 5a).
 3. **Push:** push `main`. If the work is still on an unmerged branch,
    "push" includes the merge. Say so in one line, then do both.
-4. **Deploy:** ship what `main` holds.
+4. **Deploy:** push `main` (step 6), then put live what it holds (step 7).
+   „Deploy" is the go-ahead for both (maintainer, 04.12.2026).
 
-**"Ship" is the go-ahead for all four:** commit, merge, push and deploy in
-one run, without stopping between them. It still stops at a red check, a
-foreign commit on `main` or a refused branch switch.
+**"Ship" is the go-ahead for commit, review, merge and clean-up** in one
+run, without stopping between them (maintainer, 04.12.2026): commit the
+branch's work, run `branch-review` if the newest commit carries no review
+note, merge into `main` locally, then remove the merged branch and its
+worktree. It never pushes `main` and never deploys; both wait for
+„deploy", which pushes and then deploys.
+It still stops at a red check, a foreign commit on `main`, a refused branch
+switch, and at the review's decisions, which are the maintainer's.
 
 Otherwise a step that went well is no licence for the next one. The
 maintainer reviews between steps, and some weeks have a deploy freeze.
@@ -120,8 +127,9 @@ A rule that outlives the change goes into its area file in `docs/decisions/`
    No note on the branch's newest commit means it was not reviewed, or a
    commit came after the review. Say so, with the commits since the last
    note (`git log --show-notes=branch-review --format='%h %s%n%N' main..<branch>`),
-   and ask: review now, or merge anyway. Even under „ship" this stops,
-   like a red check.
+   and ask: review now, or merge anyway. Under „ship" there is no question:
+   run `branch-review`, commit its fixes with the note, then merge. The
+   review's decisions still go to the maintainer before the merge.
 1. `git switch main && git pull --ff-only`, so the merge lands on what the
    remote has.
 2. `git merge --ff-only <branch>`. If `main` has moved, rebase the branch
@@ -129,7 +137,7 @@ A rule that outlives the change goes into its area file in `docs/decisions/`
    (`git -c notes.rewriteRef=refs/notes/branch-review rebase main`), and
    re-run the checks. Use a merge commit only when the maintainer asks for
    one.
-3. Delete the branch (`git branch -d <branch>`) once the maintainer agrees.
+3. Clean up (step 5a).
 
 The maintainer may be editing in this checkout. Switching branches carries
 his uncommitted changes along, which is fine. If git refuses the switch
@@ -143,6 +151,21 @@ Each has succeeded before the next is run: after the switch,
 a chained `switch; pull; merge; push` ran on after a refused switch: the
 merge did nothing, and the push sent what `main` held, a commit another
 session had merged minutes before, which nobody had asked to push.
+
+## 5a. Clean up after the merge
+
+Part of a merge and of „ship"; no separate go-ahead.
+
+1. `git worktree list`: a worktree that holds the merged branch is removed
+   with `git worktree remove <path>` once `git -C <path> status --short` is
+   empty. If it shows changes, they are someone else's: leave the worktree,
+   name its path and the files, and go on.
+2. Delete the branch with `git branch -d <branch>`. Never `-D`: a refusal
+   means it holds commits `main` does not, so stop and say so.
+3. `git worktree prune` for worktrees whose folder is gone.
+
+Nothing else is deleted: no other branch, no scratch folder of another
+session, no file under `private/`.
 
 ## 6. Push main
 
