@@ -1,0 +1,190 @@
+<!--
+  A comparison table of `/rechtslage` (04.12.2026): a row per Bund or Land,
+  a column per question, short answers in the cells, and each row opening to
+  the full wording and its sources (the `detail` slot). The page's two
+  tables, „Begutachtung" and „Volksrechte der Länder", are this one
+  component, so the page reads one way throughout: compare in the table,
+  open a row for the exact text. It replaced the nine blocks per Land and
+  the two smaller Volksrechte tables (`VolksrechteTable`, 04.12.2026, the
+  same day).
+
+  WHITE SHEET, STICKY HEAD (`TableFrame`, `app/utils/table.ts`): a head
+  cannot stick inside a box that scrolls sideways, so the table fits its
+  column, and below a sheet of 44rem it stacks, as the matrices of
+  `/datenlage` do: each row a block, its name with the toggle first, every
+  answer under its column's name, a group's name over its first column.
+
+  COLUMN GROUPS: consecutive columns with the same `group` share a bar in
+  the head, as the phases over the steps of `/datenlage`.
+
+  OPENING: a button per row (`aria-expanded`, `aria-controls`), whose
+  click area covers the whole line (maintainer, 04.12.2026), by the
+  stretched `::after` of the `/datenlage` matrix (`DatenlageMatrix`,
+  `STRETCH`): one control, no script, its focus ring on the overlay; below
+  44rem the `<tr>` holds it, from 44rem the `<th>`, reaching the sheet's
+  right edge by `100cqw`. The whole line takes the hover ground: no cell
+  here holds a mark whose contrast it could lower. An address
+  whose hash is a row's id, or one of its `anchors` (`#vorlage` lies in the
+  Bund's row), opens that row and scrolls to it, so the links that led to
+  the former blocks (`/datenlage`, `/zahlen`, the Bedingungen) land where
+  they did. The hash never reaches the server, so this runs after mount.
+
+  A CELL is a short answer (maintainer, 04.12.2026): its first line in ink,
+  a second line (after a line break: „oder 10 Gemeinden", „ab 10 %") smaller
+  and in grey; an answer in `muted` („nicht geregelt", „nicht erhoben") is
+  grey as a whole, so the facts stand out and the gaps recede.
+
+  Cells hyphenate (the page is `lang="de-AT"`): a German compound is wider
+  than a narrow column, and the frame clips. In the fixed grid a column's
+  name hyphenates too; a row's name never breaks (its column is 10.5rem).
+-->
+<script setup lang="ts" generic="K extends string">
+import type { RechtslageTableRow } from '#shared/utils/rechtslage'
+import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
+
+const props = defineProps<{
+  caption: string
+  /** The first column's name. */
+  rowHeader: string
+  columns: readonly { key: K; label: string; group?: string }[]
+  rows: readonly RechtslageTableRow<K>[]
+  /** Answers drawn in grey as a whole. */
+  muted?: readonly string[]
+}>()
+
+const lines = (value: string) => value.split('\n')
+
+defineSlots<{ detail(props: { row: RechtslageTableRow<K> }): unknown }>()
+
+const groups = computed(() => {
+  const out: { label: string; span: number }[] = []
+  for (const col of props.columns) {
+    const last = out.at(-1)
+    if (col.group && last?.label === col.group) last.span++
+    else out.push({ label: col.group ?? '', span: 1 })
+  }
+  return out.some((g) => g.label) ? out : []
+})
+/** The columns that open a group, where the stacked form names the group. */
+const groupStarts = computed(() => new Set(props.columns.filter((c, i) => c.group && props.columns[i - 1]?.group !== c.group).map((c) => c.key)))
+/* The vertical lines (maintainer, 04.12.2026): the names' column always
+ * carries one on its right, in both tables; a group draws its line on its
+ * left only after the first group, so no two lines meet. */
+const groupLines = computed(() => new Set([...groupStarts.value].filter((k) => k !== props.columns[0]?.key)))
+const NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
+
+const open = ref(new Set<string>())
+const detailId = (id: string) => `${id}-wortlaut`
+
+function toggle(id: string) {
+  const next = new Set(open.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  open.value = next
+}
+
+const route = useRoute()
+async function openFromHash() {
+  const hash = route.hash.replace(/^#/, '')
+  if (!hash) return
+  const row = props.rows.find((r) => r.id === hash || r.anchors?.includes(hash))
+  if (!row) return
+  open.value = new Set([...open.value, row.id])
+  await nextTick()
+  document.getElementById(hash)?.scrollIntoView({ block: 'start' })
+}
+onMounted(openFromHash)
+watch(() => route.hash, openFromHash)
+
+const STRETCH = [
+  'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)]',
+  'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
+].join(' ')
+const HOVER = 'group-hover:bg-hover'
+const STACK = '@max-[44rem]:pl-4 @max-[44rem]:py-0.5'
+const CELL = `block align-top hyphens-auto break-words @[44rem]:table-cell ${STACK}`
+const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
+</script>
+
+<template>
+  <div class="@container">
+    <TableFrame>
+      <table :class="[TABLE, 'block @[44rem]:table @[44rem]:table-fixed']">
+        <caption class="sr-only">
+          {{ caption }}
+        </caption>
+        <!-- Fixed layout: the names' column 10.5rem, the answers in equal columns. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. -->
+        <colgroup>
+          <col class="w-[10.5rem]">
+          <col v-for="col in columns" :key="col.key">
+        </colgroup>
+        <thead :class="[TABLE_HEAD, 'hidden text-left @[44rem]:table-header-group']">
+          <tr v-if="groups.length">
+            <th scope="col" class="border-r border-hairline bg-surface" />
+            <th
+              v-for="(g, gi) in groups"
+              :key="gi"
+              scope="colgroup"
+              :colspan="g.span"
+              :class="[TH, 'bg-surface pb-0 align-bottom text-ink', gi > 0 && g.label && 'border-l border-hairline']"
+            >
+              {{ g.label }}
+            </th>
+          </tr>
+          <tr>
+            <th scope="col" :class="[TH, TABLE_HEAD_CELL, 'border-r align-top']">{{ rowHeader }}</th>
+            <th
+              v-for="col in columns"
+              :key="col.key"
+              scope="col"
+              :class="[TH, TABLE_HEAD_CELL, 'align-top hyphens-auto break-words', groupLines.has(col.key) && 'border-l']"
+            >
+              {{ col.label }}
+            </th>
+          </tr>
+        </thead>
+        <template v-for="(row, ri) in rows" :key="row.id">
+          <tbody class="block text-ink @[44rem]:table-row-group" :class="ri > 0 && '@max-[44rem]:border-t @max-[44rem]:border-hairline'">
+            <tr :id="row.id" class="group relative block scroll-mt-24 cursor-pointer @max-[44rem]:pb-2 @[44rem]:static @[44rem]:table-row" :class="HOVER">
+              <th scope="row" :class="['block p-0 text-left align-top font-medium @[44rem]:relative @[44rem]:table-cell', NAME_LINE, HOVER, ri > 0 && RULE]">
+                <button
+                  type="button"
+                  :aria-expanded="open.has(row.id) ? 'true' : 'false'"
+                  :aria-controls="detailId(row.id)"
+                  :class="['flex min-h-target w-full items-start gap-2 py-2 pr-3 pl-2 text-left', STRETCH]"
+                  @click="toggle(row.id)"
+                >
+                  <UIcon
+                    name="i-lucide-chevron-down"
+                    class="mt-0.5 size-4 shrink-0 text-ink-muted transition-transform"
+                    :class="open.has(row.id) && 'rotate-180'"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {{ row.name }}
+                    <span v-if="row.sub" class="block text-xs font-normal text-ink-secondary">{{ row.sub }}</span>
+                  </span>
+                </button>
+              </th>
+              <td
+                v-for="col in columns"
+                :key="col.key"
+                :class="[TD, CELL, HOVER, ri > 0 && RULE, groupLines.has(col.key) && '@[44rem]:border-l @[44rem]:border-l-hairline']"
+              >
+                <span v-if="groups.length && groupStarts.has(col.key)" class="block pt-1 text-xs font-semibold text-ink @[44rem]:hidden">{{ col.group }}</span>
+                <span class="text-ink-secondary @[44rem]:hidden">{{ col.label }}: </span>
+                <span :class="muted?.includes(row.cells[col.key]) && 'text-ink-secondary'">{{ lines(row.cells[col.key])[0] }}</span>
+                <span v-for="(line, li) in lines(row.cells[col.key]).slice(1)" :key="li" class="block text-xs text-ink-secondary @max-[44rem]:inline @max-[44rem]:before:content-['_·_']">{{ line }}</span>
+              </td>
+            </tr>
+            <tr v-show="open.has(row.id)" :id="detailId(row.id)" class="block @[44rem]:table-row">
+              <td :colspan="columns.length + 1" class="block border-t border-hairline bg-page px-4 py-3 text-sm @[44rem]:table-cell">
+                <slot name="detail" :row="row" />
+              </td>
+            </tr>
+          </tbody>
+        </template>
+      </table>
+    </TableFrame>
+  </div>
+</template>

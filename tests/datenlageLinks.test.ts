@@ -14,7 +14,7 @@ import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenla
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '../shared/utils/datenlageSheet'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
-import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH } from '../shared/utils/rechtslage'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH, begutachtungRows } from '../shared/utils/rechtslage'
 
 const page = (path: string) => readFileSync(new URL(`../app/pages/${path}`, import.meta.url), 'utf8')
 const component = (path: string) => readFileSync(new URL(`../app/components/${path}`, import.meta.url), 'utf8')
@@ -44,8 +44,8 @@ describe('the links of an opened source', () => {
       expect(ids.has(hash!), `${source.key} → #${hash}`).toBe(true)
       expect(hash).toBe(source.key === 'bund' ? RECHTSLAGE_ANCHOR.bund : RECHTSLAGE_LAENDER.find((l) => l.land === source.key)!.id)
     }
-    // The page puts a Land's block at its id.
-    expect(page('rechtslage.vue')).toMatch(/:id="l\.id"/)
+    // The page's table „Begutachtung" has a row at each of these ids (04.12.2026; a block per Land until then).
+    expect(new Set(begutachtungRows().map((r) => r.id))).toEqual(ids)
   })
 
   it('lands on /quellen at its level\'s section, never a single entry, sections the page carries', () => {

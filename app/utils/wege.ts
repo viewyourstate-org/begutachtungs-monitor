@@ -226,7 +226,8 @@ const LAENDER_SOURCES = formatSourceList(LAND_CODES)
 
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
  * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
-const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.laender}` }
+// The section „Begutachtung" since 04.12.2026; `#laender`, its former anchor, still lands there.
+const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.begutachtung}` }
 /* The Länder's Volksbegehren, initiatives and Volksabstimmungen, as their law
  * has them: „Volksrechte der Länder" on /rechtslage (04.12.2026,
  * `shared/utils/volksrechte.ts`). The same label: it leads to the same page. */

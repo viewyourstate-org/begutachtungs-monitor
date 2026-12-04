@@ -117,6 +117,23 @@ the reasoning in full stands in that component's header comment.
   darker gives it back the 1.36:1 it has on white, and no more, since the
   lines group and carry no meaning. The frame's own border and a white
   sheet inside a frame keep the plain hairline.
+- **A comparison of law is a table whose rows open** (maintainer,
+  04.12.2026, `/rechtslage`): the Bund and the Länder as rows, a short
+  answer per column, and the row opening to the full wording and its
+  sources (`RechtslageTable`). It replaced a block per Land with the same
+  rows nine times, which made a reader scroll the page to set one Land
+  beside another. A cell is one word or a number (maintainer, the same
+  day, after half-sentences made the first version hard to read): every
+  condition moves into the opened row, an „oder" stands as a smaller grey
+  second line, and „nicht geregelt" is grey as a whole, so the facts
+  stand out and the gaps recede. Each short word is explained once above
+  its table („Praxis", „Nicht geregelt"). No icons: words carry it, and
+  the marks of `/datenlage` already mean something else. One thing, one
+  word: the Länder's gazettes are „Amtsblatt" whatever their name. Fixed layout: the names'
+  column 10.5rem, the answers in equal columns, cells and heads hyphenate.
+  Below a sheet of 44rem it stacks, as the matrices of `/datenlage` do. The
+  page is `max-w-4xl` for it, as `/datenlage`, `/wege` and `/zahlen` are.
+  A hash that names a row, or an anchor inside its detail, opens it.
 - **A table's head: names at the top, their info at the bottom**
   (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
   A head cell holds a column's name and may hold an info under it (ticks
@@ -164,7 +181,8 @@ the reasoning in full stands in that component's header comment.
   A page, not a menu that opens: the names „Datenlage", „Genauigkeit",
   „Rechtslage" do not explain themselves, and a label that opens a menu is
   a button among links. Since 30.11.2026 each page's title carries its
-  subject (`DATEN_TITLE_DE`: „Rechtslage zur Begutachtung", „Zugriffe auf
+  subject (`DATEN_TITLE_DE`: „Rechtslage zu Begutachtung und Volksrechten" since
+  04.12.2026, „Zugriffe auf
   den Monitor"); links whose sentence names the subject and the addresses
   keep the short word. So `/daten` is one list without group headings
   (maintainer, 30.11.2026): four stood there for a day, most over a single

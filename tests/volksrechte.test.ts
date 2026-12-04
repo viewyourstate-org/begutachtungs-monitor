@@ -43,3 +43,30 @@ describe('Volksrechte der Länder (/rechtslage, 04.12.2026)', () => {
     }
   })
 })
+
+describe('Volksrechte as one table (04.12.2026, the page widened)', () => {
+  it('has its columns in two groups, and a row per Land with every cell', async () => {
+    const { VOLKSRECHTE_COLUMNS, volksrechteRows } = await import('../shared/utils/volksrechte')
+    expect([...new Set(VOLKSRECHTE_COLUMNS.map((c) => c.group))]).toEqual(['Ein Gesetz verlangen', 'Über ein Gesetz abstimmen'])
+    const rows = volksrechteRows()
+    // The Bund first, then the nine Länder (04.12.2026).
+    expect(rows.map((r) => r.id)[0]).toBe('volksrechte-bund')
+    expect(rows.length).toBe(10)
+    for (const r of rows) for (const c of VOLKSRECHTE_COLUMNS) expect(r.cells[c.key]?.length, `${r.id}/${c.key}`).toBeGreaterThan(0)
+    expect(new Set(rows.map((r) => r.id)).size).toBe(10)
+  })
+
+  it('short answers: a number or a word, an „oder" on a second line, the gazettes one word „Amtsblatt"', async () => {
+    const { VOLKSRECHTE_ROWS_DATA, VOLKSRECHTE_BUND } = await import('../shared/utils/volksrechte')
+    for (const l of VOLKSRECHTE_ROWS_DATA) {
+      for (const v of Object.values(l.short)) {
+        const [first, ...rest] = v.split('\n')
+        expect(first!.split(' ').length, `${l.land}: ${v}`).toBeLessThanOrEqual(4)
+        expect(rest.length, `${l.land}: ${v}`).toBeLessThanOrEqual(1)
+      }
+      expect(l.short.ergebnis, l.land).not.toMatch(/Zeitung|Landesamtsblatt/)
+    }
+    expect(VOLKSRECHTE_ROWS_DATA.filter((l) => l.short.unterschreiben === 'online').map((l) => l.land)).toEqual(['bund', 'ktn', 'noe'])
+    expect(VOLKSRECHTE_BUND.basis.every((t) => t.href.includes('Abfrage=Bundesnormen'))).toBe(true)
+  })
+})

@@ -9,6 +9,10 @@ import {
   RECHTSLAGE_NOT_COVERED,
   RECHTSLAGE_VORLAGE_TEXTS,
   VORLAGE_RULES_DE,
+  BEGUTACHTUNG_COLUMNS,
+  BEGUTACHTUNG_DE,
+  RECHTSLAGE_MUTED,
+  begutachtungRows,
   laenderByDuty,
 } from '../shared/utils/rechtslage'
 import { CHECK_DE } from '../shared/utils/bedingungen'
@@ -90,5 +94,24 @@ describe('Rechtslage', () => {
 
   it('every fact names a source', () => {
     for (const f of [...RECHTSLAGE_BUND.facts, ...RECHTSLAGE_LAENDER_ALL]) expect(f.sources.length, f.label).toBeGreaterThan(0)
+  })
+
+  /* 04.12.2026: the table „Begutachtung" replaced the blocks per Land. */
+  it('the table has the Bund first, then every Land, a short answer in every cell, and opens the Bund at #vorlage', () => {
+    const rows = begutachtungRows()
+    expect(rows.map((r) => r.id)).toEqual([RECHTSLAGE_ANCHOR.bund, ...RECHTSLAGE_LAENDER.map((l) => l.id)])
+    expect(rows[0]!.anchors).toEqual([RECHTSLAGE_ANCHOR.vorlage])
+    for (const r of rows) for (const c of BEGUTACHTUNG_COLUMNS) expect(r.cells[c.key]?.trim().length, `${r.id}/${c.key}`).toBeGreaterThan(0)
+  })
+
+  it('a short answer is one word or a number, the first column follows the Land\'s state, and every word is explained above the table', () => {
+    const state = { required: 'vorgeschrieben', byDecision: 'auf Beschluss', notInConstitution: 'Praxis' } as const
+    for (const l of RECHTSLAGE_LAENDER) {
+      expect(l.short.laws, l.land).toBe(state[l.duty])
+      for (const v of Object.values(l.short)) expect(v.split(' ').length, `${l.land}: ${v}`).toBeLessThanOrEqual(4)
+    }
+    expect(RECHTSLAGE_BUND.short.laws).toBe('Praxis')
+    expect(BEGUTACHTUNG_DE.terms.map((t) => t.term)).toEqual(['Praxis', 'Nicht geregelt'])
+    expect(RECHTSLAGE_MUTED).toEqual(['nicht geregelt', 'nicht erhoben'])
   })
 })

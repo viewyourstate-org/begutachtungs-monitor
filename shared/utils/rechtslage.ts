@@ -61,8 +61,11 @@ const ris = (abfrage: string, nr: string, unit: 'Artikel' | 'Paragraf', n: strin
 
 /** The anchors of the Bund's blocks; `/zahlen` links `vorlage`. */
 export const RECHTSLAGE_ANCHOR = {
+  /** The section „Begutachtung" (04.12.2026); `bund` and `laender` were sections before, `bund` is its first row now. */
+  begutachtung: 'begutachtung',
   bund: 'bund',
   vorlage: 'vorlage',
+  /** A former section's anchor, kept on „Begutachtung" (`ProseSection` `formerId`). */
   laender: 'laender',
   /** „Volksrechte der Länder" (04.12.2026, `volksrechte.ts`); `/wege`'s Länder rows link it. */
   volksrechte: 'volksrechte',
@@ -100,6 +103,9 @@ const AERZTEG: LawText = { label: '§ 66c Ärztegesetz 1998', href: ris('Bundesn
 const TAERZTEKG: LawText = { label: '§ 3 Tierärztekammergesetz', href: ris('Bundesnormen', '20007942', 'Paragraf', '3') }
 const HSG: LawText = { label: '§ 4 Abs. 3 Hochschülerinnen- und Hochschülerschaftsgesetz 2014', href: ris('Bundesnormen', '20008892', 'Paragraf', '4') }
 const VPG: LawText = { label: '§ 7 Verhältnismäßigkeitsprüfungs-Gesetz (mit §§ 2 und 4)', href: ris('Bundesnormen', '20011518', 'Paragraf', '7') }
+/** The Nationalrat's rules of procedure, read 04.12.2026 for „Anträge im Parlament". */
+const GOG_23B: LawText = { label: '§ 23b Abs. 1 Geschäftsordnungsgesetz 1975', href: ris('Bundesnormen', '10000576', 'Paragraf', '23b') }
+const GOG_40: LawText = { label: '§ 40 Abs. 1 Geschäftsordnungsgesetz 1975', href: ris('Bundesnormen', '10000576', 'Paragraf', '40') }
 const bvg = (n: string, abs: string): LawText => ({ label: `Art. ${n} Abs. ${abs} B-VG`, href: ris('Bundesnormen', '10000138', 'Artikel', n) })
 
 /**
@@ -157,6 +163,17 @@ export interface LawFact {
   sources: readonly LawText[]
 }
 
+/**
+ * The short answers' words (maintainer, 04.12.2026): one word or a number
+ * per cell, every condition in the opened row. Each is explained once
+ * above the table (`BEGUTACHTUNG_DE.terms`). „Nicht geregelt" and „nicht
+ * erhoben" are drawn in grey (`RECHTSLAGE_MUTED`), so the facts stand out.
+ */
+export const SHORT_NOT_REGULATED = 'nicht geregelt'
+const SHORT_PRACTICE = 'Praxis'
+/** The cells drawn in grey: what the texts leave open or the page did not read. */
+export const RECHTSLAGE_MUTED: readonly string[] = [SHORT_NOT_REGULATED, 'nicht erhoben']
+
 export const RECHTSLAGE_BUND = {
   summary: `${BUND_DUTY_DE} Dass die Ministerien ihre Entwürfe zur Begutachtung aussenden, ist laut Parlament eine „seit den 1960er-Jahren etablierte Praxis“. Rundschreiben des Verfassungsdienstes im Bundeskanzleramt setzen sie voraus; eine Verordnung regelt die Frist.`,
   summarySources: [FACHINFO],
@@ -166,6 +183,14 @@ export const RECHTSLAGE_BUND = {
       text: 'Jede und jeder kann nun im Begutachtungsverfahren Stellungnahmen abgeben und Stellungnahmen anderer unterstützen.',
       quoted: true,
       sources: [FACHINFO],
+    },
+    /* 04.12.2026, with the column „Anträge im Parlament": the Bund's window
+     * in Parliament (§ 23b, since 1.8.2021) and the committees' invitation
+     * (§ 40 Abs. 1), which the GOG-NR does not call a Begutachtung. */
+    {
+      label: 'Anträge im Parlament',
+      text: 'Zu Vorlagen der Bundesregierung, Anträgen von Abgeordneten oder Ausschüssen, Gesetzesanträgen des Bundesrates und Volksbegehren „können … Stellungnahmen abgegeben werden“, solange der Nationalrat sie behandelt; sie werden veröffentlicht, die von Privatpersonen nur mit deren Einwilligung. Die Ausschüsse können Sachverständige oder andere Auskunftspersonen „zur mündlichen oder schriftlichen Äußerung einladen“.',
+      sources: [GOG_23B, GOG_40],
     },
     {
       label: 'Frist',
@@ -204,6 +229,23 @@ export const RECHTSLAGE_BUND = {
       sources: [KONSULTATION_COST, FACHINFO],
     },
   ] satisfies LawFact[],
+  /**
+   * The Bund's short answers in „Begutachtung" (04.12.2026), cut from the
+   * summary and the facts above. „Anträge im Parlament" since the same day:
+   * „hier nicht erhoben" stood here while the column was the Landtag's.
+   */
+  short: {
+    laws: SHORT_PRACTICE,
+    // The ministries send Verordnungsentwürfe out too: the monitor reads them in RIS's Begutachtung list.
+    ordinances: SHORT_PRACTICE,
+    // § 23b Abs. 1 and § 40 Abs. 1 GOG-NR (the fact „Anträge im Parlament" above).
+    motions: 'Stellungnahme möglich\nAusschuss kann einladen',
+    who: 'alle',
+    // „Im Regelfall soll …" (§ 9 Abs. 3 WFA-GV): the condition stands in the opened row.
+    frist: '6 Wochen',
+    // For Länder and Gemeinden (Konsultationsmechanismus); the rest in the opened row.
+    omission: 'Kostenersatz',
+  } satisfies Record<BegutachtungColumn, string>,
   /** When the Regierungsvorlage may be tabled: no text says it in general; `RECHTSLAGE_VORLAGE_TEXTS` were read. */
   vorlage: {
     heading: 'Wann die Regierungsvorlage eingebracht werden darf',
@@ -225,6 +267,59 @@ export const RECHTSLAGE_BUND = {
 export type LandDuty = 'required' | 'byDecision' | 'notInConstitution'
 
 export const LAND_DUTY_ORDER: readonly LandDuty[] = ['required', 'byDecision', 'notInConstitution']
+
+/* ------------------------------------------------------------------ */
+/* The comparison table „Begutachtung" (04.12.2026)                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A row of a comparison table on the page (`RechtslageTable`): the Bund or
+ * a Land, its short answers by column, and the hashes that open it.
+ */
+export interface RechtslageTableRow<C extends string> {
+  id: string
+  name: string
+  /** A second line under the name, smaller (Oberösterreich's instrument). */
+  sub?: string
+  cells: Record<C, string>
+  /** Further hashes that open this row (an anchor inside its detail). */
+  anchors?: readonly string[]
+}
+
+/**
+ * The columns of „Begutachtung" (04.12.2026, maintainer's decision): the
+ * Bund and the nine Länder as rows replaced the grouping by duty and the
+ * nine blocks per Land. Each cell is a short answer cut from the row's own
+ * wording (`rows`, `RECHTSLAGE_BUND.facts`), which the opened row shows in
+ * full with its sources; „Vorlage an den Landtag" and „Stellungnahmen" are
+ * there only, as the facts of interest to the fewest readers.
+ */
+export type BegutachtungColumn = 'laws' | 'ordinances' | 'motions' | 'who' | 'frist' | 'omission'
+
+export const BEGUTACHTUNG_COLUMNS: readonly { key: BegutachtungColumn; label: string }[] = [
+  { key: 'laws', label: 'Gesetzesentwürfe' },
+  { key: 'ordinances', label: 'Verordnungsentwürfe' },
+  // „Anträge im Landtag" until 04.12.2026: the Bund's row had nothing to say under it (a Landtag is the Land's parliament).
+  { key: 'motions', label: 'Anträge im Parlament' },
+  { key: 'who', label: 'Wer Stellung nehmen kann' },
+  { key: 'frist', label: 'Frist' },
+  { key: 'omission', label: 'Wenn sie unterbleibt' },
+]
+
+export const BEGUTACHTUNG_DE = {
+  heading: 'Begutachtung',
+  // What the table answers stands in the page's lede; the section says only how to read it.
+  intro: 'Eine Zeile öffnet sich zum Wortlaut und zu den Quellen.',
+  terms: [
+    { term: 'Praxis', text: 'Eine allgemeine Pflicht steht in keinem gelesenen Text; Entwürfe werden dennoch zur Begutachtung ausgesandt.' },
+    { term: 'Nicht geregelt', text: 'Die Verfassung sagt nichts dazu; ein anderes Gesetz ist damit nicht ausgeschlossen.' },
+  ],
+  /** The link from a row's detail to the same Land in „Volksrechte". */
+  otherTable: 'Volksrechte',
+  caption: 'Begutachtung je Bund und Land: Gesetzes- und Verordnungsentwürfe, Anträge im Parlament, wer Stellung nehmen kann, Frist, und was folgt, wenn sie unterbleibt',
+  rowHeader: 'Bund oder Land',
+  allLaender: 'Dazu gilt für alle neun Länder:',
+} as const
 
 export const LAND_DUTY_DE: Record<LandDuty, string> = {
   required: 'Vorgeschrieben',
@@ -274,6 +369,8 @@ export interface LandRechtslage {
   duty: LandDuty
   /** One sentence where the state alone would mislead. */
   note?: string
+  /** The table's short answers, cut from `rows` and `note` (04.12.2026). */
+  short: Record<BegutachtungColumn, string>
   rows: Partial<Record<LandRow, string>>
   basis: readonly LawText[]
 }
@@ -295,6 +392,7 @@ export interface LandRechtslage {
 const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   bgld: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: 'auf Ausschussbeschluss', who: 'Landesbürgerinnen und -bürger', frist: '6 Wochen', omission: SHORT_NOT_REGULATED },
     note: 'Die Landesverfassung sagt, solche Entwürfe „sollen“ bekanntgegeben werden; das Landesgesetz, das sie ausführt, sagt, die Landesregierung „hat“ die Begutachtung einzuräumen.',
     rows: {
       laws: 'Gesetzesvorlagen von grundsätzlicher Bedeutung, außer die Landesregierung beschließt es wegen besonderer Dringlichkeit anders',
@@ -312,6 +410,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   ktn: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: 'auf Ausschussbeschluss', who: 'alle', frist: '4 Wochen', omission: 'Gesetz gültig' },
     rows: {
       laws: 'jede Vorlage der Landesregierung, die einen Gesetzesvorschlag zum Gegenstand hat',
       ordinances: 'Verordnungen der Landesregierung, außer ihrer Geschäftsordnung und vorläufigen gesetzesändernden Verordnungen',
@@ -328,6 +427,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   noe: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: 'Gesetz gültig' },
     rows: {
       laws: 'jede Vorlage der Landesregierung, die einen Gesetzesvorschlag zum Gegenstand hat',
       ordinances: 'Verordnungen der Landesregierung „von allgemeiner Bedeutung“',
@@ -344,6 +444,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   ooe: {
     duty: 'byDecision',
+    short: { laws: 'auf Beschluss', ordinances: 'auf Beschluss', motions: 'auf Ausschussbeschluss', who: 'Landesbürgerinnen und -bürger', frist: '6 Wochen', omission: 'Gesetz gültig' },
     rows: {
       laws: 'Gesetzesvorlagen von grundsätzlicher Bedeutung, wenn die Landesregierung es beschließt',
       ordinances: 'Verordnungen von grundsätzlicher Bedeutung, wenn die Landesregierung es beschließt',
@@ -359,6 +460,9 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   sbg: {
     duty: 'notInConstitution',
+    // „Praxis“: the GO of the Landtag names „Gesetzentwürfe, die von der Landesregierung zur
+    // Begutachtung ausgesandt werden“ (note), and the monitor reads the Land's list of them (`server/utils/laender/salzburg.ts`).
+    short: { laws: SHORT_PRACTICE, ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: SHORT_NOT_REGULATED, frist: SHORT_NOT_REGULATED, omission: SHORT_NOT_REGULATED },
     note: 'Die Geschäftsordnung des Landtags setzt sie voraus: „Gesetzentwürfe, die von der Landesregierung zur Begutachtung ausgesandt werden“, erhält jede Landtagspartei. Eine Volltextsuche nach „Begutachtungsverfahren“ im Salzburger Landesrecht fand sonst Bestimmungen nur für einzelne Fälle, darunter: Entwürfe, die den Zugang zu einem Beruf oder seine Ausübung beschränken, sind im Begutachtungsverfahren zu veröffentlichen, und „jedermann“ ist Gelegenheit zur Stellungnahme zu geben. Eine allgemeine Pflicht fand sie nicht; ausgeschlossen ist sie damit nicht.',
     rows: {},
     basis: [
@@ -368,6 +472,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   stmk: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: 'auf Ausschussbeschluss', who: 'alle', frist: '4 Wochen', omission: 'Gesetz gültig' },
     rows: {
       laws: 'jeder Gesetzesentwurf der Landesregierung',
       ordinances: 'jeder Verordnungsentwurf der Landesregierung',
@@ -381,6 +486,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   t: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'bestimmte Stellen', frist: SHORT_NOT_REGULATED, omission: 'Gesetz gültig' },
     rows: {
       laws: 'jeder Gesetzentwurf der Landesregierung, außer die besondere Dringlichkeit lässt es nicht zu',
       ordinances: NOT_IN_CONSTITUTION,
@@ -393,6 +499,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   vbg: {
     duty: 'required',
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: 'teils geregelt' },
     rows: {
       laws: 'jeder Gesetzentwurf der Landesregierung',
       ordinances: NOT_IN_CONSTITUTION,
@@ -405,6 +512,8 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   w: {
     duty: 'notInConstitution',
+    // „Praxis“: the monitor reads Wien's list of drafts in Begutachtung (`server/utils/laender/wien.ts`).
+    short: { laws: SHORT_PRACTICE, ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: SHORT_NOT_REGULATED, frist: SHORT_NOT_REGULATED, omission: SHORT_NOT_REGULATED },
     note: 'Eine Volltextsuche nach „Begutachtungsverfahren“ im Wiener Landesrecht fand Bestimmungen nur für einzelne Fälle, darunter: Entwürfe, die den Zugang zu einem Beruf oder seine Ausübung beschränken, sind zu veröffentlichen, und „Jedermann“ kann mindestens eine Woche lang Stellung nehmen. Findet ein Begutachtungsverfahren statt, ist der Stadtrechnungshof einzubeziehen, und bei Fragen der Gleichbehandlung im Dienst der Gemeinde die Stellen dafür. Eine allgemeine Pflicht fand sie nicht; ausgeschlossen ist sie damit nicht.',
     rows: {},
     basis: [
@@ -423,6 +532,18 @@ export const RECHTSLAGE_LAENDER: readonly LandRechtslage[] = LAND_CODES.map((lan
   name: LAND_NAME[land],
   ...LAND[land],
 }))
+
+/**
+ * The rows of „Begutachtung": the Bund first, then the Länder. The Bund's
+ * row opens at `#vorlage` too, the anchor of „Wann die Regierungsvorlage
+ * eingebracht werden darf" in its detail, which `/zahlen`'s Bedingungen link.
+ */
+export function begutachtungRows(): RechtslageTableRow<BegutachtungColumn>[] {
+  return [
+    { id: RECHTSLAGE_ANCHOR.bund, name: 'Bund', cells: RECHTSLAGE_BUND.short, anchors: [RECHTSLAGE_ANCHOR.vorlage] },
+    ...RECHTSLAGE_LAENDER.map((l) => ({ id: l.id, name: l.name, cells: l.short })),
+  ]
+}
 
 /** The Länder grouped by their state, for the overview at the top of the section. */
 export function laenderByDuty(): { duty: LandDuty; laender: LandRechtslage[] }[] {

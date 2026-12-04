@@ -118,7 +118,7 @@ describe('wege matrix', () => {
 
   it('a Land row with a blue Begutachtung points to the law per Land, not to one right', () => {
     for (const w of WEGE.filter((x) => x.level === 'land' && x.cells.begutachtung === 'stellungnahme')) {
-      expect(w.noteLink?.href, w.id).toBe('/rechtslage#laender')
+      expect(w.noteLink?.href, w.id).toBe('/rechtslage#begutachtung')
     }
   })
 
@@ -486,7 +486,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
   it('every internal link of a page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
       [euPath()]: new Set(['eu-fenster', 'eu-umsetzung', 'eu-buergerinitiativen']),
-      '/rechtslage': new Set(['laender', 'volksrechte']),
+      '/rechtslage': new Set(['begutachtung', 'laender', 'volksrechte']),
     }
     for (const p of pages) {
       const links = [

@@ -3,9 +3,12 @@
  * law themselves or vote on one — the Volksbegehren (Oberösterreich: the
  * Bürgerinnen- und Bürger-Initiative), the Volksabstimmung on a
  * Gesetzesbeschluss and the Volksbefragung. A section of `/rechtslage`,
- * maintainer's decision (`docs/research/volksrechte-laender.md`, B2): two
- * tables, one per question a reader has, the Länder in the alphabet's order,
- * no grade; the differences show by themselves.
+ * maintainer's decision (`docs/research/volksrechte-laender.md`, B2): one
+ * table (`RechtslageTable`), its columns in two groups, one per question a
+ * reader has, the Länder in the alphabet's order, no grade; the differences
+ * show by themselves. Two tables and a list of bases under them until the
+ * page was widened the same day (04.12.2026): the bases open with a row now,
+ * as on the table „Begutachtung".
  *
  * EVERY CELL IS READ AT ITS SOURCE, on 04.12.2026 in the RIS: the
  * Landesverfassung (Wien: the Wiener Stadtverfassung) for who may demand
@@ -25,54 +28,90 @@
  * the law states them, a share or a number: a share turned into a number
  * changes with every election.
  *
- * The monitor follows none of these procedures (`docs/decisions/routes.md`);
- * the section says so and leads to `/wege`.
+ * THE BUND AND SHORT ANSWERS (maintainer, 04.12.2026, the same day):
+ * the Bund is the first row, as in „Begutachtung", read in the B-VG and the
+ * Volksbegehrengesetz 2018; the section is „Volksrechte" since. Each cell
+ * shows a short answer (`short`: a number or a word, an „oder" on a second
+ * line), the full wording (`begehren`, `abstimmen`) opens with the row. The
+ * Länder's official gazettes are one word, „Amtsblatt", by their own law:
+ * the Kärntner Landeszeitung is „das Amts- und Informationsblatt des Landes
+ * Kärnten" (K-KMG), the Amtliche Linzer Zeitung the „Amts- und
+ * Informationsblatt für Oberösterreich" (Oö. Verlautbarungsgesetz 2015);
+ * Burgenland's and Vorarlberg's carry the word in their name, and the
+ * Salzburger Landes-Zeitung is the Landesregierung's organ for
+ * announcements (Landes-Verlautbarungsgesetz). The opened row names each.
+ *
+ * The monitor follows the Bund's Volksbegehren, Petitionen and
+ * Bürgerinitiativen in Parliament (`/anliegen`) and none of the Länder's
+ * procedures (`docs/decisions/routes.md`); the section says both.
  *
  * Copy in German, out of the page's logic. Pure module.
  */
 import type { LandCode } from '../types'
-import { LAND_CODES, LAND_NAME } from './laender'
-import type { LawText } from './rechtslage'
+import { ANLIEGEN_PATH } from './anliegen'
+import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
+import type { LawText, RechtslageTableRow } from './rechtslage'
 
 /** The day every cell below was read at its source. */
 export const VOLKSRECHTE_READ_ON = '2026-12-04'
 
 export const VOLKSRECHTE_DE = {
-  heading: 'Volksrechte der Länder',
-  intro:
-    'Wie Menschen in jedem Land selbst ein Gesetz verlangen oder über eines abstimmen können, nach der Landesverfassung und dem Gesetz, das sie ausführt, im Rechtsinformationssystem gelesen. Der Monitor verfolgt keines dieser Verfahren; warum, steht unter ',
-  introLink: { label: 'Wege', to: '/wege' },
-  introAfter: '.',
-  begehren: {
-    heading: 'Ein Gesetz verlangen',
-    caption: 'Volksbegehren je Land: wer es stellen kann, wie man unterschreibt, was folgt, wenn der Landtag nicht folgt, und wo das Ergebnis steht',
-  },
-  abstimmen: {
-    heading: 'Über ein Gesetz abstimmen',
-    caption: 'Wer je Land eine Volksabstimmung über einen Gesetzesbeschluss oder eine Volksbefragung verlangen kann',
-  },
-  landColumn: 'Land',
+  // „Volksrechte der Länder" until the Bund became a row (04.12.2026).
+  heading: 'Volksrechte',
+  /** One sentence in parts, its two links between them. */
+  intro: [
+    { text: 'Wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen können. Der Monitor verfolgt die Volksbegehren, Petitionen und Bürgerinitiativen des Bundes unter ' },
+    { text: 'Anliegen', to: ANLIEGEN_PATH },
+    { text: ', die Verfahren der Länder nicht; warum, steht unter ' },
+    { text: 'Wege', to: '/wege' },
+    { text: '.' },
+  ],
+  terms: [
+    { term: 'Zahlen', text: 'so viele Wahlberechtigte müssen unterschreiben oder es verlangen.' },
+    { term: 'Nicht geregelt', text: 'Die Verfassung oder das Gesetz, das sie ausführt, sagt nichts dazu.' },
+  ],
+  caption: 'Volksrechte je Bund und Land: wie viele Wahlberechtigte ein Volksbegehren braucht, wie man unterschreibt, was folgt, wenn das Parlament nicht folgt, wo das Ergebnis steht, und wer eine Volksabstimmung oder eine Volksbefragung verlangen kann',
+  rowHeader: 'Bund oder Land',
+  /** The link from a row's detail to the same Land in „Begutachtung", and the Bund's to its Anliegen. */
+  otherTable: 'Begutachtung',
+  anliegen: { label: 'Volksbegehren, Petitionen und Bürgerinitiativen im Parlament', to: ANLIEGEN_PATH },
+  begehren: 'Ein Gesetz verlangen',
+  abstimmen: 'Über ein Gesetz abstimmen',
   basisHeading: 'Grundlagen',
 } as const
 
 export type BegehrenColumn = 'wer' | 'unterschreiben' | 'folge' | 'ergebnis'
 export type AbstimmenColumn = 'volksabstimmung' | 'volksbefragung'
 
-export const BEGEHREN_COLUMNS: readonly { key: BegehrenColumn; label: string }[] = [
-  { key: 'wer', label: 'Wer es stellen kann' },
-  { key: 'unterschreiben', label: 'Unterschreiben' },
-  { key: 'folge', label: 'Wenn der Landtag nicht folgt' },
-  { key: 'ergebnis', label: 'Wo das Ergebnis steht' },
+/** `label` heads the column, `detail` names the full answer in the opened row. */
+export const BEGEHREN_COLUMNS: readonly { key: BegehrenColumn; label: string; detail: string }[] = [
+  { key: 'wer', label: 'Wahlberechtigte nötig', detail: 'Wer es stellen kann' },
+  { key: 'unterschreiben', label: 'Unterschreiben', detail: 'Unterschreiben' },
+  // „Landtag" until the Bund became a row: a Landtag is the Land's parliament.
+  { key: 'folge', label: 'Wenn das Parlament nicht folgt', detail: 'Wenn das Parlament nicht folgt' },
+  { key: 'ergebnis', label: 'Ergebnis steht', detail: 'Wo das Ergebnis steht' },
 ]
 
-export const ABSTIMMEN_COLUMNS: readonly { key: AbstimmenColumn; label: string }[] = [
-  { key: 'volksabstimmung', label: 'Volksabstimmung über einen Gesetzesbeschluss, auf Verlangen von' },
-  { key: 'volksbefragung', label: 'Volksbefragung, auf Verlangen von' },
+export const ABSTIMMEN_COLUMNS: readonly { key: AbstimmenColumn; label: string; detail: string }[] = [
+  // „über einen Gesetzesbeschluss" until the two tables became one (04.12.2026): the group's bar
+  // „Über ein Gesetz abstimmen" says it now, and the long name squeezed the column.
+  { key: 'volksabstimmung', label: 'Volksabstimmung verlangen', detail: 'Volksabstimmung über einen Gesetzesbeschluss, auf Verlangen von' },
+  { key: 'volksbefragung', label: 'Volksbefragung verlangen', detail: 'Volksbefragung, auf Verlangen von' },
+]
+
+/** The table's columns, in their two groups. */
+export type VolksrechteColumn = BegehrenColumn | AbstimmenColumn
+
+export const VOLKSRECHTE_COLUMNS: readonly { key: VolksrechteColumn; label: string; detail: string; group: string }[] = [
+  ...BEGEHREN_COLUMNS.map((c) => ({ ...c, group: VOLKSRECHTE_DE.begehren })),
+  ...ABSTIMMEN_COLUMNS.map((c) => ({ ...c, group: VOLKSRECHTE_DE.abstimmen })),
 ]
 
 export interface VolksrechteLand {
-  land: LandCode
+  land: LandCode | 'bund'
   name: string
+  /** The table's short answers (04.12.2026): a number or a word, an „oder" after a line break. */
+  short: Record<VolksrechteColumn, string>
   /** The instrument's own name where it is no „Volksbegehren". */
   instrument?: string
   begehren: Record<BegehrenColumn, string>
@@ -91,8 +130,45 @@ const law = (abfrage: string, nr: string, label: string): LawText => ({
   href: `https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=${abfrage}&Gesetzesnummer=${nr}`,
 })
 
+const NG = 'nicht geregelt'
+const sh = (wer: string, unterschreiben: string, folge: string, ergebnis: string, volksabstimmung: string, volksbefragung: string): Record<VolksrechteColumn, string> =>
+  ({ wer, unterschreiben, folge, ergebnis, volksabstimmung, volksbefragung })
+
+/**
+ * The Bund (04.12.2026): B-VG Art. 41 Abs. 2 (100 000 or a sixth in three
+ * Länder; electronic support may be provided by law), Art. 43 (a
+ * Volksabstimmung on the Nationalrat's decision or the demand of the
+ * majority of its members), Art. 44 Abs. 3 (on a change of the
+ * constitution), Art. 49b (a Volksbefragung on the Nationalrat's decision);
+ * Volksbegehrengesetz 2018 §§ 6, 9, 11 (online with the electronic proof of
+ * identity of § 4 E-GovG, or at a Gemeinde), § 14 Abs. 3 (the result „auf
+ * der Amtstafel des Bundesministeriums für Inneres sowie im Internet").
+ */
+export const VOLKSRECHTE_BUND: VolksrechteLand = {
+  land: 'bund',
+  name: 'Bund',
+  short: sh('100.000\noder ⅙ in drei Ländern', 'online', NG, 'Amtstafel, Internet', 'nur Nationalrat', 'nur Nationalrat'),
+  begehren: {
+    wer: '100.000 Wahlberechtigte oder je ein Sechstel der Wahlberechtigten dreier Länder',
+    unterschreiben: 'online mit ID Austria oder bei einer Gemeinde',
+    folge: 'in der Bundesverfassung nicht geregelt',
+    ergebnis: 'Amtstafel des Innenministeriums und Internet',
+  },
+  abstimmen: {
+    volksabstimmung: 'nur auf Beschluss des Nationalrats oder Verlangen der Mehrheit seiner Mitglieder; eine Gesamtänderung der Bundesverfassung immer, eine Teiländerung auf Verlangen eines Drittels des Nationalrats oder des Bundesrates',
+    volksbefragung: 'nur auf Beschluss des Nationalrats',
+  },
+  basis: [
+    { label: 'Art. 41, 43, 44 und 49b B-VG', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000138' },
+    { label: 'Volksbegehrengesetz 2018', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20009719' },
+    { label: 'Volksabstimmungsgesetz 1972', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000530' },
+    { label: 'Volksbefragungsgesetz 1989', href: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001008' },
+  ],
+}
+
 const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
   bgld: {
+    short: sh('6.000\noder 10–18 Gemeinden', 'Papier', NG, 'Amtsblatt', '12.000', '6.000'),
     begehren: {
       // L-VG Art. 30 Abs. 1 Z 1–3.
       wer: '6.000 Wahlberechtigte, 10 Gemeinden einstimmig oder 18 Gemeinden',
@@ -100,7 +176,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       unterschreiben: PAPER_GEMEINDE,
       folge: NOT_IN_CONSTITUTION,
       // Volksbegehrensgesetz § 19 Abs. 2, 3: „im Landesamtsblatt zu verlautbaren".
-      ergebnis: 'Landesamtsblatt',
+      ergebnis: 'Amtsblatt: Landesamtsblatt',
     },
     abstimmen: {
       // L-VG Art. 33 Abs. 1; Art. 67 Abs. 2.
@@ -110,6 +186,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrBgld', '10000141', 'Art. 30, 33 und 67 L-VG'), law('LrBgld', '10000147', 'Burgenländisches Volksbegehrensgesetz')],
   },
   ktn: {
+    short: sh('7.500', 'online', NG, 'Amtsblatt', 'nur Landtag', '7.500'),
     begehren: {
       // K-LVG Art. 31 Abs. 2.
       wer: '7.500 Wahlberechtigte',
@@ -117,7 +194,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       unterschreiben: ONLINE,
       folge: NOT_IN_CONSTITUTION,
       // K-VbegG 2023 § 15 Abs. 3: „in der Kärntner Landeszeitung und auf der Homepage des Landes Kärnten".
-      ergebnis: 'Kärntner Landeszeitung und Homepage des Landes',
+      ergebnis: 'Amtsblatt: Kärntner Landeszeitung, auf der Homepage des Landes',
     },
     abstimmen: {
       // K-LVG Art. 34 Abs. 1; Art. 43 Abs. 2.
@@ -127,6 +204,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrK', '10000208', 'Art. 31, 34 und 43 K-LVG'), law('LrK', '20000574', 'Kärntner Volksbegehrensgesetz 2023')],
   },
   noe: {
+    short: sh('25.000\noder 50 Gemeinden', 'online', 'Volksbefragung\nab 10 %', 'Amtstafel, Internet', '25.000\noder 50 Gemeinden', '25.000\noder 50 Gemeinden'),
     begehren: {
       // NÖ LV Art. 26 Abs. 2.
       wer: '25.000 Wahlberechtigte oder 50 Gemeinden',
@@ -145,6 +223,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrNO', '20000038', 'Art. 26, 27 und 47a NÖ LV'), law('LrNO', '20001187', 'NÖ Volksbegehrens-, Volksabstimmungs- und Volksbefragungsgesetz')],
   },
   ooe: {
+    short: sh('2 %', 'Papier', 'Befragung\nab 4 %', 'Amtsblatt', 'nur Landtag', 'nach einer Initiative'),
     instrument: 'Bürgerinnen- und Bürger-Initiative',
     begehren: {
       // Oö. L-VG Art. 59 Abs. 3.
@@ -154,7 +233,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       // Oö. L-VG Art. 59 Abs. 5–7.
       folge: 'ab 4 %: eine Befragung; fällt sie für die Initiative aus, beschließt der Landtag binnen sechs Monaten neu und begründet es',
       // Bürgerinnen- und Bürgerrechtegesetz § 9 Abs. 2: „in der Amtlichen Linzer Zeitung".
-      ergebnis: 'Amtliche Linzer Zeitung',
+      ergebnis: 'Amtsblatt: Amtliche Linzer Zeitung',
     },
     abstimmen: {
       // Oö. L-VG Art. 60 Abs. 1; Art. 59 Abs. 5 (no general Volksbefragung in the L-VG).
@@ -164,6 +243,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrOO', '10000595', 'Art. 59 und 60 Oö. L-VG'), law('LrOO', '20000152', 'Oö. Bürgerinnen- und Bürgerrechtegesetz')],
   },
   sbg: {
+    short: sh('10.000', 'Papier', NG, 'Amtstafel, Amtsblatt', 'nur Landtag', '10.000'),
     begehren: {
       // L-VG Art. 21 Abs. 2.
       wer: '10.000 Wahlberechtigte; an den Landtag erst nach einer Volksabstimmung',
@@ -171,7 +251,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       unterschreiben: PAPER_GEMEINDE,
       folge: NOT_IN_CONSTITUTION,
       // Volksabstimmungs- und Volksbegehrengesetz § 16 Abs. 1.
-      ergebnis: 'nach der Volksabstimmung: Amtstafel und Salzburger Landes-Zeitung',
+      ergebnis: 'nach der Volksabstimmung: Amtstafel und Amtsblatt, die Salzburger Landes-Zeitung',
     },
     abstimmen: {
       // L-VG Art. 22 Abs. 4 (Landtag or the majority of its members); Art. 29 Abs. 3; Volksbefragungsgesetz § 3 Abs. 1 Z 2.
@@ -185,6 +265,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     ],
   },
   stmk: {
+    short: sh('17.000', 'Papier', 'Volksabstimmung\nab 50.000', 'Amtstafel, Presse', '50.000\noder 50 Gemeinden', '17.000\noder 50 Gemeinden'),
     begehren: {
       // L-VG 2010 Art. 69 Abs. 3.
       wer: '17.000 Wahlberechtigte; der Landtag beschließt binnen eines Jahres',
@@ -203,6 +284,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrStmk', '20000229', 'Art. 69, 70, 72 und 74 L-VG 2010'), law('LrStmk', '20000542', 'Steiermärkisches Volksrechtegesetz')],
   },
   t: {
+    short: sh('7.500\noder 40 Gemeinden', 'Papier', NG, 'Landesgesetzblatt', '7.500\noder 40 Gemeinden', '7.500\noder 40 Gemeinden'),
     begehren: {
       // TLO Art. 37 Abs. 1.
       wer: '7.500 Wahlberechtigte, 40 Gemeinden oder Innsbruck',
@@ -220,6 +302,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrT', '10000103', 'Art. 37, 39 und 60 Tiroler Landesordnung 1989'), law('LrT', '10000117', 'Tiroler Volksrechtegesetz')],
   },
   vbg: {
+    short: sh('5.000\noder 10 Gemeinden', 'Papier', 'Volksabstimmung\nab 10 %', 'Amtsblatt', '10.000\noder 10 Gemeinden', '5.000\noder 10 Gemeinden'),
     begehren: {
       // Landesverfassung Art. 33 Abs. 4.
       wer: '5.000 Wahlberechtigte oder 10 Gemeinden',
@@ -238,6 +321,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrVbg', '20000001', 'Art. 33, 35 und 58 Landesverfassung'), law('LrVbg', '20000076', 'Landes-Volksabstimmungsgesetz')],
   },
   w: {
+    short: sh('5 %', 'Papier', NG, NG, 'nur Landtag', 'nur in der Gemeinde'),
     begehren: {
       // WStV § 131b Abs. 1.
       wer: '5 % der Wahlberechtigten',
@@ -261,3 +345,21 @@ export const VOLKSRECHTE_LAENDER: readonly VolksrechteLand[] = LAND_CODES.map((l
   name: LAND_NAME[land],
   ...LAND[land],
 }))
+
+/** The anchor of a row: `volksrechte-bund`, `volksrechte-<land slug>`. */
+export function volksrechteRowId(land: LandCode | 'bund'): string {
+  return `volksrechte-${land === 'bund' ? 'bund' : LAND_SLUG[land]}`
+}
+
+/** All rows, the Bund first, as in „Begutachtung". */
+export const VOLKSRECHTE_ROWS_DATA: readonly VolksrechteLand[] = [VOLKSRECHTE_BUND, ...VOLKSRECHTE_LAENDER]
+
+/** The table's rows: the short answers by column. */
+export function volksrechteRows(): RechtslageTableRow<VolksrechteColumn>[] {
+  return VOLKSRECHTE_ROWS_DATA.map((l) => ({
+    id: volksrechteRowId(l.land),
+    name: l.name,
+    sub: l.instrument,
+    cells: l.short,
+  }))
+}

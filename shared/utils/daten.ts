@@ -35,7 +35,8 @@ export const DATEN_TITLE_DE = {
   quellen: 'Quellen und Lizenzen',
   datenlage: 'Datenlage der Quellen',
   genauigkeit: 'Genauigkeit der Textvergleiche',
-  rechtslage: 'Rechtslage zur Begutachtung',
+  // „Rechtslage zur Begutachtung“ until 04.12.2026, when the page took up the Volksrechte.
+  rechtslage: 'Rechtslage zu Begutachtung und Volksrechten',
   zugriffe: 'Zugriffe auf den Monitor',
 } as const
 
@@ -91,7 +92,7 @@ export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE,
 
 export const DATEN_DE = {
   title: 'Daten',
-  lede: 'Zahlen und Rechtslage zur Begutachtung, und worauf die Angaben des Monitors beruhen.',
+  lede: 'Zahlen und Rechtslage zu Begutachtung und Volksrechten, und worauf die Angaben des Monitors beruhen.',
 } as const
 
 /**
