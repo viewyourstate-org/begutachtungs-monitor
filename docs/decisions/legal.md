@@ -258,9 +258,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   server from inside an AI coding session: a session that started the
   reading app could ask its server for the originals, and they would go
   to the provider and into the session's transcript. The double-click
-  launcher `scripts/feedback/Feedback lesen.command` (03.12.2026) starts
-  the same command in Terminal, where that check does not reach, so a
-  session does not open it either (`.claude/skills/feedback-round`). At
+  launcher `scripts/feedback/Feedback lesen.command` (03.12.2026), and
+  the app beside it that opens it from the Dock (`Feedback lesen.app`,
+  04.12.2026), start the same command in Terminal, where that check does
+  not reach, so a session opens neither (`.claude/skills/feedback-round`). At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
   someone from the Verein reads the draft before it is committed. The

@@ -2,8 +2,10 @@
 # „Feedback lesen": the monthly reading of „Feedback zum Monitor" by a
 # double-click (03.12.2026, maintainer). macOS opens a .command file in
 # Terminal and runs it there, so the command's questions are answered by a
-# person at a real terminal, as `pnpm feedback:month` demands. Drag the file
-# into the Dock once, from the checkout the reading runs in.
+# person at a real terminal, as `pnpm feedback:month` demands. For the
+# Dock, drag `Feedback lesen.app` beside it there once, from the checkout
+# the reading runs in (04.12.2026): it opens this file and carries a name
+# and an icon of its own, where this file showed as a document.
 #
 # The server comes from BM_FEEDBACK_HOST in the shell profile, never from
 # this file: no server detail in the repository, and a copy of the monitor

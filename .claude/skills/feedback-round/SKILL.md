@@ -11,8 +11,9 @@ writer (`shared/utils/siteFeedbackData.ts` has the shapes and the reasons):
 
 - `shared/data/site-feedback-entries.json`: the rewrites. Written only by
   the reading app, a Chrome window of its own that someone from the Verein
-  starts with a double-click on `scripts/feedback/Feedback lesen.command`
-  or from a plain terminal (`pnpm feedback:month`).
+  starts with a click on `scripts/feedback/Feedback lesen.app` in the Dock,
+  a double-click on the `Feedback lesen.command` it opens, or from a plain
+  terminal (`pnpm feedback:month`).
 - `shared/data/site-feedback-groups.json`: the concerns, what became of
   them, and the rounds. Written in this round.
 
@@ -28,16 +29,17 @@ read once and published only as a rewrite" and the entry after it.
   originals would go to the AI provider and into this session's transcript,
   and `/datenschutz` says they are stored nowhere but the server. The
   command refuses under `CLAUDECODE` for the same reason; do not work
-  around it. Opening `scripts/feedback/Feedback lesen.command` (with
-  `open` or otherwise) is such a way around: it starts the command in
+  around it. Opening `scripts/feedback/Feedback lesen.command` or
+  `Feedback lesen.app` (with `open` or otherwise) is such a way around: it starts the command in
   Terminal, where that variable is not set.
 - If the maintainer pastes an original anyway, do not use it. Say that it
   should not be here and go on with the rewrites.
 - If entries are still waiting on the server
   (`deploy/infrastructure.md` has the command that counts them), the
-  maintainer reads them first: with a double-click on
-  `scripts/feedback/Feedback lesen.command` (kept in the Dock; it takes
-  the server from `BM_FEEDBACK_HOST`), or in a plain terminal with
+  maintainer reads them first: with a click on
+  `scripts/feedback/Feedback lesen.app` (kept in the Dock; it opens
+  `Feedback lesen.command`, which takes the server from
+  `BM_FEEDBACK_HOST`), or in a plain terminal with
 
   ```sh
   pnpm feedback:month -- --host <ssh target>

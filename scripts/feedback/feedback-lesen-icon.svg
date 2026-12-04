@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    The icon of „Feedback lesen.app" (04.12.2026): the site's button blue
+    (accent-700, app/assets/css/theme.css) and the speech bubble of the
+    site's „Feedback zum Monitor" button (lucide message-square), in white.
+    To rebuild AppIcon.icns: render this file at 1024 px with a transparent
+    ground (Chrome headless: default-background-color=00000000,
+    window-size=1024,1024, screenshot), scale it with `sips -z` to 16, 32,
+    128, 256 and 512 px and each at 2x into AppIcon.iconset, then
+    `iconutil -c icns AppIcon.iconset`.
+  -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#184f95"/>
+  <g transform="translate(232 240) scale(23.3)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </g>
+</svg>
