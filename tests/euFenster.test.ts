@@ -284,7 +284,7 @@ describe('the initiative\'s page', () => {
     expect(v.actions[0]?.end).toBe('2027-01-08')
     // The Sondierung's sentence over the door, and the door once more at the end of „Konsultation".
     expect(v.actions[0]?.quote?.text).toBe('Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.')
-    expect(v.sections.find((s) => s.id === 'konsultation')!.door).toEqual({ href: planned.url, label: 'Rückmeldung im Portal der Kommission geben' })
+    expect(v.sections.find((s) => s.id === 'konsultation')!.door).toEqual({ href: planned.url, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2027-01-08' })
   })
 
   it('says past the Commission, once and in the rail, what the monitor does not follow', () => {
@@ -364,7 +364,7 @@ describe('the initiative\'s page', () => {
       ({ stage, type: null, reference, published: '2026-11-03', feedbackEnd, feedbackCount: 0, feedbackStatus: 'OPEN' })
     const one = (actType: string, ...publications: ReturnType<typeof pub>[]): EuInitiative =>
       ({ id: 20000, title: 'X', titleDe: 'X', actType, url, publications })
-    const door = { href: url, label: 'Rückmeldung im Portal der Kommission geben' }
+    const door = { href: url, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2027-01-08' }
     const placed = (i: EuInitiative) => {
       const v = euInitiativeView(i, TODAY)
       return { quote: v.actions[0]?.quote ?? null, doors: v.sections.filter((s) => s.door).map((s) => [s.id, s.door]) }
@@ -410,7 +410,8 @@ describe('the initiative\'s page', () => {
       // Two days in one section: one door there, both lead to the same page.
       const both = euInitiativeView(one('PROP_REG', pub('PLANNING_WORKFLOW', '2026-12-01'), pub('OPC_LAUNCHED', '2027-01-08')), TODAY)
       expect(both.actions.map((a) => a.station)).toEqual(['Sondierung', 'Öffentliche Konsultation'])
-      expect(both.sections.filter((s) => s.door).map((s) => [s.id, s.door])).toEqual([['konsultation', door]])
+      // The door counts to the sooner day and names its window, as the first card does.
+      expect(both.sections.filter((s) => s.door).map((s) => [s.id, s.door])).toEqual([['konsultation', { ...door, deadline: '2026-12-01', station: 'Sondierung' }]])
     })
 
     it('quotes for the windows a door counts down to', () => {

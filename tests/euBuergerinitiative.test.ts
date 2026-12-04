@@ -216,7 +216,7 @@ describe('the page of an initiative', () => {
     const sammlung = v.sections.find((s) => s.id === 'sammlung')!
     // The door once more at the end of „Sammlung", with the card's label, and nowhere else.
     expect(v.sections.filter((s) => s.door).map((s) => s.id)).toEqual(['sammlung'])
-    expect(sammlung.door).toEqual({ href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen' })
+    expect(sammlung.door).toEqual({ href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen', deadline: '2027-11-13' })
     expect(sammlung.facts.map((f) => [f.title, f.parts])).toEqual([
       ['Beginn', ['13.11.2026']],
       ['Ende', ['bis 13.11.2027']],

@@ -67,13 +67,24 @@ defineProps<{
       </div>
       <!-- One block per window, each a sub-section of the section's body. -->
       <EuFeedbackBlock v-for="block in feedbackBlocksOf(section.facts)" :key="block.key" :block="block" />
-      <!-- The card's door once more (`DoorButton`), with the card's label.
-           The view sets it only while the card shows. -->
-      <div v-if="section.door" class="flex flex-wrap items-center gap-3">
-        <DoorButton :href="section.door.href">
+      <!-- The card's door once more: the short door card, with the card's
+           heading, tone and label (`DraftDoorCard` `compact`). The view
+           sets it only while the card shows. -->
+      <DraftDoorCard
+        v-if="section.door"
+        compact
+        frist
+        :deadline="section.door.deadline"
+        :filing-href="section.door.href"
+        :station="section.door.station"
+      >
+        <template v-if="section.door.heading" #heading>
+          {{ section.door.heading }}
+        </template>
+        <template #filing>
           {{ section.door.label }}
-        </DoorButton>
-      </div>
+        </template>
+      </DraftDoorCard>
       <slot />
       <FoldSection v-if="section.record" :heading="section.record.heading">
         <div class="pb-2">

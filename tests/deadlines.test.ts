@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   deadlineTone,
   fristLevelDe,
   fristPlainDe,
   fristClassOf,
   fristDivergence,
+  doorFristDe,
   fristCheckFact,
   fristFact,
   fristPeriodFor,
@@ -243,5 +244,19 @@ describe('fristCheckFact', () => {
     expect(fristCheckFact(null, '2026-06-17', false)).toBeNull()
     expect(fristCheckFact('2026-06-17', '2026-06-17', false)).toBeNull()
     expect(fristCheckFact('2026-06-03', null, false)).toBeNull()
+  })
+})
+
+describe('doorFristDe', () => {
+  it('says the countdown and the day it counts to, as the door card and the door once more do', () => {
+    vi.useFakeTimers({ now: new Date('2026-12-04T10:00:00Z') })
+    try {
+      expect(doorFristDe('2026-12-10')).toBe('Noch 6 Tage · bis Do., 10.12.2026')
+      expect(doorFristDe('2026-12-05')).toBe('Noch 1 Tag · bis Sa., 05.12.2026')
+      expect(doorFristDe('2026-12-04')).toBe('Endet heute')
+      expect(doorFristDe(null)).toBe('Frist läuft')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

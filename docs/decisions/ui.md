@@ -69,7 +69,12 @@ the reasoning in full stands in that component's header comment.
   pages the conditions in `LandStationSections`).
 - **The door stands twice:** once in the door card at the top, once at the
   end of the section where the decision to file is made, solid, with the
-  card's label (`DoorButton`). It lands in the form („A door lands in the
+  card's label (`DoorButton`). Where the card counts down, the second door
+  is the short card (`DraftDoorCard` `compact`, maintainer, 04.12.2026):
+  the same box, tone and heading, its countdown and date, and the buttons
+  only. A reader who came through the rail's link, or past a long list, met
+  the bare buttons without their date; the countdown as a line over them
+  (the same day) read as loose text. It lands in the form („A door lands in the
   form", under „Design and accessibility").
 - **One door card per open window** (20.11.2026, `DraftDoorCard`): two
   windows open at once are two stacked cards, each with its own heading,

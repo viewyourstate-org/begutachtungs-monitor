@@ -153,6 +153,12 @@ export interface EuRailSection {
 export interface EuDoor {
   href: string
   label: string
+  /** The day the card counts down to, the short card's countdown (`DraftDoorCard` `compact`). */
+  deadline: string | null
+  /** The card's own heading, where it has no day to count down to. */
+  heading?: string
+  /** The window's name before the heading, where two cards stand. */
+  station?: string
 }
 
 export interface EuRailView {

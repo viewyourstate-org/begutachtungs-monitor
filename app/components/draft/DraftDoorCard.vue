@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { daysUntil, fristLabel, formatDateWeekdayDe } from '#shared/utils/format'
-import { deadlineCardClass, deadlineTone } from '~/utils/deadlines'
+import { deadlineCardClass, deadlineTone, doorFristDe } from '~/utils/deadlines'
 
 /**
  * Deadline, action and calendar welded into one card: a detail page's door,
@@ -37,6 +36,19 @@ import { deadlineCardClass, deadlineTone } from '~/utils/deadlines'
  * Unterstützen and Stellungnahme, `AnliegenDoor`).
  * `docs/decisions.md`, „One door card per open window".
  *
+ * `compact`: the door once more, at the end of the section where the
+ * decision to file is made (04.12.2026, maintainer). The same card, tone
+ * and heading, with the buttons only: the body (a quote, what to expect)
+ * and the calendar button were passed at the top and explain the door
+ * rather than open it. Until then the second door was the bare buttons,
+ * and for an afternoon the countdown as a line over them, which read as
+ * loose text; in the card's box it reads as the same door. Its heading is
+ * a paragraph in the heading's style, not an h2: inside a chapter an h2
+ * would break the outline and list the door twice as a chapter. The page
+ * sets its margin: 32 px, the block rhythm of a station section
+ * (`space-y-8`), so it stands off the credit line above, which belongs to
+ * the list.
+ *
  * Slots, in the card's order: `heading`; the default slot, the body under
  * it; `after-context`; the button row
  * — `filing` (the door itself, a `DoorButton` while `filingHref` is set),
@@ -53,21 +65,17 @@ const props = defineProps<{
   station?: string | null
   /** A further card of a stack (`station` set on every card): closer under the one above. */
   stacked?: boolean
+  /** The door once more at the end of its section: heading and buttons only. */
+  compact?: boolean
 }>()
 
 /* Decision and sign convention live in app/utils/deadlines.ts, next to
  * the other deadline rules and covered by tests — a flipped sign here would
  * tell a submitter the wrong date. */
-/* The countdown, then the date it counts to (15.11.2026): the days say how
- * urgent, the date — with its weekday — is what one plans by. Not on the
- * last day, where „Endet heute" names it, nor without a date. The countdown
+/* The countdown, then the date it counts to (`doorFristDe`). The countdown
  * stood alone from 30.09.2026, the date being in the bar above; on the
  * card one acts from, both belong together. */
-const fristHeading = computed(() => {
-  const label = fristLabel(props.deadline, true)
-  const days = daysUntil(props.deadline)
-  return props.deadline && days !== null && days > 0 ? `${label} · bis ${formatDateWeekdayDe(props.deadline)}` : label
-})
+const fristHeading = computed(() => doorFristDe(props.deadline))
 
 /* The second card of a stack sits close under the first: one group of doors. */
 const stacked = computed(() => Boolean(props.stacked))
@@ -80,15 +88,17 @@ const doorClass = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-xl border p-4" :class="[doorClass, stacked ? 'mt-3' : 'mt-6']">
+  <div class="rounded-xl border p-4" :class="[doorClass, compact ? '' : stacked ? 'mt-3' : 'mt-6']">
     <!-- A heading, not a paragraph (18.09.2026): this is the only action
          the page offers, and for heading navigation it did not appear in
          the outline at all. Countdown, then date (`fristHeading`). -->
-    <h2 class="font-sans text-base font-semibold text-ink">
+    <component :is="compact ? 'p' : 'h2'" class="font-sans text-base font-semibold text-ink">
       <template v-if="station">{{ station }} · </template><slot name="heading">{{ fristHeading }}</slot>
-    </h2>
-    <slot />
-    <slot name="after-context" />
+    </component>
+    <template v-if="!compact">
+      <slot />
+      <slot name="after-context" />
+    </template>
     <div class="mt-3 flex flex-wrap items-center gap-3">
       <!-- The page's own primary action where it is not one link — a Land's
            address to copy (`CopyButton`, 22.10.2026), Parliament's two forms
@@ -99,7 +109,7 @@ const doorClass = computed(() =>
         <slot name="filing" />
       </DoorButton>
       <UButton
-        v-if="frist && deadline && icsHref"
+        v-if="frist && deadline && icsHref && !compact"
         :to="icsHref"
         external
         color="neutral"
@@ -119,6 +129,6 @@ const doorClass = computed(() =>
          became of a draft is what the page itself shows, station by station.
          What filing brings is said above the buttons, in Parliament's words
          (`SourceQuote`). -->
-    <slot name="footer" />
+    <slot v-if="!compact" name="footer" />
   </div>
 </template>

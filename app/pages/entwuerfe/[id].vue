@@ -527,12 +527,11 @@ const doorHref = computed(() => {
               </div>
               <!-- The card's door once more (`DoorButton`). Only with a
                  Begleitschreiben: without one the card's fallback is the RIS
-                 record, and a second way to it here is not an action. -->
-              <div v-if="data.active && data.coverLetter" class="mt-4">
-                <DoorButton :href="data.coverLetter.pdf ?? data.coverLetter.html ?? data.risUrl">
-                  Begleitschreiben öffnen
-                </DoorButton>
-              </div>
+                 record, and a second way to it here is not an action. The
+                 short door card (`DraftDoorCard` `compact`). -->
+              <DraftDoorCard v-if="data.active && data.coverLetter" compact frist :deadline="data.deadline" :filing-href="doorHref" class="mt-8">
+                <template #filing>Begleitschreiben öffnen</template>
+              </DraftDoorCard>
             </PageSubsection>
           </div>
         </section>

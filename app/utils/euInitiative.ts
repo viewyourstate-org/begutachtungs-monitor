@@ -152,7 +152,9 @@ export interface EuWindowActionView {
 
 /** The door again, for the section where the decision to act is made: only with an address to go to. */
 export const doorOf = (action: EuWindowActionView | null): EuDoor | null =>
-  (action?.href ? { href: action.href, label: action.label } : null)
+  (action?.href
+    ? { href: action.href, label: action.label, deadline: action.end, heading: action.heading ?? undefined, station: action.station ?? undefined }
+    : null)
 
 /**
  * The Commission's sentence over the door: the one for the window the door

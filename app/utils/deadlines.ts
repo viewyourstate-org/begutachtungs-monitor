@@ -3,7 +3,7 @@
  * tones of a detail page's deadline card and for the state line of a list row
  * (`EntryState`).
  */
-import { daysUntil, formatDateDe, spanInDays } from '#shared/utils/format'
+import { daysUntil, formatDateDe, formatDateWeekdayDe, fristLabel, spanInDays } from '#shared/utils/format'
 import { GP_STARTS, gpNameDe } from '#shared/utils/gp'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
 
@@ -452,4 +452,18 @@ export function fristStateDe(
     return deadline ? `Frist bis ${formatDateDe(deadline)}` : 'Begutachtung läuft'
   }
   return deadline ? `Begutachtung endete am ${formatDateDe(deadline)}` : 'Begutachtung abgeschlossen'
+}
+
+/**
+ * A running Frist as a door says it, the countdown and then the day it
+ * counts to: „Noch 6 Tage · bis Do., 10.12.2026". The days say how
+ * urgent, the date with its weekday is what one plans by (15.11.2026). Not
+ * on the last day, where „Endet heute" names it, nor without a date. One
+ * wording for the door card's heading (`DraftDoorCard`), at the top and in
+ * the short card that repeats it at the end of its section (`compact`).
+ */
+export function doorFristDe(deadline: string | null | undefined): string {
+  const label = fristLabel(deadline, true)
+  const days = daysUntil(deadline)
+  return deadline && days !== null && days > 0 ? `${label} · bis ${formatDateWeekdayDe(deadline)}` : label
 }

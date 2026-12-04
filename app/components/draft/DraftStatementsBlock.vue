@@ -117,9 +117,12 @@ const STATEMENTS_SOURCES: SourceEntry[] = [{ what: 'Stellungnahmen', publisher: 
       />
     </ListBox>
     <!-- The card's door once more, under the list where the decision
-         to file is made (`DoorButton`). The card's condition. -->
-    <div v-if="filingOpen" class="mt-4 flex flex-wrap items-center gap-3">
-      <StatementFormDoors :item-url="draft.parliamentUrl" />
-    </div>
+         to file is made: the short door card, its countdown and its
+         buttons (`DraftDoorCard` `compact`). The card's condition. -->
+    <DraftDoorCard v-if="filingOpen" compact frist :deadline="draft.deadline" class="mt-8">
+      <template #primary>
+        <StatementFormDoors :item-url="draft.parliamentUrl" />
+      </template>
+    </DraftDoorCard>
   </PageSubsection>
 </template>

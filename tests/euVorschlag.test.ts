@@ -276,7 +276,7 @@ describe('the page of a proposal', () => {
       },
     })
     // One action, standing twice: the card's door once more at the end of „Vorschlag", which holds the period, with the card's label — and no fact carries it.
-    expect(v.sections.filter((x) => x.door).map((x) => [x.id, x.door])).toEqual([['vorschlag', { href: `${PORTAL}/19000_de`, label: 'Rückmeldung im Portal der Kommission geben' }]])
+    expect(v.sections.filter((x) => x.door).map((x) => [x.id, x.door])).toEqual([['vorschlag', { href: `${PORTAL}/19000_de`, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2026-12-09' }]])
     expect(JSON.stringify(v.sections.map((x) => x.facts))).not.toContain('Rückmeldung im Portal der Kommission geben')
     expect(v.stations.map((s) => [s.id, s.name, !!s.ahead, s.current])).toEqual([
       ['konsultation', 'Konsultation', false, false],
