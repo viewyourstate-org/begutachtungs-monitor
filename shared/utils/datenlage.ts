@@ -76,7 +76,7 @@ import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { romanToInt } from './gp'
-import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
+import { GENAUIGKEIT, GENAUIGKEIT_PATH, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
@@ -1173,19 +1173,18 @@ export function datenlageBedarfIntro(r = GENAUIGKEIT): { before: string; link: {
 }
 
 /**
- * `sources` are the matrix's rows: the Länder whose Textgegenüberstellung the
- * monitor reads in part (`monitor: 'part'` at `tgu`) are named from them, after the record's
- * list, since a first reader's test (04.12.2026) found the panel's lines
- * disagreeing: „Kärnten: liest der Monitor teilweise" above, and a list of
- * four without Kärnten below. The record holds Kärnten apart (`kaernten`).
+ * The Länder's need at „Textgegenüberstellung" („Eine Textgegenüberstellung
+ * zu jedem Gesetzesentwurf, in einer Form, die sich lesen lässt", with the
+ * Länder the monitor reads them of) went on 04.12.2026 (maintainer): the
+ * step's line „Was der Monitor dafür bräuchte" says the need since, more
+ * precisely, and the list of Länder repeated the entries directly above it.
+ * „Von den Ländern" keeps its need at „Texte".
  */
-export function datenlageBedarf(r = GENAUIGKEIT, sources: readonly DatenlageSource[] = DATENLAGE_SOURCES): DatenlageBedarf[] {
+export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
   const n = formatNumberDe
   const funnel = wegFunnel(r.lesefassung.funnel)
   const cause = r.lesefassung.funnel.causes
   const ls = r.laender.stations
-  const tguRead: readonly string[] = r.laender.tgu.lands
-  const tguInPart = sources.filter((s) => s.level === 'land' && datenlageCellMonitor(s.cells.tgu) === 'part' && !tguRead.includes(s.key)).map((s) => s.key)
   return [
     {
       from: 'Vom Bund',
@@ -1210,14 +1209,6 @@ export function datenlageBedarf(r = GENAUIGKEIT, sources: readonly DatenlageSour
     {
       from: 'Von den Ländern',
       needs: [
-        {
-          what: 'Eine Textgegenüberstellung zu jedem Gesetzesentwurf, in einer Form, die sich lesen lässt',
-          step: 'tgu',
-          // A second sentence sent the reader to „die Übersicht oben" for the other Länder, written
-          // for the section under the matrix. Removed 03.12.2026: the need stands inside the
-          // step's own panel now, under every Land's entry for that step.
-          today: `Der Monitor liest sie bei ${landList(tguRead)}${tguInPart.length ? `, zum Teil bei ${landList(tguInPart)}` : ''}.`,
-        },
         {
           what: 'Die Dokumente von Land und Landtag als Text, nicht nur als PDF',
           step: 'texts',

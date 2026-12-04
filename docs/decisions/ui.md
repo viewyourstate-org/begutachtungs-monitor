@@ -387,7 +387,11 @@ the reasoning in full stands in that component's header comment.
   end is gone. What the text comparison would need of a source closes the
   panel of the step it belongs to, folded under its old heading („Was der
   Textvergleich bräuchte"): it is content, so it has no help rule, and open
-  by default it pushed the rows a screen and a half down. An opened source
+  by default it pushed the rows a screen and a half down. At
+  „Textgegenüberstellung" the fold holds the Bund's needs only: the Länder's
+  entry went on 04.12.2026 (maintainer), since the step's line „Was der
+  Monitor dafür bräuchte" became a need and said it twice; „Von den Ländern"
+  keeps its need at „Texte". An opened source
   ends in a row of links to its neighbours, each named by where it lands:
   its list of drafts, its block on `/rechtslage`, its section on `/quellen`
   (the section, never a single licence entry, so no Land is given a licence

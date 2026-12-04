@@ -420,26 +420,6 @@ describe('what the text comparison would need', () => {
     for (const figure of ['1.234', '77', '66', '44', '33']) expect(text).toContain(figure)
   })
 
-  /* A first reader's test (04.12.2026): the panel said „Kärnten: liest der Monitor teilweise"
-   * above and a list of four without Kärnten below. Each list from its own data. */
-  const landsNeed = (groups: { from: string; needs: readonly { what: string; today: string }[] }[]) =>
-    groups.find((g) => g.from === 'Von den Ländern')!.needs.find((x) => x.what.startsWith('Eine Textgegenüberstellung'))!.today
-
-  it('names the Länder whose Textgegenüberstellung the record reads, then those the matrix says it reads in part', async () => {
-    const { datenlageBedarf } = await import('../shared/utils/datenlage')
-    expect(landsNeed(datenlageBedarf())).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol und Wien, zum Teil bei Kärnten.')
-  })
-
-  it('drops the clause when no Land reads its Textgegenüberstellung in part, and never names a Land of the record twice', async () => {
-    const { datenlageBedarf } = await import('../shared/utils/datenlage')
-    const { GENAUIGKEIT } = await import('../shared/utils/genauigkeit')
-    const none = DATENLAGE_SOURCES.map((s) => (datenlageCellMonitor(s.cells.tgu) === 'part' ? { ...s, cells: { ...s.cells, tgu: datenlageCell('published') } } : s))
-    expect(landsNeed(datenlageBedarf(GENAUIGKEIT, none))).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol und Wien.')
-    const record = structuredClone(GENAUIGKEIT)
-    record.laender.tgu.lands = [...record.laender.tgu.lands, 'ktn']
-    expect(landsNeed(datenlageBedarf(record))).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol, Wien und Kärnten.')
-  })
-
   it('names a need and what happens today, each a closed sentence, for Bund and Länder', async () => {
     const { datenlageBedarf } = await import('../shared/utils/datenlage')
     const groups = datenlageBedarf()
@@ -486,16 +466,23 @@ describe('what the text comparison would need, in its steps (03.12.2026)', () =>
   const needs = datenlageBedarf().flatMap((g) => g.needs)
 
   it('attaches every need to exactly one step: the Textgegenüberstellung and the whole Paragraph to „Textgegenüberstellung", the text to „Texte"', () => {
-    expect(needs.map((n) => n.step)).toEqual(['tgu', 'tgu', 'tgu', 'tgu', 'texts'])
+    expect(needs.map((n) => n.step)).toEqual(['tgu', 'tgu', 'tgu', 'texts'])
     const shown = DATENLAGE_STEP_KEYS.flatMap((step) => datenlageBedarfAt(step).flatMap((g) => g.needs.map((n) => ({ step, what: n.what }))))
     expect(shown.map((n) => n.what).sort()).toEqual(needs.map((n) => n.what).sort())
     for (const n of shown) expect(needs.find((x) => x.what === n.what)!.step).toBe(n.step)
   })
 
   it('keeps a step\'s groups in their order, leaving out a group without a need for it', () => {
-    expect(datenlageBedarfAt('tgu').map((g) => [g.from, g.needs.length])).toEqual([['Vom Bund', 3], ['Von den Ländern', 1]])
+    expect(datenlageBedarfAt('tgu').map((g) => [g.from, g.needs.length])).toEqual([['Vom Bund', 3]])
     expect(datenlageBedarfAt('texts').map((g) => [g.from, g.needs.length])).toEqual([['Von den Ländern', 1]])
     expect(datenlageBedarfAt('frist')).toEqual([])
+  })
+
+  /* The maintainer, 04.12.2026: the step's line says the Länder's need at „Textgegenüberstellung",
+   * so the fold's entry „Von den Ländern" there went; the line stays word for word. */
+  it('says the Länder\'s need at „Textgegenüberstellung" once, in the step\'s line, not again in the fold', () => {
+    expect(needs.some((n) => n.step === 'tgu' && /Gesetzesentwurf|Länder/.test(`${n.what} ${n.today}`))).toBe(false)
+    expect(DATENLAGE_STEPS.find((s) => s.key === 'tgu')!.needed).toBe('Zu jedem ändernden Entwurf eine Textgegenüberstellung, zweispaltig nach der Vorlage des Bundes, als eigenes Dokument.')
   })
 
   it('keeps the section\'s heading and its three sentences, word for word', () => {
