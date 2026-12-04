@@ -69,15 +69,28 @@ const waitSlot = computed(() => `after-${props.view.facts.some((f) => f.key === 
  *  - none for the waiting bar's yardstick: its explanation — how many drafts
  *    of the period got a Vorlage at all — left the site on 14.11.2026 by the
  *    maintainer's decision (kept in docs/research/wartezeit-bis-regierungsvorlage.md).
- *    The bar labels its own marks, and the credit still names the period. */
-const credit = computed<{ own: OwnClaim; method: 'genannt' | null } | null>(() => {
+ *    The bar labels its own marks, and the credit still names the period.
+ *  - `antrag`: the frame names an Antrag that carried the draft's text
+ *    (04.12.2026). The pair is ours, found by wording; how, and with what
+ *    share, opens here (`MethodAntragZuordnung`) instead of standing under
+ *    the line as a paragraph of its own. */
+const credit = computed<{ own: OwnClaim; method: 'genannt' | 'antrag' | null } | null>(() => {
   const v = props.view
   if (v.named) return { own: 'Abgleich der Titel', method: 'genannt' }
+  if (v.viaMotion && props.draft.motionPath) return { own: 'Zuordnung', method: 'antrag' }
   if (v.noRvBaseRate) return { own: comparisonValuesClaimDe(v.noRvBaseRate.gp), method: null }
   // „Sagt die Regierungsvorlage, was sie übernommen hat?": the reading or the search is ours; how it
   // was done opens at the fact, the way on to `/zahlen#uebernommen`.
   if (v.takenUp?.own) return { own: v.takenUp.own, method: null }
   return null
+})
+
+/* The motion route's note under the frame: whole where the frame does not
+ * name the Antrag; where it does, only the Einlangen during the Frist is
+ * left to say — how the Antrag was matched is „Methode" (04.12.2026). */
+const motionNote = computed(() => {
+  const p = props.draft.motionPath
+  return !!p && (!props.view.viaMotion || p.duringFrist)
 })
 
 /* „In 298 d.B. genannt" (14.11.2026): the quote is the Vorlage's
@@ -213,15 +226,18 @@ const sources = computed(() =>
           <template v-if="credit?.method === 'genannt'" #method>
             <p>{{ TERMS.genannt.definition }}</p>
           </template>
+          <template v-else-if="credit?.method === 'antrag' && draft.motionPath" #method>
+            <MethodAntragZuordnung :path="draft.motionPath" />
+          </template>
         </SectionCredits>
         <!-- What explains the frame's verdict: what is open, how far the
              search for a motion reaches, how a motion was matched, or for
              „genannt" why no comparison follows. -->
-        <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || draft.motionPath)" class="mt-4 space-y-2">
+        <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || motionNote)" class="mt-4 space-y-2">
           <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
           <GapNote v-if="view.motionCheck" :text="view.motionCheck" class="text-sm text-ink-secondary" />
           <MotionPathNote
-            v-if="draft.motionPath"
+            v-if="motionNote && draft.motionPath"
             :path="draft.motionPath"
             :gp="draft.gp"
             :deadline="draft.deadline"

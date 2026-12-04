@@ -19,6 +19,12 @@ import { bgblShort, formatDateDe } from '#shared/utils/format'
  * the route is the draft's; where it carries only a part (XXVIII/6/ME: 3 % of
  * the draft), the sentence says „ein Teil" and the rest of the section keeps
  * saying what it says without a Vorlage.
+ *
+ * WITHOUT THE LEAD (04.12.2026). Where the station frame names the Antrag
+ * (`lead: false`), the frame states the first sentence and „Methode" in its
+ * credit line the second (`MethodAntragZuordnung`): under the line as a
+ * paragraph of its own it read as a warning rather than as the frame's
+ * proof. Only the Einlangen during the Frist is left here.
  */
 const props = withDefaults(defineProps<{
   path: MotionPath
@@ -42,7 +48,7 @@ const antragIsLarger = computed(() => props.path.motionShare < 0.5)
       <template v-if="!carries"> ins Parlament</template>
       und ist kundgemacht: {{ bgblShort(path.motion.bgblNumber) }}.
     </p>
-    <p class="text-sm text-ink-secondary" :class="lead ? 'mt-2' : ''">
+    <p v-if="lead" class="mt-2 text-sm text-ink-secondary">
       Zugeordnet über den Wortlaut – einen Verweis zwischen Entwurf und Antrag
       führt das Parlament nicht:
       <template v-if="carries">
@@ -57,7 +63,7 @@ const antragIsLarger = computed(() => props.path.motionShare < 0.5)
         des Entwurfstexts).
       </template>
     </p>
-    <p v-if="path.duringFrist" class="mt-2 text-sm text-ink-secondary">
+    <p v-if="path.duringFrist" class="text-sm text-ink-secondary" :class="lead ? 'mt-2' : ''">
       Eingebracht wurde der Antrag am {{ formatDateDe(path.motion.einlangen) }}, noch
       während der Begutachtung<template v-if="deadline"> – die Frist für
         Stellungnahmen lief bis {{ formatDateDe(deadline) }}</template>.
