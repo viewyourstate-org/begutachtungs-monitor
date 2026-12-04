@@ -142,6 +142,14 @@ an entry holds, and the other areas: `docs/decisions.md`.
   hand to check a date the sources disagree on (maintainer, 28.11.2026):
   nothing but the date is kept, the file is deleted afterwards, and what the
   letter showed is said in the decision file, not on a page.
+- **A Land's own letter that sends out or dates a Begutachtung is read for
+  its date and span only** (maintainer, 04.12.2026): Kärnten's cover
+  letters of Verordnungsentwürfe (`ktnVoLetter`; the page often names no
+  Frist, and 15 of 18 letters state its span, 23.10.2026) and the Landtag
+  president's letter (`ktnLandtagLetter`, the day the committee decided).
+  Nothing else is kept, the text is not stored, and no name leaves the
+  parser. The rule above is written for the covering letters on
+  Parliament's side.
 - **A Landesregierung's statement to a Landtag may be read** (maintainer,
   04.12.2026). The rule above is written for the statements of citizens and
   organisations, which stay works of their authors
