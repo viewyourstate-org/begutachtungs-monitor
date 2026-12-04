@@ -13,8 +13,8 @@
  * is the source's.
  *
  * THREE SHEETS, ONE COMPONENT (`DatenlageMatrix`,
- * `shared/utils/datenlageSheet.ts`): the drafts' overview, „Gesetzgebung
- * der EU" and the Anliegen, one table per procedure. Rows are who
+ * `shared/utils/datenlageSheet.ts`): „Entwürfe von Bund und Ländern",
+ * „Entwürfe der EU" and „Anliegen", one table per procedure. Rows are who
  * publishes, under level bars (the Bund and the nine Länder in the
  * overview), columns the procedure's own steps under its phases, a mark
  * per cell, so where a step is thin shows at a glance. Two things open in
@@ -34,6 +34,7 @@
  * reader can do, yellow is the highlighter, and neither means a state.
  */
 
+import { DATENLAGE_MATRIX_DE } from '#shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
 import { DATENLAGE_ANLIEGEN_CHECKED_ON, DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
@@ -77,7 +78,7 @@ const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_
          summary the cells are. Why the EU is no row needs no sentence: its
          own table follows as the next section (maintainer, 04.12.2026). Old
          anchors of the sections it absorbed land here. -->
-    <ProseSection id="uebersicht" heading="Entwürfe von Bund und Ländern" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
+    <ProseSection id="uebersicht" :heading="DATENLAGE_MATRIX_DE.heading" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
           :sheet="DATENLAGE_DRAFT_SHEET"
@@ -92,10 +93,10 @@ const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_
       <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
     </ProseSection>
 
-    <!-- The two procedures that are no drafts, each a sheet of its own in
-         the matrix's grammar: the EU's lawmaking and the Anliegen. Each
-         opens with its table, as the overview does: their own steps show
-         that they walk none of the steps above (maintainer, 04.12.2026).
+    <!-- The two other procedures, each a sheet of its own in the matrix's
+         grammar: the EU's drafts and the Anliegen. Each opens with its
+         table, as the overview does: their own steps show that they walk
+         none of the steps above (maintainer, 04.12.2026).
          Under the Anliegen what its Länder rows are and of which day. Under
          each the overview's credit line, with the day its cells were held
          against the code and the memos, and so a way to report an error (a

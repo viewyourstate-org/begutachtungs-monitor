@@ -543,7 +543,17 @@ the reasoning in full stands in that component's header comment.
   „Bund" and „Länder" over seven steps, „Eingebracht von" and
   „Unterstützungen" the item page's own words. The section's heading is
   „Anliegen", the header's label: „Anliegen an das Parlament" is false for
-  a table with EU and Länder rows. The European Citizens' Initiative moved
+  a table with EU and Länder rows. **Each table is named by what it
+  follows** (maintainer, 04.12.2026): „Entwürfe von Bund und Ländern",
+  „Entwürfe der EU", „Anliegen". The two drafts' tables are named as a
+  pair, since each follows a draft from its start to the law and on
+  (Kundmachung, Umsetzung); „Anliegen" names requests from people, a
+  procedure of another kind. Rejected: „Quelle für Quelle, Schritt für
+  Schritt", the first table's heading until then, which named how the
+  table is built; „Gesetzgebung der EU", the second's, since „Gesetzgebung"
+  would not set the Anliegen apart (a Volksbegehren is on the way to a law
+  too). The anchors stay, and the EU table's caption keeps „Gesetzgebung
+  der EU", where it means the process. The European Citizens' Initiative moved
   from the EU's section to the Anliegen. A Land's row of the Anliegen is the
   petition to its Landtag (Wien has none, below), from one reading of the Länder's sources
   (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor

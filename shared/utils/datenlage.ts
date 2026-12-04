@@ -615,6 +615,8 @@ export const DATENLAGE_BEDARF_DE = {
  * step names stand together in `DATENLAGE_NAMES_DE`.
  */
 export const DATENLAGE_MATRIX_DE = {
+  /** The drafts' sheet's section; with „Entwürfe der EU" and „Anliegen" the page names each table by what it follows (maintainer, 04.12.2026; „Quelle für Quelle, Schritt für Schritt" until then). */
+  heading: 'Entwürfe von Bund und Ländern',
   caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
   sourceColumn: 'Quelle',
   needed: 'Was der Monitor dafür bräuchte',

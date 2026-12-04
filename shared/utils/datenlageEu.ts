@@ -36,7 +36,7 @@ export const DATENLAGE_EU_DE = {
   id: 'eu-gesetzgebung',
   // An old anchor of the EU's block; a link to it lands here.
   formerId: 'eu',
-  // „Gesetzgebung der EU" until 04.12.2026 (maintainer): the three tables of the page now name what they follow, „Entwürfe von Bund und Ländern", „Entwürfe der EU" and „Anliegen".
+  // „Gesetzgebung der EU" until 04.12.2026: docs/decisions/ui.md, „One sheet per procedure".
   heading: 'Entwürfe der EU',
   caption: 'Was die Kommission und EUR-Lex zu jedem Schritt der Gesetzgebung der EU veröffentlichen und was der Monitor davon liest',
   row: 'Kommission und EUR-Lex',

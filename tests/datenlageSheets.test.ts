@@ -1,6 +1,6 @@
 /**
- * The sheets of `/datenlage` (04.12.2026): the drafts' matrix, „Gesetzgebung
- * der EU" and „Anliegen", drawn by one component from
+ * The sheets of `/datenlage` (04.12.2026): „Entwürfe von Bund und Ländern",
+ * „Entwürfe der EU" and „Anliegen", drawn by one component from
  * `shared/utils/datenlageSheet.ts`. The guard over every cell's text is
  * `tests/datenlage.test.ts` („one text per cell, on every sheet"); this
  * file holds the sheets' shape, the brief's rulings on single cells, the
@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS } from '../shared/utils/datenlage'
+import { DATENLAGE_CHECKED_ON, DATENLAGE_MATRIX_DE, DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS } from '../shared/utils/datenlage'
 import { datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlageCell'
 import { DATENLAGE_ROW_FIGURES } from '../shared/utils/datenlageFigures'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_ANLIEGEN_WIEN } from '../shared/utils/datenlageAnliegen'
@@ -149,6 +149,8 @@ describe('the anchors of the page', () => {
 
   it('answer the old anchors: `#eu` lands on „Entwürfe der EU", `#anliegen` on the Anliegen', () => {
     expect(DATENLAGE_EU_DE.id).toBe('eu-gesetzgebung')
+    // 04.12.2026 (maintainer): each table named by what it follows, the two drafts' tables as a pair; the anchors stay.
+    expect([DATENLAGE_MATRIX_DE.heading, DATENLAGE_EU_DE.heading, DATENLAGE_ANLIEGEN_DE.heading]).toEqual(['Entwürfe von Bund und Ländern', 'Entwürfe der EU', 'Anliegen'])
     expect(DATENLAGE_EU_DE.formerId).toBe('eu')
     expect(DATENLAGE_ANLIEGEN_DE.id).toBe('anliegen')
     expect(page).toContain(':id="DATENLAGE_EU_DE.id" :heading="DATENLAGE_EU_DE.heading" :former-id="DATENLAGE_EU_DE.formerId"')
