@@ -20,12 +20,17 @@
  * Verfahren" or „nicht erhoben", and its own block (`DATENLAGE_EU`) says
  * what is read; another procedure gets a matrix of its own.
  *
- * The Länder's cell texts are `LAND_COVERAGE`'s, imported and never copied:
- * the lists' notice reads the same facts (`landsIncompleteFor` reads the
- * states below), and a test holds the two equal. What
- * this module adds per Land is the machine-readable state and a reason in a
- * few words, derived from `docs/research/laender-luecken.md`, which says per
- * gap whether the Land does not publish it or the monitor does not read it.
+ * Each cell is a state and one text (03.12.2026): the words a reader reads
+ * after the state's label and a colon. Until then a cell carried two, a few
+ * words for a table of the Länder in the lists that no longer exists
+ * (`LAND_COVERAGE`'s `cells`) and a reason written for this page, and an
+ * opened row printed both: „liest der Monitor noch nicht: nicht gelesen –
+ * die Form des Landes liest der Monitor noch nicht". The one text says what
+ * the two said, once, and never what the label says; `tests/datenlage.test.ts`
+ * holds that for every cell. The lists' notice reads the states
+ * (`landsIncompleteFor`). The states and the Länder's texts are derived from
+ * `docs/research/laender-luecken.md`, which says per gap whether the Land
+ * does not publish it or the monitor does not read it.
  * `docs/research/datenlage-pruefung.md` checked those states against the
  * Länder's own pages and the lists (14.11.2026); the cells it corrected say
  * so beside them. Where neither memo nor another measured source settles a
@@ -61,11 +66,12 @@
 import type { DatenlageGroupCount, DatenlageLandCount, DatenlageRecord, LandCode } from '../types'
 import countData from '../data/datenlage.json'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
-import { COVERAGE_ROWS, LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
+import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
 import { ANLIEGEN_SECTION_DE } from './anliegen'
 import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } from './euPortal'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE, EU_UMSETZUNG_YEARS, euPath } from './eu'
 import { formatDateDe, formatNumberDe } from './format'
+import { romanToInt } from './gp'
 import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
@@ -172,9 +178,9 @@ export interface DatenlageStepInfo {
   key: DatenlageStep
   /** The anchor of the step's column head in the overview, and its `?schritt=`: `/datenlage#kundmachung`. */
   id: string
-  /** The step's short name: its column head, and its name everywhere on the page (`DATENLAGE_NAMES_DE`). */
+  /** The step's name: its column head, and its name everywhere on the page (`DATENLAGE_NAMES_DE`). */
   label: string
-  /** The same name as the column head sets it, with a soft hyphen where it may break. */
+  /** The same name as a narrow column sets it (the head, an opened source's step names), with a soft hyphen where it may break. */
   head: string
   /** What the step asks of a source, in one sentence. */
   question: string
@@ -191,17 +197,18 @@ const SHY = '\u00AD'
 
 /**
  * The words this page's matrix brought (03.12.2026), together so they can
- * be swapped in one place: they are provisional, and the maintainer has not
- * read them yet.
+ * be swapped in one place. The maintainer read them on 03.12.2026, kept
+ * nine step names and renamed one: the third step is „Textgegenüberstellung",
+ * „Änderungen" until then.
  *
- *  - `steps`: each step's short name, its column head and its name
- *    everywhere on `/datenlage` (one word for one thing). Ten columns of
- *    the long names („Abgeschlossene Begutachtungen") fit no sheet, and a
- *    head that said something else than the row it opens would be a second
- *    word for one thing. The Länder's table and the lists' notices keep
- *    their long labels (`COVERAGE_ROWS`), so the steps no longer take their
- *    name from there.
- *  - `stepHeads`: where a name breaks in a column of the table's width.
+ *  - `steps`: each step's name, its column head and its name everywhere
+ *    on `/datenlage` (one word for one thing). Ten columns of long labels
+ *    („Abgeschlossene Begutachtungen", the Länder table's, which is gone)
+ *    fit no sheet, and a head that said something else than the row it
+ *    opens would be a second word for one thing.
+ *  - `stepHeads`: where a name breaks in a column of the table's width, and
+ *    in the column of step names of an opened source:
+ *    „Text·gegen·über·stellung" breaks into four lines of a column.
  *  - `bundRow`: the Bund's row under the bar „Bund", which would repeat the
  *    bar; in sentences and lists the source stays „Bund".
  *  - `stepsFold`: the fold under the legend that explains the short heads.
@@ -210,7 +217,7 @@ export const DATENLAGE_NAMES_DE = {
   steps: {
     verordnungen: 'Verordnungen',
     archive: 'Archiv',
-    tgu: 'Änderungen',
+    tgu: 'Textgegenüberstellung',
     eu: 'EU-Bezug',
     frist: 'Frist',
     statements: 'Stellungnahmen',
@@ -221,7 +228,7 @@ export const DATENLAGE_NAMES_DE = {
   },
   stepHeads: {
     verordnungen: `Verord${SHY}nungen`,
-    tgu: `Ände${SHY}rungen`,
+    tgu: `Text${SHY}gegen${SHY}über${SHY}stellung`,
     statements: `Stellung${SHY}nahmen`,
     kundmachung: `Kund${SHY}machung`,
   },
@@ -328,12 +335,17 @@ export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: read
   { id: 'phase-danach', label: 'Nach der Begutachtung', steps: ['way', 'texts', 'kundmachung'] },
 ]
 
+/**
+ * One cell: a state, and the words a reader reads after the state's label
+ * and a colon. A gap (every state but `published`) always says why; a
+ * `published` cell has words only where they add a fact (since when, where,
+ * a limit). The words never repeat the label, are never a bare „ja",
+ * „nein" or „–", start lower-case unless with a noun and end without a
+ * period (`tests/datenlage.test.ts`).
+ */
 export interface DatenlageCell {
-  /** What the source publishes, in two or three words. */
-  text: string
   state: DatenlageState
-  /** The reason or the limit, in a few words; absent where `text` says it. */
-  reason?: string
+  text?: string
 }
 
 export type DatenlageSourceKey = 'bund' | LandCode
@@ -355,55 +367,61 @@ export interface DatenlageSource {
 /* The Länder                                                          */
 /* ------------------------------------------------------------------ */
 
-type StateAndReason = readonly [DatenlageState, string?]
+type StateAndText = readonly [DatenlageState, string?]
 
-/* Reasons used by several Länder, worded once. */
+/* Texts several cells share, worded once. */
 const R = {
-  noStart: 'Beginn nicht genannt',
+  noStart: 'ohne Beginn',
   gone: 'Entwurf verschwindet mit Fristende',
-  notNamed: 'das Land nennt sie nicht',
-  formNotRead: 'die Form des Landes liest der Monitor noch nicht',
+  byTitle: 'Suche über den Titel',
+  formNotRead: 'die Form, in der das Land sie veröffentlicht',
   wayOpen: 'der Monitor zeigt ihn nicht; ob das Land ihn nennt, ist offen',
   textsOpen: 'ohne den Weg keine späteren Fassungen',
-  proseOnly: 'welcher Akt, liest der Monitor dort nicht',
-  vbgProject: 'auf der Seite des Gesetzesvorhabens, die der Monitor noch nicht liest',
+  proseOnly: 'meist im Fließtext; welcher Akt, liest der Monitor dort nicht',
+  lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
+  vbgProject: 'auf der Seite des Gesetzesvorhabens',
+  notCounted: 'nicht gezählt',
+  ownHeading: 'unter eigener Überschrift',
+  vorblatt: 'im Vorblatt',
+  afterFrist: 'nach Fristende',
 } as const
 
 /**
- * The state of each `LAND_COVERAGE` cell, and its reason. The text stays
- * `LAND_COVERAGE`'s; a „–" there is the Land's gap where the memo says so
- * (Niederösterreich without archive, Wien deleting the draft) and
- * `notSurveyed` where nobody has looked (Burgenland's and the Steiermark's
- * way after the Begutachtung). Where the Land publishes a step on a page the
- * monitor does not read, the cell says „nicht gelesen", never „–": Vorarlberg
- * keeps closed drafts, their way and their Stellungnahmen on the page of
- * each Gesetzesvorhaben (datenlage-pruefung.md, 14.11.2026).
+ * Each Land's state and text per step. A „–" of the old table of the Länder
+ * was the Land's gap where the memo says so (Niederösterreich without
+ * archive, Wien deleting the draft) and `notSurveyed` where nobody has
+ * looked (Burgenland's and the Steiermark's way after the Begutachtung).
+ * Where the Land publishes a step on a page the monitor does not read, the
+ * state is the monitor's, never the Land's: Vorarlberg keeps closed drafts,
+ * their way and their Stellungnahmen on the page of each Gesetzesvorhaben
+ * (datenlage-pruefung.md, 14.11.2026).
  */
-const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
+const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   bgld: {
     verordnungen: ['published'],
-    archive: ['published'],
+    archive: ['published', 'seit 2007'],
     frist: ['partial', R.noStart],
     way: ['notSurveyed', R.wayOpen],
-    kundmachung: ['inferred', R.notNamed],
+    kundmachung: ['inferred', R.byTitle],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
     tgu: ['partial', 'selten beigelegt; die beigelegten liest der Monitor noch nicht'],
     texts: ['notSurveyed', R.textsOpen],
-    statements: ['published'],
+    statements: ['published', R.afterFrist],
   },
   ktn: {
     verordnungen: ['published'],
-    archive: ['partial', 'das Archiv nennt weder Beginn noch Frist'],
-    frist: ['partial', 'bei Verordnungen teils nur „vier Wochen ab Zustellung“'],
-    way: ['inferred', 'das Archiv nennt die Vorlage nicht; verknüpft über die Geschäftszahl'],
-    kundmachung: ['inferred', 'das Land nennt sie nicht; gelesen am Beschlussdatum im Titel des Gesetzblatts'],
-    tgu: ['partlyRead', 'rechts stehen die Anweisungen des Entwurfs; was feiner als ein Absatz ändert, zeigt der Monitor nicht'],
+    archive: ['partial', 'seit 2021; das Archiv nennt weder Beginn noch Frist'],
+    // The Frist the monitor reckons: `deadlineFrom`, Kärnten's figure at this cell.
+    frist: ['partial', 'bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor'],
+    way: ['inferred', 'Vorlage und Beschluss, über die Geschäftszahl'],
+    kundmachung: ['inferred', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
+    tgu: ['partlyRead', 'ganze Paragraphen und Absätze; rechts stehen die Anweisungen des Entwurfs; was feiner als ein Absatz ändert, zeigt der Monitor nicht'],
     // 15.11.2026: that the Land publishes no committee text was never checked — the reader
     // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
     // What is published and read is Vorlage and Gesetz; the rest is said as unknown.
-    texts: ['partial', 'ob es einen Text des Ausschusses gibt, ist nicht erhoben'],
-    statements: ['published'],
+    texts: ['partial', 'Vorlage, Gesetz; ob es einen Text des Ausschusses gibt, ist nicht erhoben'],
+    statements: ['published', R.afterFrist],
   },
   noe: {
     verordnungen: ['published'],
@@ -420,25 +438,25 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
     statements: ['notRead', 'beim Landtag, ohne Verknüpfung zum Entwurf'],
   },
   ooe: {
-    verordnungen: ['partial', 'kein Beginn, und nach der Frist nichts mehr'],
-    archive: ['published'],
+    verordnungen: ['partial', `${R.noStart}; nach der Frist nichts mehr`],
+    archive: ['published', 'seit 2020'],
     // datenlage-pruefung.md, measured 14.11.2026: all 7 Verordnungsentwürfe without a start.
     frist: ['partial', 'Verordnungsentwürfe ohne Beginn'],
     way: ['published'],
-    kundmachung: ['partial', 'für Verordnungen nicht genannt'],
+    kundmachung: ['partial', R.lawsByLandtag],
     tgu: ['published'],
-    texts: ['published'],
-    statements: ['published'],
+    texts: ['published', 'Vorlage, Ausschuss, Gesetz'],
+    statements: ['published', 'ab der Vorlage'],
   },
   sbg: {
     verordnungen: ['published'],
-    archive: ['published'],
-    frist: ['partial', 'bei abgeschlossenen nur noch der Beginn'],
-    way: ['inferred', 'das Register nennt die Vorlage nicht; erst nach der Kundmachung über das RIS'],
-    kundmachung: ['inferred', 'das Register nennt das Gesetzblatt nicht'],
+    archive: ['published', 'seit 2004'],
+    frist: ['partial', 'solange sie läuft; bei abgeschlossenen nur noch der Beginn'],
+    way: ['inferred', 'erst nach der Kundmachung, über das RIS'],
+    kundmachung: ['inferred', 'Suche im Landesgesetzblatt, aus dem Text entschieden'],
     tgu: ['partial', 'nicht jedem Gesetzesentwurf beigelegt'],
-    texts: ['partial', 'der Ausschussbericht trägt keinen Text'],
-    statements: ['published'],
+    texts: ['partial', 'Vorlage, Gesetz; der Ausschussbericht trägt keinen Text'],
+    statements: ['published', 'mit Zustimmung'],
   },
   stmk: {
     // datenlage-pruefung.md, read 14.11.2026: listed with Geschäftszahl, Frist and documents.
@@ -448,26 +466,26 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
     archive: ['partlyRead', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
     frist: ['published'],
     way: ['notSurveyed', R.wayOpen],
-    kundmachung: ['inferred', R.notNamed],
+    kundmachung: ['inferred', R.byTitle],
     tgu: ['notRead', R.formNotRead],
     texts: ['notSurveyed', R.textsOpen],
     statements: ['published'],
   },
   t: {
     verordnungen: ['partial', 'nur im Informationsregister, ohne Fristfeld'],
-    archive: ['partial', 'die Liste hält einen Entwurf nur Wochen; der Landtag führt ihn nur hinter einem Suchformular'],
+    archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn nur hinter einem Suchformular'],
     frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
     way: ['published'],
     // datenlage-pruefung.md, measured 14.11.2026: for its 17 Verordnungsentwürfe nobody
     // names it; the title search finds 3.
-    kundmachung: ['partial', 'für Verordnungen nicht genannt'],
+    kundmachung: ['partial', R.lawsByLandtag],
     tgu: ['published'],
     // 15.11.2026, the Landtag's 52 Gegenstände of the type Regierungsvorlage (cached
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
     // im Landtag" with 20. The reader keeps neither (`report: null`,
     // `LAND_COMMITTEE_TEXT`). One report read: a page of reasoning, no law text
     // (docs/research/tirol-beschlusstext.md).
-    texts: ['partlyRead', 'Bericht des Ausschusses und Beschluss des Landtags liest der Monitor noch nicht'],
+    texts: ['partlyRead', 'Vorlage, Gesetz; Bericht des Ausschusses und Beschluss des Landtags liest der Monitor noch nicht'],
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
@@ -478,7 +496,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
   // lasts the Land does not say.
   vbg: {
     verordnungen: ['notSurveyed', 'die Begutachtungsseite führt nur Gesetzesentwürfe; ob das Land Verordnungsentwürfe anderswo veröffentlicht, ist offen'],
-    archive: ['notRead', 'das Land führt kürzlich abgeschlossene auf der Seite des Gesetzesvorhabens weiter; wie lange, sagt es nicht'],
+    archive: ['notRead', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     frist: ['partial', R.noStart],
     way: ['notRead', `Vorlage und Beschluss stehen ${R.vbgProject}`],
     kundmachung: ['notRead', `das Gesetzblatt steht ${R.vbgProject}`],
@@ -488,10 +506,10 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
   },
   w: {
     verordnungen: ['published'],
-    archive: ['partial', 'mit dem Beschluss des Landtags vom Netz'],
+    archive: ['partial', 'mit dem Beschluss des Landtags vom Netz, höchstens nach einem Jahr'],
     frist: ['published'],
     way: ['notPublished', 'das Land nennt die Vorlage nicht, und der Entwurf geht vom Netz'],
-    kundmachung: ['inferred', R.notNamed],
+    kundmachung: ['inferred', R.byTitle],
     tgu: ['published'],
     texts: ['notPublished', 'der Entwurf geht mit dem Beschluss des Landtags vom Netz'],
     statements: ['published'],
@@ -499,62 +517,33 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndReason>> = {
 }
 
 /**
- * The two steps `LAND_COVERAGE` does not have. The count: „Wie viele
- * eingehen, zählt kein Land öffentlich" (/so-funktionierts #laender). The
- * EU relation: where each Land states it (/so-funktionierts #eu-recht).
+ * The two steps the old table of the Länder did not have. The count: „Wie
+ * viele eingehen, zählt kein Land öffentlich" (/so-funktionierts #laender).
+ * The EU relation: where each Land states it (/so-funktionierts #eu-recht).
  */
-const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', DatenlageCell>> = {
-  bgld: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'im Vorblatt', state: 'published' },
-  },
-  ktn: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'meist im Fließtext', state: 'partlyRead', reason: R.proseOnly },
-  },
-  noe: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'unter eigener Überschrift', state: 'partlyRead', reason: 'den Gesetzestext liest der Monitor nicht' },
-  },
-  ooe: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'in Abschnitt V und je Bestimmung', state: 'published' },
-  },
-  sbg: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'unter eigener Überschrift', state: 'published' },
-  },
-  stmk: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'in der Folgenabschätzung', state: 'published' },
-  },
-  t: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'meist im Fließtext', state: 'partlyRead', reason: R.proseOnly },
-  },
-  vbg: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'unter eigener Überschrift', state: 'published' },
-  },
-  w: {
-    statementCount: { text: 'nicht gezählt', state: 'notPublished' },
-    eu: { text: 'im Vorblatt', state: 'published' },
-  },
+const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>> = {
+  bgld: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.vorblatt] },
+  ktn: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', R.proseOnly] },
+  noe: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', `${R.ownHeading}; den Gesetzestext liest der Monitor nicht`] },
+  ooe: { statementCount: ['notPublished', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
+  sbg: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.ownHeading] },
+  stmk: { statementCount: ['notPublished', R.notCounted], eu: ['published', 'in der Folgenabschätzung'] },
+  t: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', R.proseOnly] },
+  vbg: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.ownHeading] },
+  w: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.vorblatt] },
 }
 
+const cellOf = ([state, text]: StateAndText): DatenlageCell => (text ? { state, text } : { state })
+
 function landSource(land: LandCode): DatenlageSource {
-  const coverage = LAND_COVERAGE[land]
-  const cells = { ...LAND_EXTRA[land] } as Record<DatenlageStep, DatenlageCell>
-  for (const row of COVERAGE_ROWS) {
-    const [state, reason] = LAND_STATE[land][row.key]
-    cells[row.key] = { text: coverage.cells[row.key], state, ...(reason ? { reason } : {}) }
-  }
+  const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land] }
+  const cells = Object.fromEntries(Object.entries(steps).map(([step, cell]) => [step, cellOf(cell)])) as Record<DatenlageStep, DatenlageCell>
   return {
     key: land,
     id: LAND_SLUG[land],
     name: LAND_NAME[land],
     level: 'land',
-    summary: `${LAND_NAME[land]} ${coverage.summary}`,
+    summary: `${LAND_NAME[land]} ${LAND_COVERAGE[land].summary}`,
     cells,
   }
 }
@@ -571,50 +560,27 @@ const BUND: DatenlageSource = {
   summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem, Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
-    verordnungen: { text: 'ja, im RIS', state: 'published' },
+    verordnungen: { state: 'published', text: 'im RIS' },
     // api-exploration §2: closed consultations are retained, practical coverage from ~2004.
-    archive: { text: 'seit etwa 2004', state: 'published' },
+    archive: { state: 'published', text: 'seit etwa 2004' },
     // api-exploration §2c; so-funktionierts #gegenueberstellung.
-    tgu: {
-      text: 'zu den meisten Entwürfen',
-      state: 'published',
-      reason: 'im RIS teils nur als Bild; der Monitor liest dann das PDF',
-    },
+    tgu: { state: 'published', text: 'zu den meisten Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
     // api-exploration §2d; so-funktionierts #eu-recht.
-    eu: {
-      text: 'im Vorblatt, in festen Sätzen',
-      state: 'published',
-      reason: 'den Akt nennt meist erst der Gesetzestext',
-    },
+    eu: { state: 'published', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
     // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81).
-    frist: { text: 'Beginn und Ende', state: 'published' },
+    frist: { state: 'published' },
     // so-funktionierts #ohne-stellungnahmen.
-    statements: {
-      text: 'zu Gesetzesentwürfen, beim Parlament',
-      state: 'partial',
-      reason: 'zu Verordnungen gibt es keine öffentliche Liste',
-    },
+    statements: { state: 'partial', text: 'zu Gesetzesentwürfen, beim Parlament; zu Verordnungen gibt es keine öffentliche Liste' },
     // api-exploration §1 (list 81, statement count); so-funktionierts #ohne-stellungnahmen.
-    statementCount: {
-      text: 'zu Gesetzesentwürfen',
-      state: 'partial',
-      reason: 'Stellungnahmen zu Verordnungen zählt niemand',
-    },
+    statementCount: { state: 'partial', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
     // api-exploration §1 (stages, preconst) and §3. `partial` since datenlage-pruefung.md
     // (14.11.2026): two known gaps of the source, and `published` has none in the legend.
-    way: {
-      text: 'jeder Schritt, beim Parlament',
-      state: 'partial',
-      reason: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage',
-    },
+    // That the Parlament names every step is the summary's sentence above.
+    way: { state: 'partial', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage' },
     // api-exploration §1 (statements.documents); so-funktionierts #vergleich.
-    texts: { text: 'Vorlage, Ausschuss, Plenum, Gesetz', state: 'published' },
+    texts: { state: 'published', text: 'Vorlage, Ausschuss, Plenum, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
-    kundmachung: {
-      text: 'für Gesetze vom Parlament genannt',
-      state: 'partial',
-      reason: 'für Verordnungen nennt sie keine Quelle; der Monitor sucht sie über Titel, Ministerium und Datum',
-    },
+    kundmachung: { state: 'partial', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
   },
 }
 
@@ -868,10 +834,50 @@ export function verordnungFristFigure(land: LandCode, r: DatenlageRecord = DATEN
 }
 
 /**
+ * The record's periods as the population says them: „im Zeitraum der
+ * XXVIII. GP", „in den Zeiträumen der XXVI. bis XXVIII. GP" for a run of
+ * three or more, the periods listed where they do not run on. Never typed:
+ * a record of other periods says its own.
+ */
+function periodsDe(gps: readonly string[]): string {
+  const dotted = gps.map((gp) => `${gp}.`)
+  if (dotted.length === 1) return `im Zeitraum der ${dotted[0]} GP`
+  const numbers = gps.map(romanToInt)
+  const run = numbers.every((n, i) => n !== null && (i === 0 || n === numbers[i - 1]! + 1))
+  const listed = run && dotted.length > 2
+    ? `${dotted[0]} bis ${dotted.at(-1)}`
+    : `${dotted.slice(0, -1).join(', ')} und ${dotted.at(-1)}`
+  return `in den Zeiträumen der ${listed} GP`
+}
+
+/**
+ * How many of a Land's Gesetzesentwürfe carry a Textgegenüberstellung, from
+ * the count (03.12.2026): over the three groups of `gesetz`, open, closed
+ * and neither, in the periods the record asked. Salzburg's figure, typed
+ * from `laender-luecken.md` until 03.12.2026 as 151 of 357 in the Land's
+ * register since 2004 (23.10.2026); the maintainer chose the count's,
+ * which renews itself and counts drafts a reader can open here.
+ */
+export function gesetzTguFigure(land: LandCode, r: DatenlageRecord = DATENLAGE_COUNT): Pick<DatenlageFigure, 'text' | 'population' | 'date'> {
+  const date = formatDateDe(r.date)
+  const c = landCount(r, land)
+  // The words `verordnungFristFigure` gives a Land the record could not read, never a zero.
+  if (!c) return { text: unreadDe(r), population: 'Gesetzesentwürfe', date }
+  const rows = c.gesetz.rows
+  const withTgu = sumOf(c, ['gesetz'], ['open', 'closed', 'fristUnknown'], (g) => g.tgu.withTgu)
+  const share = rows > 0 ? ` (${Math.round((100 * withTgu) / rows)} %)` : ''
+  return {
+    text: `${num(withTgu)} haben eine Textgegenüberstellung${share}.`,
+    population: `${num(rows)} Gesetzesentwürfe ${periodsDe(r.gps)}`,
+    date,
+  }
+}
+
+/**
  * The measured figures behind the cells, each with its population and day.
- * They are not re-measured here: re-measure in the named source first. One
- * is the count's (Kärnten's Frist, `verordnungFristFigure`) and moves with
- * it.
+ * They are not re-measured here: re-measure in the named source first. Two
+ * are the count's (Kärnten's Frist, `verordnungFristFigure`; Salzburg's
+ * Textgegenüberstellung, `gesetzTguFigure`) and move with it.
  *
  * Each stands where its mark is (03.12.2026): in the opened source under the
  * step's words, and in the opened step under the source's entry; the
@@ -891,11 +897,10 @@ export function verordnungFristFigure(land: LandCode, r: DatenlageRecord = DATEN
  * Kärnten's Vorlage and Kundmachung, Tirol's Kundmachung) moved there, so
  * each figure stands once.
  *
- * Three typed figures of the Länder are held against the count or say why
+ * Two typed figures of the Länder are held against the count or say why
  * not (`tests/datenlageRecord.test.ts`): Burgenland's is the count's numbers
  * with a split by period the count does not have; Oberösterreich's the
- * count cannot say, its list carries no documents; Salzburg's counts the
- * Land's register since 2004, the count only the three periods' lists.
+ * count cannot say, its list carries no documents.
  */
 export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
   {
@@ -943,17 +948,9 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     population: '90 Gesetzesentwürfe',
     date: '23.10.2026',
   },
-  {
-    // laender-luecken.md, table („151 seit Mitte 2014 (von 357 Gesetzesentwürfen)") and §3
-    // („42 %"): the Land's register since July 2004 on the build day. The count of 03.12.2026
-    // sees 93 of 239 `gesetz` rows of the three periods' lists, another set of drafts; which
-    // the page shows is the maintainer's to decide.
-    source: 'sbg',
-    step: 'tgu',
-    text: '151 haben eine Textgegenüberstellung (42 %).',
-    population: '357 Gesetzesentwürfe',
-    date: '23.10.2026',
-  },
+  // The count's (03.12.2026, decided by the maintainer): the lists of the record's periods.
+  // laender-luecken.md keeps the register's 151 of 357 since 2004 (23.10.2026).
+  { source: 'sbg', step: 'tgu', ...gesetzTguFigure('sbg') },
   {
     // datenlage-pruefung.md, „Was nicht stimmt" (Burgenland). The count of 03.12.2026 has
     // the same 6 of 241 over the three periods; the test holds the two together.
@@ -1194,7 +1191,7 @@ export const DATENLAGE_EU: DatenlageObject = {
  * object blocks; each need belongs to one step and stands now in that
  * step's opened panel, after „Ziel für die Länder", under the section's
  * heading and with its intro (`DATENLAGE_BEDARF_DE`): the
- * Textgegenüberstellung and the whole Paragraph under „Änderungen" (`tgu`),
+ * Textgegenüberstellung and the whole Paragraph under „Textgegenüberstellung" (`tgu`),
  * documents as text under „Texte" (`texts`). The section's anchor lands on
  * the overview (`DATENLAGE_OVERVIEW_FORMER_IDS`).
  */
@@ -1395,26 +1392,15 @@ export function datenlageRowName(source: DatenlageSource): string {
 }
 
 /**
- * What an opened row prints of a cell beside the source's name: nothing
- * where the text only repeats its state („nicht erhoben") or is a bare „–"
- * (the Länder table's sign for nothing, which the state already says:
- * „Niederösterreich: Entwurf verschwindet mit Fristende").
- */
-export function datenlageCellText(cell: DatenlageCell): string | undefined {
-  const text = cell.text.trim()
-  return text === '–' || text === DATENLAGE_STATE_META[cell.state].label ? undefined : cell.text
-}
-
-/**
- * The words after an entry's lead, by one rule for both things that open:
- * the source's name in an opened step („Tirol: ja – nur Gesetze"), the
- * state's label in an opened source („teilweise veröffentlicht: nur
- * Gesetze – Verordnungsentwürfe ohne Frist"). The text after a colon, the
- * reason after a dash, or after the colon where there is no text.
+ * The words after an entry's lead, by one rule for both things that open
+ * and for the matrix's hidden cell text: the source's name in an opened
+ * step („Tirol: Verordnungsentwürfe ohne Frist"), the state's label in an
+ * opened source and in a cell („teilweise veröffentlicht:
+ * Verordnungsentwürfe ohne Frist"). The cell's text after a colon, or
+ * nothing where the cell has none.
  */
 export function datenlageCellRest(cell: DatenlageCell): string {
-  const text = datenlageCellText(cell)
-  return `${text ? `: ${text}` : ''}${cell.reason ? `${text ? ' – ' : ': '}${cell.reason}` : ''}`
+  return cell.text ? `: ${cell.text}` : ''
 }
 
 /** The sentence under the matrix: why the EU is no row, and where its block is. */

@@ -17,9 +17,9 @@
  *    (`?quellen=`, `SOURCE_PARAM`). Following such a link sets no cookie:
  *    only a reader's own toggle writes it (`useSourceChoice`).
  *  - a step's chapters of `/genauigkeit` (`genauigkeitArten`), each read
- *    against its own text: „Änderungen" is measured by the Textgegenüber-
- *    stellung of the Ministerium, the whole Paragraph checked against it,
- *    and a Land's Textgegenüberstellung; „Texte" by the two comparisons of
+ *    against its own text: „Textgegenüberstellung" is measured by the
+ *    Textgegenüberstellung of the Ministerium, the whole Paragraph checked
+ *    against it, and a Land's Textgegenüberstellung; „Texte" by the two comparisons of
  *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" by the
  *    table on this page that counts how the monitor makes those links
  *    (`DATENLAGE_ERSCHLOSSEN_DE`).

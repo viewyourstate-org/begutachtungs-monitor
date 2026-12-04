@@ -319,8 +319,13 @@ the reasoning in full stands in that component's header comment.
   its column on a ground band (`?schritt=`). One of the two at a time, both
   in the address, so they work without JavaScript and can be sent. The
   whole line is the target of a row's one link, name and marks, since the
-  line answers to the pointer as a whole. A step goes by one short name,
-  its column head and its name everywhere on the page; what each asks
+  line answers to the pointer as a whole. A step goes by one name, its
+  column head and its name everywhere on the page. The maintainer read the
+  ten names on 03.12.2026 and renamed one: the third step is
+  „Textgegenüberstellung" („Änderungen" until then); its head breaks at
+  soft hyphens into four lines, and in an opened source the column of step
+  names keeps its width (the words start where the swatches do), so the
+  name breaks there at the same soft hyphens. What each asks
   stands in a second fold under the legend („Was die Schritte heißen"),
   whose lines are also a phone's way to a step: the narrow strip shows the
   three phases over their clusters of marks and no step links, because ten
@@ -356,9 +361,20 @@ the reasoning in full stands in that component's header comment.
   its list of drafts, its block on `/rechtslage`, its section on `/quellen`
   (the section, never a single licence entry, so no Land is given a licence
   by guess). An opened step links the chapters of `/genauigkeit` that
-  measure it, by the chapters' own headings; „Weg" and „Kundmachung" link
-  the table of the links the monitor makes itself
-  (`shared/utils/datenlageLinks.ts`). Rejected on mocks the same
+  measure it, by the chapters' own headings, as a list; „Weg" and
+  „Kundmachung" link the table of the links the monitor makes itself
+  (`shared/utils/datenlageLinks.ts`). A cell has one text, read after its
+  state's label and a colon, written once for both things that open and for
+  the hidden text of a mark (`datenlageCellRest`). It had two until
+  03.12.2026, a few words written for a table of the Länder in the lists
+  that is gone and a reason written for this page, and printed together
+  they repeated each other or the label („liest der Monitor noch nicht:
+  nicht gelesen – die Form des Landes liest der Monitor noch nicht"). A
+  test over every cell of every source holds the one text: it never
+  contains its state's label words, is never a bare „ja", „nein" or „–"
+  and starts with neither, says no fragment twice, and every state but
+  „veröffentlicht" has one, because a gap says why; a „veröffentlicht"
+  cell has a text only where it adds a fact. Rejected on mocks the same
   day: round marks for the source and square ones for the monitor (seven
   marks to learn); a cell of two halves, source and monitor (twice the
   marks); a second grey for the inferred link (alone it reads as ink, so a
@@ -424,6 +440,14 @@ the reasoning in full stands in that component's header comment.
   the legal term, stays out of reader copy. The harness's own reason strings
   (`STRICT_UNCHECKED`, the annex gate's reasons) keep their words: the page
   never prints them.
+- **One heading named in running text stands in „…"; two or more headings
+  stand as a list** (maintainer, 03.12.2026). A heading keeps its capital,
+  so in a sentence it is quoted as a name. Several joined by commas and
+  „und" read as one sentence with capitals in its middle: they stand as a
+  list, one per line, under a label of their own. First case: the chapters
+  of `/genauigkeit` an opened step of `/datenlage` links, each a quiet link
+  with the minimum target height, under „Genauigkeit der Textvergleiche"
+  (`DatenlageMatrix`).
 - **A list shows its frame while loading; the loading line and the gap
   sentence stand where the rows will be** (maintainer, 16.11.2026,
   `ListBoxState`, `listBoxStatusOf`, `EntryList`'s `state`). Everything

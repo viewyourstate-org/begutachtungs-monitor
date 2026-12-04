@@ -135,13 +135,13 @@ const record = datenlageCount(answers, { date, gps })
 // --- the working list ----------------------------------------------------------
 
 if (todo) {
-  const { DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, datenlageErschlossen } = await import('../../shared/utils/datenlage')
+  const { DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, datenlageCellRest, datenlageErschlossen } = await import('../../shared/utils/datenlage')
   const cells = (owner: 'monitor' | 'source') =>
     DATENLAGE_SOURCES.flatMap((source) =>
       DATENLAGE_STEPS.flatMap((step) => {
         const cell = source.cells[step.key]
         return DATENLAGE_STATE_META[cell.state].owner === owner
-          ? [`  ${source.name} · ${step.label}: ${DATENLAGE_STATE_META[cell.state].label}${cell.reason ? ` – ${cell.reason}` : ''}`]
+          ? [`  ${source.name} · ${step.label}: ${DATENLAGE_STATE_META[cell.state].label}${datenlageCellRest(cell)}`]
           : []
       }),
     )

@@ -206,23 +206,29 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   show: closed rows prove an archive is read, not how far back it reaches;
   a draft without a Regierungsvorlage may not have gone on, so a missing
   station is never proof of a gap. A rule that fails on a regenerated record
-  is read at the source and the state or the reason is corrected; the rule
+  is read at the source and the state or the cell's text is corrected; the rule
   is never bent.
 - **A figure of `/datenlage` stands at its cell, and comes from that record
   where the record counts the same drafts** (03.12.2026). The list
   „Gemessen" at the page's end is gone: a figure shows under its step in
   the opened source and under its source in the opened step
   (`datenlageFiguresAt`, `DatenlageFigureNote`), with what was counted and
-  the day. Of the four figures about a Land that were typed by hand,
-  Kärnten's on the Frist of its Verordnungsentwürfe is built from the
-  record (`verordnungFristFigure`: the record marks an end reckoned from
-  the cover letter). Burgenland's on the Textgegenüberstellung stays typed,
-  because the record has no split by period, and a rule holds its numbers
-  against the record. Oberösterreich's stays typed: its list rows carry no
-  documents, so the record cannot see a Textgegenüberstellung there.
-  Salzburg's stays typed and unruled: it counts the Land's whole register
-  (151 of 357), the record the lists of three periods (93 of 239), two
-  different sets of drafts; which the page shows is open. The Bund's
+  the day. Of the four figures about a Land that were typed by hand, two
+  are built from the record: Kärnten's on the Frist of its
+  Verordnungsentwürfe (`verordnungFristFigure`: the record marks an end
+  reckoned from the cover letter), and Salzburg's on the
+  Textgegenüberstellung (`gesetzTguFigure`: 93 of 239 Gesetzesentwürfe in
+  the periods of the XXVI. to XXVIII. GP on 03.12.2026, the periods taken
+  from the record). Salzburg's typed figure counted the Land's whole
+  register since 2004 (151 of 357), the record the lists of three periods,
+  two different sets of drafts. Decided 03.12.2026: the page shows the
+  count's, because it renews itself and counts drafts a reader can open
+  here; the register's 151 of 357 stays in the research memo
+  (`docs/research/laender-luecken.md`). Burgenland's on the
+  Textgegenüberstellung stays typed, because the record has no split by
+  period, and a rule holds its numbers against the record. Oberösterreich's
+  stays typed: its list rows carry no documents, so the record cannot see a
+  Textgegenüberstellung there. The Bund's
   figures and the Länder's on the EU-Bezug are outside what the record
   counts. What the monitor makes of a source, how often its own comparison
   is right, stays `/genauigkeit`'s.

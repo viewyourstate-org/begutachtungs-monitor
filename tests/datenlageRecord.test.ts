@@ -11,7 +11,8 @@
  * kept with a reason, not the rule.
  *
  * The figures at the cells are held here too (03.12.2026): Kärnten's Frist
- * is composed from the record, Burgenland's typed one must agree with it.
+ * and Salzburg's Textgegenüberstellung are composed from the record,
+ * Burgenland's typed one must agree with it.
  */
 import { describe, expect, it } from 'vitest'
 import type { DatenlageLandCount, DatenlageRecord, LandCode, LandStage } from '../shared/types'
@@ -23,6 +24,7 @@ import {
   datenlageErschlossen,
   datenlageFiguresAt,
   datenlageVerschwindet,
+  gesetzTguFigure,
   verordnungFristFigure,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
@@ -302,6 +304,40 @@ describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () =>
   })
 })
 
+describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the record (03.12.2026)', () => {
+  it('composes the figure at its cell from the counts, with the record\'s periods and day', () => {
+    expect(datenlageFiguresAt('sbg', 'tgu')).toEqual([{
+      source: 'sbg',
+      step: 'tgu',
+      text: '93 haben eine Textgegenüberstellung (39 %).',
+      population: '239 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. GP',
+      date: '03.12.2026',
+    }])
+    const g = land('sbg').gesetz
+    expect(g.rows).toBe(239)
+    expect([g.open, g.closed, g.fristUnknown].reduce((s, x) => s + x.tgu.withTgu, 0)).toBe(93)
+  })
+
+  it('moves with the record: its counts, its periods, an unread Land no count', () => {
+    const moved = structuredClone(r) as DatenlageRecord
+    const g = (moved.lands.sbg as DatenlageLandCount).gesetz
+    g.open.tgu.withTgu += 1000
+    g.open.rows += 1000
+    g.rows += 1000
+    moved.gps = ['XXVIII']
+    moved.date = '2027-01-15'
+    expect(gesetzTguFigure('sbg', moved)).toEqual({
+      text: '1.093 haben eine Textgegenüberstellung (88 %).',
+      population: '1.239 Gesetzesentwürfe im Zeitraum der XXVIII. GP',
+      date: '15.01.2027',
+    })
+    moved.gps = ['XXVII', 'XXVIII']
+    expect(gesetzTguFigure('sbg', moved).population).toBe('1.239 Gesetzesentwürfe in den Zeiträumen der XXVII. und XXVIII. GP')
+    moved.lands.sbg = { read: false }
+    expect(gesetzTguFigure('sbg', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+  })
+})
+
 /* ------------------------------------------------------------------ */
 /* The hand-kept states against the record                             */
 /* ------------------------------------------------------------------ */
@@ -335,9 +371,12 @@ describe('the states kept by hand, against the record', () => {
   })
 
   /* No start on any row shows the monitor's reading has none; whether the
-   * Land prints one where the reader does not look, a count cannot tell. */
-  it('Frist „Beginn nicht genannt": no row has a start', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.frist.reason === 'Beginn nicht genannt')) {
+   * Land prints one where the reader does not look, a count cannot tell.
+   * „Beginn nicht genannt" until the cell's two texts became one (03.12.2026). */
+  it('Frist „ohne Beginn": no row has a start', () => {
+    const noStart = readLands.filter(({ source }) => source.cells.frist.text === 'ohne Beginn')
+    expect(noStart.map(({ source }) => source.key)).toEqual(['bgld', 'noe', 'vbg'])
+    for (const { source, c } of noStart) {
       expect(groups(c).reduce((s, g) => s + g.frist.startedAt, 0), source.key).toBe(0)
     }
   })
@@ -376,7 +415,7 @@ describe('the states kept by hand, against the record', () => {
    * periods. The record holds the same lists and must give the same total
    * and the same 6. It has no split by period, so that all 6 lie in the
    * period of GP XXVII and none in the two others, it cannot show. */
-  it('Burgenland\'s figure „Änderungen": its Gesetzesentwürfe and those with a Textgegenüberstellung are the record\'s', () => {
+  it('Burgenland\'s figure „Textgegenüberstellung": its Gesetzesentwürfe and those with a Textgegenüberstellung are the record\'s', () => {
     if (!r.lands.bgld.read) return
     const [figure] = datenlageFiguresAt('bgld', 'tgu')
     const numbers = `${figure!.text} ${figure!.population}`.match(/\d+/g)!.map(Number)

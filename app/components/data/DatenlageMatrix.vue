@@ -66,7 +66,9 @@
  * ITS NEIGHBOURS (03.12.2026, `shared/utils/datenlageLinks.ts`). An
  * opened source ends with a row of quiet links to its drafts, its
  * Rechtslage and its section on `/quellen`; an opened step names, after
- * its target, the chapters of `/genauigkeit` that measure it, or the table
+ * its target, the chapters of `/genauigkeit` that measure it, as a list
+ * under the page's title, one quiet link per line (as one sentence joined
+ * by „und" a heading kept its capital mid-sentence), or the table
  * „Was der Monitor selbst erschließt". Both stand in the opened panel, a
  * row below the stretched link of the source's line.
  *
@@ -362,16 +364,18 @@ const SCROLL = 'scroll-mt-16'
                 <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
               </p>
               <!-- How the monitor's own reading of this step is measured
-                   (03.12.2026): the chapters of `/genauigkeit`, under the
-                   page's title as the target stands under its label; for
-                   the links the monitor makes itself, the table that
-                   counts them. -->
-              <p v-if="stepLinks.get(step.key)?.genauigkeit" class="mt-3">
-                <span class="font-medium text-ink">{{ stepLinks.get(step.key)!.genauigkeit!.title }}:</span>
-                <template v-for="(link, li) in stepLinks.get(step.key)!.genauigkeit!.chapters" :key="link.href">
-                  {{ li === 0 ? ' ' : li === stepLinks.get(step.key)!.genauigkeit!.chapters.length - 1 ? ' und ' : ', ' }}<NuxtLink :to="link.href" class="link-inline">{{ link.label }}</NuxtLink>
-                </template>
-              </p>
+                   (03.12.2026): the chapters of `/genauigkeit` as a list
+                   under the page's title, each a quiet link of the row of
+                   links at the end of an opened source; for the links the
+                   monitor makes itself, the table that counts them. -->
+              <div v-if="stepLinks.get(step.key)?.genauigkeit" class="mt-3">
+                <p :id="`${step.id}-genauigkeit`" class="font-medium text-ink">{{ stepLinks.get(step.key)!.genauigkeit!.title }}</p>
+                <ul :aria-labelledby="`${step.id}-genauigkeit`" class="list-none pl-0">
+                  <li v-for="link in stepLinks.get(step.key)!.genauigkeit!.chapters" :key="link.href">
+                    <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
+                  </li>
+                </ul>
+              </div>
               <p v-if="stepLinks.get(step.key)?.erschlossen" class="mt-3">
                 <NuxtLink :to="onPage(stepLinks.get(step.key)!.erschlossen!.id)" class="inline-flex min-h-target items-center link-quiet">{{ stepLinks.get(step.key)!.erschlossen!.label }}</NuxtLink>
               </p>
@@ -448,12 +452,15 @@ const SCROLL = 'scroll-mt-16'
               ]"
             >
               <StackSwatch :tone="toneOf(source.cells[step.key].state)" size="cell" />
-              <span class="sr-only"><span class="@[40rem]:hidden">{{ step.label }}: </span>{{ DATENLAGE_STATE_META[source.cells[step.key].state].label }}<template v-if="source.cells[step.key].reason">: {{ source.cells[step.key].reason }}</template></span>
+              <span class="sr-only"><span class="@[40rem]:hidden">{{ step.label }}: </span>{{ DATENLAGE_STATE_META[source.cells[step.key].state].label }}{{ datenlageCellRest(source.cells[step.key]) }}</span>
             </td>
           </tr>
           <!-- An opened source: its summary, then its steps under the
                phases, each with its mark and words; from 40rem in two
-               columns, the words starting where the swatches do. -->
+               columns, the words starting where the swatches do. The
+               names' column keeps its width for that, so a long name
+               („Textgegenüberstellung") breaks at its soft hyphens
+               (`head`) instead of running into the marks. -->
           <tr :id="detailId(source.id)" :hidden="openSource !== source.id" class="block @[40rem]:table-row">
             <td :colspan="span" class="block px-4 pt-1 pb-4 text-sm leading-relaxed text-ink-secondary @[40rem]:table-cell">
               <template v-if="openSource === source.id">
@@ -462,7 +469,7 @@ const SCROLL = 'scroll-mt-16'
                   <h3 class="text-[0.8125rem] font-semibold text-ink">{{ phase.label }}</h3>
                   <dl class="mt-1 space-y-2 @[40rem]:space-y-1">
                     <div v-for="key in phase.steps" :key="key" class="@[40rem]:grid @[40rem]:grid-cols-[9.25rem_1fr]">
-                      <dt class="text-ink">{{ stepOf(key).label }}</dt>
+                      <dt class="text-ink hyphens-manual @[40rem]:pr-2">{{ stepOf(key).head }}</dt>
                       <dd class="flex gap-1.5">
                         <StackSwatch :tone="toneOf(source.cells[key].state)" />
                         <div>

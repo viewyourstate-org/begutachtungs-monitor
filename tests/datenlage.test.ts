@@ -25,7 +25,6 @@ import {
   datenlageBedarfIntro,
   datenlageByState,
   datenlageCellRest,
-  datenlageCellText,
   datenlageEuNote,
   datenlageFigureSourceName,
   datenlageFiguresAt,
@@ -35,36 +34,28 @@ import {
   datenlageStepLabel,
   parseDatenlageSource,
   parseDatenlageStep,
+  type DatenlageState,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
 import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
 import { WEG_LEVEL_LABEL } from '../app/utils/wege'
-import type { LandCode } from '../shared/types'
-
-const isLand = (key: string): key is LandCode => (LAND_CODES as readonly string[]).includes(key)
 
 describe('datenlage', () => {
   it('gives every source a cell for every step', () => {
     for (const source of DATENLAGE_SOURCES) {
       expect(Object.keys(source.cells).sort()).toEqual([...DATENLAGE_STEP_KEYS].sort())
-      for (const step of DATENLAGE_STEP_KEYS) {
-        expect(source.cells[step].text.length, `${source.key}/${step}`).toBeGreaterThan(0)
-        expect(DATENLAGE_STATE_ORDER).toContain(source.cells[step].state)
-      }
+      for (const step of DATENLAGE_STEP_KEYS) expect(DATENLAGE_STATE_ORDER).toContain(source.cells[step].state)
     }
   })
 
-  it('takes every Land cell text from LAND_COVERAGE, word for word', () => {
-    for (const source of DATENLAGE_SOURCES.filter((s) => isLand(s.key))) {
-      for (const row of COVERAGE_ROWS) {
-        expect(source.cells[row.key].text).toBe(LAND_COVERAGE[source.key as LandCode].cells[row.key])
-      }
-    }
+  it('keeps the Länder\'s steps of the old table, in its order, and of LAND_COVERAGE only the sentence and `complete` (03.12.2026)', () => {
+    expect(COVERAGE_ROWS).toEqual(['verordnungen', 'archive', 'frist', 'way', 'kundmachung', 'tgu', 'texts', 'statements'])
+    for (const land of LAND_CODES) expect(Object.keys(LAND_COVERAGE[land]).sort(), land).toEqual(['complete', 'summary'])
   })
 
-  it('names each step by its short name, the same in its head, and leaves the Länder table its long labels (03.12.2026)', () => {
-    expect(DATENLAGE_STEPS.map((s) => s.label)).toEqual(['Verordnungen', 'Archiv', 'Änderungen', 'EU-Bezug', 'Frist', 'Stellungnahmen', 'Anzahl', 'Weg', 'Texte', 'Kundmachung'])
+  it('names each step by its one name, the same in its head (03.12.2026; „Textgegenüberstellung", „Änderungen" until the maintainer read the names)', () => {
+    expect(DATENLAGE_STEPS.map((s) => s.label)).toEqual(['Verordnungen', 'Archiv', 'Textgegenüberstellung', 'EU-Bezug', 'Frist', 'Stellungnahmen', 'Anzahl', 'Weg', 'Texte', 'Kundmachung'])
     for (const step of DATENLAGE_STEPS) {
       expect(step.label).toBe(DATENLAGE_NAMES_DE.steps[step.key])
       // The head is the name, with at most soft hyphens where it may break.
@@ -72,23 +63,61 @@ describe('datenlage', () => {
       expect(datenlageStepLabel(step.key)).toBe(step.label)
     }
     expect(DATENLAGE_STEPS.filter((s) => s.head !== s.label).map((s) => s.head.split('\u00AD'))).toEqual([
-      ['Verord', 'nungen'], ['Ände', 'rungen'], ['Stellung', 'nahmen'], ['Kund', 'machung'],
+      ['Verord', 'nungen'], ['Text', 'gegen', 'über', 'stellung'], ['Stellung', 'nahmen'], ['Kund', 'machung'],
     ])
     expect(new Set(DATENLAGE_STEPS.map((s) => s.label)).size).toBe(DATENLAGE_STEPS.length)
-    // The Länder's table and the lists' notices keep theirs, untouched.
-    expect(COVERAGE_ROWS.find((r) => r.key === 'archive')!.label).not.toBe('Archiv')
   })
 
   it('keeps the steps\' anchors', () => {
     expect(DATENLAGE_STEPS.map((s) => s.id)).toEqual(['verordnungsentwuerfe', 'abgeschlossene', 'textgegenueberstellung', 'eu-bezug', 'frist', 'stellungnahmen', 'zahl-der-stellungnahmen', 'weg', 'texte-im-vergleich', 'kundmachung'])
   })
 
-  it('never calls a „–" of the Länder table published', () => {
-    for (const source of DATENLAGE_SOURCES.filter((s) => isLand(s.key))) {
-      for (const row of COVERAGE_ROWS) {
-        if (source.cells[row.key].text === '–') expect(source.cells[row.key].state).not.toBe('published')
-      }
+  /*
+   * One text per cell (03.12.2026): what a reader reads after the state's
+   * label and a colon. Two texts stood in a cell until then, and printed
+   * together they said one thing twice („selten beigelegt – selten
+   * beigelegt; …") or the label again („liest der Monitor noch nicht:
+   * nicht gelesen – …").
+   */
+  describe('one text per cell', () => {
+    /** The words of each state's label a text must not say again. */
+    const LABEL_WORDS: Record<DatenlageState, readonly string[]> = {
+      published: ['veröffentlicht'],
+      partial: ['teilweise', 'veröffentlicht'],
+      inferred: ['nicht genannt', 'erschlossen'],
+      notPublished: ['nicht veröffentlicht'],
+      partlyRead: ['liest der Monitor teilweise', 'teilweise'],
+      notRead: ['liest der Monitor noch nicht', 'nicht gelesen'],
+      notSurveyed: ['nicht erhoben'],
     }
+    const cells = DATENLAGE_SOURCES.flatMap((source) => DATENLAGE_STEP_KEYS.map((step) => ({ at: `${source.key}/${step}`, cell: source.cells[step] })))
+
+    it('gives every gap a text: a gap says why', () => {
+      for (const { at, cell } of cells) if (cell.state !== 'published') expect(cell.text, at).toBeTruthy()
+    })
+
+    it('never repeats the state\'s label', () => {
+      for (const { at, cell } of cells) {
+        for (const words of LABEL_WORDS[cell.state]) expect(cell.text ?? '', at).not.toContain(words)
+      }
+    })
+
+    it('is never a bare „ja", „nein" or „–", and starts with neither', () => {
+      for (const { at, cell } of cells) {
+        if (cell.text === undefined) continue
+        expect(cell.text.trim(), at).not.toMatch(/^(?:ja|nein|–)$/i)
+        expect(cell.text, at).not.toMatch(/^(?:ja|nein),/i)
+        expect(cell.text, at).toBe(cell.text.trim())
+        expect(cell.text, at).not.toMatch(/\.$/)
+      }
+    })
+
+    it('says no fragment twice', () => {
+      for (const { at, cell } of cells) {
+        const fragments = (cell.text ?? '').split(/;|,| – /).map((f) => f.trim().toLowerCase()).filter(Boolean)
+        expect(new Set(fragments).size, at).toBe(fragments.length)
+      }
+    })
   })
 
   it('lists the Bund, then every Land in alphabetical order, each once, and no EU (03.12.2026)', () => {
@@ -198,15 +227,15 @@ describe('datenlage', () => {
     expect(cell('ooe', 'frist').state).toBe('partial')
     expect(cell('bund', 'way').state).toBe('partial')
     expect(cell('noe', 'statements').state).toBe('notRead')
-    expect(cell('bgld', 'tgu').text).toBe('selten beigelegt')
-    expect(cell('sbg', 'frist').text).toBe('ja, solange sie läuft')
+    expect(cell('bgld', 'tgu').text).toMatch(/^selten beigelegt;/)
+    expect(cell('sbg', 'frist').text).toMatch(/^solange sie läuft;/)
   })
 
   it('never calls Vorarlberg\'s closed drafts, way or Stellungnahmen the Land\'s gap (14.11.2026)', () => {
     const vbg = DATENLAGE_SOURCES.find((s) => s.key === 'vbg')!
     for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements'] as const) {
       expect(DATENLAGE_STATE_META[vbg.cells[step].state].owner, `vbg/${step}`).not.toBe('source')
-      expect(vbg.cells[step].text, `vbg/${step}`).not.toMatch(/^(?:–|nein|nicht auf der Seite)$/)
+      expect(vbg.cells[step].text, `vbg/${step}`).toMatch(/Seite des Gesetzesvorhabens/)
     }
   })
 
@@ -214,7 +243,7 @@ describe('datenlage', () => {
     for (const source of DATENLAGE_SOURCES) {
       for (const step of DATENLAGE_STEP_KEYS) {
         const c = source.cells[step]
-        if (['partial', 'partlyRead', 'notRead'].includes(c.state)) expect(c.reason, `${source.key}/${step}`).toBeTruthy()
+        if (['partial', 'partlyRead', 'notRead'].includes(c.state)) expect(c.text, `${source.key}/${step}`).toBeTruthy()
       }
     }
   })
@@ -273,19 +302,12 @@ describe('the matrix of the overview (03.12.2026)', () => {
     for (const mark of drawn) expect(keys).toContain(mark)
   })
 
-  it('leaves a bare „–" and a text that repeats its state out of an opened row', () => {
-    expect(datenlageCellText({ text: '–', state: 'notPublished', reason: 'Entwurf verschwindet mit Fristende' })).toBeUndefined()
-    expect(datenlageCellText({ text: 'nicht erhoben', state: 'notSurveyed' })).toBeUndefined()
-    expect(datenlageCellText({ text: 'ja, ohne Beginn', state: 'partial', reason: 'Beginn nicht genannt' })).toBe('ja, ohne Beginn')
+  it('joins an entry\'s words by one rule: the cell\'s text after a colon, or nothing', () => {
+    expect(datenlageCellRest({ state: 'partial', text: 'ohne Beginn' })).toBe(': ohne Beginn')
+    expect(datenlageCellRest({ state: 'published' })).toBe('')
     const noe = DATENLAGE_SOURCES.find((s) => s.key === 'noe')!
-    expect(datenlageCellText(noe.cells.kundmachung)).toBeUndefined()
-  })
-
-  it('joins an entry\'s words by one rule: text after a colon, the reason after a dash, or after the colon alone', () => {
-    expect(datenlageCellRest({ text: 'ja, ohne Beginn', state: 'partial', reason: 'Beginn nicht genannt' })).toBe(': ja, ohne Beginn – Beginn nicht genannt')
-    expect(datenlageCellRest({ text: '–', state: 'notPublished', reason: 'Entwurf verschwindet mit Fristende' })).toBe(': Entwurf verschwindet mit Fristende')
-    expect(datenlageCellRest({ text: 'ja', state: 'published' })).toBe(': ja')
-    expect(datenlageCellRest({ text: 'nicht erhoben', state: 'notSurveyed' })).toBe('')
+    expect(`${DATENLAGE_STATE_META[noe.cells.tgu.state].label}${datenlageCellRest(noe.cells.tgu)}`).toBe('liest der Monitor noch nicht: die Form, in der das Land sie veröffentlicht')
+    expect(`${DATENLAGE_STATE_META[noe.cells.archive.state].label}${datenlageCellRest(noe.cells.archive)}`).toBe('nicht veröffentlicht: Entwurf verschwindet mit Fristende')
   })
 
   it('groups an opened step over every source', () => {
@@ -379,7 +401,7 @@ describe('every figure where its mark is (03.12.2026)', () => {
 describe('what the text comparison would need, in its steps (03.12.2026)', () => {
   const needs = datenlageBedarf().flatMap((g) => g.needs)
 
-  it('attaches every need to exactly one step: the Textgegenüberstellung and the whole Paragraph to „Änderungen", the text to „Texte"', () => {
+  it('attaches every need to exactly one step: the Textgegenüberstellung and the whole Paragraph to „Textgegenüberstellung", the text to „Texte"', () => {
     expect(needs.map((n) => n.step)).toEqual(['tgu', 'tgu', 'tgu', 'tgu', 'texts'])
     const shown = DATENLAGE_STEP_KEYS.flatMap((step) => datenlageBedarfAt(step).flatMap((g) => g.needs.map((n) => ({ step, what: n.what }))))
     expect(shown.map((n) => n.what).sort()).toEqual(needs.map((n) => n.what).sort())
