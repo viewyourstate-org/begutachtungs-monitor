@@ -3,8 +3,7 @@
  * pages that hold the neighbouring facts of the same source or step.
  * `/quellen` (the licence), `/rechtslage` (what the law requires) and the
  * lists of drafts are keyed by the same sources; `/genauigkeit` measures
- * the monitor's own comparisons, which two steps are about. Until then
- * nothing led from a cell to its neighbours.
+ * the monitor's own comparisons, which two steps are about.
  *
  * ONE MAPPING, IN DATA, every target an anchor the other page defines:
  *  - a source's place on `/quellen` is its level's SECTION (`#bund`,
@@ -20,10 +19,8 @@
  *    against its own text: „Textgegenüberstellung" is measured by the
  *    Textgegenüberstellung of the Ministerium, the whole Paragraph checked
  *    against it, and a Land's Textgegenüberstellung; „Texte" by the two comparisons of
- *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" linked
- *    the table on this page that counted how the monitor makes those links
- *    until 04.12.2026; the counts stand at their cells since, and the link
- *    went with the table.
+ *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" link
+ *    no chapter: their counts stand at their cells.
  *
  * Each link is named by where it lands, in words the site already has: the
  * pages' titles (`DATEN_TITLE_DE`), the list's title „Entwürfe", the
@@ -36,7 +33,7 @@
 import { ANLIEGEN_KIND_LABEL, ANLIEGEN_PATH } from './anliegen'
 import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
-import { DATENLAGE_STEPS, DATENLAGE_STEP_PARAM, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
+import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
@@ -51,24 +48,6 @@ export interface DatenlageLink {
 const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
-
-const DATENLAGE_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.datenlage)!.path
-
-/**
- * The address of one step of `/datenlage`, opened and in view
- * (`/datenlage?schritt=kundmachung#kundmachung`, 04.12.2026), as a Land's
- * opened row is linked (`landCoverageNote`, `app/utils/draftFilters.ts`).
- * For a sentence elsewhere that speaks of one step: „EU-Bezug" from the
- * method of the EU fact, „Textgegenüberstellung" from a Land's, and
- * „Kundmachung" from `/ueber`'s „für die Zuordnungen", which wrote that
- * address by hand (a legal page; `tests/datenlageLinks.test.ts` holds it
- * to this). Until then the three linked the page as a whole, `/ueber` its
- * anchor `#erschlossen`.
- */
-export function datenlageStepHref(step: DatenlageStep): string {
-  const { id } = DATENLAGE_STEPS.find((s) => s.key === step)!
-  return `${DATENLAGE_PATH}?${DATENLAGE_STEP_PARAM}=${id}#${id}`
-}
 
 /** The sections of `/quellen`, by level, and the EU's: `app/pages/quellen.vue`. */
 export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender', eu: 'eu' } as const

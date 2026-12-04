@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GP_STARTS, intToRoman, romanToInt } from '../shared/utils/gp'
 import { LAND_CODES } from '../shared/utils/laender'
+import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
   withoutDraftGapDe,
@@ -1094,7 +1095,7 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(landCoverageNote([])).toBeNull()
     const parts = landCoverageNote(['sbg', 't', 'ktn', 'noe'], 27)!
     expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
-    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/datenlage?quelle=tirol#tirol', '/datenlage?quelle=kaernten#kaernten', '/datenlage?quelle=niederoesterreich#niederoesterreich'])
+    expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual((['t', 'ktn', 'noe'] as const).map(datenlageSourceHref))
     expect(landCoverageNote(['ktn'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Kärnten.')
   })
   it('judges each homepage list by what it shows (14.11.2026)', () => {

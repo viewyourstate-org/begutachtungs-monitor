@@ -17,21 +17,23 @@
 import { describe, expect, it } from 'vitest'
 import type { DatenlageLandCount, DatenlageRecord, LandCode, LandStage } from '../shared/types'
 import { countLands, datenlageCount, dedupeRows, formatDatenlageRecord, fristStateOf, groupCount, hasDraftTgu, sortedKeys, type DatenlageAnswer, type DatenlageRow } from '../scripts/lib/datenlageCount'
+import { DATENLAGE_SOURCES, type DatenlageSourceKey, type DatenlageStep } from '../shared/utils/datenlage'
+import { datenlageCellDerived, datenlageCellMark } from '../shared/utils/datenlageCell'
 import {
   DATENLAGE_COUNT,
   DATENLAGE_FIGURES,
   DATENLAGE_ROW_FIGURES,
-  DATENLAGE_SOURCES,
-  datenlageCellDerived, datenlageCellMark,
-  datenlageFiguresAt,
   datenlageLinkFigures,
   deadlineDroppedFigure,
   gesetzTguFigure,
   kundmachungFigure,
   verordnungFristFigure,
   verordnungKundmachungFigure,
-} from '../shared/utils/datenlage'
+} from '../shared/utils/datenlageFigures'
 import { LAND_CODES } from '../shared/utils/laender'
+
+/** The drafts' figures of one source at one step, in the order the cell shows them. */
+const figuresAt = (source: DatenlageSourceKey, step: DatenlageStep) => DATENLAGE_FIGURES.filter((f) => f.source === source && f.step === step)
 
 /* ------------------------------------------------------------------ */
 /* Fixture rows: no title of a real draft                              */
@@ -239,7 +241,7 @@ describe('the counts at their cells', () => {
       'ktn · way: Zu 108 fand der Monitor Regierungsvorlage und Beschluss. — 135 Entwürfe seit 2021, 23.10.2026',
       'ktn · kundmachung: Zu 106 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten. — 139 abgeschlossene Entwürfe, 03.12.2026',
       'sbg · kundmachung: Zu 692 fand der Monitor die Kundmachung; bei 315 gab es mehr als einen Kandidaten. — 764 abgeschlossene Entwürfe, 03.12.2026',
-      'stmk · kundmachung: am 03.12.2026 nicht abrufbar — abgeschlossene Entwürfe, 03.12.2026',
+      'stmk · kundmachung: Gerade nicht abrufbar: die Liste des Landes, als am 03.12.2026 gezählt wurde. — abgeschlossene Entwürfe, 03.12.2026',
       't · kundmachung: Zu 3 fand der Monitor die Kundmachung. — 15 Verordnungsentwürfe, 03.12.2026',
       'w · kundmachung: Zu keinem fand der Monitor eine Kundmachung. — 2 abgeschlossene Entwürfe, 03.12.2026',
     ])
@@ -247,12 +249,12 @@ describe('the counts at their cells', () => {
   })
 
   it('composes the dropped Frist from the record: Kärnten\'s Gesetzesentwürfe first at the cell, then the Verordnungsentwürfe; Salzburg\'s all', () => {
-    expect(datenlageFiguresAt('ktn', 'frist').map(line)).toEqual([
-      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
+    expect(figuresAt('ktn', 'frist').map(line)).toEqual([
+      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden tragen es alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
       'ktn · frist: Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet. — 25 Verordnungsentwürfe, 03.12.2026',
     ])
-    expect(datenlageFiguresAt('sbg', 'frist').map(line)).toEqual([
-      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
+    expect(figuresAt('sbg', 'frist').map(line)).toEqual([
+      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden tragen es alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
     ])
   })
 
@@ -262,7 +264,7 @@ describe('the counts at their cells', () => {
   })
 
   it('stands every count of the two old tables at a cell the monitor works out itself, or one whose mark is `partial`', () => {
-    const counts = [...datenlageLinkFigures(), ...datenlageFiguresAt('ktn', 'frist').slice(0, 1), ...datenlageFiguresAt('sbg', 'frist')]
+    const counts = [...datenlageLinkFigures(), ...figuresAt('ktn', 'frist').slice(0, 1), ...figuresAt('sbg', 'frist')]
     expect(counts).toHaveLength(10)
     for (const f of counts) {
       const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
@@ -299,19 +301,48 @@ describe('the counts at their cells', () => {
     // A Land the record could not read says so, never a zero.
     moved.lands.ktn = { read: false }
     moved.date = '2027-01-15'
-    expect(kundmachungFigure('ktn', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'abgeschlossene Entwürfe', date: '15.01.2027' })
-    expect(deadlineDroppedFigure('ktn', ['gesetz'], moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+    expect(kundmachungFigure('ktn', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'abgeschlossene Entwürfe', date: '15.01.2027' })
+    expect(deadlineDroppedFigure('ktn', ['gesetz'], moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Gesetzesentwürfe', date: '15.01.2027' })
     moved.lands.t = { read: false }
-    expect(verordnungKundmachungFigure('t', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Verordnungsentwürfe', date: '15.01.2027' })
+    expect(verordnungKundmachungFigure('t', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
 
   it('moves the dropped Frist with the record: „trägt" with „keiner" and one, „tragen" otherwise', () => {
     const moved = structuredClone(r) as DatenlageRecord
     const g = (moved.lands.sbg as DatenlageLandCount).gesetz
     g.closed.frist.deadline = 1
-    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen trägt 1 das Ende der Frist, von 6 laufenden alle.')
+    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen trägt 1 das Ende der Frist, von 6 laufenden tragen es alle.')
     g.closed.frist.deadline = 5
     expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen tragen 5 das Ende der Frist, von 6 laufenden alle.')
+  })
+
+  it('says „alle" only of more than one, and gives each half the verb its number takes', () => {
+    const moved = structuredClone(r) as DatenlageRecord
+    const g = (moved.lands.ktn as DatenlageLandCount).gesetz
+    const set = (closed: [number, number], open: [number, number]) => {
+      ;[g.closed.rows, g.closed.frist.deadline] = closed
+      ;[g.open.rows, g.open.frist.deadline] = open
+      return deadlineDroppedFigure('ktn', ['gesetz'], moved)
+    }
+    // One of one is „1", never „alle", with „trägt" on both halves.
+    expect(set([1, 1], [1, 1]).text).toBe('Von 1 abgeschlossenen trägt 1 das Ende der Frist, von 1 laufenden 1.')
+    expect(set([1, 0], [1, 1]).text).toBe('Von 1 abgeschlossenen trägt keiner das Ende der Frist, von 1 laufenden 1.')
+    // „alle" of more than one takes „tragen"; the half whose number differs says its own verb.
+    expect(set([2, 2], [3, 3]).text).toBe('Von 2 abgeschlossenen tragen alle das Ende der Frist, von 3 laufenden alle.')
+    expect(set([2, 2], [1, 0]).text).toBe('Von 2 abgeschlossenen tragen alle das Ende der Frist, von 1 laufenden trägt es keiner.')
+    expect(set([3, 0], [2, 2]).text).toBe('Von 3 abgeschlossenen trägt keiner das Ende der Frist, von 2 laufenden tragen es alle.')
+    // One draft in all is „1 Gesetzesentwurf".
+    expect(set([1, 0], [0, 0]).population).toMatch(/^1 Gesetzesentwurf in /)
+  })
+
+  it('counts one Verordnungsentwurf in the singular', () => {
+    const moved = structuredClone(r) as DatenlageRecord
+    const t = moved.lands.t as DatenlageLandCount
+    t.verordnung.rows = 1
+    expect(verordnungKundmachungFigure('t', moved).population).toBe('1 Verordnungsentwurf')
+    const k = moved.lands.ktn as DatenlageLandCount
+    k.verordnung.rows = 1
+    expect(verordnungFristFigure('ktn', moved).population).toBe('1 Verordnungsentwurf')
   })
 
   it('names each figure once: no link figure stands twice at its cell', () => {
@@ -328,7 +359,7 @@ describe('the counts at their cells', () => {
 describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () => {
   it('composes the figure at its cell from the counts, with the record\'s day', () => {
     // Second at the cell since 04.12.2026: the dropped end of the Gesetzesentwürfe's Frist stands first.
-    expect(datenlageFiguresAt('ktn', 'frist').slice(1)).toEqual([{
+    expect(figuresAt('ktn', 'frist').slice(1)).toEqual([{
       source: 'ktn',
       step: 'frist',
       text: 'Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet.',
@@ -353,13 +384,13 @@ describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () =>
     expect(verordnungFristFigure('ktn', moved).text).toBe('Die Frist steht bei 25 auf der Seite, bei 3 fehlt sie.')
     moved.lands.ktn = { read: false }
     moved.date = '2027-01-15'
-    expect(verordnungFristFigure('ktn', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Verordnungsentwürfe', date: '15.01.2027' })
+    expect(verordnungFristFigure('ktn', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
 })
 
 describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the record (03.12.2026)', () => {
   it('composes the figure at its cell from the counts, with the record\'s periods and day', () => {
-    expect(datenlageFiguresAt('sbg', 'tgu')).toEqual([{
+    expect(figuresAt('sbg', 'tgu')).toEqual([{
       source: 'sbg',
       step: 'tgu',
       text: '93 haben eine Textgegenüberstellung (39 %).',
@@ -387,7 +418,7 @@ describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the 
     moved.gps = ['XXVII', 'XXVIII']
     expect(gesetzTguFigure('sbg', moved).population).toBe('1.239 Gesetzesentwürfe in den Zeiträumen der XXVII. und XXVIII. Gesetzgebungsperiode')
     moved.lands.sbg = { read: false }
-    expect(gesetzTguFigure('sbg', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+    expect(gesetzTguFigure('sbg', moved)).toEqual({ text: 'Gerade nicht abrufbar: die Liste des Landes, als am 15.01.2027 gezählt wurde.', population: 'Gesetzesentwürfe', date: '15.01.2027' })
   })
 })
 
@@ -471,7 +502,7 @@ describe('the states kept by hand, against the record', () => {
    * in the two others, it cannot show. */
   it('Burgenland\'s figure „Textgegenüberstellung": its Gesetzesentwürfe and those with a Textgegenüberstellung are the record\'s', () => {
     if (!r.lands.bgld.read) return
-    const [figure] = datenlageFiguresAt('bgld', 'tgu')
+    const [figure] = figuresAt('bgld', 'tgu')
     const numbers = `${figure!.text} ${figure!.population}`.match(/\d+/g)!.map(Number)
     // „6 haben …" and „241 Gesetzesentwürfe …", the periods written out, so no other digit.
     const [withTgu, total] = numbers

@@ -8,7 +8,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlage'
+import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS } from '../shared/utils/datenlage'
+import { datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlageCell'
+import { DATENLAGE_ROW_FIGURES } from '../shared/utils/datenlageFigures'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_ANLIEGEN_WIEN } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
@@ -35,7 +37,10 @@ import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
 import { EU_BUERGERINITIATIVEN_HREF, WEG_MATRICES } from '../app/utils/wege'
 
 const page = readFileSync(new URL('../app/pages/datenlage.vue', import.meta.url), 'utf8')
-const matrix = readFileSync(new URL('../app/components/data/DatenlageMatrix.vue', import.meta.url), 'utf8')
+const component = (name: string) => readFileSync(new URL(`../app/components/data/${name}.vue`, import.meta.url), 'utf8')
+/** The sheet's markup: the matrix and the parts it composes. */
+const matrix = ['DatenlageMatrix', 'DatenlageLegend', 'DatenlageStepPanel', 'DatenlageRowPanel'].map(component).join('\n')
+const rowPanel = component('DatenlageRowPanel')
 const cell = (row: string, step: string) => DATENLAGE_ANLIEGEN_CELLS[row]![step as 'liste']!
 
 /** Every object in a tree with the given `id` (the rows of `/wege`'s matrices). */
@@ -103,6 +108,8 @@ describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.
     expect(DATENLAGE_SHEETS_CHECKED_ON).toBe('2026-12-03')
     // „Anliegen" carries the day Salzburg's row was held against the law: never older than its words.
     expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
+    // The drafts' table carries the day of the last reading of its cells, the „Erhebung" of datenlage-pruefung.md.
+    expect(DATENLAGE_CHECKED_ON).toBe('2026-12-04')
     const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_(SHEETS|ANLIEGEN)_CHECKED_ON\)" \/>/g) ?? []
     expect(lines).toHaveLength(2)
     expect(lines[0]).toContain('DATENLAGE_SHEETS_CHECKED_ON')
@@ -175,8 +182,9 @@ describe('the legend and the fold of each sheet', () => {
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
     // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is
-    // „für Programme gesperrt“, the rest read in full.
-    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 10, none: 16, publishedPart: 7, publishedNone: 13, closed: 33 })
+    // „für Programme gesperrt“, the rest read in full. The Steiermark's three cells of its
+    // document system are no block but an outage, and Kärnten publishes no support (maintainer).
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 13, none: 17, publishedPart: 7, publishedNone: 13, closed: 29 })
   })
 
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
@@ -332,7 +340,9 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     // Read in full on 04.12.2026: the hearing on 44 of the 53 pages since 2017.
     expect(cell('vbg', 'verlauf')).toEqual({ source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, seit 2017 meist auch den der Anhörung des erweiterten Präsidiums; keinen Status' })
     const folge = Object.fromEntries(LAND_CODES.filter((l) => l !== 'w').map((l) => [l, mark(l, 'folge')]))
-    expect(folge).toEqual({ bgld: 'none', ktn: 'closed', noe: 'none', ooe: 'partialNone', sbg: 'closed', stmk: 'closed', t: 'closed', vbg: 'none' })
+    expect(folge).toEqual({ bgld: 'none', ktn: 'closed', noe: 'none', ooe: 'partialNone', sbg: 'closed', stmk: 'partialNone', t: 'closed', vbg: 'none' })
+    // Kärnten's Landtag puts no petition in print: no support published, robots.txt or not (maintainer, 04.12.2026).
+    expect(cell('ktn', 'unterstuetzung')).toEqual({ source: 'none', text: 'Petitionen werden „weder verlesen noch in Druck gelegt“' })
     for (const [row, cells] of Object.entries(DATENLAGE_ANLIEGEN_CELLS)) for (const [step, c] of Object.entries(cells)) expect(c.source, `${row}/${step}`).not.toBe('unknown')
   })
 
@@ -348,7 +358,7 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
       erledigung: { source: 'closed', text: 'die Liste nennt „Offen“ oder „Erledigt“; der Ausschuss berichtet dem Landtag in einer Beilage, die das Register des Landtags führt' },
       folge: { source: 'closed', text: 'die Liste hat kein Feld dafür' },
     })
-    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.')
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Nicht im Monitor: Petitionen an den Landtag. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.')
     // No cell and no summary carries a date of the duty to publish: „seit 1. Juli 2025" was
     // the day of the paragraph's current wording, not of the duty (in force since 04.04.2015).
     for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) {
@@ -356,6 +366,16 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     }
     // The sentence under the table names the day these two rows were added to.
     expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
+  })
+
+  it('opens each Land\'s summary with the gap sentence Wien\'s row carries, whose gap it is (maintainer, 04.12.2026)', () => {
+    const lands = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).filter((r) => (LAND_CODES as readonly string[]).includes(r.key))
+    expect(lands.map((r) => r.key)).toEqual(LAND_CODES.filter((l) => l !== 'w'))
+    for (const row of lands) {
+      expect(row.summary.startsWith('Nicht im Monitor: Petitionen an den Landtag. '), row.key).toBe(true)
+      expect(splitGap(row.summary)?.kind, row.key).toBe('outOfScope')
+    }
+    expect(splitGap(DATENLAGE_ANLIEGEN_WIEN.gap)?.kind).toBe('outOfScope')
   })
 
   it('splits what was „nicht im Monitor" three ways (04.12.2026): a source that shuts programs out, a rule of the monitor, a row that left', () => {
@@ -367,11 +387,19 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     expect(datenlageCellLabel(cell('t', 'liste'))).toBe('für Programme gesperrt')
     const closed = Object.entries(DATENLAGE_ANLIEGEN_CELLS).flatMap(([row, cells]) => Object.entries(cells).filter(([, c]) => c.source === 'closed').map(([step]) => `${row}/${step}`))
     // What the monitor may not read is not „veröffentlicht“ for it, and a blocked cell is never
-    // „nicht erhoben“ (maintainer, 04.12.2026): the EU Parliament's portal, Kärnten, Salzburg, the
-    // Steiermark but its course, and Tirol, every cell.
-    expect(closed).toHaveLength(33)
+    // „nicht erhoben“ (maintainer, 04.12.2026): the EU Parliament's portal, Kärnten but its
+    // support, Salzburg, the Steiermark's petition platform, and Tirol, every cell.
+    expect(closed).toHaveLength(29)
     expect(closed.filter((c) => c.startsWith('t/'))).toEqual(['t/liste', 't/wer', 't/unterstuetzung', 't/verlauf', 't/stellungnahmen', 't/erledigung', 't/folge'])
-    expect(closed.filter((c) => c.startsWith('stmk/'))).not.toContain('stmk/verlauf')
+    expect(closed.filter((c) => c.startsWith('stmk/'))).toEqual(['stmk/liste', 'stmk/wer', 'stmk/unterstuetzung'])
+  })
+
+  it('says of the Steiermark\'s document system that it is gerade nicht abrufbar, as the drafts\' row does, and no block (maintainer, 04.12.2026)', () => {
+    const stmk = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'stmk')!
+    expect(stmk.gap).toBe('Gerade nicht abrufbar: das Dokumentensystem des Landtags, seit 25.11.2026. Was es zu Petitionen führt, ist deshalb nicht gelesen.')
+    expect(splitGap(stmk.gap)?.kind).toBe('unavailable')
+    expect(stmk.summary).not.toMatch(/weist Programme ab|Dokumentensystem/)
+    for (const step of ['stellungnahmen', 'erledigung', 'folge']) expect(datenlageCellMark(cell('stmk', step)), step).toBe('partialNone')
   })
 
   it('uses no state „entfällt": no cell needs one', () => {
@@ -474,17 +502,46 @@ describe('a row\'s gap sentence (the Steiermark, 04.12.2026)', () => {
   it('stands on no other row of any sheet', () => {
     expect(Object.keys(DATENLAGE_ROW_GAPS)).toEqual(['stmk'])
     for (const sheet of DATENLAGE_SHEETS) {
-      for (const row of datenlageSheetRows(sheet)) if (!(sheet === DATENLAGE_DRAFT_SHEET && row.key === 'stmk')) expect(row.gap, `${sheet.id} · ${row.key}`).toBeUndefined()
+      for (const row of datenlageSheetRows(sheet)) if (row.key !== 'stmk') expect(row.gap, `${sheet.id} · ${row.key}`).toBeUndefined()
     }
   })
 
   it('renders in the opened row with GapNote, between the summary and the row\'s counts', () => {
-    const summary = matrix.indexOf('<p>{{ source.summary }}</p>')
-    const gap = matrix.indexOf('<GapNote v-if="source.gap" :text="source.gap"')
-    const figures = matrix.indexOf('<DatenlageFigureNote v-if="source.figures"')
+    const summary = rowPanel.indexOf('<p>{{ source.summary }}</p>')
+    const gap = rowPanel.indexOf('<GapNote v-if="source.gap" :text="source.gap"')
+    const figures = rowPanel.indexOf('<DatenlageFigureNote v-if="source.figures"')
     expect(summary).toBeGreaterThan(-1)
     expect(gap).toBeGreaterThan(summary)
     expect(figures).toBeGreaterThan(gap)
-    expect(matrix.indexOf('<section v-for="phase in phases"', summary)).toBeGreaterThan(gap)
+    expect(rowPanel.indexOf('<div v-for="phase in phases"', summary)).toBeGreaterThan(gap)
+  })
+})
+
+describe('the matrix\'s marks and focus (04.12.2026)', () => {
+  const mark = readFileSync(new URL('../app/components/data/DatenlageMark.vue', import.meta.url), 'utf8')
+  const theme = readFileSync(new URL('../app/assets/css/theme.css', import.meta.url), 'utf8')
+
+  it('lays no tint under a mark: the opened step\'s ground on its head alone, a row\'s hover on its name\'s cell (WCAG 1.4.11)', () => {
+    // The grey of a partial mark keeps 3:1 only on the plain ground: 2.78:1 on the band, 2.50:1 with the hover.
+    expect(matrix).toContain("openStep === step.id ? BAND_HEAD : 'bg-surface'")
+    expect(matrix).not.toMatch(/openStep === step\.id && BAND\b/)
+    expect(matrix).not.toMatch(/'relative hover:bg-hover/)
+    expect(matrix).toMatch(/scope="row"\n\s+:class="\[si > 0 && 'border-t border-hairline', '[^']*hover:bg-hover/)
+  })
+
+  it('draws the band and the mid grey from theme tokens, not arbitrary values', () => {
+    expect(theme).toContain('--color-selected-on-surface: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));')
+    expect(theme).toContain('--color-fill-mid: #88877f;')
+    expect(matrix).toContain("const BAND_HEAD = 'bg-selected-on-surface'")
+    expect(matrix).not.toContain('color-mix(')
+    expect(mark).toContain("grey: 'fill-fill-mid'")
+    expect(mark).not.toContain('#88877f]')
+  })
+
+  it('keeps a focused link clear of the sticky head, and makes no landmark of a fold\'s or a phase\'s group', () => {
+    // The row's link and every link or fold of an opened panel scroll by the head's measured height.
+    expect(matrix).toMatch(/:class="\[DATENLAGE_ROW_SCROLL, 'flex min-h-target w-full/)
+    expect(matrix.match(/:class="\[DATENLAGE_FOCUS_SCROLL, /g)).toHaveLength(2)
+    expect(matrix).not.toMatch(/<section\b/)
   })
 })

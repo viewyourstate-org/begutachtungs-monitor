@@ -16,6 +16,7 @@
  * Pure module.
  */
 import { alsoByMinistryDe } from './bedingungenSections'
+import { DATENLAGE_PATH } from './datenlageAddress'
 import { GENAUIGKEIT_PATH } from './genauigkeit'
 import { RECHTSLAGE_PATH } from './rechtslage'
 
@@ -63,7 +64,7 @@ const QUELLEN: DatenPage = {
   answers: 'Aus welchen amtlichen Quellen der Monitor liest und unter welcher Lizenz jede steht.',
 }
 const DATENLAGE: DatenPage = {
-  path: '/datenlage',
+  path: DATENLAGE_PATH,
   title: DATEN_TITLE_DE.datenlage,
   answers: 'Was die EU, der Bund und die neun Länder zu jedem Schritt eines Entwurfs veröffentlichen, und warum etwas fehlt.',
 }

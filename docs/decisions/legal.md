@@ -155,11 +155,15 @@ an entry holds, and the other areas: `docs/decisions.md`.
   person. Not covered: the petitions themselves, also a municipality's, and
   anything on Parliament's side, where everything about Stellungnahmen is
   excluded from reuse whoever wrote it. A reader built on this says so on
-  `/quellen`, which today reads „Stellungnahmen verlinkt er beim Land". In
-  the one answer read (Oberösterreich, Beilage 26242/2025) the Landtag's
-  letter is clean text; the statement is a scan whose recognised text runs
-  out of order, so its date, file number and the petition's number are
-  readable and its body is not.
+  `/quellen`, which today reads „Stellungnahmen verlinkt er beim Land". The
+  exception covers the research reading of these documents as well as a
+  reader: the survey of 04.12.2026 read Oberösterreich's 270 answers, 161
+  of them with the Landtag's letter online, 133 of those naming and
+  attaching a statement (`docs/research/petitionen-laender-und-eu.md`,
+  section 4). The letters are text, the attachments mostly text with some
+  scanned pages; in a scanned statement the recognised text runs out of
+  order, so its date, file number and the petition's number are readable
+  and its body is not.
 - **Page views are counted, visitors are not.** Daily sums per page class and
   referring host; no address, no hash, no cookie, no per-request line
   (§12.65). Fetches of the feed and the calendar are counted apart and

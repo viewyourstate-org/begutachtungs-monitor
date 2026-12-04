@@ -16,7 +16,7 @@ checked and stated; a `robots.txt` that excludes programs is asked first).
 | Instrument | Verdict | Why |
 |---|---|---|
 | Petition an das Europäische Parlament | link, never follow | no machine source; the portal answers programs with 403, and the EP's legal notice forbids circumventing technical measures |
-| Oberösterreich | build first | a register the monitor already reads, 279 petitions and 270 answers in GP XXIX, each answer's letter online from May 2023 (161 of 270), reuse granted with attribution |
+| Oberösterreich | build first | a register the monitor already reads, 279 petitions and 270 answers in GP XXIX, each answer's letter online from May 2023 (161 of 270), reuse granted with attribution if the Land's terms cover the Landtag's information system (open in the memo) |
 | Vorarlberg | build after asking | 4–6 a year, readable; arrival and the presidium's hearing, no answer, statement or outcome published; reuse of text not stated |
 | Burgenland | build after asking | 52 in GP XXII, 3 in XXIII; each item has an address of its own; the submitter and outcome fields are empty since March 2022; reuse not stated |
 | Tirol | ask the Landtag first | the only source sits on `lte.tirol.gv.at`, whose `robots.txt` excludes all; it has online support like the Nationalrat |

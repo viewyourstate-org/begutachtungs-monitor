@@ -2,11 +2,9 @@
  * A sheet of `/datenlage` (04.12.2026): one table of marks in the page's
  * grammar, drawn by the one component `DatenlageMatrix`. Rows are who
  * publishes, under level bars; columns are the procedure's own steps under
- * its phases; each cell two answers and one text (`DatenlageCell`). Until then
- * the component drew the drafts' matrix alone and called this module's
- * neighbour directly; with „Gesetzgebung der EU" and „Anliegen" as tables
- * of their own (`datenlageEu.ts`, `datenlageAnliegen.ts`) it draws any
- * sheet from these data.
+ * its phases; each cell two answers and one text (`DatenlageCell`). The
+ * component draws any sheet from these data: the drafts', „Gesetzgebung der
+ * EU" (`datenlageEu.ts`) and „Anliegen" (`datenlageAnliegen.ts`).
  *
  * What a sheet carries and the component does not decide:
  *  - its marks: the legend over a sheet lists only the fills and frames
@@ -27,27 +25,25 @@
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import {
-  DATENLAGE_FIGURES,
-  DATENLAGE_KEY_GROUPS,
-  DATENLAGE_LEGEND_DE,
   DATENLAGE_LEVEL_GROUPS,
-  DATENLAGE_MARK_ORDER,
   DATENLAGE_MATRIX_DE,
   DATENLAGE_PHASES,
-  DATENLAGE_ROW_FIGURES,
-  DATENLAGE_SOURCE_PARAM,
-  DATENLAGE_STEP_PARAM,
   DATENLAGE_STEPS,
-  datenlageBedarfAt,
-  datenlageCellLabel,
-  datenlageCellMark,
-  datenlageFigureSourceName,
   datenlageRowName,
   type DatenlageBedarf,
+} from './datenlage'
+import { DATENLAGE_SOURCE_PARAM, DATENLAGE_STEP_PARAM } from './datenlageAddress'
+import {
+  DATENLAGE_KEY_GROUPS,
+  DATENLAGE_LEGEND_DE,
+  DATENLAGE_MARK_ORDER,
+  datenlageCellLabel,
+  datenlageCellMark,
   type DatenlageCell,
   type DatenlageKeyEntry,
   type DatenlageMark,
-} from './datenlage'
+} from './datenlageCell'
+import { DATENLAGE_FIGURES, DATENLAGE_ROW_FIGURES, datenlageBedarfAt, datenlageFigureSourceName } from './datenlageFigures'
 import { DATENLAGE_ANLIEGEN_SHEET } from './datenlageAnliegen'
 import { DATENLAGE_EU_SHEET } from './datenlageEu'
 import { datenlageSourceLinks, datenlageStepLinks, type DatenlageLink } from './datenlageLinks'
@@ -105,9 +101,7 @@ export interface DatenlageSheetGroup {
    * What the bar's rows are, where the label alone does not say it: under
    * the Anliegen's bar „Länder" a row is a Land and stands for its
    * petition to the Landtag, under „EU" and „Bund" a row is an instrument
-   * (04.12.2026; a second bar held Wien's petition to the Gemeinderat until
-   * the same day, `datenlageAnliegen.ts`; Wien is a row without marks under
-   * „Länder" since, `absent`).
+   * (04.12.2026; Wien is a row without marks under „Länder", `absent`).
    * Drawn in the bar after the label and a middle dot, in normal weight.
    */
   of?: string
@@ -207,6 +201,7 @@ export function datenlageSheetByMark(sheet: Pick<DatenlageSheet, 'groups'>, step
   const rows = datenlageSheetRows(sheet)
   return DATENLAGE_MARK_ORDER
     .map((mark) => {
+      // Every row has a cell at every step: „draws three, … each row with a cell for every step in a phase" (`tests/datenlageSheets.test.ts`).
       const entries = rows.filter((row) => datenlageCellMark(row.cells[step]!) === mark).map((row) => ({ row, cell: row.cells[step]! }))
       return { mark, label: entries[0] ? datenlageCellLabel(entries[0].cell) : '', entries }
     })
@@ -228,19 +223,25 @@ export function datenlageSheetJointFiguresAt(sheet: Pick<DatenlageSheet, 'figure
   return sheet.figures.filter((f) => f.step === step && f.joint !== null)
 }
 
+/** The id of a row's or a step's opened panel: `tirol-angaben`. */
+export const datenlagePanelId = (id: string): string => `${id}-angaben`
+/** The id of the heading over an opened step's chapters of `/genauigkeit`. */
+export const datenlageMeasuredId = (id: string): string => `${id}-genauigkeit`
+/** The id of a row without marks' row header, which its one cell names as its header. */
+export const datenlageAbsentHeaderId = (id: string): string => `${id}-zeile`
+
 /**
  * Every anchor a sheet puts on the page: its rows and their opened panels,
  * its rows without marks and their row headers, its steps, their panels
  * and their measured lists, its phases, its two folds. The component
- * derives the panels' ids by the same rules (`${id}-angaben`,
- * `${id}-genauigkeit`, `${id}-zeile`).
+ * builds the panels' ids with the same three helpers.
  */
 export function datenlageSheetAnchors(sheet: DatenlageSheet): string[] {
   const rows = datenlageSheetRows(sheet)
   return [
-    ...rows.flatMap((r) => [r.id, `${r.id}-angaben`]),
-    ...sheet.groups.flatMap((g) => g.absent ?? []).flatMap((r) => [r.id, `${r.id}-zeile`]),
-    ...sheet.steps.flatMap((s) => [s.id, `${s.id}-angaben`, ...(s.measured ? [`${s.id}-genauigkeit`] : [])]),
+    ...rows.flatMap((r) => [r.id, datenlagePanelId(r.id)]),
+    ...sheet.groups.flatMap((g) => g.absent ?? []).flatMap((r) => [r.id, datenlageAbsentHeaderId(r.id)]),
+    ...sheet.steps.flatMap((s) => [s.id, datenlagePanelId(s.id), ...(s.measured ? [datenlageMeasuredId(s.id)] : [])]),
     ...sheet.phases.map((p) => p.id),
     sheet.folds.meanings,
     sheet.folds.steps,
@@ -252,9 +253,8 @@ export function datenlageSheetAnchors(sheet: DatenlageSheet): string[] {
 /* ------------------------------------------------------------------ */
 
 /**
- * The matrix of the drafts, the page's first sheet, as it stood before the
- * other two joined it: its ids unchanged (`#tirol`, `#frist`, `#angaben`,
- * `#schritte`), its figures (the Länder's together as their own line, in
+ * The matrix of the drafts, the page's first sheet: its ids unprefixed
+ * (`#tirol`, `#frist`, `#angaben`, `#schritte`), its figures (the Länder's together as their own line, in
  * no Land's opened row), what closes an opened step and an opened source.
  */
 export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
@@ -301,10 +301,9 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
  *
  * „Anliegen" has a later day of its own (04.12.2026): Wien's and Salzburg's
  * rows were held against the law texts that day
- * (`docs/research/petitionen-laender-und-eu.md`, section 3); Salzburg's
- * changed, and Wien's left the table with the marks' two channels; it came
- * back the same day as a row without marks, its two sentences from the
- * same reading (`DatenlageSheetAbsentRow`). A line that said 03.12. under
+ * (`docs/research/petitionen-laender-und-eu.md`, section 3), and Wien's row
+ * without marks takes its two sentences from the same reading
+ * (`DatenlageSheetAbsentRow`). A line that said 03.12. under
  * words of 04.12. would name a day older than its
  * content; the EU's sheet was not read again and keeps its day.
  */
@@ -322,9 +321,9 @@ const firstOf = (value: unknown): unknown => (Array.isArray(value) ? value[0] : 
 
 /**
  * What stands open on a page of sheets, from `?quelle=` and `?schritt=`:
- * a row of any sheet, or a step of any sheet, never both (the row wins, as
- * on the drafts' sheet alone, `datenlageOpenFromQuery`). An unknown value
- * opens nothing.
+ * a row of any sheet, or a step of any sheet, never both; the row wins, as
+ * a link that names a row is the more specific (`DATENLAGE_SOURCE_PARAM`).
+ * An unknown value opens nothing.
  */
 export function datenlageSheetsOpenFromQuery(query: Record<string, unknown>, sheets: readonly DatenlageSheet[]): { source: string | null; step: string | null } {
   const s = firstOf(query[DATENLAGE_SOURCE_PARAM])

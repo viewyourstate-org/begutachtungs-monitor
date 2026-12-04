@@ -369,7 +369,10 @@ Steiermark heute nicht lesen kann, und die Verzeichnisse aller
 Landesgesetzblätter im RIS für die Steiermark (20.11.2026, mit der ersten
 Seite von heute ergänzt) und Vorarlberg (22.11.2026). Jede Zahl unten, die
 eine Entscheidung trägt, ist an den gespeicherten Kopien ein zweites Mal
-gezählt.
+gezählt. Die Kopien beider Erhebungen dieses Tages nennen Privatpersonen;
+sie lagen nur auf dem Rechner des Maintainers, außerhalb des Repositorys,
+und sind am 04.12.2026 gelöscht. Was die Zahlen tragen, steht hier und in
+`petitionen-laender-und-eu.md`.
 
 ### Kurz: die 52 Zellen
 

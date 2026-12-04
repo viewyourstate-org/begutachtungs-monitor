@@ -1,12 +1,8 @@
 /**
  * The table „Anliegen" of `/datenlage` (04.12.2026): what each source
  * publishes for each step of an Anliegen, and what the monitor reads of it,
- * in the grammar of the drafts' matrix (`datenlageSheet.ts`). It replaces
- * the block „Anliegen an das Parlament" (`DATENLAGE_ANLIEGEN`, 15.11.2026 to
- * 04.12.2026), which listed what is covered, the sources and what is not,
- * for the Parliament alone; every line of it stands in a cell or a row's
- * summary now. The European Citizens' Initiative came over from the EU's
- * block.
+ * in the grammar of the drafts' matrix (`datenlageSheet.ts`). The European
+ * Citizens' Initiative is a row here, not on the EU's sheet.
  *
  * BARS „EU", „Bund" and „Länder"; rows named as `/wege` names them.
  * A Land's row is the petition to its Landtag, and its cells come from one
@@ -16,14 +12,9 @@
  * monitor reads no Land's petitions. Wien has no row with marks: Wien's law
  * regulates no petition to the Landtag, and its one regulated petition
  * goes to the Gemeinderat and concerns the administration of the Gemeinde,
- * so it is not taken up (PLE section 3, 04.12.2026). It stood under a bar
- * of its own, „Länder · Petition an den Gemeinderat", every cell „nicht im
- * Monitor", until the marks got their two channels the same day: a row
- * whose every cell says the monitor leaves it out is no row of a table of
- * what sources publish. The bar's note then said why Wien is missing; since
- * later the same day Wien is the bar's last row, a sentence and a gap
- * sentence in place of its marks (`DATENLAGE_ANLIEGEN_WIEN`,
- * `DatenlageSheetAbsentRow`).
+ * so it is not taken up (PLE section 3, 04.12.2026). Wien is the bar's last
+ * row, a sentence and a gap sentence in place of its marks
+ * (`DATENLAGE_ANLIEGEN_WIEN`, `DatenlageSheetAbsentRow`).
  *
  * SEVEN STEPS in three phases. „Eingebracht von" and „Unterstützungen" are
  * the item page's own row titles (`anliegenView.ts`), „Verlauf" its
@@ -36,16 +27,15 @@
  * THE CELLS follow the survey of 03.12.2026 and the maintainer's brief of
  * the same day: no text states a licence or a reuse; a cell „veröffentlicht"
  * read whole carries no gap (a gap of the source is `partial`, a limit of
- * the monitor `monitor: 'part'`). Since 04.12.2026 a source that turns
- * programs away is `closed` („für Programme gesperrt"): a 403, a CAPTCHA,
+ * the monitor `monitor: 'part'`). A source that turns programs away is
+ * `closed` („für Programme gesperrt"): a 403, a CAPTCHA,
  * a robots.txt that excludes programs or fails. So is a cell whose only
  * place does, also where nobody could see what people find there; its
  * text says what is known. A blocked cell is never „nicht erhoben", and
  * `none` stands only where the law or the publisher says it is not
  * published (maintainer, 04.12.2026). What the
  * monitor leaves out by its own rule, a private person, is
- * „veröffentlicht, der Monitor liest es nicht"; both were „nicht im
- * Monitor" (`outOfScope`) until then. Each cell's
+ * „veröffentlicht, der Monitor liest es nicht". Each cell's
  * evidence in the comment above it; abbreviations: PLE
  * `docs/research/petitionen-laender-und-eu.md`, LTR `landtagsregister.md`,
  * VB `volksbegehren.md`, UPV `umsetzungsplan-petitionen-volksbegehren.md`,
@@ -58,16 +48,13 @@
  */
 import type { LandCode } from '../types'
 import { ANLIEGEN_FIRST_LIST_GP } from './anliegen'
-import type { DatenlageCell } from './datenlage'
+import { SHY, type DatenlageCell } from './datenlageCell'
 import { datenlageAnliegenLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetRow, DatenlageSheetStep } from './datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from './eu'
 import { gapDe } from './gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
-
-/** A soft hyphen: where a narrow head may break. */
-const SHY = '\u00AD'
 
 /** The section's anchor, heading, and the paragraph under its table. */
 export const DATENLAGE_ANLIEGEN_DE = {
@@ -77,27 +64,21 @@ export const DATENLAGE_ANLIEGEN_DE = {
   heading: 'Anliegen',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
-  // Länder is not surveyed, stood here until 04.12.2026; the bar „Länder" says it since
-  // (`DATENLAGE_ANLIEGEN_LAND_BARS`).
-  // Salzburg's row was held against the law and the Land's list on 04.12.2026 (PLE section 3);
-  // „für Salzburg und Wien“ until Wien's row left the table the same day. Every Land's cells
-  // „nicht erhoben“ were measured the same day (PLE section 4); „für Salzburg ergänzt“ until then.
+  // Länder is not surveyed, the bar „Länder" says (`DATENLAGE_ANLIEGEN_LAND_BARS`).
+  // Salzburg's row was held against the law and the Land's list on 04.12.2026 (PLE section 3),
+  // and every Land's cells „nicht erhoben“ were measured the same day (PLE section 4).
   note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.',
 } as const
 
 /**
  * The bar „Länder" says what its rows are (04.12.2026): under „EU" and
  * „Bund" a row is an instrument, under „Länder" a Land, standing for the
- * petition to its Landtag; until then only the sentence under the table
- * said so. PLE section 3 found that Wien's law regulates no petition to the
- * Landtag, only the one to the Gemeinderat (Gesetz über Petitionen in Wien
- * § 1 Abs. 1 Z 2; GO Landtag § 17 Abs. 1), which concerns the
- * administration of the Gemeinde (PLE Wien, „Einschätzung"). Wien stood
- * under a second bar, „Petition an den Gemeinderat", until the same day;
- * once its row left, the note said why Wien is missing, for some hours.
- * Since then the note says only what is not surveyed (PLE, introduction:
- * only petitions examined), and Wien has a row of its own again
- * (`DATENLAGE_ANLIEGEN_WIEN`).
+ * petition to its Landtag. PLE section 3 found that Wien's law regulates no
+ * petition to the Landtag, only the one to the Gemeinderat (Gesetz über
+ * Petitionen in Wien § 1 Abs. 1 Z 2; GO Landtag § 17 Abs. 1), which
+ * concerns the administration of the Gemeinde (PLE Wien, „Einschätzung");
+ * Wien has a row without marks (`DATENLAGE_ANLIEGEN_WIEN`). The note says
+ * only what is not surveyed (PLE, introduction: only petitions examined).
  */
 export const DATENLAGE_ANLIEGEN_LAND_BARS = {
   landtag: {
@@ -112,16 +93,14 @@ export const DATENLAGE_ANLIEGEN_LAND_BARS = {
  * (`DatenlageSheetAbsentRow`). A reader scans the Länder's names and finds
  * eight; the sentence in the bar's note was not where they look, and the
  * note mixed two things. A row with marks would measure Wien against a
- * procedure it does not have, which is why that row left the table earlier
- * the same day. The row stands for the petition to the Landtag that Wien
+ * procedure it does not have. The row stands for the petition to the Landtag that Wien
  * does not have; the petition to the Gemeinderat has no row. The first
  * line is a state of the law and no gap, so it takes no lead
  * word. What the monitor leaves out is said under its lead word
  * (`gapDe`, drawn with `GapNote`), as `/wege` says what it does not follow;
  * „Petition an den Gemeinderat" mirrors the bar's „Petition an den
- * Landtag". The bar note's „und betrifft die Verwaltung der Gemeinde,
- * nicht die Gesetzgebung" is gone: what sets Wien apart is the addressee.
- * PLE section 3.
+ * Landtag"; what sets Wien apart is the addressee, not that the petition
+ * concerns the administration of the Gemeinde. PLE section 3.
  */
 export const DATENLAGE_ANLIEGEN_WIEN = {
   text: 'Das Wiener Landesrecht regelt keine Petition an den Landtag.',
@@ -149,9 +128,8 @@ export const DATENLAGE_ANLIEGEN_STEPS: readonly DatenlageSheetStep[] = [
 export const DATENLAGE_ANLIEGEN_PHASES: readonly DatenlageSheetPhase[] = [
   { id: 'anliegen-phase-anliegen', label: 'Das Anliegen', steps: ['liste', 'wer', 'unterstuetzung'] },
   { id: 'anliegen-phase-behandlung', label: 'Die Behandlung', steps: ['verlauf', 'stellungnahmen', 'erledigung'] },
-  // One column. „Nach der Erledigung" until a first reader's test (04.12.2026): over a
-  // single column on a phone it broke into three lines („Nach der / Erle- / digung") against
-  // the card's edge.
+  // One column, so one short word: a longer name broke into three lines over a single column
+  // on a phone, against the card's edge (a first reader's test, 04.12.2026).
   { id: 'anliegen-phase-danach', label: 'Danach', steps: ['folge'] },
 ]
 
@@ -190,7 +168,6 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     // PLE section 4, „Europäische Bürgerinitiative · Stellungnahmen“ (04.12.2026): the register
     // carries none; resolutions of the EP and opinions of the EESC exist (4 and 2 on a named
     // initiative in ten years), and the Cellar joins 4 of the 6 to a document the register names.
-    // „Nicht erhoben“ until then.
     stellungnahmen: { source: 'partial', monitor: 'none', text: 'Entschließungen des Europäischen Parlaments und Stellungnahmen des Wirtschafts- und Sozialausschusses; das Register nennt sie nicht' },
     // ECR `ECI_ANSWER_FIELDS`; EBI:142-152 (Mitteilung, Pressemitteilung, Folgemaßnahmen).
     erledigung: { source: 'published', monitor: 'all', text: 'die Antwort der Kommission mit ihren Dokumenten' },
@@ -199,8 +176,7 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     folge: { source: 'partial', monitor: 'all', text: 'ein Link zu Folgemaßnahmen; einen Rechtsakt verknüpft das Register nicht' },
   },
   // PLE §1 „Zugang für Programme": HTTP 403 for every address, `robots.txt` included. Every
-  // cell the portal holds is `closed` since 04.12.2026, its label „für Programme gesperrt“;
-  // until then „nicht im Monitor“, each text ending „; das Portal weist Programme ab“.
+  // cell the portal holds is `closed` (maintainer, 04.12.2026), its label „für Programme gesperrt“.
   'ep-petition': {
     // PLE §1 „Quelle" (a search by keyword, year, subject, status and country; no download,
     // no CSV or JSON, no interface) and „Zugang für Programme".
@@ -296,10 +272,9 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // PLE Burgenland; LTR:268-280.
     liste: { source: 'published', monitor: 'none', text: 'eine Ansicht „Petitionen“ je Gesetzgebungsperiode, mit Zahl und Betreff' },
     // PLE section 4, Burgenland (04.12.2026): all 55 pages of GP XXII and XXIII read. Since GP
-    // XXII every petition has an address of its own; „hat keine eigene Adresse“ until then held
-    // only for GP XIX to XXI. „von“ is filled on Zahl 1 to 23 and empty from Zahl 24
-    // (09.03.2022) on, with „Enderledigung“ and „Anhang Petition“; `published` until then, read
-    // from one page. Names in „von“ and in the Enderledigung are the Land's, and private.
+    // XXII every petition has an address of its own (GP XIX to XXI: none). „von“ is filled on
+    // Zahl 1 to 23 and empty from Zahl 24 (09.03.2022) on, with „Enderledigung“ and „Anhang
+    // Petition“. Names in „von“ and in the Enderledigung are the Land's, and private.
     wer: { source: 'partial', monitor: 'none', text: 'auf der Seite der Petition, nach dem Tag des Einlangens; seit März 2022 bleibt das Feld leer' },
     // GO Landtag § 34 knows no number; the page has no field.
     unterstuetzung: { source: 'none', text: 'die Geschäftsordnung kennt keine Zahl, die Seite einer Petition kein Feld dafür' },
@@ -312,7 +287,7 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     erledigung: { source: 'published', monitor: 'none', text: 'das Antwortschreiben als Anhang, bis März 2022 auch im Feld „Enderledigung“' },
     // PLE section 4: no page links a later item of the Landtag. Two Enderledigungen (Zahl 4 and
     // 9, 2020) transmit a Landtag item (22-37, 22-190) by number, in text; whether it followed
-    // the petition is not read. „Nicht erhoben“ until 04.12.2026.
+    // the petition is not read.
     folge: { source: 'none', text: 'keine Seite verknüpft eine Petition mit einem späteren Gegenstand des Landtags' },
   },
   ktn: {
@@ -324,8 +299,9 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // and a blocked cell is never „nicht erhoben“). Until the Land answers
     // (`docs/decisions/foundations.md`); the drafts' reader keeps reading the host meanwhile.
     wer: { source: 'closed', text: 'überreicht wird eine Petition von einem Mitglied des Landtages oder der Landesregierung; ob das PDF der Sitzung die Einbringer nennt, ist nicht gelesen' },
-    // K-LTGO § 26 Abs. 2: petitions „werden weder verlesen noch in Druck gelegt“.
-    unterstuetzung: { source: 'closed', text: 'Petitionen werden „weder verlesen noch in Druck gelegt“' },
+    // K-LTGO § 26 Abs. 2: petitions „werden weder verlesen noch in Druck gelegt“: the Land
+    // publishes no support, whatever its robots.txt says (maintainer, 04.12.2026).
+    unterstuetzung: { source: 'none', text: 'Petitionen werden „weder verlesen noch in Druck gelegt“' },
     // The survey of 15.11.2026 saw the assignment to a committee in one session's PDF.
     verlauf: { source: 'closed', text: 'das PDF einer Sitzung nennt die Zuweisung an einen Ausschuss' },
     stellungnahmen: { source: 'closed', text: 'die PDFs der Sitzungen sind nicht gelesen' },
@@ -344,7 +320,7 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // The item's „Historie“: Einbringung, Zuweisung an <Ausschuss>, Behandlung im Ausschuss.
     verlauf: { source: 'published', monitor: 'none', text: 'Einbringung, Zuweisung an einen Ausschuss und Behandlung, je mit Datum' },
     // PLE section 4: every document on the 51 pages, and on the 115 older ones, is the
-    // petitioner's own. „Nicht erhoben“ until 04.12.2026, on two pages.
+    // petitioner's own.
     stellungnahmen: { source: 'none', text: 'die Geschäftsordnung sieht keine vor, und keine der 51 Eingaben trägt eine' },
     // „erledigt durch Brief an den Verein …, kein Antrag an den Landtag“; the letter is not attached.
     erledigung: { source: 'partial', monitor: 'none', text: 'der Verlauf nennt, wie die Behandlung endete, etwa mit einem Brief; den Brief selbst nicht' },
@@ -362,25 +338,24 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     wer: { source: 'published', monitor: 'none', text: 'im Titel der Petition' },
     // PLE section 4, Oberösterreich (04.12.2026): no field on a petition's page, no number in any
     // of 554 titles, and the law sets none (only § 8 Oö. Bürgerinnen- und Bürgerrechtegesetz
-    // names a threshold, for Anträge). „Nicht erhoben“ until then; the text says that no number
-    // is foreseen, since „nicht veröffentlicht“ alone read as if the Land withheld one.
+    // names a threshold, for Anträge). The text says that no number is foreseen, since „nicht
+    // veröffentlicht“ alone reads as if the Land withheld one.
     unterstuetzung: { source: 'none', text: 'eine Zahl sieht das Landesrecht nicht vor, und die Seite einer Petition hat kein Feld dafür' },
     // The page (`InternetLtgBeilagenAnzeige.jsp`, not the drafts' `…2020.jsp`) names no step; the
     // answer's text names the committee's sessions.
     verlauf: { source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt keinen Schritt; die Sitzungen des Ausschusses stehen in der Beantwortung' },
     // § 59 Abs. 1 Z 2 LGO. PLE section 4, all 270 answers of GP XXIX (04.12.2026): 161 pages carry
     // their letter, from May 2023 on; 109 (2022 to early 2023) carry the subject alone. 133 of the
-    // 161 attach a member's statement. `published` until then, read from one answer.
+    // 161 attach a member's statement.
     stellungnahmen: { source: 'partial', monitor: 'none', text: 'die des zuständigen Mitglieds der Landesregierung, als Beilage der Beantwortung; seit Mai 2023, die Beantwortungen davor stehen ohne Schreiben im System' },
     // PLE section 4: each page names the other („Bezüge auf andere Landtagsbeilagen“), and 268 of
-    // 270 answers carry their petition's number plus 5000. „zu welcher Petition sie gehört, ist
-    // nicht geprüft“ until then.
+    // 270 answers carry their petition's number plus 5000.
     // PLE section 4: every published letter names the committee's sessions, the vote and the
-    // outcome; the 109 answers before May 2023 carry no letter. `published` until 04.12.2026.
+    // outcome; the 109 answers before May 2023 carry no letter.
     erledigung: { source: 'partial', monitor: 'none', text: 'als eigene Beantwortung, mit der Petition verknüpft; das Schreiben seit Mai 2023, davor nur der Betreff' },
     // PLE section 4: the Bezüge join only answer and petition. In the text, 3 of 161 letters name a
     // law that takes up the concern (Beilagen 26073/2024, 26253/2026, 26273/2026); 4 name an
-    // earlier motion, rejected. „Nicht erhoben“ until 04.12.2026.
+    // earlier motion, rejected.
     folge: { source: 'partial', monitor: 'none', text: 'dreimal nennt eine Beantwortung ein Gesetz, das dem Anliegen entspricht, als Text; verknüpft ist keines' },
   },
   sbg: {
@@ -390,7 +365,7 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // heads a page „Liste aller Petitionen" (read once on 04.12.2026, from a saved copy: 25
     // petitions since November 2017, each with date, title, the number of electronic
     // supports and a status). The Landtag's register has no type for them (LTR:359-375),
-    // which the row's summary says. `notPublished` until 04.12.2026, on the register alone.
+    // which the row's summary says.
     // The portal and the Landtag's register (LPI) live on service.salzburg.gv.at, whose
     // robots.txt answered 503 three times on 04.12.2026; RFC 9309 reads that as excluding
     // everything. Every cell from them is `closed` since (maintainer, 04.12.2026: what the
@@ -416,20 +391,23 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // PLE Steiermark; DF „Upstream blocks are respected". Whether the platform lists
     // petitions is not proven (LTR:204-211). PLE section 4, Steiermark (04.12.2026): the
     // Landtag describes the platform only for filing and supporting; no duty to publish a list
-    // was found in the law. The platform puts up a CAPTCHA and the Landtag's document system
-    // answers 403: every cell but the course is `closed` (maintainer, 04.12.2026: a blocked
-    // cell is never „nicht erhoben“), `unknown` until then.
+    // was found in the law. The platform puts up a CAPTCHA: its cells (list, filer, support)
+    // are `closed` (maintainer, 04.12.2026: a blocked cell is never „nicht erhoben“). The
+    // Landtag's document system has not answered since 25.11.2026 (the drafts' row gap,
+    // `DATENLAGE_ROW_GAPS`); a temporary outage, no block (maintainer, 04.12.2026). The cells
+    // that rest on it say what the Landtag writes it holds, as the drafts' cells of the same
+    // system do, and the row's gap sentence says that nobody could look.
     liste: { source: 'closed', text: 'die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe; ob sie Petitionen auflistet, sagt der Landtag nicht' },
     wer: { source: 'closed', text: 'die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe' },
     // The Landtag's page: support is possible until the petition is filed.
     unterstuetzung: { source: 'closed', text: 'unterstützt wird bis zur Einbringung, auf Papier oder auf der Plattform; ob sie eine Zahl zeigt, ist nicht gelesen' },
     // The Landtag's page: „Die Beratungen des Petitionsausschusses sind nicht öffentlich.“
     verlauf: { source: 'none', text: 'die Beratungen des Petitionsausschusses sind nicht öffentlich; über den Stand wird nur verständigt, wer die Petition eingebracht hat' },
-    stellungnahmen: { source: 'closed', text: 'die Beratungen des Ausschusses sind nicht öffentlich; seine Berichte stehen im Dokumentensystem des Landtags' },
+    stellungnahmen: { source: 'partial', monitor: 'none', text: 'die Beratungen des Ausschusses sind nicht öffentlich; seine Berichte stehen im Dokumentensystem des Landtags' },
     // GeoLT § 32 Abs. 4 (a written answer; a yearly report to the Landtag); LTR:49, 204. The
-    // report stands in the Landtag's document system, which turns the monitor away.
-    erledigung: { source: 'closed', text: 'der Ausschuss beantwortet eine Petition schriftlich; dem Landtag berichtet er jährlich, im Dokumentensystem des Landtags' },
-    folge: { source: 'closed', text: 'die Berichte des Ausschusses an den Landtag stehen im Dokumentensystem' },
+    // report stands in the Landtag's document system.
+    erledigung: { source: 'partial', monitor: 'none', text: 'der Ausschuss beantwortet eine Petition schriftlich; dem Landtag berichtet er jährlich, im Dokumentensystem des Landtags' },
+    folge: { source: 'partial', monitor: 'none', text: 'die Berichte des Ausschusses an den Landtag stehen im Dokumentensystem' },
   },
   t: {
     // PLE Tirol („Petitionsübersicht" on the Landtagsevidenz); LTR:120-152; DF (a source whose
@@ -462,24 +440,21 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
     // PLE section 4, Vorarlberg (04.12.2026), all 86 pages read: „Person(en)“ holds one name on
     // 50, every page from 2016 to 2024 and none before; held against the Landtag's members, 2 of
     // the 50 are members at the time, 48 are not. The page never says the person's role.
-    // „Nicht erhoben“ until then.
     wer: { source: 'partial', monitor: 'none', text: 'seit 2016 nennt die Seite einer Petition eine Person, fast nie ein Mitglied des Landtags; in welcher Rolle, sagt sie nicht' },
     // No field, no number in 86 titles; GO § 13 speaks only of „Unterzeichner“.
     unterstuetzung: { source: 'none', text: 'die Geschäftsordnung kennt keine Zahl, die Seite einer Petition kein Feld dafür' },
     // PLE Vorarlberg „Einzelseite": title, period, type, „Eingelangt in der Landtagsdirektion"
-    // with a date; no assignment, no treatment, no status. „liest der Monitor noch nicht“, not
-    // `partial`, since a first reader's test (04.12.2026): a grey mark whose meaning then ended
-    // „und der Monitor liest es" read as if the monitor read something here; it reads no Land's
-    // petitions. Mapped as it stood when the marks got two channels the same day.
+    // with a date; no assignment, no treatment, no status. The monitor's answer is „liest es
+    // nicht“: in a first reader's test (04.12.2026) a mark that said „und der Monitor liest es"
+    // read as if the monitor read something here; it reads no Land's petitions.
     // PLE section 4: a second page (2020) also names the „Anhörung des erweiterten Präsidiums“
-    // (GO § 13 Abs. 3); „aber keine Zuweisung, keine Behandlung“ until then. All 86 pages read
-    // (04.12.2026): the hearing on 44 of the 53 pages since 2017 and on 1 before; `published`
-    // until then, read from two pages.
+    // (GO § 13 Abs. 3). All 86 pages read (04.12.2026): the hearing on 44 of the 53 pages since
+    // 2017 and on 1 before.
     verlauf: { source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, seit 2017 meist auch den der Anhörung des erweiterten Präsidiums; keinen Status' },
     // PLE section 4: no page of the 86 carries one; the Landesregierung gives them (the
     // Rechenschaftsbericht 2025: five coordinated). The one letter of the Land on a petition
     // published anywhere, a „Beantwortung“ of 2012, is a scan annexed to an Anfragebeantwortung
-    // of 2018. „Nicht erhoben“ until 04.12.2026.
+    // of 2018.
     stellungnahmen: { source: 'none', text: 'die Landesregierung gibt welche ab; keine der 86 Seiten trägt eine' },
     // GO § 13 Abs. 4: a letter. PLE section 4: no page names an outcome but one of 1980
     // („Angenommen“); no answer among the 99 other documents; the 33 protocols report none.
@@ -490,22 +465,28 @@ const LAENDER: Readonly<Record<AnliegenLand, Cells>> = {
   },
 }
 
+/** A row of the table with marks: an EU or Bund instrument, or a Land. */
+type AnliegenRowKey = keyof typeof EU | keyof typeof BUND | AnliegenLand
+
+/** The Länder's summaries open with the gap sentence Wien's row carries (`DATENLAGE_ANLIEGEN_WIEN`): whose gap it is, the monitor's. */
+const LANDTAG_NOT_FOLLOWED = gapDe('outOfScope', 'Petitionen an den Landtag.')
+
 /** Each row's summary (the survey's §3). The Länder's without the Landtag's adjective: the row names the Land. */
-const SUMMARY: Readonly<Record<string, string>> = {
+const SUMMARY: Readonly<Record<AnliegenRowKey, string>> = {
   eci: `Der Monitor folgt jeder Europäischen Bürgerinitiative von der Registrierung bis zur Antwort der Kommission, mit den Unterstützungen insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}. Quelle ist das Register der Europäischen Bürgerinitiative.`,
   'ep-petition': 'Der Monitor verlinkt das Petitionsportal des Europäischen Parlaments. Es bietet keine Schnittstelle und weist automatische Abfragen ab.',
   petition: 'Der Monitor folgt Petitionen an den Nationalrat auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen sind die Liste der Gegenstände des Parlaments mit dem Verlauf jedes Gegenstands und die Liste der Beteiligungen mit den Zahlen der Unterstützungen und Stellungnahmen.',
   buergerinitiative: 'Der Monitor folgt parlamentarischen Bürgerinitiativen auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
   volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
   'petition-bundesrat': 'Der Monitor folgt Petitionen an den Bundesrat auf eigenen Seiten, solange der Bundesrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
-  bgld: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag führt sie in einer Ansicht je Gesetzgebungsperiode.',
-  ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt. Die Seiten des Landes schließen Programme in ihrer robots.txt aus.',
-  noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags führt sie als „Eingabe an den Landtag“, mit ihrem Verlauf.',
-  ooe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.',
-  sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.',
-  stmk: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe, das Dokumentensystem des Landtags weist Programme ab.',
-  t: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Landtagsevidenz schließt Programme in ihrer robots.txt aus.',
-  vbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie mit dem Tag des Einlangens.',
+  bgld: `${LANDTAG_NOT_FOLLOWED} Der Landtag führt sie in einer Ansicht je Gesetzgebungsperiode.`,
+  ktn: `${LANDTAG_NOT_FOLLOWED} Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt. Die Seiten des Landes schließen Programme in ihrer robots.txt aus.`,
+  noe: `${LANDTAG_NOT_FOLLOWED} Das Register des Landtags führt sie als „Eingabe an den Landtag“, mit ihrem Verlauf.`,
+  ooe: `${LANDTAG_NOT_FOLLOWED} Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.`,
+  sbg: `${LANDTAG_NOT_FOLLOWED} Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.`,
+  stmk: `${LANDTAG_NOT_FOLLOWED} Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe.`,
+  t: `${LANDTAG_NOT_FOLLOWED} Die Landtagsevidenz schließt Programme in ihrer robots.txt aus.`,
+  vbg: `${LANDTAG_NOT_FOLLOWED} Das Landtagsinformationssystem führt sie mit dem Tag des Einlangens.`,
 }
 
 /**
@@ -533,8 +514,19 @@ const ROW_SLUG: Readonly<Record<keyof typeof EU | keyof typeof BUND, string>> = 
   'petition-bundesrat': 'petition-bundesrat',
 }
 
-function row(key: string, name: string, slug: string, cells: Cells): DatenlageSheetRow {
-  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key]!, cells, links: datenlageAnliegenLinks(key) }
+/**
+ * A gap sentence for a row as a whole, under its summary in an opened row,
+ * as the drafts' row of the same source has one (`DATENLAGE_ROW_GAPS`): the
+ * Steiermark's document system, which holds the committee's reports, has
+ * not answered since 25.11.2026.
+ */
+export const DATENLAGE_ANLIEGEN_ROW_GAPS: Partial<Record<AnliegenRowKey, string>> = {
+  stmk: gapDe('unavailable', 'das Dokumentensystem des Landtags, seit 25.11.2026. Was es zu Petitionen führt, ist deshalb nicht gelesen.'),
+}
+
+function row(key: AnliegenRowKey, name: string, slug: string, cells: Cells): DatenlageSheetRow {
+  const gap = DATENLAGE_ANLIEGEN_ROW_GAPS[key]
+  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key], ...(gap ? { gap } : {}), cells, links: datenlageAnliegenLinks(key) }
 }
 
 const landRow = (land: AnliegenLand) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land])

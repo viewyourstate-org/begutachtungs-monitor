@@ -9,30 +9,28 @@
  * the words stand beside it, in the hidden text of a cell or the label of
  * a legend, so the SVG is `aria-hidden`.
  *
- * ITS OWN COMPONENT, NOT A TONE OF `StackSwatch`. The eight marks before
- * were tones of the charts' swatch (`STACK_TONE`), each a CSS box. A mark of
- * two channels needs a frame broken in two ways (brackets, dots) around a
+ * ITS OWN COMPONENT, NOT A TONE OF `StackSwatch`. A mark of two channels
+ * needs a frame broken in two ways (brackets, dots) around a
  * fill set in by a gap, and CSS borders draw neither: a dotted border is
  * square and uneven at 12 px, and brackets are no border style. An inline
- * SVG draws both exactly, and the swatch and every chart that uses it stay
- * as they were.
+ * SVG draws both exactly, and the swatch and the charts keep theirs.
  *
  * GEOMETRY of the maintainer's mock (`svg_mark_f` of round 6, variant F2),
- * at the sizes the swatches had: 24 × 12 in a legend, an opened row and an
+ * at the swatches' sizes: 24 × 12 in a legend, an opened row and an
  * opened step, and in a cell; 20 × 12 in a cell of a sheet under 20rem
- * (`StackSwatch` `cell`), with the mock's narrow strokes. Inside a solid
+ * (`size="cell"`), with the mock's narrow strokes, so ten columns on a
+ * 320 px phone keep about 8 px between two marks. Inside a solid
  * frame the fill is flush; inside brackets or dots it is set in by 1.3, so
  * the frame stays visible around a dark fill. The brackets close both ends
  * and leave the middle of the top and the bottom open; the dots are round
  * caps on zero-length dashes, spread evenly over the frame's length.
  *
  * INK: the fill's dark is `--color-ink` (the swatch's „veröffentlicht"),
- * its grey `#8a8981` (`STACK_TONE.mid`, the swatch's „teilweise
- * veröffentlicht"), the frame `--color-ink`, the dot `--color-ink-secondary`.
- * No hue. The hatch's pattern takes its id from `useId`, so no two marks on
+ * its grey `--color-fill-mid` (the grey of the charts' `STACK_TONE.mid`),
+ * the frame `--color-ink`, the dot `--color-ink-secondary`. No hue. The hatch's pattern takes its id from `useId`, so no two marks on
  * the page share one.
  */
-import type { DatenlageMark } from '#shared/utils/datenlage'
+import type { DatenlageMark } from '#shared/utils/datenlageCell'
 
 const props = withDefaults(defineProps<{
   mark: DatenlageMark
@@ -59,7 +57,7 @@ const PARTS: Record<Exclude<DatenlageMark, 'unknown'>, { fill: Fill; frame: Fram
 /** The flat fills' classes; the hatch is a pattern of its own. */
 const FILL_CLASS: Record<Exclude<Fill, null>, string> = {
   dark: 'fill-ink',
-  grey: 'fill-[#8a8981]',
+  grey: 'fill-fill-mid',
   hatch: '',
 }
 
@@ -73,7 +71,7 @@ interface Geometry {
    * (the maintainer, 04.12.2026): what is left of a bracket is mostly
    * corner, and with the frame's radius it read as rounder than the solid
    * mark beside it. An arm is as much longer as the corner is smaller, so a
-   * bracket reaches as far along the top as before.
+   * bracket reaches as far along the top as with the frame's radius.
    */
   sw: number
   rad: number

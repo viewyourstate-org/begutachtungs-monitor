@@ -1,6 +1,6 @@
 /**
  * Nuxt's own scroll behaviour (4.5, `nuxt/dist/pages/runtime/router.options`)
- * with two rules added.
+ * with two rules added and one changed.
  *
  * One in front: a change of the query alone, on the same page, is a change
  * of state and not a navigation, and never scrolls. Why (02.10.2026): the
@@ -10,6 +10,10 @@
  * Nuxt reads „same path, hash gone" as a link to the top of the page — the
  * reader landed at the page header. Keeping the hash is no way out either:
  * then every switch scrolls to that anchor, which may be another section.
+ *
+ * One changed: a hash lands where the first load lands it (`hashAnchor`),
+ * on the stand-in an anchor in a sticky head names (`data-anchor-target`),
+ * not on the stuck head. Nuxt looks up the hash's own element.
  *
  * One at the end: Back and Forward restore their position only once the page
  * can hold it again, and hold it while the page settles (22.10.2026,
@@ -22,6 +26,7 @@
 import type { RouterConfig } from 'nuxt/schema'
 import { START_LOCATION, type RouteLocationNormalized } from 'vue-router'
 import { isChangingPage } from '#app/components/utils'
+import { hashAnchor } from '~/utils/hashAnchor'
 import { RESTORE_MS, markScrollRestore } from '~/utils/scrollRestore'
 
 /**
@@ -88,19 +93,19 @@ const samePath = (a: RouteLocationNormalized, b: RouteLocationNormalized) =>
 const queryChanged = (a: RouteLocationNormalized, b: RouteLocationNormalized) =>
   JSON.stringify(a.query) !== JSON.stringify(b.query)
 
-function hashScrollMarginTop(selector: string): number {
-  try {
-    const el = document.querySelector(selector)
-    if (el) {
-      return (
-        (Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0) +
-        (Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)
-      )
-    }
-  } catch {
-    // An id that is no valid selector: no margin to add.
-  }
-  return 0
+/**
+ * Where a hash lands: its element or the stand-in it names
+ * (`data-anchor-target`, as `hash-anchor.client.ts` follows on the first
+ * load), with that element's scroll margin. Resolved when the position is
+ * computed, after the new page has rendered.
+ */
+function hashPosition(hash: string, behavior: ScrollBehavior) {
+  const el = hashAnchor(hash, (id) => document.getElementById(id))
+  const top = el
+    ? (Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0) +
+    (Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)
+    : 0
+  return { el: el ?? hash, top, behavior }
 }
 
 export default <RouterConfig>{
@@ -113,7 +118,7 @@ export default <RouterConfig>{
       // The rule added in front; below it is Nuxt's, up to the restore at the end.
       if (!to.hash && queryChanged(to, from)) return false
       if (from.hash && !to.hash) return savedPosition ?? { left: 0, top: 0 }
-      if (to.hash) return { el: to.hash, top: hashScrollMarginTop(to.hash), behavior: hashBehavior }
+      if (to.hash) return hashPosition(to.hash, hashBehavior)
       return false
     }
 
@@ -127,13 +132,7 @@ export default <RouterConfig>{
 
     const position = () => {
       if (savedPosition) return savedPosition
-      if (to.hash) {
-        return {
-          el: to.hash,
-          top: hashScrollMarginTop(to.hash),
-          behavior: isChangingPage(to, from) ? hashBehavior : ('instant' as const),
-        }
-      }
+      if (to.hash) return hashPosition(to.hash, isChangingPage(to, from) ? hashBehavior : 'instant')
       return { left: 0, top: 0 }
     }
     if (from === START_LOCATION) return position()

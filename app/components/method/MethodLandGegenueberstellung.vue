@@ -66,5 +66,5 @@
 </template>
 
 <script setup lang="ts">
-import { datenlageStepHref } from '#shared/utils/datenlageLinks'
+import { datenlageStepHref } from '#shared/utils/datenlageAddress'
 </script>

@@ -7,9 +7,11 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATEN_TITLE_DE } from '../shared/utils/daten'
-import { DATENLAGE_SOURCES, DATENLAGE_STEPS, DATENLAGE_STEP_KEYS, DATENLAGE_STEP_PARAM, datenlageOpenFromQuery } from '../shared/utils/datenlage'
-import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepHref, datenlageStepLinks } from '../shared/utils/datenlageLinks'
+import { DATEN_PAGES, DATEN_TITLE_DE } from '../shared/utils/daten'
+import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS, DATENLAGE_STEPS } from '../shared/utils/datenlage'
+import { DATENLAGE_PATH, DATENLAGE_STEP_PARAM, datenlageSourceHref, datenlageStepHref } from '../shared/utils/datenlageAddress'
+import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks } from '../shared/utils/datenlageLinks'
+import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '../shared/utils/datenlageSheet'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH } from '../shared/utils/rechtslage'
@@ -82,6 +84,16 @@ describe('the links of an opened step', () => {
 })
 
 describe('a link to one step from elsewhere (04.12.2026)', () => {
+  it('opens a source\'s row and lands on it, at the path „Daten" lists', () => {
+    expect(DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.datenlage)!.path).toBe(DATENLAGE_PATH)
+    expect(datenlageSourceHref('t')).toBe('/datenlage?quelle=tirol#tirol')
+    expect(datenlageSourceHref('bund')).toBe('/datenlage?quelle=bund#bund')
+    for (const source of DATENLAGE_SOURCES) {
+      expect(datenlageSourceHref(source.key)).toBe(`/datenlage?quelle=${source.id}#${source.id}`)
+      expect(datenlageSheetsOpenFromQuery({ quelle: source.id }, DATENLAGE_SHEETS)).toEqual({ source: source.id, step: null })
+    }
+  })
+
   it('opens the step and lands on it, for the three steps linked so', () => {
     expect(datenlageStepHref('eu')).toBe('/datenlage?schritt=eu-bezug#eu-bezug')
     expect(datenlageStepHref('tgu')).toBe('/datenlage?schritt=textgegenueberstellung#textgegenueberstellung')
@@ -92,7 +104,7 @@ describe('a link to one step from elsewhere (04.12.2026)', () => {
       const [query, hash] = rest!.split('#')
       expect(path).toBe('/datenlage')
       expect(hash).toBe(id)
-      expect(datenlageOpenFromQuery({ [DATENLAGE_STEP_PARAM]: new URLSearchParams(query).get(DATENLAGE_STEP_PARAM) })).toEqual({ source: null, step: id })
+      expect(datenlageSheetsOpenFromQuery({ [DATENLAGE_STEP_PARAM]: new URLSearchParams(query).get(DATENLAGE_STEP_PARAM) }, DATENLAGE_SHEETS)).toEqual({ source: null, step: id })
       expect(label).toBe({ eu: 'EU-Bezug', tgu: 'Textgegenüberstellung', kundmachung: 'Kundmachung' }[step])
     }
   })
@@ -102,9 +114,9 @@ describe('a link to one step from elsewhere (04.12.2026)', () => {
     expect(component('method/MethodLandGegenueberstellung.vue')).toContain(`<NuxtLink :to="datenlageStepHref('tgu')" class="link-inline">Datenlage</NuxtLink>`)
   })
 
-  it('is where /ueber leads „für die Zuordnungen": the opened step „Kundmachung", written by hand on the legal page', () => {
+  it('is where /ueber leads „für die Zuordnungen": the drafts\' table, whose cells carry every join figure, written by hand on the legal page', () => {
     const ueber = page('ueber.vue')
-    expect(ueber).toContain(`für die Zuordnungen unter\n        <NuxtLink to="${datenlageStepHref('kundmachung')}" class="link-inline">Datenlage</NuxtLink>.`)
+    expect(ueber).toContain(`für die Zuordnungen unter\n        <NuxtLink to="/datenlage#${DATENLAGE_DRAFT_SHEET.id}" class="link-inline">Datenlage</NuxtLink>.`)
     expect(ueber).not.toContain('to="/datenlage#erschlossen"')
   })
 })

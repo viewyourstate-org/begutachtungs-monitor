@@ -2,12 +2,9 @@
  * The table „Gesetzgebung der EU" of `/datenlage` (04.12.2026): what the
  * Commission's portal and EUR-Lex publish for each step of the EU's
  * lawmaking, and what the monitor reads of it, in the grammar of the
- * drafts' matrix (`datenlageSheet.ts`). It replaces the block of the same
- * name (`DATENLAGE_EU`, 16.11.2026 to 04.12.2026), which listed what is
- * covered, the sources and what is not; every line of it stands in a cell,
- * the row's summary or the section's intro now. The European Citizens'
- * Initiative went to the table „Anliegen" (`datenlageAnliegen.ts`): it is
- * an Anliegen, not a step of a legal act.
+ * drafts' matrix (`datenlageSheet.ts`). The European Citizens' Initiative
+ * stands in the table „Anliegen" (`datenlageAnliegen.ts`): it is an
+ * Anliegen, not a step of a legal act.
  *
  * ONE ROW, „Kommission und EUR-Lex", named by the two publishers it reads,
  * as the Bund's row of the drafts is „Parlament und RIS". Three rows (a
@@ -26,7 +23,7 @@
  * German copy lives here, beside the keys. Pure module (auto-imported;
  * vitest imports it relatively).
  */
-import type { DatenlageCell } from './datenlage'
+import { SHY, type DatenlageCell } from './datenlageCell'
 import { datenlageEuLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetStep } from './datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE, EU_UMSETZUNG_YEARS } from './eu'
@@ -34,13 +31,10 @@ import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } 
 import { formatNumberDe } from './format'
 import { EU_BAR_LABEL_DE } from './levels'
 
-/** A soft hyphen: where a narrow head may break. */
-const SHY = '\u00AD'
-
 /** The section's anchor, its old one, its heading. */
 export const DATENLAGE_EU_DE = {
   id: 'eu-gesetzgebung',
-  // The EU's block „Nach Quelle" stood at `#eu` until 03.12.2026.
+  // An old anchor of the EU's block; a link to it lands here.
   formerId: 'eu',
   heading: 'Gesetzgebung der EU',
   caption: 'Was die Kommission und EUR-Lex zu jedem Schritt der Gesetzgebung der EU veröffentlichen und was der Monitor davon liest',
@@ -72,12 +66,12 @@ const n = formatNumberDe
 
 export const DATENLAGE_EU_CELLS: Readonly<Record<DatenlageEuStep, DatenlageCell>> = {
   // eu-zyklus.md, „Auf einen Blick" 2 and „Was nicht gezeigt werden kann" 1 (0 of 15);
-  // `haveYourSay.ts` `PORTAL_FIRST_YEAR`. The old block: „Im Portal war in der Stichprobe
-  // keine zu finden". That the monitor lists only the open windows is the summary's.
+  // `haveYourSay.ts` `PORTAL_FIRST_YEAR`. That the monitor lists only the open windows is the
+  // summary's.
   vorhaben: { source: 'partial', monitor: 'all', text: 'zu Vorschlägen von vor 2017 fand die Stichprobe im Portal keines' },
   // `portalFeedback.ts`; `euPortal.ts` (`EU_FEEDBACK_MAX_PAGES` × `EU_FEEDBACK_PAGE_SIZE`,
   // `EU_FEEDBACK_AUTO_PAGES` unasked). The text of a feedback: `portalFeedback.ts`, linked,
-  // never read (the old block's line „Der Text einer Rückmeldung").
+  // never read.
   rueckmeldungen: {
     source: 'published', monitor: 'part',
     text: `die neuesten ${n(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist, zunächst ${n(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} und weitere auf Anforderung; den Text einer Rückmeldung nicht, er verlinkt sie im Portal`,
@@ -87,15 +81,14 @@ export const DATENLAGE_EU_CELLS: Readonly<Record<DatenlageEuStep, DatenlageCell>
   // docs/decisions/eu.md, „Only steps on the allowlist are shown"; eu-zyklus.md,
   // „Was nicht gezeigt werden kann" 6 and 7.
   verfahren: { source: 'published', monitor: 'part', text: 'nur Schritte einer festen Liste; die übrigen zählt die Seite' },
-  // umsetzungsplan-eu-zyklus.md, „Not in this plan"; the old block: „Eine amtliche
-  // Textgegenüberstellung gibt es nicht; von EUR-Lex liest der Monitor Angaben zum Verfahren".
+  // umsetzungsplan-eu-zyklus.md, „Not in this plan".
   texte: { source: 'published', monitor: 'none', text: 'Vorschlag und Rechtsakt stehen in EUR-Lex; eine amtliche Textgegenüberstellung gibt es nicht' },
   // docs/decisions/eu.md (the rail's station „Amtsblatt"); `cellarDossier.ts`.
   amtsblatt: { source: 'published', monitor: 'all' },
   // api-exploration.md §2d, „Several dates, unlabelled"; docs/decisions/eu.md (D3).
   umsetzungsfrist: { source: 'partial', monitor: 'all', text: 'bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist' },
   // `cellarUmsetzung.ts`, „A notified measure is the member state's claim"; docs/decisions/eu.md.
-  // „teilweise veröffentlicht“ as the old block listed it under „Nicht erfasst" (brief, 03.12.2026).
+  // „teilweise veröffentlicht“ (brief, 03.12.2026).
   gemeldet: { source: 'partial', monitor: 'all', text: 'die Maßnahmen sind Angaben des Mitgliedstaats; dass sie vollständig sind, bestätigt die Kommission in diesen Daten nicht' },
 }
 
@@ -105,7 +98,7 @@ export const DATENLAGE_EU_SUMMARY = `Der Monitor liest aus dem Portal „Ihre Me
 export const DATENLAGE_EU_FIGURES: readonly DatenlageSheetFigure[] = [
   {
     // docs/research/eu-zyklus.md, the portal sample: 36 asked from 2017 on, 29 proven; 15 before, none.
-    // Two counts of two samples since 04.12.2026; one sentence mixed them until then.
+    // Two samples, two counts: one sentence would mix them.
     step: 'vorhaben',
     rows: ['eu'],
     joint: null,
@@ -123,7 +116,7 @@ export const DATENLAGE_EU_FIGURES: readonly DatenlageSheetFigure[] = [
     date: '14.11.2026',
   },
   {
-    // api-exploration §2d, „Several dates, unlabelled"; word for word as in the old block.
+    // api-exploration §2d, „Several dates, unlabelled".
     step: 'umsetzungsfrist',
     rows: ['eu'],
     joint: null,

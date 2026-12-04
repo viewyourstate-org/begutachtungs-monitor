@@ -144,6 +144,18 @@
      the button's white gave way under the pointer and the text behind it
      showed through its label. Keep the share equal to the one above. */
   --color-hover-on-surface: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+  /* The selected ground (04.12.2026, the head of an opened step of
+     `/datenlage`): one step stronger than the hover ground, so a hovered
+     head still shows on it, and laid on the surface like the ground above,
+     since the head is sticky and no row may show through. Ground only for
+     cells without a mark: the mid grey below falls to 2.78:1 on it. */
+  --color-selected-on-surface: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));
+  /* The mid grey of a filled mark (the charts' „teilweise" segment,
+     `STACK_TONE.mid`, the grey fill of a `/datenlage` mark): the lightest
+     fill that keeps 3:1 against its ground and the grey frame (WCAG 1.4.11),
+     3.28:1 on page and 3.61:1 on surface, computed. Never under a tint: on
+     the hover ground it falls to 2.97:1. */
+  --color-fill-mid: #88877f;
   /* The hover edge — what a bordered form control's border (or ring)
      darkens to under the pointer: buttons, selects, text inputs. Two steps
      past baseline, 3.3:1 on surface and 3.0:1 on page, so the change is

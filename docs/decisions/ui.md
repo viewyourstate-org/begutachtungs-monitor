@@ -302,7 +302,7 @@ the reasoning in full stands in that component's header comment.
   figure is text). The ministries' small columns (`MeterColumns`) touch too,
   with the week under the middle and an open last class: seven columns are
   what a row on a phone holds.
-- **A grid of states is a matrix of the charts' swatches** (maintainer,
+- **A grid of states is a matrix of marks** (maintainer,
   03.12.2026; `DatenlageMatrix`, the overview of `/datenlage`). Where every
   source has one state per step, the page shows them as a table of marks,
   and the words one click away. Sources are the rows, under their levels'
@@ -316,7 +316,11 @@ the reasoning in full stands in that component's header comment.
   opens in place to its sentence and its ten steps, each with its mark and
   words (`?quelle=`). A step opens from its column head to the sources
   grouped by state, each state under its mark, in a panel under the head,
-  its column on a ground band (`?schritt=`). One of the two at a time, both
+  its head on the selected ground (`?schritt=`). The ground stops at the
+  head, and a row's hover tints its name alone (04.12.2026): a ground under
+  the marks cost the grey of a partial mark its 3:1 against its ground
+  (WCAG 1.4.11), 2.78:1 on the column's band and 2.50:1 with a row's hover
+  over it, against 3.28:1 on the page's ground. One of the two at a time, both
   in the address, so they work without JavaScript and can be sent. The
   whole line is the target of a row's one link, name and marks, since the
   line answers to the pointer as a whole. A step goes by one name, its
@@ -372,7 +376,7 @@ the reasoning in full stands in that component's header comment.
   legend has a line for the fill and a line for the frame, the frame's
   samples drawn around the dark fill. The marks keep the swatches' sizes
   (24 × 12, 20 × 12 in a cell under 20rem) and inks (`--color-ink`, the
-  grey `#8a8981`), drawn as an inline SVG, since CSS borders draw neither
+  grey `#88877f`, `--color-fill-mid`), drawn as an inline SVG, since CSS borders draw neither
   brackets nor even dots at 12 px; `StackSwatch` and the charts keep
   theirs. Rejected, one line each: eight marks for eight states, the rule
   until 04.12.2026 (readers could not tell whose gap a mark showed, and
@@ -391,7 +395,7 @@ the reasoning in full stands in that component's header comment.
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
   closed, its toggle beside the one of „Was die Schritte heißen", and one of
   the two open at a time, its text under both (maintainer, 04.12.2026; two
-  `<details>` stacked until then), in three groups (the fill, the frame, what the overview does not
+  `<details>` stacked until then, an exception to the help rule, below), in three groups (the fill, the frame, what the overview does not
   say), each entry beside its mark: as a section of its own further down,
   a reader met the marks first and their words two sections later. Open, it
   is help text and stands behind the help rule. A counted figure stands at
@@ -607,6 +611,11 @@ the reasoning in full stands in that component's header comment.
   group's header button define nothing. Definitions live in
   `app/utils/terms.ts`, method texts as components in
   `app/components/method/` — copy out of logic, one place per language.
+  One exception: the two folds under a sheet's legend on `/datenlage` are
+  scripted buttons side by side, one open at a time, because two
+  `<details>` cannot put both toggles above one text (the matrix entry,
+  above). Their price: without JavaScript they do not open, and the
+  browser's find-in-page does not open a closed one.
 - **A method text is the credit line in full sentences, and it is scanned,
   not read** (18.11.2026, `MethodGegenueberstellung` and the others). A
   `<dl>` whose terms are the answers themselves („Der Text ist vom

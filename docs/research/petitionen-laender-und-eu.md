@@ -367,7 +367,7 @@ oder ob das Portal sie nicht führt, ist **nicht belegt**. Ebenso wenig, ob
 die Liste jede Eingabe an den Landtag enthält.
 
 **Zugang für Programme.** Die `robots.txt` des Portals antwortete am
-04.12.2026 mit HTTP 503 und wurde kein zweites Mal abgefragt; ob das Land
+04.12.2026 dreimal mit HTTP 503, zuletzt um 13:49 Uhr; ob das Land
 Programme ausschließt, ist daher **nicht belegt**.
 
 **Weiterverwendung.** Das Portal nennt keine eigenen Bedingungen (gelesen
@@ -390,7 +390,9 @@ Weiterverwendung gibt es damit nicht.
    Quelle in den Monitor.
 
 **Empfehlung:** 1 jetzt, 2 erst nach Oberösterreich, das mehr Fälle hat
-und die Weiterverwendung ausdrücklich erlaubt.
+und die Weiterverwendung ausdrücklich erlaubt, sofern seine
+Nutzungsbedingungen das Informationssystem des Landtags einschließen
+(offene Frage 4).
 
 ### Petitionen an die Gemeinde
 

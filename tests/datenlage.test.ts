@@ -1,42 +1,48 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DATENLAGE_MATRIX_DE,
   DATENLAGE_BEDARF_DE,
   DATENLAGE_BEDARF_ID,
-  DATENLAGE_FIGURES,
+  DATENLAGE_LEVEL_GROUPS,
+  DATENLAGE_MATRIX_DE,
+  DATENLAGE_NAMES_DE,
   DATENLAGE_OVERVIEW_FORMER_IDS,
   DATENLAGE_PHASES,
-  DATENLAGE_KEY_GROUPS,
-  DATENLAGE_LEGEND_DE,
-  DATENLAGE_MARK_ORDER,
   DATENLAGE_SOURCES,
   DATENLAGE_STEP_KEYS,
   DATENLAGE_STEPS,
-  DATENLAGE_LEVEL_GROUPS,
-  DATENLAGE_NAMES_DE,
-  DATENLAGE_SOURCE_PARAM,
-  DATENLAGE_STEP_PARAM,
+  datenlageRowName,
+} from '../shared/utils/datenlage'
+import { DATENLAGE_SOURCE_PARAM, DATENLAGE_STEP_PARAM } from '../shared/utils/datenlageAddress'
+import {
+  DATENLAGE_KEY_GROUPS,
+  DATENLAGE_LEGEND_DE,
+  DATENLAGE_MARK_ORDER,
+  datenlageCell,
+  datenlageCellDerived,
+  datenlageCellLabel,
+  datenlageCellMark,
+  datenlageCellMonitor,
+  datenlageCellRest,
+  type DatenlageCell,
+  type DatenlageMark,
+} from '../shared/utils/datenlageCell'
+import {
+  DATENLAGE_FIGURES,
   datenlageBedarf,
   datenlageBedarfAt,
   datenlageBedarfIntro,
-  datenlageByMark,
-  datenlageCell,
-  datenlageCellLabel,
-  datenlageCellDerived, datenlageCellMark,
-  datenlageCellMonitor,
-  datenlageCellRest,
   datenlageFigureSourceName,
-  datenlageFiguresAt,
-  datenlageOpenFromQuery,
-  datenlageRowName,
-  datenlageStepLabel,
-  parseDatenlageSource,
-  parseDatenlageStep,
-  type DatenlageCell,
-  type DatenlageMark,
-} from '../shared/utils/datenlage'
+} from '../shared/utils/datenlageFigures'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_FIGURES } from '../shared/utils/datenlageEu'
-import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
+import {
+  DATENLAGE_DRAFT_SHEET,
+  DATENLAGE_SHEETS,
+  datenlageSheetByMark,
+  datenlageSheetFiguresAt,
+  datenlageSheetJointFiguresAt,
+  datenlageSheetRows,
+  datenlageSheetsOpenFromQuery,
+} from '../shared/utils/datenlageSheet'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
 import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
@@ -61,7 +67,6 @@ describe('datenlage', () => {
       expect(step.label).toBe(DATENLAGE_NAMES_DE.steps[step.key])
       // The head is the name, with at most soft hyphens where it may break.
       expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
-      expect(datenlageStepLabel(step.key)).toBe(step.label)
     }
     expect(DATENLAGE_STEPS.filter((s) => s.head !== s.label).map((s) => s.head.split('\u00AD'))).toEqual([
       ['Verord', 'nungen'], ['Text', 'gegen', 'über', 'stellung'], ['Stellung', 'nahmen'], ['Kund', 'machung'],
@@ -176,15 +181,6 @@ describe('datenlage', () => {
     for (const mark of DATENLAGE_MARK_ORDER) expect(datenlageCellLabel(datenlageCell(mark))).toBeTruthy()
   })
 
-  it('groups a step by mark without losing or doubling a source', () => {
-    for (const step of DATENLAGE_STEP_KEYS) {
-      const groups = datenlageByMark(step)
-      const keys = groups.flatMap((g) => g.entries.map((e) => e.source.key))
-      expect(keys.sort()).toEqual(DATENLAGE_SOURCES.map((s) => s.key).sort())
-      expect(groups.every((g) => g.entries.length > 0)).toBe(true)
-    }
-  })
-
   it('keeps every figure with its population and date, at a step that exists', () => {
     for (const f of DATENLAGE_FIGURES) {
       expect(DATENLAGE_STEP_KEYS).toContain(f.step)
@@ -262,15 +258,6 @@ describe('the matrix of the overview (03.12.2026)', () => {
     })
   })
 
-  it('counts the first table\'s marks as decided (04.12.2026)', () => {
-    const n: Partial<Record<DatenlageMark, number>> = {}
-    for (const source of DATENLAGE_SOURCES) for (const step of DATENLAGE_STEP_KEYS) {
-      const mark = datenlageCellMark(source.cells[step])
-      n[mark] = (n[mark] ?? 0) + 1
-    }
-    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, partialNone: 8 })
-  })
-
   it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
     // The archive prints „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed
@@ -313,7 +300,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(bund.name).toBe('Bund')
     for (const source of DATENLAGE_SOURCES.filter((s) => s.key !== 'bund')) expect(datenlageRowName(source)).toBe(source.name)
     // In an opened step's list the entry names the source.
-    expect(datenlageByMark('frist').flatMap((g) => g.entries.map((e) => e.source.name))).toContain('Bund')
+    expect(datenlageSheetByMark(DATENLAGE_DRAFT_SHEET, 'frist').flatMap((g) => g.entries.map((e) => e.row.name))).toContain('Bund')
   })
 
   it('explains the fill, the frame and the dot in the legend\'s fold, under its three headings (04.12.2026)', () => {
@@ -323,7 +310,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
         ['veröffentlicht', 'Die Quelle veröffentlicht es.'],
         ['teilweise veröffentlicht', 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.'],
         ['nicht veröffentlicht', 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.'],
-        ['für Programme gesperrt', 'Die Quelle veröffentlicht es für Menschen und schließt Programme aus. Der Monitor kann es dann nicht lesen.'],
+        ['für Programme gesperrt', 'Die Quelle schließt Programme aus. Was sie Menschen zeigt, steht dabei, soweit es bekannt ist. Der Monitor kann es dann nicht lesen.'],
         ['nicht veröffentlicht, vom Monitor selbst zugeordnet', 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.'],
       ],
       [
@@ -368,47 +355,43 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(of('noe').statements.text).not.toMatch(/Gegenstand/)
   })
 
-  it('groups an opened step over every source', () => {
-    for (const step of DATENLAGE_STEP_KEYS) {
-      const keys = datenlageByMark(step, DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).flatMap((g) => g.entries.map((e) => e.source.key))
-      expect(keys.sort()).toEqual(DATENLAGE_SOURCES.map((s) => s.key).sort())
-    }
-  })
+  const open = (query: Record<string, unknown>) => datenlageSheetsOpenFromQuery(query, [DATENLAGE_DRAFT_SHEET])
 
   it('reads an open step from ?schritt=, opening nothing for an unknown value', () => {
     expect(DATENLAGE_STEP_PARAM).toBe('schritt')
-    expect(parseDatenlageStep('kundmachung')).toBe('kundmachung')
-    expect(parseDatenlageStep(['frist', 'kundmachung'])).toBe('frist')
-    expect(parseDatenlageStep('quatsch')).toBeNull()
-    expect(parseDatenlageStep('tgu')).toBeNull() // a key, not an anchor
-    expect(parseDatenlageStep('tirol')).toBeNull()
-    expect(parseDatenlageStep(undefined)).toBeNull()
-    expect(parseDatenlageStep(null)).toBeNull()
+    const step = (value: unknown) => open({ [DATENLAGE_STEP_PARAM]: value }).step
+    expect(step('kundmachung')).toBe('kundmachung')
+    expect(step(['frist', 'kundmachung'])).toBe('frist')
+    expect(step('quatsch')).toBeNull()
+    expect(step('tgu')).toBeNull() // a key, not an anchor
+    expect(step('tirol')).toBeNull()
+    expect(step(undefined)).toBeNull()
+    expect(step(null)).toBeNull()
   })
 
   it('reads an open source from ?quelle=, by its anchor, opening nothing for an unknown value', () => {
     expect(DATENLAGE_SOURCE_PARAM).toBe('quelle')
-    expect(parseDatenlageSource('tirol')).toBe('tirol')
-    expect(parseDatenlageSource('bund')).toBe('bund')
-    expect(parseDatenlageSource(['vorarlberg', 'tirol'])).toBe('vorarlberg')
-    expect(parseDatenlageSource('t')).toBeNull() // a key, not an anchor
-    expect(parseDatenlageSource('eu')).toBeNull()
-    expect(parseDatenlageSource('frist')).toBeNull()
-    expect(parseDatenlageSource(undefined)).toBeNull()
+    const source = (value: unknown) => open({ [DATENLAGE_SOURCE_PARAM]: value }).source
+    expect(source('tirol')).toBe('tirol')
+    expect(source('bund')).toBe('bund')
+    expect(source(['vorarlberg', 'tirol'])).toBe('vorarlberg')
+    expect(source('t')).toBeNull() // a key, not an anchor
+    expect(source('eu')).toBeNull()
+    expect(source('frist')).toBeNull()
+    expect(source(undefined)).toBeNull()
   })
 
   it('opens one thing at a time: the source wins over the step, an unknown source leaves the step, ?ansicht= is ignored', () => {
-    expect(datenlageOpenFromQuery({ quelle: 'tirol', schritt: 'frist' })).toEqual({ source: 'tirol', step: null })
-    expect(datenlageOpenFromQuery({ quelle: 'quatsch', schritt: 'frist' })).toEqual({ source: null, step: 'frist' })
-    expect(datenlageOpenFromQuery({ schritt: 'weg' })).toEqual({ source: null, step: 'weg' })
-    expect(datenlageOpenFromQuery({ ansicht: 'schritt' })).toEqual({ source: null, step: null })
-    expect(datenlageOpenFromQuery({})).toEqual({ source: null, step: null })
+    expect(open({ quelle: 'tirol', schritt: 'frist' })).toEqual({ source: 'tirol', step: null })
+    expect(open({ quelle: 'quatsch', schritt: 'frist' })).toEqual({ source: null, step: 'frist' })
+    expect(open({ schritt: 'weg' })).toEqual({ source: null, step: 'weg' })
+    expect(open({ ansicht: 'schritt' })).toEqual({ source: null, step: null })
+    expect(open({})).toEqual({ source: null, step: null })
   })
 })
 
 describe('what the text comparison would need', () => {
   it('takes every count from the measurement record, so the two pages never differ', async () => {
-    const { datenlageBedarf } = await import('../shared/utils/datenlage')
     const { GENAUIGKEIT } = await import('../shared/utils/genauigkeit')
     const record = structuredClone(GENAUIGKEIT)
     record.lesefassung.funnel.causes = { ...record.lesefassung.funnel.causes, verweigert: 1234, 'anhang-ungeteilt': 77, 'anhang-schweigt': 66 }
@@ -417,8 +400,7 @@ describe('what the text comparison would need', () => {
     for (const figure of ['1.234', '77', '66', '44', '33']) expect(text).toContain(figure)
   })
 
-  it('names a need and what happens today, each a closed sentence, for Bund and Länder', async () => {
-    const { datenlageBedarf } = await import('../shared/utils/datenlage')
+  it('names a need and what happens today, each a closed sentence, for Bund and Länder', () => {
     const groups = datenlageBedarf()
     expect(groups.map((g) => g.from)).toEqual(['Vom Bund', 'Von den Ländern'])
     for (const need of groups.flatMap((g) => g.needs)) {
@@ -431,15 +413,21 @@ describe('what the text comparison would need', () => {
 
 describe('every figure where its mark is (03.12.2026)', () => {
   it('reaches each figure at its source and step, and loses none', () => {
-    const keys = [...DATENLAGE_SOURCES.map((s) => s.key), 'laender'] as const
-    const reached = keys.flatMap((source) => DATENLAGE_STEP_KEYS.flatMap((step) => datenlageFiguresAt(source, step)))
+    const sheet = DATENLAGE_DRAFT_SHEET
+    const rows = datenlageSheetRows(sheet).map((r) => r.key)
+    const joint = DATENLAGE_STEP_KEYS.flatMap((step) => datenlageSheetJointFiguresAt(sheet, step))
+    const reached = [...rows.flatMap((row) => DATENLAGE_STEP_KEYS.flatMap((step) => datenlageSheetFiguresAt(sheet, row, step))), ...joint]
+    const words = (f: { text: string; population: string; date: string }) => `${f.text} — ${f.population}, ${f.date}`
     // Eighteen in the matrix (seventeen at a source's cell, one on the Länder's line), each once:
     // eight until the counts of „Was der Monitor selbst erschließt" (eight) and of „Was wieder
     // verschwindet" (two) came to their cells (04.12.2026).
     expect(reached).toHaveLength(18)
-    expect(new Set(reached)).toEqual(new Set(DATENLAGE_FIGURES))
-    for (const f of DATENLAGE_FIGURES) expect(datenlageFiguresAt(f.source, f.step), `${f.source}/${f.step}`).toContain(f)
-    expect(reached.filter((f) => f.source === 'laender').map((f) => f.step)).toEqual(['eu'])
+    expect(reached.map(words).sort()).toEqual(DATENLAGE_FIGURES.map(words).sort())
+    for (const f of DATENLAGE_FIGURES) {
+      const at = f.source === 'laender' ? datenlageSheetJointFiguresAt(sheet, f.step) : datenlageSheetFiguresAt(sheet, f.source, f.step)
+      expect(at.map(words), `${f.source}/${f.step}`).toContain(words(f))
+    }
+    expect(joint.map((f) => f.step)).toEqual(['eu'])
     // The ninth, the EU's, at its cell of the EU's table beside the one it had; two counts
     // of its two samples since 04.12.2026, in this order.
     expect(DATENLAGE_EU_FIGURES.map((f) => f.step)).toEqual(['vorhaben', 'vorhaben', 'umsetzungsfrist'])
@@ -454,7 +442,7 @@ describe('every figure where its mark is (03.12.2026)', () => {
   })
 
   it('shows the Bund\'s four figures at steps in its opened row, one per step', () => {
-    const bund = DATENLAGE_STEP_KEYS.filter((step) => datenlageFiguresAt('bund', step).length > 0)
+    const bund = DATENLAGE_STEP_KEYS.filter((step) => datenlageSheetFiguresAt(DATENLAGE_DRAFT_SHEET, 'bund', step).length > 0)
     expect(bund).toEqual(['tgu', 'eu', 'statements', 'kundmachung'])
   })
 })

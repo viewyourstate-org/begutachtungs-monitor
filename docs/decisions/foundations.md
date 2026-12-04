@@ -111,8 +111,8 @@ holds, and the other areas: `docs/decisions.md`.
   pages. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
-- **A `robots.txt` that excludes everything is a question to the publisher,
-  not a block** (15.11.2026). Tirol's Landtagsevidenz (`lte.tirol.gv.at`)
+- **A `robots.txt` that excludes everything is a question to the publisher;
+  a reader already running keeps reading** (15.11.2026). Tirol's Landtagsevidenz (`lte.tirol.gv.at`)
   answers `User-agent: *` / `Disallow: /`; the monitor keeps reading it at
   its usual pace and asks the Landtag. The file is a convention, not a
   licence term. Where it carries legal weight is the reservation against
@@ -123,7 +123,10 @@ holds, and the other areas: `docs/decisions.md`.
   arguably no robot, the prewarm and the scheduled list reads are. A
   publisher that says no, or a block, ends the reading, and the page then
   says „nicht abrufbar" with the reason. A new source whose `robots.txt`
-  excludes programs is asked before it ships.
+  excludes programs is asked before it ships. Until the publisher says yes,
+  such a source the monitor does not read yet counts as „für Programme
+  gesperrt" (maintainer, 04.12.2026; the petition sources of Kärnten,
+  Salzburg and Tirol on `/datenlage`).
 
 ## Language models
 

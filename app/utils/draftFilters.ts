@@ -34,9 +34,11 @@ import {
   BIS_PARAM,
   VON_PARAM,
 } from '#shared/utils/periodCalendar'
-import { LAND_NAME, LAND_SLUG } from '#shared/utils/laender'
+import { LAND_NAME } from '#shared/utils/laender'
 import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
-import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlage'
+import { DATENLAGE_SOURCES } from '#shared/utils/datenlage'
+import { datenlageSourceHref } from '#shared/utils/datenlageAddress'
+import { datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlageCell'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
@@ -1751,7 +1753,7 @@ export function landCoverageNote(lands: readonly LandCode[], undatedKtn?: number
   const parts: CoverageNotePart[] = [{ text: where === 'list' ? 'Nicht vollständig in der Liste: ' : 'Nicht vollständig in dieser Liste: ' }]
   incomplete.forEach((land, i) => {
     if (i > 0) parts.push({ text: i === incomplete.length - 1 ? ' und ' : ', ' })
-    parts.push({ text: LAND_NAME[land], href: `/datenlage?${DATENLAGE_SOURCE_PARAM}=${LAND_SLUG[land]}#${LAND_SLUG[land]}` })
+    parts.push({ text: LAND_NAME[land], href: datenlageSourceHref(land) })
     if (where === 'list' && land === 'ktn' && undatedKtn) {
       parts.push({ text: ` (${formatNumberDe(undatedKtn)} ${undatedKtn === 1 ? 'Entwurf ohne Datum steht' : 'Entwürfe ohne Datum stehen'} in keinem Zeitraum)` })
     }

@@ -135,10 +135,12 @@ const record = datenlageCount(answers, { date, gps })
 // --- the working list ----------------------------------------------------------
 
 if (todo) {
-  const { DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMonitor, datenlageCellRest, datenlageLinkFigures } = await import('../../shared/utils/datenlage')
+  const { DATENLAGE_SOURCES, DATENLAGE_STEPS } = await import('../../shared/utils/datenlage')
+  const { datenlageCellLabel, datenlageCellMonitor, datenlageCellRest } = await import('../../shared/utils/datenlageCell')
+  const { datenlageLinkFigures } = await import('../../shared/utils/datenlageFigures')
   // Each cell answers for the source and for the monitor apart since 04.12.2026, so a cell
   // can stand in both lists (Burgenland's Textgegenüberstellung).
-  const cells = (gap: (cell: import('../../shared/utils/datenlage').DatenlageCell) => boolean) =>
+  const cells = (gap: (cell: import('../../shared/utils/datenlageCell').DatenlageCell) => boolean) =>
     DATENLAGE_SOURCES.flatMap((source) =>
       DATENLAGE_STEPS.flatMap((step) => {
         const cell = source.cells[step.key]

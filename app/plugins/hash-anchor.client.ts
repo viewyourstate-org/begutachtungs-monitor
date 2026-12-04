@@ -40,21 +40,17 @@
  * it (`data-anchor-target`, 04.12.2026): once the head sticks, the anchor's
  * place is where it sticks, and scrolling to it lands short or long. An
  * opened step of `/datenlage` names its panel, which stands under the head
- * and does not stick.
+ * and does not stick. The router resolves a hash by the same rule
+ * (`hashAnchor`).
  */
+import { hashAnchor } from '~/utils/hashAnchor'
+
 const SETTLE_MS = 10_000
 const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
 const DEEP_LINK = '[data-deep-link]'
 
 function anchor(): HTMLElement | null {
-  if (!location.hash) return document.querySelector<HTMLElement>(DEEP_LINK)
-  try {
-    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)))
-    const target = el?.dataset.anchorTarget
-    return (target && document.getElementById(target)) || el
-  } catch {
-    return null
-  }
+  return location.hash ? hashAnchor(location.hash, (id) => document.getElementById(id)) : document.querySelector<HTMLElement>(DEEP_LINK)
 }
 
 function holdAnchor() {

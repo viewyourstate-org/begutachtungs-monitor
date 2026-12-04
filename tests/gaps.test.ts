@@ -20,7 +20,7 @@ describe('gap sentences — four lead words, by whose gap it is', () => {
   // The `/datenlage` page is the key the lead words point to: a cell whose
   // source publishes nothing carries the same word.
   it('shares its source word with /datenlage', async () => {
-    const { datenlageCellLabel } = await import('../shared/utils/datenlage')
+    const { datenlageCellLabel } = await import('../shared/utils/datenlageCell')
     expect(datenlageCellLabel({ source: 'none' })).toBe(GAP_LEAD_DE.notPublished.toLowerCase())
   })
 })

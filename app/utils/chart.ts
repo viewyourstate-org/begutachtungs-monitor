@@ -14,36 +14,6 @@
  * outline of „nicht gezeigt" and of the gap of the sources, where nobody
  * can tell. The difference lies in shape as much as in shade.
  *
- * `hatch` (03.12.2026, the marks of `/datenlage`) is the one textured
- * class among flat ones: diagonal ink stripes on the ground, for a value
- * the monitor inferred where the source does not name it — the common
- * chart sign for an estimated value. It differs from the fills by texture,
- * not shade, so it needs no fourth grey; the gaps are transparent, so the
- * stripes stand on whatever ground the swatch sits on, and it has no
- * border. Stripes of 2.12 px at 45°, 2.12 px apart, so the pattern
- * repeats every 6 px along a row of pixels (4.24 × √2) and keeps an even
- * rhythm at standard density; at 2 px it repeated every 5.66 px and the
- * stripes came out unevenly spaced.
- *
- * `struck` (04.12.2026, the state „nicht im Monitor" of `/datenlage`) is
- * the `hollow` outline with ONE diagonal stroke, 2 px across, from the
- * lower left corner to the upper right (against the hatch's slant), in the
- * outline's ink: something the monitor leaves out by design, struck
- * through. One stroke on an empty ground, so it reads apart from `hatch`
- * (many strokes, a filled look) and from the plain outlines, at the
- * legend's 24 × 12 and the narrowed cell's 20 × 12.
- *
- * `hollowHalf` (04.12.2026, the state „liest der Monitor teilweise" of
- * `/datenlage`) is the `hollow` outline with its LEFT HALF filled in the
- * outline's ink, and no grey: grey is the source's alone, and the
- * monitor's three states are one family, the outline half filled (reads a
- * part), empty (reads nothing yet), struck (leaves a thing out). It drew
- * as `mid` until a first reader's test the same day (the grey cell stood
- * for the source's part and the monitor's alike), then as the outline
- * filled with the grey of `mid` (`hollowMid`) until a second reader's test
- * the same night still named that and the plain grey the hardest pair to
- * tell apart: the same grey, told apart by a thin border.
- *
  * The fills keep 3:1 against the page and the grey frame (WCAG 1.4.11):
  * ink 16.99 (15.68 on the frame), `ink-secondary` 8.18 (7.55), `#88877f`
  * 3.28 (3.02; 3.61 on white), computed; the outlines are 2 px of
@@ -54,14 +24,13 @@
 import { FULL_FRIST_DAYS } from '~/utils/deadlines'
 import type { TermKey } from '~/utils/terms'
 
-export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'dotted' | 'dashed'
+export type StackTone = 'ink' | 'dark' | 'mid' | 'hollow' | 'dotted' | 'dashed'
 
 /** The tones as classes, for a segment, a column and a legend's swatch alike. */
 export const STACK_TONE: Record<StackTone, string> = {
   ink: 'bg-ink',
   dark: 'bg-ink-secondary',
   mid: 'bg-[#88877f]',
-  hatch: 'bg-[repeating-linear-gradient(45deg,var(--color-ink)_0_2.12px,transparent_2.12px_4.24px)]',
   hollow: 'border-2 border-ink-secondary',
   dotted: 'border-2 border-dotted border-ink-secondary',
   dashed: 'border-2 border-dashed border-ink-secondary',
