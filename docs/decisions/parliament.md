@@ -126,7 +126,14 @@ areas: `docs/decisions.md`.
   document that fails for good (4xx, too large, refused) is named per
   item instead of holding the whole match open: the draft's page says
   „Nicht lesbar: der Gesetzestext dieses Entwurfs …" (`motionUnreadableDe`),
-  a motion's law is no row of „ohne Begutachtung". The match holds every
+  a motion's law is no row of „ohne Begutachtung". A report number RIS
+  keys a law by, which list 101 holds as no `BUA`, is read on its own
+  record (05.12.2026): a `BUA` is a motion newer than the list and keeps
+  the match open, any other kind is no motion and no gap. The Budgetausschuss's
+  reports on the Bundesrechnungsabschluss (`AUB`, 208 and 610 d.B. XXVIII)
+  had held every match of the period open since the deploy of 04.12.2026,
+  and with it the three laws a committee's motion alone carried
+  (14, 175 and 554 d.B.) out of „ohne Begutachtung". The match holds every
   draft against a motion, as the script does: a motion whose best draft
   became a Vorlage is the route of none (`routeMatch.ts`). **Its calibration is re-measured every week**
   (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`):

@@ -29,6 +29,9 @@ const state = {
   /** Document keys that answer like a 404 behind `fetchDocument`, and those that time out. */
   gone: new Set<string>(),
   slow: new Set<string>(),
+  /** The kind each record names, by `<ityp><inr>`; records that cannot be read. */
+  doktyp: {} as Record<string, string>,
+  unreadableRecords: new Set<string>(),
 }
 
 vi.mock('../server/utils/parliament/drafts', () => ({
@@ -39,9 +42,12 @@ vi.mock('../server/utils/parliament/drafts', () => ({
   }),
   getAntraegeForGp: vi.fn(async () => state.antraege),
   getItemsForGp: vi.fn(async () => state.items),
-  getGegenstand: vi.fn(async (_gp: string, ityp: string, inr: number) => ({
-    content: { stages: [], documents: [{ title: 'Gesetzestext', documents: [{ type: 'HTML', link: `/${ityp}${inr}.html` }] }] },
-  })),
+  getGegenstand: vi.fn(async (_gp: string, ityp: string, inr: number) => {
+    if (state.unreadableRecords.has(`${ityp}${inr}`)) throw new Error('502')
+    return {
+      content: { doktyp: state.doktyp[`${ityp}${inr}`] ?? null, stages: [], documents: [{ title: 'Gesetzestext', documents: [{ type: 'HTML', link: `/${ityp}${inr}.html` }] }] },
+    }
+  }),
 }))
 vi.mock('../server/utils/ris/bgblService', () => ({
   getBgblTeil1Year: vi.fn(async (year: number) => (year === 2026 ? state.records : [])),
@@ -69,6 +75,8 @@ beforeEach(() => {
   state.failDrafts = false
   state.gone = new Set()
   state.slow = new Set()
+  state.doktyp = {}
+  state.unreadableRecords = new Set()
   state.antraege = []
   state.records = [law('BGBl. I Nr. 108/2026', '2026-11-20', { ausschussberichte: [684] })]
 })
@@ -93,6 +101,24 @@ describe('the motion routes of a period', () => {
     const r = await getRoutePaths('XXVIII')
     expect(r.checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
     expect(r.paths[129]?.motion.citation).toBe('684 d.B.')
+  })
+
+  it('is whole where a report the list holds no motion for is no motion (the Bundesrechnungsabschluss)', async () => {
+    state.records.push(law('BGBl. I Nr. 83/2026', '2026-09-30', { ausschussberichte: [610] }))
+    state.doktyp = { I610: 'AUB' }
+    const r = await getRoutePaths('XXVIII')
+    expect(r.checkedThrough).toBeNull()
+    expect(r.paths[129]?.motion.citation).toBe('684 d.B.')
+  })
+
+  it('is not whole where such a report is a committee’s motion newer than the list, or its record cannot be read', async () => {
+    state.records.push(law('BGBl. I Nr. 112/2026', '2026-12-01', { ausschussberichte: [720] }))
+    state.doktyp = { I720: 'BUA' }
+    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
+    state.doktyp = {}
+    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
+    state.unreadableRecords = new Set(['I720'])
+    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
   })
 
   it('answers from the table with its day where the live match fails', async () => {

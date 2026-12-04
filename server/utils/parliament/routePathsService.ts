@@ -162,6 +162,7 @@ const buildLiveRoutes = defineCachedFunction(
     const antragRows = new Map(antraege.map((r) => [r.inr, r]))
     const buaRows = new Map(periodItems.filter((r) => r.doktyp === 'BUA').map((r) => [r.inr, r]))
     const wanted: Omit<RouteMotion, 'shingles'>[] = []
+    const unlistedReports: number[] = []
     for (const r of records) {
       if (!isLawOfPeriod(r, gp) || r.regierungsvorlagen.length) continue
       const bgblNumber = bgblLong(r.nummer)
@@ -170,9 +171,27 @@ const buildLiveRoutes = defineCachedFunction(
       for (const inr of route === 'initiativantrag' ? r.initiativantraege : r.ausschussberichte) {
         const row = rows.get(inr)
         if (row) wanted.push({ route, inr, citation: row.citation, title: row.title, einlangen: row.date, bgblNumber })
+        else if (route === 'ausschussantrag') unlistedReports.push(inr)
         else complete = false
       }
     }
+
+    /* A report the list holds no `BUA` for is a committee's motion newer
+     * than the list, or no motion at all: the Budgetausschuss's report on
+     * the Bundesrechnungsabschluss (`AUB`, BGBl. I Nr. 55/2025 and 83/2026)
+     * carries a law RIS keys by that report alone. Its own record says
+     * which (05.12.2026). Until then the two held every match of GP XXVIII
+     * open, and every page said „Gerade nicht abrufbar: der Abgleich …".
+     * Only a motion, a record without a kind, or one that cannot be read
+     * keeps the match from being whole. */
+    await mapWithConcurrency(unlistedReports, CONCURRENCY, async (inr) => {
+      try {
+        const doktyp = (await getGegenstand(gp, 'I', inr)).content?.doktyp?.trim()
+        if (!doktyp || doktyp === 'BUA') complete = false
+      } catch {
+        complete = false
+      }
+    })
 
     /* Every draft of the period, as in the script: one with a Vorlage
      * competes for a motion and is the route of none (`routeMatch.ts`). A
