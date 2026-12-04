@@ -400,14 +400,36 @@ export function fristRangeDe(start: string | null | undefined, deadline: string)
 
 /**
  * The Frist, running or closed, as the fact under „Die Begutachtung": its
- * range; the bar of its length stands under the frame
- * (`DraftFristChart`, 29.11.2026). One row for both detail pages. Structurally a `Fact` (`FactList`), kept free of the component here.
+ * range, where no bar can be drawn. Where one can, `fristCheckFact` takes
+ * its place and the bar's row carries the range beside the length
+ * (04.12.2026). One row for both detail pages. Structurally a `Fact`
+ * (`FactList`), kept free of the component here.
  */
 export function fristFact(
   start: string | null | undefined,
   deadline: string,
 ): { key: 'frist'; title: string; text: string } {
   return { key: 'frist', title: 'Begutachtungsfrist', text: fristRangeDe(start, deadline) }
+}
+
+/**
+ * „Wie lang war die Frist?" as the Frist's row, the check `/zahlen` counts
+ * (`CountedCheck`): the question names the row, and the page fills the
+ * slot `value-frist-dauer` with `DraftFristChart`, which states the length
+ * and the range over the bar. It replaces the range's own row
+ * (`fristFact`), which stands only where this one is null: without a
+ * length of at least a day there is no bar to draw. In the frame since
+ * 04.12.2026 (maintainer); a subsection under it from 29.11.2026, the only
+ * check outside its frame.
+ */
+export function fristCheckFact(
+  start: string | null | undefined,
+  deadline: string | null | undefined,
+  running: boolean,
+): { key: 'frist-dauer'; title: string } | null {
+  const days = spanInDays(start, deadline)
+  if (days === null || days < 1) return null
+  return { key: 'frist-dauer', title: FRIST_CHECK_DE.question[running ? 'running' : 'closed'] }
 }
 
 /**

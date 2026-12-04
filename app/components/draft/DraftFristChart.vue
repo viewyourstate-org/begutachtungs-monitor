@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { spanInDays, weeksOfDaysDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
-import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristSpanDe, type FristKind } from '~/utils/deadlines'
+import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristRangeDe, fristSpanDe, type FristKind } from '~/utils/deadlines'
 
 /**
  * „Wie lang war die Frist?" on a draft's page („ist" while it runs): one bar, the same for every
@@ -17,17 +17,24 @@ import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristPeriodFor, fristSpanDe, type Fris
  * neither. Over the track, `/zahlen`'s grammar (`docs/decisions/ui.md`):
  * the Regelfall the solid ink tick at six weeks, the period's median
  * (`FRIST_PRACTICE`, the period the Frist began in) the dashed rule, cut
- * out of the bar by a ring of the ground (`--ground`), so it stays visible
- * where it crosses an ink bar (ink on ink 1:1; ink on the ground's gap
- * 17.0:1, the gap against the ink bar 17.0:1, against the grey bar 3.2:1). Under it the week numbers, and under those the two labels,
- * so nothing meets on a phone. The labels name the line, not its value:
+ * out of the bar by a ring of the ground (`--ground`, the frame's grey), so
+ * it stays visible where it crosses an ink bar (ink on ink 1:1; ink on the frame's gap
+ * 15.7:1, the gap against the ink bar 15.7:1, against the grey bar 3.0:1).
+ * Under it the week numbers, and under those the two labels, so nothing
+ * meets on a phone. The labels name the line, not its value:
  * the week axis carries that (maintainer, 3.12.2026), and only a screen
- * reader, which sees no axis, hears the median's weeks. Above it only the
- * length.
+ * reader, which sees no axis, hears the median's weeks. Above it the
+ * length and the Frist's dates, „3 Wochen · 19.11.–10.12.2026" (04.12.2026,
+ * maintainer): the range is the fact the length is counted from, and as a
+ * row of its own over this one („Begutachtungsfrist") the frame said it
+ * twice.
  *
- * A check `/zahlen` counts (`CountedCheck`): the question as the
- * subsection's heading, the bar as the fact, then the closed „Maßstab"
- * fold with § 9 Abs. 3 and the way to `/zahlen#frist`. No open frame.
+ * A check `/zahlen` counts (`CountedCheck`), as the row's content: the
+ * question is the row's name (`fristCheckFact`, which the page puts into
+ * the `FactList` under the Frist's range), the bar the fact, then the
+ * closed „Maßstab" fold with § 9 Abs. 3 and the way to `/zahlen#frist`.
+ * In the frame since 04.12.2026 (maintainer), like the two checks under
+ * „Die Regierungsvorlage"; a subsection under the frame from 29.11.2026.
  *
  * Every figure is text; the bar, the tick and the rule are hidden from
  * screen readers.
@@ -36,8 +43,6 @@ const props = withDefaults(defineProps<{
   /** The day the Frist began, as the page counts it (`draftFristStart`, or the RIS record's Beginn). */
   start: string | null | undefined
   deadline: string | null | undefined
-  /** Whether the Frist still runs: the question's tense. */
-  running: boolean
   /** Whose practice the median is: Ministerialentwürfe or Verordnungen. */
   kind?: FristKind
 }>(), { kind: 'entwurf' })
@@ -51,28 +56,27 @@ const days = computed(() => {
   return n !== null && n >= 1 ? n : null
 })
 const length = computed(() => fristSpanDe(props.start, props.deadline))
+const range = computed(() => (props.deadline ? fristRangeDe(props.start, props.deadline) : null))
 const pct = (n: number) => `${(100 * Math.min(n, TRACK_DAYS)) / TRACK_DAYS}%`
 const median = computed(() => fristPeriodFor(props.start, props.kind)?.practice.median ?? null)
 </script>
 
 <template>
-  <PageSubsection v-if="days" :heading="FRIST_CHECK_DE.question[running ? 'running' : 'closed']">
-    <CountedCheck :yardstick="BEDINGUNGEN_MASSSTAB.frist" :to="FRIST_CHECK_DE.to" :link-text="FRIST_CHECK_DE.linkText">
-      <p class="text-sm text-ink tabular-nums">
-        {{ length }}
-      </p>
-      <div class="relative mt-1.5">
-        <MeterBar :part="Math.min(days, TRACK_DAYS)" :whole="TRACK_DAYS" :tone="days >= FULL_FRIST_DAYS ? 'ink' : 'mid'" />
-        <span class="absolute -top-1 h-4 w-0.5 -translate-x-1/2 bg-ink ring-2 ring-(--ground)" :style="{ left: pct(FULL_FRIST_DAYS) }" aria-hidden="true" />
-        <span v-if="median" class="absolute -top-1.5 h-5 border-l border-dashed border-ink ring-2 ring-(--ground)" :style="{ left: pct(median) }" aria-hidden="true" />
-      </div>
-      <div class="relative mt-1.5 h-4 text-xs text-ink-muted tabular-nums" aria-hidden="true">
-        <span v-for="w in WEEKS" :key="w" class="absolute" :class="w === 0 ? '' : '-translate-x-1/2'" :style="{ left: pct(w * 7) }">{{ w }}</span>
-      </div>
-      <div class="relative mt-1 h-4 text-xs text-ink">
-        <span v-if="median" class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(median) }">Median<span class="sr-only">&nbsp;{{ weeksOfDaysDe(median) }}</span></span>
-        <span class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(FULL_FRIST_DAYS) }">Regelfall</span>
-      </div>
-    </CountedCheck>
-  </PageSubsection>
+  <CountedCheck v-if="days" :yardstick="BEDINGUNGEN_MASSSTAB.frist" :to="FRIST_CHECK_DE.to" :link-text="FRIST_CHECK_DE.linkText">
+    <p class="text-sm text-ink tabular-nums">
+      {{ length }}<template v-if="range"> ·&nbsp;{{ range }}</template>
+    </p>
+    <div class="relative mt-1.5">
+      <MeterBar :part="Math.min(days, TRACK_DAYS)" :whole="TRACK_DAYS" :tone="days >= FULL_FRIST_DAYS ? 'ink' : 'mid'" />
+      <span class="absolute -top-1 h-4 w-0.5 -translate-x-1/2 bg-ink ring-2 ring-(--ground)" :style="{ left: pct(FULL_FRIST_DAYS) }" aria-hidden="true" />
+      <span v-if="median" class="absolute -top-1.5 h-5 border-l border-dashed border-ink ring-2 ring-(--ground)" :style="{ left: pct(median) }" aria-hidden="true" />
+    </div>
+    <div class="relative mt-1.5 h-4 text-xs text-ink-muted tabular-nums" aria-hidden="true">
+      <span v-for="w in WEEKS" :key="w" class="absolute" :class="w === 0 ? '' : '-translate-x-1/2'" :style="{ left: pct(w * 7) }">{{ w }}</span>
+    </div>
+    <div class="relative mt-1 h-4 text-xs text-ink">
+      <span v-if="median" class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(median) }">Median<span class="sr-only">&nbsp;{{ weeksOfDaysDe(median) }}</span></span>
+      <span class="absolute -translate-x-1/2 whitespace-nowrap" :style="{ left: pct(FULL_FRIST_DAYS) }">Regelfall</span>
+    </div>
+  </CountedCheck>
 </template>

@@ -134,8 +134,10 @@ the reasoning in full stands in that component's header comment.
   in the same place every time, a CLOSED „Maßstab" fold holding the
   yardstick (quotation and source, or our own sentence) and the link to
   the section (`YardstickFrame` `compact`). No link line outside the fold,
-  no badge, no icon, no hue. `/zahlen` keeps its open frames. Today two, under „Die
-  Regierungsvorlage": „Kam die Regierungsvorlage vor dem Ende der Frist?"
+  no badge, no icon, no hue. `/zahlen` keeps its open frames. Today three,
+  each a row of its station's frame: „Wie lang war die Frist?" under „Die
+  Begutachtung" (since 04.12.2026; a subsection under the frame from
+  29.11.2026), and two under „Die Regierungsvorlage": „Kam die Regierungsvorlage vor dem Ende der Frist?"
   (where the Vorlage and both dates are known; „Nach / Vor / Bis
   Fristende im Parlament") and „Sagt die Regierungsvorlage, was sie
   übernommen hat?" (`docs/decisions/comparison.md`). Question, yardstick
@@ -271,8 +273,10 @@ the reasoning in full stands in that component's header comment.
   grammar: the fullest class in ink, the ones in between in two greys, the
   class where nothing took place or nothing is said hollow, the gap of the
   sources dashed and set apart by a hairline (space alone did not set it
-  apart). Fills and outlines keep 3:1 against the page (WCAG 1.4.11;
-  ink, `ink-secondary` and `#8a8981`, the lightest grey that does),
+  apart). Fills and outlines keep 3:1 against the page and the grey frame
+  (WCAG 1.4.11; ink, `ink-secondary` and `#88877f`, the lightest grey that
+  does on the frame, where a draft's Frist bar stands; `#8a8981` until
+  04.12.2026, 2.94:1 there),
   computed, and a 2 px gap of the page separates the segments, so a segment
   borders the page, never a neighbouring grey. Rejected: four greys of one
   ramp and a hatch (the greys too close to tell apart), and the rail's

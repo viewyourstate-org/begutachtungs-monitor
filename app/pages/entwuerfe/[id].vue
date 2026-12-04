@@ -8,7 +8,7 @@ import { RIS_ID_RE, RIS_KIND_HINT } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
-import { fristFact, fristStateDe } from '~/utils/deadlines'
+import { fristCheckFact, fristFact, fristStateDe } from '~/utils/deadlines'
 import { allRoutesLink, regulationStations, regulationStatusDe } from '~/utils/spine'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { todayIso } from '#shared/utils/format'
@@ -139,13 +139,14 @@ const stationList = computed(() =>
 /* Where the draft comes from, as Entwurf facts (`utils/origin.ts`). */
 const spineStations = computed(() => withOrigin(stationList.value, originTokens(euRecht.value)))
 
-/* The Frist as a fact, as on the draft page: length and dates, drawn
-   against the Regelfall under them (01.10.2026) — running or closed since
-   13.10.2026, as there. */
+/* The Frist as a fact, as on the draft page: „Wie lang war die Frist?"
+   with the range and its bar against the Regelfall (in the frame since
+   04.12.2026), the range alone where no bar can be drawn — running or
+   closed since 13.10.2026, as there. */
 const fristFacts = computed<Fact[]>(() => {
   const d = data.value
   if (!d || !d.deadline) return []
-  return [fristFact(d.startedAt, d.deadline)]
+  return [fristCheckFact(d.startedAt, d.deadline, d.active) ?? fristFact(d.startedAt, d.deadline)]
 })
 
 /* Same contract as on the draft page: only a section this page renders.
@@ -493,10 +494,14 @@ const doorHref = computed(() => {
           <div class="mt-4 space-y-8">
             <!-- In both states, as on the draft page: the action card counts
                down, the bar measures the window against the Regelfall. -->
-            <FactList v-if="fristFacts.length" :facts="fristFacts" />
-            <!-- „Wie lang war die Frist?": the bar against the Regelfall and
-               the period's median (`DraftFristChart`), as on the draft page. -->
-            <DraftFristChart v-if="fristFacts.length" :start="data.startedAt" :deadline="data.deadline" :running="data.active" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
+            <!-- „Wie lang war die Frist?" is the frame's row: the range and the bar
+               against the Regelfall and the period's median
+               (`DraftFristChart`), as on the draft page. -->
+            <FactList v-if="fristFacts.length" :facts="fristFacts">
+              <template #value-frist-dauer>
+                <DraftFristChart :start="data.startedAt" :deadline="data.deadline" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
+              </template>
+            </FactList>
             <PageSubsection heading="Stellungnahmen">
               <!-- Why there is no list opens in place (14.11.2026; on
                  /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In

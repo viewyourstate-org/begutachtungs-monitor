@@ -5,6 +5,7 @@ import {
   fristPlainDe,
   fristClassOf,
   fristDivergence,
+  fristCheckFact,
   fristFact,
   fristPeriodFor,
   fristRangeDe,
@@ -227,8 +228,20 @@ describe('fristStateDe', () => {
 })
 
 describe('fristFact', () => {
-  it('is the „Begutachtungsfrist" row under the key the bar\'s slot is named by', () => {
+  it('is the „Begutachtungsfrist" row, where no bar can be drawn', () => {
     expect(fristFact('2026-06-03', '2026-06-17')).toEqual({ key: 'frist', title: 'Begutachtungsfrist', text: '03.06.–17.06.2026' })
     expect(fristFact(null, '2026-06-17')).toEqual({ key: 'frist', title: 'Begutachtungsfrist', text: 'bis 17.06.2026' })
+  })
+})
+
+describe('fristCheckFact', () => {
+  it('names the bar\'s row by /zahlen\'s question, in the tense of the Frist', () => {
+    expect(fristCheckFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Frist?' })
+    expect(fristCheckFact('2026-06-03', '2026-06-17', true)).toEqual({ key: 'frist-dauer', title: 'Wie lang ist die Frist?' })
+  })
+  it('is null without a length of a day, so the range\'s own row stands', () => {
+    expect(fristCheckFact(null, '2026-06-17', false)).toBeNull()
+    expect(fristCheckFact('2026-06-17', '2026-06-17', false)).toBeNull()
+    expect(fristCheckFact('2026-06-03', null, false)).toBeNull()
   })
 })

@@ -2,7 +2,7 @@
 import type { AmendedLawsResponse, DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
 import type { Fact } from '~/components/ui/FactList.vue'
-import { fristFact } from '~/utils/deadlines'
+import { fristCheckFact, fristFact } from '~/utils/deadlines'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { STATEMENT_QUOTE_BEGUTACHTUNG, STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from '~/utils/statementQuote'
 import {
@@ -321,7 +321,9 @@ const begutachtungFacts = computed<Fact[]>(() => {
   const d = data.value
   if (!d) return []
   const facts: Fact[] = []
-  if (d.deadline) facts.push(fristFact(fristStart.value, d.deadline))
+  // „Wie lang war die Frist?" with the range and its bar in the row's slot;
+  // the range alone where no bar can be drawn.
+  if (d.deadline) facts.push(fristCheckFact(fristStart.value, d.deadline, windows.value.begutachtung) ?? fristFact(fristStart.value, d.deadline))
   if (handoffFact.value) facts.push(handoffFact.value)
   return facts
 })
@@ -662,11 +664,16 @@ const ministryLinks = computed(() => {
                  align to. The frame gives it that edge without the white sheet
                  of the instruments you operate. -->
               <div v-if="begutachtungFacts.length">
-                <FactList :facts="begutachtungFacts" />
-                <!-- „Wie lang war die Frist?": one bar against the Regelfall
-                   and the period's median (`DraftFristChart`, 29.11.2026; a
-                   single dot on a line in the frame until then). -->
-                <DraftFristChart class="mt-8" :start="fristStart" :deadline="data.deadline" :running="windows.begutachtung" />
+                <FactList :facts="begutachtungFacts">
+                  <!-- „Wie lang war die Frist?": one bar against the Regelfall
+                     and the period's median (`DraftFristChart`), a row of the
+                     frame like the checks under „Die Regierungsvorlage"
+                     (04.12.2026; a subsection under the frame from
+                     29.11.2026, a single dot on a line in it before). -->
+                  <template #value-frist-dauer>
+                    <DraftFristChart :start="fristStart" :deadline="data.deadline" />
+                  </template>
+                </FactList>
                 <!-- The bar's median is ours, computed over Parliament's
                    drafts of the period; the Regelfall is the regulation's.
                    „Methode" opens what the Frist is held against
@@ -674,7 +681,7 @@ const ministryLinks = computed(() => {
                 <SectionCredits
                   :sources="begutachtungSources"
                   :marked="false"
-                  :own="begutachtungFacts.some((f) => f.key === 'frist') ? 'Median' : undefined"
+                  :own="begutachtungFacts.some((f) => f.key === 'frist-dauer') ? 'Median' : undefined"
                 >
                   <ExternalLink :href="data.parliamentUrl" class="link-muted">Verlauf{{ historyTag }}</ExternalLink>
                   <template v-if="risFristStartItem">
