@@ -1291,12 +1291,13 @@ export const DATENLAGE_SOURCE_PARAM = 'quelle'
  * `formerId`), each a section the overview absorbed: „Nach Quelle"
  * (03.12.2026, the opened source), „Gemessen" and „Was der Textvergleich
  * bräuchte" (03.12.2026, the figures at their cells, the needs in their
- * steps), and „Was der Monitor selbst erschließt" (04.12.2026, its counts
- * at their cells): `/ueber` links `/datenlage#erschlossen`, and this keeps
- * that link on the first table. A fragment cannot open a step, so an old
- * link lands on the matrix, closed.
+ * steps). A fragment cannot open a step, so an old link lands on the
+ * matrix, closed. „Was der Monitor selbst erschließt" (`#erschlossen`) is
+ * none of them since 04.12.2026: it stood here the same morning only for
+ * the link on `/ueber`, the anchor was never deployed, and that link opens
+ * the step „Kundmachung" since (`datenlageStepHref`).
  */
-export const DATENLAGE_OVERVIEW_FORMER_IDS: readonly string[] = ['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID, 'erschlossen']
+export const DATENLAGE_OVERVIEW_FORMER_IDS: readonly string[] = ['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID]
 export const DATENLAGE_STEP_PARAM = 'schritt'
 
 const firstOf = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value)

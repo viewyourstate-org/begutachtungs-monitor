@@ -48,7 +48,7 @@
       <dt>Jedes Land setzt sie anders</dt>
       <dd>
         Welche Form der Monitor bei welchem Land lesen kann, steht unter
-        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+        <NuxtLink :to="datenlageStepHref('tgu')" class="link-inline">Datenlage</NuxtLink>.
       </dd>
     </div>
     <!-- How often it holds, and what its check does not catch: measured,
@@ -64,3 +64,7 @@
     </div>
   </dl>
 </template>
+
+<script setup lang="ts">
+import { datenlageStepHref } from '#shared/utils/datenlageLinks'
+</script>

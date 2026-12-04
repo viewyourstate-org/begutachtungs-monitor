@@ -8,13 +8,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DATEN_TITLE_DE } from '../shared/utils/daten'
-import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS } from '../shared/utils/datenlage'
-import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks } from '../shared/utils/datenlageLinks'
+import { DATENLAGE_SOURCES, DATENLAGE_STEPS, DATENLAGE_STEP_KEYS, DATENLAGE_STEP_PARAM, datenlageOpenFromQuery } from '../shared/utils/datenlage'
+import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepHref, datenlageStepLinks } from '../shared/utils/datenlageLinks'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH } from '../shared/utils/rechtslage'
 
 const page = (path: string) => readFileSync(new URL(`../app/pages/${path}`, import.meta.url), 'utf8')
+const component = (path: string) => readFileSync(new URL(`../app/components/${path}`, import.meta.url), 'utf8')
 
 describe('the links of an opened source', () => {
   it('gives every source its drafts, its Rechtslage and its section on /quellen, named by the pages\' titles', () => {
@@ -77,5 +78,33 @@ describe('the links of an opened step', () => {
       expect(links.genauigkeit !== null, step).toBe(step === 'tgu' || step === 'texts')
       expect(Object.keys(links), step).toEqual(['genauigkeit'])
     }
+  })
+})
+
+describe('a link to one step from elsewhere (04.12.2026)', () => {
+  it('opens the step and lands on it, for the three steps linked so', () => {
+    expect(datenlageStepHref('eu')).toBe('/datenlage?schritt=eu-bezug#eu-bezug')
+    expect(datenlageStepHref('tgu')).toBe('/datenlage?schritt=textgegenueberstellung#textgegenueberstellung')
+    expect(datenlageStepHref('kundmachung')).toBe('/datenlage?schritt=kundmachung#kundmachung')
+    for (const step of ['eu', 'tgu', 'kundmachung'] as const) {
+      const { id, label } = DATENLAGE_STEPS.find((s) => s.key === step)!
+      const [path, rest] = datenlageStepHref(step).split('?')
+      const [query, hash] = rest!.split('#')
+      expect(path).toBe('/datenlage')
+      expect(hash).toBe(id)
+      expect(datenlageOpenFromQuery({ [DATENLAGE_STEP_PARAM]: new URLSearchParams(query).get(DATENLAGE_STEP_PARAM) })).toEqual({ source: null, step: id })
+      expect(label).toBe({ eu: 'EU-Bezug', tgu: 'Textgegenüberstellung', kundmachung: 'Kundmachung' }[step])
+    }
+  })
+
+  it('is where the method of the EU fact and of a Land\'s Textgegenüberstellung lead', () => {
+    expect(component('method/MethodEuRecht.vue')).toContain(`<NuxtLink :to="datenlageStepHref('eu')" class="link-inline">Datenlage</NuxtLink>`)
+    expect(component('method/MethodLandGegenueberstellung.vue')).toContain(`<NuxtLink :to="datenlageStepHref('tgu')" class="link-inline">Datenlage</NuxtLink>`)
+  })
+
+  it('is where /ueber leads „für die Zuordnungen": the opened step „Kundmachung", written by hand on the legal page', () => {
+    const ueber = page('ueber.vue')
+    expect(ueber).toContain(`für die Zuordnungen unter\n        <NuxtLink to="${datenlageStepHref('kundmachung')}" class="link-inline">Datenlage</NuxtLink>.`)
+    expect(ueber).not.toContain('to="/datenlage#erschlossen"')
   })
 })

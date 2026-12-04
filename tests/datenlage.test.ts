@@ -444,6 +444,6 @@ describe('what the text comparison would need, in its steps (03.12.2026)', () =>
   })
 
   it('lands the old sections\' anchors on the overview', () => {
-    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID, 'erschlossen'])
+    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID])
   })
 })

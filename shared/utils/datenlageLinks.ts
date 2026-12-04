@@ -36,7 +36,7 @@
 import { ANLIEGEN_KIND_LABEL, ANLIEGEN_PATH } from './anliegen'
 import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
-import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
+import { DATENLAGE_STEPS, DATENLAGE_STEP_PARAM, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
@@ -51,6 +51,24 @@ export interface DatenlageLink {
 const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
+
+const DATENLAGE_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.datenlage)!.path
+
+/**
+ * The address of one step of `/datenlage`, opened and in view
+ * (`/datenlage?schritt=kundmachung#kundmachung`, 04.12.2026), as a Land's
+ * opened row is linked (`landCoverageNote`, `app/utils/draftFilters.ts`).
+ * For a sentence elsewhere that speaks of one step: „EU-Bezug" from the
+ * method of the EU fact, „Textgegenüberstellung" from a Land's, and
+ * „Kundmachung" from `/ueber`'s „für die Zuordnungen", which wrote that
+ * address by hand (a legal page; `tests/datenlageLinks.test.ts` holds it
+ * to this). Until then the three linked the page as a whole, `/ueber` its
+ * anchor `#erschlossen`.
+ */
+export function datenlageStepHref(step: DatenlageStep): string {
+  const { id } = DATENLAGE_STEPS.find((s) => s.key === step)!
+  return `${DATENLAGE_PATH}?${DATENLAGE_STEP_PARAM}=${id}#${id}`
+}
 
 /** The sections of `/quellen`, by level, and the EU's: `app/pages/quellen.vue`. */
 export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender', eu: 'eu' } as const

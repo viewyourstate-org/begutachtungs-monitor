@@ -86,7 +86,7 @@
         meisten sagen es an eigener Stelle, und die Akte lesen wir sonst aus
         dem Gesetzestext. Wo welches Land es sagt und was der Monitor davon
         lesen kann, steht unter
-        <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+        <NuxtLink :to="datenlageStepHref('eu')" class="link-inline">Datenlage</NuxtLink>.
       </dd>
     </div>
     <div>
@@ -102,3 +102,7 @@
     </div>
   </dl>
 </template>
+
+<script setup lang="ts">
+import { datenlageStepHref } from '#shared/utils/datenlageLinks'
+</script>

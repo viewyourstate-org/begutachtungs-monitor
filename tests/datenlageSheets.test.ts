@@ -123,10 +123,9 @@ describe('the anchors of the page', () => {
     expect(doubled).toEqual([])
   })
 
-  it('keep `#erschlossen` on the first table, for the link on /ueber; `#verschwindet` was never deployed and is no anchor (04.12.2026)', () => {
-    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toContain('erschlossen')
+  it('keep neither `#erschlossen` nor `#verschwindet`: both were never deployed, and /ueber opens the step „Kundmachung" since (04.12.2026, `tests/datenlageLinks.test.ts`)', () => {
+    expect(all).not.toContain('erschlossen')
     expect(all).not.toContain('verschwindet')
-    expect(readFileSync(new URL('../app/pages/ueber.vue', import.meta.url), 'utf8')).toContain('/datenlage#erschlossen')
     expect(page).toContain(':former-id="DATENLAGE_OVERVIEW_FORMER_IDS"')
   })
 

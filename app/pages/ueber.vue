@@ -214,8 +214,9 @@ const contact = useContact()
          the code keeps: what is passed through is the source's; what is
          derived is ours and says so; a missing assignment proves no
          absence. The figures stand on /genauigkeit (the comparisons, since
-         19.11.2026) and /datenlage#erschlossen (the joins; under „Gemessen"
-         until 03.12.2026), the legal sentence
+         19.11.2026) and /datenlage?schritt=kundmachung#kundmachung, the
+         opened step „Kundmachung" (the joins; under „Gemessen" until
+         03.12.2026, at /datenlage#erschlossen until 04.12.2026), the legal sentence
          on /impressum#unofficial; none is repeated here. -->
     <ProseSection id="reliability" heading="Wie verlässlich die Angaben sind">
       <p>
@@ -240,7 +241,7 @@ const contact = useContact()
         geprüft sind und was dabei herauskommt, steht für die Textvergleiche unter
         <NuxtLink to="/genauigkeit" class="link-inline">Genauigkeit</NuxtLink>,
         für die Zuordnungen unter
-        <NuxtLink to="/datenlage#erschlossen" class="link-inline">Datenlage</NuxtLink>.
+        <NuxtLink to="/datenlage?schritt=kundmachung#kundmachung" class="link-inline">Datenlage</NuxtLink>.
         Was bei den Textvergleichen nicht gemessen ist, steht ebenfalls unter Genauigkeit.
       </p>
       <p>

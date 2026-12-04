@@ -37,8 +37,8 @@
  * said already; their counts stand as figures at their cells since, the
  * Bund's join under its row's summary, and whether the monitor keeps what
  * disappears in the opened steps „Archiv" and „Frist". The page is three
- * tables in a row; `#erschlossen` lands on the first
- * (`DATENLAGE_OVERVIEW_FORMER_IDS`).
+ * tables in a row. `/ueber` linked `#erschlossen` that morning and opens
+ * the step „Kundmachung" since; the anchor was never deployed.
  *
  * EVERY FIGURE WHERE ITS MARK IS (03.12.2026): the measured figures stand
  * in the opened source and the opened step, the needs of the text
@@ -104,8 +104,8 @@ const euNote = datenlageEuNote()
 
     <!-- The overview (03.12.2026): the matrix on a white sheet, and under
          it why the EU is no row and whose summary the cells are. The
-         sections it absorbed stood at `#nach-quelle`, `#gemessen`,
-         `#vergleich-bedarf` and `#erschlossen`; an old link lands here. -->
+         sections it absorbed stood at `#nach-quelle`, `#gemessen`
+         and `#vergleich-bedarf`; an old link lands here. -->
     <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
