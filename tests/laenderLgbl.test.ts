@@ -23,21 +23,28 @@ const lgbl = (o: Partial<LgblEntry>): LgblEntry => ({ nr: 'LGBl. Nr. 1/2025', ty
    miss and not „vor RIS". */
 const FIRST_IN_RIS = lgbl({ nr: 'LGBl. Nr. 1/2015', typ: 'Sonstiges', titel: 'Kundmachung', datum: '2015-01-09' })
 const match = (drafts: LandConsultation[], entries: LgblEntry[]) => matchLgbl(drafts, [FIRST_IN_RIS, ...entries], TODAY)
+/** A law's RIS fields, of which the date rule reads the Beschluss only. */
+const passed = (beschluss: string): LgblLawMeta => ({
+  kurztitel: null, beschluss, periode: null, vorlage: null, vorlageUrl: null, antrag: null, antragUrl: null,
+  ausschuss: null, ausschussUrl: null, materialien: null, materialienUrl: null,
+})
 
 describe('matchLgbl — the oracle', () => {
   /* The 83 Oberösterreich Gesetze whose Landtag record names the LGBl,
      matched blind. Measured on 22.10.2026: 77 right, 2 wrong, 4 not found
      — and the same through this module.
      The two wrong are one class — the same law amended twice inside the
-     window — and the test holds the line there, not at zero. */
+     window — and the test holds the line there, not at zero. Each law
+     carries RIS's BeschlussDatum (294 of 300), so the date rule runs. */
   const oracle = JSON.parse(readFileSync(new URL('./fixtures/laender/lgbl-oracle-ooe-2026-10-22.json', import.meta.url), 'utf8')) as {
     drafts: { id: string; kind: 'gesetz'; title: string; startedAt: string | null; deadline: string | null; lgbl: string }[]
-    lgbl: Omit<LgblEntry, 'url'>[]
+    lgbl: (Omit<LgblEntry, 'url' | 'meta'> & { beschluss?: string })[]
   }
+  const entries: LgblEntry[] = oracle.lgbl.map(({ beschluss, ...e }) => ({ ...e, url: null, ...(beschluss ? { meta: passed(beschluss) } : {}) }))
 
   it('finds 77 of 83 and is wrong at most twice', () => {
     const drafts = oracle.drafts.map((d) => draft({ id: d.id, land: 'ooe', kind: d.kind, title: d.title, startedAt: d.startedAt, deadline: d.deadline }))
-    const results = matchLgbl(drafts, oracle.lgbl.map((e) => ({ ...e, url: null })), TODAY)
+    const results = matchLgbl(drafts, entries, TODAY)
     let right = 0
     let wrong = 0
     for (const d of oracle.drafts) {
@@ -48,6 +55,14 @@ describe('matchLgbl — the oracle', () => {
     }
     expect(right).toBeGreaterThanOrEqual(77)
     expect(wrong).toBeLessThanOrEqual(2)
+  })
+
+  it('knows no right law passed on or before its draft’s Frist: the date rule stands on it', () => {
+    // 83 of 83, the nearest 13 days after (ooe-2022-16023, LGBl. Nr. 88/2022).
+    const decided = new Map(oracle.lgbl.map((e) => [e.nr, e.beschluss]))
+    const margins = oracle.drafts.map((d) => (Date.parse(decided.get(d.lgbl)!) - Date.parse(d.deadline!)) / 86_400_000)
+    expect(margins).toHaveLength(83)
+    expect(Math.min(...margins)).toBe(13)
   })
 })
 
@@ -114,7 +129,7 @@ describe('matchLgbl — the rule', () => {
 
   it('takes no law the Landtag passed before the draft’s Begutachtung ended', () => {
     // Steiermark, measured 04.12.2026: LGBl. Nr. 53/2026 was passed four days
-    // after its draft's Begutachtung opened; 116/2025 three weeks before it closed.
+    // after its draft's Begutachtung opened; 116/2025 16 days before it closed.
     const r = match([
       draft({
         id: 'stmk-1', land: 'stmk', title: 'Entwurf eines Gesetzes, mit dem das Steiermärkische Landesverwaltungsgerichtsgesetz geändert wird',
@@ -136,13 +151,21 @@ describe('matchLgbl — the rule', () => {
 
   it('reads the Beschluss from RIS where the title carries no date', () => {
     const title = 'Gesetz, mit dem das Wiener Pflanzenschutzmittelgesetz geändert wird'
-    const passed = (beschluss: string): LgblLawMeta => ({
-      kurztitel: null, beschluss, periode: null, vorlage: null, vorlageUrl: null, antrag: null, antragUrl: null,
-      ausschuss: null, ausschussUrl: null, materialien: null, materialienUrl: null,
-    })
-    const wien = draft({ land: 'w', title, startedAt: '2026-03-20', deadline: '2026-04-27' })
-    expect(match([wien], [lgbl({ titel: title, datum: '2026-05-06', meta: passed('2026-04-22') })]).get('sbg-1')).toEqual({ state: 'nicht-gefunden' })
-    expect(match([wien], [lgbl({ titel: title, datum: '2026-11-09', meta: passed('2026-10-20') })]).get('sbg-1')?.state).toBe('gefunden')
+    const wien = draft({ id: 'w-1', land: 'w', title, startedAt: '2026-03-20', deadline: '2026-04-27' })
+    expect(match([wien], [lgbl({ titel: title, datum: '2026-05-06', meta: passed('2026-04-22') })]).get('w-1')).toEqual({ state: 'nicht-gefunden' })
+    expect(match([wien], [lgbl({ titel: title, datum: '2026-10-21', meta: passed('2026-10-20') })]).get('w-1')?.state).toBe('gefunden')
+  })
+
+  it('searches no looser once the date rule took the whole title’s match', () => {
+    // Without its brackets the title keeps one word, a law's name, and that
+    // looser search would take a later, other amendment of the same law.
+    const r = match([
+      draft({ id: 'stmk-1', land: 'stmk', title: 'Entwurf eines Gesetzes, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird (Heizkostenzuschuss)', startedAt: '2026-05-15', deadline: '2026-06-12' }),
+    ], [
+      lgbl({ nr: 'LGBl. Nr. 50/2026', datum: '2026-06-20', titel: 'Gesetz vom 19. Mai 2026, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird (Heizkostenzuschuss)' }),
+      lgbl({ nr: 'LGBl. Nr. 90/2026', datum: '2026-10-01', titel: 'Gesetz vom 16. September 2026, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird' }),
+    ])
+    expect(r.get('stmk-1')).toEqual({ state: 'nicht-gefunden' })
   })
 
   it('keeps the finds the date rule would lose: no Frist, a Verordnung', () => {

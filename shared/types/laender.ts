@@ -129,7 +129,8 @@ export interface LandStage {
   via?: 'suche'
   /**
    * With `via: 'suche'`: the search had exactly one candidate in its
-   * window. Over Oberösterreich's oracle 57 of 57 such
+   * window; a law passed on or before the draft's Frist is none
+   * (`lgblSearch.ts`, 04.12.2026). Over Oberösterreich's oracle 57 of 57 such
    * finds were right — and still not certain: Salzburg holds a 2022 draft
    * matched to the 2024 amendment of the same law (sbg-27156). Recorded, not
    * yet used to compare (`landLawDiffService`).

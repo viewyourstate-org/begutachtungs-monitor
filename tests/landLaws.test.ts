@@ -150,6 +150,7 @@ describe('the law and its row', () => {
     expect(titleDecisionDate('Gesetz vom 7. Juli 2026, mit dem das Steiermärkische Feuerwehrgesetz geändert wird')).toBe('2026-07-07')
     expect(titleDecisionDate('Landesverfassungsgesetz vom 1. Jänner 2025, mit dem …')).toBe('2025-01-01')
     expect(titleDecisionDate('Änderung des NÖ Pflichtschulgesetzes 2018')).toBeNull()
+    expect(titleDecisionDate('Gesetz vom 31. Februar 2025, mit dem …')).toBeNull()
     const entry = { nr: 'LGBl. Nr. 57/2026', typ: 'Landesgesetz', titel: 'Gesetz vom 7. Juli 2026, mit dem …', datum: '2026-07-20', url: null, meta: meta() }
     expect(landLawOf('stmk', entry, { kind: 'silent', reason: 'unsupported' }, true)).toMatchObject({ year: 2026, number: 57, decidedAt: '2026-07-07' })
     expect(landLawOf('w', { ...entry, meta: meta({ beschluss: '2026-07-08' }) }, { kind: 'silent', reason: 'unsupported' }, false)?.decidedAt).toBe('2026-07-08')

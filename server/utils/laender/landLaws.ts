@@ -29,7 +29,7 @@
  */
 import type { LandCode, LandConsultation, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute } from '#shared/types'
 import { isSafeLinkHref, safeExternalUrl } from '#shared/utils/safeExternalUrl'
-import { lgblWords, titleDecisionDate, type LgblEntry } from './lgblSearch'
+import { lawDecidedAt, lgblWords, type LgblEntry } from './lgblSearch'
 
 /** The two RIS types that are laws; Verordnungen and Kundmachungen have no Landtag. */
 export const LAW_TYPES: ReadonlySet<string> = new Set(['Landesgesetz', 'Landesverfassungsgesetz'])
@@ -324,7 +324,7 @@ export function landLawOf(land: LandCode, e: LawEntry, begutachtung: LandLawBegu
     title: e.titel,
     shortTitle: e.meta.kurztitel,
     date: e.datum,
-    decidedAt: e.meta.beschluss ?? titleDecisionDate(e.titel),
+    decidedAt: lawDecidedAt(e),
     url: e.url,
     route: routeOf(land, e.meta),
     begutachtung,
