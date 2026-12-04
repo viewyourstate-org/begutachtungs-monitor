@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LandConsultation } from '../shared/types'
+import type { LgblLawMeta } from '../server/utils/laender/landLaws'
 import { type LgblEntry, lgblWords, matchLgbl } from '../server/utils/laender/lgblSearch'
 
 const TODAY = '2026-10-22'
@@ -109,6 +110,54 @@ describe('matchLgbl — the rule', () => {
     ], [lgbl({ nr: 'LGBl. Nr. 95/2024', titel: title, datum: '2024-11-14' })])
     expect(r.get('ooe-1')).toMatchObject({ stage: { detail: 'LGBl. Nr. 95/2024' } })
     expect(r.get('ooe-2')).toMatchObject({ stage: { detail: 'LGBl. Nr. 95/2024' } })
+  })
+
+  it('takes no law the Landtag passed before the draft’s Begutachtung ended', () => {
+    // Steiermark, measured 04.12.2026: LGBl. Nr. 53/2026 was passed four days
+    // after its draft's Begutachtung opened; 116/2025 three weeks before it closed.
+    const r = match([
+      draft({
+        id: 'stmk-1', land: 'stmk', title: 'Entwurf eines Gesetzes, mit dem das Steiermärkische Landesverwaltungsgerichtsgesetz geändert wird',
+        startedAt: '2026-05-15', deadline: '2026-06-12',
+      }),
+      draft({ id: 'stmk-2', land: 'stmk', title: 'Entwurf eines Gesetzes, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird', startedAt: '2025-10-09', deadline: '2025-11-06' }),
+    ], [
+      lgbl({
+        nr: 'LGBl. Nr. 53/2026', datum: '2026-06-12',
+        titel: 'Gesetz vom 19. Mai 2026, mit dem das Gesetz über das Dienst- und Besoldungsrecht der Bediensteten des Landes Steiermark, das Steiermärkische Zuweisungsgesetz, das Steiermärkische Landesverwaltungsgerichtsgesetz, das Steiermärkische Bedienstetenschutzgesetz 2000 und das Stmk. Landespersonalvertretungsgesetz 1999 geändert werden',
+      }),
+      lgbl({ nr: 'LGBl. Nr. 116/2025', datum: '2025-12-22', titel: 'Gesetz vom 21. Oktober 2025, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird' }),
+      lgbl({ nr: 'LGBl. Nr. 26/2026', datum: '2026-03-20', titel: 'Gesetz vom 20. Jänner 2026, mit dem das Steiermärkische Wohnunterstützungsgesetz geändert wird' }),
+    ])
+    expect(r.get('stmk-1')).toEqual({ state: 'nicht-gefunden' })
+    // The next one stands, now as the only candidate.
+    expect(r.get('stmk-2')).toMatchObject({ stage: { detail: 'LGBl. Nr. 26/2026', unique: true } })
+  })
+
+  it('reads the Beschluss from RIS where the title carries no date', () => {
+    const title = 'Gesetz, mit dem das Wiener Pflanzenschutzmittelgesetz geändert wird'
+    const passed = (beschluss: string): LgblLawMeta => ({
+      kurztitel: null, beschluss, periode: null, vorlage: null, vorlageUrl: null, antrag: null, antragUrl: null,
+      ausschuss: null, ausschussUrl: null, materialien: null, materialienUrl: null,
+    })
+    const wien = draft({ land: 'w', title, startedAt: '2026-03-20', deadline: '2026-04-27' })
+    expect(match([wien], [lgbl({ titel: title, datum: '2026-05-06', meta: passed('2026-04-22') })]).get('sbg-1')).toEqual({ state: 'nicht-gefunden' })
+    expect(match([wien], [lgbl({ titel: title, datum: '2026-11-09', meta: passed('2026-10-20') })]).get('sbg-1')?.state).toBe('gefunden')
+  })
+
+  it('keeps the finds the date rule would lose: no Frist, a Verordnung', () => {
+    const r = match([
+      // Salzburg's register dates this draft two weeks after its law's
+      // Beschluss; its Regierungsvorlage holds the draft (production, 04.12.2026).
+      draft({ id: 'sbg-18223', title: 'Gesetz, mit dem das Salzburger Landarbeiterkammergesetz 2000 geändert wird', startedAt: '2015-07-22', deadline: null }),
+      // Burgenland issued it a week before its own Frist ended.
+      draft({ id: 'bgld-1', land: 'bgld', kind: 'verordnung', title: 'Entwurf einer Verordnung über die Einteilung der Gemeinden in Ortsklassen', startedAt: null, deadline: '2015-03-31' }),
+    ], [
+      lgbl({ nr: 'LGBl. Nr. 64/2015', datum: '2015-07-31', titel: 'Gesetz vom 8. Juli 2015, mit dem das Salzburger Landarbeiterkammergesetz 2000 geändert wird' }),
+      lgbl({ nr: 'LGBl. Nr. 20/2015', typ: 'Verordnung', datum: '2015-03-31', titel: 'Verordnung der Burgenländischen Landesregierung vom 24. März 2015 über die Einteilung der Gemeinden in Ortsklassen' }),
+    ])
+    expect(r.get('sbg-18223')).toMatchObject({ stage: { detail: 'LGBl. Nr. 64/2015' } })
+    expect(r.get('bgld-1')).toMatchObject({ stage: { detail: 'LGBl. Nr. 20/2015' } })
   })
 
   it('says „vor RIS" for a draft older than the Land’s gazette in RIS', () => {

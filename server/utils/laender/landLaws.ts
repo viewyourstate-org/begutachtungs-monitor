@@ -29,7 +29,7 @@
  */
 import type { LandCode, LandConsultation, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute } from '#shared/types'
 import { isSafeLinkHref, safeExternalUrl } from '#shared/utils/safeExternalUrl'
-import { lgblWords, type LgblEntry } from './lgblSearch'
+import { lgblWords, titleDecisionDate, type LgblEntry } from './lgblSearch'
 
 /** The two RIS types that are laws; Verordnungen and Kundmachungen have no Landtag. */
 export const LAW_TYPES: ReadonlySet<string> = new Set(['Landesgesetz', 'Landesverfassungsgesetz'])
@@ -135,19 +135,6 @@ export function materialsOf(land: LandCode, meta: LgblLawMeta): LandLawLinkedDoc
   if (!lands) return null
   const label = meta.materialien && meta.materialien !== 'Materialien' ? meta.materialien : null
   return { label: label ?? 'Gegenstand im Landtag', url }
-}
-
-/**
- * „Gesetz vom 30. September 2026, mit dem …" — the Landtag's Beschluss, as
- * the title of every Land's law carries it; the day Steiermark, Tirol and
- * Kärnten give in no field.
- */
-const MONTHS = ['jänner', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember']
-export function titleDecisionDate(title: string): string | null {
-  const m = /^\s*(?:Landes)?(?:verfassungs)?gesetz\s+vom\s+(\d{1,2})\.\s*(Jänner|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})/i.exec(title)
-  if (!m) return null
-  const month = MONTHS.indexOf(m[2]!.toLowerCase().replace('januar', 'jänner')) + 1
-  return `${m[3]}-${String(month).padStart(2, '0')}-${m[1]!.padStart(2, '0')}`
 }
 
 /**

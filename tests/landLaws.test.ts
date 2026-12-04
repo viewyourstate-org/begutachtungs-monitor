@@ -19,10 +19,10 @@ import {
   materialsOf,
   routeOf,
   registerCoversFrom,
-  titleDecisionDate,
   type LawFacts,
   type LgblLawMeta,
 } from '../server/utils/laender/landLaws'
+import { titleDecisionDate } from '../server/utils/laender/lgblSearch'
 import { lawParams } from '../server/utils/laender/landLawParams'
 
 const meta = (over: Partial<LgblLawMeta> = {}): LgblLawMeta => ({

@@ -100,6 +100,21 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **Landtag motions name the party only where the committee report does;**
   members named there are never named (§12.61). In Land submitter data only
   unambiguous organisation and authority abbreviations are expanded (§12.64).
+- **The title search takes no law passed on or before its draft's Frist**
+  (04.12.2026, `decidedOn` in `lgblSearch.ts`). The day is RIS's
+  `BeschlussDatum`, else the title's „Gesetz vom …"; the two agree on 850
+  of the 851 laws that carry both. Over every find of every Land, GP XXV
+  to XXVIII, it removes exactly the four laws passed before their draft's
+  Begutachtung ended (Steiermark LGBl. Nr. 53/2026, 116/2025, 49/2025;
+  Burgenland 49/2022) and changes five drafts; in three the next
+  candidate becomes the only one. Laws only, and only where the draft has
+  a Frist: Salzburg's register date is not always the start of its
+  Begutachtung (sbg-18223, whose Regierungsvorlage holds the draft, is
+  dated two weeks after its law's Beschluss), Burgenland issued its
+  Ortsklassen-Verordnung (LGBl. Nr. 20/2015) a week before its own Frist
+  ended, and a Verordnung's title date can be a year off (LGBl. Nr.
+  10/2024). The Oberösterreich oracle and every Salzburg find are
+  unchanged.
 
 ### Reading a Land's PDFs
 
@@ -330,6 +345,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | The same check under fault injection, caught | another § of the same draft appended 57.0 % (312/547), another draft's sentence 76.4 % (422/552); with the word-for-word rule (`landTguStrict.ts`), where the draft quotes the wording: a number changed 611 of 652, one word swapped 876 of 934, a sentence dropped 315 of 348. The Bund's annex gate has no such rule | same · 20.11.2026 |
 | Land station pairs, with the Bund's checks | hits 0, breaches 0, symmetry 0, 3 accepted (`landStationsAccepted.json`), in 362 compared pairs with 8,461 units; Kärnten 93 of 99 pairs compared, Oberösterreich 69 of 69, Salzburg 200 of 201, Tirol 0 of 3 (PDFs not in the cache) | 372 cached pairs, GP XXVIII · 20.11.2026 |
 | Länder LGBl title match (Oberösterreich oracle) | 77 of 83 right, at most 2 wrong | (§12.43) |
+| Title-search finds whose law was passed on or before the draft's Frist | 4 of 1,728 finds (Steiermark 3 of 30 laws, Burgenland 1 of 298); with the date check 5 drafts change, none in Salzburg | every closed draft, GP XXV–XXVIII, RIS index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
 | Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
@@ -343,6 +359,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   query (§12.47).
 - **Headings detected by text alone.** Mostly wrong; font weight is used for
   Wien only (§12.62).
+- **The date check for Verordnungen, for drafts without a Frist, or by
+  the Kundmachung's date.** Each removed a right find: two of Salzburg's
+  from 2015, Burgenland's Ortsklassen-Verordnung, five Tourismusverband
+  Verordnungen issued days before their Frist ended (04.12.2026).
 - **Character similarity for LGBl matching.** The boilerplate („Gesetz, mit
   dem das … geändert wird") dominates; distinguishing words are used
   (§12.43).

@@ -17,6 +17,16 @@
  *   Wettunternehmergesetz look like the Landwirtschaftskammergesetz.
  * - Accepted when at least 80 % of the draft's words stand in the LGBl's
  *   title; the best by F1, and among equals the earliest.
+ * - A law the Landtag passed on or before the draft's Frist is not its
+ *   outcome (04.12.2026). Three of the Steiermark's 30 finds and one of
+ *   Burgenland's were such laws, 53/2026 passed four days after its
+ *   draft's Begutachtung opened. The day is the Beschluss (`decidedOn`).
+ *   Not held to it, each because it removed a right find: a draft without
+ *   a Frist (Salzburg's register date is not always the start — sbg-18223,
+ *   whose Vorlage holds it, is dated two weeks after its law's Beschluss),
+ *   a Verordnung by its Kundmachung (Burgenland issued its
+ *   Ortsklassen-Verordnung, LGBl. Nr. 20/2015, a week before its own Frist
+ *   ended) or by its title's date (LGBl. Nr. 10/2024 is dated a year early).
  *
  * Two guards were built and taken out again the same day, each refuted by
  * the oracle:
@@ -92,6 +102,34 @@ export function lgblWords(title: string): Set<string> {
   return new Set(lgblNorm(title).split(' ').filter((w) => w.length > 1 && !STOP.has(w)))
 }
 
+const MONTH_NAMES = ['jänner', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember']
+const LAW_DATE_RE = new RegExp(`^\\s*(?:Landes)?(?:verfassungs)?gesetz\\s+vom\\s+(\\d{1,2})\\.\\s*(${MONTHS})\\s+(\\d{4})`, 'iu')
+
+/**
+ * „Gesetz vom 30. September 2026, mit dem …" — the Landtag's Beschluss, as
+ * the title of a law carries it in Burgenland, Kärnten, Salzburg, the
+ * Steiermark and Tirol; the day Steiermark, Tirol and Kärnten give in no
+ * field. A law's title only: a Verordnung's dates the Verordnung, and not
+ * always rightly — Burgenland's LGBl. Nr. 10/2024 is „vom 6. Februar
+ * 2023", kundgemacht a year later as the outcome of a Begutachtung that
+ * closed on 29.12.2023 (04.12.2026).
+ */
+export function titleDecisionDate(title: string): string | null {
+  const m = LAW_DATE_RE.exec(title)
+  if (!m) return null
+  const month = MONTH_NAMES.indexOf(m[2]!.toLowerCase().replace('januar', 'jänner')) + 1
+  return `${m[3]}-${String(month).padStart(2, '0')}-${m[1]!.padStart(2, '0')}`
+}
+
+/**
+ * The day the Landtag passed a law: RIS's field where it has one, else the
+ * title's — the two agree on 850 of the 851 laws that carry both, once a
+ * day apart; 27 of 3,508 laws carry neither. Null for a Verordnung.
+ */
+function decidedOn(e: LgblEntry): string | null {
+  return e.meta?.beschluss ?? titleDecisionDate(e.titel)
+}
+
 const DAY_MS = 86_400_000
 
 interface Claim { entry: LgblEntry; f1: number; candidates: number }
@@ -120,6 +158,8 @@ function bestForWords(words: Set<string>, draft: LandConsultation, index: readon
     if (!TYPES[draft.kind].has(e.entry.typ)) continue
     const at = Date.parse(e.entry.datum)
     if (at < from || at > to) continue
+    // Passed before its Begutachtung ended, a law is not this draft's (see above).
+    if (e.decided !== null && draft.deadline !== null && e.decided <= draft.deadline) continue
     let shared = 0
     for (const w of words) if (e.words.has(w)) shared++
     if (shared / words.size < MIN_CONTAINMENT - 1e-9) continue
@@ -133,7 +173,7 @@ function bestForWords(words: Set<string>, draft: LandConsultation, index: readon
   return best
 }
 
-interface IndexedEntry { entry: LgblEntry; words: Set<string> }
+interface IndexedEntry { entry: LgblEntry; words: Set<string>; decided: string | null }
 
 /**
  * Every closed draft of one Land against that Land's Landesgesetzblatt.
@@ -147,7 +187,7 @@ export function matchLgbl(
 ): Map<string, LgblResult> {
   const results = new Map<string, LgblResult>()
   if (!lgbl.length) return results
-  const index: IndexedEntry[] = lgbl.map((entry) => ({ entry, words: lgblWords(entry.titel) }))
+  const index: IndexedEntry[] = lgbl.map((entry) => ({ entry, words: lgblWords(entry.titel), decided: decidedOn(entry) }))
   const risSince = lgbl.reduce((min, e) => (e.datum < min ? e.datum : min), lgbl[0]!.datum)
 
   for (const d of drafts) {
