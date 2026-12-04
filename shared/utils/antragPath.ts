@@ -102,6 +102,19 @@ export function draftTookAntragRoute(d: {
   return !d.enactment.bgblNumber && Boolean(d.enactment.successor?.bgblNumber)
 }
 
+/**
+ * The committee's route on a draft's own page (04.12.2026): no Vorlage, and
+ * the committee's motion carries the draft (`AntragPath.route`). The row
+ * „als Ausschussantrag eingebracht" of the route graphic (`wegFor`).
+ */
+export function draftTookCommitteeRoute(d: {
+  active: boolean
+  antragPath: AntragPath | null | undefined
+  enactment: unknown
+}): boolean {
+  return !d.active && !d.enactment && carriesDraft(d.antragPath) && d.antragPath.route === 'ausschussantrag'
+}
+
 /** Does the Antrag carry most of the draft — may the station move? */
 export function carriesDraft(path: AntragPath | null | undefined): path is AntragPath {
   return Boolean(path && path.draftShare >= CARRIES_DRAFT_SHARE)

@@ -20,7 +20,7 @@ import { originTokens, withOrigin } from '~/utils/origin'
 import { withoutMainPoints } from '~/utils/kurzinfo'
 import { wegFor, wegHref } from '~/utils/wege'
 import { treatyComparisonGapDe } from '~/utils/itemKind'
-import { draftTookAntragRoute } from '#shared/utils/antragPath'
+import { draftTookAntragRoute, draftTookCommitteeRoute } from '#shared/utils/antragPath'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { citeLineDe, draftCitationDe } from '#shared/utils/citations'
@@ -423,7 +423,7 @@ const ministryLinks = computed(() => {
           <ProcedureCard
             :status="procedureStatusDe(data)"
             :stations="spineStations"
-            :link="allRoutesLink(wegHref(wegFor({ source: 'ministerialentwurf', viaAntrag: draftTookAntragRoute(data) }) ?? 'gesetz'))"
+            :link="allRoutesLink(wegHref(wegFor({ source: 'ministerialentwurf', viaAntrag: draftTookAntragRoute(data), viaAusschussantrag: draftTookCommitteeRoute(data) }) ?? 'gesetz'))"
             :anchors="stationAnchors"
             :comparison-anchors="comparisonAnchors"
           >

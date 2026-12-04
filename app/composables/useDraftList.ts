@@ -615,6 +615,7 @@ export function useDraftList(filters: DraftFilters, sources: {
      * carry the chains that name the route — both in the server's render. */
     gp: span.value.gp || meData.value?.gp || '',
     chainsMissing: meData.value?.stationsAvailable === false,
+    currentGp: availableGps.value[0] ?? '',
   }))
   const artUnavailable = computed(() => artUnavailableFor(artSources.value, artAnswers.value))
   /* The option that filters: the chosen one, or „Alle Arten" where it cannot. */
@@ -1015,7 +1016,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * Endpunkte kennen den Suchbegriff nicht mehr. */
   const carriedOverFrom = computed(() => {
     /* A carried-over row is a running Frist: never under „als Initiativantrag". */
-    if (ohneApplied.value || appliedArt.value === 'als-antrag') return null
+    if (ohneApplied.value || appliedArt.value === 'als-antrag' || appliedArt.value === 'als-ausschussantrag') return null
     /* Under a topic only the Ministerialentwürfe stand, and only those it
      * left: said only where one of the period before survived it. */
     if (topicChosen.value) return meOfView.value.find((d) => d.gp !== meData.value?.gp)?.gp ?? null

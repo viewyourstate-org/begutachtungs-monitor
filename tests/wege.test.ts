@@ -391,6 +391,7 @@ describe('wegFor', () => {
   it('maps a record to its row, or to none where none fits for certain', () => {
     expect(wegFor({ source: 'ministerialentwurf', viaAntrag: false })).toBe('gesetz')
     expect(wegFor({ source: 'ministerialentwurf', viaAntrag: true })).toBe('gesetz-als-antrag')
+    expect(wegFor({ source: 'ministerialentwurf', viaAntrag: false, viaAusschussantrag: true })).toBe('gesetz-als-ausschussantrag')
     expect(wegFor({ source: 'ris', kind: 'verordnung' })).toBe('verordnung')
     expect(wegFor({ source: 'ris', kind: 'gesetz' })).toBe('gesetz')
     expect(wegFor({ source: 'ris', kind: 'unbestimmt' })).toBeNull()
@@ -556,6 +557,8 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       // The route is known only once the law is kundgemacht.
       'bund/gesetz-als-antrag/begutachtung': null,
       'bund/gesetz-als-antrag/parlament': null,
+      'bund/gesetz-als-ausschussantrag/begutachtung': null,
+      'bund/gesetz-als-ausschussantrag/parlament': null,
       'bund/vorlage-ohne-begutachtung/rv': '/entwuerfe?status=open&station=rv&art=vorlage&begutachtung=ohne',
       'bund/vorlage-ohne-begutachtung/parlament': '/entwuerfe?status=open&station=parlament&art=vorlage&begutachtung=ohne',
       // Open Initiativanträge are rows under „Alle Initiativanträge" only.

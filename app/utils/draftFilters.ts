@@ -39,7 +39,7 @@ import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
 import { DATENLAGE_SOURCES, type DatenlageState } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
-import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation } from '#shared/utils/antragPath'
+import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/antragPath'
 import { topicsFromQuery } from './topics'
 
 /**
@@ -77,8 +77,14 @@ import { topicsFromQuery } from './topics'
  * (`draftKindArt`), since a period the route table does not cover sends it
  * back there. Not `antrag`: that value is „Initiativanträge ohne Entwurf"
  * under `begutachtung=ohne`, rows no draft preceded.
+ *
+ * `als-ausschussantrag` (04.12.2026) is its sibling, „Gesetzesentwürfe, als
+ * Ausschussantrag eingebracht": the drafts whose text the committee's own
+ * motion carried (`committeeRouteCitation`), a row of its own in the route
+ * graphic (maintainer's decision). Matched live for the running period only
+ * (`COMMITTEE_ROUTE_UNAVAILABLE`).
  */
-export type ArtFilter = '' | 'gesetz' | 'als-antrag' | 'verordnung' | 'andere' | OhneArt | 'initiativantraege' | 'staatsvertraege'
+export type ArtFilter = '' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | OhneArt | 'initiativantraege' | 'staatsvertraege'
 
 /**
  * The Art under „Ohne Entwurf" (10.11.2026): the item a row came to the
@@ -106,6 +112,7 @@ const EMPTY_TERM: Record<ArtFilter, string> = {
   '': '0 Entwürfe',
   gesetz: '0 Gesetzesentwürfe',
   'als-antrag': '0 Gesetzesentwürfe',
+  'als-ausschussantrag': '0 Gesetzesentwürfe',
   verordnung: '0 Verordnungsentwürfe',
   andere: '0 andere Entwürfe',
   vorlage: '0 Regierungsvorlagen',
@@ -127,6 +134,7 @@ const RIS_FAILED: Record<ArtFilter, string> = {
   // Under „Ohne Entwurf" and „als Initiativantrag" the RIS half counts
   // nothing; the sentence of „Alle Arten" stands in should it ever be asked.
   'als-antrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
+  'als-ausschussantrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
   vorlage: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
   antrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
   ausschussantrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes sind gerade nicht abrufbar',
@@ -144,6 +152,7 @@ const RIS_PENDING: Record<ArtFilter, string> = {
   verordnung: 'die Verordnungsentwürfe des Bundes werden noch geladen',
   andere: 'die anderen Entwürfe des Bundes werden noch geladen',
   'als-antrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
+  'als-ausschussantrag': 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   vorlage: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   antrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
   ausschussantrag: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
@@ -317,7 +326,7 @@ export function searchBundHalves(
  * (`antragPath.ts`, matched by wording; the row says so itself), offered only
  * for the periods the table covers (`ANTRAG_ROUTE_UNAVAILABLE`).
  */
-export type ArtChoice = '' | 'mit' | 'gesetz' | 'als-antrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'
+export type ArtChoice = '' | 'mit' | 'gesetz' | 'als-antrag' | 'als-ausschussantrag' | 'verordnung' | 'andere' | 'ohne' | 'ohne-vorlage' | 'ohne-antrag' | 'ohne-ausschussantrag' | 'ohne-landesgesetz' | 'initiativantraege' | 'staatsvertraege'
 
 export type ArtGroup = 'mit' | 'ohne' | 'nationalrat'
 
@@ -332,6 +341,7 @@ export const ART_CHOICES: readonly { value: ArtChoice; label: string; group: Art
   { value: 'mit', label: 'Alle mit Entwurf', group: 'mit' },
   { value: 'gesetz', label: 'Gesetzesentwürfe', group: 'mit' },
   { value: 'als-antrag', label: 'Gesetzesentwürfe, als Initiativantrag eingebracht', group: 'mit' },
+  { value: 'als-ausschussantrag', label: 'Gesetzesentwürfe, als Ausschussantrag eingebracht', group: 'mit' },
   { value: 'verordnung', label: 'Verordnungsentwürfe', group: 'mit' },
   { value: 'andere', label: 'Andere Entwürfe', group: 'mit' },
   { value: 'ohne', label: 'Alle ohne Entwurf', group: 'ohne' },
@@ -357,7 +367,7 @@ export function artChoiceLabel(choice: ArtChoice): string {
   return ART_CHOICES.find((c) => c.value === choice)?.label ?? ''
 }
 
-const DRAFT_ARTS: readonly ArtFilter[] = ['gesetz', 'als-antrag', 'verordnung', 'andere']
+const DRAFT_ARTS: readonly ArtFilter[] = ['gesetz', 'als-antrag', 'als-ausschussantrag', 'verordnung', 'andere']
 const OHNE_ARTS: readonly ArtFilter[] = ['vorlage', 'antrag', 'ausschussantrag', 'landesgesetz']
 
 /**
@@ -425,6 +435,13 @@ function antragPathSpanDe(): string {
  * would read as „none took that route".
  */
 export const ANTRAG_ROUTE_UNAVAILABLE = `nur für ${antragPathSpanDe()} erfasst`
+
+/**
+ * „Gesetzesentwürfe, als Ausschussantrag eingebracht" outside the running
+ * period (04.12.2026): the committee's motion is matched live, for the
+ * running period only; the measured table of the closed ones holds none.
+ */
+export const COMMITTEE_ROUTE_UNAVAILABLE = 'nur für die laufende GP erfasst'
 
 export interface ArtSelectOption {
   value: ArtChoice
@@ -511,9 +528,10 @@ export function choiceAdmitsSearchHit(choice: ArtChoice, entry: BegutSearchEntry
  *  for the Antrag that carries its text (`/api/antraege` leaves it out). */
 export function choiceAdmitsMinisterialentwurf(
   choice: ArtChoice,
-  draft: Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'antragCitation'> | null },
+  draft: Pick<DraftSummary, 'active'> & { chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null },
 ): boolean {
   if (choice === 'als-antrag' || choice === 'initiativantraege') return antragRouteCitation(draft) !== null
+  if (choice === 'als-ausschussantrag') return committeeRouteCitation(draft) !== null
   return choiceAdmitsDraft(choice, 'gesetz')
 }
 
@@ -527,7 +545,7 @@ export function draftRowsOf(choice: ArtChoice): { me: boolean; ris: boolean; lae
   // „Alle Initiativanträge": the drafts whose text came as an Antrag only.
   if (choice === 'initiativantraege') return { me: true, ris: false, laender: false }
   const anyKind = (['gesetz', 'verordnung', 'unbestimmt'] as const).some((kind) => choiceAdmitsDraft(choice, kind))
-  return { me: choice === 'als-antrag' || choiceAdmitsDraft(choice, 'gesetz'), ris: anyKind, laender: anyKind }
+  return { me: choice === 'als-antrag' || choice === 'als-ausschussantrag' || choiceAdmitsDraft(choice, 'gesetz'), ris: anyKind, laender: anyKind }
 }
 
 /**
@@ -779,6 +797,7 @@ export function artUnavailableBySources(s: ArtSources): Partial<Record<ArtChoice
   return {
     andere: s.bund ? null : ART_UNAVAILABLE_REASON.andere,
     'als-antrag': s.bund ? null : ART_UNAVAILABLE_REASON.andere,
+    'als-ausschussantrag': s.bund ? null : ART_UNAVAILABLE_REASON.andere,
     ohne,
     'ohne-vorlage': ohne,
     'ohne-antrag': ohne,
@@ -810,12 +829,21 @@ export interface ArtAnswers {
   /** The Ministerialentwürfe came without their chains (`stationsAvailable:
    *  false`): no row can name its route. */
   chainsMissing?: boolean
+  /** The running period ('' while unknown): the committee's route is matched for it alone. */
+  currentGp?: string
 }
 
 /* „als Initiativantrag": a period the route table does not cover, or rows
  * that came without the chain that names the route. */
 function antragRouteReason(a: ArtAnswers, gapText: GapText): string | null {
   if (a.gp && !antragPathsCover(a.gp)) return ANTRAG_ROUTE_UNAVAILABLE
+  return a.chainsMissing ? gapText('unread') : null
+}
+
+/* „als Ausschussantrag": a period other than the running one, or rows
+ * that came without the chain that names the route. */
+function committeeRouteReason(a: ArtAnswers, gapText: GapText): string | null {
+  if (a.gp && a.currentGp && a.gp !== a.currentGp) return COMMITTEE_ROUTE_UNAVAILABLE
   return a.chainsMissing ? gapText('unread') : null
 }
 
@@ -850,6 +878,7 @@ function artReasonsWith(s: ArtSources, a: ArtAnswers, gapText: GapText): Partial
   const bySources = artUnavailableBySources(s)
   if (bySources.ohne) return bySources
   const alsAntrag = bySources['als-antrag'] ?? antragRouteReason(a, gapText)
+  const alsAusschussantrag = bySources['als-ausschussantrag'] ?? committeeRouteReason(a, gapText)
   let ohne: string | null
   if (s.bund) {
     ohne = a.bundLawsFailed
@@ -860,7 +889,7 @@ function artReasonsWith(s: ArtSources, a: ArtAnswers, gapText: GapText): Partial
   } else {
     ohne = a.sbgLaws?.statements === 'pending' && !a.sbgLawsRetrying ? gapText('pending') : null
   }
-  return { ...bySources, 'als-antrag': alsAntrag, ohne, 'ohne-vorlage': ohne, 'ohne-antrag': ohne, 'ohne-ausschussantrag': bySources['ohne-ausschussantrag'] ?? ohne }
+  return { ...bySources, 'als-antrag': alsAntrag, 'als-ausschussantrag': alsAusschussantrag, ohne, 'ohne-vorlage': ohne, 'ohne-antrag': ohne, 'ohne-ausschussantrag': bySources['ohne-ausschussantrag'] ?? ohne }
 }
 
 /**
@@ -1026,7 +1055,7 @@ function parseStatus(v: unknown): DraftStatus {
 function parseArt(v: unknown): ArtFilter {
   const s = firstQueryValue(v)
   if (s === 'ministerialentwurf') return 'gesetz'
-  return s === 'gesetz' || s === 'als-antrag' || s === 'verordnung' || s === 'andere' || s === 'vorlage' || s === 'antrag' || s === 'ausschussantrag' || s === 'landesgesetz' || s === 'initiativantraege' || s === 'staatsvertraege' ? s : ''
+  return s === 'gesetz' || s === 'als-antrag' || s === 'als-ausschussantrag' || s === 'verordnung' || s === 'andere' || s === 'vorlage' || s === 'antrag' || s === 'ausschussantrag' || s === 'landesgesetz' || s === 'initiativantraege' || s === 'staatsvertraege' ? s : ''
 }
 
 function parseEu(v: unknown): EuFilter {

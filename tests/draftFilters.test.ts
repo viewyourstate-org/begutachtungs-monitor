@@ -50,6 +50,7 @@ import {
   withoutDraftRequests,
   withoutDraftRowsOf,
   ANTRAG_ROUTE_UNAVAILABLE,
+  COMMITTEE_ROUTE_UNAVAILABLE,
   choiceAdmitsMinisterialentwurf,
   choiceAdmitsSearchHit,
   draftRowsOf,
@@ -631,7 +632,7 @@ describe('the select „Art" (14.11.2026)', () => {
     const groups = artSelectFor({ chosen: '', others: true, landSelected: true, unavailable: {} })
     expect(groups.map((g) => [g.label, g.options.map((o) => o.label)])).toEqual([
       [null, ['Alle Arten']],
-      ['Mit Entwurf', ['Alle mit Entwurf', 'Gesetzesentwürfe', 'Gesetzesentwürfe, als Initiativantrag eingebracht', 'Verordnungsentwürfe', 'Andere Entwürfe']],
+      ['Mit Entwurf', ['Alle mit Entwurf', 'Gesetzesentwürfe', 'Gesetzesentwürfe, als Initiativantrag eingebracht', 'Gesetzesentwürfe, als Ausschussantrag eingebracht', 'Verordnungsentwürfe', 'Andere Entwürfe']],
       ['Ohne Entwurf', ['Alle ohne Entwurf', 'Regierungsvorlagen ohne Entwurf', 'Initiativanträge ohne Entwurf', 'Ausschussanträge ohne Entwurf', 'Landesgesetze ohne zugeordneten Entwurf']],
       ['Im Nationalrat', ['Alle Initiativanträge', 'Staatsverträge']],
     ])
@@ -837,13 +838,13 @@ describe('the select „Art" (14.11.2026)', () => {
 
     it('disables from the sources alone, without any answer', () => {
       // Neither the Bund nor Salzburg: the three Bund-and-Salzburg options, „Andere" and „als Initiativantrag".
-      expect(disabled(artUnavailableBySources(bgldOnly))).toEqual(['als-antrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
-      expect(disabled(artUnavailableFor(bgldOnly, {}))).toEqual(['als-antrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
+      expect(disabled(artUnavailableBySources(bgldOnly))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
+      expect(disabled(artUnavailableFor(bgldOnly, {}))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege', ...OHNE_BUND_SBG].sort())
       // No Land: „Landesgesetze ohne zugeordneten Entwurf".
       expect(disabled(artUnavailableFor(bundOnly, {}))).toEqual(['ohne-landesgesetz'])
       // No Bund: „Andere Entwürfe", „als Initiativantrag" and the Bund's
       // committee motions; Salzburg keeps „Ohne Entwurf" open.
-      expect(disabled(artUnavailableFor(sbgOnly, {}))).toEqual(['als-antrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege'])
+      expect(disabled(artUnavailableFor(sbgOnly, {}))).toEqual(['als-antrag', 'als-ausschussantrag', 'andere', 'initiativantraege', 'ohne-ausschussantrag', 'staatsvertraege'])
       expect(artUnavailableFor(sbgOnly, {})['ohne-ausschussantrag']).toBe('nur für Gesetze des Bundes')
       // With the Bund, it follows the Bund's laws like the other options of the group.
       expect(artUnavailableFor(bundOnly, { bundLawsFailed: true })['ohne-ausschussantrag']).toBe(begutachtungGapReason('unread'))
@@ -927,6 +928,20 @@ describe('the select „Art" (14.11.2026)', () => {
     const noChain = { active: false }
     const running = { active: true, chain: { antragCitation: '1065/A' } }
     const bundOnly = { bund: true, landsApply: false, ohneLandsApply: false }
+
+    /* 04.12.2026: the committee's own motion, a row and an option of its own. */
+    it('holds under „als Ausschussantrag" the drafts whose row names a committee motion, for the running period only', () => {
+      expect(choiceOf({ art: 'als-ausschussantrag' })).toBe('als-ausschussantrag')
+      const committee = { active: false, chain: { antragCitation: '684 d.B.', antragRoute: 'ausschussantrag' as const } }
+      const antrag = { active: false, chain: { antragCitation: '1162/A' } }
+      expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', committee)).toBe(true)
+      expect(choiceAdmitsMinisterialentwurf('als-ausschussantrag', antrag)).toBe(false)
+      expect(choiceAdmitsMinisterialentwurf('als-antrag', committee)).toBe(false)
+      expect(draftRowsOf('als-ausschussantrag')).toEqual({ me: true, ris: false, laender: false })
+      expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBeNull()
+      expect(artUnavailableFor(bundOnly, { gp: 'XXVII', currentGp: 'XXVIII' })['als-ausschussantrag']).toBe(COMMITTEE_ROUTE_UNAVAILABLE)
+      expect(artUnavailableFor(bundOnly, { gp: 'XXVIII', currentGp: 'XXVIII', chainsMissing: true })['als-ausschussantrag']).toBe(begutachtungGapReason('unread'))
+    })
 
     it('reads and writes `art=als-antrag`, apart from `antrag` (Initiativanträge ohne Entwurf)', () => {
       expect(choiceOf({ art: 'als-antrag' })).toBe('als-antrag')

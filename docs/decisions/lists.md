@@ -134,7 +134,13 @@ and the site search. What an entry holds, and the other areas:
   match of `antragPath.ts`, plus the stated successor of a Beschluss not
   promulgated), and its rows state the route themselves; outside the
   periods the table covers, or without the chains, it stands disabled with
-  its reason, never as an empty list.
+  its reason, never as an empty list. „Gesetzesentwürfe, als
+  Ausschussantrag eingebracht" (`art=als-ausschussantrag`, 04.12.2026,
+  maintainer's decision: a row and an option of its own) is its sibling for
+  the committee's own motion (`committeeRouteCitation`), the same kind of
+  subset; it is matched live for the running period only, so another period
+  disables it („nur für die laufende GP erfasst"). The two never share a
+  row, and „als Initiativantrag" stays true to its name.
 
 ## The span select
 

@@ -118,6 +118,7 @@ export const WEG_STATIONS: readonly WegStation[] = WEG_STATION_ORDER.map((id) =>
 export const WEG_IDS = [
   'gesetz',
   'gesetz-als-antrag',
+  'gesetz-als-ausschussantrag',
   'vorlage-ohne-begutachtung',
   'antrag-ohne-begutachtung',
   'ausschussantrag',
@@ -289,6 +290,29 @@ export const WEGE: readonly Weg[] = [
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
     // on an inactive draft, `stationMap.ts`), so no view holds such a draft
     // open in Begutachtung or at Parlament.
+    openSkip: ['begutachtung', 'parlament'],
+  },
+  /* A Ministerialentwurf whose text became law as the committee's own
+   * motion (04.12.2026, maintainer's decision: a row of its own beside the
+   * Initiativantrag's): matched by wording as the law arrives
+   * (`routePathsService.ts`), the list's option of the same name in the
+   * plural (`committeeRouteCitation`). 129/ME XXVIII → 684 d.B.
+   *  - Begutachtung: as `gesetz`.
+   *  - Regierungsvorlage: none; the committee moves the text itself.
+   *  - Parlament: § 27 Abs. 1 GOG-NR („Selbständige Anträge … die mit dem
+   *    im Ausschuß behandelten Gegenstand in inhaltlichem Zusammenhang
+   *    stehen"); § 23b Abs. 1 GOG-NR names the committees' Anträge.
+   *  - Kundgemacht: Art. 49 B-VG. */
+  {
+    id: 'gesetz-als-ausschussantrag',
+    level: 'bund',
+    label: 'Gesetzesentwurf, als Ausschussantrag eingebracht',
+    note: null,
+    noteLink: null,
+    notFollowed: null,
+    cells: row(['durch', 'stellungnahme', 'entfaellt', 'stellungnahme', 'durch']),
+    href: '/entwuerfe?art=als-ausschussantrag',
+    // As the Initiativantrag's: the route is known only once kundgemacht.
     openSkip: ['begutachtung', 'parlament'],
   },
   /* `vorlageStations` with `withoutBegutachtung`; the list's option
@@ -1598,7 +1622,7 @@ export function euWegFor(f: EuWegFacts): EuWegId | null {
  * draft's page and the list point at the same row.
  */
 export type WegFacts =
-  | { source: 'ministerialentwurf'; viaAntrag: boolean }
+  | { source: 'ministerialentwurf'; viaAntrag: boolean; viaAusschussantrag?: boolean }
   | { source: 'ris'; kind: RisConsultationKind }
   | { source: 'vorlage'; ityp: 'I' | 'A'; withoutBegutachtung: boolean; itemKind?: ProcedureItemKind }
   | { source: 'land'; kind: LandDraftKind }
@@ -1607,7 +1631,7 @@ export type WegFacts =
 export function wegFor(f: WegFacts): WegId | null {
   switch (f.source) {
     case 'ministerialentwurf':
-      return f.viaAntrag ? 'gesetz-als-antrag' : 'gesetz'
+      return f.viaAntrag ? 'gesetz-als-antrag' : f.viaAusschussantrag ? 'gesetz-als-ausschussantrag' : 'gesetz'
     case 'ris':
       // `unbestimmt` holds programmes besides Staatsverträge and
       // Vereinbarungen (`RIS_KIND_LABEL`): no row fits for certain.
