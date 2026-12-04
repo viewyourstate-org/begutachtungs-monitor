@@ -16,14 +16,47 @@ checked and stated; a `robots.txt` that excludes programs is asked first).
 | Instrument | Verdict | Why |
 |---|---|---|
 | Petition an das Europäische Parlament | link, never follow | no machine source; the portal answers programs with 403, and the EP's legal notice forbids circumventing technical measures |
-| Oberösterreich | build first | a register the monitor already reads, 281 petitions and 270 answers in GP XXIX, reuse granted with attribution |
-| Vorarlberg | build after asking | 4–6 a year, readable, reuse of text not stated |
-| Burgenland | build after asking | 52 in GP XXII, 3 in XXIII; the item page opens by postback; reuse not stated |
+| Oberösterreich | build first | a register the monitor already reads, 279 petitions and 270 answers in GP XXIX, each answer's letter online from May 2023 (161 of 270), reuse granted with attribution |
+| Vorarlberg | build after asking | 4–6 a year, readable; arrival and the presidium's hearing, no answer, statement or outcome published; reuse of text not stated |
+| Burgenland | build after asking | 52 in GP XXII, 3 in XXIII; each item has an address of its own; the submitter and outcome fields are empty since March 2022; reuse not stated |
 | Tirol | ask the Landtag first | the only source sits on `lte.tirol.gv.at`, whose `robots.txt` excludes all; it has online support like the Nationalrat |
 | Steiermark | ask the Landtag | the platform sits behind a CAPTCHA „vor automatisierten Zugriffen" |
 | Wien | do not follow | the law confines the petition to „Verwaltung der Gemeinde"; no route to a norm |
-| Salzburg, Niederösterreich, Kärnten | gap sentence | no petition type in the register |
+| Niederösterreich | build after asking | the register's type „Eingabe an den Landtag" (EL): 51 since 2015, each with a dated course and how it ended; reuse needs the written permission the Impressum asks for |
+| Salzburg | wait | the portal and the Landtag's register share a host whose `robots.txt` answered 503 three times on 04.12.2026 |
+| Kärnten | gap sentence | no register; the host's `robots.txt` excludes programs (04.12.2026) |
 | Volksabstimmung, Volksbefragung | never follow | too rare to fill a list |
+
+## What the measurement of 04.12.2026 changed
+
+Every source without a block was read in full that day
+(`petitionen-laender-und-eu.md`, section 4; the table above is updated).
+For the steps below:
+
+- **1a is answered.** A petition's or answer's page opens without a
+  session at `InternetLtgBeilagenAnzeige.jsp?jahr=<j>&nummer=<n>&gp=<GP>`.
+  It carries no arrival date and no committee, only the document and
+  „Bezüge auf andere Landtagsbeilagen", which join answer and petition and
+  nothing else. 268 of 270 answers carry their petition's number plus 5000;
+  ten petitions of 2024 to 2026 have no answer yet.
+- **1b joins by +5000 and the Bezüge,** not by the subject. A letter that
+  answers several petitions stands once per petition.
+- **1c's rail comes from the answer's letter,** from May 2023 on: the
+  committee's sessions, the vote with the groups against, the outcome
+  („kein Handlungsbedarf" for 120 of 161). For the 109 answers before May
+  2023 the register holds the subject alone; the rail then says
+  „beantwortet" without a date or an outcome, and why.
+- **Decision 3 moved:** a Landesregierung's statement to a Landtag, and the
+  Landtag's answer it is attached to, may be read (maintainer, 04.12.2026,
+  `docs/decisions/legal.md`). What a reader keeps is the dates, sessions,
+  vote, outcome and the office that gave the statement; names and the
+  letterhead are dropped on the server. The petition's own text stays a
+  link.
+- **Step 2:** Burgenland's item page has a direct address; only the view's
+  second page needs a postback. Vorarlberg publishes no answer at all, so
+  its rail ends at the hearing for good, not „until found".
+- **Niederösterreich joins step 2,** with the same letter round; Salzburg
+  waits for its `robots.txt`.
 
 ## Decisions for the maintainer
 
@@ -128,9 +161,17 @@ every field), and the session wall.
   (title, period, „Eingelangt"). The answer within three months (Art. 10
   L-V) is not in the item; until it is found in the LIS, the rail ends at
   „Eingelangt" and the note states the duty, never a missed deadline.
-- Burgenland: the views per period; the item page by postback (the
-  helper `postbackDocument` in `server/utils/laender/session.ts`, which
-  `tirol.ts` already uses). Measure first, like 1a.
+- Burgenland: the views per period; the item page at
+  `Petition.xsp?action=openDocument&documentId=<id>`, the second page of a
+  view by postback (the helper `postbackDocument` in
+  `server/utils/laender/session.ts`, which `tirol.ts` already uses).
+  Measured on 04.12.2026: since March 2022 the page names no submitter and
+  carries the answer only as an attachment.
+- Niederösterreich: the register's list `gegenstaende?q=typ%3AEL` and one
+  page per item; the course (Einbringung, Zuweisung, Behandlung) dated, the
+  ending in words („erledigt durch Brief an …, kein Antrag an den
+  Landtag"). The submitter stands in the title, a private person in 12 of
+  51: the title cut of decision 2 applies.
 - Same title and privacy rules; the titles read so far name no person.
 
 ### Step 3 — Tirol and Steiermark, after the Landtag's answer

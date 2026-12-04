@@ -373,20 +373,29 @@ gezählt.
 
 ### Kurz: die 52 Zellen
 
-| Tabelle | Zellen | beantwortet | davon ja / teils / nein | weiter offen | davon, weil die Quelle Programme abweist oder nicht gefragt wurde |
-|---|---|---|---|---|---|
-| Entwürfe | 3 | 3 | 0 / 3 / 0 | 0 | – |
-| Anliegen, EU | 3 | 1 | 0 / 1 / 0 | 2 | 2 (Portal des Europäischen Parlaments) |
-| Anliegen, Länder | 46 | 18 | 8 / 5 / 5 | 28 | 20 (Kärnten 6, Steiermark 6, Salzburg 5, Tirol 3) |
-| **zusammen** | **52** | **22** | **8 / 9 / 5** | **30** | **22** |
+| Tabelle | Zellen | ja | teils | nein | für Programme gesperrt | offen |
+|---|---|---|---|---|---|---|
+| Entwürfe | 3 | 0 | 3 | 0 | 0 | 0 |
+| Anliegen, EU | 3 | 0 | 1 | 0 | 2 (Portal des Europäischen Parlaments) | 0 |
+| Anliegen, Länder | 46 | 5 | 7 | 11 | 23 (Kärnten 6, Steiermark 6, Salzburg 5, Tirol 6) | 0 |
+| **zusammen** | **52** | **5** | **11** | **11** | **25** | **0** |
 
-„Ja", „teils" und „nein" sagen, was die Quelle veröffentlicht. Der Monitor
-liest von allem, was hier neu beantwortet ist, nichts. Von den übrigen
-acht offenen Zellen sind vier „Folge": Keine gelesene Quelle eines Landes
-hat ein Feld, das eine Petition mit einem späteren Gesetz verknüpft, und
-ein Fehlen ist damit nicht belegt. Die anderen vier: Niederösterreich ·
-Stellungnahmen, Vorarlberg · Eingebracht von, Stellungnahmen und
-Erledigung.
+„Ja", „teils" und „nein" sagen, was die Quelle veröffentlicht; der Monitor
+liest von allem, was hier neu beantwortet ist, nichts. „Für Programme
+gesperrt" ist eine Quelle, die Programme abweist: mit 403, einer
+Sicherheitsprüfung oder einer `robots.txt`, die sie ausschließt oder nicht
+antwortet. Am Vormittag blieben 30 Zellen offen, 22 davon aus diesem Grund.
+Am Nachmittag entschied der Maintainer: Was der Monitor nicht lesen darf,
+ist für ihn nicht „veröffentlicht", und eine gesperrte Zelle ist nie „nicht
+erhoben" (`docs/decisions/ui.md`). Die übrigen acht wurden ganz gelesen,
+ohne Stichprobe (`petitionen-laender-und-eu.md`, Abschnitt 4).
+
+Dabei änderten sich sechs Zellen, die schon eine Antwort hatten: Burgenland
+· Eingebracht von („ja" → „teils"; das Feld ist seit März 2022 leer),
+Oberösterreich · Stellungnahmen und Erledigung („ja" → „teils"; die
+Schreiben stehen erst seit Mai 2023 im System), Vorarlberg · Verlauf („ja"
+→ „teils"; die Anhörung steht auf 44 der 53 Seiten seit 2017), Salzburg ·
+Liste und Unterstützungen („ja" → „gesperrt"; dasselbe Portal).
 
 ### 1. Steiermark · Weg
 
@@ -511,7 +520,11 @@ eines Eintrags nach dem Ende erreichbar bleibt.
 ### Was den übrigen Zellen widerspricht
 
 - **Die Titelsuche der Steiermark:** drei falsche Kundmachungen (oben,
-  Abschnitt 1). Ob andere Länder Gleiches zeigen, ist nicht gemessen.
+  Abschnitt 1). Am Nachmittag an allen Ländern gemessen: ein weiterer in
+  Burgenland, LGBl. Nr. 49/2022 für die Novelle des Tourismusgesetzes
+  (beschlossen am 05.05.2022, Frist bis 30.05.2022). Eine Prüfung des
+  Datums auch ohne Frist oder bei Verordnungen hielte richtige Funde ab, in
+  Salzburg und in Burgenland.
 - **Anliegen · Burgenland · Verlauf** („die Seite einer Petition hat keine
   eigene Adresse"): Für die XXII. und XXIII. Periode trägt jede Petition
   eine; nur die Ansichten der XIX. bis XXI. haben keine.
@@ -526,7 +539,8 @@ eines Eintrags nach dem Ende erreichbar bleibt.
   nicht lesen darf, ist für ihn nicht „veröffentlicht". Die Zelle bleibt
   „für Programme gesperrt", ebenso die drei, die aus derselben Liste kommen
   (Unterstützungen, Verlauf, Erledigung), bis die Landtagsdirektion
-  geantwortet hat (`docs/decisions/ui.md`).
+  geantwortet hat (`docs/decisions/ui.md`); seit dem Nachmittag alle
+  sieben Zellen Tirols.
 
 ### Nebenbefunde: Zugang zu Quellen, die der Monitor schon liest
 
@@ -538,7 +552,7 @@ Nicht Gegenstand dieser Erhebung, aber beim Fragen gesehen:
   diesen Host (`server/utils/laender/kaernten.ts`). Ob die Datei neu ist,
   ist nicht belegt.
 - **Salzburg:** Die `robots.txt` von `service.salzburg.gv.at` antwortete
-  am 04.12.2026 zweimal mit 503. Nach RFC 9309 gilt dann alles als
+  am 04.12.2026 dreimal mit 503, zuletzt um 13:49 Uhr. Nach RFC 9309 gilt dann alles als
   gesperrt. Der Leser der Entwürfe Salzburgs liest diesen Host
   (`server/utils/laender/salzburg.ts`).
 - **Register der Europäischen Bürgerinitiative:** Auf die Anfrage nach der
@@ -629,3 +643,11 @@ RIS (`ogd.ris.bka.gv.at` 28, `data.bka.gv.at` 6), `data.europarl.europa.eu`
 von `www2.land-oberoesterreich.gv.at` und `www.data.gv.at`: keine
 Einschränkung), 204 (drei Abfragen der Schnittstelle des Parlaments ohne
 Inhalt). Keine 429, keine Sicherheitsprüfung.
+
+Am Nachmittag, zwischen 13:50 und 14:22 Uhr, 1.062 weitere an sechs Hosts
+der Landtage: `www2.land-oberoesterreich.gv.at` 534, `suche.vorarlberg.at`
+284, `noe-landtag.gv.at` 184, `ltmobil.bgld-landtag.at` 56,
+`vorarlberg.at` 2, `www.bgld-landtag.at` 2; dazu die dritte an die
+`robots.txt` von `service.salzburg.gv.at` (503). Antworten außer 200: fünf,
+eine `robots.txt` mit 404 (keine Einschränkung), zwei falsch
+zusammengesetzte Adressen und zwei Netzfehler. Keine Sperre.
