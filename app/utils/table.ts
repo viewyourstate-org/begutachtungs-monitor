@@ -14,7 +14,16 @@
  */
 export const TABLE = 'w-full border-separate border-spacing-0 text-sm'
 export const TABLE_HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
-export const TABLE_HEAD_CELL = 'border-b border-hairline bg-surface'
+/*
+ * A head cell's names are smaller than the data under them (maintainer,
+ * 04.12.2026): at the cells' size and in grey they read as one more row.
+ * Labels small, data large, as the matrix of `/datenlage` names its steps;
+ * the grey stays AAA at 12 px (ink-secondary on white, 9:1). The line under
+ * the head is one step darker than the rows' hairlines (`hairline-on-frame`,
+ * the site's next line), so the head ends where the data begins. Tried and
+ * taken back the same day: the page's grey ground and semibold ink.
+ */
+export const TABLE_HEAD_CELL = 'border-b border-hairline-on-frame bg-surface text-xs'
 export const TABLE_BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
 export const TH = 'px-3 py-2 font-medium'
 export const TD = 'px-3 py-2'

@@ -134,6 +134,13 @@ the reasoning in full stands in that component's header comment.
   Below a sheet of 44rem it stacks, as the matrices of `/datenlage` do. The
   page is `max-w-4xl` for it, as `/datenlage`, `/wege` and `/zahlen` are.
   A hash that names a row, or an anchor inside its detail, opens it.
+- **A table's names are smaller than its data** (maintainer, 04.12.2026):
+  the head cells of every plain table (`TABLE_HEAD_CELL`) set their names
+  at 12 px in the secondary grey (9:1 on white), over a line one step
+  darker than the rows' hairlines. At the cells' size the head read as one
+  more row. Rejected the same day: the page's grey ground and semibold ink
+  for the head. The matrices (`/datenlage`, `/wege`) and a law's comparison
+  keep heads of their own.
 - **A table's head: names at the top, their info at the bottom**
   (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
   A head cell holds a column's name and may hold an info under it (ticks

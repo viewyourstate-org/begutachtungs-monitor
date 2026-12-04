@@ -126,7 +126,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
               :key="gi"
               scope="colgroup"
               :colspan="g.span"
-              :class="[TH, 'bg-surface pb-0 align-bottom text-ink', gi > 0 && g.label && 'border-l border-hairline']"
+              :class="[TH, 'bg-surface pb-0 align-bottom text-xs font-semibold text-ink', gi > 0 && g.label && 'border-l border-hairline']"
             >
               {{ g.label }}
             </th>
