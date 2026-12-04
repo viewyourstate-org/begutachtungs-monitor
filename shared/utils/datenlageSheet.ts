@@ -94,6 +94,19 @@ export interface DatenlageSheetGroup {
   key: string
   /** The bar's words. */
   label: string
+  /**
+   * What the bar's rows are, where the label alone does not say it: under
+   * the Anliegen's „Länder" a row is a Land and stands for its petition to
+   * the Landtag, under „EU" and „Bund" a row is an instrument (04.12.2026).
+   * Drawn in the bar after the label and a middle dot, in normal weight.
+   */
+  of?: string
+  /**
+   * One sentence under the bar, in secondary ink. A row of its own under
+   * the bar, not part of the row group's header: a screen reader repeats
+   * that header at every cell of the group.
+   */
+  note?: string
   rows: readonly DatenlageSheetRow[]
 }
 

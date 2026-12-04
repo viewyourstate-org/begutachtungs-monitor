@@ -61,10 +61,21 @@ export const DATENLAGE_ANLIEGEN_DE = {
   // The old block's first sentence, still true.
   intro: 'Petitionen, Bürgerinitiativen und Volksbegehren sind keine Entwürfe und gehen keinen der Schritte oben.',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
-  // PLE, introduction (only petitions examined) and date; LTR „Nicht geprüft"; UPL:10.
-  // Wien's row is the petition to the Gemeinderat (PLE, Wien; the row's own
-  // summary), named here since a second reader's test (04.12.2026).
-  note: 'Die Zeile eines Landes gilt der Petition an seinen Landtag, in Wien der Petition an den Gemeinderat; Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben. Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
+  // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
+  // Länder is not surveyed, stood here until 04.12.2026; the bar „Länder" says it since
+  // (`DATENLAGE_ANLIEGEN_LAND_BAR`), and Wien's row names its Gemeinderat.
+  note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
+} as const
+
+/**
+ * The bar „Länder" says what its rows are (04.12.2026): under „EU" and
+ * „Bund" a row is an instrument, under „Länder" a Land, standing for the
+ * petition to its Landtag; until then only the sentence under the table said
+ * so. PLE, introduction (only petitions examined).
+ */
+export const DATENLAGE_ANLIEGEN_LAND_BAR = {
+  of: 'Petition an den Landtag',
+  note: 'Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
 } as const
 
 export type DatenlageAnliegenStep = 'liste' | 'wer' | 'unterstuetzung' | 'verlauf' | 'stellungnahmen' | 'erledigung' | 'folge'
@@ -355,9 +366,9 @@ const SUMMARY: Readonly<Record<string, string>> = {
   eci: `Der Monitor folgt jeder Europäischen Bürgerinitiative von der Registrierung bis zur Antwort der Kommission, mit den Unterstützungen insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}. Quelle ist das Register der Europäischen Bürgerinitiative.`,
   'ep-petition': 'Der Monitor verlinkt das Petitionsportal des Europäischen Parlaments. Es bietet keine Schnittstelle und weist automatische Abfragen ab.',
   petition: 'Der Monitor folgt Petitionen an den Nationalrat auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen sind die Liste der Gegenstände des Parlaments mit dem Verlauf jedes Gegenstands und die Liste der Beteiligungen mit den Zahlen der Unterstützungen und Stellungnahmen.',
-  buergerinitiative: 'Der Monitor folgt parlamentarischen Bürgerinitiativen auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen wie bei der Petition.',
-  volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
-  'petition-bundesrat': 'Der Monitor folgt Petitionen an den Bundesrat auf eigenen Seiten, solange der Bundesrat sie behandelt. Quellen wie bei der Petition.',
+  buergerinitiative: 'Der Monitor folgt parlamentarischen Bürgerinitiativen auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
+  volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
+  'petition-bundesrat': 'Der Monitor folgt Petitionen an den Bundesrat auf eigenen Seiten, solange der Bundesrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
   bgld: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag führt sie in einer Ansicht je Gesetzgebungsperiode.',
   ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt.',
   noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Ob das Register des Landtags sie führt, ist nicht geprüft.',
@@ -369,11 +380,16 @@ const SUMMARY: Readonly<Record<string, string>> = {
   w: 'Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde; der Monitor folgt ihr nicht. Ob es eine Petition an den Landtag gibt, ist nicht geprüft.',
 }
 
-/** The rows' names, as `/wege` writes them (`app/utils/wege.ts`); the Länder's `LAND_NAME`. */
+/**
+ * The rows' names, as `/wege` writes them (`app/utils/wege.ts`); the Länder's `LAND_NAME`.
+ * The Petition names its addressee here alone (04.12.2026): beside „Petition an den
+ * Bundesrat" and a bar of petitions to the Landtage, „Petition" did not say which one.
+ * Elsewhere on the site it stays „Petition".
+ */
 const NAME: Readonly<Record<keyof typeof EU | keyof typeof BUND, string>> = {
   eci: 'Europäische Bürgerinitiative',
   'ep-petition': 'Petition an das Europäische Parlament',
-  petition: 'Petition',
+  petition: 'Petition an den Nationalrat',
   buergerinitiative: 'Parlamentarische Bürgerinitiative',
   volksbegehren: 'Volksbegehren',
   'petition-bundesrat': 'Petition an den Bundesrat',
@@ -383,15 +399,22 @@ const NAME: Readonly<Record<keyof typeof EU | keyof typeof BUND, string>> = {
 const ROW_SLUG: Readonly<Record<keyof typeof EU | keyof typeof BUND, string>> = {
   eci: 'europaeische-buergerinitiative',
   'ep-petition': 'petition-europaeisches-parlament',
-  petition: 'petition',
+  petition: 'petition-nationalrat',
   buergerinitiative: 'buergerinitiative',
   volksbegehren: 'volksbegehren',
   'petition-bundesrat': 'petition-bundesrat',
 }
 
-function row(key: string, name: string, slug: string, cells: Cells): DatenlageSheetRow {
-  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key]!, cells, links: datenlageAnliegenLinks(key) }
+function row(key: string, name: string, slug: string, cells: Cells, rowName = name): DatenlageSheetRow {
+  return { key, id: `anliegen-${slug}`, name, rowName, summary: SUMMARY[key]!, cells, links: datenlageAnliegenLinks(key) }
 }
+
+/**
+ * Wien's row names its addressee on the row (04.12.2026): under the bar's „Petition an den
+ * Landtag" it is the petition to the Gemeinderat (PLE, Wien). In an opened step, in
+ * sentences and lists it stays „Wien".
+ */
+const LAND_ROW_NAME: Readonly<Partial<Record<LandCode, string>>> = { w: 'Wien (Gemeinderat)' }
 
 /** Every row's cells, by row key: for the tests and the reading page. */
 export const DATENLAGE_ANLIEGEN_CELLS: Readonly<Record<string, Cells>> = { ...EU, ...BUND, ...LAENDER }
@@ -425,7 +448,12 @@ export const DATENLAGE_ANLIEGEN_SHEET: DatenlageSheet = {
   groups: [
     { key: 'eu', label: EU_BAR_LABEL_DE, rows: (['eci', 'ep-petition'] as const).map((k) => row(k, NAME[k], ROW_SLUG[k], EU[k])) },
     { key: 'bund', label: LEVEL_LABEL_DE.bund, rows: (['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'] as const).map((k) => row(k, NAME[k], ROW_SLUG[k], BUND[k])) },
-    { key: 'land', label: LEVEL_LABEL_DE.land, rows: LAND_CODES.map((land) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land])) },
+    {
+      key: 'land',
+      label: LEVEL_LABEL_DE.land,
+      ...DATENLAGE_ANLIEGEN_LAND_BAR,
+      rows: LAND_CODES.map((land) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land], LAND_ROW_NAME[land])),
+    },
   ],
   steps: DATENLAGE_ANLIEGEN_STEPS,
   phases: DATENLAGE_ANLIEGEN_PHASES,

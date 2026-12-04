@@ -415,8 +415,22 @@ the reasoning in full stands in that component's header comment.
   from the EU's section to the Anliegen. A Land's row of the Anliegen is the
   petition to its Landtag, from one reading of the Länder's sources
   (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
-  reads no Land's petitions, and the paragraph under the table says both.
-  Every line of the old blocks stands in a cell, a row's summary or the
+  reads no Land's petitions, and the paragraph under the table says so.
+  **A bar names what its rows are when they are not what the other bars'
+  rows are** (maintainer, 04.12.2026): under „EU" and „Bund" a row is an
+  instrument, under „Länder" a Land, so that bar reads „Länder · Petition
+  an den Landtag", the addition in normal weight (`DatenlageSheetGroup`
+  `of`), and its note says what of the Länder is not surveyed. Until then
+  only the paragraph under the table said what a Land's row stands for, and
+  a reader found the bar confusing. The note is a row of its own under the
+  bar, one cell across the table, not part of the bar's `<th
+  scope="rowgroup">`: a screen reader repeats a row group's header at every
+  cell of the group, and a sentence there would be read at each mark. Bar
+  and note read as one band; the note carries the bar's bottom hairline.
+  Wien's row reads „Wien (Gemeinderat)", its name in an opened step stays
+  „Wien"; in this table alone the Bund's „Petition" is „Petition an den
+  Nationalrat", beside „Petition an den Bundesrat" and the bar of the
+  Landtage. Every line of the old blocks stands in a cell, a row's summary or the
   section's one sentence; no text states a licence. The bar „EU" is no level
   of `LEVELS` (`EU_BAR_LABEL_DE`): `/wege` draws a group per level and would
   gain an empty one. One component draws the three sheets from data, and

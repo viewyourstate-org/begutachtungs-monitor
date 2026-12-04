@@ -68,10 +68,19 @@ describe('the sheets of the page', () => {
     expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.rows.map((r) => r.key))).toEqual([
       ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], [...LAND_CODES],
     ])
-    const wegeNames = { eci: 'eu-buergerinitiative', petition: 'anliegen-petition', buergerinitiative: 'anliegen-buergerinitiative', volksbegehren: 'anliegen-volksbegehren', 'petition-bundesrat': 'anliegen-petition-bundesrat' } as const
+    const wegeNames = { eci: 'eu-buergerinitiative', buergerinitiative: 'anliegen-buergerinitiative', volksbegehren: 'anliegen-volksbegehren', 'petition-bundesrat': 'anliegen-petition-bundesrat' } as const
     for (const [key, wegeId] of Object.entries(wegeNames)) {
       const row = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!
       expect(findById(WEG_MATRICES, wegeId)[0]!.label, key).toBe(row.name)
+    }
+    // In this table alone the Petition names its addressee (04.12.2026); /wege keeps „Petition".
+    const petition = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'petition')!
+    expect([petition.name, petition.rowName, petition.id]).toEqual(['Petition an den Nationalrat', 'Petition an den Nationalrat', 'anliegen-petition-nationalrat'])
+    expect(findById(WEG_MATRICES, 'anliegen-petition')[0]!.label).toBe('Petition')
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'petition-bundesrat')!.id).toBe('anliegen-petition-bundesrat')
+    for (const key of ['buergerinitiative', 'volksbegehren', 'petition-bundesrat']) {
+      const summary = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.summary
+      expect(summary, key).toMatch(/Quellen wie bei der Petition an den Nationalrat[.;]/)
     }
     for (const land of LAND_CODES) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === land)!.name).toBe(LAND_NAME[land])
     expect(DATENLAGE_ANLIEGEN_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Das Anliegen', 3], ['Die Behandlung', 3], ['Danach', 1]])
@@ -134,6 +143,8 @@ describe('the anchors of the page', () => {
     expect(open({ schritt: 'eu-gemeldet' })).toEqual({ source: null, step: 'eu-gemeldet' })
     expect(open({ quelle: 'quatsch', schritt: 'eu-texte' })).toEqual({ source: null, step: 'eu-texte' })
     expect(open({ quelle: 'petition' })).toEqual({ source: null, step: null }) // a key, not an anchor
+    expect(open({ quelle: 'anliegen-petition' })).toEqual({ source: null, step: null }) // the row's id until 04.12.2026, never deployed
+    expect(open({ quelle: 'anliegen-petition-nationalrat' })).toEqual({ source: 'anliegen-petition-nationalrat', step: null })
   })
 })
 
@@ -154,10 +165,21 @@ describe('the legend and the fold of each sheet', () => {
     expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/der Monitor liest die Petitionen keines Landes\.$/)
   })
 
-  it('says under the Anliegen that Wien\'s row is the petition to the Gemeinderat, as the row does (04.12.2026)', () => {
-    expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/^Die Zeile eines Landes gilt der Petition an seinen Landtag, in Wien der Petition an den Gemeinderat; /)
+  it('says in the bar „Länder" what its rows are, and in its note what is not surveyed; no other bar gets either (04.12.2026)', () => {
+    const land = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!
+    expect(land.of).toBe('Petition an den Landtag')
+    expect(land.note).toBe('Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.')
+    for (const sheet of DATENLAGE_SHEETS) {
+      for (const g of sheet.groups) if (g !== land) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
+    }
+    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.')
+  })
+
+  it('names Wien\'s row „Wien (Gemeinderat)" on the row and „Wien" in an opened step, as the summary says (04.12.2026)', () => {
     const wien = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!.rows.find((r) => r.key === 'w')!
+    expect([wien.rowName, wien.name]).toEqual(['Wien (Gemeinderat)', 'Wien'])
     expect(wien.summary).toContain('Gemeinderat')
+    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) if (row.key !== 'w') expect(row.rowName, row.key).toBe(row.name)
   })
 
   it('explains only the states a sheet uses', () => {
@@ -261,7 +283,7 @@ describe('the figures of the two tables', () => {
   it('stands the 354 and 122 at „Erledigung", Petition and Bürgerinitiative together: a line of its own in the opened step, under both rows in an opened row', () => {
     const [joint] = datenlageSheetJointFiguresAt(DATENLAGE_ANLIEGEN_SHEET, 'erledigung')
     expect(joint!.text).toMatch(/354 .* 122 /)
-    expect(joint!.joint).toBe('Petition und Parlamentarische Bürgerinitiative')
+    expect(joint!.joint).toBe('Petition an den Nationalrat und Parlamentarische Bürgerinitiative')
     for (const row of ['petition', 'buergerinitiative']) {
       expect(datenlageSheetFiguresAt(DATENLAGE_ANLIEGEN_SHEET, row, 'erledigung')).toEqual([joint])
       expect(datenlageSheetRowFiguresAt(DATENLAGE_ANLIEGEN_SHEET, row, 'erledigung')).toEqual([])

@@ -273,8 +273,11 @@ const STRETCH = [
   'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
 ].join(' ')
 
-/* A bar of the sheet, the levels' and before them the phases'. */
-const BAR = 'block border-b border-hairline bg-page px-4 py-1.5 text-left text-[0.8125rem] font-semibold text-ink @[44rem]:table-cell'
+/* A bar of the sheet, the levels' and before them the phases'. Its padding
+ * and bottom hairline are set where it is drawn: a bar with a note
+ * (`group.note`, 04.12.2026) hands both to the note's row, so the two read
+ * as one band. */
+const BAR = 'block bg-page px-4 text-left text-[0.8125rem] font-semibold text-ink @[44rem]:table-cell'
 
 /* The scroll margin of a head and a fold: the sticky head's height and air. */
 const SCROLL = 'scroll-mt-[8.5rem] @[44rem]:scroll-mt-16'
@@ -538,9 +541,18 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
 
       <tbody v-for="(group, gi) in groups" :key="group.key" class="block @[44rem]:table-row-group">
         <tr class="block @[44rem]:table-row">
-          <th :colspan="span" scope="rowgroup" :class="[BAR, gi > 0 && 'border-t border-hairline']">
-            {{ group.label }}
+          <th :colspan="span" scope="rowgroup" :class="[BAR, group.note ? 'pt-1.5 pb-0.5' : 'border-b border-hairline py-1.5', gi > 0 && 'border-t border-hairline']">
+            {{ group.label }}<span v-if="group.of" class="font-normal"> · {{ group.of }}</span>
           </th>
+        </tr>
+        <!-- The bar's note: a row of its own, not part of the row group's
+             header, which a screen reader repeats at every cell of the
+             group. Bar and note read as one band; the note keeps the
+             bar's hairline. -->
+        <tr v-if="group.note" class="block @[44rem]:table-row">
+          <td :colspan="span" class="block border-b border-hairline bg-page px-4 pb-1.5 text-[0.8125rem] leading-snug text-ink-secondary @[44rem]:table-cell">
+            {{ group.note }}
+          </td>
         </tr>
         <template v-for="(source, si) in group.rows" :key="source.key">
           <tr
