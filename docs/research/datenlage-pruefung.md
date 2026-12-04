@@ -343,3 +343,289 @@ Begutachtungen nennt, führen keine Verordnungsentwürfe.
 
 Die `robots.txt` von `ltmobil.bgld-landtag.at` antwortete 404 (wie am
 15.11.2026); nach RFC 9309 heißt das: keine Einschränkung. Drei Seiten dort.
+
+## Erhebung 04.12.2026: alle Zellen „nicht erhoben"
+
+**Stand 04.12.2026.** Die drei Tabellen von `/datenlage` führten 52 Zellen
+„nicht erhoben": drei in der Tabelle der Entwürfe (Steiermark · Weg,
+Steiermark · Texte, Vorarlberg · Verordnungen), keine in „Gesetzgebung der
+EU", 49 in „Anliegen". Eine Frage je Zelle: Veröffentlicht die Quelle es
+ganz, zum Teil oder nicht, und was bräuchte der Monitor, um es zu lesen?
+Dieser Abschnitt beantwortet die drei Zellen der Entwürfe und fasst alle 52
+zusammen. Die 49 Zellen der Anliegen stehen einzeln in
+`petitionen-laender-und-eu.md`, Abschnitt 4.
+
+**Methode.** Gelesen am 04.12.2026 zwischen 12:26 und 12:45 Uhr über ein
+Messskript mit der Kennung des Monitors (`scripts/lib/http.ts`):
+`robots.txt` zuerst, jede Adresse einmal, je Host höchstens eine Anfrage in
+der Sekunde, beim RIS eine alle drei Sekunden, wie seine `robots.txt`
+bittet. Gespeichert und an der Kopie gearbeitet. 145 Anfragen an 22 Hosts,
+beide Abschnitte zusammen. Nicht gefragt: das Dokumentensystem des
+Steiermärkischen Landtags (403 seit 25.11.2026) und kein anderer Host unter
+`stmk.gv.at`, die Petitionsplattform der Steiermark, `www.europarl.europa.eu`
+und EUR-Lex. Dazu zwei Aufzeichnungen, die nicht heute abgerufen sind: die
+Antwort von `/api/laender?gp=XXVIII` vom 04.11.2026, weil der Monitor die
+Steiermark heute nicht lesen kann, und die Verzeichnisse aller
+Landesgesetzblätter im RIS für die Steiermark (20.11.2026, mit der ersten
+Seite von heute ergänzt) und Vorarlberg (22.11.2026). Jede Zahl unten, die
+eine Entscheidung trägt, ist an den gespeicherten Kopien ein zweites Mal
+gezählt.
+
+### Kurz: die 52 Zellen
+
+| Tabelle | Zellen | beantwortet | davon ja / teils / nein | weiter offen | davon, weil die Quelle Programme abweist oder nicht gefragt wurde |
+|---|---|---|---|---|---|
+| Entwürfe | 3 | 3 | 0 / 3 / 0 | 0 | – |
+| Anliegen, EU | 3 | 1 | 0 / 1 / 0 | 2 | 2 (Portal des Europäischen Parlaments) |
+| Anliegen, Länder | 46 | 18 | 8 / 5 / 5 | 28 | 20 (Kärnten 6, Steiermark 6, Salzburg 5, Tirol 3) |
+| **zusammen** | **52** | **22** | **8 / 9 / 5** | **30** | **22** |
+
+„Ja", „teils" und „nein" sagen, was die Quelle veröffentlicht. Der Monitor
+liest von allem, was hier neu beantwortet ist, nichts. Von den übrigen
+acht offenen Zellen sind vier „Folge": Keine gelesene Quelle eines Landes
+hat ein Feld, das eine Petition mit einem späteren Gesetz verknüpft, und
+ein Fehlen ist damit nicht belegt. Die anderen vier: Niederösterreich ·
+Stellungnahmen, Vorarlberg · Eingebracht von, Stellungnahmen und
+Erledigung.
+
+### 1. Steiermark · Weg
+
+**Was die Quelle veröffentlicht: teilweise, und erst nach der
+Kundmachung.** Das RIS nennt im Feld `Materialien` jedes steirischen
+Landesgesetzes den Weg durch den Landtag, etwa „XIX. GPStLT RV EZ 1409/1 AB
+EZ 1409/3": 437 von 438 Gesetzen (433 Landesgesetze und 5
+Landesverfassungsgesetze, 27.01.2014 bis 15.09.2026); bei einem fehlt das
+Feld. 300 nennen eine Regierungsvorlage, 127 einen Initiativantrag, 7 einen
+Antrag des Ausschusses, 3 nur einen Ausschussbericht. Was fehlt: ein Weg
+vom Entwurf nach vorn. Die Seite der Begutachtung nennt keine Vorlage
+(„EZ/OZ: n/v"), und vor der Kundmachung sagt keine Quelle, ob eine Vorlage
+eingebracht oder beschlossen ist.
+
+**Gemessen an den Entwürfen.** 40 Gesetzesentwürfe der Steiermark,
+Begutachtung begonnen 26.02.2025 bis 30.10.2026 (Antwort vom 04.11.2026). Für 30 fand die Titelsuche des Monitors ein Landesgesetzblatt,
+8 blieben ohne Fund, 2 liefen noch. Für die 30 nennt das RIS 28-mal eine
+Regierungsvorlage und 2-mal einen Initiativantrag. **Drei der 30 Funde sind
+falsch**, nach dem Datum des Gesetzesbeschlusses, das der Titel trägt
+(„Gesetz vom …"):
+
+| Landesgesetzblatt | Beschluss | Begutachtung des Entwurfs |
+|---|---|---|
+| LGBl. Nr. 53/2026 (als eindeutig geführt) | 19.05.2026 | 15.05. bis 12.06.2026 |
+| LGBl. Nr. 116/2025 | 21.10.2025 | 09.10. bis 06.11.2025 |
+| LGBl. Nr. 49/2025 | 20.05.2025 | ab 05.06.2025 |
+
+Ein Gesetz, das vor dem Ende der Begutachtung beschlossen ist, ist nicht
+das Gesetz dieses Entwurfs. Zum zweiten Fund passt nach Datum LGBl. Nr.
+26/2026 (RV EZ 939/1). Von den 27 übrigen führen 26 zu einer
+Regierungsvorlage, einer zu einem Initiativantrag.
+
+**Was der Monitor bräuchte.** Keine neue Anfrage: `lgblIndex.ts` liest das
+Verzeichnis ohnehin, `lawMetaOf` behält `materialien`. Erstens eine
+Prüfung des Datums in der Titelsuche (der Beschluss eines Gesetzes liegt
+nach dem Ende seiner Begutachtung), für alle Länder, vorher an allen
+gemessen. Zweitens `routeOf` (`server/utils/laender/landLaws.ts`), heute
+nur für Gesetze ohne Entwurf, auch für die Entwürfe, deren Kundmachung die
+Suche fand. Drittens ein weiteres Muster: `STMK_ROUTE_RE` liest 408 der 437,
+es verfehlt „AB EZ 3154/3 RV 3154/1" (7), „RV IA 3838/1" (9, Bedeutung
+nicht geklärt), „AA EZ …" (7), „RV 191/1" ohne „EZ" (2), „IA 1293/1" (1)
+und Ausschussberichte allein (3). Das ergäbe den Weg Entwurf → Kundmachung
+→ Vorlage, rückwärts erschlossen, nicht vom Land genannt. `MaterialienLink`
+zeigt auf `service.stmk.gv.at/landtag-archiv-p{17,18,19}/documents?ez=N`
+(374 Gesetze) und für die XVI. Periode auf `www.landtag.steiermark.at`;
+nicht abgerufen.
+
+**Nicht belegt:** ob die Vorlage im Landtag die Begutachtung oder deren
+Geschäftszahl nennt. Nur das wäre ein Weg vom Entwurf aus. Dafür muss ein
+Mensch eine Vorlage im Browser öffnen, etwa XIX. GP EZ 363/1
+(Seveso-Betriebe; der Entwurf trägt ABT03VD-413465/2024-7) oder EZ
+1409/1, oder die Landtagsdirektion fragen.
+
+### 2. Steiermark · Texte
+
+**Was die Quelle veröffentlicht: teilweise.** Den Text des
+Landesgesetzblatts im RIS, für 438 von 438 Gesetzen. Vorlage,
+Ausschussbericht und Beschluss stehen dort nicht: Kein Gesetz trägt eine
+Anlage „Material", während 78 von 973 Verordnungen „Erläuterungen" tragen.
+Ob das Dokumentensystem des Landtags Vorlage und Beschluss mit Gesetzestext
+führt, bleibt offen; es weist den Monitor ab.
+
+**Was der Monitor bräuchte.** Für einen Vergleich Entwurf → Kundmachung den
+Text des Entwurfs, der im Dokumentensystem des Landtags liegt
+(`stmkPastStore` hält nur die Links), und eine am Text entschiedene
+Kundmachung: die Steiermark steht nicht in `RESOLVED`
+(`server/utils/laender/texts/kundmachung.ts`). Beides erst, wenn das
+Dokumentensystem wieder antwortet.
+
+### 3. Vorarlberg · Verordnungen
+
+**Was die Quelle veröffentlicht: teilweise, nach dem Gesetz.** Zwei
+Landesgesetze verlangen, Entwürfe bestimmter Verordnungen öffentlich zur
+Stellungnahme aufzulegen:
+
+- Raumplanungsgesetz § 6 Abs. 5 und 6 (Landesraumpläne): „Die
+  Landesregierung hat den Entwurf eines Landesraumplanes samt allgemein
+  verständlichem Erläuterungsbericht mindestens vier Wochen auf dem
+  Veröffentlichungsportal im Internet zu veröffentlichen (§ 4 ALReg-G)" …
+  „Während der Zeit der Veröffentlichung kann jede Person zum Entwurf
+  schriftlich Stellung nehmen."
+- Gesetz über Naturschutz und Landschaftsentwicklung § 46a Abs. 2: „Der
+  Entwurf über die Erlassung oder Änderung einer Verordnung gemäß § 15 Abs.
+  4, § 16 Abs. 4, § 26, § 26a, § 27, § 27a sowie § 47a Abs. 1 ist samt
+  allgemein verständlichem Erläuterungsbericht von der Landesregierung
+  überdies mindestens vier Wochen auf dem Veröffentlichungsportal im
+  Internet zu veröffentlichen". Für Naturdenkmäler der
+  Bezirkshauptmannschaften § 28 Abs. 3, auf deren Portalen.
+
+Am 04.12.2026 steht kein solcher Entwurf auf dem Veröffentlichungsportal
+der Landesregierung: Seine 16 Einträge stehen alle in der Seite selbst
+(nichts wird nachgeladen; „lädt ihre Einträge nach" in Abschnitt 5 oben
+stimmt nicht), die Rubrik „Raumplanungsgesetz" ist leer. Ein Eintrag
+verschwindet mit dem Ende seiner Veröffentlichung; das Gesetz verlangt nur:
+„Der Beginn und das Ende der Veröffentlichung müssen dauerhaft
+nachvollziehbar sein" (ALReg-G § 4 Abs. 3). Die Erläuterungen dreier
+Verordnungen im RIS (LGBl. Nr. 84/2025, 85/2025, 23/2026) erwähnen die
+Auflage nicht. Das Verzeichnis der Informationen nach dem IFG auf data.gv.at
+(Katalog „Land Vorarlberg (IFG)") führt keinen Verordnungsentwurf.
+
+**Umfang.** 820 Verordnungen vom 11.02.2015 bis 19.10.2026, 707 davon der
+Landesregierung, rund 70 im Jahr. Nach dem Titel fallen 77 der Raumplanung
+(Grünzone, Blauzone, Einkaufszentren) und 27 dem Schutz von Gebieten unter
+die zwei Pflichten, rund 9 im Jahr; je Verordnung nicht geprüft.
+
+**Was der Monitor bräuchte.** Die Seite
+`vorarlberg.at/veroeffentlichungsportal-land` (die `robots.txt` erlaubt
+genau diesen Pfad): ihre Einträge stehen als Liste `apgenData` in der
+Seite, mit Titel, Rubrik, „veröffentlicht am/bis" und Link `/-/<slug>`,
+gefiltert nach den zwei Rubriken und „Entwurf". Die Dokumente liegen unter
+`/documents/`, das die `robots.txt` ausschließt: verlinken, nicht lesen.
+Weil ein Eintrag nach vier Wochen verschwindet, müsste der Monitor ihn
+aufbewahren. Das berührt den zurückgestellten Punkt „Persistence and
+history" in `CLAUDE.md` (Vorbild: `stmkPastStore`) und braucht die
+Entscheidung des Maintainers.
+
+**Nicht belegt:** dass je ein solcher Entwurf tatsächlich aufgelegt wurde;
+welche der übrigen 121 Bestimmungen des Landesrechts, die das
+Veröffentlichungsportal nennen, Verordnungsentwürfe betreffen; ob die Seite
+eines Eintrags nach dem Ende erreichbar bleibt.
+
+### Was den übrigen Zellen widerspricht
+
+- **Die Titelsuche der Steiermark:** drei falsche Kundmachungen (oben,
+  Abschnitt 1). Ob andere Länder Gleiches zeigen, ist nicht gemessen.
+- **Anliegen · Burgenland · Verlauf** („die Seite einer Petition hat keine
+  eigene Adresse"): Für die XXII. und XXIII. Periode trägt jede Petition
+  eine; nur die Ansichten der XIX. bis XXI. haben keine.
+- **Anliegen · Oberösterreich · Erledigung** („zu welcher Petition sie
+  gehört, ist nicht geprüft"): Die Seiten verknüpfen Petition und
+  Beantwortung in beide Richtungen.
+- **Anliegen · Tirol · Liste** („für Programme gesperrt", wegen der
+  `robots.txt`): Die Landtagsevidenz veröffentlicht die Liste, mit Export
+  als CSV, und der Monitor liest denselben Host für die Entwürfe. Nach
+  `docs/decisions/foundations.md` ist eine solche `robots.txt` eine Frage an
+  den Herausgeber, keine Sperre. Entschieden am 04.12.2026: Was der Monitor
+  nicht lesen darf, ist für ihn nicht „veröffentlicht". Die Zelle bleibt
+  „für Programme gesperrt", ebenso die drei, die aus derselben Liste kommen
+  (Unterstützungen, Verlauf, Erledigung), bis die Landtagsdirektion
+  geantwortet hat (`docs/decisions/ui.md`).
+
+### Nebenbefunde: Zugang zu Quellen, die der Monitor schon liest
+
+Nicht Gegenstand dieser Erhebung, aber beim Fragen gesehen:
+
+- **Kärnten:** Die `robots.txt` von `www.ktn.gv.at` lautet am 04.12.2026
+  `User-agent: *` / `Disallow: /` und erlaubt nur Suchmaschinen und die
+  Vorschauen sozialer Netzwerke. Der Leser der Entwürfe Kärntens liest
+  diesen Host (`server/utils/laender/kaernten.ts`). Ob die Datei neu ist,
+  ist nicht belegt.
+- **Salzburg:** Die `robots.txt` von `service.salzburg.gv.at` antwortete
+  am 04.12.2026 zweimal mit 503. Nach RFC 9309 gilt dann alles als
+  gesperrt. Der Leser der Entwürfe Salzburgs liest diesen Host
+  (`server/utils/laender/salzburg.ts`).
+- **Register der Europäischen Bürgerinitiative:** Auf die Anfrage nach der
+  `robots.txt` antwortete `register.eci.ec.europa.eu` mit 403 („Access
+  Denied (policy_denied)").
+
+Der Monitor selbst liest alle drei am 04.12.2026: `/api/laender` meldet
+jedes Land außer der Steiermark mit „ok", `/api/eu-recht/buergerinitiativen`
+führt 13 laufende Initiativen. Es sind Fragen an die Herausgeber, keine
+Ausfälle; nach `docs/decisions/foundations.md` liest ein bestehender Leser
+weiter, und das Land wird gefragt.
+
+### Wo anfangen
+
+Über alle 52 Zellen, nach Nutzen für die Nachverfolgung, Kosten und dem,
+was vorher zu klären ist:
+
+1. **Die Titelsuche prüft das Datum.** Kein neuer Abruf; behebt falsche
+   Kundmachungen, die die Seite heute zeigen kann. Vorher an allen Ländern
+   messen, wie viele Funde die Prüfung verwirft.
+2. **Steiermark · Weg, rückwärts aus dem RIS.** Kein neuer Abruf; für 26
+   der 27 stimmigen Funde der Regierungsvorlage und den Ausschussbericht.
+3. **Petitionen in Oberösterreich** (`petitionen-laender-und-eu.md`,
+   Abschnitt 4): die meisten Fälle, eine verknüpfte Beantwortung, ein Host,
+   den der Monitor liest.
+4. **Stellungnahmen zu einer Europäischen Bürgerinitiative** über eine
+   Abfrage im Cellar: billig, etwa ein Fall im Jahr.
+5. **Petitionen in Tirol,** nach einer Anfrage beim Landtag.
+6. **Verordnungsentwürfe Vorarlbergs,** nach der Entscheidung über das
+   Aufbewahren.
+7. **Petitionen in Burgenland und Niederösterreich,** nach einer
+   Erlaubnis zur Weiterverwendung.
+8. **Nicht jetzt:** Steiermark · Texte (solange das Dokumentensystem den
+   Monitor abweist), Petitionen in der Steiermark, in Kärnten und an das
+   Europäische Parlament, Salzburg bis Zugang und Weiterverwendung geklärt
+   sind.
+
+**Wen fragen.** Wo der Monitor nicht lesen darf oder nicht lesen kann,
+eine Anfrage je Stelle, die mehrere Fragen bündelt:
+
+- **Tirol:** die Landtagsdirektion; der Präsident sorgt für „die
+  Veröffentlichung von Verhandlungsgegenständen und Stellungnahmen in der
+  Landtagsevidenz" (GO 2015 § 19 Abs. 4). Eine Anfrage für Entwürfe und
+  Petitionen, dazu die Weiterverwendung: Das Impressum des Landes verlangt
+  dafür einen Antrag nach dem Tiroler Informationsweiterverwendungsgesetz
+  und nennt die Landtagsevidenz nicht.
+- **Kärnten:** das Amt der Kärntner Landesregierung, das `www.ktn.gv.at`
+  betreibt, für die Entwürfe seine Abteilung 1 (Verfassungsdienst), die sie
+  dort veröffentlicht. Die Petitionen erst danach, beim Landtag, dessen
+  Seiten auf demselben Host liegen.
+- **Salzburg:** zuerst die `robots.txt` noch einmal fragen; ein 503 kann
+  vorübergehend sein. Bleibt sie aus: für den Host das Amt der Salzburger
+  Landesregierung, für das Petitionsportal die Landtagsdirektion (§ 83a
+  Landtags-Geschäftsordnungsgesetz), dazu die Weiterverwendung.
+- **Steiermark:** die Landtagsdirektion, für den Zugang zum
+  Dokumentensystem und die Frage, ob die Vorlage die Begutachtung nennt.
+- **Burgenland, Niederösterreich:** die Landtagsdirektionen, wegen der
+  Weiterverwendung; Niederösterreich verlangt eine schriftliche
+  Genehmigung.
+- **Europäisches Parlament:** keine Anfrage vorgesehen; die Petition bleibt
+  ein Link (`petitionen-laender-und-eu.md`, Abschnitt 1).
+
+### Lizenz
+
+- **RIS:** CC BY 4.0, wie `/quellen` sagt; heute nicht neu gelesen.
+- **vorarlberg.at:** Die rechtlichen Hinweise des Impressums sprechen nur
+  über Bilder („Das gesamte im Webauftritt des Landes Vorarlberg enthaltene
+  Bildmaterial ist nach dem Urheberrechtsgesetz geschützt."); zu Texten
+  nichts gefunden.
+- **data.gv.at:** Die drei gelesenen Einträge Vorarlbergs nennen keine
+  Lizenz.
+- **Land Steiermark:** nicht gefragt; die Nutzungsbedingungen zitiert
+  `landtagsregister.md`.
+
+### Anfragen (04.12.2026)
+
+145 Anfragen zwischen 12:26 und 12:45 Uhr an 22 Hosts, je Host:
+RIS (`ogd.ris.bka.gv.at` 28, `data.bka.gv.at` 6), `data.europarl.europa.eu`
+12, `www2.land-oberoesterreich.gv.at` 10, `ltmobil.bgld-landtag.at` 10,
+`vorarlberg.at` 9, `noe-landtag.gv.at` 9, `citizens-initiative.europa.eu` 9,
+`www.salzburg.gv.at` 7, `www.bgld-landtag.at` 7, `suche.vorarlberg.at` 7,
+`publications.europa.eu` 6, `www.data.gv.at` 5, `www.landtag.steiermark.at`
+4, `begutachtungs-monitor.at` 4, `www.tirol.gv.at` 3,
+`www.land-oberoesterreich.gv.at` 3, `european-union.europa.eu` 2,
+`www.ktn.gv.at` 1, `service.salzburg.gv.at` 1, `register.eci.ec.europa.eu`
+1, `lte.tirol.gv.at` 1. Antworten außer 200: 403 (`register.eci…`,
+`robots.txt`), 503 (`service.salzburg…`, `robots.txt`), 404 (`robots.txt`
+von `www2.land-oberoesterreich.gv.at` und `www.data.gv.at`: keine
+Einschränkung), 204 (drei Abfragen der Schnittstelle des Parlaments ohne
+Inhalt). Keine 429, keine Sicherheitsprüfung.

@@ -46,6 +46,9 @@ wiedergegeben.
 | Salzburg | Petitionsportal des Landes, „Liste aller Petitionen" (HTML ohne Schnittstelle); im Register des Landtags kein Typ „Petition" | 25 seit November 2017, 1–5 im Jahr | „urheberrechtlich geschützt" (rechtliche Hinweise des Landes); `robots.txt` des Portals am 04.12.2026 nicht erreichbar (HTTP 503) | nicht bauen, bevor Weiterverwendung und Zugang geklärt sind (Abschnitt 3) |
 | Niederösterreich, Kärnten | kein Typ „Petition" im Register (NÖ: „Eingabe an den Landtag"; Kärnten nur in Sitzungs-PDFs) | — | — | Lücke benennen |
 
+Stand 15.11.2026, für Salzburg 04.12.2026. Was die Erhebung vom 04.12.2026
+nachgemessen und berichtigt hat, steht in Abschnitt 4.
+
 ## 1. Petition an das Europäische Parlament
 
 **Rechtsgrundlage.** Art. 227 AEUV; Art. 232 und 233 der Geschäftsordnung
@@ -439,6 +442,501 @@ Geschäftsordnung des Tiroler Landtages 2015 § 62 (LTI40048472); Tiroler
 Gemeindeordnung 2001 § 67 (LTI40046610); Vorarlberger Landesverfassung
 Art. 10 (LVB40000005); Vorarlberger Gemeindegesetz § 25 (LVB40000660).
 
+## 4. Die Zellen „nicht erhoben", nachgemessen
+
+**04.12.2026.** Die Tabelle „Anliegen" auf `/datenlage` führte 49 Zellen
+„nicht erhoben": drei in den Zeilen der EU, 46 in denen der Länder. Frage
+je Zelle: Veröffentlicht die Quelle es ganz, zum Teil oder nicht, und was
+bräuchte der Monitor, um es zu lesen? Methode, Anfragen und die
+Zusammenfassung aller 52 Zellen von `/datenlage` stehen in
+`datenlage-pruefung.md`, Abschnitt „Erhebung 04.12.2026".
+
+**Was gelesen wurde.** Listen ganz. Die Seite einer einzelnen Petition
+höchstens einmal je Land, und nur, wo der Titel keine Privatperson als
+Einbringer nennt: in Burgenland eine Marktgemeinde, in Niederösterreich ein
+Verein, in Oberösterreich eine Gemeinde, in Vorarlberg ein Titel ohne
+Einbringer. Texte von Petitionen und Stellungnahmen Einzelner wurden nicht
+abgerufen. In Oberösterreich wurde eine Beantwortung gelesen, ein Schreiben
+des Landtags, dem die Stellungnahme eines Mitglieds der Landesregierung
+beiliegt. In Tirol eine einzige Seite der Landtagsevidenz, die
+Petitionsübersicht: Ihre `robots.txt` schließt Programme aus, der Monitor
+liest denselben Host für die Entwürfe (`docs/decisions/foundations.md`).
+Nicht gefragt: das Portal des Europäischen Parlaments (403), die
+Petitionsplattform und das Dokumentensystem des Landtags der Steiermark,
+nach der `robots.txt` auch `www.ktn.gv.at` nicht weiter und
+`service.salzburg.gv.at` nicht (siehe Kärnten, Salzburg). Namen von
+Privatpersonen stehen hier nicht.
+
+### Kurz
+
+Was die Quelle veröffentlicht; der Monitor liest von keinem Land etwas.
+**Fett** ist, was am 04.12.2026 beantwortet oder berichtigt wurde.
+„ja" veröffentlicht · „teils" zum Teil · „nein" nicht veröffentlicht ·
+„gesperrt" für Menschen veröffentlicht, Programme ausgeschlossen · „offen"
+nicht belegt.
+
+| | Liste | Eingebracht von | Unterstützungen | Verlauf | Stellungnahmen | Erledigung | Folge |
+|---|---|---|---|---|---|---|---|
+| Burgenland | ja | **ja** | **nein** | **teils** | **ja** | **ja** | offen |
+| Kärnten | nein | offen | offen | offen | offen | offen | offen |
+| Niederösterreich | **ja** | **ja** | **nein** | **ja** | offen | **teils** | offen |
+| Oberösterreich | ja | ja | **nein** | **teils** | **ja** | ja | offen |
+| Salzburg | ja | offen | ja | offen | offen | offen | offen |
+| Steiermark | offen | offen | offen | **nein** | offen | offen | offen |
+| Tirol | **ja¹** | offen | **ja¹** | **teils¹** | offen | **teils¹** | offen |
+| Vorarlberg | ja | offen | **nein** | ja | offen | offen | offen |
+
+¹ Für Menschen veröffentlicht. In der Tabelle „für Programme gesperrt",
+weil die `robots.txt` Programme ausschließt: Was der Monitor nicht lesen
+darf, ist für ihn nicht „veröffentlicht" (entschieden 04.12.2026). Siehe
+Tirol.
+
+Dazu die EU: Europäische Bürgerinitiative · Stellungnahmen **teils**;
+Petition an das Europäische Parlament · Stellungnahmen und Folge offen.
+
+### Europäische Bürgerinitiative · Stellungnahmen
+
+**Was zählt.** Die Kommission übermittelt eine erfolgreiche Initiative
+„an das Europäische Parlament, den Rat, den Europäischen Wirtschafts- und
+Sozialausschuss, den Ausschuss der Regionen und die nationalen Parlamente"
+(VO (EU) 2019/788 Art. 14 Abs. 1); keines muss Stellung nehmen. Nach der
+Anhörung „bewertet das Europäische Parlament, inwieweit die Initiative
+politisch unterstützt wird" (Art. 14 Abs. 3). Als Stellungnahme gelten hier
+eine Entschließung des Parlaments und eine Stellungnahme des Wirtschafts-
+und Sozialausschusses (EWSA). Treffen mit der Kommission, Anhörung und
+Plenardebatte sind Schritte des Verlaufs.
+
+**Befund: teilweise.**
+
+- Das Register, das der Monitor liest, führt keine. Die Felder einer
+  Initiative (`tests/fixtures/eu-eci/details-answered.json`) und die
+  Schritte von `progress` kennen keine Anhörung, keine Entschließung, keine
+  Stellungnahme. Die Antwort verlinkt Mitteilung, Anhang, Pressemitteilung
+  und eine Folgeseite der Kommission.
+- Die Folgeseiten auf `citizens-initiative.europa.eu` (3 von 14 gelesen)
+  nennen mit Datum und Link Treffen, Anhörung, Plenardebatte und
+  Mitteilung, und die Entschließung, wo es eine gibt: „In the resolution
+  adopted on the same day, the European Parliament expressed its support
+  for the initiative" (End the Cage Age). Eine Stellungnahme des EWSA nennt
+  keine der drei, auch die zu „Save bees and farmers" nicht, obwohl es eine
+  gibt (52022IE3162).
+- Entschließungen (offene Schnittstelle des Parlaments, Titelsuche
+  „citizens' initiative"): 10 angenommene Texte 2015 bis 2025, 4 zu einer
+  bestimmten Initiative (Right2Water 2015, Minority SafePack 2020, End the
+  Cage Age 2021, My Voice, My Choice 2025). Kein Feld nennt die Nummer der
+  Initiative.
+- Stellungnahmen des EWSA (Cellar, Titel mit „citizens" und „initiative"):
+  18 Treffer 1992 bis 2025, 2 zu einer bestimmten Initiative (Right2Water
+  2014, Save bees and farmers 2022).
+- Über Dokumente, die das Register schon nennt (Registrierungsbeschluss,
+  Mitteilung), verknüpft der Cellar 4 der 6: `resource_legal_based_on_resource_legal`
+  (52020IP0370, 52025IP0338), `…contains_ep_opinion_on…` (52015IP0294),
+  `…related_to…` (52014IE2361). Nicht verknüpft: 52021IP0295, 52022IE3162.
+  Die Beziehung `work_cites_work` taugt nicht: Sie bringt auch
+  Entschließungen, die eine Mitteilung nur zitieren (52020IP0377,
+  52022IP0346).
+
+**Was der Monitor bräuchte.** Je eingereichter oder beantworteter
+Initiative (15 von 136 im Cache des Monitors vom 02.12.2026, rund eine im
+Jahr) eine Abfrage im Cellar, den der Monitor schon fragt: Werke mit
+CELEX `5…IP…`, `5…AE…` oder `5…IE…`, die mit einer der drei Beziehungen auf
+den Registrierungsbeschluss oder die Mitteilung zeigen. Sie fände 4 der 6
+bekannten; für den Rest bleibt der Link auf die Folgeseite, wie heute.
+Verworfen: Titel der Entschließungen mit Namen der Initiativen
+abzugleichen (eine Liste von Hand) und die Folgeseiten zu lesen (Fließtext,
+der sich mit jeder Bearbeitung ändert).
+
+**Nicht belegt:** Stellungnahmen des Ausschusses der Regionen; solche des
+EWSA ohne beide Wörter im Titel; 11 der 14 Folgeseiten.
+
+### Petition an das Europäische Parlament · Stellungnahmen, Folge
+
+**Stellungnahmen: weiter offen.** Das Vokabular der Dokumenttypen des
+Parlaments führt `NOTICE_MEMBERS_PETI`, „Communication to Members in the
+context of petitions" (angelegt 31.10.2025). Die offene Schnittstelle gibt
+keine aus: `/documents?work-type=NOTICE_MEMBERS_PETI` antwortet 204 (ohne
+Inhalt), dieselbe Abfrage mit `TEXT_ADOPTED` 200; ihre Beschreibung
+(OpenAPI) kennt das Wort „petition" nicht. Ob das Portal diese Mitteilungen
+je Petition zeigt, ist nicht belegt; es weist Programme ab.
+
+**Folge: weiter offen.** Kein Feld der Schnittstelle verknüpft eine
+Petition mit einem Rechtsakt. Petitionsnummern stehen nur im Titel
+einzelner Entschließungen des Parlaments: 2 von 16 angenommenen Texten mit
+„petition" im Titel (2016 bis 2025), etwa „based on petitions 1328/2019 and
+0406/2020"; die Verfahrensakte (`/procedures/2021-2567`) hat kein Feld
+dafür. Eine Volltextsuche nach einer Nummer findet nur Texte des
+Parlaments. Belegt ist das Fehlen nicht, solange das Portal ungelesen ist.
+
+**Was der Monitor bräuchte.** Nichts, das die Schnittstelle trägt. Der
+Weg bleibt ein Link.
+
+### Burgenland
+
+Quelle: die Ansichten des Landtags auf `ltmobil.bgld-landtag.at/vorlagen.nsf`.
+
+- **Liste (bestätigt).** XXIII. GP 3 Petitionen; die Spalte „Zahl" zeigt
+  bei allen „2101.0" und taugt nicht als Schlüssel. XXII. GP 52 auf zwei
+  Seiten; die zweite öffnet sich nur über eine Rückmeldung mit Sitzung. Die
+  Ansichten der XIX. bis XXI. GP führen nach Betreff und ohne Adresse je
+  Petition. Je Jahr, nach dem Zeitstempel der Kennung (an der gelesenen
+  Seite mit dem Tag des Einlangens abgeglichen: 09.12. gegen 07.12.2021):
+  2020 12, 2021 11, 2022 2, 2023 22 (15 davon zu einem Thema, der
+  Baulandmobilisierungsabgabe), 2024 5, 2025 2, 2026 1.
+- **Adresse je Petition** (berichtigt Abschnitt 2). In der XXII. und
+  XXIII. GP trägt jede Zeile einen Link `displayagt?OpenAgent&documentId=<Kennung>`;
+  direkt öffnet sich die Seite als `Petition.xsp?action=openDocument&documentId=<Kennung>`.
+- **Eingebracht von: ja.** „Zahl: 23, eingelangt am 07.12.2021 von …";
+  auch das PDF „Einlauf und Zuweisungen" einer Sitzung nennt den Einbringer.
+  Nach den Titeln der 52 der XXII. GP: eine Partei, die nicht im Landtag
+  sitzt, 15 (2020 und 2021); Gemeinden 5; Schulklassen 2; je 1 eine
+  Ortsgruppe einer Partei, eine Bürgerinitiative und eine Privatperson mit
+  Unterstützern; ohne Einbringer im Titel 27; Mitglieder des Landtags keine.
+  Ob jede Seite das Feld füllt, ist nicht belegt.
+- **Unterstützungen: nein.** Die Seite hat kein Feld; § 34 GO Landtag
+  kennt keine Zahl.
+- **Verlauf: teils.** „eingelangt am", „Ausschuss: Petitionsausschuss,
+  behandelt am 12.01.2022", „Erledigt am" (an der gelesenen leer),
+  „Enderledigung". Keine Zuweisung mit Datum, kein Schritt im Landtag; die
+  Sitzung der Zuweisung steht im PDF „Einlauf und Zuweisungen".
+- **Stellungnahmen: ja**, an einer Seite gelesen. Unter „Anhänge
+  Endfassung" liegt die Stellungnahme einer Abteilung des Amtes der
+  Landesregierung als PDF, die Äußerung nach § 34 Abs. 3 GO Landtag. Ob
+  jede Petition eine trägt, ist nicht belegt.
+- **Erledigung: ja**, an einer Seite gelesen: „Enderledigung: Zuschrift
+  samt Stellungnahme der Abteilung 5 an …", das Schreiben als PDF. Ob eine
+  Petition auch mit einem Bericht an den Landtag endet (§ 34 Abs. 5), ist
+  nicht belegt.
+- **Folge: offen.** Kein Feld; der Text der Enderledigung könnte eine
+  nennen.
+
+**Was der Monitor bräuchte.** Je Periode eine Ansicht (ihr Name wechselt
+mit der Periode) und die Seite jeder Petition über ihre Kennung; Felder
+mit Beschriftung, einfach zu lesen; etwa drei Anfragen am Tag und die
+neuen Seiten. Namen in „von" und in der Enderledigung auf dem Server
+filtern. Anhänge verlinken, nicht abrufen.
+
+### Kärnten
+
+- **Zugang.** Die `robots.txt` von `www.ktn.gv.at`, am 04.12.2026 gelesen:
+  `User-agent: *` / `Disallow: /`, erlaubt sind nur Suchmaschinen und
+  Vorschauen sozialer Netzwerke. Danach wurde dort nichts gefragt. Ob die
+  Datei neu ist, ist nicht belegt.
+- **Eingebracht von: offen.** Petitionen gelten nur als
+  Verhandlungsgegenstände, „wenn sie von einem Mitglied des Landtages oder
+  der Landesregierung überreicht werden"; sie „werden weder verlesen noch
+  in Druck gelegt" (K-LTGO § 26 Abs. 1 und 2). Ob das PDF einer Sitzung die
+  Einbringer oder nur das überreichende Mitglied nennt, ist nicht belegt.
+- **Übrige Schritte: offen.** Die Durchsicht vom 15.11.2026 sah im PDF
+  einer Sitzung nur die Zuweisung an einen Ausschuss. Eine Zahl je Jahr
+  lässt sich ohne die PDFs nicht messen.
+
+### Niederösterreich
+
+Quelle: das Register des Landtags, `noe-landtag.gv.at/gegenstaende`.
+
+- **Liste: ja.** Petitionen heißen dort „Eingabe an den Landtag" (Typ EL);
+  Landesverfassung und LGO kennen das Wort „Petition" nicht, § 41 LGO
+  regelt Eingaben. `?q=typ%3AEL` führt 51 Gegenstände auf drei Seiten. Je
+  Jahr: 2015 1, 2018 1, 2019 3, 2020 5, 2021 10, 2022 1, 2023 3, 2024 13,
+  2025 3, 2026 11. Eine Volltextsuche nach „Petition" findet zwei, beide
+  vom Typ EL. Vor der XIX. Periode ist nur einer als EL geführt; seine Zahl
+  „E-1/17" lässt weitere vermuten, unter welchem Typ, ist nicht belegt.
+- **Eingebracht von: ja, am Ende des Titels** („…, Eingabe …"). Nach den
+  Titeln: 25 Gemeinden, 13 Privatpersonen mit vollem Namen, die übrigen
+  Vereine, Verbände und Initiativen; Mitglieder des Landtags keine.
+- **Unterstützungen: nein.** Weder Liste noch Seite haben ein Feld; § 41
+  LGO kennt keine.
+- **Verlauf: ja**, an zwei Seiten gelesen: eine „Historie" mit Datum je
+  Schritt: „Einbringung" (mit der Eingabe als PDF), „Zuweisung an
+  <Ausschuss>", „Behandlung im Ausschuss".
+- **Stellungnahmen: offen.** Die LGO sieht keine vor; die zwei gelesenen
+  Seiten tragen keine.
+- **Erledigung: teils.** Die Historie sagt, wie es endete: „erledigt durch
+  Brief an den Verein …, kein Antrag an den Landtag". Der Brief liegt nicht
+  bei. Ob eine Eingabe je mit einem Bericht an den Landtag endete (§ 41
+  Abs. 2), ist nicht belegt.
+- **Folge: offen.**
+
+**Was der Monitor bräuchte.** Die Liste (`?q=typ%3AEL&seite=n`, drei
+Seiten) und die Seite je Gegenstand (`/gegenstaende/<GP>/<GP>-<n>`,
+dauerhaft auch `/gegenstaende/uuid/<uuid>`); Schlüssel die Zahl
+`Ltg.-<n>/…`. Einfaches HTML; die `robots.txt` sperrt diese Adressen nicht.
+Die Einbringer im Titel auf dem Server filtern.
+
+### Oberösterreich
+
+Quelle: das Landtagsinformationssystem, `www2.land-oberoesterreich.gv.at/internetltgbeilagen/`.
+
+- **Liste (nachgezählt).** XXIX. GP: 284 Zeilen vom Typ PET, darunter eine
+  Beantwortung, die als PET abgelegt ist (26029/2022), und eine doppelte
+  mit vertippter Nummer (2109/2022 für 21109/2022): 282 Petitionen; 270
+  Beantwortungen (PETAT). Nach dem Jahr der Nummer: Petitionen 2021 6, 2022
+  112, 2023 38, 2024 92, 2025 16, 2026 20; Beantwortungen 2022 49, 2023 74,
+  2024 111, 2025 18, 2026 18. Vollständig abfragbar ist das System nach
+  eigener Angabe ab der XXV. Periode (1997).
+- **Seite einer Petition** (berichtigt „Was nicht gelesen ist" in
+  Abschnitt 2). Sie antwortet ohne Sitzung unter
+  `InternetLtgBeilagenAnzeige.jsp?jahr=2024&nummer=21242&gp=XXIX`, einer
+  anderen Seite als der der Entwürfe (`…Anzeige2020.jsp`); daher das
+  „FEHLER". Sie trägt Titel, „Volltext/Dokumente" und „Bezüge auf andere
+  Landtagsbeilagen".
+- **Unterstützungen: nein.** Kein Feld; keiner der 554 Titel nennt eine
+  Zahl. Eine Schwelle kennt nur § 8 Oö. Bürgerinnen- und
+  Bürgerrechtegesetz: Anträge mit weniger als 2 % der Wahlberechtigten
+  „gelten als Petitionen". Ob die PDFs der Petitionen Unterschriften tragen,
+  ist nicht geprüft (Text der Einbringenden, nicht abgerufen).
+- **Verlauf: teils.** Die Seite nennt keinen Tag und keinen Schritt; der
+  Filter nach Eingangsdatum findet für 2024 nur 8 der 92 Petitionen. Die
+  Sitzungen des Ausschusses stehen im Text der Beantwortung („… in seinen
+  Sitzungen am 28. November 2024 und 16. Jänner 2025 …"), ihr Datum im
+  Schreiben.
+- **Stellungnahmen: ja**, als Beilage der Beantwortung, an einer gelesen.
+  Der Ausschuss kann das zuständige Mitglied der Landesregierung „um Abgabe
+  einer Stellungnahme" ersuchen (§ 59 Abs. 1 Z 2 LGO); nach der Seite des
+  Landtags geschieht das „in den meisten Fällen". Kein eigenes Dokument im
+  System.
+- **Erledigung (bestätigt, verknüpft).** Die Seite der Petition nennt ihre
+  Beantwortung, die der Beantwortung ihre Petition. Dazu die Nummern: 268
+  der 270 Beantwortungen tragen die Nummer ihrer Petition plus 5000. 13
+  Zeilen vom Typ PET haben keine Beantwortung bei +5000: die zwei oben
+  genannten, eine Petition von 2022 und zehn von 2024 bis 2026 (2024 3,
+  2025 1, 2026 6). Die Beantwortung nennt die Abstimmung, wie § 59 Abs. 3
+  LGO verlangt („mit Stimmenmehrheit (gegen die Stimmen der …-Fraktion)").
+- **Folge: offen.** Kein Feld verknüpft eine Petition mit einem späteren
+  Antrag oder Gesetz (an einer Seite gelesen). Was der Landtag tut, steht
+  im Text der Beantwortung („… besteht daher für den Oö. Landtag bis auf
+  Weiteres kein Handlungsbedarf").
+
+**Was der Monitor bräuchte.** Die zwei Listen je Periode: eine Sitzung
+über `Start.jsp`, dann das vollständige Suchformular mit `beilageTyp=PET`
+bzw. `PETAT` und `rowCount=500`, drei Anfragen je Periode. Verknüpft über
++5000, für die Ausnahmen über die Seite; je Beantwortung der Link auf ihr
+PDF, später Datum und Abstimmung aus dessen Text. Der Teil des Titels vor
+„betreffend" nennt bei 52 der 284 Petitionen eine Privatperson und muss
+auf dem Server gefiltert werden. Offen für den Maintainer: ob die
+Stellungnahme eines Regierungsmitglieds in der Beilage gelesen werden darf.
+Sie ist das Schreiben eines Landesorgans, nicht die Stellungnahme einer
+Bürgerin; die Regel „verlinken, nie abrufen" ist für diese geschrieben.
+
+### Salzburg
+
+Quellen: das Petitionsportal des Landes (`service.salzburg.gv.at/petition/`)
+und das Register des Landtags (`www.salzburg.gv.at/00201lpi/…`).
+
+- **Zugang.** Die `robots.txt` des Portals antwortete am 04.12.2026 ein
+  zweites Mal mit 503. Nach RFC 9309 gilt dann alles als gesperrt; das
+  Portal wurde nicht weiter gefragt, auch keine Seite einer Petition.
+- **Liste (ergänzt).** Die Kennungen reichen von 4 bis 29; 1, 2, 3 und 9
+  fehlen. Die Beschlüsse des Jugendlandtags behandelt der Ausschuss für
+  Petitionen, die Liste führt sie nicht.
+- **Eingebracht von: offen.** Die Liste hat keine Spalte; 4 von 25 Titeln
+  nennen den Einbringer (eine Gemeinde, eine Initiative eines
+  Volksbegehrens, Vereine, eine Hilfsorganisation).
+- **Verlauf: offen.** Das Gesetz gibt ihn vor: Der Ausschuss „hat dem
+  Landtag über die Ergebnisse seiner Beratungen zu berichten und einen
+  bestimmten Beschluss des Landtages zu beantragen. Die Beschlussfassung im
+  Landtag hat innerhalb von drei Monaten nach Einbringung der Petition zu
+  erfolgen" (§ 83 Abs. 3 Landtags-Geschäftsordnungsgesetz). Ob die Seite
+  einer Petition diese Schritte zeigt, ist nicht gelesen.
+- **Stellungnahmen: offen.** Das Gesetz sieht keine vor. Ein Bericht des
+  Ausschusses zu anderen Eingaben (Beschlüsse des Jugendlandtags, Nr. 395
+  der 4. Session der 17. GP) nennt „Stellungnahmen aus dem Amt der
+  Landesregierung".
+- **Erledigung: offen.** Der Bericht des Ausschusses steht als nummerierte
+  Beilage im Register, mit Antrag und Beschluss des Landtags; an Nr. 395
+  gelesen: „Der Bericht wird zur Kenntnis genommen." und „Beschluss des
+  Salzburger Landtages vom 29. April 2026: Der Antrag wurde einstimmig zum
+  Beschluss erhoben." Ein Bericht zu einer Petition der Liste ist nicht
+  gelesen, und die Liste nennt keinen. Eine Eingabe, die kein Mitglied
+  unterstützt, wird nicht behandelt (§ 83 Abs. 1); dann gibt es keinen
+  Bericht.
+- **Folge: offen.**
+
+### Steiermark
+
+Beantwortet aus der Beschreibung des Landtags (`www.landtag.steiermark.at`)
+und dem Landesrecht; Plattform und Dokumentensystem nicht gefragt.
+
+- **Liste: offen.** Der Landtag beschreibt die Plattform nur zum
+  Einbringen und Unterstützen („online mit digitaler Signatur"); dass sie
+  Petitionen auflistet, sagt er nicht. Eine Pflicht zur Veröffentlichung
+  fand sich nicht (L-VG Art. 76, Volksrechtegesetz §§ 110 bis 112, GeoLT
+  §§ 16 und 32), anders als in Salzburg (§ 83a) und Tirol (GO 2015 § 19
+  Abs. 4). Eine einzelne Petition behandelt der Ausschuss „ohne Befassung
+  des Landtages" (GeoLT § 16 Abs. 3 Z 1).
+- **Unterstützungen: offen.** Unterstützt wird auf Papier oder auf der
+  Plattform, und nur bis zur Einbringung: „Die Unterstützungsmöglichkeit
+  besteht bis zu dem Zeitpunkt, an dem die Erstunterzeichnerin bzw. der
+  Erstunterzeichner die Petition in den Landtag Steiermark einbringt." Ob
+  die Plattform eine Zahl zeigt, ist nicht geprüft.
+- **Verlauf: nein**, nach der Beschreibung des Landtags: „Die Beratungen
+  des Petitionsausschusses sind nicht öffentlich. Die Erstunterzeichnerin
+  bzw. der Erstunterzeichner werden über den Verfahrensstand und die
+  schriftliche Beantwortung verständigt."
+- **Erledigung: offen.** Der Ausschuss hat „die Eingaben schriftlich zu
+  beantworten" (GeoLT § 32 Abs. 4); dass die Antwort veröffentlicht wird,
+  sagt niemand. Dem Landtag gehen zwei Berichte im Jahr zu: der des
+  Ausschusses (§ 32 Abs. 4) und der der Landesregierung über Petitionen an
+  andere Organe (Volksrechtegesetz § 112), beide im Dokumentensystem, das
+  den Monitor abweist. Ob sie Petitionen einzeln nennen, ist nicht belegt.
+- **Eingebracht von, Stellungnahmen, Folge: offen.**
+
+### Tirol
+
+Quelle: die Petitionsübersicht der Landtagsevidenz,
+`lte.tirol.gv.at/public/ggs/petition/petitionList.xhtml`, eine Seite.
+
+- **Liste: ja, ganz.** „1-25 von 221"; Spalten Betreff, Anzahl
+  Zustimmungen, Zustimmung von, Zustimmung bis, Aktueller Status; Export
+  als PDF und als CSV (über eine Rückmeldung der Seite, ohne eigene
+  Adresse); jede Zeile verlinkt `petitionDetails.xhtml?id=<n>`. Die erste
+  Seite reicht vom 17.09.2025 bis 04.10.2026 (Beginn der Zustimmung), rund
+  25 im Jahr. Das Recht verlangt die Veröffentlichung: Der Präsident sorgt
+  für „die Veröffentlichung von Verhandlungsgegenständen und
+  Stellungnahmen in der Landtagsevidenz" (GO 2015 § 19 Abs. 4); Petitionen
+  sind Verhandlungsgegenstände (§ 23 Abs. 1 lit. n), Bürgerinitiativen
+  gelten als Petitionen (§ 30a Abs. 2). Die `robots.txt` des Hosts schließt
+  Programme aus; deshalb stehen Liste, Unterstützungen, Verlauf und
+  Erledigung in der Tabelle als „für Programme gesperrt", bis die
+  Landtagsdirektion geantwortet hat.
+- **Eingebracht von: offen.** Keiner der 25 Titel nennt einen Einbringer;
+  die Seite einer Petition ist nicht gelesen.
+- **Unterstützungen: ja.** „Anzahl Zustimmungen", nach dem Landtag
+  „jeweils die Gesamtzahl der bislang zu einer BürgerInneninitiative/Petition
+  abgegebenen Zustimmungserklärungen (inkl. die Anzahl der Erklärungen von
+  nicht veröffentlichten Personen)". Erste Seite: 6.924 in Summe, höchstens
+  5.192, elfmal keine. Wer zustimmt und es erlaubt, steht namentlich auf
+  der Seite der Petition; diese Namen darf ein Leser nie berühren.
+- **Verlauf: teils.** Die Liste nennt die Frist der Zustimmung und den
+  Stand; ob die Seite einer Petition die Schritte zeigt, ist nicht gelesen.
+- **Stellungnahmen: offen.** Der Stand „Stellungnahme zur Petition" steht
+  bei 3 von 25; was er heißt und ob die Stellungnahme auf der Seite steht,
+  ist nicht gelesen.
+- **Erledigung: teils.** Der Stand nennt die Art: „Kenntnisnahme
+  Ausschuss - enderledigt" 17, „Weitere Bearbeitung durch ein
+  Regierungsmitglied" 3, „keine Angelegenheit im Wirkungsbereiches des
+  Landes" 2, dazu „Stellungnahme zur Petition" 3; so zählt § 65 Abs. 5 GO
+  2015 die Erledigungen auf. Ob das Schreiben an die Einbringenden (Abs. 6)
+  oder die Antwort eines Regierungsmitglieds (Abs. 7) veröffentlicht ist,
+  ist nicht belegt.
+- **Folge: offen.** Der Ausschuss kann einen eigenen Antrag stellen (§ 65
+  Abs. 5 lit. e); auf der ersten Seite trägt keine Petition diesen Stand.
+
+**Was der Monitor bräuchte.** Eine Sitzung wie für die Entwürfe Tirols
+(`server/utils/laender/tirol.ts`), dann neun Seiten oder einen CSV-Export;
+Schlüssel die Kennung `id`; wenige Anfragen am Tag. Vorher die Anfrage an
+die Landtagsdirektion: ob Programme die Landtagsevidenz lesen dürfen, und
+unter welchen Bedingungen die Liste weiterverwendet werden darf.
+
+### Vorarlberg
+
+Quelle: das Landtagsinformationssystem, `suche.vorarlberg.at/VLR/vlr_gov.nsf`.
+
+- **Liste (bestätigt).** Eine Anfrage ohne Sitzung führt alle: „Insgesamt
+  gefunden: 86 Dokumente"; je Jahr 2010 bis 2026: 2, 2, 3, 3, 6, 6, 1, 7,
+  6, 5, 3, 11, 3, 6, 4, 4, 4. Eine Zeile kann mehrere Petitionen bündeln
+  („Sechs Petitionen … mit unterschiedlichem Mitunterzeichnerkreis").
+- **Eingebracht von: offen.** Kein Titel nennt eine Person, einer nennt
+  Vereine. Die Seite einer Petition hat ein Feld „Person(en)" mit einem
+  Namen; ob er den Einbringer oder ein Mitglied des Landtags nennt, ist
+  nicht belegt.
+- **Unterstützungen: nein.** Kein Feld; keiner der 86 Titel nennt eine
+  Zahl. Die Geschäftsordnung spricht nur von „Unterzeichner bzw. …
+  Erstunterzeichner" (§ 13 Abs. 4).
+- **Verlauf (ergänzt).** Die gelesene Seite (2020) nennt außer dem
+  Einlangen die „Anhörung des erweiterten Präsidiums" mit Datum, den
+  Schritt nach § 13 Abs. 3 GO; die am 15.11.2026 gelesene nannte ihn nicht.
+- **Stellungnahmen: offen.** Die Geschäftsordnung sieht keine vor. Unter
+  den 66 Dokumenten seit 2010, die „Petition" erwähnen (ohne die Typen
+  Petition und Protokoll), ist keine Stellungnahme zu einer Petition.
+- **Erledigung: offen.** „Der Präsident hat dem Unterzeichner bzw. dem
+  Erstunterzeichner längstens drei Monate nach Überreichung der Petition
+  mitzuteilen, welche Behandlung diese im Landtag erfahren hat" (§ 13 Abs.
+  4 GO): ein Brief; eine Pflicht, ihn zu veröffentlichen, fand sich nicht.
+  Das System kennt keinen Typ für eine Antwort, und keines der 66 Dokumente
+  ist eine. 33 Protokolle 2015 bis 2023 erwähnen „Petition"; nicht gelesen.
+- **Folge: offen.** Kein Feld. Einzelne Selbstständige Anträge greifen eine
+  Petition im Titel auf (etwa „Vorarlberg bleibt seiner humanistischen
+  Tradition treu", 2021); ob sie beschlossen wurden, ist nicht gelesen.
+
+### Wo anfangen
+
+1. **Oberösterreich.** Die meisten Fälle (50 bis 110 Petitionen im Jahr),
+   eine Liste, eine dauerhafte Seite je Petition, die Beantwortung
+   verknüpft, darin Datum, Abstimmung und Stellungnahme; der Monitor liest
+   den Host schon. Erster Schritt: die zwei Listen der XXIX. und XXVIII.
+   Periode (sechs Anfragen), verknüpft über +5000, mit Link auf jede
+   Beantwortung. Vorher: ob die Nutzungsbedingungen des Landes das
+   Informationssystem einschließen, und ein Filter für die Namen im Titel.
+2. **Tirol.** Eine vollständige Liste mit der Zahl der Zustimmungen und der
+   Art der Erledigung, rund 25 im Jahr, auf einem Host, den der Monitor
+   liest. Erster Schritt: die Anfrage an die Landtagsdirektion, die das
+   Lesen der Entwürfe ohnehin braucht (`robots.txt`), dazu die
+   Weiterverwendung.
+3. **Burgenland.** Eine Seite je Petition mit Feldern, Antwort und
+   Stellungnahme als Anhang; wenige Fälle (55 seit 2020). Erster Schritt:
+   die Landtagsdirektion nach der Weiterverwendung fragen.
+4. **Niederösterreich.** Saubere Adressen und ein datierter Verlauf, 51
+   Fälle seit 2015; das Impressum verlangt für jede Weiterverwendung eine
+   schriftliche Genehmigung. Erster Schritt: sie erbitten.
+5. **Salzburg, Vorarlberg.** Wenige Fälle (25 in neun Jahren; vier bis
+   sechs im Jahr) und offene Fragen zu Zugang und Weiterverwendung;
+   Vorarlberg ohne veröffentlichte Antwort.
+6. **Nicht bauen:** die Steiermark (nicht öffentlich behandelt, beantwortet
+   nur an die Einbringenden) und Kärnten (kein Register, die `robots.txt`
+   schließt Programme aus).
+7. **EU.** Die Stellungnahmen zu einer Bürgerinitiative über eine Abfrage
+   im Cellar: billig, etwa ein Fall im Jahr. Für die Petition an das
+   Parlament gibt es keinen Weg.
+
+### Lizenz (ergänzt)
+
+- **Burgenland,** `www.bgld-landtag.at/impressum/`: nur „Für den Inhalt
+  verantwortlich: Burgenländischer Landtag"; zur Weiterverwendung nichts.
+- **Niederösterreich,** `noe-landtag.gv.at/impressum`: „Jede Nutzung bzw.
+  Weiterverwendung von Inhalten (dies gilt insbesondere für Texte, Bilder,
+  Grafiken und Programmcode) außerhalb der Internetseiten des Landes
+  Niederösterreich und die Übernahme in andere Medien bedarf ausnahmslos
+  der schriftlichen Genehmigung des Medieninhabers."
+- **Kärnten:** heute nicht gelesen (`robots.txt`); am 15.11.2026 sagte das
+  Impressum dasselbe wie das Niederösterreichs.
+- **Oberösterreich:** die Nutzungsbedingungen unverändert (Abschnitt 2);
+  ob sie das Informationssystem einschließen, sagt die Seite weiter nicht.
+- **Salzburg:** unverändert; das Portal nennt keine eigenen Bedingungen.
+- **Steiermark,** Impressum (`www.verwaltung.steiermark.at`): „Alle Inhalte
+  auf dieser Webseite sind urheberrechtlich geschützt. … Jede Nutzung,
+  insbesondere die Speicherung in Datenbanken … ohne Zustimmung … ist
+  untersagt."
+- **Tirol,** `www.tirol.gv.at/impressum/`: „Wenn Sie Informationsdienste
+  dieser Webseite für andere Zwecke als zu ihrer persönlichen Information
+  verwenden wollen, müssen Sie zuvor einen Antrag nach dem Tiroler
+  Informationsweiterverwendungsgesetz stellen. Das bloße Verlinken auf
+  Inhalte dieser Webseite steht grundsätzlich jedermann frei". Die
+  Landtagsevidenz nennt das Impressum nicht unter den Seiten, für die es
+  gilt.
+- **Vorarlberg:** nichts zu Texten gefunden; die PDFs des
+  Landtagsinformationssystems liefert ein Dritter aus.
+- **Offene Schnittstelle des Europäischen Parlaments:** ihre Beschreibung
+  nennt „CC BY 4.0 - Attribution 4.0 International", höchstens 500 Anfragen
+  in fünf Minuten, `Crawl-delay: 2`.
+- **Seiten der Bürgerinitiative,** rechtlicher Hinweis der EU: „Unless
+  otherwise indicated …, content owned by the EU on this website is
+  licensed under the Creative Commons Attribution 4.0 International (CC BY
+  4.0) licence."
+
+### Nicht geprüft
+
+- Kärnten nach der `robots.txt`; das Portal Salzburgs und die Seite einer
+  Salzburger Petition; die Seite einer Tiroler Petition; die Plattform der
+  Steiermark.
+- Was das Feld „Person(en)" in Vorarlberg enthält; die 33 Protokolle.
+- Niederösterreich vor der XIX. Periode; Burgenland: die Seiten der XIX.
+  bis XXI. Periode, ob ein Bericht an den Landtag als Vorlage erscheint.
+- Oberösterreich: die XXVIII. Periode neu gezählt; wie viele Beantwortungen
+  eine Stellungnahme beilegen; die Typen EING, WORT und STN.
+- EU: der Ausschuss der Regionen, 11 der 14 Folgeseiten, das Portal des
+  Parlaments.
+
 ## Was sich nicht zeigen lässt, und warum
 
 - **Was aus einer Petition wurde,** über die Beantwortung hinaus. Keine
@@ -455,9 +953,14 @@ Art. 10 (LVB40000005); Vorarlberger Gemeindegesetz § 25 (LVB40000660).
 ## Offen
 
 1. Die Einzelseite in Oberösterreich (über das Suchformular mit `nummer`
-   und `jahr`) und ob sie Petition und Beantwortung verknüpft.
-2. Die Einzelseite in Burgenland (XPages-Rückmeldung).
-3. Ob Antworten in Vorarlberg als eigenes Dokument im LIS stehen.
+   und `jahr`) und ob sie Petition und Beantwortung verknüpft. Beantwortet
+   am 04.12.2026: eine eigene Seite ohne Sitzung, die beide verknüpft
+   (Abschnitt 4).
+2. Die Einzelseite in Burgenland (XPages-Rückmeldung). Beantwortet am
+   04.12.2026: für die XXII. und XXIII. Periode eine Adresse je Petition
+   (Abschnitt 4).
+3. Ob Antworten in Vorarlberg als eigenes Dokument im LIS stehen. Am
+   04.12.2026 keine gefunden; ein Fehlen ist nicht belegt (Abschnitt 4).
 4. Ob das Informationssystem Oberösterreichs unter die Nutzungsbedingungen
    des Landes fällt; die Weiterverwendung in Vorarlberg und Burgenland.
 5. Wie viele Petitionen an das Europäische Parlament Österreich betreffen.
