@@ -296,7 +296,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   one click drops one, one button sends the rest to the model, one click
   keeps a proposal as its card shows it (04.12.2026, maintainer), and
   „Durchgehen" goes through them one at a time with the terminal's keys.
-  A browser can keep a page's content without a sign, so the window is
+  One reading runs at a time per checkout: a second start (a second click
+  on the Dock icon) stops before it touches the branch, since two windows
+  on one inbox could both carry out their decisions (04.12.2026,
+  maintainer; `scripts/feedback/monthLock.ts`). A browser can keep a page's content without a sign, so the window is
   Chrome as an app window (`--app`), in private mode (`--incognito`), with
   a profile of its own and no extension, deleted after the reading; the
   original arrives by `fetch` with `no-store`; the server listens on

@@ -5,6 +5,7 @@
  */
 import { formatEntriesFile, parseEntriesFile } from './entriesFile'
 import { HOST_ENV } from './inbox'
+import type { MonthLock } from './monthLock'
 import { DEFAULT_MODEL } from './rewrite'
 import type { EntriesChange } from './types'
 import { isDay, isMonthId, monthOfDay, siteFeedbackLastRound } from '../../shared/utils/siteFeedbackRounds'
@@ -24,6 +25,7 @@ export const MONTH_TEXT = {
   // 03.12.2026: the originals no longer pass through the terminal (they
   // stand in the app's window), but its questions do: a person answers
   // them, not a script.
+  busy: (pid: number) => `Abgebrochen: In diesem Arbeitsordner läuft schon eine Auswertung (Prozess ${pid}). Erst diese beenden, dann neu starten.`,
   refuseTty: 'Abgebrochen: Ein- oder Ausgabe ist kein Terminal. Die Fragen dieses Befehls beantwortet eine Person, kein Skript. Bitte direkt in einem Terminal starten.',
   usage: 'Aufruf: pnpm feedback:month -- --host <ssh-Ziel> [--state <Zustandsordner am Server>]\n   oder: pnpm feedback:month -- --dir <Zustandsordner>   (Probe mit erfundenen Einträgen)\nWeitere Optionen: --month <JJJJ-MM>, --base <Zweig, sonst main>, --model <Name>, --no-model',
   badMonth: (m: string) => `Abgebrochen: „${m}" ist kein Monat der Form JJJJ-MM.`,
@@ -151,6 +153,8 @@ export interface MonthDeps {
   sleep: (ms: number) => Promise<void>
   /** The reading app; resolves when its window is gone. */
   runApp: (ctx: AppContext) => Promise<AppOutcome>
+  /** The one reading this checkout may run at a time (`monthLock.ts`). */
+  lock: () => MonthLock
 }
 
 const EMPTY: SiteFeedbackEntriesFile = { entries: [], months: [] }
@@ -324,6 +328,22 @@ export async function runMonth(deps: MonthDeps): Promise<number> {
     return 2
   }
 
+  // Before the branch: a second run must not even switch it.
+  const lock = deps.lock()
+  if ('heldBy' in lock) {
+    ui.fail(MONTH_TEXT.busy(lock.heldBy))
+    return 1
+  }
+  try {
+    return await readMonth(deps, host, base)
+  } finally {
+    lock.release()
+  }
+}
+
+/** The command once the lock is held: the branch, the model, the app, the commit. */
+async function readMonth(deps: MonthDeps, host: string | null, base: string): Promise<number> {
+  const { options: o, ui } = deps
   const today = deps.today()
   const branch = `feedback-${o.month ?? nextRoundMonth(readGroups(deps), today)}`
   const stop = await onMonthBranch(deps, branch, base)

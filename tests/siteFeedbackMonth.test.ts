@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatEntriesFile } from '../scripts/feedback/entriesFile'
 import { HOST_ENV } from '../scripts/feedback/inbox'
+import type { MonthLock } from '../scripts/feedback/monthLock'
 import {
   commitSubject,
   ENTRIES_PATH,
@@ -58,6 +59,8 @@ interface Run {
   stops: number
   started: number
   checks: number
+  /** How often the lock was released. */
+  released: number
 }
 
 function setup(over: {
@@ -70,11 +73,13 @@ function setup(over: {
   groups?: SiteFeedbackGroupsFile
   models?: ('ok' | 'no-server' | 'no-model')[]
   server?: () => ServerHandle
+  /** The lock as another run holds it; by default this run gets it. */
+  lock?: MonthLock
 } = {}): Run {
   const repo: Repo = { current: 'feedback-2026-12', branches: ['main', 'feedback-2026-12'], dirty: 0, head: EMPTY, ...over.repo }
   const answers = [...(over.answers ?? [])]
   const models = [...(over.models ?? ['ok'])]
-  const run: Run = { out: [], asked: [], git: [], apps: [], stops: 0, started: 0, checks: 0, deps: undefined as unknown as MonthDeps }
+  const run: Run = { out: [], asked: [], git: [], apps: [], stops: 0, started: 0, checks: 0, released: 0, deps: undefined as unknown as MonthDeps }
   const ok = (stdout = ''): GitResult => ({ ok: true, stdout, stderr: '' })
   const no = (stderr = ''): GitResult => ({ ok: false, stdout: '', stderr })
   const git = (args: string[]): GitResult => {
@@ -132,6 +137,7 @@ function setup(over: {
       run.apps.push(ctx)
       return CARRIED_OUT
     },
+    lock: () => over.lock ?? { release: () => run.released++ },
   }
   return run
 }
@@ -457,6 +463,32 @@ describe('the early refusals', () => {
     expect(await runMonth(run.deps)).toBe(1)
     expect(run.out).toEqual([MONTH_TEXT.refuseClaude])
     expect(run.git).toEqual([])
+  })
+
+  it('stops a second reading before it touches git, and names the one that runs', async () => {
+    const run = setup({ lock: { heldBy: 4242 } })
+    expect(await runMonth(run.deps)).toBe(1)
+    expect(run.out).toEqual([MONTH_TEXT.busy(4242)])
+    expect(run.git).toEqual([])
+    expect(run.apps).toEqual([])
+    expect(run.started).toBe(0)
+  })
+
+  it('releases the lock after the reading, also when a step throws', async () => {
+    const done = setup()
+    expect(await runMonth(done.deps)).toBe(0)
+    expect(done.released).toBe(1)
+    const thrown = setup({ entries: 'not json' })
+    await expect(runMonth(thrown.deps)).rejects.toThrow()
+    expect(thrown.released).toBe(1)
+  })
+
+  it('takes no lock when it refuses early', async () => {
+    const run = setup({ tty: false })
+    run.deps.lock = () => {
+      throw new Error('locked too early')
+    }
+    expect(await runMonth(run.deps)).toBe(1)
   })
 
   it('runs a trial with a local directory in an AI session', async () => {

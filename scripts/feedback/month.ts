@@ -26,6 +26,11 @@
  * after it. Nor does it add, stash, reset or check out anything: the
  * commit names the entries file alone.
  *
+ * WHY ONE AT A TIME. A second run (a second click on the Dock icon)
+ * would open a second window on the same inbox, and both could carry out
+ * their decisions. The second one stops before it touches the branch
+ * (`monthLock.ts`).
+ *
  * WHY IT REFUSES TO READ THE SERVER IN AN AI SESSION. The originals may
  * exist in the reading app's window only. A session that started the app
  * could ask its server for them, and they would go to the AI's provider
@@ -37,11 +42,12 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { todayIso } from '../../shared/utils/format'
 import { argFlag, argPair } from '../lib/args'
 import { runApp } from './app/run'
+import { LOCK_NAME, takeMonthLock } from './monthLock'
 import { runMonth, type GitResult, type ServerHandle } from './monthSteps'
 import { DEFAULT_MODEL, modelAnswers } from './rewrite'
 
@@ -115,6 +121,11 @@ try {
     checkModel: () => modelAnswers({ model: model ?? DEFAULT_MODEL }),
     startServer,
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    lock: () => {
+      // Outside a repository there is nothing to lock; the branch step stops it.
+      const dir = git(['rev-parse', '--git-common-dir'])
+      return dir.ok ? takeMonthLock(join(resolve(dir.stdout.trim()), LOCK_NAME)) : { release: () => {} }
+    },
     runApp: async (ctx) => {
       const onSigint = () => interrupt.abort()
       process.on('SIGINT', onSigint)
