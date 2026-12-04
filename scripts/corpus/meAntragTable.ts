@@ -16,11 +16,20 @@
  * The table moves when a period closes or a new Antrag arrives; re-run both
  * scripts then, like `rvLatency.ts` for the base rates. A draft the table
  * does not name says what it said before — „bisher keine Regierungsvorlage"
- * is the weaker claim, never a wrong one.
+ * — and beside it the day this table was measured (`antragCheckDe`), since
+ * the claim is true and still the wrong story once an Antrag carried it.
+ *
+ * TO REFRESH (04.12.2026): the lists are cached for good, so delete
+ * `<cacheDir>/<GP>/list101-rv.json`, `list101-a.json` and `list81.json`
+ * first. On 04.12.2026 a run on the September lists saw none of the
+ * autumn's Anträge, 1162/A among them. Then, per period,
+ * `begutachtungSkipped.ts`, `meAntragJoin.ts`, and this script over all
+ * three periods; read the join's calibration lines before the table.
  *
  * WHAT GOES IN: only the hits `meAntragJoin.ts` calls „belegt" (containment
- * ≥ 0,6, read off a gap in the data, 0 of 482 shifted false pairs above
- * 0,25 over the three periods), and only for drafts WITHOUT any
+ * ≥ 0,6, read off a gap in the data; 0 of 501 shifted false pairs above
+ * 0,25 over the three periods on 04.12.2026, three pairs that share a
+ * provision set aside by name), and only for drafts WITHOUT any
  * Regierungsvorlage. A draft with a Vorlage keeps the documented chain; that
  * the same text also went as an Antrag (XXVII/171, 240, 259/ME) is a finding,
  * but not for the station.

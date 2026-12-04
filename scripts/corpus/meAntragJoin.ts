@@ -304,14 +304,47 @@ for (const m of pairs) {
 }
 
 /* False pairs: the same draft against another one's Regierungsvorlage.
- * Shifted deterministically rather than at random, so the run repeats. */
+ * Shifted deterministically rather than at random, so the run repeats.
+ *
+ * A shifted pair is only presumed false. Where the two texts share one
+ * passage of SHARED_PASSAGE words word for word, they share a provision, and
+ * the pair is a partial true one: it leaves the population and is named
+ * (04.12.2026). The case that forced it: 26/ME (Bildungsdirektionen) against
+ * 129 d.B., the Informationsfreiheits-Anpassungsgesetz, which carries 26/ME's
+ * Amtsverschwiegenheit provisions verbatim (327 of its 723 words, the longest
+ * run 64). That pair scored 0,45, the threshold rose to 1,36, and the run
+ * named no match at all. Formulae never reach the length: the longest run of
+ * the other shifted pairs of GP XXVIII is printed beside it. */
+const SHARED_PASSAGE = 50
+function longestSharedRun(a: string, b: string): number {
+  const aw = a.split(' ')
+  const bw = b.split(' ')
+  const grams = new Set<string>()
+  for (let i = 0; i + SHINGLE <= bw.length; i++) grams.add(bw.slice(i, i + SHINGLE).join(' '))
+  let best = 0
+  let run = 0
+  for (let i = 0; i + SHINGLE <= aw.length; i++) {
+    run = grams.has(aw.slice(i, i + SHINGLE).join(' ')) ? run + 1 : 0
+    best = Math.max(best, run === 0 ? 0 : run + SHINGLE - 1)
+  }
+  return best
+}
 const noise: number[] = []
+let longestKeptRun = 0
 for (let i = 0; i < pairs.length; i++) {
   const other = pairs[(i + 7) % pairs.length]!
   if (other.rv === pairs[i]!.rv) continue
   const s = containment(meSketch.get(pairs[i]!.inr), rvSketch.get(other.rv))
+  const run = s > 0 ? longestSharedRun(await textOf('ME', pairs[i]!.inr), await textOf('I', other.rv)) : 0
+  if (run >= SHARED_PASSAGE) {
+    console.log(`Versetztes Paar mit gemeinsamer Bestimmung, kein falsches: ${pairs[i]!.inr}/ME gegen ${other.rv} d.B. ` +
+      `(Containment ${s.toFixed(3)}, ${run} Wörter am Stück)`)
+    continue
+  }
+  longestKeptRun = Math.max(longestKeptRun, run)
   noise.push(s)
 }
+console.log(`Längste gemeinsame Passage der übrigen versetzten Paare: ${longestKeptRun} Wörter`)
 truth.sort((a, b) => a - b); noise.sort((a, b) => a - b); truthAsym.sort((a, b) => a - b)
 const q = (arr: readonly number[], p: number): number => (arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * p))]! : NaN)
 

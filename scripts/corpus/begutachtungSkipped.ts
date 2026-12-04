@@ -67,6 +67,7 @@ import { cachedJson } from '../lib/diskCache'
 import { pool } from '../lib/async'
 import type { MeAntragReport, SkippedRow } from '../lib/skippedReport'
 import { exemptReasonFor } from '../../shared/utils/budgetExempt'
+import { withoutClubs } from '../../server/utils/parliament/list101'
 
 const SCRIPT = 'corpus/begutachtungSkipped'
 const CONCURRENCY = 4
@@ -210,7 +211,10 @@ const rvItems: Item[] = (rvList.rows ?? []).map((r) => ({
 // Ministeranklage — neither can reach the Bundesgesetzblatt.
 const antragItems: Item[] = (antragList.rows ?? [])
   .filter((r) => r[5] === 'A')
-  .map((r) => ({ ityp: 'A', inr: String(r[2]), citation: r[7] as string, title: r[6] as string, date: r[4] as string }))
+  // The Klubs list 101 appends to the Betreff come off (04.12.2026): they
+  // lowered the title match and would carry party names into the table
+  // `meAntragTable` writes for the site, which names a route, not its movers.
+  .map((r) => ({ ityp: 'A', inr: String(r[2]), citation: r[7] as string, title: withoutClubs(r[6] as string), date: r[4] as string }))
 
 console.error(
   `  ${rvItems.length} Regierungsvorlagen, ${antragItems.length} Gesetzesanträge, ` +

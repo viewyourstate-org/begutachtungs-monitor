@@ -112,6 +112,11 @@ export function mapItemRow(row: unknown[]): ItemRow {
  */
 const CLUB_SUFFIX = /\s*\((?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF)(?:,\s*(?:ÖVP|SPÖ|FPÖ|NEOS|GRÜNE|JETZT|PILZ|STRONACH|BZÖ|LIF))*\)\s*$/
 
+/** An Antrag's Betreff without the Klubs list 101 appends (also read by `scripts/corpus/begutachtungSkipped.ts`). */
+export function withoutClubs(title: string): string {
+  return title.replace(CLUB_SUFFIX, '')
+}
+
 /**
  * One Antrag row of list 101 — the Vorlage mapper, with the movers' Klubs
  * taken off the title. Two reasons: the title check against list 81
@@ -124,7 +129,7 @@ export function mapAntragRow(row: unknown[]): AntragListRow {
   const v = mapVorlageRow(row)
   return {
     ...v,
-    title: v.title.replace(CLUB_SUFFIX, ''),
+    title: withoutClubs(v.title),
     parliamentUrl: absolutizeUrl(asString(row[14])) ?? `${PARLIAMENT_BASE}/gegenstand/${v.gp}/A/${v.inr}`,
     voteCarried: row[VOTE_COLUMN] === '1' || row[VOTE_COLUMN] === 1,
   }
