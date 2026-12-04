@@ -17,7 +17,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { DraftDetail, NamedInRv } from '#shared/types'
 import { noRvVerdictDe } from './deadlines'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
-import { carriesDraft } from '#shared/utils/motionPath'
+import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 // Explicit: `draftStations.ts` is a pure module and stays out of the
 // auto-imports, so that server map and vitest run the same functions.
 import { mayClaimOutcome } from '#shared/utils/draftStations'
@@ -468,8 +468,13 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     // Paragraph, and says there when the Erläuterungen could not be read.
     if (d.enactment.furtherRv.length) facts.push({ key: 'weitere', title: 'Außerdem aus dem Entwurf hervorgegangen' })
   } else if (!d.active) {
-    if (viaMotion) {
-      facts.push({ key: 'antrag', title: 'Eingebracht' })
+    if (viaMotion && d.motionPath) {
+      // The state first, as beside „genannt" (04.12.2026): under the
+      // heading „Die Regierungsvorlage" the bare Antrag row left the reader
+      // to guess why an Antrag stood there. The rail's words for the same
+      // station („keine – als Ausschussantrag eingebracht").
+      facts.push({ key: 'stand', title: 'Stand', text: `Keine Regierungsvorlage – als ${routeWordDe(d.motionPath)} eingebracht` })
+      facts.push({ key: 'antrag', title: 'Antrag' })
     } else if (named) {
       // The state, then what carries it: the sentence that names the draft
       // and the document it stands in, and where the Vorlage went on — the

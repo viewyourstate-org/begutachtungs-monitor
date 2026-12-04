@@ -282,7 +282,9 @@ describe('rvStationView', () => {
     expect(v.noRvVerdict).toBeNull()
     expect(v.context).toBeNull()
     expect(v.noRvBaseRate).toBeNull()
-    expect(v.facts.map((f) => f.key)).toEqual(['antrag', 'nachfolger'])
+    expect(v.facts.map((f) => f.key)).toEqual(['stand', 'antrag', 'nachfolger'])
+    // The state says why an Antrag stands under „Die Regierungsvorlage".
+    expect(v.facts[0]!.text).toMatch(/^Keine Regierungsvorlage – als \S+ eingebracht$/)
   })
 
   it('dates the handoff in its own row while the GP runs', () => {
