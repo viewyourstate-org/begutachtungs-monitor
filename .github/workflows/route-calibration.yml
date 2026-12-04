@@ -1,0 +1,155 @@
+# The motion routes' matcher, re-measured every week (04.12.2026).
+#
+# The server ties a draft to the Initiativantrag or the committee's motion
+# that carried its text by wording (`server/utils/parliament/routePathsService.ts`),
+# with the measure and thresholds the corpus script calibrated. Whether they
+# still separate true pairs from false ones nobody sees on a page: a broken
+# measure reads „Bisher keine Regierungsvorlage" exactly like a draft no
+# motion carried. On 04.12.2026 it had been broken since some time after
+# September, found by chance. This job re-runs the
+# calibration on the running period's fresh lists and opens an issue when it
+# no longer separates (`scripts/ci/routeCalibration.ts`), closing it once it
+# does again.
+#
+# Parliament's own API only, four requests at a time. The documents
+# (Gesetzestexte, detail records) are carried across the weeks in the cache,
+# so a week reads what is new; the lists are always fetched fresh — a stale
+# list is how the September table missed every autumn Antrag.
+name: Antrags-Abgleich
+
+on:
+  schedule:
+    # Monday morning, off the full hour and off the annex drift's slot.
+    - cron: '47 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: route-calibration
+  cancel-in-progress: false
+
+env:
+  LABEL: antrags-abgleich
+  CACHE_DIR: .cache/begutachtung-skipped
+
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    # Cold: some 350 Gesetzestexte and 280 records at four at a time, about
+    # 15 minutes. Warm: the lists and the week's new items.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Restore and save apart, as in annex-drift.yml: the combined action
+      # saves only after a green job, and this one goes red on a finding.
+      - name: Dokumente der letzten Woche laden
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: route-calibration-${{ github.run_id }}
+          restore-keys: route-calibration-
+
+      - name: Laufende Periode bestimmen
+        id: gp
+        run: echo "gp=$(npx vite-node scripts/ci/routeCalibration.ts -- --gp)" >> "$GITHUB_OUTPUT"
+
+      # The lists and the last result go: the lists must be this week's, and
+      # the corpus reads a result lying there as its own.
+      - name: Listen frisch holen
+        env:
+          GP: ${{ steps.gp.outputs.gp }}
+        run: |
+          rm -f "$CACHE_DIR/$GP/list101-rv.json" "$CACHE_DIR/$GP/list101-a.json" "$CACHE_DIR/$GP/list81.json" "$CACHE_DIR/$GP-me-antrag.json"
+          npx vite-node scripts/corpus/begutachtungSkipped.ts "$GP" "$CACHE_DIR" > skipped.txt
+
+      - name: Abgleich kalibrieren
+        env:
+          GP: ${{ steps.gp.outputs.gp }}
+        run: npx vite-node scripts/corpus/meAntragJoin.ts "$GP" "$CACHE_DIR" > join.txt
+
+      - name: Dokumente sichern
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: route-calibration-${{ github.run_id }}
+
+      - name: Bericht aufheben
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: route-calibration
+          path: |
+            join.txt
+            ${{ env.CACHE_DIR }}/${{ steps.gp.outputs.gp }}-me-antrag.json
+          retention-days: 90
+
+      - name: Trennt der Abgleich noch?
+        id: check
+        # `shell: bash` for pipefail, as in annex-drift.yml: without it the
+        # step carries tee's exit code and never fails.
+        shell: bash
+        env:
+          GP: ${{ steps.gp.outputs.gp }}
+        run: npx vite-node scripts/ci/routeCalibration.ts -- "$CACHE_DIR/$GP-me-antrag.json" | tee check.md
+
+      - name: Issue öffnen oder schließen
+        # Exit 1 writes `count`, exit 2 (no report) does not: „hat etwas
+        # gefunden" and „konnte nicht prüfen" stay apart, and the second
+        # lets the job go red for GitHub's own mail.
+        if: always() && steps.check.outcome != 'cancelled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOUND: ${{ steps.check.outputs.count != '' }}
+          CLEAN: ${{ steps.check.outcome == 'success' }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+          MENTION: ${{ vars.ALERT_MENTION || github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          now=$(date -u '+%Y-%m-%d %H:%M UTC')
+          gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --force \
+            --color D93F0B --description "Vom Antrags-Abgleich-Workflow geöffnet und geschlossen" >/dev/null
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open \
+                   --json number --jq '.[0].number // empty')
+          if [ "$FOUND" = "true" ]; then
+            if [ -z "$open" ]; then
+              {
+                echo "@$MENTION — die wöchentliche Kalibrierung des Antrags-Abgleichs hat am $now etwas gefunden."
+                echo
+                echo "**Lauf:** $RUN_URL (Bericht als Artefakt \`route-calibration\`)"
+                echo
+                cat check.md
+                echo
+                echo "---"
+                echo "Solange das offen ist, kann eine Seite „Bisher keine Regierungsvorlage“ sagen, wo ein Antrag den Text trug."
+                echo "Nachmessen: \`scripts/corpus/meAntragTable.ts\`, Abschnitt „TO REFRESH“."
+              } > body.md
+              gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
+                --title "Antrags-Abgleich: $SUMMARY" --body-file body.md
+            else
+              echo "Befund steht weiter an, Issue #$open ist offen"
+            fi
+          elif [ "$CLEAN" = "true" ] && [ -n "$open" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
+              --comment "Trennt wieder, am $now. Lauf: $RUN_URL"
+          elif [ "$CLEAN" = "true" ]; then
+            echo "trennt"
+          else
+            echo "Lauf gescheitert, ohne Urteil — ein offener Befund bleibt offen"
+          fi

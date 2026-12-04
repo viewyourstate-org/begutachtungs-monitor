@@ -120,7 +120,14 @@ areas: `docs/decisions.md`.
   matched at all. Where the live match did not finish, the page says how
   far the table reaches („Gerade nicht abrufbar: der Abgleich …",
   `antragCheckDe`), and a law after the table's day is no row of „ohne
-  Begutachtung" until it ran.
+  Begutachtung" until it ran. **Its calibration is re-measured every week**
+  (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`):
+  on the running period's fresh lists, an issue opens where fewer than 95 %
+  of the documented draft → Vorlage pairs clear the threshold or a false
+  pair does, because a broken measure reads exactly like a draft no motion
+  carried. A shifted pair that shares a passage of 50 words word for word
+  shares a provision and is set aside, by name (26/ME against 129 d.B.
+  XXVIII lifted the threshold to 1,36 until 04.12.2026).
 - **„In 298 d.B. genannt": a draft Parliament links to no Vorlage, whose
   title the Erläuterungen of another draft's Vorlage name** (14.11.2026,
   `server/utils/parliament/namedInRv.ts`). Parliament's links are not the
@@ -376,8 +383,12 @@ areas: `docs/decisions.md`.
   links still reads „ohne Begutachtung · kein Ministerialentwurf" (126 d.B.,
   Tabakgesetz, after 5/ME). Its own documents do not mention a Begutachtung,
   so „A mention silences" (under „Ohne Begutachtung") does not reach it.
-  The wording match of the motion routes is the candidate join: next, a
-  Vorlage without a `preconst` pointer held against the drafts the same way
-  (planned 04.12.2026).
+  The wording match does not reach it either (measured 04.12.2026, the
+  laws through a Vorlage no draft is linked to, against every draft of
+  their period, the motions' measure and formulae): XXVIII 0 of 23 above
+  the floor — 126 d.B. stands at 22 % in 5/ME, 71/ME at 16 % —, XXVII 0 of
+  41 carry a draft, three hold a part of one (286 d.B.: 76 % of it in
+  82/ME, under 1 % of the draft; 939 d.B. 30 %, 2303 d.B. 28 %). A draft
+  rewritten before its Vorlage has no safe join by title or by wording.
 - **„Upcoming" Begutachtungen** have no verified data source: the Parliament
   API knows a consultation only once it starts.

@@ -101,3 +101,23 @@ describe('the route in words', () => {
     expect(draftTookAntragRoute({ active: false, antragPath: antrag, enactment: null })).toBe(true)
   })
 })
+
+describe('the weekly calibration alarm (scripts/lib/routeCalibration.ts)', async () => {
+  const { calibrationFindings } = await import('../scripts/lib/routeCalibration')
+  const report = (over: Record<string, number>) => ({
+    gp: 'XXVIII',
+    method: { shingle: 5, sketchMod: 1, threshold: 0.25 },
+    calibration: { measure: 'containment', truePairs: 109, trueP05: 0.55, trueMedian: 0.83, asymPairs: 103, asymP05: 0, asymRecall: 0.78, noisePairs: 110, noiseP95: 0.01, noiseMax: 0.03, recall: 0.99, falsePositives: 0, ...over },
+  })
+  it('is silent while the documented pairs clear the threshold and no false pair does', () => {
+    expect(calibrationFindings(report({}))).toEqual([])
+  })
+  it('fires as on 04.12.2026, when one false pair lifted the threshold past every true one', () => {
+    const found = calibrationFindings({ ...report({ recall: 0, noiseMax: 0.4533 }), method: { shingle: 5, sketchMod: 1, threshold: 1.36 } })
+    expect(found.map((f) => f.title)).toEqual(['nur 0 % der belegten Paare über der Schwelle'])
+  })
+  it('fires on a false pair over the threshold, and on nothing to calibrate on', () => {
+    expect(calibrationFindings(report({ falsePositives: 2 })).map((f) => f.title)).toEqual(['2 falsche Paare über der Schwelle'])
+    expect(calibrationFindings(report({ truePairs: 0, recall: 0 })).map((f) => f.title)).toEqual(['keine belegten Paare'])
+  })
+})

@@ -310,6 +310,7 @@ function longestSharedRun(a: string, b: string): number {
   return best
 }
 const noise: number[] = []
+const setAside: { me: string; rv: string; score: number; run: number }[] = []
 let longestKeptRun = 0
 for (let i = 0; i < pairs.length; i++) {
   const other = pairs[(i + 7) % pairs.length]!
@@ -319,6 +320,7 @@ for (let i = 0; i < pairs.length; i++) {
   if (run >= SHARED_PASSAGE) {
     console.log(`Versetztes Paar mit gemeinsamer Bestimmung, kein falsches: ${pairs[i]!.inr}/ME gegen ${other.rv} d.B. ` +
       `(Containment ${s.toFixed(3)}, ${run} Wörter am Stück)`)
+    setAside.push({ me: String(pairs[i]!.inr), rv: String(other.rv), score: Number(s.toFixed(3)), run })
     continue
   }
   longestKeptRun = Math.max(longestKeptRun, run)
@@ -432,6 +434,7 @@ await writeFile(outFile, JSON.stringify({
     asymPairs: truthAsym.length, asymP05: Number((q(truthAsym, 0.05) || 0).toFixed(4)), asymRecall: Number(recallAsym.toFixed(3)),
     noisePairs: noise.length, noiseP95: Number(noiseHigh.toFixed(4)), noiseMax: Number((noise.at(-1) ?? 0).toFixed(4)),
     recall: Number(recall.toFixed(3)), falsePositives: falsePos,
+    setAside,
   },
   antraegeGeprueft: antraege.length,
   antraegeZuKurz: zuKurz.length,

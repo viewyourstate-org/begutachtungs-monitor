@@ -85,6 +85,8 @@ export interface MeAntragReport {
     noiseMax: number
     recall: number
     falsePositives: number
+    /** Shifted pairs that share a provision word for word, left out of the false ones (04.12.2026). Absent in older reports. */
+    setAside?: { me: string; rv: string; score: number; run: number }[]
   }
   antraegeGeprueft: number
   antraegeZuKurz: number
