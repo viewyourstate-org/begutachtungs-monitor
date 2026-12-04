@@ -377,9 +377,15 @@ the reasoning in full stands in that component's header comment.
   its list of drafts, its block on `/rechtslage`, its section on `/quellen`
   (the section, never a single licence entry, so no Land is given a licence
   by guess). An opened step links the chapters of `/genauigkeit` that
-  measure it, by the chapters' own headings, as a list; „Weg" and
-  „Kundmachung" link the table of the links the monitor makes itself
-  (`shared/utils/datenlageLinks.ts`). A cell has one text, read after its
+  measure it, by the chapters' own headings, as a list
+  (`shared/utils/datenlageLinks.ts`). „Weg" and „Kundmachung" linked the
+  table of the links the monitor makes itself until 04.12.2026, when that
+  table and „Was wieder verschwindet" went: they stood between the first
+  and the second sheet and said again what the cells say, and their counts
+  stand as figures at their cells since, the Bund's join of RIS and
+  Parliament under the Bund's summary, and whether the monitor keeps what
+  disappears as one sentence in the opened steps „Archiv" and „Frist",
+  before „Ziel für die Länder". The page is three tables in a row. A cell has one text, read after its
   state's label and a colon, written once for both things that open and for
   the hidden text of a mark (`datenlageCellRest`). It had two until
   03.12.2026, a few words written for a table of the Länder in the lists

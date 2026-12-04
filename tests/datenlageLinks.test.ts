@@ -8,8 +8,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DATEN_TITLE_DE } from '../shared/utils/daten'
-import { DATENLAGE_ERSCHLOSSEN_DE, DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS } from '../shared/utils/datenlage'
-import { DATENLAGE_STEP_CHAPTERS, DATENLAGE_STEP_ERSCHLOSSEN, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks } from '../shared/utils/datenlageLinks'
+import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS } from '../shared/utils/datenlage'
+import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks } from '../shared/utils/datenlageLinks'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH } from '../shared/utils/rechtslage'
@@ -62,7 +62,6 @@ describe('the links of an opened step', () => {
       expect(DATENLAGE_STEP_KEYS).toContain(step)
       for (const id of ids!) expect(arten.map((a) => a.id), `${step} → ${id}`).toContain(id)
     }
-    for (const step of DATENLAGE_STEP_ERSCHLOSSEN) expect(DATENLAGE_STEP_KEYS).toContain(step)
   })
 
   it('names each chapter by its heading, under the page\'s title', () => {
@@ -72,11 +71,11 @@ describe('the links of an opened step', () => {
     expect(datenlageStepLinks('texts').genauigkeit!.chapters.map((c) => c.href)).toEqual(['/genauigkeit#stationen', '/genauigkeit#land-stationen'])
   })
 
-  it('leads „Weg" and „Kundmachung" to the table that counts those links, and every other step nowhere', () => {
+  it('leads only „Textgegenüberstellung" and „Texte" anywhere: „Weg" and „Kundmachung" link no table since their counts stand at their cells (04.12.2026)', () => {
     for (const step of DATENLAGE_STEP_KEYS) {
       const links = datenlageStepLinks(step)
       expect(links.genauigkeit !== null, step).toBe(step === 'tgu' || step === 'texts')
-      expect(links.erschlossen, step).toEqual(step === 'way' || step === 'kundmachung' ? { label: DATENLAGE_ERSCHLOSSEN_DE.heading, id: DATENLAGE_ERSCHLOSSEN_DE.id } : null)
+      expect(Object.keys(links), step).toEqual(['genauigkeit'])
     }
   })
 })

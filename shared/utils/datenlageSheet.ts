@@ -14,7 +14,8 @@
  *    (`datenlageSheetMarks`, `datenlageSheetStateGroups`);
  *  - its figures: a row's at its cell, and a figure of several rows
  *    together (`joint`), a line of its own in an opened step, named by
- *    `joint`, and under each of its `rows` in an opened row;
+ *    `joint`, and under each of its `rows` in an opened row; a figure of a
+ *    row as a whole under its summary (`figures` of the row, 04.12.2026);
  *  - what closes an opened step (the drafts' target, the chapters of
  *    `/genauigkeit` that measure it, the needs of the text comparison) and
  *    an opened row (its links), as data on the step and the row;
@@ -31,6 +32,7 @@ import {
   DATENLAGE_MARKS,
   DATENLAGE_MATRIX_DE,
   DATENLAGE_PHASES,
+  DATENLAGE_ROW_FIGURES,
   DATENLAGE_SOURCE_PARAM,
   DATENLAGE_STATE_GROUPS,
   DATENLAGE_STATE_ORDER,
@@ -63,8 +65,8 @@ export interface DatenlageSheetStep {
   target?: string
   /** The chapters of `/genauigkeit` that measure the monitor's reading of it, under that page's title. */
   measured?: { title: string; chapters: readonly DatenlageLink[] } | null
-  /** The table on this page that counts the links the monitor makes for it. */
-  counted?: { label: string; id: string } | null
+  /** Whether the monitor keeps what a source takes offline at this step, one sentence (the drafts' steps only, `DatenlageStepInfo`). */
+  keptByMonitor?: string
   /** What the text comparison would need for this step (`datenlageBedarfAt`). */
   needs?: readonly DatenlageBedarf[]
 }
@@ -88,6 +90,8 @@ export interface DatenlageSheetRow {
   cells: Readonly<Record<string, DatenlageCell>>
   /** Where an opened row leads, at its end. */
   links: readonly DatenlageLink[]
+  /** Figures of the row as a whole, under its summary in an opened row and in no opened step (the Bund's join, 04.12.2026). */
+  figures?: readonly Pick<DatenlageSheetFigure, 'text' | 'population' | 'date'>[]
 }
 
 export interface DatenlageSheetGroup {
@@ -227,11 +231,12 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
       summary: s.summary,
       cells: s.cells,
       links: datenlageSourceLinks(s.key),
+      ...(DATENLAGE_ROW_FIGURES[s.key] ? { figures: DATENLAGE_ROW_FIGURES[s.key] } : {}),
     })),
   })),
   steps: DATENLAGE_STEPS.map((s) => {
     const links = datenlageStepLinks(s.key)
-    return { ...s, measured: links.genauigkeit, counted: links.erschlossen, needs: datenlageBedarfAt(s.key) }
+    return { ...s, measured: links.genauigkeit, needs: datenlageBedarfAt(s.key) }
   }),
   phases: DATENLAGE_PHASES,
   figures: DATENLAGE_FIGURES.map((f) => ({

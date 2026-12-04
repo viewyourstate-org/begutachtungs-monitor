@@ -99,9 +99,18 @@
  * Rechtslage and its section on `/quellen`; an opened step names, after
  * its target, the chapters of `/genauigkeit` that measure it, as a list
  * under the page's title, one quiet link per line (as one sentence joined
- * by „und" a heading kept its capital mid-sentence), or the table
- * „Was der Monitor selbst erschließt". Both stand in the opened panel, a
- * row below the stretched link of the source's line.
+ * by „und" a heading kept its capital mid-sentence). Both stand in the
+ * opened panel, a row below the stretched link of the source's line. „Weg"
+ * and „Kundmachung" linked the table „Was der Monitor selbst erschließt"
+ * until 04.12.2026; its counts stand at their cells since.
+ *
+ * TWO TABLES FOLDED IN (04.12.2026). The tables „Was der Monitor selbst
+ * erschließt" and „Was wieder verschwindet" stood between the first and
+ * the second sheet and said again what the cells say; what they alone
+ * said stands here now: a count as a figure at its cell, the Bund's join
+ * of RIS and Parliament under its row's summary (the row's `figures`, in
+ * no opened step), and whether the monitor keeps what disappears as one
+ * sentence in the opened step (`keptByMonitor`), before its target.
  *
  * Copy is `shared/utils/datenlage.ts`'s, the sheets' modules' and
  * `datenlageLinks.ts`'s.
@@ -209,9 +218,6 @@ const detailId = (id: string) => `${id}-angaben`
 
 /** The intro of „Was der Textvergleich bräuchte", the same in every step that has a need. */
 const bedarfIntro = datenlageBedarfIntro()
-
-/** The table on this page, with what stands open kept in the address. */
-const onPage = (id: string) => ({ query: route.query, hash: `#${id}` })
 
 /* Below 44rem, a strip of the sheet's columns in one cluster per phase,
  * the gap between clusters a column of its own; the first cell of every
@@ -490,14 +496,19 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
                 <span class="text-ink">{{ line.name }}</span>
                 <DatenlageFigureNote :figures="line.figures" />
               </div>
+              <!-- Whether the monitor keeps what a source takes offline
+                   at this step (04.12.2026; a column of „Was wieder
+                   verschwindet" until then). -->
+              <p v-if="step.keptByMonitor" class="mt-3">
+                {{ step.keptByMonitor }}
+              </p>
               <p v-if="step.target" class="mt-3">
                 <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
               </p>
               <!-- How the monitor's own reading of this step is measured
                    (03.12.2026): the chapters of `/genauigkeit` as a list
                    under the page's title, each a quiet link of the row of
-                   links at the end of an opened source; for the links the
-                   monitor makes itself, the table that counts them. -->
+                   links at the end of an opened source. -->
               <div v-if="step.measured" class="mt-3">
                 <p :id="`${step.id}-genauigkeit`" class="font-medium text-ink">{{ step.measured.title }}</p>
                 <ul :aria-labelledby="`${step.id}-genauigkeit`" class="list-none pl-0">
@@ -506,9 +517,6 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
                   </li>
                 </ul>
               </div>
-              <p v-if="step.counted" class="mt-3">
-                <NuxtLink :to="onPage(step.counted.id)" class="inline-flex min-h-target items-center link-quiet">{{ step.counted.label }}</NuxtLink>
-              </p>
               <!-- What the text comparison would need for this step: the
                    section of that name at the page's end until 03.12.2026,
                    its heading, intro and groups unchanged. Folded under its
@@ -606,6 +614,9 @@ const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1
             <td :colspan="span" class="block px-4 pt-1 pb-4 text-sm leading-relaxed text-ink-secondary @[44rem]:table-cell">
               <template v-if="openSource === source.id">
                 <p>{{ source.summary }}</p>
+                <!-- A figure of the row as a whole (the Bund's join of
+                     its two sources): under the summary, in no step. -->
+                <DatenlageFigureNote v-if="source.figures" :figures="source.figures" />
                 <section v-for="phase in phases" :key="phase.id" :aria-label="phase.label" class="mt-3">
                   <h3 class="text-[0.8125rem] font-semibold text-ink">{{ phase.label }}</h3>
                   <dl class="mt-1 space-y-2 @[44rem]:space-y-1">

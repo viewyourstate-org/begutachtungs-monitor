@@ -20,9 +20,10 @@
  *    against its own text: „Textgegenüberstellung" is measured by the
  *    Textgegenüberstellung of the Ministerium, the whole Paragraph checked
  *    against it, and a Land's Textgegenüberstellung; „Texte" by the two comparisons of
- *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" by the
- *    table on this page that counts how the monitor makes those links
- *    (`DATENLAGE_ERSCHLOSSEN_DE`).
+ *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" linked
+ *    the table on this page that counted how the monitor makes those links
+ *    until 04.12.2026; the counts stand at their cells since, and the link
+ *    went with the table.
  *
  * Each link is named by where it lands, in words the site already has: the
  * pages' titles (`DATEN_TITLE_DE`), the list's title „Entwürfe", the
@@ -35,7 +36,7 @@
 import { ANLIEGEN_KIND_LABEL, ANLIEGEN_PATH } from './anliegen'
 import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
-import { DATENLAGE_ERSCHLOSSEN_DE, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
+import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
@@ -70,15 +71,11 @@ export const DATENLAGE_STEP_CHAPTERS: Partial<Record<DatenlageStep, readonly str
   texts: ['stationen', 'land-stationen'],
 }
 
-/** The steps whose links the monitor makes itself and the table „Was der Monitor selbst erschließt" counts. */
-export const DATENLAGE_STEP_ERSCHLOSSEN: readonly DatenlageStep[] = ['way', 'kundmachung']
-
 /**
  * What an opened step links: the chapters that measure it, under the
- * page's title, each by its heading; and the table on this page, by its
- * heading and anchor (the component keeps the open step in the address).
+ * page's title, each by its heading.
  */
-export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title: string; chapters: DatenlageLink[] } | null; erschlossen: { label: string; id: string } | null } {
+export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title: string; chapters: DatenlageLink[] } | null } {
   const arten = genauigkeitArten()
   const chapters = (DATENLAGE_STEP_CHAPTERS[step] ?? []).map((id) => {
     const art = arten.find((a) => a.id === id)
@@ -87,7 +84,6 @@ export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title:
   })
   return {
     genauigkeit: chapters.length ? { title: DATEN_TITLE_DE.genauigkeit, chapters } : null,
-    erschlossen: DATENLAGE_STEP_ERSCHLOSSEN.includes(step) ? { label: DATENLAGE_ERSCHLOSSEN_DE.heading, id: DATENLAGE_ERSCHLOSSEN_DE.id } : null,
   }
 }
 

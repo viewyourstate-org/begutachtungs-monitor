@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ERSCHLOSSEN_DE, DATENLAGE_STATE_META, DATENLAGE_VERSCHWINDET_DE, type DatenlageState } from '../shared/utils/datenlage'
+import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, type DatenlageState } from '../shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
@@ -107,7 +107,7 @@ describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.
 describe('the anchors of the page', () => {
   const all = [
     ...DATENLAGE_SHEETS.flatMap(datenlageSheetAnchors),
-    ...[...DATENLAGE_SHEETS.map((s) => s.id), DATENLAGE_ERSCHLOSSEN_DE.id, DATENLAGE_VERSCHWINDET_DE.id].flatMap((id) => [id, `${id}-heading`]),
+    ...DATENLAGE_SHEETS.map((s) => s.id).flatMap((id) => [id, `${id}-heading`]),
     DATENLAGE_EU_DE.formerId,
     ...DATENLAGE_OVERVIEW_FORMER_IDS,
   ]
@@ -115,6 +115,13 @@ describe('the anchors of the page', () => {
   it('are unique across the three sheets, the sections and the old anchors, so `?quelle=` and `?schritt=` open one thing', () => {
     const doubled = all.filter((id, i) => all.indexOf(id) !== i)
     expect(doubled).toEqual([])
+  })
+
+  it('keep `#erschlossen` on the first table, for the link on /ueber; `#verschwindet` was never deployed and is no anchor (04.12.2026)', () => {
+    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toContain('erschlossen')
+    expect(all).not.toContain('verschwindet')
+    expect(readFileSync(new URL('../app/pages/ueber.vue', import.meta.url), 'utf8')).toContain('/datenlage#erschlossen')
+    expect(page).toContain(':former-id="DATENLAGE_OVERVIEW_FORMER_IDS"')
   })
 
   it('keep the drafts\' matrix\'s ids', () => {
@@ -317,5 +324,45 @@ describe('the links at the end of an opened row', () => {
   it('gives the Länder and the EP petition no link, and the EU row its page and its section of /quellen', () => {
     for (const key of ['ep-petition', ...LAND_CODES]) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.links, key).toEqual([])
     expect(DATENLAGE_EU_SHEET.groups[0]!.rows[0]!.links.map((l) => l.href)).toEqual(['/eu-recht', '/quellen#eu'])
+  })
+})
+
+describe('the two tables folded into the first (04.12.2026)', () => {
+  it('leaves the page three tables in a row: no section between them', () => {
+    expect(page).not.toMatch(/DatenlageTable|countTables|datenlageErschlossen|datenlageVerschwindet/)
+    expect(page.match(/<DatenlageMatrix/g)).toHaveLength(3)
+  })
+
+  it('says in the opened steps „Archiv" and „Frist" whether the monitor keeps what disappears, and in no other', () => {
+    const kept = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.keptByMonitor).map((s) => [s.key, s.keptByMonitor]))
+    expect(kept).toEqual({
+      archive: 'Was in Niederösterreich, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Für Tirol ist das nicht erhoben.',
+      frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, bewahrt der Monitor nicht auf.',
+    })
+    expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)
+  })
+
+  it('names in each such sentence only Länder whose cell at that step is not `published`', () => {
+    for (const step of DATENLAGE_STEPS.filter((s) => s.keptByMonitor)) {
+      const named = DATENLAGE_SOURCES.filter((s) => s.key !== 'bund' && step.keptByMonitor!.includes(s.name))
+      expect(named.length, step.key).toBeGreaterThan(0)
+      for (const source of named) expect(source.cells[step.key].state, `${step.key} · ${source.name}`).not.toBe('published')
+    }
+  })
+
+  it('stands the Bund\'s join under its row\'s summary, and in no opened step', () => {
+    const bund = DATENLAGE_DRAFT_SHEET.groups.flatMap((g) => g.rows).find((r) => r.key === 'bund')!
+    expect(bund.figures).toEqual(DATENLAGE_ROW_FIGURES.bund)
+    for (const step of DATENLAGE_DRAFT_SHEET.steps) {
+      for (const f of datenlageSheetFiguresAt(DATENLAGE_DRAFT_SHEET, 'bund', step.key)) expect(f.text, step.key).not.toContain('Datensatz im RIS')
+    }
+    for (const row of datenlageSheetRows(DATENLAGE_DRAFT_SHEET)) if (row.key !== 'bund') expect(row.figures, row.key).toBeUndefined()
+  })
+
+  it('changes the cells as decided: Tirol\'s Kundmachung and Kärnten\'s Frist; Oberösterreich\'s Kundmachung keeps its words', () => {
+    const cellOf = (key: string, step: 'kundmachung' | 'frist') => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step]
+    expect(cellOf('t', 'kundmachung')).toEqual({ state: 'partial', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
+    expect(cellOf('ooe', 'kundmachung')).toEqual({ state: 'partial', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
+    expect(cellOf('ktn', 'frist')).toEqual({ state: 'partial', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor' })
   })
 })

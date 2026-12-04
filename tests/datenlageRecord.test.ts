@@ -20,12 +20,15 @@ import { countLands, datenlageCount, dedupeRows, formatDatenlageRecord, fristSta
 import {
   DATENLAGE_COUNT,
   DATENLAGE_FIGURES,
+  DATENLAGE_ROW_FIGURES,
   DATENLAGE_SOURCES,
-  datenlageErschlossen,
   datenlageFiguresAt,
-  datenlageVerschwindet,
+  datenlageLinkFigures,
+  deadlineDroppedFigure,
   gesetzTguFigure,
+  kundmachungFigure,
   verordnungFristFigure,
+  verordnungKundmachungFigure,
 } from '../shared/utils/datenlage'
 import { LAND_CODES } from '../shared/utils/laender'
 
@@ -218,54 +221,101 @@ describe('the record of 03.12.2026', () => {
 })
 
 /* ------------------------------------------------------------------ */
-/* The two tables                                                      */
+/* The counts at their cells (04.12.2026)                              */
 /* ------------------------------------------------------------------ */
 
-describe('the tables of /datenlage', () => {
-  it('composes the counted figures from the record, today\'s in these words', () => {
-    const counted = datenlageErschlossen().rows.map((row) => `${row.source} · ${row.what}: ${row.counted}`)
-    expect(counted).toEqual([
-      'Bund · Der Datensatz im RIS zu einem Ministerialentwurf: 162 von 163 Ministerialentwürfen der XXVIII. GP (18.11.2026)',
-      'Bund · Die Kundmachung einer Verordnung: 85,4 % von 294 Verordnungsentwürfen seit 2024 (Oktober 2026)',
-      'Burgenland · Die Kundmachung: 507 von 580 abgeschlossenen Entwürfen gefunden; bei 204 gab es mehr als einen Kandidaten',
-      'Kärnten · Regierungsvorlage und Beschluss: 108 von 135 Entwürfen seit 2021 (23.10.2026)',
-      'Kärnten · Die Kundmachung: 106 von 139 abgeschlossenen Entwürfen gefunden, jedes Mal mit einem einzigen Kandidaten',
-      'Salzburg · Die Regierungsvorlage: nicht gezählt',
-      'Salzburg · Die Kundmachung: 692 von 764 abgeschlossenen Entwürfen gefunden; bei 315 gab es mehr als einen Kandidaten',
-      'Steiermark · Die Kundmachung: am 03.12.2026 nicht abrufbar',
-      'Tirol · Die Kundmachung einer Verordnung: 3 von 15 Verordnungsentwürfen gefunden',
-      'Wien · Die Kundmachung: 2 abgeschlossene Entwürfe, zu keinem eine gefunden',
+/* The links the monitor makes itself and the end of the Frist a Land drops
+ * stood as two tables between the first and the second sheet until
+ * 04.12.2026 („Was der Monitor selbst erschließt", „Was wieder
+ * verschwindet"); their counts are figures at their cells since. */
+describe('the counts at their cells', () => {
+  const line = (f: { source: string; step: string; text: string; population: string; date: string }) => `${f.source} · ${f.step}: ${f.text} — ${f.population}, ${f.date}`
+
+  it('composes the link figures from the record, today\'s in these words', () => {
+    expect(datenlageLinkFigures().map(line)).toEqual([
+      'bund · kundmachung: Zu 85,4 % fand der Monitor die Kundmachung. — 294 Verordnungsentwürfe seit 2024, Oktober 2026',
+      'bgld · kundmachung: Zu 507 fand der Monitor die Kundmachung; bei 204 gab es mehr als einen Kandidaten. — 580 abgeschlossene Entwürfe, 03.12.2026',
+      'ktn · way: Zu 108 fand der Monitor Regierungsvorlage und Beschluss. — 135 Entwürfe seit 2021, 23.10.2026',
+      'ktn · kundmachung: Zu 106 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten. — 139 abgeschlossene Entwürfe, 03.12.2026',
+      'sbg · kundmachung: Zu 692 fand der Monitor die Kundmachung; bei 315 gab es mehr als einen Kandidaten. — 764 abgeschlossene Entwürfe, 03.12.2026',
+      'stmk · kundmachung: am 03.12.2026 nicht abrufbar — abgeschlossene Entwürfe, 03.12.2026',
+      't · kundmachung: Zu 3 fand der Monitor die Kundmachung. — 15 Verordnungsentwürfe, 03.12.2026',
+      'w · kundmachung: Zu keinem fand der Monitor eine Kundmachung. — 2 abgeschlossene Entwürfe, 03.12.2026',
     ])
-    const gone = datenlageVerschwindet().rows
-    expect(gone.map((row) => row.source)).toEqual(['Kärnten', 'Niederösterreich', 'Salzburg', 'Tirol', 'Vorarlberg', 'Wien'])
-    expect(gone[0]!.when).toBe('Mit dem Abschluss der Begutachtung: von 116 abgeschlossenen Gesetzesentwürfen trägt es keiner, von 3 laufenden alle')
-    expect(gone[2]!.when).toBe('Mit dem Abschluss der Begutachtung: von 764 abgeschlossenen Entwürfen trägt es keiner, von 6 laufenden alle')
+    for (const f of datenlageLinkFigures()) expect(DATENLAGE_FIGURES, `${f.source} · ${f.step}`).toContainEqual(f)
   })
 
-  it('moves with the record, never with typed copy', () => {
+  it('composes the dropped Frist from the record: Kärnten\'s Gesetzesentwürfe first at the cell, then the Verordnungsentwürfe; Salzburg\'s all', () => {
+    expect(datenlageFiguresAt('ktn', 'frist').map(line)).toEqual([
+      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. GP, 03.12.2026',
+      'ktn · frist: Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet. — 25 Verordnungsentwürfe, 03.12.2026',
+    ])
+    expect(datenlageFiguresAt('sbg', 'frist').map(line)).toEqual([
+      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. GP, 03.12.2026',
+    ])
+  })
+
+  it('puts the Bund\'s join of RIS and Parliament under its row, at no step', () => {
+    expect(DATENLAGE_ROW_FIGURES).toEqual({ bund: [{ text: 'Zu 162 fand der Monitor den Datensatz im RIS.', population: '163 Ministerialentwürfe der XXVIII. GP', date: '18.11.2026' }] })
+    expect(DATENLAGE_FIGURES.some((f) => f.text.includes('Datensatz im RIS'))).toBe(false)
+  })
+
+  it('stands every count of the two old tables at a cell whose state is `inferred` or `partial`', () => {
+    const counts = [...datenlageLinkFigures(), ...datenlageFiguresAt('ktn', 'frist').slice(0, 1), ...datenlageFiguresAt('sbg', 'frist')]
+    expect(counts).toHaveLength(10)
+    for (const f of counts) {
+      const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
+      expect(['inferred', 'partial'], `${f.source} · ${f.step}`).toContain(cell.state)
+    }
+  })
+
+  it('moves with the record, never with typed copy: the three endings of the Kundmachung sentence, one and none', () => {
     const moved = structuredClone(r) as DatenlageRecord
     const bgld = moved.lands.bgld as DatenlageLandCount
     bgld.gesetz.closed.kundmachung.found += 1000
     bgld.gesetz.closed.kundmachung.bySearch += 1000
     bgld.gesetz.closed.kundmachung.notUnique = 0
     bgld.verordnung.closed.kundmachung.notUnique = 0
-    expect(datenlageErschlossen(moved).rows[2]!.counted).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden, jedes Mal mit einem einzigen Kandidaten')
+    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.507 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.')
     // A find from the Land's own record had no candidates: the clause goes.
     bgld.gesetz.closed.kundmachung.bySearch -= 1
-    expect(datenlageErschlossen(moved).rows[2]!.counted).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden')
+    expect(kundmachungFigure('bgld', moved).text).toBe('Zu 1.507 fand der Monitor die Kundmachung.')
+    // One find is „einem", one closed draft „1 abgeschlossener Entwurf".
+    const w = moved.lands.w as DatenlageLandCount
+    w.gesetz.closed.kundmachung.found = 1
+    w.gesetz.closed.kundmachung.bySearch = 1
+    w.verordnung.closed.kundmachung.found = 0
+    w.verordnung.closed.kundmachung.bySearch = 0
+    w.gesetz.closed.kundmachung.notUnique = 0
+    w.verordnung.closed.kundmachung.notUnique = 0
+    w.verordnung.closed.rows = 0
+    w.gesetz.closed.rows = 1
+    expect(kundmachungFigure('w', moved)).toEqual({ text: 'Zu einem fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten.', population: '1 abgeschlossener Entwurf', date: '03.12.2026' })
+    const t = moved.lands.t as DatenlageLandCount
+    for (const g of [t.verordnung.open, t.verordnung.closed, t.verordnung.fristUnknown]) g.kundmachung.found = 0
+    expect(verordnungKundmachungFigure('t', moved).text).toBe('Zu keinem fand der Monitor eine Kundmachung.')
+    // A Land the record could not read says so, never a zero.
     moved.lands.ktn = { read: false }
     moved.date = '2027-01-15'
-    expect(datenlageErschlossen(moved).rows[4]!.counted).toBe('am 15.01.2027 nicht abrufbar')
-    expect(datenlageVerschwindet(moved).rows[0]!.when).toBe('am 15.01.2027 nicht abrufbar')
+    expect(kundmachungFigure('ktn', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'abgeschlossene Entwürfe', date: '15.01.2027' })
+    expect(deadlineDroppedFigure('ktn', ['gesetz'], moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Gesetzesentwürfe', date: '15.01.2027' })
+    moved.lands.t = { read: false }
+    expect(verordnungKundmachungFigure('t', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Verordnungsentwürfe', date: '15.01.2027' })
   })
 
-  it('names each figure once: the five that moved into the table are not among the cells\' figures', () => {
-    const at = (source: string, step: string) => DATENLAGE_FIGURES.filter((f) => f.source === source && f.step === step).map((f) => f.text)
-    expect(at('bund', 'tgu').some((t) => t.startsWith('Zu 162 findet der Monitor'))).toBe(false)
-    expect(at('bund', 'kundmachung')).toEqual([])
-    expect(at('ktn', 'way')).toEqual([])
-    expect(at('ktn', 'kundmachung')).toEqual([])
-    expect(at('t', 'kundmachung')).toEqual([])
+  it('moves the dropped Frist with the record: „trägt" with „keiner" and one, „tragen" otherwise', () => {
+    const moved = structuredClone(r) as DatenlageRecord
+    const g = (moved.lands.sbg as DatenlageLandCount).gesetz
+    g.closed.frist.deadline = 1
+    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen trägt 1 das Ende der Frist, von 6 laufenden alle.')
+    g.closed.frist.deadline = 5
+    expect(deadlineDroppedFigure('sbg', ['gesetz', 'verordnung'], moved).text).toBe('Von 764 abgeschlossenen tragen 5 das Ende der Frist, von 6 laufenden alle.')
+  })
+
+  it('names each figure once: no link figure stands twice at its cell', () => {
+    const keys = DATENLAGE_FIGURES.map((f) => `${f.source} · ${f.step} · ${f.text}`)
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
+    expect(DATENLAGE_FIGURES.filter((f) => f.step === 'tgu' && f.source === 'bund').some((f) => f.text.startsWith('Zu 162'))).toBe(false)
   })
 })
 
@@ -275,7 +325,8 @@ describe('the tables of /datenlage', () => {
 
 describe('Kärnten\'s Frist of its Verordnungsentwürfe, from the record', () => {
   it('composes the figure at its cell from the counts, with the record\'s day', () => {
-    expect(datenlageFiguresAt('ktn', 'frist')).toEqual([{
+    // Second at the cell since 04.12.2026: the dropped end of the Gesetzesentwürfe's Frist stands first.
+    expect(datenlageFiguresAt('ktn', 'frist').slice(1)).toEqual([{
       source: 'ktn',
       step: 'frist',
       text: 'Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet.',
@@ -427,12 +478,13 @@ describe('the states kept by hand, against the record', () => {
     expect([g.open, g.closed, g.fristUnknown].reduce((s, x) => s + x.tgu.withTgu, 0), 'with a Textgegenüberstellung').toBe(withTgu)
   })
 
-  /* The two rows of „Was wieder verschwindet" that name a field: it stands
-   * on every open row and on no closed one. The count shows the list drops
+  /* The two figures of the dropped Frist (`deadlineDroppedFigure`, two rows
+   * of „Was wieder verschwindet" until 04.12.2026): the field stands on
+   * every open row and on no closed one. The count shows the list drops
    * it; that the Land drops it, and not the monitor's reading of the
    * archive, rests on the reader's source (the archive page carries no
    * such field). */
-  it('„Was wieder verschwindet": the end of the Frist stands on every open row and on no closed one', () => {
+  it('the dropped Frist: the end of the Frist stands on every open row and on no closed one', () => {
     const cases: [LandCode, ('gesetz' | 'verordnung')[]][] = [['ktn', ['gesetz']], ['sbg', ['gesetz', 'verordnung']]]
     for (const [code, ks] of cases) {
       if (!r.lands[code].read) continue

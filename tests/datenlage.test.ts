@@ -396,25 +396,27 @@ describe('what the text comparison would need', () => {
 })
 
 describe('every figure where its mark is (03.12.2026)', () => {
-  it('reaches each figure at its source and step, and loses none of the nine', () => {
+  it('reaches each figure at its source and step, and loses none', () => {
     const keys = [...DATENLAGE_SOURCES.map((s) => s.key), 'laender'] as const
     const reached = keys.flatMap((source) => DATENLAGE_STEP_KEYS.flatMap((step) => datenlageFiguresAt(source, step)))
-    // Eight in the matrix (seven at a source's cell, one on the Länder's line), each once.
-    expect(reached).toHaveLength(8)
+    // Eighteen in the matrix (seventeen at a source's cell, one on the Länder's line), each once:
+    // eight until the counts of „Was der Monitor selbst erschließt" (eight) and of „Was wieder
+    // verschwindet" (two) came to their cells (04.12.2026).
+    expect(reached).toHaveLength(18)
     expect(new Set(reached)).toEqual(new Set(DATENLAGE_FIGURES))
     for (const f of DATENLAGE_FIGURES) expect(datenlageFiguresAt(f.source, f.step), `${f.source}/${f.step}`).toContain(f)
     expect(reached.filter((f) => f.source === 'laender').map((f) => f.step)).toEqual(['eu'])
     // The ninth, the EU's, at its cell of the EU's table beside the one it had.
     expect(DATENLAGE_EU_FIGURES.map((f) => f.step)).toEqual(['vorhaben', 'umsetzungsfrist'])
     expect(DATENLAGE_EU_FIGURES[1]).toMatchObject({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
-    // The drafts' sheet carries the same eight, the Länder's on a line of its own and in no Land's row.
-    expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(8)
+    // The drafts' sheet carries the same eighteen, the Länder's on a line of its own and in no Land's row.
+    expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(18)
     expect(DATENLAGE_DRAFT_SHEET.figures.filter((f) => f.joint !== null)).toEqual([expect.objectContaining({ step: 'eu', joint: 'Länder', rows: [] })])
   })
 
-  it('shows the Bund\'s three figures in its opened row, one per step', () => {
+  it('shows the Bund\'s four figures at steps in its opened row, one per step', () => {
     const bund = DATENLAGE_STEP_KEYS.filter((step) => datenlageFiguresAt('bund', step).length > 0)
-    expect(bund).toEqual(['tgu', 'eu', 'statements'])
+    expect(bund).toEqual(['tgu', 'eu', 'statements', 'kundmachung'])
   })
 })
 
@@ -442,6 +444,6 @@ describe('what the text comparison would need, in its steps (03.12.2026)', () =>
   })
 
   it('lands the old sections\' anchors on the overview', () => {
-    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID])
+    expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID, 'erschlossen'])
   })
 })

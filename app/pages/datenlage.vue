@@ -31,15 +31,18 @@
  * reader read the cells to see their pattern; an old `?ansicht=` is
  * ignored.
  *
- * TWO TABLES OF THE COUNT (03.12.2026) stand under the overview: what the
- * monitor finds itself where a source names nothing, and what a source
- * takes offline again, read from the dated count of the monitor's own lists
- * (`shared/data/datenlage.json`, `DatenlageTable`).
+ * TWO TABLES OF THE COUNT stood under the overview from 03.12.2026 to
+ * 04.12.2026: what the monitor finds itself where a source names nothing,
+ * and what a source takes offline again. Most of what they said the cells
+ * said already; their counts stand as figures at their cells since, the
+ * Bund's join under its row's summary, and whether the monitor keeps what
+ * disappears in the opened steps „Archiv" and „Frist". The page is three
+ * tables in a row; `#erschlossen` lands on the first
+ * (`DATENLAGE_OVERVIEW_FORMER_IDS`).
  *
  * EVERY FIGURE WHERE ITS MARK IS (03.12.2026): the measured figures stand
  * in the opened source and the opened step, the needs of the text
- * comparison in the panel of their step. The page ends with the matrix, the
- * two tables and the object blocks; the sections „Gemessen" and „Was der
+ * comparison in the panel of their step. The sections „Gemessen" and „Was der
  * Textvergleich bräuchte" went, and their anchors land on the overview.
  *
  * THREE SHEETS, ONE COMPONENT (04.12.2026, `shared/utils/datenlageSheet.ts`):
@@ -56,15 +59,7 @@
  * States ride on words and shapes, never on colour: blue is for what a
  * reader can do, yellow is the highlighter, and neither means a state.
  */
-import {
-  DATENLAGE_CHECKED_ON,
-  DATENLAGE_OVERVIEW_FORMER_IDS,
-  datenlageCountDateDe,
-  datenlageErschlossen,
-  datenlageEuNote,
-  datenlageVerschwindet,
-  type DatenlageTable,
-} from '#shared/utils/datenlage'
+import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS, datenlageEuNote } from '#shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
@@ -85,9 +80,6 @@ const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_
 
 /** Why the EU is no row, its table's name a link. */
 const euNote = datenlageEuNote()
-
-/** The two tables of the count, in the page's order. */
-const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlageVerschwindet()]
 </script>
 
 <template>
@@ -112,8 +104,8 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
 
     <!-- The overview (03.12.2026): the matrix on a white sheet, and under
          it why the EU is no row and whose summary the cells are. The
-         sections it absorbed stood at `#nach-quelle`, `#gemessen` and
-         `#vergleich-bedarf`; an old link lands here. -->
+         sections it absorbed stood at `#nach-quelle`, `#gemessen`,
+         `#vergleich-bedarf` and `#erschlossen`; an old link lands here. -->
     <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
       <TableFrame class="mt-4">
         <DatenlageMatrix
@@ -130,18 +122,6 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
            error, as `/rechtslage` does under its sections. A Land that is
            sent this page finds it here. -->
       <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_CHECKED_ON)" />
-    </ProseSection>
-
-    <!-- Two tables out of the count of the monitor's own lists (03.12.2026,
-         `shared/data/datenlage.json`): the links the monitor makes itself,
-         with how often they hold, and what a source takes offline again.
-         No sentence above a table; the credit line says whose count and of
-         which day. -->
-    <ProseSection v-for="table in countTables" :id="table.id" :key="table.id" :heading="table.heading">
-      <TableFrame class="mt-4">
-        <DatenlageTable :caption="table.heading" :columns="table.columns" :rows="table.rows" />
-      </TableFrame>
-      <SectionCredits :sources="[]" :marked="false" own="Zählung" :as-of="datenlageCountDateDe()" />
     </ProseSection>
 
     <!-- The two procedures that are no drafts (04.12.2026), each a sheet

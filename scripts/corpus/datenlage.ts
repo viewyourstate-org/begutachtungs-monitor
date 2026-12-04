@@ -1,8 +1,8 @@
 #!/usr/bin/env vite-node
 /**
  * The count of the monitor's own lists of the Länder (03.12.2026):
- * `shared/data/datenlage.json`, the dated record two tables of `/datenlage`
- * read (`shared/utils/datenlage.ts`) and `tests/datenlageRecord.test.ts`
+ * `shared/data/datenlage.json`, the dated record the figures at the cells of
+ * `/datenlage` read (`shared/utils/datenlage.ts`) and `tests/datenlageRecord.test.ts`
  * holds the hand-kept states of that module against. It fetches nothing; it
  * counts saved answers of the site's own `/api/laender`:
  *
@@ -135,7 +135,7 @@ const record = datenlageCount(answers, { date, gps })
 // --- the working list ----------------------------------------------------------
 
 if (todo) {
-  const { DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, datenlageCellRest, datenlageErschlossen } = await import('../../shared/utils/datenlage')
+  const { DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, datenlageCellRest, datenlageLinkFigures } = await import('../../shared/utils/datenlage')
   const cells = (owner: 'monitor' | 'source') =>
     DATENLAGE_SOURCES.flatMap((source) =>
       DATENLAGE_STEPS.flatMap((step) => {
@@ -149,8 +149,14 @@ if (todo) {
   for (const line of cells('monitor')) console.log(line)
   console.log('\nLücken der Quelle (nicht veröffentlicht, teilweise veröffentlicht, nicht genannt):')
   for (const line of cells('source')) console.log(line)
+  // The links with their counts, from the figures at their cells (the table „Was der Monitor
+  // selbst erschließt" until 04.12.2026): the cell's words say how, the figure how often.
   console.log(`\nWas der Monitor selbst erschließt (Zählung vom ${date}):`)
-  for (const row of datenlageErschlossen(record).rows) console.log(`  ${row.source} · ${row.what} · ${row.how}: ${row.counted}`)
+  for (const f of datenlageLinkFigures(record)) {
+    const source = DATENLAGE_SOURCES.find((s) => s.key === f.source)!
+    const step = DATENLAGE_STEPS.find((s) => s.key === f.step)!
+    console.log(`  ${source.name} · ${step.label}${datenlageCellRest(source.cells[f.step])}: ${f.text} ${f.population}, ${f.date}`)
+  }
   process.exit(0)
 }
 

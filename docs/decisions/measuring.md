@@ -196,9 +196,13 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   among the documents. No request goes to a Land for it. A Land the answers
   could not read has no counts, never a zero. The record holds counts only,
   no title and no name. It names a day and no commit: what is measured is
-  the deployed site's lists, not the checkout. The two tables of the page,
-  „Was der Monitor selbst erschließt" and „Was wieder verschwindet", compose
-  their figures from it, so no figure is typed and each stands once.
+  the deployed site's lists, not the checkout. The figures at the cells
+  compose from it what it counts: how often the monitor's search found a
+  Land's Kundmachung (`kundmachungFigure`, `verordnungKundmachungFigure`)
+  and the end of the Frist Kärnten and Salzburg drop
+  (`deadlineDroppedFigure`), so no such figure is typed and each stands
+  once. The two tables „Was der Monitor selbst erschließt" and „Was wieder
+  verschwindet" composed them from 03.12.2026 to 04.12.2026.
 - **The states kept by hand are held against that record, one rule per case
   a list count can decide** (03.12.2026, `tests/datenlageRecord.test.ts`).
   When the states were first held against a count, on 14.11.2026, eleven
@@ -213,7 +217,17 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   „Gemessen" at the page's end is gone: a figure shows under its step in
   the opened source and under its source in the opened step
   (`datenlageFiguresAt`, `DatenlageFigureNote`), with what was counted and
-  the day. Of the four figures about a Land that were typed by hand, two
+  the day. Since 04.12.2026 that holds for the counts of the two tables
+  between the first and the second sheet too: the links the monitor makes
+  itself stand at their cells „Kundmachung" and Kärnten's „Weg"
+  (`datenlageLinkFigures`), the dropped end of the Frist at Kärnten's and
+  Salzburg's „Frist", and the join of RIS and Parliament, which belongs to
+  no step, under the Bund's summary in its opened row
+  (`DATENLAGE_ROW_FIGURES`). The same thing stood twice, as a mark with its
+  „how" and as a line with its count; seven of the ten lines of the first
+  table were exactly the hatched cells, four of the six of the second the
+  cells of „Archiv". Whether the monitor keeps what disappears is one
+  sentence in the opened steps „Archiv" and „Frist". Of the four figures about a Land that were typed by hand, two
   are built from the record: Kärnten's on the Frist of its
   Verordnungsentwürfe (`verordnungFristFigure`: the record marks an end
   reckoned from the cover letter), and Salzburg's on the
@@ -236,10 +250,10 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   (03.12.2026). The first page counts what is there, the second measures
   how often the monitor is right, and each keeps its word: over a figure at
   a cell (on every sheet, the EU's and the Anliegen's tables too, since
-  04.12.2026; over the figures of their blocks before) and as the
-  last column of „Was der Monitor selbst erschließt" (how often a link was
-  found is a count, and the credit line under that table says „Zählung").
-  All three said „Gemessen" until then. „Gezählt" is the word `/zahlen`
+  04.12.2026; over the figures of their blocks before), and as the last
+  column of „Was der Monitor selbst erschließt" while that table stood
+  (03.12.2026 to 04.12.2026; how often a link was found is a count). All
+  three said „Gemessen" until 03.12.2026. „Gezählt" is the word `/zahlen`
   gives its counts. The one „gemessen" left on `/datenlage` introduces
   figures that are `/genauigkeit`'s own („…die der Seite Genauigkeit,
   gemessen am …").
