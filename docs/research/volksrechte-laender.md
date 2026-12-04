@@ -112,13 +112,13 @@ Sekunde, 66 Anfragen insgesamt.
 |---|---|---|---|
 | Burgenland | Landesamtsblatt (§ 5 Abs. 3) | Landesamtsblatt (§ 19 Abs. 2, 3) | nein |
 | Kärnten | Kärntner Landeszeitung und Internet (§ 7 Abs. 3) | Landeszeitung und Homepage des Landes (§ 15 Abs. 3) | nein |
-| Niederösterreich | Amtstafel des Amtes der Landesregierung und Homepage (§ 10 Abs. 7) | nicht gelesen | nein |
+| Niederösterreich | Amtstafel des Amtes der Landesregierung und Homepage (§ 10 Abs. 7) | Amtstafel des Amtes der Landesregierung und Homepage (§ 19 Abs. 3) | nein |
 | Oberösterreich | Bescheid, Amtstafel (§ 7 Abs. 3) | Behandlung im Landtag: Amtliche Linzer Zeitung (§ 9 Abs. 2); Befragung, Abstimmung: Anordnung im Landesgesetzblatt, Ergebnis an der Amtstafel | nur die Anordnung von Befragung und Abstimmung |
-| Salzburg | Bescheid der Landeswahlbehörde (§ 19 Abs. 2) | — (ein Volksbegehren führt zur Volksabstimmung) | nicht belegt |
+| Salzburg | Bescheid der Landeswahlbehörde (§ 19 Abs. 2) | kein eigenes; ein Volksbegehren führt zur Volksabstimmung, deren Ergebnis an der Amtstafel der Landesregierung und in der Salzburger Landes-Zeitung steht (§ 16 Abs. 1) | nicht belegt |
 | Steiermark | Amtstafel der Landesregierung | Amtstafel, Presse und Rundfunk (§ 33 Abs. 3) | die Verordnung, die die Eintragung anordnet: „im Landesgesetzblatt kundzumachen" (§ 19 Abs. 3) |
 | Tirol | Eintragungszeitraum „durch Kundmachung" (§ 6 Abs. 1) | „Die Landesregierung hat das Ergebnis des Volksbegehrens unverzüglich durch Kundmachung im Landesgesetzblatt zu verlautbaren." (§ 18 Abs. 3) | ja |
 | Vorarlberg | Bürgermeister, Gemeinde | Amtsblatt für das Land Vorarlberg (§ 15 Abs. 2, § 21 Abs. 2) | nein |
-| Wien | nicht gelesen | nicht gelesen | nicht belegt |
+| Wien | Antrag beim Magistrat (§ 3), keine Verlautbarung genannt | nicht geregelt: der Magistrat legt den Antrag der Landesregierung vor (§ 10) oder weist ihn mit Bescheid ab (§ 11) | nicht belegt |
 
 ### Was das Landesgesetzblatt seit 2014 zeigt
 
@@ -173,10 +173,12 @@ Volksbegehren durchsucht.
      geprüft": Wo die Anordnung stehen muss, ist nicht in jedem Land
      gelesen.
    - `/wege`, „Nicht im Monitor", Volksbefragung, Petition, Bürgerrat:
-     „Volksbefragungen selten (fünf im Landesgesetzblatt seit 2014);
+     „Volksbefragungen selten (fünf im Landesgesetzblatt des RIS);
      Petitionen erst teils, Bürgerrat nicht geprüft" (im Bau berichtigt:
      „seit 2017 fünf angeordnet" zählte über die gelesene Quelle hinaus,
-     und der Bürgerrat ist nicht gelesen).
+     und der Bürgerrat ist nicht gelesen; bei der Durchsicht des Zweigs
+     berichtigt: „seit 2014" reichte über die frühesten Treffer hinaus,
+     die je Land zwischen 2014 und 2018 liegen).
 3. **Die Zeilen der Länder auf `/wege` streichen.** Kosten: gering. Nimmt
    Leserinnen und Lesern Wege, die es gibt; widerspricht „Die Grafik zeigt
    jeden Weg, den es gibt" (`docs/decisions/routes.md`).
@@ -222,9 +224,10 @@ mit den Befunden ersetzen), B2 (Abschnitt „Volksrechte der Länder" auf
 ## 7. Offene Fragen
 
 - Ob Kärntens LGBl. Nr. 97/2025 die Volksbefragung von 2024 betrifft.
-- Wo Salzburg, Wien und Niederösterreich das Ergebnis eines Volksbegehrens
-  veröffentlichen, und wo jedes Land die Anordnung einer Volksabstimmung
-  kundmacht.
+- Wo jedes Land die Anordnung einer Volksabstimmung kundmacht. (Wo
+  Salzburg, Wien und Niederösterreich das Ergebnis eines Volksbegehrens
+  veröffentlichen, ist seit der Durchsicht des Zweigs am 04.12.2026 gelesen,
+  in der Tabelle oben.)
 - Der Bürgerrat Vorarlbergs: Die Richtlinie steht nicht im RIS; ihr Text
   ist nicht gelesen.
 - Die Volksbefragungsgesetze der Länder (Burgenland, Salzburg, Vorarlberg

@@ -47,30 +47,40 @@ import {
   type LandRow,
 } from '#shared/utils/rechtslage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
-import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_MARKS, VOLKSRECHTE_READ_ON, VOLKSRECHTE_ROWS_DATA, volksrechteRowId, volksrechteRows, type VolksrechteColumn } from '#shared/utils/volksrechte'
+import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_MARKS, VOLKSRECHTE_READ_ON, volksrechteFull, volksrechteRowId, volksrechteRows, type VolksrechteColumn } from '#shared/utils/volksrechte'
 import { formatDateDe } from '#shared/utils/format'
+import { risSource } from '#shared/utils/provenance'
+import { rechtslageRowLink } from '~/utils/rechtslageTable'
 
 usePageSeo({
   title: DATEN_TITLE_DE.rechtslage,
   description:
-    'Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist. Für den Bund und die neun Länder.',
+    'Was Verfassung und Gesetz über die Begutachtung eines Entwurfs sagen: ob es eine geben muss, wer Stellung nehmen kann, wie lang die Frist ist. Und wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen können. Für den Bund und die neun Länder.',
 })
 
+/**
+ * Both tables were read at the RIS (CC BY 4.0), so each credit line names it
+ * (branch review, 04.12.2026): the lede that said „die meisten im
+ * Rechtsinformationssystem" went the same day, and the lines credited no
+ * one. Parliament's Fachdossier, which the Bund's row quotes, is linked
+ * there as a quotation and not credited as data.
+ */
+const CREDITS = [risSource('Verfassungen und Gesetze')]
+
+const route = useRoute()
 const readOn = formatDateDe(RECHTSLAGE_READ_ON)
 const volksrechteReadOn = formatDateDe(VOLKSRECHTE_READ_ON)
 
 const BEGUTACHTUNG_ROWS = begutachtungRows()
-const LAND_BY_ID = new Map(RECHTSLAGE_LAENDER.map((l) => [l.id, l]))
 const VOLKSRECHTE_ROWS = volksrechteRows()
-const VOLKSRECHTE_BY_ID = new Map(VOLKSRECHTE_ROWS_DATA.map((l) => [volksrechteRowId(l.land), l]))
 /** A Begutachtung row's id → its Volksrechte row, and back: the same Bund or Land in the other table. */
 const VOLKSRECHTE_OF = new Map([[RECHTSLAGE_ANCHOR.bund, volksrechteRowId('bund')], ...RECHTSLAGE_LAENDER.map((l) => [l.id, volksrechteRowId(l.land)] as [string, string])])
 const BEGUTACHTUNG_OF = new Map([...VOLKSRECHTE_OF].map(([b, v]) => [v, b]))
 
-/** The rows a Land's opened row shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
 /** The link from a Land's opened row to the strip at the table's foot, named by what the strip holds. */
 const ALL_LAENDER_POINTER = `${BEGUTACHTUNG_DE.allLaender}: ${RECHTSLAGE_LAENDER_ALL.map((f) => f.label).join(', ')}`
 
+/** The rows a Land's opened row shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
 const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((k): k is LandRow => k !== 'basis')
 
 /*
@@ -148,20 +158,20 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
             </section>
           </template>
           <!-- A Land: its state, the note where the state alone would mislead, every row in full, and the texts. -->
-          <template v-else-if="LAND_BY_ID.get(row.id)">
-            <p class="font-medium text-ink">{{ LAND_DUTY_DE[LAND_BY_ID.get(row.id)!.duty] }}</p>
-            <p v-if="LAND_BY_ID.get(row.id)!.note" class="mt-1 leading-relaxed text-ink-secondary">{{ LAND_BY_ID.get(row.id)!.note }}</p>
+          <template v-else-if="row.data">
+            <p class="font-medium text-ink">{{ LAND_DUTY_DE[row.data.duty] }}</p>
+            <p v-if="row.data.note" class="mt-1 leading-relaxed text-ink-secondary">{{ row.data.note }}</p>
             <dl class="mt-2 divide-y divide-hairline border-y border-hairline">
               <template v-for="key in ROWS" :key="key">
-                <div v-if="LAND_BY_ID.get(row.id)!.rows[key]" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+                <div v-if="row.data.rows[key]" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
                   <dt class="text-ink-secondary">{{ LAND_ROW_DE[key] }}</dt>
-                  <dd class="mt-0.5 text-ink sm:mt-0">{{ LAND_BY_ID.get(row.id)!.rows[key] }}</dd>
+                  <dd class="mt-0.5 text-ink sm:mt-0">{{ row.data.rows[key] }}</dd>
                 </div>
               </template>
               <div class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
                 <dt class="text-ink-secondary">{{ LAND_ROW_DE.basis }}</dt>
                 <dd class="mt-0.5 sm:mt-0">
-                  <span v-for="text in LAND_BY_ID.get(row.id)!.basis" :key="text.href" class="block">
+                  <span v-for="text in row.data.basis" :key="text.href" class="block">
                     <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
                   </span>
                 </dd>
@@ -170,8 +180,8 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           </template>
           <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times. -->
           <p class="mt-3">
-            <template v-if="LAND_BY_ID.get(row.id)"><a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="link-inline">{{ ALL_LAENDER_POINTER }}</a> · </template>
-            <a :href="`#${VOLKSRECHTE_OF.get(row.id)}`" class="link-inline">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</a>
+            <template v-if="row.data"><a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="link-inline">{{ ALL_LAENDER_POINTER }}</a> · </template>
+            <NuxtLink :to="rechtslageRowLink(route.query, VOLKSRECHTE_OF.get(row.id)!)" class="link-inline">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</NuxtLink>
           </p>
         </template>
         <!-- What all nine Länder must do, once, in the table's sheet (04.12.2026; under the table until then, where it read as a section of its own). -->
@@ -181,7 +191,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
         </template>
       </RechtslageTable>
 
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn">
+      <SectionCredits :sources="CREDITS" :marked="false" own="Zusammenfassung" :as-of="readOn">
         <template #method>
           <MethodRechtslageBegutachtung />
         </template>
@@ -193,6 +203,9 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
       <p>
         <template v-for="(part, i) in VOLKSRECHTE_DE.intro" :key="i"><NuxtLink v-if="'to' in part" :to="part.to" class="link-inline">{{ part.text }}</NuxtLink><template v-else>{{ part.text }}</template></template>
       </p>
+      <GapNote kind="outOfScope" as="p" class="mt-1">
+        {{ VOLKSRECHTE_DE.notFollowed.text }}<NuxtLink :to="VOLKSRECHTE_DE.notFollowed.link.to" class="link-inline">{{ VOLKSRECHTE_DE.notFollowed.link.text }}</NuxtLink>{{ VOLKSRECHTE_DE.notFollowed.after }}
+      </GapNote>
       <RechtslageTable
         class="mt-4"
         :caption="VOLKSRECHTE_DE.caption"
@@ -207,15 +220,15 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
         <!-- Every answer in full under its column's longer name, the texts, and the same Bund or Land in „Begutachtung"; the Bund's row leads to its Anliegen too. -->
         <template #detail="{ row }">
           <!-- No line above the list: the opened row's own line stands right over it (maintainer, 04.12.2026). -->
-          <dl v-if="VOLKSRECHTE_BY_ID.get(row.id)" class="divide-y divide-hairline border-b border-hairline">
+          <dl class="divide-y divide-hairline border-b border-hairline">
             <div v-for="col in VOLKSRECHTE_COLUMNS" :key="col.key" class="py-2 sm:grid sm:grid-cols-[14rem_1fr] sm:gap-x-4">
               <dt class="text-ink-secondary">{{ col.detail }}</dt>
-              <dd class="mt-0.5 text-ink sm:mt-0">{{ { ...VOLKSRECHTE_BY_ID.get(row.id)!.begehren, ...VOLKSRECHTE_BY_ID.get(row.id)!.abstimmen }[col.key] }}</dd>
+              <dd class="mt-0.5 text-ink sm:mt-0">{{ volksrechteFull(row.data)[col.key] }}</dd>
             </div>
             <div class="py-2 sm:grid sm:grid-cols-[14rem_1fr] sm:gap-x-4">
               <dt class="text-ink-secondary">{{ VOLKSRECHTE_DE.basisHeading }}</dt>
               <dd class="mt-0.5 sm:mt-0">
-                <span v-for="text in VOLKSRECHTE_BY_ID.get(row.id)!.basis" :key="text.href" class="block">
+                <span v-for="text in row.data.basis" :key="text.href" class="block">
                   <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
                 </span>
               </dd>
@@ -223,11 +236,11 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           </dl>
           <p class="mt-3">
             <NuxtLink v-if="row.id === volksrechteRowId('bund')" :to="VOLKSRECHTE_DE.anliegen.to" class="link-inline">{{ VOLKSRECHTE_DE.anliegen.label }}</NuxtLink><template v-if="row.id === volksrechteRowId('bund')"> · </template>
-            <a :href="`#${BEGUTACHTUNG_OF.get(row.id)}`" class="link-inline">{{ VOLKSRECHTE_DE.otherTable }}: {{ row.name }}</a>
+            <NuxtLink :to="rechtslageRowLink(route.query, BEGUTACHTUNG_OF.get(row.id)!)" class="link-inline">{{ VOLKSRECHTE_DE.otherTable }}: {{ row.name }}</NuxtLink>
           </p>
         </template>
       </RechtslageTable>
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn">
+      <SectionCredits :sources="CREDITS" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn">
         <template #method>
           <MethodRechtslageVolksrechte />
         </template>

@@ -40,8 +40,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   „„Nach Ministerium" goes live …"), with how they were counted; a dated count, where the pages of the drafts
   show the running state (`docs/decisions/framing.md`).
   `/rechtslage` (29.11.2026): what constitution and law require of a
-  Begutachtung, for the Bund and each Land, every provision read at the RIS
-  and linked; until then a step of `/datenlage`, which now says what a
+  Begutachtung, and since 04.12.2026 how people can demand a law or vote on
+  one, for the Bund and each Land, every provision read at the RIS and
+  linked, each table crediting the RIS; until then a step of `/datenlage`, which now says what a
   source publishes and nothing about what the law requires. `/daten`
   (29.11.2026): the header's way to the pages about the data, one line each,
   and no fact of its own. `/feedback` (30.11.2026): what readers wrote to
@@ -73,7 +74,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   maintainer; `/quellen#eigene-texte`): explanations, method texts, the
   descriptions of routes, of the Datenlage and of the Rechtslage (named
   29.11.2026, maintainer, when it left the Datenlage for a page of its own;
-  the provisions it quotes are official texts and outside the grant). Not
+  „zu Begutachtung und Volksrechten" since 04.12.2026, maintainer, when it
+  took up the Volksrechte; the provisions it quotes are official texts and
+  outside the grant). Not
   the material of the sources, which keeps its own terms, and not the name
   or the § mark. The
   code stays AGPL-3.0-or-later. The grant cannot be withdrawn for what was

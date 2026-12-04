@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
 import {
-  LAND_DUTY_ORDER,
   RECHTSLAGE_ANCHOR,
   RECHTSLAGE_BUND,
   RECHTSLAGE_LAENDER,
@@ -14,7 +13,7 @@ import {
   BEGUTACHTUNG_MARKS,
   RECHTSLAGE_MUTED,
   begutachtungRows,
-  laenderByDuty,
+  rowForHash,
 } from '../shared/utils/rechtslage'
 import { CHECK_DE } from '../shared/utils/bedingungen'
 
@@ -41,12 +40,6 @@ describe('Rechtslage', () => {
 
   it('a Land without rows says why in a note', () => {
     for (const l of RECHTSLAGE_LAENDER.filter((x) => Object.keys(x.rows).length === 0)) expect(l.note, l.land).toBeTruthy()
-  })
-
-  it('groups the overview in the duty order and drops no Land', () => {
-    const groups = laenderByDuty()
-    expect(groups.map((g) => g.duty)).toEqual(LAND_DUTY_ORDER.filter((d) => groups.some((g) => g.duty === d)))
-    expect(groups.flatMap((g) => g.laender).length).toBe(LAND_CODES.length)
   })
 
   it('the Vorlage check\'s yardstick says what is ruled in part, in the page\'s words, and links the texts read', () => {
@@ -122,6 +115,26 @@ describe('Rechtslage', () => {
         if (m) expect(inLegend.has(m.mark), `${r.id}: ${v}`).toBe(true)
       }
     }
-    expect(RECHTSLAGE_MUTED).toEqual(['nicht geregelt', 'nicht erhoben'])
+    expect(RECHTSLAGE_MUTED).toEqual(['nicht geregelt'])
+  })
+
+  /* 04.12.2026: the links of /zahlen (#vorlage), /datenlage (a Land's slug) and the other table land on an open row. */
+  it('an address\'s hash opens its row: by the row\'s id, by an anchor inside it, never by an unknown or empty hash', () => {
+    const rows = begutachtungRows()
+    expect(rowForHash(rows, '#bund')?.id).toBe(RECHTSLAGE_ANCHOR.bund)
+    expect(rowForHash(rows, `#${RECHTSLAGE_ANCHOR.vorlage}`)?.id).toBe(RECHTSLAGE_ANCHOR.bund)
+    const land = RECHTSLAGE_LAENDER[0]!
+    expect(rowForHash(rows, land.id)?.id).toBe(land.id)
+    expect(rowForHash(rows, '#gibt-es-nicht')).toBeUndefined()
+    expect(rowForHash(rows, '#')).toBeUndefined()
+    expect(rowForHash(rows, '')).toBeUndefined()
+  })
+
+  it('the table ties each row\'s button to its opened row, and gives each column group its own <colgroup> (WCAG 1.3.1)', () => {
+    const table = readFileSync('app/components/rechtslage/RechtslageTable.vue', 'utf8')
+    expect(table).toContain(':aria-controls="detailId(row.id)"')
+    expect(table).toContain(':id="detailId(row.id)"')
+    expect(table).toMatch(/<colgroup v-for="\(run, gi\) in runs"/)
+    expect(table).toContain('scope="colgroup"')
   })
 })

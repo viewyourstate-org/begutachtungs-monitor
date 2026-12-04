@@ -56,7 +56,7 @@ import { DATENLAGE_SOURCE_PARAM, DATENLAGE_STEP_PARAM } from '#shared/utils/date
 import { datenlageCellLabel, datenlageCellMark, datenlageCellRest } from '#shared/utils/datenlageCell'
 import { datenlageAbsentHeaderId, datenlagePanelId, type DatenlageSheet, type DatenlageSheetStep } from '#shared/utils/datenlageSheet'
 import { DATENLAGE_HEAD_SCROLL, DATENLAGE_ROW_SCROLL, datenlageToggleTo } from '~/utils/datenlageMatrix'
-import { TABLE, TABLE_HEAD, TABLE_NAME_COL, TABLE_NAME_LINE } from '~/utils/table'
+import { TABLE, TABLE_HEAD, TABLE_NAME_COL, TABLE_NAME_LINE, TABLE_ROW_STRETCH } from '~/utils/table'
 
 const props = defineProps<{
   /** The sheet to draw: its bars and rows, its steps under its phases, its figures (`shared/utils/datenlageSheet.ts`). */
@@ -137,19 +137,10 @@ const headPad = (i: number) => [phaseStarts.value.has(i) && 'pl-1', phaseStarts.
  * the hover tints the whole line, marks included. */
 const BAND_HEAD = 'bg-selected-on-surface'
 
-/* A row's one link covers its whole line by a stretched `::after` (one
- * link, no script), with its focus ring there, inside the line so the
- * frame's clipping cannot cut it (`railLink.ts` for the two halves of the
- * ring). Its anchor changes with the width, because a positioned
- * `table-row` is not reliable in every browser and its overlay would cover
- * the sheet: below 44rem the line is a grid `<tr>` and holds it; from 44rem
- * the `<th>` holds it and it reaches the sheet's right edge
- * (`right: calc(100% - 100cqw)`); a browser without container units drops
- * that rule and keeps the name alone. */
-const STRETCH = [
-  'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)] after:rounded-lg',
-  'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
-].join(' ')
+/* A row's one link covers its whole line (`TABLE_ROW_STRETCH`, where the
+ * reasoning stands); the matrix rounds the overlay's ring (`railLink.ts`
+ * for the two halves of the ring). */
+const STRETCH = `${TABLE_ROW_STRETCH} after:rounded-lg`
 
 /* A bar of the sheet, the levels' and before them the phases'. Its padding
  * and bottom hairline are set where it is drawn: a bar with a note

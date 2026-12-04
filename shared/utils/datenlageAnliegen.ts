@@ -99,7 +99,7 @@ export const DATENLAGE_ANLIEGEN_DE = {
 export const DATENLAGE_ANLIEGEN_LAND_BARS = {
   landtag: {
     of: 'Petition an den Landtag',
-    note: gapDe('outOfScope', 'Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt des Landes oder an der Amtstafel.'),
+    note: gapDe('outOfScope', 'Volksbegehren und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt des Landes oder an der Amtstafel. Volksbefragungen sind selten (fünf im Landesgesetzblatt).'),
   },
 } as const
 

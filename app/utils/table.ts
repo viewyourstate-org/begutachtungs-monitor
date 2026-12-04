@@ -35,6 +35,21 @@ export const TABLE_HEAD_CELL = 'border-b border-hairline-on-frame bg-surface tex
  */
 export const TABLE_NAME_COL = 'w-[10.75rem]'
 export const TABLE_NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
+/*
+ * A row's one control covers its whole line by a stretched `::after` (one
+ * control, no script), with its focus ring there, inside the line so the
+ * frame's clipping cannot cut it. Its anchor changes with the width,
+ * because a positioned `table-row` is not reliable in every browser and its
+ * overlay would cover the sheet: below 44rem the line is a block or grid
+ * `<tr>` and holds it; from 44rem the `<th>` holds it and it reaches the
+ * sheet's right edge (`right: calc(100% - 100cqw)`); a browser without
+ * container units drops that rule and keeps the name alone. Shared by the
+ * matrices of `/datenlage` and the tables of `/rechtslage` (04.12.2026).
+ */
+export const TABLE_ROW_STRETCH = [
+  'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)]',
+  'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
+].join(' ')
 export const TABLE_BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
 export const TH = 'px-3 py-2 font-medium'
 export const TD = 'px-3 py-2'

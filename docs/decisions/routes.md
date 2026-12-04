@@ -34,9 +34,12 @@ not yet followed, or the EU cycle, starts there.
   Nor the Länder's Volksbegehren, initiatives and Volksbefragungen
   (`docs/research/volksrechte-laender.md`, 04.12.2026, maintainer's
   decision): no Landtag register read lists them as a kind of its own,
-  most Länder announce them only in their Amtsblatt (each Land's official
-  gazette, whatever its name) or on an Amtstafel, and since 2014 the Landesgesetzblatt holds five
-  Volksbefragungen and no Landesvolksbegehren. `/wege` and `/datenlage`
+  most Länder announce them in their Amtsblatt (each Land's official
+  gazette, whatever its name) or on an Amtstafel, and the Landesgesetzblatt
+  in the RIS holds five Volksbefragungen and no Landesvolksbegehren (its
+  earliest hits run from 2014 to 2018 by Land, so no „since" year is
+  claimed; corrected in the branch's review, 04.12.2026, as was an „only"
+  the Volksrechte table contradicts). `/wege` and `/datenlage`
   say so at their rows; what the Länder's law provides belongs on
   `/rechtslage`, not in a list of events.
 - **The five stations stay five.** They are the rail of one national norm. A

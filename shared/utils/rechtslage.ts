@@ -184,8 +184,10 @@ const SHORT_COMMITTEE = 'auf Ausschuss\u00ADbeschluss'
  */
 const SHORT_VALID = 'Gesetz bleibt gültig'
 const SHORT_CITIZENS = 'Landes\u00ADbürgerinnen und -bürger'
-/** The cells drawn in grey: what the texts leave open or the page did not read. */
-export const RECHTSLAGE_MUTED: readonly string[] = [SHORT_NOT_REGULATED, 'nicht erhoben']
+/** The cells drawn in grey as words (stacked on a phone): what the texts leave open. */
+export const RECHTSLAGE_MUTED: readonly string[] = [SHORT_NOT_REGULATED]
+/** A Land's full answer where its constitution says nothing; `volksrechte.ts` uses it too. */
+export const NOT_IN_CONSTITUTION = 'in der Landesverfassung nicht geregelt'
 
 export const RECHTSLAGE_BUND = {
   summary: `${BUND_DUTY_DE} Dass die Ministerien ihre Entwürfe zur Begutachtung aussenden, ist laut Parlament eine „seit den 1960er-Jahren etablierte Praxis“. Rundschreiben des Verfassungsdienstes im Bundeskanzleramt setzen sie voraus; eine Verordnung regelt die Frist.`,
@@ -279,17 +281,17 @@ export const RECHTSLAGE_BUND = {
  */
 export type LandDuty = 'required' | 'byDecision' | 'notInConstitution'
 
-export const LAND_DUTY_ORDER: readonly LandDuty[] = ['required', 'byDecision', 'notInConstitution']
-
 /* ------------------------------------------------------------------ */
 /* The comparison table „Begutachtung" (04.12.2026)                    */
 /* ------------------------------------------------------------------ */
 
 /**
  * A row of a comparison table on the page (`RechtslageTable`): the Bund or
- * a Land, its short answers by column, and the hashes that open it.
+ * a Land, its short answers by column, the hashes that open it, and the
+ * record its opened row shows in full (`data`), so the page's detail slot
+ * reads it from the row instead of looking it up by id.
  */
-export interface RechtslageTableRow<C extends string> {
+export interface RechtslageTableRow<C extends string, D = undefined> {
   id: string
   name: string
   /** A second line under the name, smaller (Oberösterreich's instrument). */
@@ -297,6 +299,29 @@ export interface RechtslageTableRow<C extends string> {
   cells: Record<C, string>
   /** Further hashes that open this row (an anchor inside its detail). */
   anchors?: readonly string[]
+  /**
+   * A mark for one cell of this row that differs from the one its words
+   * would take (`BEGUTACHTUNG_MARKS`): the Bund's „alle" rests on practice,
+   * not on a text, and takes the outline (maintainer, 04.12.2026).
+   */
+  marks?: Partial<Record<C, RechtslageCellMark>>
+  data: D
+}
+
+/**
+ * The query parameter that holds the page's one open row (`?zeile=tirol`),
+ * as `/datenlage` holds its open source (`?quelle=`): the server renders the
+ * row open, so it works without JavaScript, find-in-page reaches it, and the
+ * address can be sent (maintainer, 04.12.2026, in the branch's review; a
+ * client state with any number of open rows until then).
+ */
+export const RECHTSLAGE_ROW_PARAM = 'zeile'
+
+/** The row an address's hash opens: its own id, or an anchor inside its detail (`#vorlage`). */
+export function rowForHash<R extends { id: string; anchors?: readonly string[] }>(rows: readonly R[], hash: string): R | undefined {
+  const id = hash.replace(/^#/, '')
+  if (!id) return undefined
+  return rows.find((r) => r.id === id || r.anchors?.includes(id))
 }
 
 /** A column of a comparison table; `group` names the bar over consecutive columns. */
@@ -400,6 +425,7 @@ export const BEGUTACHTUNG_DE = {
       entries: [
         { mark: 'full', label: 'alle', text: 'Jede Person kann Stellung nehmen.' },
         { mark: 'part', label: 'nur ein Teil', text: 'Nur die Personen oder Stellen, die neben dem Zeichen stehen; welche Stellen, steht in der geöffneten Zeile.' },
+        { mark: 'practice', label: SHORT_PRACTICE, text: 'Kein gelesener Text regelt es; in der Praxis kann jede Person Stellung nehmen.' },
       ],
     },
     rechtslageOpenLine('Die Verfassung sagt nichts dazu; ein anderes Gesetz ist damit nicht ausgeschlossen.'),
@@ -467,8 +493,6 @@ export const LAND_ROW_DE = {
 } as const
 
 export type LandRow = Exclude<keyof typeof LAND_ROW_DE, 'basis'>
-
-const NOT_IN_CONSTITUTION = 'in der Landesverfassung nicht geregelt'
 
 export interface LandRechtslage {
   land: LandCode
@@ -646,16 +670,11 @@ export const RECHTSLAGE_LAENDER: readonly LandRechtslage[] = LAND_CODES.map((lan
  * row opens at `#vorlage` too, the anchor of „Wann die Regierungsvorlage
  * eingebracht werden darf" in its detail, which `/zahlen`'s Bedingungen link.
  */
-export function begutachtungRows(): RechtslageTableRow<BegutachtungColumn>[] {
+/** The table „Begutachtung": the Bund first (its record is `RECHTSLAGE_BUND`, so `data` is null), then each Land with its record. */
+export function begutachtungRows(): RechtslageTableRow<BegutachtungColumn, LandRechtslage | null>[] {
   return [
-    { id: RECHTSLAGE_ANCHOR.bund, name: 'Bund', cells: RECHTSLAGE_BUND.short, anchors: [RECHTSLAGE_ANCHOR.vorlage] },
-    ...RECHTSLAGE_LAENDER.map((l) => ({ id: l.id, name: l.name, cells: l.short })),
+    // „Wer": no text the Bund's row read grants it; Parliament's Fachdossier describes the practice (the fact above).
+    { id: RECHTSLAGE_ANCHOR.bund, name: 'Bund', cells: RECHTSLAGE_BUND.short, anchors: [RECHTSLAGE_ANCHOR.vorlage], marks: { who: { mark: 'practice' } }, data: null },
+    ...RECHTSLAGE_LAENDER.map((l) => ({ id: l.id, name: l.name, cells: l.short, data: l })),
   ]
-}
-
-/** The Länder grouped by their state, for the overview at the top of the section. */
-export function laenderByDuty(): { duty: LandDuty; laender: LandRechtslage[] }[] {
-  return LAND_DUTY_ORDER
-    .map((duty) => ({ duty, laender: RECHTSLAGE_LAENDER.filter((l) => l.duty === duty) }))
-    .filter((g) => g.laender.length > 0)
 }

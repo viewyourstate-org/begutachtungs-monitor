@@ -169,14 +169,25 @@ the reasoning in full stands in that component's header comment.
   those break a word; narrower, `hyphens: auto` is the fallback.
   Below a sheet of 44rem it stacks, as the matrices of `/datenlage` do. The
   page is `max-w-4xl` for it, as `/datenlage`, `/wege` and `/zahlen` are.
-  A hash that names a row, or an anchor inside its detail, opens it.
+  The page's one open row stands in the address (`?zeile=`), as
+  `/datenlage`'s open source does (`?quelle=`), so a row opens without
+  JavaScript, find-in-page reaches its wording, and the address can be
+  sent (maintainer, in the branch's review the same day: a button and any
+  number of open rows in client state until then). A hash that names a
+  row, or an anchor inside its detail, still opens it: the page adds the
+  parameter. A cell may carry a mark of its own where its words would take
+  another: the Bund's „Wer Stellung nehmen kann: alle" rests on practice,
+  which Parliament describes, not on a text, and takes the outline of
+  „Praxis" (maintainer, the same day).
 - **A table's names are smaller than its data** (maintainer, 04.12.2026):
   the head cells of every plain table (`TABLE_HEAD_CELL`) set their names
   at 12 px in the secondary grey (9:1 on white), over a line one step
   darker than the rows' hairlines. At the cells' size the head read as one
   more row. Rejected the same day: the page's grey ground and semibold ink
-  for the head. The matrices (`/datenlage`, `/wege`) and a law's comparison
-  keep heads of their own.
+  for the head. The matrices (`/datenlage`, `/wege`) keep heads of their
+  own; a law's comparison (`RechtslageTable`) uses `TABLE_HEAD_CELL`, its
+  vertical lines in the rows' hairline by name, since the head cell's
+  colour is meant for its bottom line alone.
 - **A table's head: names at the top, their info at the bottom**
   (maintainer, 29.11.2026; first on the ministries' tables of `/zahlen`).
   A head cell holds a column's name and may hold an info under it (ticks

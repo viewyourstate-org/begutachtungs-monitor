@@ -640,7 +640,7 @@ export const WEGE: readonly Weg[] = [
     label: 'Volksbegehren im Land',
     note: 'Vorlage in Niederösterreich und Salzburg',
     noteLink: LAND_VOLKSRECHTE_LINK,
-    notFollowed: 'meist nur im Amtsblatt des Landes veröffentlicht',
+    notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
     cells: row(['entfaellt', 'entfaellt', 'offen', 'durch', 'offen']),
     href: null,
   },
@@ -663,7 +663,7 @@ export const WEGE: readonly Weg[] = [
     label: 'Initiative von Gemeinden oder Bürgerinnen und Bürgern',
     note: 'in sechs Ländern, je Land eigene Form',
     noteLink: LAND_VOLKSRECHTE_LINK,
-    notFollowed: 'meist nur im Amtsblatt des Landes veröffentlicht',
+    notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
     cells: row(['entfaellt', 'offen', 'entfaellt', 'durch', 'offen']),
     href: null,
   },
@@ -1321,8 +1321,10 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
    * Since 04.12.2026 the reason names each of the three
    * (volksrechte-laender.md, decision C1): the authentic Landesgesetzblatt
    * in the RIS holds five Volksbefragungen ordered by a Landesregierung
-   * since 2014 (T 2017, St 2019, B 2021, K 2024, S 2024) — the count of
-   * that source, not of every Land, as some may order one elsewhere; the
+   * (T 2017, St 2019, B 2021, K 2024, S 2024) — the count of that source,
+   * not of every Land, as some may order one elsewhere, and not „seit
+   * 2014", which the reason said until the branch's review the same day:
+   * the earliest hits run from 2014 to 2018 by Land; the
    * Bürgerrat's guideline is not in the RIS and not read. Until then
    * „Quellen je Land, erst teils geprüft". */
   {
@@ -1332,7 +1334,7 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     name: 'Volksbefragung, Petition, Bürgerrat',
     act: 'je nach Landesverfassung',
     duty: 'teils Pflicht zur Antwort',
-    notFollowed: 'Volksbefragungen selten (fünf im Landesgesetzblatt seit 2014); Petitionen erst teils, Bürgerrat nicht geprüft',
+    notFollowed: 'Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Petitionen erst teils, Bürgerrat nicht geprüft',
   },
   /* Art. 227 AEUV: anyone resident in the Union, on a matter that affects
    * them directly. Not followed (petitionen-laender-und-eu.md, 15.11.2026):

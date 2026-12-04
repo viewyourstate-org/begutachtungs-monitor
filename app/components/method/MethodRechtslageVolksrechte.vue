@@ -14,7 +14,10 @@
       <dd>
         Beim Bund das Bundes-Verfassungsgesetz, bei den Ländern die
         Landesverfassungen, und jeweils die Gesetze, die sie ausführen. Welche
-        es sind, steht in jeder Zeile unter „Grundlagen“.
+        es sind, steht in jeder Zeile unter „Grundlagen“. Die Gesetze der
+        Länder über die Volksbefragung und das Steiermärkische
+        Volksrechtegesetz sind nur an den Stellen gelesen, die die Tabelle
+        zeigt.
       </dd>
     </div>
     <div>

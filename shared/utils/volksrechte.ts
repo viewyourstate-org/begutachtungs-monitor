@@ -50,7 +50,7 @@
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH } from './anliegen'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
-import { SHORT_NOT_REGULATED, rechtslageOpenLine, type LawText, type RechtslageCellMark, type RechtslageLegendLine, type RechtslageTableColumn, type RechtslageTableRow } from './rechtslage'
+import { NOT_IN_CONSTITUTION, SHORT_NOT_REGULATED, rechtslageOpenLine, type LawText, type RechtslageCellMark, type RechtslageLegendLine, type RechtslageTableColumn, type RechtslageTableRow } from './rechtslage'
 
 /** The day every cell below was read at its source. */
 export const VOLKSRECHTE_READ_ON = '2026-12-04'
@@ -58,14 +58,19 @@ export const VOLKSRECHTE_READ_ON = '2026-12-04'
 export const VOLKSRECHTE_DE = {
   // „Volksrechte der Länder" until the Bund became a row (04.12.2026).
   heading: 'Volksrechte',
-  /** One sentence in parts, its two links between them. */
+  /** The intro in parts, its link between them. */
   intro: [
     { text: 'Wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen können. Der Monitor verfolgt die Volksbegehren, Petitionen und Bürgerinitiativen des Bundes unter ' },
     { text: 'Anliegen', to: ANLIEGEN_PATH },
-    { text: ', die Verfahren der Länder nicht; warum, steht unter ' },
-    { text: 'Wege', to: '/wege' },
     { text: '.' },
   ],
+  /**
+   * What the monitor leaves out, as a gap with its lead word („Nicht im
+   * Monitor", `GapNote`), the reason one link away. Part of the intro's
+   * sentence until the branch's review (04.12.2026, maintainer): a gap
+   * folded into a sentence about what is followed carried no lead word.
+   */
+  notFollowed: { text: 'die Verfahren der Länder; warum, steht unter ', link: { text: 'Wege', to: '/wege' }, after: '.' },
   /**
    * The table's legend (04.12.2026, a paragraph above the table until the
    * same day), in the form of „Begutachtung"'s: „nicht geregelt", the
@@ -134,7 +139,6 @@ export interface VolksrechteLand {
   basis: readonly LawText[]
 }
 
-const NOT_IN_CONSTITUTION = 'in der Landesverfassung nicht geregelt'
 const ONLY_LANDTAG = 'nur auf Beschluss des Landtags'
 const PAPER_GEMEINDE = 'auf Papier, mit Bestätigung der Gemeinde'
 const ONLINE = 'online mit ID Austria oder bei der Gemeinde'
@@ -145,7 +149,8 @@ const law = (abfrage: string, nr: string, label: string): LawText => ({
   href: `https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=${abfrage}&Gesetzesnummer=${nr}`,
 })
 
-const NG = 'nicht geregelt'
+/** One string with the table's mark and grey (`VOLKSRECHTE_MARKS`, `RECHTSLAGE_MUTED`), so a rewording cannot part them. */
+const NG = SHORT_NOT_REGULATED
 const sh = (wer: string, unterschreiben: string, folge: string, ergebnis: string, volksabstimmung: string, volksbefragung: string): Record<VolksrechteColumn, string> =>
   ({ wer, unterschreiben, folge, ergebnis, volksabstimmung, volksbefragung })
 
@@ -162,7 +167,7 @@ const sh = (wer: string, unterschreiben: string, folge: string, ergebnis: string
 export const VOLKSRECHTE_BUND: VolksrechteLand = {
   land: 'bund',
   name: 'Bund',
-  short: sh('100.000\noder ⅙ in drei Ländern', 'online', NG, 'Amtstafel, Internet', 'nur Nationalrat', 'nur Nationalrat'),
+  short: sh('100.000\noder ⅙ in drei Ländern', 'online', NG, 'Amtstafel, Internet', 'Nationalrat oder Bundesrat', 'nur Nationalrat'),
   begehren: {
     wer: '100.000 Wahlberechtigte oder je ein Sechstel der Wahlberechtigten dreier Länder',
     unterschreiben: 'online mit ID Austria oder bei einer Gemeinde',
@@ -183,7 +188,7 @@ export const VOLKSRECHTE_BUND: VolksrechteLand = {
 
 const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
   bgld: {
-    short: sh('6.000\noder 10–18 Gemeinden', 'Papier', NG, 'Amtsblatt', '12.000', '6.000'),
+    short: sh('6.000\noder 10 Gemeinden', 'Papier', NG, 'Amtsblatt', '12.000', '6.000'),
     begehren: {
       // L-VG Art. 30 Abs. 1 Z 1–3.
       wer: '6.000 Wahlberechtigte, 10 Gemeinden einstimmig oder 18 Gemeinden',
@@ -227,7 +232,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
       unterschreiben: ONLINE,
       // NÖ LV Art. 47a Abs. 3.
       folge: 'ab 10 % Unterstützung: eine Volksbefragung, wenn der Landtag ihm binnen eines Jahres nicht wenigstens den Grundsätzen nach Rechnung trägt',
-      // NÖ VVVG: „auf der Amtstafel des Amtes der NÖ Landesregierung und auf der Homepage des Landes NÖ".
+      // NÖ VVVG § 19 Abs. 3: „auf der Amtstafel des Amtes der NÖ Landesregierung und auf der Homepage des Landes NÖ" (read again 04.12.2026 in the review).
       ergebnis: 'Amtstafel und Homepage des Landes',
     },
     abstimmen: {
@@ -369,12 +374,18 @@ export function volksrechteRowId(land: LandCode | 'bund'): string {
 /** All rows, the Bund first, as in „Begutachtung". */
 export const VOLKSRECHTE_ROWS_DATA: readonly VolksrechteLand[] = [VOLKSRECHTE_BUND, ...VOLKSRECHTE_LAENDER]
 
-/** The table's rows: the short answers by column. */
-export function volksrechteRows(): RechtslageTableRow<VolksrechteColumn>[] {
+/** The table's rows: the short answers by column, and the record the opened row shows. */
+export function volksrechteRows(): RechtslageTableRow<VolksrechteColumn, VolksrechteLand>[] {
   return VOLKSRECHTE_ROWS_DATA.map((l) => ({
     id: volksrechteRowId(l.land),
     name: l.name,
     sub: l.instrument,
     cells: l.short,
+    data: l,
   }))
+}
+
+/** A row's full answers by column, both groups in one record, as the opened row lists them. */
+export function volksrechteFull(l: VolksrechteLand): Record<VolksrechteColumn, string> {
+  return { ...l.begehren, ...l.abstimmen }
 }
