@@ -12,14 +12,17 @@
  * A Land's row is the petition to its Landtag, and its cells come from one
  * reading of the Länder's sources
  * (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
- * reads no Land's petitions. Wien has no row: Wien's law regulates no
- * petition to the Landtag, and its one regulated petition goes to the
- * Gemeinderat and concerns the administration of the Gemeinde, so it is
- * not taken up (PLE section 3, 04.12.2026). It stood under a bar of its own,
- * „Länder · Petition an den Gemeinderat", every cell „nicht im Monitor",
- * until the marks got their two channels the same day: a row whose every
- * cell says the monitor leaves it out is no row of a table of what sources
- * publish. The bar's note says why Wien is missing.
+ * reads no Land's petitions. Wien has no row with marks: Wien's law
+ * regulates no petition to the Landtag, and its one regulated petition
+ * goes to the Gemeinderat and concerns the administration of the Gemeinde,
+ * so it is not taken up (PLE section 3, 04.12.2026). It stood under a bar
+ * of its own, „Länder · Petition an den Gemeinderat", every cell „nicht im
+ * Monitor", until the marks got their two channels the same day: a row
+ * whose every cell says the monitor leaves it out is no row of a table of
+ * what sources publish. The bar's note then said why Wien is missing; since
+ * later the same day Wien is the bar's last row, a sentence and a gap
+ * sentence in place of its marks (`DATENLAGE_ANLIEGEN_WIEN`,
+ * `DatenlageSheetAbsentRow`).
  *
  * SEVEN STEPS in three phases. „Eingebracht von" and „Unterstützungen" are
  * the item page's own row titles (`anliegenView.ts`), „Verlauf" its
@@ -53,6 +56,7 @@ import type { DatenlageCell } from './datenlage'
 import { datenlageAnliegenLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetRow, DatenlageSheetStep } from './datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from './eu'
+import { gapDe } from './gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 
@@ -83,17 +87,41 @@ export const DATENLAGE_ANLIEGEN_DE = {
  * § 1 Abs. 1 Z 2; GO Landtag § 17 Abs. 1), which concerns the
  * administration of the Gemeinde (PLE Wien, „Einschätzung"). Wien stood
  * under a second bar, „Petition an den Gemeinderat", until the same day;
- * since its row left, the note says why Wien is missing. PLE, introduction
- * (only petitions examined).
+ * once its row left, the note said why Wien is missing, for some hours.
+ * Since then the note says only what is not surveyed (PLE, introduction:
+ * only petitions examined), and Wien has a row of its own again
+ * (`DATENLAGE_ANLIEGEN_WIEN`).
  */
 export const DATENLAGE_ANLIEGEN_LAND_BARS = {
   landtag: {
     of: 'Petition an den Landtag',
-    note: 'Wien fehlt hier: Das Wiener Landesrecht regelt keine Petition an den Landtag. Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde, nicht die Gesetzgebung; sie ist nicht im Monitor. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
+    note: 'Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
   },
 } as const
 
-/** The Länder with a row: every one but Wien, whose law regulates no petition to the Landtag. */
+/**
+ * Wien's row under „Länder · Petition an den Landtag" (04.12.2026): a
+ * sentence and a gap sentence in place of its marks
+ * (`DatenlageSheetAbsentRow`). A reader scans the Länder's names and finds
+ * eight; the sentence in the bar's note was not where they look, and the
+ * note mixed two things. A row with marks would measure Wien against a
+ * procedure it does not have, which is why that row left the table earlier
+ * the same day. The row stands for the petition to the Landtag that Wien
+ * does not have; the petition to the Gemeinderat has no row. The first
+ * line is a state of the law and no gap, so it takes no lead
+ * word. What the monitor leaves out is said under its lead word
+ * (`gapDe`, drawn with `GapNote`), as `/wege` says what it does not follow;
+ * „Petition an den Gemeinderat" mirrors the bar's „Petition an den
+ * Landtag". The bar note's „und betrifft die Verwaltung der Gemeinde,
+ * nicht die Gesetzgebung" is gone: what sets Wien apart is the addressee.
+ * PLE section 3.
+ */
+export const DATENLAGE_ANLIEGEN_WIEN = {
+  text: 'Das Wiener Landesrecht regelt keine Petition an den Landtag.',
+  gap: gapDe('outOfScope', 'die Wiener Petition an den Gemeinderat.'),
+} as const
+
+/** The Länder with a row with marks: every one but Wien, whose law regulates no petition to the Landtag (its row carries sentences, `DATENLAGE_ANLIEGEN_WIEN`). */
 type AnliegenLand = Exclude<LandCode, 'w'>
 const ANLIEGEN_LANDS: readonly AnliegenLand[] = LAND_CODES.filter((land): land is AnliegenLand => land !== 'w')
 
@@ -455,6 +483,7 @@ export const DATENLAGE_ANLIEGEN_SHEET: DatenlageSheet = {
       label: LEVEL_LABEL_DE.land,
       ...DATENLAGE_ANLIEGEN_LAND_BARS.landtag,
       rows: ANLIEGEN_LANDS.map(landRow),
+      absent: [{ key: 'w', id: `anliegen-${LAND_SLUG.w}`, rowName: LAND_NAME.w, text: DATENLAGE_ANLIEGEN_WIEN.text, gap: DATENLAGE_ANLIEGEN_WIEN.gap }],
     },
   ],
   steps: DATENLAGE_ANLIEGEN_STEPS,

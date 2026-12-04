@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_ROW_GAPS, DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlage'
-import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
+import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_ANLIEGEN_WIEN } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
 import {
@@ -210,10 +210,10 @@ describe('the legend and the fold of each sheet', () => {
     expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/der Monitor liest die Petitionen keines Landes\.$/)
   })
 
-  it('says in the bar „Länder" what its rows are, and in its note why Wien is missing and what is not surveyed; no other bar gets either (04.12.2026)', () => {
+  it('says in the bar „Länder" what its rows are, and in its note what is not surveyed; no other bar gets either (04.12.2026)', () => {
     const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder')
     expect(lands.map((g) => [g.of, g.note])).toEqual([
-      ['Petition an den Landtag', 'Wien fehlt hier: Das Wiener Landesrecht regelt keine Petition an den Landtag. Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde, nicht die Gesetzgebung; sie ist nicht im Monitor. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.'],
+      ['Petition an den Landtag', 'Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.'],
     ])
     for (const sheet of DATENLAGE_SHEETS) {
       for (const g of sheet.groups) if (!lands.includes(g)) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
@@ -221,11 +221,25 @@ describe('the legend and the fold of each sheet', () => {
     expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
-  it('has no row for Wien and no second bar (04.12.2026): a row whose every cell the monitor leaves out is no row of this table', () => {
+  it('gives Wien a row without marks and no second bar (04.12.2026): a sentence and a gap sentence in place of its cells, in no count, opening nothing', () => {
+    const land = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.key === 'land')!
+    expect(land.absent).toEqual([{
+      key: 'w',
+      id: 'anliegen-wien',
+      rowName: 'Wien',
+      text: 'Das Wiener Landesrecht regelt keine Petition an den Landtag.',
+      gap: 'Nicht im Monitor: die Wiener Petition an den Gemeinderat.',
+    }])
+    expect(DATENLAGE_ANLIEGEN_WIEN).toEqual({ text: land.absent![0]!.text, gap: land.absent![0]!.gap })
+    expect(splitGap(DATENLAGE_ANLIEGEN_WIEN.gap)?.kind).toBe('outOfScope')
+    for (const sheet of DATENLAGE_SHEETS) for (const g of sheet.groups) if (g !== land) expect(g.absent, `${sheet.id}/${g.key}`).toBeUndefined()
+    // A row with cells it is not: the sheet's counts do not see it.
     expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).map((r) => r.key)).not.toContain('w')
     expect(DATENLAGE_ANLIEGEN_CELLS).not.toHaveProperty('w')
     expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.key)).toEqual(['eu', 'bund', 'land'])
-    expect(datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)).not.toContain('anliegen-wien')
+    expect(datenlageSheetsOpenFromQuery({ quelle: 'anliegen-wien' }, DATENLAGE_SHEETS)).toEqual({ source: null, step: null })
+    expect(datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)).toContain('anliegen-wien')
+    expect(datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)).toContain('anliegen-wien-zeile')
     for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) expect(row.rowName, row.key).toBe(row.name)
   })
 
@@ -274,6 +288,7 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     ...Object.values(DATENLAGE_ANLIEGEN_CELLS).flatMap((cells) => Object.values(cells).map((c) => c.text ?? '')),
     ...Object.values(DATENLAGE_EU_CELLS).map((c) => c.text ?? ''),
     ...[DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_EU_SHEET].flatMap((s) => datenlageSheetRows(s).map((r) => r.summary)),
+    ...[DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_EU_SHEET].flatMap((s) => s.groups.flatMap((g) => (g.absent ?? []).flatMap((r) => [r.text, r.gap ?? '']))),
     DATENLAGE_ANLIEGEN_DE.note,
   ]
 

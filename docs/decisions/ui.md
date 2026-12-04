@@ -349,7 +349,7 @@ the reasoning in full stands in that component's header comment.
   the monitor derives says so, and stripes are the usual chart sign for a
   value worked out, not read. A small dot without a frame is „nicht
   erhoben". „Nicht im Monitor" is no mark: a row the monitor leaves out
-  entirely leaves the table (Wien's petition, below), and a single cell
+  entirely leaves the table (Wien's petition to the Gemeinderat, below), and a single cell
   the monitor leaves out by its own rule reads „veröffentlicht, der
   Monitor liest es nicht", without „noch", since some such cells are
   names of private persons the monitor never shows. A source that shuts
@@ -449,7 +449,7 @@ the reasoning in full stands in that component's header comment.
   in its own words, under its phases: the EU's lawmaking one row
   („Kommission und EUR-Lex", as the Bund's is „Parlament und RIS") over
   eight steps ending in „Gemeldet", never „Umsetzung" (a notified measure is
-  the member state's claim, `eu.md`); the Anliegen fourteen rows under „EU",
+  the member state's claim, `eu.md`); the Anliegen fourteen rows with marks under „EU",
   „Bund" and „Länder" over seven steps, „Eingebracht von" and
   „Unterstützungen" the item page's own words. The section's heading is
   „Anliegen", the header's label: „Anliegen an das Parlament" is false for
@@ -462,8 +462,8 @@ the reasoning in full stands in that component's header comment.
   rows are** (maintainer, 04.12.2026): under „EU" and „Bund" a row is an
   instrument, under „Länder" a Land, so that bar reads „Länder · Petition
   an den Landtag", the addition in normal weight (`DatenlageSheetGroup`
-  `of`), and its note says why Wien is missing and what of the Länder is
-  not surveyed. Until then only the paragraph under the table said what a
+  `of`), and its note says what of the Länder is not surveyed. Until then
+  only the paragraph under the table said what a
   Land's row stands for, and a reader found the bar confusing. Wien's law
   regulates no petition to the Landtag, and its one regulated petition
   goes to the Gemeinderat and concerns the administration of the Gemeinde
@@ -473,7 +473,22 @@ the reasoning in full stands in that component's header comment.
   Gemeinderat", every cell „nicht im Monitor"; it left the table with the
   marks' two channels the same day, since a row whose every cell says the
   monitor leaves it out is no row of a table of what sources publish. The
-  bar's note names the reason, so it stays on the page. The note is a row of its own under the
+  bar's note named the reason for some hours; Wien is a row without marks
+  since (next rule). **A row without marks** (maintainer, 04.12.2026,
+  `DatenlageSheetAbsentRow`): where a bar promises a row and the thing its
+  rows stand for does not exist there, the row carries one sentence in
+  place of its marks (Wien, the last row under „Länder · Petition an den
+  Landtag") and, where the monitor leaves something out, a gap sentence
+  under it with its lead word (Wien: „Nicht im Monitor: die Wiener
+  Petition an den Gemeinderat."), so the gap rule holds on this row too.
+  It cannot be opened and stands in no opened step and no
+  count. Only for that case: a source that exists and is not read keeps
+  its marks. Rejected: the sentence in the bar's note (a reader scans the
+  names and finds eight Länder, and the note mixed two things); a row that
+  opens, with three words on it (two sentences behind a click, and an
+  opened row is built from the steps Wien does not have); a row with marks
+  (measured against a procedure it does not have, as the second bar
+  above). The note is a row of its own under the
   bar, one cell across the table, not part of the bar's `<th
   scope="rowgroup">`: a screen reader repeats a row group's header at every
   cell of the group, and a sentence there would be read at each mark. Bar
@@ -492,7 +507,7 @@ the reasoning in full stands in that component's header comment.
   04.12.2026 until the two channels the same day: a source that turns
   programs away is „für Programme gesperrt" since, a private person the
   monitor never shows „veröffentlicht, der Monitor liest es nicht", and
-  Wien's row left (above). No „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
+  Wien's row left (above; a row without marks since). No „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
   stand without a text where nobody has read anything to say; on the
   drafts' sheet every gap keeps its text. The page is as wide as `/wege`
   and `/zahlen` (`max-w-4xl`), and the table layout starts at a sheet of

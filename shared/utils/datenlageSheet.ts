@@ -106,7 +106,8 @@ export interface DatenlageSheetGroup {
    * the Anliegen's bar „Länder" a row is a Land and stands for its
    * petition to the Landtag, under „EU" and „Bund" a row is an instrument
    * (04.12.2026; a second bar held Wien's petition to the Gemeinderat until
-   * the same day, `datenlageAnliegen.ts`).
+   * the same day, `datenlageAnliegen.ts`; Wien is a row without marks under
+   * „Länder" since, `absent`).
    * Drawn in the bar after the label and a middle dot, in normal weight.
    */
   of?: string
@@ -117,6 +118,29 @@ export interface DatenlageSheetGroup {
    */
   note?: string
   rows: readonly DatenlageSheetRow[]
+  /** The bar's rows without marks, drawn after `rows` (`DatenlageSheetAbsentRow`, 04.12.2026). */
+  absent?: readonly DatenlageSheetAbsentRow[]
+}
+
+/**
+ * A row the bar promises where the thing the bar's rows stand for does not
+ * exist (04.12.2026): „Länder" promises nine Länder, and Wien has no
+ * petition to its Landtag. It carries in place of its marks a sentence
+ * and, where the monitor leaves something out, its gap sentence; it
+ * cannot be opened (no `?quelle=`), and stands in no opened step and in no
+ * count of cells: `datenlageSheetRows` does not return it. Not a way to
+ * skip a row: a source that exists and is not read keeps its marks.
+ */
+export interface DatenlageSheetAbsentRow {
+  key: string
+  /** The anchor of its row. It opens nothing: no `?quelle=`. */
+  id: string
+  /** Its name on its row. */
+  rowName: string
+  /** The sentence that stands where the other rows have their marks. */
+  text: string
+  /** A gap sentence under it (`gapDe`), drawn with `GapNote`, as `DatenlageSheetRow.gap` is in an opened row. */
+  gap?: string
 }
 
 export interface DatenlageSheetFigure {
@@ -143,7 +167,7 @@ export interface DatenlageSheet {
   figures: readonly DatenlageSheetFigure[]
 }
 
-/** Every row of a sheet, bar by bar. */
+/** Every row of a sheet with marks, bar by bar; a row without marks (`absent`) is none of them. */
 export function datenlageSheetRows(sheet: Pick<DatenlageSheet, 'groups'>): DatenlageSheetRow[] {
   return sheet.groups.flatMap((g) => [...g.rows])
 }
@@ -206,14 +230,16 @@ export function datenlageSheetJointFiguresAt(sheet: Pick<DatenlageSheet, 'figure
 
 /**
  * Every anchor a sheet puts on the page: its rows and their opened panels,
- * its steps, their panels and their measured lists, its phases, its two
- * folds. The component derives the panels' ids by the same rules
- * (`${id}-angaben`, `${id}-genauigkeit`).
+ * its rows without marks and their row headers, its steps, their panels
+ * and their measured lists, its phases, its two folds. The component
+ * derives the panels' ids by the same rules (`${id}-angaben`,
+ * `${id}-genauigkeit`, `${id}-zeile`).
  */
 export function datenlageSheetAnchors(sheet: DatenlageSheet): string[] {
   const rows = datenlageSheetRows(sheet)
   return [
     ...rows.flatMap((r) => [r.id, `${r.id}-angaben`]),
+    ...sheet.groups.flatMap((g) => g.absent ?? []).flatMap((r) => [r.id, `${r.id}-zeile`]),
     ...sheet.steps.flatMap((s) => [s.id, `${s.id}-angaben`, ...(s.measured ? [`${s.id}-genauigkeit`] : [])]),
     ...sheet.phases.map((p) => p.id),
     sheet.folds.meanings,
@@ -276,8 +302,10 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
  * „Anliegen" has a later day of its own (04.12.2026): Wien's and Salzburg's
  * rows were held against the law texts that day
  * (`docs/research/petitionen-laender-und-eu.md`, section 3); Salzburg's
- * changed, and Wien's left the table with the marks' two channels. A line that
- * said 03.12. under words of 04.12. would name a day older than its
+ * changed, and Wien's left the table with the marks' two channels; it came
+ * back the same day as a row without marks, its two sentences from the
+ * same reading (`DatenlageSheetAbsentRow`). A line that said 03.12. under
+ * words of 04.12. would name a day older than its
  * content; the EU's sheet was not read again and keeps its day.
  */
 export const DATENLAGE_SHEETS_CHECKED_ON = '2026-12-03'

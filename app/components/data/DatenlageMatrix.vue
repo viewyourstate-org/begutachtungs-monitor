@@ -115,6 +115,15 @@
  * no opened step), and whether the monitor keeps what disappears as one
  * sentence in the opened step (`keptByMonitor`), before its need.
  *
+ * A ROW WITHOUT MARKS (04.12.2026, `DatenlageSheetAbsentRow`). Where a bar
+ * promises a row and the thing its rows stand for does not exist there
+ * (Wien under „Länder · Petition an den Landtag"), the row is drawn after
+ * the bar's other rows with its name where theirs stand and a sentence,
+ * with a gap sentence under it where the monitor leaves something out
+ * (`GapNote`), across the step columns, below 44rem under the name. It is
+ * no link, has no chevron and no opened panel, and stands in no opened
+ * step.
+ *
  * Copy is `shared/utils/datenlage.ts`'s, the sheets' modules' and
  * `datenlageLinks.ts`'s.
  */
@@ -676,6 +685,34 @@ onBeforeUnmount(() => headObserver?.disconnect())
             </td>
           </tr>
         </template>
+        <!-- A row without marks (04.12.2026): a row the bar promises where
+             the thing its rows stand for does not exist, a sentence and
+             its gap sentence (`GapNote`) in place of its marks; it opens
+             nothing. `headers` ties the cell to its row header alone, so
+             a screen reader does not announce a step's column head for
+             it. -->
+        <tr
+          v-for="row in group.absent"
+          :id="row.id"
+          :key="row.key"
+          :class="[ROW_SCROLL, STRIP, '@[44rem]:table-row']"
+          :style="stripStyle"
+        >
+          <th :id="`${row.id}-zeile`" scope="row" :class="[group.rows.length > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[44rem]:table-cell']">
+            <span class="flex min-h-target w-full items-center gap-2 py-2 pr-2 pl-4 text-sm leading-snug font-medium text-ink @max-[44rem]:pl-2">
+              <span class="size-4 shrink-0" aria-hidden="true" />
+              <span>{{ row.rowName }}</span>
+            </span>
+          </th>
+          <td
+            :colspan="columns.length"
+            :headers="`${row.id}-zeile`"
+            :class="[group.rows.length > 0 && '@[44rem]:border-t @[44rem]:border-hairline', 'col-span-full -mt-1 block pr-2 pb-2.5 pl-8 text-left text-[0.8125rem] leading-snug text-ink-secondary @[44rem]:mt-0 @[44rem]:table-cell @[44rem]:py-1.5 @[44rem]:pr-4 @[44rem]:pl-2.5 @[44rem]:align-middle']"
+          >
+            <p>{{ row.text }}</p>
+            <GapNote v-if="row.gap" :text="row.gap" class="mt-0.5" />
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

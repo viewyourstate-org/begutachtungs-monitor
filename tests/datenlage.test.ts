@@ -107,7 +107,8 @@ describe('datenlage', () => {
     const cells = DATENLAGE_SHEETS.flatMap((sheet) => datenlageSheetRows(sheet).flatMap((row) => sheet.steps.map((step) => ({ at: `${sheet.id}/${row.key}/${step.key}`, cell: row.cells[step.key]! }))))
 
     it('reaches every cell of the three sheets, the drafts\' among them', () => {
-      // „Anliegen" fourteen rows since Wien's left (04.12.2026).
+      // „Anliegen" fourteen rows with cells since Wien's left (04.12.2026); Wien's row without
+      // marks, back the same day, has none (`DatenlageSheetAbsentRow`).
       expect(cells).toHaveLength(10 * 10 + 8 + 14 * 7)
       for (const { at, cell } of cells) expect(DATENLAGE_MARK_ORDER, at).toContain(datenlageCellMark(cell))
     })
