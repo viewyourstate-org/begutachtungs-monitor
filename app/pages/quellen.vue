@@ -45,6 +45,19 @@
  *     Verordnungsentwürfe come from data.gv.at under CC BY 4.0. That the
  *     comparisons read the Länder's documents is said once (15.11.2026).
  *
+ * Read again at the sources on 04.12.2026, nothing changed: Parliament's
+ * overview „Daten und Lizenz" („25 Datensätze, die unter CC BY 4.0
+ * lizenziert sind") and its pages for Regierungsvorlagen, Beschlüsse,
+ * Ausschussberichte, Petitionen, Bürgerinitiativen and „Aktuelle
+ * Beteiligungen", each with the wording quoted above; data.gv.at's
+ * catalogue for „RIS Daten Version 2.6" (CC BY 4.0) and for Tirol's
+ * Verordnungsbegutachtungen, where every file of the 50 newest datasets
+ * carries CC BY 4.0. The same catalogue tags Parliament's Petitionen,
+ * Bürgerinitiativen, Beschlüsse and Ausschussberichte CC BY 3.0 AT, in
+ * entries last changed in June 2024; Parliament's own pages say 4.0, and
+ * they are the licensor's word. The Länder's and the EU's notices were not
+ * read again that day.
+ *
  * A new source ships only with its entry here (CLAUDE.md, „Legal").
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
@@ -57,15 +70,22 @@ usePageSeo({
 
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
 
-/** The Länder that state no open-data licence for the pages the monitor reads. */
-const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] = [
+/**
+ * The Länder that state no open-data licence for the pages the monitor
+ * reads. `also` names a second system read for that Land, the Landtag's:
+ * Tirol's stood here from the start; Oberösterreich's and Salzburg's were
+ * read and not named until 04.12.2026. Their addresses are the ones
+ * `docs/research/landtagsregister.md` records, and it records neither
+ * system with terms of its own.
+ */
+const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: { label: string; href: string } }[] = [
   { name: 'Burgenland', label: 'apps.bgld.gv.at', href: 'https://apps.bgld.gv.at/web/landesrecht.nsf/begutachtungen_aktuell.xsp' },
   { name: 'Kärnten', label: 'ktn.gv.at', href: 'https://www.ktn.gv.at/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/akt%5fBeg%5fLG' },
   { name: 'Niederösterreich', label: 'noe.gv.at', href: 'https://www.noe.gv.at/noe/Kontakt-Landesverwaltung/Buergerbegutachtung.html' },
-  { name: 'Oberösterreich', label: 'land-oberoesterreich.gv.at', href: 'https://www.land-oberoesterreich.gv.at/35987.htm' },
-  { name: 'Salzburg', label: 'service.salzburg.gv.at', href: 'https://service.salzburg.gv.at/pub/list/gesetz_entw/landesrecht-list' },
+  { name: 'Oberösterreich', label: 'land-oberoesterreich.gv.at', href: 'https://www.land-oberoesterreich.gv.at/35987.htm', also: { label: 'Landtagsinformationssystem', href: 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp' } },
+  { name: 'Salzburg', label: 'service.salzburg.gv.at', href: 'https://service.salzburg.gv.at/pub/list/gesetz_entw/landesrecht-list', also: { label: 'Parlamentarische Materialien des Landtags', href: 'https://www.salzburg.gv.at/pol/landtag/parlamentarische-materialien' } },
   { name: 'Steiermark', label: 'PALLAST, das Dokumentensystem des Landtags', href: 'https://pallast2.stmk.gv.at/pallast-p/pub/documents?type=BEGUTACHTUNGSVERFAHREN&sort=tssubmit&order=desc' },
-  { name: 'Tirol', label: 'tirol.gv.at', href: 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/' },
+  { name: 'Tirol', label: 'tirol.gv.at', href: 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/', also: { label: 'Landtagsevidenz', href: 'https://lte.tirol.gv.at/public/index.xhtml' } },
   { name: 'Vorarlberg', label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' },
 ]
 </script>
@@ -183,9 +203,9 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string }[] =
           <dd>
             Keine Open-Data-Lizenz ausgewiesen:
             <template v-for="(land, i) in LAENDER_WITHOUT_LICENCE" :key="land.name"><template v-if="i">, </template>{{ land.name }}
-              (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.name === 'Tirol'">
+              (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.also">
                 und
-                <ExternalLink href="https://lte.tirol.gv.at/public/index.xhtml" class="link-inline">Landtagsevidenz</ExternalLink></template>)</template>.
+                <ExternalLink :href="land.also.href" class="link-inline">{{ land.also.label }}</ExternalLink></template>)</template>.
           </dd>
         </div>
       </dl>
