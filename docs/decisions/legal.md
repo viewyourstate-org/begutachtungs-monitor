@@ -261,7 +261,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   launcher `scripts/feedback/Feedback lesen.command` (03.12.2026), and
   the app beside it that opens it from the Dock (`Feedback lesen.app`,
   04.12.2026), start the same command in Terminal, where that check does
-  not reach, so a session opens neither (`.claude/skills/feedback-round`). At
+  not reach, so a session opens neither (`.claude/skills/feedback-round`);
+  a hook blocks it (`.claude/hooks/no-feedback-launcher.sh`, 04.12.2026,
+  maintainer). At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
   someone from the Verein reads the draft before it is committed. The
