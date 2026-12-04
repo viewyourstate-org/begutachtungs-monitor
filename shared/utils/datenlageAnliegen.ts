@@ -442,7 +442,7 @@ export const DATENLAGE_ANLIEGEN_FIGURES: readonly DatenlageSheetFigure[] = [
     rows: ['petition', 'buergerinitiative'],
     joint: `${NAME.petition} und ${NAME.buergerinitiative}`,
     text: 'Der Ausschuss für Petitionen und Bürgerinitiativen hat 354 durch Kenntnisnahme erledigt und 122 an einen Fachausschuss weitergeleitet.',
-    population: '616 Petitionen und Bürgerinitiativen der XXV. bis XXVIII. GP',
+    population: '616 Petitionen und Bürgerinitiativen der XXV. bis XXVIII. Gesetzgebungsperiode',
     date: '15.11.2026',
   },
   {

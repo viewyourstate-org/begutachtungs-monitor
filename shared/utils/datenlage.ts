@@ -798,7 +798,7 @@ export function datenlageLinkFigures(r: DatenlageRecord = DATENLAGE_COUNT): Date
 export const DATENLAGE_ROW_FIGURES: Partial<Record<DatenlageSourceKey, readonly FigureWords[]>> = {
   bund: [
     // `pnpm corpus:tgu-deckung -- --gp XXVIII` (decisions.md, „The monitor's own accuracy and coverage"): one only by date and ministry, one not in RIS.
-    { text: 'Zu 162 fand der Monitor den Datensatz im RIS.', population: '163 Ministerialentwürfe der XXVIII. GP', date: '18.11.2026' },
+    { text: 'Zu 162 fand der Monitor den Datensatz im RIS.', population: '163 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode', date: '18.11.2026' },
   ],
 }
 
@@ -846,19 +846,21 @@ export function verordnungFristFigure(land: LandCode, r: DatenlageRecord = DATEN
 
 /**
  * The record's periods as the population says them: „im Zeitraum der
- * XXVIII. GP", „in den Zeiträumen der XXVI. bis XXVIII. GP" for a run of
- * three or more, the periods listed where they do not run on. Never typed:
- * a record of other periods says its own.
+ * XXVIII. Gesetzgebungsperiode", „in den Zeiträumen der XXVI. bis XXVIII.
+ * Gesetzgebungsperiode" for a run of three or more, the periods listed
+ * where they do not run on. Never typed: a record of other periods says
+ * its own. Written out since 04.12.2026, as everywhere else on the site
+ * („GP" until then).
  */
 function periodsDe(gps: readonly string[]): string {
   const dotted = gps.map((gp) => `${gp}.`)
-  if (dotted.length === 1) return `im Zeitraum der ${dotted[0]} GP`
+  if (dotted.length === 1) return `im Zeitraum der ${dotted[0]} Gesetzgebungsperiode`
   const numbers = gps.map(romanToInt)
   const run = numbers.every((n, i) => n !== null && (i === 0 || n === numbers[i - 1]! + 1))
   const listed = run && dotted.length > 2
     ? `${dotted[0]} bis ${dotted.at(-1)}`
     : `${dotted.slice(0, -1).join(', ')} und ${dotted.at(-1)}`
-  return `in den Zeiträumen der ${listed} GP`
+  return `in den Zeiträumen der ${listed} Gesetzgebungsperiode`
 }
 
 /**
@@ -933,7 +935,7 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     source: 'bund',
     step: 'tgu',
     text: '147 haben eine Textgegenüberstellung.',
-    population: '163 Ministerialentwürfe der XXVIII. GP',
+    population: '163 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode',
     date: '18.11.2026',
   },
   {
@@ -941,7 +943,7 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     source: 'bund',
     step: 'eu',
     text: 'Bei 43 sagt das Vorblatt, der Entwurf setze eine Richtlinie um (28 %); einen Bezug zum EU-Recht nennen 64 (42 %).',
-    population: '154 Ministerialentwürfe der XXVIII. GP mit Datensatz im RIS',
+    population: '154 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode mit Datensatz im RIS',
     date: '04.11.2026',
   },
   {
@@ -949,7 +951,7 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     source: 'laender',
     step: 'eu',
     text: '57 sagen, dass sie EU-Recht umsetzen (12 %), 37 davon mit Akt.',
-    population: '489 Landesentwürfe der XXVIII. GP',
+    population: '489 Landesentwürfe der XXVIII. Gesetzgebungsperiode',
     date: '04.11.2026',
   },
   // The end of the Frist Kärnten drops, of its Gesetzesentwürfe, first at the cell; then the
@@ -974,11 +976,14 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
   { source: 'sbg', step: 'tgu', ...gesetzTguFigure('sbg') },
   {
     // datenlage-pruefung.md, „Was nicht stimmt" (Burgenland). The count of 03.12.2026 has
-    // the same 6 of 241 over the three periods; the test holds the two together.
+    // the same 6 of 241 over the three periods; the test holds the two together. 241 is
+    // 71 + 130 + 40, the three periods the line named until 04.12.2026: „6 haben eine
+    // Textgegenüberstellung; in den Zeiträumen der XXVI. GP (71) und der XXVIII. GP (40)
+    // keiner." over „130 Gesetzesentwürfe im Zeitraum der XXVII. GP".
     source: 'bgld',
     step: 'tgu',
-    text: '6 haben eine Textgegenüberstellung; in den Zeiträumen der XXVI. GP (71) und der XXVIII. GP (40) keiner.',
-    population: '130 Gesetzesentwürfe im Zeitraum der XXVII. GP',
+    text: '6 haben eine Textgegenüberstellung, alle aus dem Zeitraum der XXVII. Gesetzgebungsperiode.',
+    population: '241 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode',
     date: '14.11.2026',
   },
   ...datenlageLinkFigures(),

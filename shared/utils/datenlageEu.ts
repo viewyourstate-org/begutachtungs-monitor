@@ -108,11 +108,21 @@ export const DATENLAGE_EU_SUMMARY = `Der Monitor liest aus dem Portal „Ihre Me
 export const DATENLAGE_EU_FIGURES: readonly DatenlageSheetFigure[] = [
   {
     // docs/research/eu-zyklus.md, the portal sample: 36 asked from 2017 on, 29 proven; 15 before, none.
+    // Two counts of two samples since 04.12.2026; one sentence mixed them until then.
     step: 'vorhaben',
     rows: ['eu'],
     joint: null,
-    text: 'Zu 29 fand der Monitor im Portal das Vorhaben; zu keinem von 15 weiteren Vorschlägen aus der Zeit vor 2017.',
+    text: 'Zu 29 fand der Monitor im Portal das Vorhaben.',
     population: '36 Vorschläge der Kommission ab 2017, eine Stichprobe',
+    date: '14.11.2026',
+  },
+  {
+    // The same sample's 15 before 2017 (`PORTAL_FIRST_YEAR`): none.
+    step: 'vorhaben',
+    rows: ['eu'],
+    joint: null,
+    text: 'Zu keinem fand der Monitor im Portal das Vorhaben.',
+    population: '15 Vorschläge der Kommission aus der Zeit vor 2017, eine Stichprobe',
     date: '14.11.2026',
   },
   {

@@ -319,12 +319,12 @@ describe('the figures of the two tables', () => {
     }
   })
 
-  it('stands the 42 Bundesrat petitions at their „Verlauf", the EU\'s two at „Vorhaben" and „Umsetzungsfrist"', () => {
+  it('stands the 42 Bundesrat petitions at their „Verlauf", the EU\'s three at „Vorhaben" (two samples) and „Umsetzungsfrist"', () => {
     expect(datenlageSheetRowFiguresAt(DATENLAGE_ANLIEGEN_SHEET, 'petition-bundesrat', 'verlauf').map((f) => f.population)).toEqual(['42 Petitionen an den Bundesrat, die letzte vom April 2024'])
-    expect(datenlageSheetRowFiguresAt(DATENLAGE_EU_SHEET, 'eu', 'vorhaben').map((f) => f.population)).toEqual(['36 Vorschläge der Kommission ab 2017, eine Stichprobe'])
+    expect(datenlageSheetRowFiguresAt(DATENLAGE_EU_SHEET, 'eu', 'vorhaben').map((f) => f.population)).toEqual(['36 Vorschläge der Kommission ab 2017, eine Stichprobe', '15 Vorschläge der Kommission aus der Zeit vor 2017, eine Stichprobe'])
     expect(datenlageSheetRowFiguresAt(DATENLAGE_EU_SHEET, 'eu', 'umsetzungsfrist').map((f) => f.population)).toEqual(['168 Richtlinien mit Umsetzungsdatum'])
     expect(DATENLAGE_ANLIEGEN_SHEET.figures).toHaveLength(2)
-    expect(DATENLAGE_EU_SHEET.figures).toHaveLength(2)
+    expect(DATENLAGE_EU_SHEET.figures).toHaveLength(3)
   })
 })
 

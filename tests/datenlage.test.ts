@@ -407,9 +407,14 @@ describe('every figure where its mark is (03.12.2026)', () => {
     expect(new Set(reached)).toEqual(new Set(DATENLAGE_FIGURES))
     for (const f of DATENLAGE_FIGURES) expect(datenlageFiguresAt(f.source, f.step), `${f.source}/${f.step}`).toContain(f)
     expect(reached.filter((f) => f.source === 'laender').map((f) => f.step)).toEqual(['eu'])
-    // The ninth, the EU's, at its cell of the EU's table beside the one it had.
-    expect(DATENLAGE_EU_FIGURES.map((f) => f.step)).toEqual(['vorhaben', 'umsetzungsfrist'])
-    expect(DATENLAGE_EU_FIGURES[1]).toMatchObject({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
+    // The ninth, the EU's, at its cell of the EU's table beside the one it had; two counts
+    // of its two samples since 04.12.2026, in this order.
+    expect(DATENLAGE_EU_FIGURES.map((f) => f.step)).toEqual(['vorhaben', 'vorhaben', 'umsetzungsfrist'])
+    expect(DATENLAGE_EU_FIGURES.slice(0, 2)).toEqual([
+      { step: 'vorhaben', rows: ['eu'], joint: null, text: 'Zu 29 fand der Monitor im Portal das Vorhaben.', population: '36 Vorschläge der Kommission ab 2017, eine Stichprobe', date: '14.11.2026' },
+      { step: 'vorhaben', rows: ['eu'], joint: null, text: 'Zu keinem fand der Monitor im Portal das Vorhaben.', population: '15 Vorschläge der Kommission aus der Zeit vor 2017, eine Stichprobe', date: '14.11.2026' },
+    ])
+    expect(DATENLAGE_EU_FIGURES[2]).toMatchObject({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
     // The drafts' sheet carries the same eighteen, the Länder's on a line of its own and in no Land's row.
     expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(18)
     expect(DATENLAGE_DRAFT_SHEET.figures.filter((f) => f.joint !== null)).toEqual([expect.objectContaining({ step: 'eu', joint: 'Länder', rows: [] })])

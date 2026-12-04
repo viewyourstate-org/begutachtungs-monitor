@@ -247,16 +247,16 @@ describe('the counts at their cells', () => {
 
   it('composes the dropped Frist from the record: Kärnten\'s Gesetzesentwürfe first at the cell, then the Verordnungsentwürfe; Salzburg\'s all', () => {
     expect(datenlageFiguresAt('ktn', 'frist').map(line)).toEqual([
-      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. GP, 03.12.2026',
+      'ktn · frist: Von 116 abgeschlossenen trägt keiner das Ende der Frist, von 3 laufenden alle. — 119 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
       'ktn · frist: Die Frist steht bei 14 auf der Seite, bei 11 ist sie aus dem Anschreiben gerechnet. — 25 Verordnungsentwürfe, 03.12.2026',
     ])
     expect(datenlageFiguresAt('sbg', 'frist').map(line)).toEqual([
-      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. GP, 03.12.2026',
+      'sbg · frist: Von 764 abgeschlossenen trägt keiner das Ende der Frist, von 6 laufenden alle. — 770 Entwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode, 03.12.2026',
     ])
   })
 
   it('puts the Bund\'s join of RIS and Parliament under its row, at no step', () => {
-    expect(DATENLAGE_ROW_FIGURES).toEqual({ bund: [{ text: 'Zu 162 fand der Monitor den Datensatz im RIS.', population: '163 Ministerialentwürfe der XXVIII. GP', date: '18.11.2026' }] })
+    expect(DATENLAGE_ROW_FIGURES).toEqual({ bund: [{ text: 'Zu 162 fand der Monitor den Datensatz im RIS.', population: '163 Ministerialentwürfe der XXVIII. Gesetzgebungsperiode', date: '18.11.2026' }] })
     expect(DATENLAGE_FIGURES.some((f) => f.text.includes('Datensatz im RIS'))).toBe(false)
   })
 
@@ -361,7 +361,7 @@ describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the 
       source: 'sbg',
       step: 'tgu',
       text: '93 haben eine Textgegenüberstellung (39 %).',
-      population: '239 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. GP',
+      population: '239 Gesetzesentwürfe in den Zeiträumen der XXVI. bis XXVIII. Gesetzgebungsperiode',
       date: '03.12.2026',
     }])
     const g = land('sbg').gesetz
@@ -379,11 +379,11 @@ describe('Salzburg\'s Textgegenüberstellung of its Gesetzesentwürfe, from the 
     moved.date = '2027-01-15'
     expect(gesetzTguFigure('sbg', moved)).toEqual({
       text: '1.093 haben eine Textgegenüberstellung (88 %).',
-      population: '1.239 Gesetzesentwürfe im Zeitraum der XXVIII. GP',
+      population: '1.239 Gesetzesentwürfe im Zeitraum der XXVIII. Gesetzgebungsperiode',
       date: '15.01.2027',
     })
     moved.gps = ['XXVII', 'XXVIII']
-    expect(gesetzTguFigure('sbg', moved).population).toBe('1.239 Gesetzesentwürfe in den Zeiträumen der XXVII. und XXVIII. GP')
+    expect(gesetzTguFigure('sbg', moved).population).toBe('1.239 Gesetzesentwürfe in den Zeiträumen der XXVII. und XXVIII. Gesetzgebungsperiode')
     moved.lands.sbg = { read: false }
     expect(gesetzTguFigure('sbg', moved)).toEqual({ text: 'am 15.01.2027 nicht abrufbar', population: 'Gesetzesentwürfe', date: '15.01.2027' })
   })
@@ -462,19 +462,21 @@ describe('the states kept by hand, against the record', () => {
   })
 
   /* Burgenland's typed figure (datenlage-pruefung.md, 14.11.2026): 6 with a
-   * Textgegenüberstellung among 71 + 130 + 40 Gesetzesentwürfe of three
-   * periods. The record holds the same lists and must give the same total
-   * and the same 6. It has no split by period, so that all 6 lie in the
-   * period of GP XXVII and none in the two others, it cannot show. */
+   * Textgegenüberstellung among 241 Gesetzesentwürfe of three periods,
+   * 71 + 130 + 40 (one line per period until 04.12.2026). The record holds
+   * the same lists and must give the same total and the same 6. It has no
+   * split by period, so that all 6 lie in the period of GP XXVII and none
+   * in the two others, it cannot show. */
   it('Burgenland\'s figure „Textgegenüberstellung": its Gesetzesentwürfe and those with a Textgegenüberstellung are the record\'s', () => {
     if (!r.lands.bgld.read) return
     const [figure] = datenlageFiguresAt('bgld', 'tgu')
     const numbers = `${figure!.text} ${figure!.population}`.match(/\d+/g)!.map(Number)
-    // „6 haben …; … der XXVI. GP (71) und der XXVIII. GP (40) …" and „130 Gesetzesentwürfe …".
-    const [withTgu, xxvi, xxviii, xxvii] = numbers
-    expect([withTgu, xxvi, xxviii, xxvii]).toEqual([6, 71, 40, 130])
+    // „6 haben …" and „241 Gesetzesentwürfe …", the periods written out, so no other digit.
+    const [withTgu, total] = numbers
+    expect(numbers).toEqual([6, 241])
+    expect(71 + 130 + 40, 'the three periods of datenlage-pruefung.md').toBe(total)
     const g = land('bgld').gesetz
-    expect(xxvi! + xxvii! + xxviii!, 'Gesetzesentwürfe').toBe(g.rows)
+    expect(total, 'Gesetzesentwürfe').toBe(g.rows)
     expect([g.open, g.closed, g.fristUnknown].reduce((s, x) => s + x.tgu.withTgu, 0), 'with a Textgegenüberstellung').toBe(withTgu)
   })
 
