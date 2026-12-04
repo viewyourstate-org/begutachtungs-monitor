@@ -24,8 +24,8 @@
  * levels, more countries), steps stay near ten, so the sources go down the
  * page and the steps across, as `WegMatrix` has ways down and stations
  * across. The section „Nach Quelle" dissolved into it: opening a row IS
- * opening a source. The EU is no row (its lawmaking walks other steps; the
- * sentence under the sheet says so).
+ * opening a source. The EU is no row: its lawmaking walks other steps and
+ * has a sheet of its own.
  *
  * TWO THINGS OPEN, ONE AT A TIME, both links that work without JavaScript,
  * render open on the server and can be sent (`replace`, and a change of the

@@ -222,9 +222,6 @@ export function datenlageCellLabel(cell: DatenlageCell): string {
   return clause ? `${SOURCE_DE[cell.source]}, ${clause}` : SOURCE_DE[cell.source]
 }
 
-/** The name of the EU's own table (`datenlageEu.ts`), which the sentence under the drafts' matrix points to. */
-export const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
-
 /**
  * The day the cells were held against the sources: the Länder's states
  * against their own pages and the monitor's lists
@@ -1362,19 +1359,6 @@ export function datenlageRowName(source: DatenlageSource): string {
  */
 export function datenlageCellRest(cell: DatenlageCell): string {
   return cell.text ? `: ${cell.text}` : ''
-}
-
-/** The sentence under the matrix: why the EU is no row, and where its table is. */
-const EU_NOTE_DE = `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU hat andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`
-
-/**
- * The sentence under the matrix, cut around the table's name where it
- * points to it, so the page can link the name without retyping the
- * sentence. It was the meaning of the state `ownObject` until 03.12.2026.
- */
-export function datenlageEuNote(): { before: string; name: string; after: string } {
-  const at = EU_NOTE_DE.lastIndexOf(EU_OBJECT_NAME_DE)
-  return { before: EU_NOTE_DE.slice(0, at), name: EU_OBJECT_NAME_DE, after: EU_NOTE_DE.slice(at + EU_OBJECT_NAME_DE.length) }
 }
 
 /* ------------------------------------------------------------------ */

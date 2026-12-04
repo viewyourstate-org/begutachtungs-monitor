@@ -37,15 +37,12 @@ import { EU_BAR_LABEL_DE } from './levels'
 /** A soft hyphen: where a narrow head may break. */
 const SHY = '\u00AD'
 
-/** The section's anchor, its old one, its heading, its one sentence above the table. */
+/** The section's anchor, its old one, its heading. */
 export const DATENLAGE_EU_DE = {
   id: 'eu-gesetzgebung',
   // The EU's block „Nach Quelle" stood at `#eu` until 03.12.2026.
   formerId: 'eu',
-  // `EU_OBJECT_NAME_DE` in `datenlage.ts`, which the sentence under the drafts' matrix links.
   heading: 'Gesetzgebung der EU',
-  // The old block's first sentence; the Bürgerinitiative left it for „Anliegen".
-  intro: 'Ein Vorhaben der Kommission und ein Rechtsakt der EU sind keine Entwürfe und gehen keinen der Schritte oben.',
   caption: 'Was die Kommission und EUR-Lex zu jedem Schritt der Gesetzgebung der EU veröffentlichen und was der Monitor davon liest',
   row: 'Kommission und EUR-Lex',
 } as const

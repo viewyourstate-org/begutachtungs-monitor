@@ -264,8 +264,7 @@ describe('the cells of „Gesetzgebung der EU" (brief, 03.12.2026)', () => {
     expect(DATENLAGE_EU_SUMMARY).toContain(EU_MEMBER_STATE_NAME_DE)
   })
 
-  it('moves the Bürgerinitiative to the Anliegen: the EU\'s sentence names none', () => {
-    expect(DATENLAGE_EU_DE.intro).not.toMatch(/Bürgerinitiative/)
+  it('moves the Bürgerinitiative to the Anliegen: the EU\'s summary names none', () => {
     expect(DATENLAGE_EU_SUMMARY).not.toMatch(/Bürgerinitiative/)
   })
 })
@@ -275,7 +274,7 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     ...Object.values(DATENLAGE_ANLIEGEN_CELLS).flatMap((cells) => Object.values(cells).map((c) => c.text ?? '')),
     ...Object.values(DATENLAGE_EU_CELLS).map((c) => c.text ?? ''),
     ...[DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_EU_SHEET].flatMap((s) => datenlageSheetRows(s).map((r) => r.summary)),
-    DATENLAGE_ANLIEGEN_DE.intro, DATENLAGE_ANLIEGEN_DE.note, DATENLAGE_EU_DE.intro,
+    DATENLAGE_ANLIEGEN_DE.note,
   ]
 
   it('states no licence or reuse, and promises nothing', () => {

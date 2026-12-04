@@ -59,14 +59,12 @@ import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 /** A soft hyphen: where a narrow head may break. */
 const SHY = '\u00AD'
 
-/** The section's anchor, heading, one sentence above the table, and the paragraph under it. */
+/** The section's anchor, heading, and the paragraph under its table. */
 export const DATENLAGE_ANLIEGEN_DE = {
   id: 'anliegen',
   // The header's label for the section (`AppHeader.vue`, 16.11.2026). „Anliegen an das
   // Parlament" (`ANLIEGEN_SECTION_DE`) is false for a table with EU and Länder rows.
   heading: 'Anliegen',
-  // The old block's first sentence, still true.
-  intro: 'Petitionen, Bürgerinitiativen und Volksbegehren sind keine Entwürfe und gehen keinen der Schritte oben.',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
   // Länder is not surveyed, stood here until 04.12.2026; the bar „Länder" says it since

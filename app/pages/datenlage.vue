@@ -59,7 +59,7 @@
  * States ride on words and shapes, never on colour: blue is for what a
  * reader can do, yellow is the highlighter, and neither means a state.
  */
-import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS, datenlageEuNote } from '#shared/utils/datenlage'
+import { DATENLAGE_CHECKED_ON, DATENLAGE_OVERVIEW_FORMER_IDS } from '#shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
 import { DATENLAGE_ANLIEGEN_CHECKED_ON, DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
@@ -77,9 +77,6 @@ const route = useRoute()
 
 /** What stands open on the page, from `?quelle=` or `?schritt=` (the row wins), in any of the three sheets; an unknown value opens nothing. */
 const open = computed(() => datenlageSheetsOpenFromQuery(route.query, DATENLAGE_SHEETS))
-
-/** Why the EU is no row, its table's name a link. */
-const euNote = datenlageEuNote()
 </script>
 
 <template>
@@ -103,7 +100,9 @@ const euNote = datenlageEuNote()
     </p>
 
     <!-- The overview (03.12.2026): the matrix on a white sheet, and under
-         it why the EU is no row and whose summary the cells are. The
+         it whose summary the cells are. A sentence on why the EU is no row
+         stood between the two until 04.12.2026 (maintainer): the EU's own
+         table follows as the next section and says it by being there. The
          sections it absorbed stood at `#nach-quelle`, `#gemessen`
          and `#vergleich-bedarf`; an old link lands here. -->
     <ProseSection id="uebersicht" heading="Quelle für Quelle, Schritt für Schritt" :former-id="DATENLAGE_OVERVIEW_FORMER_IDS" first>
@@ -114,9 +113,6 @@ const euNote = datenlageEuNote()
           :open-step="open.step"
         />
       </TableFrame>
-      <p class="text-sm text-ink-secondary">
-        {{ euNote.before }}<NuxtLink :to="{ query: route.query, hash: `#${DATENLAGE_EU_DE.id}` }" class="link-muted">{{ euNote.name }}</NuxtLink>{{ euNote.after }}
-      </p>
       <!-- What a source publishes is the monitor's summary (30.11.2026), so
            the line says whose it is, of which day, and where to report an
            error, as `/rechtslage` does under its sections. A Land that is
@@ -127,13 +123,14 @@ const euNote = datenlageEuNote()
     <!-- The two procedures that are no drafts (04.12.2026), each a sheet
          of its own in the matrix's grammar: the EU's lawmaking (a block
          since 16.11.2026, at `#eu` before that) and the Anliegen (a block
-         „Anliegen an das Parlament" since 15.11.2026). One sentence above
-         each; under the Anliegen what its Länder rows are and of which
+         „Anliegen an das Parlament" since 15.11.2026). Each opens with its
+         table, as the overview does: a sentence above each said they are no
+         drafts and walk none of the steps above, which their own steps
+         already show (dropped 04.12.2026, maintainer). Under the Anliegen what its Länder rows are and of which
          day. Under each the overview's credit line, with the day its cells
          were held against the code and the memos (a first reader's test,
          04.12.2026: no way to report an error stood under them). -->
     <ProseSection :id="DATENLAGE_EU_DE.id" :heading="DATENLAGE_EU_DE.heading" :former-id="DATENLAGE_EU_DE.formerId">
-      <p>{{ DATENLAGE_EU_DE.intro }}</p>
       <TableFrame class="mt-4">
         <DatenlageMatrix :sheet="DATENLAGE_EU_SHEET" :open-source="open.source" :open-step="open.step" />
       </TableFrame>
@@ -141,7 +138,6 @@ const euNote = datenlageEuNote()
     </ProseSection>
 
     <ProseSection :id="DATENLAGE_ANLIEGEN_DE.id" :heading="DATENLAGE_ANLIEGEN_DE.heading">
-      <p>{{ DATENLAGE_ANLIEGEN_DE.intro }}</p>
       <TableFrame class="mt-4">
         <DatenlageMatrix :sheet="DATENLAGE_ANLIEGEN_SHEET" :open-source="open.source" :open-step="open.step" />
       </TableFrame>

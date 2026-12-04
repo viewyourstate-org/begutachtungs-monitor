@@ -25,7 +25,6 @@ import {
   datenlageCellDerived, datenlageCellMark,
   datenlageCellMonitor,
   datenlageCellRest,
-  datenlageEuNote,
   datenlageFigureSourceName,
   datenlageFiguresAt,
   datenlageOpenFromQuery,
@@ -399,13 +398,6 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(datenlageOpenFromQuery({ schritt: 'weg' })).toEqual({ source: null, step: 'weg' })
     expect(datenlageOpenFromQuery({ ansicht: 'schritt' })).toEqual({ source: null, step: null })
     expect(datenlageOpenFromQuery({})).toEqual({ source: null, step: null })
-  })
-
-  it('links the EU block by its name without retyping the sentence', () => {
-    const note = datenlageEuNote()
-    expect(`${note.before}${note.name}${note.after}`).toBe('Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU hat andere; was der Monitor davon liest und was nicht, steht unter „Gesetzgebung der EU“.')
-    expect(note.name).toBe(DATENLAGE_EU_DE.heading)
-    expect(note.after).toBe('“.')
   })
 })
 
