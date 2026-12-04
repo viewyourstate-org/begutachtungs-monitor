@@ -13,10 +13,12 @@ import {
   rvStationView,
   namedInRvNoComparisonDe,
   relatedGpSuffixDe,
+  antragCheckDe,
 } from '../app/utils/outcomes'
 import { RV_LATENCY_CONTEXT_DAYS } from '../shared/utils/rvLatency'
 import type { DraftDetail } from '../shared/types'
-import { todayIso } from '../shared/utils/format'
+import { formatDateDe, todayIso } from '../shared/utils/format'
+import { antragPathsMeasuredOn } from '../shared/utils/antragPath'
 import { GP_STARTS, gpEndedOn, romanToInt } from '../shared/utils/gp'
 
 describe('RV base rates (scripts/corpus/rvLatency.ts, 2026-09-08)', () => {
@@ -196,6 +198,7 @@ describe('rvStationView', () => {
       noRvBaseRate: null,
       facts: [],
       context: null,
+      antragCheck: null,
       takenUp: null,
       vorlageTiming: null,
     })
@@ -240,6 +243,26 @@ describe('rvStationView', () => {
     expect(v.noRvVerdict).toBe(chainUnlinkedHeadlineDe('XVI'))
     expect(v.context).toBe(chainUnlinkedBodyDe())
     expect(v.noRvBaseRate).toBeNull()
+  })
+
+  /* 04.12.2026: 123/ME XXVIII read „bisher keine" for seven weeks after its
+   * Antrag had become law, because the table is measured by hand. */
+  it('says how far the Antrag search reaches beside „Bisher keine", and nowhere the state claims less or more', () => {
+    expect(rvStationView(draft()).antragCheck).toBe(antragCheckDe('XXVIII'))
+    expect(rvStationView(draft({ deadline: daysAgo(400) })).antragCheck).toBe(antragCheckDe('XXVIII'))
+    expect(rvStationView(draft({ active: true, deadline: daysAgo(-10) })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ enactment: enactment() })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ antragPath: antragPath(0.9) })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ gp: 'XXVII', gpEnded: true, gpEndedOn: '2024-10-23' })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ chainCoverage: 'unknown' })).antragCheck).toBeNull()
+  })
+
+  it('dates the Antrag search by the table and names the committee route it does not search', () => {
+    expect(antragCheckDe('XXVIII')).toBe(
+      `Nicht im Monitor: Ausschussanträge und Initiativanträge, die erst nach dem ${formatDateDe(antragPathsMeasuredOn('XXVIII')!)} Gesetz wurden. ` +
+      'Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.',
+    )
+    expect(antragCheckDe('XX')).toBe('Nicht im Monitor: Ob der Gesetzestext als Initiativantrag oder Ausschussantrag ins Parlament kam.')
   })
 
   it('names the Initiativantrag instead of any waiting sentence, and the successor draft', () => {

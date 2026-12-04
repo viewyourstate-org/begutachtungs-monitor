@@ -56,6 +56,16 @@ export function antragPathsCover(gp: string): boolean {
 }
 
 /**
+ * The day a period's table was measured, or null outside it. The table
+ * holds only Anträge that were law by then: a draft whose text came as an
+ * Antrag later still reads „bisher keine Regierungsvorlage" until the next
+ * run, so the page says how far the check reaches (`antragCheckDe`).
+ */
+export function antragPathsMeasuredOn(gp: string): string | null {
+  return ANTRAG_PATHS_MEASURED[gp] ?? null
+}
+
+/**
  * The Antrag a Ministerialentwurf's list row names as the route its text took
  * („als Initiativantrag 1065/A", `viewOfDraft`), or null — the one condition
  * the row's words and the list's option „Gesetzesentwürfe, als Initiativantrag

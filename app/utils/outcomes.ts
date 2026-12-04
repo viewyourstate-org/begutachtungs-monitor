@@ -17,7 +17,7 @@ import { gapDe } from '#shared/utils/gaps'
 import type { DraftDetail, NamedInRv } from '#shared/types'
 import { noRvVerdictDe } from './deadlines'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
-import { carriesDraft } from '#shared/utils/antragPath'
+import { antragPathsMeasuredOn, carriesDraft } from '#shared/utils/antragPath'
 // Explicit: `draftStations.ts` is a pure module and stays out of the
 // auto-imports, so that server map and vitest run the same functions.
 import { mayClaimOutcome } from '#shared/utils/draftStations'
@@ -189,6 +189,18 @@ export function gpEndedHeadlineDe(gp: string, endedOn: string | null): string {
 }
 
 /**
+ * The reach of the Antrag search, as a gap sentence (04.12.2026). The table
+ * holds Anträge that were law on the day it was measured
+ * (`antragPathsMeasuredOn`); committee motions are not matched at all.
+ */
+export function antragCheckDe(gp: string): string {
+  const measured = antragPathsMeasuredOn(gp)
+  return measured
+    ? gapDe('outOfScope', `Ausschussanträge und Initiativanträge, die erst nach dem ${formatDateDe(measured)} Gesetz wurden. Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.`)
+    : gapDe('outOfScope', 'Ob der Gesetzestext als Initiativantrag oder Ausschussantrag ins Parlament kam.')
+}
+
+/**
  * Body under that headline: how rare the carry-over into the next GP is,
  * measured on this GP where a row exists. "Ohne Regierungsvorlage bei
  * GP-Ende" = drafts without any RV plus those whose RV came in a later GP.
@@ -275,6 +287,8 @@ export interface RvStationView {
   facts: RvFact[]
   /** What explains the verdict, under the frame — for „genannt" why no § comparison follows. */
   context: string | null
+  /** How far the search for an Antrag route reaches, beside „Bisher keine Regierungsvorlage" (`antragCheckDe`). */
+  antragCheck: string | null
   /** „Sagt die Regierungsvorlage, was sie übernommen hat?": what the Vorlage's Erläuterungen say about the Begutachtung (`TakenUp`); the row `uebernommen`. */
   takenUp: TakenUpView | null
   /** „Kam die Regierungsvorlage vor dem Ende der Frist?": the row `vorlage-frist`, where the Vorlage and both dates are known. */
@@ -329,6 +343,7 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
       noRvBaseRate: null,
       facts: [],
       context: null,
+      antragCheck: null,
       takenUp: null,
       vorlageTiming: null,
     }
@@ -398,6 +413,19 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
           : 'Ob und wie es weitergeht, ist offen.'
       : null
 
+  /* „Bisher keine Regierungsvorlage" is Parliament's record, and still not
+   * the whole story (04.12.2026): a ministry can bring the text in as an
+   * Initiativantrag or have the committee move it, and neither route is
+   * linked in the data. The Initiativantrag is matched by wording, but only
+   * by a hand-run table, and 123/ME XXVIII read „bisher keine" for seven
+   * weeks after its Antrag (1162/A) had become law. The committee's own
+   * motion (129/ME → 684 d.B.) is not matched at all. So the waiting state
+   * says how far that search reaches. Not once the period is over or its
+   * links are missing: those states already claim less. */
+  const antragCheck = !d.enactment && !d.active && !viaAntrag && !named && !chainUnlinked && !lapsed
+    ? antragCheckDe(d.gp)
+    : null
+
   /* The base rate under the waiting rows, while the GP still runs: how
    * many drafts of the last closed GP got their Regierungsvorlage and how
    * fast. Numbers, so the reader can weigh the silence without the page
@@ -463,6 +491,7 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     noRvBaseRate,
     facts,
     context,
+    antragCheck,
     takenUp,
     vorlageTiming,
   }

@@ -104,6 +104,15 @@ areas: `docs/decisions.md`.
 - **A Länder § comparison runs only against a promulgation the Land itself
   names,** never against our own title search, even with one candidate: it
   fails when the right promulgation lies outside the window (§12.44).
+- **„Bisher keine Regierungsvorlage" says how far the Antrag search
+  reaches** (04.12.2026, `antragCheckDe`). The Initiativantrag route is a
+  hand-run table (`shared/utils/antragPathTable.ts`) that holds only Anträge
+  that were law on its measuring day, and a committee's own motion
+  (§ 27 GOG-NR) is not matched at all. Without the sentence a draft whose
+  text became law that way reads as shelved: 123/ME XXVIII for seven weeks
+  after 1162/A was promulgated, 129/ME via 684 d.B. still. Refresh the
+  table when a promulgated Antrag may carry a draft, as the header of
+  `scripts/corpus/meAntragTable.ts` says.
 - **„In 298 d.B. genannt": a draft Parliament links to no Vorlage, whose
   title the Erläuterungen of another draft's Vorlage name** (14.11.2026,
   `server/utils/parliament/namedInRv.ts`). Parliament's links are not the

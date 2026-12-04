@@ -217,8 +217,9 @@ const sources = computed(() =>
         <!-- What explains the frame's verdict: what is open, how an
              Initiativantrag was matched, or for „genannt" why no
              comparison follows. -->
-        <div v-if="!draft.enactment && !draft.active && (view.context || draft.antragPath)" class="mt-4 space-y-2">
+        <div v-if="!draft.enactment && !draft.active && (view.context || view.antragCheck || draft.antragPath)" class="mt-4 space-y-2">
           <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
+          <GapNote v-if="view.antragCheck" :text="view.antragCheck" class="text-sm text-ink-secondary" />
           <AntragPathNote
             v-if="draft.antragPath"
             :path="draft.antragPath"
