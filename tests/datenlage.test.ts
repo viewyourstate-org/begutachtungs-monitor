@@ -308,6 +308,16 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(`${DATENLAGE_STATE_META[noe.cells.archive.state].label}${datenlageCellRest(noe.cells.archive)}`).toBe('nicht veröffentlicht: Entwurf verschwindet mit Fristende')
   })
 
+  it('names the form of a Textgegenüberstellung the monitor does not read, and where Niederösterreich\'s Stellungnahmen stand (04.12.2026)', () => {
+    const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
+    // Steiermark and Vorarlberg: Word's tracked changes in one column. „Die Form, in der
+    // das Land sie veröffentlicht" named no form.
+    for (const land of ['stmk', 'vbg']) expect(of(land).tgu, land).toEqual({ state: 'notRead', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
+    // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
+    expect(of('noe').statements).toEqual({ state: 'notRead', text: 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht' })
+    expect(of('noe').statements.text).not.toMatch(/Gegenstand/)
+  })
+
   it('groups an opened step over every source', () => {
     for (const step of DATENLAGE_STEP_KEYS) {
       const keys = datenlageByState(step, DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).flatMap((g) => g.entries.map((e) => e.source.key))

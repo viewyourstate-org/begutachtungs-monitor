@@ -187,7 +187,7 @@ describe('the legend and the fold of each sheet', () => {
     for (const sheet of DATENLAGE_SHEETS) {
       for (const g of sheet.groups) if (!lands.includes(g)) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
     }
-    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.')
+    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg und Wien ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
   it('stands Wien under the bar of the Gemeinderat and under no other, named „Wien" on its row; no row has a bracket (04.12.2026)', () => {
@@ -276,16 +276,31 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     for (const land of LAND_CODES) expect(cell(land, 'folge'), land).toEqual({ state: 'notSurveyed' })
   })
 
-  it('leaves Salzburg\'s list „nicht erhoben": since 1 July 2025 the Land publishes submissions on a page nobody has read (§ 83a, 04.12.2026)', () => {
-    expect(cell('sbg', 'liste')).toEqual({ state: 'notSurveyed', text: 'kein Typ für Petitionen im Register des Landtags; seit 1. Juli 2025 sind Eingaben an den Landtag auf der Internetseite des Landes zu veröffentlichen, diese Seite ist nicht gelesen' })
-    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; wo das Land Eingaben seit 1. Juli 2025 veröffentlicht, ist nicht gelesen.')
-    for (const [step, c] of Object.entries(DATENLAGE_ANLIEGEN_CELLS.sbg!)) if (step !== 'liste') expect(c, step).toEqual({ state: 'notSurveyed' })
+  it('says of Salzburg what the Land\'s „Liste aller Petitionen" carries, and leaves „nicht erhoben" what only a petition\'s page could say (04.12.2026)', () => {
+    // The list was read once, from a saved copy: date, title, electronic supports, status.
+    expect(DATENLAGE_ANLIEGEN_CELLS.sbg).toEqual({
+      liste: { state: 'notRead', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
+      wer: { state: 'notSurveyed', text: 'die Liste nennt es nicht; die Seite einer Petition ist nicht gelesen' },
+      unterstuetzung: { state: 'notRead', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
+      verlauf: { state: 'notSurveyed', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
+      stellungnahmen: { state: 'notSurveyed' },
+      erledigung: { state: 'notSurveyed', text: 'die Liste nennt den Status „Offen“ oder „Erledigt“; wie die Behandlung endet, ist nicht gelesen' },
+      folge: { state: 'notSurveyed' },
+    })
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“.')
+    // No cell and no summary carries a date of the duty to publish: „seit 1. Juli 2025" was
+    // the day of the paragraph's current wording, not of the duty (in force since 04.04.2015).
+    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) {
+      expect(`${row.summary} ${Object.values(row.cells).map((c) => c.text ?? '').join(' ')}`, row.key).not.toMatch(/1\. Juli 2025/)
+    }
+    // The sentence under the table names the day these two rows were added to.
+    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg und Wien ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
-  it('counts the states of the table: Salzburg\'s list moved from „nicht veröffentlicht" to „nicht erhoben" (04.12.2026)', () => {
+  it('counts the states of the table: Salzburg\'s list and its count of supports are „liest der Monitor noch nicht" (04.12.2026)', () => {
     const n: Partial<Record<DatenlageState, number>> = {}
     for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) for (const c of Object.values(row.cells)) n[c.state] = (n[c.state] ?? 0) + 1
-    expect(n).toEqual({ published: 15, partial: 4, notPublished: 5, partlyRead: 7, notRead: 6, outOfScope: 16, notSurveyed: 52 })
+    expect(n).toEqual({ published: 15, partial: 4, notPublished: 5, partlyRead: 7, notRead: 8, outOfScope: 16, notSurveyed: 50 })
   })
 
   it('says for Wien first what the city\'s platform shows, then the one reason; for the EP petition that its portal turns programs away', () => {
@@ -358,7 +373,7 @@ describe('the two tables folded into the first (04.12.2026)', () => {
   it('says in the opened steps „Archiv" and „Frist" whether the monitor keeps what disappears, and in no other', () => {
     const kept = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.keptByMonitor).map((s) => [s.key, s.keptByMonitor]))
     expect(kept).toEqual({
-      archive: 'Was in Niederösterreich, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Für Tirol ist das nicht erhoben.',
+      archive: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
       frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, bewahrt der Monitor nicht auf.',
     })
     expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)

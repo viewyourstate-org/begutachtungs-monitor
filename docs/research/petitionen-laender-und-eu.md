@@ -43,7 +43,8 @@ wiedergegeben.
 | Tirol | Petitionsübersicht auf `lte.tirol.gv.at`, mit elektronischer Zustimmung | nicht gelesen | `robots.txt` sperrt alles | erst den Landtag fragen |
 | Steiermark | Petitionsplattform hinter einer Sicherheitsprüfung (CAPTCHA) | nicht gelesen | — | nicht lesbar; den Landtag fragen |
 | Wien | Petitionsplattform, gut lesbar | laufend, mit Unterstützungszahl | — | nicht verfolgen: Gemeindeverwaltung, keine Gesetzgebung |
-| Salzburg, Niederösterreich, Kärnten | kein Typ „Petition" im Register (NÖ: „Eingabe an den Landtag"; Kärnten nur in Sitzungs-PDFs) | — | — | Lücke benennen |
+| Salzburg | Petitionsportal des Landes, „Liste aller Petitionen" (HTML ohne Schnittstelle); im Register des Landtags kein Typ „Petition" | 25 seit November 2017, 1–5 im Jahr | „urheberrechtlich geschützt" (rechtliche Hinweise des Landes); `robots.txt` des Portals am 04.12.2026 nicht erreichbar (HTTP 503) | nicht bauen, bevor Weiterverwendung und Zugang geklärt sind (Abschnitt 3) |
+| Niederösterreich, Kärnten | kein Typ „Petition" im Register (NÖ: „Eingabe an den Landtag"; Kärnten nur in Sitzungs-PDFs) | — | — | Lücke benennen |
 
 ## 1. Petition an das Europäische Parlament
 
@@ -268,9 +269,11 @@ geprüft. Kärnten: kein Register, Petitionen nur in den PDFs je Sitzung
 (`landtagsregister.md`).
 
 Nachtrag 04.12.2026: In Salzburg sind Eingaben an den Landtag seit
-1. Juli 2025 auf der Internetseite des Landes zu veröffentlichen (§ 83a
-Landtags-Geschäftsordnungsgesetz, Abschnitt 3). Diese Seite ist nicht
-gelesen; „kein Typ im Register" heißt daher nicht „nicht veröffentlicht".
+4. April 2015 auf der Internetseite des Landes zu veröffentlichen (§ 83a
+Landtags-Geschäftsordnungsgesetz). Das Land führt sie in einem eigenen
+Petitionsportal, nicht im Register des Landtags; „kein Typ im Register"
+hieß daher nie „nicht veröffentlicht". Was die Liste des Portals trägt,
+steht in Abschnitt 3.
 
 ## 3. Was eine Petition betreffen darf, und an wen sie geht
 
@@ -325,19 +328,66 @@ des Landes betreffen. Was Wien unterscheidet, ist also nicht die Verwaltung,
 sondern die Ebene: Die einzige geregelte Petition geht an den Gemeinderat
 und betrifft die Gemeinde.
 
-### Salzburg veröffentlicht Eingaben seit 1. Juli 2025
+### Salzburg veröffentlicht Eingaben auf seiner Internetseite
 
-§ 83a des Landtags-Geschäftsordnungsgesetzes (in Kraft seit 01.07.2025):
-„Der Präsident hat unter Berücksichtigung des Datenschutzes an den Landtag
-gerichtete Eingaben auf der Internetseite des Landes Salzburg in geeigneter
-Weise zu veröffentlichen." Ab dann können sie im Internet unterstützt werden
-(„elektronische Unterstützungserklärung"), „längstens bis zum Ende der
-Behandlung der Petition im Ausschuss für Petitionen".
+**Das Recht.** § 83a des Landtags-Geschäftsordnungsgesetzes gilt seit
+04.04.2015: „An den Landtag gerichtete Eingaben sind auf der Internetseite
+des Landes Salzburgs in geeigneter Weise zu veröffentlichen. Ab diesem
+Zeitpunkt können sie durch eine entsprechende Erklärung im Internet
+unterstützt werden (elektronische Unterstützungserklärung)", und zwar
+„längstens bis zum Ende der Behandlung der Petition im Ausschuss für
+Petitionen". Die Fassung seit 01.07.2025 nennt den Präsidenten als
+Verpflichteten und den Datenschutz: Daten im Sinn von Art 9 DSGVO
+„(ausgenommen solche betreffend politische Meinungen und weltanschauliche
+Überzeugungen) werden nicht veröffentlicht".
 
-Die Durchsicht vom 15.11.2026 las nur das Register des Landtags und fand
-dort keinen Typ „Petition". Ob und wo das Land die Eingaben veröffentlicht,
-ist **nicht gelesen**. Der Befund „kein Typ im Register" belegt daher nicht,
-dass Salzburg Petitionen nicht veröffentlicht.
+**Die Quelle.** Das Land führt ein Petitionsportal,
+`https://service.salzburg.gv.at/petition/public/suche`, mit der Seite
+„Liste aller Petitionen". Am 04.12.2026 einmal abgerufen, über den
+Abrufweg des Monitors, und als Kopie gelesen:
+
+- eine HTML-Tabelle ohne Schnittstelle, mit vier Spalten: Datum, Petition
+  (der Titel), elektronische Unterstützungen, Status;
+- 25 Petitionen, die älteste vom 07.11.2017, die jüngste vom 12.11.2026.
+  Je Jahr: 2017 drei, 2018 keine, 2019 zwei, 2020 eine, 2021 drei, 2022
+  eine, 2023 eine, 2024 vier, 2025 fünf, 2026 fünf;
+- Status: 24-mal „Erledigt", einmal „Offen". Wie eine Behandlung endete,
+  nennt die Liste nicht;
+- elektronische Unterstützungen: 5.612 in Summe, höchstens 1.987 für eine
+  Petition;
+- jede Zeile verlinkt eine Seite der Petition (`detail?petitionID=…`).
+  **Nicht geöffnet:** Sie kann nennen, wer eine Petition eingebracht oder
+  unterstützt hat, also Privatpersonen.
+
+Die Liste beginnt 2017, die Pflicht 2015: ob es davor keine Eingaben gab
+oder ob das Portal sie nicht führt, ist **nicht belegt**. Ebenso wenig, ob
+die Liste jede Eingabe an den Landtag enthält.
+
+**Zugang für Programme.** Die `robots.txt` des Portals antwortete am
+04.12.2026 mit HTTP 503 und wurde kein zweites Mal abgefragt; ob das Land
+Programme ausschließt, ist daher **nicht belegt**.
+
+**Weiterverwendung.** Das Portal nennt keine eigenen Bedingungen (gelesen
+ist nur die Liste). Für die Website des Landes gilt nach dessen
+rechtlichen Hinweisen: „Die auf der Website des Landes Salzburg
+veröffentlichten Beiträge sind urheberrechtlich geschützt"
+(`landtagsregister.md`, Abschnitt Salzburg). Eine Erlaubnis zur
+Weiterverwendung gibt es damit nicht.
+
+**Optionen.**
+
+1. *Verlinken und benennen* (so steht es seit 04.12.2026 in der Tabelle
+   „Anliegen" auf `/datenlage`): keine Kosten, kein Abruf. Der Monitor
+   sagt, dass das Land die Liste führt und er sie nicht liest.
+2. *Das Land fragen, dann bauen:* eine Anfrage zu Weiterverwendung und
+   automatischem Abruf; danach ein Leser für eine Tabelle mit 25 Zeilen und
+   wenigen neuen im Jahr. Die Seite einer Petition bliebe ungelesen, bis
+   geklärt ist, was sie über Personen zeigt.
+3. *Jetzt bauen:* scheidet aus. Ohne geklärte Weiterverwendung geht keine
+   Quelle in den Monitor.
+
+**Empfehlung:** 1 jetzt, 2 erst nach Oberösterreich, das mehr Fälle hat
+und die Weiterverwendung ausdrücklich erlaubt.
 
 ### Petitionen an die Gemeinde
 
@@ -359,7 +409,8 @@ gesucht.
 ### Nicht geprüft
 
 - Die Praxis des Wiener Landtags mit Eingaben nach Art. 11 StGG.
-- Wo Salzburg Eingaben nach § 83a veröffentlicht.
+- Die Seite einer Salzburger Petition (nicht geöffnet, siehe oben); die
+  `robots.txt` des Petitionsportals; ob dessen Liste vollständig ist.
 - Das Gemeinderecht von Oberösterreich, Salzburg und Niederösterreich unter
   anderen Wörtern als „Petition"; die Stadtrechte im Einzelnen.
 - Ob das Gemeinderecht eine Liste der Petitionen oder eine veröffentlichte
@@ -378,7 +429,8 @@ Burgenländische Gemeindeordnung 2003 § 55 (LBG40004159); K-LTGO § 26
 (LKT12004078); K-AGO § 61a (LKT40017162); NÖ LGO 2001 § 41 (LNO40000578);
 Oö. L-VG Art. 64 (LOO40002419); Oö. Bürgerinnen- und Bürgerrechtegesetz § 8
 (LOO40016974); Salzburger L-VG 1999 Art. 55 (LSB12014106);
-Landtags-Geschäftsordnungsgesetz §§ 83 und 83a (LSB40003830, LSB40029282);
+Landtags-Geschäftsordnungsgesetz §§ 83 und 83a (LSB40003830, LSB40029282;
+§ 83a in der Fassung von 04.04.2015 bis 30.06.2025: LSB40017075);
 Steiermärkisches L-VG 2010 Art. 76 (LST40003828); Steiermärkisches
 Volksrechtegesetz §§ 110 bis 112 und 181 (LST40035192, LST40009079,
 LST40009080, LST40035194); Statut der Landeshauptstadt Graz § 45
@@ -412,8 +464,9 @@ Art. 10 (LVB40000005); Vorarlberger Gemeindegesetz § 25 (LVB40000660).
 6. Ob es in Wien einen Petitionsweg zum Landtag gibt. Beantwortet am
    04.12.2026: das Wiener Landesrecht regelt keinen (Abschnitt 3).
 7. Wo Salzburg Eingaben an den Landtag veröffentlicht (§ 83a
-   Landtags-Geschäftsordnungsgesetz), und ob die Seite für Programme lesbar
-   ist.
+   Landtags-Geschäftsordnungsgesetz). Beantwortet am 04.12.2026: im
+   Petitionsportal des Landes (Abschnitt 3). Offen bleibt, ob das Land
+   Programme zulässt und die Weiterverwendung erlaubt.
 
 ## Quellen
 
@@ -430,6 +483,9 @@ Art. 10 (LVB40000005); Vorarlberger Gemeindegesetz § 25 (LVB40000660).
   Einzelseite).
 - Burgenland: `ltmobil.bgld-landtag.at/vorlagen.nsf/PetZahl_GPXXII.xsp`,
   `…_GPXXIII.xsp`.
+- Salzburg: Petitionsportal des Landes,
+  `service.salzburg.gv.at/petition/public/suche` („Liste aller Petitionen",
+  einmal abgerufen am 04.12.2026).
 - Tirol: `www.tirol.gv.at/landtag/petitionen/`.
 - Steiermark: `www.landtag.steiermark.at/cms/beitrag/12557087/122783133/`,
   `egov.stmk.gv.at/at.gv.stmk.petition-p/…`.

@@ -290,8 +290,12 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     // §1 (Wien) and §6c (Tirol).
     needed: 'Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.',
     // „Was wieder verschwindet" until 04.12.2026: „nein" for Niederösterreich, Vorarlberg and
-    // Wien, „nicht erhoben" for Tirol.
-    keptByMonitor: 'Was in Niederösterreich, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Für Tirol ist das nicht erhoben.',
+    // Wien, „nicht erhoben" for Tirol. Tirol read from its reader the same day
+    // (`server/utils/laender/sources.ts`, Tirol's `detail`): the monitor stores nothing; a
+    // Gesetzesentwurf gone from the Land's list is still read from the Landtag's record
+    // under its number (a Gegenstand with a document „Entwurf"), without its Frist, and
+    // the monitor's lists, built from the Land's list, no longer hold it.
+    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
   },
   {
     key: 'tgu',
@@ -412,6 +416,13 @@ const R = {
   gone: 'Entwurf verschwindet mit Fristende',
   byTitle: 'Suche über den Titel',
   formNotRead: 'die Form, in der das Land sie veröffentlicht',
+  // Steiermark and Vorarlberg print Word's tracked changes: one text in one column, what
+  // the draft adds in one colour and what it deletes in another (a survey of eight of
+  // their documents, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`). „Die
+  // Form, in der das Land sie veröffentlicht" until 04.12.2026, which named no form;
+  // Niederösterreich keeps that text: on 04.12.2026 none of its running drafts carried a
+  // Textgegenüberstellung to look at.
+  oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
   wayOpen: 'der Monitor zeigt ihn nicht; ob das Land ihn nennt, ist offen',
   textsOpen: 'ohne den Weg keine späteren Fassungen',
   proseOnly: 'meist im Fließtext; welcher Akt, liest der Monitor dort nicht',
@@ -474,7 +485,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     texts: ['notPublished', R.gone],
     // datenlage-pruefung.md (14.11.2026): published at the Landtag, so by the legend the
     // monitor's gap — it cannot tie them to the draft.
-    statements: ['notRead', 'beim Landtag, ohne Verknüpfung zum Entwurf'],
+    // Where they are, then the one obstacle, in the words of the cell „Weg" (04.12.2026).
+    // „Beim Landtag, ohne Verknüpfung zum Entwurf" until then, which a first reader could
+    // not place; the draft page's own wording („beim Gegenstand, zu dem der Entwurf dort
+    // wird", `NOE_STATEMENTS_GAP`) did not carry in a cell either. The Land's page says it
+    // of Gesetzesentwürfe, which go on to the Landtag (datenlage-pruefung.md, 14.11.2026);
+    // where Stellungnahmen to a Verordnungsentwurf stand is not checked.
+    statements: ['notRead', 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht'],
   },
   ooe: {
     verordnungen: ['partial', `${R.noStart}; nach der Frist nichts mehr`],
@@ -506,7 +523,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['published'],
     way: ['notSurveyed', R.wayOpen],
     kundmachung: ['inferred', R.byTitle],
-    tgu: ['notRead', R.formNotRead],
+    tgu: ['notRead', R.oneTextColoured],
     texts: ['notSurveyed', R.textsOpen],
     statements: ['published'],
   },
@@ -540,7 +557,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', R.noStart],
     way: ['notRead', `Vorlage und Beschluss stehen ${R.vbgProject}`],
     kundmachung: ['notRead', `das Gesetzblatt steht ${R.vbgProject}`],
-    tgu: ['notRead', R.formNotRead],
+    tgu: ['notRead', R.oneTextColoured],
     texts: ['notRead', `Vorlage und Beschluss stehen ${R.vbgProject}`],
     statements: ['notRead', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
   },

@@ -66,7 +66,9 @@ export const DATENLAGE_ANLIEGEN_DE = {
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
   // Länder is not surveyed, stood here until 04.12.2026; the two bars „Länder" say it since
   // (`DATENLAGE_ANLIEGEN_LAND_BARS`).
-  note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
+  // Salzburg's and Wien's rows were held against the law, and Salzburg's against the Land's
+  // list, on 04.12.2026 (PLE section 3).
+  note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg und Wien ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.',
 } as const
 
 /**
@@ -309,17 +311,24 @@ const LAENDER: Readonly<Record<LandCode, Cells>> = {
     folge: ns,
   },
   sbg: {
-    // LTR:359-375 (the full type list); PLE „Salzburg, …". `notSurveyed`, no longer
-    // `notPublished`, since 04.12.2026: § 83a Landtags-Geschäftsordnungsgesetz (RIS
-    // LSB40029282, read 04.12.2026) has the Land publish submissions to the Landtag on its
-    // website since 1 July 2025, a page nobody has read (PLE section 3, „Salzburg
-    // veröffentlicht Eingaben seit 1. Juli 2025"); the register's missing type proves no gap.
-    liste: { state: 'notSurveyed', text: 'kein Typ für Petitionen im Register des Landtags; seit 1. Juli 2025 sind Eingaben an den Landtag auf der Internetseite des Landes zu veröffentlichen, diese Seite ist nicht gelesen' },
-    wer: ns,
-    unterstuetzung: ns,
-    verlauf: ns,
+    // PLE section 3, „Salzburg veröffentlicht Eingaben": § 83a
+    // Landtags-Geschäftsordnungsgesetz (RIS LSB40029282, in force since 04.04.2015) has the
+    // Land publish submissions to the Landtag on its website, and its petition portal
+    // heads a page „Liste aller Petitionen" (read once on 04.12.2026, from a saved copy: 25
+    // petitions since November 2017, each with date, title, the number of electronic
+    // supports and a status). The Landtag's register has no type for them (LTR:359-375),
+    // which the row's summary says. `notPublished` until 04.12.2026, on the register alone.
+    liste: { state: 'notRead', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
+    // The list's columns name no one; the page of a petition was not opened (it may name
+    // private persons).
+    wer: { state: 'notSurveyed', text: 'die Liste nennt es nicht; die Seite einer Petition ist nicht gelesen' },
+    // The list's column „elektronische Unterstützungen".
+    unterstuetzung: { state: 'notRead', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
+    verlauf: { state: 'notSurveyed', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
     stellungnahmen: ns,
-    erledigung: ns,
+    // The list's column „Status": „Offen" once, „Erledigt" 24 times. That a treatment
+    // ended is published; how, the list does not say.
+    erledigung: { state: 'notSurveyed', text: 'die Liste nennt den Status „Offen“ oder „Erledigt“; wie die Behandlung endet, ist nicht gelesen' },
     folge: ns,
   },
   stmk: {
@@ -393,7 +402,7 @@ const SUMMARY: Readonly<Record<string, string>> = {
   ktn: 'Der Monitor folgt Petitionen an den Landtag nicht. Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt.',
   noe: 'Der Monitor folgt Petitionen an den Landtag nicht. Ob das Register des Landtags sie führt, ist nicht geprüft.',
   ooe: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie und ihre Beantwortungen je als eigenen Typ.',
-  sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; wo das Land Eingaben seit 1. Juli 2025 veröffentlicht, ist nicht gelesen.',
+  sbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“.',
   stmk: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Petitionsplattform verlangt eine Sicherheitsprüfung gegen automatisierte Zugriffe.',
   t: 'Der Monitor folgt Petitionen an den Landtag nicht. Die Landtagsevidenz schließt Programme in ihrer robots.txt aus.',
   vbg: 'Der Monitor folgt Petitionen an den Landtag nicht. Das Landtagsinformationssystem führt sie mit dem Tag des Einlangens.',
