@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { normalisedPath } from '../server/utils/http/rateLimit'
 import { istBot } from '../server/utils/zaehlung/bots'
-import { herkunftHost } from '../server/utils/zaehlung/herkunft'
+import { herkunftHost, siteHosts } from '../server/utils/zaehlung/herkunft'
 import { klassifiziere } from '../server/utils/zaehlung/klassen'
 import { createZaehlung, ladeAlleTage, ladeTag, zaehlVerzeichnis } from '../server/utils/zaehlung/speicher'
 import {
@@ -163,30 +163,48 @@ describe('istBot', () => {
 })
 
 describe('herkunftHost', () => {
+  const SITE = siteHosts('https://begutachtungs-monitor.at')
+
   it('keeps the host and nothing else', () => {
-    expect(herkunftHost('https://www.parlament.gv.at/x?y=1#z')).toBe('www.parlament.gv.at')
-    expect(herkunftHost('https://WWW.Google.AT:8443/search?q=geheim')).toBe('www.google.at')
-    expect(herkunftHost('http://example.org./pfad')).toBe('example.org')
-    expect(herkunftHost('https://xn--mnchen-3ya.de/')).toBe('xn--mnchen-3ya.de')
+    expect(herkunftHost('https://www.parlament.gv.at/x?y=1#z', SITE)).toBe('www.parlament.gv.at')
+    expect(herkunftHost('https://WWW.Google.AT:8443/search?q=geheim', SITE)).toBe('www.google.at')
+    expect(herkunftHost('http://example.org./pfad', SITE)).toBe('example.org')
+    expect(herkunftHost('https://xn--mnchen-3ya.de/', SITE)).toBe('xn--mnchen-3ya.de')
   })
 
   it('drops this site, local hosts, IP literals and other schemes', () => {
-    expect(herkunftHost('https://begutachtungs-monitor.at/entwuerfe')).toBeNull()
-    expect(herkunftHost('https://www.begutachtungs-monitor.at/')).toBeNull()
-    expect(herkunftHost('http://localhost:3000/')).toBeNull()
-    expect(herkunftHost('http://127.0.0.1:3000/')).toBeNull()
-    expect(herkunftHost('http://192.168.1.20/')).toBeNull()
-    expect(herkunftHost('http://[2001:db8::1]/')).toBeNull()
-    expect(herkunftHost('android-app://com.google.android.gm/')).toBeNull()
-    expect(herkunftHost('file:///home/x.html')).toBeNull()
+    expect(herkunftHost('https://begutachtungs-monitor.at/entwuerfe', SITE)).toBeNull()
+    expect(herkunftHost('https://www.begutachtungs-monitor.at/', SITE)).toBeNull()
+    expect(herkunftHost('http://localhost:3000/', SITE)).toBeNull()
+    expect(herkunftHost('http://127.0.0.1:3000/', SITE)).toBeNull()
+    expect(herkunftHost('http://192.168.1.20/', SITE)).toBeNull()
+    expect(herkunftHost('http://[2001:db8::1]/', SITE)).toBeNull()
+    expect(herkunftHost('android-app://com.google.android.gm/', SITE)).toBeNull()
+    expect(herkunftHost('file:///home/x.html', SITE)).toBeNull()
+  })
+
+  it('knows the site by its configured address, so a move needs no change', () => {
+    expect(herkunftHost('https://viewyourstate.org/at/entwuerfe', siteHosts('https://viewyourstate.org/at'))).toBeNull()
+    expect(herkunftHost('https://www.viewyourstate.org/', siteHosts('https://viewyourstate.org/at'))).toBeNull()
+    expect(herkunftHost('https://viewyourstate.org/', siteHosts('https://www.viewyourstate.org'))).toBeNull()
+    expect(herkunftHost('https://viewyourstate.org/', siteHosts('https://viewyourstate.org./at'))).toBeNull()
+    // A former address counts as outside, on purpose (see siteHosts).
+    expect(herkunftHost('https://begutachtungs-monitor.at/', siteHosts('https://viewyourstate.org/at'))).toBe('begutachtungs-monitor.at')
+  })
+
+  it('still counts when the configured address is unreadable', () => {
+    expect([...siteHosts('viewyourstate.org/at')]).toEqual([])
+    expect([...siteHosts('')]).toEqual([])
+    expect(herkunftHost('http://localhost:3000/', siteHosts(''))).toBeNull()
+    expect(herkunftHost('https://www.parlament.gv.at/', siteHosts(''))).toBe('www.parlament.gv.at')
   })
 
   it('drops what is not a URL, and over-long names', () => {
-    expect(herkunftHost(undefined)).toBeNull()
-    expect(herkunftHost('')).toBeNull()
-    expect(herkunftHost('nicht eine url')).toBeNull()
-    expect(herkunftHost('https://')).toBeNull()
-    expect(herkunftHost(`https://${'a'.repeat(95)}.example/`)).toBeNull()
+    expect(herkunftHost(undefined, SITE)).toBeNull()
+    expect(herkunftHost('', SITE)).toBeNull()
+    expect(herkunftHost('nicht eine url', SITE)).toBeNull()
+    expect(herkunftHost('https://', SITE)).toBeNull()
+    expect(herkunftHost(`https://${'a'.repeat(95)}.example/`, SITE)).toBeNull()
   })
 })
 
@@ -239,7 +257,7 @@ describe('the day aggregate', () => {
   it('counts a host named like an Object.prototype key as a host, and keeps the file readable', () => {
     // `http://constructor/` passes herkunftHost; a plain-object lookup read
     // Object's own constructor and stored a string the file reader refuses.
-    expect(herkunftHost('http://constructor/')).toBe('constructor')
+    expect(herkunftHost('http://constructor/', siteHosts('https://begutachtungs-monitor.at'))).toBe('constructor')
     const d = tag()
     erfasse(d, { klasse: 'start', bot: false, herkunft: 'constructor' })
     erfasse(d, { klasse: 'start', bot: false, herkunft: 'constructor' })

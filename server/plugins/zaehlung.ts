@@ -16,13 +16,14 @@
  */
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
 import { istBot } from '../utils/zaehlung/bots'
-import { herkunftHost } from '../utils/zaehlung/herkunft'
+import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
 import { createZaehlung, zaehlVerzeichnis } from '../utils/zaehlung/speicher'
 
 const DEFAULT_FLUSH_S = 5 * 60
 
 export default defineNitroPlugin((nitroApp) => {
+  const ownHosts = siteHosts(useRuntimeConfig().public.siteUrl)
   let warned = false
   const zaehlung = createZaehlung(zaehlVerzeichnis(), {
     // Once per process: a read-only directory must show in the journal, but
@@ -47,7 +48,7 @@ export default defineNitroPlugin((nitroApp) => {
     if (!treffer) return
 
     const bot = istBot(getRequestHeader(event, 'user-agent'))
-    zaehlung.erfasse({ ...treffer, bot, herkunft: bot ? null : herkunftHost(getRequestHeader(event, 'referer')) })
+    zaehlung.erfasse({ ...treffer, bot, herkunft: bot ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts) })
   })
 
   const flushS = Number(process.env.NUXT_ZAEHLUNG_FLUSH_S) || DEFAULT_FLUSH_S

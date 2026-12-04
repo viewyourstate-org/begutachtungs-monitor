@@ -86,7 +86,6 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     except: [
       { path: 'server/utils/feeds.ts', line: /^const FEED_UID_DOMAIN = /, why: 'Frozen on purpose: the feeds\' UIDs must survive a domain move, or every subscriber gets each event twice.' },
       { path: 'server/utils/upstream/fetch.ts', line: /^export const USER_AGENT = /, why: 'The user agent, one identity toward the upstream sources (decided 22.09.2026).' },
-      { path: 'server/utils/zaehlung/herkunft.ts', line: /^const SAME_SITE = /, why: 'Tells our own pages from referring hosts in the page-view count. Open: the new host has to join it when the site moves.' },
     ],
     enforced: true,
     why: 'The address comes from runtimeConfig.public.siteUrl; no code writes a host name (CLAUDE.md, „Name").',
