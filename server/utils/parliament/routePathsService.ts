@@ -71,7 +71,8 @@ export interface RoutePaths {
   checkedThrough: string | null
   /**
    * What could not be read for good (a document that answers 4xx, is too
-   * large or refused, or a motion whose record names no Gesetzestext): a
+   * large or refused, a motion whose record names no Gesetzestext, or a
+   * report outside list 101 whose own record answers 4xx): a
    * draft so named is matched by nothing, and a motion so named carries
    * nothing — its law is no law „ohne Begutachtung" (`skippedLawsService`).
    * The match still counts as whole: asking again changes nothing.
@@ -115,13 +116,52 @@ export interface LiveRoutes {
 }
 
 /**
- * A read that fails the same way every time (`fetchDocument`'s refusals:
- * a 4xx, a document too large, an address refused). A timeout or a 5xx is
- * not: it may answer next time.
+ * A read that fails the same way every time: `fetchDocument`'s refusals (a
+ * 4xx, a document too large, an address refused) and a record the
+ * Parliament API answers with a 4xx (`parliamentJson`: „Gegenstand nicht
+ * gefunden" is a 404). A timeout or a 5xx is not: it may answer next time.
  */
 export function failsForGood(err: unknown): boolean {
-  const e = err as { statusMessage?: unknown; message?: unknown } | null
+  const e = err as { statusCode?: unknown; statusMessage?: unknown; message?: unknown } | null
+  if (typeof e?.statusCode === 'number' && e.statusCode >= 400 && e.statusCode < 500) return true
   return /zu groß|abgelehnt|Status 4\d\d/.test(String(e?.statusMessage ?? e?.message ?? ''))
+}
+
+/**
+ * Report kinds that are no motion, as measured: the Budgetausschuss's report
+ * on a Bericht (`AUB`), which carries the Bundesrechnungsabschluss (208 and
+ * 610 d.B. XXVIII, 05.12.2026). A list of what was seen, not of what is
+ * excluded: a kind not on it is no proof that no draft's text came that way.
+ */
+const REPORT_KINDS_NO_MOTION: ReadonlySet<string> = new Set(['AUB'])
+
+/**
+ * What a report is that RIS keys a law by and list 101 holds no `BUA` for,
+ * read on its own record: `no-motion` for a measured kind
+ * (`REPORT_KINDS_NO_MOTION`), `unreadable` where the record fails for good
+ * (named like a motion whose text cannot be read), `open` for everything
+ * else — a `BUA` newer than the list, a kind not measured, a record of
+ * another item or without a kind, a read that may answer next time.
+ */
+async function reportVerdict(gp: string, inr: number): Promise<'no-motion' | 'unreadable' | 'open'> {
+  let content
+  try {
+    content = (await getGegenstand(gp, 'I', inr)).content
+  } catch (err) {
+    if (!failsForGood(err)) return 'open'
+    console.warn(`[routes] Bericht ${inr} d.B. ${gp} nicht lesbar, für den Abgleich übergangen`)
+    return 'unreadable'
+  }
+  if (content?.ityp !== 'I' || Number(content.inr) !== inr || (content.gp_code && content.gp_code !== gp)) {
+    console.warn(`[routes] Bericht ${inr} d.B. ${gp}: die Antwort ist ein anderer Gegenstand, der Abgleich bleibt offen`)
+    return 'open'
+  }
+  const kind = content.doktyp?.trim() ?? ''
+  if (REPORT_KINDS_NO_MOTION.has(kind)) return 'no-motion'
+  // A `BUA` is a motion the cached list is too old to hold: no news.
+  if (!kind) console.warn(`[routes] Bericht ${inr} d.B. ${gp} nennt keine Art, der Abgleich bleibt offen`)
+  else if (kind !== 'BUA') console.warn(`[routes] Bericht ${inr} d.B. ${gp} hat die nicht gemessene Art „${kind}", der Abgleich bleibt offen`)
+  return 'open'
 }
 
 /**
@@ -176,21 +216,19 @@ const buildLiveRoutes = defineCachedFunction(
       }
     }
 
+    const unreadable: LiveRoutes['unreadable'] = { drafts: [], motions: { initiativantrag: [], ausschussantrag: [] } }
+
     /* A report the list holds no `BUA` for is a committee's motion newer
      * than the list, or no motion at all: the Budgetausschuss's report on
      * the Bundesrechnungsabschluss (`AUB`, BGBl. I Nr. 55/2025 and 83/2026)
      * carries a law RIS keys by that report alone. Its own record says
-     * which (05.12.2026). Until then the two held every match of GP XXVIII
-     * open, and every page said „Gerade nicht abrufbar: der Abgleich …".
-     * Only a motion, a record without a kind, or one that cannot be read
-     * keeps the match from being whole. */
+     * which (05.12.2026, `reportVerdict`). Until then the two held every
+     * match of GP XXVIII open, and every page said „Gerade nicht abrufbar:
+     * der Abgleich …". */
     await mapWithConcurrency(unlistedReports, CONCURRENCY, async (inr) => {
-      try {
-        const doktyp = (await getGegenstand(gp, 'I', inr)).content?.doktyp?.trim()
-        if (!doktyp || doktyp === 'BUA') complete = false
-      } catch {
-        complete = false
-      }
+      const verdict = await reportVerdict(gp, inr)
+      if (verdict === 'unreadable') unreadable.motions.ausschussantrag.push(inr)
+      else if (verdict === 'open') complete = false
     })
 
     /* Every draft of the period, as in the script: one with a Vorlage
@@ -198,7 +236,6 @@ const buildLiveRoutes = defineCachedFunction(
      * draft without a Vorlage whose Gesetzestext fails for good is named,
      * so its page can say the match could not reach it. */
     const routeDrafts: RouteDraft[] = []
-    const unreadable: LiveRoutes['unreadable'] = { drafts: [], motions: { initiativantrag: [], ausschussantrag: [] } }
     await mapWithConcurrency(dedupeDraftList(drafts), CONCURRENCY, async (d) => {
       try {
         const detail = await getGegenstand(gp, 'ME', d.inr)

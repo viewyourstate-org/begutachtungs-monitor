@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ANTRAG_PATHS, ANTRAG_PATHS_MEASURED } from '../shared/utils/antragPathTable'
 import { GP_STARTS } from '../shared/utils/gp'
@@ -29,10 +30,14 @@ const state = {
   /** Document keys that answer like a 404 behind `fetchDocument`, and those that time out. */
   gone: new Set<string>(),
   slow: new Set<string>(),
-  /** The kind each record names, by `<ityp><inr>`; records that cannot be read. */
-  doktyp: {} as Record<string, string>,
-  unreadableRecords: new Set<string>(),
+  /** Records by `<ityp><inr>` that answer as given, that time out, and that answer 404. */
+  recordOf: {} as Record<string, Record<string, unknown>>,
+  slowRecords: new Set<string>(),
+  goneRecords: new Set<string>(),
 }
+
+/** The record of 610 d.B. XXVIII as Parliament answered on 05.12.2026, without its Verlauf and names. */
+const report610 = JSON.parse(readFileSync(new URL('./fixtures/vorlage/XXVIII-I-610.json', import.meta.url), 'utf8')).content
 
 vi.mock('../server/utils/parliament/drafts', () => ({
   getCurrentGp: vi.fn(async () => state.currentGp),
@@ -42,10 +47,15 @@ vi.mock('../server/utils/parliament/drafts', () => ({
   }),
   getAntraegeForGp: vi.fn(async () => state.antraege),
   getItemsForGp: vi.fn(async () => state.items),
-  getGegenstand: vi.fn(async (_gp: string, ityp: string, inr: number) => {
-    if (state.unreadableRecords.has(`${ityp}${inr}`)) throw new Error('502')
+  getGegenstand: vi.fn(async (gp: string, ityp: string, inr: number) => {
+    const key = `${ityp}${inr}`
+    if (state.slowRecords.has(key)) throw Object.assign(new Error('502'), { statusCode: 502, statusMessage: 'Parlament-API nicht erreichbar' })
+    if (state.goneRecords.has(key)) throw Object.assign(new Error('404'), { statusCode: 404, statusMessage: 'Gegenstand nicht gefunden' })
     return {
-      content: { doktyp: state.doktyp[`${ityp}${inr}`] ?? null, stages: [], documents: [{ title: 'Gesetzestext', documents: [{ type: 'HTML', link: `/${ityp}${inr}.html` }] }] },
+      content: {
+        gp_code: gp, ityp, inr, stages: [], documents: [{ title: 'Gesetzestext', documents: [{ type: 'HTML', link: `/${key}.html` }] }],
+        ...state.recordOf[key],
+      },
     }
   }),
 }))
@@ -75,8 +85,9 @@ beforeEach(() => {
   state.failDrafts = false
   state.gone = new Set()
   state.slow = new Set()
-  state.doktyp = {}
-  state.unreadableRecords = new Set()
+  state.recordOf = {}
+  state.slowRecords = new Set()
+  state.goneRecords = new Set()
   state.antraege = []
   state.records = [law('BGBl. I Nr. 108/2026', '2026-11-20', { ausschussberichte: [684] })]
 })
@@ -105,20 +116,42 @@ describe('the motion routes of a period', () => {
 
   it('is whole where a report the list holds no motion for is no motion (the Bundesrechnungsabschluss)', async () => {
     state.records.push(law('BGBl. I Nr. 83/2026', '2026-09-30', { ausschussberichte: [610] }))
-    state.doktyp = { I610: 'AUB' }
+    state.recordOf = { I610: { ...report610, documents: [] } }
     const r = await getRoutePaths('XXVIII')
     expect(r.checkedThrough).toBeNull()
+    expect(r.unreadable.motions.ausschussantrag.size).toBe(0)
     expect(r.paths[129]?.motion.citation).toBe('684 d.B.')
   })
 
-  it('is not whole where such a report is a committee’s motion newer than the list, or its record cannot be read', async () => {
+  it('keeps the match open for a report that may be a motion: a BUA newer than the list, a kind not measured, none, another item, a timeout', async () => {
     state.records.push(law('BGBl. I Nr. 112/2026', '2026-12-01', { ausschussberichte: [720] }))
-    state.doktyp = { I720: 'BUA' }
-    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
-    state.doktyp = {}
-    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
-    state.unreadableRecords = new Set(['I720'])
-    expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      for (const record of [{ doktyp: 'BUA' }, { doktyp: 'XYZ' }, { doktyp: null }, { doktyp: 'AUB', inr: 721 }, { doktyp: 'AUB', ityp: 'A' }, { doktyp: 'AUB', gp_code: 'XXVII' }]) {
+        state.recordOf = { I720: record }
+        expect((await getRoutePaths('XXVIII')).checkedThrough, JSON.stringify(record)).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
+      }
+      state.recordOf = {}
+      state.slowRecords = new Set(['I720'])
+      expect((await getRoutePaths('XXVIII')).checkedThrough).toBe(ANTRAG_PATHS_MEASURED.XXVIII)
+      // A kind not measured, none and another item are said in the log; a BUA newer than the list is not news.
+      expect(warn.mock.calls.map(([m]) => String(m)).filter((m) => m.includes('720 d.B.'))).toHaveLength(5)
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('names a report whose record fails for good per item, and counts the match as whole', async () => {
+    state.records.push(law('BGBl. I Nr. 112/2026', '2026-12-01', { ausschussberichte: [720] }))
+    state.goneRecords = new Set(['I720'])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const r = await getRoutePaths('XXVIII')
+      expect(r.checkedThrough).toBeNull()
+      expect([...r.unreadable.motions.ausschussantrag]).toEqual([720])
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('answers from the table with its day where the live match fails', async () => {

@@ -67,6 +67,10 @@ export interface FilterListResponse {
 
 export interface GegenstandResponse {
   content?: {
+    /** Which item the record is. The endpoint has answered with another item of the same number (`docs/api-exploration.md`), so a caller that decides on the record checks them. */
+    gp_code?: string | null
+    ityp?: string | null
+    inr?: number | string | null
     stages?: RawStage[] | null
     /** Einlangen (Vorlage) or Einbringung (Antrag), ISO with a time part. */
     einlangen?: string | null

@@ -128,9 +128,13 @@ areas: `docs/decisions.md`.
   „Nicht lesbar: der Gesetzestext dieses Entwurfs …" (`motionUnreadableDe`),
   a motion's law is no row of „ohne Begutachtung". A report number RIS
   keys a law by, which list 101 holds as no `BUA`, is read on its own
-  record (05.12.2026): a `BUA` is a motion newer than the list and keeps
-  the match open, any other kind is no motion and no gap. The Budgetausschuss's
-  reports on the Bundesrechnungsabschluss (`AUB`, 208 and 610 d.B. XXVIII)
+  record (05.12.2026, `reportVerdict`). Only a measured kind is no motion
+  and no gap (`REPORT_KINDS_NO_MOTION`: `AUB`, the Budgetausschuss's report
+  on a Bericht); a `BUA` newer than the list, a kind not measured, a record
+  without a kind or of another item, and a read that may answer later keep
+  the match open, the unexpected ones with a line in the log. A record that
+  fails for good is named per item, as a motion's document is. The
+  Budgetausschuss's reports on the Bundesrechnungsabschluss (`AUB`, 208 and 610 d.B. XXVIII)
   had held every match of the period open since the deploy of 04.12.2026,
   and with it the three laws a committee's motion alone carried
   (14, 175 and 554 d.B.) out of „ohne Begutachtung". The match holds every
