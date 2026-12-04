@@ -247,6 +247,17 @@ describe('classifySkippedLaws — a law from a committee\'s motion (decision 2, 
       .toEqual({ kind: 'unknown', reason: 'related-consulted' })
   })
 
+  /* 04.12.2026: the motion routes match a committee's motion to the draft
+   * whose text it carries (129/ME XXVIII → 684 d.B.). */
+  it('is consulted where the committee\'s motion carries a draft\'s text, and says nothing on a part of one', () => {
+    const route = { ...PATH_460, antrag: { ...PATH_460.antrag, inr: 14, citation: '14 d.B.' }, route: 'ausschussantrag' as const }
+    expect(classOf(buaInput({ antragPaths: { XXVIII: { 42: route } } }))[0]).toEqual({ kind: 'consulted', via: 'ausschussantrag' })
+    expect(classOf(buaInput({ ausschussPartial: { XXVIII: [14] } }))[0]).toEqual({ kind: 'unknown', reason: 'partial-text' })
+    // The committee's route is no Antrag: an Antrag 14/A of the period stays unrelated to it.
+    const antragWithSameNumber = record({ id: 'BGBLA_2024_I_157', nummer: 'BGBl. I Nr. 157/2024', initiativantraege: [14] })
+    expect(classOf(buaInput({ records: [antragWithSameNumber], antragPaths: { XXVIII: { 42: route } } }))[0]!.kind).not.toBe('consulted')
+  })
+
   it('errs towards silence on every other doubt', () => {
     // The motion's record could not be read.
     expect(classOf(buaInput({ ausschussantraege: [{ ...bua(), related: undefined }] }))[0]).toEqual({ kind: 'unknown', reason: 'unchecked' })

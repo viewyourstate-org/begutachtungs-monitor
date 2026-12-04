@@ -49,7 +49,7 @@
  */
 import type { BundesratObjection, DraftChain, NoPromulgation, TreatyKind } from '#shared/types'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED, furtherChain, stationFor } from '#shared/utils/draftStations'
-import { antragPathFor, carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/antragPath'
 import {
   extractBgblLink,
   findBundesratArrival,
@@ -73,6 +73,7 @@ import { DAY_STALE_S } from '../cache/ttl'
 import { findBgblForTreaty, findBgblIForVorlage, getBgblIssueDate } from '../ris/bgblService'
 import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjection } from './bundesratObjection'
 import { topicsOf } from './topics'
+import { routePathOf, routePathsWithin, type RoutePaths } from './routePathsService'
 
 /** Six hours: a station moves on the scale of days. Past them the map is
  *  still served, up to a day old (`DAY_STALE_S`), while it rebuilds behind
@@ -101,6 +102,12 @@ const INCOMPLETE_MAP_TTL_MS = 10 * 60 * 1000
  *  same worker-pool shape; 12 builds GP XXVII's 650 requests in 35.6 s
  *  without opening 353 sockets on a service that documents no rate limit. */
 const CONCURRENCY = 12
+/**
+ * How long a map waits for the live motion routes (`routePathsWithin`).
+ * Past it the measured table answers, and the map counts as incomplete,
+ * so it is built again within `INCOMPLETE_MAP_TTL_MS` (04.12.2026).
+ */
+const ROUTES_BUDGET_MS = 5_000
 
 /**
  * How long one chain waits for RIS — for its Kundmachung's date, and where
@@ -173,6 +180,7 @@ async function chainOf(
   inr: number,
   houseRow: (gp: string, inr: number) => Promise<VorlageRow | null>,
   currentGp: string,
+  routes: RoutePaths,
 ): Promise<ChainRead> {
   const nothing: DraftChain = {
     station: 'begutachtung',
@@ -194,11 +202,12 @@ async function chainOf(
     const rv = rvLinks.at(-1) ?? null
     if (!rv) {
       /* No Vorlage in the stage record — but the text may have come as an
-       * Initiativantrag, which no pointer records (`antragPath.ts`). Only
-       * where the Antrag carries the draft does the station move; the
-       * Antrag route skips the Vorlage, so `rvCitation` stays null and the
-       * Kundmachung is the Antrag's. A table lookup, no request. */
-      const path = antragPathFor(gp, inr)
+       * Initiativantrag or as the committee's own motion, which no pointer
+       * records (`antragPath.ts`, `routePathsService.ts`). Only where the
+       * motion carries the draft does the station move; the route skips
+       * the Vorlage, so `rvCitation` stays null and the Kundmachung is the
+       * motion's. A lookup in the routes read once per map, no request. */
+      const path = routePathOf(routes, inr)
       if (!carriesDraft(path)) return { chain: nothing, complete: true, ...topicsRead }
       const day = await kundmachungDateOf(path.antrag.bgblNumber)
       const chain: DraftChain = {
@@ -206,6 +215,7 @@ async function chainOf(
         station: 'bgbl',
         bgblNumber: path.antrag.bgblNumber,
         antragCitation: path.antrag.citation,
+        ...(path.route ? { antragRoute: path.route } : {}),
         bgblDate: day.answered ? day.value : null,
       }
       return { chain, complete: day.answered, ...topicsRead }
@@ -416,8 +426,9 @@ const buildStationMap = defineCachedFunction(
       return (await list).get(rvInr) ?? null
     }
 
+    const routes = await routePathsWithin(gp, ROUTES_BUDGET_MS)
     const reads = await mapWithConcurrency(items, CONCURRENCY, (item) =>
-      chainOf(item.gp, item.inr, houseRow, currentGp),
+      chainOf(item.gp, item.inr, houseRow, currentGp, routes),
     )
 
     // Duplicate rows exist upstream (dual-ministry drafts, `outcomes.ts`);
@@ -437,7 +448,7 @@ const buildStationMap = defineCachedFunction(
      * draft: those drafts are unknown on every list (no entry), never
      * „Noch ohne Thema" — and a changed record format shows here first. */
     if (topicsUnread) console.warn(`[stations] ${gp}: Themen bei ${topicsUnread} Entwürfen in unbekannter Form, nicht gelesen`)
-    return { value: { chains: out, topics }, complete: housesRead && reads.every((r) => r.complete) }
+    return { value: { chains: out, topics }, complete: housesRead && routes.checkedThrough === null && reads.every((r) => r.complete) }
   },
   {
     /* `-v2` since 03.12.2026: the value holds the topics beside the chains.

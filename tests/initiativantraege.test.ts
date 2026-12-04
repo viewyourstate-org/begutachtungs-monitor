@@ -233,6 +233,9 @@ function antragDetail(gp: string, inr: number): VorlageDetail {
     inr,
     withoutBegutachtung: false,
     committeeConsultation: null,
+    // What the server reads off the motion routes (`draftCarriedBy`); for a
+    // measured period, the table.
+    carriedDraft: draftOfAntrag(gp, inr),
   }
 }
 
@@ -251,6 +254,20 @@ describe('an Antrag that carries a consulted draft’s text (decision 9)', () =>
     expect(part.carries).toBe(false)
     expect(`${part.line.before}${part.line.link.label}${part.line.after}`).toBe('Ein Teil dieses Antrags steht wörtlich im Ministerialentwurf 6/ME.')
     expect(carriedDraftDe(antragDetail('XXVIII', 497))).toBeNull()
+  })
+  /* 04.12.2026: the committee's own motion that carried 129/ME XXVIII
+   * (684 d.B., matched live): its page names the draft as an Antrag's does. */
+  it('words a committee motion’s row as an Antrag’s', () => {
+    const path = { antrag: { citation: '684 d.B.', inr: 684, title: 'Zeitungszustellungs-Förderungsgesetz', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.63, antragShare: 0.52, duringFrist: false, route: 'ausschussantrag' as const }
+    const committee = { ...antragDetail('XXVIII', 684), itemKind: 'ausschussantrag' as const, carriedDraft: { gp: 'XXVIII', inr: 129, path } }
+    const line = carriedDraftDe(committee)!.line
+    expect(`${line.before}${line.link.label}${line.after}`).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 129/ME, der begutachtet wurde.')
+    expect(carriedDraftDe({ ...committee, carriedDraft: null })).toBeNull()
+    expect(carriedDraftDe({ ...committee, itemKind: 'regierungsvorlage' })).toBeNull()
+    // The motion's own text outranks its parent: 684 d.B. relates to
+    // 1162/A, which carries 123/ME, and carries 129/ME itself.
+    const parent = { gp: 'XXVIII', ityp: 'A' as const, inr: 1162, citation: '1162/A', title: 'Qualitäts-Journalismus-Förderungs-Gesetz, Änderung', kind: 'initiativantrag' as const, path: '/entwuerfe/XXVIII/initiativantrag/1162', consultedDraft: { gp: 'XXVIII', inr: 123, path: '/entwuerfe/XXVIII/123' } }
+    expect(vorlageStations({ ...committee, relatedItems: [parent] })[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwurf 129/ME'] })
   })
   it('shows the draft’s Begutachtung as reached only where the Antrag carries the draft', () => {
     expect(vorlageStations(antragDetail('XXVII', 2173))[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwurf 164/ME'] })

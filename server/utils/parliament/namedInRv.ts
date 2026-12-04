@@ -534,6 +534,11 @@ export interface NamedIndexInput {
   laterDrafts: readonly DraftSummary[]
   /** Whether Parliament links the draft to a Vorlage (or the station map took it to an Antrag); null: not known. */
   linked: (inr: number) => boolean | null
+  /**
+   * Whether a motion route carries the draft's text, in whole or in part
+   * (`routePathsService.ts`, 04.12.2026). Absent: the measured table.
+   */
+  hasRoute?: (inr: number) => boolean
   /** List 101 of the period. */
   vorlagen: readonly VorlageRow[]
   /** The drafts the station map links to a Vorlage, beside what the Vorlage's own record names. */
@@ -559,7 +564,7 @@ export interface NamedIndexResult {
 }
 
 /** Condition 1's static half and condition 2, over the period's list. */
-export function namedCandidates(input: Pick<NamedIndexInput, 'gp' | 'drafts' | 'laterDrafts' | 'linked'>): {
+export function namedCandidates(input: Pick<NamedIndexInput, 'gp' | 'drafts' | 'laterDrafts' | 'linked' | 'hasRoute'>): {
   candidates: WitnessDraft[]
   excluded: NamedIndexResult['excluded']
 } {
@@ -569,7 +574,7 @@ export function namedCandidates(input: Pick<NamedIndexInput, 'gp' | 'drafts' | '
   for (const d of input.drafts) {
     if (d.gp !== input.gp) continue
     if (input.linked(d.inr) === true) excluded.push({ draft: d, reason: 'verknuepft' })
-    else if (antragPathFor(d.gp, d.inr)) excluded.push({ draft: d, reason: 'antrag' })
+    else if (input.hasRoute ? input.hasRoute(d.inr) : antragPathFor(d.gp, d.inr)) excluded.push({ draft: d, reason: 'antrag' })
     else if (findRelatedDrafts(d, pool).successor) excluded.push({ draft: d, reason: 'nachfolger' })
     else {
       const t = titleCoreOf(d.title)

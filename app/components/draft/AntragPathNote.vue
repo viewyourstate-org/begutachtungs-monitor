@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AntragPath } from '#shared/types'
-import { antragUrl, carriesDraft, sharePercentDe } from '#shared/utils/antragPath'
+import { antragUrl, carriesDraft, routeWordDe, sharePercentDe } from '#shared/utils/antragPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 
 /**
@@ -37,7 +37,7 @@ const antragIsLarger = computed(() => props.path.antragShare < 0.5)
     <p v-if="lead" class="text-sm text-ink" :class="carries ? 'font-medium' : ''">
       <template v-if="carries">Der Gesetzestext kam nicht als Regierungsvorlage ins Parlament, sondern als</template>
       <template v-else>Ein Teil dieses Gesetzestexts kam als</template>
-      <ExternalLink :href="url" class="link-inline">Initiativantrag {{ path.antrag.citation }}</ExternalLink>
+      <ExternalLink :href="url" class="link-inline">{{ routeWordDe(path) }} {{ path.antrag.citation }}</ExternalLink>
       <template v-if="!carries"> ins Parlament</template>
       und ist kundgemacht: {{ bgblShort(path.antrag.bgblNumber) }}.
     </p>

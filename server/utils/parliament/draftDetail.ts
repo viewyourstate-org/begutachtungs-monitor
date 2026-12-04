@@ -10,7 +10,7 @@ import type {
   ProcedureRoot,
   RelatedDraft,
 } from '#shared/types'
-import { antragPathFor, carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/antragPath'
 import { STATUS_AT_BUNDESRAT, STATUS_FINISHED } from '#shared/utils/draftStations'
 import { gpHasEnded, intToRoman, romanToInt } from '#shared/utils/gp'
 import { mergedWithOf, mergedWithRefOf } from '#shared/utils/miterledigung'
@@ -48,6 +48,7 @@ import { treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
 import { takenUpWithin } from './takenUpService'
+import { routePathOf, routePathsWithin } from './routePathsService'
 
 /**
  * How long a page waits for the RIS join before rendering without it.
@@ -104,6 +105,8 @@ const BGBL_DATE_BUDGET_MS = 2_000
  * what it showed before the index existed, and the build fills the cache.
  */
 const NAMED_IN_RV_BUDGET_MS = 2_000
+/** The motion routes (`routePathsWithin`): past it the measured table answers, with its day. */
+const ROUTES_BUDGET_MS = 2_000
 
 /**
  * The Kundmachung of a Vorlage or Antrag whose record at Parliament carries
@@ -463,11 +466,13 @@ export async function getDraftDetail(
   // What the last Vorlage's Erläuterungen say about the Begutachtung, in
   // the same round: it needs the Vorlage's address only, which the stage
   // list gives (`takenUpService.ts`, under its own budget).
-  const [enactment, related, namedIndex, takenUp] = await Promise.all([
+  const [enactment, related, namedIndex, takenUp, routes] = await Promise.all([
     enactmentOf(rvLinks, currentGp),
     findRelated(summary, currentGp, rvLinks.length > 0),
     rvLinks.length > 0 || summary.active ? Promise.resolve(null) : namedInRvWithin(gp, NAMED_IN_RV_BUDGET_MS),
     takenUpWithin(rvLinks.at(-1)),
+    // The motion routes, only where there is no Vorlage to follow.
+    rvLinks.length > 0 ? Promise.resolve(null) : routePathsWithin(gp, ROUTES_BUDGET_MS),
   ])
 
   // Everything is here; what the page says out of it is
@@ -485,6 +490,7 @@ export async function getDraftDetail(
     related,
     namedIndex,
     takenUp,
+    routes,
   })
 }
 
@@ -534,13 +540,13 @@ async function findRelated(
       const prevHasRv = findLastRvLink(parseStages(prev.content?.stages)) !== null
       // A predecessor whose text became law as an Initiativantrag passed
       // too — a different cycle, not a second attempt (`antragPath.ts`).
-      if (!prevHasRv && !carriesDraft(antragPathFor(predecessor.gp, predecessor.inr))) {
+      if (!prevHasRv && !carriesDraft(routePathOf(await routePathsWithin(predecessor.gp, ROUTES_BUDGET_MS), predecessor.inr))) {
         checkedPredecessor = { ...predecessor, hasRv: false }
       }
     } catch {
       // Unknown outcome → no claim.
     }
   }
-  const passed = hasRv || carriesDraft(antragPathFor(summary.gp, summary.inr))
+  const passed = hasRv || carriesDraft(routePathOf(await routePathsWithin(summary.gp, ROUTES_BUDGET_MS), summary.inr))
   return { predecessor: checkedPredecessor, successor: passed ? null : successor }
 }

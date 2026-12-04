@@ -22,7 +22,6 @@
  */
 import type { AntraegeResponse } from '#shared/types'
 import { carriesDraft } from '#shared/utils/antragPath'
-import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { gpHasEnded, periodAgainstSource } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
 import { withinBudget } from '../http/budget'
@@ -33,25 +32,28 @@ import type { BgblRecord } from '../ris/bgblJoin'
 import { BGBL_AUTH_FROM, yearsOfPeriod } from '../ris/skippedLaws'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, type AntragReading } from './antraege'
 import { getAntraegeForGp, getCurrentGp, getGegenstand } from './drafts'
+import { routePathsWithin, type RoutePaths } from './routePathsService'
 
 /** Detail reads at a time — the committee reads' limit (`skippedLawsService`). */
 const READ_CONCURRENCY = 4
 /** How long the list waits for the records before it answers with what came. */
 const READ_BUDGET_MS = 20_000
+/** How long it waits for the live motion routes before the table answers (`routePathsWithin`). */
+const ROUTES_BUDGET_MS = 2_500
 
 /**
- * The Anträge whose text carries a consulted draft (`ANTRAG_PATHS`,
+ * The Anträge whose text carries a consulted draft (the motion routes,
  * `carriesDraft`): the list shows them as their draft's row („als
  * Initiativantrag …"), so they are no row of their own here. An Antrag with
  * only a part of a draft's text (72/A XXVIII) stays a row: its draft's row
- * does not name it.
+ * does not name it. A committee's motion is no Antrag of this list.
  */
-function carriedAntraege(gp: string): Set<number> {
-  return new Set(Object.values(ANTRAG_PATHS[gp] ?? {}).filter((p) => carriesDraft(p)).map((p) => p.antrag.inr))
+function carriedAntraege(routes: RoutePaths): Set<number> {
+  return new Set(Object.values(routes.paths).filter((p) => p.route !== 'ausschussantrag' && carriesDraft(p)).map((p) => p.antrag.inr))
 }
 
 export async function getAntraege(gp: string): Promise<AntraegeResponse> {
-  const [rows, currentGp] = await Promise.all([getAntraegeForGp(gp), getCurrentGp()])
+  const [rows, currentGp, routes] = await Promise.all([getAntraegeForGp(gp), getCurrentGp(), routePathsWithin(gp, ROUTES_BUDGET_MS)])
   const running = !gpHasEnded(gp, currentGp) && gp === currentGp
   const years = yearsOfPeriod(gp, todayIso()) ?? []
   let records: BgblRecord[] | null
@@ -60,7 +62,7 @@ export async function getAntraege(gp: string): Promise<AntraegeResponse> {
   } catch {
     records = null
   }
-  const carried = carriedAntraege(gp)
+  const carried = carriedAntraege(routes)
   const own = rows.filter((row) => !carried.has(row.inr))
   const bgblOf = new Map(own.map((row) => [row.inr, records ? pickBgblIForItem(records, gp, { ityp: 'A', inr: row.inr }) : null]))
 

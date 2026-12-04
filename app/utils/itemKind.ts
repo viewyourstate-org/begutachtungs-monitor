@@ -13,7 +13,7 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
-import { carriesDraft, draftOfAntrag } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/antragPath'
 
 export interface ItemKindCopy {
   /** The kind as a noun: the identity line, the title, and on the rail the
@@ -236,8 +236,10 @@ export function relatedConsultedDe(items: readonly RelatedItem[]): { before: str
 export const RELATED_CONSULTED_FACTS_DE: readonly string[] = ['nicht feststellbar', 'für den Text des Ausschusses']
 
 /**
- * An Initiativantrag that carries a consulted draft's text (`ANTRAG_PATHS`,
- * decision 9 of 14.11.2026): the sentence that names the draft and links
+ * An Initiativantrag or a committee's motion that carries a consulted
+ * draft's text (`VorlageDetail.carriedDraft`, the motion routes read on the
+ * server; decision 9 of 14.11.2026, the committee's motion since
+ * 04.12.2026): the sentence that names the draft and links
  * it, worded by the match — and whether the Begutachtung station may show
  * the draft's Begutachtung as reached (`carries`, `carriesDraft`). Where
  * only a part stands in the draft, the station stays „nicht feststellbar":
@@ -245,9 +247,9 @@ export const RELATED_CONSULTED_FACTS_DE: readonly string[] = ['nicht feststellba
  * partial match would send the reader to a different bill. Null where the
  * table names no draft, which claims nothing either way.
  */
-export function carriedDraftDe(d: Pick<VorlageDetail, 'itemKind' | 'gp' | 'inr'>): { carries: boolean; citation: string; line: { before: string; link: { href: string; label: string }; after: string } } | null {
-  if (d.itemKind !== 'initiativantrag') return null
-  const draft = draftOfAntrag(d.gp, d.inr)
+export function carriedDraftDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDraft'>): { carries: boolean; citation: string; line: { before: string; link: { href: string; label: string }; after: string } } | null {
+  if (d.itemKind !== 'initiativantrag' && d.itemKind !== 'ausschussantrag') return null
+  const draft = d.carriedDraft
   if (!draft) return null
   const citation = `${draft.inr}/ME`
   const href = `/entwuerfe/${draft.gp}/${draft.inr}`

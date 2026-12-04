@@ -138,7 +138,12 @@ export interface SkippedLawsInput {
    * record links (`rvLinks`) and the Kundmachung the chain reached.
    */
   chains: readonly { rvLinks?: readonly { gp: string; inr: number }[]; bgblNumber?: string | null }[]
-  /** `ANTRAG_PATHS` — by draft period, then draft number. */
+  /**
+   * `ANTRAG_PATHS` — by draft period, then draft number; for the running
+   * period the live match on top (`routePathsService.ts`). A path with
+   * `route: 'ausschussantrag'` names the Ausschussbericht that carried a
+   * committee's motion (04.12.2026).
+   */
   antragPaths: Readonly<Record<string, Readonly<Record<number, AntragPath>>>>
   /**
    * `ANTRAG_PARTIAL` — by the Antrag's period: Anträge in which a part of a
@@ -146,6 +151,8 @@ export interface SkippedLawsInput {
    * such a law says nothing (`partial-text`). Optional: absent means none.
    */
   antragPartial?: Readonly<Record<string, readonly number[]>>
+  /** The same for the committees' motions, by Ausschussbericht number (04.12.2026). Optional: absent means none. */
+  ausschussPartial?: Readonly<Record<string, readonly number[]>>
   /** List 101's Regierungsvorlagen of `gp`; null where the list could not be read. */
   vorlagen: readonly ParliamentItem[] | null
   /** List 101's selbständige Anträge of `gp`; null where unread. */
@@ -189,7 +196,7 @@ export interface CarryingItem {
 export type UnknownReason = 'preceding-draft' | 'partial-text' | 'unchecked' | 'no-item' | 'mentions' | 'related-consulted'
 
 export type SkippedClass =
-  | { kind: 'consulted'; via: 'vorlage' | 'bgbl' | 'antrag' }
+  | { kind: 'consulted'; via: 'vorlage' | 'bgbl' | 'antrag' | 'ausschussantrag' }
   | { kind: 'exempt'; reason: string }
   | { kind: 'unknown'; reason: UnknownReason }
   | { kind: 'none'; item: CarryingItem; title: string }
@@ -219,6 +226,8 @@ interface ConsultedIndex {
   bgbl: Set<string>
   antraegeOfPeriod: Set<number>
   antragBgbl: Set<string>
+  /** Ausschussberichte of the period whose committee's motion carries a consulted text. */
+  ausschussOfPeriod: Set<number>
 }
 
 function consultedIndex(input: SkippedLawsInput): ConsultedIndex {
@@ -229,25 +238,31 @@ function consultedIndex(input: SkippedLawsInput): ConsultedIndex {
     const key = bgblIKey(chain.bgblNumber)
     if (key) bgbl.add(key)
   }
-  const antraegeOfPeriod = new Set(Object.values(input.antragPaths[input.gp] ?? {}).map((p) => p.antrag.inr))
+  const ofPeriod = Object.values(input.antragPaths[input.gp] ?? {})
+  const antraegeOfPeriod = new Set(ofPeriod.filter((p) => p.route !== 'ausschussantrag').map((p) => p.antrag.inr))
+  const ausschussOfPeriod = new Set(ofPeriod.filter((p) => p.route === 'ausschussantrag').map((p) => p.antrag.inr))
   // The table is keyed by the DRAFT's period; an Antrag of the next one is
   // still recognised by the Kundmachung it names.
   const antragBgbl = new Set<string>()
   for (const byDraft of Object.values(input.antragPaths)) {
     for (const path of Object.values(byDraft)) {
+      if (path.route === 'ausschussantrag') continue
       const key = bgblIKey(path.antrag.bgblNumber)
       if (key) antragBgbl.add(key)
     }
   }
-  return { vorlagen, bgbl, antraegeOfPeriod, antragBgbl }
+  return { vorlagen, bgbl, antraegeOfPeriod, antragBgbl, ausschussOfPeriod }
 }
 
-function consultedVia(r: BgblRecord, gp: string, idx: ConsultedIndex): 'vorlage' | 'bgbl' | 'antrag' | null {
+function consultedVia(r: BgblRecord, gp: string, idx: ConsultedIndex): 'vorlage' | 'bgbl' | 'antrag' | 'ausschussantrag' | null {
   if (r.regierungsvorlagen.some((inr) => idx.vorlagen.has(`${gp}/${inr}`))) return 'vorlage'
   const key = bgblIKey(r.nummer)
   if (key && idx.bgbl.has(key)) return 'bgbl'
   if (r.initiativantraege.some((inr) => idx.antraegeOfPeriod.has(inr))) return 'antrag'
   if (r.initiativantraege.length && key && idx.antragBgbl.has(key)) return 'antrag'
+  // The committee's own motion that carries a draft's text (04.12.2026,
+  // 129/ME XXVIII → 684 d.B.): only for a law RIS keys by the report alone.
+  if (!r.regierungsvorlagen.length && !r.initiativantraege.length && r.ausschussberichte?.some((inr) => idx.ausschussOfPeriod.has(inr))) return 'ausschussantrag'
   return null
 }
 
@@ -321,6 +336,8 @@ function classifyAusschussantrag(r: BgblRecord, bua: AusschussantragItem, input:
   if (exempt) return { kind: 'exempt', reason: exempt }
   const related = relatedReason(bua, input, idx, maps)
   if (related) return { kind: 'unknown', reason: related }
+  // A part of a consulted draft's text in the motion: neither (04.12.2026).
+  if ((input.ausschussPartial?.[input.gp] ?? []).includes(bua.inr)) return { kind: 'unknown', reason: 'partial-text' }
   if (!input.drafts) return { kind: 'unknown', reason: 'unchecked' }
   if (findPrecedingDraft(bua, input.drafts as DraftSummary[]) !== null) return { kind: 'unknown', reason: 'preceding-draft' }
   return { kind: 'none', item: { kind: 'ausschussantrag', inr: bua.inr, citation: bua.citation }, title: bua.title }

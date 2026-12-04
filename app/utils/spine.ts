@@ -43,7 +43,7 @@
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
 import type { BgblOutcome, BundesratObjection, DraftDetail, EnactmentInfo, HouseVote, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, RisConsultation, VorlageDetail } from '#shared/types'
-import { carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft, routeWordDe } from '#shared/utils/antragPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
@@ -318,7 +318,7 @@ export function procedureStatusDe(d: DraftDetail, today: string = todayIso()): s
   // The Antrag route (30.09.2026): no Vorlage,
   // and still a law — matched by wording, so the headline names the route
   // it rests on instead of reading like the Vorlage's „Gesetz geworden".
-  if (carriesDraft(d.antragPath)) return 'Gesetz geworden – als Initiativantrag'
+  if (carriesDraft(d.antragPath)) return `Gesetz geworden – als ${routeWordDe(d.antragPath)}`
   // Another draft's Vorlage names this one (14.11.2026): no longer „bisher
   // keine", and not „Gesetz geworden" either — what became of that Vorlage
   // is the other draft's story, and its page tells it.
@@ -1011,7 +1011,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
         // The Antrag route: the Antrag and its own Einlangen, the one date
         // this station has here. `outcome` is null on that route (no
         // Vorlage), so the chain below adds nothing to it.
-        ...(viaAntrag ? [`Initiativantrag ${viaAntrag.antrag.citation}`, formatDateDe(viaAntrag.antrag.einlangen)] : []),
+        ...(viaAntrag ? [`${routeWordDe(viaAntrag)} ${viaAntrag.antrag.citation}`, formatDateDe(viaAntrag.antrag.einlangen)] : []),
         // The Bundesrat objected: the Beschluss, what it went through, the
         // event and what followed it, then — after a decision on it — the
         // Kundmachung's gap, counted from that decision.
@@ -1248,7 +1248,7 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
         : d.active
           ? ['ausstehend']
           : viaAntrag
-            ? ['keine – als Initiativantrag eingebracht']
+            ? [`keine – als ${routeWordDe(viaAntrag)} eingebracht`]
             : named
               ? [namedInRvFactDe(named.rv.citation)]
               : d.gpEnded
@@ -1316,14 +1316,10 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
       c.invited > 0 ? `${formatNumberDe(c.invited)} ${c.invited === 1 ? 'Stelle' : 'Stellen'} angeschrieben` : null,
     ), 'walked')
   }
-  // A committee's motion whose parent went through a Begutachtung
-  // (`relatedConsultedDe`, 14.11.2026): the station says that, linking the
-  // draft — never „ohne Begutachtung", never that no draft is evidenced,
-  // and never that the committee's text is the consulted one.
-  const consulted = d.itemKind === 'ausschussantrag' ? relatedConsultedDe(d.relatedItems) : null
-  if (consulted) return { ...begutachtungStation([...RELATED_CONSULTED_FACTS_DE], 'unknown'), followUp: consulted }
-  // An Initiativantrag that carries a consulted draft's text (decision 9 of
-  // 14.11.2026, `carriedDraftDe`): the draft's Begutachtung as reached where
+  // An Initiativantrag or a committee's motion that carries a consulted
+  // draft's text (decision 9 of 14.11.2026, `carriedDraftDe`; the committee's
+  // motion since 04.12.2026, and before its parent: the motion's own text is
+  // the stronger evidence): the draft's Begutachtung as reached where
   // the Antrag carries the draft; „nicht feststellbar" where only a part of
   // it stands in the draft — the rest may be text nobody consulted. The
   // short fact only: the sentence naming the draft is the frame's row
@@ -1335,6 +1331,12 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
       ? begutachtungStation([`Ministerialentwurf ${carried.citation}`], 'walked')
       : begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
   }
+  // A committee's motion whose parent went through a Begutachtung
+  // (`relatedConsultedDe`, 14.11.2026): the station says that, linking the
+  // draft — never „ohne Begutachtung", never that no draft is evidenced,
+  // and never that the committee's text is the consulted one.
+  const consulted = d.itemKind === 'ausschussantrag' ? relatedConsultedDe(d.relatedItems) : null
+  if (consulted) return { ...begutachtungStation([...RELATED_CONSULTED_FACTS_DE], 'unknown'), followUp: consulted }
   const related = d.itemKind === 'ausschussantrag' ? relatedFollowUpDe(d.relatedItems) : null
   // Only where the list classed the law `none` (`skippedLaws`; for a
   // committee's motion decision 2 of 14.11.2026) — else „nicht feststellbar".

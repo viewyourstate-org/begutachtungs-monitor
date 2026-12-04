@@ -14,6 +14,7 @@
  * because on this page every one of them is enrichment: the row, the detail
  * JSON and nothing else are the page.
  */
+import type { RoutePaths } from './routePathsService'
 import type {
   DraftChain,
   DraftDetail,
@@ -27,7 +28,6 @@ import type {
   StatementMeta,
   TraceStep,
 } from '../../../shared/types'
-import { antragPathFor } from '../../../shared/utils/antragPath'
 import { chainCoverageOf } from '../../../shared/utils/draftStations'
 import { mayBeNamed } from './namedInRv'
 import { gpEndedOn, gpHasEnded } from '../../../shared/utils/gp'
@@ -91,6 +91,8 @@ export interface DraftDetailInputs {
   namedIndex?: Record<number, NamedInRv> | null
   /** What the last Vorlage's Erläuterungen say about the Begutachtung (`takenUpService.ts`); null where not asked. */
   takenUp?: TakenUp | null
+  /** The period's motion routes (`routePathsService.ts`); null where not asked — a draft with a Vorlage. */
+  routes?: Pick<RoutePaths, 'paths' | 'checkedThrough'> | null
 }
 
 export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
@@ -134,7 +136,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   const chainCoverage = chainCoverageOf(stationMap ? Object.values(stationMap) : null, gpHasEnded(gp, input.currentGp))
   // The documented chain wins: a draft with a Vorlage keeps it, even where
   // the same text ALSO went as an Antrag.
-  const antragPath = enactment ? null : antragPathFor(gp, summary.inr)
+  const antragPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
   /* „In 298 d.B. genannt" only where every other state is ruled out by the
    * draft's own record (`mayBeNamed`) — the index checked the Antrag and the
    * successor too, but against its own lists, which may be older. */
@@ -185,6 +187,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
         },
     enactment,
     antragPath,
+    antragCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
     namedInRv,
     // Only beside the Vorlage it is about.
     takenUp: enactment ? (input.takenUp ?? null) : null,

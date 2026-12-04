@@ -160,12 +160,14 @@ const RELATED_LOOKUPS = 3
  * share, one at a time; one that cannot be read keeps its row unlinked.
  * Never more than `RELATED_LOOKUPS` reads — the rest stay unlinked.
  * `read` is `getGegenstand` in production (passed in, so this module stays
- * pure). The Antrag's draft is `draftOfAntrag`'s, the one lookup the
- * Antrag's own page reads too (`carriedDraftDe`).
+ * pure). The Antrag's draft is `carriedBy`'s: the motion routes, which the
+ * Antrag's own page reads too (`VorlageDetail.carriedDraft`).
  */
 export async function relatedWithPages(
   content: Pick<VorlageContent, 'reference'>,
   read: (gp: string, ityp: 'I' | 'A', inr: number) => Promise<{ content?: unknown } | null | undefined>,
+  /** The draft an Antrag carries (the motion routes); the measured table where not given. */
+  carriedBy: (gp: string, inr: number) => { gp: string; inr: number } | null = draftOfAntrag,
 ): Promise<RelatedItem[]> {
   const items = relatedItemsOf(content.reference)
   let lookups = 0
@@ -180,7 +182,7 @@ export async function relatedWithPages(
       const rel = ((await read(item.gp, item.ityp, item.inr))?.content ?? {}) as VorlageContent
       const kind = pageKindOf(item.ityp, rel.doktyp)
       const draft = kind === 'regierungsvorlage' ? draftOfPreconst(rel.preconst) : null
-      const carried = kind === 'initiativantrag' ? draftOfAntrag(item.gp, item.inr) : null
+      const carried = kind === 'initiativantrag' ? carriedBy(item.gp, item.inr) : null
       const consulted = draft ?? carried
       resolved.push({
         ...item,

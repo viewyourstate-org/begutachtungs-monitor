@@ -15,9 +15,12 @@
  * visitor does should trigger it (`app/utils/outcomes.ts` states the rule).
  * The table moves when a period closes or a new Antrag arrives; re-run both
  * scripts then, like `rvLatency.ts` for the base rates. A draft the table
- * does not name says what it said before — „bisher keine Regierungsvorlage"
- * — and beside it the day this table was measured (`antragCheckDe`), since
- * the claim is true and still the wrong story once an Antrag carried it.
+ * does not name says what it said before — „bisher keine Regierungsvorlage".
+ * Since 04.12.2026 the running period is matched live on top of this table
+ * (`server/utils/parliament/routePathsService.ts`), with the formulae this
+ * script writes; the table is its floor, the closed periods' whole answer,
+ * and the day it names is what the page says where the live match did not
+ * finish (`antragCheckDe`).
  *
  * TO REFRESH (04.12.2026): the lists are cached for good, so delete
  * `<cacheDir>/<GP>/list101-rv.json`, `list101-a.json` and `list81.json`
@@ -133,3 +136,14 @@ ${partial.join('\n')}
 }
 `)
 console.error(`Geschrieben: ${OUT}`)
+
+/* The formulae every Gesetzestext shares, as the join filtered them, for the
+ * server's live match (`routePathsService.ts`, 04.12.2026): one list over
+ * the periods, since the current period's own grows with every document. */
+const FORMULAE_OUT = join('shared', 'data', 'law-text-formulae.json')
+const formulae = new Set<number>()
+for (const gp of gps) {
+  for (const h of JSON.parse(await readFile(join(cacheDir, `${gp}-formulae.json`), 'utf8')) as number[]) formulae.add(h)
+}
+await writeFile(FORMULAE_OUT, `${JSON.stringify([...formulae].sort((a, b) => a - b))}\n`)
+console.error(`Geschrieben: ${FORMULAE_OUT} (${formulae.size} Schindeln)`)

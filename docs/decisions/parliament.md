@@ -104,15 +104,23 @@ areas: `docs/decisions.md`.
 - **A Länder § comparison runs only against a promulgation the Land itself
   names,** never against our own title search, even with one candidate: it
   fails when the right promulgation lies outside the window (§12.44).
-- **„Bisher keine Regierungsvorlage" says how far the Antrag search
-  reaches** (04.12.2026, `antragCheckDe`). The Initiativantrag route is a
-  hand-run table (`shared/utils/antragPathTable.ts`) that holds only Anträge
-  that were law on its measuring day, and a committee's own motion
-  (§ 27 GOG-NR) is not matched at all. Without the sentence a draft whose
-  text became law that way reads as shelved: 123/ME XXVIII for seven weeks
-  after 1162/A was promulgated, 129/ME via 684 d.B. still. Refresh the
-  table when a promulgated Antrag may carry a draft, as the header of
-  `scripts/corpus/meAntragTable.ts` says.
+- **A draft's text that came as a motion is matched as the laws arrive**
+  (04.12.2026, `routePathsService.ts`, `routeMatch.ts`). Two routes skip
+  the Regierungsvorlage and no pointer links either to the draft: the
+  Initiativantrag and the committee's own motion under § 27 GOG-NR (`BUA`,
+  filed under its Ausschussbericht). For the running period, every law RIS
+  keys by such a motion is held against the drafts without a Vorlage by
+  wording (`lawtext/textMatch.ts`, the script's measure and formulae);
+  closed periods read the measured table (`antragPathTable.ts`), which
+  stays the floor under the live match. A committee's motion is named as
+  „Ausschussantrag" wherever the route is named, and is no row of the
+  option „als Initiativantrag eingebracht". Before, the table was measured
+  by hand: 123/ME XXVIII read „Bisher keine Regierungsvorlage" for seven
+  weeks after 1162/A was promulgated, and 129/ME (→ 684 d.B.) was not
+  matched at all. Where the live match did not finish, the page says how
+  far the table reaches („Gerade nicht abrufbar: der Abgleich …",
+  `antragCheckDe`), and a law after the table's day is no row of „ohne
+  Begutachtung" until it ran.
 - **„In 298 d.B. genannt": a draft Parliament links to no Vorlage, whose
   title the Erläuterungen of another draft's Vorlage name** (14.11.2026,
   `server/utils/parliament/namedInRv.ts`). Parliament's links are not the
@@ -367,7 +375,9 @@ areas: `docs/decisions.md`.
   consulted under a different title and whose text took a path no record
   links still reads „ohne Begutachtung · kein Ministerialentwurf" (126 d.B.,
   Tabakgesetz, after 5/ME). Its own documents do not mention a Begutachtung,
-  so „A mention silences" (under „Ohne Begutachtung") does not reach it; a
-  draft under another title has no safe join yet.
+  so „A mention silences" (under „Ohne Begutachtung") does not reach it.
+  The wording match of the motion routes is the candidate join: next, a
+  Vorlage without a `preconst` pointer held against the drafts the same way
+  (planned 04.12.2026).
 - **„Upcoming" Begutachtungen** have no verified data source: the Parliament
   API knows a consultation only once it starts.

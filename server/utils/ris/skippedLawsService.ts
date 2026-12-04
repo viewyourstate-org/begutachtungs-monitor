@@ -23,6 +23,7 @@
  */
 import type { CommitteeConsultation, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '#shared/utils/antragPathTable'
+import { getRoutePaths } from '../parliament/routePathsService'
 import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
 import { gpHasEnded, periodAgainstSource, previousGp } from '#shared/utils/gp'
 import { todayIso } from '#shared/utils/format'
@@ -200,12 +201,18 @@ const buildSkippedLaws = defineCachedFunction(
     if (buaReading?.state === 'pending') return unavailable(gp, 'pending', false)
     const ausschussantraege = buaReading?.state === 'answered' ? buaReading.value : null
 
+    /* The motion routes, the running period's matched live (04.12.2026):
+     * waited for, since a law missing its route would read „ohne
+     * Begutachtung". Where the live match did not finish, the list is
+     * built again within ten minutes. */
+    const routes = await getRoutePaths(gp)
     const classified = classifySkippedLaws({
       gp,
       records,
       chains: [...Object.values(own.chains), ...(before?.ok ? Object.values(before.chains) : [])],
-      antragPaths: ANTRAG_PATHS,
-      antragPartial: ANTRAG_PARTIAL,
+      antragPaths: { ...ANTRAG_PATHS, [gp]: routes.paths },
+      antragPartial: { ...ANTRAG_PARTIAL, [gp]: [...routes.partial.initiativantrag] },
+      ausschussPartial: { [gp]: [...routes.partial.ausschussantrag] },
       vorlagen,
       antraege,
       drafts,
@@ -245,8 +252,16 @@ const buildSkippedLaws = defineCachedFunction(
     const unread = [...consultations.values()].some((c) => c === undefined) || [...mentions.values()].some((m) => m === undefined)
 
     const items: LawWithoutBegutachtung[] = []
+    /* Where the live match did not finish, a law that came without a
+     * Vorlage after the table's day may be a draft's motion not matched
+     * yet: it says nothing, as any check that did not run. */
+    let unmatched = false
     for (const { record, class: c } of refined) {
       if (c.kind !== 'none' && c.kind !== 'committee') continue
+      if (routes.checkedThrough !== null && record.datum > routes.checkedThrough) {
+        unmatched = true
+        continue
+      }
       const ityp = itypOf(c.item)
       items.push({
         bgblNumber: record.nummer,
@@ -273,7 +288,7 @@ const buildSkippedLaws = defineCachedFunction(
     // and come back on the next request, from the leaf cache.
     return {
       value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, items },
-      complete: vorlagen !== null && antraege !== null && drafts !== null && ausschussantraege !== null && !unread &&
+      complete: vorlagen !== null && antraege !== null && drafts !== null && ausschussantraege !== null && !unread && !unmatched &&
         ausschussantraege.every((a) => a.related !== undefined),
       ...(unread ? { pending: true } : {}),
     }

@@ -45,6 +45,7 @@ import { dedupeDraftList } from './draftList'
 import { getCurrentGp, getDraftsForGp, getGegenstand, getVorlagenForGp } from './drafts'
 import { buildNamedIndex, explanationsFormats, pdfParagraphs, type LinkedDraft, type VorlageReading, type WitnessVorlage } from './namedInRv'
 import { getStationMapForGp } from './stationMap'
+import { getRoutePaths } from './routePathsService'
 
 /** Vorlagen read at once — the documents are on disk after the first build, the records in memory. */
 const CONCURRENCY = 4
@@ -115,10 +116,17 @@ const buildIndex = defineCachedFunction(
       }
     }
 
+    /* The motion routes, the running period's matched live: a draft whose
+     * text a motion carries is no candidate (condition 1). Where the live
+     * match did not finish, the index is not whole. */
+    const routes = await getRoutePaths(gp)
+    if (routes.checkedThrough !== null) complete = false
+
     const result = await buildNamedIndex({
       gp,
       drafts,
       laterDrafts,
+      hasRoute: (inr) => Boolean(routes.paths[inr]),
       // The map's word where it has the draft: a Vorlage, or the Antrag route.
       linked: (inr) => {
         const c = chains[inr]

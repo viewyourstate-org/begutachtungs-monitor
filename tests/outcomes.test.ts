@@ -17,8 +17,7 @@ import {
 } from '../app/utils/outcomes'
 import { RV_LATENCY_CONTEXT_DAYS } from '../shared/utils/rvLatency'
 import type { DraftDetail } from '../shared/types'
-import { formatDateDe, todayIso } from '../shared/utils/format'
-import { antragPathsMeasuredOn } from '../shared/utils/antragPath'
+import { todayIso } from '../shared/utils/format'
 import { GP_STARTS, gpEndedOn, romanToInt } from '../shared/utils/gp'
 
 describe('RV base rates (scripts/corpus/rvLatency.ts, 2026-09-08)', () => {
@@ -245,24 +244,27 @@ describe('rvStationView', () => {
     expect(v.noRvBaseRate).toBeNull()
   })
 
-  /* 04.12.2026: 123/ME XXVIII read „bisher keine" for seven weeks after its
-   * Antrag had become law, because the table is measured by hand. */
-  it('says how far the Antrag search reaches beside „Bisher keine", and nowhere the state claims less or more', () => {
-    expect(rvStationView(draft()).antragCheck).toBe(antragCheckDe('XXVIII'))
-    expect(rvStationView(draft({ deadline: daysAgo(400) })).antragCheck).toBe(antragCheckDe('XXVIII'))
-    expect(rvStationView(draft({ active: true, deadline: daysAgo(-10) })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ enactment: enactment() })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ antragPath: antragPath(0.9) })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ gp: 'XXVII', gpEnded: true, gpEndedOn: '2024-10-23' })).antragCheck).toBeNull()
-    expect(rvStationView(draft({ chainCoverage: 'unknown' })).antragCheck).toBeNull()
+  /* 04.12.2026: the motion routes are matched live. Only where that match
+   * did not finish does the waiting state say up to when the search
+   * reaches (`antragCheckedThrough`). */
+  it('says how far the Antrag search reaches only where the live match did not finish', () => {
+    const behind = { antragCheckedThrough: '2026-12-04' } as Partial<DraftDetail>
+    expect(rvStationView(draft()).antragCheck).toBeNull()
+    expect(rvStationView(draft({ antragCheckedThrough: null })).antragCheck).toBeNull()
+    expect(rvStationView(draft(behind)).antragCheck).toBe(antragCheckDe('2026-12-04'))
+    expect(rvStationView(draft({ ...behind, deadline: daysAgo(400) })).antragCheck).toBe(antragCheckDe('2026-12-04'))
+    expect(rvStationView(draft({ ...behind, active: true, deadline: daysAgo(-10) })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, enactment: enactment() })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, antragPath: antragPath(0.9) })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, gp: 'XXVII', gpEnded: true, gpEndedOn: '2024-10-23' })).antragCheck).toBeNull()
+    expect(rvStationView(draft({ ...behind, chainCoverage: 'unknown' })).antragCheck).toBeNull()
   })
 
-  it('dates the Antrag search by the table and names the committee route it does not search', () => {
-    expect(antragCheckDe('XXVIII')).toBe(
-      `Nicht im Monitor: Ausschussanträge und Initiativanträge, die erst nach dem ${formatDateDe(antragPathsMeasuredOn('XXVIII')!)} Gesetz wurden. ` +
+  it('words the unfinished search as a passing gap, dated by the table', () => {
+    expect(antragCheckDe('2026-12-04')).toBe(
+      'Gerade nicht abrufbar: der Abgleich mit Initiativ- und Ausschussanträgen, die nach dem 04.12.2026 Gesetz wurden. ' +
       'Kam der Gesetzestext auf einem dieser Wege ins Parlament, steht das hier noch nicht.',
     )
-    expect(antragCheckDe('XX')).toBe('Nicht im Monitor: Ob der Gesetzestext als Initiativantrag oder Ausschussantrag ins Parlament kam.')
   })
 
   it('names the Initiativantrag instead of any waiting sentence, and the successor draft', () => {

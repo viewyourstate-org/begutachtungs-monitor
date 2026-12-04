@@ -14,6 +14,7 @@ import { getLawsWithoutBegutachtung } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
 import { getCurrentGp, getDraftsForGp, getGegenstand } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
+import { draftCarriedBy, routePathsWithin } from './routePathsService'
 import { assembleVorlageDetail, draftOfPreconst, pageKindOf, relatedItemsOf, relatedWithPages, type VorlageContent } from './vorlageDetailAssembly'
 import { EBR_DOKTYP, findBundesratObjection, lawOfEbr, type EbrContent } from './detailJson'
 import { anliegenPath } from '#shared/utils/anliegen'
@@ -132,6 +133,9 @@ async function evidenceOfNoBegutachtung(
   return findPrecedingDraft({ title, date: content.einlangen ?? null }, drafts.items) === null
 }
 
+/** The motion routes on a motion's page (`routePathsWithin`); past it the measured table answers. */
+const ROUTES_BUDGET_MS = 2_000
+
 export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail> {
   const [content, currentGp] = await Promise.all([requireVorlageItem(root), getCurrentGp()])
   // Not null: `requireVorlageItem` refused every item without a kind.
@@ -144,15 +148,23 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   )
   // A Vorlage that names its draft redirects there; the check would be moot.
   const named = itemKind === 'regierungsvorlage' && (content.preconst ?? []).some((p) => p?.ityp === 'ME')
+  const motion = itemKind === 'initiativantrag' || itemKind === 'ausschussantrag'
+  const routes = motion ? await routePathsWithin(root.gp, ROUTES_BUDGET_MS) : null
   const [evidence, relatedItems] = await Promise.all([
     named ? false : evidenceOfNoBegutachtung(root, itemKind, content, Boolean(enactment.bgblNumber)),
     // Only a committee's motion links what it relates to (its parent); the
     // other kinds name nothing on the page yet, so no record is read.
-    itemKind === 'ausschussantrag' ? relatedWithPages(content, getGegenstand) : Promise.resolve(relatedItemsOf(content.reference)),
+    itemKind === 'ausschussantrag'
+      ? relatedWithPages(content, getGegenstand, (gp, inr) => (gp === root.gp && routes ? draftCarriedBy(routes, gp, 'initiativantrag', inr) : null))
+      : Promise.resolve(relatedItemsOf(content.reference)),
   ])
+  /* The draft whose text this motion carries (04.12.2026): the motion
+   * routes, read on the server, so the page says what the draft's page
+   * says. */
+  const carriedDraft = routes && motion ? draftCarriedBy(routes, root.gp, itemKind, root.inr) : null
   // A parent this page names as consulted outranks the list: the station
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
   const withoutBegutachtung = evidence && !relatedItems.some((r) => r.consultedDraft)
-  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems })
+  return { ...assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems }), carriedDraft }
 }

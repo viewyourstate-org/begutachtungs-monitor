@@ -206,6 +206,12 @@ export interface DraftChain {
    */
   antragCitation?: string
   /**
+   * Set where `antragCitation` is a committee's own motion under § 27
+   * GOG-NR (04.12.2026): the citation is then its Ausschussbericht
+   * („684 d.B."). Absent: an Initiativantrag.
+   */
+  antragRoute?: 'ausschussantrag'
+  /**
    * When the Nationalrat decided the Vorlage, ISO — the date of the stage
    * „Beschluss im Nationalrat" in the Vorlage's `phase` record
    * (`findHouseDecisionDate`). The `parlament` station's date, for the
@@ -393,6 +399,12 @@ export interface AntragPath {
   antragShare: number
   /** Filed on or before the draft's Fristende — while the Begutachtung ran. */
   duringFrist: boolean
+  /**
+   * The committee's own motion under § 27 GOG-NR (04.12.2026): `antrag` is
+   * then the Ausschussbericht that carries it („684 d.B.", item `I`).
+   * Absent: an Initiativantrag, as every row of the measured table.
+   */
+  route?: 'ausschussantrag'
 }
 
 /** A TraceLink that knows which station of the process it belongs to. */
@@ -727,10 +739,16 @@ export interface DraftDetail extends Omit<DraftSummary, 'statementCount'> {
   /** Later same-title draft; only while this one has no Regierungsvorlage,
       searched in this and the next GP. `hasRv` stays null (not checked). */
   successor: RelatedDraft | null
-  /** The Initiativantrag path, where the draft has no Regierungsvorlage and
-      the wording ties it to a promulgated Antrag (`antragPathFor`); null
-      otherwise, and always null beside an `enactment`. */
+  /** The motion route — an Initiativantrag or the committee's own motion —,
+      where the draft has no Regierungsvorlage and the wording ties it to a
+      promulgated motion (`routePathsService.ts`); null otherwise, and
+      always null beside an `enactment`. */
   antragPath: AntragPath | null
+  /** How far the search for a motion route reached (04.12.2026): null
+      where every law of the period was matched; otherwise the day the
+      measured table reaches, laws after it unmatched (`antragCheckDe`).
+      Absent in an older payload: read as null. */
+  antragCheckedThrough?: string | null
   /** The Vorlage of another draft that names this one (`NamedInRv`); null
       where the rule does not hold, where the period's index could not be
       built whole, and always beside an `enactment`, an `antragPath` or a

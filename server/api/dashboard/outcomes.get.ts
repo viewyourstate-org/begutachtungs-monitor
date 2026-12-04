@@ -17,12 +17,15 @@
  * screen.
  */
 import type { ClosedOutcome, DraftSummary, DashboardOutcomes } from '#shared/types'
-import { antragPathFor, carriesDraft } from '#shared/utils/antragPath'
+import { carriesDraft } from '#shared/utils/antragPath'
+import { routePathOf, routePathsWithin } from '../../utils/parliament/routePathsService'
 import { rankByStatements } from '#shared/utils/draftOrder'
 import { getRankedPeriod } from '../../utils/parliament/rankedPeriod'
 
 /** As long as the list waits for the same index (`api/drafts`). */
 const NAMED_IN_RV_BUDGET_MS = 2_500
+/** The motion routes, within the same brake; past it the measured table answers. */
+const ROUTES_BUDGET_MS = 2_500
 
 async function resolveOutcome(item: DraftSummary): Promise<ClosedOutcome | null> {
   try {
@@ -30,14 +33,14 @@ async function resolveOutcome(item: DraftSummary): Promise<ClosedOutcome | null>
     /* The Initiativantrag route, as on the list (`stationMap.ts`): no
      * Vorlage, and the Antrag's Kundmachung instead — with the chain the
      * row reads its „als Initiativantrag" note from (`entryView.ts`). */
-    const path = outcome.rvCitation ? null : antragPathFor(item.gp, item.inr)
+    const path = outcome.rvCitation ? null : routePathOf(await routePathsWithin(item.gp, ROUTES_BUDGET_MS), item.inr)
     if (carriesDraft(path)) {
       const bgblNumber = path.antrag.bgblNumber
       return {
         ...item,
         rvCitation: null,
         bgblNumber,
-        chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber, filingOpen: false, antragCitation: path.antrag.citation },
+        chain: { station: 'bgbl', rvCitation: null, rvDate: null, bgblNumber, filingOpen: false, antragCitation: path.antrag.citation, ...(path.route ? { antragRoute: path.route } : {}) },
       }
     }
     /* No Vorlage of its own: another draft's may name it (`NamedInRv`), by

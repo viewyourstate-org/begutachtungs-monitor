@@ -60,7 +60,7 @@ import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStation
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
-import { antragRouteCitation } from '#shared/utils/antragPath'
+import { antragRouteCitation, committeeRouteCitation } from '#shared/utils/antragPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { LAND_NAME, landDraftPath, landLawName, landLawPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
 import { euLeadOf } from './euRecht'
@@ -491,6 +491,7 @@ export function viewOfDraft(
   /* The list's option „Gesetzesentwürfe, als Initiativantrag eingebracht"
    * holds exactly the rows this names (`antragRouteCitation`). */
   const antrag = antragRouteCitation(draft)
+  const committee = committeeRouteCitation(draft)
 
   return {
     key: `me-${draft.gp}-${draft.inr}`,
@@ -516,7 +517,7 @@ export function viewOfDraft(
      * procedural fact beside the citation, like „ohne Begutachtung". */
     // The Frist's level from its start (`draftFristStart`, 28.11.2026), as on
     // the draft's own page; the „Neu" mark above keeps Einlangen.
-    note: antrag ? `als Initiativantrag ${antrag}` : openFristNote(draftFristStart(draft), draft.deadline, draft.active),
+    note: antrag ? `als Initiativantrag ${antrag}` : committee ? `als Ausschussantrag ${committee}` : openFristNote(draftFristStart(draft), draft.deadline, draft.active),
     eu: euLeadOf(draft.eu),
     newLabel: draftNewLabel(draft, outcome),
     participation: { kind: 'count', count: draft.statementCount },

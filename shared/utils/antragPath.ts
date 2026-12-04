@@ -56,16 +56,6 @@ export function antragPathsCover(gp: string): boolean {
 }
 
 /**
- * The day a period's table was measured, or null outside it. The table
- * holds only Anträge that were law by then: a draft whose text came as an
- * Antrag later still reads „bisher keine Regierungsvorlage" until the next
- * run, so the page says how far the check reaches (`antragCheckDe`).
- */
-export function antragPathsMeasuredOn(gp: string): string | null {
-  return ANTRAG_PATHS_MEASURED[gp] ?? null
-}
-
-/**
  * The Antrag a Ministerialentwurf's list row names as the route its text took
  * („als Initiativantrag 1065/A", `viewOfDraft`), or null — the one condition
  * the row's words and the list's option „Gesetzesentwürfe, als Initiativantrag
@@ -73,8 +63,22 @@ export function antragPathsMeasuredOn(gp: string): string | null {
  * routes of `DraftChain.antragCitation`: the inferred one (this table) and the
  * stated successor of a Beschluss not promulgated.
  */
-export function antragRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'antragCitation'> | null }): string | null {
-  return !d.active && d.chain?.antragCitation ? d.chain.antragCitation : null
+export function antragRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null }): string | null {
+  return !d.active && d.chain?.antragCitation && d.chain.antragRoute !== 'ausschussantrag' ? d.chain.antragCitation : null
+}
+
+/**
+ * The committee's own motion a list row names as the route its text took
+ * („als Ausschussantrag 684 d.B.", 04.12.2026), or null. Not a row of the
+ * option „als Initiativantrag eingebracht", whose name it would make untrue.
+ */
+export function committeeRouteCitation(d: { active: boolean; chain?: Pick<DraftChain, 'antragCitation' | 'antragRoute'> | null }): string | null {
+  return !d.active && d.chain?.antragCitation && d.chain.antragRoute === 'ausschussantrag' ? d.chain.antragCitation : null
+}
+
+/** The route's word: „Initiativantrag" or „Ausschussantrag" (`AntragPath.route`). */
+export function routeWordDe(path: Pick<AntragPath, 'route'>): string {
+  return path.route === 'ausschussantrag' ? 'Ausschussantrag' : 'Initiativantrag'
 }
 
 /**
@@ -93,7 +97,8 @@ export function draftTookAntragRoute(d: {
   enactment: { bgblNumber: string | null; successor: { bgblNumber: string | null } | null } | null
 }): boolean {
   if (d.active) return false
-  if (!d.enactment) return carriesDraft(d.antragPath)
+  // The Initiativantrag only: a committee's motion is its own route (04.12.2026).
+  if (!d.enactment) return carriesDraft(d.antragPath) && d.antragPath.route !== 'ausschussantrag'
   return !d.enactment.bgblNumber && Boolean(d.enactment.successor?.bgblNumber)
 }
 
@@ -118,7 +123,8 @@ export function draftOfAntrag(gp: string, antragInr: number): { gp: string; inr:
 
 /** The Antrag's page at Parliament. */
 export function antragUrl(gp: string, path: AntragPath): string {
-  return `https://www.parlament.gv.at/gegenstand/${gp}/A/${path.antrag.inr}`
+  // A committee's motion is filed under its Ausschussbericht, item `I`.
+  return `https://www.parlament.gv.at/gegenstand/${gp}/${path.route === 'ausschussantrag' ? 'I' : 'A'}/${path.antrag.inr}`
 }
 
 /** „81 %" — whole percent, the precision the shingle measure supports. */

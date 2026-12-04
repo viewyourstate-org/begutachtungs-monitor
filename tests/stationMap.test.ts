@@ -43,6 +43,15 @@ vi.mock('../server/utils/parliament/bundesratObjection', async (importOriginal) 
   ...(await importOriginal<object>()),
   readBundesratObjection: vi.fn(async () => null),
 }))
+/* The motion routes as the measured table answers them: these tests are
+ * about the chain, the live match has its own (`routeMatch.test.ts`). */
+vi.mock('../server/utils/parliament/routePathsService', async () => {
+  const { ANTRAG_PATHS } = await import('../shared/utils/antragPathTable')
+  return {
+    routePathsWithin: vi.fn(async (gp: string) => ({ paths: ANTRAG_PATHS[gp] ?? {}, partial: { initiativantrag: new Set(), ausschussantrag: new Set() }, checkedThrough: null })),
+    routePathOf: (routes: { paths: Record<number, unknown> }, inr: number) => routes.paths[inr] ?? null,
+  }
+})
 vi.mock('../server/utils/ris/bgblService', () => ({
   findBgblIForVorlage: vi.fn(async () => null),
   findBgblForTreaty: vi.fn(async () => null),

@@ -55,10 +55,10 @@ import { PARLIAMENT as BASE, getJson, getText } from '../lib/http'
 import { cachedJson, cachedText } from '../lib/diskCache'
 import { pool } from '../lib/async'
 import type { MeAntragHit, SkippedReport, SkippedRow } from '../lib/skippedReport'
+import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, hash32, plainLawText as plainText } from '../../server/utils/lawtext/textMatch'
 
 const SCRIPT = 'corpus/meAntragJoin'
 const CONCURRENCY = 4
-const SHINGLE = 5
 /* No sketch any more (1 = keep everything). The mod sketch was meant to save
  * memory, but Initiativanträge are short — half the corpus is under 250
  * words, and at 1/16 nothing judgeable is left of 250 words. At 1/4, 36 of
@@ -70,7 +70,7 @@ const SKETCH_MOD = 1
 /* Below this number of shingles (~64 words) nothing is judged; the report
  * says the text is too short instead: a dozen shingles are always
  * „enthalten" in some Gesetzestext or other. */
-const MIN_SKETCH = 60
+const MIN_SKETCH = MIN_JUDGED_SHINGLES
 
 const gp = process.argv[2] ?? ''
 if (!gp || !/^[IVXLC]+$/.test(gp)) {
@@ -91,27 +91,8 @@ const fetchText = (url: string): Promise<string> => getText(url, RETRY)
 // Text → sketch
 // ---------------------------------------------------------------------------
 
-/* Words and Paragraph signs only. Numbers stay in: amounts and dates are
- * what tells two Novellen to the same law apart. HTML entities are removed,
- * not decoded — both sides come from the same source and are encoded
- * alike. */
-function plainText(html: string): string {
-  return String(html)
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&#?[a-z0-9]+;/gi, ' ')
-    .replace(/[^A-Za-zÄÖÜäöüß0-9§ ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .toLowerCase()
-    .trim()
-}
-
-/** FNV-1a, 32 bit. No cryptographic need, just spread. */
-function hash32(s: string): number {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) }
-  return h >>> 0
-}
+/* The text, its hash and the constants come from `server/utils/lawtext/textMatch.ts`,
+ * which the server's live match reads too (04.12.2026). */
 
 type Sketch = Set<number>
 
@@ -190,15 +171,9 @@ const detailOf = (ityp: string, inr: string): Promise<Detail> => cachedJson<Deta
   () => fetchJson(`${BASE}/gegenstand/${gp}/${ityp}/${inr}?json=True`),
 )
 
-/** The HTML version of the Gesetzestext. Both sides carry a group of that
- *  name ("Gesetzestext", on the motion "Gesetzestext (Arbeitsdokument
- *  ParlDion)"). Erläuterungen and Textgegenüberstellung stay out: they are of
- *  different length on the two sides and only dilute. */
+/** The HTML version of the Gesetzestext (`gesetzestextLink` in `textMatch.ts`). */
 function gesetzestextLink(detail: Detail): string | null {
-  const groups = detail?.content?.documents ?? []
-  const preferred = groups.find((g) => /^Gesetzestext/i.test(String(g?.title ?? '')))
-  const group = preferred ?? groups.find((g) => /Initiativantrag|Entwurf|Vorlage/i.test(String(g?.title ?? '')))
-  return (group?.documents ?? []).find((d) => d?.type === 'HTML')?.link ?? null
+  return linkOfGroups(detail?.content?.documents)
 }
 
 function textOf(ityp: string, inr: string): Promise<string> {
@@ -275,6 +250,11 @@ for (const s of allSketches) for (const h of s) df.set(h, (df.get(h) ?? 0) + 1)
 const dfLimit = Math.max(2, Math.ceil(allSketches.length * DF_MAX))
 let dropped = 0
 for (const s of allSketches) for (const h of [...s]) if ((df.get(h) ?? 0) > dfLimit) { s.delete(h); dropped++ }
+/* The formulae as the server reads them (04.12.2026): `meAntragTable.ts`
+ * merges the periods' lists into `shared/data/law-text-formulae.json`, so the
+ * live match (`routePathsService.ts`) filters what this run filtered. */
+await writeFile(join(cacheDir, `${gp}-formulae.json`),
+  JSON.stringify([...df].filter(([, n]) => n > dfLimit).map(([h]) => h).sort((a, b) => a - b)))
 console.error(`Formelfilter: ${df.size} verschiedene Schindeln, ` +
   `${[...df.values()].filter((n) => n > dfLimit).length} kommen in mehr als ${dfLimit} Dokumenten vor und fliegen raus ` +
   `(${dropped} Vorkommen).`)
@@ -368,7 +348,7 @@ console.log(`  Median ${q(noise, 0.5).toFixed(4)}  95 % ${noiseHigh.toFixed(4)} 
  * threshold lets through. True pairs with low coverage really do exist — a
  * draft can be rewritten between Begutachtung and filing — and this method
  * does not find those, in principle. */
-const FLOOR = 0.25
+const FLOOR = FLOOR_SHARE
 const threshold = Math.max(FLOOR, (noise.at(-1) ?? 0) * 3)
 const recall = truth.filter((s) => s >= threshold).length / Math.max(truth.length, 1)
 const recallAsym = truthAsym.filter((s) => s >= threshold).length / Math.max(truthAsym.length, 1)
@@ -389,7 +369,7 @@ console.log(`   das erst nach der Begutachtung dazukam — dort ist das Nichtfin
  * with the draft without being its continuation — typically another Novelle
  * to the same law. Only the strong step goes into the correction, the weak
  * one is reported as a range. */
-const STRONG = 0.6
+const STRONG = STRONG_SHARE
 
 // ---------------------------------------------------------------------------
 // 3. The match itself

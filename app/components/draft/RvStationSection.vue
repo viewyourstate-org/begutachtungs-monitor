@@ -2,7 +2,7 @@
 import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
-import { antragUrl } from '#shared/utils/antragPath'
+import { antragUrl, routeWordDe } from '#shared/utils/antragPath'
 import { bgblShort, formatDateDe } from '#shared/utils/format'
 import {
   namedInRvSourceDe,
@@ -153,7 +153,7 @@ const sources = computed(() =>
           </template>
           <template v-if="draft.antragPath && view.viaAntrag" #value-antrag>
             <p>
-              <ExternalLink :href="antragUrl(draft.gp, draft.antragPath)" class="link-inline">Initiativantrag {{ draft.antragPath.antrag.citation }}</ExternalLink>,
+              <ExternalLink :href="antragUrl(draft.gp, draft.antragPath)" class="link-inline">{{ routeWordDe(draft.antragPath) }} {{ draft.antragPath.antrag.citation }}</ExternalLink>,
               kundgemacht: {{ bgblShort(draft.antragPath.antrag.bgblNumber) }}
             </p>
           </template>
