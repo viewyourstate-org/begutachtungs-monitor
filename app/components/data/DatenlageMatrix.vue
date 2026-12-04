@@ -15,7 +15,8 @@
  * its panel (`DatenlageRowPanel`) and the rows without marks.
  *
  * ONE TABLE AT EVERY WIDTH, restyled by the sheet's width (`@container`):
- *  - from 44rem a table: the sources' column 10.75rem, equal step columns,
+ *  - from 44rem a table: the sources' column `TABLE_NAME_COL` with its line
+ *    (`TABLE_NAME_LINE`), equal step columns,
  *    a sticky head of the phases over the step heads, a hairline between
  *    the phases (at 650 px the drafts' ten heads had 48.6 px and
  *    „Kundmachung" overran its column; from 44rem the narrowest is 53.2 px);
@@ -55,7 +56,7 @@ import { DATENLAGE_SOURCE_PARAM, DATENLAGE_STEP_PARAM } from '#shared/utils/date
 import { datenlageCellLabel, datenlageCellMark, datenlageCellRest } from '#shared/utils/datenlageCell'
 import { datenlageAbsentHeaderId, datenlagePanelId, type DatenlageSheet, type DatenlageSheetStep } from '#shared/utils/datenlageSheet'
 import { DATENLAGE_HEAD_SCROLL, DATENLAGE_ROW_SCROLL, datenlageToggleTo } from '~/utils/datenlageMatrix'
-import { TABLE, TABLE_HEAD } from '~/utils/table'
+import { TABLE, TABLE_HEAD, TABLE_NAME_COL, TABLE_NAME_LINE } from '~/utils/table'
 
 const props = defineProps<{
   /** The sheet to draw: its bars and rows, its steps under its phases, its figures (`shared/utils/datenlageSheet.ts`). */
@@ -183,7 +184,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
         {{ sheet.caption }}
       </caption>
       <colgroup class="hidden @[44rem]:table-column-group">
-        <col class="w-[10.75rem]">
+        <col :class="TABLE_NAME_COL">
       </colgroup>
       <colgroup v-for="phase in phases" :key="phase.id" :span="phase.steps.length" class="hidden @[44rem]:table-column-group" />
 
@@ -192,7 +193,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
              marks, the strip's hairline drawn by the row, so it runs
              through the gaps between the clusters. -->
         <tr :class="[STRIP, 'shadow-[inset_0_-1px_0_var(--color-hairline)] @[44rem]:table-row @[44rem]:shadow-none']" :style="stripStyle">
-          <th rowspan="2" scope="col" class="hidden border-b border-hairline bg-surface @[44rem]:table-cell">
+          <th rowspan="2" scope="col" class="hidden border-r border-b border-hairline bg-surface @[44rem]:table-cell">
             <span class="sr-only">{{ DATENLAGE_MATRIX_DE.sourceColumn }}</span>
           </th>
           <th
@@ -281,7 +282,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
           >
             <th
               scope="row"
-              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[44rem]:relative @[44rem]:table-cell']"
+              :class="[si > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[44rem]:relative @[44rem]:table-cell', TABLE_NAME_LINE]"
             >
               <NuxtLink
                 :to="toggleTo(DATENLAGE_SOURCE_PARAM, source.id, openSource === source.id)"
@@ -329,7 +330,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
           :class="[DATENLAGE_ROW_SCROLL, STRIP, '@[44rem]:table-row']"
           :style="stripStyle"
         >
-          <th :id="datenlageAbsentHeaderId(row.id)" scope="row" :class="[group.rows.length > 0 && 'border-t border-hairline', 'col-span-full block p-0 text-left font-normal @[44rem]:table-cell']">
+          <th :id="datenlageAbsentHeaderId(row.id)" scope="row" :class="[group.rows.length > 0 && 'border-t border-hairline', TABLE_NAME_LINE, 'col-span-full block p-0 text-left font-normal @[44rem]:table-cell']">
             <span class="flex min-h-target w-full items-center gap-2 py-2 pr-2 pl-4 text-sm leading-snug font-medium text-ink @max-[44rem]:pl-2">
               <span class="size-4 shrink-0" aria-hidden="true" />
               <span>{{ row.rowName }}</span>

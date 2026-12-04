@@ -36,11 +36,11 @@
 
   Cells hyphenate (the page is `lang="de-AT"`): a German compound is wider
   than a narrow column, and the frame clips. In the fixed grid a column's
-  name hyphenates too; a row's name never breaks (its column is 10.5rem).
+  name hyphenates too; a row's name never breaks (its column is `TABLE_NAME_COL`).
 -->
 <script setup lang="ts" generic="K extends string">
 import type { RechtslageTableRow } from '#shared/utils/rechtslage'
-import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
+import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL, TABLE_NAME_COL, TABLE_NAME_LINE, TD, TH } from '~/utils/table'
 
 const props = defineProps<{
   caption: string
@@ -68,10 +68,9 @@ const groups = computed(() => {
 /** The columns that open a group, where the stacked form names the group. */
 const groupStarts = computed(() => new Set(props.columns.filter((c, i) => c.group && props.columns[i - 1]?.group !== c.group).map((c) => c.key)))
 /* The vertical lines (maintainer, 04.12.2026): the names' column always
- * carries one on its right, in both tables; a group draws its line on its
- * left only after the first group, so no two lines meet. */
+ * carries one on its right (`TABLE_NAME_LINE`); a group draws its line on
+ * its left only after the first group, so no two lines meet. */
 const groupLines = computed(() => new Set([...groupStarts.value].filter((k) => k !== props.columns[0]?.key)))
-const NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
 
 const open = ref(new Set<string>())
 const detailId = (id: string) => `${id}-wortlaut`
@@ -113,9 +112,9 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
         <caption class="sr-only">
           {{ caption }}
         </caption>
-        <!-- Fixed layout: the names' column 10.5rem, the answers in equal columns. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. -->
+        <!-- Fixed layout: the names' column as wide as `/datenlage`'s, the answers in equal columns. The browser's own widths gave a column of long answers the room and squeezed its neighbour to a word per line. -->
         <colgroup>
-          <col class="w-[10.5rem]">
+          <col :class="TABLE_NAME_COL">
           <col v-for="col in columns" :key="col.key">
         </colgroup>
         <thead :class="[TABLE_HEAD, 'hidden text-left @[44rem]:table-header-group']">
@@ -146,7 +145,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
         <template v-for="(row, ri) in rows" :key="row.id">
           <tbody class="block text-ink @[44rem]:table-row-group" :class="ri > 0 && '@max-[44rem]:border-t @max-[44rem]:border-hairline'">
             <tr :id="row.id" class="group relative block scroll-mt-24 cursor-pointer @max-[44rem]:pb-2 @[44rem]:static @[44rem]:table-row" :class="HOVER">
-              <th scope="row" :class="['block p-0 text-left align-top font-medium @[44rem]:relative @[44rem]:table-cell', NAME_LINE, HOVER, ri > 0 && RULE]">
+              <th scope="row" :class="['block p-0 text-left align-top font-medium @[44rem]:relative @[44rem]:table-cell', TABLE_NAME_LINE, HOVER, ri > 0 && RULE]">
                 <button
                   type="button"
                   :aria-expanded="open.has(row.id) ? 'true' : 'false'"

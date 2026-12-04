@@ -24,6 +24,17 @@ export const TABLE_HEAD = 'sticky top-0 z-10 bg-surface text-ink-muted'
  * taken back the same day: the page's grey ground and semibold ink.
  */
 export const TABLE_HEAD_CELL = 'border-b border-hairline-on-frame bg-surface text-xs'
+/*
+ * The names' column of a table whose rows are named and opened (the
+ * matrices of `/datenlage`, the tables of `/rechtslage`), one width for
+ * all so „Parlament und RIS" and „Niederösterreich" stand on one line,
+ * and a line on its right from 44rem (maintainer, 04.12.2026): a vertical
+ * line marks where a group of columns begins, and the names are a group
+ * of their own. Bars, notes and opened panels span the whole sheet and
+ * draw none.
+ */
+export const TABLE_NAME_COL = 'w-[10.75rem]'
+export const TABLE_NAME_LINE = '@[44rem]:border-r @[44rem]:border-r-hairline'
 export const TABLE_BODY = 'tabular-nums [&>tr+tr>*]:border-t [&>tr+tr>*]:border-hairline'
 export const TH = 'px-3 py-2 font-medium'
 export const TD = 'px-3 py-2'

@@ -130,7 +130,8 @@ the reasoning in full stands in that component's header comment.
   its table („Praxis", „Nicht geregelt"). No icons: words carry it, and
   the marks of `/datenlage` already mean something else. One thing, one
   word: the Länder's gazettes are „Amtsblatt" whatever their name. Fixed layout: the names'
-  column 10.5rem, the answers in equal columns, cells and heads hyphenate.
+  column as wide as `/datenlage`'s (`TABLE_NAME_COL`) with a line on its
+  right, the answers in equal columns, cells and heads hyphenate.
   Below a sheet of 44rem it stacks, as the matrices of `/datenlage` do. The
   page is `max-w-4xl` for it, as `/datenlage`, `/wege` and `/zahlen` are.
   A hash that names a row, or an anchor inside its detail, opens it.
@@ -556,7 +557,11 @@ the reasoning in full stands in that component's header comment.
   and `/zahlen` (`max-w-4xl`), and the table layout starts at a sheet of
   44rem (40rem until then: at 650 px the drafts' heads overran their
   48.6 px columns); the sources' column is 10.75rem, so „Parlament und RIS"
-  stands on one line. Below 44rem the strip that sticks names the phases
+  stands on one line, and carries a line on its right as the tables of
+  `/rechtslage` do (`TABLE_NAME_COL`, `TABLE_NAME_LINE`; maintainer,
+  04.12.2026): a vertical line marks where a group of columns begins, the
+  names are a group of their own, so the first phase is edged like the
+  others. Below 44rem the strip that sticks names the phases
   only, each over its group of marks. The step names stood upright over
   their swatches from 03.12.2026, after a first reader could not tell the
   squares apart on a phone, and went on 04.12.2026 (maintainer): upright
