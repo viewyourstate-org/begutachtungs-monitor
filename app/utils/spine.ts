@@ -54,7 +54,7 @@ import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
 import { landLawBegutachtungFacts } from './landLaw'
-import { namedInRvFactDe, namedInRvShortDe } from './outcomes'
+import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
 
 export type StationId = 'entwurf' | 'begutachtung' | 'rv' | 'parlament' | 'bgbl'
@@ -1248,7 +1248,7 @@ export function stations(d: DraftDetail, ctx: StationContext = {}, today: string
         : d.active
           ? ['ausstehend']
           : viaMotion
-            ? [`keine – als ${routeWordDe(viaMotion)} eingebracht`]
+            ? [motionRouteFactDe(viaMotion)]
             : named
               ? [namedInRvFactDe(named.rv.citation)]
               : d.gpEnded

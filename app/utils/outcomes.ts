@@ -14,7 +14,7 @@
  * it does not say the draft failed.
  */
 import { gapDe } from '#shared/utils/gaps'
-import type { DraftDetail, NamedInRv } from '#shared/types'
+import type { DraftDetail, MotionPath, NamedInRv } from '#shared/types'
 import { noRvVerdictDe } from './deadlines'
 import { RV_LATENCY_CONTEXT_DAYS } from '#shared/utils/rvLatency'
 import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
@@ -246,6 +246,21 @@ export function namedInRvFactDe(rvCitation: string): string {
   return `in ${rvCitation} genannt`
 }
 
+/**
+ * The state where an Antrag carried the draft's text (`carriesDraft`): the
+ * station's „Stand" (04.12.2026). „Keine" needs no proof beyond the route:
+ * the server attaches a route only to a draft without a Vorlage, and the
+ * Antrag's law is promulgated.
+ */
+export function motionRouteShortDe(path: MotionPath): string {
+  return `Keine Regierungsvorlage – als ${routeWordDe(path)} eingebracht`
+}
+
+/** The bar's row under „Regierungsvorlage" — the same words, lower case, as every row there. */
+export function motionRouteFactDe(path: MotionPath): string {
+  return `keine – als ${routeWordDe(path)} eingebracht`
+}
+
 /** The link under the quote, in the frame's „In den Erläuterungen" row. */
 export function namedInRvSourceDe(n: NamedInRv): string {
   return `Erläuterungen, ${n.rv.citation}`
@@ -448,7 +463,8 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
   const noRvBaseRate = d.enactment || lapsed || chainUnlinked || viaMotion || named ? null : rvBaseRateFor(d.gp)
 
   /* The station frame. The verdict is the row; what explains it (`context`,
-   * the base rate, the Antrag's matching) stands under the frame. */
+   * the base rate, a partial Antrag route) stands under the frame, and how a
+   * whole route was matched opens under „Methode". */
   const facts: RvFact[] = []
   /* „Sagt die Regierungsvorlage, was sie übernommen hat?" (29.11.2026): beside the Vorlage it is about,
    * right under „Eingebracht". The server sends it only with a Vorlage, and
@@ -471,9 +487,8 @@ export function rvStationView(d: DraftDetail | null | undefined): RvStationView 
     if (viaMotion && d.motionPath) {
       // The state first, as beside „genannt" (04.12.2026): under the
       // heading „Die Regierungsvorlage" the bare Antrag row left the reader
-      // to guess why an Antrag stood there. The rail's words for the same
-      // station („keine – als Ausschussantrag eingebracht").
-      facts.push({ key: 'stand', title: 'Stand', text: `Keine Regierungsvorlage – als ${routeWordDe(d.motionPath)} eingebracht` })
+      // to guess why an Antrag stood there.
+      facts.push({ key: 'stand', title: 'Stand', text: motionRouteShortDe(d.motionPath) })
       facts.push({ key: 'antrag', title: 'Antrag' })
     } else if (named) {
       // The state, then what carries it: the sentence that names the draft

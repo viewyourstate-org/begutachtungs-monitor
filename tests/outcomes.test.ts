@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  motionRouteFactDe,
   gpEndedBodyDe,
   gpEndedHeadlineDe,
   RV_BASE_RATES,
@@ -284,7 +285,14 @@ describe('rvStationView', () => {
     expect(v.noRvBaseRate).toBeNull()
     expect(v.facts.map((f) => f.key)).toEqual(['stand', 'antrag', 'nachfolger'])
     // The state says why an Antrag stands under „Die Regierungsvorlage".
-    expect(v.facts[0]!.text).toMatch(/^Keine Regierungsvorlage – als \S+ eingebracht$/)
+    expect(v.facts[0]!.text).toBe('Keine Regierungsvorlage – als Initiativantrag eingebracht')
+  })
+
+  it('names the committee motion in the state and on the rail alike', () => {
+    const path = { ...motionPath(0.9)!, route: 'ausschussantrag' } as DraftDetail['motionPath']
+    expect(rvStationView(draft({ deadline: daysAgo(400), motionPath: path })).facts[0]!.text)
+      .toBe('Keine Regierungsvorlage – als Ausschussantrag eingebracht')
+    expect(motionRouteFactDe(path!)).toBe('keine – als Ausschussantrag eingebracht')
   })
 
   it('dates the handoff in its own row while the GP runs', () => {

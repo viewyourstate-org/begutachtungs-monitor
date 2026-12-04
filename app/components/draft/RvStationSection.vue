@@ -85,9 +85,9 @@ const credit = computed<{ own: OwnClaim; method: 'genannt' | 'antrag' | null } |
   return null
 })
 
-/* The motion route's note under the frame: whole where the frame does not
- * name the Antrag; where it does, only the Einlangen during the Frist is
- * left to say — how the Antrag was matched is „Methode" (04.12.2026). */
+/* The motion route's note under the frame (`MotionPathNote`): a partial
+ * route always; a whole one only for its Einlangen during the Frist, since
+ * the frame names it and „Methode" says how it was matched (04.12.2026). */
 const motionNote = computed(() => {
   const p = props.draft.motionPath
   return !!p && (!props.view.viaMotion || p.duringFrist)
@@ -97,8 +97,15 @@ const motionNote = computed(() => {
  * Erläuterungen — a free work, the Vorlage's station — beside the Verlauf
  * the frame rests on, and the match of title and sentence is ours. */
 /* „Sagt die Regierungsvorlage, was sie übernommen hat?" quotes the same document, where it shows a passage or a search of it. */
+/* An Antrag route the frame names (04.12.2026): the match read both
+ * Gesetzestexte from Parliament (`routePathsService.ts`), so the line that
+ * names the „Zuordnung" ours names them too, each under its own terms. */
 const sources = computed(() =>
-  props.view.named || props.view.takenUp?.own ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Erläuterungen', 'rv')] : PARLIAMENT_HISTORY_SOURCES,
+  props.view.named || props.view.takenUp?.own
+    ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Erläuterungen', 'rv')]
+    : props.view.viaMotion
+      ? [...PARLIAMENT_HISTORY_SOURCES, parliamentDocumentSource('Gesetzestext des Entwurfs', 'me'), parliamentDocumentSource('Gesetzestext des Antrags', 'antrag')]
+      : PARLIAMENT_HISTORY_SOURCES,
 )
 </script>
 
@@ -231,8 +238,9 @@ const sources = computed(() =>
           </template>
         </SectionCredits>
         <!-- What explains the frame's verdict: what is open, how far the
-             search for a motion reaches, how a motion was matched, or for
-             „genannt" why no comparison follows. -->
+             search for a motion reaches, a motion that carried part of the
+             text or was filed during the Frist, or for „genannt" why no
+             comparison follows. -->
         <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || motionNote)" class="mt-4 space-y-2">
           <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
           <GapNote v-if="view.motionCheck" :text="view.motionCheck" class="text-sm text-ink-secondary" />
@@ -241,7 +249,6 @@ const sources = computed(() =>
             :path="draft.motionPath"
             :gp="draft.gp"
             :deadline="draft.deadline"
-            :lead="!view.viaMotion"
             :class="view.context ? 'pt-1' : ''"
           />
         </div>
