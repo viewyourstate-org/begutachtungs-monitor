@@ -99,7 +99,10 @@ import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
  *    works it out itself (`inferred` until 04.12.2026).
  *  - `closed`: published for people, programs shut out („nicht im Monitor"
  *    named those cells until 04.12.2026; they are the source's, not the
- *    monitor's choice).
+ *    monitor's choice). Also a cell whose only place shuts programs out
+ *    (a 403, a CAPTCHA, a robots.txt that excludes them or fails) where
+ *    nobody could see what people find there; its text says what is known.
+ *    A blocked cell is never `unknown` (maintainer, 04.12.2026).
  *  - `unknown`: nobody has looked.
  *
  * „Nicht im Monitor" (`outOfScope`, 04.12.2026) is no answer any more: a

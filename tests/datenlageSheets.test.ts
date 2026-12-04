@@ -173,8 +173,10 @@ describe('the legend and the fold of each sheet', () => {
   it('counts each sheet\'s marks as decided (04.12.2026)', () => {
     expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 9, derived: 6, publishedPart: 6, partialNone: 8 })
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
-    // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4).
-    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 4, none: 10, publishedPart: 7, publishedNone: 19, closed: 9, unknown: 30 })
+    // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
+    // 30 after its morning, none after its afternoon: what a source shuts programs away from is
+    // „für Programme gesperrt“, the rest read in full.
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 10, none: 16, publishedPart: 7, publishedNone: 13, closed: 33 })
   })
 
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
@@ -191,7 +193,6 @@ describe('the legend and the fold of each sheet', () => {
     expect(legend(DATENLAGE_ANLIEGEN_SHEET)).toEqual([
       ['Füllung (Quelle)', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht oder für Programme gesperrt']]],
       ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
-      [null, [['unknown', 'nicht erhoben']]],
     ])
     // A sheet with only one kind of white names it alone.
     const onlyClosed = { groups: [{ key: 'x', label: 'x', rows: [{ ...datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)[1]!, cells: { a: { source: 'closed' as const } } }] }] }
@@ -248,7 +249,8 @@ describe('the legend and the fold of each sheet', () => {
     // The drafts' sheet has no cell „nicht erhoben“ since 04.12.2026, so its fold no longer explains it.
     expect(used(DATENLAGE_DRAFT_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'derived']], ['frame', ['readAll', 'readPart', 'readNone']]])
     expect(used(DATENLAGE_EU_SHEET)).toEqual([['fill', ['published', 'partial']], ['frame', ['readAll', 'readPart', 'readNone']]])
-    expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'closed']], ['frame', ['readAll', 'readPart', 'readNone']], ['unsaid', ['unknown']]])
+    // Nor has „Anliegen“ since the afternoon of 04.12.2026.
+    expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'closed']], ['frame', ['readAll', 'readPart', 'readNone']]])
   })
 
   it('groups an opened step over every row of its sheet by mark, in the decided order, losing none', () => {
@@ -323,25 +325,30 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     // Measured on 04.12.2026: no number in law, no field on the page; the words say so, lest
     // „nicht veröffentlicht“ read as a number withheld.
     expect(cell('ooe', 'unterstuetzung')).toEqual({ source: 'none', text: 'eine Zahl sieht das Landesrecht nicht vor, und die Seite einer Petition hat kein Feld dafür' })
-    expect(mark('stmk', 'liste')).toBe('unknown')
+    // A blocked cell is never „nicht erhoben“ (maintainer, 04.12.2026).
+    expect(mark('stmk', 'liste')).toBe('closed')
     expect(mark('ktn', 'liste')).toBe('none')
-    expect(cell('ktn', 'verlauf')).toEqual({ source: 'unknown' })
-    expect(cell('vbg', 'verlauf')).toEqual({ source: 'published', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, manchmal die Anhörung des erweiterten Präsidiums, keine Zuweisung und keinen Status' })
-    for (const land of LAND_CODES.filter((l) => l !== 'w')) expect(cell(land, 'folge'), land).toEqual({ source: 'unknown' })
+    expect(cell('ktn', 'verlauf')).toEqual({ source: 'closed', text: 'das PDF einer Sitzung nennt die Zuweisung an einen Ausschuss' })
+    // Read in full on 04.12.2026: the hearing on 44 of the 53 pages since 2017.
+    expect(cell('vbg', 'verlauf')).toEqual({ source: 'partial', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, seit 2017 meist auch den der Anhörung des erweiterten Präsidiums; keinen Status' })
+    const folge = Object.fromEntries(LAND_CODES.filter((l) => l !== 'w').map((l) => [l, mark(l, 'folge')]))
+    expect(folge).toEqual({ bgld: 'none', ktn: 'closed', noe: 'none', ooe: 'partialNone', sbg: 'closed', stmk: 'closed', t: 'closed', vbg: 'none' })
+    for (const [row, cells] of Object.entries(DATENLAGE_ANLIEGEN_CELLS)) for (const [step, c] of Object.entries(cells)) expect(c.source, `${row}/${step}`).not.toBe('unknown')
   })
 
-  it('says of Salzburg what the Land\'s „Liste aller Petitionen" carries, and leaves „nicht erhoben" what only a petition\'s page could say (04.12.2026)', () => {
-    // The list was read once, from a saved copy: date, title, electronic supports, status.
+  it('says of Salzburg what the Land\'s „Liste aller Petitionen" carries, every cell „für Programme gesperrt" while its robots.txt fails (04.12.2026)', () => {
+    // The list was read once, from a saved copy: date, title, electronic supports, status. The
+    // portal and the Landtag's register share a host whose robots.txt answered 503 three times.
     expect(DATENLAGE_ANLIEGEN_CELLS.sbg).toEqual({
-      liste: { source: 'published', monitor: 'none', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
-      wer: { source: 'unknown', text: 'die Liste nennt es nicht; die Seite einer Petition ist nicht gelesen' },
-      unterstuetzung: { source: 'published', monitor: 'none', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
-      verlauf: { source: 'unknown', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
-      stellungnahmen: { source: 'unknown', text: 'das Landtags-Geschäftsordnungsgesetz sieht keine vor; die Seite einer Petition ist nicht gelesen' },
-      erledigung: { source: 'unknown', text: 'die Liste nennt „Offen“ oder „Erledigt“; der Ausschuss berichtet dem Landtag, doch welcher Bericht zu welcher Petition gehört, ist nicht gelesen' },
-      folge: { source: 'unknown' },
+      liste: { source: 'closed', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
+      wer: { source: 'closed', text: 'die Liste nennt es nicht; die Seite einer Petition steht auf demselben Portal' },
+      unterstuetzung: { source: 'closed', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
+      verlauf: { source: 'closed', text: 'die Liste nennt nur einen Status; die Seite einer Petition steht auf demselben Portal' },
+      stellungnahmen: { source: 'closed', text: 'das Landtags-Geschäftsordnungsgesetz sieht keine vor' },
+      erledigung: { source: 'closed', text: 'die Liste nennt „Offen“ oder „Erledigt“; der Ausschuss berichtet dem Landtag in einer Beilage, die das Register des Landtags führt' },
+      folge: { source: 'closed', text: 'die Liste hat kein Feld dafür' },
     })
-    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“.')
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“. Beide liegen auf einem Server, dessen robots.txt am 04.12.2026 nur mit Fehlern antwortete; bis sie antwortet, gelten sie als für Programme gesperrt.')
     // No cell and no summary carries a date of the duty to publish: „seit 1. Juli 2025" was
     // the day of the paragraph's current wording, not of the duty (in force since 04.04.2015).
     for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) {
@@ -353,16 +360,18 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
 
   it('splits what was „nicht im Monitor" three ways (04.12.2026): a source that shuts programs out, a rule of the monitor, a row that left', () => {
     const ep = DATENLAGE_ANLIEGEN_CELLS['ep-petition']!
-    expect(Object.entries(ep).filter(([, c]) => c.source === 'closed').map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'erledigung'])
+    expect(Object.entries(ep).filter(([, c]) => c.source === 'closed').map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'stellungnahmen', 'erledigung', 'folge'])
     // The tail „; das Portal weist Programme ab" is the label's now.
     for (const [k, c] of Object.entries(ep)) expect(c.text ?? '', k).not.toMatch(/weist Programme ab/)
     expect(cell('t', 'liste')).toEqual({ source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; ihre robots.txt schließt Programme aus' })
     expect(datenlageCellLabel(cell('t', 'liste'))).toBe('für Programme gesperrt')
     const closed = Object.entries(DATENLAGE_ANLIEGEN_CELLS).flatMap(([row, cells]) => Object.entries(cells).filter(([, c]) => c.source === 'closed').map(([step]) => `${row}/${step}`))
-    // What the monitor may not read is not „veröffentlicht“ for it (maintainer, 04.12.2026): Tirol's
-    // overview, measured that day, gives three more cells, closed until the Landtagsdirektion answers.
-    expect(closed).toHaveLength(9)
-    expect(closed.filter((c) => c.startsWith('t/'))).toEqual(['t/liste', 't/unterstuetzung', 't/verlauf', 't/erledigung'])
+    // What the monitor may not read is not „veröffentlicht“ for it, and a blocked cell is never
+    // „nicht erhoben“ (maintainer, 04.12.2026): the EU Parliament's portal, Kärnten, Salzburg, the
+    // Steiermark but its course, and Tirol, every cell.
+    expect(closed).toHaveLength(33)
+    expect(closed.filter((c) => c.startsWith('t/'))).toEqual(['t/liste', 't/wer', 't/unterstuetzung', 't/verlauf', 't/stellungnahmen', 't/erledigung', 't/folge'])
+    expect(closed.filter((c) => c.startsWith('stmk/'))).not.toContain('stmk/verlauf')
   })
 
   it('uses no state „entfällt": no cell needs one', () => {

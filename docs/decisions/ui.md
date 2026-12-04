@@ -360,7 +360,13 @@ the reasoning in full stands in that component's header comment.
   new source's cells „für Programme gesperrt" until the publisher has
   answered (Tirol's petition overview: Liste, Unterstützungen, Verlauf,
   Erledigung). A source the monitor already reads keeps its cells while it
-  asks (`foundations.md`); with a no they turn too. The
+  asks (`foundations.md`); with a no they turn too. The same for a 403, a
+  CAPTCHA and a `robots.txt` that fails (RFC 9309 reads an unreachable one
+  as excluding everything): a cell whose only place turns programs away is
+  „für Programme gesperrt", also where nobody could see what people find
+  there, and its text says what is known; „nicht veröffentlicht" only where
+  the law or the publisher says so. A blocked cell is never „nicht erhoben"
+  (maintainer, 04.12.2026). The
   label composes the two answers („teilweise veröffentlicht, der Monitor
   liest es nicht"), an opened step groups its sources by mark, and the
   legend has a line for the fill and a line for the frame, the frame's
