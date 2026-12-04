@@ -7,12 +7,13 @@
  * sees its own state beside the others'. So the page describes and never
  * grades: no totals per source, no order but the levels and the alphabet,
  * and every missing piece says whose it is. Only a gap of the source is the
- * source's to close; a gap of the monitor is ours (`DATENLAGE_STATE_META`,
- * `owner`).
+ * source's to close; a gap of the monitor is ours: since 04.12.2026 every
+ * cell answers both apart (`DatenlageCell`, the source's fill and the
+ * monitor's frame of its mark).
  *
  * The page shows the cells once since 03.12.2026, as a matrix of marks:
  * the sources down the page under their levels' bars, the steps across
- * (`DATENLAGE_LEVEL_GROUPS`, `DATENLAGE_MARKS`). A source's row opens to
+ * (`DATENLAGE_LEVEL_GROUPS`, `datenlageCellMark`). A source's row opens to
  * its words (`?quelle=`), a step's column to every source's words for it
  * (`?schritt=`), so a Land sent `/datenlage?quelle=tirol#tirol` reads its
  * own. The blocks „Nach Quelle" that said it a second time went with it.
@@ -23,8 +24,9 @@
  * (`datenlageAnliegen.ts`), drawn by the one component from
  * `datenlageSheet.ts`.
  *
- * Each cell is a state and one text (03.12.2026): the words a reader reads
- * after the state's label and a colon. Until then a cell carried two, a few
+ * Each cell is its answers and one text (03.12.2026): the words a reader reads
+ * after the cell's label and a colon (two answers since 04.12.2026, one
+ * label composed of both, `datenlageCellLabel`). Until then a cell carried two, a few
  * words for a table of the Länder in the lists that no longer exists
  * (`LAND_COVERAGE`'s `cells`) and a reason written for this page, and an
  * opened row printed both: „liest der Monitor noch nicht: nicht gelesen –
@@ -37,7 +39,8 @@
  * `docs/research/datenlage-pruefung.md` checked those states against the
  * Länder's own pages and the lists (14.11.2026); the cells it corrected say
  * so beside them. Where neither memo nor another measured source settles a
- * cell, its state is `notSurveyed` — never a guess.
+ * cell, it is `unknown` („nicht erhoben", `notSurveyed` until 04.12.2026) —
+ * never a guess.
  *
  * The Bund's cells come from `docs/api-exploration.md` (§1 Parliament, §2
  * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
@@ -71,110 +74,141 @@ import countData from '../data/datenlage.json'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
 import { formatDateDe, formatNumberDe } from './format'
-import { GAP_LEAD_DE } from './gaps'
 import { romanToInt } from './gp'
 import { GENAUIGKEIT, GENAUIGKEIT_PATH, landList, wegFunnel } from './genauigkeit'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
- * The state of one cell. Four say what the SOURCE does, three what the
- * MONITOR does — the distinction the page exists for — and one says that
- * nobody has looked (`notSurveyed`). No „not applicable": every step exists
- * at every source read so far, and a state no cell uses would only stand in
- * the legend. The three states of the law step went with it to
- * `/rechtslage` (29.11.2026).
+ * A cell answers two questions (maintainer, 04.12.2026): what the SOURCE
+ * publishes for the step, and what the MONITOR reads of that. Its mark
+ * draws both, the source as the fill and the monitor as the frame
+ * (`DatenlageMark.vue`). Until then a cell had one of eight states, four
+ * about the source, three about the monitor and „nicht erhoben"; readers
+ * could not tell whose gap a mark showed, and one state could not say both
+ * („teilweise veröffentlicht" for Burgenland's few Textgegenüberstellungen,
+ * which the monitor does not read). The union keeps the impossible cells
+ * out: no answer of the monitor where the source publishes nothing, and
+ * „vom Monitor selbst zugeordnet" (`derived`) only there.
  *
- * `outOfScope` („nicht im Monitor", 04.12.2026, with the tables „Anliegen"
- * and „Gesetzgebung der EU") is the gap kind of the same name
- * (`shared/utils/gaps.ts`): what the monitor does not take up, for every
- * case of its kind, by design. Its label is that gap's lead word, so the
- * page and every gap sentence say one word for one thing. No cell of the
- * drafts' matrix has it.
+ *  - `published`, `partial`: the source publishes all of it or a part, and
+ *    the monitor reads what there is (`all`), a part of it, or nothing of it.
+ *    Nothing says „noch": some such cells are names of private persons the
+ *    monitor never shows, and the cell's text says why.
+ *  - `none`: the source does not publish it; `derived` where the monitor
+ *    works it out itself (`inferred` until 04.12.2026).
+ *  - `closed`: published for people, programs shut out („nicht im Monitor"
+ *    named those cells until 04.12.2026; they are the source's, not the
+ *    monitor's choice).
+ *  - `unknown`: nobody has looked.
  *
- * `ownObject` („eigenes Verfahren", 16.11.2026 to 03.12.2026) was the
- * EU's, for the steps its lawmaking does not walk. It went with the EU's
- * cells: what the monitor reads of the EU stands in its own table
+ * „Nicht im Monitor" (`outOfScope`, 04.12.2026) is no answer any more: a
+ * row the monitor leaves out entirely leaves the table (Wien's petition),
+ * and a single cell the monitor leaves out by its own rule reads
+ * „veröffentlicht, der Monitor liest es nicht". What the LAW prescribes is
+ * no step here (29.11.2026, `/rechtslage`), and the EU's „eigenes
+ * Verfahren" (`ownObject`) went with its cells on 03.12.2026
  * (`datenlageEu.ts`).
  */
-export type DatenlageState =
-  | 'published'
-  | 'partial'
-  | 'inferred'
-  | 'notPublished'
-  | 'partlyRead'
-  | 'notRead'
-  | 'outOfScope'
-  | 'notSurveyed'
+export type DatenlageSourceState = 'published' | 'partial' | 'none' | 'closed' | 'unknown'
+export type DatenlageMonitorState = 'all' | 'part' | 'none'
 
-/** Whose gap a state is: the source's, the monitor's, or nobody's. */
-export type DatenlageGapOwner = 'source' | 'monitor' | null
+/**
+ * One cell: its two answers, and the words a reader reads after the cell's
+ * label and a colon. A gap (every cell but „veröffentlicht" read whole)
+ * says why; a cell read whole has words only where they add a fact (since
+ * when, where, a limit). The words never repeat the label, are never a
+ * bare „ja", „nein" or „–", start lower-case unless with a noun and end
+ * without a period (`tests/datenlage.test.ts`).
+ */
+export type DatenlageCell =
+  | { source: 'published' | 'partial'; monitor: DatenlageMonitorState; text?: string }
+  | { source: 'none'; derived?: true; text?: string }
+  | { source: 'closed'; text?: string }
+  | { source: 'unknown'; text?: string }
 
-export interface DatenlageStateMeta {
-  /** The state in words, as a cell shows it. */
-  label: string
-  /** One sentence for the legend. */
-  meaning: string
-  owner: DatenlageGapOwner
+/**
+ * A cell's mark: the combination of its two answers, one key each, in the
+ * order an opened step groups them (`DATENLAGE_MARK_ORDER`). `published` is
+ * „veröffentlicht" read whole, `publishedPart` read in part, `publishedNone`
+ * not read; the same for `partial`. The cells of the Länder are written as
+ * a mark and a text (`StateAndText`), one line each.
+ */
+export type DatenlageMark =
+  | 'published' | 'publishedPart' | 'publishedNone'
+  | 'partial' | 'partialPart' | 'partialNone'
+  | 'derived' | 'none' | 'closed' | 'unknown'
+
+export const DATENLAGE_MARK_ORDER: readonly DatenlageMark[] = [
+  'published', 'publishedPart', 'publishedNone',
+  'partial', 'partialPart', 'partialNone',
+  'derived', 'none', 'closed', 'unknown',
+]
+
+const MARK_CELL: Readonly<Record<DatenlageMark, DatenlageCell>> = {
+  published: { source: 'published', monitor: 'all' },
+  publishedPart: { source: 'published', monitor: 'part' },
+  publishedNone: { source: 'published', monitor: 'none' },
+  partial: { source: 'partial', monitor: 'all' },
+  partialPart: { source: 'partial', monitor: 'part' },
+  partialNone: { source: 'partial', monitor: 'none' },
+  derived: { source: 'none', derived: true },
+  none: { source: 'none' },
+  closed: { source: 'closed' },
+  unknown: { source: 'unknown' },
 }
 
-/** The order of the groups in an opened row of the overview and of the legend. */
-export const DATENLAGE_STATE_ORDER: readonly DatenlageState[] = [
-  'published',
-  'partial',
-  'inferred',
-  'notPublished',
-  'partlyRead',
-  'notRead',
-  'outOfScope',
-  'notSurveyed',
-]
+/** The cell a mark stands for, with its text where it has one. */
+export function datenlageCell(mark: DatenlageMark, text?: string): DatenlageCell {
+  return text ? { ...MARK_CELL[mark], text } : { ...MARK_CELL[mark] }
+}
+
+/** A cell's mark. */
+export function datenlageCellMark(cell: DatenlageCell): DatenlageMark {
+  switch (cell.source) {
+    case 'published': return cell.monitor === 'all' ? 'published' : cell.monitor === 'part' ? 'publishedPart' : 'publishedNone'
+    case 'partial': return cell.monitor === 'all' ? 'partial' : cell.monitor === 'part' ? 'partialPart' : 'partialNone'
+    case 'none': return cell.derived ? 'derived' : 'none'
+    default: return cell.source
+  }
+}
+
+/** What the monitor reads of a cell, where the source publishes something; null elsewhere. */
+export function datenlageCellMonitor(cell: DatenlageCell): DatenlageMonitorState | null {
+  return cell.source === 'published' || cell.source === 'partial' ? cell.monitor : null
+}
+
+/**
+ * The words of a cell's two answers, composed into its label
+ * (`datenlageCellLabel`): the source's words, then the monitor's clause
+ * where it does not read what there is. Ten combinations from two small
+ * maps, not ten literals.
+ */
+const SOURCE_DE: Readonly<Record<DatenlageSourceState, string>> = {
+  published: 'veröffentlicht',
+  partial: 'teilweise veröffentlicht',
+  none: 'nicht veröffentlicht',
+  closed: 'für Programme gesperrt',
+  unknown: 'nicht erhoben',
+}
+const MONITOR_DE: Readonly<Record<Exclude<DatenlageMonitorState, 'all'>, string>> = {
+  part: 'der Monitor liest einen Teil davon',
+  none: 'der Monitor liest es nicht',
+}
+const DERIVED_DE = 'vom Monitor selbst zugeordnet'
+
+/**
+ * A cell in words, as an opened row, an opened step and a mark's hidden
+ * text say it: „veröffentlicht", „teilweise veröffentlicht, der Monitor
+ * liest es nicht", „nicht veröffentlicht, vom Monitor selbst zugeordnet".
+ */
+export function datenlageCellLabel(cell: DatenlageCell): string {
+  const monitor = datenlageCellMonitor(cell)
+  const clause = monitor && monitor !== 'all' ? MONITOR_DE[monitor] : cell.source === 'none' && cell.derived ? DERIVED_DE : null
+  return clause ? `${SOURCE_DE[cell.source]}, ${clause}` : SOURCE_DE[cell.source]
+}
 
 /** The name of the EU's own table (`datenlageEu.ts`), which the sentence under the drafts' matrix points to. */
 export const EU_OBJECT_NAME_DE = 'Gesetzgebung der EU'
-
-export const DATENLAGE_STATE_META: Record<DatenlageState, DatenlageStateMeta> = {
-  published: {
-    label: 'veröffentlicht',
-    meaning: 'Die Quelle veröffentlicht es, und der Monitor liest es.',
-    owner: null,
-  },
-  partial: {
-    label: 'teilweise veröffentlicht',
-    meaning: 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.',
-    owner: 'source',
-  },
-  inferred: {
-    label: 'nicht genannt, vom Monitor erschlossen',
-    meaning: 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.',
-    owner: 'source',
-  },
-  notPublished: {
-    label: 'nicht veröffentlicht',
-    meaning: 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.',
-    owner: 'source',
-  },
-  partlyRead: {
-    label: 'liest der Monitor teilweise',
-    meaning: 'Die Quelle veröffentlicht es; der Monitor liest bisher nur einen Teil davon.',
-    owner: 'monitor',
-  },
-  notRead: {
-    label: 'liest der Monitor noch nicht',
-    meaning: 'Die Quelle veröffentlicht es; der Monitor liest es noch nicht.',
-    owner: 'monitor',
-  },
-  outOfScope: {
-    // The gap kind's lead word, lower case (`GAP_LEAD_DE.outOfScope`).
-    label: `${GAP_LEAD_DE.outOfScope.charAt(0).toLowerCase()}${GAP_LEAD_DE.outOfScope.slice(1)}`,
-    meaning: 'Der Monitor nimmt es nicht auf, für jeden Fall dieser Art. Warum, steht dabei: der Schutz von Personen, eine Quelle, die Programme abweist, oder ein Gegenstand, der keine Gesetzgebung ist.',
-    owner: 'monitor',
-  },
-  notSurveyed: {
-    label: 'nicht erhoben',
-    meaning: 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.',
-    owner: null,
-  },
-}
 
 /**
  * The day the cells were held against the sources: the Länder's states
@@ -212,7 +246,8 @@ export interface DatenlageStepInfo {
    * Whether the monitor keeps what a source takes offline again at this
    * step, one sentence in the opened step before „Was der Monitor dafür bräuchte"
    * (04.12.2026): the last column of „Was wieder verschwindet" until then.
-   * Every Land it names has a cell at the step that is not `published`
+   * Every Land it names has a cell at the step that is not „veröffentlicht“
+   * read whole (`published`)
    * (`tests/datenlageSheets.test.ts`).
    */
   keptByMonitor?: string
@@ -376,19 +411,6 @@ export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: read
   { id: 'phase-danach', label: `Nach der Begut${SHY}achtung`, steps: ['way', 'texts', 'kundmachung'] },
 ]
 
-/**
- * One cell: a state, and the words a reader reads after the state's label
- * and a colon. A gap (every state but `published`) always says why; a
- * `published` cell has words only where they add a fact (since when, where,
- * a limit). The words never repeat the label, are never a bare „ja",
- * „nein" or „–", start lower-case unless with a noun and end without a
- * period (`tests/datenlage.test.ts`).
- */
-export interface DatenlageCell {
-  state: DatenlageState
-  text?: string
-}
-
 export type DatenlageSourceKey = 'bund' | LandCode
 
 export interface DatenlageSource {
@@ -408,7 +430,8 @@ export interface DatenlageSource {
 /* The Länder                                                          */
 /* ------------------------------------------------------------------ */
 
-type StateAndText = readonly [DatenlageState, string?]
+/** A cell as its mark and its text, one line each (`datenlageCell`). */
+type StateAndText = readonly [DatenlageMark, string?]
 
 /* Texts several cells share, worded once. */
 const R = {
@@ -435,12 +458,13 @@ const R = {
 } as const
 
 /**
- * Each Land's state and text per step. A „–" of the old table of the Länder
+ * Each Land's mark and text per step. A „–" of the old table of the Länder
  * was the Land's gap where the memo says so (Niederösterreich without
- * archive, Wien deleting the draft) and `notSurveyed` where nobody has
+ * archive, Wien deleting the draft) and `unknown` where nobody has
  * looked (Burgenland's and the Steiermark's way after the Begutachtung).
  * Where the Land publishes a step on a page the monitor does not read, the
- * state is the monitor's, never the Land's: Vorarlberg keeps closed drafts,
+ * Land publishes it and the monitor does not read it (`publishedNone`),
+ * never a gap of the Land: Vorarlberg keeps closed drafts,
  * their way and their Stellungnahmen on the page of each Gesetzesvorhaben
  * (datenlage-pruefung.md, 14.11.2026).
  */
@@ -449,12 +473,14 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['published'],
     archive: ['published', 'seit 2007'],
     frist: ['partial', R.noStart],
-    way: ['notSurveyed', R.wayOpen],
-    kundmachung: ['inferred', R.byTitle],
+    way: ['unknown', R.wayOpen],
+    kundmachung: ['derived', R.byTitle],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
-    tgu: ['partial', 'selten beigelegt; die beigelegten liest der Monitor noch nicht'],
-    texts: ['notSurveyed', R.textsOpen],
+    // „selten beigelegt; die beigelegten liest der Monitor noch nicht“ as `partial` until
+    // 04.12.2026: one state could not say both answers, the label says the second since.
+    tgu: ['partialNone', 'selten beigelegt'],
+    texts: ['unknown', R.textsOpen],
     statements: ['published', R.afterFrist],
   },
   ktn: {
@@ -464,9 +490,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // clause since 04.12.2026, with the count of the dropped end beside it
     // (`deadlineDroppedFigure`); „Was wieder verschwindet" said it until then.
     frist: ['partial', 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor'],
-    way: ['inferred', 'Vorlage und Beschluss, über die Geschäftszahl'],
-    kundmachung: ['inferred', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
-    tgu: ['partlyRead', 'ganze Paragraphen und Absätze; rechts stehen die Anweisungen des Entwurfs; was feiner als ein Absatz ändert, zeigt der Monitor nicht'],
+    way: ['derived', 'Vorlage und Beschluss, über die Geschäftszahl'],
+    kundmachung: ['derived', 'gelesen am Beschlussdatum im Titel des Gesetzblatts'],
+    tgu: ['publishedPart', 'ganze Paragraphen und Absätze; rechts stehen die Anweisungen des Entwurfs; was feiner als ein Absatz ändert, zeigt der Monitor nicht'],
     // 15.11.2026: that the Land publishes no committee text was never checked — the reader
     // reads the Verfassungsdienst's pages only (`LAND_COMMITTEE_TEXT`: `reportNotRead`).
     // What is published and read is Vorlage and Gesetz; the rest is said as unknown.
@@ -475,14 +501,14 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   },
   noe: {
     verordnungen: ['published'],
-    archive: ['notPublished', R.gone],
+    archive: ['none', R.gone],
     frist: ['partial', R.noStart],
     // The Landtag keeps the Vorlage a draft becomes; whether the Land links the two is
     // what is missing (as in Wien). Unchecked against the Landtag (datenlage-pruefung.md).
-    way: ['notPublished', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
-    kundmachung: ['notPublished', R.gone],
-    tgu: ['notRead', R.formNotRead],
-    texts: ['notPublished', R.gone],
+    way: ['none', 'das Land verknüpft den Entwurf nicht mit seiner Vorlage im Landtag'],
+    kundmachung: ['none', R.gone],
+    tgu: ['publishedNone', R.formNotRead],
+    texts: ['none', R.gone],
     // datenlage-pruefung.md (14.11.2026): published at the Landtag, so by the legend the
     // monitor's gap — it cannot tie them to the draft.
     // Where they are, then the one obstacle, in the words of the cell „Weg" (04.12.2026).
@@ -491,7 +517,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // wird", `NOE_STATEMENTS_GAP`) did not carry in a cell either. The Land's page says it
     // of Gesetzesentwürfe, which go on to the Landtag (datenlage-pruefung.md, 14.11.2026);
     // where Stellungnahmen to a Verordnungsentwurf stand is not checked.
-    statements: ['notRead', 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht'],
+    statements: ['publishedNone', 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht'],
   },
   ooe: {
     verordnungen: ['partial', `${R.noStart}; nach der Frist nichts mehr`],
@@ -508,23 +534,23 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['published'],
     archive: ['published', 'seit 2004'],
     frist: ['partial', 'solange sie läuft; bei abgeschlossenen nur noch der Beginn'],
-    way: ['inferred', 'erst nach der Kundmachung, über das RIS'],
-    kundmachung: ['inferred', 'Suche im Landesgesetzblatt, aus dem Text entschieden'],
+    way: ['derived', 'erst nach der Kundmachung, über das RIS'],
+    kundmachung: ['derived', 'Suche im Landesgesetzblatt, aus dem Text entschieden'],
     tgu: ['partial', 'nicht jedem Gesetzesentwurf beigelegt'],
     texts: ['partial', 'Vorlage, Gesetz; der Ausschussbericht trägt keinen Text'],
     statements: ['published', 'mit Zustimmung'],
   },
   stmk: {
     // datenlage-pruefung.md, read 14.11.2026: listed with Geschäftszahl, Frist and documents.
-    verordnungen: ['notRead', 'das Land führt sie auf seiner „Plattform Landesrecht“ seit 2008; der Monitor liest nur die Seite des Landtags'],
+    verordnungen: ['publishedNone', 'das Land führt sie auf seiner „Plattform Landesrecht“ seit 2008; der Monitor liest nur die Seite des Landtags'],
     // datenlage-pruefung.md, read 14.11.2026: the Land's „Plattform Landesrecht" keeps
     // Gesetzesentwürfe from November 2000; June 2015 is where the monitor's reading starts.
-    archive: ['partlyRead', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
+    archive: ['publishedPart', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
     frist: ['published'],
-    way: ['notSurveyed', R.wayOpen],
-    kundmachung: ['inferred', R.byTitle],
-    tgu: ['notRead', R.oneTextColoured],
-    texts: ['notSurveyed', R.textsOpen],
+    way: ['unknown', R.wayOpen],
+    kundmachung: ['derived', R.byTitle],
+    tgu: ['publishedNone', R.oneTextColoured],
+    texts: ['unknown', R.textsOpen],
     statements: ['published'],
   },
   t: {
@@ -542,7 +568,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // im Landtag" with 20. The reader keeps neither (`report: null`,
     // `LAND_COMMITTEE_TEXT`). One report read: a page of reasoning, no law text
     // (docs/research/tirol-beschlusstext.md).
-    texts: ['partlyRead', 'Vorlage, Gesetz; Bericht des Ausschusses und Beschluss des Landtags liest der Monitor noch nicht'],
+    texts: ['publishedPart', 'Vorlage, Gesetz; Bericht des Ausschusses und Beschluss des Landtags liest der Monitor noch nicht'],
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
@@ -552,23 +578,23 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   // Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. How long „kürzlich"
   // lasts the Land does not say.
   vbg: {
-    verordnungen: ['notSurveyed', 'die Begutachtungsseite führt nur Gesetzesentwürfe; ob das Land Verordnungsentwürfe anderswo veröffentlicht, ist offen'],
-    archive: ['notRead', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
+    verordnungen: ['unknown', 'die Begutachtungsseite führt nur Gesetzesentwürfe; ob das Land Verordnungsentwürfe anderswo veröffentlicht, ist offen'],
+    archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     frist: ['partial', R.noStart],
-    way: ['notRead', `Vorlage und Beschluss stehen ${R.vbgProject}`],
-    kundmachung: ['notRead', `das Gesetzblatt steht ${R.vbgProject}`],
-    tgu: ['notRead', R.oneTextColoured],
-    texts: ['notRead', `Vorlage und Beschluss stehen ${R.vbgProject}`],
-    statements: ['notRead', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
+    way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    kundmachung: ['publishedNone', `das Gesetzblatt steht ${R.vbgProject}`],
+    tgu: ['publishedNone', R.oneTextColoured],
+    texts: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    statements: ['publishedNone', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
   },
   w: {
     verordnungen: ['published'],
     archive: ['partial', 'mit dem Beschluss des Landtags vom Netz, höchstens nach einem Jahr'],
     frist: ['published'],
-    way: ['notPublished', 'das Land nennt die Vorlage nicht, und der Entwurf geht vom Netz'],
-    kundmachung: ['inferred', R.byTitle],
+    way: ['none', 'das Land nennt die Vorlage nicht, und der Entwurf geht vom Netz'],
+    kundmachung: ['derived', R.byTitle],
     tgu: ['published'],
-    texts: ['notPublished', 'der Entwurf geht mit dem Beschluss des Landtags vom Netz'],
+    texts: ['none', 'der Entwurf geht mit dem Beschluss des Landtags vom Netz'],
     statements: ['published'],
   },
 }
@@ -579,18 +605,18 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
  * The EU relation: where each Land states it (/so-funktionierts #eu-recht).
  */
 const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>> = {
-  bgld: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.vorblatt] },
-  ktn: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', R.proseOnly] },
-  noe: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', `${R.ownHeading}; den Gesetzestext liest der Monitor nicht`] },
-  ooe: { statementCount: ['notPublished', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
-  sbg: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.ownHeading] },
-  stmk: { statementCount: ['notPublished', R.notCounted], eu: ['published', 'in der Folgenabschätzung'] },
-  t: { statementCount: ['notPublished', R.notCounted], eu: ['partlyRead', R.proseOnly] },
-  vbg: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.ownHeading] },
-  w: { statementCount: ['notPublished', R.notCounted], eu: ['published', R.vorblatt] },
+  bgld: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
+  ktn: { statementCount: ['none', R.notCounted], eu: ['publishedPart', R.proseOnly] },
+  noe: { statementCount: ['none', R.notCounted], eu: ['publishedPart', `${R.ownHeading}; den Gesetzestext liest der Monitor nicht`] },
+  ooe: { statementCount: ['none', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
+  sbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
+  stmk: { statementCount: ['none', R.notCounted], eu: ['published', 'in der Folgenabschätzung'] },
+  t: { statementCount: ['none', R.notCounted], eu: ['publishedPart', R.proseOnly] },
+  vbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
+  w: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
 }
 
-const cellOf = ([state, text]: StateAndText): DatenlageCell => (text ? { state, text } : { state })
+const cellOf = ([mark, text]: StateAndText): DatenlageCell => datenlageCell(mark, text)
 
 function landSource(land: LandCode): DatenlageSource {
   const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land] }
@@ -617,43 +643,43 @@ const BUND: DatenlageSource = {
   summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
-    verordnungen: { state: 'published', text: 'im RIS' },
+    verordnungen: { source: 'published', monitor: 'all', text: 'im RIS' },
     // api-exploration §2: closed consultations are retained, practical coverage from ~2004.
-    archive: { state: 'published', text: 'seit etwa 2004' },
+    archive: { source: 'published', monitor: 'all', text: 'seit etwa 2004' },
     // api-exploration §2c; so-funktionierts #gegenueberstellung.
-    tgu: { state: 'published', text: 'zu den meisten Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
+    tgu: { source: 'published', monitor: 'all', text: 'zu den meisten Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
     // api-exploration §2d; so-funktionierts #eu-recht.
-    eu: { state: 'published', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
+    eu: { source: 'published', monitor: 'all', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
     // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81).
-    frist: { state: 'published' },
+    frist: { source: 'published', monitor: 'all' },
     // so-funktionierts #ohne-stellungnahmen.
-    statements: { state: 'partial', text: 'zu Gesetzesentwürfen, beim Parlament; zu Verordnungen gibt es keine öffentliche Liste' },
+    statements: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen, beim Parlament; zu Verordnungen gibt es keine öffentliche Liste' },
     // api-exploration §1 (list 81, statement count); so-funktionierts #ohne-stellungnahmen.
-    statementCount: { state: 'partial', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
+    statementCount: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
     // api-exploration §1 (stages, preconst) and §3. `partial` since datenlage-pruefung.md
-    // (14.11.2026): two known gaps of the source, and `published` has none in the legend.
+    // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none in the legend.
     // That the Parlament names every step is the summary's sentence above.
-    way: { state: 'partial', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage' },
+    way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage' },
     // api-exploration §1 (statements.documents); so-funktionierts #vergleich.
-    texts: { state: 'published', text: 'Vorlage, Ausschuss, Plenum, Gesetz' },
+    texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Plenum, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
-    kundmachung: { state: 'partial', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
+    kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
   },
 }
 
 /** Every source in the page's order: the levels top down, then the Länder alphabetically. */
 export const DATENLAGE_SOURCES: readonly DatenlageSource[] = [BUND, ...LAND_CODES.map(landSource)]
 
-/** Each source's entry for one step, grouped by state in `DATENLAGE_STATE_ORDER`; empty groups left out. */
-export function datenlageByState<S extends DatenlageSource = DatenlageSource>(
+/** Each source's entry for one step, grouped by its mark in `DATENLAGE_MARK_ORDER`; empty groups left out. */
+export function datenlageByMark<S extends DatenlageSource = DatenlageSource>(
   step: DatenlageStep,
   sources: readonly S[] = DATENLAGE_SOURCES as readonly S[],
-): { state: DatenlageState; entries: { source: S; cell: DatenlageCell }[] }[] {
-  return DATENLAGE_STATE_ORDER
-    .map((state) => ({
-      state,
+): { mark: DatenlageMark; entries: { source: S; cell: DatenlageCell }[] }[] {
+  return DATENLAGE_MARK_ORDER
+    .map((mark) => ({
+      mark,
       entries: sources
-        .filter((source) => source.cells[step].state === state)
+        .filter((source) => datenlageCellMark(source.cells[step]) === mark)
         .map((source) => ({ source, cell: source.cells[step] })),
     }))
     .filter((group) => group.entries.length > 0)
@@ -1092,8 +1118,8 @@ export function datenlageBedarfIntro(r = GENAUIGKEIT): { before: string; link: {
 }
 
 /**
- * `sources` are the matrix's rows: the Länder that read a Textgegenüberstellung
- * in part (`partlyRead` at `tgu`) are named from them, after the record's
+ * `sources` are the matrix's rows: the Länder whose Textgegenüberstellung the
+ * monitor reads in part (`monitor: 'part'` at `tgu`) are named from them, after the record's
  * list, since a first reader's test (04.12.2026) found the panel's lines
  * disagreeing: „Kärnten: liest der Monitor teilweise" above, and a list of
  * four without Kärnten below. The record holds Kärnten apart (`kaernten`).
@@ -1104,7 +1130,7 @@ export function datenlageBedarf(r = GENAUIGKEIT, sources: readonly DatenlageSour
   const cause = r.lesefassung.funnel.causes
   const ls = r.laender.stations
   const tguRead: readonly string[] = r.laender.tgu.lands
-  const tguInPart = sources.filter((s) => s.level === 'land' && s.cells.tgu.state === 'partlyRead' && !tguRead.includes(s.key)).map((s) => s.key)
+  const tguInPart = sources.filter((s) => s.level === 'land' && datenlageCellMonitor(s.cells.tgu) === 'part' && !tguRead.includes(s.key)).map((s) => s.key)
   return [
     {
       from: 'Vom Bund',
@@ -1174,71 +1200,81 @@ export function datenlageStepLabel(step: DatenlageStep): string {
 /* ------------------------------------------------------------------ */
 
 /**
- * The marks of the overview (03.12.2026): each cell a swatch of the charts'
- * grammar (`app/utils/chart.ts`). The text views alone made a reader read
- * 110 cells to see where a step is thin; marks show it at a glance, and the
- * words stay one click away (an opened source, an opened step).
+ * The marks of the overview (03.12.2026): each cell a mark, the words one
+ * click away (an opened source, an opened step). The text views alone made
+ * a reader read 110 cells to see where a step is thin.
  *
- * EIGHT CLASSES FOR EIGHT STATES (04.12.2026): every state has its own
- * mark. „liest der Monitor teilweise" drew as „teilweise" until a first
- * reader's test of the page the same day: a grey cell then stood for the
- * source's part and the monitor's alike, the legend named only the first,
- * and on a page that exists to say whose gap something is, the eye could
- * not tell. Its mark is the monitor's solid outline with its left half
- * filled in the outline's ink (`hollowHalf`); filled with the grey of a part
- * until a second reader's test the same night still found it the hardest to
- * tell from the plain grey. The page maps a class to a tone, never a state, so
- * the module decides what a mark means. „nicht im Monitor" (`outOfScope`,
- * 04.12.2026) came with the tables of the Anliegen and of the EU's
- * lawmaking; the drafts' matrix draws none.
+ * TWO CHANNELS, ONE MARK (maintainer, 04.12.2026, after two first readers'
+ * tests and six mocked variants): the FILL is the source, dark for all,
+ * grey for a part, white for nothing, the hatch where the monitor works out
+ * what the source does not name; the FRAME is the monitor, solid where it
+ * reads what there is, brackets for a part, dotted where it does not read
+ * it; a small dot without a frame is „nicht erhoben". Eight marks for eight
+ * states stood here until then (`DATENLAGE_MARK_OF`, `DATENLAGE_MARKS`), and
+ * readers could not tell whose gap a mark showed. The component draws a
+ * mark from a cell (`DatenlageMark.vue`); which words stand for which fill
+ * and frame is this module's.
  */
-export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'partlyRead' | 'notRead' | 'outOfScope' | 'notSurveyed'
 
-export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
-  published: 'published',
-  partial: 'partial',
-  partlyRead: 'partlyRead',
-  inferred: 'inferred',
-  notPublished: 'notPublished',
-  notRead: 'notRead',
-  outOfScope: 'outOfScope',
-  notSurveyed: 'notSurveyed',
+/** One entry of the legend and of the fold „Was die Angaben heißen": a mark, its words, one sentence, and which cells it stands for. */
+export interface DatenlageKeyEntry {
+  key: 'published' | 'partial' | 'none' | 'closed' | 'derived' | 'readAll' | 'readPart' | 'readNone' | 'unknown'
+  /** The mark drawn beside the words: a frame's sample is drawn around the dark fill. */
+  mark: DatenlageMark
+  label: string
+  meaning: string
+  uses: (cell: DatenlageCell) => boolean
 }
 
 /**
- * The legend over a sheet, in the states' order (`DATENLAGE_STATE_ORDER`):
- * from the fullest to where nobody has looked, each mark under its state's
- * label (the grey one said „teilweise" until 04.12.2026, when it stood for
- * two states). A sheet lists the marks it draws (`datenlageSheetMarks`).
+ * The fold under a sheet's legend, „Was die Angaben heißen" (03.12.2026; a
+ * section of its own further down until then), in three groups since
+ * 04.12.2026: the fill, the frame, and what the overview does not say. A
+ * sheet lists only what its cells use (`datenlageSheetKey`). „Nicht
+ * veröffentlicht" and „für Programme gesperrt" share the white fill and
+ * have a sentence each.
  */
-export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] = DATENLAGE_STATE_ORDER.map((state) => ({
-  key: DATENLAGE_MARK_OF[state],
-  label: DATENLAGE_STATE_META[state].label,
-}))
-
-/** A cell's mark. */
-export function datenlageMark(state: DatenlageState): DatenlageMark {
-  return DATENLAGE_MARK_OF[state]
-}
-
-/**
- * What the states mean, in the halves the page is about: whose gap a state
- * is (03.12.2026). The fold under the matrix's legend reads them, „Was die
- * Angaben heißen", which stood as a section of its own further down the
- * page until then: a reader met the marks at the top and their words two
- * sections later. Each state draws its mark beside its sentence.
- *
- * The third group holds „nicht erhoben" alone; the EU's „eigenes
- * Verfahren" stood there from 16.11.2026 until its cells left the page
- * (03.12.2026). What the law prescribes stood here as a fourth group until
- * 29.11.2026 and is `/rechtslage` now.
- */
-export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonly DatenlageState[] }[] = [
-  { heading: 'Was die Quelle veröffentlicht', states: ['published', 'partial', 'inferred', 'notPublished'] },
-  { heading: 'Was der Monitor liest', states: ['partlyRead', 'notRead', 'outOfScope'] },
-  // 16.11.2026, „Was nicht geprüft ist" until then.
-  { heading: 'Was diese Übersicht nicht sagt', states: ['notSurveyed'] },
+export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; heading: string; entries: readonly DatenlageKeyEntry[] }[] = [
+  {
+    key: 'fill',
+    heading: 'Die Füllung: was die Quelle veröffentlicht',
+    entries: [
+      { key: 'published', mark: 'published', label: SOURCE_DE.published, meaning: 'Die Quelle veröffentlicht es.', uses: (c) => c.source === 'published' },
+      { key: 'partial', mark: 'partial', label: SOURCE_DE.partial, meaning: 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.', uses: (c) => c.source === 'partial' },
+      { key: 'none', mark: 'none', label: SOURCE_DE.none, meaning: 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.', uses: (c) => c.source === 'none' && !c.derived },
+      { key: 'closed', mark: 'closed', label: SOURCE_DE.closed, meaning: 'Die Quelle veröffentlicht es für Menschen und schließt Programme aus. Der Monitor kann es dann nicht lesen.', uses: (c) => c.source === 'closed' },
+      { key: 'derived', mark: 'derived', label: `${SOURCE_DE.none}, ${DERIVED_DE}`, meaning: 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.', uses: (c) => c.source === 'none' && c.derived === true },
+    ],
+  },
+  {
+    key: 'frame',
+    heading: 'Der Rahmen: was der Monitor davon liest',
+    entries: [
+      { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.', uses: (c) => datenlageCellMonitor(c) === 'all' },
+      { key: 'readPart', mark: 'publishedPart', label: 'liest einen Teil davon', meaning: 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'part' },
+      { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt. Welcher Grund gilt, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'none' },
+    ],
+  },
+  {
+    // 16.11.2026, „Was nicht geprüft ist" until then.
+    key: 'unsaid',
+    heading: 'Was diese Übersicht nicht sagt',
+    entries: [
+      { key: 'unknown', mark: 'unknown', label: SOURCE_DE.unknown, meaning: 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.', uses: (c) => c.source === 'unknown' },
+    ],
+  },
 ]
+
+/**
+ * The legend over a sheet (04.12.2026): a line for the fill and a line for
+ * the frame, each under its lead, and the dot alone. The white fill is
+ * named by what the sheet's white cells are (`noneOrClosed` where both).
+ */
+export const DATENLAGE_LEGEND_DE = {
+  fill: 'Füllung · die Quelle',
+  frame: 'Rahmen · der Monitor',
+  noneOrClosed: `${SOURCE_DE.none} oder ${SOURCE_DE.closed}`,
+} as const
 
 /**
  * The matrix's words: its hidden caption, the hidden name of the sources'
@@ -1273,7 +1309,7 @@ export function datenlageRowName(source: DatenlageSource): string {
 /**
  * The words after an entry's lead, by one rule for both things that open
  * and for the matrix's hidden cell text: the source's name in an opened
- * step („Tirol: Verordnungsentwürfe ohne Frist"), the state's label in an
+ * step („Tirol: Verordnungsentwürfe ohne Frist"), the cell's label in an
  * opened source and in a cell („teilweise veröffentlicht:
  * Verordnungsentwürfe ohne Frist"). The cell's text after a colon, or
  * nothing where the cell has none.

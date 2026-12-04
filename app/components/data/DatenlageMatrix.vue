@@ -2,19 +2,20 @@
 /**
  * A sheet of `/datenlage` (03.12.2026): the sources as rows under
  * their levels' bars, the steps as columns under their phases, each cell a
- * swatch of the charts' grammar (`StackSwatch`, `app/utils/chart.ts`). The
- * page passes a sheet (`shared/utils/datenlageSheet.ts`): its bars and
+ * mark (`DatenlageMark`, 04.12.2026: the fill is the source, the frame is
+ * the monitor; a tone of the charts' `StackSwatch` per state until then).
+ * The page passes a sheet (`shared/utils/datenlageSheet.ts`): its bars and
  * rows, steps and phases, figures, and what closes an opened step or row;
- * which mark a state draws is the module's (`DATENLAGE_MARK_OF`), which
- * tone a mark takes is this component's (`MARK_TONE`), so no page draws a
- * mark of its own.
+ * which mark a cell draws and which words stand for it are the modules'
+ * (`datenlageCellMark`, `datenlageCellLabel`, `datenlageSheetLegend`), so
+ * no page draws a mark of its own.
  *
  * ONE COMPONENT, THREE SHEETS (04.12.2026). It drew the drafts' matrix
  * alone and called the drafts' module directly; since the blocks
  * „Gesetzgebung der EU" and „Anliegen" became tables in the same grammar it
  * draws any sheet from its data, with one markup. Over each sheet the
- * legend lists the marks that sheet draws, and „Was die Angaben heißen"
- * the states it uses. Every row id and step id is unique on the page, so
+ * legend lists the fills and frames that sheet draws, and „Was die Angaben
+ * heißen" what its cells use. Every row id and step id is unique on the page, so
  * `?quelle=` and `?schritt=` open one thing in one sheet; the drafts' ids
  * did not change.
  *
@@ -53,7 +54,8 @@
  *  - a STEP's column, `?schritt=<id>`: its head is the link. The column
  *    stands on a ground band, head and cells, and a panel under the head,
  *    above the first bar, says every source's words for the step, grouped
- *    by state, and what the monitor would need for the step.
+ *    by mark (the combination of the two answers, 04.12.2026; by state
+ *    until then), and what the monitor would need for the step.
  * Both answer with the hover ground, not an underline, in ink, not blue,
  * with the chevron of `Disclosure` where there is room for one. No detail
  * text is part of a link.
@@ -65,23 +67,23 @@
  * until 04.12.2026: at a sheet of 650 px the ten heads of the drafts had
  * 48.6 px and „Kundmachung" overran its column; from 44rem the narrowest
  * column is 53.2 px and every head line fits. Below it each source is a
- * block, its name on a line of its own and its swatches under it, one
+ * block, its name on a line of its own and its marks under it, one
  * cluster per phase (derived from the sheet's phases), under a strip that
  * sticks to the window with the phase names over their clusters; the step
  * heads are laid flat and invisible there. The step names stood upright
- * over their swatches from 03.12.2026 (a first reader could not tell the
+ * over their marks from 03.12.2026 (a first reader could not tell the
  * squares apart on a phone) and went on 04.12.2026: upright text is not
  * readable. The opened row names every step. The phone's way to a step is
  * the second fold under the legend, „Was die Schritte heißen", which also
  * explains the short heads (a column of 27 to 49 px would break the 44 px
  * for touch); an opened step's panel stands at the top of the body, with
- * its name, and its swatch in every row on the band. One markup and not
+ * its name, and its mark in every row on the band. One markup and not
  * two renderings because every anchor must exist once and work at every
  * width: a source's row keeps its id (`#tirol`), a step's head its own
- * (`#kundmachung`). Below 44rem a swatch's hidden text names its step, as
+ * (`#kundmachung`). Below 44rem a mark's hidden text names its step, as
  * a block has no column head a screen reader could fall back on. A row's
  * scroll margin is the sticky head's measured height (`ROW_SCROLL`). Below 20rem (a phone
- * of 320 to about 350 px) the swatches narrow (`StackSwatch` `cell`), so
+ * of 320 to about 350 px) the marks narrow (`DatenlageMark` `cell`), so
  * two neighbours stay apart. The container variants are written out in
  * every class, so Tailwind finds them.
  *
@@ -121,26 +123,23 @@ import {
   DATENLAGE_MATRIX_DE,
   DATENLAGE_NAMES_DE,
   DATENLAGE_SOURCE_PARAM,
-  DATENLAGE_STATE_META,
   DATENLAGE_STEP_PARAM,
   datenlageBedarfIntro,
+  datenlageCellLabel,
+  datenlageCellMark,
   datenlageCellRest,
-  datenlageMark,
-  type DatenlageMark,
-  type DatenlageState,
 } from '#shared/utils/datenlage'
 import {
-  datenlageSheetByState,
+  datenlageSheetByMark,
   datenlageSheetFiguresAt,
   datenlageSheetJointFiguresAt,
-  datenlageSheetMarks,
+  datenlageSheetKey,
+  datenlageSheetLegend,
   datenlageSheetRowFiguresAt,
-  datenlageSheetStateGroups,
   type DatenlageSheet,
   type DatenlageSheetFigure,
   type DatenlageSheetStep,
 } from '#shared/utils/datenlageSheet'
-import type { StackTone } from '~/utils/chart'
 import { TABLE, TABLE_HEAD } from '~/utils/table'
 
 const props = defineProps<{
@@ -151,27 +150,6 @@ const props = defineProps<{
   /** The step id `?schritt=` names, or null. */
   openStep: string | null
 }>()
-
-/* The eight marks in the charts' tones, one per state: full, part, inferred
- * (the one texture), and the gaps as outlines — the source's dashed, the
- * monitor's solid: half filled in its ink where it reads a part, hollow where
- * it reads nothing yet, hollow and struck through once where it leaves a
- * thing out by design; nobody's dotted. Grey is the source's alone. The
- * monitor's part drew as the source's grey until a first reader's test
- * (04.12.2026) found the two could not be told apart, then as the outline
- * filled grey until a second reader's the same night still found that pair
- * the hardest. */
-const MARK_TONE: Record<DatenlageMark, StackTone> = {
-  published: 'ink',
-  partial: 'mid',
-  inferred: 'hatch',
-  notPublished: 'dashed',
-  partlyRead: 'hollowHalf',
-  notRead: 'hollow',
-  outOfScope: 'struck',
-  notSurveyed: 'dotted',
-}
-const toneOf = (state: DatenlageState) => MARK_TONE[datenlageMark(state)]
 
 const route = useRoute()
 const phases = computed(() => props.sheet.phases)
@@ -191,9 +169,9 @@ const phaseStarts = computed(() => {
 })
 const span = computed(() => columns.value.length + 1)
 
-/** The legend: the marks this sheet draws; the fold: the states it uses. */
-const marks = computed(() => datenlageSheetMarks(props.sheet))
-const stateGroups = computed(() => datenlageSheetStateGroups(props.sheet))
+/** The legend: the fills and frames this sheet draws; the fold: what its cells use. */
+const legend = computed(() => datenlageSheetLegend(props.sheet))
+const keyGroups = computed(() => datenlageSheetKey(props.sheet))
 
 /** An opened step's joint figures, one line per name. */
 function jointLines(step: string): { name: string; figures: DatenlageSheetFigure[] }[] {
@@ -316,33 +294,42 @@ onBeforeUnmount(() => headObserver?.disconnect())
 <template>
   <div ref="root" class="@container">
     <!-- The legend: the marks this sheet draws, and under them two folds, what each
-         state means and what each step asks. Open, they are help text, so
+         mark means and what each step asks. Open, they are help text, so
          they stand behind the help rule (`TermNote`). `#angaben` was a
          section's anchor until 03.12.2026; an old link lands on the fold,
          closed. -->
     <div class="border-b border-hairline px-4 pt-3 pb-0.5">
-      <ul class="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
-        <li v-for="mark in marks" :key="mark.key" class="flex items-start gap-1.5">
-          <StackSwatch :tone="MARK_TONE[mark.key]" />
-          <span>{{ mark.label }}</span>
-        </li>
-      </ul>
+      <!-- A line for the fill and a line for the frame, each under its
+           lead, and the dot alone (04.12.2026). The list keeps its
+           semantics as `contents` by its role, so its entries flow on
+           after the lead. -->
+      <div class="space-y-1 text-sm text-ink-secondary">
+        <div v-for="line in legend" :key="line.key" class="flex flex-wrap items-start gap-x-4 gap-y-1">
+          <span v-if="line.lead" class="font-medium text-ink">{{ line.lead }}</span>
+          <ul role="list" :aria-label="line.lead ?? undefined" class="contents list-none">
+            <li v-for="entry in line.entries" :key="entry.key" class="flex items-start gap-1.5">
+              <DatenlageMark :mark="entry.mark" />
+              <span>{{ entry.label }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
       <Disclosure :id="sheet.folds.meanings" tone="secondary" :class="[SCROLL, 'mt-0.5']">
         <template #summary>{{ DATENLAGE_MATRIX_DE.meanings }}</template>
         <div class="mt-1 mb-3 border-l-4 border-baseline pl-4">
-          <!-- Three short lists, not one: the first two halves are the
-               distinction the page exists for. Each state with the mark
-               the table draws for it. -->
+          <!-- Three short lists, not one: the fill and the frame are the
+               two answers the page exists for. Each entry with the mark
+               the table draws for it; a frame drawn around the dark fill. -->
           <div class="grid gap-x-8 gap-y-5 text-sm @[32rem]:grid-cols-2">
-            <section v-for="group in stateGroups" :key="group.heading" :aria-label="group.heading">
+            <section v-for="group in keyGroups" :key="group.key" :aria-label="group.heading">
               <h3 class="font-semibold text-ink">{{ group.heading }}</h3>
               <dl class="mt-1 space-y-2">
-                <div v-for="state in group.states" :key="state" class="grid grid-cols-[1.5rem_1fr] gap-x-1.5">
+                <div v-for="entry in group.entries" :key="entry.key" class="grid grid-cols-[1.5rem_1fr] gap-x-1.5">
                   <dt class="col-span-2 flex gap-1.5 font-medium text-ink">
-                    <StackSwatch :tone="toneOf(state)" />
-                    <span>{{ DATENLAGE_STATE_META[state].label }}</span>
+                    <DatenlageMark :mark="entry.mark" />
+                    <span>{{ entry.label }}</span>
                   </dt>
-                  <dd class="col-start-2 text-ink-secondary">{{ DATENLAGE_STATE_META[state].meaning }}</dd>
+                  <dd class="col-start-2 text-ink-secondary">{{ entry.meaning }}</dd>
                 </div>
               </dl>
             </section>
@@ -385,7 +372,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
 
       <thead ref="head" :class="[TABLE_HEAD, 'block @[44rem]:table-header-group']">
         <!-- The phases over their steps; below 44rem over their clusters of
-             swatches, the strip's hairline drawn by the row, so it runs
+             marks, the strip's hairline drawn by the row, so it runs
              through the gaps between the clusters. -->
         <tr :class="[STRIP, 'shadow-[inset_0_-1px_0_var(--color-hairline)] @[44rem]:table-row @[44rem]:shadow-none']" :style="stripStyle">
           <th rowspan="2" scope="col" class="hidden border-b border-hairline bg-surface @[44rem]:table-cell">
@@ -466,10 +453,10 @@ onBeforeUnmount(() => headObserver?.disconnect())
               </NuxtLink>
               <p>{{ step.question }}</p>
               <dl class="mt-3 space-y-3">
-                <div v-for="group in datenlageSheetByState(sheet, step.key)" :key="group.state">
+                <div v-for="group in datenlageSheetByMark(sheet, step.key)" :key="group.mark">
                   <dt class="flex items-start gap-1.5 font-medium text-ink">
-                    <StackSwatch :tone="toneOf(group.state)" />
-                    <span>{{ DATENLAGE_STATE_META[group.state].label }}</span>
+                    <DatenlageMark :mark="group.mark" />
+                    <span>{{ group.label }}</span>
                   </dt>
                   <dd>
                     <ul class="mt-1 list-none space-y-1 pl-0">
@@ -591,13 +578,13 @@ onBeforeUnmount(() => headObserver?.disconnect())
                 'flex h-8 items-center justify-center p-0 @[44rem]:table-cell @[44rem]:h-10 @[44rem]:text-center @[44rem]:align-middle',
               ]"
             >
-              <StackSwatch :tone="toneOf(source.cells[step.key]!.state)" size="cell" />
-              <span class="sr-only"><span class="@[44rem]:hidden">{{ step.label }}: </span>{{ DATENLAGE_STATE_META[source.cells[step.key]!.state].label }}{{ datenlageCellRest(source.cells[step.key]!) }}</span>
+              <DatenlageMark :mark="datenlageCellMark(source.cells[step.key]!)" size="cell" />
+              <span class="sr-only"><span class="@[44rem]:hidden">{{ step.label }}: </span>{{ datenlageCellLabel(source.cells[step.key]!) }}{{ datenlageCellRest(source.cells[step.key]!) }}</span>
             </td>
           </tr>
           <!-- An opened source: its summary, then its steps under the
                phases, each with its mark and words; from 44rem in two
-               columns, the words starting where the swatches do. The
+               columns, the words starting where the marks do. The
                names' column keeps its width for that, so a long name
                („Textgegenüberstellung") breaks at its soft hyphens
                (`head`) instead of running into the marks. -->
@@ -614,9 +601,9 @@ onBeforeUnmount(() => headObserver?.disconnect())
                     <div v-for="key in phase.steps" :key="key" class="@[44rem]:grid @[44rem]:grid-cols-[9.75rem_1fr]">
                       <dt class="text-ink hyphens-manual @[44rem]:pr-2">{{ stepOf(key).head }}</dt>
                       <dd class="flex gap-1.5">
-                        <StackSwatch :tone="toneOf(source.cells[key]!.state)" />
+                        <DatenlageMark :mark="datenlageCellMark(source.cells[key]!)" />
                         <div>
-                          <span class="font-medium text-ink">{{ DATENLAGE_STATE_META[source.cells[key]!.state].label }}</span>{{ datenlageCellRest(source.cells[key]!) }}
+                          <span class="font-medium text-ink">{{ datenlageCellLabel(source.cells[key]!) }}</span>{{ datenlageCellRest(source.cells[key]!) }}
                           <DatenlageFigureNote :figures="datenlageSheetFiguresAt(sheet, source.key, key)" />
                         </div>
                       </dd>

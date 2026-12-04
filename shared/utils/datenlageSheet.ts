@@ -2,16 +2,16 @@
  * A sheet of `/datenlage` (04.12.2026): one table of marks in the page's
  * grammar, drawn by the one component `DatenlageMatrix`. Rows are who
  * publishes, under level bars; columns are the procedure's own steps under
- * its phases; each cell a state and one text (`DatenlageCell`). Until then
+ * its phases; each cell two answers and one text (`DatenlageCell`). Until then
  * the component drew the drafts' matrix alone and called this module's
  * neighbour directly; with „Gesetzgebung der EU" and „Anliegen" as tables
  * of their own (`datenlageEu.ts`, `datenlageAnliegen.ts`) it draws any
  * sheet from these data.
  *
  * What a sheet carries and the component does not decide:
- *  - its marks and states: the legend over a sheet lists only the marks
- *    that occur in it, the fold „Was die Angaben heißen" only those states
- *    (`datenlageSheetMarks`, `datenlageSheetStateGroups`);
+ *  - its marks: the legend over a sheet lists only the fills and frames
+ *    its cells draw, the fold „Was die Angaben heißen" only what they use
+ *    (`datenlageSheetLegend`, `datenlageSheetKey`, 04.12.2026);
  *  - its figures: a row's at its cell, and a figure of several rows
  *    together (`joint`), a line of its own in an opened step, named by
  *    `joint`, and under each of its `rows` in an opened row; a figure of a
@@ -28,24 +28,25 @@
  */
 import {
   DATENLAGE_FIGURES,
+  DATENLAGE_KEY_GROUPS,
+  DATENLAGE_LEGEND_DE,
   DATENLAGE_LEVEL_GROUPS,
-  DATENLAGE_MARKS,
+  DATENLAGE_MARK_ORDER,
   DATENLAGE_MATRIX_DE,
   DATENLAGE_PHASES,
   DATENLAGE_ROW_FIGURES,
   DATENLAGE_SOURCE_PARAM,
-  DATENLAGE_STATE_GROUPS,
-  DATENLAGE_STATE_ORDER,
   DATENLAGE_STEP_PARAM,
   DATENLAGE_STEPS,
   datenlageBedarfAt,
+  datenlageCellLabel,
+  datenlageCellMark,
   datenlageFigureSourceName,
-  datenlageMark,
   datenlageRowName,
   type DatenlageBedarf,
   type DatenlageCell,
+  type DatenlageKeyEntry,
   type DatenlageMark,
-  type DatenlageState,
 } from './datenlage'
 import { DATENLAGE_ANLIEGEN_SHEET } from './datenlageAnliegen'
 import { DATENLAGE_EU_SHEET } from './datenlageEu'
@@ -100,9 +101,10 @@ export interface DatenlageSheetGroup {
   label: string
   /**
    * What the bar's rows are, where the label alone does not say it: under
-   * the Anliegen's two bars „Länder" a row is a Land and stands for its
-   * petition to the Landtag, or in Wien to the Gemeinderat, under „EU" and
-   * „Bund" a row is an instrument (04.12.2026).
+   * the Anliegen's bar „Länder" a row is a Land and stands for its
+   * petition to the Landtag, under „EU" and „Bund" a row is an instrument
+   * (04.12.2026; a second bar held Wien's petition to the Gemeinderat until
+   * the same day, `datenlageAnliegen.ts`).
    * Drawn in the bar after the label and a middle dot, in normal weight.
    */
   of?: string
@@ -144,34 +146,44 @@ export function datenlageSheetRows(sheet: Pick<DatenlageSheet, 'groups'>): Daten
   return sheet.groups.flatMap((g) => [...g.rows])
 }
 
-/** The states a sheet's cells take, in `DATENLAGE_STATE_ORDER`. */
-export function datenlageSheetStates(sheet: Pick<DatenlageSheet, 'groups'>): DatenlageState[] {
-  const used = new Set(datenlageSheetRows(sheet).flatMap((row) => Object.values(row.cells).map((c) => c.state)))
-  return DATENLAGE_STATE_ORDER.filter((s) => used.has(s))
+/** Every cell of a sheet. */
+function sheetCells(sheet: Pick<DatenlageSheet, 'groups'>): DatenlageCell[] {
+  return datenlageSheetRows(sheet).flatMap((row) => Object.values(row.cells))
 }
 
-/** The legend over a sheet: the marks its cells draw, in the legend's order. */
-export function datenlageSheetMarks(sheet: Pick<DatenlageSheet, 'groups'>): { key: DatenlageMark; label: string }[] {
-  const drawn = new Set(datenlageSheetStates(sheet).map(datenlageMark))
-  return DATENLAGE_MARKS.filter((m) => drawn.has(m.key))
+/** The fold „Was die Angaben heißen" of a sheet: each group with the entries its cells use; an empty group left out. */
+export function datenlageSheetKey(sheet: Pick<DatenlageSheet, 'groups'>): { key: string; heading: string; entries: DatenlageKeyEntry[] }[] {
+  const cells = sheetCells(sheet)
+  return DATENLAGE_KEY_GROUPS
+    .map((g) => ({ key: g.key, heading: g.heading, entries: g.entries.filter((e) => cells.some(e.uses)) }))
+    .filter((g) => g.entries.length > 0)
 }
 
-/** The fold „Was die Angaben heißen" of a sheet: its groups, each with the states the sheet uses; an empty group left out. */
-export function datenlageSheetStateGroups(sheet: Pick<DatenlageSheet, 'groups'>): { heading: string; states: DatenlageState[] }[] {
-  const used = new Set(datenlageSheetStates(sheet))
-  return DATENLAGE_STATE_GROUPS
-    .map((g) => ({ heading: g.heading, states: g.states.filter((s) => used.has(s)) }))
-    .filter((g) => g.states.length > 0)
+/**
+ * The legend over a sheet (04.12.2026): the fill's line under its lead,
+ * the frame's under its own, and the dot without a lead, each with only
+ * what the sheet's cells use. The white fill stands once, named by what the
+ * sheet's white cells are.
+ */
+export function datenlageSheetLegend(sheet: Pick<DatenlageSheet, 'groups'>): { key: string; lead: string | null; entries: { key: string; mark: DatenlageMark; label: string }[] }[] {
+  return datenlageSheetKey(sheet).map((g) => {
+    const none = g.entries.find((e) => e.key === 'none')
+    const closed = g.entries.find((e) => e.key === 'closed')
+    const entries = g.entries
+      .filter((e) => !(none && closed && e === closed))
+      .map((e) => ({ key: e.key, mark: e.mark, label: none && closed && e === none ? DATENLAGE_LEGEND_DE.noneOrClosed : e.label }))
+    return { key: g.key, lead: g.key === 'fill' ? DATENLAGE_LEGEND_DE.fill : g.key === 'frame' ? DATENLAGE_LEGEND_DE.frame : null, entries }
+  })
 }
 
-/** Every row's entry for one step, grouped by state in `DATENLAGE_STATE_ORDER`; empty groups left out. */
-export function datenlageSheetByState(sheet: Pick<DatenlageSheet, 'groups'>, step: string): { state: DatenlageState; entries: { row: DatenlageSheetRow; cell: DatenlageCell }[] }[] {
+/** Every row's entry for one step, grouped by the cell's mark in `DATENLAGE_MARK_ORDER`, each group under its cells' label; empty groups left out. */
+export function datenlageSheetByMark(sheet: Pick<DatenlageSheet, 'groups'>, step: string): { mark: DatenlageMark; label: string; entries: { row: DatenlageSheetRow; cell: DatenlageCell }[] }[] {
   const rows = datenlageSheetRows(sheet)
-  return DATENLAGE_STATE_ORDER
-    .map((state) => ({
-      state,
-      entries: rows.filter((row) => row.cells[step]!.state === state).map((row) => ({ row, cell: row.cells[step]! })),
-    }))
+  return DATENLAGE_MARK_ORDER
+    .map((mark) => {
+      const entries = rows.filter((row) => datenlageCellMark(row.cells[step]!) === mark).map((row) => ({ row, cell: row.cells[step]! }))
+      return { mark, label: entries[0] ? datenlageCellLabel(entries[0].cell) : '', entries }
+    })
     .filter((g) => g.entries.length > 0)
 }
 
@@ -259,8 +271,9 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
  * its own day (`DATENLAGE_CHECKED_ON`).
  *
  * „Anliegen" has a later day of its own (04.12.2026): Wien's and Salzburg's
- * rows were held against the law texts that day and changed
- * (`docs/research/petitionen-laender-und-eu.md`, section 3). A line that
+ * rows were held against the law texts that day
+ * (`docs/research/petitionen-laender-und-eu.md`, section 3); Salzburg's
+ * changed, and Wien's left the table with the marks' two channels. A line that
  * said 03.12. under words of 04.12. would name a day older than its
  * content; the EU's sheet was not read again and keeps its day.
  */

@@ -36,7 +36,7 @@ import {
 } from '#shared/utils/periodCalendar'
 import { LAND_NAME, LAND_SLUG } from '#shared/utils/laender'
 import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
-import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, type DatenlageState } from '#shared/utils/datenlage'
+import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
@@ -1690,7 +1690,9 @@ export type CoverageNotePart = { text: string; href?: string }
 /**
  * What each homepage list holds of the Länder (14.11.2026): the steps of
  * /datenlage (`DATENLAGE_SOURCES`) a Land's row needs to reach that list,
- * and the states under which the Land gives it every such row. Only the
+ * and the marks under which the Land gives it every such row (a cell's
+ * mark, the combination of its two answers, since 04.12.2026; its state
+ * until then, mapped one to one: `inferred` is `derived`). Only the
  * lists a Land can feed at all: the ranking takes no Länder rows, and its
  * chips say so for every Land (`RANKED_UNAVAILABLE` on the homepage).
  *
@@ -1702,18 +1704,18 @@ export type CoverageNotePart = { text: string; href?: string }
  *    which stands as long as it is listed (`withLandActiveOn`).
  *  - `kundgemacht` („Zuletzt Gesetz geworden"): drafts of either kind that
  *    became law — Verordnungsentwürfe read, the draft still held, the
- *    Kundmachung found (`kundmachung`; `inferred` is our finding, and counts).
+ *    Kundmachung found (`kundmachung`; `derived` is our finding, and counts).
  *
- * Every other state — partial, not published, (partly) not read, not
+ * Every other mark — partial, not published, (partly) not read, not
  * surveyed — is a gap: the list never claims more than the data shows.
  *
  * A third scope, `beschlossen`, served the homepage's „Beschlossen, noch
  * nicht kundgemacht" until that list left it; removed with it on 16.11.2026.
  */
 export type HomeListScope = 'laufend' | 'kundgemacht'
-const HOME_LIST_STEPS: Record<HomeListScope, { steps: readonly CoverageRow[]; whole: readonly DatenlageState[] }> = {
-  laufend: { steps: ['verordnungen'], whole: ['published', 'inferred', 'partial'] },
-  kundgemacht: { steps: ['verordnungen', 'archive', 'kundmachung'], whole: ['published', 'inferred'] },
+const HOME_LIST_STEPS: Record<HomeListScope, { steps: readonly CoverageRow[]; whole: readonly DatenlageMark[] }> = {
+  laufend: { steps: ['verordnungen'], whole: ['published', 'derived', 'partial'] },
+  kundgemacht: { steps: ['verordnungen', 'archive', 'kundmachung'], whole: ['published', 'derived'] },
 }
 
 /** The given Länder that do not give this homepage list every row it could hold, in their order. */
@@ -1721,7 +1723,7 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
   const { steps, whole } = HOME_LIST_STEPS[list]
   return lands.filter((land) => {
     const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
-    return steps.some((step) => !whole.includes(cells[step].state))
+    return steps.some((step) => !whole.includes(datenlageCellMark(cells[step])))
   })
 }
 

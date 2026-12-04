@@ -334,36 +334,51 @@ the reasoning in full stands in that component's header comment.
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which
-  holds for cells of words and not for marks. One mark per state, in
-  `STACK_TONE`'s grammar: ink for „veröffentlicht"; the light grey for
-  „teilweise veröffentlicht"; the dashed outline for the source's gap; the
-  monitor's solid outline, its left half filled in the outline's ink for
-  „liest der Monitor teilweise" (`hollowHalf`) and hollow for „liest der
-  Monitor noch nicht";
-  the dotted one for „nicht erhoben"; and the one texture, diagonal stripes
-  (`hatch`), for what the source does not name and the monitor infers. A
-  reader learns one rule: a solid dark outline is the monitor's, and grey
-  is the source's alone; the monitor's three states are one family, the
-  outline half filled (reads a part), empty (reads nothing yet), struck
-  (leaves a thing out). Until a first reader's test (04.12.2026) „liest der
-  Monitor teilweise" drew as the plain grey and the legend called it
-  „teilweise": every grey cell stood for the source's gap or the monitor's,
-  and the eye could not tell which, on a page that exists to say whose gap
-  it is. It then drew as the outline filled with the same grey
-  (`hollowMid`); a second reader's test the same night placed every grey
-  cell right and still named that pair the hardest, the same grey told
-  apart by a thin border. Half filled, it stands apart from the grey and,
-  by its empty half, from the solid black, at the legend's 24 × 12 and the
-  narrowed cell's 20 × 12. Each legend entry is its
-  state's label, in the states' order. Stripes are the usual chart sign for
-  an estimated value, and the one mark here that cannot be taken for
-  „veröffentlicht" or for a part. The EU is no row: its lawmaking is another procedure and
+  holds for cells of words and not for marks. **A cell answers two
+  questions, and its one mark shows both** (maintainer, 04.12.2026, after
+  two first readers' tests and six mocked variants; `DatenlageCell`,
+  `DatenlageMark.vue`): the FILL is the source (dark: it publishes it,
+  grey: a part, white: nothing), the FRAME is the monitor (solid: it reads
+  what there is, brackets `( )`: a part, dotted: it does not read it).
+  The fill is the source because a reader takes a fill as „data is there",
+  and the page asks what is missing from which source: scan for white and
+  the sources' gaps show, scan for broken frames and the monitor's do.
+  Brackets for a part because a shape tells apart what two dash patterns
+  did not. Where the source publishes nothing and the monitor works it out
+  itself, the place is filled with the hatch: `/ueber` promises that what
+  the monitor derives says so, and stripes are the usual chart sign for a
+  value worked out, not read. A small dot without a frame is „nicht
+  erhoben". „Nicht im Monitor" is no mark: a row the monitor leaves out
+  entirely leaves the table (Wien's petition, below), and a single cell
+  the monitor leaves out by its own rule reads „veröffentlicht, der
+  Monitor liest es nicht", without „noch", since some such cells are
+  names of private persons the monitor never shows. A source that shuts
+  programs out draws as „nicht veröffentlicht" (white, solid frame) and is
+  named „für Programme gesperrt", because it is published for people. The
+  label composes the two answers („teilweise veröffentlicht, der Monitor
+  liest es nicht"), an opened step groups its sources by mark, and the
+  legend has a line for the fill and a line for the frame, the frame's
+  samples drawn around the dark fill. The marks keep the swatches' sizes
+  (24 × 12, 20 × 12 in a cell under 20rem) and inks (`--color-ink`, the
+  grey `#8a8981`), drawn as an inline SVG, since CSS borders draw neither
+  brackets nor even dots at 12 px; `StackSwatch` and the charts keep
+  theirs. Rejected, one line each: eight marks for eight states, the rule
+  until 04.12.2026 (readers could not tell whose gap a mark showed, and
+  one state could not say both, Burgenland's few Textgegenüberstellungen
+  that the monitor does not read); the source first, the monitor only
+  where the source publishes all (hides what the monitor reads of a
+  part); two halves per cell (twice the shapes, 8 px each on a phone); the
+  frame says whose gap (one mark still picks a side); the frame as the
+  source and the fill as the monitor (white then means „the monitor does
+  not have it", and a Land that publishes everything looks empty).
+  The EU is no row: its lawmaking is another procedure and
   gets a matrix of its own („The five stations stay five",
   `docs/decisions/routes.md`), built 04.12.2026 (below). On a narrow sheet the same table is a block per source, its
-  swatches in a strip under the phases' names, which stick to the window.
-  What each state means is a
+  marks in a strip under the phases' names, which stick to the window.
+  What each mark means is a
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
-  closed, each state beside its mark: as a section of its own further down,
+  closed, in three groups (the fill, the frame, what the overview does not
+  say), each entry beside its mark: as a section of its own further down,
   a reader met the marks first and their words two sections later. Open, it
   is help text and stands behind the help rule. A counted figure stands at
   its cell, under the step's words in an opened source and under the
@@ -386,16 +401,16 @@ the reasoning in full stands in that component's header comment.
   Parliament under the Bund's summary, and whether the monitor keeps what
   disappears as one sentence in the opened steps „Archiv" and „Frist",
   before „Was der Monitor dafür bräuchte". The page is three tables in a row. A cell has one text, read after its
-  state's label and a colon, written once for both things that open and for
+  label and a colon, written once for both things that open and for
   the hidden text of a mark (`datenlageCellRest`). It had two until
   03.12.2026, a few words written for a table of the Länder in the lists
   that is gone and a reason written for this page, and printed together
   they repeated each other or the label („liest der Monitor noch nicht:
   nicht gelesen – die Form des Landes liest der Monitor noch nicht"). A
   test over every cell of every source holds the one text: it never
-  contains its state's label words, is never a bare „ja", „nein" or „–"
-  and starts with neither, says no fragment twice, and every state but
-  „veröffentlicht" has one, because a gap says why; a „veröffentlicht"
+  contains its label's words, is never a bare „ja", „nein" or „–"
+  and starts with neither, says no fragment twice, and every cell but
+  „veröffentlicht" read whole has one, because a gap says why; a „veröffentlicht"
   cell has a text only where it adds a fact. Rejected on mocks the same
   day: round marks for the source and square ones for the monitor (seven
   marks to learn); a cell of two halves, source and monitor (twice the
@@ -403,7 +418,8 @@ the reasoning in full stands in that component's header comment.
   fragile link looks „veröffentlicht"); the dashed outline filled grey (the
   busiest mark of the sheet). The hatch rejected for the stacked bar on
   29.11.2026 stood beside four greys; here it is the one texture among flat
-  fills.
+  fills. (These were rejected for the eight marks of 03.12.2026; the two
+  channels of 04.12.2026 replaced them, above.)
 - **An opened step ends in what the monitor would need, never in a goal
   for the Länder** (maintainer, 04.12.2026; `needed` of a step,
   `DATENLAGE_MATRIX_DE.needed`). The line reads „Was der Monitor dafür
@@ -427,29 +443,31 @@ the reasoning in full stands in that component's header comment.
   in its own words, under its phases: the EU's lawmaking one row
   („Kommission und EUR-Lex", as the Bund's is „Parlament und RIS") over
   eight steps ending in „Gemeldet", never „Umsetzung" (a notified measure is
-  the member state's claim, `eu.md`); the Anliegen fifteen rows under „EU",
+  the member state's claim, `eu.md`); the Anliegen fourteen rows under „EU",
   „Bund" and „Länder" over seven steps, „Eingebracht von" and
   „Unterstützungen" the item page's own words. The section's heading is
   „Anliegen", the header's label: „Anliegen an das Parlament" is false for
   a table with EU and Länder rows. The European Citizens' Initiative moved
   from the EU's section to the Anliegen. A Land's row of the Anliegen is the
-  petition to its Landtag (Wien's to its Gemeinderat, below), from one reading of the Länder's sources
+  petition to its Landtag (Wien has none, below), from one reading of the Länder's sources
   (`docs/research/petitionen-laender-und-eu.md`, 15.11.2026); the monitor
   reads no Land's petitions, and the paragraph under the table says so.
   **A bar names what its rows are when they are not what the other bars'
   rows are** (maintainer, 04.12.2026): under „EU" and „Bund" a row is an
   instrument, under „Länder" a Land, so that bar reads „Länder · Petition
   an den Landtag", the addition in normal weight (`DatenlageSheetGroup`
-  `of`), and its note says what of the Länder is not surveyed. Until then
-  only the paragraph under the table said what a Land's row stands for, and
-  a reader found the bar confusing. Two bars of one level differ in what
-  their rows are: Wien stands under a bar of its own, „Länder · Petition an
-  den Gemeinderat", because Wien's law regulates no petition to the
-  Landtag and its one regulated petition goes to the Gemeinderat
+  `of`), and its note says why Wien is missing and what of the Länder is
+  not surveyed. Until then only the paragraph under the table said what a
+  Land's row stands for, and a reader found the bar confusing. Wien's law
+  regulates no petition to the Landtag, and its one regulated petition
+  goes to the Gemeinderat and concerns the administration of the Gemeinde
   (`docs/research/petitionen-laender-und-eu.md`, section 3, 04.12.2026).
-  Each bar's note says what it leaves out. No row carries a bracket: Wien's
-  row read „Wien (Gemeinderat)" under the Landtag's bar the same morning,
-  until the reading of the law texts. The note is a row of its own under the
+  Wien's row read „Wien (Gemeinderat)" under the Landtag's bar the same
+  morning, then stood under a second bar „Länder · Petition an den
+  Gemeinderat", every cell „nicht im Monitor"; it left the table with the
+  marks' two channels the same day, since a row whose every cell says the
+  monitor leaves it out is no row of a table of what sources publish. The
+  bar's note names the reason, so it stays on the page. The note is a row of its own under the
   bar, one cell across the table, not part of the bar's `<th
   scope="rowgroup">`: a screen reader repeats a row group's header at every
   cell of the group, and a sentence there would be read at each mark. Bar
@@ -462,16 +480,13 @@ the reasoning in full stands in that component's header comment.
   gain an empty one. One component draws the three sheets from data, and
   every row and step id is unique on the page, so `?quelle=` and
   `?schritt=` open one thing; the new sheets prefix theirs. Over each sheet
-  the legend lists only the marks it draws, and „Was die Angaben heißen"
-  only the states it uses. A seventh state, „nicht im Monitor"
-  (`outOfScope`), is the gap kind of that name (`shared/utils/gaps.ts`), its
-  label the lead word: what the monitor leaves out for every case of its
-  kind, and the cell says why (a private person, a source that turns
-  programs away, a subject that is no lawmaking). It stands under „Was der
-  Monitor liest", and its mark (`struck`) is the hollow outline with one
-  diagonal stroke, against the hatch's slant: one stroke on an empty
-  ground reads apart from the hatch's many at 24 × 12 and 20 × 12. No
-  „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
+  the legend lists only the fills and frames it draws, and „Was die Angaben
+  heißen" only what its cells use. „Nicht im Monitor" (`outOfScope`, a
+  seventh state with a struck outline) stood there from the morning of
+  04.12.2026 until the two channels the same day: a source that turns
+  programs away is „für Programme gesperrt" since, a private person the
+  monitor never shows „veröffentlicht, der Monitor liest es nicht", and
+  Wien's row left (above). No „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
   stand without a text where nobody has read anything to say; on the
   drafts' sheet every gap keeps its text. The page is as wide as `/wege`
   and `/zahlen` (`max-w-4xl`), and the table layout starts at a sheet of

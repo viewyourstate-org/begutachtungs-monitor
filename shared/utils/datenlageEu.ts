@@ -77,29 +77,29 @@ export const DATENLAGE_EU_CELLS: Readonly<Record<DatenlageEuStep, DatenlageCell>
   // eu-zyklus.md, „Auf einen Blick" 2 and „Was nicht gezeigt werden kann" 1 (0 of 15);
   // `haveYourSay.ts` `PORTAL_FIRST_YEAR`. The old block: „Im Portal war in der Stichprobe
   // keine zu finden". That the monitor lists only the open windows is the summary's.
-  vorhaben: { state: 'partial', text: 'zu Vorschlägen von vor 2017 fand die Stichprobe im Portal keines' },
+  vorhaben: { source: 'partial', monitor: 'all', text: 'zu Vorschlägen von vor 2017 fand die Stichprobe im Portal keines' },
   // `portalFeedback.ts`; `euPortal.ts` (`EU_FEEDBACK_MAX_PAGES` × `EU_FEEDBACK_PAGE_SIZE`,
   // `EU_FEEDBACK_AUTO_PAGES` unasked). The text of a feedback: `portalFeedback.ts`, linked,
   // never read (the old block's line „Der Text einer Rückmeldung").
   rueckmeldungen: {
-    state: 'partlyRead',
+    source: 'published', monitor: 'part',
     text: `die neuesten ${n(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist, zunächst ${n(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} und weitere auf Anforderung; den Text einer Rückmeldung nicht, er verlinkt sie im Portal`,
   },
   // `euInitiative.ts` (`notFollowedRail`); `haveYourSay.ts`, „THE JOIN IS PROVEN, NOT TRUSTED".
-  vorschlag: { state: 'partlyRead', text: 'mit einem Vorhaben verknüpft nur, wo das Portal die Nummer des Vorschlags nennt' },
+  vorschlag: { source: 'published', monitor: 'part', text: 'mit einem Vorhaben verknüpft nur, wo das Portal die Nummer des Vorschlags nennt' },
   // docs/decisions/eu.md, „Only steps on the allowlist are shown"; eu-zyklus.md,
   // „Was nicht gezeigt werden kann" 6 and 7.
-  verfahren: { state: 'partlyRead', text: 'nur Schritte einer festen Liste; die übrigen zählt die Seite' },
+  verfahren: { source: 'published', monitor: 'part', text: 'nur Schritte einer festen Liste; die übrigen zählt die Seite' },
   // umsetzungsplan-eu-zyklus.md, „Not in this plan"; the old block: „Eine amtliche
   // Textgegenüberstellung gibt es nicht; von EUR-Lex liest der Monitor Angaben zum Verfahren".
-  texte: { state: 'notRead', text: 'Vorschlag und Rechtsakt stehen in EUR-Lex; eine amtliche Textgegenüberstellung gibt es nicht' },
+  texte: { source: 'published', monitor: 'none', text: 'Vorschlag und Rechtsakt stehen in EUR-Lex; eine amtliche Textgegenüberstellung gibt es nicht' },
   // docs/decisions/eu.md (the rail's station „Amtsblatt"); `cellarDossier.ts`.
-  amtsblatt: { state: 'published' },
+  amtsblatt: { source: 'published', monitor: 'all' },
   // api-exploration.md §2d, „Several dates, unlabelled"; docs/decisions/eu.md (D3).
-  umsetzungsfrist: { state: 'partial', text: 'bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist' },
+  umsetzungsfrist: { source: 'partial', monitor: 'all', text: 'bei mehreren Daten sagt EUR-Lex nicht, welches die allgemeine Frist ist' },
   // `cellarUmsetzung.ts`, „A notified measure is the member state's claim"; docs/decisions/eu.md.
-  // `partial` as the old block listed it under „Nicht erfasst" (brief, 03.12.2026).
-  gemeldet: { state: 'partial', text: 'die Maßnahmen sind Angaben des Mitgliedstaats; dass sie vollständig sind, bestätigt die Kommission in diesen Daten nicht' },
+  // „teilweise veröffentlicht“ as the old block listed it under „Nicht erfasst" (brief, 03.12.2026).
+  gemeldet: { source: 'partial', monitor: 'all', text: 'die Maßnahmen sind Angaben des Mitgliedstaats; dass sie vollständig sind, bestätigt die Kommission in diesen Daten nicht' },
 }
 
 /** The row's summary: what the monitor reads from which publisher, and for which acts. */

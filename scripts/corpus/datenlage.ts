@@ -135,20 +135,20 @@ const record = datenlageCount(answers, { date, gps })
 // --- the working list ----------------------------------------------------------
 
 if (todo) {
-  const { DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, datenlageCellRest, datenlageLinkFigures } = await import('../../shared/utils/datenlage')
-  const cells = (owner: 'monitor' | 'source') =>
+  const { DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMonitor, datenlageCellRest, datenlageLinkFigures } = await import('../../shared/utils/datenlage')
+  // Each cell answers for the source and for the monitor apart since 04.12.2026, so a cell
+  // can stand in both lists (Burgenland's Textgegenüberstellung).
+  const cells = (gap: (cell: import('../../shared/utils/datenlage').DatenlageCell) => boolean) =>
     DATENLAGE_SOURCES.flatMap((source) =>
       DATENLAGE_STEPS.flatMap((step) => {
         const cell = source.cells[step.key]
-        return DATENLAGE_STATE_META[cell.state].owner === owner
-          ? [`  ${source.name} · ${step.label}: ${DATENLAGE_STATE_META[cell.state].label}${datenlageCellRest(cell)}`]
-          : []
+        return gap(cell) ? [`  ${source.name} · ${step.label}: ${datenlageCellLabel(cell)}${datenlageCellRest(cell)}`] : []
       }),
     )
-  console.log('\nLücken des Monitors (liest der Monitor noch nicht, liest der Monitor teilweise):')
-  for (const line of cells('monitor')) console.log(line)
-  console.log('\nLücken der Quelle (nicht veröffentlicht, teilweise veröffentlicht, nicht genannt):')
-  for (const line of cells('source')) console.log(line)
+  console.log('\nLücken des Monitors (der Monitor liest einen Teil davon, der Monitor liest es nicht):')
+  for (const line of cells((c) => datenlageCellMonitor(c) === 'part' || datenlageCellMonitor(c) === 'none')) console.log(line)
+  console.log('\nLücken der Quelle (teilweise veröffentlicht, nicht veröffentlicht, für Programme gesperrt):')
+  for (const line of cells((c) => c.source === 'partial' || c.source === 'none' || c.source === 'closed')) console.log(line)
   // The links with their counts, from the figures at their cells (the table „Was der Monitor
   // selbst erschließt" until 04.12.2026): the cell's words say how, the figure how often.
   console.log(`\nWas der Monitor selbst erschließt (Zählung vom ${date}):`)

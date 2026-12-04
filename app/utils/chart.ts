@@ -54,7 +54,7 @@
 import { FULL_FRIST_DAYS } from '~/utils/deadlines'
 import type { TermKey } from '~/utils/terms'
 
-export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'hollowHalf' | 'dotted' | 'dashed' | 'struck'
+export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'dotted' | 'dashed'
 
 /** The tones as classes, for a segment, a column and a legend's swatch alike. */
 export const STACK_TONE: Record<StackTone, string> = {
@@ -63,10 +63,8 @@ export const STACK_TONE: Record<StackTone, string> = {
   mid: 'bg-[#88877f]',
   hatch: 'bg-[repeating-linear-gradient(45deg,var(--color-ink)_0_2.12px,transparent_2.12px_4.24px)]',
   hollow: 'border-2 border-ink-secondary',
-  hollowHalf: 'border-2 border-ink-secondary bg-[linear-gradient(to_right,var(--color-ink-secondary)_50%,transparent_50%)]',
   dotted: 'border-2 border-dotted border-ink-secondary',
   dashed: 'border-2 border-dashed border-ink-secondary',
-  struck: 'border-2 border-ink-secondary bg-[linear-gradient(to_bottom_right,transparent_calc(50%_-_1px),var(--color-ink-secondary)_calc(50%_-_1px)_calc(50%_+_1px),transparent_calc(50%_+_1px))]',
 }
 
 /** One part of a stacked bar. */

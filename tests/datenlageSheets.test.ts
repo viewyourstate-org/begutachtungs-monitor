@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_SOURCES, DATENLAGE_STATE_META, DATENLAGE_STEPS, type DatenlageState } from '../shared/utils/datenlage'
+import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ROW_FIGURES, DATENLAGE_SOURCES, DATENLAGE_STEPS, datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type DatenlageMark } from '../shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
@@ -18,13 +18,13 @@ import {
   DATENLAGE_ANLIEGEN_CHECKED_ON,
   DATENLAGE_SHEETS_CHECKED_ON,
   datenlageSheetAnchors,
-  datenlageSheetByState,
+  datenlageSheetByMark,
   datenlageSheetFiguresAt,
   datenlageSheetJointFiguresAt,
-  datenlageSheetMarks,
+  datenlageSheetKey,
+  datenlageSheetLegend,
   datenlageSheetRowFiguresAt,
   datenlageSheetRows,
-  datenlageSheetStateGroups,
   datenlageSheetsOpenFromQuery,
 } from '../shared/utils/datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
@@ -64,10 +64,10 @@ describe('the sheets of the page', () => {
     expect(DATENLAGE_EU_SHEET.steps.map((s) => s.label)).not.toContain('Umsetzung')
   })
 
-  it('gives „Anliegen" the bars EU, Bund and Länder twice, fifteen rows named as /wege names them, seven steps in three phases', () => {
-    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder', 'Länder'])
+  it('gives „Anliegen" the bars EU, Bund and Länder, fourteen rows named as /wege names them, seven steps in three phases', () => {
+    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder'])
     expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.rows.map((r) => r.key))).toEqual([
-      ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], LAND_CODES.filter((l) => l !== 'w'), ['w'],
+      ['eci', 'ep-petition'], ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'], LAND_CODES.filter((l) => l !== 'w'),
     ])
     expect(new Set(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.key)).size).toBe(DATENLAGE_ANLIEGEN_SHEET.groups.length)
     const wegeNames = { eci: 'eu-buergerinitiative', buergerinitiative: 'anliegen-buergerinitiative', volksbegehren: 'anliegen-volksbegehren', 'petition-bundesrat': 'anliegen-petition-bundesrat' } as const
@@ -84,7 +84,7 @@ describe('the sheets of the page', () => {
       const summary = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.summary
       expect(summary, key).toMatch(/Quellen wie bei der Petition an den Nationalrat[.;]/)
     }
-    for (const land of LAND_CODES) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === land)!.name).toBe(LAND_NAME[land])
+    for (const land of LAND_CODES.filter((l) => l !== 'w')) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === land)!.name).toBe(LAND_NAME[land])
     expect(DATENLAGE_ANLIEGEN_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Das Anliegen', 3], ['Die Behandlung', 3], ['Danach', 1]])
     expect(DATENLAGE_ANLIEGEN_SHEET.steps.map((s) => s.label)).toEqual(['Liste', 'Eingebracht von', 'Unterstützungen', 'Verlauf', 'Stellungnahmen', 'Erledigung', 'Folge'])
     // A head is its name, with at most soft hyphens.
@@ -99,7 +99,7 @@ describe('the sheets of the page', () => {
 describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.2026)', () => {
   it('puts the overview\'s line under „Gesetzgebung der EU" and „Anliegen", with the day their cells were held against code and memos', () => {
     expect(DATENLAGE_SHEETS_CHECKED_ON).toBe('2026-12-03')
-    // „Anliegen" carries the day Wien's and Salzburg's rows were held against the law: never older than its words.
+    // „Anliegen" carries the day Salzburg's row was held against the law: never older than its words.
     expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
     const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_(SHEETS|ANLIEGEN)_CHECKED_ON\)" \/>/g) ?? []
     expect(lines).toHaveLength(2)
@@ -161,68 +161,101 @@ describe('the anchors of the page', () => {
 })
 
 describe('the legend and the fold of each sheet', () => {
-  it('lists only the marks a sheet draws: „nicht im Monitor" on the Anliegen, never on the drafts\'', () => {
-    // „liest der Monitor teilweise" has its own mark since 04.12.2026.
-    expect(datenlageSheetMarks(DATENLAGE_DRAFT_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'inferred', 'notPublished', 'partlyRead', 'notRead', 'notSurveyed'])
-    expect(datenlageSheetMarks(DATENLAGE_EU_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'partlyRead', 'notRead'])
-    expect(datenlageSheetMarks(DATENLAGE_ANLIEGEN_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notPublished', 'partlyRead', 'notRead', 'outOfScope', 'notSurveyed'])
+  /** A sheet's count per mark. */
+  const counts = (sheet: typeof DATENLAGE_EU_SHEET) => {
+    const n: Partial<Record<DatenlageMark, number>> = {}
+    for (const row of datenlageSheetRows(sheet)) for (const c of Object.values(row.cells)) n[datenlageCellMark(c)] = (n[datenlageCellMark(c)] ?? 0) + 1
+    return n
+  }
+
+  it('counts each sheet\'s marks as decided (04.12.2026)', () => {
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 7, publishedPart: 6, unknown: 5, partialNone: 1 })
+    expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, none: 5, publishedPart: 7, publishedNone: 12, closed: 6, unknown: 49 })
   })
 
-  it('gives no cell of a Land\'s row in the Anliegen a state that says the monitor reads it: it reads no Land\'s petitions (04.12.2026)', () => {
-    const reads: readonly DatenlageState[] = ['published', 'partial', 'inferred', 'partlyRead']
-    expect(reads.map((s) => DATENLAGE_STATE_META[s].label)).toEqual(['veröffentlicht', 'teilweise veröffentlicht', 'nicht genannt, vom Monitor erschlossen', 'liest der Monitor teilweise'])
-    // The rows of both bars „Länder": the Landtag's and Wien's Gemeinderat.
+  it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
+    const legend = (sheet: typeof DATENLAGE_EU_SHEET) => datenlageSheetLegend(sheet).map((l) => [l.lead, l.entries.map((e) => [e.mark, e.label])])
+    expect(legend(DATENLAGE_DRAFT_SHEET)).toEqual([
+      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht'], ['derived', 'nicht veröffentlicht, vom Monitor selbst zugeordnet']]],
+      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+      [null, [['unknown', 'nicht erhoben']]],
+    ])
+    expect(legend(DATENLAGE_EU_SHEET)).toEqual([
+      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht']]],
+      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+    ])
+    // Both kinds of white: one entry, named by both.
+    expect(legend(DATENLAGE_ANLIEGEN_SHEET)).toEqual([
+      ['Füllung · die Quelle', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht'], ['none', 'nicht veröffentlicht oder für Programme gesperrt']]],
+      ['Rahmen · der Monitor', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
+      [null, [['unknown', 'nicht erhoben']]],
+    ])
+    // A sheet with only one kind of white names it alone.
+    const onlyClosed = { groups: [{ key: 'x', label: 'x', rows: [{ ...datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)[1]!, cells: { a: { source: 'closed' as const } } }] }] }
+    expect(datenlageSheetLegend(onlyClosed)[0]!.entries.map((e) => e.label)).toEqual(['für Programme gesperrt'])
+  })
+
+  it('gives no cell of a Land\'s row in the Anliegen an answer that says the monitor reads it: it reads no Land\'s petitions (04.12.2026)', () => {
     const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder').flatMap((g) => g.rows)
-    expect(lands.map((r) => r.key).sort()).toEqual([...LAND_CODES].sort())
-    for (const row of lands) for (const [step, c] of Object.entries(row.cells)) expect(reads, `${row.key}/${step}`).not.toContain(c.state)
+    expect(lands.map((r) => r.key).sort()).toEqual(LAND_CODES.filter((l) => l !== 'w').sort())
+    for (const row of lands) {
+      for (const [step, c] of Object.entries(row.cells)) {
+        expect(datenlageCellMonitor(c) ?? 'none', `${row.key}/${step}`).toBe('none')
+        expect(c.source === 'none' && c.derived, `${row.key}/${step}`).toBeFalsy()
+      }
+    }
     expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/der Monitor liest die Petitionen keines Landes\.$/)
   })
 
-  it('says in the two bars „Länder" what their rows are, and in their notes what is not surveyed; no other bar gets either (04.12.2026)', () => {
+  it('says in the bar „Länder" what its rows are, and in its note why Wien is missing and what is not surveyed; no other bar gets either (04.12.2026)', () => {
     const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder')
     expect(lands.map((g) => [g.of, g.note])).toEqual([
-      ['Petition an den Landtag', 'Das Wiener Landesrecht regelt keine Petition an den Landtag. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.'],
-      ['Petition an den Gemeinderat', 'Petitionen an Gemeinden in den anderen Ländern sind hier nicht erhoben.'],
+      ['Petition an den Landtag', 'Wien fehlt hier: Das Wiener Landesrecht regelt keine Petition an den Landtag. Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde, nicht die Gesetzgebung; sie ist nicht im Monitor. Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.'],
     ])
     for (const sheet of DATENLAGE_SHEETS) {
       for (const g of sheet.groups) if (!lands.includes(g)) expect([g.of, g.note], `${sheet.id}/${g.key}`).toEqual([undefined, undefined])
     }
-    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg und Wien ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
+    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
-  it('stands Wien under the bar of the Gemeinderat and under no other, named „Wien" on its row; no row has a bracket (04.12.2026)', () => {
-    const holding = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.rows.some((r) => r.key === 'w'))
-    expect(holding.map((g) => g.of)).toEqual(['Petition an den Gemeinderat'])
-    const wien = holding[0]!.rows[0]!
-    expect([wien.rowName, wien.name, wien.id]).toEqual(['Wien', 'Wien', 'anliegen-wien'])
-    expect(wien.summary).toBe('Die Wiener Petition richtet sich an den Gemeinderat und betrifft die Verwaltung der Gemeinde; der Monitor folgt ihr nicht. Eine Petition an den Landtag regelt das Wiener Landesrecht nicht.')
+  it('has no row for Wien and no second bar (04.12.2026): a row whose every cell the monitor leaves out is no row of this table', () => {
+    expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).map((r) => r.key)).not.toContain('w')
+    expect(DATENLAGE_ANLIEGEN_CELLS).not.toHaveProperty('w')
+    expect(DATENLAGE_ANLIEGEN_SHEET.groups.map((g) => g.key)).toEqual(['eu', 'bund', 'land'])
+    expect(datenlageSheetAnchors(DATENLAGE_ANLIEGEN_SHEET)).not.toContain('anliegen-wien')
     for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) expect(row.rowName, row.key).toBe(row.name)
   })
 
-  it('explains only the states a sheet uses', () => {
-    const used = (s: typeof DATENLAGE_EU_SHEET) => datenlageSheetStateGroups(s).flatMap((g) => g.states)
-    expect(used(DATENLAGE_DRAFT_SHEET)).toHaveLength(7)
-    expect(used(DATENLAGE_EU_SHEET)).toEqual(['published', 'partial', 'partlyRead', 'notRead'])
-    expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual(['published', 'partial', 'notPublished', 'partlyRead', 'notRead', 'outOfScope', 'notSurveyed'])
+  it('explains only what a sheet uses', () => {
+    const used = (s: typeof DATENLAGE_EU_SHEET) => datenlageSheetKey(s).map((g) => [g.key, g.entries.map((e) => e.key)])
+    expect(used(DATENLAGE_DRAFT_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'derived']], ['frame', ['readAll', 'readPart', 'readNone']], ['unsaid', ['unknown']]])
+    expect(used(DATENLAGE_EU_SHEET)).toEqual([['fill', ['published', 'partial']], ['frame', ['readAll', 'readPart', 'readNone']]])
+    expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'closed']], ['frame', ['readAll', 'readPart', 'readNone']], ['unsaid', ['unknown']]])
   })
 
-  it('groups an opened step over every row of its sheet, losing none', () => {
+  it('groups an opened step over every row of its sheet by mark, in the decided order, losing none', () => {
     for (const sheet of DATENLAGE_SHEETS) {
       for (const step of sheet.steps) {
-        const keys = datenlageSheetByState(sheet, step.key).flatMap((g) => g.entries.map((e) => e.row.key))
+        const groups = datenlageSheetByMark(sheet, step.key)
+        const keys = groups.flatMap((g) => g.entries.map((e) => e.row.key))
         expect(keys.sort()).toEqual(datenlageSheetRows(sheet).map((r) => r.key).sort())
+        for (const g of groups) for (const e of g.entries) expect(datenlageCellLabel(e.cell)).toBe(g.label)
       }
     }
+    expect(datenlageSheetByMark(DATENLAGE_DRAFT_SHEET, 'tgu').map((g) => g.label)).toEqual([
+      'veröffentlicht', 'veröffentlicht, der Monitor liest einen Teil davon', 'veröffentlicht, der Monitor liest es nicht', 'teilweise veröffentlicht', 'teilweise veröffentlicht, der Monitor liest es nicht',
+    ])
   })
 })
 
 describe('the cells of „Gesetzgebung der EU" (brief, 03.12.2026)', () => {
   it('reads as ruled', () => {
-    const states = Object.fromEntries(Object.entries(DATENLAGE_EU_CELLS).map(([k, c]) => [k, c.state]))
-    expect(states).toEqual({
-      vorhaben: 'partial', rueckmeldungen: 'partlyRead', vorschlag: 'partlyRead', verfahren: 'partlyRead',
-      texte: 'notRead', amtsblatt: 'published', umsetzungsfrist: 'partial', gemeldet: 'partial',
-    } satisfies Record<string, DatenlageState>)
+    const marks = Object.fromEntries(Object.entries(DATENLAGE_EU_CELLS).map(([k, c]) => [k, datenlageCellMark(c)]))
+    expect(marks).toEqual({
+      vorhaben: 'partial', rueckmeldungen: 'publishedPart', vorschlag: 'publishedPart', verfahren: 'publishedPart',
+      texte: 'publishedNone', amtsblatt: 'published', umsetzungsfrist: 'partial', gemeldet: 'partial',
+    } satisfies Record<string, DatenlageMark>)
     // The old line „Der Text einer Rückmeldung" lives in the cell; no note under the table.
     expect(DATENLAGE_EU_CELLS.rueckmeldungen.text).toMatch(/den Text einer Rückmeldung/)
     expect(DATENLAGE_EU_CELLS.gemeldet.text).toMatch(/bestätigt die Kommission in diesen Daten nicht$/)
@@ -247,45 +280,47 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     for (const t of texts) expect(t).not.toMatch(/weiterverwend|Weiterverwendung|Lizenz|Quellenangabe|CC BY|künftig|demnächst|geplant|bald|wird .* (?:lesen|folgen|zeigen)/i)
   })
 
-  it('carries no gap in a `published` cell', () => {
+  it('carries no gap in a cell „veröffentlicht" read whole', () => {
     for (const [row, cells] of Object.entries(DATENLAGE_ANLIEGEN_CELLS)) {
-      for (const [step, c] of Object.entries(cells)) if (c.state === 'published') expect(c.text ?? '', `${row}/${step}`).not.toMatch(/nicht|kein|fehlt|oft|nur /)
+      for (const [step, c] of Object.entries(cells)) if (datenlageCellMark(c) === 'published') expect(c.text ?? '', `${row}/${step}`).not.toMatch(/nicht|kein|fehlt|oft|nur /)
     }
   })
 
   it('rules single cells as the brief does', () => {
-    expect(cell('petition', 'verlauf').state).toBe('partial')
-    expect(cell('buergerinitiative', 'verlauf').state).toBe('partial')
-    expect(cell('petition', 'wer')).toEqual({ state: 'partlyRead', text: 'den Klub, nicht den Namen des Mitglieds' })
+    const mark = (row: string, step: string) => datenlageCellMark(cell(row, step))
+    expect(mark('petition', 'verlauf')).toBe('partial')
+    expect(mark('buergerinitiative', 'verlauf')).toBe('partial')
+    expect(cell('petition', 'wer')).toEqual({ source: 'published', monitor: 'part', text: 'den Klub, nicht den Namen des Mitglieds' })
     expect(cell('petition-bundesrat', 'wer')).toEqual(cell('petition', 'wer'))
     for (const row of ['petition', 'buergerinitiative']) {
-      expect(cell(row, 'stellungnahmen').state).toBe('partlyRead')
+      expect(mark(row, 'stellungnahmen')).toBe('publishedPart')
       expect(cell(row, 'stellungnahmen').text).toMatch(/^wen der Ausschuss um eine gebeten hat, nur als Zahl; .*Personen/)
     }
-    for (const row of ['petition', 'buergerinitiative', 'volksbegehren']) expect(cell(row, 'erledigung')).toEqual({ state: 'published' })
-    expect(cell('eci', 'unterstuetzung')).toEqual({ state: 'published', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` })
-    expect(cell('volksbegehren', 'unterstuetzung').state).toBe('outOfScope')
+    for (const row of ['petition', 'buergerinitiative', 'volksbegehren']) expect(cell(row, 'erledigung')).toEqual({ source: 'published', monitor: 'all' })
+    expect(cell('eci', 'unterstuetzung')).toEqual({ source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` })
+    // What the monitor leaves out by its own rule reads „veröffentlicht, der Monitor liest es nicht" (04.12.2026).
+    expect(mark('volksbegehren', 'unterstuetzung')).toBe('publishedNone')
     expect(cell('volksbegehren', 'unterstuetzung').text).toMatch(/Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich/)
     expect(cell('volksbegehren', 'unterstuetzung').text).not.toMatch(/Schnittstelle/)
-    expect(cell('volksbegehren', 'wer').state).toBe('outOfScope')
-    expect(cell('ooe', 'unterstuetzung')).toEqual({ state: 'notSurveyed', text: 'eine elektronische Unterstützung gibt es nicht; ob Unterschriften gezählt werden, ist nicht geprüft' })
-    expect(cell('stmk', 'liste').state).toBe('notSurveyed')
-    expect(cell('ktn', 'liste').state).toBe('notPublished')
-    expect(cell('ktn', 'verlauf')).toEqual({ state: 'notSurveyed' })
-    expect(cell('vbg', 'verlauf')).toEqual({ state: 'notRead', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' })
-    for (const land of LAND_CODES) expect(cell(land, 'folge'), land).toEqual({ state: 'notSurveyed' })
+    for (const row of ['eci', 'buergerinitiative', 'volksbegehren']) expect(mark(row, 'wer'), row).toBe('publishedNone')
+    expect(cell('ooe', 'unterstuetzung')).toEqual({ source: 'unknown', text: 'eine elektronische Unterstützung gibt es nicht; ob Unterschriften gezählt werden, ist nicht geprüft' })
+    expect(mark('stmk', 'liste')).toBe('unknown')
+    expect(mark('ktn', 'liste')).toBe('none')
+    expect(cell('ktn', 'verlauf')).toEqual({ source: 'unknown' })
+    expect(cell('vbg', 'verlauf')).toEqual({ source: 'published', monitor: 'none', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' })
+    for (const land of LAND_CODES.filter((l) => l !== 'w')) expect(cell(land, 'folge'), land).toEqual({ source: 'unknown' })
   })
 
   it('says of Salzburg what the Land\'s „Liste aller Petitionen" carries, and leaves „nicht erhoben" what only a petition\'s page could say (04.12.2026)', () => {
     // The list was read once, from a saved copy: date, title, electronic supports, status.
     expect(DATENLAGE_ANLIEGEN_CELLS.sbg).toEqual({
-      liste: { state: 'notRead', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
-      wer: { state: 'notSurveyed', text: 'die Liste nennt es nicht; die Seite einer Petition ist nicht gelesen' },
-      unterstuetzung: { state: 'notRead', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
-      verlauf: { state: 'notSurveyed', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
-      stellungnahmen: { state: 'notSurveyed' },
-      erledigung: { state: 'notSurveyed', text: 'die Liste nennt den Status „Offen“ oder „Erledigt“; wie die Behandlung endet, ist nicht gelesen' },
-      folge: { state: 'notSurveyed' },
+      liste: { source: 'published', monitor: 'none', text: 'eine „Liste aller Petitionen“ auf der Internetseite des Landes, mit Datum, Titel und Status' },
+      wer: { source: 'unknown', text: 'die Liste nennt es nicht; die Seite einer Petition ist nicht gelesen' },
+      unterstuetzung: { source: 'published', monitor: 'none', text: 'die Liste nennt die Zahl der elektronischen Unterstützungen' },
+      verlauf: { source: 'unknown', text: 'die Liste nennt nur einen Status; die Seite einer Petition ist nicht gelesen' },
+      stellungnahmen: { source: 'unknown' },
+      erledigung: { source: 'unknown', text: 'die Liste nennt den Status „Offen“ oder „Erledigt“; wie die Behandlung endet, ist nicht gelesen' },
+      folge: { source: 'unknown' },
     })
     expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === 'sbg')!.summary).toBe('Der Monitor folgt Petitionen an den Landtag nicht. Das Register des Landtags hat keinen Typ für sie; das Land führt sie auf seiner Internetseite in einer „Liste aller Petitionen“.')
     // No cell and no summary carries a date of the duty to publish: „seit 1. Juli 2025" was
@@ -294,32 +329,22 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
       expect(`${row.summary} ${Object.values(row.cells).map((c) => c.text ?? '').join(' ')}`, row.key).not.toMatch(/1\. Juli 2025/)
     }
     // The sentence under the table names the day these two rows were added to.
-    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg und Wien ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
+    expect(DATENLAGE_ANLIEGEN_DE.note).toBe('Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, für Salzburg ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.')
   })
 
-  it('counts the states of the table: Salzburg\'s list and its count of supports are „liest der Monitor noch nicht" (04.12.2026)', () => {
-    const n: Partial<Record<DatenlageState, number>> = {}
-    for (const row of datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)) for (const c of Object.values(row.cells)) n[c.state] = (n[c.state] ?? 0) + 1
-    expect(n).toEqual({ published: 15, partial: 4, notPublished: 5, partlyRead: 7, notRead: 8, outOfScope: 16, notSurveyed: 50 })
-  })
-
-  it('says for Wien first what the city\'s platform shows, then the one reason; for the EP petition that its portal turns programs away', () => {
-    const wien = DATENLAGE_ANLIEGEN_CELLS.w!
-    const out = Object.entries(wien).filter(([, c]) => c.state === 'outOfScope')
-    expect(out.map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'stellungnahmen', 'erledigung'])
-    // The first cell says the reason in full, the five after it in two words: six lines
-    // ending in one long clause repeated the row's summary.
-    const reason = 'die Wiener Petition betrifft die Verwaltung der Gemeinde, nicht die Gesetzgebung'
-    for (const [k, c] of out) {
-      expect(c.text, k).toMatch(new RegExp(`.+; ${k === 'liste' ? reason : 'keine Gesetzgebung'}$`))
-    }
-    expect(wien.folge).toEqual({ state: 'notSurveyed' })
+  it('splits what was „nicht im Monitor" three ways (04.12.2026): a source that shuts programs out, a rule of the monitor, a row that left', () => {
     const ep = DATENLAGE_ANLIEGEN_CELLS['ep-petition']!
-    for (const [k, c] of Object.entries(ep).filter(([, c]) => c.state === 'outOfScope')) expect(c.text, k).toMatch(/.+; das Portal weist Programme ab$/)
+    expect(Object.entries(ep).filter(([, c]) => c.source === 'closed').map(([k]) => k)).toEqual(['liste', 'wer', 'unterstuetzung', 'verlauf', 'erledigung'])
+    // The tail „; das Portal weist Programme ab" is the label's now.
+    for (const [k, c] of Object.entries(ep)) expect(c.text ?? '', k).not.toMatch(/weist Programme ab/)
+    expect(cell('t', 'liste')).toEqual({ source: 'closed', text: 'die Landtagsevidenz führt eine Petitionsübersicht; ihre robots.txt schließt Programme aus' })
+    expect(datenlageCellLabel(cell('t', 'liste'))).toBe('für Programme gesperrt')
+    const closed = Object.entries(DATENLAGE_ANLIEGEN_CELLS).flatMap(([row, cells]) => Object.entries(cells).filter(([, c]) => c.source === 'closed').map(([step]) => `${row}/${step}`))
+    expect(closed).toHaveLength(6)
   })
 
   it('uses no state „entfällt": no cell needs one', () => {
-    for (const sheet of DATENLAGE_SHEETS) for (const row of datenlageSheetRows(sheet)) for (const c of Object.values(row.cells)) expect(c.state as string).not.toBe('notApplicable')
+    for (const sheet of DATENLAGE_SHEETS) for (const row of datenlageSheetRows(sheet)) for (const c of Object.values(row.cells)) expect(c.source as string).not.toBe('notApplicable')
   })
 })
 
@@ -359,7 +384,7 @@ describe('the links at the end of an opened row', () => {
   })
 
   it('gives the Länder and the EP petition no link, and the EU row its page and its section of /quellen', () => {
-    for (const key of ['ep-petition', ...LAND_CODES]) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.links, key).toEqual([])
+    for (const key of ['ep-petition', ...LAND_CODES.filter((l) => l !== 'w')]) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.links, key).toEqual([])
     expect(DATENLAGE_EU_SHEET.groups[0]!.rows[0]!.links.map((l) => l.href)).toEqual(['/eu-recht', '/quellen#eu'])
   })
 })
@@ -379,11 +404,11 @@ describe('the two tables folded into the first (04.12.2026)', () => {
     expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)
   })
 
-  it('names in each such sentence only Länder whose cell at that step is not `published`', () => {
+  it('names in each such sentence only Länder whose cell at that step is not „veröffentlicht" read whole', () => {
     for (const step of DATENLAGE_STEPS.filter((s) => s.keptByMonitor)) {
       const named = DATENLAGE_SOURCES.filter((s) => s.key !== 'bund' && step.keptByMonitor!.includes(s.name))
       expect(named.length, step.key).toBeGreaterThan(0)
-      for (const source of named) expect(source.cells[step.key].state, `${step.key} · ${source.name}`).not.toBe('published')
+      for (const source of named) expect(datenlageCellMark(source.cells[step.key]), `${step.key} · ${source.name}`).not.toBe('published')
     }
   })
 
@@ -398,8 +423,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
 
   it('changes the cells as decided: Tirol\'s Kundmachung and Kärnten\'s Frist; Oberösterreich\'s Kundmachung keeps its words', () => {
     const cellOf = (key: string, step: 'kundmachung' | 'frist') => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step]
-    expect(cellOf('t', 'kundmachung')).toEqual({ state: 'partial', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
-    expect(cellOf('ooe', 'kundmachung')).toEqual({ state: 'partial', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
-    expect(cellOf('ktn', 'frist')).toEqual({ state: 'partial', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor' })
+    expect(cellOf('t', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht sie über den Titel' })
+    expect(cellOf('ooe', 'kundmachung')).toEqual({ source: 'partial', monitor: 'all', text: 'für Gesetze vom Landtag genannt, für Verordnungen nicht' })
+    expect(cellOf('ktn', 'frist')).toEqual({ source: 'partial', monitor: 'all', text: 'bei Gesetzesentwürfen nur, solange die Begutachtung läuft; bei Verordnungen teils nur „vier Wochen ab Zustellung“; die Frist rechnet dann der Monitor' })
   })
 })

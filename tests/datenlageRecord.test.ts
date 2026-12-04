@@ -22,6 +22,7 @@ import {
   DATENLAGE_FIGURES,
   DATENLAGE_ROW_FIGURES,
   DATENLAGE_SOURCES,
+  datenlageCellMark,
   datenlageFiguresAt,
   datenlageLinkFigures,
   deadlineDroppedFigure,
@@ -260,12 +261,12 @@ describe('the counts at their cells', () => {
     expect(DATENLAGE_FIGURES.some((f) => f.text.includes('Datensatz im RIS'))).toBe(false)
   })
 
-  it('stands every count of the two old tables at a cell whose state is `inferred` or `partial`', () => {
+  it('stands every count of the two old tables at a cell whose mark is `derived` or `partial`', () => {
     const counts = [...datenlageLinkFigures(), ...datenlageFiguresAt('ktn', 'frist').slice(0, 1), ...datenlageFiguresAt('sbg', 'frist')]
     expect(counts).toHaveLength(10)
     for (const f of counts) {
       const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
-      expect(['inferred', 'partial'], `${f.source} · ${f.step}`).toContain(cell.state)
+      expect(['derived', 'partial'], `${f.source} · ${f.step}`).toContain(datenlageCellMark(cell))
     }
   })
 
@@ -408,7 +409,7 @@ describe('the states kept by hand, against the record', () => {
    * site holds beyond it: „no closed row" is what a Land without an archive
    * leaves, but also what a reader that stopped at the running page would. */
   it('Archive „nicht veröffentlicht": the lists hold no closed draft', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.archive.state === 'notPublished')) {
+    for (const { source, c } of readLands.filter(({ source }) => datenlageCellMark(source.cells.archive) === 'none')) {
       expect(kinds(c).reduce((s, k) => s + k.closed.rows, 0), source.key).toBe(0)
     }
   })
@@ -416,7 +417,7 @@ describe('the states kept by hand, against the record', () => {
   /* Closed rows prove an archive is read; they cannot show how far back it
    * reaches or whether it is complete. */
   it('Archive „veröffentlicht": the lists hold closed drafts', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.archive.state === 'published')) {
+    for (const { source, c } of readLands.filter(({ source }) => datenlageCellMark(source.cells.archive) === 'published')) {
       expect(kinds(c).reduce((s, k) => s + k.closed.rows, 0), source.key).toBeGreaterThan(0)
     }
   })
@@ -435,7 +436,7 @@ describe('the states kept by hand, against the record', () => {
   /* Every row with both dates shows the list carries them; it cannot show
    * the Land's dates are right. */
   it('Frist „veröffentlicht": every row has a start and an end', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.frist.state === 'published')) {
+    for (const { source, c } of readLands.filter(({ source }) => datenlageCellMark(source.cells.frist) === 'published')) {
       for (const g of groups(c)) {
         expect(g.frist.startedAt, `${source.key} start`).toBe(g.rows)
         expect(g.frist.deadline, `${source.key} end`).toBe(g.rows)
@@ -443,11 +444,11 @@ describe('the states kept by hand, against the record', () => {
     }
   })
 
-  /* „Inferred" says the Land names none: every find is then the monitor's
+  /* „Derived" (`inferred` until 04.12.2026) says the Land names none: every find is then the monitor's
    * search. A count cannot show the Land names none where its list is not
    * read, only that the monitor took none from the Land. */
-  it('Kundmachung „nicht genannt, vom Monitor erschlossen": every find is the monitor\'s search', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.kundmachung.state === 'inferred')) {
+  it('Kundmachung „nicht veröffentlicht, vom Monitor selbst zugeordnet": every find is the monitor\'s search', () => {
+    for (const { source, c } of readLands.filter(({ source }) => datenlageCellMark(source.cells.kundmachung) === 'derived')) {
       const all = groups(c)
       expect(all.reduce((s, g) => s + g.kundmachung.bySearch, 0), source.key).toBe(all.reduce((s, g) => s + g.kundmachung.found, 0))
     }
@@ -456,7 +457,7 @@ describe('the states kept by hand, against the record', () => {
   /* Verordnung rows show the Land publishes some and the monitor reads
    * them; not that it publishes all. */
   it('Verordnungsentwürfe „veröffentlicht": the lists hold Verordnungsentwürfe', () => {
-    for (const { source, c } of readLands.filter(({ source }) => source.cells.verordnungen.state === 'published')) {
+    for (const { source, c } of readLands.filter(({ source }) => datenlageCellMark(source.cells.verordnungen) === 'published')) {
       expect(c.verordnung.rows, source.key).toBeGreaterThan(0)
     }
   })

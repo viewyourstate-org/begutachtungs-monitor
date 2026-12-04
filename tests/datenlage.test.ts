@@ -6,14 +6,12 @@ import {
   DATENLAGE_FIGURES,
   DATENLAGE_OVERVIEW_FORMER_IDS,
   DATENLAGE_PHASES,
+  DATENLAGE_KEY_GROUPS,
+  DATENLAGE_LEGEND_DE,
+  DATENLAGE_MARK_ORDER,
   DATENLAGE_SOURCES,
-  DATENLAGE_STATE_GROUPS,
-  DATENLAGE_STATE_META,
-  DATENLAGE_STATE_ORDER,
   DATENLAGE_STEP_KEYS,
   DATENLAGE_STEPS,
-  DATENLAGE_MARK_OF,
-  DATENLAGE_MARKS,
   DATENLAGE_LEVEL_GROUPS,
   DATENLAGE_NAMES_DE,
   DATENLAGE_SOURCE_PARAM,
@@ -21,22 +19,25 @@ import {
   datenlageBedarf,
   datenlageBedarfAt,
   datenlageBedarfIntro,
-  datenlageByState,
+  datenlageByMark,
+  datenlageCell,
+  datenlageCellLabel,
+  datenlageCellMark,
+  datenlageCellMonitor,
   datenlageCellRest,
   datenlageEuNote,
   datenlageFigureSourceName,
   datenlageFiguresAt,
-  datenlageMark,
   datenlageOpenFromQuery,
   datenlageRowName,
   datenlageStepLabel,
   parseDatenlageSource,
   parseDatenlageStep,
-  type DatenlageState,
+  type DatenlageCell,
+  type DatenlageMark,
 } from '../shared/utils/datenlage'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_FIGURES } from '../shared/utils/datenlageEu'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
-import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
 import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
@@ -46,7 +47,7 @@ describe('datenlage', () => {
   it('gives every source a cell for every step', () => {
     for (const source of DATENLAGE_SOURCES) {
       expect(Object.keys(source.cells).sort()).toEqual([...DATENLAGE_STEP_KEYS].sort())
-      for (const step of DATENLAGE_STEP_KEYS) expect(DATENLAGE_STATE_ORDER).toContain(source.cells[step].state)
+      for (const step of DATENLAGE_STEP_KEYS) expect(DATENLAGE_MARK_ORDER).toContain(datenlageCellMark(source.cells[step]))
     }
   })
 
@@ -74,7 +75,7 @@ describe('datenlage', () => {
   })
 
   /*
-   * One text per cell (03.12.2026): what a reader reads after the state's
+   * One text per cell (03.12.2026): what a reader reads after the cell's
    * label and a colon. Two texts stood in a cell until then, and printed
    * together they said one thing twice („selten beigelegt – selten
    * beigelegt; …") or the label again („liest der Monitor noch nicht:
@@ -82,33 +83,44 @@ describe('datenlage', () => {
    * drafts' matrix, „Gesetzgebung der EU" and „Anliegen" (04.12.2026).
    */
   describe('one text per cell, on every sheet', () => {
-    /** The words of each state's label a text must not say again. */
-    const LABEL_WORDS: Record<DatenlageState, readonly string[]> = {
+    /**
+     * The words of each mark's label a text must not say again. Where the
+     * monitor does not read all, the clause about the monitor is the label's;
+     * the text may still say where the source publishes it (04.12.2026: the
+     * texts of „liest der Monitor noch nicht“ name where, „das Land
+     * veröffentlicht sie auf der Website des Landtags“).
+     */
+    const LABEL_WORDS: Record<DatenlageMark, readonly string[]> = {
       published: ['veröffentlicht'],
+      publishedPart: ['liest einen Teil', 'teilweise'],
+      publishedNone: ['liest es nicht', 'nicht gelesen'],
       partial: ['teilweise', 'veröffentlicht'],
-      inferred: ['nicht genannt', 'erschlossen'],
-      notPublished: ['nicht veröffentlicht'],
-      partlyRead: ['liest der Monitor teilweise', 'teilweise'],
-      notRead: ['liest der Monitor noch nicht', 'nicht gelesen'],
-      outOfScope: ['nicht im Monitor'],
-      notSurveyed: ['nicht erhoben'],
+      partialPart: ['teilweise', 'liest einen Teil'],
+      partialNone: ['teilweise', 'liest es nicht', 'nicht gelesen', 'liest der Monitor'],
+      derived: ['nicht veröffentlicht', 'zugeordnet'],
+      none: ['nicht veröffentlicht'],
+      closed: ['gesperrt'],
+      unknown: ['nicht erhoben'],
     }
+    /** A cell read whole where the source publishes it. */
+    const readWhole = (cell: DatenlageCell) => datenlageCellMark(cell) === 'published'
     const draftCells = DATENLAGE_SOURCES.flatMap((source) => DATENLAGE_STEP_KEYS.map((step) => ({ at: `${source.key}/${step}`, cell: source.cells[step] })))
     const cells = DATENLAGE_SHEETS.flatMap((sheet) => datenlageSheetRows(sheet).flatMap((row) => sheet.steps.map((step) => ({ at: `${sheet.id}/${row.key}/${step.key}`, cell: row.cells[step.key]! }))))
 
     it('reaches every cell of the three sheets, the drafts\' among them', () => {
-      expect(cells).toHaveLength(10 * 10 + 8 + 15 * 7)
-      for (const { at, cell } of cells) expect(DATENLAGE_STATE_ORDER, at).toContain(cell.state)
+      // „Anliegen" fourteen rows since Wien's left (04.12.2026).
+      expect(cells).toHaveLength(10 * 10 + 8 + 14 * 7)
+      for (const { at, cell } of cells) expect(DATENLAGE_MARK_ORDER, at).toContain(datenlageCellMark(cell))
     })
 
     it('gives every gap a text: a gap says why; „nicht erhoben" may stand alone on the new sheets, never on the drafts\'', () => {
-      for (const { at, cell } of draftCells) if (cell.state !== 'published') expect(cell.text, at).toBeTruthy()
-      for (const { at, cell } of cells) if (cell.state !== 'published' && cell.state !== 'notSurveyed') expect(cell.text, at).toBeTruthy()
+      for (const { at, cell } of draftCells) if (!readWhole(cell)) expect(cell.text, at).toBeTruthy()
+      for (const { at, cell } of cells) if (!readWhole(cell) && cell.source !== 'unknown') expect(cell.text, at).toBeTruthy()
     })
 
-    it('never repeats the state\'s label', () => {
+    it('never repeats the cell\'s label', () => {
       for (const { at, cell } of cells) {
-        for (const words of LABEL_WORDS[cell.state]) expect(cell.text ?? '', at).not.toContain(words)
+        for (const words of LABEL_WORDS[datenlageCellMark(cell)]) expect(cell.text ?? '', at).not.toContain(words)
       }
     })
 
@@ -147,8 +159,8 @@ describe('datenlage', () => {
     expect(DATENLAGE_EU_DE.id).toBe('eu-gesetzgebung')
     expect(DATENLAGE_EU_DE.formerId).toBe('eu')
     expect(DATENLAGE_SHEETS.map((s) => s.id)).toEqual(['uebersicht', 'eu-gesetzgebung', 'anliegen'])
-    // No state of its own is left for the EU, and no source of the drafts is the EU.
-    expect(Object.keys(DATENLAGE_STATE_META)).not.toContain('ownObject')
+    // No mark of its own is left for the EU, and no source of the drafts is the EU.
+    expect(DATENLAGE_MARK_ORDER as readonly string[]).not.toContain('ownObject')
     expect(DATENLAGE_SOURCES.map((s) => s.key as string)).not.toContain('eu')
   })
 
@@ -160,13 +172,13 @@ describe('datenlage', () => {
     expect(datenlageFigureSourceName('t')).toBe('Tirol')
   })
 
-  it('has a meaning for every state', () => {
-    for (const state of DATENLAGE_STATE_ORDER) expect(DATENLAGE_STATE_META[state].label).toBeTruthy()
+  it('has words for every mark', () => {
+    for (const mark of DATENLAGE_MARK_ORDER) expect(datenlageCellLabel(datenlageCell(mark))).toBeTruthy()
   })
 
-  it('groups a step by state without losing or doubling a source', () => {
+  it('groups a step by mark without losing or doubling a source', () => {
     for (const step of DATENLAGE_STEP_KEYS) {
-      const groups = datenlageByState(step)
+      const groups = datenlageByMark(step)
       const keys = groups.flatMap((g) => g.entries.map((e) => e.source.key))
       expect(keys.sort()).toEqual(DATENLAGE_SOURCES.map((s) => s.key).sort())
       expect(groups.every((g) => g.entries.length > 0)).toBe(true)
@@ -184,7 +196,7 @@ describe('datenlage', () => {
 
   it('holds no legal step: what the law prescribes is /rechtslage (29.11.2026)', () => {
     expect(DATENLAGE_STEP_KEYS as readonly string[]).not.toContain('begutachtungRecht')
-    for (const state of ['required', 'optional', 'notRequired']) expect(Object.keys(DATENLAGE_STATE_META)).not.toContain(state)
+    for (const state of ['required', 'optional', 'notRequired']) expect(DATENLAGE_MARK_ORDER as readonly string[]).not.toContain(state)
   })
 
   it('keeps the states datenlage-pruefung.md found against the sources (14.11.2026)', () => {
@@ -192,24 +204,25 @@ describe('datenlage', () => {
     // Vorarlberg keeps closed drafts, their way and their Stellungnahmen on a page per
     // Gesetzesvorhaben: the monitor's gap, not the Land's.
     for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements']) {
-      expect(cell('vbg', step).state, `vbg/${step}`).toBe('notRead')
-      expect(DATENLAGE_STATE_META[cell('vbg', step).state].owner).toBe('monitor')
+      expect(datenlageCellMark(cell('vbg', step)), `vbg/${step}`).toBe('publishedNone')
     }
-    expect(cell('vbg', 'verordnungen').state).toBe('notSurveyed')
-    expect(cell('stmk', 'archive').state).toBe('partlyRead')
-    expect(cell('bgld', 'tgu').state).toBe('partial')
-    expect(cell('t', 'kundmachung').state).toBe('partial')
-    expect(cell('ooe', 'frist').state).toBe('partial')
-    expect(cell('bund', 'way').state).toBe('partial')
-    expect(cell('noe', 'statements').state).toBe('notRead')
-    expect(cell('bgld', 'tgu').text).toMatch(/^selten beigelegt;/)
+    expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('unknown')
+    expect(datenlageCellMark(cell('stmk', 'archive'))).toBe('publishedPart')
+    expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('partial')
+    expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
+    expect(datenlageCellMark(cell('bund', 'way'))).toBe('partial')
+    expect(datenlageCellMark(cell('noe', 'statements'))).toBe('publishedNone')
+    // Burgenland publishes a few and the monitor reads none (04.12.2026): both answers, and
+    // the clause „die beigelegten liest der Monitor noch nicht" is the label's now.
+    expect(cell('bgld', 'tgu')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
+    expect(`${datenlageCellLabel(cell('bgld', 'tgu'))}${datenlageCellRest(cell('bgld', 'tgu'))}`).toBe('teilweise veröffentlicht, der Monitor liest es nicht: selten beigelegt')
     expect(cell('sbg', 'frist').text).toMatch(/^solange sie läuft;/)
   })
 
   it('never calls Vorarlberg\'s closed drafts, way or Stellungnahmen the Land\'s gap (14.11.2026)', () => {
     const vbg = DATENLAGE_SOURCES.find((s) => s.key === 'vbg')!
     for (const step of ['archive', 'way', 'kundmachung', 'texts', 'statements'] as const) {
-      expect(DATENLAGE_STATE_META[vbg.cells[step].state].owner, `vbg/${step}`).not.toBe('source')
+      expect(vbg.cells[step].source, `vbg/${step}`).toBe('published')
       expect(vbg.cells[step].text, `vbg/${step}`).toMatch(/Seite des Gesetzesvorhabens/)
     }
   })
@@ -218,16 +231,44 @@ describe('datenlage', () => {
     for (const source of DATENLAGE_SOURCES) {
       for (const step of DATENLAGE_STEP_KEYS) {
         const c = source.cells[step]
-        if (['partial', 'partlyRead', 'notRead'].includes(c.state)) expect(c.text, `${source.key}/${step}`).toBeTruthy()
+        if (c.source === 'partial' || (datenlageCellMonitor(c) ?? 'all') !== 'all') expect(c.text, `${source.key}/${step}`).toBeTruthy()
       }
     }
   })
 })
 
 describe('the matrix of the overview (03.12.2026)', () => {
-  it('gives every state a mark', () => {
-    for (const state of DATENLAGE_STATE_ORDER) expect(datenlageMark(state), state).toBe(DATENLAGE_MARK_OF[state])
-    expect(Object.keys(DATENLAGE_MARK_OF).sort()).toEqual([...DATENLAGE_STATE_ORDER].sort())
+  it('gives every combination of the two answers a mark, and back (04.12.2026)', () => {
+    expect(DATENLAGE_MARK_ORDER).toEqual(['published', 'publishedPart', 'publishedNone', 'partial', 'partialPart', 'partialNone', 'derived', 'none', 'closed', 'unknown'])
+    for (const mark of DATENLAGE_MARK_ORDER) expect(datenlageCellMark(datenlageCell(mark)), mark).toBe(mark)
+    expect(datenlageCell('partialNone', 'selten beigelegt')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
+    expect(datenlageCell('derived')).toEqual({ source: 'none', derived: true })
+    expect(datenlageCellMonitor({ source: 'none', derived: true })).toBeNull()
+  })
+
+  it('says every cell in words composed of its two answers (04.12.2026)', () => {
+    const labels = Object.fromEntries(DATENLAGE_MARK_ORDER.map((mark) => [mark, datenlageCellLabel(datenlageCell(mark))]))
+    expect(labels).toEqual({
+      published: 'veröffentlicht',
+      publishedPart: 'veröffentlicht, der Monitor liest einen Teil davon',
+      publishedNone: 'veröffentlicht, der Monitor liest es nicht',
+      partial: 'teilweise veröffentlicht',
+      partialPart: 'teilweise veröffentlicht, der Monitor liest einen Teil davon',
+      partialNone: 'teilweise veröffentlicht, der Monitor liest es nicht',
+      derived: 'nicht veröffentlicht, vom Monitor selbst zugeordnet',
+      none: 'nicht veröffentlicht',
+      closed: 'für Programme gesperrt',
+      unknown: 'nicht erhoben',
+    })
+  })
+
+  it('counts the first table\'s marks as decided (04.12.2026)', () => {
+    const n: Partial<Record<DatenlageMark, number>> = {}
+    for (const source of DATENLAGE_SOURCES) for (const step of DATENLAGE_STEP_KEYS) {
+      const mark = datenlageCellMark(source.cells[step])
+      n[mark] = (n[mark] ?? 0) + 1
+    }
+    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 7, publishedPart: 6, unknown: 5, partialNone: 1 })
   })
 
   it('takes its levels from the one list the site keeps, as /wege does', () => {
@@ -249,14 +290,33 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(bund.name).toBe('Bund')
     for (const source of DATENLAGE_SOURCES.filter((s) => s.key !== 'bund')) expect(datenlageRowName(source)).toBe(source.name)
     // In an opened step's list the entry names the source.
-    expect(datenlageByState('frist').flatMap((g) => g.entries.map((e) => e.source.name))).toContain('Bund')
+    expect(datenlageByMark('frist').flatMap((g) => g.entries.map((e) => e.source.name))).toContain('Bund')
   })
 
-  it('explains every state in exactly one group of the legend\'s fold, under its three headings', () => {
-    expect(DATENLAGE_STATE_GROUPS.map((g) => g.heading)).toEqual(['Was die Quelle veröffentlicht', 'Was der Monitor liest', 'Was diese Übersicht nicht sagt'])
-    const listed: string[] = DATENLAGE_STATE_GROUPS.flatMap((g) => [...g.states])
-    for (const state of DATENLAGE_STATE_ORDER) expect(listed.filter((s) => s === state), state).toHaveLength(1)
-    expect(listed).toHaveLength(DATENLAGE_STATE_ORDER.length)
+  it('explains the fill, the frame and the dot in the legend\'s fold, under its three headings (04.12.2026)', () => {
+    expect(DATENLAGE_KEY_GROUPS.map((g) => g.heading)).toEqual(['Die Füllung: was die Quelle veröffentlicht', 'Der Rahmen: was der Monitor davon liest', 'Was diese Übersicht nicht sagt'])
+    expect(DATENLAGE_KEY_GROUPS.map((g) => g.entries.map((e) => [e.label, e.meaning]))).toEqual([
+      [
+        ['veröffentlicht', 'Die Quelle veröffentlicht es.'],
+        ['teilweise veröffentlicht', 'Die Quelle veröffentlicht einen Teil; was fehlt, steht dabei.'],
+        ['nicht veröffentlicht', 'Die Quelle veröffentlicht es nicht, oder nicht lange genug, um einem Entwurf zu folgen.'],
+        ['für Programme gesperrt', 'Die Quelle veröffentlicht es für Menschen und schließt Programme aus. Der Monitor kann es dann nicht lesen.'],
+        ['nicht veröffentlicht, vom Monitor selbst zugeordnet', 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.'],
+      ],
+      [
+        ['liest, was es gibt', 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.'],
+        ['liest einen Teil davon', 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.'],
+        ['liest es nicht', 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt. Welcher Grund gilt, steht dabei.'],
+      ],
+      [['nicht erhoben', 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.']],
+    ])
+    // A frame's sample is drawn around the dark fill; every mark a cell can take is explained by an entry.
+    expect(DATENLAGE_KEY_GROUPS[1]!.entries.map((e) => e.mark)).toEqual(['published', 'publishedPart', 'publishedNone'])
+    for (const mark of DATENLAGE_MARK_ORDER) {
+      const used = DATENLAGE_KEY_GROUPS.flatMap((g) => g.entries).filter((e) => e.uses(datenlageCell(mark)))
+      expect(used.length, mark).toBe(['published', 'publishedPart', 'publishedNone', 'partial', 'partialPart', 'partialNone'].includes(mark) ? 2 : 1)
+    }
+    expect(DATENLAGE_LEGEND_DE).toEqual({ fill: 'Füllung · die Quelle', frame: 'Rahmen · der Monitor', noneOrClosed: 'nicht veröffentlicht oder für Programme gesperrt' })
   })
 
   it('lists every step once in the second fold, under its phase, in the columns\' order', () => {
@@ -267,60 +327,27 @@ describe('the matrix of the overview (03.12.2026)', () => {
     for (const step of DATENLAGE_STEPS) expect(step.question.length, step.key).toBeGreaterThan(0)
   })
 
-  it('lists eight unique marks, covering every mark a cell draws; the drafts\' cells draw seven, never „nicht im Monitor" (04.12.2026)', () => {
-    const keys = DATENLAGE_MARKS.map((m) => m.key)
-    expect(keys).toHaveLength(8)
-    expect(new Set(keys).size).toBe(8)
-    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(8)
-    for (const mark of Object.values(DATENLAGE_MARK_OF)) expect(keys).toContain(mark)
-    const drawn = DATENLAGE_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
-    for (const mark of drawn) expect(keys).toContain(mark)
-    expect(new Set(drawn).size).toBe(7)
-    expect(drawn).not.toContain('outOfScope')
-  })
-
-  it('gives every state a mark of its own, under its state\'s label, in the states\' order (a first reader\'s test, 04.12.2026)', () => {
-    // „liest der Monitor teilweise" drew as „teilweise" until then: the source's part and the monitor's in one grey.
-    expect(new Set(Object.values(DATENLAGE_MARK_OF)).size).toBe(DATENLAGE_STATE_ORDER.length)
-    expect(datenlageMark('partlyRead')).not.toBe(datenlageMark('partial'))
-    expect(DATENLAGE_MARKS.map((m) => m.key)).toEqual(DATENLAGE_STATE_ORDER.map(datenlageMark))
-    for (const state of DATENLAGE_STATE_ORDER) expect(DATENLAGE_MARKS.find((m) => m.key === datenlageMark(state))!.label, state).toBe(DATENLAGE_STATE_META[state].label)
-    expect(DATENLAGE_MARKS.find((m) => m.key === 'partial')!.label).toBe('teilweise veröffentlicht')
-    expect(DATENLAGE_MARKS.find((m) => m.key === 'partlyRead')!.label).toBe('liest der Monitor teilweise')
-  })
-
-  it('calls the seventh state by the gap kind\'s lead word, lower case, and makes it the monitor\'s, under „Was der Monitor liest" (04.12.2026)', () => {
-    const lead = GAP_LEAD_DE.outOfScope
-    expect(DATENLAGE_STATE_META.outOfScope.label).toBe(`${lead.charAt(0).toLowerCase()}${lead.slice(1)}`)
-    expect(DATENLAGE_STATE_META.outOfScope.label).toBe('nicht im Monitor')
-    expect(DATENLAGE_STATE_META.outOfScope.owner).toBe('monitor')
-    expect(DATENLAGE_MARKS.find((m) => m.key === 'outOfScope')!.label).toBe('nicht im Monitor')
-    expect(DATENLAGE_STATE_GROUPS.find((g) => g.heading === 'Was der Monitor liest')!.states).toEqual(['partlyRead', 'notRead', 'outOfScope'])
-    expect(DATENLAGE_STATE_META.outOfScope.meaning.split('. ')).toHaveLength(2)
-    expect(Object.keys(DATENLAGE_STATE_META)).not.toContain('notApplicable')
-  })
-
   it('joins an entry\'s words by one rule: the cell\'s text after a colon, or nothing', () => {
-    expect(datenlageCellRest({ state: 'partial', text: 'ohne Beginn' })).toBe(': ohne Beginn')
-    expect(datenlageCellRest({ state: 'published' })).toBe('')
+    expect(datenlageCellRest({ source: 'partial', monitor: 'all', text: 'ohne Beginn' })).toBe(': ohne Beginn')
+    expect(datenlageCellRest({ source: 'published', monitor: 'all' })).toBe('')
     const noe = DATENLAGE_SOURCES.find((s) => s.key === 'noe')!
-    expect(`${DATENLAGE_STATE_META[noe.cells.tgu.state].label}${datenlageCellRest(noe.cells.tgu)}`).toBe('liest der Monitor noch nicht: die Form, in der das Land sie veröffentlicht')
-    expect(`${DATENLAGE_STATE_META[noe.cells.archive.state].label}${datenlageCellRest(noe.cells.archive)}`).toBe('nicht veröffentlicht: Entwurf verschwindet mit Fristende')
+    expect(`${datenlageCellLabel(noe.cells.tgu)}${datenlageCellRest(noe.cells.tgu)}`).toBe('veröffentlicht, der Monitor liest es nicht: die Form, in der das Land sie veröffentlicht')
+    expect(`${datenlageCellLabel(noe.cells.archive)}${datenlageCellRest(noe.cells.archive)}`).toBe('nicht veröffentlicht: Entwurf verschwindet mit Fristende')
   })
 
   it('names the form of a Textgegenüberstellung the monitor does not read, and where Niederösterreich\'s Stellungnahmen stand (04.12.2026)', () => {
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
     // Steiermark and Vorarlberg: Word's tracked changes in one column. „Die Form, in der
     // das Land sie veröffentlicht" named no form.
-    for (const land of ['stmk', 'vbg']) expect(of(land).tgu, land).toEqual({ state: 'notRead', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
+    for (const land of ['stmk', 'vbg']) expect(of(land).tgu, land).toEqual({ source: 'published', monitor: 'none', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
     // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
-    expect(of('noe').statements).toEqual({ state: 'notRead', text: 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht' })
+    expect(of('noe').statements).toEqual({ source: 'published', monitor: 'none', text: 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht' })
     expect(of('noe').statements.text).not.toMatch(/Gegenstand/)
   })
 
   it('groups an opened step over every source', () => {
     for (const step of DATENLAGE_STEP_KEYS) {
-      const keys = datenlageByState(step, DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).flatMap((g) => g.entries.map((e) => e.source.key))
+      const keys = datenlageByMark(step, DATENLAGE_LEVEL_GROUPS.flatMap((g) => g.sources)).flatMap((g) => g.entries.map((e) => e.source.key))
       expect(keys.sort()).toEqual(DATENLAGE_SOURCES.map((s) => s.key).sort())
     }
   })
@@ -387,7 +414,7 @@ describe('what the text comparison would need', () => {
   it('drops the clause when no Land reads its Textgegenüberstellung in part, and never names a Land of the record twice', async () => {
     const { datenlageBedarf } = await import('../shared/utils/datenlage')
     const { GENAUIGKEIT } = await import('../shared/utils/genauigkeit')
-    const none = DATENLAGE_SOURCES.map((s) => (s.cells.tgu.state === 'partlyRead' ? { ...s, cells: { ...s.cells, tgu: { state: 'published' as const } } } : s))
+    const none = DATENLAGE_SOURCES.map((s) => (datenlageCellMonitor(s.cells.tgu) === 'part' ? { ...s, cells: { ...s.cells, tgu: datenlageCell('published') } } : s))
     expect(landsNeed(datenlageBedarf(GENAUIGKEIT, none))).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol und Wien.')
     const record = structuredClone(GENAUIGKEIT)
     record.laender.tgu.lands = [...record.laender.tgu.lands, 'ktn']
