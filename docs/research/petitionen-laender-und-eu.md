@@ -722,7 +722,8 @@ Quelle: das Register des Landtags, `noe-landtag.gv.at/gegenstaende`.
 Seiten) und die Seite je Gegenstand (`/gegenstaende/<GP>/<GP>-<n>`,
 dauerhaft auch `/gegenstaende/uuid/<uuid>`); Schlüssel die Zahl
 `Ltg.-<n>/…`. Einfaches HTML; die `robots.txt` sperrt diese Adressen nicht.
-Die Einbringer im Titel auf dem Server filtern.
+Die Einbringer im Titel und den Empfänger des Briefs im Verlauf („erledigt
+durch Brief an …") auf dem Server filtern.
 
 ### Oberösterreich
 

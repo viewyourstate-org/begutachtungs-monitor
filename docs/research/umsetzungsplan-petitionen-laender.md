@@ -159,8 +159,9 @@ every field), and the session wall.
 
 - Vorarlberg: the Domino search sorted by date, one item page per petition
   (title, period, „Eingelangt"). The answer within three months (Art. 10
-  L-V) is not in the item; until it is found in the LIS, the rail ends at
-  „Eingelangt" and the note states the duty, never a missed deadline.
+  L-V) is published nowhere (measured 04.12.2026), so the rail ends at
+  „Eingelangt" or the presidium's hearing, and the note states the duty,
+  never a missed deadline.
 - Burgenland: the views per period; the item page at
   `Petition.xsp?action=openDocument&documentId=<id>`, the second page of a
   view by postback (the helper `postbackDocument` in
@@ -172,7 +173,12 @@ every field), and the session wall.
   ending in words („erledigt durch Brief an …, kein Antrag an den
   Landtag"). The submitter stands in the title, a private person in 12 of
   51: the title cut of decision 2 applies.
-- Same title and privacy rules; the titles read so far name no person.
+- Same title and privacy rules. Niederösterreich's titles and Burgenland's
+  „von" (Zahl 1 to 23, until March 2022) go through the title cut and the
+  classifier. The addressee after „an" in Niederösterreich's ending and in
+  Burgenland's „Enderledigung" (Zahl 1 to 23) is dropped on the server, as
+  with a Landtag's letter (`docs/decisions/legal.md`). The reading by hand
+  of 1d covers all of them before the first deploy.
 
 ### Step 3 — Tirol and Steiermark, after the Landtag's answer
 

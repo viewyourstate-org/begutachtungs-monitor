@@ -126,7 +126,23 @@ holds, and the other areas: `docs/decisions.md`.
   excludes programs is asked before it ships. Until the publisher says yes,
   such a source the monitor does not read yet counts as „für Programme
   gesperrt" (maintainer, 04.12.2026; the petition sources of Kärnten,
-  Salzburg and Tirol on `/datenlage`).
+  Salzburg and Tirol on `/datenlage`). Two readers already running stand
+  on such a host, found on 04.12.2026 (`docs/research/datenlage-pruefung.md`,
+  „Nebenbefunde"), and keep reading while the Land is asked (maintainer,
+  04.12.2026). Kärnten's (`kaernten.ts`, `sources.ts`): the `robots.txt` of
+  `www.ktn.gv.at` reads `User-agent: *` / `Disallow: /` and allows only
+  search engines and link previews; whether it is new is not known. What
+  is read there is not Landtag material alone: drafts in Begutachtung (the
+  Verfassungsdienst's Landesgesetze, the departments' Verordnungen with
+  their cover letters) beside Regierungsvorlagen, Gesetzesbeschlüsse and
+  the pages that list Stellungnahmen. Whether a draft in Begutachtung is
+  an official work is open (`legal.md`, „Open questions"). Salzburg's
+  (`salzburg.ts`): the `robots.txt` of `service.salzburg.gv.at` did not
+  answer (503). RFC 9309 § 2.3.1.4 has a crawler assume complete disallow
+  while it does not, and lets it treat the file as unavailable after a long
+  time, for example 30 days. A file that does not answer states no
+  reservation; should it answer excluding programs, the question in
+  `legal.md` applies there too. It is asked again before the Land is.
 
 ## Language models
 

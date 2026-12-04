@@ -148,7 +148,7 @@ an entry holds, and the other areas: `docs/decisions.md`.
   (`docs/research/amtliche-werke-landesdokumente.md`). The statement a member
   of a Landesregierung sends a Landtag committee on a petition, and the
   Landtag's answer it is attached to, are written for official use and most
-  likely free works (§ 7 Abs. 1 UrhG). A reader keeps only what it shows: the
+  likely free works (§ 7 Abs. 1 UrhG; open, „Open questions"). A reader keeps only what it shows: the
   dates, the committee's sessions, the vote, the outcome, and which office
   gave the statement. Addressees, the clerk and the direct lines in the
   letterhead are dropped on the server, since a petitioner can be a private
@@ -471,4 +471,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   reasoning and wait for a lawyer: whether a Begutachtungsentwurf counts
   as an official work, also one that never became law, and whether the
   database right (§ 76d UrhG) stands against reading a Land's register
-  systematically.
+  systematically. Two more since 04.12.2026: whether a Landesregierung
+  member's statement to a Landtag committee on a petition is an official
+  work (the rule „A Landesregierung's statement to a Landtag may be read"
+  rests on it), and whether Kärnten's `robots.txt`, which excludes
+  programs, is a reservation under § 42h Abs. 6 UrhG for any document on
+  that host that is not a free work; Salzburg's too, should its file
+  answer excluding programs (`foundations.md`).
