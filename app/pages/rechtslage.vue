@@ -30,6 +30,7 @@ import {
   type LandRow,
 } from '#shared/utils/rechtslage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
+import { ABSTIMMEN_COLUMNS, BEGEHREN_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_LAENDER, VOLKSRECHTE_READ_ON, type VolksrechteLand } from '#shared/utils/volksrechte'
 import { formatDateDe } from '#shared/utils/format'
 
 usePageSeo({
@@ -39,6 +40,9 @@ usePageSeo({
 })
 
 const readOn = formatDateDe(RECHTSLAGE_READ_ON)
+const volksrechteReadOn = formatDateDe(VOLKSRECHTE_READ_ON)
+const begehren = (row: VolksrechteLand) => row.begehren
+const abstimmen = (row: VolksrechteLand) => row.abstimmen
 const byDuty = laenderByDuty()
 
 /** The rows a Land's block shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
@@ -59,6 +63,8 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
       meisten im Rechtsinformationssystem. Was die Quellen zu jedem Schritt
       veröffentlichen, steht unter
       <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
+      Dazu, wie Menschen in jedem Land selbst ein Gesetz verlangen oder über
+      eines abstimmen können.
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.bund" heading="Bund" first>
@@ -131,6 +137,33 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
         </section>
       </div>
       <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn" />
+    </ProseSection>
+
+    <!-- 04.12.2026 (`shared/utils/volksrechte.ts`): two tables, one per
+         question a reader has, the bases per Land under them. -->
+    <ProseSection :id="RECHTSLAGE_ANCHOR.volksrechte" :heading="VOLKSRECHTE_DE.heading">
+      <p>
+        {{ VOLKSRECHTE_DE.intro }}<NuxtLink :to="VOLKSRECHTE_DE.introLink.to" class="link-inline">{{ VOLKSRECHTE_DE.introLink.label }}</NuxtLink>{{ VOLKSRECHTE_DE.introAfter }}
+      </p>
+
+      <h3 class="mt-8 text-lg font-semibold text-ink">{{ VOLKSRECHTE_DE.begehren.heading }}</h3>
+      <VolksrechteTable class="mt-3" :caption="VOLKSRECHTE_DE.begehren.caption" :columns="BEGEHREN_COLUMNS" :rows="VOLKSRECHTE_LAENDER" :cells="begehren" />
+
+      <h3 class="mt-8 text-lg font-semibold text-ink">{{ VOLKSRECHTE_DE.abstimmen.heading }}</h3>
+      <VolksrechteTable class="mt-3" :caption="VOLKSRECHTE_DE.abstimmen.caption" :columns="ABSTIMMEN_COLUMNS" :rows="VOLKSRECHTE_LAENDER" :cells="abstimmen" />
+
+      <h3 class="mt-8 text-lg font-semibold text-ink">{{ VOLKSRECHTE_DE.basisHeading }}</h3>
+      <dl class="mt-3 divide-y divide-hairline border-y border-hairline text-sm">
+        <div v-for="row in VOLKSRECHTE_LAENDER" :key="row.land" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+          <dt class="text-ink-secondary">{{ row.name }}</dt>
+          <dd class="mt-0.5 sm:mt-0">
+            <span v-for="text in row.basis" :key="text.href" class="block">
+              <ExternalLink :href="text.href" class="link-inline">{{ text.label }}</ExternalLink>
+            </span>
+          </dd>
+        </div>
+      </dl>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn" />
     </ProseSection>
 
     <ProseSection id="grenzen" heading="Was diese Seite nicht sagt">

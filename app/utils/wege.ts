@@ -227,6 +227,10 @@ const LAENDER_SOURCES = formatSourceList(LAND_CODES)
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
  * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
 const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.laender}` }
+/* The Länder's Volksbegehren, initiatives and Volksabstimmungen, as their law
+ * has them: „Volksrechte der Länder" on /rechtslage (04.12.2026,
+ * `shared/utils/volksrechte.ts`). The same label: it leads to the same page. */
+const LAND_VOLKSRECHTE_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.volksrechte}` }
 
 const row = (
   cells: [entwurf: WegCell, begutachtung: WegCell, rv: WegCell, parlament: WegCell, bgbl: WegCell],
@@ -634,7 +638,7 @@ export const WEGE: readonly Weg[] = [
     level: 'land',
     label: 'Volksbegehren im Land',
     note: 'Vorlage in Niederösterreich und Salzburg',
-    noteLink: null,
+    noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'meist nur in Amtsblatt oder Landeszeitung veröffentlicht',
     cells: row(['entfaellt', 'entfaellt', 'offen', 'durch', 'offen']),
     href: null,
@@ -657,7 +661,7 @@ export const WEGE: readonly Weg[] = [
     level: 'land',
     label: 'Initiative von Gemeinden oder Bürgerinnen und Bürgern',
     note: 'in sechs Ländern, je Land eigene Form',
-    noteLink: null,
+    noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'meist nur in Amtsblatt oder Landeszeitung veröffentlicht',
     cells: row(['entfaellt', 'offen', 'entfaellt', 'durch', 'offen']),
     href: null,
@@ -678,7 +682,7 @@ export const WEGE: readonly Weg[] = [
     level: 'land',
     label: 'Landesgesetz mit Volksabstimmung',
     note: 'nach dem Beschluss; in fünf Ländern auch auf Verlangen der Wahlberechtigten',
-    noteLink: null,
+    noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'Quellen nicht geprüft',
     cells: row(['offen', 'offen', 'offen', 'durch', 'offen']),
     href: null,

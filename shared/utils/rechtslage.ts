@@ -64,6 +64,8 @@ export const RECHTSLAGE_ANCHOR = {
   bund: 'bund',
   vorlage: 'vorlage',
   laender: 'laender',
+  /** „Volksrechte der Länder" (04.12.2026, `volksrechte.ts`); `/wege`'s Länder rows link it. */
+  volksrechte: 'volksrechte',
 } as const
 
 /**
@@ -446,4 +448,6 @@ export const RECHTSLAGE_NOT_COVERED: readonly NotCovered[] = [
   { text: 'Dass eine allgemeine Pflicht im Bundesrecht nicht steht, stützt sich auf das Bundes-Verfassungsgesetz, in dem das Wort „Begutachtung“ nicht vorkommt, auf eine Volltextsuche im Bundesrecht und auf das Fachdossier des Parlaments. Weitere Gesetze, die eine Begutachtung durch bestimmte Stellen verlangen, sind damit nicht ausgeschlossen.' },
   { text: 'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Das übrige Landesrecht ist nur nach „Begutachtungsverfahren“ durchsucht. Mehrere Länder haben eigene Regeln für Entwürfe, die den Zugang zu einem Beruf beschränken; sie stehen hier nur bei Salzburg und Wien, deren Verfassung die Begutachtung nicht regelt. Richtlinien der Landesregierungen sind nicht gelesen.' },
   { text: 'Für Verordnungen der Bezirkshauptmannschaften und Gemeinden ist nichts erhoben.' },
+  // 04.12.2026, with the section „Volksrechte der Länder" (`volksrechte.ts`): what its reading left out.
+  { text: 'Bei den Volksrechten sind die Landesverfassungen und die Gesetze gelesen, die sie ausführen. Die Volksrechte in den Gemeinden (außer der Wiener Volksbefragung) und der Bürgerrat Vorarlbergs sind nicht erhoben.' },
 ]

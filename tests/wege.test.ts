@@ -486,7 +486,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
   it('every internal link of a page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
       [euPath()]: new Set(['eu-fenster', 'eu-umsetzung', 'eu-buergerinitiativen']),
-      '/rechtslage': new Set(['laender']),
+      '/rechtslage': new Set(['laender', 'volksrechte']),
     }
     for (const p of pages) {
       const links = [
