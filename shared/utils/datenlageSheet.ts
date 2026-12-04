@@ -16,7 +16,7 @@
  *    together (`joint`), a line of its own in an opened step, named by
  *    `joint`, and under each of its `rows` in an opened row; a figure of a
  *    row as a whole under its summary (`figures` of the row, 04.12.2026);
- *  - what closes an opened step (the drafts' target, the chapters of
+ *  - what closes an opened step (the drafts' need, the chapters of
  *    `/genauigkeit` that measure it, the needs of the text comparison) and
  *    an opened row (its links), as data on the step and the row;
  *  - its anchors. `?quelle=` and `?schritt=` open ONE thing on the page,
@@ -61,8 +61,8 @@ export interface DatenlageSheetStep {
   head: string
   /** What the step asks of a source, in one sentence. */
   question: string
-  /** What would close the gap („Ziel für die Länder"); the drafts' steps only. */
-  target?: string
+  /** What the monitor would need to show the step („Was der Monitor dafür bräuchte"); the drafts' steps only. */
+  needed?: string
   /** The chapters of `/genauigkeit` that measure the monitor's reading of it, under that page's title. */
   measured?: { title: string; chapters: readonly DatenlageLink[] } | null
   /** Whether the monitor keeps what a source takes offline at this step, one sentence (the drafts' steps only, `DatenlageStepInfo`). */

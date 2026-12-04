@@ -200,14 +200,17 @@ export interface DatenlageStepInfo {
   /** What the step asks of a source, in one sentence. */
   question: string
   /**
-   * What would close the gap, from the „Ziel" of the matching gap in
-   * `docs/research/laender-luecken.md` — written for the Länder, because
-   * that memo is about them. Absent where the memo names no target.
+   * What the monitor would need of a source to show the step, from the
+   * „Ziel" of the matching gap in `docs/research/laender-luecken.md`, a
+   * memo about the Länder. Absent where the memo names none. „Ziel für die
+   * Länder" until 04.12.2026 (`target`), recast as a need: as a goal it
+   * read as the monitor telling the Länder what to do
+   * (`docs/decisions/framing.md`).
    */
-  target?: string
+  needed?: string
   /**
    * Whether the monitor keeps what a source takes offline again at this
-   * step, one sentence in the opened step before „Ziel für die Länder"
+   * step, one sentence in the opened step before „Was der Monitor dafür bräuchte"
    * (04.12.2026): the last column of „Was wieder verschwindet" until then.
    * Every Land it names has a cell at the step that is not `published`
    * (`tests/datenlageSheets.test.ts`).
@@ -277,7 +280,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('verordnungen'),
     question: 'Ob die Quelle neben Gesetzesentwürfen auch Verordnungsentwürfe zur Begutachtung veröffentlicht.',
     // §5 (Oberösterreich) and §6d (Kärnten, Tirol).
-    target: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Registereintrag.',
+    needed: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Registereintrag.',
   },
   {
     key: 'archive',
@@ -285,7 +288,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('archive'),
     question: 'Ob ein Entwurf nach dem Ende seiner Begutachtung auffindbar bleibt.',
     // §1 (Wien) and §6c (Tirol).
-    target: 'Entwürfe bleiben dauerhaft online, in einer Liste der abgeschlossenen Begutachtungen.',
+    needed: 'Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.',
     // „Was wieder verschwindet" until 04.12.2026: „nein" for Niederösterreich, Vorarlberg and
     // Wien, „nicht erhoben" for Tirol.
     keptByMonitor: 'Was in Niederösterreich, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Für Tirol ist das nicht erhoben.',
@@ -296,7 +299,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('tgu'),
     question: 'Ob dem Entwurf eine Textgegenüberstellung beiliegt – geltende und vorgeschlagene Fassung nebeneinander.',
     // §3.
-    target: 'Zu jedem ändernden Entwurf eine Textgegenüberstellung, zweispaltig nach der Vorlage des Bundes, als eigenes Dokument.',
+    needed: 'Zu jedem ändernden Entwurf eine Textgegenüberstellung, zweispaltig nach der Vorlage des Bundes, als eigenes Dokument.',
   },
   {
     key: 'eu',
@@ -310,7 +313,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('frist'),
     question: 'Beginn und Ende der Begutachtung, als Datum.',
     // §6a (Kärnten) and §6d.
-    target: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
+    needed: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
     // „Was wieder verschwindet" until 04.12.2026: „nein" for Kärnten and Salzburg.
     keptByMonitor: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, bewahrt der Monitor nicht auf.',
   },
@@ -320,7 +323,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('statements'),
     question: 'Ob die eingelangten Stellungnahmen öffentlich sind.',
     // §6.
-    target: 'Die Stellungnahmen von Organisationen vollständig – Namen von Privatpersonen nicht.',
+    needed: 'Die Stellungnahmen von Organisationen vollständig – Namen von Privatpersonen nicht.',
   },
   {
     key: 'statementCount',
@@ -328,7 +331,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('statementCount'),
     question: 'Wie viele Stellungnahmen eingelangt sind.',
     // §6.
-    target: 'Die Zahl der eingelangten Stellungnahmen.',
+    needed: 'Die Zahl der eingelangten Stellungnahmen.',
   },
   {
     key: 'way',
@@ -336,7 +339,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('way'),
     question: 'Welche Regierungsvorlage und welcher Beschluss aus dem Entwurf wurden.',
     // §2 (Salzburg, Wien) and §6b (Kärnten).
-    target: 'Der Registereintrag nennt die Regierungsvorlage, die aus dem Entwurf wurde.',
+    needed: 'Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.',
   },
   {
     key: 'texts',
@@ -350,7 +353,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('kundmachung'),
     question: 'In welchem Gesetzblatt das Ergebnis kundgemacht wurde.',
     // §2 and §5.
-    target: 'Der Registereintrag nennt nach der Kundmachung das Gesetzblatt.',
+    needed: 'Im Registereintrag das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
   },
 ]
 
@@ -1027,7 +1030,7 @@ export const DATENLAGE_FIGURE_DE = {
  *
  * IN ITS STEPS (03.12.2026). It stood as a section of its own under the
  * object blocks; each need belongs to one step and stands now in that
- * step's opened panel, after „Ziel für die Länder", under the section's
+ * step's opened panel, after „Was der Monitor dafür bräuchte", under the section's
  * heading and with its intro (`DATENLAGE_BEDARF_DE`): the
  * Textgegenüberstellung and the whole Paragraph under „Textgegenüberstellung" (`tgu`),
  * documents as text under „Texte" (`texts`). The section's anchor lands on
@@ -1218,13 +1221,13 @@ export const DATENLAGE_STATE_GROUPS: readonly { heading: string; states: readonl
 /**
  * The matrix's words: its hidden caption, the hidden name of the sources'
  * column (the word the count tables' first column said until 04.12.2026), the label of a
- * step's target, the label of the legend's fold. The words this matrix
+ * step's need („Ziel für die Länder" until 04.12.2026), the label of the legend's fold. The words this matrix
  * brought stand together in `DATENLAGE_NAMES_DE`.
  */
 export const DATENLAGE_MATRIX_DE = {
   caption: 'Was jede Quelle zu jedem Schritt veröffentlicht und was der Monitor davon liest',
   sourceColumn: 'Quelle',
-  target: 'Ziel für die Länder',
+  needed: 'Was der Monitor dafür bräuchte',
   meanings: 'Was die Angaben heißen',
 } as const
 

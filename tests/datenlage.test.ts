@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DATENLAGE_MATRIX_DE,
   DATENLAGE_BEDARF_DE,
   DATENLAGE_BEDARF_ID,
   DATENLAGE_FIGURES,
@@ -445,5 +446,21 @@ describe('what the text comparison would need, in its steps (03.12.2026)', () =>
 
   it('lands the old sections\' anchors on the overview', () => {
     expect(DATENLAGE_OVERVIEW_FORMER_IDS).toEqual(['nach-quelle', 'gemessen', DATENLAGE_BEDARF_ID])
+  })
+})
+
+describe('what an opened step says the monitor would need (04.12.2026)', () => {
+  it('names it as a need of the monitor\'s, never as a goal for the Länder', () => {
+    expect(DATENLAGE_MATRIX_DE.needed).toBe('Was der Monitor dafür bräuchte')
+    expect(JSON.stringify(DATENLAGE_MATRIX_DE)).not.toContain('Ziel')
+  })
+
+  it('names the thing needed in eight steps, the three recast from what a Land does among them', () => {
+    const needed = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.needed).map((s) => [s.key, s.needed]))
+    expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'frist', 'statements', 'statementCount', 'way', 'kundmachung'])
+    expect(needed.archive).toBe('Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.')
+    expect(needed.way).toBe('Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.')
+    expect(needed.kundmachung).toBe('Im Registereintrag das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')
+    for (const text of Object.values(needed)) expect(text).not.toMatch(/\b(nennt|bleiben)\b/)
   })
 })

@@ -53,7 +53,7 @@
  *  - a STEP's column, `?schritt=<id>`: its head is the link. The column
  *    stands on a ground band, head and cells, and a panel under the head,
  *    above the first bar, says every source's words for the step, grouped
- *    by state, and the step's target.
+ *    by state, and what the monitor would need for the step.
  * Both answer with the hover ground, not an underline, in ink, not blue,
  * with the chevron of `Disclosure` where there is room for one. No detail
  * text is part of a link.
@@ -92,13 +92,13 @@
  * (the Länder's, the Petitionen's and Bürgerinitiativen's) as a line of its
  * own under the groups, and in each opened row it names. An opened step
  * whose step a need of the text comparison belongs to (`needs`) closes with
- * that block, after its target. Both stood in sections at the page's end
+ * that block, after its need. Both stood in sections at the page's end
  * until then.
  *
  * ITS NEIGHBOURS (03.12.2026, `shared/utils/datenlageLinks.ts`). An
  * opened source ends with a row of quiet links to its drafts, its
  * Rechtslage and its section on `/quellen`; an opened step names, after
- * its target, the chapters of `/genauigkeit` that measure it, as a list
+ * its need, the chapters of `/genauigkeit` that measure it, as a list
  * under the page's title, one quiet link per line (as one sentence joined
  * by „und" a heading kept its capital mid-sentence). Both stand in the
  * opened panel, a row below the stretched link of the source's line. „Weg"
@@ -111,7 +111,7 @@
  * said stands here now: a count as a figure at its cell, the Bund's join
  * of RIS and Parliament under its row's summary (the row's `figures`, in
  * no opened step), and whether the monitor keeps what disappears as one
- * sentence in the opened step (`keptByMonitor`), before its target.
+ * sentence in the opened step (`keptByMonitor`), before its need.
  *
  * Copy is `shared/utils/datenlage.ts`'s, the sheets' modules' and
  * `datenlageLinks.ts`'s.
@@ -493,8 +493,8 @@ onBeforeUnmount(() => headObserver?.disconnect())
               <p v-if="step.keptByMonitor" class="mt-3">
                 {{ step.keptByMonitor }}
               </p>
-              <p v-if="step.target" class="mt-3">
-                <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
+              <p v-if="step.needed" class="mt-3">
+                <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.needed }}:</span> {{ step.needed }}
               </p>
               <!-- How the monitor's own reading of this step is measured
                    (03.12.2026): the chapters of `/genauigkeit` as a list

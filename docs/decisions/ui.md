@@ -385,7 +385,7 @@ the reasoning in full stands in that component's header comment.
   stand as figures at their cells since, the Bund's join of RIS and
   Parliament under the Bund's summary, and whether the monitor keeps what
   disappears as one sentence in the opened steps „Archiv" and „Frist",
-  before „Ziel für die Länder". The page is three tables in a row. A cell has one text, read after its
+  before „Was der Monitor dafür bräuchte". The page is three tables in a row. A cell has one text, read after its
   state's label and a colon, written once for both things that open and for
   the hidden text of a mark (`datenlageCellRest`). It had two until
   03.12.2026, a few words written for a table of the Länder in the lists
@@ -404,6 +404,20 @@ the reasoning in full stands in that component's header comment.
   busiest mark of the sheet). The hatch rejected for the stacked bar on
   29.11.2026 stood beside four greys; here it is the one texture among flat
   fills.
+- **An opened step ends in what the monitor would need, never in a goal
+  for the Länder** (maintainer, 04.12.2026; `needed` of a step,
+  `DATENLAGE_MATRIX_DE.needed`). The line reads „Was der Monitor dafür
+  bräuchte:" and names the thing needed („Eine Liste der abgeschlossenen
+  Begutachtungen, in der die Entwürfe dauerhaft stehen."), not what a Land
+  does. It stood as „Ziel für die Länder" until 04.12.2026, in eight of the
+  ten steps of the first table, and two first readers read it as the
+  monitor telling the Länder what to do: a demand of the monitor's own,
+  which the framing rule excludes (`framing.md`). The page had the idiom
+  already, „Was der Textvergleich bräuchte": a need, not a reproach. The
+  texts come from the „Ziel" of each gap in
+  `docs/research/laender-luecken.md`; three that said what a Land does
+  (Archiv, Weg, Kundmachung) were recast into the thing needed, the other
+  five stood so already.
 - **One sheet per procedure on `/datenlage`, drawn by one component**
   (maintainer, 03.12.2026; built 04.12.2026, `shared/utils/datenlageSheet.ts`,
   `datenlageEu.ts`, `datenlageAnliegen.ts`). The blocks „Gesetzgebung der
