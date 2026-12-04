@@ -175,7 +175,7 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
       </dl>
       <ul class="mt-4 list-none space-y-3 pl-0 text-sm">
         <li v-for="figure in object.figures" :key="figure.text">
-          <span class="font-medium text-ink">{{ DATENLAGE_OBJECT_DE.measured }}</span>
+          <span class="font-medium text-ink">{{ DATENLAGE_OBJECT_DE.counted }}</span>
           <span class="block text-ink-secondary">{{ figure.text }}</span>
           <span class="block text-ink-secondary">{{ figure.population }}, {{ figure.date }}</span>
         </li>

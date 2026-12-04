@@ -221,14 +221,14 @@ describe('the record of 03.12.2026', () => {
 
 describe('the tables of /datenlage', () => {
   it('composes the counted figures from the record, today\'s in these words', () => {
-    const measured = datenlageErschlossen().rows.map((row) => `${row.source} · ${row.what}: ${row.measured}`)
-    expect(measured).toEqual([
+    const counted = datenlageErschlossen().rows.map((row) => `${row.source} · ${row.what}: ${row.counted}`)
+    expect(counted).toEqual([
       'Bund · Der Datensatz im RIS zu einem Ministerialentwurf: 162 von 163 Ministerialentwürfen der XXVIII. GP (18.11.2026)',
       'Bund · Die Kundmachung einer Verordnung: 85,4 % von 294 Verordnungsentwürfen seit 2024 (Oktober 2026)',
       'Burgenland · Die Kundmachung: 507 von 580 abgeschlossenen Entwürfen gefunden; bei 204 gab es mehr als einen Kandidaten',
       'Kärnten · Regierungsvorlage und Beschluss: 108 von 135 Entwürfen seit 2021 (23.10.2026)',
       'Kärnten · Die Kundmachung: 106 von 139 abgeschlossenen Entwürfen gefunden, jedes Mal mit einem einzigen Kandidaten',
-      'Salzburg · Die Regierungsvorlage: nicht gemessen',
+      'Salzburg · Die Regierungsvorlage: nicht gezählt',
       'Salzburg · Die Kundmachung: 692 von 764 abgeschlossenen Entwürfen gefunden; bei 315 gab es mehr als einen Kandidaten',
       'Steiermark · Die Kundmachung: am 03.12.2026 nicht abrufbar',
       'Tirol · Die Kundmachung einer Verordnung: 3 von 15 Verordnungsentwürfen gefunden',
@@ -247,13 +247,13 @@ describe('the tables of /datenlage', () => {
     bgld.gesetz.closed.kundmachung.bySearch += 1000
     bgld.gesetz.closed.kundmachung.notUnique = 0
     bgld.verordnung.closed.kundmachung.notUnique = 0
-    expect(datenlageErschlossen(moved).rows[2]!.measured).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden, jedes Mal mit einem einzigen Kandidaten')
+    expect(datenlageErschlossen(moved).rows[2]!.counted).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden, jedes Mal mit einem einzigen Kandidaten')
     // A find from the Land's own record had no candidates: the clause goes.
     bgld.gesetz.closed.kundmachung.bySearch -= 1
-    expect(datenlageErschlossen(moved).rows[2]!.measured).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden')
+    expect(datenlageErschlossen(moved).rows[2]!.counted).toBe('1.507 von 580 abgeschlossenen Entwürfen gefunden')
     moved.lands.ktn = { read: false }
     moved.date = '2027-01-15'
-    expect(datenlageErschlossen(moved).rows[4]!.measured).toBe('am 15.01.2027 nicht abrufbar')
+    expect(datenlageErschlossen(moved).rows[4]!.counted).toBe('am 15.01.2027 nicht abrufbar')
     expect(datenlageVerschwindet(moved).rows[0]!.when).toBe('am 15.01.2027 nicht abrufbar')
   })
 

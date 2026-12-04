@@ -150,7 +150,7 @@ if (todo) {
   console.log('\nLücken der Quelle (nicht veröffentlicht, teilweise veröffentlicht, nicht genannt):')
   for (const line of cells('source')) console.log(line)
   console.log(`\nWas der Monitor selbst erschließt (Zählung vom ${date}):`)
-  for (const row of datenlageErschlossen(record).rows) console.log(`  ${row.source} · ${row.what} · ${row.how}: ${row.measured}`)
+  for (const row of datenlageErschlossen(record).rows) console.log(`  ${row.source} · ${row.what} · ${row.how}: ${row.counted}`)
   process.exit(0)
 }
 

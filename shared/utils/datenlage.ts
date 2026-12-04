@@ -661,7 +661,7 @@ export interface DatenlageTable<K extends string> {
   rows: readonly Record<K, string>[]
 }
 
-export type DatenlageErschlossenKey = 'source' | 'what' | 'how' | 'measured'
+export type DatenlageErschlossenKey = 'source' | 'what' | 'how' | 'counted'
 export type DatenlageVerschwindetKey = 'source' | 'what' | 'when' | 'kept'
 
 const num = formatNumberDe
@@ -742,7 +742,13 @@ export function deadlineDroppedDe(land: LandCode, kinds: readonly ('gesetz' | 'v
   return `Mit dem Abschluss der Begutachtung: von ${num(closed)} abgeschlossenen ${noun} trägt es ${howManyDe(closedWith, closed)}, von ${num(open)} laufenden ${howManyDe(openWith, open)}`
 }
 
-/** The section anchors and headings of the two tables, and their column heads. */
+/**
+ * The section anchors and headings of the two tables, and their column
+ * heads. The last column of the first says „Gezählt" („Gemessen" until
+ * 03.12.2026): how often a link was found is a count, as the credit line
+ * under the table says („Zählung"), and the page has one word for its
+ * figures (`DATENLAGE_OBJECT_DE.counted`).
+ */
 export const DATENLAGE_ERSCHLOSSEN_DE = {
   id: 'erschlossen',
   heading: 'Was der Monitor selbst erschließt',
@@ -750,7 +756,7 @@ export const DATENLAGE_ERSCHLOSSEN_DE = {
     { key: 'source', label: 'Quelle' },
     { key: 'what', label: 'Was' },
     { key: 'how', label: 'Wie' },
-    { key: 'measured', label: 'Gemessen' },
+    { key: 'counted', label: 'Gezählt' },
   ],
 } as const satisfies Omit<DatenlageTable<DatenlageErschlossenKey>, 'rows'>
 
@@ -778,18 +784,18 @@ export function datenlageErschlossen(r: DatenlageRecord = DATENLAGE_COUNT): Date
     ...DATENLAGE_ERSCHLOSSEN_DE,
     rows: [
       // `pnpm corpus:tgu-deckung -- --gp XXVIII` (decisions.md, „The monitor's own accuracy and coverage"): one only by date and ministry, one not in RIS.
-      { source: 'Bund', what: 'Der Datensatz im RIS zu einem Ministerialentwurf', how: 'Abgleich von RIS und Parlament', measured: '162 von 163 Ministerialentwürfen der XXVIII. GP (18.11.2026)' },
+      { source: 'Bund', what: 'Der Datensatz im RIS zu einem Ministerialentwurf', how: 'Abgleich von RIS und Parlament', counted: '162 von 163 Ministerialentwürfen der XXVIII. GP (18.11.2026)' },
       // so-funktionierts, step „bundesgesetzblatt-ii": 91,1 % where the Frist ended more than a year before.
-      { source: 'Bund', what: 'Die Kundmachung einer Verordnung', how: 'Über Titel, Ministerium und Datum', measured: '85,4 % von 294 Verordnungsentwürfen seit 2024 (Oktober 2026)' },
-      { source: LAND_NAME.bgld, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('bgld', r) },
+      { source: 'Bund', what: 'Die Kundmachung einer Verordnung', how: 'Über Titel, Ministerium und Datum', counted: '85,4 % von 294 Verordnungsentwürfen seit 2024 (Oktober 2026)' },
+      { source: LAND_NAME.bgld, what: kundmachung, how: byTitle, counted: kundmachungFoundDe('bgld', r) },
       // laender-luecken.md, table and §6a/§6b: 27 without a Vorlage stand in no period.
-      { source: LAND_NAME.ktn, what: 'Regierungsvorlage und Beschluss', how: 'Über die Geschäftszahl', measured: '108 von 135 Entwürfen seit 2021 (23.10.2026)' },
-      { source: LAND_NAME.ktn, what: kundmachung, how: 'Über das Beschlussdatum', measured: kundmachungFoundDe('ktn', r) },
-      { source: LAND_NAME.sbg, what: 'Die Regierungsvorlage', how: 'Erst nach der Kundmachung über das RIS', measured: 'nicht gemessen' },
-      { source: LAND_NAME.sbg, what: kundmachung, how: 'Suche im Landesgesetzblatt, aus dem Text entschieden', measured: kundmachungFoundDe('sbg', r) },
-      { source: LAND_NAME.stmk, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('stmk', r) },
-      { source: LAND_NAME.t, what: 'Die Kundmachung einer Verordnung', how: byTitle, measured: verordnungKundmachungFoundDe('t', r) },
-      { source: LAND_NAME.w, what: kundmachung, how: byTitle, measured: kundmachungFoundDe('w', r) },
+      { source: LAND_NAME.ktn, what: 'Regierungsvorlage und Beschluss', how: 'Über die Geschäftszahl', counted: '108 von 135 Entwürfen seit 2021 (23.10.2026)' },
+      { source: LAND_NAME.ktn, what: kundmachung, how: 'Über das Beschlussdatum', counted: kundmachungFoundDe('ktn', r) },
+      { source: LAND_NAME.sbg, what: 'Die Regierungsvorlage', how: 'Erst nach der Kundmachung über das RIS', counted: 'nicht gezählt' },
+      { source: LAND_NAME.sbg, what: kundmachung, how: 'Suche im Landesgesetzblatt, aus dem Text entschieden', counted: kundmachungFoundDe('sbg', r) },
+      { source: LAND_NAME.stmk, what: kundmachung, how: byTitle, counted: kundmachungFoundDe('stmk', r) },
+      { source: LAND_NAME.t, what: 'Die Kundmachung einer Verordnung', how: byTitle, counted: verordnungKundmachungFoundDe('t', r) },
+      { source: LAND_NAME.w, what: kundmachung, how: byTitle, counted: kundmachungFoundDe('w', r) },
     ],
   }
 }
@@ -990,12 +996,19 @@ export interface DatenlageObject {
   figures: readonly { text: string; population: string; date: string }[]
 }
 
-/** The row labels of an object's block. */
+/**
+ * The row labels of an object's block. `counted` is also the word over a
+ * figure at a cell of the matrix (`DatenlageFigureNote`) and the last
+ * column of „Was der Monitor selbst erschließt": „Gezählt", „Gemessen"
+ * until 03.12.2026. This page counts what is there; `/genauigkeit` measures
+ * how often the monitor is right and keeps „Gemessen". „Gezählt" is the
+ * word `/zahlen` gives its counts.
+ */
 export const DATENLAGE_OBJECT_DE = {
   covered: 'Erfasst',
   sources: 'Quelle',
   notCovered: 'Nicht erfasst',
-  measured: 'Gemessen',
+  counted: 'Gezählt',
 } as const
 
 export const DATENLAGE_ANLIEGEN: DatenlageObject = {
@@ -1250,9 +1263,10 @@ export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
         {
           what: 'Eine Textgegenüberstellung zu jedem Gesetzesentwurf, in einer Form, die sich lesen lässt',
           step: 'tgu',
-          // „…sagt die Übersicht oben unter Änderungen" was written for the section under the
-          // matrix; inside the step „Änderungen" it points at itself. Left for the maintainer.
-          today: `Der Monitor liest sie bei ${landList(r.laender.tgu.lands)}. Wie es bei den anderen Ländern steht, sagt die Übersicht oben unter ${datenlageStepLabel('tgu')}.`,
+          // A second sentence sent the reader to „die Übersicht oben" for the other Länder, written
+          // for the section under the matrix. Removed 03.12.2026: the need stands inside the
+          // step's own panel now, under every Land's entry for that step.
+          today: `Der Monitor liest sie bei ${landList(r.laender.tgu.lands)}.`,
         },
         {
           what: 'Die Dokumente von Land und Landtag als Text, nicht nur als PDF',

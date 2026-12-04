@@ -344,10 +344,10 @@ the reasoning in full stands in that component's header comment.
   fold under the legend, on the sheet („Was die Angaben heißen", `#angaben`),
   closed, each state beside its mark: as a section of its own further down,
   a reader met the marks first and their words two sections later. Open, it
-  is help text and stands behind the help rule. A measured figure stands at
+  is help text and stands behind the help rule. A counted figure stands at
   its cell, under the step's words in an opened source and under the
   source's entry in an opened step, behind a hairline and under the word
-  „Gemessen" (`DatenlageFigureNote`); the list of that name at the page's
+  „Gezählt" (`DatenlageFigureNote`); the list „Gemessen" at the page's
   end is gone. What the text comparison would need of a source closes the
   panel of the step it belongs to, folded under its old heading („Was der
   Textvergleich bräuchte"): it is content, so it has no help rule, and open

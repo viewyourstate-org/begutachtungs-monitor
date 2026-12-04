@@ -226,6 +226,16 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
   figures and the Länder's on the EU-Bezug are outside what the record
   counts. What the monitor makes of a source, how often its own comparison
   is right, stays `/genauigkeit`'s.
+- **`/datenlage` says „Gezählt", `/genauigkeit` says „Gemessen"**
+  (03.12.2026). The first page counts what is there, the second measures
+  how often the monitor is right, and each keeps its word: over a figure at
+  a cell, over the figures of the EU's and the Anliegen's blocks and as the
+  last column of „Was der Monitor selbst erschließt" (how often a link was
+  found is a count, and the credit line under that table says „Zählung").
+  All three said „Gemessen" until then. „Gezählt" is the word `/zahlen`
+  gives its counts. The one „gemessen" left on `/datenlage` introduces
+  figures that are `/genauigkeit`'s own („…die der Seite Genauigkeit,
+  gemessen am …").
 
 ## From a round to /genauigkeit
 
