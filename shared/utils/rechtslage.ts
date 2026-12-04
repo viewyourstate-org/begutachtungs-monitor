@@ -67,6 +67,8 @@ export const RECHTSLAGE_ANCHOR = {
   vorlage: 'vorlage',
   /** A former section's anchor, kept on „Begutachtung" (`ProseSection` `formerId`). */
   laender: 'laender',
+  /** The strip at the foot of „Begutachtung" that holds for all nine Länder (04.12.2026); each Land's opened row links it. */
+  alleLaender: 'alle-laender',
   /** „Volksrechte der Länder" (04.12.2026, `volksrechte.ts`); `/wege`'s Länder rows link it. */
   volksrechte: 'volksrechte',
 } as const
@@ -406,7 +408,7 @@ export const BEGUTACHTUNG_DE = {
   otherTable: 'Volksrechte',
   caption: 'Begutachtung je Bund und Land: Gesetzes- und Verordnungsentwürfe, Anträge im Parlament, wer Stellung nehmen kann, Frist, und was folgt, wenn sie unterbleibt',
   rowHeader: 'Bund oder Land',
-  allLaender: 'Dazu gilt für alle neun Länder:',
+  allLaender: 'Dazu gilt für alle neun Länder',
 } as const
 
 /**

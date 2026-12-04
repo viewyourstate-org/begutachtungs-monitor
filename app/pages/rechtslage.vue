@@ -68,6 +68,9 @@ const VOLKSRECHTE_OF = new Map([[RECHTSLAGE_ANCHOR.bund, volksrechteRowId('bund'
 const BEGUTACHTUNG_OF = new Map([...VOLKSRECHTE_OF].map(([b, v]) => [v, b]))
 
 /** The rows a Land's opened row shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
+/** The link from a Land's opened row to the strip at the table's foot, named by what the strip holds. */
+const ALL_LAENDER_POINTER = `${BEGUTACHTUNG_DE.allLaender}: ${RECHTSLAGE_LAENDER_ALL.map((f) => f.label).join(', ')}`
+
 const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((k): k is LandRow => k !== 'basis')
 
 /*
@@ -165,14 +168,19 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
               </div>
             </dl>
           </template>
+          <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times. -->
           <p class="mt-3">
+            <template v-if="LAND_BY_ID.get(row.id)"><a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="link-inline">{{ ALL_LAENDER_POINTER }}</a> · </template>
             <a :href="`#${VOLKSRECHTE_OF.get(row.id)}`" class="link-inline">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</a>
           </p>
         </template>
+        <!-- What all nine Länder must do, once, in the table's sheet (04.12.2026; under the table until then, where it read as a section of its own). -->
+        <template #foot>
+          <h3 :id="RECHTSLAGE_ANCHOR.alleLaender" class="scroll-mt-24 font-medium text-ink">{{ BEGUTACHTUNG_DE.allLaender }}</h3>
+          <LawFactList class="mt-1" :facts="RECHTSLAGE_LAENDER_ALL" flush />
+        </template>
       </RechtslageTable>
 
-      <p class="mt-6">{{ BEGUTACHTUNG_DE.allLaender }}</p>
-      <LawFactList class="mt-2" :facts="RECHTSLAGE_LAENDER_ALL" />
       <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn">
         <template #method>
           <MethodRechtslageBegutachtung />

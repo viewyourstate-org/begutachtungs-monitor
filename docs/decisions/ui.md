@@ -146,7 +146,16 @@ the reasoning in full stands in that component's header comment.
   · alle", read as two answers in one label), the full meanings in the
   fold „Was die Angaben heißen". A paragraph above the table explained two
   words until that day. Columns that answer one question share a bar („Was
-  begutachtet wird", „Ablauf und Folgen").
+  begutachtet wird", „Ablauf und Folgen"). A head aligns like its column
+  (maintainer, the same day): left here, where columns hold words, centred
+  on `/datenlage`, where they hold centred marks alone; one table never
+  mixes the two. Heads sit on the bottom of their row, on the data they
+  name, on both pages. What holds for every row stands once in a strip at
+  the foot of the sheet, mirroring the legend at its head: „Dazu gilt für
+  alle neun Länder", under the table until that day, where it read as a
+  section of its own; each Land's opened row links it. A row of its own
+  would read as one more Land, and a line per row would say it nine
+  times.
   What a table rests on and leaves out stands in its „Methode", not in a
   section at the foot of the page („Was diese Seite nicht sagt" until the
   same day, far from the „nicht geregelt" it qualified). One thing, one

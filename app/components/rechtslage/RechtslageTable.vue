@@ -17,6 +17,18 @@
   COLUMN GROUPS: consecutive columns with the same `group` share a bar in
   the head, as the phases over the steps of `/datenlage`.
 
+  HEADS ALIGN LIKE THEIR COLUMN (maintainer, 04.12.2026): left, because a
+  column here holds words, and words read from the left edge the eye
+  follows down; `/datenlage`'s heads are centred because its columns hold
+  centred marks alone. A head sits on the bottom of its row, on the data
+  it names, as `/datenlage`'s do: hung from the top, „Frist" stood a line
+  above „Wer Stellung / nehmen kann".
+
+  FOOT: what holds for every row stands once in a strip at the foot of the
+  sheet (the `foot` slot), mirroring the legend at its head: „Begutachtung"
+  puts there what all nine Länder must do. A row of its own would read as
+  one more Land, and a line in each row would say it nine times.
+
   MARKS (maintainer, 04.12.2026, chosen from mocks of words, marks beside
   words and marks alone): in the table's layout a short answer that `marks`
   names is drawn as its mark (`RechtslageMark`), so a column of ten rows
@@ -87,7 +99,11 @@ const markOf = (value: string): RechtslageCellMark | undefined => props.marks?.[
 
 const lines = (value: string) => value.split('\n')
 
-defineSlots<{ detail(props: { row: RechtslageTableRow<K> }): unknown }>()
+defineSlots<{
+  detail(props: { row: RechtslageTableRow<K> }): unknown
+  /** What holds for every row, once, at the foot of the sheet. */
+  foot?(): unknown
+}>()
 
 const groups = computed(() => {
   const out: { label: string; span: number }[] = []
@@ -132,7 +148,6 @@ const STRETCH = [
   'after:absolute after:inset-0 @[44rem]:after:right-[calc(100%_-_100cqw)]',
   'focus-ring-off focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent',
 ].join(' ')
-const HOVER = 'group-hover:bg-hover'
 const STACK = '@max-[44rem]:pl-4 @max-[44rem]:py-0.5'
 /* From a sheet of 56rem, the width the page's columns were measured at, only
  * the soft hyphens at compounds' joints break a word: `hyphens: auto` took a
@@ -206,12 +221,12 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
             </th>
           </tr>
           <tr>
-            <th scope="col" :class="[TH, TABLE_HEAD_CELL, 'border-r align-top']">{{ rowHeader }}</th>
+            <th scope="col" :class="[TH, TABLE_HEAD_CELL, 'border-r align-bottom']">{{ rowHeader }}</th>
             <th
               v-for="col in columns"
               :key="col.key"
               scope="col"
-              :class="[TH, TABLE_HEAD_CELL, 'align-top', HYPHENS, groupLines.has(col.key) && 'border-l']"
+              :class="[TH, TABLE_HEAD_CELL, 'align-bottom', HYPHENS, groupLines.has(col.key) && 'border-l']"
             >
               {{ col.label }}
             </th>
@@ -219,8 +234,9 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
         </thead>
         <template v-for="(row, ri) in rows" :key="row.id">
           <tbody class="block text-ink @[44rem]:table-row-group" :class="ri > 0 && '@max-[44rem]:border-t @max-[44rem]:border-hairline'">
-            <tr :id="row.id" class="group relative block scroll-mt-24 cursor-pointer @max-[44rem]:pb-2 @[44rem]:static @[44rem]:table-row" :class="HOVER">
-              <th scope="row" :class="['block p-0 text-left align-top font-medium @[44rem]:relative @[44rem]:table-cell', TABLE_NAME_LINE, HOVER, ri > 0 && RULE]">
+            <!-- The row alone takes the hover ground, its cells none: the ground is ink at 5 %, so on the cells as well they came out twice as dark, and stacked the row's own bottom padding stood out as a pale band under them. -->
+            <tr :id="row.id" class="group relative block scroll-mt-24 cursor-pointer hover:bg-hover @max-[44rem]:pb-2 @[44rem]:static @[44rem]:table-row">
+              <th scope="row" :class="['block p-0 text-left align-top font-medium @[44rem]:relative @[44rem]:table-cell', TABLE_NAME_LINE, ri > 0 && RULE]">
                 <button
                   type="button"
                   :aria-expanded="open.has(row.id) ? 'true' : 'false'"
@@ -243,7 +259,7 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
               <td
                 v-for="col in columns"
                 :key="col.key"
-                :class="[TD, CELL, HOVER, ri > 0 && RULE, groupLines.has(col.key) && '@[44rem]:border-l @[44rem]:border-l-hairline']"
+                :class="[TD, CELL, ri > 0 && RULE, groupLines.has(col.key) && '@[44rem]:border-l @[44rem]:border-l-hairline']"
               >
                 <span v-if="groups.length && groupStarts.has(col.key)" class="block pt-1 text-xs font-semibold text-ink @[44rem]:hidden">{{ col.group }}</span>
                 <span class="text-ink-secondary @[44rem]:hidden">{{ col.label }}: </span>
@@ -264,6 +280,9 @@ const RULE = '@[44rem]:border-t @[44rem]:border-hairline'
           </tbody>
         </template>
       </table>
+      <div v-if="$slots.foot" class="border-t border-hairline px-4 py-3 text-sm">
+        <slot name="foot" />
+      </div>
     </TableFrame>
   </div>
 </template>
