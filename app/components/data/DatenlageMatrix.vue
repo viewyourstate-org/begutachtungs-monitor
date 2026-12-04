@@ -28,7 +28,19 @@
  *
  * TWO THINGS OPEN, ONE AT A TIME, both links that work without JavaScript,
  * render open on the server and can be sent (`replace`, and a change of the
- * query alone never scrolls, `app/router.options.ts`):
+ * query alone never scrolls, `app/router.options.ts`). Sent and loaded
+ * afresh, the address brings the opened row, or the opened step's panel,
+ * into view under the sticky head, as its anchor would: the opened one is
+ * marked `data-deep-link`, which `hash-anchor.client.ts` holds on a first
+ * load without a hash (a second reader's test, 04.12.2026). A step's anchor
+ * is its head, a cell of the sticky head; once the head sticks, the cell's
+ * place is where it sticks, not where it stands, and a load of
+ * `?schritt=eu-vorhaben#eu-vorhaben` from 44rem ended with the panel's
+ * first lines under the head (the browser's jump went 230 px too far, and
+ * a correction measured from the stuck cell came back 39). So an opened
+ * step's head names its panel (`data-anchor-target`), which does not
+ * stick, and the panel lands with its top at the head's bottom edge, its
+ * margin the head's measured height (`ROW_SCROLL`):
  *  - a SOURCE's row, `?quelle=<id>`: in place under the row, its summary
  *    and its ten steps under the phases, each with its mark and words. The
  *    whole line is the link's target, by a stretched `::after` (one link,
@@ -66,8 +78,8 @@
  * width: a source's row keeps its id (`#tirol`), a step's head its own
  * (`#kundmachung`). Below 44rem a swatch's hidden text names its step, as
  * a block has no column head a screen reader could fall back on; the
- * upright names are hidden from it, so a step is not read twice. The rows'
- * scroll margin is the taller strip's there (8.5rem). Below 20rem (a phone
+ * upright names are hidden from it, so a step is not read twice. A row's
+ * scroll margin is the sticky head's measured height (`ROW_SCROLL`). Below 20rem (a phone
  * of 320 to about 350 px) the swatches narrow (`StackSwatch` `cell`), so
  * two neighbours stay apart. The container variants are written out in
  * every class, so Tailwind finds them.
@@ -130,15 +142,21 @@ const props = defineProps<{
   openStep: string | null
 }>()
 
-/* The seven marks in the charts' tones: full, part, inferred (the one
- * texture), and the gaps as outlines — the source's dashed, the monitor's
- * hollow, what the monitor leaves out by design hollow and struck through
- * once, nobody's dotted. */
+/* The eight marks in the charts' tones, one per state: full, part, inferred
+ * (the one texture), and the gaps as outlines — the source's dashed, the
+ * monitor's solid: half filled in its ink where it reads a part, hollow where
+ * it reads nothing yet, hollow and struck through once where it leaves a
+ * thing out by design; nobody's dotted. Grey is the source's alone. The
+ * monitor's part drew as the source's grey until a first reader's test
+ * (04.12.2026) found the two could not be told apart, then as the outline
+ * filled grey until a second reader's the same night still found that pair
+ * the hardest. */
 const MARK_TONE: Record<DatenlageMark, StackTone> = {
   published: 'ink',
   partial: 'mid',
   inferred: 'hatch',
   notPublished: 'dashed',
+  partlyRead: 'hollowHalf',
   notRead: 'hollow',
   outOfScope: 'struck',
   notSurveyed: 'dotted',
@@ -200,8 +218,14 @@ const onPage = (id: string) => ({ query: route.query, hash: `#${id}` })
  * cluster after the first is placed after its gap, the rest follow. The
  * phase names in the strip span their clusters the same way. Derived from
  * the sheet's phases (four, three and three columns for the drafts), as
- * inline grid lines: a `table-row` or `table-cell` from 44rem ignores them. */
-const STRIP = 'grid'
+ * inline grid lines: a `table-row` or `table-cell` from 44rem ignores them.
+ * The strip and every row of marks have side padding (a first reader's
+ * test, 04.12.2026: at 320 px a row's first and last mark nearly touched
+ * the card's rounded border); a row's name keeps its place under the
+ * bar's. Below 20rem only until a second reader's test the same night: at
+ * 390 px „Danach" touched the card's right edge, at 360 px a row's first
+ * mark stood 4.5 px from its border. So at every width below 44rem. */
+const STRIP = 'grid @max-[44rem]:px-2'
 const stripStyle = computed(() => ({
   gridTemplateColumns: phases.value.map((p) => `repeat(${p.steps.length},minmax(0,1fr))`).join(' 0.5rem '),
 }))
@@ -228,6 +252,11 @@ const stripCellStyle = (i: number) => {
 /* From 44rem, a hairline before the first column of a phase. */
 const PHASE_EDGE = '@[44rem]:border-l @[44rem]:border-hairline'
 const edgeAt = (i: number) => phaseStarts.value.has(i) && PHASE_EDGE
+/* A step head keeps off a phase's hairline: padding on the side a hairline
+ * stands, and only there. On every head it cost the long names a line
+ * („Textgegenüberstellung" in three, 04.12.2026); a head with no hairline
+ * beside it may use its whole column. */
+const headPad = (i: number) => [phaseStarts.value.has(i) && 'pl-1', phaseStarts.value.has(i + 1) && 'pr-1']
 
 /* The opened step's column: one step stronger than the hover ground, so a
  * hovered row still shows across it; in the sticky head laid on the white,
@@ -247,22 +276,43 @@ const STRETCH = [
 /* A bar of the sheet, the levels' and before them the phases'. */
 const BAR = 'block border-b border-hairline bg-page px-4 py-1.5 text-left text-[0.8125rem] font-semibold text-ink @[44rem]:table-cell'
 
-/* The scroll margin of a row and a head: the sticky head's height and air. */
+/* The scroll margin of a head and a fold: the sticky head's height and air. */
 const SCROLL = 'scroll-mt-[8.5rem] @[44rem]:scroll-mt-16'
+
+/* A row's scroll margin is the sticky head's own height, measured
+ * (`--datenlage-head`), so a row followed by its address (`#tirol`) lands
+ * with its top edge at the head's bottom edge, and nothing of the row above
+ * shows. The head's height differs by sheet and width (the upright step
+ * names of a phone's strip, the heads that break in the table); a fixed
+ * margin, 8.5rem below 44rem and 4rem from it until a first reader's test
+ * (04.12.2026), left half-cut marks of the row above under a phone's strip
+ * and set a row's name against the Anliegen's taller head. Without
+ * JavaScript the fixed margins stay. */
+const ROW_SCROLL = 'scroll-mt-[var(--datenlage-head,8.5rem)] @[44rem]:scroll-mt-[var(--datenlage-head,4rem)]'
+const root = ref<HTMLElement | null>(null)
+const head = ref<HTMLElement | null>(null)
+let headObserver: ResizeObserver | null = null
+onMounted(() => {
+  const measure = () => {
+    if (root.value && head.value) root.value.style.setProperty('--datenlage-head', `${head.value.getBoundingClientRect().height}px`)
+  }
+  measure()
+  if (typeof ResizeObserver === 'undefined' || !head.value) return
+  headObserver = new ResizeObserver(measure)
+  headObserver.observe(head.value)
+})
+onBeforeUnmount(() => headObserver?.disconnect())
 
 /* A step's name upright over its swatches below 44rem: read from the
  * bottom up, as a rotated column head is, its foot on the swatches; a long
  * name breaks at its soft hyphens into a second line, so the row stays
  * under 4.5rem tall. */
 const UPRIGHT = 'max-h-[4.5rem] rotate-180 text-left text-[0.6875rem] leading-[1.2] text-ink hyphens-manual [writing-mode:vertical-rl]'
-
-/** The last phase, when it has one column only: its name sits at the strip's right edge and may reach into the gap to its left, no further, breaking at its soft hyphens, so it is neither cut nor runs into its neighbour. */
-const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value[pi]!.steps.length === 1
 </script>
 
 <template>
-  <div class="@container">
-    <!-- The legend: the six marks, and under them two folds, what each
+  <div ref="root" class="@container">
+    <!-- The legend: the marks this sheet draws, and under them two folds, what each
          state means and what each step asks. Open, they are help text, so
          they stand behind the help rule (`TermNote`). `#angaben` was a
          section's anchor until 03.12.2026; an old link lands on the fold,
@@ -330,7 +380,7 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
       </colgroup>
       <colgroup v-for="phase in phases" :key="phase.id" :span="phase.steps.length" class="hidden @[44rem]:table-column-group" />
 
-      <thead :class="[TABLE_HEAD, 'block @[44rem]:table-header-group']">
+      <thead ref="head" :class="[TABLE_HEAD, 'block @[44rem]:table-header-group']">
         <!-- The phases over their steps; below 44rem over their clusters of
              swatches and step names. -->
         <tr :class="[STRIP, '@[44rem]:table-row']" :style="stripStyle">
@@ -347,15 +397,10 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
             :class="[
               SCROLL,
               pi > 0 && PHASE_EDGE,
-              lastAlone(pi) ? 'justify-end text-right @[44rem]:text-center' : 'justify-center text-center',
-              'flex items-end px-0.5 pt-2 pb-1.5 text-[0.6875rem] leading-tight font-semibold text-ink @[44rem]:table-cell @[44rem]:px-1 @[44rem]:pt-2 @[44rem]:pb-0.5 @[44rem]:align-bottom @[44rem]:text-xs',
+              'flex items-end justify-center text-center px-0.5 pt-2 pb-1.5 text-[0.6875rem] leading-tight font-semibold text-ink @[44rem]:table-cell @[44rem]:px-1 @[44rem]:pt-2 @[44rem]:pb-0.5 @[44rem]:align-bottom @[44rem]:text-xs',
             ]"
           >
-            <span :class="['hyphens-manual', lastAlone(pi) && 'w-max max-w-[calc(100%_+_0.5rem)] shrink-0 @[44rem]:w-auto @[44rem]:max-w-none']">
-              <!-- The soft hyphens of `head` only in the strip; the table's head has the room. -->
-              <template v-if="phase.head"><span class="@[44rem]:hidden">{{ phase.head }}</span><span class="hidden @[44rem]:inline">{{ phase.label }}</span></template>
-              <template v-else>{{ phase.label }}</template>
-            </span>
+            <span class="hyphens-manual">{{ phase.label }}</span>
           </th>
         </tr>
         <!-- The step names, each the link that opens its column. Below 44rem
@@ -370,6 +415,7 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
             :id="step.id"
             :key="step.key"
             scope="col"
+            :data-anchor-target="openStep === step.id ? detailId(step.id) : undefined"
             :style="stripCellStyle(i)"
             :class="[
               SCROLL,
@@ -386,7 +432,7 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
               replace
               :aria-expanded="openStep === step.id ? 'true' : 'false'"
               :aria-controls="detailId(step.id)"
-              class="focus-ring-off hidden min-h-target w-full items-end @[44rem]:flex justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              :class="['focus-ring-off hidden min-h-target w-full items-end @[44rem]:flex justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent', headPad(i)]"
             >
               {{ step.head }}
             </NuxtLink>
@@ -396,7 +442,14 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
 
       <!-- An opened step: its panel under the head, above the first bar. -->
       <tbody class="block @[44rem]:table-row-group">
-        <tr v-for="step in columns" :id="detailId(step.id)" :key="step.key" :hidden="openStep !== step.id" class="block @[44rem]:table-row">
+        <tr
+          v-for="step in columns"
+          :id="detailId(step.id)"
+          :key="step.key"
+          :hidden="openStep !== step.id"
+          :data-deep-link="openStep === step.id || undefined"
+          :class="[ROW_SCROLL, 'block @[44rem]:table-row']"
+        >
           <td :colspan="span" class="block border-b border-hairline px-4 pt-2 pb-4 text-sm leading-relaxed text-ink-secondary @[44rem]:table-cell @[44rem]:pt-3">
             <template v-if="openStep === step.id">
               <!-- Below 44rem the strip has no step head: the step's name
@@ -492,7 +545,8 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
         <template v-for="(source, si) in group.rows" :key="source.key">
           <tr
             :id="source.id"
-            :class="[SCROLL, STRIP, 'relative hover:bg-hover @[44rem]:static @[44rem]:table-row']"
+            :data-deep-link="openSource === source.id || undefined"
+            :class="[ROW_SCROLL, STRIP, 'relative hover:bg-hover @[44rem]:static @[44rem]:table-row']"
             :style="stripStyle"
           >
             <th
@@ -504,7 +558,7 @@ const lastAlone = (pi: number) => pi === phases.value.length - 1 && phases.value
                 replace
                 :aria-expanded="openSource === source.id ? 'true' : 'false'"
                 :aria-controls="detailId(source.id)"
-                :class="['flex min-h-target w-full items-center gap-2 py-2 pr-2 pl-4 text-sm leading-snug font-medium text-ink', STRETCH]"
+                :class="['flex min-h-target w-full items-center gap-2 py-2 pr-2 pl-4 text-sm leading-snug font-medium text-ink @max-[44rem]:pl-2', STRETCH]"
               >
                 <UIcon
                   name="i-lucide-chevron-down"

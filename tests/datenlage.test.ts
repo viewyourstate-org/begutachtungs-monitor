@@ -260,22 +260,32 @@ describe('the matrix of the overview (03.12.2026)', () => {
 
   it('lists every step once in the second fold, under its phase, in the columns\' order', () => {
     expect(DATENLAGE_NAMES_DE.stepsFold).toBe('Was die Schritte heißen')
-    expect(DATENLAGE_PHASES.map((p) => [p.label, p.steps.length])).toEqual([['Der Entwurf', 4], ['Die Begutachtung', 3], ['Nach der Begutachtung', 3]])
+    expect(DATENLAGE_PHASES.map((p) => [p.label.replaceAll('\u00AD', ''), p.steps.length])).toEqual([['Der Entwurf', 4], ['Die Begutachtung', 3], ['Nach der Begutachtung', 3]])
     const listed = DATENLAGE_PHASES.flatMap((p) => p.steps)
     expect(listed).toEqual(DATENLAGE_STEP_KEYS)
     for (const step of DATENLAGE_STEPS) expect(step.question.length, step.key).toBeGreaterThan(0)
   })
 
-  it('lists seven unique marks, covering every mark a cell draws; the drafts\' cells draw six, never „nicht im Monitor" (04.12.2026)', () => {
+  it('lists eight unique marks, covering every mark a cell draws; the drafts\' cells draw seven, never „nicht im Monitor" (04.12.2026)', () => {
     const keys = DATENLAGE_MARKS.map((m) => m.key)
-    expect(keys).toHaveLength(7)
-    expect(new Set(keys).size).toBe(7)
-    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(7)
+    expect(keys).toHaveLength(8)
+    expect(new Set(keys).size).toBe(8)
+    expect(new Set(DATENLAGE_MARKS.map((m) => m.label)).size).toBe(8)
     for (const mark of Object.values(DATENLAGE_MARK_OF)) expect(keys).toContain(mark)
     const drawn = DATENLAGE_SOURCES.flatMap((s) => DATENLAGE_STEP_KEYS.map((step) => datenlageMark(s.cells[step].state)))
     for (const mark of drawn) expect(keys).toContain(mark)
-    expect(new Set(drawn).size).toBe(6)
+    expect(new Set(drawn).size).toBe(7)
     expect(drawn).not.toContain('outOfScope')
+  })
+
+  it('gives every state a mark of its own, under its state\'s label, in the states\' order (a first reader\'s test, 04.12.2026)', () => {
+    // „liest der Monitor teilweise" drew as „teilweise" until then: the source's part and the monitor's in one grey.
+    expect(new Set(Object.values(DATENLAGE_MARK_OF)).size).toBe(DATENLAGE_STATE_ORDER.length)
+    expect(datenlageMark('partlyRead')).not.toBe(datenlageMark('partial'))
+    expect(DATENLAGE_MARKS.map((m) => m.key)).toEqual(DATENLAGE_STATE_ORDER.map(datenlageMark))
+    for (const state of DATENLAGE_STATE_ORDER) expect(DATENLAGE_MARKS.find((m) => m.key === datenlageMark(state))!.label, state).toBe(DATENLAGE_STATE_META[state].label)
+    expect(DATENLAGE_MARKS.find((m) => m.key === 'partial')!.label).toBe('teilweise veröffentlicht')
+    expect(DATENLAGE_MARKS.find((m) => m.key === 'partlyRead')!.label).toBe('liest der Monitor teilweise')
   })
 
   it('calls the seventh state by the gap kind\'s lead word, lower case, and makes it the monitor\'s, under „Was der Monitor liest" (04.12.2026)', () => {
@@ -336,7 +346,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
 
   it('links the EU block by its name without retyping the sentence', () => {
     const note = datenlageEuNote()
-    expect(`${note.before}${note.name}${note.after}`).toBe('Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „Gesetzgebung der EU“.')
+    expect(`${note.before}${note.name}${note.after}`).toBe('Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU hat andere; was der Monitor davon liest und was nicht, steht unter „Gesetzgebung der EU“.')
     expect(note.name).toBe(DATENLAGE_EU_DE.heading)
     expect(note.after).toBe('“.')
   })
@@ -351,6 +361,26 @@ describe('what the text comparison would need', () => {
     record.laender.stations = { ...record.laender.stations, unread: 44, withheld: 33 }
     const text = datenlageBedarf(record).flatMap((g) => g.needs.map((x) => x.today)).join(' ')
     for (const figure of ['1.234', '77', '66', '44', '33']) expect(text).toContain(figure)
+  })
+
+  /* A first reader's test (04.12.2026): the panel said „Kärnten: liest der Monitor teilweise"
+   * above and a list of four without Kärnten below. Each list from its own data. */
+  const landsNeed = (groups: { from: string; needs: readonly { what: string; today: string }[] }[]) =>
+    groups.find((g) => g.from === 'Von den Ländern')!.needs.find((x) => x.what.startsWith('Eine Textgegenüberstellung'))!.today
+
+  it('names the Länder whose Textgegenüberstellung the record reads, then those the matrix says it reads in part', async () => {
+    const { datenlageBedarf } = await import('../shared/utils/datenlage')
+    expect(landsNeed(datenlageBedarf())).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol und Wien, zum Teil bei Kärnten.')
+  })
+
+  it('drops the clause when no Land reads its Textgegenüberstellung in part, and never names a Land of the record twice', async () => {
+    const { datenlageBedarf } = await import('../shared/utils/datenlage')
+    const { GENAUIGKEIT } = await import('../shared/utils/genauigkeit')
+    const none = DATENLAGE_SOURCES.map((s) => (s.cells.tgu.state === 'partlyRead' ? { ...s, cells: { ...s.cells, tgu: { state: 'published' as const } } } : s))
+    expect(landsNeed(datenlageBedarf(GENAUIGKEIT, none))).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol und Wien.')
+    const record = structuredClone(GENAUIGKEIT)
+    record.laender.tgu.lands = [...record.laender.tgu.lands, 'ktn']
+    expect(landsNeed(datenlageBedarf(record))).toBe('Der Monitor liest sie bei Oberösterreich, Salzburg, Tirol, Wien und Kärnten.')
   })
 
   it('names a need and what happens today, each a closed sentence, for Bund and Länder', async () => {

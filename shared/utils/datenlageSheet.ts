@@ -72,8 +72,6 @@ export interface DatenlageSheetStep {
 export interface DatenlageSheetPhase {
   id: string
   label: string
-  /** The name as the phone's strip sets it over a single narrow column, with soft hyphens; `label` where absent. */
-  head?: string
   steps: readonly string[]
 }
 
@@ -232,6 +230,16 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
     date: f.date,
   })),
 }
+
+/**
+ * The day the cells of the two new sheets, „Gesetzgebung der EU" and
+ * „Anliegen", were held against the code and the research memos their
+ * comments name (03.12.2026). The page prints it as „Stand" in the credit
+ * line under each of the two (a first reader's test, 04.12.2026, found no
+ * day and no way to report an error under them); the drafts' sheet keeps
+ * its own day (`DATENLAGE_CHECKED_ON`).
+ */
+export const DATENLAGE_SHEETS_CHECKED_ON = '2026-12-03'
 
 /** The page's sheets in its order: the drafts, the EU's lawmaking, the Anliegen. */
 export const DATENLAGE_SHEETS: readonly DatenlageSheet[] = [DATENLAGE_DRAFT_SHEET, DATENLAGE_EU_SHEET, DATENLAGE_ANLIEGEN_SHEET]

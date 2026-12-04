@@ -67,7 +67,7 @@ import {
 } from '#shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '#shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_DE, DATENLAGE_EU_SHEET } from '#shared/utils/datenlageEu'
-import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
+import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, DATENLAGE_SHEETS_CHECKED_ON, datenlageSheetsOpenFromQuery } from '#shared/utils/datenlageSheet'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe } from '#shared/utils/format'
 import { RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -149,12 +149,15 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
          since 16.11.2026, at `#eu` before that) and the Anliegen (a block
          „Anliegen an das Parlament" since 15.11.2026). One sentence above
          each; under the Anliegen what its Länder rows are and of which
-         day. -->
+         day. Under each the overview's credit line, with the day its cells
+         were held against the code and the memos (a first reader's test,
+         04.12.2026: no way to report an error stood under them). -->
     <ProseSection :id="DATENLAGE_EU_DE.id" :heading="DATENLAGE_EU_DE.heading" :former-id="DATENLAGE_EU_DE.formerId">
       <p>{{ DATENLAGE_EU_DE.intro }}</p>
       <TableFrame class="mt-4">
         <DatenlageMatrix :sheet="DATENLAGE_EU_SHEET" :open-source="open.source" :open-step="open.step" />
       </TableFrame>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_SHEETS_CHECKED_ON)" />
     </ProseSection>
 
     <ProseSection :id="DATENLAGE_ANLIEGEN_DE.id" :heading="DATENLAGE_ANLIEGEN_DE.heading">
@@ -165,6 +168,7 @@ const countTables: DatenlageTable<string>[] = [datenlageErschlossen(), datenlage
       <p class="text-sm text-ink-secondary">
         {{ DATENLAGE_ANLIEGEN_DE.note }}
       </p>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe(DATENLAGE_SHEETS_CHECKED_ON)" />
     </ProseSection>
   </div>
 </template>

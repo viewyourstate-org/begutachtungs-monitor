@@ -62,7 +62,9 @@ export const DATENLAGE_ANLIEGEN_DE = {
   intro: 'Petitionen, Bürgerinitiativen und Volksbegehren sind keine Entwürfe und gehen keinen der Schritte oben.',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, introduction (only petitions examined) and date; LTR „Nicht geprüft"; UPL:10.
-  note: 'Die Zeile eines Landes gilt der Petition an seinen Landtag; Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben. Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
+  // Wien's row is the petition to the Gemeinderat (PLE, Wien; the row's own
+  // summary), named here since a second reader's test (04.12.2026).
+  note: 'Die Zeile eines Landes gilt der Petition an seinen Landtag, in Wien der Petition an den Gemeinderat; Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben. Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026; der Monitor liest die Petitionen keines Landes.',
 } as const
 
 export type DatenlageAnliegenStep = 'liste' | 'wer' | 'unterstuetzung' | 'verlauf' | 'stellungnahmen' | 'erledigung' | 'folge'
@@ -82,8 +84,10 @@ export const DATENLAGE_ANLIEGEN_STEPS: readonly DatenlageSheetStep[] = [
 export const DATENLAGE_ANLIEGEN_PHASES: readonly DatenlageSheetPhase[] = [
   { id: 'anliegen-phase-anliegen', label: 'Das Anliegen', steps: ['liste', 'wer', 'unterstuetzung'] },
   { id: 'anliegen-phase-behandlung', label: 'Die Behandlung', steps: ['verlauf', 'stellungnahmen', 'erledigung'] },
-  // One column: on a phone its name stands over that column alone (`head`).
-  { id: 'anliegen-phase-danach', label: 'Nach der Erledigung', head: `Nach der Erle${SHY}digung`, steps: ['folge'] },
+  // One column. „Nach der Erledigung" until a first reader's test (04.12.2026): over a
+  // single column on a phone it broke into three lines („Nach der / Erle- / digung") against
+  // the card's edge.
+  { id: 'anliegen-phase-danach', label: 'Danach', steps: ['folge'] },
 ]
 
 type Cells = Readonly<Record<DatenlageAnliegenStep, DatenlageCell>>
@@ -318,9 +322,12 @@ const LAENDER: Readonly<Record<LandCode, Cells>> = {
     // The fields of one item page are no proof of absence.
     wer: ns,
     unterstuetzung: ns,
-    // PLE Vorarlberg „Einzelseite": „Eingelangt in der Landtagsdirektion" with a date; no
-    // assignment, no treatment, no status.
-    verlauf: { state: 'partial', text: 'nur das Datum des Einlangens' },
+    // PLE Vorarlberg „Einzelseite": title, period, type, „Eingelangt in der Landtagsdirektion"
+    // with a date; no assignment, no treatment, no status. `notRead`, not `partial`, since a
+    // first reader's test (04.12.2026): a grey mark of the family whose first meaning ends „und
+    // der Monitor liest es" read as if the monitor read something here; it reads no Land's
+    // petitions.
+    verlauf: { state: 'notRead', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' },
     stellungnahmen: ns,
     // PLE Vorarlberg; PLE „Offen" 3.
     erledigung: { state: 'notSurveyed', text: 'ob die Antwort als eigenes Dokument im Landtagsinformationssystem steht, ist nicht geprüft' },

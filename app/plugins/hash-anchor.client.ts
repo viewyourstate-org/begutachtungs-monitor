@@ -21,22 +21,49 @@
  * arrival is one more change of height to answer. Client-side navigation is
  * the router's business and is left alone — there the sections above have
  * usually loaded already.
+ *
+ * An address that opens something without an anchor is held the same way
+ * (04.12.2026): an element the page marks `data-deep-link` stands in for
+ * the hash. `/datenlage?quelle=tirol` opens Tirol's row by its query alone,
+ * so that a click on a row does not scroll; sent to someone, the address
+ * landed at the top of the page, on a phone at the heading and a legend,
+ * and a second reader's test found the opened row nowhere in view. The page
+ * marks the opened row or step's panel; the first load brings it under the
+ * sticky head as its anchor would, at once and without the glide a hash
+ * jump has, for no hash was followed. Not where the browser puts a position
+ * back: Back, Forward, reload, told by the router's saved position
+ * (`history.state.scroll`) or by the browser's navigation type, since a
+ * page loaded afresh by Back may carry no saved position. Without
+ * JavaScript the page stays at its top.
+ *
+ * An anchor inside a sticky head may name the element that stands in for
+ * it (`data-anchor-target`, 04.12.2026): once the head sticks, the anchor's
+ * place is where it sticks, and scrolling to it lands short or long. An
+ * opened step of `/datenlage` names its panel, which stands under the head
+ * and does not stick.
  */
 const SETTLE_MS = 10_000
 const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+const DEEP_LINK = '[data-deep-link]'
 
 function anchor(): HTMLElement | null {
-  if (!location.hash) return null
+  if (!location.hash) return document.querySelector<HTMLElement>(DEEP_LINK)
   try {
-    return document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    const target = el?.dataset.anchorTarget
+    return (target && document.getElementById(target)) || el
   } catch {
     return null
   }
 }
 
 function holdAnchor() {
-  if (!location.hash || typeof ResizeObserver === 'undefined') return
-  const keep = () => anchor()?.scrollIntoView({ block: 'start' })
+  if (typeof ResizeObserver === 'undefined') return
+  const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined
+  const restored = Boolean((history.state as { scroll?: unknown } | null)?.scroll) || navigation?.type === 'back_forward' || navigation?.type === 'reload'
+  if (!location.hash && (restored || !document.querySelector(DEEP_LINK))) return
+  const options: ScrollIntoViewOptions = location.hash ? { block: 'start' } : { block: 'start', behavior: 'instant' }
+  const keep = () => anchor()?.scrollIntoView(options)
   const observer = new ResizeObserver(keep)
   const stop = () => {
     observer.disconnect()

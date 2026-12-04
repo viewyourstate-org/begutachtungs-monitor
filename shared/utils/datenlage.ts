@@ -343,11 +343,17 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
 
 export const DATENLAGE_STEP_KEYS: readonly DatenlageStep[] = DATENLAGE_STEPS.map((s) => s.key)
 
-/** The steps grouped by the stretch of the procedure they belong to. */
+/**
+ * The steps grouped by the stretch of the procedure they belong to.
+ * „Begutachtung" carries a soft hyphen, as the step heads do (a second
+ * reader's test, 04.12.2026): over clusters of three marks on a 320 px
+ * phone the two names ran 7 px apart, each a little wider than its
+ * cluster; broken, they stand some 30 px apart. Wider, nothing breaks.
+ */
 export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: readonly DatenlageStep[] }[] = [
   { id: 'phase-entwurf', label: 'Der Entwurf', steps: ['verordnungen', 'archive', 'tgu', 'eu'] },
-  { id: 'phase-begutachtung', label: 'Die Begutachtung', steps: ['frist', 'statements', 'statementCount'] },
-  { id: 'phase-danach', label: 'Nach der Begutachtung', steps: ['way', 'texts', 'kundmachung'] },
+  { id: 'phase-begutachtung', label: `Die Begut${SHY}achtung`, steps: ['frist', 'statements', 'statementCount'] },
+  { id: 'phase-danach', label: `Nach der Begut${SHY}achtung`, steps: ['way', 'texts', 'kundmachung'] },
 ]
 
 /**
@@ -572,7 +578,7 @@ const BUND: DatenlageSource = {
   id: 'bund',
   name: 'Bund',
   level: 'bund',
-  summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem, Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
+  summary: 'Der Bund veröffentlicht jeden Entwurf im Rechtsinformationssystem (RIS), Gesetzesentwürfe zusätzlich beim Parlament, das jeden weiteren Schritt bis zur Kundmachung führt. Beide Listen haben Lücken; der Monitor liest beide.',
   cells: {
     // api-exploration §2: 3.012 of 4.574 records are Verordnungen.
     verordnungen: { state: 'published', text: 'im RIS' },
@@ -1062,11 +1068,20 @@ export function datenlageBedarfIntro(r = GENAUIGKEIT): { before: string; link: {
   }
 }
 
-export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
+/**
+ * `sources` are the matrix's rows: the Länder that read a Textgegenüberstellung
+ * in part (`partlyRead` at `tgu`) are named from them, after the record's
+ * list, since a first reader's test (04.12.2026) found the panel's lines
+ * disagreeing: „Kärnten: liest der Monitor teilweise" above, and a list of
+ * four without Kärnten below. The record holds Kärnten apart (`kaernten`).
+ */
+export function datenlageBedarf(r = GENAUIGKEIT, sources: readonly DatenlageSource[] = DATENLAGE_SOURCES): DatenlageBedarf[] {
   const n = formatNumberDe
   const funnel = wegFunnel(r.lesefassung.funnel)
   const cause = r.lesefassung.funnel.causes
   const ls = r.laender.stations
+  const tguRead: readonly string[] = r.laender.tgu.lands
+  const tguInPart = sources.filter((s) => s.level === 'land' && s.cells.tgu.state === 'partlyRead' && !tguRead.includes(s.key)).map((s) => s.key)
   return [
     {
       from: 'Vom Bund',
@@ -1097,7 +1112,7 @@ export function datenlageBedarf(r = GENAUIGKEIT): DatenlageBedarf[] {
           // A second sentence sent the reader to „die Übersicht oben" for the other Länder, written
           // for the section under the matrix. Removed 03.12.2026: the need stands inside the
           // step's own panel now, under every Land's entry for that step.
-          today: `Der Monitor liest sie bei ${landList(r.laender.tgu.lands)}.`,
+          today: `Der Monitor liest sie bei ${landList(tguRead)}${tguInPart.length ? `, zum Teil bei ${landList(tguInPart)}` : ''}.`,
         },
         {
           what: 'Die Dokumente von Land und Landtag als Text, nicht nur als PDF',
@@ -1141,19 +1156,25 @@ export function datenlageStepLabel(step: DatenlageStep): string {
  * 110 cells to see where a step is thin; marks show it at a glance, and the
  * words stay one click away (an opened source, an opened step).
  *
- * SEVEN CLASSES FOR SEVEN STATES AND ONE: „liest der Monitor teilweise"
- * draws as „teilweise", a mark that is part there either way, and the opened
- * row names whose part. The page maps a class to a tone, never a state, so
- * the module decides what a mark means. The seventh, „nicht im Monitor"
- * (`outOfScope`, 04.12.2026), came with the tables of the Anliegen and of the
- * EU's lawmaking; the drafts' matrix draws none.
+ * EIGHT CLASSES FOR EIGHT STATES (04.12.2026): every state has its own
+ * mark. „liest der Monitor teilweise" drew as „teilweise" until a first
+ * reader's test of the page the same day: a grey cell then stood for the
+ * source's part and the monitor's alike, the legend named only the first,
+ * and on a page that exists to say whose gap something is, the eye could
+ * not tell. Its mark is the monitor's solid outline with its left half
+ * filled in the outline's ink (`hollowHalf`); filled with the grey of a part
+ * until a second reader's test the same night still found it the hardest to
+ * tell from the plain grey. The page maps a class to a tone, never a state, so
+ * the module decides what a mark means. „nicht im Monitor" (`outOfScope`,
+ * 04.12.2026) came with the tables of the Anliegen and of the EU's
+ * lawmaking; the drafts' matrix draws none.
  */
-export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'notRead' | 'outOfScope' | 'notSurveyed'
+export type DatenlageMark = 'published' | 'partial' | 'inferred' | 'notPublished' | 'partlyRead' | 'notRead' | 'outOfScope' | 'notSurveyed'
 
 export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
   published: 'published',
   partial: 'partial',
-  partlyRead: 'partial',
+  partlyRead: 'partlyRead',
   inferred: 'inferred',
   notPublished: 'notPublished',
   notRead: 'notRead',
@@ -1161,16 +1182,16 @@ export const DATENLAGE_MARK_OF: Record<DatenlageState, DatenlageMark> = {
   notSurveyed: 'notSurveyed',
 }
 
-/** The legend over a sheet, in its order: from the fullest to where nobody has looked. A sheet lists the marks it draws (`datenlageSheetMarks`). */
-export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] = [
-  { key: 'published', label: 'veröffentlicht' },
-  { key: 'partial', label: 'teilweise' },
-  { key: 'inferred', label: 'nicht genannt, vom Monitor erschlossen' },
-  { key: 'notPublished', label: 'nicht veröffentlicht' },
-  { key: 'notRead', label: 'liest der Monitor noch nicht' },
-  { key: 'outOfScope', label: DATENLAGE_STATE_META.outOfScope.label },
-  { key: 'notSurveyed', label: 'nicht erhoben' },
-]
+/**
+ * The legend over a sheet, in the states' order (`DATENLAGE_STATE_ORDER`):
+ * from the fullest to where nobody has looked, each mark under its state's
+ * label (the grey one said „teilweise" until 04.12.2026, when it stood for
+ * two states). A sheet lists the marks it draws (`datenlageSheetMarks`).
+ */
+export const DATENLAGE_MARKS: readonly { key: DatenlageMark; label: string }[] = DATENLAGE_STATE_ORDER.map((state) => ({
+  key: DATENLAGE_MARK_OF[state],
+  label: DATENLAGE_STATE_META[state].label,
+}))
 
 /** A cell's mark. */
 export function datenlageMark(state: DatenlageState): DatenlageMark {
@@ -1239,7 +1260,7 @@ export function datenlageCellRest(cell: DatenlageCell): string {
 }
 
 /** The sentence under the matrix: why the EU is no row, and where its table is. */
-const EU_NOTE_DE = `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU geht andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`
+const EU_NOTE_DE = `Die Schritte hier sind die eines Entwurfs. Die Gesetzgebung der EU hat andere; was der Monitor davon liest und was nicht, steht unter „${EU_OBJECT_NAME_DE}“.`
 
 /**
  * The sentence under the matrix, cut around the table's name where it

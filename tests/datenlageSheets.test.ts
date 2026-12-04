@@ -8,13 +8,14 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ERSCHLOSSEN_DE, DATENLAGE_VERSCHWINDET_DE, type DatenlageState } from '../shared/utils/datenlage'
+import { DATENLAGE_OVERVIEW_FORMER_IDS, DATENLAGE_ERSCHLOSSEN_DE, DATENLAGE_STATE_META, DATENLAGE_VERSCHWINDET_DE, type DatenlageState } from '../shared/utils/datenlage'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
 import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
 import {
   DATENLAGE_DRAFT_SHEET,
   DATENLAGE_SHEETS,
+  DATENLAGE_SHEETS_CHECKED_ON,
   datenlageSheetAnchors,
   datenlageSheetByState,
   datenlageSheetFiguresAt,
@@ -73,17 +74,24 @@ describe('the sheets of the page', () => {
       expect(findById(WEG_MATRICES, wegeId)[0]!.label, key).toBe(row.name)
     }
     for (const land of LAND_CODES) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === land)!.name).toBe(LAND_NAME[land])
-    expect(DATENLAGE_ANLIEGEN_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Das Anliegen', 3], ['Die Behandlung', 3], ['Nach der Erledigung', 1]])
+    expect(DATENLAGE_ANLIEGEN_SHEET.phases.map((p) => [p.label, p.steps.length])).toEqual([['Das Anliegen', 3], ['Die Behandlung', 3], ['Danach', 1]])
     expect(DATENLAGE_ANLIEGEN_SHEET.steps.map((s) => s.label)).toEqual(['Liste', 'Eingebracht von', 'Unterstützungen', 'Verlauf', 'Stellungnahmen', 'Erledigung', 'Folge'])
-    // A head and a phase's head are their names, with at most soft hyphens.
-    for (const sheet of DATENLAGE_SHEETS) {
-      for (const step of sheet.steps) expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
-      for (const phase of sheet.phases) expect((phase.head ?? phase.label).replaceAll('\u00AD', '')).toBe(phase.label)
-    }
+    // A head is its name, with at most soft hyphens.
+    for (const sheet of DATENLAGE_SHEETS) for (const step of sheet.steps) expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
   })
 
   it('leaves /wege\'s levels as they were: the EU is a bar of /datenlage, no level', () => {
     expect(LEVELS).toEqual(['bund', 'land'])
+  })
+})
+
+describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.2026)', () => {
+  it('puts the overview\'s line under „Gesetzgebung der EU" and „Anliegen", with the day their cells were held against code and memos', () => {
+    expect(DATENLAGE_SHEETS_CHECKED_ON).toBe('2026-12-03')
+    const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_SHEETS_CHECKED_ON\)" \/>/g) ?? []
+    expect(lines).toHaveLength(2)
+    // Under „Anliegen" after the paragraph about the Länder.
+    expect(page.indexOf('DATENLAGE_ANLIEGEN_DE.note')).toBeLessThan(page.lastIndexOf('DATENLAGE_SHEETS_CHECKED_ON'))
   })
 })
 
@@ -131,9 +139,25 @@ describe('the anchors of the page', () => {
 
 describe('the legend and the fold of each sheet', () => {
   it('lists only the marks a sheet draws: „nicht im Monitor" on the Anliegen, never on the drafts\'', () => {
-    expect(datenlageSheetMarks(DATENLAGE_DRAFT_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'inferred', 'notPublished', 'notRead', 'notSurveyed'])
-    expect(datenlageSheetMarks(DATENLAGE_EU_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notRead'])
-    expect(datenlageSheetMarks(DATENLAGE_ANLIEGEN_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notPublished', 'notRead', 'outOfScope', 'notSurveyed'])
+    // „liest der Monitor teilweise" has its own mark since 04.12.2026.
+    expect(datenlageSheetMarks(DATENLAGE_DRAFT_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'inferred', 'notPublished', 'partlyRead', 'notRead', 'notSurveyed'])
+    expect(datenlageSheetMarks(DATENLAGE_EU_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'partlyRead', 'notRead'])
+    expect(datenlageSheetMarks(DATENLAGE_ANLIEGEN_SHEET).map((m) => m.key)).toEqual(['published', 'partial', 'notPublished', 'partlyRead', 'notRead', 'outOfScope', 'notSurveyed'])
+  })
+
+  it('gives no cell of a Land\'s row in the Anliegen a state that says the monitor reads it: it reads no Land\'s petitions (04.12.2026)', () => {
+    const reads: readonly DatenlageState[] = ['published', 'partial', 'inferred', 'partlyRead']
+    expect(reads.map((s) => DATENLAGE_STATE_META[s].label)).toEqual(['veröffentlicht', 'teilweise veröffentlicht', 'nicht genannt, vom Monitor erschlossen', 'liest der Monitor teilweise'])
+    const lands = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!.rows
+    expect(lands.map((r) => r.key)).toEqual([...LAND_CODES])
+    for (const row of lands) for (const [step, c] of Object.entries(row.cells)) expect(reads, `${row.key}/${step}`).not.toContain(c.state)
+    expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/der Monitor liest die Petitionen keines Landes\.$/)
+  })
+
+  it('says under the Anliegen that Wien\'s row is the petition to the Gemeinderat, as the row does (04.12.2026)', () => {
+    expect(DATENLAGE_ANLIEGEN_DE.note).toMatch(/^Die Zeile eines Landes gilt der Petition an seinen Landtag, in Wien der Petition an den Gemeinderat; /)
+    const wien = DATENLAGE_ANLIEGEN_SHEET.groups.find((g) => g.label === 'Länder')!.rows.find((r) => r.key === 'w')!
+    expect(wien.summary).toContain('Gemeinderat')
   })
 
   it('explains only the states a sheet uses', () => {
@@ -209,7 +233,7 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     expect(cell('stmk', 'liste').state).toBe('notSurveyed')
     expect(cell('ktn', 'liste').state).toBe('notPublished')
     expect(cell('ktn', 'verlauf')).toEqual({ state: 'notSurveyed' })
-    expect(cell('vbg', 'verlauf').state).toBe('partial')
+    expect(cell('vbg', 'verlauf')).toEqual({ state: 'notRead', text: 'die Seite einer Petition nennt den Tag des Einlangens, aber keine Zuweisung, keine Behandlung und keinen Status' })
     for (const land of LAND_CODES) expect(cell(land, 'folge'), land).toEqual({ state: 'notSurveyed' })
   })
 

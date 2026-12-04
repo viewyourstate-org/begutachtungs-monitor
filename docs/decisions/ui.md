@@ -334,14 +334,30 @@ the reasoning in full stands in that component's header comment.
   the cells as text only, in two views; a reader had to read them to see
   where a step is thin, and the first screen was the legend. A page comment
   of 14.11.2026 said „no table: eleven columns fit no text column", which
-  holds for cells of words and not for marks. Six marks in `STACK_TONE`'s
-  grammar: ink for „veröffentlicht"; the light grey for „teilweise", whose
-  part the opened row says; the dashed outline for the source's gap, the
-  hollow one for the monitor's, the dotted one for „nicht erhoben"; and the
-  one texture, diagonal stripes (`hatch`), for what the source does not name
-  and the monitor infers. Stripes are the usual chart sign for an estimated
-  value, and the one mark here that cannot be taken for „veröffentlicht" or
-  for „teilweise". The EU is no row: its lawmaking is another procedure and
+  holds for cells of words and not for marks. One mark per state, in
+  `STACK_TONE`'s grammar: ink for „veröffentlicht"; the light grey for
+  „teilweise veröffentlicht"; the dashed outline for the source's gap; the
+  monitor's solid outline, its left half filled in the outline's ink for
+  „liest der Monitor teilweise" (`hollowHalf`) and hollow for „liest der
+  Monitor noch nicht";
+  the dotted one for „nicht erhoben"; and the one texture, diagonal stripes
+  (`hatch`), for what the source does not name and the monitor infers. A
+  reader learns one rule: a solid dark outline is the monitor's, and grey
+  is the source's alone; the monitor's three states are one family, the
+  outline half filled (reads a part), empty (reads nothing yet), struck
+  (leaves a thing out). Until a first reader's test (04.12.2026) „liest der
+  Monitor teilweise" drew as the plain grey and the legend called it
+  „teilweise": every grey cell stood for the source's gap or the monitor's,
+  and the eye could not tell which, on a page that exists to say whose gap
+  it is. It then drew as the outline filled with the same grey
+  (`hollowMid`); a second reader's test the same night placed every grey
+  cell right and still named that pair the hardest, the same grey told
+  apart by a thin border. Half filled, it stands apart from the grey and,
+  by its empty half, from the solid black, at the legend's 24 × 12 and the
+  narrowed cell's 20 × 12. Each legend entry is its
+  state's label, in the states' order. Stripes are the usual chart sign for
+  an estimated value, and the one mark here that cannot be taken for
+  „veröffentlicht" or for a part. The EU is no row: its lawmaking is another procedure and
   gets a matrix of its own („The five stations stay five",
   `docs/decisions/routes.md`), built 04.12.2026 (below). On a narrow sheet the same table is a block per source, its
   swatches in a strip under the phases' names, which stick to the window.
@@ -427,9 +443,32 @@ the reasoning in full stands in that component's header comment.
   They are labels, not links: a column of 27 to 49 px would break the
   44 px for touch, and the phone's way to a step stays the fold „Was die
   Schritte heißen". Screen readers do not hear them; every cell's hidden
-  text names its step already. A phase of one column (the Anliegen's „Nach
-  der Erledigung") breaks at a soft hyphen and may reach into the gap to
-  its left, no further.
+  text names its step already. The Anliegen's phase of one column is
+  „Danach" („Nach der Erledigung" until a first reader's test, 04.12.2026:
+  over one column on a phone it broke into three lines against the card's
+  edge); at 320 px the word reaches 2.4 px past its column on each side,
+  into the gap and the strip's padding. Below 44rem the strip and the rows
+  of marks have side padding, so no mark or name nears the card's rounded
+  border (below 20rem only until a second reader's test, 04.12.2026: at
+  390 px „Danach" touched the edge, at 360 px a mark stood 4.5 px from
+  it). „Begutachtung" in the phase names breaks at a soft hyphen, so on a
+  320 px phone „Die Begutachtung" and „Nach der Begutachtung" stand some
+  30 px apart, not 7. A row followed by its address lands with its top
+  edge at the sticky head's bottom edge, the head's height measured, in
+  every sheet and at every width (a fixed margin left the row above half
+  visible on a phone); an opened step followed by its head's address
+  lands with its panel there, for the head sticks and a cell of a stuck
+  head is measured where it sticks (`data-anchor-target`). An address
+  that opens a row or a step without an anchor, as a click on a row
+  leaves it, brings the opened row or panel into view on a fresh load,
+  as its anchor would, and never on a click or when Back, Forward or a
+  reload puts a position back (`data-deep-link`, `hash-anchor.client.ts`;
+  a second reader's test, 04.12.2026: a Land sent its row's address
+  landed at the page's top).
+  A step head has padding on the side where a phase's hairline stands, and
+  only there, so it stands clear of the hairline or breaks at its soft
+  hyphen. On every head the padding cost the long names a line
+  („Textgegenüberstellung" in three at 1280 px).
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer, 29.11.2026: „our rules should be
   defined by the components itself"). The shades, the row and column

@@ -33,6 +33,17 @@
  * (many strokes, a filled look) and from the plain outlines, at the
  * legend's 24 × 12 and the narrowed cell's 20 × 12.
  *
+ * `hollowHalf` (04.12.2026, the state „liest der Monitor teilweise" of
+ * `/datenlage`) is the `hollow` outline with its LEFT HALF filled in the
+ * outline's ink, and no grey: grey is the source's alone, and the
+ * monitor's three states are one family, the outline half filled (reads a
+ * part), empty (reads nothing yet), struck (leaves a thing out). It drew
+ * as `mid` until a first reader's test the same day (the grey cell stood
+ * for the source's part and the monitor's alike), then as the outline
+ * filled with the grey of `mid` (`hollowMid`) until a second reader's test
+ * the same night still named that and the plain grey the hardest pair to
+ * tell apart: the same grey, told apart by a thin border.
+ *
  * The fills keep 3:1 against the page and the grey frame (WCAG 1.4.11):
  * ink 16.99 (15.68 on the frame), `ink-secondary` 8.18 (7.55), `#88877f`
  * 3.28 (3.02; 3.61 on white), computed; the outlines are 2 px of
@@ -43,7 +54,7 @@
 import { FULL_FRIST_DAYS } from '~/utils/deadlines'
 import type { TermKey } from '~/utils/terms'
 
-export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'dotted' | 'dashed' | 'struck'
+export type StackTone = 'ink' | 'dark' | 'mid' | 'hatch' | 'hollow' | 'hollowHalf' | 'dotted' | 'dashed' | 'struck'
 
 /** The tones as classes, for a segment, a column and a legend's swatch alike. */
 export const STACK_TONE: Record<StackTone, string> = {
@@ -52,6 +63,7 @@ export const STACK_TONE: Record<StackTone, string> = {
   mid: 'bg-[#88877f]',
   hatch: 'bg-[repeating-linear-gradient(45deg,var(--color-ink)_0_2.12px,transparent_2.12px_4.24px)]',
   hollow: 'border-2 border-ink-secondary',
+  hollowHalf: 'border-2 border-ink-secondary bg-[linear-gradient(to_right,var(--color-ink-secondary)_50%,transparent_50%)]',
   dotted: 'border-2 border-dotted border-ink-secondary',
   dashed: 'border-2 border-dashed border-ink-secondary',
   struck: 'border-2 border-ink-secondary bg-[linear-gradient(to_bottom_right,transparent_calc(50%_-_1px),var(--color-ink-secondary)_calc(50%_-_1px)_calc(50%_+_1px),transparent_calc(50%_+_1px))]',
