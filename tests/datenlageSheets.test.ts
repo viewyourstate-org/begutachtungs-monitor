@@ -530,6 +530,8 @@ describe('the matrix\'s marks and focus (04.12.2026)', () => {
   })
 
   it('draws the band and the mid grey from theme tokens, not arbitrary values', () => {
+    // The three inputs of the grey's 3:1: at 9 % ink the hover ground alone takes it below.
+    expect(theme).toContain('--color-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);')
     expect(theme).toContain('--color-selected-on-surface: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));')
     expect(theme).toContain('--color-fill-mid: #88877f;')
     expect(matrix).toContain("const BAND_HEAD = 'bg-selected-on-surface'")

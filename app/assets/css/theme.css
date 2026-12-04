@@ -148,13 +148,15 @@
      `/datenlage`): one step stronger than the hover ground, so a hovered
      head still shows on it, and laid on the surface like the ground above,
      since the head is sticky and no row may show through. Ground only for
-     cells without a mark: the mid grey below falls to 2.78:1 on it. */
+     cells without a mark: the mid grey below has 3.06:1 on it and falls
+     to 2.76:1 with a row's hover on top. */
   --color-selected-on-surface: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));
   /* The mid grey of a filled mark (the charts' „teilweise" segment,
      `STACK_TONE.mid`, the grey fill of a `/datenlage` mark): the lightest
      fill that keeps 3:1 against its ground and the grey frame (WCAG 1.4.11),
-     3.28:1 on page and 3.61:1 on surface, computed. Never under a tint: on
-     the hover ground it falls to 2.97:1. */
+     3.28:1 on page and 3.61:1 on surface, computed. Under the hover ground
+     only on surface, 3.26:1 there (a `/datenlage` row's hover); on page it
+     falls to 2.97:1. */
   --color-fill-mid: #88877f;
   /* The hover edge — what a bordered form control's border (or ring)
      darkens to under the pointer: buttons, selects, text inputs. Two steps

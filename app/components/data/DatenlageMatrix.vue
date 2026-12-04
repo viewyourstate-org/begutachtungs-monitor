@@ -42,7 +42,8 @@
  * went 230 px too far, a correction from the stuck cell came back 39); the
  * panel lands at the head's bottom edge instead. Only the opened step's
  * head stands on the selected ground (`BAND_HEAD`), never its cells: the
- * band cost the grey of a partial mark its 3:1 contrast. Both links answer
+ * band, with a row's hover on top, cost the grey of a partial mark its 3:1
+ * contrast. Both links answer
  * with the hover ground, in ink, with `Disclosure`'s chevron where there is
  * room; no detail text is part of a link.
  *
