@@ -63,7 +63,7 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   const stage = detail.draft.stage
   if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {
     const nr = stage.detail
-    out.lgbl = { document: { label: nr, url: stage.url ?? null, publisher: 'RIS (CC BY 4.0)' }, read: async () => readLgbl(await lgblXmlUrl(land, nr)) }
+    out.lgbl = { document: { label: nr, url: stage.url ?? null, publisher: 'RIS' }, read: async () => readLgbl(await lgblXmlUrl(land, nr)) }
   }
   return out
 }

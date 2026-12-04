@@ -205,9 +205,9 @@ export async function compareLandLawChanges(land: LandCode, nr: string, lgblXmlU
       unavailableReason: null,
       units,
       stats: { total: s.total, unchanged: s.unchanged, changed: s.changed, editorial: s.editorial, inserted: s.inserted, removed: s.removed },
-      fromDocument: { label: 'Fassung davor', url: null, publisher: 'RIS (CC BY 4.0)' },
+      fromDocument: { label: 'Fassung davor', url: null, publisher: 'RIS' },
       // „Salzburger … idF LGBl. Nr. 31/2026": what „Zitieren" cites a § by, where the Landesgesetzblatt changes one law.
-      toDocument: { label: single ? `${single} idF ${nr}` : nr, url, publisher: 'RIS (CC BY 4.0)' },
+      toDocument: { label: single ? `${single} idF ${nr}` : nr, url, publisher: 'RIS' },
       addedLaws: [],
       droppedLaws: [],
       sharedWith: [],

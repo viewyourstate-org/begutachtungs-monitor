@@ -512,7 +512,7 @@ export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftP
   const got = await read(detail, draftPagesOf, bytesOf)
   if (typeof got === 'string') return whole(unavailable(got))
   const { paragraphs, fromDocument, date } = got
-  const toDocument = { label: `${LAW_LABEL[land]}, Fassung vom ${formatDateDe(date)} (Abgleich)`, url: null, publisher: 'RIS (CC BY 4.0)' }
+  const toDocument = { label: `${LAW_LABEL[land]}, Fassung vom ${formatDateDe(date)} (Abgleich)`, url: null, publisher: 'RIS' }
   // Beside the §§, in every answer (26.10.2026): instructions that reach §§
   // they do not name, said per law, and pages the reader did not read.
   const beside: Partial<LandLawDiffResponse> = {

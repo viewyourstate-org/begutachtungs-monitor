@@ -500,7 +500,12 @@ export type LandKundmachungCertainty = 'land' | 'vorlage' | 'wortlaut' | 'kette'
 export interface LandTextDocument {
   label: string
   url: string | null
-  /** „Land Oberösterreich", „Oö. Landtag", „RIS (CC BY 4.0)". */
+  /**
+   * „Land Oberösterreich", „Oö. Landtag", „RIS": the publisher's name and
+   * no licence, as in every credit line since 01.10.2026 (`SectionCredits`).
+   * „RIS (CC BY 4.0)" stood here until 05.12.2026, the one licence a line
+   * still printed.
+   */
   publisher: string
 }
 
