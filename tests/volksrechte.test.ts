@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
-import { RECHTSLAGE_ANCHOR, RECHTSLAGE_NOT_COVERED } from '../shared/utils/rechtslage'
+import { RECHTSLAGE_ANCHOR } from '../shared/utils/rechtslage'
 import { ABSTIMMEN_COLUMNS, BEGEHREN_COLUMNS, VOLKSRECHTE_LAENDER, VOLKSRECHTE_READ_ON } from '../shared/utils/volksrechte'
 import { WEGE } from '../app/utils/wege'
 
@@ -34,7 +35,7 @@ describe('Volksrechte der Länder (/rechtslage, 04.12.2026)', () => {
 
   it('is dated, and the page says what the reading left out', () => {
     expect(VOLKSRECHTE_READ_ON).toBe('2026-12-04')
-    expect(RECHTSLAGE_NOT_COVERED.some((l) => l.text.startsWith('Bei den Volksrechten'))).toBe(true)
+    expect(readFileSync('app/components/method/MethodRechtslageVolksrechte.vue', 'utf8')).toContain('Bürgerrat Vorarlbergs')
   })
 
   it('/wege’s Länder rows of Volksrechte lead to the section', () => {

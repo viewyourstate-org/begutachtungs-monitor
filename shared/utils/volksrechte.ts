@@ -50,7 +50,7 @@
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH } from './anliegen'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
-import type { LawText, RechtslageTableRow } from './rechtslage'
+import { SHORT_NOT_REGULATED, rechtslageOpenLine, type LawText, type RechtslageCellMark, type RechtslageLegendLine, type RechtslageTableColumn, type RechtslageTableRow } from './rechtslage'
 
 /** The day every cell below was read at its source. */
 export const VOLKSRECHTE_READ_ON = '2026-12-04'
@@ -66,10 +66,16 @@ export const VOLKSRECHTE_DE = {
     { text: 'Wege', to: '/wege' },
     { text: '.' },
   ],
-  terms: [
-    { term: 'Zahlen', text: 'so viele Wahlberechtigte müssen unterschreiben oder es verlangen.' },
-    { term: 'Nicht geregelt', text: 'Die Verfassung oder das Gesetz, das sie ausführt, sagt nichts dazu.' },
-  ],
+  /**
+   * The table's legend (04.12.2026, a paragraph above the table until the
+   * same day), in the form of „Begutachtung"'s: „nicht geregelt", the
+   * table's one mark. The numbers and „nur Landtag" explain themselves under
+   * their columns' names, so their entries went the same day (maintainer);
+   * they and the other answers are no scale and stay words.
+   */
+  legend: [
+    rechtslageOpenLine('Die Verfassung oder das Gesetz, das sie ausführt, sagt nichts dazu.'),
+  ] satisfies RechtslageLegendLine[],
   caption: 'Volksrechte je Bund und Land: wie viele Wahlberechtigte ein Volksbegehren braucht, wie man unterschreibt, was folgt, wenn das Parlament nicht folgt, wo das Ergebnis steht, und wer eine Volksabstimmung oder eine Volksbefragung verlangen kann',
   rowHeader: 'Bund oder Land',
   /** The link from a row's detail to the same Land in „Begutachtung", and the Bund's to its Anliegen. */
@@ -83,9 +89,13 @@ export const VOLKSRECHTE_DE = {
 export type BegehrenColumn = 'wer' | 'unterschreiben' | 'folge' | 'ergebnis'
 export type AbstimmenColumn = 'volksabstimmung' | 'volksbefragung'
 
-/** `label` heads the column, `detail` names the full answer in the opened row. */
+/**
+ * `label` heads the column, `detail` names the full answer in the opened row.
+ * A soft hyphen (`\u00AD`) marks a compound's joint, where a narrow column
+ * breaks it („Volks-abstimmung“, never „Volksabstim-mung“).
+ */
 export const BEGEHREN_COLUMNS: readonly { key: BegehrenColumn; label: string; detail: string }[] = [
-  { key: 'wer', label: 'Wahlberechtigte nötig', detail: 'Wer es stellen kann' },
+  { key: 'wer', label: 'Wahl\u00ADberechtigte nötig', detail: 'Wer es stellen kann' },
   { key: 'unterschreiben', label: 'Unterschreiben', detail: 'Unterschreiben' },
   // „Landtag" until the Bund became a row: a Landtag is the Land's parliament.
   { key: 'folge', label: 'Wenn das Parlament nicht folgt', detail: 'Wenn das Parlament nicht folgt' },
@@ -95,14 +105,19 @@ export const BEGEHREN_COLUMNS: readonly { key: BegehrenColumn; label: string; de
 export const ABSTIMMEN_COLUMNS: readonly { key: AbstimmenColumn; label: string; detail: string }[] = [
   // „über einen Gesetzesbeschluss" until the two tables became one (04.12.2026): the group's bar
   // „Über ein Gesetz abstimmen" says it now, and the long name squeezed the column.
-  { key: 'volksabstimmung', label: 'Volksabstimmung verlangen', detail: 'Volksabstimmung über einen Gesetzesbeschluss, auf Verlangen von' },
-  { key: 'volksbefragung', label: 'Volksbefragung verlangen', detail: 'Volksbefragung, auf Verlangen von' },
+  { key: 'volksabstimmung', label: 'Volks\u00ADabstimmung verlangen', detail: 'Volksabstimmung über einen Gesetzesbeschluss, auf Verlangen von' },
+  { key: 'volksbefragung', label: 'Volks\u00ADbefragung verlangen', detail: 'Volksbefragung, auf Verlangen von' },
 ]
+
+/** „Nicht geregelt", dotted in the table's layout; every other answer stays a word. */
+export const VOLKSRECHTE_MARKS: Readonly<Record<string, RechtslageCellMark>> = {
+  [SHORT_NOT_REGULATED]: { mark: 'open' },
+}
 
 /** The table's columns, in their two groups. */
 export type VolksrechteColumn = BegehrenColumn | AbstimmenColumn
 
-export const VOLKSRECHTE_COLUMNS: readonly { key: VolksrechteColumn; label: string; detail: string; group: string }[] = [
+export const VOLKSRECHTE_COLUMNS: readonly (RechtslageTableColumn<VolksrechteColumn> & { detail: string; group: string })[] = [
   ...BEGEHREN_COLUMNS.map((c) => ({ ...c, group: VOLKSRECHTE_DE.begehren })),
   ...ABSTIMMEN_COLUMNS.map((c) => ({ ...c, group: VOLKSRECHTE_DE.abstimmen })),
 ]
@@ -204,7 +219,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrK', '10000208', 'Art. 31, 34 und 43 K-LVG'), law('LrK', '20000574', 'Kärntner Volksbegehrensgesetz 2023')],
   },
   noe: {
-    short: sh('25.000\noder 50 Gemeinden', 'online', 'Volksbefragung\nab 10 %', 'Amtstafel, Internet', '25.000\noder 50 Gemeinden', '25.000\noder 50 Gemeinden'),
+    short: sh('25.000\noder 50 Gemeinden', 'online', 'Volks\u00ADbefragung\nab 10 %', 'Amtstafel, Internet', '25.000\noder 50 Gemeinden', '25.000\noder 50 Gemeinden'),
     begehren: {
       // NÖ LV Art. 26 Abs. 2.
       wer: '25.000 Wahlberechtigte oder 50 Gemeinden',
@@ -243,7 +258,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrOO', '10000595', 'Art. 59 und 60 Oö. L-VG'), law('LrOO', '20000152', 'Oö. Bürgerinnen- und Bürgerrechtegesetz')],
   },
   sbg: {
-    short: sh('10.000', 'Papier', NG, 'Amtstafel, Amtsblatt', 'nur Landtag', '10.000'),
+    short: sh('10.000', 'Papier', NG, 'Amtstafel, Amtsblatt\nnach der Volksabstimmung', 'nur Landtag', '10.000'),
     begehren: {
       // L-VG Art. 21 Abs. 2.
       wer: '10.000 Wahlberechtigte; an den Landtag erst nach einer Volksabstimmung',
@@ -265,7 +280,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     ],
   },
   stmk: {
-    short: sh('17.000', 'Papier', 'Volksabstimmung\nab 50.000', 'Amtstafel, Presse', '50.000\noder 50 Gemeinden', '17.000\noder 50 Gemeinden'),
+    short: sh('17.000', 'Papier', 'Volks\u00ADabstimmung\nab 50.000', 'Amtstafel, Presse', '50.000\noder 50 Gemeinden', '17.000\noder 50 Gemeinden'),
     begehren: {
       // L-VG 2010 Art. 69 Abs. 3.
       wer: '17.000 Wahlberechtigte; der Landtag beschließt binnen eines Jahres',
@@ -302,7 +317,7 @@ const LAND: Record<LandCode, Omit<VolksrechteLand, 'land' | 'name'>> = {
     basis: [law('LrT', '10000103', 'Art. 37, 39 und 60 Tiroler Landesordnung 1989'), law('LrT', '10000117', 'Tiroler Volksrechtegesetz')],
   },
   vbg: {
-    short: sh('5.000\noder 10 Gemeinden', 'Papier', 'Volksabstimmung\nab 10 %', 'Amtsblatt', '10.000\noder 10 Gemeinden', '5.000\noder 10 Gemeinden'),
+    short: sh('5.000\noder 10 Gemeinden', 'Papier', 'Volks\u00ADabstimmung\nab 10 %', 'Amtsblatt', '10.000\noder 10 Gemeinden', '5.000\noder 10 Gemeinden'),
     begehren: {
       // Landesverfassung Art. 33 Abs. 4.
       wer: '5.000 Wahlberechtigte oder 10 Gemeinden',

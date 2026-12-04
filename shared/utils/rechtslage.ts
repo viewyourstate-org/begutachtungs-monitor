@@ -165,12 +165,23 @@ export interface LawFact {
 
 /**
  * The short answers' words (maintainer, 04.12.2026): one word or a number
- * per cell, every condition in the opened row. Each is explained once
- * above the table (`BEGUTACHTUNG_DE.terms`). „Nicht geregelt" and „nicht
- * erhoben" are drawn in grey (`RECHTSLAGE_MUTED`), so the facts stand out.
+ * per cell, every condition in the opened row. In the table's layout the
+ * recurring ones are drawn as marks (`BEGUTACHTUNG_MARKS`), explained in
+ * the legend at the head of the table (`BEGUTACHTUNG_DE.legend`); stacked
+ * on a phone, and for a screen reader, the word stands. „Nicht geregelt"
+ * and „nicht erhoben" as words are grey (`RECHTSLAGE_MUTED`), so the facts
+ * stand out.
  */
 export const SHORT_NOT_REGULATED = 'nicht geregelt'
 const SHORT_PRACTICE = 'Praxis'
+/** A soft hyphen (`\u00AD`) at a compound's joint: in a narrow column it breaks there, never as „Ausschussbe-schluss“. */
+const SHORT_COMMITTEE = 'auf Ausschuss\u00ADbeschluss'
+/**
+ * „Gesetz gültig" until 04.12.2026: the texts say a missing Begutachtung
+ * leaves the law valid, and the shorter form did not say what follows.
+ */
+const SHORT_VALID = 'Gesetz bleibt gültig'
+const SHORT_CITIZENS = 'Landes\u00ADbürgerinnen und -bürger'
 /** The cells drawn in grey: what the texts leave open or the page did not read. */
 export const RECHTSLAGE_MUTED: readonly string[] = [SHORT_NOT_REGULATED, 'nicht erhoben']
 
@@ -244,7 +255,7 @@ export const RECHTSLAGE_BUND = {
     // „Im Regelfall soll …" (§ 9 Abs. 3 WFA-GV): the condition stands in the opened row.
     frist: '6 Wochen',
     // For Länder and Gemeinden (Konsultationsmechanismus); the rest in the opened row.
-    omission: 'Kostenersatz',
+    omission: 'Kostenersatz\nan Länder und Gemeinden',
   } satisfies Record<BegutachtungColumn, string>,
   /** When the Regierungsvorlage may be tabled: no text says it in general; `RECHTSLAGE_VORLAGE_TEXTS` were read. */
   vorlage: {
@@ -286,6 +297,57 @@ export interface RechtslageTableRow<C extends string> {
   anchors?: readonly string[]
 }
 
+/** A column of a comparison table; `group` names the bar over consecutive columns. */
+export interface RechtslageTableColumn<C extends string> {
+  key: C
+  label: string
+  group?: string
+}
+
+/**
+ * The marks of the comparison tables (maintainer, 04.12.2026, after mocks
+ * of words, marks beside words and marks alone): a scale of how much a text
+ * says, in the logic of `/datenlage`'s fills, as circles so they are not
+ * read as its rectangles. `full` (ink): the text requires it, or grants it
+ * to everyone. `part` (grey, no outline): only on a decision, or only for
+ * some. `practice` (an outline, empty): no text requires it, it is done all
+ * the same. `open` (dotted): the text says nothing, which is not „none":
+ * beside a full „alle" an empty circle would read as „nobody".
+ */
+export type RechtslageMark = 'full' | 'part' | 'practice' | 'open'
+
+/** How a short answer is drawn in the table's layout; `word` keeps it beside the mark, where the mark alone cannot say which part. */
+export interface RechtslageCellMark {
+  mark: RechtslageMark
+  word?: boolean
+}
+
+/**
+ * A line of a table's legend (maintainer, 04.12.2026): a lead that names
+ * what the line's columns ask, then each mark with
+ * one word, as a `/datenlage` sheet's legend has its fill and its frame
+ * under their leads. `text` is the entry's meaning in full, which the
+ * legend's fold („Was die Angaben heißen") holds under the same lead.
+ */
+export interface RechtslageLegendLine {
+  lead: string
+  entries: readonly { mark: RechtslageMark; label: string; text: string }[]
+}
+
+/** What every comparison table of the page says in its legend. */
+export const RECHTSLAGE_TABLE_DE = {
+  // The fold's name on `/datenlage` too (`DATENLAGE_MATRIX_DE.meanings`): one name for one thing.
+  meanings: 'Was die Angaben heißen',
+  /** The lead of the line whose mark may stand in any column. */
+  everyColumn: 'Jede Spalte',
+} as const
+
+/** The line every table shares: „nicht geregelt", dotted, in any column. */
+export const rechtslageOpenLine = (text: string): RechtslageLegendLine => ({
+  lead: RECHTSLAGE_TABLE_DE.everyColumn,
+  entries: [{ mark: 'open', label: SHORT_NOT_REGULATED, text }],
+})
+
 /**
  * The columns of „Begutachtung" (04.12.2026, maintainer's decision): the
  * Bund and the nine Länder as rows replaced the grouping by duty and the
@@ -293,33 +355,77 @@ export interface RechtslageTableRow<C extends string> {
  * wording (`rows`, `RECHTSLAGE_BUND.facts`), which the opened row shows in
  * full with its sources; „Vorlage an den Landtag" and „Stellungnahmen" are
  * there only, as the facts of interest to the fewest readers.
+ *
+ * TWO GROUPS (maintainer, 04.12.2026): the first three columns answer
+ * whether a kind of draft goes into a Begutachtung, the last three how it
+ * runs; without the bars a reader met „Praxis" under „Gesetzesentwürfe"
+ * and had to read the note above the table to know what was asked.
  */
 export type BegutachtungColumn = 'laws' | 'ordinances' | 'motions' | 'who' | 'frist' | 'omission'
 
-export const BEGUTACHTUNG_COLUMNS: readonly { key: BegutachtungColumn; label: string }[] = [
-  { key: 'laws', label: 'Gesetzesentwürfe' },
-  { key: 'ordinances', label: 'Verordnungsentwürfe' },
+const BEGUTACHTUNG_GROUP = { what: 'Was begutachtet wird', how: 'Ablauf und Folgen' } as const
+
+export const BEGUTACHTUNG_COLUMNS: readonly RechtslageTableColumn<BegutachtungColumn>[] = [
+  { key: 'laws', label: 'Gesetzes\u00ADentwürfe', group: BEGUTACHTUNG_GROUP.what },
+  { key: 'ordinances', label: 'Verordnungs\u00ADentwürfe', group: BEGUTACHTUNG_GROUP.what },
   // „Anträge im Landtag" until 04.12.2026: the Bund's row had nothing to say under it (a Landtag is the Land's parliament).
-  { key: 'motions', label: 'Anträge im Parlament' },
-  { key: 'who', label: 'Wer Stellung nehmen kann' },
-  { key: 'frist', label: 'Frist' },
-  { key: 'omission', label: 'Wenn sie unterbleibt' },
+  { key: 'motions', label: 'Anträge im Parlament', group: BEGUTACHTUNG_GROUP.what },
+  { key: 'who', label: 'Wer Stellung nehmen kann', group: BEGUTACHTUNG_GROUP.how },
+  { key: 'frist', label: 'Frist', group: BEGUTACHTUNG_GROUP.how },
+  { key: 'omission', label: 'Wenn sie unterbleibt', group: BEGUTACHTUNG_GROUP.how },
 ]
 
 export const BEGUTACHTUNG_DE = {
   heading: 'Begutachtung',
-  // What the table answers stands in the page's lede; the section says only how to read it.
-  intro: 'Eine Zeile öffnet sich zum Wortlaut und zu den Quellen.',
-  terms: [
-    { term: 'Praxis', text: 'Eine allgemeine Pflicht steht in keinem gelesenen Text; Entwürfe werden dennoch zur Begutachtung ausgesandt.' },
-    { term: 'Nicht geregelt', text: 'Die Verfassung sagt nichts dazu; ein anderes Gesetz ist damit nicht ausgeschlossen.' },
-  ],
+  /**
+   * One line per question the marks answer, and „nicht geregelt" for every
+   * column (maintainer, 04.12.2026: one mark with two words, „vorgeschrieben
+   * · alle", read as two answers in one label). „Praxis" and „Nicht
+   * geregelt" stood as a paragraph above the table until the same day, and
+   * „vorgeschrieben" and „auf Beschluss" were explained nowhere.
+   */
+  legend: [
+    {
+      lead: BEGUTACHTUNG_GROUP.what,
+      entries: [
+        { mark: 'full', label: 'vorgeschrieben', text: 'Ein gelesener Text verlangt eine Begutachtung; Ausnahmen stehen in der geöffneten Zeile.' },
+        { mark: 'part', label: 'auf Beschluss', text: 'Eine Begutachtung gibt es, wenn die Landesregierung oder, bei Anträgen, der Ausschuss des Landtags es beschließt.' },
+        { mark: 'practice', label: SHORT_PRACTICE, text: 'Eine allgemeine Pflicht steht in keinem gelesenen Text; Entwürfe werden dennoch zur Begutachtung ausgesandt.' },
+      ],
+    },
+    {
+      lead: 'Wer Stellung nehmen kann',
+      entries: [
+        { mark: 'full', label: 'alle', text: 'Jede Person kann Stellung nehmen.' },
+        { mark: 'part', label: 'nur ein Teil', text: 'Nur die Personen oder Stellen, die neben dem Zeichen stehen; welche Stellen, steht in der geöffneten Zeile.' },
+      ],
+    },
+    rechtslageOpenLine('Die Verfassung sagt nichts dazu; ein anderes Gesetz ist damit nicht ausgeschlossen.'),
+  ] satisfies RechtslageLegendLine[],
   /** The link from a row's detail to the same Land in „Volksrechte". */
   otherTable: 'Volksrechte',
   caption: 'Begutachtung je Bund und Land: Gesetzes- und Verordnungsentwürfe, Anträge im Parlament, wer Stellung nehmen kann, Frist, und was folgt, wenn sie unterbleibt',
   rowHeader: 'Bund oder Land',
   allLaender: 'Dazu gilt für alle neun Länder:',
 } as const
+
+/**
+ * The short answers drawn as marks in „Begutachtung" (04.12.2026): the
+ * first three columns' scale, „Wer Stellung nehmen kann", and „nicht
+ * geregelt" wherever it stands. Every other answer stays a word. The two
+ * partial answers of „Wer" keep their word beside the mark: grey says
+ * „only some", the word says who.
+ */
+export const BEGUTACHTUNG_MARKS: Readonly<Record<string, RechtslageCellMark>> = {
+  vorgeschrieben: { mark: 'full' },
+  'auf Beschluss': { mark: 'part' },
+  [SHORT_COMMITTEE]: { mark: 'part' },
+  [SHORT_PRACTICE]: { mark: 'practice' },
+  alle: { mark: 'full' },
+  [SHORT_CITIZENS]: { mark: 'part', word: true },
+  'bestimmte Stellen': { mark: 'part', word: true },
+  [SHORT_NOT_REGULATED]: { mark: 'open' },
+}
 
 export const LAND_DUTY_DE: Record<LandDuty, string> = {
   required: 'Vorgeschrieben',
@@ -392,7 +498,7 @@ export interface LandRechtslage {
 const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   bgld: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: 'auf Ausschussbeschluss', who: 'Landesbürgerinnen und -bürger', frist: '6 Wochen', omission: SHORT_NOT_REGULATED },
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_COMMITTEE, who: SHORT_CITIZENS, frist: '6 Wochen', omission: SHORT_NOT_REGULATED },
     note: 'Die Landesverfassung sagt, solche Entwürfe „sollen“ bekanntgegeben werden; das Landesgesetz, das sie ausführt, sagt, die Landesregierung „hat“ die Begutachtung einzuräumen.',
     rows: {
       laws: 'Gesetzesvorlagen von grundsätzlicher Bedeutung, außer die Landesregierung beschließt es wegen besonderer Dringlichkeit anders',
@@ -410,7 +516,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   ktn: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: 'auf Ausschussbeschluss', who: 'alle', frist: '4 Wochen', omission: 'Gesetz gültig' },
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: SHORT_COMMITTEE, who: 'alle', frist: '4 Wochen', omission: SHORT_VALID },
     rows: {
       laws: 'jede Vorlage der Landesregierung, die einen Gesetzesvorschlag zum Gegenstand hat',
       ordinances: 'Verordnungen der Landesregierung, außer ihrer Geschäftsordnung und vorläufigen gesetzesändernden Verordnungen',
@@ -427,7 +533,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   noe: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: 'Gesetz gültig' },
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: SHORT_VALID },
     rows: {
       laws: 'jede Vorlage der Landesregierung, die einen Gesetzesvorschlag zum Gegenstand hat',
       ordinances: 'Verordnungen der Landesregierung „von allgemeiner Bedeutung“',
@@ -444,7 +550,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   ooe: {
     duty: 'byDecision',
-    short: { laws: 'auf Beschluss', ordinances: 'auf Beschluss', motions: 'auf Ausschussbeschluss', who: 'Landesbürgerinnen und -bürger', frist: '6 Wochen', omission: 'Gesetz gültig' },
+    short: { laws: 'auf Beschluss', ordinances: 'auf Beschluss', motions: SHORT_COMMITTEE, who: SHORT_CITIZENS, frist: '6 Wochen', omission: SHORT_VALID },
     rows: {
       laws: 'Gesetzesvorlagen von grundsätzlicher Bedeutung, wenn die Landesregierung es beschließt',
       ordinances: 'Verordnungen von grundsätzlicher Bedeutung, wenn die Landesregierung es beschließt',
@@ -472,7 +578,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   stmk: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: 'auf Ausschussbeschluss', who: 'alle', frist: '4 Wochen', omission: 'Gesetz gültig' },
+    short: { laws: 'vorgeschrieben', ordinances: 'vorgeschrieben', motions: SHORT_COMMITTEE, who: 'alle', frist: '4 Wochen', omission: SHORT_VALID },
     rows: {
       laws: 'jeder Gesetzesentwurf der Landesregierung',
       ordinances: 'jeder Verordnungsentwurf der Landesregierung',
@@ -486,7 +592,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   t: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'bestimmte Stellen', frist: SHORT_NOT_REGULATED, omission: 'Gesetz gültig' },
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'bestimmte Stellen', frist: SHORT_NOT_REGULATED, omission: SHORT_VALID },
     rows: {
       laws: 'jeder Gesetzentwurf der Landesregierung, außer die besondere Dringlichkeit lässt es nicht zu',
       ordinances: NOT_IN_CONSTITUTION,
@@ -499,7 +605,7 @@ const LAND: Record<LandCode, Omit<LandRechtslage, 'land' | 'id' | 'name'>> = {
   },
   vbg: {
     duty: 'required',
-    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: 'teils geregelt' },
+    short: { laws: 'vorgeschrieben', ordinances: SHORT_NOT_REGULATED, motions: SHORT_NOT_REGULATED, who: 'alle', frist: SHORT_NOT_REGULATED, omission: `${SHORT_VALID}\nnur bei Kammern und Gemeinde\u00ADverband` },
     rows: {
       laws: 'jeder Gesetzentwurf der Landesregierung',
       ordinances: NOT_IN_CONSTITUTION,
@@ -551,24 +657,3 @@ export function laenderByDuty(): { duty: LandDuty; laender: LandRechtslage[] }[]
     .map((duty) => ({ duty, laender: RECHTSLAGE_LAENDER.filter((l) => l.duty === duty) }))
     .filter((g) => g.laender.length > 0)
 }
-
-/**
- * One sentence of „Was diese Seite nicht sagt". Where it points to another
- * page, the page's name is a link, as every „steht unter …" of the site is
- * (30.11.2026): `text` runs up to the link and `after` closes the sentence.
- */
-export interface NotCovered {
-  text: string
-  link?: { label: string; to: string }
-  after?: string
-}
-
-/** What the page does not say, one sentence each. */
-export const RECHTSLAGE_NOT_COVERED: readonly NotCovered[] = [
-  { text: 'Ob das Recht der EU eine Konsultation vorschreibt, ist hier nicht erhoben; was der Monitor von der Gesetzgebung der EU liest, steht unter ', link: { label: 'EU-Recht', to: '/eu-recht' }, after: '.' },
-  { text: 'Dass eine allgemeine Pflicht im Bundesrecht nicht steht, stützt sich auf das Bundes-Verfassungsgesetz, in dem das Wort „Begutachtung“ nicht vorkommt, auf eine Volltextsuche im Bundesrecht und auf das Fachdossier des Parlaments. Weitere Gesetze, die eine Begutachtung durch bestimmte Stellen verlangen, sind damit nicht ausgeschlossen.' },
-  { text: 'Bei den Ländern ist die Landesverfassung gelesen und, wo sie darauf verweist, das Landesgesetz, das sie ausführt. Das übrige Landesrecht ist nur nach „Begutachtungsverfahren“ durchsucht. Mehrere Länder haben eigene Regeln für Entwürfe, die den Zugang zu einem Beruf beschränken; sie stehen hier nur bei Salzburg und Wien, deren Verfassung die Begutachtung nicht regelt. Richtlinien der Landesregierungen sind nicht gelesen.' },
-  { text: 'Für Verordnungen der Bezirkshauptmannschaften und Gemeinden ist nichts erhoben.' },
-  // 04.12.2026, with the section „Volksrechte der Länder" (`volksrechte.ts`): what its reading left out.
-  { text: 'Bei den Volksrechten sind die Landesverfassungen und die Gesetze gelesen, die sie ausführen. Die Volksrechte in den Gemeinden (außer der Wiener Volksbefragung) und der Bürgerrat Vorarlbergs sind nicht erhoben.' },
-]

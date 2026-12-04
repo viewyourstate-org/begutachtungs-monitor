@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LAND_CODES } from '../shared/utils/laender'
 import {
@@ -6,11 +7,11 @@ import {
   RECHTSLAGE_BUND,
   RECHTSLAGE_LAENDER,
   RECHTSLAGE_LAENDER_ALL,
-  RECHTSLAGE_NOT_COVERED,
   RECHTSLAGE_VORLAGE_TEXTS,
   VORLAGE_RULES_DE,
   BEGUTACHTUNG_COLUMNS,
   BEGUTACHTUNG_DE,
+  BEGUTACHTUNG_MARKS,
   RECHTSLAGE_MUTED,
   begutachtungRows,
   laenderByDuty,
@@ -20,7 +21,7 @@ import { CHECK_DE } from '../shared/utils/bedingungen'
 describe('Rechtslage', () => {
   it('holds every Land once, in the alphabet\'s order of the site, with an anchor of its own', () => {
     expect(RECHTSLAGE_LAENDER.map((l) => l.land)).toEqual([...LAND_CODES])
-    const ids = [...RECHTSLAGE_LAENDER.map((l) => l.id), ...Object.values(RECHTSLAGE_ANCHOR), 'grenzen']
+    const ids = [...RECHTSLAGE_LAENDER.map((l) => l.id), ...Object.values(RECHTSLAGE_ANCHOR)]
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -84,12 +85,10 @@ describe('Rechtslage', () => {
     }
   })
 
-  it('links the page a sentence of „Was diese Seite nicht sagt" points to', () => {
-    for (const line of RECHTSLAGE_NOT_COVERED) {
-      if (/steht unter\s*$/.test(line.text)) expect(line.link, line.text).toBeDefined()
-      if (line.link) expect(line.link.to).toMatch(/^\//)
-    }
-    expect(RECHTSLAGE_NOT_COVERED[0]!.link).toEqual({ label: 'EU-Recht', to: '/eu-recht' })
+  /* 04.12.2026: „Was diese Seite nicht sagt" left the foot of the page; each sentence stands in its table's „Methode". */
+  it('the table\'s „Methode" keeps the proof behind „Praxis" and says what was not read', () => {
+    const method = readFileSync('app/components/method/MethodRechtslageBegutachtung.vue', 'utf8')
+    for (const text of ['Volltextsuche im Bundesrecht', 'Richtlinien der', 'Bezirkshauptmannschaften', 'to="/eu-recht"']) expect(method).toContain(text)
   })
 
   it('every fact names a source', () => {
@@ -104,14 +103,25 @@ describe('Rechtslage', () => {
     for (const r of rows) for (const c of BEGUTACHTUNG_COLUMNS) expect(r.cells[c.key]?.trim().length, `${r.id}/${c.key}`).toBeGreaterThan(0)
   })
 
-  it('a short answer is one word or a number, the first column follows the Land\'s state, and every word is explained above the table', () => {
+  it('a short answer is one word or a number, the first column follows the Land\'s state, and every answer of the scale is a mark the legend names', () => {
     const state = { required: 'vorgeschrieben', byDecision: 'auf Beschluss', notInConstitution: 'Praxis' } as const
     for (const l of RECHTSLAGE_LAENDER) {
       expect(l.short.laws, l.land).toBe(state[l.duty])
-      for (const v of Object.values(l.short)) expect(v.split(' ').length, `${l.land}: ${v}`).toBeLessThanOrEqual(4)
+      for (const v of Object.values(l.short)) expect(v.split('\n')[0]!.split(' ').length, `${l.land}: ${v}`).toBeLessThanOrEqual(4)
     }
     expect(RECHTSLAGE_BUND.short.laws).toBe('Praxis')
-    expect(BEGUTACHTUNG_DE.terms.map((t) => t.term)).toEqual(['Praxis', 'Nicht geregelt'])
+    // 04.12.2026: the scale's answers are marks, and every mark a cell draws stands in the legend.
+    const inLegend = new Set(BEGUTACHTUNG_DE.legend.flatMap((l) => l.entries.map((e) => e.mark)))
+    for (const r of begutachtungRows()) {
+      for (const key of ['laws', 'ordinances', 'motions', 'who'] as const) {
+        if (r.id === RECHTSLAGE_ANCHOR.bund && key === 'motions') continue
+        expect(BEGUTACHTUNG_MARKS[r.cells[key]], `${r.id}/${key}: ${r.cells[key]}`).toBeDefined()
+      }
+      for (const v of Object.values(r.cells)) {
+        const m = BEGUTACHTUNG_MARKS[v.split('\n')[0]!]
+        if (m) expect(inLegend.has(m.mark), `${r.id}: ${v}`).toBe(true)
+      }
+    }
     expect(RECHTSLAGE_MUTED).toEqual(['nicht geregelt', 'nicht erhoben'])
   })
 })

@@ -126,12 +126,38 @@ the reasoning in full stands in that component's header comment.
   day, after half-sentences made the first version hard to read): every
   condition moves into the opened row, an „oder" stands as a smaller grey
   second line, and „nicht geregelt" is grey as a whole, so the facts
-  stand out and the gaps recede. Each short word is explained once above
-  its table („Praxis", „Nicht geregelt"). No icons: words carry it, and
-  the marks of `/datenlage` already mean something else. One thing, one
+  stand out and the gaps recede. Where the answers form a scale they are
+  drawn as marks (maintainer, the same day, chosen from mocks of words,
+  marks beside words and marks alone; `RechtslageMark`): a full circle in
+  ink for what a text requires or grants to everyone, grey without an
+  outline for „only on a decision" or „only some", an empty outline for
+  „Praxis", a dotted ring for „nicht geregelt" in any column. Dotted, not
+  empty: beside a full „alle" an empty circle reads as „nobody", while the
+  text only says nothing. Circles, so they are not read as `/datenlage`'s
+  rectangles; their logic is its fills'. The grey keeps 3:1 on white
+  (3.61:1) without an outline. A cell keeps its word for a screen reader,
+  and beside the mark where the mark cannot say which part
+  („Landesbürgerinnen und -bürger"); stacked on a phone the word stands
+  with the mark before it. Numbers, „online", „Amtsblatt" and the like are
+  no scale and stay words. The legend stands at the head of the table's
+  sheet, as a `/datenlage` sheet's does: one line per question under a
+  lead („Was begutachtet wird", „Wer Stellung nehmen kann", „Jede
+  Spalte"), each mark with one word (a mark with two words, „vorgeschrieben
+  · alle", read as two answers in one label), the full meanings in the
+  fold „Was die Angaben heißen". A paragraph above the table explained two
+  words until that day. Columns that answer one question share a bar („Was
+  begutachtet wird", „Ablauf und Folgen").
+  What a table rests on and leaves out stands in its „Methode", not in a
+  section at the foot of the page („Was diese Seite nicht sagt" until the
+  same day, far from the „nicht geregelt" it qualified). One thing, one
   word: the Länder's gazettes are „Amtsblatt" whatever their name. Fixed layout: the names'
   column as wide as `/datenlage`'s (`TABLE_NAME_COL`) with a line on its
-  right, the answers in equal columns, cells and heads hyphenate.
+  right, the answers as wide as their longest word, measured in Chrome
+  and set in percent of the table so the sum never exceeds the sheet
+  (equal columns until the same day broke „vorgeschrieben" while
+  „6 Wochen" had twice its room). A compound that must still break
+  carries a soft hyphen at its joint, and at the full sheet (56rem) only
+  those break a word; narrower, `hyphens: auto` is the fallback.
   Below a sheet of 44rem it stacks, as the matrices of `/datenlage` do. The
   page is `max-w-4xl` for it, as `/datenlage`, `/wege` and `/zahlen` are.
   A hash that names a row, or an anchor inside its detail, opens it.

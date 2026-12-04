@@ -32,6 +32,7 @@
 import {
   BEGUTACHTUNG_COLUMNS,
   BEGUTACHTUNG_DE,
+  BEGUTACHTUNG_MARKS,
   LAND_DUTY_DE,
   LAND_ROW_DE,
   RECHTSLAGE_ANCHOR,
@@ -39,14 +40,14 @@ import {
   RECHTSLAGE_LAENDER,
   RECHTSLAGE_LAENDER_ALL,
   RECHTSLAGE_MUTED,
-  RECHTSLAGE_NOT_COVERED,
   RECHTSLAGE_READ_ON,
   RECHTSLAGE_VORLAGE_TEXTS,
   begutachtungRows,
+  type BegutachtungColumn,
   type LandRow,
 } from '#shared/utils/rechtslage'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
-import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_READ_ON, VOLKSRECHTE_ROWS_DATA, volksrechteRowId, volksrechteRows } from '#shared/utils/volksrechte'
+import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_MARKS, VOLKSRECHTE_READ_ON, VOLKSRECHTE_ROWS_DATA, volksrechteRowId, volksrechteRows, type VolksrechteColumn } from '#shared/utils/volksrechte'
 import { formatDateDe } from '#shared/utils/format'
 
 usePageSeo({
@@ -68,6 +69,34 @@ const BEGUTACHTUNG_OF = new Map([...VOLKSRECHTE_OF].map(([b, v]) => [v, b]))
 
 /** The rows a Land's opened row shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
 const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((k): k is LandRow => k !== 'basis')
+
+/*
+ * Column widths (measured 04.12.2026 in Chrome at the page's 894 px sheet):
+ * each column as wide as its longest word plus padding, so „vorgeschrieben",
+ * „6 Wochen", „nicht geregelt" and „Landesgesetzblatt" stand whole, and the
+ * column left out takes the rest. „Begutachtung"'s first three columns hold
+ * marks since 04.12.2026 (`BEGUTACHTUNG_MARKS`) and need little; the room
+ * went to „Wer Stellung nehmen kann", where a mark stands beside
+ * „Landesbürgerinnen und -bürger". In percent of the table, not rem, so the sum
+ * never exceeds the sheet between 44rem and 56rem, where a fixed width
+ * would push the table past the frame that clips it. Compounds that must
+ * still break carry a soft hyphen at their joint (`SHORT_COMMITTEE`,
+ * `VOLKSRECHTE_COLUMNS`).
+ */
+const BEGUTACHTUNG_WIDTHS: Partial<Record<BegutachtungColumn, string>> = {
+  laws: 'w-[12%]',
+  ordinances: 'w-[12%]',
+  motions: 'w-[14.2%]',
+  who: 'w-[19.2%]',
+  frist: 'w-[10.5%]',
+}
+const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
+  wer: 'w-[11.2%]',
+  unterschreiben: 'w-[13%]',
+  folge: 'w-[14.3%]',
+  ergebnis: 'w-[16.3%]',
+  volksabstimmung: 'w-[13%]',
+}
 </script>
 
 <template>
@@ -85,16 +114,15 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
     </p>
 
     <ProseSection :id="RECHTSLAGE_ANCHOR.begutachtung" :former-id="RECHTSLAGE_ANCHOR.laender" :heading="BEGUTACHTUNG_DE.heading" first>
-      <p>{{ BEGUTACHTUNG_DE.intro }}</p>
-      <p class="mt-1 text-sm text-ink-secondary">
-        <template v-for="(t, i) in BEGUTACHTUNG_DE.terms" :key="t.term">{{ i ? ' ' : '' }}<span class="font-medium text-ink">{{ t.term }}:</span> {{ t.text }}</template>
-      </p>
       <RechtslageTable
         class="mt-4"
         :caption="BEGUTACHTUNG_DE.caption"
         :row-header="BEGUTACHTUNG_DE.rowHeader"
         :columns="BEGUTACHTUNG_COLUMNS"
         :rows="BEGUTACHTUNG_ROWS"
+        :legend="BEGUTACHTUNG_DE.legend"
+        :marks="BEGUTACHTUNG_MARKS"
+        :widths="BEGUTACHTUNG_WIDTHS"
         :muted="RECHTSLAGE_MUTED"
       >
         <template #detail="{ row }">
@@ -145,7 +173,11 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
 
       <p class="mt-6">{{ BEGUTACHTUNG_DE.allLaender }}</p>
       <LawFactList class="mt-2" :facts="RECHTSLAGE_LAENDER_ALL" />
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn" />
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="readOn">
+        <template #method>
+          <MethodRechtslageBegutachtung />
+        </template>
+      </SectionCredits>
     </ProseSection>
 
     <!-- 04.12.2026 (`shared/utils/volksrechte.ts`): one table, its columns in two groups; a row opens to its texts. -->
@@ -153,15 +185,15 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
       <p>
         <template v-for="(part, i) in VOLKSRECHTE_DE.intro" :key="i"><NuxtLink v-if="'to' in part" :to="part.to" class="link-inline">{{ part.text }}</NuxtLink><template v-else>{{ part.text }}</template></template>
       </p>
-      <p class="mt-1 text-sm text-ink-secondary">
-        <template v-for="(t, i) in VOLKSRECHTE_DE.terms" :key="t.term">{{ i ? ' ' : '' }}<span class="font-medium text-ink">{{ t.term }}:</span> {{ t.text }}</template>
-      </p>
       <RechtslageTable
         class="mt-4"
         :caption="VOLKSRECHTE_DE.caption"
         :row-header="VOLKSRECHTE_DE.rowHeader"
         :columns="VOLKSRECHTE_COLUMNS"
         :rows="VOLKSRECHTE_ROWS"
+        :legend="VOLKSRECHTE_DE.legend"
+        :marks="VOLKSRECHTE_MARKS"
+        :widths="VOLKSRECHTE_WIDTHS"
         :muted="RECHTSLAGE_MUTED"
       >
         <!-- Every answer in full under its column's longer name, the texts, and the same Bund or Land in „Begutachtung"; the Bund's row leads to its Anliegen too. -->
@@ -187,15 +219,11 @@ const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((
           </p>
         </template>
       </RechtslageTable>
-      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn" />
-    </ProseSection>
-
-    <ProseSection id="grenzen" heading="Was diese Seite nicht sagt">
-      <ul class="mt-2 list-disc space-y-2 pl-5">
-        <li v-for="line in RECHTSLAGE_NOT_COVERED" :key="line.text">
-          {{ line.text }}<NuxtLink v-if="line.link" :to="line.link.to" class="link-inline">{{ line.link.label }}</NuxtLink>{{ line.after }}
-        </li>
-      </ul>
+      <SectionCredits :sources="[]" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn">
+        <template #method>
+          <MethodRechtslageVolksrechte />
+        </template>
+      </SectionCredits>
     </ProseSection>
   </div>
 </template>
