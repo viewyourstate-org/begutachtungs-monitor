@@ -267,6 +267,14 @@ const kurzinfoBlocks = computed(() => {
   const e = explanations.value
   return e?.available && e.passages.length ? withoutMainPoints(description.value) : description.value
 })
+/* Whose text „Worum geht es?" is (05.12.2026): Parliament's Kurzinformation,
+ * its editorial work on the ministry's material and part of the
+ * Begutachtung's data, so it is named and nothing is claimed about it
+ * (`provenance.ts`, rule three). Until then the sub-section carried no line,
+ * its heading names nobody, and `/quellen` says that under every text of a
+ * draft's page stands where it comes from. The link is Parliament's page of
+ * the draft, where the Kurzinformation stands whole. */
+const KURZINFO_SOURCES: SourceEntry[] = [{ what: 'Kurzinformation', publisher: 'parlament', terms: 'keine-lizenz' }]
 
 const divergence = computed(() =>
   fristDivergence(data.value?.risDraft ?? null, Boolean(data.value?.active)),
@@ -581,6 +589,9 @@ const ministryLinks = computed(() => {
                  this h3 (`DraftDescription`). -->
               <PageSubsection v-if="kurzinfoBlocks.length" id="worum-geht-es" heading="Worum geht es?">
                 <DraftDescription :blocks="kurzinfoBlocks" />
+                <SectionCredits :sources="KURZINFO_SOURCES" :marked="false">
+                  <ExternalLink :href="data.parliamentUrl" class="link-muted">Kurzinformation</ExternalLink>
+                </SectionCredits>
               </PageSubsection>
 
               <!-- Then what the draft changes, then why, and the documents last,
