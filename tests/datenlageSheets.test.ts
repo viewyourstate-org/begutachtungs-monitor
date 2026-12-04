@@ -222,7 +222,7 @@ describe('the legend and the fold of each sheet', () => {
   it('says in the bar „Länder" what its rows are, and in its note what the table leaves out and why; no other bar gets either (04.12.2026)', () => {
     const lands = DATENLAGE_ANLIEGEN_SHEET.groups.filter((g) => g.label === 'Länder')
     expect(lands.map((g) => [g.of, g.note])).toEqual([
-      ['Petition an den Landtag', 'Nicht im Monitor: Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt, in der Landeszeitung oder an der Amtstafel.'],
+      ['Petition an den Landtag', 'Nicht im Monitor: Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt des Landes oder an der Amtstafel.'],
     ])
     // A gap sentence, since 04.12.2026 (volksrechte-laender.md): its lead word says whose gap it is.
     expect(splitGap(lands[0]!.note)?.kind).toBe('outOfScope')

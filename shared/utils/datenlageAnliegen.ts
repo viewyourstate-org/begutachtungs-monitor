@@ -92,13 +92,14 @@ export const DATENLAGE_ANLIEGEN_DE = {
  * Amtsblatt für das Land Vorarlberg, the Amtliche Linzer Zeitung or on an
  * Amtstafel (Niederösterreich, Steiermark) — sources the monitor does not
  * read; only Tirol's result stands in the Landesgesetzblatt (VRL, „Wo
- * veröffentlicht wird"). „Die meisten", not a count: Salzburg's and
- * Wien's place is not read.
+ * veröffentlicht wird"). „Die meisten", not a count. „Im Amtsblatt des
+ * Landes" since the same day: the four gazettes are each Land's Amtsblatt
+ * by its own law (`volksrechte.ts`), so the sentence names one thing once.
  */
 export const DATENLAGE_ANLIEGEN_LAND_BARS = {
   landtag: {
     of: 'Petition an den Landtag',
-    note: gapDe('outOfScope', 'Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt, in der Landeszeitung oder an der Amtstafel.'),
+    note: gapDe('outOfScope', 'Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt des Landes oder an der Amtstafel.'),
   },
 } as const
 
