@@ -11,6 +11,7 @@
     "typecheck:server": "tsc --noEmit -p .nuxt/tsconfig.server.json",
     "typecheck:tools": "tsc --noEmit -p tsconfig.tools.json && vue-tsc --noEmit -p scripts/feedback/app/ui/tsconfig.json",
     "test": "vitest run",
+    "check:rules": "vitest run tests/houseRules.test.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "harness:kons": "vite-node -c vitest.config.ts scripts/harness/kons.ts --",

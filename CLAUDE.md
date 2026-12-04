@@ -48,7 +48,7 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   quotes and no paraphrase that identifies the sender of private
   correspondence or a conversation.
 - No personal data, credentials, e-mail addresses or server details in the
-  repository. Before every commit, read the staged diff for exactly this.
+  repository.
 - When unsure whether something is private, treat it as private and ask the
   maintainer (Manu).
 
@@ -134,6 +134,7 @@ Rules in full: `docs/decisions/framing.md`.
 - **New work starts on a new local branch, never on `main`.** Before the
   first edit, open a branch from `main` named after the work and say so;
   work that continues an existing branch stays on it.
+  A branch's work ends with the skill `branch-review` before it ships.
   Commit, merge, push and deploy each need their own go-ahead from the
   maintainer (skill `ship`). Others edit
   this checkout at the same time: commit only your own hunks, and never
@@ -178,6 +179,7 @@ caching proxy in front of the official APIs.
 ```sh
 pnpm dev                 # http://localhost:3000
 pnpm test                # vitest
+pnpm check:rules         # the house rules a pattern can catch; part of pnpm test
 pnpm lint
 pnpm typecheck && pnpm typecheck:server && pnpm typecheck:tools
 pnpm build               # run before a deploy, always after moving files
@@ -185,10 +187,6 @@ pnpm build               # run before a deploy, always after moving files
 
 Gotchas that cost time before:
 
-- In `app/`, import from `shared/` only as `#shared/…`. A relative path
-  passes dev, tests and typecheck and breaks `pnpm build`.
-- A helper used only in a `<template>` is not auto-imported at runtime,
-  although the typecheck passes. Import it explicitly.
 - Do not start a second dev server. If the browser and `curl` disagree, the
   running one is stale and needs a restart.
 - A shared `useFetch`/`useAsyncData` key keeps the options of its first
