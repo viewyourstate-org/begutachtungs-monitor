@@ -22,7 +22,7 @@ import {
   datenlageByMark,
   datenlageCell,
   datenlageCellLabel,
-  datenlageCellMark,
+  datenlageCellDerived, datenlageCellMark,
   datenlageCellMonitor,
   datenlageCellRest,
   datenlageEuNote,
@@ -268,7 +268,26 @@ describe('the matrix of the overview (03.12.2026)', () => {
       const mark = datenlageCellMark(source.cells[step])
       n[mark] = (n[mark] ?? 0) + 1
     }
-    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 7, publishedPart: 6, unknown: 5, partialNone: 1 })
+    expect(n).toEqual({ published: 35, partial: 21, none: 15, publishedNone: 10, derived: 6, publishedPart: 6, unknown: 3, partialNone: 4 })
+  })
+
+  it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
+    const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
+    // The archive prints „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed
+    // Gesetzesentwurf (29 of 30 read); the reader drops the line. Three cells follow.
+    expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen den Beschluss des Landtags und das Gesetzblatt, die Vorlage nicht' })
+    expect(of('bgld').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf' })
+    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'none', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel' })
+    // The mark and the label say what the monitor reads; that it works the answer out itself
+    // stands in the words, and only ever beside „liest es nicht".
+    expect(datenlageCellMark(of('bgld').kundmachung)).toBe('partialNone')
+    for (const source of DATENLAGE_SOURCES) for (const [step, c] of Object.entries(source.cells)) {
+      if (c.source !== 'none' && datenlageCellDerived(c)) expect((c as { monitor?: string }).monitor, `${source.key} · ${step}`).toBe('none')
+    }
+    // „Nicht erhoben" stays where no page could be opened or an absence is not proven, with what is known.
+    expect(of('stmk').way).toEqual({ source: 'unknown', text: 'die Seite der Begutachtung nennt keine Vorlage; ob die Vorlage im Landtag die Begutachtung nennt, ist offen' })
+    expect(of('stmk').texts).toEqual({ source: 'unknown', text: 'Vorlage und Beschluss führt der Landtag als eigene Einträge; ob sie den Gesetzestext tragen, ist offen' })
+    expect(of('vbg').verordnungen).toEqual({ source: 'unknown', text: 'die zentralen Seiten des Landes führen nur Gesetzesentwürfe; ob Fachrubriken seines Veröffentlichungsportals Verordnungsentwürfe auflegen, ist offen' })
   })
 
   it('takes its levels from the one list the site keeps, as /wege does', () => {

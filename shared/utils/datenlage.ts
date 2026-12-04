@@ -121,7 +121,7 @@ export type DatenlageMonitorState = 'all' | 'part' | 'none'
  * without a period (`tests/datenlage.test.ts`).
  */
 export type DatenlageCell =
-  | { source: 'published' | 'partial'; monitor: DatenlageMonitorState; text?: string }
+  | { source: 'published' | 'partial'; monitor: DatenlageMonitorState; derived?: true; text?: string }
   | { source: 'none'; derived?: true; text?: string }
   | { source: 'closed'; text?: string }
   | { source: 'unknown'; text?: string }
@@ -170,6 +170,20 @@ export function datenlageCellMark(cell: DatenlageCell): DatenlageMark {
     case 'none': return cell.derived ? 'derived' : 'none'
     default: return cell.source
   }
+}
+
+/**
+ * Whether the monitor works a cell's answer out itself. Where the source
+ * publishes nothing, that is the mark „vom Monitor selbst zugeordnet" (the
+ * hatch). Beside a source that does publish it (04.12.2026: Burgenland's
+ * Kundmachung, which its archive names and the reader drops) the mark and
+ * the label say what the monitor reads, „liest es nicht", and the cell's
+ * words say that it searches; only with `monitor: 'none'`
+ * (`tests/datenlage.test.ts`). Whoever asks what the monitor HAS of a step
+ * asks this, not the mark (`landsIncompleteFor`).
+ */
+export function datenlageCellDerived(cell: DatenlageCell): boolean {
+  return 'derived' in cell && cell.derived === true
 }
 
 /** What the monitor reads of a cell, where the source publishes something; null elsewhere. */
@@ -431,7 +445,8 @@ export interface DatenlageSource {
 /* ------------------------------------------------------------------ */
 
 /** A cell as its mark and its text, one line each (`datenlageCell`). */
-type StateAndText = readonly [DatenlageMark, string?]
+/** A cell as a mark and a text; `'derived'` third where the monitor works out what it does not read of a source that publishes it. */
+type StateAndText = readonly [DatenlageMark, string?, 'derived'?]
 
 /* Texts several cells share, worded once. */
 const R = {
@@ -446,8 +461,6 @@ const R = {
   // Niederösterreich keeps that text: on 04.12.2026 none of its running drafts carried a
   // Textgegenüberstellung to look at.
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
-  wayOpen: 'der Monitor zeigt ihn nicht; ob das Land ihn nennt, ist offen',
-  textsOpen: 'ohne den Weg keine späteren Fassungen',
   proseOnly: 'meist im Fließtext; welcher Akt, liest der Monitor dort nicht',
   lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
   vbgProject: 'auf der Seite des Gesetzesvorhabens',
@@ -461,7 +474,8 @@ const R = {
  * Each Land's mark and text per step. A „–" of the old table of the Länder
  * was the Land's gap where the memo says so (Niederösterreich without
  * archive, Wien deleting the draft) and `unknown` where nobody has
- * looked (Burgenland's and the Steiermark's way after the Begutachtung).
+ * looked or could look (the Steiermark's way after the Begutachtung;
+ * Burgenland's was read on 04.12.2026).
  * Where the Land publishes a step on a page the monitor does not read, the
  * Land publishes it and the monitor does not read it (`publishedNone`),
  * never a gap of the Land: Vorarlberg keeps closed drafts,
@@ -473,14 +487,25 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['published'],
     archive: ['published', 'seit 2007'],
     frist: ['partial', R.noStart],
-    way: ['unknown', R.wayOpen],
-    kundmachung: ['derived', R.byTitle],
+    // The same line of the archive; the Regierungsvorlage the Land names nowhere
+    // (datenlage-pruefung.md, 04.12.2026). „Nicht erhoben" until then.
+    way: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen den Beschluss des Landtags und das Gesetzblatt, die Vorlage nicht'],
+    // The Land names it: under 29 of 30 closed Gesetzesentwürfe read, the archive prints
+    // „Beschluss des Landtags, vom …, LGBl. Nr. …" with a link (datenlage-pruefung.md,
+    // 04.12.2026). The reader drops that line and the monitor searches by title, as the count
+    // beside the cell says. „Nicht genannt, vom Monitor erschlossen" until then, which was
+    // wrong. Verordnungsentwürfe were not read, so the source's answer is „teilweise".
+    // `derived` beside it: the monitor still finds it itself, so a list that counts our
+    // finding (`landsIncompleteFor`) holds Burgenland as before.
+    kundmachung: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzesentwürfen Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel', 'derived'],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
     // „selten beigelegt; die beigelegten liest der Monitor noch nicht“ as `partial` until
     // 04.12.2026: one state could not say both answers, the label says the second since.
     tgu: ['partialNone', 'selten beigelegt'],
-    texts: ['unknown', R.textsOpen],
+    // The Landtag's documents rest on one item read (datenlage-pruefung.md, 04.12.2026). „Nicht
+    // erhoben" with „ohne den Weg keine späteren Fassungen" until then.
+    texts: ['partialNone', 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf'],
     statements: ['published', R.afterFrist],
   },
   ktn: {
@@ -547,10 +572,12 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Gesetzesentwürfe from November 2000; June 2015 is where the monitor's reading starts.
     archive: ['publishedPart', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
     frist: ['published'],
-    way: ['unknown', R.wayOpen],
+    // Proven from a saved page of a Begutachtung. The Landtag's page of a Vorlage nobody could
+    // open: its system answers the monitor with 403 (datenlage-pruefung.md, 04.12.2026).
+    way: ['unknown', 'die Seite der Begutachtung nennt keine Vorlage; ob die Vorlage im Landtag die Begutachtung nennt, ist offen'],
     kundmachung: ['derived', R.byTitle],
     tgu: ['publishedNone', R.oneTextColoured],
-    texts: ['unknown', R.textsOpen],
+    texts: ['unknown', 'Vorlage und Beschluss führt der Landtag als eigene Einträge; ob sie den Gesetzestext tragen, ist offen'],
     statements: ['published'],
   },
   t: {
@@ -578,7 +605,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   // Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. How long „kürzlich"
   // lasts the Land does not say.
   vbg: {
-    verordnungen: ['unknown', 'die Begutachtungsseite führt nur Gesetzesentwürfe; ob das Land Verordnungsentwürfe anderswo veröffentlicht, ist offen'],
+    // Five central pages read in full on 04.12.2026 (datenlage-pruefung.md); the portal's
+    // categories per subject law were not opened, so no absence is claimed.
+    verordnungen: ['unknown', 'die zentralen Seiten des Landes führen nur Gesetzesentwürfe; ob Fachrubriken seines Veröffentlichungsportals Verordnungsentwürfe auflegen, ist offen'],
     archive: ['publishedNone', `das Land führt kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     frist: ['partial', R.noStart],
     way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
@@ -616,7 +645,10 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   w: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
 }
 
-const cellOf = ([mark, text]: StateAndText): DatenlageCell => datenlageCell(mark, text)
+const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
+  const cell = datenlageCell(mark, text)
+  return derived && (cell.source === 'published' || cell.source === 'partial') ? { ...cell, derived: true } : cell
+}
 
 function landSource(land: LandCode): DatenlageSource {
   const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land] }

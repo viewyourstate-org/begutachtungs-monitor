@@ -22,7 +22,7 @@ import {
   DATENLAGE_FIGURES,
   DATENLAGE_ROW_FIGURES,
   DATENLAGE_SOURCES,
-  datenlageCellMark,
+  datenlageCellDerived, datenlageCellMark,
   datenlageFiguresAt,
   datenlageLinkFigures,
   deadlineDroppedFigure,
@@ -261,12 +261,13 @@ describe('the counts at their cells', () => {
     expect(DATENLAGE_FIGURES.some((f) => f.text.includes('Datensatz im RIS'))).toBe(false)
   })
 
-  it('stands every count of the two old tables at a cell whose mark is `derived` or `partial`', () => {
+  it('stands every count of the two old tables at a cell the monitor works out itself, or one whose mark is `partial`', () => {
     const counts = [...datenlageLinkFigures(), ...datenlageFiguresAt('ktn', 'frist').slice(0, 1), ...datenlageFiguresAt('sbg', 'frist')]
     expect(counts).toHaveLength(10)
     for (const f of counts) {
       const cell = DATENLAGE_SOURCES.find((s) => s.key === f.source)!.cells[f.step]
-      expect(['derived', 'partial'], `${f.source} · ${f.step}`).toContain(datenlageCellMark(cell))
+      // Burgenland's Kundmachung is worked out beside a source that names it (04.12.2026).
+      expect(datenlageCellDerived(cell) || datenlageCellMark(cell) === 'partial', `${f.source} · ${f.step}`).toBe(true)
     }
   })
 

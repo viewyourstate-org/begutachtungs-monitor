@@ -36,7 +36,7 @@ import {
 } from '#shared/utils/periodCalendar'
 import { LAND_NAME, LAND_SLUG } from '#shared/utils/laender'
 import { LAND_COVERAGE, type CoverageRow } from '#shared/utils/laenderCoverage'
-import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlage'
+import { DATENLAGE_SOURCES, DATENLAGE_SOURCE_PARAM, datenlageCellDerived, datenlageCellMark, type DatenlageMark } from '#shared/utils/datenlage'
 import { listDe } from './geltendeFassung'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { ANTRAG_PATH_GPS, antragPathsCover, antragRouteCitation, committeeRouteCitation } from '#shared/utils/motionPath'
@@ -1723,7 +1723,9 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
   const { steps, whole } = HOME_LIST_STEPS[list]
   return lands.filter((land) => {
     const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
-    return steps.some((step) => !whole.includes(datenlageCellMark(cells[step])))
+    // What the monitor finds itself counts where `derived` does, also beside a source that
+    // names it (Burgenland's Kundmachung): the list holds what the monitor has.
+    return steps.some((step) => !(whole.includes(datenlageCellMark(cells[step])) || (whole.includes('derived') && datenlageCellDerived(cells[step]))))
   })
 }
 
