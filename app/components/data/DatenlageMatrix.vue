@@ -63,7 +63,14 @@
  * text comparison belongs to (`datenlageBedarfAt`) closes with that block,
  * after its target. Both stood in sections at the page's end until then.
  *
- * Copy is `shared/utils/datenlage.ts`'s.
+ * ITS NEIGHBOURS (03.12.2026, `shared/utils/datenlageLinks.ts`). An
+ * opened source ends with a row of quiet links to its drafts, its
+ * Rechtslage and its section on `/quellen`; an opened step names, after
+ * its target, the chapters of `/genauigkeit` that measure it, or the table
+ * „Was der Monitor selbst erschließt". Both stand in the opened panel, a
+ * row below the stretched link of the source's line.
+ *
+ * Copy is `shared/utils/datenlage.ts`'s and `datenlageLinks.ts`'s.
  */
 import {
   DATENLAGE_BEDARF_DE,
@@ -87,6 +94,7 @@ import {
   type DatenlageStep,
   type DatenlageStepInfo,
 } from '#shared/utils/datenlage'
+import { datenlageSourceLinks, datenlageStepLinks } from '#shared/utils/datenlageLinks'
 import type { Level } from '#shared/utils/levels'
 import type { StackTone } from '~/utils/chart'
 import { TABLE, TABLE_HEAD } from '~/utils/table'
@@ -147,6 +155,11 @@ const detailId = (id: string) => `${id}-angaben`
 
 /** The intro of „Was der Textvergleich bräuchte", the same in every step that has a need. */
 const bedarfIntro = datenlageBedarfIntro()
+
+/** Where an opened step leads, once per step: the chapters of `/genauigkeit` that measure it, or this page's table. */
+const stepLinks = computed(() => new Map(props.steps.map((s) => [s.key, datenlageStepLinks(s.key)])))
+/** The table on this page, with what stands open kept in the address. */
+const onPage = (id: string) => ({ query: route.query, hash: `#${id}` })
 
 /* Below 40rem, a strip of ten columns in three clusters, the gap between
  * clusters a column of its own; the first cell of the second and the third
@@ -348,6 +361,20 @@ const SCROLL = 'scroll-mt-16'
               <p v-if="step.target" class="mt-3">
                 <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.target }}:</span> {{ step.target }}
               </p>
+              <!-- How the monitor's own reading of this step is measured
+                   (03.12.2026): the chapters of `/genauigkeit`, under the
+                   page's title as the target stands under its label; for
+                   the links the monitor makes itself, the table that
+                   counts them. -->
+              <p v-if="stepLinks.get(step.key)?.genauigkeit" class="mt-3">
+                <span class="font-medium text-ink">{{ stepLinks.get(step.key)!.genauigkeit!.title }}:</span>
+                <template v-for="(link, li) in stepLinks.get(step.key)!.genauigkeit!.chapters" :key="link.href">
+                  {{ li === 0 ? ' ' : li === stepLinks.get(step.key)!.genauigkeit!.chapters.length - 1 ? ' und ' : ', ' }}<NuxtLink :to="link.href" class="link-inline">{{ link.label }}</NuxtLink>
+                </template>
+              </p>
+              <p v-if="stepLinks.get(step.key)?.erschlossen" class="mt-3">
+                <NuxtLink :to="onPage(stepLinks.get(step.key)!.erschlossen!.id)" class="inline-flex min-h-target items-center link-quiet">{{ stepLinks.get(step.key)!.erschlossen!.label }}</NuxtLink>
+              </p>
               <!-- What the text comparison would need for this step: the
                    section of that name at the page's end until 03.12.2026,
                    its heading, intro and groups unchanged. Folded under its
@@ -446,6 +473,14 @@ const SCROLL = 'scroll-mt-16'
                     </div>
                   </dl>
                 </section>
+                <!-- Its neighbours (03.12.2026): its drafts, its law, its
+                     licence, each named by where it lands. Below the
+                     opened row, so no part of the row's stretched link. -->
+                <ul class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
+                  <li v-for="link in datenlageSourceLinks(source.key)" :key="link.href">
+                    <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
+                  </li>
+                </ul>
               </template>
             </td>
           </tr>

@@ -1,0 +1,89 @@
+/**
+ * Where an opened source or step of `/datenlage` leads (03.12.2026): the
+ * pages that hold the neighbouring facts of the same source or step.
+ * `/quellen` (the licence), `/rechtslage` (what the law requires) and the
+ * lists of drafts are keyed by the same sources; `/genauigkeit` measures
+ * the monitor's own comparisons, which two steps are about. Until then
+ * nothing led from a cell to its neighbours.
+ *
+ * ONE MAPPING, IN DATA, every target an anchor the other page defines:
+ *  - a source's place on `/quellen` is its level's SECTION (`#bund`,
+ *    `#laender`), never an entry: the page has entries for some Länder
+ *    only (Wien, Tirol's Verordnungen, the Länder without a licence), and
+ *    mapping a Land to one of them would be a guess about its licence;
+ *  - on `/rechtslage` the Bund's block (`RECHTSLAGE_ANCHOR.bund`) and each
+ *    Land's own block, which carries the Land's slug (`RECHTSLAGE_LAENDER`);
+ *  - its drafts: the list `/entwuerfe` with that source alone chosen
+ *    (`?quellen=`, `SOURCE_PARAM`). Following such a link sets no cookie:
+ *    only a reader's own toggle writes it (`useSourceChoice`).
+ *  - a step's chapters of `/genauigkeit` (`genauigkeitArten`), each read
+ *    against its own text: „Änderungen" is measured by the Textgegenüber-
+ *    stellung of the Ministerium, the whole Paragraph checked against it,
+ *    and a Land's Textgegenüberstellung; „Texte" by the two comparisons of
+ *    the versions, the Bund's and a Land's. „Weg" and „Kundmachung" by the
+ *    table on this page that counts how the monitor makes those links
+ *    (`DATENLAGE_ERSCHLOSSEN_DE`).
+ *
+ * Each link is named by where it lands, in words the site already has: the
+ * pages' titles (`DATEN_TITLE_DE`), the list's title „Entwürfe", the
+ * chapters' and the table's headings. `shared/` cannot import from `app/`,
+ * so the list's path is written here as the list's page has it.
+ *
+ * Pure module; `tests/datenlageLinks.test.ts` holds every target against
+ * the constant that defines it.
+ */
+import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
+import { DATENLAGE_ERSCHLOSSEN_DE, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
+import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
+import { LAND_SLUG, SOURCE_PARAM } from './laender'
+import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
+
+export interface DatenlageLink {
+  label: string
+  href: string
+}
+
+/** The list of drafts, `app/pages/entwuerfe/index.vue`: its address and its title. */
+const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
+
+const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
+
+/** The sections of `/quellen`, by level: `app/pages/quellen.vue`. */
+export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender' } as const
+
+/** A source's neighbours, in the order of the row: its drafts, its law, its licence. */
+export function datenlageSourceLinks(source: DatenlageSourceKey): DatenlageLink[] {
+  const bund = source === 'bund'
+  return [
+    { label: DRAFTS_LIST.title, href: `${DRAFTS_LIST.path}?${SOURCE_PARAM}=${source}` },
+    { label: DATEN_TITLE_DE.rechtslage, href: `${RECHTSLAGE_PATH}#${bund ? RECHTSLAGE_ANCHOR.bund : LAND_SLUG[source]}` },
+    { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${bund ? QUELLEN_SECTION.bund : QUELLEN_SECTION.laender}` },
+  ]
+}
+
+/** The chapters of `/genauigkeit` that measure a step, by their ids. */
+export const DATENLAGE_STEP_CHAPTERS: Partial<Record<DatenlageStep, readonly string[]>> = {
+  tgu: ['gegenueberstellung', 'lesefassung', 'land-gegenueberstellung'],
+  texts: ['stationen', 'land-stationen'],
+}
+
+/** The steps whose links the monitor makes itself and the table „Was der Monitor selbst erschließt" counts. */
+export const DATENLAGE_STEP_ERSCHLOSSEN: readonly DatenlageStep[] = ['way', 'kundmachung']
+
+/**
+ * What an opened step links: the chapters that measure it, under the
+ * page's title, each by its heading; and the table on this page, by its
+ * heading and anchor (the component keeps the open step in the address).
+ */
+export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title: string; chapters: DatenlageLink[] } | null; erschlossen: { label: string; id: string } | null } {
+  const arten = genauigkeitArten()
+  const chapters = (DATENLAGE_STEP_CHAPTERS[step] ?? []).map((id) => {
+    const art = arten.find((a) => a.id === id)
+    if (!art) throw new Error(`no chapter ${id} on ${GENAUIGKEIT_PATH}`)
+    return { label: art.heading, href: `${GENAUIGKEIT_PATH}#${art.id}` }
+  })
+  return {
+    genauigkeit: chapters.length ? { title: DATEN_TITLE_DE.genauigkeit, chapters } : null,
+    erschlossen: DATENLAGE_STEP_ERSCHLOSSEN.includes(step) ? { label: DATENLAGE_ERSCHLOSSEN_DE.heading, id: DATENLAGE_ERSCHLOSSEN_DE.id } : null,
+  }
+}

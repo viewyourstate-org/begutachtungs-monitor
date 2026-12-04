@@ -351,7 +351,14 @@ the reasoning in full stands in that component's header comment.
   end is gone. What the text comparison would need of a source closes the
   panel of the step it belongs to, folded under its old heading („Was der
   Textvergleich bräuchte"): it is content, so it has no help rule, and open
-  by default it pushed the rows a screen and a half down. Rejected on mocks the same
+  by default it pushed the rows a screen and a half down. An opened source
+  ends in a row of links to its neighbours, each named by where it lands:
+  its list of drafts, its block on `/rechtslage`, its section on `/quellen`
+  (the section, never a single licence entry, so no Land is given a licence
+  by guess). An opened step links the chapters of `/genauigkeit` that
+  measure it, by the chapters' own headings; „Weg" and „Kundmachung" link
+  the table of the links the monitor makes itself
+  (`shared/utils/datenlageLinks.ts`). Rejected on mocks the same
   day: round marks for the source and square ones for the monitor (seven
   marks to learn); a cell of two halves, source and monitor (twice the
   marks); a second grey for the inferred link (alone it reads as ink, so a
