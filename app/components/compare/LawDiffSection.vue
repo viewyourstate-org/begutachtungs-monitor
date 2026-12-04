@@ -784,8 +784,8 @@ const objectionNote = computed(() => (scope === 'parlament' && props.changedAfte
              that used to rewrite itself above the select.
 
              Who published each document, never the licence: what may be
-             claimed hangs on publisher and station and stands once, in the
-             Impressum (`#shared/utils/provenance`, 02.10.2026). Where the line
+             claimed hangs on publisher and station and stands once, on
+             `/quellen` (`#shared/utils/provenance`, 02.10.2026). Where the line
              mixes publishers each version names its own — „Quellen: Parlament,
              RIS" over two documents left open which came from where, and
              „Parlament (Dokumente: freie Werke)" under ME→RV read as covering

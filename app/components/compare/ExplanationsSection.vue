@@ -185,7 +185,7 @@ const loadAnnouncement = computed(() => {
 
       <!-- The same line as under the comparisons since 01.10.2026, where a
            hand-written „Quelle (CC BY 4.0, RIS):" stood: the publisher here,
-           the licence once, in the Impressum. Unmarked — the
+           the licence once, on `/quellen`. Unmarked — the
            Ressort's paragraphs stand as written. -->
       <SectionCredits :sources="sources" :marked="false">
         <ExternalLink

@@ -692,7 +692,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
 
            The publisher comes from the server, because the source is chosen
            there (`textComparisonService.publisher`); what may be claimed for
-           it stands once, in the Impressum (`#shared/utils/provenance`,
+           it stands once, on `/quellen` (`#shared/utils/provenance`,
            02.10.2026). The licence stood here until 01.10.2026, and so did a
            second „CC BY 4.0, RIS" for the text in force wherever the annex
            itself came from Parliament. -->

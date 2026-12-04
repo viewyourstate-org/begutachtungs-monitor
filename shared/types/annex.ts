@@ -322,7 +322,7 @@ export interface TextComparisonResponse {
    *
    * Server-side, because the source is chosen here. Until 01.10.2026 this
    * was the finished credit sentence, licence included; the section now
-   * names the publisher and the Impressum makes the claim.
+   * names the publisher and `/quellen` makes the claim.
    */
   publisher: Publisher
   /**

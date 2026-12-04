@@ -10,13 +10,13 @@ import type { LawStationId, Publisher } from '../types'
  * Werke)"), and the Erläuterungen section by hand. Four wordings had grown
  * out of them, and the licence stood up to five times on one draft page.
  * Now a section names only who published each document it shows, under the
- * text it belongs to, and the claim itself stands once, in the Impressum
- * (§ „Urheberrecht & Lizenzen"), which the footer of every page links — CC
- * BY 4.0 § 3 a (2) allows exactly that. A „Quellen" block at the foot of
- * every draft page did the same per document for one day (01.10.2026) and
- * went again: the rules below decide every claim from publisher and
- * document, so a reader who knows those two needs no list, and the block
- * repeated the Impressum on every page.
+ * text it belongs to, and the claim itself stands once, on `/quellen`
+ * (until 16.11.2026 in the Impressum, § „Urheberrecht & Lizenzen"), which
+ * the footer of every page links — CC BY 4.0 § 3 a (2) allows exactly
+ * that. A „Quellen" block at the foot of every draft page did the same per
+ * document for one day (01.10.2026) and went again: the rules below decide
+ * every claim from publisher and document, so a reader who knows those two
+ * needs no list, and the block repeated the Impressum on every page.
  *
  * Three rules, and nothing else decides a claim:
  *   - a RIS document is CC BY 4.0 (Bundeskanzleramt) — the RIS OGD grant,

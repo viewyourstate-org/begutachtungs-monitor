@@ -11,8 +11,9 @@
  *
  * No licence since 01.10.2026: the line names who published what it shows
  * („Quelle: RIS"; where it mixes publishers, „Quellen:" and each item names
- * its own), and what may be claimed about each source stands once, in the
- * Impressum, which the footer of every page links. The same claim under
+ * its own), and what may be claimed about each source stands once, on
+ * `/quellen` (in the Impressum until 16.11.2026), which the footer of every
+ * page links. The same claim under
  * every section was four wordings and up to five repetitions; one line in
  * one grammar is what a reader scans. The pattern is the data-journalism
  * caption — „Quelle: … · Grafik: …".

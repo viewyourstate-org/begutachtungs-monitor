@@ -4,7 +4,7 @@
  * 04.10.2026, so the publisher tags can be pinned by a test.
  *
  * Who published each document, never the licence: what may be claimed hangs
- * on publisher and station and stands once, in the Impressum
+ * on publisher and station and stands once, on `/quellen`
  * (`#shared/utils/provenance`, 02.10.2026).
  */
 import type { LawDiffResponse, LawStationId, Publisher, ReasoningDiffResponse, TraceLink } from '#shared/types'

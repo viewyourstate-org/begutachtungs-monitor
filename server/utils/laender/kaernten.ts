@@ -31,8 +31,8 @@
  * same files without, and they answer so too. The monitor keeps them
  * unsigned: a signed link would change with every read of the page.
  *
- * Verordnungen stand elsewhere (a page of tiles that is not kept up) and
- * are not read.
+ * Verordnungen stand elsewhere, on a page of tiles, and are read from
+ * there (`KTN_VO_LIST`, further down).
  *
  * THE GATE. Each page is held to its own heading text; the running page to
  * a Frist for every entry. A page that fails is refused (`LandSourceError`),

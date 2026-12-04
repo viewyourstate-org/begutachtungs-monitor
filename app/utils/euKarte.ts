@@ -553,7 +553,7 @@ export interface EuActCredits {
  *    every Land document on the site.
  *
  * „Heute" is the day, no source. The line itself states no licence
- * (`SectionCredits`): the claims stand once, in the Impressum.
+ * (`SectionCredits`): the claims stand once, on `/quellen`.
  */
 export function euActCredits(r: Pick<EuActResponse, 'implementing'> & Partial<Pick<EuActResponse, 'restating'>>): EuActCredits {
   const shown = [...r.implementing, ...(r.restating ?? [])]

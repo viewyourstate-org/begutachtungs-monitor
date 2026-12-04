@@ -327,8 +327,10 @@ async function readBundle(bundles: readonly RisDocumentUrls[], articles: readonl
  * It is then three moves, and all three belong
  * together:
  *  1. this constant to `true`,
- *  2. the licence lines on `/impressum` and `/ueber` — they say
- *     „ausschließlich Metadaten" today, and that would no longer be true,
+ *  2. the entry `/quellen#parlament-begutachtung` — it names what the
+ *     comparison shows in Parliament's version, Gesetzestext and
+ *     Erläuterungen, and would have to name the Textgegenüberstellung too
+ *     (until 16.11.2026 these lines stood on `/impressum` and `/ueber`),
  *  3. the sentence under `typeof chosen === 'string'` in
  *     `annex/textComparisonService.ts` that explains why nothing stands here:
  *     „lesen wir nicht aus" becomes „ließ sich nicht auslesen" again.

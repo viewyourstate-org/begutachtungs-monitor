@@ -10,7 +10,7 @@
  *     naming (03.10.2026). The two sources stood here by name on every page;
  *     they are named where their material actually shows (the draft page's
  *     credit lines, under each section), and what may be claimed per source
- *     stands once, in the Impressum. The licence was never stated here: it
+ *     stands once, on that page. The licence was never stated here: it
  *     differs per dataset, and a blanket claim would cover the
  *     Begutachtungsverfahren's data too. This link is still a licence
  *     condition, not a courtesy: on the pages without credit lines — the

@@ -1129,7 +1129,7 @@ const statementsSortNote = computed(() => {
     </EntryList>
     <!-- NO source line of its own, for the homepage's reason (03.10.2026):
          rows are facts, not documents, nothing is marked by us here, and the
-         footer's „Datenquellen und Lizenzen im Impressum" link is the page's
+         footer's „Quellen und Lizenzen" link (`/quellen`) is the page's
          attribution. But the list's „Methode" (14.11.2026): what it leaves
          out by design and how a row gets its span — the credit line's last
          item, alone, so it opens in place as on every other section

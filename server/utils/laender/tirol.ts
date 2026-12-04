@@ -324,7 +324,11 @@ export async function tirolDocumentBytes(url: string): Promise<Uint8Array> {
  * term „Verordnungsbegutachtungen Tirol". One dataset per draft, with the
  * draft, its Erläuterungen, the cover letter and the Stellungnahmen as
  * distributions (CC BY 4.0, `dokumente.tirol.gv.at`), the department that
- * takes Stellungnahmen as `contact_point`.
+ * takes Stellungnahmen as `contact_point`. The licence stands at each
+ * distribution, not at the dataset: read on 04.12.2026, every distribution
+ * of the 50 newest datasets names
+ * `http://creativecommons.org/licenses/by/4.0/`. The reader does not read
+ * that field; `/quellen#tirol-verordnungen` rests on this reading.
  *
  * Measured 23.10.2026: 174 datasets under the term — 16 of the
  * Landesregierung, 158 traffic ordinances of the Bezirkshauptmannschaften

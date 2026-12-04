@@ -460,8 +460,8 @@ const doorHref = computed(() => {
                      sentences: „Aus dem Rechtsinformationssystem des Bundes (RIS),
                      CC BY 4.0. Im RIS steht dieser Entwurf unter der
                      Dokumentnummer …". The licence went on 02.10.2026, as in
-                     every credit line: what may be claimed per source is the
-                     Impressum's, linked from the footer of every page. -->
+                     every credit line: what may be claimed per source is
+                     `/quellen`'s, linked from the footer of every page. -->
                   Quelle: RIS · Dokumentnummer
                   <!-- Not a link: it would be the second element on this page
                      pointing at the RIS page the header already links, and the
