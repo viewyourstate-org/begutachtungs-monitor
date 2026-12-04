@@ -71,7 +71,8 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   (`annexSourceFor`). That order and `READ_PARLIAMENT_COPY` do not move while
   the licence question is open (`docs/decisions/legal.md`, "Open questions").
 - **Statement texts are linked, never fetched or parsed** by the product.
-  Machine reading of statement texts happens only under the text-and-data-mining
+  The one exception, a Landesregierung's statement to a Landtag, is in
+  `docs/decisions/legal.md`. Machine reading of statement texts happens only under the text-and-data-mining
   exception (§ 42h UrhG).
 - **A new source (a Land, a country, a dataset) ships only with its licence
   checked and stated** on `/quellen`.

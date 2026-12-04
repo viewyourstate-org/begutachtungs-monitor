@@ -142,6 +142,24 @@ an entry holds, and the other areas: `docs/decisions.md`.
   hand to check a date the sources disagree on (maintainer, 28.11.2026):
   nothing but the date is kept, the file is deleted afterwards, and what the
   letter showed is said in the decision file, not on a page.
+- **A Landesregierung's statement to a Landtag may be read** (maintainer,
+  04.12.2026). The rule above is written for the statements of citizens and
+  organisations, which stay works of their authors
+  (`docs/research/amtliche-werke-landesdokumente.md`). The statement a member
+  of a Landesregierung sends a Landtag committee on a petition, and the
+  Landtag's answer it is attached to, are written for official use and most
+  likely free works (§ 7 Abs. 1 UrhG). A reader keeps only what it shows: the
+  dates, the committee's sessions, the vote, the outcome, and which office
+  gave the statement. Addressees, the clerk and the direct lines in the
+  letterhead are dropped on the server, since a petitioner can be a private
+  person. Not covered: the petitions themselves, also a municipality's, and
+  anything on Parliament's side, where everything about Stellungnahmen is
+  excluded from reuse whoever wrote it. A reader built on this says so on
+  `/quellen`, which today reads „Stellungnahmen verlinkt er beim Land". In
+  the one answer read (Oberösterreich, Beilage 26242/2025) the Landtag's
+  letter is clean text; the statement is a scan whose recognised text runs
+  out of order, so its date, file number and the petition's number are
+  readable and its body is not.
 - **Page views are counted, visitors are not.** Daily sums per page class and
   referring host; no address, no hash, no cookie, no per-request line
   (§12.65). Fetches of the feed and the calendar are counted apart and
