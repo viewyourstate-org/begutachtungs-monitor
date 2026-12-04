@@ -622,16 +622,20 @@ export const WEGE: readonly Weg[] = [
    * § 131b WStV; Oberösterreich's Bürgerinitiative, Art. 59, is the next
    * row). Regierungsvorlage `offen`: in N and S it becomes a Vorlage of the
    * Landesregierung (N Art. 26 Abs. 2, S Art. 21 Abs. 2). Landtag: passed.
-   * Kundgemacht `offen` (memo „?"). Not followed: whether the Landtage
-   * publish them in a form the monitor could read is not checked (memo,
-   * „Was sich verfolgen ließe"). */
+   * Kundgemacht `offen` (memo „?"). Not followed (volksrechte-laender.md,
+   * 04.12.2026, decision C1): no Landtag register read lists them as a kind
+   * of its own (landtagsregister.md), and the Ausführungsgesetze have the
+   * Länder announce them in the Landesamtsblatt, the Kärntner Landeszeitung,
+   * the Amtsblatt für das Land Vorarlberg, the Amtliche Linzer Zeitung or
+   * on an Amtstafel; only Tirol's result stands in the Landesgesetzblatt.
+   * „Quellen nicht geprüft" until that day. */
   {
     id: 'landes-volksbegehren',
     level: 'land',
     label: 'Volksbegehren im Land',
     note: 'Vorlage in Niederösterreich und Salzburg',
     noteLink: null,
-    notFollowed: 'Quellen nicht geprüft',
+    notFollowed: 'meist nur in Amtsblatt oder Landeszeitung veröffentlicht',
     cells: row(['entfaellt', 'entfaellt', 'offen', 'durch', 'offen']),
     href: null,
   },
@@ -642,7 +646,10 @@ export const WEGE: readonly Weg[] = [
    * T (Art. 37), V (Art. 33), and Oberösterreich's Bürgerinitiative (Art. 59
    * Oö. L-VG). Begutachtung `offen` as in the memo („? (Art. 58 Abs. 2)" for
    * O); Landtag passed; Kundgemacht `offen`. Not followed, for the reason
-   * of the row above. The note counts the Länder instead of listing them
+   * of the row above: a Volksbegehren of Gemeinden is published as the
+   * Land's Volksbegehren is, Oberösterreich's Bürgerinitiative in the
+   * Amtliche Linzer Zeitung and on the Amtstafel (Oö. Bürgerinnen- und
+   * Bürgerrechtegesetz § 7 Abs. 3, § 9 Abs. 2). The note counts the Länder instead of listing them
    * (14.11.2026): six names and three forms took three lines, and Land
    * letters (B, N, T, V) are unreadable to a citizen. */
   {
@@ -651,7 +658,7 @@ export const WEGE: readonly Weg[] = [
     label: 'Initiative von Gemeinden oder Bürgerinnen und Bürgern',
     note: 'in sechs Ländern, je Land eigene Form',
     noteLink: null,
-    notFollowed: 'Quellen nicht geprüft',
+    notFollowed: 'meist nur in Amtsblatt oder Landeszeitung veröffentlicht',
     cells: row(['entfaellt', 'offen', 'entfaellt', 'durch', 'offen']),
     href: null,
   },
@@ -663,7 +670,9 @@ export const WEGE: readonly Weg[] = [
    * see the row above). Cells as the Bund's row: `offen` before the Landtag
    * („wie Herkunft"), Landtag passed, Kundgemacht only if accepted.
    * Not followed: whether the Länder publish them in a readable form is not
-   * checked. */
+   * checked; volksrechte-laender.md (04.12.2026) read where a Volksbegehren
+   * is published, not where each Land orders a Volksabstimmung, so the
+   * reason stays. Since 2014 the Landesgesetzblatt holds none at Land level. */
   {
     id: 'landesgesetz-volksabstimmung',
     level: 'land',
@@ -1296,15 +1305,21 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
    * to a petition within three months in V (Art. 10), an answer in O
    * (Art. 64) and St (Art. 76), reasons from the Landtag after a
    * Bürgerinitiative in O (Art. 59 Abs. 7) — so the line says „teils".
-   * Not followed: whether the Landtage's systems hold them is „nicht
+   * Not followed: whether the Landtage's systems hold them was „nicht
    * geprüft" (memo, „Was sich verfolgen ließe", „Anträge, Volksbegehren,
-   * Petitionen in den Landtagen"; the national matrix's Länder rows say
-   * the same).
+   * Petitionen in den Landtagen").
    * The Volksbegehren im Land, the Initiative of Gemeinden or citizens and
    * the Volksabstimmung are rows of the Länder matrix and stand only there
    * (16.11.2026). The petitions' sources were read on 15.11.2026
    * (petitionen-laender-und-eu.md): readable in some Länder, not in
-   * others, none built — hence „teils geprüft". */
+   * others, none built — hence „teils geprüft".
+   * Since 04.12.2026 the reason names each of the three
+   * (volksrechte-laender.md, decision C1): the authentic Landesgesetzblatt
+   * in the RIS holds five Volksbefragungen ordered by a Landesregierung
+   * since 2014 (T 2017, St 2019, B 2021, K 2024, S 2024) — the count of
+   * that source, not of every Land, as some may order one elsewhere; the
+   * Bürgerrat's guideline is not in the RIS and not read. Until then
+   * „Quellen je Land, erst teils geprüft". */
   {
     id: 'laender',
     jurisdiction: WEGE_STATE,
@@ -1312,7 +1327,7 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     name: 'Volksbefragung, Petition, Bürgerrat',
     act: 'je nach Landesverfassung',
     duty: 'teils Pflicht zur Antwort',
-    notFollowed: 'Quellen je Land, erst teils geprüft',
+    notFollowed: 'Volksbefragungen selten (fünf im Landesgesetzblatt seit 2014); Petitionen erst teils, Bürgerrat nicht geprüft',
   },
   /* Art. 227 AEUV: anyone resident in the Union, on a matter that affects
    * them directly. Not followed (petitionen-laender-und-eu.md, 15.11.2026):

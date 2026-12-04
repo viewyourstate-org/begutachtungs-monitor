@@ -265,10 +265,11 @@ onBeforeUnmount(() => headObserver?.disconnect())
         <!-- The bar's note: a row of its own, not part of the row group's
              header, which a screen reader repeats at every cell of the
              group. Bar and note read as one band; the note keeps the
-             bar's hairline. -->
+             bar's hairline. A note that is a gap sentence sets its lead
+             word apart (`GapNote`; any other note renders as it is). -->
         <tr v-if="group.note" class="block @[44rem]:table-row">
           <td :colspan="span" class="block border-b border-hairline bg-page px-4 pb-1.5 text-[0.8125rem] leading-snug text-ink-secondary @[44rem]:table-cell">
-            {{ group.note }}
+            <GapNote :text="group.note" as="span" />
           </td>
         </tr>
         <template v-for="(source, si) in group.rows" :key="source.key">

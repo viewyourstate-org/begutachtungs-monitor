@@ -295,6 +295,14 @@ describe('instruments the monitor does not follow', () => {
     }
   })
 
+  it('the Länder rows say where their instruments are published, and „Quellen nicht geprüft" stays only where nobody read it (volksrechte-laender.md, 04.12.2026)', () => {
+    const reason = (id: string) => WEGE.find((w) => w.id === id)!.notFollowed
+    expect(reason('landes-volksbegehren')).toBe('meist nur in Amtsblatt oder Landeszeitung veröffentlicht')
+    expect(reason('landes-initiative')).toBe('meist nur in Amtsblatt oder Landeszeitung veröffentlicht')
+    expect(reason('landesgesetz-volksabstimmung')).toBe('Quellen nicht geprüft')
+    expect(WEG_INSTRUMENTS.find((i) => i.id === 'laender')!.notFollowed).toBe('Volksbefragungen selten (fünf im Landesgesetzblatt seit 2014); Petitionen erst teils, Bürgerrat nicht geprüft')
+  })
+
   it('no reason says „nicht geprüft" where the sources were read (petitionen-laender-und-eu.md)', () => {
     for (const i of WEG_INSTRUMENTS) expect(i.notFollowed, i.id).not.toBe('Quellen nicht geprüft')
     expect(WEG_INSTRUMENTS.find((i) => i.id === 'eu-petition')!.source?.href).toMatch(/^https:\/\/www\.europarl\.europa\.eu\//)

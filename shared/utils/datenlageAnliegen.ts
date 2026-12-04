@@ -41,7 +41,8 @@
  * VB `volksbegehren.md`, UPV `umsetzungsplan-petitionen-volksbegehren.md`,
  * DA `docs/decisions/anliegen.md`, DE `docs/decisions/eu.md`, AS
  * `server/utils/parliament/anliegen.ts`, AV `app/utils/anliegenView.ts`, ECR
- * `server/utils/eu/eciRegister.ts`, EBI `app/utils/euBuergerinitiative.ts`.
+ * `server/utils/eu/eciRegister.ts`, EBI `app/utils/euBuergerinitiative.ts`,
+ * VRL `docs/research/volksrechte-laender.md`.
  *
  * German copy lives here, beside the keys. Pure module (auto-imported;
  * vitest imports it relatively).
@@ -64,7 +65,7 @@ export const DATENLAGE_ANLIEGEN_DE = {
   heading: 'Anliegen',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the
-  // Länder is not surveyed, the bar „Länder" says (`DATENLAGE_ANLIEGEN_LAND_BARS`).
+  // Länder the table leaves out, the bar „Länder" says (`DATENLAGE_ANLIEGEN_LAND_BARS`).
   // Salzburg's row was held against the law and the Land's list on 04.12.2026 (PLE section 3),
   // and every Land's cells „nicht erhoben“ were measured the same day (PLE section 4).
   note: 'Die Angaben zu den Ländern stammen aus einer Durchsicht ihrer Quellen am 15.11.2026, ergänzt am 04.12.2026; der Monitor liest die Petitionen keines Landes.',
@@ -77,13 +78,27 @@ export const DATENLAGE_ANLIEGEN_DE = {
  * petition to the Landtag, only the one to the Gemeinderat (Gesetz über
  * Petitionen in Wien § 1 Abs. 1 Z 2; GO Landtag § 17 Abs. 1), which
  * concerns the administration of the Gemeinde (PLE Wien, „Einschätzung");
- * Wien has a row without marks (`DATENLAGE_ANLIEGEN_WIEN`). The note says
- * only what is not surveyed (PLE, introduction: only petitions examined).
+ * Wien has a row without marks (`DATENLAGE_ANLIEGEN_WIEN`).
+ *
+ * The note says what of the Länder the table leaves out, and why, as a gap
+ * sentence (`GapNote` in `DatenlageMatrix`). Until 04.12.2026 it said
+ * „Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind
+ * hier nicht erhoben" (PLE, introduction: only petitions examined); VRL
+ * read the Länder's Ausführungsgesetze the same day, and the maintainer
+ * decided not to follow them (VRL, decision C1). The reasons: no Landtag
+ * register read lists them as a kind of its own (LTR, overview; Niederösterreich
+ * offers „ILGV", with no hit), and the law has most Länder announce them
+ * in the Landesamtsblatt (Burgenland), the Kärntner Landeszeitung, the
+ * Amtsblatt für das Land Vorarlberg, the Amtliche Linzer Zeitung or on an
+ * Amtstafel (Niederösterreich, Steiermark) — sources the monitor does not
+ * read; only Tirol's result stands in the Landesgesetzblatt (VRL, „Wo
+ * veröffentlicht wird"). „Die meisten", not a count: Salzburg's and
+ * Wien's place is not read.
  */
 export const DATENLAGE_ANLIEGEN_LAND_BARS = {
   landtag: {
     of: 'Petition an den Landtag',
-    note: 'Volksbegehren, Bürgerinitiativen und andere Instrumente der Länder sind hier nicht erhoben.',
+    note: gapDe('outOfScope', 'Volksbegehren, Volksbefragungen und andere Instrumente der Länder. Kein gelesenes Landtagsregister führt sie als eigene Art, und die meisten Länder veröffentlichen sie im Amtsblatt, in der Landeszeitung oder an der Amtstafel.'),
   },
 } as const
 

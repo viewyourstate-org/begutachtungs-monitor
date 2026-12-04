@@ -31,6 +31,14 @@ not yet followed, or the EU cycle, starts there.
   Verordnungen without a Begutachtung, which wait until a missing draft can
   be proven: the promulgation match's misses are not an error rate (of 15
   old misses read, 7 were promulgated and missed, 5 never were).
+  Nor the Länder's Volksbegehren, initiatives and Volksbefragungen
+  (`docs/research/volksrechte-laender.md`, 04.12.2026, maintainer's
+  decision): no Landtag register read lists them as a kind of its own,
+  most Länder announce them only in an Amtsblatt, a Landeszeitung or on an
+  Amtstafel, and since 2014 the Landesgesetzblatt holds five
+  Volksbefragungen and no Landesvolksbegehren. `/wege` and `/datenlage`
+  say so at their rows; what the Länder's law provides belongs on
+  `/rechtslage`, not in a list of events.
 - **The five stations stay five.** They are the rail of one national norm. A
   motion has no third station: „Regierungsvorlage" is drawn pale with its
   reason („keine · Antrag eines Ausschusses", `noRvReasonDe`), and the
