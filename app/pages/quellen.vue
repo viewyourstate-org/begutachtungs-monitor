@@ -25,6 +25,9 @@
  *     Stellungnahmen" from free use and licensing alike. „Aktuelle
  *     Beteiligungen" (list 143) says „Ministerialentwürfe und Stellungnahmen
  *     fallen nicht darunter", so its grant never reached list 142.
+ *     The Zustimmungen are a column of list 142, the statements' list,
+ *     so they stand in the entry on Stellungnahmen (05.12.2026; until then
+ *     among the Begutachtung's data, whose list 81 has no such column).
  *   - The Kurzinformation is Parliament's editorial work on the Ressort's
  *     material, not metadata (19.09.2026, `pnpm corpus:kurzinfo`), so it is
  *     named.
@@ -74,7 +77,7 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * The Länder that state no open-data licence for the pages the monitor
  * reads. `also` names a second system read for that Land, the Landtag's:
  * Tirol's stood here from the start; Oberösterreich's and Salzburg's were
- * read and not named until 04.12.2026. Their addresses are the ones
+ * read and not named until 05.12.2026. Their addresses are the ones
  * `docs/research/landtagsregister.md` records, and it records neither
  * system with terms of its own.
  */
@@ -142,7 +145,7 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also
           <dt>Parlamentsdirektion: Begutachtungsverfahren</dt>
           <dd>
             Keine Open-Data-Lizenz. Der Monitor zeigt Fristen,
-            Geschäftszahlen, die Zahl der Einreichungen und Zustimmungen, die
+            Geschäftszahlen, die Zahl der Einreichungen, die
             Kurzinformation des Parlaments zu einem Entwurf und die Themen, die
             es ihm zuordnet. Im
             Textvergleich zeigt er Gesetzestext und Erläuterungen in der
@@ -156,8 +159,9 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also
             Keine Open-Data-Lizenz: Das Parlament nimmt „sämtliche
             Informationen zu Stellungnahmen“ von der freien Nutzung und
             Lizenzierung aus, in der Begutachtung wie im parlamentarischen
-            Verfahren. Der Monitor zeigt Zahl, Datum und die Namen
-            einreichender Organisationen. Die Texte übernimmt er nicht; er
+            Verfahren. Der Monitor zeigt Zahl, Datum und Zustimmungen der
+            Stellungnahmen und die Namen einreichender Organisationen. Die
+            Texte übernimmt er nicht; er
             verlinkt sie auf
             <ExternalLink href="https://www.parlament.gv.at" class="link-inline">parlament.gv.at</ExternalLink>.
           </dd>
