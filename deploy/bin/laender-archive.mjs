@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // The Länder archive (started 02.11.2026): what the monitor reads from the
-// nine Länder, kept on the server, because four to five of them take their
-// drafts offline — Wien after the Beschluss, Niederösterreich and Vorarlberg
-// with the Frist, Tirol after weeks. For those, "was wurde daraus" cannot be
-// answered later from the Land's site at all; every month without a copy is
-// history that is gone. The free slice of the persistence package.
+// nine Länder, kept on the server, because several of them take their
+// drafts offline — Wien after the Beschluss, Niederösterreich with the Frist,
+// Tirol's list after weeks. Vorarlberg's page of running Begutachtungen drops
+// a draft with the Frist; the Land keeps a page per Gesetzesvorhaben with its
+// documents, under „kürzlich abgeschlossen", and does not say for how long
+// (docs/research/datenlage-pruefung.md). Where a Land deletes, "was wurde
+// daraus" cannot be answered later from its site at all; every month without
+// a copy is history that is gone. The free slice of the persistence package.
 //
 // Two layers, in one directory `laender/` under the StateDirectory:
 //
@@ -30,7 +33,7 @@
 // bursts, and asking on into a block prolongs it — `SitePacer` in
 // server/utils/laender/session.ts); what was not fetched is fetched tomorrow.
 //
-// Known gaps, both by choice:
+// Known gaps, the first two by choice:
 //   - Documents without an address of their own — the monitor's `#dok=` links
 //     (`documentLink` in server/utils/laender/session.ts; Steiermark's PALLAST,
 //     Tirol's Landtag) — are the answer to a form postback, not to a GET: the
@@ -41,22 +44,52 @@
 //     for a Land that deletes. Each day's list still names them.
 //   - Kärnten's undated archive drafts (`undated` in the answer) are counted
 //     there but have no rows, so their documents are not archived.
+//   - Rows the list carries without documents: Niederösterreich's
+//     (`parseNoeList`), Tirol's Gesetze (`parseTirolList`) and Oberösterreich's
+//     Gesetze (`parseOoeGesetze`) name theirs only on the draft's own page,
+//     which this job does not read. Their lists are kept, their documents not.
+//
+// LETTERS AND STELLUNGNAHMEN ARE NOT STORED (05.12.2026). Covering letters
+// and statement texts are linked, never fetched, and the rule binds every
+// script that reads documents in bulk (docs/decisions/legal.md, „Statement
+// texts and covering letters…" and „A Land's own letter…"): a letter names
+// officials and their direct lines, a Stellungnahme stays its author's work.
+// Some Länder list them among a draft's documents all the same — Kärnten's
+// cover letters of Verordnungsentwürfe, the Landtag president's letter of
+// Kärnten's Ausschuss-Begutachtung, Tirol's „Begutachtungsschreiben extern",
+// Steiermark's „Versendeschreiben" — and Salzburg files two of them as the
+// draft itself. `withheldReason` names each case; such a document is
+// skipped before anything else is decided, whatever the index says, and
+// counted in the summary line. What it cannot see: a letter or Stellungnahme
+// a Land files under a title no rule names, as the draft or an annex, other
+// than the two in `MISFILED`. Those are stored until a rule names them.
+//
+// What was stored before the rule (02.11.–05.12.2026) is removed by hand:
+//
+//   node laender-archive.mjs --prune-letters           lists what would go
+//   node laender-archive.mjs --prune-letters --apply   removes it
+//
+// Run as the app user, on the server. It reads docs/index.jsonl, deletes a
+// stored file only where no URL that stays maps to the same content, and
+// appends a `removed` line per URL so the index says what happened. It
+// fetches nothing and leaves lists/ alone. Run it again after a rule here
+// is widened.
 //
 // IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
 // Länder's publications, kept as evidence; serving them again is a separate
-// decision (licence, and the Stellungnahmen are not fetched at all). Pull it
-// to look at it:
+// decision (licence). Pull it to look at it:
 //
 //   rsync -az root@<SERVER_IP>:/var/lib/begutachtungs-monitor/laender/ .cache/laender/
 //
 // Sizes at the start: the list is 355 KB a day, ~40 KB gzipped; the documents
 // are the weight — budgeted at 1–2 GB a year, on a disk with 24 GB free.
 import { createHash } from 'node:crypto'
-import { createWriteStream, existsSync } from 'node:fs'
-import { appendFile, mkdir, readFile, rename, rm, statfs, writeFile } from 'node:fs/promises'
+import { createWriteStream, existsSync, realpathSync } from 'node:fs'
+import { appendFile, mkdir, readdir, readFile, rename, rm, statfs, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 const STATE = process.env.STATE_DIRECTORY?.split(':')[0] || '/var/lib/begutachtungs-monitor'
@@ -84,6 +117,108 @@ const GONE = new Set([404, 410])
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/**
+ * @typedef {{ title?: string, url: string }} ArchiveDocument
+ * @typedef {{ land: string, id: string, url?: string, runBy?: string }} ArchiveDraft
+ * @typedef {'letter' | 'stellungnahme'} WithheldReason
+ */
+
+/*
+ * The letters a Land lists among a draft's documents, by the words it titles
+ * them with — each a word of its own, so a law's „Ausschreibung",
+ * „Vorschreibung" or „Rundschreiben" is none:
+ *   Anschreiben            Kärnten, Verordnungsentwürfe (tile 1615), as
+ *                          `VO_LETTER_RE` in server/utils/laender/kaernten.ts
+ *   Begleitschreiben       Kärnten, the same pattern; Tirol's Landtag
+ *                          record lists one (not among the documents today)
+ *   Versendeschreiben      Steiermark (`parseStmkDraftPage`); by postback
+ *                          only, so not fetched today either
+ *   Begutachtungsschreiben Tirol, Verordnungsentwürfe in the
+ *                          Informationsregister: „Begutachtungsschreiben
+ *                          extern" (`tirolVoOf`)
+ */
+const LETTER_WORD_RE = /(?<!\p{L})(?:An|Begleit|Versende|Begutachtungs)schreiben(?!\p{L})/iu
+
+/*
+ * Kärnten's Verordnungsentwürfe: the department's cover letter, as the
+ * reader finds it (`VO_LETTER_RE`, kaernten.ts — keep the two in step). Read
+ * there for its date and span only (`ktnVoLetter`). On the fixtures of
+ * 23.10.2026 „Anschreiben" (1615), „Begutachtung - Akt" (1369) and
+ * „Begutachtungsverfahren Europaschutzgebiet Turnersee" (1631). Only for
+ * these drafts (`ktn-v…`): elsewhere „Begutachtungsverfahren …" may be a
+ * draft's own name.
+ */
+const KTN_VO_LETTER_RE = /Anschreiben|Begleitschreiben|^Begutachtungsverfahren\b|^Begutachtung - Akt$/i
+
+/*
+ * Kärnten's Ausschuss-Begutachtung (`runBy: 'landtag'`): its one document,
+ * „Selbständiger Antrag samt Gesetz und Erläuterungen", is the Landtag
+ * president's letter with the Antrag behind it (kaernten.ts, `LANDTAG_MARK_RE`),
+ * and the reader reads it as the letter at the draft's own address
+ * (`ktnLandtagLetterOf(entry.draft.url)` in sources.ts). The letter and the
+ * Antrag are one file, so the Antrag's text is not stored either; Kärnten
+ * keeps its archive pages online since 2021. The title is the fallback for
+ * the index, which carries neither `runBy` nor the draft's address.
+ */
+const KTN_LANDTAG_LETTER_RE = /^Selbständiger Antrag\b/i
+
+/*
+ * A Stellungnahme among the documents. The readers keep them apart by
+ * position or by a title that opens with the word (`tirolVoOf`:
+ * `^Stellungnahme\b`, which a title „Stellungnahmen …" or „AK Tirol –
+ * Stellungnahme" passes; Steiermark's and Burgenland's labels); this catches
+ * the word anywhere, as a word of its own — „Stellungnahmefrist" is none.
+ */
+const STATEMENT_WORD_RE = /(?<!\p{L})Stellungnahmen?(?!\p{L})/iu
+
+/**
+ * What a Land lists as a draft's document and evidently is none, which no
+ * title can show: recorded where the monitor reads it by content
+ * (`notADraft`, server/utils/laender/texts/read.ts, and
+ * tests/laenderDraftPdf.test.ts). The address is Salzburg's for its document
+ * number (`documentNumber`, salzburg.ts): a draft's id is the number of
+ * the document filed as its „Entwurf" (`salzburgDrafts`).
+ * @type {readonly { url: string, land: string, draft: string, reason: WithheldReason, what: string, since: string }[]}
+ */
+export const MISFILED = [
+  {
+    url: 'https://service.salzburg.gv.at/pub/get/23088',
+    land: 'sbg',
+    draft: 'sbg-23088',
+    reason: 'stellungnahme',
+    what: 'filed as the „Entwurf" of 23088: the Stellungnahme of the Gemeindeverband',
+    since: '05.12.2026',
+  },
+  {
+    url: 'https://service.salzburg.gv.at/pub/get/7365',
+    land: 'sbg',
+    draft: 'sbg-7365',
+    reason: 'letter',
+    what: 'filed as the „Entwurf" of 7365: the Land\'s own covering letter',
+    since: '05.12.2026',
+  },
+]
+
+/**
+ * Why a document of the list is not stored, or null where it is. From what
+ * both the list and the index carry — the Land, the draft's id, the title,
+ * the address — and, from the list only, `runBy` and the draft's address.
+ * @param {ArchiveDocument} doc
+ * @param {ArchiveDraft} draft
+ * @returns {WithheldReason | null}
+ */
+export function withheldReason(doc, draft) {
+  const title = (doc.title ?? '').replace(/\s+/g, ' ').trim()
+  const misfiled = MISFILED.find((m) => m.url === doc.url)
+  if (misfiled) return misfiled.reason
+  if (LETTER_WORD_RE.test(title)) return 'letter'
+  if (draft.land === 'ktn' && draft.id?.startsWith('ktn-v') && KTN_VO_LETTER_RE.test(title)) return 'letter'
+  if (draft.land === 'ktn' && draft.runBy === 'landtag' && draft.url === doc.url) return 'letter'
+  if (draft.land === 'ktn' && KTN_LANDTAG_LETTER_RE.test(title)) return 'letter'
+  if (STATEMENT_WORD_RE.test(title)) return 'stellungnahme'
+  return null
+}
+
 async function writeAtomic(path, data) {
   const tmp = `${path}.tmp`
   await writeFile(tmp, data)
@@ -103,7 +238,12 @@ async function readList() {
   return { text, body }
 }
 
-async function readIndex(path) {
+/**
+ * The index, the last line per URL.
+ * @param {string} path
+ * @returns {Promise<Map<string, any>>}
+ */
+export async function readIndex(path) {
   const known = new Map()
   let text
   try {
@@ -121,6 +261,90 @@ async function readIndex(path) {
     }
   }
   return known
+}
+
+/**
+ * The documents of today's list still to fetch, and the counts the summary
+ * line gives. A letter or Stellungnahme (`withheldReason`) is skipped before
+ * the index is asked: a URL the prune took out of the index has no `sha256`
+ * there any more and would otherwise be wanted again.
+ * @param {readonly any[]} items
+ * @param {Map<string, any>} known
+ */
+export function selectWanted(items, known) {
+  const wanted = []
+  const seen = new Set()
+  const hosts = new Set()
+  let postbackOnly = 0, malformed = 0, withheld = 0
+  for (const item of items) {
+    for (const doc of item.documents ?? []) {
+      if (seen.has(doc.url)) continue
+      seen.add(doc.url)
+      if (withheldReason(doc, item)) { withheld++; continue }
+      const entry = known.get(doc.url)
+      if (entry && (entry.sha256 || GONE.has(entry.status))) continue
+      let at
+      try {
+        at = new URL(doc.url)
+      } catch {
+        malformed++
+        continue
+      }
+      if (at.protocol !== 'https:') { malformed++; continue }
+      if (at.hash.startsWith('#dok=')) { postbackOnly++; continue }
+      hosts.add(at.host)
+      wanted.push({ url: doc.url, host: at.host, land: item.land, draft: item.id, title: doc.title })
+    }
+  }
+  return { wanted, seen, hosts, postbackOnly, malformed, withheld }
+}
+
+/**
+ * Removes from the store what `withheldReason` now excludes (see the head).
+ * A dry run unless `apply`. Never fetches, never touches lists/.
+ * @param {string} dir the archive's directory, holding docs/
+ * @param {{ apply?: boolean, log?: (line: string) => void, now?: () => string }} [options]
+ */
+export async function pruneLetters(dir, { apply = false, log = console.log, now = () => new Date().toISOString() } = {}) {
+  const docsDir = join(dir, 'docs')
+  const indexPath = join(docsDir, 'index.jsonl')
+  const known = await readIndex(indexPath)
+  const out = []
+  const kept = new Set()
+  for (const entry of known.values()) {
+    if (!entry.sha256) continue
+    const reason = withheldReason({ title: entry.title, url: entry.url }, { land: entry.land, id: entry.draft })
+    if (reason) out.push({ entry, reason })
+    else kept.add(entry.sha256)
+  }
+  // Stored by content: the file goes only where no URL that stays shares it.
+  const files = new Map()
+  for (const name of await readdir(docsDir).catch(() => [])) {
+    const sha = /^([0-9a-f]{64})\./.exec(name)?.[1]
+    if (sha) files.set(sha, [...(files.get(sha) ?? []), name])
+  }
+  const deleted = new Set()
+  let shared = 0
+  for (const { entry, reason } of out) {
+    const names = files.get(entry.sha256) ?? []
+    const isShared = kept.has(entry.sha256)
+    if (isShared) shared++
+    const what = isShared ? 'file kept: another URL stores the same content' : names.length ? names.join(', ') : 'no file'
+    log(`${apply ? 'removed' : 'would remove'} ${reason} ${entry.land} ${entry.draft} „${entry.title}" ${entry.url} (${what})`)
+    if (!apply) continue
+    if (!isShared) {
+      for (const name of names) {
+        if (deleted.has(name)) continue
+        await rm(join(docsDir, name), { force: true })
+        deleted.add(name)
+      }
+    }
+    await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: reason, removedAt: now() }) + '\n')
+  }
+  const toDelete = new Set(out.filter(({ entry }) => !kept.has(entry.sha256)).flatMap(({ entry }) => files.get(entry.sha256) ?? []))
+  log(`prune: ${out.length} stored letters or Stellungnahmen, ${toDelete.size} files ${apply ? 'deleted' : 'to delete'}, ${shared} kept for another URL` +
+    (apply ? '' : '; dry run, nothing changed (add --apply to remove)'))
+  return { entries: out.length, files: toDelete.size, shared }
 }
 
 function extensionOf(url, contentType) {
@@ -204,29 +428,7 @@ async function main() {
 
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
-  const wanted = []
-  const seen = new Set()
-  const hosts = new Set()
-  let postbackOnly = 0, malformed = 0
-  for (const item of body.items) {
-    for (const doc of item.documents ?? []) {
-      if (seen.has(doc.url)) continue
-      seen.add(doc.url)
-      const entry = known.get(doc.url)
-      if (entry && (entry.sha256 || GONE.has(entry.status))) continue
-      let at
-      try {
-        at = new URL(doc.url)
-      } catch {
-        malformed++
-        continue
-      }
-      if (at.protocol !== 'https:') { malformed++; continue }
-      if (at.hash.startsWith('#dok=')) { postbackOnly++; continue }
-      hosts.add(at.host)
-      wanted.push({ url: doc.url, host: at.host, land: item.land, draft: item.id, title: doc.title })
-    }
-  }
+  const { wanted, seen, hosts, postbackOnly, malformed, withheld } = selectWanted(body.items, known)
 
   const blockedHosts = new Set()
   let stored = 0, gone = 0, failed = 0, skipped = 0, fetches = 0, storedBytes = 0
@@ -269,10 +471,25 @@ async function main() {
       if (result.status === 403 || result.status === 429) blockedHosts.add(host)
     }
   }
-  console.log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
+  console.log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters or Stellungnahmen (not stored); stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
 }
 
-main().catch((err) => {
-  console.error(err.message)
-  process.exit(1)
-})
+/** The command line: the daily run, or the prune (see the head). */
+async function run(args) {
+  const prune = args.includes('--prune-letters')
+  const unknown = args.filter((a) => a !== '--prune-letters' && a !== '--apply')
+  if (unknown.length || (args.includes('--apply') && !prune)) {
+    throw new Error(`usage: laender-archive.mjs [--prune-letters [--apply]]; not understood: ${args.join(' ')}`)
+  }
+  if (prune) await pruneLetters(DIR, { apply: args.includes('--apply') })
+  else await main()
+}
+
+// Run only as the entry point, so a test can import the functions above.
+const entry = process.argv[1] ? realpathSync(process.argv[1]) : null
+if (entry === fileURLToPath(import.meta.url)) {
+  run(process.argv.slice(2)).catch((err) => {
+    console.error(err.message)
+    process.exit(1)
+  })
+}
