@@ -69,6 +69,8 @@
  *     made the entry after it, „Keine Open-Data-Lizenz ausgewiesen", read
  *     as „no permission" (maintainer, 05.12.2026). The credit lines name
  *     „Land Oberösterreich" (`landPublisherDe`).
+ *   - Volksbegehren (05.12.2026): the entry says what is shown of them,
+ *     as the Begutachtung's does; until then it named no field at all.
  *
  * Read again at the sources on 04.12.2026, nothing changed: Parliament's
  * overview „Daten und Lizenz" („25 Datensätze, die unter CC BY 4.0
@@ -167,7 +169,8 @@ const OOE = {
             Petitionen an den Nationalrat und an den Bundesrat und
             parlamentarische Bürgerinitiativen, samt der Zahl der
             Unterstützungen. Für Volksbegehren führt das Parlament keinen
-            eigenen Datensatz und nennt keine Lizenz.
+            eigenen Datensatz und nennt keine Lizenz; der Monitor zeigt von
+            ihnen Titel, Daten und die Schritte im Nationalrat.
           </dd>
         </div>
         <div id="parlament-begutachtung">
