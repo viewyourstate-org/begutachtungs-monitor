@@ -57,3 +57,38 @@ describe('LAND_COMMITTEE_TEXT', () => {
     expect(landCommitteeSentenceDe('w')).toBe(notRead)
   })
 })
+
+/*
+ * A Beschluss without its vote (05.12.2026): the row stays and says why, by
+ * the lead word the evidence carries (`LAND_VOTE_GAP_DE`).
+ */
+describe('a Landtag\'s vote the monitor does not have', async () => {
+  const { landVoteGapDe, LAND_LANDTAG_DE } = await import('../shared/utils/laender')
+  const { splitGap } = await import('../shared/utils/gaps')
+  const none = { report: null }
+  const report = { report: { date: null, label: 'Ausschussbericht', url: 'https://www.salzburg.gv.at/00201lpi/x.pdf' } }
+
+  it('names the Land\'s body and whose gap it is', () => {
+    expect(landVoteGapDe('ktn', none, 'draft')).toBe('Nicht im Monitor: Wie der Kärntner Landtag abgestimmt hat, liest der Monitor nicht. Die Seiten des Landes, aus denen er den Beschluss kennt, nennen ihn ohne Abstimmung.')
+    expect(landVoteGapDe('t', none, 'draft')).toMatch(/^Nicht im Monitor: Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht\./)
+    expect(splitGap(landVoteGapDe('ooe', none, 'draft'))?.kind).toBe('outOfScope')
+    // Salzburg: a report read without its vote is a failed reading; no report linked is scope.
+    expect(splitGap(landVoteGapDe('sbg', report, 'draft'))?.kind).toBe('unreadable')
+    expect(splitGap(landVoteGapDe('sbg', none, 'draft'))?.kind).toBe('outOfScope')
+    expect(splitGap(landVoteGapDe('sbg', report, 'law'))?.kind).toBe('unreadable')
+  })
+
+  it('on a law\'s page, RIS\'s day without a vote, for every other Land', () => {
+    for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'stmk', 't', 'vbg', 'w'] as LandCode[]) {
+      expect(landVoteGapDe(land, none, 'law')).toBe(`Nicht im Monitor: Wie ${LAND_LANDTAG_DE[land]} abgestimmt hat, liest der Monitor bei diesem Gesetz nicht: Das Rechtsinformationssystem nennt nur den Tag des Beschlusses.`)
+    }
+  })
+
+  it('never claims the Land publishes no vote', () => {
+    for (const land of Object.keys(LAND_LANDTAG_DE) as LandCode[]) {
+      for (const page of ['draft', 'law'] as const) {
+        for (const l of [none, report]) expect(splitGap(landVoteGapDe(land, l, page))?.kind).not.toBe('notPublished')
+      }
+    }
+  })
+})

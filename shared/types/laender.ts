@@ -268,6 +268,12 @@ export interface LandLandtag {
   motions: LandProcedureStep[]
   /** The Beschluss: its date and the vote, the record's text after „Antrag angenommen". */
   decision: { date: string | null; vote: string | null } | null
+  /**
+   * How the committee voted, in the record's words, where the record gives
+   * it and not the plenary's (Tirol, `tirolCommitteeVote`): „Einstimmig",
+   * „Mehrheitlich (gegen FPÖ und Grüne)". Never stands in for `decision.vote`.
+   */
+  committeeVote?: string | null
 }
 
 export interface LandDraftDetail {

@@ -42,7 +42,7 @@
  * the values are handed in rather than guessed or fetched here.
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
-import type { BgblOutcome, BundesratObjection, DraftDetail, EnactmentInfo, HouseVote, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, RisConsultation, VorlageDetail } from '#shared/types'
+import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
 import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
@@ -53,7 +53,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
-import { listDe } from './geltendeFassung'
+import { listDe, listSeparatorDe } from './geltendeFassung'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftsDe, draftNounDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
@@ -582,11 +582,9 @@ export function parliamentOutcome(
 }
 
 /** "ÖVP", "ÖVP und SPÖ", "ÖVP, SPÖ und NEOS" — upstream's club names,
- *  never a prettier list of our own (`HouseVote`). */
-const clubsDe = (clubs: readonly string[]): string =>
-  clubs.length < 2
-    ? clubs[0] ?? ''
-    : `${clubs.slice(0, -1).join(', ')} und ${clubs.at(-1)}`
+ *  never a prettier list of our own (`HouseVote`). The page's one German
+ *  list (`listDe`; `listSeparatorDe` where the items are links). */
+const clubsDe = listDe
 
 /**
  * How the clubs voted, as one phrase — „alle Klubs dafür" or „ÖVP, SPÖ und
@@ -596,22 +594,96 @@ const clubsDe = (clubs: readonly string[]): string =>
  * `parliamentOutcome` above: the phrase is built so it works bare in the
  * row and as the tail of „In dritter Lesung stimmten …" in the section.
  *
- * Deliberately not „einstimmig" where nobody was against: parliament
+ * Not „einstimmig" where a club list has nobody against: parliament
  * records the show of hands per Klub, so what we know is that every club
- * was in favour, not that every deputy was — and upstream keeps „Einstimmig"
- * as its own separate vocabulary for the records where it means that.
+ * was in favour, not that every deputy was. „einstimmig" only where the
+ * record itself says „Einstimmig" instead of a list (`UnanimousVote`,
+ * 05.12.2026): Parliament's own word, quoted, not our reading of a list.
+ *
+ * The members without a Klub, where the record names them („OF",
+ * `KlubVote.withoutKlub`), stand as `members` „ohne Klub" on their side —
+ * „ÖVP und GRÜNE dafür, SPÖ, FPÖ und Bundesräte ohne Klub dagegen" — and
+ * „alle Klubs" stays the Klubs (05.12.2026).
  *
  * It says nothing about WHY a club voted as it did, and nothing about any
  * Stellungnahme: the vote is on the whole bill in the third reading, so it
  * is the end of the chain, never evidence about a single §.
  */
-export function voteLineDe(vote: HouseVote | null | undefined): string | null {
+export function voteLineDe(vote: RecordedVote | null | undefined, members: 'Abgeordnete' | 'Bundesräte' = 'Abgeordnete'): string | null {
   if (!vote) return null
+  if ('einstimmig' in vote) return 'einstimmig'
   const { infavor, against } = vote
-  if (!infavor.length && !against.length) return null
-  if (!against.length) return 'alle Klubs dafür'
-  if (!infavor.length) return 'alle Klubs dagegen'
-  return `${clubsDe(infavor)} dafür, ${clubsDe(against)} dagegen`
+  const withoutKlub = vote.withoutKlub ? `${members} ohne Klub` : null
+  const pro = withoutKlub && vote.withoutKlub === 'infavor' ? [...infavor, withoutKlub] : infavor
+  const contra = withoutKlub && vote.withoutKlub === 'against' ? [...against, withoutKlub] : against
+  if (!pro.length && !contra.length) return null
+  // „alle Klubs" only where there are Klubs on the one side and nobody on the other.
+  if (!contra.length && infavor.length) return `${kept('alle Klubs', withoutKlub).join(' und ')} dafür`
+  if (!pro.length && against.length) return `${kept('alle Klubs', withoutKlub).join(' und ')} dagegen`
+  if (!contra.length) return `${clubsDe(pro)} dafür`
+  if (!pro.length) return `${clubsDe(contra)} dagegen`
+  return `${clubsDe(pro)} dafür, ${clubsDe(contra)} dagegen`
+}
+
+/** A piece of a frame row: plain text, or text the template links. */
+export type RowPart = { text: string; href?: string }
+
+/**
+ * The row „Im Plenum" of „Im Parlament" (05.12.2026): the Abänderungsanträge
+ * the Nationalrat adopted, each with its movers' Klubs, and the session —
+ * „Angenommen: Abänderungsantrag AA-19 von ÖVP, SPÖ und NEOS, 35. Sitzung
+ * des Nationalrates". The numbers and the session are parts with an `href`
+ * for the template to link; `text` is the row as plain text.
+ *
+ * By Klub, never a deputy by name (docs/decisions/framing.md, „A Klub is
+ * named where the source names it"). A motion whose movers could not be
+ * named (`AdoptedAmendment.moverClubs` null) stands by its number alone:
+ * one thing less, never some of its Klubs. The motion's own vote is not
+ * shown; the third reading's row stands beside it („Club votes").
+ * Null where none was adopted.
+ */
+export function plenaryAmendmentsRowDe(p: PlenaryAmendments | null | undefined): { parts: RowPart[]; text: string } | null {
+  const motions = p?.amendments ?? []
+  if (!motions.length) return null
+  const parts: RowPart[] = [{ text: `Angenommen: ${motions.length > 1 ? 'Abänderungsanträge' : 'Abänderungsantrag'} ` }]
+  motions.forEach((motion, i) => {
+    const sep = listSeparatorDe(i, motions.length)
+    if (sep) parts.push({ text: sep })
+    parts.push({ text: motion.label, href: motion.url })
+    if (motion.moverClubs?.length) parts.push({ text: ` von ${clubsDe(motion.moverClubs)}` })
+  })
+  if (p?.session) parts.push({ text: ', ' }, { text: p.session.label, href: p.session.url })
+  return { parts, text: parts.map((part) => part.text).join('') }
+}
+
+/* The Bundesrat's decision in its own words, as the frame row opens it
+ * (05.12.2026, `BundesratDecisionKind`). Short, and only what the stage
+ * says: what the Bundesrat resolved, never why. */
+const BUNDESRAT_DECISION_DE: Record<BundesratDecisionKind, string> = {
+  'kein-einspruch': 'Kein Einspruch',
+  'zustimmung-verfassung': 'Zustimmung zu Verfassungsbestimmungen erteilt',
+  'zustimmung-laender': 'Zustimmung in Angelegenheiten des selbständigen Wirkungsbereichs der Länder erteilt',
+  'zustimmung-frist': 'Zustimmung zur Frist für die Ausführungsgesetze erteilt',
+  zustimmung: 'Zustimmung erteilt',
+}
+
+/**
+ * The row „Bundesrat" of „Im Parlament" where the Bundesrat raised no
+ * Einspruch (05.12.2026): each decision and, where the stage keeps it, how
+ * the Klubs voted — „Kein Einspruch, ÖVP, SPÖ und NEOS dafür, FPÖ und GRÜNE
+ * dagegen." The vote is `voteLineDe`, the third reading's phrase („Club
+ * votes": „alle Klubs dafür" for a list with nobody against, „einstimmig"
+ * where the stage says „Einstimmig" or „Einhellig"; the members without a
+ * Klub as „Bundesräte ohne Klub"). Where the stage records the vote
+ * otherwise („mehrstimmig", namentlich), the decision stands alone. Null
+ * where none of a measured form was read — never a guess — and where an
+ * Einspruch stands: `bundesratRowDe` says that.
+ */
+export function bundesratDecisionRowDe(e: Pick<EnactmentInfo, 'bundesratDecisions' | 'bundesratObjection'>): string | null {
+  if (e.bundesratObjection) return null
+  const decisions = e.bundesratDecisions ?? []
+  if (!decisions.length) return null
+  return `${decisions.map((d) => kept(BUNDESRAT_DECISION_DE[d.kind], voteLineDe(d.vote, 'Bundesräte')).join(', ')).join('; ')}.`
 }
 
 /* What parliament did, as the first row of „Im Parlament"'s frame. One

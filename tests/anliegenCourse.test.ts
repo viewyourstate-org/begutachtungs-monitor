@@ -20,12 +20,12 @@ import {
   participationOf,
   presentersOf,
   readAnliegenCourse,
-  readClubVote,
   reduceAnliegenContent,
   stagesByDate,
   type AnliegenContent,
   type RawAnliegenPhase,
 } from '../server/utils/parliament/anliegen'
+import { readClubVote } from '../server/utils/parliament/clubVote'
 
 const fixture = (name: string): AnliegenContent =>
   (JSON.parse(readFileSync(new URL(`./fixtures/anliegen/${name}.json`, import.meta.url), 'utf8')) as { content: AnliegenContent }).content

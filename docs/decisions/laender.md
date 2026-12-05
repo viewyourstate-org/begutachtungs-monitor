@@ -101,6 +101,20 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   members named there are never named (§12.61; the rule for every Landtag
   document: `legal.md`, „No deputy of a Landtag is named"). In Land submitter data only
   unambiguous organisation and authority abbreviations are expanded (§12.64).
+- **A Landtag's vote stands in the record's words, and where the monitor
+  has none, the row says why** (05.12.2026, `landVoteGapDe`,
+  `LAND_VOTE_GAP_DE` in `shared/utils/laender.ts`). Once a Beschluss is
+  known the row „Abstimmung" stays. The lead word by evidence: „Nicht im
+  Monitor" where the monitor does not read the place the vote is published
+  (Kärnten, Tirol's plenary, a law page from RIS: the Landtag's protocols),
+  „Nicht lesbar" where it read the document that carries the vote and found
+  none (Salzburg's report), „Nicht veröffentlicht" only with proof that the
+  Land publishes no vote — no Land has given it. A committee's vote is its
+  own row, „Abstimmung im Ausschuss", never the plenary's (Tirol,
+  `tirolCommitteeVote`). No deputy by name: Tirol's rapporteur leaves the
+  committee's step (`withoutRapporteur`), Salzburg's deputies without a Klub
+  stay „der Abg. ohne Fraktionszugehörigkeit" (`withoutDeputies`); a vote
+  that could still carry a name is not said.
 - **The title search takes no law passed on or before its draft's Frist**
   (04.12.2026, `lawDecidedAt` in `lgblSearch.ts`): a Landtag does not pass
   the outcome of a Begutachtung still running. The day is RIS's
@@ -342,6 +356,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Länder LGBl title match (Oberösterreich oracle) | 77 of 83 right, at most 2 wrong | (§12.43) |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
+| Landtag votes read | Oberösterreich 81 of 81 Beschlüsse (64 name the Klubs, 17 say „mehrstimmig" alone); Salzburg 53 of 54 reports (22 name the Klubs, 29 „einstimmig"; 7 named deputies without a Klub, now withheld); Tirol's committee 22 of 22 decisions written out, its plenary 0 of 20; Kärnten 0 of 35 Beschlüsse | the caches (86 Oberösterreich records, 54 Salzburg reports, 26 Tirol Gesetzesvorlagen, Kärnten's pages of 2021 and 2026) · 05.12.2026 |
 | Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |

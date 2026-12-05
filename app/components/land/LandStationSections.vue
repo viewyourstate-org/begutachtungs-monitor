@@ -3,6 +3,7 @@ import type { LandCode, LandConsultation, LandLandtag, LandProcedureStep, LandTe
 import type { Fact } from '~/components/ui/FactList.vue'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
+import { landVoteGapDe } from '#shared/utils/laender'
 import { afterFristDe } from '~/utils/spine'
 import ListBox from '~/components/ui/ListBox.vue'
 
@@ -82,17 +83,23 @@ const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
 /* The frame of „Im Landtag", in „Im Parlament"'s order: where it stands,
    the committee, the motions, the vote. A row is missing where the record
    names nothing — never „keine", which a step the record files under
-   another wording would turn into a false negative. */
+   another wording would turn into a false negative. The vote is the
+   exception (05.12.2026): once the Landtag has decided, the row stays, and
+   where the monitor has no vote it says why (`landVoteGapDe`). A committee's
+   vote stands in its own row, never as the plenary's (Tirol). */
 const landtagFacts = computed<Fact[]>(() => {
   const l = props.landtag
   if (!l) return []
   return [
     { key: 'stand', title: 'Stand', text: l.decision ? (l.decision.date ? `Beschlossen am ${formatDateDe(l.decision.date)}` : 'Beschlossen') : 'In Behandlung' },
     ...(l.committee || l.report ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
+    ...(l.committeeVote ? [{ key: 'abstimmung-ausschuss', title: 'Abstimmung im Ausschuss', text: l.committeeVote }] : []),
     ...(l.motions.length ? [{ key: 'antraege', title: l.motions.length > 1 ? 'Anträge' : 'Antrag' }] : []),
-    ...(l.decision?.vote ? [{ key: 'abstimmung', title: 'Abstimmung', text: l.decision.vote }] : []),
+    ...(l.decision ? [{ key: 'abstimmung', title: 'Abstimmung', text: l.decision.vote ?? undefined }] : []),
   ]
 })
+/* Why the Beschluss stands without its vote, in the Land's terms. */
+const voteGap = computed(() => (props.land && props.landtag?.decision && !props.landtag.decision.vote ? landVoteGapDe(props.land, props.landtag, 'draft') : null))
 /* „Beilage 1420/2026" — what the report is cited by. */
 const reportName = computed(() => {
   const r = props.landtag?.report
@@ -158,6 +165,9 @@ const reportName = computed(() => {
                 <LandStepText :step="m" />
               </li>
             </ul>
+          </template>
+          <template v-if="voteGap" #value-abstimmung>
+            <GapNote :text="voteGap" class="text-ink-secondary" />
           </template>
         </FactList>
         <SectionCredits :sources="[]" :marked="false">

@@ -48,9 +48,30 @@ and copy everywhere. What an entry holds, and the other areas:
   the source names as responsible for that step, the ministry that sent a
   draft for its Frist and its Erläuterungen, and to nobody by guess. The
   side that was kept stands as plainly as the side that was not. Why
-  something happened is not in the data and is not said. Ministries first:
-  the party axis stays rejected („Rejected alternatives") until the
-  maintainer decides otherwise.
+  something happened is not in the data and is not said. The Klubs are the
+  second axis, under the next rule.
+- **A Klub is named where the source names it, for the act the source
+  records it doing** (05.12.2026, maintainer's decision; the party axis
+  stood under „Rejected alternatives" until then). Parliament's records name
+  the Klub at each act of its own: the vote in the third reading, the
+  Bundesrat's decision, the movers of an Antrag and of an Abänderungsantrag
+  (`frak_code` in `names[]`), the members who hand in a Petition. A Landtag's
+  record names them where it does: Salzburg's report gives the vote and the
+  party of a motion, Oberösterreich's record the vote in its own words.
+  Three things stay as they were. A Klub is never derived from a minister,
+  a ministry or a coalition: a ministry is no party, the Begutachtung's
+  sources name none, and in Oberösterreich and Niederösterreich every larger
+  party sits in the Landesregierung (Proporz). „Blocking" is still not
+  observable, so nothing about a draft without a Vorlage is booked to a
+  Klub. A Klub stands by its name, never a deputy by theirs: the movers of
+  a motion are „ÖVP, SPÖ und NEOS", not three people. Per law, the facts
+  stand wherever the source has them; a Land whose record shows the
+  decision without the vote says so (`GapNote`). Across a period, a figure
+  per Klub only against an official yardstick, as for the ministries
+  (planned: the laws on Antrag with and without a Begutachtung, against
+  GRECO's recommendation i, which names drafts „emanating … from
+  parliament"); a tally of how often each Klub voted for or against has
+  none and stays out.
 - **A figure or a mark may be set against a yardstick only if an official
   body set it** (27.11.2026, maintainer's decision): a law or an ordinance
   (the six-week Frist of § 9 Abs. 3 WFA-Grundsatz-Verordnung), a resolution
@@ -207,7 +228,17 @@ and copy everywhere. What an entry holds, and the other areas:
   „pending" covers the first 180 days (§12.32).
 - **Club votes:** „alle Klubs dafür", never „einstimmig"; no counts derived
   from seats, no per-party scorecard. The vote covers the whole law and never
-  stands as a verdict on a § or a Stellungnahme (§12.34).
+  stands as a verdict on a § or a Stellungnahme (§12.34). The same phrase
+  for every vote a record keeps by Klub: the third reading and the
+  Bundesrat's decision (`voteLineDe`, 05.12.2026). An adopted
+  Abänderungsantrag names its movers' Klubs, not its vote: the third
+  reading's row stands beside it. Where the record keeps no Klub list but
+  its own word „Einstimmig" (the Bundesrat until its 944th sitting
+  „Einhellig"), the row says „einstimmig": the record's word, not our
+  reading of a per-Klub list; „mehrstimmig" and namentliche Abstimmungen
+  stay without a phrase. The Bundesrat's „OF" is written „Bundesräte ohne
+  Klub" on its side of the vote, never as a Klub (05.12.2026, maintainer's
+  decision).
 - **A failed source says so; it never renders as an empty result.** An empty
   answer names what was searched. „Nothing found" for something unchecked is
   the most expensive lie the product can tell. A failed fetch never counts
@@ -597,10 +628,18 @@ names its remainder; each yardstick was read at its source that day.
   criteria are choices of the one who counts, and the sum is a ranking in
   all but its order. The table per ministry shows the counts and stops
   there.
-- **A party axis.** The sources carry no party; „blocking" is not observable
-  (a Begutachtung without a Vorlage covers coalition disputes, elections,
-  changed EU law, merged drafts and rightly withdrawn ones); and before
-  Parliament only governing parties appear.
+- **A party axis derived from the government** (narrowed 05.12.2026; until
+  then the whole party axis stood here). „Blocking" is not observable (a
+  Begutachtung without a Vorlage covers coalition disputes, elections,
+  changed EU law, merged drafts and rightly withdrawn ones), and before
+  Parliament only governing parties would appear, through their ministers.
+  The reason that fell: „the sources carry no party" — Parliament's records
+  name the Klub at every act of its own (rule „A Klub is named where the
+  source names it").
+- **A tally of each Klub's votes over a period.** No official body set a
+  yardstick for it; opposition Klubs would read as obstructing and
+  governing ones as agreeing, which says nothing about what became of a
+  draft (05.12.2026).
 - **A threshold on the new period's age for carrying over open deadlines.**
   Every threshold would have been wrong at one of the last two changes
   (§12.36).

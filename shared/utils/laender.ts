@@ -10,7 +10,7 @@
  * Pure module (auto-imported; vitest imports it relatively).
  */
 import { gapDe } from './gaps'
-import type { DraftStation, LandCode, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandLandtag, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -252,6 +252,65 @@ export const LAND_COMMITTEE_SENTENCE_DE: Record<LandCommitteeText, string> = {
 
 export function landCommitteeSentenceDe(land: LandCode): string {
   return LAND_COMMITTEE_SENTENCE_DE[LAND_COMMITTEE_TEXT[land] ?? 'reportNotRead']
+}
+
+/** Each Landtag as its sentences name it, with the article: „Wie der Kärntner Landtag abgestimmt hat". */
+export const LAND_LANDTAG_DE: Record<LandCode, string> = {
+  bgld: 'der Burgenländische Landtag',
+  ktn: 'der Kärntner Landtag',
+  noe: 'der NÖ Landtag',
+  ooe: 'der Oö. Landtag',
+  sbg: 'der Salzburger Landtag',
+  stmk: 'der Landtag Steiermark',
+  t: 'der Tiroler Landtag',
+  vbg: 'der Vorarlberger Landtag',
+  w: 'der Wiener Landtag',
+}
+
+/**
+ * Why a Landtag's Beschluss stands without its vote (05.12.2026): the row
+ * stays and says so, never silence (`docs/decisions/framing.md`, „A Klub is
+ * named where the source names it"). The lead word by evidence
+ * (`docs/decisions/laender.md`, „A Landtag's vote"): „Nicht im Monitor"
+ * where the monitor does not read the place the vote is published — the
+ * Landtag's protocols —, „Nicht lesbar" where it read the document that
+ * carries it and found none, „Nicht veröffentlicht" only with proof that
+ * the Land publishes no vote, which no Land has given.
+ *
+ *  - `ooe` — the Landtag's record gives the vote after „Antrag angenommen"
+ *    (81 of 81 Beschlüsse in the cache); a step with nothing after it
+ *    leaves only the Wortprotokolle, not read.
+ *  - `ktn` — the Verfassungsdienst's pages the monitor reads list the
+ *    Beschluss with its sitting and no vote (35 of 35, 2021 and 2026).
+ *  - `t` — the Landtagsevidenz gives the vote in the committee's row only;
+ *    its plenary rows and „Annahme Landtag" carry none (20 of 20).
+ *  - `sbgUnread` / `sbgNoReport` — Salzburg's vote is read from the
+ *    committee's report: one the monitor read without finding it, or a law
+ *    whose report RIS does not link (6 of 374 laws with a linked Vorlage).
+ *  - `ris` — a Landesgesetz without a draft (`LandLawPage`): RIS gives the
+ *    day of the Beschluss and no vote.
+ */
+export const LAND_VOTE_GAP_DE = {
+  ooe: gapDe('outOfScope', 'Eine Abstimmung nennt das Verzeichnis des Oö. Landtags bei diesem Beschluss nicht, und seine Wortprotokolle liest der Monitor nicht.'),
+  ktn: gapDe('outOfScope', 'Wie der Kärntner Landtag abgestimmt hat, liest der Monitor nicht. Die Seiten des Landes, aus denen er den Beschluss kennt, nennen ihn ohne Abstimmung.'),
+  t: gapDe('outOfScope', 'Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht. Die Seite des Landtags zum Gegenstand nennt die Abstimmung nur im Ausschuss.'),
+  sbgUnread: gapDe('unreadable', 'Wie der Salzburger Landtag abgestimmt hat, las der Monitor aus dem Bericht des Ausschusses nicht heraus.'),
+  sbgNoReport: gapDe('outOfScope', 'Wie der Salzburger Landtag abgestimmt hat, liest der Monitor aus dem Bericht des Ausschusses; einen solchen verknüpft das Rechtsinformationssystem bei diesem Gesetz nicht.'),
+  ris: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor bei diesem Gesetz nicht: Das Rechtsinformationssystem nennt nur den Tag des Beschlusses.`),
+  other: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor nicht.`),
+} as const
+
+/**
+ * The sentence for a Beschluss without its vote (`LAND_VOTE_GAP_DE`), on a
+ * draft's page (the Land's own record) or a law's (RIS, and Salzburg's
+ * report where RIS links one).
+ */
+export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report'>, page: 'draft' | 'law'): string {
+  const g = LAND_VOTE_GAP_DE
+  if (land === 'sbg') return landtag.report?.url ? g.sbgUnread : g.sbgNoReport
+  if (page === 'law') return g.ris(LAND_LANDTAG_DE[land])
+  if (land === 'ooe' || land === 'ktn' || land === 't') return g[land]
+  return g.other(LAND_LANDTAG_DE[land])
 }
 
 /** Why a Land has no rows at any of these stations; null where it can have some. */

@@ -3,7 +3,7 @@ import type { DraftDetail, EnactmentInfo, LawStationId } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { LAW_STATION_LABEL, lawStationOf, type FirstTextName } from '#shared/utils/lawStations'
 import { beilageCitationDe, blgNrDe, buaCitationDe, citeLineDe, rvCitationDe } from '#shared/utils/citations'
-import { PARLIAMENT_HISTORY_SOURCES, bundesratRowDe, mergedStandDe, parliamentOutcome, parliamentStandDe, voteLineDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
+import { PARLIAMENT_HISTORY_SOURCES, bundesratDecisionRowDe, bundesratRowDe, mergedStandDe, parliamentOutcome, parliamentStandDe, plenaryAmendmentsRowDe, voteLineDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
 
 /**
  * „Im Parlament" of the draft page (04.10.2026, out of the page).
@@ -46,7 +46,8 @@ const props = defineProps<{
  * the tail of a sentence that names the reading it belongs to. Null until the
  * third reading happened, and null for the few records upstream keeps
  * without club lists (`parseVote`), where the section simply says one
- * sentence less rather than a vaguer one. */
+ * sentence less rather than a vaguer one — except the record's own
+ * „Einstimmig", quoted as „einstimmig" (05.12.2026). */
 const voteLine = computed(() => voteLineDe(props.enactment.vote))
 
 /* The Bundesrat's Einspruch and what followed (14.11.2026), as one sentence
@@ -56,6 +57,17 @@ const bundesratRow = computed(() => {
   const o = props.enactment.bundesratObjection
   return o ? bundesratRowDe(o) : null
 })
+
+/* Where no Einspruch stands: what the Bundesrat resolved and how the Klubs
+ * voted on it (05.12.2026, `bundesratDecisionRowDe`). Null where an
+ * Einspruch stands — the row above says that — or no decision of a measured
+ * form was read. */
+const bundesratDecisionRow = computed(() => bundesratDecisionRowDe(props.enactment))
+
+/* The adopted Abänderungsanträge with their movers' Klubs and the session
+ * (05.12.2026): the words are the util's (`plenaryAmendmentsRowDe`), the
+ * template only links the numbers and the session. */
+const plenumRow = computed(() => plenaryAmendmentsRowDe(props.enactment.plenaryAmendments))
 
 /* A Miterledigung (14.11.2026): the row „Stand" with the item it joined
  * linked, where the monitor has a page of it (`mergedStandDe`). */
@@ -78,9 +90,10 @@ const facts = computed<Fact[]>(() => {
     // never „keine", because a motion the reader missed would turn into a
     // false negative.
     ...(e.committeeReport ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
-    ...(e.plenaryAmendments?.amendments.length ? [{ key: 'plenum', title: 'Im Plenum' }] : []),
+    ...(plenumRow.value ? [{ key: 'plenum', title: 'Im Plenum', text: plenumRow.value.text }] : []),
     ...(voteLine.value ? [{ key: 'lesung', title: 'Dritte Lesung', text: `${voteLine.value}.` }] : []),
     ...(bundesratRow.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratRow.value.text }] : []),
+    ...(bundesratDecisionRow.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratDecisionRow.value }] : []),
   ]
 })
 
@@ -146,7 +159,7 @@ const documents = computed(() =>
            against it and still have put a change into the text compared
            below, so the two facts are neighbours, never a cause and its
            effect. The row is missing rather than vaguer where upstream
-           kept no club list (`parseVote`). -->
+           kept no club list and not its word „Einstimmig" (`parseVote`). -->
       <div>
         <FactList :facts="facts">
           <template v-if="enactment.committeeReport" #value-ausschuss>
@@ -155,10 +168,10 @@ const documents = computed(() =>
               <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
             </span>
           </template>
-          <!-- By number only, never who tabled the motion. -->
-          <template v-if="enactment.plenaryAmendments?.amendments.length" #value-plenum>
-            Angenommen: {{ enactment.plenaryAmendments.amendments.length > 1 ? 'Abänderungsanträge' : 'Abänderungsantrag' }}
-            <template v-for="(motion, i) in enactment.plenaryAmendments.amendments" :key="motion.url"><template v-if="i > 0">{{ i === enactment.plenaryAmendments.amendments.length - 1 ? ' und ' : ', ' }}</template><ExternalLink :href="motion.url" class="link-inline">{{ motion.label }}</ExternalLink></template><template v-if="enactment.plenaryAmendments.session">, <ExternalLink :href="enactment.plenaryAmendments.session.url" class="link-inline">{{ enactment.plenaryAmendments.session.label }}</ExternalLink></template>
+          <!-- Each motion by number and its movers by Klub, never a deputy
+               by name (05.12.2026, docs/decisions/framing.md). -->
+          <template v-if="plenumRow" #value-plenum>
+            <template v-for="(part, i) in plenumRow.parts" :key="i"><ExternalLink v-if="part.href" :href="part.href" class="link-inline">{{ part.text }}</ExternalLink><template v-else>{{ part.text }}</template></template>
           </template>
           <template v-if="mergedRow?.link" #value-stand>
             {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}

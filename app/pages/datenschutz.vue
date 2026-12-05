@@ -349,6 +349,10 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           Abgeordnete ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
         </li>
         <li>
+          Bei Anträgen und Abänderungsanträgen nennt der Monitor nicht die
+          Abgeordneten, die sie eingebracht haben, nur deren Klub.
+        </li>
+        <li>
           Wer der Europäischen Kommission eine Rückmeldung gegeben hat, liest
           der Monitor erst, wenn jemand danach fragt: zunächst die neuesten
           1.000 Rückmeldungen, weitere nur, wenn jemand sie anfordert,

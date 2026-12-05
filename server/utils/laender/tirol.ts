@@ -205,6 +205,9 @@ export function tirolStatementUrl(recordUrl: string, n: number): string {
   return `${recordUrl}#stellungnahme-${n}`
 }
 
+/* „mehrheit-lich", „Gemeindeangelegenhei-ten": the column's line-break hyphen, never one with a space beside it („Rechts- und", „Abs. 6 - 9"). */
+const unhyphenate = (s: string) => s.replace(/(\p{Ll})-(\p{Ll})/gu, '$1$2')
+
 /*
  * „… und die Abge. X zur Berichterstatterin bestellt", „… und der
  * Abg. Y MA zum Berichterstatter bestellt", „… und VPin DIin Z
@@ -236,6 +239,38 @@ export function withoutRapporteur(decision: string): string | null {
   if (!PERSON_RE.test(said)) return said
   const upToVote = UP_TO_VOTE_RE.exec(said)?.[0]
   return upToVote && !PERSON_RE.test(upToVote) ? `${upToVote}.` : null
+}
+
+/*
+ * The vote in a committee's decision: „… wird einstimmig die Annahme der
+ * Regierungsvorlage empfohlen", „Die Empfehlung … wird mehrheitlich (gegen
+ * FPÖ und Grüne) zum Beschluss erhoben", „… wird einstimmig - mit Ausnahme
+ * der Ziffer 1 (§ 4 lit. b) mehrheitlich (gegen Grüne) - zum Beschluss
+ * erhoben", „… beigetreten". What stands between „wird" and the act.
+ */
+const COMMITTEE_VOTE_RE = /\bwird\s+((?:einstimmig|mehrheitlich)\b.*?)\s+(?:die\s+(?:Annahme|Ablehnung|Zurkenntnisnahme|Genehmigung)\b|zum\s+Beschluss\s+erhoben\b|beigetreten\b)/u
+/* The forms read: the bare word, a bracket after it, a „- mit Ausnahme … -" aside, or both. */
+const VOTE_SHAPE_RE = /^(?:einstimmig|mehrheitlich)(?:\s*\([^()]+\))?(?:\s+-\s+mit Ausnahme\b.+\s+-)?$/u
+
+/**
+ * How the committee voted, in its decision's words (05.12.2026):
+ * „Einstimmig", „Mehrheitlich (gegen FPÖ, FRITZ und Grüne)", „Einstimmig,
+ * mit Ausnahme der Ziffer 1 (§ 4 lit. b) mehrheitlich (gegen Grüne)".
+ *
+ * Tirol's Landtagsevidenz gives the vote only here: its plenary rows and the
+ * Erledigung „Annahme Landtag" carry none. Measured on the 26
+ * Gesetzesvorlagen in the cache (05.12.2026): 22 with the committee's
+ * decision written out, each in one of these forms; the four without it
+ * (two of 2025, two still before the committee) give null. A form not read,
+ * or one that would carry a deputy's name, gives null too — the row is
+ * then missing, never guessed.
+ */
+export function tirolCommitteeVote(decision: string): string | null {
+  const vote = COMMITTEE_VOTE_RE.exec(unhyphenate(decision))?.[1]?.trim()
+  if (!vote || !VOTE_SHAPE_RE.test(vote) || PERSON_RE.test(vote)) return null
+  const aside = /^(.+?)\s+-\s+(mit Ausnahme\b.+)\s+-$/u.exec(vote)
+  const said = aside ? `${aside[1]}, ${aside[2]}` : vote
+  return said.charAt(0).toUpperCase() + said.slice(1)
 }
 
 /* The draft's documents, then the Vorlage's — titled as Kärnten's are (`kaernten.ts`), which the reasoning service reads. */
@@ -290,14 +325,17 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   if (isVorlage) procedure.push({ date: filedAt, label: `Regierungsvorlage, GZ ${gz}, eingebracht`, url: vorlage ? docUrl(vorlage) : null, station: 'rv' })
   const erledigungen = (t.get('Erledigungen') ?? []).map(([date, art, sitting]) => ({ date: dottedDate(date), art: art ?? '', sitting: sitting ?? '' }))
   const plenary = erledigungen.findLast((e) => /^Annahme Landtag$/.test(e.art))
-  for (const [date, sitting, decision] of t.get('Behandlungen') ?? []) {
+  const committee = erledigungen.findLast((e) => /^Annahme Ausschuss$/.test(e.art))
+  const behandlungen = t.get('Behandlungen') ?? []
+  for (const [date, sitting, decision] of behandlungen) {
     // A plenary sitting stands once per day it had the item on its agenda,
     // and without a word of what it did: the Erledigung below says that.
     if (!decision && sitting && (sitting === plenary?.sitting || procedure.some((s) => s.label === sitting))) continue
     const label = [sitting, decision ? withoutRapporteur(decision) : decision].filter(Boolean).join(': ')
     if (label) procedure.push({ date: dottedDate(date), label, url: null })
   }
-  const committee = erledigungen.findLast((e) => /^Annahme Ausschuss$/.test(e.art))
+  // The committee that passed it: its row of the same sitting.
+  const committeeDecision = committee ? behandlungen.findLast(([, sitting, decision]) => sitting === committee.sitting && decision)?.[2] : undefined
   const beschluss = labels.find((l) => /^Gesetz nach Beschlussfassung im Landtag\b/.test(l))
   if (plenary) procedure.push({ date: plenary.date, label: `Annahme im Landtag, ${plenary.sitting}`, url: beschluss ? docUrl(beschluss) : null, station: 'parlament' })
   if (lgbl) procedure.push({ date: kundmachungAt, label: `Kundmachung im Landesgesetzblatt ${lgbl}`, url: lgblEliUrl('TI', lgbl), station: 'bgbl' })
@@ -314,7 +352,9 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
         subcommittee: false,
         report: null,
         motions: [],
+        // The record gives the plenary's vote nowhere: null, and the page says so (`landVoteGapDe`).
         decision: plenary ? { date: plenary.date, vote: null } : null,
+        committeeVote: committeeDecision ? tirolCommitteeVote(committeeDecision) : null,
       }
     : null
 

@@ -115,7 +115,7 @@ describe('the Vorlage’s readers apply to an Antrag’s record as is', () => {
   })
   it('reads a namentliche Abstimmung as no club vote, as on a Vorlage', () => {
     expect(parseVote(a372.vote)).toBeNull()
-    expect(parseVote(record('XXVIII-A-1007').vote)?.against).toEqual(['GRÜNE'])
+    expect(parseVote(record('XXVIII-A-1007').vote)).toMatchObject({ against: ['GRÜNE'] })
   })
 })
 

@@ -178,9 +178,10 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Ergebnislisten und Geschichtsseiten:
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
             Die Dokumente selbst bezeichnet das Parlament als freie Werke,
-            „ohne Lizenzierung frei nutzbar“. Regierungsvorlagen, Anträge,
-            Staatsverträge, Ausschussberichte und Beschlüsse, samt den
-            Abstimmungen nach Klubs.
+            „ohne Lizenzierung frei nutzbar“. Regierungsvorlagen, Anträge
+            und Abänderungsanträge, Staatsverträge, Ausschussberichte und
+            Beschlüsse, samt den Abstimmungen nach Klubs und dem Klub, der
+            einen Antrag eingebracht hat.
           </dd>
         </div>
         <div id="parlament-anliegen">
@@ -226,7 +227,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
     <ProseSection id="laender" heading="Länder">
       <p>
         Von den Seiten der Länder und Landtage zeigt der Monitor Titel und
-        Frist der Entwürfe, die Schritte im Landtag und die Namen der
+        Frist der Entwürfe, die Schritte im Landtag samt den Abstimmungen,
+        wo die Quelle sie nennt, und die Namen der
         Organisationen, die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
         Textgegenüberstellung, Vorlage und Ausschussbericht zeigt er Stellen

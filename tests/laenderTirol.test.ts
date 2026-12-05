@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf, withoutRapporteur } from '../server/utils/laender/tirol'
+import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf, withoutRapporteur } from '../server/utils/laender/tirol'
 import { LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
 
@@ -133,6 +133,58 @@ describe('Tirol — the Landtag\'s record of one Gegenstand', () => {
 
   it('refuses a page without its Geschäftszahl', () => {
     expect(() => parseTirolRecord('<div id="contentwrapper"></div>', url('1'))).toThrow(LandSourceError)
+  })
+})
+
+/*
+ * The vote (05.12.2026): Tirol's Landtagsevidenz gives it in the committee's
+ * row only — the plenary's rows and „Annahme Landtag" carry none. So the
+ * committee's vote stands in a row of its own and the plenary's stays null.
+ */
+describe('Tirol — the committee\'s vote, in its decision\'s words', () => {
+  const url = (n: string) => tirolRecordUrl('2026', n)
+
+  it('reads the vote of the committee that passed it, and leaves the plenary\'s null', () => {
+    const k = parseTirolRecord(KUNDGEMACHT, url('135'))
+    expect(k.landtag?.committeeVote).toBe('Mehrheitlich (gegen FPÖ und Grüne)')
+    expect(k.landtag?.decision).toEqual({ date: '2026-05-20', vote: null })
+    expect(parseTirolRecord(VORLAGE, url('573')).landtag?.committeeVote).toBe('Einstimmig')
+    // Before any committee: no row, nothing guessed.
+    expect(parseTirolRecord(BEGUTACHTUNG, url('722')).landtag).toBeNull()
+  })
+
+  it('names no deputy: the rapporteur leaves the step, the Klubs stay', () => {
+    for (const [html, n] of [[VORLAGE, '573'], [KUNDGEMACHT, '135']] as const) {
+      const labels = parseTirolRecord(html, url(n)).procedure.map((s) => s.label).join(' | ')
+      expect(labels).not.toMatch(/Berichterstatter|Abge?\./)
+    }
+    const step = parseTirolRecord(KUNDGEMACHT, url('135')).procedure.find((s) => /beigetretenen/.test(s.label))
+    expect(step?.label).toMatch(/wird mehrheitlich \(gegen FPÖ und Grüne\) zum Beschluss erhoben\.$/)
+  })
+
+  it('reads every form in the cache, and nothing it does not know', () => {
+    const cases: [string, string | null][] = [
+      ['Dem Haus wird einstimmig die Annahme der Regierungsvorlage empfohlen und die Abge. X zur Berichterstatterin bestellt.', 'Einstimmig'],
+      ['Die Empfehlung des Finanzausschusses wird mehrheit-lich (gegen FPÖ, FRITZ, Grüne und NEOS) zum Beschluss erhoben und der Abg. Y zum Berichterstatter bestellt.', 'Mehrheitlich (gegen FPÖ, FRITZ, Grüne und NEOS)'],
+      ['Der Empfehlung des Ausschusses für Soziales wird mehrheitlich (gegen FPÖ und Grüne) beigetreten.', 'Mehrheitlich (gegen FPÖ und Grüne)'],
+      ['Dem führenden Ausschuss wird mehrheitlich (gegen FPÖ und FRITZ - NEOS nicht anwesend) die Annahme der Re-gierungsvorlage empfohlen.', 'Mehrheitlich (gegen FPÖ und FRITZ - NEOS nicht anwesend)'],
+      ['Die Empfehlung der beigetretenen Ausschüsse wird einstimmig - mit Ausnahme der Ziffer 1 (§ 4 lit. b) mehrheitlich (gegen Grüne) - zum Beschluss erhoben und die Abge. Z zur Berichterstatterin bestellt.', 'Einstimmig, mit Ausnahme der Ziffer 1 (§ 4 lit. b) mehrheitlich (gegen Grüne)'],
+      ['Die Empfehlung des Ausschusses wird mehrheitlich (gegen FPÖ) - mit Ausnahme der Ziffer 14 (§ 77) im Artikel VIII (Tiroler Raumordnungsgesetz) mehrheitlich (gegen FPÖ und FRITZ) - zum Beschluss erhoben.', 'Mehrheitlich (gegen FPÖ), mit Ausnahme der Ziffer 14 (§ 77) im Artikel VIII (Tiroler Raumordnungsgesetz) mehrheitlich (gegen FPÖ und FRITZ)'],
+      ['Dem Haus wird einstimmig (mit Ausnahme der Ziffern 3 Abs. 6 - 9 und 10 gegen NEOS) die Annahme der Regierungsvorlage empfohlen.', 'Einstimmig (mit Ausnahme der Ziffern 3 Abs. 6 - 9 und 10 gegen NEOS)'],
+      // Not a form read: no row rather than a guess.
+      ['Dem Haus wird die Genehmigung des Rechnungsabschlusses einstimmig sowie die Zurkenntnisnahme des Berichtes einstimmig empfohlen.', null],
+      ['', null],
+      // A vote that would carry a deputy is not said.
+      ['Dem Haus wird mehrheitlich (gegen FPÖ und den Abg. X) die Annahme der Regierungsvorlage empfohlen.', null],
+    ]
+    for (const [decision, vote] of cases) expect(tirolCommitteeVote(decision), decision).toBe(vote)
+  })
+
+  it('takes the rapporteur from the last „und", never from „Rechts- und …"', () => {
+    expect(withoutRapporteur('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen und VPin DIin X zur Berichterstatterin bestellt.'))
+      .toBe('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen.')
+    expect(withoutRapporteur('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen und der Abg. Y zum Berichterstatter bestellt: „1. Im Art. II …“'))
+      .toBe('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen: „1. Im Art. II …“')
   })
 })
 

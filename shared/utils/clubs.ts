@@ -8,10 +8,16 @@
  * XXIII, 2200 d.B. XXIV), T „STRONACH" (2200 d.B. XXIV, 100 d.B. XXV), P
  * „PILZ" (100 d.B. XXVI), J „JETZT" (560 d.B. XXVI). Code „A" stands on
  * members without a club (13 presenters of Petitionen) and in no vote
- * record; it stays unknown and is left out.
+ * record; it stays unknown and is left out. It is the Bundesrat's „OF"
+ * („ohne Fraktion"): list 101 writes „OF" for the presenters with `frak_code`
+ * „A" of PET-BR 23, 24 and 40, and the Bundesrat's „mehrstimmig (dafür: V,
+ * G, tlw. A; …)" puts „A" where its club lists put „OF". No Klub either
+ * way, so not in this table; a vote line keeps them apart
+ * (`KlubVote.withoutKlub`, 05.12.2026).
  *
  * One table for every reader of a club code — an Antrag's movers
- * (`moverClubsOf`) and the members who hand in a Petition (`anliegenView`).
+ * (`moverClubsOf`), an adopted Abänderungsantrag's (`amendmentMoverClubsOf`,
+ * 05.12.2026) and the members who hand in a Petition (`anliegenView`).
  * A code the table does not know is left out by its readers rather than
  * shown as a bare letter.
  *

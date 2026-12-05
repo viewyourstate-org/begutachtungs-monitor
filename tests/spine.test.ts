@@ -582,6 +582,22 @@ describe('the third-reading vote on the Parlament row', () => {
     expect(voteLineDe(vote([], ['ÖVP', 'SPÖ']))).toBe('alle Klubs dagegen')
   })
 
+  /* The record's own word, where it keeps „Einstimmig" instead of a club
+     list (XXVI/I/620, `parseVote`, 05.12.2026): quoted, not derived. */
+  it('says „einstimmig" where the record says „Einstimmig"', () => {
+    expect(voteLineDe({ einstimmig: true })).toBe('einstimmig')
+    const d = draft({ enactment: { ...draft().enactment!, vote: { einstimmig: true, passed: true }, amendedIn: [] } })
+    expect(row(d).facts).toEqual(['Text unverändert beschlossen', 'einstimmig'])
+  })
+
+  /* „OF" stands in no Nationalrat vote record of GP XXII–XXVIII (05.12.2026);
+     the wording for the chamber is the maintainer's. */
+  it('names the members without a Klub by the chamber’s word, beside „alle Klubs"', () => {
+    expect(voteLineDe({ infavor: ['ÖVP', 'GRÜNE'], against: ['SPÖ'], withoutKlub: 'against' })).toBe('ÖVP und GRÜNE dafür, SPÖ und Abgeordnete ohne Klub dagegen')
+    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'infavor' }, 'Bundesräte')).toBe('alle Klubs und Bundesräte ohne Klub dafür')
+    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'against' }, 'Bundesräte')).toBe('ÖVP und SPÖ dafür, Bundesräte ohne Klub dagegen')
+  })
+
   it('claims nothing where upstream kept no club list, and nothing before the vote', () => {
     expect(voteLineDe(null)).toBeNull()
     expect(voteLineDe(vote([], []))).toBeNull()

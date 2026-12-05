@@ -479,21 +479,96 @@ export interface RelatedDraft {
  * did, and a dissenting single deputy is invisible to it — which is also why
  * a vote with nobody against is reported as „alle Klubs dafür" and never as
  * „einstimmig": unanimity is a claim about people, and upstream keeps its
- * own separate vocabulary for it (see `parseVote`).
+ * own separate vocabulary for it. Where the record uses that vocabulary —
+ * „Einstimmig" and no club list — it is quoted as such (`UnanimousVote`,
+ * 05.12.2026, see `parseVote`).
  *
  * Club names travel exactly as upstream writes them („ÖVP", „GRÜNE", and in
  * the older periods „F", „L", „STRONACH"). A prettier display list would be
  * a vocabulary to maintain that goes stale the moment a new club enters.
  */
-export interface HouseVote {
-  /** Klubs that voted for, in upstream's order (largest first). */
-  infavor: string[]
-  /** Klubs that voted against. Empty means every club was in favour. */
-  against: string[]
+export type HouseVote = RecordedVote & {
   /** Whether the vote carried — upstream's own flag, not our arithmetic.
    *  False happens: XXVII/474 d.B. had ÖVP and GRÜNE for it and still
    *  failed, because it needed a two-thirds majority. */
   passed: boolean
+}
+
+/**
+ * A vote as Parliament's record keeps it: by Klub, or in the record's own
+ * word „Einstimmig". Two shapes on purpose: the word is no club list, and a
+ * reader that counts Klubs („nobody against") has to tell the two apart
+ * rather than read empty lists (05.12.2026).
+ */
+export type RecordedVote = KlubVote | UnanimousVote
+
+/** A vote the record keeps Klub by Klub. */
+export interface KlubVote {
+  /** Klubs that voted for, in upstream's order (largest first). */
+  infavor: string[]
+  /** Klubs that voted against. Empty means every club was in favour. */
+  against: string[]
+  /**
+   * The side on which the members without a Klub voted, where the record
+   * names them — the Bundesrat's „OF" („ohne Fraktion": „Dafür: ÖVP, GRÜNE,
+   * dagegen: SPÖ, FPÖ, OF", XXVII/I/1029). Never in the lists above: they
+   * are no Klub. Absent or null where the record names none (05.12.2026).
+   */
+  withoutKlub?: 'infavor' | 'against' | null
+}
+
+/**
+ * A vote the record words „Einstimmig" (the Bundesrat until its 944th
+ * sitting „Einhellig", the same word), with no club list behind it. Quoted,
+ * never derived: a club list with nobody against stays „alle Klubs dafür"
+ * (docs/decisions/framing.md, „Club votes", 05.12.2026).
+ */
+export interface UnanimousVote {
+  einstimmig: true
+}
+
+/**
+ * What the Bundesrat resolved on a Gesetzesbeschluss, as the stage words it
+ * — the five canonical forms measured on every RV/RVS record of GP XXVII and
+ * XXVIII that reached it (05.12.2026, `findBundesratDecisions`):
+ * `kein-einspruch` „Antrag, keinen Einspruch zu erheben, angenommen" (with
+ * „: Erfüllungsvorbehalt" on a treaty), `zustimmung-verfassung` „Antrag,
+ * Zustimmung zu Verfassungsgesetzen bzw. -bestimmungen, angenommen",
+ * `zustimmung-laender` „… Zustimmung in Angelegenheiten des selbständigen
+ * Wirkungsbereiches der Länder, …", `zustimmung-frist` „… Zustimmung zur
+ * Frist für die Erlassung der Ausführungsgesetze, …", `zustimmung` „…
+ * Zustimmung zu erteilen, …". The Einspruch is `BundesratObjection`.
+ */
+export type BundesratDecisionKind = 'kein-einspruch' | 'zustimmung-verfassung' | 'zustimmung-laender' | 'zustimmung-frist' | 'zustimmung'
+
+/** One of the Bundesrat's decisions on a Gesetzesbeschluss, and how the
+ *  Klubs voted on it where the stage keeps that. */
+export interface BundesratDecision {
+  kind: BundesratDecisionKind
+  /** The sitting's day, ISO; null where the stage is undated. */
+  date: string | null
+  /** By Klub, from „Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE" (`readClubVote`),
+   *  the members without a Klub („OF") beside the lists; the record's own
+   *  word where the stage says only „Einstimmig" or „Einhellig". Null where
+   *  the stage records it otherwise — „mehrstimmig", a namentliche
+   *  Abstimmung, a remark after the word —, names a code that is neither a
+   *  Klub nor „OF", or keeps none. */
+  vote: RecordedVote | null
+}
+
+/** One adopted Abänderungsantrag: its number („AA-19"), its record, and the
+ *  Klubs of its movers. */
+export interface AdoptedAmendment extends TraceLink {
+  /**
+   * The Klubs of the members who tabled it, once each, in upstream order
+   * („ÖVP, SPÖ, NEOS"), read off the motion's own record (`names[]`,
+   * „Eingebracht von", `frak_code`; `moverClubsOf`) — by Klub, never a
+   * deputy by name (docs/decisions/framing.md, „A Klub is named where the
+   * source names it", 05.12.2026). Absent or null where the record could
+   * not be read in time or names a code `CLUB_NAMES` does not know: then
+   * the motion is named without Klubs, never with some of them.
+   */
+  moverClubs?: string[] | null
 }
 
 /** The plenary's adopted Abänderungsanträge on a Vorlage
@@ -502,9 +577,10 @@ export interface PlenaryAmendments {
   /** The session that adopted them („35. Sitzung des Nationalrates"); null
       when the Verlauf links none. */
   session: TraceLink | null
-  /** In the order adopted, by number only („AA-19"); empty when none was
-      adopted or none could be read. */
-  amendments: TraceLink[]
+  /** In the order adopted („AA-19"); empty when none was adopted or none
+      could be read. The Verlauf gives the numbers, each motion's own record
+      its movers' Klubs (`plenaryAmendmentsWithMovers`). */
+  amendments: AdoptedAmendment[]
 }
 
 /**
@@ -669,6 +745,14 @@ export interface EnactmentInfo {
    * the Einspruch is no Beschluss of the Bundesrat.
    */
   bundesratObjection?: BundesratObjection | null
+  /**
+   * What the Bundesrat resolved on this Beschluss, in the record's order —
+   * no Einspruch, a Zustimmung — with the Klub vote where the stage keeps it
+   * (`BundesratDecision`, 05.12.2026). Absent, null or empty: no stage of a
+   * measured form, or the record could not be read; never „no decision".
+   * The Einspruch is `bundesratObjection`, never one of these.
+   */
+  bundesratDecisions?: BundesratDecision[] | null
   /**
    * The item is a treaty's Vorlage (`DOKTYP` „RVS", 14.11.2026), and which
    * kind (`treatyKindOf`): its Kundmachung is read from BGBl. III or I

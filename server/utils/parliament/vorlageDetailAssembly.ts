@@ -248,6 +248,35 @@ export function moverClubsOf(names: VorlageContent['names'], vote: VorlageConten
   return clubs
 }
 
+/** The address of an Abänderungsantrag's own record, read off its link. */
+const AMENDMENT_PATH = /^\/gegenstand\/([IVXLC]+)\/AA\/(\d+)(?:\/|$)/
+
+/** Which motion a link on Parliament's host names — `{ gp, inr }` — or null. */
+export function amendmentOfUrl(url: string): { gp: string; inr: number } | null {
+  const m = AMENDMENT_PATH.exec(parliamentPathname(url) ?? '')
+  return m?.[1] && m[2] ? { gp: m[1], inr: Number(m[2]) } : null
+}
+
+/**
+ * The Klubs of an adopted Abänderungsantrag's movers, from the motion's own
+ * record (`GET /gegenstand/<GP>/AA/<nr>`, `names[]` „Eingebracht von" with
+ * `frak_code`; XXVIII/AA/19: V, S, N, read 05.12.2026) — or null.
+ *
+ * The same rule as an Antrag's (`moverClubsOf`): once each, upstream order,
+ * null where any code cannot be named. A motion's record carries no vote of
+ * its own to take names from, so `CLUB_NAMES` names them. Null too where
+ * the record is another item than the one asked for: the endpoint has
+ * answered with one of the same number before (`docs/api-exploration.md`).
+ */
+export function amendmentMoverClubsOf(
+  content: Pick<VorlageContent, 'names'> & { gp_code?: string | null; ityp?: string | null; inr?: number | string | null } | null | undefined,
+  motion: { gp: string; inr: number },
+): string[] | null {
+  if (!content || content.ityp !== 'AA' || Number(content.inr) !== motion.inr) return null
+  if (content.gp_code && content.gp_code !== motion.gp) return null
+  return moverClubsOf(content.names, null)
+}
+
 /**
  * The bill's official title. A Vorlage's `description` is that title. An
  * Antrag's opens with its movers' names („Antrag der Abgeordneten …,

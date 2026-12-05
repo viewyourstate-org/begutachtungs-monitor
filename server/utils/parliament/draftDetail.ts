@@ -18,6 +18,7 @@ import {
   amendedStationsOf,
   extractBgblLink,
   findBundesratArrival,
+  findBundesratDecisions,
   findCommitteeReport,
   findHouseDecisionDate,
   findNoPromulgation,
@@ -44,7 +45,7 @@ import { bundesratDecisionOf, objectionBlocksPromulgation, readBundesratObjectio
 import { findRelatedDrafts } from './related'
 import { stripHtmlToText } from './htmlText'
 import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } from '../http/budget'
-import { treatyKindOf } from './vorlageDetailAssembly'
+import { amendmentMoverClubsOf, amendmentOfUrl, treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
 import { takenUpWithin } from './takenUpService'
@@ -326,6 +327,9 @@ export async function enactmentOfItem(
     enactment.successor = successor
     enactment.bundesratObjection = objection?.objection ?? null
     enactment.bundesratDecidedAt = bundesratDecisionOf(phase, objection)
+    // What the Bundesrat resolved, with its Klub vote (05.12.2026): the
+    // frame's row „Bundesrat" where it raised no Einspruch.
+    enactment.bundesratDecisions = findBundesratDecisions(phase)
     // No RIS lookup where Parliament says this text was not promulgated, or
     // while an Einspruch stands undecided: there is no Kundmachung of it to
     // find.
@@ -361,7 +365,9 @@ export async function enactmentOfItem(
     // Where the committee's changes are explained — the report it filed,
     // linked from the Verlauf of the same payload.
     enactment.committeeReport = findCommitteeReport(rv.content?.phase)
-    enactment.plenaryAmendments = findPlenaryAmendments(rv.content?.phase)
+    // The adopted motions from the Verlauf, each with its movers' Klubs from
+    // its own record (05.12.2026, `plenaryAmendmentsWithMovers`).
+    enactment.plenaryAmendments = await plenaryAmendmentsWithMovers(findPlenaryAmendments(rv.content?.phase))
     // The house status, from the same payload: without it a decided, a
     // rejected and a withdrawn Vorlage all looked like „im Parlament in
     // Behandlung" — and once the GP was over, all three like „Ohne
@@ -392,10 +398,34 @@ export async function enactmentOfItem(
   } catch {
     // RV enrichment is optional: bgblNumber/bgblRisUrl, amendedIn,
     // committeeReport, plenaryAmendments, both status fields, the vote, the
-    // procedure's later dates, notPromulgated, successor and the Einspruch
-    // stay null, filingOpen false.
+    // procedure's later dates, notPromulgated, successor, the Einspruch and
+    // the Bundesrat's decisions stay null, filingOpen false.
   }
   return enactment
+}
+
+/**
+ * The adopted Abänderungsanträge with the Klubs of their movers (05.12.2026,
+ * docs/decisions/framing.md, „A Klub is named where the source names it").
+ * The Verlauf names each motion by number and its movers by person; the
+ * motion's own record names them by `frak_code` (`amendmentMoverClubsOf`),
+ * and only the Klubs travel, never a deputy's name.
+ *
+ * One read per adopted motion — 1 to 3 on a Vorlage that has any, about 55
+ * a period — through the Gegenstand leaf cache and its lane, all at once and
+ * under the same budget as the other enrichment here: a motion whose record
+ * did not answer in time, or names a Klub the table does not know, keeps
+ * `moverClubs: null` and is named without Klubs. The read goes on and
+ * fills the cache for the next request.
+ */
+async function plenaryAmendmentsWithMovers(found: EnactmentInfo['plenaryAmendments']): Promise<EnactmentInfo['plenaryAmendments']> {
+  if (!found?.amendments.length) return found
+  const amendments = await Promise.all(found.amendments.map(async (motion) => {
+    const ref = amendmentOfUrl(motion.url)
+    const record = ref ? await withinBudget(getGegenstand(ref.gp, 'AA', ref.inr), RIS_JOIN_BUDGET_MS) : null
+    return { ...motion, moverClubs: ref ? amendmentMoverClubsOf(record?.content, ref) : null }
+  }))
+  return { ...found, amendments }
 }
 
 /**

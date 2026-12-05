@@ -63,6 +63,7 @@ import {
 import { romanToInt } from '../../../shared/utils/gp'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { parseGermanDate, parseIsoDate } from './dates'
+import { readClubVote } from './clubVote'
 import { isFilingOpen, mapDocuments, type RawDocumentGroup } from './detailJson'
 import { extractLinks, stripHtmlToText } from './htmlText'
 import type { VorlageRow } from './list101'
@@ -299,34 +300,8 @@ export function participationOf(content: Pick<AnliegenContent, 'statementsstate'
 // Votes
 // ---------------------------------------------------------------------------
 
-/** A club code as the vote lines spell them: letters, a hyphen, a space — never a digit. */
-const CLUB_TOKEN = /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}$/
-const CLUB_VOTE = /\bDafür:\s*(.+?),\s*dagegen:\s*(.*)$/
-
-/**
- * The vote on a step. Only the shape „Dafür: A, B, dagegen: C" is read into
- * clubs. Anything else that records a split — „mehrstimmig ( dafür S, V; …
- * )" of GP XXV, or the first shape with a remark after it („(dafür teilweise
- * …)", „( nicht anwesend … )": 21 stages of the Petitionen and
- * Bürgerinitiativen of GP XXV–XXVIII, 12 of the Volksbegehren) — says no more
- * than that a majority carried it: a club named „dagegen" that partly voted
- * for would be our misreading. „Einstimmig" alone is neither.
- */
-export function readClubVote(text: string): { vote: AnliegenClubVote | null; majorityOnly: boolean } {
-  const m = CLUB_VOTE.exec(text)
-  if (m?.[1] !== undefined && m[2] !== undefined) {
-    const forRaw = m[1]
-    const againstRaw = m[2].trim()
-    const remark = /[(;)]/.test(forRaw) || /[(;)]/.test(againstRaw)
-    const forClubs = forRaw.split(',').map((c) => c.trim())
-    const againstClubs = againstRaw === '-' ? [] : againstRaw.split(',').map((c) => c.trim())
-    if (!remark && [...forClubs, ...againstClubs].every((c) => CLUB_TOKEN.test(c))) {
-      return { vote: { for: forClubs, against: againstClubs }, majorityOnly: false }
-    }
-    return { vote: null, majorityOnly: true }
-  }
-  return { vote: null, majorityOnly: /\bmehrstimmig\b/i.test(text) }
-}
+// `readClubVote` lives in `./clubVote` since 05.12.2026: the Bundesrat's
+// decision on a law reads the same shape (`findBundesratDecision`).
 
 // ---------------------------------------------------------------------------
 // The stages, one by one

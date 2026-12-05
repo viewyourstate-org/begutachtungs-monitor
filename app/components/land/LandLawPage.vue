@@ -4,7 +4,7 @@ import type { BgblLawsResponse, LandCode, LandLawDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import type { ComparisonId, StationId } from '~/utils/spine'
 import { allRoutesLink, landLawStations } from '~/utils/spine'
-import { LAND_NAME, landLawName, landLawPath } from '#shared/utils/laender'
+import { LAND_NAME, landLawName, landLawPath, landVoteGapDe } from '#shared/utils/laender'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
@@ -91,6 +91,11 @@ const landtagFacts = computed<Fact[]>(() => {
     { key: 'beschluss', title: 'Beschluss', text: l?.decision?.date ? `${formatDateDe(l.decision.date)}${l.decision.vote ? `, ${l.decision.vote.replace(/^./, (c) => c.toLowerCase())}` : ''}` : undefined },
     ...(d.materials || d.materialsText ? [{ key: 'materialien', title: 'Unterlagen des Landtags' }] : []),
   ]
+})
+/* A Beschluss whose day is known and whose vote is not: why, in the Land's terms (05.12.2026). */
+const voteGap = computed(() => {
+  const l = data.value?.landtag
+  return l?.decision?.date && !l.decision.vote ? landVoteGapDe(props.land, l, 'law') : null
 })
 const reportName = computed(() => {
   const r = data.value?.landtag?.report
@@ -261,6 +266,9 @@ useSeoMeta({
                   </template>
                   <template v-if="!detail.landtag?.decision?.date" #value-beschluss>
                     <p class="text-ink-secondary">Den Tag des Beschlusses nennt das RIS für dieses Gesetz nicht.</p>
+                  </template>
+                  <template v-if="voteGap" #after-beschluss>
+                    <GapNote :text="voteGap" class="mt-1 text-ink-secondary" />
                   </template>
                   <template #value-materialien>
                     <p v-if="detail.materials">

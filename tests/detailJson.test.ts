@@ -487,7 +487,7 @@ describe('parseVote', () => {
       infavor: false,
     })
     expect(v?.passed).toBe(false)
-    expect(v?.infavor).toEqual(['ÖVP', 'GRÜNE'])
+    expect(v).toMatchObject({ infavor: ['ÖVP', 'GRÜNE'] })
   })
 
   /* Shape 2: upstream's prose vocabulary with no club record behind it —
@@ -503,6 +503,15 @@ describe('parseVote', () => {
       comment: 'abgegebene Stimmen: 176; davon Ja-Stimmen: 105, Nein-Stimmen: 71',
     })).toBeNull()
     expect(parseVote({ result: [], infavor: true, code: '_mehr', text: 'mehrstimmig', comment: 'dafür: V, F, N, tlw. P' })).toBeNull()
+  })
+
+  /* Except the word „Einstimmig" itself, quoted as the record's own word
+     (05.12.2026); its comment is not read. XXVI/I/620 (19. FSG-Novelle), the
+     one such Vorlage in the caches — none in GP XXVII or XXVIII. */
+  it('keeps the record’s own word „Einstimmig“, and nothing of its comment', () => {
+    expect(parseVote({ result: [], infavor: true, code: '_ein', text: 'Einstimmig', comment: 'dafür: V, S, F, N, nicht anwesend J' }))
+      .toEqual({ einstimmig: true, passed: true })
+    expect(parseVote({ result: [], infavor: true, code: '_ein', text: 'Einstimmig (dafür: V, S)' })).toBeNull()
   })
 
   /* A Vorlage that has not been voted on carries `vote: null` — all 13

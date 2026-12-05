@@ -6,6 +6,8 @@
  * so vitest can execute the module directly.
  */
 import type {
+  BundesratDecision,
+  BundesratDecisionKind,
   CommitteeConsultation,
   DraftDocument,
   DescriptionBlock,
@@ -15,13 +17,16 @@ import type {
   LawStationId,
   NoPromulgation,
   PlenaryAmendments,
+  RecordedVote,
   TextVersion,
   TraceLink,
   TraceStep,
 } from '../../../shared/types'
+import { CLUB_NAMES } from '../../../shared/utils/clubs'
 import { gpEndedOn, gpHasEnded, romanToInt } from '../../../shared/utils/gp'
 import { lawStationOf } from '../../../shared/utils/lawStations'
 import { parliamentPathname, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
+import { readClubVote } from './clubVote'
 import { parseGermanDate, parseIsoDate } from './dates'
 import { absolutizeUrl, extractLinks, stripHtmlToText } from './htmlText'
 
@@ -250,7 +255,10 @@ const THIRD_READING = /\bdritter Lesung\b/
  * shape in GP XXVII and XXVIII (02.10.2026). Where a Vorlage was debated in
  * more than one session, the one that adopted the last motion — or, without
  * one, held the third reading — is the session behind the Plenarfassung.
- * Only the motion's number travels, never who tabled it.
+ * The Verlauf names the movers by person, and none of that is read: the
+ * motion's number travels, and its movers' Klubs come from its own record
+ * (`plenaryAmendmentsWithMovers`, 05.12.2026) — by Klub, never a deputy by
+ * name (docs/decisions/framing.md).
  */
 export function findPlenaryAmendments(phases: RawPhase[] | null | undefined): PlenaryAmendments | null {
   if (!Array.isArray(phases)) return null
@@ -348,6 +356,107 @@ export function findBundesratArrival(phases: RawPhase[] | null | undefined): str
  */
 export function findBundesratDecisionDate(phases: RawPhase[] | null | undefined): string | null {
   return firstStageDate(phases, BR_PLENARY_PHASE, BR_DECISION_STAGE)
+}
+
+/**
+ * The Bundesrat's canonical decision stages, by the words after „Antrag, "
+ * (05.12.2026). Measured on every RV/RVS record of GP XXVIII and XXVII with
+ * the phase „Plenarberatungen BR" (137 and 440): 137 and 423 carry at least
+ * one of these — „keinen Einspruch zu erheben" on 137 and 422, the
+ * Zustimmung in Angelegenheiten der Länder on 12 and 29, to Verfassungs-
+ * bestimmungen on 6 and 8, to the Frist for Ausführungsgesetze on 1 and 1,
+ * the plain „Zustimmung zu erteilen" (Art. 50 Abs. 2) on 0 and 2; a
+ * treaty's „keinen Einspruch zu erheben: Erfüllungsvorbehalt" is the first.
+ * Of the 17 without one, 16 end in „Fristablauf im Bundesrat" and one in an
+ * Einspruch. Same trap as the Einspruch: a motion „Antrag der Bundesräte …,
+ * keinen Einspruch zu erheben (…/GO-BR/…) angenommen" names the movers and
+ * is no decision of this form, so the comma has to follow „Antrag"
+ * directly. A rejected „keinen Einspruch" (10 stages in XXVII) is no
+ * decision either: the eight weeks ran out after it.
+ */
+const BR_DECISION_FORMS: readonly [RegExp, BundesratDecisionKind][] = [
+  [/^keinen Einspruch zu erheben(?:: Erfüllungsvorbehalt)?, angenommen\b/, 'kein-einspruch'],
+  [/^Zustimmung zu Verfassungsgesetzen bzw\. -bestimmungen, angenommen\b/, 'zustimmung-verfassung'],
+  [/^Zustimmung in Angelegenheiten des selbständigen Wirkungsbereiches der Länder, angenommen\b/, 'zustimmung-laender'],
+  [/^Zustimmung zur Frist für die Erlassung der Ausführungsgesetze, angenommen\b/, 'zustimmung-frist'],
+  [/^Zustimmung zu erteilen, angenommen\b/, 'zustimmung'],
+]
+const BR_DECISION_LEAD = /^(?:\d+\.\s*Sitzung\s*:\s*)?Antrag, /
+/** The Klubs by the names the vote lines write (`CLUB_NAMES`). */
+const KLUB_NAMES: ReadonlySet<string> = new Set(Object.values(CLUB_NAMES))
+/**
+ * „OF" („ohne Fraktion"): the Bundesrat's members without a Klub, as its
+ * vote lines of GP XXVII write them (166 times on 162 records, always on one
+ * side only; none in XXVIII). No Klub, so never in a Klub list: the vote
+ * keeps the side they voted on (`KlubVote.withoutKlub`, maintainer's
+ * decision 05.12.2026). The letter code of the same members is „A" — the
+ * Bundesrat's „mehrstimmig (dafür: V, G, tlw. A; …)" and the presenters of
+ * PET-BR 23, 24 and 40, whose `frak_code` „A" list 101 writes „OF".
+ */
+const WITHOUT_KLUB = 'OF'
+/**
+ * The record's own word where nobody voted against, alone after
+ * „angenommen": „Einstimmig", and „Einhellig" up to the Bundesrat's 944th
+ * sitting and never after — one word renamed between two sittings, not two
+ * meanings (every decision stage of GP XXVII/XXVIII, 05.12.2026). A word
+ * with a remark after it („Einstimmig (dafür: V, tlw. S, …; dagegen: tlw.
+ * S)", XXVII) is not this.
+ */
+const UNANIMOUS_TAIL = /^(?:Einstimmig|Einhellig)$/
+
+/**
+ * The vote on a Bundesrat decision stage, `rest` being the text after
+ * „Antrag, " and `form` the decision's own words up to „angenommen".
+ * Every name in the club list a Klub's or „OF" on one side: never some of
+ * the voters, never a guess about a code nobody measured.
+ */
+function bundesratVoteOf(rest: string, form: RegExp): RecordedVote | null {
+  const tail = rest.replace(form, '').trim()
+  if (UNANIMOUS_TAIL.test(tail)) return { einstimmig: true }
+  const { vote } = readClubVote(rest)
+  if (!vote) return null
+  const forOf = vote.for.includes(WITHOUT_KLUB)
+  const againstOf = vote.against.includes(WITHOUT_KLUB)
+  if (forOf && againstOf) return null
+  const infavor = vote.for.filter((club) => club !== WITHOUT_KLUB)
+  const against = vote.against.filter((club) => club !== WITHOUT_KLUB)
+  if (![...infavor, ...against].every((club) => KLUB_NAMES.has(club))) return null
+  return forOf || againstOf ? { infavor, against, withoutKlub: forOf ? 'infavor' : 'against' } : { infavor, against }
+}
+
+/**
+ * What the Bundesrat resolved on the item's Beschluss, from „Plenarberatungen
+ * BR", in the record's order, once per form — e.g. „980. Sitzung: Antrag,
+ * keinen Einspruch zu erheben, angenommen Dafür: ÖVP, SPÖ, NEOS, dagegen:
+ * FPÖ, GRÜNE" (XXVIII/I/129). The vote by Klub where the stage has the shape
+ * `readClubVote` reads and every name is a Klub's or „OF" (every decision
+ * of 84 of the 137 records of GP XXVIII and of 172 of the 423 in XXVII, 162
+ * of them naming „OF"); the record's word where it says only „Einstimmig"
+ * or „Einhellig" (`bundesratVoteOf`). „mehrstimmig", a namentliche
+ * Abstimmung and a line with a code nobody measured leave it null: the
+ * decision then stands alone, never with some of the voters. A form not in
+ * the table is not read: never a guess.
+ */
+export function findBundesratDecisions(phases: RawPhase[] | null | undefined): BundesratDecision[] {
+  if (!Array.isArray(phases)) return []
+  const decisions: BundesratDecision[] = []
+  for (const phase of phases) {
+    if (!BR_PLENARY_PHASE.test((phase?.name ?? '').trim()) || !Array.isArray(phase.stages)) continue
+    for (const stage of phase.stages) {
+      const text = stripHtmlToText(stage?.text ?? '').trim()
+      const lead = BR_DECISION_LEAD.exec(text)
+      if (!lead) continue
+      const rest = text.slice(lead[0].length)
+      const match = BR_DECISION_FORMS.find(([form]) => form.test(rest))
+      if (!match || decisions.some((d) => d.kind === match[1])) continue
+      decisions.push({
+        kind: match[1],
+        date: parseGermanDate(stage.date) ?? parseIsoDate(stage.date),
+        vote: bundesratVoteOf(rest, match[0]),
+      })
+    }
+  }
+  return decisions
 }
 
 const NO_PROMULGATION_STAGE = /^Keine Kundmachung\b/i
@@ -932,7 +1041,13 @@ export interface RawVote {
  *    beside them is free prose in shifting formats („abgegebene Stimmen:
  *    176; davon Ja-Stimmen: 105 …", „dafür: V, F, N, tlw. P", and in GP XXV
  *    once „abgegene Stimmen"). Reading clubs out of that would be our
- *    parse of a sentence, not a record, so shape 2 answers null.
+ *    parse of a sentence, not a record, so shape 2 answers null — except
+ *    the word „Einstimmig" itself (`code` „_ein"), which is quoted as the
+ *    record's own word (`UnanimousVote`, 05.12.2026): Parliament's term,
+ *    not our reading of a list. Its comment is not read either. Measured
+ *    05.12.2026: no Vorlage of GP XXVIII or XXVII carries it (their shape 2
+ *    is „Namentliche Abstimmung" on 2 and 1); the cached example is
+ *    XXVI/I/620.
  *
  * Measured 24.09.2026 over the Regierungsvorlagen of nine periods (list 101,
  * columns 31–35 carry the same values): of the Vorlagen that were voted on,
@@ -950,6 +1065,9 @@ export interface RawVote {
  */
 export function parseVote(vote: RawVote | null | undefined): HouseVote | null {
   const result = vote?.result
+  if (Array.isArray(result) && result.length === 0 && typeof vote?.text === 'string' && vote.text.trim() === 'Einstimmig') {
+    return { einstimmig: true, passed: vote.infavor === true }
+  }
   if (!Array.isArray(result) || result.length === 0) return null
   const infavor: string[] = []
   const against: string[] = []
