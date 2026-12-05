@@ -8,8 +8,8 @@
  * the daily run and the dry run, against a stand-in network.
  */
 import { createHash } from 'node:crypto'
-import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { chmod, mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
+import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,6 +25,8 @@ import { parseTirolRecord, tirolVoOf } from '../server/utils/laender/tirol'
 import { parseVbgList } from '../server/utils/laender/vorarlberg'
 import { parseWienList } from '../server/utils/laender/wien'
 
+/** A string as a RegExp that matches exactly it. */
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 
 type Draft = Pick<LandConsultation, 'land' | 'id' | 'url' | 'runBy'> & { documents: LandDocument[] }
@@ -253,7 +255,7 @@ describe('prune — what was stored before the rules', () => {
   const apply = (id: string | undefined, options: Parameters<typeof pruneApply>[2] = {}) => pruneApply(dir, id, { log: () => {}, now: () => APPLIED, ...options })
   const planPath = () => join(dir, 'prune-plan.json')
   const readPlan = async () => JSON.parse(await readFile(planPath(), 'utf8'))
-  const entryLines = (lines: string[]) => lines.filter((l) => /^(would remove|removed|skipped) /.test(l))
+  const entryLines = (lines: string[]) => lines.filter((l) => /^(would remove|removed|finished|skipped) /.test(l))
   const append = (...entries: object[]) => writeFile(join(dir, 'docs', 'index.jsonl'), entries.map(line).join(''), { flag: 'a' })
 
   beforeEach(async () => {
@@ -321,7 +323,7 @@ describe('prune — what was stored before the rules', () => {
     const before = await snapshot()
     const { id } = await plan()
     const lines: string[] = []
-    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, skipped: 0, files: 2, bytes: 2, shared: 1 })
+    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, finished: 0, skipped: 0, files: 2, bytes: 2, shared: 1 })
     const after = await snapshot()
     expect(after.docs).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
     expect(after.lists).toEqual(before.lists)
@@ -367,7 +369,7 @@ describe('prune — what was stored before the rules', () => {
     await append(UNNAMED, MAIL)
     const { id } = await plan()
     const lines: string[] = []
-    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 5, skipped: 0, files: 4, bytes: 4, shared: 1 })
+    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 5, finished: 0, skipped: 0, files: 4, bytes: 4, shared: 1 })
     expect(entryLines(lines).slice(3, 5)).toEqual([
       `removed unnamed t t-v9cd5 „Dokument" https://dokumente.tirol.gv.at/get/u (${sha('e')}.pdf)`,
       `removed letter t t-vb2f3 „AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren" https://dokumente.tirol.gv.at/get/m (${sha('f')}.pdf)`,
@@ -427,18 +429,27 @@ describe('prune — what was stored before the rules', () => {
       await unchanged(() => apply(id), `prune --apply: the plan at ${planPath()} has no id (edited or damaged); run --prune again and read its list`)
     })
 
-    it('while the daily run is at work: its live marker names the pid, the start and the marker', async () => {
+    it('while a daily run is at work: its marker names the pid and the start, and the plan\'s last hour', async () => {
       const { id } = await plan()
-      const marker = join(dir, 'daily-run.json')
+      const marker = join(dir, 'daily-run.4242.json')
       await writeFile(marker, JSON.stringify({ pid: 4242, startedAt: APPLIED }))
       const asked: number[] = []
-      const before = await readFile(marker, 'utf8')
       await unchanged(() => apply(id!, { processExists: (pid: number) => (asked.push(pid), true) }),
-        `prune --apply: the daily run is at work (pid 4242, started ${APPLIED}); nothing was changed. Apply the same id ${id} again when it has finished; if no such run exists, remove ${marker} by hand`)
+        `prune --apply: a daily run is at work: pid 4242, started ${APPLIED} (marker ${marker}); nothing was changed. ` +
+        `Apply the same id ${id} again when it has finished; the plan holds until 2026-12-06T09:00:00.000Z, 24 hours after it was written. If no such run exists, remove the marker by hand`)
       expect(asked).toEqual([4242])
-      expect(await readFile(marker, 'utf8')).toBe(before)
+      expect(await readFile(marker, 'utf8')).toBe(JSON.stringify({ pid: 4242, startedAt: APPLIED }))
     })
 
+    it.skipIf(process.getuid?.() === 0)('when it cannot look for a daily run\'s marker: the archive\'s directory cannot be listed', async () => {
+      const { id } = await plan()
+      await chmod(dir, 0o300)
+      try {
+        await unchanged(() => apply(id!), new RegExp(`^prune --apply: cannot look for a daily run's marker in ${escape(dir)} \\(EACCES[^)]*\\); nothing was changed$`))
+      } finally {
+        await chmod(dir, 0o700)
+      }
+    })
     it('for a plan older than 24 hours', async () => {
       const { id } = await plan({ now: () => '2026-12-04T09:59:59.000Z' })
       await unchanged(() => apply(id!), `prune --apply: plan ${id} was written at 2026-12-04T09:59:59.000Z, more than 24 hours ago; run --prune again and read its list`)
@@ -454,7 +465,7 @@ describe('prune — what was stored before the rules', () => {
       const NEW_SAME = { url: 'https://www.ktn.gv.at/vo-neu.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Verordnungsentwurf Fassung 2', sha256: sha('a'), bytes: 1 }
       await append(NEW_SAME)
       const lines: string[] = []
-      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, skipped: 0, files: 1, bytes: 1, shared: 2 })
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, finished: 0, skipped: 0, files: 1, bytes: 1, shared: 2 })
       expect(entryLines(lines)[0]).toBe(`removed letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (file kept: another URL stores the same content)`)
       expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
       const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
@@ -467,7 +478,7 @@ describe('prune — what was stored before the rules', () => {
       await writeFile(join(dir, 'docs', `${sha('9')}.pdf`), '9')
       await append({ ...MISFILED_STORED, sha256: sha('9') })
       const lines: string[] = []
-      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 2, skipped: 1, files: 1, bytes: 1, shared: 1 })
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 2, finished: 0, skipped: 1, files: 1, bytes: 1, shared: 1 })
       expect(lines).toContain(`skipped stellungnahme sbg sbg-23088 „Entwurf" ${MISFILED_STORED.url} (fetched again under another content since the plan)`)
       expect(lines.at(-1)).toBe(`prune: removed 2 URLs, skipped 1, 1 file deleted (1 bytes), 1 file kept for a URL that stays; plan ${id} applied and removed`)
       expect(existsSync(join(dir, 'docs', `${sha('9')}.pdf`))).toBe(true)
@@ -487,73 +498,184 @@ describe('prune — what was stored before the rules', () => {
       expect((await readIndex(join(dir, 'docs', 'index.jsonl'))).get(LETTER_ONLY.url)).toMatchObject({ sha256: sha('a'), title: 'Verordnungsentwurf' })
     })
 
-    it('skips and names a planned URL removed in the meantime', async () => {
+    it('finishes a removal a killed run cut between its `removed` line and the delete: the file goes, logged as finished', async () => {
       const { id } = await plan()
       await append({ url: LETTER_ONLY.url, land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', removed: 'letter', removedAt: WRITTEN })
       const lines: string[] = []
-      expect(await apply(id!, { log: (l) => lines.push(l) })).toMatchObject({ removed: 2, skipped: 1 })
-      expect(lines).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (already removed (letter))`)
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 2, finished: 1, skipped: 0, files: 2, bytes: 2, shared: 1 })
+      expect(entryLines(lines)[0]).toBe(`finished letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (${sha('a')}.pdf: left by a removal that was cut)`)
+      expect(lines.at(-1)).toBe(`prune: removed 2 URLs, finished 1 cut removal, skipped 0, 2 files deleted (2 bytes), 1 file kept for a URL that stays; plan ${id} applied and removed`)
+      expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
+    })
+
+    it('skips a planned URL removed in the meantime for another reason, and leaves its file', async () => {
+      const { id } = await plan()
+      await append({ url: LETTER_ONLY.url, land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', removed: 'unnamed', removedAt: WRITTEN })
+      const lines: string[] = []
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toMatchObject({ removed: 2, finished: 0, skipped: 1 })
+      expect(lines).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (already removed (unnamed))`)
+      expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
     })
   })
 
-  describe('the daily run\'s marker: the removal does not run beside it (05.12.2026)', () => {
-    const markerPath = () => join(dir, 'daily-run.json')
-    const writeMarker = (o: object | string) => writeFile(markerPath(), typeof o === 'string' ? o : JSON.stringify(o))
+  describe('the daily run\'s markers: neither prune command runs beside a daily run (05.12.2026)', () => {
+    const markerOf = (pid: number) => join(dir, `daily-run.${pid}.json`)
+    const writeMarker = (pid: number, startedAt = APPLIED) => writeFile(markerOf(pid), JSON.stringify({ pid, startedAt }))
+    const EXPIRES = '2026-12-06T09:00:00.000Z'
+    const tail = (id: string, runs = 1) => `Apply the same id ${id} again when ${runs === 1 ? 'it has' : 'they have'} finished; the plan holds until ${EXPIRES}, 24 hours after it was written. ` +
+      `If no such ${runs === 1 ? 'run exists, remove the marker' : 'runs exist, remove the markers'} by hand`
 
-    it('goes through a marker whose process is gone, names it, and leaves the file: it is the daily run\'s', async () => {
+    it('refuses while two runs are at work, naming both, and while the second is still at work after the first has ended', async () => {
       const { id } = await plan()
-      await writeMarker({ pid: 4242, startedAt: APPLIED })
+      await writeMarker(4242)
+      // A marker whose content cannot be read is still its pid's: the start is unknown.
+      await writeFile(markerOf(4243), '{"pid":')
+      await expect(apply(id!, { processExists: () => true })).rejects.toThrow(
+        `prune --apply: 2 daily runs are at work: pid 4242, started ${APPLIED} (marker ${markerOf(4242)}); pid 4243, start unknown (marker ${markerOf(4243)}); nothing was changed. ${tail(id!, 2)}`)
+      await rm(markerOf(4242))
+      await expect(apply(id!, { processExists: () => true })).rejects.toThrow(
+        `prune --apply: a daily run is at work: pid 4243, start unknown (marker ${markerOf(4243)}); nothing was changed. ${tail(id!)}`)
+      expect(existsSync(planPath())).toBe(true)
+    })
+
+    it('refuses for a marker whose process exists whatever its age, and for one that is a directory', async () => {
+      const { id } = await plan()
+      await writeMarker(4242, '2026-12-03T10:00:00.000Z')
+      await expect(apply(id!, { processExists: () => true })).rejects.toThrow(`pid 4242, started 2026-12-03T10:00:00.000Z (marker ${markerOf(4242)}); nothing was changed`)
+      await rm(markerOf(4242))
+      await mkdir(markerOf(123))
+      await expect(apply(id!, { processExists: () => true })).rejects.toThrow(`a daily run is at work: pid 123, start unknown (marker ${markerOf(123)}); nothing was changed`)
+    })
+
+    it('passes a marker whose process is gone, names it once, and leaves the file: it is the daily run\'s', async () => {
+      const { id } = await plan()
+      await writeMarker(4242)
       const lines: string[] = []
       expect((await apply(id!, { processExists: () => false, log: (l) => lines.push(l) })).removed).toBe(3)
-      expect(lines.filter((l) => l.includes('daily-run.json'))).toEqual([
-        `prune: the marker ${markerPath()} of a daily run (pid 4242, started ${APPLIED}) is stale: its process is gone; the removal goes on`,
+      expect(lines.filter((l) => l.includes('daily-run.'))).toEqual([
+        `prune: the marker ${markerOf(4242)} of a daily run (pid 4242, started ${APPLIED}) is stale: its process is gone; the removal goes on`,
       ])
-      expect(existsSync(markerPath())).toBe(true)
+      expect(existsSync(markerOf(4242))).toBe(true)
       expect(existsSync(planPath())).toBe(false)
     })
 
-    it('goes through a marker older than two hours, whatever process carries its pid now', async () => {
-      const { id } = await plan()
-      await writeMarker({ pid: 4242, startedAt: '2026-12-05T07:59:59.000Z' })
-      const lines: string[] = []
-      expect((await apply(id!, { processExists: () => true, log: (l) => lines.push(l) })).removed).toBe(3)
-      expect(lines).toContain(`prune: the marker ${markerPath()} of a daily run (pid 4242, started 2026-12-05T07:59:59.000Z) is stale: older than 2 hours; the removal goes on`)
+    it('the dry run refuses while a run is at work and asks no host', async () => {
+      await writeMarker(4242)
+      const asked: string[] = []
+      const failing = (async (input: string | URL | Request) => {
+        asked.push(String(input))
+        throw new Error('the dry run asked a host')
+      }) as typeof fetch
+      await expect(plan({ fetchImpl: failing, processExists: () => true })).rejects.toThrow(
+        `prune: a daily run is at work: pid 4242, started ${APPLIED} (marker ${markerOf(4242)}); the dry run asks the Länder's hosts too and would pace beside it, so it asked none and wrote no plan. ` +
+        'Run --prune again when it has finished. If no such run exists, remove the marker by hand')
+      expect(asked).toEqual([])
+      expect(existsSync(planPath())).toBe(false)
     })
 
-    it('goes through a marker that cannot be read as one, and names it', async () => {
-      const { id } = await plan()
-      await writeMarker('{"pid":')
-      const lines: string[] = []
-      expect((await apply(id!, { processExists: () => true, log: (l) => lines.push(l) })).removed).toBe(3)
-      expect(lines.filter((l) => l.includes('daily-run.json'))).toEqual([
-        `prune: the marker ${markerPath()} cannot be read as a daily run's (damaged); taken as no marker, the removal goes on`,
-      ])
-    })
-
-    it('stops when a marker appears mid-removal, keeps the plan, and the same id finishes the rest later', async () => {
+    it('stops before an entry when a run has started, with the table and counts of what was done, and the same id finishes the rest', async () => {
       const { id } = await plan()
       const lines: string[] = []
       const log = (l: string) => {
         lines.push(l)
-        // The daily run starts right after the first removal.
-        if (l.startsWith('removed ') && !existsSync(markerPath())) writeFileSync(markerPath(), JSON.stringify({ pid: 4242, startedAt: APPLIED }))
+        // The run starts while the second entry, whose file another URL keeps, is removed: the third entry's check finds it.
+        if (l.startsWith(`removed letter t `)) writeFileSync(markerOf(4242), JSON.stringify({ pid: 4242, startedAt: APPLIED }))
       }
       await expect(apply(id!, { processExists: () => true, log })).rejects.toThrow(
-        `prune --apply: stopped, the daily run started meanwhile (pid 4242, started ${APPLIED}); 1 URL removed, 2 left. Apply the same id ${id} again when it has finished; if no such run exists, remove ${markerPath()} by hand`)
-      expect(entryLines(lines)).toHaveLength(1)
-      expect(lines.at(-1)).toBe(`prune: stopped, the daily run started meanwhile: 1 URL removed, 2 left; plan ${id} kept`)
-      const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
-      expect(PLANNED.map((e) => known.get(e.url)?.removed ?? null)).toEqual(['letter', null, null])
+        `prune --apply: stopped, a daily run is at work: pid 4242, started ${APPLIED} (marker ${markerOf(4242)}); 2 URLs removed, 1 left. ${tail(id!)}`)
+      expect(lines.slice(-7)).toEqual([
+        'prune: URLs by Land and reason',
+        '  Land  letter  stellungnahme  unnamed  robots',
+        '  ktn        1              0        0       0',
+        '  t          1              0        0       0',
+        '  all        2              0        0       0',
+        'prune: 1 file deleted (1 bytes), 1 file kept for a URL that stays',
+        `prune: stopped, a daily run started meanwhile: 2 URLs removed, 1 left; plan ${id} kept`,
+      ])
       expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, `${sha('d')}.pdf`, 'index.jsonl'])
       expect(existsSync(planPath())).toBe(true)
 
-      // The run has finished and removed its marker: the same id removes the rest.
-      await rm(markerPath())
-      lines.length = 0
-      expect(await apply(id!, { processExists: () => true, log: (l) => lines.push(l) })).toEqual({ removed: 2, skipped: 1, files: 1, bytes: 1, shared: 1 })
-      expect(lines).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (already removed (letter))`)
+      await rm(markerOf(4242))
+      expect(await apply(id!, { processExists: () => true })).toEqual({ removed: 1, finished: 0, skipped: 2, files: 1, bytes: 1, shared: 0 })
       expect(existsSync(planPath())).toBe(false)
-      expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
+    })
+
+    describe('a run that appears between an entry\'s `removed` line and its delete', () => {
+      const cutFirst = async (id: string) => {
+        const lines: string[] = []
+        const log = (l: string) => {
+          lines.push(l)
+          if (l.startsWith('removed ') && !existsSync(markerOf(4242))) writeFileSync(markerOf(4242), JSON.stringify({ pid: 4242, startedAt: APPLIED }))
+        }
+        await expect(apply(id, { processExists: () => true, log })).rejects.toThrow(
+          `prune --apply: stopped, a daily run is at work: pid 4242, started ${APPLIED} (marker ${markerOf(4242)}); 1 URL removed, 2 left. ${tail(id)}`)
+        return lines
+      }
+
+      it('stops with the file not deleted, and the same id later finishes it and removes the rest', async () => {
+        const { id } = await plan()
+        const lines = await cutFirst(id!)
+        expect(lines.slice(-4)).toEqual([
+          '  ktn        1              0        0       0',
+          '  all        1              0        0       0',
+          'prune: 0 files deleted (0 bytes), 0 files kept for a URL that stays',
+          `prune: stopped, a daily run started meanwhile: 1 URL removed, 2 left; plan ${id} kept; the file of ${LETTER_ONLY.url} stays until the same id is applied again`,
+        ])
+        expect((await readIndex(join(dir, 'docs', 'index.jsonl'))).get(LETTER_ONLY.url)).toMatchObject({ removed: 'letter' })
+        expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
+        expect(existsSync(planPath())).toBe(true)
+
+        await rm(markerOf(4242))
+        const again: string[] = []
+        expect(await apply(id!, { processExists: () => true, log: (l) => again.push(l) })).toEqual({ removed: 2, finished: 1, skipped: 0, files: 2, bytes: 2, shared: 1 })
+        expect(entryLines(again)[0]).toBe(`finished letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (${sha('a')}.pdf: left by a removal that was cut)`)
+        expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
+        expect(existsSync(planPath())).toBe(false)
+      })
+
+      it('keeps the file and skips the entry where the daily run stored a URL of the same content in between', async () => {
+        const { id } = await plan()
+        await cutFirst(id!)
+        await rm(markerOf(4242))
+        const NEW_SAME = { url: 'https://www.ktn.gv.at/vo-neu.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Verordnungsentwurf Fassung 2', sha256: sha('a'), bytes: 1 }
+        await append(NEW_SAME)
+        const again: string[] = []
+        expect(await apply(id!, { processExists: () => true, log: (l) => again.push(l) })).toEqual({ removed: 2, finished: 0, skipped: 1, files: 1, bytes: 1, shared: 1 })
+        expect(again).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (already removed (letter))`)
+        expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
+      })
+    })
+
+    it('a removal stopped before its first entry leaves a cut index byte-identical: the newline is written only before the first append', async () => {
+      await writeFile(join(dir, 'docs', 'index.jsonl'), '{"url":"https://www.ktn.gv.at/cut.pdf","land":"k', { flag: 'a' })
+      const { id } = await plan()
+      await writeMarker(4242)
+      const index = await readFile(join(dir, 'docs', 'index.jsonl'), 'utf8')
+      // Gone at the first look, back at the entry's: the run started in between.
+      let looks = 0
+      await expect(apply(id!, { processExists: () => looks++ > 0 })).rejects.toThrow(/^prune --apply: stopped, a daily run is at work: pid 4242.*; 0 URLs removed, 3 left\./)
+      expect(await readFile(join(dir, 'docs', 'index.jsonl'), 'utf8')).toBe(index)
+      expect(existsSync(planPath())).toBe(true)
+    })
+
+    it.skipIf(process.getuid?.() === 0)('stops, with the plan kept, when the markers cannot be looked for mid-removal', async () => {
+      const { id } = await plan()
+      const log = (l: string) => {
+        if (l.startsWith('removed letter t ')) chmodSync(dir, 0o300)
+      }
+      try {
+        await expect(apply(id!, { log })).rejects.toThrow(new RegExp(`^prune --apply: stopped, cannot look for a daily run's marker in ${escape(dir)} \\(EACCES[^)]*\\); 2 URLs removed, 1 left\\. ` +
+          `Apply the same id ${id} again; the plan holds until ${escape(EXPIRES)}, 24 hours after it was written$`))
+      } finally {
+        chmodSync(dir, 0o700)
+      }
+      expect(existsSync(planPath())).toBe(true)
+    })
+
+    it('the plan leaves no temporary file when it cannot be written', async () => {
+      await mkdir(join(planPath(), 'x'), { recursive: true })
+      await expect(plan()).rejects.toThrow()
+      expect(existsSync(`${planPath()}.tmp`)).toBe(false)
     })
 
     it('the defect, end to end: a removal started while the daily run stores a URL with a planned content refuses, and applied afterwards keeps the shared file', async () => {
@@ -584,17 +706,18 @@ describe('prune — what was stored before the rules', () => {
         }
         throw new Error(`not in the stand-in: ${url}`)
       }) as typeof fetch
-      const daily = main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: () => {}, now: () => APPLIED })
-      await fetching
-
-      // The daily run is at work, its process is this one: the removal refuses and changes nothing.
-      const before = { ...(await snapshot()), plan: await readFile(planPath(), 'utf8') }
-      await expect(apply(id!)).rejects.toThrow(/^prune --apply: the daily run is at work \(pid \d+, started 2026-12-05T10:00:00\.000Z\); nothing was changed\./)
-      expect({ ...(await snapshot()), plan: await readFile(planPath(), 'utf8') }).toEqual(before)
-
-      release()
-      await daily
-      expect(existsSync(join(dir, 'daily-run.json'))).toBe(false)
+      const daily = main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: () => {} })
+      try {
+        await fetching
+        // The daily run is at work, its process is this one: the removal refuses and changes nothing.
+        const before = { ...(await snapshot()), plan: await readFile(planPath(), 'utf8') }
+        await expect(apply(id!)).rejects.toThrow(new RegExp(`^prune --apply: a daily run is at work: pid ${process.pid}, started [0-9T:.Z-]+ \\(marker ${escape(markerOf(process.pid))}\\); nothing was changed\\.`))
+        expect({ ...(await snapshot()), plan: await readFile(planPath(), 'utf8') }).toEqual(before)
+      } finally {
+        release()
+        await daily
+      }
+      expect(existsSync(markerOf(process.pid))).toBe(false)
       expect((await readIndex(join(dir, 'docs', 'index.jsonl'))).get(NEW_URL)).toMatchObject({ sha256: real })
 
       // Applied after the run: the letter's URL goes, its file stays for the new URL.
@@ -607,7 +730,6 @@ describe('prune — what was stored before the rules', () => {
       expect(known.get(NEW_URL)).toMatchObject({ sha256: real })
     })
   })
-
   describe('a removal never goes unrecorded', () => {
     it('after an index whose last line a killed run cut, every planned URL reads as removed', async () => {
       await writeFile(join(dir, 'docs', 'index.jsonl'), '{"url":"https://www.ktn.gv.at/cut.pdf","land":"k', { flag: 'a' })
@@ -1156,14 +1278,14 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
   })
 })
 
-describe('the daily run leaves a marker while it is at work (05.12.2026)', () => {
-  const STARTED = '2026-12-05T04:45:00.000Z'
+describe('the daily run leaves a marker of its own while it is at work (05.12.2026)', () => {
   const DOC = 'https://www.wien.gv.at/e.pdf'
   const LIST = { sources: [{ land: 'w', state: 'ok' }], items: [{ land: 'w', id: 'w-1', url: DOC, documents: [{ title: 'Entwurf', url: DOC }] }] }
   let root = ''
   let dir = ''
-  const markerPath = () => join(dir, 'daily-run.json')
-  const readMarker = () => JSON.parse(readFileSync(markerPath(), 'utf8'))
+  const markerOf = (pid: number) => join(dir, `daily-run.${pid}.json`)
+  const own = () => markerOf(process.pid)
+  const markers = () => readdirSync(dir).filter((f) => f.startsWith('daily-run.')).sort()
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'bm-laender-marker-'))
     // A fresh box: the archive's directory does not exist yet.
@@ -1173,12 +1295,15 @@ describe('the daily run leaves a marker while it is at work (05.12.2026)', () =>
     await rm(root, { recursive: true, force: true })
   })
 
-  /** The daily run against a stand-in app and network; `atDocument` runs inside the document's fetch. */
-  const run = (atDocument: () => void = () => {}, listStatus = 200) => {
+  /** The daily run against a stand-in app and network; `atList` and `atDocument` run inside those requests. */
+  const run = ({ atList = () => {}, atDocument = () => {}, listStatus = 200, processExists }: { atList?: () => void; atDocument?: () => void; listStatus?: number; processExists?: (pid: number) => boolean } = {}) => {
     const lines: string[] = []
     const fetchImpl = (async (input: string | URL | Request) => {
       const url = String(input)
-      if (url.endsWith('/api/laender?status=all')) return listStatus === 200 ? new Response(JSON.stringify(LIST)) : new Response('', { status: listStatus })
+      if (url.endsWith('/api/laender?status=all')) {
+        atList()
+        return listStatus === 200 ? new Response(JSON.stringify(LIST)) : new Response('', { status: listStatus })
+      }
       if (url.endsWith('/robots.txt')) return new Response('', { status: 404 })
       if (url === DOC) {
         atDocument()
@@ -1186,46 +1311,62 @@ describe('the daily run leaves a marker while it is at work (05.12.2026)', () =>
       }
       throw new Error(`not in the stand-in: ${url}`)
     }) as typeof fetch
-    return { lines, done: main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l), now: () => STARTED }) }
+    return { lines, done: main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l), ...(processExists ? { processExists } : {}) }) }
   }
 
-  it('holds its pid and start while the run is at work, and is gone after a run that returns', async () => {
-    const seen: unknown[] = []
-    const { lines, done } = run(() => seen.push(readMarker()))
+  it('holds its pid and start in a file named by its pid while the run is at work, and is removed when the run returns', async () => {
+    const seen: { pid: number; startedAt: string }[] = []
+    const before = Date.now()
+    const { lines, done } = run({ atDocument: () => seen.push(JSON.parse(readFileSync(own(), 'utf8'))) })
     await done
-    expect(seen).toEqual([{ pid: process.pid, startedAt: STARTED }])
-    expect(existsSync(markerPath())).toBe(false)
+    expect(seen).toHaveLength(1)
+    expect(seen[0]!.pid).toBe(process.pid)
+    expect(Date.parse(seen[0]!.startedAt)).toBeGreaterThanOrEqual(before - 1000)
+    expect(Date.parse(seen[0]!.startedAt)).toBeLessThanOrEqual(Date.now())
+    expect(markers()).toEqual([])
     expect(lines.at(-1)).toMatch(/; stored 1, gone 0, failed 0, left for tomorrow 0$/)
   })
 
-  it('is there before the list is read, and gone after a run that throws', async () => {
-    let atList: unknown = null
-    const fetchImpl = (async (input: string | URL | Request) => {
-      atList = readMarker()
-      return new Response(String(input), { status: 500 })
-    }) as typeof fetch
-    await expect(main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: () => {}, now: () => STARTED })).rejects.toThrow('/api/laender answered 500')
-    expect(atList).toEqual({ pid: process.pid, startedAt: STARTED })
-    expect(existsSync(markerPath())).toBe(false)
+  it('is there before the list is read, and is removed when the run throws', async () => {
+    let atList: string[] = []
+    const { done } = run({ atList: () => { atList = markers() }, listStatus: 500 })
+    await expect(done).rejects.toThrow('/api/laender answered 500')
+    expect(atList).toEqual([`daily-run.${process.pid}.json`])
+    expect(markers()).toEqual([])
   })
 
-  it('leaves a marker that is not its own any more at the end: a second run\'s', async () => {
-    const other = { pid: process.pid + 1, startedAt: '2026-12-05T04:50:00.000Z' }
-    const { done } = run(() => writeFileSync(markerPath(), JSON.stringify(other)))
+  it('removes only its own file at the end: a second run\'s marker stays', async () => {
+    const { done } = run({ atDocument: () => writeFileSync(markerOf(4243), JSON.stringify({ pid: 4243, startedAt: '2026-12-05T04:50:00.000Z' })), processExists: () => true })
     await done
-    expect(readMarker()).toEqual(other)
+    expect(markers()).toEqual(['daily-run.4243.json'])
   })
 
-  it('goes on when the marker cannot be written, and says so in one line', async () => {
+  it('removes, at its start, the markers of runs whose process is gone, leaves a live one, and goes on where one cannot be removed', async () => {
+    await mkdir(dir, { recursive: true })
+    for (const pid of [111, 222]) await writeFile(markerOf(pid), JSON.stringify({ pid, startedAt: '2026-12-04T04:45:00.000Z' }))
+    // A dead pid's marker that cannot be removed: a directory with something in it.
+    await mkdir(join(markerOf(333), 'x'), { recursive: true })
+    let atList: string[] = []
+    const { lines, done } = run({ atList: () => { atList = markers() }, processExists: (pid) => pid === 222 })
+    await done
+    expect(atList).toEqual(['daily-run.222.json', 'daily-run.333.json', `daily-run.${process.pid}.json`].sort())
+    expect(markers()).toEqual(['daily-run.222.json', 'daily-run.333.json'])
+    const named = lines.filter((l) => l.includes('daily-run.'))
+    expect(named).toHaveLength(1)
+    expect(named[0]!.startsWith(`daily run: leftover marker ${markerOf(333)} of pid 333 not removed (`)).toBe(true)
+    expect(lines.at(-1)).toMatch(/; stored 1, gone 0, failed 0, left for tomorrow 0$/)
+  })
+
+  it('goes on when its marker cannot be written, and says so in one line', async () => {
     // A directory in the marker's place.
-    await mkdir(join(markerPath(), 'x'), { recursive: true })
+    await mkdir(join(own(), 'x'), { recursive: true })
     const { lines, done } = run()
     await done
-    const named = lines.filter((l) => l.includes('daily-run.json'))
+    const named = lines.filter((l) => l.includes('daily-run.'))
     expect(named).toHaveLength(1)
-    expect(named[0]!.startsWith(`daily run: marker ${markerPath()} not written (`)).toBe(true)
+    expect(named[0]!.startsWith(`daily run: marker ${own()} not written (`)).toBe(true)
     expect(named[0]!.endsWith('); the run goes on, but a removal started meanwhile cannot see it')).toBe(true)
     expect(lines.at(-1)).toMatch(/; stored 1, gone 0, failed 0, left for tomorrow 0$/)
-    expect(existsSync(join(markerPath(), 'x'))).toBe(true)
+    expect(existsSync(join(own(), 'x'))).toBe(true)
   })
 })

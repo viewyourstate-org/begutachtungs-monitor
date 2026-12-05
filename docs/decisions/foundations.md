@@ -206,10 +206,11 @@ holds, and the other areas: `docs/decisions.md`.
   The removal does not run beside the daily run: the two share the index,
   and a removal working from an older reading could delete a file that a
   document the run has just stored still needs. The run leaves a marker
-  while it is at work; the removal refuses while the marker is live and
-  stops if one appears, and its plan stays to be applied again. The daily
-  run itself never waits on anything: a day's copy is not put at risk for
-  a clean-up run by hand.
+  while it is at work, live as long as its process exists; the removal
+  refuses while one is live and stops if one appears, and its plan stays
+  to be applied again, which also finishes what the stop left. These are
+  checks, not a lock, on purpose: the daily run never waits on anything,
+  so a day's copy is not put at risk for a clean-up run by hand.
 
 ## Language models
 

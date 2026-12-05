@@ -121,7 +121,10 @@
 // title, sha256, bytes and reason. Its last line names the id. It changes
 // neither the stored files nor the index; each dry run replaces the plan,
 // and one with nothing to remove leaves none. An index or docs/ that cannot
-// be read stops either command: only a missing one is empty.
+// be read stops either command: only a missing one is empty. It refuses,
+// asking no host, while a daily run is at work (below): both pace their
+// requests, each on its own, and together would ask a host more often than
+// once a second.
 //
 // `--apply <id>` (`pruneApply`) removes what the plan of that id lists and
 // nothing else. It asks no host and judges no robots.txt again: the plan is
@@ -131,7 +134,7 @@
 // It refuses, and changes nothing, without an id, without a plan, for a plan
 // of another id, for one without an id or whose entries no longer give it
 // (edited or damaged), for one older than `PLAN_MAX_AGE_HOURS`, and while
-// the daily run is at work (below). It holds
+// a daily run is at work (below). It holds
 // each entry against the index as it is then (the daily run may have
 // appended since): it skips, and names, a URL whose last line no longer
 // holds the planned content and one a title rule no longer withholds. Per
@@ -139,7 +142,10 @@
 // says of the URL at that moment (Land, draft, title), after making sure the
 // index ends with a newline, and then deletes the stored file, only where no
 // URL that stays maps to the same content; a run killed in between leaves an
-// orphan file, never a stored URL without its file. A URL removed for
+// orphan file, never a stored URL without its file, and the same plan
+// applied again finishes it: an entry the index already calls removed with
+// the plan's reason, whose content no stored URL holds and whose file is
+// still there, loses the file and is logged as finished. A URL removed for
 // robots.txt is new to the daily run again, which leaves it alone until the
 // Land lifts the rule. Then it removes the plan, so the same plan cannot be
 // applied twice. Neither command fetches a document or touches lists/.
@@ -148,23 +154,32 @@
 // removed that the maintainer has not read in a dry run. Among the unnamed
 // files are drafts a Land has since taken offline, and a rule widened by
 // mistake would delete what cannot be fetched again. Run it again, by hand,
-// after a rule here is widened. Nor does the removal run beside the daily
-// run (since 05.12.2026 the script holds to that itself): both read and
-// append to the same index without a lock, and a removal that started on an
-// older reading could delete a file that a URL the daily run has just
-// stored, with the same content, still points to — the index would call
-// that URL stored, and the daily run would never fetch it again. So the
-// daily run writes `daily-run.json` beside the plan before it does anything
-// else, its pid and start, and removes it however it ends, if it is still
-// its own; it never waits or refuses because of it, and a marker it cannot
-// write costs one log line, not the run. The removal refuses, changing
-// nothing, while that marker is live, and checks again before each entry:
-// a marker that appears stops it there, with the plan kept, so the same id
-// finishes the rest once the run is over. A marker is stale when its
-// process is gone or it is older than `RUN_MARKER_MAX_AGE_HOURS`, longer
-// than the unit lets a run live: a run killed before it could remove its
-// marker leaves one, which the removal names in its log and goes past, and
-// leaves where it is.
+// after a rule here is widened. Nor does either command run beside the
+// daily run (since 05.12.2026 the script holds to that itself): the removal
+// and the daily run read and append to the same index, and a removal that
+// started on an older reading could delete a file that a URL the daily run
+// has just stored, with the same content, still points to — the index would
+// call that URL stored, and the daily run would never fetch it again; the
+// dry run would pace a host's requests beside the daily run's. So each daily
+// run writes a marker of its own, `daily-run.<pid>.json` beside the plan,
+// before it does anything else, and removes it when it returns or throws;
+// it never waits or refuses because of a clean-up, and a marker it cannot
+// write costs one log line, not the run. The pid in the name decides; the
+// start inside is for the messages only. A marker is live while a process
+// of that pid exists, whatever its age. A run that is killed (SIGTERM from
+// `systemctl stop` or the unit's timeout, SIGKILL, the memory limit) leaves
+// its marker, which is stale as soon as its process is gone: the next daily
+// run removes it at its start, and the prune names it and goes past it. A
+// killed run's pid taken by another process makes a refusal that is wrong
+// and harmless; the refusal says to remove the marker by hand. The dry run
+// refuses while any marker is live; the removal refuses, changing nothing,
+// and then looks again before each entry and between an entry's `removed`
+// line and its delete: a run found there stops it, with what was done
+// logged and the plan kept, so the same id finishes the rest once the run
+// is over — within the plan's 24 hours. These are checks, not a lock: they
+// rest on the removal not being held for seconds between a look and its
+// next step, against the daily run's second at least from its marker to its
+// first document.
 //
 // IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
 // Länder's publications, kept as evidence; serving them again is a separate
@@ -340,8 +355,14 @@ export function withheldReason(doc, draft) {
 
 async function writeAtomic(path, data) {
   const tmp = `${path}.tmp`
-  await writeFile(tmp, data)
-  await rename(tmp, path)
+  try {
+    await writeFile(tmp, data)
+    await rename(tmp, path)
+  } catch (err) {
+    // A failed write or rename leaves no half file beside the plan or the list.
+    await rm(tmp, { force: true }).catch(() => {})
+    throw err
+  }
 }
 
 async function readList(app, fetchImpl) {
@@ -661,21 +682,21 @@ const PLAN_FILE = 'prune-plan.json'
 // has looked at since, so it is read again by a new dry run, not applied.
 const PLAN_MAX_AGE_HOURS = 24
 const PLAN_MAX_AGE_MS = PLAN_MAX_AGE_HOURS * 60 * 60 * 1000
-/** The daily run's marker, beside the plan: its pid and start while it is at work. */
-const RUN_MARKER_FILE = 'daily-run.json'
-// The unit's TimeoutStartSec=3600 (deploy/systemd/begutachtungs-monitor-
-// laender-archive.service) ends a run after an hour, so a marker older than
-// two belongs to a run killed before it could remove it, whatever process
-// carries its pid now.
-const RUN_MARKER_MAX_AGE_HOURS = 2
-const RUN_MARKER_MAX_AGE_MS = RUN_MARKER_MAX_AGE_HOURS * 60 * 60 * 1000
+/*
+ * The daily run's markers, beside the plan: one file per run, named by its
+ * pid (see the head). The name decides, never the content: the pid and start
+ * inside are for the messages only, so a marker whose content cannot be read
+ * is still its pid's, with the start unknown.
+ */
+const RUN_MARKER_RE = /^daily-run\.([1-9][0-9]*)\.json$/
+const runMarkerName = (pid) => `daily-run.${pid}.json`
 
 /**
  * Whether a process of that pid exists: signal 0 tests without sending.
  * ESRCH is none; EPERM is one, run by another user.
  * @param {number} pid
  */
-function processExists(pid) {
+function pidAlive(pid) {
   try {
     process.kill(pid, 0)
     return true
@@ -685,69 +706,104 @@ function processExists(pid) {
 }
 
 /**
- * Writes the daily run's marker (see the head) and returns its release,
- * which removes the marker only while it is still this run's: a second run
- * started by hand meanwhile keeps its own. Neither step fails the run: an
- * error is logged in one line, and a marker not written is not released.
+ * Every marker in the archive's directory, by pid. A missing directory has
+ * none; a directory that cannot be listed is thrown, for the caller to say so.
+ * @param {string} dir
+ * @returns {Promise<{ pid: number, path: string }[]>}
+ */
+async function listRunMarkers(dir) {
+  const names = await readdir(dir).catch((err) => {
+    if (isMissing(err)) return []
+    throw err
+  })
+  return names.flatMap((name) => {
+    const pid = Number(RUN_MARKER_RE.exec(name)?.[1])
+    return Number.isSafeInteger(pid) ? [{ pid, path: join(dir, name) }] : []
+  }).sort((a, b) => a.pid - b.pid)
+}
+
+/**
+ * The daily run's marker (see the head). First removes the markers of runs
+ * whose process is gone, then writes its own, and returns its release, which
+ * removes its own file by name. Nothing here fails the run: an error is
+ * logged in one line, and a marker not written is not released.
  * @param {string} dir the archive's directory
- * @param {{ now: () => string, log: (line: string) => void }} options
+ * @param {{ log: (line: string) => void, processExists: (pid: number) => boolean }} options
  * @returns {Promise<() => Promise<void>>}
  */
-async function holdRunMarker(dir, { now, log }) {
-  const path = join(dir, RUN_MARKER_FILE)
-  const own = { pid: process.pid, startedAt: now() }
+async function holdRunMarker(dir, { log, processExists }) {
+  const path = join(dir, runMarkerName(process.pid))
   try {
     await mkdir(dir, { recursive: true })
-    // Atomic: a removal must never read a half-written marker as a damaged one, which is no marker.
-    await writeAtomic(path, JSON.stringify(own) + '\n')
+  } catch {
+    // Said below, where the marker cannot be written either.
+  }
+  // A killed run's leftover lives at most until the next run. Its own pid's
+  // file is no leftover to sweep: it is overwritten below.
+  try {
+    for (const { pid, path: left } of await listRunMarkers(dir)) {
+      if (pid === process.pid || processExists(pid)) continue
+      await rm(left, { force: true }).catch((err) => log(`daily run: leftover marker ${left} of pid ${pid} not removed (${err.message})`))
+    }
   } catch (err) {
-    await rm(`${path}.tmp`, { force: true }).catch(() => {})
+    log(`daily run: leftover markers in ${dir} not looked for (${err.message})`)
+  }
+  try {
+    // Not atomic: the content decides nothing, the name is the marker.
+    await writeFile(path, JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }) + '\n')
+  } catch (err) {
     log(`daily run: marker ${path} not written (${err.message}); the run goes on, but a removal started meanwhile cannot see it`)
     return async () => {}
   }
   return async () => {
-    try {
-      const marker = JSON.parse(await readFile(path, 'utf8'))
-      if (marker?.pid === own.pid && marker?.startedAt === own.startedAt) await rm(path, { force: true })
-    } catch (err) {
-      // Gone, or replaced by something that is not a marker: neither is this run's to remove.
-      if (!isMissing(err) && !(err instanceof SyntaxError)) log(`daily run: marker ${path} not removed (${err.message})`)
-    }
+    await rm(path, { force: true }).catch((err) => log(`daily run: marker ${path} not removed (${err.message})`))
   }
 }
 
 /**
- * The daily run's marker as the removal reads it: none (no file), damaged
- * (not a pid and a start), stale (its process gone, or older than
- * `RUN_MARKER_MAX_AGE_HOURS`) or live. A file that is there and cannot be
- * read is thrown, as for the index: read as none, it would let the removal
- * run beside a daily run.
+ * The markers of daily runs as either prune command reads them: `live`
+ * where a process of the pid exists, whatever the marker's age; `gone` where
+ * none does. The start is null where the content does not give it.
  * @param {string} dir
- * @param {{ now: () => string, processExists: (pid: number) => boolean }} options
- * @returns {Promise<{ state: 'none' } | { state: 'damaged', path: string, text: string } | { state: 'stale' | 'live', path: string, text: string, pid: number, startedAt: string, why?: string }>}
+ * @param {(pid: number) => boolean} processExists
  */
-async function readRunMarker(dir, { now, processExists }) {
-  const path = join(dir, RUN_MARKER_FILE)
-  let text
-  try {
-    text = await readFile(path, 'utf8')
-  } catch (err) {
-    if (isMissing(err)) return { state: 'none' }
-    throw err
+async function readRunMarkers(dir, processExists) {
+  /** @type {{ pid: number, path: string, startedAt: string | null }[]} */
+  const live = []
+  /** @type {typeof live} */
+  const gone = []
+  for (const { pid, path } of await listRunMarkers(dir)) {
+    let startedAt = null
+    try {
+      const at = JSON.parse(await readFile(path, 'utf8'))?.startedAt
+      if (typeof at === 'string' && Number.isFinite(Date.parse(at))) startedAt = at
+    } catch {
+      // Unreadable content: the pid in the name still decides.
+    }
+    if (processExists(pid)) live.push({ pid, path, startedAt })
+    else gone.push({ pid, path, startedAt })
   }
-  let marker = null
-  try {
-    marker = JSON.parse(text)
-  } catch {
-    // Damaged, below.
-  }
-  const { pid, startedAt } = marker ?? {}
-  if (!Number.isInteger(pid) || pid <= 0 || typeof startedAt !== 'string' || !Number.isFinite(Date.parse(startedAt))) return { state: 'damaged', path, text }
-  const found = { path, text, pid, startedAt }
-  if (Date.parse(now()) - Date.parse(startedAt) > RUN_MARKER_MAX_AGE_MS) return { ...found, state: 'stale', why: `older than ${RUN_MARKER_MAX_AGE_HOURS} hours` }
-  if (!processExists(pid)) return { ...found, state: 'stale', why: 'its process is gone' }
-  return { ...found, state: 'live' }
+  return { live, gone }
 }
+
+/** One run, as the messages name it. */
+const runWords = ({ pid, startedAt }) => `pid ${pid}, ${startedAt ? `started ${startedAt}` : 'start unknown'}`
+
+/**
+ * The live runs, as both commands' refusals open: „a daily run is at work: …".
+ * @param {readonly { pid: number, path: string, startedAt: string | null }[]} live
+ */
+const atWorkWords = (live) => `${live.length === 1 ? 'a daily run is' : `${live.length} daily runs are`} at work: ` +
+  live.map((run) => `${runWords(run)} (marker ${run.path})`).join('; ')
+
+/** The hint every refusal for a live run ends with: a killed run's pid may have been taken by another process. */
+const byHandWords = (live) => live.length === 1 ? 'If no such run exists, remove the marker by hand' : 'If no such runs exist, remove the markers by hand'
+
+/** A marker whose process is gone: named, passed, and left to the daily run that sweeps it. */
+const staleWords = (run, who) => `prune: the marker ${run.path} of a daily run (${runWords(run)}) is stale: its process is gone; ${who} goes on`
+
+/** Why the markers could not be looked for, as both commands say it. */
+const cannotLookWords = (dir, err) => `cannot look for a daily run's marker in ${dir} (${err.message})`
 
 /**
  * @typedef {typeof PRUNE_REASONS[number]} PruneReason
@@ -860,10 +916,26 @@ function logReasonTable(entries, log) {
  * that list as the plan `--apply` removes, its id in the last line. Changes
  * neither docs/ nor lists/; with nothing to remove it writes no plan and
  * removes one left from an earlier dry run, which no longer says what goes.
+ *
+ * It refuses, before anything is read or asked, while a daily run is at
+ * work (see the head): both ask the Länder's hosts, each paced on its own,
+ * and together they would ask a host more often than once a second.
+ * `processExists` is the process check, a test's stand-in there.
  * @param {string} dir the archive's directory, holding docs/
- * @param {{ log?: (line: string) => void, now?: () => string, fetchImpl?: typeof fetch, pauseMs?: number }} [options]
+ * @param {{ log?: (line: string) => void, now?: () => string, fetchImpl?: typeof fetch, pauseMs?: number, processExists?: (pid: number) => boolean }} [options]
  */
-export async function prunePlan(dir, { log = console.log, now = () => new Date().toISOString(), fetchImpl = fetch, pauseMs = PAUSE_MS } = {}) {
+export async function prunePlan(dir, { log = console.log, now = () => new Date().toISOString(), fetchImpl = fetch, pauseMs = PAUSE_MS, processExists = pidAlive } = {}) {
+  let runs
+  try {
+    runs = await readRunMarkers(dir, processExists)
+  } catch (err) {
+    throw new Error(`prune: ${cannotLookWords(dir, err)}; nothing was asked or written`, { cause: err })
+  }
+  if (runs.live.length) {
+    throw new Error(`prune: ${atWorkWords(runs.live)}; the dry run asks the Länder's hosts too and would pace beside it, so it asked none and wrote no plan. ` +
+      `Run --prune again when ${runs.live.length === 1 ? 'it has' : 'they have'} finished. ${byHandWords(runs.live)}`)
+  }
+  for (const run of runs.gone) log(staleWords(run, 'the dry run'))
   const { known, files } = await readStore(dir)
   /** @param {any} entry @param {PruneReason} reason @returns {PlanEntry} */
   const planned = (entry, reason) => ({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title ?? '', sha256: entry.sha256, bytes: entry.bytes ?? 0, reason })
@@ -979,99 +1051,151 @@ function skipReasonOf(entry, current) {
  * URL it appends the `removed` line first and then deletes the stored file,
  * only where no URL that stays shares its content: a run killed in between
  * leaves an orphan file, never a URL the index calls stored whose file is
- * gone. The record (the `removed` line, the line per entry, the bytes) is
- * the URL's index line at the removal; the plan gives url, sha256 and
- * reason. Logs the line per entry, the skipped ones, the table by Land and
- * reason and the counts, and then removes the plan.
+ * gone, and the same plan applied again finishes it (`finished`): an entry
+ * the index already calls removed with the plan's reason, whose content no
+ * stored URL holds and whose file is still there, has its file deleted. The
+ * record (the `removed` line, the line per entry, the bytes) is the URL's
+ * index line at the removal; the plan gives url, sha256 and reason. Logs the
+ * line per entry, the skipped ones, the table by Land and reason and the
+ * counts, and then removes the plan.
  *
- * It does not run beside the daily run (see the head): with the daily run's
- * marker live it refuses before anything is changed, and if one appears it
- * stops before the next entry, keeps the plan and throws. A stale or damaged
- * marker is named once in the log and left where it is: it is the daily
- * run's file. `processExists` is the process check, a test's stand-in there.
+ * It does not run beside a daily run (see the head): with any live marker it
+ * refuses before anything is changed, and it looks again before each entry
+ * and between an entry's `removed` line and its delete; a run found there
+ * stops it, with what was done logged and the plan kept, and the file of an
+ * entry stopped after its line stays for the next application. A marker
+ * whose process is gone is named once and left: it is the daily run's file.
+ * `processExists` is the process check, a test's stand-in there.
  * @param {string} dir the archive's directory, holding docs/ and the plan
  * @param {string | undefined} id the id the dry run's last line named
  * @param {{ log?: (line: string) => void, now?: () => string, processExists?: (pid: number) => boolean }} [options]
  */
-export async function pruneApply(dir, id, { log = console.log, now = () => new Date().toISOString(), processExists: isAlive = processExists } = {}) {
+export async function pruneApply(dir, id, { log = console.log, now = () => new Date().toISOString(), processExists = pidAlive } = {}) {
   const planPath = join(dir, PLAN_FILE)
   const plan = await readPlan(planPath, id, now())
+  const holds = `the plan holds until ${new Date(Date.parse(plan.writtenAt) + PLAN_MAX_AGE_MS).toISOString()}, ${PLAN_MAX_AGE_HOURS} hours after it was written`
   const noted = new Set()
-  /** The live marker of a daily run, or null; a stale or damaged one is named once per content. */
-  const liveRun = async () => {
-    const marker = await readRunMarker(dir, { now, processExists: isAlive })
-    if (marker.state === 'live') return marker
-    if (marker.state !== 'none' && !noted.has(marker.text)) {
-      noted.add(marker.text)
-      log(marker.state === 'damaged'
-        ? `prune: the marker ${marker.path} cannot be read as a daily run's (damaged); taken as no marker, the removal goes on`
-        : `prune: the marker ${marker.path} of a daily run (pid ${marker.pid}, started ${marker.startedAt}) is stale: ${marker.why}; the removal goes on`)
+  /** Why the removal may not go on now, or null: the live runs, or the markers not looked for. */
+  const runBlock = async () => {
+    try {
+      const { live, gone } = await readRunMarkers(dir, processExists)
+      for (const run of gone) {
+        if (noted.has(run.path)) continue
+        noted.add(run.path)
+        log(staleWords(run, 'the removal'))
+      }
+      return live.length
+        ? { short: 'a daily run started meanwhile', words: atWorkWords(live), next: `Apply the same id ${plan.id} again when ${live.length === 1 ? 'it has' : 'they have'} finished; ${holds}. ${byHandWords(live)}` }
+        : null
+    } catch (err) {
+      const words = cannotLookWords(dir, err)
+      return { short: words, words, next: `Apply the same id ${plan.id} again; ${holds}`, lookFailed: true }
     }
-    return null
   }
-  const notByHand = (marker) => `Apply the same id ${plan.id} again when it has finished; if no such run exists, remove ${marker.path} by hand`
-  const atWork = await liveRun()
-  if (atWork) throw new Error(`prune --apply: the daily run is at work (pid ${atWork.pid}, started ${atWork.startedAt}); nothing was changed. ${notByHand(atWork)}`)
+  const first = await runBlock()
+  // Markers not looked for: nothing to wait for that could be named, so no „again when …".
+  if (first) throw new Error(`prune --apply: ${first.words}; nothing was changed${first.lookFailed ? '' : `. ${first.next}`}`)
+
   const { docsDir, indexPath, known, files } = await readStore(dir)
-  /** @type {PlanEntry[]} */
-  const going = []
+  // Over the plan twice: what is stored by content depends on what goes.
+  const goes = (entry) => !skipReasonOf(entry, known.get(entry.url))
+  // Stored by content: over the index as it is now, so a URL the daily run
+  // stored after the plan keeps a file it shares with a planned one.
+  const goingUrls = new Set(plan.entries.filter(goes).map((e) => e.url))
+  const staying = new Set()
+  for (const entry of known.values()) if (entry.sha256 && !goingUrls.has(entry.url)) staying.add(entry.sha256)
+  /** @type {{ entry: PlanEntry, finish: boolean }[]} */
+  const work = []
   let skipped = 0
   for (const entry of plan.entries) {
     const current = known.get(entry.url)
+    const record = (bytes) => ({ url: entry.url, land: current.land, draft: current.draft, title: current.title ?? '', sha256: entry.sha256, bytes, reason: entry.reason })
     const why = skipReasonOf(entry, current)
-    if (why) {
+    if (!why) work.push({ entry: record(current.bytes ?? 0), finish: false })
+    // Removed with the plan's reason by a run cut before the delete: finished
+    // where its file is still there and no stored URL holds its content.
+    else if (current?.removed === entry.reason && !staying.has(entry.sha256) && files.get(entry.sha256)?.length) work.push({ entry: record(entry.bytes ?? 0), finish: true })
+    else {
       skipped++
       log(entryLine('skipped', entry, why))
-    } else going.push({ url: entry.url, land: current.land, draft: current.draft, title: current.title ?? '', sha256: entry.sha256, bytes: current.bytes ?? 0, reason: entry.reason })
+    }
   }
 
-  // Stored by content: over the index as it is now, so a URL the daily run
-  // stored after the plan keeps a file it shares with a planned one.
-  const goingUrls = new Set(going.map((e) => e.url))
-  const staying = new Set()
-  for (const entry of known.values()) if (entry.sha256 && !goingUrls.has(entry.url)) staying.add(entry.sha256)
-  const { fileCount, bytes, shared } = fileEffect(going, files, staying)
-  // A killed run may have cut the index's last line: appended straight after
-  // it, the first `removed` line would be glued to it and neither be read.
-  if (going.length) {
-    const text = await readFile(indexPath, 'utf8').catch((err) => {
-      if (isMissing(err)) return ''
-      throw err
-    })
-    if (text && !text.endsWith('\n')) await appendFile(indexPath, '\n')
-  }
+  /** @type {PlanEntry[]} */
+  const removed = []
+  let finished = 0
   const deleted = new Set()
-  let done = 0
-  for (const entry of going) {
-    // Before every entry, not only at the start: the daily run writes its
-    // marker before anything else, and its first document fetch comes at
-    // least one paced request later (the list, then a host's robots.txt, a
-    // second apart), so this sees the marker before that run can store a
-    // document whose content a planned entry shares. What is left stays in
-    // the plan; the same id later skips what is already removed.
-    const started = await liveRun()
-    if (started) {
-      const left = going.length - done
-      log(`prune: stopped, the daily run started meanwhile: ${urlsWord(done)} removed, ${left} left; plan ${plan.id} kept`)
-      throw new Error(`prune --apply: stopped, the daily run started meanwhile (pid ${started.pid}, started ${started.startedAt}); ${urlsWord(done)} removed, ${left} left. ${notByHand(started)}`)
-    }
-    done++
-    const names = files.get(entry.sha256) ?? []
-    const isShared = staying.has(entry.sha256)
-    log(entryLine('removed', entry, fileNote(names, isShared)))
-    await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: entry.reason, removedAt: now() }) + '\n')
-    if (isShared) continue
+  const keptShared = new Set()
+  /** @type {Map<string, number>} by sha256 */
+  const deletedBytes = new Map()
+  const deleteFiles = async (entry, names) => {
     for (const name of names) {
       if (deleted.has(name)) continue
       await rm(join(docsDir, name), { force: true })
       deleted.add(name)
+      deletedBytes.set(entry.sha256, entry.bytes)
     }
   }
-  logReasonTable(going, log)
+  const counts = () => `${filesWord(deleted.size)} deleted (${[...deletedBytes.values()].reduce((a, b) => a + b, 0)} bytes), ${filesWord(keptShared.size)} kept for a URL that stays`
+  const doneWords = (left) => `${urlsWord(removed.length)} removed${finished ? `, ${finished} finished` : ''}, ${left} left`
+  /** Stops with what was done: the table, the files, the line with what is left; the plan stays. */
+  const stop = (block, left, pending) => {
+    logReasonTable(removed, log)
+    log(`prune: ${counts()}`)
+    log(`prune: stopped, ${block.short}: ${doneWords(left)}; plan ${plan.id} kept` + (pending ? `; the file of ${pending} stays until the same id is applied again` : ''))
+    return new Error(`prune --apply: stopped, ${block.words}; ${doneWords(left)}. ${block.next}`)
+  }
+
+  // Checks, not a lock: the daily run must never wait on a clean-up, so it
+  // only leaves its marker, before anything else, and its first document
+  // fetch comes at least one paced request later (the list, then a host's
+  // robots.txt, a second apart). The removal looks before every entry and
+  // again between an entry's `removed` line and its delete, the append being
+  // the one step that can take long (a slow disk, swap). What this rests on:
+  // that the removal is not held for seconds between a look and its very
+  // next call.
+  let newlineChecked = false
+  for (let i = 0; i < work.length; i++) {
+    const { entry, finish } = /** @type {{ entry: PlanEntry, finish: boolean }} */ (work[i])
+    const before = await runBlock()
+    if (before) throw stop(before, work.length - i, null)
+    const names = files.get(entry.sha256) ?? []
+    if (finish) {
+      log(entryLine('finished', entry, `${names.join(', ')}: left by a removal that was cut`))
+      await deleteFiles(entry, names)
+      finished++
+      continue
+    }
+    // A killed run may have cut the index's last line: appended straight
+    // after it, the first `removed` line would be glued to it and neither be
+    // read. Mended only now, so a removal stopped before its first entry has
+    // written nothing.
+    if (!newlineChecked) {
+      newlineChecked = true
+      const text = await readFile(indexPath, 'utf8').catch((err) => {
+        if (isMissing(err)) return ''
+        throw err
+      })
+      if (text && !text.endsWith('\n')) await appendFile(indexPath, '\n')
+    }
+    const isShared = staying.has(entry.sha256)
+    log(entryLine('removed', entry, fileNote(names, isShared)))
+    await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: entry.reason, removedAt: now() }) + '\n')
+    removed.push(entry)
+    if (isShared) {
+      names.forEach((n) => keptShared.add(n))
+      continue
+    }
+    if (!names.some((n) => !deleted.has(n))) continue
+    const between = await runBlock()
+    if (between) throw stop(between, work.length - i - 1, entry.url)
+    await deleteFiles(entry, names)
+  }
+  logReasonTable(removed, log)
   // Applied once: the same plan cannot be applied again.
   await rm(planPath, { force: true })
-  log(`prune: removed ${going.length} URLs, skipped ${skipped}, ${filesWord(fileCount)} deleted (${bytes} bytes), ${filesWord(shared)} kept for a URL that stays; plan ${plan.id} applied and removed`)
-  return { removed: going.length, skipped, files: fileCount, bytes, shared }
+  log(`prune: removed ${urlsWord(removed.length)}${finished ? `, finished ${finished} cut ${finished === 1 ? 'removal' : 'removals'}` : ''}, skipped ${skipped}, ${counts()}; plan ${plan.id} applied and removed`)
+  return { removed: removed.length, finished, skipped, files: deleted.size, bytes: [...deletedBytes.values()].reduce((a, b) => a + b, 0), shared: keptShared.size }
 }
 
 function extensionOf(url, contentType) {
@@ -1165,31 +1289,32 @@ async function fetchDocument(url, docsDir, refusal, fetchImpl) {
 }
 
 /**
- * @typedef {{ dir?: string, app?: string, fetchImpl?: typeof fetch, pauseMs?: number, log?: (line: string) => void, now?: () => string }} DailyOptions
+ * @typedef {{ dir?: string, app?: string, fetchImpl?: typeof fetch, pauseMs?: number, log?: (line: string) => void, processExists?: (pid: number) => boolean }} DailyOptions
  */
 
 /**
  * The daily run. The options are the network, the directory, the pause and
- * the clock: a test's stand-ins; on the server, the defaults. Before
- * anything else it writes its marker, which keeps the removal from running
- * beside it (see the head), and it removes the marker however it ends.
+ * the process check: a test's stand-ins; on the server, the defaults. Before
+ * anything else it sweeps the markers of killed runs and writes its own,
+ * which keeps the prune from running beside it (see the head), and it
+ * removes its own when it returns or throws; a run that is killed leaves it.
  * @param {DailyOptions} [options]
  */
 export async function main(options = {}) {
-  const { dir = DIR, log = console.log, now = () => new Date().toISOString() } = options
-  const release = await holdRunMarker(dir, { now, log })
+  const { dir = DIR, log = console.log, processExists = pidAlive } = options
+  const release = await holdRunMarker(dir, { log, processExists })
   try {
-    await dailyRun(options)
+    await dailyRun({ ...options, dir, log })
   } finally {
     await release()
   }
 }
 
 /**
- * The daily run's work, under the marker `main` holds.
- * @param {DailyOptions} options
+ * The daily run's work, under the marker `main` holds; `dir` and `log` come resolved.
+ * @param {DailyOptions & { dir: string, log: (line: string) => void }} options
  */
-async function dailyRun({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS, log = console.log }) {
+async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS, log }) {
   const day = new Date().toISOString().slice(0, 10)
   const listsDir = join(dir, 'lists')
   const docsDir = join(dir, 'docs')
