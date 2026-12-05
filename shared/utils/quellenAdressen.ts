@@ -21,9 +21,8 @@
  *    (moved here from `app/utils/wege.ts`, 05.12.2026);
  *  - the Bund's are the hosts, as the site names them as a source
  *    („ris.bka.gv.at" under a document list, „parlament.gv.at" on
- *    `/quellen`). Their addresses are the two lists `/zahlen` counts from
- *    (`app/pages/zahlen.vue`, `RIS_BEGUT` and `PARLIAMENT_ME_LIST`), which
- *    still hold copies of their own.
+ *    `/quellen`). Their addresses are the two lists `/zahlen` counts from,
+ *    which it reads from here (05.12.2026).
  *
  * A Land's `drafts` is the list its reader reads first (`listUrl` in
  * `server/utils/laender/sources.ts`; `tests/quellenAdressen.test.ts` holds
@@ -50,13 +49,16 @@ export interface LandAddresses {
 /**
  * The Bund's two lists of drafts: the RIS's Begutachtungsentwürfe, where
  * every draft stands, and Parliament's Ministerialentwürfe, where the
- * Gesetzesentwürfe stand too (the order of the Bund's summary in
- * `shared/utils/datenlage.ts`).
+ * Gesetzesentwürfe stand too. Named since 05.12.2026, so `/zahlen` reads
+ * each list's address by its source rather than holding a copy.
  */
-export const BUND_ADDRESSES: readonly SourceAddress[] = [
-  { label: 'ris.bka.gv.at', href: 'https://www.ris.bka.gv.at/Begut/' },
-  { label: 'parlament.gv.at', href: 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/' },
-]
+export const BUND_ADDRESSES = {
+  ris: { label: 'ris.bka.gv.at', href: 'https://www.ris.bka.gv.at/Begut/' },
+  parlament: { label: 'parlament.gv.at', href: 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/' },
+} as const satisfies Record<string, SourceAddress>
+
+/** The Bund's addresses in a row's order: the order of the Bund's summary in `shared/utils/datenlage.ts`. */
+export const BUND_ADDRESS_LIST: readonly SourceAddress[] = [BUND_ADDRESSES.ris, BUND_ADDRESSES.parlament]
 
 /** Each Land's addresses, as `/quellen` names them (moved there from `app/pages/quellen.vue`, 05.12.2026). */
 export const LAND_ADDRESSES = {

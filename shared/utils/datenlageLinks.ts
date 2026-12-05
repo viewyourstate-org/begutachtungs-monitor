@@ -37,7 +37,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
-import { BUND_ADDRESSES, landAddressList, type SourceAddress } from './quellenAdressen'
+import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
 
 export interface DatenlageLink {
@@ -69,7 +69,7 @@ export function datenlageSourceLinks(source: DatenlageSourceKey): DatenlageLink[
  * under the name `/quellen` gives it (`quellenAdressen.ts`).
  */
 export function datenlageSourceAddresses(source: DatenlageSourceKey): readonly SourceAddress[] {
-  return source === 'bund' ? BUND_ADDRESSES : landAddressList(source)
+  return source === 'bund' ? BUND_ADDRESS_LIST : landAddressList(source)
 }
 
 /** The chapters of `/genauigkeit` that measure a step, by their ids. */

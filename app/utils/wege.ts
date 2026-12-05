@@ -51,7 +51,7 @@ import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftSta
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euPath, euWegePath } from '#shared/utils/eu'
-import { EP_PETITIONEN, PARLAMENT_PETITIONEN } from '#shared/utils/quellenAdressen'
+import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { SECOND_ROUND_CLAUSE, type StationId } from './spine'
 import { draftFiltersFromQuery, draftUrlQuery } from './draftFilters'
 import { EU_BUERGERINITIATIVE_DE } from './euBuergerinitiative'
@@ -163,8 +163,8 @@ export interface Weg {
   note: string | null
   /** A link after the note, inside the site; null where none. */
   noteLink: { label: string; href: string } | null
-  /** The official page behind what the row says of a path nobody follows — only an address that was read; never guessed. */
-  source?: { label: string; href: string }
+  /** The official page behind what the row says, as its source: only an address that was read, never guessed. */
+  source?: SourceAddress
   /** Why the monitor does not follow this path; null where it does. */
   notFollowed: string | null
   /**
@@ -786,8 +786,8 @@ export interface WegMatrixRow {
    */
   noteHref?: string
   noteLink: { label: string; href: string } | null
-  /** The official page where it is done — only an address a memo names; never guessed. */
-  source?: { label: string; href: string }
+  /** The official page behind what the row says, as its source: only an address that was read, never guessed. */
+  source?: SourceAddress
   notFollowed: string | null
   gap?: string
   cells: Record<string, WegCell>
@@ -1286,8 +1286,8 @@ export interface WegInstrument {
   act: string
   /** Who must respond, and how — only where the memo cites the duty; null otherwise. */
   duty: string | null
-  /** The official page where it is done — only an address a memo names; never guessed. */
-  source?: { label: string; href: string }
+  /** The official page behind what the row says, as its source: only an address that was read, never guessed. */
+  source?: SourceAddress
   /** Why the monitor does not follow it. */
   notFollowed: string
 }

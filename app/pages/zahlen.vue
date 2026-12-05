@@ -68,6 +68,7 @@ import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { BUND_DUTY_DE, RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
+import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import {
   APA_FRIST_COUNT,
   BEDINGUNGEN,
@@ -234,11 +235,14 @@ const leftOut = leftOutViews()
  * the page counts whole lists, so a reader checks a figure there, not in
  * one document. The lists themselves, not a search filtered to the
  * period: Parliament's search keeps its filter in a script, and an
- * address that relies on it cannot be checked to filter. */
-const PARLIAMENT_ME_LIST = 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/'
+ * address that relies on it cannot be checked to filter. The Bund's two
+ * lists of drafts come from the one home of the sources' addresses
+ * (`shared/utils/quellenAdressen.ts`, 05.12.2026); the lists of the
+ * stations after the Begutachtung are this page's alone. */
+const PARLIAMENT_ME_LIST = BUND_ADDRESSES.parlament.href
 const PARLIAMENT_RV_LIST = 'https://www.parlament.gv.at/recherchieren/gegenstaende/gesetzesinitiativen/'
 const RIS_BGBL = 'https://www.ris.bka.gv.at/Bgbl-Auth/'
-const RIS_BEGUT = 'https://www.ris.bka.gv.at/Begut/'
+const RIS_BEGUT = BUND_ADDRESSES.ris.href
 const at = (source: SourceEntry, href: string): SourceEntry => ({ ...source, href })
 
 const MINISTERIALENTWUERFE: SourceEntry = { what: 'Ministerialentwürfe', publisher: 'parlament', terms: 'keine-lizenz', href: PARLIAMENT_ME_LIST }

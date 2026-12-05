@@ -89,8 +89,8 @@
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
-import { LAND_NAME } from '#shared/utils/laender'
-import { EU_ADDRESSES, LAND_ADDRESSES, type LandAddresses } from '#shared/utils/quellenAdressen'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { EU_ADDRESSES, LAND_ADDRESSES, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
@@ -101,18 +101,37 @@ usePageSeo({
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
 
 /**
- * The Länder that state no open-data licence and no other permission for
- * the pages the monitor reads. `also` names a second system read for that
- * Land, the Landtag's: Tirol's stood here from the start; Salzburg's was
- * read and not named until 05.12.2026. Its address is the one
+ * Where each Land's pages stand on this page, said for every Land: in an
+ * entry of its own (`own-entry`), or among the Länder that state no
+ * open-data licence and no other permission for the pages the monitor reads
+ * (`no-licence-stated`). Wien and Oberösterreich stand in entries of their
+ * own (`WIEN`, `OOE`: Oberösterreich's terms of use permit reuse). Tirol's
+ * Verordnungsentwürfe have an entry of their own too (`TIROL_VERORDNUNGEN`);
+ * its list and its Landtag stand among the others. A Land's place is
+ * stated, never derived: the typecheck holds the map complete, so a new
+ * Land cannot land in the list unread.
+ *
+ * `also` names a second system read for a Land in the list, the
+ * Landtag's: Tirol's stood here from the start; Salzburg's was read and not
+ * named until 05.12.2026. Its address is the one
  * `docs/research/landtagsregister.md` records, and it records the system
- * with no terms of its own. Oberösterreich stands in an entry of its own
- * (`OOE`), because its terms of use permit reuse. The addresses and their
- * names live in `shared/utils/quellenAdressen.ts` since 05.12.2026, where
- * the rows of `/datenlage` link them too; `also` is the Land's `landtag`.
+ * with no terms of its own. The addresses and their names live in
+ * `shared/utils/quellenAdressen.ts` since 05.12.2026, where the rows of
+ * `/datenlage` link them too; `also` is the Land's `landtag`.
  */
-const WITHOUT_LICENCE: readonly LandCode[] = ['bgld', 'ktn', 'noe', 'sbg', 'stmk', 't', 'vbg']
-const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: { label: string; href: string } }[] = WITHOUT_LICENCE.map((land) => {
+const LICENCE_PLACE = {
+  bgld: 'no-licence-stated',
+  ktn: 'no-licence-stated',
+  noe: 'no-licence-stated',
+  ooe: 'own-entry',
+  sbg: 'no-licence-stated',
+  stmk: 'no-licence-stated',
+  t: 'no-licence-stated',
+  vbg: 'no-licence-stated',
+  w: 'own-entry',
+} as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
+const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated')
+const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: SourceAddress }[] = WITHOUT_LICENCE.map((land) => {
   const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
   return { name: LAND_NAME[land], ...drafts, ...(landtag ? { also: landtag } : {}) }
 })

@@ -11,7 +11,7 @@ import { DATENLAGE_EU_SHEET } from '../shared/utils/datenlageEu'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
 import type { LandCode } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ADDRESSES, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, landAddressList } from '../shared/utils/quellenAdressen'
+import { BUND_ADDRESSES, BUND_ADDRESS_LIST, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, landAddressList } from '../shared/utils/quellenAdressen'
 import { WEG_INSTRUMENTS, WEG_MATRICES } from '../app/utils/wege'
 import { BGLD_CURRENT } from '../server/utils/laender/burgenland'
 import { KTN_CURRENT } from '../server/utils/laender/kaernten'
@@ -24,6 +24,7 @@ import { VBG_LIST } from '../server/utils/laender/vorarlberg'
 import { WIEN_LIST } from '../server/utils/laender/wien'
 
 const quellen = readFileSync(new URL('../app/pages/quellen.vue', import.meta.url), 'utf8')
+const zahlen = readFileSync(new URL('../app/pages/zahlen.vue', import.meta.url), 'utf8')
 const panel = readFileSync(new URL('../app/components/data/DatenlageRowPanel.vue', import.meta.url), 'utf8')
 
 /** The list each reader reads first: its `listUrl` in `server/utils/laender/sources.ts` (Salzburg's Gesetze). */
@@ -70,7 +71,7 @@ describe('the sources\' own pages on /datenlage', () => {
   })
 
   it('takes the Bund\'s and the Länder\'s from the one module, the same objects', () => {
-    expect(rowOf('bund').sources).toBe(BUND_ADDRESSES)
+    expect(rowOf('bund').sources).toBe(BUND_ADDRESS_LIST)
     for (const land of LAND_CODES) {
       const a = LAND_ADDRESSES[land] as { drafts: object; landtag?: object; verordnungen?: object }
       const expected = [a.drafts, a.landtag, a.verordnungen].filter((x) => x !== undefined)
@@ -152,5 +153,20 @@ describe('the opened row', () => {
     expect(panel).toMatch(/v-for="address in source\.sources \?\? \[\]"/)
     // A row with addresses and no neighbours keeps its list.
     expect(panel).toMatch(/<ul v-if="source\.sources\?\.length \|\| source\.links\.length"/)
+  })
+})
+
+describe('the Bund\'s two lists on /zahlen (05.12.2026)', () => {
+  it('reads them from the module and writes neither itself', () => {
+    expect(zahlen).toMatch(/from '#shared\/utils\/quellenAdressen'/)
+    for (const { href } of Object.values(BUND_ADDRESSES)) {
+      expect(zahlen, href).not.toContain(`'${href}'`)
+      expect(zahlen, href).not.toContain(`"${href}"`)
+    }
+  })
+
+  it('keeps the Bund\'s row on /datenlage as it was: the RIS\'s list, then Parliament\'s', () => {
+    expect(BUND_ADDRESS_LIST.map((a) => a.href)).toEqual(['https://www.ris.bka.gv.at/Begut/', 'https://www.parlament.gv.at/recherchieren/gegenstaende/ministerialentwuerfe/'])
+    expect(BUND_ADDRESS_LIST.map((a) => a.label)).toEqual(['ris.bka.gv.at', 'parlament.gv.at'])
   })
 })
