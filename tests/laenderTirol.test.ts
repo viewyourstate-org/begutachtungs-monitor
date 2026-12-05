@@ -242,10 +242,24 @@ describe('Tirol — no deputy in the Landtag\'s steps (05.12.2026)', () => {
     expect(step?.label).toMatch(/wird mehrheitlich \(gegen FPÖ und Grüne\) zum Beschluss erhoben\.$/)
   })
 
+  it('names a long sitting once, in full', () => {
+    const labels = parseTirolRecord(VORLAGE, url('573')).procedure.map((s) => s.label)
+    expect(labels.join(' | ')).not.toMatch(/Forsch\.\.\.|\.\.\. Sitzung/)
+    expect(labels.some((l) => l.startsWith('Sitzung des Ausschusses für Bildung, Kinderbetreuung, Kunst und Kultur sowie Wissenschaft und Forschung am 21.10.2026: '))).toBe(true)
+  })
+
   it('takes the rapporteur from the last „und", never from „Rechts- und …"', () => {
     expect(withoutRapporteur('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen und VPin DIin X zur Berichterstatterin bestellt.'))
       .toBe('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen.')
     expect(withoutRapporteur('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen und der Abg. Y zum Berichterstatter bestellt: „1. Im Art. II …“'))
       .toBe('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen: „1. Im Art. II …“')
+  })
+
+  // Fail-safe (review, 05.12.2026): a rapporteur in another form leaves the decision cut after its vote, or the sitting alone.
+  it('names no rapporteur in any form', () => {
+    expect(withoutRapporteur('Dem Haus wird einstimmig die Annahme empfohlen und der Abg. X zum Minderheitsberichterstatter bestellt.')).toBe('Dem Haus wird einstimmig die Annahme empfohlen.')
+    expect(withoutRapporteur('Dem Haus wird mehrheitlich (gegen FPÖ) die Annahme empfohlen und die Abg. X und Y zu Berichterstattern bestellt.')).toBe('Dem Haus wird mehrheitlich (gegen FPÖ) die Annahme empfohlen.')
+    expect(withoutRapporteur('Der Empfehlung wird einstimmig beigetreten. VPin DIin Z wird zur Berichterstatterin bestellt.')).toBe('Der Empfehlung wird einstimmig beigetreten.')
+    expect(withoutRapporteur('Zum Berichterstatter wird Abg. X bestellt.')).toBeNull()
   })
 })

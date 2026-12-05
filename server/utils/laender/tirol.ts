@@ -157,6 +157,12 @@ export interface TirolRecord {
 }
 
 /** Each of the page's tables by its heading: its rows' cells as text. */
+/* A long cell comes twice: a shortened copy with a „..." button that opens the
+ * full text, and the full text in an overlay after it (05.12.2026, fixture
+ * 573: „… Wissenschaft und Forsch... Sitzung des Ausschusses für …
+ * Forschung am 21.10.2026"). The full text is kept. */
+const SHORTENED_RE = /<span[^>]*outputTextShortened[^>]*>[\s\S]*?<\/span>\s*<button[\s\S]*?<\/button>/g
+
 function tables(html: string): Map<string, string[][]> {
   const out = new Map<string, string[][]>()
   const parts = html.split(/<h2[^>]*>/).slice(1)
@@ -165,7 +171,7 @@ function tables(html: string): Map<string, string[][]> {
     const body = part.slice(part.indexOf('</h2>'))
     const tbody = /<tbody[^>]*>([\s\S]*?)<\/tbody>/.exec(body)?.[1] ?? ''
     const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
-      .map((r) => [...r[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => text(c[1]!.replace(/<span[^>]*>(?:file_pdf|file_word|file_excel)<\/span>/g, ''))))
+      .map((r) => [...r[1]!.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => text(c[1]!.replace(SHORTENED_RE, '').replace(/<span[^>]*>(?:file_pdf|file_word|file_excel)<\/span>/g, ''))))
       .filter((cells) => !(cells.length === 1 && /^Keine Daten vorhanden!?$/.test(cells[0]!)))
     if (!out.has(heading)) out.set(heading, rows)
   }
@@ -207,14 +213,29 @@ export function tirolStatementUrl(recordUrl: string, n: number): string {
  */
 const RAPPORTEUR_RE = /\s+und\s+(?:(?!\sund\s)[^:„]){1,80}?\s+zu(?:r|m)\s+Berichterstatter(?:in)?\s+bestellt/u
 
+/* What still names a person after the clause is gone: a rapporteur in another
+ * form („Minderheitsberichterstatter", „zu Berichterstattern", in a sentence
+ * of its own) or a deputy's title. */
+const PERSON_RE = /Berichterstatt|\bAbg(?:e|in)?\.|Abgeordnet|\bLAbg|\bVPin?\b|Präsident|Klubobm/u
+
+/* A decision up to its vote's verb: „… wird einstimmig die Annahme … empfohlen". */
+const UP_TO_VOTE_RE = /^.*?\b(?:empfohlen|beigetreten|zum Beschluss erhoben)\b/u
+
 /**
  * A committee's decision without the deputy it names as rapporteur
- * (05.12.2026, `docs/decisions/legal.md`: „No
- * deputy of a Landtag is named"). Every decision of a committee on a Gesetzesvorlage in
- * the cache names one.
+ * (05.12.2026, `docs/decisions/legal.md`: „No deputy of a Landtag is
+ * named"). Every decision of a committee on a Gesetzesvorlage in the cache
+ * names one, in the form `RAPPORTEUR_RE` takes out.
+ *
+ * FAIL-SAFE: where a person could still be named after that (`PERSON_RE`),
+ * the decision is cut after its vote's verb; where even that part names
+ * one, null — the step then stands with its sitting alone. Never a name.
  */
-export function withoutRapporteur(decision: string): string {
-  return decision.replace(RAPPORTEUR_RE, '')
+export function withoutRapporteur(decision: string): string | null {
+  const said = decision.replace(RAPPORTEUR_RE, '')
+  if (!PERSON_RE.test(said)) return said
+  const upToVote = UP_TO_VOTE_RE.exec(said)?.[0]
+  return upToVote && !PERSON_RE.test(upToVote) ? `${upToVote}.` : null
 }
 
 /* The draft's documents, then the Vorlage's — titled as Kärnten's are (`kaernten.ts`), which the reasoning service reads. */

@@ -35,6 +35,23 @@ describe('Salzburg committee report — the facts in its own sentences', () => {
     expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ – sohin mehrstimmig – zum Beschluss erhoben.')).toBe('Mehrstimmig')
   })
 
+  // Fail-safe (review, 05.12.2026): only the words of a vote stay; any other form of a name falls back.
+  it('keeps every Klub around the unaffiliated members, and says nothing it does not know', () => {
+    expect(withoutDeputies('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit A, ÖVP und SPÖ gegen die Stimmen der FPÖ'))
+      .toBe('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit, ÖVP und SPÖ gegen die Stimmen der FPÖ')
+    expect(withoutDeputies('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit A und der SPÖ'))
+      .toBe('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit und der SPÖ')
+    for (const leak of [
+      'mit den Stimmen von ÖVP und des Abgeordneten Huber gegen die Stimmen der SPÖ',
+      'mit den Stimmen von ÖVP und LAbg. Huber gegen die Stimmen der SPÖ',
+      'mit den Stimmen von ÖVP und Klubobmann Huber gegen die Stimmen der SPÖ',
+      'mit den Stimmen von ÖVP und der Abgeordneten ohne Fraktionszugehörigkeit Huber gegen die Stimmen der SPÖ',
+    ]) expect(withoutDeputies(leak), leak).toBeNull()
+    expect(withoutDeputies('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')).toBe('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')
+    expect(withoutDeputies('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D'))
+      .toBe('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit')
+  })
+
   const split = 'mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN - sohin mehrstimmig –'
 
   it('reads the committee\'s motions with their outcome, and no names', () => {

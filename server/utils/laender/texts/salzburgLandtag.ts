@@ -80,23 +80,56 @@ export function voteOf(sentence: string): string | null {
 }
 
 /*
- * „… und der Abg. ohne Fraktionszugehörigkeit A und B MBA
- * gegen …": the reports of the 15. GP name the deputies without a Klub. The
- * names run to „gegen" or to the end of the vote.
+ * Every word a split vote of the reports is made of (05.12.2026, read over
+ * the 22 split votes of the 54 reports in the corpus cache): the Klubs as the
+ * reports spell them, and the words between them. „der Abg. ohne
+ * Fraktionszugehörigkeit" is the one mention of members it keeps.
  */
-const UNAFFILIATED_RE = /\b(der|des) Abg\. ohne Fraktionszugehörigkeit\b.*?(?=\s+gegen\b|$)/gu
+const VOTE_WORDS: ReadonlySet<string> = new Set(['mit', 'den', 'der', 'des', 'die', 'von', 'Stimmen', 'Stimme', 'gegen', 'und', 'eine', 'sowie'])
+const VOTE_KLUBS: ReadonlySet<string> = new Set(['ÖVP', 'SPÖ', 'FPÖ', 'FPS', 'FWS', 'TSS', 'KPÖ', 'PLUS', 'NEOS', 'GRÜNE', 'GRÜNEN', 'Grüne', 'Grünen'])
+const UNAFFILIATED = ['Abg.', 'ohne', 'Fraktionszugehörigkeit'] as const
+
+const bare = (token: string) => token.replace(/,$/, '')
+const isVoteWord = (token: string | undefined) => token !== undefined && (VOTE_WORDS.has(bare(token)) || VOTE_KLUBS.has(bare(token)))
 
 /**
  * A split vote without a deputy's name (05.12.2026, `docs/decisions/legal.md`,
- * „No deputy of a Landtag is named"). „der Abg. ohne
- * Fraktionszugehörigkeit" stays, the names go: measured over the 54 reports
- * in the corpus cache, 7 of 53 votes (decided 2015–2018) named such deputies. Null
- * where a name could still stand („Abg." followed by anything but „ohne
- * Fraktionszugehörigkeit"): the vote is then said as „Mehrstimmig" alone.
+ * „No deputy of a Landtag is named"). The reports of the 15th period name
+ * the members without a Klub („… und der Abg. ohne Fraktionszugehörigkeit A
+ * und B MBA gegen …"; 7 of 53 votes in the corpus cache, decided 2015–2018):
+ * „der Abg. ohne Fraktionszugehörigkeit" stays, the names after it go, up
+ * to the next word of the vote — a Klub, „gegen", or an „und" before one —
+ * so no Klub goes with them.
+ *
+ * FAIL-SAFE: what is left may hold only the words of a vote (`VOTE_WORDS`,
+ * `VOTE_KLUBS`) and that one phrase. Anything else — a name, „des
+ * Abgeordneten Huber", „LAbg.", a title, a Klub the reports have not used
+ * yet — gives null, and the vote is said as „Mehrstimmig" alone: one thing
+ * less, never a name.
  */
 export function withoutDeputies(vote: string): string | null {
-  const said = vote.replace(UNAFFILIATED_RE, '$1 Abg. ohne Fraktionszugehörigkeit')
-  return /\bAbg(?:e|in)?\.(?! ohne Fraktionszugehörigkeit(?:\s+gegen\b|$|,))/u.test(said) ? null : said
+  const tokens = vote.trim().split(/\s+/)
+  const kept: string[] = []
+  for (let i = 0; i < tokens.length;) {
+    const isMark = UNAFFILIATED.every((word, k) => bare(tokens[i + k] ?? '') === word)
+    if (!isMark) {
+      kept.push(tokens[i]!)
+      i++
+      continue
+    }
+    kept.push(...tokens.slice(i, i + UNAFFILIATED.length).map(bare))
+    i += UNAFFILIATED.length
+    // The names: every token up to the vote's next word; an „und" between two names is theirs.
+    let comma = /,$/.test(tokens[i - 1]!)
+    while (i < tokens.length && !(isVoteWord(tokens[i]) && !(bare(tokens[i]!) === 'und' && !isVoteWord(tokens[i + 1])))) {
+      comma = /,$/.test(tokens[i]!)
+      i++
+    }
+    if (comma) kept[kept.length - 1] += ','
+  }
+  const clean = kept.every((token, k) => isVoteWord(token) ||
+    UNAFFILIATED.some((word, w) => bare(token) === word && UNAFFILIATED.every((x, j) => bare(kept[k - w + j] ?? '') === x)))
+  return clean ? kept.join(' ') : null
 }
 
 const PARTIES: readonly [RegExp, string][] = [[/^ÖVP/, 'ÖVP'], [/^FPÖ/, 'FPÖ'], [/^SPÖ/, 'SPÖ'], [/^GRÜNE/, 'GRÜNE'], [/^KPÖ/, 'KPÖ PLUS'], [/^NEOS/, 'NEOS']]

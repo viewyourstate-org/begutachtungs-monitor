@@ -98,7 +98,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   answer that rests on a failed read of the draft's PDF is served and not
   kept (`onlyComplete`), as the Bund's is.
 - **Landtag motions name the party only where the committee report does;**
-  members named there are never named (§12.61). In Land submitter data only
+  members named there are never named (§12.61; the rule for every Landtag
+  document: `legal.md`, „No deputy of a Landtag is named"). In Land submitter data only
   unambiguous organisation and authority abbreviations are expanded (§12.64).
 - **The title search takes no law passed on or before its draft's Frist**
   (04.12.2026, `lawDecidedAt` in `lgblSearch.ts`): a Landtag does not pass

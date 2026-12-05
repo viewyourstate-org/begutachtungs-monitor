@@ -129,10 +129,16 @@ an entry holds, and the other areas: `docs/decisions.md`.
   decision of a Tirol committee on a Gesetzesvorlage names its rapporteur.
   The pages printed both until that day, which `/datenschutz#names` did not
   cover. The vote keeps „der Abg. ohne Fraktionszugehörigkeit" and drops the
-  names, or falls back to „Mehrstimmig" where another „Abg." would stay
-  (`withoutDeputies`); the rapporteur's clause leaves the step
+  names (`withoutDeputies`); the rapporteur's clause leaves the step
   (`withoutRapporteur`). A Klub by its name, never a deputy by theirs, as
   for the Nationalrat's Anträge and Petitionen.
+  Both fail safe (the branch's review, same day): a Salzburg vote may hold
+  only the words its reports use for a vote and the Klubs they name, else it
+  says „Mehrstimmig" alone; a Tirol decision that still names a person is
+  cut after its vote's verb, or the step keeps its sitting alone.
+  Oberösterreich's record needs no filter: its „Dafür"/„Dagegen" lists hold
+  Klubs or „-" only (86 records in the cache, read the same day). The other
+  Länder's Landtag records are not read.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone
