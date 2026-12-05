@@ -205,6 +205,11 @@ export default defineNuxtConfig({
   },
   // EU sovereignty: icons come exclusively from the locally installed
   // @iconify-json/lucide bundle — never at runtime from api.iconify.design.
+  // The icons are Lucide's (ISC; those derived from Feather MIT), and both
+  // licences ask that their notice travels with every copy. The package
+  // ships none, so it is served beside the site as the font's is:
+  // public/licenses/LICENSE-lucide.txt, the project's LICENSE file as read
+  // on 05.12.2026. Take it again when the icon package is upgraded.
   icon: { fallbackToApi: false },
   // Dev watchers on polling: chokidar 5 uses fs.watch (no FSEvents anymore),
   // and this machine's watch capacity is exhausted by parallel dev servers
