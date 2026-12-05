@@ -4,8 +4,10 @@
  * The FILL is the source (dark: it publishes it, grey: a part, white:
  * nothing, the hatch: nothing, and the monitor works it out itself); the
  * FRAME is the monitor (solid: it reads what there is, brackets: a part,
- * dotted: it does not read it). „Nicht erhoben" is a small dot without a
- * frame. Which mark a cell draws is the module's (`datenlageCellMark`);
+ * dotted: it does not read it). A white mark is dotted (05.12.2026): where
+ * nothing is there, or nothing for programs, the monitor reads nothing.
+ * „Nicht erhoben" is a small dot without a frame. Which mark a cell draws
+ * is the module's (`datenlageCellMark`);
  * the words stand beside it, in the hidden text of a cell or the label of
  * a legend, so the SVG is `aria-hidden`.
  *
@@ -52,8 +54,9 @@ const PARTS: Record<Exclude<DatenlageMark, 'unknown'>, { fill: Fill; frame: Fram
   partialPart: { fill: 'grey', frame: 'brackets' },
   partialNone: { fill: 'grey', frame: 'dots' },
   derived: { fill: 'hatch', frame: 'solid' },
-  none: { fill: null, frame: 'solid' },
-  closed: { fill: null, frame: 'solid' },
+  // Nothing to read, so the monitor reads nothing: dotted (05.12.2026).
+  none: { fill: null, frame: 'dots' },
+  closed: { fill: null, frame: 'dots' },
 }
 
 /** The flat fills' classes; the hatch is a pattern of its own. */

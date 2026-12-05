@@ -464,6 +464,12 @@ the reasoning in full stands in that component's header comment.
   The fill is the source because a reader takes a fill as „data is there",
   and the page asks what is missing from which source: scan for white and
   the sources' gaps show, scan for broken frames and the monitor's do.
+  A white mark is dotted (maintainer, 05.12.2026; solid until then): the
+  monitor cannot read what is not there, so where the source publishes
+  nothing, or nothing for programs, the frame says it reads nothing. Whose
+  gap it is stays the fill's to say: white is the source's. Rejected the
+  same day: a dotted frame for „für Programme gesperrt" alone, which would
+  have drawn „nicht veröffentlicht" as a solid frame around nothing.
   Brackets for a part because a shape tells apart what two dash patterns
   did not. Where the source publishes nothing and the monitor works it out
   itself, the place is filled with the hatch: `/ueber` promises that what
@@ -474,7 +480,7 @@ the reasoning in full stands in that component's header comment.
   the monitor leaves out by its own rule reads „veröffentlicht, der
   Monitor liest es nicht", without „noch", since some such cells are
   names of private persons the monitor never shows. A source that shuts
-  programs out draws as „nicht veröffentlicht" (white, solid frame) and is
+  programs out draws as „nicht veröffentlicht" (white, dotted frame) and is
   named „für Programme gesperrt", because it is published for people. What
   the monitor is not allowed to read is not „veröffentlicht" for it
   (maintainer, 04.12.2026): a `robots.txt` that excludes programs makes a
