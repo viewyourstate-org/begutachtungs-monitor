@@ -39,7 +39,7 @@ import { formatDateDe } from '#shared/utils/format'
 import { diffLawUnits, summarizeDiff } from '../diff/lawDiff'
 import { lawInForce, paragraphByPhrase, paragraphText } from './landKons'
 import { amendedLawsOf, bareLawName, columnParagraphs, cutShort, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, paraId, renamedTo, renumberingsOf, replacementsOf, tguParagraphKey, searchPhrase, standsInRis, tguLines, tguParagraphs, tguUnits, withHeadings, withRenumberings, type ColumnRow, type TguParagraph, type TguReading } from './landTgu'
-import { draftSource, landPdfBytes, pagesOfBytes, type PagesReader } from './texts/read'
+import { draftSource, isMailTitle, landPdfBytes, pagesOfBytes, type PagesReader } from './texts/read'
 import { lawBlocksFromPdfPages } from './draftPdfLaw'
 import type { TextBlock } from '../lawtext/lawUnits'
 import { tguPages } from './landTguPdf'
@@ -85,10 +85,12 @@ const TGU_TITLE_RE = /gegenüber|\bTGÜ(?!\p{L})/iu
 /**
  * The Land's Textgegenüberstellung among the draft's documents, if it
  * published one — the draft's, never the Regierungsvorlage's, which Kärnten
- * and Tirol list beside it (`kaernten.ts`). Exported for the count of
+ * and Tirol list beside it (`kaernten.ts`), and never a reply or forwarded
+ * mail that names one („AW: Textgegenüberstellung …", `isMailTitle`,
+ * 05.12.2026: a mail is not opened). Exported for the count of
  * `/datenlage` (`scripts/lib/datenlageCount.ts`), which calls it, never a copy.
  */
-export const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title)
+export const isDraftTgu = (title: string) => TGU_TITLE_RE.test(title) && !/^Regierungsvorlage\b/.test(title) && !isMailTitle(title)
 export function tguDocument(detail: LandDraftRecord) {
   return detail.draft.documents.find((d) => isDraftTgu(d.title)) ?? null
 }

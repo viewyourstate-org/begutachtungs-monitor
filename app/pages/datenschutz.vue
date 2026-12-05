@@ -302,8 +302,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         zu messen, wie sich ihre Einträge ändern, und die Listen der Länder
         samt Dokumenten ihrer Entwürfe, weil mehrere Länder Entwürfe wieder
         von ihren Seiten nehmen. Nicht darunter sind Begleitschreiben und
-        Stellungnahmen, soweit sie als solche bezeichnet sind, und
-        Dokumente, deren Abruf die Seite eines Landes Programmen untersagt.
+        Stellungnahmen, soweit sie als solche bezeichnet sind, Dateien, denen
+        ein Land keinen Namen gibt, und Dokumente, deren Abruf die Seite
+        eines Landes Programmen untersagt.
         Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.

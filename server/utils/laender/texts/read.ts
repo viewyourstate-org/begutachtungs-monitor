@@ -288,7 +288,7 @@ export function isDraftWithExplanations(title: string): boolean {
  * rule for the section and the Begründungsvergleich (`landReasoningService.ts`).
  */
 export function draftExplanationsDocument(documents: readonly LandDocument[]): LandDocument | null {
-  return documents.find((d) => /^(?!Regierungsvorlage).*erläuter/i.test(d.title)) ?? null
+  return documents.find((d) => /^(?!Regierungsvorlage).*erläuter/i.test(d.title) && !isMailTitle(d.title)) ?? null
 }
 
 /**
@@ -312,9 +312,26 @@ export function draftDocument(documents: readonly LandDocument[]): LandDocument 
  */
 const NOT_THE_DRAFT_RE = /^Regierungsvorlage\b|^Leicht Lesen$/i
 
+/**
+ * A reply or a forwarded mail, by the mark its title opens with (05.12.2026):
+ * Tirol's Informationsregister lists one beside a Verordnungsentwurf,
+ * „AW: LW-LR-13/6/12-2026 - Verordnung … ; Begutachtungsverfahren". A file
+ * whose title does not say what it is may be opened to tell whether it is
+ * the draft; a mail never is (`docs/decisions/legal.md`, „A file a Land
+ * lists without saying what it is…"). Never a candidate, never the
+ * Erläuterungen; the page still links it as the Land lists it. Only the mark
+ * with its colon: „AWG-Novelle", „WG-Sanierungsverordnung" are law titles.
+ */
+const MAIL_MARK_RE = /^(?:AW|WG|RE|FW|Fwd|Antwort)\s?:/i
+
+/** Whether a document's title opens with a mail's reply or forward mark (`MAIL_MARK_RE`). */
+export function isMailTitle(title: string): boolean {
+  return MAIL_MARK_RE.test(title.trim())
+}
+
 /** Every document that may be the draft's own text, in the order `draftDocument` takes them: titled „Entwurf" first. */
 export function draftCandidates(documents: readonly LandDocument[]): LandDocument[] {
-  const candidates = documents.filter((d) => !NOT_THE_DRAFT_RE.test(d.title.trim()) && (!COMPANION_RE.test(d.title) || isDraftWithExplanations(d.title)))
+  const candidates = documents.filter((d) => !NOT_THE_DRAFT_RE.test(d.title.trim()) && !isMailTitle(d.title) && (!COMPANION_RE.test(d.title) || isDraftWithExplanations(d.title)))
   return [...candidates.filter((d) => /entwurf/i.test(d.title)), ...candidates.filter((d) => !/entwurf/i.test(d.title))]
 }
 

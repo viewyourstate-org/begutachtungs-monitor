@@ -81,11 +81,18 @@
 // cover letters of Verordnungsentwürfe, the Landtag president's letter of
 // Kärnten's Ausschuss-Begutachtung, Tirol's „Begutachtungsschreiben extern",
 // Steiermark's „Versendeschreiben" — and Salzburg files two of them as the
-// draft itself. `withheldReason` names each case; such a document is
-// skipped before anything else is decided, whatever the index says, and
-// counted in the summary line. What it cannot see: a letter or Stellungnahme
-// a Land files under a title no rule names, as the draft or an annex, other
-// than the two in `MISFILED`. Those are stored until a rule names them.
+// draft itself. A reply or forwarded mail („AW: …", „WG: …") is a letter
+// too. NOR IS A FILE WITHOUT A NAME (maintainer, 05.12.2026): an empty title
+// or the readers' placeholder „Dokument" says nothing of what the file is,
+// so nobody can tell it from a letter or a Stellungnahme — and this job keeps
+// what it takes. The app may open such a file to tell whether it is the
+// draft and keeps nothing of it if not (docs/decisions/legal.md, „A file a
+// Land lists without saying what it is…"); the archive does not take it.
+// `withheldReason` names each case; such a document is skipped before
+// anything else is decided, whatever the index says, and counted in the
+// summary line. What it cannot see: a letter or Stellungnahme a Land files
+// under a title no rule names, as the draft or an annex, other than the two
+// in `MISFILED`. Those are stored until a rule names them.
 //
 // What was stored before the rule (02.11.–05.12.2026) is removed by hand:
 //
@@ -149,7 +156,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /**
  * @typedef {{ title?: string, url: string }} ArchiveDocument
  * @typedef {{ land: string, id: string, url?: string, runBy?: string }} ArchiveDraft
- * @typedef {'letter' | 'stellungnahme'} WithheldReason
+ * @typedef {'letter' | 'stellungnahme' | 'unnamed'} WithheldReason
  */
 
 /*
@@ -192,11 +199,29 @@ const KTN_VO_LETTER_RE = /Anschreiben|Begleitschreiben|^Begutachtungsverfahren\b
 const KTN_LANDTAG_LETTER_RE = /^Selbständiger Antrag\b/i
 
 /*
+ * A reply or a forwarded mail, by the mark its title opens with: Tirol's
+ * Informationsregister lists „AW: LW-LR-13/6/12-2026 - Verordnung … ;
+ * Begutachtungsverfahren" beside a draft (read 23.11.2026). The same marks
+ * as `MAIL_MARK_RE` in server/utils/laender/texts/read.ts — keep the two in
+ * step. Only with the colon: „AWG-Novelle" is a law.
+ */
+const MAIL_MARK_RE = /^(?:AW|WG|RE|FW|Fwd|Antwort)\s?:/i
+
+/*
+ * A file without a name: no title, or the placeholder the readers write
+ * where the Land gives none (`title || 'Dokument'` in tirol.ts,
+ * `label || 'Dokument'` in kaernten.ts and oberoesterreich.ts). Exactly that
+ * word: „Dokument 3" and „Dokumentation …" are names.
+ */
+const UNNAMED_RE = /^(?:Dokument)?$/i
+
+/*
  * A Stellungnahme among the documents. The readers keep them apart by
- * position or by a title that opens with the word (`tirolVoOf`:
- * `^Stellungnahme\b`, which a title „Stellungnahmen …" or „AK Tirol –
- * Stellungnahme" passes; Steiermark's and Burgenland's labels); this catches
- * the word anywhere, as a word of its own — „Stellungnahmefrist" is none.
+ * position or by a title that opens with the word (`tirolVoOf` until
+ * 05.12.2026: `^Stellungnahme\b`, which a title „Stellungnahmen …" or „AK
+ * Tirol – Stellungnahme" passes; Steiermark's and Burgenland's labels); this
+ * catches the word anywhere, as a word of its own — „Stellungnahmefrist" is
+ * none.
  */
 const STATEMENT_WORD_RE = /(?<!\p{L})Stellungnahmen?(?!\p{L})/iu
 
@@ -244,7 +269,9 @@ export function withheldReason(doc, draft) {
   if (draft.land === 'ktn' && draft.id?.startsWith('ktn-v') && KTN_VO_LETTER_RE.test(title)) return 'letter'
   if (draft.land === 'ktn' && draft.runBy === 'landtag' && draft.url === doc.url) return 'letter'
   if (draft.land === 'ktn' && KTN_LANDTAG_LETTER_RE.test(title)) return 'letter'
+  if (MAIL_MARK_RE.test(title)) return 'letter'
   if (STATEMENT_WORD_RE.test(title)) return 'stellungnahme'
+  if (UNNAMED_RE.test(title)) return 'unnamed'
   return null
 }
 
@@ -294,7 +321,7 @@ export async function readIndex(path) {
 
 /**
  * The documents of today's list still to fetch, and the counts the summary
- * line gives. A letter or Stellungnahme (`withheldReason`) is skipped before
+ * line gives. A letter, a Stellungnahme or an unnamed file (`withheldReason`) is skipped before
  * the index is asked: a URL the prune took out of the index has no `sha256`
  * there any more and would otherwise be wanted again.
  * @param {readonly any[]} items
@@ -552,7 +579,7 @@ export async function pruneLetters(dir, { apply = false, log = console.log, now 
     await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: reason, removedAt: now() }) + '\n')
   }
   const toDelete = new Set(out.filter(({ entry }) => !kept.has(entry.sha256)).flatMap(({ entry }) => files.get(entry.sha256) ?? []))
-  log(`prune: ${out.length} stored letters or Stellungnahmen, ${toDelete.size} files ${apply ? 'deleted' : 'to delete'}, ${shared} kept for another URL` +
+  log(`prune: ${out.length} stored letters, Stellungnahmen or unnamed files, ${toDelete.size} files ${apply ? 'deleted' : 'to delete'}, ${shared} kept for another URL` +
     (apply ? '' : '; dry run, nothing changed (add --apply to remove)'))
   return { entries: out.length, files: toDelete.size, shared }
 }
@@ -698,7 +725,7 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
       if (result.status === 403 || result.status === 429) blockedHosts.add(host)
     }
   }
-  log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters or Stellungnahmen (not stored), ${excludedCount} excluded by robots.txt` +
+  log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files (not stored), ${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
     `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
 }

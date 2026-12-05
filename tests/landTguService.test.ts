@@ -12,7 +12,12 @@ import type { TguParagraph } from '../server/utils/laender/landTgu'
  */
 
 vi.mock('../server/utils/laender/landKons', () => ({ lawInForce: vi.fn(), paragraphText: vi.fn(), paragraphByPhrase: vi.fn() }))
-vi.mock('../server/utils/laender/texts/read', () => ({ landPdfBytes: vi.fn(async () => new Uint8Array()), draftSource: vi.fn() }))
+// `isMailTitle` is the module's own: the pick of the Textgegenüberstellung asks it (05.12.2026), and a stand-in would only repeat it.
+vi.mock('../server/utils/laender/texts/read', async (importOriginal) => ({
+  landPdfBytes: vi.fn(async () => new Uint8Array()),
+  draftSource: vi.fn(),
+  isMailTitle: (await importOriginal<typeof import('../server/utils/laender/texts/read')>()).isMailTitle,
+}))
 vi.mock('../server/utils/annex/annexPdfPages', () => ({ pagesOf: vi.fn(async () => [{ width: 842, items: [] }]) }))
 // Salzburg's two columns, as the Bund's reader returns their rows (`readSalzburg`).
 vi.mock('../server/utils/annex/annexPdf', () => ({ parseAnnexPdf: vi.fn(() => ({ rows: [], droppedPages: 0 })) }))

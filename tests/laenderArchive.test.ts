@@ -225,7 +225,7 @@ describe('pruneLetters — what was stored before the rule', () => {
     expect(lines[0]).toBe(`would remove letter ktn ktn-v1615 „Anschreiben" https://www.ktn.gv.at/brief.pdf (${sha('a')}.pdf)`)
     expect(lines[1]).toMatch(/^would remove letter t t-vcecc „Begutachtungsschreiben extern" .* \(file kept: another URL stores the same content\)$/)
     expect(lines[2]).toMatch(/^would remove stellungnahme sbg sbg-23088 „Entwurf"/)
-    expect(lines[3]).toBe('prune: 3 stored letters or Stellungnahmen, 2 files to delete, 1 kept for another URL; dry run, nothing changed (add --apply to remove)')
+    expect(lines[3]).toBe('prune: 3 stored letters, Stellungnahmen or unnamed files, 2 files to delete, 1 kept for another URL; dry run, nothing changed (add --apply to remove)')
     expect(await snapshot()).toEqual(before)
   })
 
@@ -249,6 +249,67 @@ describe('pruneLetters — what was stored before the rule', () => {
     // And the daily run does not fetch them again.
     const items = [{ land: 'ktn', id: 'ktn-v1615', url: 'https://www.ktn.gv.at/v', documents: [{ title: 'Anschreiben', url: LETTER_ONLY.url }, { title: 'Verordnungsentwurf', url: KEPT.url }] }]
     expect(selectWanted(items, known).wanted).toEqual([])
+  })
+
+  it('removes a stored unnamed file and a stored mail too, each with its reason', async () => {
+    const UNNAMED = { url: 'https://dokumente.tirol.gv.at/get/u', land: 't', draft: 't-v9cd5', title: 'Dokument', sha256: sha('e'), bytes: 1 }
+    const MAIL = { url: 'https://dokumente.tirol.gv.at/get/m', land: 't', draft: 't-vb2f3', title: 'AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren', sha256: sha('f'), bytes: 1 }
+    for (const c of ['e', 'f']) await writeFile(join(dir, 'docs', `${sha(c)}.pdf`), c)
+    await writeFile(join(dir, 'docs', 'index.jsonl'), [UNNAMED, MAIL].map(line).join(''), { flag: 'a' })
+    const lines: string[] = []
+    expect(await pruneLetters(dir, { apply: true, log: (l) => lines.push(l), now: () => '2026-12-05T10:00:00.000Z' })).toEqual({ entries: 5, files: 4, shared: 1 })
+    expect(lines.slice(3, 5)).toEqual([
+      `removed unnamed t t-v9cd5 „Dokument" https://dokumente.tirol.gv.at/get/u (${sha('e')}.pdf)`,
+      `removed letter t t-vb2f3 „AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren" https://dokumente.tirol.gv.at/get/m (${sha('f')}.pdf)`,
+    ])
+    expect(lines.at(-1)).toBe('prune: 5 stored letters, Stellungnahmen or unnamed files, 4 files deleted, 1 kept for another URL')
+    expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
+    const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+    expect([known.get(UNNAMED.url)?.removed, known.get(MAIL.url)?.removed]).toEqual(['unnamed', 'letter'])
+  })
+})
+
+describe('withheldReason — mails and files without a name (05.12.2026)', () => {
+  const t = { land: 't', id: 't-vb2f330430a0a805aec901b31470ce9aa' }
+  const reason = (title: string) => withheldReason({ title, url: 'https://dokumente.tirol.gv.at/get/x' }, t)
+
+  it('takes a reply or forwarded mail as a letter, by the mark at its start', () => {
+    for (const title of ['AW: LW-LR-13/6/12-2026 - Verordnung der Landesregierung …; Begutachtungsverfahren', 'WG: Entwurf', 'RE: Begutachtung', 'FW: x', 'Fwd: x', 'Antwort: x', 'aw : x']) expect(reason(title), title).toBe('letter')
+    for (const title of ['AWG-Novelle 2026', 'WG-Sanierungsverordnung', 'Fwd-Test', 'Reform der Bauordnung']) expect(reason(title), title).toBeNull()
+  })
+
+  it('leaves out a file without a name: empty, or the readers\' placeholder „Dokument"', () => {
+    for (const title of ['', '  ', 'Dokument', 'dokument']) expect(reason(title), JSON.stringify(title)).toBe('unnamed')
+    for (const title of ['Dokumentation der Ergebnisse', 'Dokument 3', 'Entwurf']) expect(reason(title), title).toBeNull()
+  })
+
+  it('counts them in the daily run\'s line', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'bm-laender-unnamed-'))
+    try {
+      const list = {
+        sources: [{ land: 't', state: 'ok' }],
+        items: [{ land: 't', id: t.id, url: 'https://www.data.gv.at/katalog/datasets/b2f3', documents: [
+          { title: 'Dokument', url: 'https://dokumente.tirol.gv.at/get/1' },
+          { title: 'AW: Begutachtungsverfahren', url: 'https://dokumente.tirol.gv.at/get/2' },
+          { title: 'Entwurf Verordnung der Landesregierung', url: 'https://dokumente.tirol.gv.at/get/3' },
+        ] }],
+      }
+      const asked: string[] = []
+      const fetchImpl = (async (input: string | URL | Request) => {
+        const url = String(input)
+        asked.push(url)
+        if (url.endsWith('/api/laender?status=all')) return new Response(JSON.stringify(list))
+        if (url.endsWith('/robots.txt')) return new Response('', { status: 404 })
+        return new Response('pdf', { headers: { 'content-type': 'application/pdf' } })
+      }) as typeof fetch
+      const lines: string[] = []
+      await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
+      expect(asked.filter((u) => u.includes('/get/'))).toEqual(['https://dokumente.tirol.gv.at/get/3'])
+      expect(lines.at(-1)).toBe('documents: 3 named, 1 new, 0 by postback only (not fetched), 0 not an https URL, 2 letters, Stellungnahmen or unnamed files (not stored), ' +
+        '0 excluded by robots.txt; stored 1, gone 0, failed 0, left for tomorrow 0')
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })
 
@@ -380,7 +441,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       expect(index.map((e) => e.url)).toEqual(['https://www.wien.gv.at/e.pdf', 'https://service.salzburg.gv.at/pub/get/1'])
       expect(lines).toContain('robots.txt of service.salzburg.gv.at: HTTP 503; it states nothing, so nothing is excluded')
       expect(lines).toContain('robots.txt of www.ktn.gv.at excludes 1 new documents; not fetched, asked again tomorrow')
-      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters or Stellungnahmen (not stored), ' +
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not stored), ' +
         '2 excluded by robots.txt (www.ktn.gv.at 1, vorarlberg.at 1); stored 2, gone 0, failed 0, left for tomorrow 0')
     })
 
@@ -397,7 +458,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       expect(index).toHaveLength(2)
       expect(lines).toContain('robots.txt of www.ktn.gv.at: HTTP 403; the host is left alone for this run')
       expect(lines).toContain('robots.txt of service.salzburg.gv.at: connect ETIMEDOUT; it states nothing, so nothing is excluded')
-      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters or Stellungnahmen (not stored), ' +
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not stored), ' +
         '0 excluded by robots.txt; stored 2, gone 0, failed 0, left for tomorrow 2 (blocked: www.ktn.gv.at, vorarlberg.at)')
     })
 

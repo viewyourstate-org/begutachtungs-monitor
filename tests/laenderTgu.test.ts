@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { draftNameOf, kaerntenDated, readableLawName, tirolDated, wienTguStart } from '../server/utils/laender/landTguService'
+import { draftNameOf, isDraftTgu, kaerntenDated, readableLawName, tirolDated, wienTguStart } from '../server/utils/laender/landTguService'
 import { parseAnnexPdf, type AnnexItem, type AnnexPage } from '../server/utils/annex/annexPdf'
 import { amendedLawOf, amendedLawsOf, columnParagraphs, comparableWords, cutShort, risLawText, withMarkedOmissions, draftDeletes, joinLines, mergeParagraphs, onlyElided, onlyListed, packageArticles, renamedTo, renumberingsOf, replacementsOf, searchPhrase, shareInRis, STANDS_IN_RIS, standsInRis, tguLines, tguParagraphs, tguUnits, withHeadings, withRenumberings, type Renumbering, type TguLine, type TguPage, type TguParagraph } from '../server/utils/laender/landTgu'
 
@@ -903,5 +903,16 @@ describe('where Wien\'s Textgegenüberstellung starts (25.10.2026)', () => {
   it('takes the template\'s header pair where the title is missing, and nothing else', () => {
     expect(wienTguStart([page('Entwurf'), page('Geltende Fassung', 'Vorgeschlagene Fassung')])).toBe(1)
     expect(wienTguStart([page('Geltende Fassung'), page('Die Textgegenüberstellungen folgen.')])).toBe(-1)
+  })
+})
+
+// 05.12.2026: a file a Land lists is picked as the Textgegenüberstellung by its title; a mail that names one is not opened.
+describe('the Textgegenüberstellung among the documents', () => {
+  it('is the draft\'s, never the Vorlage\'s and never a reply or forwarded mail', () => {
+    expect(isDraftTgu('Textgegenüberstellung')).toBe(true)
+    expect(isDraftTgu('Entwurf TGÜ')).toBe(true)
+    expect(isDraftTgu('Regierungsvorlage, Textgegenüberstellung')).toBe(false)
+    expect(isDraftTgu('AW: Textgegenüberstellung zur Novelle')).toBe(false)
+    expect(isDraftTgu('WG: TGÜ')).toBe(false)
   })
 })

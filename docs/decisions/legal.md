@@ -153,6 +153,23 @@ an entry holds, and the other areas: `docs/decisions.md`.
   Nothing else is kept, the text is not stored, and no name leaves the
   parser. The rule above is written for the covering letters on
   Parliament's side.
+- **A file a Land lists without saying what it is may be opened to tell
+  whether it is the draft** (maintainer, 05.12.2026). Tirol's
+  Informationsregister gives one dataset per Verordnungsentwurf with the
+  whole file as its distributions; in the register as recorded on
+  23.11.2026 one draft lists 49 files all titled „Dokument", and others
+  carry a Geschäftszahl and nothing more. The draft is then found by
+  content, among at most eight candidates (`draftByContent`,
+  `CONTENT_CANDIDATES`). A candidate that turns out to be something else,
+  a letter or a Stellungnahme, is not kept, not shown and not quoted; the
+  page links it as the Land lists it. What a title does say decides before
+  any file is opened: a Stellungnahme by the word anywhere in the title
+  (`tirolVoOf`), and a reply or forwarded mail („AW:", „WG:") is never a
+  candidate (`draftCandidates`). The archive job keeps what it takes, so it
+  takes no file without a name and no mail
+  (`deploy/bin/laender-archive.mjs`, `withheldReason`). This is the edge
+  of the rule above, where the publisher gives no title to go by, not an
+  exception to it.
 - **A Landesregierung's statement to a Landtag may be read** (maintainer,
   04.12.2026). The rule above is written for the statements of citizens and
   organisations, which stay works of their authors

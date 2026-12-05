@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { lawBlocksFromPdfPages } from '../server/utils/laender/draftPdfLaw'
 import { diffLandDraft, landDraftUnits, lgblUnits, packageChanges } from '../server/utils/laender/landLawDiff'
-import { draftByContent, draftCandidates, draftDocument, draftSource, notADraft, repairMacRoman, repairMisreadFonts, type TextRun } from '../server/utils/laender/texts/read'
+import { draftByContent, draftCandidates, draftDocument, draftExplanationsDocument, draftSource, isMailTitle, notADraft, repairMacRoman, repairMisreadFonts, type TextRun } from '../server/utils/laender/texts/read'
 
 /* Pages as the PDF's text layer gives them: one string per page, a line per
    printed line, „Seite n" on top. The texts are built for the rules, each
@@ -535,6 +535,30 @@ describe('the draft is never read from another station\'s document', () => {
     expect(repaired).toContain('§ 1\nAuflösung')
     expect(repaired).toContain('über die Errichtung')
     expect(landDraftUnits([repaired!])?.map((u) => u.id)).toEqual(['§1', '§2', '§3'])
+  })
+})
+
+// Tirol's Informationsregister lists a reply mail beside a Verordnungsentwurf
+// (b2f33043…, read 23.11.2026): a mail is never opened to find the draft
+// (05.12.2026, docs/decisions/legal.md).
+describe('a reply or forwarded mail is never a candidate', () => {
+  const doc = (title: string) => ({ title, url: `https://dokumente.tirol.gv.at/get/${encodeURIComponent(title)}` })
+  const AW = 'AW: LW-LR-13/6/12-2026 - Verordnung der Landesregierung mit der die Verordnung über den Inhalt und die Form der nach dem Tiroler Grundverkehrsgesetz 1996 auszustellenden Bestätigungen und zu erbringenden Nachweisen geändert wird; Begutachtungsverfahren'
+
+  it('drops every mark, case-insensitively, with or without a space before the colon', () => {
+    const marks = [AW, 'WG: Begutachtung', 'RE: Entwurf', 'FW: Verordnung', 'Fwd: Entwurf einer Verordnung', 'Antwort: Begutachtung', 'aw : Entwurf', ' Wg:Entwurf']
+    expect(draftCandidates([doc('Entwurf Verordnung der Landesregierung'), ...marks.map(doc)]).map((d) => d.title)).toEqual(['Entwurf Verordnung der Landesregierung'])
+    for (const title of marks) expect(isMailTitle(title), title).toBe(true)
+  })
+
+  it('leaves a law whose title merely starts with those letters', () => {
+    const laws = ['AWG-Novelle 2026', 'Reform der Tiroler Bauordnung', 'WG-Sanierungsverordnung', 'Fwd-Test', 'Antwortschreiben-Verordnung', 'Dokument']
+    expect(draftCandidates(laws.map(doc)).map((d) => d.title)).toEqual(laws)
+  })
+
+  it('never takes a mail for the Erläuterungen either', () => {
+    expect(draftExplanationsDocument([doc('AW: Erläuterungen zur Verordnung'), doc('Erläuternde Bemerkungen')])?.title).toBe('Erläuternde Bemerkungen')
+    expect(draftExplanationsDocument([doc('AW: Erläuterungen zur Verordnung')])).toBeNull()
   })
 })
 
