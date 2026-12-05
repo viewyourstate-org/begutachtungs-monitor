@@ -1,6 +1,8 @@
 /**
  * One UTC day of page-view counts, as kept in memory and on disk.
- * Counts and host names, nothing else: no address, no user agent, no time finer than the day.
+ * Counts and host names, nothing else: no address, no user agent, and of no single request a
+ * time finer than the day. The one time a day carries is `stand`, when it was last written;
+ * `/zugriffe` prints the newest, and `/datenschutz#zaehlung` says so (05.12.2026).
  *
  * `aufrufe` counts readers, `bots` the requests `istBot` attributed to
  * programs — the two never overlap, so their sum is every counted request.

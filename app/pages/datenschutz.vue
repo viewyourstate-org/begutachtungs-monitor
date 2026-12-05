@@ -133,9 +133,10 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         welcher Domain ein Besuch kam – die Adresse der verweisenden Seite
         ohne Pfad, also etwa <code>www.parlament.gv.at</code>, nicht die
         Unterseite. Gespeichert werden dabei keine IP-Adresse, kein Cookie,
-        keine Gerätemerkmale und keine Kennung, und auch kein Zeitpunkt
-        genauer als der Tag. Einzelne Besuche lassen sich aus den Zahlen
-        nicht rekonstruieren.
+        keine Gerätemerkmale und keine Kennung, und zu keinem Aufruf ein
+        Zeitpunkt genauer als der Tag. Zu jedem Tag steht nur, wann seine
+        Zahlen zuletzt geschrieben wurden. Einzelne Besuche lassen sich aus
+        den Zahlen nicht rekonstruieren.
       </p>
       <p>
         Zugriffe bekannter Programme – Suchmaschinen, Vorschaudienste,
