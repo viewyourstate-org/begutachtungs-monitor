@@ -16,7 +16,8 @@
  * then the last 30 days. With the window open-ended the day table grows by
  * a row a day, so the page views stand as a chart above it
  * (`ZugriffeChart`), and the table opens on two weeks — this one against
- * the last — with the rest behind `ListMore`. A host still needs
+ * the last — with the rest behind `ListMore`; „Was aufgerufen wird" opens
+ * on ten rows the same way (05.12.2026). A host still needs
  * `HERKUNFT_MINDESTENS` visits, now summed over the longer window; kept
  * at five on purpose, to be raised once a private page shows up.
  */
@@ -39,10 +40,12 @@ const TAGE_STEP = 14
 const tage = usePagedList(() => data.value?.tage ?? [], TAGE_STEP, [])
 
 /**
- * „Was aufgerufen wird" opens on the ten most-read page classes, the rest
- * behind `ListMore` (05.12.2026, maintainer): the classes had grown to 27
- * rows. The subscription table shares the pager and stays below a step,
- * so no foot shows there.
+ * „Was aufgerufen wird" opens on its first ten rows, the rest behind
+ * `ListMore` (05.12.2026, maintainer): the classes had grown to 27 rows.
+ * The server ranks by views and puts the bucket „Andere Seiten" last
+ * whatever its count (`rangiere`), so it stands behind the pager. The
+ * subscription table pages by the same step and stays below it (three
+ * rows), so no foot shows there.
  */
 const SEITEN_STEP = 10
 const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [])
