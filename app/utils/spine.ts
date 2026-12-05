@@ -53,6 +53,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
+import { listDe } from './geltendeFassung'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
@@ -1328,7 +1329,7 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   const carried = carriedDraftDe(d)
   if (carried) {
     return carried.carries
-      ? begutachtungStation([`Ministerialentwurf ${carried.citation}`], 'walked')
+      ? begutachtungStation([`${carried.citations.length === 1 ? 'Ministerialentwurf' : 'Ministerialentwürfe'} ${listDe(carried.citations)}`], 'walked')
       : begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
   }
   // A committee's motion whose parent went through a Begutachtung

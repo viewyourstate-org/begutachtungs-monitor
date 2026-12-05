@@ -22,10 +22,16 @@
  * EVERY DRAFT is held against the motions, as in the script (04.12.2026):
  * a motion's best draft may be one that became a Regierungsvorlage — the
  * same text then went both ways, and the documented chain wins, so the
- * motion is the route of no draft (`hasVorlage`). Choosing among the drafts
- * without a Vorlage alone would hand such a motion to the next-best one, an
- * older Novelle to the same law. A hit below „belegt" is partial whichever
- * draft it lands on, as in the script.
+ * motion is that draft's route of none (`hasVorlage`). Choosing among the
+ * drafts without a Vorlage alone would hand such a motion to the next-best
+ * one, an older Novelle to the same law. A hit below „belegt" is partial
+ * whichever draft it lands on, as in the script.
+ *
+ * ONE MOTION, SEVERAL DRAFTS (05.12.2026): a motion carries every draft that
+ * is „belegt" in it on its own and whose text stands apart from the drafts
+ * it already carries (`carriedDrafts`), so a motion that joins two
+ * ministries' drafts is the route of both. An older Novelle does not get in
+ * that way: it would have to be „belegt" on its own, a provision included.
  *
  * PURE MODULE — no Nuxt auto-imports, no I/O.
  */
@@ -74,42 +80,78 @@ export interface RouteMatch {
 
 export function matchRoutes(drafts: readonly RouteDraft[], motions: readonly RouteMotion[]): RouteMatch {
   const paths: Record<number, MotionPath> = {}
-  const partial: RouteMatch['partial'] = { initiativantrag: [], ausschussantrag: [] }
+  const doubts: Record<MotionRoute, Set<number>> = { initiativantrag: new Set(), ausschussantrag: new Set() }
   const judged = drafts.filter((d) => d.shingles.length >= MIN_JUDGED_SHINGLES)
   for (const m of motions) {
     if (m.shingles.length < MIN_JUDGED_SHINGLES) continue
-    let best: { draft: RouteDraft; draftShare: number; motionShare: number; score: number } | null = null
+    const candidates: Candidate[] = []
     for (const d of judged) {
       if (!(d.start < m.einlangen)) continue
       // The share of the shorter text found in the longer (`containment`).
       const { aInB: motionShare, bInA: draftShare } = sharesOf(m.shingles, d.shingles)
       const score = Math.max(motionShare, draftShare)
-      if (score >= FLOOR_SHARE && (!best || score > best.score)) best = { draft: d, draftShare, motionShare, score }
+      if (score >= FLOOR_SHARE) candidates.push({ draft: d, draftShare, motionShare, score })
     }
-    if (!best) continue
-    if (best.score < STRONG_SHARE || longestSharedPassage(m.sequence, best.draft.every) < SHARED_PASSAGE) {
-      partial[m.route].push(m.inr)
+    if (!candidates.length) continue
+    candidates.sort((a, b) => b.score - a.score)
+    const carried = carriedDrafts(m, candidates)
+    if (!carried.length) {
+      doubts[m.route].add(m.inr)
       continue
     }
-    if (best.draft.hasVorlage) continue
-    const path: MotionPath = {
-      motion: { citation: m.citation, inr: m.inr, title: m.title, einlangen: m.einlangen, bgblNumber: m.bgblNumber },
-      draftShare: round2(best.draftShare),
-      motionShare: round2(best.motionShare),
-      duringFrist: best.draft.deadline !== null && m.einlangen <= best.draft.deadline,
-      ...(m.route === 'ausschussantrag' ? { route: 'ausschussantrag' as const } : {}),
+    for (const c of carried) {
+      if (c.draft.hasVorlage) continue
+      const path: MotionPath = {
+        motion: { citation: m.citation, inr: m.inr, title: m.title, einlangen: m.einlangen, bgblNumber: m.bgblNumber },
+        draftShare: round2(c.draftShare),
+        motionShare: round2(c.motionShare),
+        duringFrist: c.draft.deadline !== null && m.einlangen <= c.draft.deadline,
+        ...(m.route === 'ausschussantrag' ? { route: 'ausschussantrag' as const } : {}),
+      }
+      // Two motions on one draft: the one that carries more of it is the
+      // route, the other one carries a part of a consulted text.
+      const held = paths[c.draft.inr]
+      if (!held || path.draftShare > held.draftShare) {
+        if (held) doubts[held.route ?? 'initiativantrag'].add(held.motion.inr)
+        paths[c.draft.inr] = path
+      } else doubts[m.route].add(m.inr)
     }
-    // Two motions on one draft: the one that carries more of it is the
-    // route, the other one carries a part of a consulted text.
-    const held = paths[best.draft.inr]
-    if (!held || path.draftShare > held.draftShare) {
-      if (held) partial[held.route ?? 'initiativantrag'].push(held.motion.inr)
-      paths[best.draft.inr] = path
-    } else partial[m.route].push(m.inr)
   }
-  partial.initiativantrag.sort((a, b) => a - b)
-  partial.ausschussantrag.sort((a, b) => a - b)
+  // A motion that is some draft's route is no doubt, though it lost another draft.
+  const routes = new Set(Object.values(paths).map((p) => `${p.route ?? 'initiativantrag'}/${p.motion.inr}`))
+  const partial: RouteMatch['partial'] = { initiativantrag: [], ausschussantrag: [] }
+  for (const route of ['initiativantrag', 'ausschussantrag'] as const) {
+    partial[route] = [...doubts[route]].filter((inr) => !routes.has(`${route}/${inr}`)).sort((a, b) => a - b)
+  }
   return { paths, partial }
+}
+
+interface Candidate { draft: RouteDraft; draftShare: number; motionShare: number; score: number }
+
+/**
+ * The drafts a motion carries, best first (05.12.2026): the best draft
+ * where it is „belegt" — the share and a passage both share — and with it
+ * every further draft that is „belegt" on its own and shares no more than
+ * FLOOR_SHARE with a draft already taken. 2586/A XXVII carries the
+ * Tierschutz draft (198/ME) and the Tiertransport draft (200/ME), each
+ * almost whole; until then only the better of the two got the route, and
+ * which one that was turned on the third decimal. Two versions of one text
+ * share far more than the floor, so a draft sent out again does not take
+ * the route beside its predecessor. Empty where the best is not „belegt".
+ */
+function carriedDrafts(m: RouteMotion, candidates: readonly Candidate[]): Candidate[] {
+  const belegt = (c: Candidate) => c.score >= STRONG_SHARE && longestSharedPassage(m.sequence, c.draft.every) >= SHARED_PASSAGE
+  if (!belegt(candidates[0]!)) return []
+  const carried = [candidates[0]!]
+  for (const c of candidates.slice(1)) {
+    if (c.score < STRONG_SHARE) break
+    const apart = carried.every((k) => {
+      const { aInB, bInA } = sharesOf(c.draft.shingles, k.draft.shingles)
+      return Math.max(aInB, bInA) < FLOOR_SHARE
+    })
+    if (apart && belegt(c)) carried.push(c)
+  }
+  return carried
 }
 
 const round2 = (x: number): number => Math.round(x * 100) / 100

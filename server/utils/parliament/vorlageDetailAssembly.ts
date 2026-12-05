@@ -160,12 +160,12 @@ const RELATED_LOOKUPS = 3
  * Never more than `RELATED_LOOKUPS` reads — the rest stay unlinked.
  * `read` is `getGegenstand` in production (passed in, so this module stays
  * pure). The Antrag's draft is `carriedBy`'s: the motion routes, which the
- * Antrag's own page reads too (`VorlageDetail.carriedDraft`).
+ * Antrag's own page reads too (`VorlageDetail.carriedDrafts`).
  */
 export async function relatedWithPages(
   content: Pick<VorlageContent, 'reference'>,
   read: (gp: string, ityp: 'I' | 'A', inr: number) => Promise<{ content?: unknown } | null | undefined>,
-  /** The draft an Antrag carries (`draftCarriedBy` over the motion routes). */
+  /** A draft an Antrag carries, the lowest-numbered (`draftCarriedBy` over the motion routes). */
   carriedBy: (gp: string, inr: number) => { gp: string; inr: number } | null,
 ): Promise<RelatedItem[]> {
   const items = relatedItemsOf(content.reference)
@@ -305,8 +305,8 @@ export interface VorlageDetailInputs {
   enactment: EnactmentInfo
   currentGp: string
   withoutBegutachtung: boolean
-  /** A motion's page: the draft whose text it carries (`draftCarriedBy` over the motion routes); absent or null elsewhere. */
-  carriedDraft?: VorlageDetail['carriedDraft']
+  /** A motion's page: the drafts whose text it carries (`draftsCarriedBy` over the motion routes); absent or empty elsewhere. */
+  carriedDrafts?: VorlageDetail['carriedDrafts']
 }
 
 export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail {
@@ -343,7 +343,7 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     // (§ 23b GOG-NR), on which no copy claims anything.
     filing: kind === 'staatsvertrag' ? { possible: false, reason: 'treaty' } : { possible: true },
     relatedItems: input.relatedItems ?? relatedItemsOf(content.reference),
-    carriedDraft: input.carriedDraft ?? null,
+    carriedDrafts: input.carriedDrafts ?? [],
     moverClubs: kind === 'initiativantrag' ? moverClubsOf(content.names, content.vote) : null,
     documents,
     // Parliament's own versions only: the list opens with the item's text,

@@ -8,6 +8,7 @@ import { BUNDESRECHT_FACT_ANCHOR, EU_FACT_ANCHOR } from '~/utils/origin'
 import { vorblattRowView, type VorblattFact } from '~/utils/vorblattView'
 import MethodBundLand from '~/components/method/MethodBundLand.vue'
 import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
+import MethodEntwurfZuordnung from '~/components/method/MethodEntwurfZuordnung.vue'
 
 /**
  * The opening frame of „Der Entwurf" — the section's lede, in the grey
@@ -53,7 +54,7 @@ const euId = EU_FACT_ANCHOR.slice(1)
 const bundId = BUNDESRECHT_FACT_ANCHOR.slice(1)
 /* The method texts the credit line's „Methode" opens, by the id the pure
    module returns (`entwurfFrameCredits.methods`). */
-const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRecht, 'bund-land': MethodBundLand }
+const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRecht, 'bund-land': MethodBundLand, 'antrag-zuordnung': MethodEntwurfZuordnung }
 </script>
 
 <template>
@@ -61,7 +62,7 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
     <FactList id="recht" :facts="view.facts" class="scroll-mt-6">
       <template v-if="carried" #value-begutachtet>
         <p class="mt-1 text-ink-secondary">
-          {{ carried.before }}<NuxtLink :to="carried.link.href" class="link-inline">{{ carried.link.label }}</NuxtLink>{{ carried.after }}
+          {{ carried.before }}<template v-for="(link, i) in carried.links" :key="link.href">{{ i === 0 ? '' : i === carried.links.length - 1 ? ' und ' : ', ' }}<NuxtLink :to="link.href" class="link-inline">{{ link.label }}</NuxtLink></template>{{ carried.after }}
         </p>
       </template>
       <!-- Built like a law in `AmendedLawLine`: the link, „Zitieren", and
@@ -126,7 +127,7 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
       <span v-for="item in credits.items" :key="item">{{ item }}</span>
       <span v-if="credits.asOf">Verlinkt in der Fassung vom {{ formatDateDe(credits.asOf) }}</span>
       <template v-if="credits.methods.length" #method>
-        <component :is="METHOD[m]" v-for="m in credits.methods" :key="m" />
+        <component :is="METHOD[m]" v-for="m in credits.methods" :key="m" v-bind="m === 'antrag-zuordnung' ? { carried } : {}" />
       </template>
     </SectionCredits>
   </div>

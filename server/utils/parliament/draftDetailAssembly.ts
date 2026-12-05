@@ -30,6 +30,7 @@ import type {
 } from '../../../shared/types'
 import { chainCoverageOf } from '../../../shared/utils/draftStations'
 import { mayBeNamed } from './namedInRv'
+import { draftsCarriedBy } from '../../../shared/utils/motionPath'
 import { gpEndedOn, gpHasEnded } from '../../../shared/utils/gp'
 import {
   findHandoff,
@@ -137,6 +138,12 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   // The documented chain wins: a draft with a Vorlage keeps it, even where
   // the same text ALSO went as an Antrag.
   const motionPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
+  // The other drafts the same motion carries (05.12.2026), for the method note.
+  const motionAlsoCarries = motionPath && input.routes
+    ? draftsCarriedBy(input.routes.paths, gp, motionPath.route ?? 'initiativantrag', motionPath.motion.inr)
+        .filter((d) => d.inr !== summary.inr)
+        .map((d) => ({ gp: d.gp, inr: d.inr }))
+    : []
   /* „In 298 d.B. genannt" only where every other state is ruled out by the
    * draft's own record (`mayBeNamed`) — the index checked the Antrag and the
    * successor too, but against its own lists, which may be older. */
@@ -187,6 +194,7 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
         },
     enactment,
     motionPath,
+    motionAlsoCarries,
     motionCheckedThrough: enactment ? null : (input.routes?.checkedThrough ?? null),
     motionUnreadable: !enactment && Boolean(input.routes?.unreadable.drafts.has(summary.inr)),
     namedInRv,

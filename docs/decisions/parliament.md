@@ -157,8 +157,22 @@ areas: `docs/decisions.md`.
   alone, never such a passage but once (below). Two Novellen to such a law
   stay a doubt (0,25 to „belegt"): the wording shows the same sentences,
   and the weakest state it supports is that a part may have been consulted.
-  Not solved: a motion carries two drafts (2586/A XXVII carries 198 and
-  200/ME), and only its best draft gets the route.
+- **One motion can carry several drafts** (05.12.2026, `carriedDrafts` in
+  `routeMatch.ts`, `alsoCarries` in the script): every draft that is
+  „belegt" in it on its own and whose text stands apart from the drafts it
+  already carries (they share less than `FLOOR_SHARE`). The Gewaltschutzgesetz
+  2019 (970/A XXVI) carries 155, 158 and 159/ME, 2586/A XXVII the
+  Tierschutz and the Tiertransport draft; until then only the best-scoring
+  draft got the route, and 158/ME, the „Drittes Gewaltschutzgesetz" itself,
+  read „Bisher keine Regierungsvorlage". Two versions of one text share far
+  more than the floor, so a draft sent out again takes no route beside its
+  predecessor. The motion's page names every draft, each linked
+  (`carriedDraftDe`), and its „Methode" says how much of each stands in it
+  (`MethodEntwurfZuordnung`); a draft's „Methode" names the other drafts
+  its motion carries, in place of „weitere Änderungen"
+  (`DraftDetail.motionAlsoCarries`). A committee's motion whose parent
+  carries several links the lowest-numbered as the parent's evidence
+  (`draftCarriedBy`).
 - **The calibration is re-measured every week**
   (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`),
   on the running period's fresh lists and records; only the texts are kept

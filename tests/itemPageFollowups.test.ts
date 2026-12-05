@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EnactmentInfo } from '../shared/types'
-import { draftCarriedBy } from '../shared/utils/motionPath'
+import { draftCarriedBy, draftsCarriedBy } from '../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { mergedWithRefOf } from '../shared/utils/miterledigung'
 import { filingPredatesSecondRound, statementsPredateSecondRound } from '../server/utils/parliament/detailJson'
@@ -125,10 +125,13 @@ describe('a treaty whose RIS lookup did not answer (14.11.2026)', () => {
 
 describe('the one Antrag→draft lookup (task 7)', () => {
   it('a committee motion\'s parent Antrag names the draft whose text it carries, as `draftCarriedBy` reads it', async () => {
-    // Every Antrag of the table, read as before: the draft keyed to it.
+    // Every Antrag of the table, read as before: the drafts keyed to it,
+    // and as the parent's evidence the lowest-numbered of them.
     for (const [gp, byDraft] of Object.entries(ANTRAG_PATHS)) {
       for (const [draftInr, path] of Object.entries(byDraft)) {
-        expect(draftCarriedBy(byDraft, gp, 'initiativantrag', path.motion.inr)?.inr).toBe(Number(draftInr))
+        const all = draftsCarriedBy(byDraft, gp, 'initiativantrag', path.motion.inr).map((d) => d.inr)
+        expect(all).toContain(Number(draftInr))
+        expect(draftCarriedBy(byDraft, gp, 'initiativantrag', path.motion.inr)?.inr).toBe(Math.min(...all))
       }
     }
     const related = await relatedWithPages({ reference: [{ text: 'Bezug zu', zitation: '72/A', url: '/gegenstand/XXVIII/A/72' }] }, async () => ({ content: { doktyp: 'A' } }), (gp, inr) => draftCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr))

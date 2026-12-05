@@ -7,7 +7,7 @@
  * Deliberately uncached, like `getDraftDetail`: composition over leaf caches.
  */
 import type { MotionRoute, NotFollowedData, ProcedureItemKind, ProcedureRoot, VorlageDetail } from '#shared/types'
-import { draftCarriedBy } from '#shared/utils/motionPath'
+import { draftCarriedBy, draftsCarriedBy } from '#shared/utils/motionPath'
 import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
 import { itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
@@ -164,13 +164,13 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
       : Promise.resolve(relatedItemsOf(content.reference)),
     routesP,
   ])
-  /* The draft whose text this motion carries (04.12.2026): the motion
-   * routes, read on the server, so the page says what the draft's page
-   * says. */
-  const carriedDraft = routes && motionRoute ? draftCarriedBy(routes.paths, root.gp, motionRoute, root.inr) : null
+  /* The drafts whose text this motion carries (04.12.2026; several since
+   * 05.12.2026): the motion routes, read on the server, so the page says
+   * what each draft's page says. */
+  const carriedDrafts = routes && motionRoute ? draftsCarriedBy(routes.paths, root.gp, motionRoute, root.inr) : []
   // A parent this page names as consulted outranks the list: the station
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
   const withoutBegutachtung = evidence && !relatedItems.some((r) => r.consultedDraft)
-  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems, carriedDraft })
+  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems, carriedDrafts })
 }

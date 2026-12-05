@@ -68,6 +68,12 @@ export interface MeAntragHit {
   /** Filed while the Begutachtungsfrist of that draft was still running. */
   fristOffen: boolean
   weitereKandidaten: number
+  /**
+   * Further drafts this motion carries, each „belegt" on its own and apart
+   * from the drafts before it (05.12.2026, `carriedDrafts` in
+   * `server/utils/parliament/routeMatch.ts`). Absent where it carries one.
+   */
+  alsoCarries?: Pick<MeAntragHit, 'meInr' | 'meTitle' | 'meStart' | 'meFrist' | 'meBecameRv' | 'score' | 'jaccard' | 'passage' | 'fristOffen'>[]
 }
 
 export interface MeAntragReport {

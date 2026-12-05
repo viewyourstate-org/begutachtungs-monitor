@@ -234,7 +234,7 @@ const sources = computed(() =>
             <p>{{ TERMS.genannt.definition }}</p>
           </template>
           <template v-else-if="credit?.method === 'antrag' && draft.motionPath" #method>
-            <MethodAntragZuordnung :path="draft.motionPath" />
+            <MethodAntragZuordnung :path="draft.motionPath" :also="draft.motionAlsoCarries" />
           </template>
         </SectionCredits>
         <!-- What explains the frame's verdict: what is open, how far the

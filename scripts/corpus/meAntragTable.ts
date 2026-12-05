@@ -91,7 +91,9 @@ for (const gp of gps) {
   const rows: string[] = []
   const weak = [...new Set(report.hits.filter((h) => !h.strong).map((h) => Number(h.inr)))].sort((a, b) => a - b)
   partial.push(`  ${gp}: [${weak.join(', ')}],`)
-  for (const h of report.hits) {
+  // A motion that carries several drafts is the route of each (`alsoCarries`, 05.12.2026).
+  const carried = report.hits.flatMap((h) => [h, ...(h.alsoCarries ?? []).map((x) => ({ ...h, ...x, strong: true }))])
+  for (const h of carried) {
     if (!h.strong || h.meBecameRv) continue
     const wa = await words(join(cacheDir, gp, 'text', `A-${h.inr}.txt`))
     const wm = await words(join(cacheDir, gp, 'text', `ME-${h.meInr}.txt`))

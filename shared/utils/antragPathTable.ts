@@ -23,6 +23,8 @@ export const ANTRAG_PATHS: Readonly<Record<string, Readonly<Record<number, Motio
     132: { motion: { citation: '983/A', inr: 983, title: 'Abgabenänderungsgesetz 2020 – AbgÄG 2020', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 91/2019' }, draftShare: 0.96, motionShare: 0.39, duringFrist: false },
     135: { motion: { citation: '985/A', inr: 985, title: 'Finanz-Organisationsreformgesetz – FORG', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 104/2019' }, draftShare: 0.89, motionShare: 0.62, duringFrist: false },
     159: { motion: { citation: '970/A', inr: 970, title: 'Gewaltschutzgesetz 2019', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 105/2019' }, draftShare: 1, motionShare: 0.01, duringFrist: false },
+    158: { motion: { citation: '970/A', inr: 970, title: 'Gewaltschutzgesetz 2019', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 105/2019' }, draftShare: 0.95, motionShare: 0.49, duringFrist: false },
+    155: { motion: { citation: '970/A', inr: 970, title: 'Gewaltschutzgesetz 2019', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 105/2019' }, draftShare: 0.94, motionShare: 0.22, duringFrist: false },
     147: { motion: { citation: '984/A', inr: 984, title: 'Steuerreformgesetz 2020 – StRefG 2020', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 103/2019' }, draftShare: 0.58, motionShare: 0.78, duringFrist: false },
   },
   XXVII: {
@@ -32,6 +34,7 @@ export const ANTRAG_PATHS: Readonly<Record<string, Readonly<Record<number, Motio
     164: { motion: { citation: '2173/A', inr: 2173, title: 'COVID-19-Impfpflichtgesetz – COVID-19-IG', einlangen: '2021-12-16', bgblNumber: 'Bundesgesetzblatt I Nr. 4/2022' }, draftShare: 1, motionShare: 1, duringFrist: true },
     173: { motion: { citation: '2224/A', inr: 2224, title: 'Güterbeförderungsgesetz, Gelegenheitsverkehrs-Gesetz u.a., Änderung', einlangen: '2022-01-20', bgblNumber: 'Bundesgesetzblatt I Nr. 18/2022' }, draftShare: 0.89, motionShare: 0.87, duringFrist: false },
     200: { motion: { citation: '2586/A', inr: 2586, title: 'Tierschutzgesetz, Tiertransportgesetz, Änderung', einlangen: '2022-05-19', bgblNumber: 'Bundesgesetzblatt I Nr. 130/2022' }, draftShare: 1, motionShare: 0.33, duringFrist: true },
+    198: { motion: { citation: '2586/A', inr: 2586, title: 'Tierschutzgesetz, Tiertransportgesetz, Änderung', einlangen: '2022-05-19', bgblNumber: 'Bundesgesetzblatt I Nr. 130/2022' }, draftShare: 1, motionShare: 0.68, duringFrist: true },
     204: { motion: { citation: '2655/A', inr: 2655, title: 'Bundespflegegeldgesetz, Änderung', einlangen: '2022-06-15', bgblNumber: 'Bundesgesetzblatt I Nr. 129/2022' }, draftShare: 1, motionShare: 1, duringFrist: true },
     205: { motion: { citation: '2656/A', inr: 2656, title: 'Entgelterhöhungs-Zweckzuschussgesetz – EEZG', einlangen: '2022-06-15', bgblNumber: 'Bundesgesetzblatt I Nr. 104/2022' }, draftShare: 1, motionShare: 0.98, duringFrist: true },
     206: { motion: { citation: '2654/A', inr: 2654, title: 'Pflegeausbildungs-Zweckzuschussgesetz', einlangen: '2022-06-15', bgblNumber: 'Bundesgesetzblatt I Nr. 105/2022' }, draftShare: 1, motionShare: 0.98, duringFrist: true },

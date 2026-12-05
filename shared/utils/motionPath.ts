@@ -123,11 +123,30 @@ export function carriesDraft(path: MotionPath | null | undefined): path is Motio
 
 /**
  * The other direction (decision 9 of 14.11.2026; the committee's motion
- * since 04.12.2026): the draft whose text a motion carries in full or in
- * part, for the motion's own page — or null. `paths` are one period's, by
- * draft number (the measured table, or the live routes on top of it); the
- * motion is of the same period (`meAntragJoin.ts` joins within one). Which
- * of the two claims the page may make is `carriesDraft(path)`.
+ * since 04.12.2026): the drafts whose text a motion carries in full or in
+ * part, for the motion's own page, by draft number — empty where none.
+ * Several since 05.12.2026: a motion can join two ministries' drafts
+ * (2586/A XXVII carries 198 and 200/ME, 970/A XXVI three). `paths` are
+ * one period's, by draft number (the measured table, or the live routes on
+ * top of it); the motion is of the same period (`meAntragJoin.ts` joins
+ * within one). Which claim the page may make is `carriesDraft(path)`.
+ */
+export function draftsCarriedBy(
+  paths: Readonly<Record<number, MotionPath>>,
+  gp: string,
+  route: MotionRoute,
+  motionInr: number,
+): { gp: string; inr: number; path: MotionPath }[] {
+  return Object.entries(paths)
+    .filter(([, path]) => path.motion.inr === motionInr && (path.route ?? 'initiativantrag') === route)
+    .map(([draftInr, path]) => ({ gp, inr: Number(draftInr), path }))
+    .sort((a, b) => a.inr - b.inr)
+}
+
+/**
+ * One draft a motion carries, the lowest-numbered — where any one is
+ * evidence enough: a committee's motion whose parent went through a
+ * Begutachtung links one of the parent's drafts (`relatedWithPages`).
  */
 export function draftCarriedBy(
   paths: Readonly<Record<number, MotionPath>>,
@@ -135,10 +154,7 @@ export function draftCarriedBy(
   route: MotionRoute,
   motionInr: number,
 ): { gp: string; inr: number; path: MotionPath } | null {
-  for (const [draftInr, path] of Object.entries(paths)) {
-    if (path.motion.inr === motionInr && (path.route ?? 'initiativantrag') === route) return { gp, inr: Number(draftInr), path }
-  }
-  return null
+  return draftsCarriedBy(paths, gp, route, motionInr)[0] ?? null
 }
 
 /** The Antrag's page at Parliament. */

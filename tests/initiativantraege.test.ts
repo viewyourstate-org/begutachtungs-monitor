@@ -7,13 +7,13 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AntragRow, EnactmentInfo, VorlageDetail } from '../shared/types'
-import { draftCarriedBy } from '../shared/utils/motionPath'
+import { draftsCarriedBy } from '../shared/utils/motionPath'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { antragRow, compareRowsByFrist, vorlageRow } from '../shared/utils/draftOrder'
 import { antragRowOf, classifyAntrag, compareAntragRows, needsReading, readAntragDetail, readAntragOutcome } from '../server/utils/parliament/antraege'
 import { mapAntragRow } from '../server/utils/parliament/list101'
 import { assembleVorlageDetail, type VorlageContent } from '../server/utils/parliament/vorlageDetailAssembly'
-import { carriedDraftDe } from '../app/utils/itemKind'
+import { alsoCarriedDe, carriedDraftDe, carriedSharesDe } from '../app/utils/itemKind'
 import { houseOutcomeOf, vorlageStations, vorlageStatusDe } from '../app/utils/spine'
 import { mergedDe, mergedWithCitation, mergedWithOf } from '../shared/utils/miterledigung'
 import { entwurfFrameCredits, entwurfFrameView } from '../app/utils/entwurfFrame'
@@ -37,8 +37,10 @@ import {
   withoutDraftRowsOf,
 } from '../app/utils/draftFilters'
 
-/** The draft the measured table names for an Antrag (`draftCarriedBy` over a period's table). */
-const draftOfTable = (gp: string, inr: number) => draftCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr)
+/** The drafts the measured table names for an Antrag (`draftsCarriedBy` over a period's table). */
+const draftsOfTable = (gp: string, inr: number) => draftsCarriedBy(ANTRAG_PATHS[gp] ?? {}, gp, 'initiativantrag', inr)
+/** A frame row as it reads: the links joined as the component joins them. */
+const text = (l: { before: string; links: { label: string }[]; after: string }) => `${l.before}${l.links.map((k, i) => `${i === 0 ? '' : i === l.links.length - 1 ? ' und ' : ', '}${k.label}`).join('')}${l.after}`
 
 describe('readAntragOutcome — Parliament’s prose, read for the end it names', () => {
   it('tells a rejection from a withdrawal and a Miterledigung (GP XXVII, read 14.11.2026)', () => {
@@ -237,36 +239,65 @@ function antragDetail(gp: string, inr: number): VorlageDetail {
     inr,
     withoutBegutachtung: false,
     committeeConsultation: null,
-    // What the server reads off the motion routes (`draftCarriedBy`); for a
+    // What the server reads off the motion routes (`draftsCarriedBy`); for a
     // measured period, the table.
-    carriedDraft: draftOfTable(gp, inr),
+    carriedDrafts: draftsOfTable(gp, inr),
   }
 }
 
 describe('an Antrag that carries a consulted draft’s text (decision 9)', () => {
-  it('finds the draft from the Antrag', () => {
-    expect(draftOfTable('XXVIII', 72)).toMatchObject({ gp: 'XXVIII', inr: 6 })
-    expect(draftOfTable('XXVII', 2173)).toMatchObject({ gp: 'XXVII', inr: 164 })
-    expect(draftOfTable('XXVIII', 497)).toBeNull()
+  it('finds the drafts from the Antrag', () => {
+    expect(draftsOfTable('XXVIII', 72)).toMatchObject([{ gp: 'XXVIII', inr: 6 }])
+    expect(draftsOfTable('XXVII', 2173)).toMatchObject([{ gp: 'XXVII', inr: 164 }])
+    expect(draftsOfTable('XXVIII', 497)).toEqual([])
+    // 2586/A joined the Tierschutz and the Tiertransport draft (05.12.2026).
+    expect(draftsOfTable('XXVII', 2586).map((d) => d.inr)).toEqual([198, 200])
   })
   it('words the row by the match', () => {
     const full = carriedDraftDe(antragDetail('XXVII', 2173))!
     expect(full.carries).toBe(true)
-    expect(`${full.line.before}${full.line.link.label}${full.line.after}`).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 164/ME, der begutachtet wurde.')
-    expect(full.line.link.href).toBe('/entwuerfe/XXVII/164')
+    expect(text(full.line)).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 164/ME, der begutachtet wurde.')
+    expect(full.line.links.map((l) => l.href)).toEqual(['/entwuerfe/XXVII/164'])
     const part = carriedDraftDe(antragDetail('XXVIII', 72))!
     expect(part.carries).toBe(false)
-    expect(`${part.line.before}${part.line.link.label}${part.line.after}`).toBe('Ein Teil dieses Antrags steht wörtlich im Ministerialentwurf 6/ME.')
+    expect(text(part.line)).toBe('Ein Teil dieses Antrags steht wörtlich im Ministerialentwurf 6/ME.')
     expect(carriedDraftDe(antragDetail('XXVIII', 497))).toBeNull()
+  })
+  it('names every draft a motion joined, each linked', () => {
+    const both = carriedDraftDe(antragDetail('XXVII', 2586))!
+    expect(both.carries).toBe(true)
+    expect(text(both.line)).toBe('Dieser Antrag enthält die Texte der Ministerialentwürfe 198/ME und 200/ME, die begutachtet wurden.')
+    expect(both.line.links.map((l) => l.href)).toEqual(['/entwuerfe/XXVII/198', '/entwuerfe/XXVII/200'])
+    expect(vorlageStations(antragDetail('XXVII', 2586))[0]).toMatchObject({ state: 'done', facts: ['Ministerialentwürfe 198/ME und 200/ME'] })
+    expect(entwurfFrameView({ carried: both.line }).facts[0]).toEqual({ key: 'begutachtet', title: 'Ministerialentwürfe' })
+    expect(entwurfFrameCredits({}, entwurfFrameView({ carried: both.line })).items).toContain('Ministerialentwürfe über den Wortlaut zugeordnet, das Parlament verweist nicht darauf')
+    // The method behind the credit says how much of each draft stands in the motion.
+    expect(entwurfFrameCredits({}, entwurfFrameView({ carried: both.line })).methods).toContain('antrag-zuordnung')
+    expect(carriedSharesDe(carriedDraftDe(antragDetail('XXVI', 970))!.line.links)).toMatch(/^Von 155\/ME stehen \d+\s%, von 158\/ME \d+\s% und von 159\/ME \d+\s% des Entwurfstexts wörtlich im Antrag\.$/)
+    expect(carriedSharesDe(carriedDraftDe(antragDetail('XXVII', 2173))!.line.links)).toMatch(/^\d+\s% des Entwurfstexts stehen wörtlich im Antrag\.$/)
+  })
+  it('names, on a draft’s page, the other drafts its motion carries, in place of „weitere Änderungen"', () => {
+    const two = alsoCarriedDe('Gewaltschutzgesetz 2019', [{ gp: 'XXVI', inr: 155 }, { gp: 'XXVI', inr: 159 }])!
+    expect(text(two)).toBe('Der Antrag („Gewaltschutzgesetz 2019“) enthält auch die Ministerialentwürfe 155/ME und 159/ME, die ebenfalls begutachtet wurden.')
+    expect(two.links.map((l) => l.href)).toEqual(['/entwuerfe/XXVI/155', '/entwuerfe/XXVI/159'])
+    expect(text(alsoCarriedDe('Tierschutzgesetz, Tiertransportgesetz, Änderung', [{ gp: 'XXVII', inr: 198 }])!))
+      .toBe('Der Antrag („Tierschutzgesetz, Tiertransportgesetz, Änderung“) enthält auch den Ministerialentwurf 198/ME, der ebenfalls begutachtet wurde.')
+    expect(alsoCarriedDe('x', [])).toBeNull()
+    expect(text(carriedDraftDe(antragDetail('XXVI', 970))!.line)).toBe('Dieser Antrag enthält die Texte der Ministerialentwürfe 155/ME, 158/ME und 159/ME, die begutachtet wurden.')
+    // Where one of them stands in it only in part, so does the sentence.
+    const d = antragDetail('XXVII', 2586)
+    const partly = { ...d, carriedDrafts: d.carriedDrafts!.map((x, i) => (i ? { ...x, path: { ...x.path, draftShare: 0.4 } } : x)) }
+    expect(carriedDraftDe(partly)!.carries).toBe(false)
+    expect(text(carriedDraftDe(partly)!.line)).toBe('Teile dieses Antrags stehen wörtlich in den Ministerialentwürfen 198/ME und 200/ME.')
   })
   /* 04.12.2026: the committee's own motion that carried 129/ME XXVIII
    * (684 d.B., matched live): its page names the draft as an Antrag's does. */
   it('words a committee motion’s row as an Antrag’s', () => {
     const path = { motion: { citation: '684 d.B.', inr: 684, title: 'Zeitungszustellungs-Förderungsgesetz', einlangen: '2026-11-05', bgblNumber: 'Bundesgesetzblatt I Nr. 108/2026' }, draftShare: 0.63, motionShare: 0.52, duringFrist: false, route: 'ausschussantrag' as const }
-    const committee = { ...antragDetail('XXVIII', 684), itemKind: 'ausschussantrag' as const, carriedDraft: { gp: 'XXVIII', inr: 129, path } }
+    const committee = { ...antragDetail('XXVIII', 684), itemKind: 'ausschussantrag' as const, carriedDrafts: [{ gp: 'XXVIII', inr: 129, path }] }
     const line = carriedDraftDe(committee)!.line
-    expect(`${line.before}${line.link.label}${line.after}`).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 129/ME, der begutachtet wurde.')
-    expect(carriedDraftDe({ ...committee, carriedDraft: null })).toBeNull()
+    expect(text(line)).toBe('Der Text dieses Antrags ist der des Ministerialentwurfs 129/ME, der begutachtet wurde.')
+    expect(carriedDraftDe({ ...committee, carriedDrafts: [] })).toBeNull()
     expect(carriedDraftDe({ ...committee, itemKind: 'regierungsvorlage' })).toBeNull()
     // The motion's own text outranks its parent: 684 d.B. relates to
     // 1162/A, which carries 123/ME, and carries 129/ME itself.

@@ -13,7 +13,8 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { BundesratMotionVariant, FilingClosedReason, ProcedureItemKind, RelatedItem, TreatyKind, VorlageDetail } from '#shared/types'
 import { beilageCitationDe, buaCitationDe, rvCitationDe } from '#shared/utils/citations'
-import { carriesDraft } from '#shared/utils/motionPath'
+import { carriesDraft, sharePercentDe } from '#shared/utils/motionPath'
+import type { CarriedDraftLine } from './entwurfFrame'
 
 export interface ItemKindCopy {
   /** The kind as a noun: the identity line, the title, and on the rail the
@@ -237,25 +238,72 @@ export const RELATED_CONSULTED_FACTS_DE: readonly string[] = ['nicht feststellba
 
 /**
  * An Initiativantrag or a committee's motion that carries a consulted
- * draft's text (`VorlageDetail.carriedDraft`, the motion routes read on the
- * server; decision 9 of 14.11.2026, the committee's motion since
- * 04.12.2026): the sentence that names the draft and links
- * it, worded by the match — and whether the Begutachtung station may show
- * the draft's Begutachtung as reached (`carries`, `carriesDraft`). Where
- * only a part stands in the draft, the station stays „nicht feststellbar":
- * the rest of the Antrag may be text nobody consulted. No redirect — a
- * partial match would send the reader to a different bill. Null where the
- * table names no draft, which claims nothing either way.
+ * draft's text (`VorlageDetail.carriedDrafts`, the motion routes read on
+ * the server; decision 9 of 14.11.2026, the committee's motion since
+ * 04.12.2026, several drafts since 05.12.2026): the sentence that names
+ * the drafts and links each, worded by the match — and whether the
+ * Begutachtung station may show their Begutachtung as reached (`carries`,
+ * `carriesDraft` for every one). Where only a part stands in a draft, the
+ * station stays „nicht feststellbar": the rest of the Antrag may be text
+ * nobody consulted. No redirect — a partial match would send the reader to
+ * a different bill. Null where the table names no draft, which claims
+ * nothing either way.
  */
-export function carriedDraftDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDraft'>): { carries: boolean; citation: string; line: { before: string; link: { href: string; label: string }; after: string } } | null {
+export function carriedDraftDe(d: Pick<VorlageDetail, 'itemKind' | 'carriedDrafts'>): { carries: boolean; citations: string[]; line: CarriedDraftLine } | null {
   if (d.itemKind !== 'initiativantrag' && d.itemKind !== 'ausschussantrag') return null
-  const draft = d.carriedDraft
-  if (!draft) return null
-  const citation = `${draft.inr}/ME`
-  const href = `/entwuerfe/${draft.gp}/${draft.inr}`
-  return carriesDraft(draft.path)
-    ? { carries: true, citation, line: { before: 'Der Text dieses Antrags ist der des ', link: { href, label: `Ministerialentwurfs ${citation}` }, after: ', der begutachtet wurde.' } }
-    : { carries: false, citation, line: { before: 'Ein Teil dieses Antrags steht wörtlich im ', link: { href, label: `Ministerialentwurf ${citation}` }, after: '.' } }
+  const drafts = d.carriedDrafts ?? []
+  if (!drafts.length) return null
+  const citations = drafts.map((draft) => `${draft.inr}/ME`)
+  const links = (label: (citation: string) => string) => drafts.map((draft, i) => ({
+    href: `/entwuerfe/${draft.gp}/${draft.inr}`,
+    label: label(citations[i]!),
+    citation: citations[i]!,
+    draftShare: draft.path.draftShare,
+  }))
+  const carries = drafts.every((draft) => carriesDraft(draft.path))
+  if (drafts.length === 1) {
+    return carries
+      ? { carries, citations, line: { before: 'Der Text dieses Antrags ist der des ', links: links((c) => `Ministerialentwurfs ${c}`), after: ', der begutachtet wurde.' } }
+      : { carries, citations, line: { before: 'Ein Teil dieses Antrags steht wörtlich im ', links: links((c) => `Ministerialentwurf ${c}`), after: '.' } }
+  }
+  return carries
+    ? { carries, citations, line: { before: 'Dieser Antrag enthält die Texte der Ministerialentwürfe ', links: links((c) => c), after: ', die begutachtet wurden.' } }
+    : { carries, citations, line: { before: 'Teile dieses Antrags stehen wörtlich in den Ministerialentwürfen ', links: links((c) => c), after: '.' } }
+}
+
+/* How a motion and a draft were matched, said alike on both pages
+ * (`MethodAntragZuordnung` on the draft's, `MethodEntwurfZuordnung` on the
+ * motion's; docs/decisions/ui.md, „A method text is the credit line in full
+ * sentences"). */
+export const MOTION_MATCH_TERM_DE = 'Die Zuordnung ist von uns, über den Wortlaut'
+export const MOTION_MATCH_NO_LINK_DE = 'Einen Verweis zwischen Entwurf und Antrag führt das Parlament nicht.'
+
+/**
+ * The motion's method note: how much of each draft stands in it.
+ * „95 % des Entwurfstexts stehen wörtlich im Antrag."; with several drafts
+ * „Von 155/ME stehen 94 %, von 158/ME 95 % und von 159/ME 100 % des
+ * Entwurfstexts wörtlich im Antrag."
+ */
+export function carriedSharesDe(links: readonly { citation: string; draftShare: number }[]): string {
+  if (links.length === 1) return `${sharePercentDe(links[0]!.draftShare)} des Entwurfstexts stehen wörtlich im Antrag.`
+  const parts = links.map((l, i) => `${i === 0 ? 'Von' : 'von'} ${l.citation} ${i === 0 ? 'stehen ' : ''}${sharePercentDe(l.draftShare)}`)
+  return `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)} des Entwurfstexts wörtlich im Antrag.`
+}
+
+/**
+ * The draft's method note, where its motion carries other consulted drafts
+ * too (05.12.2026, `DraftDetail.motionAlsoCarries`): „Der Antrag
+ * („Gewaltschutzgesetz 2019") enthält auch die Ministerialentwürfe 155/ME
+ * und 159/ME, die ebenfalls begutachtet wurden." — each linked. It stands in place of „enthält darüber hinaus
+ * weitere Änderungen": whether the motion holds more than its drafts the
+ * match does not say.
+ */
+export function alsoCarriedDe(motionTitle: string, others: readonly { gp: string; inr: number }[]): { before: string; links: { href: string; label: string }[]; after: string } | null {
+  if (!others.length) return null
+  const links = others.map((d) => ({ href: `/entwuerfe/${d.gp}/${d.inr}`, label: `${d.inr}/ME` }))
+  return others.length === 1
+    ? { before: `Der Antrag („${motionTitle}“) enthält auch den Ministerialentwurf `, links, after: ', der ebenfalls begutachtet wurde.' }
+    : { before: `Der Antrag („${motionTitle}“) enthält auch die Ministerialentwürfe `, links, after: ', die ebenfalls begutachtet wurden.' }
 }
 
 /** The facts of the Begutachtung station beside a partial `carriedDraftDe`. */

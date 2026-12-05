@@ -134,12 +134,13 @@ export interface VorlageDetail {
   /** The items the record names under „Bezug zu", in upstream order. */
   relatedItems: RelatedItem[]
   /**
-   * An Initiativantrag's or a committee motion's page: the consulted draft
-   * whose text the motion carries, in whole or in part (the motion routes,
-   * `routePathsService.ts`, 04.12.2026); null for every other item and
-   * where none is matched. Absent in an older payload: read as null.
+   * An Initiativantrag's or a committee motion's page: the consulted drafts
+   * whose text the motion carries, in whole or in part, by draft number
+   * (the motion routes, `routePathsService.ts`, 04.12.2026; several since
+   * 05.12.2026, `draftsCarriedBy`); empty for every other item and where
+   * none is matched. Absent in an older payload: read as empty.
    */
-  carriedDraft?: { gp: string; inr: number; path: MotionPath } | null
+  carriedDrafts?: { gp: string; inr: number; path: MotionPath }[]
   /** The Klubs of an Antrag's movers, in upstream order, by upstream's own
    *  club names; null on a Vorlage, or where a code could not be named — the
    *  byline then says „von Abgeordneten" without clubs rather than half of

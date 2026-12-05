@@ -436,6 +436,25 @@ for (const a of antraege) {
   if (!candidates.length) continue
   const best = candidates[0]!
   const passage = longestSharedRun(await textOf('A', a.inr), await textOf('ME', best.me.inr))
+  /* Further drafts the motion carries, as on the server (`carriedDrafts` in
+   * `routeMatch.ts`): each „belegt" on its own and apart from the drafts
+   * already taken. 2586/A XXVII carries 198 and 200/ME. */
+  const alsoCarries: NonNullable<MeAntragHit['alsoCarries']> = []
+  if (best.score >= STRONG && passage >= SHARED_PASSAGE) {
+    const taken = [best.me]
+    for (const c of candidates.slice(1)) {
+      if (c.score < STRONG) break
+      if (!taken.every((t) => containment(meSketch.get(c.me.inr), meSketch.get(t.inr)) < FLOOR)) continue
+      const p = longestSharedRun(await textOf('A', a.inr), await textOf('ME', c.me.inr))
+      if (p < SHARED_PASSAGE) continue
+      taken.push(c.me)
+      alsoCarries.push({
+        meInr: c.me.inr, meTitle: c.me.title, meStart: c.me.start, meFrist: c.me.frist, meBecameRv: c.me.becameRv,
+        score: Number(c.score.toFixed(3)), jaccard: Number(c.jac.toFixed(3)), passage: p,
+        fristOffen: Boolean(c.me.frist && when <= c.me.frist),
+      })
+    }
+  }
   hits.push({
     citation: a.citation, inr: a.inr, title: a.title, bgbl: a.bgbl,
     einlangen: when, kind: a.kind ?? null,
@@ -448,6 +467,7 @@ for (const a of antraege) {
     titleIdentical: a.title.trim() === best.me.title.trim(),
     fristOffen: Boolean(best.me.frist && when <= best.me.frist),
     weitereKandidaten: candidates.length - 1,
+    ...(alsoCarries.length ? { alsoCarries } : {}),
   })
 }
 hits.sort((a, b) => a.einlangen.localeCompare(b.einlangen))
@@ -468,6 +488,10 @@ for (const h of hits) {
     ` (Jaccard ${(h.jaccard * 100).toFixed(1)} %)` +
     `${h.titleIdentical ? '' : '  [Titel weicht ab]'}${h.meBecameRv ? '  [Entwurf wurde auch Regierungsvorlage]' : ''}` +
     `${h.fristOffen ? '  ⚠ Antrag eingebracht, WÄHREND die Frist lief' : ''}`)
+  for (const x of h.alsoCarries ?? []) {
+    console.log(`      ← und ${x.meInr}/ME ab ${x.meStart}  Containment ${(x.score * 100).toFixed(1)} %, ${x.passage} Wörter am Stück` +
+      `${x.meBecameRv ? '  [Entwurf wurde auch Regierungsvorlage]' : ''}`)
+  }
 }
 
 const outFile = join(cacheDir, `${gp}-me-antrag.json`)

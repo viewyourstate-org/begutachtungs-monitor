@@ -137,6 +137,35 @@ describe('the motion routes (routeMatch)', () => {
     expect(paths[1]!.motion.inr).toBe(11)
     expect(paths[2]).toBeUndefined()
   })
+  it('gives a motion that joins two drafts to both, as 2586/A XXVII carries 198 and 200/ME', () => {
+    const tierschutz = draft(198, words(0, 400))
+    const tiertransport = draft(200, words(5000, 300))
+    const { paths, partial } = matchRoutes([tierschutz, tiertransport], [motion(2586, `${words(0, 400)} ${words(5000, 300)}`)])
+    expect(paths[198]!.motion.inr).toBe(2586)
+    expect(paths[200]!.motion.inr).toBe(2586)
+    expect(partial).toEqual({ initiativantrag: [], ausschussantrag: [] })
+  })
+  it('gives two versions of one text no second route: the draft sent out again shares too much with the first', () => {
+    const { paths } = matchRoutes([draft(1, words(0, 400)), draft(2, `${words(0, 380)} ${words(7000, 20)}`)], [motion(10, words(0, 400))])
+    expect(Object.keys(paths)).toEqual(['1'])
+  })
+  it('gives the second draft its route where the first became a Vorlage', () => {
+    const { paths } = matchRoutes(
+      [draft(1, words(0, 400), { hasVorlage: true }), draft(2, words(5000, 300))],
+      [motion(10, `${words(0, 400)} ${words(5000, 300)}`)],
+    )
+    expect(Object.keys(paths)).toEqual(['2'])
+  })
+  it('keeps a motion that lost one draft but holds another out of the doubts', () => {
+    const { paths, partial } = matchRoutes(
+      [draft(1, words(0, 400)), draft(2, words(5000, 300))],
+      // 10 carries three quarters of draft 1, 11 all of it.
+      [motion(10, `${words(0, 300)} ${words(5000, 300)}`), motion(11, words(0, 400))],
+    )
+    expect(paths[1]!.motion.inr).toBe(11)
+    expect(paths[2]!.motion.inr).toBe(10)
+    expect(partial.initiativantrag).toEqual([])
+  })
   it('gives a motion whose best draft became a Vorlage to no draft, not to the next-best one', () => {
     const drafts = [draft(1, words(0, 400), { hasVorlage: true }), draft(2, `${words(0, 260)} ${words(8000, 140)}`)]
     const { paths, partial } = matchRoutes(drafts, [motion(10, words(0, 400))])

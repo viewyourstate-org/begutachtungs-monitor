@@ -751,6 +751,11 @@ export interface DraftDetail extends Omit<DraftSummary, 'statementCount'> {
       promulgated motion (`routePathsService.ts`); null otherwise, and
       always null beside an `enactment`. */
   motionPath: MotionPath | null
+  /** The other consulted drafts the same motion carries, by number (05.12.2026,
+      `draftsCarriedBy`): 970/A XXVI carries 155, 158 and 159/ME, so 158/ME's
+      page names 155 and 159/ME. Empty where it carries this draft alone.
+      Absent in an older payload: read as empty. */
+  motionAlsoCarries?: { gp: string; inr: number }[]
   /** How far the search for a motion route reached (04.12.2026): null
       where every law of the period was matched; otherwise the day the
       measured table reaches, laws after it unmatched (`motionCheckDe`).

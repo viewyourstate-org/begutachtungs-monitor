@@ -92,7 +92,7 @@ export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; vor
   const facts: Fact[] = []
   // An Initiativantrag's consulted draft first (decision 9 of 14.11.2026):
   // where the text came from, before what it changes.
-  if (input.carried) facts.push({ key: 'begutachtet', title: 'Ministerialentwurf' })
+  if (input.carried) facts.push({ key: 'begutachtet', title: input.carried.links.length > 1 ? 'Ministerialentwürfe' : 'Ministerialentwurf' })
   const a = input.laws
   const newLaw = a?.createsNewLaw ? newLawText(input.documents, input.citeAs) : null
   if (a?.createsNewLaw) {
@@ -116,12 +116,14 @@ export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; vor
 }
 
 /**
- * The sentence that names the draft an Initiativantrag carries
- * (`carriedDraftDe`), the link inside it.
+ * The sentence that names the drafts an Initiativantrag carries
+ * (`carriedDraftDe`), a link for each, read as a German enumeration
+ * („A, B und C").
  */
 export interface CarriedDraftLine {
   before: string
-  link: { href: string; label: string }
+  /** One per draft; `citation` and `draftShare` feed the method note (`MethodEntwurfZuordnung`). */
+  links: { href: string; label: string; citation: string; draftShare: number }[]
   after: string
 }
 
@@ -149,7 +151,7 @@ export interface EntwurfFrameCredits {
 }
 
 /** A method text of the frame (`MethodEuRecht`, `MethodBundLand`). */
-export type EntwurfFrameMethod = 'eu-recht' | 'bund-land'
+export type EntwurfFrameMethod = 'eu-recht' | 'bund-land' | 'antrag-zuordnung'
 
 /** The one credit line under the frame: every source the rows read, once. */
 export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; vorblatt?: VorblattFact | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; publisher?: string | null }, view: EntwurfFrameView): EntwurfFrameCredits {
@@ -175,9 +177,10 @@ export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; 
     ...(eu?.deadlines.length ? ['Fristen (EUR-Lex)'] : []),
     // The documents list is Parliament's (`DraftDetail.documents`).
     ...(view.newLaw ? [`${view.newLaw.title} (Parlament)`] : []),
-    // The draft an Antrag carries is matched by wording (`motionPath.ts`):
-    // Parliament links neither way, and the credit says so.
-    ...(shows('begutachtet') ? ['Ministerialentwurf über den Wortlaut zugeordnet, das Parlament verweist nicht darauf'] : []),
+    // The drafts an Antrag carries are matched by wording (`motionPath.ts`):
+    // Parliament links neither way, and the credit says so — in the row's
+    // own number, „Ministerialentwurf" or „Ministerialentwürfe".
+    ...(shows('begutachtet') ? [`${view.facts.find((f) => f.key === 'begutachtet')!.title} über den Wortlaut zugeordnet, das Parlament verweist nicht darauf`] : []),
   ]
   const landDocs: TraceLink[] = []
   if (input.publisher) {
@@ -191,6 +194,11 @@ export function entwurfFrameCredits(input: { laws?: AmendedLawsResponse | null; 
     landDocs,
     landPublisher: landDocs.length ? input.publisher ?? null : null,
     asOf: shows('recht') ? input.laws?.asOf ?? null : null,
-    methods: [...(eu ? ['eu-recht' as const] : []), ...(bundShown ? ['bund-land' as const] : [])],
+    methods: [
+      ...(eu ? ['eu-recht' as const] : []),
+      ...(bundShown ? ['bund-land' as const] : []),
+      // How an Antrag's drafts were matched, each with its share (05.12.2026).
+      ...(shows('begutachtet') ? ['antrag-zuordnung' as const] : []),
+    ],
   }
 }
