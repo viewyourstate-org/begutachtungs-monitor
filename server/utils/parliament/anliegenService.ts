@@ -48,7 +48,7 @@ import {
   VOLKSBEGEHREN_FIRST_GP,
   anliegenIsFollowed,
   assembleAnliegenDetail,
-  anliegenTitleOf,
+  anliegenListEntryOf,
   assertAnliegenContent,
   bundesratRowOf,
   lastStepDate,
@@ -57,6 +57,7 @@ import {
   rowIsAnliegen,
   rowIsBundesratParticipation,
   type AnliegenContent,
+  type AnliegenListEntry,
 } from './anliegen'
 import { mapVorlageRow } from './list101'
 import { mapParticipationRow, type ParticipationRow } from './list143'
@@ -92,17 +93,6 @@ const LIST_BUDGET_MS = 20_000
  */
 const DETAIL_BUDGET_MS = 10_000
 
-/** One Anliegen as list 101 names it. */
-export interface AnliegenListEntry {
-  root: AnliegenRoot
-  title: string
-  /** Einlangen, ISO; null where the row has no sortable date. */
-  arrivedAt: string | null
-  parliamentUrl: string
-  /** „56/PET-BR/2024" — only a Petition an den Bundesrat's, whose citation carries a year the root does not. */
-  citation?: string
-}
-
 /** The filter body of one kind's read — the same for lists 101 and 143. */
 function filterOf(gp: string, kind: AnliegenKind): Record<string, string[]> {
   const f = ANLIEGEN_FILTERS[kind]
@@ -137,9 +127,7 @@ export const getAnliegenOfKind = defineCachedFunction(
     assertListHeader(101, res)
     return rows.map((row): AnliegenListEntry => {
       const v = mapVorlageRow(row)
-      const root: AnliegenRoot = { gp, kind, inr: v.inr }
-      // A member who handed a Petition in is never named, also not in its title (64/PET XXII).
-      return { root, title: anliegenTitleOf(v.title), arrivedAt: v.date || null, parliamentUrl: anliegenParliamentUrl(root) }
+      return anliegenListEntryOf(v, { gp, kind, inr: v.inr })
     })
   },
   {
@@ -212,11 +200,9 @@ export const getBundesratPetitions = defineCachedFunction(
     return rows.map((row, i): AnliegenListEntry => {
       const { inr, citation } = read[i]!
       const v = mapVorlageRow(row)
-      const root: AnliegenRoot = { gp: BUNDESRAT_SEGMENT, kind: 'petition-bundesrat', inr }
-      // The same cut as the Nationalrat's list (05.12.2026): until then this
-      // title went out as list 101 gives it. None of the 42 rows carried a
-      // presenter on 04.12.2026; the rule must not rest on that.
-      return { root, title: anliegenTitleOf(v.title), arrivedAt: v.date || null, parliamentUrl: anliegenParliamentUrl(root), ...(citation ? { citation } : {}) }
+      // The same cut as the Nationalrat's list (`anliegenListEntryOf`). None of
+      // the 42 rows carried a presenter on 04.12.2026; the rule must not rest on that.
+      return anliegenListEntryOf(v, { gp: BUNDESRAT_SEGMENT, kind: 'petition-bundesrat', inr }, citation)
     })
   },
   { name: 'anliegen-bundesrat', base: DERIVED_CACHE, getKey: () => 'all', ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },

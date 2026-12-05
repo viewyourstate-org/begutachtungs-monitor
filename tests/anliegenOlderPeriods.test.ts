@@ -12,8 +12,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AnliegenDetail, AnliegenKind, AnliegenRow } from '../shared/types'
-import { anliegenStateOf } from '../shared/utils/anliegen'
+import { BUNDESRAT_SEGMENT, anliegenStateOf } from '../shared/utils/anliegen'
 import {
+  anliegenListEntryOf,
   anliegenTitleOf,
   assembleAnliegenDetail,
   lastStepDate,
@@ -294,14 +295,18 @@ describe('no name of a person survives the older records', () => {
     expect(anliegenTitleOf('Eine Petition ohne Zusatz')).toBe('Eine Petition ohne Zusatz')
   })
 
-  // The lists are read inside cached functions, which no test drives; so the
-  // source is held to it. The Bundesrat's list handed its titles out uncut
-  // until 05.12.2026, beside the Nationalrat's, which cut them.
-  it('hands out no list-101 title that has not passed the cut', () => {
-    const service = readFileSync(new URL('../server/utils/parliament/anliegenService.ts', import.meta.url), 'utf8')
-    expect(service.match(/mapVorlageRow\(row\)/g)).toHaveLength(2)
-    expect(service.match(/title: anliegenTitleOf\(v\.title\)/g)).toHaveLength(2)
-    expect(service).not.toMatch(/title: v\.title\b/)
+  // Both lists build their entries through `anliegenListEntryOf`, and nothing
+  // else builds one from a list-101 row. The Bundesrat's list handed its
+  // titles out uncut until 05.12.2026, beside the Nationalrat's, which cut them.
+  it('hands out no list-101 title that has not passed the cut, from either chamber\'s list', () => {
+    const row = { title: content('XXII-PET-64').title!, date: '2003-07-09' }
+    const cut = 'Autobahn - Ortsdurchfahrt von Altlengbach (Bereich A1 Knoten Steinhäusl)'
+    expect(row.title).toContain('überreicht')
+    const nr = anliegenListEntryOf(row, { gp: 'XXII', kind: 'petition', inr: 64 })
+    expect(nr).toEqual({ root: { gp: 'XXII', kind: 'petition', inr: 64 }, title: cut, arrivedAt: '2003-07-09', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXII/PET/64' })
+    const br = anliegenListEntryOf(row, { gp: BUNDESRAT_SEGMENT, kind: 'petition-bundesrat', inr: 56 }, '56/PET-BR/2024')
+    expect(br).toEqual({ root: { gp: BUNDESRAT_SEGMENT, kind: 'petition-bundesrat', inr: 56 }, title: cut, arrivedAt: '2003-07-09', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/BR/PET-BR/56', citation: '56/PET-BR/2024' })
+    expect(JSON.stringify([nr, br])).not.toContain('überreicht')
   })
 
   // Every placeholder of every fixture — names[], members, authors and headlines — against

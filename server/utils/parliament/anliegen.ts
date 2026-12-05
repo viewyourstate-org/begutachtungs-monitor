@@ -65,6 +65,7 @@ import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { parseGermanDate, parseIsoDate } from './dates'
 import { isFilingOpen, mapDocuments, type RawDocumentGroup } from './detailJson'
 import { extractLinks, stripHtmlToText } from './htmlText'
+import type { VorlageRow } from './list101'
 
 // ---------------------------------------------------------------------------
 // Raw shapes (loosely typed — upstream is not contractual)
@@ -1079,6 +1080,36 @@ export function bundesratRowOf(row: unknown): { inr: number; citation: string | 
   if (row[L101_HIS_URL] !== `/gegenstand/BR/PET-BR/${inr}`) return null
   const nummer = typeof row[L101_NUMMER] === 'string' ? row[L101_NUMMER].trim() : ''
   return { inr, citation: BUNDESRAT_PETITION_CITATION_RE.test(nummer) && nummer.startsWith(`${inr}/`) ? nummer : null }
+}
+
+/** One Anliegen as list 101 names it. */
+export interface AnliegenListEntry {
+  root: AnliegenRoot
+  title: string
+  /** Einlangen, ISO; null where the row has no sortable date. */
+  arrivedAt: string | null
+  parliamentUrl: string
+  /** „56/PET-BR/2024" — only a Petition an den Bundesrat's, whose citation carries a year the root does not. */
+  citation?: string
+}
+
+/**
+ * One list entry from its list-101 row (`mapVorlageRow`) and its root — the
+ * only place an `AnliegenListEntry` is built from such a row, for the
+ * Nationalrat's lists (`getAnliegenOfKind`) and the Bundesrat's
+ * (`getBundesratPetitions`, with its citation) alike. A member who handed a
+ * Petition in is never named, also not in its title (64/PET XXII): the title
+ * passes `anliegenTitleOf`. The Bundesrat's list handed its titles out uncut
+ * until 05.12.2026, beside the Nationalrat's, which cut them.
+ */
+export function anliegenListEntryOf(row: Pick<VorlageRow, 'title' | 'date'>, root: AnliegenRoot, citation?: string | null): AnliegenListEntry {
+  return {
+    root,
+    title: anliegenTitleOf(row.title),
+    arrivedAt: row.date || null,
+    parliamentUrl: anliegenParliamentUrl(root),
+    ...(citation ? { citation } : {}),
+  }
 }
 
 /** A row of list 143's `{ ITYP: ['PET-BR'] }` read: period column „BR", type `PET-BR` (15.11.2026, 42 rows). */
