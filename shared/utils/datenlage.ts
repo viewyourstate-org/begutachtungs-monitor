@@ -175,11 +175,18 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     // §1 (Wien) and §6c (Tirol).
     needed: 'Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.',
     // Tirol read from its reader on 04.12.2026
-    // (`server/utils/laender/sources.ts`, Tirol's `detail`): the monitor stores nothing; a
-    // Gesetzesentwurf gone from the Land's list is still read from the Landtag's record
-    // under its number (a Gegenstand with a document „Entwurf"), without its Frist, and
-    // the monitor's lists, built from the Land's list, no longer hold it.
-    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+    // (`server/utils/laender/sources.ts`, Tirol's `detail`): the pages read nothing the
+    // monitor kept; a Gesetzesentwurf gone from the Land's list is still read from the
+    // Landtag's record under its number (a Gegenstand with a document „Entwurf"), without
+    // its Frist, and the monitor's lists, built from the Land's list, no longer hold it.
+    // 05.12.2026: the sentence said „bewahrt der Monitor nicht auf", while the server has
+    // kept a daily copy of the Länder's lists and of the documents they name since
+    // 02.11.2026 (`deploy/bin/laender-archive.mjs`), which no page reads. It now says what
+    // a reader sees and that the copy exists; where it lies is `/datenschutz#hosting`'s.
+    // The copy holds the documents a LIST names: Niederösterreich's rows and those of
+    // Tirol's Gesetze carry none (`parseNoeList`, `parseTirolList`), so of the four Länder
+    // the sentence names, two are kept as rows only, and it says so.
+    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen; für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
   },
   {
     key: 'tgu',
@@ -199,7 +206,9 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     question: 'Beginn und Ende der Begutachtung, als Datum.',
     // §6a (Kärnten) and §6d.
     needed: 'Beginn und Ende der Frist als Datum, auch im Archiveintrag.',
-    keptByMonitor: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, bewahrt der Monitor nicht auf.',
+    // 05.12.2026: as at „Archiv" above. The daily copy holds a Frist from the days the
+    // Land's list still stated it, so only for drafts that ran on or after 02.11.2026.
+    keptByMonitor: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
   },
   {
     key: 'statements',

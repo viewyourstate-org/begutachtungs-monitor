@@ -461,8 +461,8 @@ describe('the two tables folded into the first (04.12.2026)', () => {
   it('says in the opened steps „Archiv" and „Frist" whether the monitor keeps what disappears, and in no other', () => {
     const kept = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.keptByMonitor).map((s) => [s.key, s.keptByMonitor]))
     expect(kept).toEqual({
-      archive: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, bewahrt der Monitor nicht auf. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
-      frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, bewahrt der Monitor nicht auf.',
+      archive: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen; für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+      frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
     })
     expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)
   })

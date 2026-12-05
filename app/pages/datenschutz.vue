@@ -295,7 +295,14 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
         sind nicht darunter. Von den abgeschlossenen Perioden des Landtags
         Steiermark bleiben Titel, Daten und Dokumentnamen der Entwürfe als
-        Datei auf dem Server, ebenfalls ohne Stellungnahmen. Die Zählung der
+        Datei auf dem Server, ebenfalls ohne Stellungnahmen. Einmal am Tag
+        legt der Server außerdem zwei Kopien ab, aus denen keine Seite des
+        Monitors liest: die Liste der Ministerialentwürfe des Parlaments, um
+        zu messen, wie sich ihre Einträge ändern, und die Listen der Länder
+        samt den Dokumenten, die diese Listen nennen, weil mehrere Länder
+        Entwürfe wieder von ihren Seiten nehmen. Begleitschreiben und
+        Stellungnahmen lässt er dabei aus, soweit sie als solche bezeichnet
+        sind. Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.
         <template v-if="siteFeedback">Feedback zum Monitor liegt dort, bis es gelesen ist, längstens {{ SITE_FEEDBACK_KEEP_DAYS }} Tage.</template>

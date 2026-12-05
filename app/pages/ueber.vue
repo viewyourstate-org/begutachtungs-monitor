@@ -64,14 +64,20 @@ const contact = useContact()
     <!-- 16.11.2026: one job per page. Licences stand on /quellen, the names
          rule and what the site does not do on /datenschutz, what a source
          publishes on /datenlage. This section names them and links; it
-         repeats none of them. -->
+         repeats none of them. 05.12.2026: „hält sie kurz im
+         Zwischenspeicher" read as all the server holds, while it also keeps
+         files (the counts, Steiermark's closed periods, two daily copies);
+         the sentence after it points to where those stand,
+         /datenschutz#hosting. -->
     <ProseSection id="how" heading="Wie es funktioniert">
       <p>
         Alle Daten stammen aus amtlichen Quellen: vom Parlament, aus dem
         Rechtsinformationssystem des Bundes, von den Seiten der neun Länder
         und ihrer Landtage, aus EUR-Lex und von der Europäischen Kommission.
         Der Monitor ruft sie bei Bedarf ab und hält sie kurz im
-        Zwischenspeicher; eine eigene Datenbank gibt es nicht.
+        Zwischenspeicher; eine eigene Datenbank gibt es nicht. Was sonst auf
+        dem Server liegt, steht in der
+        <NuxtLink to="/datenschutz#hosting" class="link-inline">Datenschutzerklärung</NuxtLink>.
       </p>
       <ul>
         <li>
