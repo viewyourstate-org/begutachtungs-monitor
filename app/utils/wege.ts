@@ -162,6 +162,8 @@ export interface Weg {
   note: string | null
   /** A link after the note, inside the site; null where none. */
   noteLink: { label: string; href: string } | null
+  /** The official page behind what the row says of a path nobody follows — only an address that was read; never guessed. */
+  source?: { label: string; href: string }
   /** Why the monitor does not follow this path; null where it does. */
   notFollowed: string | null
   /**
@@ -177,6 +179,15 @@ export interface Weg {
   /** Blue marks that lead nowhere, each with its reason at the row (`wegCellHref`). */
   openSkip?: readonly StationId[]
 }
+
+/* The Bundesministerium für Inneres on Volksabstimmung and Volksbefragung,
+ * read 05.12.2026: „In Österreich haben auf Bundesebene bislang zwei
+ * Volksabstimmungen und eine Volksbefragung stattgefunden", on 5 November
+ * 1978, 12 June 1994 and 20 January 2013. The two rows that count them
+ * („zwei seit 1945, zuletzt 1994", „bisher eine (2013)") stated the counts
+ * without a source until then. One page for both: the ministry's page on
+ * the Volksbefragung itself does not carry the sentence. */
+const BMI_REFERENDA = { label: 'bmi.gv.at', href: 'https://www.bmi.gv.at/410/start.html' }
 
 /* What the monitor does not show of a Volksbegehren: the support before it
  * arrives (Bundesministerium für Inneres, no interface; volksbegehren.md).
@@ -466,6 +477,7 @@ export const WEGE: readonly Weg[] = [
     label: 'Gesetz mit Volksabstimmung',
     note: 'nach dem Beschluss, vor der Kundmachung; das Ergebnis entscheidet',
     noteLink: null,
+    source: BMI_REFERENDA,
     notFollowed: 'zwei seit 1945, zuletzt 1994',
     cells: row(['offen', 'offen', 'offen', 'durch', 'offen']),
     href: null,
@@ -1301,6 +1313,7 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     name: 'Volksbefragung',
     act: 'befragt werden',
     duty: null,
+    source: BMI_REFERENDA,
     notFollowed: 'bisher eine (2013), an kein Gesetz gebunden',
   },
   /* The Länder's own instruments, one line (memo, the Länder tables):

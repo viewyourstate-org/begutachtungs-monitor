@@ -303,6 +303,16 @@ describe('instruments the monitor does not follow', () => {
     expect(WEG_INSTRUMENTS.find((i) => i.id === 'laender')!.notFollowed).toBe('Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Petitionen erst teils, Bürgerrat nicht geprüft')
   })
 
+  it('the two counts of the Bund\'s referenda stand beside the ministry\'s page that states them (05.12.2026)', () => {
+    const abstimmung = WEGE.find((w) => w.id === 'gesetz-volksabstimmung')!
+    const befragung = WEG_INSTRUMENTS.find((i) => i.id === 'volksbefragung')!
+    expect(abstimmung.notFollowed).toBe('zwei seit 1945, zuletzt 1994')
+    expect(befragung.notFollowed).toBe('bisher eine (2013), an kein Gesetz gebunden')
+    for (const source of [abstimmung.source, befragung.source]) {
+      expect(source).toEqual({ label: 'bmi.gv.at', href: 'https://www.bmi.gv.at/410/start.html' })
+    }
+  })
+
   it('no reason says „nicht geprüft" where the sources were read (petitionen-laender-und-eu.md)', () => {
     for (const i of WEG_INSTRUMENTS) expect(i.notFollowed, i.id).not.toBe('Quellen nicht geprüft')
     expect(WEG_INSTRUMENTS.find((i) => i.id === 'eu-petition')!.source?.href).toMatch(/^https:\/\/www\.europarl\.europa\.eu\//)
