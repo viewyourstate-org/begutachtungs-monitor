@@ -620,15 +620,38 @@ eine Anfrage je Stelle, die mehrere Fragen bündelt:
   betreibt, für die Entwürfe seine Abteilung 1 (Verfassungsdienst), die sie
   dort veröffentlicht. Die Petitionen erst danach, beim Landtag, dessen
   Seiten auf demselben Host liegen.
-- **Salzburg:** zuerst die `robots.txt` noch einmal fragen; ein 503 kann
-  vorübergehend sein. Bleibt sie aus: für den Host das Amt der Salzburger
-  Landesregierung, für das Petitionsportal die Landtagsdirektion (§ 83a
-  Landtags-Geschäftsordnungsgesetz), dazu die Weiterverwendung.
+- **Salzburg:** Die `robots.txt` noch einmal gefragt, am 05.12.2026 um
+  10:30 Uhr: wieder 503, das vierte Mal. Darum für den Host das Amt der
+  Salzburger Landesregierung, dazu die Weiterverwendung; für das
+  Petitionsportal danach die Landtagsdirektion (§ 83a
+  Landtags-Geschäftsordnungsgesetz).
 - **Steiermark:** die Landtagsdirektion, für den Zugang zum
   Dokumentensystem und die Frage, ob die Vorlage die Begutachtung nennt.
-- **Burgenland, Niederösterreich:** die Landtagsdirektionen, wegen der
-  Weiterverwendung; Niederösterreich verlangt eine schriftliche
-  Genehmigung.
+- **Burgenland, Niederösterreich:** die Ämter der Landesregierungen, nicht
+  die Landtagsdirektionen: Der Monitor liest die Seiten der Länder
+  (`apps.bgld.gv.at`, `www.noe.gv.at`), nicht die der Landtage. Es geht nur
+  um die Weiterverwendung; gesperrt ist nichts. Gelesen am 05.12.2026:
+  - Burgenland, Impressum (`e-government.bgld.gv.at/impressum`), das „für
+    alle Online-Medien des Landes Burgenland" gilt: „Eine öffentliche
+    Verwendung des Angebots darf nur mit Zustimmung der verantwortlichen
+    Seitenurheberinnen- und -urheber erfolgen. Davon ausgenommen sind die
+    offiziellen, kostenlosen Informationen und Mitteilungen des Landes
+    Burgenland." Die Frage ist, ob veröffentlichte Begutachtungsentwürfe
+    unter die Ausnahme fallen.
+  - Niederösterreich, Impressum von `www.noe.gv.at` (Medieninhaber: Amt der
+    NÖ Landesregierung, Abteilung Landesamtsdirektion): „Jede Nutzung bzw.
+    Weiterverwendung von Inhalten (dies gilt insbesondere für Texte,
+    Bilder, Grafiken und Programmcode) außerhalb der Internetseiten des
+    Landes Niederösterreich und die Portierung auf andere Medien bedarf
+    ausnahmslos der schriftlichen Genehmigung des Medieninhabers." Derselbe
+    Satz steht im Impressum des Landtags.
+- **Vorarlberg:** das Amt der Landesregierung (Abteilung Gesetzgebung, die
+  die Entwürfe veröffentlicht), weil der Leser die Dokumente unter
+  `/documents/` liest, das die `robots.txt` ausschließt; dazu die
+  Weiterverwendung, über die das Impressum nur für Bilder spricht.
+- **Wien:** die Stadt, über den Kontakt der Seite der Entwürfe, mit einer
+  Frage: Gilt das CC BY 4.0 am Fuß der Seite auch für die verlinkten
+  Entwürfe (PDF)?
 - **Europäisches Parlament:** keine Anfrage vorgesehen; die Petition bleibt
   ein Link (`petitionen-laender-und-eu.md`, Abschnitt 1).
 
