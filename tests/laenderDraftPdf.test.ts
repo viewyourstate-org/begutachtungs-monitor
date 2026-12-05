@@ -454,6 +454,16 @@ describe('draftDocument', () => {
     expect(draftDocument([{ title: 'Anschreiben', url: 'a' }, { title: 'Verordnung', url: 'b' }, { title: 'Erläuterungen', url: 'c' }])?.title).toBe('Verordnung')
     expect(draftDocument([{ title: 'Begutachtung - Akt', url: 'a' }, { title: 'Begutachtung VOText', url: 'b' }])?.title).toBe('Begutachtung VOText')
   })
+
+  // What a title says decides before a file is opened (05.12.2026,
+  // docs/decisions/legal.md): a letter is no candidate, so `draftByContent`
+  // never downloads it. Kärnten's „Begleitschreiben", Tirol's
+  // „Begutachtungsschreiben extern" (`tirolVoOf` keeps it among the documents).
+  it('takes no covering letter for a candidate, by any of the words the Länder title one with', () => {
+    const letters = ['Anschreiben', 'Begleitschreiben', 'Begleitschreiben zur Verordnung', 'Versendeschreiben', 'Begutachtungsschreiben extern']
+    const docs = [...letters, 'Verordnungsentwurf', 'Antwortschreiben-Verordnung', 'Rundschreiben'].map((title, i) => ({ title, url: `https://example.org/${i}` }))
+    expect(draftCandidates(docs).map((d) => d.title)).toEqual(['Verordnungsentwurf', 'Antwortschreiben-Verordnung', 'Rundschreiben'])
+  })
 })
 
 describe('draftByContent — the draft among several, by what it holds (14.11.2026)', () => {

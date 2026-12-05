@@ -382,7 +382,8 @@ function submitterOf(title: string): string {
 /**
  * One dataset → a draft of the Landesregierung; null for anything else
  * (a Bezirkshauptmannschaft's ordinance, a dataset not tagged as a
- * Verordnungsbegutachtung, one without a document).
+ * Verordnungsbegutachtung, one without a document: no file, or every file's
+ * title opens with „Stellungnahme", as before 05.12.2026).
  */
 export function tirolVoOf(x: any): TirolVoDraft | null {
   const tagged = Array.isArray(x?.keywords) && x.keywords.some((k: any) => k?.id === 'verordnungsbegutachtungen-tirol')
@@ -398,8 +399,18 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
    * word of its own (05.12.2026): „AK Tirol Stellungnahme" and „Gemeindeverband
    * Tirol; Stellungnahme" stood among the documents, where the draft's text is
    * looked for — and statement texts are linked, never read. Named only where
-   * the title opens with the word; elsewhere the submitter is not read off it. */
-  const isStatement = (title: string) => STATEMENT_WORD_RE.test(title)
+   * the title opens with the word; elsewhere the submitter is not read off it.
+   *
+   * Where that would leave no document, the rule before it reads the dataset:
+   * a Stellungnahme is a file whose title OPENS with the word. A draft's own
+   * file titled with the word, say „Verordnungsentwurf zur Stellungnahme", as
+   * its only file would otherwise take the draft off the list it stood on
+   * before; none of the 223 distinct titles recorded on 05.12.2026 is so. The
+   * page lists and links such a file as a document and reads nothing of it
+   * (`COMPANION_RE` in texts/read.ts holds the word, so it is no candidate);
+   * the archive job withholds it by its own rule either way. */
+  const byWord = files.some((f) => !STATEMENT_WORD_RE.test(f.title))
+  const isStatement = (title: string) => (byWord ? STATEMENT_WORD_RE : /^Stellungnahme\b/i).test(title)
   const documents: LandDocument[] = files.filter((f) => !isStatement(f.title))
   if (!documents.length) return null
   const statements: LandStatement[] = files.filter((f) => isStatement(f.title)).map((f) => {

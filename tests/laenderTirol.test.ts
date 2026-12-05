@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf } from '../server/utils/laender/tirol'
 import { LandSourceError } from '../server/utils/laender/gate'
+import { draftCandidates } from '../server/utils/laender/texts/read'
 
 // The Landesgesetzblatt's index is a cached Nitro function; no Kundmachung is read here.
 vi.mock('../server/utils/laender/lgblIndex', () => ({ lgblXmlUrl: vi.fn() }))
@@ -182,6 +183,41 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
       { name: null, url: 'https://dokumente.tirol.gv.at/get/d' },
       { name: null, url: 'https://dokumente.tirol.gv.at/get/e' },
     ])
+  })
+
+  // The wider rule must not take a draft off the list that was listed before
+  // it (05.12.2026): where it would leave no document, the rule before it reads the dataset.
+  describe('a dataset the word rule would empty', () => {
+    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [`https://dokumente.tirol.gv.at/get/${id}`] })
+
+    it('is kept by the rule before, with a file that merely carries the word as its document, never opened', () => {
+      const vo = tirolVoOf(dataset({ distributions: [file('Verordnungsentwurf zur Stellungnahme', 'a')] }))!
+      expect(vo).not.toBeNull()
+      expect(vo.draft.documents).toEqual([{ title: 'Verordnungsentwurf zur Stellungnahme', url: 'https://dokumente.tirol.gv.at/get/a' }])
+      expect(vo.statements).toEqual([])
+      expect(draftCandidates(vo.draft.documents)).toEqual([])
+    })
+
+    it('is still none where every file opens with the word, or there is no file', () => {
+      expect(tirolVoOf(dataset({ distributions: [file('Stellungnahme AK Tirol', 'a'), file('Stellungnahme des Gemeindeverbands', 'b')] }))).toBeNull()
+      expect(tirolVoOf(dataset({ distributions: [] }))).toBeNull()
+    })
+
+    // The rule before took „Stellungnahme" as a word of its own at the start
+    // (`^Stellungnahme\b`): a title opening with „Stellungnahmen" was a document
+    // then, and stays one where the fallback reads the dataset — never opened.
+    it('reads the dataset exactly as before, „Stellungnahmen …" included', () => {
+      const vo = tirolVoOf(dataset({ distributions: [file('Stellungnahme AK Tirol', 'a'), file('Stellungnahmen der Gemeinden', 'b')] }))!
+      expect(vo.draft.documents.map((d) => d.title)).toEqual(['Stellungnahmen der Gemeinden'])
+      expect(vo.statements).toEqual([{ name: 'AK Tirol', url: 'https://dokumente.tirol.gv.at/get/a' }])
+      expect(draftCandidates(vo.draft.documents)).toEqual([])
+    })
+
+    it('leaves a dataset with a document of its own to the word rule', () => {
+      const vo = tirolVoOf(dataset({ distributions: [file('Verordnungsentwurf', 'a'), file('AK Tirol Stellungnahme', 'b')] }))!
+      expect(vo.draft.documents.map((d) => d.title)).toEqual(['Verordnungsentwurf'])
+      expect(vo.statements).toEqual([{ name: null, url: 'https://dokumente.tirol.gv.at/get/b' }])
+    })
   })
 
   it('leaves out a Bezirkshauptmannschaft\'s traffic ordinance and an untagged dataset', () => {

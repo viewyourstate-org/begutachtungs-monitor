@@ -263,10 +263,17 @@ export function pdfSource(label: string, url: string, publisher: string, pagesOf
  * What a document's title says it is NOT: the draft's companions, filed as
  * entries of their own — and the Land's letter that sends the draft out,
  * Kärnten's „Anschreiben" and „Begutachtung - Akt" (v1065, v1369), which
- * stood in for the Verordnung beside it until 26.10.2026, and Steiermark's
- * „Versendeschreiben".
+ * stood in for the Verordnung beside it until 26.10.2026, Kärnten's
+ * „Begleitschreiben" (the same pattern, `VO_LETTER_RE` in kaernten.ts),
+ * Steiermark's „Versendeschreiben", and Tirol's „Begutachtungsschreiben
+ * extern" in the Informationsregister, which `tirolVoOf` keeps among the
+ * documents (05.12.2026). The page still links a letter; it is only never
+ * opened to find the draft (`docs/decisions/legal.md`, „A file a Land lists
+ * without saying what it is…"). The archive withholds the same words
+ * (`LETTER_WORD_RE` in deploy/bin/laender-archive.mjs; tests/laenderTitleRules.test.ts
+ * holds the two in step).
  */
-const COMPANION_RE = /gegenüberstellung|\btgü(?!\p{L})|erläuter|vorblatt|anlage|beilage|anhang|stellungnahme|folgenabschätzung|\bplan|lageplan|pläne|karte|planungsgebiet|anschreiben|versendeschreiben|(?<!\p{L})akt(?!\p{L})/iu
+const COMPANION_RE = /gegenüberstellung|\btgü(?!\p{L})|erläuter|vorblatt|anlage|beilage|anhang|stellungnahme|folgenabschätzung|\bplan|lageplan|pläne|karte|planungsgebiet|anschreiben|begleitschreiben|versendeschreiben|begutachtungsschreiben|(?<!\p{L})akt(?!\p{L})/iu
 
 /**
  * A document that is the draft and its Erläuterungen in one, as Burgenland
