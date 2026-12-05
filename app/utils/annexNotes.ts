@@ -35,37 +35,44 @@ type ReadFrom = TextComparisonResponse['readFrom']
  * what it said moved into the group pills, the credit line's
  * „Zeilenzuordnung" and the withheld blocks.
  *
- * Silence where no reason was recorded is safe: the pill still counts the
- * §§, so the page never reads as „checked, nothing to report". The reasons
- * are the server's fragments (`REASON_*` in `server/utils/annex/verdict.ts`),
- * written to follow a colon; first seen first.
+ * Never silence where the pill counts a § without a reason (05.12.2026,
+ * maintainer; until then „safe, the pill still counts"): `withoutReason`
+ * adds that the monitor has none, alone or „für weitere Stellen". Not
+ * that the check looked and kept no reason: a § missing from the verdict
+ * map is the same null, and a stale map after a parser change matches no
+ * row at all (`annexGuardService.ts`). The reasons are the server's
+ * fragments (`REASON_*` in `server/utils/annex/verdict.ts`), written to
+ * follow a colon; first seen first.
  */
-export function annexUncheckedNote(reasons: readonly string[]): string | null {
+export function annexUncheckedNote(reasons: readonly string[], withoutReason = false): string | null {
   // The reasons of the word-for-word check (21.11.2026) in the Länder's
   // line, the fact being the same (`draftCheckReasons.ts`); the gate's and
   // the rest behind the plain „Nicht geprüft:".
   const own = reasons.filter((r) => !DRAFT_CHECK_REASONS.has(r))
   const word = reasons.filter((r) => DRAFT_CHECK_REASONS.has(r))
-  const lines = [own.length ? `Nicht geprüft: ${own.join('; ')}.` : null, word.length ? `${DRAFT_CHECK_LEAD_DE}: ${word.join('; ')}.` : null]
+  const missing = withoutReason ? (reasons.length ? MORE_WITHOUT_REASON_DE : NO_REASON_DE) : null
+  const lines = [
+    own.length ? `Nicht geprüft: ${[...own, ...(missing ? [missing] : [])].join('; ')}.` : null,
+    word.length ? `${DRAFT_CHECK_LEAD_DE}: ${word.join('; ')}.` : null,
+    // Without a reason of the gate's own, the missing one closes the line on its own lead.
+    !own.length && missing ? `Nicht geprüft: ${missing}.` : null,
+  ]
   return lines.filter((l) => l !== null).join(' ') || null
 }
 
 const DRAFT_CHECK_REASONS: ReadonlySet<string> = new Set(Object.values(DRAFT_CHECK_REASON_DE))
+const NO_REASON_DE = 'einen Grund dafür hat der Monitor nicht festgehalten'
+const MORE_WITHOUT_REASON_DE = 'für weitere Stellen hat der Monitor keinen Grund festgehalten'
 
 /**
  * Why one row went unchecked, under the definition its opened pill shows
- * (`TermNote` `detail`, 05.12.2026): the sentence its law's line says for
- * its reason, so the two can be matched. Never silence: a row the server
- * sends without a reason (`gateRows.ts`, a § whose key the check left with
- * none) says that no reason was recorded. The law's line may stay silent,
- * because its pill still counts; the row's opened note is where a reader
- * asked why.
+ * (`TermNote` `detail`, 05.12.2026): its law's line for this row alone, so
+ * the two say the same words and can be matched, and a row without a
+ * reason says so as its law's line does.
  */
 export function annexRowUncheckedNote(reason: string | null | undefined): string {
-  return (reason ? annexUncheckedNote([reason]) : null) ?? ROW_REASON_MISSING_DE
+  return annexUncheckedNote(reason ? [reason] : [], !reason) ?? `Nicht geprüft: ${NO_REASON_DE}.`
 }
-
-const ROW_REASON_MISSING_DE = 'Einen Grund hat die Prüfung für diese Stelle nicht festgehalten.'
 
 /**
  * What a withheld block says it found, and who might be at fault for it.

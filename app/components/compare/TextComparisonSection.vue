@@ -484,7 +484,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
           :withheld="g.withheld"
           :unchecked="g.unchecked"
           :unconfirmed="g.unconfirmed"
-          :unchecked-note="annexUncheckedNote([...g.uncheckedReasons])"
+          :unchecked-note="annexUncheckedNote([...g.uncheckedReasons], g.uncheckedWithoutReason)"
           :open="groupOpen(g.key)"
           :more="g.hidden"
           @toggle="toggleGroup(g.key)"

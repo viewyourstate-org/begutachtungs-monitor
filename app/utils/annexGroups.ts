@@ -46,6 +46,8 @@ export interface AnnexGroup {
   unconfirmed: number
   /** Why, as the server worded it — distinct, first seen first. */
   uncheckedReasons: Set<string>
+  /** Whether a counted row came without a reason, so its law's line says the monitor has none (`annexUncheckedNote`). */
+  uncheckedWithoutReason: boolean
 }
 
 /**
@@ -165,7 +167,7 @@ export function groupAnnexRows(
 
   const out: AnnexGroup[] = []
   const start = (row: TextComparisonRow): AnnexGroup => {
-    const group: AnnexGroup = { key: row.law ?? `#${out.length}`, article: row.kind === 'article' ? (row.heading ?? '') : '', rows: [], counts: noCounts(), withheld: 0, unchecked: 0, unconfirmed: 0, uncheckedReasons: new Set() }
+    const group: AnnexGroup = { key: row.law ?? `#${out.length}`, article: row.kind === 'article' ? (row.heading ?? '') : '', rows: [], counts: noCounts(), withheld: 0, unchecked: 0, unconfirmed: 0, uncheckedReasons: new Set(), uncheckedWithoutReason: false }
     out.push(group)
     return group
   }
@@ -200,6 +202,7 @@ export function groupAnnexRows(
     if (isUnchecked(row)) {
       p.unchecked = true
       if (row.uncheckedReason) current.uncheckedReasons.add(row.uncheckedReason)
+      else current.uncheckedWithoutReason = true
     }
     if (row.check === 'unconfirmed') p.unconfirmed = true
   }

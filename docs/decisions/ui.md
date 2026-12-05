@@ -739,7 +739,11 @@ the reasoning in full stands in that component's header comment.
   term opens its one to three sentences under its own row (`TermNote`),
   what the word means and never a list of its causes; where the cause
   differs per row, the row brings its own under the definition (`detail`:
-  why a § went „nicht geprüft", in the words of its law's line; 05.12.2026,
+  why a § went „nicht geprüft", in the words of its law's line, and where
+  the server sent none, „Nicht geprüft: einen Grund dafür hat der Monitor
+  nicht festgehalten.", and its law's line says it too („… für weitere
+  Stellen …" beside other reasons; maintainer: silent until then, the pill
+  counting); 05.12.2026,
   after the definition had grown to 116 words of guesses and pointed at a
   law line that names no row);
   „Methode", the last item of a section's credit line, opens the section's

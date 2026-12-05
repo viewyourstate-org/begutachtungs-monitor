@@ -25,6 +25,13 @@ describe('annexUncheckedNote — why a law\'s §§ went unchecked, under its pil
     expect(annexUncheckedNote([])).toBeNull()
   })
 
+  it('is never silent where the pill counts a § without a reason (05.12.2026)', () => {
+    expect(annexUncheckedNote([], true)).toBe('Nicht geprüft: einen Grund dafür hat der Monitor nicht festgehalten.')
+    expect(annexUncheckedNote(['a'], true)).toBe('Nicht geprüft: a; für weitere Stellen hat der Monitor keinen Grund festgehalten.')
+    const word = DRAFT_CHECK_REASON_DE.wording
+    expect(annexUncheckedNote([word], true)).toBe(`Nicht geprüft, ob der neue Text Wort für Wort im Entwurf steht: ${word}. Nicht geprüft: für weitere Stellen hat der Monitor keinen Grund festgehalten.`)
+  })
+
   it('names the word-for-word check\'s reasons in the Länder\'s line, after the gate\'s (21.11.2026)', () => {
     const word = DRAFT_CHECK_REASON_DE.wording
     expect(annexUncheckedNote([word])).toBe(landUncheckedNote(['wording']))
@@ -35,14 +42,16 @@ describe('annexUncheckedNote — why a law\'s §§ went unchecked, under its pil
 describe('annexRowUncheckedNote — why one row went unchecked, under its opened pill (05.12.2026)', () => {
   it('says the sentence its law\'s line says for its reason', () => {
     const reason = 'die Beilage bezeichnet diese Stellen nicht als Paragraphen' // the LF-VGÜ's title row
+    expect(annexRowUncheckedNote(reason)).toBe('Nicht geprüft: die Beilage bezeichnet diese Stellen nicht als Paragraphen.')
     expect(annexRowUncheckedNote(reason)).toBe(annexUncheckedNote([reason]))
     const word = DRAFT_CHECK_REASON_DE.wording
+    expect(annexRowUncheckedNote(word)).toBe(`Nicht geprüft, ob der neue Text Wort für Wort im Entwurf steht: ${word}.`)
     expect(annexRowUncheckedNote(word)).toBe(annexUncheckedNote([word]))
   })
 
-  it('is never silent: a row without a reason says none was recorded', () => {
+  it('is never silent: a row without a reason says the monitor has none, without claiming the check looked', () => {
     for (const none of [null, undefined, '']) {
-      expect(annexRowUncheckedNote(none)).toBe('Einen Grund hat die Prüfung für diese Stelle nicht festgehalten.')
+      expect(annexRowUncheckedNote(none)).toBe('Nicht geprüft: einen Grund dafür hat der Monitor nicht festgehalten.')
     }
   })
 })

@@ -94,6 +94,16 @@ describe('groupAnnexRows', () => {
     // Two rows without a § are two units: neither merges into a „§ null".
     expect(groups[0]!.unchecked).toBe(3)
     expect([...groups[0]!.uncheckedReasons]).toEqual(['kein RIS', 'ohne §'])
+    // The last row was counted without a reason, so its law's line says so (05.12.2026).
+    expect(groups[0]!.uncheckedWithoutReason).toBe(true)
+  })
+
+  it('flags a law without a reason only for a counted row: one that owes no check is no gap', () => {
+    const { groups } = groupAnnexRows([
+      row('§ 1', { check: 'unchecked', uncheckedReason: 'kein RIS' }),
+      row('§ 2', { check: 'unchecked', owesCheck: false }),
+    ], all)
+    expect(groups[0]!.uncheckedWithoutReason).toBe(false)
   })
 
   it('counts „nicht bestätigt" per § beside „nicht geprüft", from the row\'s state (21.11.2026)', () => {
