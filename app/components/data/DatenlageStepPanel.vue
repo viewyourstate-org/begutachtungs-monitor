@@ -15,6 +15,7 @@ import { DATENLAGE_BEDARF_DE, DATENLAGE_MATRIX_DE } from '#shared/utils/datenlag
 import { DATENLAGE_STEP_PARAM } from '#shared/utils/datenlageAddress'
 import { datenlageCellRest } from '#shared/utils/datenlageCell'
 import { datenlageBedarfIntro } from '#shared/utils/datenlageFigures'
+import { datenlageTextParts } from '#shared/utils/datenlageLinks'
 import {
   datenlageMeasuredId,
   datenlagePanelId,
@@ -44,6 +45,13 @@ const jointLines = computed(() => {
   for (const f of datenlageSheetJointFiguresAt(props.sheet, props.step.key)) lines.set(f.joint!, [...(lines.get(f.joint!) ?? []), f])
   return [...lines].map(([name, figures]) => ({ name, figures }))
 })
+
+/**
+ * Whether the monitor keeps what disappears, cut around its link where it
+ * has one (05.12.2026, „Archiv" links `/datenschutz#hosting`); a plain
+ * sentence is all `before`.
+ */
+const keptByMonitor = computed(() => (props.step.keptByMonitor ? datenlageTextParts(props.step.keptByMonitor) : null))
 
 /** The intro of „Was der Textvergleich bräuchte", the same in every step that has a need. */
 const bedarfIntro = datenlageBedarfIntro()
@@ -93,8 +101,8 @@ const bedarfIntro = datenlageBedarfIntro()
           <span class="text-ink">{{ line.name }}</span>
           <DatenlageFigureNote :figures="line.figures" />
         </div>
-        <p v-if="step.keptByMonitor" class="mt-3">
-          {{ step.keptByMonitor }}
+        <p v-if="keptByMonitor" class="mt-3">
+          {{ keptByMonitor.before }}<NuxtLink v-if="keptByMonitor.link" :to="keptByMonitor.link.href" class="link-inline">{{ keptByMonitor.link.label }}</NuxtLink>{{ keptByMonitor.after }}
         </p>
         <p v-if="step.needed" class="mt-3">
           <span class="font-medium text-ink">{{ DATENLAGE_MATRIX_DE.needed }}:</span> {{ step.needed }}

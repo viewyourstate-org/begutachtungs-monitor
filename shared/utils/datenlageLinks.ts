@@ -45,6 +45,35 @@ export interface DatenlageLink {
   href: string
 }
 
+/**
+ * A sentence with one link in it, cut around the link so the component
+ * links the name without retyping the words: the shape of
+ * `datenlageBedarfIntro` and, since 05.12.2026, of the step „Archiv"'s
+ * `keptByMonitor`.
+ */
+export interface DatenlageLinkedText {
+  before: string
+  link: DatenlageLink
+  after: string
+}
+
+/**
+ * A plain sentence or a linked one, in the one shape a template renders:
+ * a plain sentence is all `before`, with no link.
+ */
+export function datenlageTextParts(text: string | DatenlageLinkedText): { before: string; link: DatenlageLink | null; after: string } {
+  return typeof text === 'string' ? { before: text, link: null, after: '' } : text
+}
+
+/**
+ * The section „Hosting" of the privacy policy, `app/pages/datenschutz.vue`,
+ * named as `/ueber` links it: where the server's daily copy of the Länder's
+ * lists stands, and what it leaves out (05.12.2026). `shared/` cannot
+ * import from `app/`, so the path is written as the page has it;
+ * `tests/datenlageLinks.test.ts` holds the anchor against the page.
+ */
+export const DATENSCHUTZ_HOSTING_LINK: DatenlageLink = { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' }
+
 /** The list of drafts, `app/pages/entwuerfe/index.vue`: its address and its title. */
 const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
 

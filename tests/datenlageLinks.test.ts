@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { DATEN_PAGES, DATEN_TITLE_DE } from '../shared/utils/daten'
 import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS, DATENLAGE_STEPS } from '../shared/utils/datenlage'
 import { DATENLAGE_PATH, DATENLAGE_STEP_PARAM, datenlageSourceHref, datenlageStepHref } from '../shared/utils/datenlageAddress'
-import { DATENLAGE_STEP_CHAPTERS, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks } from '../shared/utils/datenlageLinks'
+import { DATENLAGE_STEP_CHAPTERS, DATENSCHUTZ_HOSTING_LINK, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks, datenlageTextParts } from '../shared/utils/datenlageLinks'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '../shared/utils/datenlageSheet'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
@@ -80,6 +80,20 @@ describe('the links of an opened step', () => {
       expect(links.genauigkeit !== null, step).toBe(step === 'tgu' || step === 'texts')
       expect(Object.keys(links), step).toEqual(['genauigkeit'])
     }
+  })
+})
+
+describe('the link in the step „Archiv" (05.12.2026)', () => {
+  it('lands on /datenschutz at its section „Hosting", which the page carries, named as /ueber links it', () => {
+    expect(DATENSCHUTZ_HOSTING_LINK).toEqual({ label: 'Datenschutzerklärung', href: '/datenschutz#hosting' })
+    const [path, hash] = DATENSCHUTZ_HOSTING_LINK.href.split('#')
+    expect(page(`${path!.slice(1)}.vue`)).toContain(`<ProseSection id="${hash}"`)
+    expect(page('ueber.vue')).toContain(`<NuxtLink to="${DATENSCHUTZ_HOSTING_LINK.href}" class="link-inline">${DATENSCHUTZ_HOSTING_LINK.label}</NuxtLink>`)
+    expect(datenlageTextParts(DATENLAGE_STEPS.find((s) => s.key === 'archive')!.keptByMonitor!).link).toBe(DATENSCHUTZ_HOSTING_LINK)
+  })
+
+  it('leaves a plain sentence plain: all of it before, no link', () => {
+    expect(datenlageTextParts('Ein Satz.')).toEqual({ before: 'Ein Satz.', link: null, after: '' })
   })
 })
 

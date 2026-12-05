@@ -47,7 +47,7 @@ import {
 import { DATENLAGE_FIGURES, DATENLAGE_ROW_FIGURES, datenlageBedarfAt, datenlageFigureSourceName } from './datenlageFigures'
 import { DATENLAGE_ANLIEGEN_SHEET } from './datenlageAnliegen'
 import { DATENLAGE_EU_SHEET } from './datenlageEu'
-import { datenlageSourceAddresses, datenlageSourceLinks, datenlageStepLinks, type DatenlageLink } from './datenlageLinks'
+import { datenlageSourceAddresses, datenlageSourceLinks, datenlageStepLinks, type DatenlageLink, type DatenlageLinkedText } from './datenlageLinks'
 import type { SourceAddress } from './quellenAdressen'
 
 export interface DatenlageSheetStep {
@@ -64,8 +64,8 @@ export interface DatenlageSheetStep {
   needed?: string
   /** The chapters of `/genauigkeit` that measure the monitor's reading of it, under that page's title. */
   measured?: { title: string; chapters: readonly DatenlageLink[] } | null
-  /** Whether the monitor keeps what a source takes offline at this step, one sentence (the drafts' steps only, `DatenlageStepInfo`). */
-  keptByMonitor?: string
+  /** Whether the monitor keeps what a source takes offline at this step, one sentence, plain or with a link (the drafts' steps only, `DatenlageStepInfo`). */
+  keptByMonitor?: string | DatenlageLinkedText
   /** What the text comparison would need for this step (`datenlageBedarfAt`). */
   needs?: readonly DatenlageBedarf[]
 }

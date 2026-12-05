@@ -301,10 +301,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Monitors liest: die Liste der Ministerialentwürfe des Parlaments, um
         zu messen, wie sich ihre Einträge ändern, und die Listen der Länder
         samt Dokumenten ihrer Entwürfe, weil mehrere Länder Entwürfe wieder
-        von ihren Seiten nehmen. Nicht darunter sind Begleitschreiben und
+        von ihren Seiten nehmen. Beide Kopien bleiben ohne Ablaufdatum
+        gespeichert. Nicht darunter sind Begleitschreiben und
         Stellungnahmen, soweit sie als solche bezeichnet sind, Dateien, denen
-        ein Land keinen Namen gibt, und Dokumente, deren Abruf die Seite
-        eines Landes Programmen untersagt.
+        ein Land keinen Namen gibt, und Dokumente, die die Seite eines Landes
+        vom Abruf durch Programme ausschließt.
         Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.
@@ -405,7 +406,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="version" heading="Stand">
       <p>
-        2. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        5. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>

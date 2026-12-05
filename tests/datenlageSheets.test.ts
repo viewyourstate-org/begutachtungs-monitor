@@ -13,7 +13,7 @@ import { datenlageCellLabel, datenlageCellMark, datenlageCellMonitor, type Daten
 import { DATENLAGE_ROW_FIGURES } from '../shared/utils/datenlageFigures'
 import { DATENLAGE_ANLIEGEN_CELLS, DATENLAGE_ANLIEGEN_DE, DATENLAGE_ANLIEGEN_SHEET, DATENLAGE_ANLIEGEN_WIEN } from '../shared/utils/datenlageAnliegen'
 import { DATENLAGE_EU_CELLS, DATENLAGE_EU_DE, DATENLAGE_EU_SHEET, DATENLAGE_EU_SUMMARY } from '../shared/utils/datenlageEu'
-import { DATENLAGE_ECI_LINK, datenlageAnliegenLinks } from '../shared/utils/datenlageLinks'
+import { DATENLAGE_ECI_LINK, DATENSCHUTZ_HOSTING_LINK, datenlageAnliegenLinks, datenlageTextParts } from '../shared/utils/datenlageLinks'
 import {
   DATENLAGE_DRAFT_SHEET,
   DATENLAGE_SHEETS,
@@ -461,15 +461,23 @@ describe('the two tables folded into the first (04.12.2026)', () => {
   it('says in the opened steps „Archiv" and „Frist" whether the monitor keeps what disappears, and in no other', () => {
     const kept = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.keptByMonitor).map((s) => [s.key, s.keptByMonitor]))
     expect(kept).toEqual({
-      archive: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen. Für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine, und Vorarlbergs Dokumente ruft er nicht ab, weil die Seite des Landes das Programmen untersagt. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+      // 05.12.2026: „Archiv" links where the rest of what the copy leaves out stands.
+      archive: {
+        before: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt Dokumenten, die diese Listen nennen. Die Listen Niederösterreichs und der Tiroler Gesetzesentwürfe nennen keine, und Vorarlbergs Dokumente nimmt die Kopie nicht auf, weil die Seite des Landes sie vom Abruf durch Programme ausschließt. Was die Kopie sonst auslässt, steht in der ',
+        link: { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' },
+        after: '. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+      },
       frist: 'Das Ende der Frist, das Kärnten und Salzburg nach dem Abschluss der Begutachtung nicht mehr nennen, zeigt der Monitor dann auch nicht mehr. Für Entwürfe, deren Begutachtung am 02.11.2026 oder später lief, steht es in der täglichen Kopie der Listen auf seinem Server; die Seiten des Monitors lesen daraus nicht.',
     })
     expect(DATENLAGE_DRAFT_SHEET.steps.find((s) => s.key === 'archive')!.keptByMonitor).toBe(kept.archive)
+    expect(kept.archive).toMatchObject({ link: DATENSCHUTZ_HOSTING_LINK })
   })
 
   it('names in each such sentence only Länder whose cell at that step is not „veröffentlicht" read whole', () => {
     for (const step of DATENLAGE_STEPS.filter((s) => s.keptByMonitor)) {
-      const named = DATENLAGE_SOURCES.filter((s) => s.key !== 'bund' && step.keptByMonitor!.includes(s.name))
+      const { before, link, after } = datenlageTextParts(step.keptByMonitor!)
+      const words = `${before}${link?.label ?? ''}${after}`
+      const named = DATENLAGE_SOURCES.filter((s) => s.key !== 'bund' && words.includes(s.name))
       expect(named.length, step.key).toBeGreaterThan(0)
       for (const source of named) expect(datenlageCellMark(source.cells[step.key]), `${step.key} · ${source.name}`).not.toBe('published')
     }

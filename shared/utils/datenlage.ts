@@ -61,6 +61,7 @@
  */
 import type { LandCode } from '../types'
 import { DATENLAGE_STEP_ID, datenlageSourceId } from './datenlageAddress'
+import { DATENSCHUTZ_HOSTING_LINK, type DatenlageLinkedText } from './datenlageLinks'
 import { datenlageCell, SHY, type DatenlageCell, type DatenlageMark } from './datenlageCell'
 import { LAND_CODES, LAND_NAME } from './laender'
 import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
@@ -104,9 +105,11 @@ export interface DatenlageStepInfo {
    * step, one sentence in the opened step before „Was der Monitor dafür
    * bräuchte". Every Land it names has a cell at the step that is not „veröffentlicht“
    * read whole (`published`)
-   * (`tests/datenlageSheets.test.ts`).
+   * (`tests/datenlageSheets.test.ts`). A plain sentence, or one with a link
+   * in it where the step points to the page that holds the rest
+   * (05.12.2026, „Archiv").
    */
-  keptByMonitor?: string
+  keptByMonitor?: string | DatenlageLinkedText
 }
 
 /**
@@ -180,15 +183,23 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     // Landtag's record under its number (a Gegenstand with a document „Entwurf"), without
     // its Frist, and the monitor's lists, built from the Land's list, no longer hold it.
     // 05.12.2026: the sentence said „bewahrt der Monitor nicht auf", while the server has
-    // kept a daily copy of the Länder's lists and of the documents they name since
-    // 02.11.2026 (`deploy/bin/laender-archive.mjs`), which no page reads. It now says what
-    // a reader sees and that the copy exists; where it lies is `/datenschutz#hosting`'s.
-    // The copy holds the documents a LIST names: Niederösterreich's rows and those of
-    // Tirol's Gesetze carry none (`parseNoeList`, `parseTirolList`), so of the four Länder
-    // the sentence names, two are kept as rows only, and it says so. Vorarlberg's rows
-    // name documents, under a path its `robots.txt` excludes, and the archive job obeys
-    // that file (`docs/decisions/foundations.md`, 05.12.2026): rows only there too.
-    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen. Für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine, und Vorarlbergs Dokumente ruft er nicht ab, weil die Seite des Landes das Programmen untersagt. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+    // kept a daily copy of the Länder's lists and of documents they name since 02.11.2026
+    // (`deploy/bin/laender-archive.mjs`), which no page reads. It now says what a reader
+    // sees and that the copy exists. The COPY is the subject of what it leaves out, not
+    // the monitor: the monitor's reader does fetch Vorarlberg's documents for the
+    // comparisons; only the archive job, which obeys `robots.txt`
+    // (`docs/decisions/foundations.md`, „The archive job obeys `robots.txt`"), leaves
+    // them out. Niederösterreich's rows and those of Tirol's Gesetze name no documents
+    // (`parseNoeList`, `parseTirolList`), so they are kept as rows only, and it says so.
+    // „samt Dokumenten", without the article, claims no completeness: what else the copy
+    // leaves out stands on `/datenschutz#hosting`, which the sentence links, and is not
+    // repeated here (`docs/decisions/legal.md`, „Each of the prose pages has one job, and
+    // a fact stands on one of them").
+    keptByMonitor: {
+      before: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt Dokumenten, die diese Listen nennen. Die Listen Niederösterreichs und der Tiroler Gesetzesentwürfe nennen keine, und Vorarlbergs Dokumente nimmt die Kopie nicht auf, weil die Seite des Landes sie vom Abruf durch Programme ausschließt. Was die Kopie sonst auslässt, steht in der ',
+      link: DATENSCHUTZ_HOSTING_LINK,
+      after: '. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+    },
   },
   {
     key: 'tgu',

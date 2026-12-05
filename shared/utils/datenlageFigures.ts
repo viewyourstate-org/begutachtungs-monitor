@@ -13,6 +13,7 @@
 import type { DatenlageGroupCount, DatenlageLandCount, DatenlageRecord, LandCode } from '../types'
 import countData from '../data/datenlage.json'
 import { DATENLAGE_SOURCES, type DatenlageBedarf, type DatenlageSourceKey, type DatenlageStep } from './datenlage'
+import type { DatenlageLinkedText } from './datenlageLinks'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { romanToInt } from './gp'
@@ -371,7 +372,7 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
  * The block's intro, the section's three sentences, cut around the link to
  * `/genauigkeit` so the component can link the name without retyping them.
  */
-export function datenlageBedarfIntro(r = GENAUIGKEIT): { before: string; link: { label: string; href: string }; after: string } {
+export function datenlageBedarfIntro(r = GENAUIGKEIT): DatenlageLinkedText {
   return {
     before: 'Wie viel der Monitor von einer Änderung zeigen kann, hängt an dem, was die Quellen veröffentlichen. Mit diesen Angaben könnte er mehr zeigen und sicherer prüfen. Die Zahlen sind die der Seite ',
     link: { label: 'Genauigkeit', href: GENAUIGKEIT_PATH },
