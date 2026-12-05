@@ -302,9 +302,18 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                  frame renders nothing until then, so the summary moves down
                  when they come. On the Ministerialentwurf's page this happens
                  below the first screen (measured 03.12.2026); a reader who
-                 lands on `#entwurf` by a link can see it. Accepted. -->
+                 lands on `#entwurf` by a link can see it. Accepted.
+                 A credit line under it (05.12.2026), as under „Worum geht
+                 es?": the text is the Land's, printed in its words, and a
+                 text on a draft page says where it comes from. It names the
+                 Land and links the draft's page there, the address „Beim
+                 Land … ansehen" uses. -->
             <PageSubsection v-if="summaryBlocks.length" heading="Kurzinformation des Landes">
               <DraftDescription :blocks="summaryBlocks" />
+              <SectionCredits :sources="[]" :marked="false">
+                <span>Quelle: Land {{ landName }}</span>
+                <ExternalLink :href="detail.draft.url" class="link-muted">Kurzinformation</ExternalLink>
+              </SectionCredits>
             </PageSubsection>
             <!-- What the draft would do to the law in force, § by §, read
                  from the Land's own Textgegenüberstellung — where the
