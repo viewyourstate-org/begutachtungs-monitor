@@ -324,7 +324,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                  from the Land's own Textgegenüberstellung — where the
                  Ministerialentwurf's page asks the same question, after the
                  summary and before the documents (22.10.2026). -->
-            <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" />
+            <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
             <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
               <GapNote v-if="tguListed" kind="outOfScope" text="Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten." class="text-sm text-ink-secondary" />
               <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />

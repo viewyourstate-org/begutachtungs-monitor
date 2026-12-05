@@ -23,6 +23,20 @@ export const RIS_KIND_LABEL: Record<RisConsultationKind, string> = {
   unbestimmt: 'Entwurf',
 }
 
+/**
+ * The name of a law's text where the Textgegenüberstellung gives the law no
+ * heading of its own (a one-law annex without an Artikel line). Until
+ * 05.12.2026 every such group read „Gesetzestext", over a Verordnung too.
+ * „Rechtstext" for a record whose title names no type word, claiming no kind.
+ * Rejected: the law's name from the annex, which on a one-law annex repeats
+ * the page's title at full length.
+ */
+export const UNTITLED_TEXT_DE: Record<RisConsultationKind, string> = {
+  verordnung: 'Verordnungstext',
+  gesetz: 'Gesetzestext',
+  unbestimmt: 'Rechtstext',
+}
+
 // --- Measured surface: exported for tests and harness scripts, not for the app. ---
 /** Plural, for counts and headings. */
 export const RIS_KIND_PLURAL: Record<RisConsultationKind, string> = {

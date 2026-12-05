@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance, Ref } from 'vue'
-import type { LandCode, LandExplanationsResponse, LandLawDiffResponse, LandReasoningResponse, ReasoningDiffEntry, LandTextStation, LawDiffSegment, LawDiffUnit, LawStationId } from '#shared/types'
+import type { LandCode, LandDraftKind, LandExplanationsResponse, LandLawDiffResponse, LandReasoningResponse, ReasoningDiffEntry, LandTextStation, LawDiffSegment, LawDiffUnit, LawStationId } from '#shared/types'
 import { isNovelleUnits } from '#shared/utils/changeShare'
 import { diffUnitKey } from '#shared/utils/diffKey'
 import { formatDateDe } from '#shared/utils/format'
 import { landDiffKey, landExplanationsKey, landLawGroupTitle, landReasoningKey, landShortTitle } from '#shared/utils/laender'
 import { lawStationPairQuestion } from '#shared/utils/lawStations'
+import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
 import { BADGE_CLASS, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
 import { IN_FORCE_MARK, moveTargets, reachesGroups, renumberedNote, withheldGroups, withheldMatches, type Reach } from '~/utils/landWithheld'
@@ -54,7 +55,9 @@ const props = withDefaults(defineProps<{
   to?: LandTextStation
   /** The draft as its page cites it (`LandDraftPage.citeAs`), for „Zitieren" at a unit; without it the Entwurf and the Textgegenüberstellung are cited nowhere. */
   citeAs?: string
-}>(), { from: 'entwurf', to: 'lgbl' })
+  /** Gesetz or Verordnung, for the name of a law the Textgegenüberstellung gives no heading (`UNTITLED_TEXT_DE`). */
+  kind?: LandDraftKind
+}>(), { from: 'entwurf', to: 'lgbl', kind: 'gesetz' })
 
 /* Keyed by draft and pair, so two instances never share an answer meant
    for one of them (`landDiffKey`).
@@ -449,7 +452,7 @@ const hasUnits = computed(() => units.value.length > 0)
         <DiffGroup
           v-for="g in groups"
           :key="g.article"
-          :title="g.title"
+          :title="g.title || UNTITLED_TEXT_DE[props.kind]"
           :badges="badgeCounts(g.counts, BADGE_LABEL)"
           :withheld="g.withheld.length"
           :unchecked="g.unchecked"

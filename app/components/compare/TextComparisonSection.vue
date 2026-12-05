@@ -15,7 +15,8 @@
  * neighbouring questions and a second visual language would suggest a
  * difference that is not there.
  */
-import type { AnnexWithheldCause, ConsolidatedTextResponse, EnactedLawsResponse, EnactedParagraph, TextComparisonResponse, TextComparisonRow } from '#shared/types'
+import type { AnnexWithheldCause, RisConsultationKind, ConsolidatedTextResponse, EnactedLawsResponse, EnactedParagraph, TextComparisonResponse, TextComparisonRow } from '#shared/types'
+import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { mixedPublishers, parliamentDocumentSource, PUBLISHER_NAME_DE, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
 import { annexBadge, annexParas, groupAnnexRows, placeAtParagraphs, type AnnexPara, type PlacedLesefassung } from '~/utils/annexGroups'
@@ -62,7 +63,11 @@ const props = defineProps<{
    */
   apiBase?: string
   withoutLayers?: boolean
+  /** A RIS record's kind, for the name of a law the annex gives no heading (`UNTITLED_TEXT_DE`); a Ministerialentwurf and a Vorlage are laws. */
+  kind?: RisConsultationKind
 }>()
+
+const untitledText = computed(() => UNTITLED_TEXT_DE[props.kind ?? 'gesetz'])
 
 /** `/api/drafts/XXVIII/40` or `/api/ris-drafts/BEGUT_…` — the section's two endpoints hang off it. */
 const base = computed(() => props.apiBase ?? (props.risId ? `/api/ris-drafts/${props.risId}` : `/api/drafts/${props.gp}/${props.inr}`))
@@ -473,7 +478,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
         <DiffGroup
           v-for="g in renderedGroups"
           :key="g.key"
-          :title="g.article"
+          :title="g.article || untitledText"
           :badges="badgeCounts(g.counts, BADGE_LABEL)"
           :withheld="g.withheld"
           :unchecked="g.unchecked"
@@ -679,7 +684,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
           @more="showAll(g.key)"
         />
         <section v-for="r in plainRest" :key="r.law ?? ''" class="border-b border-hairline px-4 py-3 last-of-type:border-b-0">
-          <p class="text-sm font-semibold text-ink">{{ r.law || 'Gesetzestext' }}</p>
+          <p class="text-sm font-semibold text-ink">{{ r.law || untitledText }}</p>
           <AnnexLawEnd :end="r" outside-annex :enacted="r.law !== null && enactedLaws.has(r.law)" :undivided="!!data?.boundaryNote" class="mt-1" />
         </section>
         <!-- Same wording as the § comparison (`NoMatches`). -->

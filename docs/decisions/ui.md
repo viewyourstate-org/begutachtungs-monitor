@@ -796,6 +796,12 @@ the reasoning in full stands in that component's header comment.
   the legal term, stays out of reader copy. The harness's own reason strings
   (`STRICT_UNCHECKED`, the annex gate's reasons) keep their words: the page
   never prints them.
+- **A law the Textgegenüberstellung gives no heading is named by the
+  draft's kind** (maintainer, 05.12.2026; `UNTITLED_TEXT_DE`):
+  „Gesetzestext", „Verordnungstext", and „Rechtstext" for a RIS record
+  whose title names no type word. Every such group read „Gesetzestext"
+  until then, over a Verordnung too. Rejected: the law's name from the
+  annex, which on a one-law annex repeats the page's title at full length.
 - **One heading named in running text stands in „…"; two or more headings
   stand as a list** (maintainer, 03.12.2026). A heading keeps its capital,
   so in a sentence it is quoted as a name. Several joined by commas and
