@@ -56,6 +56,19 @@
  *     Ausschussbericht, read as text for Oberösterreich, and keeps
  *     „Stellungnahmen verlinkt er beim Land" word for word, because
  *     `docs/decisions/legal.md` rests a rule on that sentence.
+ *   - Oberösterreich has an entry of its own since 05.12.2026 (maintainer):
+ *     the Land's terms of use, section „Informationsweiterverwendung",
+ *     read at the source that day, release „sämtliche Informationen, Daten
+ *     und Dokumente auf den Internetseiten des Landes Oberösterreich" for
+ *     reuse free of charge, unless stated otherwise at the single item,
+ *     with a source line („z.B. ‚Quelle: Land Oberösterreich'"), and not
+ *     what the Land offers „auf externen Internetseiten". The entry gives
+ *     the terms in the Land's own words and says what they leave open,
+ *     whether the Landtag's information system is such a page. It opens
+ *     with no label of ours: „Keine Open-Data-Lizenz, aber eine Erlaubnis"
+ *     made the entry after it, „Keine Open-Data-Lizenz ausgewiesen", read
+ *     as „no permission" (maintainer, 05.12.2026). The credit lines name
+ *     „Land Oberösterreich" (`landPublisherDe`).
  *
  * Read again at the sources on 04.12.2026, nothing changed: Parliament's
  * overview „Daten und Lizenz" („25 Datensätze, die unter CC BY 4.0
@@ -83,23 +96,30 @@ usePageSeo({
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
 
 /**
- * The Länder that state no open-data licence for the pages the monitor
- * reads. `also` names a second system read for that Land, the Landtag's:
- * Tirol's stood here from the start; Oberösterreich's and Salzburg's were
- * read and not named until 05.12.2026. Their addresses are the ones
- * `docs/research/landtagsregister.md` records, and it records neither
- * system with terms of its own.
+ * The Länder that state no open-data licence and no other permission for
+ * the pages the monitor reads. `also` names a second system read for that
+ * Land, the Landtag's: Tirol's stood here from the start; Salzburg's was
+ * read and not named until 05.12.2026. Its address is the one
+ * `docs/research/landtagsregister.md` records, and it records the system
+ * with no terms of its own. Oberösterreich stands in an entry of its own
+ * (`OOE`), because its terms of use permit reuse.
  */
 const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: { label: string; href: string } }[] = [
   { name: 'Burgenland', label: 'apps.bgld.gv.at', href: 'https://apps.bgld.gv.at/web/landesrecht.nsf/begutachtungen_aktuell.xsp' },
   { name: 'Kärnten', label: 'ktn.gv.at', href: 'https://www.ktn.gv.at/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/akt%5fBeg%5fLG' },
   { name: 'Niederösterreich', label: 'noe.gv.at', href: 'https://www.noe.gv.at/noe/Kontakt-Landesverwaltung/Buergerbegutachtung.html' },
-  { name: 'Oberösterreich', label: 'land-oberoesterreich.gv.at', href: 'https://www.land-oberoesterreich.gv.at/35987.htm', also: { label: 'Landtagsinformationssystem', href: 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp' } },
   { name: 'Salzburg', label: 'service.salzburg.gv.at', href: 'https://service.salzburg.gv.at/pub/list/gesetz_entw/landesrecht-list', also: { label: 'Parlamentarische Materialien des Landtags', href: 'https://www.salzburg.gv.at/pol/landtag/parlamentarische-materialien' } },
   { name: 'Steiermark', label: 'PALLAST, das Dokumentensystem des Landtags', href: 'https://pallast2.stmk.gv.at/pallast-p/pub/documents?type=BEGUTACHTUNGSVERFAHREN&sort=tssubmit&order=desc' },
   { name: 'Tirol', label: 'tirol.gv.at', href: 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/', also: { label: 'Landtagsevidenz', href: 'https://lte.tirol.gv.at/public/index.xhtml' } },
   { name: 'Vorarlberg', label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' },
 ]
+
+/** Oberösterreich's addresses and the terms its entry rests on (read 05.12.2026). */
+const OOE = {
+  terms: 'https://www.land-oberoesterreich.gv.at/nutzungsbedingungen.htm',
+  land: 'https://www.land-oberoesterreich.gv.at/35987.htm',
+  landtag: 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp',
+}
 </script>
 
 <template>
@@ -210,6 +230,20 @@ const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also
               href="https://www.data.gv.at/datasets?query=%22Verordnungsbegutachtungen+Tirol%22"
               class="link-inline"
             >Informationsregister auf data.gv.at</ExternalLink>.
+          </dd>
+        </div>
+        <div id="oberoesterreich">
+          <dt>Land Oberösterreich</dt>
+          <dd>
+            Nach den
+            <ExternalLink :href="OOE.terms" class="link-inline">Nutzungsbedingungen des Landes</ExternalLink>
+            stehen Informationen, Daten und Dokumente auf
+            <ExternalLink :href="OOE.land" class="link-inline">land-oberoesterreich.gv.at</ExternalLink>
+            kostenlos zur Weiterverwendung bereit, mit Quellenangabe und
+            soweit bei der einzelnen Information nichts anderes festgelegt
+            ist. Ob das auch für das
+            <ExternalLink :href="OOE.landtag" class="link-inline">Landtagsinformationssystem</ExternalLink>
+            gilt, sagen die Bedingungen nicht.
           </dd>
         </div>
         <div id="laender-ohne-lizenz">
