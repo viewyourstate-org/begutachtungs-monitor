@@ -30,6 +30,23 @@ const props = defineProps<{
 }>()
 
 const displayTitle = computed(() => keepDashWithPrecedingWord(props.title))
+
+/**
+ * Above this many characters the heading is set one step smaller, 24 px on
+ * a laptop and 20 on a phone instead of 30 and 24 (05.12.2026, maintainer).
+ * Measured that day: RIS records median 50, p90 171, at most 635, 29 of
+ * 225 over 150 — a Verordnung without a Kurztitel, whose heading is the
+ * whole title; a Ministerialentwurf's heading at most 209, one of 168 over.
+ * Nothing is cut: a cut at three lines with „Ganzen Titel lesen" was built
+ * and rejected the same day (it hid information), and so was putting the
+ * long title under it into that fold. Accepted: a long heading is then
+ * smaller than the page's chapter heads (`section-heading`, 24 and 30 px);
+ * at six to twenty lines it carries the top by its mass. One more step
+ * was rejected: at 18 px it would equal a sub-section's h3 and stand
+ * barely above the 16-px body.
+ */
+const HEADING_LONG_CHARS = 150
+const long = computed(() => props.title.length > HEADING_LONG_CHARS)
 </script>
 
 <template>
@@ -55,7 +72,8 @@ const displayTitle = computed(() => keepDashWithPrecedingWord(props.title))
          (lang="de-AT" is set) and breaks as a last resort rather than
          scrolling the page sideways. -->
     <h1
-      class="mt-3 text-2xl font-semibold text-ink hyphens-auto break-words sm:text-3xl"
+      class="mt-3 font-semibold text-ink hyphens-auto break-words"
+      :class="long ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'"
     >
       {{ displayTitle }}
     </h1>

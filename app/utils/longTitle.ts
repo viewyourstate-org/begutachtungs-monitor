@@ -50,5 +50,29 @@ export function ledeLongTitle(longTitle: string | null | undefined, title: strin
     }
   }
   text = text.trim()
-  return text && norm(text) !== heading ? text : null
+  return text && norm(text) !== heading && !onlyAddsTheMinister(norm(text), heading) ? text : null
+}
+
+/** The one issuer the byline already names: a single federal minister, without a second body that must agree. */
+const MINISTER_RE = /^(?:des Bundesministers|der Bundesministerin)\s/
+const SECOND_BODY_RE = /\bEinvernehmen\b|\bund (?:des|der|dem) Bundes|\bmit (?:dem|der) Bundes/
+
+/**
+ * Whether the long title is the heading with only the issuing minister put
+ * in after its first word (05.12.2026): „Verordnung, mit der die …" under
+ * „Verordnung des Bundesministers für Land- und Forstwirtschaft, Klima- und
+ * Umweltschutz, Regionen und Wasserwirtschaft, mit der die …". The byline
+ * names that ministry („Vom Bundesministerium für …"), so the line would
+ * repeat the heading. Compared whole, never cut at a comma: ministries'
+ * names hold commas. Kept wherever the middle says more than one minister:
+ * „im Einvernehmen mit", a second minister, „der Bundesregierung", „des
+ * Bundeskanzlers".
+ */
+function onlyAddsTheMinister(long: string, heading: string): boolean {
+  const first = /^\S+?(?=[\s,]|$)/.exec(heading)?.[0]
+  if (!first || !long.startsWith(`${first} `)) return false
+  const tail = heading.slice(first.length)
+  if (!tail || !long.endsWith(tail)) return false
+  const middle = long.slice(first.length + 1, long.length - tail.length).trim()
+  return MINISTER_RE.test(`${middle} `) && !SECOND_BODY_RE.test(middle)
 }

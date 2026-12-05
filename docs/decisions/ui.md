@@ -70,6 +70,35 @@ the reasoning in full stands in that component's header comment.
   below the first screen), and „Von", „Thema" and „Ziele" as one grey
   frame under the title (it pushed the state card down about 140 px on a
   phone, to the edge of the first screen).
+- **A heading over 150 characters is set one step smaller, and nothing of
+  it is cut** (05.12.2026, maintainer; `DraftHeader`): 24 px on a laptop
+  and 20 on a phone instead of 30 and 24. It is the RIS record of a
+  Verordnung without a Kurztitel, whose heading is the whole title: 29 of
+  225 records over 150 characters, up to 635; one Ministerialentwurf of
+  168. Accepted (maintainer): such a heading is smaller than the chapter
+  heads below it (`section-heading`, 24 and 30 px); at six to twenty lines
+  it carries the top by its mass. Rejected: a further step for headings
+  over 300 characters (5 of 225), which at 18 px would equal a
+  sub-section's h3 and read as a bold paragraph. Measured that day with
+  the one step: 172 characters run to 3 lines on a laptop and 6 on a
+  phone, 635 to 12 and 21. The fold under the long title reads „Ganzen
+  Langtitel lesen": it opens the long title, the heading is the title.
+  Built and rejected the
+  same day, on the page: the heading cut at three lines with „Ganzen Titel
+  lesen", and then the long title moved into that fold to calm the header
+  (both hid information). Rejected before: a short heading of our own (a
+  name the source does not give).
+- **The long title under a RIS record's heading goes where it only adds the
+  minister** (05.12.2026, maintainer; `onlyAddsTheMinister` in
+  `longTitle.ts`): exactly the heading with „des Bundesministers …" or „der
+  Bundesministerin …" after its first word, which „Vom Bundesministerium …"
+  already says. Compared whole, never cut at a comma, since ministries'
+  names hold commas. It stays wherever the middle names more: „im
+  Einvernehmen mit", a second minister, „der Bundesregierung", „des
+  Bundeskanzlers", an office („des Bundesamtes für Eich- und
+  Vermessungswesen"), and wherever anything else differs, a missing space
+  in RIS included. Measured that day: the line goes on 16 of 225 records,
+  all 16 read; it stays on 180.
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
   sections of their own: the rail has no station for them.

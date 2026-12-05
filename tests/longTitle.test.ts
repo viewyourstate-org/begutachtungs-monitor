@@ -36,4 +36,30 @@ describe('ledeLongTitle', () => {
   it('leaves a long title without a parenthetical alone', () => {
     expect(ledeLongTitle('Verordnung über die Ausbildung', 'Ausbildungsordnung')).toBe('Verordnung über die Ausbildung')
   })
+
+  describe('a long title that only puts in the minister (05.12.2026)', () => {
+    const heading = 'Verordnung, mit der die Verordnung über Qualifikationsmaßnahmen geändert wird'
+    const tail = ', mit der die Verordnung über Qualifikationsmaßnahmen geändert wird'
+
+    it('is null where the minister alone stands after the first word, commas in the ministry included', () => {
+      expect(ledeLongTitle(`Verordnung des Bundesministers für Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft${tail}`, heading)).toBeNull()
+      expect(ledeLongTitle(`Verordnung der Bundesministerin für Frauen, Wissenschaft und Forschung${tail}`, heading)).toBeNull()
+    })
+
+    it('stays where the middle names more than one minister', () => {
+      for (const middle of [
+        'des Bundesministers für Finanzen im Einvernehmen mit dem Bundesminister für Arbeit',
+        'der Bundesministerin für Justiz und des Bundesministers für Inneres',
+        'der Bundesregierung',
+        'des Bundeskanzlers',
+      ]) {
+        expect(ledeLongTitle(`Verordnung ${middle}${tail}`, heading)).toBe(`Verordnung ${middle}${tail}`)
+      }
+    })
+
+    it('stays where anything else differs from the heading', () => {
+      const other = 'Verordnung des Bundesministers für Finanzen, mit der die Verordnung über Qualifikationsmaßnahmen aufgehoben wird'
+      expect(ledeLongTitle(other, heading)).toBe(other)
+    })
+  })
 })
