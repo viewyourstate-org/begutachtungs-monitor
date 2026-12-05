@@ -5,6 +5,7 @@ import { EU_MEMBER_STATE_ECI, euCitizensInitiativeAddress, euCitizensInitiativeP
 import { splitGap } from '../shared/utils/gaps'
 import { ECI_DETAILS_FIELDS, ECI_LIST_FIELDS, eciDay, eciDetailsUrl, eciListUrl, eciOpenOn, eciPageUrl, parseEciDetails, parseEciList } from '../server/utils/eu/eciRegister'
 import { ECI_KNOWN_STEPS, euBuergerinitiativeView } from '../app/utils/euBuergerinitiative'
+import { doorsIn } from '../app/utils/pageDoors'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows } from '../app/utils/euEciList'
 
 /**
@@ -203,8 +204,14 @@ describe('the page of an initiative', () => {
     expect(v.stations.find((s) => s.id === 'pruefung')!.gap).toBe('Nach der Sammlung prüfen die Mitgliedstaaten die Unterstützungsbekundungen.')
     expect(v.stations.filter((s) => s.ahead).slice(1).every((s) => s.gap === null)).toBe(true)
     expect(v.sections.map((s) => s.id)).toEqual(['registrierung', 'sammlung'])
-    expect(v.action).toEqual({
-      end: '2027-11-13', heading: null, href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen',
+    expect(v.doors).toEqual([{
+      id: 'unterstuetzen',
+      // The door once more at the end of „Sammlung", and nowhere else.
+      section: 'eu-sammlung',
+      frist: true,
+      deadline: '2027-11-13',
+      heading: null,
+      station: null,
       // No sentence of ours: the day is the heading's, the way the button's. Above the button, the Commission's words on what a million signatures bring.
       note: null,
       quote: {
@@ -212,11 +219,10 @@ describe('the page of an initiative', () => {
         source: 'Europäische Kommission',
       },
       gap: null,
-    })
+      actions: [{ kind: 'link', href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen' }],
+    }])
     const sammlung = v.sections.find((s) => s.id === 'sammlung')!
-    // The door once more at the end of „Sammlung", with the card's label, and nowhere else.
-    expect(v.sections.filter((s) => s.doors).map((s) => s.id)).toEqual(['sammlung'])
-    expect(sammlung.doors).toEqual([{ href: 'https://eci.ec.europa.eu/069/public/?lg=de', label: 'Bürgerinitiative unterstützen', deadline: '2027-11-13' }])
+    expect(sammlung.elementId).toBe('eu-sammlung')
     expect(sammlung.facts.map((f) => [f.title, f.parts])).toEqual([
       ['Beginn', ['13.11.2026']],
       ['Ende', ['bis 13.11.2027']],
@@ -229,20 +235,20 @@ describe('the page of an initiative', () => {
 
   it('has no door once the last day has passed, whatever the cached status says', () => {
     const v = view('ongoing', '2027-11-14')
-    expect(v.action).toBeNull()
-    expect(v.sections.some((s) => s.doors)).toBe(false)
+    expect(v.doors).toEqual([])
     expect(v.status).toBe('Sammlung beendet')
     expect(v.stations.find((s) => s.id === 'sammlung')!.facts).toEqual(['begonnen am 13.11.2026', 'beendet am 13.11.2027'])
     // On the last day itself, the door stands.
-    expect(view('ongoing', '2027-11-13').action?.end).toBe('2027-11-13')
+    expect(view('ongoing', '2027-11-13').doors[0]?.deadline).toBe('2027-11-13')
   })
 
   it('without a link to sign: no button, a gap sentence', () => {
     const v = euBuergerinitiativeView({ ...details('ongoing'), supportLink: null }, TODAY)
     // No link, no sentence about it: the gap sentence alone, and no second door.
-    expect(v.action).toMatchObject({ href: null, note: null, quote: null })
-    expect(splitGap(v.action!.gap)?.lead).toBe('Nicht veröffentlicht')
-    expect(v.sections.some((s) => s.doors)).toBe(false)
+    expect(v.doors[0]).toMatchObject({ actions: [], note: null, quote: null })
+    expect(splitGap(v.doors[0]!.gap)?.lead).toBe('Nicht veröffentlicht')
+    // No action: so no short card at the end of „Sammlung" (`doorsIn`).
+    expect(doorsIn(v.doors, 'eu-sammlung')).toEqual([])
   })
 
   it('registered, no start set: „Registriert", the collection ahead with one line', () => {
@@ -251,7 +257,7 @@ describe('the page of an initiative', () => {
     expect(rail(v)).toEqual(['Registrierung *', 'Sammlung (ahead)', 'Prüfung (ahead)', 'Einreichung (ahead)', 'Antwort der Kommission (ahead)'])
     expect(v.stations[1]!.gap).toBe('Das Register nennt noch keinen Beginn der Sammlung.')
     expect(v.sections.map((s) => s.id)).toEqual(['registrierung'])
-    expect(v.action).toBeNull()
+    expect(v.doors).toEqual([])
   })
 
   it('registered with a start day: the collection ahead says when it begins', () => {
@@ -281,7 +287,7 @@ describe('the page of an initiative', () => {
     expect(einreichung.facts[1]!.parts).toEqual(['1.117.104'])
     // The collection had no running count; the sentence says where the count stands.
     expect(v.sections.find((s) => s.id === 'sammlung')!.notes).toEqual([expect.stringContaining('„Einreichung“')])
-    expect(v.action).toBeNull()
+    expect(v.doors).toEqual([])
   })
 
   it('answered: five stations reached, the answer highlighted, its links under our names', () => {
@@ -310,7 +316,7 @@ describe('the page of an initiative', () => {
     expect(rail(v)).toEqual(['Registrierung', 'Sammlung', 'Zurückgezogen *'])
     expect(v.stations.at(-1)!.facts).toEqual(['laut Register am 18.09.2024'])
     expect(v.sections.map((s) => s.id)).toEqual(['registrierung', 'sammlung', 'ruecknahme'])
-    expect(v.action).toBeNull()
+    expect(v.doors).toEqual([])
   })
 
   it('not enough support: ends on its own station, worded as the register\'s statement', () => {

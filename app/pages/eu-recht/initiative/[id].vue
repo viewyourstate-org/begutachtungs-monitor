@@ -6,17 +6,17 @@
  * that closed: a closed window stays a page, with what was open, until
  * when, and how many contributions the portal counts.
  *
- * THE DETAIL PAGES' GRAMMAR (`docs/decisions.md`, „The detail pages"): the
- * head (`DraftHeader`), the state card of every detail page
- * (`ProcedureCard`) with the EU rail in it (`EuRail`), then a section per
- * reached station in the rail's order (`EuStationSection`). Every word
- * comes from `euInitiativeView`.
+ * THE DETAIL PAGES' GRAMMAR (`docs/decisions/ui.md`, „The detail pages"),
+ * on their skeleton (`DetailPage`): the head (`DraftHeader`), the state
+ * card of every detail page (`ProcedureCard`) with the EU rail in it
+ * (`EuRail`), then a section per reached station in the rail's order
+ * (`EuStationSection`). Every word comes from `euInitiativeView`.
  *
- * THE DOOR STANDS TWICE. While a window is open, a draft's door card under
- * the state card leads to the portal's page of the initiative, where the
- * contribution is made (`EuWindowAction`, shared with a proposal's page);
- * the same door stands once more at the end of the section that holds the
- * window (`EuRailSection.door`).
+ * THE DOOR STANDS TWICE. While a window is open, a door card under the
+ * state card leads to the portal's page of the initiative, where the
+ * contribution is made; the same door stands once more at the end of the
+ * section that holds the window. Both are the skeleton's (`DetailPage`,
+ * `DetailSection`), drawn from the view's `doors` (`euDoor`).
  *
  * Nothing about a person: the page shows only what `parseInitiative`'s
  * fixed list of fields lets through, never an official's name or address.
@@ -74,8 +74,18 @@ const routesLink = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <template v-if="unknown">
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="data"
+    :loading-label="DE.loading"
+    :back="{ to: back, label: DE.back }"
+    :doors="view?.doors"
+    :replaced="unknown"
+    :ready="data?.state === 'gefunden' && view !== null"
+    @retry="refresh()"
+  >
+    <template #replacement>
       <h1 class="page-title">
         {{ EU_PAGE_TITLE_DE }}
       </h1>
@@ -83,55 +93,52 @@ const routesLink = computed(() => {
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>
       </EmptyState>
     </template>
-    <FetchGate
-      v-else
-      :status="status"
-      :error="error"
-      :data="data"
-      :loading-label="DE.loading"
-      @retry="refresh()"
-    >
-      <template #default="{ data: answer }">
-        <BackLink :to="back" :label="DE.back" />
-        <template v-if="answer.state === 'ungelesen'">
-          <h1 class="page-title mt-4">
-            {{ DE.untitled(answer.id) }}
-          </h1>
-          <GapNote kind="unavailable" class="mt-6 text-ink-secondary" role="status">
-            {{ DE.unread }}
-            <ExternalLink :href="answer.url" class="link-inline">{{ DE.unreadLink }}</ExternalLink>
-          </GapNote>
-        </template>
-        <template v-else-if="view">
-          <DraftHeader :title="view.title">
-            <template #source>
-              <ExternalLink :href="view.url" class="link-inline tap-target">{{ DE.source }}</ExternalLink>
-            </template>
-            <template #identity>
-              <span class="text-sm font-medium text-ink-muted">{{ DE.identity }}</span>
-            </template>
-            <p v-if="view.titleNote" class="mt-1 text-sm text-ink-muted">
-              {{ view.titleNote }}
-            </p>
-            <p v-if="view.actType" class="mt-2 text-sm text-ink-secondary">
-              {{ view.actType }}
-            </p>
-          </DraftHeader>
-
-          <!-- The state card of every detail page, with the EU rail. -->
-          <ProcedureCard :status="view.status" :link="routesLink">
-            <template #rail>
-              <EuRail class="mt-4" :stations="view.stations" :label="view.heading" />
-            </template>
-          </ProcedureCard>
-
-          <!-- The doors: under the state card, where a draft's page has them;
-               one card per closing day, soonest first (`DraftDoorCard`). -->
-          <EuWindowAction v-for="(action, n) in view.actions" :key="action.end ?? 'ohne-tag'" :action="action" :stacked="n > 0" />
-
-          <EuStationSection v-for="sec in view.sections" :key="sec.id" :section="sec" />
-        </template>
+    <template #fallback="{ data: answer }">
+      <template v-if="answer.state === 'ungelesen'">
+        <h1 class="page-title mt-4">
+          {{ DE.untitled(answer.id) }}
+        </h1>
+        <GapNote kind="unavailable" class="mt-6 text-ink-secondary" role="status">
+          {{ DE.unread }}
+          <ExternalLink :href="answer.url" class="link-inline">{{ DE.unreadLink }}</ExternalLink>
+        </GapNote>
       </template>
-    </FetchGate>
-  </div>
+    </template>
+    <template #header>
+      <DraftHeader v-if="view" :title="view.title">
+        <template #source>
+          <!-- The source link and the citation side by side, as on every detail page. -->
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink :href="view.url" class="link-inline tap-target">{{ DE.source }}</ExternalLink>
+            <CiteButton :text="view.citation" subject="Das Vorhaben" />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">{{ DE.identity }}</span>
+        </template>
+        <p v-if="view.titleNote" class="mt-1 text-sm text-ink-muted">
+          {{ view.titleNote }}
+        </p>
+        <p v-if="view.actType" class="mt-2 text-sm text-ink-secondary">
+          {{ view.actType }}
+        </p>
+      </DraftHeader>
+    </template>
+    <template #state>
+      <!-- The state card of every detail page, with the EU rail. -->
+      <ProcedureCard v-if="view" :status="view.status" :link="routesLink">
+        <template #rail>
+          <EuRail class="mt-4" :stations="view.stations" :label="view.heading" />
+        </template>
+      </ProcedureCard>
+    </template>
+    <!-- The doors stand under the state card, one card per closing day,
+         soonest first, and once more at the end of their section: the
+         skeleton's, from `view.doors`. -->
+    <template #default>
+      <template v-if="view">
+        <EuStationSection v-for="sec in view.sections" :key="sec.id" :section="sec" />
+      </template>
+    </template>
+  </DetailPage>
 </template>

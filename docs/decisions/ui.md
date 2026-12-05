@@ -108,16 +108,49 @@ the reasoning in full stands in that component's header comment.
   rail's link into a section exists exactly where the section renders (the
   `sections` and `stationAnchors` computeds of each page; on the Länder
   pages the conditions in `LandStationSections`).
-- **The door stands twice:** once in the door card at the top, once at the
-  end of the section where the decision to file is made, solid, with the
-  card's label (`DoorButton`). Where the card counts down, the second door
-  is the short card (`DraftDoorCard` `compact`, maintainer, 04.12.2026):
-  the same box, tone and heading, its countdown and date, and the buttons
+- **One skeleton for every detail page** (maintainer, 05.12.2026;
+  `app/components/detail/`). `DetailPage` holds the frame and the order
+  above: the reading column (`max-w-3xl`, on the EU pages and the
+  Bundesrecht page too, which were `max-w-4xl` until then; the list and
+  overview pages keep their own width), the loading state, the
+  `<article>`, the back link, the header, the state card, the door cards,
+  then the chapters. Every chapter is a `DetailSection`: the `<section>`
+  with its id and scroll margin, the h2 with its `#` link
+  (`SectionHeading`), a body in the rhythm of `space-y-8`. A page fills
+  places; it draws no shell, no door card and no width of its own. Why: a
+  Land's draft never had the door at the end of its Begutachtung, a
+  Vorlage's waited for its list to load, the repeated door had three shapes
+  on five page kinds, and the bodies drifted between `mt-4`, `mt-8` and
+  `space-y-8`, because every page wrote its frame by hand. Held by
+  `tests/detailPages.test.ts` (every page with a dynamic route segment
+  renders `DetailPage`) and the house rules `detail-section-shell`,
+  `detail-door-card` and `detail-page-width`
+  (`scripts/rules/houseRules.ts`). How to change a detail page: skill
+  `detail-pages`.
+- **The door stands twice:** once in the door card under the state card,
+  once at the end of the section where the decision to take part is made,
+  as the short card (`DoorCard` `compact`, maintainer, 04.12.2026 for a
+  door with a Frist, 05.12.2026 for every door): the same box, tone and
+  heading, its countdown and date where it has them, and the buttons
   only. A reader who came through the rail's link, or past a long list, met
   the bare buttons without their date; the countdown as a line over them
-  (the same day) read as loose text. It lands in the form („A door lands in the
-  form", under „Design and accessibility").
-- **One door card per open window** (20.11.2026, `DraftDoorCard`): two
+  (the same day) read as loose text. Until 05.12.2026 a door without a
+  Frist (a Regierungsvorlage's, a motion's, an Anliegen's) repeated as bare
+  buttons; without its heading a reader could not tell which window they
+  open, and one door had two shapes. A page passes its doors as data
+  (`PageDoor`, `app/utils/pageDoors.ts`), each naming the section it
+  belongs to; `DetailPage` draws the full card and `DetailSection` the
+  short one, so neither can be left out. An action may belong to another
+  section than its door (an Anliegen's Unterstützen at the end of
+  „Eingebracht", its Stellungnahme under the Stellungnahmen; each short
+  card then takes its group's heading, „Unterstützung möglich" over
+  „Unterstützen", not the full card's „Unterstützung und Stellungnahme
+  möglich" over half of it, `DoorGroup.heading`), and an
+  action that would be no action at the section's end stays at the top
+  only (`repeat: false`, with its reason: the RIS record a Verordnung's
+  card falls back to without a Begleitschreiben). It lands in the form („A
+  door lands in the form", under „Design and accessibility").
+- **One door card per open window** (20.11.2026, `DoorCard`): two
   windows open at once are two stacked cards, each with its own heading,
   tone and solid buttons; never the second window's buttons as outlines in
   the first card.
@@ -739,7 +772,8 @@ the reasoning in full stands in that component's header comment.
 - **What a control changes sits at it or below it, never above.** Stable
   headings, selectors in the section head, the source line as a footnote.
 - **Text runs the full width of its column** (maintainer, 17.11.2026). The
-  page column (`max-w-2xl` … `max-w-5xl` on the page's root) is the only
+  page column (`max-w-2xl` … `max-w-5xl` on the page's root; `max-w-3xl`
+  on every detail page, set by `DetailPage`) is the only
   measure; no paragraph, help text, gap sentence, list or method text inside
   it gets a width of its own (`max-w-prose`, `max-w-md`, `…ch`): a narrower
   text leaves a ragged empty band and reads as a layout fault. Boxes that

@@ -17,10 +17,6 @@ const props = defineProps<{
   draft: DraftDetail
   /** The paginated list's endpoint (`/api/drafts/:gp/:inr/statements`). */
   listUrl: string
-  /** The Begutachtung's window is open — the door card's condition. */
-  filingOpen: boolean
-  /** The window's name in the door's heading, as on the card at the top: only where a second door card stands beside it. */
-  station?: string | null
 }>()
 
 /* Above STATEMENTS_CAP only the institutions are read and `unlisted`
@@ -118,13 +114,5 @@ const STATEMENTS_SOURCES: SourceEntry[] = [{ what: 'Stellungnahmen', publisher: 
         :description="draft.active ? 'Die Frist läuft.' : undefined"
       />
     </ListBox>
-    <!-- The card's door once more, under the list where the decision
-         to file is made: the short door card, its countdown and its
-         buttons (`DraftDoorCard` `compact`). The card's condition. -->
-    <DraftDoorCard v-if="filingOpen" compact frist :deadline="draft.deadline" :station="station" class="mt-8">
-      <template #primary>
-        <StatementFormDoors :item-url="draft.parliamentUrl" />
-      </template>
-    </DraftDoorCard>
   </PageSubsection>
 </template>

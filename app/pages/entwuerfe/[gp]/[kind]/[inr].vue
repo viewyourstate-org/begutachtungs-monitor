@@ -3,6 +3,7 @@ import { wegFor, wegHref } from '~/utils/wege'
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ComparisonId, StationId } from '~/utils/spine'
 import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuote'
+import type { PageDoor } from '~/utils/pageDoors'
 import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
 import { citeLineDe } from '#shared/utils/citations'
 import { firstTextNameOf } from '#shared/utils/lawStations'
@@ -238,6 +239,33 @@ const carried = computed(() => (data.value ? carriedDraftsDe(data.value)?.view ?
 
 const filingOpen = computed(() => Boolean(data.value?.enactment.filingOpen))
 
+/* The section that holds the item's own blocks, the Stellungnahmen among
+ * them (`ItemOwnBlocks`): a Vorlage's or a treaty's own station, „Im
+ * Parlament" for a motion, which enters there. */
+const ownSection = computed(() => (kindCopy.value.section ? 'entwurf' : 'parlament'))
+
+/* The door while the Nationalrat takes Stellungnahmen, as on the draft
+ * page for an open Vorlage: no date, because upstream publishes none. What
+ * a Stellungnahme brings, in Parliament's words, only for the kinds whose
+ * form was read (`statementQuoteFor`). It stands once more at the end of
+ * the section that holds the Stellungnahmen (`ownSection`), drawn by that
+ * `DetailSection`, whether or not the list has loaded. */
+const doors = computed<PageDoor[]>(() => {
+  const d = data.value
+  if (!d || !filingOpen.value) return []
+  const quote = doorQuote.value
+  return [{
+    id: 'vorlage',
+    section: ownSection.value,
+    frist: false,
+    heading: `Stellungnahme ${kindCopy.value.zum} ${d.citation} möglich`,
+    note: `Ohne Frist – ${SECOND_ROUND_CLAUSE}.`,
+    quote: quote ? { text: quote, source: STATEMENT_QUOTE_SOURCE } : null,
+    expectation: quote ? 'parlament' : null,
+    actions: [{ kind: 'forms', itemUrl: d.parliamentUrl }],
+  }]
+})
+
 useSeoMeta({
   title: () => (data.value ? `${data.value.citation}: ${data.value.title}` : kindWord.value),
   description: () =>
@@ -249,156 +277,130 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
-    <FetchGate
-      :status="status"
-      :error="error"
-      :data="data"
-      :loading-label="`${kindWord} wird geladen …`"
-      @retry="refresh()"
-    >
-      <template #loading="{ label }">
-        <DraftSkeleton :label="label" />
-      </template>
-      <template #default="{ data }">
-        <article>
-          <BackLink to="/entwuerfe" label="Alle Entwürfe" />
-          <DraftHeader :title="data.title">
-            <template #source>
-              <span class="inline-flex flex-wrap items-center gap-x-4">
-                <ExternalLink :href="data.parliamentUrl" class="link-inline tap-target">Auf parlament.gv.at ansehen</ExternalLink>
-                <CiteButton
-                  :text="citeLineDe(citeAs, data.officialTitle ?? data.title, data.parliamentUrl)"
-                  :subject="kindCopy.subject"
-                />
-              </span>
-            </template>
-            <template #identity>
-              <span class="text-sm font-medium text-ink-muted">
-                <span class="text-ink">{{ kindWord }}</span> {{ data.citation }}
-              </span>
-            </template>
-            <p v-if="data.officialTitle && data.officialTitle !== data.title" class="mt-1 text-sm text-ink-secondary">
-              {{ data.officialTitle }}
-            </p>
-            <p v-if="byline" class="mt-2 text-sm text-ink-secondary">{{ byline }}</p>
-          </DraftHeader>
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="data"
+    :loading-label="`${kindWord} wird geladen …`"
+    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :doors="doors"
+    @retry="refresh()"
+  >
+    <template #loading="{ label }">
+      <DraftSkeleton :label="label" />
+    </template>
+    <template #header="{ data }">
+      <DraftHeader :title="data.title">
+        <template #source>
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink :href="data.parliamentUrl" class="link-inline tap-target">Auf parlament.gv.at ansehen</ExternalLink>
+            <CiteButton
+              :text="citeLineDe(citeAs, data.officialTitle ?? data.title, data.parliamentUrl)"
+              :subject="kindCopy.subject"
+            />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">
+            <span class="text-ink">{{ kindWord }}</span> {{ data.citation }}
+          </span>
+        </template>
+        <p v-if="data.officialTitle && data.officialTitle !== data.title" class="mt-1 text-sm text-ink-secondary">
+          {{ data.officialTitle }}
+        </p>
+        <p v-if="byline" class="mt-2 text-sm text-ink-secondary">{{ byline }}</p>
+      </DraftHeader>
+    </template>
 
-          <!-- What is known about a Begutachtung stands once, as the card's
-               first station (`vorlageStations`, 10.11.2026): pale „keine ·
-               kein Ministerialentwurf" on the list's evidence, the committee's
-               own consultation as an ordinary station, pale „nicht
-               feststellbar" otherwise. The sentence that stood here said the
-               same fact a second time. -->
+    <template #state="{ data }">
+      <!-- What is known about a Begutachtung stands once, as the card's
+           first station (`vorlageStations`, 10.11.2026): pale „keine ·
+           kein Ministerialentwurf" on the list's evidence, the committee's
+           own consultation as an ordinary station, pale „nicht
+           feststellbar" otherwise. The sentence that stood here said the
+           same fact a second time. -->
+      <ProcedureCard
+        :status="vorlageStatusDe(data)"
+        :stations="stationList"
+        :link="allRoutesLink(vorlageWeg)"
+        :anchors="stationAnchors"
+        :comparison-anchors="comparisonAnchors"
+      >
+        <!-- What the rail's first station rests on, opening in place
+             (14.11.2026, `TERMS`): it stood as a note over the list's
+             „Ohne Entwurf" until then, where no row needed it. The rail's
+             rows are links, so the term sits under the rail, not in it;
+             only where the rail states a fact („nicht feststellbar"
+             claims none). -->
+        <template #footer>
+          <div v-if="begutachtungTerm" class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
+            <TermNote :term="begutachtungTerm" />
+          </div>
+        </template>
+      </ProcedureCard>
+    </template>
 
-          <ProcedureCard
-            :status="vorlageStatusDe(data)"
-            :stations="stationList"
-            :link="allRoutesLink(vorlageWeg)"
-            :anchors="stationAnchors"
-            :comparison-anchors="comparisonAnchors"
-          >
-            <!-- What the rail's first station rests on, opening in place
-                 (14.11.2026, `TERMS`): it stood as a note over the list's
-                 „Ohne Entwurf" until then, where no row needed it. The rail's
-                 rows are links, so the term sits under the rail, not in it;
-                 only where the rail states a fact („nicht feststellbar"
-                 claims none). -->
-            <template #footer>
-              <div v-if="begutachtungTerm" class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
-                <TermNote :term="begutachtungTerm" />
-              </div>
-            </template>
-          </ProcedureCard>
+    <template #default="{ data }">
+      <!-- One section per station of the rail (16.11.2026,
+           `ItemOwnBlocks`): a Vorlage's or a treaty's own blocks under
+           its station's name; a motion's inside „Im Parlament", where it
+           enters. Until then „Der Entwurf" and „Stellungnahmen an den
+           Nationalrat" stood here on every kind — two sections the rail
+           does not have. `#entwurf` stays the Vorlage's anchor. -->
+      <DetailSection v-if="kindCopy.section" id="entwurf" :heading="kindCopy.section">
+        <ItemOwnBlocks
+          :item="data"
+          :copy="kindCopy"
+          :api-base="url"
+          :cite-as="citeAs"
+          :amended-laws="amendedLaws"
+          :carried="carried"
+          :shows-annex="showsAnnex"
+          :statements="statements"
+          :filing-open="filingOpen"
+          :statements-item="parliamentItem"
+        />
+      </DetailSection>
 
-          <!-- The door while the Nationalrat takes Stellungnahmen, as on the
-               draft page for an open Vorlage: no date, because upstream
-               publishes none. -->
-          <DraftDoorCard
-            v-if="filingOpen"
-            :frist="false"
-            :deadline="null"
-          >
-            <template #heading>
-              Stellungnahme {{ kindCopy.zum }} {{ data.citation }} möglich
-            </template>
-            <p class="mt-2 text-sm text-ink-secondary">
-              Ohne Frist – {{ SECOND_ROUND_CLAUSE }}.
-            </p>
-            <!-- What a Stellungnahme brings, in Parliament's words; only for
-                 the kinds whose form was read (`statementQuoteFor`). -->
-            <SourceQuote v-if="doorQuote" :text="doorQuote" :source="STATEMENT_QUOTE_SOURCE" />
-            <StatementExpectation v-if="doorQuote" round="parlament" />
-            <template #actions>
-              <StatementFormDoors :item-url="data.parliamentUrl" />
-            </template>
-          </DraftDoorCard>
-
-          <!-- One section per station of the rail (16.11.2026,
-               `ItemOwnBlocks`): a Vorlage's or a treaty's own blocks under
-               its station's name; a motion's inside „Im Parlament", where it
-               enters. Until then „Der Entwurf" and „Stellungnahmen an den
-               Nationalrat" stood here on every kind — two sections the rail
-               does not have. `#entwurf` stays the Vorlage's anchor. -->
-          <section v-if="kindCopy.section" id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-            <SectionHeading id="entwurf-heading" anchor="entwurf">{{ kindCopy.section }}</SectionHeading>
-            <div class="mt-4 space-y-8">
-              <ItemOwnBlocks
-                :item="data"
-                :copy="kindCopy"
-                :api-base="url"
-                :cite-as="citeAs"
-                :amended-laws="amendedLaws"
-                :carried="carried"
-                :shows-annex="showsAnnex"
-                :statements="statements"
-                :filing-open="filingOpen"
-                :statements-item="parliamentItem"
-              />
-            </div>
-          </section>
-
-          <ParliamentStationSection
-            v-if="sections.parlament"
-            :draft="data"
-            :enactment="sections.parlament"
-            :item="parliamentItem"
-            :show-diff="Boolean(parliamentStation) && !noComparison"
-            :parliament-texts="parliamentTextList"
+      <ParliamentStationSection
+        v-if="sections.parlament"
+        :draft="data"
+        :enactment="sections.parlament"
+        :item="parliamentItem"
+        :show-diff="Boolean(parliamentStation) && !noComparison"
+        :parliament-texts="parliamentTextList"
+        :api-base="url"
+        :origin="origin"
+        :first-text="firstText"
+      >
+        <template v-if="!kindCopy.section" #item>
+          <ItemOwnBlocks
+            :item="data"
+            :copy="kindCopy"
             :api-base="url"
-            :origin="origin"
-            :first-text="firstText"
-          >
-            <template v-if="!kindCopy.section" #item>
-              <ItemOwnBlocks
-                :item="data"
-                :copy="kindCopy"
-                :api-base="url"
-                :cite-as="citeAs"
-                :amended-laws="amendedLaws"
-                :carried="carried"
-                :shows-annex="showsAnnex"
-                :statements="statements"
-                :filing-open="filingOpen"
-                :statements-item="parliamentItem"
-                named-documents
-              />
-            </template>
-          </ParliamentStationSection>
-
-          <BgblStationSection
-            v-if="sections.bgbl"
-            :enactment="sections.bgbl"
-            :gp="data.gp"
-            :inr="data.inr"
-            :parliament-texts="parliamentTextList"
-            :api-base="url"
-            :origin="origin"
-            :first-text="firstText"
-            :comparison-gap="noComparison"
+            :cite-as="citeAs"
+            :amended-laws="amendedLaws"
+            :carried="carried"
+            :shows-annex="showsAnnex"
+            :statements="statements"
+            :filing-open="filingOpen"
+            :statements-item="parliamentItem"
+            named-documents
           />
-        </article>
-      </template>
-    </FetchGate>
-  </div>
+        </template>
+      </ParliamentStationSection>
+
+      <BgblStationSection
+        v-if="sections.bgbl"
+        :enactment="sections.bgbl"
+        :gp="data.gp"
+        :inr="data.inr"
+        :parliament-texts="parliamentTextList"
+        :api-base="url"
+        :origin="origin"
+        :first-text="firstText"
+        :comparison-gap="noComparison"
+      />
+    </template>
+  </DetailPage>
 </template>

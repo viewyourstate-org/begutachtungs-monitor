@@ -14,8 +14,9 @@
  *
  * Pure module so vitest can import it relatively.
  */
-import type { LawStationId, TraceLink } from '../types'
+import type { AnliegenKind, LawStationId, TraceLink } from '../types'
 import type { EuOjReference } from '../types/eu'
+import { ANLIEGEN_KIND_LABEL } from './anliegen'
 import { euActTitle } from './eu'
 import { formatDateDe } from './format'
 import { romanToInt } from './gp'
@@ -23,6 +24,18 @@ import { romanToInt } from './gp'
 /** „Ministerialentwurf 115/ME XXVIII. GP" — the draft as Parliament cites it. */
 export function draftCitationDe(citation: string, gp: string): string {
   return `Ministerialentwurf ${citation} ${gp}. GP`
+}
+
+/**
+ * An Anliegen as Parliament cites it, the kind's word first as on its page
+ * (05.12.2026): „Petition 13/PET XXVIII. GP", „Bürgerinitiative 5/BI
+ * XXVIII. GP", „Volksbegehren 98 d.B. XXVIII. GP". A Petition an den
+ * Bundesrat has no period; its citation carries the year
+ * („Petition an den Bundesrat 56/PET-BR/2024").
+ */
+export function anliegenCitationDe(kind: AnliegenKind, citation: string, gp: string): string {
+  const word = ANLIEGEN_KIND_LABEL[kind].one
+  return kind === 'petition-bundesrat' ? `${word} ${citation}` : `${word} ${citation} ${gp}. GP`
 }
 
 /**
@@ -355,4 +368,39 @@ export function euOjCiteDe(oj: EuOjReference): string {
  */
 export function euActCiteDe(act: { label: string; title: string | null; eurLexUrl: string }, oj: EuOjReference | null, eli: string | null): string {
   return citeLineDe(euActTitle(act.title) ?? act.label, oj ? euOjCiteDe(oj) : null, eli ?? act.eurLexUrl)
+}
+
+/**
+ * A proposal of the Commission as a footnote cites it (06.12.2026), in the
+ * act's order (`euActCiteDe`): its title, its COM number, the EUR-Lex
+ * address — „Vorschlag für eine VERORDNUNG … über …, COM(2026) 780,
+ * https://eur-lex.europa.eu/…". The COM number is the part looked up by
+ * hand. Where EUR-Lex gave no title, the page's own name for it
+ * („Vorschlag COM(2026) 780").
+ */
+export function euProposalCiteDe(reference: string, title: string | null | undefined, url: string): string {
+  return title?.trim() ? citeLineDe(title, reference, url) : citeLineDe(`Vorschlag ${reference}`, url)
+}
+
+/**
+ * A European Citizens' Initiative as the register names it, the kind's
+ * word first as for an Anliegen (`anliegenCitationDe`), then its title and
+ * the register's page — „Europäische Bürgerinitiative ECI(2022)000002,
+ * Save Bees and Farmers!, https://citizens-initiative.europa.eu/…". The
+ * registration number is the register's own identifier.
+ */
+export function eciCiteDe(reference: string, title: string | null | undefined, url: string): string {
+  return citeLineDe(`Europäische Bürgerinitiative ${reference}`, title, url)
+}
+
+/**
+ * An initiative of the Commission's portal „Ihre Meinung zählt" (06.12.2026):
+ * „Vorhaben der Europäischen Kommission Ares(2025)2746797, <title>, <the
+ * portal's page>". The number is the initiative's own reference, which the
+ * portal's list of open windows gives the initiative and which is the
+ * reference of its first publication, the planned initiative (`INIT_PLANNED`;
+ * 26 of 26 compared on 05.12.2026). Without one, the kind's word alone.
+ */
+export function euInitiativeCiteDe(reference: string | null | undefined, title: string | null | undefined, url: string): string {
+  return citeLineDe(`Vorhaben der Europäischen Kommission${reference?.trim() ? ` ${reference.trim()}` : ''}`, title, url)
 }

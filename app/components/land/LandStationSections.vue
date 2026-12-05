@@ -9,7 +9,7 @@ import ListBox from '~/components/ui/ListBox.vue'
 
 /**
  * The stations after a Land's Begutachtung, one section each, as the
- * Ministerialentwurf's page has them (22.10.2026): „Regierungsvorlage",
+ * Ministerialentwurf's page has them (22.10.2026): „Die Regierungsvorlage",
  * „Im Landtag", „Im Landesgesetzblatt" — so each row of the bar lands on a
  * heading with its own name.
  * A section renders only once its station is reached (`docs/decisions.md`,
@@ -109,14 +109,11 @@ const reportName = computed(() => {
 </script>
 
 <template>
-  <section
-    v-if="rvStep"
-    id="regierungsvorlage"
-    class="page-section scroll-mt-6"
-    aria-labelledby="regierungsvorlage-heading"
-  >
-    <SectionHeading id="regierungsvorlage-heading" anchor="regierungsvorlage">Regierungsvorlage</SectionHeading>
-    <div class="mt-4">
+  <!-- „Die Regierungsvorlage", as on the Bund's pages (05.12.2026;
+       „Regierungsvorlage" until then). -->
+  <DetailSection v-if="rvStep" id="regierungsvorlage" heading="Die Regierungsvorlage">
+    <!-- The frame and the sentence that says what it lacks are one block. -->
+    <div>
       <FactList :facts="rvFacts">
         <template #value-vorlage>
           <ExternalLink :href="rvStep.url!" class="link-inline">
@@ -131,103 +128,88 @@ const reportName = computed(() => {
     </div>
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
-    <div v-if="offers('entwurf', 'rv')" class="mt-8">
-      <LandLawDiffSection :land="land!" :number="number!" :cite-as="citeAs" from="entwurf" to="rv" :kind="draft.kind" />
-    </div>
-  </section>
+    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land!" :number="number!" :cite-as="citeAs" from="entwurf" to="rv" :kind="draft.kind" />
+  </DetailSection>
 
   <!-- What the Landtag did, as „Im Parlament" says what Parliament did: a
        frame of facts to consult, each in the record's words, and
        the record itself folded under it — until 22.10.2026 the record WAS
        the section, a ruled log of sittings and agendas in which the
        committee and the vote had to be found. -->
-  <section
-    v-if="landtagSteps.length"
-    id="landtag"
-    class="page-section scroll-mt-6"
-    aria-labelledby="landtag-heading"
-  >
-    <SectionHeading id="landtag-heading" anchor="landtag">Im Landtag</SectionHeading>
-    <div class="mt-4 space-y-8">
-      <div v-if="landtagFacts.length">
-        <FactList :facts="landtagFacts">
-          <template #value-ausschuss>
-            <p v-if="landtag?.committee">
-              {{ landtag.committee }}<template v-if="landtag.subcommittee">, mit Unterausschuss</template>
-            </p>
-            <p v-if="landtag?.report && reportName">
-              Bericht
-              <ExternalLink v-if="landtag.report.url" :href="landtag.report.url" class="link-inline">{{ reportName }}</ExternalLink><template v-else>{{ reportName }}</template><template v-if="landtag.report.date">, {{ formatDateDe(landtag.report.date) }}</template>
-            </p>
-          </template>
-          <template v-if="landtag?.motions.length" #value-antraege>
-            <ul class="space-y-1">
-              <li v-for="(m, i) in landtag.motions" :key="i">
-                <LandStepText :step="m" />
-              </li>
-            </ul>
-          </template>
-          <template v-if="voteGap" #value-abstimmung>
-            <GapNote :text="voteGap" class="text-ink-secondary" />
-          </template>
-        </FactList>
-        <SectionCredits :sources="[]" :marked="false">
-          <!-- Oberösterreich's Landtag keeps a record of every step;
-               Salzburg's facts are read off the Landesgesetzblatt's links in
-               RIS and the committee's report (`texts/salzburgLandtag.ts`). -->
-          <span v-if="land === 'sbg'">Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft</span>
-          <!-- Kärnten's Vorlagen and Beschlüsse stand on the Land's own pages, joined to the draft by its Geschäftszahl (`kaernten.ts`). -->
-          <span v-else-if="land === 'ktn'">Quelle: Seiten des Verfassungsdienstes des Landes Kärnten, über die Geschäftszahl des Entwurfs zugeordnet</span>
-          <span v-else>Quelle: Landtag {{ landName }}, wie er das Verfahren selbst verzeichnet</span>
-        </SectionCredits>
-      </div>
-      <!-- What the committee changed: the Vorlage against the text in its
-           report. Not against the Kundmachung, which adds the editing for
-           publication („Hektar" → „ha") — not the committee's. -->
-      <LandLawDiffSection v-if="offers('rv', 'ausschuss')" :land="land!" :number="number!" :cite-as="citeAs" from="rv" to="ausschuss" :kind="draft.kind" />
-      <!-- Where the committee's report carries no text (Salzburg), what the
-           Landtag changed is read against the Kundmachung, the Landtag's own
-           text with the editing for publication in it (`texts/stations.ts`). -->
-      <LandLawDiffSection v-if="offers('rv', 'lgbl')" :land="land!" :number="number!" :cite-as="citeAs" from="rv" to="lgbl" :kind="draft.kind" />
-      <!-- Every step, in the Landtag's order and words: the sittings,
-           agendas and Wortprotokolle the frame leaves out. On the sheet the
-           Land's Stellungnahmen stand on (22.10.2026), with their date
-           track: a dated row that opens a document is the same row in both
-           lists. Bare, the rows floated on the paper with nothing to end
-           them. The link stays where the record puts it, inside the
-           sentence — a step linked as a whole has no name a column of its
-           own could carry. -->
-      <FoldSection :heading="`Alle Schritte im Landtag (${steps.length})`">
-        <div class="pb-2">
-          <ListBox class="@container/list">
-            <ol class="divide-y divide-hairline text-sm">
-              <li
-                v-for="(step, i) in steps"
-                :key="i"
-                class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
-              >
-                <span class="tabular-nums text-ink-muted">{{ formatDateDe(step.date) }}</span>
-                <span class="min-w-0 text-ink"><LandStepText :step="step" /></span>
-              </li>
-            </ol>
-          </ListBox>
-        </div>
-      </FoldSection>
+  <DetailSection v-if="landtagSteps.length" id="landtag" heading="Im Landtag">
+    <div v-if="landtagFacts.length">
+      <FactList :facts="landtagFacts">
+        <template #value-ausschuss>
+          <p v-if="landtag?.committee">
+            {{ landtag.committee }}<template v-if="landtag.subcommittee">, mit Unterausschuss</template>
+          </p>
+          <p v-if="landtag?.report && reportName">
+            Bericht
+            <ExternalLink v-if="landtag.report.url" :href="landtag.report.url" class="link-inline">{{ reportName }}</ExternalLink><template v-else>{{ reportName }}</template><template v-if="landtag.report.date">, {{ formatDateDe(landtag.report.date) }}</template>
+          </p>
+        </template>
+        <template v-if="landtag?.motions.length" #value-antraege>
+          <ul class="space-y-1">
+            <li v-for="(m, i) in landtag.motions" :key="i">
+              <LandStepText :step="m" />
+            </li>
+          </ul>
+        </template>
+        <template v-if="voteGap" #value-abstimmung>
+          <GapNote :text="voteGap" class="text-ink-secondary" />
+        </template>
+      </FactList>
+      <SectionCredits :sources="[]" :marked="false">
+        <!-- Oberösterreich's Landtag keeps a record of every step;
+             Salzburg's facts are read off the Landesgesetzblatt's links in
+             RIS and the committee's report (`texts/salzburgLandtag.ts`). -->
+        <span v-if="land === 'sbg'">Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft</span>
+        <!-- Kärnten's Vorlagen and Beschlüsse stand on the Land's own pages, joined to the draft by its Geschäftszahl (`kaernten.ts`). -->
+        <span v-else-if="land === 'ktn'">Quelle: Seiten des Verfassungsdienstes des Landes Kärnten, über die Geschäftszahl des Entwurfs zugeordnet</span>
+        <span v-else>Quelle: Landtag {{ landName }}, wie er das Verfahren selbst verzeichnet</span>
+      </SectionCredits>
     </div>
-  </section>
+    <!-- What the committee changed: the Vorlage against the text in its
+         report. Not against the Kundmachung, which adds the editing for
+         publication („Hektar" → „ha") — not the committee's. -->
+    <LandLawDiffSection v-if="offers('rv', 'ausschuss')" :land="land!" :number="number!" :cite-as="citeAs" from="rv" to="ausschuss" :kind="draft.kind" />
+    <!-- Where the committee's report carries no text (Salzburg), what the
+         Landtag changed is read against the Kundmachung, the Landtag's own
+         text with the editing for publication in it (`texts/stations.ts`). -->
+    <LandLawDiffSection v-if="offers('rv', 'lgbl')" :land="land!" :number="number!" :cite-as="citeAs" from="rv" to="lgbl" :kind="draft.kind" />
+    <!-- Every step, in the Landtag's order and words: the sittings,
+         agendas and Wortprotokolle the frame leaves out. On the sheet the
+         Land's Stellungnahmen stand on (22.10.2026), with their date
+         track: a dated row that opens a document is the same row in both
+         lists. Bare, the rows floated on the paper with nothing to end
+         them. The link stays where the record puts it, inside the
+         sentence — a step linked as a whole has no name a column of its
+         own could carry. -->
+    <FoldSection :heading="`Alle Schritte im Landtag (${steps.length})`">
+      <div class="pb-2">
+        <ListBox class="@container/list">
+          <ol class="divide-y divide-hairline text-sm">
+            <li
+              v-for="(step, i) in steps"
+              :key="i"
+              class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
+            >
+              <span class="tabular-nums text-ink-muted">{{ formatDateDe(step.date) }}</span>
+              <span class="min-w-0 text-ink"><LandStepText :step="step" /></span>
+            </li>
+          </ol>
+        </ListBox>
+      </div>
+    </FoldSection>
+  </DetailSection>
 
   <!-- The Kundmachung in RIS, citable, as the Bund's „Im
        Bundesgesetzblatt". From the Landtag's record today; the section does
        not depend on it, so a Kundmachung found another way can stand here
        too. -->
-  <section
-    v-if="kundmachung"
-    id="landesgesetzblatt"
-    class="page-section scroll-mt-6"
-    aria-labelledby="lgbl-heading"
-  >
-    <SectionHeading id="lgbl-heading" anchor="landesgesetzblatt">Im Landesgesetzblatt</SectionHeading>
-    <div class="mt-4">
+  <DetailSection v-if="kundmachung" id="landesgesetzblatt" heading="Im Landesgesetzblatt">
+    <!-- The frame and the sentence that says whose finding it is are one block. -->
+    <div>
       <FactList :facts="lgblFacts">
         <template #value-kundmachung>
           <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
@@ -290,9 +272,14 @@ const reportName = computed(() => {
           Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land
           selbst ordnet seine Entwürfe keiner Kundmachung zu. Wurde dasselbe Gesetz
           kurz hintereinander zweimal geändert, kann die Zuordnung die frühere
-          Änderung treffen. Mit dem Entwurf vergleicht der Monitor nur eine
-          Kundmachung, deren Zuordnung die Texte bestätigen; diese ist nicht
-          bestätigt.
+          Änderung treffen.
+          <!-- The missing comparison is the monitor's rule, for every
+               Kundmachung of its kind: its gap, by the lead word. -->
+          <GapNote as="span" kind="outOfScope">
+            der Vergleich mit dem Entwurf. Der Monitor vergleicht nur eine
+            Kundmachung, deren Zuordnung die Texte bestätigen; diese ist nicht
+            bestätigt.
+          </GapNote>
         </p>
       </template>
     </div>
@@ -303,8 +290,6 @@ const reportName = computed(() => {
          server decides after reading, and
          says so where it does not compare; against a wrong match the
          comparison would report a whole law rewritten. -->
-    <div v-if="offers('entwurf', 'lgbl')" class="mt-8">
-      <LandLawDiffSection :land="land!" :number="number!" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="draft.kind" />
-    </div>
-  </section>
+    <LandLawDiffSection v-if="offers('entwurf', 'lgbl')" :land="land!" :number="number!" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="draft.kind" />
+  </DetailSection>
 </template>

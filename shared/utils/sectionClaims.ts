@@ -24,6 +24,8 @@ import { GP_RE, gpNameDe } from './gp'
 /** The words a section names as ours beside the marking, in the credit line's spelling. */
 export const OWN_CLAIM_WORDS = [
   'Abgleich der Titel',
+  // A Land's Frist the monitor reckoned from its cover letter (`deadlineFrom`).
+  'Berechnung',
   'Einordnung der Einbringer:innen',
   'Lesung',
   'Median',

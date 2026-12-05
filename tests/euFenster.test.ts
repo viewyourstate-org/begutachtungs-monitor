@@ -10,6 +10,7 @@ import { euInitiativeId, euInitiativePath } from '../shared/utils/eu'
 import { actTypeDe, windowStageDe } from '../shared/utils/euPortal'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows } from '../app/utils/euFenster'
 import { euInitiativeView, feedbackQuoteOf } from '../app/utils/euInitiative'
+import { doorsIn, doorStationsShown } from '../app/utils/pageDoors'
 import { feedbackBlocksOf } from '../app/utils/euFeedback'
 
 /* The open windows of the Commission's portal „Ihre Meinung zählt" (step 3
@@ -234,7 +235,7 @@ describe('the initiative\'s page', () => {
     expect(v.title).toBe(closed.titleDe)
     expect(v.actType).toBe('Vorgesehen: Vorschlag für eine Richtlinie')
     expect(v.status).toBe('Vorschlag liegt vor')
-    expect(v.actions).toEqual([])
+    expect(v.doors).toEqual([])
     expect(v.stations.map((s) => [s.id, s.name, !!s.ahead, s.current])).toEqual([
       ['konsultation', 'Konsultation', false, false],
       ['vorschlag', 'Vorschlag', false, true],
@@ -281,10 +282,11 @@ describe('the initiative\'s page', () => {
     expect(v.sections.map((s) => s.id)).toEqual(['konsultation'])
     expect(JSON.stringify(v.sections)).not.toMatch(/[Vv]eröffentlicht/)
     expect(v.status).toBe('Sondierung läuft')
-    expect(v.actions[0]?.end).toBe('2027-01-08')
+    expect(v.doors[0]?.deadline).toBe('2027-01-08')
     // The Sondierung's sentence over the door, and the door once more at the end of „Konsultation".
-    expect(v.actions[0]?.quote?.text).toBe('Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.')
-    expect(v.sections.find((s) => s.id === 'konsultation')!.doors).toEqual([{ href: planned.url, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2027-01-08' }])
+    expect(v.doors[0]?.quote?.text).toBe('Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.')
+    expect(v.doors.map((d) => d.section)).toEqual(['eu-konsultation'])
+    expect(doorsIn(v.doors, 'eu-konsultation').map((d) => d.actions)).toEqual([[{ kind: 'link', href: planned.url, label: 'Rückmeldung im Portal der Kommission geben' }]])
   })
 
   it('says past the Commission, once and in the rail, what the monitor does not follow', () => {
@@ -324,25 +326,30 @@ describe('the initiative\'s page', () => {
     }
     const v = euInitiativeView(open, TODAY)
     expect(v.status).toBe('Sondierung läuft · Öffentliche Konsultation läuft')
-    expect(v.actions).toHaveLength(1)
-    expect(v.actions[0]).toEqual({
-      end: '2027-02-09',
+    expect(v.doors).toHaveLength(1)
+    expect(v.doors[0]).toEqual({
+      id: 'fenster-2027-02-09',
+      // Both windows are „Konsultation": the door once more at its end.
+      section: 'eu-konsultation',
+      frist: true,
+      deadline: '2027-02-09',
       heading: null,
-      href: open.url,
-      label: 'Rückmeldung im Portal der Kommission geben',
       // No sentence under the heading: the heading says the day, the button the portal.
       note: null,
+      gap: null,
       // Two windows close on the door's day: the Sondierung's sentence is the first of the consultation's, so the door quotes what holds for both — not the consultation's report.
       quote: { text: 'Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.', source: 'Europäische Kommission' },
-      // One door: its windows need no name, the state card says which run.
-      station: null,
+      station: 'Sondierung und Öffentliche Konsultation',
+      actions: [{ kind: 'link', href: open.url, label: 'Rückmeldung im Portal der Kommission geben' }],
     })
+    // One door: its windows need no name, the state card says which run.
+    expect(doorStationsShown(v.doors)).toBe(false)
     // Sentences that share no opening (a consultation and a draft act), or a window without one: no quote.
     expect(feedbackQuoteOf([{ stage: 'OPC_LAUNCHED', onProposal: false }, { stage: 'ISC_WORKFLOW', onProposal: false }])).toBeNull()
     expect(feedbackQuoteOf([{ stage: 'PLANNING_WORKFLOW', onProposal: false }, { stage: 'ROADMAP', onProposal: false }])).toBeNull()
     expect(feedbackQuoteOf([])).toBeNull()
     // Both windows are „Konsultation": the door once more at its end, nowhere else.
-    expect(v.sections.filter((s) => s.doors).map((s) => s.id)).toEqual(['konsultation'])
+    expect(doorsIn(v.doors, 'eu-vorschlag')).toEqual([])
     // A delegated act: no „Parlament und Rat", the Commission's station not reached yet.
     expect(v.stations.map((s) => [s.id, s.name, !!s.ahead])).toEqual([
       ['konsultation', 'Konsultation', false],
@@ -354,8 +361,7 @@ describe('the initiative\'s page', () => {
     expect(v.stations[1]!.gap).toBe('Das Portal verzeichnet zu diesem Vorhaben noch keinen Entwurf eines Rechtsakts.')
     // The day after it closed, the window is a fact, no action and no second door.
     const after = euInitiativeView(open, '2027-02-10')
-    expect(after.actions).toEqual([])
-    expect(after.sections.some((s) => s.doors)).toBe(false)
+    expect(after.doors).toEqual([])
   })
 
   describe('the door\'s quote and its second place', () => {
@@ -364,62 +370,65 @@ describe('the initiative\'s page', () => {
       ({ stage, type: null, reference, published: '2026-11-03', feedbackEnd, feedbackCount: 0, feedbackStatus: 'OPEN' })
     const one = (actType: string, ...publications: ReturnType<typeof pub>[]): EuInitiative =>
       ({ id: 20000, title: 'X', titleDe: 'X', actType, url, publications })
-    const door = { href: url, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2027-01-08' }
+    const link = { kind: 'link', href: url, label: 'Rückmeldung im Portal der Kommission geben' }
+    /** A door's second place, its day and its button. */
+    const at = (section: string, deadline = '2027-01-08') => [section, deadline, [link]]
     const placed = (i: EuInitiative) => {
       const v = euInitiativeView(i, TODAY)
-      return { quote: v.actions[0]?.quote ?? null, doors: v.sections.filter((s) => s.doors).map((s) => [s.id, s.doors]) }
+      return { quote: v.doors[0]?.quote ?? null, doors: v.doors.map((d) => [d.section, d.deadline, d.actions]) }
     }
 
     it('quotes the Commission\'s own sentence for the open stage, signed „Europäische Kommission"', () => {
       expect(placed(one('REG_DEL', pub('PLANNING_WORKFLOW', '2027-01-08')))).toEqual({
         quote: { text: 'Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.', source: 'Europäische Kommission' },
-        doors: [['konsultation', [door]]],
+        doors: [at('eu-konsultation')],
       })
       expect(placed(one('PROP_REG', pub('OPC_LAUNCHED', '2027-01-08')))).toEqual({
         quote: { text: 'Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt. Wir fassen alle eingehenden Rückmeldungen in einem Bericht zusammen und erläutern, wie wir ihnen Rechnung getragen haben.', source: 'Europäische Kommission' },
-        doors: [['konsultation', [door]]],
+        doors: [at('eu-konsultation')],
       })
       // A draft act of the Commission: its own station holds the window.
       expect(placed(one('REG_DEL', pub('ISC_WORKFLOW', '2027-01-08')))).toEqual({
         quote: { text: 'Die Rückmeldungen werden bei der Fertigstellung dieser Initiative berücksichtigt.', source: 'Europäische Kommission' },
-        doors: [['vorschlag', [door]]],
+        doors: [at('eu-vorschlag')],
       })
       // Feedback on a legislative proposal: the adoption's sentence, in „Vorschlag".
       expect(placed(one('PROP_REG', pub('ADOPTION_WORKFLOW', '2027-01-08', 'COM(2026)900')))).toEqual({
         quote: { text: 'Alle eingegangenen Rückmeldungen werden von der Europäischen Kommission zusammengefasst und dem Europäischen Parlament und dem Rat vorgelegt, um in die Gesetzgebungsdebatte einfließen zu können.', source: 'Europäische Kommission' },
-        doors: [['vorschlag', [door]]],
+        doors: [at('eu-vorschlag')],
       })
     })
 
     it('quotes nothing where no sentence was read: an adoption that is no legislative proposal, a stage not in the table', () => {
-      expect(placed(one('REG_DEL', pub('ADOPTION_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [['vorschlag', [door]]] })
-      expect(placed(one('COMMUNIC', pub('ADOPTION_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [['vorschlag', [door]]] })
-      expect(placed(one('PROP_REG', pub('ROADMAP', '2027-01-08')))).toEqual({ quote: null, doors: [['konsultation', [door]]] })
-      expect(placed(one('PROP_REG', pub('INIT_PLANNED', '2027-01-08')))).toEqual({ quote: null, doors: [['konsultation', [door]]] })
+      expect(placed(one('REG_DEL', pub('ADOPTION_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [at('eu-vorschlag')] })
+      expect(placed(one('COMMUNIC', pub('ADOPTION_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [at('eu-vorschlag')] })
+      expect(placed(one('PROP_REG', pub('ROADMAP', '2027-01-08')))).toEqual({ quote: null, doors: [at('eu-konsultation')] })
+      expect(placed(one('PROP_REG', pub('INIT_PLANNED', '2027-01-08')))).toEqual({ quote: null, doors: [at('eu-konsultation')] })
     })
 
     it('gives each closing day its own door, named, with its own quote and its own second place (20.11.2026)', () => {
       // The Sondierung closes first, the draft act later: two cards, soonest first, each counting to its own day.
       const v = euInitiativeView(one('REG_DEL', pub('PLANNING_WORKFLOW', '2026-12-01'), pub('ISC_WORKFLOW', '2027-01-08')), TODAY)
-      expect(v.actions.map((a) => [a.end, a.station, a.quote?.text])).toEqual([
+      expect(v.doors.map((d) => [d.deadline, d.station, d.quote?.text])).toEqual([
         ['2026-12-01', 'Sondierung', 'Ihr Feedback wird bei der Entwicklung und Erarbeitung dieser Initiative berücksichtigt.'],
         ['2027-01-08', 'Entwurf eines Rechtsakts', 'Die Rückmeldungen werden bei der Fertigstellung dieser Initiative berücksichtigt.'],
       ])
       // Each door once more, at the end of its own window's section.
-      expect(v.sections.filter((s) => s.doors).map((s) => s.id)).toEqual(['konsultation', 'vorschlag'])
+      expect(v.doors.map((d) => d.section)).toEqual(['eu-konsultation', 'eu-vorschlag'])
+      expect(doorStationsShown(v.doors)).toBe(true)
       // Two days in one section: a short card for each there.
       const both = euInitiativeView(one('PROP_REG', pub('PLANNING_WORKFLOW', '2026-12-01'), pub('OPC_LAUNCHED', '2027-01-08')), TODAY)
-      expect(both.actions.map((a) => a.station)).toEqual(['Sondierung', 'Öffentliche Konsultation'])
+      expect(both.doors.map((d) => d.station)).toEqual(['Sondierung', 'Öffentliche Konsultation'])
       // Two cards whose windows share a section: both short cards there, soonest first, each named, as at the top.
-      expect(both.sections.filter((s) => s.doors).map((s) => [s.id, s.doors])).toEqual([['konsultation', [
-        { ...door, deadline: '2026-12-01', station: 'Sondierung' },
-        { ...door, deadline: '2027-01-08', station: 'Öffentliche Konsultation' },
-      ]]])
+      expect(doorsIn(both.doors, 'eu-konsultation').map((d) => [d.door.deadline, d.door.station, d.actions])).toEqual([
+        ['2026-12-01', 'Sondierung', [link]],
+        ['2027-01-08', 'Öffentliche Konsultation', [link]],
+      ])
     })
 
     it('quotes for the windows a door counts down to', () => {
       // Two windows on the same day in two sections, with two sentences: no quote; the door once, in the later section, where the reading ends.
-      expect(placed(one('REG_DEL', pub('PLANNING_WORKFLOW', '2027-01-08'), pub('ISC_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [['vorschlag', [door]]] })
+      expect(placed(one('REG_DEL', pub('PLANNING_WORKFLOW', '2027-01-08'), pub('ISC_WORKFLOW', '2027-01-08')))).toEqual({ quote: null, doors: [at('eu-vorschlag')] })
     })
   })
 

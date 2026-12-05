@@ -17,7 +17,8 @@
   `shared/utils/fristStart.ts`): RIS's start where the server attached it,
   else Parliament's Einlangen. So the entry says which of the two THIS
   draft's bar and range use, never both („a sentence true on one page and
-  false on another", docs/decisions/ui.md).
+  false on another", docs/decisions/ui.md). A RIS record's page has no
+  Parliament in it: both its dates are the record's (`ris-record`).
 -->
 <template>
   <dl>
@@ -36,6 +37,13 @@
       <dd>
         Das Ministerium gibt dort an, wann die Begutachtung beginnt; das Ende
         nennt das Parlament.
+      </dd>
+    </div>
+    <div v-else-if="startSource === 'ris-record'">
+      <dt>Beginn und Ende stehen im RIS</dt>
+      <dd>
+        Das Ministerium gibt dort an, wann die Begutachtung beginnt und wann
+        sie endet.
       </dd>
     </div>
     <div v-else>
@@ -70,7 +78,12 @@
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 
 defineProps<{
-  /** Where this draft's Frist is counted from: RIS's start (`fristStart` present) or Einlangen. */
-  startSource: 'ris' | 'parlament'
+  /**
+   * Where this draft's Frist is counted from: RIS's start (`fristStart`
+   * present) or Einlangen, with Parliament's end; or a RIS record without a
+   * Gegenstand at Parliament, whose start and end are both the record's
+   * (`/entwuerfe/:id`, 05.12.2026).
+   */
+  startSource: 'ris' | 'parlament' | 'ris-record'
 }>()
 </script>

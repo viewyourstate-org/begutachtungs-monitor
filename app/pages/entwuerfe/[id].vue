@@ -8,11 +8,13 @@ import { RIS_ID_RE, RIS_KIND_HINT } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { ministryLinkFor } from '~/components/draft/MinistryLinks.vue'
-import { fristRowFact, fristStateDe } from '~/utils/deadlines'
+import { fristMedianDays, fristRowFact, fristStateDe } from '~/utils/deadlines'
 import { allRoutesLink, regulationStations, regulationStatusDe } from '~/utils/spine'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { todayIso } from '#shared/utils/format'
 import { VORBLATT_LEAD_LINK_DE, VORBLATT_LEAD_LINK_TEXT_DE, vorblattLead } from '~/utils/summaryLead'
+import type { PageDoor } from '~/utils/pageDoors'
+import { risSource, type SourceEntry } from '#shared/utils/provenance'
 
 /**
  * One Begutachtung without a Gegenstand at Parliament.
@@ -157,6 +159,20 @@ const fristFacts = computed<Fact[]>(() => {
   return [fristRowFact(d.startedAt, d.deadline, d.active)]
 })
 
+/* Whose practice the bar's median is: the Verordnungen', else the
+   Ministerialentwürfe' (`DraftFristChart`'s `kind`). */
+const fristKind = computed(() => (data.value?.kind === 'verordnung' ? 'verordnung' : 'entwurf'))
+
+/* The credit line under the Frist (05.12.2026), as on the draft page: both
+   dates are the RIS record's (BeginnBegutachtungsfrist,
+   EndeBegutachtungsfrist), so RIS alone is named, and the item links the
+   record. The median is ours, and the line says so only where the bar
+   draws it: with the bar, and for a counted period (`fristMedianDays`, the
+   same question the bar asks). */
+const FRIST_SOURCES: SourceEntry[] = [risSource('Begutachtungsfrist')]
+const medianShown = computed(() =>
+  fristFacts.value.some((f) => f.key === 'frist-dauer') && fristMedianDays(data.value?.startedAt, fristKind.value) !== null)
+
 /* Same contract as on the draft page: only a section this page renders.
    „Die Begutachtung" is unconditional, as there. */
 const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
@@ -222,64 +238,91 @@ const ministryLinks = computed(() => {
   return [ministryLinkFor(d.ministryCode, d.ministryName ?? d.ministryCode, { art: 'verordnung' })]
 })
 
-/** The Begleitschreiben is the door: it names where a Stellungnahme goes.
- *  Without one the RIS record is (02.11.2026): it names the responsible
- *  office, and a card that sends the reader there needs the way there. */
-const doorHref = computed(() => {
+/* The page's one door (`PageDoor`): the Begutachtung while its Frist runs,
+ * in the slot and the shape the draft page uses for its Stellungnahme-CTA.
+ * Only while the Frist runs: an expired window with a button is an
+ * invitation to waste an afternoon.
+ *
+ * The Begleitschreiben is the door: it names where a Stellungnahme goes.
+ * Without one the RIS record is (02.11.2026): it names the responsible
+ * office, and a card that sends the reader there needs the way there.
+ *
+ * Linked, never read out. Measured 2026-09-17 over 40 records: 34 of 40
+ * Begleitschreiben are scanned images with no text layer at all, so an
+ * extracted address would be absent exactly where it is needed most — and
+ * the six readable ones name an individual official's work address, which
+ * is a decision of its own, not a side effect of a parser.
+ *
+ * The door once more at the end of „Die Begutachtung" only with a
+ * Begleitschreiben: without one the card's fallback is the RIS record, and
+ * a second way to it there is not an action. */
+const doors = computed<PageDoor[]>(() => {
   const d = data.value
-  const c = d?.coverLetter
-  return d ? (c ? c.pdf ?? c.html ?? d.risUrl : d.risUrl) : null
+  if (!d?.active) return []
+  const c = d.coverLetter
+  return [{
+    id: 'begutachtung',
+    section: 'begutachtung',
+    frist: true,
+    deadline: d.deadline,
+    icsHref: `/entwuerfe/${d.id}/frist.ics`,
+    expectation: 'ministerium',
+    actions: [c
+      ? { kind: 'link', href: c.pdf ?? c.html ?? d.risUrl, label: 'Begleitschreiben öffnen' }
+      // The header's own „Im RIS ansehen" once more: no action at the
+      // section's end.
+      : { kind: 'link', href: d.risUrl, label: 'RIS-Eintrag öffnen', repeat: false }],
+  }]
 })
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
-    <FetchGate
-      :status="status"
-      :error="error"
-      :data="data"
-      loading-label="Entwurf wird geladen …"
-      @retry="refresh()"
-    >
-      <template #loading="{ label }">
-        <DraftSkeleton :label="label" />
-      </template>
-      <template #default="{ data }">
-        <BackLink to="/entwuerfe" label="Alle Entwürfe" />
-
-        <!-- Same header anatomy as the Ministerialentwurf page. The identity
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="data"
+    loading-label="Entwurf wird geladen …"
+    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :doors="doors"
+    @retry="refresh()"
+  >
+    <template #loading="{ label }">
+      <DraftSkeleton :label="label" />
+    </template>
+    <template #header="{ data }">
+      <!-- Same header anatomy as the Ministerialentwurf page. The identity
            slot holds the type word where a draft holds its Geschäftszahl —
            these records have none, and the type is what identifies them to a
            reader. -->
-        <DraftHeader
-          :title="data.title"
-        >
-          <template #source>
-            <!-- `link-inline`, i.e. the same link as „Auf parlament.gv.at
+      <DraftHeader
+        :title="data.title"
+      >
+        <template #source>
+          <!-- `link-inline`, i.e. the same link as „Auf parlament.gv.at
                ansehen" on the draft page — this one was hand-rolled and had
                every part of it EXCEPT the colour, so the page's one way out
                to its source rendered as grey body text while the draft
                page's rendered blue. Two pages, one anatomy: the provenance
                link may not differ by half a utility class. -->
-            <span class="inline-flex flex-wrap items-center gap-x-4">
-              <ExternalLink
-                :href="data.risUrl"
-                class="link-inline tap-target"
-              >Im RIS ansehen</ExternalLink>
-              <!-- As on the draft page (21.10.2026). No Geschäftszahl to cite,
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink
+              :href="data.risUrl"
+              class="link-inline tap-target"
+            >Im RIS ansehen</ExternalLink>
+            <!-- As on the draft page (21.10.2026). No Geschäftszahl to cite,
                  so the type word and the title name it. -->
-              <CiteButton
-                :text="citeLineDe(citeAs, data.risUrl)"
-                subject="Den Entwurf"
-              />
-            </span>
-          </template>
-          <template #identity>
-            <span class="text-sm font-medium text-ink-muted">
-              {{ RIS_KIND_LABEL[data.kind] }}
-            </span>
-          </template>
-          <!-- The long title only when it says more than the heading already
+            <CiteButton
+              :text="citeLineDe(citeAs, data.risUrl)"
+              subject="Den Entwurf"
+            />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">
+            {{ RIS_KIND_LABEL[data.kind] }}
+          </span>
+        </template>
+        <!-- The long title only when it says more than the heading already
              does; on a Verordnung it is where the subject matter lives.
              Without the „(Kurztitel – Abkürzung)" the heading already says,
              and clamped to three lines above `LONG_TITLE_CLAMP_CHARS`: a
@@ -287,32 +330,34 @@ const doorHref = computed(() => {
              characters and more (`app/utils/longTitle.ts`, 14.11.2026). The
              toggle sits under the text it opens; a native <details>, so no
              hydration is needed, and the clamp lifts by `:has([open])`. -->
-          <div v-if="lede" class="group/lede mt-1">
-            <p
-              class="text-sm text-ink-secondary"
-              :class="ledeClamped && 'line-clamp-3 group-has-[details[open]]/lede:line-clamp-none'"
-            >
-              {{ lede }}
-            </p>
-            <Disclosure v-if="ledeClamped" size="sm" tone="secondary">
-              <template #summary>
-                <span class="group-open:hidden">Ganzen Langtitel lesen</span>
-                <span class="hidden group-open:inline">Weniger anzeigen</span>
-              </template>
-            </Disclosure>
-          </div>
-          <p v-if="data.ministryCode" class="mt-2 text-sm text-ink-secondary">
-            <MinistryLinks :ministries="ministryLinks" />
+        <div v-if="lede" class="group/lede mt-1">
+          <p
+            class="text-sm text-ink-secondary"
+            :class="ledeClamped && 'line-clamp-3 group-has-[details[open]]/lede:line-clamp-none'"
+          >
+            {{ lede }}
           </p>
-          <p v-else-if="data.ministryName" class="mt-2 text-sm text-ink-secondary">
-            Vom {{ data.ministryName }}
-          </p>
-          <!-- The Vorblatt's goals (`SummaryLead`, 05.12.2026); „mehr" opens
+          <Disclosure v-if="ledeClamped" size="sm" tone="secondary">
+            <template #summary>
+              <span class="group-open:hidden">Ganzen Langtitel lesen</span>
+              <span class="hidden group-open:inline">Weniger anzeigen</span>
+            </template>
+          </Disclosure>
+        </div>
+        <p v-if="data.ministryCode" class="mt-2 text-sm text-ink-secondary">
+          <MinistryLinks :ministries="ministryLinks" />
+        </p>
+        <p v-else-if="data.ministryName" class="mt-2 text-sm text-ink-secondary">
+          Vom {{ data.ministryName }}
+        </p>
+        <!-- The Vorblatt's goals (`SummaryLead`, 05.12.2026); „mehr" opens
              the Vorblatt they were read from. -->
-          <SummaryLead v-if="zieleLead" :lead="zieleLead.lead" :href="zieleLead.href" :link-text="VORBLATT_LEAD_LINK_TEXT_DE" :link-name="VORBLATT_LEAD_LINK_DE" external />
-        </DraftHeader>
+        <SummaryLead v-if="zieleLead" :lead="zieleLead.lead" :href="zieleLead.href" :link-text="VORBLATT_LEAD_LINK_TEXT_DE" :link-name="VORBLATT_LEAD_LINK_DE" external />
+      </DraftHeader>
+    </template>
 
-        <!-- The map, in the slot the draft page gives its station bar.
+    <template #state="{ data }">
+      <!-- The map, in the slot the draft page gives its station bar.
 
            A BAR OF ITS OWN SINCE 26.09.2026, for a Verordnung: Entwurf ·
            Begutachtung · Bundesgesetzblatt II. Until then the card said
@@ -331,56 +376,40 @@ const doorHref = computed(() => {
            and the card no longer says it itself (the sentence that did went
            on 26.09.2026). Which path to open (`?weg=`) is set where the page
            is integrated. -->
-        <ProcedureCard
-          :status="regulationStatusDe(data.active, outcome?.state === 'kundgemacht')"
-          :stations="spineStations"
-          :anchors="stationAnchors"
-          :comparison-anchors="comparisonAnchors"
-          :link="allRoutesLink(wegLink)"
-        />
+      <ProcedureCard
+        :status="regulationStatusDe(data.active, outcome?.state === 'kundgemacht')"
+        :stations="spineStations"
+        :anchors="stationAnchors"
+        :comparison-anchors="comparisonAnchors"
+        :link="allRoutesLink(wegLink)"
+      />
+    </template>
 
-        <!-- The one place to act, in the slot and the shape the draft page
-           uses for its Stellungnahme-CTA. Only while the Frist runs: an
-           expired window with a button is an invitation to waste an
-           afternoon. -->
-        <DraftDoorCard
-          v-if="data.active"
-          frist
-          :deadline="data.deadline"
-          :ics-href="`/entwuerfe/${data.id}/frist.ics`"
-          :filing-href="doorHref"
-        >
-          <!-- „Ministerium" rather than „Ressort", here and in
+    <template #door-begutachtung="{ data }">
+      <!-- „Ministerium" rather than „Ressort", here and in
              `risFilingNote`: one word per thing. The page carried both side by
              side, and „Ressort" is the administration's word, not the
              reader's. -->
-          <!-- One sentence since 30.09.2026, and it knows whether there is a
+      <!-- One sentence since 30.09.2026, and it knows whether there is a
              Begleitschreiben: the address is in it, or it is published
              nowhere. „es gibt kein Formular des Parlaments" went — the button
              below is the Begleitschreiben, not a form. Without one the button
              opens the RIS record, so the sentence no longer has to send the
              reader there (02.11.2026). -->
-          <p class="mt-2 text-sm text-ink">
-            <template v-if="data.coverLetter">
-              Stellungnahmen gehen hier direkt an das Ministerium – an die Adresse
-              im Begleitschreiben.
-            </template>
-            <template v-else>
-              <GapNote as="span" kind="notPublished" text="eine Einreichadresse." />
-              Stellungnahmen gehen hier direkt an das Ministerium.
-            </template>
-          </p>
-          <StatementExpectation round="ministerium" />
-          <!-- Linked, never read out. Measured 2026-09-17 over 40 records:
-             34 of 40 Begleitschreiben are scanned images with no text
-             layer at all, so an extracted address would be absent exactly
-             where it is needed most — and the six readable ones name an
-             individual official's work address, which is a decision of
-             its own, not a side effect of a parser. -->
-          <template #filing>{{ data.coverLetter ? 'Begleitschreiben öffnen' : 'RIS-Eintrag öffnen' }}</template>
-        </DraftDoorCard>
+      <p class="mt-2 text-sm text-ink">
+        <template v-if="data.coverLetter">
+          Stellungnahmen gehen hier direkt an das Ministerium – an die Adresse
+          im Begleitschreiben.
+        </template>
+        <template v-else>
+          <GapNote as="span" kind="notPublished" text="eine Einreichadresse." />
+          Stellungnahmen gehen hier direkt an das Ministerium.
+        </template>
+      </p>
+    </template>
 
-        <!-- ONE chapter, „Der Entwurf", with h3 blocks — the draft page's
+    <template #default="{ data }">
+      <!-- ONE chapter, „Der Entwurf", with h3 blocks — the draft page's
            anatomy. Until 30.09.2026 comparison, reasoning and documents were
            three h2 sections of their own here, so the folded document list
            stood as a chapter heading of the same weight as the diff.
@@ -389,56 +418,54 @@ const doorHref = computed(() => {
            folded — the order of the draft page since 30.09.2026, for the same
            reason: a reader who opens a draft wants the diff, and nobody comes
            for the PDFs. Until then the Erläuterungen led here. -->
-        <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-          <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
-          <div class="mt-4 space-y-8">
-            <!-- What kind of record this is, where it is no Verordnung
+      <DetailSection id="entwurf" heading="Der Entwurf">
+        <!-- What kind of record this is, where it is no Verordnung
                (`RIS_KIND_HINT`). It stood in the state card under the
                heading until 15.11.2026; the card carries the state and
                nothing under it (`ProcedureCard`), so the hint opens the
                section on the draft it describes. The dates it stood with
                are the Frist fact in „Die Begutachtung". -->
-            <p v-if="RIS_KIND_HINT[data.kind]" class="text-sm text-ink-secondary">
-              {{ RIS_KIND_HINT[data.kind] }}
-            </p>
+        <p v-if="RIS_KIND_HINT[data.kind]" class="text-sm text-ink-secondary">
+          {{ RIS_KIND_HINT[data.kind] }}
+        </p>
 
-            <!-- The ressort's own comparison, from day one — and on these pages it
+        <!-- The ressort's own comparison, from day one — and on these pages it
                carries more weight than on a Ministerialentwurf's. There is no
                Regierungsvorlage to compare against later and no parliamentary
                Kurzinformation above it, so this is the only place the procedure
                says what would change. Shown since 26.09.2026; until then both
                services were keyed on (GP, Nummer) and two thirds of the corpus
                had no section at all. -->
-            <!-- The section's lede (`EntwurfFrame`): what the Vorblatt names as
+        <!-- The section's lede (`EntwurfFrame`): what the Vorblatt names as
                significant effects, then where the draft comes from — EU law,
                with its deadlines, only with a named act. -->
-            <EntwurfFrame :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" />
+        <EntwurfFrame :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" />
 
-            <PageSubsection id="gegenueberstellung" heading="Was ändert der Entwurf?">
-              <TextComparisonSection :ris-id="data.id" :cite-as="citeAs" :kind="data.kind" />
-            </PageSubsection>
+        <PageSubsection id="gegenueberstellung" heading="Was ändert der Entwurf?">
+          <TextComparisonSection :ris-id="data.id" :cite-as="citeAs" :kind="data.kind" />
+        </PageSubsection>
 
-            <!-- It weighs more here than on the draft page: this Verfahren has no
+        <!-- It weighs more here than on the draft page: this Verfahren has no
                Kurzbeschreibung from Parliament, because it never reaches
                Parliament. The Erläuterungen are therefore the only information
                about its purpose the Verfahren publishes at all — and 72,1 % of
                the Verordnung records carry them (`pnpm corpus:verordnungen`).
                Still second: its Besonderer Teil hangs at the §§ of the comparison
                above anyway. -->
-            <PageSubsection id="erlaeuterungen" heading="Was das Ministerium begründet">
-              <ExplanationsSection :ris-id="data.id" />
-            </PageSubsection>
+        <PageSubsection id="erlaeuterungen" heading="Was das Ministerium begründet">
+          <ExplanationsSection :ris-id="data.id" />
+        </PageSubsection>
 
-            <!-- The house fold (`FoldSection`), as on the draft page and in
+        <!-- The house fold (`FoldSection`), as on the draft page and in
                DraftDescription: the outline does not depend on what is open,
                find-in-page still opens it, and nothing above it moves when it
                opens. -->
-            <FoldSection
-              :heading="documents.length ? `Dokumente (${documents.length})` : 'Dokumente'"
-              heading-id="dokumente"
-            >
-              <div class="pb-2">
-                <!-- THE ZITIERFORM, since 26.09.2026 — the one deliberate gap the
+        <FoldSection
+          :heading="documents.length ? `Dokumente (${documents.length})` : 'Dokumente'"
+          heading-id="dokumente"
+        >
+          <div class="pb-2">
+            <!-- THE ZITIERFORM, since 26.09.2026 — the one deliberate gap the
                    anatomy comparison of 17.09.2026 left open.
 
                    These Verfahren have no Geschäftszahl, so „132/ME" — the string
@@ -466,55 +493,68 @@ const doorHref = computed(() => {
                    names the source, at the bottom, where whoever wants to cite or
                    download is looking anyway — and in its own typographic class,
                    so it reads as a key and not as prose. -->
-                <p class="mt-1 text-sm text-ink-secondary">
-                  <!-- Source and key as a caption since 30.09.2026, not two
+            <p class="mt-1 text-sm text-ink-secondary">
+              <!-- Source and key as a caption since 30.09.2026, not two
                      sentences: „Aus dem Rechtsinformationssystem des Bundes (RIS),
                      CC BY 4.0. Im RIS steht dieser Entwurf unter der
                      Dokumentnummer …". The licence went on 02.10.2026, as in
                      every credit line: what may be claimed per source is
                      `/quellen`'s, linked from the footer of every page. -->
-                  Quelle: RIS · Dokumentnummer
-                  <!-- Not a link: it would be the second element on this page
+              Quelle: RIS · Dokumentnummer
+              <!-- Not a link: it would be the second element on this page
                      pointing at the RIS page the header already links, and the
                      draft page makes the same split — the Geschäftszahl is text,
                      its resolver stands elsewhere. `break-all` because 42
                      characters do not fit a phone column unbroken. -->
-                  <span class="break-all font-mono text-xs text-ink">{{ data.id }}</span>.
-                </p>
-                <div class="mt-3">
-                  <DocumentList :documents="documents" source="ris.bka.gv.at" :cite-as="citeAs" />
-                </div>
-              <!-- No second "Datensatz im RIS" link here: the header line already
+              <span class="break-all font-mono text-xs text-ink">{{ data.id }}</span>.
+            </p>
+            <div class="mt-3">
+              <DocumentList :documents="documents" source="ris.bka.gv.at" :cite-as="citeAs" />
+            </div>
+            <!-- No second "Datensatz im RIS" link here: the header line already
                    carries it, in the slot where the draft page puts "Auf
                    parlament.gv.at ansehen" — provenance belongs next to the
                    item's identity, not mid-page as an action it is not. -->
-              </div>
-            </FoldSection>
           </div>
-        </section>
+        </FoldSection>
+      </DetailSection>
 
-        <!-- The Begutachtung, as on the draft page and unconditional as there:
+      <!-- The Begutachtung, as on the draft page and unconditional as there:
            it is what the page is about, running or closed (03.10.2026 — until
            then the page had no such section, and while the Frist ran the
            station had nothing below the bar to lead to). What it holds is
            what this procedure publishes: the closed Frist, and that the
            Stellungnahmen are not published — where the draft page has its
            list. -->
-        <section id="begutachtung" class="page-section scroll-mt-6" aria-labelledby="begutachtung-heading">
-          <SectionHeading id="begutachtung-heading" anchor="begutachtung">Die Begutachtung</SectionHeading>
-          <div class="mt-4 space-y-8">
-            <!-- In both states, as on the draft page: the action card counts
+      <DetailSection id="begutachtung" heading="Die Begutachtung">
+        <!-- In both states, as on the draft page: the action card counts
                down, the bar measures the window against the Regelfall. -->
-            <!-- „Wie lang war die Begutachtungsfrist?" is the frame's row: the range and the bar
+        <!-- „Wie lang war die Begutachtungsfrist?" is the frame's row: the range and the bar
                against the Regelfall and the period's median
                (`DraftFristChart`), as on the draft page. -->
-            <FactList v-if="fristFacts.length" :facts="fristFacts">
-              <template #value-frist-dauer>
-                <DraftFristChart :start="data.startedAt" :deadline="data.deadline" :kind="data.kind === 'verordnung' ? 'verordnung' : 'entwurf'" />
-              </template>
-            </FactList>
-            <PageSubsection heading="Stellungnahmen">
-              <!-- Why there is no list opens in place (14.11.2026; on
+        <div v-if="fristFacts.length">
+          <FactList :facts="fristFacts">
+            <template #value-frist-dauer>
+              <DraftFristChart :start="data.startedAt" :deadline="data.deadline" :kind="fristKind" />
+            </template>
+          </FactList>
+          <!-- The dates are the RIS record's, the bar's median is ours
+                 (`FRIST_SOURCES`, `medianShown`). -->
+          <SectionCredits
+            :sources="FRIST_SOURCES"
+            :marked="false"
+            :own="medianShown ? 'Median' : undefined"
+          >
+            <ExternalLink :href="data.risUrl" class="link-muted">Begutachtungsfrist</ExternalLink>
+            <!-- What the Frist is held against, as under a
+                 Ministerialentwurf's bar; both dates are the record's. -->
+            <template #method>
+              <MethodFrist start-source="ris-record" />
+            </template>
+          </SectionCredits>
+        </div>
+        <PageSubsection heading="Stellungnahmen">
+          <!-- Why there is no list opens in place (14.11.2026; on
                  /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In
                  both states: it is as true while the Frist runs, and the
                  action card above only says where they go. A row, not a
@@ -523,39 +563,30 @@ const doorHref = computed(() => {
                  an untyped record of this page gets the same reason without
                  the word — its Stellungnahme goes to the ministry too (the
                  card above), and no list of them is published. -->
-              <div class="flex flex-wrap items-center gap-x-1 text-sm text-ink-secondary">
-                <GapNote as="span" kind="notPublished">die Stellungnahmen&nbsp;–</GapNote>
-                <TermNote v-if="data.kind === 'verordnung'" term="nicht-gezaehlt-verordnung">warum?</TermNote>
-                <TermNote v-else>
-                  warum?
-                  <template #note>
-                    <p class="hyphens-auto text-sm leading-relaxed text-ink-secondary">
-                      Eine Stellungnahme geht hier direkt an das Ministerium, und
-                      eine öffentliche Liste der Einreichungen gibt es nicht.
-                    </p>
-                  </template>
-                </TermNote>
-              </div>
-              <!-- The card's door once more (`DoorButton`). Only with a
-                 Begleitschreiben: without one the card's fallback is the RIS
-                 record, and a second way to it here is not an action. The
-                 short door card (`DraftDoorCard` `compact`). -->
-              <DraftDoorCard v-if="data.active && data.coverLetter" compact frist :deadline="data.deadline" :filing-href="doorHref" class="mt-8">
-                <template #filing>Begleitschreiben öffnen</template>
-              </DraftDoorCard>
-            </PageSubsection>
+          <div class="flex flex-wrap items-center gap-x-1 text-sm text-ink-secondary">
+            <GapNote as="span" kind="notPublished">die Stellungnahmen&nbsp;–</GapNote>
+            <TermNote v-if="data.kind === 'verordnung'" term="nicht-gezaehlt-verordnung">warum?</TermNote>
+            <TermNote v-else>
+              warum?
+              <template #note>
+                <p class="hyphens-auto text-sm leading-relaxed text-ink-secondary">
+                  Eine Stellungnahme geht hier direkt an das Ministerium, und
+                  eine öffentliche Liste der Einreichungen gibt es nicht.
+                </p>
+              </template>
+            </TermNote>
           </div>
-        </section>
+        </PageSubsection>
+      </DetailSection>
 
-        <!-- The end of a Verordnung's path, where it was found (21.10.2026):
+      <!-- The end of a Verordnung's path, where it was found (21.10.2026):
              the Kundmachung, its citation and the geltende Fassung — the
              law's section on the draft page, in the same anatomy. -->
-        <RegulationBgblSection
-          v-if="outcome?.state === 'kundgemacht' && outcome.nummer"
-          :outcome="outcome"
-          :fassung="fassung ?? null"
-        />
-      </template>
-    </FetchGate>
-  </div>
+      <RegulationBgblSection
+        v-if="outcome?.state === 'kundgemacht' && outcome.nummer"
+        :outcome="outcome"
+        :fassung="fassung ?? null"
+      />
+    </template>
+  </DetailPage>
 </template>

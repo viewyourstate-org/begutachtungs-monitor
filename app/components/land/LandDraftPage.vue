@@ -12,6 +12,7 @@ import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
 import { allRoutesLink, landStations, landStatusDe } from '~/utils/spine'
 import { landStatementRound } from '~/utils/statementQuote'
+import type { DoorAction, PageDoor } from '~/utils/pageDoors'
 import { landSummaryBlocks } from '~/utils/landSummary'
 import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 
@@ -166,6 +167,36 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
   }
 })
 
+/* The page's one door, while the Frist runs — the RIS page's card
+ * (`DoorCard`, drawn by `DetailPage`), and once more at the end of „Die
+ * Begutachtung" (`DetailSection`), where the decision to file is made: a
+ * Land's draft never had that second card until the skeleton (05.12.2026).
+ * Where it goes is the Land's: an address (a mail link in the card's
+ * sentence, copied by the button), the Land's own form, or — where the
+ * Land's page names neither — the draft, said in the sentence; then the card
+ * has no button, and the short card, which is its buttons, is not drawn. */
+const doors = computed<PageDoor[]>(() => {
+  const d = data.value
+  if (!d?.draft.active) return []
+  const f = d.filing
+  const actions: DoorAction[] = f.kind === 'form'
+    ? [{ kind: 'link', href: f.url, label: 'Formular des Landes öffnen' }]
+    // Both ways to the address: the link in the sentence opens the mail
+    // program, the button copies it for wherever one writes.
+    : f.kind === 'email'
+      ? [{ kind: 'copy', text: f.address, what: 'E-Mail-Adresse', label: 'E-Mail-Adresse kopieren' }]
+      : []
+  return [{
+    id: 'begutachtung',
+    section: 'begutachtung',
+    frist: true,
+    deadline: d.draft.deadline,
+    icsHref: `${landDraftPath(props.land, d.draft.id)}/frist.ics`,
+    expectation: landStatementRound(props.land, d.draft.kind),
+    actions,
+  }]
+})
+
 /* Who published what the fact read, for its credit line. */
 const landPublisher = computed(() => `Land ${landName.value}`)
 /* Where the draft comes from — EU law, a Grundsatzgesetz, an agreement — as
@@ -201,225 +232,227 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
-    <FetchGate
-      :status="status"
-      :error="error"
-      :data="data"
-      loading-label="Entwurf wird geladen …"
-      @retry="refresh()"
-    >
-      <template #loading="{ label }">
-        <DraftSkeleton :label="label" />
-      </template>
-      <template #default="{ data: detail }">
-        <BackLink to="/entwuerfe" label="Alle Entwürfe" />
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="data"
+    loading-label="Entwurf wird geladen …"
+    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :doors="doors"
+    @retry="refresh()"
+  >
+    <template #loading="{ label }">
+      <DraftSkeleton :label="label" />
+    </template>
+    <template #header="{ data: detail }">
+      <DraftHeader :title="shortTitle ?? detail.draft.title">
+        <template #source>
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink
+              :href="detail.draft.url"
+              class="link-inline tap-target"
+            >Beim Land {{ landName }} ansehen</ExternalLink>
+            <CiteButton :text="citeLineDe(citeAs, detail.draft.url)" subject="Den Entwurf" />
+          </span>
+        </template>
+        <!-- The Land stands where a Bund draft names its Ministerium — or
+             its Landtag, where the Begutachtung is the Landtag's (`runBy`). -->
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">
+            {{ kindLabel }} ·&nbsp;{{ draft ? landPublisherDe(draft) : `Land ${landName}` }}
+          </span>
+        </template>
+        <p v-if="shortTitle" class="mt-1 text-sm text-ink-secondary">
+          {{ detail.draft.title }}
+        </p>
+        <!-- The first lines of the Land's own summary, where it writes one
+             (05.12.2026, `SummaryLead`), as on a Ministerialentwurf. -->
+        <SummaryLead v-if="lead" :lead="lead" href="#kurzinformation" :link-name="leadLinkName" />
+      </DraftHeader>
+    </template>
 
-        <DraftHeader :title="shortTitle ?? detail.draft.title">
-          <template #source>
-            <span class="inline-flex flex-wrap items-center gap-x-4">
-              <ExternalLink
-                :href="detail.draft.url"
-                class="link-inline tap-target"
-              >Beim Land {{ landName }} ansehen</ExternalLink>
-              <CiteButton :text="citeLineDe(citeAs, detail.draft.url)" subject="Den Entwurf" />
-            </span>
-          </template>
-          <!-- The Land stands where a Bund draft names its Ministerium — or
-               its Landtag, where the Begutachtung is the Landtag's (`runBy`). -->
-          <template #identity>
-            <span class="text-sm font-medium text-ink-muted">
-              {{ kindLabel }} ·&nbsp;{{ draft ? landPublisherDe(draft) : `Land ${landName}` }}
-            </span>
-          </template>
-          <p v-if="shortTitle" class="mt-1 text-sm text-ink-secondary">
-            {{ detail.draft.title }}
+    <!-- The ME page's card, in the same place, on every Land's draft:
+         where the monitor does not follow the draft past its
+         Begutachtung, the last row says so (`landStations`). -->
+    <template #state="{ data: detail }">
+      <ProcedureCard
+        :status="landStatusDe(detail.draft)"
+        :stations="spineStations"
+        :anchors="stationAnchors"
+        :comparison-anchors="comparisonAnchors"
+        :link="allRoutesLink(wegLink)"
+      />
+    </template>
+
+    <!-- The door card's body (`doors`): where a Stellungnahme goes, in the
+         Land's terms. No sentence for a form (02.11.2026): „Stellungnahmen
+         gehen über das Formular des Landes" stood over a button that said
+         the same; the button names the form itself. -->
+    <template #door-begutachtung="{ data: detail }">
+      <p v-if="detail.filing.kind !== 'form'" class="mt-2 text-sm text-ink">
+        <template v-if="detail.filing.kind === 'email'">
+          Stellungnahmen gehen per E-Mail an
+          <template v-if="detail.filing.recipient">die {{ detail.filing.recipient }}</template><template v-else>das Land</template>:
+          <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a>.
+        </template>
+        <template v-else>
+          Wohin eine Stellungnahme geht, steht {{ detail.filing.in ?? 'im Entwurf' }}.
+        </template>
+      </p>
+      <!-- A line of its own, secondary (02.11.2026): whether the Land
+           publishes a Stellungnahme — and a private person's name — is
+           worth knowing before submitting, but it is not where to submit,
+           and appended to that sentence it pushed the address down. -->
+      <p v-if="publicationNote" class="mt-2 text-sm text-ink-secondary">
+        {{ publicationNote }}
+      </p>
+    </template>
+
+    <template #default="{ data: detail }">
+      <DetailSection id="entwurf" heading="Der Entwurf">
+        <!-- The section's lede (`EntwurfFrame`), first, as every station
+             section opens with its facts (03.12.2026, maintainer's
+             decision; the Land's summary stood above it until then):
+             where the draft comes from — EU law, a Grundsatzgesetz it
+             carries out, an Art.-15a agreement it implements — one
+             credit line under it. -->
+        <EntwurfFrame :eu="euRecht" :bundesrecht="bundesrecht" :timeline="euTimelineCtx" :publisher="landPublisher" />
+        <!-- The Land's own summary, where it writes one (OÖ), the first
+             sub-section after the frame, as „Worum geht es?" on a
+             Ministerialentwurf's page (03.12.2026). Its words, point by
+             point, as the Landtag's page lists them, drawn by the
+             component of „Worum geht es?" (`DraftDescription`): one entry
+             is a paragraph, several a list (`landSummaryBlocks`). What
+             it costs: the
+             frame's rows arrive in the browser after first paint and the
+             frame renders nothing until then, so the summary moves down
+             when they come. On the Ministerialentwurf's page this happens
+             below the first screen (measured 03.12.2026); a reader who
+             lands on `#entwurf` by a link can see it. Accepted.
+             A credit line under it (05.12.2026), as under „Worum geht
+             es?": the text is the Land's, printed in its words, and a
+             text on a draft page says where it comes from. It names the
+             Land and links the draft's page there, the address „Beim
+             Land … ansehen" uses. -->
+        <PageSubsection v-if="summaryBlocks.length" id="kurzinformation" :heading="SUMMARY_HEADING_DE">
+          <DraftDescription :blocks="summaryBlocks" />
+          <SectionCredits :sources="[]" :marked="false">
+            <span>Quelle: Land {{ landName }}</span>
+            <ExternalLink :href="detail.draft.url" class="link-muted">Kurzinformation</ExternalLink>
+          </SectionCredits>
+        </PageSubsection>
+        <!-- What the draft would do to the law in force, § by §, read
+             from the Land's own Textgegenüberstellung — where the
+             Ministerialentwurf's page asks the same question, after the
+             summary and before the documents (22.10.2026). -->
+        <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
+        <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
+          <GapNote v-if="tguListed" kind="outOfScope" text="Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten." class="text-sm text-ink-secondary" />
+          <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />
+        </PageSubsection>
+        <!-- The Land's reasons, after what the draft changes — the order of
+             the Ministerialentwurf's page. -->
+        <LandExplanationsSection :land="land" :number="number" />
+        <!-- Named like the Dokumente of the other draft pages, and OPEN
+             where they fold (22.10.2026): there the documents follow the
+             comparison and the Erläuterungen, here they are the only way
+             to read the draft — folded, a Salzburg or Wien page would show
+             a heading over a closed fold where its content belongs. -->
+        <PageSubsection id="dokumente" heading="Dokumente">
+          <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
+          <p class="mt-3 text-sm text-ink-secondary">
+            Quelle: Land {{ landName }} · Nummer
+            <span class="font-mono text-xs text-ink">{{ number }}</span>.
+            <template v-if="detail.retentionNote">{{ detail.retentionNote }}</template>
           </p>
-          <!-- The first lines of the Land's own summary, where it writes one
-               (05.12.2026, `SummaryLead`), as on a Ministerialentwurf. -->
-          <SummaryLead v-if="lead" :lead="lead" href="#kurzinformation" :link-name="leadLinkName" />
-        </DraftHeader>
+        </PageSubsection>
+      </DetailSection>
 
-        <!-- The ME page's card, in the same place, on every Land's draft:
-             where the monitor does not follow the draft past its
-             Begutachtung, the last row says so (`landStations`). -->
-        <ProcedureCard
-          :status="landStatusDe(detail.draft)"
-          :stations="spineStations"
-          :anchors="stationAnchors"
-          :comparison-anchors="comparisonAnchors"
-          :link="allRoutesLink(wegLink)"
+      <!-- The Begutachtung; the door's short card stands at its end
+           (`doors`, `DetailSection`). -->
+      <DetailSection id="begutachtung" heading="Die Begutachtung">
+        <!-- The Frist in the frame, with the credit line the
+             Ministerialentwurf's frame has (05.12.2026): the Land's page
+             the date is read from. No Regelfall and no median: those are
+             measured on the Bund's drafts, and a Land's Frist has no
+             yardstick of its own (`docs/decisions/framing.md`). -->
+        <div v-if="fristFacts.length">
+          <FactList :facts="fristFacts" />
+          <!-- A Frist the monitor reckoned from the Land's cover letter
+               (Kärnten's Verordnungen, `ktnVoLetter`): measured against the
+               drafts where page and letter both speak, it can be off by two
+               days — said, so the date above is read as what it is. The
+               Land's gap: it names no day. -->
+          <GapNote v-if="detail.draft.deadlineFrom" kind="notPublished" class="mt-3 text-sm text-ink-secondary">
+            Einen Tag nennt das Land nicht. Es ersucht um Stellungnahme innerhalb von
+            {{ WEEKS_DE[detail.draft.deadlineFrom.weeks] ?? detail.draft.deadlineFrom.weeks }} Wochen ab Zustellung
+            seines Schreibens vom {{ formatDateDe(detail.draft.deadlineFrom.letterDate) }}. Das Ende der Frist ist
+            danach gerechnet und kann um ein, zwei Tage abweichen.
+          </GapNote>
+          <!-- A reckoned Frist is the monitor's own claim, said as the
+               median is under a Ministerialentwurf's bar. -->
+          <SectionCredits :sources="[]" :marked="false" :own="detail.draft.deadlineFrom ? 'Berechnung' : undefined">
+            <span>Quelle: Land {{ landName }}</span>
+            <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
+          </SectionCredits>
+        </div>
+        <!-- Tirol's Verordnungen (`fristUnknown`): the register they are
+             published in has no field for the Frist, and the documents'
+             dates are as often the Verordnung's own deadlines. Its own
+             branch, apart from the reckoned-Frist sentence above: tied
+             to it, „nennt das Land nicht mehr" stood under every Frist
+             that was shown (24.10.2026). The date it was published is a
+             fact; the missing Frist is the Land's gap. -->
+        <p v-else-if="detail.draft.fristUnknown" class="text-sm text-ink-secondary">
+          <template v-if="detail.draft.startedAt">Im Informationsregister veröffentlicht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
+          <GapNote as="span" kind="notPublished">
+            Eine Frist nennt das Land im Informationsregister nicht; wenn überhaupt, steht sie im
+            Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch
+            offen ist, sagt der Monitor deshalb nicht.
+          </GapNote>
+          <!-- The way to file, which the door card above gives only for
+               a running Frist (24.10.2026). -->
+          <template v-if="detail.filing.kind === 'email'">
+            Stellungnahmen nimmt <template v-if="detail.filing.recipient">das {{ detail.filing.recipient }}</template><template v-else>das Land</template>
+            per E-Mail an <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a> entgegen.
+          </template>
+        </p>
+        <!-- A closed draft read from a register keeps its start and not
+             its Frist (Salzburg); Kärnten's archive keeps neither. Said,
+             not left blank. -->
+        <p v-else-if="detail.draft.startedAt" class="text-sm text-ink-secondary">
+          In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}.
+          <GapNote as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
+        </p>
+        <!-- The Landtag's own Begutachtung (`runBy`, Kärnten § 18a K-LTGO):
+             its committee sent an Antrag out through the Verfassungsdienst,
+             and the date that places it is that decision, read off the
+             president's letter — never a Regierungsvorlage, which an
+             Antrag does not have. Who runs it is a fact; the missing dates
+             are the Land's gap. -->
+        <p v-else-if="detail.draft.runBy === 'landtag'" class="text-sm text-ink-secondary">
+          Diese Begutachtung führt der Landtag: Sein Ausschuss hat den Antrag<template v-if="detail.draft.placedAt">
+            am {{ formatDateDe(detail.draft.placedAt) }}</template> in Begutachtung geschickt, versandt hat ihn der
+          Verfassungsdienst.
+          <GapNote as="span" kind="notPublished" text="Beginn und Frist nennt das Land nicht." />
+        </p>
+        <GapNote v-else kind="notPublished" class="text-sm text-ink-secondary">
+          Weder Beginn noch Frist dieser Begutachtung nennt das Land<template v-if="detail.draft.placedAt">; in der Liste steht der Entwurf beim Datum seiner Regierungsvorlage</template>.
+        </GapNote>
+
+        <LandStatements
+          :statements="detail.statements"
+          :statements-url="detail.statementsUrl"
+          :statements-gap="detail.statementsGap"
+          :active="detail.draft.active || !!detail.draft.fristUnknown"
+          :publication-note="publicationNote"
+          :land-name="landName"
         />
+      </DetailSection>
 
-        <!-- The one place to act, while the Frist runs — the RIS page's
-             card. Where it goes is the Land's: an address (a mail link in
-             the sentence, copied by the primary button), the Land's own
-             form, or — where the Land's page names neither — the draft. -->
-        <DraftDoorCard
-          v-if="detail.draft.active"
-          frist
-          :deadline="detail.draft.deadline"
-          :filing-href="detail.filing.kind === 'form' ? detail.filing.url : null"
-          :ics-href="`${landDraftPath(land, detail.draft.id)}/frist.ics`"
-        >
-          <!-- No sentence for a form (02.11.2026): „Stellungnahmen gehen über
-               das Formular des Landes" stood over a button that said the
-               same; the button now names the form itself. -->
-          <p v-if="detail.filing.kind !== 'form'" class="mt-2 text-sm text-ink">
-            <template v-if="detail.filing.kind === 'email'">
-              Stellungnahmen gehen per E-Mail an
-              <template v-if="detail.filing.recipient">die {{ detail.filing.recipient }}</template><template v-else>das Land</template>:
-              <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a>.
-            </template>
-            <template v-else>
-              Wohin eine Stellungnahme geht, steht {{ detail.filing.in ?? 'im Entwurf' }}.
-            </template>
-          </p>
-          <!-- A line of its own, secondary (02.11.2026): whether the Land
-               publishes a Stellungnahme — and a private person's name — is
-               worth knowing before submitting, but it is not where to submit,
-               and appended to that sentence it pushed the address down. -->
-          <p v-if="publicationNote" class="mt-2 text-sm text-ink-secondary">
-            {{ publicationNote }}
-          </p>
-          <StatementExpectation :round="landStatementRound(land, detail.draft.kind)" />
-          <template #filing>Formular des Landes öffnen</template>
-          <!-- Both ways to the address: the link in the sentence opens the
-               mail program, the button copies it for wherever one writes. -->
-          <template v-if="detail.filing.kind === 'email'" #primary>
-            <CopyButton :text="detail.filing.address" what="E-Mail-Adresse">E-Mail-Adresse kopieren</CopyButton>
-          </template>
-        </DraftDoorCard>
-
-        <section id="entwurf" class="page-section scroll-mt-6" aria-labelledby="entwurf-heading">
-          <SectionHeading id="entwurf-heading" anchor="entwurf">Der Entwurf</SectionHeading>
-          <div class="mt-4 space-y-8">
-            <!-- The section's lede (`EntwurfFrame`), first, as every station
-                 section opens with its facts (03.12.2026, maintainer's
-                 decision; the Land's summary stood above it until then):
-                 where the draft comes from — EU law, a Grundsatzgesetz it
-                 carries out, an Art.-15a agreement it implements — one
-                 credit line under it. -->
-            <EntwurfFrame :eu="euRecht" :bundesrecht="bundesrecht" :timeline="euTimelineCtx" :publisher="landPublisher" />
-            <!-- The Land's own summary, where it writes one (OÖ), the first
-                 sub-section after the frame, as „Worum geht es?" on a
-                 Ministerialentwurf's page (03.12.2026). Its words, point by
-                 point, as the Landtag's page lists them, drawn by the
-                 component of „Worum geht es?" (`DraftDescription`): one entry
-                 is a paragraph, several a list (`landSummaryBlocks`). What
-                 it costs: the
-                 frame's rows arrive in the browser after first paint and the
-                 frame renders nothing until then, so the summary moves down
-                 when they come. On the Ministerialentwurf's page this happens
-                 below the first screen (measured 03.12.2026); a reader who
-                 lands on `#entwurf` by a link can see it. Accepted.
-                 A credit line under it (05.12.2026), as under „Worum geht
-                 es?": the text is the Land's, printed in its words, and a
-                 text on a draft page says where it comes from. It names the
-                 Land and links the draft's page there, the address „Beim
-                 Land … ansehen" uses. -->
-            <PageSubsection v-if="summaryBlocks.length" id="kurzinformation" :heading="SUMMARY_HEADING_DE">
-              <DraftDescription :blocks="summaryBlocks" />
-              <SectionCredits :sources="[]" :marked="false">
-                <span>Quelle: Land {{ landName }}</span>
-                <ExternalLink :href="detail.draft.url" class="link-muted">Kurzinformation</ExternalLink>
-              </SectionCredits>
-            </PageSubsection>
-            <!-- What the draft would do to the law in force, § by §, read
-                 from the Land's own Textgegenüberstellung — where the
-                 Ministerialentwurf's page asks the same question, after the
-                 summary and before the documents (22.10.2026). -->
-            <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
-            <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
-              <GapNote v-if="tguListed" kind="outOfScope" text="Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten." class="text-sm text-ink-secondary" />
-              <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />
-            </PageSubsection>
-            <!-- The Land's reasons, after what the draft changes — the order of
-                 the Ministerialentwurf's page. -->
-            <LandExplanationsSection :land="land" :number="number" />
-            <!-- Named like the Dokumente of the other draft pages, and OPEN
-                 where they fold (22.10.2026): there the documents follow the
-                 comparison and the Erläuterungen, here they are the only way
-                 to read the draft — folded, a Salzburg or Wien page would show
-                 a heading over a closed fold where its content belongs. -->
-            <PageSubsection id="dokumente" heading="Dokumente">
-              <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
-              <p class="mt-3 text-sm text-ink-secondary">
-                Quelle: Land {{ landName }} · Nummer
-                <span class="font-mono text-xs text-ink">{{ number }}</span>.
-                <template v-if="detail.retentionNote">{{ detail.retentionNote }}</template>
-              </p>
-            </PageSubsection>
-          </div>
-        </section>
-
-        <section id="begutachtung" class="page-section scroll-mt-6" aria-labelledby="begutachtung-heading">
-          <SectionHeading id="begutachtung-heading" anchor="begutachtung">Die Begutachtung</SectionHeading>
-          <div class="mt-4 space-y-8">
-            <FactList v-if="fristFacts.length" :facts="fristFacts" />
-            <!-- A Frist the monitor reckoned from the Land's cover letter
-                 (Kärnten's Verordnungen, `ktnVoLetter`): measured against the
-                 drafts where page and letter both speak, it can be off by two
-                 days — said, so the date above is read as what it is. -->
-            <p v-if="detail.draft.deadlineFrom" class="text-sm text-ink-secondary">
-              Einen Tag nennt das Land nicht: Es ersucht um Stellungnahme innerhalb von
-              {{ WEEKS_DE[detail.draft.deadlineFrom.weeks] ?? detail.draft.deadlineFrom.weeks }} Wochen ab Zustellung
-              seines Schreibens vom {{ formatDateDe(detail.draft.deadlineFrom.letterDate) }}. Das Ende der Frist ist
-              danach gerechnet und kann um ein, zwei Tage abweichen.
-            </p>
-            <!-- Tirol's Verordnungen (`fristUnknown`): the register they are
-                 published in has no field for the Frist, and the documents'
-                 dates are as often the Verordnung's own deadlines. Its own
-                 v-if chain, apart from the reckoned-Frist sentence above: tied
-                 to it, „nennt das Land nicht mehr" stood under every Frist
-                 that was shown (24.10.2026). -->
-            <p v-if="!fristFacts.length && detail.draft.fristUnknown" class="text-sm text-ink-secondary">
-              <template v-if="detail.draft.startedAt">Im Informationsregister veröffentlicht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
-              Eine Frist nennt das Land dort nicht; wenn überhaupt, steht sie im
-              Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch
-              offen ist, sagt der Monitor deshalb nicht.
-              <!-- The way to file, which the door card above gives only for
-                   a running Frist (24.10.2026). -->
-              <template v-if="detail.filing.kind === 'email'">
-                Stellungnahmen nimmt <template v-if="detail.filing.recipient">das {{ detail.filing.recipient }}</template><template v-else>das Land</template>
-                per E-Mail an <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a> entgegen.
-              </template>
-            </p>
-            <!-- A closed draft read from a register keeps its start and not
-                 its Frist (Salzburg); Kärnten's archive keeps neither. Said,
-                 not left blank. -->
-            <p v-else-if="!fristFacts.length && detail.draft.startedAt" class="text-sm text-ink-secondary">
-              In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}. Die Frist nennt das Land nicht mehr.
-            </p>
-            <!-- The Landtag's own Begutachtung (`runBy`, Kärnten § 18a K-LTGO):
-                 its committee sent an Antrag out through the Verfassungsdienst,
-                 and the date that places it is that decision, read off the
-                 president's letter — never a Regierungsvorlage, which an
-                 Antrag does not have. -->
-            <p v-else-if="!fristFacts.length && detail.draft.runBy === 'landtag'" class="text-sm text-ink-secondary">
-              Diese Begutachtung führt der Landtag: Sein Ausschuss hat den Antrag<template v-if="detail.draft.placedAt">
-                am {{ formatDateDe(detail.draft.placedAt) }}</template> in Begutachtung geschickt, versandt hat ihn der
-              Verfassungsdienst. Beginn und Frist nennt das Land nicht.
-            </p>
-            <p v-else-if="!fristFacts.length" class="text-sm text-ink-secondary">
-              Weder Beginn noch Frist dieser Begutachtung nennt das Land<template v-if="detail.draft.placedAt">; in der Liste steht der Entwurf beim Datum seiner Regierungsvorlage</template>.
-            </p>
-
-            <LandStatements
-              :statements="detail.statements"
-              :statements-url="detail.statementsUrl"
-              :statements-gap="detail.statementsGap"
-              :active="detail.draft.active || !!detail.draft.fristUnknown"
-              :publication-note="publicationNote"
-              :land-name="landName"
-            />
-          </div>
-        </section>
-
-        <!-- The stations after the Begutachtung, one section each, where
-             the Land records them (OÖ). -->
-        <LandStationSections :draft="detail.draft" :procedure="detail.procedure" :landtag="detail.landtag" :land-name="landName" :land="land" :number="number" :comparisons="detail.comparisons" :cite-as="citeAs" />
-      </template>
-    </FetchGate>
-  </div>
+      <!-- The stations after the Begutachtung, one section each, where
+           the Land records them (OÖ). -->
+      <LandStationSections :draft="detail.draft" :procedure="detail.procedure" :landtag="detail.landtag" :land-name="landName" :land="land" :number="number" :comparisons="detail.comparisons" :cite-as="citeAs" />
+    </template>
+  </DetailPage>
 </template>

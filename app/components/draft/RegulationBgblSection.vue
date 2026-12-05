@@ -42,13 +42,8 @@ const credits = computed(() => fassungSources(props.fassung))
 </script>
 
 <template>
-  <section
-    id="bundesgesetzblatt"
-    class="page-section scroll-mt-6"
-    aria-labelledby="bgbl-heading"
-  >
-    <SectionHeading id="bgbl-heading" anchor="bundesgesetzblatt">Im Bundesgesetzblatt</SectionHeading>
-    <div class="mt-4">
+  <DetailSection id="bundesgesetzblatt" heading="Im Bundesgesetzblatt">
+    <div>
       <FactList :facts="facts">
         <template #value-kundmachung>
           <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -68,5 +63,5 @@ const credits = computed(() => fassungSources(props.fassung))
         <span v-if="fassung?.laws.length">Verlinkt in der heute geltenden Fassung</span>
       </SectionCredits>
     </div>
-  </section>
+  </DetailSection>
 </template>

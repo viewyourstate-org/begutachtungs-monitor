@@ -59,8 +59,54 @@ const filingAddress = (path: string): RuleException => ({
   why: 'The Land\'s published address for Stellungnahmen, a functional mailbox shown at its drafts.',
 })
 
+/**
+ * The detail pages and the components that draw their chapters
+ * (`docs/decisions/ui.md`, „The detail pages"). Their frame, chapters and
+ * doors come from the skeleton in `app/components/detail/` (05.12.2026), so
+ * these files draw none of it themselves. The list pages under the same
+ * folders (`entwuerfe/index.vue`, the EU lists) keep their own.
+ */
+const DETAIL_FILES = [
+  'app/pages/entwuerfe/[gp]/',
+  'app/pages/entwuerfe/[id].vue',
+  'app/pages/anliegen/[gp]/',
+  'app/pages/eu-recht/[kind]/',
+  'app/pages/eu-recht/vorschlag/',
+  'app/pages/eu-recht/buergerinitiative/',
+  'app/pages/eu-recht/initiative/',
+  'app/pages/bundesrecht/',
+  'app/components/draft/',
+  'app/components/land/',
+  'app/components/anliegen/',
+  'app/components/eu/EuStationSection.vue',
+] as const
+
 export const HOUSE_RULES: readonly HouseRule[] = [
   // --- Enforced: a hit fails `pnpm check:rules` ------------------------------
+  {
+    id: 'detail-section-shell',
+    pattern: /\bpage-section\b|<SectionHeading\b|\bsection-heading\b/,
+    files: DETAIL_FILES,
+    codeOnly: true,
+    enforced: true,
+    why: 'A chapter of a detail page is a DetailSection, which draws the shell and the door once more at its end; a hand-written <section> drifts and forgets the door (docs/decisions/ui.md, „The detail pages").',
+  },
+  {
+    id: 'detail-door-card',
+    pattern: /<(?:Draft)?DoorCard\b|<DoorButton\b|<StatementFormDoors\b|<DoorActions\b/,
+    files: DETAIL_FILES,
+    codeOnly: true,
+    enforced: true,
+    why: 'A detail page passes its doors as data (PageDoor); DetailPage and DetailSection draw both cards, so the second one cannot be forgotten (docs/decisions/ui.md, „The door stands twice").',
+  },
+  {
+    id: 'detail-page-width',
+    pattern: /\bmax-w-(?:[2-7]xl|prose|screen)/,
+    files: DETAIL_FILES,
+    codeOnly: true,
+    enforced: true,
+    why: 'Every detail page is the reading column of DetailPage (max-w-3xl, maintainer 05.12.2026); text inside it runs the column\'s full width (docs/decisions/ui.md, „Text runs the full width").',
+  },
   {
     id: 'no-v-html',
     pattern: /\bv-html\b/,

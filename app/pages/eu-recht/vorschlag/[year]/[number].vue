@@ -5,16 +5,16 @@
  * cycle, 15.11.2026): its procedure as far as the Cellar records it, and
  * the consultation behind it from the Commission's portal.
  *
- * THE DETAIL PAGES' GRAMMAR (`docs/decisions.md`, „The detail pages"): the
- * head (`DraftHeader`), the state card of every detail page
- * (`ProcedureCard`) with the EU rail in it (`EuRail`), then a section per
- * reached station in the rail's order (`EuStationSection`). Every word
- * comes from `euVorschlagView`.
+ * THE DETAIL PAGES' GRAMMAR (`docs/decisions/ui.md`, „The detail pages"),
+ * on their skeleton (`DetailPage`): the head (`DraftHeader`), the state
+ * card of every detail page (`ProcedureCard`) with the EU rail in it
+ * (`EuRail`), then a section per reached station in the rail's order
+ * (`EuStationSection`). Every word comes from `euVorschlagView`.
  *
  * THE DOOR STANDS TWICE. While the portal holds an open feedback period on
- * this proposal, a door card under the state card leads to it
- * (`EuWindowAction`), as on an initiative's page, and the same door stands
- * once more at the end of „Vorschlag" (`EuRailSection.door`).
+ * this proposal, a door card under the state card leads to it, as on an
+ * initiative's page, and the same door stands once more at the end of
+ * „Vorschlag": the skeleton draws both from the view's `doors`.
  *
  * THE STRONGER ADDRESS WINS. Where the Cellar's dossier names exactly one
  * act the proposal produced and the monitor has that act's page, this
@@ -86,8 +86,17 @@ const routesLink = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <template v-if="unknown">
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="view"
+    :loading-label="DE.loading"
+    :back="{ to: back, label: DE.back }"
+    :doors="view?.doors"
+    :replaced="unknown"
+    @retry="refresh()"
+  >
+    <template #replacement>
       <h1 class="page-title">
         {{ EU_PAGE_TITLE_DE }}
       </h1>
@@ -95,40 +104,33 @@ const routesLink = computed(() => {
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>
       </EmptyState>
     </template>
-    <FetchGate
-      v-else
-      :status="status"
-      :error="error"
-      :data="view"
-      :loading-label="DE.loading"
-      @retry="refresh()"
-    >
-      <template #default="{ data: page }">
-        <BackLink :to="back" :label="DE.back" />
-        <DraftHeader :title="page.title">
-          <template #source>
+    <template #header="{ data: page }">
+      <DraftHeader :title="page.title">
+        <template #source>
+          <!-- The source link and the citation side by side, as on every detail page. -->
+          <span class="inline-flex flex-wrap items-center gap-x-4">
             <ExternalLink :href="page.eurLexUrl" class="link-inline tap-target">{{ DE.source }}</ExternalLink>
-          </template>
-          <template #identity>
-            <span class="text-sm font-medium text-ink-muted">{{ page.identity }}</span>
-          </template>
-          <p v-if="page.titleNote" class="mt-1 text-sm text-ink-muted">
-            {{ page.titleNote }}
-          </p>
-        </DraftHeader>
-
-        <!-- The state card of every detail page, with the EU rail. -->
-        <ProcedureCard :status="page.status" :link="routesLink">
-          <template #rail>
-            <EuRail class="mt-4" :stations="page.stations" :label="page.heading" />
-          </template>
-        </ProcedureCard>
-
-        <!-- The door: under the state card, where a draft's page has it. -->
-        <EuWindowAction v-if="page.action" :action="page.action" />
-
-        <EuStationSection v-for="sec in page.sections" :key="sec.id" :section="sec" />
-      </template>
-    </FetchGate>
-  </div>
+            <CiteButton :text="page.citation" subject="Den Vorschlag" />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">{{ page.identity }}</span>
+        </template>
+        <p v-if="page.titleNote" class="mt-1 text-sm text-ink-muted">
+          {{ page.titleNote }}
+        </p>
+      </DraftHeader>
+    </template>
+    <template #state="{ data: page }">
+      <!-- The state card of every detail page, with the EU rail. -->
+      <ProcedureCard :status="page.status" :link="routesLink">
+        <template #rail>
+          <EuRail class="mt-4" :stations="page.stations" :label="page.heading" />
+        </template>
+      </ProcedureCard>
+    </template>
+    <template #default="{ data: page }">
+      <EuStationSection v-for="sec in page.sections" :key="sec.id" :section="sec" />
+    </template>
+  </DetailPage>
 </template>

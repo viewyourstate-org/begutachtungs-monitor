@@ -10,8 +10,8 @@
  * THE SIBLINGS' GRAMMAR. The state card (`ProcedureCard`) naming the state, the
  * rail (`EuRail`), the door under the card while one can sign, a section per
  * REACHED station (`EuStationSection`), with the act page's builders
- * (`fact`, `framed`). The door stands once more at the end of „Sammlung"
- * (`EuRailSection.doors`). It carries no sentence of ours (the heading
+ * (`fact`, `framed`). The door names „Sammlung" as its section, where the
+ * skeleton draws it once more (`euDoor`). It carries no sentence of ours (the heading
  * says the day, the button where it leads) and, above the button, the
  * Commission's own words on what a million signatures bring
  * (`EU_ECI_QUOTE`, `euFeedbackQuote.ts`).
@@ -67,11 +67,13 @@
  * All German copy of the page lives here. Pure: no Vue.
  */
 import type { EciAnswerLink, EciInitiative, EciProgressStep, EciSupport } from '#shared/types'
+import { eciCiteDe } from '#shared/utils/citations'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { EU_ECI_QUOTE, EU_FEEDBACK_QUOTE_SOURCE } from './euFeedbackQuote'
-import { doorOf, type EuWindowActionView } from './euInitiative'
+import { euDoor } from './euInitiative'
+import type { PageDoor } from './pageDoors'
 import { anchorOf, elementIdOf, fact, framed, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
 
 /** The ten step names measured on 15.11.2026 (see the head). Any other is shown nowhere as a station. */
@@ -191,14 +193,16 @@ export interface EuBuergerinitiativeView {
   identity: string
   /** The card's heading: the state. */
   status: string
-  /** The door card under the state card: only while the collection runs. */
-  action: EuWindowActionView | null
+  /** The page's door: one while the collection runs, none otherwise. */
+  doors: PageDoor[]
   heading: string
   stations: EuRailStation[]
   sections: EuRailSection[]
   /** The gap sentence on steps the monitor does not know, under the rail; null where there are none. */
   unknownSteps: string | null
   registerUrl: string
+  /** What „Zitieren" copies (`eciCiteDe`): the registration number, the title, the register's page. */
+  citation: string
 }
 
 /** The step of this name with a day where one has a day, else the first of the name; null where none. */
@@ -386,31 +390,31 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
   const unknown = i.progress.filter((p) => !ECI_KNOWN_STEPS.has(p.name)).map((p) => (p.date ? `„${p.name}“ (${formatDateDe(p.date)})` : `„${p.name}“`))
 
   const end = running ? i.deadline : null
-  const action: EuWindowActionView | null = running
-    ? {
+  // The door again at the end of „Sammlung", where one decides to sign.
+  const sammlung = sections.find((sec) => sec.id === 'sammlung')
+  const doors: PageDoor[] = running
+    ? [euDoor({
+        id: 'unterstuetzen',
+        section: sammlung?.elementId ?? null,
         end,
-        heading: end ? null : DE.action.openNoEnd,
+        heading: DE.action.openNoEnd,
         href: i.supportLink,
         label: DE.action.label,
-        note: null,
-        quote: i.supportLink ? { text: EU_ECI_QUOTE, source: EU_FEEDBACK_QUOTE_SOURCE } : null,
+        quote: { text: EU_ECI_QUOTE, source: EU_FEEDBACK_QUOTE_SOURCE },
         gap: i.supportLink ? null : DE.action.noLink,
-      }
-    : null
-  // The door again, at the end of „Sammlung", where one decides to sign.
-  const door = doorOf(action)
-  const sammlung = sections.find((sec) => sec.id === 'sammlung')
-  if (door && sammlung) sammlung.doors = [door]
+      })]
+    : []
   return {
     title: i.title ?? DE.untitled(i.reference),
     titleNote: i.title && !i.titleIsGerman ? DE.originalTitle : null,
     identity: `${DE.identity} · ${i.reference}`,
     status: statusOf(i, deadlinePassed),
-    action,
+    doors,
     heading: DE.heading,
     stations,
     sections,
     unknownSteps: unknown.length ? DE.unknownSteps([...new Set(unknown)]) : null,
     registerUrl: i.registerUrl,
+    citation: eciCiteDe(i.reference, i.title, i.registerUrl),
   }
 }

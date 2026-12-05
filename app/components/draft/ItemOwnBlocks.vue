@@ -7,8 +7,10 @@ import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
 /**
  * What a Vorlage, an Antrag or a motion brings itself, on its own page
  * (`/entwuerfe/<GP>/<kind>/<nr>`): the law in force it would change, its
- * comparison, the Ressort's reasoning, its documents, the Stellungnahmen
- * filed on it and the door to file one.
+ * comparison, the Ressort's reasoning, its documents and the Stellungnahmen
+ * filed on it. The door to file one is the page's (`PageDoor`): its short
+ * card stands at the end of the section these blocks stand in, drawn by
+ * that `DetailSection` (05.12.2026; bare buttons under the list until then).
  *
  * ONE SET OF BLOCKS, PLACED BY THE ITEM'S STATION (16.11.2026). The page
  * showed them as two sections of their own, „Der Entwurf" and
@@ -79,7 +81,10 @@ defineProps<{
 
   <!-- Where Parliament takes no Stellungnahmen on the kind (a treaty's
        Vorlage, `ItemFiling`): one sentence and its source in place of the
-       list and the door — a gap is said, never shown as an empty list. -->
+       list and the door, never an empty list. A rule of the procedure,
+       not a gap: Parliament publishes nothing because it takes nothing, so
+       the sentence takes no lead word (the gap rule in
+       `docs/decisions/ui.md`: a state of the procedure takes none). -->
   <p v-if="!item.filing.possible" class="text-sm text-ink-secondary">
     {{ filingClosedDe(item.filing.reason, item.treatyKind) }}
     <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ filingClosedSourceDe(item.citation) }}</ExternalLink>
@@ -93,11 +98,5 @@ defineProps<{
       :filing-open="filingOpen"
       :item="statementsItem"
     />
-    <!-- The card's door once more, under the list where the decision to
-         file is made (`DoorButton`), as on the draft page
-         (`DraftStatementsBlock`, `RvStationSection`). The card's condition. -->
-    <div v-if="filingOpen" class="mt-4 flex flex-wrap items-center gap-3">
-      <StatementFormDoors :item-url="item.parliamentUrl" />
-    </div>
   </div>
 </template>

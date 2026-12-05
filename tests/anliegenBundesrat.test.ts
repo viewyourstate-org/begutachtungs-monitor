@@ -33,6 +33,7 @@ import {
 import {
   anliegenCountLineDe,
   anliegenEmptyDe,
+  anliegenParticipation,
   anliegenRail,
   anliegenRowView,
   anliegenRowsInView,
@@ -206,8 +207,21 @@ describe('the page of a Petition an den Bundesrat', () => {
   // Both flags „0": no door, nothing blue, the closed line.
   it('opens no door', () => {
     const v = anliegenView(detail(56))
-    expect(v.participation.door.open).toBe(false)
+    expect(v.participation.door).toBeNull()
     expect(v.participation.closedLine).toBe('Unterstützung und Stellungnahme sind nicht möglich.')
+  })
+
+  // Open (never seen so far): Parliament's one form, without the quote and
+  // the expectation, whose form was not read.
+  it('opens one statement form without a quote on an open flag', () => {
+    const d = detail(56)
+    const door = anliegenParticipation({ ...d, participation: { support: 'impossible', statements: 'open' } }).door!
+    expect(door.heading).toBe('Stellungnahme möglich')
+    expect(door.note).toBe('Das Fenster hat keine Frist. Es schließt, wenn die Behandlung im Bundesrat endet.')
+    expect(door.actions.map((a) => a.kind === 'link' && a.label)).toEqual(['Stellung nehmen'])
+    const statement = door.groups!.find((g) => g.key === 'statement')!
+    expect(statement.quote).toBeNull()
+    expect(statement.expectation).toBeNull()
   })
 
   // „Keine Veröffentlichung der Dokumente": the page says so and lists none.

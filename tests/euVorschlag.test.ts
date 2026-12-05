@@ -262,21 +262,26 @@ describe('the page of a proposal', () => {
     // The card says the stand alone; what it rests on stands in the rail.
     expect(v.stations[2]!.facts).toContain('letzter verzeichneter Schritt 19.10.2026')
     expect(v.identity).toBe('Vorschlag der Europäischen Kommission · COM(2026) 780')
-    expect(v.action).toEqual({
-      end: '2026-12-09',
+    expect(v.doors).toEqual([{
+      id: 'rueckmeldung',
+      // One action, standing twice: the card's door once more at the end of „Vorschlag", which holds the period.
+      section: 'eu-vorschlag',
+      frist: true,
+      deadline: '2026-12-09',
       heading: null,
-      href: `${PORTAL}/19000_de`,
-      label: 'Rückmeldung im Portal der Kommission geben',
+      station: null,
       // No sentence under the heading: the heading says the day, the button the portal.
       note: null,
+      gap: null,
       // Feedback on a legislative proposal: the Commission's sentence for the adoption's stage.
       quote: {
         text: 'Alle eingegangenen Rückmeldungen werden von der Europäischen Kommission zusammengefasst und dem Europäischen Parlament und dem Rat vorgelegt, um in die Gesetzgebungsdebatte einfließen zu können.',
         source: 'Europäische Kommission',
       },
-    })
-    // One action, standing twice: the card's door once more at the end of „Vorschlag", which holds the period, with the card's label — and no fact carries it.
-    expect(v.sections.filter((x) => x.doors).map((x) => [x.id, x.doors])).toEqual([['vorschlag', [{ href: `${PORTAL}/19000_de`, label: 'Rückmeldung im Portal der Kommission geben', deadline: '2026-12-09' }]]])
+      actions: [{ kind: 'link', href: `${PORTAL}/19000_de`, label: 'Rückmeldung im Portal der Kommission geben' }],
+    }])
+    expect(v.sections.find((x) => x.id === 'vorschlag')!.elementId).toBe('eu-vorschlag')
+    // No fact carries the door's label.
     expect(JSON.stringify(v.sections.map((x) => x.facts))).not.toContain('Rückmeldung im Portal der Kommission geben')
     expect(v.stations.map((s) => [s.id, s.name, !!s.ahead, s.current])).toEqual([
       ['konsultation', 'Konsultation', false, false],
@@ -304,8 +309,7 @@ describe('the page of a proposal', () => {
     expect(v.stations[4]!.gap).toBeNull()
     // The day after the period closed, no action, and no second door either.
     const closed = euVorschlagView(response('52026PC0780', { consultation: OPEN_ON_PROPOSAL }), '2026-12-10')
-    expect(closed.action).toBeNull()
-    expect(closed.sections.some((x) => x.doors)).toBe(false)
+    expect(closed.doors).toEqual([])
   })
 
   it('flags an English-only title', () => {
@@ -318,8 +322,7 @@ describe('the page of a proposal', () => {
   it('takes no action from another proposal\'s open period or a call for evidence', () => {
     const other: EuConsultation = { ...OPEN_ON_PROPOSAL, initiative: initiative([{ ...(OPEN_ON_PROPOSAL as { initiative: EuInitiative }).initiative.publications[1]!, reference: 'COM(2026)781' }]) }
     const v = euVorschlagView(response('52026PC0780', { consultation: other }), TODAY)
-    expect(v.action).toBeNull()
-    expect(v.sections.some((x) => x.doors)).toBe(false)
+    expect(v.doors).toEqual([])
   })
 
   it('names the station „Rat" for a procedure the Council decides alone', () => {
@@ -338,8 +341,7 @@ describe('the page of a proposal', () => {
     const v = euVorschlagView(response('52022PC0305', { consultation: stillOpen }), TODAY)
     // The heading names the state; the day stands at the station.
     expect(v.status).toBe('Zurückgezogen')
-    expect(v.action).toBeNull()
-    expect(v.sections.some((x) => x.doors)).toBe(false)
+    expect(v.doors).toEqual([])
     // The withdrawal ends the rail on a station of its own; „Amtsblatt" and the last station are not drawn.
     expect(v.stations.map((x) => [x.id, x.name, x.current])).toEqual([
       ['konsultation', 'Konsultation', false],

@@ -3,6 +3,7 @@ import type { AnliegenDetail, RvStatementsResponse } from '#shared/types'
 import { anliegenApiBase, anliegenKindOfSegment, anliegenRootOf } from '#shared/utils/anliegen'
 import { ANLIEGEN_BACK_DE, ANLIEGEN_LIST_DE, ANLIEGEN_PAGE_DE, anliegenLoadingLabelDe, anliegenView, type AnliegenStationSection } from '~/utils/anliegenView'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
+import type { PageDoor } from '~/utils/pageDoors'
 
 /**
  * The page of one Anliegen an das Parlament — a Petition
@@ -24,6 +25,8 @@ import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFol
  * Unterstützungen with their door, the committee's the Stellungnahmen with
  * theirs (`statementsAt`) — each door once more at the end of the section
  * where one decides to act (docs/decisions.md, „The door stands twice").
+ * The frame, the door cards and the sections are the detail pages' shared
+ * skeleton (`DetailPage`, `DetailSection`, 05.12.2026).
  *
  * Every word comes from `anliegenView` (`app/utils/anliegenView.ts`), so a
  * second language replaces that module, not this template.
@@ -71,12 +74,18 @@ watch(error, (e) => {
   showError(notFound(notFollowedOf(e)))
 })
 
-const view = computed(() => (data.value ? anliegenView(data.value) : null))
+/* The record and its words together, so every slot of the skeleton reads
+ * both under one narrowing (`DetailPage` hands its `data` back). */
+const page = computed(() => (data.value ? { item: data.value, view: anliegenView(data.value) } : null))
 
-/* The door's actions split by section: Unterstützen at the end of the
- * Einbringung, the Stellungnahme's forms at the end of the Stellungnahmen. */
-const supportActions = computed(() => view.value?.participation.door.actions.filter((a) => a.key === 'support') ?? [])
-const statementActions = computed(() => view.value?.participation.door.actions.filter((a) => a.key !== 'support') ?? [])
+/* The door, built by the view (`anliegenParticipation`): one card while the
+ * item's own flag is open, each action repeating as the short card at the
+ * end of its section — Unterstützen with the Einbringung, the
+ * Stellungnahme's forms under the Stellungnahmen. */
+const doors = computed<PageDoor[]>(() => {
+  const door = page.value?.view.participation.door
+  return door ? [door] : []
+})
 
 /* A section's rows as `FactList` facts; the value is the fact line in the slot. */
 const factsOf = (s: AnliegenStationSection) => s.rows.map((r) => ({ key: r.key, title: r.title }))
@@ -101,138 +110,132 @@ const statementsShown = computed(() => {
 })
 
 useSeoMeta({
-  title: () => view.value?.seo.title ?? loadingLabel.value,
-  description: () => view.value?.seo.description ?? ANLIEGEN_LIST_DE.seoFallback,
-  ogTitle: () => view.value?.seo.ogTitle ?? loadingLabel.value,
+  title: () => page.value?.view.seo.title ?? loadingLabel.value,
+  description: () => page.value?.view.seo.description ?? ANLIEGEN_LIST_DE.seoFallback,
+  ogTitle: () => page.value?.view.seo.ogTitle ?? loadingLabel.value,
 })
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
-    <FetchGate
-      :status="status"
-      :error="error"
-      :data="data"
-      :loading-label="loadingLabel"
-      @retry="refresh()"
-    >
-      <template #loading="{ label }">
-        <AnliegenSkeleton :label="label" />
-      </template>
-      <template #default="{ data }">
-        <article v-if="view">
-          <BackLink :to="ANLIEGEN_BACK_DE.to" :label="ANLIEGEN_BACK_DE.label" />
-          <DraftHeader :title="data.title">
-            <template #source>
-              <ExternalLink :href="data.parliamentUrl" class="link-inline tap-target">{{ ANLIEGEN_PAGE_DE.parliamentLink }}</ExternalLink>
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="page"
+    :loading-label="loadingLabel"
+    :back="ANLIEGEN_BACK_DE"
+    :doors="doors"
+    @retry="refresh()"
+  >
+    <template #loading="{ label }">
+      <AnliegenSkeleton :label="label" />
+    </template>
+    <template #header="{ data: { item, view } }">
+      <DraftHeader :title="item.title">
+        <!-- „Zitieren" beside the link, as on a draft's page: the citation
+             and the same address the link opens, for a footnote. -->
+        <template #source>
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink :href="item.parliamentUrl" class="link-inline tap-target">{{ ANLIEGEN_PAGE_DE.parliamentLink }}</ExternalLink>
+            <CiteButton :text="view.cite.text" :subject="view.cite.subject" />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">
+            <span class="text-ink">{{ view.identity.kind }}</span> {{ view.identity.rest }}
+          </span>
+        </template>
+      </DraftHeader>
+    </template>
+
+    <!-- The state card of every detail page (`ProcedureCard`), with the
+         Anliegen's own rail in place of the five stations. One weight for
+         every state — success and shelving get one colour (framing rule). -->
+    <template #state="{ data: { view } }">
+      <ProcedureCard
+        :status="view.headline.text"
+        :link="view.headline.link ? { to: view.headline.link.href, label: view.headline.link.label } : null"
+      >
+        <template #rail>
+          <AnliegenRail class="mt-4" :rows="view.rail" :label="view.railLabel" />
+        </template>
+      </ProcedureCard>
+    </template>
+
+    <!-- The door (`doors`) only on the item's own open flag; closed, one
+         muted line and no blue. The line states the procedure, not a gap:
+         nothing is missing from the record, the window is shut. -->
+    <template #notes="{ data: { view } }">
+      <p v-if="view.participation.closedLine" class="mt-6 text-sm text-ink-muted">
+        {{ view.participation.closedLine }}
+      </p>
+      <GapNote v-if="view.participation.volksbegehrenLine" :text="view.participation.volksbegehrenLine" class="mt-3 text-sm text-ink-muted" />
+    </template>
+
+    <!-- One section per step, under the rail row's name: the rail is the
+         table of contents, the rows here what its summary leaves out. -->
+    <template #default="{ data: { item, view } }">
+      <DetailSection
+        v-for="section in view.sections"
+        :id="section.anchor"
+        :key="section.id"
+        :heading="section.heading"
+      >
+        <div v-if="section.rows.length || section.note">
+          <FactList v-if="section.rows.length" :facts="factsOf(section)">
+            <template v-for="r in section.rows" :key="r.key" #[`value-${r.key}`]>
+              <p class="leading-snug"><AnliegenFactLine :facts="r.facts" /></p>
             </template>
-            <template #identity>
-              <span class="text-sm font-medium text-ink-muted">
-                <span class="text-ink">{{ view.identity.kind }}</span> {{ view.identity.rest }}
-              </span>
-            </template>
-          </DraftHeader>
+          </FactList>
+          <!-- An explanation, not a fact: under the facts, quieter. -->
+          <p v-if="section.note" class="text-sm text-ink-secondary" :class="section.rows.length ? 'mt-3' : ''">{{ section.note }}</p>
+          <SectionCredits :sources="[]" :marked="false">
+            <span>Quelle: <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.source }}</ExternalLink></span>
+          </SectionCredits>
+        </div>
 
-          <!-- The state card of every detail page (`ProcedureCard`), with
-               the Anliegen's own rail in place of the five stations. One
-               weight for every state — success and shelving get one colour
-               (framing rule). -->
-          <ProcedureCard
-            :status="view.headline.text"
-            :link="view.headline.link ? { to: view.headline.link.href, label: view.headline.link.label } : null"
-          >
-            <template #rail>
-              <AnliegenRail class="mt-4" :rows="view.rail" :label="view.railLabel" />
-            </template>
-          </ProcedureCard>
+        <!-- The item's own documents, with the step that brought it in.
+             „Keine Veröffentlichung der Dokumente" (14 Petitionen an den
+             Bundesrat): the sub-section says so and lists none. -->
+        <PageSubsection
+          v-if="section.id === 'eingebracht' && (item.documents.length || view.documentsNote)"
+          id="dokumente"
+          :heading="ANLIEGEN_PAGE_DE.documentsHeading"
+        >
+          <GapNote v-if="view.documentsNote" :text="view.documentsNote" class="text-ink-secondary" />
+          <DocumentList v-else :documents="item.documents" />
+        </PageSubsection>
 
-          <!-- The door only on the item's own open flag; closed, one muted
-               line and no blue. -->
-          <AnliegenDoor v-if="view.participation.door.open" :door="view.participation.door" />
-          <p v-if="view.participation.closedLine" class="mt-6 text-sm text-ink-muted">
-            {{ view.participation.closedLine }}
-          </p>
-          <GapNote v-if="view.participation.volksbegehrenLine" :text="view.participation.volksbegehrenLine" class="mt-3 text-sm text-ink-muted" />
+        <!-- The Stellungnahmen as on a Regierungsvorlage: the same panel,
+             the same classification, persons counted and never named. -->
+        <PageSubsection
+          v-if="section.id === view.statementsAt && statementsShown"
+          id="stellungnahmen"
+          :heading="view.statementsHeading"
+        >
+          <GapNote v-if="statementsError" kind="unavailable" class="text-sm text-ink-secondary">
+            {{ ANLIEGEN_PAGE_DE.statementsFailed }}
+            <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.statementsFailedLink }}</ExternalLink>.
+          </GapNote>
+          <RvStatements
+            v-else-if="statements"
+            :data="statements"
+            :filing-open="item.participation.statements === 'open'"
+            :item="item.root.kind"
+            bare
+          />
+        </PageSubsection>
+        <!-- The door once more stands at the section's end by itself
+             (`DetailSection`, the action's `section`). -->
+      </DetailSection>
 
-          <!-- One section per step, under the rail row's name: the rail is the
-               table of contents, the rows here what its summary leaves out. -->
-          <section
-            v-for="section in view.sections"
-            :id="section.anchor"
-            :key="section.id"
-            class="page-section scroll-mt-6"
-            :aria-labelledby="`${section.anchor}-heading`"
-          >
-            <SectionHeading :id="`${section.anchor}-heading`" :anchor="section.anchor">{{ section.heading }}</SectionHeading>
-            <div class="mt-4 space-y-8">
-              <div v-if="section.rows.length || section.note">
-                <FactList v-if="section.rows.length" :facts="factsOf(section)">
-                  <template v-for="r in section.rows" :key="r.key" #[`value-${r.key}`]>
-                    <p class="leading-snug"><AnliegenFactLine :facts="r.facts" /></p>
-                  </template>
-                </FactList>
-                <!-- An explanation, not a fact: under the facts, quieter. -->
-                <p v-if="section.note" class="text-sm text-ink-secondary" :class="section.rows.length ? 'mt-3' : ''">{{ section.note }}</p>
-                <SectionCredits :sources="[]" :marked="false">
-                  <span>Quelle: <ExternalLink :href="data.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.source }}</ExternalLink></span>
-                </SectionCredits>
-              </div>
-
-              <!-- The item's own documents, with the step that brought it in.
-                   „Keine Veröffentlichung der Dokumente" (14 Petitionen an den
-                   Bundesrat): the sub-section says so and lists none. -->
-              <PageSubsection
-                v-if="section.id === 'eingebracht' && (data.documents.length || view.documentsNote)"
-                id="dokumente"
-                :heading="ANLIEGEN_PAGE_DE.documentsHeading"
-              >
-                <GapNote v-if="view.documentsNote" :text="view.documentsNote" class="text-ink-secondary" />
-                <DocumentList v-else :documents="data.documents" />
-              </PageSubsection>
-
-              <!-- The Stellungnahmen as on a Regierungsvorlage: the same panel,
-                   the same classification, persons counted and never named. -->
-              <PageSubsection
-                v-if="section.id === view.statementsAt && statementsShown"
-                id="stellungnahmen"
-                :heading="view.statementsHeading"
-              >
-                <GapNote v-if="statementsError" kind="unavailable" class="text-sm text-ink-secondary">
-                  {{ ANLIEGEN_PAGE_DE.statementsFailed }}
-                  <ExternalLink :href="data.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.statementsFailedLink }}</ExternalLink>.
-                </GapNote>
-                <RvStatements
-                  v-else-if="statements"
-                  :data="statements"
-                  :filing-open="data.participation.statements === 'open'"
-                  :item="data.root.kind"
-                  bare
-                />
-              </PageSubsection>
-
-              <!-- The door once more, at the end of the section where one
-                   decides (`DoorButton`): Unterstützen with the item, the
-                   Stellungnahme's forms under the Stellungnahmen. -->
-              <div v-if="section.id === 'eingebracht' && supportActions.length" class="flex flex-wrap items-center gap-3">
-                <DoorButton v-for="a in supportActions" :key="a.key" :href="a.href">{{ a.label }}</DoorButton>
-              </div>
-              <div v-if="section.id === view.statementsAt && statementActions.length" class="flex flex-wrap items-center gap-3">
-                <DoorButton v-for="a in statementActions" :key="a.key" :href="a.href">{{ a.label }}</DoorButton>
-              </div>
-            </div>
-          </section>
-
-          <section id="nicht-gezeigt" class="page-section scroll-mt-6" aria-labelledby="nicht-gezeigt-heading">
-            <SectionHeading id="nicht-gezeigt-heading" anchor="nicht-gezeigt">{{ view.notShownHeading }}</SectionHeading>
-            <ul role="list" class="mt-4 list-disc space-y-3 pl-5 text-ink-secondary">
-              <li v-for="(item, i) in view.notShown" :key="i">
-                <template v-if="item.lead"><span class="font-medium text-ink">{{ item.lead }}</span>{{ ' ' }}</template>
-                <AnliegenFactText :fact="item" />
-              </li>
-            </ul>
-          </section>
-        </article>
-      </template>
-    </FetchGate>
-  </div>
+      <DetailSection id="nicht-gezeigt" :heading="view.notShownHeading">
+        <ul role="list" class="list-disc space-y-3 pl-5 text-ink-secondary">
+          <li v-for="(entry, i) in view.notShown" :key="i">
+            <template v-if="entry.lead"><span class="font-medium text-ink">{{ entry.lead }}</span>{{ ' ' }}</template>
+            <AnliegenFactText :fact="entry" />
+          </li>
+        </ul>
+      </DetailSection>
+    </template>
+  </DetailPage>
 </template>

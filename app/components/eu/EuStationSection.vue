@@ -12,18 +12,23 @@
  *   4. the credit line under the frame;
  *   5. „Wer Rückmeldung gegeben hat": an open block per feedback window
  *      the frame shows (`EuFeedbackBlock`, step 4), read when it nears
- *      the viewport;
- *      then the doors once more (`section.doors`, the short door cards), while the
- *      page's door card shows — under who has given feedback, where the
- *      decision to act is made, as a draft's second door stands under its
- *      Stellungnahmen; then the default slot: what the section holds
+ *      the viewport; then the default slot: what the section holds
  *      beyond its facts — the drafts of „Umsetzung";
  *   6. the dated record, folded, on the sheet a list stands on (`ListBox`),
  *      as „Alle Schritte im Landtag": the steps of the procedure, or under
- *      „Umsetzung" the measures the Member State notified.
+ *      „Umsetzung" the measures the Member State notified;
+ *   7. the page's doors once more, the short door cards of the windows
+ *      this section holds — drawn by the shell (`DetailSection`) from the
+ *      page's `PageDoor`s, under who has given feedback, where the decision
+ *      to act is made, as a draft's second door stands under its
+ *      Stellungnahmen.
  *
- * Every word comes from `euRailView`; this component holds none. A later
- * step of the EU cycle fills these places and adds no layout of its own.
+ * The shell — the `<section>` with its id, the h2 with its `#` link, the
+ * body's rhythm — is every detail page's chapter (`DetailSection`).
+ *
+ * Every word comes from the page's view (`euRailView` and its siblings);
+ * this component holds none. A later step of the EU cycle fills these
+ * places and adds no layout of its own.
  */
 import type { EuRailSection } from '~/utils/euRail'
 // Imported, not auto-imported: a helper used only in the template is not in scope at runtime (CLAUDE.md, „Gotchas").
@@ -37,84 +42,58 @@ defineProps<{
 </script>
 
 <template>
-  <section :id="section.elementId" :aria-labelledby="`${section.elementId}-heading`" class="page-section scroll-mt-6">
-    <SectionHeading :id="`${section.elementId}-heading`" :anchor="section.elementId">{{ section.heading }}</SectionHeading>
-    <div class="mt-4 space-y-8">
-      <div>
-        <FactList :facts="section.facts.map((f) => ({ key: f.key, title: f.title ?? undefined }))">
-          <template v-for="f in section.facts" :key="f.key" #[`value-${f.key}`]>
-            <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
-            <p class="flex flex-wrap items-center gap-x-3 gap-y-1" :class="f.title ? '' : 'text-ink-secondary'">
-              <span>
-                <template v-for="(part, i) in f.parts" :key="i">
-                  <template v-if="i > 0">, </template>
-                  <!-- A frame's only sentence may be a gap sentence: its lead word set apart (`GapNote`). -->
-                  <GapNote v-if="typeof part === 'string' && !f.title" as="span" :text="part" />
-                  <template v-else-if="typeof part === 'string'">{{ part }}</template>
-                  <!-- A page of this site: the proposal's page, an act's page. -->
-                  <NuxtLink v-else-if="part.internal" :to="part.href" class="link-inline">{{ part.label }}</NuxtLink>
-                  <ExternalLink v-else :href="part.href" class="link-inline">{{ part.label }}</ExternalLink>
-                </template>
-              </span>
-              <CiteButton v-if="f.cite && citation" :text="citation" subject="Den Rechtsakt" />
-            </p>
-          </template>
-        </FactList>
-        <GapNote v-for="note in section.notes" :key="note" :text="note" class="mt-3 text-sm text-ink-secondary" />
-        <SectionCredits v-if="section.credits.length" :sources="[]" :marked="false">
-          <span v-for="item in section.credits" :key="item">{{ item }}</span>
-        </SectionCredits>
-      </div>
-      <!-- One block per window, each a sub-section of the section's body. -->
-      <EuFeedbackBlock v-for="block in feedbackBlocksOf(section.facts)" :key="block.key" :block="block" />
-      <!-- The cards' doors once more: a short door card per card whose
-           windows this section holds, with its heading, tone and label
-           (`DraftDoorCard` `compact`), stacked as at the top, soonest
-           first. The view sets them only while the cards show. -->
-      <div v-if="section.doors?.length">
-        <DraftDoorCard
-          v-for="(door, n) in section.doors"
-          :key="door.deadline ?? n"
-          compact
-          frist
-          :stacked="n > 0"
-          :deadline="door.deadline"
-          :filing-href="door.href"
-          :station="door.station"
-        >
-          <template v-if="door.heading" #heading>
-            {{ door.heading }}
-          </template>
-          <template #filing>
-            {{ door.label }}
-          </template>
-        </DraftDoorCard>
-      </div>
-      <slot />
-      <FoldSection v-if="section.record" :heading="section.record.heading">
-        <div class="pb-2">
-          <ListBox class="@container/list">
-            <ol class="divide-y divide-hairline text-sm">
-              <li
-                v-for="(row, i) in section.record.rows"
-                :key="`${i}|${row.iso}|${row.label}`"
-                class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
-              >
-                <time v-if="row.iso" :datetime="row.iso" class="tabular-nums text-ink-muted">{{ row.date }}</time>
-                <span v-else class="text-ink-muted">{{ row.date }}</span>
-                <span class="min-w-0 text-ink">
-                  <ExternalLink v-if="row.href" :href="row.href" class="link-inline">{{ row.label }}</ExternalLink>
-                  <template v-else>{{ row.label }}</template>
-                  <span v-if="row.detail" class="mt-0.5 block text-ink-muted">{{ row.detail }}</span>
-                </span>
-              </li>
-            </ol>
-          </ListBox>
-          <p v-if="section.record.note" class="mt-3 text-sm text-ink-secondary">
-            {{ section.record.note }}
+  <DetailSection :id="section.elementId" :heading="section.heading">
+    <div>
+      <FactList :facts="section.facts.map((f) => ({ key: f.key, title: f.title ?? undefined }))">
+        <template v-for="f in section.facts" :key="f.key" #[`value-${f.key}`]>
+          <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1" :class="f.title ? '' : 'text-ink-secondary'">
+            <span>
+              <template v-for="(part, i) in f.parts" :key="i">
+                <template v-if="i > 0">, </template>
+                <!-- A frame's only sentence may be a gap sentence: its lead word set apart (`GapNote`). -->
+                <GapNote v-if="typeof part === 'string' && !f.title" as="span" :text="part" />
+                <template v-else-if="typeof part === 'string'">{{ part }}</template>
+                <!-- A page of this site: the proposal's page, an act's page. -->
+                <NuxtLink v-else-if="part.internal" :to="part.href" class="link-inline">{{ part.label }}</NuxtLink>
+                <ExternalLink v-else :href="part.href" class="link-inline">{{ part.label }}</ExternalLink>
+              </template>
+            </span>
+            <CiteButton v-if="f.cite && citation" :text="citation" subject="Den Rechtsakt" />
           </p>
-        </div>
-      </FoldSection>
+        </template>
+      </FactList>
+      <GapNote v-for="note in section.notes" :key="note" :text="note" class="mt-3 text-sm text-ink-secondary" />
+      <SectionCredits v-if="section.credits.length" :sources="[]" :marked="false">
+        <span v-for="item in section.credits" :key="item">{{ item }}</span>
+      </SectionCredits>
     </div>
-  </section>
+    <!-- One block per window, each a sub-section of the section's body. -->
+    <EuFeedbackBlock v-for="block in feedbackBlocksOf(section.facts)" :key="block.key" :block="block" />
+    <slot />
+    <FoldSection v-if="section.record" :heading="section.record.heading">
+      <div class="pb-2">
+        <ListBox class="@container/list">
+          <ol class="divide-y divide-hairline text-sm">
+            <li
+              v-for="(row, i) in section.record.rows"
+              :key="`${i}|${row.iso}|${row.label}`"
+              class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
+            >
+              <time v-if="row.iso" :datetime="row.iso" class="tabular-nums text-ink-muted">{{ row.date }}</time>
+              <span v-else class="text-ink-muted">{{ row.date }}</span>
+              <span class="min-w-0 text-ink">
+                <ExternalLink v-if="row.href" :href="row.href" class="link-inline">{{ row.label }}</ExternalLink>
+                <template v-else>{{ row.label }}</template>
+                <span v-if="row.detail" class="mt-0.5 block text-ink-muted">{{ row.detail }}</span>
+              </span>
+            </li>
+          </ol>
+        </ListBox>
+        <p v-if="section.record.note" class="mt-3 text-sm text-ink-secondary">
+          {{ section.record.note }}
+        </p>
+      </div>
+    </FoldSection>
+  </DetailSection>
 </template>

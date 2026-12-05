@@ -12,6 +12,10 @@
  * day the act sets itself, and a Land's draft may be a second step.
  * Counts are drafts, never Länder.
  *
+ * THE SKELETON of every detail page (`DetailPage`), without a state card:
+ * a Grundsatzgesetz has no procedure the page follows, only the drafts
+ * that carry it out, one chapter (`DetailSection`, `#laender`).
+ *
  * NO OVERVIEW, NO NAV ENTRY: about five Grundsatzgesetze a year — an index
  * would look empty. The pages are reached from the Land drafts' fact and
  * from the Ministerialentwurf's line.
@@ -53,8 +57,16 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <template v-if="answer">
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="view"
+    loading-label="Grundsatzgesetz wird geladen …"
+    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :replaced="answer !== null"
+    @retry="refresh()"
+  >
+    <template #replacement>
       <h1 class="page-title">
         Grundsatzgesetz des Bundes
       </h1>
@@ -66,45 +78,43 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
         <NuxtLink to="/entwuerfe" class="link-quiet font-medium">Alle Entwürfe</NuxtLink>
       </EmptyState>
     </template>
-    <FetchGate
-      v-else
-      :status="status"
-      :error="error"
-      :data="view"
-      loading-label="Grundsatzgesetz wird geladen …"
-      @retry="refresh()"
-    >
-      <template #default="{ data: page }">
-        <BackLink to="/entwuerfe" label="Alle Entwürfe" />
-        <DraftHeader :title="page.title">
-          <template #source>
-            <span class="inline-flex flex-wrap items-center gap-x-4">
-              <ExternalLink :href="page.risUrl" class="link-inline tap-target">Im RIS ansehen</ExternalLink>
-              <CiteButton :text="citation" subject="Das Gesetz" />
-            </span>
-          </template>
-          <template #identity>
-            <span class="text-sm font-medium text-ink-muted">Grundsatzgesetz des Bundes</span>
-          </template>
-          <p v-if="page.subject" class="mt-1 text-sm text-ink-secondary">
-            {{ page.subject }}
+    <template #header="{ data: page }">
+      <DraftHeader :title="page.title">
+        <template #source>
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink :href="page.risUrl" class="link-inline tap-target">Im RIS ansehen</ExternalLink>
+            <CiteButton :text="citation" subject="Das Gesetz" />
+          </span>
+        </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">Grundsatzgesetz des Bundes</span>
+        </template>
+        <p v-if="page.subject" class="mt-1 text-sm text-ink-secondary">
+          {{ page.subject }}
+        </p>
+        <p class="mt-2 text-sm text-ink-secondary">
+          <template v-if="page.kundmachung">{{ page.kundmachung }}</template><template v-if="page.vorlage"><template v-if="page.kundmachung"> ·&nbsp;</template>Vorlage {{ page.vorlage }}</template><template v-if="page.me"> ·&nbsp;Ministerialentwurf <NuxtLink :to="page.me.path" class="link-inline">{{ page.me.citation }}</NuxtLink></template>
+        </p>
+        <!-- The Frist as the act sets it, in its own words (D6). -->
+        <p v-if="page.fristClause" class="mt-2 text-sm text-ink-secondary">
+          Laut Grundsatzgesetz: „{{ page.fristClause }}“
+        </p>
+      </DraftHeader>
+    </template>
+    <template #default="{ data: page }">
+      <DetailSection id="laender" heading="Entwürfe der Länder, die es ausführen">
+        <!-- One block: the count introduces the list it counts, the chart
+             and the rows read as one figure, and the credit line belongs to
+             the list, close under it (`SectionCredits`'s own margin). -->
+        <div>
+          <p v-if="page.count" class="text-sm text-ink-secondary">
+            {{ page.count }}
           </p>
-          <p class="mt-2 text-sm text-ink-secondary">
-            <template v-if="page.kundmachung">{{ page.kundmachung }}</template><template v-if="page.vorlage"><template v-if="page.kundmachung"> ·&nbsp;</template>Vorlage {{ page.vorlage }}</template><template v-if="page.me"> ·&nbsp;Ministerialentwurf <NuxtLink :to="page.me.path" class="link-inline">{{ page.me.citation }}</NuxtLink></template>
-          </p>
-          <!-- The Frist as the act sets it, in its own words (D6). -->
-          <p v-if="page.fristClause" class="mt-2 text-sm text-ink-secondary">
-            Laut Grundsatzgesetz: „{{ page.fristClause }}“
-          </p>
-        </DraftHeader>
-
-        <section aria-labelledby="bund-land-heading" class="page-section">
-          <h2 id="bund-land-heading" class="section-heading">Entwürfe der Länder, die es ausführen</h2>
-          <p v-if="page.count" class="mt-2 text-sm text-ink-secondary">{{ page.count }}</p>
-          <EuTimelineChart v-if="page.chart" :chart="page.chart" class="mt-4" />
-          <EntryList v-if="page.entries.length" :entries="page.entries" class="mt-6">
+          <EuTimelineChart v-if="page.chart" :chart="page.chart" :class="page.count ? 'mt-4' : ''" />
+          <EntryList v-if="page.entries.length" :entries="page.entries" :class="page.count || page.chart ? 'mt-6' : ''">
+            <!-- What could not be read, in the box's head: a gap sentence, its lead word set apart. -->
             <template v-if="page.incomplete" #header>
-              <p class="text-sm text-ink-muted">{{ page.incomplete }}</p>
+              <GapNote :text="page.incomplete" class="text-sm text-ink-muted" />
             </template>
             <template #evidence="{ entry }">
               <span v-if="page.partial[entry.key]" class="text-sm text-ink-muted">{{ page.partial[entry.key] }}</span>
@@ -112,12 +122,13 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
             </template>
           </EntryList>
           <template v-else>
-            <p v-if="page.incomplete" class="mt-4 text-sm text-ink-muted">{{ page.incomplete }}</p>
-            <p class="mt-4 text-ink-secondary">
+            <GapNote v-if="page.incomplete" :text="page.incomplete" class="text-sm text-ink-muted" :class="page.count ? 'mt-4' : ''" />
+            <!-- A state, no gap (`docs/decisions/ui.md`): no draft carries
+                 it out yet; what could not be read is the gap above. -->
+            <p class="text-ink-secondary" :class="page.count || page.incomplete ? 'mt-4' : ''">
               Noch kein Entwurf der Länder im Fenster führt es aus.
             </p>
           </template>
-
           <SectionCredits :sources="[]" :marked="false">
             <span>Quellen:</span>
             <span>Bundesgesetzblatt (RIS)</span>
@@ -126,8 +137,8 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
               <MethodBundLand />
             </template>
           </SectionCredits>
-        </section>
-      </template>
-    </FetchGate>
-  </div>
+        </div>
+      </DetailSection>
+    </template>
+  </DetailPage>
 </template>

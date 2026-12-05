@@ -26,20 +26,22 @@
  *
  * THE DOOR: while the portal holds an open feedback period on THIS
  * proposal (the publication that carries its COM number), the same door
- * card as on an initiative's page (`EuWindowAction`), with the Commission's
- * sentence for feedback on a legislative proposal above its button
- * (`euFeedbackQuote.ts`), and the door once more at the end of
- * „Vorschlag", the section that holds the period.
+ * as on an initiative's page (`euDoor`), with the Commission's sentence for
+ * feedback on a legislative proposal above its button
+ * (`euFeedbackQuote.ts`); its section is „Vorschlag", which holds the
+ * period, where the skeleton draws it once more.
  *
  * All German copy of the page lives here. Pure: no Vue.
  */
 import type { EuConsultation, EuProcedure, EuProcedureEvent, EuProposalAct, EuProposalStand, EuVorschlagResponse } from '#shared/types'
+import { euProposalCiteDe } from '#shared/utils/citations'
 import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { EU_EVENTS, EU_PROCEDURE_TYPES } from '#shared/utils/euEvents'
 import { euProposalStandOf } from '#shared/utils/euVorschlag'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { EU_INITIATIVE_DE, doorOf, feedbackQuoteOf, isOpen, type EuWindowActionView } from './euInitiative'
+import { EU_INITIATIVE_DE, euDoor, feedbackQuoteOf, isOpen } from './euInitiative'
+import type { PageDoor } from './pageDoors'
 import {
   EU_RAIL_DE,
   anchorOf,
@@ -126,12 +128,14 @@ export interface EuVorschlagView {
   identity: string
   /** The card's heading: the stand. */
   status: string
-  /** The door card under the state card: only while a feedback period on this proposal is open. */
-  action: EuWindowActionView | null
+  /** The page's door: one while a feedback period on this proposal is open, none otherwise. */
+  doors: PageDoor[]
   heading: string
   stations: EuRailStation[]
   sections: EuRailSection[]
   eurLexUrl: string
+  /** What „Zitieren" copies (`euProposalCiteDe`): the title, the COM number, the EUR-Lex address. */
+  citation: string
 }
 
 /** Procedure types whose decision rests with Parliament and Council together, and with the Council (the act page's names, decision 13). */
@@ -344,22 +348,21 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   const open = feedback && isOpen(feedback, today) && c.state === 'gefunden' && !withdrawn
   const status = statusOf(stand, acts)
   // The period on THIS proposal (`proposalFeedbackOf`, its COM number): feedback on a legislative proposal by construction, what `isProposalFeedback` means on an initiative's page.
-  const action: EuWindowActionView | null = open
-    ? { end: feedback.feedbackEnd, heading: null, href: c.initiative.url, label: EU_INITIATIVE_DE.action.label, note: null, quote: feedbackQuoteOf([{ stage: feedback.stage, onProposal: true }]) }
-    : null
-  // The door again, at the end of „Vorschlag", which holds the period.
-  const door = doorOf(action)
+  // The door again at the end of „Vorschlag", which holds the period.
   const vorschlagSection = sections.find((sec) => sec.id === 'vorschlag')
-  if (door && vorschlagSection) vorschlagSection.doors = [door]
+  const doors: PageDoor[] = open
+    ? [euDoor({ id: 'rueckmeldung', section: vorschlagSection?.elementId ?? null, end: feedback.feedbackEnd, heading: EU_INITIATIVE_DE.status.openNoEnd, href: c.initiative.url, label: EU_INITIATIVE_DE.action.label, quote: feedbackQuoteOf([{ stage: feedback.stage, onProposal: true }]) })]
+    : []
   return {
     title: record?.title ?? DE.untitled(r.reference),
     titleNote: record?.title && !record.titleIsGerman ? DE.englishTitle : null,
     identity: `${DE.identity} · ${r.reference}`,
     status,
-    action,
+    doors,
     heading: DE.heading,
     stations,
     sections,
     eurLexUrl: r.eurLexUrl,
+    citation: euProposalCiteDe(r.reference, record?.title, r.eurLexUrl),
   }
 }

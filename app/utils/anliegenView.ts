@@ -49,12 +49,14 @@ import {
   anliegenStatementFormUrl,
   anliegenSupportFormUrl,
 } from '#shared/utils/anliegen'
+import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
 import { gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRange, windowDatesDe } from '#shared/utils/periodCalendar'
 import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView, SecondCount } from './entryView'
+import type { DoorAction, PageDoor } from './pageDoors'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 
 // ---------------------------------------------------------------------------
@@ -140,24 +142,14 @@ export interface AnliegenHeadline {
   link: AnliegenLink | null
 }
 
-export interface AnliegenDoorView {
-  /** Whether the door renders at all — only on an open flag of the item's own. */
-  open: boolean
-  heading: string
-  /** All of one weight: Unterstützen and Stellungnahme are independent ways
-   *  to take part at the same time, and no form is the lesser one. */
-  actions: { key: 'support' | 'statement' | 'statement-organisation'; label: string; href: string }[]
-  /** The window's one sentence: no Frist, closes with the item. */
-  windowNote: string
-  /** Parliament's own words on the Unterstützung, with its source, while that action is offered. */
-  supportQuote: { text: string; source: string } | null
-  /** Parliament's own words on what becomes of a Stellungnahme (`statementQuote.ts`),
-   *  while that action is offered; none for a Petition an den Bundesrat, whose form was not read. */
-  statementQuote: { text: string; source: string } | null
-}
-
 export interface AnliegenParticipationView {
-  door: AnliegenDoorView
+  /**
+   * The door as the detail page draws it (`DoorCard` via `DetailPage`'s
+   * `doors`, 05.12.2026), only on an open flag of the item's own; null where
+   * nothing can be done. Built here, not in the page, so the rule stays
+   * testable.
+   */
+  door: PageDoor | null
   /** One muted line where nothing can be done (no blue anywhere then). */
   closedLine: string | null
   /** For a Volksbegehren: where its Unterstützung happens, which the monitor does not follow. */
@@ -181,6 +173,8 @@ export interface AnliegenNotShown {
 
 export interface AnliegenView {
   identity: { kind: string; rest: string }
+  /** What „Zitieren" in the header copies (`CiteButton`): the citation, the title, Parliament's address. */
+  cite: { text: string; subject: string }
   headline: AnliegenHeadline
   railLabel: string
   /** The statements section's heading: „an den Nationalrat", for a Petition an den Bundesrat „an den Bundesrat". */
@@ -223,6 +217,14 @@ export const ANLIEGEN_PAGE_DE = {
   notShownHeading: 'Was diese Seite nicht zeigt',
   source: 'Parlament',
 } as const
+
+/** Accusative with article, for „… zitieren" (`CiteButton`). */
+const CITE_SUBJECT_DE: Readonly<Record<AnliegenKind, string>> = {
+  petition: 'Die Petition',
+  buergerinitiative: 'Die Bürgerinitiative',
+  volksbegehren: 'Das Volksbegehren',
+  'petition-bundesrat': 'Die Petition',
+}
 
 const PB_COMMITTEE = 'Ausschuss für Petitionen und Bürgerinitiativen'
 const PLENARY_REPORT_NOTE = 'Der Nationalrat stimmt über den Bericht des Ausschusses ab, nicht über das einzelne Anliegen.'
@@ -711,45 +713,80 @@ export function anliegenStateDe(state: AnliegenState): string {
 // ---------------------------------------------------------------------------
 
 /**
+ * The section that holds the Stellungnahmen and the statement door: the
+ * committee's once one holds the item, the Einbringung's before.
+ */
+export function anliegenStatementsAt(sections: readonly AnliegenStationSection[]): AnliegenStepId {
+  return sections.some((s) => s.id === 'ausschuss') ? 'ausschuss' : 'eingebracht'
+}
+
+/**
  * Unterstützen and Stellung nehmen, each only on the item's own open flag —
  * the door is blue, and blue means one can act. Closed, a muted line says so
  * and nothing is blue. A Volksbegehren takes no Unterstützung in the
  * Nationalrat at all; the page says where it does, without a link (the
  * official address is not verified).
+ *
+ * The door is the detail pages' shared card (`PageDoor`, 05.12.2026; until
+ * then a component of its own, `AnliegenDoor`): no Frist and no countdown,
+ * because the window has none and closes, unannounced, when the item's
+ * treatment ends — the note says exactly that, for both actions. One
+ * group per action (15.11.2026): what an action brings, in Parliament's
+ * words, directly above that action's buttons. Each action repeats as the
+ * short card at the end of the section where one decides: Unterstützen
+ * with the item (`eingebracht`), the Stellungnahme's forms under the
+ * Stellungnahmen (`statementsAt`). All solid: the actions are independent
+ * and open at the same time, so none steps back. The monitor says nothing
+ * of its own about what taking part achieves (framing rule).
  */
-export function anliegenParticipation(d: AnliegenDetail): AnliegenParticipationView {
+export function anliegenParticipation(
+  d: AnliegenDetail,
+  statementsAt: AnliegenStepId = anliegenStatementsAt(anliegenSections(d)),
+): AnliegenParticipationView {
   const vb = d.root.kind === 'volksbegehren'
+  const br = anliegenIsBundesrat(d.root.kind)
   const supportOpen = d.participation.support === 'open' && !vb
   const statementOpen = d.participation.statements === 'open'
-  const actions: AnliegenDoorView['actions'] = []
-  if (supportOpen) actions.push({ key: 'support', label: 'Unterstützen', href: anliegenSupportFormUrl(d.root) })
+  const actions: DoorAction[] = []
+  if (supportOpen) {
+    actions.push({ kind: 'link', label: 'Unterstützen', href: anliegenSupportFormUrl(d.root), group: 'support', section: 'eingebracht' })
+  }
   // Both of Parliament's forms, each opened (`docs/decisions.md`, „A door
   // lands in the form"). A Petition an den Bundesrat keeps the one, the
   // `formlink` Parliament gives: `orgForm` is not checked on its pages.
-  if (statementOpen && anliegenIsBundesrat(d.root.kind)) {
-    actions.push({ key: 'statement', label: 'Stellung nehmen', href: anliegenStatementFormUrl(d.root) })
+  const statement = { group: 'statement', section: statementsAt } as const
+  if (statementOpen && br) {
+    actions.push({ kind: 'link', label: 'Stellung nehmen', href: anliegenStatementFormUrl(d.root), ...statement })
   } else if (statementOpen) {
     actions.push(
-      { key: 'statement', label: 'Stellungnahme als Privatperson', href: anliegenStatementFormUrl(d.root, 'person') },
-      { key: 'statement-organisation', label: 'Stellungnahme für eine Organisation', href: anliegenStatementFormUrl(d.root, 'organisation') },
+      { kind: 'link', label: 'Stellungnahme als Privatperson', href: anliegenStatementFormUrl(d.root, 'person'), ...statement },
+      { kind: 'link', label: 'Stellungnahme für eine Organisation', href: anliegenStatementFormUrl(d.root, 'organisation'), ...statement },
     )
   }
-  const heading = supportOpen && statementOpen
-    ? 'Unterstützung und Stellungnahme möglich'
-    : supportOpen ? 'Unterstützung möglich' : 'Stellungnahme möglich'
-  const door: AnliegenDoorView = {
-    open: actions.length > 0,
-    heading,
-    actions,
-    windowNote: anliegenIsBundesrat(d.root.kind) ? WINDOW_NOTE_BR : WINDOW_NOTE,
-    supportQuote: supportOpen ? { text: SUPPORT_QUOTE, source: ANLIEGEN_PAGE_DE.source } : null,
-    statementQuote: statementOpen && !anliegenIsBundesrat(d.root.kind)
-      ? { text: STATEMENT_QUOTE_PARLAMENT, source: STATEMENT_QUOTE_SOURCE }
-      : null,
+  // What a Stellungnahme brings, and what to expect after filing, only
+  // where its form was read: a Petition an den Bundesrat has neither.
+  const statementQuote = statementOpen && !br ? { text: STATEMENT_QUOTE_PARLAMENT, source: STATEMENT_QUOTE_SOURCE } : null
+  const door: PageDoor | null = actions.length === 0
+    ? null
+    : {
+        id: 'anliegen',
+        section: statementOpen ? statementsAt : 'eingebracht',
+        frist: false,
+        heading: supportOpen && statementOpen
+          ? 'Unterstützung und Stellungnahme möglich'
+          : supportOpen ? 'Unterstützung möglich' : 'Stellungnahme möglich',
+        note: br ? WINDOW_NOTE_BR : WINDOW_NOTE,
+        groups: [
+          { key: 'support', heading: 'Unterstützung möglich', quote: supportOpen ? { text: SUPPORT_QUOTE, source: ANLIEGEN_PAGE_DE.source } : null },
+          { key: 'statement', heading: 'Stellungnahme möglich', quote: statementQuote, expectation: statementQuote ? 'anliegen' : null },
+        ],
+        actions,
+      }
+  return {
+    door,
+    closedLine: door ? null : vb ? CLOSED_STATEMENT_VB : CLOSED_BOTH,
+    volksbegehrenLine: vb ? VOLKSBEGEHREN_SUPPORT : null,
   }
-  let closedLine: string | null = null
-  if (!door.open) closedLine = vb ? CLOSED_STATEMENT_VB : CLOSED_BOTH
-  return { door, closedLine, volksbegehrenLine: vb ? VOLKSBEGEHREN_SUPPORT : null }
 }
 
 // ---------------------------------------------------------------------------
@@ -876,12 +913,16 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
   const vb = d.root.kind === 'volksbegehren'
   const br = anliegenIsBundesrat(d.root.kind)
   const base = anliegenSections(d)
-  const statementsAt: AnliegenStepId = base.some((s) => s.id === 'ausschuss') ? 'ausschuss' : 'eingebracht'
+  const statementsAt = anliegenStatementsAt(base)
   const sections = base.map((s) =>
     s.id === statementsAt ? { ...s, rows: [...s.rows, ...statementsCountRow(d)] } : s)
   return {
     // The Bundesrat has no period: the citation alone, its year in it („56/PET-BR/2024").
     identity: { kind, rest: br ? d.citation : `${d.citation} · ${periodDe(d.root.gp)}` },
+    cite: {
+      text: citeLineDe(anliegenCitationDe(d.root.kind, d.citation, d.root.gp), d.title, d.parliamentUrl),
+      subject: CITE_SUBJECT_DE[d.root.kind],
+    },
     headline,
     railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : ANLIEGEN_PAGE_DE.railLabel,
     statementsHeading: br ? ANLIEGEN_PAGE_DE.statementsHeadingBundesrat : ANLIEGEN_PAGE_DE.statementsHeading,
@@ -889,7 +930,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
     rail: anliegenRail(d, headline),
     sections,
     statementsAt,
-    participation: anliegenParticipation(d),
+    participation: anliegenParticipation(d, statementsAt),
     notShownHeading: ANLIEGEN_PAGE_DE.notShownHeading,
     notShown: anliegenNotShown(d),
     seo: {

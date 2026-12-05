@@ -194,7 +194,8 @@ The code names the EU rules D1 to D7; this is where they are defined
   then nobody knows whether the station is reached, and its section stays
   with „Gerade nicht abrufbar".
 - **An EU page's action is a draft's door** (15.11.2026,
-  `EuWindowAction` through `DraftDoorCard`), unchanged: its heading the
+  a `PageDoor` the view builds, drawn by `DoorCard` since 05.12.2026;
+  `EuWindowAction` through `DraftDoorCard` until then), unchanged: its heading the
   countdown and date („Noch 56 Tage · bis So., 10.01.2027"), its ground
   the tone a Stellungnahme's door takes when the Frist is close; a window
   without a last day keeps its own heading. D6 forbids a day count beside
@@ -216,16 +217,20 @@ The code names the EU rules D1 to D7; this is where they are defined
     quote. A Citizens' Initiative's door quotes the three sentences under
     the heading of the Commission's German home page for the instrument
     (`EU_ECI_QUOTE`, read 16.11.2026).
-  - **The door stands twice** (`EuRailSection.doors`, set by the view):
-    once more as the short door card (`DraftDoorCard` `compact`,
-    04.12.2026; `docs/decisions/ui.md`, „The door stands twice"): the
+  - **The door stands twice** (the `PageDoor`'s `section`, set by the
+    view; `EuRailSection.doors` until 05.12.2026): once more as the short
+    door card (`DoorCard` `compact`, drawn by `DetailSection`, 04.12.2026;
+    `docs/decisions/ui.md`, „The door stands twice"): the
     card's tone, its countdown or own heading, the window's name where two
     cards stand, and the card's label, at the end of the section
     that holds the window the door counts down to — „Konsultation", or the
     Commission's own station („Vorschlag", „Rechtsakt der Kommission") for
     feedback on a proposal or a draft act; „Sammlung" for a Citizens'
-    Initiative — under „Wer Rückmeldung gegeben hat", where the decision
-    is made; only while the card shows and has a button. Two windows on
+    Initiative — at the section's end, after „Wer Rückmeldung gegeben
+    hat", where the decision is made, and after the section's folded
+    record (above that fold until 05.12.2026, when every short card on
+    every detail page moved to its section's end, `DetailSection`); only
+    while the card shows and has a button. Two windows on
     that day in two sections: the later one, where the reading ends. Two
     cards whose windows stand in one section: both short cards there,
     stacked and soonest first, as at the top (maintainer, 04.12.2026; one

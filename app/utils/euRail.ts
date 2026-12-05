@@ -140,26 +140,6 @@ export interface EuRailSection {
   notes: string[]
   /** The credit line's items under the frame. */
   credits: string[]
-  /**
-   * The doors once more, at the end of the section where the decision to
-   * act is made (the short door card, „The door stands twice" in
-   * `docs/decisions/ui.md`): one per door card whose windows the section
-   * holds, soonest first, set by the page's view only while the cards
-   * show; absent otherwise.
-   */
-  doors?: EuDoor[]
-}
-
-/** Where a door leads and its label: the door card's button, word for word. */
-export interface EuDoor {
-  href: string
-  label: string
-  /** The day the card counts down to, the short card's countdown (`DraftDoorCard` `compact`). */
-  deadline: string | null
-  /** The card's own heading, where it has no day to count down to. */
-  heading?: string
-  /** The window's name before the heading, where two cards stand. */
-  station?: string
 }
 
 export interface EuRailView {

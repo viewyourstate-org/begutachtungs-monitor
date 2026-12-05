@@ -298,22 +298,40 @@ describe('anliegenParticipation — the door', () => {
   it('opens the door on the item’s own flags (XXVIII/PET/13)', () => {
     const d = detail('XXVIII-PET-13')
     const p = anliegenParticipation(d)
-    expect(p.door.open).toBe(true)
-    expect(p.door.actions).toEqual([
-      { key: 'support', label: 'Unterstützen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=103&appForm=1#appForm' },
-      { key: 'statement', label: 'Stellungnahme als Privatperson', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=101&persForm=1#persForm' },
-      { key: 'statement-organisation', label: 'Stellungnahme für eine Organisation', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=101&orgForm=1#orgForm' },
+    const at = anliegenView(d).statementsAt
+    expect(p.door).not.toBeNull()
+    expect(p.door!.frist).toBe(false)
+    expect(p.door!.heading).toBe('Unterstützung und Stellungnahme möglich')
+    expect(p.door!.actions).toEqual([
+      { kind: 'link', label: 'Unterstützen', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=103&appForm=1#appForm', group: 'support', section: 'eingebracht' },
+      { kind: 'link', label: 'Stellungnahme als Privatperson', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=101&persForm=1#persForm', group: 'statement', section: at },
+      { kind: 'link', label: 'Stellungnahme für eine Organisation', href: 'https://www.parlament.gv.at/gegenstand/XXVIII/PET/13?selectedStage=101&orgForm=1#orgForm', group: 'statement', section: at },
     ])
-    expect(p.door.windowNote).toBe('Das Fenster hat keine Frist. Es schließt, wenn die Behandlung im Nationalrat endet.')
-    expect(p.door.supportQuote?.source).toBe('Parlament')
+    expect(p.door!.note).toBe('Das Fenster hat keine Frist. Es schließt, wenn die Behandlung im Nationalrat endet.')
+    const [support, statement] = p.door!.groups!
+    expect(support!.key).toBe('support')
+    expect(support!.quote?.source).toBe('Parlament')
+    expect(statement!.key).toBe('statement')
+    expect(statement!.quote).not.toBeNull()
+    expect(statement!.expectation).toBe('anliegen')
     expect(p.closedLine).toBeNull()
+  })
+
+  // Each action repeats as the short card in a section the page renders.
+  it('repeats each action at the end of a section that renders', () => {
+    for (const [name] of FIXTURES) {
+      const d = detail(name)
+      const v = anliegenView(d)
+      const door = anliegenParticipation({ ...d, participation: { support: 'open', statements: 'open' } }, v.statementsAt).door
+      const anchors = v.sections.map((s) => s.anchor)
+      for (const a of door!.actions) expect(anchors).toContain(a.section)
+    }
   })
 
   // Closed: no door, one muted line.
   it('says in one line that nothing is possible (XXVIII/BI/5)', () => {
     const p = anliegenParticipation(detail('XXVIII-BI-5'))
-    expect(p.door.open).toBe(false)
-    expect(p.door.actions).toEqual([])
+    expect(p.door).toBeNull()
     expect(p.closedLine).toBe('Unterstützung und Stellungnahme sind nicht möglich.')
   })
 
@@ -324,8 +342,8 @@ describe('anliegenParticipation — the door', () => {
       for (const support of ['impossible', 'open', 'closed'] as const) {
         for (const statements of ['open', 'closed'] as const) {
           const p = anliegenParticipation({ ...d, participation: { support, statements } })
-          expect(p.door.actions.map((a) => a.key)).not.toContain('support')
-          expect(p.door.supportQuote).toBeNull()
+          expect(p.door?.actions.map((a) => a.group) ?? []).not.toContain('support')
+          expect(p.door?.groups?.find((g) => g.key === 'support')?.quote ?? null).toBeNull()
           expect(p.volksbegehrenLine).toBe('Nicht im Monitor: Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.')
         }
       }

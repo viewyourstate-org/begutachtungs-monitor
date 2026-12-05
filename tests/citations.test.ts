@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { euActCiteDe, euOjCiteDe, beilageOfUrl, bgblEliUrl, bgblShortDe, blgNrDe, citeLineDe, draftCitationDe, erlRvPassageDe, latestAmendmentOf, lawCiteDe, annexParagraphCiteDe, landTextCiteDe, lawTextCiteDe, lawUnitCiteDe, lgblEliUrl, rvCitationDe } from '../shared/utils/citations'
+import { anliegenCitationDe, eciCiteDe, euActCiteDe, euInitiativeCiteDe, euProposalCiteDe, euOjCiteDe, beilageOfUrl, bgblEliUrl, bgblShortDe, blgNrDe, citeLineDe, draftCitationDe, erlRvPassageDe, latestAmendmentOf, lawCiteDe, annexParagraphCiteDe, landTextCiteDe, lawTextCiteDe, lawUnitCiteDe, lgblEliUrl, rvCitationDe } from '../shared/utils/citations'
 
 describe('citations', () => {
   it('cites a draft as Parliament does, a Vorlage as a footnote does', () => {
     expect(draftCitationDe('115/ME', 'XXVIII')).toBe('Ministerialentwurf 115/ME XXVIII. GP')
     expect(rvCitationDe('525 d.B.', 'XXVIII')).toBe('RV 525 BlgNR 28. GP')
+  })
+
+  it('cites an Anliegen as Parliament does, the Bundesrat’s without a period', () => {
+    expect(anliegenCitationDe('petition', '13/PET', 'XXVIII')).toBe('Petition 13/PET XXVIII. GP')
+    expect(anliegenCitationDe('buergerinitiative', '5/BI', 'XXVIII')).toBe('Bürgerinitiative 5/BI XXVIII. GP')
+    expect(anliegenCitationDe('volksbegehren', '98 d.B.', 'XXVIII')).toBe('Volksbegehren 98 d.B. XXVIII. GP')
+    expect(anliegenCitationDe('petition-bundesrat', '56/PET-BR/2024', 'BR')).toBe('Petition an den Bundesrat 56/PET-BR/2024')
   })
 
   it('shortens the BGBl number from either upstream form', () => {
@@ -206,5 +213,17 @@ describe('EU acts — the Amtsblatt reference and the footnote', () => {
     expect(euActCiteDe(act, { form: 'issue', series: 'L', issue: '333', date: '2022-12-27', page: 80 }, 'http://data.europa.eu/eli/dir/2022/2555/oj'))
       .toBe('Richtlinie (EU) 2022/2555 des Europäischen Parlaments und des Rates vom 14. Dezember 2022 über Maßnahmen für ein hohes gemeinsames Cybersicherheitsniveau in der Union (NIS-2-Richtlinie), ABl. L 333 vom 27.12.2022, S. 80, http://data.europa.eu/eli/dir/2022/2555/oj')
     expect(euActCiteDe({ ...act, title: null }, null, null)).toBe('Richtlinie (EU) 2022/2555, https://eur-lex.europa.eu/eli/dir/2022/2555/oj/deu')
+  })
+
+  it('cites a proposal by its title and COM number, a Citizens\' Initiative and a Commission initiative by their own numbers', () => {
+    expect(euProposalCiteDe('COM(2026) 780', 'Vorschlag für eine VERORDNUNG DES RATES über X', 'https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:52026PC0780'))
+      .toBe('Vorschlag für eine VERORDNUNG DES RATES über X, COM(2026) 780, https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:52026PC0780')
+    expect(euProposalCiteDe('COM(2026) 780', null, 'https://x')).toBe('Vorschlag COM(2026) 780, https://x')
+    expect(eciCiteDe('ECI(2022)000002', 'Save Bees and Farmers!', 'https://citizens-initiative.europa.eu/x'))
+      .toBe('Europäische Bürgerinitiative ECI(2022)000002, Save Bees and Farmers!, https://citizens-initiative.europa.eu/x')
+    expect(eciCiteDe('ECI(2022)000002', null, 'https://x')).toBe('Europäische Bürgerinitiative ECI(2022)000002, https://x')
+    expect(euInitiativeCiteDe('Ares(2025)2746797', 'Schienenverkehr', 'https://y'))
+      .toBe('Vorhaben der Europäischen Kommission Ares(2025)2746797, Schienenverkehr, https://y')
+    expect(euInitiativeCiteDe(null, 'Schienenverkehr', 'https://y')).toBe('Vorhaben der Europäischen Kommission, Schienenverkehr, https://y')
   })
 })

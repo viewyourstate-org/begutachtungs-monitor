@@ -136,14 +136,8 @@ const documents = computed(() =>
 </script>
 
 <template>
-  <section
-    id="parlament"
-    class="page-section scroll-mt-6"
-    aria-labelledby="parlament-heading"
-  >
-    <SectionHeading id="parlament-heading" anchor="parlament">Im Parlament</SectionHeading>
-    <div class="mt-4 space-y-8">
-      <!-- The station frame (a card from 01.10.2026, the frame since
+  <DetailSection id="parlament" heading="Im Parlament">
+    <!-- The station frame (a card from 01.10.2026, the frame since
            03.10.2026): the outcome, who carried it, and the record. The vote stood under the comparison until then, cut
            off from the state it belongs to.
 
@@ -161,57 +155,57 @@ const documents = computed(() =>
            below, so the two facts are neighbours, never a cause and its
            effect. The row is missing rather than vaguer where upstream
            kept no club list and not its word „Einstimmig" (`parseVote`). -->
-      <div>
-        <FactList :facts="facts">
-          <template v-if="enactment.committeeReport" #value-ausschuss>
-            <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>Bericht <ExternalLink :href="enactment.committeeReport.url" class="link-inline">{{ enactment.committeeReport.label }}</ExternalLink></span>
-              <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
-            </span>
-          </template>
-          <!-- Each motion by number and its movers by Klub, never a deputy
+    <div>
+      <FactList :facts="facts">
+        <template v-if="enactment.committeeReport" #value-ausschuss>
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Bericht <ExternalLink :href="enactment.committeeReport.url" class="link-inline">{{ enactment.committeeReport.label }}</ExternalLink></span>
+            <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
+          </span>
+        </template>
+        <!-- Each motion by number and its movers by Klub, never a deputy
                by name (05.12.2026, docs/decisions/framing.md). -->
-          <template v-if="plenumRow" #value-plenum>
-            <template v-for="(part, i) in plenumRow.parts" :key="i"><ExternalLink v-if="part.href" :href="part.href" class="link-inline">{{ part.text }}</ExternalLink><template v-else>{{ part.text }}</template></template>
-          </template>
-          <template v-if="mergedRow?.link" #value-stand>
-            {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}
-          </template>
-          <template v-if="bundesratRow?.ebr" #value-bundesrat>
-            {{ bundesratRow.lead }} (<ExternalLink :href="bundesratRow.ebr.url" class="link-inline">{{ bundesratRow.ebr.citation }}</ExternalLink>){{ bundesratRow.tail }}
-          </template>
-        </FactList>
-        <!-- Where the frame's facts come from, under it in the credit line
+        <template v-if="plenumRow" #value-plenum>
+          <template v-for="(part, i) in plenumRow.parts" :key="i"><ExternalLink v-if="part.href" :href="part.href" class="link-inline">{{ part.text }}</ExternalLink><template v-else>{{ part.text }}</template></template>
+        </template>
+        <template v-if="mergedRow?.link" #value-stand>
+          {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}
+        </template>
+        <template v-if="bundesratRow?.ebr" #value-bundesrat>
+          {{ bundesratRow.lead }} (<ExternalLink :href="bundesratRow.ebr.url" class="link-inline">{{ bundesratRow.ebr.citation }}</ExternalLink>){{ bundesratRow.tail }}
+        </template>
+      </FactList>
+      <!-- Where the frame's facts come from, under it in the credit line
              like every other box's source (02.10.2026). It stood inside the
              box as a footer row. -->
-        <SectionCredits :sources="PARLIAMENT_HISTORY_SOURCES" :marked="false">
-          <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
-        </SectionCredits>
-      </div>
-      <!-- On a motion's own page (16.11.2026): the motion itself — what it
+      <SectionCredits :sources="PARLIAMENT_HISTORY_SOURCES" :marked="false">
+        <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
+      </SectionCredits>
+    </div>
+    <!-- On a motion's own page (16.11.2026): the motion itself — what it
            would change, its documents, the Stellungnahmen on it and the door
            (`ItemOwnBlocks`). A motion enters at this station, so its text
            stands in this section, after the state and before what
            Parliament did to it. Empty on every other page. -->
-      <slot name="item" />
-      <!-- What the committee and the plenary did to the text, one step
+    <slot name="item" />
+    <!-- What the committee and the plenary did to the text, one step
            each (`lawDiffSteps`, 01.10.2026) — the section's content, so it
            comes first, before who voted how. Only where parliament published
            a changed text, as the bar's link. Deferred: the page's second
            comparison, and below most readers' scroll. -->
-      <LawDiffSection
-        v-if="showDiff"
-        :gp="draft.gp"
-        :inr="draft.inr"
-        scope="parlament"
-        :parliament-texts="parliamentTexts"
-        :api-base="apiBase"
-        :origin="origin"
-        :first-text="firstText"
-        :changed-after-objection="enactment.bundesratObjection?.outcome === 'new-decision'"
-        deferred
-      />
-      <!-- The versions themselves, folded at the end as under „Der
+    <LawDiffSection
+      v-if="showDiff"
+      :gp="draft.gp"
+      :inr="draft.inr"
+      scope="parlament"
+      :parliament-texts="parliamentTexts"
+      :api-base="apiBase"
+      :origin="origin"
+      :first-text="firstText"
+      :changed-after-objection="enactment.bundesratObjection?.outcome === 'new-decision'"
+      deferred
+    />
+    <!-- The versions themselves, folded at the end as under „Der
            Entwurf" (01.10.2026): the documents are what a citing or
            downloading reader looks for, and that reader expects them
            last. Open above the comparison they stood between the
@@ -220,14 +214,13 @@ const documents = computed(() =>
            comparison names them (`documents` above). The
            Regierungsvorlage itself is not among them: the section above
            offers it. -->
-      <FoldSection
-        v-if="documents.length"
-        :heading="`Dokumente (${documents.length})`"
-      >
-        <div class="pb-2">
-          <DocumentList :documents="documents" :cite-as="citeAs" />
-        </div>
-      </FoldSection>
-    </div>
-  </section>
+    <FoldSection
+      v-if="documents.length"
+      :heading="`Dokumente (${documents.length})`"
+    >
+      <div class="pb-2">
+        <DocumentList :documents="documents" :cite-as="citeAs" />
+      </div>
+    </FoldSection>
+  </DetailSection>
 </template>

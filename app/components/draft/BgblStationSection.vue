@@ -63,7 +63,8 @@ const base = computed(() => props.apiBase ?? `/api/drafts/${props.gp}/${props.in
  * Asked once the section nears the viewport (12.11.2026,
  * `useNearViewportSection`): the last section of the page, and nothing
  * above it reads the answer. Its facts appear when it arrives, as before. */
-const root = useTemplateRef<HTMLElement>('root')
+const section = useTemplateRef<{ el: HTMLElement | null }>('section')
+const root = computed(() => section.value?.el ?? null)
 const { data: fassung, status: fassungStatus, execute: executeFassung } = await useFetch<BgblLawsResponse>(
   () => `${base.value}/geltende-fassung`,
   { lazy: true, server: false, immediate: false },
@@ -89,90 +90,82 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
 </script>
 
 <template>
-  <section
-    id="bundesgesetzblatt"
-    ref="root"
-    class="page-section scroll-mt-6"
-    aria-labelledby="bgbl-heading"
-  >
-    <SectionHeading id="bgbl-heading" anchor="bundesgesetzblatt">Im Bundesgesetzblatt</SectionHeading>
-    <div class="mt-4 space-y-8">
-      <div>
-        <FactList :facts="facts">
-          <template #value-kundmachung>
-            <!-- Flex rows like every line with „Zitieren": the button's
+  <DetailSection id="bundesgesetzblatt" ref="section" heading="Im Bundesgesetzblatt">
+    <div>
+      <FactList :facts="facts">
+        <template #value-kundmachung>
+          <!-- Flex rows like every line with „Zitieren": the button's
                  overhang (`CiteButton`) centres on the line only in one. -->
-            <p v-if="enactment.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p v-if="enactment.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <ExternalLink
+              v-if="enactment.bgblRisUrl"
+              :href="enactment.bgblRisUrl"
+              class="link-inline"
+            >{{ enactment.bgblNumber }}</ExternalLink><span v-else>{{ enactment.bgblNumber }}</span>
+            <CiteButton
+              v-if="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)"
+              :text="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)!"
+              subject="Das Bundesgesetzblatt"
+            />
+          </p>
+          <p v-else-if="enactment.successor?.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>
               <ExternalLink
-                v-if="enactment.bgblRisUrl"
-                :href="enactment.bgblRisUrl"
+                v-if="enactment.successor.bgblRisUrl"
+                :href="enactment.successor.bgblRisUrl"
                 class="link-inline"
-              >{{ enactment.bgblNumber }}</ExternalLink><span v-else>{{ enactment.bgblNumber }}</span>
-              <CiteButton
-                v-if="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)"
-                :text="bgblCite(enactment.bgblNumber, enactment.bgblRisUrl)!"
-                subject="Das Bundesgesetzblatt"
-              />
-            </p>
-            <p v-else-if="enactment.successor?.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>
-                <ExternalLink
-                  v-if="enactment.successor.bgblRisUrl"
-                  :href="enactment.successor.bgblRisUrl"
-                  class="link-inline"
-                >{{ enactment.successor.bgblNumber }}</ExternalLink><span v-else>{{ enactment.successor.bgblNumber }}</span>,
-                über Initiativantrag
-                <ExternalLink :href="enactment.successor.url" class="link-inline">{{ enactment.successor.citation }}</ExternalLink>
-              </span>
-              <CiteButton
-                v-if="bgblCite(enactment.successor.bgblNumber, enactment.successor.bgblRisUrl)"
-                :text="bgblCite(enactment.successor.bgblNumber, enactment.successor.bgblRisUrl)!"
-                subject="Das Bundesgesetzblatt"
-              />
-            </p>
-          </template>
-          <!-- Only with laws to list. A slot passed at all wins over the
+              >{{ enactment.successor.bgblNumber }}</ExternalLink><span v-else>{{ enactment.successor.bgblNumber }}</span>,
+              über Initiativantrag
+              <ExternalLink :href="enactment.successor.url" class="link-inline">{{ enactment.successor.citation }}</ExternalLink>
+            </span>
+            <CiteButton
+              v-if="bgblCite(enactment.successor.bgblNumber, enactment.successor.bgblRisUrl)"
+              :text="bgblCite(enactment.successor.bgblNumber, enactment.successor.bgblRisUrl)!"
+              subject="Das Bundesgesetzblatt"
+            />
+          </p>
+        </template>
+        <!-- Only with laws to list. A slot passed at all wins over the
                fact's text (`FactList`), so after a fresh Kundmachung, when
                RIS has not consolidated yet, the title stood over an empty
                list and „Im RIS noch nicht eingearbeitet" never showed. -->
-          <template v-if="fassung?.laws.length" #value-fassung>
-            <GeltendeFassungList :laws="fassung.laws" :noun="FASSUNG_NOUN" />
-          </template>
-        </FactList>
-        <!-- Which version the links open is provenance: the credit line under
+        <template v-if="fassung?.laws.length" #value-fassung>
+          <GeltendeFassungList :laws="fassung.laws" :noun="FASSUNG_NOUN" />
+        </template>
+      </FactList>
+      <!-- Which version the links open is provenance: the credit line under
              the frame, as under „Geltendes Recht" on the draft. Today's, so the
              change this BGBl made is in it — and every one after it. -->
-        <SectionCredits v-if="credits.length" :sources="credits" :marked="false">
-          <span v-if="fassung?.laws.length">Verlinkt in der heute geltenden Fassung</span>
-        </SectionCredits>
-      </div>
-      <!-- The one comparison that is no step: the whole way from the draft
+      <SectionCredits v-if="credits.length" :sources="credits" :marked="false">
+        <span v-if="fassung?.laws.length">Verlinkt in der heute geltenden Fassung</span>
+      </SectionCredits>
+    </div>
+    <!-- The one comparison that is no step: the whole way from the draft
            to the law, at the station where „what became of it" can first
            be answered in full (`lawDiffSteps`, 01.10.2026). The steps and
            who took them stand in the sections above. Deferred, as the
            parliament's. -->
-      <!-- Only for the Vorlage's own Kundmachung. The comparison reads
+    <!-- Only for the Vorlage's own Kundmachung. The comparison reads
            the number off the Vorlage's record itself (`lawDiffService`),
            and a successor Antrag is a text of its own: holding the
            Vorlage against it would compare two different bills. -->
-      <!-- What the Länder made of it, where the draft's Grundsatzgesetz
+    <!-- What the Länder made of it, where the draft's Grundsatzgesetz
            names it as its origin: the page's own block for it,
            passed in by the page. -->
-      <slot />
-      <!-- Where it cannot run, the sentence that says why stands in its
+    <slot />
+    <!-- Where it cannot run, the sentence that says why stands in its
            place, under the Kundmachung it would have compared against. -->
-      <GapNote v-if="enactment.bgblNumber && comparisonGap" :text="comparisonGap" class="text-sm text-ink-secondary" />
-      <LawDiffSection
-        v-else-if="enactment.bgblNumber"
-        :gp="gp"
-        :inr="inr"
-        scope="bgbl"
-        :parliament-texts="parliamentTexts"
-        :api-base="apiBase"
-        :origin="origin"
-        :first-text="firstText"
-        deferred
-      />
-    </div>
-  </section>
+    <GapNote v-if="enactment.bgblNumber && comparisonGap" :text="comparisonGap" class="text-sm text-ink-secondary" />
+    <LawDiffSection
+      v-else-if="enactment.bgblNumber"
+      :gp="gp"
+      :inr="inr"
+      scope="bgbl"
+      :parliament-texts="parliamentTexts"
+      :api-base="apiBase"
+      :origin="origin"
+      :first-text="firstText"
+      deferred
+    />
+  </DetailSection>
 </template>

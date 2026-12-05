@@ -5,7 +5,16 @@
  * the act's kind, year and number as its citation reads (`euActCelex`).
  *
  * THE PAGE FOLLOWS THE ACT'S RAIL (15.11.2026): a section per station, in
- * the rail's order; the drafts are the last station's section.
+ * the rail's order; the drafts are the last station's section. The frame,
+ * the back link and the chapters' shells are every detail page's
+ * (`DetailPage`, `DetailSection` inside `EuStationSection`).
+ *
+ * NO DOOR. The Cellar records no window on an adopted act. The one window
+ * the answer could carry is on the consultation behind it (`consultation`,
+ * the portal's initiative): its periods closed before the act was adopted
+ * — none open in 32 consultations of 40 acts, 05.12.2026 — and an
+ * evaluation of the act is an initiative of its own, with its own page.
+ * Should one ever be open, the door belongs on this page.
  *
  * NO TEXT ABOVE THE DRAFTS' LIST. The one caveat, what could not be
  * read, stands in the list box's head as on the overview; the window and
@@ -127,8 +136,16 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <template v-if="answer">
+  <DetailPage
+    :status="status"
+    :error="error"
+    :data="view"
+    loading-label="Rechtsakt wird geladen …"
+    :back="{ to: '/eu-recht', label: 'Alle Rechtsakte' }"
+    :replaced="answer !== null"
+    @retry="refresh()"
+  >
+    <template #replacement>
       <h1 class="page-title">
         {{ EU_PAGE_TITLE_DE }}
       </h1>
@@ -140,114 +157,105 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
         <NuxtLink to="/eu-recht" class="link-quiet font-medium">Alle Rechtsakte</NuxtLink>
       </EmptyState>
     </template>
-    <FetchGate
-      v-else
-      :status="status"
-      :error="error"
-      :data="view"
-      loading-label="Rechtsakt wird geladen …"
-      @retry="refresh()"
-    >
-      <template #default="{ data: page }">
-        <BackLink to="/eu-recht" label="Alle Rechtsakte" />
-        <!-- The detail pages' head (`DraftHeader`), as on a draft: the type
-             word in the identity row, the record at its source beside it,
-             then the title and what qualifies it. -->
-        <DraftHeader :title="page.title">
-          <template #source>
-            <!-- The source link and the citation side by side, as on a
-                 draft's page. -->
-            <span class="inline-flex flex-wrap items-center gap-x-4">
-              <ExternalLink :href="page.eurLexUrl" class="link-inline tap-target">Auf EUR-Lex ansehen</ExternalLink>
-              <CiteButton :text="citation" subject="Den Rechtsakt" />
-            </span>
-          </template>
-          <template #identity>
-            <span class="text-sm font-medium text-ink-muted">Rechtsakt der Europäischen Union</span>
-          </template>
-          <!-- What the official title says after the name and date: the act's
-               subject, which the citation alone does not tell — where a
-               draft's page sets its long title. -->
-          <p v-if="page.subject" class="mt-1 text-sm text-ink-secondary">
-            {{ page.subject }}
-          </p>
-          <p class="mt-2 text-sm text-ink-secondary">
-            {{ headLine }}
-          </p>
-          <p v-if="page.footnote" class="mt-1 text-xs text-ink-muted">
-            {{ page.footnote }}.
-          </p>
-        </DraftHeader>
-
-        <!-- The state card of every detail page (`ProcedureCard`), with the
-             act's rail: the stations of the act's life, the last one
-             marked — an adopted act is there. -->
-        <ProcedureCard v-if="rail" :status="rail.status ?? rail.heading" :link="routesLink">
-          <template #rail>
-            <EuRail class="mt-4" :stations="rail.stations" :label="rail.heading" />
-          </template>
-          <!-- The note on an act of the Commission: the card's footer, under
-               the rail; nothing stands between heading and rail. -->
-          <template #footer>
-            <p v-if="rail.note" class="mt-3 text-sm text-ink-secondary">
-              {{ rail.note }}
-            </p>
-          </template>
-        </ProcedureCard>
-
-        <!-- A section per station, in the rail's order and under the
-             station's name, each in the draft pages' grammar
-             (`EuStationSection`). The last one — „Umsetzung" or „Geltung" —
-             holds the drafts. Where the Cellar's answer is missing the rail
-             is still there, so are the sections. -->
-        <template v-if="rail">
-          <EuStationSection v-for="sec in earlierSections" :key="sec.id" :section="sec" :citation="citation" />
-          <EuStationSection v-if="effect" :section="effect">
-            <!-- The drafts first among what the section holds: the timeline
-                 as one chart (`EuTimelineChart`), the drafts side by side
-                 against the one deadline, then the drafts as every list of
-                 drafts shows them (`EntryList`). -->
-            <PageSubsection :heading="page.implementingHeading">
-              <EuTimelineChart v-if="page.chart" :chart="page.chart" />
-              <EntryList v-if="page.entries.length" :entries="page.entries" :class="page.chart ? 'mt-6' : ''">
-                <!-- What could not be read, in the box's head — where the
-                     overview and `/entwuerfe` say it, above the rows it
-                     concerns. -->
-                <template v-if="page.incomplete" #header>
-                  <p class="text-sm text-ink-muted">
-                    {{ page.incomplete }}
-                  </p>
-                </template>
-                <!-- The dates the chart draws, said with the row: the lanes are
-                     hidden from a screen reader, which hears each draft once. -->
-                <template #evidence="{ entry }">
-                  <span v-if="page.said[entry.key]" class="sr-only">{{ page.said[entry.key] }}</span>
-                </template>
-              </EntryList>
-              <p v-if="!page.entries.length && page.incomplete" class="text-sm text-ink-muted">
-                {{ page.incomplete }}
-              </p>
-              <p v-if="!page.entries.length" class="text-ink-secondary" :class="page.incomplete ? 'mt-4' : ''">
-                {{ page.noneImplementing }}
-              </p>
-              <!-- The credit line of the drafts' list, under it. -->
-              <SectionCredits v-if="credits" :sources="[]" :marked="false">
-                <span>Quellen:</span>
-                <span v-for="item in credits.items" :key="item">{{ item }}</span>
-                <template #method>
-                  <MethodEuRecht />
-                </template>
-              </SectionCredits>
-            </PageSubsection>
-
-            <!-- The same rows as above and on every list (`EntryList`), apart
-                 under their heading and without a lane in the chart. -->
-            <PageSubsection v-if="page.restating.length" heading="Weitere Entwürfe, die den Akt im geltenden Umsetzungshinweis nennen">
-              <EntryList :entries="page.restating" />
-            </PageSubsection>
-          </EuStationSection>
+    <template #header="{ data: page }">
+      <!-- The detail pages' head (`DraftHeader`), as on a draft: the type
+           word in the identity row, the record at its source beside it,
+           then the title and what qualifies it. -->
+      <DraftHeader :title="page.title">
+        <template #source>
+          <!-- The source link and the citation side by side, as on a
+               draft's page. -->
+          <span class="inline-flex flex-wrap items-center gap-x-4">
+            <ExternalLink :href="page.eurLexUrl" class="link-inline tap-target">Auf EUR-Lex ansehen</ExternalLink>
+            <CiteButton :text="citation" subject="Den Rechtsakt" />
+          </span>
         </template>
+        <template #identity>
+          <span class="text-sm font-medium text-ink-muted">Rechtsakt der Europäischen Union</span>
+        </template>
+        <!-- What the official title says after the name and date: the act's
+             subject, which the citation alone does not tell — where a
+             draft's page sets its long title. -->
+        <p v-if="page.subject" class="mt-1 text-sm text-ink-secondary">
+          {{ page.subject }}
+        </p>
+        <p class="mt-2 text-sm text-ink-secondary">
+          {{ headLine }}
+        </p>
+        <p v-if="page.footnote" class="mt-1 text-xs text-ink-muted">
+          {{ page.footnote }}.
+        </p>
+      </DraftHeader>
+    </template>
+    <template #state>
+      <!-- The state card of every detail page (`ProcedureCard`), with the
+           act's rail: the stations of the act's life, the last one
+           marked — an adopted act is there. -->
+      <ProcedureCard v-if="rail" :status="rail.status ?? rail.heading" :link="routesLink">
+        <template #rail>
+          <EuRail class="mt-4" :stations="rail.stations" :label="rail.heading" />
+        </template>
+        <!-- The note on an act of the Commission: the card's footer, under
+             the rail; nothing stands between heading and rail. -->
+        <template #footer>
+          <p v-if="rail.note" class="mt-3 text-sm text-ink-secondary">
+            {{ rail.note }}
+          </p>
+        </template>
+      </ProcedureCard>
+    </template>
+    <!-- A section per station, in the rail's order and under the
+         station's name, each in the draft pages' grammar
+         (`EuStationSection`). The last one — „Umsetzung" or „Geltung" —
+         holds the drafts. Where the Cellar's answer is missing the rail
+         is still there, so are the sections. -->
+    <template #default="{ data: page }">
+      <template v-if="rail">
+        <EuStationSection v-for="sec in earlierSections" :key="sec.id" :section="sec" :citation="citation" />
+        <EuStationSection v-if="effect" :section="effect">
+          <!-- The drafts first among what the section holds: the timeline
+               as one chart (`EuTimelineChart`), the drafts side by side
+               against the one deadline, then the drafts as every list of
+               drafts shows them (`EntryList`). -->
+          <PageSubsection :heading="page.implementingHeading">
+            <EuTimelineChart v-if="page.chart" :chart="page.chart" />
+            <EntryList v-if="page.entries.length" :entries="page.entries" :class="page.chart ? 'mt-6' : ''">
+              <!-- What could not be read, in the box's head — where the
+                   overview and `/entwuerfe` say it, above the rows it
+                   concerns: a gap sentence, its lead word set apart. -->
+              <template v-if="page.incomplete" #header>
+                <GapNote :text="page.incomplete" class="text-sm text-ink-muted" />
+              </template>
+              <!-- The dates the chart draws, said with the row: the lanes are
+                   hidden from a screen reader, which hears each draft once. -->
+              <template #evidence="{ entry }">
+                <span v-if="page.said[entry.key]" class="sr-only">{{ page.said[entry.key] }}</span>
+              </template>
+            </EntryList>
+            <GapNote v-if="!page.entries.length && page.incomplete" :text="page.incomplete" class="text-sm text-ink-muted" />
+            <!-- What the monitor found in its window, a finding and no gap
+                 (`docs/decisions/ui.md`, „A gap sentence"): it read the
+                 window; what it could not read is the gap above. -->
+            <p v-if="!page.entries.length" class="text-ink-secondary" :class="page.incomplete ? 'mt-4' : ''">
+              {{ page.noneImplementing }}
+            </p>
+            <!-- The credit line of the drafts' list, under it. -->
+            <SectionCredits v-if="credits" :sources="[]" :marked="false">
+              <span>Quellen:</span>
+              <span v-for="item in credits.items" :key="item">{{ item }}</span>
+              <template #method>
+                <MethodEuRecht />
+              </template>
+            </SectionCredits>
+          </PageSubsection>
+
+          <!-- The same rows as above and on every list (`EntryList`), apart
+               under their heading and without a lane in the chart. -->
+          <PageSubsection v-if="page.restating.length" heading="Weitere Entwürfe, die den Akt im geltenden Umsetzungshinweis nennen">
+            <EntryList :entries="page.restating" />
+          </PageSubsection>
+        </EuStationSection>
       </template>
-    </FetchGate>
-  </div>
+    </template>
+  </DetailPage>
 </template>

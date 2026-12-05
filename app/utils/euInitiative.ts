@@ -26,24 +26,27 @@
  * several proposals (102 adoption publications in 87 initiatives,
  * 15.11.2026).
  *
- * THE DOOR, while a window is open: a draft's door card (`EuWindowAction`)
- * leading to the portal's page of the initiative, where the contribution
- * is made, counting down to the window's last day — the reader's own
- * deadline, where rule D6's ban on day counts does not apply. No sentence
- * under its heading: the heading says the day, the button the portal.
- * Above the button the Commission's own sentence for the open stage
- * (`euFeedbackQuote.ts`), where one was read. The same door stands once
- * more at the end of the section that holds the window (`EuRailSection.doors`).
+ * THE DOOR, while a window is open: a page door (`PageDoor`, drawn by
+ * `DoorCard`) leading to the portal's page of the initiative, where the
+ * contribution is made, counting down to the window's last day — the
+ * reader's own deadline, where rule D6's ban on day counts does not apply.
+ * No sentence under its heading: the heading says the day, the button the
+ * portal. Above the button the Commission's own sentence for the open stage
+ * (`euFeedbackQuote.ts`), where one was read. The door names the section
+ * that holds the window (`PageDoor.section`), where the skeleton draws it
+ * once more (`DetailSection`).
  *
  * All German copy of the page lives here. Pure: no Vue.
  */
 import type { EuInitiative, EuPortalPublication } from '#shared/types'
 import { euProposalPathOfReference } from '#shared/utils/eu'
+import { euInitiativeCiteDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { actTypeDe } from '#shared/utils/euPortal'
 import { EU_FEEDBACK_QUOTE_SOURCE, euFeedbackQuoteFor } from './euFeedbackQuote'
-import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, periodFacts, periodParts, stageDe, withFeedback, type EuDoor, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
+import type { PageDoor } from './pageDoors'
+import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, periodFacts, periodParts, stageDe, withFeedback, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
 
 /** What kind of act the Commission foresees decides the stations after it. */
 export type EuInitiativeTrack = 'gesetz' | 'kommission' | 'sonstiges'
@@ -123,38 +126,58 @@ const DE = {
 
 export const EU_INITIATIVE_DE = DE
 
+/** What giving feedback brings, in the receiving institution's words (`SourceQuote`). */
+export type EuDoorQuote = { text: string; source: string } | null
+
 /**
- * The door card of an EU page (`EuWindowAction`, through `DraftDoorCard`):
- * the heading is the draft door's countdown and date, the button the way
- * to where the contribution is made.
+ * The door of an EU page while a window is open (`PageDoor`, drawn by
+ * `DoorCard` under the state card and once more at the end of `section`):
+ * the pages of an initiative of the Commission, a proposal and a Citizens'
+ * Initiative, so the action reads the same on all three and on every
+ * detail page.
+ *
+ * The heading is the draft door's countdown and date („Noch 56 Tage · bis
+ * So., 10.01.2027"); where the source names no last day there is nothing
+ * to count, and `heading` stands instead. A body sentence (`note`) only
+ * where it says what the button cannot; above the button the receiving
+ * institution's words (`quote`), only where there is a button. Where the
+ * source names no address to go to there is no button, and `gap` says why:
+ * then the door has no action and so no short card at its section's end.
+ * `station` names the windows; the skeleton shows it only where a second
+ * card stands beside this one (`doorStationsShown`).
+ *
+ * `section` null: the section that holds the window does not render, so
+ * the button is not repeated (`repeat: false`) rather than promised to a
+ * section that is not there.
  */
-export interface EuWindowActionView {
-  /** The window's last day (ISO): the card counts down to it and takes its tone from it, as a draft's door does. Null where the portal names none. */
+export function euDoor(o: {
+  id: string
+  /** The element id of the section that holds the window (`EuRailSection.elementId`); null where none renders. */
+  section: string | null
+  /** The window's last day (ISO); null where the source names none. */
   end: string | null
-  /** The heading where there is no day to count down to; null otherwise. */
   heading: string | null
-  /** Where the button leads; null where the source names no address — then no button, and `gap` says why. */
+  /** Where the button leads; null where the source names no address. */
   href: string | null
   label: string
-  /**
-   * The one sentence under the heading, only where it says what the button
-   * cannot (a Citizens' Initiative: the collection system may be the
-   * organisers' own site); null on the Commission's door.
-   */
-  note: string | null
-  /** What giving feedback brings, in the receiving institution's words, above the button (`SourceQuote`); null where no sentence was read. */
-  quote: { text: string; source: string } | null
-  /** A gap sentence where the button cannot be offered (a Citizens' Initiative whose register entry names no link to sign); absent otherwise. */
+  note?: string | null
+  quote: EuDoorQuote
   gap?: string | null
-  /** The windows' name before the heading („Sondierung"), only where a second door card stands beside this one; absent or null otherwise. */
   station?: string | null
+}): PageDoor {
+  return {
+    id: o.id,
+    section: o.section ?? '',
+    frist: true,
+    deadline: o.end,
+    heading: o.end ? null : o.heading,
+    station: o.station ?? null,
+    note: o.note ?? null,
+    gap: o.gap ?? null,
+    quote: o.href ? o.quote : null,
+    actions: o.href ? [{ kind: 'link', href: o.href, label: o.label, ...(o.section ? {} : { repeat: false as const }) }] : [],
+  }
 }
-
-/** The door again, for the section where the decision to act is made: only with an address to go to. */
-export const doorOf = (action: EuWindowActionView | null): EuDoor | null =>
-  (action?.href
-    ? { href: action.href, label: action.label, deadline: action.end, heading: action.heading ?? undefined, station: action.station ?? undefined }
-    : null)
 
 /**
  * The Commission's sentence over the door: the one for the window the door
@@ -168,7 +191,7 @@ export const doorOf = (action: EuWindowActionView | null): EuDoor | null =>
  * sentences share no such opening, or a window has none, there is no
  * quote: which window the door is for is not clear.
  */
-export function feedbackQuoteOf(windows: readonly { stage: string; onProposal: boolean }[]): EuWindowActionView['quote'] {
+export function feedbackQuoteOf(windows: readonly { stage: string; onProposal: boolean }[]): EuDoorQuote {
   const texts = [...new Set(windows.map((w) => euFeedbackQuoteFor(w.stage, w.onProposal)))]
   if (!texts.length || texts.some((t) => !t)) return null
   const all = texts as string[]
@@ -185,13 +208,15 @@ export interface EuInitiativeView {
   actType: string | null
   /** The card's heading: where the initiative stands. */
   status: string
-  /** The door cards under the state card, one per closing day, soonest first; empty while no window is open. */
-  actions: EuWindowActionView[]
+  /** The page's doors, one per closing day, soonest first; empty while no window is open. */
+  doors: PageDoor[]
   heading: string
   stations: EuRailStation[]
   sections: EuRailSection[]
   /** The initiative on the portal, for the header's source link. */
   url: string
+  /** What „Zitieren" copies (`euInitiativeCiteDe`): the initiative's own reference, its title, the portal's page. */
+  citation: string
 }
 
 /** A window is open on a day: the portal says so and its last day has not passed. Shared with a proposal's page. */
@@ -327,46 +352,42 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   current.current = true
 
   const open = i.publications.filter((p) => isOpen(p, today))
-  // One door per closing day (`DraftDoorCard`, „One door card per open window", 20.11.2026): windows that close on the
+  // One door per closing day (`DoorCard`, „One door card per open window", 20.11.2026): windows that close on the
   // same day share a door, as they share a countdown; a window that closes later gets its own card, not the soonest
   // one's countdown. Two windows open at once closed on the same day in every case of 15.11.2026, so one door is the
   // rule. Soonest first; a window without a day last.
   const days = [...new Set(open.map((p) => p.feedbackEnd))].sort((a, b) => (a === null ? 1 : b === null ? -1 : a.localeCompare(b)))
-  const several = days.length > 1
-  const actions: EuWindowActionView[] = days.map((end) => {
+  const doors: PageDoor[] = days.map((end) => {
     // The windows this door counts down to.
     const counted = open.filter((p) => p.feedbackEnd === end)
-    return {
+    // The door again, at the end of the section that holds its windows: „Konsultation" for a stage before the draft,
+    // the Commission's own station otherwise. Windows of one door in two sections: the later section, where the reading
+    // ends. Two doors in one section stand there both, stacked as at the top: each counts to its own day (04.12.2026,
+    // maintainer; one door until then, both leading to the same page of the portal).
+    const ids = new Set(counted.map((p): EuRailStationId => (CONSULTATION_STAGES.has(p.stage) && showConsultation ? 'konsultation' : 'vorschlag')))
+    const target = [...sections].reverse().find((s) => ids.has(s.id))
+    return euDoor({
+      id: `fenster-${end ?? 'ohne-tag'}`,
+      section: target?.elementId ?? null,
       end,
-      heading: end ? null : DE.status.openNoEnd,
+      heading: DE.status.openNoEnd,
       href: i.url,
       label: DE.action.label,
-      note: null,
       quote: feedbackQuoteOf(counted.map((p) => ({ stage: p.stage, onProposal: track === 'gesetz' && isProposalFeedback(p) }))),
-      // Named only beside another door: alone, the state card above says which window runs.
-      station: several ? [...new Set(counted.map((p) => (isProposalFeedback(p) ? EU_RAIL_DE.portal.proposalFeedback : stageDe(p))))].join(' und ') : null,
-    }
-  })
-  // Each door again, at the end of the section that holds its windows: „Konsultation" for a stage before the draft,
-  // the Commission's own station otherwise. Windows of one door in two sections: the later section, where the reading
-  // ends. Two doors in one section stand there both, stacked as at the top: each counts to its own day (04.12.2026,
-  // maintainer; one door until then, both leading to the same page of the portal).
-  days.forEach((end, n) => {
-    const door = doorOf(actions[n]!)
-    if (!door) return
-    const ids = new Set(open.filter((p) => p.feedbackEnd === end).map((p): EuRailStationId => (CONSULTATION_STAGES.has(p.stage) && showConsultation ? 'konsultation' : 'vorschlag')))
-    const target = [...sections].reverse().find((s) => ids.has(s.id))
-    if (target) (target.doors ??= []).push(door)
+      // Shown only beside another door (`DoorCard`): alone, the state card above says which window runs.
+      station: [...new Set(counted.map((p) => (isProposalFeedback(p) ? EU_RAIL_DE.portal.proposalFeedback : stageDe(p))))].join(' und '),
+    })
   })
   return {
     title: i.titleDe ?? i.title ?? DE.untitled(i.id),
     titleNote: !i.titleDe && i.title ? DE.englishTitle : null,
     actType: actTypeDe(i.actType) ? DE.actType(actTypeDe(i.actType)!) : null,
     status: statusOf(i, today),
-    actions,
+    doors,
     heading: DE.heading,
     stations,
     sections,
     url: i.url,
+    citation: euInitiativeCiteDe(i.publications.find((p) => p.stage === 'INIT_PLANNED')?.reference, i.titleDe ?? i.title, i.url),
   }
 }
