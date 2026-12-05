@@ -11,6 +11,8 @@
  * the check behind it works; that is the section's „Methode". A term that
  * means something different in two places gets two keys (`redaktionell` and
  * its Gegenüberstellung variant), not a sentence with a branch in it.
+ * Nor a list of causes: a case's reason comes with the case (`TermNote`
+ * `detail`), and a new check adds no clause here.
  *
  * Pure module.
  */
@@ -44,15 +46,20 @@ export const TERMS = {
     label: 'redaktionell',
     definition: `${EDITORIAL_BADGE_DEFINITION} Die Gegenüberstellung hält zwei Spalten desselben Paragraphen nebeneinander und kann deshalb keine Umnummerierung feststellen; hier zählt jeder geänderte Verweis als Änderung.`,
   },
-  'nicht-gezeigt': {
-    label: 'nicht gezeigt',
-    definition:
-      'Eine der drei Prüfungen ist nicht aufgegangen: Die Zeile gehört nicht zu ihrem Paragraphen, oder die Beilage legt einen anderen Stand des Gesetzes zugrunde. Statt eines falschen Vergleichs steht dort, welche Prüfung es war. Was sich ändert, sagt die Beilage des Ministeriums.',
-  },
+  /*
+   * The Bund's Textgegenüberstellung. What the word means, and nothing of
+   * the causes: the row's own reason stands under this definition
+   * (`TermNote` `detail`, in its law's line's words), and the „Methode"
+   * lists the checks (`MethodGegenueberstellung`). Until 05.12.2026 the
+   * definition listed causes as examples and described the second check,
+   * 116 words grown one check at a time since 14.11.; it offered four
+   * guesses, none of them the row's reason, and ended „der Grund steht beim
+   * Gesetz", pointing at a line that never says which row it is about.
+   */
   'nicht-geprueft': {
     label: 'nicht geprüft',
     definition:
-      'Die Prüfung ließ sich nicht durchführen, etwa weil das RIS das Gesetz oder den Paragraphen nicht führt oder seine Absätze nicht auseinanderhalten lässt, oder weil die Beilage zu wenig Text hergibt: zu wenig geltenden für den Vergleich mit dem RIS oder zu wenig neuen für den Abgleich mit dem vorgeschlagenen Gesetzestext. Den neuen Text hält der Monitor außerdem Wort für Wort gegen den Gesetzestext des Entwurfs oder gegen seine eigene Lesung des ganzen Paragraphen nach dem Entwurf; ließ sich der Abgleich mit dem Gesetzestext nicht durchführen und bestätigt auch die eigene Lesung den Paragraphen nicht, steht ebenfalls „nicht geprüft“. Das ist kein Befund über den Entwurf, sondern einer über die Prüfbarkeit; der Grund steht beim Gesetz.',
+      'Diese Stelle ließ sich nicht gegen das geltende Recht im RIS oder den Gesetzestext des Entwurfs prüfen. Gezeigt wird sie trotzdem, so wie die Beilage sie druckt. Das ist kein Befund über den Entwurf, sondern einer über die Prüfbarkeit.',
   },
   /** The Bund's Textgegenüberstellung: the word-for-word check ran and the texts do not agree (`annexMark.ts`, 21.11.2026). */
   'nicht-bestaetigt': {
@@ -64,7 +71,7 @@ export const TERMS = {
   'nicht-geprueft-entwurf': {
     label: 'nicht geprüft',
     definition:
-      'Ob der neue Text dieses Paragraphen Wort für Wort so im Gesetzestext des Entwurfs steht, ließ sich nicht prüfen. Gezeigt wird er trotzdem. Das ist kein Befund über den Entwurf oder die Textgegenüberstellung, sondern einer über die Prüfbarkeit; der Grund steht beim Gesetz.',
+      'Ob der neue Text dieses Paragraphen Wort für Wort so im Gesetzestext des Entwurfs steht, ließ sich nicht prüfen. Gezeigt wird er trotzdem. Das ist kein Befund über den Entwurf oder die Textgegenüberstellung, sondern einer über die Prüfbarkeit.',
   },
   /** A Verordnung of the Bund: the statement goes to the ministry. */
   'nicht-gezaehlt-verordnung': {

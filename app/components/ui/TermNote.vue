@@ -47,6 +47,13 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   /** The definition to open; omit it and give `#note` instead. */
   term?: TermKey
+  /**
+   * This case's own sentence, under the definition: why this § went
+   * unchecked, in the words of its law's line (05.12.2026). The definition
+   * says what the word means; the reason differs per row, and „der Grund
+   * steht beim Gesetz" sent the reader to a line that never named the row.
+   */
+  detail?: string | null
 }>()
 
 const entry = computed(() => (props.term ? TERMS[props.term] : null))
@@ -69,6 +76,7 @@ const entry = computed(() => (props.term ? TERMS[props.term] : null))
     <div class="border-l-4 border-baseline pl-4">
       <slot name="note">
         <p v-if="entry" class="hyphens-auto text-sm leading-relaxed text-ink-secondary">{{ entry.definition }}</p>
+        <p v-if="entry && detail" class="mt-1 hyphens-auto text-sm leading-relaxed text-ink-secondary">{{ detail }}</p>
       </slot>
     </div>
   </div>

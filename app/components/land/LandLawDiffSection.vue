@@ -235,7 +235,7 @@ interface UnitView { unit: LawDiffUnit; label: string | null }
    reason): the template asked for the Begründung up to five times a row, on
    every keystroke of the search. */
 type Block =
-  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean } & UnitView)
+  | ({ kind: 'unit'; from: LawDiffSegment[]; to: LawDiffSegment[]; split: boolean; reasoning: ReasoningDiffEntry | null; gap: string | null; reasons: ReturnType<typeof reasonsFor>; cite: { text: string; subject: string } | null; unchecked: boolean; uncheckedNote: string | null } & UnitView)
   | { kind: 'context'; units: UnitView[] }
 
 const viewOf = (u: LawDiffUnit): UnitView => ({ unit: u, label: unitName(u, null, diffUnitKey(u)) ?? extraHeading(u) })
@@ -364,6 +364,7 @@ const groups = computed(() => {
         continue
       }
       flush()
+      const mark = uncheckedMarks.value.get(diffUnitKey(u))
       blocks.push({
         kind: 'unit',
         ...viewOf(u),
@@ -373,7 +374,9 @@ const groups = computed(() => {
         gap: gapOf(u),
         reasons: reasonsFor(u),
         cite: unitCite(u),
-        unchecked: uncheckedMarks.value.has(diffUnitKey(u)),
+        unchecked: mark !== undefined,
+        // Its own reason under the pill's definition, in its law's line's words.
+        uncheckedNote: mark ? landUncheckedNote([mark]) : null,
       })
       shown++
     }
@@ -533,9 +536,10 @@ const hasUnits = computed(() => units.value.length > 0)
                 :table="b.unit.table"
               >
                 <!-- Not held word for word against the draft: the Bund's pill
-                     beside the change, its definition under the row. -->
+                     beside the change, its definition under the row and this
+                     unit's own reason under it (05.12.2026). -->
                 <template v-if="b.unchecked" #pill-after>
-                  <TermNote term="nicht-geprueft-entwurf" class="ml-1.5">
+                  <TermNote term="nicht-geprueft-entwurf" :detail="b.uncheckedNote" class="ml-1.5">
                     <span :class="UNCHECKED_PILL">nicht geprüft</span>
                   </TermNote>
                 </template>

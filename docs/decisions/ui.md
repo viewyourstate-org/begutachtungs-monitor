@@ -754,7 +754,12 @@ the reasoning in full stands in that component's header comment.
 - **Help opens in place, below, as a native `<details>`** (14.11.2026). No
   tooltips, no (i) icons, no popovers, no `title` carrying meaning: the
   reader meets a term at the tag, and a phone has no hover. Three levels: a
-  term opens its one to three sentences under its own row (`TermNote`);
+  term opens its one to three sentences under its own row (`TermNote`),
+  what the word means and never a list of its causes; where the cause
+  differs per row, the row brings its own under the definition (`detail`:
+  why a § went „nicht geprüft", in the words of its law's line; 05.12.2026,
+  after the definition had grown to 116 words of guesses and pointed at a
+  law line that names no row);
   „Methode", the last item of a section's credit line, opens the section's
   method text under the line (`SectionCredits` `#method`); a gap stays a
   sentence at its place. Open help text sits behind a 4 px `baseline` rule

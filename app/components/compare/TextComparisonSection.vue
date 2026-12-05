@@ -597,10 +597,12 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
                      header: identity on the § line above, state here.
                      Confirmed §§ carry nothing — only the exception is
                      marked, as „nicht gezeigt" is by its notice. The pill
-                     opens its definition under the row (`TermNote`); the
-                     reason for this law stands under its header pill. -->
+                     opens its definition under the row (`TermNote`), and
+                     under it this row's own reason, in the words of its
+                     law's line under the header pill: the line gathers the
+                     reasons of all its rows and names none (05.12.2026). -->
                 <template v-if="b.unchecked" #pill-after>
-                  <TermNote term="nicht-geprueft" class="ml-1.5">
+                  <TermNote term="nicht-geprueft" :detail="annexUncheckedNote(b.row.uncheckedReason ? [b.row.uncheckedReason] : [])" class="ml-1.5">
                     <span :class="UNCHECKED_PILL">nicht geprüft</span>
                   </TermNote>
                 </template>
