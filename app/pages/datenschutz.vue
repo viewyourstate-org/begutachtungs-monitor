@@ -326,7 +326,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         <li>
           Namentlich genannt werden Organisationen – Kammern, Verbände,
           Vereine, Behörden, Unternehmen – und Ministerien als Absender von
-          Entwürfen. Rechtsgrundlage ist Art 6 Abs 1 lit f DSGVO: das
+          Entwürfen, dazu das Mitglied der Bundesregierung, das einen
+          Entwurf übermittelt hat, in dieser amtlichen Funktion.
+          Rechtsgrundlage ist Art 6 Abs 1 lit f DSGVO: das
           öffentliche Interesse an der Nachvollziehbarkeit von Gesetzgebung
           überwiegt, weil es um die Beteiligung an einem öffentlichen
           Verfahren geht, nicht um private Lebensführung.
@@ -358,8 +360,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           href="https://www.parlament.gv.at/recherchieren/open-data/"
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
-        Burgenland, Kärnten, Oberösterreich, Salzburg, Tirol und Wien, der
-        Landtage Steiermark und Tirol und vom Portal „Ihre Meinung zählt“
+        Burgenland, Kärnten, Salzburg, Tirol und Wien, der Landtage
+        Oberösterreich, Steiermark und Tirol und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>
