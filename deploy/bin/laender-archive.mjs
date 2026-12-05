@@ -105,9 +105,8 @@
 //
 // What the store holds against these rules is removed by hand (maintainer,
 // 05.12.2026): the letters, Stellungnahmen and unnamed files, and what a
-// host's robots.txt excludes on the day the prune runs. For what was stored
-// before the rules, from 02.11. to 05.12.2026, that was done on 05.12.2026:
-// 301 of 895 files. Two commands, and a plan between them:
+// host's robots.txt excludes on the day the prune runs. Two commands, and a
+// plan between them:
 //
 //   node laender-archive.mjs --prune               lists what would go, writes it as the plan
 //   node laender-archive.mjs --prune --apply <id>  removes exactly that plan
@@ -118,35 +117,42 @@
 // is not readable or states nothing loses nothing. It lists each URL that
 // would go, ends with a table by Land and reason and the bytes, and writes
 // what it listed to `prune-plan.json` in the archive's directory: an id taken
-// from the list's content, the time, and per URL its Land, draft, title,
-// sha256, bytes and reason. Its last line names the id. It changes neither
-// the stored files nor the index; each dry run replaces the plan, and one
-// with nothing to remove leaves none.
+// from every field of every entry, the time, and per URL its Land, draft,
+// title, sha256, bytes and reason. Its last line names the id. It changes
+// neither the stored files nor the index; each dry run replaces the plan,
+// and one with nothing to remove leaves none. An index or docs/ that cannot
+// be read stops either command: only a missing one is empty.
 //
 // `--apply <id>` (`pruneApply`) removes what the plan of that id lists and
 // nothing else. It asks no host and judges no robots.txt again: the plan is
-// the list the maintainer read. Until 05.12.2026 the removal read the index
-// and every host's file afresh; that day one host's robots.txt answered 503
-// in the dry run, which excludes nothing, and had it answered `Disallow: /`
-// a minute later, the removal would have taken that host's 285 stored
-// documents without anyone having seen them listed. It refuses, and changes
-// nothing, without an id, without a plan, for a plan of another id, for one
-// whose entries no longer give its id (edited or damaged), and for one older
-// than `PLAN_MAX_AGE_MS`. It holds each entry against the index as it is then
-// (the daily run may have appended since): it skips, and names, a URL whose
-// last line no longer holds the planned content and one a title rule no
-// longer withholds; it deletes a stored file only where no URL that stays
-// maps to the same content, and appends a `removed` line per URL so the
-// index says what happened; a URL removed for robots.txt is new to the daily
-// run again, which leaves it alone until the Land lifts the rule. Then it
-// removes the plan, so the same plan cannot be applied twice. Neither
-// command fetches a document or touches lists/.
+// the list the maintainer read, and a second reading of a host's file can
+// differ from the first, and then documents go that nobody saw listed
+// (docs/decisions/foundations.md, „The archive job obeys `robots.txt`").
+// It refuses, and changes nothing, without an id, without a plan, for a plan
+// of another id, for one without an id or whose entries no longer give it
+// (edited or damaged), and for one older than `PLAN_MAX_AGE_HOURS`. It holds
+// each entry against the index as it is then (the daily run may have
+// appended since): it skips, and names, a URL whose last line no longer
+// holds the planned content and one a title rule no longer withholds. Per
+// URL it removes, it first appends a `removed` line with what the index
+// says of the URL at that moment (Land, draft, title), after making sure the
+// index ends with a newline, and then deletes the stored file, only where no
+// URL that stays maps to the same content; a run killed in between leaves an
+// orphan file, never a stored URL without its file. A URL removed for
+// robots.txt is new to the daily run again, which leaves it alone until the
+// Land lifts the rule. Then it removes the plan, so the same plan cannot be
+// applied twice. Neither command fetches a document or touches lists/.
 //
 // NEVER AUTOMATIC: not part of the daily run, not of a deploy, and nothing
 // removed that the maintainer has not read in a dry run. Among the unnamed
 // files are drafts a Land has since taken offline, and a rule widened by
 // mistake would delete what cannot be fetched again. Run it again, by hand,
-// after a rule here is widened.
+// after a rule here is widened. Nor is the removal run while the daily run
+// is active: both read and append to the same index without a lock, and a
+// removal that started on an older reading could delete a file that a URL
+// the daily run has just stored, with the same content, still points to.
+// The daily run takes minutes; deploy/README.md says how to check that it is
+// not running.
 //
 // IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
 // Länder's publications, kept as evidence; serving them again is a separate
@@ -339,8 +345,13 @@ async function readList(app, fetchImpl) {
   return { text, body }
 }
 
+/** Whether a read failed because there is nothing there yet (a fresh box's first run). */
+const isMissing = (err) => err?.code === 'ENOENT'
+
 /**
- * The index, the last line per URL.
+ * The index, the last line per URL. A missing file is an empty index; any
+ * other error is thrown: read as empty, an index that cannot be read would
+ * have the daily run take the whole list for new and the prune find nothing.
  * @param {string} path
  * @returns {Promise<Map<string, any>>}
  */
@@ -349,8 +360,9 @@ export async function readIndex(path) {
   let text
   try {
     text = await readFile(path, 'utf8')
-  } catch {
-    return known
+  } catch (err) {
+    if (isMissing(err)) return known
+    throw err
   }
   for (const line of text.split('\n')) {
     if (!line) continue
@@ -635,7 +647,8 @@ const PLAN_FILE = 'prune-plan.json'
 // The rule is that the prune takes out what a host's file excludes on the
 // day it runs: a plan older than a day holds a reading of robots.txt nobody
 // has looked at since, so it is read again by a new dry run, not applied.
-const PLAN_MAX_AGE_MS = 24 * 60 * 60 * 1000
+const PLAN_MAX_AGE_HOURS = 24
+const PLAN_MAX_AGE_MS = PLAN_MAX_AGE_HOURS * 60 * 60 * 1000
 
 /**
  * @typedef {typeof PRUNE_REASONS[number]} PruneReason
@@ -653,7 +666,12 @@ async function readStore(dir) {
   const known = await readIndex(indexPath)
   /** @type {Map<string, string[]>} */
   const files = new Map()
-  for (const name of await readdir(docsDir).catch(() => [])) {
+  // As for the index: only a missing directory is an empty one.
+  const names = await readdir(docsDir).catch((err) => {
+    if (isMissing(err)) return []
+    throw err
+  })
+  for (const name of names) {
     const sha = /^([0-9a-f]{64})\./.exec(name)?.[1]
     if (sha) files.set(sha, [...(files.get(sha) ?? []), name])
   }
@@ -664,13 +682,17 @@ async function readStore(dir) {
 const titleReasonOf = (entry) => withheldReason({ title: entry.title, url: entry.url }, { land: entry.land, id: entry.draft })
 
 /**
- * A plan's id: the first 12 hex digits of the sha256 over its sorted lines
- * `<reason> <sha256> <url>`. Two dry runs that list the same removals give
- * the same id, and any difference changes it.
- * @param {readonly { reason: string, sha256: string, url: string }[]} entries
+ * A plan's id: the first 12 hex digits of the sha256 over one line per
+ * entry, the JSON of all its fields `[reason, sha256, url, land, draft,
+ * title, bytes]`, sorted. Two dry runs that list the same removals give the
+ * same id; a plan edited in any field of any entry no longer gives its own.
+ * `writtenAt` stays outside on purpose, or no two dry runs would agree: the
+ * age check therefore guards against a stale plan applied by accident, not
+ * against an edit of the date.
+ * @param {readonly PlanEntry[]} entries
  */
 function planIdOf(entries) {
-  const lines = entries.map((e) => `${e.reason} ${e.sha256} ${e.url}`).sort()
+  const lines = entries.map((e) => JSON.stringify([e.reason, e.sha256, e.url, e.land, e.draft, e.title, e.bytes])).sort()
   return createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12)
 }
 
@@ -811,8 +833,9 @@ async function readPlan(planPath, id, at) {
   let text
   try {
     text = await readFile(planPath, 'utf8')
-  } catch {
-    throw new Error(`prune --apply: no plan at ${planPath}; run --prune, read its list, then apply the id its last line names`)
+  } catch (err) {
+    if (!isMissing(err)) throw err
+    throw new Error(`prune --apply: no plan at ${planPath}; run --prune, read its list, then apply the id its last line names`, { cause: err })
   }
   let plan = null
   try {
@@ -821,13 +844,14 @@ async function readPlan(planPath, id, at) {
     // Read as damaged below.
   }
   if (typeof plan !== 'object' || plan === null) throw new Error(`prune --apply: the plan at ${planPath} cannot be read (edited or damaged); ${again}`)
+  if (typeof plan.id !== 'string') throw new Error(`prune --apply: the plan at ${planPath} has no id (edited or damaged); ${again}`)
   if (plan.id !== id) throw new Error(`prune --apply: the plan at ${planPath} is ${plan.id}, not ${id}; apply the id the last dry run named, or run --prune again`)
   const sound = Array.isArray(plan.entries) && Number.isFinite(Date.parse(plan.writtenAt)) &&
     plan.entries.every((e) => typeof e?.url === 'string' && /^[0-9a-f]{64}$/.test(e.sha256) && PRUNE_REASONS.includes(e.reason)) &&
     planIdOf(plan.entries) === plan.id
   if (!sound) throw new Error(`prune --apply: the plan at ${planPath} does not give its own id ${plan.id} (edited or damaged); ${again}`)
   if (Date.parse(at) - Date.parse(plan.writtenAt) > PLAN_MAX_AGE_MS) {
-    throw new Error(`prune --apply: plan ${id} was written at ${plan.writtenAt}, more than 24 hours ago; ${again}`)
+    throw new Error(`prune --apply: plan ${id} was written at ${plan.writtenAt}, more than ${PLAN_MAX_AGE_HOURS} hours ago; ${again}`)
   }
   return plan
 }
@@ -851,10 +875,14 @@ function skipReasonOf(entry, current) {
 /**
  * The removal (see the head): exactly the plan of `id` that `prunePlan`
  * wrote, held against the index as it is now. Asks no network, so it takes
- * none. Refuses through `readPlan`, before anything is changed. Deletes a
- * stored file only where no URL that stays shares its content, appends one
- * `removed` line per removed URL, logs the line per entry, the skipped ones,
- * the table by Land and reason and the counts, and then removes the plan.
+ * none. Refuses through `readPlan`, before anything is changed. Per removed
+ * URL it appends the `removed` line first and then deletes the stored file,
+ * only where no URL that stays shares its content: a run killed in between
+ * leaves an orphan file, never a URL the index calls stored whose file is
+ * gone. The record (the `removed` line, the line per entry, the bytes) is
+ * the URL's index line at the removal; the plan gives url, sha256 and
+ * reason. Logs the line per entry, the skipped ones, the table by Land and
+ * reason and the counts, and then removes the plan.
  * @param {string} dir the archive's directory, holding docs/ and the plan
  * @param {string | undefined} id the id the dry run's last line named
  * @param {{ log?: (line: string) => void, now?: () => string }} [options]
@@ -867,11 +895,12 @@ export async function pruneApply(dir, id, { log = console.log, now = () => new D
   const going = []
   let skipped = 0
   for (const entry of plan.entries) {
-    const why = skipReasonOf(entry, known.get(entry.url))
+    const current = known.get(entry.url)
+    const why = skipReasonOf(entry, current)
     if (why) {
       skipped++
-      log(`skipped ${entry.reason} ${entry.land} ${entry.draft} „${entry.title}" ${entry.url}: ${why}`)
-    } else going.push(entry)
+      log(entryLine('skipped', entry, why))
+    } else going.push({ url: entry.url, land: current.land, draft: current.draft, title: current.title ?? '', sha256: entry.sha256, bytes: current.bytes ?? 0, reason: entry.reason })
   }
 
   // Stored by content: over the index as it is now, so a URL the daily run
@@ -880,19 +909,27 @@ export async function pruneApply(dir, id, { log = console.log, now = () => new D
   const staying = new Set()
   for (const entry of known.values()) if (entry.sha256 && !goingUrls.has(entry.url)) staying.add(entry.sha256)
   const { fileCount, bytes, shared } = fileEffect(going, files, staying)
+  // A killed run may have cut the index's last line: appended straight after
+  // it, the first `removed` line would be glued to it and neither be read.
+  if (going.length) {
+    const text = await readFile(indexPath, 'utf8').catch((err) => {
+      if (isMissing(err)) return ''
+      throw err
+    })
+    if (text && !text.endsWith('\n')) await appendFile(indexPath, '\n')
+  }
   const deleted = new Set()
   for (const entry of going) {
     const names = files.get(entry.sha256) ?? []
     const isShared = staying.has(entry.sha256)
     log(entryLine('removed', entry, fileNote(names, isShared)))
-    if (!isShared) {
-      for (const name of names) {
-        if (deleted.has(name)) continue
-        await rm(join(docsDir, name), { force: true })
-        deleted.add(name)
-      }
-    }
     await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: entry.reason, removedAt: now() }) + '\n')
+    if (isShared) continue
+    for (const name of names) {
+      if (deleted.has(name)) continue
+      await rm(join(docsDir, name), { force: true })
+      deleted.add(name)
+    }
   }
   logReasonTable(going, log)
   // Applied once: the same plan cannot be applied again.
@@ -1073,7 +1110,7 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
   }
   log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
     // Not fetched is not gone: until the prune has run, what was taken before the rule is still in the store.
-    `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which the prune removes: --prune, then --apply with the plan it names` : ''}), ` +
+    `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which the prune removes: --prune, then --prune --apply <id> with the id it names` : ''}), ` +
     `${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
     `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
@@ -1096,8 +1133,10 @@ export function parseArgs(args) {
     const arg = /** @type {string} */ (args[i])
     const next = args[i + 1]
     if (arg === '--prune' && !pruning) pruning = true
-    else if (arg === '--apply' && id === null && next && !next.startsWith('-')) id = args[++i] ?? null
-    else if (arg.startsWith('--apply=') && id === null && arg.length > '--apply='.length) id = arg.slice('--apply='.length)
+    else if (arg === '--apply' && id === null && next && !next.startsWith('-')) {
+      id = next
+      i++
+    } else if (arg.startsWith('--apply=') && id === null && arg.length > '--apply='.length) id = arg.slice('--apply='.length)
     else return usage
   }
   if (id !== null) return pruning ? { job: 'apply', id } : usage
