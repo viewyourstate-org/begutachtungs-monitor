@@ -22,10 +22,12 @@
  * and the day it names is what the page says where the live match did not
  * finish (`motionCheckDe`).
  *
- * TO REFRESH (04.12.2026): the lists are cached for good, so delete
- * `<cacheDir>/<GP>/list101-rv.json`, `list101-a.json` and `list81.json`
- * first. On 04.12.2026 a run on the September lists saw none of the
- * autumn's Anträge, 1162/A among them. Then, per period,
+ * TO REFRESH (04.12.2026): the lists and the detail records are cached for
+ * good, so delete every `<cacheDir>/<GP>/*.json` first and keep only
+ * `<GP>/text/`. On 04.12.2026 a run on the September lists saw none of the
+ * autumn's Anträge, 1162/A among them; on 05.12.2026 drafts' records kept
+ * from earlier runs hid 18 of GP XXVIII's 127 documented pairs, a draft's
+ * record naming its Regierungsvorlage only once that is filed. Then, per period,
  * `begutachtungSkipped.ts`, `meAntragJoin.ts`, and this script over all
  * three periods; read the join's calibration lines before the table.
  *

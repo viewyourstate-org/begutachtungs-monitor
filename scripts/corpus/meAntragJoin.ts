@@ -52,7 +52,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PARLIAMENT as BASE, getJson, getText } from '../lib/http'
-import { cachedJson, cachedText } from '../lib/diskCache'
+import { cachedJson } from '../lib/diskCache'
 import { pool } from '../lib/async'
 import type { MeAntragHit, SkippedReport, SkippedRow } from '../lib/skippedReport'
 import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, hash32, plainLawText as plainText } from '../../server/utils/lawtext/textMatch'
@@ -176,11 +176,19 @@ function gesetzestextLink(detail: Detail): string | null {
   return linkOfGroups(detail?.content?.documents)
 }
 
-function textOf(ityp: string, inr: string): Promise<string> {
-  return cachedText(join(cacheDir, gp, 'text', `${ityp}-${inr}.txt`), async () => {
-    const link = gesetzestextLink(await detailOf(ityp, inr))
-    return link ? plainText(await fetchText(BASE + link)) : ''
-  })
+/* A record without a Gesetzestext yet gives an empty text, and that is not
+ * kept (05.12.2026): Parliament adds the document later, and a kept empty
+ * text would hide it for good. An empty file an older run left is read as
+ * none. */
+async function textOf(ityp: string, inr: string): Promise<string> {
+  const file = join(cacheDir, gp, 'text', `${ityp}-${inr}.txt`)
+  const kept = await readFile(file, 'utf8').catch(() => '')
+  if (kept) return kept
+  const link = gesetzestextLink(await detailOf(ityp, inr))
+  if (!link) return ''
+  const text = plainText(await fetchText(BASE + link))
+  await writeFile(file, text)
+  return text
 }
 
 async function sketchOf(ityp: string, inr: string): Promise<Sketch | null> {

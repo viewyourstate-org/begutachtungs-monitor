@@ -11,10 +11,13 @@
 # no longer separates (`scripts/ci/routeCalibration.ts`), closing it once it
 # does again.
 #
-# Parliament's own API only, four requests at a time. The documents
-# (Gesetzestexte, detail records) are carried across the weeks in the cache,
-# so a week reads what is new; the lists are always fetched fresh — a stale
-# list is how the September table missed every autumn Antrag.
+# Parliament's own API only, four requests at a time. The Gesetzestexte are
+# carried across the weeks in the cache, so a week reads what is new. The
+# lists and the detail records are fetched fresh every week (05.12.2026): a
+# stale list is how the September table missed every autumn Antrag, and a
+# draft's record names its Regierungsvorlage only once that is filed — a
+# record kept from an earlier week hid 18 of GP XXVIII's 127 documented
+# pairs from a local run.
 name: Antrags-Abgleich
 
 on:
@@ -38,8 +41,8 @@ env:
 jobs:
   calibrate:
     runs-on: ubuntu-latest
-    # Cold: some 350 Gesetzestexte and 280 records at four at a time, about
-    # 15 minutes. Warm: the lists and the week's new items.
+    # Cold: some 350 Gesetzestexte and 530 records at four at a time, a few
+    # minutes. Warm: the lists, the records and the week's new texts.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,13 +71,16 @@ jobs:
         id: gp
         run: echo "gp=$(npx vite-node scripts/ci/routeCalibration.ts -- --gp)" >> "$GITHUB_OUTPUT"
 
-      # The lists and the last result go: the lists must be this week's, and
-      # the corpus reads a result lying there as its own.
-      - name: Listen frisch holen
+      # The lists, the records and the last result go: lists and records
+      # must be this week's, and the corpus reads a result lying there as
+      # its own. Only the texts under text/ stay.
+      - name: Listen und Datensätze frisch holen
         env:
           GP: ${{ steps.gp.outputs.gp }}
         run: |
-          rm -f "$CACHE_DIR/$GP/list101-rv.json" "$CACHE_DIR/$GP/list101-a.json" "$CACHE_DIR/$GP/list81.json" "$CACHE_DIR/$GP-me-antrag.json"
+          mkdir -p "$CACHE_DIR/$GP"
+          find "$CACHE_DIR/$GP" -maxdepth 1 -name '*.json' -delete
+          rm -f "$CACHE_DIR/$GP-me-antrag.json"
           npx vite-node scripts/corpus/begutachtungSkipped.ts "$GP" "$CACHE_DIR" > skipped.txt
 
       - name: Abgleich kalibrieren
