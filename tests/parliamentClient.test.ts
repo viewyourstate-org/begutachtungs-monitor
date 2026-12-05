@@ -60,3 +60,38 @@ describe('Parliament answer caps', () => {
     expect(pulled()).toBeLessThanOrEqual(10 * MB)
   })
 })
+
+/* The lane (04.12.2026, `LANE_CONCURRENCY` in `upstream/fetch.ts`): the
+ * records fan out, so they may hold 12 of Parliament's 16 slots and never
+ * the four the lists every page waits on need. This one line in
+ * `fetchGegenstand` is what keeps list 81 reachable while a stalled
+ * Parliament holds every record read. */
+describe('the records’ share of Parliament’s slots', () => {
+  it('lets a list through while twelve records are in flight and a thirteenth waits', async () => {
+    const answers: Array<() => void> = []
+    const asked: string[] = []
+    vi.stubGlobal('fetch', (url: string) =>
+      new Promise<Response>((resolve) => {
+        asked.push(url)
+        answers.push(() => resolve(new Response(JSON.stringify({ rows: [] }))))
+      }),
+    )
+    const settle = async () => {
+      for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0))
+    }
+    const records = Array.from({ length: 13 }, (_, i) => fetchGegenstand('XXVIII', 'I', i + 1))
+    await settle()
+    expect(asked.filter((u) => u.includes('/gegenstand/'))).toHaveLength(12)
+
+    const list = fetchFilterList(81, { GP_CODE: ['XXVIII'] })
+    await settle()
+    expect(asked.at(-1)).toContain('/Filter/api/filter/data/81')
+
+    while (answers.length) {
+      answers.shift()!()
+      await settle()
+    }
+    await Promise.all([...records, list])
+    expect(asked.filter((u) => u.includes('/gegenstand/'))).toHaveLength(13)
+  })
+})

@@ -50,9 +50,13 @@ holds, and the other areas: `docs/decisions.md`.
 - **Every upstream read ends at its deadline, the wait for a slot included**
   (04.12.2026, `deadlineOf` in `upstream/fetch.ts`): the worst case its
   policy names, timeout × attempts and the backoffs, and a second of grace.
-  The attempt's own timeout still starts at its slot, so a queue never makes
-  the upstream look slow; a read whose deadline runs out in the queue leaves
-  it and fails as „Warteschlange". Before, nothing bounded the wait: on
+  The attempt's own timeout still starts at its slot, capped by what remains
+  of the deadline, and an attempt with less than a second left is not sent
+  (`minAttemptOf`). A read whose deadline runs out in the queue leaves it;
+  that read, and one whose cut-short attempt times out, fails as
+  „Warteschlange" — unless an earlier attempt failed at the upstream, which
+  stays the reason. So the queue never makes the upstream look slow, and
+  never hides that it was. Before, nothing bounded the wait: on
   04.12.2026 a stalled Parliament held all 16 slots with attempts timing
   out, about 150 reads queued behind them, every retry queued again at the
   back, and list 81 waited minutes. `/api/drafts` hung for the watchdog's
@@ -67,15 +71,16 @@ holds, and the other areas: `docs/decisions.md`.
   pool over expired entries gets the old ones at once, and every refresh
   runs on behind it, outside the pool (65 Anliegen records and 59 Vorlagen
   at once in the replay). Twelve is the station map's own width, so its
-  cold build is not slowed. Fan-outs over reads that are never served stale
+  cold build on its own is not slowed; beside other record fan-outs it
+  shares the twelve. Fan-outs over reads that are never served stale
   keep a pool of their own (`openVorlagen.ts`, eight: at four the list gained
   nothing more and the section took half as long again, measured offline).
 - **The HTTP client says what an exhausted read died of, as a kind**
   (27.11.2026, `UpstreamUnreachableError.reason`, `attemptFailure` in
   `upstream/fetch.ts`): „HTTP 503", „Zeitüberschreitung", „Antwort ist kein
-  JSON". It stands in the error's message, so every log line that prints
-  the message — a Land's `[laender] … nicht abrufbar:` — tells the three
-  apart. Never in the failure's own words: the runtime quotes a body that
+  JSON", and since 04.12.2026 „Warteschlange", this server's own queue. It
+  stands in the error's message, so every log line that prints the message
+  — a Land's `[laender] … nicht abrufbar:` — tells the four apart. Never in the failure's own words: the runtime quotes a body that
   is no JSON in its message, and an answer can name a person.
 - **A failed read of the two EU lists the uptime check watches logs its
   reason without the error's message** (27.11.2026,
@@ -290,7 +295,7 @@ holds, and the other areas: `docs/decisions.md`.
   and with the shared corpus the process peaked at 734 to 814 MB on the
   measuring Mac against 682 before (probably freed buffers the allocator kept),
   under a ceiling of 704 MB. To be tried again only with a Linux measurement.
-- **Two lanes in the upstream slot queue, with a priority each caller
+- **A priority queue in the upstream slots, with a priority each caller
   names** (`upstream/fetch.ts`). Only several fan-outs at once add 0.5–2 s
   to a cold draft request (12.11.2026). When a stalled Parliament showed a
   queue in practice (04.12.2026), a cap on one kind of read did the job

@@ -41,6 +41,8 @@ export const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-mon
  *
  * - Parliament, 16: a cold station map holds 12, and a page view beside it
  *   takes three or four (list 81, the Gegenstand, list 142, the Vorlage).
+ *   Since 04.12.2026 all records together hold at most 12 (the lane below),
+ *   so a page's own record queues behind a cold map's; its lists do not.
  *   Two cold builds at once now queue instead of doubling the load.
  * - Every other host — the RIS ones — 24: a cold draft page fetches §
  *   documents in three sections side by side, the Lesefassung 16 of them
@@ -58,9 +60,13 @@ export const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-mon
  * THE DEADLINE (04.12.2026). But the read as a whole counts the queue: it
  * ends after the worst case its policy names, `timeoutMs × (1 + retries)`
  * and the backoffs, however long it waited for slots (`deadlineOf`). An
- * attempt gets what remains, at most its `timeoutMs`; a read whose deadline
- * runs out in the queue leaves it and fails as „Warteschlange"
- * (`UpstreamQueueTimeoutError`). Before this, nothing bounded the wait for a
+ * attempt gets what remains, at most its `timeoutMs`, and is not sent with
+ * less than a second left (`minAttemptOf`). A read whose deadline runs out
+ * in the queue, or whose cut-short attempt times out, fails as
+ * „Warteschlange" (`UpstreamQueueTimeoutError`) — unless an earlier attempt
+ * failed at the upstream, which then stays the reason, so the queue never
+ * makes the upstream look slow and never hides that it was. Before this,
+ * nothing bounded the wait for a
  * slot. On 04.12.2026 the watchdog restarted the live app twice: Parliament
  * stalled, 16 slots held attempts timing out, some 150 reads queued behind
  * them, and every retry queued again at the back — so the draft list's read
@@ -257,16 +263,19 @@ export class UpstreamRefusedError extends UpstreamError {
 }
 
 /**
- * The read's deadline ran out while it waited for a slot of its host
- * (`deadlineOf`): this server's queue, not the upstream, so it has a kind of
- * its own in the log („Warteschlange"). Never retried: the deadline is gone.
- * It reaches callers as the cause of an `UpstreamUnreachableError`, like
- * every other last failure.
+ * The read's deadline ran out in this server's queue, not at the upstream
+ * (`deadlineOf`): it waited for a slot until none could come in time, or
+ * the attempt it got was cut short by the deadline and timed out. So it has
+ * a kind of its own in the log („Warteschlange"). Only where no attempt
+ * failed at the upstream before: that failure is what the read died of, and
+ * the queue merely stopped the retrying (`withRetries`). Never retried: the
+ * deadline is gone. It reaches callers as the cause of an
+ * `UpstreamUnreachableError`, like every other last failure.
  */
 export class UpstreamQueueTimeoutError extends UpstreamError {
   readonly retryable = false
   constructor(readonly url: string, readonly waitedMs: number) {
-    super(`Warteschlange: nach ${Math.round(waitedMs / 1000)} s kein Platz frei für ${url}`)
+    super(`Warteschlange: Frist nach ${Math.round(waitedMs / 1000)} s im Warten auf einen Platz verbraucht, ${url}`)
     this.name = 'UpstreamQueueTimeoutError'
   }
 }
@@ -301,8 +310,8 @@ function attemptFailure(cause: unknown): string {
   if (cause instanceof UpstreamQueueTimeoutError) return 'Warteschlange'
   // The body arrived and did not parse: an error page or a bot check served as the answer.
   if (cause instanceof SyntaxError) return 'Antwort ist kein JSON'
+  if (isTimeout(cause)) return 'Zeitüberschreitung'
   const name = nameOf(cause)
-  if (name === 'TimeoutError' || name === 'AbortError') return 'Zeitüberschreitung'
   const code = systemCodeOf(cause)
   if (name) return code ? `${name} ${code}` : name
   return 'Ursache unbekannt'
@@ -339,6 +348,32 @@ const DEADLINE_GRACE_MS = 1_000
  */
 export function deadlineOf(policy: UpstreamPolicy): number {
   return policy.timeoutMs * (1 + policy.retries) + DEADLINE_GRACE_MS
+}
+
+/**
+ * The least of its deadline an attempt must have left to be sent: a second,
+ * or its whole timeout where that is shorter. A fast answer from Parliament
+ * takes 0.15 s; below a second an attempt that waited this long for its slot
+ * would only load the upstream for an answer that comes too late.
+ */
+export function minAttemptOf(policy: UpstreamPolicy): number {
+  return Math.min(policy.timeoutMs, 1_000)
+}
+
+/** A slot, if one comes free before `deadline`; `null` once it has passed. */
+async function acquireBefore(slots: Slots, deadline: number): Promise<(() => void) | null> {
+  const left = deadline - Date.now()
+  if (left <= 0) return null
+  try {
+    return await slots.acquire(AbortSignal.timeout(left))
+  } catch {
+    return null
+  }
+}
+
+function isTimeout(error: unknown): boolean {
+  const name = nameOf(error)
+  return name === 'TimeoutError' || name === 'AbortError'
 }
 
 function requestInit(policy: UpstreamPolicy, timeoutMs: number = policy.timeoutMs): RequestInit {
@@ -388,6 +423,10 @@ async function withRetries<T>(
   const started = Date.now()
   let deadline = started + deadlineOf(policy)
   let lastError: unknown
+  // What the read died of when the deadline, not the upstream, ended it:
+  // the upstream's earlier failure if an attempt had one — the queue only
+  // stopped the retrying — and this server's queue otherwise.
+  const outOfTime = () => lastError ?? new UpstreamQueueTimeoutError(url, Date.now() - started)
   for (let attempt = 0; attempt <= policy.retries; attempt++) {
     if (attempt > 0 && policy.backoffMs) {
       const backoff = policy.backoffMs(attempt)
@@ -398,29 +437,36 @@ async function withRetries<T>(
     // The wait for a slot ends with the read's deadline: a read past it
     // leaves the queue instead of holding its place behind a stalled host.
     // The lane's place first, then the host's slot (`LANE_CONCURRENCY`).
-    let releaseLane: (() => void) | null = null
-    let releaseSlot: () => void
-    try {
-      const left = deadline - Date.now()
-      if (left <= 0) throw new Error('deadline')
-      const signal = AbortSignal.timeout(left)
-      releaseLane = lane ? await lane.acquire(signal) : null
-      releaseSlot = await slots.acquire(signal)
-    } catch {
-      releaseLane?.()
-      throw new UpstreamUnreachableError(url, new UpstreamQueueTimeoutError(url, Date.now() - started))
+    const releaseLane = lane ? await acquireBefore(lane, deadline) : () => {}
+    if (!releaseLane) throw new UpstreamUnreachableError(url, outOfTime())
+    const releaseSlot = await acquireBefore(slots, deadline)
+    if (!releaseSlot) {
+      releaseLane()
+      throw new UpstreamUnreachableError(url, outOfTime())
     }
     const release = () => {
       releaseSlot()
-      releaseLane?.()
+      releaseLane()
     }
+
+    // What remains of the deadline, at most the attempt's own timeout;
+    // without a queue that is the whole timeout. Too little left to be
+    // answered, and the request is not sent at all: the upstream would do
+    // the work for an answer nobody waits for.
+    const left = deadline - Date.now()
+    if (left < minAttemptOf(policy)) {
+      release()
+      throw new UpstreamUnreachableError(url, outOfTime())
+    }
+    const timeoutMs = Math.min(policy.timeoutMs, left)
+    // An attempt the deadline cut short that then times out was ended by
+    // the queue, not by the upstream being slow.
+    const cutShort = timeoutMs < policy.timeoutMs
+    const failed = (err: unknown) => (cutShort && isTimeout(err) ? outOfTime() : err)
     try {
       let res: Response
-      // What remains of the deadline, at most the attempt's own timeout;
-      // without a queue that is the whole timeout. After the slot, not
-      // before: `requestInit` starts the timer.
-      const timeoutMs = Math.max(1, Math.min(policy.timeoutMs, deadline - Date.now()))
       try {
+        // After the slot, not before: `requestInit` starts the timer.
         res = policy.upstreamHostsOnly && policy.followRedirects !== false
           ? await fetchWithinUpstreams(url, requestInit(policy, timeoutMs))
           : await fetch(url, requestInit(policy, timeoutMs))
@@ -428,7 +474,7 @@ async function withRetries<T>(
         // A refused hop or a broken redirect chain is an answer, not a bad minute.
         if (err instanceof UpstreamError && !err.retryable) throw err
         // Network error or timeout.
-        lastError = err
+        lastError = failed(err)
         continue
       }
 
@@ -443,7 +489,7 @@ async function withRetries<T>(
         return await consume(res)
       } catch (err) {
         if (err instanceof UpstreamError && !err.retryable) throw err
-        lastError = err
+        lastError = failed(err)
         continue
       }
     } finally {

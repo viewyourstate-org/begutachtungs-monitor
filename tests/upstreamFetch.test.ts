@@ -5,6 +5,7 @@ import {
   DEFAULT_MAX_BYTES,
   HOST_CONCURRENCY,
   LANE_CONCURRENCY,
+  minAttemptOf,
   fetchUpstream,
   RisEnvelopeError,
   risJson,
@@ -491,19 +492,63 @@ describe('requests in flight per host', () => {
     await Promise.all([...records, list])
   })
 
-  it('gives an attempt after a long wait only what remains of the deadline', async () => {
+  /* An attempt after a long wait gets only what remains of the deadline.
+   * Real time, because `AbortSignal.timeout` ignores fake timers: a policy
+   * of 1.5 s gives a deadline of 2.5 s. */
+  const CUT: UpstreamPolicy = { timeoutMs: 1_500, retries: 0 }
+
+  it('reports an attempt the deadline cut short and that timed out as the queue, not the upstream', async () => {
     const calls = heldFetch()
-    const busy = Array.from({ length: DEFAULT_HOST_CONCURRENCY }, (_, i) => upstreamJson(`https://remains.test/${i}`, SLOW))
-    // Deadline 2,000 + 1,000 ms; it waits ~2,500 ms for a slot, so its attempt gets ~500, not 2,000.
-    const late = upstreamJson('https://remains.test/late', { timeoutMs: 2_000, retries: 0 })
-    await new Promise((r) => setTimeout(r, 2_500))
+    const busy = Array.from({ length: DEFAULT_HOST_CONCURRENCY }, (_, i) => upstreamJson(`https://cut.test/${i}`, SLOW))
+    const late = upstreamJson('https://cut.test/late', CUT)
+    // Waits 1.2 s for its slot: 1.3 s remain, above the floor and below its 1.5 s.
+    await new Promise((r) => setTimeout(r, 1_200))
     calls[0]!.answer(ok())
     await settle()
-    expect(calls.at(-1)!.url).toBe('https://remains.test/late')
+    expect(calls.at(-1)!.url).toBe('https://cut.test/late')
 
-    const sent = Date.now()
-    await expect(late).rejects.toThrow(UpstreamUnreachableError)
-    expect(Date.now() - sent).toBeLessThan(1_200)
+    const failure = await late.catch((err: unknown) => err)
+    expect((failure as UpstreamUnreachableError).reason).toBe('Warteschlange')
+
+    for (const call of calls) call.answer(ok())
+    await Promise.all(busy)
+  })
+
+  it('does not send an attempt with less than a second of its deadline left', async () => {
+    const calls = heldFetch()
+    const busy = Array.from({ length: DEFAULT_HOST_CONCURRENCY }, (_, i) => upstreamJson(`https://floor.test/${i}`, SLOW))
+    const started = Date.now()
+    const late = upstreamJson('https://floor.test/late', CUT)
+    const next = upstreamJson('https://floor.test/next', SLOW)
+    // Waits 1.8 s for its slot: 0.7 s remain, below `minAttemptOf`.
+    expect(minAttemptOf(CUT)).toBe(1_000)
+    await new Promise((r) => setTimeout(r, 1_800))
+    calls[0]!.answer(ok())
+
+    const failure = await late.catch((err: unknown) => err)
+    expect((failure as UpstreamUnreachableError).reason).toBe('Warteschlange')
+    expect(Date.now() - started).toBeLessThan(deadlineOf(CUT) - 200)
+    expect(calls.map((c) => c.url)).not.toContain('https://floor.test/late')
+    // The slot it gave back went on to the next in line.
+    await settle()
+    expect(calls.at(-1)!.url).toBe('https://floor.test/next')
+
+    for (const call of calls) call.answer(ok())
+    await Promise.all([...busy, next])
+  })
+
+  it('keeps the upstream’s failure as the reason when the retry runs out in the queue', async () => {
+    const calls = heldFetch()
+    const read = upstreamJson('https://retry.test/read', { timeoutMs: 50, retries: 1 })
+    await settle()
+    // Every other slot taken, and one more read waiting: the slot the read gives back goes to it.
+    const busy = Array.from({ length: DEFAULT_HOST_CONCURRENCY }, (_, i) => upstreamJson(`https://retry.test/${i}`, SLOW))
+    await settle()
+    calls[0]!.answer(new Response('', { status: 503 }))
+
+    const failure = await read.catch((err: unknown) => err)
+    expect((failure as UpstreamUnreachableError).reason).toBe('HTTP 503')
+    expect(calls.filter((c) => c.url === 'https://retry.test/read')).toHaveLength(1)
 
     for (const call of calls) call.answer(ok())
     await Promise.all(busy)
@@ -515,6 +560,13 @@ describe('deadlineOf', () => {
   it('is every attempt’s timeout and a second of grace', () => {
     expect(deadlineOf({ timeoutMs: 8_000, retries: 2, backoffMs: () => 300 })).toBe(8_000 * 3 + 1_000)
     expect(deadlineOf({ timeoutMs: 30_000, retries: 0 })).toBe(31_000)
+  })
+})
+
+describe('minAttemptOf', () => {
+  it('is a second, or the whole timeout where that is shorter', () => {
+    expect(minAttemptOf({ timeoutMs: 8_000, retries: 2 })).toBe(1_000)
+    expect(minAttemptOf({ timeoutMs: 50, retries: 0 })).toBe(50)
   })
 })
 
