@@ -22,9 +22,14 @@
 #   rsync -az root@<SERVER_IP>:/var/lib/begutachtungs-monitor/list81/ .cache/list81/
 #   pnpm corpus:list81-drift
 #
-# Started 24.09.2026 for about two weeks. To stop it:
-# `systemctl disable --now begutachtungs-monitor-list81-snapshot.timer` — the
-# unit files stay in git, so a later restart is one deploy away.
+# Started 24.09.2026 for about two weeks, and still running on 05.12.2026:
+# question 1 is open (docs/decisions/parliament.md, „Open questions": no
+# extension observed yet), so the series goes on until one is seen or the
+# maintainer ends it. The site says the copy exists (/datenschutz, „Hosting").
+# To stop it: `systemctl disable --now begutachtungs-monitor-list81-snapshot.timer`
+# AND take its `enable` line out of deploy/deploy.sh, which switches the timer
+# on again at every deploy. The unit files stay in git, so a later restart is
+# one deploy away.
 set -euo pipefail
 
 # Hardcoded on purpose. Deriving the current period costs a second request
