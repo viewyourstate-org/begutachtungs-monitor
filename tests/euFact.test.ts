@@ -190,12 +190,23 @@ describe('euFactView — two dates, no verdict', () => {
   })
 
   it('drops the stand a tier on a phone only, where the labels meet at its width alone (the act page, Oberösterreich)', () => {
-    // A track of 07.10.2025 → 30.09.2026; the Begutachtung dated only by its end, the Landesgesetzblatt six weeks later.
+    // A track of 07.10.2025 → 30.09.2026; the Begutachtung dated only by its end, the Landesgesetzblatt eight weeks later.
+    // (Six weeks, 18.06. → 30.07., until 05.12.2026: at the 3xl page's track those labels meet on a desktop too.)
+    const at = (iso: string) => ((dayOf(iso) - dayOf('2025-10-07')) / (dayOf('2026-09-30') - dayOf('2025-10-07'))) * 100
+    const bar = laneBarOf(at, { start: null, end: '2026-06-10' }, { date: '2026-08-02', label: 'Landesgesetzblatt' }, ['2026-06-07'])
+    expect(bar.marks.map((m) => [m.key, m.align, m.tier, m.narrowTier])).toEqual([
+      ['begutachtung', 'end', undefined, undefined],
+      ['stand', 'center', undefined, 1],
+    ])
+  })
+
+  it('drops the stand a tier where, turned away from the Begutachtung, it would leave the track (05.12.2026)', () => {
+    // The case above at six weeks: the stand, turned to start at its dot near the track's end, ran past it.
     const at = (iso: string) => ((dayOf(iso) - dayOf('2025-10-07')) / (dayOf('2026-09-30') - dayOf('2025-10-07'))) * 100
     const bar = laneBarOf(at, { start: null, end: '2026-06-18' }, { date: '2026-07-30', label: 'Landesgesetzblatt' }, ['2026-06-07'])
     expect(bar.marks.map((m) => [m.key, m.align, m.tier, m.narrowTier])).toEqual([
       ['begutachtung', 'end', undefined, undefined],
-      ['stand', 'center', undefined, 1],
+      ['stand', 'center', 1, 1],
     ])
   })
 

@@ -295,11 +295,16 @@ export const SUPERSCRIPT = ['', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '�
 export const dayOf = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000
 /**
  * A label's width in percent of the track, from its longest line: about one
- * percent per character at the card's width on a desktop. Needed since the
+ * and a half percent per character at the card's width on a desktop. Needed since the
  * Länder (04.11.2026): a cluster of three dates ran into the Begutachtung's
- * label although the marks stood 14 % apart.
+ * label although the marks stood 14 % apart. 1.1 until 05.12.2026, for the
+ * act page's track of 586 px in a `max-w-4xl` page; every detail page is
+ * `max-w-3xl` since (`DetailPage`), the track 464 px beside the names'
+ * column, and on /bundesrecht/2025/44 Burgenland's „Begutachtung bis
+ * 16.04.2026" ran into „Landesgesetzblatt" at 1.1. A draft page's one lane
+ * has the whole column and tiers a little earlier than it must.
  */
-const CHAR_PCT = 1.1
+const CHAR_PCT = 1.4
 /** The same on a phone (390 px): a track of about 330 px, twice the share per character. */
 const NARROW_CHAR_PCT = 2.1
 
@@ -406,7 +411,11 @@ function tierLabels(begutachtung: EuTimelineMark, stand: EuTimelineMark): void {
     const before = [left.align, right.align] as const
     if (left.align === 'center') left.align = 'end'
     if (right.align === 'center') right.align = 'start'
-    if (overlap(left, right)) {
+    // Turned away from each other, a label may not leave the track
+    // (05.12.2026: at the 3xl track's `CHAR_PCT` a stand near the end,
+    // turned to start at its dot, ran past it); then the stand drops a tier.
+    const leaves = extent(left)[0] < 0 || extent(right)[1] > 100
+    if (leaves || overlap(left, right)) {
       ;[left.align, right.align] = before
       stand.tier = 1
     }

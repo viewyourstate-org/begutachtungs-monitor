@@ -26,7 +26,9 @@
  * 282 px at 640 px and 410 at 768, where a label's character takes up to
  * twice the share the tiering counts with (`CHAR_PCT`, about 550 px and
  * up) — in Upper Austria's lane on 2024/1500 „Begutachtung bis 18.06.2026"
- * ran into „Landesgesetzblatt". From `lg` the lane is 586 px, and over its
+ * ran into „Landesgesetzblatt". From `lg` the lane is 464 px in the detail
+ * pages' `max-w-3xl` (586 px in the `max-w-4xl` they had until
+ * 05.12.2026; `CHAR_PCT` follows the track), and over its
  * lane at every width below the track is the card's.
  * The draft page's one lane has no name: the page is the draft.
  *
