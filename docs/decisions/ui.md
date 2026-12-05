@@ -452,7 +452,9 @@ the reasoning in full stands in that component's header comment.
   `HistogramChart`, the Frist on `/zahlen`): columns touch, 2 px of the page
   between them, the axis values stand at the columns' edges, and no class is
   open, so every column is one step wide and a rule (the median) has a place
-  on the axis. Rejected: separate columns with „< 5" under each (read as a
+  on the axis. Over a dozen columns a phone names every other edge, and a
+  count stands over the median's rule, on the ground (06.12.2026, the time
+  in Parliament, nineteen columns). Rejected: separate columns with „< 5" under each (read as a
   running total, and the rule stood in a gap), the same with „4–5" (no axis
   still), and a column per day (62 counts cannot be printed, and every
   figure is text). The ministries' small columns (`MeterColumns`) touch too,

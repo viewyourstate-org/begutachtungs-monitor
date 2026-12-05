@@ -18,7 +18,10 @@
  * its label (the median), no tone, so it never reads as a zone; a ring of
  * the ground cuts it out of a column (`docs/decisions/ui.md`). Its label
  * stands to the right of the rule in the left half and to the left in the
- * right half, so it stays in the frame at phone width. `range`: the
+ * right half, so it stays in the frame at phone width. A column's count
+ * stands over the rule, on the ground, so a median inside a column cuts no
+ * digit (06.12.2026). Over a dozen columns, the phone names every other
+ * edge. `range`: the
  * smallest and largest value, in a line under the axis.
  *
  * Every figure is printed text, never a hover. The columns are hidden from
@@ -47,12 +50,15 @@ const max = computed(() => Math.max(0, ...props.columns.map((c) => c.part)))
 
 /** A column's height in percent of the plot's column band. */
 function height(part: number): string {
-  if (part <= 0 || max.value <= 0) return '0'
+  // '0%', not '0': a unitless 0 in `calc(0 + 2px)` voids the count's `bottom`, and a zero's count stood at the top (06.12.2026).
+  if (part <= 0 || max.value <= 0) return '0%'
   return `${Math.max(1.5, (100 * part) / max.value)}%`
 }
 
 const grid = computed(() => columnsStyle(props.columns.length))
 const markerRight = computed(() => (props.marker?.at ?? 0) < 50)
+/* Over a dozen columns a phone cannot hold a number at every edge: below `sm` only the even ones stand (06.12.2026, the time in Parliament, 19 columns). */
+const thinEdges = computed(() => props.columns.length > 12)
 </script>
 
 <template>
@@ -66,7 +72,7 @@ const markerRight = computed(() => (props.marker?.at ?? 0) < 50)
         <li v-for="c in columns" :key="c.label" class="pt-10">
           <span class="relative block h-full">
             <span v-if="c.part > 0" class="absolute inset-x-px bottom-0 box-border" :class="STACK_TONE[c.tone ?? 'ink']" :style="{ height: height(c.part) }" aria-hidden="true" />
-            <span class="absolute inset-x-0 text-center text-xs tabular-nums" :class="c.part === 0 ? 'text-ink-muted' : 'text-ink'" :style="{ bottom: `calc(${height(c.part)} + 2px)` }"><span class="sr-only">{{ c.label }}: </span>{{ c.count }}<span v-if="c.figure" class="sr-only">, {{ c.figure }}</span></span>
+            <span class="absolute inset-x-0 z-10 text-center text-xs tabular-nums" :class="c.part === 0 ? 'text-ink-muted' : 'text-ink'" :style="{ bottom: `calc(${height(c.part)} + 2px)` }"><span class="bg-(--ground)"><span class="sr-only">{{ c.label }}: </span>{{ c.count }}<span v-if="c.figure" class="sr-only">, {{ c.figure }}</span></span></span>
           </span>
         </li>
       </ul>
@@ -86,9 +92,9 @@ const markerRight = computed(() => (props.marker?.at ?? 0) < 50)
       <div class="relative mt-1 h-4 tabular-nums">
         <span
           v-for="(e, i) in edges"
-          :key="e"
+          :key="i"
           class="absolute"
-          :class="i === 0 ? '' : i === edges.length - 1 ? '-translate-x-full' : '-translate-x-1/2'"
+          :class="[i === 0 ? '' : i === edges.length - 1 ? '-translate-x-full' : '-translate-x-1/2', thinEdges && i % 2 ? 'max-sm:hidden' : '']"
           :style="{ left: `${(100 * i) / columns.length}%` }"
         >{{ e }}</span>
       </div>
