@@ -72,7 +72,7 @@ export const MINISTRY_PREVIEW_KEYS: Readonly<Record<string, string>> = Object.fr
   ['4c68fexp', 'BMEIF'],
 ])
 
-/** The query parameter that carries a key: `/zahlen?vorschau=<key>`. */
+/** The query parameter that carries a key: `/zahlen?vorschau=<key>`; a Klub's key too (`previewKlubOf`). */
 export const MINISTRY_PREVIEW_PARAM = 'vorschau'
 
 /**
@@ -104,4 +104,80 @@ export function previewNoteDe(ministry: string): { lead: string; rest: string } 
     lead: 'Vorschau',
     rest: `für das ${ministry}, noch nicht veröffentlicht. Ab ${formatDateDe(MINISTRIES_ANNOUNCED_FOR)} stehen hier alle Ministerien, nach dem Namen geordnet. Fehler bitte bis ${formatDateDe(MINISTRIES_HINTS_UNTIL)} melden.`,
   }
+}
+
+/**
+ * Whether `/zahlen` shows its two figures by Klub (05.12.2026): the Anträge
+ * in the Nationalrat by the Klubs that moved them, the figure that names
+ * Klubs (`docs/decisions/framing.md`, „A Klub is named where the source
+ * names it"). Held back as the ministries' section is, for the same reason:
+ * a body named with its figures does not learn of them from the page, and an
+ * error it reports is checked at the document and corrected in the record
+ * first. A SWITCH SET BY HAND, NEVER A DATE, as `MINISTRIES_SECTION_LIVE`:
+ * setting it to `true` is the whole change, and the clause „auch nach
+ * Klubs" in the page's description and on `/daten` follows. The record keeps
+ * the rows either way; the switch decides what a reader of the page sees.
+ */
+export const KLUBS_SECTION_LIVE: boolean = false
+
+/** „, auch nach Klubs": the clause a description of `/zahlen` carries while the Klubs' figure stands on the page. */
+export function alsoByKlubDe(live: boolean = KLUBS_SECTION_LIVE): string {
+  return live ? ', auch nach Klubs' : ''
+}
+
+/**
+ * A KLUB'S PREVIEW OF ITS OWN ROWS (05.12.2026), the ministries' preview for
+ * the Klubs: `/zahlen?vorschau=<key>` renders the figure with the rows that
+ * name that Klub. One parameter serves both: a key is a ministry's or a
+ * Klub's, never both (`tests/bedingungen.test.ts`). The keys stand in the
+ * open for the reason the ministries' do (above): the rows stand in the
+ * record beside this file, and a key only keeps one Klub's address from
+ * becoming another's by changing a word in it. Once the switch is set, a key
+ * does nothing. One key per Klub of GP XXVIII, by the names the vote records
+ * write (`KLUB_NAMES`).
+ */
+export const KLUB_PREVIEW_KEYS: Readonly<Record<string, string>> = Object.fromEntries([
+  ['g9ep4r4o', 'ÖVP'],
+  ['rvinqgpo', 'SPÖ'],
+  ['73q3xlwj', 'FPÖ'],
+  ['xaj7hp6f', 'NEOS'],
+  ['mdjnav88', 'GRÜNE'],
+])
+
+/**
+ * The Klub a `vorschau` value stands for, or null: for an unknown value
+ * (a ministry's key included), a repeated parameter, and always once the
+ * figure is live.
+ */
+export function previewKlubOf(value: unknown, live: boolean = KLUBS_SECTION_LIVE): string | null {
+  if (live || typeof value !== 'string') return null
+  // An own key only: „constructor" is a property of every object.
+  if (!Object.prototype.hasOwnProperty.call(KLUB_PREVIEW_KEYS, value)) return null
+  return KLUB_PREVIEW_KEYS[value] ?? null
+}
+
+/**
+ * The two days the mails to the Klubs will name, set by the maintainer;
+ * null until then, and the note says neither. Copy, never a trigger: the
+ * figure appears when the switch is set by hand.
+ */
+export const KLUBS_HINTS_UNTIL: string | null = null
+export const KLUBS_ANNOUNCED_FOR: string | null = null
+
+/**
+ * The note above a Klub's preview, its first word set in semibold as a gap
+ * sentence's lead word is: „Vorschau für die Zeilen mit ÖVP, noch nicht
+ * veröffentlicht." and, once both days are set, the ministries' two
+ * sentences. The days are parameters so a test can read the sentence with
+ * them; the page passes none.
+ */
+export function previewKlubNoteDe(
+  klub: string,
+  announcedFor: string | null = KLUBS_ANNOUNCED_FOR,
+  hintsUntil: string | null = KLUBS_HINTS_UNTIL,
+): { lead: string; rest: string } {
+  const days = announcedFor && hintsUntil
+    ? ` Ab ${formatDateDe(announcedFor)} stehen hier alle Klubs, nach dem Namen geordnet. Fehler bitte bis ${formatDateDe(hintsUntil)} melden.`
+    : ''
+  return { lead: 'Vorschau', rest: `für die Zeilen mit ${klub}, noch nicht veröffentlicht.${days}` }
 }

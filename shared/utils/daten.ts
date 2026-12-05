@@ -15,7 +15,7 @@
  * Copy here, not in the page, so a second language can replace it.
  * Pure module.
  */
-import { alsoByMinistryDe } from './bedingungenSections'
+import { alsoByKlubDe, alsoByMinistryDe } from './bedingungenSections'
 import { DATENLAGE_PATH } from './datenlageAddress'
 import { GENAUIGKEIT_PATH } from './genauigkeit'
 import { RECHTSLAGE_PATH } from './rechtslage'
@@ -51,8 +51,8 @@ export interface DatenPage {
 const ZAHLEN: DatenPage = {
   path: '/zahlen',
   title: DATEN_TITLE_DE.zahlen,
-  // „auch je Ministerium" only while the page shows that section (`bedingungenSections.ts`).
-  answers: `Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode${alsoByMinistryDe()}.`,
+  // „auch je Ministerium" and „auch nach Klubs" only while the page shows those sections (`bedingungenSections.ts`).
+  answers: `Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode${alsoByMinistryDe()}${alsoByKlubDe()}.`,
 }
 const ZUGRIFFE: DatenPage = {
   path: '/zugriffe',

@@ -340,7 +340,11 @@ areas: `docs/decisions.md`.
   möglich ist, bei 3 Vorlagen."; „3 Vorlagen sind gerade nicht abrufbar").
   While any is unread, the door says no zero. A Miterledigung („Miterledigt mit Bericht
   565 d.B.") is its own outcome on every page and row, never „ohne
-  Beschluss". No club names in rows, no club filter, no counts per club.
+  Beschluss". No club names in the lists' rows and no club filter. Counts
+  by Klub stand only on `/zahlen`, for the laws on Antrag, one row per
+  group of movers as the record names them, each law in one row
+  (05.12.2026, `docs/decisions/framing.md`, „A Klub is named where the
+  source names it").
 - **„Neues Gesetz" needs positive evidence** (14.11.2026,
   `createsNewLawFrom`): no law found AND no Novellierungsanordnung AND no
   name saying it amends, or that it repeals without also enacting

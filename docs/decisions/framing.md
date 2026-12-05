@@ -68,9 +68,10 @@ and copy everywhere. What an entry holds, and the other areas:
   stand wherever the source has them; a Land whose record shows the
   decision without the vote says so (`GapNote`). Across a period, a figure
   per Klub only against an official yardstick, as for the ministries
-  (planned: the laws on Antrag with and without a Begutachtung, against
-  GRECO's recommendation i, which names drafts „emanating … from
-  parliament"); a tally of how often each Klub voted for or against has
+  (the laws on Antrag with and without a Begutachtung, by the movers' group,
+  against GRECO's recommendation i, which names drafts „emanating … from
+  parliament": „The Anträge in the Nationalrat by the Klubs that moved
+  them", below); a tally of how often each Klub voted for or against has
   none and stays out.
 - **A figure or a mark may be set against a yardstick only if an official
   body set it** (27.11.2026, maintainer's decision): a law or an ordinance
@@ -375,7 +376,9 @@ names its remainder; each yardstick was read at its source that day.
 | The Vorlage says what it took up from the Begutachtung | Entschließung 200/E XXV. GP, 16.05.2017, Punkt 2e: „in der Regierungsvorlage kurz begründet darzustellen, welchen Anregungen, die im Begutachtungsverfahren ergingen, bei der Formulierung der Regierungsvorlage gefolgt wurde". The Verfassungsdienst's circular of 06.11.2017 (BKA-600.614/0005-V/2/2017) recommends the Allgemeiner Teil, or a pointer there to the Besonderer Teil | as a whole 0 · at single provisions 12 · mentions the Begutachtung without saying what was taken up 2 · nothing 105 · not readable 0 | 119 Vorlagen with a linked Ministerialentwurf, 4 of them from drafts of GP XXVII. The 36 Vorlagen without a linked draft are outside the request |
 | The length of the Frist | § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens sechs Wochen zur Verfügung stehen" | six weeks or more 43 · less 122 · median 28 days, from 3 to 62 | 165 drafts, none without a start or an end (`fristClassOf`). From the start the ministry recorded in RIS (164 drafts) or, where RIS has no record, from Parliament's Einlangen (1), to Parliament's Fristende |
 | The Vorlage was tabled on or before the end of the Frist | plain fact, temporal | on or before 9 · after 118 | 127 drafts with a Vorlage; 38 have none so far (`tabledBeforeFristEnd`) |
-| Begutachtung or none | plain fact, there is no general duty (`BUND_DUTY_DE`) | with a Begutachtung 96 · ohne Begutachtung 60 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 34 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`), equal to the site's list that day |
+| Begutachtung or none | plain fact, there is no general duty (`BUND_DUTY_DE`) | with a Begutachtung 96 · ohne Begutachtung 62 · Ausschussbegutachtung only 8 · budget procedure 7 · nicht feststellbar 32 | 205 Bundesgesetze of the period in BGBl. I; the production classification (`server/utils/ris/skippedLaws.ts`). 60 and 34 on 28.11.2026; 62 and 32 since 05.12.2026 on the same lists (below, „Condition 4 against the older figures") |
+| Time in Parliament of the laws ohne Begutachtung | GRECO, Empfehlung i (2016): „angemessene Fristen", no length named, so no week is marked | median 23 days, from 2 to 127; in whole weeks 0: 4 · 1: 7 · 2: 4 · 3: 30 · 4: 3 · 5: 1 · 6: 3 · 7: 0 · 8: 2 · 9: 1 · 10: 3 · 11: 1 · 12: 0 · 13: 2 · 14–17: 0 · 18: 1 | the 62 laws ohne Begutachtung, all with both days; from the carrying item's Einlangen (list 101) to the Nationalrat's Beschluss (RIS `DatumNationalrat`; Parliament's record agrees on all 203 laws where both name one) |
+| Anträge by the Klubs that moved them | GRECO, Empfehlung i (2016): drafts „emanating … from parliament" | NEOS, ÖVP und SPÖ 51 (with a Begutachtung 9: consulted 6, Ausschussbegutachtung 3 · ohne 31 · nicht feststellbar 11) · FPÖ, GRÜNE, NEOS, ÖVP und SPÖ 6 · GRÜNE und ÖVP 5 · GRÜNE, NEOS, ÖVP und SPÖ 2 · FPÖ, NEOS, ÖVP und SPÖ 1 · GRÜNE, ÖVP und SPÖ 1 · GRÜNE 1 | the 67 laws from an Initiativantrag; every movers' Klub nameable, 66 moved jointly. Besides them 15 laws from a committee's motion (no Klubs recorded) and none from a motion of the Bundesrat |
 
 - **Condition 1 is read, not matched.** The finder (`TAKEN_UP_NOUN` in
   `server/utils/parliament/takenUpFinder.ts`, run by
@@ -494,7 +497,78 @@ names its remainder; each yardstick was read at its source that day.
   reachable from Parliament's items and knew no „nicht feststellbar": of its
   87, 25 are with a Begutachtung or nicht feststellbar here, and 6 of the 32
   laws only RIS lists are without, 87 − 25 + 6 = 68 = 60 + 8. The script
-  prints every deviation.
+  prints every deviation. **62 since 05.12.2026, on the same lists of
+  28.11.2026.** The motion match stopped counting the frame every Novelle
+  shares (the title, „Der Nationalrat hat beschlossen", per Artikel the
+  law's name with its BGBl. citation; commit 460d1695), and two Anträge
+  left `ANTRAG_PARTIAL`: 628/A (BGBl. I Nr. 109/2025, Tabak- und
+  Nichtraucherinnen- bzw. Nichtraucherschutzgesetz) and 667/A (BGBl. I Nr.
+  14/2026, ASVG, B-KUVG and SVSG). Read on 05.12.2026, their Gesetzestexte
+  against the drafts they had been matched to share nothing but that frame.
+  628/A replaces one word in § 1 Z 1c TNRSG and adds its Inkrafttreten;
+  5/ME is the new Tabak- und Nikotinsucht-Gesetz, which names the old law
+  only to repeal it. 667/A changes § 7 Z 4 lit f ASVG (Landesverwaltungsgericht
+  for the unabhängigen Verwaltungssenate), strikes § 1 Abs. 1 Z 16 B-KUVG and
+  renames the minister in § 31 Abs. 6 SVSG; 20/ME, the Amtsgeheimnis's
+  replacement in the same laws, holds none of the three. Neither has a draft
+  by title, an Ausschussbegutachtung or a mention of a Begutachtung, so
+  „ohne Begutachtung" is the class the evidence supports; „nicht
+  feststellbar" 34 → 32. Two more moved within „nicht feststellbar" without
+  changing a count: 413/A from partial-text to preceding-draft, 1020/A the
+  other way. Against the memo the arithmetic becomes 87 − 23 + 6 = 70 = 62 +
+  8. Only `laws` moved in the record; the Frist, the Vorlagen, the accounts
+  and the ministries' rows are byte-identical to those of 28.11.2026.
+- **The time in Parliament of the laws without a Begutachtung**
+  (05.12.2026). For a law „ohne Begutachtung" Parliament was the only place
+  to send a Stellungnahme before the Beschluss, so its time there is a
+  condition for taking part; for the others it is not, and they are not
+  counted. The time runs from the carrying item's Einlangen (list 101's
+  date) to the Nationalrat's Beschluss: RIS's `DatumNationalrat` on the
+  Kundmachung, Parliament's „Beschluss im Nationalrat"
+  (`findHouseDecisionDate`) only where RIS has none. Where both name a day
+  and the days differ, neither is picked: the law stands under „Nicht
+  lesbar" with the count, never as a length. A missing day is said the
+  same way. Every law of the 62 stands in the chart or in such a sentence
+  (`rows` + `unread` = `laws.none`, asserted by `scripts/lib/lawFigures.ts`),
+  and a length below 0 stops the count instead of being clamped (none on
+  05.12.2026; the shortest is 2 days, 14 d.B. and 321/A). Stellungnahmen
+  stay possible until the Bundesrat's Beschluss; the reading says so, and
+  the figure ends at the Nationalrat's because that is the day the text is
+  decided. Whole weeks, one column per week from 0 to the longest, none
+  open (06.12.2026, decided in the build, for the maintainer's review; the histogram's own rule, every
+  column one week wide): nineteen columns today, readable at 375 px with
+  the even weeks named on the axis. Until then the last column was open
+  from nine weeks (`PARLIAMENT_WEEKS_OPEN_FROM`, gone). All columns in one
+  tone, the dark grey: ink and the light grey are the two sides of the
+  Regelfall in the Frist's chart, and either would borrow that meaning.
+  No column is set apart by tone and no week is marked: GRECO asks
+  for „angemessene Fristen" and names no length, and a week of our own
+  would be a yardstick of our own. The yardstick frame quotes the
+  recommendation and nothing is said to fall short of it.
+- **The Anträge in the Nationalrat by the Klubs that moved them**
+  (05.12.2026), the figure per Klub the rule „A Klub is named where the
+  source names it" planned. One row per set of Klubs whose members moved
+  the Antrag together, as Parliament records the movers (`frak_code`,
+  `moverClubsOf`): a set, so „SPÖ, ÖVP, NEOS" and „ÖVP, SPÖ, NEOS" are one
+  row („NEOS, ÖVP und SPÖ", German collation), and every Antrag law stands in
+  exactly one row. Rows ordered by their name, never by size or by the
+  share. Each shows how many of its laws had a Begutachtung (a draft's or
+  the committee's) with the count, labelled „mit Begutachtung oder
+  Ausschussbegutachtung" (06.12.2026, decided in the build, for the maintainer's review: in section 1
+  „mit Begutachtung" names a draft's alone), its bar in section 1's tones,
+  the rest by class in words; no total
+  across the rows, no ranking. Laws from a committee's own motion stand in
+  a row of their own without Klubs („Antrag eines Ausschusses"), since
+  Parliament records none for it, as would a motion of the Bundesrat. An
+  Antrag whose Klubs cannot all be named stands in no row and is said under
+  „Nicht lesbar". The yardstick is GRECO's recommendation i, which names
+  drafts „emanating … from parliament". It is the only part of `/zahlen`
+  that names Klubs, so it is held back like the ministries' section
+  (`KLUBS_SECTION_LIVE`, a switch set by hand) and each Klub gets a preview
+  key of its own on the same parameter `vorschau`; the two sets of keys are
+  disjoint (`tests/bedingungen.test.ts`). The days of the notice are the
+  maintainer's to set (`KLUBS_HINTS_UNTIL`, `KLUBS_ANNOUNCED_FOR`); until
+  then the preview note names none.
 - **„Nach Ministerium" goes live after the ministries have had their rows
   for two weeks** (30.11.2026, maintainer's decision;
   `MINISTRIES_SECTION_LIVE` in `shared/utils/bedingungenSections.ts`). The
@@ -645,6 +719,19 @@ names its remainder; each yardstick was read at its source that day.
   yardstick for it; opposition Klubs would read as obstructing and
   governing ones as agreeing, which says nothing about what became of a
   draft (05.12.2026).
+- **One row per Klub for the laws on Antrag** (05.12.2026, measured on GP
+  XXVIII before anything was built). 66 of the 67 laws were moved by
+  several Klubs together, 51 of them by NEOS, ÖVP and SPÖ, so the rows of
+  those three would be one row three times (66, 61 and 60 laws, shares
+  within a point of each other), and a joint Antrag would count three
+  times (149 bookings for 67 laws). What would set the rows apart is
+  whether a Klub governs: a Klub in government can bring a law as a
+  ministry's draft or as an Antrag, one in opposition has only the Antrag
+  and passes almost nothing alone. Rows per Klub would compare Klubs that
+  never had the same choice and read as a scorecard of the governing
+  parties, which the rule „A Klub is named where the source names it"
+  forbids as derived from a coalition. The group of movers is the act the
+  record names; each law stands once.
 - **A threshold on the new period's age for carrying over open deadlines.**
   Every threshold would have been wrong at one of the last two changes
   (§12.36).

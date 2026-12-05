@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FULL_FRIST_DAYS } from '../app/utils/deadlines'
-import { daysDe, weeksDe } from '../shared/utils/format'
+import { daysDe, spanInDays, weeksDe } from '../shared/utils/format'
+import { KLUB_NAMES } from '../shared/utils/clubs'
 import { BEDINGUNGEN_MASSSTAB } from '../shared/utils/massstab'
 import {
   ACCOUNT_CLASS_DE,
@@ -11,7 +12,10 @@ import {
   FRIST_WEEKS_DE,
   FRIST_WEEKS_SHORT_DE,
   GOVERNMENT_CUT,
+  GRECO_YARDSTICK,
   LAW_ROUTE_DE,
+  MOVERS_DE,
+  PARLIAMENT_TIME_DE,
   MINISTRY_NOTHING_DE,
   accountExampleView,
   accountMeters,
@@ -36,7 +40,18 @@ import {
   fristStartDe,
   fristWeekMeters,
   fristWholeDe,
+  grecoLeadDe,
+  klubsDe,
   lawRouteMeters,
+  lawsInDetailDe,
+  moverRows,
+  moversUnnamedGapDe,
+  moversWholeDe,
+  parliamentDecisionComparedDe,
+  parliamentTimeChart,
+  parliamentTimeGapsDe,
+  parliamentTimeRowViews,
+  parliamentTimeWholeDe,
   readAndCheckedDe,
   lawsWholeDe,
   leftOutHeadDe,
@@ -60,11 +75,18 @@ import {
   startComparedDe,
 } from '../shared/utils/bedingungen'
 import {
+  KLUBS_ANNOUNCED_FOR,
+  KLUBS_HINTS_UNTIL,
+  KLUBS_SECTION_LIVE,
+  KLUB_PREVIEW_KEYS,
   MINISTRIES_ANNOUNCED_FOR,
   MINISTRIES_HINTS_UNTIL,
   MINISTRIES_SECTION_LIVE,
   MINISTRY_PREVIEW_KEYS,
+  alsoByKlubDe,
   alsoByMinistryDe,
+  previewKlubNoteDe,
+  previewKlubOf,
   previewMinistryOf,
   previewNoteDe,
 } from '../shared/utils/bedingungenSections'
@@ -176,9 +198,14 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
     expect(counts).toEqual(r.accounts.classes)
   })
 
+  /* 60 and 34 until 05.12.2026, on the same lists of 28.11.2026: the motion
+   * match stopped counting the frame every Novelle shares (460d1695), and
+   * 628/A and 667/A, which share nothing else with 5/ME and 20/ME, left
+   * `ANTRAG_PARTIAL` for „ohne Begutachtung" (docs/decisions/framing.md,
+   * „Condition 4 against the older figures"). */
   it('counts the laws with and without a Begutachtung', () => {
     const l = r.laws
-    expect([l.total, l.consulted, l.none, l.committee, l.exempt, l.unknown]).toEqual([205, 96, 60, 8, 7, 34])
+    expect([l.total, l.consulted, l.none, l.committee, l.exempt, l.unknown]).toEqual([205, 96, 62, 8, 7, 32])
     expect(l.consulted + l.none + l.committee + l.exempt + l.unknown).toBe(l.total)
   })
 
@@ -397,8 +424,8 @@ describe('bedingungen page sentences', () => {
       ['mit Begutachtung', '47\u00a0%', '96', 96, 205],
       ['Ausschussbegutachtung', '4\u00a0%', '8', 8, 205],
       ['Budgetverfahren', '3\u00a0%', '7', 7, 205],
-      ['ohne Begutachtung', '29\u00a0%', '60', 60, 205],
-      ['nicht feststellbar', '17\u00a0%', '34', 34, 205],
+      ['ohne Begutachtung', '30\u00a0%', '62', 62, 205],
+      ['nicht feststellbar', '16\u00a0%', '32', 32, 205],
     ])
     expect(sum(lawRouteMeters().map((x) => x.part))).toBe(r.laws.total)
     expect(Object.keys(LAW_ROUTE_DE)).toHaveLength(5)
@@ -711,5 +738,247 @@ describe('who read and who checked', () => {
   it('says a person checked the classes with a passage, and the others only in samples', () => {
     expect(readAndCheckedDe()).toBe('Gelesen hat ein KI-Assistent. Die Einordnung der 14 Regierungsvorlagen, zu denen hier eine Stelle im Wortlaut steht, hat ein Mensch geprüft, die der 105 Regierungsvorlagen, die dazu nichts sagen, nur in Stichproben.')
     expect(BEDINGUNGEN.accounts.examples).toHaveLength(BEDINGUNGEN.accounts.classes.slice(0, 3).reduce((a, b) => a + b, 0))
+  })
+})
+
+/*
+ * THE LAWS ONE BY ONE (05.12.2026): the time in Parliament of the laws
+ * „ohne Begutachtung" and the Antrag laws by their movers' Klubs, from the
+ * per-law file of the lists of 28.11.2026 (`scripts/lib/lawFigures.ts`).
+ */
+describe('the laws one by one, GP XXVIII', () => {
+  const t = r.parliamentTime
+  const m = r.movers
+  const groupLaws = () => [...m.groups.flatMap((g) => g.laws), ...m.unnamed, ...m.ausschussantrag, ...m.bundesratsantrag]
+
+  it('counts every law „ohne Begutachtung", with a length or as unread with its reason', () => {
+    expect(t.laws).toBe(r.laws.none)
+    expect(t.rows.length + t.unread.length).toBe(r.laws.none)
+    expect(new Set([...t.rows, ...t.unread].map((x) => x.nummer)).size).toBe(r.laws.none)
+    expect({ rows: t.rows.length, unread: t.unread.length, weeks: t.weeks, medianDays: t.medianDays, minDays: t.minDays, maxDays: t.maxDays })
+      .toEqual({ rows: 62, unread: 0, weeks: [4, 7, 4, 30, 3, 1, 3, 0, 2, 1, 3, 1, 0, 2, 0, 0, 0, 0, 1], medianDays: 23, minDays: 2, maxDays: 127 })
+    // RIS's day stands for both sources: where both name one, they agree on every law of the period.
+    expect(t.decision).toEqual({ both: 203, same: 203 })
+  })
+
+  it('takes each length from the two days, and bins it in whole weeks, one per week up to the longest', () => {
+    for (const row of t.rows) {
+      expect(row.days).toBe(spanInDays(row.arrivedOn, row.decidedOn))
+      expect(row.days).toBeGreaterThan(0)
+    }
+    expect(sum(t.weeks)).toBe(t.rows.length)
+    expect(t.weeks).toHaveLength(Math.floor(t.maxDays / 7) + 1)
+    expect(t.weeks.at(-1)).toBeGreaterThan(0)
+    const days = Object.entries(t.byDay).flatMap(([d, n]) => Array.from({ length: n }, () => Number(d))).sort((a, b) => a - b)
+    expect(days).toEqual(t.rows.map((x) => x.days).sort((a, b) => a - b))
+    expect([days[0], days.at(-1), days[Math.floor(days.length / 2)]]).toEqual([t.minDays, t.maxDays, t.medianDays])
+  })
+
+  it('puts every Antrag law in exactly one group, and the sums add up', () => {
+    expect(m.antragLaws).toBe(67)
+    expect(sum(m.groups.map((g) => g.laws.length)) + m.unnamed.length).toBe(m.antragLaws)
+    for (const g of m.groups) for (const l of g.laws) expect(l.route).toBe('antrag')
+    const all = groupLaws()
+    expect(new Set(all.map((l) => l.nummer)).size).toBe(all.length)
+    expect(m.groups.map((g) => [g.klubs.join(', '), g.laws.length])).toEqual([
+      ['FPÖ, GRÜNE, NEOS, ÖVP, SPÖ', 6],
+      ['FPÖ, NEOS, ÖVP, SPÖ', 1],
+      ['GRÜNE', 1],
+      ['GRÜNE, NEOS, ÖVP, SPÖ', 2],
+      ['GRÜNE, ÖVP', 5],
+      ['GRÜNE, ÖVP, SPÖ', 1],
+      ['NEOS, ÖVP, SPÖ', 51],
+    ])
+    expect([m.unnamed.length, m.ausschussantrag.length, m.bundesratsantrag.length]).toEqual([0, 15, 0])
+  })
+
+  it('sorts each group\'s Klubs in German collation, every one a Klub the vote records name', () => {
+    for (const g of m.groups) {
+      expect(g.klubs).toEqual([...g.klubs].sort((a, b) => a.localeCompare(b, 'de')))
+      expect(new Set(g.klubs).size).toBe(g.klubs.length)
+      for (const k of g.klubs) expect(KLUB_NAMES.has(k)).toBe(true)
+    }
+  })
+
+  it('orders the groups by their name, never by size or outcome', () => {
+    const names = m.groups.map((g) => g.klubs.join(', '))
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'de')))
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  it('keeps each law\'s class as section 1 counts it', () => {
+    const all = groupLaws()
+    for (const l of all) {
+      expect(Object.keys(LAW_ROUTE_DE)).toContain(l.kind)
+      expect(l.reason === undefined).toBe(l.kind !== 'unknown')
+    }
+    // Every law „ohne Begutachtung" from an Antrag or a committee's motion has its length.
+    const noneHere = all.filter((l) => l.kind === 'none').map((l) => l.nummer)
+    const timed = new Set([...t.rows, ...t.unread].map((x) => x.nummer))
+    for (const n of noneHere) expect(timed.has(n)).toBe(true)
+  })
+})
+
+/*
+ * THE SWITCH OF THE KLUBS' FIGURE IS SET ON PURPOSE (05.12.2026), as the
+ * ministries' (above): before it is `true`, every Klub has had its rows for
+ * the time the mail names, and a reported error is corrected in the record.
+ */
+describe('the figure by Klub', () => {
+  it('is held back until the Klubs have had their rows', () => {
+    expect(KLUBS_SECTION_LIVE).toBe(false)
+    expect(KLUBS_HINTS_UNTIL).toBeNull()
+    expect(KLUBS_ANNOUNCED_FOR).toBeNull()
+  })
+
+  it('takes the clause „auch nach Klubs" with it, on the page and on /daten', () => {
+    expect(alsoByKlubDe(true)).toBe(', auch nach Klubs')
+    expect(alsoByKlubDe(false)).toBe('')
+    expect(bedingungenDescriptionDe(r, true, true)).toBe('Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium, auch nach Klubs.')
+    expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE, KLUBS_SECTION_LIVE))
+    const zahlen = DATEN_PAGES.find((p) => p.path === '/zahlen')!
+    expect(zahlen.answers.includes('nach Klubs')).toBe(KLUBS_SECTION_LIVE)
+  })
+
+  it('gives every Klub of the record one key, none that its name gives away, none a ministry\'s', () => {
+    const klubs = [...new Set(r.movers.groups.flatMap((g) => g.klubs))].sort()
+    expect(Object.values(KLUB_PREVIEW_KEYS).sort()).toEqual(klubs)
+    const keys = Object.keys(KLUB_PREVIEW_KEYS)
+    expect(keys).toHaveLength(klubs.length)
+    for (const key of keys) {
+      expect(key).toMatch(/^[a-z0-9]{8}$/)
+      expect(klubs.map((k) => k.toLowerCase())).not.toContain(key)
+    }
+    // One parameter, `vorschau`, carries both kinds of key: they never meet.
+    for (const key of keys) expect(Object.prototype.hasOwnProperty.call(MINISTRY_PREVIEW_KEYS, key)).toBe(false)
+    for (const key of Object.keys(MINISTRY_PREVIEW_KEYS)) expect(previewKlubOf(key, false)).toBeNull()
+    for (const key of keys) expect(previewMinistryOf(key, false)).toBeNull()
+  })
+
+  it('reads a key only while the figure is held back, and nothing else as a key', () => {
+    expect(previewKlubOf('g9ep4r4o', false)).toBe('ÖVP')
+    expect(previewKlubOf('g9ep4r4o', true)).toBeNull()
+    for (const value of ['övp', 'ÖVP', '', 'constructor', 'toString', ['g9ep4r4o'], undefined, null, 1]) {
+      expect(previewKlubOf(value, false)).toBeNull()
+    }
+  })
+
+  it('says above a preview whose rows it is, and the two days only once both are set', () => {
+    expect(previewKlubNoteDe('ÖVP')).toEqual({ lead: 'Vorschau', rest: 'für die Zeilen mit ÖVP, noch nicht veröffentlicht.' })
+    expect(previewKlubNoteDe('ÖVP', '2027-01-20', null).rest).toBe('für die Zeilen mit ÖVP, noch nicht veröffentlicht.')
+    expect(previewKlubNoteDe('ÖVP', '2027-01-20', '2027-01-18')).toEqual({
+      lead: 'Vorschau',
+      rest: 'für die Zeilen mit ÖVP, noch nicht veröffentlicht. Ab 20.01.2027 stehen hier alle Klubs, nach dem Namen geordnet. Fehler bitte bis 18.01.2027 melden.',
+    })
+  })
+
+  it('shows a Klub, in its preview, the groups it is in and the rows that name no Klub', () => {
+    expect(moverRows(r, 'FPÖ').map((x) => x.key)).toEqual(['FPÖ, GRÜNE, NEOS, ÖVP, SPÖ', 'FPÖ, NEOS, ÖVP, SPÖ', 'ausschussantrag'])
+    expect(moverRows(r).map((x) => x.key)).toHaveLength(r.movers.groups.length + 1)
+  })
+})
+
+describe('the sentences of the laws one by one', () => {
+  const clone = (): typeof r => JSON.parse(JSON.stringify(r)) as typeof r
+
+  it('quotes GRECO\'s recommendation with its lead, from one place', () => {
+    expect(grecoLeadDe()).toBe('GRECO, die Staatengruppe des Europarats gegen Korruption, hat Österreich 2016 empfohlen,')
+    expect(GRECO_YARDSTICK).toEqual({
+      text: BEDINGUNGEN_MASSSTAB.greco.text,
+      source: 'GRECO, Vierte Evaluierungsrunde, Empfehlung i',
+      href: BEDINGUNGEN_MASSSTAB.greco.href,
+      lead: grecoLeadDe(),
+    })
+    expect(GRECO_YARDSTICK.text).toMatch(/^durch angemessene, vorhersehbare und zuverlässige Vorschriften sicherzustellen, dass sowohl Regierungsvorlagen als auch Gesetzesentwürfe von Abgeordneten /)
+  })
+
+  it('names the time figure\'s whole and draws it as week columns, one per week and none open', () => {
+    expect(PARLIAMENT_TIME_DE.heading).toBe('Wie viel Zeit blieb im Parlament?')
+    expect(parliamentTimeWholeDe()).toBe('62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode')
+    const c = parliamentTimeChart()
+    expect(c.columns.map((x) => [x.label, x.count])).toEqual([
+      ['unter 1 Woche', '4'],
+      ['1 bis unter 2 Wochen', '7'],
+      ['2 bis unter 3 Wochen', '4'],
+      ['3 bis unter 4 Wochen', '30'],
+      ['4 bis unter 5 Wochen', '3'],
+      ['5 bis unter 6 Wochen', '1'],
+      ['6 bis unter 7 Wochen', '3'],
+      ['7 bis unter 8 Wochen', '0'],
+      ['8 bis unter 9 Wochen', '2'],
+      ['9 bis unter 10 Wochen', '1'],
+      ['10 bis unter 11 Wochen', '3'],
+      ['11 bis unter 12 Wochen', '1'],
+      ['12 bis unter 13 Wochen', '0'],
+      ['13 bis unter 14 Wochen', '2'],
+      ['14 bis unter 15 Wochen', '0'],
+      ['15 bis unter 16 Wochen', '0'],
+      ['16 bis unter 17 Wochen', '0'],
+      ['17 bis unter 18 Wochen', '0'],
+      ['18 bis unter 19 Wochen', '1'],
+    ])
+    expect(c.columns.map((x) => x.figure)).toContain('48\u00a0%')
+    expect(c.edges).toEqual(Array.from({ length: 20 }, (_, i) => String(i)))
+    expect(c.median.text).toBe('Median 3,3 Wochen (23 Tage)')
+    expect(c.median.at).toBeCloseTo((100 * 23) / (7 * 19))
+    expect([c.shortest, c.longest]).toEqual(['kürzeste Zeit 2 Tage', 'längste 127 Tage'])
+    expect(parliamentTimeRowViews()[0]).toEqual({ nummer: 'BGBl. I Nr. 150/2024', title: 'Änderung des Bilanzbuchhaltungsgesetzes 2014, des Wirtschaftstreuhandberufsgesetzes 2017 sowie der Gewerbeordnung 1994', citation: '3/A', path: '/entwuerfe/XXVIII/antrag/3', arrived: '24.10.2024', decided: '20.11.2024', days: '27 Tage' })
+    expect(parliamentDecisionComparedDe()).toBe('Beide nennen ihn bei 203 der 205 Bundesgesetze der Periode, bei allen denselben Tag.')
+    expect(lawsInDetailDe(62)).toBe('Die 62 Gesetze im Einzelnen')
+    expect(lawsInDetailDe(1)).toBe('Das Gesetz im Einzelnen')
+  })
+
+  it('says a law without a length as a gap, never as a zero', () => {
+    expect(parliamentTimeGapsDe()).toEqual([])
+    const x = clone()
+    const [a, b] = x.parliamentTime.rows
+    x.parliamentTime.rows = x.parliamentTime.rows.slice(2)
+    x.parliamentTime.unread = [
+      { ...a!, reason: 'dates-differ', arrivedOn: a!.arrivedOn, ris: '2024-11-20', parlament: '2024-11-21' },
+      { ...b!, reason: 'no-arrival', arrivedOn: null, ris: b!.decidedOn, parlament: null },
+    ]
+    expect(parliamentTimeGapsDe(x)).toEqual([
+      'Nicht lesbar: Für 1 der 62 Gesetze nennen RIS und Parlament verschiedene Tage für den Beschluss im Nationalrat; es ist nicht gezählt.',
+      'Nicht veröffentlicht: Für 1 der 62 Gesetze nennt das Parlament keinen Tag, an dem der Gegenstand eingelangt ist; es ist nicht gezählt.',
+    ])
+  })
+
+  it('names a group by its Klubs and shows its share „mit Begutachtung oder Ausschussbegutachtung" with the rest by class', () => {
+    expect([klubsDe(['GRÜNE']), klubsDe(['GRÜNE', 'ÖVP']), klubsDe(['NEOS', 'ÖVP', 'SPÖ'])]).toEqual(['GRÜNE', 'GRÜNE und ÖVP', 'NEOS, ÖVP und SPÖ'])
+    expect(MOVERS_DE.heading).toBe('Anträge im Nationalrat, nach Klubs')
+    // Not „mit Begutachtung": section 1 names a draft's Begutachtung alone so.
+    expect(MOVERS_DE.share).toBe('mit Begutachtung oder Ausschussbegutachtung')
+    expect(MOVERS_DE.share).not.toBe(LAW_ROUTE_DE.consulted)
+    expect(moversWholeDe()).toBe('82 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 67 von Abgeordneten, 15 eines Ausschusses')
+    const rows = moverRows()
+    const big = rows.find((x) => x.key === 'NEOS, ÖVP, SPÖ')!
+    expect({ name: big.name, laws: big.laws, share: big.share, within: big.within, rest: big.rest }).toEqual({
+      name: 'NEOS, ÖVP und SPÖ',
+      laws: '51 Gesetze',
+      share: { count: '9 von 51', percent: '18\u00a0%', part: 9, whole: 51 },
+      within: '6 mit Begutachtung, 3 Ausschussbegutachtung',
+      rest: '31 ohne Begutachtung, 11 nicht feststellbar',
+    })
+    // The bar's five parts make the row's whole.
+    for (const row of rows) expect(row.consulted + row.committee + row.exempt + row.none + row.unknown).toBe(row.items.length)
+    const committee = rows.at(-1)!
+    expect([committee.key, committee.name, committee.reason, committee.klubs, committee.laws, committee.rest]).toEqual([
+      'ausschussantrag',
+      'Antrag eines Ausschusses',
+      'Ein Ausschuss stellt den Antrag als Ganzes; das Parlament verzeichnet dafür keine Klubs.',
+      [],
+      '15 Gesetze',
+      '3 ohne Begutachtung, 12 nicht feststellbar',
+    ])
+    expect(big.items[0]).toEqual({ nummer: 'BGBl. I Nr. 6/2025', title: expect.any(String), citation: '72/A', path: '/entwuerfe/XXVIII/antrag/72', classLabel: 'mit Begutachtung' })
+    expect(committee.items[0]!.path).toBe('/entwuerfe/XXVIII/ausschussantrag/14')
+  })
+
+  it('says the Antrag laws whose Klubs could not be named, and nothing where all were', () => {
+    expect(moversUnnamedGapDe()).toBeNull()
+    const x = clone()
+    const law = x.movers.groups[0]!.laws.pop()!
+    x.movers.unnamed = [law]
+    expect(moversUnnamedGapDe(x)).toBe('Nicht lesbar: Bei 1 der 67 Gesetze aus einem Antrag ließen sich die Klubs der Antragsteller nicht feststellen; es steht in keiner Zeile.')
   })
 })

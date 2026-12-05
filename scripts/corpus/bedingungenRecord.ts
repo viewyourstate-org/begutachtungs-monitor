@@ -7,9 +7,9 @@
  *
  *     pnpm corpus:bedingungen -- --gp XXVIII              # drafts.json, vorlagen.json, meta.json
  *     pnpm corpus:bedingungen-statements -- --gp XXVIII   # statements.json, read on that day or later
- *     pnpm corpus:ohne-begutachtung -- XXVIII > /dev/null # <GP>-totals.json
+ *     pnpm corpus:ohne-begutachtung -- XXVIII > /dev/null # <GP>-totals.json, <GP>-laws.json
  *     # the classes read by hand: data/bedingungen-gp28-klassen.json
- *     pnpm corpus:bedingungen-record -- --gp XXVIII --since 2025-03-03 [--cache <dir>] [--laws <totals.json>]
+ *     pnpm corpus:bedingungen-record -- --gp XXVIII --since 2025-03-03 [--cache <dir>] [--laws <totals.json>] [--laws-detail <laws.json>]
  *
  * WHY A RECORD AND NOT THE ROWS. The ministries are sent their figures
  * before a page shows them, so the page must show the figures they were
@@ -34,6 +34,13 @@
  * listed under `shared`, one left out under `leftOut` with its reason:
  * nothing drops silently.
  *
+ * THE LAWS ONE BY ONE (05.12.2026): the time in Parliament of the laws
+ * „ohne Begutachtung" and the Antrag laws by their movers' Klubs, both from
+ * the per-law file the classification script wrote, by the definitions of
+ * `scripts/lib/lawFigures.ts` (which that script prints row by row). The
+ * file has to be the same count as the totals: the same read days, the
+ * same number of laws and of each class.
+ *
  * It stops, naming the Vorlage, when a Vorlage with a linked draft has no
  * class or one outside 1–5, and when any input is missing.
  */
@@ -51,8 +58,9 @@ import type {
   BedingungenSharedVorlage,
 } from '../../shared/utils/bedingungen'
 import { argPair } from '../lib/args'
+import { moversOf, parliamentTimeOf, type LawsFile } from '../lib/lawFigures'
 
-const USAGE = 'Usage: pnpm corpus:bedingungen-record -- --gp <GP> --since <YYYY-MM-DD> [--cache <dir>] [--laws <totals.json>]'
+const USAGE = 'Usage: pnpm corpus:bedingungen-record -- --gp <GP> --since <YYYY-MM-DD> [--cache <dir>] [--laws <totals.json>] [--laws-detail <laws.json>]'
 const gp = argPair('gp')
 const since = argPair('since')
 const gpNumber = gp && /^[IVXLC]+$/.test(gp) ? romanToInt(gp) : null
@@ -62,6 +70,7 @@ if (!gp || gpNumber === null || !since || !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
 }
 const dir = join(argPair('cache') ?? join('.cache', 'bedingungen'), gp)
 const lawsFile = argPair('laws') ?? join('.cache', 'ohne-begutachtung', `${gp}-totals.json`)
+const lawsDetailFile = argPair('laws-detail') ?? join('.cache', 'ohne-begutachtung', `${gp}-laws.json`)
 const classesFile = join('data', `bedingungen-gp${gpNumber}-klassen.json`)
 const OUT = join('shared', 'data', 'bedingungen.json')
 
@@ -153,6 +162,15 @@ if (laws.gp !== gp) fail(`${lawsFile} gilt für GP ${laws.gp}, nicht ${gp}`)
 /* The record carries one day for the laws. Two days would be two counts
  * mixed: the lists and RIS are re-read together or not at all. */
 if (laws.listsReadOn !== laws.bgblReadOn) fail(`${lawsFile}: Parlamentslisten ${laws.listsReadOn}, RIS ${laws.bgblReadOn} – beide neu lesen`)
+/* The laws one by one: the same count as the totals, or neither is used. */
+const lawsDetail = await readJson<LawsFile>(lawsDetailFile)
+if (lawsDetail.gp !== gp) fail(`${lawsDetailFile} gilt für GP ${lawsDetail.gp}, nicht ${gp}`)
+if (lawsDetail.listsReadOn !== laws.listsReadOn || lawsDetail.bgblReadOn !== laws.bgblReadOn) fail(`${lawsDetailFile} ist vom ${lawsDetail.listsReadOn}/${lawsDetail.bgblReadOn}, ${lawsFile} vom ${laws.listsReadOn}/${laws.bgblReadOn} – beide aus einem Lauf`)
+if (lawsDetail.laws.length !== laws.total) fail(`${lawsDetailFile}: ${lawsDetail.laws.length} Gesetze, ${lawsFile}: ${laws.total}`)
+for (const kind of ['consulted', 'none', 'committee', 'exempt', 'unknown'] as const) {
+  const n = lawsDetail.laws.filter((l) => l.class.kind === kind).length
+  if (n !== laws[kind]) fail(`${lawsDetailFile}: ${n} Gesetze „${kind}", ${lawsFile}: ${laws[kind]} – beide aus einem Lauf`)
+}
 
 const split = (s: string) => s.split(' | ').filter((x) => x !== '')
 /* „135 d.B. XXVIII" → „135 d.B.": the record is of one period. */
@@ -363,6 +381,15 @@ shared.sort((a, b) => a.inr - b.inr)
 /* Ordered by name, never by a result. */
 const ministryRows = [...rowsByName.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'))
 
+// --- the laws one by one --------------------------------------------------------
+
+/* `parliamentTimeOf` and `moversOf` assert their own sums; the two below
+ * hold them to the totals the page's section 1 shows. */
+const parliamentTime = parliamentTimeOf(lawsDetail.laws)
+if (parliamentTime.rows.length + parliamentTime.unread.length !== laws.none) fail(`Zeit im Parlament: ${parliamentTime.rows.length} + ${parliamentTime.unread.length} ≠ ${laws.none} ohne Begutachtung`)
+const movers = moversOf(lawsDetail.laws)
+if (movers.groups.reduce((n, g) => n + g.laws.length, 0) + movers.unnamed.length !== movers.antragLaws) fail(`Anträge nach Klubs: die Gruppen ergeben nicht die ${movers.antragLaws} Gesetze`)
+
 // --- the record -----------------------------------------------------------------
 
 const record: BedingungenRecord = {
@@ -411,6 +438,8 @@ const record: BedingungenRecord = {
     exempt: laws.exempt,
     unknown: laws.unknown,
   },
+  parliamentTime,
+  movers,
   sinceCut: {
     since,
     drafts: cut.length,

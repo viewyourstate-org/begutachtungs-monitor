@@ -30,6 +30,16 @@
  * in another. `bedingungenRecord.ts` reads it into `shared/data/bedingungen.json`,
  * so the page's figure is the one this script printed, not a copy by hand.
  *
+ * And `<cacheDir>/<GP>-laws.json` (05.12.2026): every classified law with
+ * its carrying item and route as the classification decides them, its
+ * class, the item's Einlangen, the Nationalrat's Beschluss from RIS and from
+ * Parliament's record of the item (`findHouseDecisionDate`), and for an
+ * Antrag the movers' Klubs (`moverClubsOf`). That reads the detail record
+ * of every carrying item, four at a time, cached like the others. The
+ * record reads it for the two figures `scripts/lib/lawFigures.ts` defines,
+ * and this script prints them row by row, with every day the two sources
+ * disagree on.
+ *
  * ONE DIFFERENCE FROM THE ENDPOINT, on purpose: the chain's Kundmachung of a
  * Vorlage (the `bgbl` signal) needs the Vorlage's own record and RIS, i.e.
  * the whole station map; the script reads the Vorlage links only and the
@@ -49,17 +59,20 @@ import type { CommitteeConsultation, DraftSummary } from '../../shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
 import { previousGp } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
-import { findRvLinks, mapDocuments, parseStages, readCommitteeConsultation, type RawDocumentGroup, type RawPhase, type RawStage } from '../../server/utils/parliament/detailJson'
+import { findHouseDecisionDate, findRvLinks, mapDocuments, parseStages, readCommitteeConsultation, type RawDocumentGroup, type RawPhase, type RawStage } from '../../server/utils/parliament/detailJson'
 import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
-import { DOKTYP_COLUMN, mapAntragRow, mapVorlageRow } from '../../server/utils/parliament/list101'
-import { parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
+import { DOKTYP_COLUMN, foreignDoktype, mapAntragRow, mapVorlageRow } from '../../server/utils/parliament/list101'
+import { moverClubsOf, parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
 import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
 import { PARLIAMENT, getJson, getParliamentHtml } from '../lib/http'
 import { cachedJson, cachedText } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
 import { pool } from '../lib/async'
 import type { SkippedRow } from '../lib/skippedReport'
+import { moversOf, parliamentTimeOf, type LawDetail, type LawsFile } from '../lib/lawFigures'
+import type { BgblRecord } from '../../server/utils/ris/bgblJoin'
+import type { LawItemRoute } from '../../shared/utils/bedingungen'
 
 const SCRIPT = 'corpus/ohneBegutachtung'
 const CONCURRENCY = 4
@@ -301,7 +314,135 @@ for (const { record, class: c } of buaLaws) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Against the memo's corpus
+// 3. Law by law: the route, the days and the movers (05.12.2026)
+// ---------------------------------------------------------------------------
+
+/* Every law's carrying item, decided as `classifyOne` decides it: the
+ * first of the record's Vorlagen, then Anträge; a d.B. number list 101
+ * holds as no Vorlage but as a motion of the Bundesrat is one; a record
+ * without either is carried by the committee's motion its Ausschussbericht
+ * names (`ausschussantragOf`), else by none. For a `none` or `committee`
+ * the classification names the item itself, and the two are held equal
+ * below. The Bundesrat's motions are read only where a number is no
+ * Vorlage: the classification above does not read them (the endpoint
+ * does), and a law keyed by such a number stays `unknown` there. */
+const vorlageByInr = new Map(vorlagen.map((v) => [v.inr, v]))
+const antragByInr = new Map(antraege.map((a) => [a.inr, a]))
+let gabrByInr: Map<number, ParliamentItem> | null = null
+async function bundesratsantraege(): Promise<Map<number, ParliamentItem>> {
+  if (gabrByInr) return gabrByInr
+  const rows = (await cachedJson(join(cacheDir, gp, 'list101-gabr.json'), () => filterList(101, { GP_CODE: [gp], ITYP: ['I'], DOKTYP: ['GABR', 'GABR13'] }))).rows ?? []
+  const foreign = foreignDoktype(rows, ['GABR', 'GABR13'])
+  if (foreign) throw new Error(`Liste 101: der DOKTYP-Filter hat nicht gegriffen (${foreign})`)
+  gabrByInr = new Map(rows.map(toItem(mapVorlageRow)).map((i) => [i.inr, i]))
+  return gabrByInr
+}
+
+type Carrying = Pick<LawDetail, 'route' | 'item' | 'arrivedOn'>
+const carrying = (route: LawItemRoute, ityp: 'I' | 'A', i: ParliamentItem): Carrying => ({
+  route,
+  item: { citation: i.citation, inr: i.inr, ityp, title: i.title },
+  arrivedOn: i.date || null,
+})
+async function carryingOf(r: BgblRecord): Promise<Carrying> {
+  const rv = r.regierungsvorlagen[0]
+  if (rv !== undefined) {
+    const v = vorlageByInr.get(rv)
+    if (v) return carrying('rv', 'I', v)
+    const m = (await bundesratsantraege()).get(rv)
+    if (m) return carrying('bundesratsantrag', 'I', m)
+    throw new Error(`${r.nummer}: ${rv} d.B. ist weder Regierungsvorlage noch Antrag des Bundesrates in Liste 101 – nachlesen`)
+  }
+  const a = r.initiativantraege[0]
+  if (a !== undefined) {
+    const own = antragByInr.get(a)
+    // An Antrag the list does not hold: the route is plain, its Einlangen is not.
+    return own ? carrying('antrag', 'A', own) : { route: 'antrag', item: { citation: `${a}/A`, inr: a, ityp: 'A', title: '' }, arrivedOn: null }
+  }
+  const bua = r.ausschussberichte.map((n) => buaByInr.get(n)).find(Boolean)
+  if (bua) return carrying('ausschussantrag', 'I', bua)
+  return { route: 'none-item', item: null, arrivedOn: null }
+}
+
+console.error(`Lade die Detaildatensätze der tragenden Gegenstände aller ${classified.length} Gesetze (Beschluss, Klubs) …`)
+type ItemDetail = { content?: VorlageContent }
+const lawDetails: LawDetail[] = await pool(classified, CONCURRENCY, async ({ record, class: c }) => {
+  const own = await carryingOf(record)
+  if ((c.kind === 'none' || c.kind === 'committee') && (c.item.kind !== own.route || c.item.inr !== own.item?.inr || c.item.citation !== own.item.citation)) {
+    throw new Error(`${record.nummer}: die Klassifikation nennt ${c.item.kind} ${c.item.citation}, der Weg hier ${own.route} ${own.item?.citation ?? '–'}`)
+  }
+  let detail: ItemDetail | null = null
+  if (own.item) {
+    const { ityp, inr } = own.item
+    detail = await cachedJson<ItemDetail>(join(cacheDir, gp, `${ityp}-${inr}.json`), () => getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${inr}?json=True`, http)).catch(() => null)
+  }
+  return {
+    key: bgblIKey(record.nummer)!,
+    nummer: record.nummer,
+    kurztitel: record.kurztitel,
+    titel: record.titel,
+    datum: record.datum,
+    ...own,
+    class: c.kind === 'consulted' ? { kind: c.kind, via: c.via } : c.kind === 'exempt' || c.kind === 'unknown' ? { kind: c.kind, reason: c.reason } : { kind: c.kind },
+    datumNationalrat: record.datumNationalrat,
+    parlamentBeschluss: detail ? findHouseDecisionDate(detail.content?.phase) : null,
+    detailRead: detail !== null,
+    ...(own.route === 'antrag' ? { moverClubs: detail ? moverClubsOf(detail.content?.names, detail.content?.vote) : null } : {}),
+  }
+})
+const lawsFile: LawsFile = { gp, listsReadOn, bgblReadOn, laws: lawDetails }
+await writeFile(join(cacheDir, `${gp}-laws.json`), `${JSON.stringify(lawsFile, null, 1)}\n`)
+
+const routeTotals = new Map<string, Map<string, number>>()
+for (const l of lawDetails) {
+  const byClass = routeTotals.get(l.route) ?? new Map<string, number>()
+  const k = l.class.kind === 'unknown' ? `unknown (${l.class.reason})` : l.class.kind
+  byClass.set(k, (byClass.get(k) ?? 0) + 1)
+  routeTotals.set(l.route, byClass)
+}
+say()
+say(`--- Gesetze nach Weg ins Parlament (${lawDetails.length}; ${join(cacheDir, `${gp}-laws.json`)}) ---`)
+for (const [route, byClass] of routeTotals) {
+  say(`  ${route.padEnd(18)} ${String([...byClass.values()].reduce((a, b) => a + b, 0)).padStart(4)}   ${[...byClass].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ')}`)
+}
+const unreadDetails = lawDetails.filter((l) => l.item && !l.detailRead)
+if (unreadDetails.length) say(`  Datensatz des Gegenstands nicht lesbar: ${unreadDetails.map((l) => `${l.nummer} (${l.item!.citation})`).join(', ')}`)
+
+// The Beschluss in both sources, for every law: each disagreement by hand.
+const bothDays = lawDetails.filter((l) => l.datumNationalrat && l.parlamentBeschluss)
+const differ = bothDays.filter((l) => l.datumNationalrat !== l.parlamentBeschluss)
+say()
+say(`--- Beschluss im Nationalrat: RIS gegen Parlament (beide ${bothDays.length}, nur RIS ${lawDetails.filter((l) => l.datumNationalrat && !l.parlamentBeschluss).length}, nur Parlament ${lawDetails.filter((l) => !l.datumNationalrat && l.parlamentBeschluss).length}, keiner ${lawDetails.filter((l) => !l.datumNationalrat && !l.parlamentBeschluss).length}; verschieden ${differ.length}) ---`)
+for (const l of differ) say(`  ${l.nummer.padEnd(20)} ${(l.item?.citation ?? '—').padEnd(10)} RIS ${l.datumNationalrat}  Parlament ${l.parlamentBeschluss}  ${l.class.kind}`)
+for (const l of lawDetails.filter((x) => x.item && !x.datumNationalrat && !x.parlamentBeschluss)) say(`  ${l.nummer.padEnd(20)} ${l.item!.citation.padEnd(10)} kein Beschlussdatum  ${l.class.kind}`)
+
+// Figure 1: the time in Parliament of the laws „ohne Begutachtung".
+const time = parliamentTimeOf(lawDetails)
+say()
+say(`--- Zeit im Parlament, Gesetze ohne Begutachtung (${time.laws}: ${time.rows.length} mit beiden Tagen, ${time.unread.length} ohne) — Einlangen → Beschluss NR ---`)
+for (const t of time.rows) say(`  ${t.nummer.padEnd(20)} ${t.citation.padEnd(10)} ${t.arrivedOn} → ${t.decidedOn} ${t.decidedFrom === 'ris' ? '(RIS)' : '(Parl)'} ${String(t.days).padStart(4)} Tage  ${t.title}`)
+for (const u of time.unread) say(`  ${u.nummer.padEnd(20)} ${u.citation.padEnd(10)} NICHT GEZÄHLT: ${u.reason} (Einlangen ${u.arrivedOn ?? '–'}, RIS ${u.ris ?? '–'}, Parlament ${u.parlament ?? '–'})  ${u.title}`)
+say(`  Spalten, ganze Wochen: ${time.weeks.map((n, w) => `${w}:${n}`).join(' ')}`)
+say(`  Median ${time.medianDays} Tage, kürzeste ${time.minDays}, längste ${time.maxDays}; 0 Tage: ${time.byDay[0] ?? 0}`)
+
+// Figure 2: the Antrag laws by the Klubs that moved them.
+const movers = moversOf(lawDetails)
+const classLine = (laws: readonly { kind: string; reason?: string }[]) => {
+  const n = new Map<string, number>()
+  for (const l of laws) n.set(l.kind, (n.get(l.kind) ?? 0) + 1)
+  return [...n].map(([k, v]) => `${k} ${v}`).join(' · ')
+}
+say()
+say(`--- Gesetze aus Anträgen nach Klubs der Antragsteller (${movers.antragLaws}; ${movers.groups.length} Gruppen, ${movers.unnamed.length} ohne nennbare Klubs) ---`)
+for (const g of [...movers.groups, { klubs: ['(nicht nennbar)'], laws: movers.unnamed }, { klubs: ['(Ausschuss)'], laws: movers.ausschussantrag }, { klubs: ['(Bundesrat)'], laws: movers.bundesratsantrag }]) {
+  say(`  ${g.klubs.join(', ')} — ${g.laws.length}${g.laws.length ? `: ${classLine(g.laws)}` : ''}`)
+  for (const l of g.laws) say(`      ${l.nummer.padEnd(20)} ${l.citation.padEnd(10)} ${(l.kind + (l.reason ? ` (${l.reason})` : '')).padEnd(28)} ${l.title}`)
+}
+const order = lawDetails.filter((l) => l.route === 'antrag' && l.moverClubs && l.moverClubs.join(', ') !== [...l.moverClubs].sort((a, b) => a.localeCompare(b, 'de')).join(', '))
+say(`  In anderer Reihenfolge verzeichnet als sortiert: ${order.length}`)
+
+// ---------------------------------------------------------------------------
+// 4. Against the memo's corpus
 // ---------------------------------------------------------------------------
 
 let memo: { rows: SkippedRow[] } | null = null

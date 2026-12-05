@@ -2,9 +2,11 @@
 /**
  * Begutachtung in Zahlen (28.11.2026): the page that lays out the count of
  * the conditions for taking part — whether there was a Begutachtung, how
- * long the Frist was, whether the Regierungsvorlage came before it ended,
- * and whether it says what it took up — counted once for the period,
- * against the yardsticks official bodies set, and by ministry. The page is
+ * much time a law without one had in Parliament (06.12.2026), how long the
+ * Frist was, whether the Regierungsvorlage came before it ended, and
+ * whether it says what it took up — counted once for the period, against
+ * the yardsticks official bodies set, by ministry, and the Anträge by the
+ * Klubs that moved them (06.12.2026). The page is
  * named for the reader („Bedingungen" read as terms and conditions); the
  * count's module, record and tests keep the name of what they count, the
  * „Bedingungen" of `docs/decisions/framing.md`.
@@ -57,11 +59,18 @@
  * is. The address stands in the mail to the ministry and is linked nowhere.
  * Read from the route, so the server renders it and a change of the query
  * alone (the page stays mounted) is followed.
+ *
+ * THE KLUBS' SECTION THE SAME WAY (06.12.2026): „Anträge im Nationalrat,
+ * nach Klubs" is the one part of the page that names Klubs, held back by
+ * `KLUBS_SECTION_LIVE` and previewed by a Klub's own key on the same
+ * parameter. A key is a ministry's or a Klub's, never both, so one key
+ * never reveals the other section. Its rows are no links: there is no
+ * list filtered by Klub (`docs/decisions/parliament.md`).
  */
-import { MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewMinistryOf, previewNoteDe } from '#shared/utils/bedingungenSections'
+import { KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewKlubNoteDe, previewKlubOf, previewMinistryOf, previewNoteDe } from '#shared/utils/bedingungenSections'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
-import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
+import { columnsStyle, regelfallTone, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
 import { viewOfAccountExample } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { FRIST_CHECK_DE } from '~/utils/deadlines'
@@ -102,7 +111,20 @@ import {
   fristExactDe,
   fristStartDe,
   fristWholeDe,
+  GRECO_YARDSTICK,
+  LAW_ROUTE_DE,
   lawRouteMeters,
+  lawsInDetailDe,
+  MOVERS_DE,
+  moverRows,
+  moversUnnamedGapDe,
+  moversWholeDe,
+  PARLIAMENT_TIME_DE,
+  parliamentDecisionComparedDe,
+  parliamentTimeChart,
+  parliamentTimeGapsDe,
+  parliamentTimeRowViews,
+  parliamentTimeWholeDe,
   type LawRoute,
   lawsWholeDe,
   leftOutHeadDe,
@@ -190,6 +212,17 @@ const fristSides: StackRow[] = [
 ]
 const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[] =>
   weeks.map((w, week) => ({ ...w, tone: regelfallTone(week) }))
+/*
+ * THE TIME IN PARLIAMENT IN ONE TONE (06.12.2026). GRECO names no length,
+ * so no week is set apart: every column in the dark grey. Not ink and not
+ * the light grey: in the Frist's chart below they are the two sides of the
+ * Regelfall, and either would borrow that meaning. One column per week, from
+ * 0 to the longest, none open (`parliamentTimeChart`).
+ */
+const time = parliamentTimeChart()
+const timeColumns: ChartColumn[] = time.columns.map((c) => ({ ...c, tone: 'dark' }))
+const timeGaps = parliamentTimeGapsDe()
+const timeRows = parliamentTimeRowViews()
 const earlyWhole = earlyWholeDe()
 const split = earlySplit()
 /*
@@ -220,13 +253,36 @@ const previewRow = computed(() => {
 })
 const previewNote = computed(() => (previewRow.value ? previewNoteDe(previewRow.value.name) : null))
 const showMinistries = computed(() => MINISTRIES_SECTION_LIVE || previewRow.value !== null)
-/* Not for a search engine: one ministry's row is not the page (`suche.vue` does the same for a query). */
-useSeoMeta({ robots: () => (previewRow.value ? 'noindex' : undefined) })
+/* A Klub's preview of its rows (header): the Klub behind the key, while the section is held back. */
+const previewKlub = computed(() => previewKlubOf(route.query[MINISTRY_PREVIEW_PARAM]))
+const previewKlubNote = computed(() => (previewKlub.value ? previewKlubNoteDe(previewKlub.value) : null))
+const showKlubs = computed(() => KLUBS_SECTION_LIVE || previewKlub.value !== null)
+/* Not for a search engine: one ministry's row or one Klub's rows are not the page (`suche.vue` does the same for a query). */
+useSeoMeta({ robots: () => (previewRow.value || previewKlub.value ? 'noindex' : undefined) })
 
 const allMinistries = ministryRowsByShortName()
 const ministries = computed(() => (previewRow.value ? allMinistries.filter((m) => m.code === previewRow.value?.code) : allMinistries))
 const shared = computed(() => sharedViews(r, previewRow.value?.name))
 const leftOut = leftOutViews()
+
+/*
+ * The Klubs' table (06.12.2026), in the grammar of the Vorlage table: one
+ * share per row, „mit Begutachtung oder Ausschussbegutachtung", its count at
+ * the left, its percentage at the right, and a bar in section 1's tones
+ * (`LAW_STACK`), so a class reads the same here as in the whole above. The
+ * head's legend names only the classes some row has. The rows without Klubs
+ * (a committee's motion, the Bundesrat's) stand last, set apart as the gap
+ * of the sources is in a legend: space and a hairline.
+ */
+const KLUB_ROUTES: readonly LawRoute[] = ['consulted', 'committee', 'exempt', 'none', 'unknown']
+const allMovers = moverRows()
+const movers = computed(() => (previewKlub.value ? moverRows(r, previewKlub.value) : allMovers))
+const klubRows = computed(() => movers.value.filter((m) => m.klubs.length))
+const otherRows = computed(() => movers.value.filter((m) => !m.klubs.length))
+const klubLegend = KLUB_ROUTES.filter((k) => allMovers.some((m) => m[k] > 0)).map((k) => ({ key: k, label: LAW_ROUTE_DE[k], tone: LAW_STACK[k].tone as StackTone }))
+const moverSegments = (m: (typeof allMovers)[number]) => KLUB_ROUTES.map((k) => ({ key: k, part: m[k], tone: LAW_STACK[k].tone as StackTone }))
+const moversUnnamed = moversUnnamedGapDe()
+const moverLawCount = computed(() => movers.value.reduce((n, m) => n + m.items.length, 0))
 
 /* Each section names who published what it counts; the licence follows
  * from publisher and kind (`shared/utils/provenance.ts`) and stands on
@@ -256,6 +312,8 @@ const SOURCES_FRIST: SourceEntry[] = [MINISTERIALENTWUERFE, BEGUTACHTUNGEN]
 const SOURCES_VORLAGE: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, STELLUNGNAHMEN]
 const SOURCES_ACCOUNTS: SourceEntry[] = [at(parliamentDocumentSource('Erläuterungen der Regierungsvorlagen', 'rv'), PARLIAMENT_RV_LIST), STELLUNGNAHMEN]
 const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLAGEN, BEGUTACHTUNGEN]
+/* The two figures of the laws one by one: Parliament's Gesetzesvorschläge (CC BY) give the Einlangen and name the movers, RIS's Bundesgesetzblatt the law and its Beschluss. */
+const SOURCES_ONE_BY_ONE: SourceEntry[] = [at(parliamentProcedureSource('Gesetzesvorschläge'), PARLIAMENT_RV_LIST), at(risSource('Bundesgesetzblatt'), RIS_BGBL)]
 
 /*
  * The two ministries' tables, one grid each for head and rows. On the phone
@@ -273,6 +331,9 @@ const SOURCES_MINISTRIES: SourceEntry[] = [MINISTERIALENTWUERFE, REGIERUNGSVORLA
 const MINISTRY_COLUMNS_LG = 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]'
 const FRIST_GRID = `grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-x-6 ${MINISTRY_COLUMNS_LG}`
 const VORLAGE_GRID = `grid grid-cols-2 gap-x-6 ${MINISTRY_COLUMNS_LG}`
+/* The Klubs' table: the ministries' columns from lg, so the names line up with theirs, its one share across the two figure columns; below lg the name across the row and the share under it. */
+const KLUB_GRID = `grid grid-cols-1 gap-x-6 ${MINISTRY_COLUMNS_LG}`
+const KLUB_SHARE = 'lg:col-span-2'
 /* The head: sticks to the window, for the eye only (each figure names itself to a screen reader); its name cell only where the name has a column. */
 /* The head's cells stretch: each name starts at the top, its info (the week ticks, a bar's legend) stands at the bottom, so names and infos each line up across the table (maintainer, 29.11.2026; bottom-aligned until then, which set wrapping names at different heights). */
 const MINISTRY_HEAD = 'sticky top-0 z-10 items-stretch border-b border-hairline bg-surface px-3 pt-3 pb-2 font-medium text-ink'
@@ -368,6 +429,50 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       <template #credits>
         <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_LAWS" :marked="false" own="Zuordnung">
           <SourceItems :sources="SOURCES_LAWS" />
+        </SectionCredits>
+      </template>
+    </DataSection>
+
+    <!-- 1a. The laws without a Begutachtung: their time in Parliament, the
+         one place left to send a Stellungnahme. Against GRECO's
+         recommendation, which names no length: one tone, no week marked. -->
+    <DataSection id="parlament" :heading="PARLIAMENT_TIME_DE.heading" :yardstick="GRECO_YARDSTICK">
+      <template #reading>
+        <p>{{ PARLIAMENT_TIME_DE.reading }}</p>
+      </template>
+      <ChartFigure :caption="parliamentTimeWholeDe()">
+        <HistogramChart
+          :columns="timeColumns"
+          :edges="time.edges"
+          unit="Wochen"
+          :marker="{ at: time.median.at, text: time.median.text }"
+          :range="{ start: time.shortest, end: time.longest }"
+        />
+      </ChartFigure>
+      <GapNote v-for="g in timeGaps" :key="g" class="mt-4 text-sm" :text="g" />
+      <!-- Every law of the chart, in the record's order (by its Kundmachung),
+           in the rows of the Vorlagen of several ministries: the law, then
+           the item that carried it, linked, and its two days. -->
+      <template #evidence>
+        <Disclosure size="sm" tone="secondary" class="mt-4">
+          <template #summary>{{ lawsInDetailDe(timeRows.length) }}</template>
+          <dl class="mt-2 divide-y divide-hairline border-y border-hairline text-sm">
+            <div v-for="t in timeRows" :key="t.nummer" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+              <dt class="text-ink">{{ t.nummer }}</dt>
+              <dd class="mt-0.5 sm:mt-0">
+                <span class="block text-ink">{{ t.title }}</span>
+                <span class="block text-ink-secondary"><NuxtLink :to="t.path" class="link-inline">{{ t.citation }}</NuxtLink> ·&nbsp;{{ PARLIAMENT_TIME_DE.arrived }} {{ t.arrived }} ·&nbsp;{{ PARLIAMENT_TIME_DE.decided }} {{ t.decided }} ·&nbsp;<span class="text-ink">{{ t.days }}</span></span>
+              </dd>
+            </div>
+          </dl>
+        </Disclosure>
+      </template>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_ONE_BY_ONE" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_ONE_BY_ONE" />
+          <template #method>
+            <MethodZahlenZeit :decision="parliamentDecisionComparedDe()" />
+          </template>
         </SectionCredits>
       </template>
     </DataSection>
@@ -618,6 +723,87 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <SourceItems :sources="SOURCES_MINISTRIES" />
           <template #method>
             <MethodZahlenMinisterien />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
+
+    <!-- 6. The Anträge by the Klubs whose members moved them: one row per
+         group, by name, never a ranking. Not rendered until the switch is
+         set (`KLUBS_SECTION_LIVE`), except as a Klub's preview of its rows
+         (`previewKlub`). The structure of the ministries' section. -->
+    <DataSection v-if="showKlubs" id="klubs" :heading="MOVERS_DE.heading" :yardstick="GRECO_YARDSTICK">
+      <template v-if="previewKlubNote" #lead>
+        <p class="mt-4"><span class="font-semibold">{{ previewKlubNote.lead }}</span> {{ previewKlubNote.rest }}</p>
+      </template>
+      <template #reading>
+        <p>{{ MOVERS_DE.intro }}</p>
+      </template>
+
+      <!-- One table in the white box. The rows hold figures and lead nowhere
+           (no list is filtered by Klub): no hover ground, no underline. The
+           head is one tier, for the eye only, and sticks to the window; each
+           share names itself to a screen reader, with its parts in words. -->
+      <ChartFigure :caption="moversWholeDe()">
+        <TableFrame class="text-sm">
+          <div :class="[KLUB_GRID, MINISTRY_HEAD]" aria-hidden="true">
+            <span class="hidden lg:block">{{ MOVERS_DE.name }}</span>
+            <span class="flex flex-col" :class="KLUB_SHARE">
+              {{ MOVERS_DE.share }}
+              <span class="mt-auto flex flex-wrap gap-x-3 gap-y-0.5 pt-1 text-xs font-normal text-ink-muted">
+                <span v-for="p in klubLegend" :key="p.key" class="inline-flex items-start gap-1.5"><StackSwatch :tone="p.tone" size="sm" />{{ p.label }}</span>
+              </span>
+            </span>
+          </div>
+          <template v-for="(list, li) in [klubRows, otherRows]" :key="li">
+            <ul v-if="list.length" role="list" class="divide-y divide-hairline" :class="li ? 'mt-4 border-t border-hairline' : ''" :aria-label="li ? undefined : MOVERS_DE.listLabel">
+              <li v-for="m in list" :key="m.key" :class="[KLUB_GRID, 'gap-y-2 px-3 py-3']">
+                <span :class="MINISTRY_NAME">
+                  <span class="block text-base font-medium text-ink">{{ m.name }}</span>
+                  <span class="mt-0.5 block text-ink-muted">{{ m.laws }}</span>
+                  <span v-if="m.reason" class="mt-0.5 block text-ink-secondary">{{ m.reason }}</span>
+                </span>
+                <span class="block" :class="KLUB_SHARE">
+                  <span class="sr-only">{{ MOVERS_DE.share }} </span>
+                  <template v-if="m.share">
+                    <!-- On one line: Vue drops the space between two elements across a line break. -->
+                    <span :class="SHARE_LINE"><span class="text-ink-muted">{{ m.share.count }}</span> <span class="font-medium text-ink">{{ m.share.percent }}</span></span>
+                    <span v-if="m.within" class="sr-only">; {{ m.within }}</span>
+                    <span v-if="m.rest" class="sr-only">; {{ m.rest }}</span>
+                    <StackBar class="mt-1" :segments="moverSegments(m)" thin />
+                  </template>
+                </span>
+              </li>
+            </ul>
+          </template>
+        </TableFrame>
+      </ChartFigure>
+      <GapNote v-if="moversUnnamed" class="mt-4 text-sm" :text="moversUnnamed" />
+
+      <!-- Every law per row, one click down: the law, the item that carried
+           it, linked, and its class in section 1's words. -->
+      <template #evidence>
+        <Disclosure size="sm" tone="secondary" class="mt-4">
+          <template #summary>{{ lawsInDetailDe(moverLawCount) }}</template>
+          <template v-for="(m, i) in movers" :key="m.key">
+            <p class="text-sm font-medium text-ink" :class="i ? 'mt-4' : 'mt-2'">{{ m.name }}</p>
+            <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
+              <div v-for="l in m.items" :key="l.nummer" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
+                <dt class="text-ink">{{ l.nummer }}</dt>
+                <dd class="mt-0.5 sm:mt-0">
+                  <span class="block text-ink">{{ l.title }}</span>
+                  <span class="block text-ink-secondary"><NuxtLink :to="l.path" class="link-inline">{{ l.citation }}</NuxtLink> ·&nbsp;{{ l.classLabel }}</span>
+                </dd>
+              </div>
+            </dl>
+          </template>
+        </Disclosure>
+      </template>
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_ONE_BY_ONE" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_ONE_BY_ONE" />
+          <template #method>
+            <MethodZahlenKlubs />
           </template>
         </SectionCredits>
       </template>
