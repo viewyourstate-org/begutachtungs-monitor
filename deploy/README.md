@@ -258,10 +258,12 @@ the two backups in `/root` for a week.
   sentence on `/datenschutz` is not true of the store. Only the first
   command asks the Länder anything: each host's `robots.txt`, once
   (`docs/decisions/foundations.md`, „The archive job obeys `robots.txt`").
-  Do not run the second command while the daily job is at work (it starts
-  between 05:40 and 05:50 UTC and usually takes minutes): the two share the
-  index without a lock. `systemctl is-active
-  begutachtungs-monitor-laender-archive.service` must say `inactive`.
+  The second command refuses while the daily job is at work (it starts
+  between 05:40 and 05:50 UTC and usually takes minutes), and stops if the
+  job starts in the middle: the two share the index, and the job leaves a
+  marker while it runs. Nothing is lost either way: apply the same id again
+  once `systemctl is-active begutachtungs-monitor-laender-archive.service`
+  says `inactive`.
 - **RIS prewarm:** the units in `deploy/systemd/` are installed into
   `/etc/systemd/system/` and enabled on every deploy. The timer curls
   `/api/ris-map/aktuell` nightly at 04:30, and `deploy.sh` **waits for** the

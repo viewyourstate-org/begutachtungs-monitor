@@ -130,7 +130,8 @@
 // (docs/decisions/foundations.md, „The archive job obeys `robots.txt`").
 // It refuses, and changes nothing, without an id, without a plan, for a plan
 // of another id, for one without an id or whose entries no longer give it
-// (edited or damaged), and for one older than `PLAN_MAX_AGE_HOURS`. It holds
+// (edited or damaged), for one older than `PLAN_MAX_AGE_HOURS`, and while
+// the daily run is at work (below). It holds
 // each entry against the index as it is then (the daily run may have
 // appended since): it skips, and names, a URL whose last line no longer
 // holds the planned content and one a title rule no longer withholds. Per
@@ -147,12 +148,23 @@
 // removed that the maintainer has not read in a dry run. Among the unnamed
 // files are drafts a Land has since taken offline, and a rule widened by
 // mistake would delete what cannot be fetched again. Run it again, by hand,
-// after a rule here is widened. Nor is the removal run while the daily run
-// is active: both read and append to the same index without a lock, and a
-// removal that started on an older reading could delete a file that a URL
-// the daily run has just stored, with the same content, still points to.
-// The daily run takes minutes; deploy/README.md says how to check that it is
-// not running.
+// after a rule here is widened. Nor does the removal run beside the daily
+// run (since 05.12.2026 the script holds to that itself): both read and
+// append to the same index without a lock, and a removal that started on an
+// older reading could delete a file that a URL the daily run has just
+// stored, with the same content, still points to — the index would call
+// that URL stored, and the daily run would never fetch it again. So the
+// daily run writes `daily-run.json` beside the plan before it does anything
+// else, its pid and start, and removes it however it ends, if it is still
+// its own; it never waits or refuses because of it, and a marker it cannot
+// write costs one log line, not the run. The removal refuses, changing
+// nothing, while that marker is live, and checks again before each entry:
+// a marker that appears stops it there, with the plan kept, so the same id
+// finishes the rest once the run is over. A marker is stale when its
+// process is gone or it is older than `RUN_MARKER_MAX_AGE_HOURS`, longer
+// than the unit lets a run live: a run killed before it could remove its
+// marker leaves one, which the removal names in its log and goes past, and
+// leaves where it is.
 //
 // IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
 // Länder's publications, kept as evidence; serving them again is a separate
@@ -649,6 +661,93 @@ const PLAN_FILE = 'prune-plan.json'
 // has looked at since, so it is read again by a new dry run, not applied.
 const PLAN_MAX_AGE_HOURS = 24
 const PLAN_MAX_AGE_MS = PLAN_MAX_AGE_HOURS * 60 * 60 * 1000
+/** The daily run's marker, beside the plan: its pid and start while it is at work. */
+const RUN_MARKER_FILE = 'daily-run.json'
+// The unit's TimeoutStartSec=3600 (deploy/systemd/begutachtungs-monitor-
+// laender-archive.service) ends a run after an hour, so a marker older than
+// two belongs to a run killed before it could remove it, whatever process
+// carries its pid now.
+const RUN_MARKER_MAX_AGE_HOURS = 2
+const RUN_MARKER_MAX_AGE_MS = RUN_MARKER_MAX_AGE_HOURS * 60 * 60 * 1000
+
+/**
+ * Whether a process of that pid exists: signal 0 tests without sending.
+ * ESRCH is none; EPERM is one, run by another user.
+ * @param {number} pid
+ */
+function processExists(pid) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (err) {
+    return err?.code === 'EPERM'
+  }
+}
+
+/**
+ * Writes the daily run's marker (see the head) and returns its release,
+ * which removes the marker only while it is still this run's: a second run
+ * started by hand meanwhile keeps its own. Neither step fails the run: an
+ * error is logged in one line, and a marker not written is not released.
+ * @param {string} dir the archive's directory
+ * @param {{ now: () => string, log: (line: string) => void }} options
+ * @returns {Promise<() => Promise<void>>}
+ */
+async function holdRunMarker(dir, { now, log }) {
+  const path = join(dir, RUN_MARKER_FILE)
+  const own = { pid: process.pid, startedAt: now() }
+  try {
+    await mkdir(dir, { recursive: true })
+    // Atomic: a removal must never read a half-written marker as a damaged one, which is no marker.
+    await writeAtomic(path, JSON.stringify(own) + '\n')
+  } catch (err) {
+    await rm(`${path}.tmp`, { force: true }).catch(() => {})
+    log(`daily run: marker ${path} not written (${err.message}); the run goes on, but a removal started meanwhile cannot see it`)
+    return async () => {}
+  }
+  return async () => {
+    try {
+      const marker = JSON.parse(await readFile(path, 'utf8'))
+      if (marker?.pid === own.pid && marker?.startedAt === own.startedAt) await rm(path, { force: true })
+    } catch (err) {
+      // Gone, or replaced by something that is not a marker: neither is this run's to remove.
+      if (!isMissing(err) && !(err instanceof SyntaxError)) log(`daily run: marker ${path} not removed (${err.message})`)
+    }
+  }
+}
+
+/**
+ * The daily run's marker as the removal reads it: none (no file), damaged
+ * (not a pid and a start), stale (its process gone, or older than
+ * `RUN_MARKER_MAX_AGE_HOURS`) or live. A file that is there and cannot be
+ * read is thrown, as for the index: read as none, it would let the removal
+ * run beside a daily run.
+ * @param {string} dir
+ * @param {{ now: () => string, processExists: (pid: number) => boolean }} options
+ * @returns {Promise<{ state: 'none' } | { state: 'damaged', path: string, text: string } | { state: 'stale' | 'live', path: string, text: string, pid: number, startedAt: string, why?: string }>}
+ */
+async function readRunMarker(dir, { now, processExists }) {
+  const path = join(dir, RUN_MARKER_FILE)
+  let text
+  try {
+    text = await readFile(path, 'utf8')
+  } catch (err) {
+    if (isMissing(err)) return { state: 'none' }
+    throw err
+  }
+  let marker = null
+  try {
+    marker = JSON.parse(text)
+  } catch {
+    // Damaged, below.
+  }
+  const { pid, startedAt } = marker ?? {}
+  if (!Number.isInteger(pid) || pid <= 0 || typeof startedAt !== 'string' || !Number.isFinite(Date.parse(startedAt))) return { state: 'damaged', path, text }
+  const found = { path, text, pid, startedAt }
+  if (Date.parse(now()) - Date.parse(startedAt) > RUN_MARKER_MAX_AGE_MS) return { ...found, state: 'stale', why: `older than ${RUN_MARKER_MAX_AGE_HOURS} hours` }
+  if (!processExists(pid)) return { ...found, state: 'stale', why: 'its process is gone' }
+  return { ...found, state: 'live' }
+}
 
 /**
  * @typedef {typeof PRUNE_REASONS[number]} PruneReason
@@ -703,6 +802,7 @@ const entryLine = (verb, { reason, land, draft, title, url }, what) => `${verb} 
 const fileNote = (names, shared) => shared ? 'file kept: another URL stores the same content' : names.length ? names.join(', ') : 'no file'
 
 const filesWord = (n) => `${n} ${n === 1 ? 'file' : 'files'}`
+const urlsWord = (n) => `${n} ${n === 1 ? 'URL' : 'URLs'}`
 
 /**
  * What removing `entries` does to the stored files: a content's files go
@@ -883,13 +983,35 @@ function skipReasonOf(entry, current) {
  * the URL's index line at the removal; the plan gives url, sha256 and
  * reason. Logs the line per entry, the skipped ones, the table by Land and
  * reason and the counts, and then removes the plan.
+ *
+ * It does not run beside the daily run (see the head): with the daily run's
+ * marker live it refuses before anything is changed, and if one appears it
+ * stops before the next entry, keeps the plan and throws. A stale or damaged
+ * marker is named once in the log and left where it is: it is the daily
+ * run's file. `processExists` is the process check, a test's stand-in there.
  * @param {string} dir the archive's directory, holding docs/ and the plan
  * @param {string | undefined} id the id the dry run's last line named
- * @param {{ log?: (line: string) => void, now?: () => string }} [options]
+ * @param {{ log?: (line: string) => void, now?: () => string, processExists?: (pid: number) => boolean }} [options]
  */
-export async function pruneApply(dir, id, { log = console.log, now = () => new Date().toISOString() } = {}) {
+export async function pruneApply(dir, id, { log = console.log, now = () => new Date().toISOString(), processExists: isAlive = processExists } = {}) {
   const planPath = join(dir, PLAN_FILE)
   const plan = await readPlan(planPath, id, now())
+  const noted = new Set()
+  /** The live marker of a daily run, or null; a stale or damaged one is named once per content. */
+  const liveRun = async () => {
+    const marker = await readRunMarker(dir, { now, processExists: isAlive })
+    if (marker.state === 'live') return marker
+    if (marker.state !== 'none' && !noted.has(marker.text)) {
+      noted.add(marker.text)
+      log(marker.state === 'damaged'
+        ? `prune: the marker ${marker.path} cannot be read as a daily run's (damaged); taken as no marker, the removal goes on`
+        : `prune: the marker ${marker.path} of a daily run (pid ${marker.pid}, started ${marker.startedAt}) is stale: ${marker.why}; the removal goes on`)
+    }
+    return null
+  }
+  const notByHand = (marker) => `Apply the same id ${plan.id} again when it has finished; if no such run exists, remove ${marker.path} by hand`
+  const atWork = await liveRun()
+  if (atWork) throw new Error(`prune --apply: the daily run is at work (pid ${atWork.pid}, started ${atWork.startedAt}); nothing was changed. ${notByHand(atWork)}`)
   const { docsDir, indexPath, known, files } = await readStore(dir)
   /** @type {PlanEntry[]} */
   const going = []
@@ -919,7 +1041,21 @@ export async function pruneApply(dir, id, { log = console.log, now = () => new D
     if (text && !text.endsWith('\n')) await appendFile(indexPath, '\n')
   }
   const deleted = new Set()
+  let done = 0
   for (const entry of going) {
+    // Before every entry, not only at the start: the daily run writes its
+    // marker before anything else, and its first document fetch comes at
+    // least one paced request later (the list, then a host's robots.txt, a
+    // second apart), so this sees the marker before that run can store a
+    // document whose content a planned entry shares. What is left stays in
+    // the plan; the same id later skips what is already removed.
+    const started = await liveRun()
+    if (started) {
+      const left = going.length - done
+      log(`prune: stopped, the daily run started meanwhile: ${urlsWord(done)} removed, ${left} left; plan ${plan.id} kept`)
+      throw new Error(`prune --apply: stopped, the daily run started meanwhile (pid ${started.pid}, started ${started.startedAt}); ${urlsWord(done)} removed, ${left} left. ${notByHand(started)}`)
+    }
+    done++
     const names = files.get(entry.sha256) ?? []
     const isShared = staying.has(entry.sha256)
     log(entryLine('removed', entry, fileNote(names, isShared)))
@@ -1029,11 +1165,31 @@ async function fetchDocument(url, docsDir, refusal, fetchImpl) {
 }
 
 /**
- * The daily run. The options are the network, the directory and the pause:
- * a test's stand-ins; on the server, the defaults.
- * @param {{ dir?: string, app?: string, fetchImpl?: typeof fetch, pauseMs?: number, log?: (line: string) => void }} [options]
+ * @typedef {{ dir?: string, app?: string, fetchImpl?: typeof fetch, pauseMs?: number, log?: (line: string) => void, now?: () => string }} DailyOptions
  */
-export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS, log = console.log } = {}) {
+
+/**
+ * The daily run. The options are the network, the directory, the pause and
+ * the clock: a test's stand-ins; on the server, the defaults. Before
+ * anything else it writes its marker, which keeps the removal from running
+ * beside it (see the head), and it removes the marker however it ends.
+ * @param {DailyOptions} [options]
+ */
+export async function main(options = {}) {
+  const { dir = DIR, log = console.log, now = () => new Date().toISOString() } = options
+  const release = await holdRunMarker(dir, { now, log })
+  try {
+    await dailyRun(options)
+  } finally {
+    await release()
+  }
+}
+
+/**
+ * The daily run's work, under the marker `main` holds.
+ * @param {DailyOptions} options
+ */
+async function dailyRun({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS, log = console.log }) {
   const day = new Date().toISOString().slice(0, 10)
   const listsDir = join(dir, 'lists')
   const docsDir = join(dir, 'docs')

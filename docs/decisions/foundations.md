@@ -203,8 +203,13 @@ holds, and the other areas: `docs/decisions.md`.
   differently the second time would have removed documents nobody had
   looked at (Salzburg's answered 503 in the dry run of 05.12.2026, which
   excludes nothing; a `Disallow` a minute later would have taken its 285).
-  The removal is not run while the daily run is active: the two share the
-  index without a lock.
+  The removal does not run beside the daily run: the two share the index,
+  and a removal working from an older reading could delete a file that a
+  document the run has just stored still needs. The run leaves a marker
+  while it is at work; the removal refuses while the marker is live and
+  stops if one appears, and its plan stays to be applied again. The daily
+  run itself never waits on anything: a day's copy is not put at risk for
+  a clean-up run by hand.
 
 ## Language models
 
