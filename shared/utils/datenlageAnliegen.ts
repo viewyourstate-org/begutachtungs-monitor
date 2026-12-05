@@ -56,7 +56,7 @@ import { EU_MEMBER_STATE_NAME_DE } from './eu'
 import { gapDe } from './gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
-import { EU_ADDRESSES, type SourceAddress } from './quellenAdressen'
+import { EP_PETITIONEN, EU_ADDRESSES, PARLAMENT_PETITIONEN, type SourceAddress } from './quellenAdressen'
 
 /** The section's anchor, heading, and the paragraph under its table. */
 export const DATENLAGE_ANLIEGEN_DE = {
@@ -543,12 +543,20 @@ export const DATENLAGE_ANLIEGEN_ROW_GAPS: Partial<Record<AnliegenRowKey, string>
 
 /**
  * A row's source pages (05.12.2026), where `quellenAdressen.ts` holds one
- * for exactly that source: the register of the European Citizens'
- * Initiative. The other rows' addresses stand in `app/utils/wege.ts`, which
- * `shared/` cannot import; until they move, those rows link none.
+ * for exactly that source, the same objects `/wege` links at its rows: the
+ * register of the European Citizens' Initiative, the European Parliament's
+ * petitions portal, and Parliament's page for Petitionen and
+ * Bürgerinitiativen, which covers both houses. None for the Volksbegehren:
+ * the code holds no page of Parliament's for them, and the ministry's page
+ * `/wege` links is about Volksabstimmung and Volksbefragung. None for the
+ * Länder: no Landtag's petition page is held.
  */
 const SOURCES: Partial<Record<AnliegenRowKey, readonly SourceAddress[]>> = {
   eci: [EU_ADDRESSES.eci],
+  'ep-petition': [EP_PETITIONEN],
+  petition: [PARLAMENT_PETITIONEN],
+  buergerinitiative: [PARLAMENT_PETITIONEN],
+  'petition-bundesrat': [PARLAMENT_PETITIONEN],
 }
 
 function row(key: AnliegenRowKey, name: string, slug: string, cells: Cells): DatenlageSheetRow {

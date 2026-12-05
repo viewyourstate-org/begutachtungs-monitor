@@ -51,6 +51,7 @@ import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftSta
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euPath, euWegePath } from '#shared/utils/eu'
+import { EP_PETITIONEN, PARLAMENT_PETITIONEN } from '#shared/utils/quellenAdressen'
 import { SECOND_ROUND_CLAUSE, type StationId } from './spine'
 import { draftFiltersFromQuery, draftUrlQuery } from './draftFilters'
 import { EU_BUERGERINITIATIVE_DE } from './euBuergerinitiative'
@@ -894,13 +895,6 @@ export function wegCellLinkRest(row: Pick<WegMatrixRow, 'label' | 'stationLabels
   return `: ${at === row.label ? row.label : `${row.label}, ${at}`} – ${WEGE_COPY.openLink}`
 }
 
-/* Parliament's page „Petitionen unterstützen" (memo, „Quellen"): it covers
- * Petitionen and Bürgerinitiativen alike, in the Nationalrat and the
- * Bundesrat („Sie können eine Petition im Nationalrat oder Bundesrat
- * unterstützen", read 15.11.2026). */
-const PARLAMENT_PETITIONEN = 'https://www.parlament.gv.at/beteiligen/unterstuetzen/petitionen'
-const PARLAMENT_SOURCE = { label: 'parlament.gv.at', href: PARLAMENT_PETITIONEN }
-
 /* The windows open on the Commission's portal and the Citizens' Initiatives
  * in collection, on the EU page (steps 3 and 5 of the EU cycle). Exported
  * for the homepage's doors (`app/utils/doors.ts`, 16.11.2026), which lead
@@ -1172,7 +1166,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         label: 'Petition',
         note: 'über Abgeordnete einbringen; der Ausschuss muss berichten',
         noteLink: null,
-        source: PARLAMENT_SOURCE,
+        source: PARLAMENT_PETITIONEN,
         notFollowed: null,
         cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
         href: anliegenListHref('petition'),
@@ -1186,7 +1180,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         label: 'Parlamentarische Bürgerinitiative',
         note: 'mit 500 Unterschriften einbringen; der Ausschuss muss berichten',
         noteLink: null,
-        source: PARLAMENT_SOURCE,
+        source: PARLAMENT_PETITIONEN,
         notFollowed: null,
         cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
         href: anliegenListHref('buergerinitiative'),
@@ -1236,7 +1230,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         label: 'Petition an den Bundesrat',
         note: 'über Mitglieder des Bundesrates einbringen; ohne Bericht binnen sechs Monaten an die Regierung',
         noteLink: null,
-        source: PARLAMENT_SOURCE,
+        source: PARLAMENT_PETITIONEN,
         notFollowed: null,
         cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'offen'),
         href: anliegenListAllHref('petition-bundesrat'),
@@ -1361,7 +1355,7 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     name: 'Petition an das Europäische Parlament',
     act: 'einreichen',
     duty: null,
-    source: { label: 'europarl.europa.eu', href: 'https://www.europarl.europa.eu/petitions/en/show-petitions' },
+    source: EP_PETITIONEN,
     notFollowed: 'keine Schnittstelle',
   },
 ]

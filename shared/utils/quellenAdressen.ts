@@ -17,6 +17,8 @@
  *    headings. There the link's text is a word of the sentence („vom
  *    Portal", „vom Register") and stays in the template; only the address
  *    comes from here;
+ *  - the Anliegen's petition pages are the hosts, as `/wege` names them
+ *    (moved here from `app/utils/wege.ts`, 05.12.2026);
  *  - the Bund's are the hosts, as the site names them as a source
  *    („ris.bka.gv.at" under a document list, „parlament.gv.at" on
  *    `/quellen`). Their addresses are the two lists `/zahlen` counts from
@@ -92,3 +94,16 @@ export const EU_ADDRESSES = {
   eurLex: { label: 'EUR-Lex', href: 'https://eur-lex.europa.eu' },
   eci: { label: 'Register der Europäischen Bürgerinitiative', href: 'https://citizens-initiative.europa.eu/_de' },
 } as const satisfies Record<string, SourceAddress>
+
+/* Parliament's page „Petitionen unterstützen" (memo, „Quellen"): it covers
+ * Petitionen and Bürgerinitiativen alike, in the Nationalrat and the
+ * Bundesrat („Sie können eine Petition im Nationalrat oder Bundesrat
+ * unterstützen", read 15.11.2026). */
+export const PARLAMENT_PETITIONEN: SourceAddress = { label: 'parlament.gv.at', href: 'https://www.parlament.gv.at/beteiligen/unterstuetzen/petitionen' }
+
+/* Art. 227 AEUV: anyone resident in the Union, on a matter that affects
+ * them directly. Not followed (petitionen-laender-und-eu.md, 15.11.2026):
+ * no API and no dataset; the portal answers programs with 403, and the
+ * EP's legal notice forbids circumventing technical measures. The source
+ * is the portal's list of petitions, the address the memo names. */
+export const EP_PETITIONEN: SourceAddress = { label: 'europarl.europa.eu', href: 'https://www.europarl.europa.eu/petitions/en/show-petitions' }

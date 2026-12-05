@@ -11,7 +11,8 @@ import { DATENLAGE_EU_SHEET } from '../shared/utils/datenlageEu'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
 import type { LandCode } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ADDRESSES, EU_ADDRESSES, LAND_ADDRESSES, landAddressList } from '../shared/utils/quellenAdressen'
+import { BUND_ADDRESSES, EP_PETITIONEN, EU_ADDRESSES, LAND_ADDRESSES, PARLAMENT_PETITIONEN, landAddressList } from '../shared/utils/quellenAdressen'
+import { WEG_INSTRUMENTS, WEG_MATRICES } from '../app/utils/wege'
 import { BGLD_CURRENT } from '../server/utils/laender/burgenland'
 import { KTN_CURRENT } from '../server/utils/laender/kaernten'
 import { NOE_LIST } from '../server/utils/laender/niederoesterreich'
@@ -36,6 +37,16 @@ const READER_LIST: Record<LandCode, string> = {
   t: TIROL_LIST,
   vbg: VBG_LIST,
   w: WIEN_LIST,
+}
+
+/** Every object with this `id` in a tree of /wege's data. */
+function findById(tree: unknown, id: string): Record<string, unknown>[] {
+  if (Array.isArray(tree)) return tree.flatMap((x) => findById(x, id))
+  if (tree && typeof tree === 'object') {
+    const o = tree as Record<string, unknown>
+    return [...(o.id === id ? [o] : []), ...Object.values(o).flatMap((v) => findById(v, id))]
+  }
+  return []
 }
 
 const rowOf = (key: string) => datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === key)!
@@ -79,8 +90,34 @@ describe('the sources\' own pages on /datenlage', () => {
     expect(eu.sources![1]).toBe(EU_ADDRESSES.eurLex)
     const anliegen = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)
     expect(anliegen.find((r) => r.key === 'eci')!.sources![0]).toBe(EU_ADDRESSES.eci)
-    // The other rows' addresses stand in `app/utils/wege.ts` and have not moved.
-    expect(anliegen.filter((r) => r.sources).map((r) => r.key)).toEqual(['eci'])
+  })
+
+  it('gives exactly five Anliegen rows a source: the two of the EU and three of the Bund', () => {
+    const anliegen = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)
+    const sourceOf = (key: string) => anliegen.find((r) => r.key === key)!.sources
+    expect(anliegen.filter((r) => r.sources).map((r) => r.id)).toEqual([
+      'anliegen-europaeische-buergerinitiative',
+      'anliegen-petition-europaeisches-parlament',
+      'anliegen-petition-nationalrat',
+      'anliegen-buergerinitiative',
+      'anliegen-petition-bundesrat',
+    ])
+    expect(sourceOf('ep-petition')).toEqual([EP_PETITIONEN])
+    expect(sourceOf('ep-petition')![0]).toBe(EP_PETITIONEN)
+    for (const key of ['petition', 'buergerinitiative', 'petition-bundesrat']) {
+      expect(sourceOf(key), key).toHaveLength(1)
+      expect(sourceOf(key)![0], key).toBe(PARLAMENT_PETITIONEN)
+    }
+    // No page of Parliament's for the Volksbegehren is held, and no Landtag's petition page.
+    expect(sourceOf('volksbegehren')).toBeUndefined()
+    for (const land of LAND_CODES.filter((l) => l !== 'w')) expect(sourceOf(land), land).toBeUndefined()
+  })
+
+  it('links the same objects at the rows of /wege', () => {
+    for (const id of ['anliegen-petition', 'anliegen-buergerinitiative', 'anliegen-petition-bundesrat']) {
+      expect(findById(WEG_MATRICES, id)[0]!.source, id).toBe(PARLAMENT_PETITIONEN)
+    }
+    expect(WEG_INSTRUMENTS.find((i) => i.id === 'eu-petition')!.source).toBe(EP_PETITIONEN)
   })
 
   it('puts first, for each Land, the list its reader reads', () => {
