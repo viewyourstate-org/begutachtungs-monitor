@@ -161,8 +161,11 @@ export function deadlineDroppedFigure(land: LandCode, kinds: readonly ('gesetz' 
  */
 export function datenlageLinkFigures(r: DatenlageRecord = DATENLAGE_COUNT): DatenlageFigure[] {
   return [
-    // so-funktionierts, step „bundesgesetzblatt-ii": 91,1 % where the Frist ended more than a year before.
-    { source: 'bund', step: 'kundmachung', text: 'Zu 85,4 % fand der Monitor die Kundmachung.', population: '294 Verordnungsentwürfe seit 2024', date: 'Oktober 2026' },
+    // `pnpm corpus:bgbl2`: Verordnungsentwürfe in the RIS whose Frist ended on or after 01.01.2024, 263 of 304 on
+    // 14.11.2026 (`docs/decisions/parliament.md`, „The monitor's own accuracy and coverage";
+    // `docs/research/wege-ausserhalb-der-stationen.md`, Teil 4 and its correction). Until 05.12.2026 the cell
+    // held the measurement of 22.10.2026 (85,4 % of 294). A count, as Kärnten's below.
+    { source: 'bund', step: 'kundmachung', text: 'Zu 263 fand der Monitor die Kundmachung.', population: '304 Verordnungsentwürfe seit 2024', date: '14.11.2026' },
     { source: 'bgld', step: 'kundmachung', ...kundmachungFigure('bgld', r) },
     // laender-luecken.md, table and §6a/§6b: 27 without a Vorlage stand in no period.
     { source: 'ktn', step: 'way', text: 'Zu 108 fand der Monitor Regierungsvorlage und Beschluss.', population: '135 Entwürfe seit 2021', date: '23.10.2026' },

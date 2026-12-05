@@ -236,7 +236,7 @@ describe('the counts at their cells', () => {
 
   it('composes the link figures from the record, today\'s in these words', () => {
     expect(datenlageLinkFigures().map(line)).toEqual([
-      'bund · kundmachung: Zu 85,4 % fand der Monitor die Kundmachung. — 294 Verordnungsentwürfe seit 2024, Oktober 2026',
+      'bund · kundmachung: Zu 263 fand der Monitor die Kundmachung. — 304 Verordnungsentwürfe seit 2024, 14.11.2026',
       'bgld · kundmachung: Zu 507 fand der Monitor die Kundmachung; bei 204 gab es mehr als einen Kandidaten. — 580 abgeschlossene Entwürfe, 03.12.2026',
       'ktn · way: Zu 108 fand der Monitor Regierungsvorlage und Beschluss. — 135 Entwürfe seit 2021, 23.10.2026',
       'ktn · kundmachung: Zu 106 fand der Monitor die Kundmachung, jedes Mal mit einem einzigen Kandidaten. — 139 abgeschlossene Entwürfe, 03.12.2026',
