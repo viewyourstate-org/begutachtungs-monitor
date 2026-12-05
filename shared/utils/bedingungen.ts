@@ -359,7 +359,7 @@ export function entschliessungLeadDe(): string {
  */
 export const CHECK_DE = {
   vorlage: {
-    question: 'Kam die Regierungsvorlage vor dem Ende der Frist?',
+    question: 'Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?',
     anchor: 'vorlage',
     /**
      * No general yardstick: no text read on 29.11.2026 sets in general when
@@ -385,7 +385,7 @@ export const CHECK_DE = {
 /**
  * The way from a draft's check to the section that counts it, one text per
  * check so the two links of one section differ (maintainer, 29.11.2026):
- * „Alle Vorlagen: Kam sie vor dem Ende der Frist?". The count covers one
+ * „Alle Vorlagen: Kam sie vor dem Ende der Begutachtungsfrist?". The count covers one
  * period; on a draft of another the text names it, „Alle Vorlagen der
  * XXVIII. GP: …", so the link does not promise that draft's period.
  */
@@ -396,7 +396,7 @@ export function checkLinkDe(check: keyof typeof CHECK_DE, draftGp: string, r: Be
 
 /** The question of each check as the link asks it, about all Vorlagen. */
 const CHECK_LINK_QUESTION_DE: Record<keyof typeof CHECK_DE, string> = {
-  vorlage: 'Kam sie vor dem Ende der Frist?',
+  vorlage: 'Kam sie vor dem Ende der Begutachtungsfrist?',
   uebernommen: 'Was haben sie übernommen?',
 }
 
@@ -650,7 +650,7 @@ export function apaComparisonDe(r: BedingungenRecord = BEDINGUNGEN): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Kam die Regierungsvorlage vor dem Ende der Frist?                 */
+/* 3. Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?                 */
 /* ------------------------------------------------------------------ */
 
 /**

@@ -149,7 +149,7 @@ const sources = computed(() =>
               <CiteButton v-if="rvCite" :text="rvCite" subject="Die Regierungsvorlage" />
             </p>
           </template>
-          <!-- „Kam die Regierungsvorlage vor dem Ende der Frist?", as
+          <!-- „Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?", as
                `/zahlen#vorlage` counts it (`CountedCheck`). -->
           <template v-if="view.vorlageTiming" #value-vorlage-frist>
             <CountedCheck :yardstick="CHECK_DE.vorlage.yardstick" :to="`/zahlen#${CHECK_DE.vorlage.anchor}`" :link-text="checkLinkDe('vorlage', draft.gp)">

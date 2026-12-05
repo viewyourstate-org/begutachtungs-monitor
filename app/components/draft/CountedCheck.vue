@@ -19,7 +19,7 @@ defineProps<{
   yardstick: Yardstick
   /** The section that counts the check („/zahlen#vorlage"). */
   to: string
-  /** The link's words („Alle Vorlagen: Kam sie vor dem Ende der Frist?"); the arrow is added. */
+  /** The link's words („Alle Vorlagen: Kam sie vor dem Ende der Begutachtungsfrist?"); the arrow is added. */
   linkText: string
   /** The question, where no row title names it. */
   question?: string

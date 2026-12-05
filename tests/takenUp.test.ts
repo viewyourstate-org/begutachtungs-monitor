@@ -227,7 +227,7 @@ describe('the row in „Die Regierungsvorlage"', () => {
 describe('the links from a draft\'s checks to /zahlen', () => {
   it('differ per check, and name the counted period only on a draft of another', async () => {
     const { checkLinkDe } = await import('../shared/utils/bedingungen')
-    expect(checkLinkDe('vorlage', 'XXVIII')).toBe('Alle Vorlagen: Kam sie vor dem Ende der Frist?')
+    expect(checkLinkDe('vorlage', 'XXVIII')).toBe('Alle Vorlagen: Kam sie vor dem Ende der Begutachtungsfrist?')
     expect(checkLinkDe('uebernommen', 'XXVIII')).toBe('Alle Vorlagen: Was haben sie übernommen?')
     expect(checkLinkDe('uebernommen', 'XXVII')).toBe('Alle Vorlagen der XXVIII. GP: Was haben sie übernommen?')
   })

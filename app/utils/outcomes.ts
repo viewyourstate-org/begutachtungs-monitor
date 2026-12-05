@@ -315,7 +315,7 @@ export interface RvStationView {
   motionCheck: string | null
   /** „Sagt die Regierungsvorlage, was sie übernommen hat?": what the Vorlage's Erläuterungen say about the Begutachtung (`TakenUp`); the row `uebernommen`. */
   takenUp: TakenUpView | null
-  /** „Kam die Regierungsvorlage vor dem Ende der Frist?": the row `vorlage-frist`, where the Vorlage and both dates are known. */
+  /** „Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?": the row `vorlage-frist`, where the Vorlage and both dates are known. */
   vorlageTiming: VorlageTimingView | null
 }
 
