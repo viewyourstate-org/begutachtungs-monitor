@@ -40,6 +40,36 @@ the reasoning in full stands in that component's header comment.
   rail had no station for. The door card is the one deliberate break with
   the stations' order: the page's action must not sink below a long
   comparison (`app/pages/entwuerfe/[gp]/[inr].vue`).
+- **Under the title, the first lines of the source's summary**
+  (05.12.2026, maintainer's request; `SummaryLead`, `summaryLead`): its
+  first section in the source's words, the source's heading as the label
+  („Ziele:"), whole items while they fit in 160 characters (at least the
+  first, cut at a word where it alone is longer), then „…" and the link
+  „mehr" to the whole summary further down, in the same line. On a
+  Ministerialentwurf that is the Kurzinformation's
+  „Ziel"/„Ziele" (20 of 20 drafts sampled open with it, 55 to 438
+  characters); on a Land's draft the Land's Kurzinformation, which has no
+  heading and so no label; on a RIS record's page (a Verordnung, a
+  Begutachtung without a Gegenstand) the „Ziele" of the ministry's Vorblatt,
+  read in one form only (`vorblattZiele.ts`, `docs/api-exploration.md`
+  §2d), its „mehr" opening that Vorblatt, since the page has no summary
+  section. Where the source writes no summary, nothing stands there: a
+  record without a readable Vorblatt or a Land without one gets no lead of
+  ours.
+  „Worum geht es?" keeps its „Ziele": the lead is a preview with a link,
+  not a second section. The cost of the cut by characters: the length
+  does not follow the screen, about two lines on a laptop and four to five
+  on a phone (50/ME XXVIII: five, its compounds wrap early). Rejected:
+  „Inhalt" (a list of measures, up to 1,158 characters) and a cut at three
+  lines by CSS, which followed the screen but hid a link at the text's end
+  under its ellipsis (maintainer: „mehr" in the same line). Rejected the same day
+  (maintainer, on the page): „Der Entwurf"'s facts frame moved above the
+  state card with the lead as its first row (the scan of where the draft
+  stands comes first), and the lead as the frame's first row in its own
+  place (a few lines above the same „Ziele" under „Worum geht es?", and
+  below the first screen), and „Von", „Thema" and „Ziele" as one grey
+  frame under the title (it pushed the state card down about 140 px on a
+  phone, to the edge of the first screen).
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
   sections of their own: the rail has no station for them.

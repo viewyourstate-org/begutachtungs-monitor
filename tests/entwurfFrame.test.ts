@@ -71,7 +71,7 @@ describe('the opening frame of „Der Entwurf"', () => {
 
 describe('the row „Wesentliche Auswirkungen" (03.12.2026)', () => {
   const pdf = (n: number) => ({ label: 'Vorblatt', url: `https://ris/vorblatt-${n}.pdf` })
-  const named: VorblattResponse = { reading: { kind: 'named', dimensions: ['Finanzielle Auswirkungen'] }, gap: null, sources: [pdf(1)] }
+  const named: VorblattResponse = { reading: { kind: 'named', dimensions: ['Finanzielle Auswirkungen'] }, gap: null, sources: [pdf(1)], ziele: null }
 
   it('stands directly before the EU row, after „Ändert"', () => {
     expect(entwurfFrameView({ laws, vorblatt: named, eu: eu() }).facts.map((f) => f.key)).toEqual(['recht', 'wirkungen', 'eu'])
@@ -79,7 +79,7 @@ describe('the row „Wesentliche Auswirkungen" (03.12.2026)', () => {
   })
 
   it('is there for a gap and for a failed request, and absent while the answer is on its way', () => {
-    expect(entwurfFrameView({ vorblatt: { reading: null, gap: 'no-text', sources: [pdf(1)] } }).facts.map((f) => f.key)).toEqual(['wirkungen'])
+    expect(entwurfFrameView({ vorblatt: { reading: null, gap: 'no-text', sources: [pdf(1)], ziele: null } }).facts.map((f) => f.key)).toEqual(['wirkungen'])
     expect(entwurfFrameView({ vorblatt: 'failed' }).facts.map((f) => f.key)).toEqual(['wirkungen'])
     expect(entwurfFrameView({ vorblatt: null }).facts).toEqual([])
     expect(entwurfFrameView({}).facts).toEqual([])

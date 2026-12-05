@@ -66,4 +66,15 @@ export interface VorblattResponse {
   gap: VorblattGap | null
   /** The Vorblatt PDFs read, for the frame's credit line. */
   sources: TraceLink[]
+  /** The Vorblatt's „Ziele" (05.12.2026, `vorblattZiele.ts`): the lead under a RIS record's title. Null where no Vorblatt carries them in the form read. */
+  ziele: VorblattZiele | null
+}
+
+/** A Vorblatt's section „Ziel"/„Ziele", in its words, and the PDF it was read from. */
+export interface VorblattZiele {
+  /** The section's own heading. */
+  heading: 'Ziel' | 'Ziele'
+  /** „Ziel 1: …" without its number, a wrapped line joined to its item. */
+  items: string[]
+  url: string
 }

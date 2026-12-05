@@ -18,6 +18,7 @@ import type { EuTimelineContext } from '~/utils/euRecht'
 import { bundesrechtCreditItems, withBundesrechtFollowUp } from '~/utils/bundesrecht'
 import { originTokens, withOrigin } from '~/utils/origin'
 import { withoutMainPoints } from '~/utils/kurzinfo'
+import { summaryLead } from '~/utils/summaryLead'
 import { wegFor, wegHref } from '~/utils/wege'
 import { treatyComparisonGapDe } from '~/utils/itemKind'
 import { draftTookAntragRoute, draftTookCommitteeRoute } from '#shared/utils/motionPath'
@@ -250,6 +251,10 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => {
       : { date: todayIso(), label: 'Heute' }
   return { begutachtung: { start: draftFristStart(d), end: d.deadline }, stand }
 })
+/* The lead under the title: the Kurzinformation's first section, „Ziele"
+ * (`summaryLead`). From the whole Kurzinformation, so it does not wait for
+ * the Erläuterungen. */
+const lead = computed(() => summaryLead(description.value))
 /* The Kurzinformation's „Hauptgesichtspunkte" is, on most drafts, the
  * Allgemeiner Teil of the Erläuterungen in shorter words — and that part
  * stands in „Was das Ministerium begründet" further down, from the ministry's own
@@ -262,7 +267,7 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => {
  * the top). „Hauptgesichtspunkte" is folded by default (`DraftDescription`,
  * OPEN_SECTIONS), so where the Erläuterungen arrive only after hydration,
  * what disappears is one closed row of „Worum geht es?", the first
- * sub-section of „Der Entwurf" after its frame since 03.12.2026. */
+ * sub-section of „Der Entwurf". */
 const kurzinfoBlocks = computed(() => {
   const e = explanations.value
   return e?.available && e.passages.length ? withoutMainPoints(description.value) : description.value
@@ -428,6 +433,9 @@ const ministryLinks = computed(() => {
                period's list under it. Nothing where the draft is untagged
                or its topics unknown (`TopicLinks`). -->
             <TopicLinks v-if="data.topics?.length" :topics="data.topics" :gp="data.gp" class="mt-1 text-sm text-ink-secondary" />
+            <!-- The first lines of Parliament's Kurzinformation (05.12.2026,
+               `SummaryLead`): what the draft is for, before the card. -->
+            <SummaryLead v-if="lead" :lead="lead" href="#worum-geht-es" link-name="Mehr unter „Worum geht es?“" />
           </DraftHeader>
 
           <!-- The map. Five stations, read vertically, so it needs no more
@@ -573,20 +581,19 @@ const ministryLinks = computed(() => {
                  what the ministry's Vorblatt names as significant effects,
                  then where it comes from — the EU acts it implements, their
                  deadlines beside the Begutachtung — in the order of the
-                 Entwurf station's line, one credit line under the frame. -->
+                 Entwurf station's line, one credit line under the frame.
+                 Above the state card was tried and rejected on 05.12.2026:
+                 the quick scan of where the draft stands comes first. -->
               <EntwurfFrame :laws="amendedLaws" :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" :documents="data.documents" :cite-as="draftCitationDe(data.citation, data.gp)" />
 
-              <!-- „Worum geht es?", Parliament's Kurzinformation, the first
-                 sub-section after the frame (03.12.2026), as on a Land's draft
-                 page („Kurzinformation des Landes"). What it costs: the
-                 frame's rows arrive in the browser after first paint and the
-                 frame renders nothing until then, so this summary moves down
-                 when they come. Measured on 03.12.2026, on 165/ME and 116/ME
-                 the chapter starts 845 to 1,046 px down the page on screens
-                 900 and 844 px high, so it happens below the first screen; a
-                 reader who lands on `#entwurf` by a link can see it. Accepted.
-                 Its parts („Ziele", „Inhalt", the folded rest) are h4 under
-                 this h3 (`DraftDescription`). -->
+              <!-- „Worum geht es?", Parliament's Kurzinformation whole, the
+                 first sub-section after the frame (03.12.2026); its first
+                 lines also stand under the title (`SummaryLead`, 05.12.2026),
+                 whose link leads here. What it costs: the frame's rows arrive
+                 in the browser after first paint, so this summary moves down
+                 when they come; below the first screen, accepted. Its parts
+                 („Ziele", „Inhalt", the folded rest) are h4 under this h3
+                 (`DraftDescription`). -->
               <PageSubsection v-if="kurzinfoBlocks.length" id="worum-geht-es" heading="Worum geht es?">
                 <DraftDescription :blocks="kurzinfoBlocks" />
                 <SectionCredits :sources="KURZINFO_SOURCES" :marked="false">

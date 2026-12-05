@@ -12,6 +12,7 @@ import { fristRowFact, fristStateDe } from '~/utils/deadlines'
 import { allRoutesLink, regulationStations, regulationStatusDe } from '~/utils/spine'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { todayIso } from '#shared/utils/format'
+import { summaryLead } from '~/utils/summaryLead'
 
 /**
  * One Begutachtung without a Gegenstand at Parliament.
@@ -58,7 +59,17 @@ const id = computed(() => String(route.params.id ?? ''))
 const { data: euRecht } = useEuRecht(() => ({ risId: id.value }))
 /* What the ministry's Vorblatt names as significant effects — the row
  * „Wesentliche Auswirkungen", read from the same PDF and fetched as late. */
-const { fact: vorblatt } = useVorblatt(() => ({ risId: id.value }))
+const { fact: vorblatt, data: vorblattData } = useVorblatt(() => ({ risId: id.value }))
+/* The lead under the title (05.12.2026): the Vorblatt's „Ziele", as the
+ * Ministerialentwurf's page shows Parliament's — which are the same
+ * Vorblatt's goals. These records have no Kurzinformation, so the Vorblatt
+ * is the one place the ministry says in a line what the draft is for.
+ * Arrives with the Vorblatt's answer: in the server's render where it is
+ * cached, else after first paint, and then the header grows by its lines. */
+const lead = computed(() => {
+  const z = vorblattData.value?.ziele
+  return z ? summaryLead([{ kind: 'heading', text: z.heading }, { kind: 'list', items: z.items }]) : null
+})
 
 /* `lazy` (04.10.2026), as on the Ministerialentwurf's page and for its
  * reason: a click shows this page at once as `DraftSkeleton`, and the server
@@ -299,6 +310,9 @@ const doorHref = computed(() => {
           <p v-else-if="data.ministryName" class="mt-2 text-sm text-ink-secondary">
             Vom {{ data.ministryName }}
           </p>
+          <!-- The Vorblatt's goals (`SummaryLead`, 05.12.2026); „mehr" opens
+             the Vorblatt they were read from. -->
+          <SummaryLead v-if="lead && vorblattData?.ziele" :lead="lead" :href="vorblattData.ziele.url" link-name="Mehr im Vorblatt des Ministeriums (PDF, neues Fenster)" external />
         </DraftHeader>
 
         <!-- The map, in the slot the draft page gives its station bar.

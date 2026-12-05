@@ -4,7 +4,7 @@ import { VORBLATT_DE, vorblattRowView, vorblattSourceLinks } from '../app/utils/
 import { splitGap } from '../shared/utils/gaps'
 
 const NEGATIVE = 'In den Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine wesentlichen Auswirkungen auf.'
-const answer = (over: Partial<VorblattResponse>): VorblattResponse => ({ reading: null, gap: null, sources: [{ label: 'Vorblatt', url: 'https://ris/v.pdf' }], ...over })
+const answer = (over: Partial<VorblattResponse>): VorblattResponse => ({ reading: null, gap: null, sources: [{ label: 'Vorblatt', url: 'https://ris/v.pdf' }], ziele: null, ...over })
 
 describe('vorblattRowView', () => {
   it('names the dimensions as the WFA prints them, in the ministry\'s voice', () => {

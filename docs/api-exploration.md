@@ -756,6 +756,19 @@ zero-padded number — „Richtlinie (EU) 2024/1069“ → `32024L1069`, „Vero
 others). EUR-Lex pages are behind a bot check for scripted clients; the
 site only links there and never fetches.
 
+**The same Vorblatt, „Ziele"** (05.12.2026, the lead under a RIS record's
+title; `server/utils/wfa/vorblattZiele.ts`). Page 1 opens with a line
+„Vorblatt", directly under it „Ziele" (or „Ziel"), the goals as „Ziel 1:
+…", „Ziel 2: …", a long one wrapped onto the next line, then „Inhalt" with
+„Maßnahme 1: …", then „Wesentliche Auswirkungen". Over the cached corpus of
+records titled „Verordnung": 281 of 301 Vorblätter with a text layer in
+that form; the goals run 43 / 91 / 210 characters (p10 / median / p90),
+539 at most. The 20 others are simplified assessments of 2023–24 that
+open with the title and „Vereinfachte wirkungsorientierte
+Folgenabschätzung" and have no „Vorblatt" page. The „Problemanalyse"
+(„Problemdefinition") stands further down, on page 2 in the simplified
+form; not read yet.
+
 **The same Vorblatt, „Wesentliche Auswirkungen"** (03.12.2026, the row of
 that name; `server/utils/wfa/wirkungsdimensionen.ts`). The statement is a
 section: a line that is exactly „Wesentliche Auswirkungen", directly

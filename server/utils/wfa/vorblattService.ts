@@ -19,16 +19,17 @@
  * nicht abrufbar". A PDF that pdf.js cannot open is a property of the
  * document and reads as one without text.
  */
-import type { TraceLink, VorblattResponse } from '#shared/types'
+import type { TraceLink, VorblattResponse, VorblattZiele } from '#shared/types'
 import { hasTextLayer, isVorblattDocument, linesOfPages } from '../eu/vorblatt'
 import { vorblattPages } from '../eu/euService'
 import { combineVorblaetter, wirkungsdimensionenParts, type WfaDocumentReading } from './wirkungsdimensionen'
+import { vorblattZiele } from './vorblattZiele'
 import { DERIVED_CACHE } from '../cache/base'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
 import { getRisMapForGp, getRisBegutRecord } from '../ris/begutCorpus'
 import type { RisBegutFlat } from '../ris/risRecord'
 
-const NO_RIS_RECORD: VorblattResponse = { reading: null, gap: 'no-ris-record', sources: [] }
+const NO_RIS_RECORD: VorblattResponse = { reading: null, gap: 'no-ris-record', sources: [], ziele: null }
 
 /**
  * The record's Vorblätter, each read. A Vorblatt listed without a PDF counts
@@ -40,6 +41,8 @@ async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
   const docs = record.otherDocuments.filter((d) => isVorblattDocument(d.name))
   const readings: (WfaDocumentReading[] | null)[] = []
   const sources: TraceLink[] = []
+  // The goals of the first Vorblatt that carries them in the form read (`vorblattZiele.ts`).
+  let ziele: VorblattZiele | null = null
   for (const d of docs) {
     const url = d.urls.pdf
     if (!url) {
@@ -49,9 +52,14 @@ async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
     sources.push({ label: 'Vorblatt', url })
     const pages = await vorblattPages(url)
     const lines = pages ? linesOfPages(pages) : []
-    readings.push(pages && hasTextLayer(lines) ? wirkungsdimensionenParts(lines) : null)
+    const readable = Boolean(pages) && hasTextLayer(lines)
+    readings.push(readable ? wirkungsdimensionenParts(lines) : null)
+    if (readable && !ziele) {
+      const read = vorblattZiele(lines)
+      if (read) ziele = { ...read, url }
+    }
   }
-  return { ...combineVorblaetter(readings), sources }
+  return { ...combineVorblaetter(readings), sources, ziele }
 }
 
 /** The cached half of `getVorblatt`. */
@@ -65,7 +73,8 @@ export const readMeVorblatt = defineCachedFunction(
     return readVorblatt(record)
   },
   {
-    name: 'vorblatt-me',
+    // -v2 since 05.12.2026: the answer carries `ziele`.
+    name: 'vorblatt-me-v2',
     base: DERIVED_CACHE,
     getKey: (gp: string, inr: number) => `${gp}-${inr}`,
     maxAge: DERIVED_ANALYSIS_TTL_S,
@@ -86,7 +95,8 @@ export const readRisVorblatt = defineCachedFunction(
     return readVorblatt(record)
   },
   {
-    name: 'vorblatt-ris',
+    // -v2 since 05.12.2026: the answer carries `ziele`.
+    name: 'vorblatt-ris-v2',
     base: DERIVED_CACHE,
     getKey: (id: string) => id,
     maxAge: DERIVED_ANALYSIS_TTL_S,
