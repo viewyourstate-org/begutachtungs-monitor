@@ -116,9 +116,10 @@ describe('withheldReason — the letters the Länder list as documents', () => {
     expect(vo.draft.documents.map((d) => [d.title, withheldReason(d, vo.draft)])).toEqual([
       ['Begutachtungsschreiben extern', 'letter'],
       ['Verordnungsentwurf', null],
-      // „^Stellungnahme\b" in the reader lets the plural through; the archive does not.
-      ['Stellungnahmen gesammelt', 'stellungnahme'],
     ])
+    // The reader keeps such a file among the statements since 05.12.2026; the archive would hold it back all the same.
+    expect(vo.statements.map((s) => s.url)).toEqual(['https://dokumente.tirol.gv.at/get/ccc'])
+    expect(withheldReason({ title: 'Stellungnahmen gesammelt', url: 'https://dokumente.tirol.gv.at/get/ccc' }, vo.draft)).toBe('stellungnahme')
   })
 
   it('takes the letter words wherever a Land uses them, and a Stellungnahme by its word', () => {

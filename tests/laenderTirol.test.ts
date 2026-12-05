@@ -166,6 +166,24 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
     expect(vo.email).toBe('gesundheitsrecht.krankenanstalten@tirol.gv.at')
   })
 
+  // 05.12.2026: „AK Tirol Stellungnahme" and „Gemeindeverband Tirol; Stellungnahme" stood among the documents (b2f33043…, read 23.11.2026).
+  it('takes a Stellungnahme by its word anywhere in the title, and names only one that opens with it', () => {
+    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [`https://dokumente.tirol.gv.at/get/${id}`] })
+    const vo = tirolVoOf(dataset({ distributions: [
+      file('Verordnungsentwurf', 'a'),
+      file('Verordnung über die Stellungnahmefrist', 'b'),
+      file('Stellungnahme AK Tirol', 'c'),
+      file('Stellungnahmen der Gemeinden', 'd'),
+      file('AK Tirol – Stellungnahme', 'e'),
+    ] }))!
+    expect(vo.draft.documents.map((d) => d.title)).toEqual(['Verordnungsentwurf', 'Verordnung über die Stellungnahmefrist'])
+    expect(vo.statements).toEqual([
+      { name: 'AK Tirol', url: 'https://dokumente.tirol.gv.at/get/c' },
+      { name: null, url: 'https://dokumente.tirol.gv.at/get/d' },
+      { name: null, url: 'https://dokumente.tirol.gv.at/get/e' },
+    ])
+  })
+
   it('leaves out a Bezirkshauptmannschaft\'s traffic ordinance and an untagged dataset', () => {
     expect(tirolVoOf(dataset({ contact_point: [{ name: 'Bezirkshauptmannschaft Landeck' }] }))).toBeNull()
     expect(tirolVoOf(dataset({ keywords: [{ id: 'ifg' }] }))).toBeNull()

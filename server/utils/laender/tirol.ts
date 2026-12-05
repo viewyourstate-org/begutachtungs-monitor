@@ -371,6 +371,9 @@ export function parseTirolVoSearch(json: any): { count: number; results: any[] }
   return { count: result.count, results: result.results }
 }
 
+/** The word, not „Stellungnahmefrist" (`tirolVoOf`). */
+const STATEMENT_WORD_RE = /(?<!\p{L})Stellungnahmen?(?!\p{L})/iu
+
 /** „Stellungnahme Arbeiterkammer Tirol,   Änderung der …" → „Arbeiterkammer Tirol". */
 function submitterOf(title: string): string {
   return title.replace(/^Stellungnahme\s+(?:de[rs]\s+)?/i, '').split(/\s*,\s*|\s+zu[rm]?\s+/)[0]!.trim()
@@ -391,9 +394,16 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
     const title = typeof d?.title?.de === 'string' ? d.title.de.replace(/\s+/g, ' ').trim() : ''
     return url ? [{ title: title || 'Dokument', url }] : []
   }) as { title: string; url: string }[]
-  const documents: LandDocument[] = files.filter((f) => !/^Stellungnahme\b/i.test(f.title))
+  /* A Stellungnahme is a file whose title carries the word anywhere, as a
+   * word of its own (05.12.2026): „AK Tirol Stellungnahme" and „Gemeindeverband
+   * Tirol; Stellungnahme" stood among the documents, where the draft's text is
+   * looked for — and statement texts are linked, never read. Named only where
+   * the title opens with the word; elsewhere the submitter is not read off it. */
+  const isStatement = (title: string) => STATEMENT_WORD_RE.test(title)
+  const documents: LandDocument[] = files.filter((f) => !isStatement(f.title))
   if (!documents.length) return null
-  const statements: LandStatement[] = files.filter((f) => /^Stellungnahme\b/i.test(f.title)).map((f) => {
+  const statements: LandStatement[] = files.filter((f) => isStatement(f.title)).map((f) => {
+    if (!/^Stellungnahme\b/i.test(f.title)) return { name: null, url: f.url }
     const c = classifySubmitter(submitterOf(f.title))
     return { name: c.kind === 'organisation' ? c.name : null, url: f.url }
   })
