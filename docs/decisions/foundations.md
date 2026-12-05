@@ -48,7 +48,7 @@ holds, and the other areas: `docs/decisions.md`.
   on 5xx, and time out after 8 s per attempt, because timeout × 3 is how long
   an SSR render blocks before the error page.
 - **Every upstream read ends at its deadline, the wait for a slot included**
-  (04.12.2026, `deadlineOf` in `upstream/fetch.ts`): the worst case its
+  (04.12.2026, `readDeadlineOf` in `upstream/fetch.ts`): the worst case its
   policy names, timeout × attempts and the backoffs, and a second of grace.
   The attempt's own timeout still starts at its slot, capped by what remains
   of the deadline, and an attempt with less than a second left is not sent

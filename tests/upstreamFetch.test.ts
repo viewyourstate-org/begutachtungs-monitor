@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  deadlineOf,
+  readDeadlineOf,
   DEFAULT_HOST_CONCURRENCY,
   DEFAULT_MAX_BYTES,
   HOST_CONCURRENCY,
@@ -430,7 +430,7 @@ describe('requests in flight per host', () => {
     await Promise.all([...busy, newcomer])
   })
 
-  /* THE DEADLINE (04.12.2026, `deadlineOf`). On that day a stalled
+  /* THE DEADLINE (04.12.2026, `readDeadlineOf`). On that day a stalled
    * Parliament held all 16 slots with attempts timing out, some 150 reads
    * queued behind them, and the draft list's read of list 81 waited minutes
    * at the back: the watchdog restarted the live app twice. A read now ends
@@ -449,7 +449,7 @@ describe('requests in flight per host', () => {
     expect((failure as UpstreamUnreachableError).reason).toBe('Warteschlange')
     expect((failure as UpstreamUnreachableError).cause).toBeInstanceOf(UpstreamQueueTimeoutError)
     // Its deadline: 50 ms and the second of grace — not the minutes the stalled slots hold.
-    expect(waited).toBeGreaterThanOrEqual(deadlineOf({ timeoutMs: 50, retries: 0 }) - 20)
+    expect(waited).toBeGreaterThanOrEqual(readDeadlineOf({ timeoutMs: 50, retries: 0 }) - 20)
     expect(waited).toBeLessThan(2_000)
     expect(calls.map((c) => c.url)).not.toContain('https://www.parlament.gv.at/list81')
 
@@ -527,7 +527,7 @@ describe('requests in flight per host', () => {
 
     const failure = await late.catch((err: unknown) => err)
     expect((failure as UpstreamUnreachableError).reason).toBe('Warteschlange')
-    expect(Date.now() - started).toBeLessThan(deadlineOf(CUT) - 200)
+    expect(Date.now() - started).toBeLessThan(readDeadlineOf(CUT) - 200)
     expect(calls.map((c) => c.url)).not.toContain('https://floor.test/late')
     // The slot it gave back went on to the next in line.
     await settle()
@@ -555,11 +555,11 @@ describe('requests in flight per host', () => {
   })
 })
 
-describe('deadlineOf', () => {
+describe('readDeadlineOf', () => {
   // The backoffs are added while they are waited, in the loop.
   it('is every attempt’s timeout and a second of grace', () => {
-    expect(deadlineOf({ timeoutMs: 8_000, retries: 2, backoffMs: () => 300 })).toBe(8_000 * 3 + 1_000)
-    expect(deadlineOf({ timeoutMs: 30_000, retries: 0 })).toBe(31_000)
+    expect(readDeadlineOf({ timeoutMs: 8_000, retries: 2, backoffMs: () => 300 })).toBe(8_000 * 3 + 1_000)
+    expect(readDeadlineOf({ timeoutMs: 30_000, retries: 0 })).toBe(31_000)
   })
 })
 

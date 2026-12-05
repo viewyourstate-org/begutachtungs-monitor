@@ -59,7 +59,7 @@ export const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-mon
  *
  * THE DEADLINE (04.12.2026). But the read as a whole counts the queue: it
  * ends after the worst case its policy names, `timeoutMs × (1 + retries)`
- * and the backoffs, however long it waited for slots (`deadlineOf`). An
+ * and the backoffs, however long it waited for slots (`readDeadlineOf`). An
  * attempt gets what remains, at most its `timeoutMs`, and is not sent with
  * less than a second left (`minAttemptOf`). A read whose deadline runs out
  * in the queue, or whose cut-short attempt times out, fails as
@@ -264,7 +264,7 @@ export class UpstreamRefusedError extends UpstreamError {
 
 /**
  * The read's deadline ran out in this server's queue, not at the upstream
- * (`deadlineOf`): it waited for a slot until none could come in time, or
+ * (`readDeadlineOf`): it waited for a slot until none could come in time, or
  * the attempt it got was cut short by the deadline and timed out. So it has
  * a kind of its own in the log („Warteschlange"). Only where no attempt
  * failed at the upstream before: that failure is what the read died of, and
@@ -346,7 +346,7 @@ const DEADLINE_GRACE_MS = 1_000
  * are added as they are waited (`withRetries`), so `backoffMs` is asked
  * once per retry, as before.
  */
-export function deadlineOf(policy: UpstreamPolicy): number {
+export function readDeadlineOf(policy: UpstreamPolicy): number {
   return policy.timeoutMs * (1 + policy.retries) + DEADLINE_GRACE_MS
 }
 
@@ -421,7 +421,7 @@ async function withRetries<T>(
   const slots = slotsFor(url)
   const lane = policy.lane ? laneSlots(policy.lane) : null
   const started = Date.now()
-  let deadline = started + deadlineOf(policy)
+  let deadline = started + readDeadlineOf(policy)
   let lastError: unknown
   // What the read died of when the deadline, not the upstream, ended it:
   // the upstream's earlier failure if an attempt had one — the queue only
