@@ -185,8 +185,10 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     // a reader sees and that the copy exists; where it lies is `/datenschutz#hosting`'s.
     // The copy holds the documents a LIST names: Niederösterreich's rows and those of
     // Tirol's Gesetze carry none (`parseNoeList`, `parseTirolList`), so of the four Länder
-    // the sentence names, two are kept as rows only, and it says so.
-    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen; für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
+    // the sentence names, two are kept as rows only, and it says so. Vorarlberg's rows
+    // name documents, under a path its `robots.txt` excludes, and the archive job obeys
+    // that file (`docs/decisions/foundations.md`, 05.12.2026): rows only there too.
+    keptByMonitor: 'Was in Niederösterreich, Tirol, Vorarlberg und Wien wieder verschwindet, zeigt der Monitor danach nicht mehr. Seit 02.11.2026 legt sein Server täglich eine Kopie der Listen der Länder ab, samt den Dokumenten, die diese Listen nennen. Für Niederösterreich und für Tirols Gesetzesentwürfe nennen sie keine, und Vorarlbergs Dokumente ruft er nicht ab, weil die Seite des Landes das Programmen untersagt. Die Seiten des Monitors lesen daraus nicht. Die Seite eines Tiroler Gesetzesentwurfs bleibt im Monitor erreichbar, solange der Landtag den Entwurf führt; in den Listen des Monitors steht er dann nicht mehr.',
   },
   {
     key: 'tgu',

@@ -1,0 +1,6 @@
+# Written for tests/laenderArchive.test.ts (05.12.2026), not any Land's file: the shape the decision file records for www.ktn.gv.at.
+User-agent: Googlebot
+Disallow:
+
+User-agent: *
+Disallow: /

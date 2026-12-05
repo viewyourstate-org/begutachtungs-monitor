@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LandConsultation, LandDocument } from '#shared/types'
-import { MISFILED, pruneLetters, readIndex, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
+import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseRobots, pruneLetters, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
@@ -249,5 +249,187 @@ describe('pruneLetters — what was stored before the rule', () => {
     // And the daily run does not fetch them again.
     const items = [{ land: 'ktn', id: 'ktn-v1615', url: 'https://www.ktn.gv.at/v', documents: [{ title: 'Anschreiben', url: LETTER_ONLY.url }, { title: 'Verordnungsentwurf', url: KEPT.url }] }]
     expect(selectWanted(items, known).wanted).toEqual([])
+  })
+})
+
+describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', () => {
+  const robots = (name: string) => readFileSync(new URL(`./fixtures/robots/${name}`, import.meta.url), 'utf8')
+  const ours = (text: string) => parseRobots(text, PRODUCT_TOKEN)
+  const allows = (text: string, path: string) => robotsAllows(ours(text), path)
+
+  it('names us by the User-Agent\'s product token', () => {
+    expect(PRODUCT_TOKEN).toBe('begutachtungs-monitor')
+  })
+
+  describe('Vorarlberg\'s file, read 05.12.2026', () => {
+    const vbg = robots('vorarlberg-2026-12-05.txt')
+    it('excludes its drafts\' documents and allows the page of running Begutachtungen', () => {
+      expect(allows(vbg, '/documents/302033/34682067/x.pdf')).toBe(false)
+      expect(allows(vbg, '/-/aktuelle-begutachtungsverfahren')).toBe(true)
+    })
+    it('anchors with „$": the portal page itself, not what lies below it', () => {
+      expect(allows(vbg, '/veroeffentlichungsportal-land')).toBe(true)
+      expect(allows(vbg, '/veroeffentlichungsportal-land/x')).toBe(false)
+    })
+    it('reads only the `*` group for us: not crawlervorarlberg\'s, not SBIntuitionsBot\'s', () => {
+      // crawlervorarlberg may read /documents/ (its group has no such rule); we may not.
+      expect(robotsAllows(parseRobots(vbg, 'crawlervorarlberg'), '/documents/1/2/x.pdf')).toBe(true)
+      expect(allows(vbg, '/crawler-artikel-land')).toBe(false)
+      expect(robotsAllows(parseRobots(vbg, 'SBIntuitionsBot'), '/-/aktuelle-begutachtungsverfahren')).toBe(false)
+      expect(allows(vbg, '/')).toBe(true)
+    })
+  })
+
+  it('the shape that excludes everything (written for the test): everything for us, nothing for the named search engine', () => {
+    const all = robots('shape-disallow-all.txt')
+    expect(all.split('\n')[0]).toMatch(/^# Written for tests/)
+    for (const path of ['/', '/DE/repos/files/x.pdf', '/robots']) expect(allows(all, path), path).toBe(false)
+    expect(robotsAllows(parseRobots(all, 'Googlebot'), '/DE/repos/files/x.pdf')).toBe(true)
+  })
+
+  it('reads the edge cases as RFC 9309 does', () => {
+    expect(ours('')).toEqual([])
+    expect(allows('', '/x')).toBe(true)
+    expect(allows('# nothing but\n# comments\n', '/x')).toBe(true)
+    expect(allows('User-agent: *\nDisallow:\n', '/x')).toBe(true)
+    // A group naming us wins over `*`, matched case-insensitively, and two such groups are one.
+    const named = 'User-agent: *\nDisallow: /\n\nUser-agent: Begutachtungs-Monitor\nDisallow: /privat\n\nUser-agent: begutachtungs-monitor\nDisallow: /intern\n'
+    expect([allows(named, '/x'), allows(named, '/privat/a'), allows(named, '/intern')]).toEqual([true, false, false])
+    // Consecutive User-agent lines share a group.
+    expect(allows('User-agent: other\nUser-agent: begutachtungs-monitor\nDisallow: /a\n', '/a')).toBe(false)
+    // The longest match decides; a tie goes to Allow.
+    expect(allows('User-agent: *\nDisallow: /docs/\nAllow: /docs/public/\n', '/docs/public/x.pdf')).toBe(true)
+    expect(allows('User-agent: *\nDisallow: /docs/\nAllow: /docs/public/\n', '/docs/x.pdf')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /a\nAllow: /a\n', '/a')).toBe(true)
+    // „*" anywhere, and the query belongs to the path.
+    expect(allows('User-agent: *\nDisallow: /*/files/*.pdf\n', '/DE/repos/files/x.pdf')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /*/files/*.pdf\n', '/DE/repos/files/x.docx')).toBe(true)
+    expect(allows('User-agent: *\nDisallow: /get?id=\n', '/get?id=7')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /*?\n', '/get')).toBe(true)
+    // Case-sensitive paths.
+    expect(allows('User-agent: *\nDisallow: /Documents/\n', '/documents/x')).toBe(true)
+    // A byte-order mark, CRLF line ends, Crawl-delay, Sitemap, garbage.
+    expect(allows('\uFEFFUser-agent: *\r\nCrawl-delay: 1\r\nSitemap: https://x/s.xml\r\nnonsense\r\nDisallow: /documents/\r\n', '/documents/x')).toBe(false)
+    // A rule before any group belongs to none.
+    expect(allows('Disallow: /\nUser-agent: other\nDisallow: /\n', '/x')).toBe(true)
+  })
+
+  it('compares the percent-encoding: an encoded unreserved character is the character, non-ASCII is its UTF-8 octets', () => {
+    expect(allows('User-agent: *\nDisallow: /*.pdf$\n', '/DE/repos/files/Begutachtung%2epdf')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /Verordnungsentwürfe/\n', '/Verordnungsentw%c3%bcrfe/x.pdf')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /a%2Fb\n', '/a/b')).toBe(true)
+  })
+
+  it('applies the rules per host and counts what they exclude', () => {
+    const wanted = [
+      { url: 'https://vorarlberg.at/documents/302033/34682067/x.pdf', host: 'vorarlberg.at' },
+      { url: 'https://www.ktn.gv.at/DE/repos/files/a%2epdf', host: 'www.ktn.gv.at' },
+      { url: 'https://www.wien.gv.at/recht/a.pdf', host: 'www.wien.gv.at' },
+    ]
+    const rules = new Map([['vorarlberg.at', ours(robots('vorarlberg-2026-12-05.txt'))], ['www.ktn.gv.at', ours(robots('shape-disallow-all.txt'))]])
+    const r = applyRobots(wanted, rules)
+    expect(r.allowed.map((d) => d.host)).toEqual(['www.wien.gv.at'])
+    expect([...r.excluded]).toEqual([['vorarlberg.at', 1], ['www.ktn.gv.at', 1]])
+  })
+
+  describe('the daily run, against a stand-in network', () => {
+    const pdf = (body: string) => new Response(body, { status: 200, headers: { 'content-type': 'application/pdf' } })
+    const LIST = {
+      sources: [{ land: 'ktn', state: 'ok' }, { land: 'vbg', state: 'ok' }, { land: 'w', state: 'ok' }, { land: 'sbg', state: 'ok' }],
+      items: [
+        { land: 'ktn', id: 'ktn-1-2025-1', url: 'https://www.ktn.gv.at/g.pdf', documents: [{ title: 'Entwurf', url: 'https://www.ktn.gv.at/DE/repos/files/g%2epdf' }] },
+        { land: 'vbg', id: 'vbg-34682067', url: 'https://vorarlberg.at/-/x', documents: [{ title: 'Begutachtungsentwurf', url: 'https://vorarlberg.at/documents/302033/34682067/e.pdf' }] },
+        { land: 'w', id: 'w-2026001', url: 'https://www.wien.gv.at/e.pdf', documents: [{ title: 'Entwurf', url: 'https://www.wien.gv.at/e.pdf' }] },
+        { land: 'sbg', id: 'sbg-1', url: 'https://service.salzburg.gv.at/pub/get/1', documents: [{ title: 'Entwurf', url: 'https://service.salzburg.gv.at/pub/get/1' }] },
+      ],
+    }
+    let dir = ''
+    beforeEach(async () => {
+      dir = await mkdtemp(join(tmpdir(), 'bm-laender-robots-'))
+    })
+    afterEach(async () => {
+      await rm(dir, { recursive: true, force: true })
+    })
+
+    async function run(answers: Record<string, () => Response>) {
+      const asked: string[] = []
+      const fetchImpl = (async (input: string | URL | Request) => {
+        const url = String(input)
+        asked.push(url)
+        if (url.endsWith('/api/laender?status=all')) return new Response(JSON.stringify(LIST))
+        const answer = answers[url]
+        if (!answer) throw new Error(`not in the stand-in: ${url}`)
+        return answer()
+      }) as typeof fetch
+      const lines: string[] = []
+      await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
+      const index = await readFile(join(dir, 'docs', 'index.jsonl'), 'utf8').catch(() => '')
+      return { asked, lines, index: index.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) }
+    }
+
+    it('fetches nothing robots.txt excludes, writes no index line for it, and counts it', async () => {
+      const { asked, lines, index } = await run({
+        'https://www.ktn.gv.at/robots.txt': () => new Response(robots('shape-disallow-all.txt')),
+        'https://vorarlberg.at/robots.txt': () => new Response(robots('vorarlberg-2026-12-05.txt')),
+        'https://www.wien.gv.at/robots.txt': () => new Response('Not found', { status: 404 }),
+        'https://service.salzburg.gv.at/robots.txt': () => new Response('', { status: 503 }),
+        'https://www.wien.gv.at/e.pdf': () => pdf('wien'),
+        'https://service.salzburg.gv.at/pub/get/1': () => pdf('salzburg'),
+      })
+      expect(asked.filter((u) => !u.endsWith('robots.txt') && !u.includes('app.test'))).toEqual(['https://www.wien.gv.at/e.pdf', 'https://service.salzburg.gv.at/pub/get/1'])
+      expect(index.map((e) => e.url)).toEqual(['https://www.wien.gv.at/e.pdf', 'https://service.salzburg.gv.at/pub/get/1'])
+      expect(lines).toContain('robots.txt of service.salzburg.gv.at: HTTP 503; it states nothing, so nothing is excluded')
+      expect(lines).toContain('robots.txt of www.ktn.gv.at excludes 1 new documents; not fetched, asked again tomorrow')
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters or Stellungnahmen (not stored), ' +
+        '2 excluded by robots.txt (www.ktn.gv.at 1, vorarlberg.at 1); stored 2, gone 0, failed 0, left for tomorrow 0')
+    })
+
+    it('leaves a host whose robots.txt answers 403 alone for the run, and prints the count without hosts when nothing is excluded', async () => {
+      const { asked, lines, index } = await run({
+        'https://www.ktn.gv.at/robots.txt': () => new Response('', { status: 403 }),
+        'https://vorarlberg.at/robots.txt': () => new Response('', { status: 429 }),
+        'https://www.wien.gv.at/robots.txt': () => new Response('User-agent: *\nDisallow:\n'),
+        'https://service.salzburg.gv.at/robots.txt': () => { throw new Error('connect ETIMEDOUT') },
+        'https://www.wien.gv.at/e.pdf': () => pdf('wien'),
+        'https://service.salzburg.gv.at/pub/get/1': () => pdf('salzburg'),
+      })
+      expect(asked.some((u) => u.startsWith('https://www.ktn.gv.at/DE') || u.startsWith('https://vorarlberg.at/documents'))).toBe(false)
+      expect(index).toHaveLength(2)
+      expect(lines).toContain('robots.txt of www.ktn.gv.at: HTTP 403; the host is left alone for this run')
+      expect(lines).toContain('robots.txt of service.salzburg.gv.at: connect ETIMEDOUT; it states nothing, so nothing is excluded')
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters or Stellungnahmen (not stored), ' +
+        '0 excluded by robots.txt; stored 2, gone 0, failed 0, left for tomorrow 2 (blocked: www.ktn.gv.at, vorarlberg.at)')
+    })
+
+    it('asks robots.txt again tomorrow for what it excluded today: nothing about it is in the index', async () => {
+      const answers = {
+        'https://www.ktn.gv.at/robots.txt': () => new Response(robots('shape-disallow-all.txt')),
+        'https://vorarlberg.at/robots.txt': () => new Response(robots('vorarlberg-2026-12-05.txt')),
+        'https://www.wien.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://service.salzburg.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://www.wien.gv.at/e.pdf': () => pdf('wien'),
+        'https://service.salzburg.gv.at/pub/get/1': () => pdf('salzburg'),
+      }
+      await run(answers)
+      const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+      expect(selectWanted(LIST.items, known).wanted.map((w) => w.host)).toEqual(['www.ktn.gv.at', 'vorarlberg.at'])
+      // The Land lifts the rule: the document is fetched.
+      const lifted = await run({ ...answers, 'https://www.ktn.gv.at/robots.txt': () => new Response(''), 'https://www.ktn.gv.at/DE/repos/files/g%2epdf': () => pdf('kärnten') })
+      expect(lifted.index.map((e) => e.url)).toContain('https://www.ktn.gv.at/DE/repos/files/g%2epdf')
+    })
+  })
+
+  it('follows a redirect of robots.txt only within the host', async () => {
+    const fetchImpl = (async (input: string | URL | Request) => String(input) === 'https://a.test/robots.txt'
+      ? new Response(null, { status: 301, headers: { location: 'https://b.test/robots.txt' } })
+      : new Response('User-agent: *\nDisallow: /\n')) as typeof fetch
+    const lines: string[] = []
+    const r = await readRobotsOf(['a.test'], { fetchImpl, log: (l) => lines.push(l) })
+    expect(r.rulesByHost.size).toBe(0)
+    expect(lines).toEqual(['robots.txt of a.test: redirected off the host, to https://b.test/robots.txt; it states nothing, so nothing is excluded'])
+    const within = (async (input: string | URL | Request) => String(input) === 'https://a.test/robots.txt'
+      ? new Response(null, { status: 301, headers: { location: '/robots-de.txt' } })
+      : new Response('User-agent: *\nDisallow: /x\n')) as typeof fetch
+    expect((await readRobotsOf(['a.test'], { fetchImpl: within })).rulesByHost.get('a.test')).toEqual([{ allow: false, pattern: '/x' }])
   })
 })

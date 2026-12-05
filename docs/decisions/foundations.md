@@ -171,6 +171,24 @@ holds, and the other areas: `docs/decisions.md`.
   time, for example 30 days. A file that does not answer states no
   reservation; should it answer excluding programs, the question in
   `legal.md` applies there too. It is asked again before the Land is.
+  A third reader, found on 05.12.2026: Vorarlberg's (`vorarlberg.ts`). The
+  `robots.txt` of `vorarlberg.at` („version 3.4 29.09.2026") excludes
+  `/documents/` for every program and sets `Crawl-delay: 1`; the page of
+  running Begutachtungen is not excluded, the drafts' documents lie in
+  that folder and are read for the Erläuterungen and the references to EU
+  and federal law. It keeps reading while the Land is asked, as the other
+  two (maintainer, 05.12.2026).
+- **The archive job obeys `robots.txt`** (maintainer, 05.12.2026;
+  `deploy/bin/laender-archive.mjs`). It is the one part that is a robot
+  beyond argument: scheduled, in bulk, storing copies. It reads each
+  host's file once a run and fetches nothing the file excludes: today
+  everything on Kärnten's host and Vorarlberg's `/documents/`. Both Länder
+  keep those documents online themselves, Kärnten in its archive,
+  Vorarlberg on its page per Gesetzesvorhaben; the archive was built for
+  the Länder that delete. A file that does not answer excludes nothing, as
+  above; a host that answers 403 or 429 is left alone for the run. The
+  rule is the job's, not the readers': what a reader fetches for a page is
+  the paragraph above.
 
 ## Language models
 

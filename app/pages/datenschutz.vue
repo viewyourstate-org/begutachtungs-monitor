@@ -300,10 +300,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         legt der Server außerdem zwei Kopien ab, aus denen keine Seite des
         Monitors liest: die Liste der Ministerialentwürfe des Parlaments, um
         zu messen, wie sich ihre Einträge ändern, und die Listen der Länder
-        samt den Dokumenten, die diese Listen nennen, weil mehrere Länder
-        Entwürfe wieder von ihren Seiten nehmen. Begleitschreiben und
-        Stellungnahmen lässt er dabei aus, soweit sie als solche bezeichnet
-        sind. Die Zählung der
+        samt Dokumenten ihrer Entwürfe, weil mehrere Länder Entwürfe wieder
+        von ihren Seiten nehmen. Nicht darunter sind Begleitschreiben und
+        Stellungnahmen, soweit sie als solche bezeichnet sind, und
+        Dokumente, deren Abruf die Seite eines Landes Programmen untersagt.
+        Die Zählung der
         Seitenaufrufe liegt als eine kleine Datei je Tag auf demselben
         Server.
         <template v-if="siteFeedback">Feedback zum Monitor liegt dort, bis es gelesen ist, längstens {{ SITE_FEEDBACK_KEEP_DAYS }} Tage.</template>

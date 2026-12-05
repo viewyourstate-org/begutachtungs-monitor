@@ -570,9 +570,11 @@ Nicht Gegenstand dieser Erhebung, aber beim Fragen gesehen:
   Monitor liest sie für die Erläuterungen und für die Bezüge zu EU- und
   Bundesrecht (`server/utils/laender/landExplanationsRead.ts`), und der
   Archivlauf ruft jedes einmal ab (`deploy/bin/laender-archive.mjs`). Oben
-  steht für neue Quellen des Landes „verlinken, nicht lesen"; für den
-  Leser, der schon läuft, ist nichts entschieden, und
-  `docs/decisions/foundations.md` nennt den Fall nicht.
+  steht für neue Quellen des Landes „verlinken, nicht lesen". Für den
+  Leser, der schon läuft, ist am selben Tag entschieden
+  (`docs/decisions/foundations.md`): Er liest weiter, solange das Land
+  gefragt wird; der Archivlauf hält sich an die Datei und ruft dort nichts
+  mehr ab.
 
 Der Monitor selbst liest alle drei am 04.12.2026: `/api/laender` meldet
 jedes Land außer der Steiermark mit „ok", `/api/eu-recht/buergerinitiativen`
