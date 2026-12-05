@@ -608,7 +608,8 @@ was vorher zu klären ist:
    sind.
 
 **Wen fragen.** Wo der Monitor nicht lesen darf oder nicht lesen kann,
-eine Anfrage je Stelle, die mehrere Fragen bündelt:
+oder wo offen ist, ob er das Gelesene weiterverwenden darf, eine Anfrage je
+Stelle, die mehrere Fragen bündelt:
 
 - **Tirol:** die Landtagsdirektion; der Präsident sorgt für „die
   Veröffentlichung von Verhandlungsgegenständen und Stellungnahmen in der
@@ -620,7 +621,7 @@ eine Anfrage je Stelle, die mehrere Fragen bündelt:
   betreibt, für die Entwürfe seine Abteilung 1 (Verfassungsdienst), die sie
   dort veröffentlicht. Die Petitionen erst danach, beim Landtag, dessen
   Seiten auf demselben Host liegen.
-- **Salzburg:** Die `robots.txt` noch einmal gefragt, am 05.12.2026 um
+- **Salzburg:** Die `robots.txt` von `service.salzburg.gv.at` noch einmal gefragt, am 05.12.2026 um
   10:30 Uhr: wieder 503, das vierte Mal. Darum für den Host das Amt der
   Salzburger Landesregierung, dazu die Weiterverwendung; für das
   Petitionsportal danach die Landtagsdirektion (§ 83a
@@ -629,8 +630,12 @@ eine Anfrage je Stelle, die mehrere Fragen bündelt:
   Dokumentensystem und die Frage, ob die Vorlage die Begutachtung nennt.
 - **Burgenland, Niederösterreich:** die Ämter der Landesregierungen, nicht
   die Landtagsdirektionen: Der Monitor liest die Seiten der Länder
-  (`apps.bgld.gv.at`, `www.noe.gv.at`), nicht die der Landtage. Es geht nur
-  um die Weiterverwendung; gesperrt ist nichts. Gelesen am 05.12.2026:
+  (`apps.bgld.gv.at`, `www.noe.gv.at`), nicht die der Landtage. Es geht um
+  die Weiterverwendung; eine Sperre ist nicht bekannt (die `robots.txt` von
+  `apps.bgld.gv.at` antwortete am 04.12.2026 mit 200, die von
+  `www.noe.gv.at` ist nicht gelesen). Für die Petitionen (Punkt 7) danach
+  die Landtagsdirektionen; das Impressum des Burgenländischen Landtags sagt
+  zur Weiterverwendung nichts. Gelesen am 05.12.2026:
   - Burgenland, Impressum (`e-government.bgld.gv.at/impressum`), das „für
     alle Online-Medien des Landes Burgenland" gilt: „Eine öffentliche
     Verwendung des Angebots darf nur mit Zustimmung der verantwortlichen
@@ -666,6 +671,13 @@ eine Anfrage je Stelle, die mehrere Fragen bündelt:
   Lizenz.
 - **Land Steiermark:** nicht gefragt; die Nutzungsbedingungen zitiert
   `landtagsregister.md`.
+- **Burgenland, Niederösterreich (Seiten der Länder):** Impressen gelesen am
+  05.12.2026, im Wortlaut unter „Wen fragen": Burgenland verlangt Zustimmung
+  und nimmt „die offiziellen, kostenlosen Informationen und Mitteilungen"
+  aus; Niederösterreich verlangt „ausnahmslos" eine schriftliche
+  Genehmigung.
+- **wien.gv.at:** CC BY 4.0 am Fuß der Seiten; ob für die verlinkten PDFs,
+  sagt die Seite nicht.
 
 ### Anfragen (04.12.2026)
 
@@ -691,3 +703,11 @@ der Landtage: `www2.land-oberoesterreich.gv.at` 534, `suche.vorarlberg.at`
 `robots.txt` von `service.salzburg.gv.at` (503). Antworten außer 200: fünf,
 eine `robots.txt` mit 404 (keine Einschränkung), zwei falsch
 zusammengesetzte Adressen und zwei Netzfehler. Keine Sperre.
+
+### Anfragen (05.12.2026)
+
+Vier, je eine, über `scripts/lib/http.ts`: die `robots.txt` von
+`service.salzburg.gv.at` um 10:30 Uhr (503, das vierte Mal),
+`e-government.bgld.gv.at/impressum` (200), `www.noe.gv.at/noe/Impressum.html`
+(200) und `www.tirol.gv.at/landtag/` (200, für die Anschrift der
+Landtagsdirektion).
