@@ -12,10 +12,7 @@ import {
   FRIST_WEEKS_DE,
   FRIST_WEEKS_SHORT_DE,
   GOVERNMENT_CUT,
-  GRECO_YARDSTICK,
   LAW_ROUTE_DE,
-  MOVERS_DE,
-  PARLIAMENT_TIME_DE,
   MINISTRY_NOTHING_DE,
   accountExampleView,
   accountMeters,
@@ -40,18 +37,7 @@ import {
   fristStartDe,
   fristWeekMeters,
   fristWholeDe,
-  grecoLeadDe,
-  klubsDe,
   lawRouteMeters,
-  lawsInDetailDe,
-  moverRows,
-  moversUnnamedGapDe,
-  moversWholeDe,
-  parliamentDecisionComparedDe,
-  parliamentTimeChart,
-  parliamentTimeGapsDe,
-  parliamentTimeRowViews,
-  parliamentTimeWholeDe,
   readAndCheckedDe,
   lawsWholeDe,
   leftOutHeadDe,
@@ -75,6 +61,25 @@ import {
   startComparedDe,
 } from '../shared/utils/bedingungen'
 import {
+  BEDINGUNGEN_GESETZE,
+  GRECO_YARDSTICK,
+  MOVERS_DE,
+  PARLIAMENT_TIME_DE,
+  grecoLeadDe,
+  klubsDe,
+  lawsInDetailDe,
+  moverClassesIn,
+  moverRows,
+  moversUnnamedGapDe,
+  moversWholeDe,
+  parliamentDecisionComparedDe,
+  parliamentDecisionFallbackDe,
+  parliamentTimeChart,
+  parliamentTimeGapsDe,
+  parliamentTimeRowViews,
+  parliamentTimeWholeDe,
+} from '../shared/utils/bedingungenGesetze'
+import {
   KLUBS_ANNOUNCED_FOR,
   KLUBS_HINTS_UNTIL,
   KLUBS_SECTION_LIVE,
@@ -91,6 +96,7 @@ import {
   previewNoteDe,
 } from '../shared/utils/bedingungenSections'
 import { DATEN_PAGES } from '../shared/utils/daten'
+import { itypOfKind } from '../shared/utils/procedureRoot'
 
 /**
  * The conditions for taking part (28.11.2026): the record holds the count
@@ -747,8 +753,16 @@ describe('who read and who checked', () => {
  * per-law file of the lists of 28.11.2026 (`scripts/lib/lawFigures.ts`).
  */
 describe('the laws one by one, GP XXVIII', () => {
-  const t = r.parliamentTime
-  const m = r.movers
+  const g = BEDINGUNGEN_GESETZE
+  const t = g.parliamentTime
+  const m = g.movers
+
+  it('is of the record\'s period and day, in a file of its own', () => {
+    expect([g.gp, g.readOn]).toEqual([r.gp, r.laws.readOn])
+    // Not in the record a Regierungsvorlage's page imports (06.12.2026).
+    expect(Object.keys(r)).not.toContain('parliamentTime')
+    expect(Object.keys(r)).not.toContain('movers')
+  })
   const groupLaws = () => [...m.groups.flatMap((g) => g.laws), ...m.unnamed, ...m.ausschussantrag, ...m.bundesratsantrag]
 
   it('counts every law „ohne Begutachtung", with a length or as unread with its reason', () => {
@@ -769,9 +783,14 @@ describe('the laws one by one, GP XXVIII', () => {
     expect(sum(t.weeks)).toBe(t.rows.length)
     expect(t.weeks).toHaveLength(Math.floor(t.maxDays / 7) + 1)
     expect(t.weeks.at(-1)).toBeGreaterThan(0)
-    const days = Object.entries(t.byDay).flatMap(([d, n]) => Array.from({ length: n }, () => Number(d))).sort((a, b) => a - b)
-    expect(days).toEqual(t.rows.map((x) => x.days).sort((a, b) => a - b))
-    expect([days[0], days.at(-1), days[Math.floor(days.length / 2)]]).toEqual([t.minDays, t.maxDays, t.medianDays])
+    const days = t.rows.map((x) => x.days).sort((a, b) => a - b)
+    const weeks = Array.from({ length: t.weeks.length }, () => 0)
+    for (const d of days) weeks[Math.floor(d / 7)]!++
+    expect(weeks).toEqual(t.weeks)
+    // The median of an even count is the mean of the two middle days, as `median()` takes it.
+    const mid = Math.floor(days.length / 2)
+    const median = days.length % 2 ? days[mid]! : (days[mid - 1]! + days[mid]!) / 2
+    expect([days[0], days.at(-1), median]).toEqual([t.minDays, t.maxDays, t.medianDays])
   })
 
   it('puts every Antrag law in exactly one group, and the sums add up', () => {
@@ -841,7 +860,7 @@ describe('the figure by Klub', () => {
   })
 
   it('gives every Klub of the record one key, none that its name gives away, none a ministry\'s', () => {
-    const klubs = [...new Set(r.movers.groups.flatMap((g) => g.klubs))].sort()
+    const klubs = [...new Set(BEDINGUNGEN_GESETZE.movers.groups.flatMap((g) => g.klubs))].sort()
     expect(Object.values(KLUB_PREVIEW_KEYS).sort()).toEqual(klubs)
     const keys = Object.keys(KLUB_PREVIEW_KEYS)
     expect(keys).toHaveLength(klubs.length)
@@ -873,13 +892,21 @@ describe('the figure by Klub', () => {
   })
 
   it('shows a Klub, in its preview, the groups it is in and the rows that name no Klub', () => {
-    expect(moverRows(r, 'FPÖ').map((x) => x.key)).toEqual(['FPÖ, GRÜNE, NEOS, ÖVP, SPÖ', 'FPÖ, NEOS, ÖVP, SPÖ', 'ausschussantrag'])
-    expect(moverRows(r).map((x) => x.key)).toHaveLength(r.movers.groups.length + 1)
+    expect(moverRows(undefined, 'FPÖ').map((x) => x.key)).toEqual(['FPÖ, GRÜNE, NEOS, ÖVP, SPÖ', 'FPÖ, NEOS, ÖVP, SPÖ', 'ausschussantrag'])
+    expect(moverRows().map((x) => x.key)).toHaveLength(BEDINGUNGEN_GESETZE.movers.groups.length + 1)
+  })
+
+  it('names in the legend only the classes of the rows shown', () => {
+    expect(moverClassesIn(moverRows())).toEqual(['consulted', 'committee', 'none', 'unknown'])
+    // GRÜNE alone: one law, so its preview's legend names that law's class and no other.
+    const only = moverRows(undefined, 'GRÜNE').filter((x) => x.key === 'GRÜNE')
+    expect(moverClassesIn(only)).toHaveLength(1)
+    expect(moverClassesIn([])).toEqual([])
   })
 })
 
 describe('the sentences of the laws one by one', () => {
-  const clone = (): typeof r => JSON.parse(JSON.stringify(r)) as typeof r
+  const clone = (): typeof BEDINGUNGEN_GESETZE => JSON.parse(JSON.stringify(BEDINGUNGEN_GESETZE)) as typeof BEDINGUNGEN_GESETZE
 
   it('quotes GRECO\'s recommendation with its lead, from one place', () => {
     expect(grecoLeadDe()).toBe('GRECO, die Staatengruppe des Europarats gegen Korruption, hat Österreich 2016 empfohlen,')
@@ -924,6 +951,8 @@ describe('the sentences of the laws one by one', () => {
     expect([c.shortest, c.longest]).toEqual(['kürzeste Zeit 2 Tage', 'längste 127 Tage'])
     expect(parliamentTimeRowViews()[0]).toEqual({ nummer: 'BGBl. I Nr. 150/2024', title: 'Änderung des Bilanzbuchhaltungsgesetzes 2014, des Wirtschaftstreuhandberufsgesetzes 2017 sowie der Gewerbeordnung 1994', citation: '3/A', path: '/entwuerfe/XXVIII/antrag/3', arrived: '24.10.2024', decided: '20.11.2024', days: '27 Tage' })
     expect(parliamentDecisionComparedDe()).toBe('Beide nennen ihn bei 203 der 205 Bundesgesetze der Periode, bei allen denselben Tag.')
+    // The time starts at a committee's report for its own motion, and the reading says so.
+    expect(PARLIAMENT_TIME_DE.reading).toContain('vom Einlangen der Regierungsvorlage oder des Antrags im Parlament, beim Antrag eines Ausschusses von seinem Bericht, bis zum Beschluss im Nationalrat.')
     expect(lawsInDetailDe(62)).toBe('Die 62 Gesetze im Einzelnen')
     expect(lawsInDetailDe(1)).toBe('Das Gesetz im Einzelnen')
   })
@@ -937,10 +966,52 @@ describe('the sentences of the laws one by one', () => {
       { ...a!, reason: 'dates-differ', arrivedOn: a!.arrivedOn, ris: '2024-11-20', parlament: '2024-11-21' },
       { ...b!, reason: 'no-arrival', arrivedOn: null, ris: b!.decidedOn, parlament: null },
     ]
+    const [c, d] = x.parliamentTime.rows
+    x.parliamentTime.rows = x.parliamentTime.rows.slice(2)
+    x.parliamentTime.unread.push({ ...c!, reason: 'no-decision', arrivedOn: c!.arrivedOn, ris: null, parlament: null }, { ...d!, reason: 'no-decision', arrivedOn: d!.arrivedOn, ris: null, parlament: null })
+    // A record that names no day proves no absence at the source: „Nicht lesbar", never „Nicht veröffentlicht".
     expect(parliamentTimeGapsDe(x)).toEqual([
       'Nicht lesbar: Für 1 der 62 Gesetze nennen RIS und Parlament verschiedene Tage für den Beschluss im Nationalrat; es ist nicht gezählt.',
-      'Nicht veröffentlicht: Für 1 der 62 Gesetze nennt das Parlament keinen Tag, an dem der Gegenstand eingelangt ist; es ist nicht gezählt.',
+      'Nicht lesbar: Für 1 der 62 Gesetze fand der Monitor keinen Tag des Einlangens im Parlament; es ist nicht gezählt.',
+      'Nicht lesbar: Für 2 der 62 Gesetze fand der Monitor weder im RIS noch beim Parlament den Tag des Beschlusses im Nationalrat; sie sind nicht gezählt.',
     ])
+  })
+
+  it('claims no agreement of RIS and Parliament where no law has a day in both', () => {
+    const x = clone()
+    x.parliamentTime.decision = { both: 0, same: 0 }
+    expect(parliamentDecisionComparedDe(x)).toBe('Bei keinem der 205 Bundesgesetze der Periode nennen ihn beide.')
+    x.parliamentTime.decision = { both: 203, same: 201 }
+    expect(parliamentDecisionComparedDe(x)).toBe('Beide nennen ihn bei 203 der 205 Bundesgesetze der Periode, bei 201 davon denselben Tag.')
+  })
+
+  it('says how many lengths end on Parliament\'s day, and nothing where none does', () => {
+    expect(BEDINGUNGEN_GESETZE.parliamentTime.rows.filter((x) => x.decidedFrom === 'parlament')).toHaveLength(0)
+    expect(parliamentDecisionFallbackDe()).toBeNull()
+    const x = clone()
+    x.parliamentTime.rows[0]!.decidedFrom = 'parlament'
+    x.parliamentTime.rows[1]!.decidedFrom = 'parlament'
+    expect(parliamentDecisionFallbackDe(x)).toBe('Das ist bei 2 der 62 gezählten Gesetze so.')
+  })
+
+  it('links every law of the two folds to a page the item route accepts, by its kind', () => {
+    const links = [...parliamentTimeRowViews(), ...moverRows().flatMap((row) => row.items)]
+    expect(links).toHaveLength(62 + 67 + 15)
+    for (const l of links) {
+      const [, , gp, segment, inr] = l.path.split('/')
+      expect([gp, inr]).toEqual([BEDINGUNGEN_GESETZE.gp, String(Number.parseInt(l.citation, 10))])
+      // The segments `app/pages/entwuerfe/[gp]/[kind]/[inr].vue` validates (`itypOfKind`).
+      expect(itypOfKind(segment!)).toBe(l.citation.endsWith('/A') ? 'A' : 'I')
+    }
+    const committee = moverRows().find((row) => row.key === 'ausschussantrag')!
+    expect(committee.items.every((l) => l.path.startsWith('/entwuerfe/XXVIII/ausschussantrag/'))).toBe(true)
+  })
+
+  it('shows the row of a committee\'s motions only where there are any', () => {
+    const x = clone()
+    x.movers.ausschussantrag = []
+    expect(moverRows(x).map((row) => row.key)).not.toContain('ausschussantrag')
+    expect(moverRows(x)).toHaveLength(x.movers.groups.length)
   })
 
   it('names a group by its Klubs and shows its share „mit Begutachtung oder Ausschussbegutachtung" with the rest by class', () => {

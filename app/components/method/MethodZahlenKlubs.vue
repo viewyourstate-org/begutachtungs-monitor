@@ -14,8 +14,8 @@
       <dt>Die Klubs stehen so, wie das Parlament die Antragsteller verzeichnet</dt>
       <dd>
         Zu jedem Abgeordneten, der den Antrag eingebracht hat, nennt das
-        Parlament seinen Klub. Eine Zeile fasst die Anträge zusammen, die
-        Abgeordnete derselben Klubs gemeinsam eingebracht haben. In der Zeile
+        Parlament seinen Klub. Eine Zeile fasst die Gesetze zusammen, deren
+        Antrag Abgeordnete derselben Klubs gemeinsam eingebracht haben. In der Zeile
         stehen die Klubs nach dem Alphabet, die Zeilen nach ihrem Namen.
       </dd>
     </div>
@@ -23,7 +23,7 @@
       <dt>Der Antrag eines Ausschusses steht in einer eigenen Zeile</dt>
       <dd>
         Ein Ausschuss stellt den Antrag als Ganzes, nicht einzelne Klubs. Das
-        Parlament verzeichnet dafür keine Antragsteller.
+        Parlament verzeichnet dafür keine Klubs.
       </dd>
     </div>
     <div>

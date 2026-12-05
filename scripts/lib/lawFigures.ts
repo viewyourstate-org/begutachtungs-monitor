@@ -14,17 +14,17 @@
  * without both days stands in `unread` with its reason, an Antrag law whose
  * Klubs cannot all be named in `unnamed`, and the sums are asserted.
  */
+import type { LawRoute } from '../../shared/utils/bedingungen'
 import type {
+  BedingungenGesetzeRecord,
   BedingungenLawRef,
   BedingungenMoverGroup,
   BedingungenMoverLaw,
   BedingungenParliamentTimeRow,
   BedingungenParliamentTimeUnread,
-  BedingungenRecord,
   LawItemRoute,
-  LawRoute,
   LawUnknownReason,
-} from '../../shared/utils/bedingungen'
+} from '../../shared/utils/bedingungenGesetze'
 import { KLUB_NAMES } from '../../shared/utils/clubs'
 import { spanInDays } from '../../shared/utils/format'
 import type { UnknownReason } from '../../server/utils/ris/skippedLaws'
@@ -54,15 +54,13 @@ export interface LawDetail {
   datumNationalrat: string | null
   /**
    * The same day as Parliament's record of the carrying item has it
-   * (`findHouseDecisionDate`); null where it has none or was not read.
+   * (`findHouseDecisionDate`); null where it has none. A record that cannot
+   * be read stops the run that writes this file (`ohneBegutachtung.ts`).
    */
   parlamentBeschluss: string | null
-  /** Whether Parliament's record of the carrying item could be read. */
-  detailRead: boolean
   /**
    * For an Antrag: the movers' Klubs (`moverClubsOf`), upstream order; null
-   * where one of them cannot be named or the record was not read. Absent on
-   * every other route.
+   * where one of them cannot be named. Absent on every other route.
    */
   moverClubs?: string[] | null
 }
@@ -110,7 +108,7 @@ function median(sorted: readonly number[]): number {
  * `decision` compares the two sources' Beschluss over every law of the
  * period, not only these: the check that lets RIS's day stand for both.
  */
-export function parliamentTimeOf(laws: readonly LawDetail[]): BedingungenRecord['parliamentTime'] {
+export function parliamentTimeOf(laws: readonly LawDetail[]): BedingungenGesetzeRecord['parliamentTime'] {
   const none = laws.filter((l) => l.class.kind === 'none')
   const bothDays = laws.filter((l) => l.datumNationalrat && l.parlamentBeschluss)
   const rows: BedingungenParliamentTimeRow[] = []
@@ -144,12 +142,9 @@ export function parliamentTimeOf(laws: readonly LawDetail[]): BedingungenRecord[
   const days = rows.map((r) => r.days).sort((a, b) => a - b)
   const weeks = Array.from({ length: Math.floor(days[days.length - 1]! / 7) + 1 }, () => 0)
   for (const n of days) weeks[Math.floor(n / 7)]!++
-  const byDay: Record<string, number> = {}
-  for (const n of days) byDay[n] = (byDay[n] ?? 0) + 1
   return {
     laws: none.length,
     weeks,
-    byDay,
     medianDays: median(days),
     minDays: days[0]!,
     maxDays: days[days.length - 1]!,
@@ -185,7 +180,7 @@ function moverLawOf(law: LawDetail): BedingungenMoverLaw {
  * ordered by their name, never by size or outcome. Every Klub is one the
  * vote records name (`KLUB_NAMES`).
  */
-export function moversOf(laws: readonly LawDetail[]): BedingungenRecord['movers'] {
+export function moversOf(laws: readonly LawDetail[]): BedingungenGesetzeRecord['movers'] {
   const antrag = laws.filter((l) => l.route === 'antrag')
   const byKey = new Map<string, BedingungenMoverGroup>()
   const unnamed: BedingungenMoverLaw[] = []

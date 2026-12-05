@@ -37,7 +37,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `/zahlen` (28.11.2026): the conditions for taking part, counted for
   a Gesetzgebungsperiode against their official yardsticks and by ministry
   (by ministry once that section is live, `docs/decisions/framing.md`,
-  „„Nach Ministerium" goes live …"), with how they were counted; a dated count, where the pages of the drafts
+  „„Nach Ministerium" goes live …"), the time the laws without a
+  Begutachtung had in Parliament against GRECO's recommendation i
+  (06.12.2026), and the Anträge by the Klubs that moved them against the
+  same recommendation (once that section is live, `KLUBS_SECTION_LIVE`,
+  `docs/decisions/framing.md`, „The Anträge in the Nationalrat by the Klubs
+  that moved them"), with how they were counted; a dated count, where the pages of the drafts
   show the running state (`docs/decisions/framing.md`).
   `/rechtslage` (29.11.2026): what constitution and law require of a
   Begutachtung, and since 04.12.2026 how people can demand a law or vote on

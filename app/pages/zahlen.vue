@@ -111,20 +111,9 @@ import {
   fristExactDe,
   fristStartDe,
   fristWholeDe,
-  GRECO_YARDSTICK,
   LAW_ROUTE_DE,
+  LAW_ROUTES,
   lawRouteMeters,
-  lawsInDetailDe,
-  MOVERS_DE,
-  moverRows,
-  moversUnnamedGapDe,
-  moversWholeDe,
-  PARLIAMENT_TIME_DE,
-  parliamentDecisionComparedDe,
-  parliamentTimeChart,
-  parliamentTimeGapsDe,
-  parliamentTimeRowViews,
-  parliamentTimeWholeDe,
   type LawRoute,
   lawsWholeDe,
   leftOutHeadDe,
@@ -137,6 +126,22 @@ import {
   sharedViews,
   startComparedDe,
 } from '#shared/utils/bedingungen'
+import {
+  GRECO_YARDSTICK,
+  lawsInDetailDe,
+  MOVERS_DE,
+  moverClassesIn,
+  moverRows,
+  moversUnnamedGapDe,
+  moversWholeDe,
+  PARLIAMENT_TIME_DE,
+  parliamentDecisionComparedDe,
+  parliamentDecisionFallbackDe,
+  parliamentTimeChart,
+  parliamentTimeGapsDe,
+  parliamentTimeRowViews,
+  parliamentTimeWholeDe,
+} from '#shared/utils/bedingungenGesetze'
 
 usePageSeo({
   title: DATEN_TITLE_DE.zahlen,
@@ -176,7 +181,7 @@ const lawsWithoutLink = { path: '/entwuerfe', query: { begutachtung: 'ohne', sta
  * dashed and set apart. The order is the record's (`LAW_ROUTES`,
  * `ACCOUNT_CLASS_DE`): ways and statements, never actors.
  */
-const LAW_STACK: Record<LawRoute, Pick<StackRow, 'tone' | 'term' | 'apart'>> = {
+const LAW_STACK: Record<LawRoute, Pick<StackRow, 'term' | 'apart'> & { tone: StackTone }> = {
   consulted: { tone: 'ink' },
   committee: { tone: 'dark', term: 'bedingungen-ausschussbegutachtung' },
   exempt: { tone: 'mid', term: 'bedingungen-budgetverfahren' },
@@ -216,13 +221,20 @@ const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[]
  * THE TIME IN PARLIAMENT IN ONE TONE (06.12.2026). GRECO names no length,
  * so no week is set apart: every column in the dark grey. Not ink and not
  * the light grey: in the Frist's chart below they are the two sides of the
- * Regelfall, and either would borrow that meaning. One column per week, from
- * 0 to the longest, none open (`parliamentTimeChart`).
+ * Regelfall, a split by a yardstick, and either would read as one side of a
+ * split this chart does not have. The dark grey is not free either: section
+ * 1 gives it to the Ausschussbegutachtung (`LAW_STACK`). It stays because
+ * there it is one segment of a bar among five, named in that bar's legend,
+ * while here every column has it and the chart has its own caption: one
+ * tone throughout marks no class, and nothing in this chart is a law with
+ * an Ausschussbegutachtung to confuse it with. One column per week, from 0
+ * to the longest, none open (`parliamentTimeChart`).
  */
 const time = parliamentTimeChart()
 const timeColumns: ChartColumn[] = time.columns.map((c) => ({ ...c, tone: 'dark' }))
 const timeGaps = parliamentTimeGapsDe()
 const timeRows = parliamentTimeRowViews()
+const decisionFallback = parliamentDecisionFallbackDe()
 const earlyWhole = earlyWholeDe()
 const split = earlySplit()
 /*
@@ -270,17 +282,17 @@ const leftOut = leftOutViews()
  * share per row, „mit Begutachtung oder Ausschussbegutachtung", its count at
  * the left, its percentage at the right, and a bar in section 1's tones
  * (`LAW_STACK`), so a class reads the same here as in the whole above. The
- * head's legend names only the classes some row has. The rows without Klubs
+ * head's legend names only the classes some shown row has, so a Klub's
+ * preview names none that only other rows have (`moverClassesIn`). The rows without Klubs
  * (a committee's motion, the Bundesrat's) stand last, set apart as the gap
  * of the sources is in a legend: space and a hairline.
  */
-const KLUB_ROUTES: readonly LawRoute[] = ['consulted', 'committee', 'exempt', 'none', 'unknown']
 const allMovers = moverRows()
-const movers = computed(() => (previewKlub.value ? moverRows(r, previewKlub.value) : allMovers))
+const movers = computed(() => (previewKlub.value ? moverRows(undefined, previewKlub.value) : allMovers))
 const klubRows = computed(() => movers.value.filter((m) => m.klubs.length))
 const otherRows = computed(() => movers.value.filter((m) => !m.klubs.length))
-const klubLegend = KLUB_ROUTES.filter((k) => allMovers.some((m) => m[k] > 0)).map((k) => ({ key: k, label: LAW_ROUTE_DE[k], tone: LAW_STACK[k].tone as StackTone }))
-const moverSegments = (m: (typeof allMovers)[number]) => KLUB_ROUTES.map((k) => ({ key: k, part: m[k], tone: LAW_STACK[k].tone as StackTone }))
+const klubLegend = computed(() => moverClassesIn(movers.value).map((k) => ({ key: k, label: LAW_ROUTE_DE[k], tone: LAW_STACK[k].tone })))
+const moverSegments = (m: (typeof allMovers)[number]) => LAW_ROUTES.map((k) => ({ key: k, part: m[k], tone: LAW_STACK[k].tone }))
 const moversUnnamed = moversUnnamedGapDe()
 const moverLawCount = computed(() => movers.value.reduce((n, m) => n + m.items.length, 0))
 
@@ -456,22 +468,16 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ lawsInDetailDe(timeRows.length) }}</template>
-          <dl class="mt-2 divide-y divide-hairline border-y border-hairline text-sm">
-            <div v-for="t in timeRows" :key="t.nummer" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-              <dt class="text-ink">{{ t.nummer }}</dt>
-              <dd class="mt-0.5 sm:mt-0">
-                <span class="block text-ink">{{ t.title }}</span>
-                <span class="block text-ink-secondary"><NuxtLink :to="t.path" class="link-inline">{{ t.citation }}</NuxtLink> ·&nbsp;{{ PARLIAMENT_TIME_DE.arrived }} {{ t.arrived }} ·&nbsp;{{ PARLIAMENT_TIME_DE.decided }} {{ t.decided }} ·&nbsp;<span class="text-ink">{{ t.days }}</span></span>
-              </dd>
-            </div>
-          </dl>
+          <LawRefList :laws="timeRows" class="mt-2">
+            <template #facts="{ law: t }">{{ PARLIAMENT_TIME_DE.arrived }} {{ t.arrived }} ·&nbsp;{{ PARLIAMENT_TIME_DE.decided }} {{ t.decided }} ·&nbsp;<span class="text-ink">{{ t.days }}</span></template>
+          </LawRefList>
         </Disclosure>
       </template>
       <template #credits>
         <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_ONE_BY_ONE" :marked="false" own="Zählung">
           <SourceItems :sources="SOURCES_ONE_BY_ONE" />
           <template #method>
-            <MethodZahlenZeit :decision="parliamentDecisionComparedDe()" />
+            <MethodZahlenZeit :decision="parliamentDecisionComparedDe()" :fallback="decisionFallback" />
           </template>
         </SectionCredits>
       </template>
@@ -787,15 +793,9 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <template #summary>{{ lawsInDetailDe(moverLawCount) }}</template>
           <template v-for="(m, i) in movers" :key="m.key">
             <p class="text-sm font-medium text-ink" :class="i ? 'mt-4' : 'mt-2'">{{ m.name }}</p>
-            <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
-              <div v-for="l in m.items" :key="l.nummer" class="py-2 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-4">
-                <dt class="text-ink">{{ l.nummer }}</dt>
-                <dd class="mt-0.5 sm:mt-0">
-                  <span class="block text-ink">{{ l.title }}</span>
-                  <span class="block text-ink-secondary"><NuxtLink :to="l.path" class="link-inline">{{ l.citation }}</NuxtLink> ·&nbsp;{{ l.classLabel }}</span>
-                </dd>
-              </div>
-            </dl>
+            <LawRefList :laws="m.items" class="mt-1">
+              <template #facts="{ law }">{{ law.classLabel }}</template>
+            </LawRefList>
           </template>
         </Disclosure>
       </template>

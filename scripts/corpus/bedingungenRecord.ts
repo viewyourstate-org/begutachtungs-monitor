@@ -39,7 +39,9 @@
  * the per-law file the classification script wrote, by the definitions of
  * `scripts/lib/lawFigures.ts` (which that script prints row by row). The
  * file has to be the same count as the totals: the same read days, the
- * same number of laws and of each class.
+ * same number of laws and of each class. Written to
+ * `shared/data/bedingungen-gesetze.json`, beside the record, not into it
+ * (06.12.2026): only `/zahlen` reads the laws one by one.
  *
  * It stops, naming the Vorlage, when a Vorlage with a linked draft has no
  * class or one outside 1–5, and when any input is missing.
@@ -57,6 +59,7 @@ import type {
   BedingungenRecord,
   BedingungenSharedVorlage,
 } from '../../shared/utils/bedingungen'
+import type { BedingungenGesetzeRecord } from '../../shared/utils/bedingungenGesetze'
 import { argPair } from '../lib/args'
 import { moversOf, parliamentTimeOf, type LawsFile } from '../lib/lawFigures'
 
@@ -73,6 +76,7 @@ const lawsFile = argPair('laws') ?? join('.cache', 'ohne-begutachtung', `${gp}-t
 const lawsDetailFile = argPair('laws-detail') ?? join('.cache', 'ohne-begutachtung', `${gp}-laws.json`)
 const classesFile = join('data', `bedingungen-gp${gpNumber}-klassen.json`)
 const OUT = join('shared', 'data', 'bedingungen.json')
+const OUT_GESETZE = join('shared', 'data', 'bedingungen-gesetze.json')
 
 function fail(message: string): never {
   console.error(message)
@@ -383,12 +387,16 @@ const ministryRows = [...rowsByName.values()].sort((a, b) => a.name.localeCompar
 
 // --- the laws one by one --------------------------------------------------------
 
-/* `parliamentTimeOf` and `moversOf` assert their own sums; the two below
- * hold them to the totals the page's section 1 shows. */
+/* `parliamentTimeOf` and `moversOf` assert their own sums, and the file's
+ * classes were held to the totals above, so the time figure's whole is
+ * `laws.none` by construction. Left to hold: the movers' figure keeps every
+ * law that came by a motion, of members, of a committee or of the
+ * Bundesrat, none lost between the routes. */
 const parliamentTime = parliamentTimeOf(lawsDetail.laws)
-if (parliamentTime.rows.length + parliamentTime.unread.length !== laws.none) fail(`Zeit im Parlament: ${parliamentTime.rows.length} + ${parliamentTime.unread.length} ≠ ${laws.none} ohne Begutachtung`)
 const movers = moversOf(lawsDetail.laws)
-if (movers.groups.reduce((n, g) => n + g.laws.length, 0) + movers.unnamed.length !== movers.antragLaws) fail(`Anträge nach Klubs: die Gruppen ergeben nicht die ${movers.antragLaws} Gesetze`)
+const byMotion = lawsDetail.laws.filter((l) => l.route === 'antrag' || l.route === 'ausschussantrag' || l.route === 'bundesratsantrag').length
+const inMovers = movers.antragLaws + movers.ausschussantrag.length + movers.bundesratsantrag.length
+if (inMovers !== byMotion) fail(`Anträge nach Klubs: ${inMovers} Gesetze in der Zählung, ${byMotion} aus einem Antrag in ${lawsDetailFile}`)
 
 // --- the record -----------------------------------------------------------------
 
@@ -438,8 +446,6 @@ const record: BedingungenRecord = {
     exempt: laws.exempt,
     unknown: laws.unknown,
   },
-  parliamentTime,
-  movers,
   sinceCut: {
     since,
     drafts: cut.length,
@@ -461,5 +467,11 @@ const record: BedingungenRecord = {
   },
 }
 
+/* The laws one by one in a file of their own (06.12.2026): only `/zahlen`
+ * reads them, and the record above is imported by a Regierungsvorlage's
+ * page too. One day for both: `laws.readOn`. */
+const gesetze: BedingungenGesetzeRecord = { gp, readOn: laws.listsReadOn, parliamentTime, movers }
+
 await writeFile(OUT, `${JSON.stringify(record, null, 1)}\n`)
+await writeFile(OUT_GESETZE, `${JSON.stringify(gesetze, null, 1)}\n`)
 console.log(`${OUT}: GP ${gp}, gezählt am ${record.countedOn}, ${drafts.length} Entwürfe, ${linkedVorlagen.length} Regierungsvorlagen mit Entwurf, ${ministryRows.length} Ministerien ab ${since}`)

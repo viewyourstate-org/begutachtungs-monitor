@@ -21,7 +21,7 @@
  * right half, so it stays in the frame at phone width. A column's count
  * stands over the rule, on the ground, so a median inside a column cuts no
  * digit (06.12.2026). Over a dozen columns, the phone names every other
- * edge. `range`: the
+ * edge, and always the first and the last (`edgeHiddenOnPhone`). `range`: the
  * smallest and largest value, in a line under the axis.
  *
  * Every figure is printed text, never a hover. The columns are hidden from
@@ -33,6 +33,7 @@
  * for its count and the marker's label; the scale is the tallest column.
  */
 import { STACK_TONE, columnsStyle, type ChartColumn, type StackRow } from '~/utils/chart'
+import { edgeHiddenOnPhone } from '~/utils/histogramEdges'
 
 const props = defineProps<{
   columns: readonly ChartColumn[]
@@ -57,8 +58,6 @@ function height(part: number): string {
 
 const grid = computed(() => columnsStyle(props.columns.length))
 const markerRight = computed(() => (props.marker?.at ?? 0) < 50)
-/* Over a dozen columns a phone cannot hold a number at every edge: below `sm` only the even ones stand (06.12.2026, the time in Parliament, 19 columns). */
-const thinEdges = computed(() => props.columns.length > 12)
 </script>
 
 <template>
@@ -94,7 +93,7 @@ const thinEdges = computed(() => props.columns.length > 12)
           v-for="(e, i) in edges"
           :key="i"
           class="absolute"
-          :class="[i === 0 ? '' : i === edges.length - 1 ? '-translate-x-full' : '-translate-x-1/2', thinEdges && i % 2 ? 'max-sm:hidden' : '']"
+          :class="[i === 0 ? '' : i === edges.length - 1 ? '-translate-x-full' : '-translate-x-1/2', edgeHiddenOnPhone(i, columns.length) ? 'max-sm:hidden' : '']"
           :style="{ left: `${(100 * i) / columns.length}%` }"
         >{{ e }}</span>
       </div>

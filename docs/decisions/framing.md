@@ -540,7 +540,12 @@ names its remainder; each yardstick was read at its source that day.
   the even weeks named on the axis. Until then the last column was open
   from nine weeks (`PARLIAMENT_WEEKS_OPEN_FROM`, gone). All columns in one
   tone, the dark grey: ink and the light grey are the two sides of the
-  Regelfall in the Frist's chart, and either would borrow that meaning.
+  Regelfall in the Frist's chart, and either would read as one side of a
+  split this chart does not have. The dark grey is section 1's tone of the
+  Ausschussbegutachtung; it stays because there it is one segment among
+  five, named in its bar's legend, while here it fills every column under
+  a caption of its own, so it marks no class, and no law of this chart has
+  an Ausschussbegutachtung to be confused with it.
   No column is set apart by tone and no week is marked: GRECO asks
   for „angemessene Fristen" and names no length, and a week of our own
   would be a yardstick of our own. The yardstick frame quotes the

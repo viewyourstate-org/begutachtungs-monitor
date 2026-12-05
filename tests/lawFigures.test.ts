@@ -21,7 +21,6 @@ function law(over: Partial<LawDetail> = {}): LawDetail {
     arrivedOn: '2025-10-01',
     datumNationalrat: '2025-10-22',
     parlamentBeschluss: '2025-10-22',
-    detailRead: true,
     moverClubs: ['SPÖ', 'ÖVP', 'NEOS'],
     ...over,
   }
@@ -61,7 +60,6 @@ describe('the time in Parliament', () => {
     const t = parliamentTimeOf([days(2), days(13), days(14), days(36)])
     expect(t.weeks).toEqual([1, 1, 1, 0, 0, 1])
     expect([t.medianDays, t.minDays, t.maxDays]).toEqual([13.5, 2, 36])
-    expect(t.byDay).toEqual({ 2: 1, 13: 1, 14: 1, 36: 1 })
   })
 
   it('compares the two sources\' Beschluss over every law, not only those without a Begutachtung', () => {

@@ -35,7 +35,8 @@
  * class, the item's Einlangen, the Nationalrat's Beschluss from RIS and from
  * Parliament's record of the item (`findHouseDecisionDate`), and for an
  * Antrag the movers' Klubs (`moverClubsOf`). That reads the detail record
- * of every carrying item, four at a time, cached like the others. The
+ * of every carrying item, four at a time, cached like the others; one that
+ * cannot be read stops the run before the file is written. The
  * record reads it for the two figures `scripts/lib/lawFigures.ts` defines,
  * and this script prints them row by row, with every day the two sources
  * disagree on.
@@ -72,7 +73,7 @@ import { pool } from '../lib/async'
 import type { SkippedRow } from '../lib/skippedReport'
 import { moversOf, parliamentTimeOf, type LawDetail, type LawsFile } from '../lib/lawFigures'
 import type { BgblRecord } from '../../server/utils/ris/bgblJoin'
-import type { LawItemRoute } from '../../shared/utils/bedingungen'
+import type { LawItemRoute } from '../../shared/utils/bedingungenGesetze'
 
 const SCRIPT = 'corpus/ohneBegutachtung'
 const CONCURRENCY = 4
@@ -328,14 +329,15 @@ for (const { record, class: c } of buaLaws) {
  * does), and a law keyed by such a number stays `unknown` there. */
 const vorlageByInr = new Map(vorlagen.map((v) => [v.inr, v]))
 const antragByInr = new Map(antraege.map((a) => [a.inr, a]))
-let gabrByInr: Map<number, ParliamentItem> | null = null
-async function bundesratsantraege(): Promise<Map<number, ParliamentItem>> {
-  if (gabrByInr) return gabrByInr
-  const rows = (await cachedJson(join(cacheDir, gp, 'list101-gabr.json'), () => filterList(101, { GP_CODE: [gp], ITYP: ['I'], DOKTYP: ['GABR', 'GABR13'] }))).rows ?? []
-  const foreign = foreignDoktype(rows, ['GABR', 'GABR13'])
-  if (foreign) throw new Error(`Liste 101: der DOKTYP-Filter hat nicht gegriffen (${foreign})`)
-  gabrByInr = new Map(rows.map(toItem(mapVorlageRow)).map((i) => [i.inr, i]))
-  return gabrByInr
+/* The pending read, not its result: four workers of the pool may ask at once, and the list is read once. */
+let gabrByInr: Promise<Map<number, ParliamentItem>> | null = null
+function bundesratsantraege(): Promise<Map<number, ParliamentItem>> {
+  return (gabrByInr ??= (async () => {
+    const rows = (await cachedJson(join(cacheDir, gp, 'list101-gabr.json'), () => filterList(101, { GP_CODE: [gp], ITYP: ['I'], DOKTYP: ['GABR', 'GABR13'] }))).rows ?? []
+    const foreign = foreignDoktype(rows, ['GABR', 'GABR13'])
+    if (foreign) throw new Error(`Liste 101: der DOKTYP-Filter hat nicht gegriffen (${foreign})`)
+    return new Map(rows.map(toItem(mapVorlageRow)).map((i) => [i.inr, i]))
+  })())
 }
 
 type Carrying = Pick<LawDetail, 'route' | 'item' | 'arrivedOn'>
@@ -371,10 +373,15 @@ const lawDetails: LawDetail[] = await pool(classified, CONCURRENCY, async ({ rec
   if ((c.kind === 'none' || c.kind === 'committee') && (c.item.kind !== own.route || c.item.inr !== own.item?.inr || c.item.citation !== own.item.citation)) {
     throw new Error(`${record.nummer}: die Klassifikation nennt ${c.item.kind} ${c.item.citation}, der Weg hier ${own.route} ${own.item?.citation ?? '–'}`)
   }
+  /* A record that cannot be read stops the run: the per-law file feeds a
+   * dated record, and a law without its Beschluss or its Klubs would stand
+   * there as a gap of the source when it is a failed read of ours. */
   let detail: ItemDetail | null = null
   if (own.item) {
-    const { ityp, inr } = own.item
-    detail = await cachedJson<ItemDetail>(join(cacheDir, gp, `${ityp}-${inr}.json`), () => getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${inr}?json=True`, http)).catch(() => null)
+    const { ityp, inr, citation } = own.item
+    detail = await cachedJson<ItemDetail>(join(cacheDir, gp, `${ityp}-${inr}.json`), () => getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${inr}?json=True`, http)).catch((e: unknown) => {
+      throw new Error(`${record.nummer}: der Datensatz von ${citation} ist nicht lesbar (${e instanceof Error ? e.message : String(e)}) – Lauf abgebrochen, ${gp}-laws.json nicht geschrieben`, { cause: e })
+    })
   }
   return {
     key: bgblIKey(record.nummer)!,
@@ -386,7 +393,6 @@ const lawDetails: LawDetail[] = await pool(classified, CONCURRENCY, async ({ rec
     class: c.kind === 'consulted' ? { kind: c.kind, via: c.via } : c.kind === 'exempt' || c.kind === 'unknown' ? { kind: c.kind, reason: c.reason } : { kind: c.kind },
     datumNationalrat: record.datumNationalrat,
     parlamentBeschluss: detail ? findHouseDecisionDate(detail.content?.phase) : null,
-    detailRead: detail !== null,
     ...(own.route === 'antrag' ? { moverClubs: detail ? moverClubsOf(detail.content?.names, detail.content?.vote) : null } : {}),
   }
 })
@@ -405,8 +411,6 @@ say(`--- Gesetze nach Weg ins Parlament (${lawDetails.length}; ${join(cacheDir, 
 for (const [route, byClass] of routeTotals) {
   say(`  ${route.padEnd(18)} ${String([...byClass.values()].reduce((a, b) => a + b, 0)).padStart(4)}   ${[...byClass].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ')}`)
 }
-const unreadDetails = lawDetails.filter((l) => l.item && !l.detailRead)
-if (unreadDetails.length) say(`  Datensatz des Gegenstands nicht lesbar: ${unreadDetails.map((l) => `${l.nummer} (${l.item!.citation})`).join(', ')}`)
 
 // The Beschluss in both sources, for every law: each disagreement by hand.
 const bothDays = lawDetails.filter((l) => l.datumNationalrat && l.parlamentBeschluss)
@@ -423,7 +427,7 @@ say(`--- Zeit im Parlament, Gesetze ohne Begutachtung (${time.laws}: ${time.rows
 for (const t of time.rows) say(`  ${t.nummer.padEnd(20)} ${t.citation.padEnd(10)} ${t.arrivedOn} → ${t.decidedOn} ${t.decidedFrom === 'ris' ? '(RIS)' : '(Parl)'} ${String(t.days).padStart(4)} Tage  ${t.title}`)
 for (const u of time.unread) say(`  ${u.nummer.padEnd(20)} ${u.citation.padEnd(10)} NICHT GEZÄHLT: ${u.reason} (Einlangen ${u.arrivedOn ?? '–'}, RIS ${u.ris ?? '–'}, Parlament ${u.parlament ?? '–'})  ${u.title}`)
 say(`  Spalten, ganze Wochen: ${time.weeks.map((n, w) => `${w}:${n}`).join(' ')}`)
-say(`  Median ${time.medianDays} Tage, kürzeste ${time.minDays}, längste ${time.maxDays}; 0 Tage: ${time.byDay[0] ?? 0}`)
+say(`  Median ${time.medianDays} Tage, kürzeste ${time.minDays}, längste ${time.maxDays}; 0 Tage: ${time.rows.filter((t) => t.days === 0).length}`)
 
 // Figure 2: the Antrag laws by the Klubs that moved them.
 const movers = moversOf(lawDetails)

@@ -115,7 +115,9 @@ export function previewNoteDe(ministry: string): { lead: string; rest: string } 
  * error it reports is checked at the document and corrected in the record
  * first. A SWITCH SET BY HAND, NEVER A DATE, as `MINISTRIES_SECTION_LIVE`:
  * setting it to `true` is the whole change, and the clause „auch nach
- * Klubs" in the page's description and on `/daten` follows. The record keeps
+ * Klubs" in the page's description and on `/daten` follows. So must
+ * `docs/decisions/legal.md`, whose `/zahlen` entry names the Klubs' figure
+ * „once that section is live": by hand, in the same change. The record keeps
  * the rows either way; the switch decides what a reader of the page sees.
  */
 export const KLUBS_SECTION_LIVE: boolean = false
