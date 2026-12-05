@@ -38,6 +38,16 @@ const { data, status, error, refresh } = useFetch<ZugriffePayload>('/api/zugriff
 const TAGE_STEP = 14
 const tage = usePagedList(() => data.value?.tage ?? [], TAGE_STEP, [])
 
+/**
+ * „Was aufgerufen wird" opens on the ten most-read page classes, the rest
+ * behind `ListMore` (05.12.2026, maintainer): the classes had grown to 27
+ * rows. The subscription table shares the pager and stays below a step,
+ * so no foot shows there.
+ */
+const SEITEN_STEP = 10
+const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [])
+const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
+
 /** Names for the page classes of `server/utils/zaehlung/klassen.ts`. */
 const KLASSE_NAME: Record<string, string> = {
   start: 'Startseite',
@@ -179,8 +189,8 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
         <ProseSection v-if="stats.seit" id="seiten" heading="Was aufgerufen wird">
           <TableFrame
             v-for="(tabelle, i) in [
-              { kopf: 'Seite', zahl: 'Aufrufe', caption: 'Seitenaufrufe seit Beginn der Zählung nach Art der Seite', zeilen: stats.nachSeite },
-              { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo },
+              { kopf: 'Seite', zahl: 'Aufrufe', caption: 'Seitenaufrufe seit Beginn der Zählung nach Art der Seite', zeilen: stats.nachSeite, liste: nachSeite },
+              { kopf: 'Abonnement', zahl: 'Abrufe', caption: 'Abrufe von Feed und Kalenderdateien seit Beginn der Zählung', zeilen: stats.nachAbo, liste: nachAbo },
             ]"
             :key="tabelle.kopf"
             :class="i ? 'mt-4' : 'mt-6'"
@@ -197,7 +207,7 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
               </thead>
               <tbody :class="TABLE_BODY" class="text-ink">
                 <tr
-                  v-for="row in tabelle.zeilen"
+                  v-for="row in tabelle.liste.shown.value"
                   :key="row.klasse"
                   :class="KLASSE_ENTFALLEN.has(row.klasse) && 'text-ink-muted'"
                 >
@@ -211,6 +221,13 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
                 </tr>
               </tbody>
             </table>
+            <ListMore
+              :visible="tabelle.liste.visible.value"
+              :total="tabelle.zeilen.length"
+              :step="SEITEN_STEP"
+              @more="tabelle.liste.more()"
+              @all="tabelle.liste.all()"
+            />
           </TableFrame>
         </ProseSection>
 
