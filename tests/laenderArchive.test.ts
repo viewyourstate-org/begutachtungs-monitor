@@ -3,17 +3,18 @@
  * (`deploy/bin/laender-archive.mjs`, 05.12.2026; docs/decisions/legal.md):
  * the rule against every letter title the readers and fixtures show, against
  * every other document title the recorded pages yield, and the prune of what
- * was stored before the rules (titles and robots.txt), on a temporary
- * directory; robots.txt, for the daily run and the prune, against a stand-in
- * network.
+ * was stored before the rules (titles and robots.txt), its dry run's plan and
+ * the removal of exactly that plan, on a temporary directory; robots.txt, for
+ * the daily run and the dry run, against a stand-in network.
  */
+import { createHash } from 'node:crypto'
 import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation, LandDocument } from '#shared/types'
-import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseRobots, prune, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
+import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseArgs, parseRobots, pruneApply, prunePlan, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
@@ -227,6 +228,12 @@ describe('the daily run skips them before the index is asked', () => {
   })
 })
 
+/** The plan's id as the head defines it, computed here on its own. */
+const planIdOf = (entries: { reason: string; sha256: string; url: string }[]) =>
+  createHash('sha256').update(entries.map((e) => `${e.reason} ${e.sha256} ${e.url}`).sort().join('\n')).digest('hex').slice(0, 12)
+const planEntry = (e: { url: string; land: string; draft: string; title: string; sha256: string; bytes: number }, reason: string) =>
+  ({ url: e.url, land: e.land, draft: e.draft, title: e.title, sha256: e.sha256, bytes: e.bytes, reason })
+
 describe('prune — what was stored before the rules', () => {
   let dir = ''
   const sha = (c: string) => c.repeat(64)
@@ -237,10 +244,17 @@ describe('prune — what was stored before the rules', () => {
   const KEPT = { url: 'https://www.ktn.gv.at/vo.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Verordnungsentwurf', sha256: sha('c'), bytes: 1 }
   const MISFILED_STORED = { url: MISFILED[0]!.url, land: 'sbg', draft: 'sbg-23088', title: 'Entwurf', sha256: sha('d'), bytes: 1 }
   const GONE = { url: 'https://www.ktn.gv.at/weg.pdf', land: 'ktn', draft: 'ktn-v1', title: 'Anschreiben', status: 404 }
+  const PLANNED = [planEntry(LETTER_ONLY, 'letter'), planEntry(LETTER_SHARED, 'letter'), planEntry(MISFILED_STORED, 'stellungnahme')]
+  const WRITTEN = '2026-12-05T09:00:00.000Z'
+  const APPLIED = '2026-12-05T10:00:00.000Z'
   // No host here has a robots.txt: these tests are about the title rules.
   const noRobots = (async () => new Response('', { status: 404 })) as typeof fetch
-  const run = (options: Parameters<typeof prune>[1] = {}) => prune(dir, { fetchImpl: noRobots, pauseMs: 0, log: () => {}, ...options })
-  const entryLines = (lines: string[]) => lines.filter((l) => /^(would remove|removed) /.test(l))
+  const plan = (options: Parameters<typeof prunePlan>[1] = {}) => prunePlan(dir, { fetchImpl: noRobots, pauseMs: 0, log: () => {}, now: () => WRITTEN, ...options })
+  const apply = (id: string | undefined, options: Parameters<typeof pruneApply>[2] = {}) => pruneApply(dir, id, { log: () => {}, now: () => APPLIED, ...options })
+  const planPath = () => join(dir, 'prune-plan.json')
+  const readPlan = async () => JSON.parse(await readFile(planPath(), 'utf8'))
+  const entryLines = (lines: string[]) => lines.filter((l) => /^(would remove|removed|skipped) /.test(l))
+  const append = (...entries: object[]) => writeFile(join(dir, 'docs', 'index.jsonl'), entries.map(line).join(''), { flag: 'a' })
 
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'bm-laender-archive-'))
@@ -262,37 +276,85 @@ describe('prune — what was stored before the rules', () => {
     lists: await readdir(join(dir, 'lists')),
   })
 
-  it('a dry run lists every entry and changes nothing', async () => {
+  it('the dry run lists every entry, writes them as the plan, names its id last, and changes neither the store nor the index', async () => {
     const before = await snapshot()
     const lines: string[] = []
-    const r = await run({ log: (l) => lines.push(l) })
-    expect(r).toEqual({ entries: 3, files: 2, bytes: 2, shared: 1 })
+    const r = await plan({ log: (l) => lines.push(l) })
+    const id = planIdOf(PLANNED)
+    expect(r).toEqual({ id, entries: 3, files: 2, bytes: 2, shared: 1 })
     expect(entryLines(lines)).toEqual([
       `would remove letter ktn ktn-v1615 „Anschreiben" https://www.ktn.gv.at/brief.pdf (${sha('a')}.pdf)`,
       `would remove letter t t-vcecc „Begutachtungsschreiben extern" ${LETTER_SHARED.url} (file kept: another URL stores the same content)`,
       `would remove stellungnahme sbg sbg-23088 „Entwurf" ${MISFILED_STORED.url} (${sha('d')}.pdf)`,
     ])
-    expect(lines.at(-1)).toBe('prune: 3 URLs, 2 files to delete (2 bytes), 1 file kept for a URL that stays; dry run, nothing changed (add --apply to remove)')
+    expect(lines.slice(-2)).toEqual([
+      'prune: 3 URLs, 2 files to delete (2 bytes), 1 file kept for a URL that stays; dry run, store and index unchanged',
+      `prune: plan ${id} written; read the list above, then remove exactly this with --prune --apply ${id}`,
+    ])
     expect(await snapshot()).toEqual(before)
+    expect(await readPlan()).toEqual({ id, writtenAt: WRITTEN, entries: PLANNED })
   })
 
-  it('--apply deletes a file no kept URL shares, keeps a shared one, and appends a line per URL', async () => {
+  it('two dry runs over the same store give the same id; each replaces the plan', async () => {
+    const first = await plan()
+    const second = await plan({ now: () => '2026-12-05T09:30:00.000Z' })
+    expect(second.id).toBe(first.id)
+    expect(await readPlan()).toMatchObject({ id: first.id, writtenAt: '2026-12-05T09:30:00.000Z' })
+    // Any difference in what would go changes it.
+    await append({ url: 'https://www.ktn.gv.at/brief2.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Begleitschreiben', sha256: sha('c'), bytes: 1 })
+    expect((await plan()).id).not.toBe(first.id)
+  })
+
+  it('with nothing to remove the dry run writes no plan, removes one left from before, and says so', async () => {
+    await writeFile(join(dir, 'docs', 'index.jsonl'), [KEPT].map(line).join(''))
+    await writeFile(planPath(), JSON.stringify({ id: 'abc123def456', writtenAt: WRITTEN, entries: [] }))
+    const lines: string[] = []
+    expect(await plan({ log: (l) => lines.push(l) })).toEqual({ id: null, entries: 0, files: 0, bytes: 0, shared: 0 })
+    expect(existsSync(planPath())).toBe(false)
+    expect(lines.at(-1)).toBe('prune: nothing to remove, so no plan written; the plan of an earlier dry run is removed')
+    lines.length = 0
+    await plan({ log: (l) => lines.push(l) })
+    expect(lines.at(-1)).toBe('prune: nothing to remove, so no plan written')
+  })
+
+  it('--apply with the plan\'s id deletes a file no kept URL shares, keeps a shared one, appends a line per URL, and removes the plan', async () => {
     const before = await snapshot()
-    await run({ apply: true, now: () => '2026-12-05T10:00:00.000Z' })
+    const { id } = await plan()
+    const lines: string[] = []
+    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, skipped: 0, files: 2, bytes: 2, shared: 1 })
     const after = await snapshot()
     expect(after.docs).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
     expect(after.lists).toEqual(before.lists)
     expect(after.index.startsWith(before.index)).toBe(true)
     expect(after.index.slice(before.index.length).trim().split('\n').map((l) => JSON.parse(l))).toEqual([
-      { url: LETTER_ONLY.url, land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', removed: 'letter', removedAt: '2026-12-05T10:00:00.000Z' },
-      { url: LETTER_SHARED.url, land: 't', draft: 't-vcecc', title: 'Begutachtungsschreiben extern', removed: 'letter', removedAt: '2026-12-05T10:00:00.000Z' },
-      { url: MISFILED_STORED.url, land: 'sbg', draft: 'sbg-23088', title: 'Entwurf', removed: 'stellungnahme', removedAt: '2026-12-05T10:00:00.000Z' },
+      { url: LETTER_ONLY.url, land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', removed: 'letter', removedAt: APPLIED },
+      { url: LETTER_SHARED.url, land: 't', draft: 't-vcecc', title: 'Begutachtungsschreiben extern', removed: 'letter', removedAt: APPLIED },
+      { url: MISFILED_STORED.url, land: 'sbg', draft: 'sbg-23088', title: 'Entwurf', removed: 'stellungnahme', removedAt: APPLIED },
     ])
-    // The history says what happened, and the next prune finds nothing left.
+    expect(entryLines(lines)).toEqual([
+      `removed letter ktn ktn-v1615 „Anschreiben" https://www.ktn.gv.at/brief.pdf (${sha('a')}.pdf)`,
+      `removed letter t t-vcecc „Begutachtungsschreiben extern" ${LETTER_SHARED.url} (file kept: another URL stores the same content)`,
+      `removed stellungnahme sbg sbg-23088 „Entwurf" ${MISFILED_STORED.url} (${sha('d')}.pdf)`,
+    ])
+    expect(lines.slice(-7)).toEqual([
+      'prune: URLs by Land and reason',
+      '  Land  letter  stellungnahme  unnamed  robots',
+      '  ktn        1              0        0       0',
+      '  sbg        0              1        0       0',
+      '  t          1              0        0       0',
+      '  all        2              1        0       0',
+      `prune: removed 3 URLs, skipped 0, 2 files deleted (2 bytes), 1 file kept for a URL that stays; plan ${id} applied and removed`,
+    ])
+    // The plan is gone: the same plan cannot be applied twice.
+    expect(existsSync(planPath())).toBe(false)
+    const once = await snapshot()
+    await expect(apply(id!)).rejects.toThrow(/no plan at /)
+    expect(await snapshot()).toEqual(once)
+    // The history says what happened, and the next dry run finds nothing left.
     const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
     expect(known.get(LETTER_ONLY.url)).toMatchObject({ removed: 'letter' })
     expect(known.get(KEPT_SHARED.url)).toMatchObject({ sha256: sha('b') })
-    expect(await run({ apply: true })).toEqual({ entries: 0, files: 0, bytes: 0, shared: 0 })
+    expect(await plan()).toEqual({ id: null, entries: 0, files: 0, bytes: 0, shared: 0 })
     // And the daily run does not fetch them again.
     const items = [{ land: 'ktn', id: 'ktn-v1615', url: 'https://www.ktn.gv.at/v', documents: [{ title: 'Anschreiben', url: LETTER_ONLY.url }, { title: 'Verordnungsentwurf', url: KEPT.url }] }]
     expect(selectWanted(items, known).wanted).toEqual([])
@@ -302,17 +364,109 @@ describe('prune — what was stored before the rules', () => {
     const UNNAMED = { url: 'https://dokumente.tirol.gv.at/get/u', land: 't', draft: 't-v9cd5', title: 'Dokument', sha256: sha('e'), bytes: 1 }
     const MAIL = { url: 'https://dokumente.tirol.gv.at/get/m', land: 't', draft: 't-vb2f3', title: 'AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren', sha256: sha('f'), bytes: 1 }
     for (const c of ['e', 'f']) await writeFile(join(dir, 'docs', `${sha(c)}.pdf`), c)
-    await writeFile(join(dir, 'docs', 'index.jsonl'), [UNNAMED, MAIL].map(line).join(''), { flag: 'a' })
+    await append(UNNAMED, MAIL)
+    const { id } = await plan()
     const lines: string[] = []
-    expect(await run({ apply: true, log: (l) => lines.push(l), now: () => '2026-12-05T10:00:00.000Z' })).toEqual({ entries: 5, files: 4, bytes: 4, shared: 1 })
+    expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 5, skipped: 0, files: 4, bytes: 4, shared: 1 })
     expect(entryLines(lines).slice(3, 5)).toEqual([
       `removed unnamed t t-v9cd5 „Dokument" https://dokumente.tirol.gv.at/get/u (${sha('e')}.pdf)`,
       `removed letter t t-vb2f3 „AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren" https://dokumente.tirol.gv.at/get/m (${sha('f')}.pdf)`,
     ])
-    expect(lines.at(-1)).toBe('prune: 5 URLs, 4 files deleted (4 bytes), 1 file kept for a URL that stays')
+    expect(lines.at(-1)).toBe(`prune: removed 5 URLs, skipped 0, 4 files deleted (4 bytes), 1 file kept for a URL that stays; plan ${id} applied and removed`)
     expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
     const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
-    expect([known.get(UNNAMED.url)?.removed, known.get(MAIL.url)?.removed]).toEqual(['unnamed', 'letter'])
+    expect([known.get(UNNAMED.url)?.removed, known.get(MISFILED_STORED.url)?.removed, known.get(MAIL.url)?.removed]).toEqual(['unnamed', 'stellungnahme', 'letter'])
+  })
+
+  describe('--apply refuses, and changes nothing', () => {
+    // A string is the whole message; a RegExp a part of it.
+    const unchanged = async (refusal: () => Promise<unknown>, message: string | RegExp) => {
+      const before = { ...(await snapshot()), plan: await readFile(planPath(), 'utf8').catch(() => null) }
+      await expect(refusal()).rejects.toThrow(typeof message === 'string' ? new Error(message) : message)
+      expect({ ...(await snapshot()), plan: await readFile(planPath(), 'utf8').catch(() => null) }).toEqual(before)
+    }
+
+    it('without an id', async () => {
+      await plan()
+      await unchanged(() => apply(undefined), 'prune --apply: no plan id given; run --prune, read its list, then pass the id its last line names')
+      await unchanged(() => apply(''), /no plan id given/)
+    })
+
+    it('without a plan file', async () => {
+      await unchanged(() => apply('abc123def456'), `prune --apply: no plan at ${planPath()}; run --prune, read its list, then apply the id its last line names`)
+    })
+
+    it('with another id than the plan\'s', async () => {
+      const { id } = await plan()
+      await unchanged(() => apply('000000000000'), `prune --apply: the plan at ${planPath()} is ${id}, not 000000000000; apply the id the last dry run named, or run --prune again`)
+    })
+
+    it('for a plan whose entries no longer give its id: an entry added by hand', async () => {
+      const { id } = await plan()
+      const edited = await readPlan()
+      edited.entries.push(planEntry(KEPT, 'letter'))
+      await writeFile(planPath(), JSON.stringify(edited))
+      await unchanged(() => apply(id!), `prune --apply: the plan at ${planPath()} does not give its own id ${id} (edited or damaged); run --prune again and read its list`)
+      // A plan that is no JSON at all is damaged too.
+      await writeFile(planPath(), '{"id":')
+      await unchanged(() => apply(id!), /\(edited or damaged\)/)
+    })
+
+    it('for a plan older than 24 hours', async () => {
+      const { id } = await plan({ now: () => '2026-12-04T09:59:59.000Z' })
+      await unchanged(() => apply(id!), `prune --apply: plan ${id} was written at 2026-12-04T09:59:59.000Z, more than 24 hours ago; run --prune again and read its list`)
+      // 23 hours is within the day.
+      await plan({ now: () => '2026-12-04T11:00:00.000Z' })
+      expect((await apply(id!)).removed).toBe(3)
+    })
+  })
+
+  describe('--apply against the index as it is then: the daily run may have appended since the plan', () => {
+    it('keeps the file a URL stored after the plan shares, and still removes the planned URL', async () => {
+      const { id } = await plan()
+      const NEW_SAME = { url: 'https://www.ktn.gv.at/vo-neu.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Verordnungsentwurf Fassung 2', sha256: sha('a'), bytes: 1 }
+      await append(NEW_SAME)
+      const lines: string[] = []
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 3, skipped: 0, files: 1, bytes: 1, shared: 2 })
+      expect(entryLines(lines)[0]).toBe(`removed letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url} (file kept: another URL stores the same content)`)
+      expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
+      const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+      expect(known.get(LETTER_ONLY.url)).toMatchObject({ removed: 'letter' })
+      expect(known.get(NEW_SAME.url)).toMatchObject({ sha256: sha('a') })
+    })
+
+    it('skips and names a planned URL fetched again under another content, and keeps its new file', async () => {
+      const { id } = await plan()
+      await writeFile(join(dir, 'docs', `${sha('9')}.pdf`), '9')
+      await append({ ...MISFILED_STORED, sha256: sha('9') })
+      const lines: string[] = []
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toEqual({ removed: 2, skipped: 1, files: 1, bytes: 1, shared: 1 })
+      expect(lines).toContain(`skipped stellungnahme sbg sbg-23088 „Entwurf" ${MISFILED_STORED.url}: fetched again under another content since the plan`)
+      expect(lines.at(-1)).toBe(`prune: removed 2 URLs, skipped 1, 1 file deleted (1 bytes), 1 file kept for a URL that stays; plan ${id} applied and removed`)
+      expect(existsSync(join(dir, 'docs', `${sha('9')}.pdf`))).toBe(true)
+      const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+      expect(known.get(MISFILED_STORED.url)).toMatchObject({ sha256: sha('9') })
+      expect(known.get(MISFILED_STORED.url)?.removed).toBeUndefined()
+    })
+
+    it('skips and names a title-reason entry today\'s rules no longer withhold', async () => {
+      const { id } = await plan()
+      // A newer line names it: its title says what it is, so it is no letter by its title any more.
+      await append({ ...LETTER_ONLY, title: 'Verordnungsentwurf' })
+      const lines: string[] = []
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toMatchObject({ removed: 2, skipped: 1 })
+      expect(lines).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url}: today's rules no longer withhold it as letter`)
+      expect(existsSync(join(dir, 'docs', `${sha('a')}.pdf`))).toBe(true)
+      expect((await readIndex(join(dir, 'docs', 'index.jsonl'))).get(LETTER_ONLY.url)).toMatchObject({ sha256: sha('a'), title: 'Verordnungsentwurf' })
+    })
+
+    it('skips and names a planned URL removed in the meantime', async () => {
+      const { id } = await plan()
+      await append({ url: LETTER_ONLY.url, land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', removed: 'letter', removedAt: WRITTEN })
+      const lines: string[] = []
+      expect(await apply(id!, { log: (l) => lines.push(l) })).toMatchObject({ removed: 2, skipped: 1 })
+      expect(lines).toContain(`skipped letter ktn ktn-v1615 „Anschreiben" ${LETTER_ONLY.url}: already removed (letter)`)
+    })
   })
 })
 
@@ -342,6 +496,7 @@ describe('prune — what a host\'s robots.txt excludes (maintainer, 05.12.2026)'
     if (!answer) throw new Error(`not in the stand-in: ${url}`)
     return answer()
   }) as typeof fetch
+  const now = () => '2026-12-05T10:00:00.000Z'
 
   beforeEach(async () => {
     asked = []
@@ -351,17 +506,23 @@ describe('prune — what a host\'s robots.txt excludes (maintainer, 05.12.2026)'
     await writeFile(join(dir, 'docs', 'index.jsonl'), [VBG_DOC, VBG_PAGE, KTN_DOC, KTN_SHARED, SBG_DOC, KTN_LETTER, NOT_HTTPS].map(line).join(''))
   })
   afterEach(async () => {
+    vi.unstubAllGlobals()
     await rm(dir, { recursive: true, force: true })
   })
   const snapshot = async () => ({ docs: (await readdir(join(dir, 'docs'))).sort(), index: await readFile(join(dir, 'docs', 'index.jsonl'), 'utf8') })
+  const planAndApply = async () => {
+    const { id } = await prunePlan(dir, { fetchImpl, pauseMs: 0, log: () => {}, now })
+    return pruneApply(dir, id!, { log: () => {}, now })
+  }
 
-  it('a dry run names what goes, ends with the table, and changes nothing', async () => {
+  it('a dry run names what goes, ends with the table and the plan, and changes neither the store nor the index', async () => {
     const before = await snapshot()
     const lines: string[] = []
-    const r = await prune(dir, { fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
+    const r = await prunePlan(dir, { fetchImpl, pauseMs: 0, log: (l) => lines.push(l), now })
     // Each host's file once, and only for hosts with an entry the title rules keep.
     expect(asked).toEqual(['https://vorarlberg.at/robots.txt', 'https://www.ktn.gv.at/robots.txt', 'https://service.salzburg.gv.at/robots.txt'])
-    expect(r).toEqual({ entries: 4, files: 3, bytes: 405, shared: 1 })
+    const id = planIdOf([planEntry(KTN_LETTER, 'letter'), planEntry(VBG_DOC, 'robots'), planEntry(KTN_DOC, 'robots'), planEntry(KTN_SHARED, 'robots')])
+    expect(r).toEqual({ id, entries: 4, files: 3, bytes: 405, shared: 1 })
     expect(lines.filter((l) => l.startsWith('would remove'))).toEqual([
       `would remove letter ktn ktn-v1615 „Anschreiben" ${KTN_LETTER.url} (${sha('e')}.pdf)`,
       `would remove robots vbg vbg-34682067 „Begutachtungsentwurf" ${VBG_DOC.url} (${sha('a')}.pdf)`,
@@ -370,31 +531,61 @@ describe('prune — what a host\'s robots.txt excludes (maintainer, 05.12.2026)'
     ])
     expect(lines).toContain('robots.txt of service.salzburg.gv.at: HTTP 403; the host is left alone for this run')
     expect(lines).toContain('prune: robots.txt of service.salzburg.gv.at not readable; its 1 stored documents stay')
-    expect(lines.slice(-6)).toEqual([
+    expect(lines.slice(-7)).toEqual([
       'prune: URLs by Land and reason',
       '  Land  letter  stellungnahme  unnamed  robots',
       '  ktn        1              0        0       2',
       '  vbg        0              0        0       1',
       '  all        1              0        0       3',
-      'prune: 4 URLs, 3 files to delete (405 bytes), 1 file kept for a URL that stays; dry run, nothing changed (add --apply to remove)',
+      'prune: 4 URLs, 3 files to delete (405 bytes), 1 file kept for a URL that stays; dry run, store and index unchanged',
+      `prune: plan ${id} written; read the list above, then remove exactly this with --prune --apply ${id}`,
     ])
     expect(await snapshot()).toEqual(before)
   })
 
-  it('--apply removes them with reason robots, keeps a shared file, leaves a blocked host and a malformed address alone, and finds nothing more the second time', async () => {
-    await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {}, now: () => '2026-12-05T10:00:00.000Z' })
+  it('--apply removes them with reason robots, keeps a shared file, leaves a blocked host and a malformed address alone, and the next dry run finds nothing more', async () => {
+    await planAndApply()
     expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('d')}.pdf`, `${sha('f')}.pdf`, 'index.jsonl'])
     const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
     expect([VBG_DOC, KTN_DOC, KTN_SHARED].map((e) => known.get(e.url)?.removed)).toEqual(['robots', 'robots', 'robots'])
     expect(known.get(KTN_LETTER.url)?.removed).toBe('letter')
     for (const kept of [VBG_PAGE, SBG_DOC, NOT_HTTPS]) expect(known.get(kept.url), kept.url).toMatchObject({ sha256: kept.sha256 })
     const before = await snapshot()
-    expect(await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {} })).toEqual({ entries: 0, files: 0, bytes: 0, shared: 0 })
+    expect(await prunePlan(dir, { fetchImpl, pauseMs: 0, log: () => {}, now })).toEqual({ id: null, entries: 0, files: 0, bytes: 0, shared: 0 })
     expect(await snapshot()).toEqual(before)
   })
 
+  it('the removal applies the plan that was read: a robots.txt that answers otherwise after the dry run removes nothing (05.12.2026)', async () => {
+    // The host's file answers 503 in the dry run, which excludes nothing, and `Disallow: /` to every later request.
+    let ktnAsked = 0
+    const late: string[] = []
+    const flaky = (async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url === 'https://www.ktn.gv.at/robots.txt' && ktnAsked++ === 0) return new Response('', { status: 503 })
+      if (url === 'https://www.ktn.gv.at/robots.txt') {
+        late.push(url)
+        return new Response('User-agent: *\nDisallow: /\n')
+      }
+      return fetchImpl(input)
+    }) as typeof fetch
+    const lines: string[] = []
+    const { id } = await prunePlan(dir, { fetchImpl: flaky, pauseMs: 0, log: (l) => lines.push(l), now })
+    expect(lines).toContain('prune: robots.txt of www.ktn.gv.at states nothing; its 2 stored documents stay')
+    // The apply gets no network: not as an option, and the global one fails the test if it is asked.
+    const globalFetch = vi.fn(async () => { throw new Error('the apply asked the network') })
+    vi.stubGlobal('fetch', globalFetch)
+    await pruneApply(dir, id!, { log: () => {}, now })
+    expect(late).toEqual([])
+    expect(globalFetch).not.toHaveBeenCalled()
+    expect(existsSync(join(dir, 'docs', `${sha('c')}.pdf`))).toBe(true)
+    const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+    for (const stays of [KTN_DOC, KTN_SHARED]) expect(known.get(stays.url), stays.url).toMatchObject({ sha256: stays.sha256 })
+    expect(known.get(VBG_DOC.url)?.removed).toBe('robots')
+    expect(known.get(KTN_LETTER.url)?.removed).toBe('letter')
+  })
+
   it('the daily run then leaves such a URL alone until the Land lifts the rule: nothing fetched, no index line', async () => {
-    await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {} })
+    await planAndApply()
     const before = await snapshot()
     const list = { sources: [{ land: 'vbg', state: 'ok' }, { land: 'ktn', state: 'ok' }], items: [
       { land: 'vbg', id: VBG_DOC.draft, url: 'https://vorarlberg.at/-/v', documents: [{ title: VBG_DOC.title, url: VBG_DOC.url }] },
@@ -412,6 +603,22 @@ describe('prune — what a host\'s robots.txt excludes (maintainer, 05.12.2026)'
     expect(lines.at(-1)).toMatch(/, 2 excluded by robots\.txt \(vorarlberg\.at 1, www\.ktn\.gv\.at 1\); stored 0, gone 0, failed 0/)
     expect((await snapshot()).index).toBe(before.index)
     expect((await readdir(join(dir, 'docs'))).filter((f) => f !== 'index.jsonl' && f !== 'lists').sort()).toEqual(before.docs.filter((f) => f !== 'index.jsonl'))
+  })
+})
+
+describe('the command line (`parseArgs`)', () => {
+  it('reads the daily run, the dry run and the removal with its plan id', () => {
+    expect(parseArgs([])).toEqual({ job: 'daily' })
+    expect(parseArgs(['--prune'])).toEqual({ job: 'prune' })
+    expect(parseArgs(['--prune', '--apply', 'abc123def456'])).toEqual({ job: 'apply', id: 'abc123def456' })
+    expect(parseArgs(['--prune', '--apply=abc123def456'])).toEqual({ job: 'apply', id: 'abc123def456' })
+  })
+
+  it('takes everything else as a usage error', () => {
+    for (const args of [['--apply', 'x'], ['--prune', '--apply'], ['--prune', '--apply='], ['--prune', '--apply', '--prune'], ['--prune-letters'], ['--prune', '--force'], ['--prune', '--prune'], ['x']]) {
+      const r = parseArgs(args)
+      expect(r, args.join(' ')).toEqual({ job: 'usage', message: `usage: laender-archive.mjs [--prune [--apply <plan id>]]; not understood: ${args.join(' ')}` })
+    }
   })
 })
 
@@ -459,7 +666,7 @@ describe('withheldReason — mails and files without a name (05.12.2026)', () =>
       lines.length = 0
       await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
       expect(lines.at(-1)).toBe('documents: 3 named, 0 new, 0 by postback only (not fetched), 0 not an https URL, 2 letters, Stellungnahmen or unnamed files ' +
-        '(not fetched; 1 of them still in the store from before the rule, which --prune --apply removes), ' +
+        '(not fetched; 1 of them still in the store from before the rule, which the prune removes: --prune, then --apply with the plan it names), ' +
         '0 excluded by robots.txt; stored 0, gone 0, failed 0, left for tomorrow 0')
     } finally {
       await rm(dir, { recursive: true, force: true })

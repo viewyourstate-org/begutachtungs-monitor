@@ -189,14 +189,20 @@ holds, and the other areas: `docs/decisions.md`.
   above; a host that answers 403 or 429 is left alone for the run. The
   rule is the job's, not the readers': what a reader fetches for a page is
   the paragraph above. What the job had taken from such paths before the
-  rule, from 02.11. to 05.12.2026, does not stay: its prune (`--prune`, a
-  dry run unless `--apply`) takes out of the store what a host's file
-  excludes on the day it runs, beside the letters, Stellungnahmen and
-  unnamed files, and it deletes only after the maintainer has read the dry
-  run (maintainer, 05.12.2026). Nothing is deleted by the daily run or by a
-  deploy: among the unnamed files are drafts a Land has since taken
-  offline, and a rule widened by mistake would cost what cannot be fetched
-  again.
+  rule, from 02.11. to 05.12.2026, does not stay: its prune takes out of
+  the store what a host's file excludes on the day it runs, beside the
+  letters, Stellungnahmen and unnamed files, and it deletes only after the
+  maintainer has read the dry run (maintainer, 05.12.2026; done that day,
+  301 of 895 files). Nothing is deleted by the daily run or by a deploy:
+  among the unnamed files are drafts a Land has since taken offline, and a
+  rule widened by mistake would cost what cannot be fetched again. What is
+  deleted is what was read: `--prune` lists what would go and writes the
+  list as a plan, and `--apply` with that plan's id removes exactly the
+  plan, without asking a host again. As first built, the two each read the
+  hosts' files on their own, and one that answered differently the second
+  time would have removed documents nobody had looked at (Salzburg's
+  answered 503 in the dry run of 05.12.2026, which excludes nothing; a
+  `Disallow` a minute later would have taken its 285).
 
 ## Language models
 

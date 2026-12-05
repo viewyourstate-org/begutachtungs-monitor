@@ -241,17 +241,23 @@ the two backups in `/root` for a week.
   store already holds against one of these rules (taken before the rule
   existed, or before it was widened) the daily run leaves alone; its summary
   line in the journal says how many such files there are. After a deploy
-  that adds or widens a rule, list what would go, read it, then remove it:
+  that adds or widens a rule, list what would go, read it, then remove
+  exactly what was listed:
 
   ```sh
   ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune'
-  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune --apply'
+  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune --apply <id>'
   ```
 
-  Until the second command has run, the sentence on `/datenschutz` is not
-  true of the store. The prune reads each host's `robots.txt` once and
-  fetches nothing else (`docs/decisions/foundations.md`, „The archive job
-  obeys `robots.txt`").
+  The first command changes nothing in the store: it names each file that
+  would go, ends with a table by Land and reason, writes that list as a
+  plan and prints the plan's id. The second removes exactly the plan with
+  that id and asks no host. It refuses an id that is not the plan's and a
+  plan older than a day, and every new dry run replaces the plan, so what
+  is removed is what was read. Until the second command has run, the
+  sentence on `/datenschutz` is not true of the store. Only the first
+  command asks the Länder anything: each host's `robots.txt`, once
+  (`docs/decisions/foundations.md`, „The archive job obeys `robots.txt`").
 - **RIS prewarm:** the units in `deploy/systemd/` are installed into
   `/etc/systemd/system/` and enabled on every deploy. The timer curls
   `/api/ris-map/aktuell` nightly at 04:30, and `deploy.sh` **waits for** the
