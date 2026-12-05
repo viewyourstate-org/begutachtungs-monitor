@@ -1,6 +1,6 @@
 <!--
   What a draft's Frist is held against — the „Methode" under „Wie lang war
-  die Frist?" in „Die Begutachtung" (`DraftFristChart`; 14.11.2026 under the
+  die Begutachtungsfrist?" in „Die Begutachtung" (`DraftFristChart`; 14.11.2026 under the
   single bar, until then the Begutachtung station of
   /so-funktionierts#stationen).
 

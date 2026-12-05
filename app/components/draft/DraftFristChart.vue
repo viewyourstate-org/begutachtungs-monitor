@@ -4,7 +4,7 @@ import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { FRIST_CHECK_DE, FULL_FRIST_DAYS, fristMedianDays, fristRangeDe, fristSpanDe, type FristKind } from '~/utils/deadlines'
 
 /**
- * „Wie lang war die Frist?" on a draft's page („ist" while it runs): one bar, the same for every
+ * „Wie lang war die Begutachtungsfrist?" on a draft's page („ist" while it runs): one bar, the same for every
  * draft of every period (29.11.2026, maintainer; a column chart of the
  * counted period for an afternoon, a single dot on a line before that).
  *

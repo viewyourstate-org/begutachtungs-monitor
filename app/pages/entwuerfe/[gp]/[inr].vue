@@ -338,7 +338,7 @@ const begutachtungFacts = computed<Fact[]>(() => {
   const d = data.value
   if (!d) return []
   const facts: Fact[] = []
-  // „Wie lang war die Frist?" with the range and its bar in the row's slot;
+  // „Wie lang war die Begutachtungsfrist?" with the range and its bar in the row's slot;
   // the range alone where no bar can be drawn.
   if (d.deadline) facts.push(fristRowFact(fristStart.value, d.deadline, windows.value.begutachtung))
   if (handoffFact.value) facts.push(handoffFact.value)
@@ -692,7 +692,7 @@ const ministryLinks = computed(() => {
                  of the instruments you operate. -->
               <div v-if="begutachtungFacts.length">
                 <FactList :facts="begutachtungFacts">
-                  <!-- „Wie lang war die Frist?": one bar against the Regelfall
+                  <!-- „Wie lang war die Begutachtungsfrist?": one bar against the Regelfall
                      and the period's median (`DraftFristChart`), a row of the
                      frame like the checks under „Die Regierungsvorlage"
                      (04.12.2026; a subsection under the frame from

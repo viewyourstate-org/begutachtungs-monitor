@@ -451,7 +451,7 @@ export function periodDe(r: BedingungenRecord = BEDINGUNGEN): string {
 
 /** The page's description; „auch je Ministerium" only while the section stands on the page (`bedingungenSections.ts`). */
 export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN, byMinistry: boolean = MINISTRIES_SECTION_LIVE): string {
-  return `Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die ${periodDe(r)}${alsoByMinistryDe(byMinistry)}.`
+  return `Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die ${periodDe(r)}${alsoByMinistryDe(byMinistry)}.`
 }
 
 /** What the page counts, and what it does not say: the sources name no reasons and no effect. */
@@ -509,7 +509,7 @@ export function lawRouteMeters(r: BedingungenRecord = BEDINGUNGEN): MeterRow[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Wie lang war die Frist?                                          */
+/* 2. Wie lang war die Begutachtungsfrist?                            */
 /* ------------------------------------------------------------------ */
 
 const REGELFALL = FRIST_WEEKS_DE.length - 1
@@ -650,7 +650,7 @@ export function apaComparisonDe(r: BedingungenRecord = BEDINGUNGEN): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?                 */
+/* 3. Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist? */
 /* ------------------------------------------------------------------ */
 
 /**

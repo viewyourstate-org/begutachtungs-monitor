@@ -367,9 +367,9 @@ const FRIST_CLASS_DE = {
  * it are about a whole period and keep „war".
  */
 export const FRIST_CHECK_DE = {
-  question: { running: 'Wie lang ist die Frist?', closed: 'Wie lang war die Frist?' },
+  question: { running: 'Wie lang ist die Begutachtungsfrist?', closed: 'Wie lang war die Begutachtungsfrist?' },
   to: '/zahlen#frist',
-  linkText: 'Alle Entwürfe: Wie lang war die Frist?',
+  linkText: 'Alle Entwürfe: Wie lang war die Begutachtungsfrist?',
 } as const
 
 /** The level with the length — „Kurze Frist: 19 Tage", „Frist 38 Tage",
@@ -413,7 +413,7 @@ export function fristFact(
 }
 
 /**
- * „Wie lang war die Frist?" as the Frist's row, the check `/zahlen` counts
+ * „Wie lang war die Begutachtungsfrist?" as the Frist's row, the check `/zahlen` counts
  * (`CountedCheck`): the question names the row, and the page fills the
  * slot `value-frist-dauer` with `DraftFristChart`, which states the length
  * and the range over the bar. It replaces the range's own row

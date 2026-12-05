@@ -64,6 +64,7 @@ import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow } from '~/utils/chart'
 import { viewOfAccountExample } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
+import { FRIST_CHECK_DE } from '~/utils/deadlines'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { BUND_DUTY_DE, RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
@@ -372,7 +373,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
     </DataSection>
 
     <!-- 2. Against § 9 Abs. 3 WFA-Grundsatz-Verordnung, the yardstick first. -->
-    <DataSection id="frist" heading="Wie lang war die Frist?" :yardstick="BEDINGUNGEN_MASSSTAB.frist">
+    <DataSection id="frist" :heading="FRIST_CHECK_DE.question.closed" :yardstick="BEDINGUNGEN_MASSSTAB.frist">
       <ChartFigure :caption="fristWholeDe()">
         <HistogramChart
           :columns="fristColumns"

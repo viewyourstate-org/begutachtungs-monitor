@@ -254,10 +254,11 @@ the reasoning in full stands in that component's header comment.
   yardstick (quotation and source, or our own sentence) and the link to
   the section (`YardstickFrame` `compact`). No link line outside the fold,
   no badge, no icon, no hue. `/zahlen` keeps its open frames. Today three,
-  each a row of its station's frame: „Wie lang war die Frist?" under „Die
-  Begutachtung" (since 04.12.2026; a subsection under the frame from
-  29.11.2026), and two under „Die Regierungsvorlage": „Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?"
-  (where the Vorlage and both dates are known; „Nach / Vor / Bis
+  each a row of its station's frame: „Wie lang war die
+  Begutachtungsfrist?" under „Die Begutachtung" (since 04.12.2026; a subsection under the frame from
+  29.11.2026), and two under „Die Regierungsvorlage": „Kam die
+  Regierungsvorlage vor dem Ende der Begutachtungsfrist?" (where the
+  Vorlage and both dates are known; „Nach / Vor / Bis
   Fristende im Parlament") and „Sagt die Regierungsvorlage, was sie
   übernommen hat?" (`docs/decisions/comparison.md`). Question, yardstick
   and words come from one place (`CHECK_DE`, `VORLAGE_TIMING_DE` in

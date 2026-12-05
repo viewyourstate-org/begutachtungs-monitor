@@ -239,8 +239,8 @@ describe('fristFact', () => {
 
 describe('fristCheckFact', () => {
   it('names the bar\'s row by /zahlen\'s question, in the tense of the Frist', () => {
-    expect(fristCheckFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Frist?' })
-    expect(fristCheckFact('2026-06-03', '2026-06-17', true)).toEqual({ key: 'frist-dauer', title: 'Wie lang ist die Frist?' })
+    expect(fristCheckFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Begutachtungsfrist?' })
+    expect(fristCheckFact('2026-06-03', '2026-06-17', true)).toEqual({ key: 'frist-dauer', title: 'Wie lang ist die Begutachtungsfrist?' })
   })
   it('is null without a length of a day, so the range\'s own row stands', () => {
     expect(fristCheckFact(null, '2026-06-17', false)).toBeNull()
@@ -251,7 +251,7 @@ describe('fristCheckFact', () => {
 
 describe('fristRowFact', () => {
   it('is the check where a bar can be drawn, the range where not', () => {
-    expect(fristRowFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Frist?' })
+    expect(fristRowFact('2026-06-03', '2026-06-17', false)).toEqual({ key: 'frist-dauer', title: 'Wie lang war die Begutachtungsfrist?' })
     expect(fristRowFact(null, '2026-06-17', true)).toEqual({ key: 'frist', title: 'Begutachtungsfrist', text: 'bis 17.06.2026' })
   })
 })

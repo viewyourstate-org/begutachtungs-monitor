@@ -147,7 +147,7 @@ const stationList = computed(() =>
 /* Where the draft comes from, as Entwurf facts (`utils/origin.ts`). */
 const spineStations = computed(() => withOrigin(stationList.value, originTokens(euRecht.value)))
 
-/* The Frist as a fact, as on the draft page: „Wie lang war die Frist?"
+/* The Frist as a fact, as on the draft page: „Wie lang war die Begutachtungsfrist?"
    with the range and its bar against the Regelfall (in the frame since
    04.12.2026), the range alone where no bar can be drawn — running or
    closed since 13.10.2026, as there. */
@@ -505,7 +505,7 @@ const doorHref = computed(() => {
           <div class="mt-4 space-y-8">
             <!-- In both states, as on the draft page: the action card counts
                down, the bar measures the window against the Regelfall. -->
-            <!-- „Wie lang war die Frist?" is the frame's row: the range and the bar
+            <!-- „Wie lang war die Begutachtungsfrist?" is the frame's row: the range and the bar
                against the Regelfall and the period's median
                (`DraftFristChart`), as on the draft page. -->
             <FactList v-if="fristFacts.length" :facts="fristFacts">

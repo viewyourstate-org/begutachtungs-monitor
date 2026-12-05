@@ -52,7 +52,7 @@ const ZAHLEN: DatenPage = {
   path: '/zahlen',
   title: DATEN_TITLE_DE.zahlen,
   // „auch je Ministerium" only while the page shows that section (`bedingungenSections.ts`).
-  answers: `Gab es eine Begutachtung, wie lang war die Frist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode${alsoByMinistryDe()}.`,
+  answers: `Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die laufende Gesetzgebungsperiode${alsoByMinistryDe()}.`,
 }
 const ZUGRIFFE: DatenPage = {
   path: '/zugriffe',
