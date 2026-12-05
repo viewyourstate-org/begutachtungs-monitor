@@ -88,6 +88,9 @@
  * A new source ships only with its entry here (CLAUDE.md, „Legal").
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
+import type { LandCode } from '#shared/types'
+import { LAND_NAME } from '#shared/utils/laender'
+import { EU_ADDRESSES, LAND_ADDRESSES, type LandAddresses } from '#shared/utils/quellenAdressen'
 
 usePageSeo({
   title: DATEN_TITLE_DE.quellen,
@@ -104,24 +107,24 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * read and not named until 05.12.2026. Its address is the one
  * `docs/research/landtagsregister.md` records, and it records the system
  * with no terms of its own. Oberösterreich stands in an entry of its own
- * (`OOE`), because its terms of use permit reuse.
+ * (`OOE`), because its terms of use permit reuse. The addresses and their
+ * names live in `shared/utils/quellenAdressen.ts` since 05.12.2026, where
+ * the rows of `/datenlage` link them too; `also` is the Land's `landtag`.
  */
-const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: { label: string; href: string } }[] = [
-  { name: 'Burgenland', label: 'apps.bgld.gv.at', href: 'https://apps.bgld.gv.at/web/landesrecht.nsf/begutachtungen_aktuell.xsp' },
-  { name: 'Kärnten', label: 'ktn.gv.at', href: 'https://www.ktn.gv.at/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/akt%5fBeg%5fLG' },
-  { name: 'Niederösterreich', label: 'noe.gv.at', href: 'https://www.noe.gv.at/noe/Kontakt-Landesverwaltung/Buergerbegutachtung.html' },
-  { name: 'Salzburg', label: 'service.salzburg.gv.at', href: 'https://service.salzburg.gv.at/pub/list/gesetz_entw/landesrecht-list', also: { label: 'Parlamentarische Materialien des Landtags', href: 'https://www.salzburg.gv.at/pol/landtag/parlamentarische-materialien' } },
-  { name: 'Steiermark', label: 'PALLAST, das Dokumentensystem des Landtags', href: 'https://pallast2.stmk.gv.at/pallast-p/pub/documents?type=BEGUTACHTUNGSVERFAHREN&sort=tssubmit&order=desc' },
-  { name: 'Tirol', label: 'tirol.gv.at', href: 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/', also: { label: 'Landtagsevidenz', href: 'https://lte.tirol.gv.at/public/index.xhtml' } },
-  { name: 'Vorarlberg', label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' },
-]
+const WITHOUT_LICENCE: readonly LandCode[] = ['bgld', 'ktn', 'noe', 'sbg', 'stmk', 't', 'vbg']
+const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: { label: string; href: string } }[] = WITHOUT_LICENCE.map((land) => {
+  const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
+  return { name: LAND_NAME[land], ...drafts, ...(landtag ? { also: landtag } : {}) }
+})
 
 /** Oberösterreich's addresses and the terms its entry rests on (read 05.12.2026). */
 const OOE = {
   terms: 'https://www.land-oberoesterreich.gv.at/nutzungsbedingungen.htm',
-  land: 'https://www.land-oberoesterreich.gv.at/35987.htm',
-  landtag: 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Start.jsp',
+  land: LAND_ADDRESSES.ooe.drafts,
+  landtag: LAND_ADDRESSES.ooe.landtag,
 }
+const WIEN = LAND_ADDRESSES.w.drafts
+const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
 </script>
 
 <template>
@@ -219,7 +222,7 @@ const OOE = {
           <dd>
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
             für die Seiten auf
-            <ExternalLink href="https://www.wien.gv.at/recht/landesgesetze-entwuerfe" class="link-inline">wien.gv.at</ExternalLink>.
+            <ExternalLink :href="WIEN.href" class="link-inline">{{ WIEN.label }}</ExternalLink>.
             Ob das auch für die verlinkten Entwürfe und Stellungnahmen gilt,
             sagen die Seiten nicht.
           </dd>
@@ -230,9 +233,9 @@ const OOE = {
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>,
             aus dem
             <ExternalLink
-              href="https://www.data.gv.at/datasets?query=%22Verordnungsbegutachtungen+Tirol%22"
+              :href="TIROL_VERORDNUNGEN.href"
               class="link-inline"
-            >Informationsregister auf data.gv.at</ExternalLink>.
+            >{{ TIROL_VERORDNUNGEN.label }}</ExternalLink>.
           </dd>
         </div>
         <div id="oberoesterreich">
@@ -241,11 +244,11 @@ const OOE = {
             Nach den
             <ExternalLink :href="OOE.terms" class="link-inline">Nutzungsbedingungen des Landes</ExternalLink>
             stehen Informationen, Daten und Dokumente auf
-            <ExternalLink :href="OOE.land" class="link-inline">land-oberoesterreich.gv.at</ExternalLink>
+            <ExternalLink :href="OOE.land.href" class="link-inline">{{ OOE.land.label }}</ExternalLink>
             kostenlos zur Weiterverwendung bereit, mit Quellenangabe und
             soweit bei der einzelnen Information nichts anderes festgelegt
             ist. Ob das auch für das
-            <ExternalLink :href="OOE.landtag" class="link-inline">Landtagsinformationssystem</ExternalLink>
+            <ExternalLink :href="OOE.landtag.href" class="link-inline">{{ OOE.landtag.label }}</ExternalLink>
             gilt, sagen die Bedingungen nicht.
           </dd>
         </div>
@@ -277,7 +280,7 @@ const OOE = {
             Schritte des Verfahrens; zu Richtlinien die Maßnahmen, die
             Österreich als Umsetzung gemeldet hat. Die Texte der Rechtsakte
             verlinkt der Monitor auf
-            <ExternalLink href="https://eur-lex.europa.eu" class="link-inline">EUR-Lex</ExternalLink>.
+            <ExternalLink :href="EU_ADDRESSES.eurLex.href" class="link-inline">EUR-Lex</ExternalLink>.
           </dd>
         </div>
         <div id="kommission">
@@ -291,7 +294,7 @@ const OOE = {
             Stadium, Art des Rechtsakts, Zeitraum und Zahl der Rückmeldungen,
             vom
             <ExternalLink
-              href="https://ec.europa.eu/info/law/better-regulation/have-your-say_de"
+              :href="EU_ADDRESSES.portal.href"
               class="link-inline"
             >Portal</ExternalLink>.
             Die Rückmeldungen selbst stammen von Dritten: Ihre Texte übernimmt
@@ -309,7 +312,7 @@ const OOE = {
             Titel, Stand, die Tage des Verfahrens, die Zahl der
             Unterstützungen und die Links zum Sammelsystem und zur Antwort der
             Kommission, vom
-            <ExternalLink href="https://citizens-initiative.europa.eu/_de" class="link-inline">Register</ExternalLink>.
+            <ExternalLink :href="EU_ADDRESSES.eci.href" class="link-inline">Register</ExternalLink>.
             Namen von Organisatorinnen, Organisatoren und Geldgebern, Logos
             und die Texte der Initiativen übernimmt der Monitor nicht.
           </dd>

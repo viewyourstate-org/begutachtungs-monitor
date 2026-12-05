@@ -56,6 +56,7 @@ import { EU_MEMBER_STATE_NAME_DE } from './eu'
 import { gapDe } from './gaps'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
+import { EU_ADDRESSES, type SourceAddress } from './quellenAdressen'
 
 /** The section's anchor, heading, and the paragraph under its table. */
 export const DATENLAGE_ANLIEGEN_DE = {
@@ -540,9 +541,20 @@ export const DATENLAGE_ANLIEGEN_ROW_GAPS: Partial<Record<AnliegenRowKey, string>
   stmk: gapDe('unavailable', 'das Dokumentensystem des Landtags, seit 25.11.2026. Was es zu Petitionen führt, ist deshalb nicht gelesen.'),
 }
 
+/**
+ * A row's source pages (05.12.2026), where `quellenAdressen.ts` holds one
+ * for exactly that source: the register of the European Citizens'
+ * Initiative. The other rows' addresses stand in `app/utils/wege.ts`, which
+ * `shared/` cannot import; until they move, those rows link none.
+ */
+const SOURCES: Partial<Record<AnliegenRowKey, readonly SourceAddress[]>> = {
+  eci: [EU_ADDRESSES.eci],
+}
+
 function row(key: AnliegenRowKey, name: string, slug: string, cells: Cells): DatenlageSheetRow {
   const gap = DATENLAGE_ANLIEGEN_ROW_GAPS[key]
-  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key], ...(gap ? { gap } : {}), cells, links: datenlageAnliegenLinks(key) }
+  const sources = SOURCES[key]
+  return { key, id: `anliegen-${slug}`, name, rowName: name, summary: SUMMARY[key], ...(gap ? { gap } : {}), cells, ...(sources ? { sources } : {}), links: datenlageAnliegenLinks(key) }
 }
 
 const landRow = (land: AnliegenLand) => row(land, LAND_NAME[land], LAND_SLUG[land], LAENDER[land])

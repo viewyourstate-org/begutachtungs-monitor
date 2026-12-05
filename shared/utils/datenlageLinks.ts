@@ -37,6 +37,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
+import { BUND_ADDRESSES, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
 
 export interface DatenlageLink {
@@ -60,6 +61,15 @@ export function datenlageSourceLinks(source: DatenlageSourceKey): DatenlageLink[
     { label: DATEN_TITLE_DE.rechtslage, href: `${RECHTSLAGE_PATH}#${bund ? RECHTSLAGE_ANCHOR.bund : LAND_SLUG[source]}` },
     { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${bund ? QUELLEN_SECTION.bund : QUELLEN_SECTION.laender}` },
   ]
+}
+
+/**
+ * A source's own pages (05.12.2026), before its neighbours in an opened
+ * row: the Bund's two lists, a Land's list and its other systems, each
+ * under the name `/quellen` gives it (`quellenAdressen.ts`).
+ */
+export function datenlageSourceAddresses(source: DatenlageSourceKey): readonly SourceAddress[] {
+  return source === 'bund' ? BUND_ADDRESSES : landAddressList(source)
 }
 
 /** The chapters of `/genauigkeit` that measure a step, by their ids. */

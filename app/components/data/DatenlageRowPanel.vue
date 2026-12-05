@@ -5,8 +5,9 @@
  * the open one, so the line's `aria-controls` always names it. It holds the
  * source's summary, its gap sentence (`GapNote`), a figure of the row as a
  * whole, then its steps under the phases, each with its mark, words and
- * counted figure, and last its neighbours (`datenlageLinks.ts`): below the
- * line, so no part of the line's stretched link.
+ * counted figure, and last the source's own pages (`ExternalLink`) and its
+ * neighbours (`datenlageLinks.ts`): below the line, so no part of the
+ * line's stretched link.
  * `docs/decisions/ui.md`, „A grid of states is a matrix of marks".
  */
 import { datenlageCellLabel, datenlageCellMark, datenlageCellRest } from '#shared/utils/datenlageCell'
@@ -65,9 +66,14 @@ const stepOf = (key: string): DatenlageSheetStep => stepsByKey.value.get(key)!
             </div>
           </dl>
         </div>
-        <!-- Its neighbours: its drafts, its law, its licence, each named by
-             where it lands. -->
-        <ul v-if="source.links.length" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
+        <!-- The source's own pages, each under the name /quellen gives it
+             (`quellenAdressen.ts`), then its neighbours: its drafts, its
+             law, its licence, each named by where it lands. One line of
+             quiet links; the source's leave the site and say so. -->
+        <ul v-if="source.sources?.length || source.links.length" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
+          <li v-for="address in source.sources ?? []" :key="address.href">
+            <ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>
+          </li>
           <li v-for="link in source.links" :key="link.href">
             <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
           </li>

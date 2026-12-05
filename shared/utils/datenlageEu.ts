@@ -30,6 +30,7 @@ import { EU_MEMBER_STATE_NAME_DE, EU_UMSETZUNG_YEARS } from './eu'
 import { EU_FEEDBACK_AUTO_PAGES, EU_FEEDBACK_MAX_PAGES, EU_FEEDBACK_PAGE_SIZE } from './euPortal'
 import { formatNumberDe } from './format'
 import { EU_BAR_LABEL_DE } from './levels'
+import { EU_ADDRESSES } from './quellenAdressen'
 
 /** The section's anchor, its old one, its heading. */
 export const DATENLAGE_EU_DE = {
@@ -141,6 +142,8 @@ export const DATENLAGE_EU_SHEET: DatenlageSheet = {
       rowName: DATENLAGE_EU_DE.row,
       summary: DATENLAGE_EU_SUMMARY,
       cells: DATENLAGE_EU_CELLS,
+      // The two sources the row is named by, as `/quellen` names them.
+      sources: [EU_ADDRESSES.portal, EU_ADDRESSES.eurLex],
       links: datenlageEuLinks(),
     }],
   }],

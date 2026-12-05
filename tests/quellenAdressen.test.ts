@@ -1,0 +1,119 @@
+/**
+ * The sources' own pages (05.12.2026, `shared/utils/quellenAdressen.ts`):
+ * one home for each address, read by `/quellen` and by the opened rows of
+ * `/datenlage`; every address `https:`, no row with one twice, and each
+ * Land's first address the list its reader reads.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { DATENLAGE_ANLIEGEN_SHEET } from '../shared/utils/datenlageAnliegen'
+import { DATENLAGE_EU_SHEET } from '../shared/utils/datenlageEu'
+import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetRows } from '../shared/utils/datenlageSheet'
+import type { LandCode } from '../shared/types'
+import { LAND_CODES } from '../shared/utils/laender'
+import { BUND_ADDRESSES, EU_ADDRESSES, LAND_ADDRESSES, landAddressList } from '../shared/utils/quellenAdressen'
+import { BGLD_CURRENT } from '../server/utils/laender/burgenland'
+import { KTN_CURRENT } from '../server/utils/laender/kaernten'
+import { NOE_LIST } from '../server/utils/laender/niederoesterreich'
+import { OOE_GESETZE } from '../server/utils/laender/oberoesterreich'
+import { SALZBURG_LISTS } from '../server/utils/laender/salzburg'
+import { STMK_LIST } from '../server/utils/laender/steiermark'
+import { TIROL_LIST, TIROL_VO_SEARCH } from '../server/utils/laender/tirol'
+import { VBG_LIST } from '../server/utils/laender/vorarlberg'
+import { WIEN_LIST } from '../server/utils/laender/wien'
+
+const quellen = readFileSync(new URL('../app/pages/quellen.vue', import.meta.url), 'utf8')
+const panel = readFileSync(new URL('../app/components/data/DatenlageRowPanel.vue', import.meta.url), 'utf8')
+
+/** The list each reader reads first: its `listUrl` in `server/utils/laender/sources.ts` (Salzburg's Gesetze). */
+const READER_LIST: Record<LandCode, string> = {
+  bgld: BGLD_CURRENT,
+  ktn: KTN_CURRENT,
+  noe: NOE_LIST,
+  ooe: OOE_GESETZE,
+  sbg: SALZBURG_LISTS.gesetz,
+  stmk: STMK_LIST,
+  t: TIROL_LIST,
+  vbg: VBG_LIST,
+  w: WIEN_LIST,
+}
+
+const rowOf = (key: string) => datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === key)!
+
+describe('the sources\' own pages on /datenlage', () => {
+  it('gives every row of the drafts\' sheet at least one', () => {
+    for (const row of datenlageSheetRows(DATENLAGE_DRAFT_SHEET)) expect(row.sources?.length ?? 0, row.id).toBeGreaterThan(0)
+  })
+
+  it('links only https: addresses, none twice in a row, each with a name', () => {
+    for (const sheet of DATENLAGE_SHEETS) {
+      for (const row of datenlageSheetRows(sheet)) {
+        const hrefs = (row.sources ?? []).map((s) => s.href)
+        for (const s of row.sources ?? []) {
+          expect(new URL(s.href).protocol, `${row.id} ${s.href}`).toBe('https:')
+          expect(s.label.trim(), row.id).not.toBe('')
+        }
+        expect(new Set(hrefs).size, row.id).toBe(hrefs.length)
+      }
+    }
+  })
+
+  it('takes the Bund\'s and the Länder\'s from the one module, the same objects', () => {
+    expect(rowOf('bund').sources).toBe(BUND_ADDRESSES)
+    for (const land of LAND_CODES) {
+      const a = LAND_ADDRESSES[land] as { drafts: object; landtag?: object; verordnungen?: object }
+      const expected = [a.drafts, a.landtag, a.verordnungen].filter((x) => x !== undefined)
+      const sources = rowOf(land).sources!
+      expect(sources, land).toHaveLength(expected.length)
+      sources.forEach((s, i) => expect(s, `${land} ${i}`).toBe(expected[i]))
+      expect(landAddressList(land), land).toEqual(sources)
+    }
+    // Oberösterreich, Salzburg and Tirol have their Landtag's system too, Tirol its Verordnungen.
+    expect(LAND_CODES.filter((l) => landAddressList(l).length > 1)).toEqual(['ooe', 'sbg', 't'])
+  })
+
+  it('gives the EU\'s row the portal and EUR-Lex, and the Citizens\' Initiative its register, the same objects', () => {
+    const eu = DATENLAGE_EU_SHEET.groups[0]!.rows[0]!
+    expect(eu.sources).toHaveLength(2)
+    expect(eu.sources![0]).toBe(EU_ADDRESSES.portal)
+    expect(eu.sources![1]).toBe(EU_ADDRESSES.eurLex)
+    const anliegen = datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET)
+    expect(anliegen.find((r) => r.key === 'eci')!.sources![0]).toBe(EU_ADDRESSES.eci)
+    // The other rows' addresses stand in `app/utils/wege.ts` and have not moved.
+    expect(anliegen.filter((r) => r.sources).map((r) => r.key)).toEqual(['eci'])
+  })
+
+  it('puts first, for each Land, the list its reader reads', () => {
+    for (const land of LAND_CODES) {
+      const first = LAND_ADDRESSES[land].drafts.href
+      expect(new URL(first).host, land).toBe(new URL(READER_LIST[land]).host)
+      expect(first, land).toBe(READER_LIST[land])
+    }
+    // Tirol's Verordnungen come from data.gv.at, where its reader searches them.
+    expect(new URL(LAND_ADDRESSES.t.verordnungen.href).host).toBe(new URL(TIROL_VO_SEARCH).host)
+  })
+})
+
+describe('the same addresses on /quellen', () => {
+  it('reads them from the module and writes none of them itself', () => {
+    expect(quellen).toMatch(/from '#shared\/utils\/quellenAdressen'/)
+    const hrefs = [
+      ...LAND_CODES.flatMap((l) => landAddressList(l).map((s) => s.href)),
+      ...Object.values(EU_ADDRESSES).map((s) => s.href),
+    ]
+    for (const href of hrefs) expect(quellen, href).not.toContain(`"${href}"`)
+    for (const href of hrefs) expect(quellen, href).not.toContain(`'${href}'`)
+  })
+})
+
+describe('the opened row', () => {
+  it('renders a source\'s pages through ExternalLink, before its neighbours, with their classes', () => {
+    const external = panel.indexOf('<ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>')
+    const internal = panel.indexOf('<NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>')
+    expect(external).toBeGreaterThan(-1)
+    expect(internal).toBeGreaterThan(external)
+    expect(panel).toMatch(/v-for="address in source\.sources \?\? \[\]"/)
+    // A row with addresses and no neighbours keeps its list.
+    expect(panel).toMatch(/<ul v-if="source\.sources\?\.length \|\| source\.links\.length"/)
+  })
+})

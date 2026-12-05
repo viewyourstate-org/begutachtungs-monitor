@@ -16,7 +16,8 @@
  *    row as a whole under its summary (`figures` of the row, 04.12.2026);
  *  - what closes an opened step (the drafts' need, the chapters of
  *    `/genauigkeit` that measure it, the needs of the text comparison) and
- *    an opened row (its links), as data on the step and the row;
+ *    an opened row (the source's own pages, then its links), as data on
+ *    the step and the row;
  *  - its anchors. `?quelle=` and `?schritt=` open ONE thing on the page,
  *    so every row id and step id is unique across all sheets
  *    (`datenlageSheetAnchors`, held by a test). The drafts' matrix keeps
@@ -46,7 +47,8 @@ import {
 import { DATENLAGE_FIGURES, DATENLAGE_ROW_FIGURES, datenlageBedarfAt, datenlageFigureSourceName } from './datenlageFigures'
 import { DATENLAGE_ANLIEGEN_SHEET } from './datenlageAnliegen'
 import { DATENLAGE_EU_SHEET } from './datenlageEu'
-import { datenlageSourceLinks, datenlageStepLinks, type DatenlageLink } from './datenlageLinks'
+import { datenlageSourceAddresses, datenlageSourceLinks, datenlageStepLinks, type DatenlageLink } from './datenlageLinks'
+import type { SourceAddress } from './quellenAdressen'
 
 export interface DatenlageSheetStep {
   key: string
@@ -87,7 +89,13 @@ export interface DatenlageSheetRow {
   /** A gap sentence for the row as a whole, under its summary in an opened row, before its figures (the Steiermark's, `DATENLAGE_ROW_GAPS`, 04.12.2026). */
   gap?: string
   cells: Readonly<Record<string, DatenlageCell>>
-  /** Where an opened row leads, at its end. */
+  /**
+   * The source's own pages, outside the site (05.12.2026,
+   * `shared/utils/quellenAdressen.ts`): at an opened row's end, before
+   * `links`. Kept apart from `links`, which stay on the site.
+   */
+  sources?: readonly SourceAddress[]
+  /** Where an opened row leads on the site, at its end. */
   links: readonly DatenlageLink[]
   /** Figures of the row as a whole, under its summary in an opened row and in no opened step (the Bund's join, 04.12.2026). */
   figures?: readonly Pick<DatenlageSheetFigure, 'text' | 'population' | 'date'>[]
@@ -272,6 +280,7 @@ export const DATENLAGE_DRAFT_SHEET: DatenlageSheet = {
       summary: s.summary,
       ...(s.gap ? { gap: s.gap } : {}),
       cells: s.cells,
+      sources: datenlageSourceAddresses(s.key),
       links: datenlageSourceLinks(s.key),
       ...(DATENLAGE_ROW_FIGURES[s.key] ? { figures: DATENLAGE_ROW_FIGURES[s.key] } : {}),
     })),
