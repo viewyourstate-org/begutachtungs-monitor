@@ -33,10 +33,27 @@
 export const SHINGLE = 5
 /** Below this many shingles (~64 words) nothing is judged: a dozen shingles stand in some Gesetzestext or other. */
 export const MIN_JUDGED_SHINGLES = 60
-/** „belegt": the share of the shorter text found in the longer, read off a gap in the data (0,41 → 0,77 in GP XXVIII). */
-export const STRONG_SHARE = 0.6
+/**
+ * „belegt": the share of the shorter text found in the longer, read off a
+ * gap in the data. 0,6 until 05.12.2026 (the gap 0,50 → 0,62 over GP
+ * XXVI–XXVIII); without the frame of an amendment the gap lies at
+ * 0,49 → 0,59, and 0,6 would have cut 1301/A XXVII, the Homeoffice law that
+ * carried 94/ME, off its draft.
+ */
+export const STRONG_SHARE = 0.55
 /** The floor under every match: below it a share is evidence for nothing, whatever the corpus offers. */
 export const FLOOR_SHARE = 0.25
+/**
+ * Words in a row two texts must share for one to carry the other: a
+ * provision, word for word (05.12.2026). The share alone cannot tell a
+ * continuation from a law passed every year on one template: the
+ * IFI-Beitragsgesetz 2023 stood at 0,60 in that of 2021 (XXVII), the
+ * Homeoffice law 1301/A at 0,59 in 94/ME. Their longest passages: 46 words
+ * against 66. Every „belegt" hit of GP XXVI–XXVIII shares one of at least
+ * 57 (763/A); a false pair that shares one is set aside by the calibration
+ * as sharing a provision, since 04.12.2026 with this length.
+ */
+export const SHARED_PASSAGE = 50
 
 /* Words and Paragraph signs only. Numbers stay in: amounts and dates are
  * what tells two Novellen to the same law apart. HTML entities are removed,
@@ -53,6 +70,68 @@ export function plainLawText(html: string): string {
     .trim()
 }
 
+/* THE FRAME OF AN AMENDMENT (05.12.2026). Every Novelle to a law opens with
+ * the same words: its own title („Bundesgesetz, mit dem das … geändert
+ * wird"), „Der Nationalrat hat beschlossen", and per Artikel the law's full
+ * name with its BGBl. citation, „zuletzt geändert durch das Bundesgesetz
+ * BGBl. I Nr. …, wird wie folgt geändert". Two Novellen to the same law
+ * share that frame and nothing else, and for a short text the frame alone is
+ * a quarter to two fifths of it: 1020/A XXVIII stood at 0,41 in 91/ME, 628/A
+ * at 0,35 in 5/ME, the IFI-Beitragsgesetz 2026 at 0,44 in that of 2025 —
+ * each read as „a part of a consulted text" although no provision of the
+ * one stands in the other. The formula filter does not catch it: a frame
+ * repeats in the few Novellen to one law, not in eight documents.
+ *
+ * So the frame goes before the texts are compared, and with it what is
+ * compared is what the law says. The title is cut up to „Der Nationalrat
+ * hat beschlossen". A span after it is cut only where it ends in
+ * „wird/werden wie folgt geändert", starts at „(Artikel n) Änderung
+ * des/der" at most FRAME_WORDS before (or at the text's start, a Novelle of
+ * one Artikel having no such heading), names a BGBl. and holds none of the
+ * words an amending instruction is made of („lautet", „ersetzt",
+ * „angefügt", „eingefügt", „entfällt"): those are what the law says. A §
+ * is no such sign, Parliament writes it as an entity, and entities are
+ * removed, not decoded (`plainLawText`) — so „geändert" reads „ge ndert"
+ * and „Änderung" „ nderung"; both spellings are matched. */
+const FRAME_WORDS = 120
+const FRAME_END = / (?:wird|werden) wie folgt ge(?:ä| )?ndert(?= |$)/g
+const FRAME_START = /(?:^| )(?:artikel [0-9a-z]+ )?ä?nderung de[sr] /g
+const INSTRUCTION = / (?:lautet|lauten|ersetzt|angef(?:ü| )?gt|eingef(?:ü| )?gt|entf(?:ä| )?llt|aufgehoben) /
+const TITLE_END = ' der nationalrat hat beschlossen'
+
+/** A plain law text without the frame every amendment to the same law shares. */
+export function withoutAmendmentFrame(plain: string): string {
+  let text = plain
+  // The title, up to „Der Nationalrat hat beschlossen", where it opens the text.
+  const title = text.indexOf(TITLE_END)
+  if (title >= 0 && !INSTRUCTION.test(text.slice(0, title)) && text.slice(0, title).split(' ').length <= FRAME_WORDS * 2) {
+    text = text.slice(title + TITLE_END.length).trimStart()
+  }
+  const cuts: [number, number][] = []
+  for (const end of text.matchAll(FRAME_END)) {
+    const stop = end.index + end[0].length
+    const windowStart = nthSpaceBefore(text, end.index, FRAME_WORDS)
+    let start = windowStart === 0 ? 0 : -1
+    for (const s of text.slice(windowStart, end.index).matchAll(FRAME_START)) start = windowStart + s.index
+    if (start < 0 || (cuts.length && start < cuts.at(-1)![1])) continue
+    const span = text.slice(start, stop)
+    if (!/ bgbl /.test(span) || INSTRUCTION.test(span)) continue
+    cuts.push([start, stop])
+  }
+  if (!cuts.length) return text
+  let out = ''
+  let at = 0
+  for (const [s, e] of cuts) { out += `${text.slice(at, s)} `; at = e }
+  return `${out}${text.slice(at)}`.replace(/\s+/g, ' ').trim()
+}
+
+/** The index of the space `n` words before `at`, or 0. */
+function nthSpaceBefore(text: string, at: number, n: number): number {
+  let i = at
+  for (let k = 0; k < n && i > 0; k++) i = text.lastIndexOf(' ', i - 1)
+  return Math.max(0, i)
+}
+
 /** FNV-1a, 32 bit. No cryptographic need, just spread. */
 export function hash32(s: string): number {
   let h = 0x811c9dc5
@@ -61,18 +140,54 @@ export function hash32(s: string): number {
 }
 
 /**
- * A plain text's shingles, hashed, without the formulae every Gesetzestext
- * shares („tritt mit dem der Kundmachung folgenden Tag in Kraft"), sorted
- * and unique.
+ * A plain text's shingles, hashed, without the frame of an amendment
+ * (`withoutAmendmentFrame`) and the formulae every Gesetzestext shares („tritt
+ * mit dem der Kundmachung folgenden Tag in Kraft"), sorted and unique.
  */
 export function shinglesOf(text: string, formulae?: ReadonlySet<number>): Uint32Array {
-  const words = text.split(' ')
+  const words = withoutAmendmentFrame(text).split(' ')
   const out = new Set<number>()
   for (let i = 0; i + SHINGLE <= words.length; i++) {
     const h = hash32(words.slice(i, i + SHINGLE).join(' '))
     if (!formulae?.has(h)) out.add(h)
   }
   return Uint32Array.from(out).sort()
+}
+
+/** A plain text's shingles, hashed, without the frame of an amendment, in reading order: the side a passage is read along. */
+export function shingleSequence(text: string): Uint32Array {
+  const words = withoutAmendmentFrame(text).split(' ')
+  const out = new Uint32Array(Math.max(0, words.length - SHINGLE + 1))
+  for (let i = 0; i < out.length; i++) out[i] = hash32(words.slice(i, i + SHINGLE).join(' '))
+  return out
+}
+
+/**
+ * The longest passage, in words, of the text `sequence` was read from whose
+ * every shingle stands in `other` (sorted, unique; `shinglesOf` without
+ * formulae, so a formula inside a provision does not cut it in two).
+ */
+export function longestSharedPassage(sequence: Uint32Array, other: Uint32Array): number {
+  let best = 0
+  let run = 0
+  for (const h of sequence) {
+    run = has(other, h) ? run + 1 : 0
+    if (run > best) best = run
+  }
+  return best === 0 ? 0 : best + SHINGLE - 1
+}
+
+function has(sorted: Uint32Array, h: number): boolean {
+  let lo = 0
+  let hi = sorted.length - 1
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1
+    const v = sorted[mid]!
+    if (v === h) return true
+    if (v < h) lo = mid + 1
+    else hi = mid - 1
+  }
+  return false
 }
 
 /** How many shingles two sorted arrays share. */

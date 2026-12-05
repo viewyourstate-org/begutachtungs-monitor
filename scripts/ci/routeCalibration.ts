@@ -4,8 +4,11 @@
  *
  * Reads the report `scripts/corpus/meAntragJoin.ts` writes for the running
  * period and exits 1 as soon as the calibration no longer separates: the
- * documented draft → Vorlage pairs must still clear the threshold, and the
- * shifted false pairs must not lift it above the floor the server judges by. The workflow
+ * documented draft → Vorlage pairs must still reach the floor the server
+ * judges by, and „belegt“; and no foreign pair may read as a route
+ * (05.12.2026; until then a threshold of three times a sampled worst false
+ * pair, which a reordered list lifted above the floor overnight, issue
+ * #26). The workflow
  * `.github/workflows/route-calibration.yml` turns that into an issue.
  *
  * **Why this alarm exists.** The server matches a draft to the motion that
@@ -27,7 +30,7 @@
  */
 import { appendFileSync, readFileSync } from 'node:fs'
 import { gpOfDay } from '../../shared/utils/gp'
-import { calibrationFindings, setAsideLines } from '../lib/routeCalibration'
+import { calibrationFindings, overFloorLines, setAsideLines } from '../lib/routeCalibration'
 import type { MeAntragReport } from '../lib/skippedReport'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
@@ -47,9 +50,11 @@ try {
 const findings = calibrationFindings(report)
 const c = report.calibration
 const lines = [
-  `GP ${report.gp}, gemessen ${report.measuredAt}: Schwelle ${report.method.threshold}, ${Math.round(c.recall * 100)} % von ${c.truePairs} belegten Paaren darüber, ` +
+  `GP ${report.gp}, gemessen ${report.measuredAt}: ${Math.round(c.recall * 100)} % von ${c.truePairs} belegten Paaren über dem Boden ${report.method.threshold}, ` +
   `das schlechteste von ${c.noisePairs} falschen bei ${c.noiseMax}.`,
 ]
+const over = overFloorLines(report)
+if (over.length) lines.push('', 'Falsche Paare über dem Boden (auf dem Server ein Zweifel, nie ein Weg):', ...over)
 const aside = setAsideLines(report)
 if (aside.length) lines.push('', 'Als Paare mit gemeinsamer Bestimmung beiseitegelegt:', ...aside)
 if (!findings.length) {

@@ -15,9 +15,10 @@
  * record only ever names Regierungsvorlagen (96 of 96 pointers in GP
  * XXVIII), and the Antrag does not name its draft (`docs/api-exploration.md`).
  * `scripts/corpus/meAntragJoin.ts` compares 5-word shingles of both
- * Gesetzestexte, calibrated against documented draft → Vorlage pairs and
- * shifted false pairs (0 of 482 false pairs reach its threshold); only its
- * „belegt" step (≥ 0,6 of the shorter text in the longer) is in the table.
+ * Gesetzestexte without the frame of an amendment, calibrated against
+ * documented draft → Vorlage pairs and every foreign pair; only its
+ * „belegt" step (≥ 0,55 of the shorter text in the longer, and a passage of
+ * 50 words both share) is in the table.
  *
  * TWO CLAIMS, SEPARATED BY `carriesDraft`:
  *  - most of the DRAFT stands in the Antrag (`draftShare` ≥ 0,5): the draft

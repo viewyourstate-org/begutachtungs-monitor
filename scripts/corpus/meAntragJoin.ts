@@ -45,7 +45,7 @@
  * ASYMMETRIC pairs built from those, and against shifted false pairs. Where
  * no separating threshold is found, the script delivers no result.
  *
- * It reports in two steps: „belegt" (containment ≥ 0,6) carries the
+ * It reports in two steps: „belegt" (containment ≥ 0,55) carries the
  * correction, „schwach" is named as a range. The boundary is read off a gap
  * in the data, not chosen.
  */
@@ -55,7 +55,7 @@ import { PARLIAMENT as BASE, getJson, getText } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { pool } from '../lib/async'
 import type { MeAntragHit, SkippedReport, SkippedRow } from '../lib/skippedReport'
-import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, hash32, plainLawText as plainText } from '../../server/utils/lawtext/textMatch'
+import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, SHARED_PASSAGE, hash32, longestSharedPassage, plainLawText as plainText, shingleSequence, shinglesOf, withoutAmendmentFrame } from '../../server/utils/lawtext/textMatch'
 
 const SCRIPT = 'corpus/meAntragJoin'
 const CONCURRENCY = 4
@@ -96,8 +96,11 @@ const fetchText = (url: string): Promise<string> => getText(url, RETRY)
 
 type Sketch = Set<number>
 
+/* The frame of an amendment goes first, as on the server (`withoutAmendmentFrame`):
+ * two Novellen to one law share it and nothing else (05.12.2026). The
+ * cached texts keep it; it is cut here, where they are compared. */
 function sketch(text: string): Sketch {
-  const words = text.split(' ')
+  const words = withoutAmendmentFrame(text).split(' ')
   const out = new Set<number>()
   for (let i = 0; i + SHINGLE <= words.length; i++) {
     const h = hash32(words.slice(i, i + SHINGLE).join(' '))
@@ -209,6 +212,8 @@ interface MeRow {
   start: string | null
   frist: string | null
   rv: string | null
+  /** Every Vorlage of this GP the record names: 27/ME XXVIII names 129 and 134 d.B. None of them is a false pair. */
+  rvs: string[]
   /** Any Regierungsvorlage at all, in this GP or a later one. */
   becameRv: boolean
 }
@@ -229,8 +234,8 @@ const mes: MeRow[] = await pool(meInrs, CONCURRENCY, async (inr) => {
    * Vorlage (`becameRv`), but it is no calibration pair: its text lives in
    * another period's corpus. */
   const links = stages.flatMap((s) => [...String(s.text ?? '').matchAll(/\/gegenstand\/([IVXLC]+)\/I\/(\d+)/g)])
-  const rv = links.find((m) => m[1] === gp)?.[2] ?? null
-  return { inr, title: c.title ?? '', start: String(c.einlangen ?? '').slice(0, 10) || null, frist, rv, becameRv: links.length > 0 }
+  const rvs = [...new Set(links.filter((m) => m[1] === gp).map((m) => m[2]!))]
+  return { inr, title: c.title ?? '', start: String(c.einlangen ?? '').slice(0, 10) || null, frist, rv: rvs[0] ?? null, rvs, becameRv: links.length > 0 }
 })
 
 const pairs = mes.filter((m): m is MeRow & { rv: string } => Boolean(m.rv))
@@ -268,9 +273,13 @@ console.error(`Formelfilter: ${df.size} verschiedene Schindeln, ` +
   `(${dropped} Vorkommen).`)
 
 const truth: number[] = []
+/* How many documented pairs the server would call „belegt": the share
+ * and a shared passage. Where reading the passage breaks, this falls. */
+let truthStrong = 0
 for (const m of pairs) {
   const s = containment(meSketch.get(m.inr), rvSketch.get(m.rv))
   if (s > 0) truth.push(s)
+  if (s >= STRONG_SHARE && longestSharedRun(await textOf('ME', m.inr), await textOf('I', m.rv)) >= SHARED_PASSAGE) truthStrong++
 }
 
 /* ARTIFICIALLY ASYMMETRIC TRUE PAIRS — the population missing at the first
@@ -291,8 +300,14 @@ for (const m of pairs) {
   truthAsym.push(containment(meSketch.get(m.inr), piece))
 }
 
-/* False pairs: the same draft against another one's Regierungsvorlage.
- * Shifted deterministically rather than at random, so the run repeats.
+/* False pairs: every draft against every Regierungsvorlage but its own
+ * (05.12.2026). Until then each draft was held against the Vorlage seven
+ * places on in Parliament's list, a sample of some 130 pairs — and the
+ * list's order changes from one day to the next, so the sample did too:
+ * on 04.12.2026 at night it paired 30/ME with 526 d.B., two Novellen
+ * carrying out the same EU act (0,0848, issue #26), the next morning it did
+ * not (0,0305). All pairs are some 15.000 for GP XXVIII, a few seconds; the
+ * worst of them is a measurement, not a draw.
  *
  * A shifted pair is only presumed false. Where the two texts share one
  * passage of SHARED_PASSAGE words word for word, they share a provision, and
@@ -303,38 +318,40 @@ for (const m of pairs) {
  * run 64). That pair scored 0,45, the threshold rose to 1,36, and the run
  * named no match at all. Formulae never reach the length: the longest run of
  * the other shifted pairs of GP XXVIII is printed beside it. */
-const SHARED_PASSAGE = 50
+/* The passage as the server reads it (`longestSharedPassage`): `a` along,
+ * `b` looked up, both without the frame of an amendment. */
 function longestSharedRun(a: string, b: string): number {
-  const aw = a.split(' ')
-  const bw = b.split(' ')
-  const grams = new Set<string>()
-  for (let i = 0; i + SHINGLE <= bw.length; i++) grams.add(bw.slice(i, i + SHINGLE).join(' '))
-  let best = 0
-  let run = 0
-  for (let i = 0; i + SHINGLE <= aw.length; i++) {
-    run = grams.has(aw.slice(i, i + SHINGLE).join(' ')) ? run + 1 : 0
-    best = Math.max(best, run === 0 ? 0 : run + SHINGLE - 1)
-  }
-  return best
+  return longestSharedPassage(shingleSequence(a), shinglesOf(b))
 }
+/* Below RUN_FROM a pair is not read for a shared passage: it cannot move
+ * the threshold, which lies at the floor or above, and reading 15.000 pairs
+ * word by word would cost minutes. */
+const RUN_FROM = 0.02
 const noise: number[] = []
 const setAside: { me: string; rv: string; score: number; run: number }[] = []
+const worst: { me: string; rv: string; score: number; run: number }[] = []
 let longestKeptRun = 0
-for (let i = 0; i < pairs.length; i++) {
-  const other = pairs[(i + 7) % pairs.length]!
-  if (other.rv === pairs[i]!.rv) continue
-  const s = containment(meSketch.get(pairs[i]!.inr), rvSketch.get(other.rv))
-  const run = s > 0 ? longestSharedRun(await textOf('ME', pairs[i]!.inr), await textOf('I', other.rv)) : 0
-  if (run >= SHARED_PASSAGE) {
-    console.log(`Versetztes Paar mit gemeinsamer Bestimmung, kein falsches: ${pairs[i]!.inr}/ME gegen ${other.rv} d.B. ` +
-      `(Containment ${s.toFixed(3)}, ${run} Wörter am Stück)`)
-    setAside.push({ me: String(pairs[i]!.inr), rv: String(other.rv), score: Number(s.toFixed(3)), run })
-    continue
+// Several drafts can lead to one Vorlage (six to 129 d.B. XXVIII): each Vorlage once.
+const vorlagen = [...new Set(pairs.map((p) => p.rv))]
+for (const m of pairs) {
+  for (const rv of vorlagen) {
+    if (m.rvs.includes(rv)) continue
+    const s = containment(meSketch.get(m.inr), rvSketch.get(rv))
+    const run = s >= RUN_FROM ? longestSharedRun(await textOf('ME', m.inr), await textOf('I', rv)) : 0
+    if (run >= SHARED_PASSAGE) {
+      console.log(`Falsches Paar mit gemeinsamer Bestimmung, beiseitegelegt: ${m.inr}/ME gegen ${rv} d.B. ` +
+        `(Containment ${s.toFixed(3)}, ${run} Wörter am Stück)`)
+      setAside.push({ me: String(m.inr), rv: String(rv), score: Number(s.toFixed(3)), run })
+      continue
+    }
+    longestKeptRun = Math.max(longestKeptRun, run)
+    noise.push(s)
+    if (s >= RUN_FROM) worst.push({ me: String(m.inr), rv: String(rv), score: Number(s.toFixed(4)), run })
   }
-  longestKeptRun = Math.max(longestKeptRun, run)
-  noise.push(s)
 }
-console.log(`Längste gemeinsame Passage der übrigen versetzten Paare: ${longestKeptRun} Wörter`)
+worst.sort((a, b) => b.score - a.score)
+console.log(`Längste gemeinsame Passage der übrigen falschen Paare: ${longestKeptRun} Wörter`)
+for (const w of worst.slice(0, 5)) console.log(`  ${w.score.toFixed(4)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück)`)
 truth.sort((a, b) => a - b); noise.sort((a, b) => a - b); truthAsym.sort((a, b) => a - b)
 const q = (arr: readonly number[], p: number): number => (arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * p))]! : NaN)
 
@@ -345,37 +362,57 @@ console.log(`Wahre Paare (Entwurf → eigene Regierungsvorlage): ${truth.length}
 console.log(`  5 % ${trueLow.toFixed(3)}  Median ${q(truth, 0.5).toFixed(3)}  95 % ${q(truth, 0.95).toFixed(3)}`)
 console.log(`Wahre Paare, künstlich asymmetrisch (Zehntel der Vorlage): ${truthAsym.length}`)
 console.log(`  5 % ${q(truthAsym, 0.05).toFixed(3)}  Median ${q(truthAsym, 0.5).toFixed(3)}  95 % ${q(truthAsym, 0.95).toFixed(3)}`)
-console.log(`Falsche Paare (versetzt): ${noise.length}`)
+console.log(`Falsche Paare (jeder Entwurf gegen jede fremde Vorlage): ${noise.length}`)
 console.log(`  Median ${q(noise, 0.5).toFixed(4)}  95 % ${noiseHigh.toFixed(4)}  max ${noise.at(-1)?.toFixed(4)}`)
 
-/* The threshold is set for PRECISION, not for completeness. A false hit
- * claims of a law named by name that it went through Begutachtung; a missed
- * one only leaves the number too high. So: well above the worst false pair,
- * and never below an absolute floor — two per cent of text coverage is
- * evidence for nothing, even where the corpus happens to offer nothing worse.
+/* The script judges with the server's constants (05.12.2026), and the
+ * calibration checks them, not a threshold of its own. Until then the
+ * threshold was three times the worst false pair: a sample's luck moved it
+ * (issue #26), and over all pairs it lies above 1, where nothing is found.
  *
- * What that costs stands below it: the share of the known true pairs the
- * threshold lets through. True pairs with low coverage really do exist — a
- * draft can be rewritten between Begutachtung and filing — and this method
- * does not find those, in principle. */
+ * What the two steps cost differs, and so does what is checked:
+ *  - from STRONG_SHARE („belegt"), with a passage of SHARED_PASSAGE words
+ *    both share, a draft's route is claimed. A false pair that shares such
+ *    a passage is set aside above; where it also reaches STRONG_SHARE it
+ *    would read as a route, and the weekly alarm names it for a person to
+ *    judge (the IFI-Beitragsgesetz 2023 against 2021 in XXVII: 0,64, its
+ *    yearly sentence on the report to the Nationalrat 57 words long).
+ *  - from FLOOR_SHARE to STRONG_SHARE a motion carries a part of a
+ *    consulted text, which the list of laws without a Begutachtung reads as
+ *    a doubt and says nothing about (`ANTRAG_PARTIAL`). A false pair there
+ *    costs a law its row, never a false claim. Two Novellen to a law passed
+ *    every year (the IFI-Beitragsgesetz 2026 against 2025: 0,42) repeat its
+ *    sentences with new amounts and land there; they are named below, by
+ *    pair, and stay a doubt — the weakest state the wording supports.
+ *  - below FLOOR_SHARE a share is evidence for nothing.
+ *
+ * What that costs stands below it: the share of the known true pairs that
+ * reach the floor. True pairs with low coverage really do exist — a draft
+ * can be rewritten between Begutachtung and filing — and this method does
+ * not find those, in principle. */
 const FLOOR = FLOOR_SHARE
-const threshold = Math.max(FLOOR, (noise.at(-1) ?? 0) * 3)
+const threshold = FLOOR
 const recall = truth.filter((s) => s >= threshold).length / Math.max(truth.length, 1)
 const recallAsym = truthAsym.filter((s) => s >= threshold).length / Math.max(truthAsym.length, 1)
 const falsePos = noise.filter((s) => s >= threshold).length
-console.log(`Schwelle: ${threshold.toFixed(3)} (Boden ${FLOOR}, 3× schlechtestes falsches Paar)`)
-console.log(`  fängt ${(recall * 100).toFixed(0)} % der wahren Paare, ${(recallAsym * 100).toFixed(0)} % der asymmetrischen,`)
-console.log(`  und ${falsePos} der ${noise.length} falschen.`)
-if (falsePos > 0) console.log(`  ACHTUNG: falsche Paare über der Schwelle — Ergebnis nur als Kandidatenliste lesen.`)
+const strongRecall = truthStrong / Math.max(truth.length, 1)
+const falseRoutes = setAside.filter((p) => p.score >= STRONG_SHARE)
+console.log(`Boden ${FLOOR}, „belegt" ab ${STRONG_SHARE} mit ${SHARED_PASSAGE} Wörtern am Stück (die Regeln des Servers)`)
+console.log(`  über dem Boden: ${(recall * 100).toFixed(0)} % der wahren Paare, ${(recallAsym * 100).toFixed(0)} % der asymmetrischen;`)
+console.log(`  „belegt": ${(strongRecall * 100).toFixed(0)} % der wahren Paare.`)
+console.log(`  ${falsePos} der ${noise.length} falschen über dem Boden — als Zweifel gelesen, nie als Weg:`)
+for (const w of worst.filter((x) => x.score >= FLOOR)) console.log(`    ${w.score.toFixed(4)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück)`)
+console.log(`  ${falseRoutes.length} fremde Paare, die als Weg gelesen würden:`)
+for (const w of falseRoutes) console.log(`    ACHTUNG ${w.score.toFixed(3)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück) — von Hand prüfen`)
 /* The asymmetric rate is a lower bound, not a defect: the tenth cut out can
  * contain material that reached the Vorlage only AFTER the Begutachtung — and
  * then zero is the right answer. Hence a note, not an alarm. */
 console.log(`  (Die asymmetrische Quote ist eine Untergrenze: manche Ausschnitte enthalten Material,`)
 console.log(`   das erst nach der Begutachtung dazukam — dort ist das Nichtfinden korrekt.)`)
 
-/* TWO STEPS, and the boundary is not chosen but read off: in GP XXVIII the
- * hits sit at 29–35 % and then again at 77–100 %. In between there is
- * nothing. What lies above is a continuation; what lies below shares passages
+/* TWO STEPS, and the boundary is not chosen but read off (`STRONG_SHARE`):
+ * over GP XXVI–XXVIII the hits without the frame of an amendment jump from
+ * 49 % to 59 % (05.12.2026). What lies above is a continuation; what lies below shares passages
  * with the draft without being its continuation — typically another Novelle
  * to the same law. Only the strong step goes into the correction, the weak
  * one is reported as a range. */
@@ -398,6 +435,7 @@ for (const a of antraege) {
     .sort((x, y) => y.score - x.score)
   if (!candidates.length) continue
   const best = candidates[0]!
+  const passage = longestSharedRun(await textOf('A', a.inr), await textOf('ME', best.me.inr))
   hits.push({
     citation: a.citation, inr: a.inr, title: a.title, bgbl: a.bgbl,
     einlangen: when, kind: a.kind ?? null,
@@ -405,7 +443,8 @@ for (const a of antraege) {
     meBecameRv: best.me.becameRv,
     score: Number(best.score.toFixed(3)),
     jaccard: Number(best.jac.toFixed(3)),
-    strong: best.score >= STRONG,
+    passage,
+    strong: best.score >= STRONG && passage >= SHARED_PASSAGE,
     titleIdentical: a.title.trim() === best.me.title.trim(),
     fristOffen: Boolean(best.me.frist && when <= best.me.frist),
     weitereKandidaten: candidates.length - 1,
@@ -441,8 +480,10 @@ await writeFile(outFile, JSON.stringify({
     truePairs: truth.length, trueP05: Number(trueLow.toFixed(4)), trueMedian: Number(q(truth, 0.5).toFixed(4)),
     asymPairs: truthAsym.length, asymP05: Number((q(truthAsym, 0.05) || 0).toFixed(4)), asymRecall: Number(recallAsym.toFixed(3)),
     noisePairs: noise.length, noiseP95: Number(noiseHigh.toFixed(4)), noiseMax: Number((noise.at(-1) ?? 0).toFixed(4)),
-    recall: Number(recall.toFixed(3)), falsePositives: falsePos,
+    recall: Number(recall.toFixed(3)), strongRecall: Number(strongRecall.toFixed(3)), falsePositives: falsePos,
     setAside,
+    overFloor: worst.filter((w) => w.score >= FLOOR),
+    falseRoutes,
   },
   antraegeGeprueft: antraege.length,
   antraegeZuKurz: zuKurz.length,

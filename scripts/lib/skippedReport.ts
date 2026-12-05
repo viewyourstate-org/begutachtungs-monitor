@@ -60,7 +60,9 @@ export interface MeAntragHit {
   /** Containment of the shorter text in the longer one, 0…1. */
   score: number
   jaccard: number
-  /** Above the read-off gap: this one carries the correction. */
+  /** The longest passage, in words, both texts share word for word (05.12.2026). Absent in older reports. */
+  passage?: number
+  /** „belegt“: above the read-off gap and with a shared passage (`SHARED_PASSAGE`); this one carries the correction. */
   strong: boolean
   titleIdentical: boolean
   /** Filed while the Begutachtungsfrist of that draft was still running. */
@@ -84,9 +86,16 @@ export interface MeAntragReport {
     noiseP95: number
     noiseMax: number
     recall: number
+    /** Documented pairs the server would call „belegt“: the share and a shared passage (05.12.2026). Absent in older reports. */
+    strongRecall?: number
+    /** False pairs at or above the floor: doubts on the server, never routes. */
     falsePositives: number
-    /** Shifted pairs that share a provision word for word, left out of the false ones (04.12.2026). Absent in older reports. */
+    /** False pairs that share a provision word for word, left out of the false ones (04.12.2026). Absent in older reports. */
     setAside?: { me: string; rv: string; score: number; run: number }[]
+    /** Every false pair at or above the floor, by name (05.12.2026). Absent in older reports. */
+    overFloor?: { me: string; rv: string; score: number; run: number }[]
+    /** Set-aside pairs that reach „belegt“: foreign pairs the server would read as a route, for a person to judge (05.12.2026). */
+    falseRoutes?: { me: string; rv: string; score: number; run: number }[]
   }
   antraegeGeprueft: number
   antraegeZuKurz: number

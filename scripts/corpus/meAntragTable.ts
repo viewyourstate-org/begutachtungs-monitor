@@ -32,9 +32,11 @@
  * three periods; read the join's calibration lines before the table.
  *
  * WHAT GOES IN: only the hits `meAntragJoin.ts` calls „belegt" (containment
- * ≥ 0,6, read off a gap in the data; 0 of 501 shifted false pairs above
- * 0,25 over the three periods on 04.12.2026, three pairs that share a
- * provision set aside by name), and only for drafts WITHOUT any
+ * ≥ 0,55, read off a gap in the data, and a passage of 50 words both share;
+ * on 05.12.2026 over the three periods 20 of 107.390 false pairs reached
+ * 0,25 — Novellen to laws passed every year, read as a doubt — and one
+ * would have read as a route, 287/ME against 891 d.B. XXVII, an
+ * IFI-Beitragsgesetz against another), and only for drafts WITHOUT any
  * Regierungsvorlage. A draft with a Vorlage keeps the documented chain; that
  * the same text also went as an Antrag (XXVII/171, 240, 259/ME) is a finding,
  * but not for the station.
@@ -53,7 +55,7 @@
  * texts.
  *
  * AND A SECOND EXPORT, `ANTRAG_PARTIAL` (09.11.2026): every Antrag whose hit
- * stays BELOW the „belegt" step (`strong: false`, containment 0,25–0,6) —
+ * stays BELOW the „belegt" step (`strong: false`, containment from 0,25) —
  * a part of a consulted draft's text stands in it. It carries no claim in
  * either direction; the list of laws without a Begutachtung reads it as a
  * doubt and says nothing about such a law (`server/utils/ris/skippedLaws.ts`).
@@ -129,7 +131,7 @@ ${blocks.join('\n')}
 /**
  * The Anträge, keyed by THEIR period, in which a part of a consulted
  * draft's text stands — a hit below the „belegt" step of \`meAntragJoin.ts\`
- * (containment 0,25–0,6). No claim in either direction: not that the Antrag
+ * (containment from 0,25, below „belegt"). No claim in either direction: not that the Antrag
  * continues the draft, not that it does not. Read as a doubt by the list of
  * laws without a Begutachtung, which says nothing about such a law.
  */

@@ -139,16 +139,45 @@ areas: `docs/decisions.md`.
   and with it the three laws a committee's motion alone carried
   (14, 175 and 554 d.B.) out of „ohne Begutachtung". The match holds every
   draft against a motion, as the script does: a motion whose best draft
-  became a Vorlage is the route of none (`routeMatch.ts`). **Its calibration is re-measured every week**
-  (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`):
-  on the running period's fresh lists, an issue opens where fewer than 95 %
-  of the documented draft → Vorlage pairs clear the threshold or the
-  false pairs lift it above the floor the server names partial matches
-  from (`FLOOR_SHARE`; the script's threshold is three times the worst
-  false pair, so no false pair ever clears it), because a broken measure reads exactly like a draft no motion
-  carried. A shifted pair that shares a passage of 50 words word for word
-  shares a provision and is set aside, by name (26/ME against 129 d.B.
-  XXVIII lifted the threshold to 1,36 until 04.12.2026).
+  became a Vorlage is the route of none (`routeMatch.ts`).
+- **The texts are compared without the frame of an amendment, and a route
+  needs a shared provision** (05.12.2026, `lawtext/textMatch.ts`). Every
+  Novelle opens with its title, „Der Nationalrat hat beschlossen" and per
+  Artikel the law's name with its BGBl. citation, „wird wie folgt
+  geändert"; two Novellen to one law share that and nothing else, and for a
+  short motion it was most of the text. Seventeen motions of XXVII and
+  XXVIII stood as „a part of a consulted text" on the frame alone (none
+  shares a passage of more than 36 words with its draft once it is cut),
+  and their laws said nothing in „ohne Begutachtung". The frame is cut
+  before shingling (`withoutAmendmentFrame`). „Belegt" is a share of 0,55
+  of the shorter text (the gap the data shows without the frame, 0,49 →
+  0,59; it was 0,6) **and** a passage of 50 words both share word for
+  word (`SHARED_PASSAGE`): a law passed every year on one template, the
+  IFI-Beitragsgesetz, reaches 0,6 of last year's text in its sentences
+  alone, never such a passage but once (below). Two Novellen to such a law
+  stay a doubt (0,25 to „belegt"): the wording shows the same sentences,
+  and the weakest state it supports is that a part may have been consulted.
+  Not solved: a motion carries two drafts (2586/A XXVII carries 198 and
+  200/ME), and only its best draft gets the route.
+- **The calibration is re-measured every week**
+  (`.github/workflows/route-calibration.yml`, `scripts/lib/routeCalibration.ts`),
+  on the running period's fresh lists and records; only the texts are kept
+  across weeks, since a draft's record names its Vorlage only once that is
+  filed. The script judges with the server's rules, not a threshold of its
+  own, against every draft held against every Vorlage its record does not
+  name (some 15.000 pairs in XXVIII). Until 05.12.2026 a sample of shifted
+  pairs set a threshold of three times the worst of them; the list's order
+  changed overnight, the sample did too, and an issue opened on its luck
+  (#26). An issue opens where fewer than 95 % of the documented draft →
+  Vorlage pairs reach `FLOOR_SHARE`, fewer than 85 % reach „belegt"
+  (measured 92–94 %), or a foreign pair would read as a route — because a
+  broken measure reads exactly like a draft no motion carried, and a false
+  route is a claim. A foreign pair that shares a passage of 50 words shares
+  a provision and is set aside, by name; where it also reaches „belegt" it
+  is the alarm's to name and a person's to judge (287/ME against 891 d.B.
+  XXVII, two IFI-Beitragsgesetze whose sentence on the report to the
+  Nationalrat runs to 57 words). False pairs over the floor are listed in
+  the report as the doubts they cause.
 - **„In 298 d.B. genannt": a draft Parliament links to no Vorlage, whose
   title the Erläuterungen of another draft's Vorlage name** (14.11.2026,
   `server/utils/parliament/namedInRv.ts`). Parliament's links are not the

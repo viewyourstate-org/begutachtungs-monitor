@@ -46,7 +46,7 @@ import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { staleWithin } from '../cache/stale'
 import { DAY_STALE_S } from '../cache/ttl'
 import { withinBudget } from '../http/budget'
-import { gesetzestextLink, plainLawText, shinglesOf } from '../lawtext/textMatch'
+import { gesetzestextLink, plainLawText, shingleSequence, shinglesOf } from '../lawtext/textMatch'
 import { mapWithConcurrency } from '../pool'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import { BGBL_AUTH_FROM, isLawOfPeriod, yearsOfPeriod } from '../ris/skippedLaws'
@@ -164,17 +164,28 @@ async function reportVerdict(gp: string, inr: number): Promise<'no-motion' | 'un
   return 'open'
 }
 
+/** A Gesetzestext's shingles as the match needs them (`routeMatch.ts`). */
+interface RecordShingles {
+  /** Without the formulae: what the shares count. */
+  shingles: Uint32Array
+  /** With them, sorted: where a motion's passage is looked up. */
+  every: Uint32Array
+  /** In reading order: a motion's side of a shared passage. */
+  sequence: Uint32Array
+}
+
 /**
  * A Gegenstand's Gesetzestext as shingles; `none` where its record names
  * none, `unreadable` where the document fails for good (`failsForGood`).
  * Any other failure throws.
  */
-async function shinglesOfRecord(detail: { content?: { documents?: unknown } | null }): Promise<Uint32Array | 'none' | 'unreadable'> {
+async function shinglesOfRecord(detail: { content?: { documents?: unknown } | null }): Promise<RecordShingles | 'none' | 'unreadable'> {
   const link = gesetzestextLink(detail.content?.documents as Parameters<typeof gesetzestextLink>[0])
   const url = link ? absolutizeUrl(link) : null
   if (!url) return 'none'
   try {
-    return shinglesOf(plainLawText(await fetchDocument(url)), FORMULAE)
+    const text = plainLawText(await fetchDocument(url))
+    return { shingles: shinglesOf(text, FORMULAE), every: shinglesOf(text), sequence: shingleSequence(text) }
   } catch (err) {
     if (!failsForGood(err)) throw err
     console.warn(`[routes] Gesetzestext nicht lesbar, für den Abgleich übergangen: ${url}`)
@@ -201,7 +212,7 @@ const buildLiveRoutes = defineCachedFunction(
      * the law) is not judged, and the match is not whole. */
     const antragRows = new Map(antraege.map((r) => [r.inr, r]))
     const buaRows = new Map(periodItems.filter((r) => r.doktyp === 'BUA').map((r) => [r.inr, r]))
-    const wanted: Omit<RouteMotion, 'shingles'>[] = []
+    const wanted: Omit<RouteMotion, 'shingles' | 'sequence'>[] = []
     const unlistedReports: number[] = []
     for (const r of records) {
       if (!isLawOfPeriod(r, gp) || r.regierungsvorlagen.length) continue
@@ -241,11 +252,13 @@ const buildLiveRoutes = defineCachedFunction(
         const detail = await getGegenstand(gp, 'ME', d.inr)
         const hasVorlage = findRvLinks(parseStages(detail.content?.stages)).length > 0
         const start = draftFristStart(d) ?? d.arrivedAt
-        const shingles = await shinglesOfRecord(detail)
+        const read = await shinglesOfRecord(detail)
         // A record with no Gesetzestext at all is no failed read.
-        if (shingles === 'unreadable') {
+        if (read === 'unreadable') {
           if (!hasVorlage) unreadable.drafts.push(d.inr)
-        } else if (shingles !== 'none' && start) routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, hasVorlage, shingles })
+        } else if (read !== 'none' && start) {
+          routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, hasVorlage, shingles: read.shingles, every: read.every })
+        }
       } catch {
         complete = false
       }
@@ -256,9 +269,9 @@ const buildLiveRoutes = defineCachedFunction(
     const motions: RouteMotion[] = []
     await mapWithConcurrency(wanted, CONCURRENCY, async (m) => {
       try {
-        const shingles = await shinglesOfRecord(await getGegenstand(gp, m.route === 'initiativantrag' ? 'A' : 'I', m.inr))
-        if (typeof shingles === 'string') unreadable.motions[m.route].push(m.inr)
-        else motions.push({ ...m, shingles })
+        const read = await shinglesOfRecord(await getGegenstand(gp, m.route === 'initiativantrag' ? 'A' : 'I', m.inr))
+        if (typeof read === 'string') unreadable.motions[m.route].push(m.inr)
+        else motions.push({ ...m, shingles: read.shingles, sequence: read.sequence })
       } catch {
         complete = false
       }
@@ -274,7 +287,9 @@ const buildLiveRoutes = defineCachedFunction(
   },
   {
     // `-v2` since 04.12.2026: the value names what could not be read.
-    name: 'route-paths-v2',
+    // `-v3` since 05.12.2026: the texts are compared without the frame of
+    // an amendment (`withoutAmendmentFrame`), so a v2 value is the old measure.
+    name: 'route-paths-v3',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     ...staleWithin(ROUTES_TTL_S, DAY_STALE_S, keepIncompleteFor(INCOMPLETE_ROUTES_TTL_MS)),

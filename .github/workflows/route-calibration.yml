@@ -143,7 +143,7 @@ jobs:
                 cat check.md
                 echo
                 echo "---"
-                echo "Solange das offen ist, kann eine Seite „Bisher keine Regierungsvorlage“ sagen, wo ein Antrag den Text trug."
+                echo "Solange das offen ist, kann eine Seite „Bisher keine Regierungsvorlage“ sagen, wo ein Antrag den Text trug, oder einen Weg nennen, den es nicht gab."
                 echo "Nachmessen: \`scripts/corpus/meAntragTable.ts\`, Abschnitt „TO REFRESH“."
               } > body.md
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$LABEL" \

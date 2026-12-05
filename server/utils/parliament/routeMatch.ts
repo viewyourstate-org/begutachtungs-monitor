@@ -13,9 +13,11 @@
  *
  * WHAT IS JUDGED, as the script: a motion against every draft whose
  * Begutachtung began before the motion arrived; the best draft wins; „belegt"
- * from STRONG_SHARE on carries the route, between FLOOR_SHARE and it the
- * motion is named as carrying a part of a consulted text only. A text under
- * MIN_JUDGED_SHINGLES is judged by nothing.
+ * from STRONG_SHARE on, with a passage of SHARED_PASSAGE words both share
+ * word for word, carries the route; below either the motion is named as
+ * carrying a part of a consulted text only, from FLOOR_SHARE on. A text
+ * under MIN_JUDGED_SHINGLES is judged by nothing. Both texts are read
+ * without the frame of an amendment (`withoutAmendmentFrame`).
  *
  * EVERY DRAFT is held against the motions, as in the script (04.12.2026):
  * a motion's best draft may be one that became a Regierungsvorlage — the
@@ -28,7 +30,7 @@
  * PURE MODULE — no Nuxt auto-imports, no I/O.
  */
 import type { MotionPath, MotionRoute } from '../../../shared/types'
-import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, STRONG_SHARE, sharesOf } from '../lawtext/textMatch'
+import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHARED_PASSAGE, STRONG_SHARE, longestSharedPassage, sharesOf } from '../lawtext/textMatch'
 
 export interface RouteDraft {
   inr: number
@@ -38,7 +40,10 @@ export interface RouteDraft {
   deadline: string | null
   /** The draft's record names a Regierungsvorlage: it competes for a motion, and is the route of none. */
   hasVorlage: boolean
+  /** Without the formulae: what the shares count. */
   shingles: Uint32Array
+  /** With them: where a motion's passage is looked up (`longestSharedPassage`). */
+  every: Uint32Array
 }
 
 export interface RouteMotion {
@@ -52,6 +57,8 @@ export interface RouteMotion {
   /** „Bundesgesetzblatt I Nr. 106/2026" */
   bgblNumber: string
   shingles: Uint32Array
+  /** In reading order: the side a shared passage is read along. */
+  sequence: Uint32Array
 }
 
 export interface RouteMatch {
@@ -80,7 +87,7 @@ export function matchRoutes(drafts: readonly RouteDraft[], motions: readonly Rou
       if (score >= FLOOR_SHARE && (!best || score > best.score)) best = { draft: d, draftShare, motionShare, score }
     }
     if (!best) continue
-    if (best.score < STRONG_SHARE) {
+    if (best.score < STRONG_SHARE || longestSharedPassage(m.sequence, best.draft.every) < SHARED_PASSAGE) {
       partial[m.route].push(m.inr)
       continue
     }

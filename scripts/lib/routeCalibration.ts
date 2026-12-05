@@ -2,11 +2,20 @@
  * Whether the motion routes' calibration still separates (04.12.2026): the
  * judgement of `scripts/ci/routeCalibration.ts`, apart so vitest runs it.
  */
-import { FLOOR_SHARE } from '../../server/utils/lawtext/textMatch'
+import { FLOOR_SHARE, SHARED_PASSAGE, STRONG_SHARE } from '../../server/utils/lawtext/textMatch'
 import type { MeAntragReport } from './skippedReport'
 
-/** Below this share of documented pairs over the threshold the matcher misses true routes. */
+/** Below this share of documented pairs over the floor the matcher misses true routes. */
 export const MIN_RECALL = 0.95
+
+/**
+ * Below this share of documented pairs „belegt" (the share and a shared
+ * passage) the matcher misses routes it should name (05.12.2026). Measured:
+ * 93 % in XXVI, 92 % in XXVII, 94 % in XXVIII; the pairs it misses are
+ * Vorlagen rewritten after the Begutachtung, whose longest shared passage
+ * stays under SHARED_PASSAGE words.
+ */
+export const MIN_STRONG_RECALL = 0.85
 
 export interface CalibrationFinding {
   /** One line, for the issue's title. */
@@ -19,21 +28,33 @@ export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'c
   const c = r.calibration
   const out: CalibrationFinding[] = []
   if (c.truePairs === 0) out.push({ title: 'keine belegten Paare', text: `Keine Entwurf → Vorlage-Paare in GP ${r.gp}: die Kalibrierung hat nichts, woran sie messen kann.` })
-  else if (c.recall < MIN_RECALL) {
-    out.push({
-      title: `nur ${Math.round(c.recall * 100)} % der belegten Paare über der Schwelle`,
-      text: `Nur ${Math.round(c.recall * 100)} % der ${c.truePairs} belegten Paare (Entwurf → eigene Regierungsvorlage) liegen über der Schwelle ${r.method.threshold} (verlangt: ${MIN_RECALL * 100} %). Das schlechteste falsche Paar liegt bei ${c.noiseMax}.`,
-    })
+  else {
+    if (c.recall < MIN_RECALL) {
+      out.push({
+        title: `nur ${Math.round(c.recall * 100)} % der belegten Paare über dem Boden`,
+        text: `Nur ${Math.round(c.recall * 100)} % der ${c.truePairs} belegten Paare (Entwurf → eigene Regierungsvorlage) erreichen den Boden ${FLOOR_SHARE} (verlangt: ${MIN_RECALL * 100} %). Das Maß findet wahre Wege nicht mehr.`,
+      })
+    }
+    if (c.strongRecall !== undefined && c.strongRecall < MIN_STRONG_RECALL) {
+      out.push({
+        title: `nur ${Math.round(c.strongRecall * 100)} % der belegten Paare „belegt“`,
+        text: `Nur ${Math.round(c.strongRecall * 100)} % der ${c.truePairs} belegten Paare erreichen „belegt“ (${STRONG_SHARE} und ${SHARED_PASSAGE} Wörter am Stück; verlangt: ${MIN_STRONG_RECALL * 100} %). Der Server nennt Wege nicht mehr, die er nennen sollte.`,
+      })
+    }
   }
-  /* The script sets its threshold at three times the worst false pair, so
-   * no false pair ever clears it; what breaks is the server's side. The
-   * server judges with fixed constants and names a partial match from
-   * FLOOR_SHARE on. Where the false pairs lift the script's threshold above
-   * that floor, a partial match on the server can be noise. */
-  if (r.method.threshold > FLOOR_SHARE) {
+  /* The server judges with fixed rules: from FLOOR_SHARE a motion carries a
+   * part of a consulted text, a doubt that costs a law its row; from
+   * STRONG_SHARE with a shared passage it is a draft's route, a claim. Only
+   * the claim can be false in a way a reader sees, so the alarm names every
+   * foreign pair that would read as one, for a person to judge. The false
+   * pairs over the floor are named in the report, not alarmed on. */
+  const routes = c.falseRoutes ?? []
+  if (routes.length) {
     out.push({
-      title: `Schwelle ${r.method.threshold} über dem Boden ${FLOOR_SHARE}`,
-      text: `Das schlechteste der ${c.noisePairs} versetzten falschen Paare liegt bei ${c.noiseMax}; die Schwelle stieg damit auf ${r.method.threshold}. Der Server nennt Teil-Treffer weiter ab ${FLOOR_SHARE}, darunter können jetzt falsche sein.`,
+      title: `${routes.length === 1 ? 'ein fremdes Paar' : `${routes.length} fremde Paare`} als Weg lesbar`,
+      text: `${routes.map((p) => `${p.me}/ME gegen ${p.rv} d.B. (${p.score}, ${p.run} Wörter am Stück)`).join('; ')}: ` +
+        `kein dokumentiertes Paar, aber über „belegt“ (${STRONG_SHARE}) und mit einer gemeinsamen Passage. ` +
+        'Von Hand prüfen, ob die beiden Texte eine Bestimmung teilen (dann ist es kein falsches Paar) oder nur eine Vorlage, die jedes Jahr wiederkehrt.',
     })
   }
   return out
@@ -42,4 +63,9 @@ export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'c
 /** The pairs the run set aside, for the reader of a finding. */
 export function setAsideLines(r: MeAntragReport): string[] {
   return (r.calibration.setAside ?? []).map((p) => `- ${p.me}/ME gegen ${p.rv} d.B.: ${p.score}, ${p.run} Wörter am Stück`)
+}
+
+/** The false pairs at or above the floor, for the reader of a report: each is a doubt on the server. */
+export function overFloorLines(r: MeAntragReport): string[] {
+  return (r.calibration.overFloor ?? []).map((p) => `- ${p.me}/ME gegen ${p.rv} d.B.: ${p.score}, ${p.run} Wörter am Stück`)
 }

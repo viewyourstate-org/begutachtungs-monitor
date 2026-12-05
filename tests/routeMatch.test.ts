@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { gesetzestextLink, plainLawText, sharedShingles, sharesOf, shinglesOf } from '../server/utils/lawtext/textMatch'
+import { FLOOR_SHARE, SHARED_PASSAGE, gesetzestextLink, longestSharedPassage, plainLawText, sharedShingles, sharesOf, shingleSequence, shinglesOf, withoutAmendmentFrame } from '../server/utils/lawtext/textMatch'
 import { matchRoutes, type RouteDraft, type RouteMotion } from '../server/utils/parliament/routeMatch'
 import { antragRouteCitation, motionUrl, committeeRouteCitation, draftTookAntragRoute, routeWordDe } from '../shared/utils/motionPath'
 import type { MotionPath } from '../shared/types'
+import type { MeAntragReport } from '../scripts/lib/skippedReport'
 
 /* A text of `n` distinct words from one vocabulary, so two texts share
  * exactly the runs they share by construction. */
@@ -10,7 +11,7 @@ const words = (from: number, n: number, tag = 'w'): string => Array.from({ lengt
 const shingles = (text: string) => shinglesOf(plainLawText(text))
 
 const draft = (inr: number, text: string, over: Partial<RouteDraft> = {}): RouteDraft =>
-  ({ inr, start: '2026-06-24', deadline: '2026-08-05', hasVorlage: false, shingles: shingles(text), ...over })
+  ({ inr, start: '2026-06-24', deadline: '2026-08-05', hasVorlage: false, shingles: shingles(text), every: shingles(text), ...over })
 const motion = (inr: number, text: string, over: Partial<RouteMotion> = {}): RouteMotion => ({
   route: 'initiativantrag',
   inr,
@@ -19,6 +20,7 @@ const motion = (inr: number, text: string, over: Partial<RouteMotion> = {}): Rou
   einlangen: '2026-10-15',
   bgblNumber: 'Bundesgesetzblatt I Nr. 106/2026',
   shingles: shingles(text),
+  sequence: shingleSequence(plainLawText(text)),
   ...over,
 })
 
@@ -32,6 +34,10 @@ describe('the wording measure (textMatch)', () => {
     expect(sharedShingles(a, b)).toBe(46)
     expect(sharesOf(a, b)).toEqual({ aInB: 46 / 96, bInA: 46 / 96 })
   })
+  it('reads the longest passage both texts share, in words', () => {
+    expect(longestSharedPassage(shingleSequence(`${words(0, 30)} ${words(500, 70)} x`), shingles(words(500, 200)))).toBe(70)
+    expect(longestSharedPassage(shingleSequence(words(0, 30)), shingles(words(100, 30)))).toBe(0)
+  })
   it('leaves the formulae out', () => {
     const all = shingles(words(0, 10))
     expect(shinglesOf(words(0, 10), new Set([all[0]!])).length).toBe(all.length - 1)
@@ -42,6 +48,45 @@ describe('the wording measure (textMatch)', () => {
       { title: 'Gesetzestext (Arbeitsdokument ParlDion)', documents: [{ type: 'PDF', link: '/g.pdf' }, { type: 'HTML', link: '/g.html' }] },
     ])).toBe('/g.html')
     expect(gesetzestextLink([{ title: 'Erläuterungen', documents: [{ type: 'HTML', link: '/e.html' }] }])).toBeNull()
+  })
+})
+
+/* The frame of an amendment, as Parliament's HTML reads after
+ * `plainLawText`: entities removed, so „geändert" is „ge ndert". The
+ * wording is 1020/A and 763/A XXVIII's, the Mineralölsteuergesetz's. */
+const MINST = 'das bundesgesetz ber eine verbrauchsteuer auf mineral l kraftstoffe und heizstoffe mineral lsteuergesetz 2022 minstg 2022'
+const frameOf = (last: string) =>
+  `1020 a xxviii gp initiativantrag gesetzestext arbeitsdokument parldion bundesgesetz mit dem ${MINST.slice(4)} ge ndert wird ` +
+  `der nationalrat hat beschlossen nderung des mineral lsteuergesetzes 2022 ${MINST} bgbl nr 630 1994 zuletzt ge ndert durch das bundesgesetz ${last} wird wie folgt ge ndert`
+
+describe('the frame of an amendment (withoutAmendmentFrame)', () => {
+  it('cuts the title and the law’s citation, and keeps the instructions', () => {
+    expect(withoutAmendmentFrame(`${frameOf('bgbl i nr 12 2026')} 1 dem 63 wird folgender abs 12 angef gt`))
+      .toBe('1 dem 63 wird folgender abs 12 angef gt')
+  })
+  it('cuts the frame of every Artikel of a Sammelnovelle', () => {
+    const text = `${frameOf('bgbl i nr 12 2026')} 1 in 2 wird die zahl 5 durch 6 ersetzt ` +
+      'artikel 2 nderung des allgemeinen sozialversicherungsgesetzes das allgemeine sozialversicherungsgesetz bgbl nr 189 1955 zuletzt ge ndert durch das bundesgesetz bgbl i nr 77 2025 wird wie folgt ge ndert 1 7 entf llt'
+    expect(withoutAmendmentFrame(text)).toBe('1 in 2 wird die zahl 5 durch 6 ersetzt 1 7 entf llt')
+  })
+  it('cuts the frame of a Novelle of one Artikel, which opens without „Änderung des"', () => {
+    const text = 'bundesgesetz mit dem das lebenshaltungs und wohnkosten ausgleichs gesetz ge ndert wird der nationalrat hat beschlossen ' +
+      'das lebenshaltungs und wohnkosten ausgleichs gesetz lwa g bgbl i nr 93 2022 zuletzt ge ndert durch das bundesgesetz bgbl i nr 25 2025 wird wie folgt ge ndert 1 1 samt berschrift lautet'
+    expect(withoutAmendmentFrame(text)).toBe('1 1 samt berschrift lautet')
+  })
+  it('keeps a span that holds an amending instruction: that is what the law says', () => {
+    const text = 'artikel 1 nderung des testgesetzes 1 2 lautet die bgbl i nr 1 2020 genannte frist wird wie folgt ge ndert'
+    expect(withoutAmendmentFrame(text)).toBe(text)
+  })
+  it('lets two Novellen to one law that share only the frame share nothing, as 413/A and 38/ME XXVIII did at 0,28', () => {
+    const a = shinglesOf(`${frameOf('bgbl i nr 12 2026')} ${words(0, 60, 'a')}`)
+    const b = shinglesOf(`${frameOf('bgbl i nr 72 2024')} ${words(0, 60, 'b')}`)
+    expect(sharesOf(a, b).aInB).toBeLessThan(FLOOR_SHARE / 10)
+    // Without the cut the frame alone carries the pair above the floor.
+    const plainShingles = (t: string) => { const w = t.split(' '); return new Set(w.slice(0, -4).map((_, i) => w.slice(i, i + 5).join(' '))) }
+    const pa = plainShingles(`${frameOf('bgbl i nr 12 2026')} ${words(0, 60, 'a')}`)
+    const pb = plainShingles(`${frameOf('bgbl i nr 72 2024')} ${words(0, 60, 'b')}`)
+    expect([...pa].filter((x) => pb.has(x)).length / pa.size).toBeGreaterThan(FLOOR_SHARE)
   })
 })
 
@@ -61,6 +106,18 @@ describe('the motion routes (routeMatch)', () => {
     const { paths, partial } = matchRoutes([draft(6, words(0, 1000))], [motion(72, `${words(0, 120)} ${words(5000, 280)}`)])
     expect(paths).toEqual({})
     expect(partial.initiativantrag).toEqual([72])
+  })
+  it('names no route where the share is high but no provision is shared, as for a law passed every year on one template', () => {
+    /* The IFI-Beitragsgesetz 2023 against that of 2021 (XXVII): the same
+     * sentences, new amounts between them, 0,60 of the shorter text. */
+    const chunks = [0, 100, 200, 300, 400]
+    const thisYear = chunks.map((c, i) => `${words(c, 40)} ${words(9000 + i * 10, 10, 'neu')}`).join(' ')
+    const lastYear = chunks.map((c, i) => `${words(c, 40)} ${words(9000 + i * 10, 10, 'alt')}`).join(' ')
+    const { paths, partial } = matchRoutes([draft(287, lastYear)], [motion(2199, thisYear)])
+    expect(sharesOf(shingles(thisYear), shingles(lastYear)).aInB).toBeGreaterThan(0.6)
+    expect(longestSharedPassage(shingleSequence(thisYear), shingles(lastYear))).toBeLessThan(SHARED_PASSAGE)
+    expect(paths).toEqual({})
+    expect(partial.initiativantrag).toEqual([2199])
   })
   it('judges no text too short, and nothing below the floor', () => {
     expect(matchRoutes([draft(1, words(0, 400))], [motion(2, words(0, 40))]).paths).toEqual({})
@@ -123,18 +180,27 @@ describe('the weekly calibration alarm (scripts/lib/routeCalibration.ts)', async
   const report = (over: Record<string, number>) => ({
     gp: 'XXVIII',
     method: { shingle: 5, sketchMod: 1, threshold: 0.25 },
-    calibration: { measure: 'containment', truePairs: 109, trueP05: 0.55, trueMedian: 0.83, asymPairs: 103, asymP05: 0, asymRecall: 0.78, noisePairs: 110, noiseP95: 0.01, noiseMax: 0.03, recall: 0.99, falsePositives: 0, ...over },
+    calibration: { measure: 'containment', truePairs: 109, trueP05: 0.55, trueMedian: 0.83, asymPairs: 103, asymP05: 0, asymRecall: 0.78, noisePairs: 110, noiseP95: 0.01, noiseMax: 0.03, recall: 0.99, strongRecall: 0.94, falsePositives: 0, ...over } as MeAntragReport['calibration'],
   })
-  it('is silent while the documented pairs clear the threshold and no false pair does', () => {
+  it('is silent while the documented pairs reach the floor and „belegt", and no foreign pair reads as a route', () => {
     expect(calibrationFindings(report({}))).toEqual([])
+    // GP XXVIII on 05.12.2026: the IFI-Beitragsgesetz 2026 against 2025 at 0,42, a doubt, no alarm.
+    expect(calibrationFindings(report({ noiseMax: 0.4188, falsePositives: 3 }))).toEqual([])
   })
-  it('fires as on 04.12.2026, when one false pair lifted the threshold past every true one', () => {
-    const found = calibrationFindings({ ...report({ recall: 0, noiseMax: 0.4533 }), method: { shingle: 5, sketchMod: 1, threshold: 1.36 } })
-    expect(found.map((f) => f.title)).toEqual(['nur 0 % der belegten Paare über der Schwelle', 'Schwelle 1.36 über dem Boden 0.25'])
+  it('does not fire on a sample’s luck, as issue #26 did at 0,0848', () => {
+    expect(calibrationFindings(report({ noiseMax: 0.0848 }))).toEqual([])
   })
-  it('fires where false pairs lift the threshold above the server’s floor, and on nothing to calibrate on', () => {
-    const lifted = { ...report({ noiseMax: 0.15 }), method: { shingle: 5, sketchMod: 1, threshold: 0.45 } }
-    expect(calibrationFindings(lifted).map((f) => f.title)).toEqual(['Schwelle 0.45 über dem Boden 0.25'])
+  it('fires where a foreign pair would read as a route, naming it', () => {
+    const r = report({})
+    const found = calibrationFindings({ ...r, calibration: { ...r.calibration, falseRoutes: [{ me: '287', rv: '891', score: 0.638, run: 57 }] } })
+    expect(found.map((f) => f.title)).toEqual(['ein fremdes Paar als Weg lesbar'])
+    expect(found[0]!.text).toContain('287/ME gegen 891 d.B.')
+  })
+  it('fires where too few documented pairs reach „belegt"', () => {
+    expect(calibrationFindings(report({ strongRecall: 0.5 })).map((f) => f.title)).toEqual(['nur 50 % der belegten Paare „belegt“'])
+  })
+  it('fires as on 04.12.2026, when the measure found no true pair, and on nothing to calibrate on', () => {
+    expect(calibrationFindings(report({ recall: 0 })).map((f) => f.title)).toEqual(['nur 0 % der belegten Paare über dem Boden'])
     expect(calibrationFindings(report({ truePairs: 0, recall: 0 })).map((f) => f.title)).toEqual(['keine belegten Paare'])
   })
 })
