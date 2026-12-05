@@ -2,13 +2,14 @@
 import type { AmendedLawsResponse, DraftDocument, EuRechtResponse, LandBundesrechtResponse } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { Component } from 'vue'
-import { entwurfFrameCredits, entwurfFrameView, NEW_LAW_DE, type CarriedDraftLine, type EntwurfFrameMethod } from '~/utils/entwurfFrame'
+import { entwurfFrameCredits, entwurfFrameView, NEW_LAW_DE, type CarriedDraftsView, type EntwurfFrameMethod } from '~/utils/entwurfFrame'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { BUNDESRECHT_FACT_ANCHOR, EU_FACT_ANCHOR } from '~/utils/origin'
 import { vorblattRowView, type VorblattFact } from '~/utils/vorblattView'
 import MethodBundLand from '~/components/method/MethodBundLand.vue'
 import MethodEuRecht from '~/components/method/MethodEuRecht.vue'
 import MethodEntwurfZuordnung from '~/components/method/MethodEntwurfZuordnung.vue'
+import LinkedSentence from '~/components/ui/LinkedSentence.vue'
 
 /**
  * The opening frame of „Der Entwurf" — the section's lede, in the grey
@@ -38,8 +39,8 @@ const props = defineProps<{
   timeline?: EuTimelineContext | null
   /** A Land's draft: who published the documents read, „Land Tirol". */
   publisher?: string | null
-  /** An Initiativantrag's page: the consulted draft whose text it carries (`carriedDraftDe`). */
-  carried?: CarriedDraftLine | null
+  /** An Initiativantrag's page: the consulted drafts whose text it carries (`carriedDraftsDe`). */
+  carried?: CarriedDraftsView | null
   /** The draft's documents: „Neues Gesetz" links its Gesetzestext from them. */
   documents?: DraftDocument[] | null
   /** The draft as its documents are cited („Ministerialentwurf 120/ME XXVIII. GP"). */
@@ -53,8 +54,9 @@ const wirkungen = computed(() => vorblattRowView(props.vorblatt))
 const euId = EU_FACT_ANCHOR.slice(1)
 const bundId = BUNDESRECHT_FACT_ANCHOR.slice(1)
 /* The method texts the credit line's „Methode" opens, by the id the pure
-   module returns (`entwurfFrameCredits.methods`). */
-const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRecht, 'bund-land': MethodBundLand, 'antrag-zuordnung': MethodEntwurfZuordnung }
+   module returns (`entwurfFrameCredits.methods`); the motion's, which reads
+   the row's shares, stands by name in the template. */
+const METHOD: Record<Exclude<EntwurfFrameMethod, 'antrag-zuordnung'>, Component> = { 'eu-recht': MethodEuRecht, 'bund-land': MethodBundLand }
 </script>
 
 <template>
@@ -62,7 +64,7 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
     <FactList id="recht" :facts="view.facts" class="scroll-mt-6">
       <template v-if="carried" #value-begutachtet>
         <p class="mt-1 text-ink-secondary">
-          {{ carried.before }}<template v-for="(link, i) in carried.links" :key="link.href">{{ i === 0 ? '' : i === carried.links.length - 1 ? ' und ' : ', ' }}<NuxtLink :to="link.href" class="link-inline">{{ link.label }}</NuxtLink></template>{{ carried.after }}
+          <template v-for="(sentence, s) in carried.sentences" :key="s">{{ s ? ' ' : '' }}<LinkedSentence :sentence="sentence" /></template>
         </p>
       </template>
       <!-- Built like a law in `AmendedLawLine`: the link, „Zitieren", and
@@ -127,7 +129,10 @@ const METHOD: Record<EntwurfFrameMethod, Component> = { 'eu-recht': MethodEuRech
       <span v-for="item in credits.items" :key="item">{{ item }}</span>
       <span v-if="credits.asOf">Verlinkt in der Fassung vom {{ formatDateDe(credits.asOf) }}</span>
       <template v-if="credits.methods.length" #method>
-        <component :is="METHOD[m]" v-for="m in credits.methods" :key="m" v-bind="m === 'antrag-zuordnung' ? { carried } : {}" />
+        <template v-for="m in credits.methods" :key="m">
+          <MethodEntwurfZuordnung v-if="m === 'antrag-zuordnung'" :shares="carried?.shares ?? []" />
+          <component :is="METHOD[m]" v-else />
+        </template>
       </template>
     </SectionCredits>
   </div>

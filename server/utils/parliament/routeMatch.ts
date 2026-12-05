@@ -12,10 +12,11 @@
  *    Nr. 108/2026.
  *
  * WHAT IS JUDGED, as the script: a motion against every draft whose
- * Begutachtung began before the motion arrived; the best draft wins; „belegt"
- * from STRONG_SHARE on, with a passage of SHARED_PASSAGE words both share
- * word for word, carries the route; below either the motion is named as
- * carrying a part of a consulted text only, from FLOOR_SHARE on. A text
+ * Begutachtung began before the motion arrived; „belegt" from STRONG_SHARE
+ * on, with a passage of SHARED_PASSAGE words both share word for word,
+ * carries the route, and the best-scoring draft that is „belegt" wins;
+ * where none is, the motion is named as carrying a part of a consulted
+ * text only, from FLOOR_SHARE on. A text
  * under MIN_JUDGED_SHINGLES is judged by nothing. Both texts are read
  * without the frame of an amendment (`withoutAmendmentFrame`).
  *
@@ -49,7 +50,7 @@ export interface RouteDraft {
   /** Without the formulae: what the shares count. */
   shingles: Uint32Array
   /** With them: where a motion's passage is looked up (`longestSharedPassage`). */
-  every: Uint32Array
+  shinglesWithFormulae: Uint32Array
 }
 
 export interface RouteMotion {
@@ -84,16 +85,8 @@ export function matchRoutes(drafts: readonly RouteDraft[], motions: readonly Rou
   const judged = drafts.filter((d) => d.shingles.length >= MIN_JUDGED_SHINGLES)
   for (const m of motions) {
     if (m.shingles.length < MIN_JUDGED_SHINGLES) continue
-    const candidates: Candidate[] = []
-    for (const d of judged) {
-      if (!(d.start < m.einlangen)) continue
-      // The share of the shorter text found in the longer (`containment`).
-      const { aInB: motionShare, bInA: draftShare } = sharesOf(m.shingles, d.shingles)
-      const score = Math.max(motionShare, draftShare)
-      if (score >= FLOOR_SHARE) candidates.push({ draft: d, draftShare, motionShare, score })
-    }
+    const candidates = candidatesOf(m, judged)
     if (!candidates.length) continue
-    candidates.sort((a, b) => b.score - a.score)
     const carried = carriedDrafts(m, candidates)
     if (!carried.length) {
       doubts[m.route].add(m.inr)
@@ -126,25 +119,50 @@ export function matchRoutes(drafts: readonly RouteDraft[], motions: readonly Rou
   return { paths, partial }
 }
 
-interface Candidate { draft: RouteDraft; draftShare: number; motionShare: number; score: number }
+/** A draft a motion is held against, with the share of each in the other; `score`, the share of the shorter text in the longer. */
+export interface Candidate { draft: RouteDraft; draftShare: number; motionShare: number; score: number }
 
 /**
- * The drafts a motion carries, best first (05.12.2026): the best draft
- * where it is „belegt" — the share and a passage both share — and with it
+ * The drafts a motion is judged against, best first: every draft of at
+ * least MIN_JUDGED_SHINGLES (`judged`, filtered by the caller) whose
+ * Begutachtung began before the motion arrived and that reaches
+ * FLOOR_SHARE. The script that writes the closed periods' table judges
+ * with this and `carriedDrafts` too (`meAntragJoin.ts`).
+ */
+export function candidatesOf(m: RouteMotion, judged: readonly RouteDraft[]): Candidate[] {
+  const out: Candidate[] = []
+  for (const d of judged) {
+    if (!(d.start < m.einlangen)) continue
+    // The share of the shorter text found in the longer (`containment`).
+    const { aInB: motionShare, bInA: draftShare } = sharesOf(m.shingles, d.shingles)
+    const score = Math.max(motionShare, draftShare)
+    if (score >= FLOOR_SHARE) out.push({ draft: d, draftShare, motionShare, score })
+  }
+  return out.sort((a, b) => b.score - a.score)
+}
+
+/**
+ * The drafts a motion carries, best first (05.12.2026): the best-scoring
+ * draft that is „belegt" — the share and a passage both share — and with it
  * every further draft that is „belegt" on its own and shares no more than
- * FLOOR_SHARE with a draft already taken. 2586/A XXVII carries the
+ * FLOOR_SHARE with a draft already taken. A better-scoring draft that is
+ * not „belegt" (last year's Novelle to a law passed every year on one
+ * template, its sentences without a passage of its own) does not hide the
+ * draft the motion did carry. 2586/A XXVII carries the
  * Tierschutz draft (198/ME) and the Tiertransport draft (200/ME), each
  * almost whole; until then only the better of the two got the route, and
  * which one that was turned on the third decimal. Two versions of one text
  * share far more than the floor, so a draft sent out again does not take
- * the route beside its predecessor. Empty where the best is not „belegt".
+ * the route beside its predecessor. Empty where none is „belegt".
  */
-function carriedDrafts(m: RouteMotion, candidates: readonly Candidate[]): Candidate[] {
-  const belegt = (c: Candidate) => c.score >= STRONG_SHARE && longestSharedPassage(m.sequence, c.draft.every) >= SHARED_PASSAGE
-  if (!belegt(candidates[0]!)) return []
-  const carried = [candidates[0]!]
-  for (const c of candidates.slice(1)) {
+export function carriedDrafts(m: RouteMotion, candidates: readonly Candidate[]): Candidate[] {
+  const belegt = (c: Candidate) => c.score >= STRONG_SHARE && longestSharedPassage(m.sequence, c.draft.shinglesWithFormulae) >= SHARED_PASSAGE
+  const first = candidates.find(belegt)
+  if (!first) return []
+  const carried = [first]
+  for (const c of candidates) {
     if (c.score < STRONG_SHARE) break
+    if (c === first) continue
     const apart = carried.every((k) => {
       const { aInB, bInA } = sharesOf(c.draft.shingles, k.draft.shingles)
       return Math.max(aInB, bInA) < FLOOR_SHARE

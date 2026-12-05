@@ -331,3 +331,25 @@ describe('assembleDraftDetail — the topics (03.12.2026)', () => {
     expect(assembleDraftDetail(inputs({ content: { topics: ['Bildung'] } }))).not.toHaveProperty('topics')
   })
 })
+
+describe('assembleDraftDetail — the other drafts the same motion carries (05.12.2026)', () => {
+  const motion = { citation: '970/A', inr: 970, title: 'Gewaltschutzgesetz 2019', einlangen: '2019-07-03', bgblNumber: 'Bundesgesetzblatt I Nr. 105/2019' }
+  const path = (draftShare: number) => ({ motion, draftShare, motionShare: 0.4, duringFrist: false })
+  const routes = (paths: Record<number, ReturnType<typeof path>>) => ({
+    paths,
+    checkedThrough: null,
+    unreadable: { drafts: new Set<number>(), motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } },
+  })
+  const of = (inr: number, paths: Record<number, ReturnType<typeof path>>, over: Partial<DraftDetailInputs> = {}) =>
+    assembleDraftDetail(inputs({ gp: 'XXVI', summary: draftSummary({ gp: 'XXVI', inr }), routes: routes(paths), ...over })).motionAlsoCarries
+
+  it('names the others, by number, not the draft itself', () => {
+    expect(of(158, { 155: path(0.94), 158: path(0.95), 159: path(1) })).toEqual([{ gp: 'XXVI', inr: 155 }, { gp: 'XXVI', inr: 159 }])
+  })
+  it('leaves out a draft the motion carries only a part of: „enthält auch" would claim too much', () => {
+    expect(of(158, { 146: path(0.1), 158: path(0.95) })).toEqual([])
+  })
+  it('names none beside a Regierungsvorlage, where the draft has no motion route', () => {
+    expect(of(158, { 155: path(0.94), 158: path(0.95) }, { enactment: enactment() })).toEqual([])
+  })
+})

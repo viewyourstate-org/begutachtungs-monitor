@@ -7,11 +7,13 @@
  * Ministerialentwurf to the Initiativantrag or the committee's own motion
  * that carried its text (`shared/utils/motionPath.ts`). The measure and its
  * thresholds were calibrated by the script against documented draft →
- * Vorlage pairs and against shifted false pairs. The server's live match
+ * Vorlage pairs and against every foreign pair. The server's live match
  * (`routePathsService.ts`) and the script share this module's constants,
- * text reading, hash and link finder. The script still counts shingles in
- * its own `Set`s (`sketch`, `containment`): the same words in, the same
- * share out, kept apart until a corpus run proves a switch changes no row.
+ * text reading, shingles, hash and link finder, and `routeMatch.ts`'s
+ * judgement (`candidatesOf`, `carriedDrafts`); only the formulae differ,
+ * the script filtering its period's and the server the periods' merged
+ * list. The script counted in its own `Set`s until 05.12.2026; the switch
+ * changed no row of the three periods' reports.
  *
  * CONTAINMENT, NOT JACCARD: an Antrag often lifts a piece out of a large
  * draft, and Jaccard punishes the size ratio (the comment at the script's
@@ -84,10 +86,11 @@ export function plainLawText(html: string): string {
  *
  * So the frame goes before the texts are compared, and with it what is
  * compared is what the law says. The title is cut up to „Der Nationalrat
- * hat beschlossen". A span after it is cut only where it ends in
+ * hat beschlossen" (or „wolle beschließen"). A span after it is cut only where it ends in
  * „wird/werden wie folgt geändert", starts at „(Artikel n) Änderung
- * des/der" at most FRAME_WORDS before (or at the text's start, a Novelle of
- * one Artikel having no such heading), names a BGBl. and holds none of the
+ * des/der" at most FRAME_WORDS before (not „Abänderung", „Veränderung"; or,
+ * where the title was cut, at the text's start, a Novelle of one Artikel
+ * having no such heading), names a BGBl. and holds none of the
  * words an amending instruction is made of („lautet", „ersetzt",
  * „angefügt", „eingefügt", „entfällt"): those are what the law says. A §
  * is no such sign, Parliament writes it as an entity, and entities are
@@ -95,23 +98,27 @@ export function plainLawText(html: string): string {
  * and „Änderung" „ nderung"; both spellings are matched. */
 const FRAME_WORDS = 120
 const FRAME_END = / (?:wird|werden) wie folgt ge(?:ä| )?ndert(?= |$)/g
-const FRAME_START = /(?:^| )(?:artikel [0-9a-z]+ )?ä?nderung de[sr] /g
+const FRAME_START = /(?:^|(?<!(?:^| )(?:ab|ver|um)) )(?:artikel [0-9a-z]+ )?ä?nderung de[sr] /g
 const INSTRUCTION = / (?:lautet|lauten|ersetzt|angef(?:ü| )?gt|eingef(?:ü| )?gt|entf(?:ä| )?llt|aufgehoben) /
-const TITLE_END = ' der nationalrat hat beschlossen'
+/* „Hat beschlossen" in a Gesetzestext, „wolle beschließen" in a motion's —
+ * and in some drafts (208/ME XXVII). */
+const TITLE_END = / der nationalrat (?:hat beschlossen|wolle beschlie(?:ß| )?en)(?= |$)/
 
 /** A plain law text without the frame every amendment to the same law shares. */
 export function withoutAmendmentFrame(plain: string): string {
   let text = plain
   // The title, up to „Der Nationalrat hat beschlossen", where it opens the text.
-  const title = text.indexOf(TITLE_END)
-  if (title >= 0 && !INSTRUCTION.test(text.slice(0, title)) && text.slice(0, title).split(' ').length <= FRAME_WORDS * 2) {
-    text = text.slice(title + TITLE_END.length).trimStart()
-  }
+  const end = TITLE_END.exec(text)
+  const title = end?.index ?? -1
+  const titleCut = title >= 0 && !INSTRUCTION.test(text.slice(0, title)) && text.slice(0, title).split(' ').length <= FRAME_WORDS * 2
+  if (titleCut) text = text.slice(title + end![0].length).trimStart()
   const cuts: [number, number][] = []
   for (const end of text.matchAll(FRAME_END)) {
     const stop = end.index + end[0].length
     const windowStart = nthSpaceBefore(text, end.index, FRAME_WORDS)
-    let start = windowStart === 0 ? 0 : -1
+    // The text's start counts only right after a cut title: a slice of a
+    // text, or one whose title stayed, may open with what the law says.
+    let start = titleCut && windowStart === 0 ? 0 : -1
     for (const s of text.slice(windowStart, end.index).matchAll(FRAME_START)) start = windowStart + s.index
     if (start < 0 || (cuts.length && start < cuts.at(-1)![1])) continue
     const span = text.slice(start, stop)
@@ -139,33 +146,45 @@ export function hash32(s: string): number {
   return h >>> 0
 }
 
-/**
- * A plain text's shingles, hashed, without the frame of an amendment
- * (`withoutAmendmentFrame`) and the formulae every Gesetzestext shares („tritt
- * mit dem der Kundmachung folgenden Tag in Kraft"), sorted and unique.
- */
-export function shinglesOf(text: string, formulae?: ReadonlySet<number>): Uint32Array {
-  const words = withoutAmendmentFrame(text).split(' ')
-  const out = new Set<number>()
-  for (let i = 0; i + SHINGLE <= words.length; i++) {
-    const h = hash32(words.slice(i, i + SHINGLE).join(' '))
-    if (!formulae?.has(h)) out.add(h)
-  }
-  return Uint32Array.from(out).sort()
+/** A Gesetzestext's shingles in the three forms the match reads (`routeMatch.ts`). */
+export interface LawTextShingles {
+  /** Sorted and unique, without the formulae: what the shares count. */
+  shingles: Uint32Array
+  /** Sorted and unique, the formulae kept: where a passage is looked up, so a formula inside a provision does not cut it in two. */
+  shinglesWithFormulae: Uint32Array
+  /** In reading order: the side a shared passage is read along. */
+  sequence: Uint32Array
 }
 
-/** A plain text's shingles, hashed, without the frame of an amendment, in reading order: the side a passage is read along. */
-export function shingleSequence(text: string): Uint32Array {
+/**
+ * A plain text's shingles, hashed, without the frame of an amendment
+ * (`withoutAmendmentFrame`), in all three forms; the frame is cut and the
+ * words hashed once. `formulae`: the formulae every Gesetzestext shares
+ * („tritt mit dem der Kundmachung folgenden Tag in Kraft").
+ */
+export function lawTextShingles(text: string, formulae?: ReadonlySet<number>): LawTextShingles {
   const words = withoutAmendmentFrame(text).split(' ')
-  const out = new Uint32Array(Math.max(0, words.length - SHINGLE + 1))
-  for (let i = 0; i < out.length; i++) out[i] = hash32(words.slice(i, i + SHINGLE).join(' '))
-  return out
+  const sequence = new Uint32Array(Math.max(0, words.length - SHINGLE + 1))
+  for (let i = 0; i < sequence.length; i++) sequence[i] = hash32(words.slice(i, i + SHINGLE).join(' '))
+  const shinglesWithFormulae = Uint32Array.from(new Set(sequence)).sort()
+  const shingles = formulae ? shinglesWithFormulae.filter((h) => !formulae.has(h)) : shinglesWithFormulae
+  return { shingles, shinglesWithFormulae, sequence }
+}
+
+/** A plain text's shingles without the frame and the `formulae`, sorted and unique (`lawTextShingles`). */
+export function shinglesOf(text: string, formulae?: ReadonlySet<number>): Uint32Array {
+  return lawTextShingles(text, formulae).shingles
+}
+
+/** A plain text's shingles without the frame, in reading order (`lawTextShingles`). */
+export function shingleSequence(text: string): Uint32Array {
+  return lawTextShingles(text).sequence
 }
 
 /**
  * The longest passage, in words, of the text `sequence` was read from whose
- * every shingle stands in `other` (sorted, unique; `shinglesOf` without
- * formulae, so a formula inside a provision does not cut it in two).
+ * every shingle stands in `other` (sorted, unique; `shinglesWithFormulae`,
+ * so a formula inside a provision does not cut it in two).
  */
 export function longestSharedPassage(sequence: Uint32Array, other: Uint32Array): number {
   let best = 0

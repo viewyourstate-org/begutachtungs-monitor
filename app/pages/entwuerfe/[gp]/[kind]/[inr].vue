@@ -9,7 +9,7 @@ import { firstTextNameOf } from '#shared/utils/lawStations'
 import { GP_RE, parseInr } from '#shared/utils/gp'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
-import { NO_COMPARISON_DE, carriedDraftDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
+import { NO_COMPARISON_DE, carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
 
 /**
  * The page of a law that came to the Nationalrat without a Begutachtung — a
@@ -230,11 +230,11 @@ const byline = computed(() => (data.value ? itemBylineDe(data.value) : null))
  * 14 BlgNR 28. GP"; an Antrag is no Beilage. */
 const citeAs = computed(() => (data.value ? itemCiteAsDe(data.value) : ''))
 
-/* An Antrag that carries a consulted draft's text: the frame's row naming
- * the draft (decision 9 of 14.11.2026, `carriedDraftDe`) — the one place
+/* An Antrag that carries consulted drafts' text: the frame's row naming
+ * the drafts (decision 9 of 14.11.2026, `carriedDraftsDe`) — the one place
  * the sentence stands; the rail's Begutachtung station keeps its short fact
  * (`vorlageStations`). */
-const carriedDraft = computed(() => (data.value ? carriedDraftDe(data.value)?.line ?? null : null))
+const carried = computed(() => (data.value ? carriedDraftsDe(data.value)?.view ?? null : null))
 
 const filingOpen = computed(() => Boolean(data.value?.enactment.filingOpen))
 
@@ -349,7 +349,7 @@ useSeoMeta({
                 :api-base="url"
                 :cite-as="citeAs"
                 :amended-laws="amendedLaws"
-                :carried="carriedDraft"
+                :carried="carried"
                 :shows-annex="showsAnnex"
                 :statements="statements"
                 :filing-open="filingOpen"
@@ -376,7 +376,7 @@ useSeoMeta({
                 :api-base="url"
                 :cite-as="citeAs"
                 :amended-laws="amendedLaws"
-                :carried="carriedDraft"
+                :carried="carried"
                 :shows-annex="showsAnnex"
                 :statements="statements"
                 :filing-open="filingOpen"

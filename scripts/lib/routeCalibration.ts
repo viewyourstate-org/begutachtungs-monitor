@@ -17,6 +17,16 @@ export const MIN_RECALL = 0.95
  */
 export const MIN_STRONG_RECALL = 0.85
 
+/**
+ * Foreign pairs a person has read and judged (05.12.2026): two texts that
+ * really share a provision, which a draft's record does not name as its
+ * Vorlage. The alarm names a pair that would read as a route until it
+ * stands here, so it can close once judged and fire again on the next one.
+ * Add a pair with the reason the texts were read to share it.
+ */
+export interface JudgedPair { gp: string; me: string; rv: string; why: string }
+export const JUDGED_PAIRS: readonly JudgedPair[] = []
+
 export interface CalibrationFinding {
   /** One line, for the issue's title. */
   title: string
@@ -24,7 +34,7 @@ export interface CalibrationFinding {
 }
 
 /** What a report says is wrong with the calibration; empty where it separates. */
-export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'calibration'>): CalibrationFinding[] {
+export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'calibration'>, judgedPairs: readonly JudgedPair[] = JUDGED_PAIRS): CalibrationFinding[] {
   const c = r.calibration
   const out: CalibrationFinding[] = []
   if (c.truePairs === 0) out.push({ title: 'keine belegten Paare', text: `Keine Entwurf → Vorlage-Paare in GP ${r.gp}: die Kalibrierung hat nichts, woran sie messen kann.` })
@@ -48,13 +58,14 @@ export function calibrationFindings(r: Pick<MeAntragReport, 'gp' | 'method' | 'c
    * the claim can be false in a way a reader sees, so the alarm names every
    * foreign pair that would read as one, for a person to judge. The false
    * pairs over the floor are named in the report, not alarmed on. */
-  const routes = c.falseRoutes ?? []
+  const judged = new Set(judgedPairs.filter((p) => p.gp === r.gp).map((p) => `${p.me}/${p.rv}`))
+  const routes = (c.falseRoutes ?? []).filter((p) => !judged.has(`${p.me}/${p.rv}`))
   if (routes.length) {
     out.push({
       title: `${routes.length === 1 ? 'ein fremdes Paar' : `${routes.length} fremde Paare`} als Weg lesbar`,
       text: `${routes.map((p) => `${p.me}/ME gegen ${p.rv} d.B. (${p.score}, ${p.run} Wörter am Stück)`).join('; ')}: ` +
         `kein dokumentiertes Paar, aber über „belegt“ (${STRONG_SHARE}) und mit einer gemeinsamen Passage. ` +
-        'Von Hand prüfen, ob die beiden Texte eine Bestimmung teilen (dann ist es kein falsches Paar) oder nur eine Vorlage, die jedes Jahr wiederkehrt.',
+        'Von Hand prüfen, ob die beiden Texte eine Bestimmung teilen (dann ist es kein falsches Paar: in `JUDGED_PAIRS` eintragen) oder nur eine Vorlage, die jedes Jahr wiederkehrt.',
     })
   }
   return out

@@ -55,18 +55,15 @@ import { PARLIAMENT as BASE, getJson, getText } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { pool } from '../lib/async'
 import type { MeAntragHit, SkippedReport, SkippedRow } from '../lib/skippedReport'
-import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, SHARED_PASSAGE, hash32, longestSharedPassage, plainLawText as plainText, shingleSequence, shinglesOf, withoutAmendmentFrame } from '../../server/utils/lawtext/textMatch'
+import { FLOOR_SHARE, MIN_JUDGED_SHINGLES, SHARED_PASSAGE, SHINGLE, STRONG_SHARE, gesetzestextLink as linkOfGroups, lawTextShingles, longestSharedPassage, plainLawText as plainText, sharedShingles, type LawTextShingles } from '../../server/utils/lawtext/textMatch'
+import { candidatesOf, carriedDrafts, type RouteDraft, type RouteMotion } from '../../server/utils/parliament/routeMatch'
 
 const SCRIPT = 'corpus/meAntragJoin'
 const CONCURRENCY = 4
-/* No sketch any more (1 = keep everything). The mod sketch was meant to save
- * memory, but Initiativanträge are short — half the corpus is under 250
- * words, and at 1/16 nothing judgeable is left of 250 words. At 1/4, 36 of
- * 64 motions were „zu kurz für ein Urteil", which would have turned the
- * measurement into an assumption. Full shingles cost a few hundred MB for
- * the largest GP and solve the problem entirely. The mechanism stays in
- * place in case a corpus does grow too large one day. */
-const SKETCH_MOD = 1
+/* No sampling (a mod sketch until 30.09.2026): Initiativanträge are short —
+ * half the corpus is under 250 words — and at 1/4, 36 of 64 motions were
+ * „zu kurz für ein Urteil", which turned the measurement into an
+ * assumption. Every shingle is kept; the report says `sketchMod: 1`. */
 /* Below this number of shingles (~64 words) nothing is judged; the report
  * says the text is too short instead: a dozen shingles are always
  * „enthalten" in some Gesetzestext or other. */
@@ -88,37 +85,21 @@ function fetchJson<T>(url: string, body?: unknown): Promise<T> {
 const fetchText = (url: string): Promise<string> => getText(url, RETRY)
 
 // ---------------------------------------------------------------------------
-// Text → sketch
+// Text → shingles
 // ---------------------------------------------------------------------------
 
-/* The text, its hash and the constants come from `server/utils/lawtext/textMatch.ts`,
- * which the server's live match reads too (04.12.2026). */
+/* The text, its shingles and the constants are the server's
+ * (`server/utils/lawtext/textMatch.ts`, `lawTextShingles`), the frame of an
+ * amendment cut first: two Novellen to one law share it and nothing else
+ * (05.12.2026). The cached texts keep it; it is cut where they are
+ * compared. `shingles` holds them after this period's formula filter
+ * (below), the other two forms as read. */
+type Doc = LawTextShingles
 
-type Sketch = Set<number>
-
-/* The frame of an amendment goes first, as on the server (`withoutAmendmentFrame`):
- * two Novellen to one law share it and nothing else (05.12.2026). The
- * cached texts keep it; it is cut here, where they are compared. */
-function sketch(text: string): Sketch {
-  const words = withoutAmendmentFrame(text).split(' ')
-  const out = new Set<number>()
-  for (let i = 0; i + SHINGLE <= words.length; i++) {
-    const h = hash32(words.slice(i, i + SHINGLE).join(' '))
-    if (h % SKETCH_MOD === 0) out.add(h)
-  }
-  return out
-}
-
-function shared(a: Sketch, b: Sketch): number {
-  const [small, big] = a.size <= b.size ? [a, b] : [b, a]
-  let n = 0
-  for (const x of small) if (big.has(x)) n++
-  return n
-}
-
-function jaccard(a: Sketch | null | undefined, b: Sketch | null | undefined): number {
-  if (!a?.size || !b?.size) return 0
-  return shared(a, b) / (a.size + b.size - shared(a, b))
+function jaccard(a: Doc | null | undefined, b: Doc | null | undefined): number {
+  if (!a?.shingles.length || !b?.shingles.length) return 0
+  const n = sharedShingles(a.shingles, b.shingles)
+  return n / (a.shingles.length + b.shingles.length - n)
 }
 
 /* WHY NOT JACCARD — the mistake of 16.09.2026.
@@ -136,9 +117,15 @@ function jaccard(a: Sketch | null | undefined, b: Sketch | null | undefined): nu
  *
  * Containment is not symmetrically harmless: a very short text is quickly
  * „enthalten". MIN_SKETCH answers that. */
-function containment(a: Sketch | null | undefined, b: Sketch | null | undefined): number {
-  if (!a?.size || !b?.size) return 0
-  return shared(a, b) / Math.min(a.size, b.size)
+function containment(a: Doc | null | undefined, b: Doc | null | undefined): number {
+  if (!a?.shingles.length || !b?.shingles.length) return 0
+  return sharedShingles(a.shingles, b.shingles) / Math.min(a.shingles.length, b.shingles.length)
+}
+
+/* The longest passage both share, as the server reads it
+ * (`longestSharedPassage`): `a` along, `b` looked up. */
+function passageOf(a: Doc | null | undefined, b: Doc | null | undefined): number {
+  return a && b ? longestSharedPassage(a.sequence, b.shinglesWithFormulae) : 0
 }
 
 // ---------------------------------------------------------------------------
@@ -194,9 +181,9 @@ async function textOf(ityp: string, inr: string): Promise<string> {
   return text
 }
 
-async function sketchOf(ityp: string, inr: string): Promise<Sketch | null> {
+async function docOf(ityp: string, inr: string): Promise<Doc | null> {
   const text = await textOf(ityp, inr)
-  return text.length > 200 ? sketch(text) : null
+  return text.length > 200 ? lawTextShingles(text) : null
 }
 
 // ---------------------------------------------------------------------------
@@ -241,12 +228,12 @@ const mes: MeRow[] = await pool(meInrs, CONCURRENCY, async (inr) => {
 const pairs = mes.filter((m): m is MeRow & { rv: string } => Boolean(m.rv))
 console.error(`Lade Gesetzestexte: ${mes.length} Entwürfe, ${antraege.length} Anträge, ${pairs.length} Regierungsvorlagen …`)
 
-const meSketch = new Map<string, Sketch | null>()
-await pool(mes, CONCURRENCY, async (m) => meSketch.set(m.inr, await sketchOf('ME', m.inr)))
-const aSketch = new Map<string, Sketch | null>()
-await pool(antraege, CONCURRENCY, async (a) => aSketch.set(a.inr, await sketchOf('A', a.inr)))
-const rvSketch = new Map<string, Sketch | null>()
-await pool(pairs, CONCURRENCY, async (m) => rvSketch.set(m.rv, await sketchOf('I', m.rv)))
+const meDocs = new Map<string, Doc | null>()
+await pool(mes, CONCURRENCY, async (m) => meDocs.set(m.inr, await docOf('ME', m.inr)))
+const aDocs = new Map<string, Doc | null>()
+await pool(antraege, CONCURRENCY, async (a) => aDocs.set(a.inr, await docOf('A', a.inr)))
+const rvDocs = new Map<string, Doc | null>()
+await pool(pairs, CONCURRENCY, async (m) => rvDocs.set(m.rv, await docOf('I', m.rv)))
 
 /* Formulaic language out. Gesetzestexte share building blocks — „tritt mit
  * dem der Kundmachung folgenden Tag in Kraft", „in der Fassung des
@@ -257,19 +244,22 @@ await pool(pairs, CONCURRENCY, async (m) => rvSketch.set(m.rv, await sketchOf('I
  * than DF_MAX of the documents — the usual IDF cut, here as a hard boundary
  * instead of a weight, because a threshold follows after it. */
 const DF_MAX = 0.02
-const allSketches = [...meSketch.values(), ...aSketch.values(), ...rvSketch.values()].filter((s): s is Sketch => Boolean(s))
+const allDocs = [...meDocs.values(), ...aDocs.values(), ...rvDocs.values()].filter((d): d is Doc => Boolean(d))
 const df = new Map<number, number>()
-for (const s of allSketches) for (const h of s) df.set(h, (df.get(h) ?? 0) + 1)
-const dfLimit = Math.max(2, Math.ceil(allSketches.length * DF_MAX))
+for (const d of allDocs) for (const h of d.shinglesWithFormulae) df.set(h, (df.get(h) ?? 0) + 1)
+const dfLimit = Math.max(2, Math.ceil(allDocs.length * DF_MAX))
+const formulae = new Set([...df].filter(([, n]) => n > dfLimit).map(([h]) => h))
 let dropped = 0
-for (const s of allSketches) for (const h of [...s]) if ((df.get(h) ?? 0) > dfLimit) { s.delete(h); dropped++ }
+for (const d of allDocs) {
+  d.shingles = d.shinglesWithFormulae.filter((h) => !formulae.has(h))
+  dropped += d.shinglesWithFormulae.length - d.shingles.length
+}
 /* The formulae as the server reads them (04.12.2026): `meAntragTable.ts`
  * merges the periods' lists into `shared/data/law-text-formulae.json`, so the
  * live match (`routePathsService.ts`) filters what this run filtered. */
-await writeFile(join(cacheDir, `${gp}-formulae.json`),
-  JSON.stringify([...df].filter(([, n]) => n > dfLimit).map(([h]) => h).sort((a, b) => a - b)))
+await writeFile(join(cacheDir, `${gp}-formulae.json`), JSON.stringify([...formulae].sort((a, b) => a - b)))
 console.error(`Formelfilter: ${df.size} verschiedene Schindeln, ` +
-  `${[...df.values()].filter((n) => n > dfLimit).length} kommen in mehr als ${dfLimit} Dokumenten vor und fliegen raus ` +
+  `${formulae.size} kommen in mehr als ${dfLimit} Dokumenten vor und fliegen raus ` +
   `(${dropped} Vorkommen).`)
 
 const truth: number[] = []
@@ -277,9 +267,9 @@ const truth: number[] = []
  * and a shared passage. Where reading the passage breaks, this falls. */
 let truthStrong = 0
 for (const m of pairs) {
-  const s = containment(meSketch.get(m.inr), rvSketch.get(m.rv))
+  const s = containment(meDocs.get(m.inr), rvDocs.get(m.rv))
   if (s > 0) truth.push(s)
-  if (s >= STRONG_SHARE && longestSharedRun(await textOf('ME', m.inr), await textOf('I', m.rv)) >= SHARED_PASSAGE) truthStrong++
+  if (s >= STRONG_SHARE && passageOf(meDocs.get(m.inr), rvDocs.get(m.rv)) >= SHARED_PASSAGE) truthStrong++
 }
 
 /* ARTIFICIALLY ASYMMETRIC TRUE PAIRS — the population missing at the first
@@ -294,10 +284,9 @@ for (const m of pairs) {
   if (words.length < 500) continue
   const cut = Math.max(200, Math.floor(words.length * 0.1))
   const start = Math.floor(words.length * 0.3)
-  const piece = sketch(words.slice(start, start + cut).join(' '))
-  for (const h of [...piece]) if ((df.get(h) ?? 0) > dfLimit) piece.delete(h)
-  if (piece.size < MIN_SKETCH) continue
-  truthAsym.push(containment(meSketch.get(m.inr), piece))
+  const piece = lawTextShingles(words.slice(start, start + cut).join(' '), formulae)
+  if (piece.shingles.length < MIN_SKETCH) continue
+  truthAsym.push(containment(meDocs.get(m.inr), piece))
 }
 
 /* False pairs: every draft against every Regierungsvorlage but its own
@@ -318,14 +307,8 @@ for (const m of pairs) {
  * run 64). That pair scored 0,45, the threshold rose to 1,36, and the run
  * named no match at all. Formulae never reach the length: the longest run of
  * the other shifted pairs of GP XXVIII is printed beside it. */
-/* The passage as the server reads it (`longestSharedPassage`): `a` along,
- * `b` looked up, both without the frame of an amendment. */
-function longestSharedRun(a: string, b: string): number {
-  return longestSharedPassage(shingleSequence(a), shinglesOf(b))
-}
 /* Below RUN_FROM a pair is not read for a shared passage: it cannot move
- * the threshold, which lies at the floor or above, and reading 15.000 pairs
- * word by word would cost minutes. */
+ * the calibration, whose checks start at the floor. */
 const RUN_FROM = 0.02
 const noise: number[] = []
 const setAside: { me: string; rv: string; score: number; run: number }[] = []
@@ -336,8 +319,8 @@ const vorlagen = [...new Set(pairs.map((p) => p.rv))]
 for (const m of pairs) {
   for (const rv of vorlagen) {
     if (m.rvs.includes(rv)) continue
-    const s = containment(meSketch.get(m.inr), rvSketch.get(rv))
-    const run = s >= RUN_FROM ? longestSharedRun(await textOf('ME', m.inr), await textOf('I', rv)) : 0
+    const s = containment(meDocs.get(m.inr), rvDocs.get(rv))
+    const run = s >= RUN_FROM ? passageOf(meDocs.get(m.inr), rvDocs.get(rv)) : 0
     if (run >= SHARED_PASSAGE) {
       console.log(`Falsches Paar mit gemeinsamer Bestimmung, beiseitegelegt: ${m.inr}/ME gegen ${rv} d.B. ` +
         `(Containment ${s.toFixed(3)}, ${run} Wörter am Stück)`)
@@ -390,18 +373,16 @@ console.log(`  Median ${q(noise, 0.5).toFixed(4)}  95 % ${noiseHigh.toFixed(4)} 
  * reach the floor. True pairs with low coverage really do exist — a draft
  * can be rewritten between Begutachtung and filing — and this method does
  * not find those, in principle. */
-const FLOOR = FLOOR_SHARE
-const threshold = FLOOR
-const recall = truth.filter((s) => s >= threshold).length / Math.max(truth.length, 1)
-const recallAsym = truthAsym.filter((s) => s >= threshold).length / Math.max(truthAsym.length, 1)
-const falsePos = noise.filter((s) => s >= threshold).length
+const recall = truth.filter((s) => s >= FLOOR_SHARE).length / Math.max(truth.length, 1)
+const recallAsym = truthAsym.filter((s) => s >= FLOOR_SHARE).length / Math.max(truthAsym.length, 1)
+const falsePos = noise.filter((s) => s >= FLOOR_SHARE).length
 const strongRecall = truthStrong / Math.max(truth.length, 1)
 const falseRoutes = setAside.filter((p) => p.score >= STRONG_SHARE)
-console.log(`Boden ${FLOOR}, „belegt" ab ${STRONG_SHARE} mit ${SHARED_PASSAGE} Wörtern am Stück (die Regeln des Servers)`)
+console.log(`Boden ${FLOOR_SHARE}, „belegt" ab ${STRONG_SHARE} mit ${SHARED_PASSAGE} Wörtern am Stück (die Regeln des Servers)`)
 console.log(`  über dem Boden: ${(recall * 100).toFixed(0)} % der wahren Paare, ${(recallAsym * 100).toFixed(0)} % der asymmetrischen;`)
 console.log(`  „belegt": ${(strongRecall * 100).toFixed(0)} % der wahren Paare.`)
 console.log(`  ${falsePos} der ${noise.length} falschen über dem Boden — als Zweifel gelesen, nie als Weg:`)
-for (const w of worst.filter((x) => x.score >= FLOOR)) console.log(`    ${w.score.toFixed(4)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück)`)
+for (const w of worst.filter((x) => x.score >= FLOOR_SHARE)) console.log(`    ${w.score.toFixed(4)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück)`)
 console.log(`  ${falseRoutes.length} fremde Paare, die als Weg gelesen würden:`)
 for (const w of falseRoutes) console.log(`    ACHTUNG ${w.score.toFixed(3)}  ${w.me}/ME gegen ${w.rv} d.B. (${w.run} Wörter am Stück) — von Hand prüfen`)
 /* The asymmetric rate is a lower bound, not a defect: the tenth cut out can
@@ -412,60 +393,63 @@ console.log(`   das erst nach der Begutachtung dazukam — dort ist das Nichtfin
 
 /* TWO STEPS, and the boundary is not chosen but read off (`STRONG_SHARE`):
  * over GP XXVI–XXVIII the hits without the frame of an amendment jump from
- * 49 % to 59 % (05.12.2026). What lies above is a continuation; what lies below shares passages
- * with the draft without being its continuation — typically another Novelle
- * to the same law. Only the strong step goes into the correction, the weak
- * one is reported as a range. */
-const STRONG = STRONG_SHARE
+ * 49 % to 59 % (05.12.2026). What lies above is a continuation; what lies
+ * below shares passages with the draft without being its continuation —
+ * typically another Novelle to the same law. Only the strong step goes into
+ * the correction, the weak one is reported as a range. */
 
 // ---------------------------------------------------------------------------
 // 3. The match itself
 // ---------------------------------------------------------------------------
 
+/* The judgement is the server's own (`candidatesOf`, `carriedDrafts` in
+ * `routeMatch.ts`, 05.12.2026): the drafts a motion is held against, and
+ * the ones it carries — the best-scoring draft that is „belegt" (the share
+ * and a passage), and every further one „belegt" on its own and apart from
+ * those taken (2586/A XXVII carries 198 and 200/ME). Where none is, the
+ * best-scoring draft is the hit, as a doubt. The formulae are this
+ * period's, as measured above. */
 const hits: MeAntragHit[] = []
 const zuKurz: (SkippedRow & { sketchSize: number })[] = []
+const meByInr = new Map(mes.map((m) => [Number(m.inr), m]))
+const routeDrafts: RouteDraft[] = mes.flatMap((m) => {
+  const d = meDocs.get(m.inr)
+  return d && m.start && d.shingles.length >= MIN_SKETCH
+    ? [{ inr: Number(m.inr), start: m.start, deadline: m.frist, hasVorlage: m.becameRv, shingles: d.shingles, shinglesWithFormulae: d.shinglesWithFormulae }]
+    : []
+})
 for (const a of antraege) {
-  const as = aSketch.get(a.inr)
+  const doc = aDocs.get(a.inr)
   const when = String(a.einlangen ?? a.date).slice(0, 10)
-  if (!as || as.size < MIN_SKETCH) { zuKurz.push({ ...a, sketchSize: as?.size ?? 0 }); continue }
-  const candidates = mes
-    .filter((m) => m.start && m.start < when && (meSketch.get(m.inr)?.size ?? 0) >= MIN_SKETCH)
-    .map((m) => ({ me: m, score: containment(as, meSketch.get(m.inr)), jac: jaccard(as, meSketch.get(m.inr)) }))
-    .filter((x) => x.score >= threshold)
-    .sort((x, y) => y.score - x.score)
-  if (!candidates.length) continue
-  const best = candidates[0]!
-  const passage = longestSharedRun(await textOf('A', a.inr), await textOf('ME', best.me.inr))
-  /* Further drafts the motion carries, as on the server (`carriedDrafts` in
-   * `routeMatch.ts`): each „belegt" on its own and apart from the drafts
-   * already taken. 2586/A XXVII carries 198 and 200/ME. */
-  const alsoCarries: NonNullable<MeAntragHit['alsoCarries']> = []
-  if (best.score >= STRONG && passage >= SHARED_PASSAGE) {
-    const taken = [best.me]
-    for (const c of candidates.slice(1)) {
-      if (c.score < STRONG) break
-      if (!taken.every((t) => containment(meSketch.get(c.me.inr), meSketch.get(t.inr)) < FLOOR)) continue
-      const p = longestSharedRun(await textOf('A', a.inr), await textOf('ME', c.me.inr))
-      if (p < SHARED_PASSAGE) continue
-      taken.push(c.me)
-      alsoCarries.push({
-        meInr: c.me.inr, meTitle: c.me.title, meStart: c.me.start, meFrist: c.me.frist, meBecameRv: c.me.becameRv,
-        score: Number(c.score.toFixed(3)), jaccard: Number(c.jac.toFixed(3)), passage: p,
-        fristOffen: Boolean(c.me.frist && when <= c.me.frist),
-      })
-    }
+  if (!doc || doc.shingles.length < MIN_SKETCH) { zuKurz.push({ ...a, sketchSize: doc?.shingles.length ?? 0 }); continue }
+  const motion: RouteMotion = {
+    route: 'initiativantrag', inr: Number(a.inr), citation: a.citation, title: a.title, einlangen: when, bgblNumber: '',
+    shingles: doc.shingles, sequence: doc.sequence,
   }
+  const candidates = candidatesOf(motion, routeDrafts)
+  if (!candidates.length) continue
+  const carried = carriedDrafts(motion, candidates)
+  const best = carried[0] ?? candidates[0]!
+  const meOf = (c: typeof best) => meByInr.get(c.draft.inr)!
+  const jaccardOf = (c: typeof best) => Number(jaccard(doc, meDocs.get(meOf(c).inr)).toFixed(3))
+  const passage = (c: typeof best) => longestSharedPassage(motion.sequence, c.draft.shinglesWithFormulae)
+  const alsoCarries: NonNullable<MeAntragHit['alsoCarries']> = carried.slice(1).map((c) => ({
+    meInr: meOf(c).inr, meTitle: meOf(c).title, meStart: meOf(c).start, meFrist: meOf(c).frist, meBecameRv: meOf(c).becameRv,
+    score: Number(c.score.toFixed(3)), jaccard: jaccardOf(c), passage: passage(c),
+    fristOffen: Boolean(meOf(c).frist && when <= meOf(c).frist!),
+  }))
+  const me = meOf(best)
   hits.push({
     citation: a.citation, inr: a.inr, title: a.title, bgbl: a.bgbl,
     einlangen: when, kind: a.kind ?? null,
-    meInr: best.me.inr, meTitle: best.me.title, meStart: best.me.start, meFrist: best.me.frist,
-    meBecameRv: best.me.becameRv,
+    meInr: me.inr, meTitle: me.title, meStart: me.start, meFrist: me.frist,
+    meBecameRv: me.becameRv,
     score: Number(best.score.toFixed(3)),
-    jaccard: Number(best.jac.toFixed(3)),
-    passage,
-    strong: best.score >= STRONG && passage >= SHARED_PASSAGE,
-    titleIdentical: a.title.trim() === best.me.title.trim(),
-    fristOffen: Boolean(best.me.frist && when <= best.me.frist),
+    jaccard: jaccardOf(best),
+    passage: passage(best),
+    strong: carried.length > 0,
+    titleIdentical: a.title.trim() === me.title.trim(),
+    fristOffen: Boolean(me.frist && when <= me.frist),
     weitereKandidaten: candidates.length - 1,
     ...(alsoCarries.length ? { alsoCarries } : {}),
   })
@@ -474,7 +458,7 @@ hits.sort((a, b) => a.einlangen.localeCompare(b.einlangen))
 
 const stark = hits.filter((h) => h.strong)
 console.log(`\n=== Treffer: ${stark.length} belegt, ${hits.length - stark.length} schwach, von ${antraege.length} Initiativanträgen ===`)
-console.log(`(belegt = Containment ≥ ${STRONG}; die Lücke in den Daten liegt zwischen ` +
+console.log(`(belegt = Containment ≥ ${STRONG_SHARE} mit ${SHARED_PASSAGE} Wörtern am Stück; die Lücke in den Daten liegt zwischen ` +
   `${Math.max(...hits.filter((h) => !h.strong).map((h) => h.score), 0).toFixed(2)} und ` +
   `${Math.min(...stark.map((h) => h.score), 1).toFixed(2)})`)
 if (zuKurz.length) {
@@ -498,7 +482,7 @@ const outFile = join(cacheDir, `${gp}-me-antrag.json`)
 await writeFile(outFile, JSON.stringify({
   gp,
   measuredAt: new Date().toISOString().slice(0, 10),
-  method: { shingle: SHINGLE, sketchMod: SKETCH_MOD, threshold: Number(threshold.toFixed(4)) },
+  method: { shingle: SHINGLE, sketchMod: 1, threshold: FLOOR_SHARE },
   calibration: {
     measure: 'containment',
     truePairs: truth.length, trueP05: Number(trueLow.toFixed(4)), trueMedian: Number(q(truth, 0.5).toFixed(4)),
@@ -506,7 +490,7 @@ await writeFile(outFile, JSON.stringify({
     noisePairs: noise.length, noiseP95: Number(noiseHigh.toFixed(4)), noiseMax: Number((noise.at(-1) ?? 0).toFixed(4)),
     recall: Number(recall.toFixed(3)), strongRecall: Number(strongRecall.toFixed(3)), falsePositives: falsePos,
     setAside,
-    overFloor: worst.filter((w) => w.score >= FLOOR),
+    overFloor: worst.filter((w) => w.score >= FLOOR_SHARE),
     falseRoutes,
   },
   antraegeGeprueft: antraege.length,
@@ -514,7 +498,7 @@ await writeFile(outFile, JSON.stringify({
   zuKurz: zuKurz.map((z) => ({ citation: z.citation, title: z.title, sketchSize: z.sketchSize })),
   treffer: hits.length,
   trefferBelegt: stark.length,
-  strongThreshold: STRONG,
+  strongThreshold: STRONG_SHARE,
   hits,
 }, null, 1))
 console.log(`\nErgebnis: ${outFile}`)

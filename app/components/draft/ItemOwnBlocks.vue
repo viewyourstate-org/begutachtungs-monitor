@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ItemKindCopy } from '~/utils/itemKind'
-import type { CarriedDraftLine } from '~/utils/entwurfFrame'
+import type { CarriedDraftsView } from '~/utils/entwurfFrame'
 import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
 
 /**
@@ -31,8 +31,8 @@ defineProps<{
   /** The citation a footnote uses (`itemCiteAsDe`). */
   citeAs: string
   amendedLaws: AmendedLawsResponse | null | undefined
-  /** The frame's row for an Antrag that carries a consulted draft's text. */
-  carried: CarriedDraftLine | null
+  /** The frame's row for an Antrag that carries consulted drafts' text (`carriedDraftsDe`). */
+  carried: CarriedDraftsView | null
   /** The item's own Textgegenüberstellung is shown. */
   showsAnnex: boolean
   /** Client-side, absent until loaded. */

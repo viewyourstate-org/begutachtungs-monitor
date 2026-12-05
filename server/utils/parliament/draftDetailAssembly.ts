@@ -30,7 +30,7 @@ import type {
 } from '../../../shared/types'
 import { chainCoverageOf } from '../../../shared/utils/draftStations'
 import { mayBeNamed } from './namedInRv'
-import { draftsCarriedBy } from '../../../shared/utils/motionPath'
+import { carriesDraft, draftsCarriedBy } from '../../../shared/utils/motionPath'
 import { gpEndedOn, gpHasEnded } from '../../../shared/utils/gp'
 import {
   findHandoff,
@@ -138,10 +138,12 @@ export function assembleDraftDetail(input: DraftDetailInputs): DraftDetail {
   // The documented chain wins: a draft with a Vorlage keeps it, even where
   // the same text ALSO went as an Antrag.
   const motionPath = enactment ? null : (input.routes?.paths[summary.inr] ?? null)
-  // The other drafts the same motion carries (05.12.2026), for the method note.
+  // The other drafts the same motion carries whole (05.12.2026), for the
+  // method note: of a draft it holds only a part of, „enthält auch" would
+  // claim too much (`carriesDraft`).
   const motionAlsoCarries = motionPath && input.routes
     ? draftsCarriedBy(input.routes.paths, gp, motionPath.route ?? 'initiativantrag', motionPath.motion.inr)
-        .filter((d) => d.inr !== summary.inr)
+        .filter((d) => d.inr !== summary.inr && carriesDraft(d.path))
         .map((d) => ({ gp: d.gp, inr: d.inr }))
     : []
   /* „In 298 d.B. genannt" only where every other state is ruled out by the

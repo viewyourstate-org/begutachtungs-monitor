@@ -88,10 +88,11 @@ for (const gp of gps) {
     hits: (MeAntragReport['hits'][number])[]
   }
   measured.push(`  ${gp}: '${report.measuredAt}',`)
-  const rows: string[] = []
-  const weak = [...new Set(report.hits.filter((h) => !h.strong).map((h) => Number(h.inr)))].sort((a, b) => a - b)
-  partial.push(`  ${gp}: [${weak.join(', ')}],`)
-  // A motion that carries several drafts is the route of each (`alsoCarries`, 05.12.2026).
+  const weak = new Set(report.hits.filter((h) => !h.strong).map((h) => Number(h.inr)))
+  /* A motion that carries several drafts is the route of each (`alsoCarries`,
+   * 05.12.2026). A draft two motions carry gets the one that carries more of
+   * it, and the other is a doubt, as on the server (`matchRoutes`). */
+  const byDraft = new Map<string, { motion: number; draftShare: number; row: string }>()
   const carried = report.hits.flatMap((h) => [h, ...(h.alsoCarries ?? []).map((x) => ({ ...h, ...x, strong: true }))])
   for (const h of carried) {
     if (!h.strong || h.meBecameRv) continue
@@ -105,12 +106,22 @@ for (const gp of gps) {
     const draftShare = round2(antragShorter ? larger : h.score)
     const bgbl = /^I\s+(\d+)\/(\d{4})$/.exec(h.bgbl.trim())
     if (!bgbl) throw new Error(`${gp}: unerwartete BGBl-Angabe „${h.bgbl}" bei ${h.citation}`)
-    rows.push(
+    const row =
       `    ${h.meInr}: { motion: { citation: ${lit(h.citation)}, inr: ${h.inr}, title: ${lit(h.title)}, ` +
       `einlangen: '${h.einlangen}', bgblNumber: 'Bundesgesetzblatt I Nr. ${bgbl[1]}/${bgbl[2]}' }, ` +
-      `draftShare: ${draftShare}, motionShare: ${motionShare}, duringFrist: ${h.fristOffen} },`,
-    )
+      `draftShare: ${draftShare}, motionShare: ${motionShare}, duringFrist: ${h.fristOffen} },`
+    const held = byDraft.get(h.meInr)
+    if (held && held.draftShare >= draftShare) {
+      weak.add(Number(h.inr))
+      continue
+    }
+    if (held) weak.add(held.motion)
+    byDraft.set(h.meInr, { motion: Number(h.inr), draftShare, row })
   }
+  // A motion that is some draft's route is no doubt, though it lost another draft.
+  const routes = new Set([...byDraft.values()].map((v) => v.motion))
+  partial.push(`  ${gp}: [${[...weak].filter((inr) => !routes.has(inr)).sort((a, b) => a - b).join(', ')}],`)
+  const rows = [...byDraft.values()].map((v) => v.row)
   blocks.push(`  ${gp}: {\n${rows.join('\n')}\n  },`)
   console.error(`${gp}: ${rows.length} Entwürfe ohne Regierungsvorlage mit belegtem Initiativantrag`)
 }

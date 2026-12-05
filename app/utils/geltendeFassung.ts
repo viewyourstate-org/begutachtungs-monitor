@@ -60,6 +60,11 @@ export function listDe(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`
 }
 
+/** What stands before the `i`-th of `n` items of such an enumeration, where each is markup of its own (a link): „", „, " or „ und ". */
+export function listSeparatorDe(i: number, n: number): string {
+  return i === 0 ? '' : i === n - 1 ? ' und ' : ', '
+}
+
 /**
  * The credit under the facts: RIS, for what the section shows of it — the
  * links („Geltende Fassung"), the names of what was repealed

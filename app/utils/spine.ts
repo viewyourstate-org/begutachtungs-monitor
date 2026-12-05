@@ -56,7 +56,7 @@ import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
 import { listDe } from './geltendeFassung'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
-import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
+import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftsDe, draftNounDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
 
 export type StationId = 'entwurf' | 'begutachtung' | 'rv' | 'parlament' | 'bgbl'
 
@@ -1317,19 +1317,19 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
       c.invited > 0 ? `${formatNumberDe(c.invited)} ${c.invited === 1 ? 'Stelle' : 'Stellen'} angeschrieben` : null,
     ), 'walked')
   }
-  // An Initiativantrag or a committee's motion that carries a consulted
-  // draft's text (decision 9 of 14.11.2026, `carriedDraftDe`; the committee's
-  // motion since 04.12.2026, and before its parent: the motion's own text is
-  // the stronger evidence): the draft's Begutachtung as reached where
-  // the Antrag carries the draft; „nicht feststellbar" where only a part of
-  // it stands in the draft — the rest may be text nobody consulted. The
-  // short fact only: the sentence naming the draft is the frame's row
-  // „Ministerialentwurf" (`entwurfFrameView`), and it stood here a second
-  // time until 14.11.2026.
-  const carried = carriedDraftDe(d)
+  // An Initiativantrag or a committee's motion that carries consulted
+  // drafts' text (decision 9 of 14.11.2026, `carriedDraftsDe`; the
+  // committee's motion since 04.12.2026, and before its parent: the motion's
+  // own text is the stronger evidence; several drafts since 05.12.2026): the
+  // Begutachtung as reached for the drafts the Antrag carries whole;
+  // „nicht feststellbar" where only parts of drafts stand in it — the rest
+  // may be text nobody consulted. The short fact only: the sentence naming
+  // the drafts is the frame's row (`entwurfFrameView`), and it stood here a
+  // second time until 14.11.2026.
+  const carried = carriedDraftsDe(d)
   if (carried) {
-    return carried.carries
-      ? begutachtungStation([`${carried.citations.length === 1 ? 'Ministerialentwurf' : 'Ministerialentwürfe'} ${listDe(carried.citations)}`], 'walked')
+    return carried.whole.length
+      ? begutachtungStation([`${draftNounDe(carried.whole.length)} ${listDe(carried.whole)}`], 'walked')
       : begutachtungStation([...CARRIED_PART_FACTS_DE], 'unknown')
   }
   // A committee's motion whose parent went through a Begutachtung

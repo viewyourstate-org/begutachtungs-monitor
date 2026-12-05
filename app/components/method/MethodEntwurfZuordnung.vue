@@ -17,15 +17,16 @@
       <dt>{{ MOTION_MATCH_TERM_DE }}</dt>
       <dd>
         {{ MOTION_MATCH_NO_LINK_DE }}
-        {{ carriedSharesDe(carried.links) }}
+        {{ carriedSharesDe(shares) }}
       </dd>
     </div>
   </dl>
 </template>
 
 <script setup lang="ts">
-import type { CarriedDraftLine } from '~/utils/entwurfFrame'
+import type { CarriedDraftsView } from '~/utils/entwurfFrame'
 import { MOTION_MATCH_NO_LINK_DE, MOTION_MATCH_TERM_DE, carriedSharesDe } from '~/utils/itemKind'
 
-defineProps<{ carried: CarriedDraftLine }>()
+/** Each draft the motion carries, with its shares (`carriedDraftsDe`). */
+defineProps<{ shares: CarriedDraftsView['shares'] }>()
 </script>

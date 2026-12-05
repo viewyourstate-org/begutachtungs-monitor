@@ -11,7 +11,7 @@ const words = (from: number, n: number, tag = 'w'): string => Array.from({ lengt
 const shingles = (text: string) => shinglesOf(plainLawText(text))
 
 const draft = (inr: number, text: string, over: Partial<RouteDraft> = {}): RouteDraft =>
-  ({ inr, start: '2026-06-24', deadline: '2026-08-05', hasVorlage: false, shingles: shingles(text), every: shingles(text), ...over })
+  ({ inr, start: '2026-06-24', deadline: '2026-08-05', hasVorlage: false, shingles: shingles(text), shinglesWithFormulae: shingles(text), ...over })
 const motion = (inr: number, text: string, over: Partial<RouteMotion> = {}): RouteMotion => ({
   route: 'initiativantrag',
   inr,
@@ -74,6 +74,23 @@ describe('the frame of an amendment (withoutAmendmentFrame)', () => {
       'das lebenshaltungs und wohnkosten ausgleichs gesetz lwa g bgbl i nr 93 2022 zuletzt ge ndert durch das bundesgesetz bgbl i nr 25 2025 wird wie folgt ge ndert 1 1 samt berschrift lautet'
     expect(withoutAmendmentFrame(text)).toBe('1 1 samt berschrift lautet')
   })
+  it('cuts a title that ends in „wolle beschließen", as 208/ME XXVII and the motions word it', () => {
+    const text = 'entwurf bundesgesetz mit dem das gesundheits und krankenpflegegesetz ge ndert wird gukg novelle 2022 der nationalrat wolle beschlie en ' +
+      'das gesundheits und krankenpflegegesetz bgbl i nr 108 1997 zuletzt ge ndert durch das bundesgesetz bgbl i nr xx 2022 wird wie folgt ge ndert 1 in 83 abs 4 wird z 2a eingef gt'
+    expect(withoutAmendmentFrame(text)).toBe('1 in 83 abs 4 wird z 2a eingef gt')
+  })
+  it('cuts nothing from the start of a text whose title it did not cut, a slice of a law', () => {
+    const slice = `${words(0, 30)} gesetz bgbl i nr 5 2020 wird wie folgt ge ndert ${words(100, 30)}`
+    expect(withoutAmendmentFrame(slice)).toBe(slice)
+  })
+  it('takes „Abänderung des" and „Veränderung der" for no frame', () => {
+    // Beyond the reach of the title, where only a heading can start a frame.
+    const text = `${MINST.slice(4)} der nationalrat hat beschlossen ${words(0, 150)} die ab nderung des vertrags bgbl iii nr 3 2020 wird wie folgt ge ndert ${words(500, 20)}`
+    expect(withoutAmendmentFrame(text)).toContain('die ab nderung des vertrags bgbl iii nr 3 2020 wird wie folgt ge ndert')
+    expect(withoutAmendmentFrame(text.replace('die ab nderung', 'die ver nderung'))).toContain('ver nderung des vertrags')
+    // The heading itself still starts one.
+    expect(withoutAmendmentFrame(text.replace('die ab nderung', 'artikel 2 nderung'))).not.toContain('nderung des vertrags')
+  })
   it('keeps a span that holds an amending instruction: that is what the law says', () => {
     const text = 'artikel 1 nderung des testgesetzes 1 2 lautet die bgbl i nr 1 2020 genannte frist wird wie folgt ge ndert'
     expect(withoutAmendmentFrame(text)).toBe(text)
@@ -118,6 +135,19 @@ describe('the motion routes (routeMatch)', () => {
     expect(longestSharedPassage(shingleSequence(thisYear), shingles(lastYear))).toBeLessThan(SHARED_PASSAGE)
     expect(paths).toEqual({})
     expect(partial.initiativantrag).toEqual([2199])
+  })
+  it('gives the route to the draft that is „belegt", though a template sibling scores higher', () => {
+    // Last year's yearly law shares sentences but no passage of 50 words; this year's own draft shares one.
+    const chunks = [0, 100, 200, 300, 400]
+    const lastYear = chunks.map((c, i) => `${words(c, 40)} ${words(9000 + i * 10, 10, 'alt')}`).join(' ')
+    const ownDraft = `${words(0, 60)} ${words(8000, 40)}`
+    const thisYear = chunks.map((c, i) => `${words(c, 40)} ${words(9000 + i * 10, 10, 'neu')}`).join(' ')
+    const m = motion(30, `${thisYear} ${words(0, 60)}`)
+    const scores = [lastYear, ownDraft].map((t) => { const s = sharesOf(m.shingles, shingles(t)); return Math.max(s.aInB, s.bInA) })
+    expect(scores[0]).toBeGreaterThan(scores[1]!)
+    const { paths, partial } = matchRoutes([draft(1, lastYear), draft(2, ownDraft)], [m])
+    expect(Object.keys(paths)).toEqual(['2'])
+    expect(partial.initiativantrag).toEqual([])
   })
   it('judges no text too short, and nothing below the floor', () => {
     expect(matchRoutes([draft(1, words(0, 400))], [motion(2, words(0, 40))]).paths).toEqual({})
@@ -224,6 +254,13 @@ describe('the weekly calibration alarm (scripts/lib/routeCalibration.ts)', async
     const found = calibrationFindings({ ...r, calibration: { ...r.calibration, falseRoutes: [{ me: '287', rv: '891', score: 0.638, run: 57 }] } })
     expect(found.map((f) => f.title)).toEqual(['ein fremdes Paar als Weg lesbar'])
     expect(found[0]!.text).toContain('287/ME gegen 891 d.B.')
+  })
+  it('names a foreign pair a person has judged no more, so the issue can close', () => {
+    const r = report({})
+    const withPair = { ...r, calibration: { ...r.calibration, falseRoutes: [{ me: '287', rv: '891', score: 0.638, run: 57 }] } }
+    const judged = [{ gp: 'XXVIII', me: '287', rv: '891', why: 'read 05.12.2026: a shared provision' }]
+    expect(calibrationFindings(withPair, judged)).toEqual([])
+    expect(calibrationFindings({ ...withPair, gp: 'XXVII' }, judged)).toHaveLength(1)
   })
   it('fires where too few documented pairs reach „belegt"', () => {
     expect(calibrationFindings(report({ strongRecall: 0.5 })).map((f) => f.title)).toEqual(['nur 50 % der belegten Paare „belegt“'])

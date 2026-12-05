@@ -46,7 +46,7 @@ import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { staleWithin } from '../cache/stale'
 import { DAY_STALE_S } from '../cache/ttl'
 import { withinBudget } from '../http/budget'
-import { gesetzestextLink, plainLawText, shingleSequence, shinglesOf } from '../lawtext/textMatch'
+import { gesetzestextLink, lawTextShingles, plainLawText, type LawTextShingles } from '../lawtext/textMatch'
 import { mapWithConcurrency } from '../pool'
 import { getBgblTeil1Year } from '../ris/bgblService'
 import { BGBL_AUTH_FROM, isLawOfPeriod, yearsOfPeriod } from '../ris/skippedLaws'
@@ -164,28 +164,17 @@ async function reportVerdict(gp: string, inr: number): Promise<'no-motion' | 'un
   return 'open'
 }
 
-/** A Gesetzestext's shingles as the match needs them (`routeMatch.ts`). */
-interface RecordShingles {
-  /** Without the formulae: what the shares count. */
-  shingles: Uint32Array
-  /** With them, sorted: where a motion's passage is looked up. */
-  every: Uint32Array
-  /** In reading order: a motion's side of a shared passage. */
-  sequence: Uint32Array
-}
-
 /**
  * A Gegenstand's Gesetzestext as shingles; `none` where its record names
  * none, `unreadable` where the document fails for good (`failsForGood`).
  * Any other failure throws.
  */
-async function shinglesOfRecord(detail: { content?: { documents?: unknown } | null }): Promise<RecordShingles | 'none' | 'unreadable'> {
+async function shinglesOfRecord(detail: { content?: { documents?: unknown } | null }): Promise<LawTextShingles | 'none' | 'unreadable'> {
   const link = gesetzestextLink(detail.content?.documents as Parameters<typeof gesetzestextLink>[0])
   const url = link ? absolutizeUrl(link) : null
   if (!url) return 'none'
   try {
-    const text = plainLawText(await fetchDocument(url))
-    return { shingles: shinglesOf(text, FORMULAE), every: shinglesOf(text), sequence: shingleSequence(text) }
+    return lawTextShingles(plainLawText(await fetchDocument(url)), FORMULAE)
   } catch (err) {
     if (!failsForGood(err)) throw err
     console.warn(`[routes] Gesetzestext nicht lesbar, für den Abgleich übergangen: ${url}`)
@@ -257,7 +246,7 @@ const buildLiveRoutes = defineCachedFunction(
         if (read === 'unreadable') {
           if (!hasVorlage) unreadable.drafts.push(d.inr)
         } else if (read !== 'none' && start) {
-          routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, hasVorlage, shingles: read.shingles, every: read.every })
+          routeDrafts.push({ inr: d.inr, start, deadline: d.deadline, hasVorlage, shingles: read.shingles, shinglesWithFormulae: read.shinglesWithFormulae })
         }
       } catch {
         complete = false

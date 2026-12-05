@@ -79,6 +79,7 @@ export interface MeAntragHit {
 export interface MeAntragReport {
   gp: string
   measuredAt: string
+  /** `threshold`: the floor matches are named from (`FLOOR_SHARE`) since 05.12.2026; until then three times the worst sampled false pair. */
   method: { shingle: number; sketchMod: number; threshold: number }
   calibration: {
     measure: string

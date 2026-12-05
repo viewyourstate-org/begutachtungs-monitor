@@ -28,7 +28,7 @@
         {{ MOTION_MATCH_NO_LINK_DE }}
         {{ sharePercentDe(path.draftShare) }} des Entwurfstexts stehen wörtlich im Antrag.
         <template v-if="others">
-          {{ others.before }}<template v-for="(link, i) in others.links" :key="link.href">{{ i === 0 ? '' : i === others.links.length - 1 ? ' und ' : ', ' }}<NuxtLink :to="link.href" class="link-inline">{{ link.label }}</NuxtLink></template>{{ others.after }}
+          <LinkedSentence :sentence="others" />
         </template>
         <template v-else-if="antragIsLarger">
           Der Antrag („{{ path.motion.title }}“) enthält darüber hinaus weitere Änderungen.
@@ -42,6 +42,7 @@
 import type { MotionPath } from '#shared/types'
 import { sharePercentDe } from '#shared/utils/motionPath'
 import { MOTION_MATCH_NO_LINK_DE, MOTION_MATCH_TERM_DE, alsoCarriedDe } from '~/utils/itemKind'
+import LinkedSentence from '~/components/ui/LinkedSentence.vue'
 
 const props = defineProps<{
   path: MotionPath

@@ -149,12 +149,15 @@ areas: `docs/decisions.md`.
   XXVIII stood as „a part of a consulted text" on the frame alone (none
   shares a passage of more than 36 words with its draft once it is cut),
   and their laws said nothing in „ohne Begutachtung". The frame is cut
-  before shingling (`withoutAmendmentFrame`). „Belegt" is a share of 0,55
+  before shingling (`withoutAmendmentFrame`); a title ends in „hat
+  beschlossen" or „wolle beschließen" (a motion's, and some drafts'). „Belegt" is a share of 0,55
   of the shorter text (the gap the data shows without the frame, 0,49 →
   0,59; it was 0,6) **and** a passage of 50 words both share word for
   word (`SHARED_PASSAGE`): a law passed every year on one template, the
   IFI-Beitragsgesetz, reaches 0,6 of last year's text in its sentences
-  alone, never such a passage but once (below). Two Novellen to such a law
+  alone, never such a passage but once (below). The best-scoring draft that
+  is „belegt" carries the route, so a better-scoring template sibling
+  without a passage does not hide it. Two Novellen to such a law
   stay a doubt (0,25 to „belegt"): the wording shows the same sentences,
   and the weakest state it supports is that a part may have been consulted.
 - **One motion can carry several drafts** (05.12.2026, `carriedDrafts` in
@@ -166,10 +169,15 @@ areas: `docs/decisions.md`.
   draft got the route, and 158/ME, the „Drittes Gewaltschutzgesetz" itself,
   read „Bisher keine Regierungsvorlage". Two versions of one text share far
   more than the floor, so a draft sent out again takes no route beside its
-  predecessor. The motion's page names every draft, each linked
-  (`carriedDraftDe`), and its „Methode" says how much of each stands in it
+  predecessor. The script that writes the closed periods' table judges
+  with the server's own functions (`candidatesOf`, `carriedDrafts`), so the
+  rule stands once; switching to them changed no row of the three periods'
+  reports. The motion's page names every draft, each linked
+  (`carriedDraftsDe`): the drafts it carries whole in one sentence, those it
+  holds a part of in another, so a part never weakens what is said of a
+  whole one; its „Methode" says how much of each stands in it
   (`MethodEntwurfZuordnung`); a draft's „Methode" names the other drafts
-  its motion carries, in place of „weitere Änderungen"
+  its motion carries whole, in place of „weitere Änderungen"
   (`DraftDetail.motionAlsoCarries`). A committee's motion whose parent
   carries several links the lowest-numbered as the parent's evidence
   (`draftCarriedBy`).
@@ -190,7 +198,8 @@ areas: `docs/decisions.md`.
   a provision and is set aside, by name; where it also reaches „belegt" it
   is the alarm's to name and a person's to judge (287/ME against 891 d.B.
   XXVII, two IFI-Beitragsgesetze whose sentence on the report to the
-  Nationalrat runs to 57 words). False pairs over the floor are listed in
+  Nationalrat runs to 57 words); a pair judged to share a provision goes
+  into `JUDGED_PAIRS`, so the issue can close and fire on the next one. False pairs over the floor are listed in
   the report as the doubts they cause.
 - **„In 298 d.B. genannt": a draft Parliament links to no Vorlage, whose
   title the Erläuterungen of another draft's Vorlage name** (14.11.2026,
