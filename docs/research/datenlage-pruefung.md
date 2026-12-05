@@ -561,6 +561,18 @@ Nicht Gegenstand dieser Erhebung, aber beim Fragen gesehen:
 - **Register der Europäischen Bürgerinitiative:** Auf die Anfrage nach der
   `robots.txt` antwortete `register.eci.ec.europa.eu` mit 403 („Access
   Denied (policy_denied)").
+- **Vorarlberg** (nachgetragen am 05.12.2026): Die `robots.txt` von
+  `vorarlberg.at`, „version 3.4 29.09.2026", an diesem Tag noch einmal
+  gelesen, schließt für alle Programme (`User-agent: *`) unter anderem
+  `/documents/` aus und setzt `Crawl-delay: 1`. Die Seite der laufenden
+  Begutachtungen (`/-/aktuelle-begutachtungsverfahren`) schließt sie nicht
+  aus. Die Dokumente der Entwürfe liegen aber unter `/documents/`: Der
+  Monitor liest sie für die Erläuterungen und für die Bezüge zu EU- und
+  Bundesrecht (`server/utils/laender/landExplanationsRead.ts`), und der
+  Archivlauf ruft jedes einmal ab (`deploy/bin/laender-archive.mjs`). Oben
+  steht für neue Quellen des Landes „verlinken, nicht lesen"; für den
+  Leser, der schon läuft, ist nichts entschieden, und
+  `docs/decisions/foundations.md` nennt den Fall nicht.
 
 Der Monitor selbst liest alle drei am 04.12.2026: `/api/laender` meldet
 jedes Land außer der Steiermark mit „ok", `/api/eu-recht/buergerinitiativen`
