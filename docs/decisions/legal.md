@@ -121,6 +121,18 @@ an entry holds, and the other areas: `docs/decisions.md`.
   name read from that list: a Vorlage's entry gives its ministry
   (`ministryOf`), an Antrag's and a Petition's give clubs only
   (`moverClubsOf`, `presentersOf`).
+- **No deputy of a Landtag is named** (maintainer, 05.12.2026). A Landtag's
+  documents name deputies where its record is read: Salzburg's committee
+  reports of the 15th period name the members without a Klub in the vote
+  („… und der Abg. ohne Fraktionszugehörigkeit A und B MBA
+  gegen …", 7 of 53 votes in the cache, decided 2015–2018), and every
+  decision of a Tirol committee on a Gesetzesvorlage names its rapporteur.
+  The pages printed both until that day, which `/datenschutz#names` did not
+  cover. The vote keeps „der Abg. ohne Fraktionszugehörigkeit" and drops the
+  names, or falls back to „Mehrstimmig" where another „Abg." would stay
+  (`withoutDeputies`); the rapporteur's clause leaves the step
+  (`withoutRapporteur`). A Klub by its name, never a deputy by theirs, as
+  for the Nationalrat's Anträge and Petitionen.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone

@@ -344,6 +344,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           der Unterstützenden liest er nicht.
         </li>
         <li>
+          Aus den Unterlagen der Landtage nennt der Monitor keine
+          Abgeordneten: bei einer Abstimmung nur die Klubs und, wo
+          Abgeordnete ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
+        </li>
+        <li>
           Wer der Europäischen Kommission eine Rückmeldung gegeben hat, liest
           der Monitor erst, wenn jemand danach fragt: zunächst die neuesten
           1.000 Rückmeldungen, weitere nur, wenn jemand sie anfordert,

@@ -72,8 +72,31 @@ export interface ReportMotion {
 export function voteOf(sentence: string): string | null {
   if (/\beinstimmig\b/.test(sentence)) return 'Einstimmig'
   const split = /(mit (?:den )?Stimmen (?:von |der |des )?.{2,160}?gegen die Stimmen? (?:von |der |des )?.{2,120}?)\s*[–-]\s*sohin\s+mehrstimmig/.exec(sentence)
-  if (split) return `Mehrstimmig, ${split[1]!.trim()}`
+  if (split) {
+    const said = withoutDeputies(split[1]!.trim())
+    return said ? `Mehrstimmig, ${said}` : 'Mehrstimmig'
+  }
   return /\bmehrstimmig\b/.test(sentence) ? 'Mehrstimmig' : null
+}
+
+/*
+ * „… und der Abg. ohne Fraktionszugehörigkeit A und B MBA
+ * gegen …": the reports of the 15. GP name the deputies without a Klub. The
+ * names run to „gegen" or to the end of the vote.
+ */
+const UNAFFILIATED_RE = /\b(der|des) Abg\. ohne Fraktionszugehörigkeit\b.*?(?=\s+gegen\b|$)/gu
+
+/**
+ * A split vote without a deputy's name (05.12.2026, `docs/decisions/legal.md`,
+ * „No deputy of a Landtag is named"). „der Abg. ohne
+ * Fraktionszugehörigkeit" stays, the names go: measured over the 54 reports
+ * in the corpus cache, 7 of 53 votes (decided 2015–2018) named such deputies. Null
+ * where a name could still stand („Abg." followed by anything but „ohne
+ * Fraktionszugehörigkeit"): the vote is then said as „Mehrstimmig" alone.
+ */
+export function withoutDeputies(vote: string): string | null {
+  const said = vote.replace(UNAFFILIATED_RE, '$1 Abg. ohne Fraktionszugehörigkeit')
+  return /\bAbg(?:e|in)?\.(?! ohne Fraktionszugehörigkeit(?:\s+gegen\b|$|,))/u.test(said) ? null : said
 }
 
 const PARTIES: readonly [RegExp, string][] = [[/^ÖVP/, 'ÖVP'], [/^FPÖ/, 'FPÖ'], [/^SPÖ/, 'SPÖ'], [/^GRÜNE/, 'GRÜNE'], [/^KPÖ/, 'KPÖ PLUS'], [/^NEOS/, 'NEOS']]

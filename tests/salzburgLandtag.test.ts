@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { germanDate, motionStep, reportFacts, voteOf } from '../server/utils/laender/texts/salzburgLandtag'
+import { germanDate, motionStep, reportFacts, voteOf, withoutDeputies } from '../server/utils/laender/texts/salzburgLandtag'
 
 describe('Salzburg committee report — the facts in its own sentences', () => {
   const report = 'Nr. 184 der Beilagen zum stenographischen Protokoll des Salzburger Landtages (6. Session der 16. Gesetzgebungsperiode) ' +
@@ -22,6 +22,17 @@ describe('Salzburg committee report — the facts in its own sentences', () => {
       .toBe('Mehrstimmig, mit den Stimmen von ÖVP und FPÖ gegen die Stimmen von SPÖ, KPÖ PLUS und GRÜNEN')
     // A plenary amendment instead of a vote: no vote is said.
     expect(voteOf('In der Sitzung wurde von der FPÖ folgender Abänderungsantrag eingebracht: Das in der Nr. 452 enthaltene Gesetz wird mit folgender Änderung ')).toBeNull()
+  })
+
+  // The reports of the 15. GP name the deputies without a Klub (LGBl. Nr. 96/2017 and six more, 05.12.2026): the Klubs stay, the names go.
+  it('names no deputy in a split vote', () => {
+    expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP, SPÖ, Grüne und der Abg. ohne Fraktionszugehörigkeit A und B MBA gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D – sohin mehrstimmig – zum Beschluss erhoben.'))
+      .toBe('Mehrstimmig, mit den Stimmen von ÖVP, SPÖ, Grüne und der Abg. ohne Fraktionszugehörigkeit gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit')
+    expect(withoutDeputies('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit B MBA gegen die Stimmen von SPÖ, FPÖ'))
+      .toBe('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit gegen die Stimmen von SPÖ, FPÖ')
+    // A deputy named another way: the vote says only what is safe.
+    expect(withoutDeputies('mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ')).toBeNull()
+    expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ – sohin mehrstimmig – zum Beschluss erhoben.')).toBe('Mehrstimmig')
   })
 
   const split = 'mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN - sohin mehrstimmig –'

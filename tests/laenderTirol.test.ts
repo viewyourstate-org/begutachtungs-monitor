@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf } from '../server/utils/laender/tirol'
+import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf, withoutRapporteur } from '../server/utils/laender/tirol'
 import { LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
 
@@ -227,5 +227,25 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
 
   it('refuses an answer that is no result list', () => {
     expect(() => parseTirolVoSearch({ error: 'down' })).toThrow(LandSourceError)
+  })
+})
+
+describe('Tirol — no deputy in the Landtag\'s steps (05.12.2026)', () => {
+  const url = (n: string) => tirolRecordUrl('2026', n)
+
+  it('drops the rapporteur from a committee\'s decision, the Klubs stay', () => {
+    for (const [html, n] of [[VORLAGE, '573'], [KUNDGEMACHT, '135']] as const) {
+      const labels = parseTirolRecord(html, url(n)).procedure.map((s) => s.label).join(' | ')
+      expect(labels).not.toMatch(/Berichterstatter|Abge?\./)
+    }
+    const step = parseTirolRecord(KUNDGEMACHT, url('135')).procedure.find((s) => /beigetretenen/.test(s.label))
+    expect(step?.label).toMatch(/wird mehrheitlich \(gegen FPÖ und Grüne\) zum Beschluss erhoben\.$/)
+  })
+
+  it('takes the rapporteur from the last „und", never from „Rechts- und …"', () => {
+    expect(withoutRapporteur('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen und VPin DIin X zur Berichterstatterin bestellt.'))
+      .toBe('Dem führenden Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten wird einstimmig die Annahme empfohlen.')
+    expect(withoutRapporteur('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen und der Abg. Y zum Berichterstatter bestellt: „1. Im Art. II …“'))
+      .toBe('Dem Haus wird einstimmig die Annahme der Regierungsvorlage mit nachstehender Änderung empfohlen: „1. Im Art. II …“')
   })
 })

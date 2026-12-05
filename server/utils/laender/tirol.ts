@@ -199,6 +199,24 @@ export function tirolStatementUrl(recordUrl: string, n: number): string {
   return `${recordUrl}#stellungnahme-${n}`
 }
 
+/*
+ * „… und die Abge. X zur Berichterstatterin bestellt", „… und der
+ * Abg. Y MA zum Berichterstatter bestellt", „… und VPin DIin Z
+ * zur …": the deputy who reports. Only from the last „und" before it, so
+ * „Rechts- und Gemeindeangelegenheiten" earlier in the sentence stays.
+ */
+const RAPPORTEUR_RE = /\s+und\s+(?:(?!\sund\s)[^:„]){1,80}?\s+zu(?:r|m)\s+Berichterstatter(?:in)?\s+bestellt/u
+
+/**
+ * A committee's decision without the deputy it names as rapporteur
+ * (05.12.2026, `docs/decisions/legal.md`: „No
+ * deputy of a Landtag is named"). Every decision of a committee on a Gesetzesvorlage in
+ * the cache names one.
+ */
+export function withoutRapporteur(decision: string): string {
+  return decision.replace(RAPPORTEUR_RE, '')
+}
+
 /* The draft's documents, then the Vorlage's — titled as Kärnten's are (`kaernten.ts`), which the reasoning service reads. */
 const DRAFT_DOC: [RegExp, string][] = [
   [/^Begutachtungsentwurf$/, 'Entwurf'],
@@ -255,7 +273,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
     // A plenary sitting stands once per day it had the item on its agenda,
     // and without a word of what it did: the Erledigung below says that.
     if (!decision && sitting && (sitting === plenary?.sitting || procedure.some((s) => s.label === sitting))) continue
-    const label = [sitting, decision].filter(Boolean).join(': ')
+    const label = [sitting, decision ? withoutRapporteur(decision) : decision].filter(Boolean).join(': ')
     if (label) procedure.push({ date: dottedDate(date), label, url: null })
   }
   const committee = erledigungen.findLast((e) => /^Annahme Ausschuss$/.test(e.art))
