@@ -46,7 +46,7 @@ const displayTitle = computed(() => keepDashWithPrecedingWord(props.title))
  * barely above the 16-px body.
  */
 const HEADING_LONG_CHARS = 150
-const long = computed(() => props.title.length > HEADING_LONG_CHARS)
+const longHeading = computed(() => props.title.length > HEADING_LONG_CHARS)
 </script>
 
 <template>
@@ -73,7 +73,7 @@ const long = computed(() => props.title.length > HEADING_LONG_CHARS)
          scrolling the page sideways. -->
     <h1
       class="mt-3 font-semibold text-ink hyphens-auto break-words"
-      :class="long ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'"
+      :class="longHeading ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'"
     >
       {{ displayTitle }}
     </h1>

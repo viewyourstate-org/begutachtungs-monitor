@@ -24,7 +24,7 @@
  *
  * Pure: no Vue, no Nuxt.
  */
-import type { DescriptionBlock } from '#shared/types'
+import type { DescriptionBlock, VorblattZiele } from '#shared/types'
 
 export const LEAD_CHARS = 160
 
@@ -40,14 +40,17 @@ export function summaryLead(blocks: readonly DescriptionBlock[]): SummaryLead | 
   const first = blocks[0]
   if (!first) return null
   const label = first.kind === 'heading' ? first.text.replace(/:\s*$/, '').trim() : null
-  // The section's units in order, each with the separator that joins it to the one before.
-  const units: { text: string; sep: string }[] = []
+  // The section's units in order, each with the separator before it: „ · " after a list item, so the
+  // boundary of an item stays visible whatever follows it; a space after a
+  // paragraph, which ends in its own punctuation or introduces what follows.
+  const units: { text: string; sep: string; item: boolean }[] = []
+  const sepAfter = () => (units.at(-1)?.item ? ' · ' : ' ')
   for (const block of label === null ? blocks : blocks.slice(1)) {
     if (block.kind === 'heading') break
     if (block.kind === 'list') {
-      block.items.map((i) => i.trim()).filter(Boolean).forEach((text, n) => units.push({ text, sep: n === 0 ? ' ' : ' · ' }))
+      for (const text of block.items.map((i) => i.trim()).filter(Boolean)) units.push({ text, sep: sepAfter(), item: true })
     } else if (block.text.trim()) {
-      units.push({ text: block.text.trim(), sep: ' ' })
+      units.push({ text: block.text.trim(), sep: sepAfter(), item: false })
     }
   }
   if (!units.length) return null
@@ -64,4 +67,27 @@ export function summaryLead(blocks: readonly DescriptionBlock[]): SummaryLead | 
     cut = true
   }
   return { label: label || null, text, cut }
+}
+
+/**
+ * The lead's link name where it leads to a section of the same page: the
+ * visible „mehr" first (WCAG 2.5.3), then where it goes (2.4.4). The page
+ * passes the heading the section itself carries, from one constant.
+ */
+export function leadLinkNameDe(section: string): string {
+  return `Mehr unter „${section}“`
+}
+
+/** The lead's link on a RIS record's page, which opens the Vorblatt: its visible words, which name the source, and its accessible name. */
+export const VORBLATT_LEAD_LINK_TEXT_DE = 'mehr im Vorblatt'
+export const VORBLATT_LEAD_LINK_DE = 'Mehr im Vorblatt des Ministeriums (PDF, neues Fenster)'
+
+/**
+ * A RIS record's lead from its Vorblatt's goals (`vorblattZiele.ts`), and the
+ * PDF they were read from, which „mehr" opens; null without goals.
+ */
+export function vorblattLead(ziele: VorblattZiele | null | undefined): { lead: SummaryLead; href: string } | null {
+  if (!ziele) return null
+  const lead = summaryLead([{ kind: 'heading', text: ziele.heading }, { kind: 'list', items: ziele.items }])
+  return lead ? { lead, href: ziele.url } : null
 }

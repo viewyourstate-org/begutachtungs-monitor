@@ -12,7 +12,7 @@ import { fristRowFact, fristStateDe } from '~/utils/deadlines'
 import { allRoutesLink, regulationStations, regulationStatusDe } from '~/utils/spine'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { todayIso } from '#shared/utils/format'
-import { summaryLead } from '~/utils/summaryLead'
+import { VORBLATT_LEAD_LINK_DE, VORBLATT_LEAD_LINK_TEXT_DE, vorblattLead } from '~/utils/summaryLead'
 
 /**
  * One Begutachtung without a Gegenstand at Parliament.
@@ -66,10 +66,7 @@ const { fact: vorblatt, data: vorblattData } = useVorblatt(() => ({ risId: id.va
  * is the one place the ministry says in a line what the draft is for.
  * Arrives with the Vorblatt's answer: in the server's render where it is
  * cached, else after first paint, and then the header grows by its lines. */
-const lead = computed(() => {
-  const z = vorblattData.value?.ziele
-  return z ? summaryLead([{ kind: 'heading', text: z.heading }, { kind: 'list', items: z.items }]) : null
-})
+const zieleLead = computed(() => vorblattLead(vorblattData.value?.ziele))
 
 /* `lazy` (04.10.2026), as on the Ministerialentwurf's page and for its
  * reason: a click shows this page at once as `DraftSkeleton`, and the server
@@ -126,7 +123,7 @@ const wegLink = computed(() => {
 })
 
 /* The long title as the lede: what the heading does not already say, clamped when long. */
-const lede = computed(() => (data.value ? ledeLongTitle(data.value.longTitle, data.value.title) : null))
+const lede = computed(() => (data.value ? ledeLongTitle(data.value.longTitle, data.value.title, data.value.ministryName) : null))
 const ledeClamped = computed(() => (lede.value?.length ?? 0) > LONG_TITLE_CLAMP_CHARS)
 
 /* „Verordnungsentwurf „…"" — what the „Zitieren" buttons name the record as. */
@@ -312,7 +309,7 @@ const doorHref = computed(() => {
           </p>
           <!-- The Vorblatt's goals (`SummaryLead`, 05.12.2026); „mehr" opens
              the Vorblatt they were read from. -->
-          <SummaryLead v-if="lead && vorblattData?.ziele" :lead="lead" :href="vorblattData.ziele.url" link-name="Mehr im Vorblatt des Ministeriums (PDF, neues Fenster)" external />
+          <SummaryLead v-if="zieleLead" :lead="zieleLead.lead" :href="zieleLead.href" :link-text="VORBLATT_LEAD_LINK_TEXT_DE" :link-name="VORBLATT_LEAD_LINK_DE" external />
         </DraftHeader>
 
         <!-- The map, in the slot the draft page gives its station bar.

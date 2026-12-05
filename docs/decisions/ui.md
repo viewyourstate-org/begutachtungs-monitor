@@ -20,7 +20,7 @@ the reasoning in full stands in that component's header comment.
 
 - **One order, top to bottom** (15.09.2026; the summary moved on
   03.12.2026): the header (kind and number, title, sender, the source and
-  „Zitieren"), the state card, the door card while a window for input is
+  „Zitieren", the source's summary lead since 05.12.2026), the state card, the door card while a window for input is
   open, then one section per station in the stations' order — Der Entwurf,
   Die Begutachtung, Die Regierungsvorlage, Im Parlament, Im
   Bundesgesetzblatt. Every chapter under the door card is a station of the
@@ -40,65 +40,47 @@ the reasoning in full stands in that component's header comment.
   rail had no station for. The door card is the one deliberate break with
   the stations' order: the page's action must not sink below a long
   comparison (`app/pages/entwuerfe/[gp]/[inr].vue`).
-- **Under the title, the first lines of the source's summary**
-  (05.12.2026, maintainer's request; `SummaryLead`, `summaryLead`): its
-  first section in the source's words, the source's heading as the label
-  („Ziele:"), whole items while they fit in 160 characters (at least the
-  first, cut at a word where it alone is longer), then „…" and the link
-  „mehr" to the whole summary further down, in the same line. On a
-  Ministerialentwurf that is the Kurzinformation's
-  „Ziel"/„Ziele" (20 of 20 drafts sampled open with it, 55 to 438
-  characters); on a Land's draft the Land's Kurzinformation, which has no
-  heading and so no label; on a RIS record's page (a Verordnung, a
-  Begutachtung without a Gegenstand) the „Ziele" of the ministry's Vorblatt,
+- **Under the title, the first lines of the source's summary** (05.12.2026,
+  maintainer; `SummaryLead`, `summaryLead`): its first section in the
+  source's words, the source's heading as the label, whole items up to 160
+  characters, then „…" and „mehr" in the same line. A Ministerialentwurf
+  shows the Kurzinformation's „Ziele", a Land's draft the Land's
+  Kurzinformation, a RIS record the „Ziele" of the ministry's Vorblatt,
   read in one form only (`vorblattZiele.ts`, `docs/api-exploration.md`
-  §2d), its „mehr" opening that Vorblatt, since the page has no summary
-  section. Where the source writes no summary, nothing stands there: a
-  record without a readable Vorblatt or a Land without one gets no lead of
-  ours.
-  „Worum geht es?" keeps its „Ziele": the lead is a preview with a link,
-  not a second section. The cost of the cut by characters: the length
-  does not follow the screen, about two lines on a laptop and four to five
-  on a phone (50/ME XXVIII: five, its compounds wrap early). Rejected:
-  „Inhalt" (a list of measures, up to 1,158 characters) and a cut at three
-  lines by CSS, which followed the screen but hid a link at the text's end
-  under its ellipsis (maintainer: „mehr" in the same line). Rejected the same day
-  (maintainer, on the page): „Der Entwurf"'s facts frame moved above the
-  state card with the lead as its first row (the scan of where the draft
-  stands comes first), and the lead as the frame's first row in its own
-  place (a few lines above the same „Ziele" under „Worum geht es?", and
-  below the first screen), and „Von", „Thema" and „Ziele" as one grey
-  frame under the title (it pushed the state card down about 140 px on a
-  phone, to the edge of the first screen).
+  §2d), its link reading „mehr im Vorblatt" and opening it: the page has no
+  summary section, so the link names the source (`/quellen`: „Bei jedem
+  Text auf einer Entwurfsseite steht, woher er stammt"; „Unter jedem
+  Text" until that day). Goals only where one Vorblatt carries them; with
+  two, no lead. No summary, no lead of ours. Why: a reader who reads
+  little decides from three lines, before the state card. Accepted: on a
+  RIS page whose Vorblatt answer is not cached (once per record a day,
+  and after a deploy) the lead arrives after first paint and moves the
+  state card down by its two to five lines; cached, it is in the server's
+  render.
+  Rejected on the page that day: the facts frame above the state card
+  (the scan of where the draft stands comes first), the goals as that
+  frame's first row (the same „Ziele" twice, below the first screen),
+  „Von", „Thema" and „Ziele" as one grey frame (it pushed the state card
+  140 px down on a phone), a CSS cut at three lines (it hid „mehr" under its
+  ellipsis), and „Inhalt" (a list of measures, up to 1,158 characters).
 - **A heading over 150 characters is set one step smaller, and nothing of
-  it is cut** (05.12.2026, maintainer; `DraftHeader`): 24 px on a laptop
-  and 20 on a phone instead of 30 and 24. It is the RIS record of a
-  Verordnung without a Kurztitel, whose heading is the whole title: 29 of
-  225 records over 150 characters, up to 635; one Ministerialentwurf of
-  168. Accepted (maintainer): such a heading is smaller than the chapter
-  heads below it (`section-heading`, 24 and 30 px); at six to twenty lines
-  it carries the top by its mass. Rejected: a further step for headings
-  over 300 characters (5 of 225), which at 18 px would equal a
-  sub-section's h3 and read as a bold paragraph. Measured that day with
-  the one step: 172 characters run to 3 lines on a laptop and 6 on a
-  phone, 635 to 12 and 21. The fold under the long title reads „Ganzen
-  Langtitel lesen": it opens the long title, the heading is the title.
-  Built and rejected the
-  same day, on the page: the heading cut at three lines with „Ganzen Titel
-  lesen", and then the long title moved into that fold to calm the header
-  (both hid information). Rejected before: a short heading of our own (a
-  name the source does not give).
+  it is cut** (05.12.2026, maintainer; `DraftHeader`): 24 px on a laptop and
+  20 on a phone instead of 30 and 24, so smaller than the chapter heads
+  below it, which a heading of six to twenty lines carries by its mass. It
+  is the RIS record of a Verordnung without a Kurztitel, whose heading is
+  the whole title (29 of 225 over 150, up to 635). Rejected that day: a cut
+  at three lines with „Ganzen Titel lesen" and the long title in that fold
+  (both hid information), a further step (at 18 px it equals a
+  sub-section's h3), and a short heading of our own (a name the source does
+  not give). The long title's fold reads „Ganzen Langtitel lesen".
 - **The long title under a RIS record's heading goes where it only adds the
-  minister** (05.12.2026, maintainer; `onlyAddsTheMinister` in
-  `longTitle.ts`): exactly the heading with „des Bundesministers …" or „der
-  Bundesministerin …" after its first word, which „Vom Bundesministerium …"
-  already says. Compared whole, never cut at a comma, since ministries'
-  names hold commas. It stays wherever the middle names more: „im
-  Einvernehmen mit", a second minister, „der Bundesregierung", „des
-  Bundeskanzlers", an office („des Bundesamtes für Eich- und
-  Vermessungswesen"), and wherever anything else differs, a missing space
-  in RIS included. Measured that day: the line goes on 16 of 225 records,
-  all 16 read; it stays on 180.
+  byline's minister** (05.12.2026, maintainer; `onlyAddsTheMinister` in
+  `longTitle.ts`): it is the heading with exactly „des Bundesministers" or
+  „der Bundesministerin" and the „für …" of the ministry the byline names
+  put in after its first word, so it says nothing the page does not.
+  Anything else keeps it: a second body that agrees, a minister „im
+  Bundeskanzleramt", an older name of the ministry, a page without a
+  byline. Measured that day: it goes on 15 of 225 records, all read.
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
   sections of their own: the rail has no station for them.

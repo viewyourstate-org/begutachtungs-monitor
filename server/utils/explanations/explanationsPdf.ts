@@ -276,10 +276,14 @@ const CLOSING_RE = /^[)\]},.;:!?“”"']/
 const URL_END_RE = /(?:https?:\/\/|www\.)\S*$/i
 const URL_GOES_ON_RE = /^[\w%#&=+~/.-]*[/%#&=_-][\w%#&=+~/.-]*(?=[\s).,;]|$)/
 
-/** Every word of the document, lower-cased: whether a word broken at a line's end is one the document also prints whole. */
-function vocabularyOf(lines: readonly Line[]): Set<string> {
+/**
+ * Every word of the document, lower-cased: whether a word broken at a line's
+ * end is one the document also prints whole. Shared with the Vorblatt's
+ * „Ziele" (`wfa/vorblattZiele.ts`), which joins its wrapped lines by `joined`.
+ */
+export function vocabularyOf(texts: readonly string[]): Set<string> {
   const words = new Set<string>()
-  for (const line of lines) for (const w of line.text.toLowerCase().split(/[^\p{L}\d-]+/u)) if (w) words.add(w)
+  for (const text of texts) for (const w of text.toLowerCase().split(/[^\p{L}\d-]+/u)) if (w) words.add(w)
   return words
 }
 
@@ -306,7 +310,7 @@ function isHyphenated(lines: readonly Line[]): boolean {
  * nobody wrote, and „Vo-raussetzungen" one nobody meant. Either way, the
  * document's own spelling of the word elsewhere decides first.
  */
-function joined(text: string, next: string, vocabulary: ReadonlySet<string>, hyphenated: boolean): string {
+export function joined(text: string, next: string, vocabulary: ReadonlySet<string>, hyphenated: boolean): string {
   if (URL_END_RE.test(text) && URL_GOES_ON_RE.test(next)) return text + next
   if (!text.endsWith('-')) return CLOSING_RE.test(next) && /[)\]]/.test(next[0]!) ? text + next : `${text} ${next}`
   if (CLOSING_RE.test(next)) return text + next
@@ -417,7 +421,7 @@ export function explanationBlocks(pages: readonly ExplanationPage[]): Explanatio
   const annexAt = all.findIndex((l) => ANNEX_OPENS_RE.test(l.text))
   const read = annexAt < 0 ? all : all.slice(0, annexAt)
   markTables(read)
-  const vocabulary = vocabularyOf(read)
+  const vocabulary = vocabularyOf(read.map((l) => l.text))
   const hyphenated = isHyphenated(read.filter((l) => !l.table))
   const { body: lines, notes } = takeFootnotes(read, (text, next) => joined(text, next, vocabulary, hyphenated))
   const prose = lines.filter((l) => !l.table)

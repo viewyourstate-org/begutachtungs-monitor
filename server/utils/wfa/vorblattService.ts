@@ -1,6 +1,10 @@
 /**
- * What a federal draft's Vorblatt says about significant effects — the row
- * „Wesentliche Auswirkungen" of „Der Entwurf".
+ * What a federal draft's Vorblatt says, read twice from one text: about
+ * significant effects — the row „Wesentliche Auswirkungen" of „Der Entwurf"
+ * (`reading`, with `gap` saying why there is none) — and, for a RIS record,
+ * its „Ziele" for the lead under the title (`ziele`, 05.12.2026; null where
+ * no Vorblatt carries them in the form read, which is no gap: the lead is
+ * not a step of the procedure).
  *
  * Nuxt-aware glue around the pure reader (`wirkungsdimensionen.ts`). The
  * draft's RIS record is resolved exactly as for the EU fact
@@ -41,8 +45,8 @@ async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
   const docs = record.otherDocuments.filter((d) => isVorblattDocument(d.name))
   const readings: (WfaDocumentReading[] | null)[] = []
   const sources: TraceLink[] = []
-  // The goals of the first Vorblatt that carries them in the form read (`vorblattZiele.ts`).
-  let ziele: VorblattZiele | null = null
+  // The goals of every Vorblatt that carries them in the form read (`vorblattZiele.ts`).
+  const goals: VorblattZiele[] = []
   for (const d of docs) {
     const url = d.urls.pdf
     if (!url) {
@@ -54,11 +58,13 @@ async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {
     const lines = pages ? linesOfPages(pages) : []
     const readable = Boolean(pages) && hasTextLayer(lines)
     readings.push(readable ? wirkungsdimensionenParts(lines) : null)
-    if (readable && !ziele) {
-      const read = vorblattZiele(lines)
-      if (read) ziele = { ...read, url }
-    }
+    const read = readable ? vorblattZiele(lines) : null
+    if (read) goals.push({ ...read, url })
   }
+  // Only where one Vorblatt carries goals (05.12.2026, maintainer): with two,
+  // the first one's goals would stand as the whole draft's. Of the 281
+  // records with goals in the cached corpus, one has two Vorblätter.
+  const ziele = goals.length === 1 ? goals[0]! : null
   return { ...combineVorblaetter(readings), sources, ziele }
 }
 
@@ -70,7 +76,9 @@ export const readMeVorblatt = defineCachedFunction(
     if (!row?.risId) return NO_RIS_RECORD
     const record = await getRisBegutRecord(row.risId)
     if (!record) return NO_RIS_RECORD
-    return readVorblatt(record)
+    // No `ziele` for a Ministerialentwurf: its page takes the lead from
+    // Parliament's Kurzinformation, which shows the same goals.
+    return { ...(await readVorblatt(record)), ziele: null }
   },
   {
     // -v2 since 05.12.2026: the answer carries `ziele`.

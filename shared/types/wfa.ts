@@ -61,12 +61,13 @@ export type VorblattGap = 'no-ris-record' | 'no-vorblatt' | 'no-text' | 'unknown
 
 /** GET /api/drafts/:gp/:inr/vorblatt and /api/ris-drafts/:id/vorblatt. */
 export interface VorblattResponse {
-  /** Null where nothing could be read; then `gap` says why. */
+  /** „Wesentliche Auswirkungen": null where nothing could be read; then `gap` says why. */
   reading: WfaReading | null
+  /** Why `reading` is null or partial; it says nothing about `ziele`. */
   gap: VorblattGap | null
   /** The Vorblatt PDFs read, for the frame's credit line. */
   sources: TraceLink[]
-  /** The Vorblatt's „Ziele" (05.12.2026, `vorblattZiele.ts`): the lead under a RIS record's title. Null where no Vorblatt carries them in the form read. */
+  /** The Vorblatt's „Ziele" (05.12.2026, `vorblattZiele.ts`): the lead under a RIS record's title. Null where no Vorblatt carries them in the form read, and always for a Ministerialentwurf, whose lead is Parliament's. */
   ziele: VorblattZiele | null
 }
 

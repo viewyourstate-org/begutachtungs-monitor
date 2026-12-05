@@ -35,7 +35,7 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').replace(/\s-\s/g, ' – ').tr
  *
  * `null` when nothing is left that the heading does not already say.
  */
-export function ledeLongTitle(longTitle: string | null | undefined, title: string): string | null {
+export function ledeLongTitle(longTitle: string | null | undefined, title: string, byline?: string | null): string | null {
   if (!longTitle) return null
   const heading = norm(title)
   let text = longTitle.trim()
@@ -50,29 +50,32 @@ export function ledeLongTitle(longTitle: string | null | undefined, title: strin
     }
   }
   text = text.trim()
-  return text && norm(text) !== heading && !onlyAddsTheMinister(norm(text), heading) ? text : null
+  return text && norm(text) !== heading && !onlyAddsTheMinister(norm(text), heading, byline) ? text : null
 }
-
-/** The one issuer the byline already names: a single federal minister, without a second body that must agree. */
-const MINISTER_RE = /^(?:des Bundesministers|der Bundesministerin)\s/
-const SECOND_BODY_RE = /\bEinvernehmen\b|\bund (?:des|der|dem) Bundes|\bmit (?:dem|der) Bundes/
 
 /**
  * Whether the long title is the heading with only the issuing minister put
  * in after its first word (05.12.2026): „Verordnung, mit der die …" under
  * „Verordnung des Bundesministers für Land- und Forstwirtschaft, Klima- und
- * Umweltschutz, Regionen und Wasserwirtschaft, mit der die …". The byline
- * names that ministry („Vom Bundesministerium für …"), so the line would
- * repeat the heading. Compared whole, never cut at a comma: ministries'
- * names hold commas. Kept wherever the middle says more than one minister:
- * „im Einvernehmen mit", a second minister, „der Bundesregierung", „des
- * Bundeskanzlers".
+ * Umweltschutz, Regionen und Wasserwirtschaft, mit der die …", where the
+ * byline reads „Vom Bundesministerium für Land- und Forstwirtschaft, …".
+ *
+ * The middle must be exactly „des Bundesministers" or „der
+ * Bundesministerin" followed by the byline ministry's own „für …": then the
+ * line says nothing the heading and the byline do not. Anything else keeps
+ * it — a second body that agrees („im Einvernehmen mit", „mit Zustimmung
+ * des Hauptausschusses"), a minister „im Bundeskanzleramt" under the
+ * byline „Bundeskanzleramt", an older name of the ministry, a page with no
+ * byline at all. Compared whole, never cut at a comma: ministries' names
+ * hold commas.
  */
-function onlyAddsTheMinister(long: string, heading: string): boolean {
+function onlyAddsTheMinister(long: string, heading: string, byline: string | null | undefined): boolean {
+  const portfolio = byline ? /^Bundesministerium (für .+)$/.exec(norm(byline))?.[1] : null
+  if (!portfolio) return false
   const first = /^\S+?(?=[\s,]|$)/.exec(heading)?.[0]
   if (!first || !long.startsWith(`${first} `)) return false
   const tail = heading.slice(first.length)
   if (!tail || !long.endsWith(tail)) return false
-  const middle = long.slice(first.length + 1, long.length - tail.length).trim()
-  return MINISTER_RE.test(`${middle} `) && !SECOND_BODY_RE.test(middle)
+  const middle = long.slice(first.length + 1, long.length - tail.length).replace(/,$/, '').trim()
+  return middle === `des Bundesministers ${portfolio}` || middle === `der Bundesministerin ${portfolio}`
 }

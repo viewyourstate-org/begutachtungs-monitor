@@ -22,26 +22,31 @@
  * „mehr" also where the section was shown whole: „Inhalt" stands only
  * further down. Its accessible name says where it leads (WCAG 2.4.4) and
  * starts with the visible word (2.5.3). On a RIS record's page it opens
- * the Vorblatt the goals were read from: the page has no summary section,
- * and the link names the text's source where it stands.
+ * the Vorblatt the goals were read from and reads „mehr im Vorblatt"
+ * (05.12.2026, maintainer): the page has no summary section, so the link is
+ * where the text names its source, as `/quellen` promises („Bei jedem Text
+ * auf einer Entwurfsseite steht, woher er stammt"). On the other pages
+ * „mehr" leads to the whole text, which carries its credit.
  */
 import type { SummaryLead } from '~/utils/summaryLead'
 
-defineProps<{
+withDefaults(defineProps<{
   lead: SummaryLead
   /** Where the whole text stands: a section's anchor, or the source document. */
   href: string
-  /** The link's accessible name, opening with the visible „Mehr" (WCAG 2.5.3). */
+  /** The link's visible words: „mehr", or where the link leaves the page the source it opens („mehr im Vorblatt"). */
+  linkText?: string
+  /** The link's accessible name, opening with the visible words (WCAG 2.5.3). */
   linkName: string
   /** The source document outside the site (a RIS record's Vorblatt): `ExternalLink`, with its ↗. */
   external?: boolean
-}>()
+}>(), { linkText: 'mehr' })
 </script>
 
 <template>
   <p class="mt-4 text-base text-ink">
     <!-- Non-breaking spaces: the „…" stays with the last word and „mehr"
          with the „…", so neither stands alone on a line. -->
-    <span v-if="lead.label" class="font-semibold">{{ lead.label }}: </span>{{ lead.text }}{{ lead.cut ? '\u00a0…\u00a0' : '\u00a0' }}<ExternalLink v-if="external" :href="href" :aria-label="linkName" class="link-inline whitespace-nowrap">mehr</ExternalLink><a v-else :href="href" :aria-label="linkName" class="link-inline whitespace-nowrap">mehr</a>
+    <span v-if="lead.label" class="font-semibold">{{ lead.label }}: </span>{{ lead.text }}{{ lead.cut ? '\u00a0…\u00a0' : '\u00a0' }}<ExternalLink v-if="external" :href="href" :aria-label="linkName" class="link-inline whitespace-nowrap">{{ linkText }}</ExternalLink><a v-else :href="href" :aria-label="linkName" class="link-inline whitespace-nowrap">{{ linkText }}</a>
   </p>
 </template>

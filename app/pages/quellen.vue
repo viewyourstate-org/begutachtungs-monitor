@@ -154,7 +154,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Alle Daten stammen aus amtlichen Quellen, und jede hat eigene
-      Bedingungen. Unter jedem Text auf einer Entwurfsseite steht, woher er
+      Bedingungen. Bei jedem Text auf einer Entwurfsseite steht, woher er
       stammt; Gliederung und Markierung sind vom Monitor. Was eine Quelle
       veröffentlicht und was nicht, steht in der
       <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.

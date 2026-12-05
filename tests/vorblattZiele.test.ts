@@ -55,6 +55,22 @@ describe('vorblattZiele', () => {
     ])
   })
 
+  it('joins a hyphen before a capital without a space (corpus: „EU-" / „Verordnungen flankierende Maßnahmen")', () => {
+    expect(vorblattZiele(['Vorblatt', 'Ziele', 'Ziel 1: Setzung der für die', 'EU-', 'Verordnungen flankierende Maßnahmen', 'Inhalt'])?.items)
+      .toEqual(['Setzung der für die EU-Verordnungen flankierende Maßnahmen'])
+  })
+
+  it('drops a line-end hyphen where the document prints the word whole', () => {
+    expect(vorblattZiele([
+      'Vorblatt',
+      'Ziele',
+      'Ziel 1: Versorgung mit Zulassungs-',
+      'bescheinigungen im Chipkartenformat',
+      'Inhalt',
+      'Maßnahme 1: Die Kosten für Zulassungsbescheinigungen werden erhöht.',
+    ])?.items).toEqual(['Versorgung mit Zulassungsbescheinigungen im Chipkartenformat'])
+  })
+
   it('skips page furniture between the lines', () => {
     expect(vorblattZiele(['Vorblatt', 'Ziele', 'Ziel 1: Erstens', '2 von 8', 'Inhalt'])?.items).toEqual(['Erstens'])
   })

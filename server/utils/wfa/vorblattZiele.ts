@@ -18,28 +18,23 @@
  * says nothing and needs no gap sentence. The words are the ministry's;
  * nothing is summarised or rephrased.
  *
- * A line that does not open „Ziel n:" goes on the item above it. A hyphen
- * at a line's end stays, with no space: the WFA tool's PDFs are not
- * hyphenated, so a hyphen there is the word's own („Reife- und
- * Diplomprüfung" keeps its space only where the next word is „und", as in
- * `explanationsPdf.ts`).
+ * A line that does not open „Ziel n:" goes on the item above it, joined by
+ * the Erläuterungen reader's rule (`joined` in `explanationsPdf.ts`): a
+ * hyphen before a capital stays without a space („EU-Verordnungen"), one
+ * before „und" keeps its space („Reife- und Diplomprüfung"), and before a
+ * small letter the document's own spelling decides whether the hyphen is
+ * the word's or the line's. The WFA tool does not hyphenate, so without
+ * that spelling the hyphen stays.
  *
  * Pure: no Nuxt, no I/O.
  */
+import { joined, vocabularyOf } from '../explanations/explanationsPdf'
 import { WFA_HEADING, wfaLines } from './wirkungsdimensionen'
 
 /** How far below „Vorblatt" the heading „Inhalt" must stand. */
 const MAX_LINES = 40
 
 const ITEM_RE = /^Ziel\s+\d+\s*:\s*(.*)$/
-/** Words a line-end hyphen stands before and keeps, with a space: „Bundes- und Landesrecht". */
-const KEEPS_SPACE_RE = /^(?:und|oder|bzw|sowie|bis|als|wie)\b/
-
-function joined(text: string, next: string): string {
-  if (!text) return next
-  if (/[\p{L}\d]-$/u.test(text) && /^\p{Ll}/u.test(next) && !KEEPS_SPACE_RE.test(next)) return text + next
-  return `${text} ${next}`
-}
 
 export interface ZieleReading {
   heading: 'Ziel' | 'Ziele'
@@ -53,6 +48,7 @@ export function vorblattZiele(raw: readonly string[]): ZieleReading | null {
   if (start < 0) return null
   const heading = lines[start + 1]
   if (heading !== 'Ziel' && heading !== 'Ziele') return null
+  const vocabulary = vocabularyOf(lines)
   const items: string[] = []
   let open = -1
   for (let i = start + 2; i < Math.min(lines.length, start + 2 + MAX_LINES); i++) {
@@ -67,7 +63,7 @@ export function vorblattZiele(raw: readonly string[]): ZieleReading | null {
       items.push(item[1]!.trim())
       open = items.length - 1
     } else if (open >= 0) {
-      items[open] = joined(items[open]!, line)
+      items[open] = items[open] ? joined(items[open]!, line, vocabulary, false) : line
     } else {
       // Text under the heading before any „Ziel 1:": a form not read.
       return null

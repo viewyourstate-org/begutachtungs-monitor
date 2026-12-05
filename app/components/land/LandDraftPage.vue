@@ -13,7 +13,7 @@ import type { StationId } from '~/utils/spine'
 import { allRoutesLink, landStations, landStatusDe } from '~/utils/spine'
 import { landStatementRound } from '~/utils/statementQuote'
 import { landSummaryBlocks } from '~/utils/landSummary'
-import { summaryLead } from '~/utils/summaryLead'
+import { leadLinkNameDe, summaryLead } from '~/utils/summaryLead'
 
 /**
  * A Land's draft (22.10.2026), behind `/entwuerfe/<land>/<number>`.
@@ -99,7 +99,12 @@ const publicationNote = computed(() => (props.land === 't' && draft.value?.kind 
 const draft = computed(() => data.value?.draft ?? null)
 /* The Land's own summary as the blocks of „Worum geht es?": one entry a paragraph, several a list. */
 const summaryBlocks = computed(() => landSummaryBlocks(data.value?.summary))
+/* The Land's summary's sub-section and the lead under the title
+ * (`SummaryLead`, 05.12.2026): one heading for both, so the link's name
+ * says where it goes. */
+const SUMMARY_HEADING_DE = 'Kurzinformation des Landes'
 const lead = computed(() => summaryLead(summaryBlocks.value))
+const leadLinkName = leadLinkNameDe(SUMMARY_HEADING_DE)
 /* The row's short name as the heading where the title ends with one; the
    whole title then stands under it, as on the RIS page. */
 const shortTitle = computed(() => (draft.value ? landShortTitle(draft.value.title) : null))
@@ -232,7 +237,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           </p>
           <!-- The first lines of the Land's own summary, where it writes one
                (05.12.2026, `SummaryLead`), as on a Ministerialentwurf. -->
-          <SummaryLead v-if="lead" :lead="lead" href="#kurzinformation" link-name="Mehr unter „Kurzinformation des Landes“" />
+          <SummaryLead v-if="lead" :lead="lead" href="#kurzinformation" :link-name="leadLinkName" />
         </DraftHeader>
 
         <!-- The ME page's card, in the same place, on every Land's draft:
@@ -313,7 +318,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                  text on a draft page says where it comes from. It names the
                  Land and links the draft's page there, the address „Beim
                  Land … ansehen" uses. -->
-            <PageSubsection v-if="summaryBlocks.length" id="kurzinformation" heading="Kurzinformation des Landes">
+            <PageSubsection v-if="summaryBlocks.length" id="kurzinformation" :heading="SUMMARY_HEADING_DE">
               <DraftDescription :blocks="summaryBlocks" />
               <SectionCredits :sources="[]" :marked="false">
                 <span>Quelle: Land {{ landName }}</span>

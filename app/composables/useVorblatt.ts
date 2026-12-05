@@ -1,7 +1,9 @@
 /**
  * What the ministry's Vorblatt says about a draft's significant effects —
- * the row „Wesentliche Auswirkungen" of „Der Entwurf" (`EntwurfFrame`),
- * fetched on the pattern of `useEuRecht`: on the server only while it
+ * the row „Wesentliche Auswirkungen" of „Der Entwurf" (`EntwurfFrame`) —
+ * and, on a RIS record's page, its „Ziele" for the lead under the title
+ * (`data.ziele`, 05.12.2026), fetched on the pattern of `useEuRecht`: on the
+ * server only while it
  * stays fast, after the first paint otherwise.
  *
  * SERVER-SIDE, WITH A DEADLINE. A cold answer reads the Vorblatt PDF, which
