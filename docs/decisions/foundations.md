@@ -47,6 +47,29 @@ holds, and the other areas: `docs/decisions.md`.
 - **Upstream calls identify themselves** with one `User-Agent`, retry twice
   on 5xx, and time out after 8 s per attempt, because timeout × 3 is how long
   an SSR render blocks before the error page.
+- **Every upstream read ends at its deadline, the wait for a slot included**
+  (04.12.2026, `deadlineOf` in `upstream/fetch.ts`): the worst case its
+  policy names, timeout × attempts and the backoffs, and a second of grace.
+  The attempt's own timeout still starts at its slot, so a queue never makes
+  the upstream look slow; a read whose deadline runs out in the queue leaves
+  it and fails as „Warteschlange". Before, nothing bounded the wait: on
+  04.12.2026 a stalled Parliament held all 16 slots with attempts timing
+  out, about 150 reads queued behind them, every retry queued again at the
+  back, and list 81 waited minutes. `/api/drafts` hung for the watchdog's
+  direct request, which cannot take a stale list, and the watchdog
+  restarted the live app twice; replayed offline on that revision, its
+  probes timed out the same way.
+- **Parliament's records hold at most 12 of its 16 slots** (04.12.2026,
+  `LANE_CONCURRENCY`, the lane `parlament-gegenstand` of `fetchGegenstand`),
+  so four stay for the lists every page waits on (81, 101, 142, 143). The
+  cap sits in the client, below the cache, because a pool in a caller does
+  not hold these reads: the records are cached stale-while-revalidate, a
+  pool over expired entries gets the old ones at once, and every refresh
+  runs on behind it, outside the pool (65 Anliegen records and 59 Vorlagen
+  at once in the replay). Twelve is the station map's own width, so its
+  cold build is not slowed. Fan-outs over reads that are never served stale
+  keep a pool of their own (`openVorlagen.ts`, eight: at four the list gained
+  nothing more and the section took half as long again, measured offline).
 - **The HTTP client says what an exhausted read died of, as a kind**
   (27.11.2026, `UpstreamUnreachableError.reason`, `attemptFailure` in
   `upstream/fetch.ts`): „HTTP 503", „Zeitüberschreitung", „Antwort ist kein
@@ -267,10 +290,13 @@ holds, and the other areas: `docs/decisions.md`.
   and with the shared corpus the process peaked at 734 to 814 MB on the
   measuring Mac against 682 before (probably freed buffers the allocator kept),
   under a ceiling of 704 MB. To be tried again only with a Linux measurement.
-- **Two lanes in the upstream slot queue** (`upstream/fetch.ts`). Only
-  several fan-outs at once add 0.5–2 s to a cold draft request
-  (12.11.2026). Not built until a slow Parliament shows a queue in
-  practice.
+- **Two lanes in the upstream slot queue, with a priority each caller
+  names** (`upstream/fetch.ts`). Only several fan-outs at once add 0.5–2 s
+  to a cold draft request (12.11.2026). When a stalled Parliament showed a
+  queue in practice (04.12.2026), a cap on one kind of read did the job
+  instead („Parliament's records hold at most 12 of its 16 slots", above),
+  without a flag at every call. To be reopened if the lists ever queue
+  behind each other.
 - **Our own copy of the law in force** (for a page per law). RIS holds the
   text and `FassungVom` serves every reference date; a copy would be a sync
   job with no gain.

@@ -54,9 +54,58 @@ export const USER_AGENT = 'begutachtungs-monitor/0.1 (+https://begutachtungs-mon
  * Lesefassung's four-in-four) free of deadlock. The per-attempt timeout
  * starts once the slot is taken: time spent queued is this server's, not the
  * upstream's, and must not count as the upstream being slow.
+ *
+ * THE DEADLINE (04.12.2026). But the read as a whole counts the queue: it
+ * ends after the worst case its policy names, `timeoutMs × (1 + retries)`
+ * and the backoffs, however long it waited for slots (`deadlineOf`). An
+ * attempt gets what remains, at most its `timeoutMs`; a read whose deadline
+ * runs out in the queue leaves it and fails as „Warteschlange"
+ * (`UpstreamQueueTimeoutError`). Before this, nothing bounded the wait for a
+ * slot. On 04.12.2026 the watchdog restarted the live app twice: Parliament
+ * stalled, 16 slots held attempts timing out, some 150 reads queued behind
+ * them, and every retry queued again at the back — so the draft list's read
+ * of list 81, which a request reaching the server directly must wait for,
+ * waited minutes, and `/api/drafts` hung while `/ueber` answered. Replayed
+ * offline on that revision, the watchdog's probes timed out exactly so.
+ * Without a queue the deadline never bites: every attempt then gets its full
+ * timeout.
  */
 export const HOST_CONCURRENCY: Readonly<Record<string, number>> = { 'www.parlament.gv.at': 16 }
 export const DEFAULT_HOST_CONCURRENCY = 24
+
+/**
+ * A lane: one kind of read that may hold at most so many of its host's
+ * slots, so the rest stay free for the reads every page waits on
+ * (04.12.2026). A request names its lane in its policy (`lane`); it takes
+ * the lane's place first and then the host's slot, both under its deadline,
+ * and gives both back after the attempt — so no request waits for a lane
+ * while holding a host slot.
+ *
+ * - `parlament-gegenstand`, 12 of Parliament's 16: one item's record
+ *   (`fetchGegenstand`). Those are the reads that fan out — a station map
+ *   asks 650 of them, twelve at a time, and the Anliegen list and the open
+ *   Vorlagen dozens more. A pool in the caller does not hold them: the
+ *   records are cached stale-while-revalidate, so a pool over expired
+ *   entries gets the old ones at once and leaves every refresh running
+ *   behind it, outside the pool. On 04.12.2026 a stalled Parliament held
+ *   all 16 slots with such refreshes, and list 81 — the list every draft
+ *   page and `/api/drafts` waits on — queued behind 150 of them. Twelve is
+ *   the station map's own width, so its cold build is not slowed; four
+ *   slots stay for the lists (81, 101, 142, 143).
+ */
+export const LANE_CONCURRENCY = { 'parlament-gegenstand': 12 } as const satisfies Record<string, number>
+export type UpstreamLane = keyof typeof LANE_CONCURRENCY
+
+const slotsByLane = new Map<UpstreamLane, Slots>()
+
+function laneSlots(lane: UpstreamLane): Slots {
+  let slots = slotsByLane.get(lane)
+  if (!slots) {
+    slots = createSlots(LANE_CONCURRENCY[lane])
+    slotsByLane.set(lane, slots)
+  }
+  return slots
+}
 
 const slotsByHost = new Map<string, Slots>()
 
@@ -157,6 +206,8 @@ export interface UpstreamPolicy {
    * `UpstreamRefusedError` and is never requested.
    */
   upstreamHostsOnly?: boolean
+  /** The kind of read whose share of its host's slots is capped (`LANE_CONCURRENCY`). */
+  lane?: UpstreamLane
 }
 
 /** Base of the errors this module throws, so a caller can match on one class. */
@@ -205,6 +256,21 @@ export class UpstreamRefusedError extends UpstreamError {
   }
 }
 
+/**
+ * The read's deadline ran out while it waited for a slot of its host
+ * (`deadlineOf`): this server's queue, not the upstream, so it has a kind of
+ * its own in the log („Warteschlange"). Never retried: the deadline is gone.
+ * It reaches callers as the cause of an `UpstreamUnreachableError`, like
+ * every other last failure.
+ */
+export class UpstreamQueueTimeoutError extends UpstreamError {
+  readonly retryable = false
+  constructor(readonly url: string, readonly waitedMs: number) {
+    super(`Warteschlange: nach ${Math.round(waitedMs / 1000)} s kein Platz frei für ${url}`)
+    this.name = 'UpstreamQueueTimeoutError'
+  }
+}
+
 const nameOf = (error: unknown): string | null =>
   typeof error === 'object' && error !== null && 'name' in error && typeof error.name === 'string' ? error.name : null
 
@@ -232,6 +298,7 @@ function systemCodeOf(error: unknown): string | null {
  */
 function attemptFailure(cause: unknown): string {
   if (cause instanceof UpstreamHttpError) return `HTTP ${cause.status}`
+  if (cause instanceof UpstreamQueueTimeoutError) return 'Warteschlange'
   // The body arrived and did not parse: an error page or a bot check served as the answer.
   if (cause instanceof SyntaxError) return 'Antwort ist kein JSON'
   const name = nameOf(cause)
@@ -260,7 +327,21 @@ export class UpstreamUnreachableError extends UpstreamError {
   }
 }
 
-function requestInit(policy: UpstreamPolicy): RequestInit {
+const DEADLINE_GRACE_MS = 1_000
+
+/**
+ * How long a read may take in all, slots waited for included: the worst
+ * case its policy already names (04.12.2026, „THE DEADLINE" above), and a
+ * second for the timers between attempts, which fire a little late — so
+ * without a queue no attempt is cut short of its `timeoutMs`. The backoffs
+ * are added as they are waited (`withRetries`), so `backoffMs` is asked
+ * once per retry, as before.
+ */
+export function deadlineOf(policy: UpstreamPolicy): number {
+  return policy.timeoutMs * (1 + policy.retries) + DEADLINE_GRACE_MS
+}
+
+function requestInit(policy: UpstreamPolicy, timeoutMs: number = policy.timeoutMs): RequestInit {
   return {
     method: policy.method ?? 'GET',
     // Manual where the hosts are held to the allowlist: `fetch` would
@@ -274,7 +355,7 @@ function requestInit(policy: UpstreamPolicy): RequestInit {
       ...policy.headers,
     },
     body: policy.body !== undefined ? JSON.stringify(policy.body) : policy.form?.toString(),
-    signal: AbortSignal.timeout(policy.timeoutMs),
+    signal: AbortSignal.timeout(timeoutMs),
   }
 }
 
@@ -303,18 +384,46 @@ async function withRetries<T>(
     url = safe
   }
   const slots = slotsFor(url)
+  const lane = policy.lane ? laneSlots(policy.lane) : null
+  const started = Date.now()
+  let deadline = started + deadlineOf(policy)
   let lastError: unknown
   for (let attempt = 0; attempt <= policy.retries; attempt++) {
-    if (attempt > 0 && policy.backoffMs) await sleep(policy.backoffMs(attempt))
+    if (attempt > 0 && policy.backoffMs) {
+      const backoff = policy.backoffMs(attempt)
+      deadline += backoff
+      await sleep(backoff)
+    }
 
-    const release = await slots.acquire()
+    // The wait for a slot ends with the read's deadline: a read past it
+    // leaves the queue instead of holding its place behind a stalled host.
+    // The lane's place first, then the host's slot (`LANE_CONCURRENCY`).
+    let releaseLane: (() => void) | null = null
+    let releaseSlot: () => void
+    try {
+      const left = deadline - Date.now()
+      if (left <= 0) throw new Error('deadline')
+      const signal = AbortSignal.timeout(left)
+      releaseLane = lane ? await lane.acquire(signal) : null
+      releaseSlot = await slots.acquire(signal)
+    } catch {
+      releaseLane?.()
+      throw new UpstreamUnreachableError(url, new UpstreamQueueTimeoutError(url, Date.now() - started))
+    }
+    const release = () => {
+      releaseSlot()
+      releaseLane?.()
+    }
     try {
       let res: Response
+      // What remains of the deadline, at most the attempt's own timeout;
+      // without a queue that is the whole timeout. After the slot, not
+      // before: `requestInit` starts the timer.
+      const timeoutMs = Math.max(1, Math.min(policy.timeoutMs, deadline - Date.now()))
       try {
-        // `requestInit` after the slot, not before: it starts the timeout.
         res = policy.upstreamHostsOnly && policy.followRedirects !== false
-          ? await fetchWithinUpstreams(url, requestInit(policy))
-          : await fetch(url, requestInit(policy))
+          ? await fetchWithinUpstreams(url, requestInit(policy, timeoutMs))
+          : await fetch(url, requestInit(policy, timeoutMs))
       } catch (err) {
         // A refused hop or a broken redirect chain is an answer, not a bad minute.
         if (err instanceof UpstreamError && !err.retryable) throw err

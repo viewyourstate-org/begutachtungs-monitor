@@ -20,7 +20,7 @@ import type {
   RawStage,
   RawVote,
 } from '../parliament/detailJson'
-import { upstreamJson, UpstreamHttpError, UpstreamTooLargeError, type UpstreamPolicy } from './fetch'
+import { upstreamJson, UpstreamHttpError, UpstreamTooLargeError, type UpstreamLane, type UpstreamPolicy } from './fetch'
 
 /**
  * Timeout per attempt. Deliberately tight: the risk is not the fast 502 but
@@ -134,7 +134,7 @@ export interface GegenstandResponse {
  */
 async function parliamentJson<T>(
   url: string,
-  init: { method?: 'GET' | 'POST'; body?: unknown; maxBytes?: number } = {},
+  init: { method?: 'GET' | 'POST'; body?: unknown; maxBytes?: number; lane?: UpstreamLane } = {},
 ): Promise<T> {
   try {
     return await upstreamJson<T>(url, { ...PARLIAMENT_POLICY, ...init })
@@ -194,9 +194,14 @@ export function fetchFilterList(
   })
 }
 
+/**
+ * One item's record. In its own lane (`LANE_CONCURRENCY`, 04.12.2026): the
+ * reads that fan out may hold 12 of Parliament's 16 slots, never the four
+ * the lists need.
+ */
 export function fetchGegenstand(gp: string, ityp: string, inr: number): Promise<GegenstandResponse> {
   const url = `${PARLIAMENT_BASE}/gegenstand/${gp}/${ityp}/${inr}?json=True`
-  return parliamentJson<GegenstandResponse>(url)
+  return parliamentJson<GegenstandResponse>(url, { lane: 'parlament-gegenstand' })
 }
 
 /**

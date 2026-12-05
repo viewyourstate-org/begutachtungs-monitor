@@ -40,6 +40,24 @@ import { getDraftsForGp, getGegenstand, getItemsForGp } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
 import { bundesratVariantOf } from './vorlageDetailAssembly'
 import { getStatementsForRv } from './statements'
+import { mapWithConcurrency } from '../pool'
+
+/**
+ * Vorlagen read at a time (04.12.2026). Each costs its record and its
+ * count of Stellungnahmen (list 142), and the count is never served stale,
+ * so every request after its 30 minutes asks again. All at once, the
+ * period's 50-odd Vorlagen put 50-odd list reads into Parliament's queue in
+ * one moment: on 04.12.2026, with Parliament stalled, list 81 queued behind
+ * them and the watchdog restarted the app (`upstream/fetch.ts`, „THE
+ * DEADLINE"). Eight, measured offline on 04.12.2026 with every Vorlage
+ * asked again: with Parliament answering in 6 s, the draft list's own read
+ * beside this section took 23.7 s without a pool, 13.2 s at eight and
+ * 12.6 s at four, while the section itself took 26, 62 and 98 s (2.3, 3.0
+ * and 4.7 s with Parliament at 0.15 s). Four bought the list nothing more
+ * and cost the section half again. Warm, it answers from the cache either
+ * way; stalled, every width ends at the deadline.
+ */
+const READ_CONCURRENCY = 8
 
 /**
  * Upstream's "still in the parliamentary procedure" (`mapVorlageRow`) —
@@ -96,8 +114,10 @@ type PendingVorlage = Omit<OpenVorlage, 'consultation'> & {
 export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound> {
   const candidates = secondRoundCandidates(await getItemsForGp(gp))
 
-  const resolved = await Promise.all(
-    candidates.map(async (v): Promise<PendingVorlage | null> => {
+  const resolved = await mapWithConcurrency(
+    candidates,
+    READ_CONCURRENCY,
+    async (v): Promise<PendingVorlage | null> => {
       try {
         const detail = await getGegenstand(gp, 'I', v.inr)
         // The claim on screen is this flag, not the list column above.
@@ -156,7 +176,7 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
         // Gegenstand must not take the whole section down.
         return null
       }
-    }),
+    },
   )
 
   const rows = resolved.filter((v): v is PendingVorlage => v !== null)

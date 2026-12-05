@@ -70,4 +70,61 @@ describe('createSlots', () => {
     expect([second, third]).toEqual([true, false])
     expect(slots.active).toBe(1)
   })
+
+  /* A waiter that gives up (04.12.2026): `fetch.ts` aborts a read whose
+   * deadline ran out in the queue. Its place must go, or the queue keeps
+   * growing behind a stalled upstream and the slot it would have got is
+   * handed to nobody. */
+  describe('a waiter whose signal aborts', () => {
+    it('leaves the queue, and the next waiter gets the slot', async () => {
+      const slots = createSlots(1)
+      const release = await slots.acquire()
+      const quitter = new AbortController()
+      const quit = slots.acquire(quitter.signal)
+      let stayed = false
+      void slots.acquire().then(() => (stayed = true))
+      expect(slots.waiting).toBe(2)
+
+      quitter.abort(new Error('deadline'))
+      await expect(quit).rejects.toThrow('deadline')
+      expect(slots.waiting).toBe(1)
+
+      release()
+      await flush()
+      expect(stayed).toBe(true)
+      expect(slots.active).toBe(1)
+      expect(slots.waiting).toBe(0)
+    })
+
+    it('is refused at once when the signal has already aborted', async () => {
+      const slots = createSlots(1)
+      await expect(slots.acquire(AbortSignal.abort(new Error('gone')))).rejects.toThrow('gone')
+      expect(slots.active).toBe(0)
+      expect(slots.waiting).toBe(0)
+    })
+
+    it('keeps a slot it was handed before the abort', async () => {
+      const slots = createSlots(1)
+      const first = await slots.acquire()
+      const late = new AbortController()
+      const got = slots.acquire(late.signal)
+      first()
+      const release = await got
+      late.abort()
+      await flush()
+      expect(slots.active).toBe(1)
+      release()
+      expect(slots.active).toBe(0)
+    })
+
+    it('with a free slot, takes it and ignores a later abort', async () => {
+      const slots = createSlots(2)
+      const late = new AbortController()
+      const release = await slots.acquire(late.signal)
+      late.abort()
+      expect(slots.active).toBe(1)
+      release()
+      expect(slots.active).toBe(0)
+    })
+  })
 })

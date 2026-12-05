@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  deadlineOf,
   DEFAULT_HOST_CONCURRENCY,
   DEFAULT_MAX_BYTES,
   HOST_CONCURRENCY,
+  LANE_CONCURRENCY,
   fetchUpstream,
   RisEnvelopeError,
   risJson,
   upstreamBytes,
   upstreamJson,
   UpstreamHttpError,
+  UpstreamQueueTimeoutError,
   UpstreamRefusedError,
   UpstreamTooLargeError,
   UpstreamUnreachableError,
@@ -424,6 +427,94 @@ describe('requests in flight per host', () => {
     for (const call of calls) call.answer(ok())
     await expect(retried).resolves.toEqual({ ok: true })
     await Promise.all([...busy, newcomer])
+  })
+
+  /* THE DEADLINE (04.12.2026, `deadlineOf`). On that day a stalled
+   * Parliament held all 16 slots with attempts timing out, some 150 reads
+   * queued behind them, and the draft list's read of list 81 waited minutes
+   * at the back: the watchdog restarted the live app twice. A read now ends
+   * after its policy's worst case, the queue included. */
+  it('gives up a read whose deadline runs out in the queue, and never sends it', async () => {
+    const calls = heldFetch()
+    const limit = HOST_CONCURRENCY['www.parlament.gv.at']!
+    const stalled = Array.from({ length: limit }, (_, i) => upstreamJson(`https://www.parlament.gv.at/stalled/${i}`, SLOW))
+    const started = Date.now()
+    const list81 = upstreamJson('https://www.parlament.gv.at/list81', { timeoutMs: 50, retries: 0 })
+    const after = upstreamJson('https://www.parlament.gv.at/after', SLOW)
+
+    const failure = await list81.catch((err: unknown) => err)
+    const waited = Date.now() - started
+    expect(failure).toBeInstanceOf(UpstreamUnreachableError)
+    expect((failure as UpstreamUnreachableError).reason).toBe('Warteschlange')
+    expect((failure as UpstreamUnreachableError).cause).toBeInstanceOf(UpstreamQueueTimeoutError)
+    // Its deadline: 50 ms and the second of grace — not the minutes the stalled slots hold.
+    expect(waited).toBeGreaterThanOrEqual(deadlineOf({ timeoutMs: 50, retries: 0 }) - 20)
+    expect(waited).toBeLessThan(2_000)
+    expect(calls.map((c) => c.url)).not.toContain('https://www.parlament.gv.at/list81')
+
+    // Its place is gone: the next slot that comes free goes to the read behind it.
+    calls[0]!.answer(ok())
+    await settle()
+    expect(calls.at(-1)!.url).toBe('https://www.parlament.gv.at/after')
+
+    for (const call of calls) call.answer(ok())
+    await Promise.all([...stalled, after])
+  })
+
+  /* THE LANE (04.12.2026, `LANE_CONCURRENCY`). Parliament's records are
+   * cached stale-while-revalidate, so their refreshes escape any pool in a
+   * caller; the cap has to sit here, below the cache. */
+  it('lets the records hold 12 of Parliament’s 16 slots, never the four a list needs', async () => {
+    const lane = LANE_CONCURRENCY['parlament-gegenstand']
+    expect(lane).toBe(12)
+    expect(lane).toBeLessThan(HOST_CONCURRENCY['www.parlament.gv.at']!)
+    const calls = heldFetch()
+    const records = Array.from({ length: lane + 5 }, (_, i) =>
+      upstreamJson(`https://www.parlament.gv.at/gegenstand/XXVIII/I/${i}`, { ...SLOW, lane: 'parlament-gegenstand' }))
+    await settle()
+    expect(calls).toHaveLength(lane)
+
+    const list = upstreamJson('https://www.parlament.gv.at/Filter/api/filter/data/81', SLOW)
+    await settle()
+    expect(calls.at(-1)!.url).toBe('https://www.parlament.gv.at/Filter/api/filter/data/81')
+
+    // A record that ends hands its lane place to the next record, in order.
+    calls[0]!.answer(ok())
+    await settle()
+    expect(calls.at(-1)!.url).toBe(`https://www.parlament.gv.at/gegenstand/XXVIII/I/${lane}`)
+
+    while (calls.length < records.length + 1) {
+      for (const call of calls) call.answer(ok())
+      await settle()
+    }
+    for (const call of calls) call.answer(ok())
+    await Promise.all([...records, list])
+  })
+
+  it('gives an attempt after a long wait only what remains of the deadline', async () => {
+    const calls = heldFetch()
+    const busy = Array.from({ length: DEFAULT_HOST_CONCURRENCY }, (_, i) => upstreamJson(`https://remains.test/${i}`, SLOW))
+    // Deadline 2,000 + 1,000 ms; it waits ~2,500 ms for a slot, so its attempt gets ~500, not 2,000.
+    const late = upstreamJson('https://remains.test/late', { timeoutMs: 2_000, retries: 0 })
+    await new Promise((r) => setTimeout(r, 2_500))
+    calls[0]!.answer(ok())
+    await settle()
+    expect(calls.at(-1)!.url).toBe('https://remains.test/late')
+
+    const sent = Date.now()
+    await expect(late).rejects.toThrow(UpstreamUnreachableError)
+    expect(Date.now() - sent).toBeLessThan(1_200)
+
+    for (const call of calls) call.answer(ok())
+    await Promise.all(busy)
+  })
+})
+
+describe('deadlineOf', () => {
+  // The backoffs are added while they are waited, in the loop.
+  it('is every attempt’s timeout and a second of grace', () => {
+    expect(deadlineOf({ timeoutMs: 8_000, retries: 2, backoffMs: () => 300 })).toBe(8_000 * 3 + 1_000)
+    expect(deadlineOf({ timeoutMs: 30_000, retries: 0 })).toBe(31_000)
   })
 })
 
