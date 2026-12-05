@@ -487,7 +487,13 @@ the reasoning in full stands in that component's header comment.
   ends in a row of links to its neighbours, each named by where it lands:
   its list of drafts, its block on `/rechtslage`, its section on `/quellen`
   (the section, never a single licence entry, so no Land is given a licence
-  by guess). An opened step links the chapters of `/genauigkeit` that
+  by guess). Before them (05.12.2026) stand the source's own pages, as
+  links that leave the site, under the names `/quellen` gives them: the
+  Bund's two lists, a Land's list and its other systems, the EU's portal and
+  EUR-Lex, an Anliegen's register or petition page. Each address has one
+  home, `shared/utils/quellenAdressen.ts`, which `/quellen` and `/wege` read
+  too. No licence deed and no terms of use stand among them: those are
+  `/quellen`'s. An opened step links the chapters of `/genauigkeit` that
   measure it, by the chapters' own headings, as a list
   (`shared/utils/datenlageLinks.ts`). „Weg" and „Kundmachung" linked the
   table of the links the monitor makes itself until 04.12.2026, when that

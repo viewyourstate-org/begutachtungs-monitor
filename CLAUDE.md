@@ -72,8 +72,11 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   the licence question is open (`docs/decisions/legal.md`, "Open questions").
 - **Statement texts are linked, never fetched or parsed** by the product.
   The one exception, a Landesregierung's statement to a Landtag, is in
-  `docs/decisions/legal.md`. Machine reading of statement texts happens only under the text-and-data-mining
-  exception (§ 42h UrhG).
+  `docs/decisions/legal.md`, and so is the edge of the rule: a file a Land
+  lists without a telling title may be opened to tell whether it is the
+  draft, and nothing of it is kept if it is not. Machine reading of
+  statement texts happens only under the text-and-data-mining exception
+  (§ 42h UrhG).
 - **A new source (a Land, a country, a dataset) ships only with its licence
   checked and stated** on `/quellen`.
 - **No third-party resources at runtime:** no web fonts, CDN, analytics

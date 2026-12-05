@@ -113,6 +113,14 @@ an entry holds, and the other areas: `docs/decisions.md`.
   „…anwaltschaft": that names the authority, and a two-word place beside it
   reads like a name („Staatsanwaltschaft Wiener Neustadt")
   (`namesOfficeHolder`).
+- **The member of the Bundesregierung who transmitted a draft is named, in
+  that office** (maintainer, 05.12.2026): the entry of Parliament's
+  `content.names[]` marked „Übermittelt von" (`mapInvitedBy`), a holder of
+  public office acting in it. A draft's page printed the name before that
+  day and `/datenschutz#names` had not said so; it does now. It is the one
+  name read from that list: a Vorlage's entry gives its ministry
+  (`ministryOf`), an Antrag's and a Petition's give clubs only
+  (`moverClubsOf`, `presentersOf`).
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone
