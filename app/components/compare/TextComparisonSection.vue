@@ -32,6 +32,7 @@ import {
   annexElisionLead,
   annexFrontMatterGroupNote,
   annexFrontMatterNotes,
+  annexRowUncheckedNote,
   annexUncheckedNote,
   annexWithheldBlame,
   annexWithheldLead,
@@ -607,7 +608,7 @@ function withheldReason(cause: AnnexWithheldCause | null, unit: UnitKind): strin
                      law's line under the header pill: the line gathers the
                      reasons of all its rows and names none (05.12.2026). -->
                 <template v-if="b.unchecked" #pill-after>
-                  <TermNote term="nicht-geprueft" :detail="annexUncheckedNote(b.row.uncheckedReason ? [b.row.uncheckedReason] : [])" class="ml-1.5">
+                  <TermNote term="nicht-geprueft" :detail="annexRowUncheckedNote(b.row.uncheckedReason)" class="ml-1.5">
                     <span :class="UNCHECKED_PILL">nicht geprüft</span>
                   </TermNote>
                 </template>

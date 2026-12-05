@@ -5,6 +5,7 @@ import {
   annexDroppedPagesNote,
   annexFrontMatterGroupNote,
   annexFrontMatterNotes,
+  annexRowUncheckedNote,
   annexUncheckedNote,
   annexWithheldBlame,
   annexWithheldLead,
@@ -28,6 +29,21 @@ describe('annexUncheckedNote — why a law\'s §§ went unchecked, under its pil
     const word = DRAFT_CHECK_REASON_DE.wording
     expect(annexUncheckedNote([word])).toBe(landUncheckedNote(['wording']))
     expect(annexUncheckedNote([word, 'a'])).toBe(`Nicht geprüft: a. Nicht geprüft, ob der neue Text Wort für Wort im Entwurf steht: ${word}.`)
+  })
+})
+
+describe('annexRowUncheckedNote — why one row went unchecked, under its opened pill (05.12.2026)', () => {
+  it('says the sentence its law\'s line says for its reason', () => {
+    const reason = 'die Beilage bezeichnet diese Stellen nicht als Paragraphen' // the LF-VGÜ's title row
+    expect(annexRowUncheckedNote(reason)).toBe(annexUncheckedNote([reason]))
+    const word = DRAFT_CHECK_REASON_DE.wording
+    expect(annexRowUncheckedNote(word)).toBe(annexUncheckedNote([word]))
+  })
+
+  it('is never silent: a row without a reason says none was recorded', () => {
+    for (const none of [null, undefined, '']) {
+      expect(annexRowUncheckedNote(none)).toBe('Einen Grund hat die Prüfung für diese Stelle nicht festgehalten.')
+    }
   })
 })
 

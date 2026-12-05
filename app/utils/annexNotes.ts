@@ -53,6 +53,21 @@ export function annexUncheckedNote(reasons: readonly string[]): string | null {
 const DRAFT_CHECK_REASONS: ReadonlySet<string> = new Set(Object.values(DRAFT_CHECK_REASON_DE))
 
 /**
+ * Why one row went unchecked, under the definition its opened pill shows
+ * (`TermNote` `detail`, 05.12.2026): the sentence its law's line says for
+ * its reason, so the two can be matched. Never silence: a row the server
+ * sends without a reason (`gateRows.ts`, a § whose key the check left with
+ * none) says that no reason was recorded. The law's line may stay silent,
+ * because its pill still counts; the row's opened note is where a reader
+ * asked why.
+ */
+export function annexRowUncheckedNote(reason: string | null | undefined): string {
+  return (reason ? annexUncheckedNote([reason]) : null) ?? ROW_REASON_MISSING_DE
+}
+
+const ROW_REASON_MISSING_DE = 'Einen Grund hat die Prüfung für diese Stelle nicht festgehalten.'
+
+/**
  * What a withheld block says it found, and who might be at fault for it.
  *
  * Five findings, and the sentence has to name the one that applies to *this*
