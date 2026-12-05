@@ -226,19 +226,24 @@ and copy everywhere. What an entry holds, and the other areas:
   §12.21, §12.33).
 - **Not „not promulgated" while time can still explain it.** For ordinances
   „pending" covers the first 180 days (§12.32).
-- **Club votes:** „alle Klubs dafür", never „einstimmig"; no counts derived
+- **Club votes:** „alle Klubs dafür" where a per-Klub list has nobody
+  against, never „einstimmig" read from such a list; no counts derived
   from seats, no per-party scorecard. The vote covers the whole law and never
   stands as a verdict on a § or a Stellungnahme (§12.34). The same phrase
   for every vote a record keeps by Klub: the third reading and the
   Bundesrat's decision (`voteLineDe`, 05.12.2026). An adopted
   Abänderungsantrag names its movers' Klubs, not its vote: the third
   reading's row stands beside it. Where the record keeps no Klub list but
-  its own word „Einstimmig" (the Bundesrat until its 944th sitting
-  „Einhellig"), the row says „einstimmig": the record's word, not our
-  reading of a per-Klub list; „mehrstimmig" and namentliche Abstimmungen
-  stay without a phrase. The Bundesrat's „OF" is written „Bundesräte ohne
+  its own word „Einstimmig", the row says „einstimmig": the record's word,
+  not our reading of a per-Klub list. The Bundesrat wrote „Einhellig" in
+  every sitting up to its 944th and „Einstimmig" from its 946th, never both
+  in one: one word renamed, so „Einhellig" is rendered as „einstimmig" too
+  (measured 05.12.2026). „mehrstimmig" and namentliche Abstimmungen
+  stay without a phrase. The Bundesrat's „OF" is written „Mitglieder ohne
   Klub" on its side of the vote, never as a Klub (05.12.2026, maintainer's
-  decision).
+  decision; „Bundesräte ohne Klub" for some hours that day, a masculine
+  plural for a group that may hold women, and the row is titled „Bundesrat"
+  already).
 - **A failed source says so; it never renders as an empty result.** An empty
   answer names what was searched. „Nothing found" for something unchecked is
   the most expensive lie the product can tell. A failed fetch never counts

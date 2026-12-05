@@ -274,6 +274,13 @@ export interface LandLandtag {
    * „Mehrheitlich (gegen FPÖ und Grüne)". Never stands in for `decision.vote`.
    */
   committeeVote?: string | null
+  /**
+   * Whether the document the vote is read from was read (Salzburg's
+   * committee report, 05.12.2026): true where its text came, false where
+   * its fetch failed; absent where nothing was tried (a law page from RIS
+   * alone). Decides the lead word of a missing vote (`landVoteGapDe`).
+   */
+  reportRead?: boolean
 }
 
 export interface LandDraftDetail {

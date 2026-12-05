@@ -119,8 +119,9 @@ an entry holds, and the other areas: `docs/decisions.md`.
   public office acting in it. A draft's page printed the name before that
   day and `/datenschutz#names` had not said so; it does now. It is the one
   name read from that list: a Vorlage's entry gives its ministry
-  (`ministryOf`), an Antrag's and a Petition's give clubs only
-  (`moverClubsOf`, `presentersOf`).
+  (`ministryOf`), an Antrag's, an Abänderungsantrag's (since 05.12.2026)
+  and a Petition's give clubs only (`moverClubsOf`, `amendmentMoverClubsOf`,
+  `presentersOf`).
 - **No deputy of a Landtag is named** (maintainer, 05.12.2026). A Landtag's
   documents name deputies where its record is read: Salzburg's committee
   reports of the 15th period name the members without a Klub in the vote

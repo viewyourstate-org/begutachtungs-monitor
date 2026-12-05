@@ -74,13 +74,15 @@ import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
  * The day the cells were last held against the sources: the Länder's
  * states against their own pages and the monitor's lists
  * (`docs/research/datenlage-pruefung.md`, first on 14.11.2026, its
- * „Erhebung" on 04.12.2026), the Bund's as the site explained them. The
+ * „Erhebung" on 04.12.2026; the step „Abstimmung" in every source on
+ * 05.12.2026, `docs/research/landtagsregister.md`, „Abstimmungen"), the
+ * Bund's as the site explained them. The
  * comment beside a cell names the reading it rests on; the measured figures
  * carry their own days. The page prints it as „Stand" in the credit line
  * under the overview, where `/rechtslage` prints the day its provisions
  * were read.
  */
-export const DATENLAGE_CHECKED_ON = '2026-12-04'
+export const DATENLAGE_CHECKED_ON = '2026-12-05'
 
 export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
@@ -567,11 +569,11 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   stmk: ['publishedNone', 'das stenographische Protokoll der Sitzung nennt die Abstimmung über den Antrag des Ausschusses: „einstimmig“ oder mit den Klubs; gelesen an zwei Gesetzen einer Sitzung'],
   // `tirol.ts` (`tirolCommitteeVote`): the Landtagsevidenz gives the vote in the committee's
   // row only, 22 of 26 Gesetzesvorlagen in the cache; its plenary rows carry none (0 of 20).
-  // The committee's vote shows in a row of its own, never as the plenary's. The Landtag says
-  // the Evidenz holds „sämtliche dazugehörige Protokolle" (landtagsregister.md, Tirol);
-  // whether they give the plenary's vote nobody has read, so „teilweise" stands with the
-  // rest open, as Kärnten's „Texte" does.
-  t: ['partial', 'das Verzeichnis des Landtags nennt die Abstimmung im Ausschuss, und der Monitor zeigt sie in einer eigenen Zeile; ob die Protokolle die im Plenum nennen, ist offen'],
+  // The step is the plenary's vote, so the committee's is no part of it; the draft page shows
+  // it in a row of its own. The Evidenz holds „sämtliche dazugehörige Protokolle"
+  // (landtagsregister.md, Tirol) on lte.tirol.gv.at, whose robots.txt reads „Disallow: /":
+  // „closed", as Kärnten (the branch's review, 05.12.2026; „partial" until then).
+  t: ['closed', 'die Protokolle des Landtags, die die Abstimmung im Plenum nennen könnten, stehen in seinem Verzeichnis, dessen robots.txt Programme ausschließt. Die Abstimmung im Ausschuss nennt das Verzeichnis, und der Monitor zeigt sie in einer eigenen Zeile'],
   // landtagsregister.md, „Abstimmungen" (05.12.2026): the protocol of the sitting of
   // 07.06.2023, the newest in the LIS, gives the vote in second and third reading with the
   // Klubs: „Das sind sämtliche Abgeordneten, mit Ausnahme der Abgeordneten der FPÖ, und damit

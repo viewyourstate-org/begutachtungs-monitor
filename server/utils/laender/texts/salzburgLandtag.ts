@@ -264,9 +264,11 @@ function beilage(nr: string | null, record: LgblRecord): string {
  */
 export async function salzburgLandtag(record: LgblRecord, reads?: { complete: boolean }): Promise<{ procedure: LandProcedureStep[]; landtag: LandLandtag | null } | null> {
   if (!record.vorlageUrl) return null
+  let reportRead = Boolean(record.ausschussUrl)
   const pages = record.ausschussUrl
     ? await pdfPages(record.ausschussUrl).catch(() => {
         if (reads) reads.complete = false
+        reportRead = false
         return [] as string[]
       })
     : []
@@ -293,6 +295,7 @@ export async function salzburgLandtag(record: LgblRecord, reads?: { complete: bo
       report,
       motions,
       decision: decided ? { date: decided, vote: facts?.vote ?? null } : null,
+      ...(record.ausschussUrl ? { reportRead } : {}),
     },
   }
 }

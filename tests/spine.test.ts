@@ -594,8 +594,8 @@ describe('the third-reading vote on the Parlament row', () => {
      the wording for the chamber is the maintainer's. */
   it('names the members without a Klub by the chamber’s word, beside „alle Klubs"', () => {
     expect(voteLineDe({ infavor: ['ÖVP', 'GRÜNE'], against: ['SPÖ'], withoutKlub: 'against' })).toBe('ÖVP und GRÜNE dafür, SPÖ und Abgeordnete ohne Klub dagegen')
-    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'infavor' }, 'Bundesräte')).toBe('alle Klubs und Bundesräte ohne Klub dafür')
-    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'against' }, 'Bundesräte')).toBe('ÖVP und SPÖ dafür, Bundesräte ohne Klub dagegen')
+    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'infavor' }, 'Mitglieder')).toBe('alle Klubs und Mitglieder ohne Klub dafür')
+    expect(voteLineDe({ infavor: ['ÖVP', 'SPÖ'], against: [], withoutKlub: 'against' }, 'Mitglieder')).toBe('ÖVP und SPÖ dafür, Mitglieder ohne Klub dagegen')
   })
 
   it('claims nothing where upstream kept no club list, and nothing before the vote', () => {

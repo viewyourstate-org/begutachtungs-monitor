@@ -65,23 +65,32 @@ describe('LAND_COMMITTEE_TEXT', () => {
 describe('a Landtag\'s vote the monitor does not have', async () => {
   const { landVoteGapDe, LAND_LANDTAG_DE } = await import('../shared/utils/laender')
   const { splitGap } = await import('../shared/utils/gaps')
-  const none = { report: null }
-  const report = { report: { date: null, label: 'Ausschussbericht', url: 'https://www.salzburg.gv.at/00201lpi/x.pdf' } }
+  const none = { report: null, decision: { date: '2026-10-01', vote: null } }
+  const report = { report: { date: null, label: 'Ausschussbericht', url: 'https://www.salzburg.gv.at/00201lpi/x.pdf' }, decision: { date: '2026-10-01', vote: null } }
 
   it('names the Land\'s body and whose gap it is', () => {
     expect(landVoteGapDe('ktn', none, 'draft')).toBe('Nicht im Monitor: Wie der Kärntner Landtag abgestimmt hat, liest der Monitor nicht. Die Seiten des Landes, aus denen er den Beschluss kennt, nennen ihn ohne Abstimmung.')
-    expect(landVoteGapDe('t', none, 'draft')).toMatch(/^Nicht im Monitor: Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht\./)
+    // Tirol: the committee's row is named only where the page shows it (review, 05.12.2026).
+    expect(landVoteGapDe('t', { ...none, committeeVote: 'Einstimmig' }, 'draft')).toBe('Nicht im Monitor: Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht. Die Seite des Landtags zum Gegenstand nennt die Abstimmung nur im Ausschuss.')
+    expect(landVoteGapDe('t', none, 'draft')).toBe('Nicht im Monitor: Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht.')
     expect(splitGap(landVoteGapDe('ooe', none, 'draft'))?.kind).toBe('outOfScope')
-    // Salzburg: a report read without its vote is a failed reading; no report linked is scope.
-    expect(splitGap(landVoteGapDe('sbg', report, 'draft'))?.kind).toBe('unreadable')
+    // Salzburg (review, 05.12.2026): a report read without its vote is a failed reading, one
+    // not loaded is the source's moment, one never tried (a law page from RIS alone) is scope,
+    // and no report linked is scope.
+    expect(splitGap(landVoteGapDe('sbg', { ...report, reportRead: true }, 'draft'))?.kind).toBe('unreadable')
+    expect(splitGap(landVoteGapDe('sbg', { ...report, reportRead: false }, 'draft'))?.kind).toBe('unavailable')
+    expect(splitGap(landVoteGapDe('sbg', report, 'law'))?.kind).toBe('outOfScope')
     expect(splitGap(landVoteGapDe('sbg', none, 'draft'))?.kind).toBe('outOfScope')
-    expect(splitGap(landVoteGapDe('sbg', report, 'law'))?.kind).toBe('unreadable')
   })
 
   it('on a law\'s page, RIS\'s day without a vote, for every other Land', () => {
     for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'stmk', 't', 'vbg', 'w'] as LandCode[]) {
       expect(landVoteGapDe(land, none, 'law')).toBe(`Nicht im Monitor: Wie ${LAND_LANDTAG_DE[land]} abgestimmt hat, liest der Monitor bei diesem Gesetz nicht: Das Rechtsinformationssystem nennt nur den Tag des Beschlusses.`)
     }
+  })
+
+  it('on a law\'s page without RIS\'s day, names no source for the day (review, 05.12.2026)', () => {
+    expect(landVoteGapDe('ktn', { report: null, decision: null }, 'law')).toBe('Nicht im Monitor: Wie der Kärntner Landtag abgestimmt hat, liest der Monitor nicht.')
   })
 
   it('never claims the Land publishes no vote', () => {

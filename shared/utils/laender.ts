@@ -290,11 +290,14 @@ export const LAND_LANDTAG_DE: Record<LandCode, string> = {
  *  - `ris` — a Landesgesetz without a draft (`LandLawPage`): RIS gives the
  *    day of the Beschluss and no vote.
  */
-export const LAND_VOTE_GAP_DE = {
+const LAND_VOTE_GAP_DE = {
   ooe: gapDe('outOfScope', 'Eine Abstimmung nennt das Verzeichnis des Oö. Landtags bei diesem Beschluss nicht, und seine Wortprotokolle liest der Monitor nicht.'),
   ktn: gapDe('outOfScope', 'Wie der Kärntner Landtag abgestimmt hat, liest der Monitor nicht. Die Seiten des Landes, aus denen er den Beschluss kennt, nennen ihn ohne Abstimmung.'),
   t: gapDe('outOfScope', 'Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht. Die Seite des Landtags zum Gegenstand nennt die Abstimmung nur im Ausschuss.'),
+  // Where Tirol's committee decision is not written out, or in a form not read, the page shows no committee vote and says nothing of one.
+  tNoCommittee: gapDe('outOfScope', 'Wie der Tiroler Landtag im Plenum abgestimmt hat, liest der Monitor nicht.'),
   sbgUnread: gapDe('unreadable', 'Wie der Salzburger Landtag abgestimmt hat, las der Monitor aus dem Bericht des Ausschusses nicht heraus.'),
+  sbgFailed: gapDe('unavailable', 'Den Bericht des Ausschusses, aus dem der Monitor die Abstimmung des Salzburger Landtags liest, konnte er nicht laden.'),
   sbgNoReport: gapDe('outOfScope', 'Wie der Salzburger Landtag abgestimmt hat, liest der Monitor aus dem Bericht des Ausschusses; einen solchen verknüpft das Rechtsinformationssystem bei diesem Gesetz nicht.'),
   ris: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor bei diesem Gesetz nicht: Das Rechtsinformationssystem nennt nur den Tag des Beschlusses.`),
   other: (landtag: string) => gapDe('outOfScope', `Wie ${landtag} abgestimmt hat, liest der Monitor nicht.`),
@@ -305,11 +308,18 @@ export const LAND_VOTE_GAP_DE = {
  * draft's page (the Land's own record) or a law's (RIS, and Salzburg's
  * report where RIS links one).
  */
-export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report'>, page: 'draft' | 'law'): string {
+export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report' | 'reportRead' | 'committeeVote' | 'decision'>, page: 'draft' | 'law'): string {
   const g = LAND_VOTE_GAP_DE
-  if (land === 'sbg') return landtag.report?.url ? g.sbgUnread : g.sbgNoReport
-  if (page === 'law') return g.ris(LAND_LANDTAG_DE[land])
-  if (land === 'ooe' || land === 'ktn' || land === 't') return g[land]
+  if (land === 'sbg') {
+    // Read without a vote, not loaded, or never tried (a law page from RIS alone).
+    if (landtag.reportRead === true) return g.sbgUnread
+    if (landtag.reportRead === false) return g.sbgFailed
+    return landtag.report?.url ? g.ris(LAND_LANDTAG_DE[land]) : g.sbgNoReport
+  }
+  // RIS's day, where it gives one; without it the sentence names no source that gives the day.
+  if (page === 'law') return landtag.decision?.date ? g.ris(LAND_LANDTAG_DE[land]) : g.other(LAND_LANDTAG_DE[land])
+  if (land === 't') return landtag.committeeVote ? g.t : g.tNoCommittee
+  if (land === 'ooe' || land === 'ktn') return g[land]
   return g.other(LAND_LANDTAG_DE[land])
 }
 

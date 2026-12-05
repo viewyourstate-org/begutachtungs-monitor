@@ -320,6 +320,10 @@ export async function enactmentOfItem(
     enactment.decidedAt = findHouseDecisionDate(phase)
     enactment.bundesratArrivedAt = findBundesratArrival(phase)
     enactment.notPromulgated = findNoPromulgation(phase, rvLink.gp)
+    // The adopted motions' records (their movers' Klubs) start now, beside the lookups below,
+    // and are awaited where they are set; a failed read is null, so the try stays whole.
+    const adopted = findPlenaryAmendments(phase)
+    const amendments = plenaryAmendmentsWithMovers(adopted).catch(() => adopted)
     const [successor, objection] = await Promise.all([
       successorOf(enactment.notPromulgated),
       readBundesratObjection(item, phase, currentGp, RIS_JOIN_BUDGET_MS),
@@ -367,7 +371,7 @@ export async function enactmentOfItem(
     enactment.committeeReport = findCommitteeReport(rv.content?.phase)
     // The adopted motions from the Verlauf, each with its movers' Klubs from
     // its own record (05.12.2026, `plenaryAmendmentsWithMovers`).
-    enactment.plenaryAmendments = await plenaryAmendmentsWithMovers(findPlenaryAmendments(rv.content?.phase))
+    enactment.plenaryAmendments = await amendments
     // The house status, from the same payload: without it a decided, a
     // rejected and a withdrawn Vorlage all looked like „im Parlament in
     // Behandlung" — and once the GP was over, all three like „Ohne

@@ -22,7 +22,7 @@ import type {
   TraceLink,
   TraceStep,
 } from '../../../shared/types'
-import { CLUB_NAMES } from '../../../shared/utils/clubs'
+import { KLUB_NAMES, WITHOUT_KLUB_CODE } from '../../../shared/utils/clubs'
 import { gpEndedOn, gpHasEnded, romanToInt } from '../../../shared/utils/gp'
 import { lawStationOf } from '../../../shared/utils/lawStations'
 import { parliamentPathname, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
@@ -382,18 +382,6 @@ const BR_DECISION_FORMS: readonly [RegExp, BundesratDecisionKind][] = [
   [/^Zustimmung zu erteilen, angenommen\b/, 'zustimmung'],
 ]
 const BR_DECISION_LEAD = /^(?:\d+\.\s*Sitzung\s*:\s*)?Antrag, /
-/** The Klubs by the names the vote lines write (`CLUB_NAMES`). */
-const KLUB_NAMES: ReadonlySet<string> = new Set(Object.values(CLUB_NAMES))
-/**
- * „OF" („ohne Fraktion"): the Bundesrat's members without a Klub, as its
- * vote lines of GP XXVII write them (166 times on 162 records, always on one
- * side only; none in XXVIII). No Klub, so never in a Klub list: the vote
- * keeps the side they voted on (`KlubVote.withoutKlub`, maintainer's
- * decision 05.12.2026). The letter code of the same members is „A" — the
- * Bundesrat's „mehrstimmig (dafür: V, G, tlw. A; …)" and the presenters of
- * PET-BR 23, 24 and 40, whose `frak_code` „A" list 101 writes „OF".
- */
-const WITHOUT_KLUB = 'OF'
 /**
  * The record's own word where nobody voted against, alone after
  * „angenommen": „Einstimmig", and „Einhellig" up to the Bundesrat's 944th
@@ -415,11 +403,11 @@ function bundesratVoteOf(rest: string, form: RegExp): RecordedVote | null {
   if (UNANIMOUS_TAIL.test(tail)) return { einstimmig: true }
   const { vote } = readClubVote(rest)
   if (!vote) return null
-  const forOf = vote.for.includes(WITHOUT_KLUB)
-  const againstOf = vote.against.includes(WITHOUT_KLUB)
+  const forOf = vote.for.includes(WITHOUT_KLUB_CODE)
+  const againstOf = vote.against.includes(WITHOUT_KLUB_CODE)
   if (forOf && againstOf) return null
-  const infavor = vote.for.filter((club) => club !== WITHOUT_KLUB)
-  const against = vote.against.filter((club) => club !== WITHOUT_KLUB)
+  const infavor = vote.for.filter((club) => club !== WITHOUT_KLUB_CODE)
+  const against = vote.against.filter((club) => club !== WITHOUT_KLUB_CODE)
   if (![...infavor, ...against].every((club) => KLUB_NAMES.has(club))) return null
   return forOf || againstOf ? { infavor, against, withoutKlub: forOf ? 'infavor' : 'against' } : { infavor, against }
 }

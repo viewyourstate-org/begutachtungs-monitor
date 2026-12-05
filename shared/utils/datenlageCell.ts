@@ -216,7 +216,7 @@ export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; 
     entries: [
       { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.', uses: (c) => datenlageCellMonitor(c) === 'all' },
       { key: 'readPart', mark: 'publishedPart', label: 'liest einen Teil davon', meaning: 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'part' },
-      { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt. Welcher Grund gilt, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'none' },
+      { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt; bei weißer Füllung, weil es nichts zu lesen gibt. Welcher Grund gilt, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'none' },
     ],
   },
   {

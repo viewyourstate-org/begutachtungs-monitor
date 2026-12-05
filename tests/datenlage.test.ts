@@ -292,14 +292,14 @@ describe('the matrix of the overview (03.12.2026)', () => {
    */
   it('says per source whether it publishes the vote by Klub, and never books a vote the monitor lacks to a Land (05.12.2026)', () => {
     const vote = Object.fromEntries(DATENLAGE_SOURCES.map((s) => [s.key, datenlageCellMark(s.cells.vote)]))
-    expect(vote).toEqual({ bund: 'published', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'partial', vbg: 'publishedNone', w: 'publishedNone' })
+    expect(vote).toEqual({ bund: 'published', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'closed', vbg: 'publishedNone', w: 'publishedNone' })
     for (const source of DATENLAGE_SOURCES) expect(source.cells.vote.source, source.key).not.toBe('none')
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells.vote.text!
     // The places not read are named: Kärnten's protocols behind its robots.txt, Tirol's not read (05.12.2026).
     expect(of('ktn')).toMatch(/^die Protokolle des Landtags stehen auf den Seiten des Landes, deren robots.txt Programme ausschließt/)
     expect(of('noe')).toMatch(/Seite der Sitzung im Register des Landtags/)
     expect(of('stmk')).toMatch(/stenographische Protokoll der Sitzung/)
-    expect(of('t')).toMatch(/Abstimmung im Ausschuss.*eigenen Zeile; ob die Protokolle die im Plenum nennen, ist offen$/)
+    expect(of('t')).toMatch(/robots.txt Programme ausschließt\. Die Abstimmung im Ausschuss nennt das Verzeichnis, und der Monitor zeigt sie in einer eigenen Zeile$/)
     expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)
   })
 
@@ -338,7 +338,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
       [
         ['liest, was es gibt', 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.'],
         ['liest einen Teil davon', 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.'],
-        ['liest es nicht', 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt. Welcher Grund gilt, steht dabei.'],
+        ['liest es nicht', 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt; bei weißer Füllung, weil es nichts zu lesen gibt. Welcher Grund gilt, steht dabei.'],
       ],
       [['nicht erhoben', 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.']],
     ])

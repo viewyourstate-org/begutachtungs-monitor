@@ -92,10 +92,13 @@ const landtagFacts = computed<Fact[]>(() => {
     ...(d.materials || d.materialsText ? [{ key: 'materialien', title: 'Unterlagen des Landtags' }] : []),
   ]
 })
-/* A Beschluss whose day is known and whose vote is not: why, in the Land's terms (05.12.2026). */
+/* A law whose vote the page does not have: why, in the Land's terms (05.12.2026). A law is a
+ * Beschluss, so the sentence stands with or without its day, as a sentence of its own under
+ * the day's (two gaps never share one sentence). */
 const voteGap = computed(() => {
-  const l = data.value?.landtag
-  return l?.decision?.date && !l.decision.vote ? landVoteGapDe(props.land, l, 'law') : null
+  if (!data.value) return null
+  const l = data.value.landtag
+  return l?.decision?.vote ? null : landVoteGapDe(props.land, l ?? { report: null, decision: null }, 'law')
 })
 const reportName = computed(() => {
   const r = data.value?.landtag?.report

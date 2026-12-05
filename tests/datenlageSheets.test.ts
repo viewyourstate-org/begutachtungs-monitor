@@ -109,7 +109,7 @@ describe('the credit lines of the two new sheets (a first reader\'s test, 04.12.
     // „Anliegen" carries the day Salzburg's row was held against the law: never older than its words.
     expect(DATENLAGE_ANLIEGEN_CHECKED_ON).toBe('2026-12-04')
     // The drafts' table carries the day of the last reading of its cells, the „Erhebung" of datenlage-pruefung.md.
-    expect(DATENLAGE_CHECKED_ON).toBe('2026-12-04')
+    expect(DATENLAGE_CHECKED_ON).toBe('2026-12-05')
     const lines = page.match(/<SectionCredits :sources="\[\]" :marked="false" own="Zusammenfassung" :as-of="formatDateDe\(DATENLAGE_(SHEETS|ANLIEGEN)_CHECKED_ON\)" \/>/g) ?? []
     expect(lines).toHaveLength(2)
     expect(lines[0]).toContain('DATENLAGE_SHEETS_CHECKED_ON')
@@ -180,9 +180,9 @@ describe('the legend and the fold of each sheet', () => {
   }
 
   it('counts each sheet\'s marks as decided (04.12.2026)', () => {
-    // „Abstimmung" (05.12.2026): three „veröffentlicht", one „teilweise", five not read, one
-    // „für Programme gesperrt".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 38, partial: 22, none: 15, publishedNone: 14, derived: 6, publishedPart: 6, partialNone: 8, closed: 1 })
+    // „Abstimmung" (05.12.2026): three „veröffentlicht", five not read, two „für Programme
+    // gesperrt" (Kärnten, Tirol).
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 38, partial: 21, none: 15, publishedNone: 14, derived: 6, publishedPart: 6, partialNone: 8, closed: 2 })
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
     // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is

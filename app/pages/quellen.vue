@@ -180,8 +180,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Die Dokumente selbst bezeichnet das Parlament als freie Werke,
             „ohne Lizenzierung frei nutzbar“. Regierungsvorlagen, Anträge
             und Abänderungsanträge, Staatsverträge, Ausschussberichte und
-            Beschlüsse, samt den Abstimmungen nach Klubs und dem Klub, der
-            einen Antrag eingebracht hat.
+            Beschlüsse, samt den Abstimmungen nach Klubs und den Klubs, die
+            einen Antrag einbringen.
           </dd>
         </div>
         <div id="parlament-anliegen">

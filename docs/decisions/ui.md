@@ -469,7 +469,10 @@ the reasoning in full stands in that component's header comment.
   nothing, or nothing for programs, the frame says it reads nothing. Whose
   gap it is stays the fill's to say: white is the source's. Rejected the
   same day: a dotted frame for „für Programme gesperrt" alone, which would
-  have drawn „nicht veröffentlicht" as a solid frame around nothing.
+  have drawn „nicht veröffentlicht" as a solid frame around nothing. Kept
+  the same day: the hatch for „vom Monitor selbst zugeordnet", rather than
+  the white mark with a solid frame the change set free; the one claim of
+  the monitor's own should not be the quietest mark on the sheet.
   Brackets for a part because a shape tells apart what two dash patterns
   did not. Where the source publishes nothing and the monitor works it out
   itself, the place is filled with the hatch: `/ueber` promises that what
@@ -584,7 +587,8 @@ the reasoning in full stands in that component's header comment.
   texts come from the „Ziel" of each gap in
   `docs/research/laender-luecken.md`; three that said what a Land does
   (Archiv, Weg, Kundmachung) were recast into the thing needed, the other
-  five stood so already.
+  five stood so already. „Abstimmung" (05.12.2026) brought its own need:
+  the memo has no „Ziel" for „Landtagsbeschluss".
 - **One sheet per procedure on `/datenlage`, drawn by one component**
   (maintainer, 03.12.2026; built 04.12.2026, `shared/utils/datenlageSheet.ts`,
   `datenlageEu.ts`, `datenlageAnliegen.ts`). The blocks „Gesetzgebung der

@@ -95,7 +95,8 @@ const landtagFacts = computed<Fact[]>(() => {
     ...(l.committee || l.report ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
     ...(l.committeeVote ? [{ key: 'abstimmung-ausschuss', title: 'Abstimmung im Ausschuss', text: l.committeeVote }] : []),
     ...(l.motions.length ? [{ key: 'antraege', title: l.motions.length > 1 ? 'Anträge' : 'Antrag' }] : []),
-    ...(l.decision ? [{ key: 'abstimmung', title: 'Abstimmung', text: l.decision.vote ?? undefined }] : []),
+    // With its vote, or with the reason for its absence (`voteGap`, which needs the Land): never an empty row.
+    ...(l.decision && (l.decision.vote || props.land) ? [{ key: 'abstimmung', title: 'Abstimmung', text: l.decision.vote ?? undefined }] : []),
   ]
 })
 /* Why the Beschluss stands without its vote, in the Land's terms. */

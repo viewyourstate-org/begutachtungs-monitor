@@ -63,6 +63,7 @@ const bundesratRow = computed(() => {
  * Einspruch stands — the row above says that — or no decision of a measured
  * form was read. */
 const bundesratDecisionRow = computed(() => bundesratDecisionRowDe(props.enactment))
+const bundesratText = computed(() => bundesratRow.value?.text ?? bundesratDecisionRow.value)
 
 /* The adopted Abänderungsanträge with their movers' Klubs and the session
  * (05.12.2026): the words are the util's (`plenaryAmendmentsRowDe`), the
@@ -92,8 +93,8 @@ const facts = computed<Fact[]>(() => {
     ...(e.committeeReport ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
     ...(plenumRow.value ? [{ key: 'plenum', title: 'Im Plenum', text: plenumRow.value.text }] : []),
     ...(voteLine.value ? [{ key: 'lesung', title: 'Dritte Lesung', text: `${voteLine.value}.` }] : []),
-    ...(bundesratRow.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratRow.value.text }] : []),
-    ...(bundesratDecisionRow.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratDecisionRow.value }] : []),
+    // One row „Bundesrat": the Einspruch where one stands, else the decision and its vote.
+    ...(bundesratText.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratText.value }] : []),
   ]
 })
 

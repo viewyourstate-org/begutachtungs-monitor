@@ -108,11 +108,11 @@ describe('bundesratDecisionRowDe', () => {
     expect(row(EINSTIMMIG_REMARK_1847)).toBe('Kein Einspruch.')
   })
 
-  it('names the members without a Klub as „Bundesräte ohne Klub“', () => {
-    expect(row(OF_AGAINST_1029)).toBe('Kein Einspruch, ÖVP und GRÜNE dafür, SPÖ, FPÖ und Bundesräte ohne Klub dagegen.')
-    expect(row(OF_FOR_1043)).toBe('Kein Einspruch, ÖVP, FPÖ, GRÜNE und Bundesräte ohne Klub dafür, SPÖ dagegen.')
+  it('names the members without a Klub as „Mitglieder ohne Klub“', () => {
+    expect(row(OF_AGAINST_1029)).toBe('Kein Einspruch, ÖVP und GRÜNE dafür, SPÖ, FPÖ und Mitglieder ohne Klub dagegen.')
+    expect(row(OF_FOR_1043)).toBe('Kein Einspruch, ÖVP, FPÖ, GRÜNE und Mitglieder ohne Klub dafür, SPÖ dagegen.')
     expect(row(...OF_ALONE_2608)).toBe(
-      'Kein Einspruch, ÖVP, SPÖ, FPÖ und GRÜNE dafür, Bundesräte ohne Klub dagegen; Zustimmung zu Verfassungsbestimmungen erteilt, ÖVP, SPÖ, FPÖ und GRÜNE dafür, Bundesräte ohne Klub dagegen.',
+      'Kein Einspruch, ÖVP, SPÖ, FPÖ und GRÜNE dafür, Mitglieder ohne Klub dagegen; Zustimmung zu Verfassungsbestimmungen erteilt, ÖVP, SPÖ, FPÖ und GRÜNE dafür, Mitglieder ohne Klub dagegen.',
     )
   })
 
@@ -154,8 +154,8 @@ describe('plenaryAmendmentsRowDe', () => {
 
   it('joins several, and names a motion without Klubs where they could not be named', () => {
     const p: PlenaryAmendments = { session, amendments: [motion(19, ['ÖVP', 'SPÖ', 'NEOS']), motion(20, ['GRÜNE']), motion(21, null)] }
-    expect(plenaryAmendmentsRowDe(p)?.text).toBe('Angenommen: Abänderungsanträge AA-19 von ÖVP, SPÖ und NEOS, AA-20 von GRÜNE und AA-21, 35. Sitzung des Nationalrates')
-    expect(plenaryAmendmentsRowDe({ session: null, amendments: [motion(19), motion(20, ['FPÖ'])] })?.text).toBe('Angenommen: Abänderungsanträge AA-19 und AA-20 von FPÖ')
+    expect(plenaryAmendmentsRowDe(p)?.text).toBe('Angenommen: Abänderungsanträge AA-19 von ÖVP, SPÖ und NEOS; AA-20 von GRÜNE; AA-21; 35. Sitzung des Nationalrates')
+    expect(plenaryAmendmentsRowDe({ session: null, amendments: [motion(19), motion(20, ['FPÖ'])] })?.text).toBe('Angenommen: Abänderungsanträge AA-19; AA-20 von FPÖ')
   })
 
   it('is null where none was adopted', () => {

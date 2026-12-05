@@ -349,8 +349,10 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           Abgeordnete ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
         </li>
         <li>
-          Bei Anträgen und Abänderungsanträgen nennt der Monitor nicht die
-          Abgeordneten, die sie eingebracht haben, nur deren Klub.
+          Bei Anträgen und Abänderungsanträgen im Nationalrat und im
+          Bundesrat nennt der Monitor nicht, wer sie eingebracht hat,
+          höchstens den Klub; bei Abstimmungen dort nur die Klubs und, wo
+          Mitglieder ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
         </li>
         <li>
           Wer der Europäischen Kommission eine Rückmeldung gegeben hat, liest

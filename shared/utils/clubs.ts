@@ -34,3 +34,17 @@ export const CLUB_NAMES: Readonly<Record<string, string>> = {
   P: 'PILZ',
   J: 'JETZT',
 }
+
+/** The Klubs by the names the vote records write them (`CLUB_NAMES`'s values). */
+export const KLUB_NAMES: ReadonlySet<string> = new Set(Object.values(CLUB_NAMES))
+
+/**
+ * „OF" („ohne Fraktion"): the Bundesrat's members without a Klub, as its
+ * vote lines of GP XXVII write them (166 times on 162 records, always on one
+ * side only; none in XXVIII). No Klub, so never in a Klub list: a vote keeps
+ * the side they voted on (`KlubVote.withoutKlub`, maintainer's decision
+ * 05.12.2026). The letter code of the same members is „A" — the Bundesrat's
+ * „mehrstimmig (dafür: V, G, tlw. A; …)" and the presenters of PET-BR 23,
+ * 24 and 40, whose `frak_code` „A" list 101 writes „OF".
+ */
+export const WITHOUT_KLUB_CODE = 'OF'
