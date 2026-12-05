@@ -815,6 +815,14 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* What the count line is given for them (`draftCountLabel`). */
   const vorlagenForCount = computed(() =>
     vorlagenPending.value ? 'pending' as const : vorlagenFailed.value ? 'failed' as const : openVorlagen.value)
+  /* The Vorlagen whose record did not answer (05.12.2026), wherever the view
+   * shows Vorlagen: said in the count line, since they may be missing from it. */
+  const vorlagenUnread = computed(() => {
+    const list = secondRound.value
+    if (!list || !vorlagenInView.value) return 0
+    if (selectedGp.value && selectedGp.value !== list.gp) return 0
+    return list.unread
+  })
 
   /* The Länder whose laws are on their way: those the view counts them for —
    * under the chip only the Länder that can answer it (`OHNE_LANDS`). Once the
@@ -1136,6 +1144,7 @@ export function useDraftList(filters: DraftFilters, sources: {
       ? draftCountLabel({
           me: null,
           vorlagen: vorlagenForCount.value,
+          vorlagenUnread: vorlagenUnread.value,
           ris: null,
           laterStationsOnly: false,
           art: appliedArtParam.value,
@@ -1145,6 +1154,7 @@ export function useDraftList(filters: DraftFilters, sources: {
       : draftCountLabel({
         me: wantsMe.value ? meTotal.value : null,
         vorlagen: vorlagenForCount.value,
+        vorlagenUnread: vorlagenUnread.value,
         ris: !wantsRis.value || !halvesShown.value.ris
           ? null
           : risError.value ? 'failed' : pendingHalves.value.includes('ris') ? 'pending' : countByKind(risOfView.value),

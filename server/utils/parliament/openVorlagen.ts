@@ -117,7 +117,7 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
   const resolved = await mapWithConcurrency(
     candidates,
     READ_CONCURRENCY,
-    async (v): Promise<PendingVorlage | null> => {
+    async (v): Promise<PendingVorlage | 'unread' | null> => {
       try {
         const detail = await getGegenstand(gp, 'I', v.inr)
         // The claim on screen is this flag, not the list column above.
@@ -173,13 +173,16 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
         }
       } catch {
         // Per-item tolerance, as in the outcomes section: one failing
-        // Gegenstand must not take the whole section down.
-        return null
+        // Gegenstand must not take the whole section down. But it is
+        // counted, never dropped in silence: whether its form is open is
+        // unknown, and the door and the list say so (`unread`).
+        return 'unread' as const
       }
     },
   )
 
-  const rows = resolved.filter((v): v is PendingVorlage => v !== null)
+  const rows = resolved.filter((v): v is PendingVorlage => v !== null && v !== 'unread')
+  const unread = resolved.filter((v) => v === 'unread').length
 
   /**
    * The cross-check for every row without a pointer: only here, because it
@@ -202,5 +205,5 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
     })
     .sort((a, b) => b.date.localeCompare(a.date) || b.citation.localeCompare(a.citation))
 
-  return { gp, items }
+  return { gp, items, unread }
 }

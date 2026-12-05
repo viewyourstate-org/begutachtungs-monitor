@@ -99,3 +99,26 @@ describe('the rows', () => {
     expect(answer.items[0]!.station).toBe('rv')
   })
 })
+
+/* A record that could not be read (05.12.2026): before, such a Vorlage
+ * dropped out of the section without a word, and with all of them gone the
+ * door said none was open. */
+describe('a Vorlage whose record does not answer', () => {
+  it('is counted as unread, never dropped in silence and never a row', async () => {
+    getItemsForGp.mockResolvedValue([row(312, 'RV', '2'), row(313, 'RV', '2'), row(314, 'RV', '2')] as never)
+    getGegenstand.mockImplementation((async (_gp: string, _ityp: string, inr: number) => {
+      if (inr === 312) return { content: { statementsstate: '1' } }
+      throw new Error('Parlament-API nicht erreichbar')
+    }) as never)
+    const answer = await (handler as unknown as () => Promise<{ items: OpenVorlage[]; unread: number }>)()
+    expect(answer.items.map((i) => i.citation)).toEqual(['312 d.B.'])
+    expect(answer.unread).toBe(2)
+  })
+
+  it('leaves the count at zero when every record answers, closed forms included', async () => {
+    getItemsForGp.mockResolvedValue([row(365, 'BUA', '3'), row(700, 'RV', '3')] as never)
+    getGegenstand.mockResolvedValue({ content: { statementsstate: '0' } } as never)
+    const answer = await (handler as unknown as () => Promise<{ unread: number }>)()
+    expect(answer.unread).toBe(0)
+  })
+})

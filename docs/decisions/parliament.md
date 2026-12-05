@@ -277,7 +277,12 @@ areas: `docs/decisions.md`.
   states are read per item, never from the list's status column alone: it
   predicts the Stellungnahme flag in 182 of 183 items of a running period
   but in 560 of 895 after the period ended. „Stellungnahme möglich" stands
-  only on the item's own flag. A Miterledigung („Miterledigt mit Bericht
+  only on the item's own flag. An item whose record did not answer is
+  counted, never dropped (05.12.2026, `DashboardSecondRound.unread`): its
+  flag is unknown, so it is no row, and the home page's door and the list's
+  count line say how many („Gerade nicht abrufbar: ob eine Stellungnahme
+  möglich ist, bei 3 Vorlagen."; „3 Vorlagen sind gerade nicht abrufbar").
+  While any is unread, the door says no zero. A Miterledigung („Miterledigt mit Bericht
   565 d.B.") is its own outcome on every page and row, never „ohne
   Beschluss". No club names in rows, no club filter, no counts per club.
 - **„Neues Gesetz" needs positive evidence** (14.11.2026,

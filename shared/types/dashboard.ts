@@ -182,6 +182,13 @@ export interface DashboardSecondRound {
   gp: string
   /** Filing open, most recent first. Empty is a normal state, not an error. */
   items: OpenVorlage[]
+  /**
+   * Vorlagen in the procedure whose record could not be read just now
+   * (05.12.2026): whether their form is open is unknown, so they are in
+   * neither `items` nor the claim that none is open. Counted, never named —
+   * the door and the list's count line say how many.
+   */
+  unread: number
 }
 
 /**

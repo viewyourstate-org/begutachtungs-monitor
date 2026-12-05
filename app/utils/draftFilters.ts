@@ -187,6 +187,9 @@ const TREATIES_FAILED = 'die Staatsverträge sind gerade nicht abrufbar'
  * source that could not be read. */
 const VORLAGEN_PENDING = 'die Regierungsvorlagen ohne Entwurf werden noch geladen'
 const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf sind gerade nicht abrufbar'
+/* Vorlagen whose own record did not answer (05.12.2026): the fetch came,
+ * but whether their form is open is unknown for these. */
+const vorlagenUnreadTerm = (n: number) => `${countLabelDe(n, 'Vorlage', 'Vorlagen')} ${n === 1 ? 'ist' : 'sind'} gerade nicht abrufbar`
 
 /**
  * Whether a count line says that part of the list is missing — on its way
@@ -195,7 +198,7 @@ const VORLAGEN_FAILED = 'die Regierungsvorlagen ohne Entwurf sind gerade nicht a
  * press away.
  */
 export function countLabelHasGap(label: string): boolean {
-  return / werden noch geladen| sind gerade nicht abrufbar/i.test(label)
+  return / werden noch geladen| (?:sind|ist) gerade nicht abrufbar/i.test(label)
 }
 
 function sameLands(a: readonly LandCode[], b: readonly LandCode[]): boolean {
@@ -1418,6 +1421,9 @@ export function draftCountLabel(c: {
    *  `pending` while they are on their way and the view would show them,
    *  `failed` where their fetch failed (14.11.2026) — said, never counted. */
   vorlagen: readonly (Pick<OpenVorlage, 'consultation'> & Partial<Pick<OpenVorlage, 'kind'>>)[] | 'pending' | 'failed'
+  /** The Vorlagen whose record could not be read (`DashboardSecondRound.unread`)
+   *  where the view shows Vorlagen — said, never counted. */
+  vorlagenUnread?: number
   /** The enacted laws without a Ministerialentwurf that stand in the list
    *  (`?begutachtung=ohne`), each with its class (`consultation`);
    *  `pending` while they are on their way (14.11.2026) — they come lazily,
@@ -1536,6 +1542,7 @@ export function draftCountLabel(c: {
    * says it is short. */
   if (ris === 'failed') parts.push(RIS_FAILED[art])
   if (c.vorlagen === 'failed') parts.push(VORLAGEN_FAILED)
+  else if (Array.isArray(c.vorlagen) && c.vorlagenUnread) parts.push(vorlagenUnreadTerm(c.vorlagenUnread))
   if (c.antraege === 'failed') parts.push(ANTRAEGE_FAILED)
   if (c.treaties === 'failed') parts.push(TREATIES_FAILED)
   /* `pending` likewise, in the same place and register (12.11.2026): the

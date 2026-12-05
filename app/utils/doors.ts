@@ -28,7 +28,7 @@
  */
 import type { AnliegenListResponse, DashboardSecondRound, DraftSummary, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
 import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
-import { formatNumberDe } from '#shared/utils/format'
+import { countLabelDe, formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { topicMatches } from '#shared/utils/topics'
 import { anliegenOpenCount, anliegenUnreadDe } from './anliegenView'
@@ -261,9 +261,15 @@ export function doorStatus(door: Door, state: HalfState, answer: DoorAnswer | nu
  * one the linked page never prints. So the row says in words that a
  * Stellungnahme is possible — an empty right side read as a row still
  * loading — and the zero, the same on both sides, in words too.
+ *
+ * Vorlagen whose record could not be read (`unread`, 05.12.2026) get the
+ * Anliegen door's gap sentence, and while there are any the zero is not
+ * said: an absence needs its proof.
  */
-export function parlamentDoorAnswer(r: Pick<DashboardSecondRound, 'items'>): DoorAnswer {
-  return { text: r.items.length ? 'Derzeit möglich' : 'Derzeit zu keiner Vorlage möglich', notes: [], open: r.items.length > 0 }
+export function parlamentDoorAnswer(r: Pick<DashboardSecondRound, 'items' | 'unread'>): DoorAnswer {
+  const notes = r.unread ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(r.unread, 'Vorlage', 'Vorlagen')}.`)] : []
+  if (r.items.length) return { text: 'Derzeit möglich', notes, open: true }
+  return { text: notes.length ? null : 'Derzeit zu keiner Vorlage möglich', notes, open: false }
 }
 
 /**

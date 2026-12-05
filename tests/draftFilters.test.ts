@@ -365,6 +365,17 @@ describe('countLabelHasGap', () => {
     expect(countLabelHasGap(draftCountLabel({ ...counts, ris: 'failed' }))).toBe(true)
     expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, laender: { pending: ['t'] } }))).toBe(true)
     expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagen: 'failed' }))).toBe(true)
+    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagenUnread: 1 }))).toBe(true)
+    expect(countLabelHasGap(draftCountLabel({ ...counts, ris: null, vorlagenUnread: 0 }))).toBe(false)
+  })
+
+  /* Vorlagen whose record did not answer (05.12.2026): said, never counted. */
+  it('says how many Vorlagen are not readable just now, after the counts', () => {
+    const counts = { me: 3, vorlagen: [], ris: null, laterStationsOnly: false } as const
+    expect(draftCountLabel({ ...counts, vorlagenUnread: 2 })).toMatch(/^3 Gesetzesentwürfe · 2 Vorlagen sind gerade nicht abrufbar$/)
+    expect(draftCountLabel({ ...counts, vorlagenUnread: 1 })).toMatch(/^3 Gesetzesentwürfe · 1 Vorlage ist gerade nicht abrufbar$/)
+    // A failed fetch says the whole is missing; the count of the unread then has nothing to add.
+    expect(draftCountLabel({ ...counts, vorlagen: 'failed', vorlagenUnread: 2 })).not.toMatch(/2 Vorlagen/)
   })
 })
 
