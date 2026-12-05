@@ -3,7 +3,9 @@
  * (`deploy/bin/laender-archive.mjs`, 05.12.2026; docs/decisions/legal.md):
  * the rule against every letter title the readers and fixtures show, against
  * every other document title the recorded pages yield, and the prune of what
- * was stored before the rule, on a temporary directory.
+ * was stored before the rules (titles and robots.txt), on a temporary
+ * directory; robots.txt, for the daily run and the prune, against a stand-in
+ * network.
  */
 import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -11,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LandConsultation, LandDocument } from '#shared/types'
-import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseRobots, pruneLetters, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
+import { MISFILED, PRODUCT_TOKEN, applyRobots, main, parseRobots, prune, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
@@ -183,9 +185,49 @@ describe('the daily run skips them before the index is asked', () => {
     const known = new Map([['https://www.ktn.gv.at/brief.pdf', { url: 'https://www.ktn.gv.at/brief.pdf', removed: 'letter' }]])
     expect(selectWanted(items, known).wanted.map((w) => w.url)).toEqual(['https://www.ktn.gv.at/vo.pdf'])
   })
+
+  describe('a URL two drafts list is judged over all its listings', () => {
+    const url = 'https://dokumente.tirol.gv.at/get/shared'
+    const listed = (...titles: string[]) => titles.map((title, i) => ({ land: 't', id: `t-v${i}`, url: `https://www.data.gv.at/katalog/datasets/${i}`, documents: [{ title, url }] }))
+
+    it('wants it when a later listing names it, recorded under that listing', () => {
+      const r = selectWanted(listed('Dokument', 'Entwurf'), new Map())
+      expect(r.wanted).toEqual([{ url, host: 'dokumente.tirol.gv.at', land: 't', draft: 't-v1', title: 'Entwurf' }])
+      expect([r.seen.size, r.withheld]).toEqual([1, 0])
+    })
+
+    it('withholds it when a later listing calls it a letter or a Stellungnahme', () => {
+      for (const later of ['Begleitschreiben', 'Stellungnahme AK Tirol']) {
+        const r = selectWanted(listed('Entwurf', later), new Map())
+        expect(r.wanted, later).toEqual([])
+        expect([r.seen.size, r.withheld], later).toEqual([1, 1])
+      }
+    })
+
+    it('withholds it as unnamed only when no listing names it', () => {
+      const r = selectWanted(listed('Dokument', ''), new Map())
+      expect([r.wanted.length, r.withheld]).toEqual([0, 1])
+    })
+
+    it('wants a URL listed twice under the same title once', () => {
+      const r = selectWanted(listed('Entwurf', 'Entwurf'), new Map())
+      expect(r.wanted.map((w) => [w.url, w.draft])).toEqual([[url, 't-v0']])
+      expect([r.seen.size, r.withheld]).toEqual([1, 0])
+    })
+  })
+
+  it('counts the withheld URLs the index still holds with a sha256: stored before the rule, not yet pruned', () => {
+    const known = new Map<string, object>([
+      ['https://www.ktn.gv.at/brief.pdf', { url: 'https://www.ktn.gv.at/brief.pdf', sha256: 'a'.repeat(64) }],
+      [MISFILED[0]!.url, { url: MISFILED[0]!.url, removed: 'stellungnahme' }],
+    ])
+    const r = selectWanted(items, known)
+    expect([r.withheld, r.withheldStored]).toEqual([2, 1])
+    expect(selectWanted(items, new Map()).withheldStored).toBe(0)
+  })
 })
 
-describe('pruneLetters — what was stored before the rule', () => {
+describe('prune — what was stored before the rules', () => {
   let dir = ''
   const sha = (c: string) => c.repeat(64)
   const line = (o: object) => JSON.stringify(o) + '\n'
@@ -195,6 +237,10 @@ describe('pruneLetters — what was stored before the rule', () => {
   const KEPT = { url: 'https://www.ktn.gv.at/vo.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Verordnungsentwurf', sha256: sha('c'), bytes: 1 }
   const MISFILED_STORED = { url: MISFILED[0]!.url, land: 'sbg', draft: 'sbg-23088', title: 'Entwurf', sha256: sha('d'), bytes: 1 }
   const GONE = { url: 'https://www.ktn.gv.at/weg.pdf', land: 'ktn', draft: 'ktn-v1', title: 'Anschreiben', status: 404 }
+  // No host here has a robots.txt: these tests are about the title rules.
+  const noRobots = (async () => new Response('', { status: 404 })) as typeof fetch
+  const run = (options: Parameters<typeof prune>[1] = {}) => prune(dir, { fetchImpl: noRobots, pauseMs: 0, log: () => {}, ...options })
+  const entryLines = (lines: string[]) => lines.filter((l) => /^(would remove|removed) /.test(l))
 
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'bm-laender-archive-'))
@@ -219,19 +265,20 @@ describe('pruneLetters — what was stored before the rule', () => {
   it('a dry run lists every entry and changes nothing', async () => {
     const before = await snapshot()
     const lines: string[] = []
-    const r = await pruneLetters(dir, { log: (l) => lines.push(l) })
-    expect(r).toEqual({ entries: 3, files: 2, shared: 1 })
-    expect(lines).toHaveLength(4)
-    expect(lines[0]).toBe(`would remove letter ktn ktn-v1615 „Anschreiben" https://www.ktn.gv.at/brief.pdf (${sha('a')}.pdf)`)
-    expect(lines[1]).toMatch(/^would remove letter t t-vcecc „Begutachtungsschreiben extern" .* \(file kept: another URL stores the same content\)$/)
-    expect(lines[2]).toMatch(/^would remove stellungnahme sbg sbg-23088 „Entwurf"/)
-    expect(lines[3]).toBe('prune: 3 stored letters, Stellungnahmen or unnamed files, 2 files to delete, 1 kept for another URL; dry run, nothing changed (add --apply to remove)')
+    const r = await run({ log: (l) => lines.push(l) })
+    expect(r).toEqual({ entries: 3, files: 2, bytes: 2, shared: 1 })
+    expect(entryLines(lines)).toEqual([
+      `would remove letter ktn ktn-v1615 „Anschreiben" https://www.ktn.gv.at/brief.pdf (${sha('a')}.pdf)`,
+      `would remove letter t t-vcecc „Begutachtungsschreiben extern" ${LETTER_SHARED.url} (file kept: another URL stores the same content)`,
+      `would remove stellungnahme sbg sbg-23088 „Entwurf" ${MISFILED_STORED.url} (${sha('d')}.pdf)`,
+    ])
+    expect(lines.at(-1)).toBe('prune: 3 URLs, 2 files to delete (2 bytes), 1 file kept for a URL that stays; dry run, nothing changed (add --apply to remove)')
     expect(await snapshot()).toEqual(before)
   })
 
   it('--apply deletes a file no kept URL shares, keeps a shared one, and appends a line per URL', async () => {
     const before = await snapshot()
-    await pruneLetters(dir, { apply: true, log: () => {}, now: () => '2026-12-05T10:00:00.000Z' })
+    await run({ apply: true, now: () => '2026-12-05T10:00:00.000Z' })
     const after = await snapshot()
     expect(after.docs).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
     expect(after.lists).toEqual(before.lists)
@@ -245,7 +292,7 @@ describe('pruneLetters — what was stored before the rule', () => {
     const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
     expect(known.get(LETTER_ONLY.url)).toMatchObject({ removed: 'letter' })
     expect(known.get(KEPT_SHARED.url)).toMatchObject({ sha256: sha('b') })
-    expect(await pruneLetters(dir, { apply: true, log: () => {} })).toEqual({ entries: 0, files: 0, shared: 0 })
+    expect(await run({ apply: true })).toEqual({ entries: 0, files: 0, bytes: 0, shared: 0 })
     // And the daily run does not fetch them again.
     const items = [{ land: 'ktn', id: 'ktn-v1615', url: 'https://www.ktn.gv.at/v', documents: [{ title: 'Anschreiben', url: LETTER_ONLY.url }, { title: 'Verordnungsentwurf', url: KEPT.url }] }]
     expect(selectWanted(items, known).wanted).toEqual([])
@@ -257,15 +304,114 @@ describe('pruneLetters — what was stored before the rule', () => {
     for (const c of ['e', 'f']) await writeFile(join(dir, 'docs', `${sha(c)}.pdf`), c)
     await writeFile(join(dir, 'docs', 'index.jsonl'), [UNNAMED, MAIL].map(line).join(''), { flag: 'a' })
     const lines: string[] = []
-    expect(await pruneLetters(dir, { apply: true, log: (l) => lines.push(l), now: () => '2026-12-05T10:00:00.000Z' })).toEqual({ entries: 5, files: 4, shared: 1 })
-    expect(lines.slice(3, 5)).toEqual([
+    expect(await run({ apply: true, log: (l) => lines.push(l), now: () => '2026-12-05T10:00:00.000Z' })).toEqual({ entries: 5, files: 4, bytes: 4, shared: 1 })
+    expect(entryLines(lines).slice(3, 5)).toEqual([
       `removed unnamed t t-v9cd5 „Dokument" https://dokumente.tirol.gv.at/get/u (${sha('e')}.pdf)`,
       `removed letter t t-vb2f3 „AW: LW-LR-13/6/12-2026 - Verordnung …; Begutachtungsverfahren" https://dokumente.tirol.gv.at/get/m (${sha('f')}.pdf)`,
     ])
-    expect(lines.at(-1)).toBe('prune: 5 stored letters, Stellungnahmen or unnamed files, 4 files deleted, 1 kept for another URL')
+    expect(lines.at(-1)).toBe('prune: 5 URLs, 4 files deleted (4 bytes), 1 file kept for a URL that stays')
     expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('c')}.pdf`, 'index.jsonl'])
     const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
     expect([known.get(UNNAMED.url)?.removed, known.get(MAIL.url)?.removed]).toEqual(['unnamed', 'letter'])
+  })
+})
+
+describe('prune — what a host\'s robots.txt excludes (maintainer, 05.12.2026)', () => {
+  const robots = (name: string) => readFileSync(new URL(`./fixtures/robots/${name}`, import.meta.url), 'utf8')
+  const sha = (c: string) => c.repeat(64)
+  const line = (o: object) => JSON.stringify(o) + '\n'
+  const VBG_DOC = { url: 'https://vorarlberg.at/documents/302033/34682067/e.pdf', land: 'vbg', draft: 'vbg-34682067', title: 'Begutachtungsentwurf', sha256: sha('a'), bytes: 100 }
+  const VBG_PAGE = { url: 'https://vorarlberg.at/-/x.pdf', land: 'vbg', draft: 'vbg-1', title: 'Entwurf', sha256: sha('b'), bytes: 20 }
+  const KTN_DOC = { url: 'https://www.ktn.gv.at/DE/repos/files/g%2epdf', land: 'ktn', draft: 'ktn-1-2025-1', title: 'Entwurf', sha256: sha('c'), bytes: 300 }
+  // The same content as VBG_PAGE, which stays: the file stays with it.
+  const KTN_SHARED = { url: 'https://www.ktn.gv.at/DE/repos/files/h.pdf', land: 'ktn', draft: 'ktn-1-2025-2', title: 'Erläuterungen', sha256: sha('b'), bytes: 20 }
+  const SBG_DOC = { url: 'https://service.salzburg.gv.at/pub/get/1', land: 'sbg', draft: 'sbg-1', title: 'Entwurf', sha256: sha('d'), bytes: 4000 }
+  const KTN_LETTER = { url: 'https://www.ktn.gv.at/brief.pdf', land: 'ktn', draft: 'ktn-v1615', title: 'Anschreiben', sha256: sha('e'), bytes: 5 }
+  const NOT_HTTPS = { url: 'not an address', land: 'w', draft: 'w-1', title: 'Entwurf', sha256: sha('f'), bytes: 1 }
+  const ROBOTS: Record<string, () => Response> = {
+    'https://vorarlberg.at/robots.txt': () => new Response(robots('vorarlberg-2026-12-05.txt')),
+    'https://www.ktn.gv.at/robots.txt': () => new Response(robots('shape-disallow-all.txt')),
+    'https://service.salzburg.gv.at/robots.txt': () => new Response('', { status: 403 }),
+  }
+  let dir = ''
+  let asked: string[] = []
+  const fetchImpl = (async (input: string | URL | Request) => {
+    const url = String(input)
+    asked.push(url)
+    const answer = ROBOTS[url]
+    if (!answer) throw new Error(`not in the stand-in: ${url}`)
+    return answer()
+  }) as typeof fetch
+
+  beforeEach(async () => {
+    asked = []
+    dir = await mkdtemp(join(tmpdir(), 'bm-laender-prune-robots-'))
+    await mkdir(join(dir, 'docs'))
+    for (const c of ['a', 'b', 'c', 'd', 'e', 'f']) await writeFile(join(dir, 'docs', `${sha(c)}.pdf`), c)
+    await writeFile(join(dir, 'docs', 'index.jsonl'), [VBG_DOC, VBG_PAGE, KTN_DOC, KTN_SHARED, SBG_DOC, KTN_LETTER, NOT_HTTPS].map(line).join(''))
+  })
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true })
+  })
+  const snapshot = async () => ({ docs: (await readdir(join(dir, 'docs'))).sort(), index: await readFile(join(dir, 'docs', 'index.jsonl'), 'utf8') })
+
+  it('a dry run names what goes, ends with the table, and changes nothing', async () => {
+    const before = await snapshot()
+    const lines: string[] = []
+    const r = await prune(dir, { fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
+    // Each host's file once, and only for hosts with an entry the title rules keep.
+    expect(asked).toEqual(['https://vorarlberg.at/robots.txt', 'https://www.ktn.gv.at/robots.txt', 'https://service.salzburg.gv.at/robots.txt'])
+    expect(r).toEqual({ entries: 4, files: 3, bytes: 405, shared: 1 })
+    expect(lines.filter((l) => l.startsWith('would remove'))).toEqual([
+      `would remove letter ktn ktn-v1615 „Anschreiben" ${KTN_LETTER.url} (${sha('e')}.pdf)`,
+      `would remove robots vbg vbg-34682067 „Begutachtungsentwurf" ${VBG_DOC.url} (${sha('a')}.pdf)`,
+      `would remove robots ktn ktn-1-2025-1 „Entwurf" ${KTN_DOC.url} (${sha('c')}.pdf)`,
+      `would remove robots ktn ktn-1-2025-2 „Erläuterungen" ${KTN_SHARED.url} (file kept: another URL stores the same content)`,
+    ])
+    expect(lines).toContain('robots.txt of service.salzburg.gv.at: HTTP 403; the host is left alone for this run')
+    expect(lines).toContain('prune: robots.txt of service.salzburg.gv.at not readable; its 1 stored documents stay')
+    expect(lines.slice(-6)).toEqual([
+      'prune: URLs by Land and reason',
+      '  Land  letter  stellungnahme  unnamed  robots',
+      '  ktn        1              0        0       2',
+      '  vbg        0              0        0       1',
+      '  all        1              0        0       3',
+      'prune: 4 URLs, 3 files to delete (405 bytes), 1 file kept for a URL that stays; dry run, nothing changed (add --apply to remove)',
+    ])
+    expect(await snapshot()).toEqual(before)
+  })
+
+  it('--apply removes them with reason robots, keeps a shared file, leaves a blocked host and a malformed address alone, and finds nothing more the second time', async () => {
+    await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {}, now: () => '2026-12-05T10:00:00.000Z' })
+    expect((await readdir(join(dir, 'docs'))).sort()).toEqual([`${sha('b')}.pdf`, `${sha('d')}.pdf`, `${sha('f')}.pdf`, 'index.jsonl'])
+    const known = await readIndex(join(dir, 'docs', 'index.jsonl'))
+    expect([VBG_DOC, KTN_DOC, KTN_SHARED].map((e) => known.get(e.url)?.removed)).toEqual(['robots', 'robots', 'robots'])
+    expect(known.get(KTN_LETTER.url)?.removed).toBe('letter')
+    for (const kept of [VBG_PAGE, SBG_DOC, NOT_HTTPS]) expect(known.get(kept.url), kept.url).toMatchObject({ sha256: kept.sha256 })
+    const before = await snapshot()
+    expect(await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {} })).toEqual({ entries: 0, files: 0, bytes: 0, shared: 0 })
+    expect(await snapshot()).toEqual(before)
+  })
+
+  it('the daily run then leaves such a URL alone until the Land lifts the rule: nothing fetched, no index line', async () => {
+    await prune(dir, { apply: true, fetchImpl, pauseMs: 0, log: () => {} })
+    const before = await snapshot()
+    const list = { sources: [{ land: 'vbg', state: 'ok' }, { land: 'ktn', state: 'ok' }], items: [
+      { land: 'vbg', id: VBG_DOC.draft, url: 'https://vorarlberg.at/-/v', documents: [{ title: VBG_DOC.title, url: VBG_DOC.url }] },
+      { land: 'ktn', id: KTN_DOC.draft, url: 'https://www.ktn.gv.at/k', documents: [{ title: KTN_DOC.title, url: KTN_DOC.url }] },
+    ] }
+    const daily = (async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url.endsWith('/api/laender?status=all')) return new Response(JSON.stringify(list))
+      return fetchImpl(input)
+    }) as typeof fetch
+    asked = []
+    const lines: string[] = []
+    await main({ dir, app: 'http://app.test', fetchImpl: daily, pauseMs: 0, log: (l) => lines.push(l) })
+    expect(asked).toEqual(['https://vorarlberg.at/robots.txt', 'https://www.ktn.gv.at/robots.txt'])
+    expect(lines.at(-1)).toMatch(/, 2 excluded by robots\.txt \(vorarlberg\.at 1, www\.ktn\.gv\.at 1\); stored 0, gone 0, failed 0/)
+    expect((await snapshot()).index).toBe(before.index)
+    expect((await readdir(join(dir, 'docs'))).filter((f) => f !== 'index.jsonl' && f !== 'lists').sort()).toEqual(before.docs.filter((f) => f !== 'index.jsonl'))
   })
 })
 
@@ -305,8 +451,16 @@ describe('withheldReason — mails and files without a name (05.12.2026)', () =>
       const lines: string[] = []
       await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
       expect(asked.filter((u) => u.includes('/get/'))).toEqual(['https://dokumente.tirol.gv.at/get/3'])
-      expect(lines.at(-1)).toBe('documents: 3 named, 1 new, 0 by postback only (not fetched), 0 not an https URL, 2 letters, Stellungnahmen or unnamed files (not stored), ' +
+      expect(lines.at(-1)).toBe('documents: 3 named, 1 new, 0 by postback only (not fetched), 0 not an https URL, 2 letters, Stellungnahmen or unnamed files (not fetched), ' +
         '0 excluded by robots.txt; stored 1, gone 0, failed 0, left for tomorrow 0')
+
+      // Stored before the rule and not yet pruned: the line says the store still holds it.
+      await writeFile(join(dir, 'docs', 'index.jsonl'), JSON.stringify({ url: 'https://dokumente.tirol.gv.at/get/1', land: 't', draft: t.id, title: 'Dokument', sha256: 'e'.repeat(64) }) + '\n', { flag: 'a' })
+      lines.length = 0
+      await main({ dir, app: 'http://app.test', fetchImpl, pauseMs: 0, log: (l) => lines.push(l) })
+      expect(lines.at(-1)).toBe('documents: 3 named, 0 new, 0 by postback only (not fetched), 0 not an https URL, 2 letters, Stellungnahmen or unnamed files ' +
+        '(not fetched; 1 of them still in the store from before the rule, which --prune --apply removes), ' +
+        '0 excluded by robots.txt; stored 0, gone 0, failed 0, left for tomorrow 0')
     } finally {
       await rm(dir, { recursive: true, force: true })
     }
@@ -375,6 +529,23 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
     expect(allows('Disallow: /\nUser-agent: other\nDisallow: /\n', '/x')).toBe(true)
   })
 
+  it('reads „$" as the end only at the pattern\'s end, and every other sign as itself', () => {
+    expect(allows('User-agent: *\nDisallow: /a$b\n', '/a$b/c')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /a$b\n', '/ab')).toBe(true)
+    expect(allows('User-agent: *\nDisallow: /a.b(c)+[d]\n', '/a.b(c)+[d]')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /a.b\n', '/axb')).toBe(true)
+    expect(allows('User-agent: *\nDisallow: /**x*$\n', '/yx')).toBe(false)
+    expect(allows('User-agent: *\nDisallow: /a*b$\n', '/ab/c')).toBe(true)
+  })
+
+  it('matches a pattern of many wildcards against a long path at once: no backtracking on a third party\'s file', () => {
+    const rules = parseRobots(`User-agent: *\nDisallow: /${'a*'.repeat(10)}b\n`, PRODUCT_TOKEN)
+    const path = `/${'a'.repeat(2000)}`
+    const started = performance.now()
+    expect(robotsAllows(rules, path)).toBe(true)
+    expect(performance.now() - started).toBeLessThan(200)
+  })
+
   it('compares the percent-encoding: an encoded unreserved character is the character, non-ASCII is its UTF-8 octets', () => {
     expect(allows('User-agent: *\nDisallow: /*.pdf$\n', '/DE/repos/files/Begutachtung%2epdf')).toBe(false)
     expect(allows('User-agent: *\nDisallow: /Verordnungsentwürfe/\n', '/Verordnungsentw%c3%bcrfe/x.pdf')).toBe(false)
@@ -412,12 +583,12 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       await rm(dir, { recursive: true, force: true })
     })
 
-    async function run(answers: Record<string, () => Response>) {
+    async function run(answers: Record<string, () => Response>, list: object = LIST) {
       const asked: string[] = []
       const fetchImpl = (async (input: string | URL | Request) => {
         const url = String(input)
         asked.push(url)
-        if (url.endsWith('/api/laender?status=all')) return new Response(JSON.stringify(LIST))
+        if (url.endsWith('/api/laender?status=all')) return new Response(JSON.stringify(list))
         const answer = answers[url]
         if (!answer) throw new Error(`not in the stand-in: ${url}`)
         return answer()
@@ -441,7 +612,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       expect(index.map((e) => e.url)).toEqual(['https://www.wien.gv.at/e.pdf', 'https://service.salzburg.gv.at/pub/get/1'])
       expect(lines).toContain('robots.txt of service.salzburg.gv.at: HTTP 503; it states nothing, so nothing is excluded')
       expect(lines).toContain('robots.txt of www.ktn.gv.at excludes 1 new documents; not fetched, asked again tomorrow')
-      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not stored), ' +
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not fetched), ' +
         '2 excluded by robots.txt (www.ktn.gv.at 1, vorarlberg.at 1); stored 2, gone 0, failed 0, left for tomorrow 0')
     })
 
@@ -458,7 +629,7 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       expect(index).toHaveLength(2)
       expect(lines).toContain('robots.txt of www.ktn.gv.at: HTTP 403; the host is left alone for this run')
       expect(lines).toContain('robots.txt of service.salzburg.gv.at: connect ETIMEDOUT; it states nothing, so nothing is excluded')
-      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not stored), ' +
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not fetched), ' +
         '0 excluded by robots.txt; stored 2, gone 0, failed 0, left for tomorrow 2 (blocked: www.ktn.gv.at, vorarlberg.at)')
     })
 
@@ -478,16 +649,99 @@ describe('robots.txt — the job fetches nothing a host excludes (05.12.2026)', 
       const lifted = await run({ ...answers, 'https://www.ktn.gv.at/robots.txt': () => new Response(''), 'https://www.ktn.gv.at/DE/repos/files/g%2epdf': () => pdf('kärnten') })
       expect(lifted.index.map((e) => e.url)).toContain('https://www.ktn.gv.at/DE/repos/files/g%2epdf')
     })
+
+    const never = (url: string) => () => { throw new Error(`the run asked ${url}`) }
+
+    it('does not follow a redirect to an address robots.txt excludes', async () => {
+      const target = 'https://vorarlberg.at/documents/x.pdf'
+      const { asked, lines, index } = await run({
+        'https://www.ktn.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://vorarlberg.at/robots.txt': () => new Response(robots('vorarlberg-2026-12-05.txt')),
+        'https://www.wien.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://service.salzburg.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://www.ktn.gv.at/DE/repos/files/g%2epdf': () => pdf('kärnten'),
+        'https://www.wien.gv.at/e.pdf': () => new Response(null, { status: 302, headers: { location: target } }),
+        [target]: never(target),
+        'https://service.salzburg.gv.at/pub/get/1': () => pdf('salzburg'),
+      })
+      expect(asked).not.toContain(target)
+      expect(index.map((e) => e.url)).toEqual(['https://www.ktn.gv.at/DE/repos/files/g%2epdf', 'https://service.salzburg.gv.at/pub/get/1'])
+      expect(lines).toContain(`failed https://www.wien.gv.at/e.pdf: HTTP 0, redirect to ${target} not followed: excluded by robots.txt`)
+      expect(lines.at(-1)).toBe('documents: 4 named, 4 new, 0 by postback only (not fetched), 0 not an https URL, 0 letters, Stellungnahmen or unnamed files (not fetched), ' +
+        '1 excluded by robots.txt (vorarlberg.at 1); stored 2, gone 0, failed 1, left for tomorrow 0')
+    })
+
+    it('does not follow a redirect into a host blocked for the run', async () => {
+      const target = 'https://www.ktn.gv.at/DE/repos/files/g%2epdf'
+      const { asked, lines, index } = await run({
+        'https://www.ktn.gv.at/robots.txt': () => new Response('', { status: 403 }),
+        'https://vorarlberg.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://www.wien.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://service.salzburg.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://vorarlberg.at/documents/302033/34682067/e.pdf': () => pdf('vorarlberg'),
+        'https://www.wien.gv.at/e.pdf': () => new Response(null, { status: 302, headers: { location: target } }),
+        [target]: never(target),
+        'https://service.salzburg.gv.at/pub/get/1': () => pdf('salzburg'),
+      })
+      expect(asked).not.toContain(target)
+      expect(index.map((e) => e.url)).toEqual(['https://vorarlberg.at/documents/302033/34682067/e.pdf', 'https://service.salzburg.gv.at/pub/get/1'])
+      expect(lines).toContain(`failed https://www.wien.gv.at/e.pdf: HTTP 0, redirect to ${target} not followed: host blocked for this run`)
+    })
+
+    it('leaves the host that answered 403 after a redirect alone, not the host the address named', async () => {
+      const list = { sources: [{ land: 'ktn', state: 'ok' }, { land: 'vbg', state: 'ok' }], items: [
+        { land: 'ktn', id: 'ktn-1', url: 'https://www.ktn.gv.at/1', documents: [{ title: 'Entwurf', url: 'https://www.ktn.gv.at/a.pdf' }] },
+        { land: 'vbg', id: 'vbg-1', url: 'https://vorarlberg.at/-/1', documents: [{ title: 'Entwurf', url: 'https://vorarlberg.at/-/b.pdf' }] },
+        { land: 'ktn', id: 'ktn-2', url: 'https://www.ktn.gv.at/2', documents: [{ title: 'Entwurf', url: 'https://www.ktn.gv.at/c.pdf' }] },
+      ] }
+      const { asked, lines, index } = await run({
+        'https://www.ktn.gv.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://vorarlberg.at/robots.txt': () => new Response('', { status: 404 }),
+        'https://www.ktn.gv.at/a.pdf': () => new Response(null, { status: 302, headers: { location: 'https://vorarlberg.at/-/moved.pdf' } }),
+        'https://vorarlberg.at/-/moved.pdf': () => new Response('', { status: 403 }),
+        'https://vorarlberg.at/-/b.pdf': never('https://vorarlberg.at/-/b.pdf'),
+        'https://www.ktn.gv.at/c.pdf': () => pdf('kärnten'),
+      }, list)
+      expect(asked).not.toContain('https://vorarlberg.at/-/b.pdf')
+      expect(asked).toContain('https://www.ktn.gv.at/c.pdf')
+      expect(index.map((e) => e.url)).toEqual(['https://www.ktn.gv.at/c.pdf'])
+      expect(lines).toContain('failed https://www.ktn.gv.at/a.pdf: HTTP 403 from vorarlberg.at')
+      expect(lines.at(-1)).toMatch(/; stored 1, gone 0, failed 1, left for tomorrow 1 \(blocked: vorarlberg\.at\)$/)
+    })
   })
 
-  it('follows a redirect of robots.txt only within the host', async () => {
-    const fetchImpl = (async (input: string | URL | Request) => String(input) === 'https://a.test/robots.txt'
-      ? new Response(null, { status: 301, headers: { location: 'https://b.test/robots.txt' } })
-      : new Response('User-agent: *\nDisallow: /\n')) as typeof fetch
+  it('follows a redirect of robots.txt to another host, over https, and applies what it finds to the host asked (RFC 9309 § 2.3.1.2)', async () => {
+    const asked: string[] = []
+    const fetchImpl = (async (input: string | URL | Request) => {
+      asked.push(String(input))
+      return String(input) === 'https://a.test/robots.txt'
+        ? new Response(null, { status: 301, headers: { location: 'https://www.a.test/robots.txt' } })
+        : new Response('User-agent: *\nDisallow: /\n')
+    }) as typeof fetch
     const lines: string[] = []
     const r = await readRobotsOf(['a.test'], { fetchImpl, log: (l) => lines.push(l) })
+    expect(asked).toEqual(['https://a.test/robots.txt', 'https://www.a.test/robots.txt'])
+    expect([...r.rulesByHost.keys()]).toEqual(['a.test'])
+    expect(robotsAllows(r.rulesByHost.get('a.test')!, '/anything.pdf')).toBe(false)
+    expect(lines).toEqual([])
+  })
+
+  it('does not follow a redirect of robots.txt off https: nothing excluded, and the log says so', async () => {
+    const asked: string[] = []
+    const fetchImpl = (async (input: string | URL | Request) => {
+      asked.push(String(input))
+      return String(input) === 'https://a.test/robots.txt'
+        ? new Response(null, { status: 301, headers: { location: 'http://a.test/robots.txt' } })
+        : new Response('User-agent: *\nDisallow: /\n')
+    }) as typeof fetch
+    const lines: string[] = []
+    const r = await readRobotsOf(['a.test'], { fetchImpl, log: (l) => lines.push(l) })
+    expect(asked).toEqual(['https://a.test/robots.txt'])
     expect(r.rulesByHost.size).toBe(0)
-    expect(lines).toEqual(['robots.txt of a.test: redirected off the host, to https://b.test/robots.txt; it states nothing, so nothing is excluded'])
+    expect(lines).toEqual(['robots.txt of a.test: redirected off https, to http://a.test/robots.txt; it states nothing, so nothing is excluded'])
+  })
+
+  it('follows a redirect of robots.txt within the host', async () => {
     const within = (async (input: string | URL | Request) => String(input) === 'https://a.test/robots.txt'
       ? new Response(null, { status: 301, headers: { location: '/robots-de.txt' } })
       : new Response('User-agent: *\nDisallow: /x\n')) as typeof fetch

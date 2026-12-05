@@ -234,6 +234,24 @@ the two backups in `/root` for a week.
   workflow after 60 days without a commit in the repo and mails about it —
   re-enable `uptime.yml` in the Actions tab ([infrastructure.md](infrastructure.md),
   "Uptime: current state").
+- **The Länder archive is cleaned by hand, after a look.** The daily job
+  (`deploy/bin/laender-archive.mjs`) stores no covering letter, no
+  Stellungnahme, no file a Land gives no name and nothing a host's
+  `robots.txt` excludes, and `/datenschutz` („Hosting") says so. What the
+  store already holds against one of these rules (taken before the rule
+  existed, or before it was widened) the daily run leaves alone; its summary
+  line in the journal says how many such files there are. After a deploy
+  that adds or widens a rule, list what would go, read it, then remove it:
+
+  ```sh
+  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune'
+  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune --apply'
+  ```
+
+  Until the second command has run, the sentence on `/datenschutz` is not
+  true of the store. The prune reads each host's `robots.txt` once and
+  fetches nothing else (`docs/decisions/foundations.md`, „The archive job
+  obeys `robots.txt`").
 - **RIS prewarm:** the units in `deploy/systemd/` are installed into
   `/etc/systemd/system/` and enabled on every deploy. The timer curls
   `/api/ris-map/aktuell` nightly at 04:30, and `deploy.sh` **waits for** the

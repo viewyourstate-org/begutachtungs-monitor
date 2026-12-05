@@ -59,18 +59,24 @@
 // is a question to the publisher…"); this job is a robot beyond argument —
 // scheduled, in bulk, storing copies. So before a host's first document of
 // the run it reads `https://<host>/robots.txt` once (RFC 9309; we are
-// `PRODUCT_TOKEN`, else `*`) and fetches nothing the file excludes. Such a
-// document gets no index line: it is looked at again every day and fetched
-// once the Land lifts the rule. A 403 or 429 for the file leaves the host
+// `PRODUCT_TOKEN`, else `*`) and fetches nothing the file excludes, neither
+// at a document's own address nor at the end of a redirect: every hop passes
+// the same test (`addressRefusal`), which also refuses a host not in today's
+// list and one blocked for the run. Such a document gets no index line: it
+// is looked at again every day and fetched once the Land lifts the rule.
+// The file's own redirects are followed to any host, over https, at most
+// `MAX_HOPS`, and what they reach is the rules of the host asked
+// (RFC 9309 § 2.3.1.2). A 403 or 429 for the file leaves the host
 // alone for the run, as for a document; another 4xx means no file; a 5xx,
-// a timeout or a network error means the file states nothing, and nothing
-// is excluded (foundations.md, „A file that does not answer states no
-// reservation" — not RFC 9309 § 2.3.1.4). Known on 05.12.2026:
+// a timeout, a network error or a redirect off https means the file states
+// nothing, and nothing is excluded (foundations.md, „A file that does not
+// answer states no reservation" — not RFC 9309 § 2.3.1.4). Known on 05.12.2026:
 // `www.ktn.gv.at` excludes everything for `*` and allows only named search
 // engines and link previews; `vorarlberg.at` excludes `/documents/`, where
 // its drafts' documents lie. What was fetched from such paths between
-// 02.11. and 05.12.2026 stays in the store until the maintainer decides
-// otherwise; the prune below does not touch it.
+// 02.11. and 05.12.2026 does not stay in the store either (maintainer,
+// 05.12.2026): the prune below takes out what a host's file excludes on the
+// day it runs.
 //
 // LETTERS AND STELLUNGNAHMEN ARE NOT STORED (05.12.2026). Covering letters
 // and statement texts are linked, never fetched, and the rule binds every
@@ -90,20 +96,33 @@
 // Land lists without saying what it is…"); the archive does not take it.
 // `withheldReason` names each case; such a document is skipped before
 // anything else is decided, whatever the index says, and counted in the
-// summary line. What it cannot see: a letter or Stellungnahme a Land files
+// summary line as not fetched — with how many of them the store still holds
+// from before the rule, until the prune has run. A URL several drafts list
+// is judged over all its listings (`selectWanted`). What it cannot see: a letter or Stellungnahme a Land files
 // under a title no rule names, as the draft or an annex, other than the two
 // in `MISFILED`. Those are stored until a rule names them.
 //
-// What was stored before the rule (02.11.–05.12.2026) is removed by hand:
+// What was stored before these rules (02.11.–05.12.2026) is removed by hand
+// (maintainer, 05.12.2026): the letters, Stellungnahmen and unnamed files,
+// and what a host's robots.txt excludes on the day the prune runs.
 //
-//   node laender-archive.mjs --prune-letters           lists what would go
-//   node laender-archive.mjs --prune-letters --apply   removes it
+//   node laender-archive.mjs --prune           lists what would go
+//   node laender-archive.mjs --prune --apply   removes it
 //
-// Run as the app user, on the server. It reads docs/index.jsonl, deletes a
-// stored file only where no URL that stays maps to the same content, and
-// appends a `removed` line per URL so the index says what happened. It
-// fetches nothing and leaves lists/ alone. Run it again after a rule here
-// is widened.
+// Run as the app user, on the server. It reads docs/index.jsonl, then the
+// robots.txt of each host whose stored documents the title rules keep, once
+// and a second apart; a host whose file is not readable or states nothing
+// loses nothing. It deletes a stored file only where no URL that stays maps
+// to the same content, and appends a `removed` line per URL so the index
+// says what happened; a URL removed for robots.txt is new to the daily run
+// again, which leaves it alone until the Land lifts the rule. It fetches no
+// document and leaves lists/ alone. The dry run ends with a table by Land
+// and reason and the bytes that would go: read it before `--apply`.
+//
+// NEVER AUTOMATIC: not part of the daily run, not of a deploy. Among the
+// unnamed files are drafts a Land has since taken offline, and a rule
+// widened by mistake would delete what cannot be fetched again. Run it
+// again, by hand, after a rule here is widened.
 //
 // IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
 // Länder's publications, kept as evidence; serving them again is a separate
@@ -145,8 +164,10 @@ const MAX_BYTES = 200 * 1024 * 1024
 // much, and none starts a fetch with less than MIN_FREE_BYTES left on it.
 const MAX_RUN_BYTES = 3 * 1024 * 1024 * 1024
 const MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
-// The URLs are the app's, already held to its allowlist; a redirect is
-// followed by hand, over https and only to a host today's list names.
+// The URLs are the app's, already held to its allowlist; a document's
+// redirect is followed by hand and held to the same test as its first
+// address (`addressRefusal`). A robots.txt's redirect may leave the host
+// (`fetchRobots`); RFC 9309 § 2.3.1.2 asks for at least five hops.
 const MAX_HOPS = 5
 // Gone for good: never asked again. Everything else is asked again tomorrow.
 const GONE = new Set([404, 410])
@@ -324,35 +345,52 @@ export async function readIndex(path) {
  * line gives. A letter, a Stellungnahme or an unnamed file (`withheldReason`) is skipped before
  * the index is asked: a URL the prune took out of the index has no `sha256`
  * there any more and would otherwise be wanted again.
+ *
+ * A URL two drafts list is judged over all its listings, not by the first:
+ * one listing that calls it a letter or a Stellungnahme withholds it, and it
+ * is unnamed only if no listing names it. A wanted one is recorded under its
+ * first listing with a name. `withheld` counts URLs, as `seen` does;
+ * `withheldStored` counts those of them the index still holds with a
+ * `sha256` — stored before the rule and not yet pruned.
  * @param {readonly any[]} items
  * @param {Map<string, any>} known
  */
 export function selectWanted(items, known) {
-  const wanted = []
-  const seen = new Set()
-  const hosts = new Set()
-  let postbackOnly = 0, malformed = 0, withheld = 0
+  /** @type {Map<string, { doc: ArchiveDocument, item: any, reason: WithheldReason | null }[]>} */
+  const listings = new Map()
   for (const item of items) {
     for (const doc of item.documents ?? []) {
-      if (seen.has(doc.url)) continue
-      seen.add(doc.url)
-      if (withheldReason(doc, item)) { withheld++; continue }
-      const entry = known.get(doc.url)
-      if (entry && (entry.sha256 || GONE.has(entry.status))) continue
-      let at
-      try {
-        at = new URL(doc.url)
-      } catch {
-        malformed++
-        continue
-      }
-      if (at.protocol !== 'https:') { malformed++; continue }
-      if (at.hash.startsWith('#dok=')) { postbackOnly++; continue }
-      hosts.add(at.host)
-      wanted.push({ url: doc.url, host: at.host, land: item.land, draft: item.id, title: doc.title })
+      const of = listings.get(doc.url) ?? []
+      of.push({ doc, item, reason: withheldReason(doc, item) })
+      listings.set(doc.url, of)
     }
   }
-  return { wanted, seen, hosts, postbackOnly, malformed, withheld }
+  const wanted = []
+  const seen = new Set(listings.keys())
+  const hosts = new Set()
+  let postbackOnly = 0, malformed = 0, withheld = 0, withheldStored = 0
+  for (const [url, of] of listings) {
+    const entry = known.get(url)
+    const named = of.find((l) => l.reason === null)
+    if (!named || of.some((l) => l.reason === 'letter' || l.reason === 'stellungnahme')) {
+      withheld++
+      if (entry?.sha256) withheldStored++
+      continue
+    }
+    if (entry && (entry.sha256 || GONE.has(entry.status))) continue
+    let at
+    try {
+      at = new URL(url)
+    } catch {
+      malformed++
+      continue
+    }
+    if (at.protocol !== 'https:') { malformed++; continue }
+    if (at.hash.startsWith('#dok=')) { postbackOnly++; continue }
+    hosts.add(at.host)
+    wanted.push({ url, host: at.host, land: named.item.land, draft: named.item.id, title: named.doc.title })
+  }
+  return { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored }
 }
 
 /*
@@ -415,11 +453,38 @@ export function parseRobots(text, productToken) {
   return (ours.length ? ours : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules)
 }
 
-/** @param {string} pattern */
-function patternRegExp(pattern) {
-  const anchored = pattern.endsWith('$')
-  const body = (anchored ? pattern.slice(0, -1) : pattern).split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')
-  return new RegExp(`^${body}${anchored ? '$' : ''}`)
+/**
+ * Whether a robots.txt pattern matches a path: `*` is any run of characters,
+ * a final `$` is the end of the path, every other character (a `$` inside
+ * the pattern too) is itself; without the final `$` the pattern matches a
+ * prefix. No RegExp: the file is a third party's, and `*` turned into `.*`
+ * backtracks in polynomial time on a long path that does not match, in a
+ * job with one window a day. The two-pointer match with one backtrack point
+ * (the last `*` seen) moves the path pointer forward or restarts after that
+ * `*`, so it takes at most pattern length × path length steps.
+ * @param {string} pattern
+ * @param {string} path
+ */
+function patternMatches(pattern, path) {
+  // Unanchored is the same as anchored with a trailing `*`.
+  const p = pattern.endsWith('$') ? pattern.slice(0, -1) : `${pattern}*`
+  let i = 0, j = 0, star = -1, resume = 0
+  while (j < path.length) {
+    if (p[i] === '*') {
+      star = i++
+      resume = j
+    } else if (i < p.length && p[i] === path[j]) {
+      i++
+      j++
+    } else if (star >= 0) {
+      i = star + 1
+      j = ++resume
+    } else {
+      return false
+    }
+  }
+  while (p[i] === '*') i++
+  return i === p.length
 }
 
 /**
@@ -432,7 +497,7 @@ export function robotsAllows(rules, pathWithQuery) {
   const path = normalisePath(pathWithQuery)
   let best = null
   for (const rule of rules) {
-    if (!patternRegExp(rule.pattern).test(path)) continue
+    if (!patternMatches(rule.pattern, path)) continue
     if (!best || rule.pattern.length > best.pattern.length || (rule.pattern.length === best.pattern.length && rule.allow)) best = rule
   }
   return best ? best.allow : true
@@ -459,9 +524,12 @@ export function applyRobots(wanted, rulesByHost) {
 }
 
 /**
- * One host's robots.txt, read as the head says: redirects followed by hand
- * within the host, at most 512 KiB. `fetchImpl` is the network, a test's
- * stand-in there.
+ * One host's robots.txt, read as the head says: redirects followed by hand,
+ * to any host but over https only and at most `MAX_HOPS` of them, and the
+ * file they reach is the rules of the host asked first (RFC 9309 § 2.3.1.2:
+ * `example.gv.at/robots.txt` → `www.example.gv.at/robots.txt` is the plain
+ * case); at most 512 KiB. A redirect off https or past `MAX_HOPS` is status 0
+ * with an error. `fetchImpl` is the network, a test's stand-in there.
  * @param {string} host
  * @param {typeof fetch} fetchImpl
  * @returns {Promise<{ status: number, text?: string, error?: string }>}
@@ -476,7 +544,7 @@ export async function fetchRobots(host, fetchImpl = fetch) {
       if (res.status >= 300 && res.status <= 399 && location) {
         await res.body?.cancel()
         const next = new URL(location, url)
-        if (next.protocol !== 'https:' || next.host !== host) return { status: 0, error: `redirected off the host, to ${next.href}` }
+        if (next.protocol !== 'https:') return { status: 0, error: `redirected off https, to ${next.href}` }
         url = next.href
         continue
       }
@@ -511,8 +579,8 @@ export async function fetchRobots(host, fetchImpl = fetch) {
  *
  * Only a 200 sets rules. 403 or 429 leaves the host alone for the run, as
  * a document's would. Another 4xx: no file, nothing excluded (RFC 9309
- * § 2.3.1.3). A 5xx, a network error, a timeout or a redirect off the host:
- * the file states nothing, so nothing is excluded, and the log says so —
+ * § 2.3.1.3). A 5xx, a network error, a timeout, a redirect off https or
+ * more than `MAX_HOPS` of them: the file states nothing, so nothing is excluded, and the log says so —
  * the maintainer's reading in docs/decisions/foundations.md („A file that
  * does not answer states no reservation"), not RFC 9309 § 2.3.1.4, which
  * would have the crawler assume a complete disallow.
@@ -536,24 +604,62 @@ export async function readRobotsOf(hosts, { fetchImpl = fetch, pace = async () =
   return { rulesByHost, blocked }
 }
 
+/** The reasons the prune names, in the order of its table. */
+const PRUNE_REASONS = /** @type {const} */ (['letter', 'stellungnahme', 'unnamed', 'robots'])
+
 /**
- * Removes from the store what `withheldReason` now excludes (see the head).
- * A dry run unless `apply`. Never fetches, never touches lists/.
+ * Removes from the store what the rules now exclude (see the head): what
+ * `withheldReason` withholds by its title, then, of what stays, what the
+ * host's robots.txt excludes on the day it runs (reason `robots`). Each
+ * host's file is read once, through `readRobotsOf`, with the run's pause
+ * between requests; a host whose file is not readable (403, 429) or states
+ * nothing loses nothing, and the log says so. An entry whose address is not
+ * an https URL is left alone. A dry run unless `apply`. Fetches nothing but
+ * the robots.txt files, never touches lists/. Ends with a table by Land and
+ * reason, the files to delete and the bytes they hold, for the maintainer
+ * to read before `--apply`.
  * @param {string} dir the archive's directory, holding docs/
- * @param {{ apply?: boolean, log?: (line: string) => void, now?: () => string }} [options]
+ * @param {{ apply?: boolean, log?: (line: string) => void, now?: () => string, fetchImpl?: typeof fetch, pauseMs?: number }} [options]
  */
-export async function pruneLetters(dir, { apply = false, log = console.log, now = () => new Date().toISOString() } = {}) {
+export async function prune(dir, { apply = false, log = console.log, now = () => new Date().toISOString(), fetchImpl = fetch, pauseMs = PAUSE_MS } = {}) {
   const docsDir = join(dir, 'docs')
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
+  /** @type {{ entry: any, reason: typeof PRUNE_REASONS[number] }[]} */
   const out = []
-  const kept = new Set()
+  /** @type {{ entry: any, at: URL | null }[]} */
+  const staying = []
   for (const entry of known.values()) {
     if (!entry.sha256) continue
     const reason = withheldReason({ title: entry.title, url: entry.url }, { land: entry.land, id: entry.draft })
-    if (reason) out.push({ entry, reason })
+    if (reason) { out.push({ entry, reason }); continue }
+    let at = null
+    try {
+      at = new URL(entry.url)
+    } catch {
+      // Not an address: nothing to ask robots.txt about, so it stays.
+    }
+    staying.push({ entry, at: at?.protocol === 'https:' ? at : null })
+  }
+
+  // robots.txt: each host of what the titles keep, once.
+  const hostCounts = new Map()
+  for (const { at } of staying) if (at) hostCounts.set(at.host, (hostCounts.get(at.host) ?? 0) + 1)
+  let requests = 0
+  const pace = async () => {
+    if (requests++ > 0) await sleep(pauseMs)
+  }
+  const { rulesByHost, blocked } = await readRobotsOf([...hostCounts.keys()], { fetchImpl, pace, log })
+  for (const [host, n] of hostCounts) {
+    if (!rulesByHost.has(host)) log(`prune: robots.txt of ${host} ${blocked.has(host) ? 'not readable' : 'states nothing'}; its ${n} stored documents stay`)
+  }
+  const kept = new Set()
+  for (const { entry, at } of staying) {
+    const rules = at && rulesByHost.get(at.host)
+    if (rules && !robotsAllows(rules, at.pathname + at.search)) out.push({ entry, reason: 'robots' })
     else kept.add(entry.sha256)
   }
+
   // Stored by content: the file goes only where no URL that stays shares it.
   const files = new Map()
   for (const name of await readdir(docsDir).catch(() => [])) {
@@ -561,11 +667,9 @@ export async function pruneLetters(dir, { apply = false, log = console.log, now 
     if (sha) files.set(sha, [...(files.get(sha) ?? []), name])
   }
   const deleted = new Set()
-  let shared = 0
   for (const { entry, reason } of out) {
     const names = files.get(entry.sha256) ?? []
     const isShared = kept.has(entry.sha256)
-    if (isShared) shared++
     const what = isShared ? 'file kept: another URL stores the same content' : names.length ? names.join(', ') : 'no file'
     log(`${apply ? 'removed' : 'would remove'} ${reason} ${entry.land} ${entry.draft} „${entry.title}" ${entry.url} (${what})`)
     if (!apply) continue
@@ -578,10 +682,37 @@ export async function pruneLetters(dir, { apply = false, log = console.log, now 
     }
     await appendFile(indexPath, JSON.stringify({ url: entry.url, land: entry.land, draft: entry.draft, title: entry.title, removed: reason, removedAt: now() }) + '\n')
   }
-  const toDelete = new Set(out.filter(({ entry }) => !kept.has(entry.sha256)).flatMap(({ entry }) => files.get(entry.sha256) ?? []))
-  log(`prune: ${out.length} stored letters, Stellungnahmen or unnamed files, ${toDelete.size} files ${apply ? 'deleted' : 'to delete'}, ${shared} kept for another URL` +
+
+  // The bytes from the index, once per content.
+  const going = new Map()
+  const sharedFiles = new Set()
+  for (const { entry } of out) {
+    const names = files.get(entry.sha256) ?? []
+    if (kept.has(entry.sha256)) names.forEach((n) => sharedFiles.add(n))
+    else if (names.length) going.set(entry.sha256, { names, bytes: entry.bytes ?? 0 })
+  }
+  const fileCount = [...going.values()].reduce((a, g) => a + g.names.length, 0)
+  const bytes = [...going.values()].reduce((a, g) => a + g.bytes, 0)
+
+  if (out.length) {
+    const byLand = new Map()
+    for (const { entry, reason } of out) {
+      const row = byLand.get(entry.land) ?? Object.fromEntries(PRUNE_REASONS.map((r) => [r, 0]))
+      row[reason]++
+      byLand.set(entry.land, row)
+    }
+    const total = Object.fromEntries(PRUNE_REASONS.map((r) => [r, out.filter((o) => o.reason === r).length]))
+    const width = Math.max(4, ...[...byLand.keys()].map((l) => String(l).length))
+    const row = (land, cells) => `  ${land.padEnd(width)}${cells.map((c, i) => `  ${String(c).padStart(PRUNE_REASONS[i].length)}`).join('')}`
+    log('prune: URLs by Land and reason')
+    log(row('Land', PRUNE_REASONS))
+    for (const land of [...byLand.keys()].sort()) log(row(String(land), PRUNE_REASONS.map((r) => byLand.get(land)[r])))
+    log(row('all', PRUNE_REASONS.map((r) => total[r])))
+  }
+  const filesWord = (n) => `${n} ${n === 1 ? 'file' : 'files'}`
+  log(`prune: ${out.length} URLs, ${filesWord(fileCount)} ${apply ? 'deleted' : 'to delete'} (${bytes} bytes), ${filesWord(sharedFiles.size)} kept for a URL that stays` +
     (apply ? '' : '; dry run, nothing changed (add --apply to remove)'))
-  return { entries: out.length, files: toDelete.size, shared }
+  return { entries: out.length, files: fileCount, bytes, shared: sharedFiles.size }
 }
 
 function extensionOf(url, contentType) {
@@ -593,27 +724,51 @@ function extensionOf(url, contentType) {
   return 'bin'
 }
 
+/**
+ * The one test every address the run asks for a document passes, the first
+ * and every redirect alike: why it is refused, or null where it may be
+ * asked. Over https only, to a host today's list names (`hosts`, whose
+ * robots.txt was read this run), not to a host blocked for the run
+ * (`blocked`, the live set: a host that answers 403 or 429 mid-run is in it
+ * from then on), and not to a path with query its robots.txt excludes.
+ * @param {Set<string>} hosts
+ * @param {Set<string>} blocked
+ * @param {Map<string, { allow: boolean, pattern: string }[]>} rulesByHost
+ * @returns {(at: URL) => string | null}
+ */
+function addressRefusal(hosts, blocked, rulesByHost) {
+  return (at) => {
+    if (at.protocol !== 'https:') return 'not https'
+    if (!hosts.has(at.host)) return 'host not in today\'s list'
+    if (blocked.has(at.host)) return 'host blocked for this run'
+    if (!robotsAllows(rulesByHost.get(at.host) ?? [], at.pathname + at.search)) return 'excluded by robots.txt'
+    return null
+  }
+}
+
 // Streamed to a file and hashed on the way: held whole in memory, the PDFs of
 // the first run (up to 9.6 MB each) took the job to its MemoryMax and into
 // swap (02.11.2026) — V8 sees no reason to free a buffer it may reuse.
-async function fetchFollowing(url, hosts, fetchImpl) {
+async function fetchFollowing(url, refusal, fetchImpl) {
   const signal = AbortSignal.timeout(120_000)
   for (let hop = 0; hop <= MAX_HOPS; hop++) {
-    const at = new URL(url)
-    if (at.protocol !== 'https:' || !hosts.has(at.host)) return { error: `not fetched: ${url}` }
+    const refused = refusal(new URL(url))
+    if (refused) return { error: hop ? `redirect to ${url} not followed: ${refused}` : `not fetched: ${url}: ${refused}` }
     const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT }, redirect: 'manual', signal })
     const location = res.headers.get('location')
-    if (res.status < 300 || res.status > 399 || !location) return { res }
+    if (res.status < 300 || res.status > 399 || !location) return { res, host: new URL(url).host }
     await res.body?.cancel()
     url = new URL(location, url).href
   }
   return { error: `more than ${MAX_HOPS} redirects` }
 }
 
-async function fetchDocument(url, docsDir, hosts, fetchImpl) {
-  const { res, error } = await fetchFollowing(url, hosts, fetchImpl)
+// `host` is the host that gave the last answer, after any redirect: the one
+// to leave alone when it answers 403 or 429.
+async function fetchDocument(url, docsDir, refusal, fetchImpl) {
+  const { res, host, error } = await fetchFollowing(url, refusal, fetchImpl)
   if (!res) return { status: 0, error }
-  if (!res.ok) return { status: res.status }
+  if (!res.ok) return { status: res.status, host }
   const contentType = res.headers.get('content-type') ?? ''
   // A WAF's block page or a relaunch's start page arrives as 200 text/html;
   // archived, it would stand for the document. Asked again tomorrow.
@@ -670,7 +825,7 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
 
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
-  const { wanted, seen, hosts, postbackOnly, malformed, withheld } = selectWanted(body.items, known)
+  const { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored } = selectWanted(body.items, known)
 
   // One pause between any two requests to the Länder, robots.txt and documents alike.
   let requests = 0
@@ -679,12 +834,16 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
   }
   // Each host's robots.txt before its first document; what it excludes is
   // neither fetched nor written to the index, so tomorrow asks again.
-  const { rulesByHost, blocked } = await readRobotsOf([...new Set(wanted.map((d) => d.host))], { fetchImpl, pace, log })
+  const { rulesByHost, blocked } = await readRobotsOf([...hosts], { fetchImpl, pace, log })
+  // applyRobots counts the first hop's exclusions for the summary line; the
+  // same rules hold for every redirect through `refusal` below.
   const { allowed, excluded } = applyRobots(wanted, rulesByHost)
   for (const [host, n] of excluded) log(`robots.txt of ${host} excludes ${n} new documents; not fetched, asked again tomorrow`)
   const excludedCount = [...excluded.values()].reduce((a, b) => a + b, 0)
 
   const blockedHosts = new Set(blocked)
+  // A refused redirect is a failed document: no index line, asked again tomorrow.
+  const refusal = addressRefusal(hosts, blockedHosts, rulesByHost)
   let stored = 0, gone = 0, failed = 0, skipped = 0, fetches = 0, storedBytes = 0
   for (const { host, ...doc } of allowed) {
     if (blockedHosts.has(host)) { skipped++; continue }
@@ -705,7 +864,7 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
     fetches++
     let result
     try {
-      result = await fetchDocument(doc.url, docsDir, hosts, fetchImpl)
+      result = await fetchDocument(doc.url, docsDir, refusal, fetchImpl)
     } catch (err) {
       failed++
       log(`failed ${doc.url}: ${err.message}`)
@@ -721,23 +880,27 @@ export async function main({ dir = DIR, app = APP, fetchImpl = fetch, pauseMs = 
       gone++
     } else {
       failed++
-      log(`failed ${doc.url}: HTTP ${result.status}${result.error ? `, ${result.error}` : ''}`)
-      if (result.status === 403 || result.status === 429) blockedHosts.add(host)
+      log(`failed ${doc.url}: HTTP ${result.status}${result.host && result.host !== host ? ` from ${result.host}` : ''}${result.error ? `, ${result.error}` : ''}`)
+      // The host that answered, which a redirect may have changed, is the one left alone.
+      if (result.status === 403 || result.status === 429) blockedHosts.add(result.host ?? host)
     }
   }
-  log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files (not stored), ${excludedCount} excluded by robots.txt` +
+  log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
+    // Not fetched is not gone: until the prune has run, what was taken before the rule is still in the store.
+    `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which --prune --apply removes` : ''}), ` +
+    `${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
     `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
 }
 
 /** The command line: the daily run, or the prune (see the head). */
 async function run(args) {
-  const prune = args.includes('--prune-letters')
-  const unknown = args.filter((a) => a !== '--prune-letters' && a !== '--apply')
-  if (unknown.length || (args.includes('--apply') && !prune)) {
-    throw new Error(`usage: laender-archive.mjs [--prune-letters [--apply]]; not understood: ${args.join(' ')}`)
+  const pruning = args.includes('--prune')
+  const unknown = args.filter((a) => a !== '--prune' && a !== '--apply')
+  if (unknown.length || (args.includes('--apply') && !pruning)) {
+    throw new Error(`usage: laender-archive.mjs [--prune [--apply]]; not understood: ${args.join(' ')}`)
   }
-  if (prune) await pruneLetters(DIR, { apply: args.includes('--apply') })
+  if (pruning) await prune(DIR, { apply: args.includes('--apply') })
   else await main()
 }
 
