@@ -362,6 +362,87 @@ export const DATENLAGE_FIGURES: readonly DatenlageFigure[] = [
     date: '14.11.2026',
   },
   ...datenlageLinkFigures(),
+  /*
+   * „Abstimmung" (05.12.2026): how often the source gives the vote where the monitor reads
+   * it, each count where its cell is. Typed, from the readers' caches and Parliament's
+   * records; the lists carry no vote, so the count of the lists holds none of them.
+   */
+  {
+    // api-exploration List 101, „Coverage, measured 2026-09-24": club arrays on 108 of the 110
+    // voted Vorlagen of GP XXVIII; the two others carry upstream's word instead.
+    source: 'bund',
+    step: 'vote',
+    text: 'Bei 108 nennt das Parlament die Abstimmung der dritten Lesung nach Klubs.',
+    population: '110 Regierungsvorlagen der XXVIII. Gesetzgebungsperiode mit Abstimmung',
+    date: '24.09.2026',
+  },
+  {
+    // api-exploration §1, „The Bundesrat's decision and its vote": the club shape on 84 of the
+    // 137 records with „Plenarberatungen BR"; 48 of the rest say „Einstimmig".
+    source: 'bund',
+    step: 'vote',
+    text: 'Bei 84 nennt das Parlament den Beschluss des Bundesrats nach Klubs, bei 48 „einstimmig“.',
+    population: '137 Regierungsvorlagen der XXVIII. Gesetzgebungsperiode, die der Bundesrat beriet',
+    date: '05.12.2026',
+  },
+  {
+    // api-exploration §1, „The movers of an Abänderungsantrag, by Klub": 29 motions adopted in
+    // the deciding session of a Vorlage of GP XXVIII, every code a Klub.
+    source: 'bund',
+    step: 'vote',
+    text: 'Bei jedem nennt das Parlament die Klubs, die ihn einbrachten.',
+    population: '29 angenommene Abänderungsanträge zu Regierungsvorlagen der XXVIII. Gesetzgebungsperiode',
+    date: '05.12.2026',
+  },
+  {
+    // docs/decisions/laender.md, „Landtag votes read"; `LAND_VOTE_GAP_DE.ktn`.
+    source: 'ktn',
+    step: 'vote',
+    text: 'Bei keinem nennen die Seiten eine Abstimmung.',
+    population: '35 Beschlüsse auf den Seiten des Verfassungsdienstes von 2021 und 2026',
+    date: '05.12.2026',
+  },
+  {
+    // docs/decisions/laender.md, „Landtag votes read": 86 records in the cache.
+    source: 'ooe',
+    step: 'vote',
+    text: 'Bei 64 nennt das Verzeichnis die Klubs, bei 17 nur „mehrstimmig“.',
+    population: '81 Beschlüsse des Landtags',
+    date: '05.12.2026',
+  },
+  {
+    // docs/decisions/laender.md, „Landtag votes read": 22 name the Klubs, 29 „einstimmig".
+    source: 'sbg',
+    step: 'vote',
+    text: 'Bei 53 las der Monitor die Abstimmung aus dem Bericht.',
+    population: '54 Berichte des Ausschusses',
+    date: '05.12.2026',
+  },
+  {
+    // `LAND_VOTE_GAP_DE` (`sbgNoReport`): the law page then says so.
+    source: 'sbg',
+    step: 'vote',
+    text: 'Bei 6 verknüpft das RIS keinen Bericht des Ausschusses.',
+    population: '374 Gesetze mit verknüpfter Regierungsvorlage',
+    date: '05.12.2026',
+  },
+  {
+    // `tirolCommitteeVote`: 22 of the 26 Gesetzesvorlagen in the cache; the four without, two
+    // of 2025 and two still before the committee.
+    source: 't',
+    step: 'vote',
+    text: 'Bei 22 nennt das Verzeichnis die Abstimmung im Ausschuss.',
+    population: '26 Gesetzesvorlagen',
+    date: '05.12.2026',
+  },
+  {
+    // docs/decisions/laender.md, „Landtag votes read": the plenary 0 of 20.
+    source: 't',
+    step: 'vote',
+    text: 'Bei keiner nennt das Verzeichnis die Abstimmung im Plenum.',
+    population: '20 Gesetzesvorlagen, die der Landtag beschloss',
+    date: '05.12.2026',
+  },
 ]
 
 /* ------------------------------------------------------------------ */

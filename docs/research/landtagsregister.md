@@ -483,6 +483,46 @@ ein Vermerk je Inhaltsseite, wie ihn auch die Entwurfsseite trägt
 nicht. `https://www.wien.gv.at/robots.txt` sperrt `/infodat/ergli` und
 `/infodat/sukri`, nicht die heutigen Pfade.
 
+## Abstimmungen
+
+**Stand 05.12.2026.** Ob ein Landtag veröffentlicht, wie er über ein Gesetz
+abgestimmt hat, nach Klubs, für vier Länder nachgesehen, für die der Monitor
+dazu nichts las. Jede Anfrage einmal über `scripts/lib/http.ts`, nacheinander,
+mindestens fünf Sekunden Abstand je Host; keine 403. Die übrigen fünf Länder:
+`docs/decisions/laender.md`, „A Landtag's vote".
+
+- **Kärnten:** `https://www.ktn.gv.at/robots.txt` lautet `User-agent: *` /
+  `Disallow: /` (nur Googlebot, Bingbot und Vorschauen sozialer Netze
+  erlaubt). Dort stehen die Protokolle des Landtags; gelesen wurde nach
+  dieser Antwort nichts. Ob sie die Abstimmung nennen, ist offen. 1 Anfrage.
+- **Niederösterreich:** Die Seite einer Regierungsvorlage nennt keine
+  Abstimmung; ihr letzter Schritt „Behandlung und Beschluss – n.
+  Landtagssitzung" verweist auf die Seite der Sitzung, und die nennt bei
+  jedem Punkt eine „Abstimmung": „Antrag einstimmig angenommen"
+  (Ltg.-1056/XX-2026, Sitzung vom 24.09.2026; Ltg.-992/XX-2026, 18.06.2026),
+  „Antrag angenommen : Zustimmung ÖVP, FPÖ, SPÖ, NEOS, Ablehnung GRÜNE".
+  Anträge in derselben Zeile nennen den Abgeordneten, der sie stellt. 5
+  Anfragen.
+- **Steiermark:** Das stenographische Protokoll auf
+  `www.landtag.steiermark.at` (deren `robots.txt` `/cms/dokumente/` erlaubt)
+  nennt die Abstimmung über den Antrag des Ausschusses: „mit den Stimmen der
+  FPÖ, ÖVP, SPÖ und NEOS", „Ich sehe die einstimmige Annahme" (Sitzung vom
+  19.05.2026, zwei Regierungsvorlagen); einmal nur „mit den Stimmen der
+  beiden Regierungsparteien". Tagesordnung und Ergebnisse verweisen in
+  PALLAST, der seit 25.11.2026 nicht antwortet; PALLAST wurde nicht gefragt.
+  4 Anfragen.
+- **Vorarlberg:** Die Einträge des LIS nennen „Status: Angenommen", keine
+  Abstimmung (130/2026). Das Protokoll der Sitzung vom 7. Juni 2023, das
+  neueste im Verzeichnis, nennt sie: „Das sind sämtliche Abgeordneten, mit
+  Ausnahme, der Abgeordneten, der FPÖ, und damit ist die Beilage 74/2023 in
+  zweiter Lesung, mehrheitlich, angenommen", ebenso in dritter Lesung;
+  „einstimmig angenommen" bei anderen Beilagen. Das PDF liegt bei
+  `agi-imc.de` (der Host antwortet auf `robots.txt` mit 404), eingebettet in
+  den Eintrag des LIS. Neuere Protokolle führt das Verzeichnis nicht; im
+  selben Verzeichnis stehen Protokolle der Landesversammlung von 1919, es
+  wird offenbar nachgetragen. Die Aussendungen des Landtagspräsidenten
+  kündigen eine Sitzung an, ohne ihre Abstimmungen. 10 Anfragen.
+
 ## Nicht geprüft
 
 - **Tirol, alles:** Die Landtagsevidenz wurde wegen ihrer `robots.txt`
@@ -506,5 +546,9 @@ nicht. `https://www.wien.gv.at/robots.txt` sperrt `/infodat/ergli` und
 - **Wien:** der Typ „Initiativantrag" als eigene Liste; ob Petitionen als
   Vorgang stehen.
 - **Salzburg, Kärnten, Steiermark (Landtagsseite):** `robots.txt`.
+- **Abstimmungen, Kärnten:** ob die Protokolle des Landtags die Abstimmung
+  nennen; ihr Host schließt Programme aus („Abstimmungen" oben).
+- **Abstimmungen, Vorarlberg:** wo der Landtag seine Protokolle seit Ende
+  2023 veröffentlicht; das LIS führt sie bis Juni 2023.
 - **Zahlen:** Sie sind die Zahlen, die das Register über seiner Liste nennt,
   an dem Tag; nachgezählt wurde keine.

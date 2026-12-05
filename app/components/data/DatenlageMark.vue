@@ -18,8 +18,10 @@
  * GEOMETRY of the maintainer's mock (`svg_mark_f` of round 6, variant F2),
  * at the swatches' sizes: 24 × 12 in a legend, an opened row and an
  * opened step, and in a cell; 20 × 12 in a cell of a sheet under 20rem
- * (`size="cell"`), with the mock's narrow strokes, so ten columns on a
- * 320 px phone keep about 8 px between two marks. Inside a solid
+ * (`size="cell"`), with the mock's narrow strokes, so eleven columns on a
+ * 320 px phone keep about 6 px between two marks (8 px with ten, until
+ * „Abstimmung" came on 05.12.2026; two dotted frames side by side still
+ * stand apart, seen in a screenshot that day). Inside a solid
  * frame the fill is flush; inside brackets or dots it is set in by 1.3, so
  * the frame stays visible around a dark fill. The brackets close both ends
  * and leave the middle of the top and the bottom open; the dots are round

@@ -432,6 +432,9 @@ const readLands = LANDS.flatMap((source) => (r.lands[source.key].read ? [{ sourc
 const kinds = (c: DatenlageLandCount) => [c.gesetz, c.verordnung]
 const groups = (c: DatenlageLandCount) => kinds(c).flatMap((k) => [k.open, k.closed, k.fristUnknown])
 
+/* „Abstimmung" (05.12.2026) has no rule here: the lists carry no vote, so no count of
+ * them can decide its cells. They rest on the readers' caches and the memos named beside
+ * them (`LAND_VOTE` in `shared/utils/datenlage.ts`). */
 describe('the states kept by hand, against the record', () => {
   it('reads at least one Land, so no rule passes by silence', () => {
     expect(readLands.length).toBeGreaterThan(0)

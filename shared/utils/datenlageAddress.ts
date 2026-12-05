@@ -35,6 +35,7 @@ export const DATENLAGE_STEP_ID: Readonly<Record<DatenlageStep, string>> = {
   statements: 'stellungnahmen',
   statementCount: 'zahl-der-stellungnahmen',
   way: 'weg',
+  vote: 'abstimmung',
   texts: 'texte-im-vergleich',
   kundmachung: 'kundmachung',
 }

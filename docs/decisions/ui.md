@@ -427,7 +427,8 @@ the reasoning in full stands in that component's header comment.
   day had them the other way round, the Länder's codes over the columns,
   and a section „Nach Quelle" that repeated every cell per source; turned,
   opening a row is opening a source, and the section is gone. A source
-  opens in place to its sentence and its ten steps, each with its mark and
+  opens in place to its sentence and its steps (eleven since „Abstimmung",
+  05.12.2026), each with its mark and
   words (`?quelle=`). A step opens from its column head to the sources
   grouped by state, each state under its mark, in a panel under the head,
   its head on the selected ground (`?schritt=`). One of the two at a time,

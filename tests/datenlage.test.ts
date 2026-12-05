@@ -62,20 +62,20 @@ describe('datenlage', () => {
   })
 
   it('names each step by its one name, the same in its head (03.12.2026; „Textgegenüberstellung", „Änderungen" until the maintainer read the names)', () => {
-    expect(DATENLAGE_STEPS.map((s) => s.label)).toEqual(['Verordnungen', 'Archiv', 'Textgegenüberstellung', 'EU-Bezug', 'Frist', 'Stellungnahmen', 'Anzahl', 'Weg', 'Texte', 'Kundmachung'])
+    expect(DATENLAGE_STEPS.map((s) => s.label)).toEqual(['Verordnungen', 'Archiv', 'Textgegenüberstellung', 'EU-Bezug', 'Frist', 'Stellungnahmen', 'Anzahl', 'Weg', 'Abstimmung', 'Texte', 'Kundmachung'])
     for (const step of DATENLAGE_STEPS) {
       expect(step.label).toBe(DATENLAGE_NAMES_DE.steps[step.key])
       // The head is the name, with at most soft hyphens where it may break.
       expect(step.head.replaceAll('\u00AD', '')).toBe(step.label)
     }
     expect(DATENLAGE_STEPS.filter((s) => s.head !== s.label).map((s) => s.head.split('\u00AD'))).toEqual([
-      ['Verord', 'nungen'], ['Text', 'gegen', 'über', 'stellung'], ['Stellung', 'nahmen'], ['Kund', 'machung'],
+      ['Verord', 'nungen'], ['Text', 'gegen', 'über', 'stellung'], ['Stellung', 'nahmen'], ['Abstim', 'mung'], ['Kund', 'machung'],
     ])
     expect(new Set(DATENLAGE_STEPS.map((s) => s.label)).size).toBe(DATENLAGE_STEPS.length)
   })
 
-  it('keeps the steps\' anchors', () => {
-    expect(DATENLAGE_STEPS.map((s) => s.id)).toEqual(['verordnungsentwuerfe', 'abgeschlossene', 'textgegenueberstellung', 'eu-bezug', 'frist', 'stellungnahmen', 'zahl-der-stellungnahmen', 'weg', 'texte-im-vergleich', 'kundmachung'])
+  it('keeps the steps\' anchors, „Abstimmung" new among them (05.12.2026)', () => {
+    expect(DATENLAGE_STEPS.map((s) => s.id)).toEqual(['verordnungsentwuerfe', 'abgeschlossene', 'textgegenueberstellung', 'eu-bezug', 'frist', 'stellungnahmen', 'zahl-der-stellungnahmen', 'weg', 'abstimmung', 'texte-im-vergleich', 'kundmachung'])
   })
 
   /*
@@ -114,7 +114,8 @@ describe('datenlage', () => {
     it('reaches every cell of the three sheets, the drafts\' among them', () => {
       // „Anliegen" fourteen rows with cells since Wien's left (04.12.2026); Wien's row without
       // marks, back the same day, has none (`DatenlageSheetAbsentRow`).
-      expect(cells).toHaveLength(10 * 10 + 8 + 14 * 7)
+      // Eleven steps of the drafts since „Abstimmung" (05.12.2026).
+      expect(cells).toHaveLength(10 * 11 + 8 + 14 * 7)
       for (const { at, cell } of cells) expect(DATENLAGE_MARK_ORDER, at).toContain(datenlageCellMark(cell))
     })
 
@@ -277,8 +278,29 @@ describe('the matrix of the overview (03.12.2026)', () => {
     expect(of('stmk').way).toEqual({ source: 'partial', monitor: 'none', text: 'das RIS nennt zu jedem Gesetz Vorlage und Ausschussbericht, erst nach der Kundmachung; die Seite der Begutachtung nennt keine Vorlage' })
     expect(of('stmk').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Landesgesetzblatt im RIS; ob der Landtag Vorlage und Beschluss mit Gesetzestext führt, ist offen' })
     expect(of('vbg').verordnungen).toEqual({ source: 'partial', monitor: 'none', text: 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort' })
-    // No cell of the drafts' sheet is „nicht erhoben“ since.
+    // No cell of the drafts' sheet is „nicht erhoben“ since, „Abstimmung" included: every Land
+    // was surveyed before it came (05.12.2026).
     for (const source of DATENLAGE_SOURCES) for (const [step, c] of Object.entries(source.cells)) expect(c.source, `${source.key} · ${step}`).not.toBe('unknown')
+  })
+
+  /*
+   * „Abstimmung" (05.12.2026, docs/decisions/laender.md, „A Landtag's vote"): a vote the
+   * monitor does not find is the Land's gap only with proof that it publishes none, which no
+   * Land has given, so no Land's cell is „nicht veröffentlicht". Where the Landtag's protocols
+   * are the only place left, the cell names them; where they stand behind a robots.txt that
+   * shuts out programs (Kärnten), the cell is „für Programme gesperrt".
+   */
+  it('says per source whether it publishes the vote by Klub, and never books a vote the monitor lacks to a Land (05.12.2026)', () => {
+    const vote = Object.fromEntries(DATENLAGE_SOURCES.map((s) => [s.key, datenlageCellMark(s.cells.vote)]))
+    expect(vote).toEqual({ bund: 'published', bgld: 'publishedNone', ktn: 'closed', noe: 'publishedNone', ooe: 'published', sbg: 'published', stmk: 'publishedNone', t: 'partial', vbg: 'publishedNone', w: 'publishedNone' })
+    for (const source of DATENLAGE_SOURCES) expect(source.cells.vote.source, source.key).not.toBe('none')
+    const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells.vote.text!
+    // The places not read are named: Kärnten's protocols behind its robots.txt, Tirol's not read (05.12.2026).
+    expect(of('ktn')).toMatch(/^die Protokolle des Landtags stehen auf den Seiten des Landes, deren robots.txt Programme ausschließt/)
+    expect(of('noe')).toMatch(/Seite der Sitzung im Register des Landtags/)
+    expect(of('stmk')).toMatch(/stenographische Protokoll der Sitzung/)
+    expect(of('t')).toMatch(/Abstimmung im Ausschuss.*eigenen Zeile; ob die Protokolle die im Plenum nennen, ist offen$/)
+    expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)
   })
 
   it('takes its levels from the one list the site keeps, as /wege does', () => {
@@ -331,7 +353,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
 
   it('lists every step once in the second fold, under its phase, in the columns\' order', () => {
     expect(DATENLAGE_NAMES_DE.stepsFold).toBe('Was die Schritte heißen')
-    expect(DATENLAGE_PHASES.map((p) => [p.label.replaceAll('\u00AD', ''), p.steps.length])).toEqual([['Der Entwurf', 4], ['Die Begutachtung', 3], ['Nach der Begutachtung', 3]])
+    expect(DATENLAGE_PHASES.map((p) => [p.label.replaceAll('\u00AD', ''), p.steps.length])).toEqual([['Der Entwurf', 4], ['Die Begutachtung', 3], ['Nach der Begutachtung', 4]])
     const listed = DATENLAGE_PHASES.flatMap((p) => p.steps)
     expect(listed).toEqual(DATENLAGE_STEP_KEYS)
     for (const step of DATENLAGE_STEPS) expect(step.question.length, step.key).toBeGreaterThan(0)
@@ -418,10 +440,11 @@ describe('every figure where its mark is (03.12.2026)', () => {
     const joint = DATENLAGE_STEP_KEYS.flatMap((step) => datenlageSheetJointFiguresAt(sheet, step))
     const reached = [...rows.flatMap((row) => DATENLAGE_STEP_KEYS.flatMap((step) => datenlageSheetFiguresAt(sheet, row, step))), ...joint]
     const words = (f: { text: string; population: string; date: string }) => `${f.text} — ${f.population}, ${f.date}`
-    // Eighteen in the matrix (seventeen at a source's cell, one on the Länder's line), each once:
-    // eight until the counts of „Was der Monitor selbst erschließt" (eight) and of „Was wieder
-    // verschwindet" (two) came to their cells (04.12.2026).
-    expect(reached).toHaveLength(18)
+    // Twenty-seven in the matrix (twenty-six at a source's cell, one on the Länder's line), each
+    // once: eight until the counts of „Was der Monitor selbst erschließt" (eight) and of „Was
+    // wieder verschwindet" (two) came to their cells (04.12.2026), eighteen until the nine of
+    // „Abstimmung" (05.12.2026).
+    expect(reached).toHaveLength(27)
     expect(reached.map(words).sort()).toEqual(DATENLAGE_FIGURES.map(words).sort())
     for (const f of DATENLAGE_FIGURES) {
       const at = f.source === 'laender' ? datenlageSheetJointFiguresAt(sheet, f.step) : datenlageSheetFiguresAt(sheet, f.source, f.step)
@@ -436,14 +459,15 @@ describe('every figure where its mark is (03.12.2026)', () => {
       { step: 'vorhaben', rows: ['eu'], joint: null, text: 'Zu keinem fand der Monitor im Portal das Vorhaben.', population: '15 Vorschläge der Kommission aus der Zeit vor 2017, eine Stichprobe', date: '14.11.2026' },
     ])
     expect(DATENLAGE_EU_FIGURES[2]).toMatchObject({ text: 'Bei 50 nennt EUR-Lex mehrere Daten, ohne zu sagen, welches die allgemeine Frist ist.', population: '168 Richtlinien mit Umsetzungsdatum', date: '04.11.2026' })
-    // The drafts' sheet carries the same eighteen, the Länder's on a line of its own and in no Land's row.
-    expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(18)
+    // The drafts' sheet carries the same twenty-seven, the Länder's on a line of its own and in no Land's row.
+    expect(DATENLAGE_DRAFT_SHEET.figures).toHaveLength(27)
     expect(DATENLAGE_DRAFT_SHEET.figures.filter((f) => f.joint !== null)).toEqual([expect.objectContaining({ step: 'eu', joint: 'Länder', rows: [] })])
   })
 
-  it('shows the Bund\'s four figures at steps in its opened row, one per step', () => {
+  it('shows the Bund\'s figures at five steps in its opened row: one each, three at „Abstimmung" (05.12.2026)', () => {
     const bund = DATENLAGE_STEP_KEYS.filter((step) => datenlageSheetFiguresAt(DATENLAGE_DRAFT_SHEET, 'bund', step).length > 0)
-    expect(bund).toEqual(['tgu', 'eu', 'statements', 'kundmachung'])
+    expect(bund).toEqual(['tgu', 'eu', 'statements', 'vote', 'kundmachung'])
+    expect(DATENLAGE_STEP_KEYS.map((step) => datenlageSheetFiguresAt(DATENLAGE_DRAFT_SHEET, 'bund', step).length).filter((n) => n > 0)).toEqual([1, 1, 1, 3, 1])
   })
 })
 
@@ -488,9 +512,10 @@ describe('what an opened step says the monitor would need (04.12.2026)', () => {
     expect(JSON.stringify(DATENLAGE_MATRIX_DE)).not.toContain('Ziel')
   })
 
-  it('names the thing needed in eight steps, the three recast from what a Land does among them', () => {
+  it('names the thing needed in nine steps, the three recast from what a Land does among them, and „Abstimmung" (05.12.2026)', () => {
     const needed = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.needed).map((s) => [s.key, s.needed]))
-    expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'frist', 'statements', 'statementCount', 'way', 'kundmachung'])
+    expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'frist', 'statements', 'statementCount', 'way', 'vote', 'kundmachung'])
+    expect(needed.vote).toBe('Im Registereintrag der Vorlage die Abstimmung des Landtags, nach Klubs.')
     expect(needed.archive).toBe('Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.')
     expect(needed.way).toBe('Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.')
     expect(needed.kundmachung).toBe('Im Registereintrag das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')

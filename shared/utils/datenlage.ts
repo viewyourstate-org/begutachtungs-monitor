@@ -40,7 +40,9 @@
  * A count of the monitor's own lists checks the states (03.12.2026,
  * `DATENLAGE_COUNT`, `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts`
  * holds each state a list count can decide against it, and figures at the
- * cells are composed from it.
+ * cells are composed from it. It decides none at „Abstimmung"
+ * (05.12.2026): the lists carry no vote, so those cells rest on the readers'
+ * caches and the memos their comments name.
  * The count and every figure stand in `datenlageFigures.ts`, so this module
  * carries no data and a page that reads a cell does not load the record.
  *
@@ -80,7 +82,7 @@ import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
  */
 export const DATENLAGE_CHECKED_ON = '2026-12-04'
 
-export type DatenlageStep = CoverageRow | 'statementCount' | 'eu'
+export type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
 export interface DatenlageStepInfo {
   key: DatenlageStep
@@ -95,7 +97,9 @@ export interface DatenlageStepInfo {
   /**
    * What the monitor would need of a source to show the step, from the
    * „Ziel" of the matching gap in `docs/research/laender-luecken.md`, a
-   * memo about the Länder. Absent where the memo names none. A need, never
+   * memo about the Länder. Absent where the memo names none, except at
+   * „Abstimmung", whose need the step brought with it (05.12.2026: the memo
+   * has the row „Landtagsbeschluss" and no „Ziel" for it). A need, never
    * a goal for the Länder (`docs/decisions/ui.md`, „An opened step ends in
    * what the monitor would need").
    */
@@ -138,6 +142,7 @@ export const DATENLAGE_NAMES_DE = {
     statements: 'Stellungnahmen',
     statementCount: 'Anzahl',
     way: 'Weg',
+    vote: 'Abstimmung',
     texts: 'Texte',
     kundmachung: 'Kundmachung',
   },
@@ -145,6 +150,7 @@ export const DATENLAGE_NAMES_DE = {
     verordnungen: `Verord${SHY}nungen`,
     tgu: `Text${SHY}gegen${SHY}über${SHY}stellung`,
     statements: `Stellung${SHY}nahmen`,
+    vote: `Abstim${SHY}mung`,
     kundmachung: `Kund${SHY}machung`,
   },
   bundRow: 'Parlament und RIS',
@@ -244,6 +250,18 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     // §2 (Salzburg, Wien) and §6b (Kärnten).
     needed: 'Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.',
   },
+  // 05.12.2026, the maintainer's decision: the pages show a Klub's vote where the source
+  // records it (`docs/decisions/framing.md`, „A Klub is named where the source names it"), so
+  // this page says per source whether it publishes the vote and whose gap a missing one is
+  // (`docs/decisions/laender.md`, „A Landtag's vote"). After „Weg": the vote is a fact of
+  // the Beschluss that step names; „Texte" and „Kundmachung" follow the text, not the act.
+  // The plenary's vote is the step; a committee's vote is not it (Tirol's own row).
+  {
+    key: 'vote',
+    ...stepName('vote'),
+    question: 'Wie im Nationalrat oder im Landtag über den Beschluss abgestimmt wurde, nach Klubs.',
+    needed: 'Im Registereintrag der Vorlage die Abstimmung des Landtags, nach Klubs.',
+  },
   {
     key: 'texts',
     ...stepName('texts'),
@@ -266,11 +284,13 @@ export const DATENLAGE_STEP_KEYS: readonly DatenlageStep[] = DATENLAGE_STEPS.map
  * reader's test, 04.12.2026): over clusters of three marks on a 320 px
  * phone the two names ran 7 px apart, each a little wider than its
  * cluster; broken, they stand some 30 px apart. Wider, nothing breaks.
+ * „Nach der Begutachtung" spans four marks since „Abstimmung" (05.12.2026),
+ * as „Der Entwurf" does, so its name has a third more room than before.
  */
 export const DATENLAGE_PHASES: readonly { id: string; label: string; steps: readonly DatenlageStep[] }[] = [
   { id: 'phase-entwurf', label: 'Der Entwurf', steps: ['verordnungen', 'archive', 'tgu', 'eu'] },
   { id: 'phase-begutachtung', label: `Die Begut${SHY}achtung`, steps: ['frist', 'statements', 'statementCount'] },
-  { id: 'phase-danach', label: `Nach der Begut${SHY}achtung`, steps: ['way', 'texts', 'kundmachung'] },
+  { id: 'phase-danach', label: `Nach der Begut${SHY}achtung`, steps: ['way', 'vote', 'texts', 'kundmachung'] },
 ]
 
 export type DatenlageSourceKey = 'bund' | LandCode
@@ -501,6 +521,70 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
 }
 
 /**
+ * „Abstimmung" (05.12.2026): whether the Land publishes how the Landtag
+ * voted on the Beschluss, by Klub, and whether the monitor reads it. The
+ * draft pages say the same per Beschluss (`LAND_VOTE_GAP_DE` in
+ * `shared/utils/laender.ts`), and by the same evidence: a vote the monitor
+ * does not find is a gap of the Land only with proof that the Land
+ * publishes none, which no Land has given (`docs/decisions/laender.md`, „A
+ * Landtag's vote"). So where the Landtag's protocols are the only place
+ * left, the cell names them as not read, never the Land's gap. The counts
+ * stand at the cells (`DATENLAGE_FIGURES`). The lists carry no vote, so the
+ * count of the lists decides none of these (`tests/datenlageRecord.test.ts`).
+ */
+const LAND_VOTE: Record<LandCode, StateAndText> = {
+  // landtagsregister.md, Burgenland: a Gegenstand's timeline ends in „Beschluss —
+  // Abstimmungsergebnis: angenommen (dafür: …)" (one Initiativantrag read, 22 - 2004). The
+  // monitor reads nothing of the Landtag's register.
+  bgld: ['publishedNone', 'das Register des Landtags nennt beim Beschluss das Abstimmungsergebnis und wer dafür stimmte; gelesen an einem Initiativantrag'],
+  // `LAND_VOTE_GAP_DE.ktn`: the Verfassungsdienst's pages give the Beschluss with its sitting
+  // and no vote (35 of 35, 2021 and 2026). The Landtag's protocols stand on www.ktn.gv.at,
+  // whose robots.txt reads „User-agent: *" / „Disallow: /" (read 05.12.2026,
+  // landtagsregister.md, „Abstimmungen"): shut to programs, so „closed", not „unknown".
+  ktn: ['closed', 'die Protokolle des Landtags stehen auf den Seiten des Landes, deren robots.txt Programme ausschließt; ob sie die Abstimmung nennen, ist nicht gelesen. Die Seiten des Verfassungsdienstes nennen den Beschluss ohne Abstimmung'],
+  // landtagsregister.md, „Abstimmungen" (05.12.2026): a Regierungsvorlage's page ends in
+  // „Behandlung und Beschluss – n. Landtagssitzung", linked to the sitting's page, which
+  // gives „Abstimmung" for every item: „Antrag einstimmig angenommen" (Ltg.-1056/XX and
+  // Ltg.-992/XX), „Antrag angenommen : Zustimmung ÖVP, FPÖ, SPÖ, NEOS, Ablehnung GRÜNE".
+  // Not read by the monitor. `way`: the Land does not link a draft to its Vorlage there.
+  noe: ['publishedNone', 'die Seite der Sitzung im Register des Landtags nennt bei jedem Punkt die Abstimmung: „einstimmig angenommen“ oder die Klubs dafür und dagegen; gelesen an zwei Gesetzen. Den Entwurf verknüpft das Land nicht mit seiner Vorlage dort'],
+  // `oberoesterreich.ts` (the vote after „Antrag angenommen"); docs/decisions/laender.md,
+  // „Landtag votes read": 81 of 81 Beschlüsse in the cache, 64 naming the Klubs, 17
+  // „mehrstimmig" alone. „Veröffentlicht": that the 17 lack the Klubs is the record's; the
+  // Wortprotokolle are not read, so it is no proof that the Land publishes them nowhere.
+  ooe: ['published', 'im Verzeichnis des Landtags nach „Antrag angenommen“, meist mit den Klubs'],
+  // `salzburgLandtag.ts` (`voteOf`): from the committee's report, which RIS links at the law,
+  // so only once it is promulgated (as „Weg"); 53 of 54 reports read, 6 of 374 laws with a
+  // linked Vorlage link no report (`LAND_VOTE_GAP_DE`). Deputies without a Klub are not named
+  // (`withoutDeputies`).
+  sbg: ['published', 'aus dem Bericht des Ausschusses, den das RIS nach der Kundmachung beim Gesetz verlinkt: „einstimmig“ oder mit den Klubs'],
+  // landtagsregister.md, „Abstimmungen" (05.12.2026): the stenographic protocol on
+  // www.landtag.steiermark.at gives the vote on each Ausschuss's motion — „mit den Stimmen der
+  // FPÖ, NEOS, SPÖ, KPÖ und ÖVP die erforderliche Mehrheit gefunden", „Ich sehe die
+  // einstimmige Annahme" (sitting of 19.05.2026, two Regierungsvorlagen); once only „mit den
+  // Stimmen der beiden Regierungsparteien". The agendas link into PALLAST, which has not
+  // answered since 25.11.2026 (`DATENLAGE_ROW_GAPS`).
+  stmk: ['publishedNone', 'das stenographische Protokoll der Sitzung nennt die Abstimmung über den Antrag des Ausschusses: „einstimmig“ oder mit den Klubs; gelesen an zwei Gesetzen einer Sitzung'],
+  // `tirol.ts` (`tirolCommitteeVote`): the Landtagsevidenz gives the vote in the committee's
+  // row only, 22 of 26 Gesetzesvorlagen in the cache; its plenary rows carry none (0 of 20).
+  // The committee's vote shows in a row of its own, never as the plenary's. The Landtag says
+  // the Evidenz holds „sämtliche dazugehörige Protokolle" (landtagsregister.md, Tirol);
+  // whether they give the plenary's vote nobody has read, so „teilweise" stands with the
+  // rest open, as Kärnten's „Texte" does.
+  t: ['partial', 'das Verzeichnis des Landtags nennt die Abstimmung im Ausschuss, und der Monitor zeigt sie in einer eigenen Zeile; ob die Protokolle die im Plenum nennen, ist offen'],
+  // landtagsregister.md, „Abstimmungen" (05.12.2026): the protocol of the sitting of
+  // 07.06.2023, the newest in the LIS, gives the vote in second and third reading with the
+  // Klubs: „Das sind sämtliche Abgeordneten, mit Ausnahme der Abgeordneten der FPÖ, und damit
+  // ist die Beilage 74/2023 in zweiter Lesung mehrheitlich angenommen". The LIS items give
+  // „Status: Angenommen" and no vote; protocols after June 2023 are not in the LIS.
+  vbg: ['publishedNone', 'das Protokoll der Sitzung nennt die Abstimmung in zweiter und dritter Lesung, mit den Klubs, die nicht zustimmen; gelesen an einer Sitzung von 2023, neuere Protokolle führt das Verzeichnis des Landtags nicht'],
+  // landtagsregister.md, Wien: a Beschlussantrag in the Infodat carries „Erledigung" and a
+  // comment with the parties' voting. Not read; and the draft leaves the web with the
+  // Beschluss (`way`, `texts`), so nothing would tie the vote to it.
+  w: ['publishedNone', 'die Infodat hält das Stimmverhalten der Fraktionen in einem Kommentar fest, gesehen an einem Beschlussantrag; der Entwurf geht mit dem Beschluss vom Netz'],
+}
+
+/**
  * A gap sentence for a row as a whole (04.12.2026), under its summary in an
  * opened row: for a source the monitor cannot reach at the moment. The cells
  * keep saying what the source publishes and what the reader takes from it.
@@ -522,7 +606,7 @@ const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
 }
 
 function landSource(land: LandCode): DatenlageSource {
-  const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land] }
+  const steps = { ...LAND_STATE[land], ...LAND_EXTRA[land], vote: LAND_VOTE[land] }
   const cells = Object.fromEntries(Object.entries(steps).map(([step, cell]) => [step, cellOf(cell)])) as Record<DatenlageStep, DatenlageCell>
   return {
     key: land,
@@ -565,6 +649,12 @@ const BUND: DatenlageSource = {
     // That the Parlament names every step is the summary's sentence above.
     way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament nur einen mit der Vorlage' },
     // api-exploration §1 (statements.documents); so-funktionierts #vergleich.
+    // api-exploration §1 „How the clubs voted" and List 101 (the third reading, `content.vote`),
+    // „The Bundesrat's decision and its vote" (`findBundesratDecisions`) and „The movers of an
+    // Abänderungsantrag" (`amendmentMoverClubsOf`), 05.12.2026. Where upstream has no club
+    // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). The committee's
+    // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101).
+    vote: { source: 'published', monitor: 'all', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; eine Abstimmung im Ausschuss nennen die Daten des Verfahrens nicht' },
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Plenum, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },

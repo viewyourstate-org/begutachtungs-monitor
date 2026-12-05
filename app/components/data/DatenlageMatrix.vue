@@ -19,7 +19,10 @@
  *    (`TABLE_NAME_LINE`), equal step columns,
  *    a sticky head of the phases over the step heads, a hairline between
  *    the phases (at 650 px the drafts' ten heads had 48.6 px and
- *    „Kundmachung" overran its column; from 44rem the narrowest is 53.2 px);
+ *    „Kundmachung" overran its column; from 44rem the narrowest was
+ *    53.2 px. Eleven heads since „Abstimmung" (05.12.2026): about 48 px at
+ *    the narrowest table, a 755 px window, and every head fits, each
+ *    long one broken at its soft hyphen);
  *  - below 44rem a block per source, its name on a line of its own and its
  *    marks in one cluster per phase, under a strip that sticks with the
  *    phase names; the step heads are laid flat and invisible, a mark's
