@@ -238,9 +238,18 @@ const happened = (p: EuPortalPublication) => p.published !== null || p.feedbackE
 
 /** The feedback period on an adopted proposal is named as that — the adoption is a day, not a period. */
 const isProposalFeedback = (p: EuPortalPublication) => p.stage === 'ADOPTION_WORKFLOW' && withPeriod(p)
+/**
+ * The COM number of a publication, by the same test that joins it to a
+ * proposal's page (`euProposalPathOfReference`): a door's name, a block's
+ * heading and the „Nummer" row read one predicate, so a card always names
+ * a block the page shows.
+ */
+const comNumberOf = (p: EuPortalPublication) => (euProposalPathOfReference(p.reference) ? p.reference!.trim() : null)
 /** A door's name for feedback on a proposal: by its COM number where the publication carries one. */
-const proposalDoorName = (p: EuPortalPublication) =>
-  p.reference && /^COM\(/.test(p.reference) ? EU_RAIL_DE.portal.proposalFeedbackOn(p.reference) : EU_RAIL_DE.portal.proposalFeedback
+const proposalDoorName = (p: EuPortalPublication) => {
+  const com = comNumberOf(p)
+  return com ? EU_RAIL_DE.portal.proposalFeedbackOn(com) : EU_RAIL_DE.portal.proposalFeedback
+}
 
 /**
  * A publication of the Commission's own station as a fact: with a period,
@@ -329,11 +338,63 @@ function proposalGroupsOf(track: Track, pubs: readonly EuPortalPublication[]): P
     const known = groups.find((g) => g.key === key)
     if (known) known.pubs.push(p)
     else {
-      const reference = path ? p.reference!.trim() : null
+      const reference = comNumberOf(p)
       groups.push({ key, path, reference, heading: reference ?? (p.published ? DE.proposalOn(formatDateDe(p.published)) : DE.proposalUndated), pubs: [p] })
     }
   })
   return groups.length >= 2 ? groups : []
+}
+
+/**
+ * Where the short cards of a section with one block per proposal stand
+ * (`EuSectionGroup.doorIds`): each door under the list of the proposal
+ * whose window it counts to; two proposals closing the same day share the
+ * door, and its card stands under the later one's list, where the reading
+ * ends. A window of no proposal keeps its card under the section's own
+ * lists (`own`).
+ */
+function placeGroupDoors(groups: readonly ProposalGroup[], windows: readonly { id: string; counted: readonly EuPortalPublication[] }[]): { own: string[]; perGroup: string[][] } {
+  const own: string[] = []
+  const perGroup = groups.map((): string[] => [])
+  for (const w of windows) {
+    const last = groups.findLastIndex((g) => w.counted.some((p) => g.pubs.includes(p)))
+    if (last >= 0) perGroup[last]!.push(w.id)
+    else own.push(w.id)
+  }
+  return { own, perGroup }
+}
+
+/**
+ * The Commission's section with one block per proposal: its own frame keeps
+ * only what belongs to no proposal (often nothing); each block its frame,
+ * with the „Nummer" row only where its heading is not the number, and its
+ * short cards (`placeGroupDoors`). It carries no gap note: groups exist
+ * only where the station holds publications.
+ */
+function groupedSection(
+  initiativeId: number,
+  st: EuRailStation,
+  groups: readonly ProposalGroup[],
+  facts: EuSectionFact[],
+  /** Null before the doors are known: the section stands in the rail's order, its cards not yet placed. */
+  placed: { own: string[]; perGroup: string[][] } | null,
+): EuRailSection {
+  return {
+    id: st.id,
+    elementId: elementIdOf(st.id),
+    heading: st.name,
+    record: null,
+    credits: [...DE.credits],
+    facts,
+    notes: [],
+    doorIds: placed?.own ?? [],
+    groups: groups.map((g, n): EuSectionGroup => ({
+      key: g.key,
+      heading: g.heading,
+      facts: [...commissionFacts(initiativeId, g.pubs, g.reference === null), ...(g.path ? pointerFacts([{ reference: g.reference!, path: g.path }]) : [])],
+      doorIds: placed?.perGroup[n] ?? [],
+    })),
+  }
 }
 
 /** The way to each proposal's page, as facts. */
@@ -373,24 +434,18 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   stations.push(ownStation)
   const proposals = proposalsOf(i)
   const groups = ownStation.ahead ? [] : proposalGroupsOf(track, ownPubs)
-  // Each group's doors, filled once the doors are known (below).
-  const groupViews: EuSectionGroup[] = groups.map((g) => ({
-    key: g.key,
-    heading: g.heading,
-    facts: [...commissionFacts(i.id, g.pubs, false), ...(g.path ? pointerFacts([{ reference: g.reference!, path: g.path }]) : [])],
-    doors: [],
-  }))
-  const ownDoors: string[] = []
-  // A section is for a station that is reached, as on a draft's page; a station ahead stands in the rail, with its one line.
+  // A section is for a station that is reached, as on a draft's page; a station ahead stands in the rail, with its one
+  // line. With groups its short cards stand under the proposals' lists, placed once the doors are known (below).
+  // The section's own frame: with groups, only what belongs to no proposal (often nothing).
+  const ownFacts = [
+    ...commissionFacts(i.id, ownPubs.filter((p) => !groups.some((g) => g.pubs.includes(p)))),
+    ...pointerFacts(proposals.filter((p) => !groups.some((g) => g.path === p.path))),
+    ...(showConsultation ? [] : [initiativeFact(i)]),
+  ]
   if (!ownStation.ahead) {
-    // With groups, the section's own frame keeps only what belongs to no proposal: often nothing.
-    const grouped = new Set(groups.flatMap((g) => g.pubs))
-    const ungrouped = ownPubs.filter((p) => !grouped.has(p))
-    const unpointed = proposals.filter((p) => !groups.some((g) => g.path === p.path))
-    const facts = [...commissionFacts(i.id, ungrouped), ...pointerFacts(unpointed), ...(showConsultation ? [] : [initiativeFact(i)])]
     sections.push(groups.length
-      ? { ...section(ownStation, [], null), facts, notes: ownGap ? [ownGap] : [], groups: groupViews, doors: ownDoors }
-      : section(ownStation, facts, ownGap))
+      ? groupedSection(i.id, ownStation, groups, ownFacts, null)
+      : section(ownStation, ownFacts, ownGap))
   }
 
   // After the Commission: only a legal act passes these, and the monitor does not follow it there yet.
@@ -419,24 +474,15 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   // one's countdown. Two windows open at once closed on the same day in every case of 15.11.2026, so one door is the
   // rule. Soonest first; a window without a day last.
   const days = [...new Set(open.map((p) => p.feedbackEnd))].sort((a, b) => (a === null ? 1 : b === null ? -1 : a.localeCompare(b)))
-  const doors: PageDoor[] = days.map((end) => {
-    const id = `fenster-${end ?? 'ohne-tag'}`
-    // The windows this door counts down to.
-    const counted = open.filter((p) => p.feedbackEnd === end)
+  // Each door's id and the windows it counts down to.
+  const windows = days.map((end) => ({ end, id: `fenster-${end ?? 'ohne-tag'}`, counted: open.filter((p) => p.feedbackEnd === end) }))
+  const doors: PageDoor[] = windows.map(({ end, id, counted }) => {
     // The door again, at the end of the section that holds its windows: „Konsultation" for a stage before the draft,
     // the Commission's own station otherwise. Windows of one door in two sections: the later section, where the reading
     // ends. Two doors in one section stand there both, stacked as at the top: each counts to its own day (04.12.2026,
     // maintainer; one door until then, both leading to the same page of the portal).
     const ids = new Set(counted.map((p): EuRailStationId => (CONSULTATION_STAGES.has(p.stage) && showConsultation ? 'konsultation' : 'vorschlag')))
     const target = [...sections].reverse().find((s) => ids.has(s.id))
-    // A section with one block per proposal: the short card under the list of the proposal whose window it counts to;
-    // two proposals closing the same day share the door, and its card stands under the later one's list, where the
-    // reading ends. A window of the section's own frame (no proposal's) keeps its card under that frame's lists.
-    if (target?.groups) {
-      const last = groups.findLastIndex((g) => counted.some((p) => g.pubs.includes(p)))
-      if (last >= 0) groupViews[last]!.doors.push(id)
-      else ownDoors.push(id)
-    }
     return euDoor({
       id,
       section: target?.elementId ?? null,
@@ -451,6 +497,12 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
       station: [...new Set(counted.map((p) => (isProposalFeedback(p) ? proposalDoorName(p) : stageDe(p))))].join(' und '),
     })
   })
+  // The section with one block per proposal once more, now with its short cards placed under the lists.
+  const at = sections.findIndex((s) => s.groups)
+  if (at >= 0) {
+    const here = windows.filter((w) => doors.find((d) => d.id === w.id)!.section === sections[at]!.elementId)
+    sections[at] = groupedSection(i.id, ownStation, groups, ownFacts, placeGroupDoors(groups, here))
+  }
   return {
     title: i.titleDe ?? i.title ?? DE.untitled(i.id),
     titleNote: !i.titleDe && i.title ? DE.englishTitle : null,

@@ -208,8 +208,15 @@ useSeoMeta({
         <!-- What the step cannot show, under its facts and their credit
              line, before its documents and Stellungnahmen: a gap qualifies
              the facts, and it keeps its place while the Stellungnahmen
-             load in the browser. -->
-        <div v-if="section.gaps.length" class="space-y-3">
+             load in the browser. The course's last section keeps the
+             old chapter's anchor (`#nicht-gezeigt`, until 06.12.2026): it
+             holds what became of the item after the course, the old
+             chapter's first line, so a saved link still lands among the gaps. -->
+        <div
+          v-if="section.gaps.length"
+          :id="section === view.sections.at(-1) ? 'nicht-gezeigt' : undefined"
+          class="scroll-mt-6 space-y-3"
+        >
           <GapNote v-for="(gap, i) in section.gaps" :key="i" :kind="gap.kind" class="text-sm text-ink-secondary">
             <AnliegenFactText :fact="gap" />
           </GapNote>

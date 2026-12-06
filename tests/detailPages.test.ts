@@ -56,6 +56,29 @@ describe('the detail pages', () => {
       expect(read(join(ROOT, 'app/components/land', `${c}.vue`)), c).toContain('<DetailPage')
     }
   })
+
+  it('place the short cards wherever a chapter takes them inline (`doorsInline`)', () => {
+    // An inline chapter draws nothing at its end; a body without the marker
+    // would lose its doors with only a console warning in development.
+    const COMPONENTS = join(ROOT, 'app/components')
+    const componentFiles = new Map(readdirSync(COMPONENTS, { encoding: 'utf8', recursive: true })
+      .filter((f) => f.endsWith('.vue'))
+      .map((f) => [f.split(/[\\/]/).at(-1)!.replace(/\.vue$/, ''), join(COMPONENTS, f)]))
+    const files = [
+      ...[...componentFiles.values()],
+      ...detailRoutes().map((r) => join(PAGES, r)),
+    ].filter((f) => read(f).includes(':doors-inline'))
+    // Guard against an empty walk: the motion's page and the EU section.
+    expect(files.length).toBeGreaterThanOrEqual(3)
+    // A marker in the body, not the chapter's own card at its end (`DetailSection`'s `at-end`), and not in a comment.
+    const code = (text: string) => text.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '')
+    const hasMarker = (text: string) => /<SectionDoors(?![^>]*\bat-end\b)/.test(code(text))
+    const marks = (text: string) => hasMarker(text) ||
+      [...code(text).matchAll(/<([A-Z][A-Za-z]+)/g)].some(([, name]) => name !== 'DetailSection' && componentFiles.has(name!) && hasMarker(read(componentFiles.get(name!)!)))
+    // A component that hands the flag on to its chapter is held at its caller, which is in this list itself.
+    const forwards = (text: string) => /doorsInline\?: boolean/.test(text)
+    expect(files.filter((f) => !marks(read(f)) && !forwards(read(f))).map((f) => f.slice(ROOT.length + 1))).toEqual([])
+  })
 })
 
 const door = (over: Partial<PageDoor> = {}): PageDoor => ({

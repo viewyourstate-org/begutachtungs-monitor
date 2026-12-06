@@ -848,6 +848,18 @@ function statementsCountRow(d: AnliegenDetail): AnliegenSectionRow[] {
   return [{ key: 'statements', title: c.title, facts: [{ text: c.text }] }]
 }
 
+/** The page's gap sentences after their lead word (`anliegenSectionGaps`), as copy a second language can replace. */
+const GAPS_DE = {
+  administration: 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
+  whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.',
+  afterBundesrat: 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
+  volksbegehrenSupport: `${VOLKSBEGEHREN_SUPPORT_OBJECT} Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.`,
+  addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
+  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.',
+  volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
+  afterNationalrat: 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
+} as const
+
 /**
  * Each gap with its reason (CLAUDE.md, „Say what cannot be shown, and
  * why"), at the step it qualifies (`at`; „last" for the course's last
@@ -869,31 +881,31 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   const { course } = d
 
   if (anliegenIsBundesrat(d.root.kind)) {
-    if (course.transmission) add('ausschuss', 'notPublished', 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.')
-    if (course.committeeReport) add('ausschuss', 'notPublished', 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.')
-    add('last', 'notPublished', 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.')
+    if (course.transmission) add('ausschuss', 'notPublished', GAPS_DE.administration)
+    if (course.committeeReport) add('ausschuss', 'notPublished', GAPS_DE.whyReport)
+    add('last', 'notPublished', GAPS_DE.afterBundesrat)
     return out
   }
 
   // A Volksbegehren takes its Unterstützung before it arrives, where the
   // other kinds' Einbringung counts theirs.
   if (d.root.kind === 'volksbegehren') {
-    add('eingebracht', 'outOfScope', `${VOLKSBEGEHREN_SUPPORT_OBJECT} Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.`)
+    add('eingebracht', 'outOfScope', GAPS_DE.volksbegehrenSupport)
   }
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
   if (course.committee?.statementRequests.some((r) => r.adopted)) {
-    add('ausschuss', 'outOfScope', 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.')
+    add('ausschuss', 'outOfScope', GAPS_DE.addressees)
   }
   if (course.disposal?.kind === 'kenntnisnahme') {
-    add('ausschuss', 'notPublished', 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.')
+    add('ausschuss', 'notPublished', GAPS_DE.whyNote)
   }
   // Agreed by the plenary, where the Übermittlung stands: the record ends
   // there (the Bundesrat's Übermittlung reads the same way).
   if (course.disposal?.kind === 'volksanwaltschaft' && course.plenary?.kind === 'uebermittlung-zugestimmt') {
-    add('nationalrat', 'notPublished', 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.')
+    add('nationalrat', 'notPublished', GAPS_DE.volksanwaltschaft)
   }
-  add('last', 'notPublished', 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.')
+  add('last', 'notPublished', GAPS_DE.afterNationalrat)
   return out
 }
 

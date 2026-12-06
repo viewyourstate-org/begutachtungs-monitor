@@ -94,7 +94,9 @@ const props = withDefaults(defineProps<{
   partial?: { restFailed: boolean } | null
   /** The first row where the portal counts more than was read (`feedbackMoreOf`); null where everything was read, and while partial. */
   moreRow?: EuFeedbackMore | null
-}>(), { country: () => EU_FEEDBACK_COUNTRY, partial: null, moreRow: null })
+  /** The hidden list heading's level: one below the block's label, an h5 where that label is an h4 (`EuFeedbackBlock` `nested`). */
+  headingLevel?: 4 | 5
+}>(), { country: () => EU_FEEDBACK_COUNTRY, partial: null, moreRow: null, headingLevel: 4 })
 
 const emit = defineEmits<{ retry: []; more: [pages: number] }>()
 
@@ -238,7 +240,7 @@ watch(() => props.moreRow?.kind ?? null, async (kind, before) => {
   <div>
     <p v-if="view.empty" class="text-sm text-ink-secondary">{{ view.empty }}</p>
     <template v-else>
-      <h4 ref="listHeading" tabindex="-1" class="sr-only">{{ DE.listHeading }}</h4>
+      <component :is="`h${headingLevel}`" ref="listHeading" tabindex="-1" class="sr-only">{{ DE.listHeading }}</component>
       <ListBox class="@container/list" :header-class="headerClass">
         <!-- First, above the tabs: how much was read, and the way to more. A further step changes the tabs' counts too. -->
         <template v-if="showMore && moreRow" #frame>

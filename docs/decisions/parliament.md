@@ -316,7 +316,11 @@ areas: `docs/decisions.md`.
   (RV, AB for a committee motion, IA). A Bundesrat motion is cited by its
   bare Beilage number („452 BlgNR 25. GP"): the BGBl and RIS file it under
   „RV" for want of another slot, and copying that would name the government
-  as its author. No invented prefix.
+  as its author. No invented prefix. An Anliegen is cited by its kind's
+  word and number; a Volksbegehren, a Beilage of the Nationalrat, in the
+  lawyers' form, „Volksbegehren 98 BlgNR 28. GP" (maintainer, 06.12.2026,
+  `anliegenCitationDe`), with Parliament's „98 d.B. XXVIII. GP" only where
+  the period has no lawyers' form.
 - **Every Initiativantrag is a row of „Alle Initiativanträge"**
   (`/api/antraege`, outside „Alle Arten"), and the open ones are rows under
   „Stellungnahme möglich" with „Alle Arten" too (16.11.2026, maintainer's

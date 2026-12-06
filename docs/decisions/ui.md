@@ -155,7 +155,7 @@ the reasoning in full stands in that component's header comment.
   open the chapter and the text comparison and the documents follow. A
   Vorlage's own chapter ends with its Stellungnahmen, and its card stands
   at the end. A chapter with one list per window places each window's card
-  under its own list (`<SectionDoors door="…" />`; maintainer, 06.12.2026):
+  under its own list (`<SectionDoors door-id="…" />`; maintainer, 06.12.2026):
   an EU initiative with two proposals, one block per proposal under
   „Vorschlag" (`docs/decisions/eu.md`). It lands in the form („A
   door lands in the form", under „Design and accessibility").

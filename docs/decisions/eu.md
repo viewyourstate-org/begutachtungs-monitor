@@ -243,13 +243,22 @@ The code names the EU rules D1 to D7; this is where they are defined
     „Nummer" row, the heading says it) with the credit line under it, its
     own „Wer Rückmeldung gegeben hat" (no stage suffix, as an h4 label),
     and its short door card right under that list (`EuRailSection.groups`,
-    `DetailSection` `doorsInline`, `<SectionDoors door>`). Until then the
+    `DetailSection` `doorsInline`, `<SectionDoors door-id>`). Until then the
     rows of both stood interleaved in one frame and both lists under the
     same heading, and a reader could not tell which was whose. The view
-    places the cards (`EuSectionGroup.doors`): a door is per closing day,
+    places the cards (`EuSectionGroup.doorIds`): a door is per closing day,
     so two proposals closing on the same day share one card, which stands
     under the later proposal's list, where the reading ends; a proposal
     whose window is closed gets none. One proposal: one block, as before.
+    A block whose adoption carries no COM number the proposal's page
+    accepts is headed by its day („Vorschlag vom <Tag>", undated
+    „Vorschlag ohne Nummer") and keeps the „Nummer" row for what the portal
+    gave. Where door cards stand side by side, a window on a proposal is
+    named by its COM number, „Rückmeldungen zu COM(2026)1100", on one
+    proposal's initiative too: the rail and the frame keep „Rückmeldungen
+    zum Vorschlag", where the proposal is already named. The heading, the
+    row and the door's name read one test of the number (`comNumberOf`), so
+    a card always names a block the page shows.
 
 ### The proposal
 

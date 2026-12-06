@@ -36,7 +36,12 @@ const props = defineProps<{
 const el = useTemplateRef<HTMLElement>('el')
 defineExpose({ el })
 
-provide(DETAIL_SECTION, { id: props.id, inline: props.doorsInline })
+/* Getters, so a chapter whose id or placement follows its data (an EU
+   section that gains a second proposal on a refresh) is read anew. */
+provide(DETAIL_SECTION, {
+  get id() { return props.id },
+  get inline() { return props.doorsInline },
+})
 
 /* An inline chapter whose body forgot the marker would lose its short card
    without a word; in development it says so in the console. */

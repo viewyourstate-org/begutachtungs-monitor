@@ -444,7 +444,7 @@ describe('the initiative\'s page', () => {
         const s = v.sections.find((x) => x.id === 'vorschlag')!
         // Nothing belongs to no proposal: the section's own frame is empty and is not drawn.
         expect(s.facts).toEqual([])
-        expect(s.groups!.map((g) => [g.heading, g.facts.map((f) => f.title), g.doors])).toEqual([
+        expect(s.groups!.map((g) => [g.heading, g.facts.map((f) => f.title), g.doorIds])).toEqual([
           // No „Nummer" row: the heading says it.
           ['COM(2026)1100', ['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag', 'Verfahren'], ['fenster-2027-01-15']],
           ['COM(2026)1110', ['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag', 'Verfahren'], ['fenster-2027-01-18']],
@@ -456,32 +456,42 @@ describe('the initiative\'s page', () => {
           [{ key: 'rueckmeldungen-20000-26810', heading: 'Wer Rückmeldung gegeben hat', initiative: 20000, publication: 26810 }],
         ])
         // The parts the component draws: one per proposal, each with the section's credit line; every door of the section placed once.
-        expect(sectionPartsOf(s).map((p) => [p.heading, p.credits.length > 0, p.doors])).toEqual([
+        expect(sectionPartsOf(s).map((p) => [p.heading, p.credits.length > 0, p.doorIds])).toEqual([
           ['COM(2026)1100', true, ['fenster-2027-01-15']],
           ['COM(2026)1110', true, ['fenster-2027-01-18']],
         ])
-        expect(doorsIn(v.doors, s.elementId).map((d) => d.door.id).sort()).toEqual(sectionPartsOf(s).flatMap((p) => p.doors).sort())
+        expect(doorsIn(v.doors, s.elementId).map((d) => d.door.id).sort()).toEqual(sectionPartsOf(s).flatMap((p) => p.doorIds).sort())
       })
 
       it('puts a door two proposals share under the later one\'s list, where the reading ends; the other list gets none', () => {
         const v = euInitiativeView(one('PROP_REG', adopted(1, '2027-01-15', 'COM(2026)1100'), adopted(2, '2027-01-15', 'COM(2026)1110')), TODAY)
         expect(v.doors.map((d) => d.id)).toEqual(['fenster-2027-01-15'])
-        expect(v.sections.find((x) => x.id === 'vorschlag')!.groups!.map((g) => g.doors)).toEqual([[], ['fenster-2027-01-15']])
+        expect(v.sections.find((x) => x.id === 'vorschlag')!.groups!.map((g) => g.doorIds)).toEqual([[], ['fenster-2027-01-15']])
       })
 
       it('gives a proposal whose window closed no door, and one without a COM number a heading by its day', () => {
         const closedOne = { ...adopted(1, '2026-11-01', 'COM(2026)1100'), feedbackStatus: 'CLOSED' }
         const s = vorschlag(one('PROP_REG', closedOne, adopted(2, '2027-01-18', null)))
-        expect(s.groups!.map((g) => [g.heading, g.doors])).toEqual([['COM(2026)1100', []], ['Vorschlag vom 03.11.2026', ['fenster-2027-01-18']]])
+        expect(s.groups!.map((g) => [g.heading, g.doorIds])).toEqual([['COM(2026)1100', []], ['Vorschlag vom 03.11.2026', ['fenster-2027-01-18']]])
         // Without a COM number there is no proposal page to point to.
         expect(s.groups![1]!.facts.map((f) => f.title)).toEqual(['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag'])
+      })
+
+      it('reads a COM number one way for the heading, the „Nummer" row and the door\'s name', () => {
+        // A reference the proposal's page does not accept is no heading: the row keeps it, and the door names no block.
+        const v = euInitiativeView(one('PROP_REG', adopted(1, '2027-01-15', 'COM(2026)1100 final'), adopted(2, '2027-01-18', ' COM(2026)1110 ')), TODAY)
+        const s = v.sections.find((x) => x.id === 'vorschlag')!
+        expect(s.groups!.map((g) => g.heading)).toEqual(['Vorschlag vom 03.11.2026', 'COM(2026)1110'])
+        expect(s.groups![0]!.facts.find((f) => f.title === 'Nummer')!.parts).toEqual(['COM(2026)1100 final'])
+        expect(s.groups![1]!.facts.some((f) => f.title === 'Nummer')).toBe(false)
+        expect(v.doors.map((d) => d.station)).toEqual(['Rückmeldungen zum Vorschlag', 'Rückmeldungen zu COM(2026)1110'])
       })
 
       it('leaves a single proposal, and any other track, as one block without groups', () => {
         const single = vorschlag(one('PROP_REG', adopted(1, '2027-01-15', 'COM(2026)1100')))
         expect(single.groups).toBeUndefined()
         expect(single.facts.map((f) => f.title)).toEqual(['Annahme durch die Kommission', 'Nummer', 'Rückmeldungen zum Vorschlag', 'Verfahren'])
-        expect(sectionPartsOf(single).map((p) => [p.heading, p.doors])).toEqual([[null, []]])
+        expect(sectionPartsOf(single).map((p) => [p.heading, p.doorIds])).toEqual([[null, []]])
         // Two adoptions of a delegated act are no proposals.
         expect(vorschlag(one('REG_DEL', adopted(1, '2027-01-15', 'C(2026)1'), adopted(2, '2027-01-18', 'C(2026)2'))).groups).toBeUndefined()
       })

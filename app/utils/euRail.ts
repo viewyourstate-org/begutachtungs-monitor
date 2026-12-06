@@ -148,20 +148,20 @@ export interface EuRailSection {
    * no proposal, and may be empty. Absent on every other section.
    */
   groups?: EuSectionGroup[]
-  /** With `groups`: the doors whose short card stands under the section's own lists, above the groups. */
-  doors?: string[]
+  /** With `groups`: the ids of the doors whose short card stands under the section's own lists, above the groups. */
+  doorIds?: string[]
 }
 
 /** One proposal's block in a section that holds several (`EuRailSection.groups`). */
 export interface EuSectionGroup {
   /** Unique in the section: the proposal's page path, or the publication's. */
   key: string
-  /** The sub-section's h3: the proposal's COM number. */
+  /** The sub-section's h3: the proposal's COM number; without one, „Vorschlag vom <Tag>" or „Vorschlag ohne Nummer". */
   heading: string
   /** Its own frame: the adoption, its feedback window, its way to the proposal's page. */
   facts: EuSectionFact[]
-  /** The doors (`PageDoor.id`) whose short card stands under this group's list: none, or the one closing day it counts to. */
-  doors: string[]
+  /** The ids of the doors (`PageDoor.id`) whose short card stands under this group's list: none, or the one closing day it counts to. */
+  doorIds: string[]
 }
 
 /**
@@ -178,17 +178,17 @@ export interface EuSectionPart {
   facts: EuSectionFact[]
   notes: string[]
   credits: string[]
-  /** The doors whose short card stands under this block's lists; only where the section places its doors inline (`EuRailSection.groups`). */
-  doors: string[]
+  /** The ids of the doors whose short card stands under this block's lists; only where the section places its doors inline (`EuRailSection.groups`). */
+  doorIds: string[]
 }
 
 /** The blocks of a section's body, in order (`EuSectionPart`). */
 export function sectionPartsOf(s: EuRailSection): EuSectionPart[] {
-  const own: EuSectionPart = { key: 'eigen', heading: null, facts: s.facts, notes: s.notes, credits: s.credits, doors: s.doors ?? [] }
+  const own: EuSectionPart = { key: 'eigen', heading: null, facts: s.facts, notes: s.notes, credits: s.credits, doorIds: s.doorIds ?? [] }
   if (!s.groups?.length) return [own]
   return [
-    ...(own.facts.length || own.notes.length || own.doors.length ? [own] : []),
-    ...s.groups.map((g) => ({ key: g.key, heading: g.heading, facts: g.facts, notes: [], credits: s.credits, doors: g.doors })),
+    ...(own.facts.length || own.notes.length || own.doorIds.length ? [own] : []),
+    ...s.groups.map((g) => ({ key: g.key, heading: g.heading, facts: g.facts, notes: [], credits: s.credits, doorIds: g.doorIds })),
   ]
 }
 

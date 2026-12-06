@@ -81,7 +81,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   recognises is a gap of the course as a whole and closes the state card
   under the rail („Nicht im Monitor", as the EU Citizens' Initiative's
   unknown steps). Until then the gaps stood together in a last chapter,
-  „Was diese Seite nicht zeigt" (`#nicht-gezeigt`), the one chapter of a
+  „Was diese Seite nicht zeigt" (`#nicht-gezeigt`; the anchor now stands
+  on the gaps of the course's last section), the one chapter of a
   detail page that was no step of the rail, far from the facts it
   qualified; `/rechtslage` lost „Was diese Seite nicht sagt" for the same
   reason on 04.12.2026. Accepted: the gap of what came after stands, on an

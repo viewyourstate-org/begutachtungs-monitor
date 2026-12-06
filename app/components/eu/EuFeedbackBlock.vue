@@ -145,6 +145,7 @@ const announcement = computed(() => (first.status.value === 'idle' ? '' : feedba
         :country="country"
         :partial="stage.kind === 'partial' ? { restFailed: stage.restFailed } : null"
         :more-row="more"
+        :heading-level="nested ? 5 : 4"
         @retry="retry()"
         @more="readStep"
       />

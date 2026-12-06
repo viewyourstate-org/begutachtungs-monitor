@@ -28,8 +28,8 @@
  * per proposal, each a sub-section named by its COM number
  * (`EuRailSection.groups`, `sectionPartsOf`), and each proposal's short
  * door card right under its own list (`doorsInline`, `<SectionDoors
- * door>`): two lists under one heading could not be told apart. Which
- * card goes under which list is the view's (`EuSectionGroup.doors`).
+ * door-id>`): two lists under one heading could not be told apart. Which
+ * card goes under which list is the view's (`EuSectionGroup.doorIds`).
  *
  * The shell — the `<section>` with its id, the h2 with its `#` link, the
  * body's rhythm — is every detail page's chapter (`DetailSection`).
@@ -86,7 +86,7 @@ const parts = computed(() => sectionPartsOf(props.section))
         <!-- One block per window, each a sub-section of the section's body; below a proposal's h3, a label. -->
         <EuFeedbackBlock v-for="block in feedbackBlocksOf(part.facts)" :key="block.key" :block="block" :nested="!!part.heading" />
         <!-- The short card of the window this block's list reads, right under it (inline doors only). -->
-        <SectionDoors v-for="door in part.doors" :key="door" :door="door" />
+        <SectionDoors v-for="id in part.doorIds" :key="id" :door-id="id" />
       </div>
     </component>
     <slot />

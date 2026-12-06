@@ -24,7 +24,7 @@ const props = defineProps<{
    * each card under its own list (an EU initiative with two proposals,
    * 06.12.2026, maintainer). Every door of the chapter needs its marker then.
    */
-  door?: string
+  doorId?: string
 }>()
 
 const doors = inject(DETAIL_DOORS, null)
@@ -32,7 +32,7 @@ const section = inject(DETAIL_SECTION, null)
 const shown = computed(() => Boolean(section && (props.atEnd ? !section.inline : section.inline)))
 const here = computed(() =>
   doors && section && shown.value
-    ? doorsIn(doors.value, section.id).filter((d) => !props.door || d.door.id === props.door)
+    ? doorsIn(doors.value, section.id).filter((d) => !props.doorId || d.door.id === props.doorId)
     : [])
 const showStation = computed(() => (doors ? doorStationsShown(doors.value) : false))
 </script>
