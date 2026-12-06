@@ -77,7 +77,8 @@ const GENAUIGKEIT: DatenPage = {
 const RECHTSLAGE: DatenPage = {
   path: RECHTSLAGE_PATH,
   title: DATEN_TITLE_DE.rechtslage,
-  answers: 'Was Verfassung und Gesetz über die Begutachtung sagen, für den Bund und die neun Länder: ob es sie geben muss, wer Stellung nehmen kann und wie lang die Frist ist, soweit die Texte es regeln.',
+  // Until 06.12.2026 the Begutachtung alone, two days after the page took up the Volksrechte.
+  answers: 'Was Verfassung und Gesetz im Bund und in den neun Ländern regeln: ob es eine Begutachtung geben muss, wer Stellung nehmen kann und wie lang die Frist ist; wie ein Volksbegehren zustande kommt und wer eine Volksabstimmung oder Volksbefragung verlangen kann.',
 }
 
 /**
@@ -86,9 +87,12 @@ const RECHTSLAGE: DatenPage = {
  * titles did not explain themselves; they do since (`DATEN_TITLE_DE`), and
  * most headings had one page under them. First the Begutachtung, the count
  * and the law it is read against; then what the monitor's statements rest
- * on; last the site's own use.
+ * on, as a chain (maintainer, 06.12.2026): where the data come from
+ * (Quellen), what those sources publish and what is missing (Datenlage, „der
+ * Quellen"), how well the monitor reads what it gets (Genauigkeit); last
+ * the site's own use. Quellen stood after Genauigkeit until then.
  */
-export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, DATENLAGE, GENAUIGKEIT, QUELLEN, ZUGRIFFE]
+export const DATEN_PAGES: readonly DatenPage[] = [ZAHLEN, RECHTSLAGE, QUELLEN, DATENLAGE, GENAUIGKEIT, ZUGRIFFE]
 
 export const DATEN_DE = {
   title: 'Daten',
