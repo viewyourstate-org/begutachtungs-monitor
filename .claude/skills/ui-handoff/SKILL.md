@@ -17,6 +17,12 @@ left?" and "why did you change that?".
   "Design and accessibility", and in the box grammar and one-hue rules there.
   Grep for a component or pattern that already does this job. A new pattern
   needs a reason that you can state.
+- **A list of drafts, Vorlagen or laws is always `EntryList` rows,** built
+  from the row view `/entwuerfe` uses for that kind, also in a fold behind a
+  figure (`docs/decisions/ui.md`, „The rows behind a figure are the list's
+  rows"). A `dl` or a table of your own for such a list is the mistake that
+  was made twice. When you brief an agent, name this rule, not a nearby
+  markup to copy.
 - **Change only what was asked.** Do not restyle neighbours or add a section
   nobody asked for. A good idea next door goes into the report as a
   suggestion.

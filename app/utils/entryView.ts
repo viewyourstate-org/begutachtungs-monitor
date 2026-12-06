@@ -707,6 +707,34 @@ export function viewOfLand(c: LandConsultation): EntryView {
 }
 
 /**
+ * A federal law's title, the item it came to the Nationalrat as (zone 2's
+ * kind and citation) and the target, our page of that item: what every row
+ * of a law says about it, in the list (`viewOfLaw`) and behind `/zahlen`'s
+ * figures (`app/utils/lawRowView.ts`, 06.12.2026), so a law looks there as
+ * it looks in the list. The facts and the Stand stay each caller's.
+ */
+export function lawRowIdentity(law: {
+  title: string
+  item: Pick<LawWithoutBegutachtung['item'], 'kind' | 'variant' | 'gp' | 'inr' | 'citation'>
+}): Pick<EntryView, 'to' | 'href' | 'title' | 'titleFull' | 'kindLabel' | 'citation' | 'ministry' | 'coMinistries' | 'aliases' | 'topics' | 'eu'> {
+  const itemKind = itemKindOfLawItem(law.item.kind)
+  return {
+    // Our page of the item since 10.11.2026.
+    to: itemPath(law.item.gp, itemKind, law.item.inr),
+    href: null,
+    title: law.title,
+    titleFull: law.title,
+    kindLabel: itemCopyDe({ itemKind, variant: law.item.variant }).word,
+    citation: law.item.citation,
+    ministry: null,
+    coMinistries: [],
+    aliases: [],
+    topics: [],
+    eu: null,
+  }
+}
+
+/**
  * A federal law that reached the Bundesgesetzblatt without a Begutachtung
  * — a row only under the chip „Ohne
  * Begutachtung".
@@ -726,20 +754,9 @@ export function viewOfLand(c: LandConsultation): EntryView {
 export function viewOfLaw(law: LawWithoutBegutachtung): EntryView {
   return {
     key: `law-${law.bgblNumber}`,
-    // Our page of the item since 10.11.2026.
-    to: itemPath(law.item.gp, itemKindOfLawItem(law.item.kind), law.item.inr),
-    href: null,
-    title: law.title,
-    titleFull: law.title,
-    kindLabel: itemCopyDe({ itemKind: itemKindOfLawItem(law.item.kind), variant: law.item.variant }).word,
-    citation: law.item.citation,
-    ministry: null,
-    coMinistries: [],
-    aliases: [],
-    topics: [],
+    ...lawRowIdentity(law),
     // The row's class (10.11.2026): never both notes on one row.
     note: law.consultation === 'committee' ? 'Ausschussbegutachtung' : 'ohne Begutachtung',
-    eu: null,
     newLabel: stationNewLabel('bgbl', law.bgblDate),
     participation: { kind: 'unasked' },
     state: outcomeState({ rvCitation: null, bgblNumber: law.bgblNumber }, null),

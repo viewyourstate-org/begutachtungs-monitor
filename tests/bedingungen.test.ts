@@ -96,7 +96,6 @@ import {
   previewNoteDe,
 } from '../shared/utils/bedingungenSections'
 import { DATEN_PAGES } from '../shared/utils/daten'
-import { itypOfKind } from '../shared/utils/procedureRoot'
 
 /**
  * The conditions for taking part (28.11.2026): the record holds the count
@@ -417,10 +416,10 @@ describe('bedingungen page sentences', () => {
 
   it('names the period in the head and dates the count', () => {
     // „auch je Ministerium" only while the page shows that section.
-    expect(bedingungenDescriptionDe(r, false)).toBe('Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode.')
-    expect(bedingungenDescriptionDe(r, true)).toBe('Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
+    expect(bedingungenDescriptionDe(r, false)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode.')
+    expect(bedingungenDescriptionDe(r, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium.')
     expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE))
-    expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
+    expect(bedingungenLedeDe()).toBe('Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Gab es keine, bleibt nur das Parlament selbst. Diese Seite zählt für die XXVIII. Gesetzgebungsperiode, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt, und die Bundesgesetze der Periode; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.')
     expect(countedLineDe()).toBe('Gezählt am 28.11.2026 aus den Listen des Parlaments und dem RIS. Die Seiten der Entwürfe zeigen den laufenden Stand.')
   })
 
@@ -853,7 +852,7 @@ describe('the figure by Klub', () => {
   it('takes the clause „auch nach Klubs" with it, on the page and on /daten', () => {
     expect(alsoByKlubDe(true)).toBe(', auch nach Klubs')
     expect(alsoByKlubDe(false)).toBe('')
-    expect(bedingungenDescriptionDe(r, true, true)).toBe('Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium, auch nach Klubs.')
+    expect(bedingungenDescriptionDe(r, true, true)).toBe('Gab es eine Begutachtung, wie viel Zeit blieb Gesetzen ohne sie im Parlament, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die XXVIII. Gesetzgebungsperiode, auch je Ministerium, auch nach Klubs.')
     expect(bedingungenDescriptionDe()).toBe(bedingungenDescriptionDe(r, MINISTRIES_SECTION_LIVE, KLUBS_SECTION_LIVE))
     const zahlen = DATEN_PAGES.find((p) => p.path === '/zahlen')!
     expect(zahlen.answers.includes('nach Klubs')).toBe(KLUBS_SECTION_LIVE)
@@ -949,7 +948,12 @@ describe('the sentences of the laws one by one', () => {
     expect(c.median.text).toBe('Median 3,3 Wochen (23 Tage)')
     expect(c.median.at).toBeCloseTo((100 * 23) / (7 * 19))
     expect([c.shortest, c.longest]).toEqual(['kürzeste Zeit 2 Tage', 'längste 127 Tage'])
-    expect(parliamentTimeRowViews()[0]).toEqual({ nummer: 'BGBl. I Nr. 150/2024', title: 'Änderung des Bilanzbuchhaltungsgesetzes 2014, des Wirtschaftstreuhandberufsgesetzes 2017 sowie der Gewerbeordnung 1994', citation: '3/A', path: '/entwuerfe/XXVIII/antrag/3', arrived: '24.10.2024', decided: '20.11.2024', days: '27 Tage' })
+    // The chart's order: by the days, two laws of 2 days by their Kundmachung (2024 before 2025).
+    const timeRows = parliamentTimeRowViews()
+    expect(timeRows[0]).toEqual({ nummer: 'BGBl. I Nr. 156/2024', title: 'Änderung des Bundesbezügegesetzes', item: { kind: 'ausschussantrag', gp: 'XXVIII', inr: 14, citation: '14 d.B.' }, arrived: '09.12.2024', decided: '11.12.2024', days: 2 })
+    expect(timeRows.slice(0, 2).map((t) => t.nummer)).toEqual(['BGBl. I Nr. 156/2024', 'BGBl. I Nr. 29/2025'])
+    expect(timeRows.at(-1)!.days).toBe(127)
+    for (const [a, b] of timeRows.slice(1).map((t, i) => [timeRows[i]!, t] as const)) expect(a.days).toBeLessThanOrEqual(b.days)
     expect(parliamentDecisionComparedDe()).toBe('Beide nennen ihn bei 203 der 205 Bundesgesetze der Periode, bei allen denselben Tag.')
     // The time starts at a committee's report for its own motion, and the reading says so.
     expect(PARLIAMENT_TIME_DE.reading).toContain('vom Einlangen der Regierungsvorlage oder des Antrags im Parlament, beim Antrag eines Ausschusses von seinem Bericht, bis zum Beschluss im Nationalrat.')
@@ -994,19 +998,6 @@ describe('the sentences of the laws one by one', () => {
     expect(parliamentDecisionFallbackDe(x)).toBe('Das ist bei 2 der 62 gezählten Gesetze so.')
   })
 
-  it('links every law of the two folds to a page the item route accepts, by its kind', () => {
-    const links = [...parliamentTimeRowViews(), ...moverRows().flatMap((row) => row.items)]
-    expect(links).toHaveLength(62 + 67 + 15)
-    for (const l of links) {
-      const [, , gp, segment, inr] = l.path.split('/')
-      expect([gp, inr]).toEqual([BEDINGUNGEN_GESETZE.gp, String(Number.parseInt(l.citation, 10))])
-      // The segments `app/pages/entwuerfe/[gp]/[kind]/[inr].vue` validates (`itypOfKind`).
-      expect(itypOfKind(segment!)).toBe(l.citation.endsWith('/A') ? 'A' : 'I')
-    }
-    const committee = moverRows().find((row) => row.key === 'ausschussantrag')!
-    expect(committee.items.every((l) => l.path.startsWith('/entwuerfe/XXVIII/ausschussantrag/'))).toBe(true)
-  })
-
   it('shows the row of a committee\'s motions only where there are any', () => {
     const x = clone()
     x.movers.ausschussantrag = []
@@ -1041,8 +1032,8 @@ describe('the sentences of the laws one by one', () => {
       '15 Gesetze',
       '3 ohne Begutachtung, 12 nicht feststellbar',
     ])
-    expect(big.items[0]).toEqual({ nummer: 'BGBl. I Nr. 6/2025', title: expect.any(String), citation: '72/A', path: '/entwuerfe/XXVIII/antrag/72', classLabel: 'mit Begutachtung' })
-    expect(committee.items[0]!.path).toBe('/entwuerfe/XXVIII/ausschussantrag/14')
+    expect(big.items[0]).toEqual({ nummer: 'BGBl. I Nr. 6/2025', title: expect.any(String), item: { kind: 'antrag', gp: 'XXVIII', inr: 72, citation: '72/A' }, classLabel: 'mit Begutachtung' })
+    expect(committee.items[0]!.item).toEqual({ kind: 'ausschussantrag', gp: 'XXVIII', inr: 14, citation: '14 d.B.' })
   })
 
   it('says the Antrag laws whose Klubs could not be named, and nothing where all were', () => {

@@ -35,7 +35,7 @@
  */
 import type { TakenUp } from '../types'
 import data from '../data/bedingungen.json'
-import { KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, alsoByKlubDe, alsoByMinistryDe } from './bedingungenSections'
+import { BEDINGUNGEN_QUESTIONS_DE, KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, alsoByKlubDe, alsoByMinistryDe } from './bedingungenSections'
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDays, weeksDe } from './format'
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
@@ -455,12 +455,17 @@ export function periodDe(r: Pick<BedingungenRecord, 'gp'> = BEDINGUNGEN): string
 
 /** The page's description; „auch je Ministerium" and „auch nach Klubs" only while those sections stand on the page (`bedingungenSections.ts`). */
 export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN, byMinistry: boolean = MINISTRIES_SECTION_LIVE, byKlub: boolean = KLUBS_SECTION_LIVE): string {
-  return `Gab es eine Begutachtung, wie lang war die Begutachtungsfrist, kam die Regierungsvorlage vor ihrem Ende, und sagt sie, was sie übernommen hat: gezählt für die ${periodDe(r)}${alsoByMinistryDe(byMinistry)}${alsoByKlubDe(byKlub)}.`
+  return `${BEDINGUNGEN_QUESTIONS_DE}: gezählt für die ${periodDe(r)}${alsoByMinistryDe(byMinistry)}${alsoByKlubDe(byKlub)}.`
 }
 
-/** What the page counts, and what it does not say: the sources name no reasons and no effect. */
+/**
+ * What the page counts, and what it does not say: the sources name no
+ * reasons and no effect. The Bundesgesetze are named beside the drafts since
+ * 06.12.2026: sections 1 and „Zeit im Parlament" count laws, and the lede
+ * said only drafts were counted.
+ */
 export function bedingungenLedeDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.`
+  return `Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Gab es keine, bleibt nur das Parlament selbst. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt, und die Bundesgesetze der Periode; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.`
 }
 
 /**

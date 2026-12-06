@@ -20,7 +20,7 @@ import { BEDINGUNGEN, LAW_ROUTE_DE, LAW_ROUTES, meterRows, periodDe, rowShare, w
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe } from './format'
 import { gapDe } from './gaps'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
-import { itemKindOfLawItem, itemPath, type LawItemKind } from './procedureRoot'
+import type { LawItemKind } from './procedureRoot'
 
 /**
  * How a law of the period came into the Nationalrat (05.12.2026): the
@@ -173,17 +173,28 @@ export function lawsInDetailDe(n: number): string {
   return n === 1 ? 'Das Gesetz im Einzelnen' : `Die ${formatNumberDe(n)} Gesetze im Einzelnen`
 }
 
-/** A law of either list as a row: its Kundmachung, its title and the page of its carrying item. */
+/**
+ * A law of either fold: its Kundmachung, its title and its carrying item, in
+ * the shape the list's row of a law reads (`lawRowIdentity` in
+ * `app/utils/entryView.ts`), which names and links the item.
+ */
 export interface LawRefView {
   nummer: string
   title: string
-  citation: string
-  /** Our page of the carrying item (`itemPath`): `/entwuerfe/XXVIII/antrag/3`. */
-  path: string
+  item: { kind: LawItemKind; gp: string; inr: number; citation: string }
 }
 
 function lawRefView(l: BedingungenLawRef, gp: string): LawRefView {
-  return { nummer: l.nummer, title: l.title, citation: l.citation, path: itemPath(gp, itemKindOfLawItem(l.route), l.inr) }
+  return { nummer: l.nummer, title: l.title, item: { kind: l.route, gp, inr: l.inr, citation: l.citation } }
+}
+
+/** The first column of both folds' rows (`EntryList`'s `lead`): the rows are laws, not drafts. */
+export const LAW_ROW_LEAD_DE = 'Gesetz'
+
+/** „BGBl. I Nr. 150/2024" as a number that orders the Kundmachungen: by year, then number. */
+function bgblOrder(nummer: string): number {
+  const m = /Nr\.\s*(\d+)\/(\d{4})/.exec(nummer)
+  return m ? Number(m[2]) * 100_000 + Number(m[1]) : Number.POSITIVE_INFINITY
 }
 
 /**
@@ -197,9 +208,15 @@ function lawRefView(l: BedingungenLawRef, gp: string): LawRefView {
 export const PARLIAMENT_TIME_DE = {
   heading: 'Wie viel Zeit blieb im Parlament?',
   reading: 'Gezählt sind die Gesetze ohne Begutachtung, vom Einlangen der Regierungsvorlage oder des Antrags im Parlament, beim Antrag eines Ausschusses von seinem Bericht, bis zum Beschluss im Nationalrat. Für sie war das Parlament der einzige Ort, an dem man vor dem Beschluss Stellung nehmen konnte. Möglich sind Stellungnahmen bis zum Beschluss im Bundesrat.',
-  /** The two days in a row of the fold: „eingelangt 24.10.2024 · im Nationalrat beschlossen 20.11.2024". */
+  /** The two days as the Stand of a row of the fold: „eingelangt 24.10.2024", under it „im Nationalrat beschlossen 20.11.2024". */
   arrived: 'eingelangt',
   decided: 'im Nationalrat beschlossen',
+  /** The fold's count column and its unit words, as `EARLY_ROW_DE`'s: the days in Parliament. */
+  countColumn: 'Tage im Parlament',
+  one: 'Tag',
+  many: 'Tage',
+  /** The fold's Stand column: the two days. */
+  stateColumn: 'Zeitraum',
 } as const
 
 /** „62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode": the whole above the chart, in the pattern of `lawsWholeDe`. */
@@ -304,18 +321,26 @@ export function parliamentTimeGapsDe(r: BedingungenGesetzeRecord = BEDINGUNGEN_G
 export interface ParliamentTimeRowView extends LawRefView {
   arrived: string
   decided: string
-  /** „27 Tage". */
-  days: string
+  /** Calendar days from the one to the other, the row's count. */
+  days: number
 }
 
-/** The laws with both days, in the record's order (by the day of the Kundmachung): never by length. */
+/**
+ * The laws with both days, in the chart's order (06.12.2026, maintainer's
+ * decision): by their days, the shortest first, so the rows read along the
+ * histogram's columns from the left; laws of the same length by their
+ * Kundmachung. The record's order (by the day of the Kundmachung) until
+ * then.
+ */
 export function parliamentTimeRowViews(r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE): ParliamentTimeRowView[] {
-  return r.parliamentTime.rows.map((row) => ({
-    ...lawRefView(row, r.gp),
-    arrived: formatDateDe(row.arrivedOn),
-    decided: formatDateDe(row.decidedOn),
-    days: countLabelDe(row.days, 'Tag', 'Tage'),
-  }))
+  return [...r.parliamentTime.rows]
+    .sort((a, b) => a.days - b.days || bgblOrder(a.nummer) - bgblOrder(b.nummer))
+    .map((row) => ({
+      ...lawRefView(row, r.gp),
+      arrived: formatDateDe(row.arrivedOn),
+      decided: formatDateDe(row.decidedOn),
+      days: row.days,
+    }))
 }
 
 /**
@@ -332,7 +357,17 @@ export const MOVERS_DE = {
   name: 'Antragsteller',
   /** The table's rows for a screen reader. */
   listLabel: 'Gesetze aus Anträgen, nach den Antragstellern, nach dem Namen geordnet',
-  intro: 'Ein Gesetz kann statt als Regierungsvorlage als Antrag von Abgeordneten ins Parlament kommen. Dann gibt es keinen eigenen Ministerialentwurf: Eine Begutachtung gab es nur, wenn der Text vorher als Entwurf begutachtet worden war oder der Ausschuss selbst zu Stellungnahmen einlud. Jede Zeile nennt die Klubs, deren Abgeordnete den Antrag gemeinsam eingebracht haben, so wie das Parlament sie verzeichnet. Jedes Gesetz steht in genau einer Zeile; wer zugestimmt hat, steht beim Gesetz selbst.',
+  /**
+   * How to read the table, two paragraphs (06.12.2026, maintainer's
+   * wording). Who voted for a law stands in the section's „Methode"
+   * (`MethodZahlenKlubs`).
+   */
+  intro: [
+    'Nicht jedes Gesetz beginnt als Entwurf eines Ministeriums. Abgeordnete können es auch selbst als Antrag einbringen. Dann gibt es keine Begutachtung, außer der Text war vorher schon als Entwurf in Begutachtung oder der Ausschuss hat selbst um Stellungnahmen gebeten.',
+    'Jede Zeile zeigt, welche Klubs einen Antrag gemeinsam eingebracht haben. Jedes Gesetz steht in nur einer Zeile.',
+  ],
+  /** The fold's Stand column: each law's class in the words of section 1 (`LAW_ROUTE_DE`). */
+  stateColumn: 'Begutachtung',
   /**
    * The share each row shows: a draft's Begutachtung or an
    * Ausschussbegutachtung. Not „mit Begutachtung" alone (06.12.2026,

@@ -16,7 +16,9 @@
         Zu jedem Abgeordneten, der den Antrag eingebracht hat, nennt das
         Parlament seinen Klub. Eine Zeile fasst die Gesetze zusammen, deren
         Antrag Abgeordnete derselben Klubs gemeinsam eingebracht haben. In der Zeile
-        stehen die Klubs nach dem Alphabet, die Zeilen nach ihrem Namen.
+        stehen die Klubs nach dem Alphabet, die Zeilen nach ihrem Namen. Wer
+        einem Gesetz zugestimmt hat, steht beim Gesetz selbst, nicht in dieser
+        Tabelle.
       </dd>
     </div>
     <div>

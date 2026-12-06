@@ -73,6 +73,7 @@ import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
 import { viewOfAccountExample } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
+import { viewOfMoverLaw, viewOfTimeLaw } from '~/utils/lawRowView'
 import { FRIST_CHECK_DE } from '~/utils/deadlines'
 import { formatDateDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
@@ -128,6 +129,7 @@ import {
 } from '#shared/utils/bedingungen'
 import {
   GRECO_YARDSTICK,
+  LAW_ROW_LEAD_DE,
   lawsInDetailDe,
   MOVERS_DE,
   moverClassesIn,
@@ -233,7 +235,7 @@ const weekColumns = (weeks: readonly Omit<ChartColumn, 'tone'>[]): ChartColumn[]
 const time = parliamentTimeChart()
 const timeColumns: ChartColumn[] = time.columns.map((c) => ({ ...c, tone: 'dark' }))
 const timeGaps = parliamentTimeGapsDe()
-const timeRows = parliamentTimeRowViews()
+const timeRows = parliamentTimeRowViews().map(viewOfTimeLaw)
 const decisionFallback = parliamentDecisionFallbackDe()
 const earlyWhole = earlyWholeDe()
 const split = earlySplit()
@@ -295,6 +297,8 @@ const klubLegend = computed(() => moverClassesIn(movers.value).map((k) => ({ key
 const moverSegments = (m: (typeof allMovers)[number]) => LAW_ROUTES.map((k) => ({ key: k, part: m[k], tone: LAW_STACK[k].tone }))
 const moversUnnamed = moversUnnamedGapDe()
 const moverLawCount = computed(() => movers.value.reduce((n, m) => n + m.items.length, 0))
+/* The fold's laws as the list's rows, one list in the table's order, each row naming its Klubs as section 3's rows name their ministry. */
+const moverEntries = computed(() => movers.value.flatMap((m) => m.items.map((l) => viewOfMoverLaw(l, m.name))))
 
 /* Each section names who published what it counts; the licence follows
  * from publisher and kind (`shared/utils/provenance.ts`) and stands on
@@ -462,15 +466,20 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         />
       </ChartFigure>
       <GapNote v-for="g in timeGaps" :key="g" class="mt-4 text-sm" :text="g" />
-      <!-- Every law of the chart, in the record's order (by its Kundmachung),
-           in the rows of the Vorlagen of several ministries: the law, then
-           the item that carried it, linked, and its two days. -->
+      <!-- Every law of the chart as the list's row of a law (06.12.2026,
+           maintainer; `docs/decisions/ui.md`, „The rows behind a figure are
+           the list's rows"), in the chart's order (by its days): the days in
+           the count, the two days that make them as the Stand. -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ lawsInDetailDe(timeRows.length) }}</template>
-          <LawRefList :laws="timeRows" class="mt-2">
-            <template #facts="{ law: t }">{{ PARLIAMENT_TIME_DE.arrived }} {{ t.arrived }} ·&nbsp;{{ PARLIAMENT_TIME_DE.decided }} {{ t.decided }} ·&nbsp;<span class="text-ink">{{ t.days }}</span></template>
-          </LawRefList>
+          <EntryList
+            class="mt-3"
+            :entries="timeRows"
+            :lead="LAW_ROW_LEAD_DE"
+            :count-column="PARLIAMENT_TIME_DE.countColumn"
+            :state-column="PARLIAMENT_TIME_DE.stateColumn"
+          />
         </Disclosure>
       </template>
       <template #credits>
@@ -743,7 +752,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         <p class="mt-4"><span class="font-semibold">{{ previewKlubNote.lead }}</span> {{ previewKlubNote.rest }}</p>
       </template>
       <template #reading>
-        <p>{{ MOVERS_DE.intro }}</p>
+        <p v-for="p in MOVERS_DE.intro" :key="p">{{ p }}</p>
       </template>
 
       <!-- One table in the white box. The rows hold figures and lead nowhere
@@ -786,17 +795,23 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       </ChartFigure>
       <GapNote v-if="moversUnnamed" class="mt-4 text-sm" :text="moversUnnamed" />
 
-      <!-- Every law per row, one click down: the law, the item that carried
-           it, linked, and its class in section 1's words. -->
+      <!-- Every law of the table, one click down, as the list's row of a
+           law (06.12.2026, maintainer): ONE list in the table's order, as
+           section 3's drafts, each row naming its Klubs where those name
+           their ministry; each law's class in section 1's words as the
+           Stand. One box per row of the table, each under its name, was
+           built first and rejected the same day: seven heads for one list.
+           No count: the fold counts none. -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ lawsInDetailDe(moverLawCount) }}</template>
-          <template v-for="(m, i) in movers" :key="m.key">
-            <p class="text-sm font-medium text-ink" :class="i ? 'mt-4' : 'mt-2'">{{ m.name }}</p>
-            <LawRefList :laws="m.items" class="mt-1">
-              <template #facts="{ law }">{{ law.classLabel }}</template>
-            </LawRefList>
-          </template>
+          <EntryList
+            class="mt-3"
+            :entries="moverEntries"
+            :lead="LAW_ROW_LEAD_DE"
+            count-column=""
+            :state-column="MOVERS_DE.stateColumn"
+          />
         </Disclosure>
       </template>
       <template #credits>

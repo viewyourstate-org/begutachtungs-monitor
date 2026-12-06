@@ -421,6 +421,16 @@ the reasoning in full stands in that component's header comment.
   generated content, never a hidden span, which would land in copied law
   text and the page search.
 - **A sheet holds rows or one object with a job of its own, never prose.**
+- **The rows behind a figure are the list's rows** (maintainer, 01.12.2026
+  for the drafts of `/zahlen`; written down here 06.12.2026, after a fold of
+  laws was built a second time as a `dl` of its own). Wherever a page
+  lists the drafts, Vorlagen or laws a figure counts, each is an `EntryItem`
+  in an `EntryList`, built from the same row view the list `/entwuerfe`
+  uses for that kind, so a law looks there as it looks in the list: a draft
+  is a draft, a law is a law. The figure's own value per row stands in the
+  count column, its dates in the state. A `dl` is for facts about one
+  object (a law's frame, the reasons a Vorlage is in no row), never for a
+  list of objects.
 - **Every multi-colour categorical palette passes the palette validator;**
   text never carries the data colour.
 - **Parts of one whole are one stacked bar; rows compared with each other
@@ -441,7 +451,13 @@ the reasoning in full stands in that component's header comment.
   does on the frame, where a draft's Frist bar stands; `#8a8981` until
   04.12.2026, 2.94:1 there),
   computed, and a 2 px gap of the page separates the segments, so a segment
-  borders the page, never a neighbouring grey. Rejected: four greys of one
+  borders the page, never a neighbouring grey. Ink and `ink-secondary` stand
+  2.1:1 apart (Begutachtung and Ausschussbegutachtung in section 1 of
+  `/zahlen` and in the Klubs' bars); kept so (maintainer, 06.12.2026): the
+  gap and the legend with its counts carry the difference. Rejected the
+  same day: one segment for both in the Klubs' bars, and swapping the
+  committee's tone with the Budgetverfahren's light grey, which breaks the
+  ramp from fullest to emptiest. Rejected: four greys of one
   ramp and a hatch (the greys too close to tell apart), and the rail's
   hairline strokes (too faint for a chart, where the shape must carry).
   A check that could not run is the dotted outline of the „nicht geprüft"
