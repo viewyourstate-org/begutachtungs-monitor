@@ -47,7 +47,7 @@ function titel(s: { von: string; bis: string; seiten: number; offen: boolean }):
 </script>
 
 <template>
-  <figure class="rounded-xl border border-hairline bg-frame p-4">
+  <figure>
     <div class="flex gap-2">
       <!-- Values of the gridlines, each centred on its line. -->
       <div class="relative h-40 w-10 shrink-0 text-xs tabular-nums text-ink-muted" aria-hidden="true">
