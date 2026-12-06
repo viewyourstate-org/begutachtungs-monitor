@@ -61,12 +61,32 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   one colour. A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
-- **What the page says it cannot show:** what became of an Anliegen after
-  the Nationalrat (no source links a later law to it); why the committee
-  took note (the record gives the motion and the vote); Unterstützung and
-  Eintragung of a Volksbegehren before it arrives (Bundesministerium für
-  Inneres, no interface); what a subject committee did where its record
-  carries no entry.
+- **What the page says it cannot show, each at the step it qualifies**
+  (06.12.2026, maintainer): a gap sentence with its lead word in the
+  section of its step, under the facts and their credit line, before the
+  documents and Stellungnahmen (`AnliegenStationSection.gaps`,
+  `anliegenSectionGaps`). In the committee's section: whom it asked for a
+  statement („Nicht im Monitor": the addressees name persons, so only the
+  number stands; a Volksbegehren's committee too), why it took note („Nicht
+  veröffentlicht": the record gives the motion and the vote). In the
+  Nationalrat's, which agreed to the Übermittlung: what the
+  Volksanwaltschaft did. In the Einlangen's of a Volksbegehren:
+  Unterstützung and Eintragung before it arrives („Nicht im Monitor":
+  Bundesministerium für Inneres, no interface; said there once, no longer
+  also under the door). In the last section of the course, the subject
+  committee's on a forwarded item: what became of the Anliegen after the
+  Nationalrat („Nicht veröffentlicht": no source links a later law to it,
+  as `/datenlage` says of „Folge"). What a subject committee did where its
+  record carries no entry stays that section's note. A stage no pattern
+  recognises is a gap of the course as a whole and closes the state card
+  under the rail („Nicht im Monitor", as the EU Citizens' Initiative's
+  unknown steps). Until then the gaps stood together in a last chapter,
+  „Was diese Seite nicht zeigt" (`#nicht-gezeigt`), the one chapter of a
+  detail page that was no step of the rail, far from the facts it
+  qualified; `/rechtslage` lost „Was diese Seite nicht sagt" for the same
+  reason on 04.12.2026. Accepted: the gap of what came after stands, on an
+  item still in its committee, before that section's Stellungnahmen, so
+  that no sentence moves when they load in the browser.
 - **A period's end is said from the period, not from a field.** A
   Bürgerinitiative is carried over and links its successor; a Petition
   never is and simply stops.
@@ -83,7 +103,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   is printed only where it matches „das Bundeskanzleramt" or „das
   Bundesministerium für …"; otherwise „eine Stelle der Bundesverwaltung".
   What the administration did with a petition is not in the record, and
-  the page says so. Members of the Bundesrat are shown by club only.
+  the page says so in the committee's section, where the Übermittlung
+  stands, as it says there why the committee reported as it did; what
+  became of the petition after the Bundesrat stands in the course's last
+  section. Members of the Bundesrat are shown by club only.
 - **The section is called „Anliegen an das Parlament"** since the Bundesrat's
   petitions are in it (one constant, `ANLIEGEN_SECTION_DE`); sentences about
   the Nationalrat keep its name. The address stays `/anliegen`.

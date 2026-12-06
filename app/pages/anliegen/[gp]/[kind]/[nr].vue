@@ -19,9 +19,13 @@ import type { PageDoor } from '~/utils/pageDoors'
  * where those take a draft's types. Its order: header, the rail under the
  * one-line state, the door while the item's own flag is open, then ONE
  * SECTION PER STEP, under the rail row's own name and in its order
- * (15.11.2026; `anliegenSections`), and last what the page cannot show. The
- * rail carries each step's summary and links into its section; the section
- * carries the rest. The Einbringung's section holds the documents and the
+ * (15.11.2026; `anliegenSections`). The rail carries each step's summary
+ * and links into its section; the section carries the rest, and what it
+ * cannot show as gap sentences under its facts (`section.gaps`). A stage
+ * the monitor could not place is a gap of the whole course and closes the
+ * state card under the rail. Until 06.12.2026 the gaps stood together in
+ * a last chapter, „Was diese Seite nicht zeigt" (`#nicht-gezeigt`), the
+ * one chapter that was no step of the rail. The Einbringung's section holds the documents and the
  * Unterstützungen with their door, the committee's the Stellungnahmen with
  * theirs (`statementsAt`) — each door once more at the end of the section
  * where one decides to act (docs/decisions.md, „The door stands twice").
@@ -158,17 +162,25 @@ useSeoMeta({
         <template #rail>
           <AnliegenRail class="mt-4" :rows="view.rail" :label="view.railLabel" />
         </template>
+        <!-- A stage the monitor could not place belongs to no step: it is
+             said under the rail, as on the EU Citizens' Initiative's page. -->
+        <template #footer>
+          <GapNote v-if="view.unreadStages" :kind="view.unreadStages.kind" class="mt-3 text-sm text-ink-secondary">
+            <AnliegenFactText :fact="view.unreadStages" />
+          </GapNote>
+        </template>
       </ProcedureCard>
     </template>
 
     <!-- The door (`doors`) only on the item's own open flag; closed, one
          muted line and no blue. The line states the procedure, not a gap:
-         nothing is missing from the record, the window is shut. -->
+         nothing is missing from the record, the window is shut. Where a
+         Volksbegehren's Unterstützung happens is a gap of its Einlangen
+         and stands there. -->
     <template #notes="{ data: { view } }">
       <p v-if="view.participation.closedLine" class="mt-6 text-sm text-ink-muted">
         {{ view.participation.closedLine }}
       </p>
-      <GapNote v-if="view.participation.volksbegehrenLine" :text="view.participation.volksbegehrenLine" class="mt-3 text-sm text-ink-muted" />
     </template>
 
     <!-- One section per step, under the rail row's name: the rail is the
@@ -191,6 +203,16 @@ useSeoMeta({
           <SectionCredits :sources="[]" :marked="false">
             <span>Quelle: <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.source }}</ExternalLink></span>
           </SectionCredits>
+        </div>
+
+        <!-- What the step cannot show, under its facts and their credit
+             line, before its documents and Stellungnahmen: a gap qualifies
+             the facts, and it keeps its place while the Stellungnahmen
+             load in the browser. -->
+        <div v-if="section.gaps.length" class="space-y-3">
+          <GapNote v-for="(gap, i) in section.gaps" :key="i" :kind="gap.kind" class="text-sm text-ink-secondary">
+            <AnliegenFactText :fact="gap" />
+          </GapNote>
         </div>
 
         <!-- The item's own documents, with the step that brought it in.
@@ -226,15 +248,6 @@ useSeoMeta({
         </PageSubsection>
         <!-- The door once more stands at the section's end by itself
              (`DetailSection`, the action's `section`). -->
-      </DetailSection>
-
-      <DetailSection id="nicht-gezeigt" :heading="view.notShownHeading">
-        <ul role="list" class="list-disc space-y-3 pl-5 text-ink-secondary">
-          <li v-for="(entry, i) in view.notShown" :key="i">
-            <template v-if="entry.lead"><span class="font-medium text-ink">{{ entry.lead }}</span>{{ ' ' }}</template>
-            <AnliegenFactText :fact="entry" />
-          </li>
-        </ul>
       </DetailSection>
     </template>
   </DetailPage>

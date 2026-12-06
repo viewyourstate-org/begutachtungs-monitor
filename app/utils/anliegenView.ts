@@ -16,13 +16,14 @@
  *    the members of the Nationalrat who hand a Petition in are stated by club
  *    only, as an Initiativantrag's movers are (decision 6 of the plan);
  *  - whom the committee asked for a statement: the addressee names persons
- *    (step 0), so the committee's section counts the requests;
+ *    (step 0), so the committee's section counts the requests and says so
+ *    in a gap sentence;
  *  - „einstimmig": „alle Klubs dafür" (docs/decisions.md, „Club votes");
  *  - a cause, or a verdict on an outcome. Every fact is temporal, and the
  *    states of the headline are words of one weight; no colour tells them
  *    apart (framing rule: success and shelving get one colour).
  */
-import { gapDe, gapLabelDe } from '#shared/utils/gaps'
+import { type GapKind, gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { listDe } from './geltendeFassung'
 import type {
   AnliegenClubVote,
@@ -106,6 +107,24 @@ export interface AnliegenRailRow {
   announce: string
 }
 
+/**
+ * A gap sentence of the page (`shared/utils/gaps.ts`, `GapNote`): the lead
+ * word's kind, then the thing not shown and why, as a fact (a link only
+ * where the sentence points to where it stands). It stands at the step it
+ * qualifies, never in a chapter of its own (06.12.2026, maintainer: „Was
+ * diese Seite nicht zeigt" went, as „Was diese Seite nicht sagt" on
+ * /rechtslage on 04.12.2026, because it stood far from the facts it
+ * qualified).
+ */
+export interface AnliegenGap extends AnliegenFact {
+  kind: GapKind
+}
+
+/** A gap sentence as plain text, lead word first — what a screen reader and a test read. */
+export function gapText(g: AnliegenGap): string {
+  return gapDe(g.kind, factText(g))
+}
+
 /** One fact row of a station section: a name, and the fact line under it (`FactList`). */
 export interface AnliegenSectionRow {
   key: string
@@ -130,6 +149,13 @@ export interface AnliegenStationSection {
    * an entry): its own line under the rows. Null where the step has none.
    */
   note: string | null
+  /**
+   * What this step leaves unshown, each with its reason: under the step's
+   * facts and credit line, before its documents and Stellungnahmen
+   * (`anliegenSectionGaps`). The last of the course's sections carries
+   * what became of the item after it.
+   */
+  gaps: AnliegenGap[]
 }
 
 /** The headline's kind is the state's (`anliegenStateOf`). */
@@ -152,8 +178,6 @@ export interface AnliegenParticipationView {
   door: PageDoor | null
   /** One muted line where nothing can be done (no blue anywhere then). */
   closedLine: string | null
-  /** For a Volksbegehren: where its Unterstützung happens, which the monitor does not follow. */
-  volksbegehrenLine: string | null
 }
 
 export interface AnliegenCountFact {
@@ -161,14 +185,6 @@ export interface AnliegenCountFact {
   title: string
   /** The number, or „nicht lesbar" — never 0 for a count not read. */
   text: string
-}
-
-export interface AnliegenNotShown {
-  /** The thing not shown, ending in a colon; null for a line that is one sentence. */
-  lead: string | null
-  text: string
-  link?: AnliegenLink
-  after?: string
 }
 
 export interface AnliegenView {
@@ -192,8 +208,13 @@ export interface AnliegenView {
    */
   statementsAt: AnliegenStepId
   participation: AnliegenParticipationView
-  notShownHeading: string
-  notShown: AnliegenNotShown[]
+  /**
+   * The stages of the course no pattern recognised, counted, with
+   * Parliament's page where they stand: a gap of the course as a whole, so
+   * it closes the state card under the rail (`ProcedureCard` `#footer`), as
+   * the EU Citizens' Initiative's unknown steps do. Null where none.
+   */
+  unreadStages: AnliegenGap | null
   seo: { title: string; description: string; ogTitle: string }
 }
 
@@ -214,7 +235,6 @@ export const ANLIEGEN_PAGE_DE = {
   statementsHeadingBundesrat: 'Stellungnahmen an den Bundesrat',
   statementsFailed: 'die Stellungnahmen. Sie stehen',
   statementsFailedLink: 'auf parlament.gv.at',
-  notShownHeading: 'Was diese Seite nicht zeigt',
   source: 'Parlament',
 } as const
 
@@ -243,7 +263,8 @@ const BR_ADDRESSEE_UNKNOWN = 'eine Stelle der Bundesverwaltung'
  * (15.11.2026) — why is not in the record. */
 const BR_TRANSMISSION_NOTE = 'Berichtet der Ausschuss nicht binnen sechs Monaten nach der Zuweisung, leitet die Präsidentin oder der Präsident des Bundesrates die Petition an das zuständige Mitglied der Bundesregierung weiter (§ 25 Abs. 3 GO-BR).'
 const SUPPORT_QUOTE = 'Die elektronische Unterstützung dient der Abbildung der politischen Interessenlage und hat für die Beratungen im Nationalrat informativen Charakter.'
-const VOLKSBEGEHREN_SUPPORT = gapDe('outOfScope', 'Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.')
+const VOLKSBEGEHREN_SUPPORT_OBJECT = 'Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.'
+const VOLKSBEGEHREN_SUPPORT = gapDe('outOfScope', VOLKSBEGEHREN_SUPPORT_OBJECT)
 /* No „mehr": whether an old item ever had the window is not read. */
 const CLOSED_BOTH = 'Unterstützung und Stellungnahme sind nicht möglich.'
 /* A Volksbegehren's `statementsstate` is „0" on 78 and „9 …" on 7 of 85: on
@@ -638,13 +659,21 @@ function hasSection(s: Step): boolean {
  * so a row links exactly where a section renders.
  */
 export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
-  return stepsOf(d).filter(hasSection).map((s) => ({
+  const sections = stepsOf(d).filter(hasSection).map((s) => ({
     id: s.id,
     anchor: s.id,
     heading: s.name,
     rows: s.rows,
     note: s.note ?? null,
+    gaps: [] as AnliegenGap[],
   }))
+  for (const { at, gap } of anliegenSectionGaps(d)) {
+    // A step without a section of its own hands its gap to the course's
+    // last section, so no gap is ever lost.
+    const home = (at === 'last' ? null : sections.find((s) => s.id === at)) ?? sections.at(-1)
+    home?.gaps.push(gap)
+  }
+  return sections
 }
 
 /**
@@ -724,8 +753,8 @@ export function anliegenStatementsAt(sections: readonly AnliegenStationSection[]
  * Unterstützen and Stellung nehmen, each only on the item's own open flag —
  * the door is blue, and blue means one can act. Closed, a muted line says so
  * and nothing is blue. A Volksbegehren takes no Unterstützung in the
- * Nationalrat at all; the page says where it does, without a link (the
- * official address is not verified).
+ * Nationalrat at all; the Einlangen's section says where it does, without
+ * a link (the official address is not verified; `anliegenSectionGaps`).
  *
  * The door is the detail pages' shared card (`PageDoor`, 05.12.2026; until
  * then a component of its own, `AnliegenDoor`): no Frist and no countdown,
@@ -785,12 +814,11 @@ export function anliegenParticipation(
   return {
     door,
     closedLine: door ? null : vb ? CLOSED_STATEMENT_VB : CLOSED_BOTH,
-    volksbegehrenLine: vb ? VOLKSBEGEHREN_SUPPORT : null,
   }
 }
 
 // ---------------------------------------------------------------------------
-// Counts and what the page cannot show
+// Counts and what the page cannot show at its steps
 // ---------------------------------------------------------------------------
 
 /**
@@ -820,82 +848,75 @@ function statementsCountRow(d: AnliegenDetail): AnliegenSectionRow[] {
   return [{ key: 'statements', title: c.title, facts: [{ text: c.text }] }]
 }
 
-/** Each gap with its reason (CLAUDE.md, „Say what cannot be shown, and why"). */
-export function anliegenNotShown(d: AnliegenDetail): AnliegenNotShown[] {
-  if (anliegenIsBundesrat(d.root.kind)) return [...bundesratNotShown(d), ...unreadNotShown(d)]
-  const vb = d.root.kind === 'volksbegehren'
-  const out: AnliegenNotShown[] = [
-    {
-      lead: 'Was aus dem Anliegen nach dem Nationalrat wurde:',
-      text: 'Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
-    },
-  ]
-  // Each gap only where the item has the thing it is about: a reason only
-  // after a Kenntnisnahme, addressees only where a request was adopted.
-  if (!vb) {
-    if (d.course.disposal?.kind === 'kenntnisnahme') {
-      out.push({
-        lead: 'Warum der Ausschuss zur Kenntnis genommen hat:',
-        text: 'Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.',
-      })
-    }
-    // Agreed by the plenary: the record ends there (the Bundesrat's Übermittlung reads the same way).
-    if (d.course.disposal?.kind === 'volksanwaltschaft' && d.course.plenary?.kind === 'uebermittlung-zugestimmt') {
-      out.push({
-        lead: 'Was die Volksanwaltschaft mit dem Anliegen getan hat:',
-        text: 'Der Verlauf des Parlaments endet mit der Übermittlung.',
-      })
-    }
-    if (d.course.committee?.statementRequests.some((r) => r.adopted)) {
-      out.push({
-        lead: 'Von wem der Ausschuss Stellungnahmen angefordert hat:',
-        text: 'Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-      })
-    }
-  } else {
-    out.push({
-      lead: 'Unterstützung und Eintragung vor dem Einlangen im Nationalrat:',
-      text: 'Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.',
-    })
-  }
-  return [...out, ...unreadNotShown(d)]
-}
+/**
+ * Each gap with its reason (CLAUDE.md, „Say what cannot be shown, and
+ * why"), at the step it qualifies (`at`; „last" for the course's last
+ * section), each only where the item has the thing it is about: a reason
+ * only after a Kenntnisnahme or a report, addressees only where a request
+ * was adopted, the receiver's work only after an Übermittlung. In each
+ * section in the order of its rows; what became of the item after the
+ * course stands last.
+ *
+ * The lead words (`docs/decisions/ui.md`, „A gap sentence opens with one of
+ * four lead words"): what Parliament's record does not carry and no other
+ * source links is „Nicht veröffentlicht", as `/datenlage` says of the step
+ * „Folge" (`datenlageAnliegen.ts`); what the monitor leaves out by its own
+ * rule, or does not follow, is „Nicht im Monitor".
+ */
+export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] {
+  const out: { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] = []
+  const add = (at: AnliegenStepId | 'last', kind: GapKind, text: string) => out.push({ at, gap: { kind, text } })
+  const { course } = d
 
-/** What a Petition an den Bundesrat's page cannot show, each only where the item has the thing it is about. */
-function bundesratNotShown(d: AnliegenDetail): AnliegenNotShown[] {
-  const out: AnliegenNotShown[] = [
-    {
-      lead: 'Was aus der Petition nach dem Bundesrat wurde:',
-      text: 'Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
-    },
-  ]
-  if (d.course.transmission) {
-    out.push({
-      lead: 'Was die Verwaltung mit der Petition getan hat:',
-      text: 'Der Verlauf des Parlaments endet mit der Übermittlung.',
-    })
+  if (anliegenIsBundesrat(d.root.kind)) {
+    if (course.transmission) add('ausschuss', 'notPublished', 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.')
+    if (course.committeeReport) add('ausschuss', 'notPublished', 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.')
+    add('last', 'notPublished', 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.')
+    return out
   }
-  if (d.course.committeeReport) {
-    out.push({
-      lead: 'Warum der Ausschuss so berichtet hat:',
-      text: 'Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.',
-    })
+
+  // A Volksbegehren takes its Unterstützung before it arrives, where the
+  // other kinds' Einbringung counts theirs.
+  if (d.root.kind === 'volksbegehren') {
+    add('eingebracht', 'outOfScope', `${VOLKSBEGEHREN_SUPPORT_OBJECT} Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.`)
   }
+  // Every committee's section counts its requests (`requestFacts`), the
+  // Volksbegehren's too, so every one says why it only counts them.
+  if (course.committee?.statementRequests.some((r) => r.adopted)) {
+    add('ausschuss', 'outOfScope', 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.')
+  }
+  if (course.disposal?.kind === 'kenntnisnahme') {
+    add('ausschuss', 'notPublished', 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.')
+  }
+  // Agreed by the plenary, where the Übermittlung stands: the record ends
+  // there (the Bundesrat's Übermittlung reads the same way).
+  if (course.disposal?.kind === 'volksanwaltschaft' && course.plenary?.kind === 'uebermittlung-zugestimmt') {
+    add('nationalrat', 'notPublished', 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.')
+  }
+  add('last', 'notPublished', 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.')
   return out
 }
 
-/** The stages no pattern recognised, counted, with Parliament's page where they stand. */
-function unreadNotShown(d: AnliegenDetail): AnliegenNotShown[] {
+/**
+ * The stages no pattern recognised, counted, with Parliament's page where
+ * they stand. „Nicht im Monitor": the course is read in a closed
+ * vocabulary (`docs/decisions/anliegen.md`, „No stage text is passed
+ * through"), so a stage outside it is never placed, on any item — the
+ * monitor's method, for every case of its kind, as the EU Citizens'
+ * Initiative says of a step its register names and the monitor does not
+ * know (`euBuergerinitiative.ts`, `unknownSteps`).
+ */
+export function anliegenUnreadStages(d: AnliegenDetail): AnliegenGap | null {
   const n = d.course.unreadStages
-  if (n <= 0) return []
-  return [{
-    lead: null,
+  if (n <= 0) return null
+  return {
+    kind: 'outOfScope',
     text: n === 1
-      ? '1 Eintrag im Verlauf des Parlaments konnte der Monitor nicht zuordnen; er steht '
-      : `${n} Einträge im Verlauf des Parlaments konnte der Monitor nicht zuordnen; sie stehen `,
+      ? '1 Eintrag im Verlauf des Parlaments. Der Monitor konnte ihn nicht zuordnen; er steht '
+      : `${n} Einträge im Verlauf des Parlaments. Der Monitor konnte sie nicht zuordnen; sie stehen `,
     link: { href: d.parliamentUrl, label: 'auf parlament.gv.at', external: true },
     after: '.',
-  }]
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -931,8 +952,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
     sections,
     statementsAt,
     participation: anliegenParticipation(d, statementsAt),
-    notShownHeading: ANLIEGEN_PAGE_DE.notShownHeading,
-    notShown: anliegenNotShown(d),
+    unreadStages: anliegenUnreadStages(d),
     seo: {
       title: `${d.citation}: ${d.title}`,
       description: `${kind} ${d.citation}: Verlauf im ${br ? 'Bundesrat' : 'Nationalrat'}${vb ? ' und Stellungnahmen' : ', Unterstützungen und Stellungnahmen'}.`,

@@ -24,12 +24,12 @@ import {
 } from '../server/utils/parliament/anliegen'
 import {
   anliegenHeadline,
-  anliegenNotShown,
   anliegenRowStateDe,
   anliegenRowView,
   anliegenSections,
   anliegenView,
   factText,
+  gapText,
   type AnliegenRailRow,
   type AnliegenStationSection,
 } from '../app/utils/anliegenView'
@@ -246,19 +246,20 @@ describe('the Übermittlung an die Volksanwaltschaft — the committee’s third
       // A vote on this item's Übermittlung, not on a report: the clubs, and no note.
       ['## Nationalrat', 'Beschluss: Der Übermittlung an die Volksanwaltschaft am 29.03.2012 zugestimmt · dafür: SPÖ, ÖVP, GRÜNE, BZÖ · dagegen: FPÖ'],
     ])
-    expect(view.notShown).toContainEqual({
-      lead: 'Was die Volksanwaltschaft mit dem Anliegen getan hat:',
-      text: 'Der Verlauf des Parlaments endet mit der Übermittlung.',
-    })
+    // Where the Übermittlung stands, the Nationalrat's section, the gap of what followed it.
+    expect(view.sections.find((s) => s.id === 'nationalrat')!.gaps.map(gapText)).toEqual([
+      'Nicht veröffentlicht: was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
+      'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
+    ])
     // A Kenntnisnahme's gap is not this item's.
-    expect(view.notShown.map((n) => n.lead)).not.toContain('Warum der Ausschuss zur Kenntnis genommen hat:')
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('zur Kenntnis genommen hat')
   })
 
   it('says nothing of the Volksanwaltschaft’s work where only the motion stands', () => {
     const c = record([['12.03.2012', `${PB}: Antrag auf Übermittlung an Volksanwaltschaft`]], { ityp: 'PET', title: 'Eine Petition' })
     const d = { ...assembleAnliegenDetail({ gp: 'XXIV', kind: 'petition', inr: 1 }, c, { statements: null, support: null }), periodEnded: true }
     expect(anliegenHeadline(d).text).toBe('Übermittlung an die Volksanwaltschaft beantragt')
-    expect(anliegenNotShown(d).map((n) => n.lead)).not.toContain('Was die Volksanwaltschaft mit dem Anliegen getan hat:')
+    expect(anliegenSections(d).flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('Volksanwaltschaft')
   })
 
   // The row's grey box: the state on the first line, its day on the second.

@@ -277,8 +277,9 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     stellungnahmen: { source: 'published', monitor: 'all' },
     // `anliegen.ts` `anliegenStateOf`; DA:76-86, 149.
     erledigung: { source: 'published', monitor: 'all', text: 'Übermittlung an die Verwaltung, Bericht oder Zurückziehung' },
-    // AV:827-840 (`bundesratNotShown`); the old block: „Der Verlauf des Parlaments endet mit
-    // der Übermittlung."
+    // `anliegenSectionGaps` in app/utils/anliegenView.ts (the gap in the committee's step since
+    // 06.12.2026; „Was diese Seite nicht zeigt" until then): „Der Verlauf des Parlaments endet
+    // mit der Übermittlung."
     folge: { source: 'none', text: 'der Verlauf des Parlaments endet mit der Übermittlung; ein späteres Gesetz verknüpft keine Quelle' },
   },
 }

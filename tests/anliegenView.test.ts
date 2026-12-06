@@ -16,12 +16,12 @@ import {
   ANLIEGEN_BACK_DE,
   anliegenCounts,
   anliegenHeadline,
-  anliegenNotShown,
   anliegenParticipation,
   anliegenRail,
   anliegenSections,
   anliegenView,
   factText,
+  gapText,
   voteFacts,
   type AnliegenRailRow,
   type AnliegenStationSection,
@@ -344,7 +344,6 @@ describe('anliegenParticipation — the door', () => {
           const p = anliegenParticipation({ ...d, participation: { support, statements } })
           expect(p.door?.actions.map((a) => a.group) ?? []).not.toContain('support')
           expect(p.door?.groups?.find((g) => g.key === 'support')?.quote ?? null).toBeNull()
-          expect(p.volksbegehrenLine).toBe('Nicht im Monitor: Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.')
         }
       }
     }
@@ -359,7 +358,7 @@ describe('anliegenParticipation — the door', () => {
   })
 })
 
-describe('anliegenCounts and anliegenNotShown', () => {
+describe('anliegenCounts and the gaps', () => {
   // An unread count is „nicht lesbar", never 0; a Volksbegehren has no Unterstützungen line.
   it('says „nicht lesbar" for a count that was not read', () => {
     const none = { statements: null, support: null }
@@ -369,43 +368,17 @@ describe('anliegenCounts and anliegenNotShown', () => {
     expect(text(detail('XXVIII-BI-5', {}, { statements: 0, support: 12582 }))).toEqual(['Unterstützungen: 12.582', 'Stellungnahmen: 0'])
   })
 
-  // Singular and plural of the unread stages; no line where none.
-  it('counts the stages the reader could not place, singular and plural', () => {
-    const d = detail('XXVIII-BI-5')
-    const unread = (n: number) => anliegenNotShown({ ...d, course: { ...d.course, unreadStages: n } }).filter((x) => x.lead === null).map(factText)
-    expect(unread(0)).toEqual([])
-    expect(unread(1)).toEqual(['1 Eintrag im Verlauf des Parlaments konnte der Monitor nicht zuordnen; er steht auf parlament.gv.at.'])
-    expect(unread(3)).toEqual(['3 Einträge im Verlauf des Parlaments konnte der Monitor nicht zuordnen; sie stehen auf parlament.gv.at.'])
-  })
-
-  // The reason gap only after a Kenntnisnahme, the addressee gap only where a request was adopted.
-  it('names a committee gap only where the item has what it is about', () => {
-    const leads = (d: AnliegenDetail) => anliegenNotShown(d).map((x) => x.lead)
-    const why = 'Warum der Ausschuss zur Kenntnis genommen hat:'
-    const whom = 'Von wem der Ausschuss Stellungnahmen angefordert hat:'
-    // 13/PET XXVIII: in deliberation, six adopted requests.
-    expect(leads(detail('XXVIII-PET-13'))).not.toContain(why)
-    expect(leads(detail('XXVIII-PET-13'))).toContain(whom)
-    // 1/BI XXVIII: forwarded, no request.
-    expect(leads(detail('XXVIII-BI-1'))).not.toContain(why)
-    expect(leads(detail('XXVIII-BI-1'))).not.toContain(whom)
-    // A request that was not adopted is no request the page speaks of.
-    const d = detail('XXVIII-BI-5')
-    const rejected = { ...d.course.committee!, statementRequests: [{ date: '2025-04-03', adopted: false }] }
-    expect(leads({ ...d, course: { ...d.course, committee: rejected } })).toEqual(['Was aus dem Anliegen nach dem Nationalrat wurde:', why])
-  })
-
-  // The gaps per kind.
-  it('names the gaps of each kind', () => {
-    expect(anliegenNotShown(detail('XXVIII-BI-5')).map((x) => x.lead)).toEqual([
-      'Was aus dem Anliegen nach dem Nationalrat wurde:',
-      'Warum der Ausschuss zur Kenntnis genommen hat:',
-      'Von wem der Ausschuss Stellungnahmen angefordert hat:',
+  // Each gap at its step; the full table per kind and the check that none
+  // of the old chapter's entries is lost: tests/anliegenGaps.test.ts.
+  it('says what the page cannot show in the section it qualifies', () => {
+    const v = anliegenView(detail('XXVIII-BI-5'))
+    const gaps = (id: string) => v.sections.find((s) => s.id === id)!.gaps.map(gapText)
+    expect(gaps('ausschuss')).toEqual([
+      'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
+      'Nicht veröffentlicht: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.',
     ])
-    expect(anliegenNotShown(detail('XXVIII-I-2')).map((x) => x.lead)).toEqual([
-      'Was aus dem Anliegen nach dem Nationalrat wurde:',
-      'Unterstützung und Eintragung vor dem Einlangen im Nationalrat:',
-    ])
+    expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
+    expect(v.unreadStages).toBeNull()
   })
 })
 

@@ -41,6 +41,7 @@ import {
   anliegenView,
   bundesratRowsInPeriod,
   factText,
+  gapText,
   type AnliegenRailRow,
   type AnliegenStationSection,
 } from '../app/utils/anliegenView'
@@ -143,6 +144,11 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
         '¶ Berichtet der Ausschuss nicht binnen sechs Monaten nach der Zuweisung, leitet die Präsidentin oder der Präsident des Bundesrates die Petition an das zuständige Mitglied der Bundesregierung weiter (§ 25 Abs. 3 GO-BR).',
       ],
     ])
+    // Where the Übermittlung stands, the committee's section closes the course: what followed it.
+    expect(anliegenSections(detail(56)).map((s) => s.gaps.map(gapText))).toEqual([[], [
+      'Nicht veröffentlicht: was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
+      'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
+    ]])
   })
 
   // 28/PET-BR/2011: a report the Bundesrat took note of, with an Entschließung; documents withheld.
@@ -159,6 +165,12 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
       '## Bundesrat',
       'Beschluss: Bericht 8463/BR d.B. am 17.03.2011 zur Kenntnis genommen · mit Mehrheit',
       'Entschließung: angenommen (235/E-BR/2011)',
+    ])
+    // The report's reason in the committee's section, what came after in the Bundesrat's.
+    expect(anliegenSections(detail(28)).map((s) => [s.id, s.gaps.map(gapText)])).toEqual([
+      ['eingebracht', []],
+      ['ausschuss', ['Nicht veröffentlicht: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.']],
+      ['bundesrat', ['Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.']],
     ])
   })
 
@@ -183,6 +195,8 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
     const d = assembleAnliegenDetail({ gp: 'BR', kind: 'petition-bundesrat', inr: 56 }, odd, { statements: null, support: null })
     expect(d.course.unreadStages).toBe(1)
     expect(JSON.stringify(anliegenView(d))).not.toContain('unbekannte Zeile')
+    // Counted under the rail, for the course as a whole.
+    expect(gapText(anliegenView(d).unreadStages!)).toBe('Nicht im Monitor: 1 Eintrag im Verlauf des Parlaments. Der Monitor konnte ihn nicht zuordnen; er steht auf parlament.gv.at.')
   })
 
   // The archive mark of 2014 dates no step.
