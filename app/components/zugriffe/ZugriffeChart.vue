@@ -10,7 +10,10 @@
  * Blue is for what can be operated, yellow is the highlighter, so the bars
  * take neither. A bar not fully counted is an outline (`saeulenAus`).
  *
- * The SVG draws only shapes, stretched to the frame
+ * ON THE PAGE, NOT IN A FRAME (maintainer, 06.12.2026): a chart is read,
+ * as every chart of `/zahlen`; the grey frame is for facts to consult.
+ *
+ * The SVG draws only shapes, stretched to its box
  * (`preserveAspectRatio="none"`, strokes kept at their width by
  * `non-scaling-stroke`); every label is HTML beside it, so no text is
  * squashed. The bars are hidden from screen readers: the caption says what

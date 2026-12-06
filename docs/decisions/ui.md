@@ -207,7 +207,12 @@ the reasoning in full stands in that component's header comment.
   box. A row that leads on says so by its hover ground and underlined
   name, not by the table's ground. Rejected the same day: tables of
   figures in the grey frame (`/zugriffe`, the fault tables of
-  `/genauigkeit`), the grammar's first reading.
+  `/genauigkeit`), the grammar's first reading. **A chart of its own stands
+  on the page, in no box** (maintainer, 06.12.2026): it is read, as bare
+  text is, like every chart of `/zahlen`. The page-view chart of
+  `/zugriffe` stood in the grey frame until then, its gridlines at the
+  frame's 1.14:1. A meter that is one fact among a frame's facts (a
+  draft's Frist bar) stays in that frame.
 - **Every table's head sticks to the window** (maintainer, 29.11.2026):
   past the first screen, figures nobody named are no use. The tables of the
   pages through `app/utils/table.ts`, the lists through `ColumnHeader`, the
