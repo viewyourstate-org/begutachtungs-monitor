@@ -96,16 +96,17 @@ const STMK_ROUTE_RE = /\b(RV|IA)\s+EZ\s+(\d+\/\d+)/
  */
 export function routeOf(land: LandCode, meta: LgblLawMeta): LandLawRoute | null {
   if (meta.vorlage || meta.vorlageUrl) {
-    // Kärnten's link (eight laws of 2023) is the year's list of Vorlagen, not this one.
-    return { kind: 'vorlage', number: wienLabel(meta.vorlage), url: land === 'ktn' ? null : meta.vorlageUrl }
+    // Kärnten's link (eight laws of 2023) is the year's list of Vorlagen, not this one: not offered, and the page says why.
+    if (land === 'ktn') return { kind: 'vorlage', number: wienLabel(meta.vorlage), url: null, ...(meta.vorlageUrl ? { withheld: 'jahresliste' as const } : {}) }
+    return { kind: 'vorlage', number: wienLabel(meta.vorlage), url: meta.vorlageUrl }
   }
   if (meta.antrag || meta.antragUrl) {
     return { kind: 'antrag', number: wienLabel(meta.antrag), url: meta.antragUrl }
   }
   if (land === 'stmk' && meta.materialien) {
     const m = STMK_ROUTE_RE.exec(meta.materialien)
-    // The link redirects to the archive's search, not to the item: not offered.
-    if (m) return { kind: m[1] === 'RV' ? 'vorlage' : 'antrag', number: `EZ ${m[2]}`, url: null }
+    // The link redirects to the archive's search, not to the item: not offered, and the page says why.
+    if (m) return { kind: m[1] === 'RV' ? 'vorlage' : 'antrag', number: `EZ ${m[2]}`, url: null, ...(meta.materialienUrl ? { withheld: 'suche' as const } : {}) }
   }
   return null
 }

@@ -27,44 +27,76 @@ export interface LandStationInput {
   /** The furthest station reached (`LandConsultation.stage`); a law's page passes its Kundmachung. */
   stage: LandStage | 'unknown' | null | undefined
   /**
-   * The page of a law: the Landtag passed it, so „Im Landtag" stands even
-   * where RIS names no step of it, and no reached station is inferred from
-   * the stage alone.
+   * `law`: the page of a law. The Landtag passed it, so „Im Landtag" stands
+   * even where RIS names no step of it, and no reached station is inferred
+   * from the stage alone. Default `draft`.
    */
-  law?: boolean
-  /** Where the record comes from: `ris` for a law's record built from RIS's fields, which is no Landtag's record and is not folded under the chapter. */
+  page?: 'draft' | 'law'
+  /** Where the record comes from: `ris` for a law's record built from RIS's fields, which is no Landtag's record and is not folded under the chapter. Default `landtag`. */
   recordFrom?: 'landtag' | 'ris'
 }
+
+/** A Kundmachung the page can name: one with its number. */
+export type NamedKundmachung = LandStage & { detail: string }
 
 export interface LandStationView {
   /**
    * „Die Regierungsvorlage": its step in the record, or null where the
    * rail marks the Vorlage reached (the record reached a later station) and
-   * the record names none — then the chapter says so (`missingVorlage`).
+   * the record names none — then the chapter says so (the gap sentence
+   * under „Die Regierungsvorlage" in `LandStationSections`).
    */
   rv: { step: LandProcedureStep | null } | null
   /** „Im Landtag". */
   landtag: boolean
+  /**
+   * The Landtag has decided: its Beschluss is in the record, or the rail
+   * marks the Landtag reached (a Kundmachung proves a Beschluss), or the
+   * page is a law's. „Im Landtag" then says „Beschlossen" and the vote, or
+   * why the vote is missing — also where the record lists no step of it.
+   */
+  landtagDecided: boolean
   /** The steps folded under „Alle Schritte im Landtag": the Landtag's whole record, empty where it is RIS's fields. */
   record: LandProcedureStep[]
-  /** „Im Landesgesetzblatt": the Kundmachung, with its number. */
-  kundmachung: LandStage | null
+  /**
+   * „Im Landesgesetzblatt": the Kundmachung with its number, or, where the
+   * rail marks it reached and the record gives no number (an Oberösterreich
+   * step whose number was not read), its day alone — then the section says
+   * why it names none.
+   */
+  lgbl: { kundmachung: NamedKundmachung | null; date: string | null } | null
+  /** The input's page and record source, which the sections read from here, never from a second prop. */
+  page: 'draft' | 'law'
+  recordFrom: 'landtag' | 'ris'
 }
 
 export function landStationView(input: LandStationInput): LandStationView {
   const steps = input.procedure ?? []
   const s = input.stage && input.stage !== 'unknown' ? input.stage : null
+  const page = input.page ?? 'draft'
+  const recordFrom = input.recordFrom ?? 'landtag'
   const rvStep = steps.find((st) => st.station === 'rv') ?? null
-  /* The rail (`landStations`) marks the Vorlage reached whenever a station
-     the Land's record or join gives is reached; a find of the title search
-     alone shows no Vorlage row. */
-  const reachedWithoutStep = !input.law && !rvStep && s !== null && s.via !== 'suche'
+  /* Whether the rail (`landStations`) shows the stations after the
+     Begutachtung: wherever the Land's record or join gives one; a find of
+     the title search alone shows only the Landesgesetzblatt, unless RIS
+     links it to the Vorlage the record lists. Each station the rail then
+     marks reached has its section here. */
+  const railShowsStations = s !== null && (s.via !== 'suche' || (s.certainBy !== undefined && rvStep !== null))
+  const reachedWithoutStep = page === 'draft' && !rvStep && railShowsStations
+  const landtagDecided = page === 'law' || (railShowsStations && (s.station === 'parlament' || s.station === 'bgbl'))
   return {
     rv: rvStep ? { step: rvStep } : reachedWithoutStep ? { step: null } : null,
-    // What the Landtag did past the Vorlage's arrival and the Kundmachung; on a law's page, always.
-    landtag: input.law === true || steps.some((st) => st.station !== 'rv' && st.station !== 'bgbl'),
-    record: input.recordFrom === 'ris' ? [] : [...steps],
-    kundmachung: s && s.station === 'bgbl' && s.detail ? s : null,
+    // What the Landtag did past the Vorlage's arrival and the Kundmachung, or that it decided.
+    landtag: landtagDecided || steps.some((st) => st.station !== 'rv' && st.station !== 'bgbl'),
+    landtagDecided,
+    record: recordFrom === 'ris' ? [] : [...steps],
+    lgbl: s?.station === 'bgbl'
+      ? s.detail
+        ? { kundmachung: { ...s, detail: s.detail }, date: s.date }
+        : railShowsStations ? { kundmachung: null, date: s.date } : null
+      : null,
+    page,
+    recordFrom,
   }
 }
 
@@ -73,6 +105,6 @@ export function landStationAnchors(v: LandStationView): Partial<Record<StationId
   return {
     ...(v.rv ? { rv: `#${SECTION_ID.rv}` } : {}),
     ...(v.landtag ? { parlament: `#${SECTION_ID.landtag}` } : {}),
-    ...(v.kundmachung ? { bgbl: `#${SECTION_ID.lgbl}` } : {}),
+    ...(v.lgbl ? { bgbl: `#${SECTION_ID.lgbl}` } : {}),
   }
 }

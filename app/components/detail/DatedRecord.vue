@@ -14,12 +14,12 @@
  * The text of a row is the page's (slot `row`): a Landtag's step links only
  * where its record links (`LandStepText`), an EU step has a detail line.
  */
-defineProps<{
+const props = defineProps<{
   heading: string
   rows: readonly T[]
-  /** The row's day, ISO; null where the record dates none (then `dateOf` says what stands there). */
+  /** The row's day, ISO; null where the record dates none (then the column shows what `dateOf` gives, „–" from `formatDateDe`). */
   isoOf: (row: T) => string | null
-  /** The day as the column shows it: „04.10.2017", or the record's own word for an undated step. */
+  /** The day as the column shows it: „04.10.2017". */
   dateOf: (row: T) => string
   keyOf: (row: T, index: number) => string | number
   /** What the record leaves out, one sentence under the sheet. */
@@ -27,6 +27,9 @@ defineProps<{
 }>()
 
 defineSlots<{ row(props: { row: T }): unknown }>()
+
+/* Each row with its day, read once. */
+const entries = computed(() => props.rows.map((row, i) => ({ row, iso: props.isoOf(row), date: props.dateOf(row), key: props.keyOf(row, i) })))
 </script>
 
 <template>
@@ -35,13 +38,13 @@ defineSlots<{ row(props: { row: T }): unknown }>()
       <ListBox class="@container/list">
         <ol class="divide-y divide-hairline text-sm">
           <li
-            v-for="(row, i) in rows"
-            :key="keyOf(row, i)"
+            v-for="e in entries"
+            :key="e.key"
             class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
           >
-            <time v-if="isoOf(row)" :datetime="isoOf(row)!" class="tabular-nums text-ink-muted">{{ dateOf(row) }}</time>
-            <span v-else class="text-ink-muted">{{ dateOf(row) }}</span>
-            <span class="min-w-0 text-ink"><slot name="row" :row="row" /></span>
+            <time v-if="e.iso" :datetime="e.iso" class="tabular-nums text-ink-muted">{{ e.date }}</time>
+            <span v-else class="text-ink-muted">{{ e.date }}</span>
+            <span class="min-w-0 text-ink"><slot name="row" :row="e.row" /></span>
           </li>
         </ol>
       </ListBox>

@@ -3,7 +3,7 @@ import { wegHref } from '~/utils/wege'
 import type { BgblLawsResponse, LandCode, LandLawDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import type { ComparisonId, StationId } from '~/utils/spine'
-import { allRoutesLink, landLawStations } from '~/utils/spine'
+import { allRoutesLink, landFirstTextToLgbl, landLawStations } from '~/utils/spine'
 import { LAND_NAME, landLawName, landLawPath } from '#shared/utils/laender'
 import { citeLineDe } from '#shared/utils/citations'
 import { risSource } from '#shared/utils/provenance'
@@ -84,14 +84,14 @@ const stationView = computed(() => {
   return landStationView({
     procedure: d?.procedure ?? null,
     stage: d ? { station: 'bgbl', label: 'Kundgemacht', detail: d.law.nr, date: d.law.date, url: d.law.url } : null,
-    law: true,
+    page: 'law',
     recordFrom: d?.procedureFrom === 'bericht' ? 'landtag' : 'ris',
   })
 })
 const anchors = computed<Partial<Record<StationId, string>>>(() => landStationAnchors(stationView.value))
 /* The first text against the Kundmachung, the Vorlage's or the Antrag's, stands under „Im Landtag". */
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() =>
-  ((data.value?.comparisons ?? []).some(([a, b]) => (a === 'rv' || a === 'antrag') && b === 'lgbl') ? { parlament: '#textvergleich-landtag' } : {}))
+  (landFirstTextToLgbl(data.value?.comparisons ?? []) ? { parlament: '#textvergleich-landtag' } : {}))
 
 /* The laws it changed, at their geltende Fassung — lazy, client-side, as on
    the Bund's page (`BgblStationSection`). */
@@ -217,7 +217,8 @@ useSeoMeta({
         :number="lawNumber"
         :comparisons="detail.comparisons"
         kind="gesetz"
-        :law="{ route: detail.law.route, materials: detail.materials, materialsText: detail.materialsText, procedureFrom: detail.procedureFrom }"
+        :cite-as="citeAs"
+        :law="{ route: detail.law.route, materials: detail.materials, materialsText: detail.materialsText }"
       />
     </template>
   </DetailPage>

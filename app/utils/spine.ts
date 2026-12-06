@@ -1876,6 +1876,21 @@ export function markedStation(list: Station[]): StationId | null {
  * for a line of card height. If it ever comes back, it belongs ON the
  * marked row, not above or below the list. */
 
+/** How a Land law's route number is cited (RIS's field): „EZ 1409/1" as it stands, a bare number as „Nr. 36". */
+export function landRouteNumberDe(number: string): string {
+  return /^EZ\b/.test(number) ? number : `Nr. ${number}`
+}
+
+/**
+ * The first text compared with the Kundmachung, where the page offers that
+ * comparison: the Regierungsvorlage, or on a law's page an Initiativantrag
+ * (`texts/stations.ts`). Its section is „Im Landtag", and the rail's
+ * Landtag row links it.
+ */
+export function landFirstTextToLgbl(comparisons: readonly (readonly [LandTextStation, LandTextStation])[]): 'rv' | 'antrag' | null {
+  return comparisons.find((p): p is readonly ['rv' | 'antrag', 'lgbl'] => (p[0] === 'rv' || p[0] === 'antrag') && p[1] === 'lgbl')?.[0] ?? null
+}
+
 /**
  * The bar of a Landesgesetz without a draft in the register: the
  * stations RIS dates, in the Land draft's words — the route where RIS
@@ -1895,7 +1910,7 @@ export function landLawStations(
   const r = law.route
   if (r) {
     const step = steps.find((s) => s.station === 'rv')
-    const beilage = /\bNr\s+\d+ der Beilagen\b/.exec(step?.label ?? '')?.[0] ?? (r.number ? (/^EZ\b/.test(r.number) ? r.number : `Nr. ${r.number}`) : null)
+    const beilage = /\bNr\s+\d+ der Beilagen\b/.exec(step?.label ?? '')?.[0] ?? (r.number ? landRouteNumberDe(r.number) : null)
     out.push({
       id: 'rv',
       name: r.kind === 'vorlage' ? 'Regierungsvorlage' : 'Initiativantrag',
@@ -1904,7 +1919,7 @@ export function landLawStations(
       comparison: null,
     })
   }
-  const toLgbl = comparisons.find(([a, b]) => (a === 'rv' || a === 'antrag') && b === 'lgbl')?.[0] ?? null
+  const toLgbl = landFirstTextToLgbl(comparisons)
   out.push({
     id: 'parlament',
     name: 'Landtag',

@@ -108,10 +108,14 @@ the reasoning in full stands in that component's header comment.
   rail's link into a section exists exactly where the section renders (the
   `sections` and `stationAnchors` computeds of each page; on the Länder
   pages `landStationView`, which the sections and the links both read), and
-  only into the section of its own station, never another's. A station the
-  rail marks reached has its section; where the record gives nothing for
-  it, the section says so in a gap sentence (a Land's Vorlage the record
-  does not list, 06.12.2026).
+  only into the section of its own station, never another's. On a Land's
+  page every station the rail marks reached has its section (06.12.2026);
+  where the record gives nothing for it, the section says so in a gap
+  sentence: a Vorlage the record does not list, a Kundmachung whose number
+  it does not give. A Kundmachung proves the Landtag's Beschluss, so „Im
+  Landtag" stands with „Beschlossen" and the vote, or why the vote is
+  missing, also where the record lists no step of the Landtag. An
+  Initiativantrag is the exception (next entry).
 - **A Land's law and a Land's draft share their sections after the
   Begutachtung** (maintainer, 06.12.2026; `LandStationSections`,
   `landStationView`): „Die Regierungsvorlage", „Im Landtag", „Im
@@ -119,7 +123,13 @@ the reasoning in full stands in that component's header comment.
   „Abstimmung"). Until then the law page drew its own: no „Die
   Regierungsvorlage" (the Vorlage was a row „Eingebracht" under „Im
   Landtag", and its rail row linked there), „Beschluss" for the two rows,
-  and the Landtag's record as a bare list. An Initiativantrag has no
+  and the Landtag's record as a bare list. Each section's facts carry their
+  credit line on both pages: the record's source under the Vorlage's and the
+  Landtag's frame, RIS under the Kundmachung (maintainer, 06.12.2026). A link
+  RIS gives that does not land on the item is not offered, and the page says
+  why in a „Nicht im Monitor" sentence (Kärnten's year list of Vorlagen,
+  Steiermark's archive search; `LandLawRoute.withheld`), never „nicht
+  verlinkt". An Initiativantrag has no
   section of its own on either side, as a motion on the Bund's page stands
   under „Im Parlament": its row „Eingebracht" stays under „Im Landtag", and
   its rail row is plain text.

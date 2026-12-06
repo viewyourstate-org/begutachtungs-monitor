@@ -7,7 +7,7 @@ import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
 import { landVoteGapDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
-import { afterFristDe } from '~/utils/spine'
+import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
 
 /**
  * The stations after a Land's Begutachtung, one section each, as the
@@ -15,7 +15,8 @@ import { afterFristDe } from '~/utils/spine'
  * „Im Landtag", „Im Landesgesetzblatt" — so each row of the bar lands on a
  * heading with its own name.
  * Which of them render, the page's view says (`landStationView`), and the
- * page's rail links exactly those (`landStationAnchors`).
+ * page's rail links exactly those (`landStationAnchors`); whether this is a
+ * law's page and whether the record is RIS's fields, the view says too.
  *
  * The page of a Land's draft and the page of a Land's law without a draft
  * (`LandLawPage`) both draw these sections, since 06.12.2026: until then the
@@ -23,8 +24,8 @@ import { afterFristDe } from '~/utils/spine'
  * row names for the same facts („Beschluss" for „Stand" and „Abstimmung"),
  * its Vorlage as a row „Eingebracht" under „Im Landtag" and no chapter of
  * its own, and the Landtag's record as a bare list. What a law's page adds
- * comes in `law`: how RIS says the law came in where it was no Vorlage, the
- * Landtag's materials, and RIS's own words where its fields are the record.
+ * comes in `law`: how RIS says the law came in where it was no Vorlage, and
+ * the Landtag's materials.
  *
  * Until 22.10.2026 the three stood in one section, the Landtag's record
  * as it lists itself. Two reasons took them apart: the Vorlage carries a
@@ -56,19 +57,31 @@ const props = defineProps<{
   citeAs?: string
   /** The draft's Begutachtung, for how the Vorlage stood to its Frist; a law's page has none. */
   frist?: { startedAt: string | null; deadline: string | null }
-  /** A law's page: what RIS adds where no draft is. */
+  /** A law's page (`view.page === 'law'`): what RIS adds where no draft is. */
   law?: {
     route: LandLawRoute | null
     materials: LandLawLinkedDoc | null
     materialsText: string | null
-    /** `ris`: the record is RIS's fields, not a document of the Landtag. */
-    procedureFrom: 'bericht' | 'ris'
   }
 }>()
 
 /* Whether the server offers this pair. */
 const offers = (from: LandTextStation, to: LandTextStation) => props.comparisons.some(([a, b]) => a === from && b === to)
-const fromRis = computed(() => props.law?.procedureFrom === 'ris')
+const isLaw = computed(() => props.view.page === 'law')
+const fromRis = computed(() => props.view.recordFrom === 'ris')
+/* Where the record's facts come from, under „Im Landtag" and, on a law's
+   page, under the Vorlage's facts, which come from the same record. */
+const recordCreditDe = computed(() => {
+  // A law's page where no Landtag document is read: RIS's fields about the Landesgesetzblatt.
+  if (fromRis.value) return 'Quelle: RIS, Angaben zum Landesgesetzblatt'
+  // Oberösterreich's Landtag keeps a record of every step; Salzburg's facts
+  // are read off the Landesgesetzblatt's links in RIS and the committee's
+  // report (`texts/salzburgLandtag.ts`).
+  if (props.land === 'sbg') return 'Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft'
+  // Kärnten's Vorlagen and Beschlüsse stand on the Land's own pages, joined to the draft by its Geschäftszahl (`kaernten.ts`).
+  if (props.land === 'ktn') return 'Quelle: Seiten des Verfassungsdienstes des Landes Kärnten, über die Geschäftszahl des Entwurfs zugeordnet'
+  return `Quelle: Landtag ${props.landName}, wie er das Verfahren selbst verzeichnet`
+})
 
 const rvStep = computed(() => props.view.rv?.step ?? null)
 /* How the Vorlage is cited: from the record's own words — „Beilage
@@ -82,7 +95,7 @@ const vorlageName = computed(() => {
   const sbg = /(Nr\s+\d+ der Beilagen(?: \([^)]*\))?)/.exec(label)?.[1]
   if (sbg) return sbg
   const n = props.law?.route?.kind === 'vorlage' ? props.law.route.number : null
-  return n ? (/^EZ\b/.test(n) ? n : `Nr. ${n}`) : null
+  return n ? landRouteNumberDe(n) : null
 })
 const rvFacts = computed<Fact[]>(() => {
   const step = rvStep.value
@@ -93,7 +106,8 @@ const rvFacts = computed<Fact[]>(() => {
       // Kärnten dates its Vorlage by the government's sitting, not by its arrival (`kaernten.ts`).
       ? [{ key: 'eingelangt', title: props.land === 'ktn' ? 'Beschlossen von der Landesregierung' : 'Eingelangt im Landtag', text: span ? `${formatDateDe(step.date)}, ${span}` : formatDateDe(step.date) }]
       : []),
-    { key: 'vorlage', title: 'Die Vorlage' },
+    // Only where it links the Vorlage or names it: „Die Vorlage: Regierungsvorlage" alone repeats the heading.
+    ...(step.url || vorlageName.value ? [{ key: 'vorlage', title: 'Die Vorlage' }] : []),
   ]
 })
 const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
@@ -106,17 +120,18 @@ const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
    exception (05.12.2026): once the Landtag has decided, the row stays, and
    where the monitor has no vote it says why (`landVoteGapDe`). A committee's
    vote stands in its own row, never as the plenary's (Tirol). A law is
-   decided by being one: its page has „Stand" and „Abstimmung" whatever RIS
-   names. */
-const decided = computed(() => !!props.landtag?.decision || !!props.law)
+   decided by being one, and a Kundmachung proves the Beschluss
+   (`view.landtagDecided`): the section has „Stand" and „Abstimmung" whatever
+   the record names. */
+const decided = computed(() => !!props.landtag?.decision || props.view.landtagDecided)
 const landtagFacts = computed<Fact[]>(() => {
   const l = props.landtag
-  if (!l && !props.law) return []
+  if (!l && !props.view.landtagDecided) return []
   const date = l?.decision?.date
   return [
     { key: 'stand', title: 'Stand', text: decided.value ? (date ? `Beschlossen am ${formatDateDe(date)}` : 'Beschlossen') : 'In Behandlung' },
     // A Vorlage has its own section; an Initiativantrag is a step of the Landtag.
-    ...(props.law && props.law.route?.kind !== 'vorlage' ? [{ key: 'weg', title: 'Eingebracht' }] : []),
+    ...(isLaw.value && props.law?.route?.kind !== 'vorlage' ? [{ key: 'weg', title: 'Eingebracht' }] : []),
     ...(l?.committee || l?.report ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
     ...(l?.committeeVote ? [{ key: 'abstimmung-ausschuss', title: 'Abstimmung im Ausschuss', text: l.committeeVote }] : []),
     ...(l?.motions.length ? [{ key: 'antraege', title: l.motions.length > 1 ? 'Anträge' : 'Antrag' }] : []),
@@ -127,7 +142,7 @@ const landtagFacts = computed<Fact[]>(() => {
 })
 /* Why the Beschluss stands without its vote, in the Land's terms. */
 const voteGap = computed(() => (decided.value && !props.landtag?.decision?.vote
-  ? landVoteGapDe(props.land, props.landtag ?? { report: null, decision: null }, props.law ? 'law' : 'draft')
+  ? landVoteGapDe(props.land, props.landtag ?? { report: null, decision: null }, props.view.page)
   : null))
 /* „Beilage 1420/2026" — what the report is cited by. */
 const reportName = computed(() => {
@@ -140,8 +155,19 @@ const antragName = computed(() => {
   return r?.kind === 'antrag' ? (r.number ? `Initiativantrag ${r.number}` : 'Initiativantrag') : ''
 })
 /* What the Landtag changed against the Kundmachung: from the Vorlage, or from the Initiativantrag (a law's page). */
-const toLgbl = computed<LandTextStation | null>(() => (offers('rv', 'lgbl') ? 'rv' : offers('antrag', 'lgbl') ? 'antrag' : null))
-const kundmachung = computed(() => props.view.kundmachung)
+const toLgbl = computed(() => landFirstTextToLgbl(props.comparisons))
+const kundmachung = computed(() => props.view.lgbl?.kundmachung ?? null)
+/* A Kundmachung the rail marks reached whose number the record does not give: its day, where it has one. */
+const unnamedLgblFacts = computed<Fact[]>(() => {
+  const date = props.view.lgbl && !props.view.lgbl.kundmachung ? props.view.lgbl.date : null
+  return date ? [{ key: 'kundgemacht', title: 'Kundgemacht', text: `am ${formatDateDe(date)}` }] : []
+})
+/* Why a link RIS gives is not offered (`LandLawRoute.withheld`): it does not land on this item. */
+function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): string | null {
+  const w = props.law?.route?.withheld
+  if (!w) return null
+  return `der Link, den das RIS ${to} angibt. Er führt ${w === 'jahresliste' ? 'zur Liste aller Regierungsvorlagen des Jahres' : 'zu einer Suche im Archiv des Landtags'}.`
+}
 </script>
 
 <template>
@@ -150,7 +176,7 @@ const kundmachung = computed(() => props.view.kundmachung)
   <DetailSection v-if="view.rv" :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
     <!-- The frame and the sentence that says what it lacks are one block. -->
     <div v-if="rvStep">
-      <FactList :facts="rvFacts">
+      <FactList v-if="rvFacts.length" :facts="rvFacts">
         <template #value-vorlage>
           <ExternalLink v-if="rvStep.url" :href="rvStep.url" class="link-inline">
             Regierungsvorlage<template v-if="vorlageName">, {{ vorlageName }}</template>
@@ -160,10 +186,20 @@ const kundmachung = computed(() => props.view.kundmachung)
           </template>
         </template>
       </FactList>
+      <!-- The Vorlage's facts are the record's, credited as under „Im
+           Landtag" (06.12.2026): on a law's page they stood under that
+           credit until they had a section of their own. -->
+      <SectionCredits v-if="rvFacts.length" :sources="[]" :marked="false">
+        <span>{{ recordCreditDe }}</span>
+      </SectionCredits>
       <!-- A link RIS does not give proves no absence (docs/decisions/ui.md,
            the gap rule): the sentence names what RIS lacks and takes no
            lead word. -->
-      <p v-if="!rvStep.url && fromRis" class="mt-4 text-sm text-ink-secondary">
+      <!-- A link RIS gives that does not land on this Vorlage (Kärnten,
+           Steiermark) is not offered, and the page says why: „nicht
+           verlinkt" would be untrue there. -->
+      <GapNote v-if="!rvStep.url && withheldLinkDe('zur Regierungsvorlage')" kind="outOfScope" :text="withheldLinkDe('zur Regierungsvorlage')!" class="mt-4 text-sm text-ink-secondary" />
+      <p v-else-if="!rvStep.url && fromRis" class="mt-4 text-sm text-ink-secondary">
         Die Regierungsvorlage ist im RIS nicht verlinkt.
       </p>
       <!-- A step without its text (Tirol lists the Vorlage's document only
@@ -189,7 +225,7 @@ const kundmachung = computed(() => props.view.kundmachung)
   <DetailSection v-if="view.landtag" :id="SECTION_ID.landtag" heading="Im Landtag">
     <div v-if="landtagFacts.length">
       <FactList :facts="landtagFacts">
-        <template v-if="law && !landtag?.decision?.date" #after-stand>
+        <template v-if="isLaw && !landtag?.decision?.date" #after-stand>
           <GapNote kind="notPublished" text="Den Tag des Beschlusses nennt das RIS für dieses Gesetz nicht." class="mt-1 text-ink-secondary" />
         </template>
         <template v-if="law" #value-weg>
@@ -200,7 +236,8 @@ const kundmachung = computed(() => props.view.kundmachung)
             <ExternalLink v-if="law.route.url" :href="law.route.url" class="link-inline">{{ antragName }}</ExternalLink><template v-else>{{ antragName }}</template>
           </p>
           <!-- A missing link proves no absence: the sentence names what RIS lacks and takes no lead word. -->
-          <p v-if="law.route && !law.route.url" class="text-ink-secondary">Der Initiativantrag ist im RIS nicht verlinkt.</p>
+          <GapNote v-if="law.route && !law.route.url && withheldLinkDe('zum Initiativantrag')" kind="outOfScope" :text="withheldLinkDe('zum Initiativantrag')!" class="text-ink-secondary" />
+          <p v-else-if="law.route && !law.route.url" class="text-ink-secondary">Der Initiativantrag ist im RIS nicht verlinkt.</p>
           <!-- What RIS does not name is the source's gap (`GapNote`). -->
           <GapNote v-if="!law.route" kind="notPublished" class="text-ink-secondary">
             Ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam, nennt das RIS {{ land === 'w' ? 'nur bei Initiativanträgen' : 'für dieses Gesetz nicht' }}.
@@ -234,16 +271,7 @@ const kundmachung = computed(() => props.view.kundmachung)
         </template>
       </FactList>
       <SectionCredits :sources="[]" :marked="false">
-        <!-- A law's page where no Landtag document is read: RIS's fields
-             about the Landesgesetzblatt. -->
-        <span v-if="fromRis">Quelle: RIS, Angaben zum Landesgesetzblatt</span>
-        <!-- Oberösterreich's Landtag keeps a record of every step;
-             Salzburg's facts are read off the Landesgesetzblatt's links in
-             RIS and the committee's report (`texts/salzburgLandtag.ts`). -->
-        <span v-else-if="land === 'sbg'">Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft</span>
-        <!-- Kärnten's Vorlagen and Beschlüsse stand on the Land's own pages, joined to the draft by its Geschäftszahl (`kaernten.ts`). -->
-        <span v-else-if="land === 'ktn'">Quelle: Seiten des Verfassungsdienstes des Landes Kärnten, über die Geschäftszahl des Entwurfs zugeordnet</span>
-        <span v-else>Quelle: Landtag {{ landName }}, wie er das Verfahren selbst verzeichnet</span>
+        <span>{{ recordCreditDe }}</span>
       </SectionCredits>
     </div>
     <!-- What the committee changed: the Vorlage against the text in its
@@ -278,9 +306,19 @@ const kundmachung = computed(() => props.view.kundmachung)
   <!-- The Kundmachung in RIS, citable, as the Bund's „Im
        Bundesgesetzblatt". From the Landtag's record, the monitor's search,
        or on a law's page RIS itself. -->
-  <DetailSection v-if="kundmachung" :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
+  <DetailSection v-if="view.lgbl" :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
+    <!-- The rail marks the Kundmachung reached and the record gives its
+         day without its number (06.12.2026): the section says so, rather
+         than the row standing without one. -->
+    <div v-if="!kundmachung">
+      <FactList v-if="unnamedLgblFacts.length" :facts="unnamedLgblFacts" />
+      <SectionCredits v-if="unnamedLgblFacts.length" :sources="[]" :marked="false">
+        <span>{{ recordCreditDe }}</span>
+      </SectionCredits>
+      <GapNote kind="unreadable" text="Die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht." :class="['text-sm text-ink-secondary', unnamedLgblFacts.length ? 'mt-4' : '']" />
+    </div>
     <!-- The frame and the sentence that says whose finding it is are one block. -->
-    <div>
+    <div v-else>
       <FactList :facts="lgblFacts">
         <template #value-kundmachung>
           <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
@@ -290,14 +328,16 @@ const kundmachung = computed(() => props.view.kundmachung)
             </span>
             <CiteButton
               v-if="kundmachung.url"
-              :text="citeLineDe(kundmachung.detail!, kundmachung.url)"
+              :text="citeLineDe(kundmachung.detail, kundmachung.url)"
               subject="Das Landesgesetzblatt"
             />
           </p>
         </template>
       </FactList>
-      <!-- A law's page reads the Kundmachung from RIS itself. -->
-      <SectionCredits v-if="law" :sources="[risSource('Landesgesetzblatt')]" :marked="false" />
+      <!-- The Landesgesetzblatt is RIS's (CC BY 4.0), its number and link on
+           either page kind (06.12.2026; on a draft's page without a credit
+           until then). -->
+      <SectionCredits :sources="[risSource('Landesgesetzblatt')]" :marked="false" />
       <!-- Whose finding it is: the Land records nothing after the
            Begutachtung, so the assignment is ours, by title — and
            can be wrong where the same law changed twice within two years. -->
@@ -363,6 +403,6 @@ const kundmachung = computed(() => props.view.kundmachung)
          server decides after reading, and
          says so where it does not compare; against a wrong match the
          comparison would report a whole law rewritten. -->
-    <LandLawDiffSection v-if="offers('entwurf', 'lgbl')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="kind" />
+    <LandLawDiffSection v-if="kundmachung && offers('entwurf', 'lgbl')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="kind" />
   </DetailSection>
 </template>

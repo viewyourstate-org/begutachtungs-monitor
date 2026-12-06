@@ -1,14 +1,14 @@
 /**
  * The sections after a Land's Begutachtung and the rail's links into them
  * (`app/utils/landStationView.ts`), on the draft's page and the law's page
- * alike: a row of the rail links into a section of its own name, and a
- * station the rail marks reached has its section — never a row that links
- * into another station's section, never a reached row the page is silent on.
+ * alike: a row of the rail links into a section of its own name, never
+ * into another station's section, and a station the rail marks reached has
+ * its section, with a gap sentence where the record gives nothing for it.
  */
 import { describe, expect, it } from 'vitest'
 import type { LandConsultation, LandLaw, LandProcedureStep, LandStage } from '../shared/types'
 import { landStationAnchors, landStationView } from '../app/utils/landStationView'
-import { landLawStations, landStations } from '../app/utils/spine'
+import { landFirstTextToLgbl, landLawStations, landRouteNumberDe, landStations } from '../app/utils/spine'
 
 const rv: LandProcedureStep = { date: '2026-04-22', label: 'Regierungsvorlage, GZ 135/2026, eingebracht', url: 'https://example.org/rv.pdf', station: 'rv' }
 const committee: LandProcedureStep = { date: '2026-05-06', label: 'Sitzung des Ausschusses', url: null }
@@ -23,8 +23,10 @@ function draft(stage: LandConsultation['stage']): Pick<LandConsultation, 'land' 
 const DRAFT_CASES: { name: string; procedure: LandProcedureStep[] | null; stage: LandConsultation['stage'] }[] = [
   { name: 'the whole record (Tirol)', procedure: [rv, committee, plenary, lgblStep], stage: kundgemacht },
   { name: 'a Vorlage alone', procedure: [rv], stage: { station: 'rv', label: 'Regierungsvorlage', detail: null, date: '2026-04-22' } },
-  { name: 'a Beschluss joined without its Vorlage (Kärnten)', procedure: [{ ...plenary, label: 'Gesetzesbeschluss' }], stage: { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: '2026-05-20', joined: true } },
+  { name: 'a Beschluss in a record without its entry step (Oberösterreich)', procedure: [committee, { ...plenary, label: 'Antrag angenommen - einstimmig' }], stage: { station: 'parlament', label: 'Im Landtag beschlossen', detail: 'einstimmig', date: '2026-05-20' } },
   { name: 'a record without a Vorlage step (Tirol, not filed as one)', procedure: [committee, plenary, lgblStep], stage: kundgemacht },
+  { name: 'a record with only the Vorlage and the Kundmachung', procedure: [rv, lgblStep], stage: kundgemacht },
+  { name: 'a Kundmachung whose number the record does not give (Oberösterreich)', procedure: [rv, committee, plenary, { ...lgblStep, label: 'Kundmachung im Landesgesetzblatt' }], stage: { ...kundgemacht, detail: null, url: null } },
   { name: 'a Kundmachung the title search found', procedure: null, stage: { ...kundgemacht, via: 'suche' } },
   { name: 'a search find RIS links to the Vorlage (Salzburg)', procedure: [rv, plenary, lgblStep], stage: { ...kundgemacht, via: 'suche', certainBy: 'vorlage' } },
   { name: 'nothing after the Begutachtung', procedure: null, stage: null },
@@ -38,7 +40,8 @@ describe('a Land draft page', () => {
     for (const s of landStations(draft(stage), null, procedure)) {
       const reached = s.state === 'done' || s.state === 'current'
       if (s.id === 'rv') expect(!!anchors.rv, 'Regierungsvorlage').toBe(reached && s.state === 'done')
-      if (s.id === 'bgbl' && s.state === 'done') expect(anchors.bgbl).toBe('#landesgesetzblatt')
+      if (s.id === 'parlament' && s.state === 'done') expect(anchors.parlament, 'Landtag').toBe('#landtag')
+      if (s.id === 'bgbl' && s.state === 'done') expect(anchors.bgbl, 'Landesgesetzblatt').toBe('#landesgesetzblatt')
     }
     expect(anchors.rv ?? '#regierungsvorlage').toBe('#regierungsvorlage')
     expect(anchors.parlament ?? '#landtag').toBe('#landtag')
@@ -55,8 +58,18 @@ describe('a Land draft page', () => {
     expect(view.landtag).toBe(true)
   })
 
-  it('has no Landtag section where the record holds only the Vorlage and the Kundmachung', () => {
-    expect(landStationView({ procedure: [rv, lgblStep], stage: kundgemacht }).landtag).toBe(false)
+  it('gives the Landtag a section where a Kundmachung proves its Beschluss and the record lists no step of it', () => {
+    const view = landStationView({ procedure: [rv, lgblStep], stage: kundgemacht })
+    expect(view).toMatchObject({ landtag: true, landtagDecided: true })
+  })
+
+  it('has no Landtag section while only the Vorlage is in', () => {
+    expect(landStationView({ procedure: [rv], stage: { station: 'rv', label: 'Regierungsvorlage', detail: null, date: '2026-04-22' } })).toMatchObject({ landtag: false, landtagDecided: false })
+  })
+
+  it('gives a Kundmachung without its number a section that says so, with its day', () => {
+    const view = landStationView({ procedure: [rv, plenary, lgblStep], stage: { ...kundgemacht, detail: null, url: null } })
+    expect(view.lgbl).toEqual({ kundmachung: null, date: '2026-05-22' })
   })
 })
 
@@ -73,7 +86,7 @@ describe('a Land law page', () => {
       { date: '2017-10-04', label: 'Beschluss des Salzburger Landtages, mehrstimmig', url: null, station: 'parlament' },
       { date: '2017-10-25', label: 'Kundmachung, LGBl. Nr. 96/2017', url: 'https://example.org/lgbl', station: 'bgbl' },
     ]
-    const view = landStationView({ procedure, stage: lawStage, law: true, recordFrom: 'landtag' })
+    const view = landStationView({ procedure, stage: lawStage, page: 'law', recordFrom: 'landtag' })
     expect(landStationAnchors(view)).toEqual({ rv: '#regierungsvorlage', parlament: '#landtag', bgbl: '#landesgesetzblatt' })
     expect(view.record).toHaveLength(4)
     const rail = landLawStations(law({ kind: 'vorlage', number: '36', url: 'https://example.org/036.pdf' }), procedure)
@@ -85,15 +98,33 @@ describe('a Land law page', () => {
       { date: null, label: 'Initiativantrag, Nr. 547', url: null, kind: 'antrag' },
       { date: '2017-10-25', label: 'Kundmachung, LGBl. Nr. 96/2017', url: 'https://example.org/lgbl', station: 'bgbl' },
     ]
-    const view = landStationView({ procedure, stage: lawStage, law: true, recordFrom: 'ris' })
+    const view = landStationView({ procedure, stage: lawStage, page: 'law', recordFrom: 'ris' })
     expect(landStationAnchors(view)).toEqual({ parlament: '#landtag', bgbl: '#landesgesetzblatt' })
   })
 
   it('has „Im Landtag" where RIS names no step of the Landtag, and folds no record built from RIS', () => {
     const procedure: LandProcedureStep[] = [{ date: '2017-10-25', label: 'Kundmachung, LGBl. Nr. 96/2017', url: 'https://example.org/lgbl', station: 'bgbl' }]
-    const view = landStationView({ procedure, stage: lawStage, law: true, recordFrom: 'ris' })
+    const view = landStationView({ procedure, stage: lawStage, page: 'law', recordFrom: 'ris' })
     expect(view.landtag).toBe(true)
     expect(view.record).toEqual([])
     expect(view.rv).toBeNull()
+  })
+})
+
+describe('what the rail and the sections share', () => {
+  it('cites a route number as the rail does: „EZ" as it stands, a bare number as „Nr."', () => {
+    expect(landRouteNumberDe('EZ 1409/1')).toBe('EZ 1409/1')
+    expect(landRouteNumberDe('36')).toBe('Nr. 36')
+  })
+
+  it('finds the first text compared with the Kundmachung: the Vorlage, or a law\'s Initiativantrag', () => {
+    expect(landFirstTextToLgbl([['entwurf', 'rv'], ['rv', 'lgbl']])).toBe('rv')
+    expect(landFirstTextToLgbl([['vorher', 'nachher'], ['antrag', 'lgbl']])).toBe('antrag')
+    expect(landFirstTextToLgbl([['entwurf', 'lgbl']])).toBeNull()
+  })
+
+  it('carries the page and the record\'s source, so the sections never read them from a second prop', () => {
+    expect(landStationView({ procedure: null, stage: null })).toMatchObject({ page: 'draft', recordFrom: 'landtag' })
+    expect(landStationView({ procedure: null, stage: lawStage, page: 'law', recordFrom: 'ris' })).toMatchObject({ page: 'law', recordFrom: 'ris' })
   })
 })

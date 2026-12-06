@@ -578,6 +578,12 @@ export interface LandLawRoute {
   number: string | null
   /** The Landtag's PDF, where RIS links it (Salzburg, Oberösterreich until 2024). */
   url: string | null
+  /**
+   * A link RIS gives that the monitor does not offer, because it does not
+   * land on this item (06.12.2026): Kärnten's year list of Regierungsvorlagen,
+   * Steiermark's search in the Landtag's archive. Absent where RIS gives none.
+   */
+  withheld?: 'jahresliste' | 'suche'
 }
 
 /** A Landtag document RIS links, with the label it gives. */
