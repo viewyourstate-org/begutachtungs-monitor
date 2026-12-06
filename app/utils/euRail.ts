@@ -140,6 +140,56 @@ export interface EuRailSection {
   notes: string[]
   /** The credit line's items under the frame. */
   credits: string[]
+  /**
+   * One block per proposal, where the Commission's station of an initiative
+   * holds two or more (`euInitiativeView`; maintainer, 06.12.2026): each a
+   * sub-section named by its COM number, with its own frame, its own list
+   * and its own short door card. `facts` then holds only what belongs to
+   * no proposal, and may be empty. Absent on every other section.
+   */
+  groups?: EuSectionGroup[]
+  /** With `groups`: the doors whose short card stands under the section's own lists, above the groups. */
+  doors?: string[]
+}
+
+/** One proposal's block in a section that holds several (`EuRailSection.groups`). */
+export interface EuSectionGroup {
+  /** Unique in the section: the proposal's page path, or the publication's. */
+  key: string
+  /** The sub-section's h3: the proposal's COM number. */
+  heading: string
+  /** Its own frame: the adoption, its feedback window, its way to the proposal's page. */
+  facts: EuSectionFact[]
+  /** The doors (`PageDoor.id`) whose short card stands under this group's list: none, or the one closing day it counts to. */
+  doors: string[]
+}
+
+/**
+ * One block of a section's body as the component draws it: the frame, its
+ * notes and credit line, the lists of its windows, the short door cards
+ * placed under them. A section without groups is one block without a
+ * heading, as before 06.12.2026; with groups, its own facts (if any) and
+ * then one block per group, each under its heading.
+ */
+export interface EuSectionPart {
+  key: string
+  /** The sub-section's heading; null for the section's own block. */
+  heading: string | null
+  facts: EuSectionFact[]
+  notes: string[]
+  credits: string[]
+  /** The doors whose short card stands under this block's lists; only where the section places its doors inline (`EuRailSection.groups`). */
+  doors: string[]
+}
+
+/** The blocks of a section's body, in order (`EuSectionPart`). */
+export function sectionPartsOf(s: EuRailSection): EuSectionPart[] {
+  const own: EuSectionPart = { key: 'eigen', heading: null, facts: s.facts, notes: s.notes, credits: s.credits, doors: s.doors ?? [] }
+  if (!s.groups?.length) return [own]
+  return [
+    ...(own.facts.length || own.notes.length || own.doors.length ? [own] : []),
+    ...s.groups.map((g) => ({ key: g.key, heading: g.heading, facts: g.facts, notes: [], credits: s.credits, doors: g.doors })),
+  ]
 }
 
 export interface EuRailView {
@@ -236,6 +286,8 @@ const DE = {
     initiativeNumber: (id: number) => `Nr. ${id}`,
     link: 'im Portal „Ihre Meinung zählt“',
     proposalFeedback: 'Rückmeldungen zum Vorschlag',
+    /** A door's name where two stand and a proposal names its COM number (maintainer, 06.12.2026): „Rückmeldungen zu COM(2026)1100". */
+    proposalFeedbackOn: (reference: string) => `Rückmeldungen zu ${reference}`,
     noPeriod: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
     notFound: (ref: string) => `Im Portal „Ihre Meinung zählt“ der Kommission wurde zu ${ref} kein Vorhaben gefunden.`,
     notFoundAmongFirst: (ref: string) => `Die Suche im Portal „Ihre Meinung zählt“ der Kommission nach ${ref} ergab mehr Treffer, als der Monitor öffnet; unter den ersten trägt kein Vorhaben diese Nummer.`,

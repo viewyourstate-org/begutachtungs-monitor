@@ -148,7 +148,16 @@ the reasoning in full stands in that component's header comment.
   möglich" over half of it, `DoorGroup.heading`), and an
   action that would be no action at the section's end stays at the top
   only (`repeat: false`, with its reason: the RIS record a Verordnung's
-  card falls back to without a Begleitschreiben). It lands in the form („A
+  card falls back to without a Begleitschreiben). Where a chapter's list
+  stands before further blocks, the short card stands under the list
+  (`DetailSection` `doorsInline` with `<SectionDoors />` there; maintainer,
+  06.12.2026): „Im Parlament" on a motion's page, whose Stellungnahmen
+  open the chapter and the text comparison and the documents follow. A
+  Vorlage's own chapter ends with its Stellungnahmen, and its card stands
+  at the end. A chapter with one list per window places each window's card
+  under its own list (`<SectionDoors door="…" />`; maintainer, 06.12.2026):
+  an EU initiative with two proposals, one block per proposal under
+  „Vorschlag" (`docs/decisions/eu.md`). It lands in the form („A
   door lands in the form", under „Design and accessibility").
 - **One door card per open window** (20.11.2026, `DoorCard`): two
   windows open at once are two stacked cards, each with its own heading,

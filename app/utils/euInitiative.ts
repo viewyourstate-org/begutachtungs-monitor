@@ -46,7 +46,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { actTypeDe } from '#shared/utils/euPortal'
 import { EU_FEEDBACK_QUOTE_SOURCE, euFeedbackQuoteFor } from './euFeedbackQuote'
 import type { PageDoor } from './pageDoors'
-import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, periodFacts, periodParts, stageDe, withFeedback, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
+import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, periodFacts, periodParts, stageDe, withFeedback, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact, type EuSectionGroup } from './euRail'
 
 /** What kind of act the Commission foresees decides the stations after it. */
 export type EuInitiativeTrack = 'gesetz' | 'kommission' | 'sonstiges'
@@ -103,6 +103,9 @@ const DE = {
   noAdoptionYet: 'Das Portal verzeichnet zu diesem Vorhaben noch keine Annahme durch die Kommission.',
   noConsultation: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Entwurf keine Frist für Rückmeldungen.',
   notFollowedRail: gapDe('outOfScope', 'Nach der Kommission verfolgt der Monitor Vorhaben aus dem Portal noch nicht.'),
+  // The heading of a proposal's block where it carries no COM number (`proposalGroupsOf`): its day, which sets it apart from the others.
+  proposalOn: (date: string) => `Vorschlag vom ${date}`,
+  proposalUndated: 'Vorschlag ohne Nummer',
   pointer: {
     title: 'Verfahren',
     label: (reference: string) => `Verfahren zu ${reference} im Monitor`,
@@ -147,8 +150,8 @@ export type EuDoorQuote = { text: string; source: string } | null
  * card stands beside this one (`doorStationsShown`).
  *
  * `section` null: the section that holds the window does not render, so
- * the button is not repeated (`repeat: false`) rather than promised to a
- * section that is not there.
+ * the door stands at the top only (`PageDoor.section`) rather than
+ * promising its button to a section that is not there.
  */
 export function euDoor(o: {
   id: string
@@ -167,7 +170,7 @@ export function euDoor(o: {
 }): PageDoor {
   return {
     id: o.id,
-    section: o.section ?? '',
+    section: o.section,
     frist: true,
     deadline: o.end,
     heading: o.end ? null : o.heading,
@@ -175,7 +178,7 @@ export function euDoor(o: {
     note: o.note ?? null,
     gap: o.gap ?? null,
     quote: o.href ? o.quote : null,
-    actions: o.href ? [{ kind: 'link', href: o.href, label: o.label, ...(o.section ? {} : { repeat: false as const }) }] : [],
+    actions: o.href ? [{ kind: 'link', href: o.href, label: o.label }] : [],
   }
 }
 
@@ -235,15 +238,19 @@ const happened = (p: EuPortalPublication) => p.published !== null || p.feedbackE
 
 /** The feedback period on an adopted proposal is named as that — the adoption is a day, not a period. */
 const isProposalFeedback = (p: EuPortalPublication) => p.stage === 'ADOPTION_WORKFLOW' && withPeriod(p)
+/** A door's name for feedback on a proposal: by its COM number where the publication carries one. */
+const proposalDoorName = (p: EuPortalPublication) =>
+  p.reference && /^COM\(/.test(p.reference) ? EU_RAIL_DE.portal.proposalFeedbackOn(p.reference) : EU_RAIL_DE.portal.proposalFeedback
 
 /**
  * A publication of the Commission's own station as a fact: with a period,
  * its period and count (`periodFacts`); without one, the day it was
  * published; a COM number beside it, where the publication carries one.
  */
-function commissionFacts(initiativeId: number, pubs: readonly EuPortalPublication[]): EuSectionFact[] {
+function commissionFacts(initiativeId: number, pubs: readonly EuPortalPublication[], withNumber = true): EuSectionFact[] {
   return pubs.flatMap((p, i) => {
-    const com = p.reference && /^COM\(/.test(p.reference) ? [fact(`nummer-${i}`, DE.reference, [p.reference])] : []
+    // In a proposal's own block the heading is its number: the row would say it twice.
+    const com = withNumber && p.reference && /^COM\(/.test(p.reference) ? [fact(`nummer-${i}`, DE.reference, [p.reference])] : []
     if (isProposalFeedback(p)) {
       return [
         ...(p.published ? [fact(`kommission-${i}`, stageDe(p), [`${DE.published.toLowerCase()} am ${formatDateDe(p.published)}`])] : []),
@@ -292,6 +299,43 @@ export function proposalsOf(i: EuInitiative): { reference: string; path: string 
   return out
 }
 
+/** A proposal of the Commission's station, with the publications that carry it (`proposalGroupsOf`). */
+interface ProposalGroup {
+  key: string
+  heading: string
+  /** The proposal's page in the monitor; null without a COM number. */
+  path: string | null
+  reference: string | null
+  pubs: EuPortalPublication[]
+}
+
+/**
+ * The proposals the Commission's station holds, where it holds two or
+ * more (maintainer, 06.12.2026): until then their rows stood interleaved in
+ * one frame and their lists under one heading, and a reader could not tell
+ * which list was whose. Only on a legislative proposal's track, only the
+ * adoptions; by COM number, so two publications of one proposal stay one
+ * block, in the portal's order. An adoption without a COM number is a
+ * block of its own, named by its day. One proposal: no groups, the section
+ * reads as before.
+ */
+function proposalGroupsOf(track: Track, pubs: readonly EuPortalPublication[]): ProposalGroup[] {
+  if (track !== 'gesetz') return []
+  const groups: ProposalGroup[] = []
+  pubs.forEach((p, n) => {
+    if (p.stage !== 'ADOPTION_WORKFLOW') return
+    const path = euProposalPathOfReference(p.reference)
+    const key = path ?? `vorschlag-${p.id ?? n}`
+    const known = groups.find((g) => g.key === key)
+    if (known) known.pubs.push(p)
+    else {
+      const reference = path ? p.reference!.trim() : null
+      groups.push({ key, path, reference, heading: reference ?? (p.published ? DE.proposalOn(formatDateDe(p.published)) : DE.proposalUndated), pubs: [p] })
+    }
+  })
+  return groups.length >= 2 ? groups : []
+}
+
 /** The way to each proposal's page, as facts. */
 const pointerFacts = (proposals: readonly { reference: string; path: string }[]): EuSectionFact[] =>
   proposals.map((p, n) => fact(`verfahren-${n}`, DE.pointer.title, [{ href: p.path, label: DE.pointer.label(p.reference), internal: true }]))
@@ -328,8 +372,26 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
     : p.published ? `${stageDe(p)} ${formatDateDe(p.published)}` : stageDe(p))), ownGap, showConsultation && ownPubs.length === 0)
   stations.push(ownStation)
   const proposals = proposalsOf(i)
+  const groups = ownStation.ahead ? [] : proposalGroupsOf(track, ownPubs)
+  // Each group's doors, filled once the doors are known (below).
+  const groupViews: EuSectionGroup[] = groups.map((g) => ({
+    key: g.key,
+    heading: g.heading,
+    facts: [...commissionFacts(i.id, g.pubs, false), ...(g.path ? pointerFacts([{ reference: g.reference!, path: g.path }]) : [])],
+    doors: [],
+  }))
+  const ownDoors: string[] = []
   // A section is for a station that is reached, as on a draft's page; a station ahead stands in the rail, with its one line.
-  if (!ownStation.ahead) sections.push(section(ownStation, [...commissionFacts(i.id, ownPubs), ...pointerFacts(proposals), ...(showConsultation ? [] : [initiativeFact(i)])], ownGap))
+  if (!ownStation.ahead) {
+    // With groups, the section's own frame keeps only what belongs to no proposal: often nothing.
+    const grouped = new Set(groups.flatMap((g) => g.pubs))
+    const ungrouped = ownPubs.filter((p) => !grouped.has(p))
+    const unpointed = proposals.filter((p) => !groups.some((g) => g.path === p.path))
+    const facts = [...commissionFacts(i.id, ungrouped), ...pointerFacts(unpointed), ...(showConsultation ? [] : [initiativeFact(i)])]
+    sections.push(groups.length
+      ? { ...section(ownStation, [], null), facts, notes: ownGap ? [ownGap] : [], groups: groupViews, doors: ownDoors }
+      : section(ownStation, facts, ownGap))
+  }
 
   // After the Commission: only a legal act passes these, and the monitor does not follow it there yet.
   if (track !== 'sonstiges') {
@@ -358,6 +420,7 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   // rule. Soonest first; a window without a day last.
   const days = [...new Set(open.map((p) => p.feedbackEnd))].sort((a, b) => (a === null ? 1 : b === null ? -1 : a.localeCompare(b)))
   const doors: PageDoor[] = days.map((end) => {
+    const id = `fenster-${end ?? 'ohne-tag'}`
     // The windows this door counts down to.
     const counted = open.filter((p) => p.feedbackEnd === end)
     // The door again, at the end of the section that holds its windows: „Konsultation" for a stage before the draft,
@@ -366,16 +429,26 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
     // maintainer; one door until then, both leading to the same page of the portal).
     const ids = new Set(counted.map((p): EuRailStationId => (CONSULTATION_STAGES.has(p.stage) && showConsultation ? 'konsultation' : 'vorschlag')))
     const target = [...sections].reverse().find((s) => ids.has(s.id))
+    // A section with one block per proposal: the short card under the list of the proposal whose window it counts to;
+    // two proposals closing the same day share the door, and its card stands under the later one's list, where the
+    // reading ends. A window of the section's own frame (no proposal's) keeps its card under that frame's lists.
+    if (target?.groups) {
+      const last = groups.findLastIndex((g) => counted.some((p) => g.pubs.includes(p)))
+      if (last >= 0) groupViews[last]!.doors.push(id)
+      else ownDoors.push(id)
+    }
     return euDoor({
-      id: `fenster-${end ?? 'ohne-tag'}`,
+      id,
       section: target?.elementId ?? null,
       end,
       heading: DE.status.openNoEnd,
       href: i.url,
       label: DE.action.label,
       quote: feedbackQuoteOf(counted.map((p) => ({ stage: p.stage, onProposal: track === 'gesetz' && isProposalFeedback(p) }))),
-      // Shown only beside another door (`DoorCard`): alone, the state card above says which window runs.
-      station: [...new Set(counted.map((p) => (isProposalFeedback(p) ? EU_RAIL_DE.portal.proposalFeedback : stageDe(p))))].join(' und '),
+      // Shown only beside another door (`DoorCard`): alone, the state card above says which window runs. Feedback on
+      // a proposal names the proposal by its COM number, where it has one: two proposals of one initiative open at
+      // once read „Rückmeldungen zum Vorschlag" twice until 06.12.2026, and a reader could not tell the cards apart.
+      station: [...new Set(counted.map((p) => (isProposalFeedback(p) ? proposalDoorName(p) : stageDe(p))))].join(' und '),
     })
   })
   return {

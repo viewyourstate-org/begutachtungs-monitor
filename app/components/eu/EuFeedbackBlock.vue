@@ -59,7 +59,16 @@ import {
   type EuFeedbackStepStatus,
 } from '~/utils/euFeedback'
 
-const props = withDefaults(defineProps<{ block: EuFeedbackBlockView; country?: EuFeedbackCountry | null }>(), { country: () => EU_FEEDBACK_COUNTRY })
+const props = withDefaults(defineProps<{
+  block: EuFeedbackBlockView
+  country?: EuFeedbackCountry | null
+  /**
+   * Inside a sub-section (a proposal's block under its h3, `EuStationSection`):
+   * the heading is a label, an h4 (`docs/decisions/ui.md`, „Below a
+   * sub-section's h3 a heading is a label"), not a second h3.
+   */
+  nested?: boolean
+}>(), { country: () => EU_FEEDBACK_COUNTRY })
 
 const url = () => `/api/eu-recht/rueckmeldungen/${props.block.initiative}/${props.block.publication}`
 // Its own key per window: under a shared key Nuxt keeps the first registration's options, and two blocks would read one window.
@@ -113,7 +122,7 @@ const announcement = computed(() => (first.status.value === 'idle' ? '' : feedba
 
 <template>
   <div ref="root">
-    <PageSubsection :heading="block.heading">
+    <PageSubsection :heading="block.heading" :level="nested ? 4 : 3">
       <!-- A short status, polite: the reading takes seconds, and its arrival is news, not an alarm. The list itself is not announced — it can hold hundreds of names; its set line speaks once a reader filters it. -->
       <p class="sr-only" aria-live="polite">{{ announcement }}</p>
       <!-- Before page one: the list's frame — the box and its column header, plain — with the loading line, or page one's failure and „Erneut versuchen", where the rows will be (`ListBoxState`). The block's own live region speaks; the box's says nothing more. -->

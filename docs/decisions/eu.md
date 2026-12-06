@@ -235,6 +235,21 @@ The code names the EU rules D1 to D7; this is where they are defined
     cards whose windows stand in one section: both short cards there,
     stacked and soonest first, as at the top (maintainer, 04.12.2026; one
     door until then, both leading to the same page of the portal).
+  - **One block per proposal** (maintainer, 06.12.2026): where the
+    Commission's station of an initiative holds two or more legislative
+    proposals, „Vorschlag" holds one sub-section per proposal (h3, its COM
+    number; without one, „Vorschlag vom <Tag>"): its own frame (the
+    adoption, its feedback window, „Verfahren zu … im Monitor"; no
+    „Nummer" row, the heading says it) with the credit line under it, its
+    own „Wer Rückmeldung gegeben hat" (no stage suffix, as an h4 label),
+    and its short door card right under that list (`EuRailSection.groups`,
+    `DetailSection` `doorsInline`, `<SectionDoors door>`). Until then the
+    rows of both stood interleaved in one frame and both lists under the
+    same heading, and a reader could not tell which was whose. The view
+    places the cards (`EuSectionGroup.doors`): a door is per closing day,
+    so two proposals closing on the same day share one card, which stands
+    under the later proposal's list, where the reading ends; a proposal
+    whose window is closed gets none. One proposal: one block, as before.
 
 ### The proposal
 
