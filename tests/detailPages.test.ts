@@ -101,6 +101,12 @@ describe('the doors as page data', () => {
     expect(doorSections([d])).toEqual([])
   })
 
+  it('stand at the top only where no section holds their window (an EU station that does not render)', () => {
+    const d = door({ section: null })
+    expect(doorsIn([d], 'begutachtung')).toEqual([])
+    expect(doorSections([d])).toEqual([])
+  })
+
   it('stack in order, and name their windows only where two cards stand', () => {
     const a = door()
     const b = door({ id: 'vorlage', section: 'begutachtung', frist: false, heading: 'Stellungnahme zur Regierungsvorlage möglich' })

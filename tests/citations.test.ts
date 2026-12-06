@@ -10,7 +10,9 @@ describe('citations', () => {
   it('cites an Anliegen as Parliament does, the Bundesrat’s without a period', () => {
     expect(anliegenCitationDe('petition', '13/PET', 'XXVIII')).toBe('Petition 13/PET XXVIII. GP')
     expect(anliegenCitationDe('buergerinitiative', '5/BI', 'XXVIII')).toBe('Bürgerinitiative 5/BI XXVIII. GP')
-    expect(anliegenCitationDe('volksbegehren', '98 d.B.', 'XXVIII')).toBe('Volksbegehren 98 d.B. XXVIII. GP')
+    expect(anliegenCitationDe('volksbegehren', '98 d.B.', 'XXVIII')).toBe('Volksbegehren 98 BlgNR 28. GP')
+    // Parliament's form where the lawyers' has no answer.
+    expect(anliegenCitationDe('volksbegehren', '98', 'XXVIII')).toBe('Volksbegehren 98 XXVIII. GP')
     expect(anliegenCitationDe('petition-bundesrat', '56/PET-BR/2024', 'BR')).toBe('Petition an den Bundesrat 56/PET-BR/2024')
   })
 

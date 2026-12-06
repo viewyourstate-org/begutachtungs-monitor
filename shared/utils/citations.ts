@@ -27,15 +27,20 @@ export function draftCitationDe(citation: string, gp: string): string {
 }
 
 /**
- * An Anliegen as Parliament cites it, the kind's word first as on its page
+ * An Anliegen as it is cited, the kind's word first as on its page
  * (05.12.2026): „Petition 13/PET XXVIII. GP", „Bürgerinitiative 5/BI
- * XXVIII. GP", „Volksbegehren 98 d.B. XXVIII. GP". A Petition an den
- * Bundesrat has no period; its citation carries the year
- * („Petition an den Bundesrat 56/PET-BR/2024").
+ * XXVIII. GP", Parliament's form. A Volksbegehren is a Beilage of the
+ * Nationalrat and is cited as the site cites every Beilage, in the
+ * lawyers' form („Volksbegehren 98 BlgNR 28. GP", `blgNrDe`; maintainer,
+ * 06.12.2026), Parliament's „98 d.B. XXVIII. GP" only where that form has
+ * no answer. A Petition an den Bundesrat has no period; its citation
+ * carries the year („Petition an den Bundesrat 56/PET-BR/2024").
  */
 export function anliegenCitationDe(kind: AnliegenKind, citation: string, gp: string): string {
   const word = ANLIEGEN_KIND_LABEL[kind].one
-  return kind === 'petition-bundesrat' ? `${word} ${citation}` : `${word} ${citation} ${gp}. GP`
+  if (kind === 'petition-bundesrat') return `${word} ${citation}`
+  if (kind === 'volksbegehren') return blgNrDe('Volksbegehren', citation, gp) ?? `${word} ${citation} ${gp}. GP`
+  return `${word} ${citation} ${gp}. GP`
 }
 
 /**
@@ -46,7 +51,7 @@ export function anliegenCitationDe(kind: AnliegenKind, citation: string, gp: str
  * Stellungnahme writes this, and this is what gets typed wrong by hand.
  * Null where the citation is no „<n> d.B." or the period no numeral.
  */
-export function blgNrDe(kind: 'RV' | 'ErläutRV' | 'AB', citation: string, gp: string): string | null {
+export function blgNrDe(kind: 'RV' | 'ErläutRV' | 'AB' | 'Volksbegehren', citation: string, gp: string): string | null {
   const nr = /^(\d+)\s*d\.\s*B\.?$/.exec(citation.trim())?.[1]
   const period = romanToInt(gp)
   return nr && period ? `${kind} ${nr} BlgNR ${period}. GP` : null

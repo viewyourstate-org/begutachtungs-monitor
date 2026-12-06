@@ -5,30 +5,18 @@
  * and the screen reader's warning that a window opens. `FilingButton` until
  * 04.10.2026; the RIS page's door opens a document, not a filing.
  *
- * The second door, at the end of a station's section (03.10.2026).
+ * Drawn only by a door (`DoorActions` in `DoorCard`), never placed by a
+ * page: the card under the state card and its short card at the end of the
+ * section where the decision is made (`DetailSection`) carry the same
+ * buttons, so the door and its repetition cannot drift apart
+ * (`docs/decisions/ui.md`, „The door stands twice"). Until 05.12.2026 a
+ * page placed the second door itself, as bare buttons, and one page kind
+ * forgot it.
  *
- * The action card at the top of the page stays the one place for the
- * countdown, the calendar and the context; it sits above the content so the
- * action does not sink below a long Gegenüberstellung. But the decision to
- * file is made after reading — at the Stellungnahmen list, where one sees who
- * has filed already — and that is screens below the card. So the same action,
- * with the card's own label, stands once more where the reading ends.
- *
- * Solid, as the card's (03.10.2026; outline for its first hours). Weight
- * is judged per screen, not per page: the card is screens above, and here
- * this is the one action in view — an outline would call it optional.
- * Two solid buttons on one short page are the same action with the same
- * label, so they do not pull in different directions.
- *
- * No countdown, no tone — two deadline cards would read as two deadlines.
- * Render it only while that window is open, with the card's condition
- * copied, not paraphrased.
- *
- * The card's own buttons are this one too, so the door and its repetition
- * cannot drift apart. Always solid since 20.11.2026: a second window's
- * buttons stood as outlines in the first window's row until then; now each
- * open window has its own card (`DraftDoorCard`, „One door card per open
- * window").
+ * Solid, always (03.10.2026; outline for its first hours, and a second
+ * window's buttons as outlines in the first window's row until 20.11.2026):
+ * weight is judged per screen, not per page, and each open window has its
+ * own card (`DoorCard`, „One door card per open window").
  *
  * An `href` that `isSafeLinkHref` refuses renders no button at all — the
  * same as a missing one, which every caller already hides behind a `v-if`.

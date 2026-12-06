@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import { comparisonValuesClaimDe, type OwnClaim } from '#shared/utils/sectionClaims'
 import type { DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { RvStationView } from '~/utils/outcomes'
@@ -110,19 +111,19 @@ const sources = computed(() =>
 </script>
 
 <template>
-  <DetailSection id="regierungsvorlage" heading="Die Regierungsvorlage">
+  <DetailSection :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
     <!-- The station frame (a card from 01.10.2026, the frame since
-           03.10.2026), in both outcomes — the win and the non-win get
-           the same form and the same weight (framing rule). Rows only:
-           the box carries facts, never prose (the reason the prose box
-           went on 18.09.2026), so whatever explains a row stands under
-           the frame, in the section's free text.
+         03.10.2026), in both outcomes — the win and the non-win get
+         the same form and the same weight (framing rule). Rows only:
+         the box carries facts, never prose (the reason the prose box
+         went on 18.09.2026), so whatever explains a row stands under
+         the frame, in the section's free text.
 
-           `id="ergebnis"` stays on the frame: the anchor is in circulation.
+         `id="ergebnis"` stays on the frame: the anchor is in circulation.
 
-           No Stellungnahmen count here: the section above IS that number
-           (18.09.2026). ME→RV is 1:n, so a split draft's further Vorlagen
-           get a row (4 of 132 in the GP-XXVIII corpus). -->
+         No Stellungnahmen count here: the section above IS that number
+         (18.09.2026). ME→RV is 1:n, so a split draft's further Vorlagen
+         get a row (4 of 132 in the GP-XXVIII corpus). -->
     <!-- The frame and the sentences that explain its verdict are one
            block: the section body spaces blocks, not the frame's notes.
          `empty:hidden`: with neither, the block would still take a gap. -->
@@ -144,7 +145,7 @@ const sources = computed(() =>
           </p>
         </template>
         <!-- „Kam die Regierungsvorlage vor dem Ende der Begutachtungsfrist?", as
-               `/zahlen#vorlage` counts it (`CountedCheck`). -->
+             `/zahlen#vorlage` counts it (`CountedCheck`). -->
         <template v-if="view.vorlageTiming" #value-vorlage-frist>
           <CountedCheck :yardstick="CHECK_DE.vorlage.yardstick" :to="`/zahlen#${CHECK_DE.vorlage.anchor}`" :link-text="checkLinkDe('vorlage', draft.gp)">
             <p>{{ view.vorlageTiming.fact }}</p>
@@ -152,8 +153,8 @@ const sources = computed(() =>
           </CountedCheck>
         </template>
         <!-- „Sagt die Regierungsvorlage, was sie übernommen hat?"
-               (29.11.2026): what the Vorlage's Erläuterungen say about the
-               Begutachtung, opening its passages in place (`TakenUpFact`). -->
+             (29.11.2026): what the Vorlage's Erläuterungen say about the
+             Begutachtung, opening its passages in place (`TakenUpFact`). -->
         <template v-if="view.takenUp" #value-uebernommen>
           <TakenUpFact :view="view.takenUp" :gp="draft.gp" />
         </template>
@@ -172,21 +173,21 @@ const sources = computed(() =>
           </p>
         </template>
         <!-- The win side of the same mechanism: the draft that finds a
-               lapsed one also finds the one that took its place. -->
+             lapsed one also finds the one that took its place. -->
         <!-- How long the draft has waited, against how long the last
-               closed period waited (`RvWaitBar`), its marks labelled at
-               the bar. -->
+             closed period waited (`RvWaitBar`), its marks labelled at
+             the bar. -->
         <template v-if="view.noRvBaseRate" #[waitSlot]>
           <RvWaitBar :deadline="draft.deadline" :rate="view.noRvBaseRate" />
         </template>
         <!-- „In 298 d.B. genannt" (14.11.2026): another draft's
-               Vorlage names this one. The frame carries the state, never
-               prose — and a quote and a link are facts: the sentence that
-               names the draft with the document it stands in, and the
-               draft Parliament links the Vorlage to, where the Vorlage's
-               way on is told. Why no comparison follows is the sentence
-               under the frame (`view.context`); how a Vorlage comes to
-               carry two drafts is „Methode" in the credit line. -->
+             Vorlage names this one. The frame carries the state, never
+             prose — and a quote and a link are facts: the sentence that
+             names the draft with the document it stands in, and the
+             draft Parliament links the Vorlage to, where the Vorlage's
+             way on is told. Why no comparison follows is the sentence
+             under the frame (`view.context`); how a Vorlage comes to
+             carry two drafts is „Methode" in the credit line. -->
         <template v-if="view.named" #value-zitat>
           <p>„{{ view.named.quote }}“</p>
           <p class="mt-1">
@@ -232,9 +233,9 @@ const sources = computed(() =>
         </template>
       </SectionCredits>
       <!-- What explains the frame's verdict: what is open, how far the
-             search for a motion reaches, a motion that carried part of the
-             text or was filed during the Frist, or for „genannt" why no
-             comparison follows. -->
+           search for a motion reaches, a motion that carried part of the
+           text or was filed during the Frist, or for „genannt" why no
+           comparison follows. -->
       <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || motionNote)" class="mt-4 space-y-2">
         <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
         <GapNote v-if="view.motionCheck" :text="view.motionCheck" class="text-sm text-ink-secondary" />
@@ -248,13 +249,13 @@ const sources = computed(() =>
       </div>
     </div>
     <!-- The accountability core: what became of the draft, § by §, both
-           ways — changed and unchanged alike (framing rule). Only
-           once a Regierungsvorlage exists; before that there is nothing to
-           hold the draft against. Before the Vorlage's own Stellungnahmen
-           since 01.10.2026: the comparison is what led into this station,
-           they are the input to the next one. -->
+         ways — changed and unchanged alike (framing rule). Only
+         once a Regierungsvorlage exists; before that there is nothing to
+         hold the draft against. Before the Vorlage's own Stellungnahmen
+         since 01.10.2026: the comparison is what led into this station,
+         they are the input to the next one. -->
     <!-- Deferred (12.11.2026): asked once the reader comes near. The
-           frame above asks for nothing of it since 17.11.2026. -->
+         frame above asks for nothing of it since 17.11.2026. -->
     <LawDiffSection
       v-if="draft.enactment"
       :gp="draft.gp"
@@ -262,23 +263,23 @@ const sources = computed(() =>
       deferred
     />
     <!-- The second window for input: what was filed on the Vorlage itself,
-           through the same panel as the Begutachtung's. Client-side
-           data, so the block appears once it is there and says nothing
-           while it is not — an empty promise here would read as "none". -->
+         through the same panel as the Begutachtung's. Client-side
+         data, so the block appears once it is there and says nothing
+         while it is not — an empty promise here would read as "none". -->
     <RvStatements
       v-if="draft.enactment && rvStatements"
       :data="rvStatements"
       :filing-open="filingOpen"
     />
     <!-- The second window's door once more, at the end of its station:
-           the short card `DetailSection` draws from the page's door
-           (`PageDoor.section` „regierungsvorlage"), present whether or
-           not the list above has loaded. Where a Stellungnahme goes is
-           neither a sentence nor a link here (03.10.2026): the consent to
-           publication is asked on Parliament's form, and „kein eigenes
-           Verfahren im Ausschuss" beside the button reads as „filing is
-           pointless". It opens beside the list instead, next to its
-           exception (`RvStatements`, „Was mit ihnen geschieht", since
-           14.11.2026). -->
+         the short card `DetailSection` draws from the page's door
+         (`PageDoor.section` „regierungsvorlage"), present whether or
+         not the list above has loaded. Where a Stellungnahme goes is
+         neither a sentence nor a link here (03.10.2026): the consent to
+         publication is asked on Parliament's form, and „kein eigenes
+         Verfahren im Ausschuss" beside the button reads as „filing is
+         pointless". It opens beside the list instead, next to its
+         exception (`RvStatements`, „Was mit ihnen geschieht", since
+         14.11.2026). -->
   </DetailSection>
 </template>

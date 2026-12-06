@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { LONG_TITLE_CLAMP_CHARS, ledeLongTitle } from '~/utils/longTitle'
 import { originTokens, withOrigin } from '~/utils/origin'
@@ -177,9 +178,9 @@ const medianShown = computed(() =>
    „Die Begutachtung" is unconditional, as there. */
 const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
   entwurf: '#dokumente',
-  begutachtung: '#begutachtung',
+  begutachtung: `#${SECTION_ID.begutachtung}`,
   // The Kundmachung has its own section since 21.10.2026.
-  ...(kundgemacht.value ? { bgbl: '#bundesgesetzblatt' } : {}),
+  ...(kundgemacht.value ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
 }))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() =>
   data.value?.textComparison ? { vorschlag: '#gegenueberstellung' } : {})
@@ -262,7 +263,7 @@ const doors = computed<PageDoor[]>(() => {
   const c = d.coverLetter
   return [{
     id: 'begutachtung',
-    section: 'begutachtung',
+    section: SECTION_ID.begutachtung,
     frist: true,
     deadline: d.deadline,
     icsHref: `/entwuerfe/${d.id}/frist.ics`,
@@ -387,15 +388,15 @@ const doors = computed<PageDoor[]>(() => {
 
     <template #door-begutachtung="{ data }">
       <!-- „Ministerium" rather than „Ressort", here and in
-             `risFilingNote`: one word per thing. The page carried both side by
-             side, and „Ressort" is the administration's word, not the
-             reader's. -->
+           `risFilingNote`: one word per thing. The page carried both side by
+           side, and „Ressort" is the administration's word, not the
+           reader's. -->
       <!-- One sentence since 30.09.2026, and it knows whether there is a
-             Begleitschreiben: the address is in it, or it is published
-             nowhere. „es gibt kein Formular des Parlaments" went — the button
-             below is the Begleitschreiben, not a form. Without one the button
-             opens the RIS record, so the sentence no longer has to send the
-             reader there (02.11.2026). -->
+           Begleitschreiben: the address is in it, or it is published
+           nowhere. „es gibt kein Formular des Parlaments" went — the button
+           below is the Begleitschreiben, not a form. Without one the button
+           opens the RIS record, so the sentence no longer has to send the
+           reader there (02.11.2026). -->
       <p class="mt-2 text-sm text-ink">
         <template v-if="data.coverLetter">
           Stellungnahmen gehen hier direkt an das Ministerium – an die Adresse
@@ -418,27 +419,27 @@ const doors = computed<PageDoor[]>(() => {
            folded — the order of the draft page since 30.09.2026, for the same
            reason: a reader who opens a draft wants the diff, and nobody comes
            for the PDFs. Until then the Erläuterungen led here. -->
-      <DetailSection id="entwurf" heading="Der Entwurf">
+      <DetailSection :id="SECTION_ID.entwurf" heading="Der Entwurf">
         <!-- What kind of record this is, where it is no Verordnung
-               (`RIS_KIND_HINT`). It stood in the state card under the
-               heading until 15.11.2026; the card carries the state and
-               nothing under it (`ProcedureCard`), so the hint opens the
-               section on the draft it describes. The dates it stood with
-               are the Frist fact in „Die Begutachtung". -->
+             (`RIS_KIND_HINT`). It stood in the state card under the
+             heading until 15.11.2026; the card carries the state and
+             nothing under it (`ProcedureCard`), so the hint opens the
+             section on the draft it describes. The dates it stood with
+             are the Frist fact in „Die Begutachtung". -->
         <p v-if="RIS_KIND_HINT[data.kind]" class="text-sm text-ink-secondary">
           {{ RIS_KIND_HINT[data.kind] }}
         </p>
 
         <!-- The ressort's own comparison, from day one — and on these pages it
-               carries more weight than on a Ministerialentwurf's. There is no
-               Regierungsvorlage to compare against later and no parliamentary
-               Kurzinformation above it, so this is the only place the procedure
-               says what would change. Shown since 26.09.2026; until then both
-               services were keyed on (GP, Nummer) and two thirds of the corpus
-               had no section at all. -->
+             carries more weight than on a Ministerialentwurf's. There is no
+             Regierungsvorlage to compare against later and no parliamentary
+             Kurzinformation above it, so this is the only place the procedure
+             says what would change. Shown since 26.09.2026; until then both
+             services were keyed on (GP, Nummer) and two thirds of the corpus
+             had no section at all. -->
         <!-- The section's lede (`EntwurfFrame`): what the Vorblatt names as
-               significant effects, then where the draft comes from — EU law,
-               with its deadlines, only with a named act. -->
+             significant effects, then where the draft comes from — EU law,
+             with its deadlines, only with a named act. -->
         <EntwurfFrame :vorblatt="vorblatt" :eu="euRecht" :timeline="euTimelineCtx" />
 
         <PageSubsection id="gegenueberstellung" heading="Was ändert der Entwurf?">
@@ -446,75 +447,75 @@ const doors = computed<PageDoor[]>(() => {
         </PageSubsection>
 
         <!-- It weighs more here than on the draft page: this Verfahren has no
-               Kurzbeschreibung from Parliament, because it never reaches
-               Parliament. The Erläuterungen are therefore the only information
-               about its purpose the Verfahren publishes at all — and 72,1 % of
-               the Verordnung records carry them (`pnpm corpus:verordnungen`).
-               Still second: its Besonderer Teil hangs at the §§ of the comparison
-               above anyway. -->
+             Kurzbeschreibung from Parliament, because it never reaches
+             Parliament. The Erläuterungen are therefore the only information
+             about its purpose the Verfahren publishes at all — and 72,1 % of
+             the Verordnung records carry them (`pnpm corpus:verordnungen`).
+             Still second: its Besonderer Teil hangs at the §§ of the comparison
+             above anyway. -->
         <PageSubsection id="erlaeuterungen" heading="Was das Ministerium begründet">
           <ExplanationsSection :ris-id="data.id" />
         </PageSubsection>
 
         <!-- The house fold (`FoldSection`), as on the draft page and in
-               DraftDescription: the outline does not depend on what is open,
-               find-in-page still opens it, and nothing above it moves when it
-               opens. -->
+             DraftDescription: the outline does not depend on what is open,
+             find-in-page still opens it, and nothing above it moves when it
+             opens. -->
         <FoldSection
           :heading="documents.length ? `Dokumente (${documents.length})` : 'Dokumente'"
           heading-id="dokumente"
         >
           <div class="pb-2">
             <!-- THE ZITIERFORM, since 26.09.2026 — the one deliberate gap the
-                   anatomy comparison of 17.09.2026 left open.
+                 anatomy comparison of 17.09.2026 left open.
 
-                   These Verfahren have no Geschäftszahl, so „132/ME" — the string
-                   a reader quotes and a lawyer cites — had no counterpart on the
-                   page. The RIS Dokumentnummer is it: how RIS addresses the
-                   record, what „Im RIS ansehen" resolves, and this page's own URL.
-                   Until now it was on screen only in the address bar, with nothing
-                   saying what it was.
+                 These Verfahren have no Geschäftszahl, so „132/ME" — the string
+                 a reader quotes and a lawyer cites — had no counterpart on the
+                 page. The RIS Dokumentnummer is it: how RIS addresses the
+                 record, what „Im RIS ansehen" resolves, and this page's own URL.
+                 Until now it was on screen only in the address bar, with nothing
+                 saying what it was.
 
-                   HERE AND NOT IN THE HEADER, and the first two attempts are the
-                   reason. In the Metazeile beside the type word it cost the phone
-                   TWO EXTRA LINES above the h1 (three meta rows at 500 px against
-                   the draft page's one). Moved one line down into the
-                   Herkunftszeile it was worse in kind rather than in size: that
-                   line is human-readable facts separated by „·" — a ministry, a
-                   link label — and a 42-character GUID at the same size, weight
-                   and colour is not the same kind of thing, so it read as noise
-                   and pushed the link onto its own line.
+                 HERE AND NOT IN THE HEADER, and the first two attempts are the
+                 reason. In the Metazeile beside the type word it cost the phone
+                 TWO EXTRA LINES above the h1 (three meta rows at 500 px against
+                 the draft page's one). Moved one line down into the
+                 Herkunftszeile it was worse in kind rather than in size: that
+                 line is human-readable facts separated by „·" — a ministry, a
+                 link label — and a 42-character GUID at the same size, weight
+                 and colour is not the same kind of thing, so it read as noise
+                 and pushed the link onto its own line.
 
-                   The mistake behind both was reasoning from the anatomy table
-                   instead of from the string. „137/ME" belongs in the header
-                   because it is short and people say it out loud; `BEGUT_C7697…`
-                   is a lookup key nobody carries in their head. So it keeps the
-                   JOB, not the slot: it stands with the sentence that already
-                   names the source, at the bottom, where whoever wants to cite or
-                   download is looking anyway — and in its own typographic class,
-                   so it reads as a key and not as prose. -->
+                 The mistake behind both was reasoning from the anatomy table
+                 instead of from the string. „137/ME" belongs in the header
+                 because it is short and people say it out loud; `BEGUT_C7697…`
+                 is a lookup key nobody carries in their head. So it keeps the
+                 JOB, not the slot: it stands with the sentence that already
+                 names the source, at the bottom, where whoever wants to cite or
+                 download is looking anyway — and in its own typographic class,
+                 so it reads as a key and not as prose. -->
             <p class="mt-1 text-sm text-ink-secondary">
               <!-- Source and key as a caption since 30.09.2026, not two
-                     sentences: „Aus dem Rechtsinformationssystem des Bundes (RIS),
-                     CC BY 4.0. Im RIS steht dieser Entwurf unter der
-                     Dokumentnummer …". The licence went on 02.10.2026, as in
-                     every credit line: what may be claimed per source is
-                     `/quellen`'s, linked from the footer of every page. -->
+                   sentences: „Aus dem Rechtsinformationssystem des Bundes (RIS),
+                   CC BY 4.0. Im RIS steht dieser Entwurf unter der
+                   Dokumentnummer …". The licence went on 02.10.2026, as in
+                   every credit line: what may be claimed per source is
+                   `/quellen`'s, linked from the footer of every page. -->
               Quelle: RIS · Dokumentnummer
               <!-- Not a link: it would be the second element on this page
-                     pointing at the RIS page the header already links, and the
-                     draft page makes the same split — the Geschäftszahl is text,
-                     its resolver stands elsewhere. `break-all` because 42
-                     characters do not fit a phone column unbroken. -->
+                   pointing at the RIS page the header already links, and the
+                   draft page makes the same split — the Geschäftszahl is text,
+                   its resolver stands elsewhere. `break-all` because 42
+                   characters do not fit a phone column unbroken. -->
               <span class="break-all font-mono text-xs text-ink">{{ data.id }}</span>.
             </p>
             <div class="mt-3">
               <DocumentList :documents="documents" source="ris.bka.gv.at" :cite-as="citeAs" />
             </div>
             <!-- No second "Datensatz im RIS" link here: the header line already
-                   carries it, in the slot where the draft page puts "Auf
-                   parlament.gv.at ansehen" — provenance belongs next to the
-                   item's identity, not mid-page as an action it is not. -->
+                 carries it, in the slot where the draft page puts "Auf
+                 parlament.gv.at ansehen" — provenance belongs next to the
+                 item's identity, not mid-page as an action it is not. -->
           </div>
         </FoldSection>
       </DetailSection>
@@ -526,12 +527,12 @@ const doors = computed<PageDoor[]>(() => {
            what this procedure publishes: the closed Frist, and that the
            Stellungnahmen are not published — where the draft page has its
            list. -->
-      <DetailSection id="begutachtung" heading="Die Begutachtung">
+      <DetailSection :id="SECTION_ID.begutachtung" heading="Die Begutachtung">
         <!-- In both states, as on the draft page: the action card counts
-               down, the bar measures the window against the Regelfall. -->
+             down, the bar measures the window against the Regelfall. -->
         <!-- „Wie lang war die Begutachtungsfrist?" is the frame's row: the range and the bar
-               against the Regelfall and the period's median
-               (`DraftFristChart`), as on the draft page. -->
+             against the Regelfall and the period's median
+             (`DraftFristChart`), as on the draft page. -->
         <div v-if="fristFacts.length">
           <FactList :facts="fristFacts">
             <template #value-frist-dauer>
@@ -539,7 +540,7 @@ const doors = computed<PageDoor[]>(() => {
             </template>
           </FactList>
           <!-- The dates are the RIS record's, the bar's median is ours
-                 (`FRIST_SOURCES`, `medianShown`). -->
+               (`FRIST_SOURCES`, `medianShown`). -->
           <SectionCredits
             :sources="FRIST_SOURCES"
             :marked="false"
@@ -549,20 +550,20 @@ const doors = computed<PageDoor[]>(() => {
             <!-- What the Frist is held against, as under a
                  Ministerialentwurf's bar; both dates are the record's. -->
             <template #method>
-              <MethodFrist start-source="ris-record" />
+              <MethodFrist start-source="ris-record" :median="medianShown ? fristKind : null" />
             </template>
           </SectionCredits>
         </div>
         <PageSubsection heading="Stellungnahmen">
           <!-- Why there is no list opens in place (14.11.2026; on
-                 /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In
-                 both states: it is as true while the Frist runs, and the
-                 action card above only says where they go. A row, not a
-                 <p>: the `TermNote` is a <details> and opens beneath it.
-                 The Verordnung's definition names a Verordnung; a Gesetz or
-                 an untyped record of this page gets the same reason without
-                 the word — its Stellungnahme goes to the ministry too (the
-                 card above), and no list of them is published. -->
+               /so-funktionierts#ohne-stellungnahmen from 30.09.2026). In
+               both states: it is as true while the Frist runs, and the
+               action card above only says where they go. A row, not a
+               <p>: the `TermNote` is a <details> and opens beneath it.
+               The Verordnung's definition names a Verordnung; a Gesetz or
+               an untyped record of this page gets the same reason without
+               the word — its Stellungnahme goes to the ministry too (the
+               card above), and no list of them is published. -->
           <div class="flex flex-wrap items-center gap-x-1 text-sm text-ink-secondary">
             <GapNote as="span" kind="notPublished">die Stellungnahmen&nbsp;–</GapNote>
             <TermNote v-if="data.kind === 'verordnung'" term="nicht-gezaehlt-verordnung">warum?</TermNote>
@@ -580,8 +581,8 @@ const doors = computed<PageDoor[]>(() => {
       </DetailSection>
 
       <!-- The end of a Verordnung's path, where it was found (21.10.2026):
-             the Kundmachung, its citation and the geltende Fassung — the
-             law's section on the draft page, in the same anatomy. -->
+           the Kundmachung, its citation and the geltende Fassung — the
+           law's section on the draft page, in the same anatomy. -->
       <RegulationBgblSection
         v-if="outcome?.state === 'kundgemacht' && outcome.nummer"
         :outcome="outcome"

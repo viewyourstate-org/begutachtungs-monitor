@@ -13,7 +13,7 @@
  * from 15.11. a shared card named the Vorlage in its pair's labels).
  * Both buttons share one weight: two equal ways to one action. A second
  * window's pair gets its own door card, never a lighter style
- * (`DraftDoorCard`, 20.11.2026).
+ * (`DoorCard`, 20.11.2026).
  * No wrapper: the buttons join the row they are placed in.
  */
 import { statementFormUrl } from '#shared/utils/statementForm'

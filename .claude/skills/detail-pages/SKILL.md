@@ -22,6 +22,7 @@ skill says how to work, not what the rules are.
 | `DetailSection` | `app/components/detail/DetailSection.vue` | one chapter: `<section id>`, h2 with `#` link, `space-y-8` body, the short door cards of its doors at its end |
 | `PageDoor` | `app/utils/pageDoors.ts` | one open window as data: its `section`, Frist or heading, note, gap, quote, expectation, groups, actions |
 | `DoorCard` | `app/components/detail/DoorCard.vue` | draws a door, full under the state card or `compact` at a section's end |
+| `SectionDoors` | `app/components/detail/SectionDoors.vue` | the short cards of a chapter: at its end, or under its list where the chapter is `doorsInline` |
 
 A page never writes `<section class="page-section">`, a `SectionHeading`, a
 door card, a `DoorButton` row or a `max-w-*` of its own: the house rules
@@ -58,7 +59,11 @@ does not, and the reverse. Name both sides.
   where the decision to take part is made. The short card follows. An
   action that would be no action at the section's end gets `repeat: false`
   and a comment with the reason. A door's body beyond the fields (a
-  sentence with a link) goes into the `#door-<id>` slot.
+  sentence with a link) goes into the `#door-<id>` slot. Where the list a
+  reader decides at is followed by further blocks in the same chapter, the
+  chapter takes `doorsInline` and the body places `<SectionDoors />` under
+  the list (a motion's „Im Parlament"); in development a chapter that
+  forgot the marker warns in the console.
 - **A chapter.** `<DetailSection id heading>`, opening with its facts
   (a `FactList` or `EntwurfFrame`, a credit line under it). Its id is the
   rail's anchor: add it to the page's anchors computed exactly where the

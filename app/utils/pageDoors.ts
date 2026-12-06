@@ -58,8 +58,12 @@ export interface DoorGroup {
 export interface PageDoor {
   /** Unique on the page; also names the card's body slot (`door-<id>`). */
   id: string
-  /** The id of the section (`DetailSection`) at whose end the short card stands. */
-  section: string
+  /**
+   * The id of the section (`DetailSection`) at whose end the short card
+   * stands; null where no section of the page holds the window (an EU
+   * window whose station does not render), so the door stands at the top only.
+   */
+  section: string | null
   /** The window has a Frist: the card counts down to `deadline` and takes its tone. */
   frist: boolean
   deadline?: string | null
@@ -96,7 +100,7 @@ export function doorsIn(doors: readonly PageDoor[], section: string): { door: Pa
 
 /** Every section a door's short card stands in, for the check that each one renders. */
 export function doorSections(doors: readonly PageDoor[]): string[] {
-  return [...new Set(doors.flatMap((d) => d.actions.filter((a) => a.repeat !== false).map((a) => a.section ?? d.section)))]
+  return [...new Set(doors.flatMap((d) => d.actions.filter((a) => a.repeat !== false).flatMap((a) => a.section ?? d.section ?? [])))]
 }
 
 /** Whether the cards name their window: only where a second card stands beside one („One door card per open window"). */

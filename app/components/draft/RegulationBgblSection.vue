@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import type { BgblLawsResponse, BgblOutcome } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { formatDateDe } from '#shared/utils/format'
@@ -42,7 +43,7 @@ const credits = computed(() => fassungSources(props.fassung))
 </script>
 
 <template>
-  <DetailSection id="bundesgesetzblatt" heading="Im Bundesgesetzblatt">
+  <DetailSection :id="SECTION_ID.bgbl" heading="Im Bundesgesetzblatt">
     <div>
       <FactList :facts="facts">
         <template #value-kundmachung>

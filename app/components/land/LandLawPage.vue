@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import { wegHref } from '~/utils/wege'
 import type { BgblLawsResponse, LandCode, LandLawDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
@@ -74,7 +75,7 @@ const stations = computed(() => (data.value ? landLawStations(data.value.law, da
 const toLgbl = computed(() => (data.value?.comparisons ?? []).find(([a, b]) => (a === 'rv' || a === 'antrag') && b === 'lgbl')?.[0] ?? null)
 const offersVorlage = computed(() => toLgbl.value !== null)
 const changesLaw = computed(() => (data.value?.comparisons ?? []).some(([a, b]) => a === 'vorher' && b === 'nachher'))
-const anchors = computed<Partial<Record<StationId, string>>>(() => ({ rv: '#landtag', parlament: '#landtag', bgbl: '#landesgesetzblatt' }))
+const anchors = computed<Partial<Record<StationId, string>>>(() => ({ rv: `#${SECTION_ID.landtag}`, parlament: `#${SECTION_ID.landtag}`, bgbl: `#${SECTION_ID.lgbl}` }))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => (offersVorlage.value ? { parlament: '#textvergleich-landtag' } : {}))
 
 /* „Im Landtag": how it came, the committee, the motions, the Beschluss —
@@ -232,7 +233,7 @@ useSeoMeta({
         <SectionCredits v-if="detail.text?.length" :sources="[risSource('Gesetzestext')]" :marked="false" />
       </DetailSection>
 
-      <DetailSection id="landtag" heading="Im Landtag">
+      <DetailSection :id="SECTION_ID.landtag" heading="Im Landtag">
         <div>
           <FactList :facts="landtagFacts">
             <template #value-weg>
@@ -242,13 +243,13 @@ useSeoMeta({
                      space before a nested <template> („Initiativantrag547"). -->
                 <ExternalLink v-if="detail.law.route.url" :href="detail.law.route.url" class="link-inline">{{ routeName }}</ExternalLink><template v-else>{{ routeName }}</template>
               </p>
-              <!-- What RIS does not name is the source's gap (`GapNote`). -->
               <!-- A missing link proves no absence (docs/decisions/ui.md, the
                    gap rule): the sentence names what RIS lacks and takes no
                    lead word. -->
               <p v-if="detail.law.route && !detail.law.route.url" class="text-ink-secondary">
                 {{ detail.law.route.kind === 'vorlage' ? 'Die Regierungsvorlage' : 'Der Initiativantrag' }} ist im RIS nicht verlinkt.
               </p>
+              <!-- What RIS does not name is the source's gap (`GapNote`). -->
               <GapNote v-if="!detail.law.route" kind="notPublished" class="text-ink-secondary">
                 Ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam, nennt das RIS {{ land === 'w' ? 'nur bei Initiativanträgen' : 'für dieses Gesetz nicht' }}.
               </GapNote>
@@ -297,7 +298,7 @@ useSeoMeta({
         </FoldSection>
       </DetailSection>
 
-      <DetailSection id="landesgesetzblatt" heading="Im Landesgesetzblatt">
+      <DetailSection :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
         <!-- The frame and its credit line are one block. -->
         <div>
           <FactList :facts="lgblFacts">

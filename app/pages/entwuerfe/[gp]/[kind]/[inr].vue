@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ComparisonId, StationId } from '~/utils/spine'
@@ -218,9 +219,9 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
     // A motion's „Regierungsvorlage" is pale (16.11.2026, `noRvReasonDe`):
     // no section of its own, so no link; its text stands under „Im
     // Parlament" (`ItemOwnBlocks`), where its row leads.
-    ...(noRvReasonDe(data.value) ? {} : { rv: '#entwurf' }),
-    ...(sections.value.parlament ? { parlament: '#parlament' } : {}),
-    ...(sections.value.bgbl ? { bgbl: '#bundesgesetzblatt' } : {}),
+    ...(noRvReasonDe(data.value) ? {} : { rv: `#${SECTION_ID.entwurf}` }),
+    ...(sections.value.parlament ? { parlament: `#${SECTION_ID.parlament}` } : {}),
+    ...(sections.value.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
   }
 })
 
@@ -242,7 +243,7 @@ const filingOpen = computed(() => Boolean(data.value?.enactment.filingOpen))
 /* The section that holds the item's own blocks, the Stellungnahmen among
  * them (`ItemOwnBlocks`): a Vorlage's or a treaty's own station, „Im
  * Parlament" for a motion, which enters there. */
-const ownSection = computed(() => (kindCopy.value.section ? 'entwurf' : 'parlament'))
+const ownSection = computed(() => (kindCopy.value.section ? SECTION_ID.entwurf : SECTION_ID.parlament))
 
 /* The door while the Nationalrat takes Stellungnahmen, as on the draft
  * page for an open Vorlage: no date, because upstream publishes none. What
@@ -347,7 +348,7 @@ useSeoMeta({
            enters. Until then „Der Entwurf" and „Stellungnahmen an den
            Nationalrat" stood here on every kind — two sections the rail
            does not have. `#entwurf` stays the Vorlage's anchor. -->
-      <DetailSection v-if="kindCopy.section" id="entwurf" :heading="kindCopy.section">
+      <DetailSection v-if="kindCopy.section" :id="SECTION_ID.entwurf" :heading="kindCopy.section">
         <ItemOwnBlocks
           :item="data"
           :copy="kindCopy"
@@ -372,6 +373,7 @@ useSeoMeta({
         :api-base="url"
         :origin="origin"
         :first-text="firstText"
+        :doors-inline="!kindCopy.section"
       >
         <template v-if="!kindCopy.section" #item>
           <ItemOwnBlocks

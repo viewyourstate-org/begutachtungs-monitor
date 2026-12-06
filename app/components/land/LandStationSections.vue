@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import type { LandCode, LandConsultation, LandLandtag, LandProcedureStep, LandTextStation } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { citeLineDe } from '#shared/utils/citations'
@@ -111,7 +112,7 @@ const reportName = computed(() => {
 <template>
   <!-- „Die Regierungsvorlage", as on the Bund's pages (05.12.2026;
        „Regierungsvorlage" until then). -->
-  <DetailSection v-if="rvStep" id="regierungsvorlage" heading="Die Regierungsvorlage">
+  <DetailSection v-if="rvStep" :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
     <!-- The frame and the sentence that says what it lacks are one block. -->
     <div>
       <FactList :facts="rvFacts">
@@ -136,7 +137,7 @@ const reportName = computed(() => {
        the record itself folded under it — until 22.10.2026 the record WAS
        the section, a ruled log of sittings and agendas in which the
        committee and the vote had to be found. -->
-  <DetailSection v-if="landtagSteps.length" id="landtag" heading="Im Landtag">
+  <DetailSection v-if="landtagSteps.length" :id="SECTION_ID.landtag" heading="Im Landtag">
     <div v-if="landtagFacts.length">
       <FactList :facts="landtagFacts">
         <template #value-ausschuss>
@@ -207,7 +208,7 @@ const reportName = computed(() => {
        Bundesgesetzblatt". From the Landtag's record today; the section does
        not depend on it, so a Kundmachung found another way can stand here
        too. -->
-  <DetailSection v-if="kundmachung" id="landesgesetzblatt" heading="Im Landesgesetzblatt">
+  <DetailSection v-if="kundmachung" :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
     <!-- The frame and the sentence that says whose finding it is are one block. -->
     <div>
       <FactList :facts="lgblFacts">

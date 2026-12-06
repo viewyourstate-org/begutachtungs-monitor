@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import type { DraftDetail, EnactmentInfo, LawStationId } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { LAW_STATION_LABEL, lawStationOf, type FirstTextName } from '#shared/utils/lawStations'
@@ -40,6 +41,13 @@ const props = defineProps<{
   /** The first text's own name for the comparison, on the page of a
    *  committee's or the Bundesrat's motion (`firstTextNameOf`). */
   firstText?: FirstTextName | null
+  /**
+   * The item's own blocks stand in `#item` (a motion's page), its
+   * Stellungnahmen among them: the door's short card stands under them
+   * (`SectionDoors` in `ItemOwnBlocks`), not after the comparison and the
+   * documents below (06.12.2026, maintainer).
+   */
+  doorsInline?: boolean
 }>()
 
 /* How the clubs voted on it — the same phrase the bar's row carries, here as
@@ -136,25 +144,25 @@ const documents = computed(() =>
 </script>
 
 <template>
-  <DetailSection id="parlament" heading="Im Parlament">
+  <DetailSection :id="SECTION_ID.parlament" heading="Im Parlament" :doors-inline="doorsInline">
     <!-- The station frame (a card from 01.10.2026, the frame since
-           03.10.2026): the outcome, who carried it, and the record. The vote stood under the comparison until then, cut
-           off from the state it belongs to.
+         03.10.2026): the outcome, who carried it, and the record. The vote stood under the comparison until then, cut
+         off from the state it belongs to.
 
-           The outcome is the same function the bar's fact line uses
-           (`app/utils/spine.ts`), so the two can never disagree. "lapsed"
-           says what happened and not why: we observe the end of the GP,
-           never the reason for it. The same holds for the four outcomes
-           read off the house status since 23.09.2026 — each names the
-           step, none of them a motive, and upstream's own wording for it
-           is never printed.
+         The outcome is the same function the bar's fact line uses
+         (`app/utils/spine.ts`), so the two can never disagree. "lapsed"
+         says what happened and not why: we observe the end of the GP,
+         never the reason for it. The same holds for the four outcomes
+         read off the house status since 23.09.2026 — each names the
+         step, none of them a motive, and upstream's own wording for it
+         is never printed.
 
-           The vote names the reading, because that is the vote parliament
-           records — one vote on the whole bill at the end. A club can vote
-           against it and still have put a change into the text compared
-           below, so the two facts are neighbours, never a cause and its
-           effect. The row is missing rather than vaguer where upstream
-           kept no club list and not its word „Einstimmig" (`parseVote`). -->
+         The vote names the reading, because that is the vote parliament
+         records — one vote on the whole bill at the end. A club can vote
+         against it and still have put a change into the text compared
+         below, so the two facts are neighbours, never a cause and its
+         effect. The row is missing rather than vaguer where upstream
+         kept no club list and not its word „Einstimmig" (`parseVote`). -->
     <div>
       <FactList :facts="facts">
         <template v-if="enactment.committeeReport" #value-ausschuss>
@@ -164,7 +172,7 @@ const documents = computed(() =>
           </span>
         </template>
         <!-- Each motion by number and its movers by Klub, never a deputy
-               by name (05.12.2026, docs/decisions/framing.md). -->
+             by name (05.12.2026, docs/decisions/framing.md). -->
         <template v-if="plenumRow" #value-plenum>
           <template v-for="(part, i) in plenumRow.parts" :key="i"><ExternalLink v-if="part.href" :href="part.href" class="link-inline">{{ part.text }}</ExternalLink><template v-else>{{ part.text }}</template></template>
         </template>
@@ -176,23 +184,23 @@ const documents = computed(() =>
         </template>
       </FactList>
       <!-- Where the frame's facts come from, under it in the credit line
-             like every other box's source (02.10.2026). It stood inside the
-             box as a footer row. -->
+           like every other box's source (02.10.2026). It stood inside the
+           box as a footer row. -->
       <SectionCredits :sources="PARLIAMENT_HISTORY_SOURCES" :marked="false">
         <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
       </SectionCredits>
     </div>
     <!-- On a motion's own page (16.11.2026): the motion itself — what it
-           would change, its documents, the Stellungnahmen on it and the door
-           (`ItemOwnBlocks`). A motion enters at this station, so its text
-           stands in this section, after the state and before what
-           Parliament did to it. Empty on every other page. -->
+         would change, its documents, the Stellungnahmen on it and the door
+         (`ItemOwnBlocks`). A motion enters at this station, so its text
+         stands in this section, after the state and before what
+         Parliament did to it. Empty on every other page. -->
     <slot name="item" />
     <!-- What the committee and the plenary did to the text, one step
-           each (`lawDiffSteps`, 01.10.2026) — the section's content, so it
-           comes first, before who voted how. Only where parliament published
-           a changed text, as the bar's link. Deferred: the page's second
-           comparison, and below most readers' scroll. -->
+         each (`lawDiffSteps`, 01.10.2026) — the section's content, so it
+         comes first, before who voted how. Only where parliament published
+         a changed text, as the bar's link. Deferred: the page's second
+         comparison, and below most readers' scroll. -->
     <LawDiffSection
       v-if="showDiff"
       :gp="draft.gp"
@@ -206,14 +214,14 @@ const documents = computed(() =>
       deferred
     />
     <!-- The versions themselves, folded at the end as under „Der
-           Entwurf" (01.10.2026): the documents are what a citing or
-           downloading reader looks for, and that reader expects them
-           last. Open above the comparison they stood between the
-           section's sentence and its content, and repeated the two texts
-           the comparison's source line links anyway. Named as the
-           comparison names them (`documents` above). The
-           Regierungsvorlage itself is not among them: the section above
-           offers it. -->
+         Entwurf" (01.10.2026): the documents are what a citing or
+         downloading reader looks for, and that reader expects them
+         last. Open above the comparison they stood between the
+         section's sentence and its content, and repeated the two texts
+         the comparison's source line links anyway. Named as the
+         comparison names them (`documents` above). The
+         Regierungsvorlage itself is not among them: the section above
+         offers it. -->
     <FoldSection
       v-if="documents.length"
       :heading="`Dokumente (${documents.length})`"

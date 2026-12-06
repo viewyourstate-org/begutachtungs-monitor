@@ -480,7 +480,7 @@ export function fristStateDe(
  * counts to: „Noch 6 Tage · bis Do., 10.12.2026". The days say how
  * urgent, the date with its weekday is what one plans by (15.11.2026). Not
  * on the last day, where „Endet heute" names it, nor without a date. One
- * wording for the door card's heading (`DraftDoorCard`), at the top and in
+ * wording for the door card's heading (`DoorCard`), at the top and in
  * the short card that repeats it at the end of its section (`compact`).
  */
 export function doorFristDe(deadline: string | null | undefined): string {

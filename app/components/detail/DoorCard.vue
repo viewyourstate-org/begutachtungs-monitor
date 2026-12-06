@@ -94,7 +94,7 @@ const ics = computed(() => !props.compact && props.door.frist && props.door.dead
 </script>
 
 <template>
-  <div class="rounded-xl border p-4" :class="[doorClass, stacked ? 'mt-3' : compact ? '' : 'mt-6']">
+  <div class="rounded-xl border p-4" :class="[doorClass, stacked ? 'mt-3' : compact ? '' : 'mt-6']" :data-door="door.id">
     <!-- A heading, not a paragraph (18.09.2026): this is the only action
          the page offers, and for heading navigation it did not appear in
          the outline at all. On the short card a paragraph in the heading's

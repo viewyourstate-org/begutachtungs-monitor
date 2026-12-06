@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { originTokens, withOrigin } from '~/utils/origin'
 import type { DraftDocument, LandCode, LandDraftDetail } from '#shared/types'
@@ -159,11 +160,11 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
   const has = (id: 'rv' | 'parlament' | 'bgbl') => steps.some((s) => s.station === id)
   const inLandtag = steps.some((s) => s.station !== 'rv' && s.station !== 'bgbl')
   return {
-    entwurf: '#entwurf',
-    begutachtung: '#begutachtung',
-    ...(has('rv') ? { rv: '#regierungsvorlage' } : {}),
-    ...(inLandtag ? { parlament: '#landtag' } : {}),
-    ...(stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail ? { bgbl: '#landesgesetzblatt' } : {}),
+    entwurf: `#${SECTION_ID.entwurf}`,
+    begutachtung: `#${SECTION_ID.begutachtung}`,
+    ...(has('rv') ? { rv: `#${SECTION_ID.rv}` } : {}),
+    ...(inLandtag ? { parlament: `#${SECTION_ID.landtag}` } : {}),
+    ...(stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail ? { bgbl: `#${SECTION_ID.lgbl}` } : {}),
   }
 })
 
@@ -188,7 +189,7 @@ const doors = computed<PageDoor[]>(() => {
       : []
   return [{
     id: 'begutachtung',
-    section: 'begutachtung',
+    section: SECTION_ID.begutachtung,
     frist: true,
     deadline: d.draft.deadline,
     icsHref: `${landDraftPath(props.land, d.draft.id)}/frist.ics`,
@@ -309,7 +310,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
     </template>
 
     <template #default="{ data: detail }">
-      <DetailSection id="entwurf" heading="Der Entwurf">
+      <DetailSection :id="SECTION_ID.entwurf" heading="Der Entwurf">
         <!-- The section's lede (`EntwurfFrame`), first, as every station
              section opens with its facts (03.12.2026, maintainer's
              decision; the Land's summary stood above it until then):
@@ -370,7 +371,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
 
       <!-- The Begutachtung; the door's short card stands at its end
            (`doors`, `DetailSection`). -->
-      <DetailSection id="begutachtung" heading="Die Begutachtung">
+      <DetailSection :id="SECTION_ID.begutachtung" heading="Die Begutachtung">
         <!-- The Frist in the frame, with the credit line the
              Ministerialentwurf's frame has (05.12.2026): the Land's page
              the date is read from. No Regelfall and no median: those are

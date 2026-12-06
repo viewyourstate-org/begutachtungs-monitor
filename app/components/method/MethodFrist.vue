@@ -18,7 +18,8 @@
   else Parliament's Einlangen. So the entry says which of the two THIS
   draft's bar and range use, never both („a sentence true on one page and
   false on another", docs/decisions/ui.md). A RIS record's page has no
-  Parliament in it: both its dates are the record's (`ris-record`).
+  Parliament in it: both its dates are the record's (`ris-record`); a
+  Verordnung's bar draws the Verordnungen's median (`median`).
 -->
 <template>
   <dl>
@@ -62,7 +63,7 @@
         Frist“. Die Grenze von drei Wochen zieht der Monitor.
       </dd>
     </div>
-    <div>
+    <div v-if="median === 'entwurf'">
       <dt>Der Vergleichswert ist der Median der Periode</dt>
       <dd>
         Die gestrichelte Linie ist der Median der Gesetzgebungsperiode, in
@@ -71,11 +72,19 @@
         <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
       </dd>
     </div>
+    <div v-else-if="median === 'verordnung'">
+      <dt>Der Vergleichswert ist der Median der Verordnungen</dt>
+      <dd>
+        Die gestrichelte Linie ist der Median der Verordnungsentwürfe im RIS
+        aus der Gesetzgebungsperiode, in der die Frist begann.
+      </dd>
+    </div>
   </dl>
 </template>
 
 <script setup lang="ts">
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
+import type { FristKind } from '~/utils/deadlines'
 
 defineProps<{
   /**
@@ -85,5 +94,12 @@ defineProps<{
    * (`/entwuerfe/:id`, 05.12.2026).
    */
   startSource: 'ris' | 'parlament' | 'ris-record'
+  /**
+   * Whose median the bar draws (`DraftFristChart` `kind`), or null where it
+   * draws none (a Frist before GP XXV): the entry says what the line is and
+   * stands only where there is one (05.12.2026). `/zahlen` counts the
+   * Ministerialentwürfe, so only their median links it.
+   */
+  median: FristKind | null
 }>()
 </script>

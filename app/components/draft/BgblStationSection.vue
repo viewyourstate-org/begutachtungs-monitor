@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SECTION_ID } from '~/utils/detailPage'
 import type { BgblLawsResponse, EnactmentInfo, LawStationId } from '#shared/types'
 import type { FirstTextName } from '#shared/utils/lawStations'
 import type { Fact } from '~/components/ui/FactList.vue'
@@ -90,12 +91,12 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
 </script>
 
 <template>
-  <DetailSection id="bundesgesetzblatt" ref="section" heading="Im Bundesgesetzblatt">
+  <DetailSection :id="SECTION_ID.bgbl" ref="section" heading="Im Bundesgesetzblatt">
     <div>
       <FactList :facts="facts">
         <template #value-kundmachung>
           <!-- Flex rows like every line with „Zitieren": the button's
-                 overhang (`CiteButton`) centres on the line only in one. -->
+               overhang (`CiteButton`) centres on the line only in one. -->
           <p v-if="enactment.bgblNumber" class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <ExternalLink
               v-if="enactment.bgblRisUrl"
@@ -126,35 +127,35 @@ function bgblCite(number: string | null, risUrl: string | null): string | null {
           </p>
         </template>
         <!-- Only with laws to list. A slot passed at all wins over the
-               fact's text (`FactList`), so after a fresh Kundmachung, when
-               RIS has not consolidated yet, the title stood over an empty
-               list and „Im RIS noch nicht eingearbeitet" never showed. -->
+             fact's text (`FactList`), so after a fresh Kundmachung, when
+             RIS has not consolidated yet, the title stood over an empty
+             list and „Im RIS noch nicht eingearbeitet" never showed. -->
         <template v-if="fassung?.laws.length" #value-fassung>
           <GeltendeFassungList :laws="fassung.laws" :noun="FASSUNG_NOUN" />
         </template>
       </FactList>
       <!-- Which version the links open is provenance: the credit line under
-             the frame, as under „Geltendes Recht" on the draft. Today's, so the
-             change this BGBl made is in it — and every one after it. -->
+           the frame, as under „Geltendes Recht" on the draft. Today's, so the
+           change this BGBl made is in it — and every one after it. -->
       <SectionCredits v-if="credits.length" :sources="credits" :marked="false">
         <span v-if="fassung?.laws.length">Verlinkt in der heute geltenden Fassung</span>
       </SectionCredits>
     </div>
     <!-- The one comparison that is no step: the whole way from the draft
-           to the law, at the station where „what became of it" can first
-           be answered in full (`lawDiffSteps`, 01.10.2026). The steps and
-           who took them stand in the sections above. Deferred, as the
-           parliament's. -->
+         to the law, at the station where „what became of it" can first
+         be answered in full (`lawDiffSteps`, 01.10.2026). The steps and
+         who took them stand in the sections above. Deferred, as the
+         parliament's. -->
     <!-- Only for the Vorlage's own Kundmachung. The comparison reads
-           the number off the Vorlage's record itself (`lawDiffService`),
-           and a successor Antrag is a text of its own: holding the
-           Vorlage against it would compare two different bills. -->
+         the number off the Vorlage's record itself (`lawDiffService`),
+         and a successor Antrag is a text of its own: holding the
+         Vorlage against it would compare two different bills. -->
     <!-- What the Länder made of it, where the draft's Grundsatzgesetz
-           names it as its origin: the page's own block for it,
-           passed in by the page. -->
+         names it as its origin: the page's own block for it,
+         passed in by the page. -->
     <slot />
     <!-- Where it cannot run, the sentence that says why stands in its
-           place, under the Kundmachung it would have compared against. -->
+         place, under the Kundmachung it would have compared against. -->
     <GapNote v-if="enactment.bgblNumber && comparisonGap" :text="comparisonGap" class="text-sm text-ink-secondary" />
     <LawDiffSection
       v-else-if="enactment.bgblNumber"

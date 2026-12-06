@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { doorsIn, doorStationsShown } from '~/utils/pageDoors'
-import { DETAIL_DOORS } from '~/utils/detailPage'
+import { doorsIn } from '~/utils/pageDoors'
+import { DETAIL_DOORS, DETAIL_SECTION } from '~/utils/detailPage'
 
 /**
  * One chapter of a detail page: a station of its rail, or a step of an
@@ -18,12 +18,17 @@ import { DETAIL_DOORS } from '~/utils/detailPage'
  * page's doors that belong to this chapter (`PageDoor.section`, `DoorCard`
  * `compact`), stacked as the cards at the top are: the end of the section
  * where the decision to take part is made. The page cannot forget them;
- * it names the section in the door's data, and the card follows.
+ * it names the section in the door's data, and the card follows
+ * (`SectionDoors`). A chapter whose list stands before further blocks puts
+ * them right under the list instead (`doorsInline`, with `<SectionDoors />`
+ * there): „Im Parlament" on a motion's page (06.12.2026, maintainer).
  */
 const props = defineProps<{
   /** The section's id, the rail's anchor and the `#` link's target. */
   id: string
   heading: string
+  /** The short cards stand where the body places `<SectionDoors />`, not at its end. */
+  doorsInline?: boolean
 }>()
 
 /* The section's element, for a chapter that reads its data once a reader
@@ -31,9 +36,19 @@ const props = defineProps<{
 const el = useTemplateRef<HTMLElement>('el')
 defineExpose({ el })
 
-const doors = inject(DETAIL_DOORS, null)
-const here = computed(() => (doors ? doorsIn(doors.value, props.id) : []))
-const showStation = computed(() => (doors ? doorStationsShown(doors.value) : false))
+provide(DETAIL_SECTION, { id: props.id, inline: props.doorsInline })
+
+/* An inline chapter whose body forgot the marker would lose its short card
+   without a word; in development it says so in the console. */
+if (import.meta.dev && import.meta.client && props.doorsInline) {
+  const doors = inject(DETAIL_DOORS, null)
+  onMounted(() => nextTick(() => {
+    // Each door with a short card here needs its card in the body.
+    const drawn = el.value?.querySelectorAll('[data-door-repeat] [data-door]').length ?? 0
+    const owed = doors ? doorsIn(doors.value, props.id).length : 0
+    if (drawn < owed) console.warn(`[DetailSection] #${props.id} places its doors inline, but its body draws ${drawn} of ${owed} short cards (<SectionDoors />)`)
+  }))
+}
 </script>
 
 <template>
@@ -41,20 +56,7 @@ const showStation = computed(() => (doors ? doorStationsShown(doors.value) : fal
     <SectionHeading :id="`${id}-heading`" :anchor="id">{{ heading }}</SectionHeading>
     <div class="mt-4 space-y-8">
       <slot />
-      <!-- One block, so the body's rhythm sets the first card off the
-           credit line above, which belongs to the list, and the stack
-           keeps its own closer spacing. -->
-      <div v-if="here.length" data-door-repeat>
-        <DoorCard
-          v-for="(d, n) in here"
-          :key="d.door.id"
-          :door="d.door"
-          :actions="d.actions"
-          compact
-          :stacked="n > 0"
-          :show-station="showStation"
-        />
-      </div>
+      <SectionDoors at-end />
     </div>
   </section>
 </template>

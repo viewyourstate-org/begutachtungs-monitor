@@ -99,4 +99,11 @@ defineProps<{
       :item="statementsItem"
     />
   </div>
+  <!-- The door's short card right under the Stellungnahmen, where one
+       decides to file, whether or not the list has loaded: on a motion's
+       page, whose „Im Parlament" goes on with the comparison and the
+       documents (`DetailSection` `doorsInline`). In a chapter that ends
+       here (a Vorlage's own) it draws nothing, and the chapter's end
+       carries the card. -->
+  <SectionDoors />
 </template>
