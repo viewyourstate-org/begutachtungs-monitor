@@ -68,7 +68,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   `anliegenSectionGaps`). In the committee's section: whom it asked for a
   statement („Nicht im Monitor": the addressees name persons, so only the
   number stands; a Volksbegehren's committee too), why it took note („Nicht
-  veröffentlicht": the record gives the motion and the vote). In the
+  im Monitor": the record gives the motion and the vote, and the
+  committee's Sammelbericht, which may give a reason, is not read; so is
+  why a Bundesrat committee reported as it did, maintainer, 06.12.2026:
+  „Nicht veröffentlicht" claimed an absence nobody had checked). In the
   Nationalrat's, which agreed to the Übermittlung: what the
   Volksanwaltschaft did. In the Einlangen's of a Volksbegehren:
   Unterstützung and Eintragung before it arrives („Nicht im Monitor":

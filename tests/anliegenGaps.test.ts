@@ -37,8 +37,8 @@ function allGaps(v: AnliegenView): string[] {
 
 const AFTER_NR = 'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'
 const AFTER_BR = 'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.'
-const WHY_NOTE = 'Nicht veröffentlicht: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.'
-const WHY_REPORT = 'Nicht veröffentlicht: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.'
+const WHY_NOTE = 'Nicht im Monitor: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.'
+const WHY_REPORT = 'Nicht im Monitor: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.'
 const WHOM = 'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.'
 const VA = 'Nicht veröffentlicht: was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'
 const ADMIN = 'Nicht veröffentlicht: was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'

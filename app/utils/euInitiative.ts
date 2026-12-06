@@ -106,6 +106,8 @@ const DE = {
   // The heading of a proposal's block where it carries no COM number (`proposalGroupsOf`): its day, which sets it apart from the others.
   proposalOn: (date: string) => `Vorschlag vom ${date}`,
   proposalUndated: 'Vorschlag ohne Nummer',
+  // The second and later of two blocks that would read alike.
+  proposalCounted: (heading: string, n: number) => `${heading} (${n})`,
   pointer: {
     title: 'Verfahren',
     label: (reference: string) => `Verfahren zu ${reference} im Monitor`,
@@ -325,8 +327,10 @@ interface ProposalGroup {
  * which list was whose. Only on a legislative proposal's track, only the
  * adoptions; by COM number, so two publications of one proposal stay one
  * block, in the portal's order. An adoption without a COM number is a
- * block of its own, named by its day. One proposal: no groups, the section
- * reads as before.
+ * block of its own, named by its day. Two blocks that would read alike
+ * (two such adoptions on one day, or both undated) are counted from the
+ * second on, „Vorschlag vom 03.11.2026 (2)" (maintainer, 06.12.2026). One
+ * proposal: no groups, the section reads as before.
  */
 function proposalGroupsOf(track: Track, pubs: readonly EuPortalPublication[]): ProposalGroup[] {
   if (track !== 'gesetz') return []
@@ -342,7 +346,13 @@ function proposalGroupsOf(track: Track, pubs: readonly EuPortalPublication[]): P
       groups.push({ key, path, reference, heading: reference ?? (p.published ? DE.proposalOn(formatDateDe(p.published)) : DE.proposalUndated), pubs: [p] })
     }
   })
-  return groups.length >= 2 ? groups : []
+  if (groups.length < 2) return []
+  const seen = new Map<string, number>()
+  return groups.map((g) => {
+    const n = (seen.get(g.heading) ?? 0) + 1
+    seen.set(g.heading, n)
+    return n > 1 ? { ...g, heading: DE.proposalCounted(g.heading, n) } : g
+  })
 }
 
 /**

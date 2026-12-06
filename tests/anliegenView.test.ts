@@ -375,7 +375,7 @@ describe('anliegenCounts and the gaps', () => {
     const gaps = (id: string) => v.sections.find((s) => s.id === id)!.gaps.map(gapText)
     expect(gaps('ausschuss')).toEqual([
       'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-      'Nicht veröffentlicht: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.',
+      'Nicht im Monitor: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.',
     ])
     expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
     expect(v.unreadStages).toBeNull()

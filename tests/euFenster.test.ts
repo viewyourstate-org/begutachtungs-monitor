@@ -477,6 +477,11 @@ describe('the initiative\'s page', () => {
         expect(s.groups![1]!.facts.map((f) => f.title)).toEqual(['Annahme durch die Kommission', 'Rückmeldungen zum Vorschlag'])
       })
 
+      it('counts two blocks that would read alike from the second on (06.12.2026, maintainer)', () => {
+        const s = vorschlag(one('PROP_REG', adopted(1, '2027-01-15', null), adopted(2, '2027-01-18', null), adopted(3, '2027-01-19', 'COM(2026)1100')))
+        expect(s.groups!.map((g) => g.heading)).toEqual(['Vorschlag vom 03.11.2026', 'Vorschlag vom 03.11.2026 (2)', 'COM(2026)1100'])
+      })
+
       it('reads a COM number one way for the heading, the „Nummer" row and the door\'s name', () => {
         // A reference the proposal's page does not accept is no heading: the row keeps it, and the door names no block.
         const v = euInitiativeView(one('PROP_REG', adopted(1, '2027-01-15', 'COM(2026)1100 final'), adopted(2, '2027-01-18', ' COM(2026)1110 ')), TODAY)

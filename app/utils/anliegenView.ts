@@ -851,11 +851,11 @@ function statementsCountRow(d: AnliegenDetail): AnliegenSectionRow[] {
 /** The page's gap sentences after their lead word (`anliegenSectionGaps`), as copy a second language can replace. */
 const GAPS_DE = {
   administration: 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
-  whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.',
+  whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.',
   afterBundesrat: 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
   volksbegehrenSupport: `${VOLKSBEGEHREN_SUPPORT_OBJECT} Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.`,
   addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund.',
+  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.',
   volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
   afterNationalrat: 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
 } as const
@@ -873,7 +873,11 @@ const GAPS_DE = {
  * four lead words"): what Parliament's record does not carry and no other
  * source links is „Nicht veröffentlicht", as `/datenlage` says of the step
  * „Folge" (`datenlageAnliegen.ts`); what the monitor leaves out by its own
- * rule, or does not follow, is „Nicht im Monitor".
+ * rule, or does not follow, is „Nicht im Monitor". Why a committee took
+ * note or reported as it did is „Nicht im Monitor" too (maintainer,
+ * 06.12.2026): its report or Sammelbericht is published and may give a
+ * reason, and the monitor does not read it, so „Nicht veröffentlicht"
+ * would claim an absence nobody checked.
  */
 export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] {
   const out: { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] = []
@@ -882,7 +886,7 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
 
   if (anliegenIsBundesrat(d.root.kind)) {
     if (course.transmission) add('ausschuss', 'notPublished', GAPS_DE.administration)
-    if (course.committeeReport) add('ausschuss', 'notPublished', GAPS_DE.whyReport)
+    if (course.committeeReport) add('ausschuss', 'outOfScope', GAPS_DE.whyReport)
     add('last', 'notPublished', GAPS_DE.afterBundesrat)
     return out
   }
@@ -898,7 +902,7 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
     add('ausschuss', 'outOfScope', GAPS_DE.addressees)
   }
   if (course.disposal?.kind === 'kenntnisnahme') {
-    add('ausschuss', 'notPublished', GAPS_DE.whyNote)
+    add('ausschuss', 'outOfScope', GAPS_DE.whyNote)
   }
   // Agreed by the plenary, where the Übermittlung stands: the record ends
   // there (the Bundesrat's Übermittlung reads the same way).

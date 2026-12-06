@@ -252,7 +252,9 @@ The code names the EU rules D1 to D7; this is where they are defined
     whose window is closed gets none. One proposal: one block, as before.
     A block whose adoption carries no COM number the proposal's page
     accepts is headed by its day („Vorschlag vom <Tag>", undated
-    „Vorschlag ohne Nummer") and keeps the „Nummer" row for what the portal
+    „Vorschlag ohne Nummer"; two that would read alike are counted from
+    the second on, „Vorschlag vom 03.11.2026 (2)", maintainer, 06.12.2026)
+    and keeps the „Nummer" row for what the portal
     gave. Where door cards stand side by side, a window on a proposal is
     named by its COM number, „Rückmeldungen zu COM(2026)1100", on one
     proposal's initiative too: the rail and the frame keep „Rückmeldungen

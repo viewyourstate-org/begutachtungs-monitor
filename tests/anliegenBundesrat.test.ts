@@ -169,7 +169,7 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
     // The report's reason in the committee's section, what came after in the Bundesrat's.
     expect(anliegenSections(detail(28)).map((s) => [s.id, s.gaps.map(gapText)])).toEqual([
       ['eingebracht', []],
-      ['ausschuss', ['Nicht veröffentlicht: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund.']],
+      ['ausschuss', ['Nicht im Monitor: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.']],
       ['bundesrat', ['Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.']],
     ])
   })
