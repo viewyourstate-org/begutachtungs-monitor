@@ -17,6 +17,8 @@ export const LIST_STATE_DE = {
   /** A failed request with nothing to name: the bare lead word, as `ErrorState` says it. */
   failed: GAP_LEAD_DE.unavailable,
   retry: 'Erneut versuchen',
+  /** The same inside a gap sentence, after its dash (`LaenderFailedNote`, the RIS half's line). */
+  retryInline: 'noch einmal versuchen',
 } as const
 
 /** The failure a list box shows in its rows' place: a label (object first) or a gap sentence, and what to add under it. */

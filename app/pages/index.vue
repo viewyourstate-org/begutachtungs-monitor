@@ -238,7 +238,7 @@ const { data: risOnly, error: risError } = useLateFetch<RisConsultationsResponse
  * Länder are the list, and it shows its loading state until they come. */
 const { bund, laender: chosenLaender, queryValue: sourcesQuery } = useSourceChoice()
 const wantsLaender = computed(() => chosenLaender.value.length > 0)
-const { data: laender, error: laenderError } = useLateFetch<LaenderResponse>(
+const { data: laender, error: laenderError, refresh: refreshLaender } = useLateFetch<LaenderResponse>(
   '/api/laender',
   () => ({}),
   { timeout: 6000, wanted: wantsLaender, key: 'home' },
@@ -262,7 +262,7 @@ const { data: enacted, error: enactedError } = await enactedFetch
  * server's deadline it asks without a period (the endpoint's default, the
  * running one) and asks again once they arrive. So with a Land chosen and
  * both cold the server may wait two deadlines (12.11.2026). */
-const { data: landRecent, error: landRecentError } = await useLateFetch<DashboardLaender>(
+const { data: landRecent, error: landRecentError, refresh: refreshLandRecent } = await useLateFetch<DashboardLaender>(
   '/api/dashboard/laender',
   () => ({ gp: enacted.value?.gp }),
   { timeout: 4000, wanted: wantsLaender, key: 'home' },
@@ -852,10 +852,20 @@ function submitSearch() {
                  that Land had nothing open. -->
           <!-- Not under a topic (03.12.2026): neither the Länder nor the RIS
                  half is part of that view. -->
-          <GapNote v-for="s in topicApplies ? [] : unreadableLaender" :key="s.land" kind="unavailable" class="mt-2 text-sm text-ink-muted">
-            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-              <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
-          </GapNote>
+          <!-- The request failed as a whole (06.12.2026): one sentence, not
+                 one per Land — no Land's state is known then. -->
+          <LaenderFailedNote
+            v-if="!topicApplies && laenderState === 'failed' && unreadableLaender.length"
+            :laender="unreadableLaender.map((s) => s.land)"
+            class="mt-2 text-sm text-ink-muted"
+            @retry="refreshLaender()"
+          />
+          <template v-else>
+            <GapNote v-for="s in topicApplies ? [] : unreadableLaender" :key="s.land" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+              {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+                <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
+            </GapNote>
+          </template>
           <GapNote v-if="bund && !topicApplies && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
             die Verordnungsentwürfe aus dem RIS –
             <NuxtLink
@@ -1120,7 +1130,16 @@ function submitSearch() {
           <p v-for="line in enactedPendingLines" :key="line" class="mt-2 text-sm text-ink-muted">
             {{ line }}
           </p>
-          <GapNote v-for="s in unreadableRecent" :key="s.land" kind="unavailable" :text="`die Kundmachungen des Landes ${LAND_NAME[s.land]}.`" class="mt-2 text-sm text-ink-muted" />
+          <LaenderFailedNote
+            v-if="landRecentState === 'failed' && unreadableRecent.length"
+            :laender="unreadableRecent.map((s) => s.land)"
+            what="Kundmachungen"
+            class="mt-2 text-sm text-ink-muted"
+            @retry="refreshLandRecent()"
+          />
+          <template v-else>
+            <GapNote v-for="s in unreadableRecent" :key="s.land" kind="unavailable" :text="`die Kundmachungen des Landes ${LAND_NAME[s.land]}.`" class="mt-2 text-sm text-ink-muted" />
+          </template>
         </template>
       </section>
 

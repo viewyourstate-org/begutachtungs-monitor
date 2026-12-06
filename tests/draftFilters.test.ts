@@ -4,6 +4,7 @@ import { LAND_CODES } from '../shared/utils/laender'
 import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
+  laenderFailedTerm,
   withoutDraftGapDe,
   type DraftFilterValues,
   ART_CHOICES,
@@ -1369,5 +1370,16 @@ describe('a span of the reader\'s own: ?von=&bis= (18.11.2026)', () => {
       .toEqual([{ key: 'zeitraum', label: '09.11.2026–15.11.2026' }])
     expect(activeFilterChips({ status: 'all', art: '', gp: 'XXVIII', ministry: '', von: '2026-11-09', bis: '' }))
       .toEqual([{ key: 'zeitraum', label: 'seit 09.11.2026' }])
+  })
+})
+
+describe('laenderFailedTerm (06.12.2026)', () => {
+  it('names the Länder together, never one by one', () => {
+    expect(laenderFailedTerm([...LAND_CODES])).toBe('die Entwürfe der Länder')
+    expect(laenderFailedTerm(['t', 'w'], 'Kundmachungen')).toBe('die Kundmachungen der Länder')
+  })
+  it('names a single Land, Wien in its own genitive', () => {
+    expect(laenderFailedTerm(['t'])).toBe('die Entwürfe des Landes Tirol')
+    expect(laenderFailedTerm(['w'], 'Kundmachungen')).toBe('die Kundmachungen Wiens')
   })
 })

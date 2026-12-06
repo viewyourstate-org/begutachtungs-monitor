@@ -970,6 +970,17 @@ the reasoning in full stands in that component's header comment.
   on purpose: the verification check's own leads („Nicht geprüft:",
   „Nicht gezeigt:"), the Lesefassung's per-§ reasons, and the list's count
   line, whose clauses already say „gerade nicht abrufbar".
+- **A request that failed as a whole is one gap sentence** (06.12.2026,
+  `LaenderFailedNote`). The Länder come in one answer that carries each
+  Land's state; when that answer does not come at all (the browser's
+  budget ran out on a cold cache, an error), no Land's state is known, and
+  „Gerade nicht abrufbar: Burgenland." nine times over told the reader nine
+  Länder had failed. It says „Gerade nicht abrufbar: die Entwürfe der
+  Länder – noch einmal versuchen." instead, with a button: the server goes
+  on reading after the browser gives up, so a second try usually finds the
+  answer. A sentence per Land only where the answer named that Land
+  unreadable. No further automatic retry: `$fetch` already retries a
+  timeout once, and a third wait of 6 s helps nobody.
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,
   never to a page from which the reader must find it. So every Parliament

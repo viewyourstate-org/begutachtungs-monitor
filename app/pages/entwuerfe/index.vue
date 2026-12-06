@@ -316,6 +316,7 @@ const {
   treatyNotes,
   unreadStageCount,
   nothingReadable,
+  laenderFailed,
   unreadableLaender,
   unreadableLandLaws,
   visibleLaws,
@@ -691,10 +692,18 @@ const statementsSortNote = computed(() => {
           :text="'die Gesetze ' + (s.land === 'w' ? 'Wiens' : 'des Landes ' + LAND_NAME[s.land]) + ' ohne zugeordneten Entwurf.'"
           class="text-sm text-ink-muted"
         />
-        <GapNote v-for="s in unreadableLaender" :key="s.land" kind="unavailable" class="text-sm text-ink-muted">
-          {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-            <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
-        </GapNote>
+        <LaenderFailedNote
+          v-if="laenderFailed"
+          :laender="unreadableLaender.map((s) => s.land)"
+          class="text-sm text-ink-muted"
+          @retry="retry()"
+        />
+        <template v-else>
+          <GapNote v-for="s in unreadableLaender" :key="s.land" kind="unavailable" class="text-sm text-ink-muted">
+            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+              <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
+          </GapNote>
+        </template>
         <div class="flex flex-wrap items-center gap-2">
           <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
                behind one button that says what is chosen, in this row

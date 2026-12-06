@@ -509,6 +509,9 @@ export function useDraftList(filters: DraftFilters, sources: {
       .map((land) => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable' as const, listUrl: null })
       .filter((s) => s.state === 'unavailable')
   })
+  /* The Länder's request failed as a whole (06.12.2026): the list says so
+   * in one sentence (`LaenderFailedNote`), not once per Land. */
+  const laenderFailed = computed(() => halfStates.value.laender === 'failed' && unreadableLaender.value.length > 0)
   /* Every source the list asked failed (30.11.2026): it has no rows because
    * nobody could be asked, and neither a zero nor „Keine Entwürfe gefunden" says that. */
   const nothingReadable = computed(() => noSourceReadable(bund.value, chosenLaender.value, unreadableLaender.value))
@@ -1229,6 +1232,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     treatyNotes,
     unreadStageCount,
     nothingReadable,
+    laenderFailed,
     unreadableLaender,
     unreadableLandLaws,
     visibleLaws,

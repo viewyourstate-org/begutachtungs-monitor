@@ -171,6 +171,19 @@ function laenderPendingTerm(lands: readonly LandCode[], what = 'Entwürfe'): str
   return `die ${what} ${land === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[land]}`} werden noch geladen`
 }
 
+/**
+ * The Länder's half that did not answer at all (06.12.2026), named like
+ * the line that said it was on its way. Not a sentence per Land: without an
+ * answer the page knows no Land's state, and „Gerade nicht abrufbar:
+ * Burgenland." nine times over told the reader nine Länder had failed when
+ * our own request had run out of time (cold cache, 2 × 6 s).
+ */
+export function laenderFailedTerm(lands: readonly LandCode[], what = 'Entwürfe'): string {
+  if (lands.length !== 1) return `die ${what} der Länder`
+  const land = lands[0]!
+  return `die ${what} ${land === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[land]}`}`
+}
+
 /* The laws without a draft on their way (14.11.2026): the same register,
  * named by what the chip „Ohne Entwurf" calls them. */
 const LAWS_PENDING = 'die Gesetze des Bundes ohne Entwurf werden noch geladen'
