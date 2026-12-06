@@ -198,6 +198,11 @@ export function useDraftHalves(filters: {
     void risRefresh()
     void laenderRefresh()
   }
+  /* The Länder alone (06.12.2026, `LaenderFailedNote`): asking the Bund's
+   * halves again would mark their rows stale for nothing. */
+  function retryLaender(): void {
+    void laenderRefresh()
+  }
 
   const selectedGp = computed({
     /* A Land period's answer names no GP (`landtag`): no GP is selected then. */
@@ -235,6 +240,7 @@ export function useDraftHalves(filters: {
     gateData,
     refreshing,
     retry,
+    retryLaender,
     selectedGp,
     availableGps,
     ministries,

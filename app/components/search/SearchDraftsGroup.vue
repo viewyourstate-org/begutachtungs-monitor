@@ -22,7 +22,7 @@ const route = useRoute()
 const { bund, laender } = useSourceChoice()
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
-const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, sourceUnavailable, unreadableLaender, unreadableLandLaws, nothingReadable, laenderFailed, retry } = list
+const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, sourceUnavailable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, applyingLaender, laenderFailed, laenderRetrying, retryLaender, retry } = list
 await list.ready
 
 const DE = SEARCH_DE.drafts
@@ -66,13 +66,12 @@ const listLink = computed(() => {
         />
         <LaenderFailedNote
           v-if="laenderFailed"
-          :laender="unreadableLaender.map((s) => s.land)"
+          :laender="applyingLaender"
+          :retrying="laenderRetrying"
           class="text-sm text-ink-muted"
-          @retry="retry()"
+          @retry="retryLaender()"
         />
-        <template v-else>
-          <GapNote v-for="s in unreadableLaender" :key="s.land" kind="unavailable" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
-        </template>
+        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" kind="unavailable" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
       </template>
       <ListBoxState :state="listState" @retry="retry()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />

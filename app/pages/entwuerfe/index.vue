@@ -317,7 +317,9 @@ const {
   unreadStageCount,
   nothingReadable,
   laenderFailed,
-  unreadableLaender,
+  laenderRetrying,
+  listedUnreadableLaender,
+  retryLaender,
   unreadableLandLaws,
   visibleLaws,
   visibleTotal,
@@ -694,16 +696,15 @@ const statementsSortNote = computed(() => {
         />
         <LaenderFailedNote
           v-if="laenderFailed"
-          :laender="unreadableLaender.map((s) => s.land)"
+          :laender="applyingLaender"
+          :retrying="laenderRetrying"
           class="text-sm text-ink-muted"
-          @retry="retry()"
+          @retry="retryLaender()"
         />
-        <template v-else>
-          <GapNote v-for="s in unreadableLaender" :key="s.land" kind="unavailable" class="text-sm text-ink-muted">
-            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-              <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
-          </GapNote>
-        </template>
+        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" kind="unavailable" class="text-sm text-ink-muted">
+          {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+            <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
+        </GapNote>
         <div class="flex flex-wrap items-center gap-2">
           <!-- The topics (03.12.2026, `TopicChips`): a tick box per topic
                behind one button that says what is chosen, in this row

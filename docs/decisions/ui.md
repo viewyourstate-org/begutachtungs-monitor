@@ -976,11 +976,15 @@ the reasoning in full stands in that component's header comment.
   budget ran out on a cold cache, an error), no Land's state is known, and
   „Gerade nicht abrufbar: Burgenland." nine times over told the reader nine
   Länder had failed. It says „Gerade nicht abrufbar: die Entwürfe der
-  Länder – noch einmal versuchen." instead, with a button: the server goes
+  Länder – erneut versuchen." instead, with a button (the list box's
+  words for asking again in place): the server goes
   on reading after the browser gives up, so a second try usually finds the
-  answer. A sentence per Land only where the answer named that Land
-  unreadable. No further automatic retry: `$fetch` already retries a
-  timeout once, and a third wait of 6 s helps nobody.
+  answer. While it asks again the line says „Die Entwürfe der Länder
+  werden noch geladen." and holds the focus. A sentence per Land only
+  where the answer named that Land unreadable; none beside the Bund off,
+  where the list box says the failure with its own button. No further
+  automatic retry: `$fetch` already retries a timeout once, so the reader
+  has waited two budgets (6 s each on the homepage, 30 s on `/entwuerfe`).
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,
   never to a page from which the reader must find it. So every Parliament

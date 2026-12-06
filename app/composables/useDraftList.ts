@@ -185,6 +185,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     gateData,
     refreshing,
     retry,
+    retryLaender,
     selectedGp,
     availableGps,
     ministries: ministriesFetched,
@@ -510,8 +511,14 @@ export function useDraftList(filters: DraftFilters, sources: {
       .filter((s) => s.state === 'unavailable')
   })
   /* The Länder's request failed as a whole (06.12.2026): the list says so
-   * in one sentence (`LaenderFailedNote`), not once per Land. */
-  const laenderFailed = computed(() => halfStates.value.laender === 'failed' && unreadableLaender.value.length > 0)
+   * in one sentence (`LaenderFailedNote`), not once per Land — beside the
+   * Bund's rows only: without the Bund the list box says it (`nothingReadable`).
+   * A failed half stays `failed` while it is asked again (Nuxt keeps the
+   * error until an answer), so `laenderRetrying` tells the two apart. */
+  const laenderFailed = computed(() => bund.value && landsApply.value && halfStates.value.laender === 'failed')
+  const laenderRetrying = computed(() => laenderFailed.value && laenderStatus.value === 'pending')
+  /* A sentence per Land only where an answer named the Land unreadable. */
+  const listedUnreadableLaender = computed(() => (halfStates.value.laender === 'failed' ? [] : unreadableLaender.value))
   /* Every source the list asked failed (30.11.2026): it has no rows because
    * nobody could be asked, and neither a zero nor „Keine Entwürfe gefunden" says that. */
   const nothingReadable = computed(() => noSourceReadable(bund.value, chosenLaender.value, unreadableLaender.value))
@@ -1233,6 +1240,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     unreadStageCount,
     nothingReadable,
     laenderFailed,
+    laenderRetrying,
+    listedUnreadableLaender,
+    retryLaender,
     unreadableLaender,
     unreadableLandLaws,
     visibleLaws,

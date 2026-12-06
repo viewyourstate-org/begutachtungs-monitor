@@ -163,25 +163,27 @@ const RIS_PENDING: Record<ArtFilter, string> = {
   staatsvertraege: 'die Verordnungs- und einzelne Gesetzesentwürfe des Bundes werden noch geladen',
 }
 
-/* The Länder's half on its way, named by the Länder it brings — Wien in
- * the genitive of its own, as the list's other Land sentences say it. */
+/** One Land as the list's sentences name it: Wien in a genitive of its own. */
+export function oneLandGenitiveDe(land: LandCode): string {
+  return land === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[land]}`
+}
+
+/* The Länder's half on its way, named by the Länder it brings. */
 function laenderPendingTerm(lands: readonly LandCode[], what = 'Entwürfe'): string {
-  if (lands.length !== 1) return `die ${what} der Länder werden noch geladen`
-  const land = lands[0]!
-  return `die ${what} ${land === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[land]}`} werden noch geladen`
+  return `${laenderFailedTerm(lands, what)} werden noch geladen`
 }
 
 /**
- * The Länder's half that did not answer at all (06.12.2026), named like
- * the line that said it was on its way. Not a sentence per Land: without an
- * answer the page knows no Land's state, and „Gerade nicht abrufbar:
- * Burgenland." nine times over told the reader nine Länder had failed when
- * our own request had run out of time (cold cache, 2 × 6 s).
+ * The Länder's half, named by the Länder it brings: the subject of the line
+ * that says it is on its way and of the one that says it did not answer at
+ * all (06.12.2026). Not a sentence per Land: without an answer the page
+ * knows no Land's state, and „Gerade nicht abrufbar: Burgenland." nine
+ * times over told the reader nine Länder had failed when our own request
+ * had run out of its budget (cold cache; the homepage's is 6 s, retried
+ * once by `$fetch`).
  */
 export function laenderFailedTerm(lands: readonly LandCode[], what = 'Entwürfe'): string {
-  if (lands.length !== 1) return `die ${what} der Länder`
-  const land = lands[0]!
-  return `die ${what} ${land === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[land]}`}`
+  return `die ${what} ${lands.length === 1 ? oneLandGenitiveDe(lands[0]!) : 'der Länder'}`
 }
 
 /* The laws without a draft on their way (14.11.2026): the same register,
@@ -1643,7 +1645,7 @@ export function lawsReachNoteDe(laws: Pick<LawsWithoutBegutachtung, 'gp' | 'avai
 
 /** A Land as the list's sentences name it: Wien in a genitive of its own. */
 function landGenitiveDe(lands: readonly LandCode[]): string {
-  if (lands.length === 1) return lands[0] === 'w' ? 'Wiens' : `des Landes ${LAND_NAME[lands[0]!]}`
+  if (lands.length === 1) return oneLandGenitiveDe(lands[0]!)
   return `der Länder ${listDe(lands.map((land) => LAND_NAME[land]))}`
 }
 
