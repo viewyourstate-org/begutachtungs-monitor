@@ -14,8 +14,8 @@
  *      the frame shows (`EuFeedbackBlock`, step 4), read when it nears
  *      the viewport; then the default slot: what the section holds
  *      beyond its facts — the drafts of „Umsetzung";
- *   6. the dated record, folded, on the sheet a list stands on (`ListBox`),
- *      as „Alle Schritte im Landtag": the steps of the procedure, or under
+ *   6. the dated record, folded (`DatedRecord`, the frame „Alle Schritte im
+ *      Landtag" stands in too): the steps of the procedure, or under
  *      „Umsetzung" the measures the Member State notified;
  *   7. the page's doors once more, the short door cards of the windows
  *      this section holds — drawn by the shell (`DetailSection`) from the
@@ -90,29 +90,20 @@ const parts = computed(() => sectionPartsOf(props.section))
       </div>
     </component>
     <slot />
-    <FoldSection v-if="section.record" :heading="section.record.heading">
-      <div class="pb-2">
-        <ListBox class="@container/list">
-          <ol class="divide-y divide-hairline text-sm">
-            <li
-              v-for="(row, i) in section.record.rows"
-              :key="`${i}|${row.iso}|${row.label}`"
-              class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
-            >
-              <time v-if="row.iso" :datetime="row.iso" class="tabular-nums text-ink-muted">{{ row.date }}</time>
-              <span v-else class="text-ink-muted">{{ row.date }}</span>
-              <span class="min-w-0 text-ink">
-                <ExternalLink v-if="row.href" :href="row.href" class="link-inline">{{ row.label }}</ExternalLink>
-                <template v-else>{{ row.label }}</template>
-                <span v-if="row.detail" class="mt-0.5 block text-ink-muted">{{ row.detail }}</span>
-              </span>
-            </li>
-          </ol>
-        </ListBox>
-        <p v-if="section.record.note" class="mt-3 text-sm text-ink-secondary">
-          {{ section.record.note }}
-        </p>
-      </div>
-    </FoldSection>
+    <DatedRecord
+      v-if="section.record"
+      :heading="section.record.heading"
+      :rows="section.record.rows"
+      :iso-of="(row) => row.iso"
+      :date-of="(row) => row.date"
+      :key-of="(row, i) => `${i}|${row.iso}|${row.label}`"
+      :note="section.record.note"
+    >
+      <template #row="{ row }">
+        <ExternalLink v-if="row.href" :href="row.href" class="link-inline">{{ row.label }}</ExternalLink>
+        <template v-else>{{ row.label }}</template>
+        <span v-if="row.detail" class="mt-0.5 block text-ink-muted">{{ row.detail }}</span>
+      </template>
+    </DatedRecord>
   </DetailSection>
 </template>

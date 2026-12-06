@@ -23,6 +23,7 @@ skill says how to work, not what the rules are.
 | `PageDoor` | `app/utils/pageDoors.ts` | one open window as data: its `section`, Frist or heading, note, gap, quote, expectation, groups, actions |
 | `DoorCard` | `app/components/detail/DoorCard.vue` | draws a door, full under the state card or `compact` at a section's end |
 | `SectionDoors` | `app/components/detail/SectionDoors.vue` | the short cards of a chapter: at its end, or under its list where the chapter is `doorsInline` |
+| `DatedRecord` | `app/components/detail/DatedRecord.vue` | a dated record folded at a chapter's end („Alle Schritte im Landtag", an EU procedure's steps); the page fills each row's text |
 
 A page never writes `<section class="page-section">`, a `SectionHeading`, a
 door card, a `DoorButton` row or a `max-w-*` of its own: the house rules
@@ -41,15 +42,16 @@ this list and say for each: changed, not applicable (why), or left (why).
 | RIS record (Gesetz, Verordnung of the Bund) | `app/pages/entwuerfe/[id].vue` | `RegulationBgblSection` |
 | Regierungsvorlage, Antrag, motion, Staatsvertrag | `app/pages/entwuerfe/[gp]/[kind]/[inr].vue` | `ItemOwnBlocks`, the two station sections above |
 | A Land's draft (nine thin routes) | `app/components/land/LandDraftPage.vue` | `LandStationSections`, `LandStatements` |
-| A Land's law (nine thin routes) | `app/components/land/LandLawPage.vue` | — |
+| A Land's law (nine thin routes) | `app/components/land/LandLawPage.vue` | `LandStationSections` (shared with the Land's draft; `law` carries what only RIS adds) |
 | Anliegen | `app/pages/anliegen/[gp]/[kind]/[nr].vue` | `app/utils/anliegenView.ts` builds its door |
 | EU act, proposal, initiative, Citizens' Initiative | `app/pages/eu-recht/…` (four routes) | `EuStationSection`; the views in `app/utils/eu*.ts` build their doors |
 | Grundsatzgesetz (Bundesrecht) | `app/pages/bundesrecht/[year]/[number].vue` | — (no state card) |
 
 The shared station components serve several families: a change to
 `ParliamentStationSection` lands on the Ministerialentwurf and on the
-Vorlage at once; a change to the Land's equivalent (`LandStationSections`)
-does not, and the reverse. Name both sides.
+Vorlage at once, a change to the Land's equivalent (`LandStationSections`)
+on a Land's draft and a Land's law at once; neither reaches the other side.
+Name both sides.
 
 ## 3. Common changes
 

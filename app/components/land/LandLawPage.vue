@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { SECTION_ID } from '~/utils/detailPage'
 import { wegHref } from '~/utils/wege'
 import type { BgblLawsResponse, LandCode, LandLawDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import type { ComparisonId, StationId } from '~/utils/spine'
 import { allRoutesLink, landLawStations } from '~/utils/spine'
-import { LAND_NAME, landLawName, landLawPath, landVoteGapDe } from '#shared/utils/laender'
+import { LAND_NAME, landLawName, landLawPath } from '#shared/utils/laender'
 import { citeLineDe } from '#shared/utils/citations'
-import { formatDateDe } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
 import { displayId } from '#shared/utils/unitName'
 import { fassungSources } from '~/utils/geltendeFassung'
 import { landFassungFacts } from '~/utils/landLaw'
+import { landStationAnchors, landStationView } from '~/utils/landStationView'
 
 /**
  * A Landesgesetz without a draft in the Land's register (10.11.2026), behind `/entwuerfe/<land>/lgbl/<year>/<nr>`
@@ -20,7 +19,9 @@ import { landFassungFacts } from '~/utils/landLaw'
  * The Land draft page's frame and the Bund's page of a law without a
  * Begutachtung in one: header, the procedure
  * card (its first station the Begutachtung, pale where none is known),
- * „Das Gesetz", „Im Landtag", „Im Landesgesetzblatt". What RIS does not
+ * „Das Gesetz", then the sections of a Land draft's page after its
+ * Begutachtung (`LandStationSections`, 06.12.2026): „Die Regierungsvorlage"
+ * where the law came as one, „Im Landtag", „Im Landesgesetzblatt". What RIS does not
  * hold for this Land or year, the section says in one neutral sentence —
  * never a gap left blank that would read as „none".
  *
@@ -71,59 +72,32 @@ const citeAs = computed(() => (law.value ? `${law.value.nr} (${landName.value})`
 const lawNumber = computed(() => `lgbl/${props.year}/${props.nr}`)
 
 const stations = computed(() => (data.value ? landLawStations(data.value.law, data.value.procedure, data.value.comparisons) : []))
-/* The first text against the Kundmachung: the Vorlage's or the Antrag's. */
-const toLgbl = computed(() => (data.value?.comparisons ?? []).find(([a, b]) => (a === 'rv' || a === 'antrag') && b === 'lgbl')?.[0] ?? null)
-const offersVorlage = computed(() => toLgbl.value !== null)
 const changesLaw = computed(() => (data.value?.comparisons ?? []).some(([a, b]) => a === 'vorher' && b === 'nachher'))
-const anchors = computed<Partial<Record<StationId, string>>>(() => ({ rv: `#${SECTION_ID.landtag}`, parlament: `#${SECTION_ID.landtag}`, bgbl: `#${SECTION_ID.lgbl}` }))
-const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => (offersVorlage.value ? { parlament: '#textvergleich-landtag' } : {}))
-
-/* „Im Landtag": how it came, the committee, the motions, the Beschluss —
-   each in RIS's or the report's words, each only where there; where RIS
-   gives nothing for a row the reader needs, one sentence says so. */
-const landtagFacts = computed<Fact[]>(() => {
+/* The sections after the Begutachtung, as on a Land draft's page
+   (`LandStationSections`, 06.12.2026): „Die Regierungsvorlage" where the law
+   came as one, „Im Landtag", „Im Landesgesetzblatt" — and the rail links
+   into exactly those. The Kundmachung is the law itself; the record is the
+   committee's report where it was read (Salzburg), else RIS's fields, which
+   the frame says whole and which are not folded as the Landtag's record. */
+const stationView = computed(() => {
   const d = data.value
-  if (!d) return []
-  const l = d.landtag
-  return [
-    { key: 'weg', title: 'Eingebracht' },
-    ...(l?.committee || l?.report ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
-    ...(l?.motions.length ? [{ key: 'antraege', title: l.motions.length > 1 ? 'Anträge' : 'Antrag' }] : []),
-    { key: 'beschluss', title: 'Beschluss', text: l?.decision?.date ? `${formatDateDe(l.decision.date)}${l.decision.vote ? `, ${l.decision.vote.replace(/^./, (c) => c.toLowerCase())}` : ''}` : undefined },
-    ...(d.materials || d.materialsText ? [{ key: 'materialien', title: 'Unterlagen des Landtags' }] : []),
-  ]
+  return landStationView({
+    procedure: d?.procedure ?? null,
+    stage: d ? { station: 'bgbl', label: 'Kundgemacht', detail: d.law.nr, date: d.law.date, url: d.law.url } : null,
+    law: true,
+    recordFrom: d?.procedureFrom === 'bericht' ? 'landtag' : 'ris',
+  })
 })
-/* A law whose vote the page does not have: why, in the Land's terms (05.12.2026). A law is a
- * Beschluss, so the sentence stands with or without its day, as a sentence of its own under
- * the day's (two gaps never share one sentence). */
-const voteGap = computed(() => {
-  if (!data.value) return null
-  const l = data.value.landtag
-  return l?.decision?.vote ? null : landVoteGapDe(props.land, l ?? { report: null, decision: null }, 'law')
-})
-const reportName = computed(() => {
-  const r = data.value?.landtag?.report
-  return r ? (r.linkText ?? r.label.replace(/^Ausschussbericht,?\s*/, '')) : null
-})
-/* The record's steps beyond the frame, where a report was read (Salzburg). */
-const fromReport = computed(() => data.value?.procedureFrom === 'bericht')
-const steps = computed(() => (fromReport.value ? data.value!.procedure : []))
+const anchors = computed<Partial<Record<StationId, string>>>(() => landStationAnchors(stationView.value))
+/* The first text against the Kundmachung, the Vorlage's or the Antrag's, stands under „Im Landtag". */
+const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() =>
+  ((data.value?.comparisons ?? []).some(([a, b]) => (a === 'rv' || a === 'antrag') && b === 'lgbl') ? { parlament: '#textvergleich-landtag' } : {}))
 
 /* The laws it changed, at their geltende Fassung — lazy, client-side, as on
    the Bund's page (`BgblStationSection`). */
 const { data: fassung, error: fassungError } = useFetch<BgblLawsResponse>(() => `${url.value}/geltende-fassung`, { lazy: true, server: false })
 const fassungRows = computed<Fact[]>(() => landFassungFacts(fassung.value, law.value?.date ?? null))
 const fassungCredits = computed(() => fassungSources(fassung.value))
-
-/* „Initiativantrag 547", „Regierungsvorlage EZ 1409/1" — how the law came, in RIS's words. */
-const routeName = computed(() => {
-  const r = law.value?.route
-  if (!r) return ''
-  const word = r.kind === 'vorlage' ? 'Regierungsvorlage' : 'Initiativantrag'
-  return r.number ? `${word} ${r.number}` : word
-})
-
-const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
 
 useSeoMeta({
   title: () => (law.value ? `${heading.value} (${law.value.nr})` : 'Landesgesetz'),
@@ -233,87 +207,18 @@ useSeoMeta({
         <SectionCredits v-if="detail.text?.length" :sources="[risSource('Gesetzestext')]" :marked="false" />
       </DetailSection>
 
-      <DetailSection :id="SECTION_ID.landtag" heading="Im Landtag">
-        <div>
-          <FactList :facts="landtagFacts">
-            <template #value-weg>
-              <p v-if="detail.law.route">
-                Als
-                <!-- One string with its space: Vue's whitespace condensing dropped the
-                     space before a nested <template> („Initiativantrag547"). -->
-                <ExternalLink v-if="detail.law.route.url" :href="detail.law.route.url" class="link-inline">{{ routeName }}</ExternalLink><template v-else>{{ routeName }}</template>
-              </p>
-              <!-- A missing link proves no absence (docs/decisions/ui.md, the
-                   gap rule): the sentence names what RIS lacks and takes no
-                   lead word. -->
-              <p v-if="detail.law.route && !detail.law.route.url" class="text-ink-secondary">
-                {{ detail.law.route.kind === 'vorlage' ? 'Die Regierungsvorlage' : 'Der Initiativantrag' }} ist im RIS nicht verlinkt.
-              </p>
-              <!-- What RIS does not name is the source's gap (`GapNote`). -->
-              <GapNote v-if="!detail.law.route" kind="notPublished" class="text-ink-secondary">
-                Ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam, nennt das RIS {{ land === 'w' ? 'nur bei Initiativanträgen' : 'für dieses Gesetz nicht' }}.
-              </GapNote>
-            </template>
-            <template #value-ausschuss>
-              <p v-if="detail.landtag?.committee">{{ detail.landtag.committee }}</p>
-              <p v-if="detail.landtag?.report && reportName">
-                Bericht
-                <ExternalLink v-if="detail.landtag.report.url" :href="detail.landtag.report.url" class="link-inline">{{ reportName }}</ExternalLink><template v-else>{{ reportName }}</template><template v-if="detail.landtag.report.date">, {{ formatDateDe(detail.landtag.report.date) }}</template>
-              </p>
-              <p v-if="detail.landtag?.report && !detail.landtag.report.url" class="text-ink-secondary">Der Bericht ist im RIS nicht verlinkt.</p>
-            </template>
-            <template v-if="detail.landtag?.motions.length" #value-antraege>
-              <ul class="space-y-1">
-                <li v-for="(m, i) in detail.landtag.motions" :key="i"><LandStepText :step="m" /></li>
-              </ul>
-            </template>
-            <template v-if="!detail.landtag?.decision?.date" #value-beschluss>
-              <GapNote kind="notPublished" text="Den Tag des Beschlusses nennt das RIS für dieses Gesetz nicht." class="text-ink-secondary" />
-            </template>
-            <template v-if="voteGap" #after-beschluss>
-              <GapNote :text="voteGap" class="mt-1 text-ink-secondary" />
-            </template>
-            <template #value-materialien>
-              <p v-if="detail.materials">
-                <ExternalLink :href="detail.materials.url" class="link-inline">{{ detail.materials.label }}</ExternalLink>
-              </p>
-              <p v-else-if="detail.materialsText">{{ detail.materialsText }}</p>
-            </template>
-          </FactList>
-          <SectionCredits :sources="[]" :marked="false">
-            <span v-if="fromReport">Quelle: Bericht des Ausschusses, mit Regierungsvorlage und Landesgesetzblatt im Rechtsinformationssystem verknüpft</span>
-            <span v-else>Quelle: RIS, Angaben zum Landesgesetzblatt</span>
-          </SectionCredits>
-        </div>
-        <!-- What the Landtag changed: the Vorlage against the
-             Kundmachung, as on a Salzburg draft's page (`rv → lgbl`). -->
-        <LandLawDiffSection v-if="toLgbl" :land="land" :number="lawNumber" :from="toLgbl" to="lgbl" />
-        <FoldSection v-if="steps.length" :heading="`Alle Schritte im Landtag (${steps.length})`">
-          <ol class="space-y-1.5 pb-2 text-sm">
-            <li v-for="(step, i) in steps" :key="i" class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3">
-              <span class="tabular-nums text-ink-muted">{{ formatDateDe(step.date) }}</span>
-              <span class="min-w-0 text-ink"><LandStepText :step="step" /></span>
-            </li>
-          </ol>
-        </FoldSection>
-      </DetailSection>
-
-      <DetailSection :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
-        <!-- The frame and its credit line are one block. -->
-        <div>
-          <FactList :facts="lgblFacts">
-            <template #value-kundmachung>
-              <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>
-                  <ExternalLink v-if="detail.law.url" :href="detail.law.url" class="link-inline">{{ detail.law.nr }}</ExternalLink><template v-else>{{ detail.law.nr }}</template>, am {{ formatDateDe(detail.law.date) }}
-                </span>
-                <CiteButton v-if="detail.law.url" :text="citeLineDe(detail.law.nr, detail.law.url)" subject="Das Landesgesetzblatt" />
-              </p>
-            </template>
-          </FactList>
-          <SectionCredits :sources="[risSource('Landesgesetzblatt')]" :marked="false" />
-        </div>
-      </DetailSection>
+      <!-- The stations after the Begutachtung, the sections a Land draft's
+           page has (06.12.2026): the Vorlage, the Landtag, the Kundmachung. -->
+      <LandStationSections
+        :view="stationView"
+        :landtag="detail.landtag"
+        :land-name="landName"
+        :land="land"
+        :number="lawNumber"
+        :comparisons="detail.comparisons"
+        kind="gesetz"
+        :law="{ route: detail.law.route, materials: detail.materials, materialsText: detail.materialsText, procedureFrom: detail.procedureFrom }"
+      />
     </template>
   </DetailPage>
 </template>

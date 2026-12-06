@@ -107,7 +107,26 @@ the reasoning in full stands in that component's header comment.
   page has no heading for it, no „ausstehend" section and no empty one. The
   rail's link into a section exists exactly where the section renders (the
   `sections` and `stationAnchors` computeds of each page; on the Länder
-  pages the conditions in `LandStationSections`).
+  pages `landStationView`, which the sections and the links both read), and
+  only into the section of its own station, never another's. A station the
+  rail marks reached has its section; where the record gives nothing for
+  it, the section says so in a gap sentence (a Land's Vorlage the record
+  does not list, 06.12.2026).
+- **A Land's law and a Land's draft share their sections after the
+  Begutachtung** (maintainer, 06.12.2026; `LandStationSections`,
+  `landStationView`): „Die Regierungsvorlage", „Im Landtag", „Im
+  Landesgesetzblatt", with the same rows for the same facts („Stand",
+  „Abstimmung"). Until then the law page drew its own: no „Die
+  Regierungsvorlage" (the Vorlage was a row „Eingebracht" under „Im
+  Landtag", and its rail row linked there), „Beschluss" for the two rows,
+  and the Landtag's record as a bare list. An Initiativantrag has no
+  section of its own on either side, as a motion on the Bund's page stands
+  under „Im Parlament": its row „Eingebracht" stays under „Im Landtag", and
+  its rail row is plain text.
+- **A dated record is folded at a chapter's end on the sheet a list stands
+  on** (06.12.2026, `DatedRecord`): „Alle Schritte im Landtag", an EU
+  procedure's steps, a Member State's notified measures. One frame: a row
+  per entry, its date in a column of its own, the text beside it.
 - **One skeleton for every detail page** (maintainer, 05.12.2026;
   `app/components/detail/`). `DetailPage` holds the frame and the order
   above: the reading column (`max-w-3xl`, on the EU pages and the

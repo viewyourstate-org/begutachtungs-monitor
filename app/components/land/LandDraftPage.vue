@@ -12,6 +12,7 @@ import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
 import { allRoutesLink, landStations, landStatusDe } from '~/utils/spine'
+import { landStationAnchors, landStationView } from '~/utils/landStationView'
 import { landStatementRound } from '~/utils/statementQuote'
 import type { DoorAction, PageDoor } from '~/utils/pageDoors'
 import { landSummaryBlocks } from '~/utils/landSummary'
@@ -151,22 +152,16 @@ const comparisonAnchors = computed(() => ({
   begutachtung: '#textvergleich-rv',
   parlament: (data.value?.comparisons ?? []).some(([a, b]) => a === 'rv' && b === 'ausschuss') ? '#textvergleich-ausschuss' : '#textvergleich-landtag',
 }))
-/* Every station links into the section that holds it, as on the
-   Ministerialentwurf's page (`LandStationSections`, which renders the same
-   conditions); a station without a section stays plain text. */
-const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
-  const steps = data.value?.procedure ?? []
-  const stage = draft.value?.stage
-  const has = (id: 'rv' | 'parlament' | 'bgbl') => steps.some((s) => s.station === id)
-  const inLandtag = steps.some((s) => s.station !== 'rv' && s.station !== 'bgbl')
-  return {
-    entwurf: `#${SECTION_ID.entwurf}`,
-    begutachtung: `#${SECTION_ID.begutachtung}`,
-    ...(has('rv') ? { rv: `#${SECTION_ID.rv}` } : {}),
-    ...(inLandtag ? { parlament: `#${SECTION_ID.landtag}` } : {}),
-    ...(stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail ? { bgbl: `#${SECTION_ID.lgbl}` } : {}),
-  }
-})
+/* The sections after the Begutachtung (`LandStationSections`), decided
+   once: the rail links into exactly those (`landStationAnchors`), as on
+   the Ministerialentwurf's page; a station without a section stays plain
+   text. */
+const stationView = computed(() => landStationView({ procedure: data.value?.procedure ?? null, stage: draft.value?.stage }))
+const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
+  entwurf: `#${SECTION_ID.entwurf}`,
+  begutachtung: `#${SECTION_ID.begutachtung}`,
+  ...landStationAnchors(stationView.value),
+}))
 
 /* The page's one door, while the Frist runs — the RIS page's card
  * (`DoorCard`, drawn by `DetailPage`), and once more at the end of „Die
@@ -452,8 +447,18 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
       </DetailSection>
 
       <!-- The stations after the Begutachtung, one section each, where
-           the Land records them (OÖ). -->
-      <LandStationSections :draft="detail.draft" :procedure="detail.procedure" :landtag="detail.landtag" :land-name="landName" :land="land" :number="number" :comparisons="detail.comparisons" :cite-as="citeAs" />
+           the Land records them or the monitor finds the Kundmachung. -->
+      <LandStationSections
+        :view="stationView"
+        :landtag="detail.landtag"
+        :land-name="landName"
+        :land="land"
+        :number="number"
+        :comparisons="detail.comparisons"
+        :kind="detail.draft.kind"
+        :cite-as="citeAs"
+        :frist="{ startedAt: detail.draft.startedAt, deadline: detail.draft.deadline }"
+      />
     </template>
   </DetailPage>
 </template>
