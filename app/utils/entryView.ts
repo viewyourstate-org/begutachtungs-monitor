@@ -618,6 +618,27 @@ export function viewOfRis(c: RisConsultation): EntryView {
  * 18.09.2026 both were one row and the missing pointer alone carried the
  * sentence (`OpenVorlage` in `shared/types/dashboard.ts`).
  */
+/**
+ * A Vorlage's title and the item zone 2 names (kind word and citation):
+ * what every row of a Vorlage says about it, in the list (`viewOfVorlage`)
+ * and behind `/zahlen`'s figures (`app/utils/accountExampleRow.ts`,
+ * 06.12.2026), as `lawRowIdentity` for a law. A motion of the Bundesrat by
+ * who moved it (`itemCopyDe`, 14.11.2026). A Vorlage carries no EU fact in
+ * a row; its draft's page has one. Target, ministries, note, count and
+ * Stand stay each caller's.
+ */
+export function vorlageRowIdentity(v: Pick<OpenVorlage, 'title' | 'citation' | 'kind' | 'variant'>): Pick<EntryView, 'title' | 'titleFull' | 'kindLabel' | 'citation' | 'aliases' | 'topics' | 'eu'> {
+  return {
+    title: v.title,
+    titleFull: v.title,
+    kindLabel: itemCopyDe({ itemKind: v.kind, variant: v.variant ?? null }).word,
+    citation: v.citation,
+    aliases: [],
+    topics: [],
+    eu: null,
+  }
+}
+
 export function viewOfVorlage(v: OpenVorlage): EntryView {
   const c = v.consultation
   // A Vorlage without a draft page has a page of its own since 10.11.2026
@@ -627,23 +648,16 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
   // A committee's motion and a motion of the Bundesrat (14.11.2026) are
   // named and linked as what they are.
   const kind = v.kind
-  const word = itemCopyDe({ itemKind: kind, variant: v.variant ?? null }).word
+  const identity = vorlageRowIdentity(v)
+  const word = identity.kindLabel
   return {
     key: `rv-${v.citation}`,
     to: c.kind === 'draft' ? `/entwuerfe/${c.gp}/${c.inr}` : own ? itemPath(own.gp, kind, own.inr) : null,
     href: c.kind === 'draft' || own ? null : v.parliamentUrl,
-    title: v.title,
-    titleFull: v.title,
-    // A motion of the Bundesrat by who moved it (`itemCopyDe`), 14.11.2026.
-    kindLabel: word,
-    citation: v.citation,
+    ...identity,
     ministry: null,
     coMinistries: [],
-    aliases: [],
-    topics: [],
     note: c.kind === 'none' ? 'ohne Begutachtung' : c.kind === 'committee' ? 'Ausschussbegutachtung' : null,
-    // A Vorlage carries no EU fact in the list; its draft's page has one.
-    eu: null,
     // „Neu: Regierungsvorlage" although zone 2 already says
     // „Regierungsvorlage": the chip names the station, the kind label the
     // document, and the rule has no exception (`stationNewLabel`).

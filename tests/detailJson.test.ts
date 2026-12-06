@@ -8,7 +8,6 @@ import {
   findNoPromulgation,
   findPlenaryAmendments,
   amendedStationsOf,
-  bgblOrderKey,
   bundlesOtherDrafts,
   otherBundledDrafts,
   extractBgblLink,
@@ -26,6 +25,7 @@ import {
   parseShortinfo,
   parseStages,
 } from '../server/utils/parliament/detailJson'
+import { bgblOrderKey } from '../shared/utils/citations'
 import { bgblShort } from '../shared/utils/format'
 
 describe('findHandoff', () => {

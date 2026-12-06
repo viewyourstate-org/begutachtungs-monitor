@@ -14,6 +14,7 @@
  * without both days stands in `unread` with its reason, an Antrag law whose
  * Klubs cannot all be named in `unnamed`, and the sums are asserted.
  */
+import type { BundesratMotionVariant } from '../../shared/types'
 import type { LawRoute } from '../../shared/utils/bedingungen'
 import type {
   BedingungenGesetzeRecord,
@@ -45,8 +46,12 @@ export interface LawDetail {
   /** The day of the Kundmachung, ISO. */
   datum: string
   route: LawItemRoute
-  /** The carrying item, of the period; null for `none-item`. */
-  item: { citation: string; inr: number; ityp: 'I' | 'A'; title: string } | null
+  /**
+   * The carrying item, of the period; null for `none-item`. `variant`: who
+   * moved a motion of the Bundesrat (list 101's `GABR`, `GABR13`), on that
+   * route alone.
+   */
+  item: { citation: string; inr: number; ityp: 'I' | 'A'; title: string; variant?: BundesratMotionVariant } | null
   class: { kind: LawRoute; via?: string; reason?: string }
   /** The carrying item's Einlangen, list 101's date; null where the list has none. */
   arrivedOn: string | null
@@ -82,9 +87,12 @@ function titleOf(law: LawDetail): string {
   return (law.kurztitel?.trim() || law.item?.title.trim() || law.titel?.trim() || law.nummer)
 }
 
+/* A motion of the Bundesrat without its variant would be named the Bundesrat's own, which a third's is not (`BundesratMotionVariant`). */
 function refOf(law: LawDetail): BedingungenLawRef {
   if (!law.item || law.route === 'none-item') fail(`${law.nummer}: kein tragender Gegenstand`)
-  return { nummer: law.nummer, title: titleOf(law), route: law.route, citation: law.item.citation, inr: law.item.inr }
+  const variant = law.item.variant
+  if ((law.route === 'bundesratsantrag') !== (variant !== undefined)) fail(`${law.nummer}: ${law.route} ${variant === undefined ? 'ohne' : 'mit'} Antragsteller des Bundesrates`)
+  return { nummer: law.nummer, title: titleOf(law), route: law.route, citation: law.item.citation, inr: law.item.inr, ...(variant ? { variant } : {}) }
 }
 
 /* A median of known days: the mean of the two middle ones for an even count, as the Frist's. */

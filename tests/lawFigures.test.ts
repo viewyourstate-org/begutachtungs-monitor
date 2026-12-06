@@ -99,11 +99,22 @@ describe('the Anträge by Klub', () => {
   it('lists the committees\' and the Bundesrat\'s motions apart, without Klubs, and keeps the class', () => {
     const m = moversOf([
       law({ route: 'ausschussantrag', item: { citation: '14 d.B.', inr: 14, ityp: 'I', title: 'x' }, moverClubs: undefined }),
-      law({ route: 'bundesratsantrag', item: { citation: '452 d.B.', inr: 452, ityp: 'I', title: 'y' }, moverClubs: undefined, class: { kind: 'unknown', reason: 'preceding-draft' } }),
+      law({ route: 'bundesratsantrag', item: { citation: '452 d.B.', inr: 452, ityp: 'I', title: 'y', variant: 'bundesrat' }, moverClubs: undefined, class: { kind: 'unknown', reason: 'preceding-draft' } }),
       law({ route: 'rv', item: { citation: '1 d.B.', inr: 1, ityp: 'I', title: 'z' }, moverClubs: undefined }),
     ])
     expect(m.antragLaws).toBe(0)
     expect(m.ausschussantrag.map((l) => l.citation)).toEqual(['14 d.B.'])
     expect(m.bundesratsantrag.map((l) => [l.citation, l.kind, l.reason])).toEqual([['452 d.B.', 'unknown', 'preceding-draft']])
+  })
+
+  /* 06.12.2026: the variant was dropped on the way, and a third's motion would have been named „des Bundesrates". */
+  it('keeps who moved a motion of the Bundesrat, in both figures, and refuses one without it', () => {
+    const drittel = law({ route: 'bundesratsantrag', item: { citation: '9 d.B.', inr: 9, ityp: 'I', title: 'x', variant: 'drittel' }, moverClubs: undefined })
+    expect(moversOf([drittel]).bundesratsantrag.map((l) => l.variant)).toEqual(['drittel'])
+    expect(parliamentTimeOf([drittel]).rows.map((r) => [r.route, r.variant])).toEqual([['bundesratsantrag', 'drittel']])
+    // No variant on any other route.
+    expect(Object.keys(parliamentTimeOf([law()]).rows[0]!)).not.toContain('variant')
+    expect(() => moversOf([law({ route: 'bundesratsantrag', item: { citation: '8 d.B.', inr: 8, ityp: 'I', title: 'y' }, moverClubs: undefined })])).toThrow(/ohne Antragsteller des Bundesrates/)
+    expect(() => parliamentTimeOf([law({ item: { citation: '7/A', inr: 7, ityp: 'A', title: 'z', variant: 'bundesrat' } })])).toThrow(/mit Antragsteller des Bundesrates/)
   })
 })

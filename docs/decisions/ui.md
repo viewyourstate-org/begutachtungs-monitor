@@ -428,9 +428,14 @@ the reasoning in full stands in that component's header comment.
   in an `EntryList`, built from the same row view the list `/entwuerfe`
   uses for that kind, so a law looks there as it looks in the list: a draft
   is a draft, a law is a law. The figure's own value per row stands in the
-  count column, its dates in the state. A `dl` is for facts about one
-  object (a law's frame, the reasons a Vorlage is in no row), never for a
-  list of objects.
+  count column, its dates in the state; where the rows carry no value, the
+  list draws no count column (`EntryList`'s `countColumn` null; maintainer,
+  06.12.2026). A `dl` is for facts about one object (a law's frame), never
+  for a list of objects. One exemption: under „Nach Ministerium", the
+  Vorlagen left out for a draft before the cut or of an earlier period
+  stand in a `dl` of number and reason, because what stands of each is why
+  it is in no row, not the Vorlage. The Vorlagen of several ministries
+  above them are rows (maintainer, 06.12.2026).
 - **Every multi-colour categorical palette passes the palette validator;**
   text never carries the data colour.
 - **Parts of one whole are one stacked bar; rows compared with each other

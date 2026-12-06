@@ -290,6 +290,11 @@ export function ministryShortDe(name: string): string {
   return short || name
 }
 
+/* A ministry's code as the drafts list writes it: its row's, else its short name. */
+function ministryRefOf(name: string, r: BedingungenRecord): { code: string; name: string } {
+  return { name, code: r.ministries.rows.find((row) => row.name === name)?.code ?? ministryShortDe(name) }
+}
+
 /**
  * A share in percent to the nearest tenth, with a German comma: 33 of 158 →
  * „20,9". To the nearest and not down, because it stands beside an outside
@@ -928,7 +933,7 @@ export function accountExampleView(e: BedingungenAccountExample, r: BedingungenR
     citation: e.citation,
     path: first?.path ?? null,
     title: e.title,
-    ministries: e.ministries.map((name) => ({ name, code: r.ministries.rows.find((row) => row.name === name)?.code ?? ministryShortDe(name) })),
+    ministries: e.ministries.map((name) => ministryRefOf(name, r)),
     note: [
       ...(e.drafts.length > 1 ? [`zu ${formatNumberDe(e.drafts.length)} Entwürfen`] : []),
       accountClassDe(e.class),
@@ -1321,7 +1326,22 @@ export function sharedHeadDe(r: BedingungenRecord = BEDINGUNGEN, ministry?: stri
  */
 export const SHARED_REASON_DE = 'Sie zählen zu keinem Ministerium, weil sich nicht verlässlich sagen lässt, welches für ihre Erläuterungen verantwortlich ist.'
 
-export function sharedItemView(s: BedingungenSharedVorlage): { citation: string; path: string; title: string; classLabel: string; ministries: string } {
+/**
+ * A Vorlage of several ministries as `/zahlen`'s fold shows it: a row of the
+ * drafts list (06.12.2026, maintainer; a `dl` of its own until then), its
+ * ministries where the list names a draft's, as the passages' rows above
+ * (`accountExampleView`), its class as the row's grey line.
+ */
+export interface SharedItemView {
+  citation: string
+  path: string
+  title: string
+  classLabel: string
+  /** With the code the drafts list writes, by the displayed name. */
+  ministries: { code: string; name: string }[]
+}
+
+export function sharedItemView(s: BedingungenSharedVorlage, r: BedingungenRecord = BEDINGUNGEN): SharedItemView {
   const first = s.drafts.map(draftRefOf).find(Boolean) ?? null
   return {
     citation: s.citation,
@@ -1334,13 +1354,13 @@ export function sharedItemView(s: BedingungenSharedVorlage): { citation: string;
     classLabel: accountClassDe(s.class),
     // By the displayed name, as the rows above (30.11.2026; the order of the
     // lists until then, which differed from run to run).
-    ministries: s.ministries.map(ministryShortDe).sort((a, b) => a.localeCompare(b, 'de')).join(', '),
+    ministries: [...s.ministries].sort((a, b) => ministryShortDe(a).localeCompare(ministryShortDe(b), 'de')).map((name) => ministryRefOf(name, r)),
   }
 }
 
 /** The Vorlagen of several ministries, by number; with `ministry`, those it had a part in (`sharedOf`). */
-export function sharedViews(r: BedingungenRecord = BEDINGUNGEN, ministry?: string): ReturnType<typeof sharedItemView>[] {
-  return [...sharedOf(r, ministry)].sort((a, b) => a.inr - b.inr).map(sharedItemView)
+export function sharedViews(r: BedingungenRecord = BEDINGUNGEN, ministry?: string): SharedItemView[] {
+  return [...sharedOf(r, ministry)].sort((a, b) => a.inr - b.inr).map((s) => sharedItemView(s, r))
 }
 
 /** „Mit einem Entwurf vor dem 03.03.2025 oder aus einer früheren Periode: 9". */

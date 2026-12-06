@@ -69,8 +69,11 @@ const props = defineProps<{
   /**
    * Other headings of the count and the Stand, where the rows carry a part of
    * the Stellungnahmen or a past station (`/zahlen`'s early drafts).
+   * `countColumn` null: the rows count nothing, and the list draws no count
+   * column, neither its label nor a cell (06.12.2026, maintainer: `/zahlen`'s
+   * laws by Klubs, whose fold drew an empty column under an empty label).
    */
-  countColumn?: string
+  countColumn?: string | null
   stateColumn?: string
   /**
    * Columns whose label orders the list (`SortHeader`, 02.10.2026): the
@@ -156,6 +159,7 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
            right-aligned text box overflows to the right, and the site-wide
            `overflow-wrap: break-word` broke it as „STELLUNGNAHME / N". -->
       <ColumnLabel
+        v-if="countColumn !== null"
         :label="countColumn ?? 'Stellungnahmen'"
         :sort="sortable?.count ? { order: sortable.count.order, reverseOrder: sortable.count.reverseOrder, active: sort === sortable.count.key, reversed } : null"
         align="end"
@@ -196,7 +200,7 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
              in above it, to hold the reader's place (`/entwuerfe`,
              12.11.2026). -->
         <li v-for="entry in entries" :key="entry.key" :data-entry-key="entry.key">
-          <EntryItem :entry="entry" :query="query" :heading-level="headingLevel">
+          <EntryItem :entry="entry" :query="query" :heading-level="headingLevel" :no-count="countColumn === null">
             <template v-if="$slots.evidence" #evidence>
               <slot name="evidence" :entry="entry" />
             </template>

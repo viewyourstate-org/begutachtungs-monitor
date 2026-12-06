@@ -387,16 +387,13 @@ const ministryRows = [...rowsByName.values()].sort((a, b) => a.name.localeCompar
 
 // --- the laws one by one --------------------------------------------------------
 
-/* `parliamentTimeOf` and `moversOf` assert their own sums, and the file's
- * classes were held to the totals above, so the time figure's whole is
- * `laws.none` by construction. Left to hold: the movers' figure keeps every
- * law that came by a motion, of members, of a committee or of the
- * Bundesrat, none lost between the routes. */
+/* What ties both figures to section 1 is the check where the per-law file
+ * is read: its count and each class's count equal the totals file's, of
+ * the same run. So the time figure's whole is `laws.none`, and every class
+ * a row of the movers' figure shows is a law of section 1's bar.
+ * `parliamentTimeOf` and `moversOf` assert their own sums. */
 const parliamentTime = parliamentTimeOf(lawsDetail.laws)
 const movers = moversOf(lawsDetail.laws)
-const byMotion = lawsDetail.laws.filter((l) => l.route === 'antrag' || l.route === 'ausschussantrag' || l.route === 'bundesratsantrag').length
-const inMovers = movers.antragLaws + movers.ausschussantrag.length + movers.bundesratsantrag.length
-if (inMovers !== byMotion) fail(`Anträge nach Klubs: ${inMovers} Gesetze in der Zählung, ${byMotion} aus einem Antrag in ${lawsDetailFile}`)
 
 // --- the record -----------------------------------------------------------------
 

@@ -70,6 +70,7 @@ import {
   lawsInDetailDe,
   moverClassesIn,
   moverRows,
+  moversNoteDe,
   moversUnnamedGapDe,
   moversWholeDe,
   parliamentDecisionComparedDe,
@@ -708,8 +709,16 @@ describe('bedingungen page sentences', () => {
   it('lists the shared Vorlagen and those left out, with the reason in words', () => {
     expect(notInListDe()).toBe('Nicht in der Liste: 13 Regierungsvorlagen')
     expect(sharedHeadDe()).toBe('Von mehreren Ministerien: 4')
-    // The citation leads where it leads among the passages, to the first linked draft; the ministries stand by name.
-    expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({ path: '/entwuerfe/XXVIII/15', classLabel: 'sagt dazu nichts', ministries: 'Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz, Finanzen' })
+    // The citation leads where it leads among the passages, to the first linked draft; the ministries by their displayed name, each with the code the drafts list writes (06.12.2026).
+    expect(sharedItemView(r.ministries.shared[0]!)).toMatchObject({
+      path: '/entwuerfe/XXVIII/15',
+      classLabel: 'sagt dazu nichts',
+      ministries: [
+        { code: 'BMASGPK', name: 'Bundesministerium für Arbeit, Soziales, Gesundheit, Pflege und Konsumentenschutz' },
+        { code: 'BMF', name: 'Bundesministerium für Finanzen' },
+      ],
+    })
+    expect(sharedViews().find((v) => v.citation === '129 d.B.')!.ministries.map((m) => m.code)).toEqual(['BMASGPK', 'BMB', 'BKA', 'BMEIF', 'BMF', 'BMI', 'BMIMI', 'BMJ', 'BMLV', 'BMWET', 'BMWKMS'])
     expect(sharedItemView({ ...r.ministries.shared[0]!, drafts: [] }).path).toBe('/entwuerfe/XXVIII/vorlage/69')
     // 129 d.B. stands among the passages too: one citation, one address.
     const passage = r.accounts.examples.map((e) => accountExampleView(e)).find((e) => e.citation === '129 d.B.')!
@@ -1012,6 +1021,7 @@ describe('the sentences of the laws one by one', () => {
     expect(MOVERS_DE.share).toBe('mit Begutachtung oder Ausschussbegutachtung')
     expect(MOVERS_DE.share).not.toBe(LAW_ROUTE_DE.consulted)
     expect(moversWholeDe()).toBe('82 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 67 von Abgeordneten, 15 eines Ausschusses')
+    expect(moversWholeDe(moverRows())).toBe(moversWholeDe())
     const rows = moverRows()
     const big = rows.find((x) => x.key === 'NEOS, ÖVP, SPÖ')!
     expect({ name: big.name, laws: big.laws, share: big.share, within: big.within, rest: big.rest }).toEqual({
@@ -1034,6 +1044,53 @@ describe('the sentences of the laws one by one', () => {
     ])
     expect(big.items[0]).toEqual({ nummer: 'BGBl. I Nr. 6/2025', title: expect.any(String), item: { kind: 'antrag', gp: 'XXVIII', inr: 72, citation: '72/A' }, classLabel: 'mit Begutachtung' })
     expect(committee.items[0]!.item).toEqual({ kind: 'ausschussantrag', gp: 'XXVIII', inr: 14, citation: '14 d.B.' })
+  })
+
+  /* 06.12.2026: the caption counted every row of the record above a Klub's preview, which shows some of them. */
+  it('counts in the caption the rows the table shows', () => {
+    expect(moversWholeDe(moverRows(undefined, 'ÖVP'))).toBe('81 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 66 von Abgeordneten, 15 eines Ausschusses')
+    expect(moversWholeDe(moverRows(undefined, 'GRÜNE'))).toBe('30 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 15 von Abgeordneten, 15 eines Ausschusses')
+    // A law in no row is said by its gap sentence, not counted above the table.
+    const x = clone()
+    x.movers.unnamed = [x.movers.groups[0]!.laws.pop()!]
+    expect(moversWholeDe(undefined, x)).toBe('81 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 66 von Abgeordneten, 15 eines Ausschusses')
+    // Each row without Klubs in its own words: the Bundesrat's by who moved it.
+    const y = clone()
+    const motion = (inr: number, variant: 'bundesrat' | 'drittel') => ({ nummer: `BGBl. I Nr. ${inr}/2025`, title: 'x', route: 'bundesratsantrag' as const, citation: `${inr} d.B.`, inr, kind: 'none' as const, variant })
+    y.movers.bundesratsantrag = [motion(901, 'drittel'), motion(902, 'bundesrat'), motion(903, 'bundesrat')]
+    expect(moversWholeDe(moverRows(y), y)).toBe('85 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 67 von Abgeordneten, 15 eines Ausschusses, 2 des Bundesrates, 1 von Mitgliedern des Bundesrates')
+  })
+
+  it('names the Klubs of a law by their act, and none for a row without them', () => {
+    expect(moversNoteDe(['NEOS', 'ÖVP', 'SPÖ'])).toBe('eingebracht von NEOS, ÖVP und SPÖ')
+    expect(moversNoteDe([])).toBeNull()
+    // The table's two lists each have a name for a screen reader.
+    expect([MOVERS_DE.listLabel, MOVERS_DE.otherListLabel]).toEqual(['Gesetze aus Anträgen, nach den Antragstellern, nach dem Namen geordnet', 'Gesetze aus Anträgen ohne Klubs'])
+  })
+
+  /* 06.12.2026: the columns are percentages of the laws with a length, and the caption named every law. */
+  it('names in the time chart\'s caption the laws its columns count, where some have no length', () => {
+    expect(parliamentTimeWholeDe()).toBe('62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode')
+    const x = clone()
+    const [a, b] = x.parliamentTime.rows
+    x.parliamentTime.rows = x.parliamentTime.rows.slice(2)
+    x.parliamentTime.unread = [
+      { ...a!, reason: 'dates-differ', arrivedOn: a!.arrivedOn, ris: '2024-11-20', parlament: '2024-11-21' },
+      { ...b!, reason: 'no-decision', arrivedOn: b!.arrivedOn, ris: null, parlament: null },
+    ]
+    expect(parliamentTimeWholeDe(x)).toBe('60 der 62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode')
+  })
+
+  it('orders laws of the same length by their Kundmachung, one whose number cannot be read last', () => {
+    const x = clone()
+    const row = x.parliamentTime.rows[0]!
+    x.parliamentTime.rows = [
+      { ...row, nummer: 'BGBl. I Nr. 3/2025', days: 9 },
+      { ...row, nummer: 'unlesbar', days: 9 },
+      { ...row, nummer: 'BGBl. I Nr. 150/2024', days: 9 },
+      { ...row, nummer: 'BGBl. I Nr. 12/2025', days: 2 },
+    ]
+    expect(parliamentTimeRowViews(x).map((t) => t.nummer)).toEqual(['BGBl. I Nr. 12/2025', 'BGBl. I Nr. 150/2024', 'BGBl. I Nr. 3/2025', 'unlesbar'])
   })
 
   it('says the Antrag laws whose Klubs could not be named, and nothing where all were', () => {

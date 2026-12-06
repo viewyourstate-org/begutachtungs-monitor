@@ -564,7 +564,11 @@ names its remainder; each yardstick was read at its source that day.
   the rest by class in words; no total
   across the rows, no ranking. Laws from a committee's own motion stand in
   a row of their own without Klubs („Antrag eines Ausschusses"), since
-  Parliament records none for it, as would a motion of the Bundesrat. An
+  Parliament records none for it, as would a motion of the Bundesrat, one
+  row per who moved it: the Bundesrat itself or a third of its members
+  (06.12.2026; never the one named the other). In the fold of laws, a
+  law's row names its Klubs by their act, „eingebracht von NEOS, ÖVP und
+  SPÖ" (06.12.2026). An
   Antrag whose Klubs cannot all be named stands in no row and is said under
   „Nicht lesbar". The yardstick is GRECO's recommendation i, which names
   drafts „emanating … from parliament". It is the only part of `/zahlen`

@@ -17,9 +17,11 @@
  */
 import data from '../data/bedingungen-gesetze.json'
 import { BEDINGUNGEN, LAW_ROUTE_DE, LAW_ROUTES, meterRows, periodDe, rowShare, weekClassDe, type LawRoute, type RowShare } from './bedingungen'
+import { bgblOrderKey } from './citations'
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe } from './format'
 import { gapDe } from './gaps'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
+import type { BundesratMotionVariant } from '../types'
 import type { LawItemKind } from './procedureRoot'
 
 /**
@@ -49,6 +51,12 @@ export interface BedingungenLawRef {
   /** „3/A", „14 d.B.": the carrying item, of the record's period. */
   citation: string
   inr: number
+  /**
+   * Who moved a motion of the Bundesrat (06.12.2026): the Bundesrat
+   * (`GABR`) or a third of its members (`GABR13`). On that route alone, and
+   * there always (`refOf` in `scripts/lib/lawFigures.ts`).
+   */
+  variant?: BundesratMotionVariant
 }
 
 /**
@@ -181,20 +189,23 @@ export function lawsInDetailDe(n: number): string {
 export interface LawRefView {
   nummer: string
   title: string
-  item: { kind: LawItemKind; gp: string; inr: number; citation: string }
+  item: { kind: LawItemKind; variant?: BundesratMotionVariant; gp: string; inr: number; citation: string }
 }
 
+/* The variant goes with the item: without it a third's motion would be named the Bundesrat's own (`itemCopyDe`). */
 function lawRefView(l: BedingungenLawRef, gp: string): LawRefView {
-  return { nummer: l.nummer, title: l.title, item: { kind: l.route, gp, inr: l.inr, citation: l.citation } }
+  return { nummer: l.nummer, title: l.title, item: { kind: l.route, ...(l.variant ? { variant: l.variant } : {}), gp, inr: l.inr, citation: l.citation } }
 }
 
 /** The first column of both folds' rows (`EntryList`'s `lead`): the rows are laws, not drafts. */
 export const LAW_ROW_LEAD_DE = 'Gesetz'
 
-/** „BGBl. I Nr. 150/2024" as a number that orders the Kundmachungen: by year, then number. */
-function bgblOrder(nummer: string): number {
-  const m = /Nr\.\s*(\d+)\/(\d{4})/.exec(nummer)
-  return m ? Number(m[2]) * 100_000 + Number(m[1]) : Number.POSITIVE_INFINITY
+/** Two Kundmachungen in the order of their numbers (`bgblOrderKey`), one it cannot read last. */
+function byBgbl(a: string, b: string): number {
+  const x = bgblOrderKey(a)
+  const y = bgblOrderKey(b)
+  if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1
+  return x - y
 }
 
 /**
@@ -219,9 +230,17 @@ export const PARLIAMENT_TIME_DE = {
   stateColumn: 'Zeitraum',
 } as const
 
-/** „62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode": the whole above the chart, in the pattern of `lawsWholeDe`. */
+/**
+ * „62 Gesetze ohne Begutachtung der XXVIII. Gesetzgebungsperiode": the
+ * whole above the chart, in the pattern of `lawsWholeDe`. Where a law has
+ * no length, the laws the columns count of it (06.12.2026): „60 der 62
+ * Gesetze …", since each column's percentage is of those, and the gap
+ * sentences under the chart say why the others are not.
+ */
 export function parliamentTimeWholeDe(r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE): string {
-  return `${countLabelDe(r.parliamentTime.laws, 'Gesetz', 'Gesetze')} ohne Begutachtung der ${periodDe(r)}`
+  const t = r.parliamentTime
+  const whole = `${countLabelDe(t.laws, 'Gesetz', 'Gesetze')} ohne Begutachtung der ${periodDe(r)}`
+  return t.unread.length ? `${formatNumberDe(t.rows.length)} der ${whole}` : whole
 }
 
 /**
@@ -334,7 +353,7 @@ export interface ParliamentTimeRowView extends LawRefView {
  */
 export function parliamentTimeRowViews(r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE): ParliamentTimeRowView[] {
   return [...r.parliamentTime.rows]
-    .sort((a, b) => a.days - b.days || bgblOrder(a.nummer) - bgblOrder(b.nummer))
+    .sort((a, b) => a.days - b.days || byBgbl(a.nummer, b.nummer))
     .map((row) => ({
       ...lawRefView(row, r.gp),
       arrived: formatDateDe(row.arrivedOn),
@@ -357,6 +376,17 @@ export const MOVERS_DE = {
   name: 'Antragsteller',
   /** The table's rows for a screen reader. */
   listLabel: 'Gesetze aus Anträgen, nach den Antragstellern, nach dem Namen geordnet',
+  /** The table's second list, the rows without Klubs, for a screen reader (06.12.2026; it had no name until then). */
+  otherListLabel: 'Gesetze aus Anträgen ohne Klubs',
+  /**
+   * A law's row in the fold names its Klubs for their act (06.12.2026,
+   * `moversNoteDe`): „eingebracht von NEOS, ÖVP und SPÖ". A bare name read
+   * as who passed the law (`docs/decisions/framing.md`, „A Klub is named
+   * where the source names it, for the act the source records it doing").
+   */
+  movedBy: 'eingebracht von',
+  /** The caption's word for the laws of the rows with Klubs (`moversWholeDe`). */
+  byMembers: 'von Abgeordneten',
   /**
    * How to read the table, two paragraphs (06.12.2026, maintainer's
    * wording). Who voted for a law stands in the section's „Methode"
@@ -375,38 +405,68 @@ export const MOVERS_DE = {
    * only (`LAW_ROUTE_DE.consulted`), and the share sums both.
    */
   share: 'mit Begutachtung oder Ausschussbegutachtung',
+  /** A row without Klubs: its name, its words in the caption (`moversWholeDe`) and why it names none. */
   ausschussantrag: {
     name: 'Antrag eines Ausschusses',
+    byWhom: 'eines Ausschusses',
     reason: 'Ein Ausschuss stellt den Antrag als Ganzes; das Parlament verzeichnet dafür keine Klubs.',
   },
+  /**
+   * The motions of the Bundesrat, one row per who moved them (06.12.2026):
+   * the Bundesrat itself (`GABR`) or a third of its members (`GABR13`),
+   * never the one named the other, in the words of a motion's rail
+   * (`noRvReasonDe` in `app/utils/itemKind.ts`). `unknown`, as there: a
+   * record without the variant says only what both share.
+   */
   bundesratsantrag: {
-    name: 'Antrag des Bundesrates',
-    reason: 'Den Antrag stellt der Bundesrat oder ein Drittel seiner Mitglieder, nicht Abgeordnete zum Nationalrat; das Parlament verzeichnet dafür keine Klubs.',
+    bundesrat: {
+      name: 'Antrag des Bundesrates',
+      byWhom: 'des Bundesrates',
+      reason: 'Den Antrag stellt der Bundesrat, nicht Abgeordnete zum Nationalrat; das Parlament verzeichnet dafür keine Klubs.',
+    },
+    drittel: {
+      name: 'Antrag von Mitgliedern des Bundesrates',
+      byWhom: 'von Mitgliedern des Bundesrates',
+      reason: 'Den Antrag stellt ein Drittel der Mitglieder des Bundesrates, nicht Abgeordnete zum Nationalrat; das Parlament verzeichnet dafür keine Klubs.',
+    },
+    unknown: {
+      name: 'Antrag aus dem Bundesrat',
+      byWhom: 'aus dem Bundesrat',
+      reason: 'Den Antrag stellt der Bundesrat oder ein Drittel seiner Mitglieder, nicht Abgeordnete zum Nationalrat; das Parlament verzeichnet dafür keine Klubs.',
+    },
   },
 } as const
 
 /**
  * „82 Gesetze der XXVIII. Gesetzgebungsperiode aus einem Antrag: 67 von
- * Abgeordneten, 15 eines Ausschusses": the whole of every row of the table,
- * the committee's row included (06.12.2026; the caption named the 67 alone
- * until then, above a table that held 82). A part that is empty is not named.
+ * Abgeordneten, 15 eines Ausschusses": the whole of the rows the table
+ * shows, the committee's row included (06.12.2026; the caption named the 67
+ * alone until then, above a table that held 82). Of the rows shown, never
+ * of the record (06.12.2026): a Klub's preview shows some of them, and a
+ * law in no row (`moversUnnamedGapDe`) is said by its gap sentence. The
+ * rows' words in their order, a part that is empty not named.
  */
-export function moversWholeDe(r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE): string {
-  const m = r.movers
-  const parts: [number, string][] = [
-    [m.antragLaws, 'von Abgeordneten'],
-    [m.ausschussantrag.length, 'eines Ausschusses'],
-    [m.bundesratsantrag.length, 'des Bundesrates'],
-  ]
-  const shown = parts.filter(([n]) => n > 0)
-  const whole = shown.reduce((sum, [n]) => sum + n, 0)
-  return `${countLabelDe(whole, 'Gesetz', 'Gesetze')} der ${periodDe(r)} aus einem Antrag: ${shown.map(([n, w]) => `${formatNumberDe(n)} ${w}`).join(', ')}`
+export function moversWholeDe(rows?: readonly MoverRowView[], r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE): string {
+  const parts = new Map<string, number>()
+  for (const row of rows ?? moverRows(r)) if (row.items.length) parts.set(row.byWhom, (parts.get(row.byWhom) ?? 0) + row.items.length)
+  const whole = [...parts.values()].reduce((sum, n) => sum + n, 0)
+  return `${countLabelDe(whole, 'Gesetz', 'Gesetze')} der ${periodDe(r)} aus einem Antrag: ${[...parts].map(([w, n]) => `${formatNumberDe(n)} ${w}`).join(', ')}`
 }
 
 /** A group's name: „GRÜNE", „GRÜNE und ÖVP", „NEOS, ÖVP und SPÖ" — the record's order, German collation. */
 export function klubsDe(klubs: readonly string[]): string {
   if (klubs.length <= 1) return klubs[0] ?? ''
   return `${klubs.slice(0, -1).join(', ')} und ${klubs[klubs.length - 1]}`
+}
+
+/**
+ * A law's Klubs in its row of the fold, by their act: „eingebracht von
+ * NEOS, ÖVP und SPÖ" (`MOVERS_DE.movedBy`). Null for a row without Klubs (a
+ * committee's motion, the Bundesrat's): its kind word already says who
+ * moved it.
+ */
+export function moversNoteDe(klubs: readonly string[]): string | null {
+  return klubs.length ? `${MOVERS_DE.movedBy} ${klubsDe(klubs)}` : null
 }
 
 /** A law of the Klubs' rows: its row and its class in the words of section 1 (`LAW_ROUTE_DE`). */
@@ -423,11 +483,13 @@ export interface MoverLawView extends LawRefView {
  * no order by a figure.
  */
 export interface MoverRowView {
-  /** The group's Klubs joined, „NEOS, ÖVP, SPÖ"; `ausschussantrag`, `bundesratsantrag`. */
+  /** The group's Klubs joined, „NEOS, ÖVP, SPÖ"; `ausschussantrag`; `bundesratsantrag-bundesrat`, `bundesratsantrag-drittel`, `bundesratsantrag` (variant not recorded). */
   key: string
   name: string
   /** The Klubs of the row; empty for a committee's or the Bundesrat's motion. */
   klubs: readonly string[]
+  /** Who moved the row's laws, in the caption's words (`moversWholeDe`): „von Abgeordneten", „eines Ausschusses". */
+  byWhom: string
   /** Only on a row without Klubs: why it names none. */
   reason?: string
   /** „51 Gesetze". */
@@ -454,14 +516,17 @@ export interface MoverRowView {
 const MOVER_SHARE: readonly ('consulted' | 'committee')[] = ['consulted', 'committee']
 const MOVER_REST: readonly ('exempt' | 'none' | 'unknown')[] = ['exempt', 'none', 'unknown']
 
-function moverRowView(key: string, name: string, klubs: readonly string[], laws: readonly BedingungenMoverLaw[], gp: string, reason?: string): MoverRowView {
+/* The name, the caption's words and the reason of a row without Klubs (`MOVERS_DE`). */
+type NoKlubCopy = { name: string; byWhom: string; reason: string }
+
+function moverRowView(key: string, laws: readonly BedingungenMoverLaw[], gp: string, who: { klubs: readonly string[] } | NoKlubCopy): MoverRowView {
   const count = (kind: LawRoute) => laws.filter((l) => l.kind === kind).length
   const withBegutachtung = count('consulted') + count('committee')
   return {
     key,
-    name,
-    klubs,
-    ...(reason ? { reason } : {}),
+    ...('klubs' in who
+      ? { name: klubsDe(who.klubs), klubs: who.klubs, byWhom: MOVERS_DE.byMembers }
+      : { name: who.name, klubs: [], byWhom: who.byWhom, reason: who.reason }),
     laws: countLabelDe(laws.length, 'Gesetz', 'Gesetze'),
     share: rowShare(withBegutachtung, laws.length),
     within: MOVER_SHARE.filter((k) => count(k)).map((k) => `${formatNumberDe(count(k))} ${LAW_ROUTE_DE[k]}`).join(', '),
@@ -475,21 +540,26 @@ function moverRowView(key: string, name: string, klubs: readonly string[], laws:
   }
 }
 
+/* The Bundesrat's rows in this order: its own motions, a third's, then any whose variant the record lacks. */
+const BUNDESRAT_ROWS = ['bundesrat', 'drittel', 'unknown'] as const
+
 /**
  * The rows of the Klubs' figure: the groups in the record's order (by name),
- * then the committees' motions and the Bundesrat's, each only where there
- * are any (a row of no laws would be a „0 von 0" with no share). With
- * `klub`, a Klub's preview of its own rows (`previewKlubOf`): the groups it
- * is in; the rows without Klubs name nobody and stay, as the ministries'
- * preview keeps the Vorlagen left out.
+ * then the committees' motions and the Bundesrat's, one row per who moved
+ * them (`MOVERS_DE.bundesratsantrag`), each only where there are any (a row
+ * of no laws would be a „0 von 0" with no share). With `klub`, a Klub's
+ * preview of its own rows (`previewKlubOf`): the groups it is in; the rows
+ * without Klubs name nobody and stay, as the ministries' preview keeps the
+ * Vorlagen left out.
  */
 export function moverRows(r: BedingungenGesetzeRecord = BEDINGUNGEN_GESETZE, klub?: string): MoverRowView[] {
   const m = r.movers
   const groups = klub ? m.groups.filter((g) => g.klubs.includes(klub)) : m.groups
+  const bundesrat = BUNDESRAT_ROWS.map((v) => [v, m.bundesratsantrag.filter((l) => (l.variant ?? 'unknown') === v)] as const)
   return [
-    ...groups.map((g) => moverRowView(g.klubs.join(', '), klubsDe(g.klubs), g.klubs, g.laws, r.gp)),
-    ...(m.ausschussantrag.length ? [moverRowView('ausschussantrag', MOVERS_DE.ausschussantrag.name, [], m.ausschussantrag, r.gp, MOVERS_DE.ausschussantrag.reason)] : []),
-    ...(m.bundesratsantrag.length ? [moverRowView('bundesratsantrag', MOVERS_DE.bundesratsantrag.name, [], m.bundesratsantrag, r.gp, MOVERS_DE.bundesratsantrag.reason)] : []),
+    ...groups.map((g) => moverRowView(g.klubs.join(', '), g.laws, r.gp, { klubs: g.klubs })),
+    ...(m.ausschussantrag.length ? [moverRowView('ausschussantrag', m.ausschussantrag, r.gp, MOVERS_DE.ausschussantrag)] : []),
+    ...bundesrat.flatMap(([v, laws]) => (laws.length ? [moverRowView(v === 'unknown' ? 'bundesratsantrag' : `bundesratsantrag-${v}`, laws, r.gp, MOVERS_DE.bundesratsantrag[v])] : [])),
   ]
 }
 

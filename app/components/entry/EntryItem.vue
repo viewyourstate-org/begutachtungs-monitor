@@ -57,6 +57,8 @@ const props = defineProps<{
   query?: string | null
   /** The title's heading level, one below the list's heading (`EntryList`). 3 by default. */
   headingLevel?: 3 | 4
+  /** No zone 3: the list draws no count column (`EntryList`'s `countColumn` null, 06.12.2026). */
+  noCount?: boolean
 }>()
 
 /**
@@ -355,7 +357,7 @@ const externalHost = computed(() => {
            with the text inside the Stand box above it, and on a phone that
            read as a stray 10 px indent against the title and the Kennung —
            the edge the eye actually follows down the card. -->
-      <div class="min-w-0 sm:pe-2.5 md:entry-col-count md:order-1 md:pe-0">
+      <div v-if="!noCount" class="min-w-0 sm:pe-2.5 md:entry-col-count md:order-1 md:pe-0">
         <!-- The unit word stands on the card and NOT in the dense row:
              there it stands in the column header, once for the whole list.
              Both at once was the first attempt and read as a stutter —

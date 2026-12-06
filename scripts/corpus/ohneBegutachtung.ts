@@ -64,8 +64,8 @@ import { findHouseDecisionDate, findRvLinks, mapDocuments, parseStages, readComm
 import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { DOKTYP_COLUMN, foreignDoktype, mapAntragRow, mapVorlageRow } from '../../server/utils/parliament/list101'
-import { moverClubsOf, parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
-import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
+import { bundesratVariantOf, moverClubsOf, parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
+import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type BundesratsantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
 import { PARLIAMENT, getJson, getParliamentHtml } from '../lib/http'
 import { cachedJson, cachedText } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
@@ -326,24 +326,32 @@ for (const { record, class: c } of buaLaws) {
  * the classification names the item itself, and the two are held equal
  * below. The Bundesrat's motions are read only where a number is no
  * Vorlage: the classification above does not read them (the endpoint
- * does), and a law keyed by such a number stays `unknown` there. */
+ * does), and a law keyed by such a number stays `unknown` there. Such a
+ * motion keeps who moved it, the Bundesrat (`GABR`) or a third of its
+ * members (`GABR13`), as the endpoint's does (06.12.2026): the row of
+ * `/zahlen` names the law by it. */
 const vorlageByInr = new Map(vorlagen.map((v) => [v.inr, v]))
 const antragByInr = new Map(antraege.map((a) => [a.inr, a]))
 /* The pending read, not its result: four workers of the pool may ask at once, and the list is read once. */
-let gabrByInr: Promise<Map<number, ParliamentItem>> | null = null
-function bundesratsantraege(): Promise<Map<number, ParliamentItem>> {
+let gabrByInr: Promise<Map<number, BundesratsantragItem>> | null = null
+function bundesratsantraege(): Promise<Map<number, BundesratsantragItem>> {
   return (gabrByInr ??= (async () => {
     const rows = (await cachedJson(join(cacheDir, gp, 'list101-gabr.json'), () => filterList(101, { GP_CODE: [gp], ITYP: ['I'], DOKTYP: ['GABR', 'GABR13'] }))).rows ?? []
     const foreign = foreignDoktype(rows, ['GABR', 'GABR13'])
     if (foreign) throw new Error(`Liste 101: der DOKTYP-Filter hat nicht gegriffen (${foreign})`)
-    return new Map(rows.map(toItem(mapVorlageRow)).map((i) => [i.inr, i]))
+    return new Map(rows.map((row): [number, BundesratsantragItem] => {
+      const item = toItem(mapVorlageRow)(row)
+      const variant = bundesratVariantOf(row[DOKTYP_COLUMN] as string)
+      if (!variant) throw new Error(`Liste 101: ${item.citation} ist kein Antrag des Bundesrates`)
+      return [item.inr, { ...item, variant }]
+    }))
   })())
 }
 
 type Carrying = Pick<LawDetail, 'route' | 'item' | 'arrivedOn'>
-const carrying = (route: LawItemRoute, ityp: 'I' | 'A', i: ParliamentItem): Carrying => ({
+const carrying = (route: LawItemRoute, ityp: 'I' | 'A', i: ParliamentItem & { variant?: BundesratsantragItem['variant'] }): Carrying => ({
   route,
-  item: { citation: i.citation, inr: i.inr, ityp, title: i.title },
+  item: { citation: i.citation, inr: i.inr, ityp, title: i.title, ...(i.variant ? { variant: i.variant } : {}) },
   arrivedOn: i.date || null,
 })
 async function carryingOf(r: BgblRecord): Promise<Carrying> {

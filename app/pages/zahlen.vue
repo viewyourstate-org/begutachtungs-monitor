@@ -71,7 +71,7 @@ import { KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, pr
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { Yardstick } from '~/components/data/YardstickFrame.vue'
 import { columnsStyle, regelfallTone, type ChartColumn, type StackRow, type StackTone } from '~/utils/chart'
-import { viewOfAccountExample } from '~/utils/accountExampleRow'
+import { viewOfAccountExample, viewOfSharedVorlage } from '~/utils/accountExampleRow'
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { viewOfMoverLaw, viewOfTimeLaw } from '~/utils/lawRowView'
 import { FRIST_CHECK_DE } from '~/utils/deadlines'
@@ -276,7 +276,8 @@ useSeoMeta({ robots: () => (previewRow.value || previewKlub.value ? 'noindex' : 
 
 const allMinistries = ministryRowsByShortName()
 const ministries = computed(() => (previewRow.value ? allMinistries.filter((m) => m.code === previewRow.value?.code) : allMinistries))
-const shared = computed(() => sharedViews(r, previewRow.value?.name))
+/* The Vorlagen of several ministries as the list's rows of a Vorlage (06.12.2026, `docs/decisions/ui.md`, „The rows behind a figure are the list's rows"). */
+const shared = computed(() => sharedViews(r, previewRow.value?.name).map(viewOfSharedVorlage))
 const leftOut = leftOutViews()
 
 /*
@@ -297,8 +298,8 @@ const klubLegend = computed(() => moverClassesIn(movers.value).map((k) => ({ key
 const moverSegments = (m: (typeof allMovers)[number]) => LAW_ROUTES.map((k) => ({ key: k, part: m[k], tone: LAW_STACK[k].tone }))
 const moversUnnamed = moversUnnamedGapDe()
 const moverLawCount = computed(() => movers.value.reduce((n, m) => n + m.items.length, 0))
-/* The fold's laws as the list's rows, one list in the table's order, each row naming its Klubs as section 3's rows name their ministry. */
-const moverEntries = computed(() => movers.value.flatMap((m) => m.items.map((l) => viewOfMoverLaw(l, m.name))))
+/* The fold's laws as the list's rows, one list in the table's order, each row naming the Klubs that moved it where section 3's rows name their ministry. */
+const moverEntries = computed(() => movers.value.flatMap((m) => m.items.map((l) => viewOfMoverLaw(l, m.klubs))))
 
 /* Each section names who published what it counts; the licence follows
  * from publisher and kind (`shared/utils/provenance.ts`) and stands on
@@ -702,7 +703,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
            shares of the Vorlagen count stands in „Methode", and a cell with
            nothing to count says so in words (`MINISTRY_NOTHING_DE`). -->
 
-      <!-- Nothing dropped: the Vorlagen in no row, one click down, in the
+      <!-- Nothing dropped: the Vorlagen in no row, one click down; those
+           of several ministries as the list's rows, those left out in the
            rows of `/genauigkeit`'s „Im Einzelnen". -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
@@ -711,16 +713,14 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <template v-if="shared.length">
             <p class="mt-2 text-sm font-medium text-ink">{{ sharedHeadDe(r, previewRow?.name) }}</p>
             <p class="mt-0.5 text-sm text-ink-secondary">{{ SHARED_REASON_DE }}</p>
-            <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
-              <div v-for="s in shared" :key="s.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
-                <dt><NuxtLink :to="s.path" class="link-inline">{{ s.citation }}</NuxtLink></dt>
-                <dd class="mt-0.5 sm:mt-0">
-                  <span class="block text-ink">{{ s.title }}</span>
-                  <span class="block text-ink-secondary">{{ s.classLabel }} ·&nbsp;{{ s.ministries }}</span>
-                </dd>
-              </div>
-            </dl>
+            <!-- The list's rows of a Vorlage, as the passages' above
+                 (06.12.2026, maintainer): its ministries in zone 2, its
+                 class as the grey line. -->
+            <EntryList class="mt-3" :entries="shared" />
           </template>
+          <!-- A `dl`, not rows: what stands of each is why it is in no row,
+               not the Vorlage (`docs/decisions/ui.md`, „The rows behind a
+               figure are the list's rows"). -->
           <p class="text-sm font-medium text-ink" :class="shared.length ? 'mt-4' : 'mt-2'">{{ leftOutHeadDe() }}</p>
           <dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">
             <div v-for="l in leftOut" :key="l.citation" class="py-2 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-4">
@@ -759,7 +759,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
            (no list is filtered by Klub): no hover ground, no underline. The
            head is one tier, for the eye only, and sticks to the window; each
            share names itself to a screen reader, with its parts in words. -->
-      <ChartFigure :caption="moversWholeDe()">
+      <ChartFigure :caption="moversWholeDe(movers)">
         <TableFrame class="text-sm">
           <div :class="[KLUB_GRID, MINISTRY_HEAD]" aria-hidden="true">
             <span class="hidden lg:block">{{ MOVERS_DE.name }}</span>
@@ -771,7 +771,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
             </span>
           </div>
           <template v-for="(list, li) in [klubRows, otherRows]" :key="li">
-            <ul v-if="list.length" role="list" class="divide-y divide-hairline" :class="li ? 'mt-4 border-t border-hairline' : ''" :aria-label="li ? undefined : MOVERS_DE.listLabel">
+            <ul v-if="list.length" role="list" class="divide-y divide-hairline" :class="li ? 'mt-4 border-t border-hairline' : ''" :aria-label="li ? MOVERS_DE.otherListLabel : MOVERS_DE.listLabel">
               <li v-for="m in list" :key="m.key" :class="[KLUB_GRID, 'gap-y-2 px-3 py-3']">
                 <span :class="MINISTRY_NAME">
                   <span class="block text-base font-medium text-ink">{{ m.name }}</span>
@@ -801,7 +801,8 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
            their ministry; each law's class in section 1's words as the
            Stand. One box per row of the table, each under its name, was
            built first and rejected the same day: seven heads for one list.
-           No count: the fold counts none. -->
+           No count and no count column: the fold counts none
+           (`countColumn` null, 06.12.2026, maintainer). -->
       <template #evidence>
         <Disclosure size="sm" tone="secondary" class="mt-4">
           <template #summary>{{ lawsInDetailDe(moverLawCount) }}</template>
@@ -809,7 +810,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
             class="mt-3"
             :entries="moverEntries"
             :lead="LAW_ROW_LEAD_DE"
-            count-column=""
+            :count-column="null"
             :state-column="MOVERS_DE.stateColumn"
           />
         </Disclosure>
