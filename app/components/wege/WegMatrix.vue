@@ -87,7 +87,7 @@ const MARK_LINK = 'group/mark -my-2 inline-flex min-h-target min-w-9 items-cente
 const MARK_LINK_LINE = 'absolute bottom-0 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full group-hover/mark:bg-link'
 
 /* A cell's mark is shown on the phone's rail with its word only where the dot alone would not say it. */
-const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
+const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'stellungnahme-teils', 'teils'])
 </script>
 
 <template>

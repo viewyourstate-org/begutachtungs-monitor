@@ -16,7 +16,8 @@
  * law in `docs/research/wege-zu-einer-rechtsnorm.md` („Abgleich mit der
  * Grafik") and corrected row by row. Every cell names the provision it
  * stands on, as the memo cites it; what the memo lists under „Offen" is
- * `offen` or left out, never drawn as a fact. A row the monitor does not
+ * `teils` (the grey dot, which claims no Stellungnahme) or left out, never
+ * drawn as a fact. A row the monitor does not
  * follow is still drawn — the law has the path — and says why
  * (`notFollowed`); whether the monitor follows a row is read from the code
  * named at the row.
@@ -38,7 +39,7 @@
  * the Länder: it stands between the Beschluss and the Kundmachung, so it
  * belongs to a law's path, not beside it. It has no column — a sixth
  * station would be empty in every other row — so the row says it in its
- * note, and its Kundmachung is `offen` (only if accepted). Until then it
+ * note, and its Kundmachung is `teils` (only if accepted). Until then it
  * stood in the list „Nicht im Monitor" as an instrument.
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
@@ -92,12 +93,22 @@ export const WEGE_PATH_OF: Record<WegeJurisdiction, string> = {
  *
  *  - `durch`: it passes the station.
  *  - `stellungnahme`: it passes, and anyone can file a Stellungnahme there —
- *    the one blue mark („you can do something here").
+ *    the blue mark („you can do something here").
+ *  - `stellungnahme-teils`: it passes only in some cases, and where it
+ *    does, anyone can file a Stellungnahme there — the blue mark outlined.
+ *  - `teils`: it passes only in some cases, and nobody outside an invited
+ *    circle takes part there; or the law as read does not settle it. The
+ *    grey dot, which claims no Stellungnahme.
  *  - `entfaellt`: the path does not pass this station.
- *  - `offen`: it depends on the case, or the law as read does not settle
- *    it. Said as such, never drawn as either of the two above.
+ *
+ * „JE NACH FALL" SPLIT IN TWO (07.12.2026, maintainer): one grey mark for
+ * „it depends" left a reader unable to tell a door that sometimes opens
+ * from a station that sometimes happens. Of 32 such cells 5 are a door
+ * (the outlined square), 27 a station (the grey dot); each cell's comment
+ * names its provision. Where the law is not read far enough to say who
+ * may take part, the cell stays grey: a blue mark is a promise.
  */
-export type WegCell = 'durch' | 'stellungnahme' | 'entfaellt' | 'offen'
+export type WegCell = 'durch' | 'stellungnahme' | 'stellungnahme-teils' | 'teils' | 'entfaellt'
 
 /** The stations in the rail's order — the matrix's columns. */
 export const WEG_STATION_ORDER: readonly StationId[] = ['entwurf', 'begutachtung', 'rv', 'parlament', 'bgbl']
@@ -297,11 +308,12 @@ export const WEGE: readonly Weg[] = [
    * Gesetzesbeschluss was not promulgated and Parliament names the Antrag
    * that followed: 2/ME XXVIII → 80 d.B. → 416/A). What all its rows share is
    * the Antrag, so the note says that; the Regierungsvorlage is therefore
-   * `offen`, not `entfaellt` (it was „ohne Regierungsvorlage" until
+   * `teils`, not `entfaellt` (it was „ohne Regierungsvorlage" until
    * 14.11.2026, false for 2/ME).
    *  - Begutachtung: as `gesetz`.
-   *  - Regierungsvorlage: passed on the stated route, with § 23b; none on the
-   *    inferred one.
+   *  - Regierungsvorlage: `stellungnahme-teils` — passed on the stated
+   *    route, where § 23b Abs. 1 GOG-NR admits a Stellungnahme on it; none on
+   *    the inferred one.
    *  - Parlament: § 23b Abs. 1 GOG-NR, „Selbständige Anträge von
    *    Abgeordneten"; § 26 Abs. 4 (five members).
    *  - Kundgemacht: Art. 49 B-VG. */
@@ -313,7 +325,7 @@ export const WEGE: readonly Weg[] = [
     note: 'teils nach einer Regierungsvorlage',
     noteLink: null,
     notFollowed: null,
-    cells: row(['durch', 'stellungnahme', 'offen', 'stellungnahme', 'durch']),
+    cells: row(['durch', 'stellungnahme', 'stellungnahme-teils', 'stellungnahme', 'durch']),
     href: '/entwuerfe?art=als-antrag',
     // No link behind either mark (16.11.2026, `wegCellHref`): the list
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
@@ -352,8 +364,9 @@ export const WEGE: readonly Weg[] = [
    * GOG-NR — a circle the committee invites, not the public, so no blue
    * mark), and „ohne Begutachtung" was false for them. The id and the URL
    * value stay (links exist).
-   *  - Begutachtung: `offen` since 16.11.2026, for that
-   *    Ausschussbegutachtung — the mark an Ausschussantrag carries for the
+   *  - Begutachtung: `teils` since 16.11.2026, for that
+   *    Ausschussbegutachtung (grey, not the outlined blue: § 40 Abs. 1 invites
+   *    „Sachverständige oder andere Auskunftspersonen", not the public) — the mark an Ausschussantrag carries for the
    *    same thing (§ 40); a dash beside the note „teils mit
    *    Ausschussbegutachtung" contradicted it.
    *  - Regierungsvorlage, Parlament: § 23b Abs. 1 GOG-NR.
@@ -366,13 +379,13 @@ export const WEGE: readonly Weg[] = [
     note: 'teils mit Ausschussbegutachtung',
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'offen', 'stellungnahme', 'stellungnahme', 'durch']),
+    cells: row(['entfaellt', 'teils', 'stellungnahme', 'stellungnahme', 'durch']),
     href: '/entwuerfe?begutachtung=ohne&art=vorlage',
   },
   /* The same page for an Initiativantrag (`ityp` 'A'). Art. 41 Abs. 1 B-VG,
    * § 26 Abs. 4 GOG-NR (five members); no Begutachtung: Parliament's
    * research service (RLW, 03.02.2026) — drafts that come from members do
-   * not go into one. Begutachtung `offen` all the same (16.11.2026): a
+   * not go into one. Begutachtung `teils` all the same (16.11.2026): a
    * committee may invite Stellungnahmen (§ 40 Abs. 1 GOG-NR), as the note
    * says and as the Vorlage's row marks it. Parlament: § 23b Abs. 1 GOG-NR. */
   {
@@ -383,7 +396,7 @@ export const WEGE: readonly Weg[] = [
     note: 'von Abgeordneten, teils mit Ausschussbegutachtung',
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'offen', 'entfaellt', 'stellungnahme', 'durch']),
+    cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
     href: '/entwuerfe?begutachtung=ohne&art=antrag',
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
     // under „Alle Initiativanträge", which holds them alone (`antragRowsOf`), at „Parlament"
@@ -395,7 +408,7 @@ export const WEGE: readonly Weg[] = [
    * Abs. 1 admits Stellungnahmen on „Anträge … von Ausschüssen" — one is
    * counted on 14/BUA XXVIII. Until 14.11.2026 the row said „kein eigener
    * Gegenstand im Parlament", which was wrong.
-   *  - Begutachtung: `offen` as in the memo („? (§ 40)"); no
+   *  - Begutachtung: `teils` as in the memo („? (§ 40)"); no
    *    Ministerialentwurf exists.
    *  - Kundgemacht: Art. 49 B-VG.
    * Followed since 14.11.2026: each BUA item has its own page
@@ -411,7 +424,7 @@ export const WEGE: readonly Weg[] = [
     note: null,
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'offen', 'entfaellt', 'stellungnahme', 'durch']),
+    cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
     href: '/entwuerfe?begutachtung=ohne&art=ausschussantrag',
     // No link behind the mark (16.11.2026): an open Ausschussantrag is a row
     // only under „Alle Arten" — under its own option only where „ohne
@@ -425,7 +438,7 @@ export const WEGE: readonly Weg[] = [
    * 1.8.2021) — hence blue. The motion of a third of the Bundesrat's members
    * (§ 21 Abs. 6 GO-BR, type GABR13) is the same route, but whether § 23b
    * covers it is „Offen" in the memo, so the note says so instead of a mark.
-   * Kundgemacht `offen` as in the memo: rare, and most stayed in committee
+   * Kundgemacht `teils` as in the memo: rare, and most stayed in committee
    * (one became BGBl. I Nr. 44/2015). Counts (list 101, 14.11.2026): GABR
    * 3 · 2 · 0 · 2 · 0 and GABR13 0 · 0 · 2 · 4 · 0 in GP XXIV–XXVIII.
    * Followed since 14.11.2026: each has its own page
@@ -444,14 +457,14 @@ export const WEGE: readonly Weg[] = [
     note: 'im Monitor, ohne eigene Liste; beim Antrag eines Drittels ungeklärt, ob eine Stellungnahme möglich ist',
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'entfaellt', 'entfaellt', 'stellungnahme', 'offen']),
+    cells: row(['entfaellt', 'entfaellt', 'entfaellt', 'stellungnahme', 'teils']),
     href: null,
   },
   /* Art. 41 Abs. 2 B-VG; § 23b Abs. 1 GOG-NR (open since 1.8.2021,
    * docs/research/volksbegehren.md § 6). It may take the form of a
    * Gesetzesantrag (Art. 41 Abs. 2, § 3 Abs. 1 VoBeG 2018), so „kein
    * Gesetzestext" (until 14.11.2026) was only partly true. Kundgemacht
-   * `offen`: no law is owed (§ 24 GOG-NR sets deadlines, not an outcome).
+   * `teils`: no law is owed (§ 24 GOG-NR sets deadlines, not an outcome).
    * Followed since 15.11.2026 for its time in the Nationalrat, as an Anliegen
    * an den Nationalrat (`/anliegen`, from GP XXII on, `anliegenIsFollowed`):
    * its course from the Einlangen to the plenary, not what became of it
@@ -468,7 +481,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     gap: VOLKSBEGEHREN_GAP,
-    cells: row(['entfaellt', 'entfaellt', 'entfaellt', 'stellungnahme', 'offen']),
+    cells: row(['entfaellt', 'entfaellt', 'entfaellt', 'stellungnahme', 'teils']),
     href: anliegenListAllHref('volksbegehren'),
     // The open ones, as the Anliegen list opens (16.11.2026); none on most
     // days, which that list says in words.
@@ -480,10 +493,13 @@ export const WEGE: readonly Weg[] = [
    * always, a partial one on demand of a third of either chamber. Art. 45
    * Abs. 1: the majority decides, so a „no" ends the path (memo, „Gesetz mit
    * Volksabstimmung", route table: „fehlt").
-   *  - Entwurf, Begutachtung, Regierungsvorlage: `offen` — „wie Herkunft",
-   *    any of the paths above can lead here.
+   *  - Entwurf, Begutachtung, Regierungsvorlage: `teils` — „wie Herkunft",
+   *    any of the paths above can lead here. Grey, not the outlined blue,
+   *    although a Ministerialentwurf before it took Stellungnahmen
+   *    (07.12.2026, maintainer): the row is the vote, and its Parlament is a
+   *    plain dot too; the windows before it are the rows of its origin.
    *  - Parlament: passed; the vote follows the Beschluss.
-   *  - Kundgemacht: `offen` — only if accepted, then „mit Berufung auf das
+   *  - Kundgemacht: `teils` — only if accepted, then „mit Berufung auf das
    *    Ergebnis der Volksabstimmung" (Art. 48).
    * Not followed: two since 1945 (1978 Zwentendorf, 1994 accession to the
    * EU); a reader for so rare an event would break before the next one. */
@@ -496,7 +512,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     source: BMI_REFERENDA,
     notFollowed: 'zwei seit 1945, zuletzt 1994',
-    cells: row(['offen', 'offen', 'offen', 'durch', 'offen']),
+    cells: row(['teils', 'teils', 'teils', 'durch', 'teils']),
     href: null,
   },
   /* `regulationStations`: a ministry's Verordnung that WAS put out for
@@ -518,7 +534,7 @@ export const WEGE: readonly Weg[] = [
     href: '/entwuerfe?art=verordnung',
   },
   /* § 9 Abs. 4 WFA-GV counts on Verordnungen for which „ein
-   * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `offen` (memo:
+   * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils` (memo:
    * „?"); Kundgemacht BGBl. II (BGBlG § 4 Abs. 1 Z 2). Not followed: that a
    * Verordnung had no Begutachtung is a claim about absence, and no source
    * states it — RIS records the drafts that were put out, never that one
@@ -536,7 +552,7 @@ export const WEGE: readonly Weg[] = [
     note: null,
     noteLink: null,
     notFollowed: 'keine Quelle belegt, dass die Begutachtung fehlte',
-    cells: row(['offen', 'entfaellt', 'entfaellt', 'entfaellt', 'durch']),
+    cells: row(['teils', 'entfaellt', 'entfaellt', 'entfaellt', 'durch']),
     href: null,
   },
   /* A regulator's Verordnung: the Begutachtung is prescribed by law, on the
@@ -563,10 +579,12 @@ export const WEGE: readonly Weg[] = [
    * legislation). They differ only at Regierungsvorlage and Parlament,
    * where none of them allows a Stellungnahme — Parliament refuses it for
    * RVS („Keine Begutachtung bei dem Doktyp "RVS" möglich", 0 Stellungnahmen
-   * on 131 such Vorlagen in GP XXVII and XXVIII) — so `offen` there is true
+   * on 131 such Vorlagen in GP XXVII and XXVIII) — so `teils` there is true
    * for all three, and the note says what a split would have shown.
-   *  - Entwurf, Begutachtung: `offen` — possible (§ 10 Abs. 1 WKG names
-   *    Staatsverträge and Art. 15a agreements), never required. Until
+   *  - Entwurf: `teils`. Begutachtung: `stellungnahme-teils` — possible
+   *    (§ 10 Abs. 1 WKG names Staatsverträge and Art. 15a agreements), never
+   *    required; where one is held, the draft is a Ministerialentwurf open
+   *    to anyone's Stellungnahme. Until
    *    14.11.2026 drawn as `durch`/blue, which claimed more.
    *  - Kundgemacht: BGBl. III (BGBlG § 5 Abs. 1 Z 1; exception § 5 Abs. 3);
    *    a Vereinbarung in BGBl. I with the Nationalrat's approval (§ 3 Z 6),
@@ -587,7 +605,7 @@ export const WEGE: readonly Weg[] = [
     note: 'im Parlament keine Stellungnahme',
     noteLink: null,
     notFollowed: null,
-    cells: row(['offen', 'offen', 'offen', 'offen', 'durch']),
+    cells: row(['teils', 'stellungnahme-teils', 'teils', 'teils', 'durch']),
     href: '/entwuerfe?art=staatsvertraege',
   },
 
@@ -622,7 +640,10 @@ export const WEGE: readonly Weg[] = [
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
    * (`routeOf`, as RIS states it; Salzburg and Oberösterreich compare the
    * Antrag with the Kundmachung, `antrag>lgbl`). The Begutachtung is known
-   * only in Salzburg (decisions.md, „Ohne Begutachtung"). The list's option
+   * only in Salzburg (decisions.md, „Ohne Begutachtung"); where a Land held
+   * one, its law lets the public take part (memo, „Begutachtung": „jede
+   * Person" in K, St, V, Landesbürger in B, O), so `stellungnahme-teils`.
+   * Regierungsvorlage `teils`: some came as a motion. The list's option
    * of the same name (14.11.2026), every Land as the sources. */
   {
     id: 'landesgesetz-ohne-entwurf',
@@ -632,19 +653,22 @@ export const WEGE: readonly Weg[] = [
     note: 'Begutachtung nur in Salzburg feststellbar',
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'offen', 'offen', 'durch', 'durch']),
+    cells: row(['entfaellt', 'stellungnahme-teils', 'teils', 'durch', 'durch']),
     href: `/entwuerfe?begutachtung=ohne&art=landesgesetz&${SOURCE_PARAM}=${LAENDER_SOURCES}`,
   },
   /* A motion of members or of a committee in the Landtag (every Land's
    * constitution or Geschäftsordnung, memo „Wer einen Gesetzesvorschlag in
    * den Landtag bringt"; Wien's committees not verified). No Begutachtung
-   * before it, no Vorlage. Begutachtung `offen` (in the Landtag's column
+   * before it, no Vorlage. Begutachtung `teils` (in the Landtag's column
    * until 16.11.2026; moved so that an Ausschussbegutachtung is drawn in
    * one place at both levels, and the Landtag, which every motion passes,
    * is a dot): a committee MAY put it out for
    * Begutachtung in four Länder (B Art. 68 Abs. 4, K Art. 33 Abs. 2, O
    * Art. 58 Abs. 2, St Art. 68 Abs. 2), by its own decision, nowhere else
-   * by the constitution. Kundgemacht: Art. 97 Abs. 1 B-VG.
+   * by the constitution — so `stellungnahme-teils`: unlike the Bund's
+   * § 40, these are open to the public (B „Jede Landesbürgerin und jeder
+   * Landesbürger", K and St „jede Person", O Landesbürger; memo,
+   * „Begutachtung"). Kundgemacht: Art. 97 Abs. 1 B-VG.
    * Followed only from its end: the law it becomes is a row of
    * `landesgesetz-ohne-entwurf`; the motion before the Kundmachung and a
    * committee's Begutachtung of it the monitor does not read. */
@@ -655,15 +679,15 @@ export const WEGE: readonly Weg[] = [
     note: 'Ausschussbegutachtung in Bgld., Ktn., OÖ, Stmk.',
     noteLink: null,
     notFollowed: 'nur das Gesetz daraus',
-    cells: row(['entfaellt', 'offen', 'entfaellt', 'durch', 'durch']),
+    cells: row(['entfaellt', 'stellungnahme-teils', 'entfaellt', 'durch', 'durch']),
     href: null,
   },
   /* A Land's Volksbegehren, in all nine (B Art. 30, K Art. 31 Abs. 2, N
    * Art. 26, S Art. 21 Abs. 2, St Art. 69, T Art. 37, V Art. 33 Abs. 4, W
    * § 131b WStV; Oberösterreich's Bürgerinitiative, Art. 59, is the next
-   * row). Regierungsvorlage `offen`: in N and S it becomes a Vorlage of the
+   * row). Regierungsvorlage `teils`: in N and S it becomes a Vorlage of the
    * Landesregierung (N Art. 26 Abs. 2, S Art. 21 Abs. 2). Landtag: passed.
-   * Kundgemacht `offen` (memo „?"). Not followed (volksrechte-laender.md,
+   * Kundgemacht `teils` (memo „?"). Not followed (volksrechte-laender.md,
    * 04.12.2026, decision C1): no Landtag register read lists them as a kind
    * of its own (landtagsregister.md), and the Ausführungsgesetze have the
    * Länder announce them in the Landesamtsblatt, the Kärntner Landeszeitung,
@@ -678,7 +702,7 @@ export const WEGE: readonly Weg[] = [
     note: 'Vorlage in Niederösterreich und Salzburg',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
-    cells: row(['entfaellt', 'entfaellt', 'offen', 'durch', 'offen']),
+    cells: row(['entfaellt', 'entfaellt', 'teils', 'durch', 'teils']),
     href: null,
   },
   /* The Land-specific routes, one row (memo, „Wer einen Gesetzesvorschlag
@@ -686,8 +710,9 @@ export const WEGE: readonly Weg[] = [
    * Gemeindeinitiative of the Steiermark (Art. 71 L-VG 2010, 50 Gemeinden),
    * a Volksbegehren of Gemeinden in B (Art. 30 Abs. 1 Z 2, 3), N (Art. 26),
    * T (Art. 37), V (Art. 33), and Oberösterreich's Bürgerinitiative (Art. 59
-   * Oö. L-VG). Begutachtung `offen` as in the memo („? (Art. 58 Abs. 2)" for
-   * O); Landtag passed; Kundgemacht `offen`. Not followed, for the reason
+   * Oö. L-VG). Begutachtung `teils` as in the memo („? (Art. 58 Abs. 2)" for
+   * O): grey, not the outlined blue, until the law says the committee's
+   * Begutachtung covers such an initiative (07.12.2026); Landtag passed; Kundgemacht `teils`. Not followed, for the reason
    * of the row above: a Volksbegehren of Gemeinden is published as the
    * Land's Volksbegehren is, Oberösterreich's Bürgerinitiative in the
    * Amtliche Linzer Zeitung and on the Amtstafel (Oö. Bürgerinnen- und
@@ -701,7 +726,7 @@ export const WEGE: readonly Weg[] = [
     note: 'in sechs Ländern, je Land eigene Form',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
-    cells: row(['entfaellt', 'offen', 'entfaellt', 'durch', 'offen']),
+    cells: row(['entfaellt', 'teils', 'entfaellt', 'durch', 'teils']),
     href: null,
   },
   /* A Land's law put to a Volksabstimmung after the Landtag's Beschluss,
@@ -709,7 +734,7 @@ export const WEGE: readonly Weg[] = [
    * on the Landtag's decision everywhere; also on demand of voters or
    * Gemeinden in B (Art. 33), N (Art. 27), St (Art. 72), T (Art. 39) and V
    * (Art. 35) — five, which the note counts (Land letters are unreadable,
-   * see the row above). Cells as the Bund's row: `offen` before the Landtag
+   * see the row above). Cells as the Bund's row: `teils` before the Landtag
    * („wie Herkunft"), Landtag passed, Kundgemacht only if accepted.
    * Not followed: whether the Länder publish them in a readable form is not
    * checked; volksrechte-laender.md (04.12.2026) read where a Volksbegehren
@@ -723,7 +748,7 @@ export const WEGE: readonly Weg[] = [
     note: 'nach dem Beschluss; in fünf Ländern auch auf Verlangen der Wahlberechtigten',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'Quellen nicht geprüft',
-    cells: row(['offen', 'offen', 'offen', 'durch', 'offen']),
+    cells: row(['teils', 'teils', 'teils', 'durch', 'teils']),
     href: null,
   },
   /* A Verordnung of the Landesregierung (Art. 101 Abs. 1, Art. 18 Abs. 2
@@ -804,16 +829,18 @@ export function wegGroups(): { level: WegLevel; label: string; note: string | nu
 export const WEG_CELL_LABEL: Record<WegCell, string> = {
   durch: 'durchläuft',
   stellungnahme: 'Stellungnahme möglich',
+  'stellungnahme-teils': 'Stellungnahme in manchen Fällen möglich',
+  teils: 'nur in manchen Fällen',
   entfaellt: 'entfällt',
-  offen: 'je nach Fall',
 }
 
-/** The legend: every mark the matrices draw, the dash too (16.11.2026) — „speaks for itself" did not hold beside a „?", the mark of „je nach Fall" until 07.12.2026 (now a grey dot, `wegeMarks.ts`). */
+/** The legend: every mark the matrices draw, the dash too (16.11.2026), each sure mark beside its „in some cases" (07.12.2026, `wegeMarks.ts`). */
 export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
   { cell: 'durch', label: 'Station' },
+  { cell: 'teils', label: 'Station nur in manchen Fällen' },
   // One mark for every way to take part (16.11.2026): a Stellungnahme in the national matrix, a Rückmeldung or an Unterstützung in the others, each row saying which (`WegMatrixRow.takePart`).
   { cell: 'stellungnahme', label: 'Stellungnahme, Rückmeldung oder Unterstützung möglich' },
-  { cell: 'offen', label: 'je nach Fall' },
+  { cell: 'stellungnahme-teils', label: 'Stellungnahme, Rückmeldung oder Unterstützung in manchen Fällen möglich' },
   { cell: 'entfaellt', label: 'entfällt' },
 ]
 
@@ -834,7 +861,7 @@ export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
  * builds each rail, cited at each matrix, so the graphic and the page agree.
  * THE CELLS ARE THE LAW'S, as in `WEGE`: every cell names in a comment the
  * provision or memo passage it stands on; what a memo leaves open is
- * `offen` or left out, never a mark.
+ * `teils` (no Stellungnahme claimed) or left out, never a blue mark.
  */
 export interface WegMatrixStation {
   id: string
@@ -919,9 +946,18 @@ export interface WegMatrix {
   groups: WegMatrixGroup[]
 }
 
-/** What a cell of a row says in words: its own take-part words for the blue mark, the matrix's otherwise. */
+/** „in manchen Fällen" before the closing „möglich" of a take-part phrase: „Rückmeldung möglich" → „Rückmeldung in manchen Fällen möglich". */
+const SOMETIMES = ' in manchen Fällen möglich'
+function sometimes(takePart: string): string {
+  if (!takePart.endsWith(' möglich')) throw new Error(`take-part words must end in „möglich": ${takePart}`)
+  return takePart.slice(0, -' möglich'.length) + SOMETIMES
+}
+
+/** What a cell of a row says in words: its own take-part words for a blue mark, the matrix's otherwise. */
 export function wegCellLabel(row: Pick<WegMatrixRow, 'takePart'>, cell: WegCell): string {
-  return cell === 'stellungnahme' && row.takePart ? row.takePart : WEG_CELL_LABEL[cell]
+  if (cell === 'stellungnahme' && row.takePart) return row.takePart
+  if (cell === 'stellungnahme-teils' && row.takePart) return sometimes(row.takePart)
+  return WEG_CELL_LABEL[cell]
 }
 
 /**
@@ -1113,9 +1149,10 @@ export const EU_MATRIX: WegMatrix = {
         stationLabels: { wirkung: EU_RAIL_DE.name.geltung },
       },
       /* A delegated or implementing act of the Commission.
-       *  - Konsultation: `offen` — the initiative's rail shows it only where
-       *    the portal holds a period before the draft (`showConsultation`,
-       *    euInitiative.ts); no memo says such acts have one.
+       *  - Konsultation: `stellungnahme-teils` — the initiative's rail shows
+       *    it only where the portal holds a period before the draft
+       *    (`showConsultation`, euInitiative.ts); no memo says such acts
+       *    have one, and where one is held anyone can give feedback.
        *  - Vorschlag: at its place the Commission's own station, „Rechtsakt
        *    der Kommission" (euInitiative.ts, track `kommission`), with the
        *    feedback on the draft act: blue — eu-zyklus.md § 3 („Entwurf
@@ -1134,7 +1171,7 @@ export const EU_MATRIX: WegMatrix = {
         note: 'delegiert oder zur Durchführung; Rückmeldung zum Entwurf',
         noteLink: null,
         notFollowed: null,
-        cells: euCells('offen', 'stellungnahme', 'entfaellt', 'durch', 'durch'),
+        cells: euCells('stellungnahme-teils', 'stellungnahme', 'entfaellt', 'durch', 'durch'),
         href: EU_FENSTER_HREF,
         takePart: 'Rückmeldung möglich',
         stationLabels: { vorschlag: 'Rechtsakt der Kommission' },
@@ -1178,7 +1215,7 @@ export const ECI_MATRIX: WegMatrix = {
        *  - Sammlung: blue — Unionsbürger support it (memo, same row); the door
        *    stands while the collection runs (decisions.md, „The door stands
        *    only while the collection runs").
-       *  - Prüfung, Einreichung, Antwort der Kommission: `offen` — only an
+       *  - Prüfung, Einreichung, Antwort der Kommission: `teils` — only an
        *    initiative with a million signatures from a quarter of the Member
        *    States goes on (Art. 3); measured VERIFICATION 7, SUBMITTED 5,
        *    ANSWERED 4 of 28 (decisions.md). After a submission the answer is
@@ -1189,7 +1226,7 @@ export const ECI_MATRIX: WegMatrix = {
         note: 'unterstützen; die Kommission antwortet binnen sechs Monaten mit Gründen',
         noteLink: null,
         notFollowed: null,
-        cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'offen', einreichung: 'offen', antwort: 'offen' },
+        cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' },
         href: EU_BUERGERINITIATIVEN_HREF,
         takePart: 'Unterstützung möglich',
       },
@@ -1283,7 +1320,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
        * the national matrix, which the note links instead of repeating it.
        *  - Eingelangt: passed (Art. 41 Abs. 2: „dem Nationalrat zur
        *    Behandlung vorzulegen").
-       *  - Erste Lesung: `offen` — only on the Nationalrat's decision (§ 69
+       *  - Erste Lesung: `teils` — only on the Nationalrat's decision (§ 69
        *    GOG-NR, volksbegehren.md § 2); the rail shows it „only where
        *    held".
        *  - Ausschuss: blue, a Stellungnahme only — § 23b Abs. 1 GOG-NR; no
@@ -1298,7 +1335,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         noteLink: { label: 'Weg zum Gesetz', href: `${wegHref('volksbegehren')}#weg-volksbegehren` },
         notFollowed: null,
         gap: VOLKSBEGEHREN_GAP,
-        cells: anliegenCells('durch', 'offen', 'stellungnahme', 'durch'),
+        cells: anliegenCells('durch', 'teils', 'stellungnahme', 'durch'),
         href: anliegenListAllHref('volksbegehren'),
         // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
         openHref: anliegenListHref('volksbegehren'),
@@ -1316,7 +1353,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
        *    or, without one within six months, the forwarding to the
        *    responsible member of the Bundesregierung (Abs. 3): 31 of 42
        *    ended so, 10 with a report, 1 „gilt als zurückgezogen".
-       *  - Bundesrat (the column „Nationalrat"): `offen` — the plenary only
+       *  - Bundesrat (the column „Nationalrat"): `teils` — the plenary only
        *    after a report. */
       {
         id: 'anliegen-petition-bundesrat',
@@ -1325,7 +1362,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         noteLink: null,
         source: PARLAMENT_PETITIONEN,
         notFollowed: null,
-        cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'offen'),
+        cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'teils'),
         href: anliegenListAllHref('petition-bundesrat'),
         // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
         openHref: anliegenListHref('petition-bundesrat'),
@@ -1664,12 +1701,21 @@ const TAKE_PART_WORDS = ['Stellungnahme', 'Rückmeldung', 'Unterstützung'] as c
 export function wegLegend(page: WegePage): { cell: WegCell; label: string }[] {
   const rows = wegePageRows(page)
   const drawn = new Set(rows.flatMap((r) => Object.values(r.cells)))
-  const takePart = rows.filter((r) => Object.values(r.cells).includes('stellungnahme')).map((r) => wegCellLabel(r, 'stellungnahme'))
-  const words = TAKE_PART_WORDS.filter((w) => takePart.some((t) => t.includes(w)))
-  const joined = words.length > 1 ? `${words.slice(0, -1).join(', ')} oder ${words.at(-1)}` : (words[0] ?? '')
+  /* Each blue mark names the ways its own cells offer: the outlined one on
+   * /wege stands only on rows without words of their own (Stellungnahme),
+   * on the EU's page only on the Commission's act (Rückmeldung). */
+  const joined = (cell: 'stellungnahme' | 'stellungnahme-teils') => {
+    const said = rows.filter((r) => Object.values(r.cells).includes(cell)).map((r) => wegCellLabel(r, 'stellungnahme'))
+    const words = TAKE_PART_WORDS.filter((w) => said.some((t) => t.includes(w)))
+    return words.length > 1 ? `${words.slice(0, -1).join(', ')} oder ${words.at(-1)}` : (words[0] ?? '')
+  }
   return WEG_LEGEND
     .filter((l) => drawn.has(l.cell))
-    .map((l) => (l.cell === 'stellungnahme' && joined ? { ...l, label: `${joined} möglich` } : l))
+    .map((l) => {
+      if (l.cell === 'stellungnahme' && joined(l.cell)) return { ...l, label: `${joined(l.cell)} möglich` }
+      if (l.cell === 'stellungnahme-teils' && joined(l.cell)) return { ...l, label: `${joined(l.cell)}${SOMETIMES}` }
+      return l
+    })
 }
 
 /**

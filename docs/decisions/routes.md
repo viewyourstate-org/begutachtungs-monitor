@@ -145,12 +145,31 @@ not yet followed, or the EU cycle, starts there.
   before it read as „unknown", while most such cells are known to differ
   by case; what is unsettled in law the row's note says. Not an empty
   circle: beside the ink dot it reads as „does not pass", the dash's word.
+- **„Je nach Fall" is two marks** (07.12.2026, maintainer; `WegCell`,
+  `wegeMarks.ts`): a station that is passed only in some cases (`teils`,
+  the grey dot, „Station nur in manchen Fällen") and a door that opens only
+  in some cases (`stellungnahme-teils`, the blue square outlined, „…in
+  manchen Fällen möglich"). One mark for both left a reader unable to tell
+  them apart. Of 32 cells 5 are a door: the Regierungsvorlage of „als
+  Initiativantrag" (§ 23b), the Begutachtung of a Staatsvertrag (§ 10 WKG,
+  then a Ministerialentwurf), of a Land's law without a joined draft and of
+  a motion in the Landtag (the four Länder's committee Begutachtung is open
+  to the public), and the Konsultation before a Commission act. The Bund's
+  Ausschussbegutachtung stays grey: § 40 GOG-NR invites a circle, not the
+  public. The cells before a Volksabstimmung stay grey although the
+  origin may have taken Stellungnahmen: the row is the vote, and its
+  windows are the rows of its origin. A cell whose law is not read far
+  enough to say who may take part stays grey (the Begutachtung of an
+  initiative of Gemeinden or citizens, memo „?"): a blue mark is a
+  promise. The outlined square links nowhere: no list holds „sometimes".
+  Not a pale fill: no blue pale enough to read as „less" reaches the 3:1 a
+  mark needs on white (WCAG 1.4.11); the edge in the full blue does.
 - **Each thing stands once among the pages of ways** (15./16.11.2026). What
   is a route to a norm is a row, and only a row: a Volksbegehren in the Bund
   or a Land, an initiative of Gemeinden or citizens, and the
   Volksabstimmung, which sits between the Beschluss and the Kundmachung — a
   row with no column of its own (no sixth station), its note saying where
-  it falls, its Kundmachung „je nach Fall". The list „Nicht im Monitor"
+  it falls, its Kundmachung a grey dot („nur in manchen Fällen"). The list „Nicht im Monitor"
   keeps what has no path to a norm or no source: the EP petition (no
   interface, and the portal refuses programs), the Volksbefragung (one so
   far, bound to no law), and the Länder's Volksbefragung, petitions and
@@ -158,7 +177,7 @@ not yet followed, or the EU cycle, starts there.
   only where nobody has read them.
 - **The graphic follows the law, not the code** (14.11.2026). Every cell of
   `app/utils/wege.ts` names in a comment the provision the memo cites for it;
-  what the memo lists under „Offen" is „je nach Fall" or left out, never a
+  what the memo lists under „Offen" is the grey dot or left out, never a blue
   mark. Whether the monitor follows a row is read from the code and named at
   the row. Rows that are a DRAFT in Begutachtung (a Verordnungsentwurf, a
   Land's Gesetzesentwurf) keep their blue mark, and a sibling row or a link
@@ -172,7 +191,7 @@ not yet followed, or the EU cycle, starts there.
   to the list without „Nur offene", never to an empty one; „Richtlinie" to
   the directives Austria has to transpose, and the open feedback windows
   stand behind the two EU stations that carry them. An
-  Ausschussbegutachtung is „je nach Fall" at Begutachtung at both levels,
+  Ausschussbegutachtung is drawn at Begutachtung at both levels (grey in the Bund, outlined blue in the Länder),
   never a dash beside a note that names it and never in the Landtag's
   column. The legend names every mark, the dash too. A blue mark links to
   where that can be done now (`wegCellHref`): the list of exactly the row's

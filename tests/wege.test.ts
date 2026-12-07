@@ -102,8 +102,10 @@ describe('wege matrix', () => {
   it('a Staatsvertrag is always kundgemacht, only the Teil varies (BGBlG §§ 3–5), and takes no Stellungnahme in Parliament (RVS)', () => {
     const w = WEGE.find((x) => x.id === 'staatsvertrag')!
     expect(w.cells.bgbl).toBe('durch')
-    expect(w.cells.rv).toBe('offen')
-    expect(w.cells.parlament).toBe('offen')
+    expect(w.cells.rv).toBe('teils')
+    expect(w.cells.parlament).toBe('teils')
+    // A Begutachtung is possible, never required (§ 10 WKG); where held, anyone may comment.
+    expect(w.cells.begutachtung).toBe('stellungnahme-teils')
     expect(Object.values(w.cells)).not.toContain('stellungnahme')
     expect(w.note).toMatch(/keine Stellungnahme/)
   })
@@ -115,7 +117,7 @@ describe('wege matrix', () => {
     expect(cell('volksbegehren').parlament).toBe('stellungnahme')
     expect(cell('verordnung-ohne-begutachtung').begutachtung).toBe('entfaellt')
     // The Antrag route holds a draft whose Vorlage came first (2/ME → 80 d.B. → 416/A).
-    expect(cell('gesetz-als-antrag').rv).toBe('offen')
+    expect(cell('gesetz-als-antrag').rv).toBe('stellungnahme-teils')
   })
 
   it('a Land row with a blue Begutachtung points to the law per Land, not to one right', () => {
@@ -142,13 +144,29 @@ describe('wege matrix', () => {
     const blue = (j: keyof typeof WEGE_PAGES) => wegLegend(WEGE_PAGES[j]).find((l) => l.cell === 'stellungnahme')!.label
     expect(blue(WEGE_STATE)).toBe('Stellungnahme oder Unterstützung möglich')
     expect(blue('eu')).toBe('Rückmeldung oder Unterstützung möglich')
+    // The outlined one names only the ways its own cells offer (07.12.2026).
+    const sometimes = (j: keyof typeof WEGE_PAGES) => wegLegend(WEGE_PAGES[j]).find((l) => l.cell === 'stellungnahme-teils')!.label
+    expect(sometimes(WEGE_STATE)).toBe('Stellungnahme in manchen Fällen möglich')
+    expect(sometimes('eu')).toBe('Rückmeldung in manchen Fällen möglich')
   })
 
-  it('an Ausschussbegutachtung is drawn in one place: „je nach Fall" at Begutachtung, at both levels (16.11.2026)', () => {
-    for (const id of ['vorlage-ohne-begutachtung', 'antrag-ohne-begutachtung', 'ausschussantrag', 'landtag-antrag']) {
-      const w = WEGE.find((x) => x.id === id)!
-      expect(w.cells.begutachtung, id).toBe('offen')
+  it('an outlined blue cell says „in manchen Fällen" in its row\'s own words, and never links (07.12.2026)', () => {
+    for (const m of WEG_MATRICES) {
+      for (const r of m.groups.flatMap(wegGroupRows)) {
+        for (const [station, c] of Object.entries(r.cells)) {
+          if (c !== 'stellungnahme-teils') continue
+          expect(wegCellLabel(r, c), r.id).toMatch(/ in manchen Fällen möglich$/)
+          expect(wegCellHref(r, station), r.id).toBeNull()
+        }
+      }
     }
+  })
+
+  it('an Ausschussbegutachtung is drawn in one place, at Begutachtung: grey in the Bund (§ 40 GOG-NR invites), outlined blue in the Länder (open to the public)', () => {
+    for (const id of ['vorlage-ohne-begutachtung', 'antrag-ohne-begutachtung', 'ausschussantrag']) {
+      expect(WEGE.find((x) => x.id === id)!.cells.begutachtung, id).toBe('teils')
+    }
+    expect(WEGE.find((x) => x.id === 'landtag-antrag')!.cells.begutachtung).toBe('stellungnahme-teils')
     // The Landtag itself every motion passes.
     expect(WEGE.find((x) => x.id === 'landtag-antrag')!.cells.parlament).toBe('durch')
   })
@@ -262,7 +280,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe('/eu-recht#eu-umsetzung')
     expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe('/eu-recht#eu-fenster')
     expect(EU_MATRIX.stations.map((s) => s.href)).toEqual(['/eu-recht#eu-fenster', '/eu-recht#eu-fenster', null, null, null])
-    expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'offen', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
+    expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'stellungnahme-teils', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteLink).toEqual(EU_IMPLEMENTING_LIST)
     // The seam back (16.11.2026): the note's own words lead to the country's ways.
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').note).toBe('Umsetzung durch Bund oder Land')
@@ -273,7 +291,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     const n = EU_BUERGERINITIATIVE_DE.name
     expect(ECI_MATRIX.stations.map((s) => s.label)).toEqual([n.registrierung, n.sammlung, n.pruefung, n.einreichung, n.antwort])
     const r = rowOf(ECI_MATRIX, 'eu-buergerinitiative')
-    expect(r.cells).toEqual({ registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'offen', einreichung: 'offen', antwort: 'offen' })
+    expect(r.cells).toEqual({ registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' })
     expect(wegCellLabel(r, 'stellungnahme')).toBe('Unterstützung möglich')
     expect(r.note).toContain('die Kommission antwortet binnen sechs Monaten mit Gründen')
     expect(r.href).toBe('/eu-recht#eu-buergerinitiativen')
@@ -290,14 +308,14 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
       expect(r.source?.href).toMatch(/^https:\/\/www\.parlament\.gv\.at\//)
     }
     const vb = rowOf(ANLIEGEN_MATRIX, 'anliegen-volksbegehren')
-    expect(vb.cells).toEqual({ eingebracht: 'durch', 'erste-lesung': 'offen', ausschuss: 'stellungnahme', nationalrat: 'durch' })
+    expect(vb.cells).toEqual({ eingebracht: 'durch', 'erste-lesung': 'teils', ausschuss: 'stellungnahme', nationalrat: 'durch' })
     expect(wegCellLabel(vb, 'stellungnahme')).toBe('Stellungnahme möglich')
     expect(vb.stationLabels?.eingebracht).toBe('Eingelangt')
     // Its way to a law is the national row, linked, not repeated.
     expect(vb.noteLink?.href).toBe(`${wegHref('volksbegehren')}#weg-volksbegehren`)
     // The Petition an den Bundesrat (§ 25 GO-BR): its rail's own names for two columns, the plenary only after a report.
     const br = rowOf(ANLIEGEN_MATRIX, 'anliegen-petition-bundesrat')
-    expect(br.cells).toEqual({ eingebracht: 'durch', 'erste-lesung': 'entfaellt', ausschuss: 'stellungnahme', nationalrat: 'offen' })
+    expect(br.cells).toEqual({ eingebracht: 'durch', 'erste-lesung': 'entfaellt', ausschuss: 'stellungnahme', nationalrat: 'teils' })
     expect(br.stationLabels).toEqual({ nationalrat: 'Bundesrat' })
     expect(wegCellLabel(br, 'stellungnahme')).toBe('Unterstützung und Stellungnahme möglich')
     expect(br.source?.href).toMatch(/^https:\/\/www\.parlament\.gv\.at\//)
@@ -370,7 +388,7 @@ describe('the Volksabstimmung, a station of a law\'s path (16.11.2026)', () => {
   it('is a row for the Bund and one for the Länder: after the Beschluss, kundgemacht only if accepted, not followed', () => {
     for (const id of ['gesetz-volksabstimmung', 'landesgesetz-volksabstimmung'] as const) {
       const w = WEGE.find((x) => x.id === id)!
-      expect(w.cells, id).toEqual({ entwurf: 'offen', begutachtung: 'offen', rv: 'offen', parlament: 'durch', bgbl: 'offen' })
+      expect(w.cells, id).toEqual({ entwurf: 'teils', begutachtung: 'teils', rv: 'teils', parlament: 'durch', bgbl: 'teils' })
       expect(w.notFollowed, id).not.toBeNull()
       expect(w.href, id).toBeNull()
     }
