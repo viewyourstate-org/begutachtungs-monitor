@@ -159,7 +159,7 @@ import {
   wegeNutzungDescriptionDe,
   wegeNutzungGroups,
   wegeNutzungLedeDe,
-  wegeNutzungLeftOutDe,
+  wegeNutzungUnreadableDe,
   type WegeNutzungRow,
 } from '#shared/utils/wegeNutzung'
 import { gpYearsShortDe } from '#shared/utils/gp'
@@ -403,7 +403,7 @@ const wegePeriods = WEGE_NUTZUNG.periods
  */
 const spanPieces = (gp: string): string[] => (gpYearsShortDe(gp) ?? '').replace(/([– ])/g, '$1\n').split('\n')
 const wegeGroups = wegeNutzungGroups()
-const wegeGaps = wegeNutzungLeftOutDe()
+const wegeUnreadable = wegeNutzungUnreadableDe()
 const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
   row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'ink' }))
 const SOURCES_WEGE: SourceEntry[] = [
@@ -922,7 +922,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           </section>
         </TableFrame>
       </ChartFigure>
-      <GapNote v-for="g in wegeGaps" :key="g" class="mt-4 text-sm" :text="g" />
+      <GapNote v-if="wegeUnreadable" class="mt-4 text-sm" :text="wegeUnreadable" />
       <template #credits>
         <SectionCredits :as-of="formatDateDe(WEGE_NUTZUNG.countedOn)" :sources="SOURCES_WEGE" :marked="false" own="Zählung">
           <SourceItems :sources="SOURCES_WEGE" />

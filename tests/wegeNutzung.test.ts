@@ -14,7 +14,7 @@ import {
   wegeNutzungDescriptionDe,
   wegeNutzungGroups,
   wegeNutzungLedeDe,
-  wegeNutzungLeftOutDe,
+  wegeNutzungUnreadableDe,
   wegeNutzungRows,
   yearsCounted,
   type WegeNutzungRecord,
@@ -135,14 +135,9 @@ describe('the words', () => {
 
   it('caption the whole once and name what is left out with its lead word', () => {
     expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.')
-    // One gap sentence per gap, each with its own lead word (review, 07.12.2026).
-    expect(wegeNutzungLeftOutDe()).toEqual([
-      'Nicht im Monitor: Zahlen für die Länder. Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken.',
-      'Nicht im Monitor: Gesetzesentwürfe, die nur im RIS stehen. Die Zeile der Ministerialentwürfe zählt die, die das Parlament führt.',
-      'Nicht im Monitor: Wege, denen der Monitor nicht folgt, wie Verordnungen ohne Begutachtung.',
-      'Nicht lesbar: 35 Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.',
-    ])
-    expect(wegeNutzungLeftOutDe({ ...r, risUnclassified: 0 })).toHaveLength(3)
+    // Only the reading gap stands under the table; what is left out by design is the Methode's (07.12.2026).
+    expect(wegeNutzungUnreadableDe()).toBe('Nicht lesbar: 35 Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.')
+    expect(wegeNutzungUnreadableDe({ ...r, risUnclassified: 0 })).toBeNull()
     expect(wegeNutzungDescriptionDe()).toBe('Dazu, wie oft welcher Weg genutzt wurde, seit der XXII. Gesetzgebungsperiode.')
     expect(WEGE_NUTZUNG_KIND_DE['bundesrat-antrag'].note).toBe('auch Anträge eines Drittels seiner Mitglieder')
     expect(wegeNutzungLedeDe()).toBe('Der letzte Abschnitt zählt seit der XXII. Gesetzgebungsperiode, wie oft welcher Weg genutzt wurde, Verordnungsentwürfe eingeschlossen.')

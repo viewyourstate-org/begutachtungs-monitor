@@ -1,7 +1,8 @@
 <!--
   How `/zahlen#wege` was counted (07.12.2026): what one row counts, why a
-  column is a count per year, and where a source starts later than a
-  period. The definitions are the script's (`scripts/corpus/wegeNutzung.ts`).
+  column is a count per year, where a source starts later than a period,
+  and what the section leaves out by design (here, not as gap lines under
+  the chart: `wegeNutzungUnreadableDe`). The definitions are the script's (`scripts/corpus/wegeNutzung.ts`).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions/ui.md, „A method text is the credit line in full
@@ -57,6 +58,16 @@ import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
         zu dünn für eine verlässliche Seite. Ein Volksbegehren zählt in der
         Periode, in der es im Nationalrat einlangte, nicht in der, in der es
         unterschrieben wurde.
+      </dd>
+    </div>
+    <div>
+      <dt>Nicht gezählt sind die Länder, Entwürfe nur im RIS und Wege, denen der Monitor nicht folgt</dt>
+      <dd>
+        Die Landtage haben eigene Perioden, die sich mit denen des
+        Nationalrats nicht decken. Gesetzesentwürfe, die nur im RIS stehen,
+        fehlen, weil die Zeile der Ministerialentwürfe die zählt, die das
+        Parlament führt. Verordnungen ohne Begutachtung und andere Wege,
+        denen der Monitor nicht folgt, haben keine Zeile.
       </dd>
     </div>
   </dl>

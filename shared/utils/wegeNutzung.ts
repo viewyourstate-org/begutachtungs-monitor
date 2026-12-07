@@ -264,20 +264,16 @@ export function wegeNutzungCaptionDe(r: WegeNutzungRecord = WEGE_NUTZUNG): strin
 export const WEGE_NUTZUNG_NAME_HEAD_DE = 'Art'
 
 /**
- * What the section leaves out, one gap sentence each, as two gaps are never
- * one sentence (`docs/decisions/ui.md`): the Länder and the drafts only RIS
- * holds by design, the ways the monitor does not follow, and the RIS records
- * whose title says neither Gesetz nor Verordnung.
+ * The one gap under the table: the RIS records whose title says neither
+ * Gesetz nor Verordnung, a reading that failed; null when there are none.
+ * What the section leaves out by design (the Länder, drafts only RIS holds,
+ * the ways the monitor does not follow) is the Methode's (`MethodZahlenWege`,
+ * 07.12.2026, maintainer: four lead lines under the chart read as warnings;
+ * `docs/decisions/ui.md`, „A list's notes state, they do not explain").
  */
-export function wegeNutzungLeftOutDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string[] {
-  return [
-    gapDe('outOfScope', 'Zahlen für die Länder. Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken.'),
-    gapDe('outOfScope', 'Gesetzesentwürfe, die nur im RIS stehen. Die Zeile der Ministerialentwürfe zählt die, die das Parlament führt.'),
-    gapDe('outOfScope', 'Wege, denen der Monitor nicht folgt, wie Verordnungen ohne Begutachtung.'),
-    ...(r.risUnclassified > 0
-      ? [gapDe('unreadable', `${formatNumberDe(r.risUnclassified)} Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.`)]
-      : []),
-  ]
+export function wegeNutzungUnreadableDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string | null {
+  if (r.risUnclassified === 0) return null
+  return gapDe('unreadable', `${formatNumberDe(r.risUnclassified)} Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.`)
 }
 
 /** The page's description for search results and link previews, after `bedingungenDescriptionDe`, set by the page. */
