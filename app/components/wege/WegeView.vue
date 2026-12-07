@@ -32,7 +32,7 @@
  *
  * All copy is in `app/utils/wege.ts`.
  */
-import { WEG_INSTRUMENT_LEVEL_LABEL, WEGE_COPY, WEGE_PAGES, type WegeJurisdiction, wegLegend, wegSelected } from '~/utils/wege'
+import { WEG_INSTRUMENT_LEVEL_LABEL, WEGE_COPY, WEGE_PAGES, type WegCell, type WegeJurisdiction, wegLegend, wegSelected } from '~/utils/wege'
 import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SECTION_BAR } from '~/utils/wegeMarks'
 
 const props = defineProps<{
@@ -41,6 +41,8 @@ const props = defineProps<{
 
 const page = computed(() => WEGE_PAGES[props.jurisdiction])
 const legend = computed(() => wegLegend(page.value))
+/* The marks that stand in the legend's second column, beside their sure mark. */
+const SOMETIMES = new Set<WegCell>(['teils', 'stellungnahme-teils'])
 
 usePageSeo({ title: () => page.value.title, description: () => page.value.description })
 
@@ -75,15 +77,19 @@ const selected = computed(() => wegSelected(page.value, route.query.weg))
       <!-- The legend in the card's head, above the first column header: it
            scrolls away with the page, the station names stay. Only the
            marks this page draws (`wegLegend`).
-           ONE LINE OVER THE TABLE, ONE ENTRY PER LINE OVER THE RAILS
-           (16.11.2026): the legend switches with the matrices, at the same
-           card width — 48rem here is the card's 50rem less the row's
-           padding. A free flex-wrap broke wherever the text ran out, 2 + 2
-           with the second column at a different x on each line. -->
+           PAIRS OVER THE TABLE, ONE ENTRY PER LINE OVER THE RAILS
+           (07.12.2026, maintainer; one line from 16.11.2026 until five
+           entries no longer fitted): the legend switches with the matrices,
+           at the same card width — 48rem here is the card's 50rem less the
+           row's padding. Over the table each sure mark stands in the first
+           column and its „in manchen Fällen" beside it in the second, placed
+           by column, so a page without one of a pair shifts nothing. A free
+           flex-wrap broke wherever the text ran out, with the second line
+           at a different x. -->
       <template #header>
         <div class="@container">
-          <ul class="flex flex-col gap-y-2 text-sm text-ink-secondary @[48rem]:flex-row @[48rem]:flex-wrap @[48rem]:gap-x-6">
-            <li v-for="item in legend" :key="item.cell" class="inline-flex items-center gap-2">
+          <ul class="grid grid-cols-1 gap-y-2 text-sm text-ink-secondary @[48rem]:grid-cols-[auto_auto] @[48rem]:justify-start @[48rem]:gap-x-10">
+            <li v-for="item in legend" :key="item.cell" class="inline-flex items-center gap-2" :class="SOMETIMES.has(item.cell) ? '@[48rem]:col-start-2' : '@[48rem]:col-start-1'">
               <span class="inline-flex w-4 justify-center" aria-hidden="true">
                 <span :class="WEG_MARK_CLASS[item.cell]">{{ WEG_MARK_GLYPH[item.cell] }}</span>
               </span>

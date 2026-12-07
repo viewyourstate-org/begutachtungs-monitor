@@ -31,7 +31,8 @@
  * legend. `selected` marks one row in ink (selection is ink) with
  * `aria-current`, for the draft pages that link here with their own path.
  *
- * A blue mark is a link since 16.11.2026 (`wegCellHref`): to where that can
+ * A filled blue mark is a link since 16.11.2026 (`wegCellHref`; the outlined one,
+ * „in manchen Fällen", links nowhere): to where that can
  * be done now, the list of the row's kind at that station with only the
  * open ones. The mark stays the mark — same square, same place — and the
  * link around it is a target of at least 36 px laid over the row without

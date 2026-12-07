@@ -150,6 +150,13 @@ describe('wege matrix', () => {
     expect(sometimes('eu')).toBe('Rückmeldung in manchen Fällen möglich')
   })
 
+  it('a row names only the way to take part; „möglich" and „in manchen Fällen" are said in one place (possibleDe)', () => {
+    for (const m of WEG_MATRICES) for (const r of m.groups.flatMap(wegGroupRows)) if (r.takePart) expect(r.takePart, r.id).not.toMatch(/möglich|Fällen/)
+    expect(wegCellLabel({ takePart: 'Rückmeldung' }, 'stellungnahme')).toBe('Rückmeldung möglich')
+    expect(wegCellLabel({ takePart: 'Rückmeldung' }, 'stellungnahme-teils')).toBe('Rückmeldung in manchen Fällen möglich')
+    expect(wegCellLabel({}, 'stellungnahme-teils')).toBe('Stellungnahme in manchen Fällen möglich')
+  })
+
   it('an outlined blue cell says „in manchen Fällen" in its row\'s own words, and never links (07.12.2026)', () => {
     for (const m of WEG_MATRICES) {
       for (const r of m.groups.flatMap(wegGroupRows)) {

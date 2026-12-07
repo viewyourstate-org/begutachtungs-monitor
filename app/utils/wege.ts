@@ -103,8 +103,8 @@ export const WEGE_PATH_OF: Record<WegeJurisdiction, string> = {
  *
  * „JE NACH FALL" SPLIT IN TWO (07.12.2026, maintainer): one grey mark for
  * „it depends" left a reader unable to tell a door that sometimes opens
- * from a station that sometimes happens. Of 32 such cells 5 are a door
- * (the outlined square), 27 a station (the grey dot); each cell's comment
+ * from a station that sometimes happens. Of 32 such cells 4 are a door
+ * (the outlined square), 28 a station (the grey dot); each cell's comment
  * names its provision. Where the law is not read far enough to say who
  * may take part, the cell stays grey: a blue mark is a promise.
  */
@@ -640,10 +640,11 @@ export const WEGE: readonly Weg[] = [
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
    * (`routeOf`, as RIS states it; Salzburg and Oberösterreich compare the
    * Antrag with the Kundmachung, `antrag>lgbl`). The Begutachtung is known
-   * only in Salzburg (decisions.md, „Ohne Begutachtung"); where a Land held
-   * one, its law lets the public take part (memo, „Begutachtung": „jede
-   * Person" in K, St, V, Landesbürger in B, O), so `stellungnahme-teils`.
-   * Regierungsvorlage `teils`: some came as a motion. The list's option
+   * only in Salzburg (decisions.md, „Ohne Begutachtung"). `teils`, the
+   * grey dot, not the outlined blue (07.12.2026, review): the memo's route
+   * table marks this row's Begutachtung „?", and Salzburg, the one Land
+   * where it can be seen, does not regulate who may comment (memo,
+   * „Begutachtung"). Regierungsvorlage `teils`: some came as a motion. The list's option
    * of the same name (14.11.2026), every Land as the sources. */
   {
     id: 'landesgesetz-ohne-entwurf',
@@ -653,7 +654,7 @@ export const WEGE: readonly Weg[] = [
     note: 'Begutachtung nur in Salzburg feststellbar',
     noteLink: null,
     notFollowed: null,
-    cells: row(['entfaellt', 'stellungnahme-teils', 'teils', 'durch', 'durch']),
+    cells: row(['entfaellt', 'teils', 'teils', 'durch', 'durch']),
     href: `/entwuerfe?begutachtung=ohne&art=landesgesetz&${SOURCE_PARAM}=${LAENDER_SOURCES}`,
   },
   /* A motion of members or of a committee in the Landtag (every Land's
@@ -825,11 +826,23 @@ export function wegGroups(): { level: WegLevel; label: string; note: string | nu
   }))
 }
 
+/**
+ * A way to take part, said as possible, always or in some cases:
+ * „Rückmeldung möglich", „Rückmeldung in manchen Fällen möglich". The one
+ * place the phrase is built (07.12.2026, review): rows hold only the noun
+ * (`WegMatrixRow.takePart`), so a second language replaces this function,
+ * not a cut at the end of a German string. A declaration, so the constants
+ * below may call it while the module loads.
+ */
+export function possibleDe(ways: string, sometimes: boolean): string {
+  return sometimes ? `${ways} in manchen Fällen möglich` : `${ways} möglich`
+}
+
 /** What a cell says in words — beside the mark, or for a screen reader. */
 export const WEG_CELL_LABEL: Record<WegCell, string> = {
   durch: 'durchläuft',
-  stellungnahme: 'Stellungnahme möglich',
-  'stellungnahme-teils': 'Stellungnahme in manchen Fällen möglich',
+  stellungnahme: possibleDe('Stellungnahme', false),
+  'stellungnahme-teils': possibleDe('Stellungnahme', true),
   teils: 'nur in manchen Fällen',
   entfaellt: 'entfällt',
 }
@@ -839,8 +852,8 @@ export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
   { cell: 'durch', label: 'Station' },
   { cell: 'teils', label: 'Station nur in manchen Fällen' },
   // One mark for every way to take part (16.11.2026): a Stellungnahme in the national matrix, a Rückmeldung or an Unterstützung in the others, each row saying which (`WegMatrixRow.takePart`).
-  { cell: 'stellungnahme', label: 'Stellungnahme, Rückmeldung oder Unterstützung möglich' },
-  { cell: 'stellungnahme-teils', label: 'Stellungnahme, Rückmeldung oder Unterstützung in manchen Fällen möglich' },
+  { cell: 'stellungnahme', label: possibleDe('Stellungnahme, Rückmeldung oder Unterstützung', false) },
+  { cell: 'stellungnahme-teils', label: possibleDe('Stellungnahme, Rückmeldung oder Unterstützung', true) },
   { cell: 'entfaellt', label: 'entfällt' },
 ]
 
@@ -888,7 +901,7 @@ export interface WegMatrixRow {
   gap?: string
   cells: Record<string, WegCell>
   href: string | null
-  /** What the blue mark means on this row („Rückmeldung möglich"); the national words (`WEG_CELL_LABEL`) where absent. */
+  /** How one takes part at this row's blue marks, the noun only („Rückmeldung"; `possibleDe` says it); „Stellungnahme" where absent. */
   takePart?: string
   /** A station's name on this row's own rail where it differs from the column's („Eingelangt" for a Volksbegehren). */
   stationLabels?: Record<string, string>
@@ -946,17 +959,9 @@ export interface WegMatrix {
   groups: WegMatrixGroup[]
 }
 
-/** „in manchen Fällen" before the closing „möglich" of a take-part phrase: „Rückmeldung möglich" → „Rückmeldung in manchen Fällen möglich". */
-const SOMETIMES = ' in manchen Fällen möglich'
-function sometimes(takePart: string): string {
-  if (!takePart.endsWith(' möglich')) throw new Error(`take-part words must end in „möglich": ${takePart}`)
-  return takePart.slice(0, -' möglich'.length) + SOMETIMES
-}
-
-/** What a cell of a row says in words: its own take-part words for a blue mark, the matrix's otherwise. */
+/** What a cell of a row says in words: a blue mark in the row's own way to take part, any other mark in the matrix's words. */
 export function wegCellLabel(row: Pick<WegMatrixRow, 'takePart'>, cell: WegCell): string {
-  if (cell === 'stellungnahme' && row.takePart) return row.takePart
-  if (cell === 'stellungnahme-teils' && row.takePart) return sometimes(row.takePart)
+  if (cell === 'stellungnahme' || cell === 'stellungnahme-teils') return possibleDe(row.takePart ?? 'Stellungnahme', cell === 'stellungnahme-teils')
   return WEG_CELL_LABEL[cell]
 }
 
@@ -1129,7 +1134,7 @@ export const EU_MATRIX: WegMatrix = {
         href: EU_UMSETZUNG_HREF,
         // The marks lead to the open windows, as both station headers do (16.11.2026).
         openHref: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung möglich',
+        takePart: 'Rückmeldung',
         stationLabels: { wirkung: EU_RAIL_DE.name.umsetzung },
       },
       /* A regulation on a legislative proposal: the directive's cells, the
@@ -1145,14 +1150,16 @@ export const EU_MATRIX: WegMatrix = {
         notFollowed: null,
         cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
         href: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung möglich',
+        takePart: 'Rückmeldung',
         stationLabels: { wirkung: EU_RAIL_DE.name.geltung },
       },
       /* A delegated or implementing act of the Commission.
        *  - Konsultation: `stellungnahme-teils` — the initiative's rail shows
        *    it only where the portal holds a period before the draft
        *    (`showConsultation`, euInitiative.ts); no memo says such acts
-       *    have one, and where one is held anyone can give feedback.
+       *    have one, and where one is held anyone can give feedback
+       *    (eu-zyklus.md § 3, „Fahrplan / Aufforderung zur Stellungnahme",
+       *    „jede Person").
        *  - Vorschlag: at its place the Commission's own station, „Rechtsakt
        *    der Kommission" (euInitiative.ts, track `kommission`), with the
        *    feedback on the draft act: blue — eu-zyklus.md § 3 („Entwurf
@@ -1173,7 +1180,7 @@ export const EU_MATRIX: WegMatrix = {
         notFollowed: null,
         cells: euCells('stellungnahme-teils', 'stellungnahme', 'entfaellt', 'durch', 'durch'),
         href: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung möglich',
+        takePart: 'Rückmeldung',
         stationLabels: { vorschlag: 'Rechtsakt der Kommission' },
       },
     ],
@@ -1228,7 +1235,7 @@ export const ECI_MATRIX: WegMatrix = {
         notFollowed: null,
         cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' },
         href: EU_BUERGERINITIATIVEN_HREF,
-        takePart: 'Unterstützung möglich',
+        takePart: 'Unterstützung',
       },
     ],
   })],
@@ -1300,7 +1307,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         notFollowed: null,
         cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
         href: anliegenListHref('petition'),
-        takePart: 'Unterstützung und Stellungnahme möglich',
+        takePart: 'Unterstützung und Stellungnahme',
       },
       /* § 100 Abs. 1 Z 2, Abs. 2 GOG-NR: 500 Austrian citizens from 16,
        * signed by hand. Cells and their sources as the Petition's; the first
@@ -1314,7 +1321,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         notFollowed: null,
         cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
         href: anliegenListHref('buergerinitiative'),
-        takePart: 'Unterstützung und Stellungnahme möglich',
+        takePart: 'Unterstützung und Stellungnahme',
       },
       /* Art. 41 Abs. 2 B-VG; its way to a law is the row `volksbegehren` of
        * the national matrix, which the note links instead of repeating it.
@@ -1339,7 +1346,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         href: anliegenListAllHref('volksbegehren'),
         // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
         openHref: anliegenListHref('volksbegehren'),
-        takePart: 'Stellungnahme möglich',
+        takePart: 'Stellungnahme',
         stationLabels: { eingebracht: 'Eingelangt' },
       },
       /* § 25 GO-BR: handed in by a member of the Bundesrat (Abs. 1),
@@ -1366,7 +1373,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         href: anliegenListAllHref('petition-bundesrat'),
         // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
         openHref: anliegenListHref('petition-bundesrat'),
-        takePart: 'Unterstützung und Stellungnahme möglich',
+        takePart: 'Unterstützung und Stellungnahme',
         stationLabels: { nationalrat: 'Bundesrat' },
       },
     ],
@@ -1705,15 +1712,14 @@ export function wegLegend(page: WegePage): { cell: WegCell; label: string }[] {
    * /wege stands only on rows without words of their own (Stellungnahme),
    * on the EU's page only on the Commission's act (Rückmeldung). */
   const joined = (cell: 'stellungnahme' | 'stellungnahme-teils') => {
-    const said = rows.filter((r) => Object.values(r.cells).includes(cell)).map((r) => wegCellLabel(r, 'stellungnahme'))
+    const said = rows.filter((r) => Object.values(r.cells).includes(cell)).map((r) => r.takePart ?? 'Stellungnahme')
     const words = TAKE_PART_WORDS.filter((w) => said.some((t) => t.includes(w)))
     return words.length > 1 ? `${words.slice(0, -1).join(', ')} oder ${words.at(-1)}` : (words[0] ?? '')
   }
   return WEG_LEGEND
     .filter((l) => drawn.has(l.cell))
     .map((l) => {
-      if (l.cell === 'stellungnahme' && joined(l.cell)) return { ...l, label: `${joined(l.cell)} möglich` }
-      if (l.cell === 'stellungnahme-teils' && joined(l.cell)) return { ...l, label: `${joined(l.cell)}${SOMETIMES}` }
+      if ((l.cell === 'stellungnahme' || l.cell === 'stellungnahme-teils') && joined(l.cell)) return { ...l, label: possibleDe(joined(l.cell), l.cell === 'stellungnahme-teils') }
       return l
     })
 }

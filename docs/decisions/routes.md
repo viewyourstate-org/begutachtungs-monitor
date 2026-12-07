@@ -139,7 +139,7 @@ not yet followed, or the EU cycle, starts there.
   one, to „Ausschussantrag" otherwise (`wegFor`, `MotionDraft`); until
   the branch review it led to its own row whatever was known, which under
   „Gesetz ohne Entwurf" claimed no draft where there was one.
-- **„Je nach Fall" is a grey dot** (07.12.2026, maintainer; `wegeMarks.ts`),
+- **A station only in some cases is a grey dot** (07.12.2026, maintainer; `wegeMarks.ts`; a door only in some cases is the next entry's),
   the station dot's size in `/rechtslage`'s grey for „only some", so a row
   reads always · in some cases · never (ink dot, grey dot, dash). The „?"
   before it read as „unknown", while most such cells are known to differ
@@ -150,11 +150,13 @@ not yet followed, or the EU cycle, starts there.
   the grey dot, „Station nur in manchen Fällen") and a door that opens only
   in some cases (`stellungnahme-teils`, the blue square outlined, „…in
   manchen Fällen möglich"). One mark for both left a reader unable to tell
-  them apart. Of 32 cells 5 are a door: the Regierungsvorlage of „als
+  them apart. Of 32 cells 4 are a door: the Regierungsvorlage of „als
   Initiativantrag" (§ 23b), the Begutachtung of a Staatsvertrag (§ 10 WKG,
-  then a Ministerialentwurf), of a Land's law without a joined draft and of
-  a motion in the Landtag (the four Länder's committee Begutachtung is open
-  to the public), and the Konsultation before a Commission act. The Bund's
+  then a Ministerialentwurf) and of a motion in the Landtag (the four
+  Länder's committee Begutachtung is open to the public), and the
+  Konsultation before a Commission act. A Land's law without a joined
+  draft stays grey at Begutachtung: the memo marks it „?", and Salzburg, the
+  one Land where it can be seen, does not regulate who may comment. The Bund's
   Ausschussbegutachtung stays grey: § 40 GOG-NR invites a circle, not the
   public. The cells before a Volksabstimmung stay grey although the
   origin may have taken Stellungnahmen: the row is the vote, and its
@@ -193,7 +195,7 @@ not yet followed, or the EU cycle, starts there.
   stand behind the two EU stations that carry them. An
   Ausschussbegutachtung is drawn at Begutachtung at both levels (grey in the Bund, outlined blue in the Länder),
   never a dash beside a note that names it and never in the Landtag's
-  column. The legend names every mark, the dash too. A blue mark links to
+  column. The legend names every mark, the dash too. A blue mark (the filled one; the outlined one links nowhere) links to
   where that can be done now (`wegCellHref`): the list of exactly the row's
   kind at that station with „Stellungnahme möglich" on, written by the
   list's own query helpers; the Anliegen list of the kind with its open
