@@ -272,7 +272,12 @@ the reasoning in full stands in that component's header comment.
   alle neun Länder", under the table until that day, where it read as a
   section of its own; each Land's opened row links it. A row of its own
   would read as one more Land, and a line per row would say it nine
-  times.
+  times. A gap sentence about what the monitor leaves out of a table's
+  subject stands under the sheet in `text-sm`, as the note under
+  `/datenlage`'s Anliegen sheet, before the credit line, never in the
+  strip, which is about the rows (maintainer, 07.12.2026: „Nicht im
+  Monitor: die Verfahren der Länder" under „Volksrechte"; above the table
+  until then).
   What a table rests on and leaves out stands in its „Methode", not in a
   section at the foot of the page („Was diese Seite nicht sagt" until the
   same day, far from the „nicht geregelt" it qualified). One thing, one

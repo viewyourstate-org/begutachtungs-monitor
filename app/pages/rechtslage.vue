@@ -237,8 +237,8 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           </p>
         </template>
       </RechtslageTable>
-      <!-- Below the table, not in its foot: the foot holds what is true of every row, this note what the monitor leaves out (maintainer, 07.12.2026). -->
-      <GapNote kind="outOfScope" as="p" class="mt-3">
+      <!-- Below the sheet, not in its foot (`docs/decisions/ui.md`, „A comparison of law is a table whose rows open"). -->
+      <GapNote kind="outOfScope" as="p" class="text-sm">
         {{ VOLKSRECHTE_DE.notFollowed.text }}<NuxtLink :to="VOLKSRECHTE_DE.notFollowed.link.to" class="link-inline">{{ VOLKSRECHTE_DE.notFollowed.link.text }}</NuxtLink>{{ VOLKSRECHTE_DE.notFollowed.after }}
       </GapNote>
       <SectionCredits :sources="CREDITS" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn">
