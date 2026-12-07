@@ -132,6 +132,12 @@ not yet followed, or the EU cycle, starts there.
   the subgroup above. Rejected: parallel labels in one flat list
   („Entwurf → Initiativantrag"), which repeat the start in every row and
   read badly aloud. Ids, links and cells did not change.
+- **„Je nach Fall" is a grey dot** (07.12.2026, maintainer; `wegeMarks.ts`),
+  the station dot's size in `/rechtslage`'s grey for „only some", so a row
+  reads always · in some cases · never (ink dot, grey dot, dash). The „?"
+  before it read as „unknown", while most such cells are known to differ
+  by case; what is unsettled in law the row's note says. Not an empty
+  circle: beside the ink dot it reads as „does not pass", the dash's word.
 - **Each thing stands once among the pages of ways** (15./16.11.2026). What
   is a route to a norm is a row, and only a row: a Volksbegehren in the Bund
   or a Land, an initiative of Gemeinden or citizens, and the

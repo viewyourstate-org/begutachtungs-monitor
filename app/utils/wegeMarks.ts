@@ -1,9 +1,17 @@
 /**
  * The marks of `/wege`, shared by the page's legend and its matrices
  * (`WegMatrix`): a round ink dot for a station, a blue square where one can
- * take part — shape and colour both — and a character for the other two.
- * The word stays beside it for screen readers (`WEG_CELL_LABEL`,
- * `wegCellLabel`).
+ * take part — shape and colour both — a grey dot for „je nach Fall" and a
+ * dash for „entfällt". The word stays beside it for screen readers
+ * (`WEG_CELL_LABEL`, `wegCellLabel`).
+ *
+ * „JE NACH FALL" IS A GREY DOT, NOT „?" (07.12.2026, maintainer): the
+ * question mark read as „unknown", while most such cells are known to
+ * differ from case to case. The grey is `/rechtslage`'s „only some"
+ * (`RechtslageMark`, `--color-fill-mid`, 3.61:1 on white), at the station
+ * dot's size, so a row reads as one scale: always, in some cases, never.
+ * Not an empty circle: beside the ink dot it reads as „does not pass",
+ * which is the dash's word, as `/rechtslage` found for „nicht geregelt".
  */
 import type { WegCell } from './wege'
 
@@ -11,10 +19,10 @@ export const WEG_MARK_CLASS: Record<WegCell, string> = {
   durch: 'inline-block size-2.5 rounded-full bg-ink',
   stellungnahme: 'inline-block size-3.5 rounded-[3px] bg-accent',
   entfaellt: 'text-ink-secondary',
-  offen: 'font-semibold text-ink-secondary',
+  offen: 'inline-block size-2.5 rounded-full bg-fill-mid',
 }
 
-export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahme: '', entfaellt: '–', offen: '?' }
+export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahme: '', entfaellt: '–', offen: '' }
 
 /* A group's bar inside the card, at both widths: the page's ground as a
  * quiet band between the white rows, the name in the rows' size AND in the

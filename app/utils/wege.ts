@@ -804,7 +804,7 @@ export const WEG_CELL_LABEL: Record<WegCell, string> = {
   offen: 'je nach Fall',
 }
 
-/** The legend: every mark the matrices draw, the dash too (16.11.2026) — „speaks for itself" did not hold beside a „?". */
+/** The legend: every mark the matrices draw, the dash too (16.11.2026) — „speaks for itself" did not hold beside a „?", the mark of „je nach Fall" until 07.12.2026 (now a grey dot, `wegeMarks.ts`). */
 export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
   { cell: 'durch', label: 'Station' },
   // One mark for every way to take part (16.11.2026): a Stellungnahme in the national matrix, a Rückmeldung or an Unterstützung in the others, each row saying which (`WegMatrixRow.takePart`).
