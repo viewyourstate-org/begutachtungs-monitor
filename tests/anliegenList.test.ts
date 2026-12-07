@@ -25,6 +25,10 @@ import {
   filterAnliegenRows,
   sortAnliegenRows,
   anliegenSortOf,
+  bundesratBeforeListDe,
+  bundesratBeforeListOf,
+  bundesratLatestOf,
+  anliegenRowsInView,
 } from '../app/utils/anliegenView'
 
 const FIXTURES: [name: string, kind: AnliegenKind][] = [
@@ -300,9 +304,43 @@ describe('sort, filter and the count line', () => {
     expect(anliegenEmptyDe(closed, 'XXVIII', 'volksbegehren', true)).toEqual({
       title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.',
       note: 'Nicht im Monitor: Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.',
+      to: null,
     })
     expect(anliegenEmptyDe([row('petition', 1, { open: null })], 'XXVIII', 'petition', true).title)
       .toBe('Nicht lesbar: ob Unterstützung und Stellungnahme möglich sind.')
+  })
+
+  // The Bundesrat's tab takes the period's days, as „Alle" does (07.12.2026).
+  it('cuts the Bundesrat\'s tab to the period', () => {
+    const data = {
+      gp: 'XXVII',
+      rows: [],
+      bundesrat: { rows: [row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: '1997-04-10' })], unread: false },
+    }
+    expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([1])
+    expect(anliegenRowsInView({ ...data, gp: 'XXVIII' }, 'petition-bundesrat')).toEqual([])
+  })
+
+  // An empty tab in a period after the newest petition points to that one's period;
+  // before it, „die letzte" would be false, so nothing.
+  it('points an empty Bundesrat tab to the newest petition\'s period', () => {
+    const latest = bundesratLatestOf([row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: '2007-06-05' })])
+    expect(latest).toEqual({ day: '2024-04-05', gp: 'XXVII' })
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, latest)).toEqual({
+      title: 'In der XXVIII. Gesetzgebungsperiode ist keine Petition an den Bundesrat eingelangt.',
+      note: 'Die letzte ist am 05.04.2024 eingelangt, in der XXVII. Gesetzgebungsperiode.',
+      to: { gp: 'XXVII', label: 'Petitionen an den Bundesrat der XXVII. Gesetzgebungsperiode' },
+    })
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', true, null, latest).title).toBe('Derzeit ist keine Petition an den Bundesrat offen.')
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', true, null, latest).to?.gp).toBe('XXVII')
+    expect(anliegenEmptyDe([], 'XXIII', 'petition-bundesrat', false, null, latest).to).toBeNull()
+  })
+
+  // What arrived before the list's first period is named, never dropped.
+  it('names the Petitionen an den Bundesrat older than the list', () => {
+    const rows = [row('petition-bundesrat', 15, { arrivedAt: '1997-04-10' }), row('petition-bundesrat', 16, { arrivedAt: '2005-02-17' })]
+    expect(bundesratBeforeListOf(rows).map((v) => v.citation)).toEqual(['15/PET-BR'])
+    expect(bundesratBeforeListDe(1)).toBe('Eine Petition an den Bundesrat ist vor dem 20.12.2002 eingelangt, vor der ältesten Periode dieser Liste:')
   })
 
   // An unknown `?art=` is „Alle", never an error.
@@ -341,13 +379,14 @@ describe('a span of the reader\'s own on /anliegen (?von=&bis=, 18.11.2026)', ()
     expect(anliegenRowsInSpan(rows, span, 'buergerinitiative').undated).toBe(0)
   })
 
-  // Over a Periodenwechsel the list's tabs are clipped to the later period; the Bundesrat's is not.
-  it('clips to the period, except on the Bundesrat\'s tab', () => {
+  // Over a Periodenwechsel every tab is clipped to the later period, the
+  // Bundesrat's too (07.12.2026; it took the reader's days unclipped until then).
+  it('clips to the period on every tab', () => {
     const span = anliegenCustomSpanOf('2024-10-01', '2024-10-31')!
     expect(span.span.cut).toEqual({ from: '2024-10-01', to: '2024-10-23' })
     const rows = [row('petition-bundesrat', 1, { arrivedAt: '2024-10-02' })]
     expect(anliegenRowsInSpan(rows, span, 'alle').rows).toEqual([])
-    expect(anliegenRowsInSpan(rows, span, 'petition-bundesrat').rows).toHaveLength(1)
+    expect(anliegenRowsInSpan(rows, span, 'petition-bundesrat').rows).toEqual([])
   })
 
   // An empty span names its days, never „derzeit" or a period.

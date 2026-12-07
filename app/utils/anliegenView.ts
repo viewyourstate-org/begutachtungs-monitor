@@ -52,7 +52,7 @@ import {
 } from '#shared/utils/anliegen'
 import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
-import { gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
+import { gpOfDay, gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRange, windowDatesDe } from '#shared/utils/periodCalendar'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -1079,12 +1079,15 @@ export function bundesratRowsInPeriod(rows: readonly AnliegenRow[], gp: string):
 }
 
 /**
- * The rows the choice of „Art" draws from: one kind of the period, every
- * Petition an den Bundesrat whatever the period (its tab), or under „Alle"
- * the period's three kinds and the Petitionen an den Bundesrat of its days.
+ * The rows the choice of „Art" draws from: one kind of the period, or under
+ * „Alle" the period's three kinds and the Petitionen an den Bundesrat of its
+ * days. The Bundesrat's own tab takes the period's days too (07.12.2026;
+ * every Petition an den Bundesrat, whatever the period, until then): one
+ * list counts the same petitions one way under every tab, as /entwuerfe
+ * files a Land's draft by the Bund's period (`gpWindow`).
  */
 export function anliegenRowsInView(data: Pick<AnliegenListResponse, 'gp' | 'rows' | 'bundesrat'>, art: AnliegenArt): AnliegenRow[] {
-  if (art === 'petition-bundesrat') return data.bundesrat.rows
+  if (art === 'petition-bundesrat') return bundesratRowsInPeriod(data.bundesrat.rows, data.gp)
   if (art === 'alle') return [...data.rows, ...bundesratRowsInPeriod(data.bundesrat.rows, data.gp)]
   return data.rows
 }
@@ -1212,12 +1215,12 @@ export function anliegenCountLineDe(
   const undatedPart = span?.undated
     ? ` (${formatNumberDe(span.undated)} ${span.undated === 1 ? 'Anliegen ohne Tag des Einlangens steht' : 'Anliegen ohne Tag des Einlangens stehen'} in keinem Zeitraum)`
     : ''
-  if (art === 'petition-bundesrat' && !span) return `${bundesratCountDe(ofKind, open, onlyOpen && !periodEnded, periodEnded)}${unknownPart}`
   const br = art === 'petition-bundesrat' ? 0 : ofKind.filter((r) => anliegenIsBundesrat(r.root.kind)).length
   const brPart = br ? ` (davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : ', nach dem Tag des Einlangens'})` : ''
   /* Under a span of the reader's own every row is placed by the day it
-   * arrived, and the line says so — the day the span counts by. */
-  const period = `${span ? `eingelangt ${windowDatesDe(span.window)}` : `in der ${periodDe(gp)}`}${brPart}${undatedPart}`
+   * arrived, and the line says so — the day the span counts by. The
+   * Bundesrat's tab names that day too, as „Alle" does in its parenthesis. */
+  const period = `${span ? `eingelangt ${windowDatesDe(span.window)}` : `${art === 'petition-bundesrat' ? 'eingelangt ' : ''}in der ${periodDe(gp)}`}${brPart}${undatedPart}`
   // An ended period: how many are open is no news there (`onlyOpenEnded`), so
   // the line counts the items and says nothing of an open window.
   if (periodEnded) return `${total}${noun} ${period}`
@@ -1225,21 +1228,6 @@ export function anliegenCountLineDe(
     ? `${formatNumberDe(open)} offen von ${total}${noun} ${period}`
     : `${total}${noun} ${period}, ${formatNumberDe(open)} davon offen`
   return `${line}${unknownPart}`
-}
-
-/**
- * The tab „Petitionen an den Bundesrat": all of them, whatever the period,
- * and the line says so — „42 Petitionen an den Bundesrat, die letzte vom
- * 05.04.2024 – unabhängig vom Zeitraum: der Bundesrat hat keine
- * Gesetzgebungsperioden". The newest day of arrival is computed, never
- * written down.
- */
-function bundesratCountDe(rows: readonly AnliegenRow[], open: number, onlyOpen: boolean, periodEnded: boolean): string {
-  const last = rows.reduce<string | null>((m, r) => (r.arrivedAt && (!m || r.arrivedAt > m) ? r.arrivedAt : m), null)
-  const label = ANLIEGEN_KIND_LABEL['petition-bundesrat']
-  const base = `${formatNumberDe(rows.length)} ${rows.length === 1 ? label.one : label.many}${last ? `, ${rows.length === 1 ? 'vom' : 'die letzte vom'} ${formatDateDe(last)}` : ''}`
-  const line = periodEnded ? base : onlyOpen ? `${formatNumberDe(open)} offen von ${base}` : `${base}, ${formatNumberDe(open)} davon offen`
-  return `${line} – unabhängig vom Zeitraum: der Bundesrat hat keine Gesetzgebungsperioden`
 }
 
 /** „Gerade nicht abrufbar: die Bürgerinitiativen." — the failed kinds within the choice, one gap sentence. */
@@ -1262,10 +1250,12 @@ export function anliegenEmptyDe(
   onlyOpen: boolean,
   /** The days of a span of the reader's own, where one applies. */
   span: DateWindow | null = null,
-): { title: string; note: string | null } {
+  /** The newest Petition an den Bundesrat of all, for the tab's pointer (`bundesratLatestOf`). */
+  bundesratLatest: BundesratLatest | null = null,
+): { title: string; note: string | null; to: { gp: string; label: string } | null } {
   const ofKind = rows.filter((r) => art === 'alle' || r.root.kind === art)
   if (onlyOpen && ofKind.some((r) => r.open === null)) {
-    return { title: gapDe('unreadable', 'ob Unterstützung und Stellungnahme möglich sind.'), note: null }
+    return { title: gapDe('unreadable', 'ob Unterstützung und Stellungnahme möglich sind.'), note: null, to: null }
   }
   /* Under a span of the reader's own the sentence names its days, never
    * „derzeit" or a period: the reader chose the days. */
@@ -1275,22 +1265,69 @@ export function anliegenEmptyDe(
     return {
       title: `${days} ist ${none} eingelangt.`,
       note: onlyOpen && art === 'volksbegehren' ? ANLIEGEN_LIST_DE.vbSupportNote : null,
+      to: null,
     }
   }
   if (onlyOpen) {
     if (art === 'volksbegehren') {
-      return { title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.', note: ANLIEGEN_LIST_DE.vbSupportNote }
+      return { title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.', note: ANLIEGEN_LIST_DE.vbSupportNote, to: null }
     }
-    if (art === 'petition') return { title: 'Derzeit ist keine Petition offen.', note: null }
-    if (art === 'buergerinitiative') return { title: 'Derzeit ist keine Bürgerinitiative offen.', note: null }
+    if (art === 'petition') return { title: 'Derzeit ist keine Petition offen.', note: null, to: null }
+    if (art === 'buergerinitiative') return { title: 'Derzeit ist keine Bürgerinitiative offen.', note: null, to: null }
     if (art === 'petition-bundesrat') {
       // Every one of them read closed (their flags and list 143's `AKTIV`); the list stands behind the toggle.
-      return { title: 'Derzeit ist keine Petition an den Bundesrat offen.', note: ofKind.length ? `Alle ${formatNumberDe(ofKind.length)} zeigt die Liste ohne „Nur offene".` : null }
+      if (ofKind.length) return { title: 'Derzeit ist keine Petition an den Bundesrat offen.', note: `Alle ${formatNumberDe(ofKind.length)} zeigt die Liste ohne „Nur offene".`, to: null }
+      return { title: 'Derzeit ist keine Petition an den Bundesrat offen.', ...bundesratPointer(gp, bundesratLatest) }
     }
-    return { title: 'Derzeit ist kein Anliegen offen.', note: null }
+    return { title: 'Derzeit ist kein Anliegen offen.', note: null, to: null }
   }
-  if (art === 'petition-bundesrat') return { title: 'Das Parlament führt keine Petition an den Bundesrat.', note: null }
-  return { title: `In der ${periodDe(gp)} liegt ${ANLIEGEN_NONE_DE[art]} vor.`, note: null }
+  if (art === 'petition-bundesrat') {
+    if (!bundesratLatest) return { title: 'Das Parlament führt keine Petition an den Bundesrat.', note: null, to: null }
+    return { title: `In der ${periodDe(gp)} ist keine Petition an den Bundesrat eingelangt.`, ...bundesratPointer(gp, bundesratLatest) }
+  }
+  return { title: `In der ${periodDe(gp)} liegt ${ANLIEGEN_NONE_DE[art]} vor.`, note: null, to: null }
+}
+
+/** The newest Petition an den Bundesrat and the period it arrived in. */
+export interface BundesratLatest { day: string; gp: string }
+
+/** The newest day of arrival among the Petitionen an den Bundesrat, with its period; null without one. */
+export function bundesratLatestOf(rows: readonly AnliegenRow[]): BundesratLatest | null {
+  const day = rows.reduce<string | null>((m, r) => (r.arrivedAt && (!m || r.arrivedAt > m) ? r.arrivedAt : m), null)
+  const gp = day ? gpOfDay(day) : null
+  return day && gp ? { day, gp } : null
+}
+
+/**
+ * Where an empty Bundesrat tab points (07.12.2026): to the period of the
+ * newest petition, where the period in view lies after it — the running
+ * period has none (the newest arrived on 05.04.2024). Nothing where the
+ * period in view lies before it: „die letzte" would be false there.
+ */
+function bundesratPointer(gp: string, latest: BundesratLatest | null): { note: string | null; to: { gp: string; label: string } | null } {
+  const from = gpWindow(gp)?.from
+  if (!latest || !from || latest.day >= from) return { note: null, to: null }
+  return {
+    note: `Die letzte ist am ${formatDateDe(latest.day)} eingelangt, in der ${periodDe(latest.gp)}.`,
+    to: { gp: latest.gp, label: `Petitionen an den Bundesrat der ${periodDe(latest.gp)}` },
+  }
+}
+
+/**
+ * The Petitionen an den Bundesrat that arrived before the oldest period the
+ * list offers (07.12.2026): no period holds them, so where the list reaches
+ * back to its first day they are named, never dropped in silence. One of 42
+ * on that day, 15/PET-BR of 10.04.1997.
+ */
+export function bundesratBeforeListOf(rows: readonly AnliegenRow[]): { key: string; title: string; citation: string; to: string }[] {
+  return rows
+    .filter((r) => r.arrivedAt !== null && r.arrivedAt < ANLIEGEN_SPAN_MIN_DAY)
+    .map((r) => ({ key: `${r.root.kind}-${r.root.inr}`, title: r.title, citation: r.citation ?? anliegenCitation(r.root), to: anliegenPath(r.root) }))
+}
+
+/** The sentence before the named petitions, after the lead „Nicht im Monitor". */
+export function bundesratBeforeListDe(n: number): string {
+  return `${n === 1 ? 'Eine Petition an den Bundesrat ist' : `${formatNumberDe(n)} Petitionen an den Bundesrat sind`} vor dem ${formatDateDe(ANLIEGEN_SPAN_MIN_DAY)} eingelangt, vor der ältesten Periode dieser Liste:`
 }
 
 /** „kein Anliegen", „keine Petition" … — the empty sentences' subject, per choice. */
@@ -1337,9 +1374,9 @@ export function anliegenCustomSpanOf(von: string, bis: string): { von: string; b
  * The rows a span of the reader's own holds: those that arrived within its
  * days (`arrivedAt`, both ends inclusive) — the one day every Anliegen
  * carries from Parliament's list, and the day the Petitionen an den
- * Bundesrat already stand in a period by. The tab „Petitionen an den
- * Bundesrat" is cut by the reader's own days, unclipped: the Bundesrat has
- * no period, and its rows come whole. `undated` counts the rows of the
+ * Bundesrat already stand in a period by. Every tab is cut by the span's
+ * part in its period, the Bundesrat's too (07.12.2026; unclipped until
+ * then, while that tab ignored the period). `undated` counts the rows of the
  * choice without a day, which fall in no span and are said, not dropped.
  */
 export function anliegenRowsInSpan(
@@ -1347,7 +1384,7 @@ export function anliegenRowsInSpan(
   span: { von: string; bis: string; span: CustomSpan },
   art: AnliegenArt,
 ): { rows: AnliegenRow[]; window: DateWindow; undated: number } {
-  const window = art === 'petition-bundesrat' ? { from: span.von, to: span.bis || null } : span.span.window
+  const window = span.span.window
   const ofKind = rows.filter((r) => art === 'alle' || r.root.kind === art)
   return {
     rows: rows.filter((r) => inDateWindow(r.arrivedAt, window)),

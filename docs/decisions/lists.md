@@ -211,8 +211,9 @@ and the site search. What an entry holds, and the other areas:
   `SpanCutNote`): /entwuerfe and /anliegen. On /anliegen a row falls in by
   the day it arrived (`arrivedAt`) and the count line says „eingelangt";
   the calendar starts with `ANLIEGEN_FIRST_LIST_GP`, and a link's earlier
-  start moves there. The tab „Petitionen an den Bundesrat" is cut by the
-  reader's days unclipped, since the Bundesrat has no period.
+  start moves there. The tab „Petitionen an den Bundesrat" is clipped like
+  every other tab (07.12.2026; unclipped until then, while it ignored the
+  period).
 
 ## Topics
 

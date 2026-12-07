@@ -284,28 +284,29 @@ describe('the list’s Petitionen an den Bundesrat', () => {
     expect(bundesratRowOf(['XXVI', 'PET', ...r.slice(2)])).toBeNull()
   })
 
-  // „Alle" of a period holds those of its days; the tab holds every one.
-  it('puts them under „Alle" by their day of arrival, and all of them in their tab', () => {
+  // „Alle" of a period holds those of its days, and so does the tab (07.12.2026;
+  // the tab held every one until then).
+  it('puts them under „Alle" and in their tab by their day of arrival', () => {
     const br = [row(55, { arrivedAt: '2024-02-15' }), row(56, { arrivedAt: '2024-10-24' }), row(15, { arrivedAt: '1997-04-10' })]
     expect(bundesratRowsInPeriod(br, 'XXVII').map((r) => r.root.inr)).toEqual([55])
     expect(bundesratRowsInPeriod(br, 'XXVIII').map((r) => r.root.inr)).toEqual([56])
     const data = { gp: 'XXVII', rows: [], bundesrat: { rows: br, unread: false } }
-    expect(anliegenRowsInView(data, 'petition-bundesrat')).toHaveLength(3)
+    expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'alle').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'petition')).toEqual([])
   })
 
-  // The tab's count line: computed newest day, and that the period does not apply.
-  it('says how many, the newest, and that the period does not apply', () => {
+  // The tab's count line names the period and the day it counts by, as „Alle" does.
+  it('says how many arrived in the period', () => {
     const br = [row(55, { arrivedAt: '2024-02-15' }), row(56, { arrivedAt: '2024-04-05' })]
-    expect(anliegenCountLineDe('XXVIII', br, 'petition-bundesrat', false))
-      .toBe('2 Petitionen an den Bundesrat, die letzte vom 05.04.2024, 0 davon offen – unabhängig vom Zeitraum: der Bundesrat hat keine Gesetzgebungsperioden')
+    expect(anliegenCountLineDe('XXVII', br, 'petition-bundesrat', false))
+      .toBe('2 Petitionen an den Bundesrat eingelangt in der XXVII. Gesetzgebungsperiode, 0 davon offen')
     expect(anliegenCountLineDe('XXVII', br, 'petition-bundesrat', false, true))
-      .toBe('2 Petitionen an den Bundesrat, die letzte vom 05.04.2024 – unabhängig vom Zeitraum: der Bundesrat hat keine Gesetzgebungsperioden')
+      .toBe('2 Petitionen an den Bundesrat eingelangt in der XXVII. Gesetzgebungsperiode')
     expect(anliegenCountLineDe('XXVII', [row(55, { arrivedAt: '2024-02-15' })], 'alle', false, true))
       .toBe('1 in der XXVII. Gesetzgebungsperiode (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens)')
     expect(anliegenEmptyDe(br, 'XXVIII', 'petition-bundesrat', true))
-      .toEqual({ title: 'Derzeit ist keine Petition an den Bundesrat offen.', note: 'Alle 2 zeigt die Liste ohne „Nur offene".' })
+      .toEqual({ title: 'Derzeit ist keine Petition an den Bundesrat offen.', note: 'Alle 2 zeigt die Liste ohne „Nur offene".', to: null })
   })
 
   // The row: Parliament's citation, a grey box, the ministry not named.

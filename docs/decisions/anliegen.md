@@ -104,8 +104,16 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   link.
 - **Petitionen to the Bundesrat are a fourth kind with steps of their own**
   (15.11.2026), at `/anliegen/BR/petition-bundesrat/<nr>`: the Bundesrat
-  has no periods, so „BR" stands where a period does, and their tab ignores
-  the period select. They end in „Übermittlung an das Bundeskanzleramt /
+  has no periods, so „BR" stands where a period does. In the list they
+  stand in the period they arrived in, under „Alle" and on their own tab
+  alike (07.12.2026, maintainer's decision; the tab listed all of them,
+  whatever the period, until then, and counted them apart from „Alle"):
+  one list counts the same petitions one way, as /entwuerfe files a Land's
+  draft by the Bund's period. An empty tab says the period holds none and
+  points to the period of the newest one (the running period has none; the
+  newest arrived on 05.04.2024). One arrived before the list's first
+  period (15/PET-BR, 10.04.1997); where the list reaches back to that
+  first day it is named with its link („Nicht im Monitor"). They end in „Übermittlung an das Bundeskanzleramt /
   Bundesministerium", a step the Nationalrat's rail does not have, in a
   report the Bundesrat takes note of, or as withdrawn (§ 16 Abs. 5 GO-BR).
   The addressee

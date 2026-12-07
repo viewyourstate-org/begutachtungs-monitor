@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AnliegenListResponse } from '#shared/types'
-import { anliegenListGpOf, anliegenListGps } from '#shared/utils/anliegen'
+import { ANLIEGEN_FIRST_LIST_GP, anliegenListGpOf, anliegenListGps } from '#shared/utils/anliegen'
 import { gpHasEnded } from '#shared/utils/gp'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'
 import { todayIso } from '#shared/utils/format'
@@ -19,6 +19,9 @@ import {
   anliegenArtOf,
   anliegenCountLineDe,
   anliegenEmptyDe,
+  bundesratBeforeListDe,
+  bundesratBeforeListOf,
+  bundesratLatestOf,
   anliegenHaystack,
   anliegenPeriodOptions,
   anliegenRowView,
@@ -35,9 +38,11 @@ import {
  * The list of Anliegen an das Parlament — Petitionen, Bürgerinitiativen
  * and Volksbegehren of a period in the Nationalrat (step 3 of
  * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`), and the
- * Petitionen an den Bundesrat: a tab of their own that lists all of them,
- * whatever the period (the Bundesrat has none), and under „Alle" those that
- * arrived within the period's days (`anliegenRowsInView`).
+ * Petitionen an den Bundesrat: a tab of their own and a part of „Alle",
+ * both with those that arrived within the period's days
+ * (`anliegenRowsInView`; the tab listed all of them until 07.12.2026). The
+ * Bundesrat has no period, so where the list reaches back to its first day
+ * the petitions older than that are named (`bundesratBeforeListOf`).
  *
  * Sorted by the last step, newest first, by default; the column headers
  * (and on a phone a select) order it by Unterstützungen or Stellungnahmen
@@ -162,11 +167,10 @@ function setSpan(span: { von: string; bis: string }): void {
   if (next) setQuery({ span: next })
 }
 /* The part of the span before the period it is shown in, named and linked
- * (`SpanCutNote`). Not on the Bundesrat's tab: it is cut by the reader's own
- * days, unclipped. */
+ * (`SpanCutNote`), on every tab. */
 const spanCut = computed(() => {
   const c = custom.value?.span
-  if (!c?.cut || art.value === 'petition-bundesrat') return null
+  if (!c?.cut) return null
   return { span: { ...c, cut: c.cut }, to: { query: queryWith({ span: { von: c.cut.from, bis: c.cut.to ?? '' } }) } }
 })
 /* A link's span the list moved or could not place is written back, so the
@@ -200,7 +204,19 @@ const unreadLines = computed(() => (data.value ? anliegenUnreadDe(anliegenUnread
 /* A kind in view could not be read — the chosen one, or any under „Alle":
  * its failure stands, never „keine". */
 const viewUnread = computed(() => unreadLines.value.length > 0)
-const empty = computed(() => (data.value && !viewUnread.value ? anliegenEmptyDe(inView.value, data.value.gp, art.value, onlyOpen.value, inSpan.value?.window ?? null) : null))
+const empty = computed(() => (data.value && !viewUnread.value
+  ? anliegenEmptyDe(inView.value, data.value.gp, art.value, onlyOpen.value, inSpan.value?.window ?? null, bundesratLatestOf(data.value.bundesrat.rows))
+  : null))
+/* The Petitionen an den Bundesrat older than the list's first period: no
+ * period holds them, so where the view reaches back to that first day —
+ * the oldest period, or a span from its first day — they are named
+ * („Nicht im Monitor") with a link to each, never dropped in silence. */
+const beforeList = computed(() => {
+  if (!data.value || data.value.bundesrat.unread || (art.value !== 'alle' && art.value !== 'petition-bundesrat')) return []
+  const reachesBack = custom.value ? custom.value.von === ANLIEGEN_SPAN_MIN_DAY : chosenGp.value === ANLIEGEN_FIRST_LIST_GP
+  if (!reachesBack) return []
+  return bundesratBeforeListOf(data.value.bundesrat.rows.filter((r) => !onlyOpen.value || r.open === true))
+})
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -284,6 +300,12 @@ useSeoMeta({
           {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <GapNote v-if="beforeList.length" kind="outOfScope" class="text-sm text-ink-muted">
+          {{ bundesratBeforeListDe(beforeList.length) }}
+          <template v-for="(v, i) in beforeList" :key="v.key">
+            {{ i ? ', ' : ' ' }}<NuxtLink :to="v.to" class="link-muted">„{{ v.title }}“ ({{ v.citation }})</NuxtLink>
+          </template>.
+        </GapNote>
       </template>
 
       <template #empty>
@@ -295,7 +317,14 @@ useSeoMeta({
             </button>
           </template>
         </ListBoxNotice>
-        <ListBoxNotice v-else-if="empty" :title="empty.title" :description="empty.note ?? undefined" />
+        <ListBoxNotice v-else-if="empty" :title="empty.title" :description="empty.note ?? undefined">
+          <!-- An empty Bundesrat tab points to the period of the newest petition (`bundesratPointer`). -->
+          <template v-if="empty.to" #action>
+            <NuxtLink :to="{ path: route.path, query: queryWith({ gp: empty.to.gp, span: null }) }" class="link-inline text-sm">
+              {{ empty.to.label }}
+            </NuxtLink>
+          </template>
+        </ListBoxNotice>
       </template>
       <template #foot>
         <ListMore
