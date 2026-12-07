@@ -172,12 +172,15 @@ const FIRST_OF_SOURCE_DE: Readonly<Partial<Record<WegeNutzungKind, string>>> = {
   'petition-bundesrat': 'dem ersten Eintrag in der Liste des Parlaments',
 }
 
-/** „XXII. gezählt ab 18.12.2003, dem ersten Eintrag im RIS"; null where the row has no column counted in part. */
+/**
+ * „gezählt ab 17.12.2003, dem ersten Eintrag im RIS"; null where the row has
+ * no column counted in part. No period named (07.12.2026, maintainer): the
+ * key stands in the row beside the dashed column, which says which one.
+ */
 function partLegendDe(kind: WegeNutzungKind, r: WegeNutzungRecord): string | null {
-  const part = r.periods.filter((p) => countedInPart(p, kind, r))
-  if (!part.length) return null
-  const first = part[0]!
-  return `${part.map((p) => `${p.gp}.`).join(', ')} gezählt ab ${formatDateDe(countedFrom(first, kind, r))}, ${FIRST_OF_SOURCE_DE[kind] ?? 'dem ersten Eintrag der Quelle'}`
+  const first = r.periods.find((p) => countedInPart(p, kind, r))
+  if (!first) return null
+  return `gezählt ab ${formatDateDe(countedFrom(first, kind, r))}, ${FIRST_OF_SOURCE_DE[kind] ?? 'dem ersten Eintrag der Quelle'}`
 }
 
 export function wegeNutzungRows(r: WegeNutzungRecord = WEGE_NUTZUNG): WegeNutzungRow[] {
@@ -192,7 +195,8 @@ export function wegeNutzungRows(r: WegeNutzungRecord = WEGE_NUTZUNG): WegeNutzun
         count,
         perYear: rate,
         inPart,
-        label: `${gpSpanLabelDe(p.gp)}${p.to ? '' : `, gezählt bis ${formatDateDe(r.countedOn)}`}${since}`,
+        // The running period's „gezählt bis" is the credits' Stand, said once (07.12.2026).
+        label: `${gpSpanLabelDe(p.gp)}${since}`,
         figure: perYearDe(rate),
       }
     })
@@ -227,22 +231,21 @@ const lastGp = (r: WegeNutzungRecord) => r.periods[r.periods.length - 1]!.gp
 
 export const WEGE_NUTZUNG_HEADING_DE = 'Wie oft welcher Weg genutzt wird'
 
-/** What is counted, and that the figure says nothing of what came of it. */
-export function wegeNutzungLeadDe(): string {
-  return 'Gezählt ist, was eingebracht wurde, nach seiner Art: Entwürfe der Ministerien, Vorlagen und Anträge im Parlament, Petitionen, Bürgerinitiativen und Volksbegehren. Kein Maßstab einer amtlichen Stelle sagt, wie oft ein Weg genutzt werden soll; die Zahlen stehen für sich.'
-}
-
 /**
- * The rows are kinds, not the routes of `/wege` (maintainer, 07.12.2026):
- * `/wege` draws a draft that went on as an Initiativantrag as a row of its
- * own; here it stands under Ministerialentwürfe and again under
- * Initiativanträge, as no list links the two. The middle is the link to
+ * The lead (shortened 07.12.2026, maintainer: the list of kinds repeated the
+ * row names below it). What is counted; that the rows are kinds, not the
+ * routes of `/wege` — `/wege` draws a draft that went on as an
+ * Initiativantrag as a row of its own, here it stands under
+ * Ministerialentwürfe and again under Initiativanträge, as no list links the
+ * two; that the count says nothing of what came of it; and that no official
+ * body sets how often a way should be taken, so a low column reads as no
+ * shortfall (`docs/decisions/framing.md`). The middle is the link to
  * `/wege`, so the page sets it; the words stay here.
  */
-export const WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE = {
-  before: 'Die Zeilen sind Arten, nicht die',
-  link: 'Wege der Gesetzgebung',
-  after: ': Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen.',
+export const WEGE_NUTZUNG_LEAD_DE = {
+  before: 'Gezählt ist, was eingebracht wurde, nach seiner Art, nicht nach den',
+  link: 'Wegen der Gesetzgebung',
+  after: ': Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen. Was daraus wurde, sagen die Zahlen nicht, und wie oft ein Weg genutzt werden soll, legt keine Stelle fest.',
 } as const
 
 /**
@@ -250,11 +253,11 @@ export const WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE = {
  * `/zahlen` „Maßstab" is the yardstick of an official body, which the lead
  * says this section has none of (review, 07.12.2026).
  */
-export const WEGE_NUTZUNG_READING_DE = 'Die Perioden waren verschieden lang. Die Höhe einer Säule zeigt deshalb, wie viele je Jahr der Periode eingebracht wurden, die Zahl darunter, wie viele es in der ganzen Periode waren. Jede Zeile hat ihre eigene Skala, Zeilen untereinander vergleicht die Höhe nicht. Welchen Weg etwas danach nahm und was daraus wurde, sagen die Zahlen nicht.'
+export const WEGE_NUTZUNG_READING_DE = 'Die Perioden waren verschieden lang, deshalb zeigt die Höhe einer Säule, wie viele je Jahr eingebracht wurden, die Zahl darunter die ganze Periode. Jede Zeile hat ihre eigene Skala.'
 
-/** The caption: the whole once, „Eingebracht je Gesetzgebungsperiode, XXII. bis XXVIII. (gezählt bis 7. Dezember 2026)". */
+/** The caption: the whole once, „Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.". The day of the count is the credits' Stand, said once (07.12.2026). */
 export function wegeNutzungCaptionDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string {
-  return `Eingebracht im Bund je Gesetzgebungsperiode, ${firstGp(r)}. bis ${lastGp(r)}.; die laufende gezählt bis ${formatDateDe(r.countedOn)}`
+  return `Eingebracht im Bund je Gesetzgebungsperiode, ${firstGp(r)}. bis ${lastGp(r)}.`
 }
 
 /** The head of the name column. */

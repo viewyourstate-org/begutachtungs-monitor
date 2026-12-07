@@ -7,7 +7,7 @@ import {
   WEGE_NUTZUNG_GROUPS,
   WEGE_NUTZUNG_KINDS,
   WEGE_NUTZUNG_KIND_DE,
-  WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
+  WEGE_NUTZUNG_LEAD_DE,
   countedInPart,
   perYear,
   wegeNutzungCaptionDe,
@@ -101,7 +101,7 @@ describe('the rows', () => {
     expect(vo.columns[0]!.figure).toBe('154 je Jahr')
     expect(vo.columns[0]!.inPart).toBe(true)
     const pet = rows.find((row) => row.kind === 'petition')!
-    expect(pet.columns.at(-1)!.label).toBe('seit 24.10.2024 (GP XXVIII), gezählt bis 07.12.2026')
+    expect(pet.columns.at(-1)!.label).toBe('seit 24.10.2024 (GP XXVIII)')
     expect(pet.columns.at(-1)!.figure).toBe('13,7 je Jahr')
     for (const row of rows) for (const c of row.columns) expect(c.label).not.toContain(String(c.count) + ',')
   })
@@ -113,7 +113,7 @@ describe('the rows', () => {
   it('give the one row with a dashed column its key, and no other row one', () => {
     const rows = wegeNutzungRows()
     expect(rows.filter((row) => row.partLegend).map((row) => [row.kind, row.partLegend])).toEqual([
-      ['verordnungsentwurf', 'XXII. gezählt ab 17.12.2003, dem ersten Eintrag im RIS'],
+      ['verordnungsentwurf', 'gezählt ab 17.12.2003, dem ersten Eintrag im RIS'],
     ])
     const none: WegeNutzungRecord = { ...r, coversFrom: {} }
     expect(wegeNutzungRows(none).every((row) => row.partLegend === null)).toBe(true)
@@ -134,7 +134,7 @@ describe('the words', () => {
   })
 
   it('caption the whole once and name what is left out with its lead word', () => {
-    expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.; die laufende gezählt bis 07.12.2026')
+    expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.')
     // One gap sentence per gap, each with its own lead word (review, 07.12.2026).
     expect(wegeNutzungLeftOutDe()).toEqual([
       'Nicht im Monitor: Zahlen für die Länder. Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken.',
@@ -148,8 +148,8 @@ describe('the words', () => {
     expect(wegeNutzungLedeDe()).toBe('Der letzte Abschnitt zählt seit der XXII. Gesetzgebungsperiode, wie oft welcher Weg genutzt wurde, Verordnungsentwürfe eingeschlossen.')
   })
 
-  it('say the rows are kinds, not the routes of /wege', () => {
-    const k = WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE
-    expect(`${k.before} ${k.link}${k.after}`).toBe('Die Zeilen sind Arten, nicht die Wege der Gesetzgebung: Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen.')
+  it('say the rows are kinds, not the routes of /wege, and that no body sets how often a way should be taken', () => {
+    const k = WEGE_NUTZUNG_LEAD_DE
+    expect(`${k.before} ${k.link}${k.after}`).toBe('Gezählt ist, was eingebracht wurde, nach seiner Art, nicht nach den Wegen der Gesetzgebung: Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen. Was daraus wurde, sagen die Zahlen nicht, und wie oft ein Weg genutzt werden soll, legt keine Stelle fest.')
   })
 })

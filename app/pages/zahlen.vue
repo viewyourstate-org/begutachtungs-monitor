@@ -152,13 +152,12 @@ import {
   WEGE_NUTZUNG,
   WEGE_NUTZUNG_ANCHOR,
   WEGE_NUTZUNG_HEADING_DE,
-  WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
+  WEGE_NUTZUNG_LEAD_DE,
   WEGE_NUTZUNG_NAME_HEAD_DE,
   WEGE_NUTZUNG_READING_DE,
   wegeNutzungCaptionDe,
   wegeNutzungDescriptionDe,
   wegeNutzungGroups,
-  wegeNutzungLeadDe,
   wegeNutzungLedeDe,
   wegeNutzungLeftOutDe,
   type WegeNutzungRow,
@@ -889,9 +888,9 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
     <DataSection :id="WEGE_NUTZUNG_ANCHOR" :heading="WEGE_NUTZUNG_HEADING_DE">
       <template #lead>
         <p>
-          {{ wegeNutzungLeadDe() }} {{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.before }}
+          {{ WEGE_NUTZUNG_LEAD_DE.before }}
           <!-- On one line: Vue drops the space between two elements across a line break, and keeps none before the colon. -->
-          <NuxtLink :to="WEGE_PATH" class="link-inline">{{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.link }}</NuxtLink>{{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.after }}
+          <NuxtLink :to="WEGE_PATH" class="link-inline">{{ WEGE_NUTZUNG_LEAD_DE.link }}</NuxtLink>{{ WEGE_NUTZUNG_LEAD_DE.after }}
         </p>
       </template>
       <template #reading>
@@ -915,7 +914,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
                 <span>
                   <span class="block text-base font-medium text-ink">{{ row.label }}</span>
                   <span v-if="row.note" class="mt-0.5 block text-ink-muted">{{ row.note }}</span>
-                  <span v-if="row.partLegend" class="mt-1 flex items-start gap-2 text-ink-muted"><StackSwatch tone="dashed" size="column" />{{ row.partLegend }}</span>
+                  <span v-if="row.partLegend" class="mt-1 flex items-start gap-2 text-ink-muted"><StackSwatch tone="dashed" />{{ row.partLegend }}</span>
                 </span>
                 <MeterColumns class="self-end" :columns="wegeColumns(row)" :whole="row.maxPerYear" />
               </li>

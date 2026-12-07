@@ -9,20 +9,19 @@
  * small type. It stands on the first line of its label, wherever that
  * wraps (`self-start`, `mt-1`): the caller sets it first in a flex row.
  *
- * `column` for the key of one dashed column of a column chart, set beside
- * it (`/zahlen#wege`, maintainer, 07.12.2026: at `md` the swatch showed one
- * gap a side, the column about four, and did not read as the same mark). A
- * dashed border's gaps come at a fixed length, so only a longer piece shows
- * as many: 40 px, the gaps of a column about as wide on a phone.
+ * No size of its own for a column chart's key (`/zahlen#wege`, 07.12.2026):
+ * a 40 px piece matched the dashed column's gaps while the key stood apart
+ * from its row; once the key stood in the row beside the column, the
+ * legends' size read as the same mark (maintainer).
  */
 import { STACK_TONE, type StackTone } from '~/utils/chart'
 
 withDefaults(defineProps<{
   tone: StackTone
-  size?: 'md' | 'sm' | 'column'
+  size?: 'md' | 'sm'
 }>(), { size: 'md' })
 
-const SIZE = { sm: 'h-2 w-4', md: 'h-3 w-6', column: 'h-4 w-10' } as const
+const SIZE = { sm: 'h-2 w-4', md: 'h-3 w-6' } as const
 </script>
 
 <template>

@@ -36,7 +36,7 @@ and copy everywhere. What an entry holds, and the other areas:
   year (the periods ran two to five years), the figure under it the period's
   count, and each row has its own scale, so no row is compared with another
   by height. A period a source covers only in part is drawn dashed, and its
-  key stands in that row under the name, swatch and „XXII. gezählt ab …"
+  key stands in that row under the name, swatch and „gezählt ab …" (the column beside it names the period)
   (maintainer, same day: a gap sentence in the row overexplained, a legend
   in the head did not read as the row's); a source starts with its earliest
   record of any kind; a 0 stands alone, the count of a list read whole, no
