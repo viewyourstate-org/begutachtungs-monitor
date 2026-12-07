@@ -1029,7 +1029,7 @@ export const ANLIEGEN_LIST_DE = {
  * (`open === null`) are counted apart, never as closed; the kinds whose list
  * did not arrive are named (`anliegenUnreadKinds`).
  */
-export function anliegenOpenCount(data: Pick<AnliegenListResponse, 'gp' | 'rows' | 'bundesrat' | 'unread'>): { open: number; unknown: number; unreadKinds: AnliegenKind[] } {
+export function anliegenOpenCount(data: AnliegenViewData & Pick<AnliegenListResponse, 'unread'>): { open: number; unknown: number; unreadKinds: AnliegenKind[] } {
   const rows = anliegenRowsInView(data, 'alle')
   return {
     open: filterAnliegenRows(rows, 'alle', true).length,
@@ -1070,13 +1070,28 @@ export function anliegenArtOf(raw: unknown): AnliegenArt {
 /**
  * The Petitionen an den Bundesrat that arrived within a period's window
  * (`gpWindow`, both ends inclusive, the bounds /entwuerfe files the Länder
- * by): the Bundesrat has no period, so „Alle" of a period holds those of its
- * days. A row without a day of arrival stands in none. The server reads
- * these rows' records first, by the same predicate (`anliegenArrivedInGp`).
+ * by): the Bundesrat has no period, so a period holds those of its days. A
+ * row without a day of arrival stands in none. The server reads these rows'
+ * records first, by the same predicate (`anliegenArrivedInGp`).
+ *
+ * In the running period an older one that is still open stands too
+ * (07.12.2026, `bundesratCarriedOver`): no period ends a Petition an den
+ * Bundesrat, and the open window is what a reader comes for. Open deadlines
+ * of the previous period are carried over the same way
+ * (docs/decisions/framing.md); the count line says how many.
  */
-export function bundesratRowsInPeriod(rows: readonly AnliegenRow[], gp: string): AnliegenRow[] {
-  return rows.filter((r) => anliegenArrivedInGp(r.arrivedAt, gp))
+export function bundesratRowsInPeriod(rows: readonly AnliegenRow[], gp: string, currentGp?: string): AnliegenRow[] {
+  return rows.filter((r) => anliegenArrivedInGp(r.arrivedAt, gp) || (gp === currentGp && bundesratCarriedOver(r, gp)))
 }
+
+/** A Petition an den Bundesrat that arrived before the period and is still open (`r.open === true`; unread is not open). */
+export function bundesratCarriedOver(r: AnliegenRow, gp: string): boolean {
+  const from = gpWindow(gp)?.from
+  return anliegenIsBundesrat(r.root.kind) && r.open === true && !!from && !!r.arrivedAt && r.arrivedAt < from
+}
+
+/** The response as the row helpers read it; `currentGp` carries the open Petitionen an den Bundesrat over. */
+type AnliegenViewData = Pick<AnliegenListResponse, 'gp' | 'rows' | 'bundesrat'> & { currentGp?: string }
 
 /**
  * The rows the choice of „Art" draws from: one kind of the period, or under
@@ -1086,9 +1101,9 @@ export function bundesratRowsInPeriod(rows: readonly AnliegenRow[], gp: string):
  * list counts the same petitions one way under every tab, as /entwuerfe
  * files a Land's draft by the Bund's period (`gpWindow`).
  */
-export function anliegenRowsInView(data: Pick<AnliegenListResponse, 'gp' | 'rows' | 'bundesrat'>, art: AnliegenArt): AnliegenRow[] {
-  if (art === 'petition-bundesrat') return bundesratRowsInPeriod(data.bundesrat.rows, data.gp)
-  if (art === 'alle') return [...data.rows, ...bundesratRowsInPeriod(data.bundesrat.rows, data.gp)]
+export function anliegenRowsInView(data: AnliegenViewData, art: AnliegenArt): AnliegenRow[] {
+  if (art === 'petition-bundesrat') return bundesratRowsInPeriod(data.bundesrat.rows, data.gp, data.currentGp)
+  if (art === 'alle') return [...data.rows, ...bundesratRowsInPeriod(data.bundesrat.rows, data.gp, data.currentGp)]
   return data.rows
 }
 
@@ -1182,7 +1197,7 @@ export function anliegenHaystack(v: Pick<EntryView, 'title' | 'citation' | 'kind
  * The rows the list shows for `?q=…&alle=1` (17.11.2026, the site search):
  * every kind, open and closed, in the list's order, narrowed by the term.
  */
-export function anliegenSearchRows(data: Pick<AnliegenListResponse, 'gp' | 'rows' | 'bundesrat'>, q: string): EntryView[] {
+export function anliegenSearchRows(data: AnliegenViewData, q: string): EntryView[] {
   return filterAnliegenRows(sortAnliegenRows(anliegenRowsInView(data, 'alle')), 'alle', false)
     .map(anliegenRowView)
     .filter((v) => !q || matchesQuery(anliegenHaystack(v), q))
@@ -1216,11 +1231,17 @@ export function anliegenCountLineDe(
     ? ` (${formatNumberDe(span.undated)} ${span.undated === 1 ? 'Anliegen ohne Tag des Einlangens steht' : 'Anliegen ohne Tag des Einlangens stehen'} in keinem Zeitraum)`
     : ''
   const br = art === 'petition-bundesrat' ? 0 : ofKind.filter((r) => anliegenIsBundesrat(r.root.kind)).length
-  const brPart = br ? ` (davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : ', nach dem Tag des Einlangens'})` : ''
+  /* The open ones carried over from an earlier period (`bundesratRowsInPeriod`), said apart: they did not arrive in it. */
+  const carried = span ? 0 : ofKind.filter((r) => bundesratCarriedOver(r, gp)).length
+  const carriedDe = carried ? `${formatNumberDe(carried)} aus einer früheren Periode, weil noch offen` : ''
+  const brPart = br ? ` (davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : `, nach dem Tag des Einlangens${carried ? `; ${carriedDe}` : ''}`})` : ''
   /* Under a span of the reader's own every row is placed by the day it
    * arrived, and the line says so — the day the span counts by. The
-   * Bundesrat's tab names that day too, as „Alle" does in its parenthesis. */
-  const period = `${span ? `eingelangt ${windowDatesDe(span.window)}` : `${art === 'petition-bundesrat' ? 'eingelangt ' : ''}in der ${periodDe(gp)}`}${brPart}${undatedPart}`
+   * Bundesrat's tab names that day too, as „Alle" does in its parenthesis,
+   * unless some of its rows were carried over. */
+  const tabDay = art === 'petition-bundesrat' ? (carried ? '' : 'eingelangt ') : ''
+  const tabCarried = art === 'petition-bundesrat' && carried ? ` (davon ${carriedDe})` : ''
+  const period = `${span ? `eingelangt ${windowDatesDe(span.window)}` : `${tabDay}in der ${periodDe(gp)}${tabCarried}`}${brPart}${undatedPart}`
   // An ended period: how many are open is no news there (`onlyOpenEnded`), so
   // the line counts the items and says nothing of an open window.
   if (periodEnded) return `${total}${noun} ${period}`

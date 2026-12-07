@@ -113,7 +113,12 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   points to the period of the newest one (the running period has none; the
   newest arrived on 05.04.2024). One arrived before the list's first
   period (15/PET-BR, 10.04.1997); where the list reaches back to that
-  first day it is named with its link („Nicht im Monitor"). They end in „Übermittlung an das Bundeskanzleramt /
+  first day it is named with its link („Nicht im Monitor"). In the running
+  period an older one that is still open stands too, under both tabs and
+  in the homepage's count, and the count line says how many came from an
+  earlier period (`bundesratCarriedOver`): no period ends a Petition an den
+  Bundesrat, and open deadlines are carried over likewise
+  (`docs/decisions/framing.md`). None did on 07.12.2026. They end in „Übermittlung an das Bundeskanzleramt /
   Bundesministerium", a step the Nationalrat's rail does not have, in a
   report the Bundesrat takes note of, or as withdrawn (§ 16 Abs. 5 GO-BR).
   The addressee

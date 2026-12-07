@@ -33,6 +33,7 @@ import {
 import {
   anliegenCountLineDe,
   anliegenEmptyDe,
+  anliegenOpenCount,
   anliegenParticipation,
   anliegenRail,
   anliegenRowView,
@@ -294,6 +295,24 @@ describe('the list’s Petitionen an den Bundesrat', () => {
     expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'alle').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'petition')).toEqual([])
+  })
+
+  // In the running period an older one still open stands too, said apart;
+  // an ended period, a closed one and an unread one carry nothing over (07.12.2026).
+  it('carries an open one over into the running period, and says so', () => {
+    const br = [row(55, { arrivedAt: '2024-02-15', open: true }), row(54, { arrivedAt: '2024-01-10' }), row(53, { arrivedAt: '2023-05-01', open: null }), row(60, { arrivedAt: '2025-03-01', open: true })]
+    const data = { gp: 'XXVIII', currentGp: 'XXVIII', rows: [], bundesrat: { rows: br, unread: false }, unread: { kinds: [] } }
+    expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55, 60])
+    expect(anliegenRowsInView(data, 'alle').map((r) => r.root.inr)).toEqual([55, 60])
+    expect(anliegenRowsInView({ ...data, gp: 'XXVII' }, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55, 54, 53])
+    expect(anliegenRowsInView({ ...data, currentGp: undefined }, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([60])
+    // The homepage's door counts what the list counts.
+    expect(anliegenOpenCount(data).open).toBe(2)
+    const inView = anliegenRowsInView(data, 'petition-bundesrat')
+    expect(anliegenCountLineDe('XXVIII', inView, 'petition-bundesrat', false))
+      .toBe('2 Petitionen an den Bundesrat in der XXVIII. Gesetzgebungsperiode (davon 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
+    expect(anliegenCountLineDe('XXVIII', inView, 'alle', false))
+      .toBe('2 in der XXVIII. Gesetzgebungsperiode (davon 2 Petitionen an den Bundesrat, nach dem Tag des Einlangens; 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
   })
 
   // The tab's count line names the period and the day it counts by, as „Alle" does.
