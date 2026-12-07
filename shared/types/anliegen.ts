@@ -317,7 +317,25 @@ export interface AnliegenRow {
   /** List 143's `AKTIV`; null where that list did not answer. */
   open: boolean | null
   counts: AnliegenCounts
+  /**
+   * Whether the item was assigned again from the previous period
+   * („Neuverteilung gem. § 21 Abs. 1a GOG-NR", `carriedFromOf`): Parliament
+   * files a Bürgerinitiative or Volksbegehren not dealt with by a period's
+   * end as a new item of the next, whose `arrivedAt` is the day the new
+   * period took it up. Three states, read from the record the row's `state`
+   * comes from (07.12.2026):
+   *  - `{ gp, inr }`: carried, from that predecessor;
+   *  - null: not carried — and always null for a Petition, which is never
+   *    carried (`anliegenCanBeCarried`);
+   *  - `'unread'`: not known — the record did not arrive within the budget,
+   *    or it names a predecessor whose link cannot be read. Said, never
+   *    counted as either.
+   */
+  carriedFrom: AnliegenCarriedFrom
 }
+
+/** `AnliegenRow.carriedFrom`: the predecessor, null for none, `'unread'` where it is not known. */
+export type AnliegenCarriedFrom = AnliegenPeriodRef | null | 'unread'
 
 /**
  * GET /api/anliegen?gp= — the rows of a period, and the kinds whose list

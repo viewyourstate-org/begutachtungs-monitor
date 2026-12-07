@@ -38,6 +38,7 @@ const anliegenRow = (over: Partial<AnliegenRow> & { kind?: AnliegenRow['root']['
   state: null,
   open: true,
   counts: { statements: null, support: null },
+  carriedFrom: null,
   ...over,
 })
 const anliegenList = (rows: AnliegenRow[], over: Partial<AnliegenListResponse> = {}): AnliegenListResponse => ({

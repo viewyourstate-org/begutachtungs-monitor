@@ -101,6 +101,22 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 - **A period's end is said from the period, not from a field.** A
   Bürgerinitiative is carried over and links its successor; a Petition
   never is and simply stops.
+- **A carried Bürgerinitiative or Volksbegehren is a row of its new
+  period** (07.12.2026, maintainer). Parliament files it under a new
+  number („Neuverteilung gem. § 21 Abs. 1a GOG-NR"), and its day of
+  arrival is the day the new period took it up (24.10.2024 for XXVIII).
+  The list counts it in that period and says so: the count line names
+  how many after the period („(18 aus der XXVII. GP übernommen)", under
+  „Alle" per kind, in one bracket with the Bundesrat's part), and the row
+  says „· aus der XXVII. GP" after its citation. A span of the reader's
+  own counts only what arrived in it: a carried item is left out of the
+  rows and the count and named instead („…, nicht in diesem Zeitraum
+  eingelangt"). Whether a row was carried comes from the record read for
+  its state (`AnliegenRow.carriedFrom`, no request of its own); where that
+  record did not arrive, or names a predecessor whose link does not read,
+  the line says „bei N nicht lesbar, ob übernommen" and counts it neither
+  way. The Petitionen an den Bundesrat's own carrying over
+  (`bundesratCarriedOver`) is another thing and keeps its words.
 - **Volksbegehren from GP XXII on.** Older records are too thin for a true
   page (15 carry a single stage); the address answers with Parliament's
   link.

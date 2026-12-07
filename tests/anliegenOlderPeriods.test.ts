@@ -20,6 +20,7 @@ import {
   lastStepDate,
   readAnliegenCourse,
   reduceAnliegenContent,
+  rowCarriedFromOf,
   type AnliegenContent,
 } from '../server/utils/parliament/anliegen'
 import {
@@ -60,6 +61,7 @@ function rowOf(name: string): AnliegenRow {
     state: anliegenStateOf(d.root, d.course, true),
     open: false,
     counts: d.counts,
+    carriedFrom: rowCarriedFromOf(content(name).reference, d.root.kind),
   }
 }
 

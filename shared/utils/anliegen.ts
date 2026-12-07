@@ -43,6 +43,16 @@ export function anliegenIsBundesrat(kind: AnliegenKind): boolean {
 }
 
 /**
+ * Whether an item of the kind can be assigned again in the next period
+ * (§ 21 Abs. 1a GOG-NR): a Bürgerinitiative or a Volksbegehren. A Petition
+ * is never carried, and the Bundesrat has no periods (its own „carried
+ * over" is the list's, `bundesratCarriedOver`).
+ */
+export function anliegenCanBeCarried(kind: AnliegenKind): boolean {
+  return kind === 'buergerinitiative' || kind === 'volksbegehren'
+}
+
+/**
  * Whether an item arrived within a period's days (`gpWindow`, both ends
  * inclusive) — where a Petition an den Bundesrat, which has no period,
  * stands under „Alle" of a period's list. The page filters its rows by it

@@ -32,6 +32,7 @@
  *  - No stage text is returned at all, only the typed facts read off it.
  */
 import type {
+  AnliegenCarriedFrom,
   AnliegenClubVote,
   AnliegenCommittee,
   AnliegenCounts,
@@ -55,6 +56,7 @@ import type {
 } from '../../../shared/types'
 import {
   BUNDESRAT_PETITION_CITATION_RE,
+  anliegenCanBeCarried,
   anliegenCitation,
   anliegenIsBundesrat,
   anliegenParliamentUrl,
@@ -554,6 +556,19 @@ export function carriedFromOf(reference: AnliegenContent['reference']): Anliegen
     if (root) return { gp: root.gp, inr: root.inr }
   }
   return null
+}
+
+/**
+ * A list row's `carriedFrom` from the record read for its state: the
+ * predecessor where its link reads; `'unread'` where the record names one
+ * whose link does not (carried, but from which item is not known); null
+ * where it names none. Only a Bürgerinitiative or a Volksbegehren is carried
+ * (`anliegenCanBeCarried`); for the other kinds it is null whatever the
+ * record says.
+ */
+export function rowCarriedFromOf(reference: AnliegenContent['reference'], kind: AnliegenKind): AnliegenCarriedFrom {
+  if (!anliegenCanBeCarried(kind)) return null
+  return carriedFromOf(reference) ?? (namesPredecessor(reference) ? 'unread' : null)
 }
 
 /** `end`: carried over, else the plenary, else the committee's disposal, else open. */

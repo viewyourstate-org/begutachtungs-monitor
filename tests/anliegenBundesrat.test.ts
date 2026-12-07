@@ -73,6 +73,7 @@ function row(inr: number, extra: Partial<AnliegenRow> = {}): AnliegenRow {
     state: { kind: 'uebermittelt', to: ['das Bundeskanzleramt'], date: '2020-07-01' },
     open: false,
     counts: { statements: 0, support: 3 },
+    carriedFrom: null,
     ...extra,
   }
 }
@@ -264,7 +265,7 @@ describe('no name reaches a Petition an den Bundesrat’s answer', () => {
       const d = detail(nr)
       const row: AnliegenRow = {
         root, title: d.title, arrivedAt: d.course.arrivedAt, lastStepAt: lastStepDate(reduced, root.kind),
-        state: anliegenStateOf(root, d.course, false), open: false, counts: d.counts,
+        state: anliegenStateOf(root, d.course, false), open: false, counts: d.counts, carriedFrom: null,
       }
       for (const text of [JSON.stringify(reduced), JSON.stringify(d), JSON.stringify(anliegenView(d)), JSON.stringify(anliegenRowView(row))]) {
         expect(text, String(nr)).not.toContain('Platzhalter')

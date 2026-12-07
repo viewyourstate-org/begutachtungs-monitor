@@ -40,11 +40,20 @@ function fixture(name: string): unknown {
 }
 const PETITION = fixture('XXVIII-PET-13')
 const BUNDESRAT = fixture('BR-PET-BR-28')
+/** 1/BI and 5/BI XXVIII name their predecessors, 25/BI and 53/BI XXVII. */
+const BI: Record<number, unknown> = { 1: fixture('XXVIII-BI-1'), 5: fixture('XXVIII-BI-5') }
 
 /** A list-101 row of a Petition of GP XXVIII (0 gp, 1 ityp, 2 inr, 6 title, 8 date). */
 function petitionRow(inr: number): unknown[] {
   const r: unknown[] = new Array(36).fill(null)
   Object.assign(r, { 0: 'XXVIII', 1: 'PET', 2: inr, 6: `Petition ${inr}`, 7: `${inr}/PET`, 8: 20250101, 14: `/gegenstand/XXVIII/PET/${inr}` })
+  return r
+}
+
+/** A list-101 row of a Bürgerinitiative of GP XXVIII. */
+function biRow(inr: number): unknown[] {
+  const r: unknown[] = new Array(36).fill(null)
+  Object.assign(r, { 0: 'XXVIII', 1: 'BI', 2: inr, 6: `Bürgerinitiative ${inr}`, 7: `${inr}/BI`, 8: 20241024, 14: `/gegenstand/XXVIII/BI/${inr}` })
   return r
 }
 
@@ -89,7 +98,7 @@ function upstream(u: Upstream): void {
   fetchGegenstand.mockImplementation(async (gp: string, ityp: string, inr: number) => {
     const ms = u.record?.(gp, ityp, inr) ?? 0
     if (ms === 'never') return never()
-    return after(ms, { content: ityp === 'PET-BR' ? BUNDESRAT : PETITION } as never)
+    return after(ms, { content: ityp === 'PET-BR' ? BUNDESRAT : ityp === 'BI' ? BI[inr] : PETITION } as never)
   })
 }
 
@@ -145,6 +154,20 @@ describe('the list answers within one budget for lists and records together', ()
     const next = await timed(getAnliegenRows('XXVIII', 'XXVIII'))
     expect(next.ms).toBe(0)
     expect(next.value!.rows.every((r) => r.state !== null)).toBe(true)
+  })
+
+  // From the record already read for the state (07.12.2026): carried, not
+  // carried, and — a record not in — not known; a Petition is never carried.
+  it('says from the same record whether a Bürgerinitiative was carried, and unread where it did not arrive', async () => {
+    upstream({ list101: { PET: [petitionRow(1)], BI: [biRow(1), biRow(5), biRow(7)] }, record: (_gp, _ityp, inr) => (inr === 7 ? 'never' : 0) })
+    const { value } = await timed(getAnliegenRows('XXVIII', 'XXVIII'))
+    expect(value!.rows.map((r) => [r.root.kind, r.root.inr, r.carriedFrom])).toEqual([
+      ['petition', 1, null],
+      ['buergerinitiative', 1, { gp: 'XXVII', inr: 25 }],
+      ['buergerinitiative', 5, { gp: 'XXVII', inr: 53 }],
+      ['buergerinitiative', 7, 'unread'],
+    ])
+    expect(fetchGegenstand).toHaveBeenCalledTimes(4)
   })
 
   it('counts the list reads into the budget: lists late, records get only what is left', async () => {

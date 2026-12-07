@@ -21,11 +21,12 @@
  * list, so every answer is checked against its own `count` and every row
  * against the period and the kind asked for, before anything is cached.
  */
-import type { AnliegenCounts, AnliegenDetail, AnliegenKind, AnliegenListResponse, AnliegenRoot, AnliegenRow, AnliegenState, NotFollowedData } from '#shared/types'
+import type { AnliegenCounts, AnliegenDetail, AnliegenKind, AnliegenListResponse, AnliegenRoot, AnliegenRow, NotFollowedData } from '#shared/types'
 import {
   ANLIEGEN_NR_KINDS,
   BUNDESRAT_SEGMENT,
   anliegenArrivedInGp,
+  anliegenCanBeCarried,
   anliegenIsBundesrat,
   anliegenItemType,
   anliegenParliamentUrl,
@@ -54,6 +55,7 @@ import {
   lastStepDate,
   readAnliegenCourse,
   reduceAnliegenContent,
+  rowCarriedFromOf,
   rowIsAnliegen,
   rowIsBundesratParticipation,
   type AnliegenContent,
@@ -356,10 +358,11 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
  * The rows of the list for one period, and every Petition an den Bundesrat
  * beside them (the Bundesrat has no period; the page decides where they
  * stand). `open` and the counts from list 143
- * (null where it did not answer or has no row for the item); `lastStepAt`
- * and `state` from each item's record — ONE read per item, as far as the
- * records arrive within the budget. The rest runs on into the leaf cache,
- * and its row says null, never a guessed date or state.
+ * (null where it did not answer or has no row for the item); `lastStepAt`,
+ * `state` and `carriedFrom` from each item's record — ONE read per item, as
+ * far as the records arrive within the budget. The rest runs on into the
+ * leaf cache, and its row says null (`carriedFrom` „unread"), never a
+ * guessed date or state.
  *
  * ONE BUDGET FOR THE WHOLE ANSWER (`LIST_BUDGET_MS`, 15.11.2026). The six
  * to eight list reads (list 101 and list 143, per kind and for the
@@ -400,7 +403,7 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
   const inPeriod = bundesrat.entries.filter((e) => anliegenArrivedInGp(e.arrivedAt, gp))
   const outside = bundesrat.entries.filter((e) => !anliegenArrivedInGp(e.arrivedAt, gp))
   const periodEnded = gpHasEnded(gp, currentGp)
-  const read = new Map<string, { lastStepAt: string | null; state: AnliegenState }>()
+  const read = new Map<string, Pick<AnliegenRow, 'lastStepAt' | 'state' | 'carriedFrom'>>()
   const keyOf = (root: AnliegenRoot) => `${root.kind}-${root.inr}`
   await withinBudget(
     mapWithConcurrency([...entries, ...inPeriod, ...outside], READ_CONCURRENCY, async (entry) => {
@@ -411,6 +414,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
             lastStepAt: lastStepDate(content, entry.root.kind),
             // The Bundesrat has no period that could end an item.
             state: anliegenStateOf(entry.root, readAnliegenCourse(content, entry.root.kind), anliegenIsBundesrat(entry.root.kind) ? false : periodEnded),
+            // From the same record, no request of its own.
+            carriedFrom: rowCarriedFromOf(content.reference, entry.root.kind),
           })
         }
       } catch {
@@ -433,6 +438,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
       // No row for the item in an answer that came is no answer either.
       open: row ? row.active : null,
       counts: countsOf(row),
+      // A record not in: whether it was carried is not known for the kinds that can be.
+      carriedFrom: r ? r.carriedFrom : anliegenCanBeCarried(entry.root.kind) ? 'unread' : null,
     }
   }
   return {

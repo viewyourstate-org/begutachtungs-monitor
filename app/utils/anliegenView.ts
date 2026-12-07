@@ -52,7 +52,7 @@ import {
 } from '#shared/utils/anliegen'
 import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
-import { gpOfDay, gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
+import { gpNameDe, gpOfDay, gpSpanLabelDe, gpWindow, previousGp } from '#shared/utils/gp'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRange, windowDatesDe } from '#shared/utils/periodCalendar'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -1010,6 +1010,13 @@ export const ANLIEGEN_LIST_DE = {
   matches: (n: number, q: string) => `${formatNumberDe(n)} ${n === 1 ? 'passt' : 'passen'} zu „${q}“`,
   noMatch: (q: string) => `Kein Anliegen dieser Auswahl passt zu „${q}“.`,
   clear: 'Suche löschen',
+  /**
+   * A carried Bürgerinitiative's or Volksbegehren's Kennung (07.12.2026):
+   * „· aus der XXVII. GP" after its citation, in the row's note token
+   * (`EntryView.note`), so a screen reader reads the same words. The
+   * period is the predecessor's own, from its link.
+   */
+  carriedFrom: (gp: string) => `aus der ${gpNameDe(gp)}`,
   /** The list's request failed: in the rows' place, with „Erneut versuchen" (`ListBoxState`). */
   failed: { text: gapLabelDe('Anliegen', 'unavailable'), description: 'Die Quelle hat nicht geantwortet.' },
   /**
@@ -1233,13 +1240,46 @@ export function anliegenSearchRows(data: AnliegenViewData, q: string): EntryView
     .filter((v) => !q || matchesQuery(anliegenHaystack(v), q))
 }
 
+/** A row assigned again from the previous period, with its predecessor read (`AnliegenRow.carriedFrom`). */
+export function isCarried(r: Pick<AnliegenRow, 'carriedFrom'>): boolean {
+  return r.carriedFrom !== null && r.carriedFrom !== 'unread'
+}
+
+/**
+ * The count line's words for the carried rows (07.12.2026): „18 aus der
+ * XXVII. GP übernommen" on a kind's tab, „18 Bürgerinitiativen und 4
+ * Volksbegehren aus der XXVII. GP übernommen" under „Alle" (only the kinds
+ * that have any), „…, nicht in diesem Zeitraum eingelangt" under a span,
+ * which left them out; then „bei N nicht lesbar, ob übernommen" for the rows
+ * whose record did not say. The period is always the one before
+ * (§ 21 Abs. 1a GOG-NR). Empty where nothing applies.
+ */
+function carriedFromPreviousDe(gp: string, carried: readonly AnliegenRow[], unread: number, art: AnliegenArt, inSpan: boolean): string {
+  const prev = previousGp(gp)
+  const from = `aus der ${prev ? gpNameDe(prev) : 'vorigen Gesetzgebungsperiode'} übernommen${inSpan ? ', nicht in diesem Zeitraum eingelangt' : ''}`
+  const counted = (art === 'alle' ? (['buergerinitiative', 'volksbegehren'] as const) : [art])
+    .map((kind) => {
+      const n = carried.filter((r) => r.root.kind === kind).length
+      if (!n) return ''
+      return art === 'alle' ? `${formatNumberDe(n)} ${n === 1 ? ANLIEGEN_KIND_LABEL[kind].one : ANLIEGEN_KIND_LABEL[kind].many}` : formatNumberDe(n)
+    })
+    .filter(Boolean)
+  return [
+    counted.length ? `${listDe(counted)} ${from}` : '',
+    unread ? `bei ${formatNumberDe(unread)} nicht lesbar, ob übernommen` : '',
+  ].filter(Boolean).join('; ')
+}
+
 /**
  * The count line: „44 offen von 65 in der XXVIII. Gesetzgebungsperiode",
  * with the toggle off „65 in der …, 44 davon offen"; in an ended period
  * „222 in der XXVII. Gesetzgebungsperiode". Counted over the rows
  * that were read: a kind that failed is named in `anliegenUnreadDe`, never
  * counted as 0. Rows whose participation was not read are said, not
- * counted as closed.
+ * counted as closed. The rows carried from the previous period are named
+ * in a bracket after the period („36 Bürgerinitiativen in der XXVIII.
+ * Gesetzgebungsperiode (18 aus der XXVII. GP übernommen), 5 davon offen",
+ * `carriedFromPreviousDe`); under a span they are not counted, only named.
  */
 export function anliegenCountLineDe(
   gp: string,
@@ -1247,8 +1287,8 @@ export function anliegenCountLineDe(
   art: AnliegenArt,
   onlyOpen: boolean,
   periodEnded = false,
-  /** A span of the reader's own (`anliegenRowsInSpan`): its days, and the rows of the kind it could not place. */
-  span: { window: DateWindow; undated: number } | null = null,
+  /** A span of the reader's own (`anliegenRowsInSpan`): its days, the rows of the kind it could not place, and the carried ones it left out. */
+  span: { window: DateWindow; undated: number; carried?: readonly AnliegenRow[] } | null = null,
   /** The Petitionen an den Bundesrat without a day of arrival, where the choice holds them (`bundesratFactsOf`): they stand in no period. */
   bundesratUndated = 0,
 ): string {
@@ -1275,7 +1315,24 @@ export function anliegenCountLineDe(
     carriedOpen ? `${formatNumberDe(carriedOpen)} aus einer früheren Periode, weil noch offen` : '',
     carriedUnread ? `${formatNumberDe(carriedUnread)} aus einer früheren Periode, bei ${carriedUnread === 1 ? 'der' : 'denen'} nicht lesbar ist, ob sie noch offen ${carriedUnread === 1 ? 'ist' : 'sind'}` : '',
   ].filter(Boolean).join('; ')
-  const brPart = br ? ` (davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : `, nach dem Tag des Einlangens${carried ? `; ${carriedDe}` : ''}`})` : ''
+  /* A Bürgerinitiative or Volksbegehren assigned again from the previous
+   * period (`AnliegenRow.carriedFrom`): in a period it is one of its rows
+   * and the bracket names how many; a span left it out
+   * (`anliegenRowsInSpan`), so the bracket says it did not arrive there. */
+  const fromPrevious = carriedFromPreviousDe(
+    gp,
+    span ? span.carried ?? [] : ofKind.filter(isCarried),
+    ofKind.filter((r) => r.carriedFrom === 'unread').length,
+    art,
+    span !== null,
+  )
+  /* „Alle" with Petitionen an den Bundesrat in view as well: ONE bracket,
+   * the carried part first, then the Bundesrat's after „; " — two brackets
+   * side by side read as a stammer, and the carried part is about the
+   * period's own rows, which the sentence names first. */
+  const brDe = br ? `davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : `, nach dem Tag des Einlangens${carried ? `; ${carriedDe}` : ''}`}` : ''
+  const bracket = [fromPrevious, brDe].filter(Boolean).join('; ')
+  const brPart = bracket ? ` (${bracket})` : ''
   /* Under a span of the reader's own every row is placed by the day it
    * arrived, and the line says so — the day the span counts by. The
    * Bundesrat's tab names that day too, as „Alle" does in its parenthesis,
@@ -1458,18 +1515,27 @@ export function anliegenCustomSpanOf(von: string, bis: string): { von: string; b
  * part in its period, the Bundesrat's too (07.12.2026; unclipped until
  * then, while that tab ignored the period). `undated` counts the rows of the
  * choice without a day, which fall in no span and are said, not dropped.
+ *
+ * A Bürgerinitiative or Volksbegehren carried from the previous period
+ * (`isCarried`) did not arrive in the span: its `arrivedAt` is the day the
+ * new period took it up (24.10.2024 for all of XXVIII's). It is left out
+ * of the rows and named in `carried` — those of the choice whose day falls
+ * in the span —, which the count line says (07.12.2026). A row whose
+ * carrying could not be read stays, and the count line says that.
  */
 export function anliegenRowsInSpan(
   rows: readonly AnliegenRow[],
   span: { von: string; bis: string; span: CustomSpan },
   art: AnliegenArt,
-): { rows: AnliegenRow[]; window: DateWindow; undated: number } {
+): { rows: AnliegenRow[]; window: DateWindow; undated: number; carried: AnliegenRow[] } {
   const window = span.span.window
   const ofKind = rows.filter((r) => art === 'alle' || r.root.kind === art)
+  const inWindow = rows.filter((r) => inDateWindow(r.arrivedAt, window))
   return {
-    rows: rows.filter((r) => inDateWindow(r.arrivedAt, window)),
+    rows: inWindow.filter((r) => !isCarried(r)),
     window,
     undated: ofKind.filter((r) => !r.arrivedAt).length,
+    carried: inWindow.filter((r) => isCarried(r) && (art === 'alle' || r.root.kind === art)),
   }
 }
 
@@ -1603,7 +1669,9 @@ export function anliegenSupportCount(row: AnliegenRow): SecondCount {
  * One row of the list, in the draft lists' anatomy (`EntryList`/`EntryItem`):
  * the title, the Kennung under it („Petition 21/PET"), the Unterstützungen
  * and Stellungnahmen in two right-aligned columns, the Stand box at the
- * right. Nothing of the draft row's Ressort, EU or „Neu" tokens applies.
+ * right. Nothing of the draft row's Ressort, EU or „Neu" tokens applies;
+ * a carried row's note names the period it came from
+ * („Bürgerinitiative 1/BI · aus der XXVII. GP").
  */
 export function anliegenRowView(row: AnliegenRow): EntryView {
   const { statements } = row.counts
@@ -1619,7 +1687,8 @@ export function anliegenRowView(row: AnliegenRow): EntryView {
     coMinistries: [],
     aliases: [],
     topics: [],
-    note: null,
+    // „· aus der XXVII. GP" after the citation, where the row was carried (`isCarried`).
+    note: row.carriedFrom && row.carriedFrom !== 'unread' ? ANLIEGEN_LIST_DE.carriedFrom(row.carriedFrom.gp) : null,
     eu: null,
     newLabel: null,
     participation: statements === null ? { kind: 'unavailable' } : { kind: 'count', count: statements },
