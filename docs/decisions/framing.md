@@ -31,7 +31,12 @@ and copy everywhere. What an entry holds, and the other areas:
   `shared/utils/wegeNutzung.ts`, record `shared/data/wege-nutzung.json`,
   `pnpm corpus:wege-nutzung`). What was brought in, per kind and period
   since XXII; never which way it then took, how it ended, or a share of
-  Anliegen „that led to a law". It is no ranking, so it may span periods,
+  Anliegen „that led to a law". A Bürgerinitiative or Volksbegehren carried
+  into the next period (§ 21 Abs. 1a GOG-NR) counts only where it was
+  brought in: Parliament files it there again as a new item, and the list
+  counts alone held 33 of XXV's 121 Bürgerinitiativen, 37 of XXVI's 67, 17
+  of XXVII's 74 and 18 of XXVIII's 36 twice (07.12.2026, maintainer; read
+  off each record's „Neuverteilung", `carriedFromOf`). It is no ranking, so it may span periods,
   and it guards against reading as one: a column's height is the count per
   year (the periods ran two to five years), the figure under it the period's
   count, and each row has its own scale, so no row is compared with another

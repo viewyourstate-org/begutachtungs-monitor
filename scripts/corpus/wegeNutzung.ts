@@ -23,7 +23,14 @@
  *    selbständige Antrag on a Bundesgesetz (`getAntraegeForGp`).
  *  - Petition, Bürgerinitiative, Volksbegehren: list 101 as `/anliegen`
  *    reads them (`rowIsAnliegen`); Volksbegehren from GP XXII on
- *    (`anliegenIsFollowed`).
+ *    (`anliegenIsFollowed`). A Bürgerinitiative or Volksbegehren not dealt
+ *    with by a period's end is assigned again in the next (§ 21 Abs. 1a
+ *    GOG-NR) and stands there as a new item that names its predecessor
+ *    („Neuverteilung", `carriedFromOf`). It counts only where it was first
+ *    brought in, so every one of their records is read (measured 07.12.2026
+ *    on the records of 15.11.: Bürgerinitiativen 33 of 121 in XXV, 37 of 67
+ *    in XXVI, 17 of 74 in XXVII, 18 of 36 in XXVIII, and 4 of 5 Volksbegehren
+ *    in XXVIII were carried over; Petitionen lapse and carry none).
  *  - Petition an den Bundesrat: list 101 `{ ITYP: PET-BR }` once; the
  *    Bundesrat has no periods, so a row counts to the period its Einlangen
  *    falls in (`gpOfDay`).
@@ -37,16 +44,20 @@
  * It stops rather than write a record that would hide a gap: a Verordnung
  * without a Begutachtungsbeginn, a petition without an Einlangen, or a
  * source that starts after a counted period ended (that period would read
- * as 0).
+ * as 0), or a Bürgerinitiative or Volksbegehren whose record could not be
+ * read (it might be carried over).
  *
  * The running period is counted up to the day of the run (`countedOn`).
  * Lists are kept under `.cache/wege-nutzung/<day>/`; a new day reads anew.
+ * The records of Bürgerinitiativen and Volksbegehren are kept where
+ * `corpus:anliegen` keeps them (`.cache/anliegen/<gp>/`), shared: whether
+ * one was carried over does not change once it is filed.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { mapVorlageRow } from '../../server/utils/parliament/list101'
-import { bundesratRowOf, rowIsAnliegen } from '../../server/utils/parliament/anliegen'
+import { bundesratRowOf, carriedFromOf, rowIsAnliegen, type AnliegenContent } from '../../server/utils/parliament/anliegen'
 import { classifyRisRecord } from '../../server/utils/ris/risJoin'
 import { GP_STARTS, gpEndedOn, gpOfDay, romanToInt } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
@@ -95,6 +106,40 @@ const add = (gp: string, kind: WegeNutzungKind, n: number) => {
 /** Per kind, the day from which a period is counted where the source starts later than the period. */
 const coversFrom: Partial<Record<WegeNutzungKind, string>> = {}
 
+/** Per period, the Bürgerinitiativen and Volksbegehren carried over from the one before: printed, not counted. */
+const carriedOver: Record<string, Partial<Record<WegeNutzungKind, number>>> = {}
+/** Records that could not be read or were of another item: the run stops on them. */
+const unreadRecords: string[] = []
+const anliegenCache = join('.cache', 'anliegen')
+
+/**
+ * Whether a Bürgerinitiative or Volksbegehren was carried over from the
+ * previous period: its record, read as `corpus:anliegen` reads it (the same
+ * cache file, the same check that the endpoint answered with this item:
+ * volksbegehren.md §5.1).
+ */
+async function isCarriedOver(gp: string, kind: 'buergerinitiative' | 'volksbegehren', inr: number): Promise<boolean> {
+  const ityp = kind === 'volksbegehren' ? 'I' : 'BI'
+  const label = `${inr}/${ityp} ${gp}`
+  try {
+    await mkdir(join(anliegenCache, gp), { recursive: true })
+    const d = await cachedJson<{ content?: AnliegenContent & { ityp?: string; doktyp?: string } }>(join(anliegenCache, gp, `${ityp}-${inr}.json`), async () => {
+      await sleep(PACE_MS)
+      return getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${inr}?json=True`, http)
+    })
+    const c = d.content
+    const right = kind === 'volksbegehren' ? c?.doktyp === 'VOLKBG' : c?.ityp === ityp
+    if (!right) {
+      unreadRecords.push(label)
+      return false
+    }
+    return carriedFromOf(c?.reference) !== null
+  } catch {
+    unreadRecords.push(label)
+    return false
+  }
+}
+
 const ITEM_KINDS: [WegeNutzungKind, string[]][] = [
   ['regierungsvorlage', ['RV']],
   ['ausschussantrag', ['BUA']],
@@ -122,10 +167,19 @@ for (const gp of PERIODS) {
   ]
   for (const [kind, body] of anliegen) {
     const rows = await list(101, `${gp}-${kind}`, body, (r) => rowIsAnliegen(r, gp, kind))
-    add(gp, kind, rows.length)
+    if (kind === 'petition') {
+      add(gp, kind, rows.length)
+      continue
+    }
+    // Only what was first brought in this period: a carried-over one counted where it began.
+    let carried = 0
+    for (const r of rows) if (await isCarriedOver(gp, kind, mapVorlageRow(r).inr)) carried++
+    add(gp, kind, rows.length - carried)
+    ;(carriedOver[gp] ??= {})[kind] = carried
   }
   process.stderr.write('ok\n')
 }
+if (unreadRecords.length) throw new Error(`Nicht lesbar, ob übernommen: ${unreadRecords.join(', ')}`)
 
 // The Bundesrat's petitions: once, by Einlangen.
 const br = await list(101, 'petition-bundesrat', { ITYP: ['PET-BR'] }, (r) => bundesratRowOf(r) !== null)
@@ -174,6 +228,7 @@ console.log(`Gezählt am ${today}; Petitionen an den Bundesrat ab ${coversFrom['
 console.log(`RIS Begut: ${ris.records.length} Datensätze, ${vo.length} Verordnungen, ${risUnclassified} ohne erkennbare Art`)
 console.log(`${'Art'.padEnd(22)}${PERIODS.map((gp) => pad(gp, 8)).join('')}`)
 for (const k of WEGE_NUTZUNG_KINDS) console.log(`${k.padEnd(22)}${PERIODS.map((gp) => pad(record.counts[gp]![k], 8)).join('')}`)
+for (const k of ['buergerinitiative', 'volksbegehren'] as const) console.log(`${`${k} übernommen`.padEnd(22)}${PERIODS.map((gp) => pad(carriedOver[gp]?.[k] ?? 0, 8)).join('')}`)
 // The years and rates the page draws, through its own module.
 console.log(`${'Jahre'.padEnd(22)}${record.periods.map((p) => pad(yearsCounted(p, 'petition', record).toFixed(2), 8)).join('')}`)
 for (const k of WEGE_NUTZUNG_KINDS) console.log(`${`${k} je Jahr`.padEnd(22)}${record.periods.map((p) => pad(perYear(p, k, record).toFixed(1), 8)).join('')}`)

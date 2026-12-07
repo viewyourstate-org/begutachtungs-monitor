@@ -22,7 +22,10 @@ import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
         jede Art die eigene. Ein Entwurf, den mehrere Ministerien gemeinsam
         vorlegen, zählt einmal. Die Zeilen sind nicht miteinander verknüpft:
         Wird aus einem Ministerialentwurf eine Regierungsvorlage oder ein
-        Antrag, zählt er auch in deren Zeile. Was danach mit einem Stück
+        Antrag, zählt er auch in deren Zeile. Bürgerinitiativen und
+        Volksbegehren, die bis zum Ende einer Periode nicht erledigt sind,
+        weist der Nationalrat der nächsten neu zu; sie zählen nur in der
+        Periode, in der sie eingebracht wurden. Was danach mit einem Stück
         geschah, ob es Gesetz wurde oder wie der Ausschuss es erledigte, ist
         nicht gezählt.
       </dd>

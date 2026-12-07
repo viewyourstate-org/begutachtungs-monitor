@@ -91,7 +91,7 @@
       "bundesrat-antrag": 2,
       "staatsvertrag": 106,
       "petition": 111,
-      "buergerinitiative": 121,
+      "buergerinitiative": 88,
       "volksbegehren": 2,
       "petition-bundesrat": 6
     },
@@ -104,7 +104,7 @@
       "bundesrat-antrag": 2,
       "staatsvertrag": 38,
       "petition": 30,
-      "buergerinitiative": 67,
+      "buergerinitiative": 30,
       "volksbegehren": 3,
       "petition-bundesrat": 8
     },
@@ -117,7 +117,7 @@
       "bundesrat-antrag": 6,
       "staatsvertrag": 105,
       "petition": 148,
-      "buergerinitiative": 74,
+      "buergerinitiative": 57,
       "volksbegehren": 43,
       "petition-bundesrat": 11
     },
@@ -130,8 +130,8 @@
       "bundesrat-antrag": 0,
       "staatsvertrag": 30,
       "petition": 29,
-      "buergerinitiative": 36,
-      "volksbegehren": 5,
+      "buergerinitiative": 18,
+      "volksbegehren": 1,
       "petition-bundesrat": 0
     }
   }

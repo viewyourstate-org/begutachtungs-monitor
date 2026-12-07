@@ -49,8 +49,10 @@ describe('the record of how often each way was taken', () => {
     expect(row('bundesrat-antrag')).toEqual([4, 2, 3, 2, 2, 6, 0])
     expect(row('staatsvertrag')).toEqual([207, 58, 200, 106, 38, 105, 30])
     expect(row('petition')).toEqual([92, 45, 220, 111, 30, 148, 29])
-    expect(row('buergerinitiative')).toEqual([32, 21, 74, 121, 67, 74, 36])
-    expect(row('volksbegehren')).toEqual([3, 0, 2, 2, 3, 43, 5])
+    // Without the ones carried over from the period before (§ 21 Abs. 1a GOG-NR): the list
+    // alone gives 121, 67, 74, 36 Bürgerinitiativen from XXV and 5 Volksbegehren in XXVIII.
+    expect(row('buergerinitiative')).toEqual([32, 21, 74, 88, 30, 57, 18])
+    expect(row('volksbegehren')).toEqual([3, 0, 2, 2, 3, 43, 1])
     expect(row('petition-bundesrat')).toEqual([2, 5, 9, 6, 8, 11, 0])
   })
 })
