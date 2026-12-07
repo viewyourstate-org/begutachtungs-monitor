@@ -383,10 +383,11 @@ const MINISTRY_NAME = 'col-span-full lg:col-span-1'
  * under the two groups of `/wege`. A column's height is the count per year
  * of the period and the figure under it the period's count; each row on its
  * own scale (`whole` its highest rate), so no row is compared with another
- * by height (`shared/utils/wegeNutzung.ts`). Ink, and dashed where the
- * source starts inside the period: the gap of the sources, as in the
- * stacked bars, its key in the row under the name, with a swatch long
- * enough to show the column's gaps (`StackSwatch` `column`). The head
+ * by height (`shared/utils/wegeNutzung.ts`). The dark grey, as the time in
+ * Parliament's chart (07.12.2026, maintainer): a plain count against no
+ * yardstick, and on this page ink is one side of the Regelfall. Dashed
+ * where the source starts inside the period: the gap of the sources, as in
+ * the stacked bars, its key in the row under the name. The head
  * names each period and its years for the eye; each column names itself
  * to a screen reader, its rate after its count (`figure`).
  */
@@ -405,7 +406,7 @@ const spanPieces = (gp: string): string[] => (gpYearsShortDe(gp) ?? '').replace(
 const wegeGroups = wegeNutzungGroups()
 const wegeUnreadable = wegeNutzungUnreadableDe()
 const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
-  row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'ink' }))
+  row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'dark' }))
 const SOURCES_WEGE: SourceEntry[] = [
   MINISTERIALENTWUERFE,
   at(parliamentProcedureSource('Gesetzesvorschläge und Staatsverträge'), PARLIAMENT_RV_LIST),

@@ -516,6 +516,11 @@ the reasoning in full stands in that component's header comment.
   figure is text). The ministries' small columns (`MeterColumns`) touch too,
   with the week under the middle and an open last class: seven columns are
   what a row on a phone holds.
+- **On `/zahlen` ink is a side of a yardstick, a plain count is dark
+  grey** (07.12.2026, maintainer). The Frist's chart draws the Regelfall in
+  ink and the rest in the light grey; a chart that splits by nothing (the
+  time in Parliament, how often each way was taken) is the dark grey
+  throughout, so no column reads as having met something.
 - **A grid of states is a matrix of marks** (maintainer,
   03.12.2026; `DatenlageMatrix`, the overview of `/datenlage`). Where every
   source has one state per step, the page shows them as a table of marks,
