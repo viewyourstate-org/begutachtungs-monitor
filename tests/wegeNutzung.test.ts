@@ -139,7 +139,7 @@ describe('the words', () => {
     expect(wegeNutzungUnreadableDe()).toBe('Nicht lesbar: 35 Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.')
     expect(wegeNutzungUnreadableDe({ ...r, risUnclassified: 0 })).toBeNull()
     expect(wegeNutzungDescriptionDe()).toBe('Dazu, wie oft welcher Weg genutzt wurde, seit der XXII. Gesetzgebungsperiode.')
-    expect(WEGE_NUTZUNG_KIND_DE['bundesrat-antrag'].note).toBe('auch Anträge eines Drittels seiner Mitglieder')
+    expect(WEGE_NUTZUNG_KIND_DE['bundesrat-antrag'].note).toBe('vom Bundesrat oder einem Drittel seiner Mitglieder')
     expect(wegeNutzungLedeDe()).toBe('Der letzte Abschnitt zählt seit der XXII. Gesetzgebungsperiode, wie oft welcher Weg genutzt wurde, Verordnungsentwürfe eingeschlossen.')
   })
 

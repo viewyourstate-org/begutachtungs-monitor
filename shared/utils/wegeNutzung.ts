@@ -81,20 +81,35 @@ export const WEGE_NUTZUNG_GROUPS: readonly { key: string; label: string; kinds: 
   { key: 'anliegen', label: 'Anliegen an das Parlament', kinds: ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'] },
 ]
 
-/** A row's name, and the quiet line under it where the name alone does not say what is counted. */
-export const WEGE_NUTZUNG_KIND_DE: Readonly<Record<WegeNutzungKind, { label: string; note?: string }>> = {
-  ministerialentwurf: { label: 'Ministerialentwürfe', note: 'Gesetzesentwürfe der Ministerien in Begutachtung, wie das Parlament sie führt' },
-  verordnungsentwurf: { label: 'Verordnungsentwürfe', note: 'in Begutachtung, wie das RIS sie führt' },
-  regierungsvorlage: { label: 'Regierungsvorlagen' },
-  initiativantrag: { label: 'Initiativanträge', note: 'Anträge von Abgeordneten auf ein Bundesgesetz' },
-  ausschussantrag: { label: 'Ausschussanträge' },
+/**
+ * A row's name, and the line under it: who brings the kind in, and where it
+ * matters on what condition, in words a reader new to lawmaking follows
+ * (07.12.2026, maintainer: the names are official terms; notes that only
+ * qualified the count answered an expert's question and left the citizen's
+ * open). Every row has one, in one shape. The condition carries most of
+ * what the count leaves out — a Volksbegehren under 100.000, a treaty the
+ * Nationalrat need not approve (Art. 50 B-VG; `RVS` holds both Staatsverträge
+ * and Art.-15a-Vereinbarungen); how it was counted (which list, which
+ * period, what is left out by design) stands in „Methode" (`MethodZahlenWege.vue`).
+ */
+export const WEGE_NUTZUNG_KIND_DE: Readonly<Record<WegeNutzungKind, { label: string; note: string }>> = {
+  ministerialentwurf: { label: 'Ministerialentwürfe', note: 'Gesetzesentwürfe eines Ministeriums, offen für Stellungnahmen' },
+  verordnungsentwurf: { label: 'Verordnungsentwürfe', note: 'Verordnungen eines Ministeriums, offen für Stellungnahmen' },
+  regierungsvorlage: { label: 'Regierungsvorlagen', note: 'Gesetzesentwürfe der Bundesregierung an den Nationalrat' },
+  initiativantrag: { label: 'Initiativanträge', note: 'Gesetzesentwürfe von Abgeordneten' },
+  // `BUA`: a committee's own bill (§ 27 GOG-NR).
+  ausschussantrag: { label: 'Ausschussanträge', note: 'Gesetzesentwürfe eines Ausschusses des Nationalrats' },
   // GABR13 counts here too (4 of 6 in XXVII), as on /wege's row; the note says so (review, 07.12.2026).
-  'bundesrat-antrag': { label: 'Gesetzesanträge des Bundesrates', note: 'auch Anträge eines Drittels seiner Mitglieder' },
-  staatsvertrag: { label: 'Staatsverträge, Vereinbarungen nach Art. 15a B‑VG' },
-  petition: { label: 'Petitionen an den Nationalrat' },
-  buergerinitiative: { label: 'Bürgerinitiativen' },
-  volksbegehren: { label: 'Volksbegehren' },
-  'petition-bundesrat': { label: 'Petitionen an den Bundesrat', note: 'der Periode zugeordnet, in der sie einlangten; der Bundesrat zählt keine Perioden' },
+  'bundesrat-antrag': { label: 'Gesetzesanträge des Bundesrates', note: 'vom Bundesrat oder einem Drittel seiner Mitglieder' },
+  // „genehmigen muss", not „genehmigt": the row counts the Vorlagen, approved or not.
+  staatsvertrag: { label: 'Staatsverträge, Vereinbarungen nach Art. 15a B‑VG', note: 'Verträge mit anderen Staaten oder zwischen Bund und Ländern, die der Nationalrat genehmigen muss' },
+  petition: { label: 'Petitionen an den Nationalrat', note: 'Anliegen, eingereicht über eine Abgeordnete oder einen Abgeordneten' },
+  // § 100 GOG-NR: at least 500 signatures before it may be handed in.
+  buergerinitiative: { label: 'Bürgerinitiativen', note: 'Anliegen mit mindestens 500 Unterschriften' },
+  // Parliament's list (`VOLKBG`): one that ended at the BMI below 100.000 (Art. 41 Abs. 2 B-VG) is not in it.
+  volksbegehren: { label: 'Volksbegehren', note: 'Anliegen mit mindestens 100.000 Unterschriften' },
+  // § 25 Abs. 1 GO-BR: dealt with only when a member hands it in. Which period it counts to is in „Methode".
+  'petition-bundesrat': { label: 'Petitionen an den Bundesrat', note: 'Anliegen, eingereicht über ein Mitglied des Bundesrates' },
 }
 
 const DAY_MS = 86_400_000
@@ -153,7 +168,7 @@ export interface WegeNutzungColumn {
 export interface WegeNutzungRow {
   kind: WegeNutzungKind
   label: string
-  note: string | null
+  note: string
   columns: WegeNutzungColumn[]
   /** The row's own scale: the highest count per year in it. */
   maxPerYear: number
@@ -203,7 +218,7 @@ export function wegeNutzungRows(r: WegeNutzungRecord = WEGE_NUTZUNG): WegeNutzun
     return {
       kind,
       label: WEGE_NUTZUNG_KIND_DE[kind].label,
-      note: WEGE_NUTZUNG_KIND_DE[kind].note ?? null,
+      note: WEGE_NUTZUNG_KIND_DE[kind].note,
       columns,
       maxPerYear: Math.max(0, ...columns.map((c) => c.perYear)),
       partLegend: partLegendDe(kind, r),

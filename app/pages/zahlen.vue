@@ -914,7 +914,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
               <li v-for="row in g.rows" :key="row.kind" :class="[WEGE_GRID, 'gap-y-2 px-3 py-3']">
                 <span>
                   <span class="block text-base font-medium text-ink">{{ row.label }}</span>
-                  <span v-if="row.note" class="mt-0.5 block text-ink-muted">{{ row.note }}</span>
+                  <span class="mt-0.5 block text-ink-muted">{{ row.note }}</span>
                   <span v-if="row.partLegend" class="mt-1 flex items-start gap-2 text-ink-muted"><StackSwatch tone="dashed" />{{ row.partLegend }}</span>
                 </span>
                 <MeterColumns class="self-end" :columns="wegeColumns(row)" :whole="row.maxPerYear" />
