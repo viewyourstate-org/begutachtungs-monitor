@@ -510,7 +510,7 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
       // The day it entered the register: the day the public could read it.
       startedAt: issued,
       deadline: null,
-      fristUnknown: true,
+      fristUnknown: 'notPublished',
       url: `https://www.data.gv.at/katalog/datasets/${x.id}`,
       documents,
       active: false,

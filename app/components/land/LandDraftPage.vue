@@ -399,6 +399,17 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              to it, „nennt das Land nicht mehr" stood under every Frist
              that was shown (24.10.2026). The date it was published is a
              fact; the missing Frist is the Land's gap. -->
+        <!-- Steiermark (`fristUnknown: 'outOfScope'`, 07.12.2026): the Land
+             publishes the Frist on the Landtag's page, but the interface the
+             monitor reads leaves it out, so the gap is ours. -->
+        <p v-else-if="detail.draft.fristUnknown === 'outOfScope'" class="text-sm text-ink-secondary">
+          <template v-if="detail.draft.startedAt">Im Landtag eingebracht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
+          <GapNote as="span" kind="outOfScope">
+            Die Frist steht auf der Seite des Landtags, aber nicht in der
+            Schnittstelle, über die der Monitor liest. Ob der Entwurf noch
+            offen ist, sagt der Monitor deshalb nicht.
+          </GapNote>
+        </p>
         <p v-else-if="detail.draft.fristUnknown" class="text-sm text-ink-secondary">
           <template v-if="detail.draft.startedAt">Im Informationsregister veröffentlicht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
           <GapNote as="span" kind="notPublished">

@@ -1604,6 +1604,9 @@ export function regulationStations(
 export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kind' | 'fristUnknown'>): string {
   if (d.active) return 'In Begutachtung'
   const s = d.stage
+  // No Frist where the monitor reads (Steiermark's interface): not even „In
+  // Begutachtung", which a draft from a year ago would claim (`fristUnknown`).
+  if (d.fristUnknown === 'outOfScope' && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) return 'Frist unbekannt'
   // No Frist published: whether it still runs, nobody can say here (`fristUnknown`).
   if (d.fristUnknown && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) return 'In Begutachtung, Frist unbekannt'
   if (s === undefined || s === 'unknown') return 'Begutachtung beendet'
@@ -1730,7 +1733,7 @@ export function landStations(
       id: 'begutachtung',
       name: 'Begutachtung',
       // Without a Frist (`fristUnknown`) the Begutachtung is where the draft is known to stand, until a later station says otherwise.
-      state: d.active || (d.fristUnknown && !(d.stage && d.stage !== 'unknown')) ? 'current' : 'done',
+      state: d.active || (d.fristUnknown && d.fristUnknown !== 'outOfScope' && !(d.stage && d.stage !== 'unknown')) ? 'current' : 'done',
       // A closed draft's Frist is gone from some registers (Salzburg): no
       // „keine Frist angegeben", which would blame the Land for our gap.
       // The length alone, no level: the Regelfall of six weeks is the

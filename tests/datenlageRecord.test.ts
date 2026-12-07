@@ -71,8 +71,8 @@ describe('the count of the lists', () => {
   it('splits open, closed and neither as the list does', () => {
     expect(fristStateOf({ active: true })).toBe('open')
     expect(fristStateOf({ active: false })).toBe('closed')
-    expect(fristStateOf({ active: false, fristUnknown: true })).toBe('fristUnknown')
-    const lands = countLands([row({ id: '1', land: 't', kind: 'verordnung', fristUnknown: true }), row({ id: '2', land: 't', active: true })], new Set())
+    expect(fristStateOf({ active: false, fristUnknown: 'notPublished' })).toBe('fristUnknown')
+    const lands = countLands([row({ id: '1', land: 't', kind: 'verordnung', fristUnknown: 'notPublished' }), row({ id: '2', land: 't', active: true })], new Set())
     const t = lands.t as DatenlageLandCount
     expect([t.verordnung.fristUnknown.rows, t.verordnung.closed.rows, t.gesetz.open.rows]).toEqual([1, 0, 1])
   })

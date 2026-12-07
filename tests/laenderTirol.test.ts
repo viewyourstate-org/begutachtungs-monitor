@@ -211,7 +211,7 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
       title: 'GSDG-Durchführungsverordnung',
       startedAt: '2026-10-21',
       deadline: null,
-      fristUnknown: true,
+      fristUnknown: 'notPublished',
       url: 'https://www.data.gv.at/katalog/datasets/cecc1dab0a0a805aec901b31be976527',
     })
     expect(vo.draft.documents.map((d) => d.title)).toEqual(['Begutachtungsschreiben extern'])

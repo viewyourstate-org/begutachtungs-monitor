@@ -455,7 +455,7 @@ describe('a Land\'s own feed and calendar (25.10.2026)', () => {
   })
 
   it('says „Frist unbekannt" where the Land publishes none', () => {
-    const xml = buildRssFeed(SITE, [], undefined, [], { code: 't', items: [land({ deadline: null, fristUnknown: true, kind: 'verordnung' })] })
+    const xml = buildRssFeed(SITE, [], undefined, [], { code: 't', items: [land({ deadline: null, fristUnknown: 'notPublished', kind: 'verordnung' })] })
     expect(xml).toContain('Frist unbekannt')
   })
 

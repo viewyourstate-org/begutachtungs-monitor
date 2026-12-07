@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LandConsultation, LandLaw, LandProcedureStep, LandStage } from '../shared/types'
 import { landStationAnchors, landStationView } from '../app/utils/landStationView'
-import { landFirstTextToLgbl, landLawStations, landRouteNumberDe, landStations } from '../app/utils/spine'
+import { landFirstTextToLgbl, landLawStations, landRouteNumberDe, landStations, landStatusDe } from '../app/utils/spine'
 
 const rv: LandProcedureStep = { date: '2026-04-22', label: 'Regierungsvorlage, GZ 135/2026, eingebracht', url: 'https://example.org/rv.pdf', station: 'rv' }
 const committee: LandProcedureStep = { date: '2026-05-06', label: 'Sitzung des Ausschusses', url: null }
@@ -126,5 +126,19 @@ describe('what the rail and the sections share', () => {
   it('carries the page and the record\'s source, so the sections never read them from a second prop', () => {
     expect(landStationView({ procedure: null, stage: null })).toMatchObject({ page: 'draft', recordFrom: 'landtag' })
     expect(landStationView({ procedure: null, stage: lawStage, page: 'law', recordFrom: 'ris' })).toMatchObject({ page: 'law', recordFrom: 'ris' })
+  })
+})
+
+describe('a draft without a Frist', () => {
+  const base = { ...draft(undefined), active: false, deadline: null }
+  it('where the Land publishes none (Tirol): in Begutachtung, the step current', () => {
+    const d = { ...base, fristUnknown: 'notPublished' as const }
+    expect(landStatusDe({ ...d, kind: 'verordnung' })).toBe('In Begutachtung, Frist unbekannt')
+    expect(landStations(d, null, null)[1]).toMatchObject({ id: 'begutachtung', state: 'current' })
+  })
+  it('where the Land publishes one the monitor cannot read (Steiermark): no claim that it runs', () => {
+    const d = { ...base, fristUnknown: 'outOfScope' as const }
+    expect(landStatusDe({ ...d, kind: 'gesetz' })).toBe('Frist unbekannt')
+    expect(landStations(d, null, null)[1]).toMatchObject({ id: 'begutachtung', state: 'done', facts: expect.arrayContaining(['Frist unbekannt']) })
   })
 })

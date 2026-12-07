@@ -72,12 +72,18 @@ export interface LandConsultation {
    */
   deadlineFrom?: { letterDate: string; weeks: number }
   /**
-   * The Land publishes no Frist for this draft at all (Tirol's Verordnungen
-   * in the IFG-Informationsregister, 24.10.2026). Neither open nor closed:
-   * the lists show „Frist unbekannt", the draft stands under „Alle" only,
-   * and `active` stays false without meaning „abgeschlossen".
+   * The monitor knows no Frist for this draft. Neither open nor closed: the
+   * lists show „Frist unbekannt", the draft stands under „Alle" only, and
+   * `active` stays false without meaning „abgeschlossen". The value says
+   * whose gap it is, as a `GapKind` (`shared/utils/gaps.ts`):
+   * - `notPublished`: the Land publishes none (Tirol's Verordnungen in the
+   *   IFG-Informationsregister, 24.10.2026);
+   * - `outOfScope`: the Land publishes it, but not where the monitor reads
+   *   (Steiermark: on the Landtag's page, not in PALLAST's interface,
+   *   07.12.2026). The Begutachtung is then not shown as the current step:
+   *   a draft from a year ago would claim to be in Begutachtung.
    */
-  fristUnknown?: true
+  fristUnknown?: 'notPublished' | 'outOfScope'
   /** Where the draft is read: the Land's own page, or its first document. */
   url: string
   /** Every document the list names for this draft, the main text first. */
