@@ -62,10 +62,21 @@ Ja, für zwei Quellen des Parlaments; für den Rest nein oder noch nicht.
 | Anträge | CC BY 4.0 für Ergebnislisten, Dokumente freie Werke, Stellungnahmen ausgenommen (schon in `docs/api-exploration.md`, gelesen 05.12.2026) | …/daten-und-lizenz/antraege/index.html |
 | Bundeskanzleramt (Ministerrat) | „Eine öffentliche Verwendung der Informationen/Services darf nur mit unserer Zustimmung und unter Nennung sowie Ersichtlichmachung der Quelle erfolgen. Das bloße Verlinken auf unsere Inhalte unter gleichzeitigem Quellhinweis steht jedermann frei und bedarf keiner besonderen Genehmigung." Darüber, im Impressum: „Die Wiedergabe mit Quellenangabe ist vorbehaltlich anderslautender Bestimmungen gestattet." | bundeskanzleramt.gv.at/impressum-copyright.html |
 | Presseaussendungen der Ministerien, APA-OTS | nicht geprüft | – |
+| Videos der Mediathek des Parlaments | Keine offene Lizenz. Inhalte mit „© Parlamentsdirektion" dürfen unentgeltlich genutzt werden, „ausschließlich" „für politische Berichterstattung", „im Bereich der politischen Bildung" und „für private, nicht kommerzielle Zwecke". Quellenangabe „© Parlamentsdirektion / Name von Urheberin oder Urheber". „Jede Nutzerin und jeder Nutzer von Inhalten hat das Vorliegen von Rechten Dritter selbst zu klären." Die Parlamentsdirektion kann eine Nutzung „im Einzelfall jederzeit" untersagen. CC-Lizenzen nennt die Seite nur für Open Data. | parlament.gv.at/services/hilfe/nutzungsbedingungen |
+| ORF ON (etwa „Hohes Haus") | Keine Lizenz zur Weiterverwendung. Abrufbar sind „Nachrichtensendungen und Sendungen zur politischen Information" höchstens 30 Tage nach der Ausstrahlung (§ 4e Abs. 4 Z 2 ORF-G, Fassung seit 01.01.2024), danach nur, wenn der ORF sie in ein Archiv „mit zeit- und kulturgeschichtlichen Inhalten" übernimmt (Z 3, unbefristet). | ris.bka.gv.at, ORF-G § 4e; der.orf.at/orfon-hilfe |
 
 Die beiden Sätze des Bundeskanzleramts widersprechen einander zum Teil
 (Wiedergabe gestattet; öffentliche Verwendung nur mit Zustimmung). Sicher ist
 nur das Verlinken mit Quellenhinweis.
+
+Für Option B heißt das: Ein Link auf das Video in der Mediathek mit
+Zeitmarke braucht keine Lizenz. Ein Ausschnitt im Monitor selbst wäre durch
+die Nutzungsbedingungen des Parlaments wohl gedeckt (politische Bildung,
+nicht kommerziell), bliebe aber widerrufbar, und die Rechte der gezeigten
+Personen müsste der Monitor selbst klären. Ob Ausschnitte erlaubt sind, sagt
+die Seite nicht ausdrücklich. Ein Ausschnitt aus einer Sendung des ORF ist
+ohne Zustimmung des ORF nur als Zitat (§ 42f UrhG) möglich, und ein Link auf
+ORF ON hält höchstens 30 Tage.
 
 Ob die Vortragstexte an den Ministerrat als amtliche Werke (§ 7 UrhG) frei
 sind, ist eine Rechtsfrage, die hier nicht entschieden wird.
