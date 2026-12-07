@@ -25,6 +25,7 @@ import {
   filterAnliegenRows,
   sortAnliegenRows,
   anliegenSortOf,
+  anliegenSortNotesDe,
   bundesratBeforeList,
   bundesratFactsOf,
   anliegenRowsInView,
@@ -254,6 +255,22 @@ describe('sort, filter and the count line', () => {
     expect(order('unterstuetzungen', true)).toEqual([5, 3, 1, 4, 2])
     expect(order('stellungnahmen')).toEqual([2, 5, 1, 4, 3])
     expect(order('stellungnahmen', true)).toEqual([4, 5, 1, 2, 3])
+  })
+
+  // An order by a count says why the rows it cannot rank stand last, one sentence per cause.
+  it('says why rows without a count stand last', () => {
+    const views = [
+      row('volksbegehren', 1, { counts: { support: null, statements: 0 } }),
+      row('petition', 2, { counts: { support: null, statements: null } }),
+      row('petition', 3, { counts: { support: 4, statements: 1 } }),
+    ].map(anliegenRowView)
+    expect(anliegenSortNotesDe(views, 'unterstuetzungen')).toEqual([
+      'Volksbegehren nehmen im Nationalrat keine Unterstützungen; es folgt nach dem Stand.',
+      'Gerade nicht abrufbar: die Unterstützungen bei 1 Anliegen; es folgt nach dem Stand.',
+    ])
+    expect(anliegenSortNotesDe(views, 'stellungnahmen')).toEqual(['Gerade nicht abrufbar: die Stellungnahmen bei 1 Anliegen; es folgt nach dem Stand.'])
+    expect(anliegenSortNotesDe(views, 'stand')).toEqual([])
+    expect(anliegenSortNotesDe([views[2]!], 'unterstuetzungen')).toEqual([])
   })
 
   // An unknown `?sort=` is the default, never an error.

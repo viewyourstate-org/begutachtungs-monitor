@@ -62,7 +62,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   order it by Unterstützungen or Stellungnahmen too, either way round
   (`?sort=`, `?reverse=1`, as on /entwuerfe): both count participation. A
   count not read, and a Volksbegehren's Unterstützungen, stand last in both
-  directions. Not by state, which is the outcome, and not A–Z
+  directions, and while such a row is in view a line says why
+  (`anliegenSortNotesDe`, 07.12.2026, maintainer's decision), as
+  /entwuerfe's „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
   (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.

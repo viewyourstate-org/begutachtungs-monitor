@@ -1154,6 +1154,30 @@ export const ANLIEGEN_SORT_DE = {
 } as const
 
 /**
+ * What an order by a count does with the rows it cannot rank (07.12.2026,
+ * maintainer's decision; as /entwuerfe's „Gereiht sind nur …"): they stand
+ * last in both directions, by their last step, and the list says why — a
+ * Volksbegehren takes no Unterstützungen in the Nationalrat, a count not
+ * read is a gap. Only while such a row is in view, one sentence per cause.
+ */
+export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[], sort: AnliegenSort): string[] {
+  const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen; ${n === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.`)
+  if (sort === 'unterstuetzungen') {
+    const vb = views.filter((v) => v.secondCount?.value.kind === 'impossible').length
+    const missing = views.filter((v) => v.secondCount?.value.kind === 'unavailable').length
+    return [
+      vb ? `Volksbegehren nehmen im Nationalrat keine Unterstützungen; ${vb === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.` : '',
+      missing ? unread(missing, 'die Unterstützungen') : '',
+    ].filter(Boolean)
+  }
+  if (sort === 'stellungnahmen') {
+    const missing = views.filter((v) => v.participation.kind === 'unavailable').length
+    return missing ? [unread(missing, 'die Stellungnahmen')] : []
+  }
+  return []
+}
+
+/**
  * The list's order. By the last step: newest first, the day of arrival
  * where the record did not arrive. By a count: most first. Reversed turns
  * the dates or counts round, never the block: a row without a day or a

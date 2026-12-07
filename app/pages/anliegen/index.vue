@@ -14,6 +14,7 @@ import {
   ANLIEGEN_SORT_DE,
   ANLIEGEN_SPAN_MIN_DAY,
   anliegenSortOf,
+  anliegenSortNotesDe,
   anliegenCustomSpanOf,
   anliegenRowsInSpan,
   anliegenArtOf,
@@ -190,6 +191,9 @@ const filtered = computed(() => filterAnliegenRows(sorted.value, art.value, only
  * the next control and a moment after typing stops — never per keystroke. */
 const views = computed(() => filtered.value.filter((v) => !searchTerm.value || matchesQuery(anliegenHaystack(v), searchTerm.value)))
 
+/* Why rows a count cannot rank stand last (`anliegenSortNotesDe`), over the rows the list shows. */
+const sortNotes = computed(() => anliegenSortNotesDe(views.value, sortKey.value))
+
 const PAGE_STEP = 10
 const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm, sortKey, reversed])
 
@@ -293,6 +297,7 @@ useSeoMeta({
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
           {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
+        <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
