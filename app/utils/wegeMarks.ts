@@ -23,3 +23,9 @@ export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahm
  * serif — so „Nicht im Monitor" stood in another typeface than the bars
  * above it. */
 export const WEG_SECTION_BAR = 'border-b border-hairline bg-page px-4 py-2 text-left font-sans text-sm font-semibold text-ink'
+
+/* A subgroup's heading under the group's bar (07.12.2026, `WEG_SECTIONS`):
+ * quieter than the bar, on the rows' white, the start of the rows under it
+ * in the secondary ink; the hairline under it ties it to them. Same
+ * typeface rule as the bar: a `th` and an `h3`. */
+export const WEG_SUBSECTION_HEAD = 'border-b border-hairline px-4 pt-4 pb-2 text-left font-sans text-sm font-medium text-ink-secondary'

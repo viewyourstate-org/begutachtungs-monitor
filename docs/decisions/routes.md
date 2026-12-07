@@ -114,6 +114,24 @@ not yet followed, or the EU cycle, starts there.
   while the card holds the five station columns and 200 px for the paths.
   Only the instruments the monitor does not follow are a list without
   stations, „Nicht im Monitor", each with its reason.
+- **Rows stand under where a text starts** (07.12.2026, maintainer:
+  „same starting points grouped"; `WEG_SECTIONS`). Under the Bund's bar:
+  „Gesetz aus einem Entwurf eines Ministeriums" (als Regierungsvorlage, als
+  Initiativantrag, als Ausschussantrag), „Gesetz ohne Entwurf"
+  (Regierungsvorlage, Initiativantrag, Ausschussantrag, Gesetzesantrag des
+  Bundesrates, Volksbegehren), „Jedes Gesetz" (mit Volksabstimmung),
+  „Verordnung", „Vertrag"; the Länder's the same way, „ohne zugeordneten
+  Entwurf" last in its group, as it is the monitor's matching gap and no
+  route. A heading says the start once, a row only how it goes on
+  (`Weg.short`), so the usual route stands first and is named like the
+  others, with no word that calls it the rule. The full name (`label`)
+  stays for screen readers, which do not announce a rowgroup header
+  reliably, and for the blue marks' link names (`WegRowName`). The
+  heading is quieter than the bar (`WEG_SUBSECTION_HEAD`). A subgroup
+  keeps its heading even with one row: without it the row read as part of
+  the subgroup above. Rejected: parallel labels in one flat list
+  („Entwurf → Initiativantrag"), which repeat the start in every row and
+  read badly aloud. Ids, links and cells did not change.
 - **Each thing stands once among the pages of ways** (15./16.11.2026). What
   is a route to a norm is a row, and only a row: a Volksbegehren in the Bund
   or a Land, an initiative of Gemeinden or citizens, and the

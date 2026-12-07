@@ -26,6 +26,7 @@ import {
   WEG_INSTRUMENTS,
   WEG_LEGEND,
   WEG_SEAMS,
+  WEG_SECTIONS,
   WEG_STATIONS,
   WEG_STATION_ORDER,
   WEGE_COPY,
@@ -165,7 +166,43 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(WEGE_COPY.title).toBe('Wege der Gesetzgebung')
     expect(NATIONAL_MATRICES.map((m) => m.id)).toEqual(['bund', 'land'])
     for (const m of NATIONAL_MATRICES) expect(m.stations.map((s) => s.id)).toEqual([...WEG_STATION_ORDER])
-    expect(NATIONAL_MATRICES.flatMap(rowsOf).map((r) => r.id)).toEqual(WEGE.map((w) => w.id))
+    // Every row once, in the order of the subgroups (07.12.2026), not of `WEGE`.
+    expect(NATIONAL_MATRICES.flatMap(rowsOf).map((r) => r.id).sort()).toEqual(WEGE.map((w) => w.id).sort())
+    expect(NATIONAL_MATRICES.flatMap(rowsOf).map((r) => r.id)).toEqual([...WEG_SECTIONS.bund, ...WEG_SECTIONS.land].flatMap((sec) => sec.rows))
+  })
+
+  it('groups each level\'s rows by where a text starts, every row in exactly one subgroup (07.12.2026)', () => {
+    for (const level of ['bund', 'land'] as const) {
+      const inSections = WEG_SECTIONS[level].flatMap((sec) => sec.rows)
+      expect(new Set(inSections).size).toBe(inSections.length)
+      expect([...inSections].sort()).toEqual(WEGE.filter((w) => w.level === level).map((w) => w.id).sort())
+    }
+    expect(WEG_SECTIONS.bund.map((sec) => sec.label)).toEqual(['Gesetz aus einem Entwurf eines Ministeriums', 'Gesetz ohne Entwurf', 'Jedes Gesetz', 'Verordnung', 'Vertrag'])
+    expect(WEG_SECTIONS.land.map((sec) => sec.label)).toEqual(['Landesgesetz aus einem Entwurf', 'Landesgesetz ohne Entwurf', 'Jedes Landesgesetz', 'Verordnung'])
+    // The matrix carries them under its one bar.
+    for (const m of NATIONAL_MATRICES) {
+      expect(m.groups).toHaveLength(1)
+      expect(m.groups[0]!.sections!.flatMap((sec) => sec.rows)).toEqual(m.groups[0]!.rows)
+    }
+  })
+
+  it('names a row by how it goes on under its heading, and in full where it stands alone (07.12.2026)', () => {
+    const short = Object.fromEntries(WEGE.map((w) => [w.id, w.short ?? w.label]))
+    expect(WEG_SECTIONS.bund.map((sec) => sec.rows.map((id) => short[id]))).toEqual([
+      ['als Regierungsvorlage', 'als Initiativantrag', 'als Ausschussantrag'],
+      ['Regierungsvorlage', 'Initiativantrag', 'Ausschussantrag', 'Gesetzesantrag des Bundesrates', 'Volksbegehren'],
+      ['mit Volksabstimmung'],
+      ['Entwurf eines Ministeriums', 'ohne Begutachtung', 'einer Regulierungsbehörde'],
+      ['Staatsvertrag, Vereinbarung nach Art. 15a B‑VG'],
+    ])
+    expect(WEG_SECTIONS.land.map((sec) => sec.rows.map((id) => short[id]))).toEqual([
+      ['Entwurf der Landesregierung'],
+      ['Antrag im Landtag', 'Volksbegehren', 'Initiative von Gemeinden oder Bürgerinnen und Bürgern', 'ohne zugeordneten Entwurf'],
+      ['mit Volksabstimmung'],
+      ['der Landesregierung'],
+    ])
+    // The full name says the start too, so it stands without the heading.
+    expect(WEGE.find((w) => w.id === 'gesetz')!.label).toBe('Gesetzesentwurf, als Regierungsvorlage eingebracht')
   })
 
   it('a header breaks a compound only at its joint, and leaves every other name alone (16.11.2026)', () => {

@@ -173,6 +173,14 @@ export interface Weg {
    */
   gap?: string
   cells: Record<StationId, WegCell>
+  /**
+   * The row's name under its subgroup's heading, where that heading already
+   * says the rest (`WEG_SECTIONS`, 07.12.2026): „als Initiativantrag" under
+   * „Gesetz aus einem Entwurf eines Ministeriums". Absent where `label` is
+   * short enough. `label` stays the name that stands alone: a screen
+   * reader hears it, and a blue mark's link is named by it.
+   */
+  short?: string
   /** The list filtered to this kind; null where the list has no filter for it. */
   href: string | null
   /** Where the blue marks lead, where not the row's own list (`wegCellHref`). */
@@ -272,7 +280,8 @@ export const WEGE: readonly Weg[] = [
   {
     id: 'gesetz',
     level: 'bund',
-    label: 'Gesetzesentwurf',
+    label: 'Gesetzesentwurf, als Regierungsvorlage eingebracht',
+    short: 'als Regierungsvorlage',
     note: `Stellungnahme ${SECOND_ROUND_CLAUSE}`,
     noteLink: null,
     notFollowed: null,
@@ -298,6 +307,7 @@ export const WEGE: readonly Weg[] = [
     id: 'gesetz-als-antrag',
     level: 'bund',
     label: 'Gesetzesentwurf, als Initiativantrag eingebracht',
+    short: 'als Initiativantrag',
     note: 'teils nach einer Regierungsvorlage',
     noteLink: null,
     notFollowed: null,
@@ -324,6 +334,7 @@ export const WEGE: readonly Weg[] = [
     id: 'gesetz-als-ausschussantrag',
     level: 'bund',
     label: 'Gesetzesentwurf, als Ausschussantrag eingebracht',
+    short: 'als Ausschussantrag',
     note: null,
     noteLink: null,
     notFollowed: null,
@@ -349,6 +360,7 @@ export const WEGE: readonly Weg[] = [
     id: 'vorlage-ohne-begutachtung',
     level: 'bund',
     label: 'Regierungsvorlage ohne Entwurf',
+    short: 'Regierungsvorlage',
     note: 'teils mit Ausschussbegutachtung',
     noteLink: null,
     notFollowed: null,
@@ -365,6 +377,7 @@ export const WEGE: readonly Weg[] = [
     id: 'antrag-ohne-begutachtung',
     level: 'bund',
     label: 'Initiativantrag ohne Entwurf',
+    short: 'Initiativantrag',
     note: 'von Abgeordneten, teils mit Ausschussbegutachtung',
     noteLink: null,
     notFollowed: null,
@@ -476,6 +489,7 @@ export const WEGE: readonly Weg[] = [
     id: 'gesetz-volksabstimmung',
     level: 'bund',
     label: 'Gesetz mit Volksabstimmung',
+    short: 'mit Volksabstimmung',
     note: 'nach dem Beschluss, vor der Kundmachung; das Ergebnis entscheidet',
     noteLink: null,
     source: BMI_REFERENDA,
@@ -493,7 +507,9 @@ export const WEGE: readonly Weg[] = [
     id: 'verordnung',
     level: 'bund',
     label: 'Verordnungsentwurf',
-    note: 'eines Ministeriums',
+    short: 'Entwurf eines Ministeriums',
+    // „eines Ministeriums" was the note until 07.12.2026; the short label says it now.
+    note: null,
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
@@ -514,6 +530,7 @@ export const WEGE: readonly Weg[] = [
     id: 'verordnung-ohne-begutachtung',
     level: 'bund',
     label: 'Verordnung ohne Begutachtung',
+    short: 'ohne Begutachtung',
     note: null,
     noteLink: null,
     notFollowed: 'keine Quelle belegt, dass die Begutachtung fehlte',
@@ -530,6 +547,7 @@ export const WEGE: readonly Weg[] = [
     id: 'regulierungsbehoerde',
     level: 'bund',
     label: 'Verordnung einer Regulierungsbehörde',
+    short: 'einer Regulierungsbehörde',
     note: 'Begutachtung bei E-Control, FMA, RTR',
     noteLink: null,
     notFollowed: 'Entwürfe nicht im RIS',
@@ -590,6 +608,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landesgesetz',
     level: 'land',
     label: 'Landesgesetz',
+    short: 'Entwurf der Landesregierung',
     note: 'Begutachtung je Land verschieden geregelt',
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
@@ -606,6 +625,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landesgesetz-ohne-entwurf',
     level: 'land',
     label: 'Landesgesetz ohne zugeordneten Entwurf',
+    short: 'ohne zugeordneten Entwurf',
     note: 'Begutachtung nur in Salzburg feststellbar',
     noteLink: null,
     notFollowed: null,
@@ -651,6 +671,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landes-volksbegehren',
     level: 'land',
     label: 'Volksbegehren im Land',
+    short: 'Volksbegehren',
     note: 'Vorlage in Niederösterreich und Salzburg',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
@@ -695,6 +716,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landesgesetz-volksabstimmung',
     level: 'land',
     label: 'Landesgesetz mit Volksabstimmung',
+    short: 'mit Volksabstimmung',
     note: 'nach dem Beschluss; in fünf Ländern auch auf Verlangen der Wahlberechtigten',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'Quellen nicht geprüft',
@@ -713,6 +735,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landesverordnung',
     level: 'land',
     label: 'Verordnung der Landesregierung',
+    short: 'der Landesregierung',
     note: 'Begutachtung nur in wenigen Ländern vorgeschrieben',
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
@@ -722,13 +745,55 @@ export const WEGE: readonly Weg[] = [
 ]
 
 /** The level groups in table order, each with its rows. */
-export function wegGroups(): { level: WegLevel; label: string; note: string | null; rows: Weg[] }[] {
-  return (['bund', 'land'] as const).map((level) => ({
-    level,
-    label: WEG_LEVEL_LABEL[level],
-    note: WEG_LEVEL_NOTE[level],
-    rows: WEGE.filter((w) => w.level === level),
-  }))
+/**
+ * The subgroups of a level's table, by where a text starts (07.12.2026,
+ * maintainer: „same starting points grouped"). A law from a draft that
+ * went through the Begutachtung, a law without one, what may follow any
+ * law, the Verordnung, the Vertrag. The heading says the start once and
+ * each row only how it goes on (`Weg.short`); the first column, „Entwurf",
+ * splits the law rows the same way. The order of the rows is this one, not
+ * `WEGE`'s; every row of a level stands in exactly one subgroup
+ * (`tests/wege.test.ts`).
+ */
+export interface WegSection {
+  key: string
+  label: string
+  rows: readonly WegId[]
+}
+
+export const WEG_SECTIONS: Record<WegLevel, readonly WegSection[]> = {
+  bund: [
+    { key: 'gesetz-mit-entwurf', label: 'Gesetz aus einem Entwurf eines Ministeriums', rows: ['gesetz', 'gesetz-als-antrag', 'gesetz-als-ausschussantrag'] },
+    { key: 'gesetz-ohne-entwurf', label: 'Gesetz ohne Entwurf', rows: ['vorlage-ohne-begutachtung', 'antrag-ohne-begutachtung', 'ausschussantrag', 'bundesrat-antrag', 'volksbegehren'] },
+    { key: 'jedes-gesetz', label: 'Jedes Gesetz', rows: ['gesetz-volksabstimmung'] },
+    { key: 'verordnung', label: 'Verordnung', rows: ['verordnung', 'verordnung-ohne-begutachtung', 'regulierungsbehoerde'] },
+    // „Vertrag", not „Staatsvertrag": the row's name says that already; a heading-less block read as part of „Verordnung" above it.
+    { key: 'vertrag', label: 'Vertrag', rows: ['staatsvertrag'] },
+  ],
+  land: [
+    { key: 'landesgesetz-mit-entwurf', label: 'Landesgesetz aus einem Entwurf', rows: ['landesgesetz'] },
+    // „ohne zugeordneten Entwurf" is the monitor's matching gap, not a route: last, in its own words.
+    { key: 'landesgesetz-ohne-entwurf', label: 'Landesgesetz ohne Entwurf', rows: ['landtag-antrag', 'landes-volksbegehren', 'landes-initiative', 'landesgesetz-ohne-entwurf'] },
+    { key: 'jedes-landesgesetz', label: 'Jedes Landesgesetz', rows: ['landesgesetz-volksabstimmung'] },
+    { key: 'landesverordnung', label: 'Verordnung', rows: ['landesverordnung'] },
+  ],
+}
+
+export function wegGroups(): { level: WegLevel; label: string; note: string | null; rows: Weg[]; sections: { key: string; label: string; rows: Weg[] }[] }[] {
+  return (['bund', 'land'] as const).map((level) => {
+    const sections = WEG_SECTIONS[level].map((sec) => ({
+      key: sec.key,
+      label: sec.label,
+      rows: sec.rows.map((id) => WEGE.find((w) => w.id === id)!),
+    }))
+    return {
+      level,
+      label: WEG_LEVEL_LABEL[level],
+      note: WEG_LEVEL_NOTE[level],
+      rows: sections.flatMap((sec) => sec.rows),
+      sections,
+    }
+  })
 }
 
 /** What a cell says in words — beside the mark, or for a screen reader. */
@@ -796,6 +861,8 @@ export interface WegMatrixRow {
   takePart?: string
   /** A station's name on this row's own rail where it differs from the column's („Eingelangt" for a Volksbegehren). */
   stationLabels?: Record<string, string>
+  /** The name under a subgroup's heading (`Weg.short`); `label` where absent. */
+  short?: string
   /**
    * The list of open items the row's blue marks lead to (16.11.2026,
    * `wegCellHref`), where it is not the row's own `href`; null where they
@@ -812,6 +879,8 @@ export interface WegMatrixGroup {
   /** What the group's bar adds to its name, as `WEG_LEVEL_NOTE` does. */
   note: string | null
   rows: WegMatrixRow[]
+  /** Subgroups under the group's bar, each under a heading of its own (`WEG_SECTIONS`); absent where the rows stand directly under the bar. `rows` holds them all, in this order. */
+  sections?: { key: string; label: string; rows: WegMatrixRow[] }[]
 }
 
 export interface WegMatrix {
@@ -930,7 +999,7 @@ export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
     label: WEG_LEVEL_STATION_LABEL[g.level][s.id] ?? s.label,
     href: s.href && g.level === 'land' ? `${s.href}&${SOURCE_PARAM}=${LAENDER_SOURCES}` : s.href,
   })),
-  groups: [{ key: g.level, label: g.label, note: g.note, rows: g.rows }],
+  groups: [{ key: g.level, label: g.label, note: g.note, rows: g.rows, sections: g.sections }],
 }))
 
 /**

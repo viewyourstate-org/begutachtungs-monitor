@@ -39,10 +39,18 @@
  * (`wegCellLinkName`). Hover is the site's one hover state for a link, a
  * 2 px line under it. On the rails the mark's word is the link.
  *
+ * SUBGROUPS (07.12.2026, `WEG_SECTIONS`): under a group's bar, the rows
+ * stand under a heading that says where a text starts, each its own
+ * `tbody` with the heading as its `rowgroup` header, and each row shows
+ * only how it goes on (`short`). Screen readers do not announce a rowgroup
+ * header reliably, so the row's name for them is its full `label`; the
+ * short one is for the eye only. A group without subgroups stands as one
+ * block under its bar, as before.
+ *
  * All copy is in `app/utils/wege.ts`.
  */
-import { WEGE_COPY, type WegCell, type WegMatrix, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegStationLabel } from '~/utils/wege'
-import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SECTION_BAR } from '~/utils/wegeMarks'
+import { WEGE_COPY, type WegCell, type WegMatrix, type WegMatrixGroup, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegStationLabel } from '~/utils/wege'
+import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SECTION_BAR, WEG_SUBSECTION_HEAD } from '~/utils/wegeMarks'
 
 defineProps<{
   matrix: WegMatrix
@@ -77,6 +85,9 @@ const STATION_COL = 'w-30 px-1.5'
  * the hover every link has. */
 const MARK_LINK = 'group/mark -my-2 inline-flex min-h-target min-w-9 items-center justify-center rounded py-2 align-middle'
 const MARK_LINK_LINE = 'absolute bottom-0 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full group-hover/mark:bg-link'
+
+/* A group's blocks: its subgroups, or the group itself as one block without a heading. */
+const blocksOf = (group: WegMatrixGroup) => group.sections ?? [{ key: group.key, label: null, rows: group.rows }]
 
 /* A cell's mark is shown on the phone's rail with its word only where the dot alone would not say it. */
 const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
@@ -121,66 +132,73 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
       <!-- Every link and every row keeps the header's height above it when
            the page scrolls it into view: WCAG 2.2 2.4.11, focus not hidden
            under the sticky row. -->
-      <tbody v-for="group in matrix.groups" :key="group.key" :class="ROW_SCROLL">
-        <tr>
-          <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SECTION_BAR">
-            {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary">: {{ group.note }}</span>
-          </th>
-        </tr>
-        <tr
-          v-for="row in group.rows"
-          :id="`weg-${row.id}`"
-          :key="row.id"
-          :aria-current="selected === row.id ? 'true' : undefined"
-        >
-          <th
-            scope="row"
-            :class="[ROW_CELL, selected === row.id && SELECTED_BAR]"
-            class="pl-4 pr-4 text-left font-normal"
+      <template v-for="group in matrix.groups" :key="group.key">
+        <tbody v-for="(block, bi) in blocksOf(group)" :key="block.key" :class="ROW_SCROLL">
+          <tr v-if="bi === 0">
+            <th :colspan="matrix.stations.length + 1" :scope="block.label ? undefined : 'rowgroup'" :class="WEG_SECTION_BAR">
+              {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary">: {{ group.note }}</span>
+            </th>
+          </tr>
+          <tr v-if="block.label">
+            <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SUBSECTION_HEAD">
+              {{ block.label }}
+            </th>
+          </tr>
+          <tr
+            v-for="row in block.rows"
+            :id="`weg-${row.id}`"
+            :key="row.id"
+            :aria-current="selected === row.id ? 'true' : undefined"
           >
-            <NuxtLink
-              v-if="row.href"
-              :to="row.href"
-              class="link-inline"
-              :class="selected === row.id ? 'font-semibold' : 'font-medium'"
+            <th
+              scope="row"
+              :class="[ROW_CELL, selected === row.id && SELECTED_BAR]"
+              class="pl-4 pr-4 text-left font-normal"
             >
-              {{ row.label }}
-            </NuxtLink>
-            <span v-else class="text-ink" :class="selected === row.id ? 'font-semibold' : 'font-medium'">
-              {{ row.label }}
-            </span>
-            <span v-if="row.note || row.source" class="mt-0.5 block text-ink-secondary">
-              <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
-              </template><template v-if="row.source">
-                <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
+              <NuxtLink
+                v-if="row.href"
+                :to="row.href"
+                class="link-inline"
+                :class="selected === row.id ? 'font-semibold' : 'font-medium'"
+              >
+                <WegRowName :row="row" />
+              </NuxtLink>
+              <span v-else class="text-ink" :class="selected === row.id ? 'font-semibold' : 'font-medium'">
+                <WegRowName :row="row" />
+              </span>
+              <span v-if="row.note || row.source" class="mt-0.5 block text-ink-secondary">
+                <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
+                </template><template v-if="row.source">
+                  <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
+                </template>
+              </span>
+              <span v-if="row.notFollowed" class="mt-0.5 block text-ink-secondary">
+                <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
+              </span>
+              <GapNote v-if="row.gap" as="span" :text="row.gap" class="mt-0.5 block text-ink-secondary" />
+            </th>
+            <td v-for="station in matrix.stations" :key="station.id" :class="[ROW_CELL, STATION_COL]" class="text-center">
+              <NuxtLink
+                v-if="wegCellHref(row, station.id)"
+                :to="wegCellHref(row, station.id)!"
+                :class="MARK_LINK"
+              >
+                <span class="relative inline-flex h-5 items-center justify-center" aria-hidden="true">
+                  <span :class="WEG_MARK_CLASS[row.cells[station.id]!]" />
+                  <span :class="MARK_LINK_LINE" />
+                </span>
+                <span class="sr-only">{{ wegCellLinkName(row, station) }}</span>
+              </NuxtLink>
+              <template v-else>
+                <span class="inline-flex h-5 items-center justify-center" aria-hidden="true">
+                  <span :class="WEG_MARK_CLASS[row.cells[station.id]!]">{{ WEG_MARK_GLYPH[row.cells[station.id]!] }}</span>
+                </span>
+                <span class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
               </template>
-            </span>
-            <span v-if="row.notFollowed" class="mt-0.5 block text-ink-secondary">
-              <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
-            </span>
-            <GapNote v-if="row.gap" as="span" :text="row.gap" class="mt-0.5 block text-ink-secondary" />
-          </th>
-          <td v-for="station in matrix.stations" :key="station.id" :class="[ROW_CELL, STATION_COL]" class="text-center">
-            <NuxtLink
-              v-if="wegCellHref(row, station.id)"
-              :to="wegCellHref(row, station.id)!"
-              :class="MARK_LINK"
-            >
-              <span class="relative inline-flex h-5 items-center justify-center" aria-hidden="true">
-                <span :class="WEG_MARK_CLASS[row.cells[station.id]!]" />
-                <span :class="MARK_LINK_LINE" />
-              </span>
-              <span class="sr-only">{{ wegCellLinkName(row, station) }}</span>
-            </NuxtLink>
-            <template v-else>
-              <span class="inline-flex h-5 items-center justify-center" aria-hidden="true">
-                <span :class="WEG_MARK_CLASS[row.cells[station.id]!]">{{ WEG_MARK_GLYPH[row.cells[station.id]!] }}</span>
-              </span>
-              <span class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
-            </template>
-          </td>
-        </tr>
-      </tbody>
+            </td>
+          </tr>
+        </tbody>
+      </template>
     </table>
 
     <!-- Below it: one rail per path, the groups under the same bars. No
@@ -195,57 +213,62 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
         <h2 :id="`wege-${matrix.id}-${group.key}`" :class="WEG_SECTION_BAR">
           {{ group.label }}<span v-if="group.note" class="block font-normal text-ink-secondary">{{ group.note }}</span>
         </h2>
-        <ul class="divide-y divide-hairline">
-          <li
-            v-for="row in group.rows"
-            :key="row.id"
-            :aria-current="selected === row.id ? 'true' : undefined"
-            class="px-4 py-4"
-            :class="selected === row.id && SELECTED_BAR"
-          >
-            <p class="text-sm">
-              <NuxtLink
-                v-if="row.href"
-                :to="row.href"
-                class="link-inline"
-                :class="selected === row.id ? 'font-semibold' : 'font-medium'"
-              >
-                {{ row.label }}
-              </NuxtLink>
-              <span v-else class="text-ink" :class="selected === row.id ? 'font-semibold' : 'font-medium'">
-                {{ row.label }}
-              </span>
-              <span v-if="row.note || row.source" class="block text-ink-secondary">
-                <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
-                </template><template v-if="row.source">
-                  <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
-                </template>
-              </span>
-              <span v-if="row.notFollowed" class="block text-ink-secondary">
-                <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
-              </span>
-              <GapNote v-if="row.gap" as="span" :text="row.gap" class="block text-ink-secondary" />
-            </p>
-            <ol class="mt-2 space-y-1 text-sm">
-              <li v-for="station in matrix.stations" :key="station.id" class="flex items-center gap-2">
-                <span class="inline-flex w-4 shrink-0 justify-center" aria-hidden="true">
-                  <span :class="WEG_MARK_CLASS[row.cells[station.id]!]">{{ WEG_MARK_GLYPH[row.cells[station.id]!] }}</span>
+        <template v-for="block in blocksOf(group)" :key="block.key">
+          <h3 v-if="block.label" :class="WEG_SUBSECTION_HEAD">
+            {{ block.label }}
+          </h3>
+          <ul class="divide-y divide-hairline border-b border-hairline last:border-b-0">
+            <li
+              v-for="row in block.rows"
+              :key="row.id"
+              :aria-current="selected === row.id ? 'true' : undefined"
+              class="px-4 py-4"
+              :class="selected === row.id && SELECTED_BAR"
+            >
+              <p class="text-sm">
+                <NuxtLink
+                  v-if="row.href"
+                  :to="row.href"
+                  class="link-inline"
+                  :class="selected === row.id ? 'font-semibold' : 'font-medium'"
+                >
+                  <WegRowName :row="row" />
+                </NuxtLink>
+                <span v-else class="text-ink" :class="selected === row.id ? 'font-semibold' : 'font-medium'">
+                  <WegRowName :row="row" />
                 </span>
-                <span :class="row.cells[station.id] === 'entfaellt' ? 'text-ink-secondary' : 'text-ink'">
-                  {{ wegStationLabel(row, station) }}
+                <span v-if="row.note || row.source" class="block text-ink-secondary">
+                  <NuxtLink v-if="row.noteHref" :to="row.noteHref" class="link-inline">{{ row.note }}</NuxtLink><template v-else>{{ row.note }}</template><template v-if="row.noteLink"><span class="block"><NuxtLink :to="row.noteLink.href" class="link-inline">{{ row.noteLink.label }}</NuxtLink></span>
+                  </template><template v-if="row.source">
+                    <template v-if="row.note">, </template><ExternalLink :href="row.source.href" class="link-inline">{{ row.source.label }}</ExternalLink>
+                  </template>
                 </span>
-                <!-- The blue mark's word as its link (16.11.2026), the rest of the name for a screen reader. -->
-                <span v-if="wegCellHref(row, station.id)" class="text-ink-secondary">
-                  ·&nbsp;<NuxtLink :to="wegCellHref(row, station.id)!" class="link-inline tap-target">{{ wegCellLabel(row, 'stellungnahme') }}<span class="sr-only">{{ wegCellLinkRest(row, station) }}</span></NuxtLink>
+                <span v-if="row.notFollowed" class="block text-ink-secondary">
+                  <span class="font-medium text-ink">{{ WEGE_COPY.notFollowedPrefix }}:</span> {{ row.notFollowed }}
                 </span>
-                <span v-else-if="SAID_ON_RAIL.has(row.cells[station.id]!)" class="text-ink-secondary">
-                  ·&nbsp;{{ wegCellLabel(row, row.cells[station.id]!) }}
-                </span>
-                <span v-else class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
-              </li>
-            </ol>
-          </li>
-        </ul>
+                <GapNote v-if="row.gap" as="span" :text="row.gap" class="block text-ink-secondary" />
+              </p>
+              <ol class="mt-2 space-y-1 text-sm">
+                <li v-for="station in matrix.stations" :key="station.id" class="flex items-center gap-2">
+                  <span class="inline-flex w-4 shrink-0 justify-center" aria-hidden="true">
+                    <span :class="WEG_MARK_CLASS[row.cells[station.id]!]">{{ WEG_MARK_GLYPH[row.cells[station.id]!] }}</span>
+                  </span>
+                  <span :class="row.cells[station.id] === 'entfaellt' ? 'text-ink-secondary' : 'text-ink'">
+                    {{ wegStationLabel(row, station) }}
+                  </span>
+                  <!-- The blue mark's word as its link (16.11.2026), the rest of the name for a screen reader. -->
+                  <span v-if="wegCellHref(row, station.id)" class="text-ink-secondary">
+                    ·&nbsp;<NuxtLink :to="wegCellHref(row, station.id)!" class="link-inline tap-target">{{ wegCellLabel(row, 'stellungnahme') }}<span class="sr-only">{{ wegCellLinkRest(row, station) }}</span></NuxtLink>
+                  </span>
+                  <span v-else-if="SAID_ON_RAIL.has(row.cells[station.id]!)" class="text-ink-secondary">
+                    ·&nbsp;{{ wegCellLabel(row, row.cells[station.id]!) }}
+                  </span>
+                  <span v-else class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
+                </li>
+              </ol>
+            </li>
+          </ul>
+        </template>
       </section>
     </div>
   </div>
