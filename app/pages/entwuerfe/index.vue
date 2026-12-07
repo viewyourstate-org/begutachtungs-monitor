@@ -44,6 +44,15 @@ usePageSeo({
     'Alle Gesetzes- und Verordnungsentwürfe des Bundes und der Länder, in Begutachtung und abgeschlossen, und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
 })
 
+/** The lede: what an Entwurf is (set apart from an Anliegen, whose list
+ * says where it comes from), then what the list holds. The definition
+ * holds for every row kind: amendments, „Andere Entwürfe" and committee
+ * drafts included. Not in the meta description above. */
+const PAGE_DE = {
+  definition: 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern. Meist kommt er von einem Ministerium oder einer Landesregierung.',
+  lede: 'Alle Entwürfe eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist.',
+} as const
+
 /**
  * Two axes, not one.
  *
@@ -606,12 +615,7 @@ const statementsSortNote = computed(() => {
         Entwürfe
       </h1>
       <p class="mt-2 text-ink-secondary">
-        Ein Entwurf ist der Text eines neuen Gesetzes oder einer Verordnung, wie
-        ihn ein Ministerium oder eine Landesregierung vorlegt, bevor darüber
-        entschieden wird.
-        Alle Entwürfe eines Zeitraums – in Begutachtung und
-        abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Gesetze, zu
-        denen kein Entwurf in Begutachtung bekannt ist.
+        {{ PAGE_DE.definition }} {{ PAGE_DE.lede }}
       </p>
       <!-- Subscribing belongs to the page, not to the list's controls
            (02.10.2026): between the count line and the rows it split the

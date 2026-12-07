@@ -227,7 +227,7 @@ useSeoMeta({
   <div class="mx-auto w-full max-w-4xl">
     <header>
       <h1 class="page-title">{{ ANLIEGEN_LIST_DE.title }}</h1>
-      <p class="mt-2 text-ink-secondary">{{ ANLIEGEN_LIST_DE.lede }}</p>
+      <p class="mt-2 text-ink-secondary">{{ ANLIEGEN_LIST_DE.definition }} {{ ANLIEGEN_LIST_DE.lede }}</p>
     </header>
 
     <h2 class="sr-only">Ergebnisse</h2>
