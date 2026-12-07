@@ -26,6 +26,22 @@ and copy everywhere. What an entry holds, and the other areas:
   accountability sections fall back to the previous period as a whole and
   name it; open deadlines of the previous period are always carried over
   (§12.35, §12.36).
+- **How often a way is taken is counted across periods, as use, never as
+  success** (07.12.2026, maintainer: a section of `/zahlen`, by period;
+  `shared/utils/wegeNutzung.ts`, record `shared/data/wege-nutzung.json`,
+  `pnpm corpus:wege-nutzung`). What was brought in, per kind and period
+  since XXII; never which way it then took, how it ended, or a share of
+  Anliegen „that led to a law". It is no ranking, so it may span periods,
+  and it guards against reading as one: a column's height is the count per
+  year (the periods ran two to five years), the figure under it the
+  period's count, and each row has its own scale, so no row is compared
+  with another by height. A period a source covers only in part is drawn
+  dashed, and its key stands in that row under the name, swatch and
+  „XXII. gezählt ab …" (maintainer, same day: a gap sentence in the row
+  overexplained, a legend in the head did not read as the row's); a 0 stands alone, the count of a list read
+  whole, no gap („bisher keine" beside it was overexplaining, maintainer,
+  same day). The Länder are not
+  counted: their Landtag periods do not match the Nationalrat's.
 - **Rankings order objects, never actors.** The framing rule binds tone,
   completeness and conclusion; it does not forbid saying who issued a draft.
   Ruled out are a figure that counts only failures, a ranking that invites

@@ -75,7 +75,7 @@ import { viewOfAccountExample, viewOfSharedVorlage } from '~/utils/accountExampl
 import { viewOfEarlyRow } from '~/utils/earlyRowView'
 import { viewOfMoverLaw, viewOfTimeLaw } from '~/utils/lawRowView'
 import { FRIST_CHECK_DE } from '~/utils/deadlines'
-import { formatDateDe } from '#shared/utils/format'
+import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { BEDINGUNGEN_MASSSTAB } from '#shared/utils/massstab'
 import { BUND_DUTY_DE, RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { parliamentDocumentSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
@@ -144,6 +144,23 @@ import {
   parliamentTimeRowViews,
   parliamentTimeWholeDe,
 } from '#shared/utils/bedingungenGesetze'
+import {
+  WEGE_NUTZUNG,
+  WEGE_NUTZUNG_ANCHOR,
+  WEGE_NUTZUNG_GROUPS,
+  WEGE_NUTZUNG_HEADING_DE,
+  WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
+  WEGE_NUTZUNG_NAME_HEAD_DE,
+  WEGE_NUTZUNG_READING_DE,
+  periodSpanDe,
+  wegeNutzungCaptionDe,
+  wegeNutzungLeadDe,
+  wegeNutzungLeftOutDe,
+  wegeNutzungPeriods,
+  wegeNutzungRows,
+  type WegeNutzungRow,
+} from '#shared/utils/wegeNutzung'
+import { WEGE_PATH } from '~/utils/wege'
 
 usePageSeo({
   title: DATEN_TITLE_DE.zahlen,
@@ -356,6 +373,37 @@ const KLUB_SHARE = 'lg:col-span-2'
 const MINISTRY_HEAD = 'sticky top-0 z-10 items-stretch border-b border-hairline bg-surface px-3 pt-3 pb-2 font-medium text-ink'
 const MINISTRY_ROW = 'group gap-y-2 px-3 py-3 hover:bg-hover'
 const MINISTRY_NAME = 'col-span-full lg:col-span-1'
+/*
+ * HOW OFTEN EACH WAY WAS TAKEN (07.12.2026, maintainer: a section of this
+ * page, by period). The Klubs' grid (name left from lg, across the row
+ * below), the second column the periods as `MeterColumns`, one row per kind
+ * under the two groups of `/wege`. A column's height is the count per year
+ * of the period and the figure under it the period's count; each row on its
+ * own scale (`whole` its highest rate), so no row is compared with another
+ * by height (`shared/utils/wegeNutzung.ts`). Ink, and dashed where the
+ * source starts inside the period: the gap of the sources, as in the
+ * stacked bars, its key in the row under the name, with a swatch long
+ * enough to show the column's gaps (`StackSwatch` `column`). The head names each period and its years for the eye; each
+ * column names itself to a screen reader.
+ */
+const WEGE_GRID = 'grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
+const wegePeriods = wegeNutzungPeriods()
+/* „2013–17" as two pieces that may wrap, after the dash or the space: the browser does not break between a dash and digits, and on a phone „2013–17" filled its column and touched its neighbour's (07.12.2026). The years keep 4 px of the column on either side for the same reason; the period's name never breaks. */
+const spanPieces = (p: (typeof wegePeriods)[number]) => periodSpanDe(p).split(/(?<=[– ])/)
+const wegeRows = wegeNutzungRows()
+const wegeRowOf = new Map(wegeRows.map((row) => [row.kind, row]))
+const wegeGroups = WEGE_NUTZUNG_GROUPS.map((g) => ({ ...g, rows: g.kinds.map((k) => wegeRowOf.get(k)!) }))
+const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
+  row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), tone: c.inPart ? 'dashed' : 'ink' }))
+const SOURCES_WEGE: SourceEntry[] = [
+  MINISTERIALENTWUERFE,
+  at(parliamentProcedureSource('Gesetzesvorschläge und Staatsverträge'), PARLIAMENT_RV_LIST),
+  parliamentProcedureSource('Petitionen und Bürgerinitiativen'),
+  // Parliament names no dataset and no licence for Volksbegehren (`/quellen`).
+  { what: 'Volksbegehren', publisher: 'parlament', terms: 'keine-lizenz' },
+  BEGUTACHTUNGEN,
+]
+
 /* A share's line: the count at the left end, the percentage at the right, so the percentages of a column line up on one edge. */
 const SHARE_LINE = 'flex items-baseline justify-between gap-2 whitespace-nowrap tabular-nums'
 /* The two Vorlage shares of a row, in the head row's order; the keys are literals (`as const`) so `MINISTRY_NOTHING_DE[f.key]` is typed. */
@@ -820,6 +868,55 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           <SourceItems :sources="SOURCES_ONE_BY_ONE" />
           <template #method>
             <MethodZahlenKlubs />
+          </template>
+        </SectionCredits>
+      </template>
+    </DataSection>
+
+    <!-- 6. How often each way was taken, every period since XXII: a plain count, no yardstick. -->
+    <DataSection :id="WEGE_NUTZUNG_ANCHOR" :heading="WEGE_NUTZUNG_HEADING_DE">
+      <template #lead>
+        <p>
+          {{ wegeNutzungLeadDe() }} {{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.before }}
+          <!-- On one line: Vue drops the space between two elements across a line break, and keeps none before the colon. -->
+          <NuxtLink :to="WEGE_PATH" class="link-inline">{{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.link }}</NuxtLink>{{ WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE.after }}
+        </p>
+      </template>
+      <template #reading>
+        <p>{{ WEGE_NUTZUNG_READING_DE }}</p>
+      </template>
+      <ChartFigure :caption="wegeNutzungCaptionDe()">
+        <TableFrame class="text-sm">
+          <div :class="[WEGE_GRID, MINISTRY_HEAD]" aria-hidden="true">
+            <span class="hidden lg:block">{{ WEGE_NUTZUNG_NAME_HEAD_DE }}</span>
+            <span class="grid text-center" :style="columnsStyle(wegePeriods.length)">
+              <span v-for="p in wegePeriods" :key="p.gp" class="flex flex-col whitespace-nowrap">
+                {{ p.gp }}
+                <span class="mt-auto flex flex-wrap justify-center px-1 pt-0.5 text-xs font-normal text-ink-muted"><span v-for="piece in spanPieces(p)" :key="piece" class="whitespace-pre">{{ piece }}</span></span>
+              </span>
+            </span>
+          </div>
+          <section v-for="g in wegeGroups" :key="g.key" :aria-labelledby="`wege-${g.key}`">
+            <h3 :id="`wege-${g.key}`" class="border-b border-hairline bg-frame px-3 py-2 text-sm font-medium text-ink">{{ g.label }}</h3>
+            <ul role="list" class="divide-y divide-hairline">
+              <li v-for="row in g.rows" :key="row.kind" :class="[WEGE_GRID, 'gap-y-2 px-3 py-3']">
+                <span>
+                  <span class="block text-base font-medium text-ink">{{ row.label }}</span>
+                  <span v-if="row.note" class="mt-0.5 block text-ink-muted">{{ row.note }}</span>
+                  <span v-if="row.partLegend" class="mt-1 flex items-start gap-2 text-ink-muted"><StackSwatch tone="dashed" size="column" />{{ row.partLegend }}</span>
+                </span>
+                <MeterColumns class="self-end" :columns="wegeColumns(row)" :whole="row.maxPerYear" />
+              </li>
+            </ul>
+          </section>
+        </TableFrame>
+      </ChartFigure>
+      <GapNote class="mt-4 text-sm" :text="wegeNutzungLeftOutDe()" />
+      <template #credits>
+        <SectionCredits :as-of="formatDateDe(WEGE_NUTZUNG.countedOn)" :sources="SOURCES_WEGE" :marked="false" own="Zählung">
+          <SourceItems :sources="SOURCES_WEGE" />
+          <template #method>
+            <MethodZahlenWege />
           </template>
         </SectionCredits>
       </template>

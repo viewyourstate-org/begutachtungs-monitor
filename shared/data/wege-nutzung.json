@@ -1,0 +1,137 @@
+{
+  "countedOn": "2026-12-07",
+  "periods": [
+    {
+      "gp": "XXII",
+      "from": "2002-12-20",
+      "to": "2006-10-29"
+    },
+    {
+      "gp": "XXIII",
+      "from": "2006-10-30",
+      "to": "2008-10-27"
+    },
+    {
+      "gp": "XXIV",
+      "from": "2008-10-28",
+      "to": "2013-10-28"
+    },
+    {
+      "gp": "XXV",
+      "from": "2013-10-29",
+      "to": "2017-11-08"
+    },
+    {
+      "gp": "XXVI",
+      "from": "2017-11-09",
+      "to": "2019-10-22"
+    },
+    {
+      "gp": "XXVII",
+      "from": "2019-10-23",
+      "to": "2024-10-23"
+    },
+    {
+      "gp": "XXVIII",
+      "from": "2024-10-24",
+      "to": null
+    }
+  ],
+  "coversFrom": {
+    "petition-bundesrat": "1997-04-10",
+    "verordnungsentwurf": "2003-12-18"
+  },
+  "counts": {
+    "XXII": {
+      "ministerialentwurf": 419,
+      "verordnungsentwurf": 442,
+      "regierungsvorlage": 374,
+      "initiativantrag": 270,
+      "ausschussantrag": 45,
+      "bundesrat-antrag": 4,
+      "staatsvertrag": 207,
+      "petition": 92,
+      "buergerinitiative": 32,
+      "volksbegehren": 3,
+      "petition-bundesrat": 2
+    },
+    "XXIII": {
+      "ministerialentwurf": 233,
+      "verordnungsentwurf": 305,
+      "regierungsvorlage": 176,
+      "initiativantrag": 241,
+      "ausschussantrag": 20,
+      "bundesrat-antrag": 2,
+      "staatsvertrag": 58,
+      "petition": 45,
+      "buergerinitiative": 21,
+      "volksbegehren": 0,
+      "petition-bundesrat": 5
+    },
+    "XXIV": {
+      "ministerialentwurf": 543,
+      "verordnungsentwurf": 656,
+      "regierungsvorlage": 496,
+      "initiativantrag": 395,
+      "ausschussantrag": 45,
+      "bundesrat-antrag": 3,
+      "staatsvertrag": 200,
+      "petition": 220,
+      "buergerinitiative": 74,
+      "volksbegehren": 2,
+      "petition-bundesrat": 9
+    },
+    "XXV": {
+      "ministerialentwurf": 329,
+      "verordnungsentwurf": 500,
+      "regierungsvorlage": 331,
+      "initiativantrag": 434,
+      "ausschussantrag": 21,
+      "bundesrat-antrag": 2,
+      "staatsvertrag": 106,
+      "petition": 111,
+      "buergerinitiative": 121,
+      "volksbegehren": 2,
+      "petition-bundesrat": 6
+    },
+    "XXVI": {
+      "ministerialentwurf": 163,
+      "verordnungsentwurf": 287,
+      "regierungsvorlage": 117,
+      "initiativantrag": 298,
+      "ausschussantrag": 14,
+      "bundesrat-antrag": 2,
+      "staatsvertrag": 38,
+      "petition": 30,
+      "buergerinitiative": 67,
+      "volksbegehren": 3,
+      "petition-bundesrat": 8
+    },
+    "XXVII": {
+      "ministerialentwurf": 350,
+      "verordnungsentwurf": 624,
+      "regierungsvorlage": 365,
+      "initiativantrag": 895,
+      "ausschussantrag": 84,
+      "bundesrat-antrag": 6,
+      "staatsvertrag": 105,
+      "petition": 148,
+      "buergerinitiative": 74,
+      "volksbegehren": 43,
+      "petition-bundesrat": 11
+    },
+    "XXVIII": {
+      "ministerialentwurf": 168,
+      "verordnungsentwurf": 221,
+      "regierungsvorlage": 161,
+      "initiativantrag": 195,
+      "ausschussantrag": 23,
+      "bundesrat-antrag": 0,
+      "staatsvertrag": 30,
+      "petition": 29,
+      "buergerinitiative": 36,
+      "volksbegehren": 5,
+      "petition-bundesrat": 0
+    }
+  }
+}

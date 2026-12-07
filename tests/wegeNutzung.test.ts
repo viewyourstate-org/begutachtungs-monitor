@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest'
+import { GP_STARTS, gpEndedOn } from '../shared/utils/gp'
+import {
+  WEGE_NUTZUNG,
+  WEGE_NUTZUNG_GROUPS,
+  WEGE_NUTZUNG_KINDS,
+  WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
+  countedInPart,
+  perYear,
+  periodSpanDe,
+  wegeNutzungCaptionDe,
+  wegeNutzungLeftOutDe,
+  wegeNutzungRows,
+  yearsCounted,
+  type WegeNutzungRecord,
+} from '../shared/utils/wegeNutzung'
+
+const r = WEGE_NUTZUNG
+const period = (gp: string) => r.periods.find((p) => p.gp === gp)!
+
+describe('the record of how often each way was taken', () => {
+  it('runs from XXII to the running period, each with the dates of GP_STARTS', () => {
+    expect(r.countedOn).toBe('2026-12-07')
+    expect(r.periods.map((p) => p.gp)).toEqual(['XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII'])
+    for (const p of r.periods) {
+      expect(p.from).toBe(GP_STARTS[p.gp])
+      expect(p.to).toBe(gpEndedOn(p.gp))
+    }
+    expect(r.periods.at(-1)!.to).toBeNull()
+  })
+
+  it('holds every kind in every period', () => {
+    for (const p of r.periods) expect(Object.keys(r.counts[p.gp]!).sort()).toEqual([...WEGE_NUTZUNG_KINDS].sort())
+  })
+
+  // Pinned: a new run that moves a figure fails here and is looked at.
+  it('holds the counts of 07.12.2026', () => {
+    const row = (k: (typeof WEGE_NUTZUNG_KINDS)[number]) => r.periods.map((p) => r.counts[p.gp]![k])
+    expect(row('ministerialentwurf')).toEqual([419, 233, 543, 329, 163, 350, 168])
+    expect(row('verordnungsentwurf')).toEqual([442, 305, 656, 500, 287, 624, 221])
+    expect(row('regierungsvorlage')).toEqual([374, 176, 496, 331, 117, 365, 161])
+    expect(row('initiativantrag')).toEqual([270, 241, 395, 434, 298, 895, 195])
+    expect(row('ausschussantrag')).toEqual([45, 20, 45, 21, 14, 84, 23])
+    expect(row('bundesrat-antrag')).toEqual([4, 2, 3, 2, 2, 6, 0])
+    expect(row('staatsvertrag')).toEqual([207, 58, 200, 106, 38, 105, 30])
+    expect(row('petition')).toEqual([92, 45, 220, 111, 30, 148, 29])
+    expect(row('buergerinitiative')).toEqual([32, 21, 74, 121, 67, 74, 36])
+    expect(row('volksbegehren')).toEqual([3, 0, 2, 2, 3, 43, 5])
+    expect(row('petition-bundesrat')).toEqual([2, 5, 9, 6, 8, 11, 0])
+  })
+})
+
+describe('per year, and where a source starts inside a period', () => {
+  it('counts a period from its first to its last day, the running one to the day of the count', () => {
+    // 20.12.2002 to 29.10.2006: 1,410 days.
+    expect(yearsCounted(period('XXII'), 'petition')).toBeCloseTo(1410 / 365.25, 6)
+    // 24.10.2024 to 07.12.2026: 775 days.
+    expect(yearsCounted(period('XXVIII'), 'petition')).toBeCloseTo(775 / 365.25, 6)
+    expect(perYear(period('XXVII'), 'initiativantrag')).toBeCloseTo(895 / yearsCounted(period('XXVII'), 'initiativantrag'), 6)
+  })
+
+  it('counts the Verordnungsentwürfe of XXII from the first day RIS holds, and no other period in part', () => {
+    expect(r.coversFrom.verordnungsentwurf).toBe('2003-12-18')
+    expect(countedInPart(period('XXII'), 'verordnungsentwurf')).toBe(true)
+    // 18.12.2003 to 29.10.2006: 1,047 days.
+    expect(yearsCounted(period('XXII'), 'verordnungsentwurf')).toBeCloseTo(1047 / 365.25, 6)
+    const inPart = r.periods.flatMap((p) => WEGE_NUTZUNG_KINDS.filter((k) => countedInPart(p, k)).map((k) => `${p.gp} ${k}`))
+    expect(inPart).toEqual(['XXII verordnungsentwurf'])
+  })
+
+  it('is no part where the source starts before the period (the Bundesrat\'s petitions, from 1997)', () => {
+    expect(r.coversFrom['petition-bundesrat']! < period('XXII').from).toBe(true)
+    expect(countedInPart(period('XXII'), 'petition-bundesrat')).toBe(false)
+  })
+})
+
+describe('the rows', () => {
+  const rows = wegeNutzungRows()
+
+  it('stand in the two groups of /wege, each kind exactly once', () => {
+    expect(WEGE_NUTZUNG_GROUPS.map((g) => g.label)).toEqual(['Bund', 'Anliegen an das Parlament'])
+    expect(WEGE_NUTZUNG_GROUPS.flatMap((g) => g.kinds).sort()).toEqual([...WEGE_NUTZUNG_KINDS].sort())
+  })
+
+  it('scale each row on its own: its highest rate is the whole', () => {
+    for (const row of rows) {
+      expect(row.maxPerYear).toBe(Math.max(...row.columns.map((c) => c.perYear)))
+      expect(row.columns.every((c) => c.perYear <= row.maxPerYear)).toBe(true)
+    }
+  })
+
+  it('name the period, the count and the rate to a screen reader, and since when where counted in part', () => {
+    const vo = rows.find((row) => row.kind === 'verordnungsentwurf')!
+    expect(vo.columns[0]!.label).toBe('XXII. Gesetzgebungsperiode, 20.12.2002 bis 29.10.2006, gezählt ab 18.12.2003: 442, 154,2 je Jahr')
+    expect(vo.columns[0]!.inPart).toBe(true)
+    const pet = rows.find((row) => row.kind === 'petition')!
+    expect(pet.columns.at(-1)!.label).toBe('XXVIII. Gesetzgebungsperiode, seit 24.10.2024, gezählt bis 07.12.2026: 29, 13,7 je Jahr')
+  })
+
+  it('give the one row with a dashed column its key, and no other row one', () => {
+    const rows = wegeNutzungRows()
+    expect(rows.filter((row) => row.partLegend).map((row) => [row.kind, row.partLegend])).toEqual([
+      ['verordnungsentwurf', 'XXII. gezählt ab 18.12.2003, dem ersten Eintrag im RIS'],
+    ])
+    const none: WegeNutzungRecord = { ...r, coversFrom: {} }
+    expect(wegeNutzungRows(none).every((row) => row.partLegend === null)).toBe(true)
+  })
+})
+
+describe('the words', () => {
+  it('name each period by its years for the eye', () => {
+    expect(periodSpanDe(period('XXII'))).toBe('2002–06')
+    expect(periodSpanDe(period('XXVIII'))).toBe('seit 2024')
+  })
+
+  it('caption the whole once and name what is left out with its lead word', () => {
+    expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.; die laufende gezählt bis 07.12.2026')
+    expect(wegeNutzungLeftOutDe()).toMatch(/^Nicht im Monitor: /)
+  })
+
+  it('say the rows are kinds, not the routes of /wege', () => {
+    const k = WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE
+    expect(`${k.before} ${k.link}${k.after}`).toBe('Die Zeilen sind Arten, nicht die Wege der Gesetzgebung: Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen.')
+  })
+})
