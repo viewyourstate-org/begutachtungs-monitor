@@ -69,6 +69,7 @@ export const VOLKSRECHTE_DE = {
    * Monitor", `GapNote`), the reason one link away. Part of the intro's
    * sentence until the branch's review (04.12.2026, maintainer): a gap
    * folded into a sentence about what is followed carried no lead word.
+   * Below the table since 07.12.2026 (maintainer), above it until then.
    */
   notFollowed: { text: 'die Verfahren der Länder; warum, steht unter ', link: { text: 'Wege', to: '/wege' }, after: '.' },
   /**

@@ -203,9 +203,6 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
       <p>
         <template v-for="(part, i) in VOLKSRECHTE_DE.intro" :key="i"><NuxtLink v-if="'to' in part" :to="part.to" class="link-inline">{{ part.text }}</NuxtLink><template v-else>{{ part.text }}</template></template>
       </p>
-      <GapNote kind="outOfScope" as="p" class="mt-1">
-        {{ VOLKSRECHTE_DE.notFollowed.text }}<NuxtLink :to="VOLKSRECHTE_DE.notFollowed.link.to" class="link-inline">{{ VOLKSRECHTE_DE.notFollowed.link.text }}</NuxtLink>{{ VOLKSRECHTE_DE.notFollowed.after }}
-      </GapNote>
       <RechtslageTable
         class="mt-4"
         :caption="VOLKSRECHTE_DE.caption"
@@ -240,6 +237,10 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           </p>
         </template>
       </RechtslageTable>
+      <!-- Below the table, not in its foot: the foot holds what is true of every row, this note what the monitor leaves out (maintainer, 07.12.2026). -->
+      <GapNote kind="outOfScope" as="p" class="mt-3">
+        {{ VOLKSRECHTE_DE.notFollowed.text }}<NuxtLink :to="VOLKSRECHTE_DE.notFollowed.link.to" class="link-inline">{{ VOLKSRECHTE_DE.notFollowed.link.text }}</NuxtLink>{{ VOLKSRECHTE_DE.notFollowed.after }}
+      </GapNote>
       <SectionCredits :sources="CREDITS" :marked="false" own="Zusammenfassung" :as-of="volksrechteReadOn">
         <template #method>
           <MethodRechtslageVolksrechte />
