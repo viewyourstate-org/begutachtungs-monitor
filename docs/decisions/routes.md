@@ -135,7 +135,8 @@ not yet followed, or the EU cycle, starts there.
   („Entwurf → Initiativantrag"), which repeat the start in every row and
   read badly aloud. Ids, links and cells did not change. A committee's
   motion's page leads to „als Ausschussantrag" when it carries a ministry's
-  draft (`carriesDraft`), to „Ausschussantrag" otherwise (`wegFor`); until
+  draft (`carriesDraft`), to the overview when it carries only a part of
+  one, to „Ausschussantrag" otherwise (`wegFor`, `MotionDraft`); until
   the branch review it led to its own row whatever was known, which under
   „Gesetz ohne Entwurf" claimed no draft where there was one.
 - **„Je nach Fall" is a grey dot** (07.12.2026, maintainer; `wegeMarks.ts`),

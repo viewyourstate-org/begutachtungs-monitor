@@ -199,7 +199,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
       ['Staatsvertrag, Vereinbarung nach Art. 15a B‑VG'],
     ])
     expect(WEG_SECTIONS.land.map((sec) => sec.rows.map((id) => short[id]))).toEqual([
-      ['Entwurf der Landesregierung'],
+      ['Entwurf in Begutachtung'],
       ['Antrag im Landtag', 'Volksbegehren', 'Initiative von Gemeinden oder Bürgerinnen und Bürgern', 'ohne zugeordneten Entwurf'],
       ['Volksabstimmung'],
       ['der Landesregierung'],
@@ -459,9 +459,11 @@ describe('wegFor', () => {
     expect(wegFor({ source: 'vorlage', ityp: 'A', withoutBegutachtung: true })).toBe('antrag-ohne-begutachtung')
     expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false })).toBeNull()
     // A committee's motion: the draft's row where it carries one, its own otherwise (07.12.2026).
-    expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'ausschussantrag', carriesDraft: true })).toBe('gesetz-als-ausschussantrag')
+    expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'ausschussantrag', motionDraft: 'whole' })).toBe('gesetz-als-ausschussantrag')
+    // Only a part of a draft: neither row for certain, so the overview (review, 07.12.2026).
+    expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'ausschussantrag', motionDraft: 'part' })).toBeNull()
+    expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'ausschussantrag', motionDraft: 'none' })).toBe('ausschussantrag')
     expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'ausschussantrag' })).toBe('ausschussantrag')
-    expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: true, itemKind: 'ausschussantrag', carriesDraft: false })).toBe('ausschussantrag')
     expect(wegFor({ source: 'land', kind: 'gesetz' })).toBe('landesgesetz')
     expect(wegFor({ source: 'land', kind: 'verordnung' })).toBe('landesverordnung')
     expect(wegFor({ source: 'landesgesetz' })).toBe('landesgesetz-ohne-entwurf')

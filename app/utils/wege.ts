@@ -609,9 +609,9 @@ export const WEGE: readonly Weg[] = [
   {
     id: 'landesgesetz',
     level: 'land',
-    // The full name holds the short one (WCAG 2.5.3).
-    label: 'Landesgesetz, Entwurf der Landesregierung',
-    short: 'Entwurf der Landesregierung',
+    // The full name holds the short one (WCAG 2.5.3). „in Begutachtung", not „der Landesregierung": no source says every Land's draft is the government's (review, 07.12.2026).
+    label: 'Landesgesetz, Entwurf in Begutachtung',
+    short: 'Entwurf in Begutachtung',
     note: 'Begutachtung je Land verschieden geregelt',
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
@@ -1746,9 +1746,15 @@ export function euWegFor(f: EuWegFacts): EuWegId | null {
 export type WegFacts =
   | { source: 'ministerialentwurf'; viaAntrag: boolean; viaAusschussantrag?: boolean }
   | { source: 'ris'; kind: RisConsultationKind }
-  | { source: 'vorlage'; ityp: 'I' | 'A'; withoutBegutachtung: boolean; itemKind?: ProcedureItemKind; carriesDraft?: boolean }
+  | { source: 'vorlage'; ityp: 'I' | 'A'; withoutBegutachtung: boolean; itemKind?: ProcedureItemKind; motionDraft?: MotionDraft }
   | { source: 'land'; kind: LandDraftKind }
   | { source: 'landesgesetz' }
+
+/**
+ * What a committee's motion is known to carry of a ministry's draft: one
+ * whole (`carriesDraft`), only a part of one, or none the motion routes know.
+ */
+export type MotionDraft = 'whole' | 'part' | 'none'
 
 export function wegFor(f: WegFacts): WegId | null {
   switch (f.source) {
@@ -1760,11 +1766,15 @@ export function wegFor(f: WegFacts): WegId | null {
       return f.kind === 'verordnung' ? 'verordnung' : f.kind === 'gesetz' ? 'gesetz' : null
     case 'vorlage':
       // A committee's motion that carries a ministry's draft walks that
-      // draft's row, „als Ausschussantrag"; any other its own, now under
+      // draft's row, „als Ausschussantrag"; one that carries only a part of
+      // one fits neither row for certain; any other walks its own, under
       // „Gesetz ohne Entwurf" (maintainer, 07.12.2026, branch review: „its
       // own row, whatever is known" sent a motion with a draft to a row that
       // says it had none).
-      if (f.itemKind === 'ausschussantrag') return f.carriesDraft ? 'gesetz-als-ausschussantrag' : 'ausschussantrag'
+      if (f.itemKind === 'ausschussantrag') {
+        if (f.motionDraft === 'whole') return 'gesetz-als-ausschussantrag'
+        return f.motionDraft === 'part' ? null : 'ausschussantrag'
+      }
       if (f.itemKind === 'bundesratsantrag') return 'bundesrat-antrag'
       if (f.itemKind === 'staatsvertrag') return 'staatsvertrag'
       if (!f.withoutBegutachtung) return null

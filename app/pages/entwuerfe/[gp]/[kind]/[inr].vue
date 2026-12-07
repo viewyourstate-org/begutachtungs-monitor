@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { SECTION_ID } from '~/utils/detailPage'
-import { wegFor, wegHref } from '~/utils/wege'
+import { wegFor, wegHref, type MotionDraft } from '~/utils/wege'
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
 import type { ComparisonId, StationId } from '~/utils/spine'
 import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuote'
@@ -63,13 +63,16 @@ const gp = computed(() => String(route.params.gp ?? ''))
 const ityp = computed(() => itypOfKind(String(route.params.kind ?? '')) ?? 'I')
 const inr = computed(() => Number(route.params.inr ?? 0))
 const url = computed(() => vorlageApiBase(gp.value, ityp.value, inr.value))
+/** What the motion carries of a draft: one whole, only parts, or none the routes know (`wegFor`). */
+const motionDraftOf = (drafts: readonly { path: Parameters<typeof carriesDraft>[0] }[]): MotionDraft =>
+  drafts.some((c) => carriesDraft(c.path)) ? 'whole' : drafts.length ? 'part' : 'none'
 /** The map card's way out: the overview of all paths; this page's own row
  *  only where the law came without a Begutachtung, or a committee's motion
  *  by whether it carries a draft (`wegFor`). */
 const vorlageWeg = computed(() => {
   const d = data.value
   const id = d
-    ? wegFor({ source: 'vorlage', ityp: d.ityp, withoutBegutachtung: d.withoutBegutachtung, itemKind: d.itemKind, carriesDraft: (d.carriedDrafts ?? []).some((c) => carriesDraft(c.path)) })
+    ? wegFor({ source: 'vorlage', ityp: d.ityp, withoutBegutachtung: d.withoutBegutachtung, itemKind: d.itemKind, motionDraft: motionDraftOf(d.carriedDrafts ?? []) })
     : null
   return id ? wegHref(id) : '/wege'
 })
