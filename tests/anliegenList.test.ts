@@ -24,6 +24,7 @@ import {
   anliegenUnreadDe,
   filterAnliegenRows,
   sortAnliegenRows,
+  anliegenSortOf,
 } from '../app/utils/anliegenView'
 
 const FIXTURES: [name: string, kind: AnliegenKind][] = [
@@ -230,6 +231,34 @@ describe('sort, filter and the count line', () => {
       row('petition', 4, { lastStepAt: null, arrivedAt: null }),
     ]
     expect(sortAnliegenRows(rows).map((r) => r.root.inr)).toEqual([3, 2, 1, 4])
+    // Reversed: the dates turn round, the row without a day stays last.
+    expect(sortAnliegenRows(rows, 'stand', true).map((r) => r.root.inr)).toEqual([1, 2, 3, 4])
+  })
+
+  // By a count: most first, equal counts newest step first, a count not
+  // read (and a Volksbegehren's Unterstützungen) last in both directions.
+  it('sorts by Unterstützungen or Stellungnahmen, missing counts last either way', () => {
+    const rows = [
+      row('petition', 1, { lastStepAt: '2025-01-01', counts: { support: 10, statements: 2 } }),
+      row('petition', 2, { lastStepAt: '2025-02-01', counts: { support: null, statements: 5 } }),
+      row('petition', 3, { lastStepAt: '2025-03-01', counts: { support: 10, statements: null } }),
+      row('volksbegehren', 4, { lastStepAt: '2025-04-01', counts: { support: 500, statements: 0 } }),
+      row('petition', 5, { lastStepAt: '2025-05-01', counts: { support: 3, statements: 2 } }),
+    ]
+    const order = (sort: Parameters<typeof sortAnliegenRows>[1], reversed = false) =>
+      sortAnliegenRows(rows, sort, reversed).map((r) => r.root.inr)
+    expect(order('unterstuetzungen')).toEqual([3, 1, 5, 4, 2])
+    expect(order('unterstuetzungen', true)).toEqual([5, 3, 1, 4, 2])
+    expect(order('stellungnahmen')).toEqual([2, 5, 1, 4, 3])
+    expect(order('stellungnahmen', true)).toEqual([4, 5, 1, 2, 3])
+  })
+
+  // An unknown `?sort=` is the default, never an error.
+  it('reads the order from the address', () => {
+    expect(anliegenSortOf('stellungnahmen')).toBe('stellungnahmen')
+    expect(anliegenSortOf(['unterstuetzungen'])).toBe('unterstuetzungen')
+    expect(anliegenSortOf('titel')).toBe('stand')
+    expect(anliegenSortOf(undefined)).toBe('stand')
   })
 
   // The toggle shows only rows whose window is known to be open.

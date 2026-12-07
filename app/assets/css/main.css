@@ -201,6 +201,17 @@
   @apply w-28 shrink-0 text-right lg:w-32;
 }
 
+/*
+ * The Stellungnahmen column where a second count stands left of it (the
+ * Anliegen lists' Unterstützungen, 07.12.2026). A label wider than its
+ * column spills left, which is harmless into the title's column and not
+ * into another label: „STELLUNGNAHMEN" with its sort arrow is about 139 px
+ * and ran over „UNTERSTÜTZUNGEN" at `md`. Header and row take it alike.
+ */
+@utility entry-col-count-wide {
+  @apply w-36 shrink-0 text-right;
+}
+
 @utility entry-col-state {
   @apply w-44 shrink-0 text-right lg:w-56;
 }

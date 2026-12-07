@@ -1094,12 +1094,70 @@ export function anliegenUnreadKinds(data: Pick<AnliegenListResponse, 'unread' | 
   return data.bundesrat.unread ? [...data.unread.kinds, 'petition-bundesrat'] : data.unread.kinds
 }
 
-/** Newest first by the last step, the day of arrival where the record did not arrive. Never by state or outcome. */
-export function sortAnliegenRows(rows: readonly AnliegenRow[]): AnliegenRow[] {
-  const day = (r: AnliegenRow) => r.lastStepAt ?? r.arrivedAt ?? ''
+/**
+ * The orders of the list (07.12.2026, `?sort=`, `?reverse=1` as on
+ * /entwuerfe): by the last step, the list's own and the default, or by one of
+ * the two participation counts. Never by state or outcome
+ * (docs/decisions/framing.md), and no A–Z (docs/decisions/lists.md).
+ */
+export type AnliegenSort = 'stand' | 'unterstuetzungen' | 'stellungnahmen'
+
+/** `?sort=` → the order; anything unknown is the default, never an error. */
+export function anliegenSortOf(raw: unknown): AnliegenSort {
+  const v = Array.isArray(raw) ? raw[0] : raw
+  return v === 'unterstuetzungen' || v === 'stellungnahmen' ? v : 'stand'
+}
+
+/**
+ * The orders as the column header carries them (`EntryList`, `SortHeader`)
+ * and the phone's select, where no header is drawn (`useReversibleSort`).
+ */
+export const ANLIEGEN_SORT_DE = {
+  columns: {
+    second: { key: 'unterstuetzungen', order: 'meiste zuerst', reverseOrder: 'wenigste zuerst' },
+    count: { key: 'stellungnahmen', order: 'meiste zuerst', reverseOrder: 'wenigste zuerst' },
+    state: { key: 'stand', order: 'neueste zuerst', reverseOrder: 'älteste zuerst' },
+  },
+  options: {
+    stand: 'Neuester Stand zuerst',
+    standReversed: 'Ältester Stand zuerst',
+    unterstuetzungen: 'Meiste Unterstützungen',
+    unterstuetzungenReversed: 'Wenigste Unterstützungen',
+    stellungnahmen: 'Meiste Stellungnahmen',
+    stellungnahmenReversed: 'Wenigste Stellungnahmen',
+  },
+  label: 'Sortieren',
+} as const
+
+/**
+ * The list's order. By the last step: newest first, the day of arrival
+ * where the record did not arrive. By a count: most first. Reversed turns
+ * the dates or counts round, never the block: a row without a day or a
+ * count (not read; a Volksbegehren takes no Unterstützungen in the
+ * Nationalrat) stands last either way, as on /entwuerfe. Equal counts keep
+ * the newest step first.
+ */
+export function sortAnliegenRows(rows: readonly AnliegenRow[], sort: AnliegenSort = 'stand', reversed = false): AnliegenRow[] {
+  const dir = reversed ? -1 : 1
+  const day = (r: AnliegenRow) => r.lastStepAt ?? r.arrivedAt ?? null
+  const count = (r: AnliegenRow): number | null =>
+    sort === 'stellungnahmen'
+      ? r.counts.statements
+      : sort === 'unterstuetzungen'
+        ? (r.root.kind === 'volksbegehren' ? null : r.counts.support)
+        : null
+  /* Missing last whatever the direction; otherwise larger first, times `d`. */
+  function desc<T extends string | number>(a: T | null, b: T | null, d: number): number {
+    if (a === b) return 0
+    if (a === null) return 1
+    if (b === null) return -1
+    return (a < b ? 1 : -1) * d
+  }
   return rows
     .map((r, i) => ({ r, i }))
-    .sort((a, b) => (day(a.r) === day(b.r) ? a.i - b.i : day(a.r) < day(b.r) ? 1 : -1))
+    .sort((a, b) => (sort === 'stand' ? 0 : desc(count(a.r), count(b.r), dir)) ||
+      desc(day(a.r), day(b.r), sort === 'stand' ? dir : 1) ||
+      a.i - b.i)
     .map(({ r }) => r)
 }
 

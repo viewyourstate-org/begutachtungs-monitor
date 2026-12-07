@@ -58,7 +58,12 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 - **Framing.** The step is named in Parliament's words („zur Kenntnis
   genommen") and no sentence weighs it. No tally of outcomes anywhere, the
   list sorts by the last step and never by outcome, every closed state has
-  one colour. A vote is „alle Klubs dafür", never „einstimmig": the record
+  one colour. Since 07.12.2026 its column headers (on a phone a select)
+  order it by Unterstützungen or Stellungnahmen too, either way round
+  (`?sort=`, `?reverse=1`, as on /entwuerfe): both count participation. A
+  count not read, and a Volksbegehren's Unterstützungen, stand last in both
+  directions. Not by state, which is the outcome, and not A–Z
+  (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
 - **What the page says it cannot show, each at the step it qualifies**

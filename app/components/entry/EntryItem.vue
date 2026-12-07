@@ -357,7 +357,7 @@ const externalHost = computed(() => {
            with the text inside the Stand box above it, and on a phone that
            read as a stray 10 px indent against the title and the Kennung —
            the edge the eye actually follows down the card. -->
-      <div v-if="!noCount" class="min-w-0 sm:pe-2.5 md:entry-col-count md:order-1 md:pe-0">
+      <div v-if="!noCount" class="min-w-0 sm:pe-2.5 md:order-1 md:pe-0" :class="entry.secondCount ? 'md:entry-col-count-wide' : 'md:entry-col-count'">
         <!-- The unit word stands on the card and NOT in the dense row:
              there it stands in the column header, once for the whole list.
              Both at once was the first attempt and read as a stutter —

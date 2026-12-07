@@ -77,12 +77,13 @@ const props = defineProps<{
   stateColumn?: string
   /**
    * Columns whose label orders the list (`SortHeader`, 02.10.2026): the
-   * order's key and what it does. Only `/entwuerfe` passes it; every other
-   * list keeps plain labels. Below `md` there is no header to carry it, and
+   * order's key and what it does. `/entwuerfe` and `/anliegen` (07.12.2026,
+   * with `second`, the Unterstützungen) pass it; every other list keeps
+   * plain labels. Below `md` there is no header to carry it, and
    * the page offers the same order as a select. The first column is never
    * one: neither the arrival order nor A–Z earned a place under „Entwurf".
    */
-  sortable?: Partial<Record<'count' | 'state', { key: string; order: string; reverseOrder: string }>>
+  sortable?: Partial<Record<'second' | 'count' | 'state', { key: string; order: string; reverseOrder: string }>>
   /** The current order's key, with `sortable`. */
   sort?: string
   /** The current order turned round (`SortHeader`, 06.11.2026). */
@@ -149,8 +150,10 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
       <ColumnLabel
         v-if="secondColumn"
         :label="secondColumn"
+        :sort="sortable?.second ? { order: sortable.second.order, reverseOrder: sortable.second.reverseOrder, active: sort === sortable.second.key, reversed } : null"
         align="end"
         class="entry-col-count flex justify-end whitespace-nowrap"
+        @choose="sortable?.second && $emit('update:sort', sortable.second.key)"
       />
       <!-- One line, and any excess spills LEFT, into the empty gap: the
            label is 121 px against a 112 px column at `md` (128 in 128 at
@@ -163,7 +166,8 @@ const columns = computed(() => !props.entries.length || props.entries.some((e) =
         :label="countColumn ?? 'Stellungnahmen'"
         :sort="sortable?.count ? { order: sortable.count.order, reverseOrder: sortable.count.reverseOrder, active: sort === sortable.count.key, reversed } : null"
         align="end"
-        class="entry-col-count flex justify-end whitespace-nowrap"
+        class="flex justify-end whitespace-nowrap"
+        :class="secondColumn ? 'entry-col-count-wide' : 'entry-col-count'"
         @choose="sortable?.count && $emit('update:sort', sortable.count.key)"
       />
       <ColumnLabel

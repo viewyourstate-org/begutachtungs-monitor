@@ -11,7 +11,9 @@ import { listBoxStatusOf } from '~/utils/listState'
 import {
   ANLIEGEN_ART_OPTIONS,
   ANLIEGEN_LIST_DE,
+  ANLIEGEN_SORT_DE,
   ANLIEGEN_SPAN_MIN_DAY,
+  anliegenSortOf,
   anliegenCustomSpanOf,
   anliegenRowsInSpan,
   anliegenArtOf,
@@ -26,6 +28,7 @@ import {
   filterAnliegenRows,
   sortAnliegenRows,
   type AnliegenArt,
+  type AnliegenSort,
 } from '~/utils/anliegenView'
 
 /**
@@ -36,11 +39,14 @@ import {
  * whatever the period (the Bundesrat has none), and under „Alle" those that
  * arrived within the period's days (`anliegenRowsInView`).
  *
- * Sorted by the last step, newest first — never by state or outcome, and no
- * count of outcomes anywhere (docs/decisions.md, „Framing"). One colour for
- * every closed state; blue only for the item's own open window.
+ * Sorted by the last step, newest first, by default; the column headers
+ * (and on a phone a select) order it by Unterstützungen or Stellungnahmen
+ * instead, either way round (07.12.2026, `?sort=`, `?reverse=1`, as on
+ * /entwuerfe). Participation, never state or outcome, and no count of
+ * outcomes anywhere (docs/decisions/framing.md). One colour for every
+ * closed state; blue only for the item's own open window.
  *
- * The controls live in the URL (`?art=`, `?gp=` or `?von=&bis=`, `?alle=1`) and stand in the
+ * The controls live in the URL (`?art=`, `?gp=` or `?von=&bis=`, `?alle=1`, `?sort=`) and stand in the
  * list's head, above the rows they narrow; they change nothing above
  * themselves — the heading names the section, not the period. One question
  * per control: „Art" the kind, „Zeitraum" the Gesetzgebungsperiode (as on
@@ -93,7 +99,11 @@ const periodOptions = computed(() => [CUSTOM_SPAN_OPTION, ...anliegenPeriodOptio
 const periodEnded = computed(() => (data.value ? gpHasEnded(data.value.gp, data.value.currentGp) : false))
 const onlyOpen = computed(() => !periodEnded.value && route.query.alle !== '1')
 
-type QueryChange = { art?: AnliegenArt; onlyOpen?: boolean; gp?: string; span?: { von: string; bis: string } | null }
+/* The order (`SortHeader`): the default writes nothing to the address. */
+const sortKey = computed<AnliegenSort>(() => anliegenSortOf(route.query.sort))
+const reversed = computed(() => firstQueryValue(route.query.reverse) === '1')
+
+type QueryChange = { art?: AnliegenArt; onlyOpen?: boolean; gp?: string; span?: { von: string; bis: string } | null; sort?: AnliegenSort; reversed?: boolean }
 /** The list's address with one change — what `setQuery` goes to and a link to a variant carries. */
 function queryWith(next: QueryChange): Record<string, string> {
   const a = next.art ?? art.value
@@ -107,12 +117,36 @@ function queryWith(next: QueryChange): Record<string, string> {
     if (span.bis) query[BIS_PARAM] = span.bis
   } else if (gp && gp !== currentGp.value) query.gp = gp
   if (!open) query.alle = '1'
+  const sort = next.sort ?? sortKey.value
+  if (sort !== 'stand') query.sort = sort
+  if (next.reversed ?? reversed.value) query.reverse = '1'
   if (searchTerm.value) query.q = searchTerm.value
   return query
 }
 function setQuery(next: QueryChange) {
   navigateTo({ path: route.path, query: queryWith(next) }, { replace: true })
 }
+/* A click on the ordering column turns it round; on another column it
+ * starts that one in its own direction (`SortHeader`). One write per change:
+ * `useReversibleSort` sets order and direction one after the other, which
+ * here would be two navigations, the second from the stale address. */
+function chooseSort(key: string) {
+  const k = anliegenSortOf(key)
+  setQuery(k === sortKey.value ? { reversed: !reversed.value } : { sort: k, reversed: false })
+}
+/* The phone's select, one option per order and direction, in the values
+ * /entwuerfe uses („stand", „stand:umgekehrt"). */
+const sortOptions = (['stand', 'unterstuetzungen', 'stellungnahmen'] as const).flatMap((k) => [
+  { value: k, sort: k, reversed: false, label: ANLIEGEN_SORT_DE.options[k] },
+  { value: reversedOption(k), sort: k, reversed: true, label: ANLIEGEN_SORT_DE.options[`${k}Reversed`] },
+])
+const sortSelect = computed({
+  get: () => (reversed.value ? reversedOption(sortKey.value) : sortKey.value),
+  set: (v: string) => {
+    const opt = sortOptions.find((o) => o.value === v)
+    if (opt) setQuery({ sort: opt.sort, reversed: opt.reversed })
+  },
+})
 const artModel = computed<AnliegenArt>({ get: () => art.value, set: (v) => setQuery({ art: v }) })
 /* Choosing „Eigener Zeitraum" opens on the running calendar week, from
  * Monday; choosing a period drops the dates. */
@@ -148,7 +182,7 @@ watch(custom, (c) => {
 const inPeriod = computed(() => (data.value ? anliegenRowsInView(data.value, art.value) : []))
 const inSpan = computed(() => (custom.value ? anliegenRowsInSpan(inPeriod.value, custom.value, art.value) : null))
 const inView = computed(() => inSpan.value?.rows ?? inPeriod.value)
-const sorted = computed(() => sortAnliegenRows(inView.value))
+const sorted = computed(() => sortAnliegenRows(inView.value, sortKey.value, reversed.value))
 const filtered = computed(() => filterAnliegenRows(sorted.value, art.value, onlyOpen.value).map(anliegenRowView))
 /* The search (16.11.2026; the list had none, the draft list and the EU's do):
  * over what a row shows — title, citation, kind — by the lists' one word
@@ -159,7 +193,7 @@ const filtered = computed(() => filterAnliegenRows(sorted.value, art.value, only
 const views = computed(() => filtered.value.filter((v) => !searchTerm.value || matchesQuery(anliegenHaystack(v), searchTerm.value)))
 
 const PAGE_STEP = 10
-const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm])
+const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm, sortKey, reversed])
 
 const countLine = computed(() => (data.value ? anliegenCountLineDe(data.value.gp, inView.value, art.value, onlyOpen.value, periodEnded.value, inSpan.value) : null))
 const unreadLines = computed(() => (data.value ? anliegenUnreadDe(anliegenUnreadKinds(data.value), art.value) : []))
@@ -189,8 +223,12 @@ useSeoMeta({
       :entries="shown"
       :lead="ANLIEGEN_LIST_DE.columns.lead"
       :second-column="ANLIEGEN_LIST_DE.columns.support"
+      :sortable="ANLIEGEN_SORT_DE.columns"
+      :sort="sortKey"
+      :reversed="reversed"
       :state="listState"
       class="mt-6"
+      @update:sort="chooseSort"
       @retry="refresh()"
     >
       <template #tabs>
@@ -232,6 +270,16 @@ useSeoMeta({
           class="w-full"
           :ui="{ base: 'min-h-target' }"
         />
+        <!-- On a phone, where no column header is drawn, the order is a
+             select under the search, as on /entwuerfe. -->
+        <div class="md:hidden">
+          <label for="anliegen-sort" class="sr-only">{{ ANLIEGEN_SORT_DE.label }}</label>
+          <TokenSelect id="anliegen-sort" v-model="sortSelect" icon="i-lucide-arrow-up-down" block>
+            <TokenOption v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </TokenOption>
+          </TokenSelect>
+        </div>
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
           {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
