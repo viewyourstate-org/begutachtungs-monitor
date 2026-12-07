@@ -5,8 +5,13 @@
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions/ui.md, „A method text is the credit line in full
-  sentences"). No number in it but the first period's name.
+  sentences"). No number in it; the first period's name comes from the
+  record's constant (`WEGE_NUTZUNG_FIRST_GP`), so it moves with the list.
 -->
+<script setup lang="ts">
+import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
+</script>
+
 <template>
   <dl>
     <div>
@@ -25,8 +30,8 @@
       <dt>Die Höhe einer Säule ist die Zahl je Jahr</dt>
       <dd>
         Die Zahl der Periode, geteilt durch ihre Länge in Jahren. Die
-        laufende Periode zählt bis zum Tag der Zählung. Jede Zeile hat ihren
-        eigenen Maßstab: Ihre höchste Säule reicht bis oben.
+        laufende Periode zählt bis zum Tag der Zählung. Jede Zeile hat ihre
+        eigene Skala: Ihre höchste Säule reicht bis oben.
       </dd>
     </div>
     <div>
@@ -46,7 +51,7 @@
       </dd>
     </div>
     <div>
-      <dt>Volksbegehren ab der XXII. Gesetzgebungsperiode</dt>
+      <dt>Volksbegehren ab der {{ WEGE_NUTZUNG_FIRST_GP }}. Gesetzgebungsperiode</dt>
       <dd>
         Wie in der Liste der Anliegen: Ältere Einträge des Parlaments sind
         zu dünn für eine verlässliche Seite. Ein Volksbegehren zählt in der

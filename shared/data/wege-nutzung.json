@@ -39,8 +39,9 @@
   ],
   "coversFrom": {
     "petition-bundesrat": "1997-04-10",
-    "verordnungsentwurf": "2003-12-18"
+    "verordnungsentwurf": "2003-12-17"
   },
+  "risUnclassified": 35,
   "counts": {
     "XXII": {
       "ministerialentwurf": 419,

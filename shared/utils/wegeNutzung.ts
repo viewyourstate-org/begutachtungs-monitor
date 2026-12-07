@@ -21,9 +21,10 @@
  * its own scale, so the rows are not compared by height: 895 Initiativanträge
  * beside 43 Volksbegehren would read as a ranking of the ways.
  */
-import { formatDateDe } from './format'
+import { ANLIEGEN_FIRST_LIST_GP } from './anliegen'
+import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
-import { romanToInt } from './gp'
+import { gpSpanLabelDe, periodAgainstSource } from './gp'
 import RECORD from '../data/wege-nutzung.json'
 
 /** The kinds counted, in the order of `/wege`: how a text becomes law, then the Anliegen an das Parlament. */
@@ -42,8 +43,12 @@ export const WEGE_NUTZUNG_KINDS = [
 ] as const
 export type WegeNutzungKind = (typeof WEGE_NUTZUNG_KINDS)[number]
 
-/** The first period counted: the one the Anliegen list starts with, and Volksbegehren are followed from. */
-export const WEGE_NUTZUNG_FIRST_GP = 'XXII'
+/**
+ * The first period counted: where the Anliegen list starts
+ * (`ANLIEGEN_FIRST_LIST_GP`), so the section counts what that list shows,
+ * Volksbegehren included. Moved with it, never on its own.
+ */
+export const WEGE_NUTZUNG_FIRST_GP = ANLIEGEN_FIRST_LIST_GP
 
 export interface WegeNutzungPeriod {
   gp: string
@@ -60,6 +65,8 @@ export interface WegeNutzungRecord {
   periods: WegeNutzungPeriod[]
   /** Per kind whose source starts after the first period: the earliest day the source holds. */
   coversFrom: Partial<Record<WegeNutzungKind, string>>
+  /** RIS records whose title says neither Gesetz nor Verordnung (`classifyRisRecord` „other"), all periods: counted in no row. */
+  risUnclassified: number
   counts: Record<string, Record<WegeNutzungKind, number>>
 }
 
@@ -81,7 +88,8 @@ export const WEGE_NUTZUNG_KIND_DE: Readonly<Record<WegeNutzungKind, { label: str
   regierungsvorlage: { label: 'Regierungsvorlagen' },
   initiativantrag: { label: 'Initiativanträge', note: 'Anträge von Abgeordneten auf ein Bundesgesetz' },
   ausschussantrag: { label: 'Ausschussanträge' },
-  'bundesrat-antrag': { label: 'Gesetzesanträge des Bundesrates' },
+  // GABR13 counts here too (4 of 6 in XXVII), as on /wege's row; the note says so (review, 07.12.2026).
+  'bundesrat-antrag': { label: 'Gesetzesanträge des Bundesrates', note: 'auch Anträge eines Drittels seiner Mitglieder' },
   staatsvertrag: { label: 'Staatsverträge, Vereinbarungen nach Art. 15a B‑VG' },
   petition: { label: 'Petitionen an den Nationalrat' },
   buergerinitiative: { label: 'Bürgerinitiativen' },
@@ -103,9 +111,14 @@ export function countedFrom(period: WegeNutzungPeriod, kind: WegeNutzungKind, r:
   return source && source > period.from ? source : period.from
 }
 
-/** Whether the source of `kind` starts inside the period, so the period is counted only in part. */
+/**
+ * Whether the source of `kind` starts inside the period, so the period is
+ * counted only in part (`periodAgainstSource`). A source that starts after
+ * a period ended cannot occur: the script refuses to write such a record.
+ */
 export function countedInPart(period: WegeNutzungPeriod, kind: WegeNutzungKind, r: WegeNutzungRecord = WEGE_NUTZUNG): boolean {
-  return countedFrom(period, kind, r) !== period.from
+  const source = r.coversFrom[kind]
+  return source !== undefined && periodAgainstSource(period.gp, source) === 'straddles'
 }
 
 /** Years of the span counted: from `countedFrom` to the period's last day, or to the count's day while it runs. */
@@ -119,20 +132,9 @@ export function perYear(period: WegeNutzungPeriod, kind: WegeNutzungKind, r: Weg
   return years > 0 ? (r.counts[period.gp]?.[kind] ?? 0) / years : 0
 }
 
-const oneDecimal = (n: number) => n.toLocaleString('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const wholeNumber = (n: number) => n.toLocaleString('de-AT', { maximumFractionDigits: 0 })
-
-/** The period as the head names it, for the eye: „2002–06"; the running one „seit 2024". */
-export function periodSpanDe(period: WegeNutzungPeriod): string {
-  const from = period.from.slice(0, 4)
-  return period.to ? `${from}–${period.to.slice(2, 4)}` : `seit ${from}`
-}
-
-/** The period in words, for a screen reader and the method: „XXII. Gesetzgebungsperiode, 20.12.2002 bis 29.10.2006". */
-export function periodLongDe(period: WegeNutzungPeriod, r: WegeNutzungRecord = WEGE_NUTZUNG): string {
-  return period.to
-    ? `${period.gp}. Gesetzgebungsperiode, ${formatDateDe(period.from)} bis ${formatDateDe(period.to)}`
-    : `${period.gp}. Gesetzgebungsperiode, seit ${formatDateDe(period.from)}, gezählt bis ${formatDateDe(r.countedOn)}`
+/** „154,1 je Jahr": the rate to one decimal, in the site's number format (`formatNumberDe`). */
+function perYearDe(rate: number): string {
+  return `${formatNumberDe(Math.round(rate * 10) / 10)} je Jahr`
 }
 
 /** One column of a row: the count of the whole period under it, its height the count per year, scaled within the row. */
@@ -142,8 +144,10 @@ export interface WegeNutzungColumn {
   perYear: number
   /** The source starts inside the period (drawn dashed). */
   inPart: boolean
-  /** For a screen reader: the period, the count, the rate, and since when where counted in part. */
+  /** For a screen reader, the column's class in words (`ChartColumn.label`): the period, and since when where counted in part. `MeterColumns` reads the count after it. */
   label: string
+  /** For a screen reader, after the count (`ChartColumn.figure`): „154,1 je Jahr". */
+  figure: string
 }
 
 export interface WegeNutzungRow {
@@ -188,7 +192,8 @@ export function wegeNutzungRows(r: WegeNutzungRecord = WEGE_NUTZUNG): WegeNutzun
         count,
         perYear: rate,
         inPart,
-        label: `${periodLongDe(p, r)}${since}: ${wholeNumber(count)}, ${oneDecimal(rate)} je Jahr`,
+        label: `${gpSpanLabelDe(p.gp)}${p.to ? '' : `, gezählt bis ${formatDateDe(r.countedOn)}`}${since}`,
+        figure: perYearDe(rate),
       }
     })
     return {
@@ -200,6 +205,17 @@ export function wegeNutzungRows(r: WegeNutzungRecord = WEGE_NUTZUNG): WegeNutzun
       partLegend: partLegendDe(kind, r),
     }
   })
+}
+
+/** The rows under their groups, in the groups' order: what the table draws. */
+export function wegeNutzungGroups(r: WegeNutzungRecord = WEGE_NUTZUNG): { key: string; label: string; rows: WegeNutzungRow[] }[] {
+  const byKind = new Map(wegeNutzungRows(r).map((row) => [row.kind, row]))
+  return WEGE_NUTZUNG_GROUPS.map((g) => ({
+    key: g.key,
+    label: g.label,
+    // Every kind stands in one group (`tests/wegeNutzung.test.ts`), so each lookup holds.
+    rows: g.kinds.map((k) => byKind.get(k)!),
+  }))
 }
 
 /* ------------------------------------------------------------------ */
@@ -229,8 +245,12 @@ export const WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE = {
   after: ': Ein Entwurf, der später als Regierungsvorlage oder Antrag ins Parlament kommt, steht in zwei Zeilen.',
 } as const
 
-/** How to read the columns, before them. */
-export const WEGE_NUTZUNG_READING_DE = 'Die Perioden waren verschieden lang. Die Höhe einer Säule zeigt deshalb, wie viele je Jahr der Periode eingebracht wurden, die Zahl darunter, wie viele es in der ganzen Periode waren. Jede Zeile hat ihren eigenen Maßstab, Zeilen untereinander vergleicht die Höhe nicht. Welchen Weg etwas danach nahm und was daraus wurde, sagen die Zahlen nicht.'
+/**
+ * How to read the columns, before them. „Skala", not „Maßstab": on
+ * `/zahlen` „Maßstab" is the yardstick of an official body, which the lead
+ * says this section has none of (review, 07.12.2026).
+ */
+export const WEGE_NUTZUNG_READING_DE = 'Die Perioden waren verschieden lang. Die Höhe einer Säule zeigt deshalb, wie viele je Jahr der Periode eingebracht wurden, die Zahl darunter, wie viele es in der ganzen Periode waren. Jede Zeile hat ihre eigene Skala, Zeilen untereinander vergleicht die Höhe nicht. Welchen Weg etwas danach nahm und was daraus wurde, sagen die Zahlen nicht.'
 
 /** The caption: the whole once, „Eingebracht je Gesetzgebungsperiode, XXII. bis XXVIII. (gezählt bis 7. Dezember 2026)". */
 export function wegeNutzungCaptionDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string {
@@ -240,17 +260,29 @@ export function wegeNutzungCaptionDe(r: WegeNutzungRecord = WEGE_NUTZUNG): strin
 /** The head of the name column. */
 export const WEGE_NUTZUNG_NAME_HEAD_DE = 'Art'
 
-/** What the section leaves out, ours by design (`outOfScope`). */
-export function wegeNutzungLeftOutDe(): string {
-  return gapDe('outOfScope', 'Zahlen für die Länder: Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken. Ebenso die Wege, denen der Monitor nicht folgt, wie Verordnungen ohne Begutachtung.')
+/**
+ * What the section leaves out, one gap sentence each, as two gaps are never
+ * one sentence (`docs/decisions/ui.md`): the Länder and the drafts only RIS
+ * holds by design, the ways the monitor does not follow, and the RIS records
+ * whose title says neither Gesetz nor Verordnung.
+ */
+export function wegeNutzungLeftOutDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string[] {
+  return [
+    gapDe('outOfScope', 'Zahlen für die Länder. Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken.'),
+    gapDe('outOfScope', 'Gesetzesentwürfe, die nur im RIS stehen. Die Zeile der Ministerialentwürfe zählt die, die das Parlament führt.'),
+    gapDe('outOfScope', 'Wege, denen der Monitor nicht folgt, wie Verordnungen ohne Begutachtung.'),
+    ...(r.risUnclassified > 0
+      ? [gapDe('unreadable', `${formatNumberDe(r.risUnclassified)} Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.`)]
+      : []),
+  ]
 }
 
-/** The lede's sentence for this section (`bedingungenLedeDe`). */
+/** The page's description for search results and link previews, after `bedingungenDescriptionDe`, set by the page. */
+export function wegeNutzungDescriptionDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string {
+  return `Dazu, wie oft welcher Weg genutzt wurde, seit der ${firstGp(r)}. Gesetzgebungsperiode.`
+}
+
+/** The page lede's sentence for this section, set after `bedingungenLedeDe` by the page. */
 export function wegeNutzungLedeDe(r: WegeNutzungRecord = WEGE_NUTZUNG): string {
   return `Der letzte Abschnitt zählt seit der ${firstGp(r)}. Gesetzgebungsperiode, wie oft welcher Weg genutzt wurde, Verordnungsentwürfe eingeschlossen.`
-}
-
-/** Periods oldest first, as the record holds them; checked by the tests, used by the head. */
-export function wegeNutzungPeriods(r: WegeNutzungRecord = WEGE_NUTZUNG): readonly WegeNutzungPeriod[] {
-  return [...r.periods].sort((a, b) => (romanToInt(a.gp) ?? 0) - (romanToInt(b.gp) ?? 0))
 }

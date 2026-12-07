@@ -42,7 +42,6 @@ import { largestRemainder } from './genauigkeit'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH, VORLAGE_RULES_DE } from './rechtslage'
 import { vorlagePath } from './procedureRoot'
-import { wegeNutzungLedeDe } from './wegeNutzung'
 import type { OwnClaim } from './sectionClaims'
 import { takenUpWordsDe } from './takenUpSearch'
 
@@ -468,13 +467,13 @@ export function bedingungenDescriptionDe(r: BedingungenRecord = BEDINGUNGEN, byM
  * What the page counts, and what it does not say: the sources name no
  * reasons and no effect. The Bundesgesetze are named beside the drafts since
  * 06.12.2026: sections 1 and „Zeit im Parlament" count laws, and the lede
- * said only drafts were counted. The last sentence since 07.12.2026: the
- * section „Wie oft welcher Weg genutzt wird" counts every period since
- * XXII, Verordnungsentwürfe included, so „für die Periode" and „nicht
- * gezählt" hold for the conditions only („dafür").
+ * said only drafts were counted. „Dafür nicht gezählt" since 07.12.2026:
+ * the section „Wie oft welcher Weg genutzt wird" counts every period,
+ * Verordnungsentwürfe included, and says so in its own sentence after
+ * this one (`wegeNutzungLedeDe`, set by the page).
  */
 export function bedingungenLedeDe(r: BedingungenRecord = BEDINGUNGEN): string {
-  return `Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Gab es keine, bleibt nur das Parlament selbst. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt, und die Bundesgesetze der Periode; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind dafür nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen. ${wegeNutzungLedeDe()}`
+  return `Wer zu einem Gesetzesentwurf Stellung nehmen will, bevor er ins Parlament kommt, braucht eine Begutachtung und Zeit dafür. Gab es keine, bleibt nur das Parlament selbst. Diese Seite zählt für die ${periodDe(r)}, wie es darum stand: gegen Maßstäbe amtlicher Stellen oder als schlichte Tatsache. Gezählt sind die Ministerialentwürfe, also die Gesetzesentwürfe der Ministerien, die das Parlament führt, und die Bundesgesetze der Periode; Verordnungsentwürfe und Entwürfe, die nur im RIS stehen, sind dafür nicht gezählt. Warum etwas so war und was eine Stellungnahme bewirkt hat, steht nicht in den Quellen.`
 }
 
 /**

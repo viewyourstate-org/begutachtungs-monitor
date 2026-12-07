@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { GP_STARTS, gpEndedOn } from '../shared/utils/gp'
+import { GP_STARTS, gpEndedOn, gpYearsShortDe } from '../shared/utils/gp'
+import { ANLIEGEN_FIRST_LIST_GP } from '../shared/utils/anliegen'
 import {
   WEGE_NUTZUNG,
+  WEGE_NUTZUNG_FIRST_GP,
   WEGE_NUTZUNG_GROUPS,
   WEGE_NUTZUNG_KINDS,
+  WEGE_NUTZUNG_KIND_DE,
   WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
   countedInPart,
   perYear,
-  periodSpanDe,
   wegeNutzungCaptionDe,
+  wegeNutzungDescriptionDe,
+  wegeNutzungGroups,
+  wegeNutzungLedeDe,
   wegeNutzungLeftOutDe,
   wegeNutzungRows,
   yearsCounted,
@@ -59,11 +64,12 @@ describe('per year, and where a source starts inside a period', () => {
     expect(perYear(period('XXVII'), 'initiativantrag')).toBeCloseTo(895 / yearsCounted(period('XXVII'), 'initiativantrag'), 6)
   })
 
-  it('counts the Verordnungsentwürfe of XXII from the first day RIS holds, and no other period in part', () => {
-    expect(r.coversFrom.verordnungsentwurf).toBe('2003-12-18')
+  it('counts the Verordnungsentwürfe of XXII from the first day RIS holds any record, and no other period in part', () => {
+    // 17.12.2003, a Gesetz; the first Verordnung came a day later (review, 07.12.2026).
+    expect(r.coversFrom.verordnungsentwurf).toBe('2003-12-17')
     expect(countedInPart(period('XXII'), 'verordnungsentwurf')).toBe(true)
-    // 18.12.2003 to 29.10.2006: 1,047 days.
-    expect(yearsCounted(period('XXII'), 'verordnungsentwurf')).toBeCloseTo(1047 / 365.25, 6)
+    // 17.12.2003 to 29.10.2006: 1,048 days.
+    expect(yearsCounted(period('XXII'), 'verordnungsentwurf')).toBeCloseTo(1048 / 365.25, 6)
     const inPart = r.periods.flatMap((p) => WEGE_NUTZUNG_KINDS.filter((k) => countedInPart(p, k)).map((k) => `${p.gp} ${k}`))
     expect(inPart).toEqual(['XXII verordnungsentwurf'])
   })
@@ -89,18 +95,25 @@ describe('the rows', () => {
     }
   })
 
-  it('name the period, the count and the rate to a screen reader, and since when where counted in part', () => {
+  it('name the period as the label and the rate as the figure, so MeterColumns reads the count once between them', () => {
     const vo = rows.find((row) => row.kind === 'verordnungsentwurf')!
-    expect(vo.columns[0]!.label).toBe('XXII. Gesetzgebungsperiode, 20.12.2002 bis 29.10.2006, gezählt ab 18.12.2003: 442, 154,2 je Jahr')
+    expect(vo.columns[0]!.label).toBe('20.12.2002 – 29.10.2006 (GP XXII), gezählt ab 17.12.2003')
+    expect(vo.columns[0]!.figure).toBe('154 je Jahr')
     expect(vo.columns[0]!.inPart).toBe(true)
     const pet = rows.find((row) => row.kind === 'petition')!
-    expect(pet.columns.at(-1)!.label).toBe('XXVIII. Gesetzgebungsperiode, seit 24.10.2024, gezählt bis 07.12.2026: 29, 13,7 je Jahr')
+    expect(pet.columns.at(-1)!.label).toBe('seit 24.10.2024 (GP XXVIII), gezählt bis 07.12.2026')
+    expect(pet.columns.at(-1)!.figure).toBe('13,7 je Jahr')
+    for (const row of rows) for (const c of row.columns) expect(c.label).not.toContain(String(c.count) + ',')
+  })
+
+  it('stand in their groups as the table draws them', () => {
+    expect(wegeNutzungGroups().map((g) => [g.label, g.rows.map((row) => row.kind)])).toEqual(WEGE_NUTZUNG_GROUPS.map((g) => [g.label, [...g.kinds]]))
   })
 
   it('give the one row with a dashed column its key, and no other row one', () => {
     const rows = wegeNutzungRows()
     expect(rows.filter((row) => row.partLegend).map((row) => [row.kind, row.partLegend])).toEqual([
-      ['verordnungsentwurf', 'XXII. gezählt ab 18.12.2003, dem ersten Eintrag im RIS'],
+      ['verordnungsentwurf', 'XXII. gezählt ab 17.12.2003, dem ersten Eintrag im RIS'],
     ])
     const none: WegeNutzungRecord = { ...r, coversFrom: {} }
     expect(wegeNutzungRows(none).every((row) => row.partLegend === null)).toBe(true)
@@ -108,14 +121,31 @@ describe('the rows', () => {
 })
 
 describe('the words', () => {
-  it('name each period by its years for the eye', () => {
-    expect(periodSpanDe(period('XXII'))).toBe('2002–06')
-    expect(periodSpanDe(period('XXVIII'))).toBe('seit 2024')
+  it('name each period by its short years for the eye', () => {
+    expect(gpYearsShortDe('XXII')).toBe('2002–06')
+    expect(gpYearsShortDe('XXVIII')).toBe('seit 2024')
+    expect(gpYearsShortDe('XC')).toBeNull()
+  })
+
+  it('start where the Anliegen list starts', () => {
+    expect(WEGE_NUTZUNG_FIRST_GP).toBe(ANLIEGEN_FIRST_LIST_GP)
+    expect(r.periods[0]!.gp).toBe(WEGE_NUTZUNG_FIRST_GP)
+    expect(r.risUnclassified).toBe(35)
   })
 
   it('caption the whole once and name what is left out with its lead word', () => {
     expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.; die laufende gezählt bis 07.12.2026')
-    expect(wegeNutzungLeftOutDe()).toMatch(/^Nicht im Monitor: /)
+    // One gap sentence per gap, each with its own lead word (review, 07.12.2026).
+    expect(wegeNutzungLeftOutDe()).toEqual([
+      'Nicht im Monitor: Zahlen für die Länder. Ihre Landtage haben eigene Perioden, die sich mit denen des Nationalrats nicht decken.',
+      'Nicht im Monitor: Gesetzesentwürfe, die nur im RIS stehen. Die Zeile der Ministerialentwürfe zählt die, die das Parlament führt.',
+      'Nicht im Monitor: Wege, denen der Monitor nicht folgt, wie Verordnungen ohne Begutachtung.',
+      'Nicht lesbar: 35 Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.',
+    ])
+    expect(wegeNutzungLeftOutDe({ ...r, risUnclassified: 0 })).toHaveLength(3)
+    expect(wegeNutzungDescriptionDe()).toBe('Dazu, wie oft welcher Weg genutzt wurde, seit der XXII. Gesetzgebungsperiode.')
+    expect(WEGE_NUTZUNG_KIND_DE['bundesrat-antrag'].note).toBe('auch Anträge eines Drittels seiner Mitglieder')
+    expect(wegeNutzungLedeDe()).toBe('Der letzte Abschnitt zählt seit der XXII. Gesetzgebungsperiode, wie oft welcher Weg genutzt wurde, Verordnungsentwürfe eingeschlossen.')
   })
 
   it('say the rows are kinds, not the routes of /wege', () => {

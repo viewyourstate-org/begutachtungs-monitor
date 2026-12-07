@@ -33,15 +33,18 @@ and copy everywhere. What an entry holds, and the other areas:
   since XXII; never which way it then took, how it ended, or a share of
   Anliegen „that led to a law". It is no ranking, so it may span periods,
   and it guards against reading as one: a column's height is the count per
-  year (the periods ran two to five years), the figure under it the
-  period's count, and each row has its own scale, so no row is compared
-  with another by height. A period a source covers only in part is drawn
-  dashed, and its key stands in that row under the name, swatch and
-  „XXII. gezählt ab …" (maintainer, same day: a gap sentence in the row
-  overexplained, a legend in the head did not read as the row's); a 0 stands alone, the count of a list read
-  whole, no gap („bisher keine" beside it was overexplaining, maintainer,
-  same day). The Länder are not
-  counted: their Landtag periods do not match the Nationalrat's.
+  year (the periods ran two to five years), the figure under it the period's
+  count, and each row has its own scale, so no row is compared with another
+  by height. A period a source covers only in part is drawn dashed, and its
+  key stands in that row under the name, swatch and „XXII. gezählt ab …"
+  (maintainer, same day: a gap sentence in the row overexplained, a legend
+  in the head did not read as the row's); a source starts with its earliest
+  record of any kind; a 0 stands alone, the count of a list read whole, no
+  gap („bisher keine" beside it was overexplaining, maintainer, same day).
+  What is not counted has a gap sentence each: the Länder (their Landtag
+  periods do not match the Nationalrat's), the drafts only RIS holds, the
+  ways not followed, and the RIS records whose title names neither Gesetz
+  nor Verordnung.
 - **Rankings order objects, never actors.** The framing rule binds tone,
   completeness and conclusion; it does not forbid saying who issued a draft.
   Ruled out are a figure that counts only failures, a ranking that invites

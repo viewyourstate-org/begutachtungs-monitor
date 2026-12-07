@@ -30,7 +30,14 @@
  *  - Verordnungsentwurf: RIS Begut, the records `classifyRisRecord` calls
  *    a Verordnung, to the period its Begutachtungsbeginn falls in. RIS
  *    reaches back only so far: a period that began before its earliest
- *    record is counted from that day and marked `from`.
+ *    record OF ANY KIND (17.12.2003, a Gesetz; the first Verordnung came a
+ *    day later) is counted from that day (`coversFrom`). The records whose
+ *    title names neither are counted once, as `risUnclassified`.
+ *
+ * It stops rather than write a record that would hide a gap: a Verordnung
+ * without a Begutachtungsbeginn, a petition without an Einlangen, or a
+ * source that starts after a counted period ended (that period would read
+ * as 0).
  *
  * The running period is counted up to the day of the run (`countedOn`).
  * Lists are kept under `.cache/wege-nutzung/<day>/`; a new day reads anew.
@@ -43,7 +50,7 @@ import { bundesratRowOf, rowIsAnliegen } from '../../server/utils/parliament/anl
 import { classifyRisRecord } from '../../server/utils/ris/risJoin'
 import { GP_STARTS, gpEndedOn, gpOfDay, romanToInt } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
-import { WEGE_NUTZUNG_FIRST_GP, WEGE_NUTZUNG_KINDS, type WegeNutzungKind, type WegeNutzungRecord } from '../../shared/utils/wegeNutzung'
+import { WEGE_NUTZUNG_FIRST_GP, WEGE_NUTZUNG_KINDS, perYear, yearsCounted, type WegeNutzungKind, type WegeNutzungRecord } from '../../shared/utils/wegeNutzung'
 import { PARLIAMENT, getJson } from '../lib/http'
 import { cachedJson } from '../lib/diskCache'
 import { argFlag } from '../lib/args'
@@ -136,28 +143,40 @@ coversFrom['petition-bundesrat'] = brFirst
 // The Verordnungsentwürfe in RIS, by Begutachtungsbeginn.
 const ris = await cachedJson(join(cacheDir, 'ris-begut.json'), () => fetchRisBegutCorpus(SCRIPT))
 if (ris.records.length < ris.hits) throw new Error(`RIS Begut: ${ris.records.length} von ${ris.hits} Datensätzen`)
-const vo = ris.records.filter((r) => classifyRisRecord(r) === 'verordnung')
-const voNoStart = vo.filter((r) => !r.beginn).length
+const classes = ris.records.map((r) => classifyRisRecord(r))
+const vo = ris.records.filter((_, i) => classes[i] === 'verordnung')
+const voNoStart = vo.filter((r) => !r.beginn)
+if (voNoStart.length) throw new Error(`Verordnungsentwürfe im RIS ohne Begutachtungsbeginn: ${voNoStart.map((r) => r.kurztitel).join(' · ')}`)
+const risUnclassified = classes.filter((c) => c === 'other').length
 for (const r of vo) {
-  const gp = r.beginn ? gpOfDay(r.beginn) : null
+  const gp = gpOfDay(r.beginn!)
   if (gp && counts[gp]) add(gp, 'verordnungsentwurf', 1)
 }
-coversFrom.verordnungsentwurf = vo.map((r) => r.beginn).filter((d): d is string => !!d).sort()[0]!
+// Where the source starts: its earliest record of any kind, not the earliest Verordnung.
+coversFrom.verordnungsentwurf = ris.records.map((r) => r.beginn).filter((d): d is string => !!d).sort()[0]!
 
 // ---------------------------------------------------------------------------
+const periods = PERIODS.map((gp) => ({ gp, from: GP_STARTS[gp]!, to: gpEndedOn(gp) ?? null }))
+for (const [kind, from] of Object.entries(coversFrom)) {
+  const before = periods.filter((p) => p.to !== null && p.to < from)
+  if (before.length) throw new Error(`${kind}: die Quelle beginnt am ${from}, nach dem Ende von ${before.map((p) => p.gp).join(', ')}; diese Perioden stünden als 0 da`)
+}
 const record: WegeNutzungRecord = {
   countedOn: today,
-  periods: PERIODS.map((gp) => ({ gp, from: GP_STARTS[gp]!, to: gpEndedOn(gp) ?? null })),
+  periods,
   coversFrom,
+  risUnclassified,
   counts: Object.fromEntries(PERIODS.map((gp) => [gp, Object.fromEntries(WEGE_NUTZUNG_KINDS.map((k) => [k, counts[gp]![k] ?? 0]))])) as WegeNutzungRecord['counts'],
 }
 
 const pad = (s: string | number, n: number) => String(s).padStart(n)
 console.log(`Gezählt am ${today}; Petitionen an den Bundesrat ab ${coversFrom['petition-bundesrat']}, Verordnungsentwürfe (RIS) ab ${coversFrom.verordnungsentwurf}`)
-console.log(`RIS Begut: ${ris.records.length} Datensätze, ${vo.length} Verordnungen, davon ${voNoStart} ohne Beginn`)
+console.log(`RIS Begut: ${ris.records.length} Datensätze, ${vo.length} Verordnungen, ${risUnclassified} ohne erkennbare Art`)
 console.log(`${'Art'.padEnd(22)}${PERIODS.map((gp) => pad(gp, 8)).join('')}`)
 for (const k of WEGE_NUTZUNG_KINDS) console.log(`${k.padEnd(22)}${PERIODS.map((gp) => pad(record.counts[gp]![k], 8)).join('')}`)
-console.log(`${'Jahre'.padEnd(22)}${record.periods.map((p) => pad(((Date.parse(p.to ?? today) - Date.parse(p.from)) / 3.15576e10).toFixed(1), 8)).join('')}`)
+// The years and rates the page draws, through its own module.
+console.log(`${'Jahre'.padEnd(22)}${record.periods.map((p) => pad(yearsCounted(p, 'petition', record).toFixed(2), 8)).join('')}`)
+for (const k of WEGE_NUTZUNG_KINDS) console.log(`${`${k} je Jahr`.padEnd(22)}${record.periods.map((p) => pad(perYear(p, k, record).toFixed(1), 8)).join('')}`)
 
 if (argFlag('write')) {
   await writeFile(OUT, `${JSON.stringify(record, null, 2)}\n`)

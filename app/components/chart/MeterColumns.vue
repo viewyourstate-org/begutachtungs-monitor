@@ -7,8 +7,11 @@
  * where seven lying bars would not. `HistogramChart` draws the period's at a
  * section's size.
  *
- * ONE SCALE FOR EVERY ROW: a bar is its share of the whole, 100 % at the
- * full height (`h-9`, 36 px), so the rows of a list compare by eye. On one
+ * THE CALLER SETS THE SCALE (`whole`): a bar is its share of it, 100 % at
+ * the full height (`h-9`, 36 px). The ministries' table passes each row's
+ * drafts, so the rows of the list compare by eye; `/zahlen#wege` passes
+ * each row's own highest rate, so its rows are NOT compared by height
+ * (07.12.2026, `shared/utils/wegeNutzung.ts`). On one
  * hairline baseline, each column in its tone (`app/utils/chart.ts`; ink
  * where it has none): the Regelfall in ink and the rest in the light grey,
  * split as the Frist's chart above the table (29.11.2026, maintainer). A
@@ -20,7 +23,8 @@
  *
  * Under each bar its count as text (a 0 in the muted ink); the bars are
  * hidden from screen readers, and each column gives them its class in words
- * („1 bis unter 2 Wochen: 7"). The ticks („1") are for the eye, once in
+ * („1 bis unter 2 Wochen: 7"), and its `figure` after the count where it
+ * has one („…: 442, 154,1 je Jahr"). The ticks („1") are for the eye, once in
  * the head row above, which lines up with these columns through
  * `columnsStyle`, both without a gap. Spans and no list: the
  * columns stand inside a link, whose text a screen reader reads in one go.
@@ -46,7 +50,7 @@ const heights = computed(() =>
       <span class="flex h-9 w-full items-end border-b px-px border-hairline" aria-hidden="true">
         <span v-if="c.part > 0" class="box-border w-full" :class="STACK_TONE[c.tone ?? 'ink']" :style="{ height: heights[i] }" />
       </span>
-      <span class="mt-0.5 text-xs tabular-nums" :class="c.part === 0 ? 'text-ink-muted' : 'text-ink'"><span class="sr-only">{{ c.label }}: </span>{{ c.count }}<span class="sr-only">;</span></span>
+      <span class="mt-0.5 text-xs tabular-nums" :class="c.part === 0 ? 'text-ink-muted' : 'text-ink'"><span class="sr-only">{{ c.label }}: </span>{{ c.count }}<span class="sr-only">{{ c.figure ? `, ${c.figure}` : '' }};</span></span>
     </span>
   </span>
 </template>

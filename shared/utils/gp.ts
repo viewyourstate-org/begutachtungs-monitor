@@ -207,6 +207,18 @@ export function gpYearsDe(gp: string): string | null {
   return w.to === null ? `seit ${MONTHS[m - 1]} ${y}` : `${y}–${w.to.slice(0, 4)}`
 }
 
+/**
+ * The years for a narrow column head: „2002–06", the running one „seit
+ * 2024" (07.12.2026, `/zahlen#wege`, seven periods side by side on a
+ * phone). `gpYearsDe` with the second year cut to two digits and no month;
+ * nowhere else, where there is room for the long form.
+ */
+export function gpYearsShortDe(gp: string): string | null {
+  const w = gpWindow(gp)
+  if (!w) return null
+  return w.to === null ? `seit ${w.from.slice(0, 4)}` : `${w.from.slice(0, 4)}–${w.to.slice(2, 4)}`
+}
+
 /** „in der XXVIII. Gesetzgebungsperiode (seit Oktober 2024)" — in a sentence. */
 export function gpInSentenceDe(gp: string): string {
   const years = gpYearsDe(gp)

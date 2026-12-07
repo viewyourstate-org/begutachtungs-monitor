@@ -6,14 +6,18 @@
  * Frist was, whether the Regierungsvorlage came before it ended, and
  * whether it says what it took up — counted once for the period, against
  * the yardsticks official bodies set, by ministry, and the Anträge by the
- * Klubs that moved them (06.12.2026). The page is
+ * Klubs that moved them (06.12.2026). Its last section counts across
+ * periods, without a yardstick: how often each way into the Bund's
+ * lawmaking was taken (07.12.2026, `shared/utils/wegeNutzung.ts`). The page is
  * named for the reader („Bedingungen" read as terms and conditions); the
  * count's module, record and tests keep the name of what they count, the
  * „Bedingungen" of `docs/decisions/framing.md`.
  *
  * THE FIGURES ARE NEVER TYPED HERE. Every number and every sentence that
  * carries one comes from `shared/utils/bedingungen.ts`, which reads the
- * dated record `shared/data/bedingungen.json`; this page only lays them out.
+ * dated record `shared/data/bedingungen.json`, or, for the last section,
+ * from `shared/utils/wegeNutzung.ts` and its record
+ * `shared/data/wege-nutzung.json`; this page only lays them out.
  * The one outside figure (the APA's share) stands there too, as a typed
  * constant with its source. What may be counted and how it may be worded:
  * `docs/decisions/framing.md` („A figure or a mark may be set against a
@@ -147,24 +151,24 @@ import {
 import {
   WEGE_NUTZUNG,
   WEGE_NUTZUNG_ANCHOR,
-  WEGE_NUTZUNG_GROUPS,
   WEGE_NUTZUNG_HEADING_DE,
   WEGE_NUTZUNG_KINDS_NOT_ROUTES_DE,
   WEGE_NUTZUNG_NAME_HEAD_DE,
   WEGE_NUTZUNG_READING_DE,
-  periodSpanDe,
   wegeNutzungCaptionDe,
+  wegeNutzungDescriptionDe,
+  wegeNutzungGroups,
   wegeNutzungLeadDe,
+  wegeNutzungLedeDe,
   wegeNutzungLeftOutDe,
-  wegeNutzungPeriods,
-  wegeNutzungRows,
   type WegeNutzungRow,
 } from '#shared/utils/wegeNutzung'
+import { gpYearsShortDe } from '#shared/utils/gp'
 import { WEGE_PATH } from '~/utils/wege'
 
 usePageSeo({
   title: DATEN_TITLE_DE.zahlen,
-  description: bedingungenDescriptionDe(),
+  description: `${bedingungenDescriptionDe()} ${wegeNutzungDescriptionDe()}`,
 })
 
 const r = BEDINGUNGEN
@@ -383,18 +387,26 @@ const MINISTRY_NAME = 'col-span-full lg:col-span-1'
  * by height (`shared/utils/wegeNutzung.ts`). Ink, and dashed where the
  * source starts inside the period: the gap of the sources, as in the
  * stacked bars, its key in the row under the name, with a swatch long
- * enough to show the column's gaps (`StackSwatch` `column`). The head names each period and its years for the eye; each
- * column names itself to a screen reader.
+ * enough to show the column's gaps (`StackSwatch` `column`). The head
+ * names each period and its years for the eye; each column names itself
+ * to a screen reader, its rate after its count (`figure`).
  */
 const WEGE_GRID = 'grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
-const wegePeriods = wegeNutzungPeriods()
-/* „2013–17" as two pieces that may wrap, after the dash or the space: the browser does not break between a dash and digits, and on a phone „2013–17" filled its column and touched its neighbour's (07.12.2026). The years keep 4 px of the column on either side for the same reason; the period's name never breaks. */
-const spanPieces = (p: (typeof wegePeriods)[number]) => periodSpanDe(p).split(/(?<=[– ])/)
-const wegeRows = wegeNutzungRows()
-const wegeRowOf = new Map(wegeRows.map((row) => [row.kind, row]))
-const wegeGroups = WEGE_NUTZUNG_GROUPS.map((g) => ({ ...g, rows: g.kinds.map((k) => wegeRowOf.get(k)!) }))
+/* The record's periods, oldest first (`tests/wegeNutzung.test.ts`): the head and every row's columns read the same list. */
+const wegePeriods = WEGE_NUTZUNG.periods
+/*
+ * „2013–17" as two pieces that may wrap, after the dash or the space: the
+ * browser does not break between a dash and digits, and on a phone
+ * „2013–17" filled its column and touched its neighbour's (07.12.2026).
+ * The years keep 4 px of the column on either side for the same reason;
+ * the period's name never breaks. Split by hand, not by a lookbehind,
+ * which Safari before 16.4 cannot parse.
+ */
+const spanPieces = (gp: string): string[] => (gpYearsShortDe(gp) ?? '').replace(/([– ])/g, '$1\n').split('\n')
+const wegeGroups = wegeNutzungGroups()
+const wegeGaps = wegeNutzungLeftOutDe()
 const wegeColumns = (row: WegeNutzungRow): ChartColumn[] =>
-  row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), tone: c.inPart ? 'dashed' : 'ink' }))
+  row.columns.map((c) => ({ label: c.label, part: c.perYear, count: formatNumberDe(c.count), figure: c.figure, tone: c.inPart ? 'dashed' : 'ink' }))
 const SOURCES_WEGE: SourceEntry[] = [
   MINISTERIALENTWUERFE,
   at(parliamentProcedureSource('Gesetzesvorschläge und Staatsverträge'), PARLIAMENT_RV_LIST),
@@ -471,7 +483,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       {{ DATEN_TITLE_DE.zahlen }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
-      {{ bedingungenLedeDe() }}
+      {{ bedingungenLedeDe() }} {{ wegeNutzungLedeDe() }}
     </p>
     <p class="mt-2 text-sm text-ink-secondary">
       {{ countedLineDe() }}
@@ -873,7 +885,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       </template>
     </DataSection>
 
-    <!-- 6. How often each way was taken, every period since XXII: a plain count, no yardstick. -->
+    <!-- 7. How often each way was taken, every period since the first the record holds: a plain count, no yardstick. -->
     <DataSection :id="WEGE_NUTZUNG_ANCHOR" :heading="WEGE_NUTZUNG_HEADING_DE">
       <template #lead>
         <p>
@@ -892,12 +904,12 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
             <span class="grid text-center" :style="columnsStyle(wegePeriods.length)">
               <span v-for="p in wegePeriods" :key="p.gp" class="flex flex-col whitespace-nowrap">
                 {{ p.gp }}
-                <span class="mt-auto flex flex-wrap justify-center px-1 pt-0.5 text-xs font-normal text-ink-muted"><span v-for="piece in spanPieces(p)" :key="piece" class="whitespace-pre">{{ piece }}</span></span>
+                <span class="mt-auto flex flex-wrap justify-center px-1 pt-0.5 text-xs font-normal text-ink-muted"><span v-for="piece in spanPieces(p.gp)" :key="piece" class="whitespace-pre">{{ piece }}</span></span>
               </span>
             </span>
           </div>
           <section v-for="g in wegeGroups" :key="g.key" :aria-labelledby="`wege-${g.key}`">
-            <h3 :id="`wege-${g.key}`" class="border-b border-hairline bg-frame px-3 py-2 text-sm font-medium text-ink">{{ g.label }}</h3>
+            <h3 :id="`wege-${g.key}`" class="border-b border-hairline bg-frame px-3 py-2 text-sm font-semibold text-ink">{{ g.label }}</h3>
             <ul role="list" class="divide-y divide-hairline">
               <li v-for="row in g.rows" :key="row.kind" :class="[WEGE_GRID, 'gap-y-2 px-3 py-3']">
                 <span>
@@ -911,7 +923,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
           </section>
         </TableFrame>
       </ChartFigure>
-      <GapNote class="mt-4 text-sm" :text="wegeNutzungLeftOutDe()" />
+      <GapNote v-for="g in wegeGaps" :key="g" class="mt-4 text-sm" :text="g" />
       <template #credits>
         <SectionCredits :as-of="formatDateDe(WEGE_NUTZUNG.countedOn)" :sources="SOURCES_WEGE" :marked="false" own="Zählung">
           <SourceItems :sources="SOURCES_WEGE" />
