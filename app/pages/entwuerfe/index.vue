@@ -606,6 +606,9 @@ const statementsSortNote = computed(() => {
         Entwürfe
       </h1>
       <p class="mt-2 text-ink-secondary">
+        Ein Entwurf ist der Text eines neuen Gesetzes oder einer Verordnung, wie
+        ihn ein Ministerium oder eine Landesregierung vorlegt, bevor darüber
+        entschieden wird.
         Alle Entwürfe eines Zeitraums – in Begutachtung und
         abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Gesetze, zu
         denen kein Entwurf in Begutachtung bekannt ist.

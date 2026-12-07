@@ -983,7 +983,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
 
 export const ANLIEGEN_LIST_DE = {
   title: ANLIEGEN_SECTION_DE,
-  lede: 'Petitionen, Bürgerinitiativen und Volksbegehren im Nationalrat, Petitionen an den Bundesrat – und wo Sie jetzt unterstützen oder Stellung nehmen können.',
+  lede: 'Anliegen bringen Menschen selbst ins Parlament, nicht die Regierung. Petitionen, Bürgerinitiativen und Volksbegehren im Nationalrat, Petitionen an den Bundesrat – und wo Sie jetzt unterstützen oder Stellung nehmen können.',
   /** The item page's meta description before its record arrives. */
   seoFallback: `Ein ${ANLIEGEN_SECTION_DE}.`,
   artLabel: 'Art',
