@@ -10,7 +10,7 @@
  * found is `stage.station === 'bgbl'`, found by the monitor `stage.via ===
  * 'suche'`, more than one candidate `stage.unique === false`, the monitor's
  * join `stage.joined`. Open, closed and neither are the list's own: `active`
- * as the answer decided it, `fristUnknown` where the Land names no Frist.
+ * as the answer decided it, `fristUnknown` where the monitor can read no Frist.
  *
  * A LAND THE ANSWERS COULD NOT READ IS NOT COUNTED. One answer that says
  * `unavailable` for it is enough: its rows would be a part read as a whole.

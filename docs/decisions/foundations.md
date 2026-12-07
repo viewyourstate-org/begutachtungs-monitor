@@ -136,7 +136,10 @@ holds, and the other areas: `docs/decisions.md`.
   (30.11.2026, `pauseFile.ts`), because a deploy that forgot it asked into
   the block again. The drafts of its closed periods are on disk too
   (`stmkPastStore.ts`), so a restart reads their lists and not their 170
-  drafts. A local test does not show where a
+  drafts. Since 25.11.2026 PALLAST's web pages answer the monitor with 403;
+  it reads the Landtag's REST interface instead, the way the operator
+  named (`laender.md`, „Steiermark is read through PALLAST's REST
+  interface"), and the web pages are not asked. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
 - **A `robots.txt` that excludes everything is a question to the publisher;

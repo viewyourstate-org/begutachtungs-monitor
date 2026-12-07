@@ -1604,11 +1604,12 @@ export function regulationStations(
 export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kind' | 'fristUnknown'>): string {
   if (d.active) return 'In Begutachtung'
   const s = d.stage
-  // No Frist where the monitor reads (Steiermark's interface): not even „In
-  // Begutachtung", which a draft from a year ago would claim (`fristUnknown`).
-  if (d.fristUnknown === 'outOfScope' && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) return 'Frist unbekannt'
-  // No Frist published: whether it still runs, nobody can say here (`fristUnknown`).
-  if (d.fristUnknown && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) return 'In Begutachtung, Frist unbekannt'
+  if (d.fristUnknown && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) {
+    // No Frist where the monitor reads (Steiermark's interface): not even „In
+    // Begutachtung", which a draft from a year ago would claim. No Frist
+    // published (Tirol): whether it still runs, nobody can say here.
+    return d.fristUnknown === 'outOfScope' ? 'Frist unbekannt' : 'In Begutachtung, Frist unbekannt'
+  }
   if (s === undefined || s === 'unknown') return 'Begutachtung beendet'
   // Our own find: the evidenced outcome goes to the top, a miss never does
   // (`regulationStatusDe`) — „Begutachtung beendet" above.

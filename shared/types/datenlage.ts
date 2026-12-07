@@ -60,7 +60,7 @@ export interface DatenlageGroupCount {
   tgu: { withDocuments: number; withTgu: number }
 }
 
-/** One kind of draft: open, closed, and neither (`fristUnknown`: the Land names no Frist). */
+/** One kind of draft: open, closed, and neither (`fristUnknown`: no Frist the monitor can read). */
 export interface DatenlageKindCount {
   rows: number
   open: DatenlageGroupCount

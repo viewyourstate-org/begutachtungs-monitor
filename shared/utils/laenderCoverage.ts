@@ -44,7 +44,7 @@ export const LAND_COVERAGE: Record<LandCode, LandCoverage> = {
     complete: false,
   },
   stmk: {
-    summary: 'zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht.',
+    summary: 'zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht. Eine Frist liefert die Schnittstelle des Landtags noch nicht; ob ein Entwurf gerade in Begutachtung ist, zeigt der Monitor deshalb nicht.',
     complete: false,
   },
   vbg: {

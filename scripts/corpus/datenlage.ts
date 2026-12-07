@@ -32,7 +32,7 @@
  *    one that carries `stage` is kept (the running list does not follow a
  *    draft past its Begutachtung, the period's list does);
  *  - open, closed and neither are the list's: `active` as the answer
- *    decided it, `fristUnknown` where the Land names no Frist;
+ *    decided it, `fristUnknown` where the monitor can read no Frist;
  *  - the Frist: rows with `startedAt`, with `deadline`, and with an end the
  *    monitor reckoned from the Land's letter (`deadlineFrom`);
  *  - the Kundmachung found is `stage.station === 'bgbl'`, found by the

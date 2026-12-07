@@ -96,9 +96,8 @@ export const STMK_PACER = new SitePacer(10_000, 2 * 60 * 60 * 1000, 60_000, paus
 
 /**
  * Retries after a connection the Land's network dropped without an HTTP
- * answer (07.12.2026): the interface's operator could reproduce the resets,
- * places them in the Land's network rather than in PALLAST, and asked us to
- * simply try again (auf Anfrage, 07.12.2026). Each retry waits its turn at
+ * answer (07.12.2026): the resets come from the Land's network rather than
+ * PALLAST, and a retry is welcome (auf Anfrage, 07.12.2026). Each retry waits its turn at
  * the pace above, so ten seconds apart at least. An HTTP answer is never
  * retried: a 403 pauses every read (`SitePacer`), a 404 or a 5xx is what
  * PALLAST says.
@@ -156,9 +155,8 @@ function apiBase(period: StmkPeriod): string {
 }
 
 /**
- * The search's address. Not `/pub/documents/…` as the operator's covering
- * note had it for a draft: the description and the server both answer
- * under `/pub/materials/documents/…` (07.12.2026).
+ * The search's address. A draft is at `/pub/materials/documents/…` too,
+ * as the description has it and the server answers (07.12.2026).
  */
 export function stmkSearchUrl(period: StmkPeriod = CURRENT): string {
   return `${apiBase(period)}/search`
@@ -175,13 +173,24 @@ export function stmkAttachmentUrl(ref: string, attachment: string, period: StmkP
 /** The search's body: every Begutachtung of the period, newest first, unpaged (see the module's head). */
 export const STMK_SEARCH_BODY: Readonly<Record<string, unknown>> = { type: BEGUTACHTUNG, sortField: 'TS_SUBMIT', sortReverse: true }
 
-const POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 0, accept: 'application/json', upstreamHostsOnly: true, maxBytes: 5 * 1024 * 1024 }
-/** A Beilage comes in JSON, its bytes in base64: a third more than the 30 MB the other readers take. */
+// No redirect is followed: a JSON interface has no reason to send one, and a hop would leave the pace.
+const POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 0, accept: 'application/json', upstreamHostsOnly: true, followRedirects: false, maxBytes: 5 * 1024 * 1024 }
+/**
+ * A Beilage comes as JSON, its bytes a list of numbers (`[37,80,68,70,…]`,
+ * measured 07.12.2026): some 3.7 characters a byte, so a 200 KB letter is
+ * 750 KB. 45 MB of answer holds a PDF of about 12 MB; a larger one is
+ * refused as too large, and its page says the text could not be read.
+ */
 const ATTACHMENT_POLICY: UpstreamPolicy = { ...POLICY, timeoutMs: 60_000, maxBytes: 45 * 1024 * 1024 }
 
-/** Whether a failure is a connection that ended without an HTTP answer — the one kind retried. */
-function droppedConnection(err: unknown): boolean {
-  return err instanceof UpstreamUnreachableError && !(err.cause instanceof UpstreamHttpError)
+/**
+ * Whether a failure is a connection the network dropped without an HTTP
+ * answer — the one kind retried. A timeout, our own queue's or PALLAST's,
+ * is not: the host asked for a light load, and a slow answer asked again
+ * is more of it.
+ */
+export function droppedConnection(err: unknown): boolean {
+  return err instanceof UpstreamUnreachableError && /\b(?:ECONNRESET|EPIPE|UND_ERR_SOCKET)\b/.test(err.reason)
 }
 
 /**
@@ -226,7 +235,7 @@ function clean(s: string): string {
   return s.replace(/\s+/g, ' ').trim()
 }
 
-/** One page of the search → its rows, each held to the gate (see the module's head). */
+/** The search's answer → its rows, each held to the gate (see the module's head). */
 export function parseStmkRows(json: unknown, period: StmkPeriod = CURRENT): StmkRow[] {
   if (!Array.isArray(json)) throw new LandSourceError('stmk', `${period.gp}: Suche antwortet ohne Liste`)
   return json.map((row) => {
@@ -304,7 +313,8 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
       title,
       startedAt,
       deadline,
-      ...(deadline || period.key ? {} : { fristUnknown: 'outOfScope' as const }),
+      // Without the Frist a current draft is neither open nor closed; a closed period's is closed, the gap ours.
+      ...(deadline ? {} : period.key ? { fristGap: 'outOfScope' as const } : { fristUnknown: 'outOfScope' as const }),
       url,
       documents,
       active: false,
@@ -330,15 +340,11 @@ export function isStmkDocumentUrl(url: string): boolean {
   return documentParts(url) !== null
 }
 
-/** A Beilage's bytes from its answer: base64, as the description says, or a list of bytes, as the covering note did. */
+/** A Beilage's bytes from its answer: `data`, a list of numbers, one a byte, signed as Java writes them (-1 is 255; see `ATTACHMENT_POLICY`). */
 export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeType: string | null } {
   if (!isRecord(json)) throw new Error('Steiermark: Beilage ohne Daten')
   const data = json.data
-  const bytes = typeof data === 'string'
-    ? new Uint8Array(Buffer.from(data, 'base64'))
-    : Array.isArray(data) && data.every((b) => Number.isInteger(b))
-      ? Uint8Array.from(data as number[], (b) => b & 0xff)
-      : null
+  const bytes = Array.isArray(data) && data.every((b) => Number.isInteger(b)) ? Uint8Array.from(data as number[], (b) => b & 0xff) : null
   if (!bytes?.length) throw new Error('Steiermark: Beilage ohne Inhalt')
   return { bytes, mimeType: typeof json.mimeType === 'string' ? json.mimeType : null }
 }

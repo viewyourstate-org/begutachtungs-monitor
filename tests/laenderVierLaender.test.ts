@@ -12,7 +12,8 @@ import { draftKindOfTitle, landDate } from '../server/utils/laender/draftKind'
 import { LandSourceError } from '../server/utils/laender/gate'
 import { noeDraftUrl, parseNoeDraftPage, parseNoeList } from '../server/utils/laender/niederoesterreich'
 import { LandSiteBlockedError, LandSiteBusyError, SitePacer, documentLink, documentLinkParts } from '../server/utils/laender/session'
-import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, STMK_SEARCH_BODY, stmkRowsOf } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, STMK_SEARCH_BODY, droppedConnection, stmkRowsOf } from '../server/utils/laender/steiermark'
+import { UpstreamHttpError, UpstreamUnreachableError } from '../server/utils/upstream/fetch'
 import { parseVbgFormUrl, parseVbgList } from '../server/utils/laender/vorarlberg'
 
 const fx = (name: string) => readFileSync(`tests/fixtures/laender/${name}`, 'utf8')
@@ -208,6 +209,9 @@ describe('Steiermark', () => {
     const xviii = STMK_PERIODS.find((p) => p.gp === 'XVIII')!
     const old = parseStmkDraft(json('steiermark-api-569af1a4-2026-12-07.json'), ref, xviii)!
     expect(old.draft.id).toBe(`stmk-18-${ref}`)
+    // A closed period's draft without a Frist is closed, and the gap is ours (07.12.2026).
+    expect(old.draft).toMatchObject({ deadline: null, fristGap: 'outOfScope' })
+    expect(old.draft).not.toHaveProperty('fristUnknown')
     expect(old.draft.url).toBe(`https://pallast2.stmk.gv.at/pallast-18-p/pub/document?ref=${ref}`)
     expect(old.draft.fristUnknown).toBeUndefined()
     expect(old.draft.documents.every((d) => isStmkDocumentUrl(d.url))).toBe(true)
@@ -237,6 +241,16 @@ describe('Steiermark', () => {
     expect(() => stmkRowsOf([])).toThrow(LandSourceError)
   })
 
+  it('retries a connection the network dropped, and nothing else: not a timeout, not an HTTP answer', () => {
+    const url = 'https://pallast2.stmk.gv.at/pallast-p/api/pub/materials/documents/search'
+    const reset = Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }) })
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' })
+    expect(droppedConnection(new UpstreamUnreachableError(url, reset))).toBe(true)
+    expect(droppedConnection(new UpstreamUnreachableError(url, timeout))).toBe(false)
+    expect(droppedConnection(new UpstreamUnreachableError(url, new UpstreamHttpError(503, url)))).toBe(false)
+    expect(droppedConnection(new UpstreamHttpError(403, url))).toBe(false)
+  })
+
   it('asks the search for a period whole: no page, no offset (the operator\'s advice, 07.12.2026)', () => {
     expect(STMK_SEARCH_BODY).toEqual({ type: 'BEGUTACHTUNGSVERFAHREN', sortField: 'TS_SUBMIT', sortReverse: true })
   })
@@ -249,10 +263,17 @@ describe('Steiermark', () => {
     expect(withFrist.draft).not.toHaveProperty('fristUnknown')
   })
 
-  it('reads a Beilage\'s bytes as base64 or as a list of bytes, and never fetches a Stellungnahme', async () => {
-    expect(stmkAttachmentBytes({ data: Buffer.from('%PDF-1.7').toString('base64'), mimeType: 'application/pdf' }).bytes).toEqual(new Uint8Array(Buffer.from('%PDF-1.7')))
-    expect(stmkAttachmentBytes({ data: [37, 80, 68, 70] }).bytes).toEqual(new Uint8Array([37, 80, 68, 70]))
-    expect(() => stmkAttachmentBytes({ data: '' })).toThrow()
+  it('reads a Beilage\'s bytes from the list of signed numbers PALLAST sends, and never fetches a Stellungnahme', async () => {
+    // The Seveso draft's Versendeschreiben as the interface answered it (07.12.2026), cut to its first bytes.
+    const answer = json('steiermark-api-beilage-569af1a4-2026-12-07.json') as { data: number[] }
+    const { bytes, mimeType } = stmkAttachmentBytes(answer)
+    expect(mimeType).toBe('application/pdf')
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-')
+    // A byte above 127 comes as a negative number (Java's signed byte): -1 is 255.
+    expect(answer.data.some((b) => b < 0)).toBe(true)
+    expect(stmkAttachmentBytes({ data: [-1, -128, 127] }).bytes).toEqual(new Uint8Array([255, 128, 127]))
+    expect(() => stmkAttachmentBytes({ data: Buffer.from('%PDF').toString('base64') })).toThrow()
+    expect(() => stmkAttachmentBytes({ data: [] })).toThrow()
     await expect(stmkDocumentBytes(`https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}#dok=${encodeURIComponent('Stellungnahme Industriellenvereinigung Steiermark')}`)).rejects.toThrow(/Stellungnahme/)
     expect(isStmkDocumentUrl(`https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=x#dok=a`)).toBe(false)
   })

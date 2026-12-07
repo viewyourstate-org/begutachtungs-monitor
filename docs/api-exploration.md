@@ -888,12 +888,14 @@ The Landtag's document system, read for the Land's Begutachtungen since
 description (PALLAST 3.11.0) covers every period's instance: `pallast-p`
 (XIX. GP), `pallast-18-p`, `pallast-17-p`. Same host as the web pages,
 `https://pallast2.stmk.gv.at`, same pace (one call every ten seconds).
+The description's `info` names only title and version: no licence and no
+terms of use, as the web pages state none (`/quellen`).
 
 | Call | Answer |
 | --- | --- |
 | `POST /pallast-p/api/pub/materials/documents/search`, JSON body `{type: "BEGUTACHTUNGSVERFAHREN", sortField: "TS_SUBMIT", sortReverse: true}` (no `pageSize`/`first`: the whole period) | a bare array of `{uuid, subject, type: {value, text}, status: {value, text}}` |
 | `GET …/api/pub/materials/documents/{uuid}` | the draft: `uuid`, `subject` (the Betreff), `gz` (Geschäftszahl), `tsSubmit` („eingebracht am", `tt.mm.jjjj hh24:mi:ss`), `tsApproval`, `type`, `status`, `governmentMembers` (name), `attachmentNotes` (HTML), `attachments: [{uuid, label, filename, mimeType, indLaw}]` |
-| `GET …/documents/{uuid}/attachments/{uuid}` | one Beilage, its bytes in `data` (format `byte`, base64 by the description; not yet read) |
+| `GET …/documents/{uuid}/attachments/{uuid}` | one Beilage: `uuid`, `label`, `filename`, `mimeType`, `indLaw`, and its bytes in `data` as a JSON list of numbers (`[37,80,68,70,…]`), though the description says format `byte`: about 3.7 characters a byte, a 200 KB PDF 750 KB of JSON |
 
 Traps, each measured on 07.12.2026:
 
@@ -910,11 +912,9 @@ Traps, each measured on 07.12.2026:
 - **`status` is „Abgeschlossen" (`CLOSED`) for every row,** the draft filed
   on 30.10.2026 included: it is not the Begutachtung's state.
 - **`first` counts rows from 0,** not pages: `pageSize` 2, `first` 1 answers
-  the second and third row. The operator's covering note read it as pages.
-- **The path of a draft is `/pub/materials/documents/{uuid}`.** The
-  covering note gave `/pub/documents/{uuid}`, and its `selections` example
-  the host `pallast2.stlrg.gv.at`; the description and the server use the
-  path above and `pallast2.stmk.gv.at`.
+  the second and third row.
+- **The path of a draft is `/pub/materials/documents/{uuid}`,** as the
+  description has it, on `pallast2.stmk.gv.at`.
 - **`uuid` is the web page's `ref`** (`/pub/document?ref={uuid}`), and a
   Beilage's `label` is the name the web page shows for it.
 - **Connections are dropped now and then** without an HTTP answer

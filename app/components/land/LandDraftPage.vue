@@ -134,6 +134,8 @@ const amends = computed(() => {
 const tguListed = computed(() => (draft.value?.documents ?? []).some((d) => /gegenüberstellung|\bTGÜ/i.test(d.title) && !/^Regierungsvorlage\b/.test(d.title)))
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
+/** Steiermark's Frist: on the Landtag's page, not in the interface the monitor reads (`fristUnknown`, `fristGap`). */
+const FRIST_NOT_IN_INTERFACE_DE = 'Die Frist steht auf der Seite des Landtags, aber nicht in der Schnittstelle, über die der Monitor liest.'
 const WEEKS_DE: Record<number, string> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht' }
 
 const documents = computed<DraftDocument[]>(() =>
@@ -392,24 +394,28 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
           </SectionCredits>
         </div>
-        <!-- Tirol's Verordnungen (`fristUnknown`): the register they are
+        <!-- Steiermark (`fristUnknown: 'outOfScope'`, 07.12.2026): the Land
+             publishes the Frist on the Landtag's page, but the interface the
+             monitor reads leaves it out, so the gap is ours. -->
+        <p v-else-if="detail.draft.fristUnknown === 'outOfScope'" class="text-sm text-ink-secondary">
+          <template v-if="detail.draft.startedAt">In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}. </template>
+          <GapNote as="span" kind="outOfScope">
+            {{ FRIST_NOT_IN_INTERFACE_DE }} Ob der Entwurf noch offen ist,
+            sagt der Monitor deshalb nicht.
+          </GapNote>
+          <!-- The way to file, which the door card above gives only for a
+               running Frist (07.12.2026, as Tirol's below). -->
+          <template v-if="detail.filing.kind === 'document'">
+            Wohin eine Stellungnahme geht, steht {{ detail.filing.in ?? 'im Entwurf' }}.
+          </template>
+        </p>
+        <!-- Tirol's Verordnungen (`fristUnknown: 'notPublished'`, and a cached `true`): the register they are
              published in has no field for the Frist, and the documents'
              dates are as often the Verordnung's own deadlines. Its own
              branch, apart from the reckoned-Frist sentence above: tied
              to it, „nennt das Land nicht mehr" stood under every Frist
              that was shown (24.10.2026). The date it was published is a
              fact; the missing Frist is the Land's gap. -->
-        <!-- Steiermark (`fristUnknown: 'outOfScope'`, 07.12.2026): the Land
-             publishes the Frist on the Landtag's page, but the interface the
-             monitor reads leaves it out, so the gap is ours. -->
-        <p v-else-if="detail.draft.fristUnknown === 'outOfScope'" class="text-sm text-ink-secondary">
-          <template v-if="detail.draft.startedAt">Im Landtag eingebracht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
-          <GapNote as="span" kind="outOfScope">
-            Die Frist steht auf der Seite des Landtags, aber nicht in der
-            Schnittstelle, über die der Monitor liest. Ob der Entwurf noch
-            offen ist, sagt der Monitor deshalb nicht.
-          </GapNote>
-        </p>
         <p v-else-if="detail.draft.fristUnknown" class="text-sm text-ink-secondary">
           <template v-if="detail.draft.startedAt">Im Informationsregister veröffentlicht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
           <GapNote as="span" kind="notPublished">
@@ -429,7 +435,10 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              not left blank. -->
         <p v-else-if="detail.draft.startedAt" class="text-sm text-ink-secondary">
           In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}.
-          <GapNote as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
+          <!-- Steiermark's closed periods (`fristGap`): the Land publishes
+               the Frist, the interface the monitor reads leaves it out. -->
+          <GapNote v-if="detail.draft.fristGap === 'outOfScope'" as="span" kind="outOfScope" :text="FRIST_NOT_IN_INTERFACE_DE" />
+          <GapNote v-else as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
         </p>
         <!-- The Landtag's own Begutachtung (`runBy`, Kärnten § 18a K-LTGO):
              its committee sent an Antrag out through the Verfassungsdienst,

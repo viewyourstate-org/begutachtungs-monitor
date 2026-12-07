@@ -38,12 +38,14 @@
 // Known gaps, the first two by choice:
 //   - Documents without an address of their own — the monitor's `#dok=` links
 //     (`documentLink` in server/utils/laender/session.ts; Steiermark's PALLAST,
-//     Tirol's Landtag) — are the answer to a form postback, not to a GET: the
-//     GET returns the viewer page. Fetching them anyway got PALLAST's firewall
-//     to answer 403 after twenty requests on 02.11.2026, and that firewall
-//     blocks by address — the app's own Steiermark reader with it. PALLAST
-//     keeps every period back to 2015 online, so nothing is lost by waiting
-//     for a Land that deletes. Each day's list still names them.
+//     Tirol's Landtag) — are not fetched. Tirol's are the answer to a form
+//     postback, not to a GET; Steiermark's the app reads through PALLAST's
+//     interface since 07.12.2026, at a pace this script does not keep.
+//     Fetching PALLAST's documents got its firewall to answer 403 after twenty
+//     requests on 02.11.2026, and that firewall blocks by address — the app's
+//     own Steiermark reader with it. PALLAST keeps every period back to 2015
+//     online, so nothing is lost by waiting for a Land that deletes. Each
+//     day's list still names them.
 //   - Kärnten's undated archive drafts (`undated` in the answer) are counted
 //     there but have no rows, so their documents are not archived.
 //   - Rows the list carries without documents: Niederösterreich's

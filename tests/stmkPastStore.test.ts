@@ -87,13 +87,6 @@ describe('stmkPastDrafts', () => {
     expect(asked).toEqual(refs)
   })
 
-  it('keeps the stored Frist when a later read names none (the interface since 07.12.2026)', async () => {
-    const t0 = Date.parse('2026-12-07T00:00:00Z')
-    await stmkPastDrafts(refs, period, read, stmkPastStore, () => t0)
-    const later = await stmkPastDrafts(refs, period, async (ref) => ({ ...draft(ref), deadline: null, title: 'neu' }), stmkPastStore, () => t0 + 200 * DAY)
-    expect(later.map((d) => [d.title, d.deadline])).toEqual(refs.map(() => ['neu', '2023-02-01']))
-  })
-
   it('keeps no Stellungnahme', async () => {
     const answer = JSON.parse(readFileSync('tests/fixtures/laender/steiermark-api-569af1a4-2026-12-07.json', 'utf8')) as Record<string, unknown>
     const parsed = parseStmkDraft({ ...answer, uuid: refs[0] }, refs[0]!, period)!

@@ -30,7 +30,7 @@ import {
   datenlageSheetsOpenFromQuery,
 } from '../shared/utils/datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
-import { GAP_LEAD_DE, splitGap } from '../shared/utils/gaps'
+import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '../shared/utils/laender'
 import { LEVELS } from '../shared/utils/levels'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
@@ -181,8 +181,9 @@ describe('the legend and the fold of each sheet', () => {
 
   it('counts each sheet\'s marks as decided (04.12.2026)', () => {
     // „Abstimmung" (05.12.2026): three „veröffentlicht", five not read, two „für Programme
-    // gesperrt" (Kärnten, Tirol).
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 38, partial: 21, none: 15, publishedNone: 14, derived: 6, publishedPart: 6, partialNone: 8, closed: 2 })
+    // gesperrt" (Kärnten, Tirol). Steiermark's Frist: not read since its interface leaves it
+    // out (07.12.2026).
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 37, partial: 21, none: 15, publishedNone: 15, derived: 6, publishedPart: 6, partialNone: 8, closed: 2 })
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
     // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is
@@ -506,18 +507,13 @@ describe('the two tables folded into the first (04.12.2026)', () => {
 })
 
 describe('a row\'s gap sentence (the Steiermark, 04.12.2026)', () => {
-  const STMK_GAP = 'Gerade nicht abrufbar: das Dokumentensystem des Landtags, seit 25.11.2026. Die Zeile zeigt, was der Monitor bis dahin las.'
-
-  it('reads word for word, opening with the lead word of „unavailable"', () => {
-    const stmk = datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === 'stmk')!
-    expect(stmk.gap).toBe(STMK_GAP)
-    expect(DATENLAGE_SOURCES.find((s) => s.key === 'stmk')!.gap).toBe(STMK_GAP)
-    expect(stmk.gap!.startsWith(`${GAP_LEAD_DE.unavailable}: `)).toBe(true)
-    expect(splitGap(stmk.gap)?.kind).toBe('unavailable')
+  it('went from the drafts\' row when the monitor read the Steiermark again (07.12.2026)', () => {
+    expect(datenlageSheetRows(DATENLAGE_DRAFT_SHEET).find((r) => r.key === 'stmk')!.gap).toBeUndefined()
+    expect(DATENLAGE_SOURCES.find((s) => s.key === 'stmk')!.gap).toBeUndefined()
   })
 
   it('stands on no other row of any sheet', () => {
-    expect(Object.keys(DATENLAGE_ROW_GAPS)).toEqual(['stmk'])
+    expect(Object.keys(DATENLAGE_ROW_GAPS)).toEqual([])
     for (const sheet of DATENLAGE_SHEETS) {
       for (const row of datenlageSheetRows(sheet)) if (row.key !== 'stmk') expect(row.gap, `${sheet.id} · ${row.key}`).toBeUndefined()
     }

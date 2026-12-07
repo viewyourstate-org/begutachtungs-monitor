@@ -952,7 +952,8 @@ const niederoesterreich: LandReader = {
  * much too fast, and since 25.11.2026 the monitor at any pace; the REST
  * interface is read instead (07.12.2026, `steiermark.ts`). Every call still
  * goes through one pace (`STMK_PACER`: one every ten seconds, silence after
- * a 403), and every answer is held for hours.
+ * a 403). Every answer is checked before it is cached, so a bad one is not
+ * served for hours.
  */
 const STMK_TTL_S = 60 * 60 * 6
 const STMK_CONCURRENCY = 2
@@ -961,9 +962,15 @@ const STMK_COLD_BUDGET_MS = 2_000
 /** The newest drafts a reader's view of the Land reads (`stmkCurrent`). */
 const STMK_NEWEST = 10
 
-/** One call's answer as it came; parsed per request, so a fix to the parser reaches the next one. */
+/**
+ * One draft's answer as it came, once it is shown to answer for its own
+ * UUID; parsed per request, so a fix to the parser reaches the next one.
+ */
 async function readStmkDetail(url: string): Promise<unknown> {
-  return stmkJson(url)
+  const answer = await stmkJson(url)
+  const ref = url.slice(url.lastIndexOf('/') + 1)
+  if (typeof answer !== 'object' || answer === null || (answer as { uuid?: unknown }).uuid !== ref) throw new LandSourceError('stmk', `Antwort zu anderer Begutachtung: ${ref}`)
+  return answer
 }
 
 /**
@@ -971,7 +978,11 @@ async function readStmkDetail(url: string): Promise<unknown> {
  * (07.12.2026), so it is asked every half hour and a draft filed since
  * shows within that.
  */
-const fetchStmkRows = defineCachedFunction(() => readStmkSearch(STMK_PERIODS[0]!), { name: 'land-stmk-search', getKey: () => 'current', ...staleWithin(UPSTREAM_LIST_TTL_S, DAY_STALE_S) })
+const fetchStmkSearch = defineCachedFunction(async () => {
+  const answer = await readStmkSearch(STMK_PERIODS[0]!)
+  stmkRowsOf(answer)
+  return answer
+}, { name: 'land-stmk-search', getKey: () => 'current', ...staleWithin(UPSTREAM_LIST_TTL_S, DAY_STALE_S) })
 
 /** A draft as its own page is served. `swr: false`: it lists the draft's Stellungnahmen. */
 const fetchStmkDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-detail', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
@@ -1020,7 +1031,7 @@ async function stmkKnows(ref: string, period: StmkPeriod): Promise<boolean | nul
     const id = `stmk-${stmkNumber(ref, period)}`
     return drafts.some((d) => d.id === id)
   }
-  const search = await withinBudget(fetchStmkRows(), STMK_COLD_BUDGET_MS)
+  const search = await withinBudget(fetchStmkSearch(), STMK_COLD_BUDGET_MS)
   return search === null ? null : stmkRowsOf(search).some((r) => r.ref === ref)
 }
 
@@ -1029,7 +1040,7 @@ async function stmkKnows(ref: string, period: StmkPeriod): Promise<boolean | nul
  * interface delivers `datEvaluation`) none is known to run, and the ten
  * stand alone. */
 async function stmkCurrent(): Promise<LandConsultation[]> {
-  const rows = stmkRowsOf(await fetchStmkRows())
+  const rows = stmkRowsOf(await fetchStmkSearch())
   const first = await stmkDrafts(rows.slice(0, STMK_NEWEST).map((r) => r.ref))
   const oldest = first.at(-1)?.draft.deadline
   const drafts = oldest && oldest >= todayIso() ? await stmkDrafts(rows.map((r) => r.ref)) : first
@@ -1051,7 +1062,7 @@ const steiermark: LandReader = {
      * it goes on in the background, and until it is in, Steiermark is „nicht
      * abrufbar" rather than a list that leaves drafts out without a word. */
     const read = await Promise.all([
-      withinBudget(fetchStmkRows().then((search) => stmkDrafts(stmkRowsOf(search).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft)), STMK_COLD_BUDGET_MS),
+      withinBudget(fetchStmkSearch().then((search) => stmkDrafts(stmkRowsOf(search).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft)), STMK_COLD_BUDGET_MS),
       ...STMK_PERIODS.filter((p) => p.key).map((p) => withinBudget(stmkPastPeriod(p.key), STMK_COLD_BUDGET_MS)),
     ])
     if (read.some((r) => r === null)) throw new LandSourceError('stmk', 'Perioden werden gerade gelesen oder sind gesperrt')

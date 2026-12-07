@@ -84,6 +84,13 @@ export interface LandConsultation {
    *   a draft from a year ago would claim to be in Begutachtung.
    */
   fristUnknown?: 'notPublished' | 'outOfScope'
+  /**
+   * A closed draft's missing Frist is the monitor's gap, not the Land's: it
+   * is published where the monitor does not read (Steiermark's closed
+   * periods: on the Landtag's page, not in PALLAST's interface, 07.12.2026).
+   * Without it, a closed draft without a Frist is the Land's gap.
+   */
+  fristGap?: 'outOfScope'
   /** Where the draft is read: the Land's own page, or its first document. */
   url: string
   /** Every document the list names for this draft, the main text first. */

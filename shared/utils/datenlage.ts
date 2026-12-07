@@ -67,7 +67,6 @@ import { DATENSCHUTZ_HOSTING_LINK, type DatenlageLinkedText } from './datenlageL
 import { datenlageCell, SHY, type DatenlageCell, type DatenlageMark } from './datenlageCell'
 import { LAND_CODES, LAND_NAME } from './laender'
 import { LAND_COVERAGE, type CoverageRow } from './laenderCoverage'
-import { gapDe } from './gaps'
 import { LEVELS, LEVEL_LABEL_DE, type Level } from './levels'
 
 /**
@@ -438,7 +437,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // datenlage-pruefung.md, read 14.11.2026: the Land's „Plattform Landesrecht" keeps
     // Gesetzesentwürfe from November 2000; June 2015 is where the monitor's reading starts.
     archive: ['publishedPart', 'das Land führt Gesetzesentwürfe seit November 2000; der Monitor liest die seit Juni 2015'],
-    frist: ['published'],
+    // The interface the monitor reads names no Frist yet (`steiermark.ts`, 07.12.2026).
+    frist: ['publishedNone', 'auf der Seite des Landtags; die Schnittstelle, über die der Monitor liest, liefert sie noch nicht'],
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 1: RIS's `Materialien` names Vorlage or
     // Antrag and the committee report for 437 of 438 laws (2014–2026), only once promulgated;
     // the Begutachtung's page names no Vorlage („EZ/OZ: n/v"), and the Landtag's page of a
@@ -565,7 +565,7 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   // FPÖ, NEOS, SPÖ, KPÖ und ÖVP die erforderliche Mehrheit gefunden", „Ich sehe die
   // einstimmige Annahme" (sitting of 19.05.2026, two Regierungsvorlagen); once only „mit den
   // Stimmen der beiden Regierungsparteien". The agendas link into PALLAST, which has not
-  // answered since 25.11.2026 (`DATENLAGE_ROW_GAPS`).
+  // answered the monitor since 25.11.2026 (its web pages; the drafts are read through its REST interface since 07.12.2026).
   stmk: ['publishedNone', 'das stenographische Protokoll der Sitzung nennt die Abstimmung über den Antrag des Ausschusses: „einstimmig“ oder mit den Klubs; gelesen an zwei Gesetzen einer Sitzung'],
   // `tirol.ts` (`tirolCommitteeVote`): the Landtagsevidenz gives the vote in the committee's
   // row only, 22 of 26 Gesetzesvorlagen in the cache; its plenary rows carry none (0 of 20).
@@ -594,13 +594,11 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
  * Typed and dated, not a live status: the live state is what `/api/laender`
  * reports per source. Worded as a gap sentence is, the thing and then a
  * sentence, with the day the monitor's own log shows the first refusal;
- * never „derzeit" (`gaps.ts`). The Steiermark's sentence goes when the source answers
- * again; if the Landtag declines automated reading, the row becomes „für
- * Programme gesperrt" instead.
+ * never „derzeit" (`gaps.ts`). None stands today: the Steiermark's („Gerade
+ * nicht abrufbar: das Dokumentensystem des Landtags, seit 25.11.2026") went
+ * when the monitor read it again, through its REST interface (07.12.2026).
  */
-export const DATENLAGE_ROW_GAPS: Partial<Record<DatenlageSourceKey, string>> = {
-  stmk: gapDe('unavailable', 'das Dokumentensystem des Landtags, seit 25.11.2026. Die Zeile zeigt, was der Monitor bis dahin las.'),
-}
+export const DATENLAGE_ROW_GAPS: Partial<Record<DatenlageSourceKey, string>> = {}
 
 const cellOf = ([mark, text, derived]: StateAndText): DatenlageCell => {
   const cell = datenlageCell(mark, text)
