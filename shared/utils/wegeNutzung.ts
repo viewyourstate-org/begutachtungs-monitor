@@ -93,8 +93,8 @@ export const WEGE_NUTZUNG_GROUPS: readonly { key: string; label: string; kinds: 
  * period, what is left out by design) stands in „Methode" (`MethodZahlenWege.vue`).
  */
 export const WEGE_NUTZUNG_KIND_DE: Readonly<Record<WegeNutzungKind, { label: string; note: string }>> = {
-  ministerialentwurf: { label: 'Ministerialentwürfe', note: 'Gesetzesentwürfe eines Ministeriums, offen für Stellungnahmen' },
-  verordnungsentwurf: { label: 'Verordnungsentwürfe', note: 'Verordnungen eines Ministeriums, offen für Stellungnahmen' },
+  ministerialentwurf: { label: 'Ministerialentwürfe', note: 'Gesetzesentwürfe eines Ministeriums, zur Stellungnahme veröffentlicht' },
+  verordnungsentwurf: { label: 'Verordnungsentwürfe', note: 'Verordnungen eines Ministeriums, zur Stellungnahme veröffentlicht' },
   regierungsvorlage: { label: 'Regierungsvorlagen', note: 'Gesetzesentwürfe der Bundesregierung an den Nationalrat' },
   initiativantrag: { label: 'Initiativanträge', note: 'Gesetzesentwürfe von Abgeordneten' },
   // `BUA`: a committee's own bill (§ 27 GOG-NR).

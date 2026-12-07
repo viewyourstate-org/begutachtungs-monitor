@@ -135,7 +135,7 @@ describe('the words', () => {
     expect(r.risUnclassified).toBe(35)
   })
 
-  it('caption the whole once and name what is left out with its lead word', () => {
+  it('caption the whole once and give the one reading gap its lead word', () => {
     expect(wegeNutzungCaptionDe()).toBe('Eingebracht im Bund je Gesetzgebungsperiode, XXII. bis XXVIII.')
     // Only the reading gap stands under the table; what is left out by design is the Methode's (07.12.2026).
     expect(wegeNutzungUnreadableDe()).toBe('Nicht lesbar: 35 Entwürfe im RIS, deren Titel weder ein Gesetz noch eine Verordnung nennt. Sie stehen in keiner Zeile.')

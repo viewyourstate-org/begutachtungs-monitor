@@ -64,13 +64,14 @@ import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
       </dd>
     </div>
     <div>
-      <dt>Nicht gezählt sind die Länder, Entwürfe nur im RIS und Wege, denen der Monitor nicht folgt</dt>
+      <dt>Was nicht gezählt ist</dt>
       <dd>
-        Die Landtage haben eigene Perioden, die sich mit denen des
-        Nationalrats nicht decken. Gesetzesentwürfe, die nur im RIS stehen,
-        fehlen, weil die Zeile der Ministerialentwürfe die zählt, die das
-        Parlament führt. Verordnungen ohne Begutachtung und andere Wege,
-        denen der Monitor nicht folgt, haben keine Zeile.
+        Die Länder sind nicht gezählt: Ihre Landtage haben eigene Perioden,
+        die sich mit denen des Nationalrats nicht decken. Gesetzesentwürfe,
+        die nur im RIS stehen, fehlen, weil die Zeile der
+        Ministerialentwürfe die zählt, die das Parlament führt. Verordnungen
+        ohne Begutachtung und andere Wege, denen der Monitor nicht folgt,
+        haben keine Zeile.
       </dd>
     </div>
   </dl>

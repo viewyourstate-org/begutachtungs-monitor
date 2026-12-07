@@ -46,10 +46,12 @@ and copy everywhere. What an entry holds, and the other areas:
   in the head did not read as the row's); a source starts with its earliest
   record of any kind; a 0 stands alone, the count of a list read whole, no
   gap („bisher keine" beside it was overexplaining, maintainer, same day).
-  What is not counted has a gap sentence each: the Länder (their Landtag
-  periods do not match the Nationalrat's), the drafts only RIS holds, the
-  ways not followed, and the RIS records whose title names neither Gesetz
-  nor Verordnung.
+  What the section leaves out by design (the Länder, whose Landtag periods
+  do not match the Nationalrat's; the drafts only RIS holds; the ways not
+  followed) stands in its Methode (`MethodZahlenWege`, 07.12.2026,
+  maintainer: four lead lines under the chart read as warnings); the one
+  gap sentence under the chart is „Nicht lesbar" for the RIS records whose
+  title names neither Gesetz nor Verordnung.
 - **Rankings order objects, never actors.** The framing rule binds tone,
   completeness and conclusion; it does not forbid saying who issued a draft.
   Ruled out are a figure that counts only failures, a ranking that invites

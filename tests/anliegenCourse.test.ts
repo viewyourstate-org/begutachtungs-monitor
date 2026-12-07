@@ -14,6 +14,7 @@ import {
   assembleAnliegenDetail,
   assertAnliegenContent,
   carriedFromOf,
+  namesPredecessor,
   carriedToOf,
   endedWithPeriod,
   lastStageDate,
@@ -312,6 +313,10 @@ describe('the period’s end', () => {
   it('reads the predecessor from „Neuverteilung gem. § 21 Abs. 1a GOG-NR“ only', () => {
     expect(carriedFromOf([{ text: 'Neuverteilung gem. § 21 Abs. 1a GOG-NR', url: '/gegenstand/XXVII/BI/53' }])).toEqual({ gp: 'XXVII', inr: 53 })
     expect(carriedFromOf([{ text: 'Bezug zu', url: '/gegenstand/XXVII/BI/53' }])).toBeNull()
+    // The reference alone says it was carried, even where its link cannot be read (corpus:wege-nutzung stops on that).
+    expect(namesPredecessor([{ text: 'Neuverteilung gem. § 21 Abs. 1a GOG-NR', url: null }])).toBe(true)
+    expect(carriedFromOf([{ text: 'Neuverteilung gem. § 21 Abs. 1a GOG-NR', url: null }])).toBeNull()
+    expect(namesPredecessor([{ text: 'Bezug zu', url: '/gegenstand/XXVII/BI/53' }])).toBe(false)
   })
 
   // A Petition is never carried over; that it ended with the period is said

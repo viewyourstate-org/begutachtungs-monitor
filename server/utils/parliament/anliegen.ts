@@ -541,6 +541,11 @@ function sameCommittee(a: string | null | undefined, b: string | null | undefine
 
 const PREDECESSOR_REFERENCE = /^Neuverteilung gem\. § 21 Abs\. 1a GOG\b/
 
+/** Whether a record says it was assigned again from the previous period (§ 21 Abs. 1a GOG-NR), whether or not its predecessor's link can be read. */
+export function namesPredecessor(reference: AnliegenContent['reference']): boolean {
+  return (reference ?? []).some((r) => PREDECESSOR_REFERENCE.test((r?.text ?? '').trim()))
+}
+
 /** The predecessor in the previous period, from `reference[]`. */
 export function carriedFromOf(reference: AnliegenContent['reference']): AnliegenPeriodRef | null {
   for (const r of reference ?? []) {

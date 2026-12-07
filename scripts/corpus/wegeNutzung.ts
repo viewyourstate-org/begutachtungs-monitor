@@ -53,11 +53,11 @@
  * `corpus:anliegen` keeps them (`.cache/anliegen/<gp>/`), shared: whether
  * one was carried over does not change once it is filed.
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { mapVorlageRow } from '../../server/utils/parliament/list101'
-import { bundesratRowOf, carriedFromOf, rowIsAnliegen, type AnliegenContent } from '../../server/utils/parliament/anliegen'
+import { ANLIEGEN_FILTERS, bundesratRowOf, carriedFromOf, namesPredecessor, rowIsAnliegen, type AnliegenContent } from '../../server/utils/parliament/anliegen'
 import { classifyRisRecord } from '../../server/utils/ris/risJoin'
 import { GP_STARTS, gpEndedOn, gpOfDay, romanToInt } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
@@ -119,21 +119,27 @@ const anliegenCache = join('.cache', 'anliegen')
  * volksbegehren.md §5.1).
  */
 async function isCarriedOver(gp: string, kind: 'buergerinitiative' | 'volksbegehren', inr: number): Promise<boolean> {
-  const ityp = kind === 'volksbegehren' ? 'I' : 'BI'
+  const ityp = ANLIEGEN_FILTERS[kind].ityp
   const label = `${inr}/${ityp} ${gp}`
+  const file = join(anliegenCache, gp, `${ityp}-${inr}.json`)
   try {
     await mkdir(join(anliegenCache, gp), { recursive: true })
-    const d = await cachedJson<{ content?: AnliegenContent & { ityp?: string; doktyp?: string } }>(join(anliegenCache, gp, `${ityp}-${inr}.json`), async () => {
+    const d = await cachedJson<{ content?: AnliegenContent & { ityp?: string; doktyp?: string } }>(file, async () => {
       await sleep(PACE_MS)
       return getJson(`${PARLIAMENT}/gegenstand/${gp}/${ityp}/${inr}?json=True`, http)
     })
     const c = d.content
     const right = kind === 'volksbegehren' ? c?.doktyp === 'VOLKBG' : c?.ityp === ityp
     if (!right) {
+      // The answer was another item's: not kept, so the next run asks again (review, 07.12.2026).
+      await rm(file, { force: true })
       unreadRecords.push(label)
       return false
     }
-    return carriedFromOf(c?.reference) !== null
+    if (carriedFromOf(c?.reference) !== null) return true
+    // A „Neuverteilung" whose predecessor cannot be read is no first submission either: say so, never count it twice.
+    if (namesPredecessor(c?.reference)) unreadRecords.push(label)
+    return false
   } catch {
     unreadRecords.push(label)
     return false
