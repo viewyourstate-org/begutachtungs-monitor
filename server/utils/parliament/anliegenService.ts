@@ -370,12 +370,15 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
  * deadline is in `unread.kinds`, the Bundesrat's in `bundesrat.unread`.
  *
  * The Petitionen an den Bundesrat queue BEHIND the period's records: those
- * that arrived within the period's days first (they stand under „Alle"),
- * the others last (only their own tab shows them). None arrived since April
- * 2024, so on the running period's list they take no record read from its
- * own rows; their records are held for a week once their course has ended
- * (`getBundesratRecord`), so after the first read they cost nothing. Not
- * left out: the tab lists all of them from this same answer.
+ * that arrived within the period's days first (they stand under „Alle" and
+ * on their own tab), the others last. Of those, the page shows only the ones
+ * carried into the running period as possibly still open
+ * (`bundesratCarriedOver`); a carried one whose record misses the budget
+ * says „Stand nicht gelesen". Which are open is known only from a list read
+ * alongside, so they cannot be put first. None arrived since April 2024, so
+ * on the running period's list they take no record read from its own rows;
+ * their records are held for a week once their course has ended
+ * (`getBundesratRecord`), so after the first read they cost nothing.
  *
  * 502 only where every kind failed: then there is no list to show, and the
  * page shows the failure, not an empty list.

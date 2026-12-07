@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AnliegenListResponse } from '#shared/types'
-import { ANLIEGEN_FIRST_LIST_GP, anliegenListGpOf, anliegenListGps } from '#shared/utils/anliegen'
+import { anliegenListGpOf, anliegenListGps } from '#shared/utils/anliegen'
 import { gpHasEnded } from '#shared/utils/gp'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'
 import { todayIso } from '#shared/utils/format'
@@ -19,9 +19,9 @@ import {
   anliegenArtOf,
   anliegenCountLineDe,
   anliegenEmptyDe,
-  bundesratBeforeListDe,
-  bundesratBeforeListOf,
-  bundesratLatestOf,
+  ANLIEGEN_SORTS,
+  bundesratBeforeList,
+  bundesratFactsOf,
   anliegenHaystack,
   anliegenPeriodOptions,
   anliegenRowView,
@@ -131,27 +131,21 @@ function queryWith(next: QueryChange): Record<string, string> {
 function setQuery(next: QueryChange) {
   navigateTo({ path: route.path, query: queryWith(next) }, { replace: true })
 }
-/* A click on the ordering column turns it round; on another column it
- * starts that one in its own direction (`SortHeader`). One write per change:
- * `useReversibleSort` sets order and direction one after the other, which
- * here would be two navigations, the second from the stale address. */
+/* The column headers and the phone's select (`useReversibleSortVia`): order
+ * and direction in one write, since each write navigates. */
+const { choose: chooseColumn, selectValue: sortSelect } = useReversibleSortVia(
+  computed(() => ({ sort: sortKey.value, reversed: reversed.value })),
+  (next) => setQuery(next),
+)
+/* The header hands back one of `ANLIEGEN_SORT_DE.columns`' keys. */
 function chooseSort(key: string) {
-  const k = anliegenSortOf(key)
-  setQuery(k === sortKey.value ? { reversed: !reversed.value } : { sort: k, reversed: false })
+  chooseColumn(anliegenSortOf(key))
 }
-/* The phone's select, one option per order and direction, in the values
- * /entwuerfe uses („stand", „stand:umgekehrt"). */
-const sortOptions = (['stand', 'unterstuetzungen', 'stellungnahmen'] as const).flatMap((k) => [
-  { value: k, sort: k, reversed: false, label: ANLIEGEN_SORT_DE.options[k] },
-  { value: reversedOption(k), sort: k, reversed: true, label: ANLIEGEN_SORT_DE.options[`${k}Reversed`] },
+/* One option per order and direction, in the values /entwuerfe uses („stand", „stand:umgekehrt"). */
+const sortOptions = ANLIEGEN_SORTS.flatMap((k) => [
+  { value: k, label: ANLIEGEN_SORT_DE.options[k] },
+  { value: reversedOption(k), label: ANLIEGEN_SORT_DE.options[`${k}Reversed`] },
 ])
-const sortSelect = computed({
-  get: () => (reversed.value ? reversedOption(sortKey.value) : sortKey.value),
-  set: (v: string) => {
-    const opt = sortOptions.find((o) => o.value === v)
-    if (opt) setQuery({ sort: opt.sort, reversed: opt.reversed })
-  },
-})
 const artModel = computed<AnliegenArt>({ get: () => art.value, set: (v) => setQuery({ art: v }) })
 /* Choosing „Eigener Zeitraum" opens on the running calendar week, from
  * Monday; choosing a period drops the dates. */
@@ -199,24 +193,24 @@ const views = computed(() => filtered.value.filter((v) => !searchTerm.value || m
 const PAGE_STEP = 10
 const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm, sortKey, reversed])
 
-const countLine = computed(() => (data.value ? anliegenCountLineDe(data.value.gp, inView.value, art.value, onlyOpen.value, periodEnded.value, inSpan.value) : null))
+/* What the Bundesrat's whole list holds, which no period's rows show: its size, the newest, the undated. */
+const bundesratFacts = computed(() => (data.value && !data.value.bundesrat.unread ? bundesratFactsOf(data.value.bundesrat.rows) : null))
+const bundesratInView = computed(() => art.value === 'alle' || art.value === 'petition-bundesrat')
+const countLine = computed(() => (data.value
+  ? anliegenCountLineDe(data.value.gp, inView.value, art.value, onlyOpen.value, periodEnded.value, inSpan.value, bundesratInView.value ? bundesratFacts.value?.undated ?? 0 : 0)
+  : null))
 const unreadLines = computed(() => (data.value ? anliegenUnreadDe(anliegenUnreadKinds(data.value), art.value) : []))
 /* A kind in view could not be read — the chosen one, or any under „Alle":
  * its failure stands, never „keine". */
 const viewUnread = computed(() => unreadLines.value.length > 0)
 const empty = computed(() => (data.value && !viewUnread.value
-  ? anliegenEmptyDe(inView.value, data.value.gp, art.value, onlyOpen.value, inSpan.value?.window ?? null, bundesratLatestOf(data.value.bundesrat.rows))
+  ? anliegenEmptyDe(inView.value, data.value.gp, art.value, onlyOpen.value, inSpan.value?.window ?? null, bundesratFacts.value)
   : null))
-/* The Petitionen an den Bundesrat older than the list's first period: no
- * period holds them, so where the view reaches back to that first day —
- * the oldest period, or a span from its first day — they are named
- * („Nicht im Monitor") with a link to each, never dropped in silence. */
-const beforeList = computed(() => {
-  if (!data.value || data.value.bundesrat.unread || (art.value !== 'alle' && art.value !== 'petition-bundesrat')) return []
-  const reachesBack = custom.value ? custom.value.von === ANLIEGEN_SPAN_MIN_DAY : chosenGp.value === ANLIEGEN_FIRST_LIST_GP
-  if (!reachesBack) return []
-  return bundesratBeforeListOf(data.value.bundesrat.rows.filter((r) => !onlyOpen.value || r.open === true))
-})
+/* The Petitionen an den Bundesrat older than the list's first period, named
+ * where the view reaches back to it („Nicht im Monitor", `bundesratBeforeList`). */
+const beforeList = computed(() => (data.value && !data.value.bundesrat.unread
+  ? bundesratBeforeList(data.value.bundesrat.rows, { art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null, onlyOpen: onlyOpen.value, q: searchTerm.value })
+  : null))
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -300,11 +294,11 @@ useSeoMeta({
           {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-if="beforeList.length" kind="outOfScope" class="text-sm text-ink-muted">
-          {{ bundesratBeforeListDe(beforeList.length) }}
-          <template v-for="(v, i) in beforeList" :key="v.key">
-            {{ i ? ', ' : ' ' }}<NuxtLink :to="v.to" class="link-muted">„{{ v.title }}“ ({{ v.citation }})</NuxtLink>
-          </template>.
+        <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
+          {{ beforeList.lead }}
+          <template v-for="item in beforeList.items" :key="item.key">
+            {{ ' ' }}<NuxtLink :to="item.to" class="link-muted">{{ item.label }}</NuxtLink>{{ item.after }}
+          </template>
         </GapNote>
       </template>
 

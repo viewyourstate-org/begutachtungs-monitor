@@ -25,9 +25,8 @@ import {
   filterAnliegenRows,
   sortAnliegenRows,
   anliegenSortOf,
-  bundesratBeforeListDe,
-  bundesratBeforeListOf,
-  bundesratLatestOf,
+  bundesratBeforeList,
+  bundesratFactsOf,
   anliegenRowsInView,
 } from '../app/utils/anliegenView'
 
@@ -314,6 +313,7 @@ describe('sort, filter and the count line', () => {
   it('cuts the Bundesrat\'s tab to the period', () => {
     const data = {
       gp: 'XXVII',
+      currentGp: 'XXVIII',
       rows: [],
       bundesrat: { rows: [row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: '1997-04-10' })], unread: false },
     }
@@ -324,8 +324,8 @@ describe('sort, filter and the count line', () => {
   // An empty tab in a period after the newest petition points to that one's period;
   // before it, „die letzte" would be false, so nothing.
   it('points an empty Bundesrat tab to the newest petition\'s period', () => {
-    const latest = bundesratLatestOf([row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: '2007-06-05' })])
-    expect(latest).toEqual({ day: '2024-04-05', gp: 'XXVII' })
+    const latest = bundesratFactsOf([row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: '2007-06-05' })])
+    expect(latest).toEqual({ total: 2, latest: { day: '2024-04-05', gp: 'XXVII' }, undated: 0 })
     expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, latest)).toEqual({
       title: 'In der XXVIII. Gesetzgebungsperiode ist keine Petition an den Bundesrat eingelangt.',
       note: 'Die letzte ist am 05.04.2024 eingelangt, in der XXVII. Gesetzgebungsperiode.',
@@ -336,11 +336,43 @@ describe('sort, filter and the count line', () => {
     expect(anliegenEmptyDe([], 'XXIII', 'petition-bundesrat', false, null, latest).to).toBeNull()
   })
 
-  // What arrived before the list's first period is named, never dropped.
+  // A petition without a day stands in no period: the count line says so, and
+  // an empty tab does not claim none arrived without saying it (review, 07.12.2026).
+  it('says the Petitionen an den Bundesrat without a day of arrival', () => {
+    const facts = bundesratFactsOf([row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: null })])
+    expect(facts.undated).toBe(1)
+    expect(anliegenCountLineDe('XXVIII', [], 'petition-bundesrat', false, false, null, facts.undated))
+      .toBe('0 Petitionen an den Bundesrat eingelangt in der XXVIII. Gesetzgebungsperiode (1 Anliegen ohne Tag des Einlangens steht in keinem Zeitraum), 0 davon offen')
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, facts).note)
+      .toBe('Die letzte ist am 05.04.2024 eingelangt, in der XXVII. Gesetzgebungsperiode. Nicht lesbar: der Tag des Einlangens bei 1 Petition an den Bundesrat; sie steht in keinem Zeitraum.')
+  })
+
+  // „Das Parlament führt keine" only where the list is empty, not where no day places one.
+  it('says the Parliament keeps none only when its list is empty', () => {
+    const undatedOnly = bundesratFactsOf([row('petition-bundesrat', 1, { arrivedAt: null })])
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, undatedOnly).title)
+      .toBe('In der XXVIII. Gesetzgebungsperiode ist keine Petition an den Bundesrat eingelangt.')
+    expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, bundesratFactsOf([])).title)
+      .toBe('Das Parlament führt keine Petition an den Bundesrat.')
+  })
+
+  // What arrived before the list's first period is named where the view reaches
+  // back to it, under „Alle" and the tab, narrowed as the rows are.
   it('names the Petitionen an den Bundesrat older than the list', () => {
-    const rows = [row('petition-bundesrat', 15, { arrivedAt: '1997-04-10' }), row('petition-bundesrat', 16, { arrivedAt: '2005-02-17' })]
-    expect(bundesratBeforeListOf(rows).map((v) => v.citation)).toEqual(['15/PET-BR'])
-    expect(bundesratBeforeListDe(1)).toBe('Eine Petition an den Bundesrat ist vor dem 20.12.2002 eingelangt, vor der ältesten Periode dieser Liste:')
+    const rows = [row('petition-bundesrat', 15, { arrivedAt: '1997-04-10', title: 'Einführung des Mehrheitswahlrechtes', root: { gp: 'BR', kind: 'petition-bundesrat', inr: 15 } }), row('petition-bundesrat', 16, { arrivedAt: '2005-02-17' })]
+    const view = { art: 'petition-bundesrat' as const, gp: 'XXII', spanFrom: null, onlyOpen: false, q: '' }
+    expect(bundesratBeforeList(rows, view)).toEqual({
+      lead: 'Eine Petition an den Bundesrat ist vor dem 20.12.2002 eingelangt, vor der ältesten Periode dieser Liste:',
+      items: [{ key: 'petition-bundesrat-15', label: '„Einführung des Mehrheitswahlrechtes“ (15/PET-BR)', to: '/anliegen/BR/petition-bundesrat/15', after: '.' }],
+    })
+    expect(bundesratBeforeList(rows, { ...view, art: 'alle' })).not.toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, art: 'petition' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, gp: 'XXIII' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, gp: 'XXVIII', spanFrom: '2002-12-20' })).not.toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, spanFrom: '2003-01-01' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, onlyOpen: true })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, q: 'Klima' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, q: 'Mehrheitswahl' })).not.toBeNull()
   })
 
   // An unknown `?art=` is „Alle", never an error.

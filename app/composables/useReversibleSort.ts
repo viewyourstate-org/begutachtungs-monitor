@@ -11,21 +11,33 @@
  * per column and direction, „frist" and „frist:umgekehrt".
  */
 export function useReversibleSort<K extends string>(sort: Ref<K>, reversed: Ref<boolean>) {
+  return useReversibleSortVia(
+    computed(() => ({ sort: sort.value, reversed: reversed.value })),
+    (next) => {
+      sort.value = next.sort
+      reversed.value = next.reversed
+    },
+  )
+}
+
+/**
+ * The same, for a caller whose order is written in one step (07.12.2026,
+ * `/anliegen`): order and direction come from one source and go back in one
+ * call. Where each write navigates, two refs set one after the other would
+ * navigate twice, the second from the stale address.
+ */
+export function useReversibleSortVia<K extends string>(
+  current: Readonly<Ref<{ sort: K; reversed: boolean }>>,
+  set: (next: { sort: K; reversed: boolean }) => void,
+) {
   function choose(key: K) {
-    if (sort.value === key) {
-      reversed.value = !reversed.value
-      return
-    }
-    sort.value = key
-    reversed.value = false
+    const { sort, reversed } = current.value
+    set(sort === key ? { sort, reversed: !reversed } : { sort: key, reversed: false })
   }
 
   const selectValue = computed({
-    get: () => (reversed.value ? `${sort.value}${REVERSED_SUFFIX}` : sort.value),
-    set: (v: string) => {
-      reversed.value = v.endsWith(REVERSED_SUFFIX)
-      sort.value = v.replace(REVERSED_SUFFIX, '') as K
-    },
+    get: () => (current.value.reversed ? reversedOption(current.value.sort) : current.value.sort),
+    set: (v: string) => set({ sort: v.replace(REVERSED_SUFFIX, '') as K, reversed: v.endsWith(REVERSED_SUFFIX) }),
   })
 
   return { choose, selectValue }

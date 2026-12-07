@@ -118,7 +118,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   in the homepage's count, and the count line says how many came from an
   earlier period (`bundesratCarriedOver`): no period ends a Petition an den
   Bundesrat, and open deadlines are carried over likewise
-  (`docs/decisions/framing.md`). None did on 07.12.2026. They end in „Übermittlung an das Bundeskanzleramt /
+  (`docs/decisions/framing.md`). One whose participation was not read is
+  carried over as well, so the list says „nicht lesbar" and never „keine
+  offen" without proof. A petition without a day of arrival stands in no
+  period and is counted as such. None of these applied on 07.12.2026. They end in „Übermittlung an das Bundeskanzleramt /
   Bundesministerium", a step the Nationalrat's rail does not have, in a
   report the Bundesrat takes note of, or as withdrawn (§ 16 Abs. 5 GO-BR).
   The addressee

@@ -289,23 +289,22 @@ describe('the list’s Petitionen an den Bundesrat', () => {
   // the tab held every one until then).
   it('puts them under „Alle" and in their tab by their day of arrival', () => {
     const br = [row(55, { arrivedAt: '2024-02-15' }), row(56, { arrivedAt: '2024-10-24' }), row(15, { arrivedAt: '1997-04-10' })]
-    expect(bundesratRowsInPeriod(br, 'XXVII').map((r) => r.root.inr)).toEqual([55])
-    expect(bundesratRowsInPeriod(br, 'XXVIII').map((r) => r.root.inr)).toEqual([56])
-    const data = { gp: 'XXVII', rows: [], bundesrat: { rows: br, unread: false } }
+    expect(bundesratRowsInPeriod(br, 'XXVII', 'XXVIII').map((r) => r.root.inr)).toEqual([55])
+    expect(bundesratRowsInPeriod(br, 'XXVIII', 'XXVIII').map((r) => r.root.inr)).toEqual([56])
+    const data = { gp: 'XXVII', currentGp: 'XXVIII', rows: [], bundesrat: { rows: br, unread: false } }
     expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'alle').map((r) => r.root.inr)).toEqual([55])
     expect(anliegenRowsInView(data, 'petition')).toEqual([])
   })
 
   // In the running period an older one still open stands too, said apart;
-  // an ended period, a closed one and an unread one carry nothing over (07.12.2026).
+  // an ended period and a closed one carry nothing over (07.12.2026).
   it('carries an open one over into the running period, and says so', () => {
-    const br = [row(55, { arrivedAt: '2024-02-15', open: true }), row(54, { arrivedAt: '2024-01-10' }), row(53, { arrivedAt: '2023-05-01', open: null }), row(60, { arrivedAt: '2025-03-01', open: true })]
+    const br = [row(55, { arrivedAt: '2024-02-15', open: true }), row(54, { arrivedAt: '2024-01-10' }), row(60, { arrivedAt: '2025-03-01', open: true })]
     const data = { gp: 'XXVIII', currentGp: 'XXVIII', rows: [], bundesrat: { rows: br, unread: false }, unread: { kinds: [] } }
     expect(anliegenRowsInView(data, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55, 60])
     expect(anliegenRowsInView(data, 'alle').map((r) => r.root.inr)).toEqual([55, 60])
-    expect(anliegenRowsInView({ ...data, gp: 'XXVII' }, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55, 54, 53])
-    expect(anliegenRowsInView({ ...data, currentGp: undefined }, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([60])
+    expect(anliegenRowsInView({ ...data, gp: 'XXVII' }, 'petition-bundesrat').map((r) => r.root.inr)).toEqual([55, 54])
     // The homepage's door counts what the list counts.
     expect(anliegenOpenCount(data).open).toBe(2)
     const inView = anliegenRowsInView(data, 'petition-bundesrat')
@@ -313,6 +312,19 @@ describe('the list’s Petitionen an den Bundesrat', () => {
       .toBe('2 Petitionen an den Bundesrat in der XXVIII. Gesetzgebungsperiode (davon 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
     expect(anliegenCountLineDe('XXVIII', inView, 'alle', false))
       .toBe('2 in der XXVIII. Gesetzgebungsperiode (davon 2 Petitionen an den Bundesrat, nach dem Tag des Einlangens; 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
+  })
+
+  // One whose participation was not read may be open: it is carried over too,
+  // so the list says „nicht lesbar" instead of „keine offen" (review, 07.12.2026).
+  it('carries an unread one over, and never claims none open', () => {
+    const br = [row(55, { arrivedAt: '2024-02-15', open: null }), row(54, { arrivedAt: '2024-01-10', open: null })]
+    const data = { gp: 'XXVIII', currentGp: 'XXVIII', rows: [], bundesrat: { rows: br, unread: false }, unread: { kinds: [] } }
+    const inView = anliegenRowsInView(data, 'petition-bundesrat')
+    expect(inView.map((r) => r.root.inr)).toEqual([55, 54])
+    expect(anliegenEmptyDe(inView, 'XXVIII', 'petition-bundesrat', true).title).toBe('Nicht lesbar: ob Unterstützung und Stellungnahme möglich sind.')
+    expect(anliegenOpenCount(data).unknown).toBe(2)
+    expect(anliegenCountLineDe('XXVIII', inView, 'petition-bundesrat', false))
+      .toBe('2 Petitionen an den Bundesrat in der XXVIII. Gesetzgebungsperiode (davon 2 aus einer früheren Periode, bei denen nicht lesbar ist, ob sie noch offen sind), 0 davon offen; bei 2 ist die Beteiligung nicht lesbar')
   })
 
   // The tab's count line names the period and the day it counts by, as „Alle" does.
