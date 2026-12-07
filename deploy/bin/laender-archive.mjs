@@ -245,8 +245,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
  *                          `VO_LETTER_RE` in server/utils/laender/kaernten.ts
  *   Begleitschreiben       Kärnten, the same pattern; Tirol's Landtag
  *                          record lists one (not among the documents today)
- *   Versendeschreiben      Steiermark (`parseStmkDraftPage`); by postback
- *                          only, so not fetched today either
+ *   Versendeschreiben      Steiermark (`parseStmkDraft`)
  *   Begutachtungsschreiben Tirol, Verordnungsentwürfe in the
  *                          Informationsregister: „Begutachtungsschreiben
  *                          extern" (`tirolVoOf`)

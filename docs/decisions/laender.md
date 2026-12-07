@@ -124,6 +124,26 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   title and was passed too early ends the search: the looser one without
   the title's brackets would find another law. Such a law is no candidate,
   so a find can become the single one (`unique`).
+- **Steiermark is read through PALLAST's REST interface, and a draft of
+  the current period has no Frist** (07.12.2026, `steiermark.ts`). The web
+  pages answer the monitor with 403 since 25.11.2026; the operator named
+  the interface as the way (auf Anfrage, 01.12.2026). It gives the search,
+  a draft with its Beilagen, and each Beilage; its `uuid` is the web page's
+  `ref`, so numbers and links stayed. The Frist is `datEvaluation`, left
+  out by mistake and delivered with the interface's next version (auf
+  Anfrage, 07.12.2026); the reader takes it once it comes, and until then
+  a draft of the XIX. GP is `fristUnknown`, a closed period's keeps the
+  Frist stored from the web pages (`stmkPastStore.ts`) or is closed with
+  its period. The search names no count and will not (its shape is fixed
+  for other users); it is asked without `pageSize` and `first`, as the
+  operator advised, and answers a period whole (40 and 90 rows, the same
+  as paged, 07.12.2026). The gate: every row a Begutachtungsverfahren with
+  a UUID, none twice, at least one. A
+  connection dropped without an HTTP answer is tried again twice at the
+  usual pace: the resets come from the Land's network, not PALLAST, and the
+  operator asked for retries (auf Anfrage, 07.12.2026). An HTTP answer is
+  never retried; a 403 still pauses two hours. Rejected: the Frist from the
+  cover letter's PDF, a parser made useless the day the field is filled.
 
 ### Reading a Land's PDFs
 

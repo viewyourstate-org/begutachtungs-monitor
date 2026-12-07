@@ -1,0 +1,126 @@
+{
+ "attachmentNotes": "<p>Entwurf eines Gesetzes, &nbsp;mit dem das Landes-Verfassungsgesetz 2010, das Gesetz &uuml;ber die Schaffung eines Ehrenzeichens des Landes Steiermark, das Steierm&auml;rkische Feuerwehrgesetz, das ",
+ "attachments": [
+  {
+   "filename": "2. Deregulierungsgesetz_Bekanntmachung.pdf",
+   "indLaw": false,
+   "label": "Versendeschreiben",
+   "mimeType": "application/pdf",
+   "uuid": "6763633b-6c8f-4053-a6ab-e8607f974a8c"
+  },
+  {
+   "filename": "2. Deregulierungsgesetz_Entwurf.pdf",
+   "indLaw": false,
+   "label": "2. Deregulierungsgesetz, Entwurf",
+   "mimeType": "application/pdf",
+   "uuid": "370c41df-7824-4374-beb8-51205b006cba"
+  },
+  {
+   "filename": "2. Deregulierungsgesetz_Erläuterungen.pdf",
+   "indLaw": false,
+   "label": "Vorblatt und Erläuterungen",
+   "mimeType": "application/pdf",
+   "uuid": "bb2222e1-42c9-41aa-af16-907bb71daa78"
+  },
+  {
+   "filename": "2. Deregulierungsgesetz_TGÜ.pdf",
+   "indLaw": false,
+   "label": "Textgegenüberstellung",
+   "mimeType": "application/pdf",
+   "uuid": "15f793d3-4714-4727-867c-49e84169296d"
+  },
+  {
+   "filename": "Anlage 2 zu § 34 Steiermärkisches Tourismusgesetz 1992.pdf",
+   "indLaw": false,
+   "label": "Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992",
+   "mimeType": "application/pdf",
+   "uuid": "d9dfd1c0-84e1-4aa8-96af-2a3c68887871"
+  },
+  {
+   "filename": "Stellungnahme.pdf",
+   "indLaw": false,
+   "label": "Stellungnahme DI Maria Muster",
+   "mimeType": "application/pdf",
+   "uuid": "c8a2a14d-29aa-4006-92df-185b0d38328d"
+  }
+ ],
+ "committee": {},
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "6360f607-61fc-4b1c-bdbe-00a2e86e035d"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "df051d1b-93d0-43e0-8271-56c26212e8bb"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "866b329c-3f83-4563-95ba-59c6b3a3ef7b"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "e8617425-5a44-4eb8-9614-2e30a05fe17c"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "7080723e-d8ba-4b28-8845-3509b9e9d227"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "d28e81c4-77de-4d06-b942-0a5201150793"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "7a226ee9-1363-4f80-bd3e-600bdef9d6b5"
+  },
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "d1ad2e22-5c4a-4b0b-986d-fc322aec3e06"
+  }
+ ],
+ "gz": "ABT03VD-115793/2025-114",
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Entwurf eines Gesetzes, mit dem das Zweite Steiermärkische Deregulierungsgesetz erlassen wird",
+ "tsApproval": "30.10.2026 11:44:59",
+ "tsSubmit": "30.10.2026 11:17:48",
+ "type": {
+  "value": "BEGUTACHTUNGSVERFAHREN",
+  "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+ },
+ "uuid": "94033248-0d80-41f9-a9e5-708aa66e43c7",
+ "votingResult": {}
+}

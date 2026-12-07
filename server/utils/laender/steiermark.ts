@@ -1,58 +1,85 @@
 /**
- * Steiermark's drafts in Begutachtung (30.10.2026).
+ * Steiermark's drafts in Begutachtung (30.10.2026; read through PALLAST's
+ * REST interface since 07.12.2026).
  *
  * Not on the Land's site but in its Landtag's: Art 68 L-VG has the
  * Stellungnahmen published, and the Landesregierung files each draft it
- * sends out in PALLAST, the Landtag's document system (JSF), as a
- * „Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)". Per draft a page,
- * `document?ref=<uuid>`: the Geschäftszahl, the department, „eingebracht am"
- * — the day the Begutachtung began — the Frist, and the Beilagen: the cover
- * letter, the draft, its Erläuterungen, the Textgegenüberstellung and every
- * Stellungnahme, named „Stellungnahme Industriellenvereinigung Steiermark".
+ * sends out in PALLAST, the Landtag's document system, as a
+ * „Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)": the Geschäftszahl,
+ * the day it was filed — the day the Begutachtung began — and the Beilagen:
+ * the cover letter, the draft, its Erläuterungen, the Textgegenüberstellung
+ * and every Stellungnahme, named „Stellungnahme Industriellenvereinigung
+ * Steiermark".
+ *
+ * THE INTERFACE (07.12.2026): PALLAST's web pages sit behind a bot filter
+ * that answers the monitor with 403 since 25.11.2026, and the operator
+ * named the REST interface as the way to read it (auf Anfrage,
+ * 01.12.2026). Three calls, each a JSON answer:
+ * - the search, POST `<period>/api/pub/materials/documents/search` with
+ *   `type` BEGUTACHTUNGSVERFAHREN: each draft's `uuid` and `subject`, no
+ *   more (`parseStmkRows`);
+ * - a draft, GET `…/documents/<uuid>`: `tsSubmit`, `gz`, `subject` and the
+ *   Beilagen with their names and own `uuid`s (`parseStmkDraft`);
+ * - a Beilage, GET `…/documents/<uuid>/attachments/<uuid>`: its bytes in
+ *   `data` (`stmkDocumentBytes`).
+ * The `uuid` is the `ref` of the web page's address, so every draft keeps
+ * its number and its link.
+ *
+ * THE FRIST is `datEvaluation` („14.03.2025 00:00:00"). The web page names
+ * it („Frist: 14.03.2025"); the interface left it out by mistake, and the
+ * operator will deliver it with its next version (auf Anfrage, 07.12.2026).
+ * Until it comes, a draft of the current period is `fristUnknown`: neither
+ * open nor closed; once it comes, the gap closes by itself. `status` says
+ * „Abgeschlossen" even for a draft filed that week, so it cannot stand in.
+ * A closed period's draft keeps the Frist read from the web page before
+ * 25.11.2026 (`stmkPastStore.ts`); one read for the first time without it
+ * is closed all the same: its period, and every Begutachtung in it, has
+ * ended.
+ *
+ * THE SEARCH names no count, in its body or its headers, and will not: its
+ * shape is fixed for the institutions that use it. Asked without `pageSize`
+ * and `first`, as the operator advised for the Begutachtungen (auf Anfrage,
+ * 07.12.2026), it answers a period whole: 40 and 90 drafts, the same as
+ * read page by page (measured 07.12.2026). One call per period.
  *
  * EACH LANDTAG PERIOD IS A SYSTEM OF ITS OWN on the same host — XIX. GP
  * (since 18.12.2024) at `/pallast-p/`, XVIII. at `/pallast-18-p/`, XVII. at
- * `/pallast-17-p/` — with the same pages (`STMK_PERIODS`). The monitor reads
- * these three, back to June 2015, where RIS's Landesgesetzblatt begins too;
- * XVI. and older answer with other markup (measured 30.10.2026).
+ * `/pallast-17-p/` — with the same interface (`STMK_PERIODS`). The monitor
+ * reads these three, back to June 2015, where RIS's Landesgesetzblatt
+ * begins too. Measured 07.12.2026: 40, 82 and 90 drafts.
  *
- * WHAT IS MISSING: anything before June 2015, and Verordnungen, which the
- * Landtag does not receive. The Begutachtung's page
- * links nothing after it — no Vorlage, no Beschluss; the Kundmachung comes
- * from the monitor's own search (`matchLgbl`).
+ * WHAT IS MISSING besides: anything before June 2015, and Verordnungen,
+ * which the Landtag does not receive. A Begutachtung links nothing after
+ * it — no Vorlage, no Beschluss; the Kundmachung comes from the monitor's
+ * own search (`matchLgbl`).
  *
- * THE DOCUMENTS have no address: each is the answer to a postback of the
- * page. They are linked, and read, as Tirol's are — the page with the
- * document's name after `#dok=` (`laender/session.ts`). A Stellungnahme is
- * linked by its place on the page, never by its name, which would carry the
- * name of a submitter the monitor shows „Ohne Namen" into the link
- * (`tirolStatementUrl`, 25.10.2026).
+ * THE DOCUMENTS are linked to the web page with the document's name after
+ * `#dok=` (`laender/session.ts`), as before the interface: a reader's
+ * browser opens the page, which the bot filter lets a person see; the
+ * server reads the bytes through the interface. A Stellungnahme is linked
+ * by its place on the page, never by its name, which would carry the name
+ * of a submitter the monitor shows „Ohne Namen" into the link
+ * (`tirolStatementUrl`, 25.10.2026), and its bytes are never fetched.
  *
- * THE NUMBER is the page's UUID, for a closed period with the period's
- * number before it: `18-2bfe7e22-…` (`stmkNumber`).
+ * THE NUMBER is the UUID, for a closed period with the period's number
+ * before it: `18-2bfe7e22-…` (`stmkNumber`).
  *
- * THE LIST pages ten at a time by ajax; a postback with a larger page asks
- * for more (`stmkRowsPostback`) — but only a page size the table offers
- * (5 … 100): asked for 48 rows, PALLAST answers with a broken fragment and
- * no rows at all (30.10.2026). Measured that day: 38 drafts.
- *
- * THE GATE: the list must name its count and answer with as many rows; a
- * draft page must carry the Begutachtung's heading — any other document of
- * the Landtag is no draft (404).
+ * THE GATE: every row of the search is a Begutachtungsverfahren with a
+ * UUID, none twice, and a period holds at least one; a draft must be a
+ * Begutachtungsverfahren with a Betreff and answer to its own UUID.
  */
 import type { LandConsultation, LandDocument, LandStatement } from '#shared/types'
-import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import type { UpstreamPolicy } from '../upstream/fetch'
+import { UpstreamHttpError, UpstreamUnreachableError, upstreamText, type UpstreamPolicy } from '../upstream/fetch'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
 import { pauseFile } from './pauseFile'
-import { LandSession, SitePacer, documentLink, documentLinkParts, pageForms, postbackDocument, type Postback } from './session'
+import { SitePacer, documentLink, documentLinkParts } from './session'
 
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
 /**
- * Every request to PALLAST, from every session in this process: one every
+ * Every request to PALLAST, from every read in this process: one every
  * ten seconds, and two hours of silence after a 403 (`SitePacer`), which a
  * restart does not forget (`pauseFile.ts`).
  *
@@ -60,12 +87,23 @@ export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
  * noticed, above all for drafts with large Beilagen; the operator asked for
  * one request every 5 to 10 seconds, and below that its bot filter stays
  * quiet. Ten, the slow end, because the closed periods are on disk
- * (`stmkPastStore.ts`) and little else is read in a row. With two pages at
+ * (`stmkPastStore.ts`) and little else is read in a row. With two drafts at
  * a time (`STMK_CONCURRENCY`) a request waits about 20 seconds for its
- * turn, inside the queue's 60; the current period's some 40 pages take
+ * turn, inside the queue's 60; the current period's some 40 drafts take
  * about seven minutes, served from the cache meanwhile.
  */
 export const STMK_PACER = new SitePacer(10_000, 2 * 60 * 60 * 1000, 60_000, pauseFile('stmk'))
+
+/**
+ * Retries after a connection the Land's network dropped without an HTTP
+ * answer (07.12.2026): the interface's operator could reproduce the resets,
+ * places them in the Land's network rather than in PALLAST, and asked us to
+ * simply try again (auf Anfrage, 07.12.2026). Each retry waits its turn at
+ * the pace above, so ten seconds apart at least. An HTTP answer is never
+ * retried: a 403 pauses every read (`SitePacer`), a 404 or a 5xx is what
+ * PALLAST says.
+ */
+export const STMK_RESET_RETRIES = 2
 
 /** One Landtag period's PALLAST: `key` prefixes its drafts' numbers — none for the current one. */
 export interface StmkPeriod {
@@ -82,12 +120,14 @@ export const STMK_PERIODS: readonly StmkPeriod[] = [
 ]
 const CURRENT = STMK_PERIODS[0]!
 
+/** The web list a reader is sent to — a page for people; the monitor reads the interface. */
 export function stmkListUrl(period: StmkPeriod = CURRENT): string {
   return `${period.base}/pub/documents?type=BEGUTACHTUNGSVERFAHREN&sort=tssubmit&order=desc`
 }
 export const STMK_LIST = stmkListUrl()
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+const UUID_RE = new RegExp(`^${UUID}$`)
 export const STMK_NUMBER_RE = new RegExp(`^(?:(${STMK_PERIODS.filter((p) => p.key).map((p) => p.key).join('|')})-)?(${UUID})$`)
 
 /** A draft's number: its UUID, after its period's key where that is a closed one. */
@@ -102,75 +142,115 @@ export function stmkPartsOf(number: string): { period: StmkPeriod; ref: string }
   return { period: STMK_PERIODS.find((p) => p.key === (m[1] ?? ''))!, ref: m[2]! }
 }
 
+/** A draft's web page: its link on the monitor, and the page its documents' links name. */
 export function stmkDraftUrl(ref: string, period: StmkPeriod = CURRENT): string {
   return `${period.base}/pub/document?ref=${ref}`
 }
 
-function text(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
-}
+/* ---------------------------- the interface ---------------------------- */
 
-const TABLE = 'contentForm:documentsTable'
+const BEGUTACHTUNG = 'BEGUTACHTUNGSVERFAHREN'
 
-/** The list's rows: each draft's `ref` and title, in the list's order (newest first). */
-export function parseStmkRows(html: string): { ref: string; title: string }[] {
-  const out: { ref: string; title: string }[] = []
-  const seen = new Set<string>()
-  for (const [, ref, label] of html.matchAll(/<a href="[^"]*[?&](?:amp;)?ref=([0-9a-f-]{36})[^"]*"[^>]*>([\s\S]*?)<\/a>/g)) {
-    if (seen.has(ref!)) continue
-    seen.add(ref!)
-    out.push({ ref: ref!, title: text(label!) })
-  }
-  return out
-}
-
-/** How many drafts the list says it holds. */
-export function stmkRowCount(html: string): number {
-  const count = /rowCount:(\d+)/.exec(html)?.[1]
-  if (count === undefined) throw new LandSourceError('stmk', 'Liste ohne Trefferzahl')
-  return Number(count)
-}
-
-/** The page sizes the list offers, smallest first — the only ones its postback accepts. */
-export function stmkPageSizes(html: string): number[] {
-  const select = /<select\b[^>]*\sname="contentForm:documentsTable_rppDD"[^>]*>([\s\S]*?)<\/select>/.exec(html)?.[1] ?? ''
-  const sizes = [...select.matchAll(/<option\b[^>]*\svalue="(\d+)"/g)].map((m) => Number(m[1])).sort((a, b) => a - b)
-  if (!sizes.length) throw new LandSourceError('stmk', 'Liste ohne Seitengrößen')
-  return sizes
+function apiBase(period: StmkPeriod): string {
+  return `${period.base}/api/pub/materials/documents`
 }
 
 /**
- * The postback that asks the list for `rows` rows from row `first`: the
- * whole search form, as the browser sends it, with the table's paging
- * fields — the table answers with its rows only (a partial response).
+ * The search's address. Not `/pub/documents/…` as the operator's covering
+ * note had it for a draft: the description and the server both answer
+ * under `/pub/materials/documents/…` (07.12.2026).
  */
-export function stmkRowsPostback(html: string, first: number, rows: number): { action: string; form: URLSearchParams; headers: Record<string, string> } {
-  const form = pageForms(html).find((f) => f.name === 'contentForm')
-  if (!form) throw new LandSourceError('stmk', 'Suchformular fehlt')
-  const fields = new URLSearchParams()
-  for (const [input] of form.body.matchAll(/<input\b[^>]*>/g)) {
-    const name = /\sname="([^"]*)"/.exec(input)?.[1]
-    const type = /\stype="([^"]*)"/.exec(input)?.[1] ?? 'text'
-    if (!name || type === 'submit' || type === 'button' || ((type === 'checkbox' || type === 'radio') && !/\schecked/.test(input))) continue
-    fields.append(decodeEntities(name), decodeEntities(/\svalue="([^"]*)"/.exec(input)?.[1] ?? ''))
+export function stmkSearchUrl(period: StmkPeriod = CURRENT): string {
+  return `${apiBase(period)}/search`
+}
+
+export function stmkDetailUrl(ref: string, period: StmkPeriod = CURRENT): string {
+  return `${apiBase(period)}/${ref}`
+}
+
+export function stmkAttachmentUrl(ref: string, attachment: string, period: StmkPeriod = CURRENT): string {
+  return `${apiBase(period)}/${ref}/attachments/${attachment}`
+}
+
+/** The search's body: every Begutachtung of the period, newest first, unpaged (see the module's head). */
+export const STMK_SEARCH_BODY: Readonly<Record<string, unknown>> = { type: BEGUTACHTUNG, sortField: 'TS_SUBMIT', sortReverse: true }
+
+const POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 0, accept: 'application/json', upstreamHostsOnly: true, maxBytes: 5 * 1024 * 1024 }
+/** A Beilage comes in JSON, its bytes in base64: a third more than the 30 MB the other readers take. */
+const ATTACHMENT_POLICY: UpstreamPolicy = { ...POLICY, timeoutMs: 60_000, maxBytes: 45 * 1024 * 1024 }
+
+/** Whether a failure is a connection that ended without an HTTP answer — the one kind retried. */
+function droppedConnection(err: unknown): boolean {
+  return err instanceof UpstreamUnreachableError && !(err.cause instanceof UpstreamHttpError)
+}
+
+/**
+ * One call of the interface at PALLAST's pace, its answer as JSON. A 403
+ * pauses every read (`SitePacer.block`); a dropped connection is tried
+ * again (`STMK_RESET_RETRIES`).
+ */
+export async function stmkJson(url: string, body?: unknown, policy: UpstreamPolicy = POLICY): Promise<unknown> {
+  for (let attempt = 0; ; attempt++) {
+    await STMK_PACER.turn()
+    let text: string
+    try {
+      text = await upstreamText(url, { ...policy, ...(body === undefined ? {} : { method: 'POST' as const, body }) })
+    } catch (err) {
+      if (err instanceof UpstreamHttpError && err.status === 403) STMK_PACER.block()
+      if (droppedConnection(err) && attempt < STMK_RESET_RETRIES) continue
+      throw err
+    }
+    try {
+      return JSON.parse(text) as unknown
+    } catch {
+      throw new LandSourceError('stmk', `Antwort ist kein JSON: ${url}`)
+    }
   }
-  // The selects' chosen options, as the browser sends them — the document type among them.
-  for (const [, name, options] of form.body.matchAll(/<select\b[^>]*\sname="([^"]*)"[^>]*>([\s\S]*?)<\/select>/g)) {
-    const chosen = /<option\b(?=[^>]*\sselected)[^>]*\svalue="([^"]*)"/.exec(options!)?.[1]
-    if (chosen !== undefined) fields.append(decodeEntities(name!), decodeEntities(chosen))
-  }
-  for (const [k, v] of Object.entries({
-    'javax.faces.partial.ajax': 'true',
-    'javax.faces.source': TABLE,
-    'javax.faces.partial.execute': TABLE,
-    'javax.faces.partial.render': TABLE,
-    [`${TABLE}_pagination`]: 'true',
-    [`${TABLE}_first`]: String(first),
-    [`${TABLE}_rows`]: String(rows),
-    [`${TABLE}_skipChildren`]: 'true',
-    [`${TABLE}_encodeFeature`]: 'true',
-  })) fields.set(k, v)
-  return { action: form.action, form: fields, headers: { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' } }
+}
+
+/** A draft's row in the search. */
+export interface StmkRow {
+  ref: string
+  title: string
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v)
+}
+
+function typeOf(v: Record<string, unknown>): unknown {
+  return isRecord(v.type) ? v.type.value : undefined
+}
+
+function clean(s: string): string {
+  return s.replace(/\s+/g, ' ').trim()
+}
+
+/** One page of the search → its rows, each held to the gate (see the module's head). */
+export function parseStmkRows(json: unknown, period: StmkPeriod = CURRENT): StmkRow[] {
+  if (!Array.isArray(json)) throw new LandSourceError('stmk', `${period.gp}: Suche antwortet ohne Liste`)
+  return json.map((row) => {
+    if (!isRecord(row) || typeOf(row) !== BEGUTACHTUNG) throw new LandSourceError('stmk', `${period.gp}: Suche liefert anderes als Begutachtungsverfahren`)
+    const ref = typeof row.uuid === 'string' ? row.uuid : ''
+    if (!UUID_RE.test(ref)) throw new LandSourceError('stmk', `${period.gp}: Zeile ohne UUID`)
+    return { ref, title: typeof row.subject === 'string' ? clean(row.subject) : '' }
+  })
+}
+
+/**
+ * A period's search → every row. A row twice or an empty period refuse the
+ * read: the search names no count to hold it to.
+ */
+export function stmkRowsOf(json: unknown, period: StmkPeriod = CURRENT): StmkRow[] {
+  const rows = parseStmkRows(json, period)
+  if (!rows.length) throw new LandSourceError('stmk', `${period.gp}: Suche ohne Begutachtung`)
+  if (new Set(rows.map((r) => r.ref)).size !== rows.length) throw new LandSourceError('stmk', `${period.gp}: Begutachtung doppelt in der Suche`)
+  return rows
+}
+
+/** A period's search, whole (`stmkRowsOf` checks it). */
+export function readStmkSearch(period: StmkPeriod = CURRENT): Promise<unknown> {
+  return stmkJson(stmkSearchUrl(period), STMK_SEARCH_BODY)
 }
 
 export interface StmkDraft {
@@ -178,30 +258,37 @@ export interface StmkDraft {
   statements: LandStatement[]
 }
 
-/** The Beilagen of a draft's page, in its order: the command links of the side form. */
-function beilagen(html: string): string[] {
-  const form = pageForms(html).find((f) => f.name === 'sidebarRightForm')
-  return [...(form?.body ?? '').matchAll(/<a href="#" onclick="[^"]*mojarra\.jsfcljs[^"]*" class="piwik_download">([^<]+)<\/a>/g)].map((m) => text(m[1]!))
-}
-
 const STATEMENT_RE = /^Stellungnahmen?\b\s*(?:der\s+|des\s+|von\s+)?/i
 
-/** A draft's page → the draft, its documents and its Stellungnahmen; null for a Landtag document that is no Begutachtung. */
-export function parseStmkDraftPage(html: string, ref: string, period: StmkPeriod = CURRENT): StmkDraft | null {
-  if (!/<h2>\s*Begutachtungsverfahren \(§ 24 GeoLT/.test(html)) return null
-  const field = (label: string) => {
-    const m = new RegExp(`<b>${label}:?\\s*</b>([\\s\\S]*?)</div>`).exec(html)
-    return m ? text(m[1]!) : null
-  }
-  const title = text(/<b>Betreff:<\/b><\/div>\s*<div class="text"><b><i>([\s\S]*?)<\/i><\/b><\/div>/.exec(html)?.[1] ?? '')
-  const startedAt = landDate(/eingebracht am (\d{2}\.\d{2}\.\d{4})/.exec(html)?.[1] ?? '')
-  const fristText = field('Frist')
-  const deadline = fristText ? landDate(fristText) : null
+interface StmkAttachment {
+  uuid: string
+  label: string
+  mimeType: string | null
+}
+
+function attachmentsOf(json: Record<string, unknown>): StmkAttachment[] {
+  const list = Array.isArray(json.attachments) ? json.attachments : []
+  return list.flatMap((a) => {
+    if (!isRecord(a) || typeof a.uuid !== 'string' || typeof a.label !== 'string' || !clean(a.label)) return []
+    return [{ uuid: a.uuid, label: clean(a.label), mimeType: typeof a.mimeType === 'string' ? a.mimeType : null }]
+  })
+}
+
+/** A draft's answer → the draft, its documents and its Stellungnahmen; null for a Landtag document that is no Begutachtung. */
+export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = CURRENT): StmkDraft | null {
+  if (!isRecord(json)) throw new LandSourceError('stmk', `Begutachtung ohne Daten: ${ref}`)
+  if (typeOf(json) !== BEGUTACHTUNG) return null
+  if (json.uuid !== ref) throw new LandSourceError('stmk', `Antwort zu anderer Begutachtung: ${ref}`)
+  const title = typeof json.subject === 'string' ? clean(json.subject) : ''
   if (!title) throw new LandSourceError('stmk', `Begutachtung ohne Betreff: ${ref}`)
+  // „30.10.2026 11:17:48": the day it was filed, which the web page calls „eingebracht am".
+  const startedAt = typeof json.tsSubmit === 'string' ? landDate(json.tsSubmit.split(' ')[0]!) : null
+  // „14.03.2025 00:00:00": the Frist, once the interface delivers it (see the module's head).
+  const deadline = typeof json.datEvaluation === 'string' ? landDate(json.datEvaluation.split(' ')[0]!) : null
   const url = stmkDraftUrl(ref, period)
   const documents: LandDocument[] = []
   const statements: LandStatement[] = []
-  for (const label of beilagen(html)) {
+  for (const { label } of attachmentsOf(json)) {
     if (STATEMENT_RE.test(label)) {
       const c = classifySubmitter(label.replace(STATEMENT_RE, ''))
       statements.push({ name: c.kind === 'organisation' ? c.name : null, url: `${url}#stellungnahme-${statements.length + 1}` })
@@ -217,6 +304,7 @@ export function parseStmkDraftPage(html: string, ref: string, period: StmkPeriod
       title,
       startedAt,
       deadline,
+      ...(deadline || period.key ? {} : { fristUnknown: 'outOfScope' as const }),
       url,
       documents,
       active: false,
@@ -225,25 +313,50 @@ export function parseStmkDraftPage(html: string, ref: string, period: StmkPeriod
   }
 }
 
-/** The page's link to a Beilage: a Mojarra command link of the side form, its text the Beilage's name. */
-function stmkPostback(html: string, label: string): Postback | null {
-  const form = pageForms(html).find((f) => f.name === 'sidebarRightForm')
-  if (!form) return null
-  for (const [, param, name] of form.body.matchAll(/<a href="#" onclick="[^"]*mojarra\.jsfcljs\(document\.getElementById\(\\'sidebarRightForm\\'\),\{\\'([^\\]+)\\'[^"]*" class="piwik_download">([^<]+)<\/a>/g)) {
-    if (text(name!) === label) return { form, param: param! }
+/** A document link's draft and Beilage name; null for any other URL. */
+function documentParts(url: string): { period: StmkPeriod; ref: string; label: string } | null {
+  const parts = documentLinkParts(url)
+  if (!parts) return null
+  for (const period of STMK_PERIODS) {
+    const prefix = `${period.base}/pub/document?ref=`
+    if (!parts.page.startsWith(prefix)) continue
+    const ref = parts.page.slice(prefix.length)
+    return UUID_RE.test(ref) ? { period, ref, label: parts.label } : null
   }
   return null
 }
 
-const DOC_POLICY: UpstreamPolicy = { timeoutMs: 30_000, retries: 1, maxBytes: 30 * 1024 * 1024 }
-
 export function isStmkDocumentUrl(url: string): boolean {
-  const parts = documentLinkParts(url)
-  return !!parts && STMK_PERIODS.some((p) => parts.page.startsWith(`${p.base}/pub/document?ref=`))
+  return documentParts(url) !== null
 }
 
-/** One Beilage of a draft, by its name — a session of its own per call. */
-export function stmkDocumentBytes(url: string): Promise<Uint8Array> {
-  if (!isStmkDocumentUrl(url)) throw new Error('Steiermark: keine Dokumentadresse')
-  return postbackDocument(new LandSession(STMK_ORIGIN, DOC_POLICY, STMK_PACER), url, stmkPostback)
+/** A Beilage's bytes from its answer: base64, as the description says, or a list of bytes, as the covering note did. */
+export function stmkAttachmentBytes(json: unknown): { bytes: Uint8Array; mimeType: string | null } {
+  if (!isRecord(json)) throw new Error('Steiermark: Beilage ohne Daten')
+  const data = json.data
+  const bytes = typeof data === 'string'
+    ? new Uint8Array(Buffer.from(data, 'base64'))
+    : Array.isArray(data) && data.every((b) => Number.isInteger(b))
+      ? Uint8Array.from(data as number[], (b) => b & 0xff)
+      : null
+  if (!bytes?.length) throw new Error('Steiermark: Beilage ohne Inhalt')
+  return { bytes, mimeType: typeof json.mimeType === 'string' ? json.mimeType : null }
+}
+
+/**
+ * One Beilage of a draft, by its name: the draft's answer for the Beilage's
+ * UUID, then the Beilage — two calls at PALLAST's pace. Only a PDF, and
+ * never a Stellungnahme.
+ */
+export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
+  const parts = documentParts(url)
+  if (!parts) throw new Error('Steiermark: keine Dokumentadresse')
+  if (STATEMENT_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
+  const draft = await stmkJson(stmkDetailUrl(parts.ref, parts.period))
+  const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) : undefined
+  if (!attachment) throw new Error(`Dokument „${parts.label}" nicht bei der Begutachtung`)
+  const { bytes, mimeType } = stmkAttachmentBytes(await stmkJson(stmkAttachmentUrl(parts.ref, attachment.uuid, parts.period), undefined, ATTACHMENT_POLICY))
+  const pdf = bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46
+  if (!pdf) throw new Error(`Dokument „${parts.label}" ist kein PDF (${mimeType ?? '?'})`)
+  return bytes
 }

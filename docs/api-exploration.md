@@ -881,6 +881,49 @@ misreading, and none of the thirty moved. The ten unknown were five simplified W
 
 ---
 
+## 2e. Steiermark: PALLAST's REST interface (07.12.2026)
+
+The Landtag's document system, read for the Land's Begutachtungen since
+07.12.2026 (`server/utils/laender/steiermark.ts`). One OpenAPI 3.0.1
+description (PALLAST 3.11.0) covers every period's instance: `pallast-p`
+(XIX. GP), `pallast-18-p`, `pallast-17-p`. Same host as the web pages,
+`https://pallast2.stmk.gv.at`, same pace (one call every ten seconds).
+
+| Call | Answer |
+| --- | --- |
+| `POST /pallast-p/api/pub/materials/documents/search`, JSON body `{type: "BEGUTACHTUNGSVERFAHREN", sortField: "TS_SUBMIT", sortReverse: true}` (no `pageSize`/`first`: the whole period) | a bare array of `{uuid, subject, type: {value, text}, status: {value, text}}` |
+| `GET …/api/pub/materials/documents/{uuid}` | the draft: `uuid`, `subject` (the Betreff), `gz` (Geschäftszahl), `tsSubmit` („eingebracht am", `tt.mm.jjjj hh24:mi:ss`), `tsApproval`, `type`, `status`, `governmentMembers` (name), `attachmentNotes` (HTML), `attachments: [{uuid, label, filename, mimeType, indLaw}]` |
+| `GET …/documents/{uuid}/attachments/{uuid}` | one Beilage, its bytes in `data` (format `byte`, base64 by the description; not yet read) |
+
+Traps, each measured on 07.12.2026:
+
+- **No Frist yet.** The web page shows „Frist: 14.03.2025" for the Seveso
+  draft; its answer has no such field. The Frist is `datEvaluation`, which
+  the schema lists and the answer leaves out by mistake; the next version
+  delivers it (auf Anfrage, 07.12.2026). A field without a value is left
+  out of the answer.
+- **No count, for good.** Neither the body nor a header (`X-Total-Count`,
+  `Content-Range`, `Link`) says how many rows the search holds, and the
+  answer's shape will not change. Without `pageSize` and `first` the search
+  answers every row: 40 for the XIX. GP, 90 for the XVII., the same as
+  paged.
+- **`status` is „Abgeschlossen" (`CLOSED`) for every row,** the draft filed
+  on 30.10.2026 included: it is not the Begutachtung's state.
+- **`first` counts rows from 0,** not pages: `pageSize` 2, `first` 1 answers
+  the second and third row. The operator's covering note read it as pages.
+- **The path of a draft is `/pub/materials/documents/{uuid}`.** The
+  covering note gave `/pub/documents/{uuid}`, and its `selections` example
+  the host `pallast2.stlrg.gv.at`; the description and the server use the
+  path above and `pallast2.stmk.gv.at`.
+- **`uuid` is the web page's `ref`** (`/pub/document?ref={uuid}`), and a
+  Beilage's `label` is the name the web page shows for it.
+- **Connections are dropped now and then** without an HTTP answer
+  (ECONNRESET), by the Land's network in front of PALLAST; a retry answers.
+- **`robots.txt` answers 403**, as the web pages do for the monitor.
+- Measured: 40 Begutachtungen in XIX. GP, 82 in XVIII., 90 in XVII.
+
+---
+
 ## 3. Accountability chain: ME → RV → BGBl
 
 **Verdict: machine-traversable.** Two real chains traced end to end and re-verified:

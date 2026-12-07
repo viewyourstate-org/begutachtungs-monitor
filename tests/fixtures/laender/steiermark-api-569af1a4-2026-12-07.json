@@ -1,0 +1,91 @@
+{
+ "attachments": [
+  {
+   "filename": "StSBG 2017, Novelle_Bekanntmachung.pdf",
+   "indLaw": false,
+   "label": "Versendeschreiben",
+   "mimeType": "application/pdf",
+   "uuid": "2d2fd06e-85e2-40bd-bdfc-7576bab6f4a1"
+  },
+  {
+   "filename": "StSBG 2017, Novelle_Entwurf.pdf",
+   "indLaw": false,
+   "label": "Stmk. Seveso-Betriebe Gesetz 2017 Entwurf",
+   "mimeType": "application/pdf",
+   "uuid": "f361cc59-79bd-4851-ba37-201abb873dde"
+  },
+  {
+   "filename": "StSBG 2017, Novelle_Erläuterungen.pdf",
+   "indLaw": false,
+   "label": "Vorblatt und Erläuterungen",
+   "mimeType": "application/pdf",
+   "uuid": "c4420d1d-549e-4aec-9cbf-31e556c86368"
+  },
+  {
+   "filename": "StSBG 2017, Novelle_TGÜ.pdf",
+   "indLaw": false,
+   "label": "Textgegenüberstellung",
+   "mimeType": "application/pdf",
+   "uuid": "fff5063c-2b11-4a0d-a15b-2dd347737ad6"
+  },
+  {
+   "filename": "Industriellenvereinigung_Steiermark.pdf",
+   "indLaw": false,
+   "label": "Stellungnahme Industriellenvereinigung Steiermark",
+   "mimeType": "application/pdf",
+   "uuid": "9da5cf1f-6c29-4d38-89cf-dc8ad01a35c1"
+  }
+ ],
+ "committee": {},
+ "governmentMembers": [
+  {
+   "displayName": "Landesrat Mag. Max Muster",
+   "uuid": "866b329c-3f83-4563-95ba-59c6b3a3ef7b"
+  }
+ ],
+ "gz": "ABT03VD-413465/2024-7",
+ "indConstitutionalLaw": false,
+ "indLaw": false,
+ "indNotForParliament": false,
+ "indReferendum": false,
+ "indRegionalEstimate": false,
+ "indSpeakrightABr": false,
+ "indSpeakrightABrh": false,
+ "indSpeakrightALrh": false,
+ "indSpeakrightAStg": false,
+ "indSpeakrightAVanw": false,
+ "indSpeakrightLBr": false,
+ "indSpeakrightLEuabg": false,
+ "proposers": [],
+ "relevantAttachmentDecision": false,
+ "relevantAttachmentInquiry": false,
+ "relevantAttachmentNotes": false,
+ "relevantAttachmentProposal": false,
+ "relevantAttachmentReason": false,
+ "relevantAttachmentStatement": false,
+ "relevantCommittee": false,
+ "relevantControlCommitteeNr": false,
+ "relevantEzOz": false,
+ "relevantFraction": false,
+ "relevantGovernmentMembers": false,
+ "relevantGz": false,
+ "relevantIndLaws": false,
+ "relevantIndOthers": false,
+ "relevantIndSpeakrights": false,
+ "relevantProposers": false,
+ "relevantSubject": false,
+ "status": {
+  "value": "CLOSED",
+  "text": "Abgeschlossen"
+ },
+ "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+ "tsApproval": "26.02.2025 14:57:53",
+ "tsSubmit": "26.02.2025 14:37:43",
+ "type": {
+  "value": "BEGUTACHTUNGSVERFAHREN",
+  "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+ },
+ "uuid": "569af1a4-93f5-4285-bef6-4ef9de12a0db",
+ "votingResult": {},
+ "attachmentNotes": ""
+}

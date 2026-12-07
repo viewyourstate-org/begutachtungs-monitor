@@ -15,15 +15,25 @@
  * READ AGAIN after 90 to 179 days, the day fixed by the draft's id, so a
  * document PALLAST withdraws does not stay linked for good and no day asks
  * for all of them at once.
+ *
+ * THE FRIST OUTLIVES A NEW READ (07.12.2026): until 25.11.2026 the drafts
+ * were read from PALLAST's web pages, which name the Frist; the REST
+ * interface read since does not (`steiermark.ts`). A draft read again keeps
+ * the Frist the file holds when the new read has none — a closed period's
+ * Frist does not move, and without it the draft's page would lose a fact
+ * it showed.
  */
 import type { LandConsultation } from '#shared/types'
 import { createFactStore, type FactStore } from '../cache/factStore'
 import { stmkNumber, type StmkPeriod } from './steiermark'
 
 /**
- * Bump with any change to what `parseStmkDraftPage` says of a draft — its
+ * Bump with any change to what `parseStmkDraft` says of a draft — its
  * kind (`draftKindOfTitle`), its documents and their links
- * (`documentLink`), what counts as a Stellungnahme, the id.
+ * (`documentLink`), what counts as a Stellungnahme, the id. Not bumped for
+ * the move to the REST interface (07.12.2026): the id, the title, the day
+ * filed and the documents' names and links read the same, and the Frist a
+ * stored draft holds is kept (see the module's head).
  */
 export const STMK_PAST_READER_VERSION = 1
 
@@ -71,7 +81,8 @@ export async function stmkPastDrafts(
       out.push(held.fact)
       continue
     }
-    const fact = await read(ref)
+    const fresh = await read(ref)
+    const fact = fresh.deadline === null && held?.fact?.id === id && held.fact.deadline ? { ...fresh, deadline: held.fact.deadline } : fresh
     file.entries[ref] = { fingerprint: id, readAt: new Date(now()).toISOString(), fact }
     await store.save(period.key, file)
     out.push(fact)

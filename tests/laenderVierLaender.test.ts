@@ -12,7 +12,7 @@ import { draftKindOfTitle, landDate } from '../server/utils/laender/draftKind'
 import { LandSourceError } from '../server/utils/laender/gate'
 import { noeDraftUrl, parseNoeDraftPage, parseNoeList } from '../server/utils/laender/niederoesterreich'
 import { LandSiteBlockedError, LandSiteBusyError, SitePacer, documentLink, documentLinkParts } from '../server/utils/laender/session'
-import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraftPage, parseStmkRows, stmkPageSizes, stmkPartsOf, stmkRowCount, stmkRowsPostback } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, STMK_SEARCH_BODY, stmkRowsOf } from '../server/utils/laender/steiermark'
 import { parseVbgFormUrl, parseVbgList } from '../server/utils/laender/vorarlberg'
 
 const fx = (name: string) => readFileSync(`tests/fixtures/laender/${name}`, 'utf8')
@@ -172,55 +172,89 @@ describe('Vorarlberg', () => {
 
 describe('Steiermark', () => {
   const ref = '569af1a4-93f5-4285-bef6-4ef9de12a0db'
-  const parsed = parseStmkDraftPage(fx('steiermark-569af1a4-2026-10-30.html'), ref)
+  const json = (name: string) => JSON.parse(fx(name)) as unknown
+  const parsed = parseStmkDraft(json('steiermark-api-569af1a4-2026-12-07.json'), ref)
 
-  it('reads a draft page: start, Frist, title', () => {
+  it('reads a draft from the interface: start and title, and no Frist, which the interface does not name', () => {
     expect(parsed?.draft).toMatchObject({
       id: `stmk-${ref}`,
       kind: 'gesetz',
       title: 'Entwurf eines Gesetzes, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird',
       startedAt: '2025-02-26',
-      deadline: '2025-03-14',
+      deadline: null,
+      fristUnknown: 'outOfScope',
     })
   })
 
-  it('links each document through the page, and each Stellungnahme by its place — never by its name', () => {
-    expect(parsed?.draft.documents.map((d) => d.title)).toEqual(['Versendeschreiben', 'Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Vorblatt und Erläuterungen', 'Textgegenüberstellung'])
+  it('keeps the address, the documents\' names and links the web page gave (read 30.10.2026)', () => {
+    // As `parseStmkDraftPage` read them from the web page: a stored draft and every link stay as they were.
+    const page = `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}`
+    expect(parsed?.draft.url).toBe(page)
+    expect(parsed?.draft.documents).toEqual(['Versendeschreiben', 'Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Vorblatt und Erläuterungen', 'Textgegenüberstellung']
+      .map((title) => ({ title, url: `${page}#dok=${encodeURIComponent(title)}` })))
     expect(parsed?.draft.documents.every((d) => isStmkDocumentUrl(d.url))).toBe(true)
-    expect(parsed?.statements).toEqual([{ name: 'Industriellenvereinigung Steiermark', url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}#stellungnahme-1` }])
+    expect(parsed?.statements).toEqual([{ name: 'Industriellenvereinigung Steiermark', url: `${page}#stellungnahme-1` }])
   })
 
-  it('numbers a closed period\'s drafts with the period\'s key, and reads them at its address', () => {
+  it('names a private person\'s Stellungnahme not at all, and links it by its place', () => {
+    const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
+    const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-07.json'), other)!
+    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1` }])
+    expect(JSON.stringify(draft)).not.toContain('Muster')
+    expect(draft.draft.documents.map((d) => d.title)).toContain('Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992')
+  })
+
+  it('numbers a closed period\'s drafts with the period\'s key, reads them at its address, and takes them for closed', () => {
     const xviii = STMK_PERIODS.find((p) => p.gp === 'XVIII')!
-    const old = parseStmkDraftPage(fx('steiermark-569af1a4-2026-10-30.html'), ref, xviii)!
+    const old = parseStmkDraft(json('steiermark-api-569af1a4-2026-12-07.json'), ref, xviii)!
     expect(old.draft.id).toBe(`stmk-18-${ref}`)
     expect(old.draft.url).toBe(`https://pallast2.stmk.gv.at/pallast-18-p/pub/document?ref=${ref}`)
+    expect(old.draft.fristUnknown).toBeUndefined()
     expect(old.draft.documents.every((d) => isStmkDocumentUrl(d.url))).toBe(true)
     expect(stmkPartsOf(`18-${ref}`)).toEqual({ period: xviii, ref })
     expect(stmkPartsOf(ref)?.period.gp).toBe('XIX')
     expect(stmkPartsOf(`16-${ref}`)).toBeNull()
   })
 
-  it('takes another kind of Landtag document for no draft', () => {
-    expect(parseStmkDraftPage('<h2>Selbstständiger Antrag von Abgeordneten (§ 21 GeoLT)</h2>', ref)).toBeNull()
+  it('takes another kind of Landtag document for no draft, and refuses an answer about another draft', () => {
+    expect(parseStmkDraft({ uuid: ref, type: { value: 'DRINGLICHE_ANFRAGE' }, subject: 'x' }, ref)).toBeNull()
+    const doc = json('steiermark-api-569af1a4-2026-12-07.json') as Record<string, unknown>
+    expect(() => parseStmkDraft({ ...doc, uuid: '94033248-0d80-41f9-a9e5-708aa66e43c7' }, ref)).toThrow(LandSourceError)
+    expect(() => parseStmkDraft({ ...doc, subject: ' ' }, ref)).toThrow(LandSourceError)
+    expect(() => parseStmkDraft('<html>Wartung</html>', ref)).toThrow(LandSourceError)
   })
 
-  it('reads the list\'s count, rows and page sizes, and builds the postback that asks for more', () => {
-    const html = fx('steiermark-liste-2026-10-30.html')
-    expect(stmkRowCount(html)).toBe(38)
-    expect(parseStmkRows(html)).toHaveLength(10)
-    // Only these: PALLAST answers a page size it does not offer with no rows at all.
-    expect(stmkPageSizes(html)).toEqual([5, 10, 15, 25, 50, 100])
-    const postback = stmkRowsPostback(html, 0, 50)
-    expect(postback.form.get('contentForm:documentsTable_rows')).toBe('50')
-    expect(postback.form.get('contentForm:documentSearchCriteriaPanel:documentTypeSelect_input')).toBe('BEGUTACHTUNGSVERFAHREN')
-    expect(postback.form.get('javax.faces.ViewState')).toBeTruthy()
-    expect(postback.headers['Faces-Request']).toBe('partial/ajax')
+  it('reads the search\'s rows, and holds them to the gate: Begutachtungen only, each with a UUID, none twice, at least one', () => {
+    const rows = stmkRowsOf(json('steiermark-api-suche-2026-12-07.json'))
+    expect(rows).toHaveLength(13)
+    expect(rows[0]).toEqual({ ref: '94033248-0d80-41f9-a9e5-708aa66e43c7', title: 'Entwurf eines Gesetzes, mit dem das Zweite Steiermärkische Deregulierungsgesetz erlassen wird' })
+    expect(rows.at(-1)?.ref).toBe(ref)
+    const list = json('steiermark-api-suche-2026-12-07.json') as Record<string, unknown>[]
+    expect(() => parseStmkRows({ items: list })).toThrow(LandSourceError)
+    expect(() => parseStmkRows([{ ...list[0], type: { value: 'MISSTRAUENSANTRAG' } }])).toThrow(LandSourceError)
+    expect(() => parseStmkRows([{ ...list[0], uuid: 'x' }])).toThrow(LandSourceError)
+    expect(() => stmkRowsOf([list[0], list[0]])).toThrow(LandSourceError)
+    expect(() => stmkRowsOf([])).toThrow(LandSourceError)
   })
 
-  it('reads the rows of the partial response the postback answers with', () => {
-    const xml = `<partial-response><changes><update id="contentForm:documentsTable"><![CDATA[<tr><td><a href="/pallast-p/pub/document?dswid=-1259&amp;ref=${ref}&amp;inner=false">Entwurf eines Gesetzes</a></td></tr>]]></update></changes></partial-response>`
-    expect(parseStmkRows(xml)).toEqual([{ ref, title: 'Entwurf eines Gesetzes' }])
+  it('asks the search for a period whole: no page, no offset (the operator\'s advice, 07.12.2026)', () => {
+    expect(STMK_SEARCH_BODY).toEqual({ type: 'BEGUTACHTUNGSVERFAHREN', sortField: 'TS_SUBMIT', sortReverse: true })
+  })
+
+  it('takes the Frist from `datEvaluation` once the interface delivers it, and the gap goes', () => {
+    const doc = json('steiermark-api-569af1a4-2026-12-07.json') as Record<string, unknown>
+    // The Frist the web page named for this draft (read 30.10.2026).
+    const withFrist = parseStmkDraft({ ...doc, datEvaluation: '14.03.2025 00:00:00' }, ref)!
+    expect(withFrist.draft.deadline).toBe('2025-03-14')
+    expect(withFrist.draft).not.toHaveProperty('fristUnknown')
+  })
+
+  it('reads a Beilage\'s bytes as base64 or as a list of bytes, and never fetches a Stellungnahme', async () => {
+    expect(stmkAttachmentBytes({ data: Buffer.from('%PDF-1.7').toString('base64'), mimeType: 'application/pdf' }).bytes).toEqual(new Uint8Array(Buffer.from('%PDF-1.7')))
+    expect(stmkAttachmentBytes({ data: [37, 80, 68, 70] }).bytes).toEqual(new Uint8Array([37, 80, 68, 70]))
+    expect(() => stmkAttachmentBytes({ data: '' })).toThrow()
+    await expect(stmkDocumentBytes(`https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${ref}#dok=${encodeURIComponent('Stellungnahme Industriellenvereinigung Steiermark')}`)).rejects.toThrow(/Stellungnahme/)
+    expect(isStmkDocumentUrl(`https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=x#dok=a`)).toBe(false)
   })
 })
 

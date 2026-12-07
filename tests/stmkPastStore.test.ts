@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LandConsultation } from '../shared/types'
-import { STMK_PERIODS, parseStmkDraftPage } from '../server/utils/laender/steiermark'
+import { STMK_PERIODS, parseStmkDraft } from '../server/utils/laender/steiermark'
 import { stmkPastDrafts, stmkPastMaxAgeMs, stmkPastStore } from '../server/utils/laender/stmkPastStore'
 
 const period = STMK_PERIODS.find((p) => p.key === '18')!
@@ -87,9 +87,16 @@ describe('stmkPastDrafts', () => {
     expect(asked).toEqual(refs)
   })
 
+  it('keeps the stored Frist when a later read names none (the interface since 07.12.2026)', async () => {
+    const t0 = Date.parse('2026-12-07T00:00:00Z')
+    await stmkPastDrafts(refs, period, read, stmkPastStore, () => t0)
+    const later = await stmkPastDrafts(refs, period, async (ref) => ({ ...draft(ref), deadline: null, title: 'neu' }), stmkPastStore, () => t0 + 200 * DAY)
+    expect(later.map((d) => [d.title, d.deadline])).toEqual(refs.map(() => ['neu', '2023-02-01']))
+  })
+
   it('keeps no Stellungnahme', async () => {
-    const html = readFileSync('tests/fixtures/laender/steiermark-569af1a4-2026-10-30.html', 'utf8')
-    const parsed = parseStmkDraftPage(html, refs[0]!, period)!
+    const answer = JSON.parse(readFileSync('tests/fixtures/laender/steiermark-api-569af1a4-2026-12-07.json', 'utf8')) as Record<string, unknown>
+    const parsed = parseStmkDraft({ ...answer, uuid: refs[0] }, refs[0]!, period)!
     expect(parsed.statements.length).toBeGreaterThan(0)
     await stmkPastDrafts([refs[0]!], period, async () => parsed.draft)
     expect(readFileSync(join(dir, 'stmk-perioden', '18.json'), 'utf8')).not.toContain('tellungnahme')

@@ -60,9 +60,9 @@ const FETCHED: Record<string, string> = {
   'land-register-page': "a Land's whole register of drafts as its site served it (Salzburg since 2004); parsed once per version of the page, known by its hash (`registerDrafts`)",
   'land-record-page': "one draft's Landtag page as its site served it, read by the list for the station (Oberösterreich); parsed fresh on every call",
   'land-bgld-pages': "Burgenland's running list or this year's archive view, every page of it as the Land served it (the further ones by postback); parsed fresh on every call",
-  'land-stmk-rows': "the Steiermark Landtag's list of Begutachtungen, all rows in one partial response as PALLAST served it; parsed fresh on every call",
-  'land-stmk-page': "a page of PALLAST as a reader's view serves it — the list's newest ten, a draft's own page; parsed fresh on every call",
-  'land-stmk-draft-page': "one draft's PALLAST page, read by the list for its Frist (Steiermark); parsed fresh on every call",
+  'land-stmk-search': "PALLAST's search for the current period's Begutachtungen, whole, as its REST interface answered (Steiermark); parsed and gated fresh on every call",
+  'land-stmk-detail': "one draft's answer of PALLAST's interface, as its own page serves it — it lists the Stellungnahmen; parsed fresh on every call",
+  'land-stmk-listed-detail': "one draft's answer of PALLAST's interface, as the lists read it, held for hours; parsed fresh on every call",
   'eu-vorblatt-pdf':
     "a draft's Vorblatt/WFA PDF, byte for byte as base64 — its EU sentence is in the text layer only. Cached in dev " +
     'only, like the search\'s PDFs; production keeps the extracted page texts one layer up, which are derived and small.',

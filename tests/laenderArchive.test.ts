@@ -20,7 +20,7 @@ import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/util
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
 import { parseOoeDetail, parseOoeVerordnungen } from '../server/utils/laender/oberoesterreich'
 import { parseSalzburgList, parseSalzburgRegister, salzburgDrafts } from '../server/utils/laender/salzburg'
-import { parseStmkDraftPage } from '../server/utils/laender/steiermark'
+import { parseStmkDraft } from '../server/utils/laender/steiermark'
 import { parseTirolRecord, tirolVoOf } from '../server/utils/laender/tirol'
 import { parseVbgList } from '../server/utils/laender/vorarlberg'
 import { parseWienList } from '../server/utils/laender/wien'
@@ -56,7 +56,7 @@ function fixtureDrafts(): Draft[] {
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-gesetze-2026-10-22.html'), sbgList), 'gesetz'),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-verordnungen-2026-10-22.html'), sbgList), 'verordnung'),
     ...salzburgDrafts(parseSalzburgRegister(fixture('salzburg-register-gesetze-2026-10-22.html'), sbgRegister), 'gesetz'),
-    parseStmkDraftPage(fixture('steiermark-569af1a4-2026-10-30.html'), '569af1a4')!.draft,
+    parseStmkDraft(JSON.parse(fixture('steiermark-api-569af1a4-2026-12-07.json')), '569af1a4-93f5-4285-bef6-4ef9de12a0db')!.draft,
     ...['135', '573', '722'].map((n) => asDraft('t', `t-2026-${n}`, parseTirolRecord(fixture(`tirol-landtag-2026-${n}-2026-10-23.html`), 'https://portal.tirol.gv.at/').documents)),
     ...parseVbgList(fixture('vorarlberg-2026-10-30.html')),
     ...parseWienList(fixture('wien-2026-10-30.html')).map((e) => e.draft),

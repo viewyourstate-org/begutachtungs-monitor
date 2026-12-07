@@ -84,7 +84,7 @@ import {
 import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolFilingEmail, tirolRecordUrl, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, NOE_STATEMENTS_GAP, noeDraftUrl, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
-import { STMK_LIST, STMK_NUMBER_RE, STMK_ORIGIN, STMK_PACER, STMK_PERIODS, parseStmkDraftPage, parseStmkRows, stmkDraftUrl, stmkListUrl, stmkNumber, stmkPageSizes, stmkPartsOf, stmkRowCount, stmkRowsPostback, type StmkDraft, type StmkPeriod } from './steiermark'
+import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, type StmkDraft, type StmkPeriod } from './steiermark'
 import { stmkPastDrafts } from './stmkPastStore'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
 import { LandSourceError } from './gate'
@@ -948,70 +948,40 @@ const niederoesterreich: LandReader = {
  * ------------------------------------------------------------------ */
 
 /**
- * PALLAST sits behind a web application firewall that blocks a client
- * asking too much too fast: on 30.10.2026 a probe opening one session per
- * draft page was answered 403 under the monitor's User-Agent, and so was
- * the production server's first cold read after the deploy — some 210
- * pages from three reads at once. So every request goes through one pace
- * (`STMK_PACER`: one every ten seconds, silence after a 403), a batch of pages
- * shares a session, and every page is held for hours.
+ * PALLAST's web pages sit behind a firewall that blocks a client asking too
+ * much too fast, and since 25.11.2026 the monitor at any pace; the REST
+ * interface is read instead (07.12.2026, `steiermark.ts`). Every call still
+ * goes through one pace (`STMK_PACER`: one every ten seconds, silence after
+ * a 403), and every answer is held for hours.
  */
 const STMK_TTL_S = 60 * 60 * 6
 const STMK_CONCURRENCY = 2
 /** How long a request waits for a cold read of a whole period: it goes on in the background and fills the cache. */
 const STMK_COLD_BUDGET_MS = 2_000
+/** The newest drafts a reader's view of the Land reads (`stmkCurrent`). */
+const STMK_NEWEST = 10
 
-/** A page of PALLAST in the session given, or one of its own: its redirects set the cookies the next hop needs. */
-async function readStmkPage(url: string, session: LandSession = new LandSession(STMK_ORIGIN, LAND_POLICY, STMK_PACER)): Promise<string> {
-  return (await session.text(url)).html
+/** One call's answer as it came; parsed per request, so a fix to the parser reaches the next one. */
+async function readStmkDetail(url: string): Promise<unknown> {
+  return stmkJson(url)
 }
 
 /**
- * Every row of one period's list of Begutachtungen: the list, and the
- * postback asking for all its rows (`stmkRowsPostback`). The answer must
- * hold as many as the list counts — a short read would make drafts
- * disappear without a word.
+ * The current period's search, whole: one call, some 16 KB for 40 drafts
+ * (07.12.2026), so it is asked every half hour and a draft filed since
+ * shows within that.
  */
-async function readStmkRows(period: StmkPeriod): Promise<string> {
-  const session = new LandSession(STMK_ORIGIN, LAND_POLICY, STMK_PACER)
-  const list = await session.text(stmkListUrl(period))
-  const count = stmkRowCount(list.html)
-  if (parseStmkRows(list.html).length >= count) return list.html
-  // The smallest page the table offers that holds them all; past its largest, page by page.
-  const sizes = stmkPageSizes(list.html)
-  const size = sizes.find((s) => s >= count) ?? sizes.at(-1)!
-  const answers: string[] = []
-  for (let first = 0; first < count; first += size) {
-    const postback = stmkRowsPostback(list.html, first, size)
-    answers.push((await session.text(new URL(postback.action, list.url).href, { form: postback.form, headers: postback.headers })).html)
-  }
-  const read = parseStmkRows(answers.join('\n')).length
-  if (read < count) throw new LandSourceError('stmk', `${period.gp}: ${read} von ${count} Zeilen gelesen`)
-  return answers.join('\n')
-}
+const fetchStmkRows = defineCachedFunction(() => readStmkSearch(STMK_PERIODS[0]!), { name: 'land-stmk-search', getKey: () => 'current', ...staleWithin(UPSTREAM_LIST_TTL_S, DAY_STALE_S) })
 
-/** The current period's rows, as PALLAST served them. */
-const fetchStmkRows = defineCachedFunction(() => readStmkRows(STMK_PERIODS[0]!), { name: 'land-stmk-rows', getKey: () => 'current', ...staleWithin(STMK_TTL_S, DAY_STALE_S) })
+/** A draft as its own page is served. `swr: false`: it lists the draft's Stellungnahmen. */
+const fetchStmkDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-detail', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
 
-/**
- * A page as a reader's view of it is served: the list's newest ten
- * (`current`), a draft's own page (`detail`). `swr: false`: the draft's page
- * lists its Stellungnahmen (`fetchLandStatementsPage`).
- */
-const fetchStmkPage = defineCachedFunction(readStmkPage, { name: 'land-stmk-page', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
-
-/** One draft's page as the lists read it — in the batch's session (`stmkDrafts`), held for hours. */
-const fetchStmkDraftPage = defineCachedFunction(readStmkPage, {
-  name: 'land-stmk-draft-page',
-  // The session is how the page is fetched, not which page it is.
-  getKey: (url: string, _session?: LandSession) => storageKeyOf(url),
-  ...staleWithin(STMK_TTL_S, DAY_STALE_S),
-})
+/** A draft as the lists read it, held for hours. */
+const fetchStmkListedDetail = defineCachedFunction(readStmkDetail, { name: 'land-stmk-listed-detail', getKey: storageKeyOf, ...staleWithin(STMK_TTL_S, DAY_STALE_S) })
 
 async function stmkDrafts(refs: readonly string[]): Promise<StmkDraft[]> {
-  const session = new LandSession(STMK_ORIGIN, LAND_POLICY, STMK_PACER)
   return mapWithConcurrency(refs, STMK_CONCURRENCY, async (ref) => {
-    const parsed = parseStmkDraftPage(await fetchStmkDraftPage(stmkDraftUrl(ref), session), ref)
+    const parsed = parseStmkDraft(await fetchStmkListedDetail(stmkDetailUrl(ref)), ref)
     if (!parsed) throw new LandSourceError('stmk', `keine Begutachtung: ${ref}`)
     return parsed
   })
@@ -1021,17 +991,15 @@ async function stmkDrafts(refs: readonly string[]): Promise<StmkDraft[]> {
  * A closed period's drafts, parsed — held a week in the derived layer, as
  * Burgenland's past years (`bgldPastYear`), and on disk, where a restart
  * does not lose them (`stmkPastStore.ts`): nothing in a closed period moves.
- * Read one page at a time in one session, at PALLAST's pace (`STMK_PACER`):
- * the first read ever is some 170 pages for XVIII. and XVII., a later one
- * the two lists. Its pages are not held; the drafts are.
+ * Read one call at a time, at PALLAST's pace (`STMK_PACER`): the first read
+ * ever is some 170 drafts for XVIII. and XVII., a later one the two searches.
  */
 const stmkPastPeriod = defineCachedFunction(
   async (key: string): Promise<LandConsultation[]> => {
     const period = STMK_PERIODS.find((p) => p.key === key)!
-    const rows = parseStmkRows(await readStmkRows(period))
-    const session = new LandSession(STMK_ORIGIN, LAND_POLICY, STMK_PACER)
+    const rows = stmkRowsOf(await readStmkSearch(period), period)
     return stmkPastDrafts(rows.map((r) => r.ref), period, async (ref) => {
-      const parsed = parseStmkDraftPage(await readStmkPage(stmkDraftUrl(ref, period), session), ref, period)
+      const parsed = parseStmkDraft(await stmkJson(stmkDetailUrl(ref, period)), ref, period)
       if (!parsed) throw new LandSourceError('stmk', `${period.gp}: keine Begutachtung: ${ref}`)
       return parsed.draft
     })
@@ -1040,12 +1008,10 @@ const stmkPastPeriod = defineCachedFunction(
 )
 
 /**
- * Whether PALLAST lists `ref` in its period, asked of the cached lists
- * before a draft's own page is fetched: a made-up UUID would otherwise cost
+ * Whether PALLAST lists `ref` in its period, asked of the cached searches
+ * before the draft itself is fetched: a made-up UUID would otherwise cost
  * a request at PALLAST's pace, and a loop of them queue every reader behind
- * it. The current period is the newest ten (read every half hour) and the
- * whole list (every six hours), so a draft filed since the last full read
- * is known too. Null while the list that would know is still being read.
+ * it. Null while the search that would know is still being read.
  */
 async function stmkKnows(ref: string, period: StmkPeriod): Promise<boolean | null> {
   if (period.key) {
@@ -1054,22 +1020,19 @@ async function stmkKnows(ref: string, period: StmkPeriod): Promise<boolean | nul
     const id = `stmk-${stmkNumber(ref, period)}`
     return drafts.some((d) => d.id === id)
   }
-  const lists = (html: string | null) => html !== null && parseStmkRows(html).some((r) => r.ref === ref)
-  const [newest, rows] = await Promise.all([
-    withinBudget(fetchStmkPage(STMK_LIST), STMK_COLD_BUDGET_MS),
-    withinBudget(fetchStmkRows(), STMK_COLD_BUDGET_MS),
-  ])
-  if (lists(newest)) return true
-  return rows === null ? null : lists(rows)
+  const search = await withinBudget(fetchStmkRows(), STMK_COLD_BUDGET_MS)
+  return search === null ? null : stmkRowsOf(search).some((r) => r.ref === ref)
 }
 
-/* The newest ten by the day they were filed: a running draft is among
- * them unless more than ten run at once — then the whole list. */
+/* The newest ten by the day they were filed, and the whole period when the
+ * oldest of them still runs. Without a Frist (`fristUnknown`, until the
+ * interface delivers `datEvaluation`) none is known to run, and the ten
+ * stand alone. */
 async function stmkCurrent(): Promise<LandConsultation[]> {
-  const first = await stmkDrafts(parseStmkRows(await fetchStmkPage(STMK_LIST)).map((r) => r.ref))
-  const today = todayIso()
+  const rows = stmkRowsOf(await fetchStmkRows())
+  const first = await stmkDrafts(rows.slice(0, STMK_NEWEST).map((r) => r.ref))
   const oldest = first.at(-1)?.draft.deadline
-  const drafts = oldest && oldest >= today ? await stmkDrafts(parseStmkRows(await fetchStmkRows()).map((r) => r.ref)) : first
+  const drafts = oldest && oldest >= todayIso() ? await stmkDrafts(rows.map((r) => r.ref)) : first
   return drafts.map((d) => d.draft)
 }
 
@@ -1082,13 +1045,13 @@ const steiermark: LandReader = {
   open: stmkCurrent,
   all: async () => {
     /* A cold read of a period takes minutes at PALLAST's pace — about
-     * seven for the current one's 38 pages, half an hour for the closed
+     * seven for the current one's 40 drafts, half an hour for the closed
      * ones' 170 — and a draft's page
      * waits for this list (its Kundmachung search). No request waits for it:
      * it goes on in the background, and until it is in, Steiermark is „nicht
      * abrufbar" rather than a list that leaves drafts out without a word. */
     const read = await Promise.all([
-      withinBudget(fetchStmkRows().then((rows) => stmkDrafts(parseStmkRows(rows).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft)), STMK_COLD_BUDGET_MS),
+      withinBudget(fetchStmkRows().then((search) => stmkDrafts(stmkRowsOf(search).map((r) => r.ref))).then((ds) => ds.map((d) => d.draft)), STMK_COLD_BUDGET_MS),
       ...STMK_PERIODS.filter((p) => p.key).map((p) => withinBudget(stmkPastPeriod(p.key), STMK_COLD_BUDGET_MS)),
     ])
     if (read.some((r) => r === null)) throw new LandSourceError('stmk', 'Perioden werden gerade gelesen oder sind gesperrt')
@@ -1100,7 +1063,7 @@ const steiermark: LandReader = {
     const known = await stmkKnows(parts.ref, parts.period)
     if (known === null) throw new LandSourceError('stmk', 'Liste wird gerade gelesen')
     if (!known) return null
-    const parsed = parseStmkDraftPage(await fetchStmkPage(stmkDraftUrl(parts.ref, parts.period)), parts.ref, parts.period)
+    const parsed = parseStmkDraft(await fetchStmkDetail(stmkDetailUrl(parts.ref, parts.period)), parts.ref, parts.period)
     if (!parsed) return null
     const hasLetter = parsed.draft.documents.some((d) => /versendeschreiben/i.test(d.title))
     return {

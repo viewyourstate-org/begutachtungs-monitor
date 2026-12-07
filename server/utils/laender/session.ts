@@ -1,8 +1,10 @@
 /**
  * A session with a Land's JSF or XPages site (30.10.2026): the cookies each
  * hop sets, kept across redirects and postbacks — what Tirol's Landtag
- * (`tirol.ts`), Steiermark's PALLAST (`steiermark.ts`) and Burgenland's
- * archive pager (`burgenland.ts`) need, and no plain GET gives.
+ * (`tirol.ts`) and Burgenland's archive pager (`burgenland.ts`) need, and
+ * no plain GET gives. Steiermark's PALLAST was read this way until its
+ * REST interface (07.12.2026); its pace (`SitePacer`) and document links
+ * (`documentLink`) are still these.
  *
  * Every request goes through the one HTTP client (`upstreamExchange`), so a
  * session's requests take their host's slots, their byte cap and their
@@ -183,7 +185,8 @@ export function pageForms(html: string): PageForm[] {
  * A document link of the monitor's own making for a document that has no
  * address: the page that offers it, and its name after `#dok=` (Tirol since
  * 23.10.2026, Steiermark since 30.10.2026). A reader's browser opens the
- * page; the server reads the document through it (`postbackDocument`).
+ * page; the server reads the document through it (`postbackDocument`), or,
+ * for Steiermark since 07.12.2026, through the interface (`stmkDocumentBytes`).
  */
 export function documentLink(pageUrl: string, label: string): string {
   return `${pageUrl}#dok=${encodeURIComponent(label)}`

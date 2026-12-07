@@ -1,0 +1,158 @@
+[
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Zweite Steiermärkische Deregulierungsgesetz erlassen wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "94033248-0d80-41f9-a9e5-708aa66e43c7"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Baugesetz geändert wird (Steiermärkische Baugesetznovelle 2027)",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "1042b343-3b0d-465f-8224-6b658892502d"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkisches Pflichtschulorganisations-Ausführungsgesetz 2000 geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "05773587-b493-44d2-af2e-68e9768d077c"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Hundeabgabegesetz 2013 geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "659d60a8-5e85-4817-b362-1d23d5ebf61e"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Landes-Sicherheitsgesetz geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "473583f8-0253-4fe2-af6b-276867b47fe9"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Landarbeits-Organisationsgesetz geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "1d4b6def-5dd3-49fe-ad3d-b3a7f05d9c5a"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Energieeffizienz-Umsetzungsgesetz (StEeffUG) erlassen und das Steiermärkische Baugesetz, das Steiermärkische EU-Rechtsvorschriften-Begleitgesetz und das Steiermärkische Elektrizitätswirtschafts- und -organisationsgesetz 2005 geändert werden",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "5b0bf07f-c516-4d5d-81c8-754c91c2a217"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Landesverwaltungsgerichtsgesetz geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "db1627a9-3128-41ef-9b75-4788b706d69f"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Landes-Gleichbehandlungsgesetz 2023 geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "4b1988df-304d-44d5-aea5-4171af2cf395"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Gesetz über die Unterweisung in Wintersportarten (Steiermärkisches Schischulgesetz 1997) geändert wird ",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "47452605-5185-4f54-94a7-6e4181a93410"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Naturschutzgesetz 2017 und das Gesetz über Einrichtungen zum Schutz der Umwelt geändert werden",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "f1aac8d4-2f38-4a87-91a6-831cae2646a6"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Jagdgesetz 1986 geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "ca37af70-2baf-4036-bdbc-c6222af05af8"
+ },
+ {
+  "status": {
+   "value": "CLOSED",
+   "text": "Abgeschlossen"
+  },
+  "subject": "Entwurf eines Gesetzes, mit dem das Steiermärkische Seveso-Betriebe Gesetz 2017 geändert wird",
+  "type": {
+   "value": "BEGUTACHTUNGSVERFAHREN",
+   "text": "Begutachtungsverfahren (§ 24 GeoLT iVm Art 68 L-VG)"
+  },
+  "uuid": "569af1a4-93f5-4285-bef6-4ef9de12a0db"
+ }
+]

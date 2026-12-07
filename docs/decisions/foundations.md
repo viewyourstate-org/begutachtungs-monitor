@@ -127,8 +127,8 @@ holds, and the other areas: `docs/decisions.md`.
   anchor known to be linked from outside: `/impressum#imp-license` keeps
   answering as an empty target at the top of `#license` (`ProseSection`'s
   `formerId`).
-- **Upstream blocks are respected, not circumvented:** one request per second
-  and a two-hour pause after a 403 at Steiermark's firewall; EUR-Lex's bot
+- **Upstream blocks are respected, not circumvented:** one request every ten
+  seconds (03.12.2026) and a two-hour pause after a 403 at Steiermark's firewall; EUR-Lex's bot
   check is not bypassed, only the Cellar is queried (§12.64, §12.66). The
   `User-Agent` is never changed to get past a block, and a probe of a Land's
   site goes through the shared session and its pace too
@@ -136,7 +136,7 @@ holds, and the other areas: `docs/decisions.md`.
   (30.11.2026, `pauseFile.ts`), because a deploy that forgot it asked into
   the block again. The drafts of its closed periods are on disk too
   (`stmkPastStore.ts`), so a restart reads their lists and not their 170
-  pages. A local test does not show where a
+  drafts. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
 - **A `robots.txt` that excludes everything is a question to the publisher;
