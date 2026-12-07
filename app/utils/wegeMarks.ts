@@ -15,11 +15,19 @@
  */
 import type { WegCell } from './wege'
 
+/*
+ * IN A CONTRAST THEME (forced colours) the browser drops backgrounds, and
+ * the three drawn marks were empty boxes (review, 07.12.2026). So the two
+ * filled ones keep their fill in the system's text colours, the station's
+ * in `CanvasText` and the blue square's in `LinkText`, and the grey dot
+ * becomes a ring in `CanvasText`: full, ring and dash still tell always,
+ * in some cases and never apart. Words for screen readers are unchanged.
+ */
 export const WEG_MARK_CLASS: Record<WegCell, string> = {
-  durch: 'inline-block size-2.5 rounded-full bg-ink',
-  stellungnahme: 'inline-block size-3.5 rounded-[3px] bg-accent',
+  durch: 'inline-block size-2.5 rounded-full bg-ink forced-colors:forced-color-adjust-none forced-colors:bg-[CanvasText]',
+  stellungnahme: 'inline-block size-3.5 rounded-[3px] bg-accent forced-colors:forced-color-adjust-none forced-colors:bg-[LinkText]',
   entfaellt: 'text-ink-secondary',
-  offen: 'inline-block size-2.5 rounded-full bg-fill-mid',
+  offen: 'inline-block size-2.5 rounded-full bg-fill-mid forced-colors:border forced-colors:border-[CanvasText]',
 }
 
 export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahme: '', entfaellt: '–', offen: '' }

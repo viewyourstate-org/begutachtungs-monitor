@@ -9,6 +9,7 @@ import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations,
 import { citeLineDe } from '#shared/utils/citations'
 import { firstTextNameOf } from '#shared/utils/lawStations'
 import { GP_RE, parseInr } from '#shared/utils/gp'
+import { carriesDraft } from '#shared/utils/motionPath'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import { NO_COMPARISON_DE, carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe } from '~/utils/itemKind'
@@ -63,10 +64,13 @@ const ityp = computed(() => itypOfKind(String(route.params.kind ?? '')) ?? 'I')
 const inr = computed(() => Number(route.params.inr ?? 0))
 const url = computed(() => vorlageApiBase(gp.value, ityp.value, inr.value))
 /** The map card's way out: the overview of all paths; this page's own row
- *  only where the law came without a Begutachtung (`wegFor`). */
+ *  only where the law came without a Begutachtung, or a committee's motion
+ *  by whether it carries a draft (`wegFor`). */
 const vorlageWeg = computed(() => {
   const d = data.value
-  const id = d ? wegFor({ source: 'vorlage', ityp: d.ityp, withoutBegutachtung: d.withoutBegutachtung, itemKind: d.itemKind }) : null
+  const id = d
+    ? wegFor({ source: 'vorlage', ityp: d.ityp, withoutBegutachtung: d.withoutBegutachtung, itemKind: d.itemKind, carriesDraft: (d.carriedDrafts ?? []).some((c) => carriesDraft(c.path)) })
+    : null
   return id ? wegHref(id) : '/wege'
 })
 const isAntrag = computed(() => ityp.value === 'A')

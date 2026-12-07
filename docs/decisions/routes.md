@@ -119,7 +119,9 @@ not yet followed, or the EU cycle, starts there.
   „Gesetz aus einem Entwurf eines Ministeriums" (als Regierungsvorlage, als
   Initiativantrag, als Ausschussantrag), „Gesetz ohne Entwurf"
   (Regierungsvorlage, Initiativantrag, Ausschussantrag, Gesetzesantrag des
-  Bundesrates, Volksbegehren), „Jedes Gesetz" (mit Volksabstimmung),
+  Bundesrates, Volksbegehren), „Nach jedem Gesetz möglich"
+  (Volksabstimmung; „Jedes Gesetz" read as „every law goes to a
+  referendum", review),
   „Verordnung", „Vertrag"; the Länder's the same way, „ohne zugeordneten
   Entwurf" last in its group, as it is the monitor's matching gap and no
   route. A heading says the start once, a row only how it goes on
@@ -131,7 +133,11 @@ not yet followed, or the EU cycle, starts there.
   keeps its heading even with one row: without it the row read as part of
   the subgroup above. Rejected: parallel labels in one flat list
   („Entwurf → Initiativantrag"), which repeat the start in every row and
-  read badly aloud. Ids, links and cells did not change.
+  read badly aloud. Ids, links and cells did not change. A committee's
+  motion's page leads to „als Ausschussantrag" when it carries a ministry's
+  draft (`carriesDraft`), to „Ausschussantrag" otherwise (`wegFor`); until
+  the branch review it led to its own row whatever was known, which under
+  „Gesetz ohne Entwurf" claimed no draft where there was one.
 - **„Je nach Fall" is a grey dot** (07.12.2026, maintainer; `wegeMarks.ts`),
   the station dot's size in `/rechtslage`'s grey for „only some", so a row
   reads always · in some cases · never (ink dot, grey dot, dash). The „?"

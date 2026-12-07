@@ -44,12 +44,12 @@
  * `tbody` with the heading as its `rowgroup` header, and each row shows
  * only how it goes on (`short`). Screen readers do not announce a rowgroup
  * header reliably, so the row's name for them is its full `label`; the
- * short one is for the eye only. A group without subgroups stands as one
- * block under its bar, as before.
+ * short one is for the eye only. A group without subgroups is one block
+ * without a heading (`WegMatrixBlock`), under its bar as before.
  *
  * All copy is in `app/utils/wege.ts`.
  */
-import { WEGE_COPY, type WegCell, type WegMatrix, type WegMatrixGroup, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegStationLabel } from '~/utils/wege'
+import { WEGE_COPY, type WegCell, type WegMatrix, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegStationLabel } from '~/utils/wege'
 import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SECTION_BAR, WEG_SUBSECTION_HEAD } from '~/utils/wegeMarks'
 
 defineProps<{
@@ -85,9 +85,6 @@ const STATION_COL = 'w-30 px-1.5'
  * the hover every link has. */
 const MARK_LINK = 'group/mark -my-2 inline-flex min-h-target min-w-9 items-center justify-center rounded py-2 align-middle'
 const MARK_LINK_LINE = 'absolute bottom-0 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full group-hover/mark:bg-link'
-
-/* A group's blocks: its subgroups, or the group itself as one block without a heading. */
-const blocksOf = (group: WegMatrixGroup) => group.sections ?? [{ key: group.key, label: null, rows: group.rows }]
 
 /* A cell's mark is shown on the phone's rail with its word only where the dot alone would not say it. */
 const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
@@ -133,11 +130,18 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
            the page scrolls it into view: WCAG 2.2 2.4.11, focus not hidden
            under the sticky row. -->
       <template v-for="group in matrix.groups" :key="group.key">
-        <tbody v-for="(block, bi) in blocksOf(group)" :key="block.key" :class="ROW_SCROLL">
+        <tbody v-for="(block, bi) in group.blocks" :key="block.key" :class="ROW_SCROLL">
+          <!-- The bar heads the group's rows only where they are one block.
+               Above subgroups it is a plain cell: a `th` without a group of
+               its own is left to the browser's guess, and the caption names
+               the level anyway; each subgroup's heading heads its block. -->
           <tr v-if="bi === 0">
-            <th :colspan="matrix.stations.length + 1" :scope="block.label ? undefined : 'rowgroup'" :class="WEG_SECTION_BAR">
+            <th v-if="!block.label" :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SECTION_BAR">
               {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary">: {{ group.note }}</span>
             </th>
+            <td v-else :colspan="matrix.stations.length + 1" :class="WEG_SECTION_BAR">
+              {{ group.label }}<span v-if="group.note" class="font-normal text-ink-secondary">: {{ group.note }}</span>
+            </td>
           </tr>
           <tr v-if="block.label">
             <th :colspan="matrix.stations.length + 1" scope="rowgroup" :class="WEG_SUBSECTION_HEAD">
@@ -213,7 +217,7 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'offen'])
         <h2 :id="`wege-${matrix.id}-${group.key}`" :class="WEG_SECTION_BAR">
           {{ group.label }}<span v-if="group.note" class="block font-normal text-ink-secondary">{{ group.note }}</span>
         </h2>
-        <template v-for="block in blocksOf(group)" :key="block.key">
+        <template v-for="block in group.blocks" :key="block.key">
           <h3 v-if="block.label" :class="WEG_SUBSECTION_HEAD">
             {{ block.label }}
           </h3>

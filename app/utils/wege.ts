@@ -178,7 +178,9 @@ export interface Weg {
    * says the rest (`WEG_SECTIONS`, 07.12.2026): „als Initiativantrag" under
    * „Gesetz aus einem Entwurf eines Ministeriums". Absent where `label` is
    * short enough. `label` stays the name that stands alone: a screen
-   * reader hears it, and a blue mark's link is named by it.
+   * reader hears it, and a blue mark's link is named by it. It contains
+   * the short name, so a link's name holds its visible words (WCAG 2.5.3,
+   * `tests/wege.test.ts`).
    */
   short?: string
   /** The list filtered to this kind; null where the list has no filter for it. */
@@ -489,7 +491,7 @@ export const WEGE: readonly Weg[] = [
     id: 'gesetz-volksabstimmung',
     level: 'bund',
     label: 'Gesetz mit Volksabstimmung',
-    short: 'mit Volksabstimmung',
+    short: 'Volksabstimmung',
     note: 'nach dem Beschluss, vor der Kundmachung; das Ergebnis entscheidet',
     noteLink: null,
     source: BMI_REFERENDA,
@@ -506,9 +508,9 @@ export const WEGE: readonly Weg[] = [
   {
     id: 'verordnung',
     level: 'bund',
-    label: 'Verordnungsentwurf',
+    // The full name holds the short one (WCAG 2.5.3: a link's name contains its visible words); „eines Ministeriums" was the note until 07.12.2026.
+    label: 'Verordnung, Entwurf eines Ministeriums',
     short: 'Entwurf eines Ministeriums',
-    // „eines Ministeriums" was the note until 07.12.2026; the short label says it now.
     note: null,
     noteLink: null,
     notFollowed: null,
@@ -607,7 +609,8 @@ export const WEGE: readonly Weg[] = [
   {
     id: 'landesgesetz',
     level: 'land',
-    label: 'Landesgesetz',
+    // The full name holds the short one (WCAG 2.5.3).
+    label: 'Landesgesetz, Entwurf der Landesregierung',
     short: 'Entwurf der Landesregierung',
     note: 'Begutachtung je Land verschieden geregelt',
     noteLink: LAND_LAW_LINK,
@@ -716,7 +719,7 @@ export const WEGE: readonly Weg[] = [
     id: 'landesgesetz-volksabstimmung',
     level: 'land',
     label: 'Landesgesetz mit Volksabstimmung',
-    short: 'mit Volksabstimmung',
+    short: 'Volksabstimmung',
     note: 'nach dem Beschluss; in fünf Ländern auch auf Verlangen der Wahlberechtigten',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: 'Quellen nicht geprüft',
@@ -744,7 +747,13 @@ export const WEGE: readonly Weg[] = [
   },
 ]
 
-/** The level groups in table order, each with its rows. */
+/** One subgroup: its heading and its rows' ids. */
+export interface WegSection {
+  key: string
+  label: string
+  rows: readonly WegId[]
+}
+
 /**
  * The subgroups of a level's table, by where a text starts (07.12.2026,
  * maintainer: „same starting points grouped"). A law from a draft that
@@ -755,17 +764,12 @@ export const WEGE: readonly Weg[] = [
  * `WEGE`'s; every row of a level stands in exactly one subgroup
  * (`tests/wege.test.ts`).
  */
-export interface WegSection {
-  key: string
-  label: string
-  rows: readonly WegId[]
-}
-
 export const WEG_SECTIONS: Record<WegLevel, readonly WegSection[]> = {
   bund: [
     { key: 'gesetz-mit-entwurf', label: 'Gesetz aus einem Entwurf eines Ministeriums', rows: ['gesetz', 'gesetz-als-antrag', 'gesetz-als-ausschussantrag'] },
     { key: 'gesetz-ohne-entwurf', label: 'Gesetz ohne Entwurf', rows: ['vorlage-ohne-begutachtung', 'antrag-ohne-begutachtung', 'ausschussantrag', 'bundesrat-antrag', 'volksbegehren'] },
-    { key: 'jedes-gesetz', label: 'Jedes Gesetz', rows: ['gesetz-volksabstimmung'] },
+    // „Nach jedem Gesetz möglich", not „Jedes Gesetz": over „Volksabstimmung" that read as „every law goes to a referendum" (review, 07.12.2026).
+    { key: 'jedes-gesetz', label: 'Nach jedem Gesetz möglich', rows: ['gesetz-volksabstimmung'] },
     { key: 'verordnung', label: 'Verordnung', rows: ['verordnung', 'verordnung-ohne-begutachtung', 'regulierungsbehoerde'] },
     // „Vertrag", not „Staatsvertrag": the row's name says that already; a heading-less block read as part of „Verordnung" above it.
     { key: 'vertrag', label: 'Vertrag', rows: ['staatsvertrag'] },
@@ -774,26 +778,26 @@ export const WEG_SECTIONS: Record<WegLevel, readonly WegSection[]> = {
     { key: 'landesgesetz-mit-entwurf', label: 'Landesgesetz aus einem Entwurf', rows: ['landesgesetz'] },
     // „ohne zugeordneten Entwurf" is the monitor's matching gap, not a route: last, in its own words.
     { key: 'landesgesetz-ohne-entwurf', label: 'Landesgesetz ohne Entwurf', rows: ['landtag-antrag', 'landes-volksbegehren', 'landes-initiative', 'landesgesetz-ohne-entwurf'] },
-    { key: 'jedes-landesgesetz', label: 'Jedes Landesgesetz', rows: ['landesgesetz-volksabstimmung'] },
+    { key: 'jedes-landesgesetz', label: 'Nach jedem Landesgesetz möglich', rows: ['landesgesetz-volksabstimmung'] },
     { key: 'landesverordnung', label: 'Verordnung', rows: ['landesverordnung'] },
   ],
 }
 
-export function wegGroups(): { level: WegLevel; label: string; note: string | null; rows: Weg[]; sections: { key: string; label: string; rows: Weg[] }[] }[] {
-  return (['bund', 'land'] as const).map((level) => {
-    const sections = WEG_SECTIONS[level].map((sec) => ({
-      key: sec.key,
-      label: sec.label,
-      rows: sec.rows.map((id) => WEGE.find((w) => w.id === id)!),
-    }))
-    return {
-      level,
-      label: WEG_LEVEL_LABEL[level],
-      note: WEG_LEVEL_NOTE[level],
-      rows: sections.flatMap((sec) => sec.rows),
-      sections,
-    }
-  })
+/** A row by its id; an id with no row in `WEGE` is a mistake in `WEG_SECTIONS` and says so at once. */
+function wegById(id: WegId): Weg {
+  const weg = WEGE.find((w) => w.id === id)
+  if (!weg) throw new Error(`WEG_SECTIONS names „${id}", which WEGE has no row for`)
+  return weg
+}
+
+/** The level groups in table order, each as its subgroups (`WEG_SECTIONS`). */
+export function wegGroups(): { level: WegLevel; label: string; note: string | null; blocks: WegMatrixBlock<Weg>[] }[] {
+  return (['bund', 'land'] as const).map((level) => ({
+    level,
+    label: WEG_LEVEL_LABEL[level],
+    note: WEG_LEVEL_NOTE[level],
+    blocks: WEG_SECTIONS[level].map((sec) => ({ key: sec.key, label: sec.label, rows: sec.rows.map(wegById) })),
+  }))
 }
 
 /** What a cell says in words — beside the mark, or for a screen reader. */
@@ -873,14 +877,34 @@ export interface WegMatrixRow {
   openSkip?: readonly string[]
 }
 
+/**
+ * Rows under a group's bar: under a heading of their own (a subgroup,
+ * `WEG_SECTIONS`), or, with `label` null, directly under the bar. One shape
+ * for every matrix (branch review, 07.12.2026), so the matrix draws one way
+ * and a row stands in exactly one place.
+ */
+export interface WegMatrixBlock<R extends WegMatrixRow = WegMatrixRow> {
+  key: string
+  label: string | null
+  rows: R[]
+}
+
 export interface WegMatrixGroup {
   key: string
   label: string
   /** What the group's bar adds to its name, as `WEG_LEVEL_NOTE` does. */
   note: string | null
-  rows: WegMatrixRow[]
-  /** Subgroups under the group's bar, each under a heading of its own (`WEG_SECTIONS`); absent where the rows stand directly under the bar. `rows` holds them all, in this order. */
-  sections?: { key: string; label: string; rows: WegMatrixRow[] }[]
+  blocks: WegMatrixBlock[]
+}
+
+/** A group's rows in their order, across its blocks. */
+export function wegGroupRows(group: Pick<WegMatrixGroup, 'blocks'>): WegMatrixRow[] {
+  return group.blocks.flatMap((b) => b.rows)
+}
+
+/** A group whose rows stand directly under its bar: one block without a heading. */
+function wegPlainGroup(g: { key: string; label: string; note: string | null; rows: WegMatrixRow[] }): WegMatrixGroup {
+  return { key: g.key, label: g.label, note: g.note, blocks: [{ key: g.key, label: null, rows: g.rows }] }
 }
 
 export interface WegMatrix {
@@ -999,7 +1023,7 @@ export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
     label: WEG_LEVEL_STATION_LABEL[g.level][s.id] ?? s.label,
     href: s.href && g.level === 'land' ? `${s.href}&${SOURCE_PARAM}=${LAENDER_SOURCES}` : s.href,
   })),
-  groups: [{ key: g.level, label: g.label, note: g.note, rows: g.rows, sections: g.sections }],
+  groups: [{ key: g.level, label: g.label, note: g.note, blocks: g.blocks }],
 }))
 
 /**
@@ -1030,7 +1054,7 @@ export const EU_MATRIX: WegMatrix = {
   caption: 'Wege eines EU-Rechtsakts, nach Station',
   pathColumn: 'Weg',
   stations: EU_STATIONS,
-  groups: [{
+  groups: [wegPlainGroup({
     key: 'eu',
     label: 'EU-Rechtsakt',
     // No note (16.11.2026): where one gives feedback is the legend's blue and the rows' link, as in every other bar.
@@ -1116,7 +1140,7 @@ export const EU_MATRIX: WegMatrix = {
         stationLabels: { vorschlag: 'Rechtsakt der Kommission' },
       },
     ],
-  }],
+  })],
 }
 
 /**
@@ -1141,7 +1165,7 @@ export const ECI_MATRIX: WegMatrix = {
   caption: 'Weg einer Europäischen Bürgerinitiative, nach Station',
   pathColumn: 'Weg',
   stations: ECI_STATIONS,
-  groups: [{
+  groups: [wegPlainGroup({
     key: 'eci',
     label: 'Europäische Bürgerinitiative',
     note: null,
@@ -1170,7 +1194,7 @@ export const ECI_MATRIX: WegMatrix = {
         takePart: 'Unterstützung möglich',
       },
     ],
-  }],
+  })],
 }
 
 /**
@@ -1211,7 +1235,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   caption: 'Wege eines Anliegens an das Parlament, nach Station',
   pathColumn: 'Weg',
   stations: ANLIEGEN_STATIONS,
-  groups: [{
+  groups: [wegPlainGroup({
     key: 'anliegen',
     // „an das Parlament" since 16.11.2026: the Petition an den Bundesrat is a row.
     label: 'Anliegen an das Parlament',
@@ -1309,7 +1333,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
         stationLabels: { nationalrat: 'Bundesrat' },
       },
     ],
-  }],
+  })],
 }
 
 /** Every matrix, each page's in its order: the national ones, then the objects with rails of their own. */
@@ -1624,7 +1648,7 @@ export function wegePageMatrices(page: WegePage): WegMatrix[] {
 
 /** Every row a page draws, in its order. */
 export function wegePageRows(page: WegePage): WegMatrixRow[] {
-  return wegePageMatrices(page).flatMap((m) => m.groups.flatMap((g) => g.rows))
+  return wegePageMatrices(page).flatMap((m) => m.groups.flatMap(wegGroupRows))
 }
 
 /* The ways to take part the blue mark stands for, in the legend's order. */
@@ -1722,7 +1746,7 @@ export function euWegFor(f: EuWegFacts): EuWegId | null {
 export type WegFacts =
   | { source: 'ministerialentwurf'; viaAntrag: boolean; viaAusschussantrag?: boolean }
   | { source: 'ris'; kind: RisConsultationKind }
-  | { source: 'vorlage'; ityp: 'I' | 'A'; withoutBegutachtung: boolean; itemKind?: ProcedureItemKind }
+  | { source: 'vorlage'; ityp: 'I' | 'A'; withoutBegutachtung: boolean; itemKind?: ProcedureItemKind; carriesDraft?: boolean }
   | { source: 'land'; kind: LandDraftKind }
   | { source: 'landesgesetz' }
 
@@ -1735,9 +1759,12 @@ export function wegFor(f: WegFacts): WegId | null {
       // Vereinbarungen (`RIS_KIND_LABEL`): no row fits for certain.
       return f.kind === 'verordnung' ? 'verordnung' : f.kind === 'gesetz' ? 'gesetz' : null
     case 'vorlage':
-      // A committee's motion walks its own row, whatever is known about a
-      // Begutachtung: the row is the kind of item, not its outcome.
-      if (f.itemKind === 'ausschussantrag') return 'ausschussantrag'
+      // A committee's motion that carries a ministry's draft walks that
+      // draft's row, „als Ausschussantrag"; any other its own, now under
+      // „Gesetz ohne Entwurf" (maintainer, 07.12.2026, branch review: „its
+      // own row, whatever is known" sent a motion with a draft to a row that
+      // says it had none).
+      if (f.itemKind === 'ausschussantrag') return f.carriesDraft ? 'gesetz-als-ausschussantrag' : 'ausschussantrag'
       if (f.itemKind === 'bundesratsantrag') return 'bundesrat-antrag'
       if (f.itemKind === 'staatsvertrag') return 'staatsvertrag'
       if (!f.withoutBegutachtung) return null
