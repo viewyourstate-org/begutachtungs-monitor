@@ -51,9 +51,9 @@ function petitionRow(inr: number): unknown[] {
 }
 
 /** A list-101 row of a Bürgerinitiative of GP XXVIII. */
-function biRow(inr: number): unknown[] {
+function biRow(inr: number, date = 20241024): unknown[] {
   const r: unknown[] = new Array(36).fill(null)
-  Object.assign(r, { 0: 'XXVIII', 1: 'BI', 2: inr, 6: `Bürgerinitiative ${inr}`, 7: `${inr}/BI`, 8: 20241024, 14: `/gegenstand/XXVIII/BI/${inr}` })
+  Object.assign(r, { 0: 'XXVIII', 1: 'BI', 2: inr, 6: `Bürgerinitiative ${inr}`, 7: `${inr}/BI`, 8: date, 14: `/gegenstand/XXVIII/BI/${inr}` })
   return r
 }
 
@@ -168,6 +168,13 @@ describe('the list answers within one budget for lists and records together', ()
       ['buergerinitiative', 7, 'unread'],
     ])
     expect(fetchGegenstand).toHaveBeenCalledTimes(4)
+  })
+
+  // A carried item is taken up on the period's first day (all 109 in XXV–XXVIII): a later one without its record is known not to be carried.
+  it('calls a missing record unread only for a row taken up on the period\'s first day', async () => {
+    upstream({ list101: { BI: [biRow(7), biRow(30, 20250312)] }, record: () => 'never' })
+    const { value } = await timed(getAnliegenRows('XXVIII', 'XXVIII'))
+    expect(value!.rows.map((r) => [r.root.inr, r.carriedFrom])).toEqual([[7, 'unread'], [30, null]])
   })
 
   it('counts the list reads into the budget: lists late, records get only what is left', async () => {

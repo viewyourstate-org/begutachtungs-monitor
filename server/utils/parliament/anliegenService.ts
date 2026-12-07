@@ -32,7 +32,7 @@ import {
   anliegenParliamentUrl,
   anliegenStateOf,
 } from '#shared/utils/anliegen'
-import { gpHasEnded } from '#shared/utils/gp'
+import { gpHasEnded, gpWindow } from '#shared/utils/gp'
 import { withinBudget } from '../http/budget'
 import { mapWithConcurrency } from '../pool'
 import { LIST_STALE_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
@@ -386,6 +386,19 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
  * 502 only where every kind failed: then there is no list to show, and the
  * page shows the failure, not an empty list.
  */
+/**
+ * Whether a row whose record did not arrive may be one carried from the
+ * previous period: only a Bürgerinitiative or Volksbegehren taken up on the
+ * period's first day, or without a day. Measured 07.12.2026 over XXV–XXVIII:
+ * all 109 carried items arrived on that day, and no other item did; so a
+ * later row is known not to be carried, and only the first day's are
+ * „unread" (review: a cold cache cast doubt on every unread row).
+ */
+function mayBeCarried(entry: { root: AnliegenRoot; arrivedAt: string | null }, gp: string): boolean {
+  if (!anliegenCanBeCarried(entry.root.kind)) return false
+  return entry.arrivedAt === null || entry.arrivedAt === gpWindow(gp)?.from
+}
+
 export async function getAnliegenRows(gp: string, currentGp: string): Promise<AnliegenListResponse> {
   const deadline = Date.now() + LIST_BUDGET_MS
   const left = () => Math.max(0, deadline - Date.now())
@@ -438,8 +451,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
       // No row for the item in an answer that came is no answer either.
       open: row ? row.active : null,
       counts: countsOf(row),
-      // A record not in: whether it was carried is not known for the kinds that can be.
-      carriedFrom: r ? r.carriedFrom : anliegenCanBeCarried(entry.root.kind) ? 'unread' : null,
+      // A record not in: whether it was carried is not known for the kinds that can be (`mayBeCarried`).
+      carriedFrom: r ? r.carriedFrom : mayBeCarried(entry, gp) ? 'unread' : null,
     }
   }
   return {

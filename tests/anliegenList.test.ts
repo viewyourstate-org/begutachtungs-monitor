@@ -515,7 +515,7 @@ describe('a Bürgerinitiative or Volksbegehren carried from the previous period 
   it('shares one bracket with the Bundesrat’s part', () => {
     const rows = [carried('buergerinitiative', 1), row('petition-bundesrat', 2, { root: { gp: 'BR', kind: 'petition-bundesrat', inr: 2 }, arrivedAt: '2025-03-01' })]
     expect(anliegenCountLineDe('XXVIII', rows, 'alle', false))
-      .toBe(`2 in der XXVIII. Gesetzgebungsperiode (1 Bürgerinitiative aus der ${GP} übernommen; davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens), 0 davon offen`)
+      .toBe(`2 in der XXVIII. Gesetzgebungsperiode (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens; 1 Bürgerinitiative aus der ${GP} übernommen), 0 davon offen`)
   })
 
   // A span counts only what arrived in it: a carried row was taken up, not filed, and is named instead.
