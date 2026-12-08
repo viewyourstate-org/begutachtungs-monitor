@@ -32,6 +32,7 @@
  * lead is no step of the procedure, so its absence is no gap (as
  * `vorblattZiele.ts`).
  */
+import type { WortlautRefusal } from '../../../shared/types'
 import { erlParagraphsOfHtml } from './takenUpFinder'
 
 /** The sentence that opens the Wortlaut, whatever the line breaks. */
@@ -70,7 +71,7 @@ function nameKey(s: string): string {
  * only repeats it is the name, not the demand.
  */
 export function volksbegehrenWortlaut(html: string, title: string): VolksbegehrenWortlaut | null {
-  return wortlautOf(erlParagraphsOfHtml(html), title)
+  return readWortlaut(erlParagraphsOfHtml(html), title).wortlaut
 }
 
 /**
@@ -96,15 +97,32 @@ export const MAX_DEMAND_CHARS = 1500
 const STREET_ADDRESS = /[A-Za-zÄÖÜäöüß-]+(?:straße|strasse|gasse|weg|platz|allee|ring|zeile)\s+\d+/i
 const PERSONAL_MARKS = /\bgeb(?:\.|oren\b)|stellvertret|\bwohnhaft\b/i
 
-function passesGuards(demand: readonly string[], endedAtBoundary: boolean): boolean {
-  if (!endedAtBoundary) return false
+/*
+ * A refusal is said (08.12.2026, maintainer): logged, an issue opened by
+ * the Uptime workflow, and „Nicht lesbar" on the page (`WortlautRefusal`).
+ * Each means the Beilage's form is not the one read.
+ */
+
+/** The first guard a demand fails, or null where it passes all. */
+function guardOf(demand: readonly string[], endedAtBoundary: boolean): WortlautRefusal | null {
+  if (!endedAtBoundary) return 'no-boundary'
   const text = demand.join(' ')
-  return text.length <= MAX_DEMAND_CHARS && !STREET_ADDRESS.test(text) && !PERSONAL_MARKS.test(text)
+  if (text.length > MAX_DEMAND_CHARS) return 'too-long'
+  if (STREET_ADDRESS.test(text)) return 'address'
+  if (PERSONAL_MARKS.test(text)) return 'personal'
+  return null
 }
 
-function wortlautOf(paragraphs: readonly string[], title: string): VolksbegehrenWortlaut | null {
+/** The demand, or why it was not taken; exactly one of the two. */
+interface WortlautReading {
+  wortlaut: VolksbegehrenWortlaut | null
+  refused: WortlautRefusal | null
+}
+
+function readWortlaut(paragraphs: readonly string[], title: string): WortlautReading {
+  const refused = (why: WortlautRefusal): WortlautReading => ({ wortlaut: null, refused: why })
   const start = paragraphs.findIndex((p) => WORTLAUT_OPENS.test(p))
-  if (start < 0) return null
+  if (start < 0) return refused('no-opening')
   // The demand may begin in the opening paragraph itself, after its colon.
   const rest = paragraphs[start]!.split(WORTLAUT_OPENS)[1]?.trim() ?? ''
   const following = [...(rest ? [rest] : []), ...paragraphs.slice(start + 1)]
@@ -121,8 +139,10 @@ function wortlautOf(paragraphs: readonly string[], title: string): Volksbegehren
   }
   const key = nameKey(title)
   if (demand.length && key && nameKey(demand[0]!) === key) demand.shift()
-  if (!demand.length || !passesGuards(demand, endedAtBoundary)) return null
-  return { paragraphs: demand, reasons }
+  if (!demand.length) return refused('empty')
+  const failed = guardOf(demand, endedAtBoundary)
+  if (failed) return refused(failed)
+  return { wortlaut: { paragraphs: demand, reasons }, refused: null }
 }
 
 // ---------------------------------------------------------------------------
@@ -183,13 +203,15 @@ export function volksbegehrenResult(html: string): VolksbegehrenResult | null {
   return resultOf(erlParagraphsOfHtml(html))
 }
 
-/** What the page takes from one Beilage, read once: the demand and the result. */
+/** What the page takes from one Beilage, read once: the demand or why it was refused, and the result. */
 export interface VolksbegehrenBeilage {
   wortlaut: VolksbegehrenWortlaut | null
+  /** Why no demand was taken; null where one was. */
+  refused: WortlautRefusal | null
   result: VolksbegehrenResult | null
 }
 
 export function readVolksbegehrenBeilage(html: string, title: string): VolksbegehrenBeilage {
   const paragraphs = erlParagraphsOfHtml(html)
-  return { wortlaut: wortlautOf(paragraphs, title), result: resultOf(paragraphs) }
+  return { ...readWortlaut(paragraphs, title), result: resultOf(paragraphs) }
 }

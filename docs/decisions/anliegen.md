@@ -233,9 +233,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   XXII–XXVIII, the 54th a PDF. Section „2." of a Beilage names the
   Bevollmächtigte, private persons, so the reader stops before it and the
   Beilage is fetched outside the shared document cache, which keeps a page
-  whole; only the demand and the result's numbers are cached
-  (`volksbegehren-beilage-v3`). A lead
-  that is late, failed or not in the form is no gap: the lead is no step.
+  whole; only the demand, the result's numbers and a refusal's reason are
+  cached (`volksbegehren-beilage-v4`). A lead that is late, or whose
+  Beilage failed or is a PDF only, is no gap: the lead is no step. A
+  demand the reader refused is one (below).
   The maintainer decided all of this on 08.12.2026: the tag left out, the
   lead shipped on our reading that a Beilage of the Nationalrat is an
   official text (no licence is claimed on `/quellen`), and a demand that
@@ -248,8 +249,17 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   says the cut went wrong: one that ran to the document's end instead of
   „Begründung" or section „2.", one over 1,500 characters (the longest of
   the 53: 1,123), one with a street address, „geb.", „wohnhaft" or a
-  „Stellvertret…" (`passesGuards`). Such a Volksbegehren shows its count
-  and no Wortlaut. All 53 pass. What the guards do not catch is a name
+  „Stellvertret…" (`guardOf`). Such a Volksbegehren shows its count and
+  no Wortlaut. All 53 pass. **A refusal is said three ways** (maintainer,
+  08.12.2026), each from the detail's `wortlautUnreadable` and its reason
+  (`WortlautRefusal`: no opening sentence, no demand, no boundary, too
+  long, an address, a personal mark): the server logs it once, when the
+  Beilage is read; the page says „Nicht lesbar: der Wortlaut dieses
+  Volksbegehrens; er steht in der Beilage." in „Eingelangt"; and the
+  Uptime workflow asks the detail of every Volksbegehren of the running
+  period and opens an issue labelled `volksbegehren-wortlaut`, which
+  closes itself once none is refused. A refused Wortlaut is a reading that
+  failed, so it is a gap, as a late lead is not. What the guards do not catch is a name
   inside a demand of the right shape: in 53 none, and the text is already
   public in Parliament's Beilage; the price, accepted, is that such a name
   would stand until someone sees it. Rejected the same day: a list of

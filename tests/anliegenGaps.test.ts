@@ -70,6 +70,14 @@ describe('each gap stands in the section of its step', () => {
     }
   })
 
+  it('Volksbegehren: a refused Wortlaut is „Nicht lesbar“ in its Einlangen, with the Beilage linked; one not read says nothing', () => {
+    const d = detail('XXVIII-I-2')
+    const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'
+    const gaps = gapsBySection(anliegenView({ ...d, wortlautUnreadable: { reason: 'no-boundary', url } }))
+    expect(gaps.eingebracht).toEqual(['Nicht lesbar: der Wortlaut dieses Volksbegehrens; er steht in der Beilage.'])
+    expect(gapsBySection(anliegenView(d)).eingebracht).toBeUndefined()
+  })
+
   it('Volksbegehren: its Begründung is a row linking the Beilage, only where one follows the demand', () => {
     const d = detail('XXVIII-I-2')
     const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'

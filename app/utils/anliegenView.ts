@@ -967,6 +967,11 @@ const GAPS_DE = {
   administration: 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
   whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.',
   afterBundesrat: 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
+  wortlautUnreadable: (href: string): AnliegenFact => ({
+    text: 'der Wortlaut dieses Volksbegehrens; er steht in der ',
+    link: { href, label: 'Beilage', external: true },
+    after: '.',
+  }),
   addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
   whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.',
   volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
@@ -1006,6 +1011,13 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
 
   // A Volksbegehren's Unterstützung and Eintragung are no gap: they stand
   // at the Innenministerium, a station of their own (`registrationStep`).
+  // Its Wortlaut is one where the Beilage was read and its demand refused
+  // (08.12.2026, maintainer): a reading that failed, „Nicht lesbar", with
+  // the Beilage linked. A Beilage not read at all (a PDF only, late) stays
+  // silent: no lead is no gap.
+  if (d.wortlautUnreadable) {
+    out.push({ at: 'eingebracht', gap: { kind: 'unreadable', ...GAPS_DE.wortlautUnreadable(d.wortlautUnreadable.url) } })
+  }
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
   if (course.committee?.statementRequests.some((r) => r.adopted)) {

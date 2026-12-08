@@ -117,3 +117,17 @@ describe('volksbegehrenWortlaut — the guards a new, unread demand passes', () 
     expect(demandOf(['Wir fordern X.', '1. Stellvertreterin: Name Platzhalter'])).toBeNull()
   })
 })
+
+describe('readVolksbegehrenBeilage — why a demand was refused', () => {
+  const refusal = (body: string) => readVolksbegehrenBeilage(body, 'Y').refused
+
+  it('names each refusal, and none where the demand is taken', () => {
+    expect(readVolksbegehrenBeilage(beilage('XXVIII-I-2'), 'Volksbegehren "Essen nicht wegwerfen!"').refused).toBeNull()
+    expect(refusal('<p>Ein anderes Dokument.</p>')).toBe('no-opening')
+    expect(refusal(`${OPENING}<p>Begründung:</p>`)).toBe('empty')
+    expect(refusal(`${OPENING}<p>Wir fordern X.</p>`)).toBe('no-boundary')
+    expect(refusal(`${OPENING}<p>${'Wir fordern X. '.repeat(120)}</p><p>Begründung:</p>`)).toBe('too-long')
+    expect(refusal(`${OPENING}<p>Musterstraße 12</p><p>Begründung:</p>`)).toBe('address')
+    expect(refusal(`${OPENING}<p>wohnhaft in Y</p><p>Begründung:</p>`)).toBe('personal')
+  })
+})

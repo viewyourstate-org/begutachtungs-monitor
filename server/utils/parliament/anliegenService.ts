@@ -374,6 +374,7 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   return {
     ...detail,
     ...(reading.wortlaut ? { wortlaut: { ...reading.wortlaut, url } } : {}),
+    ...(reading.refused ? { wortlautUnreadable: { reason: reading.refused, url } } : {}),
     ...(reading.result ? { registration: { valid: reading.result.valid, share: reading.result.share, url } } : {}),
   }
 }
@@ -434,12 +435,17 @@ const getVolksbegehrenBeilage = defineCachedFunction(
   async (url: string, title: string): Promise<VolksbegehrenBeilage> => {
     const body = await upstreamBytes(url, WORTLAUT_POLICY)
     const charset = /charset=([\w-]+)/i.exec(body.contentType ?? '')?.[1]
-    return readVolksbegehrenBeilage(decodeHtml(body.bytes, charset), title)
+    const reading = readVolksbegehrenBeilage(decodeHtml(body.bytes, charset), title)
+    // Once per read, not per request: the refusal is cached with the reading.
+    // The Uptime workflow opens an issue from the API's `wortlautUnreadable`.
+    if (reading.refused) console.warn(`[anliegen] Wortlaut refused (${reading.refused}): ${url}`)
+    return reading
   },
   {
     // v3 since 08.12.2026: the demand, whether reasons follow it, and the
-    // Bundeswahlbehörde's result (v2 kept the demand alone).
-    name: 'volksbegehren-beilage-v3',
+    // Bundeswahlbehörde's result (v2 kept the demand alone); v4 the same
+    // day: why a demand was refused.
+    name: 'volksbegehren-beilage-v4',
     base: DERIVED_CACHE,
     getKey: (url: string) => storageKeyOf(url),
     ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),

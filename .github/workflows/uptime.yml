@@ -55,6 +55,16 @@
 # not caught here. The job's time limit is 8 minutes since then: the Länder
 # and the EU probe can each wait 90 s in the same run.
 #
+# Fifth probe, a Volksbegehren's Wortlaut (08.12.2026): a new Volksbegehren's
+# demand goes onto its page unread, behind guards that refuse a Beilage
+# whose form is not the one read (server/utils/parliament/volksbegehrenWortlaut.ts).
+# The detail API says so in `wortlautUnreadable`; this probe asks it for
+# every Volksbegehren of the running period and opens its OWN issue,
+# labelled `volksbegehren-wortlaut`, naming each refused one and why. A
+# refusal is the reader's verdict on a document that does not change, so
+# one look decides; the page says „Nicht lesbar" meanwhile. An answer that
+# did not come says nothing either way: nothing is opened or closed on it.
+#
 # Known trap: GitHub disables scheduled workflows in repositories without
 # commits for 60 days and sends a mail when it does. Re-enable it in the
 # Actions tab, or make any commit.
@@ -89,11 +99,14 @@ env:
   LAENDER_API: https://begutachtungs-monitor.at/api/laender
   LAND_LABEL: land-quelle
   EU_LABEL: eu-quelle
+  VB_LABEL: volksbegehren-wortlaut
 
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # 10 since 08.12.2026: the Volksbegehren probe asks one detail per item
+    # of the running period (five on that day), each within 60 s.
+    timeout-minutes: 10
     steps:
       - name: Probe the start page
         id: probe
@@ -299,4 +312,61 @@ jobs:
           elif [ -n "$open" ]; then
             gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
               --comment "Both EU sources read again at $now. Probe: $RUN_URL"
+          fi
+
+      - name: Probe the Volksbegehren Wortlaut
+        id: vb
+        if: steps.probe.outputs.reason == ''
+        run: |
+          set +e -o pipefail
+          # The running period's Volksbegehren, as `gp/nr`; nothing where the list did not answer.
+          items=$(curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen" \
+                    | jq -r '.rows[] | select(.root.kind == "volksbegehren") | "\(.root.gp)/\(.root.inr)"' 2>/dev/null)
+          if [ $? -ne 0 ]; then echo "answered=no" >> "$GITHUB_OUTPUT"; echo "::warning::/api/anliegen did not answer"; exit 0; fi
+          refused=""
+          answered=yes
+          # Line by line, never `for item in $items`: a shell that does not split
+          # words would send the whole list as one address.
+          while IFS= read -r item; do
+            [ -z "$item" ] && continue
+            gp=${item%%/*}; nr=${item#*/}
+            reason=$(curl -sS -L --max-time 60 --retry 1 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen/$gp/volksbegehren/$nr" \
+                       | jq -r 'if type != "object" or (has("root") | not) then "api" else (.wortlautUnreadable.reason // "") end' 2>/dev/null)
+            if [ $? -ne 0 ] || [ "$reason" = "api" ]; then answered=no; continue; fi
+            if [ -n "$reason" ]; then refused="${refused:+$refused, }$nr d.B. $gp ($reason)"; fi
+          done <<< "$items"
+          echo "answered=$answered" >> "$GITHUB_OUTPUT"
+          echo "refused=$refused" >> "$GITHUB_OUTPUT"
+          if [ -n "$refused" ]; then echo "::warning::Wortlaut refused: $refused"; else echo "every Wortlaut read or not yet read"; fi
+
+      - name: Open or close the Volksbegehren issue
+        if: steps.probe.outputs.reason == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFUSED: ${{ steps.vb.outputs.refused }}
+          ANSWERED: ${{ steps.vb.outputs.answered }}
+          MENTION: ${{ vars.ALERT_MENTION || github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          now=$(date -u '+%Y-%m-%d %H:%M UTC')
+          gh label create "$VB_LABEL" --repo "$GITHUB_REPOSITORY" --force \
+            --color D93F0B --description "A Volksbegehren's Wortlaut was refused by the reader's guards; opened and closed by the Uptime workflow" >/dev/null
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" --state open \
+                   --json number --jq '.[0].number // empty')
+          if [ -n "$REFUSED" ]; then
+            if [ -z "$open" ]; then
+              body=$(printf '%s\n\n%s\n%s\n\n%s' \
+                "@$MENTION — the reader refused a Volksbegehren's Wortlaut at $now." \
+                "**Volksbegehren:** $REFUSED" \
+                "**Probe:** $RUN_URL" \
+                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`), or leave it refused. Closes itself when no Volksbegehren of the period is refused.")
+              gh issue create --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" \
+                --title "Volksbegehren-Wortlaut nicht gelesen: $REFUSED" --body "$body"
+            else
+              echo "still refused, issue #$open already open"
+            fi
+          elif [ -n "$open" ] && [ "$ANSWERED" = "yes" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
+              --comment "No Volksbegehren of the running period is refused at $now. Probe: $RUN_URL"
           fi

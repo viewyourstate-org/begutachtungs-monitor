@@ -252,6 +252,14 @@ export interface AnliegenCounts {
   support: number | null
 }
 
+/**
+ * Why a Volksbegehren's demand was not taken from its Beilage
+ * (`server/utils/parliament/volksbegehrenWortlaut.ts`): no opening sentence,
+ * no demand before its reasons, or a guard — it ran to the document's end,
+ * it is too long, it carries an address or a personal mark.
+ */
+export type WortlautRefusal = 'no-opening' | 'empty' | 'no-boundary' | 'too-long' | 'address' | 'personal'
+
 /** One Anliegen's page. No field carries a private person's name. */
 export interface AnliegenDetail {
   root: AnliegenRoot
@@ -286,6 +294,14 @@ export interface AnliegenDetail {
    * was not read, as `wortlaut`.
    */
   registration?: { valid: number; share: string; url: string }
+  /**
+   * The Beilage was read and its demand refused (`WortlautRefusal`,
+   * 08.12.2026): its form is not the one the reader knows, or a guard
+   * fired. The page says „Nicht lesbar", the Uptime workflow opens an
+   * issue. Absent where a demand was taken, and where the Beilage was not
+   * read at all (a PDF only, late, failed), which stays no gap.
+   */
+  wortlautUnreadable?: { reason: WortlautRefusal; url: string }
   /**
    * Whether the item's Gesetzgebungsperiode is over, from the running period
    * (`gpHasEnded`). Set by the API route, not by the reader, which knows no
