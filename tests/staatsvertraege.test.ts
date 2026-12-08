@@ -170,7 +170,8 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
     const running = treatyDetail(enactment())
     expect(vorlageStatusDe(running, today)).toBe('Genehmigt – Kundmachung ausstehend')
     const [parlament, bgbl] = laterStations({ enactment: running.enactment, textEvolution: [], gpEnded: false, active: false, motionPath: null }, today)
-    expect(parlament.facts).toContain('genehmigt')
+    // The step the treaty last reached (08.12.2026); the Nationalrat's act stays „genehmigt".
+    expect(parlament.facts).toEqual(['im Bundesrat: Beschluss am 17.07.2025', 'im Nationalrat genehmigt'])
     expect(parlament.facts.join(' ')).not.toMatch(/beschlossen|kundgemacht/)
     expect(bgbl.facts).toEqual(['ausstehend'])
     expect(bgbl.state).toBe('open')

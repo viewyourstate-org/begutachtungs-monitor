@@ -340,8 +340,8 @@ const doors = computed<PageDoor[]>(() => {
           </p>
           <Disclosure v-if="ledeClamped" size="sm" tone="secondary">
             <template #summary>
-              <span class="group-open:hidden">Ganzen Langtitel lesen</span>
-              <span class="hidden group-open:inline">Weniger anzeigen</span>
+              <span class="group-open/disclosure:hidden">Ganzen Langtitel lesen</span>
+              <span class="hidden group-open/disclosure:inline">Weniger anzeigen</span>
             </template>
           </Disclosure>
         </div>

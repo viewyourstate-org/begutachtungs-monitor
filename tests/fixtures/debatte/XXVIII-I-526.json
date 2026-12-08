@@ -1,0 +1,547 @@
+{
+ "content": {
+  "gp_code": "XXVIII",
+  "ityp": "I",
+  "inr": 526,
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Neu im Justizausschuss",
+    "date": "19.06.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0593#XXVIII_I_00526"
+   },
+   {
+    "additional": false,
+    "title": "Justizausschuss genehmigt EU-Konsumentenschutz-Vorgaben",
+    "date": "30.06.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0646#XXVIII_I_00526"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat beschließt ESAP-Gesetz, Vereinheitlichung von Anwaltspensionen und Reparaturpflicht",
+    "date": "07.07.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0704#XXVIII_I_00526"
+   },
+   {
+    "additional": false,
+    "title": "Grünes Licht für ESAP-Gesetz und Vereinheitlichung von Anwaltspensionen im Bundesrat",
+    "date": "15.07.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0741#XXVIII_I_00526"
+   }
+  ],
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "10.06.2026",
+      "text": "Einlangen im Nationalrat"
+     },
+     {
+      "date": "10.06.2026",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-JU/1/00926\">Justizausschuss</a>"
+     },
+     {
+      "date": "10.06.2026",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/82\">82. Sitzung des Nationalrates</a>: Mitteilung des Einlangens",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 82,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/82/A_-_19_53_38_00973323.html#2.3",
+        "title": "19:53:38 - Walter Rosenkranz, Präsident des Nationalrates - Präsidium (RN/2.3)",
+        "text": "RN/2.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Justizausschuss genehmigt EU-Konsumentenschutz-Vorgaben",
+      "date": "30.06.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0646#XXVIII_I_00526"
+     }
+    ],
+    "stages": [
+     {
+      "date": "11.06.2026",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/83\">83. Sitzung des Nationalrates</a>: Zuweisung an den <a href=\"/ausschuss/XXVIII/A-JU/1/00926\">Justizausschuss</a>",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 83,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/83/A_-_09_05_10_00973993.html#2.4",
+        "title": "09:05:10 - Walter Rosenkranz, Präsident des Nationalrates - Präsidium (RN/2.4)",
+        "text": "RN/2.4"
+       }
+      ]
+     },
+     {
+      "date": "30.06.2026",
+      "text": "Justizausschuss: auf <a href=\"/dokument/XXVIII/A-JU/1/00926/TO_16926462.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-JU/1/00926?selectedStage=105&selectedSession=9&selectedDate=30062026\">9. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "30.06.2026",
+      "text": "Justizausschuss: Bericht <a href=\"/gegenstand/XXVIII/I/568\">568 d.B.</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt ESAP-Gesetz, Vereinheitlichung von Anwaltspensionen und Reparaturpflicht",
+      "date": "07.07.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0704#XXVIII_I_00526"
+     }
+    ],
+    "stages": [
+     {
+      "date": "07.07.2026",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/87/TO_16798403.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/87\">87. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "07.07.2026",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/51571\" target=\"_blank\">Mag. Harald Stefan (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_43_44_00992389.html#212",
+            "title": "19:43:44 - Harald Stefan (FPÖ) - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/212)",
+            "text": "RN/212"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783453434"
+          }
+         ],
+         [
+          "<a href=\"/person/5643\" target=\"_blank\">Mag.<sup>a</sup> Dr.<sup>in</sup> Petra Oberrauner (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_45_48_00992393.html#213",
+            "title": "19:45:48 - Petra Oberrauner (SPÖ) - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/213)",
+            "text": "RN/213"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783453558"
+          }
+         ],
+         [
+          "<a href=\"/person/32569\" target=\"_blank\">Ing. Thomas Elian (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_48_40_00992405.html#214",
+            "title": "19:48:40 - Thomas Elian (ÖVP) - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/214)",
+            "text": "RN/214"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783453730"
+          }
+         ],
+         [
+          "<a href=\"/person/30685\" target=\"_blank\">Mag. Sophie Marie Wotschke (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_52_20_00992422.html#215",
+            "title": "19:52:20 - Sophie Marie Wotschke (NEOS) - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/215)",
+            "text": "RN/215"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783453950"
+          }
+         ],
+         [
+          "<a href=\"/person/2345\" target=\"_blank\">Dr. Alma Zadić, LL.M. (G)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_54_09_00992439.html#216",
+            "title": "19:54:09 - Alma Zadić (Grüne) - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/216)",
+            "text": "RN/216"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783454059"
+          }
+         ],
+         [
+          "<a href=\"/person/32507\" target=\"_blank\">BM Dr. Anna Sporrer (S)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_56_17_00992453.html#217",
+            "title": "19:56:17 - Anna Sporrer, Bundesministerin für Justiz - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/217)",
+            "text": "RN/217"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=17&TS=1783454187"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "07.07.2026",
+      "text": "87. Sitzung des Nationalrates: Gesetzesvorschlag in zweiter Lesung <b>angenommen</b><br>Dafür: ÖVP, SPÖ, NEOS, GRÜNE, dagegen: FPÖ",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_58_25_00992457.html#218",
+        "title": "19:58:25 - Abstimmung - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/218)",
+        "text": "RN/218"
+       }
+      ]
+     },
+     {
+      "date": "07.07.2026",
+      "text": "87. Sitzung des Nationalrates: Gesetzesvorschlag in dritter Lesung <b>angenommen</b><br>Dafür: ÖVP, SPÖ, NEOS, GRÜNE, dagegen: FPÖ",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_19_58_25_00992457.html#218",
+        "title": "19:58:25 - Abstimmung - TOP 23 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/218)",
+        "text": "RN/218"
+       }
+      ]
+     },
+     {
+      "date": "07.07.2026",
+      "text": "Beschluss im Nationalrat <a href=\"/gegenstand/XXVIII/BNR/193\">193/BNR</a>"
+     },
+     {
+      "date": "09.07.2026",
+      "text": "Übermittlung des Beschlusses an den Bundesrat"
+     }
+    ]
+   },
+   {
+    "name": "Einlangen BR",
+    "stages": [
+     {
+      "date": "09.07.2026",
+      "text": "Einlangen im Bundesrat (Frist: 03.09.2026)"
+     },
+     {
+      "date": "09.07.2026",
+      "text": "Mitwirkungsrecht des Bundesrates"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen BR",
+    "stages": [
+     {
+      "date": "09.07.2026",
+      "text": "Zuweisung an den <a href=\"/ausschuss/BR/A-JU-BR/1/00114\">Justizausschuss des Bundesrates</a>"
+     },
+     {
+      "date": "14.07.2026",
+      "text": "Justizausschuss des Bundesrates: Bericht <a href=\"/gegenstand/BR/I-BR/11849\">11849/BR d.B.</a>"
+     },
+     {
+      "date": "14.07.2026",
+      "text": "Justizausschuss des Bundesrates: auf <a href=\"/dokument/BR/A-JU-BR/1/00114/TO_16941695.html\">Tagesordnung</a> in der <a href=\"/ausschuss/BR/A-JU-BR/1/00114?selectedStage=105&selectedSession=8&selectedDate=14072026\">8. Sitzung des Ausschusses</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen BR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Grünes Licht für ESAP-Gesetz und Vereinheitlichung von Anwaltspensionen im Bundesrat",
+      "date": "15.07.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0741#XXVIII_I_00526"
+     }
+    ],
+    "stages": [
+     {
+      "date": "15.07.2026",
+      "text": "Auf der Tagesordnung der <a href=\"/gegenstand/BR/BRSITZ/993\">993. Sitzung</a>"
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Berichterstattung durch die Bundesrätin <a href=\"/person/32817\" target=\"_blank\">Amelie Muthsam</a>",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_14_34_14_01005675.html#24",
+        "title": "14:34:14 - Berichterstatterin Amelie Muthsam - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/24)",
+        "text": "RN/24"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Debatte",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_14_34_53_01005591.html#25",
+        "title": "14:34:53 - Andreas Arthur Spanring (FPÖ/NÖ) - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/25)",
+        "text": "RN/25"
+       },
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_14_54_07_01005630.html#29",
+        "title": "14:54:07 - Anna Sporrer, Bundesministerin - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/29)",
+        "text": "RN/29"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Fraktion",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/3459\" target=\"_blank\">Andreas Arthur Spanring (F/N)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_14_34_53_01005591.html#25",
+            "title": "14:34:53 - Andreas Arthur Spanring (FPÖ/NÖ) - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/25)",
+            "text": "RN/25"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=3&TS=1784126101"
+          }
+         ],
+         [
+          "<a href=\"/person/33455\" target=\"_blank\">Verena Schweiger, BA MA MA (S/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_14_41_55_01005603.html#26",
+            "title": "14:41:55 - Verena Schweiger (SPÖ/W) - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/26)",
+            "text": "RN/26"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=3&TS=1784126522"
+          }
+         ],
+         [
+          "<a href=\"/person/33346\" target=\"_blank\">Mag. Karl Weber, MSc (V/N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_14_45_34_01005606.html#27",
+            "title": "14:45:34 - Karl Weber (ÖVP/NÖ) - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/27)",
+            "text": "RN/27"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=3&TS=1784126741"
+          }
+         ],
+         [
+          "<a href=\"/person/17881\" target=\"_blank\">MMag. Elisabeth Kittl, BA (G/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_14_49_02_01005620.html#28",
+            "title": "14:49:02 - Elisabeth Kittl (Grüne/W) - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/28)",
+            "text": "RN/28"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=3&TS=1784126950"
+          }
+         ],
+         [
+          "<a href=\"/person/32507\" target=\"_blank\">BM Dr. Anna Sporrer (S)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_14_54_07_01005630.html#29",
+            "title": "14:54:07 - Anna Sporrer, Bundesministerin - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/29)",
+            "text": "RN/29"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=3&TS=1784127254"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Antrag, keinen Einspruch zu erheben, <b>angenommen</b><br>Dafür: ÖVP, SPÖ, GRÜNE, NEOS, dagegen: FPÖ",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_14_56_14_01005636.html#30",
+        "title": "14:56:14 - Abstimmung - TOP 4 ESAP-Justizgesetz für Abruf von Unternehmensunterlagen (RN/30)",
+        "text": "RN/30"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "Beschluss im Bundesrat <a href=\"/gegenstand/XXVIII/BNR/193\">193/BNR</a>"
+     }
+    ]
+   }
+  ]
+ }
+}

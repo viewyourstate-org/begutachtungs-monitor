@@ -60,14 +60,14 @@ const entry = computed(() => (props.term ? TERMS[props.term] : null))
 </script>
 
 <template>
-  <details class="group inline-block" v-bind="$attrs">
+  <details class="group/term inline-block" v-bind="$attrs">
     <summary
       class="-mx-1 -my-2 inline-flex min-h-target cursor-pointer list-none items-center gap-1 rounded px-1 py-2 hover:bg-hover [&::-webkit-details-marker]:hidden"
     >
       <slot>{{ entry?.label }}</slot>
       <UIcon
         name="i-lucide-chevron-down"
-        class="size-3.5 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+        class="size-3.5 shrink-0 text-ink-muted transition-transform group-open/term:rotate-180"
         aria-hidden="true"
       />
     </summary>

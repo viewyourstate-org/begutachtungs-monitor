@@ -240,7 +240,7 @@ describe('vorlageStations', () => {
     const [, rv, parlament] = vorlageStations(d(), { statementTotal: 466, amendedLawCount: 1, showsAnnex: true })
     expect(rv).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', trail: 'not-walked', facts: ['keine', 'Antrag von Abgeordneten'], comparison: null })
     // The arrival first, what it changes, the house's record, the count last.
-    expect(parlament).toMatchObject({ id: 'parlament', facts: ['Initiativantrag', '09.07.2025', 'ändert 1 Gesetz', 'im Ausschuss und im Plenum geändert', '466 Stellungnahmen'] })
+    expect(parlament).toMatchObject({ id: 'parlament', facts: ['Initiativantrag', '09.07.2025', 'ändert 1 Gesetz', 'im Nationalrat beschlossen', 'im Ausschuss und im Nationalrat geändert', '466 Stellungnahmen'] })
     expect(parlament!.arrivalComparison).toEqual({ id: 'vorschlag', question: 'Was ändert der Entwurf?' })
     expect(parlament!.comparison).toMatchObject({ id: 'parlament' })
     // „ohne Begutachtung" stands on the first station only.
@@ -251,7 +251,7 @@ describe('vorlageStations', () => {
     const [, item, parlament] = vorlageStations(rv, { statementTotal: 3 })
     expect(item).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'done', facts: ['08.07.2026', '3 Stellungnahmen'] })
     expect(item!.trail).toBeUndefined()
-    expect(parlament!.facts).toEqual(['Text unverändert beschlossen'])
+    expect(parlament!.facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert'])
   })
   it('keeps „Parlament" reached for a motion that lapsed with its period', () => {
     const lapsed = d({ gpEnded: true, enactment: enactment({ bgblNumber: null, houseStatus: '2', houseStatusText: null, amendedIn: [], rvGpEnded: true }) })
@@ -260,7 +260,7 @@ describe('vorlageStations', () => {
   })
   it('says what a draft’s page says about Parlament and Bundesgesetzblatt', () => {
     const [, , parlament, bgbl] = vorlageStations(d())
-    expect(parlament).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'im Ausschuss und im Plenum geändert'] })
+    expect(parlament).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen', 'im Ausschuss und im Nationalrat geändert'] })
     expect(bgbl).toMatchObject({ state: 'done', facts: ['BGBl. I Nr. 56/2025'] })
     expect(vorlageStatusDe(d())).toBe('Gesetz geworden')
   })
@@ -284,25 +284,25 @@ describe('vorlageStations', () => {
     }
     const motion = { session: null, amendments: [{ label: 'AA-24', url: 'https://www.parlament.gv.at/gegenstand/XXVIII/AA/24' }] }
 
-    it('says „beschlossen" for an Antrag and for a Regierungsvorlage, never „unverändert"', () => {
+    it('says „im Nationalrat beschlossen" for an Antrag and for a Regierungsvorlage, never „unverändert"', () => {
       const antrag = withoutList('XXVIII-A-372', 'A', 372, enactment({ amendedIn: null }))
       expect(antrag.textEvolution).toEqual([])
-      expect(vorlageStations(antrag)[2]).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'beschlossen'] })
+      expect(vorlageStations(antrag)[2]).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen'] })
       expect(parliamentStandDe(antrag, undefined, 'antrag')).toBe('Der Nationalrat hat den Text beschlossen.')
 
       const rv = withoutList('XXVIII-I-589', 'I', 589, enactment({ rvCitation: '589 d.B.', amendedIn: null }))
-      expect(vorlageStations(rv)[2]).toMatchObject({ state: 'done', facts: ['beschlossen'] })
+      expect(vorlageStations(rv)[2]).toMatchObject({ state: 'done', facts: ['im Nationalrat beschlossen'] })
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text beschlossen.')
     })
 
-    it('still says „im Plenum geändert" where the plenary adopted an Abänderungsantrag', () => {
+    it('still says „im Nationalrat geändert" where the plenary adopted an Abänderungsantrag', () => {
       const antrag = withoutList('XXVIII-A-372', 'A', 372, enactment({ amendedIn: null, plenaryAmendments: motion }))
-      expect(vorlageStations(antrag)[2]).toMatchObject({ facts: ['Initiativantrag', '09.07.2025', 'im Plenum geändert'] })
+      expect(vorlageStations(antrag)[2]).toMatchObject({ facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen', 'im Nationalrat geändert'] })
     })
 
-    it('keeps „Text unverändert beschlossen" where the list is there and names no change', () => {
+    it('keeps „Text unverändert" where the list is there and names no change', () => {
       const rv = withoutList('XXVIII-I-589', 'I', 589, enactment({ rvCitation: '589 d.B.', amendedIn: [] }))
-      expect(vorlageStations(rv)[2]).toMatchObject({ facts: ['Text unverändert beschlossen'] })
+      expect(vorlageStations(rv)[2]).toMatchObject({ facts: ['im Nationalrat beschlossen', 'Text unverändert'] })
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text der Regierungsvorlage unverändert beschlossen.')
     })
   })

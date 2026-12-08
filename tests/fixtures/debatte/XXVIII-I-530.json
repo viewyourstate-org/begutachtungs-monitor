@@ -1,0 +1,617 @@
+{
+ "content": {
+  "gp_code": "XXVIII",
+  "ityp": "I",
+  "inr": 530,
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Neu im Justizausschuss",
+    "date": "19.06.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0590#XXVIII_I_00530"
+   },
+   {
+    "additional": false,
+    "title": "Justizausschuss genehmigt EU-Konsumentenschutz-Vorgaben",
+    "date": "30.06.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0646#XXVIII_I_00530"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat beschließt ESAP-Gesetz, Vereinheitlichung von Anwaltspensionen und Reparaturpflicht",
+    "date": "07.07.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0704#XXVIII_I_00530"
+   },
+   {
+    "additional": false,
+    "title": "Bundesrat spricht sich für Widerrufsbutton bei Online-Verträgen sowie für neue Reparaturverpflichtungen aus",
+    "date": "15.07.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0740#XXVIII_I_00530"
+   },
+   {
+    "additional": false,
+    "title": "Ab Oktober in Kraft: E-Mopeds, Paketsteuer, Eltern-Kind-Pass, Psychotherapie",
+    "date": "29.09.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0879#XXVIII_I_00530"
+   }
+  ],
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "10.06.2026",
+      "text": "Einlangen im Nationalrat"
+     },
+     {
+      "date": "10.06.2026",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-JU/1/00926\">Justizausschuss</a>"
+     },
+     {
+      "date": "10.06.2026",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/82\">82. Sitzung des Nationalrates</a>: Mitteilung des Einlangens",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 82,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/82/A_-_19_53_38_00973323.html#2.3",
+        "title": "19:53:38 - Walter Rosenkranz, Präsident des Nationalrates - Präsidium (RN/2.3)",
+        "text": "RN/2.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Justizausschuss genehmigt EU-Konsumentenschutz-Vorgaben",
+      "date": "30.06.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0646#XXVIII_I_00530"
+     }
+    ],
+    "stages": [
+     {
+      "date": "11.06.2026",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/83\">83. Sitzung des Nationalrates</a>: Zuweisung an den <a href=\"/ausschuss/XXVIII/A-JU/1/00926\">Justizausschuss</a>",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 83,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/83/A_-_09_05_10_00973993.html#2.4",
+        "title": "09:05:10 - Walter Rosenkranz, Präsident des Nationalrates - Präsidium (RN/2.4)",
+        "text": "RN/2.4"
+       }
+      ]
+     },
+     {
+      "date": "30.06.2026",
+      "text": "Justizausschuss: auf <a href=\"/dokument/XXVIII/A-JU/1/00926/TO_16926462.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-JU/1/00926?selectedStage=105&selectedSession=9&selectedDate=30062026\">9. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "30.06.2026",
+      "text": "Justizausschuss: Bericht <a href=\"/gegenstand/XXVIII/I/570\">570 d.B.</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt ESAP-Gesetz, Vereinheitlichung von Anwaltspensionen und Reparaturpflicht",
+      "date": "07.07.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0704#XXVIII_I_00530"
+     }
+    ],
+    "stages": [
+     {
+      "date": "07.07.2026",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/87/TO_16798403.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/87\">87. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "07.07.2026",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/65219\" target=\"_blank\">Mag. Lukas Hammer (G)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_21_22_00992624.html#228",
+            "title": "20:21:22 - Lukas Hammer (Grüne) - TOP 25 Reparaturverpflichtung für Hersteller (RN/228)",
+            "text": "RN/228"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783455691"
+          }
+         ],
+         [
+          "<a href=\"/person/83137\" target=\"_blank\">Peter Wurm (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_26_26_00992649.html#229",
+            "title": "20:26:26 - Peter Wurm (FPÖ) - TOP 25 Reparaturverpflichtung für Hersteller (RN/229)",
+            "text": "RN/229"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783455996"
+          }
+         ],
+         [
+          "<a href=\"/person/30709\" target=\"_blank\">MMag. Pia Maria Wieninger (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_29_03_00992680.html#230",
+            "title": "20:29:03 - Pia Maria Wieninger (SPÖ) - TOP 25 Reparaturverpflichtung für Hersteller (RN/230)",
+            "text": "RN/230"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783456153"
+          }
+         ],
+         [
+          "<a href=\"/person/5634\" target=\"_blank\">Bettina Zopf (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_33_01_00992697.html#231",
+            "title": "20:33:01 - Bettina Zopf (ÖVP) - TOP 25 Reparaturverpflichtung für Hersteller (RN/231)",
+            "text": "RN/231"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783456390"
+          }
+         ],
+         [
+          "<a href=\"/person/32564\" target=\"_blank\">Ines Holzegger (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_36_00_00992709.html#232",
+            "title": "20:36:00 - Ines Holzegger (NEOS) - TOP 25 Reparaturverpflichtung für Hersteller (RN/232)",
+            "text": "RN/232"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783456570"
+          }
+         ],
+         [
+          "<a href=\"/person/32507\" target=\"_blank\">BM Dr. Anna Sporrer (S)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_38_37_00992715.html#233",
+            "title": "20:38:37 - Anna Sporrer, Bundesministerin für Justiz - TOP 25 Reparaturverpflichtung für Hersteller (RN/233)",
+            "text": "RN/233"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783456727"
+          }
+         ],
+         [
+          "<a href=\"/person/30706\" target=\"_blank\">Mag. Manfred Sams (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 87,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_41_18_00992736.html#234",
+            "title": "20:41:18 - Manfred Sams (SPÖ) - TOP 25 Reparaturverpflichtung für Hersteller (RN/234)",
+            "text": "RN/234"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/87?DEBATTE=19&TS=1783456887"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "07.07.2026",
+      "text": "87. Sitzung des Nationalrates: Abänderungsantrag der Abgeordneten <a href=\"/person/72999\" target=\"_blank\">Mag. Klaus Fürlinger</a>, <a href=\"/person/2339\" target=\"_blank\">Mag. Selma Yildirim</a>, <a href=\"/person/32564\" target=\"_blank\">Ines Holzegger</a>, Kolleginnen und Kollegen (<a href=\"/gegenstand/XXVIII/AA/79\">AA-79</a>)<br><b>angenommen</b><br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, dagegen: GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_33_01_00992697.html#231.1",
+        "title": "20:33:01 - Bettina Zopf (ÖVP) - TOP 25 Reparaturverpflichtung für Hersteller (RN/231.1)",
+        "text": "RN/231.1"
+       },
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_33_01_00992697.html#231.2",
+        "title": "20:33:01 - Bettina Zopf (ÖVP) - TOP 25 Reparaturverpflichtung für Hersteller (RN/231.2)",
+        "text": "RN/231.2"
+       }
+      ]
+     },
+     {
+      "date": "07.07.2026",
+      "text": "87. Sitzung des Nationalrates: Gesetzesvorschlag in zweiter Lesung <b>angenommen</b><br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, dagegen: GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_44_25_00992756.html#235",
+        "title": "20:44:25 - Abstimmung - TOP 25 Reparaturverpflichtung für Hersteller (RN/235)",
+        "text": "RN/235"
+       }
+      ]
+     },
+     {
+      "date": "07.07.2026",
+      "text": "87. Sitzung des Nationalrates: Gesetzesvorschlag in dritter Lesung <b>angenommen</b><br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, dagegen: GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 87,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/87/A_-_20_44_25_00992756.html#235",
+        "title": "20:44:25 - Abstimmung - TOP 25 Reparaturverpflichtung für Hersteller (RN/235)",
+        "text": "RN/235"
+       }
+      ]
+     },
+     {
+      "date": "07.07.2026",
+      "text": "Beschluss im Nationalrat <a href=\"/gegenstand/XXVIII/BNR/195\">195/BNR</a>"
+     },
+     {
+      "date": "09.07.2026",
+      "text": "Übermittlung des Beschlusses an den Bundesrat"
+     }
+    ]
+   },
+   {
+    "name": "Einlangen BR",
+    "stages": [
+     {
+      "date": "09.07.2026",
+      "text": "Änderungen gegenüber dem Gesetzentwurf in der Fassung des Nationalrat-Ausschussberichtes (<a href=\"/gegenstand/BR/I-BR/11837\">11837/BR d.B.</a>)"
+     },
+     {
+      "date": "09.07.2026",
+      "text": "Einlangen im Bundesrat (Frist: 03.09.2026)"
+     },
+     {
+      "date": "09.07.2026",
+      "text": "Mitwirkungsrecht des Bundesrates"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen BR",
+    "stages": [
+     {
+      "date": "09.07.2026",
+      "text": "Zuweisung an den <a href=\"/ausschuss/BR/A-JU-BR/1/00114\">Justizausschuss des Bundesrates</a>"
+     },
+     {
+      "date": "14.07.2026",
+      "text": "Justizausschuss des Bundesrates: Bericht <a href=\"/gegenstand/BR/I-BR/11847\">11847/BR d.B.</a>"
+     },
+     {
+      "date": "14.07.2026",
+      "text": "Justizausschuss des Bundesrates: auf <a href=\"/dokument/BR/A-JU-BR/1/00114/TO_16941695.html\">Tagesordnung</a> in der <a href=\"/ausschuss/BR/A-JU-BR/1/00114?selectedStage=105&selectedSession=8&selectedDate=14072026\">8. Sitzung des Ausschusses</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen BR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Bundesrat spricht sich für Widerrufsbutton bei Online-Verträgen sowie für neue Reparaturverpflichtungen aus",
+      "date": "15.07.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0740#XXVIII_I_00530"
+     }
+    ],
+    "stages": [
+     {
+      "date": "15.07.2026",
+      "text": "Auf der Tagesordnung der <a href=\"/gegenstand/BR/BRSITZ/993\">993. Sitzung</a>"
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Berichterstattung durch die Bundesrätin <a href=\"/person/32817\" target=\"_blank\">Amelie Muthsam</a>",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_13_05_20_01005439.html#4",
+        "title": "13:05:20 - Berichterstatterin Amelie Muthsam - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/4)",
+        "text": "RN/4"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Debatte",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_13_06_44_01005415.html#5",
+        "title": "13:06:44 - Simone Jagl (Grüne/NÖ) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/5)",
+        "text": "RN/5"
+       },
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_13_40_22_01005458.html#10",
+        "title": "13:40:22 - Michael Wanner (SPÖ/Sbg.) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/10)",
+        "text": "RN/10"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Fraktion",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/23967\" target=\"_blank\">Simone Jagl (G/N)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_06_44_01005415.html#5",
+            "title": "13:06:44 - Simone Jagl (Grüne/NÖ) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/5)",
+            "text": "RN/5"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784120812"
+          }
+         ],
+         [
+          "<a href=\"/person/31679\" target=\"_blank\">Sandro Beer (S/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_13_55_01005420.html#6",
+            "title": "13:13:55 - Sandro Beer (SPÖ/W) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/6)",
+            "text": "RN/6"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784121241"
+          }
+         ],
+         [
+          "<a href=\"/person/27589\" target=\"_blank\">Mag. Bernhard Ruf (V/O)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_19_19_01005425.html#7",
+            "title": "13:19:19 - Bernhard Ruf (ÖVP/OÖ) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/7)",
+            "text": "RN/7"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784121565"
+          }
+         ],
+         [
+          "<a href=\"/person/3459\" target=\"_blank\">Andreas Arthur Spanring (F/N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_25_36_01005435.html#8",
+            "title": "13:25:36 - Andreas Arthur Spanring (FPÖ/NÖ) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/8)",
+            "text": "RN/8"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784121943"
+          }
+         ],
+         [
+          "<a href=\"/person/32507\" target=\"_blank\">BM Dr. Anna Sporrer (S)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_35_29_01005453.html#9",
+            "title": "13:35:29 - Anna Sporrer, Bundesministerin - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/9)",
+            "text": "RN/9"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784122536"
+          }
+         ],
+         [
+          "<a href=\"/person/3441\" target=\"_blank\">Michael Wanner (S/S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 993,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/BR/BRSITZ/993/A_-_13_40_22_01005458.html#10",
+            "title": "13:40:22 - Michael Wanner (SPÖ/Sbg.) - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/10)",
+            "text": "RN/10"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/993?DEBATTE=1&TS=1784122829"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "15.07.2026",
+      "text": "993. Sitzung: Antrag, keinen Einspruch zu erheben, <b>angenommen</b><br>Dafür: ÖVP, SPÖ, FPÖ, NEOS, dagegen: GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 993,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/993/A_-_13_47_58_01005475.html#11.2",
+        "title": "13:47:58 - Abstimmung - TOP 1-2 Widerrufsbutton und nachhaltigeres Konsumverhalten (RN/11.2)",
+        "text": "RN/11.2"
+       }
+      ]
+     },
+     {
+      "date": "15.07.2026",
+      "text": "Beschluss im Bundesrat <a href=\"/gegenstand/XXVIII/BNR/195\">195/BNR</a>"
+     }
+    ]
+   }
+  ]
+ }
+}

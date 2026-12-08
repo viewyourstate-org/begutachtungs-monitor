@@ -1,0 +1,684 @@
+{
+ "content": {
+  "gp_code": "XXVII",
+  "ityp": "I",
+  "inr": 630,
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Neu im Budgetausschuss ",
+    "date": "15.01.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk0029#XXVII_I_00630"
+   },
+   {
+    "additional": false,
+    "title": "Budgetausschuss ebnet Weg für Unterstützungspaket für Gemeinden",
+    "date": "18.01.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk0039#XXVII_I_00630"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat: Mehrheit für Gemeindehilfspaket über 1,5 Mrd. € ",
+    "date": "20.01.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk0048#XXVII_I_00630"
+   },
+   {
+    "additional": false,
+    "title": "Bundesrat billigt Gemeindehilfspaket",
+    "date": "28.01.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk0092#XXVII_I_00630"
+   }
+  ],
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "13.01.2021",
+      "text": "Einlangen im Nationalrat"
+     },
+     {
+      "date": "13.01.2021",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVII/A-BU/1/00867\">Budgetausschuss</a>"
+     },
+     {
+      "date": "14.01.2021",
+      "text": "<a href=\"/gegenstand/XXVII/NRSITZ/77\">77. Sitzung des Nationalrates</a>: Mitteilung des Einlangens",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 77,
+        "fund_von": 9,
+        "fund_bis": 12,
+        "url": "/dokument/XXVII/NRSITZ/77/fnameorig_949142.html#TEXTOBJ_234483",
+        "title": "Seite 9 des Stenographischen Protokolls der 77. Sitzung des Nationalrats"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Budgetausschuss ebnet Weg für Unterstützungspaket für Gemeinden",
+      "date": "18.01.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk0039#XXVII_I_00630"
+     }
+    ],
+    "stages": [
+     {
+      "date": "14.01.2021",
+      "text": "<a href=\"/gegenstand/XXVII/NRSITZ/78\">78. Sitzung des Nationalrates</a>: Zuweisung an den <a href=\"/ausschuss/XXVII/A-BU/1/00867\">Budgetausschuss</a>",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 78,
+        "fund_von": 2,
+        "fund_bis": 3,
+        "url": "/dokument/XXVII/NRSITZ/78/fnameorig_949140.html#TEXTOBJ_234760",
+        "title": "Seite 2 des Stenographischen Protokolls der 78. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "18.01.2021",
+      "text": "Budgetausschuss: Bericht <a href=\"/gegenstand/XXVII/I/634\">634 d.B.</a>"
+     },
+     {
+      "date": "18.01.2021",
+      "text": "Budgetausschuss: auf <a href=\"/dokument/XXVII/A-BU/1/00867/TO_05566372.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVII/A-BU/1/00867?selectedStage=105&selectedSession=21&selectedDate=18012021\">21. Sitzung des Ausschusses</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat: Mehrheit für Gemeindehilfspaket über 1,5 Mrd. € ",
+      "date": "20.01.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk0048#XXVII_I_00630"
+     }
+    ],
+    "stages": [
+     {
+      "date": "20.01.2021",
+      "text": "Auf der <a href=\"/dokument/XXVII/NRSITZ/79/TO_05360005.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVII/NRSITZ/79\">79. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "20.01.2021",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/18666\" target=\"_blank\">Andreas Kollross (S)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 108,
+            "fund_bis": 147,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235186",
+            "title": "Seite 108 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611151740"
+          }
+         ],
+         [
+          "<a href=\"/person/67199\" target=\"_blank\">Mag. Wolfgang Gerstl (V)</a>",
+          "tatsächliche Berichtigung",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 147,
+            "fund_bis": null,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235174",
+            "title": "Seite 147 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611152163"
+          }
+         ],
+         [
+          "<a href=\"/person/83299\" target=\"_blank\">Ing. Manfred Hofinger (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 147,
+            "fund_bis": 148,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235178",
+            "title": "Seite 147 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611152198"
+          }
+         ],
+         [
+          "<a href=\"/person/84060\" target=\"_blank\">Erwin Angerer (F)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 148,
+            "fund_bis": 152,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235179",
+            "title": "Seite 148 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611152560"
+          }
+         ],
+         [
+          "<a href=\"/person/5654\" target=\"_blank\">Dr. Elisabeth Götze (G)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 152,
+            "fund_bis": 153,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235480",
+            "title": "Seite 152 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611153034"
+          }
+         ],
+         [
+          "<a href=\"/person/88631\" target=\"_blank\">Mag. Dr. Sonja Hammerschmid (S)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 153,
+            "fund_bis": 154,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235490",
+            "title": "Seite 153 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611153354"
+          }
+         ],
+         [
+          "<a href=\"/person/91141\" target=\"_blank\">Dipl.-Ing. Karin Doppelbauer (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 154,
+            "fund_bis": 158,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235202",
+            "title": "Seite 154 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611153563"
+          }
+         ],
+         [
+          "<a href=\"/person/31011\" target=\"_blank\">BM Mag. Gernot Blümel, MBA (V)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 158,
+            "fund_bis": 159,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#R_235204_8",
+            "title": "Seite 158 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611153867"
+          }
+         ],
+         [
+          "<a href=\"/person/83130\" target=\"_blank\">Walter Rauch (F)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 159,
+            "fund_bis": 160,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235223",
+            "title": "Seite 159 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611154130"
+          }
+         ],
+         [
+          "<a href=\"/person/35487\" target=\"_blank\">Gabriel Obernosterer (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 160,
+            "fund_bis": 161,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235195",
+            "title": "Seite 160 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611154320"
+          }
+         ],
+         [
+          "<a href=\"/person/52687\" target=\"_blank\">Alois Stöger, diplômé (S)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 161,
+            "fund_bis": 162,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#R_235210_8",
+            "title": "Seite 161 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611154531"
+          }
+         ],
+         [
+          "<a href=\"/person/2327\" target=\"_blank\">Christoph Stark (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 162,
+            "fund_bis": 163,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235220",
+            "title": "Seite 162 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611154677"
+          }
+         ],
+         [
+          "<a href=\"/person/52688\" target=\"_blank\">Dipl.-Ing. Nikolaus Berlakovich (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 163,
+            "fund_bis": 164,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235198",
+            "title": "Seite 163 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611154894"
+          }
+         ],
+         [
+          "<a href=\"/person/5642\" target=\"_blank\">Maximilian Lercher (S)</a>",
+          "Contra",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 164,
+            "fund_bis": 165,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235211",
+            "title": "Seite 164 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611155137"
+          }
+         ],
+         [
+          "<a href=\"/person/2001\" target=\"_blank\">Ing. Klaus Lindinger, BSc (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 165,
+            "fund_bis": 166,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235227",
+            "title": "Seite 165 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&TS=1611155341"
+          }
+         ],
+         [
+          "<a href=\"/person/1974\" target=\"_blank\">Angela Baumgartner (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 223,
+            "fund_bis": 224,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235352",
+            "title": "Seite 223 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&DEBATTE_TEIL=2&TS=1611166653"
+          }
+         ],
+         [
+          "<a href=\"/person/2331\" target=\"_blank\">Mag. Peter Weidinger (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 79,
+            "fund_von": 224,
+            "fund_bis": 225,
+            "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235334",
+            "title": "Seite 224 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/79?DEBATTE=3&DEBATTE_TEIL=2&TS=1611166932"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Abänderungsantrag der Abgeordneten <a href=\"/person/14842\" target=\"_blank\">Kai Jan Krainer</a>, Kolleginnen und Kollegen (<a href=\"/gegenstand/XXVII/AA/122\">AA-122</a>)<br><b>abgelehnt</b><br>Dafür: SPÖ, FPÖ, dagegen: ÖVP, GRÜNE, NEOS",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 108,
+        "fund_bis": 147,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235186",
+        "title": "Seite 108 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Unselbständiger Entschließungsantrag der Abgeordneten <a href=\"/person/84060\" target=\"_blank\">Erwin Angerer</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/XXVII/UEA/425\">Coronahilfen für Gemeinden (425/UEA)</a><br><b>abgelehnt</b><br>Dafür: SPÖ, FPÖ, dagegen: ÖVP, GRÜNE, NEOS",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 148,
+        "fund_bis": 152,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235179",
+        "title": "Seite 148 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Unselbständiger Entschließungsantrag der Abgeordneten <a href=\"/person/91141\" target=\"_blank\">Dipl.-Ing. Karin Doppelbauer</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/XXVII/UEA/426\">Monitoring von Verschuldung und Investitionstätigkeit der Gemeinden (426/UEA)</a><br><b>angenommen</b> (<a href=\"/gegenstand/XXVII/E/133\">133/E</a>)<br>Dafür: ÖVP, SPÖ, GRÜNE, NEOS, dagegen: FPÖ",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 154,
+        "fund_bis": 158,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235202",
+        "title": "Seite 154 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Unselbständiger Entschließungsantrag der Abgeordneten <a href=\"/person/91141\" target=\"_blank\">Dipl.-Ing. Karin Doppelbauer</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/XXVII/UEA/427\">Abschaffung Landesumlage (427/UEA)</a><br><b>abgelehnt</b><br>Dafür: SPÖ, NEOS, dagegen: ÖVP, FPÖ, GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 154,
+        "fund_bis": 158,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#RU_235202",
+        "title": "Seite 154 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Unselbständiger Entschließungsantrag der Abgeordneten <a href=\"/person/83113\" target=\"_blank\">Philip Kucher</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/XXVII/UEA/428\">Bereitstellung kostenloser FFP2-Masken (428/UEA)</a><br><b>abgelehnt</b><br>Dafür: SPÖ, dagegen: ÖVP, FPÖ, GRÜNE, NEOS",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 161,
+        "fund_bis": 162,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#R_235210_8",
+        "title": "Seite 161 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Gesetzesvorschlag in zweiter Lesung <b>angenommen</b><br>Dafür: ÖVP, GRÜNE, NEOS, dagegen: SPÖ, FPÖ",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 225,
+        "fund_bis": 226,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#TEXTOBJ_235387",
+        "title": "Seite 225 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "79. Sitzung des Nationalrates: Gesetzesvorschlag in dritter Lesung <b>angenommen</b><br>Dafür: ÖVP, GRÜNE, NEOS, dagegen: SPÖ, FPÖ",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 79,
+        "fund_von": 225,
+        "fund_bis": 226,
+        "url": "/dokument/XXVII/NRSITZ/79/fnameorig_981208.html#TEXTOBJ_235387",
+        "title": "Seite 225 des Stenographischen Protokolls der 79. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "20.01.2021",
+      "text": "Beschluss im Nationalrat <a href=\"/gegenstand/XXVII/BNR/215\">215/BNR</a>"
+     },
+     {
+      "date": "21.01.2021",
+      "text": "Übermittlung des Beschlusses an den Bundesrat"
+     }
+    ]
+   },
+   {
+    "name": "Einlangen BR",
+    "stages": [
+     {
+      "date": "21.01.2021",
+      "text": "Mitwirkungsrecht des Bundesrates"
+     },
+     {
+      "date": "21.01.2021",
+      "text": "Einlangen im Bundesrat (Frist: 18.03.2021)"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen BR",
+    "stages": [
+     {
+      "date": "21.01.2021",
+      "text": "Zuweisung an den <a href=\"/ausschuss/BR/A-FI-BR/1/00053\">Finanzausschuss des Bundesrates</a>"
+     },
+     {
+      "date": "26.01.2021",
+      "text": "Finanzausschuss des Bundesrates: auf <a href=\"/dokument/BR/A-FI-BR/1/00053/TO_05575244.html\">Tagesordnung</a> in der <a href=\"/ausschuss/BR/A-FI-BR/1/00053?selectedStage=105&selectedSession=4&selectedDate=26012021\">4. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "26.01.2021",
+      "text": "Finanzausschuss des Bundesrates: Bericht <a href=\"/gegenstand/BR/I-BR/10538\">10538/BR d.B.</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen BR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Bundesrat billigt Gemeindehilfspaket",
+      "date": "28.01.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk0092#XXVII_I_00630"
+     }
+    ],
+    "stages": [
+     {
+      "date": "28.01.2021",
+      "text": "Auf der Tagesordnung der <a href=\"/gegenstand/BR/BRSITZ/921\">921. Sitzung</a>"
+     },
+     {
+      "date": "28.01.2021",
+      "text": "921. Sitzung: Berichterstattung durch den Bundesrat <a href=\"/person/6388\" target=\"_blank\">Otto Auer</a>",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": 84,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/921/fnameorig_949039.html#TEXTOBJ_236270",
+        "title": "Seite 84 des Stenographischen Protokolls der 921. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "28.01.2021",
+      "text": "921. Sitzung: Debatte",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": 84,
+        "fund_bis": 86,
+        "url": "/dokument/BR/BRSITZ/921/fnameorig_949039.html#RU_236108",
+        "title": "Seite 84 des Stenographischen Protokolls der 921. Sitzung des Bundesrats"
+       },
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": 100,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/921/fnameorig_949039.html#RU_236144",
+        "title": "Seite 100 des Stenographischen Protokolls der 921. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "28.01.2021",
+      "text": "921. Sitzung: Antrag der Bundesräte <a href=\"/person/16217\" target=\"_blank\">Karl Bader</a> und <a href=\"/person/67939\" target=\"_blank\">Marco Schreuder</a>, keinen Einspruch zu erheben (<a href=\"/gegenstand/BR/GO-BR/1381\">1381/GO-BR/2021</a>)<br><b>angenommen</b><br>Dafür: ÖVP, GRÜNE, OF, dagegen: SPÖ, FPÖ",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": 100,
+        "fund_bis": 101,
+        "url": "/dokument/BR/BRSITZ/921/fnameorig_949039.html#TEXTOBJ_236148",
+        "title": "Seite 100 des Stenographischen Protokolls der 921. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "28.01.2021",
+      "text": "921. Sitzung: Antrag, keinen Einspruch zu erheben, <b>angenommen</b><br>Dafür: ÖVP, GRÜNE, OF, dagegen: SPÖ, FPÖ",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/921/A_-_15_06_48_00236148.html",
+        "title": "15:06:48 - Doris Hahn, Vizepräsidentin des Bundesrates - TOP 2 Corona-Krise: Unterstützungspaket für Gemeinden",
+        "text": "15:06"
+       }
+      ]
+     },
+     {
+      "date": "28.01.2021",
+      "text": "921. Sitzung: Unselbständiger Entschließungsantrag der Bundesräte <a href=\"/person/3677\" target=\"_blank\">Korinna Schumann</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/BR/UEA-BR/434\">Finanzierungs-Zweckzuschuss für Städte und Gemeinden (434/UEA-BR/2021)</a><br><b>abgelehnt</b><br>Dafür: SPÖ, FPÖ, dagegen: ÖVP, GRÜNE, OF",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 921,
+        "fund_von": 84,
+        "fund_bis": 86,
+        "url": "/dokument/BR/BRSITZ/921/fnameorig_949039.html#RU_236108",
+        "title": "Seite 84 des Stenographischen Protokolls der 921. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "28.01.2021",
+      "text": "Beschluss im Bundesrat <a href=\"/gegenstand/XXVII/BNR/215\">215/BNR</a>"
+     }
+    ]
+   }
+  ]
+ }
+}

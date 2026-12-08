@@ -36,6 +36,15 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  HEARING_RULES,
+  firedHearingRules,
+  hearingFeaturesOf,
+  reportDocumentOf,
+  reportParagraphs,
+  type HearingKind,
+  type ReportParagraph,
+} from '../../server/utils/parliament/committeeHearing'
 import { findRvLinks, mapDocuments, parseStages, type RawDocumentGroup } from '../../server/utils/parliament/detailJson'
 import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
 import { argPair } from '../lib/args'
@@ -68,79 +77,15 @@ const listJson = (listId: number, body: unknown): Promise<Any> =>
   getJson(`${BASE}/Filter/api/filter/data/${listId}?js=eval&showAll=true`, { ...http, method: 'POST', body })
 
 // ---------------------------------------------------------------------------
-// The vocabulary. Features per PARAGRAPH (a <p> of the Word export): a
-// hearing sentence and its guest list are separate paragraphs, and the
-// substantive text around them is too, so the paragraph is the unit that
-// keeps an Anhörungsrecht in the Erläuterungen apart from the committee's
-// own account of its sitting.
+// The vocabulary and the rules are the shipped ones
+// (`server/utils/parliament/committeeHearing.ts`, since 08.12.2026): what the
+// page says per report is what this script counts. Features per PARAGRAPH (a
+// <p> of the Word export). What stays here is measurement only: the
+// spellings, the institution words, the masking for the eyeball files.
 // ---------------------------------------------------------------------------
 
-const F = {
-  auskunft: /Auskunftsperson/i,
-  expert: /\bExpert(?:e|en|in|innen|:innen|\*innen|Innen|_innen)\b/,
-  sachv: /Sachverständig/,
-  hearing: /hearing/i,
-  anhoerung: /Anhörung/,
-  beigezogen: /beige?zogen|beizuziehen|Beiziehung/,
-  // „§ 40 Abs. 1 GOG-NR", „§ 40 Abs. 1 des Geschäftsordnungsgesetzes (des
-  // Nationalrates)", „§ 40 Abs. 1 der Geschäftsordnung" — the Beiziehung of
-  // Sachverständigen and Auskunftspersonen. „Abs." carries a dot, so no
-  // [^.] window here (the first run missed all 30 that way).
-  gog40: /§\s*40\s*(?:Abs\.\s*1\s*)?(?:des\s+|der\s+)?(?:GOG|Geschäftsordnung)/,
-  gog37a: /§\s*37a\b/,
-  /** The committee's account of its own sitting, as opposed to the law's text. */
-  procedural: /in Verhandlung genommen|Verhandlungen (?:vertagt|fortgesetzt|wieder aufgenommen)|in seiner Sitzung|in ihrer Sitzung|der Ausschuss (?:hat|beschloss)|Ausschuss hat|Sitzung (?:am|vom)|Debatte|ergriffen/i,
-  /** The committee deciding something — what separates its Beiziehung from a law's. */
-  decision: /einstimmig|beschlo(?:ss|ssen)|Vor Beginn der Verhandlungen|geladen|zur Verfügung|in Verhandlung genommen/,
-  statements: /\bStatements?\b|Fragen [^.]{0,80}beantwortet/,
-  committee: /[Aa]usschuss|Verhandlungen/,
-  /**
-   * The WRITTEN form of § 40 Abs. 1: the committee sends the item out for
-   * Stellungnahmen and publishes what comes back — „einer
-   * Ausschussbegutachtung unterziehen", „schriftliche Äußerungen einholen".
-   * A second Begutachtung, at the committee, and not a hearing.
-   */
-  written: /Ausschussbegutachtung|schriftliche\w* (?:Äußerung|Stellungnahme)|Stellungnahmen? (?:einzuholen|eingeholt|einholen)/,
-  /** A motion for any of this that FAILED (155, 398 d.B.): it records a vote, not a hearing. */
-  // „fand keine Mehrheit", „fand nicht die Mehrheit", „fand nicht die
-  // Zustimmung der Ausschussmehrheit" (136, 2658 d.B.), „wurde abgelehnt".
-  ausschussbeg: /Ausschussbegutachtung/,
-  rejected: /\babgelehnt\b|keine Mehrheit|nicht die (?:erforderliche )?Mehrheit|nicht die Zustimmung|keine Zustimmung|in der Minderheit/,
-  oralGuest: /Auskunftsperson|Expert(?:e|en|in|innen|:innen|\*innen|Innen|_innen)\b|Sachverständig|[Hh]earing/,
-  /** Untersuchungsausschuss, where „Auskunftsperson" is the term of the VO-UA. */
-  uAusschuss: /Untersuchungsausschuss|Verfahrensordnung|VO-UA/,
-} as const
-
-type Feature = keyof typeof F
-
-/**
- * The rules, by KIND. § 40 Abs. 1 GOG-NR carries both the oral Beiziehung
- * of Auskunftspersonen/Sachverständigen and the written Ausschussbegutachtung,
- * so the paragraph number alone says neither (the first run counted 386 d.B.,
- * an Ausschussbegutachtung, as a hearing). A paragraph that reports a failed
- * motion counts as `rejected`, never as a record.
- */
-type Kind = 'oral' | 'written' | 'rejected' | 'unclear'
-const RULES: [string, Kind, (f: Set<Feature>) => boolean][] = [
-  ['abgelehnter Antrag (§ 40 / schriftlich / Hearing)', 'rejected', (f) => f.has('rejected') && (f.has('gog40') || f.has('written') || f.has('hearing'))],
-  // „beizuziehen" alone is enough next to § 40: the Präsidenten of VfGH and
-  // VwGH at the budget talks, the heads of the Datenschutzbehörde (182,
-  // 2154 d.B.) are Beiziehungen that never say „Auskunftsperson".
-  ['§ 40 GOG + Gäste (Auskunftsperson/Expert/Sachv./Hearing/beizuziehen)', 'oral', (f) => !f.has('rejected') && f.has('gog40') && !f.has('written') && (f.has('oralGuest') || f.has('beigezogen'))],
-  ['Auskunftsperson', 'oral', (f) => !f.has('rejected') && f.has('auskunft') && !f.has('uAusschuss')],
-  ['Hearing + Expert/Sachv./§ 37a', 'oral', (f) => !f.has('rejected') && f.has('hearing') && (f.has('expert') || f.has('sachv') || f.has('auskunft') || f.has('gog37a'))],
-  // Without the committee's own verbs this rule is the law's text: 9 of 10
-  // first-run hits were AVG/StPO Sachverständige (15, 16, 270, 512 d.B.),
-  // and a bare „zur Verfügung" in AVG prose still let 270 d.B. through.
-  ['Expert/Sachv. + beigezogen', 'oral', (f) => !f.has('rejected') && (f.has('expert') || f.has('sachv')) && f.has('beigezogen') && (f.has('procedural') || (f.has('decision') && f.has('committee')))],
-  ['Statements der Expert…', 'oral', (f) => f.has('expert') && f.has('statements') && f.has('procedural')],
-  ['Anhörung + Expert/Sachv./Auskunft', 'oral', (f) => !f.has('rejected') && f.has('anhoerung') && (f.has('expert') || f.has('sachv') || f.has('auskunft'))],
-  // The word itself, or the written phrases next to § 40. Without that anchor
-  // „schriftliche Stellungnahmen" is the MINISTRY's consultation, retold in
-  // the Erläuterungen (1255, 1257 d.B.: a Dialogforum, a stakeholder round).
-  ['Ausschussbegutachtung / schriftliche Äußerungen', 'written', (f) => !f.has('rejected') && (f.has('ausschussbeg') || (f.has('written') && f.has('gog40')))],
-  ['§ 40 GOG, sonst nichts', 'unclear', (f) => !f.has('rejected') && f.has('gog40') && !f.has('oralGuest') && !f.has('written')],
-]
+type Kind = HearingKind
+const RULES = HEARING_RULES
 
 /** Lexical forms, so a parser knows how the same thing is spelled. Counted once per report. */
 const FORMS: [string, RegExp][] = [
@@ -178,29 +123,9 @@ const HINTS: [string, RegExp][] = [
   ['öffentlich', /öffentlich/],
 ]
 
-interface Para {
-  cls: string
-  text: string
-}
-
-/** <p class=…>…</p> of the Word export → class + plain text. */
-function paragraphs(html: string): Para[] {
-  const out: Para[] = []
-  const re = /<p\b([^>]*)>([\s\S]*?)<\/p\s*>/gi
-  let m: RegExpExecArray | null
-  while ((m = re.exec(html)) !== null) {
-    const cls = /class\s*=\s*"?([^"\s>]+)/i.exec(m[1] ?? '')?.[1] ?? ''
-    const text = stripHtmlToText(m[2] ?? '')
-    if (text) out.push({ cls, text })
-  }
-  return out
-}
-
-function featuresOf(text: string): Set<Feature> {
-  const set = new Set<Feature>()
-  for (const [k, re] of Object.entries(F) as [Feature, RegExp][]) if (re.test(text)) set.add(k)
-  return set
-}
+type Para = ReportParagraph
+const paragraphs = reportParagraphs
+const featuresOf = hearingFeaturesOf
 
 /**
  * Masks what reads like a person's name, for the eyeball files only: a run
@@ -380,7 +305,7 @@ async function readReport(gp: string, inr: number, dir: string, funktionen: Map<
 
     // Prose: the report document.
     const docs = mapDocuments(c.documents as RawDocumentGroup[] | null)
-    const doc = docs.find((d) => /^Berichterstattung\b/.test(d.title)) ?? docs.find((d) => /^Bericht\b/.test(d.title)) ?? docs[0]
+    const doc = reportDocumentOf(docs)
     if (!doc) return r
     r.docTitle = doc.title
     const html = doc.formats.find((f) => f.type === 'html')
@@ -394,15 +319,15 @@ async function readReport(gp: string, inr: number, dir: string, funktionen: Map<
     let triggerIdx = -1
     for (const [i, p] of paras.entries()) {
       const f = featuresOf(p.text)
-      const firedRules = RULES.filter(([, , test]) => test(f))
-      const fired = firedRules.map(([name]) => name)
+      const firedRules = firedHearingRules(f)
+      const fired = firedRules.map((rule) => rule.name)
       if (fired.length) {
         for (const name of fired) r.rules.add(name)
-        for (const [, kind] of firedRules) r.kinds.add(kind)
+        for (const { kind } of firedRules) r.kinds.add(kind)
         for (const [form, re] of FORMS) if (re.test(p.text)) r.forms.add(form)
         if (triggerIdx < 0 && /:\s*$/.test(p.text)) triggerIdx = i
         r.eyeball.push({ rule: fired[0]!, text: p.text, procedural: f.has('procedural') })
-        if (firedRules.some(([, kind]) => kind === 'oral')) for (const [hint, re] of HINTS) if (re.test(p.text)) r.hints.add(hint)
+        if (firedRules.some((rule) => rule.kind === 'oral')) for (const [hint, re] of HINTS) if (re.test(p.text)) r.hints.add(hint)
       } else if (f.has('expert') || f.has('hearing') || f.has('auskunft') || f.has('anhoerung') || f.has('gog37a')) {
         // Shaped like a candidate and rejected — the false-negative pile, and
         // the Anhörungsrecht pile.
@@ -535,9 +460,9 @@ for (const gp of gps) {
     console.log(`  nur abgelehnter Antrag: ${rd.filter((r) => r.kinds.has('rejected') && !r.kinds.has('oral') && !r.kinds.has('written')).length}; nur „§ 40, sonst nichts": ${rd.filter((r) => r.kinds.has('unclear') && !r.kinds.has('oral') && !r.kinds.has('written')).length}`)
     console.log(`  PK-Titel der RV mit Anhörungswort: ${kvn(pk(rs).length, rs.length)}   davon mündlich in der Prosa ${pk(rs).filter((r) => r.kinds.has('oral')).length}`)
     console.log(`  Prosa-Treffer je Regel (ein Bericht kann mehrere haben):`)
-    for (const [rule, kind] of RULES) console.log(`    ${String(rd.filter((r) => r.rules.has(rule)).length).padStart(4)}  [${kind}] ${rule}`)
+    for (const { name: rule, kind } of RULES) console.log(`    ${String(rd.filter((r) => r.rules.has(rule)).length).padStart(4)}  [${kind}] ${rule}`)
     console.log(`  Mündlich nur über genau eine Regel gefunden:`)
-    for (const [rule, n] of tally(oral.map((r) => [...r.rules].filter((x) => RULES.find(([name]) => name === x)?.[1] === 'oral')).filter((x) => x.length === 1).map((x) => x[0]!))) console.log(`    ${String(n).padStart(4)}  ${rule}`)
+    for (const [rule, n] of tally(oral.map((r) => [...r.rules].filter((x) => RULES.find((rule) => rule.name === x)?.kind === 'oral')).filter((x) => x.length === 1).map((x) => x[0]!))) console.log(`    ${String(n).padStart(4)}  ${rule}`)
     console.log(`  Schreibweisen (Berichte mit mündlicher Anhörung, je Bericht einmal):`)
     for (const [form, n] of tally(oral.flatMap((r) => [...r.forms]))) console.log(`    ${String(n).padStart(4)}  ${form}`)
     const g = oral.map((r) => r.guests).filter((n): n is number => n !== null).sort((a, b) => a - b)

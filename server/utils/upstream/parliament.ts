@@ -20,6 +20,7 @@ import type {
   RawStage,
   RawVote,
 } from '../parliament/detailJson'
+import type { RawCorrespondence } from '../parliament/correspondence'
 import { upstreamJson, UpstreamHttpError, UpstreamTooLargeError, type UpstreamLane, type UpstreamPolicy } from './fetch'
 
 /**
@@ -84,6 +85,8 @@ export interface GegenstandResponse {
     names?: RawName[] | null
     shortinfo?: RawShortinfo | null
     statements?: { documents?: RawDocumentGroup[] | null } | null
+    /** The Parlamentskorrespondenz's articles about the item (`assignArticles`, 08.12.2026). */
+    correspondence?: RawCorrespondence[] | null
     /**
      * What the house did with the item. `number` is list 101's `Status`
      * column as a number (1 = Einlangen im Nationalrat, 2 = in Behandlung,

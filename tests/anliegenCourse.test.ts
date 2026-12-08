@@ -431,6 +431,32 @@ describe('no private person’s name reaches the answer', () => {
     // The reduced record reads the same course.
     expect(readAnliegenCourse(reduced, 'buergerinitiative')).toEqual(readAnliegenCourse(content, 'buergerinitiative'))
   })
+
+  // The speakers' tables (08.12.2026): a member beside their page is named,
+  // in the cached record and the answer; a cell without that link names
+  // nobody, wherever the record goes next.
+  it('keeps a speaker only by the /person/ gate, in the cached record and the answer', () => {
+    // A placeholder of its own: the record keeps an unread line's text (above), never returns it.
+    const SPEAKER_PLACEHOLDER = 'Rednerin Ohnemandat'
+    const withDebate: AnliegenContent = {
+      ...content,
+      phase: [...(content.phase ?? []), { name: 'Plenarberatungen NR', stages: [
+        { date: '24.09.2025', text: 'Wortmeldungen in der Debatte', reden: { rendertype: 'table', data: { rows: [
+          ['<a href="/person/1" target="_blank">Abg. Rednerin (V)</a>', 'Pro', [{ sitzung_id: 40, fund_von: 12, url: '/dokument/XXVIII/NRSITZ/40/x.html#RU_1' }], { url: '/aktuelles/mediathek/XXVIII/NRSITZ/40?TS=1' }],
+          [`${SPEAKER_PLACEHOLDER} (G)`, 'Contra', [], null],
+          [`<a href="/gegenstand/XXVIII/BI/99">${SPEAKER_PLACEHOLDER}</a>`, 'Wortmeldung', [], null],
+        ] } } },
+      ] }],
+    }
+    const reduced = reduceAnliegenContent(withDebate)
+    const detail = assembleAnliegenDetail(root, withDebate, { statements: null, support: null })
+    expect(detail.debates[0]?.speeches.map((s) => s.name)).toEqual(['Abg. Rednerin', null, null])
+    for (const text of [JSON.stringify(reduced), JSON.stringify(detail), JSON.stringify(assembleAnliegenDetail(root, reduced!, { statements: null, support: null }))]) {
+      expect(text).toContain('Abg. Rednerin')
+      expect(text).not.toContain(SPEAKER_PLACEHOLDER)
+    }
+    expect(JSON.stringify(detail)).not.toContain('Mustername')
+  })
 })
 
 describe('Parliament’s topics', () => {

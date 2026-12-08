@@ -44,8 +44,8 @@ function citeOf(law: BgblLaw): string {
   </ul>
   <Disclosure v-if="laws.length > FOLD_AT" class="mt-2">
     <template #summary>
-      <span class="group-open:hidden">Alle {{ laws.length }} {{ noun }} anzeigen</span>
-      <span class="hidden group-open:inline">Weniger anzeigen</span>
+      <span class="group-open/disclosure:hidden">Alle {{ laws.length }} {{ noun }} anzeigen</span>
+      <span class="hidden group-open/disclosure:inline">Weniger anzeigen</span>
     </template>
     <ul role="list" class="mt-1 space-y-1">
       <li v-for="law in laws.slice(FOLD_AT)" :key="law.gesetzesnummer" class="flex flex-wrap items-center gap-x-3 text-sm text-ink">

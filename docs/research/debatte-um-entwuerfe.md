@@ -169,9 +169,31 @@ Cache:
 | als Feld im Datensatz | 0 | 0 |
 
 Die meisten Anhörungen betreffen Berichte des Rechnungshofs, Volksbegehren
-und Anträge, nicht die Gesetze, denen der Monitor folgt. Das Vokabular ist
-breit (§ 40 GOG-NR, „Auskunftsperson", „Hearing", „beigezogen", sechs
+und Anträge, nicht die Gesetze aus einem Ministerialentwurf. Das Vokabular
+ist breit (§ 40 GOG-NR, „Auskunftsperson", „Hearing", „beigezogen", sechs
 Schreibweisen für „Experten"). Die Gästelisten nennen oft Privatpersonen.
+
+Nach Art des Gegenstands, über den berichtet wird (XXVII. GP, mündlich;
+Art wie in Liste 101): Vorlagen der Art I, also Regierungsvorlagen und
+Volksbegehren zusammen, 55 von 507 Berichten, Anträge 25 von 1.231,
+Bürgerinitiativen 10 von 20. In 25 Berichten nennen die Absätze die
+Bevollmächtigten eines Volksbegehrens. Auf den Seiten der Anliegen ist eine
+Anhörung also häufig, bei Bürgerinitiativen in jedem zweiten Bericht.
+
+Gelesen am 08.12.2026 (Absätze aus `--snippets`, Namen maskiert): Die
+Treffer der Regeln sind Anhörungen, bis auf sieben Berichte, in denen
+„Auskunftsperson" nur im Text eines Gesetzes oder in der Begründung eines
+Volksbegehrens steht (XXVII: 33, 112, 570, 725, 2447, 2709 d.B.; XXVIII:
+519 d.B.). Die erste Durchsicht hat sie übersehen; der Bau hat sie gefunden,
+und die Regel verlangt seither ein Wort für das, was in der Sitzung geschah
+(160 statt 166 und 33 statt 34 Berichte); die 68 und 289 verworfenen Absätze mit
+einem Anhörungswort sind Erläuterungen zum Inhalt eines Gesetzes
+(„Anhörungsrecht des Beschuldigten", eine Expertengruppe der EU) oder
+stehen in einem Bericht, den eine Regel schon trifft (70 d.B. XXVIII,
+„Nach Abschluss des Hearings"). Je Bericht ist die Aussage „der Ausschuss
+hat Auskunftspersonen beigezogen" damit belegt; eine Gästeliste nicht, und
+sie nennt Privatpersonen. Die Regel „Auskunftsperson" trifft oft den Absatz
+der Debatte, der neben den Abgeordneten die Auskunftspersonen nennt.
 
 ### 5.4 Ministerrat
 
@@ -240,16 +262,54 @@ aus Pro und Contra: Sie läse sich als Abstimmung, und die steht schon da.
 Bundeskanzleramt eine Schnittstelle oder eine offene Lizenz anbietet;
 Anhörungen, falls das Parlament sie als Feld führt.
 
-## 7. Offene Fragen
+## 7. Entscheidungen (08.12.2026)
 
-1. Sollen Rednerinnen und Redner genannt werden (B2)? Entscheidung des
-   Maintainers; sie änderte eine Regel vom 05.12.2026.
-2. Stehen Korrespondenz und Debatte an der Station, an der sie geschahen
-   (Ausschuss, Nationalrat, Bundesrat), oder in einem eigenen Abschnitt?
-   Eine Frage für `docs/decisions/ui.md` und den Skill `detail-pages`.
-3. Sollen auch die Seiten der Anträge, Volksbegehren und Petitionen sie
-   zeigen? Die Felder stehen dort ebenso (Volksbegehren XXVII. GP: 39 von
-   39 mit Korrespondenz).
+1. **A1** und **B2**: die Aussendungen mit Datum, Titel und Link auf den
+   Abschnitt; die Wortmeldungen mit Name, Klub, Wortmeldungsart, Protokoll
+   und Video. Dafür wurde die Regel zu Namen geändert: Wer ein öffentliches
+   Amt hat, wird für eine eigene Handlung genannt, eine Handlung eines
+   Klubs steht beim Klub, und nichts wird je Person gezählt
+   (`docs/decisions/legal.md`). Die Empfehlung B1 dieser Notiz beruhte auf
+   der alten Regel.
+2. **Ort**: an dem Schritt, an dem es geschah (Ausschuss, Nationalrat,
+   Bundesrat).
+3. **Reichweite**: auf jeder Seite, deren Datensatz die Felder trägt:
+   Entwürfe über ihre Vorlage, Vorlagen, Anträge, Anliegen.
+4. **C3** in kleiner Form, nach der zweiten Durchsicht oben (5.3): am
+   Schritt des Ausschusses die Tatsache, dass er Auskunftspersonen
+   beigezogen hat, mit Link auf den Bericht; keine Gästeliste. Wert für
+   Organisationen: die Anhörung ist neben der Stellungnahme der zweite Weg
+   in die Gesetzgebung, und auf den Seiten der Anliegen der Regelfall.
+   **Gebaut am 08.12.2026** (`server/utils/parliament/committeeHearing.ts`,
+   `docs/decisions/parliament.md`): „Der Ausschuss hat Auskunftspersonen
+   angehört (laut Bericht)." am Schritt des Ausschusses, mit dem Begriff
+   „Auskunftspersonen" zum Aufklappen; sagt der Bericht nichts, steht
+   nichts. Die Regeln des Messskripts stehen seither einmal, im Modul; beim
+   Umzug blieben die Zahlen gleich (166 von 2.096 und 34 von 459). Beim
+   erneuten Lesen am selben Tag zählten sieben Berichte nur über
+   „Auskunftsperson" im Text eines Gesetzes oder im zitierten Text eines
+   Volksbegehrens; die Regel verlangt seither die Sitzung: 160 von 2.096
+   (XXVII. GP) und 33 von 459 (XXVIII. GP), zu einer Vorlage aus einem
+   Ministerialentwurf unverändert 8 von 286 und 1 von 79. Auf den Seiten:
+   Volksbegehren 33 von 39 und 2 von 5, Petitionen und Bürgerinitiativen
+   16 von 222 über ihren Sammelbericht, der nur zählt, wo seine Anhörung
+   das Anliegen nennt.
+5. **C2 nicht**: Der Ministerrat brächte einen Tag, der meist ein bis zwei
+   Tage vor dem Einlangen im Parlament liegt, und einen Vortrag, der dem
+   Vorblatt folgt; dafür einen Abgleich nach Titel gegen eine Website ohne
+   Schnittstelle, deren Betreiber nur das Verlinken erlaubt.
+6. **Volksbegehren**: Die Wortmeldungen stehen auch dort, als Tatsachen
+   gelesen, obwohl das Parlament für Volksbegehren keine Lizenz nennt
+   (`docs/decisions/anliegen.md`, „Licence").
+7. **Titel der Parlamentskorrespondenz** werden unverändert zitiert, auch
+   wo sie Personen nennen; `/datenschutz` sagt es
+   (`docs/decisions/legal.md`).
+8. **Keine Zahl der Wortmeldungen je Klub**: Die Redezeit folgt der Größe
+   der Klubs; die Zahl läse sich als Einsatz eines Klubs
+   (`docs/decisions/framing.md`, „Rejected alternatives").
+9. **„Parlament" bleibt eine Station**; ihre Zeile im Strang nennt den
+   Schritt (Ausschuss, Nationalrat, Bundesrat) und führt zu seinem
+   Abschnitt (`docs/decisions/ui.md`).
 
 ## 8. Nicht geprüft
 

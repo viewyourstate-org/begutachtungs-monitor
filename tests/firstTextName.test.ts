@@ -67,7 +67,7 @@ describe('labels, genitive and questions', () => {
     expect(lawStationPairQuestion('rv', 'bgbl', BUA)).toBe('Was sich vom Ausschussantrag bis zum Gesetz geändert hat')
     expect(lawStationPairQuestion('rv', 'plenum', GABR)).toBe('Was das Parlament am Gesetzesantrag geändert hat')
     expect(lawStationPairQuestion('rv', 'ausschuss', GABR13)).toBe('Was der Ausschuss am Gesetzesantrag geändert hat')
-    expect(lawStationPairQuestion('ausschuss', 'plenum', BUA)).toBe('Was im Plenum noch geändert wurde')
+    expect(lawStationPairQuestion('ausschuss', 'plenum', BUA)).toBe('Was im Nationalrat noch geändert wurde')
     expect(lawStationPairQuestion('rv', 'bgbl')).toBe('Was sich von der Regierungsvorlage bis zum Gesetz geändert hat')
     expect(lawStationPairQuestion('me', 'bgbl')).toBe('Was sich vom Entwurf bis zum kundgemachten Gesetz geändert hat')
   })

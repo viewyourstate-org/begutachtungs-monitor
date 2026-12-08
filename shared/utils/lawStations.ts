@@ -309,15 +309,23 @@ export const DEFAULT_LAW_STATION_PAIR: { from: LawStationId; to: LawStationId } 
  * that LED INTO its station, and only that step, so each comparison has one
  * actor behind it (the rule `defaultFromFor` states for the defaults).
  *
- *   Die Regierungsvorlage   Ministerialentwurf → Regierungsvorlage (the ministry)
- *   Im Parlament            Regierungsvorlage → Ausschussfassung (the committee)
- *                           Ausschussfassung → Plenarfassung (the plenary)
- *   Im Bundesgesetzblatt    Ministerialentwurf → Fassung im Bundesgesetzblatt
+ *   Die Regierungsvorlage      Ministerialentwurf → Regierungsvorlage (the ministry)
+ *   Im Parlament
+ *     Im Ausschuss             Regierungsvorlage → Ausschussfassung (the committee)
+ *     Im Nationalrat           Ausschussfassung → Plenarfassung (the plenary)
+ *   Im Bundesgesetzblatt       Ministerialentwurf → Fassung im Bundesgesetzblatt
  *
  * Until then every pair stood in „Die Regierungsvorlage" behind one select of
  * up to nine, and „Im Parlament" compared nothing — in the majority case, as
  * 52 of 91 GP-XXVIII Vorlagen were changed again. Most of those pairs mixed
  * two actors; they went with the select.
+ *
+ * One scope per step since 08.12.2026 (maintainer): „Im Parlament" has a
+ * sub-section per step, and each step that changed the text holds its own
+ * comparison, exactly its pair. Until then the two steps were one scope
+ * „parlament", one comparison with a switch between them; the switch hid
+ * the second step's table behind a control, beside debates and articles
+ * that already stood at their step.
  *
  * The plenary's step stays with parliament, not with the Bundesgesetzblatt:
  * the Plenarfassung is the Nationalrat's text, and between Beschluss and
@@ -325,21 +333,46 @@ export const DEFAULT_LAW_STATION_PAIR: { from: LawStationId; to: LawStationId } 
  * carries the one comparison that is not a step, the whole way from the
  * draft: the station where „what became of it" can first be answered in
  * full. Where parliament published only one text, its step starts at the
- * Vorlage (RV → Plenarfassung where the plenary changed it directly).
+ * Vorlage (RV → Plenarfassung where the plenary changed it directly), and
+ * stands under „Im Nationalrat".
  */
-export type LawDiffScope = 'rv' | 'parlament' | 'bgbl'
+export type LawDiffScope = 'rv' | 'ausschuss' | 'nationalrat' | 'bgbl'
 
 export function lawDiffScopeOf(to: LawStationId): LawDiffScope | null {
   // The two first texts: nothing leads into them.
   if (to === 'me' || to === 'antrag') return null
   if (to === 'rv') return 'rv'
-  return to === 'bgbl' ? 'bgbl' : 'parlament'
+  if (to === 'ausschuss') return 'ausschuss'
+  return to === 'bgbl' ? 'bgbl' : 'nationalrat'
 }
+
+/** The comparison's anchor: `#textvergleich` stays the Vorlage's (that
+ *  anchor is in circulation), every other one is named by its scope —
+ *  `#textvergleich-ausschuss`, `#textvergleich-nationalrat`,
+ *  `#textvergleich-bgbl`. */
+export function lawDiffAnchorOf(scope: LawDiffScope): string {
+  return scope === 'rv' ? 'textvergleich' : `textvergleich-${scope}`
+}
+
+/** The anchor the rail's „Was das Parlament am Text geändert hat" leads
+ *  to: the first step's comparison, the committee's where there is one
+ *  (08.12.2026). Null where parliament published no text of its own. */
+export function parliamentComparisonAnchor(parliamentTexts: readonly LawStationId[]): string | null {
+  const first = parliamentTexts[0]
+  const scope = first ? lawDiffScopeOf(first) : null
+  return scope ? `#${lawDiffAnchorOf(scope)}` : null
+}
+
+/** The anchor of the one comparison „Im Parlament" carried until
+ *  08.12.2026, in circulation: `LawDiffSection` sends it on to the step's
+ *  comparison it meant. */
+export const LEGACY_PARLIAMENT_ANCHOR = 'textvergleich-parlament'
 
 export interface LawStationPair { from: LawStationId; to: LawStationId }
 
 /** The comparisons of one section, in procedural order; the first is its
  *  default. `parliamentTexts` are the parliamentary versions the draft has.
+ *  Every scope holds one step at most since 08.12.2026.
  *
  *  `origin` is the procedure's first text (10.11.2026): the draft on a
  *  Ministerialentwurf's page, the Vorlage or the Antrag on the page of a law
@@ -355,11 +388,8 @@ export function lawDiffSteps(
   if (scope === 'bgbl') return [{ from: origin, to: 'bgbl' }]
   const start: LawStationId = origin === 'antrag' ? 'antrag' : 'rv'
   const ausschuss = parliamentTexts.includes('ausschuss')
-  const plenum = parliamentTexts.includes('plenum')
-  if (ausschuss && plenum) return [{ from: start, to: 'ausschuss' }, { from: 'ausschuss', to: 'plenum' }]
-  if (ausschuss) return [{ from: start, to: 'ausschuss' }]
-  if (plenum) return [{ from: start, to: 'plenum' }]
-  return []
+  if (scope === 'ausschuss') return ausschuss ? [{ from: start, to: 'ausschuss' }] : []
+  return parliamentTexts.includes('plenum') ? [{ from: ausschuss ? 'ausschuss' : start, to: 'plenum' }] : []
 }
 
 /** The fetch key of one comparison, shared by every component that reads it. */
@@ -373,32 +403,34 @@ export function lawReasoningKey(gp: string, inr: number, from: LawStationId, to:
   return `law-reasoning:${gp}:${inr}:${from}>${to}`
 }
 
-/** A parliamentary step by the body that took it — the toggle's word. */
-export const LAW_STEP_LABEL: Partial<Record<LawStationId, string>> = {
-  ausschuss: 'Im Ausschuss',
-  plenum: 'Im Plenum',
-}
-
-/** The heading of the comparison under „Im Parlament", and the bar's question
- *  that links to it — one string, so the two cannot drift apart. */
+/** The rail's question for Parliament's comparisons, which leads to the
+ *  first step's (`parliamentComparisonAnchor`); each step's comparison is
+ *  headed by its own pair's question since 08.12.2026. */
 export const PARLIAMENT_COMPARISON_QUESTION = 'Was das Parlament am Text geändert hat'
 
 /**
- * The one sentence under that heading where the Nationalrat adopted a
- * changed text after the Bundesrat's Einspruch (`BundesratObjection`
- * „new-decision", 14.11.2026). The steps read the law's own record, whose
- * texts end at the first Beschluss; the changed text is filed with the
- * Einspruch (1105/A XXVII: Einspruch 616 d.B., the changed text in the
- * committee report 617 d.B.), which no step reads. Said rather than shown
- * as if the last step were the law: nothing may suggest the first text was
- * promulgated. The whole-way comparison under „Im Bundesgesetzblatt" reads
- * the promulgated text and needs no such sentence.
+ * The one sentence over Parliament's last step's comparison where the
+ * Nationalrat adopted a changed text after the Bundesrat's Einspruch
+ * (`BundesratObjection` „new-decision", 14.11.2026). The steps read the
+ * law's own record, whose texts end at the first Beschluss; the changed
+ * text is filed with the Einspruch (1105/A XXVII: Einspruch 616 d.B., the
+ * changed text in the committee report 617 d.B.), which no step reads.
+ * Said rather than shown as if the last step were the law: nothing may
+ * suggest the first text was promulgated. The whole-way comparison under
+ * „Im Bundesgesetzblatt" reads the promulgated text and needs no such
+ * sentence.
+ *
+ * Over the last step's comparison only since 08.12.2026, when each step got
+ * its own: that is the one a reader could take for the text that became
+ * law; the committee's before it ends visibly earlier. Until then it stood
+ * over the one comparison of both steps („vergleichen die Schritte hier
+ * nicht: Sie enden …").
  *
  * Worded to take a lead word later („Nicht im Monitor: …"): what is missing
  * and why, nothing more.
  */
 export const OBJECTION_STEPS_NOTE_DE =
-  'Den Text, den der Nationalrat nach dem Einspruch des Bundesrates verändert beschlossen hat, vergleichen die Schritte hier nicht: Sie enden beim ersten Beschluss.'
+  'Den Text, den der Nationalrat nach dem Einspruch des Bundesrates verändert beschlossen hat, zeigt dieser Vergleich nicht: Er endet beim ersten Beschluss.'
 
 /**
  * The heading over the comparison, phrased as the question the pair answers
@@ -418,7 +450,9 @@ const PAIR_QUESTIONS: Readonly<Record<string, string>> = {
   'me>plenum': 'Was sich vom Entwurf bis zur Plenarfassung geändert hat',
   'rv>ausschuss': 'Was der Ausschuss an der Regierungsvorlage geändert hat',
   'rv>plenum': 'Was das Parlament an der Regierungsvorlage geändert hat',
-  'ausschuss>plenum': 'Was im Plenum noch geändert wurde',
+  // „Im Nationalrat", as the sub-section it stands in (08.12.2026): the
+  // Bundesrat has a plenary too.
+  'ausschuss>plenum': 'Was im Nationalrat noch geändert wurde',
   'me>bgbl': 'Was sich vom Entwurf bis zum kundgemachten Gesetz geändert hat',
   'rv>bgbl': 'Was sich von der Regierungsvorlage bis zum Gesetz geändert hat',
   'ausschuss>bgbl': 'Was sich nach dem Ausschuss bis zum Gesetz geändert hat',

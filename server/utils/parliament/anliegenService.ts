@@ -15,13 +15,14 @@
  *  - the item's detail JSON, through a leaf of its own that keeps the record
  *    REDUCED (`reduceAnliegenContent`): the Erstunterzeichner of a
  *    Bürgerinitiative and the addressees of the committee's requests never
- *    reach a cache; of `names[]` only the members who handed a Petition in.
+ *    reach a cache; of `names[]` only the members who handed a Petition in,
+ *    of the speakers' tables only members beside their page (08.12.2026).
  *
  * The API ignores a filter key it does not know and answers with the whole
  * list, so every answer is checked against its own `count` and every row
  * against the period and the kind asked for, before anything is cached.
  */
-import type { AnliegenCounts, AnliegenDetail, AnliegenKind, AnliegenListResponse, AnliegenRoot, AnliegenRow, NotFollowedData } from '#shared/types'
+import type { AnliegenCounts, AnliegenDetail, AnliegenHearings, AnliegenKind, AnliegenListResponse, AnliegenRoot, AnliegenRow, NotFollowedData } from '#shared/types'
 import {
   ANLIEGEN_NR_KINDS,
   BUNDESRAT_SEGMENT,
@@ -65,6 +66,7 @@ import {
 } from './anliegen'
 import { mapDocuments } from './detailJson'
 import { stripHtmlToText } from './htmlText'
+import { HEARING_BUDGET_MS, committeeHearingOf } from './committeeHearingService'
 import { mapVorlageRow } from './list101'
 import { readVolksbegehrenBeilage, type VolksbegehrenBeilage } from './volksbegehrenWortlaut'
 import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
@@ -265,8 +267,11 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
   // no member named in a motion or a title, no media reference. v4 since
   // 08.12.2026: the reduced record keeps the topics' labels. v5 the same
   // day: the presenters keep their name again, beside their page at
-  // Parliament; entries before carry the club alone.
-  name: 'anliegen-gegenstand-v5',
+  // Parliament; entries before carry the club alone. v6 the same day: the
+  // speakers' tables (through the `/person/` gate), a debate's protocol
+  // pages and the Parlamentskorrespondenz's articles are kept; entries
+  // before have none, and a page read from them would show no debate.
+  name: 'anliegen-gegenstand-v6',
   // Derived, not fetched: the reduction is our code, and an entry written
   // by an older reducer must not outlive it on disk.
   base: DERIVED_CACHE,
@@ -284,8 +289,8 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * „Stand nicht gelesen" rows (15.11.2026).
  */
 const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
-  // v2 since 15.11.2026, v3 and v4 since 08.12.2026: see `anliegen-gegenstand-v5`.
-  name: 'anliegen-gegenstand-settled-v4',
+  // v2 since 15.11.2026, v3 to v5 since 08.12.2026: see `anliegen-gegenstand-v6`.
+  name: 'anliegen-gegenstand-settled-v5',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
@@ -298,8 +303,8 @@ const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * read again within the half hour.
  */
 const getBundesratRecord = defineCachedFunction(readAnliegenRecord, {
-  // v2 and v3 since 08.12.2026: see `anliegen-gegenstand-v5`.
-  name: 'anliegen-gegenstand-br-v3',
+  // v2 to v4 since 08.12.2026: see `anliegen-gegenstand-v6`.
+  name: 'anliegen-gegenstand-br-v4',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S, (entry: { value?: unknown; mtime?: number }) =>
@@ -368,9 +373,13 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   const beilageRead = withBeilage && root.kind === 'volksbegehren'
     ? beilageWithin(content, anliegenTitleOf(stripHtmlToText(content.title ?? '')), Math.max(0, deadline - Date.now()))
     : null
+  // The committees' reports, read for a hearing beside list 143 (08.12.2026).
+  const course = readAnliegenCourse(content, root.kind)
+  const hearings = hearingsOf(root, course, Math.min(HEARING_BUDGET_MS, Math.max(0, deadline - Date.now())))
   // List 143 failed or not in time: the counts stay unread, never 0.
-  const [participation, beilage] = await Promise.all([countsRead, beilageRead])
-  const detail = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
+  const [participation, beilage, read] = await Promise.all([countsRead, beilageRead, hearings])
+  const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
+  const detail = read ? { ...assembled, hearings: read } : assembled
   if (!beilage) return detail
   const { reading, url } = beilage
   return {
@@ -379,6 +388,26 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
     ...(reading.refused ? { wortlautUnreadable: { reason: reading.refused, url } } : {}),
     ...(reading.result ? { registration: { valid: reading.result.valid, share: reading.result.share, url } } : {}),
   }
+}
+
+/**
+ * Whether the committees heard Auskunftspersonen, by the reports the course
+ * links (`AnliegenHearings`): a Volksbegehren's committee report, a
+ * Petition's or Bürgerinitiative's Sammelbericht read for this item, and a
+ * subject committee's report after a Zuweisung. None for a Petition an den
+ * Bundesrat, whose reports are the Bundesrat's.
+ */
+async function hearingsOf(root: AnliegenRoot, course: AnliegenDetail['course'], budgetMs: number): Promise<AnliegenHearings | null> {
+  if (anliegenIsBundesrat(root.kind)) return null
+  const vb = root.kind === 'volksbegehren'
+  const first = vb ? course.committeeReport : course.disposal?.report ?? null
+  const item = vb ? undefined : { ityp: root.kind === 'petition' ? 'PET' as const : 'BI' as const, inr: root.inr }
+  const sc = course.subjectCommittee
+  const [committee, subjectCommittee] = await Promise.all([
+    committeeHearingOf(first?.url, item, budgetMs),
+    committeeHearingOf(sc && !sc.noEntry ? sc.report?.url : null, undefined, budgetMs),
+  ])
+  return { committee, subjectCommittee }
 }
 
 /**

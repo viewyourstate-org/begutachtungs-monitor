@@ -1,0 +1,393 @@
+{
+ "content": {
+  "ityp": "BI",
+  "doktyp": "BI",
+  "title": "Kennzeichnung von E-Bikes als Motorkraftfahrzeuge!",
+  "zitation": "5/BI",
+  "einlangen": "2024-10-24T00:00:00",
+  "statementsstate": "0",
+  "approvalstate": "0",
+  "status": {
+   "number": 5,
+   "description": "Ausschussbericht <a href=\"/gegenstand/XXVIII/I/159\">159 d.B.</a> zur Kenntnis genommen"
+  },
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "24.10.2024",
+      "text": " Verhandlungsgegenstand gem. § 21 Abs. 1a GOG"
+     },
+     {
+      "date": "24.10.2024",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-PB/1/00932\">Ausschuss für Petitionen und Bürgerinitiativen</a>"
+     },
+     {
+      "date": "24.10.2024",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/1\">1. Sitzung des Nationalrates</a>: Mitteilung des Einlangens"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "stages": [
+     {
+      "date": "26.02.2025",
+      "text": "Zuweisung an den <a href=\"/ausschuss/XXVIII/A-PB/1/00932\">Ausschuss für Petitionen und Bürgerinitiativen</a>"
+     },
+     {
+      "date": "03.04.2025",
+      "text": "Ausschuss für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XXVIII/A-PB/1/00932/TO_16500059.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-PB/1/00932?selectedStage=105&selectedSession=2&selectedDate=03042025\">2. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "03.04.2025",
+      "text": "Ausschuss für Petitionen und Bürgerinitiativen: Beschlussfassung auf Einholung schriftlicher Stellungnahmen im Rahmen eines \"Ausschussbegutachtungsverfahrens\""
+     },
+     {
+      "date": "03.04.2025",
+      "text": "Antrag auf Einholung einer Stellungnahme von (gekürzt) - <b>angenommen</b>"
+     },
+     {
+      "date": "26.06.2025",
+      "text": "Ausschuss für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XXVIII/A-PB/1/00932/TO_16500060.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-PB/1/00932?selectedStage=105&selectedSession=3&selectedDate=26062025\">3. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "26.06.2025",
+      "text": "Ausschuss für Petitionen und Bürgerinitiativen: Antrag, die parlamentarische Bürgerinitiative durch Kenntnisnahme im Ausschuss zu erledigen<br>Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE"
+     },
+     {
+      "date": "26.06.2025",
+      "text": "Ausschuss für Petitionen und Bürgerinitiativen: <a href=\"/gegenstand/XXVIII/I/159\">Sammelbericht des Ausschusses für Petitionen und Bürgerinitiativen (159 d.B.)</a>"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Petitionsausschuss nimmt vielfältige Anliegen zur Kenntnis",
+      "date": "26.06.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0617#XXVIII_BI_00005"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "stages": [
+     {
+      "date": "26.02.2025",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/10\">10. Sitzung des Nationalrates</a>: Mitteilung des Einlangens und der Zuweisung an den <a href=\"/ausschuss/XXVIII/A-PB/1/00932\">Ausschuss für Petitionen und Bürgerinitiativen</a>"
+     },
+     {
+      "date": "03.04.2025",
+      "text": "Antrag auf Ausschussbegutachtung der Vorlage (<a href=\"/gegenstand/XXVIII/AUA/6\">6/AUA</a>)"
+     },
+     {
+      "date": "24.09.2025",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/41/TO_16447532.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/41\">41. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "24.09.2025",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/30648\" target=\"_blank\">Mag. Marie-Christine Giuliani-Sterrer, BA (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#215",
+            "title": "23:24:02 - Marie-Christine Giuliani-Sterrer (FPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/215)",
+            "text": "RN/215"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758756250"
+          }
+         ],
+         [
+          "<a href=\"/person/6151\" target=\"_blank\">Heike Eder, BSc MBA (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#216",
+            "title": "23:27:37 - Heike Eder (ÖVP) - TOP 24 Bericht des Petitionsausschusses (RN/216)",
+            "text": "RN/216"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758756469"
+          }
+         ],
+         [
+          "<a href=\"/person/30695\" target=\"_blank\">Andreas Haitzer (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#217",
+            "title": "23:30:58 - Andreas Haitzer (SPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/217)",
+            "text": "RN/217"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758756670"
+          }
+         ],
+         [
+          "<a href=\"/person/83124\" target=\"_blank\">Michael Bernhard (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#218",
+            "title": "23:34:12 - Michael Bernhard (NEOS) - TOP 24 Bericht des Petitionsausschusses (RN/218)",
+            "text": "RN/218"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758756863"
+          }
+         ],
+         [
+          "<a href=\"/person/5654\" target=\"_blank\">Dr. Elisabeth Götze (G)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#219",
+            "title": "23:37:11 - Elisabeth Götze (Grüne) - TOP 24 Bericht des Petitionsausschusses (RN/219)",
+            "text": "RN/219"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758757041"
+          }
+         ],
+         [
+          "<a href=\"/person/2998\" target=\"_blank\">Alois Kainz (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#220",
+            "title": "23:41:41 - Alois Kainz (FPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/220)",
+            "text": "RN/220"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758757310"
+          }
+         ],
+         [
+          "<a href=\"/person/5632\" target=\"_blank\">MMag. Dr. Agnes Totter, BEd (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#221",
+            "title": "23:44:57 - Agnes Totter (ÖVP) - TOP 24 Bericht des Petitionsausschusses (RN/221)",
+            "text": "RN/221"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758757507"
+          }
+         ],
+         [
+          "<a href=\"/person/30697\" target=\"_blank\">Bernhard Herzog (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#222",
+            "title": "23:48:33 - Bernhard Herzog (SPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/222)",
+            "text": "RN/222"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758757723"
+          }
+         ],
+         [
+          "<a href=\"/person/30702\" target=\"_blank\">Wolfgang Kocevar (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#223",
+            "title": "23:51:48 - Wolfgang Kocevar (SPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/223)",
+            "text": "RN/223"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758757919"
+          }
+         ],
+         [
+          "<a href=\"/person/5646\" target=\"_blank\">Rudolf Silvan (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#224",
+            "title": "23:54:15 - Rudolf Silvan (SPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/224)",
+            "text": "RN/224"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758758066"
+          }
+         ],
+         [
+          "<a href=\"/person/64022\" target=\"_blank\">Michael Schnedlitz (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#225",
+            "title": "23:57:32 - Michael Schnedlitz (FPÖ) - TOP 24 Bericht des Petitionsausschusses (RN/225)",
+            "text": "RN/225"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=11&TS=1758758263"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "24.09.2025",
+      "text": "41. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, GRÜNE, dagegen: -"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Petitionsausschuss nimmt vielfältige Anliegen zur Kenntnis",
+      "date": "26.06.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0617#XXVIII_BI_00005"
+     }
+    ]
+   }
+  ],
+  "documents": [
+   {
+    "title": "Bürgerinitiative (gescanntes Original)",
+    "documents": [
+     {
+      "link": "/dokument/XXVIII/BI/5/imfname_1657919.pdf",
+      "type": "PDF"
+     }
+    ]
+   },
+   {
+    "title": "Bürgerinitiative (textinterpretierte Version)",
+    "documents": [
+     {
+      "link": "/dokument/XXVIII/BI/5/fname_1658676.pdf",
+      "type": "PDF"
+     },
+     {
+      "link": "/dokument/XXVIII/BI/5/fnameorig_1658676.html",
+      "type": "HTML"
+     }
+    ]
+   }
+  ],
+  "names": [
+   {
+    "funktext": "Erstunterzeichnerin/Erstunterzeichner",
+    "name": "(gekürzt)",
+    "frak_code": null
+   }
+  ],
+  "reference": [
+   {
+    "text": "Neuverteilung gem. § 21 Abs. 1a GOG-NR",
+    "zitation": "53/BI",
+    "url": "/gegenstand/XXVII/BI/53"
+   }
+  ],
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Petitionsausschuss nimmt vielfältige Anliegen zur Kenntnis",
+    "date": "26.06.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0617#XXVIII_BI_00005"
+   }
+  ]
+ }
+}

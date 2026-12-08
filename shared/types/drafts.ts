@@ -4,6 +4,7 @@ import type { StatementsSummary } from './statements'
 import type { RisMapRow } from './ris'
 import type { LawStationId } from './lawDiff'
 import type { ProcedureItemKind, TreatyKind } from './procedure'
+import type { CommitteeHearing, CorrespondenceArticle, ParliamentDebate } from './debate'
 
 export interface DraftSummary {
   /** Gesetzgebungsperiode, e.g. "XXVIII" */
@@ -642,6 +643,16 @@ export interface EnactmentInfo {
       the Abänderungsanträge behind the committee's text are named. Null
       while there is none, or when the Vorlage's record could not be read. */
   committeeReport: TraceLink | null
+  /**
+   * The committee step's days, ISO, from the same Verlauf (08.12.2026,
+   * `findCommitteeDates`): the first Zuweisung to the Nationalrat's
+   * committee, and the day of `committeeReport`. The rail's Parlament row
+   * names the step with them („im Ausschuss seit …", „im Ausschuss: Bericht
+   * am …"). Absent or null: not read, or the stage is undated — the step
+   * then stands without a day.
+   */
+  committeeAssignedAt?: string | null
+  committeeReportedAt?: string | null
   /** What the Nationalrat adopted on that Vorlage in plenary — the
       Abänderungsanträge behind the Plenarfassung. Null when the Vorlage has
       no plenary phase yet, or its record could not be read. */
@@ -770,6 +781,26 @@ export interface EnactmentInfo {
    * answered, or was not asked.
    */
   bgblUnread?: boolean
+  /**
+   * The debates in plenary on the Vorlage NAMED ABOVE, from its own record
+   * (`readDebates`, 08.12.2026): each with its speeches in Parliament's
+   * order, a speaker named only beside their page at Parliament. Absent or
+   * empty: none held yet, or the record could not be read — the page says
+   * nothing either way, since an item not yet debated has no gap here.
+   */
+  debates?: ParliamentDebate[]
+  /**
+   * The Parlamentskorrespondenz's articles about that Vorlage, each with the
+   * step it reports on (`assignArticles`, 08.12.2026). Absent or empty as
+   * above.
+   */
+  articles?: CorrespondenceArticle[]
+  /**
+   * Whether the committee heard Auskunftspersonen, read from `committeeReport`
+   * (08.12.2026, `committeeHearingOf`). Absent or null where no report is
+   * linked or the Vorlage's record could not be read.
+   */
+  committeeHearing?: CommitteeHearing | null
 }
 
 /**

@@ -1,0 +1,281 @@
+{
+ "content": {
+  "gp_code": "XXVIII",
+  "ityp": "A",
+  "inr": 149,
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Neu im Ausschuss für Menschenrechte und Volksanwaltschaft",
+    "date": "28.03.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0215#XXVIII_A_00149"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat beschließt einstimmig EU-konforme Bestimmungen zu Lenk- und Ruhezeiten von LKW- und Busfahrer:innen",
+    "date": "22.05.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0439#XXVIII_A_00149"
+   },
+   {
+    "additional": false,
+    "title": "Ausschuss für Menschenrechte und Volksanwaltschaft: Diskussion um Reform der Volksanwaltschaft",
+    "date": "01.07.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0632#XXVIII_A_00149"
+   },
+   {
+    "additional": false,
+    "title": "Ausschussberatungen zum Jahresbericht der Volksanwaltschaft",
+    "date": "02.06.2026",
+    "url": "/aktuelles/pk/jahr_2026/pk0505#XXVIII_A_00149"
+   }
+  ],
+  "phase": [
+   {
+    "name": "Einbringung NR",
+    "stages": [
+     {
+      "date": "26.03.2025",
+      "text": "Einbringung im Nationalrat"
+     },
+     {
+      "date": "26.03.2025",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-MV/1/00943\">Ausschuss für Menschenrechte und Volksanwaltschaft</a>"
+     },
+     {
+      "date": "26.03.2025",
+      "text": "Bundesverfassungsgesetz"
+     },
+     {
+      "date": "26.03.2025",
+      "text": "Mehrheit von zwei Dritteln der abgegebenen Stimmen erforderlich"
+     },
+     {
+      "date": "26.03.2025",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/13\">13. Sitzung des Nationalrates</a>: Mitteilung der Einbringung",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 13,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/13/fnameorig_1709000.html#127",
+        "title": "17:58:49 - Präsidium (RN/127)",
+        "text": "RN/127"
+       }
+      ]
+     },
+     {
+      "date": "27.03.2025",
+      "text": "Verlangen auf erste Lesung binnen drei Monaten (Frist: 27.06.2025)"
+     }
+    ]
+   },
+   {
+    "name": "Erste Lesung NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt einstimmig EU-konforme Bestimmungen zu Lenk- und Ruhezeiten von LKW- und Busfahrer:innen",
+      "date": "22.05.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0439#XXVIII_A_00149"
+     }
+    ],
+    "stages": [
+     {
+      "date": "22.05.2025",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/27/TO_16555006.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/27\">27. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "22.05.2025",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/5679\" target=\"_blank\">Dipl.-Ing. Olga Voglauer (G)</a>",
+          "Antragsteller",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 27,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#111",
+            "title": "16:23:03 - Olga Voglauer (Grüne) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/111)",
+            "text": "RN/111"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/27?DEBATTE=5&TS=1747930992"
+          }
+         ],
+         [
+          "<a href=\"/person/1972\" target=\"_blank\">Dr. Markus Tschank (F)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 27,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#112",
+            "title": "16:26:25 - Markus Tschank (FPÖ) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/112)",
+            "text": "RN/112"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/27?DEBATTE=5&TS=1747931193"
+          }
+         ],
+         [
+          "<a href=\"/person/32570\" target=\"_blank\">MMag. Jakob Grüner, LL.M. (V)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 27,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#113",
+            "title": "16:32:00 - Jakob Grüner (ÖVP) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/113)",
+            "text": "RN/113"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/27?DEBATTE=5&TS=1747931528"
+          }
+         ],
+         [
+          "<a href=\"/person/60446\" target=\"_blank\">Mag. Muna Duzdar (S)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 27,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#114",
+            "title": "16:36:46 - Muna Duzdar (SPÖ) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/114)",
+            "text": "RN/114"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/27?DEBATTE=5&TS=1747931815"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "22.05.2025",
+      "text": "27. Sitzung des Nationalrates: Erste Lesung",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 27,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#111",
+        "title": "16:23:03 - Olga Voglauer (Grüne) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/111)",
+        "text": "RN/111"
+       },
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 27,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#114",
+        "title": "16:36:46 - Muna Duzdar (SPÖ) - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/114)",
+        "text": "RN/114"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt einstimmig EU-konforme Bestimmungen zu Lenk- und Ruhezeiten von LKW- und Busfahrer:innen",
+      "date": "22.05.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0439#XXVIII_A_00149"
+     },
+     {
+      "additional": false,
+      "title": "Ausschuss für Menschenrechte und Volksanwaltschaft: Diskussion um Reform der Volksanwaltschaft",
+      "date": "01.07.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0632#XXVIII_A_00149"
+     },
+     {
+      "additional": false,
+      "title": "Ausschussberatungen zum Jahresbericht der Volksanwaltschaft",
+      "date": "02.06.2026",
+      "url": "/aktuelles/pk/jahr_2026/pk0505#XXVIII_A_00149"
+     }
+    ],
+    "stages": [
+     {
+      "date": "22.05.2025",
+      "text": "27. Sitzung des Nationalrates: Zuweisung an den <a href=\"/ausschuss/XXVIII/A-MV/1/00943\">Ausschuss für Menschenrechte und Volksanwaltschaft</a>",
+      "fsth": [
+       {
+        "gp_code": "XXVIII",
+        "sitzung_id": 27,
+        "fund_von": null,
+        "fund_bis": null,
+        "url": "/dokument/XXVIII/NRSITZ/27/fnameorig_1739737.html#115",
+        "title": "16:39:58 - Zuweisung - TOP 5 Neuer Modus für Bestellung der Volksanwältinnen und Volksanwälte (RN/115)",
+        "text": "RN/115"
+       }
+      ]
+     },
+     {
+      "date": "01.07.2025",
+      "text": "Ausschuss für Menschenrechte und Volksanwaltschaft: auf <a href=\"/dokument/XXVIII/A-MV/1/00943/TO_16596286.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-MV/1/00943?selectedStage=105&selectedSession=4&selectedDate=01072025\">4. Sitzung des Ausschusses</a><br>In der Sitzung vom 1. Juli 2025 vertagt"
+     },
+     {
+      "date": "02.06.2026",
+      "text": "Ausschuss für Menschenrechte und Volksanwaltschaft: auf <a href=\"/dokument/XXVIII/A-MV/1/00943/TO_16703941.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-MV/1/00943?selectedStage=105&selectedSession=8&selectedDate=02062026\">8. Sitzung des Ausschusses</a><br>In der Sitzung vom 2. Juni 2026 vertagt"
+     }
+    ]
+   }
+  ]
+ }
+}

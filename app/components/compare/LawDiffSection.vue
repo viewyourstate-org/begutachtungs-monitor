@@ -6,18 +6,21 @@
  * request per pair fetches and parses two documents, and the page must not
  * wait for that.
  *
- * The pair is chosen by the reader and lives in the URL (`?von=…&bis=…`), so
- * a comparison can be linked to — unlike the view toggle and the search,
- * which change how the same thing is read. Default stays
- * Ministerialentwurf → Regierungsvorlage, the question this product is about.
+ * The pair can stand in the URL (`?von=…&bis=…`), so a comparison can be
+ * linked to — unlike the view toggle and the search, which change how the
+ * same thing is read. Default stays Ministerialentwurf → Regierungsvorlage,
+ * the question this product is about.
  *
- * Three instances on a draft page since 01.10.2026, one per `scope`: each
- * shows the step that led into its station (`lawDiffSteps`) — ME→RV under
- * „Die Regierungsvorlage", the committee's and the plenary's steps under „Im
- * Parlament", the whole way from the draft under „Im Bundesgesetzblatt".
- * They share the one `?von=…&bis=…`: the instance whose scope holds `bis`
- * reads it, the others show their defaults, so a shared link still opens one
- * comparison.
+ * One instance per `scope` on a draft page since 01.10.2026, each showing
+ * the step that led into its station (`lawDiffSteps`) — ME→RV under „Die
+ * Regierungsvorlage", the whole way from the draft under „Im
+ * Bundesgesetzblatt", and since 08.12.2026 one per step of Parliament in
+ * the sub-section of the step: the committee's under „Im Ausschuss", the
+ * plenary's under „Im Nationalrat" (`ParliamentStationSection`). Until then
+ * the two steps shared one instance with a switch. Each instance holds one
+ * pair. They share the one `?von=…&bis=…`: the instance whose scope holds
+ * `bis` reads it, the others show their defaults, so a shared link still
+ * opens one comparison.
  */
 import type { LawDiffSegment, LawDiffUnit, LawStationId, ReasoningDiffEntry } from '#shared/types'
 import { diffUnitKey } from '#shared/utils/diffKey'
@@ -31,11 +34,12 @@ import { droppedLawsNote, mergedLawsNote, outsideDraftNote } from '~/utils/lawPa
 import { lawDiffCredits } from '~/utils/lawDiffCredits'
 import { reasoningComparisonNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import {
+  LEGACY_PARLIAMENT_ANCHOR,
   OBJECTION_STEPS_NOTE_DE,
-  PARLIAMENT_COMPARISON_QUESTION,
   type FirstTextName,
   type LawDiffScope,
   isLawStationId,
+  lawDiffAnchorOf,
   lawDiffScopeOf,
   lawStationGenitiveDe,
   lawStationLabelOf,
@@ -67,15 +71,19 @@ const props = defineProps<{
   firstText?: FirstTextName | null
   /** The Nationalrat adopted a changed text after the Bundesrat's Einspruch
    *  (`BundesratObjection.outcome` „new-decision"): Parliament's steps end at
-   *  the first Beschluss, and this section says so (`OBJECTION_STEPS_NOTE_DE`). */
+   *  the first Beschluss, and this comparison says so
+   *  (`OBJECTION_STEPS_NOTE_DE`). Passed to Parliament's last step only. */
   changedAfterObjection?: boolean
+  /** 4 inside a sub-section of its own: the question is a label under the
+   *  step's h3 („Im Ausschuss"), as `PageSubsection` sets it. */
+  level?: 3 | 4
 }>()
 
 const first = props.firstText ?? null
 
 const scope: LawDiffScope = props.scope ?? 'rv'
 /** `#textvergleich` stays the Vorlage's: that anchor is in circulation. */
-const anchorId = scope === 'rv' ? 'textvergleich' : `textvergleich-${scope}`
+const anchorId = lawDiffAnchorOf(scope)
 
 const route = useRoute()
 const router = useRouter()
@@ -94,8 +102,6 @@ const {
   paraTitles,
   reasoning,
   reasoningFailed,
-  stepOptions,
-  selectedStep,
 } = useLawDiffStep({
   gp: () => props.gp,
   inr: () => props.inr,
@@ -116,8 +122,20 @@ onMounted(() => {
   // The URL's own `bis`, not `pair`: the pair falls back to this instance's
   // default, which is always in scope, and would claim every bare
   // `#textvergleich` — the Vorlage's anchor.
+  //
+  // The same for a link from before 08.12.2026 to „Im Parlament"'s one
+  // comparison, `#textvergleich-parlament`: the step its pair names, and a
+  // bare one the first step's, as the rail's link opened it then (its
+  // default). `parliamentFirst` tells the plenary's instance whether it is
+  // that first step: only where the committee published no text.
   const bis = route.query.bis
-  if (scope !== 'rv' && route.hash === '#textvergleich' && isLawStationId(bis) && lawDiffScopeOf(bis) === scope) {
+  const named = isLawStationId(bis) ? lawDiffScopeOf(bis) : null
+  const parliamentStep = scope === 'ausschuss' || scope === 'nationalrat'
+  const parliamentFirst = scope === 'ausschuss' || (scope === 'nationalrat' && !props.parliamentTexts?.includes('ausschuss'))
+  const fromRv = scope !== 'rv' && route.hash === '#textvergleich' && named === scope
+  const fromParliament = parliamentStep && route.hash === `#${LEGACY_PARLIAMENT_ANCHOR}` &&
+    (named === scope || (parliamentFirst && named !== 'ausschuss' && named !== 'nationalrat'))
+  if ((fromRv || fromParliament) && steps.length) {
     enable()
     root.value?.scrollIntoView()
     void router.replace({ query: route.query, hash: `#${anchorId}` })
@@ -257,8 +275,8 @@ const loadAnnouncement = computed(() => {
 })
 
 /**
- * The section's heading never changes, and the question of the selected pair
- * stands BELOW the controls (Manu, 17.09.2026: "we should never change
+ * The section's heading never changes, and what a control changes stands
+ * BELOW the controls (Manu, 17.09.2026: "we should never change
  * things above because they can be missed easily").
  *
  * The rule is positional and worth stating as one: a reader's eye is at the
@@ -269,13 +287,13 @@ const loadAnnouncement = computed(() => {
  *
  * The heading is the question of the station the instance stands under, in
  * the wording the links that point here already use: the Regierungsvorlage
- * and Parlament stations of the bar, and the outcome card. Under „Im
- * Parlament" the toggle names the step, by the body that took it; the pair's
- * own question line under it went on 02.10.2026 — it repeated the toggle.
+ * and Parlament stations of the bar, and the outcome card. Each of
+ * Parliament's steps asks its own pair's question since 08.12.2026 („Was der
+ * Ausschuss an der Regierungsvorlage geändert hat"), under the step's h3;
+ * until then one heading for both steps stood over a switch that named the
+ * step.
  */
-const heading = scope === 'parlament'
-  ? PARLIAMENT_COMPARISON_QUESTION
-  : lawStationPairQuestion(scopeDefault.from, scopeDefault.to, first)
+const heading = lawStationPairQuestion(scopeDefault.from, scopeDefault.to, first)
 const fromLabel = computed(() => lawStationLabelOf(pair.value.from, first))
 /* The skeleton's sentence: „Der Gesetzestext des Ausschussantrags wird mit
    dem der Fassung im Bundesgesetzblatt verglichen …" (`lawStationGenitiveDe`). */
@@ -564,13 +582,13 @@ const droppedNote = computed(() =>
  * comparison under „Im Bundesgesetzblatt" runs to the promulgated text and
  * needs none.
  */
-const objectionNote = computed(() => (scope === 'parlament' && props.changedAfterObjection ? OBJECTION_STEPS_NOTE_DE : null))
+const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_STEPS_NOTE_DE : null))
 </script>
 
 <template>
   <!-- id: the outcome card above links here ("der Vergleich der beiden Texte"). -->
   <div :id="anchorId" ref="root" class="scroll-mt-24">
-    <PageSubsection :heading="heading">
+    <PageSubsection :heading="heading" :level="level ?? 3">
       <p class="sr-only" role="status">{{ loadAnnouncement }}</p>
 
       <template v-if="sentencesShown">
@@ -581,15 +599,8 @@ const objectionNote = computed(() => (scope === 'parlament' && props.changedAfte
         <ComparisonCaveats :notes="[objectionNote, outsideNote, mergedNote, droppedNote, reasoningNote]" />
       </template>
 
-      <!-- Without a list the step toggle stands alone where the list would,
-           so a reader who picked a step that cannot be compared keeps the
-           way back. With one it is in the list's head (below). -->
-      <div v-if="!hasList && steps.length > 1" class="mt-4 border-b border-hairline">
-        <ListTabs v-model="selectedStep" :options="stepOptions" group-label="Welcher Schritt im Parlament" />
-      </div>
-
-      <!-- Only on the first load: a later step keeps the previous list until
-           the next arrives. -->
+      <!-- Only on the first load: a later answer keeps the previous list
+           until it arrives (`useLawDiffStep`). -->
       <ListSkeleton v-if="status === 'pending' || status === 'idle'" class="mt-3">
         Der Gesetzestext {{ fromGenitive }}
         wird mit dem {{ toGenitive }} verglichen …
@@ -600,13 +611,6 @@ const objectionNote = computed(() => (scope === 'parlament' && props.changedAfte
       <template v-else>
         <template v-if="hasList">
           <ListBox class="mt-4">
-            <!-- The step is the box's tabs (02.10.2026): under „Im Parlament"
-                 nothing above depends on it — no figure, no reasoning rate,
-                 one hint for both — so it chooses what the list compares, the
-                 first layer of the box (`ListBox`). -->
-            <template v-if="steps.length > 1" #tabs>
-              <ListTabs v-model="selectedStep" :options="stepOptions" group-label="Welcher Schritt im Parlament" />
-            </template>
             <template #header>
               <DiffToolbar
                 v-model:query="query"

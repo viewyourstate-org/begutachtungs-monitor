@@ -237,6 +237,38 @@ export function findCommitteeReport(phases: RawPhase[] | null | undefined): Trac
   return report
 }
 
+/** „23. Sitzung des Nationalrates: Zuweisung an den Budgetausschuss", or
+ *  the bare „Zuweisung an den Ausschuss für …" without a sitting. */
+const COMMITTEE_ASSIGNMENT_STAGE = /(?:^|:\s*)Zuweisung an\b/
+
+/**
+ * The days of the committee's step, ISO, from the same phase
+ * „Ausschussberatungen NR" `findCommitteeReport` reads (08.12.2026, for the
+ * rail's Parlament row): `assignedAt`, the first Zuweisung („23. Sitzung
+ * des Nationalrates: Zuweisung an den Budgetausschuss", 14.05.2025 on 7
+ * d.B. XXVIII. GP), and `reportedAt`, the day of the report that function
+ * takes — the last („Budgetausschuss: Bericht 108 d.B.", 11.06.2025). Each
+ * null where its stage is missing or undated: then the rail names the step
+ * without a day, never a guessed one.
+ */
+export function findCommitteeDates(phases: RawPhase[] | null | undefined): { assignedAt: string | null; reportedAt: string | null } {
+  let assignedAt: string | null = null
+  let reportedAt: string | null = null
+  if (!Array.isArray(phases)) return { assignedAt, reportedAt }
+  for (const phase of phases) {
+    if (!NR_COMMITTEE_PHASE.test((phase?.name ?? '').trim()) || !Array.isArray(phase.stages)) continue
+    for (const stage of phase.stages) {
+      const html = stage?.text ?? ''
+      const text = stripHtmlToText(html).trim()
+      const day = parseGermanDate(stage?.date) ?? parseIsoDate(stage?.date)
+      if (!assignedAt && COMMITTEE_ASSIGNMENT_STAGE.test(text)) assignedAt = day
+      // The same stage `findCommitteeReport` takes, so the day is that report's.
+      if (COMMITTEE_REPORT_STAGE.test(text) && extractLinks(html).some((link) => isParliamentPath(link.url, NR_REPORT_LINK))) reportedAt = day
+    }
+  }
+  return { assignedAt, reportedAt }
+}
+
 const NR_PLENARY_PHASE = /^Plenarberatungen NR$/i
 const NR_SESSION_LINK = /^\/gegenstand\/[IVXLC]+\/NRSITZ\/\d+(?:\/|$)/
 const AMENDMENT_LINK = /^\/gegenstand\/[IVXLC]+\/AA\/\d+(?:\/|$)/

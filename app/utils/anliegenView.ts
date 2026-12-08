@@ -38,6 +38,10 @@ import type {
   AnliegenReportRef,
   AnliegenRoot,
   AnliegenState,
+  CommitteeHearing,
+  CorrespondenceArticle,
+  ParliamentDebate,
+  ParliamentStep,
 } from '#shared/types'
 import {
   ANLIEGEN_KIND_LABEL,
@@ -60,6 +64,8 @@ import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRa
 import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
+import { PARLIAMENT_RECORD_DE, type RowRecord } from './parliamentRecord'
+import { committeeHearingGap, committeeHearingShown } from './committeeHearing'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
 import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
@@ -130,11 +136,25 @@ export function gapText(g: AnliegenGap): string {
   return gapDe(g.kind, factText(g))
 }
 
-/** One fact row of a station section: a name, and the fact line under it (`FactList`). */
+/**
+ * One fact row of a station section: a name, and the fact line under it
+ * (`FactList`). A row of the step's debates or of the Parlamentskorrespondenz's
+ * articles (08.12.2026) carries them instead of facts, and the page draws
+ * them under the row's name (`DebateList`, `CorrespondenceList`).
+ */
 export interface AnliegenSectionRow {
   key: string
   title: string
   facts: AnliegenFact[]
+  debates?: ParliamentDebate[]
+  articles?: CorrespondenceArticle[]
+  /**
+   * The committee heard Auskunftspersonen (08.12.2026), said under this row
+   * (`CommitteeHearingNote`): the row that links the report, or, in a
+   * Petition's or Bürgerinitiative's first committee, its deliberation, with
+   * the Sammelbericht linked as the source. Only where `heard` is true.
+   */
+  hearing?: { value: CommitteeHearing; sammelbericht: AnliegenLink | null }
 }
 
 /**
@@ -168,6 +188,14 @@ export interface AnliegenStationSection {
    * row names and links the Innenministerium itself).
    */
   credit: { before: string; label: string; href: string } | null
+  /** The debates and articles its rows show, for the credit line and its „Methode" (`recordSources`). */
+  record: RowRecord
+  /**
+   * Whether its „Methode" explains the reading of a hearing: `report` or
+   * `sammelbericht` where the step says one or why it cannot
+   * (`committeeHearingShown`), else null.
+   */
+  hearing: 'report' | 'sammelbericht' | null
 }
 
 /** The headline's kind is the state's (`anliegenStateOf`). */
@@ -434,6 +462,23 @@ function row(key: string, title: string, facts: AnliegenFact[]): AnliegenSection
   return facts.length ? [{ key, title, facts }] : []
 }
 
+/**
+ * The hearing, where the report says the committee heard Auskunftspersonen,
+ * under the first of `keys` among the rows; nothing where it does not say so
+ * or was not read (the gap stands with the step's others, `anliegenSectionGaps`).
+ */
+function withHearing(
+  rows: AnliegenSectionRow[],
+  keys: readonly string[],
+  hearing: CommitteeHearing | null | undefined,
+  sammelbericht: AnliegenReportRef | null = null,
+): AnliegenSectionRow[] {
+  if (hearing?.heard !== true) return rows
+  const key = keys.find((k) => rows.some((r) => r.key === k))
+  const source = sammelbericht?.url ? { href: sammelbericht.url, label: sammelbericht.citation, external: true } : null
+  return rows.map((r) => (r.key === key ? { ...r, hearing: { value: hearing, sammelbericht: source } } : r))
+}
+
 function assignedFact(date: string | null, again = false): AnliegenFact[] {
   return date ? [{ text: `${again ? 'neu zugewiesen' : 'zugewiesen'} am ${formatDateDe(date)}` }] : []
 }
@@ -584,10 +629,11 @@ function petitionSteps(d: AnliegenDetail): Step[] {
     reached: c !== null || disp !== null,
     // The outcome where there is one, else the day it arrived there.
     summary: disp ? [disposalFact(disp)] : assignedFact(c?.assignedAt ?? null),
-    rows: [
+    // A hearing is part of the deliberation; its source, the Sammelbericht, is linked in the Nationalrat's step only.
+    rows: withHearing([
       ...row('beratung', 'Beratung', c ? [...assignedFact(c.assignedAt), ...sittingFacts(c), ...requestFacts(c)] : []),
       ...row('erledigung', 'Erledigung', disp ? [disposalFact(disp), ...voteFacts(disp.vote, disp.majorityOnly)] : []),
-    ],
+    ], ['beratung', 'erledigung'], d.hearings?.committee, disp?.report ?? null),
     section: true,
   }
 
@@ -630,8 +676,10 @@ function petitionSteps(d: AnliegenDetail): Step[] {
       ? [{ text: `Bericht ${factText(report)}` }]
       : deliberation.length > 1 ? [deliberation[1]!] : deliberation,
     rows: [
-      ...row('beratung', 'Beratung', deliberation),
-      ...row('bericht', 'Bericht', report ? [report] : []),
+      ...withHearing([
+        ...row('beratung', 'Beratung', deliberation),
+        ...row('bericht', 'Bericht', report ? [report] : []),
+      ], ['bericht'], d.hearings?.subjectCommittee),
       ...resolutionRow(course.resolutions.filter(withSubject), true),
     ],
     note: sc.noEntry ? 'Im Verlauf des Parlaments steht zu diesem Ausschuss kein Eintrag.' : undefined,
@@ -650,7 +698,8 @@ function volksbegehrenSteps(d: AnliegenDetail): Step[] {
   const steps: Step[] = [registrationStep(d), arrivalStep(d)]
   if (course.firstReading) {
     const facts = [{ text: `am ${formatDateDe(course.firstReading)}` }]
-    steps.push({ id: 'erste-lesung', name: 'Erste Lesung', reached: true, summary: facts, rows: [], section: false })
+    // A section only where the debate or an article gives it rows (`hasSection`).
+    steps.push({ id: 'erste-lesung', name: 'Erste Lesung', reached: true, summary: facts, rows: [], section: true })
   }
   const c = course.committee
   const duties: AnliegenFact[] = []
@@ -662,11 +711,11 @@ function volksbegehrenSteps(d: AnliegenDetail): Step[] {
     name: c?.name || 'Ausschuss',
     reached: c !== null,
     summary: report ? [{ text: `Bericht ${factText(report)}` }] : assignedFact(c?.assignedAt ?? null),
-    rows: [
+    rows: withHearing([
       ...row('beratung', 'Beratung', c ? [...assignedFact(c.assignedAt), ...sittingFacts(c), ...requestFacts(c)] : []),
       ...row('fristen', 'Fristen', duties),
       ...row('bericht', 'Bericht', report ? [report] : []),
-    ],
+    ], ['bericht'], d.hearings?.committee),
     section: true,
   })
 
@@ -756,7 +805,7 @@ function stillRunning(d: AnliegenDetail, headline: AnliegenHeadline): boolean {
   return headline.kind === 'in-behandlung' || headline.kind === 'weitergeleitet' || headline.kind === 'weitergeleitet-bericht'
 }
 
-function stepsOf(d: AnliegenDetail): Step[] {
+function courseStepsOf(d: AnliegenDetail): Step[] {
   switch (d.root.kind) {
     case 'petition':
     case 'buergerinitiative':
@@ -766,6 +815,85 @@ function stepsOf(d: AnliegenDetail): Step[] {
     case 'petition-bundesrat':
       return bundesratSteps(d)
   }
+}
+
+/**
+ * The step of Parliament's procedure → this item's step (08.12.2026): the
+ * arrival is the Einbringung, the committee's phase the committee — on a
+ * forwarded Petition the Fachausschuss from the day it was assigned —, the
+ * plenary's the Nationalrat (or, for a Petition an den Bundesrat, the
+ * Bundesrat), a Volksbegehren's first reading its own step. Null where the
+ * item has no such step: the article stands under „Weitere Meldungen".
+ */
+function anliegenStepOfRecord(d: AnliegenDetail, step: ParliamentStep | null, date: string | null): AnliegenStepId | null {
+  const sc = d.course.subjectCommittee
+  if (d.root.kind === 'petition-bundesrat') {
+    switch (step) {
+      case 'einlangen-br': return 'eingebracht'
+      case 'ausschuss-br': return 'ausschuss'
+      case 'plenum-br': return 'bundesrat'
+      default: return null
+    }
+  }
+  switch (step) {
+    case 'einlangen-nr': return 'eingebracht'
+    case 'ausschuss-nr':
+      return sc?.assignedAt && date && date >= sc.assignedAt ? 'fachausschuss' : 'ausschuss'
+    case 'erste-lesung-nr': return d.root.kind === 'volksbegehren' ? 'erste-lesung' : null
+    case 'plenum-nr': return 'nationalrat'
+    default: return null
+  }
+}
+
+/** Where a step's debates and articles stand, and what found no step. */
+interface PlacedRecord {
+  at: Map<AnliegenStepId, RowRecord>
+  unplaced: RowRecord
+}
+
+/** The record's debates and articles by the step of this item they belong to, where that step has a section. */
+function placeRecord(d: AnliegenDetail, steps: readonly Step[]): PlacedRecord {
+  const at = new Map<AnliegenStepId, RowRecord>()
+  const unplaced: RowRecord = { debates: [], articles: [] }
+  const home = (id: AnliegenStepId | null): RowRecord => {
+    const step = id ? steps.find((s) => s.id === id && s.reached && s.section) : undefined
+    if (!step) return unplaced
+    if (!at.has(step.id)) at.set(step.id, { debates: [], articles: [] })
+    return at.get(step.id)!
+  }
+  for (const debate of d.debates ?? []) home(anliegenStepOfRecord(d, debate.step, debate.date)).debates.push(debate)
+  for (const article of d.articles ?? []) home(anliegenStepOfRecord(d, article.step, article.date)).articles.push(article)
+  return { at, unplaced }
+}
+
+/** A step's debates and articles as its last rows. */
+function recordRows(record: RowRecord | undefined): AnliegenSectionRow[] {
+  if (!record) return []
+  return [
+    ...(record.debates.length ? [{ key: 'debatte', title: PARLIAMENT_RECORD_DE.debateTitle(record.debates.length), facts: [], debates: record.debates }] : []),
+    ...(record.articles.length ? [{ key: 'meldungen', title: PARLIAMENT_RECORD_DE.articlesLabel, facts: [], articles: record.articles }] : []),
+  ]
+}
+
+/** The steps with their debates and articles in their rows (08.12.2026). */
+function stepsOf(d: AnliegenDetail): Step[] {
+  const steps = courseStepsOf(d)
+  const { at } = placeRecord(d, steps)
+  return steps.map((s) => (at.has(s.id) ? { ...s, rows: [...s.rows, ...recordRows(at.get(s.id))] } : s))
+}
+
+/** The rows of what found no step of this item: at the end of the course's last section. */
+function unplacedRows(d: AnliegenDetail): AnliegenSectionRow[] {
+  const { unplaced } = placeRecord(d, courseStepsOf(d))
+  return [
+    ...(unplaced.debates.length ? [{ key: 'weitere-debatten', title: PARLIAMENT_RECORD_DE.debateTitle(unplaced.debates.length), facts: [], debates: unplaced.debates }] : []),
+    ...(unplaced.articles.length ? [{ key: 'weitere-meldungen', title: PARLIAMENT_RECORD_DE.unplacedTitle, facts: [], articles: unplaced.articles }] : []),
+  ]
+}
+
+/** What a section's rows show of the record. */
+function recordOfRows(rows: readonly AnliegenSectionRow[]): RowRecord {
+  return { debates: rows.flatMap((r) => r.debates ?? []), articles: rows.flatMap((r) => r.articles ?? []) }
 }
 
 /** A step has a section when it was reached and says more than its summary; the Einbringung always (its documents). */
@@ -780,12 +908,19 @@ function sectionCredit(d: AnliegenDetail, id: AnliegenStepId): AnliegenStationSe
   return d.registration ? { before: `${ANLIEGEN_PAGE_DE.registrationSource} `, label: ANLIEGEN_PAGE_DE.registrationSourceLink, href: d.registration.url } : null
 }
 
+/** Whether a step's „Methode" explains the reading of a hearing, and of which report. */
+function hearingMethodOf(d: AnliegenDetail, id: AnliegenStepId): AnliegenStationSection['hearing'] {
+  const h = id === 'ausschuss' ? d.hearings?.committee : id === 'fachausschuss' ? d.hearings?.subjectCommittee : null
+  if (!committeeHearingShown(h)) return null
+  return id === 'ausschuss' && d.root.kind !== 'volksbegehren' ? 'sammelbericht' : 'report'
+}
+
 /**
  * The sections, in the rail's order. Built from the same steps as the rail,
  * so a row links exactly where a section renders.
  */
 export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
-  const sections = stepsOf(d).filter(hasSection).map((s) => ({
+  const sections: AnliegenStationSection[] = stepsOf(d).filter(hasSection).map((s) => ({
     id: s.id,
     anchor: s.id,
     heading: s.name,
@@ -793,7 +928,16 @@ export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
     note: s.note ?? null,
     gaps: [] as AnliegenGap[],
     credit: sectionCredit(d, s.id),
+    record: recordOfRows(s.rows),
+    hearing: hearingMethodOf(d, s.id),
   }))
+  // What found no step stands at the end of the last section, never dropped.
+  const last = sections.at(-1)
+  const rest = unplacedRows(d)
+  if (last && rest.length) {
+    last.rows = [...last.rows, ...rest]
+    last.record = recordOfRows(last.rows)
+  }
   for (const { at, gap } of anliegenSectionGaps(d)) {
     // A step without a section of its own hands its gap to the course's
     // last section, so no gap is ever lost.
@@ -986,7 +1130,7 @@ const GAPS_DE = {
     after: '.',
   }),
   addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.',
+  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
   volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
   afterNationalrat: 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
 } as const
@@ -1007,9 +1151,10 @@ const GAPS_DE = {
  * rule, or does not follow, is „Nicht im Monitor". Why a committee took
  * note or reported as it did is „Nicht im Monitor" too (maintainer,
  * 06.12.2026): its report or Sammelbericht is published and may give a
- * reason, and the monitor does not read it, so „Nicht veröffentlicht"
- * would claim an absence nobody checked. A Volksbegehren's Wortlaut the
- * reader refused is „Nicht lesbar": our reading of its Beilage failed.
+ * reason, and the monitor does not look for one (it reads the report for a
+ * hearing only, since 08.12.2026), so „Nicht veröffentlicht" would claim an
+ * absence nobody checked. A Volksbegehren's Wortlaut the reader refused is
+ * „Nicht lesbar": our reading of its Beilage failed.
  */
 export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] {
   const out: { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] = []
@@ -1037,6 +1182,11 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   if (course.committee?.statementRequests.some((r) => r.adopted)) {
     add('ausschuss', 'outOfScope', GAPS_DE.addressees)
   }
+  // A report not read for a hearing (08.12.2026): at the committee whose report it is.
+  const committeeGap = committeeHearingGap(d.hearings?.committee)
+  if (committeeGap) add('ausschuss', committeeGap.kind, committeeGap.text)
+  const subjectGap = committeeHearingGap(d.hearings?.subjectCommittee)
+  if (subjectGap) add('fachausschuss', subjectGap.kind, subjectGap.text)
   if (course.disposal?.kind === 'kenntnisnahme') {
     add('ausschuss', 'outOfScope', GAPS_DE.whyNote)
   }

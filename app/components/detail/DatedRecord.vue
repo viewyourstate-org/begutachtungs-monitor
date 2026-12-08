@@ -28,26 +28,15 @@ const props = defineProps<{
 
 defineSlots<{ row(props: { row: T }): unknown }>()
 
-/* Each row with its day, read once. */
-const entries = computed(() => props.rows.map((row, i) => ({ row, iso: props.isoOf(row), date: props.dateOf(row), key: props.keyOf(row, i) })))
+/* The sheet itself is `DatedRows` (08.12.2026), shared with the articles of the Parlamentskorrespondenz. */
 </script>
 
 <template>
   <FoldSection :heading="heading">
     <div class="pb-2">
-      <ListBox class="@container/list">
-        <ol class="divide-y divide-hairline text-sm">
-          <li
-            v-for="e in entries"
-            :key="e.key"
-            class="grid grid-cols-1 items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 row-cols:grid-cols-[6rem_minmax(0,1fr)]"
-          >
-            <time v-if="e.iso" :datetime="e.iso" class="tabular-nums text-ink-muted">{{ e.date }}</time>
-            <span v-else class="text-ink-muted">{{ e.date }}</span>
-            <span class="min-w-0 text-ink"><slot name="row" :row="e.row" /></span>
-          </li>
-        </ol>
-      </ListBox>
+      <DatedRows :rows="props.rows" :iso-of="isoOf" :date-of="dateOf" :key-of="keyOf">
+        <template #row="{ row }"><slot name="row" :row="row" /></template>
+      </DatedRows>
       <p v-if="note" class="mt-3 text-sm text-ink-secondary">
         {{ note }}
       </p>

@@ -33,6 +33,13 @@
  *    (N/MED-K/XXII. GP)", 19 on 80/PET XXII) names authors and quotes
  *    headlines; it is cut to „siehe auch (gekürzt)" before anything keeps it.
  *  - No stage text is returned at all, only the typed facts read off it.
+ *  - The speeches of a debate in plenary (08.12.2026, `debates.ts`): a
+ *    speaker is named for their own act, and only beside a link to their
+ *    page at Parliament (`/person/<n>`); the reduced record keeps each
+ *    table rebuilt by that gate (`reduceSpeechTable`), so no other name of
+ *    the table reaches a cache. Until that day the tables were dropped.
+ *  - The Parlamentskorrespondenz's articles keep their four fields
+ *    (`reduceCorrespondence`): Parliament's own titles, quoted on the page.
  */
 import type {
   AnliegenCarriedFrom,
@@ -70,6 +77,8 @@ import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { parseGermanDate, parseIsoDate } from './dates'
 import { readClubVote } from './clubVote'
 import { isFilingOpen, mapDocuments, type RawDocumentGroup } from './detailJson'
+import { assignArticles, reduceCorrespondence, type RawCorrespondence } from './correspondence'
+import { isDebateStageText, readDebates, reduceProtocolRefs, reduceSpeechTable, type RawProtocolRef, type RawSpeechTable } from './debates'
 import { extractLinks, stripHtmlToText } from './htmlText'
 import { topicsOf } from './topics'
 import type { VorlageRow } from './list101'
@@ -81,11 +90,17 @@ import type { VorlageRow } from './list101'
 export interface RawAnliegenStage {
   date?: string | null
   text?: string | null
+  /** The speakers' table of „Wortmeldungen in der Debatte" (`debates.ts`). */
+  reden?: RawSpeechTable | null
+  /** The protocol pages of „N. Sitzung: Debatte", kept on that stage only. */
+  fsth?: RawProtocolRef[] | null
 }
 
 export interface RawAnliegenPhase {
   name?: string | null
   stages?: RawAnliegenStage[] | null
+  /** The Parlamentskorrespondenz's articles Parliament places in this phase. */
+  correspondence?: RawCorrespondence[] | null
 }
 
 export interface RawAnliegenName {
@@ -112,6 +127,8 @@ export interface AnliegenContent {
   reference?: { text?: string | null; url?: string | null; zitation?: string | null }[] | null
   /** Parliament's topics, read only through `topicsOf` (raw and reduced share its shape). */
   topics?: unknown
+  /** The Parlamentskorrespondenz's articles about the item (`correspondence.ts`). */
+  correspondence?: RawCorrespondence[] | null
 }
 
 // ---------------------------------------------------------------------------
@@ -286,8 +303,11 @@ function reduceStageText(text: string): string {
 /**
  * The record as it may be kept: the keys this module reads, `names[]`
  * reduced to the presenters (`presenterEntriesOf`: name, link and club of a
- * member, nobody else), every stage cut to its date and text (the
- * speakers' table and the protocol anchors beside it go), and the addressee
+ * member, nobody else), every stage cut to its date and text, its speakers'
+ * table rebuilt through the gate of `debates.ts` (a member's name beside
+ * their page, nobody else's; 08.12.2026) and a debate's protocol pages kept
+ * on the stage that names the debate, the Parlamentskorrespondenz's
+ * articles cut to their fields, and the addressee
  * of every request for a statement, a Bundesrat's Berichterstatter, the
  * members named in their motions in either chamber (a group's act) and
  * every media reference replaced (`reduceStageText`) — so no name but a
@@ -297,7 +317,15 @@ export function reduceAnliegenContent(content: AnliegenContent | null | undefine
   if (!content) return null
   const phase = (Array.isArray(content.phase) ? content.phase : []).map((p) => ({
     name: p?.name ?? null,
-    stages: (Array.isArray(p?.stages) ? p.stages : []).map((s) => ({ date: s?.date ?? null, text: reduceStageText(s?.text ?? '') })),
+    stages: (Array.isArray(p?.stages) ? p.stages : []).map((s) => {
+      const reduced: RawAnliegenStage = { date: s?.date ?? null, text: reduceStageText(s?.text ?? '') }
+      const reden = reduceSpeechTable(s?.reden)
+      if (reden) reduced.reden = reden
+      const fsth = isDebateStageText(s?.text) ? reduceProtocolRefs(s?.fsth) : []
+      if (fsth.length) reduced.fsth = fsth
+      return reduced
+    }),
+    correspondence: reduceCorrespondence(p?.correspondence),
   }))
   return {
     ityp: content.ityp ?? null,
@@ -313,6 +341,7 @@ export function reduceAnliegenContent(content: AnliegenContent | null | undefine
     names: presenterEntriesOf(content.names),
     reference: (content.reference ?? []).map((r) => ({ text: r?.text ?? null, url: r?.url ?? null, zitation: r?.zitation ?? null })),
     ...reducedTopics(content),
+    correspondence: reduceCorrespondence(content.correspondence),
   }
 }
 
@@ -1072,6 +1101,11 @@ export function assembleAnliegenDetail(root: AnliegenRoot, content: AnliegenCont
     documents: course.documentsWithheld ? [] : mapDocuments(content.documents),
     counts,
     ...topicsField(content),
+    // The speeches and the articles (08.12.2026): read through the same gate
+    // whether the record was reduced or not, so an unreduced one names no
+    // speaker without a member's page either.
+    debates: readDebates(content.phase),
+    articles: assignArticles(content),
   }
 }
 

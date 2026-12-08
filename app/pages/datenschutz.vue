@@ -338,24 +338,34 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           Verfahren geht, nicht um private Lebensführung.
         </li>
         <li>
-          Bei Petitionen und Bürgerinitiativen nennt der Monitor weder, wer
-          sie als Erste oder Erster unterzeichnet hat, noch welche
-          Abgeordneten eine Petition überreichen – nur deren Klub. Die Liste
-          der Unterstützenden liest er nicht. Bei Volksbegehren nennt er
-          die Bevollmächtigten und ihre Stellvertretung nicht. Den Wortlaut
+          Wer ein öffentliches Amt hat, wird für eine eigene Handlung in
+          diesem Amt genannt, so wie die amtliche Quelle es tut: Mitglieder
+          des Nationalrates, des Bundesrates, eines Landtages und der
+          Regierungen, die Präsidentin oder der Präsident des
+          Rechnungshofes, Volksanwältinnen und Volksanwälte. Eigene
+          Handlungen sind eine Wortmeldung in einer Debatte, eine
+          überreichte Petition, die Berichterstattung im Ausschuss eines
+          Landtages und eine Stimme ohne Klub. Was ein Klub gemeinsam tut,
+          steht beim Klub: bei Anträgen und Abänderungsanträgen, wer sie
+          eingebracht hat, und bei Abstimmungen, wie abgestimmt wurde. Der
+          Monitor zählt, reiht und filtert nichts nach Personen.
+          Rechtsgrundlage wie oben.
+        </li>
+        <li>
+          Bei Petitionen und Bürgerinitiativen nennt der Monitor nicht, wer
+          sie als Erste oder Erster unterzeichnet hat, und die Liste der
+          Unterstützenden liest er nicht. Bei Volksbegehren nennt er die
+          Bevollmächtigten und ihre Stellvertretung nicht. Den Wortlaut
           eines Volksbegehrens zeigt er, wie ihn der Nationalrat in seiner
           Beilage abdruckt, auch wo er Inhaber öffentlicher Ämter nennt.
+          Wen ein Ausschuss als
+          Auskunftsperson anhört, nennt er nicht; er sagt nur, dass der
+          Ausschuss Auskunftspersonen angehört hat. Den Text des Berichts
+          liest er beim Abruf und speichert ihn nicht.
         </li>
         <li>
-          Aus den Unterlagen der Landtage nennt der Monitor keine
-          Abgeordneten: bei einer Abstimmung nur die Klubs und, wo
-          Abgeordnete ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
-        </li>
-        <li>
-          Bei Anträgen und Abänderungsanträgen im Nationalrat und im
-          Bundesrat nennt der Monitor nicht, wer sie eingebracht hat,
-          höchstens den Klub; bei Abstimmungen dort nur die Klubs und, wo
-          Mitglieder ohne Klub mitgestimmt haben, dass sie ohne Klub sind.
+          Titel der Parlamentskorrespondenz zitiert der Monitor unverändert;
+          sie können Personen nennen, über die das Parlament berichtet.
         </li>
         <li>
           Wer der Europäischen Kommission eine Rückmeldung gegeben hat, liest

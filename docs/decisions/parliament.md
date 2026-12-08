@@ -236,6 +236,79 @@ areas: `docs/decisions.md`.
 
 ## Parliament's items and how they are read
 
+- **The debates in plenary and the Parlamentskorrespondenz are read from
+  the record the server already reads** (08.12.2026,
+  `docs/research/debatte-um-entwuerfe.md` §7, decisions A1 and B2;
+  `server/utils/parliament/debates.ts`, `correspondence.ts`). No request of
+  their own: `enactmentOfItem` reads both off the Vorlage's or Antrag's
+  record into `EnactmentInfo.debates` and `.articles`, so they reach a
+  Ministerialentwurf's page through its Vorlage and every Vorlage, Antrag,
+  motion and treaty; the Anliegen read them off their own record
+  (`anliegen.md`). The speeches: every speakers' table („Wortmeldungen in
+  der Debatte", `reden`) in „Plenarberatungen NR", „Plenarberatungen BR"
+  and „Erste Lesung NR", one debate per table, its sitting read off the
+  protocol references, the sitting's agenda from the stage „Auf der
+  Tagesordnung" before it (the agenda document, else the sitting's page,
+  only of the debate's own sitting); a table in a committee's phase is not
+  read. Where
+  the Bundesrat's phase has no table, the stage „N. Sitzung: Debatte" with
+  its protocol pages (`fsth`) stands as a debate without speeches. A
+  speaker is named only where the cell is exactly one link to
+  `/person/<n>` (`speakerOf`); the Klub (and the Bundesrat's Land) is read
+  off the cell's end, the Wortmeldungsart taken as written (also
+  „Regierungsbank Staatssektretär", sic). Members of the government keep
+  their office as the record abbreviates it in the name („BM Dr. …"). Each
+  article is placed at the step it reports on (`assignArticles`): the phase
+  of the Verlauf that lists it, else an arrival's title („Neu im …",
+  „Vorlagen:") the arrival, else the first of „Bundesrat", „Nationalrat",
+  „…ausschuss" in the title that step where the record has it, else the
+  day where it falls in exactly one step's span, else no step (the page
+  lists it apart). `additional` is false on every link in the caches and
+  is not read. Links are held to Parliament's paths (`/aktuelles/pk/`,
+  `/dokument/…/NRSITZ|BRSITZ/`, `/aktuelles/mediathek/`, `/person/`).
+  Licences: the Parlamentskorrespondenz CC BY 4.0 with its text, the
+  Stenographische Protokolle free works, the history page (speech lists)
+  CC BY 4.0; the Mediathek's videos have no open licence and are linked
+  only. Nothing is counted per person or per Klub.
+
+- **Whether the committee heard Auskunftspersonen is read from its
+  report's prose, yes or no** (08.12.2026,
+  `docs/research/debatte-um-entwuerfe.md` §5.3 and decision 4, C3 in the
+  small form; rule `server/utils/parliament/committeeHearing.ts`, reading
+  `committeeHearingService.ts`). No field carries it: no stage, names table
+  or press title of 2,559 reports (XXVII, XXVIII). The report the item's
+  Verlauf links (`findCommitteeReport`; on an Anliegen its course's
+  reports, `anliegen.md`) is read twice: its record for the
+  „Berichterstattung" document, that document's HTML. A report counts as
+  heard where one paragraph fires an oral rule: a Beiziehung under § 40
+  GOG-NR with guests, „Auskunftsperson" with the sitting's account or a
+  person's part in it (present, questioned, invited, heard), a hearing with
+  experts, experts beigezogen in the committee's words, their statements,
+  an Anhörung with experts. Not counted: a failed motion for any of it, § 40
+  alone, the written Ausschussbegutachtung, the Untersuchungsausschuss's
+  Auskunftspersonen. The rule stands once: the measuring script
+  (`scripts/corpus/anhoerungen.ts`) imports it, and its output was the same
+  byte for byte before and after the move. Read again by hand the same day:
+  seven reports counted only by „Auskunftsperson" in a law's text or a
+  Volksbegehren's quoted demand (112, 33, 570, 725, 2447, 2709 d.B. XXVII;
+  519 d.B. XXVIII); that rule now needs the sitting (`sittingAct`), and the
+  Untersuchungsausschuss's exclusion reads the plural too. Only a report of
+  the Nationalrat (`/gegenstand/<gp>/I/<n>`) is read; the Bundesrat's
+  reports were not measured. The page says „Der Ausschuss hat
+  Auskunftspersonen angehört (laut Bericht)." where true, nothing where
+  false — the report not mentioning a hearing is the weakest state it
+  supports, never „keine Anhörung" — and a gap where it was not read
+  (`ui.md`). What travels is `CommitteeHearing`: the report's address and
+  the answer. No name, no guest list and no organisation is read out or
+  kept: people heard by a committee hold no office by being heard
+  (`legal.md`, Privacy). The record and the document are fetched uncached,
+  as a Stellungnahme's record (`statementDocument.ts`), because the text
+  names the people heard; the answer is kept a week in the derived layer
+  (`committee-hearing`, keyed `<gp>-<inr>` and for a Sammelbericht
+  `<gp>-<inr>-<PET|BI>-<n>`), a PDF-only report as such, a failure not at
+  all. Within 2 s beside the Vorlage's other enrichment
+  (`HEARING_BUDGET_MS`); past it the page says „gerade nicht abrufbar".
+
 - **The Bundesrat's Einspruch is an event of the station Parlament**
   (14.11.2026, `server/utils/parliament/bundesratObjection.ts`). Read from
   the law's own Verlauf: the stage „Antrag, Einspruch zu erheben,
@@ -259,7 +332,7 @@ areas: `docs/decisions.md`.
   undecided. The headline is „Gesetz geworden" where a Kundmachung is found
   — Parliament links it on the EBR, RIS keys it by the Antrag too
   (`Initiativantrag`) —, otherwise „Einspruch des Bundesrates", with „–
-  Gesetzgebungsperiode beendet" once lapsed. A row „Bundesrat" says what
+  Gesetzgebungsperiode beendet" once lapsed. „Im Bundesrat" says what
   happened and when, never why. After a changed text nothing calls the
   first text „unverändert", and an Abänderungsantrag adopted in plenary
   counts as a change even where no Plenarfassung was published. The EBR's
@@ -413,6 +486,52 @@ areas: `docs/decisions.md`.
 | Drafts without a linked RV whose title another draft's RV names („genannt") | XXVIII 1 (44/ME → 298 d.B.), XXVII 1 (93/ME → 945 d.B.), XXVI 0 | every Vorlage of the period read · `pnpm corpus:rv-genannt` · 14.11.2026 |
 | Cold „genannt" index, production build, 320 MB heap | GP XXVIII 17 s with its station map, peak 251 MB | 14.11.2026 |
 
+### Debates and the Parlamentskorrespondenz
+
+Over the caches of the measuring tools (`.cache/rv-latency`, `anhoerungen`,
+`antraege`, `anliegen`), 08.12.2026, through the shipped functions:
+
+| | Vorlagen (I) | Anträge (A) | Anliegen |
+|---|---|---|---|
+| records with a Verlauf | 744 | 183 | 1,181 |
+| with articles | 744 | 181 | 1,114 |
+| articles, placed by Parliament / by the monitor / at no step | 3,304 / 925 / 9 of 4,238 (Vorlagen and Anträge together) | | 2,891 / 1,034 / 81 of 4,006 |
+| with a debate | 729 | 102 | 911 |
+| debates NR / BR / erste Lesung | 967 / 583 / 48 | 85 / 62 / 20 | 983 / 9 / 14 |
+
+38,891 speeches in 2,771 debates, every one of them named beside a
+member's page; 3 debates of the Bundesrat with protocol pages and no table.
+The 9 unplaced articles of Vorlagen are „Ab Oktober in Kraft" (6) and
+summaries after the procedure; the 81 of Anliegen mostly GP XXII's
+arrival lists in capitals („PETITIONEN 31 UND 32", „ANTRÄGE … UND
+PETITIONEN …") on days two steps share.
+
+### Hearings in committee
+
+`scripts/corpus/anhoerungen.ts --gp XXVII,XXVIII` over its cache and, per
+kind, the item records of `.cache/anhoerungen`, `antraege`, `anliegen`,
+through the shipped rule, 08.12.2026:
+
+| | XXVII. GP | XXVIII. GP |
+|---|---|---|
+| reports with an oral hearing, rule in the script (before the move) | 166 of 2,096 | 34 of 459 |
+| the same, rule in `committeeHearing.ts` (after the move) | 166 of 2,096 | 34 of 459 |
+| the same, „Auskunftsperson" with the sitting (shipped) | 160 of 2,096 | 33 of 459 |
+| reports on a Vorlage from a Ministerialentwurf | 8 of 286 | 1 of 79 |
+| report as a PDF only | 4 of 2,100 | 0 of 459 |
+| Vorlagen from a Ministerialentwurf whose report says heard | 8 of 286 | 1 of 79 |
+| other Regierungsvorlagen | 13 of 76 | 6 of 35 |
+| treaties (RVS) | 0 of 97 | 1 of 16 |
+| Anträge | 21 of 1,231 reports on one as Hauptgegenstand, records not cached | 2 of 79 (6 reports not cached) |
+| Volksbegehren | 33 of 39 | 2 of 5 |
+| Petitionen, by their Sammelbericht / subject committee | 11 of 123 / 0 of 4 | 1 of 8 |
+| Bürgerinitiativen, by their Sammelbericht / subject committee | 1 of 57 / 1 of 5 | 2 of 21 |
+| items of a Sammelbericht whose hearing paragraph names them | 16 of 222 (both periods) | |
+
+The hearings stand mostly at the Rechnungshof's reports (no page here),
+the Volksbegehren and the budget's Vorlagen, rarely at a law from a
+Ministerialentwurf.
+
 ### Laws without a Begutachtung
 
 | What | Value | Sample, date |
@@ -452,6 +571,12 @@ areas: `docs/decisions.md`.
 
 ### Parliament's items
 
+- **A hearing's guests or their organisations** (08.12.2026). The guest
+  lists name private persons as often as not, and an organisation sits in
+  the same parenthesis as the person; the yes or no carries the fact
+  decision 4 asked for. „Keine Anhörung" where the report says nothing: a
+  claim of absence without proof. Reading the Bundesrat's reports: the
+  rule was measured on the Nationalrat's only.
 - **Letting the transmitting ministry lead a joint draft** (27.11.2026).
   The lead stays the first ministry code in code-point order
   (`foldJointDraft`); change it only when a page visibly names the wrong

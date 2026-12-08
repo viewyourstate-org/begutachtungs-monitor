@@ -133,7 +133,10 @@ an entry holds, and the other areas: `docs/decisions.md`.
   replaces „No deputy of a Landtag is named" of 05.12.2026 and the „never
   a deputy by theirs" of `framing.md`). Office holders are the members of
   the Nationalrat, the Bundesrat and a Landtag, of the Bundesregierung and
-  a Landesregierung, and a Staatssekretär. Their own acts, named: a speech
+  a Landesregierung, and a Staatssekretär; since 08.12.2026 also the
+  President of the Rechnungshof and the Volksanwältinnen und Volksanwälte,
+  who speak from the Regierungsbank in their office and are elected by the
+  Nationalrat. Their own acts, named: a speech
   in plenary, a report as Berichterstatter, a Petition handed in, a vote
   cast as a member without a Klub. A Klub's acts, by the Klub: a vote the
   record gives per Klub, the movers of an Antrag or an Abänderungsantrag
@@ -153,6 +156,16 @@ an entry holds, and the other areas: `docs/decisions.md`.
   showed its presenters' Klubs only (`presentersOf`). Oberösterreich's
   record needs no filter either way: its „Dafür"/„Dagegen" lists hold
   Klubs or „-" only. The other Länder's Landtag records are not read.
+- **The titles of the Parlamentskorrespondenz are quoted unchanged, names
+  included** (maintainer, 08.12.2026). They are Parliament's own reporting
+  on parliamentary business (CC BY 4.0, text included) and almost always
+  name office holders; one in the caches names a senior civil servant who
+  has died („Fall Pilnacek: …", 322/A and 323/A XXVIII). A quoted title
+  could one day name a living private person, so `/datenschutz#names`
+  says that titles are quoted unchanged and may name persons Parliament
+  reports on, and the correction on request applies to them. Rejected: a
+  name detector over the titles (it would hide Parliament's wording, and
+  its misses would read as a promise kept).
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone

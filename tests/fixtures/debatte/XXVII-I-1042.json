@@ -1,0 +1,661 @@
+{
+ "content": {
+  "gp_code": "XXVII",
+  "ityp": "I",
+  "inr": 1042,
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Neu im Unterrichtsausschuss",
+    "date": "27.09.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk1022#XXVII_I_01042"
+   },
+   {
+    "additional": false,
+    "title": "Unterrichtsausschuss beschließt neue Hochschullehrgänge für Quereinstieg in die Elementarpädagogik ",
+    "date": "05.10.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk1066#XXVII_I_01042"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat: Hochschullehrgang für Elementarpädagogik einstimmig beschlossen",
+    "date": "14.10.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk1122#XXVII_I_01042"
+   },
+   {
+    "additional": false,
+    "title": "Bundesrat gibt grünes Licht für umfassende Novelle zum Telekommunikationsgesetz",
+    "date": "21.10.2021",
+    "url": "/aktuelles/pk/jahr_2021/pk1169#XXVII_I_01042"
+   }
+  ],
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "22.09.2021",
+      "text": "Einlangen im Nationalrat"
+     },
+     {
+      "date": "22.09.2021",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVII/A-UN/1/00899\">Unterrichtsausschuss</a>"
+     },
+     {
+      "date": "22.09.2021",
+      "text": "<a href=\"/gegenstand/XXVII/NRSITZ/122\">122. Sitzung des Nationalrates</a>: Mitteilung des Einlangens",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 122,
+        "fund_von": 3,
+        "fund_bis": 9,
+        "url": "/dokument/XXVII/NRSITZ/122/fnameorig_1426351.html#TEXTOBJ_252664",
+        "title": "Seite 3 des Stenographischen Protokolls der 122. Sitzung des Nationalrats"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Unterrichtsausschuss beschließt neue Hochschullehrgänge für Quereinstieg in die Elementarpädagogik ",
+      "date": "05.10.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk1066#XXVII_I_01042"
+     }
+    ],
+    "stages": [
+     {
+      "date": "22.09.2021",
+      "text": "<a href=\"/gegenstand/XXVII/NRSITZ/123\">123. Sitzung des Nationalrates</a>: Zuweisung an den <a href=\"/ausschuss/XXVII/A-UN/1/00899\">Unterrichtsausschuss</a>",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 123,
+        "fund_von": 2,
+        "fund_bis": 3,
+        "url": "/dokument/XXVII/NRSITZ/123/fnameorig_1426355.html#TEXTOBJ_252667",
+        "title": "Seite 2 des Stenographischen Protokolls der 123. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "05.10.2021",
+      "text": "Unterrichtsausschuss: auf <a href=\"/dokument/XXVII/A-UN/1/00899/TO_06350785.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVII/A-UN/1/00899?selectedStage=105&selectedSession=9&selectedDate=05102021\">9. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "05.10.2021",
+      "text": "Unterrichtsausschuss: Bericht <a href=\"/gegenstand/XXVII/I/1074\">1074 d.B.</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat: Hochschullehrgang für Elementarpädagogik einstimmig beschlossen",
+      "date": "14.10.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk1122#XXVII_I_01042"
+     }
+    ],
+    "stages": [
+     {
+      "date": "14.10.2021",
+      "text": "Auf der <a href=\"/dokument/XXVII/NRSITZ/127/TO_05360204.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVII/NRSITZ/127\">127. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "14.10.2021",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/5632\" target=\"_blank\">MMag. Dr. Agnes Totter, BEd (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 106,
+            "fund_bis": 108,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_253970",
+            "title": "Seite 106 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&TS=1634222533"
+          }
+         ],
+         [
+          "<a href=\"/person/5647\" target=\"_blank\">Petra Vorderwinkler (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 108,
+            "fund_bis": 109,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_253977",
+            "title": "Seite 108 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&TS=1634222821"
+          }
+         ],
+         [
+          "<a href=\"/person/61639\" target=\"_blank\">Hermann Brückl, MA (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 109,
+            "fund_bis": 110,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254040",
+            "title": "Seite 109 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&TS=1634223135"
+          }
+         ],
+         [
+          "<a href=\"/person/5668\" target=\"_blank\">Mag. Sibylle Hamann (G)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 110,
+            "fund_bis": 111,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254006",
+            "title": "Seite 110 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&TS=1634223398"
+          }
+         ],
+         [
+          "<a href=\"/person/5685\" target=\"_blank\">Mag. Martina von Künsberg Sarre (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 146,
+            "fund_bis": 147,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254363",
+            "title": "Seite 146 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634230377"
+          }
+         ],
+         [
+          "<a href=\"/person/2975\" target=\"_blank\">BM Dr. Heinz Faßmann (V)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 147,
+            "fund_bis": 149,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254209",
+            "title": "Seite 147 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634230684"
+          }
+         ],
+         [
+          "<a href=\"/person/2295\" target=\"_blank\">Claudia Plakolm (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 149,
+            "fund_bis": 150,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254092",
+            "title": "Seite 149 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634230996"
+          }
+         ],
+         [
+          "<a href=\"/person/35908\" target=\"_blank\">Katharina Kucharowits (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 150,
+            "fund_bis": 151,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254112",
+            "title": "Seite 150 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634231165"
+          }
+         ],
+         [
+          "<a href=\"/person/72959\" target=\"_blank\">Eva-Maria Himmelbauer, BSc (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 151,
+            "fund_bis": 152,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254142",
+            "title": "Seite 151 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634231397"
+          }
+         ],
+         [
+          "<a href=\"/person/5633\" target=\"_blank\">Ing. Johann Weber (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVII",
+            "sitzung_id": 127,
+            "fund_von": 152,
+            "fund_bis": 153,
+            "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_254099",
+            "title": "Seite 152 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&DEBATTE_TEIL=2&TS=1634231605"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "14.10.2021",
+      "text": "127. Sitzung des Nationalrates: Gesetzesvorschlag in zweiter Lesung <b>angenommen</b><br>Dafür: ÖVP, SPÖ, FPÖ, GRÜNE, NEOS, dagegen: -",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 127,
+        "fund_von": 170,
+        "fund_bis": 171,
+        "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#TEXTOBJ_254262",
+        "title": "Seite 170 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "14.10.2021",
+      "text": "127. Sitzung des Nationalrates: Gesetzesvorschlag in dritter Lesung <b>angenommen</b><br>Dafür: ÖVP, SPÖ, FPÖ, GRÜNE, NEOS, dagegen: -",
+      "fsth": [
+       {
+        "gp_code": "XXVII",
+        "sitzung_id": 127,
+        "fund_von": 170,
+        "fund_bis": 171,
+        "url": "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#TEXTOBJ_254262",
+        "title": "Seite 170 des Stenographischen Protokolls der 127. Sitzung des Nationalrats"
+       }
+      ]
+     },
+     {
+      "date": "14.10.2021",
+      "text": "Beschluss im Nationalrat <a href=\"/gegenstand/XXVII/BNR/382\">382/BNR</a>"
+     },
+     {
+      "date": "15.10.2021",
+      "text": "Übermittlung des Beschlusses an den Bundesrat"
+     }
+    ]
+   },
+   {
+    "name": "Einlangen BR",
+    "stages": [
+     {
+      "date": "15.10.2021",
+      "text": "Einlangen im Bundesrat (Frist: 10.12.2021)"
+     },
+     {
+      "date": "15.10.2021",
+      "text": "Mitwirkungsrecht des Bundesrates"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen BR",
+    "stages": [
+     {
+      "date": "15.10.2021",
+      "text": "Zuweisung an den <a href=\"/ausschuss/BR/A-UN-BR/1/00865\">Unterrichtsausschuss des Bundesrates</a>"
+     },
+     {
+      "date": "19.10.2021",
+      "text": "Unterrichtsausschuss des Bundesrates: auf <a href=\"/dokument/BR/A-UN-BR/1/00865/TO_06375288.html\">Tagesordnung</a> in der <a href=\"/ausschuss/BR/A-UN-BR/1/00865?selectedStage=105&selectedSession=4&selectedDate=19102021\">4. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "19.10.2021",
+      "text": "Unterrichtsausschuss des Bundesrates: Bericht <a href=\"/gegenstand/BR/I-BR/10758\">10758/BR d.B.</a>"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen BR",
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Bundesrat gibt grünes Licht für umfassende Novelle zum Telekommunikationsgesetz",
+      "date": "21.10.2021",
+      "url": "/aktuelles/pk/jahr_2021/pk1169#XXVII_I_01042"
+     }
+    ],
+    "stages": [
+     {
+      "date": "21.10.2021",
+      "text": "Auf der Tagesordnung der <a href=\"/gegenstand/BR/BRSITZ/931\">931. Sitzung</a>"
+     },
+     {
+      "date": "21.10.2021",
+      "text": "931. Sitzung: Berichterstattung durch die Bundesrätin <a href=\"/person/6698\" target=\"_blank\">Ing. Judith Ringer</a>",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 931,
+        "fund_von": 61,
+        "fund_bis": null,
+        "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#TEXTOBJ_254693",
+        "title": "Seite 61 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "21.10.2021",
+      "text": "931. Sitzung: Debatte",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 931,
+        "fund_von": 61,
+        "fund_bis": 62,
+        "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254623",
+        "title": "Seite 61 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+       },
+       {
+        "gp_code": "BR",
+        "sitzung_id": 931,
+        "fund_von": 73,
+        "fund_bis": 74,
+        "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254647",
+        "title": "Seite 73 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "21.10.2021",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Fraktion",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/17876\" target=\"_blank\">Elisabeth Lindner-Wolff, MSc (V/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 61,
+            "fund_bis": 62,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254623",
+            "title": "Seite 61 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634816089"
+          }
+         ],
+         [
+          "<a href=\"/person/3677\" target=\"_blank\">Korinna Schumann (S/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 62,
+            "fund_bis": 64,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254643",
+            "title": "Seite 62 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634816366"
+          }
+         ],
+         [
+          "<a href=\"/person/3540\" target=\"_blank\">Josef Ofner (F/K)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 64,
+            "fund_bis": 66,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254631",
+            "title": "Seite 64 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634816695"
+          }
+         ],
+         [
+          "<a href=\"/person/6409\" target=\"_blank\">Andreas Lackner (G/St)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 66,
+            "fund_bis": 68,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254655",
+            "title": "Seite 66 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634817277"
+          }
+         ],
+         [
+          "<a href=\"/person/84868\" target=\"_blank\">Mag. Daniela Gruber-Pruner (S/W)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 68,
+            "fund_bis": 71,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254634",
+            "title": "Seite 68 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634817756"
+          }
+         ],
+         [
+          "<a href=\"/person/2975\" target=\"_blank\">BM Dr. Heinz Faßmann (V)</a>",
+          "Regierungsbank",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 71,
+            "fund_bis": 72,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254639",
+            "title": "Seite 71 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634818492"
+          }
+         ],
+         [
+          "<a href=\"/person/16217\" target=\"_blank\">Karl Bader (V/N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 72,
+            "fund_bis": 73,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254641",
+            "title": "Seite 72 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634818894"
+          }
+         ],
+         [
+          "<a href=\"/person/5058\" target=\"_blank\">Günter Kovacs (S/B)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "BR",
+            "sitzung_id": 931,
+            "fund_von": 73,
+            "fund_bis": 74,
+            "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254647",
+            "title": "Seite 73 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/BR/BRSITZ/931?DEBATTE=3&TS=1634819176"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "21.10.2021",
+      "text": "931. Sitzung: Antrag, keinen Einspruch zu erheben, <b>angenommen</b><br>Einhellig",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 931,
+        "fund_von": 74,
+        "fund_bis": 75,
+        "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#TEXTOBJ_254827",
+        "title": "Seite 74 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "21.10.2021",
+      "text": "931. Sitzung: Unselbständiger Entschließungsantrag der Bundesräte <a href=\"/person/84868\" target=\"_blank\">Mag. Daniela Gruber-Pruner</a>, Kolleginnen und Kollegen betreffend <a href=\"/gegenstand/BR/UEA-BR/500\">Gerechtigkeit für die Kinder in Österreich (500/UEA-BR/2021)</a><br><b>abgelehnt</b><br>Dafür: SPÖ, OF, dagegen: ÖVP, FPÖ, GRÜNE",
+      "fsth": [
+       {
+        "gp_code": "BR",
+        "sitzung_id": 931,
+        "fund_von": 68,
+        "fund_bis": 71,
+        "url": "/dokument/BR/BRSITZ/931/fnameorig_1410379.html#RU_254634",
+        "title": "Seite 68 des Stenographischen Protokolls der 931. Sitzung des Bundesrats"
+       }
+      ]
+     },
+     {
+      "date": "21.10.2021",
+      "text": "Beschluss im Bundesrat <a href=\"/gegenstand/XXVII/BNR/382\">382/BNR</a>"
+     }
+    ]
+   }
+  ]
+ }
+}

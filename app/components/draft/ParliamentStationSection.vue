@@ -4,7 +4,10 @@ import type { DraftDetail, EnactmentInfo, LawStationId } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { LAW_STATION_LABEL, lawStationOf, type FirstTextName } from '#shared/utils/lawStations'
 import { beilageCitationDe, blgNrDe, buaCitationDe, citeLineDe, rvCitationDe } from '#shared/utils/citations'
-import { PARLIAMENT_HISTORY_SOURCES, bundesratDecisionRowDe, bundesratRowDe, mergedStandDe, parliamentOutcome, parliamentStandDe, plenaryAmendmentsRowDe, voteLineDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
+import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources } from '~/utils/parliamentRecord'
+import { PARLIAMENT_PARTS_DE, parliamentParts, type ParliamentPart } from '~/utils/parliamentParts'
+import { committeeHearingShown } from '~/utils/committeeHearing'
+import { PARLIAMENT_HISTORY_SOURCES, mergedStandDe, parliamentOutcome, parliamentStandDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
 
 /**
  * „Im Parlament" of the draft page (04.10.2026, out of the page).
@@ -15,6 +18,17 @@ import { PARLIAMENT_HISTORY_SOURCES, bundesratDecisionRowDe, bundesratRowDe, mer
  * change does happen it is the majority case — 52 of the 91 GP-XXVIII
  * drafts that reached a Vorlage were changed again afterwards — and the
  * section carries the texts and, since 01.10.2026, their comparison.
+ *
+ * ONE SUB-SECTION PER STEP (08.12.2026, maintainer). The section opens with
+ * „Stand", the one-glance answer; a motion's own blocks follow (`#item`);
+ * then „Erste Lesung", „Im Ausschuss", „Im Nationalrat", „Im Bundesrat",
+ * each only where its step happened and has something to say
+ * (`parliamentParts`), each in one order — its facts, its debates, the
+ * comparison of the text it changed, its articles —; „Weitere Meldungen";
+ * the documents; the credit line. It was one frame of rows until then, with
+ * the debates and articles under the rows and one comparison of both steps
+ * behind a switch under the frame: too long as one frame, and a step's
+ * table stood apart from the step.
  *
  * The page decides whether it renders (`sections.parlament`, which the
  * bar's anchors read too) and hands in the Vorlage it renders for.
@@ -50,34 +64,6 @@ const props = defineProps<{
   doorsInline?: boolean
 }>()
 
-/* How the clubs voted on it — the same phrase the bar's row carries, here as
- * the tail of a sentence that names the reading it belongs to. Null until the
- * third reading happened, and null for the few records upstream keeps
- * without club lists (`parseVote`), where the section simply says one
- * sentence less rather than a vaguer one — except the record's own
- * „Einstimmig", quoted as „einstimmig" (05.12.2026). */
-const voteLine = computed(() => voteLineDe(props.enactment.vote))
-
-/* The Bundesrat's Einspruch and what followed (14.11.2026), as one sentence
- * after the vote it objected to: who did what and when, the Einspruch's own
- * item linked. Its words are the util's (`bundesratRowDe`). */
-const bundesratRow = computed(() => {
-  const o = props.enactment.bundesratObjection
-  return o ? bundesratRowDe(o) : null
-})
-
-/* Where no Einspruch stands: what the Bundesrat resolved and how the Klubs
- * voted on it (05.12.2026, `bundesratDecisionRowDe`). Null where an
- * Einspruch stands — the row above says that — or no decision of a measured
- * form was read. */
-const bundesratDecisionRow = computed(() => bundesratDecisionRowDe(props.enactment))
-const bundesratText = computed(() => bundesratRow.value?.text ?? bundesratDecisionRow.value)
-
-/* The adopted Abänderungsanträge with their movers' Klubs and the session
- * (05.12.2026): the words are the util's (`plenaryAmendmentsRowDe`), the
- * template only links the numbers and the session. */
-const plenumRow = computed(() => plenaryAmendmentsRowDe(props.enactment.plenaryAmendments))
-
 /* A Miterledigung (14.11.2026): the row „Stand" with the item it joined
  * linked, where the monitor has a page of it (`mergedStandDe`). */
 const mergedRow = computed(() => {
@@ -86,31 +72,49 @@ const mergedRow = computed(() => {
   return row.link ? row : null
 })
 
-const facts = computed<Fact[]>(() => {
-  const e = props.enactment
-  return [
-    // What parliament did, as the frame's first row — the function the bar's
-    // fact line reads (`parliamentStandDe`), so the row and the bar cannot
-    // disagree.
-    { key: 'stand', title: 'Stand', text: parliamentStandDe(props.draft, undefined, props.item) },
-    // Where the Abänderungsanträge are named, in procedural order between
-    // the state and the vote (02.10.2026). Values in the template's slots,
-    // they carry links. A row is missing where the Verlauf names nothing —
-    // never „keine", because a motion the reader missed would turn into a
-    // false negative.
-    ...(e.committeeReport ? [{ key: 'ausschuss', title: 'Im Ausschuss' }] : []),
-    ...(plenumRow.value ? [{ key: 'plenum', title: 'Im Plenum', text: plenumRow.value.text }] : []),
-    ...(voteLine.value ? [{ key: 'lesung', title: 'Dritte Lesung', text: `${voteLine.value}.` }] : []),
-    // One row „Bundesrat": the Einspruch where one stands, else the decision and its vote.
-    ...(bundesratText.value ? [{ key: 'bundesrat', title: 'Bundesrat', text: bundesratText.value }] : []),
-  ]
-})
+/* The one-glance answer (08.12.2026): what Parliament did, in a frame of
+ * its own at the section's top — the function the bar's fact line reads
+ * (`parliamentStandDe`), so the row and the bar cannot disagree. Everything
+ * else stands at its step, below. */
+const standFacts = computed<Fact[]>(() => [
+  { key: 'stand', title: PARLIAMENT_PARTS_DE.stand, text: parliamentStandDe(props.draft, undefined, props.item) },
+])
 
-/* Parliament's versions under the names the comparison above them uses —
+/* One sub-section per step that happened and has something to say
+ * (08.12.2026, maintainer; `parliamentParts`): „Erste Lesung", „Im
+ * Ausschuss", „Im Nationalrat", „Im Bundesrat". Each in one order: its
+ * facts (a frame where it has any), its debates, the comparison of the text
+ * it changed, its articles. The articles placed at no step close the record
+ * under „Weitere Meldungen". An item not debated yet has no debate and no
+ * sentence about it: no gap. */
+const view = computed(() => parliamentParts(props.enactment, {
+  parliamentTexts: props.parliamentTexts,
+  showDiff: props.showDiff,
+  origin: props.origin,
+}))
+/* The facts whose value carries links fill the frame's value slot. */
+const linkedFacts = (part: ParliamentPart) => part.facts.filter((f) => f.parts?.length)
+
+const allArticles = computed(() => props.enactment.articles ?? [])
+const allDebates = computed(() => props.enactment.debates ?? [])
+/* Each list carries its source in the credit line beside the Verlauf: the
+ * Parlamentskorrespondenz, the Stenographische Protokolle (`recordSources`). */
+const recordCredits = computed(() => recordSources({ debates: allDebates.value, articles: allArticles.value }))
+const creditSources = computed(() => [...PARLIAMENT_HISTORY_SOURCES, ...recordCredits.value])
+/* „Zuordnung: Begutachtungs-Monitor" only where an article shown was placed by the monitor. */
+const placed = computed(() => placedByMonitor(allArticles.value))
+/* Whether the committee heard Auskunftspersonen (08.12.2026): its „Methode"
+ * entry where the committee's sub-section says it, or says why it cannot —
+ * not where the report does not mention a hearing, since the sub-section
+ * then says nothing. Only with the report's row: the reading is of that
+ * report. */
+const hearingShown = computed(() => Boolean(props.enactment.committeeReport) && committeeHearingShown(props.enactment.committeeHearing))
+
+/* Parliament's versions under the names the comparisons above them use —
  * „Ausschussfassung", not upstream's „Geändert im Ausschuss" (01.10.2026):
- * in a fold right under a toggle and a source line that say
- * „Ausschussfassung", the same document must not carry a second name. A
- * title upstream gives that is no station keeps its own. */
+ * in a fold under comparisons whose source lines say „Ausschussfassung",
+ * the same document must not carry a second name. A title upstream gives
+ * that is no station keeps its own. */
 /* What the versions are cited as: they are the Vorlage's texts, not the
  * draft's. Its period read off its own address — a Vorlage can come in the
  * period after its draft (`rvInLaterGp`). */
@@ -145,9 +149,8 @@ const documents = computed(() =>
 
 <template>
   <DetailSection :id="SECTION_ID.parlament" heading="Im Parlament" :doors-inline="doorsInline">
-    <!-- The station frame (a card from 01.10.2026, the frame since
-         03.10.2026): the outcome, who carried it, and the record. The vote stood under the comparison until then, cut
-         off from the state it belongs to.
+    <!-- „Stand", the one-glance answer (a frame of its own since
+         08.12.2026; the station frame's first row from 01.10.2026).
 
          The outcome is the same function the bar's fact line uses
          (`app/utils/spine.ts`), so the two can never disagree. "lapsed"
@@ -155,73 +158,86 @@ const documents = computed(() =>
          never the reason for it. The same holds for the four outcomes
          read off the house status since 23.09.2026 — each names the
          step, none of them a motive, and upstream's own wording for it
-         is never printed.
-
-         The vote names the reading, because that is the vote parliament
-         records — one vote on the whole bill at the end. A club can vote
-         against it and still have put a change into the text compared
-         below, so the two facts are neighbours, never a cause and its
-         effect. The row is missing rather than vaguer where upstream
-         kept no club list and not its word „Einstimmig" (`parseVote`). -->
-    <div>
-      <FactList :facts="facts">
-        <template v-if="enactment.committeeReport" #value-ausschuss>
-          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>Bericht <ExternalLink :href="enactment.committeeReport.url" class="link-inline">{{ enactment.committeeReport.label }}</ExternalLink></span>
-            <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
-          </span>
-        </template>
-        <!-- Each motion by number and its movers by Klub, never a deputy
-             by name (05.12.2026, docs/decisions/framing.md). -->
-        <template v-if="plenumRow" #value-plenum>
-          <template v-for="(part, i) in plenumRow.parts" :key="i"><ExternalLink v-if="part.href" :href="part.href" class="link-inline">{{ part.text }}</ExternalLink><template v-else>{{ part.text }}</template></template>
-        </template>
-        <template v-if="mergedRow?.link" #value-stand>
-          {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}
-        </template>
-        <template v-if="bundesratRow?.ebr" #value-bundesrat>
-          {{ bundesratRow.lead }} (<ExternalLink :href="bundesratRow.ebr.url" class="link-inline">{{ bundesratRow.ebr.citation }}</ExternalLink>){{ bundesratRow.tail }}
-        </template>
-      </FactList>
-      <!-- Where the frame's facts come from, under it in the credit line
-           like every other box's source (02.10.2026). It stood inside the
-           box as a footer row. -->
-      <SectionCredits :sources="PARLIAMENT_HISTORY_SOURCES" :marked="false">
-        <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
-      </SectionCredits>
-    </div>
+         is never printed. -->
+    <FactList :facts="standFacts">
+      <template v-if="mergedRow?.link" #value-stand>
+        {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}
+      </template>
+    </FactList>
     <!-- On a motion's own page (16.11.2026): the motion itself — what it
          would change, its documents, the Stellungnahmen on it and the door
          (`ItemOwnBlocks`). A motion enters at this station, so its text
          stands in this section, after the state and before what
          Parliament did to it. Empty on every other page. -->
     <slot name="item" />
-    <!-- What the committee and the plenary did to the text, one step
-         each (`lawDiffSteps`, 01.10.2026) — the section's content, so it
-         comes first, before who voted how. Only where parliament published
-         a changed text, as the bar's link. Deferred: the page's second
-         comparison, and below most readers' scroll. -->
-    <LawDiffSection
-      v-if="showDiff"
-      :gp="draft.gp"
-      :inr="draft.inr"
-      scope="parlament"
-      :parliament-texts="parliamentTexts"
-      :api-base="apiBase"
-      :origin="origin"
-      :first-text="firstText"
-      :changed-after-objection="enactment.bundesratObjection?.outcome === 'new-decision'"
-      deferred
-    />
+    <!-- Each step that happened and has something to say (08.12.2026,
+         `parliamentParts`), in one order: its facts, its debates, the
+         comparison of the text it changed, its articles. An id each, so a
+         step can be linked; no `#` link at an h3 (ui.md: the chapter
+         heads'). -->
+    <PageSubsection v-for="part in view.parts" :id="part.id" :key="part.key" :heading="part.heading">
+      <div class="space-y-5">
+        <!-- The step's facts. The vote names the reading, because that is
+             the vote parliament records — one vote on the whole bill at the
+             end. A club can vote against it and still have put a change into
+             the text compared below, so the two facts are neighbours, never
+             a cause and its effect. A row is missing rather than vaguer
+             where upstream kept no club list and not its word „Einstimmig"
+             (`parseVote`), and where the Verlauf names no motion — never
+             „keine". -->
+        <FactList v-if="part.facts.length" :facts="part.facts">
+          <template v-if="part.key === 'ausschuss' && enactment.committeeReport" #value-bericht>
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <ExternalLink :href="enactment.committeeReport.url" class="link-inline">{{ enactment.committeeReport.label }}</ExternalLink>
+              <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
+            </span>
+            <!-- Whether the committee heard Auskunftspersonen, read from this
+                 report (08.12.2026): the sentence, or why it is not known. -->
+            <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" gap />
+          </template>
+          <!-- Each Abänderungsantrag by number and its movers by Klub, never
+               a deputy by name (05.12.2026, docs/decisions/framing.md); the
+               Bundesrat's Einspruch with its own item linked. -->
+          <template v-for="fact in linkedFacts(part)" :key="fact.key" #[`value-${fact.key}`]>
+            <template v-for="(piece, i) in fact.parts" :key="i"><ExternalLink v-if="piece.href" :href="piece.href" class="link-inline">{{ piece.text }}</ExternalLink><template v-else>{{ piece.text }}</template></template>
+          </template>
+        </FactList>
+        <!-- Its debates in plenary, a fold each (`DebateList`). -->
+        <DebateList v-if="part.record.debates.length" :debates="part.record.debates" />
+        <!-- The text this step changed, exactly its pair (`lawDiffSteps`):
+             the committee's Vorlage → Ausschussfassung, the plenary's
+             Ausschussfassung → Plenarfassung. Deferred: below most readers'
+             scroll, two more documents each. The note on a text changed
+             after the Bundesrat's Einspruch over the last one only. -->
+        <LawDiffSection
+          v-if="part.comparison"
+          :gp="draft.gp"
+          :inr="draft.inr"
+          :scope="part.comparison"
+          :level="4"
+          :parliament-texts="parliamentTexts"
+          :api-base="apiBase"
+          :origin="origin"
+          :first-text="firstText"
+          :changed-after-objection="part.changedAfterObjection"
+          deferred
+        />
+        <!-- Its articles, open (`CorrespondenceList`), under their label. -->
+        <PageSubsection v-if="part.record.articles.length" :heading="PARLIAMENT_RECORD_DE.articlesLabel" :level="4">
+          <CorrespondenceList :articles="part.record.articles" :more-href="enactment.rvUrl" />
+        </PageSubsection>
+      </div>
+    </PageSubsection>
+    <!-- The articles placed at no step, so none is dropped. -->
+    <PageSubsection v-if="view.unplaced" :heading="PARLIAMENT_RECORD_DE.unplacedTitle">
+      <CorrespondenceList :articles="view.unplaced.articles" :more-href="enactment.rvUrl" />
+    </PageSubsection>
     <!-- The versions themselves, folded at the end as under „Der
          Entwurf" (01.10.2026): the documents are what a citing or
          downloading reader looks for, and that reader expects them
-         last. Open above the comparison they stood between the
-         section's sentence and its content, and repeated the two texts
-         the comparison's source line links anyway. Named as the
-         comparison names them (`documents` above). The
-         Regierungsvorlage itself is not among them: the section above
-         offers it. -->
+         last. Named as the comparisons name them (`documents` above).
+         The Regierungsvorlage itself is not among them: the section
+         above offers it. -->
     <FoldSection
       v-if="documents.length"
       :heading="`Dokumente (${documents.length})`"
@@ -230,5 +246,26 @@ const documents = computed(() =>
         <DocumentList :documents="documents" :cite-as="citeAs" />
       </div>
     </FoldSection>
+    <!-- Where the section's facts, debates and articles come from: ONE
+         credit line under the whole section (08.12.2026). Every frame of
+         it reads Parliament's Verlauf, the debates the Stenographische
+         Protokolle, the articles the Parlamentskorrespondenz, and the
+         „Methode" explains how they are placed across the steps; a line
+         per sub-section would repeat the same sources up to five times.
+         The comparisons carry their own, at their tables. Under the frame
+         (one frame) until then. -->
+    <SectionCredits :sources="creditSources" :marked="false" :own="placed ? 'Zuordnung' : undefined">
+      <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
+      <span v-for="source in recordCredits" :key="source.what">{{ source.what }}</span>
+      <template v-if="allArticles.length || allDebates.length || hearingShown" #method>
+        <MethodParlamentsbericht
+          :articles="allArticles.length > 0"
+          :placed="placed"
+          :debates="allDebates.length > 0"
+          :hearing="hearingShown"
+          :arrival-at="PARLIAMENT_RECORD_DE.arrivalAt.parlament"
+        />
+      </template>
+    </SectionCredits>
   </DetailSection>
 </template>

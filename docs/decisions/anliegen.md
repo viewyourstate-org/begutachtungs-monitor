@@ -189,7 +189,16 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   Stellungnahmen is excluded there too. The numbers of Unterstützungen are
   read as covered, statements are shown as on a Regierungsvorlage. Both
   readings are ours; the question to the Parlamentsdirektion is still to
-  be asked, and the answer may change what is shown.
+  be asked, and the answer may change what is shown. Volksbegehren have no
+  dataset and their pages no licence; the monitor shows title, dates and
+  steps from them, and since 08.12.2026 the speeches of their debates
+  (maintainer's decision, option a of
+  `docs/research/debatte-um-entwuerfe.md`): who spoke when, with Klub and
+  page, read as facts, not as a work, as `/quellen` says. Rejected the
+  same day: reading the speeches from the sitting's own page (CC BY 4.0;
+  one more request per sitting, and that its list equals the item's is
+  not checked) and showing none on a Volksbegehren until Parliament
+  answers. The same question to the Parlamentsdirektion covers it.
 - **No feed in the first release;** later one of its own, dated by
   Einlangen, so the drafts' feed keeps its meaning.
 - **Every Anliegen endpoint answers within a stated time** (15.11.2026):
@@ -208,7 +217,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   holds the rest: sittings, requests, vote, the report's link, the notes.
   The committee's ending is an event in the committee's row,
   not a row of its own. A step reached with nothing beyond its summary
-  (the Erste Lesung) gets no section and no link. The Einbringung's section
+  gets no section and no link: a Volksbegehren's Erste Lesung until its
+  debate or an article gives it rows (08.12.2026, next rule). The Einbringung's section
   holds the documents, the Unterstützungen and their door; the committee's
   the Stellungnahmen and theirs, because the statements the committee
   requests stand in the same list. „Stellungnahmen: 0" is a row only where
@@ -301,6 +311,51 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   read for names, new items included. Measured for it on 08.12.2026 over the text
   versions of GP XXV–XXVIII: a Bürgerinitiative has an „Anliegen" heading
   in 197 of 227 texts (71 more are scans only), a Petition in 2 of 314.
+- **The debates in plenary and the Parlamentskorrespondenz's articles
+  stand at the step where they happened** (08.12.2026; the reading in
+  `parliament.md`, the form in `ui.md`). The record's speakers' tables, a
+  debate's protocol pages and the articles are kept in the reduced record
+  (`reduceAnliegenContent`; cache `anliegen-gegenstand-v6`,
+  `-settled-v5`, `-br-v4`, the same day): each table rebuilt through the
+  gate of `debates.ts`, so a speaker's name is kept only beside a link to
+  their page at Parliament and every other cell keeps its club or nothing;
+  the protocol pages only on the stage „N. Sitzung: Debatte"; the articles
+  cut to date, title, link and `additional`. The Erstunterzeichner, the
+  addressees of requests and the movers of motions stay out as before
+  (tests: `anliegenCourse.test.ts`, „keeps a speaker only by the /person/
+  gate", `anliegenDebate.test.ts`). Until that day the reducer dropped the
+  tables. Placing (`anliegenStepOfRecord`): the arrival's phase is the
+  Einbringung (or the Einlangen), the committee's the committee — on a
+  forwarded item the Fachausschuss from the day it was assigned —, the
+  plenary's the Nationalrat, a Volksbegehren's first reading its own step,
+  and for a Petition an den Bundesrat the Bundesrat's three phases its
+  three steps. What finds no step of the item, or a step without a
+  section, stands at the end of the last section („Weitere Meldungen"),
+  never dropped. Over the 1,181 cached records with a Verlauf: 911 with a
+  debate (983 in the Nationalrat's plenary, 14 first readings, 9 in the
+  Bundesrat), 1,114 with articles, 81 of 4,006 articles at no step.
+- **Whether a committee heard Auskunftspersonen, at the committee's step**
+  (08.12.2026; the rule and what is kept in `parliament.md`, the form in
+  `ui.md`). Read by the service, not the reader (`AnliegenDetail.hearings`,
+  beside list 143 within the page's budget): a Volksbegehren's committee
+  by its report, a Petition's or Bürgerinitiative's Ausschuss für
+  Petitionen und Bürgerinitiativen by the Sammelbericht that reported its
+  Erledigung, a subject committee by its report. A Sammelbericht covers up
+  to 21 items and its hearing paragraph names the ones heard („Zu den
+  Petitionen Nr. 28, 77, 80, 88 und 90 wurde … eine Anhörung …
+  abgehalten", 1632 d.B. XXVII; „Zur neu verteilten Bürgerinitiative 1/BI",
+  65 d.B. XXVIII; „TOP 2: 3/BI" in the guest list, 274 d.B. XXVIII), so it
+  counts for an item only where that paragraph or a „TOP" line of its list
+  names it: 16 of the 222 items of the Sammelberichte in XXVII and XXVIII.
+  The same hearing is named again in later Sammelberichte, and the numbers
+  differ once (1632 d.B. „Nr. 28", the three after it „Nr. 27"); the page
+  follows the item's own report. Where it says heard: under „Beratung" with
+  the Sammelbericht as its source, or under „Bericht" of a Volksbegehren's
+  or subject committee's step. A report not read is a gap of that step.
+  A Petition an den Bundesrat's reports are the Bundesrat's and are not
+  read. The gap „warum der Ausschuss zur Kenntnis genommen hat" says since
+  then that the monitor does not look for a reason in the Sammelbericht,
+  no longer that it does not read it.
 
 ## Measured figures
 
@@ -315,6 +370,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 | Requests of the committee for a statement | 1,796, addressee free text, 222 with a person behind „;" | 616 items · 15.11.2026 |
 | Stages the reader does not recognise | 2 of 1,100 Petitionen and Bürgerinitiativen of GP XXII–XXVIII („Abstandnahme von der weiteren Verhandlung", „Änderung der Vorlage"), 4 of 85 Volksbegehren | whole corpus · 15.11.2026 |
 | Names in anything assembled or cached, all periods and kinds | 0 of 1,427 named and 20,179 linked persons | 1,227 records · 15.11.2026 |
+| Speakers in the reduced record and the detail | every speech whose cell links `/person/<n>` named (all of them in the cache); a cell without that link names nobody; the reduced record reads to the same debates and articles as Parliament's on 1,181 of 1,181 | 1,181 records with a Verlauf · 08.12.2026 |
 | Erstunterzeichner names in anything assembled or cached | 0 of 300 | 701 records · 15.11.2026 |
 | Names on Bundesrat petitions (members handing in, Berichterstatter, movers) in the reduced record or the detail | 0 of 113, full name or surname | 42 records · 15.11.2026 |
 | Anliegen list, cold | running period 3.8 s (70 + 42 records), GP XXVII 14.6 s (265 + 42); warm under 0.1 s | Parliament answering in about 1 s · 15.11.2026 |

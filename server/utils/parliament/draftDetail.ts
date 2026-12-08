@@ -19,6 +19,7 @@ import {
   extractBgblLink,
   findBundesratArrival,
   findBundesratDecisions,
+  findCommitteeDates,
   findCommitteeReport,
   findHouseDecisionDate,
   findNoPromulgation,
@@ -48,8 +49,11 @@ import { RIS_JOIN_BUDGET_MS, answerWithinBudget, withinBudget, type Budgeted } f
 import { amendmentMoverClubsOf, amendmentOfUrl, treatyKindOf } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
+import { committeeHearingOf } from './committeeHearingService'
 import { takenUpWithin } from './takenUpService'
 import { routePathsWithin, type RoutePaths } from './routePathsService'
+import { readDebates } from './debates'
+import { assignArticles } from './correspondence'
 
 /**
  * How long a page waits for the RIS join before rendering without it.
@@ -324,6 +328,10 @@ export async function enactmentOfItem(
     // and are awaited where they are set; a failed read is null, so the try stays whole.
     const adopted = findPlenaryAmendments(phase)
     const amendments = plenaryAmendmentsWithMovers(adopted).catch(() => adopted)
+    // Whether the committee heard Auskunftspersonen, from its report's text
+    // (08.12.2026), read beside the lookups below; it never throws.
+    const committeeReport = findCommitteeReport(phase)
+    const hearing = committeeHearingOf(committeeReport?.url)
     const [successor, objection] = await Promise.all([
       successorOf(enactment.notPromulgated),
       readBundesratObjection(item, phase, currentGp, RIS_JOIN_BUDGET_MS),
@@ -368,7 +376,13 @@ export async function enactmentOfItem(
     enactment.amendedIn = amendedStationsOf(rv.content?.statements?.documents)
     // Where the committee's changes are explained — the report it filed,
     // linked from the Verlauf of the same payload.
-    enactment.committeeReport = findCommitteeReport(rv.content?.phase)
+    enactment.committeeReport = committeeReport
+    // The committee step's days (08.12.2026): the Zuweisung and that
+    // report's, for the rail's Parlament row (`parliamentStepDe`).
+    const committeeDates = findCommitteeDates(phase)
+    enactment.committeeAssignedAt = committeeDates.assignedAt
+    enactment.committeeReportedAt = committeeReport ? committeeDates.reportedAt : null
+    enactment.committeeHearing = await hearing
     // The adopted motions from the Verlauf, each with its movers' Klubs from
     // its own record (05.12.2026, `plenaryAmendmentsWithMovers`).
     enactment.plenaryAmendments = await amendments
@@ -394,6 +408,11 @@ export async function enactmentOfItem(
     // missing at the end of the chain. The status prose above carries it
     // too, in a sentence we do not print; this is the record behind it.
     enactment.vote = parseVote(rv.content?.vote)
+    // The debates in plenary and the Parlamentskorrespondenz's articles
+    // (08.12.2026), from the same payload: no request of their own, and
+    // about the same Vorlage as everything above.
+    enactment.debates = readDebates(phase)
+    enactment.articles = assignArticles(rv.content)
     // The second window for input, from the same payload as the BGBl
     // link — no request of its own. Only while the VORLAGE's GP runs, by
     // the same function the station map asks: judged by the draft's GP, a
@@ -401,9 +420,10 @@ export async function enactmentOfItem(
     enactment.filingOpen = isVorlageFilingOpen(rv.content, rvLink.gp, currentGp)
   } catch {
     // RV enrichment is optional: bgblNumber/bgblRisUrl, amendedIn,
-    // committeeReport, plenaryAmendments, both status fields, the vote, the
+    // committeeReport and its hearing, plenaryAmendments, both status fields, the vote, the
     // procedure's later dates, notPromulgated, successor, the Einspruch and
-    // the Bundesrat's decisions stay null, filingOpen false.
+    // the Bundesrat's decisions stay null, filingOpen false, and no debate
+    // or article is listed.
   }
   return enactment
 }

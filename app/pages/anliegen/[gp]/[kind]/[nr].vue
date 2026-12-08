@@ -5,6 +5,7 @@ import { ANLIEGEN_BACK_DE, ANLIEGEN_LIST_DE, ANLIEGEN_PAGE_DE, anliegenLoadingLa
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import type { PageDoor } from '~/utils/pageDoors'
 import type { SourceEntry } from '#shared/utils/provenance'
+import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources } from '~/utils/parliamentRecord'
 
 /**
  * The page of one Anliegen an das Parlament — a Petition
@@ -96,7 +97,22 @@ const doors = computed<PageDoor[]>(() => {
 const WORTLAUT_SOURCES: SourceEntry[] = [{ what: 'Wortlaut', publisher: 'parlament', terms: 'keine-lizenz' }]
 
 /* A section's rows as `FactList` facts; the value is the fact line in the slot. */
-const factsOf = (s: AnliegenStationSection) => s.rows.map((r) => ({ key: r.key, title: r.title }))
+/* The frame's rows: the step's facts. Its debates and articles stand under the frame (08.12.2026), as in „Im Parlament". */
+const isRecordRow = (r: AnliegenStationSection['rows'][number]) => Boolean(r.debates?.length || r.articles?.length)
+const factsOf = (s: AnliegenStationSection) => s.rows.filter((r) => !isRecordRow(r)).map((r) => ({ key: r.key, title: r.title }))
+const recordRowsOf = (s: AnliegenStationSection) => s.rows.filter(isRecordRow)
+
+/* What a step's credit line names beside Parliament's page (08.12.2026):
+ * the Parlamentskorrespondenz and the Stenographische Protokolle where the
+ * step shows them (`recordSources`), the „Zuordnung" where the monitor
+ * placed an article, and the „Methode" where either is shown. */
+const creditsOf = (s: AnliegenStationSection) => ({
+  sources: recordSources(s.record),
+  placed: placedByMonitor(s.record.articles),
+  shown: s.record.articles.length > 0 || s.record.debates.length > 0 || s.hearing !== null,
+})
+/* Where an arrival's article stands, for the „Methode": the first step, as the rail names it. */
+const arrivalAtDe = (kind: string) => PARLIAMENT_RECORD_DE.arrivalAt[kind === 'volksbegehren' ? 'volksbegehren' : 'anliegen']
 
 /* The Stellungnahmen — client-side and lazy, as on the page of a Vorlage:
  * list 142 must not sit in the SSR path. Registered here only, where it is
@@ -208,16 +224,46 @@ useSeoMeta({
         :heading="section.heading"
       >
         <div v-if="section.rows.length || section.note">
-          <FactList v-if="section.rows.length" :facts="factsOf(section)">
-            <template v-for="r in section.rows" :key="r.key" #[`value-${r.key}`]>
+          <FactList v-if="factsOf(section).length" :facts="factsOf(section)">
+            <template v-for="r in section.rows.filter((x) => x.facts.length)" :key="r.key" #[`value-${r.key}`]>
               <p class="leading-snug"><AnliegenFactLine :facts="r.facts" /></p>
             </template>
+            <!-- The committee heard Auskunftspersonen (08.12.2026), under the
+                 row that names its report or its deliberation. -->
+            <template v-for="r in section.rows.filter((x) => x.hearing)" :key="`hearing-${r.key}`" #[`after-${r.key}`]>
+              <CommitteeHearingNote :hearing="r.hearing!.value" :sammelbericht="r.hearing!.sammelbericht" />
+            </template>
           </FactList>
+          <!-- A step's debates and the Parlamentskorrespondenz's articles
+               (08.12.2026), under the frame as in „Im Parlament": the debate
+               a fold, the articles under their heading, both h3 under the
+               step's chapter. -->
+          <div v-if="recordRowsOf(section).length" class="mt-6 space-y-6">
+            <template v-for="r in recordRowsOf(section)" :key="`record-${r.key}`">
+              <DebateList v-if="r.debates?.length" :debates="r.debates" :level="3" />
+              <PageSubsection v-if="r.articles?.length" :heading="r.title">
+                <CorrespondenceList :articles="r.articles" :more-href="item.parliamentUrl" />
+              </PageSubsection>
+            </template>
+          </div>
           <!-- An explanation, not a fact: under the facts, quieter. -->
           <p v-if="section.note" class="text-sm text-ink-secondary" :class="section.rows.length ? 'mt-3' : ''">{{ section.note }}</p>
-          <!-- Each section's credit as the view decides it (`sectionCredit`). -->
-          <SectionCredits v-if="section.credit" :sources="[]" :marked="false">
+          <!-- Each section's credit as the view decides it (`sectionCredit`), with
+               the record's sources and the „Methode" where the step shows
+               debates, articles or a hearing (08.12.2026). -->
+          <SectionCredits v-if="section.credit" :sources="[]" :marked="false" :own="creditsOf(section).placed ? 'Zuordnung' : undefined">
             <span>{{ section.credit.before }}<ExternalLink :href="section.credit.href" class="link-muted">{{ section.credit.label }}</ExternalLink></span>
+            <span v-for="source in creditsOf(section).sources" :key="source.what">{{ source.what }}</span>
+            <template v-if="creditsOf(section).shown" #method>
+              <MethodParlamentsbericht
+                :articles="section.record.articles.length > 0"
+                :placed="creditsOf(section).placed"
+                :debates="section.record.debates.length > 0"
+                :hearing="section.hearing !== null"
+                :sammelbericht="section.hearing === 'sammelbericht'"
+                :arrival-at="arrivalAtDe(item.root.kind)"
+              />
+            </template>
           </SectionCredits>
         </div>
 

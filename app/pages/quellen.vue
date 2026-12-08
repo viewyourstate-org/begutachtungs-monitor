@@ -186,8 +186,38 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Die Dokumente selbst bezeichnet das Parlament als freie Werke,
             „ohne Lizenzierung frei nutzbar“. Regierungsvorlagen, Anträge
             und Abänderungsanträge, Staatsverträge, Ausschussberichte und
-            Beschlüsse, samt den Abstimmungen nach Klubs und den Klubs, die
-            einen Antrag einbringen.
+            Beschlüsse, samt den Abstimmungen nach Klubs, den Klubs, die
+            einen Antrag einbringen, und den Wortmeldungen in den Debatten
+            (Name, Klub, Art der Wortmeldung). Aus den Berichten der
+            Ausschüsse des Nationalrates liest der Monitor, ob der Ausschuss
+            Auskunftspersonen angehört hat.
+          </dd>
+        </div>
+        <div id="parlament-korrespondenz">
+          <dt>Parlamentsdirektion: Parlamentskorrespondenz</dt>
+          <dd>
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>,
+            nach dem Parlament „inklusive Text“. Der Monitor zeigt Datum und
+            Titel der Meldungen über einen Gegenstand an dem Schritt, über
+            den sie berichten, und verlinkt den Abschnitt der Meldung zu
+            diesem Gegenstand.
+          </dd>
+        </div>
+        <div id="parlament-protokolle">
+          <dt>Parlamentsdirektion: Stenographische Protokolle</dt>
+          <dd>
+            Ergebnislisten:
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
+            Die Protokolle selbst bezeichnet das Parlament als freie Werke.
+            Der Monitor verlinkt die Seite einer Wortmeldung im Protokoll und
+            liest die Protokolle nicht.
+          </dd>
+        </div>
+        <div id="parlament-mediathek">
+          <dt>Parlamentsdirektion: Mediathek</dt>
+          <dd>
+            Keine offene Lizenz. Der Monitor verlinkt das Video einer
+            Wortmeldung und zeigt nichts daraus.
           </dd>
         </div>
         <div id="parlament-anliegen">
@@ -197,13 +227,16 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
             Petitionen an den Nationalrat und an den Bundesrat und
             parlamentarische Bürgerinitiativen, samt der Zahl der
-            Unterstützungen und den Themen, die das Parlament ihnen
-            zuordnet. Für Volksbegehren führt das Parlament keinen
+            Unterstützungen, den Themen, die das Parlament ihnen zuordnet,
+            den Wortmeldungen in den Debatten und den überreichenden
+            Abgeordneten. Für Volksbegehren führt das Parlament keinen
             eigenen Datensatz und nennt keine Lizenz; der Monitor zeigt von
-            ihnen Titel, Daten, Themen und die Schritte im Nationalrat, dazu
-            ihren Wortlaut und die Zahl der gültigen Eintragungen, wie sie die
-            Bundeswahlbehörde festgestellt hat, aus der Beilage, in der der
-            Nationalrat das Volksbegehren abdruckt.
+            ihnen Titel, Daten, Themen, die Schritte im Nationalrat und die
+            Wortmeldungen in den Debatten, dazu ihren Wortlaut und die Zahl
+            der gültigen Eintragungen, wie sie die Bundeswahlbehörde
+            festgestellt hat, aus der Beilage, in der der Nationalrat das
+            Volksbegehren abdruckt. Die Wortmeldungen – wer wann gesprochen
+            hat – übernimmt er als Tatsachen, nicht als Werk.
           </dd>
         </div>
         <div id="parlament-begutachtung">

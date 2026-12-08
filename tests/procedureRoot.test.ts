@@ -140,15 +140,14 @@ describe('stations of a comparison by origin', () => {
     expect(lawDiffScopeOf('antrag')).toBeNull()
   })
   it('starts the parliamentary steps and the whole way at the first text', () => {
-    expect(lawDiffSteps('parlament', ['ausschuss', 'plenum'], 'antrag')).toEqual([
-      { from: 'antrag', to: 'ausschuss' },
-      { from: 'ausschuss', to: 'plenum' },
-    ])
+    expect(lawDiffSteps('ausschuss', ['ausschuss', 'plenum'], 'antrag')).toEqual([{ from: 'antrag', to: 'ausschuss' }])
+    expect(lawDiffSteps('nationalrat', ['ausschuss', 'plenum'], 'antrag')).toEqual([{ from: 'ausschuss', to: 'plenum' }])
+    expect(lawDiffSteps('nationalrat', ['plenum'], 'antrag')).toEqual([{ from: 'antrag', to: 'plenum' }])
     expect(lawDiffSteps('bgbl', [], 'rv')).toEqual([{ from: 'rv', to: 'bgbl' }])
     expect(lawDiffSteps('rv', [], 'rv')).toEqual([])
     // A draft's page asks what it always asked.
     expect(lawDiffSteps('bgbl', [])).toEqual([{ from: 'me', to: 'bgbl' }])
-    expect(lawDiffSteps('parlament', ['plenum'])).toEqual([{ from: 'rv', to: 'plenum' }])
+    expect(lawDiffSteps('nationalrat', ['plenum'])).toEqual([{ from: 'rv', to: 'plenum' }])
   })
 })
 

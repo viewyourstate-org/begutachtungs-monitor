@@ -51,7 +51,7 @@ withDefaults(
 </script>
 
 <template>
-  <details class="group" :open="open || undefined" @toggle="onToggle">
+  <details class="group/fold" :open="open || undefined" @toggle="onToggle">
     <summary
       class="-mx-3 flex min-h-target cursor-pointer list-none items-center justify-between gap-3 rounded px-3 py-3 hover:bg-hover [&::-webkit-details-marker]:hidden"
     >
@@ -60,7 +60,7 @@ withDefaults(
       </component>
       <UIcon
         name="i-lucide-chevron-down"
-        class="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+        class="size-4 shrink-0 text-ink-muted transition-transform group-open/fold:rotate-180"
         aria-hidden="true"
       />
     </summary>

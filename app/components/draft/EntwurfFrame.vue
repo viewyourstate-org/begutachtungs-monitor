@@ -85,8 +85,8 @@ const METHOD: Record<Exclude<EntwurfFrameMethod, 'antrag-zuordnung'>, Component>
         </ul>
         <Disclosure v-if="laws.laws.length > LAW_FOLD_AT" class="mt-2">
           <template #summary>
-            <span class="group-open:hidden">Alle {{ laws.laws.length }} Gesetze anzeigen</span>
-            <span class="hidden group-open:inline">Weniger anzeigen</span>
+            <span class="group-open/disclosure:hidden">Alle {{ laws.laws.length }} Gesetze anzeigen</span>
+            <span class="hidden group-open/disclosure:inline">Weniger anzeigen</span>
           </template>
           <ul role="list" class="mt-1 space-y-2">
             <li v-for="law in laws.laws.slice(LAW_FOLD_AT)" :key="law.title">

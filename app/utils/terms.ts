@@ -158,6 +158,31 @@ export const TERMS = {
     definition:
       'Ob dem Gesetz ein Ministerialentwurf in Begutachtung vorausging, lässt sich aus den Quellen nicht belegen: etwa weil ein Antrag nur einen Teil eines Entwurfs trägt, ein Entwurf mit ähnlichem Titel in Begutachtung war oder das Parlament zu dem Gesetz keinen Gegenstand führt. Der Monitor zählt es dann weder als mit noch als ohne Begutachtung.',
   },
+  /*
+   * The speeches of a debate in plenary (`DebateList`, 08.12.2026): the
+   * column's name at Parliament, „Wortmeldungsart", which says how a
+   * speaker registered to speak. Read as a vote it would mislead: a speaker
+   * registered „Contra" can vote for the bill (`docs/research/
+   * debatte-um-entwuerfe.md` §5.2). The abbreviations are the record's own
+   * („BM Dr. …"): the page names members of the government in their office
+   * as the record gives it, and says here what the letters mean.
+   */
+  wortmeldungsart: {
+    label: 'Was „Wortmeldungsart“ heißt',
+    definition:
+      'Wie sich jemand zu Wort gemeldet hat, im Wort des Parlaments: „Pro“ oder „Contra“ zum Gegenstand, „Regierungsbank“ für ein Mitglied der Bundesregierung und andere Organe, die dort sprechen, „tatsächliche Berichtigung“ für die Richtigstellung einer Behauptung. Nicht, wie jemand abgestimmt hat: Auch wer mit „Contra“ gemeldet ist, kann zustimmen. Ein Kürzel vor dem Namen nennt das Amt, wie das Parlament es schreibt: BK Bundeskanzlerin oder Bundeskanzler, VK Vizekanzlerin oder Vizekanzler, BM Bundesministerin oder Bundesminister, StS Staatssekretärin oder Staatssekretär, PRRH Präsidentin oder Präsident des Rechnungshofes, VA Volksanwältin oder Volksanwalt.',
+  },
+  /*
+   * Under „Der Ausschuss hat Auskunftspersonen angehört" (08.12.2026,
+   * `CommitteeHearingNote`): who they can be, in the kinds the reports name
+   * (`scripts/corpus/anhoerungen.ts`, institutions of the hearing
+   * paragraphs), and why none is named here.
+   */
+  auskunftspersonen: {
+    label: 'Was „Auskunftspersonen“ heißt',
+    definition:
+      'Menschen, die ein Ausschuss des Nationalrats zu seinen Beratungen beizieht und befragt (§ 40 GOG-NR): Expertinnen und Experten, Bedienstete eines Ministeriums oder einer anderen Stelle, die Bevollmächtigten eines Volksbegehrens oder die Vertretung einer Bürgerinitiative. Wer angehört wurde, steht im Bericht des Ausschusses; der Monitor nennt keine Namen.',
+  },
 } as const satisfies Record<string, Term>
 
 export type TermKey = keyof typeof TERMS

@@ -161,8 +161,8 @@ const loadAnnouncement = computed(() => {
            with the credit line caught between their rules. -->
       <Disclosure v-if="folded.length" size="sm" tone="ink" class="mt-3">
         <template #summary>
-          <span class="group-open:hidden">Weiterlesen – noch {{ foldedParagraphs }} {{ foldedParagraphs === 1 ? 'Absatz' : 'Absätze' }}</span>
-          <span class="hidden group-open:inline">Weniger anzeigen</span>
+          <span class="group-open/disclosure:hidden">Weiterlesen – noch {{ foldedParagraphs }} {{ foldedParagraphs === 1 ? 'Absatz' : 'Absätze' }}</span>
+          <span class="hidden group-open/disclosure:inline">Weniger anzeigen</span>
         </template>
         <div class="pb-2">
           <template v-for="(item, i) in folded" :key="i">

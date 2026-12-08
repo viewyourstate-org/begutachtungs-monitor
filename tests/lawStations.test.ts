@@ -8,8 +8,10 @@ import {
   defaultFromFor,
   isLawStationId,
   isLawStationPair,
+  lawDiffAnchorOf,
   lawDiffScopeOf,
   lawDiffSteps,
+  parliamentComparisonAnchor,
   lawStationOf,
   lawStationPairQuestion,
   meTextTitleRank,
@@ -210,8 +212,8 @@ describe('lawDiffScopeOf and lawDiffSteps', () => {
      the Bundesgesetzblatt carries the whole way from the draft. */
   it('puts a pair under the station it ends at', () => {
     expect(lawDiffScopeOf('rv')).toBe('rv')
-    expect(lawDiffScopeOf('ausschuss')).toBe('parlament')
-    expect(lawDiffScopeOf('plenum')).toBe('parlament')
+    expect(lawDiffScopeOf('ausschuss')).toBe('ausschuss')
+    expect(lawDiffScopeOf('plenum')).toBe('nationalrat')
     expect(lawDiffScopeOf('bgbl')).toBe('bgbl')
     expect(lawDiffScopeOf('me')).toBeNull()
   })
@@ -221,25 +223,42 @@ describe('lawDiffScopeOf and lawDiffSteps', () => {
     expect(lawDiffSteps('bgbl', [])).toEqual([{ from: 'me', to: 'bgbl' }])
   })
 
-  it('splits parliament into the committee\'s and the plenary\'s step', () => {
-    expect(lawDiffSteps('parlament', ['ausschuss', 'plenum']))
-      .toEqual([{ from: 'rv', to: 'ausschuss' }, { from: 'ausschuss', to: 'plenum' }])
+  /* One comparison per step since 08.12.2026, each in its sub-section of
+     „Im Parlament": no switch between them. */
+  it('gives the committee\'s and the plenary\'s step one comparison each', () => {
+    expect(lawDiffSteps('ausschuss', ['ausschuss', 'plenum'])).toEqual([{ from: 'rv', to: 'ausschuss' }])
+    expect(lawDiffSteps('nationalrat', ['ausschuss', 'plenum'])).toEqual([{ from: 'ausschuss', to: 'plenum' }])
   })
 
   /* With one parliamentary text, its step starts at the Vorlage — the
      plenary can change a Vorlage directly. */
   it('starts a lone parliamentary step at the Vorlage', () => {
-    expect(lawDiffSteps('parlament', ['ausschuss'])).toEqual([{ from: 'rv', to: 'ausschuss' }])
-    expect(lawDiffSteps('parlament', ['plenum'])).toEqual([{ from: 'rv', to: 'plenum' }])
-    expect(lawDiffSteps('parlament', [])).toEqual([])
+    expect(lawDiffSteps('ausschuss', ['ausschuss'])).toEqual([{ from: 'rv', to: 'ausschuss' }])
+    expect(lawDiffSteps('nationalrat', ['ausschuss'])).toEqual([])
+    expect(lawDiffSteps('nationalrat', ['plenum'])).toEqual([{ from: 'rv', to: 'plenum' }])
+    expect(lawDiffSteps('ausschuss', ['plenum'])).toEqual([])
+    expect(lawDiffSteps('ausschuss', [])).toEqual([])
+    expect(lawDiffSteps('nationalrat', [])).toEqual([])
   })
 
   it('offers only pairs the server accepts', () => {
-    for (const scope of ['rv', 'parlament', 'bgbl'] as const) {
+    for (const scope of ['rv', 'ausschuss', 'nationalrat', 'bgbl'] as const) {
       for (const p of lawDiffSteps(scope, ['ausschuss', 'plenum'])) {
         expect(isLawStationPair(p.from, p.to)).toBe(true)
         expect(lawDiffScopeOf(p.to)).toBe(scope)
       }
     }
+  })
+
+  /* Each comparison has an anchor of its own; the Vorlage keeps the one in
+     circulation, and the rail's parliament link opens the first step's. */
+  it('names each comparison\'s anchor and the rail\'s parliament link', () => {
+    expect(lawDiffAnchorOf('rv')).toBe('textvergleich')
+    expect(lawDiffAnchorOf('ausschuss')).toBe('textvergleich-ausschuss')
+    expect(lawDiffAnchorOf('nationalrat')).toBe('textvergleich-nationalrat')
+    expect(lawDiffAnchorOf('bgbl')).toBe('textvergleich-bgbl')
+    expect(parliamentComparisonAnchor(['ausschuss', 'plenum'])).toBe('#textvergleich-ausschuss')
+    expect(parliamentComparisonAnchor(['plenum'])).toBe('#textvergleich-nationalrat')
+    expect(parliamentComparisonAnchor([])).toBeNull()
   })
 })

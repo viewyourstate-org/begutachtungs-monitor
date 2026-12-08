@@ -3,10 +3,13 @@
  * requests that answer it: the comparison, the § names and the Ressort's
  * reasoning (04.10.2026, out of the section, which had grown to 950 lines).
  *
- * The pair is chosen by the reader and lives in the URL (`?von=…&bis=…`), so
- * a comparison can be linked to. The three instances of a draft page share
- * the one `?von=…&bis=…`: the instance whose scope holds `bis` reads it, the
- * others show their defaults, so a shared link still opens one comparison.
+ * The pair can stand in the URL (`?von=…&bis=…`), so a comparison can be
+ * linked to. The instances of a draft page share the one `?von=…&bis=…`:
+ * the instance whose scope holds `bis` reads it, the others show their
+ * defaults, so a shared link still opens one comparison. Every scope holds
+ * one step since 08.12.2026 (`lawDiffSteps`): the switch between the
+ * committee's and the plenary's step went, each has its own instance, and
+ * nothing on the page writes the pair any more — links from before do.
  *
  * NOT async, since 04.10.2026. The three requests were awaited, as they
  * had been in the section's setup — which did nothing on the server, where
@@ -21,7 +24,6 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { LawDiffResponse, LawStationId, ParagraphTitlesResponse, ReasoningDiffResponse } from '#shared/types'
 import {
-  LAW_STEP_LABEL,
   type LawDiffScope,
   type LawStationPair,
   isLawStationId,
@@ -51,7 +53,6 @@ export function useLawDiffStep(options: {
   const scopeDefault: LawStationPair = steps[0] ?? { from: 'me', to: 'rv' }
 
   const route = useRoute()
-  const router = useRouter()
 
   /**
    * The pair from the URL, falling back to the default rather than erroring:
@@ -68,9 +69,8 @@ export function useLawDiffStep(options: {
     const step = steps.find((s) => s.to === bis && (!isLawStationId(von) || s.from === von))
     return { ...(step ?? scopeDefault) }
   }
-  /** The step the reader asked for: the requests, the URL and the toggle follow
-   *  it at once. What is on screen follows it once its comparison is there
-   *  (`pair` below). */
+  /** The step asked for: the requests follow it. What is on screen follows
+   *  it once its comparison is there (`pair` below). */
   const requested = ref(pairFromRoute())
 
   /** Whether the three requests below may go out — at once, unless `deferred`. */
@@ -147,6 +147,10 @@ export function useLawDiffStep(options: {
    * a renumbered Ziffer addresses a different § in another step, so a name
    * from one step on the other's list would be a wrong name. Where they arrive
    * after the comparison they appear when they do, as on the first load.
+   *
+   * Kept when the step switch went (08.12.2026): the requests' keys still
+   * change with the page's `gp` and `inr`, and an answer stays on screen
+   * until the next one is there.
    */
   const pair = shallowRef<LawStationPair>({ ...requested.value })
   const data = shallowRef(fetchedDiff.value)
@@ -199,55 +203,5 @@ export function useLawDiffStep(options: {
     if (reasoningStatus.value !== 'success') void executeReasoning()
   }
 
-  /**
-   * Where a section has two steps — the committee's and the plenary's — a
-   * two-button toggle picks one, named by the body that took it. It replaced a
-   * select of every ordered pair (up to nine) on 01.10.2026: most of those
-   * mixed two actors in one column of differences, and none of them was the
-   * question a section asks.
-   */
-  function chooseStep(step: LawStationPair) {
-    // The pressed button changes nothing — not even the URL: rewritten
-    // without its hash, the same query read as a link to the top of the page
-    // (`app/router.options.ts`), and the reader landed in the header.
-    if (step.from === requested.value.from && step.to === requested.value.to) return
-    requested.value = { ...step }
-    // `replace`, not `push`: the pair belongs in the URL so it can be
-    // shared, but flipping between comparisons should not fill the back
-    // button with steps the reader has to walk out of. The default pair
-    // leaves the query empty, so the canonical URL of a draft stays clean —
-    // and an empty query is what makes this instance show it again.
-    const query = { ...route.query }
-    if (step.from === scopeDefault.from && step.to === scopeDefault.to) {
-      delete query.von
-      delete query.bis
-    } else {
-      query.von = step.from
-      query.bis = step.to
-    }
-    router.replace({ query })
-  }
-
-  /**
-   * The toggle itself: „Im Ausschuss" or „Im Plenum", as `ListTabs`. It was
-   * a component of its own (`LawStepToggle`) until 04.10.2026, because the
-   * section renders it in two places that are one place on screen — as the
-   * tabs of the list's box, and alone at that spot where there is no list to
-   * read. Its two computeds live here now, beside the step they choose.
-   *
-   * Tabs since 02.10.2026: the step chooses WHAT is compared, the first layer
-   * of a list box, not how it is read. Two short labels fit every phone, so
-   * they never collapse into a select.
-   */
-  const keyOf = (step: LawStationPair) => `${step.from}>${step.to}`
-  const stepOptions = steps.map((step) => ({ value: keyOf(step), label: LAW_STEP_LABEL[step.to] ?? step.to }))
-  const selectedStep = computed({
-    get: () => keyOf(requested.value),
-    set: (value: string) => {
-      const step = steps.find((s) => keyOf(s) === value)
-      if (step) chooseStep(step)
-    },
-  })
-
-  return { steps, scopeDefault, requested, enabled, enable, pair, data, status, paraTitles, reasoning, reasoningFailed, chooseStep, stepOptions, selectedStep }
+  return { steps, scopeDefault, requested, enabled, enable, pair, data, status, paraTitles, reasoning, reasoningFailed }
 }

@@ -62,8 +62,8 @@ const foldedParagraphs = computed(() => fold.value.folded.filter((i) => i.kind =
       </template>
       <Disclosure v-if="fold.folded.length" size="sm" tone="ink" class="mt-3">
         <template #summary>
-          <span class="group-open:hidden">Weiterlesen – noch {{ foldedParagraphs }} {{ foldedParagraphs === 1 ? 'Absatz' : 'Absätze' }}</span>
-          <span class="hidden group-open:inline">Weniger anzeigen</span>
+          <span class="group-open/disclosure:hidden">Weiterlesen – noch {{ foldedParagraphs }} {{ foldedParagraphs === 1 ? 'Absatz' : 'Absätze' }}</span>
+          <span class="hidden group-open/disclosure:inline">Weniger anzeigen</span>
         </template>
         <div class="pb-2">
           <template v-for="(item, i) in fold.folded" :key="i">

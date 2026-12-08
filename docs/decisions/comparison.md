@@ -57,8 +57,10 @@ new law's text on its draft page. What an entry holds, and the other areas:
   draft's comparison with it says the gap is the monitor's, not that
   Parliament published no Gesetzestext (15.11.2026, `missingStationReason`).
   After a changed text following the Bundesrat's Einspruch, Parliament's
-  steps say that they end at the first Beschluss (`OBJECTION_STEPS_NOTE_DE`);
-  the whole-way comparison reads the promulgated text.
+  last step's comparison says that it ends at the first Beschluss
+  (`OBJECTION_STEPS_NOTE_DE`; over the one comparison of both steps until
+  08.12.2026, when each step got its own, `docs/decisions/ui.md`); the
+  whole-way comparison reads the promulgated text.
 - **Later-station comparisons are cut to the draft's own laws only where
   Parliament's `preconst` says the Regierungsvorlage bundles other drafts,**
   never by package size (§12.33, §12.40).

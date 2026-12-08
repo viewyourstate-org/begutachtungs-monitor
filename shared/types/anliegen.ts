@@ -14,6 +14,7 @@
  * Bürgerinitiative; the reader drops it before anything is cached.
  */
 import type { DraftDocument } from './common'
+import type { CommitteeHearing, CorrespondenceArticle, ParliamentDebate } from './debate'
 
 export type AnliegenKind = 'petition' | 'buergerinitiative' | 'volksbegehren' | 'petition-bundesrat'
 
@@ -264,6 +265,22 @@ export interface AnliegenCounts {
  */
 export type WortlautRefusal = 'no-opening' | 'empty' | 'no-boundary' | 'too-long' | 'address' | 'personal'
 
+/**
+ * The committees' hearings of one Anliegen, each null where its report is
+ * not linked.
+ */
+export interface AnliegenHearings {
+  /**
+   * The first committee's: a Volksbegehren's subject committee by its
+   * report, a Petition's or Bürgerinitiative's Ausschuss für Petitionen und
+   * Bürgerinitiativen by the Sammelbericht that reported its Erledigung —
+   * read for this item alone (`reportHeardPersons`).
+   */
+  committee: CommitteeHearing | null
+  /** The subject committee's after a Zuweisung, by its report. */
+  subjectCommittee: CommitteeHearing | null
+}
+
 /** One Anliegen's page. No field carries a private person's name. */
 export interface AnliegenDetail {
   root: AnliegenRoot
@@ -275,6 +292,17 @@ export interface AnliegenDetail {
   presenters: AnliegenPresenter[]
   documents: AnliegenDocument[]
   counts: AnliegenCounts
+  /** The debates in plenary, in the record's order (`readDebates`, 08.12.2026); empty while none was held. */
+  debates: ParliamentDebate[]
+  /** The Parlamentskorrespondenz's articles, each with its step (`assignArticles`, 08.12.2026). */
+  articles: CorrespondenceArticle[]
+  /**
+   * Whether a committee of the Nationalrat heard Auskunftspersonen, read
+   * from its report (08.12.2026, `committeeHearingOf`). Set by the service,
+   * not by the reader, which reads no report. Absent on a Petition an den
+   * Bundesrat: the Bundesrat's reports are not read.
+   */
+  hearings?: AnliegenHearings
   /**
    * The topics Parliament assigns the item („Verkehr und Infrastruktur"),
    * in its order (`topicsOf`). `[]`: read, none assigned yet; absent:

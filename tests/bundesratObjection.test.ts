@@ -235,7 +235,7 @@ describe('the five laws, as their pages say it', () => {
       'Der Bundesrat hat am 19.12.2019 Einspruch erhoben (20 d.B.); der Nationalrat hat seinen Beschluss am 27.02.2020 wiederholt (Beharrungsbeschluss).',
     )
     expect(rail(vorlageStations(d, {}, TODAY)).slice(2)).toEqual([
-      'Parlament: done [Initiativantrag · 13.11.2019 · Text unverändert beschlossen · Einspruch des Bundesrates · Beharrungsbeschluss · ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen]',
+      'Parlament: done [Initiativantrag · 13.11.2019 · im Bundesrat: Einspruch am 19.12.2019 · Beharrungsbeschluss am 27.02.2020 · Text unverändert · im Nationalrat ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen]',
       'Bundesgesetzblatt: done [BGBl. I Nr. 11/2020]',
     ])
   })
@@ -257,7 +257,7 @@ describe('the five laws, as their pages say it', () => {
       'Der Bundesrat hat am 17.12.2020 Einspruch erhoben (616 d.B.); der Nationalrat hat am 21.12.2020 einen geänderten Text beschlossen.',
     )
     const parlament = rail(vorlageStations(d, {}, TODAY))[2]!
-    expect(parlament).toContain('Einspruch des Bundesrates · geänderter Text beschlossen')
+    expect(parlament).toContain('im Bundesrat: Einspruch am 17.12.2020 · geänderter Text beschlossen am 21.12.2020')
     expect(parlament).not.toContain('unverändert')
   })
 
@@ -271,7 +271,7 @@ describe('the five laws, as their pages say it', () => {
       'Der Bundesrat hat am 29.06.2022 Einspruch erhoben (1615 d.B.); bis zum Ende der Gesetzgebungsperiode hat der Nationalrat darüber nicht entschieden.',
     )
     expect(rail(vorlageStations(d, {}, TODAY)).slice(2)).toEqual([
-      'Parlament: done [Initiativantrag · 19.05.2022 · beschlossen · Einspruch des Bundesrates · GP beendet · ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen]',
+      'Parlament: done [Initiativantrag · 19.05.2022 · im Bundesrat: Einspruch am 29.06.2022 · GP beendet · im Nationalrat ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen]',
       'Bundesgesetzblatt: never []',
     ])
   })
@@ -281,7 +281,7 @@ describe('the five laws, as their pages say it', () => {
     expect(enactmentStatusDe({ enactment: e, textEvolution: [] }, TODAY)).toBe('Einspruch des Bundesrates – Gesetzgebungsperiode beendet')
     expect(parliamentStandDe({ enactment: e, textEvolution: [] }, TODAY)).toBe('Der Nationalrat hat den Text beschlossen.')
     const [parlament, bgbl] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
-    expect(parlament.facts).toContain('Einspruch des Bundesrates')
+    expect(parlament.facts[0]).toMatch(/^im Bundesrat: Einspruch am \d{2}\.\d{2}\.\d{4}$/)
     expect(parlament.facts.join(' ')).not.toMatch(/nicht kundgemacht/)
     expect(bgbl).toMatchObject({ state: 'never', facts: [] })
   })
@@ -324,7 +324,7 @@ describe('„unverändert" needs more than a missing Plenarfassung', () => {
     expect(parliamentOutcome({ enactment: e, textEvolution: [] })).toBe('unchanged')
     expect(parliamentOutcome({ enactment: withMotion, textEvolution: [] })).toBe('amended')
     const [parlament] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
-    expect(parlament.facts.slice(0, 2)).toEqual(['beschlossen', 'im Plenum geändert'])
+    expect(parlament.facts.slice(0, 3)).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'Beharrungsbeschluss am 27.02.2020', 'im Nationalrat geändert'])
   })
 
   /* A record without a text list (306 of GP XXVII, 14.11.2026): after a
@@ -335,14 +335,15 @@ describe('„unverändert" needs more than a missing Plenarfassung', () => {
     expect(parliamentOutcome({ enactment: e, textEvolution: [] })).toBe('decided')
     expect(parliamentStandDe({ enactment: e, textEvolution: [] }, TODAY, 'antrag')).toBe('Der Nationalrat hat den Text beschlossen.')
     const [parlament] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
-    expect(parlament.facts.slice(0, 3)).toEqual(['beschlossen', 'Einspruch des Bundesrates', 'Beharrungsbeschluss'])
+    // The step says the Beschluss; nothing is said about the text.
+    expect(parlament.facts).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'Beharrungsbeschluss am 27.02.2020', 'im Nationalrat ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen'])
 
     const withMotion: EnactmentInfo = {
       ...e,
       plenaryAmendments: { session: null, amendments: [{ label: 'AA-38', url: 'https://www.parlament.gv.at/gegenstand/XXVII/AA/38' }] },
     }
     const [amended] = laterStations({ enactment: withMotion, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
-    expect(amended.facts.slice(0, 2)).toEqual(['beschlossen', 'im Plenum geändert'])
+    expect(amended.facts.slice(0, 3)).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'Beharrungsbeschluss am 27.02.2020', 'im Nationalrat geändert'])
   })
 })
 

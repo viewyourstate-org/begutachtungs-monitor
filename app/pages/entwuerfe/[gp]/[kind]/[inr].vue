@@ -7,7 +7,8 @@ import { STATEMENT_QUOTE_SOURCE, statementQuoteFor } from '~/utils/statementQuot
 import type { PageDoor } from '~/utils/pageDoors'
 import { allRoutesLink, lastParliamentStation, parliamentTexts, vorlageStations, vorlageStatusDe, SECOND_ROUND_CLAUSE } from '~/utils/spine'
 import { citeLineDe } from '#shared/utils/citations'
-import { firstTextNameOf } from '#shared/utils/lawStations'
+import { firstTextNameOf, parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { GP_RE, parseInr } from '#shared/utils/gp'
 import { carriesDraft } from '#shared/utils/motionPath'
 import { itemKindOfSegment, itemPath, itypOfKind, segmentOfItemKind, vorlageApiBase } from '#shared/utils/procedureRoot'
@@ -205,7 +206,8 @@ const parliamentStation = computed(() => (data.value ? lastParliamentStation(dat
 const origin = computed(() => (isAntrag.value ? 'antrag' as const : 'rv' as const))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   ...(showsAnnex.value ? { vorschlag: '#gegenueberstellung' } : {}),
-  ...(parliamentStation.value && !noComparison.value ? { parlament: '#textvergleich-parlament' } : {}),
+  // The first step's comparison, in its sub-section of „Im Parlament" (`parliamentComparisonAnchor`, 08.12.2026).
+  ...(parliamentStation.value && !noComparison.value ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined } : {}),
 }))
 
 /* Which station sections render — the bar's anchors read the same. */
@@ -227,7 +229,17 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
     // no section of its own, so no link; its text stands under „Im
     // Parlament" (`ItemOwnBlocks`), where its row leads.
     ...(noRvReasonDe(data.value) ? {} : { rv: `#${SECTION_ID.entwurf}` }),
-    ...(sections.value.parlament ? { parlament: `#${SECTION_ID.parlament}` } : {}),
+    // To the sub-section of the step the row names, else the section
+    // (08.12.2026, `parliamentStepAnchor`). A motion's page keeps the
+    // section: its own text and Stellungnahmen stand right under „Stand",
+    // and they are what a reader of this page came for.
+    ...(sections.value.parlament
+      ? {
+          parlament: noRvReasonDe(data.value)
+            ? `#${SECTION_ID.parlament}`
+            : parliamentStepAnchor(data.value, { parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) && !noComparison.value, origin: origin.value }),
+        }
+      : {}),
     ...(sections.value.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
   }
 })

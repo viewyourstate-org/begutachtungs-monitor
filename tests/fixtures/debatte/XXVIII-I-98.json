@@ -1,0 +1,560 @@
+{
+ "content": {
+  "ityp": "I",
+  "doktyp": "VOLKBG",
+  "title": "Volksbegehren \"ORF-Haushaltsabgabe NEIN“",
+  "zitation": "98 d.B.",
+  "einlangen": "2025-05-28T00:00:00",
+  "statementsstate": "0",
+  "approvalstate": "9 Keine Zustimmung bei dem Doktyp \"VOLKBG\" möglich",
+  "status": {
+   "number": 5,
+   "description": "41. Sitzung des Nationalrates: Kenntnisnahme<br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, GRÜNE, dagegen: -"
+  },
+  "phase": [
+   {
+    "name": "Einlangen NR",
+    "stages": [
+     {
+      "date": "28.05.2025",
+      "text": "Einlangen im Nationalrat"
+     },
+     {
+      "date": "30.05.2025",
+      "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-VF/1/00938\">Verfassungsausschuss</a>"
+     },
+     {
+      "date": "16.06.2025",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/30\">30. Sitzung des Nationalrates</a>: Mitteilung des Einlangens"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt Novelle zum Universitätsgesetz",
+      "date": "16.06.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0546#XXVIII_I_00098"
+     }
+    ]
+   },
+   {
+    "name": "Erste Lesung NR",
+    "stages": [
+     {
+      "date": "16.06.2025",
+      "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/30\">30. Sitzung des Nationalrates</a>: Antrag der Abgeordneten (gekürzt) auf Durchführung einer ersten Lesung (<a href=\"/gegenstand/XXVIII/GO/222\">222/GO</a>)<br><b>angenommen</b><br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, GRÜNE, dagegen: -"
+     },
+     {
+      "date": "11.07.2025",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/39/TO_16447531.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/39\">39. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "11.07.2025",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/3489\" target=\"_blank\">Christoph Steiner (F)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#130",
+            "title": "18:01:20 - Christoph Steiner (FPÖ) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/130)",
+            "text": "RN/130"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752256882"
+          }
+         ],
+         [
+          "<a href=\"/person/20056\" target=\"_blank\">Mag. (FH) Kurt Egger (V)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#131",
+            "title": "18:04:44 - Kurt Egger (ÖVP) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/131)",
+            "text": "RN/131"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752257087"
+          }
+         ],
+         [
+          "<a href=\"/person/32567\" target=\"_blank\">Klaus Seltenheim (S)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#132",
+            "title": "18:07:42 - Klaus Seltenheim (SPÖ) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/132)",
+            "text": "RN/132"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752257267"
+          }
+         ],
+         [
+          "<a href=\"/person/5683\" target=\"_blank\">Henrike Brandstötter (N)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#133",
+            "title": "18:09:59 - Henrike Brandstötter (NEOS) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/133)",
+            "text": "RN/133"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752257412"
+          }
+         ],
+         [
+          "<a href=\"/person/83101\" target=\"_blank\">Sigrid Maurer, BA (G)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#135",
+            "title": "18:12:58 - Sigrid Maurer (Grüne) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/135)",
+            "text": "RN/135"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752257581"
+          }
+         ],
+         [
+          "<a href=\"/person/35468\" target=\"_blank\">Dr. Dagmar Belakowitsch (F)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#136",
+            "title": "18:15:32 - Dagmar Belakowitsch (FPÖ) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/136)",
+            "text": "RN/136"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752257735"
+          }
+         ],
+         [
+          "<a href=\"/person/30969\" target=\"_blank\">Sebastian Schwaighofer (F)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#137",
+            "title": "18:21:29 - Sebastian Schwaighofer (FPÖ) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/137)",
+            "text": "RN/137"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752258093"
+          }
+         ],
+         [
+          "<a href=\"/person/30650\" target=\"_blank\">Elisabeth Heiß (F)</a>",
+          "Wortmeldung",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 39,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/39/fnameorig_1754594.html#138",
+            "title": "18:24:59 - Elisabeth Heiß (FPÖ) - TOP 15 Volksbegehren \"ORF-Haushaltsabgabe nein\" (RN/138)",
+            "text": "RN/138"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/39?DEBATTE=11&TS=1752258303"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "11.07.2025",
+      "text": "39. Sitzung des Nationalrates: Erste Lesung"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat beschließt Novelle zum Universitätsgesetz",
+      "date": "16.06.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0546#XXVIII_I_00098"
+     },
+     {
+      "additional": false,
+      "title": "Nationalratssitzung endet mit Ersten Lesungen zu ORF-Haushaltsabgabe und Konversionsmaßnahmen",
+      "date": "11.07.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0692#XXVIII_I_00098"
+     }
+    ]
+   },
+   {
+    "name": "Ausschussberatungen NR",
+    "stages": [
+     {
+      "date": "11.07.2025",
+      "text": "39. Sitzung des Nationalrates: Zuweisung an den <a href=\"/ausschuss/XXVIII/A-VF/1/00938\">Verfassungsausschuss</a>"
+     },
+     {
+      "date": "11.07.2025",
+      "text": "Verfassungsausschuss: Frist für die Aufnahme der Vorberatung: 05.10.2025"
+     },
+     {
+      "date": "11.07.2025",
+      "text": "Verfassungsausschuss: Fristsetzung für Berichterstattung: 05.02.2026"
+     },
+     {
+      "date": "15.09.2025",
+      "text": "Verfassungsausschuss: auf <a href=\"/dokument/XXVIII/A-VF/1/00938/TO_16652442.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-VF/1/00938?selectedStage=105&selectedSession=7&selectedDate=15092025\">7. Sitzung des Ausschusses</a>"
+     },
+     {
+      "date": "15.09.2025",
+      "text": "Verfassungsausschuss: Bericht <a href=\"/gegenstand/XXVIII/I/200\">200 d.B.</a>"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalratssitzung endet mit Ersten Lesungen zu ORF-Haushaltsabgabe und Konversionsmaßnahmen",
+      "date": "11.07.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0692#XXVIII_I_00098"
+     },
+     {
+      "additional": false,
+      "title": "ORF: Gesetzesnovelle sichert Gebührenbefreiung für einkommensschwache Haushalte ab und bringt Entlastungen für Unternehmen",
+      "date": "15.09.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0768#XXVIII_I_00098"
+     }
+    ]
+   },
+   {
+    "name": "Plenarberatungen NR",
+    "stages": [
+     {
+      "date": "24.09.2025",
+      "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/41/TO_16447532.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/41\">41. Sitzung des Nationalrates</a>"
+     },
+     {
+      "date": "24.09.2025",
+      "text": "Wortmeldungen in der Debatte",
+      "reden": {
+       "rendertype": "table",
+       "data": {
+        "header": [
+         {
+          "label": "Name und Klub",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-namefraktion"
+         },
+         {
+          "label": "Wortmeldungsart",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-wortmeldungsart"
+         },
+         {
+          "label": "Protokoll",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-protokoll"
+         },
+         {
+          "label": "Video",
+          "sortable": false,
+          "filterable": false,
+          "hidden": false,
+          "additionalInfo": false,
+          "class": "his-col-video"
+         }
+        ],
+        "rows": [
+         [
+          "<a href=\"/person/1972\" target=\"_blank\">Dr. Markus Tschank (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#44",
+            "title": "12:08:38 - Markus Tschank (FPÖ) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/44)",
+            "text": "RN/44"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758715726"
+          }
+         ],
+         [
+          "<a href=\"/person/2122\" target=\"_blank\">Nico Marchetti (V)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#45",
+            "title": "12:13:37 - Nico Marchetti (ÖVP) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/45)",
+            "text": "RN/45"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758716031"
+          }
+         ],
+         [
+          "<a href=\"/person/30706\" target=\"_blank\">Mag. Manfred Sams (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#46",
+            "title": "12:17:10 - Manfred Sams (SPÖ) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/46)",
+            "text": "RN/46"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758716240"
+          }
+         ],
+         [
+          "<a href=\"/person/5683\" target=\"_blank\">Henrike Brandstötter (N)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#47",
+            "title": "12:20:43 - Henrike Brandstötter (NEOS) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/47)",
+            "text": "RN/47"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758716451"
+          }
+         ],
+         [
+          "<a href=\"/person/83101\" target=\"_blank\">Sigrid Maurer, BA (G)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#48",
+            "title": "12:24:31 - Sigrid Maurer (Grüne) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/48)",
+            "text": "RN/48"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758716679"
+          }
+         ],
+         [
+          "<a href=\"/person/87039\" target=\"_blank\">Lisa Schuch-Gubik (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#49",
+            "title": "12:27:44 - Lisa Schuch-Gubik (FPÖ) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/49)",
+            "text": "RN/49"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758716875"
+          }
+         ],
+         [
+          "<a href=\"/person/2337\" target=\"_blank\">Sabine Schatz (S)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#50",
+            "title": "12:30:57 - Sabine Schatz (SPÖ) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/50)",
+            "text": "RN/50"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758717064"
+          }
+         ],
+         [
+          "<a href=\"/person/78586\" target=\"_blank\">Christian Hafenecker, MA (F)</a>",
+          "Pro",
+          [
+           {
+            "gp_code": "XXVIII",
+            "sitzung_id": 41,
+            "fund_von": null,
+            "fund_bis": null,
+            "url": "/dokument/XXVIII/NRSITZ/41/fnameorig_1763008.html#51",
+            "title": "12:34:55 - Christian Hafenecker (FPÖ) - TOP 1 Volksbegehren \"ORF-Haushaltsabgabe NEIN\" (RN/51)",
+            "text": "RN/51"
+           }
+          ],
+          {
+           "url": "/aktuelles/mediathek/XXVIII/NRSITZ/41?DEBATTE=1&TS=1758717304"
+          }
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "date": "24.09.2025",
+      "text": "41. Sitzung des Nationalrates: Kenntnisnahme<br>Dafür: FPÖ, ÖVP, SPÖ, NEOS, GRÜNE, dagegen: -"
+     }
+    ],
+    "correspondence": [
+     {
+      "additional": false,
+      "title": "Nationalrat debattiert Volksbegehren \"ORF-Haushaltsabgabe NEIN\" und \"Glyphosat verbieten!\"",
+      "date": "24.09.2025",
+      "url": "/aktuelles/pk/jahr_2025/pk0786#XXVIII_I_00098"
+     }
+    ]
+   }
+  ],
+  "documents": [
+   {
+    "title": "Volksbegehren",
+    "documents": [
+     {
+      "link": "/dokument/XXVIII/I/98/fname_1690036.pdf",
+      "type": "PDF"
+     },
+     {
+      "link": "/dokument/XXVIII/I/98/fnameorig_1690036.html",
+      "type": "HTML"
+     }
+    ]
+   }
+  ],
+  "names": [],
+  "reference": [],
+  "correspondence": [
+   {
+    "additional": false,
+    "title": "Nationalrat beschließt Novelle zum Universitätsgesetz",
+    "date": "16.06.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0546#XXVIII_I_00098"
+   },
+   {
+    "additional": false,
+    "title": "Neu im Verfassungsausschuss",
+    "date": "17.06.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0556#XXVIII_I_00098"
+   },
+   {
+    "additional": false,
+    "title": "Nationalratssitzung endet mit Ersten Lesungen zu ORF-Haushaltsabgabe und Konversionsmaßnahmen",
+    "date": "11.07.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0692#XXVIII_I_00098"
+   },
+   {
+    "additional": false,
+    "title": "ORF: Gesetzesnovelle sichert Gebührenbefreiung für einkommensschwache Haushalte ab und bringt Entlastungen für Unternehmen",
+    "date": "15.09.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0768#XXVIII_I_00098"
+   },
+   {
+    "additional": false,
+    "title": "Nationalrat debattiert Volksbegehren \"ORF-Haushaltsabgabe NEIN\" und \"Glyphosat verbieten!\"",
+    "date": "24.09.2025",
+    "url": "/aktuelles/pk/jahr_2025/pk0786#XXVIII_I_00098"
+   }
+  ]
+ }
+}

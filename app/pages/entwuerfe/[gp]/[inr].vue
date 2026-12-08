@@ -5,6 +5,8 @@ import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { fristMedianDays, fristRowFact } from '~/utils/deadlines'
 import { draftFristStart } from '#shared/utils/fristStart'
+import { parliamentComparisonAnchor } from '#shared/utils/lawStations'
+import { parliamentStepAnchor } from '~/utils/parliamentParts'
 import { STATEMENT_QUOTE_BEGUTACHTUNG, STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from '~/utils/statementQuote'
 import type { PageDoor } from '~/utils/pageDoors'
 import {
@@ -237,7 +239,8 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
     entwurf: `#${SECTION_ID.entwurf}`,
     begutachtung: `#${SECTION_ID.begutachtung}`,
     ...(s.rv ? { rv: `#${SECTION_ID.rv}` } : {}),
-    ...(s.parlament ? { parlament: `#${SECTION_ID.parlament}` } : {}),
+    // To the sub-section of the step the row names, else the section (08.12.2026, `parliamentStepAnchor`).
+    ...(s.parlament ? { parlament: parliamentStepAnchor(data.value, { parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) }) } : {}),
     ...(s.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
   }
 })
@@ -261,8 +264,9 @@ const stationList = computed(() => (data.value ? stations(data.value, stationCon
  * law to that law's text (`#gesetzestext`, 23.11.2026).
  *
  * The parliament link leads into „Im Parlament" since 01.10.2026, where that
- * station's steps stand now (`lawDiffSteps`), and opens the first of them —
- * the section's default, so it carries no pair. */
+ * station's steps stand now (`lawDiffSteps`): to the first step's comparison
+ * since 08.12.2026, when each step got its own in its sub-section — the
+ * committee's where there is one (`parliamentComparisonAnchor`). */
 const parliamentStation = computed(() =>
   data.value ? lastParliamentStation(data.value) : null,
 )
@@ -271,7 +275,7 @@ const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => 
   vorschlag: amendedLaws.value?.createsNewLaw ? '#gesetzestext' : '#gegenueberstellung',
   ...(data.value?.enactment ? { begutachtung: '#textvergleich' } : {}),
   ...(parliamentStation.value
-    ? { parlament: '#textvergleich-parlament' }
+    ? { parlament: parliamentComparisonAnchor(parliamentTextList.value) ?? undefined }
     : {}),
 }))
 

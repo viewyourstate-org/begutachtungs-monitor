@@ -245,7 +245,8 @@ and copy everywhere. What an entry holds, and the other areas:
 - **„Text unverändert beschlossen" needs a text list that says so**
   (14.11.2026). No list is unknown, never „unverändert": the page then says
   „beschlossen" and nothing about the text. An Abänderungsantrag adopted in
-  plenary still says „im Plenum geändert". Details: `amendedStations` in
+  plenary still says „im Nationalrat geändert" („im Plenum geändert" until
+  08.12.2026, `docs/decisions/ui.md`). Details: `amendedStations` in
   `app/utils/spine.ts`.
 - **„Noch nicht kundgemacht" needs one of two signals:** Parliament's own
   „Keine Kundmachung" stage, or no promulgation within the window after the
@@ -273,8 +274,8 @@ and copy everywhere. What an entry holds, and the other areas:
   stay without a phrase. The Bundesrat's „OF" is written „Mitglieder ohne
   Klub" on its side of the vote, never as a Klub (05.12.2026, maintainer's
   decision; „Bundesräte ohne Klub" for some hours that day, a masculine
-  plural for a group that may hold women, and the row is titled „Bundesrat"
-  already).
+  plural for a group that may hold women, and the row stands under „Im
+  Bundesrat" already).
 - **A failed source says so; it never renders as an empty result.** An empty
   answer names what was searched. „Nothing found" for something unchecked is
   the most expensive lie the product can tell. A failed fetch never counts
@@ -737,6 +738,12 @@ names its remainder; each yardstick was read at its source that day.
 
 ## Rejected alternatives
 
+- **How many speeches each Klub gave in a debate** (08.12.2026, maintainer's
+  decision). In the Nationalrat the Klubs share the speaking time by their
+  size and agree beforehand who speaks, so the count mirrors seat shares,
+  not how much a Klub cared about a bill; beside the vote it would read as
+  one Klub „fighting harder", and a split by „Pro" and „Contra" as a second
+  vote. The table's Klub column shows who spoke.
 - **„X % ohne Begutachtung" or „X drafts changed" as a headline.** A
   scoreboard without a win side (§12.20).
 - **Measuring a weight or effect of statements on a Vorlage.** Committee

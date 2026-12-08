@@ -39,14 +39,14 @@ const TONE = {
 </script>
 
 <template>
-  <details class="group">
+  <details class="group/disclosure">
     <summary
       class="-mx-2 flex w-fit min-h-target cursor-pointer list-none items-center gap-2 rounded px-2 py-1 hover:bg-hover [&::-webkit-details-marker]:hidden"
       :class="[size === 'xs' ? 'text-xs' : 'text-sm', TONE[tone]]"
     >
       <UIcon
         name="i-lucide-chevron-down"
-        class="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+        class="size-4 shrink-0 text-ink-muted transition-transform group-open/disclosure:rotate-180"
         aria-hidden="true"
       />
       <slot name="summary" />

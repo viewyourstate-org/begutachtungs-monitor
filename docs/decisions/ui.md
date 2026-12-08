@@ -84,6 +84,135 @@ the reasoning in full stands in that component's header comment.
 - **On the page of a Vorlage, an Antrag or a motion the item's own blocks
   stand in its station's section** (16.11.2026, `ItemOwnBlocks`), not in
   sections of their own: the rail has no station for them.
+- **„Im Parlament" has a sub-section per step** (maintainer, 08.12.2026;
+  `ParliamentStationSection`, `parliamentParts` in
+  `app/utils/parliamentParts.ts`). On every page that carries the section:
+  a Ministerialentwurf through its Vorlage, every Vorlage, Antrag,
+  Ausschuss- and Bundesrat motion, treaty. The order: „Stand", a frame of
+  one row, the one-glance answer (`parliamentStandDe`, a Miterledigung's
+  item linked in it); a motion's own blocks (`#item`); then „Erste Lesung",
+  „Im Ausschuss", „Im Nationalrat", „Im Bundesrat", each an h3
+  (`PageSubsection`) with an id (`#parlament-erste-lesung`,
+  `#parlament-ausschuss`, `#parlament-nationalrat`, `#parlament-bundesrat`)
+  and no `#` link, which stays the chapter heads'; „Weitere Meldungen" for
+  the articles placed at no step; „Dokumente (n)", folded; the credit line.
+  A sub-section renders only where its step happened and has something to
+  say („A step not reached gets no section"): no empty one, no
+  „ausstehend", and no new sentence of absence; „unverändert beschlossen"
+  stays in „Stand". Inside each the same order: its facts in a frame where
+  it has any, its debates, the comparison of the text it changed, its
+  articles under the label „Parlamentskorrespondenz" (an h4); 20 px apart.
+  The facts: „Bericht" (linked, „Zitieren", the hearing sentence) under
+  „Im Ausschuss"; „Abänderungsanträge" and „Dritte Lesung" under „Im
+  Nationalrat"; „Beschluss" (the Einspruch with its item linked, or the
+  decision and its vote) under „Im Bundesrat". **„Im Nationalrat", never
+  „Im Plenum"**, on the page and on the rail („im Ausschuss und im
+  Nationalrat geändert"): the Bundesrat has a plenary too. **One
+  comparison per step that changed the text**, exactly its pair, in its
+  sub-section, its question an h4 („Was der Ausschuss an der
+  Regierungsvorlage geändert hat", „Was im Nationalrat noch geändert
+  wurde"; `lawDiffSteps`, scopes `ausschuss` and `nationalrat`, anchors
+  `#textvergleich-ausschuss` and `#textvergleich-nationalrat`): no switch.
+  Where the committee published no text, the plenary's step starts at the
+  first text and stands under „Im Nationalrat". Each loads when a reader
+  nears it. The sentence on a text changed after the Bundesrat's Einspruch
+  stands over Parliament's last comparison only, the one a reader could
+  take for the law (`OBJECTION_STEPS_NOTE_DE`). The rail's „Was das
+  Parlament am Text geändert hat" opens the first step's comparison
+  (`parliamentComparisonAnchor`). Shared links keep working: `?von=…&bis=…`
+  is read by the comparison whose step it names, and the old
+  `#textvergleich-parlament` is sent on to the step its pair names, or the
+  first step without one. **One credit line, under the whole section**:
+  every frame reads Parliament's Verlauf, the debates the Stenographische
+  Protokolle, the articles the Parlamentskorrespondenz, and its „Methode"
+  says how articles are placed across the steps; a line per sub-section
+  would repeat the same sources up to five times. The comparisons keep
+  theirs at their tables. Rejected that day: the one frame of rows („Im
+  Ausschuss", „Im Plenum", „Dritte Lesung", „Bundesrat", the debates and
+  articles under the rows; too long as one frame once debates and articles
+  joined it), and one comparison of both steps with a switch „Im
+  Ausschuss" / „Im Plenum" under the frame (01.10.2026: it hid the second
+  step's table behind a control and stood apart from the step it
+  compares).
+- **Whether the committee heard Auskunftspersonen is one sentence after
+  its report** (08.12.2026, `CommitteeHearingNote`,
+  `app/utils/committeeHearing.ts`; the reading in `parliament.md`). In „Im
+  Parlament" in the row „Bericht" of „Im Ausschuss", under „489 d.B.": „Der
+  Ausschuss hat Auskunftspersonen angehört (laut Bericht)." On an
+  Anliegen under the row „Bericht" of the committee's step, or, where the
+  step links no report (the Ausschuss für Petitionen und
+  Bürgerinitiativen), under „Beratung" with the source linked: „… (laut
+  Sammelbericht 65 d.B.)." Under it the term „Auskunftspersonen" opens its
+  definition (`TERMS.auskunftspersonen`: who they can be, § 40 GOG-NR, no
+  names). Where the report does not say so, nothing: a claim of absence
+  would need proof. Where it was not read, a gap sentence, „…: ob der
+  Ausschuss Auskunftspersonen angehört hat. …" — „Gerade nicht abrufbar"
+  for a request that failed or ran out of time, „Nicht im Monitor" for a
+  report published as a PDF only, „Nicht lesbar" for an HTML without
+  text; in that row in „Im Parlament", with the step's other gaps on an
+  Anliegen. The step's „Methode" (`MethodParlamentsbericht`) explains the
+  reading where the sentence or the gap stands, on an Anliegen with the
+  Sammelbericht's rule. Rejected: the guest list or its organisations,
+  a count of persons heard, „keine Anhörung", a row of its own (the
+  report is the source and stands in the row already).
+- **A debate in plenary and the Parlamentskorrespondenz's articles stand
+  at the step where they happened** (maintainer's placement, 08.12.2026;
+  `DebateList`, `CorrespondenceList`, `app/utils/parliamentRecord.ts`; the
+  data in `parliament.md`). In „Im Parlament" (`ParliamentStationSection`)
+  in the step's sub-section, after its frame (entry „„Im Parlament" has a
+  sub-section per step"): the arrival's and the committee's in „Im
+  Ausschuss", the Nationalrat's debate in „Im Nationalrat", the
+  Bundesrat's three steps in „Im Bundesrat"; a first reading gets „Erste
+  Lesung" before the committee, an article placed at no step „Weitere
+  Meldungen" at the end, and a step's sub-section exists for them where it
+  has no fact. Under the step's row of one frame until the section got its
+  sub-sections the same day. On an Anliegen they are rows of the step's own section,
+  „Debatte" and „Parlamentskorrespondenz" (a Volksbegehren's „Erste Lesung"
+  becomes a section by them), „Weitere Meldungen" closing the last section.
+  The form: each debate is one line, its short fact, „Debatte am 14.10.2021
+  in der 127. Sitzung: 10 Wortmeldungen", and the line is a closed fold
+  (`Disclosure`); opened, the speeches stand on the white sheet
+  (`ListBox`), one row each in Parliament's order: the name linked to the
+  member's page at Parliament, the Klub as the site names it (and the Land
+  in the Bundesrat), the Wortmeldungsart in Parliament's word, „Protokoll,
+  S. 106" and „Video". Above the sheet the term „Wortmeldungsart" opens its
+  definition (`TermNote`, `TERMS.wortmeldungsart`): how a speaker
+  registered, not how they voted, and what „BM" or „StS" before a name
+  means. Several debates of one sitting at one step (the budget: 17 items
+  over the caches, 15 to 17 debates each, 08.12.2026) are one fold, „15
+  Debatten in der 91. Sitzung, 08. bis 10.07.2026: 372 Wortmeldungen"
+  (`debateGroupsOf`, `sittingSummaryDe`; maintainer, the same day): the
+  record does not say what each was about, every one links the same
+  agenda, and fifteen identical lines could not be told apart. Opened, a
+  „Nicht im Monitor" sentence first („worüber jede dieser Debatten ging.
+  Die Tagesordnung der 91. Sitzung nennt es.", the agenda linked), then
+  each debate under its label „Debatte 1 · 08.07.2026 · 28 Wortmeldungen"
+  with its list, no fold inside the fold. Debates of different sittings
+  stay lines of their own. The articles stand open, a row each with the day in a column of
+  its own and the title as a quotation, linked to the article's section on
+  this item; the newest three, then „N weitere Meldungen beim Parlament"
+  to the item's page there. Why: the frame stays a few facts to consult
+  („A box says what one does with it"), and a debate holds up to 52
+  speeches (495 d.B. XXVIII), the budget sixteen debates; a list of objects
+  stands on a sheet; articles are few, one to three on 92 % of the steps
+  that have any. Rejected: a table with a head (four columns do not fit a
+  phone's frame, and stacked it is a list again), the speeches open under
+  the row (the frame would stop being a few facts), a sub-section „Debatte"
+  under a frame of all steps (the debate would leave its step; a step's own
+  sub-section keeps it there), the help rule's `TermNote` styling for the
+  list. Nothing is counted, ranked or filtered
+  per person or per Klub (`docs/decisions/legal.md`). Where the Bundesrat's
+  record lists the debate's protocol pages and no speeches, the line links
+  the pages and says nothing about speakers. An item not debated yet has no
+  line and no sentence: that is a state, not a gap. The credit line (in
+  „Im Parlament" one, under the whole section) names
+  „Parlamentskorrespondenz" and „Stenographische Protokolle" beside the
+  „Verlauf" (the speech lists stand on the history page, under it), claims
+  „Zuordnung" where the monitor placed an article, and its „Methode"
+  (`MethodParlamentsbericht`) says that an article can cover several
+  items and the link leads to the part about this one. The videos are
+  linked, never a source of the page. The Länder's and the EU's pages
+  have no such fields.
 - **A door quotes the receiving institution only where its sentence was
   read** (`statementQuote.ts`, `euFeedbackQuote.ts`). Read: Parliament's
   form for a Ministerialentwurf, a Regierungsvorlage, an Initiativantrag,
@@ -101,6 +230,47 @@ the reasoning in full stands in that component's header comment.
   rail is yellow. A new fact extends a row's fact line; it adds no row („The
   five stations stay five", `docs/decisions/routes.md`). On the rail a fact
   never links (`SpineRail`).
+- **The Parlament row names the step** (maintainer, 08.12.2026;
+  `parliamentRailStep` and `parliamentStepDe` in `app/utils/spine.ts`,
+  `parliamentStepAnchor` in `app/utils/parliamentParts.ts`). „Parlament"
+  stays one station; its first fact says the step the item is at or last
+  reached, with its day, in the words of the sub-sections of „Im
+  Parlament": „im Ausschuss seit 11.06.2026" (assigned, no report yet),
+  „im Ausschuss: Bericht am 30.06.2026", „erste Lesung am …" (only where no
+  Zuweisung follows it), „im Nationalrat beschlossen am 07.07.2026" (a
+  treaty „genehmigt"), „im Bundesrat seit 09.07.2026" (arrived, undecided,
+  by the rule „Stand" uses), „im Bundesrat: kein Einspruch am 15.07.2026"
+  („Zustimmung" where only that form was read, „Beschluss" where only its
+  day), „im Bundesrat: Einspruch am 19.12.2019" with what followed and its
+  day („Beharrungsbeschluss am 27.02.2020"). It replaces the bare „in
+  Behandlung", „beschlossen", „genehmigt" and the „beschlossen" of „Text
+  unverändert beschlossen", which reads „Text unverändert" beside a step.
+  The change fact stays as it was, after the step („im Ausschuss und im
+  Nationalrat geändert"); a treaty after the Bundesrat's step keeps „im
+  Nationalrat genehmigt". The third-reading vote follows as before, and
+  reads „im Nationalrat …" where the step named is the Bundesrat's: beside
+  „im Bundesrat: kein Einspruch" it read as the Bundesrat's vote. Where the
+  procedure ended otherwise the outcome's own word stays and no step is
+  named: „abgelehnt", „zurückgezogen", „… miterledigt", „an den Ausschuss
+  zurückverwiesen", „GP beendet". The days come from the Vorlage's Verlauf
+  the server already reads (`decidedAt`, `bundesratArrivedAt`,
+  `bundesratDecisions`, the Einspruch's, and since this day the Zuweisung's
+  and the report's, `findCommitteeDates`): no request of its own. A day
+  not read leaves the step without one, never a guessed one. Measured in
+  the SSR cassette that day: 589 of 605 records with a committee phase
+  carry a dated Zuweisung (the 16 without are committees' own motions), all
+  485 linked reports a dated stage. The row's link, not the fact, leads to
+  the sub-section of the step it names (`#parlament-ausschuss`,
+  `#parlament-nationalrat`, `#parlament-bundesrat`,
+  `#parlament-erste-lesung`), and to `#parlament` where the row names no
+  step or that sub-section does not render, as for a committee that has
+  not reported. A motion's page keeps `#parlament`: its own text and
+  Stellungnahmen stand right under „Stand" (`ItemOwnBlocks`), and the step's
+  link would jump past what a reader of that page came for. On every page with the station: a Ministerialentwurf
+  through its Vorlage, a Vorlage, an Antrag, a committee's or the
+  Bundesrat's motion, a treaty. The state card and the list rows keep their
+  own words; neither reads the row. Why not a station per body: next entry
+  under „Rejected alternatives".
 - **A step not reached gets no section** (15.09.2026). A station's section
   renders exactly when the station has happened and something to say; until
   then the station is a row of the rail in plain text, not a link, and the
@@ -181,7 +351,8 @@ the reasoning in full stands in that component's header comment.
   stands before further blocks, the short card stands under the list
   (`DetailSection` `doorsInline` with `<SectionDoors />` there; maintainer,
   06.12.2026): „Im Parlament" on a motion's page, whose Stellungnahmen
-  open the chapter and the text comparison and the documents follow. A
+  open the chapter and the steps with their comparisons and the documents
+  follow. A
   Vorlage's own chapter ends with its Stellungnahmen, and its card stands
   at the end. A chapter with one list per window places each window's card
   under its own list (`<SectionDoors door-id="…" />`; maintainer, 06.12.2026):
@@ -1212,7 +1383,24 @@ the reasoning in full stands in that component's header comment.
   names hyphenate in the prose column („Regierungsvorla-ge").
 - **„Geltendes Recht" as a station, Ausschuss and Plenum as two.** The law in
   force is no step of the procedure (it is a fact of the Entwurf, „ändert 2
-  Gesetze"); readers ask what Parliament did, not which body did it.
+  Gesetze"); readers ask what Parliament did, not which body did it. On
+  the rail, that is; inside „Im Parlament" each body's step is a
+  sub-section since 08.12.2026, and the rail's row names the step in its
+  fact (next entry; „The Parlament row names the step").
+- **Ausschuss, Nationalrat and Bundesrat as stations of the rail**
+  (maintainer, 08.12.2026). Not every bill passes all three: the Bundesrat
+  has no say on the budget, a Fristsetzung can skip the committee, an
+  Initiativantrag enters directly, so separate stations would draw
+  „skipped" states that are false. The Länder have no second chamber, and
+  `/wege` keeps five columns („The five stations stay five",
+  `docs/decisions/routes.md`). One station whose fact names the step
+  replaced it („The Parlament row names the step").
+- **„Im Parlament" as one frame of rows, and one comparison of both steps
+  behind a switch** (01.10. to 08.12.2026; maintainer). With the debates
+  and the articles under its rows the frame grew too long to consult, and
+  the switch hid the second step's table behind a control, apart from the
+  step it compares. A sub-section per step replaced both („„Im Parlament"
+  has a sub-section per step").
 - **Nuxt UI's modal for the feedback form** (30.11.2026). A scripted focus
   trap where the browser has one.
 - **A corner panel that leaves the page readable, as a chat widget does**

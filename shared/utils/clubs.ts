@@ -23,6 +23,8 @@
  *
  * Pure module: both runtimes and vitest read it.
  */
+import { LAND_NAME } from './laender'
+
 export const CLUB_NAMES: Readonly<Record<string, string>> = {
   V: 'ÖVP',
   S: 'SPÖ',
@@ -33,6 +35,23 @@ export const CLUB_NAMES: Readonly<Record<string, string>> = {
   T: 'STRONACH',
   P: 'PILZ',
   J: 'JETZT',
+}
+
+/**
+ * The Bundesrat's Land codes, as its speakers' tables write them after the
+ * club („(V/W)", „(F/St)"; read 08.12.2026 over the caches: B, K, N, O, S,
+ * St, T, V, W), by the names the site gives the Länder (`LAND_NAME`).
+ */
+export const BUNDESRAT_LAND_NAMES: Readonly<Record<string, string>> = {
+  B: LAND_NAME.bgld,
+  K: LAND_NAME.ktn,
+  N: LAND_NAME.noe,
+  O: LAND_NAME.ooe,
+  S: LAND_NAME.sbg,
+  St: LAND_NAME.stmk,
+  T: LAND_NAME.t,
+  V: LAND_NAME.vbg,
+  W: LAND_NAME.w,
 }
 
 /** The Klubs by the names the vote records write them (`CLUB_NAMES`'s values). */
