@@ -1,0 +1,164 @@
+---
+paths:
+  - "server/utils/parliament/**"
+  - "server/utils/ris/**"
+  - "server/utils/laender/**"
+  - "server/utils/eu/**"
+  - "server/utils/annex/**"
+  - "server/utils/explanations/**"
+  - "server/utils/wfa/**"
+  - "server/utils/upstream/**"
+  - ".github/workflows/**"
+---
+
+# Watched assumptions
+
+Every reader rests on assumptions about someone else's format: a column's
+position, a sentence a document always prints, a word a Land puts in its
+titles. This file lists them, says what happens when one stops holding and
+what, if anything, tells us. It is an index, not a second account: the
+reasoning stays in the area file the last column names. What an entry
+holds, and the other areas: `docs/decisions.md`.
+
+Started 08.12.2026 from a read-only sweep over the readers, after the
+Volksbegehren Wortlaut got its alarm (`anliegen.md`, „A refusal is said
+three ways"). The rows marked ✓ were checked against the code that day;
+the others are the sweep's reading, each with the place to confirm it.
+
+## The rule
+
+- **A new reader of someone else's format adds its row here in the same
+  change,** as a new source adds its entry on `/quellen`. So does a change
+  that makes a row's break louder or quieter, or gives it a watcher.
+- **Silent and watched by nothing is a decision, not a default.** Such a
+  row either gets a watcher, or the area file says why none is worth it.
+  The list at the end is the open work.
+
+## How to read a row
+
+- **Breaks:** *loud* is a throw before anything is cached, a gate's
+  refusal, a gap sentence („Nicht lesbar", „Gerade nicht abrufbar") or an
+  unread step that is counted and said. *Silent* is a figure or a row that
+  goes missing or turns wrong while the page looks whole. *Safe* is silent
+  in the direction the rules allow: a weaker state, never a false claim
+  (CLAUDE.md, „A claim about absence needs proof").
+- **Watched by:** what tells the maintainer in production.
+  - *Uptime* (`.github/workflows/uptime.yml`): the start page; the
+    Stellungnahmen canary (`/entwuerfe/XXVIII/8` names the
+    Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
+    is `ok` whenever its `current()` read did not throw ✓; the EU lists,
+    on `initiatives: null` only ✓; every Volksbegehren's Wortlaut.
+  - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a
+    baseline. Its cache hides a document changed after it was first
+    fetched.
+  - *Calibration* (`route-calibration.yml`, weekly): the motion matcher,
+    running period only.
+  - *Journal*: a log line on the server, which nobody is told about.
+  - *Nothing*: tests on recorded fixtures (`ci.yml`) and the nightly
+    render on a cassette (`ssr-smoke.yml`) cannot see an upstream change,
+    so they count as nothing here.
+- A server-side throw that answers 502 is loud on the page but tells
+  nobody, unless an Uptime probe asks that page: the canary page serves
+  its last good answer when the list fails.
+
+## Parliament
+
+| Place | Assumes | Breaks | Watched by | Decision |
+|---|---|---|---|---|
+| `listHeaders.ts`, `assertListHeader`; mappers `list81/101/142/143.ts` | Lists 81, 101, 142, 143 keep their columns at fixed positions | Loud for the asserted columns (502, nothing cached). ✓ Silent for list 101's vote column 31 (`VOTE_COLUMN`) and `VHG` (17), which are read but not asserted | Nothing (canary only for list 142) | `foundations.md`, „Every whole-list read is checked against the `count`" |
+| `upstream/parliament.ts` `assertRowsMatchGp`, `statements.ts` `countOf` | The API ignores unknown filter keys, `showAll` stops at 100,000, `count` is the true total | Loud (502: filter not applied, list short) | Nothing | `foundations.md`, same entry |
+| `privacy.ts` `classifySubmitter`, `orgAllowlist.ts`, `list142.ts` | A person files as „Nachname, Vorname[; …]", an organisation carries a keyword; the non-public placeholder's wording | Silent both ways: a new filing style can name a private person, or show an organisation as „Privatperson" | Uptime canary ✓ (only when every submitter degrades); `pnpm audit:classifier` on a code change | `legal.md`, „No private person is named." and the entries after it |
+| `list142.ts` `pickStatementDocument` | The first PDF of a Stellungnahme's record is its own file | Silent (a wrong file linked); none falls back to the page | Nothing | none |
+| `list101.ts`, `draftStations.ts`, `openVorlagen.ts` `STATUS_IN_PROCEDURE` | `STATUS` has five codes with fixed meanings (two were learned in September 2026) | Silent: a new code drops a Vorlage from „now open" or puts it at the wrong station | Nothing | none |
+| `detailJson.ts` stage constants (`HOUSE_DECISION_STAGE`, `BR_DECISION_FORMS`, `NO_PROMULGATION_STAGE`, …), `stationMap.ts`, `bundesratObjection.ts` | The Verlauf's phase and stage texts keep their German wording | Mostly safe: a step goes unread and the page shows the weaker state; the Einspruch says `unread`. No counter of unread stages on a draft's page | Nothing | `parliament.md`, „The Bundesrat's Einspruch is an event of the station Parlament" |
+| `anliegen.ts` stage grammar | The committee's, plenary's and Bundesrat's steps keep their phrasing | Loud: an unknown stage is counted (`unreadStages`) and said. Silent where a known phrase changes its meaning | Nothing | `anliegen.md`, „No stage text is passed through." |
+| `detailJson.ts` `isFilingOpen`, `filingPredatesSecondRound` | `statementsstate` is „1" while open; „9 … 1.8.2021" means not yet possible | ✓ Silent: any other value reads as closed, so an open window can vanish | Nothing | `parliament.md`, „§ 23b GOG-NR covers more than Vorlagen and less than everything." |
+| `detailJson.ts` `parseVote`, `clubVote.ts` | `infavor` is true or false | ✓ Silent: a third state reads as „not in favour" | Nothing | none |
+| `stationDocuments.ts`, `lawStations.ts`, `namedInRv.ts`, `anliegenService.ts` `BEILAGE_GROUP` | Document groups keep their measured titles („Gesetzestext (Arbeitsdokument ParlDion)", „Erläuterungen", „Volksbegehren") | Partly loud (a text with no § is „Nicht lesbar"); a renamed group makes a station or a Beilage vanish, silent | Nothing | `comparison.md`, „Stations are recognised by a measured whitelist of exact document titles" |
+| `detailJson.ts` `findRvLinks`, `extractBgblLink`, `bgblNumberOf`; `stationMap.ts` | A Ministerialentwurf's stages link its Vorlagen as `/gegenstand/…/I/…` | Safe: a changed link reads as „no Regierungsvorlage yet" | Nothing | `parliament.md`, „Building the station map from the Vorlage via `preconst`" (rejected) |
+| `detailJson.ts` `parseShortinfo`, `topics.ts`, `mapInvitedBy` | Kurzinformation structure in tags; `topics.data.bubbles[].label`; „Übermittelt von" names an office holder | Topics are three-state, so a reshaped key is „unknown", loud enough. The rest safe | Nothing | `lists.md`, „A Ministerialentwurf's topic is Parliament's tag"; `legal.md`, the transmitting member |
+| `lawtext/parliamentHtml.ts`, `annex/wordTemplate.ts`, `parlDionAnnex.ts`, `explanationsHtml.ts` | Parliament's Word HTML keeps its style classes and headers; a published document never changes under its address (kept 30 days on disk) | Partly loud; a misclassified block is silent; a document changed later is silent for up to 30 days | Drift (annex path only) | `annex.md`, „Parliament's copy of an annex is translated into RIS's spelling at the door"; `foundations.md`, „Published documents are kept on disk" |
+| `volksbegehrenWortlaut.ts` Wortlaut | The Beilage's opening sentence, „Begründung" and section „2." | Loud (`wortlautUnreadable`, „Nicht lesbar"). Silent: a name inside a demand of the right shape | Uptime ✓ | `anliegen.md`, „A refusal is said three ways" |
+| `volksbegehrenWortlaut.ts` `resultOf` | Section 3's row „Österreich" | Safe: no count, a row links the ministry's table. Not said as a gap | Nothing | `anliegen.md`, „A Volksbegehren's rail starts at the Innenministerium" |
+| `takenUpFinder.ts`, `takenUpGuard.ts` | The Erläuterungen' words for suggestions taken up; how they name a person | A miss is safe („found by search"). The person guard is silent: a new naming style passes | Nothing (`pnpm corpus:taken-up-unread` by hand) | `comparison.md`, „What the Erläuterungen say about the Begutachtung" |
+| `explanations/*` (RIS XML, HTML, PDF) | Headings address Ziffer and §; the PDF's line rhythm | Loud where the PDF reader refuses or a Begründung cannot be attached; a misattached passage is silent | Nothing (harness rounds by hand) | `comparison.md`, „A change whose Begründung could not be attached says so" |
+| `routeMatch.ts`, `textMatch.ts` | Text overlap thresholds still separate true pairs | Silent: reads „Bisher keine Regierungsvorlage" | Calibration | `parliament.md`, „The calibration is re-measured every week" |
+| `precedingDraft.ts`, `related.ts`, `skippedLaws.ts`, `namedInRv.ts` | Title similarity 0.50 finds a predecessor | Safe by design: a negative is never a headline | Nothing | `parliament.md`, „A positive from a constructed join (title similarity)" |
+
+## RIS and the Bund's documents
+
+| Place | Assumes | Breaks | Watched by | Decision |
+|---|---|---|---|---|
+| `konsLaw.ts`, `upstream/fetch.ts` `RisEnvelopeError`, `pages.ts` | RIS ignores unknown parameters, reports errors inside HTTP 200, `Hits` is true | Loud where guarded (throw, not cached) | Nothing | `lesefassung.md`, „Real states answer, outages throw." |
+| `begutCorpus.ts` | The Begut list reads whole by page | ✓ A shortfall after the second pass is logged only | Journal; drift's window check sees a stale list | `parliament.md`, „The RIS Begut list is read whole or the shortfall is said" |
+| `risRecord.ts`, `vorblattService.ts` | Ministries name the Gegenüberstellung and Erläuterungen in the measured ways | Loud („Nicht lesbar", never a false „none"); a misnamed document silent | Drift | `annex.md`, „No Textgegenüberstellung among a draft's documents is „Nicht lesbar"" |
+| `risJoin.ts`, `titleSimilarity.ts`, `ministryCodes.ts` | Frist ends match; ministry codes and lineage of GP XXVII/XXVIII (wrong for the next government) | Silent: no annex, a wrong „nur beim Parlament", a wrong Frist start; ambiguity matches nothing | Nothing (no match-rate watch) | `parliament.md`, „The RIS↔ME join weighs the end of the Frist highest" |
+| `bgblJoin.ts`, `bgblVorlage.ts`, `bgblLaws.ts` | Teil I keyed by period and item; Teil II by title score | Safe: a miss reads „keine Kundmachung gefunden" | Nothing | `parliament.md`, „Never link a chain by short title" |
+| `konsLaw.ts`, `konsTree.ts`, `risXml.ts`, `kons/novao.ts`, `konsGate.ts` | One document per §, `typ` attributes as measured | Loud by design: the engine refuses, the gate withholds | Drift (partly) | `lesefassung.md`, „Refusing beats coverage." |
+| `annex/annexPdf.ts` and its neighbours | The two-column table of the BKA-Rundschreiben, a text layer, Parliament's stamps within 45 pt | Loud where a gate refuses; a wrong word set that passes the gate is silent | Drift | `annex.md`, „A Bund PDF annex is cut at an unread page" |
+| `wfa/wirkungsdimensionen.ts`, `vorblattZiele.ts` | The WFA tool's fixed sentences | Loud for „Wesentliche Auswirkungen"; the „Ziele" lead safe | Nothing | `framing.md`, „The row „Wesentliche Auswirkungen"" |
+| `lawtext/draftArticles.ts`, `titleLaws.ts`, `lawNames.ts` | The Promulgationsklausel and title shapes | Safe: an unresolved law is not named | Nothing | `parliament.md`, „A law is named from a title or a clause only by an exact match" |
+
+## The Länder
+
+| Place | Assumes | Breaks | Watched by | Decision |
+|---|---|---|---|---|
+| `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment | Loud for heading and Frist. ✓ Silent: a panel without the field or a draft without the UNID link is skipped, and no count or floor stops an empty list | Uptime (running list only) | none |
+| `kaernten.ts` `parseKtnList` and the chain pages | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Uptime (running list only) | none |
+| `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
+| `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | ✓ Silent: a changed date form skips every entry, the list is empty and `ok` | Uptime (blind to this case) | none |
+| `oberoesterreich.ts` | `jahr`/`nummer` links, the Frist sentence, the Landtag page's section ids | Loud for headings, Frist, an empty list. Silent: changed Landtag section ids empty its statements and steps | Uptime (lists only) | none |
+| `salzburg.ts` current list | „N Einträge" on the page | Loud (stated count) | Uptime | none |
+| `salzburg.ts` register and grouping | Table head, at least 500 rows; annex titles „… - Anlage/TGÜ" | The register's refusal is swallowed in `current()`; a new annex wording makes a draft of its own, silent | Nothing | `laender.md`, measured figures („Salzburg title search") |
+| `steiermark.ts` (PALLAST REST) | Undocumented JSON; a Stellungnahme's label starts „Stellungnahme"; `datEvaluation` will carry the Frist | Loud for shape and rows. Silent: a changed label scheme miscounts Stellungnahmen | Uptime | `laender.md`, „Steiermark is read through PALLAST's REST interface" |
+| `tirol.ts` list and Landtag record | Stated count of „Begutachtungsfrist"; the record's `Allgemein` block; the rapporteur's and vote's phrasing | Loud for the list (stated count). The record falls back to `stage: 'unknown'`; a changed vote phrase drops the vote | Uptime (list only) | `laender.md`, measured („Tirol's committee 22 of 22") |
+| `tirol.ts` Verordnungen (data.gv.at) | Keyword id, office name, a Stellungnahme's file title | Loud for the envelope and the count. Silent: a renamed keyword or office shortens the list | Nothing | none |
+| `vorarlberg.ts` `parseVbgList` | `<h4>` blocks under the heading, each with a Frist and a numbered folder | ✓ Silent: no `<h4>` gives an empty list that passes | Uptime (blind to this case) | none |
+| `wien.ts` | Section ids, „Auflagefrist", Stellungnahmen named `<number>s<n>.pdf` | Loud for the list. Silent: a changed file name scheme gives zero Stellungnahmen without a gap | Uptime (list only) | none |
+| `draftKind.ts`, per-Land title rules | A title names its kind in its first law word | Silent: a wrong kind picks the wrong reader and LGBl type | Nothing | none |
+| `landTguService.ts`, `texts/read.ts` | Document titles tell draft, TGÜ, Erläuterungen and letter apart | Mostly loud (a gap naming what was searched); a wrong document that looks like a draft silent | Nothing | `laender.md`, „A document a Land files as the draft but that is not one is not read as the draft" |
+| `landTgu*.ts`, `landKons.ts` | PDF geometry, rule offsets, header pairs as measured; RIS confirms the text in force | Mostly loud per § (withheld, counted); a misread word both columns share passes | Nothing (harness rounds by hand) | `laender.md`, „Precision before coverage" |
+| `draftPdfLaw.ts`, `announcedText.ts`, `landExplanations.ts` | Page furniture, instruction numbering, „Zu Z n (§ …):" headings | Mostly silent, held downstream by the RIS check and „Nicht lesbar" for unread announced text | Nothing | `laender.md`, „Reading a Land's PDFs" |
+| `lgblIndex.ts`, `lgblSearch.ts`, `vorlageMatch.ts`, `amendmentChain.ts` | RIS's field names; a law's title names its draft's words; ≥ 60 % shared five-word runs | Loud for a short index (98 % check). A miss is safe („keine Kundmachung gefunden") | Nothing | `laender.md`, „The title search takes no law passed on or before its draft's Frist" |
+| `landLawChanges.ts`, `landLaws.ts` | RIS's Kundmachungsorgan text; Salzburg's Vorlage heading „Ergebnis(se) des Begutachtungsverfahrens" | Loud: not compared, counted by reason | Nothing | `laender.md`, „A Land law's changed laws come from RIS's consolidated Landesrecht" |
+
+## The EU
+
+| Place | Assumes | Breaks | Watched by | Decision |
+|---|---|---|---|---|
+| `cellar.ts`, `cellarDossier.ts`, `cellarVorschlag.ts`, `cellarUmsetzung.ts` | The `cdm:` predicates and the date types `EV`, `MA`, `PE`, inferred by measurement | Loud for a malformed answer. Silent for a renamed predicate: „unknown act", no deadline, an empty rail, a shifted date | Nothing (no Cellar probe) | `eu.md`, „An EU act has a rail of its own, read from the Cellar" |
+| `haveYourSay.ts`, `portalService.ts` | The portal's undocumented JSON; the status word `OPEN` | Loud for shape (`initiatives: null`). ✓ Silent: a renamed `OPEN` gives a well-formed empty list, which the probe takes as `ok` | Uptime (shape only) | `eu.md`, „The portal is read narrowly and gently" |
+| `portalFeedback.ts` | Feedback rows' `status`, `userType`, names | Safe: unknown rows are counted, never named | Nothing | `eu-feedback.md`, „Who is named, and what is never kept" |
+| `eciRegister.ts` | The register's shape, status words, ten step names | Loud for the list (`null`). A status rename shows the wrong stage, silent; an unknown step is said | Uptime (list only) | `eu.md`, „The European Citizens' Initiative is an object of its own" |
+| `vorblatt.ts`, `umsetzungshinweis.ts`, `actCitations.ts`, `landEuReading.ts` | The WFA's EU heading and sentences; how drafts cite acts; the Länder's EU headings | Safe: a miss means no marker, never a wrong one | Nothing | `eu.md`, „D1. The EU fact appears only as a positive finding" |
+| `bundesrecht.ts`, `landesrecht.ts` | RIS's full-text search and envelope | Silent both ways: a deadline can look new or already transposed | Nothing | `eu.md`, „D4. A deadline only for an act that is new to Austrian law" |
+
+## Silent, and watched by nothing
+
+The open work, roughly by what a reader would lose. Each needs a watcher
+or a sentence in its area file saying why none.
+
+1. **A Land's list empties itself.** Niederösterreich, Vorarlberg and
+   Burgenland skip every entry they no longer recognise and return an
+   empty list, which the Uptime probe takes as `ok` and the page shows as
+   „no draft in Begutachtung". The same holds for the portal's `OPEN`.
+   Cheapest watcher: a probe that also fails on a list that was non-empty
+   in the last run and is empty now, or a reader that throws where the
+   page shows entries it could not read.
+2. **The privacy classifier against a new filing style.** The canary
+   catches only the mass failure; a single private name is caught by no
+   one.
+3. **Parliament's codes and flags:** `STATUS`, `statementsstate`, the vote's
+   `infavor`, list 101's unasserted vote column. A new value turns a
+   window closed or a vote against, without a word.
+4. **The RIS↔Parliament join's match rate.** Ministry codes are hard-coded
+   for the running government; nothing would notice the rate falling after
+   a reshuffle.
+5. **The Cellar's predicates and date types.** No probe asks the Cellar.
+6. **Parts the Länder probe never reads:** Kärnten's Verordnungen and
+   chain pages, Salzburg's register, Tirol's Landtag records and its
+   Verordnungen on data.gv.at; a refusal there reaches the journal at best.
+7. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
+   new scheme reads as zero statements.
+8. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,
+   draft text) between harness rounds.

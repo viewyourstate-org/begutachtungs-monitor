@@ -54,6 +54,7 @@ ME = Ministerialentwurf, RV = Regierungsvorlage.
 | `docs/decisions/eu-feedback.md` | Who gave feedback on the Commission's portal |
 | `docs/decisions/routes.md` | Routes to a norm, and what the monitor follows |
 | `docs/decisions/anliegen.md` | Anliegen an das Parlament |
+| `docs/decisions/watch.md` | What each reader assumes about someone else's format, how it breaks, and what tells us |
 
 Procedures (committing, a measuring round, handing over a UI change,
 researching a source) are skills in `.claude/skills/`, not entries here.
