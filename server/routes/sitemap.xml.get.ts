@@ -4,6 +4,9 @@
  * records that have no Gegenstand at Parliament — and, since 15.11.2026, the
  * pages of the period's Anliegen an das Parlament, and the pages of every
  * Petition an den Bundesrat (42; they carry no period and do not change).
+ * Since 08.12.2026 also the Länder's draft pages (`/entwuerfe/salzburg/…`):
+ * someone affected by a Land's draft searches for it by its title, and its
+ * page was the one kind of draft page the sitemap did not name.
  * Reuses cached leaves (no extra upstream load); same ETag pattern
  * as /feed.xml. Referenced from public/robots.txt.
  */
@@ -12,7 +15,7 @@ import { euActPath, euCitizensInitiativePath, euInitiativePath, euUmsetzungWindo
 import { todayIso } from '#shared/utils/format'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { gpWindow } from '#shared/utils/gp'
-import { landLawPath } from '#shared/utils/laender'
+import { landDraftPath, landLawPath } from '#shared/utils/laender'
 import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 
@@ -23,7 +26,8 @@ export default defineEventHandler(async (event) => {
   const { siteUrl, siteFeedback } = useRuntimeConfig(event).public
   const gp = await getCurrentGp()
   const umsetzung = euUmsetzungWindow(todayIso())
-  const [{ items }, risOnly, euMap, bundLandMap, bundLaws, landLaws, anliegen, bundesrat, directives, windows, eci] = await Promise.all([
+  const laenderWindow = gpWindow(gp)
+  const [{ items }, risOnly, euMap, bundLandMap, bundLaws, landLaws, landDrafts, anliegen, bundesrat, directives, windows, eci] = await Promise.all([
     getDraftsForGp(gp),
     getRisOnlyForGp(gp),
     withinBudget(getEuMap(gp), EU_MAP_BUDGET_MS),
@@ -32,6 +36,15 @@ export default defineEventHandler(async (event) => {
     // what is not built in time is left out, never waited for.
     withinBudget(getLawsWithoutBegutachtung(gp), EU_MAP_BUDGET_MS),
     withinBudget(readLandLaws(gp, gpWindow(gp)), EU_MAP_BUDGET_MS),
+    // The Länder's drafts of the period (08.12.2026): the very read and
+    // window the list `/entwuerfe` makes for its Länder half, every status
+    // (`/api/laender?gp=…&status=all`), so the sitemap names no page the
+    // site does not link, and its cache is the list's. A Land whose list
+    // could not be read is missing from `items` already; a read that comes
+    // late leaves them all out, as above. A period the calendar does not
+    // reach has no window and no Länder rows, as on the list.
+    // Auto-imported, not imported: the route tests stub it as a global.
+    laenderWindow ? withinBudget(readLaenderInWindow(laenderWindow, 'all'), EU_MAP_BUDGET_MS) : null,
     // The Anliegen from list 101's rows alone — no detail read per item. A
     // kind whose read failed, or a read that came late, leaves its pages out;
     // `/anliegen` itself always stands.
@@ -78,8 +91,11 @@ export default defineEventHandler(async (event) => {
     ...(bundLaws?.available ? bundLaws.items.map((l) => itemPath(l.item.gp, itemKindOfLawItem(l.item.kind), l.item.inr)) : []),
     ...(landLaws?.items ?? []).map((l) => landLawPath(l.land, l)),
   ].sort()
+  // Sorted and de-duplicated, as the EU pages: the body — and its ETag — does
+  // not move with the order in which the Länder answered.
+  const landDraftPaths = [...new Set((landDrafts?.items ?? []).map((d) => landDraftPath(d.land, d.id)))].sort()
   const anliegenPaths = [...(anliegen?.entries ?? []), ...(bundesrat ?? [])].map((e) => anliegenPath(e.root)).sort()
-  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, isSiteFeedbackOn(siteFeedback) ? ['/feedback'] : [])
+  const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, isSiteFeedbackOn(siteFeedback) ? ['/feedback'] : [], landDraftPaths)
 
   return respondWithEtag(event, body, 'application/xml; charset=utf-8')
 })

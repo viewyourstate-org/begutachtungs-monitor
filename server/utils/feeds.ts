@@ -474,6 +474,15 @@ export function buildSitemap(
    * answers 404.
    */
   optionalPaths: string[] = [],
+  /**
+   * The pages of the Länder's drafts of the period
+   * (`/entwuerfe/salzburg/35442`, `landDraftPath`, 08.12.2026): those the
+   * list `/entwuerfe` holds for the period's window. Empty where the Länder
+   * were not read in time; a Land whose list could not be read is missing.
+   * The page of a Land's draft was the one kind of draft page the sitemap
+   * did not name, though it is found the same way: by the draft's title.
+   */
+  landDraftPaths: string[] = [],
 ): string {
   const urls = [
     siteUrl,
@@ -507,6 +516,7 @@ export function buildSitemap(
     // is how someone affected by it finds the consultation at all — and for
     // these there is no parliament page competing for the result.
     ...risItems.map((item) => risPageUrl(siteUrl, item)),
+    ...landDraftPaths.map((path) => `${siteUrl}${path}`),
     ...lawPaths.map((path) => `${siteUrl}${path}`),
     ...anliegenPaths.map((path) => `${siteUrl}${path}`),
   ]

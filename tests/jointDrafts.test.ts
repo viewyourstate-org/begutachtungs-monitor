@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DraftSummary } from '../shared/types'
 import { firstQueryValue } from '../shared/utils/queryParams'
+import { gpWindow } from '../shared/utils/gp'
 import { buildIcsCalendar, buildRssFeed, buildSitemap } from '../server/utils/feeds'
 import { foldJointDraft } from '../server/utils/parliament/draftList'
 import { windowsOpenOn } from '../server/utils/eu/haveYourSay'
@@ -82,6 +83,8 @@ beforeEach(() => {
   // The laws without a draft: not built, so none.
   vi.stubGlobal('getLawsWithoutBegutachtung', async () => ({ gp: 'XXVIII', available: false, gap: 'pending', items: [] }))
   vi.stubGlobal('readLandLaws', async () => ({ gp: 'XXVIII', items: [], sources: [], tally: {} }))
+  // The Länder's drafts of the period, as the list reads them: none.
+  vi.stubGlobal('readLaenderInWindow', async () => ({ items: [], sources: [], undated: {} }))
   // The Anliegen of the period: none read, so only `/anliegen`.
   vi.stubGlobal('getAnliegenForGp', async () => ({ entries: [], unreadKinds: [] }))
   vi.stubGlobal('getBundesratPetitions', async () => [])
@@ -148,6 +151,37 @@ describe('a jointly issued draft', () => {
     // A Citizens' Initiative in collection has its page; one that ended is not listed.
     expect(count(xml, `<loc>${SITE}/eu-recht/buergerinitiative/2026/9</loc>`)).toBe(1)
     expect(xml).not.toContain('/eu-recht/buergerinitiative/2022/2')
+  })
+
+  it('lists the Länder\'s drafts the list holds for the period, sorted and once each (08.12.2026)', async () => {
+    const readLaenderInWindow = vi.fn(async () => ({
+      items: [
+        { land: 'w', id: 'w-2026014' },
+        { land: 'sbg', id: 'sbg-35442' },
+        { land: 'sbg', id: 'sbg-35442' },
+      ],
+      sources: [{ land: 'sbg', state: 'ok' }, { land: 'w', state: 'ok' }, { land: 't', state: 'unavailable' }],
+      undated: {},
+    }))
+    vi.stubGlobal('readLaenderInWindow', readLaenderInWindow)
+    const xml = (await (await handlerOf('routes', 'sitemap.xml.get.ts'))(event())) as string
+    // The list's own read: the period's window, every status.
+    expect(readLaenderInWindow).toHaveBeenCalledWith(gpWindow('XXVIII'), 'all')
+    expect(count(xml, `<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/entwuerfe/wien/2026014</loc>`)).toBe(1)
+    expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeLessThan(xml.indexOf('/entwuerfe/wien/2026014'))
+  })
+
+  it('leaves the Länder\'s drafts out when they are not read in time, and the rest stands', async () => {
+    vi.stubGlobal('readLaenderInWindow', async () => ({ items: [{ land: 'sbg', id: 'sbg-35442' }], sources: [], undated: {} }))
+    // The budget runs out for the Länder alone; every other addition is in time.
+    vi.stubGlobal('withinBudget', <T>(p: Promise<T>) =>
+      p.then((v) => (v && typeof v === 'object' && 'undated' in v ? null : v)))
+    const xml = (await (await handlerOf('routes', 'sitemap.xml.get.ts'))(event())) as string
+    expect(xml).not.toContain('/entwuerfe/salzburg/')
+    expect(count(xml, `<loc>${SITE}/entwuerfe/XXVIII/302</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}/entwuerfe</loc>`)).toBe(1)
   })
 
   it('has its calendar file built from the folded row, naming both Ressorts', async () => {

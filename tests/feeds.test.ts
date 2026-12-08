@@ -177,6 +177,15 @@ describe('buildSitemap', () => {
     expect(xml.match(/<loc>/g)).toHaveLength(18)
   })
 
+  it('lists the pages of the Länder\'s drafts it is given, after the Bund\'s drafts (08.12.2026)', () => {
+    expect(buildSitemap(SITE, [draft()])).not.toContain('/entwuerfe/salzburg/')
+    const xml = buildSitemap(SITE, [draft()], [], [], [], [], [], [], [], [], ['/entwuerfe/salzburg/35442', '/entwuerfe/wien/2026014'])
+    expect(xml).toContain(`<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)
+    expect(xml).toContain(`<loc>${SITE}/entwuerfe/wien/2026014</loc>`)
+    expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeGreaterThan(xml.indexOf('/entwuerfe/XXVIII/88'))
+    expect(xml.match(/<loc>/g)).toHaveLength(19)
+  })
+
   it('lists each Grundsatzgesetz page the Bund-zu-Land map knows, and no overview', () => {
     expect(buildSitemap(SITE, [])).not.toContain('/bundesrecht')
     const xml = buildSitemap(SITE, [], [], [], ['/bundesrecht/2025/44', '/bundesrecht/2026/2'])
