@@ -23,7 +23,8 @@
  * must carry its title and „Bürgerbegutachtung bis …" — any other page of
  * the Land's site under the same path is no draft (404, never a page).
  */
-import type { LandConsultation, LandDocument } from '#shared/types'
+import type { LandConsultation, LandDocument, LandDraftDetail, LandDraftKind } from '#shared/types'
+import { gapDe } from '#shared/utils/gaps'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { draftKindOfTitle, landDate } from './draftKind'
@@ -42,18 +43,34 @@ export const NOE_NUMBER_RE = /^[A-Za-z0-9][A-Za-z0-9_().-]{2,119}$/
 export const NOE_RETENTION = 'Das Land Niederösterreich zeigt einen Entwurf nur, solange seine Begutachtung läuft.'
 
 /**
- * Where a draft's Stellungnahmen stand: in the NÖ Landtag's register of
- * Gegenstände (`docs/research/landtagsregister.md`), at the item the draft
- * becomes there, which the Land's own page does not link. A row of the
+ * Where a Gesetzesentwurf's Stellungnahmen stand: in the NÖ Landtag's
+ * register of Gegenstände (`docs/research/landtagsregister.md`), at the item
+ * the draft becomes there, which the Land's own page does not link
+ * (datenlage-pruefung.md, 14.11.2026, of Gesetzesentwürfe). A row of the
  * page's frame since 08.12.2026 (maintainer), a „Nicht im Monitor"
  * sentence until then.
  */
 export const NOE_STATEMENTS_ELSEWHERE = {
-  before: 'auf der Website des NÖ Landtags, ',
-  label: 'bei seinen Gegenständen',
+  before: 'beim Gegenstand, zu dem der Entwurf im Landtag wird, unter den ',
+  label: 'Gegenständen des NÖ Landtags',
   href: 'https://noe-landtag.gv.at/gegenstaende',
-  after: ', beim Gegenstand, zu dem der Entwurf dort wird. Die Seite des Landes verknüpft den Entwurf nicht mit ihm.',
+  after: '. Die Seite des Landes verknüpft den Entwurf nicht mit ihm.',
 } as const
+
+/**
+ * A Verordnungsentwurf never goes to the Landtag, and where the Land
+ * publishes its Stellungnahmen was never checked (`shared/utils/datenlage.ts`,
+ * Niederösterreich): no place is claimed, the monitor says it does not show
+ * them (maintainer, 08.12.2026).
+ */
+export const NOE_STATEMENTS_GAP = gapDe('outOfScope', 'die Stellungnahmen zu diesem Entwurf.')
+
+/** Where the page says a draft's Stellungnahmen stand, by its kind: a row for a Gesetzesentwurf, a gap sentence otherwise. */
+export function noeStatementsPlace(kind: LandDraftKind): Pick<LandDraftDetail, 'statementsGap' | 'statementsElsewhere'> {
+  return kind === 'gesetz'
+    ? { statementsGap: null, statementsElsewhere: NOE_STATEMENTS_ELSEWHERE }
+    : { statementsGap: NOE_STATEMENTS_GAP, statementsElsewhere: null }
+}
 
 export function noeDraftUrl(number: string): string {
   return `${DIR}${number}.html`

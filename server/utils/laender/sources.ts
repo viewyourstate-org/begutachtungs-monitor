@@ -83,7 +83,7 @@ import {
 } from './kaernten'
 import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolFilingEmail, tirolRecordUrl, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
-import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, NOE_STATEMENTS_ELSEWHERE, noeDraftUrl, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
+import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
 import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, type StmkDraft, type StmkPeriod } from './steiermark'
 import { stmkPastDrafts } from './stmkPastStore'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
@@ -932,8 +932,7 @@ const niederoesterreich: LandReader = {
       draft: withLandActiveOn([draft])[0]!,
       statements: null,
       statementsUrl: null,
-      statementsGap: null,
-      statementsElsewhere: NOE_STATEMENTS_ELSEWHERE,
+      ...noeStatementsPlace(draft.kind),
       filing: { kind: 'email', address: page.email ?? NOE_FILING_EMAIL, recipient: 'Abteilung Landesamtsdirektion/Service' },
       summary: null,
       procedure: null,

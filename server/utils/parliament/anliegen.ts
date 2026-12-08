@@ -1039,8 +1039,8 @@ export function assembleAnliegenDetail(root: AnliegenRoot, content: AnliegenCont
   }
 }
 
-/** `topics` where they were read (`[]` not tagged yet); no key where unknown. */
-function topicsField(content: AnliegenContent): Pick<AnliegenDetail, 'topics'> {
+/** `topics` where they were read (`[]` not tagged yet); no key where unknown — for the detail and a list row alike. */
+export function topicsField(content: AnliegenContent): { topics?: string[] } {
   const topics = topicsOf(content)
   return topics ? { topics } : {}
 }

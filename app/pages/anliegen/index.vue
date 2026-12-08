@@ -203,7 +203,7 @@ const sorted = computed(() => sortAnliegenRows(inView.value, sortKey.value, reve
 const kindAndState = computed(() => filterAnliegenRows(sorted.value, art.value, onlyOpen.value))
 const filtered = computed(() => filterAnliegenByTopic(kindAndState.value, thema.value).map(anliegenRowView))
 const topicChips = computed(() => anliegenTopicChips(inView.value, thema.value))
-const topicUnknownLine = computed(() => anliegenTopicUnknownDe(anliegenTopicUnknown(kindAndState.value, thema.value)))
+const topicUnknownLines = computed(() => anliegenTopicUnknownDe(anliegenTopicUnknown(kindAndState.value, thema.value)))
 /* The search (16.11.2026; the list had none, the draft list and the EU's do):
  * over what a row shows — title, citation, kind — by the lists' one word
  * rule (`matchesQuery`). It narrows the rows after kind, period and „Nur
@@ -323,7 +323,7 @@ useSeoMeta({
         </p>
         <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <GapNote v-if="topicUnknownLine" :text="topicUnknownLine" class="text-sm text-ink-muted" />
+        <GapNote v-for="line in topicUnknownLines" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
           <template v-for="item in beforeList.items" :key="item.key">
@@ -334,6 +334,11 @@ useSeoMeta({
 
       <template #empty>
         <ListBoxNotice v-if="viewUnread" role="alert" :title="unreadLines.join(' ')" />
+        <!-- No row under the chosen topics: „none has it" only where every
+             row's topics were read; otherwise the rows not read are the
+             answer, never an absence (CLAUDE.md, a claim about absence
+             needs proof). -->
+        <ListBoxNotice v-else-if="thema.length && kindAndState.length && !filtered.length && topicUnknownLines.length" role="status" :title="topicUnknownLines.join(' ')" />
         <ListBoxNotice v-else-if="thema.length && kindAndState.length && !filtered.length" :title="ANLIEGEN_LIST_DE.noTopicMatch">
           <template #action>
             <button type="button" class="link-inline text-sm" @click="thema = []">

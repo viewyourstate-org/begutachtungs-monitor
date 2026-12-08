@@ -233,22 +233,37 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   XXII–XXVIII, the 54th a PDF. Section „2." of a Beilage names the
   Bevollmächtigte, private persons, so the reader stops before it and the
   Beilage is fetched outside the shared document cache, which keeps a page
-  whole; only the demand is cached (`volksbegehren-beilage-v3`). A lead
+  whole; only the demand and the result's numbers are cached
+  (`volksbegehren-beilage-v3`). A lead
   that is late, failed or not in the form is no gap: the lead is no step.
   The maintainer decided all of this on 08.12.2026: the tag left out, the
   lead shipped on our reading that a Beilage of the Nationalrat is an
   official text (no licence is claimed on `/quellen`), and a demand that
   names a holder of public office kept as the initiators wrote it (2079
   d.B. XXVII names the Bundeskanzler). All 53 demands were read whole that
-  day: no private person is named in any. 1798 d.B. XXVII carries its
+  day by the AI assistant of the session, not by a person: it found no
+  private person named in any. **A new Volksbegehren's demand goes onto its
+  page unread, behind guards** (maintainer, 08.12.2026): no rule tells a
+  name from a noun in German, so the reader refuses a demand whose shape
+  says the cut went wrong: one that ran to the document's end instead of
+  „Begründung" or section „2.", one over 1,500 characters (the longest of
+  the 53: 1,123), one with a street address, „geb.", „wohnhaft" or a
+  „Stellvertret…" (`passesGuards`). Such a Volksbegehren shows its count
+  and no Wortlaut. All 53 pass. What the guards do not catch is a name
+  inside a demand of the right shape: in 53 none, and the text is already
+  public in Parliament's Beilage; the price, accepted, is that such a name
+  would stand until someone sees it. Rejected the same day: a list of
+  Beilagen read by a person before their Wortlaut shows (a few minutes
+  about ten times a year), and removing the Wortlaut. 1798 d.B. XXVII carries its
   paragraph twice in Parliament's file, the first copy without its „ü";
   the lead shows it as the file has it. **The Begründung is not shown**
   (maintainer, 08.12.2026): a median of 2,500 characters and up to 79,000
   (2074 d.B. XXVII), quotations of third parties, and 2173 d.B. XXVII names
   a crime victim, a private person, by her first name; every one would
-  have to be read by hand, new ones included. The sub-section names it
-  with its place, „Nicht im Monitor: die Begründung des Volksbegehrens. Sie
-  steht in seiner Beilage." (only where one follows the demand).
+  have to be read by hand, new ones included. A row of the Einlangen's
+  frame says where it stands, „Begründung: in der Beilage des Parlaments"
+  (`elsewhereRows`, only where one follows the demand; `docs/decisions/ui.md`,
+  „What exists elsewhere is a row of the facts frame").
   **Not built: a lead from a Petition's or a Bürgerinitiative's own text**
   (maintainer, 08.12.2026; to be taken up with the question to the
   Parlamentsdirektion on Stellungnahmen, which is the same question).

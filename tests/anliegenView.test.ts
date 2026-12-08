@@ -14,6 +14,7 @@ import { anliegenStatementFormUrl, anliegenSupportFormUrl } from '../shared/util
 import { assembleAnliegenDetail, type AnliegenContent } from '../server/utils/parliament/anliegen'
 import {
   ANLIEGEN_BACK_DE,
+  ANLIEGEN_LIST_DE,
   anliegenCounts,
   anliegenHeadline,
   anliegenParticipation,
@@ -411,6 +412,18 @@ describe('a Volksbegehren’s station „Eintragung“', () => {
     expect(v.rail[0]!.facts.map(factText)).toEqual(['beim Bundesministerium für Inneres'])
     expect(section(v.sections[0]!)).toEqual(['## Eintragung', 'Ergebnis: beim Bundesministerium für Inneres'])
   })
+
+  it('credits the Bundeswahlbehörde under „Eintragung“ where its result was read, nobody where not, Parliament elsewhere', () => {
+    const withResult = anliegenView({ ...d, registration: { valid: 126767, share: '2,00', url } })
+    expect(withResult.sections[0]!.credit).toEqual({ before: 'Quelle: Bundeswahlbehörde, in der ', label: 'Beilage', href: url })
+    expect(anliegenView(d).sections[0]!.credit).toBeNull()
+    expect(withResult.sections[1]!.credit).toEqual({ before: 'Quelle: ', label: 'Parlament', href: d.parliamentUrl })
+  })
+
+  it('names its rail as the Volksbegehren’s way, which starts before the Nationalrat', () => {
+    expect(anliegenView(d).railLabel).toBe('Der Weg des Volksbegehrens')
+    expect(anliegenView(detail('XXVIII-PET-13')).railLabel).toBe('Das Anliegen im Nationalrat')
+  })
 })
 
 describe('the topics under the title', () => {
@@ -423,7 +436,8 @@ describe('the topics under the title', () => {
     expect(line.lead).toBe('Themen: ')
     expect(line.links[0]).toEqual({
       label: 'Klima, Umwelt und Energie',
-      to: '/anliegen?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII',
+      // `alle=1`: open and closed alike, so the list holds the item the reader came from.
+      to: '/anliegen?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII&alle=1',
       title: 'Alle Anliegen zum Thema Klima, Umwelt und Energie anzeigen',
     })
     expect(labels(item(['Parlament und Demokratie', 'Bildung']))).toEqual(['Bildung'])
@@ -431,8 +445,8 @@ describe('the topics under the title', () => {
   })
 
   it('links a Petition an den Bundesrat into the period it arrived in', () => {
-    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', '2024-04-05'))!.links[0]!.to).toBe('/anliegen?thema=Soziales&gp=XXVII')
-    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', null))!.links[0]!.to).toBe('/anliegen?thema=Soziales')
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', '2024-04-05'))!.links[0]!.to).toBe('/anliegen?thema=Soziales&gp=XXVII&alle=1')
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', null))!.links[0]!.to).toBe('/anliegen?thema=Soziales&alle=1')
   })
 
   it('says nothing where it is the only one, nor for none or unknown', () => {
@@ -443,11 +457,13 @@ describe('the topics under the title', () => {
 })
 
 describe('the list’s topics', () => {
-  const row = (inr: number, topics?: string[]) => ({ root: { gp: 'XXVIII', kind: 'petition', inr }, ...(topics ? { topics } : {}) }) as unknown as AnliegenRow
+  const row = (inr: number, topics?: string[], state: unknown = { kind: 'in-behandlung' }) =>
+    ({ root: { gp: 'XXVIII', kind: 'petition', inr }, state, ...(topics ? { topics } : {}) }) as unknown as AnliegenRow
   const rows = [
     row(1, ['Bildung', 'Parlament und Demokratie']),
     row(2, ['Parlament und Demokratie', 'Soziales']),
     row(3, ['Parlament und Demokratie']),
+    // Its record arrived, its topics in a shape the reader does not know.
     row(4),
   ]
 
@@ -462,11 +478,22 @@ describe('the list’s topics', () => {
     expect(filterAnliegenByTopic(rows, []).length).toBe(4)
   })
 
-  it('counts the rows whose topics are unknown under a choice, and says so', () => {
-    expect(anliegenTopicUnknown(rows, ['Bildung'])).toBe(1)
-    expect(anliegenTopicUnknown(rows, [])).toBe(0)
-    expect(anliegenTopicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Anliegens; es steht deshalb nicht in der Liste.')
-    expect(anliegenTopicUnknownDe(0)).toBeNull()
+  it('counts the rows whose topics are unknown under a choice, by cause, and says so with each one’s lead word', () => {
+    const late = row(5, undefined, null)
+    expect(anliegenTopicUnknown([...rows, late], ['Bildung'])).toEqual({ unavailable: 1, unreadable: 1 })
+    expect(anliegenTopicUnknown(rows, [])).toEqual({ unavailable: 0, unreadable: 0 })
+    expect(anliegenTopicUnknownDe({ unavailable: 1, unreadable: 2 })).toEqual([
+      'Gerade nicht abrufbar: das Thema eines Anliegens; es steht deshalb nicht in der Liste.',
+      'Nicht lesbar: das Thema von 2 Anliegen; sie stehen deshalb nicht in der Liste.',
+    ])
+    expect(anliegenTopicUnknownDe({ unavailable: 0, unreadable: 0 })).toEqual([])
+  })
+
+  it('says „noch ohne Thema“ as what it is in the count line, never as a topic', () => {
+    expect(ANLIEGEN_LIST_DE.topicMatches(3, ['ohne'])).toBe('3 noch ohne Thema')
+    expect(ANLIEGEN_LIST_DE.topicMatches(15, ['Bildung', 'ohne'])).toBe('15 zum Thema Bildung oder noch ohne Thema')
+    expect(ANLIEGEN_LIST_DE.topicMatches(21, ['Bildung'])).toBe('21 zum Thema Bildung')
+    expect(ANLIEGEN_LIST_DE.topicMatches(30, ['Bildung', 'Soziales'])).toBe('30 zu 2 Themen')
   })
 })
 

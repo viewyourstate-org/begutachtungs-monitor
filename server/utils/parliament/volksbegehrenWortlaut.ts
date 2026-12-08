@@ -73,6 +73,35 @@ export function volksbegehrenWortlaut(html: string, title: string): Volksbegehre
   return wortlautOf(erlParagraphsOfHtml(html), title)
 }
 
+/**
+ * The guards a demand passes before it is shown (08.12.2026, maintainer):
+ * a new Volksbegehren's Wortlaut goes onto its page unread, so the reader
+ * refuses one whose shape says the cut went wrong — no name is screened
+ * for (no rule tells a name from a noun in German), but a Beilage whose
+ * form changed fails safe, with the count alone on the page.
+ *
+ * - It ended at its boundary (Begründung, section „2.", a Bevollmächtigter),
+ *   never at the end of the document: a demand that runs on has passed the
+ *   Bevollmächtigte.
+ * - At most `MAX_DEMAND_CHARS`: the longest of the 53 of GP XXII–XXVIII is
+ *   1,123 (550 d.B. XXII).
+ * - No street address, no birth date and no deputy (the Bevollmächtigte's
+ *   section names them with profession and address, before 2018).
+ *
+ * The 53 all pass (measured 08.12.2026). A demand may name a holder of
+ * public office (2079 d.B. XXVII, the Bundeskanzler); `/datenschutz#names`
+ * says so.
+ */
+export const MAX_DEMAND_CHARS = 1500
+const STREET_ADDRESS = /[A-Za-zÄÖÜäöüß-]+(?:straße|strasse|gasse|weg|platz|allee|ring|zeile)\s+\d+/i
+const PERSONAL_MARKS = /\bgeb(?:\.|oren\b)|stellvertret|\bwohnhaft\b/i
+
+function passesGuards(demand: readonly string[], endedAtBoundary: boolean): boolean {
+  if (!endedAtBoundary) return false
+  const text = demand.join(' ')
+  return text.length <= MAX_DEMAND_CHARS && !STREET_ADDRESS.test(text) && !PERSONAL_MARKS.test(text)
+}
+
 function wortlautOf(paragraphs: readonly string[], title: string): VolksbegehrenWortlaut | null {
   const start = paragraphs.findIndex((p) => WORTLAUT_OPENS.test(p))
   if (start < 0) return null
@@ -81,16 +110,19 @@ function wortlautOf(paragraphs: readonly string[], title: string): Volksbegehren
   const following = [...(rest ? [rest] : []), ...paragraphs.slice(start + 1)]
   const demand: string[] = []
   let reasons = false
+  let endedAtBoundary = false
   for (const [i, p] of following.entries()) {
     if (endsDemand(p, following[i + 1])) {
       reasons = REASONS.test(p)
+      endedAtBoundary = true
       break
     }
     demand.push(p)
   }
   const key = nameKey(title)
   if (demand.length && key && nameKey(demand[0]!) === key) demand.shift()
-  return demand.length ? { paragraphs: demand, reasons } : null
+  if (!demand.length || !passesGuards(demand, endedAtBoundary)) return null
+  return { paragraphs: demand, reasons }
 }
 
 // ---------------------------------------------------------------------------

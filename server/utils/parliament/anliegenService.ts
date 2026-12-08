@@ -50,6 +50,7 @@ import {
   anliegenIsFollowed,
   assembleAnliegenDetail,
   anliegenListEntryOf,
+  anliegenTitleOf,
   assertAnliegenContent,
   bundesratRowOf,
   lastStepDate,
@@ -58,12 +59,14 @@ import {
   rowCarriedFromOf,
   rowIsAnliegen,
   rowIsBundesratParticipation,
+  topicsField,
   type AnliegenContent,
   type AnliegenListEntry,
 } from './anliegen'
+import { mapDocuments } from './detailJson'
+import { stripHtmlToText } from './htmlText'
 import { mapVorlageRow } from './list101'
 import { readVolksbegehrenBeilage, type VolksbegehrenBeilage } from './volksbegehrenWortlaut'
-import { topicsOf } from './topics'
 import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
 import { decodeHtml } from '../upstream/decodeHtml'
 import { storageKeyOf } from '../cache/key'
@@ -302,12 +305,6 @@ const getBundesratRecord = defineCachedFunction(readAnliegenRecord, {
     Date.now() - (entry.mtime ?? 0) <= UPSTREAM_LIST_TTL_S * 1000),
 })
 
-/** A row's topics where they were read; no key where unknown (`AnliegenRow.topics`). */
-function topicsField(content: AnliegenContent): Pick<AnliegenRow, 'topics'> {
-  const topics = topicsOf(content)
-  return topics ? { topics } : {}
-}
-
 /** The record of one item, through the leaf its period (or its chamber) decides. */
 function anliegenRecordOf(root: AnliegenRoot, currentGp: string | null): Promise<AnliegenContent | null> {
   const read = anliegenIsBundesrat(root.kind)
@@ -335,9 +332,12 @@ function countsOf(row: ParticipationRow | null): AnliegenCounts {
  * The record and list 143 are read side by side, both within
  * `DETAIL_BUDGET_MS`: a record not in by then is a 504, a record that failed
  * its own error (404 included); counts not in are null. What did not arrive
- * runs on into its cache.
+ * runs on into its cache. A Volksbegehren's Beilage is read beside list 143
+ * once the record is in, with what is left of the budget (`beilageWithin`);
+ * `withBeilage: false` leaves it out for a caller that only checks the item
+ * (the Stellungnahmen endpoint).
  */
-export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | null = null): Promise<AnliegenDetail> {
+export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | null = null, { withBeilage = true }: { withBeilage?: boolean } = {}): Promise<AnliegenDetail> {
   // A Volksbegehren before GP XXII: refused before any read, its record is too thin to be true.
   const followed = anliegenIsFollowed(root)
   const deadline = Date.now() + DETAIL_BUDGET_MS
@@ -362,11 +362,13 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
     }
     throw createError({ statusCode: 404, statusMessage: 'Kein Gegenstand, den der Monitor verfolgt', data })
   }
+  // The Beilage depends on the record alone, so it starts now, beside list 143, not after it.
+  const beilageRead = withBeilage && root.kind === 'volksbegehren'
+    ? beilageWithin(content, anliegenTitleOf(stripHtmlToText(content.title ?? '')), Math.max(0, deadline - Date.now()))
+    : null
   // List 143 failed or not in time: the counts stay unread, never 0.
-  const participation = await countsRead
+  const [participation, beilage] = await Promise.all([countsRead, beilageRead])
   const detail = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
-  if (root.kind !== 'volksbegehren') return detail
-  const beilage = await beilageWithin(detail, Math.max(0, deadline - Date.now()))
   if (!beilage) return detail
   const { reading, url } = beilage
   return {
@@ -376,9 +378,19 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   }
 }
 
-/** The Beilage's HTML among the Volksbegehren's documents (the group „Volksbegehren"; 53 of 54 in GP XXII–XXVIII). */
-function beilageHtmlOf(detail: AnliegenDetail): string | null {
-  for (const doc of detail.documents) {
+/**
+ * The Beilage's HTML: in the record's group „Volksbegehren" and nowhere
+ * else, so no other document is ever fetched in its place. Measured
+ * 08.12.2026 over all 85 records: every group is that one, named
+ * „Volksbegehren", „Volksbegehren (gescanntes Original)", „Volksbegehren
+ * textinterpretiert" and once „Volkgsbegehren"; an HTML form on 53 of the 54
+ * of GP XXII–XXVIII. None where the documents are withheld.
+ */
+const BEILAGE_GROUP = /^Volk\w*begehren\b/
+
+function beilageHtmlOf(content: AnliegenContent): string | null {
+  for (const doc of mapDocuments(content.documents)) {
+    if (!BEILAGE_GROUP.test(doc.title.trim())) continue
     const html = doc.formats.find((f) => f.type === 'html')
     if (html) return html.url
   }
@@ -392,11 +404,11 @@ function beilageHtmlOf(detail: AnliegenDetail): string | null {
  * and the log says why. Neither is a gap on the page
  * (`AnliegenDetail.wortlaut`, `AnliegenDetail.registration`).
  */
-async function beilageWithin(detail: AnliegenDetail, budgetMs: number): Promise<{ reading: VolksbegehrenBeilage; url: string } | null> {
-  const url = beilageHtmlOf(detail)
+async function beilageWithin(content: AnliegenContent, title: string, budgetMs: number): Promise<{ reading: VolksbegehrenBeilage; url: string } | null> {
+  const url = beilageHtmlOf(content)
   if (!url) return null
   const reading = await withinBudget(
-    getVolksbegehrenBeilage(url, detail.title).catch((err: unknown) => {
+    getVolksbegehrenBeilage(url, title).catch((err: unknown) => {
       console.warn(`[anliegen] Beilage not read: ${url}`, err)
       return null
     }),
@@ -410,12 +422,13 @@ const WORTLAUT_POLICY: UpstreamPolicy = { timeoutMs: 10_000, retries: 1, maxByte
 
 /**
  * A Volksbegehren's demand and the Bundeswahlbehörde's result, read from
- * its Beilage. Only these are kept: the Beilage names the Bevollmächtigte, private persons, so it is
- * fetched here and not through the shared document cache, which keeps a
- * page whole — no name reaches a cache (`reduceAnliegenContent`'s rule). A
- * Beilage is never changed once printed, so the settled periods' time; a
- * failed fetch throws and is not kept, a text not in the form is kept as
- * null.
+ * its Beilage. Only these are kept: the Beilage names the Bevollmächtigte,
+ * private persons, so it is fetched here and not through the shared
+ * document cache, which keeps a page whole — no name reaches a cache
+ * (`reduceAnliegenContent`'s rule). A Beilage is never changed once
+ * printed, so the reading is kept for the settled periods' time
+ * (`SETTLED_TTL_S`); a failed fetch throws and is not kept, a text not in
+ * the form is kept as nulls.
  */
 const getVolksbegehrenBeilage = defineCachedFunction(
   async (url: string, title: string): Promise<VolksbegehrenBeilage> => {

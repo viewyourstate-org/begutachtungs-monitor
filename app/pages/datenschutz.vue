@@ -342,7 +342,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           sie als Erste oder Erster unterzeichnet hat, noch welche
           Abgeordneten eine Petition überreichen – nur deren Klub. Die Liste
           der Unterstützenden liest er nicht. Bei Volksbegehren nennt er
-          die Bevollmächtigten und ihre Stellvertretung nicht.
+          die Bevollmächtigten und ihre Stellvertretung nicht. Den Wortlaut
+          eines Volksbegehrens zeigt er, wie ihn der Nationalrat in seiner
+          Beilage abdruckt, auch wo er Inhaber öffentlicher Ämter nennt.
         </li>
         <li>
           Aus den Unterlagen der Landtage nennt der Monitor keine

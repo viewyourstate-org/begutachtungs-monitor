@@ -87,7 +87,7 @@ const filtered = computed(() => {
 })
 const { visible, shown, more, all: showAll } = usePagedList(filtered, STATEMENT_PAGE_SIZE, [filter])
 
-const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlicht' }]
+const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlichung' }]
 </script>
 
 <template>

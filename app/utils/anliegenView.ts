@@ -62,7 +62,7 @@ import type { DoorAction, PageDoor } from './pageDoors'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
 import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
-import { topicCounts, topicMatches } from '#shared/utils/topics'
+import { TOPIC_NONE, topicCounts, topicMatches } from '#shared/utils/topics'
 
 // ---------------------------------------------------------------------------
 // Shapes the page places
@@ -160,6 +160,13 @@ export interface AnliegenStationSection {
    * what became of the item after it.
    */
   gaps: AnliegenGap[]
+  /**
+   * The credit line under the section's facts: Parliament's record for
+   * every station, the Beilage under „Eintragung" where the Bundeswahlbehörde's
+   * result was read from it, none under „Eintragung" otherwise (its one
+   * row names and links the Innenministerium itself).
+   */
+  credit: { before: string; label: string; href: string } | null
 }
 
 /** The headline's kind is the state's (`anliegenStateOf`). */
@@ -257,6 +264,8 @@ export const ANLIEGEN_PAGE_DE = {
   parliamentLink: 'Auf parlament.gv.at',
   railLabel: 'Das Anliegen im Nationalrat',
   railLabelBundesrat: 'Die Petition im Bundesrat',
+  /** A Volksbegehren's rail starts at the Innenministerium („Eintragung"), not in the Nationalrat. */
+  railLabelVolksbegehren: 'Der Weg des Volksbegehrens',
   documentsHeading: 'Dokumente',
   /** The credit line under „Eintragung" where the result was read: the Bundeswahlbehörde's finding, as the Beilage prints it. */
   registrationSource: 'Quelle: Bundeswahlbehörde, in der',
@@ -752,6 +761,12 @@ function hasSection(s: Step): boolean {
   return s.reached && s.section && (s.rows.length > 0 || s.note !== undefined)
 }
 
+/** `AnliegenStationSection.credit`. */
+function sectionCredit(d: AnliegenDetail, id: AnliegenStepId): AnliegenStationSection['credit'] {
+  if (id !== 'eintragung') return { before: 'Quelle: ', label: ANLIEGEN_PAGE_DE.source, href: d.parliamentUrl }
+  return d.registration ? { before: `${ANLIEGEN_PAGE_DE.registrationSource} `, label: ANLIEGEN_PAGE_DE.registrationSourceLink, href: d.registration.url } : null
+}
+
 /**
  * The sections, in the rail's order. Built from the same steps as the rail,
  * so a row links exactly where a section renders.
@@ -764,6 +779,7 @@ export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
     rows: s.rows,
     note: s.note ?? null,
     gaps: [] as AnliegenGap[],
+    credit: sectionCredit(d, s.id),
   }))
   for (const { at, gap } of anliegenSectionGaps(d)) {
     // A step without a section of its own hands its gap to the course's
@@ -989,7 +1005,7 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   }
 
   // A Volksbegehren's Unterstützung and Eintragung are no gap: they stand
-  // at the Innenministerium, a row of the frame says where (`elsewhereRows`).
+  // at the Innenministerium, a station of their own (`registrationStep`).
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
   if (course.committee?.statementRequests.some((r) => r.adopted)) {
@@ -1080,7 +1096,8 @@ export interface AnliegenTopicLine {
 export function anliegenTopicLinkFor(label: string, gp: string | null): AnliegenTopicLink {
   return {
     label,
-    to: `${ANLIEGEN_PATH}?${topicQuery(label)}${gp ? `&gp=${gp}` : ''}`,
+    // `alle=1`: open and closed alike, so the list holds the item the reader came from.
+    to: `${ANLIEGEN_PATH}?${topicQuery(label)}${gp ? `&gp=${gp}` : ''}&alle=1`,
     title: `Alle Anliegen zum Thema ${label} anzeigen`,
   }
 }
@@ -1109,20 +1126,31 @@ export function filterAnliegenByTopic(rows: readonly AnliegenRow[], chosen: read
   return chosen.length ? rows.filter((r) => topicMatches(anliegenOwnTopics(r.topics), chosen)) : [...rows]
 }
 
-/** How many rows a chosen topic leaves out because their topics are unknown — said, never dropped in silence. */
-export function anliegenTopicUnknown(rows: readonly AnliegenRow[], chosen: readonly string[]): number {
-  return chosen.length ? rows.filter((r) => !r.topics).length : 0
+/**
+ * How many rows a chosen topic leaves out because their topics are
+ * unknown — said, never dropped in silence. Two causes, two lead words: the
+ * record did not arrive in time (`state` null, „Gerade nicht abrufbar"), or
+ * it arrived and its topics are in a shape the reader does not know
+ * („Nicht lesbar").
+ */
+export function anliegenTopicUnknown(rows: readonly AnliegenRow[], chosen: readonly string[]): { unavailable: number; unreadable: number } {
+  const unknown = chosen.length ? rows.filter((r) => !r.topics) : []
+  const unavailable = unknown.filter((r) => r.state === null).length
+  return { unavailable, unreadable: unknown.length - unavailable }
 }
 
-/** The sentence for those rows (`GapNote`), null for none. */
-export function anliegenTopicUnknownDe(n: number): string | null {
-  if (n < 1) return null
-  return gapDe(
-    'unavailable',
-    n === 1
+/** The sentences for those rows (`GapNote`), one per cause, none for none. */
+export function anliegenTopicUnknownDe(n: { unavailable: number; unreadable: number }): string[] {
+  const line = (kind: GapKind, count: number) => gapDe(
+    kind,
+    count === 1
       ? 'das Thema eines Anliegens; es steht deshalb nicht in der Liste.'
-      : `das Thema von ${formatNumberDe(n)} Anliegen; sie stehen deshalb nicht in der Liste.`,
+      : `das Thema von ${formatNumberDe(count)} Anliegen; sie stehen deshalb nicht in der Liste.`,
   )
+  return [
+    ...(n.unavailable > 0 ? [line('unavailable', n.unavailable)] : []),
+    ...(n.unreadable > 0 ? [line('unreadable', n.unreadable)] : []),
+  ]
 }
 
 /** The lead's label: the word with which the Beilage introduces the demand („mit folgendem Wortlaut beantragt"). */
@@ -1158,7 +1186,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
       ? { blocks: d.wortlaut.paragraphs.map((text) => ({ kind: 'paragraph' as const, text })), url: d.wortlaut.url }
       : null,
     headline,
-    railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : ANLIEGEN_PAGE_DE.railLabel,
+    railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : vb ? ANLIEGEN_PAGE_DE.railLabelVolksbegehren : ANLIEGEN_PAGE_DE.railLabel,
     statementsHeading: br ? ANLIEGEN_PAGE_DE.statementsHeadingBundesrat : ANLIEGEN_PAGE_DE.statementsHeading,
     documentsNote: d.course.documentsWithheld ? ANLIEGEN_PAGE_DE.documentsWithheld : null,
     rail: anliegenRail(d, headline),
@@ -1208,9 +1236,19 @@ export const ANLIEGEN_LIST_DE = {
   search: 'Anliegen durchsuchen',
   matches: (n: number, q: string) => `${formatNumberDe(n)} ${n === 1 ? 'passt' : 'passen'} zu „${q}“`,
   noMatch: (q: string) => `Kein Anliegen dieser Auswahl passt zu „${q}“.`,
-  /** The count line's clause under chosen topics, as the search's („· 12 zum Thema Bildung"). */
-  topicMatches: (n: number, chosen: readonly string[]) =>
-    `${formatNumberDe(n)} ${chosen.length === 1 ? `zum Thema ${topicLabelDe(chosen[0]!)}` : `zu ${formatNumberDe(chosen.length)} Themen`}`,
+  /**
+   * The count line's clause under chosen topics, as the search's („· 12 zum
+   * Thema Bildung"). „Noch ohne Thema" is no topic, so it is said as what
+   * it is: „· 3 noch ohne Thema", „· 15 zum Thema Bildung oder noch ohne Thema".
+   */
+  topicMatches: (n: number, chosen: readonly string[]) => {
+    const topics = chosen.filter((t) => t !== TOPIC_NONE)
+    const none = chosen.includes(TOPIC_NONE)
+    const which = topics.length === 0
+      ? 'noch ohne Thema'
+      : `${topics.length === 1 ? `zum Thema ${topicLabelDe(topics[0]!)}` : `zu ${formatNumberDe(topics.length)} Themen`}${none ? ' oder noch ohne Thema' : ''}`
+    return `${formatNumberDe(n)} ${which}`
+  },
   noTopicMatch: 'Kein Anliegen dieser Auswahl hat eines der gewählten Themen.',
   clearTopics: 'Themen zurücksetzen',
   clear: 'Suche löschen',
@@ -1565,14 +1603,6 @@ export function anliegenUnreadDe(kinds: readonly AnliegenKind[], art: AnliegenAr
   return failed.length ? [gapDe('unavailable', `${listDe(failed)}.`)] : []
 }
 
-/**
- * What an empty list says — only when the list answered for that kind. With
- * the toggle on, no open item; for a Volksbegehren also where the ones
- * collecting support now stand (`elsewhere`, the Innenministerium's page,
- * 08.12.2026: a place with a link, no gap sentence). Where the participation of
- * a row could not be read, no emptiness is claimed: the sentence says what
- * could not be read.
- */
 /** An empty list's notice: its title, a note, a period to switch to, and a place outside the monitor that holds what the reader looked for. */
 export interface AnliegenEmpty {
   title: string
@@ -1589,8 +1619,17 @@ export interface AnliegenEmpty {
  * can support one before it arrives there.
  */
 export const BMI_VOLKSBEGEHREN_AKTUELL = 'https://www.bmi.gv.at/411/start.html'
-const VB_COLLECTING = { before: 'Volksbegehren, die gerade Unterstützungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: BMI_VOLKSBEGEHREN_AKTUELL } as const
+// „Unterstützungserklärungen", the ministry's word: on this list „Unterstützungen" are Parliament's online support.
+const VB_COLLECTING = { before: 'Volksbegehren, die gerade Unterstützungserklärungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: BMI_VOLKSBEGEHREN_AKTUELL } as const
 
+/**
+ * What an empty list says — only when the list answered for that kind. With
+ * the toggle on, no open item; for a Volksbegehren also where the ones
+ * collecting support now stand (`elsewhere`, the Innenministerium's page,
+ * 08.12.2026: a place with a link, no gap sentence). Where the participation of
+ * a row could not be read, no emptiness is claimed: the sentence says what
+ * could not be read.
+ */
 export function anliegenEmptyDe(
   rows: readonly AnliegenRow[],
   gp: string,

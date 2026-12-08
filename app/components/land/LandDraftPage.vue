@@ -8,6 +8,7 @@ import { LAND_HOST, LAND_NAME, LAND_PUBLICATION_NOTE, landDraftPath, landPublish
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
+import { landFristElsewhere, landFristElsewhereRows, landTguDocument } from '~/utils/landDraftFacts'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
@@ -131,10 +132,9 @@ const amends = computed(() => {
 
 /* A Textgegenüberstellung the Land published in a form the monitor does
    not read yet (Kärnten, Tirol, 23.10.2026): said so, never „keine". */
-const tguDocument = computed(() => (draft.value?.documents ?? []).find((d) => /gegenüberstellung|\bTGÜ/i.test(d.title) && !/^Regierungsvorlage\b/.test(d.title)) ?? null)
+const tguDocument = computed(() => landTguDocument(draft.value?.documents ?? []))
 /* That document as a row of the frame (08.12.2026, maintainer): it exists,
-   linked where it stands, so no gap sentence (`docs/decisions/ui.md`, „What
-   exists elsewhere is a row of the facts frame"). */
+   linked where it stands, so no gap sentence (`landDraftFacts.ts`). */
 const TGU_ROW: Fact[] = [{ key: 'tgu', title: 'Textgegenüberstellung des Landes' }]
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
@@ -150,24 +150,10 @@ const fristFacts = computed<Fact[]>(() => {
   return d?.deadline ? [fristFact(d.startedAt, d.deadline)] : []
 })
 
-/* Steiermark (07.12.2026): the Land publishes the Frist on the Landtag's
- * page, which is the draft's own page here, and the interface the monitor
- * reads leaves it out. Since 08.12.2026 (maintainer) a row of the frame
- * says where it stands, not a gap sentence (`docs/decisions/ui.md`, „What
- * exists elsewhere is a row of the facts frame"): open (`fristUnknown`) and
- * in a closed period (`fristGap`) alike. */
-const fristElsewhere = computed(() => {
-  const d = draft.value
-  return !!d && !d.deadline && (d.fristUnknown === 'outOfScope' || (!d.fristUnknown && !!d.startedAt && d.fristGap === 'outOfScope'))
-})
-const fristElsewhereFacts = computed<Fact[]>(() => {
-  const d = draft.value
-  if (!d) return []
-  return [
-    ...(d.startedAt ? [{ key: 'beginn', title: 'Beginn der Begutachtung', text: `am ${formatDateDe(d.startedAt)}` }] : []),
-    { key: 'frist', title: 'Begutachtungsfrist' },
-  ]
-})
+/* Steiermark's Frist as a row saying where it stands (08.12.2026,
+ * `landFristElsewhere`): on the Landtag's page, the draft's own. */
+const fristElsewhere = computed(() => !!draft.value && landFristElsewhere(draft.value))
+const fristElsewhereFacts = computed<Fact[]>(() => (draft.value ? landFristElsewhereRows(draft.value) : []))
 
 const stationList = computed(() =>
   draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons) : [])
@@ -370,7 +356,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
           <FactList v-if="tguDocument" :facts="TGU_ROW">
             <template #value-tgu>
-              <p>im Dokument des Landes: <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
+              <p>im Dokument <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
             </template>
           </FactList>
           <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />

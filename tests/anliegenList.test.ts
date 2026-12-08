@@ -323,7 +323,7 @@ describe('sort, filter and the count line', () => {
       title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.',
       note: null,
       // Where the ones collecting support stand now, as a place with a link (08.12.2026), no gap sentence.
-      elsewhere: { before: 'Volksbegehren, die gerade Unterstützungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: 'https://www.bmi.gv.at/411/start.html' },
+      elsewhere: { before: 'Volksbegehren, die gerade Unterstützungserklärungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: 'https://www.bmi.gv.at/411/start.html' },
       to: null,
     })
     expect(anliegenEmptyDe([row('petition', 1, { open: null })], 'XXVIII', 'petition', true).title)

@@ -981,7 +981,10 @@ the reasoning in full stands in that component's header comment.
   Monitor: … liest der Monitor nicht aus", and so every sentence about a
   Bund text held as a PDF only that is not read (a Gesetzestext, a draft's
   Erläuterungen, a draft's or an Antrag's Textgegenüberstellung;
-  22.11.2026). A Regierungsvorlage's Textgegenüberstellung and its
+  22.11.2026): there what is missing is the monitor's comparison. Where
+  the page says only that a document of the Land's stands elsewhere, with
+  its link, it is a row of the frame (next entry but one, „What exists
+  elsewhere"). A Regierungsvorlage's Textgegenüberstellung and its
   Erläuterungen are read from Parliament's PDF; one that yields nothing is
   „Nicht lesbar", because there a reading failed. A scan without a text
   layer stays „Nicht lesbar": that is one document's property. Kept apart
@@ -992,9 +995,12 @@ the reasoning in full stands in that component's header comment.
   (maintainer, 08.12.2026). Where the thing is published at a place a link
   reaches and the page only does not show it (a Volksbegehren's Begründung
   in its Beilage, its Unterstützung and Eintragung at the
-  Innenministerium), the section's grey frame carries a row named after the
-  thing whose value says where it stands, with the link („Begründung: in
-  der Beilage des Parlaments ↗"). A lead word there read as a failure, and
+  Innenministerium; on a Land's draft Steiermark's Frist on the Landtag's
+  page, a Textgegenüberstellung in a form the monitor does not read, and
+  Niederösterreich's Stellungnahmen at its Landtag, `landDraftFacts.ts`),
+  the section's grey frame carries a row named after the thing whose value
+  says where it stands, with the link („Begründung: in der Beilage des
+  Parlaments ↗"). A lead word there read as a failure, and
   a sentence between the frame and the next sub-section stood lost. A gap
   sentence stays where something is missing: not published, not readable,
   not answered, withheld by the monitor's own rule (a name), or a step the

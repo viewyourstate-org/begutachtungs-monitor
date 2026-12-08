@@ -92,10 +92,10 @@ const doors = computed<PageDoor[]>(() => {
   return door ? [door] : []
 })
 
-/* A section's rows as `FactList` facts; the value is the fact line in the slot. */
 /** The Wortlaut's credit: Parliament's Beilage, for which no licence is claimed (`/quellen`, Volksbegehren). */
 const WORTLAUT_SOURCES: SourceEntry[] = [{ what: 'Wortlaut', publisher: 'parlament', terms: 'keine-lizenz' }]
 
+/* A section's rows as `FactList` facts; the value is the fact line in the slot. */
 const factsOf = (s: AnliegenStationSection) => s.rows.map((r) => ({ key: r.key, title: r.title }))
 
 /* The Stellungnahmen — client-side and lazy, as on the page of a Vorlage:
@@ -190,8 +190,8 @@ useSeoMeta({
     <!-- The door (`doors`) only on the item's own open flag; closed, one
          muted line and no blue. The line states the procedure, not a gap:
          nothing is missing from the record, the window is shut. Where a
-         Volksbegehren's Unterstützung happens is a gap of its Einlangen
-         and stands there. -->
+         Volksbegehren's Unterstützung happens is its first station,
+         „Eintragung". -->
     <template #notes="{ data: { view } }">
       <p v-if="view.participation.closedLine" class="mt-6 text-sm text-ink-muted">
         {{ view.participation.closedLine }}
@@ -215,14 +215,9 @@ useSeoMeta({
           </FactList>
           <!-- An explanation, not a fact: under the facts, quieter. -->
           <p v-if="section.note" class="text-sm text-ink-secondary" :class="section.rows.length ? 'mt-3' : ''">{{ section.note }}</p>
-          <!-- „Eintragung": the count is the Bundeswahlbehörde's, printed
-               in the Beilage; without it the one row names and links the
-               Innenministerium itself, and no line is owed. -->
-          <SectionCredits v-if="section.id === 'eintragung' && item.registration" :sources="[]" :marked="false">
-            <span>{{ ANLIEGEN_PAGE_DE.registrationSource }} <ExternalLink :href="item.registration.url" class="link-muted">{{ ANLIEGEN_PAGE_DE.registrationSourceLink }}</ExternalLink></span>
-          </SectionCredits>
-          <SectionCredits v-else-if="section.id !== 'eintragung'" :sources="[]" :marked="false">
-            <span>Quelle: <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.source }}</ExternalLink></span>
+          <!-- Each section's credit as the view decides it (`sectionCredit`). -->
+          <SectionCredits v-if="section.credit" :sources="[]" :marked="false">
+            <span>{{ section.credit.before }}<ExternalLink :href="section.credit.href" class="link-muted">{{ section.credit.label }}</ExternalLink></span>
           </SectionCredits>
         </div>
 

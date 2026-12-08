@@ -94,3 +94,26 @@ describe('volksbegehrenResult — the Bundeswahlbehörde’s total', () => {
     expect(r.result).toBeNull()
   })
 })
+
+describe('volksbegehrenWortlaut — the guards a new, unread demand passes', () => {
+  const demandOf = (paragraphs: string[], end = '<p>Begründung:</p><p>Weil.</p>') =>
+    volksbegehrenWortlaut(`${OPENING}${paragraphs.map((p) => `<p>${p}</p>`).join('')}${end}`, 'Y')
+
+  it('shows a demand that ends at its boundary and looks like one', () => {
+    expect(demandOf(['Der Nationalrat möge mindestens 1300 Postfilialen ab 1.1.2024 gesetzlich sichern.'])?.paragraphs).toHaveLength(1)
+  })
+
+  it('shows nothing where the cut ran to the end of the document', () => {
+    expect(demandOf(['Wir fordern X.'], '')).toBeNull()
+  })
+
+  it('shows nothing longer than the longest demand so far allows', () => {
+    expect(demandOf(['Wir fordern X. '.repeat(120)])).toBeNull()
+  })
+
+  it('shows nothing that carries an address, a birth date or a deputy', () => {
+    expect(demandOf(['Wir fordern X.', 'Name Platzhalter, Musterstraße 12, 1010 Wien'])).toBeNull()
+    expect(demandOf(['Wir fordern X.', 'Name Platzhalter, geb. 01.01.1970'])).toBeNull()
+    expect(demandOf(['Wir fordern X.', '1. Stellvertreterin: Name Platzhalter'])).toBeNull()
+  })
+})

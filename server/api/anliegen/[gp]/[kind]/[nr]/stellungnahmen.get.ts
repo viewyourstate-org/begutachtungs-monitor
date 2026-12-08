@@ -29,7 +29,8 @@ export default defineEventHandler(async (event): Promise<RvStatementsResponse> =
   const currentGp = await getCurrentGp()
   // The Bundesrat has no period to check („BR").
   if (!anliegenIsBundesrat(root.kind)) requirePlausibleGp(root.gp, currentGp)
-  await getAnliegenDetail(root, currentGp)
+  // The item check only: the Beilage of a Volksbegehren is the page's, not the list's (`withBeilage`).
+  await getAnliegenDetail(root, currentGp, { withBeilage: false })
   const { total, items, unlisted } = await getStatementsForItem(root.gp, anliegenItemType(root.kind), root.inr)
   return {
     rvCitation: anliegenCitation(root),

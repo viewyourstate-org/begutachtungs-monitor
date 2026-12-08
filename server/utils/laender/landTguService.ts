@@ -510,6 +510,9 @@ const whole = (value: LandLawDiffResponse): Gathered<LandLawDiffResponse> => ({ 
  */
 export async function compareTgu(land: LandCode, detail: LandDraftDetail, draftPagesOf?: PagesReader, bytesOf: BytesReader = landPdfBytes, beforeDraftCheck?: (units: readonly LawDiffUnit[]) => void): Promise<Gathered<LandLawDiffResponse>> {
   const read = READ_TGU[land]
+  // A guard: the page asks only for a Land with a reader (`hasTgu`), and
+  // links the Land's own document in a row of its frame where it has none
+  // (`landTguDocument`, 08.12.2026). Kept for another caller of this answer.
   if (!read) return whole(unavailable(gapDe('outOfScope', 'Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten.')))
   const got = await read(detail, draftPagesOf, bytesOf)
   if (typeof got === 'string') return whole(unavailable(got))

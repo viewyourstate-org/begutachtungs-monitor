@@ -211,11 +211,14 @@ export interface Weg {
  * the Volksbefragung itself does not carry the sentence. */
 const BMI_REFERENDA = { label: 'bmi.gv.at', href: 'https://www.bmi.gv.at/410/start.html' }
 
-/* What the monitor does not show of a Volksbegehren: the support before it
- * arrives (Bundesministerium für Inneres, no interface; volksbegehren.md).
- * One sentence for both rows that carry it, the national one and the
- * Anliegen's. */
-const VOLKSBEGEHREN_GAP = gapDe('outOfScope', 'Unterstützung und Eintragung vor dem Einlangen im Nationalrat.')
+/* What the monitor does not show of a Volksbegehren: the support while it
+ * is collected (Bundesministerium für Inneres, no interface;
+ * volksbegehren.md). Its result it shows from the Einlangen on, as the
+ * Bundeswahlbehörde found it (the station „Eintragung", 08.12.2026,
+ * maintainer; the sentence said „vor dem Einlangen im Nationalrat" until
+ * then). One sentence for both rows that carry it, the national one and
+ * the Anliegen's. */
+const VOLKSBEGEHREN_GAP = gapDe('outOfScope', 'Unterstützung und Eintragung, solange sie laufen; ihr Ergebnis zeigt er ab dem Einlangen.')
 
 /* The list of Anliegen an das Parlament narrowed to one kind — its own
  * `?art=` (`anliegenArtOf`), open ones first as the list opens. */
@@ -471,7 +474,7 @@ export const WEGE: readonly Weg[] = [
    * afterwards — that is attribution over years, which no source links
    * (volksbegehren.md, verdict and § 9). Unterstützung and Eintragung happen
    * before, at the Bundesministerium für Inneres, without an interface: the
-   * row's `gap`. Its time in the Nationalrat, station by station, is a row of
+   * row's `gap`; their result the item's page shows from its Beilage. Its time in the Nationalrat, station by station, is a row of
    * the Anliegen's matrix (`ANLIEGEN_MATRIX`). */
   {
     id: 'volksbegehren',
