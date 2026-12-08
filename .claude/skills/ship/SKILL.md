@@ -62,10 +62,18 @@ under Claude's message, so this step comes before everything else.
 
 When you staged hunks, the working tree is not what gets committed. For
 anything beyond a trivial split, run the checks on the staged state in a
-scratch worktree (`git worktree add <scratch> HEAD`, symlink `node_modules`
-and `.nuxt`, `git diff --cached | git -C <scratch> apply`). Never run
+scratch worktree (`git worktree add <scratch> HEAD`, symlink `node_modules`,
+`git diff --cached | git -C <scratch> apply`). Never run
 `pnpm install` in a worktree whose `node_modules` is a symlink: it purges the
 main checkout's modules through the link.
+
+Do not link `.nuxt` into a scratch worktree. `pnpm typecheck` and
+`pnpm build` write that folder, and through a link they write into the main
+checkout's, under the maintainer's running dev server: on 08.12.2026 two
+of its type files carried a scratch worktree's paths until the dev server
+rewrote them. A linked `.nuxt` also shows as untracked and could be staged.
+Run `pnpm typecheck` first instead: it creates the worktree's own `.nuxt`,
+and `pnpm lint` fails without one (it loads `.nuxt/eslint.config.mjs`).
 
 ## 2. Checks
 
