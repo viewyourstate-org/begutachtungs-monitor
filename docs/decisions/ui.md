@@ -369,6 +369,17 @@ the reasoning in full stands in that component's header comment.
   „Alle Daten" would promise a data set. `/daten` itself no longer links
   `/ueber` (30.11.2026); the footer does. A sixth label fits at no phone width (measured at
   320 and 360 px, the comment in `AppHeader`); a new one replaces one.
+- **A page's search title may differ from its name** (08.12.2026). The
+  `<title>` and the link preview's title (`usePageSeo`) say in a reader's
+  words what the page answers; the H1, the header's labels and every link
+  keep the page's name. A name like „Entwürfe" or „Wege der Gesetzgebung"
+  is the monitor's own word for the page; someone who does not know the
+  monitor searches in their own words. So `/entwuerfe` carries
+  „Gesetzesentwürfe von Bund und Ländern", and the routes pages carry
+  their question (`WegePage.searchTitle`). The name stays one word for one
+  page, so a reader who arrives from a search result sees the page under
+  the name every link uses. Whether this brings more readers from a search
+  is not measured: the site counts the referring host, never the search.
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one
   you cannot act on.

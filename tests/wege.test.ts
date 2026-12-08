@@ -538,6 +538,15 @@ describe('one page per jurisdiction (16.11.2026)', () => {
       expect(p.description.length, p.path).toBeGreaterThan(0)
     }
     expect(country.lede).toBe(WEGE_COPY.lede)
+    // The search title is the page's question in a reader's words, never its name (08.12.2026).
+    expect(country.searchTitle).toBe('Wie entsteht ein Gesetz – und wo kann ich mich beteiligen?')
+    expect(eu.searchTitle).toBe('Wie entsteht EU-Recht – und wo kann ich mich beteiligen?')
+    for (const p of pages) {
+      expect(p.searchTitle.length, p.path).toBeGreaterThan(0)
+      expect(p.searchTitle, p.path).not.toBe(p.title)
+      expect(p.searchTitle, p.path).not.toContain(WEGE_COPY.title)
+    }
+    expect(new Set(pages.map((p) => p.searchTitle)).size).toBe(pages.length)
     // An ECI is no text that comes to apply: the EU's lede names both objects by their last stations.
     expect(eu.lede).toMatch(/Rechtsakt/)
     expect(eu.lede).toMatch(/Bürgerinitiative/)

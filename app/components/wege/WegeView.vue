@@ -44,7 +44,8 @@ const legend = computed(() => wegLegend(page.value))
 /* The marks that stand in the legend's second column, beside their sure mark. */
 const SOMETIMES = new Set<WegCell>(['teils', 'stellungnahme-teils'])
 
-usePageSeo({ title: () => page.value.title, description: () => page.value.description })
+// The search title is the page's question, the H1 its name (`WegePage.searchTitle`).
+usePageSeo({ title: () => page.value.searchTitle, description: () => page.value.description })
 
 const route = useRoute()
 const selected = computed(() => wegSelected(page.value, route.query.weg))

@@ -1596,8 +1596,16 @@ export type WegeBlock = { kind: 'matrix'; matrix: WegMatrix } | { kind: 'seam'; 
 export interface WegePage {
   jurisdiction: WegeJurisdiction
   path: string
-  /** The H1 and the search result's title: the name and where („in Österreich"). */
+  /** The H1 and the name links use: the name and where („in Österreich"). */
   title: string
+  /**
+   * The search result's and the link preview's title (08.12.2026): the
+   * question the page answers, in a reader's words. „Wege der Gesetzgebung"
+   * is the monitor's own name for the page, not what someone types who does
+   * not know the monitor; the H1, the links and the header keep that name
+   * (`docs/decisions/ui.md`).
+   */
+  searchTitle: string
   lede: string
   description: string
   /** An official explainer under the lede; null where the page has none. */
@@ -1638,9 +1646,10 @@ export interface WegeExplainer {
  * the rail's last station, and a Citizens' Initiative is no text that comes
  * to apply — it ends with the Commission's answer.
  */
-export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | 'lede' | 'description' | 'explainer'>> = {
+export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | 'searchTitle' | 'lede' | 'description' | 'explainer'>> = {
   [WEGE_STATE]: {
     title: `${WEGE_COPY.title} in ${EU_MEMBER_STATE_NAME_DE}`,
+    searchTitle: 'Wie entsteht ein Gesetz – und wo kann ich mich beteiligen?',
     lede: WEGE_COPY.lede,
     description:
       `Alle Wege, die ein Text in ${EU_MEMBER_STATE_NAME_DE} zum Gesetz oder zur Verordnung nehmen kann – beim Bund und in den Ländern –, und die Wege eines Anliegens an das Parlament: Station für Station, und wo eine Stellungnahme oder eine Unterstützung möglich ist.`,
@@ -1658,6 +1667,7 @@ export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | '
   },
   eu: {
     title: EU_WEGE_TITLE,
+    searchTitle: 'Wie entsteht EU-Recht – und wo kann ich mich beteiligen?',
     lede: 'Welche Stationen ein Rechtsakt der EU bis zur Geltung oder Umsetzung durchläuft und eine Europäische Bürgerinitiative bis zur Antwort der Kommission – und wo Sie sich beteiligen können.',
     description:
       'Die Wege eines Rechtsakts der Europäischen Union und einer Europäischen Bürgerinitiative, Station für Station, und wo eine Rückmeldung oder eine Unterstützung möglich ist.',

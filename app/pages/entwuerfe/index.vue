@@ -38,8 +38,11 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
  * sources since 24.10.2026), because a headline "336 Entwürfe" would imply
  * the Stellungnahmen figures cover all of them.
  */
+// The search title says in a reader's words what the list holds; the H1,
+// the header and every link keep the page's name, „Entwürfe" (08.12.2026,
+// `docs/decisions/ui.md`).
 usePageSeo({
-  title: 'Entwürfe',
+  title: 'Gesetzesentwürfe von Bund und Ländern',
   description:
     'Alle Gesetzes- und Verordnungsentwürfe des Bundes und der Länder, in Begutachtung und abgeschlossen, und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
 })

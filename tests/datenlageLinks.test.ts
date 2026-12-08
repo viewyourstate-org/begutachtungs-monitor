@@ -32,8 +32,8 @@ describe('the links of an opened source', () => {
       expect(path).toBe('/entwuerfe')
       expect(parseSourceList(new URLSearchParams(query).get(SOURCE_PARAM))).toEqual([source.key])
     }
-    // „Entwürfe" is the list's own title.
-    expect(page('entwuerfe/index.vue')).toMatch(/usePageSeo\(\{\s*title: 'Entwürfe'/)
+    // „Entwürfe" is the list's own name, its H1; the search title may differ (08.12.2026).
+    expect(page('entwuerfe/index.vue')).toMatch(/<h1 class="page-title">\s*Entwürfe\s*<\/h1>/)
   })
 
   it('lands on /rechtslage at the Bund\'s block or the Land\'s own, anchors the page defines', () => {
