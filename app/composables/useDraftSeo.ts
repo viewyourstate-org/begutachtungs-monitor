@@ -14,6 +14,7 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { DescriptionBlock, DraftDetail } from '#shared/types'
 import { countLabelDe, truncate } from '#shared/utils/format'
 import { fristStateDe } from '~/utils/deadlines'
+import { draftSearchDescriptionDe } from '~/utils/draftSeo'
 
 export function useDraftSeo(
   data: MaybeRefOrGetter<DraftDetail | null | undefined>,
@@ -30,15 +31,8 @@ export function useDraftSeo(
     description: () => {
       const d = toValue(data)
       if (!d) return 'Details zu einem Ministerialentwurf im Begutachtungsverfahren.'
-      // Headings are structure, not content: a snippet opening with the bare word
-      // "Ziel" wastes the ~160 characters a search result actually shows.
-      const prose = toValue(description)
-        .flatMap((b) => (b.kind === 'heading' ? [] : b.kind === 'list' ? b.items : [b.text]))
-        .join(' · ')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (prose) return truncate(prose, 160)
-      return `Ministerialentwurf ${d.citation}: Frist, Stellungnahmen und weiterer Verlauf.`
+      // The kind and the Frist first, as on its siblings (08.12.2026).
+      return draftSearchDescriptionDe(d, toValue(description))
     },
   })
 
