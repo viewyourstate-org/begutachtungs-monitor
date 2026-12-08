@@ -429,14 +429,15 @@ const WORTLAUT_POLICY: UpstreamPolicy = { timeoutMs: 10_000, retries: 1, maxByte
  * (`reduceAnliegenContent`'s rule). A Beilage is never changed once
  * printed, so the reading is kept for the settled periods' time
  * (`SETTLED_TTL_S`); a failed fetch throws and is not kept, a text not in
- * the form is kept as nulls.
+ * the form is kept with the reason it was refused.
  */
 const getVolksbegehrenBeilage = defineCachedFunction(
   async (url: string, title: string): Promise<VolksbegehrenBeilage> => {
     const body = await upstreamBytes(url, WORTLAUT_POLICY)
     const charset = /charset=([\w-]+)/i.exec(body.contentType ?? '')?.[1]
     const reading = readVolksbegehrenBeilage(decodeHtml(body.bytes, charset), title)
-    // Once per read, not per request: the refusal is cached with the reading.
+    // Once per read of the Beilage (its first and each refresh after the
+    // TTL), not per request: the refusal is cached with the reading.
     // The Uptime workflow opens an issue from the API's `wortlautUnreadable`.
     if (reading.refused) console.warn(`[anliegen] Wortlaut refused (${reading.refused}): ${url}`)
     return reading

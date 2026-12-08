@@ -62,8 +62,12 @@
 # every Volksbegehren of the running period and opens its OWN issue,
 # labelled `volksbegehren-wortlaut`, naming each refused one and why. A
 # refusal is the reader's verdict on a document that does not change, so
-# one look decides; the page says „Nicht lesbar" meanwhile. An answer that
-# did not come says nothing either way: nothing is opened or closed on it.
+# one look decides; the page says „Nicht lesbar" meanwhile. A refusal the
+# open issue does not name yet is commented and added to its title. An
+# answer that did not come says nothing either way: a list without the
+# Volksbegehren (`unread.kinds`) opens and closes nothing, and the issue
+# closes only when every Volksbegehren it names was read and taken this
+# time (a detail with `wortlaut`); one late or not answering keeps it open.
 #
 # Known trap: GitHub disables scheduled workflows in repositories without
 # commits for 60 days and sends a mail when it does. Re-enable it in the
@@ -319,54 +323,103 @@ jobs:
         if: steps.probe.outputs.reason == ''
         run: |
           set +e -o pipefail
-          # The running period's Volksbegehren, as `gp/nr`; nothing where the list did not answer.
-          items=$(curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen" \
-                    | jq -r '.rows[] | select(.root.kind == "volksbegehren") | "\(.root.gp)/\(.root.inr)"' 2>/dev/null)
-          if [ $? -ne 0 ]; then echo "answered=no" >> "$GITHUB_OUTPUT"; echo "::warning::/api/anliegen did not answer"; exit 0; fi
+          # The list says which kinds it could not read (`unread.kinds`); without
+          # the Volksbegehren among its rows, nothing is known either way.
+          list=$(curl -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen") || list=""
+          items=$(jq -er 'if (.unread.kinds | index("volksbegehren")) != null then error("unread") else .rows[] | select(.root.kind == "volksbegehren") | "\(.root.gp)/\(.root.inr)" end' <<< "$list" 2>/dev/null)
+          status=$?
+          # jq -e exits 4 for no output at all: a period without Volksbegehren is an answer.
+          if [ -z "$list" ] || { [ $status -ne 0 ] && [ $status -ne 4 ]; }; then
+            echo "answered=no" >> "$GITHUB_OUTPUT"; echo "::warning::/api/anliegen did not read the Volksbegehren"; exit 0
+          fi
           refused=""
-          answered=yes
+          unknown=""
           # Line by line, never `for item in $items`: a shell that does not split
           # words would send the whole list as one address.
           while IFS= read -r item; do
             [ -z "$item" ] && continue
             gp=${item%%/*}; nr=${item#*/}
+            # A reason where the demand was refused, "" where it was read and taken;
+            # "unread" where the Beilage was not read this time (late, failed, none
+            # as HTML yet) and "api" where the detail did not answer: both unknown.
             reason=$(curl -sS -L --max-time 60 --retry 1 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen/$gp/volksbegehren/$nr" \
-                       | jq -r 'if type != "object" or (has("root") | not) then "api" else (.wortlautUnreadable.reason // "") end' 2>/dev/null)
-            if [ $? -ne 0 ] || [ "$reason" = "api" ]; then answered=no; continue; fi
-            if [ -n "$reason" ]; then refused="${refused:+$refused, }$nr d.B. $gp ($reason)"; fi
+                       | jq -r 'if type != "object" or (has("root") | not) then "api"
+                                elif .wortlautUnreadable then .wortlautUnreadable.reason
+                                elif .wortlaut then ""
+                                else "unread" end' 2>/dev/null)
+            [ $? -ne 0 ] && reason=api
+            case "$reason" in
+              "") ;;
+              api|unread) unknown="${unknown:+$unknown, }$nr d.B. $gp" ;;
+              *) refused="${refused:+$refused, }$nr d.B. $gp ($reason)" ;;
+            esac
           done <<< "$items"
-          echo "answered=$answered" >> "$GITHUB_OUTPUT"
+          echo "answered=yes" >> "$GITHUB_OUTPUT"
           echo "refused=$refused" >> "$GITHUB_OUTPUT"
-          if [ -n "$refused" ]; then echo "::warning::Wortlaut refused: $refused"; else echo "every Wortlaut read or not yet read"; fi
+          echo "unknown=$unknown" >> "$GITHUB_OUTPUT"
+          if [ -n "$refused" ]; then echo "::warning::Wortlaut refused: $refused"; fi
+          if [ -n "$unknown" ]; then echo "not known this time: $unknown"; fi
+          if [ -z "$refused$unknown" ]; then echo "every Wortlaut read"; fi
 
-      - name: Open or close the Volksbegehren issue
-        if: steps.probe.outputs.reason == ''
+      - name: Open, update or close the Volksbegehren issue
+        if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           REFUSED: ${{ steps.vb.outputs.refused }}
-          ANSWERED: ${{ steps.vb.outputs.answered }}
+          UNKNOWN: ${{ steps.vb.outputs.unknown }}
           MENTION: ${{ vars.ALERT_MENTION || github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           now=$(date -u '+%Y-%m-%d %H:%M UTC')
+          prefix="Volksbegehren-Wortlaut nicht gelesen: "
           gh label create "$VB_LABEL" --repo "$GITHUB_REPOSITORY" --force \
             --color D93F0B --description "A Volksbegehren's Wortlaut was refused by the reader's guards; opened and closed by the Uptime workflow" >/dev/null
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" --state open \
                    --json number --jq '.[0].number // empty')
+          title=""
+          [ -n "$open" ] && title=$(gh issue view "$open" --repo "$GITHUB_REPOSITORY" --json title --jq .title)
+          # Whether the open issue's title names an entry: each follows ": " or ", ",
+          # so "2 d.B. XXVIII" is not found inside "12 d.B. XXVIII".
+          named() { case "$title" in *": $1"*|*", $1"*) return 0 ;; *) return 1 ;; esac; }
           if [ -n "$REFUSED" ]; then
             if [ -z "$open" ]; then
               body=$(printf '%s\n\n%s\n%s\n\n%s' \
                 "@$MENTION — the reader refused a Volksbegehren's Wortlaut at $now." \
                 "**Volksbegehren:** $REFUSED" \
                 "**Probe:** $RUN_URL" \
-                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`), or leave it refused. Closes itself when no Volksbegehren of the period is refused.")
+                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`) and raise the cache name \`volksbegehren-beilage-vN\` in \`anliegenService.ts\`, or the old refusal stays cached for up to a week; or leave it refused. Closes itself when no Volksbegehren of the period is refused.")
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" \
-                --title "Volksbegehren-Wortlaut nicht gelesen: $REFUSED" --body "$body"
+                --title "$prefix$REFUSED" --body "$body"
             else
-              echo "still refused, issue #$open already open"
+              # A refusal the title does not name yet is news: say it, and name it.
+              new=""
+              IFS=',' read -ra entries <<< "$REFUSED"
+              for e in "${entries[@]}"; do
+                e="${e# }"
+                named "$e" || new="${new:+$new, }$e"
+              done
+              if [ -n "$new" ]; then
+                gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
+                  --body "@$MENTION — refused as well at $now: $new. Probe: $RUN_URL"
+                gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$prefix$REFUSED"
+              else
+                echo "still refused, issue #$open already open"
+              fi
             fi
-          elif [ -n "$open" ] && [ "$ANSWERED" = "yes" ]; then
-            gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
-              --comment "No Volksbegehren of the running period is refused at $now. Probe: $RUN_URL"
+          elif [ -n "$open" ]; then
+            # Close only on proof: a Volksbegehren the issue names that was not
+            # read this time could still be refused.
+            pending=""
+            IFS=',' read -ra entries <<< "$UNKNOWN"
+            for e in "${entries[@]}"; do
+              e="${e# }"
+              [ -n "$e" ] && named "$e" && pending="${pending:+$pending, }$e"
+            done
+            if [ -z "$pending" ]; then
+              gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
+                --comment "No Volksbegehren of the running period is refused at $now. Probe: $RUN_URL"
+            else
+              echo "issue #$open stays open: not read this time: $pending"
+            fi
           fi

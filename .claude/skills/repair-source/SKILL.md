@@ -25,6 +25,7 @@ before a real alarm was repaired with it. See the last section.
 | `downtime`, reason opens „canary:" | a known organisation is missing from a draft's Stellungnahmen | section 2 only, then stop and report. The fix is in list 142's mapping or `privacy.ts`, where who is named changes only with the maintainer (CLAUDE.md, "Legal") |
 | `downtime`, any other reason | the site does not answer | `deploy/infrastructure.md` |
 | `annex-drift` | the weekly drift run | the `ship` skill, step 7, point 5 |
+| `volksbegehren-wortlaut` | the reader refused a Volksbegehren's demand in its Beilage | not this skill: the issue's own text, and `docs/decisions/anliegen.md`, the Wortlaut entry. The Beilage is Parliament's, fetched once through `scripts/lib/http.ts` |
 
 `api` in an issue's list means our own endpoint gave no answer. That is the
 site, not a source: `deploy/infrastructure.md`.

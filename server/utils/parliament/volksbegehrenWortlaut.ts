@@ -27,10 +27,11 @@
  * demand is followed by „Begründung", so the page can say where they stand.
  *
  * PURE MODULE, relative imports only: a rule about what a document says.
- * Null where the form is not found or holds no demand; the page then shows
- * no lead and no Wortlaut, as a draft without a summary shows none. The
- * lead is no step of the procedure, so its absence is no gap (as
- * `vorblattZiele.ts`).
+ * A form not found, a demand that is empty, or a guard that fires is a
+ * refusal (`WortlautRefusal`): no lead and no Wortlaut, and the page says
+ * „Nicht lesbar" in „Eingelangt", because a reading failed. A Beilage not
+ * read at all (a PDF only, late) is no gap: the lead is no step of the
+ * procedure (as `vorblattZiele.ts`).
  */
 import type { WortlautRefusal } from '../../../shared/types'
 import { erlParagraphsOfHtml } from './takenUpFinder'

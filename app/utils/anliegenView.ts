@@ -995,7 +995,8 @@ const GAPS_DE = {
  * note or reported as it did is „Nicht im Monitor" too (maintainer,
  * 06.12.2026): its report or Sammelbericht is published and may give a
  * reason, and the monitor does not read it, so „Nicht veröffentlicht"
- * would claim an absence nobody checked.
+ * would claim an absence nobody checked. A Volksbegehren's Wortlaut the
+ * reader refused is „Nicht lesbar": our reading of its Beilage failed.
  */
 export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] {
   const out: { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] = []
