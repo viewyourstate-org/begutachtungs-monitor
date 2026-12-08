@@ -671,9 +671,9 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
          except as a ministry's preview of its own row (`previewRow`). -->
     <DataSection v-if="showMinistries" id="ministerien" heading="Nach Ministerium">
       <template #reading>
-        <!-- The lead word in semibold and the text's own ink, as a gap
+        <!-- The lead word in medium and the text's own ink, as a gap
              sentence's (`GapNote`): weight carries it, no colour and no box. -->
-        <p v-if="previewNote"><span class="font-semibold">{{ previewNote.lead }}</span> {{ previewNote.rest }}</p>
+        <p v-if="previewNote"><span class="font-medium">{{ previewNote.lead }}</span> {{ previewNote.rest }}</p>
         <p>{{ ministriesIntroDe() }}</p>
       </template>
 
@@ -809,7 +809,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
          (`previewKlub`). The structure of the ministries' section. -->
     <DataSection v-if="showKlubs" id="klubs" :heading="MOVERS_DE.heading" :yardstick="GRECO_YARDSTICK">
       <template v-if="previewKlubNote" #lead>
-        <p class="mt-4"><span class="font-semibold">{{ previewKlubNote.lead }}</span> {{ previewKlubNote.rest }}</p>
+        <p class="mt-4"><span class="font-medium">{{ previewKlubNote.lead }}</span> {{ previewKlubNote.rest }}</p>
       </template>
       <template #reading>
         <p v-for="p in MOVERS_DE.intro" :key="p">{{ p }}</p>

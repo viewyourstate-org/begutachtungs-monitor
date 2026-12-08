@@ -104,7 +104,7 @@ export const MINISTRIES_HINTS_UNTIL = '2026-12-14'
 export const MINISTRIES_ANNOUNCED_FOR = '2026-12-16'
 
 /**
- * The note above a ministry's preview, its first word set in semibold as a
+ * The note above a ministry's preview, its first word set in medium as a
  * gap sentence's lead word is. `ministry` is the record's full name, which
  * takes „das": a Bundesministerium, the Bundeskanzleramt, a Büro
  * (`tests/bedingungen.test.ts` holds every name to that).
@@ -177,7 +177,7 @@ export const KLUBS_HINTS_UNTIL: string | null = null
 export const KLUBS_ANNOUNCED_FOR: string | null = null
 
 /**
- * The note above a Klub's preview, its first word set in semibold as a gap
+ * The note above a Klub's preview, its first word set in medium as a gap
  * sentence's lead word is: „Vorschau für die Zeilen mit ÖVP, noch nicht
  * veröffentlicht." and, once both days are set, the ministries' two
  * sentences. The days are parameters so a test can read the sentence with

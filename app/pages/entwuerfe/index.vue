@@ -1016,7 +1016,7 @@ const statementsSortNote = computed(() => {
                NOT doing stands above the rows — read afterwards it is
                worthless. -->
         <GapNote v-if="stationsUnavailable" kind="unavailable" class="text-sm text-ink-muted">
-          <template v-if="stations.length">wo die Entwürfe stehen; die Liste ist <span class="font-medium text-ink">nicht</span>
+          <template v-if="stations.length">wo die Entwürfe stehen; die Liste ist <span class="font-medium">nicht</span>
             nach Station gefiltert.</template><template v-else>wo die Entwürfe
             stehen.</template><template v-if="statusFilter === 'closed'">
             „Nicht möglich“ heißt hier nur: Frist abgelaufen – zu einzelnen
@@ -1028,9 +1028,9 @@ const statementsSortNote = computed(() => {
           welche Entwürfe<template v-if="euUnavailable === 'bund'"> des Bundes</template><template
             v-else-if="euUnavailable === 'laender'"
           > der Länder</template> EU-Recht umsetzen;
-          <template v-if="euUnavailable === 'alle'">die Liste ist <span class="font-medium text-ink">nicht</span> danach gefiltert.</template><template
+          <template v-if="euUnavailable === 'alle'">die Liste ist <span class="font-medium">nicht</span> danach gefiltert.</template><template
             v-else
-          >sie stehen <span class="font-medium text-ink">ungefiltert</span> in der Liste.</template>
+          >sie stehen <span class="font-medium">ungefiltert</span> in der Liste.</template>
         </GapNote>
         <!-- What a topic cannot hold (03.12.2026, `useDraftList`), one
              sentence per gap: the untagged drafts in view with the way to
@@ -1042,7 +1042,7 @@ const statementsSortNote = computed(() => {
         </GapNote>
         <GapNote v-if="topicUnknownNote" :text="topicUnknownNote" class="text-sm text-ink-muted" />
         <GapNote v-if="topicsUnavailable" kind="unavailable" class="text-sm text-ink-muted">
-          {{ TOPIC_DE.unavailable.before }}<span class="font-medium text-ink">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+          {{ TOPIC_DE.unavailable.before }}<span class="font-medium">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
         </GapNote>
         <GapNote v-if="topicScopeNote" :text="topicScopeNote" class="text-sm text-ink-muted" />
         <!-- The gap is named rather than passed off as a finding: without this

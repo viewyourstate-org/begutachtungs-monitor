@@ -2,7 +2,7 @@
 /**
  * A gap sentence (`shared/utils/gaps.ts`, 15.11.2026): the lead word in
  * medium, in the text's own ink — weight carries it, never a colour or a
- * symbol. Medium, not semibold (08.12.2026): a row title above the note is
+ * symbol. Medium, not semibold (08.12.2026): a title above the note is often
  * medium in darker ink, and a heavier lead word outranked it. Three ways in:
  * - `text` alone: a finished string, as a server reason arrives. A string
  *   without a lead word renders as it is, so a reason that is a state of the

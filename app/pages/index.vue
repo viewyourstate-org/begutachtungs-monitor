@@ -918,7 +918,7 @@ function submitSearch() {
               <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" start-open />
               <GapNote v-if="topicApplies" :text="TOPIC_SCOPE_DE" class="text-sm text-ink-muted" />
               <GapNote v-if="topicApplies && data && !topicsAtHand" kind="unavailable" class="text-sm text-ink-muted">
-                {{ TOPIC_DE.unavailable.before }}<span class="font-medium text-ink">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+                {{ TOPIC_DE.unavailable.before }}<span class="font-medium">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
               </GapNote>
               <GapNote v-if="topicUnknown" :text="topicUnknown" class="text-sm text-ink-muted" />
             </template>

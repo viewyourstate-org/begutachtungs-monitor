@@ -958,12 +958,17 @@ the reasoning in full stands in that component's header comment.
   about fault), „Nicht lesbar" (this document, our reading failed or a check
   refused it), „Nicht im Monitor" (our scope or method, for every case of
   its kind). The lead word is medium in the text's own ink; no colour, no
-  symbol. Medium, never semibold (08.12.2026): a gap note mostly stands
-  under a row title in medium and darker ink, and a semibold lead word
-  outweighed the title it belongs to. A label puts the object first:
-  „Kundmachung: gerade nicht abrufbar"; so does the heading of an error
-  box with a retry button („Stellungnahmen: gerade nicht abrufbar", bare
-  where it names nothing).
+  symbol. Medium, never semibold (08.12.2026): a gap note often stands
+  under a title in medium and darker ink (a fact's, a row's), and a
+  semibold lead word outweighed the title it belongs to. A lead word never
+  outweighs what it belongs to, and nothing inside its sentence outweighs
+  the lead word: a word stressed there („nicht", „ungefiltert") is medium
+  in the sentence's own ink, never in the darker ink. Lines that copy the
+  style by hand follow it: the previews on `/zahlen`, the feedback reading
+  app, and the feedback form's „Nicht gesendet:", which is no gap but is
+  built like one. A label puts the object first: „Kundmachung: gerade nicht
+  abrufbar"; so does the heading of an error box with a retry button
+  („Stellungnahmen: gerade nicht abrufbar", bare where it names nothing).
   One verb for a failed request, never „derzeit", „verfügbar" or „gerade
   nicht lesbar"; gap sentences say „der Monitor", not „wir". A state of the
   procedure („noch keine Regierungsvorlage", „Beschlossen – nicht

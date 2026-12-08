@@ -46,7 +46,7 @@ const proposeAll = () => act(() => api.propose())
         {{ T.expired(reading.expired) }}
       </p>
       <p v-for="u in reading.unreadable" :key="u.name">
-        <span class="font-semibold">{{ T.unreadableLead }}</span> {{ T.unreadable(u.name, u.why) }}
+        <span class="font-medium">{{ T.unreadableLead }}</span> {{ T.unreadable(u.name, u.why) }}
       </p>
     </div>
 

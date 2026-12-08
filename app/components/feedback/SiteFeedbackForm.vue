@@ -278,7 +278,7 @@ async function writeAnother() {
            together with its text is not read by every screen reader. -->
       <div role="alert" class="text-sm leading-relaxed text-ink">
         <p v-if="state === 'failed'" class="mt-3">
-          <strong class="font-semibold">{{ COPY.failedLead }}</strong>
+          <strong class="font-medium">{{ COPY.failedLead }}</strong>
           {{ failureCopy.text }}
           <template v-if="failureCopy.mailLead">
             {{ failureCopy.mailLead }}
