@@ -50,11 +50,9 @@ from there, so the script stays the single source.
 
 1. **Clean commit.** The builder refuses a `+dirty` round. If the maintainer's
    tree is dirty, measure in a clean scratch worktree at HEAD: symlink
-   `node_modules` and `.cache`, and set
-   `HARNESS_CACHE=<main checkout>/.harness-cache`. Do not link `.nuxt`:
-   the build in step 2 writes it, and through a link it would write into
-   the main checkout's, under the maintainer's running dev server (`ship`,
-   step 1).
+   `node_modules` and `.cache`, run `pnpm exec nuxt prepare` once, and set
+   `HARNESS_CACHE=<main checkout>/.harness-cache`. Never link `.nuxt`: what
+   writes it would write into the main checkout's (`ship`, step 1).
 2. **Run** `pnpm build && pnpm ci:ssr-smoke`, then `pnpm harness:round <outdir>`.
    The outdir goes in the scratchpad. The round takes minutes. Report progress
    from `<outdir>/progress.log` instead of going silent.

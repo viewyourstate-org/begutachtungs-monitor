@@ -67,13 +67,27 @@ scratch worktree (`git worktree add <scratch> HEAD`, symlink `node_modules`,
 `pnpm install` in a worktree whose `node_modules` is a symlink: it purges the
 main checkout's modules through the link.
 
-Do not link `.nuxt` into a scratch worktree. `pnpm typecheck` and
-`pnpm build` write that folder, and through a link they write into the main
-checkout's, under the maintainer's running dev server: on 08.12.2026 two
-of its type files carried a scratch worktree's paths until the dev server
-rewrote them. A linked `.nuxt` also shows as untracked and could be staged.
-Run `pnpm typecheck` first instead: it creates the worktree's own `.nuxt`,
-and `pnpm lint` fails without one (it loads `.nuxt/eslint.config.mjs`).
+Do not link `.nuxt` into a scratch worktree. `nuxt prepare` and
+`pnpm typecheck` write that folder, and through a link they write into the
+main checkout's, under the maintainer's running dev server. It happened on
+08.12.2026 (two type files of the main checkout named a scratch worktree)
+and reproduces between two scratch worktrees: after one `nuxt prepare`
+through the link, four files of the linked folder name the other worktree,
+`app.config.mjs` and `ui.css` among them. A linked `.nuxt` also shows as
+untracked and could be staged.
+
+Run `pnpm exec nuxt prepare` there instead, once the patch is applied, as
+the measuring worktrees do (`harness-round`). The worktree then has a
+`.nuxt` of its own that knows the patch's components and auto-imports,
+which `tests/templateImports.test.ts` reads from it. Without a `.nuxt`,
+lint, the tests and the server typecheck fail.
+
+A build goes elsewhere. Where a `.nuxt` exists, `pnpm build` keeps its
+build folder in `node_modules/.cache/nuxt/.nuxt`, and with `node_modules`
+linked that is the main checkout's: one folder for every linked worktree.
+Nuxt locks it while a build runs (read from the source of Nuxt 4.6.4 and
+its CLI 4.0.1, not tried here), so of two builds at once the second should
+fail, not mix.
 
 ## 2. Checks
 
