@@ -37,7 +37,8 @@
         und dem Link auf die Seite der Person beim Parlament. Die
         Wortmeldungsart sagt, wie sich jemand zu Wort gemeldet hat, nicht, wie
         abgestimmt wurde. Protokoll und Video stehen beim Parlament; der
-        Monitor verlinkt sie und liest sie nicht.
+        Monitor verlinkt sie und liest sie nicht. Einen Namen zeigt der
+        Monitor nur, wo das Parlament die Seite des Mitglieds verlinkt.
       </dd>
     </div>
     <div v-if="hearing">

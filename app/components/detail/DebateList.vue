@@ -1,76 +1,73 @@
 <script setup lang="ts">
 /**
- * The debates in plenary at one step (08.12.2026): at the step where they
- * happened — in „Im Parlament" (`ParliamentStationSection`) under the frame
- * of the step's sub-section („Erste Lesung", „Im Nationalrat", „Im
- * Bundesrat", since the section got one per step the same day; under the
- * step's row of one frame before), on an Anliegen in the row „Debatte" of
- * its step — so a frame keeps its few facts to consult
- * (docs/decisions/ui.md, „A box says what one does with it").
+ * The debates in plenary at one step (08.12.2026), at the step where they
+ * happened: in „Im Parlament" (`ParliamentStationSection`) in the step's
+ * sub-section („Erste Lesung", „Im Nationalrat", „Im Bundesrat"), on an
+ * Anliegen in its step's section (or, placed at no step, under „Weitere
+ * Meldungen" at the course's end).
  *
- * THE FORM. Each debate is one line in the row, its short fact: „Debatte am
- * 14.10.2021 in der 127. Sitzung: 12 Wortmeldungen". The line is a fold
- * (`Disclosure`, closed): the speeches are a list of objects and up to 52
- * long in one debate (495 d.B. XXVIII), which open would bury the frame's
- * other facts, and the budget's sixteen debates would make the frame a page.
- * Opened, the list stands on the white sheet a list stands on (`ListBox`,
- * „A sheet holds rows"), in Parliament's order, one speech per row: the
- * speaker's name, linked to their page at Parliament, with Klub (and Land in
- * the Bundesrat), the Wortmeldungsart in Parliament's word, and the links to
- * the Stenographisches Protokoll's page and to the video. Above the sheet
- * the term „Wortmeldungsart" opens its definition (`TermNote`): it is how
- * the speaker registered, not how they voted. Rejected: a table with a
- * head (four columns do not fit a phone's frame, and a stacked table is a
- * list again); the list open under the row (the frame would no longer be a
- * few facts); a sub-section „Debatte" of its own under a frame of all steps
- * (the debate would leave the step where it happened, the maintainer's
- * placement — a step's own sub-section keeps it there).
+ * ONE FOLD PER STEP. A step's debates stand in one `FoldSection`, like
+ * „Dokumente (2)", headed by what it holds (`debateFoldHeadingDe`):
+ * „Debatte (6 Wortmeldungen)" for one debate, „Debatte" for one without
+ * speeches, „Debatten (15)" for several (one debate per step on 2,225 of
+ * 2,245 steps with debates in the caches; two on 4; the budget's 15 to 17
+ * on 16). In „Im Parlament" and under „Weitere Meldungen" the fold is a
+ * label of the step (`level` 4, h4, `sm`); on an Anliegen's step it is a
+ * sub-section of the chapter (`level` 3, h3, `lg`), at the size of the
+ * chapter's others. Folded: up to 52 speeches in one debate (495 d.B.
+ * XXVIII) would bury the step's other facts and its comparison.
  *
- * Where the Bundesrat's record lists the debate's protocol pages and no
- * speeches, the line links those pages and says nothing about speakers.
+ * INSIDE. The term „Wortmeldungsart" opens its definition first
+ * (`TermNote`): how the speaker registered, not how they voted. One debate
+ * opens with its day and sitting, its speeches under it. Several stand
+ * each under its line „Debatte am 14.10.2021 in der 127. Sitzung: 12
+ * Wortmeldungen"; several of ONE sitting (the budget's fifteen) stand
+ * together under „15 Debatten in der 91. Sitzung, 08. bis 10.07.2026: 372
+ * Wortmeldungen", with a „Nicht im Monitor" sentence that the record does
+ * not say what each was about (each links the same agenda, which the
+ * sentence links), and each debate under its label „Debatte 1 ·
+ * 08.07.2026 · 28 Wortmeldungen". Where the Bundesrat's record lists the
+ * debate's protocol pages and no speeches, the line links those pages and
+ * says nothing about speakers. No fold inside the fold.
  *
- * Several debates of ONE sitting at one step (08.12.2026, the budget's
- * fifteen, 495 d.B. XXVIII) are one fold: „15 Debatten in der 91. Sitzung,
- * 08. bis 10.07.2026: 372 Wortmeldungen". The record does not say what each
- * was about (each links the same agenda), so fifteen identical lines could
- * not be told apart; inside the fold a „Nicht im Monitor" sentence says so
- * and links the agenda, and each debate stands under its label „Debatte 1 ·
- * 08.07.2026 · 28 Wortmeldungen" with its list, no fold inside the fold.
- * Debates of different sittings stay lines of their own.
+ * SEVERAL DEBATES OF ONE SITTING draw their tables only once the fold has
+ * been opened, and keep them after (08.12.2026, maintainer). The budget's
+ * page (495 d.B. XXVIII) carried 444 speeches in these tables, some 2,000
+ * components a phone had to hydrate before the page answered; the fold's
+ * summary, the gap sentence with the agenda, the term and each debate's
+ * label stay in the server's HTML. Accepted cost: find-in-page and a
+ * reader without JavaScript see the names only once it is opened. A single
+ * debate, and debates of different sittings, render as before.
  *
- * ONE FOLD PER STEP (08.12.2026, maintainer: the lines „floated" between the
- * frame and the comparison). In „Im Parlament" a step's debates stand in one
- * fold like „Dokumente (2)", at the level of the step's other labels
- * (`FoldSection` `sm`, h4): „Debatte (6 Wortmeldungen)" for one debate,
- * „Debatten (15)" for several (one debate per step on 2,225 of 2,245 steps
- * with debates in the caches; two on 4; the budget's 15 to 17 on 16).
- * Inside, a single debate opens with its day and sitting; several stand as
- * before, each under its line. On an Anliegen the same fold stands under the
- * step's frame as an h3 (`level` 3), at the size of the chapter's other
- * sub-sections (08.12.2026, maintainer: the record stood in the frame there
- * and outside it in „Im Parlament", which read as two forms of one thing).
+ * THE SPEECHES are a table (`SpeechList`): a row per speech in
+ * Parliament's order, its columns name, Klub (and Land), Wortmeldungsart,
+ * protocol page and video, under a head; below a sheet of 36rem the rows
+ * stack and the head goes. It replaced, the same day, a list of one
+ * wrapping line per speech, which was hard to scan: a reader looks down a
+ * column for who spoke for or against, or where a speech stands in the
+ * minutes. Replaced too: one closed line per debate under the step's frame
+ * (`Disclosure`), which floated between the frame and the comparison.
  *
  * No figure per person or per Klub, no order but Parliament's, no filter.
  */
 import type { ParliamentDebate } from '#shared/types'
-import { type DebateGroup, debateGroupsOf, debateLeadDe, debateSummaryDe, protocolLabelDe, protocolPageDe, sittingDebateLabelDe, sittingGapPartsDe, sittingSummaryDe, speechCountDe } from '~/utils/parliamentRecord'
+import { type DebateGroup, debateFoldHeadingDe, debateGroupsOf, debateLeadDe, debateSummaryDe, protocolLabelDe, protocolPageDe, sittingDebateLabelDe, sittingGapPartsDe, sittingSummaryDe } from '~/utils/parliamentRecord'
 
 const props = withDefaults(defineProps<{
   debates: readonly ParliamentDebate[]
-  /** One fold for the step's debates; false draws a line per debate (no page uses it since 08.12.2026, kept for a row that names them). */
-  fold?: boolean
-  /** The fold's heading: an h4 label under a step's h3 („Im Parlament"), an h3 under a step's chapter (an Anliegen). */
+  /** The fold's heading: an h4 label of a step (`Im Parlament`, „Weitere Meldungen"), an h3 under an Anliegen's step. */
   level?: 3 | 4
-}>(), { fold: true, level: 4 })
+}>(), { level: 4 })
 
-/* „Debatte (6 Wortmeldungen)", „Debatte" without speeches, „Debatten (15)". */
-const foldHeading = computed(() => {
-  if (props.debates.length !== 1) return `Debatten (${props.debates.length})`
-  const n = props.debates[0]!.speeches.length
-  return n ? `Debatte (${speechCountDe(n)})` : 'Debatte'
-})
-/* One debate in the fold: its day and sitting open it, its list follows unfolded. */
-const single = computed(() => (props.fold && props.debates.length === 1 && props.debates[0]!.speeches.length ? props.debates[0]! : null))
+const foldHeading = computed(() => debateFoldHeadingDe(props.debates))
+/* One debate with speeches: its day and sitting open the fold, its list follows. */
+const single = computed(() => (props.debates.length === 1 && props.debates[0]!.speeches.length ? props.debates[0]! : null))
+
+/* Whether the fold has been opened once: the tables of a sitting's several debates wait for it (header). */
+const opened = ref(false)
+const onToggle = (open: boolean) => {
+  if (open) opened.value = true
+}
 
 /* A debate alone, or the debates of one sitting together (`debateGroupsOf`). */
 const groups = computed(() => debateGroupsOf(props.debates))
@@ -79,8 +76,8 @@ const gapOf = (g: Extract<DebateGroup, { kind: 'sitting' }>) => sittingGapPartsD
 </script>
 
 <template>
-  <!-- „Im Parlament": one fold for the step, its content open inside it (no fold in the fold). -->
-  <FoldSection v-if="fold" :heading="foldHeading" :size="level === 3 ? 'lg' : 'sm'" :level="level">
+  <!-- One fold for the step, its content open inside it (no fold in the fold). -->
+  <FoldSection :heading="foldHeading" :size="level === 3 ? 'lg' : 'sm'" :level="level" @toggle="onToggle">
     <div class="space-y-4 pb-2">
       <div class="flex flex-wrap items-center text-sm text-ink-secondary">
         <TermNote term="wortmeldungsart" />
@@ -97,7 +94,7 @@ const gapOf = (g: Extract<DebateGroup, { kind: 'sitting' }>) => sittingGapPartsD
           </GapNote>
           <div v-for="(debate, j) in group.debates" :key="j" class="space-y-2">
             <p class="text-sm font-medium text-ink">{{ sittingDebateLabelDe(j, debate) }}</p>
-            <SpeechList :speeches="debate.speeches" />
+            <SpeechList v-if="opened" :speeches="debate.speeches" />
           </div>
         </div>
         <div v-else-if="group.debate.speeches.length" class="space-y-2">
@@ -111,41 +108,4 @@ const gapOf = (g: Extract<DebateGroup, { kind: 'sitting' }>) => sittingGapPartsD
       </template>
     </div>
   </FoldSection>
-  <!-- On an Anliegen, where the row „Debatte" names them: a line per debate, folded. -->
-  <div v-else class="space-y-1">
-    <template v-for="(group, i) in groups" :key="i">
-      <!-- Several debates of one sitting (the budget's fifteen): one fold,
-           the gap first — the record does not say what each was about —,
-           then each debate under its label, no fold inside the fold. -->
-      <Disclosure v-if="group.kind === 'sitting'">
-        <template #summary>{{ sittingSummaryDe(group) }}</template>
-        <div class="mt-1 space-y-3 pb-2">
-          <GapNote kind="outOfScope" class="text-sm text-ink-secondary">
-            {{ gapOf(group).before }}<ExternalLink v-if="gapOf(group).href" :href="gapOf(group).href!" class="link-inline">{{ gapOf(group).link }}</ExternalLink>{{ gapOf(group).after }}
-          </GapNote>
-          <div class="flex flex-wrap items-center text-sm text-ink-secondary">
-            <TermNote term="wortmeldungsart" />
-          </div>
-          <div v-for="(debate, j) in group.debates" :key="j" class="space-y-2">
-            <p class="text-sm font-medium text-ink">{{ sittingDebateLabelDe(j, debate) }}</p>
-            <SpeechList :speeches="debate.speeches" />
-          </div>
-        </div>
-      </Disclosure>
-      <Disclosure v-else-if="group.debate.speeches.length">
-        <template #summary>{{ debateSummaryDe(group.debate) }}</template>
-        <div class="mt-1 pb-2">
-          <div class="flex flex-wrap items-center text-sm text-ink-secondary">
-            <TermNote term="wortmeldungsart" />
-          </div>
-          <SpeechList class="mt-2" :speeches="group.debate.speeches" />
-        </div>
-      </Disclosure>
-      <!-- The Bundesrat's debate without a speakers' table: its pages, nothing about who spoke. -->
-      <p v-else class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-ink">
-        <span>{{ debateLeadDe(group.debate) }}:</span>
-        <ExternalLink v-for="(page, k) in group.debate.protocol" :key="k" :href="page.url" class="link-quiet tap-target">{{ k === 0 ? protocolLabelDe(page) : protocolPageDe(page) }}</ExternalLink>
-      </p>
-    </template>
-  </div>
 </template>

@@ -25,9 +25,11 @@ function detail(root: AnliegenRoot, c: AnliegenContent): AnliegenDetail {
 const VB: AnliegenRoot = { gp: 'XXVIII', kind: 'volksbegehren', inr: 98 }
 const BI: AnliegenRoot = { gp: 'XXVIII', kind: 'buergerinitiative', inr: 5 }
 
-/** Each section as its heading and the keys of its rows. */
-function rowKeys(d: AnliegenDetail): Record<string, string[]> {
-  return Object.fromEntries(anliegenSections(d).map((s) => [s.id, s.rows.map((r) => r.key)]))
+/** Each section's record as „debates/articles" counts; a section that shows neither is absent. */
+function recordCounts(d: AnliegenDetail): Record<string, string> {
+  return Object.fromEntries(anliegenSections(d)
+    .filter((s) => s.record.debates.length || s.record.articles.length)
+    .map((s) => [s.id, `${s.record.debates.length}/${s.record.articles.length}`]))
 }
 
 describe('the reduced record keeps the speeches and the articles', () => {
@@ -53,15 +55,16 @@ describe('at the step where it happened', () => {
       ['erste-lesung-nr', '2025-07-11', 8],
       ['plenum-nr', '2025-09-24', 8],
     ])
-    const keys = rowKeys(d)
-    expect(keys['erste-lesung']).toEqual(['debatte', 'meldungen'])
-    expect(keys.nationalrat).toContain('debatte')
-    expect(keys.nationalrat).toContain('meldungen')
+    const counts = recordCounts(d)
+    expect(counts['erste-lesung']).toMatch(/^1\/[1-9]/)
+    expect(counts.nationalrat).toMatch(/^1\/[1-9]/)
+    // A step with a debate and no fact row still gets its section: no rows, its record.
+    expect(anliegenSections(d).find((s) => s.id === 'erste-lesung')!.rows).toEqual([])
     // The rail links the section where it renders.
     expect(anliegenRail(d).find((r) => r.id === 'erste-lesung')?.href).toBe('#erste-lesung')
     // The arrival's article stands with the Einlangen, placed by the monitor.
-    const arrival = anliegenSections(d).find((s) => s.id === 'eingebracht')!.rows.find((r) => r.key === 'meldungen')
-    expect(arrival?.articles?.map((a) => [a.title, a.placedBy])).toEqual([
+    const arrival = anliegenSections(d).find((s) => s.id === 'eingebracht')!.record
+    expect(arrival.articles.map((a) => [a.title, a.placedBy])).toEqual([
       ['Nationalrat beschließt Novelle zum Universitätsgesetz', 'parlament'],
       ['Neu im Verfassungsausschuss', 'monitor'],
     ])
@@ -70,13 +73,11 @@ describe('at the step where it happened', () => {
   // 5/BI XXVIII: the plenary's debate on the Sammelbericht at the Nationalrat's step.
   it('puts the plenary’s debate at the Nationalrat’s step (5/BI XXVIII)', () => {
     const d = detail(BI, content('XXVIII-BI-5'))
-    const keys = rowKeys(d)
-    expect(keys.nationalrat).toContain('debatte')
-    expect(keys.ausschuss).toContain('meldungen')
-    // Each section knows what it shows, for its credit line.
-    const nr = anliegenSections(d).find((s) => s.id === 'nationalrat')!
-    expect(nr.record.debates).toHaveLength(1)
-    expect(nr.record.articles).toEqual([])
+    const counts = recordCounts(d)
+    expect(counts.nationalrat).toBe('1/0')
+    expect(counts.ausschuss).toMatch(/^0\/[1-9]/)
+    // No row carries the record: the rows are the frame's facts.
+    expect(anliegenSections(d).every((s) => s.rows.every((r) => r.facts.length > 0 || r.hearing))).toBe(true)
   })
 
   // Not yet debated: no row, no section, no sentence.
@@ -85,9 +86,8 @@ describe('at the step where it happened', () => {
     const quiet: AnliegenContent = { ...c, correspondence: null, phase: (c.phase ?? []).map((p) => ({ ...p, correspondence: null, stages: (p.stages ?? []).map(({ date, text }) => ({ date, text })) })) }
     const d = detail(BI, quiet)
     expect([d.debates, d.articles]).toEqual([[], []])
-    const rows = Object.values(rowKeys(d)).flat()
-    expect(rows).not.toContain('debatte')
-    expect(rows).not.toContain('meldungen')
+    expect(recordCounts(d)).toEqual({})
+    expect(anliegenSections(d).every((s) => s.unplaced === null)).toBe(true)
     expect(JSON.stringify(anliegenView(d))).not.toMatch(/Debatte|Wortmeldung/)
   })
 
@@ -96,7 +96,18 @@ describe('at the step where it happened', () => {
     const c = content('XXVIII-BI-5')
     const extra: AnliegenContent = { ...c, correspondence: [...(c.correspondence ?? []), { additional: false, title: 'Ab Oktober in Kraft: vieles', date: '29.09.2026', url: '/aktuelles/pk/jahr_2026/pk1#X' }] }
     const sections = anliegenSections(detail(BI, extra))
-    const last = sections.at(-1)!.rows.at(-1)!
-    expect([last.key, last.title, last.articles?.map((a) => a.title)]).toEqual(['weitere-meldungen', 'Weitere Meldungen', ['Ab Oktober in Kraft: vieles']])
+    expect(sections.at(-1)!.unplaced?.articles.map((a) => a.title)).toEqual(['Ab Oktober in Kraft: vieles'])
+    expect(sections.at(-1)!.record.articles.map((a) => a.title)).not.toContain('Ab Oktober in Kraft: vieles')
+    expect(sections.slice(0, -1).every((s) => s.unplaced === null)).toBe(true)
+  })
+
+  // A debate no step of the item takes (a Petition's first reading) goes with the unplaced articles, not to the last step.
+  it('lists a debate without a step under „Weitere Meldungen", not as the last step’s', () => {
+    const d = detail(BI, content('XXVIII-BI-5'))
+    const stray = { ...d.debates.find((x) => x.step === 'plenum-nr')!, step: 'erste-lesung-nr' as const }
+    const sections = anliegenSections({ ...d, debates: [...d.debates, stray] })
+    const last = sections.at(-1)!
+    expect(last.unplaced?.debates).toEqual([stray])
+    expect(last.record.debates).not.toContain(stray)
   })
 })

@@ -47,13 +47,14 @@ import { carriesDraft, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
+import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
 import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME } from '#shared/utils/laender'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
-import type { ParliamentPartKey } from './parliamentRecord'
+import type { ParliamentStepKey } from './parliamentRecord'
 import { listDe } from './geltendeFassung'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
@@ -81,14 +82,17 @@ export interface Station {
   /**
    * Plain-text facts, rendered joined by " · ". Temporal, never causal:
    * "nach der Begutachtung", not "durch die Stellungnahmen" (framing rule).
+   * Empty where the station tells its facts in lines (`factLines`): read
+   * them through `stationFacts` or `railSpeech`, never here alone.
    */
   facts: string[]
   /**
-   * The same facts in lines, where a station has more than one thing to
-   * tell (08.12.2026): the Parlament row, one line per step the item
-   * reached (`parliamentLinesDe`). `facts` is then these lines flattened,
-   * for whatever only counts or searches them; build both with `lined`.
-   * Absent: the facts are one line.
+   * The facts in lines, where a station has more than one thing to tell
+   * (08.12.2026): the Parlament row, one line per step the item reached
+   * (`parliamentLinesDe`). Then the ONE home of its facts — `facts` stays
+   * empty (`lined`), so no spread that changes one can leave the other
+   * behind; the flat list is derived where it is read (`stationFacts`).
+   * Absent: the facts are one line, in `facts`.
    */
   factLines?: string[][]
   /** The comparison this station produced, as the question it answers; null
@@ -487,7 +491,7 @@ function amendedStations(d: ParliamentFacts): TextChanges {
  * reads the documents rather than the claim. A comparison is resolved from
  * the draft's own document list (`server/utils/diff/stationDocuments.ts`),
  * so for the 1:n case above the whole chain is on the OTHER Vorlage's
- * documents: offering the pair would land on „Im Plenum wurde keine
+ * documents: offering the pair would land on „Im Nationalrat wurde keine
  * geänderte Fassung veröffentlicht" — the same false negative one screen
  * further on. The fact line says what happened; the link is only offered
  * where there is a text behind it.
@@ -642,8 +646,10 @@ export type RowPart = { text: string; href?: string }
  * des Nationalrates". The numbers and the session are parts with an `href`
  * for the template to link; `text` is the row as plain text.
  *
- * By Klub, never a deputy by name (docs/decisions/framing.md, „A Klub is
- * named where the source names it"). A motion whose movers could not be
+ * By Klub: the movers sign a motion as a group, the Klub's act, and a
+ * member is named only for an act the record gives as their own
+ * (docs/decisions/legal.md, „A holder of public office is named …";
+ * framing.md, „A Klub is named where the source names it"). A motion whose movers could not be
  * named (`AdoptedAmendment.moverClubs` null) stands by its number alone:
  * one thing less, never some of its Klubs. The motion's own vote is not
  * shown; the third reading's row stands beside it („Club votes").
@@ -780,6 +786,19 @@ export function mergedStandDe(e: EnactmentInfo, item: ParliamentItem = 'rv'): {
   return { lead, link, tail, text: `${lead}${label}${tail}` }
 }
 
+/**
+ * Since when the Bundesrat has the text the Nationalrat decided, while it
+ * has not decided itself and nothing is promulgated: the day it arrived
+ * there, where the window for input is still open or the house status says
+ * the Bundesrat has it (`STATUS_AT_BUNDESRAT`); else null. One predicate
+ * for „Stand" (`decidedStandDe`) and the rail's step line
+ * (`parliamentStepsDe`), so the two cannot disagree about where the text is.
+ */
+function atBundesratSince(e: EnactmentInfo): string | null {
+  if (e.bgblNumber || e.bundesratDecidedAt) return null
+  return e.filingOpen || e.houseStatus === STATUS_AT_BUNDESRAT ? e.bundesratArrivedAt ?? null : null
+}
+
 /** A Beschluss and nothing said about its text — after an Einspruch, and
  *  where the record carries no text list (14.11.2026, `amendedStations`). */
 const DECIDED_TEXT_DE = 'Der Nationalrat hat den Text beschlossen.'
@@ -806,9 +825,8 @@ function decidedStandDe(e: EnactmentInfo, today: string): string {
   if (e.bgblNumber) return DECIDED_TEXT_DE
   // At the Bundesrat: the window is still open there, and this is
   // the step the text is at.
-  if ((e.filingOpen || e.houseStatus === '4') && e.bundesratArrivedAt && !e.bundesratDecidedAt) {
-    return `Der Nationalrat hat den Text beschlossen; der Bundesrat befasst sich seit ${formatDateDe(e.bundesratArrivedAt)} damit.`
-  }
+  const atBundesrat = atBundesratSince(e)
+  if (atBundesrat) return `Der Nationalrat hat den Text beschlossen; der Bundesrat befasst sich seit ${formatDateDe(atBundesrat)} damit.`
   return PARLIAMENT_OUTCOME_DE.decided
 }
 
@@ -947,12 +965,9 @@ export function objectionFollowUpDe(o: BundesratObjection): string | null {
  * happen gets no line.
  * ------------------------------------------------------------------ */
 
-/** A step of „Im Parlament" with a sub-section: every part but „Weitere Meldungen". */
-export type ParliamentStepId = Exclude<ParliamentPartKey, 'meldungen'>
-
 /** A step a Parlament row lists, and its words. */
 export interface ParliamentStepFact {
-  step: ParliamentStepId
+  step: ParliamentStepKey
   text: string
 }
 
@@ -1013,8 +1028,9 @@ export function parliamentStepsDe(e: EnactmentInfo | null | undefined): Parliame
     const shown = noObjection ?? decisions[0]
     const word = noObjection ? 'kein Einspruch' : shown ? 'Zustimmung' : 'Beschluss'
     steps.push({ step: 'bundesrat', text: `im Bundesrat: ${word}${onDayDe(shown?.date ?? e.bundesratDecidedAt)}` })
-  } else if (decided && !e.bgblNumber && (e.filingOpen || e.houseStatus === '4') && e.bundesratArrivedAt) {
-    steps.push({ step: 'bundesrat', text: `im Bundesrat seit ${formatDateDe(e.bundesratArrivedAt)}` })
+  } else if (decided) {
+    const since = atBundesratSince(e)
+    if (since) steps.push({ step: 'bundesrat', text: `im Bundesrat seit ${formatDateDe(since)}` })
   }
   return steps
 }
@@ -1111,11 +1127,20 @@ export const PARLIAMENT_HISTORY_SOURCES: SourceEntry[] = [{ what: 'Verlauf', pub
 const kept = (...facts: (string | null | undefined)[]): string[] =>
   facts.filter((f): f is string => Boolean(f))
 
-/** A station's facts in lines (`Station.factLines`), and the same facts
- *  flattened; an empty line is dropped, so no line stands blank. */
+/** A station's facts in lines (`Station.factLines`), its one home of them;
+ *  an empty line is dropped, so no line stands blank. */
 function lined(lines: readonly string[][]): Pick<Station, 'facts' | 'factLines'> {
-  const shown = lines.filter((l) => l.length > 0)
-  return { facts: shown.flat(), factLines: shown }
+  return { facts: [], factLines: lines.filter((l) => l.length > 0) }
+}
+
+/** A station's facts in lines: its `factLines`, or its `facts` as one line; none where it has none. */
+export function stationLines(s: Pick<Station, 'facts' | 'factLines'>): string[][] {
+  return s.factLines ?? (s.facts.length ? [s.facts] : [])
+}
+
+/** A station's facts as one list, whether it tells them in one line or in several. */
+export function stationFacts(s: Pick<Station, 'facts' | 'factLines'>): string[] {
+  return stationLines(s).flat()
 }
 
 /**
@@ -1189,7 +1214,7 @@ function parliamentLinesDe(d: ParliamentFacts, e: EnactmentInfo, today: string):
   const lineOf = (step: 'ausschuss' | 'nationalrat') => {
     const found = lines.find((l) => l.step === step)
     if (found) return found
-    const later: ParliamentStepId[] = step === 'ausschuss' ? ['nationalrat', 'bundesrat'] : ['bundesrat']
+    const later: ParliamentStepKey[] = step === 'ausschuss' ? ['nationalrat', 'bundesrat'] : ['bundesrat']
     const at = lines.findIndex((l) => later.includes(l.step))
     const line = { step, facts: [step === 'ausschuss' ? 'im Ausschuss' : 'im Nationalrat'] }
     lines.splice(at < 0 ? lines.length : at, 0, line)
@@ -1651,7 +1676,7 @@ function vorlageItemStations(d: VorlageDetail, ctx: VorlageStationContext, today
     {
       ...parlament,
       state: parlament.state === 'never' || parlament.state === 'open' ? 'done' : parlament.state,
-      ...lined([kept(itemCopyDe(d).word, arrival, changes, count), ...(parlament.factLines ?? [parlament.facts])]),
+      ...lined([kept(itemCopyDe(d).word, arrival, changes, count), ...stationLines(parlament)]),
       ...(own ? { arrivalComparison: own } : {}),
     },
     bgbl,
@@ -2006,7 +2031,7 @@ export function railSpeech(list: readonly Station[]): RailSpeech[] {
   const reached = (s: Station) => s.state === 'done' || s.state === 'current'
   return list.map((s, i) => {
     const silent = !reached(s) && list.slice(0, i).some((earlier) => !reached(earlier) && !earlier.trail)
-    const lines = silent ? [] : s.factLines ?? (s.facts.length ? [s.facts] : [])
+    const lines = silent ? [] : stationLines(s)
     return {
       silent,
       lines,

@@ -3,13 +3,16 @@
  * with two rules added and one changed.
  *
  * One in front: a change of the query alone, on the same page, is a change
- * of state and not a navigation, and never scrolls. Why (02.10.2026): the
- * step toggle of the § comparison writes `?von=…&bis=…` with
- * `router.replace`. On a page reached by a deep link
- * (`#textvergleich-parlament`) the first switch also dropped the hash, and
- * Nuxt reads „same path, hash gone" as a link to the top of the page — the
- * reader landed at the page header. Keeping the hash is no way out either:
- * then every switch scrolls to that anchor, which may be another section.
+ * of state and not a navigation, and never scrolls. The pages write their
+ * state into the query with `router.replace` — the list's filters
+ * (`useDraftFilters`, the start page), the sources of a list (`quellen`,
+ * `useSourceChoice`), an opened row of `/rechtslage` (`?zeile=`). Such a
+ * write from a page reached by a deep link drops the hash, and Nuxt reads
+ * „same path, hash gone" as a link to the top of the page: the reader
+ * landed at the page header (02.10.2026, first met at the § comparison's
+ * step toggle, since removed). Keeping the hash is no way out
+ * either: then every write scrolls to that anchor, which may be another
+ * section.
  *
  * One changed: a hash lands where the first load lands it (`hashAnchor`),
  * on the stand-in an anchor in a sticky head names (`data-anchor-target`),

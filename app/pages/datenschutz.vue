@@ -319,7 +319,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Quellen veröffentlichen ihre Namen. Das ist kein Grund, sie
         weiterzuverbreiten:
         <strong class="font-semibold text-ink">Der Monitor nennt keine
-          Privatperson.</strong>
+          Privatperson, die eine Stellungnahme einbringt.</strong>
         Ihre Stellungnahmen stehen „Ohne Namen“ und werden gezählt.
       </p>
       <ul>
@@ -341,7 +341,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           Wer ein öffentliches Amt hat, wird für eine eigene Handlung in
           diesem Amt genannt, so wie die amtliche Quelle es tut: Mitglieder
           des Nationalrates, des Bundesrates, eines Landtages und der
-          Regierungen, die Präsidentin oder der Präsident des
+          Regierungen, Staatssekretärinnen und Staatssekretäre, die
+          Präsidentin oder der Präsident des
           Rechnungshofes, Volksanwältinnen und Volksanwälte. Eigene
           Handlungen sind eine Wortmeldung in einer Debatte, eine
           überreichte Petition, die Berichterstattung im Ausschuss eines
@@ -365,7 +366,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         </li>
         <li>
           Titel der Parlamentskorrespondenz zitiert der Monitor unverändert;
-          sie können Personen nennen, über die das Parlament berichtet.
+          sie können Personen nennen, über die das Parlament berichtet, auch
+          solche ohne öffentliches Amt.
         </li>
         <li>
           Wer der Europäischen Kommission eine Rückmeldung gegeben hat, liest

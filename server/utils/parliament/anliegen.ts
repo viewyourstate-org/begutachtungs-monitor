@@ -78,7 +78,8 @@ import { parseGermanDate, parseIsoDate } from './dates'
 import { readClubVote } from './clubVote'
 import { isFilingOpen, mapDocuments, type RawDocumentGroup } from './detailJson'
 import { assignArticles, reduceCorrespondence, type RawCorrespondence } from './correspondence'
-import { isDebateStageText, readDebates, reduceProtocolRefs, reduceSpeechTable, type RawProtocolRef, type RawSpeechTable } from './debates'
+import { isDebateStageText, readDebates, reduceProtocolRefs, reduceSpeechTable } from './debates'
+import type { RawProtocolRef, RawSpeechTable } from './phases'
 import { extractLinks, stripHtmlToText } from './htmlText'
 import { topicsOf } from './topics'
 import type { VorlageRow } from './list101'
@@ -1085,10 +1086,16 @@ export function endedWithPeriod(course: Pick<AnliegenCourse, 'end'>, itemGp: str
  * The page of one Anliegen from its record and the counts of list 143 — the
  * pure half of `getAnliegenDetail`. `names[]` is reduced here as well, so a
  * record that was not reduced before still lets no private name through:
- * only the presenters, a member's name only beside their page.
+ * only the presenters, a member's name only beside their page. `course`
+ * where the caller has read it already (`getAnliegenDetail`, for the
+ * reports it reads for a hearing), so it is read once.
  */
-export function assembleAnliegenDetail(root: AnliegenRoot, content: AnliegenContent, counts: AnliegenCounts): AnliegenDetail {
-  const course = readAnliegenCourse(content, root.kind)
+export function assembleAnliegenDetail(
+  root: AnliegenRoot,
+  content: AnliegenContent,
+  counts: AnliegenCounts,
+  course: AnliegenCourse = readAnliegenCourse(content, root.kind),
+): AnliegenDetail {
   return {
     root,
     title: anliegenTitleOf(stripHtmlToText(content.title ?? '')),

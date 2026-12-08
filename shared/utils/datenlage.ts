@@ -655,7 +655,7 @@ const BUND: DatenlageSource = {
     // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). The committee's
     // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101).
     vote: { source: 'published', monitor: 'all', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; eine Abstimmung im Ausschuss nennen die Daten des Verfahrens nicht' },
-    texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Plenum, Gesetz' },
+    texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
     // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
   },

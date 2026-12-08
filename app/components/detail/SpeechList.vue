@@ -15,7 +15,7 @@
  * `DebateList`, once per debate.
  */
 import type { DebateSpeech } from '#shared/types'
-import { PARLIAMENT_RECORD_DE, protocolPageDe, speakerAffiliationDe } from '~/utils/parliamentRecord'
+import { PARLIAMENT_RECORD_DE, protocolPageDe, speakerAffiliationDe, speakerNameCellDe } from '~/utils/parliamentRecord'
 import { TABLE, TABLE_HEAD, TABLE_HEAD_CELL } from '~/utils/table'
 
 const props = defineProps<{
@@ -45,7 +45,9 @@ const CELL = 'block px-3 @[36rem]:table-cell @[36rem]:py-2 @[36rem]:align-baseli
       <tbody class="text-ink [&>tr+tr>*:first-child]:border-t [&>tr+tr>*:first-child]:border-hairline @[36rem]:[&>tr+tr>*]:border-t @[36rem]:[&>tr+tr>*]:border-hairline">
         <tr v-for="(speech, j) in speeches" :key="j" class="block py-2 @[36rem]:table-row @[36rem]:py-0">
           <th scope="row" :class="CELL" class="pt-0 text-left font-normal @[36rem]:pt-2">
-            <ExternalLink v-if="speech.name && speech.personUrl" :href="speech.personUrl" class="link-quiet">{{ speech.name }}</ExternalLink>
+            <ExternalLink v-if="speakerNameCellDe(speech).href" :href="speakerNameCellDe(speech).href!" class="link-quiet">{{ speakerNameCellDe(speech).text }}</ExternalLink>
+            <!-- The cell failed the member-page check: said, muted, never a blank row. -->
+            <span v-else class="text-ink-muted">{{ speakerNameCellDe(speech).text }}</span>
           </th>
           <td :class="CELL" class="inline-block pr-0 text-ink-secondary @[36rem]:pr-3 @[36rem]:text-ink">{{ speakerAffiliationDe(speech) ?? '' }}</td>
           <td :class="CELL" class="inline-block pl-1 text-ink-secondary @[36rem]:pl-3"><span v-if="speakerAffiliationDe(speech) && speech.kind" aria-hidden="true" class="@[36rem]:hidden">·&nbsp;</span>{{ speech.kind ?? '' }}</td>

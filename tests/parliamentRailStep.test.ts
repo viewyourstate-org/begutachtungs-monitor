@@ -9,16 +9,17 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { EnactmentInfo } from '../shared/types'
-import { findBundesratArrival, findBundesratDecisions, findCommitteeDates, findCommitteeReport, findHouseDecisionDate, type RawPhase } from '../server/utils/parliament/detailJson'
-import { readDebates, type RawDebatePhase } from '../server/utils/parliament/debates'
-import { laterStations, parliamentRailStep, parliamentStepDe } from '../app/utils/spine'
+import { findBundesratArrival, findBundesratDecisions, findCommitteeDates, findCommitteeReport, findHouseDecisionDate } from '../server/utils/parliament/detailJson'
+import { readDebates } from '../server/utils/parliament/debates'
+import type { RawVerlaufPhase } from '../server/utils/parliament/phases'
+import { laterStations, parliamentRailStep, parliamentStepDe, stationFacts } from '../app/utils/spine'
 import { parliamentStepAnchor } from '../app/utils/parliamentParts'
 
 // Inside the Kundmachung's window of the decisions below.
 const TODAY = '2026-07-20'
 
-function phaseOf(name: string): RawPhase[] {
-  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawPhase[] } }).content.phase
+function phaseOf(name: string): RawVerlaufPhase[] {
+  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawVerlaufPhase[] } }).content.phase
 }
 
 function enactment(overrides: Partial<EnactmentInfo> = {}): EnactmentInfo {
@@ -58,7 +59,7 @@ describe('the days of the committee step, from the Verlauf', () => {
   it('reads a Zuweisung without a report, and no day where there is no stage', () => {
     expect(findCommitteeDates(phaseOf('XXVIII-A-149'))).toEqual({ assignedAt: '2025-05-22', reportedAt: null })
     expect(findCommitteeDates(null)).toEqual({ assignedAt: null, reportedAt: null })
-    expect(findCommitteeDates([{ name: 'Ausschussberatungen NR', stages: [{ text: 'Verfassungsausschuss : Selbständiger Antrag', date: '22.10.2026' }] }] as RawPhase[]))
+    expect(findCommitteeDates([{ name: 'Ausschussberatungen NR', stages: [{ text: 'Verfassungsausschuss : Selbständiger Antrag', date: '22.10.2026' }] }] as RawVerlaufPhase[]))
       .toEqual({ assignedAt: null, reportedAt: null })
   })
 
@@ -92,7 +93,7 @@ describe('the Parlament row: one line per step reached', () => {
       ['im Nationalrat geändert beschlossen am 07.07.2026', VOTE],
     ])
     // The flat facts are the same, line after line.
-    expect(parlament(DECIDED).facts).toEqual(['im Ausschuss: Bericht am 30.06.2026', 'im Nationalrat beschlossen am 07.07.2026', VOTE])
+    expect(stationFacts(parlament(DECIDED))).toEqual(['im Ausschuss: Bericht am 30.06.2026', 'im Nationalrat beschlossen am 07.07.2026', VOTE])
   })
 
   it('at the Bundesrat while its window is open: „im Bundesrat seit …" below the Nationalrat’s line', () => {
@@ -173,7 +174,7 @@ describe('the Parlament row: one line per step reached', () => {
       .toEqual([['erste Lesung am 22.05.2025'], ['im Ausschuss: Bericht am 30.06.2025']])
     // 149/A XXVIII: first reading and Zuweisung on 22.05.2025, the Zuweisung after it.
     const phase = phaseOf('XXVIII-A-149')
-    const a149 = enactment({ debates: readDebates(phase as RawDebatePhase[]), committeeAssignedAt: findCommitteeDates(phase).assignedAt })
+    const a149 = enactment({ debates: readDebates(phase as RawVerlaufPhase[]), committeeAssignedAt: findCommitteeDates(phase).assignedAt })
     expect(parliamentStepDe(a149)?.text).toBe('im Ausschuss seit 22.05.2025')
     expect(lines(a149)).toEqual([['im Ausschuss seit 22.05.2025']])
   })

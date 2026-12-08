@@ -21,7 +21,8 @@
  *   1. Parliament's phase;
  *   2. an arrival's title („Neu im …", „Vorlagen: …") → the arrival;
  *   3. the first of „Bundesrat", „Nationalrat", „…ausschuss" in the title →
- *      that chamber's or committee's step, where the record has it;
+ *      that chamber's or committee's step, where the record has it (a
+ *      committee „des Bundesrates" is the Bundesrat's);
  *   4. the day, where it falls in exactly one step's span of stage dates;
  *   5. else unplaced: the page lists it apart and says nothing of a step
  *      („Ab Oktober in Kraft: …", after the procedure).
@@ -32,8 +33,8 @@
 import type { CorrespondenceArticle, ParliamentStep } from '../../../shared/types'
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { parseGermanDate } from './dates'
-import { stepOfPhase, type RawDebatePhase } from './debates'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
+import { stepOfPhase, type RawVerlaufPhase } from './phases'
 
 /** One link of `correspondence[]` as the record gives it. */
 export interface RawCorrespondence {
@@ -44,16 +45,23 @@ export interface RawCorrespondence {
 }
 
 /** A phase as the placing reads it: its name, its stages' days, and its own articles. */
-export interface RawCorrespondencePhase extends RawDebatePhase {
+export interface RawCorrespondencePhase extends RawVerlaufPhase {
   correspondence?: RawCorrespondence[] | null
 }
 
 const ARTICLE_PATH = /^\/aktuelles\/pk\//
 const ARRIVAL_TITLE = /^(?:Neu im\b|Vorlagen?\s*[:.])/i
-/** The words of a title that name a step, by where they stand: the first one wins. */
+/**
+ * The words of a title that name a step, by where they stand: the first one
+ * wins. A committee named as the Bundesrat's („EU-Ausschuss des
+ * Bundesrates: …") is the Bundesrat's, not the Nationalrat's committee: its
+ * word stands where „Ausschuss" stands, and at a tie the earlier entry here
+ * wins, so it comes before the plain committee.
+ */
 const STEP_WORDS: readonly { cue: 'br' | 'nr' | 'ausschuss'; re: RegExp }[] = [
   { cue: 'br', re: /\bBundesr(?:at|ates|äte|ätin)\b/ },
   { cue: 'nr', re: /\bNationalr(?:at|ates|äte|ätin)\b/ },
+  { cue: 'br', re: /ausschuss(?:es)?(?=\s+des\s+Bundesrate?s\b)/i },
   { cue: 'ausschuss', re: /ausschuss(?:es)?\b/i },
 ]
 

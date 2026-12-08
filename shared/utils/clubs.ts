@@ -6,9 +6,11 @@
  * The clubs of earlier periods since 15.11.2026, each read off a vote record
  * of its time and written as Parliament writes it there: B „BZÖ" (300 d.B.
  * XXIII, 2200 d.B. XXIV), T „STRONACH" (2200 d.B. XXIV, 100 d.B. XXV), P
- * „PILZ" (100 d.B. XXVI), J „JETZT" (560 d.B. XXVI). Code „A" stands on
+ * „PILZ" (100 d.B. XXVI), J „JETZT" (560 d.B. XXVI); L „Liberales Forum"
+ * from the speakers' tables (below). Code „A" stands on
  * members without a club (13 presenters of Petitionen) and in no vote
- * record; it stays unknown and is left out. It is the Bundesrat's „OF"
+ * record; it stays out of this table, and a speech's Klub cell reads it
+ * „ohne Klub" (`WITHOUT_KLUB_LETTER`). It is the Bundesrat's „OF"
  * („ohne Fraktion"): list 101 writes „OF" for the presenters with `frak_code`
  * „A" of PET-BR 23, 24 and 40, and the Bundesrat's „mehrstimmig (dafür: V,
  * G, tlw. A; …)" puts „A" where its club lists put „OF". No Klub either
@@ -35,6 +37,11 @@ export const CLUB_NAMES: Readonly<Record<string, string>> = {
   T: 'STRONACH',
   P: 'PILZ',
   J: 'JETZT',
+  // Liberales Forum (08.12.2026): in the speakers' tables of its time,
+  // „(L)" (15 speeches in the caches, first readings and plenary). No vote
+  // record in the caches carries the code, so the name is the Klub's own,
+  // written out, not an abbreviation of ours.
+  L: 'Liberales Forum',
 }
 
 /**
@@ -67,3 +74,13 @@ export const KLUB_NAMES: ReadonlySet<string> = new Set(Object.values(CLUB_NAMES)
  * 24 and 40, whose `frak_code` „A" list 101 writes „OF".
  */
 export const WITHOUT_KLUB_CODE = 'OF'
+
+/**
+ * „A": the same members' letter code (above), and the code of the speakers'
+ * tables for everyone who speaks without a Klub — members who left theirs,
+ * and on the Regierungsbank non-party ministers, the President of the
+ * Rechnungshof and the Volksanwältinnen und Volksanwälte (963 speeches in
+ * the caches, 08.12.2026; „OF" none). Read as „ohne Klub" in a speech's
+ * Klub cell (`speakerAffiliationDe`), as „OF" is.
+ */
+export const WITHOUT_KLUB_LETTER = 'A'

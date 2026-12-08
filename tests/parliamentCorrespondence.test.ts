@@ -75,6 +75,19 @@ describe('assignArticles', () => {
     ])
   })
 
+  // „EU-Ausschuss des Bundesrates": the first step word is „Ausschuss", but the committee is the Bundesrat's.
+  it('places a title naming the Bundesrat’s committee at the Bundesrat', () => {
+    const r = record(
+      [['Ausschussberatungen NR', '01.01.2025', '10.01.2025', []], ['Plenarberatungen NR', '20.01.2025', '21.01.2025', []], ['Ausschussberatungen BR', '28.01.2025', '28.01.2025', []], ['Plenarberatungen BR', '30.01.2025', '30.01.2025', []]],
+      [
+        ['28.01.2025', 'EU-Ausschuss des Bundesrates: Kritik an Lieferkettengesetz'],
+        ['15.03.2025', 'Ausschuss des Bundesrats billigt Hilfspaket'],
+        ['15.03.2025', 'Finanzausschuss des Nationalrates billigt Hilfspaket'],
+      ],
+    )
+    expect(assignArticles(r).map((a) => a.step)).toEqual(['ausschuss-br', 'plenum-br', 'ausschuss-nr'])
+  })
+
   // A step word whose step the record lacks says nothing; the day decides, where it falls in one span only.
   it('places by the day where it falls in exactly one step', () => {
     const r = record(

@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import type { MotionPath, DraftDetail, DraftSummary } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
 import { CARRIES_DRAFT_SHARE, antragPathFor, motionUrl, carriesDraft, draftTookAntragRoute } from '../shared/utils/motionPath'
-import { procedureStatusDe, stations } from '../app/utils/spine'
+import { procedureStatusDe, stationFacts, stations } from '../app/utils/spine'
 import { viewOfDraft } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
 
@@ -95,7 +95,8 @@ describe('the spine on the Antrag route', () => {
   it('skips the Vorlage and reaches the house and the Bundesgesetzblatt', () => {
     const rows = Object.fromEntries(stations(detail()).map((s) => [s.id, s]))
     expect(rows.rv).toMatchObject({ state: 'never', facts: ['keine – als Initiativantrag eingebracht'] })
-    expect(rows.parlament).toMatchObject({ state: 'done', facts: ['Initiativantrag 1065/A', '20.11.2020'] })
+    expect(rows.parlament).toMatchObject({ state: 'done' })
+    expect(stationFacts(rows.parlament!)).toEqual(['Initiativantrag 1065/A', '20.11.2020'])
     expect(rows.bgbl).toMatchObject({ state: 'done', facts: ['BGBl. I Nr. 19/2021'] })
   })
 

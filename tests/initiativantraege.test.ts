@@ -15,7 +15,7 @@ import { mapAntragRow } from '../server/utils/parliament/list101'
 import { assembleVorlageDetail, type VorlageContent } from '../server/utils/parliament/vorlageDetailAssembly'
 import { alsoCarriedDe, carriedDraftsDe, carriedSharesDe } from '../app/utils/itemKind'
 import { listSeparatorDe } from '../app/utils/geltendeFassung'
-import { houseOutcomeOf, vorlageStations, vorlageStatusDe } from '../app/utils/spine'
+import { houseOutcomeOf, stationFacts, vorlageStations, vorlageStatusDe } from '../app/utils/spine'
 import { mergedDe, mergedWithCitation, mergedWithOf } from '../shared/utils/miterledigung'
 import { entwurfFrameCredits, entwurfFrameView } from '../app/utils/entwurfFrame'
 import { viewOfAntrag } from '../app/utils/entryView'
@@ -371,8 +371,8 @@ describe('a Miterledigung is neither a decision nor a lapse (14.11.2026)', () =>
     const parlament = vorlageStations(d).find((s) => s.id === 'parlament')!
     // The motion enters at „Parlament" (16.11.2026): its kind first.
     expect(parlament.state).toBe('done')
-    expect(parlament.facts[0]).toBe('Initiativantrag')
-    expect(parlament.facts.at(-1)).toBe('mit 1637 d.B. miterledigt')
+    expect(stationFacts(parlament)[0]).toBe('Initiativantrag')
+    expect(stationFacts(parlament).at(-1)).toBe('mit 1637 d.B. miterledigt')
     expect(vorlageStations(d).find((s) => s.id === 'bgbl')).toMatchObject({ state: 'never', facts: [] })
   })
   it('names the item on the list’s row', () => {

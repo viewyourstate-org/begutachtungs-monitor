@@ -33,7 +33,8 @@
  *
  * NO NAME LEAVES THIS MODULE. The guest lists name private persons as often
  * as not, and people heard by a committee hold no office by being heard
- * (`docs/decisions/legal.md`, Privacy): the function answers yes or no.
+ * (`docs/decisions/legal.md`, Privacy): the reading answers yes or no, and
+ * which Petitionen and Bürgerinitiativen were heard, by their numbers.
  *
  * PURE MODULE — only relative imports.
  */
@@ -207,35 +208,60 @@ function namedItems(text: string): Set<string> {
 }
 
 /**
- * Whether the report's text records that the committee heard Auskunftspersonen
- * — Sachverständige, Expertinnen und Experten, officials, the representatives
- * of a Volksbegehren or a Bürgerinitiative — orally: one paragraph fires an
- * oral rule. False says only that the report does not say so.
+ * What a report's text records of a hearing, with no name in it: whether
+ * the committee heard Auskunftspersonen — Sachverständige, Expertinnen und
+ * Experten, officials, the representatives of a Volksbegehren or a
+ * Bürgerinitiative — orally (one paragraph fires an oral rule), and which
+ * Petitionen and Bürgerinitiativen its hearing paragraphs name („PET-28",
+ * „BI-57"). False says only that the report does not say so.
  *
  * A SAMMELBERICHT reports on up to 21 Petitionen and Bürgerinitiativen at
  * once, and its hearing paragraph names the ones heard: „Zu den Petitionen
  * Nr. 28, 77, 80, 88 und 90 wurde in der Sitzung am … eine Anhörung …
  * abgehalten" (1632 d.B. XXVII), „Zur neu verteilten Bürgerinitiative 1/BI"
  * (65 d.B. XXVIII), or a guest list by agenda item, „TOP 2: 3/BI" (274 d.B.
- * XXVIII). With `item`, the hearing counts for that item only where its
- * paragraph, before the guest list, or a „TOP" line of the list names it;
- * a hearing on the report's other items says nothing about this one.
+ * XXVIII). An item counts as heard only where a hearing paragraph, before
+ * the guest list, or a „TOP" line of the list names it; a hearing on the
+ * report's other items says nothing about it. Read once per report, so
+ * each of its items is answered from the same reading
+ * (`committeeHearingService.ts`).
  */
-export function reportHeardPersons(html: string, item?: SammelberichtItem): boolean {
+export interface ReportHearing {
+  heard: boolean
+  /** The items the hearing paragraphs name, as `sammelberichtItemKey` writes them. */
+  items: string[]
+}
+
+/** An item of a Sammelbericht as the reading names it: „PET-28", „BI-57". */
+export function sammelberichtItemKey(item: SammelberichtItem): string {
+  return `${item.ityp}-${item.inr}`
+}
+
+export function reportHearingOf(html: string): ReportHearing {
   const paras = reportParagraphs(html)
-  if (!item) return paras.some(isOral)
-  const key = `${item.ityp}-${item.inr}`
+  const oral = paras.map(isOral)
+  const items = new Set<string>()
   for (const [i, p] of paras.entries()) {
-    if (!isOral(p)) continue
+    if (!oral[i]) continue
     // The lead-in, never the guest list behind its colon.
-    if (namedItems(p.text.split(':')[0]!).has(key)) return true
-    for (const next of paras.slice(i + 1)) {
-      if (next.text.length > LIST_LINE_MAX || isOral(next)) break
+    for (const key of namedItems(p.text.split(':')[0]!)) items.add(key)
+    for (let j = i + 1; j < paras.length; j++) {
+      const next = paras[j]!
+      if (next.text.length > LIST_LINE_MAX || oral[j]) break
       const top = TOP_LINE.exec(next.text)
-      if (top && `${top[2]}-${Number(top[1])}` === key) return true
+      if (top) items.add(`${top[2]}-${Number(top[1])}`)
     }
   }
-  return false
+  return { heard: oral.some(Boolean), items: [...items] }
+}
+
+/**
+ * Whether the report records a hearing (`reportHearingOf`) — with `item`,
+ * a hearing on that Petition or Bürgerinitiative of a Sammelbericht.
+ */
+export function reportHeardPersons(html: string, item?: SammelberichtItem): boolean {
+  const reading = reportHearingOf(html)
+  return item ? reading.items.includes(sammelberichtItemKey(item)) : reading.heard
 }
 
 /** The report's item, from its address on parlament.gv.at — a Nationalrat's report (`/gegenstand/XXVII/I/2420`) only; null for any other. */

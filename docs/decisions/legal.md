@@ -163,7 +163,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   has died („Fall Pilnacek: …", 322/A and 323/A XXVIII). A quoted title
   could one day name a living private person, so `/datenschutz#names`
   says that titles are quoted unchanged and may name persons Parliament
-  reports on, and the correction on request applies to them. Rejected: a
+  reports on, „auch solche ohne öffentliches Amt", and the correction on
+  request applies to them. The two absolute sentences („Der Monitor nennt
+  keine Privatperson." on `/datenschutz`, „Privatpersonen werden gezählt,
+  nie genannt." on `/ueber`) were narrowed to the people who bring in a
+  Stellungnahme (maintainer, 08.12.2026, in the branch's review), so no
+  quoted title can make them untrue. Rejected: a
   name detector over the titles (it would hide Parliament's wording, and
   its misses would read as a promise kept).
 - **List 142's institution flag can withhold a name but never publish one on

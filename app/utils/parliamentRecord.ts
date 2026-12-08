@@ -16,7 +16,7 @@
  * Pure module: no Nuxt auto-imports, so vitest reads it directly.
  */
 import type { CorrespondenceArticle, DebateSpeech, ParliamentDebate, ParliamentStep, ProtocolPage } from '#shared/types'
-import { BUNDESRAT_LAND_NAMES, CLUB_NAMES } from '#shared/utils/clubs'
+import { BUNDESRAT_LAND_NAMES, CLUB_NAMES, WITHOUT_KLUB_CODE, WITHOUT_KLUB_LETTER } from '#shared/utils/clubs'
 import { formatDateDe } from '#shared/utils/format'
 import type { SourceEntry } from '#shared/utils/provenance'
 
@@ -25,25 +25,37 @@ export const ARTICLES_SHOWN = 3
 
 export const PARLIAMENT_RECORD_DE = {
   /** The label over a step's articles: in „Im Parlament" the h4 under the
-   *  step's h3, on an Anliegen the row's title. */
+   *  step's h3, on an Anliegen the h3 under the step's chapter. */
   articlesLabel: 'Parlamentskorrespondenz',
-  /** The articles placed at no step: „Im Parlament"'s last sub-section, an
-   *  Anliegen's last row. */
+  /** What was placed at no step: „Im Parlament"'s last sub-section, on an
+   *  Anliegen the sub-section at the end of the course's last section. */
   unplacedTitle: 'Weitere Meldungen',
   /** The link to the item's page at Parliament, for the articles not shown. */
   articlesMore: (n: number): string => (n === 1 ? 'Eine weitere Meldung beim Parlament' : `${n} weitere Meldungen beim Parlament`),
-  /** The row of a debate on an Anliegen's step. */
-  debateTitle: (n: number): string => (n === 1 ? 'Debatte' : 'Debatten'),
   video: 'Video',
   /** The heads of a debate's table (`SpeechList`, 08.12.2026). */
   headSpeaker: 'Name',
   headAffiliation: 'Klub',
   headAffiliationLand: 'Klub, Land',
   headKind: 'Wortmeldungsart',
+  /** The Klub cell of a speaker without one („A", the Bundesrat's „OF"), as
+   *  the decisions name them (framing.md, „Club votes"). */
+  withoutKlub: 'ohne Klub',
   headProtocol: 'Protokoll',
   /** The credit line's items (`SectionCredits`), as `/quellen` names them. */
   creditCorrespondence: 'Parlamentskorrespondenz',
   creditProtocols: 'Stenographische Protokolle',
+  /**
+   * The gap under „Stand" where the Vorlage's record could not be read
+   * (`EnactmentInfo.rvRecordUnread`), after the lead word „Gerade nicht
+   * abrufbar" (`GapNote` kind `unavailable`).
+   */
+  recordUnread: 'der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.',
+  /** The name cell of a speech whose cell failed the member-page check (`speakerOf`). */
+  nameNotTaken: 'Name nicht übernommen',
+  /** What the credit line claims as the monitor's own where it placed an
+   *  article at its step (`placedByMonitor`): „Zuordnung: Begutachtungs-Monitor". */
+  creditPlacement: 'Zuordnung',
   /**
    * Where an arrival's article („Neu im …ausschuss") stands, for the
    * „Methode" (`MethodParlamentsbericht`): in „Im Parlament" the committee's
@@ -68,18 +80,43 @@ export function speechCountDe(n: number): string {
   return n === 1 ? '1 Wortmeldung' : `${n} Wortmeldungen`
 }
 
+/**
+ * The heading of a step's fold of debates (`DebateList`): „Debatte (6
+ * Wortmeldungen)" for one debate, „Debatte" for one without speeches (the
+ * Bundesrat's protocol pages), „Debatten (15)" for several.
+ */
+export function debateFoldHeadingDe(debates: readonly Pick<ParliamentDebate, 'speeches'>[]): string {
+  if (debates.length !== 1) return `Debatten (${debates.length})`
+  const n = debates[0]!.speeches.length
+  return n ? `Debatte (${speechCountDe(n)})` : 'Debatte'
+}
+
 /** The fold's line: „Debatte am 14.10.2021 in der 127. Sitzung: 12 Wortmeldungen". */
 export function debateSummaryDe(d: ParliamentDebate): string {
   return `${debateLeadDe(d)}: ${speechCountDe(d.speeches.length)}`
 }
 
 /**
+ * A speech's name cell (`SpeechList`): the name linked to the member's page
+ * at Parliament, where the cell passed the gate (`speakerOf` in
+ * `debates.ts`, a link to `/person/<n>`); else „Name nicht übernommen",
+ * unlinked, so a missing name never reads as a blank row.
+ */
+export function speakerNameCellDe(s: Pick<DebateSpeech, 'name' | 'personUrl'>): { text: string; href: string | null } {
+  return s.name && s.personUrl ? { text: s.name, href: s.personUrl } : { text: PARLIAMENT_RECORD_DE.nameNotTaken, href: null }
+}
+
+/**
  * The Klub as the site names it, and in the Bundesrat the Land:
- * „ÖVP", „ÖVP, Wien". A code the table does not know is left out rather than
- * shown as a bare letter (`CLUB_NAMES`); null where nothing is left.
+ * „ÖVP", „ÖVP, Wien"; a speaker without a Klub („A", `WITHOUT_KLUB_LETTER`,
+ * or „OF", `WITHOUT_KLUB_CODE`) „ohne Klub". A code the table does not know
+ * is left out rather than shown as a bare letter (`CLUB_NAMES`); null where
+ * nothing is left.
  */
 export function speakerAffiliationDe(s: Pick<DebateSpeech, 'club' | 'land'>): string | null {
-  const parts = [s.club ? CLUB_NAMES[s.club] : undefined, s.land ? BUNDESRAT_LAND_NAMES[s.land] : undefined]
+  const without = s.club === WITHOUT_KLUB_CODE || s.club === WITHOUT_KLUB_LETTER
+  const club = without ? PARLIAMENT_RECORD_DE.withoutKlub : s.club ? CLUB_NAMES[s.club] : undefined
+  const parts = [club, s.land ? BUNDESRAT_LAND_NAMES[s.land] : undefined]
     .filter((p): p is string => Boolean(p))
   return parts.length ? parts.join(', ') : null
 }
@@ -196,6 +233,9 @@ export function articlesViewOf(articles: readonly CorrespondenceArticle[]): Arti
  */
 export type ParliamentPartKey = 'erste-lesung' | 'ausschuss' | 'nationalrat' | 'bundesrat' | 'meldungen'
 
+/** A step of „Im Parlament" with a sub-section of its own: every part but „Weitere Meldungen". */
+export type ParliamentStepKey = Exclude<ParliamentPartKey, 'meldungen'>
+
 /**
  * A step → its part of „Im Parlament": the arrival belongs to the
  * committee's, the Bundesrat's three steps to its one, and an article placed
@@ -220,7 +260,7 @@ export function parliamentPartOf(step: ParliamentStep | null): ParliamentPartKey
 }
 
 /** What a step holds of the record: its debates and its articles (a part
- *  of „Im Parlament", a row of an Anliegen's step). */
+ *  of „Im Parlament", a section of an Anliegen's step). */
 export interface RowRecord {
   debates: ParliamentDebate[]
   articles: CorrespondenceArticle[]

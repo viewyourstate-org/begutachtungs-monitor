@@ -84,10 +84,24 @@ describe('committeeHearingOf', () => {
     expect(await committeeHearingOf(REPORT)).toEqual({ reportUrl: REPORT, heard: true })
   })
 
-  it('a record that lists no document yet is asked again', async () => {
-    fetchGegenstand.mockResolvedValueOnce({ content: { documents: [] } } as never)
-    expect((await committeeHearingOf(REPORT))?.unread).toBe('unavailable')
-    expect(nitroCacheKeys()).toEqual([])
+  // The record links no document yet: „gerade nicht abrufbar", held for half an hour, not asked on every view.
+  it('a record that lists no document yet is kept briefly, then asked again', async () => {
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    try {
+      fetchGegenstand.mockResolvedValueOnce({ content: { documents: [] } } as never)
+      expect(await committeeHearingOf(REPORT)).toEqual({ reportUrl: REPORT, heard: null, unread: 'unavailable' })
+      expect(await committeeHearingOf(REPORT)).toEqual({ reportUrl: REPORT, heard: null, unread: 'unavailable' })
+      expect(fetchGegenstand).toHaveBeenCalledTimes(1)
+      // Half an hour on, the record is asked again and now lists the report.
+      clock.mockReturnValue(now + 31 * 60 * 1000)
+      fetchGegenstand.mockResolvedValue(record(['HTML']) as never)
+      serves(HEARD)
+      expect(await committeeHearingOf(REPORT)).toEqual({ reportUrl: REPORT, heard: true })
+      expect(fetchGegenstand).toHaveBeenCalledTimes(2)
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   it('past its budget it is unavailable', async () => {
@@ -95,11 +109,17 @@ describe('committeeHearingOf', () => {
     expect(await committeeHearingOf(REPORT, undefined, 5)).toEqual({ reportUrl: REPORT, heard: null, unread: 'unavailable' })
   })
 
-  it('reads a Sammelbericht for one item, each item its own answer', async () => {
+  // One reading per report: each item's answer is picked from it, and no name is kept.
+  it('reads a Sammelbericht once, each item its own answer', async () => {
     fetchGegenstand.mockResolvedValue(record(['HTML']) as never)
-    serves('<p class=MsoNormal>Zu den Petitionen Nr. 28 und 77 wurde in der Sitzung am 30. Juni 2022 eine Anhörung gem. § 100b Abs. 1 Z 2 in Verbindung mit § 40 Abs. 1 der Geschäftsordnung des Nationalrates unter Beteiligung folgender Auskunftspersonen abgehalten:</p>')
+    serves('<p class=MsoNormal>Zu den Petitionen Nr. 28 und 77 wurde in der Sitzung am 30. Juni 2022 eine Anhörung gem. § 100b Abs. 1 Z 2 in Verbindung mit § 40 Abs. 1 der Geschäftsordnung des Nationalrates unter Beteiligung folgender Auskunftspersonen abgehalten:</p><p class=MsoNormal>Erika Musterfrau</p>')
     expect((await committeeHearingOf(REPORT, { ityp: 'PET', inr: 28 }))?.heard).toBe(true)
     expect((await committeeHearingOf(REPORT, { ityp: 'PET', inr: 27 }))?.heard).toBe(false)
+    expect((await committeeHearingOf(REPORT, { ityp: 'PET', inr: 77 }))?.heard).toBe(true)
+    expect(fetchGegenstand).toHaveBeenCalledTimes(1)
+    expect(upstreamBytes).toHaveBeenCalledTimes(1)
+    expect(nitroCacheKeys()).toEqual(['committee-hearing-v2:XXVIII-70'])
+    expect(JSON.stringify(await committeeHearingOf(REPORT))).not.toContain('Musterfrau')
   })
 
   it('nothing for an address that is no report of the Nationalrat', async () => {

@@ -19,7 +19,7 @@ import type { ClosedOutcome, DraftChain, DraftDetail, DraftSummary, LandConsulta
 import { todayIso } from '../shared/utils/format'
 import { NEW_ARRIVAL_DAYS } from '../app/utils/deadlines'
 import { isVorlageGpEnded } from '../server/utils/parliament/detailJson'
-import { procedureStatusDe, stations } from '../app/utils/spine'
+import { procedureStatusDe, stationFacts, stations } from '../app/utils/spine'
 import {
   viewOfDraft,
   viewOfLand,
@@ -344,7 +344,7 @@ describe('Zone 4 — Stand', () => {
           rvGpEnded,
         },
       } as unknown as DraftDetail
-      const parlament = stations(page).find((s) => s.id === 'parlament')!.facts
+      const parlament = stationFacts(stations(page).find((s) => s.id === 'parlament')!)
       return { row, headline: procedureStatusDe(page), parlament }
     }
     // Draft XXVIII, Vorlage carried into XXIX, XXIX running: still before the house.

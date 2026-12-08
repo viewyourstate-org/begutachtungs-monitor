@@ -8,11 +8,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { assignArticles } from '../server/utils/parliament/correspondence'
-import { readDebates, type RawDebatePhase } from '../server/utils/parliament/debates'
+import { readDebates } from '../server/utils/parliament/debates'
+import type { RawVerlaufPhase } from '../server/utils/parliament/phases'
 import { PARLIAMENT_PARTS_DE, parliamentParts, type ParliamentPartsInput } from '../app/utils/parliamentParts'
 
 function content(name: string) {
-  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawDebatePhase[]; correspondence: [] } }).content
+  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawVerlaufPhase[]; correspondence: [] } }).content
 }
 
 const NONE: ParliamentPartsInput = {

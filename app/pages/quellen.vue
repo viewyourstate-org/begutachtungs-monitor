@@ -188,7 +188,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             und Abänderungsanträge, Staatsverträge, Ausschussberichte und
             Beschlüsse, samt den Abstimmungen nach Klubs, den Klubs, die
             einen Antrag einbringen, und den Wortmeldungen in den Debatten
-            (Name, Klub, Art der Wortmeldung). Aus den Berichten der
+            (Name, Klub, Wortmeldungsart). Aus den Berichten der
             Ausschüsse des Nationalrates liest der Monitor, ob der Ausschuss
             Auskunftspersonen angehört hat.
           </dd>

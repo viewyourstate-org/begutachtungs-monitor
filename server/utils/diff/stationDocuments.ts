@@ -172,7 +172,7 @@ export const MISSING_STATION_REASON: Record<LawStationId, string> = {
   antrag: gapDe('notPublished', 'Einen Gesetzestext als eigenes Dokument führt das Parlament zu diesem Antrag nicht.'),
   rv: 'Es liegt noch keine Regierungsvorlage vor, mit der sich der Entwurf vergleichen ließe.',
   ausschuss: 'Der Ausschuss hat keine geänderte Fassung des Gesetzestexts veröffentlicht.',
-  plenum: 'Im Plenum wurde keine geänderte Fassung des Gesetzestexts veröffentlicht.',
+  plenum: 'Im Nationalrat wurde keine geänderte Fassung des Gesetzestexts veröffentlicht.',
   bgbl: 'Dieser Entwurf ist bisher nicht als Gesetz kundgemacht worden.',
 }
 

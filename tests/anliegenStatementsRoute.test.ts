@@ -10,15 +10,17 @@ import type { FakeError, FakeEvent } from './helpers/nitroGlobals'
  *
  * The handler is executed, not read. `getStatementsForItem` and its
  * neighbours are Nitro auto-imports, so they are globals here; the item check
- * (`getAnliegenDetail`) is mocked as a module. Imported by a computed path,
+ * (`requireAnliegenRecord`) is mocked as a module, beside the page's whole
+ * read (`getAnliegenDetail`), which this answer must not wait for. Imported by a computed path,
  * as in `draftSubroutes.test.ts`, because the handler names auto-imports the
  * tools project does not declare.
  */
 
 vi.mock('../server/utils/parliament/anliegenService', () => ({
   getAnliegenDetail: vi.fn(),
+  requireAnliegenRecord: vi.fn(),
 }))
-const { getAnliegenDetail } = vi.mocked(await import('../server/utils/parliament/anliegenService'))
+const { getAnliegenDetail, requireAnliegenRecord } = vi.mocked(await import('../server/utils/parliament/anliegenService'))
 
 const ROUTE = join(import.meta.dirname, '..', 'server', 'api', 'anliegen', '[gp]', '[kind]', '[nr]', 'stellungnahmen.get.ts')
 
@@ -41,7 +43,8 @@ beforeEach(() => {
   vi.stubGlobal('buildStatementsSummary', () => ({ total: 0 }))
   vi.stubGlobal('STATEMENTS_CAP', 5000)
   getAnliegenDetail.mockReset()
-  getAnliegenDetail.mockResolvedValue({} as never)
+  requireAnliegenRecord.mockReset()
+  requireAnliegenRecord.mockResolvedValue({} as never)
   statements.mockClear()
 })
 
@@ -66,7 +69,7 @@ describe('the Stellungnahmen of an Anliegen', () => {
 
   it('reads nothing for an item the monitor does not follow', async () => {
     const refusal: FakeError = { statusCode: 404, statusMessage: 'Kein Gegenstand, den der Monitor verfolgt' }
-    getAnliegenDetail.mockRejectedValue(refusal)
+    requireAnliegenRecord.mockRejectedValue(refusal)
 
     await expect((await handler())(request('XXVIII', 'volksbegehren', '313'))).rejects.toEqual(refusal)
     expect(statements).not.toHaveBeenCalled()
@@ -74,7 +77,14 @@ describe('the Stellungnahmen of an Anliegen', () => {
 
   it('answers 400 for a kind that is no Anliegen, before any read', async () => {
     await expect((await handler())(request('XXVIII', 'vorlage', '13'))).rejects.toMatchObject({ statusCode: 400 })
-    expect(getAnliegenDetail).not.toHaveBeenCalled()
+    expect(requireAnliegenRecord).not.toHaveBeenCalled()
     expect(statements).not.toHaveBeenCalled()
+  })
+
+  // The check is the record alone: not the page's counts, not its committees' reports.
+  it('checks the item by its record, not by the whole page', async () => {
+    await (await handler())(request('XXVIII', 'petition', '13'))
+    expect(requireAnliegenRecord).toHaveBeenCalledWith({ gp: 'XXVIII', kind: 'petition', inr: 13 }, 'XXVIII')
+    expect(getAnliegenDetail).not.toHaveBeenCalled()
   })
 })

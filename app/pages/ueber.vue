@@ -91,7 +91,8 @@ const contact = useContact()
         <li>
           <NuxtLink to="/datenschutz" class="link-inline">Datenschutz</NuxtLink>:
           keine Konten, kein Tracking, keine eingebundenen Drittanbieter;
-          Privatpersonen werden gezählt, nie genannt.
+          Privatpersonen, die Stellungnahmen einbringen, werden gezählt, nie
+          genannt.
         </li>
       </ul>
       <!-- Voluntary, and deliberately without the article number: no text

@@ -10,6 +10,7 @@ import {
   parliamentStandDe,
   procedureStatusDe,
   regulationStations,
+  stationFacts,
   stations,
   voteLineDe,
 } from '../app/utils/spine'
@@ -260,7 +261,7 @@ describe('stations — what parliament did with the Vorlage', () => {
   it('lets the Vorlage say it changed nothing, against a mirror that shows changes', () => {
     const d = enacted({ amendedIn: [] }, [doc('Geändert im Ausschuss')])
     expect(parliamentOutcome(d)).toBe('unchanged')
-    expect(parlament(d).facts).toEqual(['im Nationalrat unverändert beschlossen'])
+    expect(stationFacts(parlament(d))).toEqual(['im Nationalrat unverändert beschlossen'])
   })
 
   /* The single-RV case — nearly all of them — where the mirror IS that
@@ -280,7 +281,7 @@ describe('stations — what parliament did with the Vorlage', () => {
       const fromRv = enacted({ amendedIn }, docs)
       const fromMirror = enacted({ amendedIn: null }, docs)
       expect(parliamentOutcome(fromRv)).toBe(parliamentOutcome(fromMirror))
-      expect(parlament(fromRv).facts).toEqual(parlament(fromMirror).facts)
+      expect(stationFacts(parlament(fromRv))).toEqual(stationFacts(parlament(fromMirror)))
       expect(lastParliamentStation(fromRv)).toBe(lastParliamentStation(fromMirror))
     }
   })
@@ -288,7 +289,7 @@ describe('stations — what parliament did with the Vorlage', () => {
   /* `amendedIn: null` is "the Vorlage's record was unreadable", never "it
      changed nothing" — so the mirror, the best evidence left, answers. */
   it('falls back to the mirror when the Vorlage could not be read', () => {
-    expect(parlament(enacted({ amendedIn: null }, [doc('Geändert im Plenum')])).facts)
+    expect(stationFacts(parlament(enacted({ amendedIn: null }, [doc('Geändert im Plenum')]))))
       .toEqual(['im Nationalrat geändert beschlossen'])
   })
 
@@ -303,7 +304,7 @@ describe('stations — what parliament did with the Vorlage', () => {
     it('says „im Nationalrat beschlossen", for a Regierungsvorlage and for an Antrag', () => {
       const d = enacted({ amendedIn: null })
       expect(parliamentOutcome(d)).toBe('decided')
-      expect(parlament(d).facts).toEqual(['im Nationalrat beschlossen'])
+      expect(stationFacts(parlament(d))).toEqual(['im Nationalrat beschlossen'])
       expect(parliamentStandDe(d, '2026-11-14', 'rv')).toBe('Der Nationalrat hat den Text beschlossen.')
       expect(parliamentStandDe(d, '2026-11-14', 'antrag')).toBe('Der Nationalrat hat den Text beschlossen.')
       for (const item of ['rv', 'antrag'] as const) expect(parliamentStandDe(d, '2026-11-14', item)).not.toMatch(UNCHANGED)
@@ -321,7 +322,7 @@ describe('stations — what parliament did with the Vorlage', () => {
     it('keeps „Text unverändert" where the record has a list that names no change', () => {
       const d = enacted({ amendedIn: [] })
       expect(parliamentOutcome(d)).toBe('unchanged')
-      expect(parlament(d).facts).toEqual(['im Nationalrat unverändert beschlossen'])
+      expect(stationFacts(parlament(d))).toEqual(['im Nationalrat unverändert beschlossen'])
       expect(parliamentStandDe(d, '2026-11-14', 'rv')).toBe('Der Nationalrat hat den Text der Regierungsvorlage unverändert beschlossen.')
       expect(parliamentStandDe(d, '2026-11-14', 'antrag')).toBe('Der Nationalrat hat den Text des Antrags unverändert beschlossen.')
     })
@@ -419,7 +420,7 @@ describe('the four house outcomes on the page', () => {
     // GP long over — the page called it „Ohne Beschluss".
     const d = at('5', 'Beschlossen im Bundesrat, Beschlossen im Nationalrat', { gpEnded: true })
     expect(procedureStatusDe(d)).toBe('Beschlossen – Kundmachung ausständig')
-    expect(row(d, 'parlament').facts).toEqual(['im Nationalrat beschlossen'])
+    expect(stationFacts(row(d, 'parlament'))).toEqual(['im Nationalrat beschlossen'])
   })
 
   // Sent back to committee and never decided before the Vorlage's period ended:
@@ -428,13 +429,13 @@ describe('the four house outcomes on the page', () => {
   it('calls a recommitted Vorlage „Ohne Beschluss" once its period has ended', () => {
     const d = at('3', 'Zurückverwiesen an den Ausschuss', { gpEnded: true })
     expect(procedureStatusDe(d)).toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
-    expect(row(d, 'parlament').facts).toEqual(['an den Ausschuss zurückverwiesen'])
+    expect(stationFacts(row(d, 'parlament'))).toEqual(['an den Ausschuss zurückverwiesen'])
   })
 
   it('states one fact per row: „in Behandlung" beside „abgelehnt" would be two', () => {
-    expect(row(at('5', 'abgelehnt'), 'parlament').facts).toEqual(['abgelehnt'])
-    expect(row(at('5', 'Zurückgezogen'), 'parlament').facts).toEqual(['zurückgezogen'])
-    expect(row(at('3', 'Zurückverwiesen'), 'parlament').facts).toEqual(['an den Ausschuss zurückverwiesen'])
+    expect(stationFacts(row(at('5', 'abgelehnt'), 'parlament'))).toEqual(['abgelehnt'])
+    expect(stationFacts(row(at('5', 'Zurückgezogen'), 'parlament'))).toEqual(['zurückgezogen'])
+    expect(stationFacts(row(at('3', 'Zurückverwiesen'), 'parlament'))).toEqual(['an den Ausschuss zurückverwiesen'])
   })
 
   it('keeps the amendment beside a Beschluss, where the reader is still owed it', () => {
@@ -475,7 +476,7 @@ describe('the four house outcomes on the page', () => {
     expect(procedureStatusDe(at('2', 'Zugewiesen an den Finanzausschuss'))).toBe('Im Parlament')
     expect(procedureStatusDe(at(null, null, { gpEnded: true })))
       .toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
-    expect(row(at('2', 'Zugewiesen'), 'parlament').facts).toEqual(['in Behandlung'])
+    expect(stationFacts(row(at('2', 'Zugewiesen'), 'parlament'))).toEqual(['in Behandlung'])
   })
 
   it('never lets the status record outrank the Bundesgesetzblatt', () => {
@@ -523,7 +524,8 @@ describe('the Vorlage\'s period, not the draft\'s', () => {
     const d = carried(false)
     expect(procedureStatusDe(d)).toBe('Im Parlament')
     expect(parliamentOutcome(d)).toBe('pending')
-    expect(row(d, 'parlament')).toMatchObject({ state: 'current', facts: ['in Behandlung'] })
+    expect(row(d, 'parlament')).toMatchObject({ state: 'current' })
+    expect(stationFacts(row(d, 'parlament'))).toEqual(['in Behandlung'])
     expect(row(d, 'bgbl')).toMatchObject({ state: 'open', facts: ['ausstehend'] })
   })
 
@@ -538,7 +540,8 @@ describe('the Vorlage\'s period, not the draft\'s', () => {
     const d = carried(true)
     expect(procedureStatusDe(d)).toBe('Ohne Beschluss – Gesetzgebungsperiode beendet')
     expect(parliamentOutcome(d)).toBe('lapsed')
-    expect(row(d, 'parlament')).toMatchObject({ state: 'never', facts: ['GP beendet'] })
+    expect(row(d, 'parlament')).toMatchObject({ state: 'never' })
+    expect(stationFacts(row(d, 'parlament'))).toEqual(['GP beendet'])
     expect(row(d, 'bgbl')).toMatchObject({ state: 'never', facts: [] })
   })
 
@@ -604,7 +607,7 @@ describe('the third-reading vote on the Parlament row', () => {
   it('claims nothing where upstream kept no club list, and nothing before the vote', () => {
     expect(voteLineDe(null)).toBeNull()
     expect(voteLineDe(vote([], []))).toBeNull()
-    expect(row(withVote(null, { amendedIn: [] })).facts).toEqual(['im Nationalrat unverändert beschlossen'])
+    expect(stationFacts(row(withVote(null, { amendedIn: [] })))).toEqual(['im Nationalrat unverändert beschlossen'])
   })
 
   it('stands on the Nationalrat’s line, after the change the committee made on its own', () => {
@@ -623,7 +626,7 @@ describe('the third-reading vote on the Parlament row', () => {
       houseStatus: '5',
       houseStatusText: 'in dritter Lesung abgelehnt',
     })
-    expect(row(d).facts).toEqual(['abgelehnt', 'ÖVP und GRÜNE dafür, SPÖ, FPÖ und NEOS dagegen'])
+    expect(stationFacts(row(d))).toEqual(['abgelehnt', 'ÖVP und GRÜNE dafür, SPÖ, FPÖ und NEOS dagegen'])
   })
 
   it('says nothing at all where there is no Vorlage to vote on', () => {

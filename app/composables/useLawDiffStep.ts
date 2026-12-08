@@ -19,7 +19,7 @@
  * section until the answer was there and it hydrated with a list the
  * server's HTML did not have. Every draft page with a Vorlage logged the
  * mismatch, in production too. An answer that arrives later reaches the
- * screen through the watcher on the fetch's status, as every other one does.
+ * screen through the fetch's own refs, as every other one does.
  */
 import type { MaybeRefOrGetter } from 'vue'
 import type { LawDiffResponse, LawStationId, ParagraphTitlesResponse, ReasoningDiffResponse } from '#shared/types'
@@ -69,9 +69,13 @@ export function useLawDiffStep(options: {
     const step = steps.find((s) => s.to === bis && (!isLawStationId(von) || s.from === von))
     return { ...(step ?? scopeDefault) }
   }
-  /** The step asked for: the requests follow it. What is on screen follows
-   *  it once its comparison is there (`pair` below). */
-  const requested = ref(pairFromRoute())
+  /**
+   * The step this instance shows, read once: nothing on the page changes it
+   * (no step switch since 08.12.2026), and a navigation to another draft
+   * builds a new page, since Nuxt keys a page by its route's params
+   * (`generateRouteKey`).
+   */
+  const pair: Readonly<LawStationPair> = pairFromRoute()
 
   /** Whether the three requests below may go out — at once, unless `deferred`. */
   const enabled = ref(!options.deferred)
@@ -81,23 +85,23 @@ export function useLawDiffStep(options: {
    * number spaces overlap and Nuxt's payload cache outlives a navigation —
    * 97 d.B.'s comparison must not answer for XXVIII/97/ME's. */
   const cacheKeyOf = (key: string) => (options.apiBase ? `${options.apiBase}|${key}` : key)
-  const pairQuery = () => `von=${requested.value.from}&bis=${requested.value.to}`
+  const pairQuery = `von=${pair.from}&bis=${pair.to}`
 
   /* Keyed by draft and pair, so whoever else reads the same comparison shares
    * this request (the Regierungsvorlage's frame did until 17.11.2026) — and
    * `defer`, because Nuxt's default `cancel` aborts the first caller's request
    * and sends it again (two requests on 11/ME XXVIII, measured 01.10.2026). */
   const diffFetch = useFetch<LawDiffResponse>(
-    () => `${base()}/diff?${pairQuery()}`,
+    () => `${base()}/diff?${pairQuery}`,
     {
-      key: () => cacheKeyOf(lawDiffKey(toValue(options.gp), toValue(options.inr), requested.value.from, requested.value.to)),
+      key: () => cacheKeyOf(lawDiffKey(toValue(options.gp), toValue(options.inr), pair.from, pair.to)),
       lazy: true,
       server: false,
       dedupe: 'defer',
       immediate: enabled.value,
     },
   )
-  const { data: fetchedDiff, status: fetchStatus, execute: executeDiff } = diffFetch
+  const { data, status, execute: executeDiff } = diffFetch
 
   /**
    * The name of each amended §, fetched
@@ -109,10 +113,10 @@ export function useLawDiffStep(options: {
    * wrong names.
    */
   const titlesFetch = useFetch<ParagraphTitlesResponse>(
-    () => `${base()}/paragraphtitel?${pairQuery()}`,
+    () => `${base()}/paragraphtitel?${pairQuery}`,
     { lazy: true, server: false, immediate: enabled.value },
   )
-  const { data: fetchedTitles, execute: executeTitles } = titlesFetch
+  const { data: paraTitles, execute: executeTitles } = titlesFetch
 
   /**
    * And whether the Ressort changed its **reasoning** for this provision.
@@ -124,73 +128,32 @@ export function useLawDiffStep(options: {
    * them.
    */
   const reasoningFetch = useFetch<ReasoningDiffResponse>(
-    () => `${base()}/begruendung?${pairQuery()}`,
+    () => `${base()}/begruendung?${pairQuery}`,
     {
-      key: () => cacheKeyOf(lawReasoningKey(toValue(options.gp), toValue(options.inr), requested.value.from, requested.value.to)),
+      key: () => cacheKeyOf(lawReasoningKey(toValue(options.gp), toValue(options.inr), pair.from, pair.to)),
       lazy: true,
       server: false,
       dedupe: 'defer',
       immediate: enabled.value,
     },
   )
-  const { data: fetchedReasoning, status: reasoningStatus, execute: executeReasoning } = reasoningFetch
+  const { data: reasoning, status: reasoningStatus, execute: executeReasoning } = reasoningFetch
 
   /**
-   * What is on screen: one step with its comparison, its § names and its
-   * reasoning, swapped together once the requested step's comparison has
-   * arrived (02.10.2026). Rendering the requests directly made every switch
-   * flicker: a new key empties the fetch, so for at least a frame the list and
-   * the toolbar went and „wird verglichen …" stood in their place — measured
-   * on 115/ME XXVIII, the section fell from 286 to 164 px and came back.
+   * Whether the reasoning request failed (19.11.2026). Only where a
+   * Begründung comparison exists: draft → Regierungsvorlage on a draft's
+   * own root. Every other step and root is answered empty on purpose
+   * (`getReasoningDiff`, the `verfahren` endpoint), and a failed request
+   * there hides nothing.
    *
-   * The names and the reasoning swap with the comparison, never on their own:
-   * a renumbered Ziffer addresses a different § in another step, so a name
-   * from one step on the other's list would be a wrong name. Where they arrive
-   * after the comparison they appear when they do, as on the first load.
-   *
-   * Kept when the step switch went (08.12.2026): the requests' keys still
-   * change with the page's `gp` and `inr`, and an answer stays on screen
-   * until the next one is there.
+   * Until 08.12.2026 the comparison, its § names and its reasoning were
+   * held in copies swapped together once a newly picked step's comparison
+   * had arrived, so a switch did not flicker (02.10.2026). With the step
+   * switch gone, and a new page for another draft, nothing changes the
+   * requests' keys within an instance any more: the fetches are what is on
+   * screen.
    */
-  const pair = shallowRef<LawStationPair>({ ...requested.value })
-  const data = shallowRef(fetchedDiff.value)
-  const status = shallowRef(fetchStatus.value)
-  const paraTitles = shallowRef(fetchedTitles.value)
-  const reasoning = shallowRef(fetchedReasoning.value)
-  /**
-   * Whether the reasoning request of the step on screen failed (19.11.2026)
-   * — swapped with it like the rest, so a failure on one step never shows
-   * under another. Only where a Begründung comparison exists: draft →
-   * Regierungsvorlage on a draft's own root. Every other step and root is
-   * answered empty on purpose (`getReasoningDiff`, the `verfahren`
-   * endpoint), and a failed request there hides nothing.
-   */
-  const reasoningFailed = shallowRef(false)
-  const comparesReasoning = (p: LawStationPair) => !options.apiBase && p.from === 'me' && p.to === 'rv'
-  const isShown = () => pair.value.from === requested.value.from && pair.value.to === requested.value.to
-  watch([fetchStatus, fetchedDiff], ([s]) => {
-    if (s === 'success' || s === 'error') {
-      pair.value = { ...requested.value }
-      data.value = fetchedDiff.value
-      paraTitles.value = fetchedTitles.value
-      reasoning.value = fetchedReasoning.value
-      reasoningFailed.value = comparesReasoning(pair.value) && reasoningStatus.value === 'error'
-      status.value = s
-    } else if (!data.value) {
-      // Nothing to keep — the first load, or a step that failed: say that
-      // the comparison is on its way.
-      status.value = s
-    }
-  })
-  watch(fetchedTitles, (v) => {
-    if (isShown()) paraTitles.value = v
-  })
-  watch(fetchedReasoning, (v) => {
-    if (isShown()) reasoning.value = v
-  })
-  watch(reasoningStatus, (s) => {
-    if (isShown()) reasoningFailed.value = comparesReasoning(pair.value) && s === 'error'
-  })
+  const reasoningFailed = computed(() => !options.apiBase && pair.from === 'me' && pair.to === 'rv' && reasoningStatus.value === 'error')
 
   function enable() {
     if (enabled.value) return
@@ -198,10 +161,10 @@ export function useLawDiffStep(options: {
     // Not the two another caller has already asked under the shared key
     // (12.11.2026): `execute` on an answer that is there asks again. One that
     // is on its way is handed over (`dedupe: 'defer'`).
-    if (fetchStatus.value !== 'success') void executeDiff()
+    if (status.value !== 'success') void executeDiff()
     void executeTitles()
     if (reasoningStatus.value !== 'success') void executeReasoning()
   }
 
-  return { steps, scopeDefault, requested, enabled, enable, pair, data, status, paraTitles, reasoning, reasoningFailed }
+  return { steps, scopeDefault, enabled, enable, pair, data, status, paraTitles, reasoning, reasoningFailed }
 }

@@ -782,6 +782,14 @@ export interface EnactmentInfo {
    */
   bgblUnread?: boolean
   /**
+   * The Vorlage's own record could not be read just now (08.12.2026): the
+   * enrichment behind it failed (`enactmentOfItem`), so its later dates,
+   * vote, debates, articles and the committee's hearing are missing for a
+   * reason, not absent from the procedure. „Im Parlament" says so under
+   * „Stand" (`PARLIAMENT_RECORD_DE.recordUnread`). Absent or false: read.
+   */
+  rvRecordUnread?: boolean
+  /**
    * The debates in plenary on the Vorlage NAMED ABOVE, from its own record
    * (`readDebates`, 08.12.2026): each with its speeches in Parliament's
    * order, a speaker named only beside their page at Parliament. Absent or

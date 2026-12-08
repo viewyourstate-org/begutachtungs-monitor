@@ -33,11 +33,8 @@ import type { EnactmentInfo, LawStationId } from '#shared/types'
 import { type LawDiffScope, lawDiffSteps } from '#shared/utils/lawStations'
 import { type ParliamentFacts, type RowPart, bundesratDecisionRowDe, bundesratRowDe, parliamentRailStep, plenaryAmendmentsRowDe, voteLineDe } from './spine'
 import { todayIso } from '#shared/utils/format'
-import { type ParliamentPartKey, type RowRecord, recordByPart } from './parliamentRecord'
+import { type ParliamentStepKey, type RowRecord, recordByPart } from './parliamentRecord'
 import { SECTION_ID } from './detailPage'
-
-/** A step's sub-section: every part but „Weitere Meldungen". */
-export type ParliamentStepKey = Exclude<ParliamentPartKey, 'meldungen'>
 
 export const PARLIAMENT_PARTS_DE = {
   /** The frame at the section's top: what Parliament did (`parliamentStandDe`). */

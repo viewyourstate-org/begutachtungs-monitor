@@ -22,7 +22,7 @@
       <dd>
         Der Entwurf mit der Regierungsvorlage, im Parlament die
         Regierungsvorlage mit der Fassung des Ausschusses und diese mit der
-        des Plenums. So steht bei jedem Vergleich fest, wer geändert hat. Beim
+        des Nationalrats. So steht bei jedem Vergleich fest, wer geändert hat. Beim
         Bundesgesetzblatt halten wir den ganzen Weg gegeneinander, vom Entwurf
         bis zum kundgemachten Gesetz.
       </dd>

@@ -40,6 +40,9 @@ Ja, für zwei Quellen des Parlaments; für den Rest nein oder noch nicht.
   der geltenden Regel steht ein Klub mit seinem Namen, nie eine Abgeordnete
   oder ein Abgeordneter mit dem eigenen (`framing.md`); Namen wären eine
   Entscheidung des Maintainers.
+  *Überholt durch die Entscheidung vom 08.12.2026 (§ 7, Punkt 1): gebaut
+  mit Namen; wer ein öffentliches Amt hat, wird für die eigene Wortmeldung
+  genannt.*
 - **Anhörungen im Ausschuss: nicht jetzt.** Selten (bei Vorlagen aus einem
   Ministerialentwurf 2,8 % und 1,3 % der Berichte), nur als Prosa, und die
   Gäste sind oft Privatpersonen.
@@ -155,6 +158,10 @@ eine Aussendung der Parlamentskorrespondenz, eine Anfrage nach der anderen.
   it", 05.12.2026), und Mitglieder des Bundesrats werden nie genannt
   (`docs/decisions/parliament.md`). Eine Liste ohne Namen ist möglich: Klub,
   Art, Protokoll, Video.
+  *Überholt durch die Entscheidung vom 08.12.2026 (§ 7, Punkt 1): Mitglieder
+  des Nationalrats und des Bundesrats werden für ihre eigene Wortmeldung
+  genannt (`docs/decisions/legal.md`); dieser Absatz gibt die Regel wieder,
+  die beim Schreiben galt.*
 
 ### 5.3 Anhörungen im Ausschuss
 

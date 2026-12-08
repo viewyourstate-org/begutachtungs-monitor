@@ -16,7 +16,7 @@ import { promulgationOverdue, promulgationState } from '../shared/utils/promulga
 import { mapItemRow } from '../server/utils/parliament/list101'
 import { needsTreatyLink, resolveTreatyBgbl, treatyKindOfVhg, treatyRowOf, treatyStateOf, treatyYearsOfPeriod } from '../server/utils/parliament/staatsvertraege'
 import { BGBL_AUTH_FROM } from '../server/utils/ris/skippedLaws'
-import { laterStations, parliamentStandDe, procedureStatusDe, vorlageStatusDe } from '../app/utils/spine'
+import { laterStations, parliamentStandDe, procedureStatusDe, stationFacts, vorlageStatusDe } from '../app/utils/spine'
 import { filingClosedDe, itemBylineDe, itemCiteAsDe, itemCopyDe } from '../app/utils/itemKind'
 import { viewOfTreaty } from '../app/utils/entryView'
 import { ART_CHOICES, artChoiceLabel, artChoiceOf, coherentArt, draftFiltersFromQuery, draftRowsOf, treatyGapNotes, treatyRowsOf, treatyStationOf } from '../app/utils/draftFilters'
@@ -172,7 +172,7 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
     const [parlament, bgbl] = laterStations({ enactment: running.enactment, textEvolution: [], gpEnded: false, active: false, motionPath: null }, today)
     // A line per step (08.12.2026); the Nationalrat's act stays „genehmigt".
     expect(parlament.factLines).toEqual([['im Nationalrat genehmigt am 10.07.2025'], ['im Bundesrat: Beschluss am 17.07.2025']])
-    expect(parlament.facts.join(' ')).not.toMatch(/beschlossen|kundgemacht/)
+    expect(stationFacts(parlament).join(' ')).not.toMatch(/beschlossen|kundgemacht/)
     expect(bgbl.facts).toEqual(['ausstehend'])
     expect(bgbl.state).toBe('open')
 

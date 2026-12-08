@@ -218,7 +218,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   The committee's ending is an event in the committee's row,
   not a row of its own. A step reached with nothing beyond its summary
   gets no section and no link: a Volksbegehren's Erste Lesung until its
-  debate or an article gives it rows (08.12.2026, next rule). The Einbringung's section
+  debate or an article gives it something to show, under its frame
+  (08.12.2026, next rule). The Einbringung's section
   holds the documents, the Unterstützungen and their door; the committee's
   the Stellungnahmen and theirs, because the statements the committee
   requests stand in the same list. „Stellungnahmen: 0" is a row only where
@@ -331,7 +332,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   and for a Petition an den Bundesrat the Bundesrat's three phases its
   three steps. What finds no step of the item, or a step without a
   section, stands at the end of the last section („Weitere Meldungen"),
-  never dropped. Over the 1,181 cached records with a Verlauf: 911 with a
+  never dropped — a debate as much as an article, under the same heading
+  (08.12.2026, review: an unplaced debate stood as a plain „Debatte" fold
+  there and read as the last step's). Over the 1,181 cached records with a Verlauf: 911 with a
   debate (983 in the Nationalrat's plenary, 14 first readings, 9 in the
   Bundesrat), 1,114 with articles, 81 of 4,006 articles at no step.
 - **Whether a committee heard Auskunftspersonen, at the committee's step**
@@ -353,7 +356,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   the Sammelbericht as its source, or under „Bericht" of a Volksbegehren's
   or subject committee's step. A report not read is a gap of that step.
   A Petition an den Bundesrat's reports are the Bundesrat's and are not
-  read. The gap „warum der Ausschuss zur Kenntnis genommen hat" says since
+  read. The page's Stellungnahmen (`stellungnahmen.get.ts`) check the item
+  by its record alone (`requireAnliegenRecord`, 08.12.2026, review), not
+  by the whole page: they wait neither for list 143 nor for the reports.
+  The gap „warum der Ausschuss zur Kenntnis genommen hat" says since
   then that the monitor does not look for a reason in the Sammelbericht,
   no longer that it does not read it.
 

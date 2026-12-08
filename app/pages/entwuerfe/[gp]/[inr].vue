@@ -240,7 +240,7 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
     begutachtung: `#${SECTION_ID.begutachtung}`,
     ...(s.rv ? { rv: `#${SECTION_ID.rv}` } : {}),
     // To the sub-section of the step the row names, else the section (08.12.2026, `parliamentStepAnchor`).
-    ...(s.parlament ? { parlament: parliamentStepAnchor(data.value, { parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) }) } : {}),
+    ...(s.parlament ? { parlament: parliamentStepAnchor(data.value, parliamentOptions.value) } : {}),
     ...(s.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
   }
 })
@@ -271,6 +271,10 @@ const parliamentStation = computed(() =>
   data.value ? lastParliamentStation(data.value) : null,
 )
 const parliamentTextList = computed(() => (data.value ? parliamentTexts(data.value) : []))
+/* What „Im Parlament" draws its sub-sections from, once: the section reads
+ * it, and so does the rail's anchor, which must see the sub-sections the
+ * page draws (`parliamentStepAnchor`). */
+const parliamentOptions = computed(() => ({ parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) }))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   vorschlag: amendedLaws.value?.createsNewLaw ? '#gesetzestext' : '#gegenueberstellung',
   ...(data.value?.enactment ? { begutachtung: '#textvergleich' } : {}),
@@ -740,8 +744,8 @@ const ministryLinks = computed(() => {
         v-if="sections.parlament"
         :draft="data"
         :enactment="sections.parlament"
-        :show-diff="Boolean(parliamentStation)"
-        :parliament-texts="parliamentTextList"
+        :show-diff="parliamentOptions.showDiff"
+        :parliament-texts="parliamentOptions.parliamentTexts"
       />
 
       <!-- A treaty's or an Art.-15a-Vereinbarung's Kundmachung is a

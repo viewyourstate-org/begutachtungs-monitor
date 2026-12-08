@@ -204,6 +204,14 @@ const parliamentTextList = computed(() => (data.value ? parliamentTexts(data.val
 const parliamentStation = computed(() => (data.value ? lastParliamentStation(data.value) : null))
 /* The procedure's first text, where every comparison on this page starts. */
 const origin = computed(() => (isAntrag.value ? 'antrag' as const : 'rv' as const))
+/* What „Im Parlament" draws its sub-sections from, once: the section reads
+ * it, and so does the rail's anchor, which must see the sub-sections the
+ * page draws (`parliamentStepAnchor`). */
+const parliamentOptions = computed(() => ({
+  parliamentTexts: parliamentTextList.value,
+  showDiff: Boolean(parliamentStation.value) && !noComparison.value,
+  origin: origin.value,
+}))
 const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => ({
   ...(showsAnnex.value ? { vorschlag: '#gegenueberstellung' } : {}),
   // The first step's comparison, in its sub-section of „Im Parlament" (`parliamentComparisonAnchor`, 08.12.2026).
@@ -237,7 +245,7 @@ const stationAnchors = computed<Partial<Record<StationId, string>>>(() => {
       ? {
           parlament: noRvReasonDe(data.value)
             ? `#${SECTION_ID.parlament}`
-            : parliamentStepAnchor(data.value, { parliamentTexts: parliamentTextList.value, showDiff: Boolean(parliamentStation.value) && !noComparison.value, origin: origin.value }),
+            : parliamentStepAnchor(data.value, parliamentOptions.value),
         }
       : {}),
     ...(sections.value.bgbl ? { bgbl: `#${SECTION_ID.bgbl}` } : {}),
@@ -387,10 +395,10 @@ useSeoMeta({
         :draft="data"
         :enactment="sections.parlament"
         :item="parliamentItem"
-        :show-diff="Boolean(parliamentStation) && !noComparison"
-        :parliament-texts="parliamentTextList"
+        :show-diff="parliamentOptions.showDiff"
+        :parliament-texts="parliamentOptions.parliamentTexts"
         :api-base="url"
-        :origin="origin"
+        :origin="parliamentOptions.origin"
         :first-text="firstText"
         :doors-inline="!kindCopy.section"
       >

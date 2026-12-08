@@ -332,23 +332,22 @@ function countsOf(row: ParticipationRow | null): AnliegenCounts {
 }
 
 /**
- * The page of one Anliegen. 404 with Parliament's address where the record is
- * another item — the detail endpoint has answered with one of the same
- * number (`volksbegehren.md` §5.1) — as the Vorlagen' refusal does.
- *
- * The record and list 143 are read side by side, both within
- * `DETAIL_BUDGET_MS`: a record not in by then is a 504, a record that failed
- * its own error (404 included); counts not in are null. What did not arrive
- * runs on into its cache. A Volksbegehren's Beilage is read beside list 143
- * once the record is in, with what is left of the budget (`beilageWithin`);
- * `withBeilage: false` leaves it out for a caller that only checks the item
- * (the Stellungnahmen endpoint).
+ * The record of one Anliegen the monitor follows, checked to be that item,
+ * within what is left of `deadline` — the page's read, and the check before
+ * its Stellungnahmen (`stellungnahmen.get.ts`), which needs nothing else of
+ * the page. 404 with Parliament's address where the record is another item
+ * — the detail endpoint has answered with one of the same number
+ * (`volksbegehren.md` §5.1) — as the Vorlagen' refusal does; 504 where the
+ * record is not in by the deadline; a failed read keeps its own error (404
+ * included). What did not arrive runs on into its cache.
  */
-export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | null = null, { withBeilage = true }: { withBeilage?: boolean } = {}): Promise<AnliegenDetail> {
+export async function requireAnliegenRecord(
+  root: AnliegenRoot,
+  currentGp: string | null,
+  deadline = Date.now() + DETAIL_BUDGET_MS,
+): Promise<AnliegenContent> {
   // A Volksbegehren before GP XXII: refused before any read, its record is too thin to be true.
   const followed = anliegenIsFollowed(root)
-  const deadline = Date.now() + DETAIL_BUDGET_MS
-  const countsRead = followed ? withinBudget(participationFor(root), DETAIL_BUDGET_MS) : null
   let content: AnliegenContent | null = null
   if (followed) {
     // Settled first, so that `withinBudget`'s null means „not in time" and a failure keeps its own status.
@@ -369,8 +368,22 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
     }
     throw createError({ statusCode: 404, statusMessage: 'Kein Gegenstand, den der Monitor verfolgt', data })
   }
+  return content
+}
+
+/**
+ * The page of one Anliegen: its record (`requireAnliegenRecord`) and list
+ * 143 read side by side, both within `DETAIL_BUDGET_MS`; counts not in are
+ * null. Once the record is in, a Volksbegehren's Beilage (`beilageWithin`)
+ * and the committees' reports, for a hearing, beside list 143 within what is
+ * left.
+ */
+export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | null = null): Promise<AnliegenDetail> {
+  const deadline = Date.now() + DETAIL_BUDGET_MS
+  const countsRead = anliegenIsFollowed(root) ? withinBudget(participationFor(root), DETAIL_BUDGET_MS) : null
+  const content = await requireAnliegenRecord(root, currentGp, deadline)
   // The Beilage depends on the record alone, so it starts now, beside list 143, not after it.
-  const beilageRead = withBeilage && root.kind === 'volksbegehren'
+  const beilageRead = root.kind === 'volksbegehren'
     ? beilageWithin(content, anliegenTitleOf(stripHtmlToText(content.title ?? '')), Math.max(0, deadline - Date.now()))
     : null
   // The committees' reports, read for a hearing beside list 143 (08.12.2026).
@@ -378,7 +391,7 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   const hearings = hearingsOf(root, course, Math.min(HEARING_BUDGET_MS, Math.max(0, deadline - Date.now())))
   // List 143 failed or not in time: the counts stay unread, never 0.
   const [participation, beilage, read] = await Promise.all([countsRead, beilageRead, hearings])
-  const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
+  const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course)
   const detail = read ? { ...assembled, hearings: read } : assembled
   if (!beilage) return detail
   const { reading, url } = beilage

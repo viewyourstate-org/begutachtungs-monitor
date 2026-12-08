@@ -20,9 +20,9 @@
  * „Ausschussberatungen NR" (2, both Anliegen) is no plenary debate and is
  * not read.
  *
- * Where the Bundesrat's phase has no table, its stage „N. Sitzung: Debatte"
- * may still list the debate's protocol pages (`fsth`, 1 of 720 phases):
- * those pages stand alone, and nothing is said about speakers.
+ * Where no table covers a sitting, its stage „N. Sitzung: Debatte" may
+ * still list the debate's protocol pages (`fsth`, the Bundesrat's, 1 of 720
+ * phases): those pages stand alone, and nothing is said about speakers.
  *
  * NAMES — THE GATE. A speaker is named for their own act (`docs/decisions/
  * legal.md`, „A holder of public office is named …"), and only where the
@@ -40,63 +40,10 @@ import type { DebateSpeech, DebateStep, ParliamentDebate, ParliamentStep, Protoc
 import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { parseGermanDate } from './dates'
 import { absolutizeUrl, stripHtmlToText } from './htmlText'
-
-/** A protocol reference beside a speech or a stage (`fsth[]`). */
-export interface RawProtocolRef {
-  gp_code?: string | null
-  sitzung_id?: number | string | null
-  fund_von?: number | string | null
-  fund_bis?: number | string | null
-  url?: string | null
-  title?: string | null
-}
-
-/** The speakers' table of a stage. */
-export interface RawSpeechTable {
-  rendertype?: string | null
-  data?: {
-    header?: unknown[] | null
-    rows?: unknown[][] | null
-  } | null
-}
-
-/** A stage as far as the debates read it. */
-export interface RawDebateStage {
-  date?: string | null
-  text?: string | null
-  reden?: RawSpeechTable | null
-  fsth?: RawProtocolRef[] | null
-}
-
-/** A phase as far as the debates and the Parlamentskorrespondenz read it. */
-export interface RawDebatePhase {
-  name?: string | null
-  stages?: RawDebateStage[] | null
-}
-
-/**
- * The Verlauf's phases by their name → the step. „Einbringung NR" opens an
- * Antrag's record where a Vorlage's says „Einlangen NR". Counted on
- * 08.12.2026 over the caches: these eight names, nothing else.
- */
-export const PHASE_STEP: Readonly<Record<string, ParliamentStep>> = {
-  'Einlangen NR': 'einlangen-nr',
-  'Einbringung NR': 'einlangen-nr',
-  'Erste Lesung NR': 'erste-lesung-nr',
-  'Ausschussberatungen NR': 'ausschuss-nr',
-  'Plenarberatungen NR': 'plenum-nr',
-  'Einlangen BR': 'einlangen-br',
-  'Ausschussberatungen BR': 'ausschuss-br',
-  'Plenarberatungen BR': 'plenum-br',
-}
+import { stepOfPhase, type RawVerlaufPhase, type RawVerlaufStage, type RawProtocolRef, type RawSpeechTable } from './phases'
 
 /** The steps whose tables are debates in plenary. */
 const DEBATE_STEPS: ReadonlySet<ParliamentStep> = new Set<DebateStep>(['erste-lesung-nr', 'plenum-nr', 'plenum-br'])
-
-/** The step a phase stands for, or null for a phase of another name. */
-export function stepOfPhase(name: string | null | undefined): ParliamentStep | null {
-  return PHASE_STEP[(name ?? '').trim()] ?? null
-}
 
 /** „127. Sitzung: Debatte", „127. Sitzung des Nationalrates: Debatte" — the stage that lists a debate's protocol pages. */
 const DEBATE_STAGE = /^\d+\.\s*Sitzung\b[^:]*:\s*Debatte$/
@@ -189,35 +136,47 @@ export function speechOf(row: unknown): DebateSpeech | null {
   }
 }
 
+/**
+ * A table's rows that can be speeches: a row that is no array is none
+ * (`speechOf`), and counts nowhere — not as a speech, not as a table.
+ */
 function rowsOf(table: RawSpeechTable | null | undefined): unknown[][] {
   const rows = table?.data?.rows
-  return Array.isArray(rows) ? rows : []
+  return Array.isArray(rows) ? rows.filter((r): r is unknown[] => Array.isArray(r)) : []
 }
 
 /**
  * Every debate in plenary of the record, in the Verlauf's order: one per
- * speakers' table, and, in a phase without a table, one per stage
- * „N. Sitzung: Debatte" that lists protocol pages.
+ * speakers' table, and one per stage „N. Sitzung: Debatte" that lists
+ * protocol pages of a sitting no table of its phase covers.
+ *
+ * PER STAGE, NOT PER PHASE. The Bundesrat lists one sitting both ways, a
+ * table and a „Debatte" stage with its pages (1042 d.B. XXVII): that is one
+ * debate, read from the table. A „Debatte" stage of another sitting is a
+ * debate of its own even beside a table, and would otherwise vanish without
+ * a word (none in the caches on 08.12.2026, 0 of 3,249 phases; the rule must
+ * not rest on that). A stage whose references name no sitting, in a phase
+ * with a table, cannot be told apart from the table's and is not read twice.
  */
-export function readDebates(phases: readonly RawDebatePhase[] | null | undefined): ParliamentDebate[] {
+export function readDebates(phases: readonly RawVerlaufPhase[] | null | undefined): ParliamentDebate[] {
   if (!Array.isArray(phases)) return []
   const debates: ParliamentDebate[] = []
   for (const phase of phases) {
     const step = stepOfPhase(phase?.name)
     if (!step || !DEBATE_STEPS.has(step)) continue
-    const stages: RawDebateStage[] = Array.isArray(phase?.stages) ? phase.stages : []
-    const hasTable = stages.some((s) => rowsOf(s?.reden).length > 0)
+    const stages: RawVerlaufStage[] = Array.isArray(phase?.stages) ? phase.stages : []
+    // The sittings the phase's speakers' tables cover.
+    const tabled = stages.filter((s) => rowsOf(s?.reden).length > 0)
+    const covered = new Set(tabled.map((s) => sittingOf(tableRefsOf(rowsOf(s.reden)))))
     // The agenda the last „Auf der Tagesordnung" stage before a debate links.
     let agendaLinks: ReturnType<typeof agendaLinksOf> = []
     for (const stage of stages) {
       const links = agendaLinksOf(stage?.text)
       if (links.length) agendaLinks = links
-      if (hasTable) {
-        const rows = rowsOf(stage?.reden)
-        if (!rows.length) continue
+      const rows = rowsOf(stage?.reden)
+      if (rows.length) {
         const speeches = rows.map(speechOf).filter((s): s is DebateSpeech => s !== null)
-        const refs = rows.flatMap((r) => (Array.isArray(r) && Array.isArray(r[2]) ? r[2] : []))
-        const sitting = sittingOf(refs)
+        const sitting = sittingOf(tableRefsOf(rows))
         debates.push({ step: step as DebateStep, date: parseGermanDate(stage.date), sitting, speeches, protocol: [], agenda: agendaOf(agendaLinks, sitting) })
         continue
       }
@@ -225,6 +184,7 @@ export function readDebates(phases: readonly RawDebatePhase[] | null | undefined
       const protocol = protocolPagesOf(stage.fsth)
       if (!protocol.length) continue
       const sitting = sittingOf(Array.isArray(stage.fsth) ? stage.fsth : [])
+      if (tabled.length && (sitting === null || covered.has(sitting))) continue
       debates.push({
         step: step as DebateStep,
         date: parseGermanDate(stage.date),
@@ -236,6 +196,11 @@ export function readDebates(phases: readonly RawDebatePhase[] | null | undefined
     }
   }
   return debates
+}
+
+/** Every protocol reference of a table's rows, in their order. */
+function tableRefsOf(rows: readonly unknown[][]): unknown[] {
+  return rows.flatMap((r) => (Array.isArray(r) && Array.isArray(r[2]) ? r[2] : []))
 }
 
 /** The agenda document and the sitting's page a stage links, each with its sitting. */
@@ -278,18 +243,20 @@ export function reduceSpeechTable(table: RawSpeechTable | null | undefined): Raw
   return {
     rendertype: 'table',
     data: {
-      rows: rows.map((row) => {
+      // Only rows `speechOf` reads (`rowsOf`): a rejected row kept as `[]`
+      // would read back as a blank speech and count as one.
+      rows: rows.flatMap((row) => {
         const speech = speechOf(row)
         if (!speech) return []
         const tag = speech.club ? ` (${speech.club}${speech.land ? `/${speech.land}` : ''})` : ''
         const path = speech.personUrl ? sitePathOf(speech.personUrl) : null
         const cell = speech.name && path ? `<a href="${path}">${escapeHtml(speech.name)}${tag}</a>` : tag.trim()
-        return [
+        return [[
           cell,
           speech.kind ?? '',
           reduceProtocolRefs((row as unknown[])[2]),
           speech.videoUrl ? { url: sitePathOf(speech.videoUrl) } : null,
-        ]
+        ]]
       }),
     },
   }

@@ -6,12 +6,15 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { gapDe } from '../shared/utils/gaps'
 import type { CorrespondenceArticle, ParliamentDebate } from '../shared/types'
 import { assignArticles } from '../server/utils/parliament/correspondence'
-import { readDebates, type RawDebatePhase } from '../server/utils/parliament/debates'
+import { readDebates } from '../server/utils/parliament/debates'
+import type { RawVerlaufPhase } from '../server/utils/parliament/phases'
 import {
   ARTICLES_SHOWN,
   articlesViewOf,
+  debateFoldHeadingDe,
   dayRangeDe,
   debateGroupsOf,
   debateLeadDe,
@@ -25,11 +28,13 @@ import {
   recordByPart,
   recordSources,
   speakerAffiliationDe,
+  speakerNameCellDe,
+  PARLIAMENT_RECORD_DE,
   speechCountDe,
 } from '../app/utils/parliamentRecord'
 
 function content(name: string) {
-  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawDebatePhase[]; correspondence: [] } }).content
+  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawVerlaufPhase[]; correspondence: [] } }).content
 }
 
 function article(date: string, title = date): CorrespondenceArticle {
@@ -78,8 +83,38 @@ describe('a debate in words', () => {
   it('names the Klub and the Land, and no bare letter', () => {
     expect(speakerAffiliationDe({ club: 'V', land: null })).toBe('ÖVP')
     expect(speakerAffiliationDe({ club: 'S', land: 'St' })).toBe('SPÖ, Steiermark')
-    expect(speakerAffiliationDe({ club: 'A', land: null })).toBeNull()
+    expect(speakerAffiliationDe({ club: 'L', land: null })).toBe('Liberales Forum')
+    expect(speakerAffiliationDe({ club: 'X', land: null })).toBeNull()
     expect(speakerAffiliationDe({ club: null, land: 'W' })).toBe('Wien')
+  })
+
+  // The step's fold names what it holds: one debate by its speeches, several by their number.
+  it('heads the fold of a step’s debates', () => {
+    const speeches = (n: number) => ({ speeches: Array.from({ length: n }, () => ({}) as never) })
+    expect(debateFoldHeadingDe([speeches(6)])).toBe('Debatte (6 Wortmeldungen)')
+    expect(debateFoldHeadingDe([speeches(1)])).toBe('Debatte (1 Wortmeldung)')
+    expect(debateFoldHeadingDe([speeches(0)])).toBe('Debatte')
+    expect(debateFoldHeadingDe([speeches(3), speeches(0)])).toBe('Debatten (2)')
+  })
+
+  // A name only beside the member's page; a cell that failed the check says so.
+  it('names a speaker by the gate and says where the name was not taken', () => {
+    expect(speakerNameCellDe({ name: 'Abg. A', personUrl: 'https://www.parlament.gv.at/person/1' })).toEqual({ text: 'Abg. A', href: 'https://www.parlament.gv.at/person/1' })
+    expect(speakerNameCellDe({ name: null, personUrl: null })).toEqual({ text: 'Name nicht übernommen', href: null })
+  })
+
+  // The Vorlage's record not read: one gap under „Stand", in the lead word's convention.
+  it('words the gap of a Vorlage whose record could not be read', () => {
+    expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread)).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.')
+  })
+
+  // The Bundesrat's „OF": a member without a Klub is said so, not left blank.
+  it('says „ohne Klub" for a member without one', () => {
+    expect(speakerAffiliationDe({ club: 'OF', land: 'W' })).toBe('ohne Klub, Wien')
+    expect(speakerAffiliationDe({ club: 'OF', land: null })).toBe('ohne Klub')
+    // „A": the speakers' tables' code for everyone without a Klub, on the Regierungsbank too.
+    expect(speakerAffiliationDe({ club: 'A', land: null })).toBe('ohne Klub')
+    expect(speakerAffiliationDe({ club: 'A', land: 'St' })).toBe('ohne Klub, Steiermark')
   })
 
   it('links the protocol by its page', () => {

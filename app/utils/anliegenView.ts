@@ -39,8 +39,6 @@ import type {
   AnliegenRoot,
   AnliegenState,
   CommitteeHearing,
-  CorrespondenceArticle,
-  ParliamentDebate,
   ParliamentStep,
 } from '#shared/types'
 import {
@@ -64,7 +62,7 @@ import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRa
 import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
-import { PARLIAMENT_RECORD_DE, type RowRecord } from './parliamentRecord'
+import type { RowRecord } from './parliamentRecord'
 import { committeeHearingGap, committeeHearingShown } from './committeeHearing'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
@@ -138,16 +136,13 @@ export function gapText(g: AnliegenGap): string {
 
 /**
  * One fact row of a station section: a name, and the fact line under it
- * (`FactList`). A row of the step's debates or of the Parlamentskorrespondenz's
- * articles (08.12.2026) carries them instead of facts, and the page draws
- * them under the row's name (`DebateList`, `CorrespondenceList`).
+ * (`FactList`). The step's debates and articles are no rows: they stand
+ * under the facts, in the section's `record` (08.12.2026).
  */
 export interface AnliegenSectionRow {
   key: string
   title: string
   facts: AnliegenFact[]
-  debates?: ParliamentDebate[]
-  articles?: CorrespondenceArticle[]
   /**
    * The committee heard Auskunftspersonen (08.12.2026), said under this row
    * (`CommitteeHearingNote`): the row that links the report, or, in a
@@ -188,8 +183,18 @@ export interface AnliegenStationSection {
    * row names and links the Innenministerium itself).
    */
   credit: { before: string; label: string; href: string } | null
-  /** The debates and articles its rows show, for the credit line and its „Methode" (`recordSources`). */
+  /**
+   * The debates in plenary and the Parlamentskorrespondenz's articles at
+   * this step (08.12.2026), under its facts as in „Im Parlament".
+   */
   record: RowRecord
+  /**
+   * What found no step of the item, on the course's last section only and
+   * null elsewhere or where nothing is left over: under „Weitere Meldungen"
+   * at its end (docs/decisions/anliegen.md), never dropped and never read
+   * as the last step's.
+   */
+  unplaced: RowRecord | null
   /**
    * Whether its „Methode" explains the reading of a hearing: `report` or
    * `sammelbericht` where the step says one or why it cannot
@@ -866,40 +871,27 @@ function placeRecord(d: AnliegenDetail, steps: readonly Step[]): PlacedRecord {
   return { at, unplaced }
 }
 
-/** A step's debates and articles as its last rows. */
-function recordRows(record: RowRecord | undefined): AnliegenSectionRow[] {
-  if (!record) return []
-  return [
-    ...(record.debates.length ? [{ key: 'debatte', title: PARLIAMENT_RECORD_DE.debateTitle(record.debates.length), facts: [], debates: record.debates }] : []),
-    ...(record.articles.length ? [{ key: 'meldungen', title: PARLIAMENT_RECORD_DE.articlesLabel, facts: [], articles: record.articles }] : []),
-  ]
+/** The steps, each with the debates and articles placed at it, and what found none (08.12.2026). */
+interface PlacedCourse {
+  steps: (Step & { record: RowRecord })[]
+  unplaced: RowRecord
 }
 
-/** The steps with their debates and articles in their rows (08.12.2026). */
-function stepsOf(d: AnliegenDetail): Step[] {
+const EMPTY_RECORD: RowRecord = { debates: [], articles: [] }
+
+/** The course's steps and the record placed on them: one reading, for the rail and the sections alike. */
+function placedCourseOf(d: AnliegenDetail): PlacedCourse {
   const steps = courseStepsOf(d)
-  const { at } = placeRecord(d, steps)
-  return steps.map((s) => (at.has(s.id) ? { ...s, rows: [...s.rows, ...recordRows(at.get(s.id))] } : s))
+  const { at, unplaced } = placeRecord(d, steps)
+  return { steps: steps.map((s) => ({ ...s, record: at.get(s.id) ?? EMPTY_RECORD })), unplaced }
 }
 
-/** The rows of what found no step of this item: at the end of the course's last section. */
-function unplacedRows(d: AnliegenDetail): AnliegenSectionRow[] {
-  const { unplaced } = placeRecord(d, courseStepsOf(d))
-  return [
-    ...(unplaced.debates.length ? [{ key: 'weitere-debatten', title: PARLIAMENT_RECORD_DE.debateTitle(unplaced.debates.length), facts: [], debates: unplaced.debates }] : []),
-    ...(unplaced.articles.length ? [{ key: 'weitere-meldungen', title: PARLIAMENT_RECORD_DE.unplacedTitle, facts: [], articles: unplaced.articles }] : []),
-  ]
-}
+const recordShown = (r: RowRecord): boolean => r.debates.length > 0 || r.articles.length > 0
 
-/** What a section's rows show of the record. */
-function recordOfRows(rows: readonly AnliegenSectionRow[]): RowRecord {
-  return { debates: rows.flatMap((r) => r.debates ?? []), articles: rows.flatMap((r) => r.articles ?? []) }
-}
-
-/** A step has a section when it was reached and says more than its summary; the Einbringung always (its documents). */
-function hasSection(s: Step): boolean {
+/** A step has a section when it was reached and says more than its summary — facts, a note, a debate or an article; the Einbringung always (its documents). */
+function hasSection(s: Step & { record: RowRecord }): boolean {
   if (s.id === 'eingebracht') return true
-  return s.reached && s.section && (s.rows.length > 0 || s.note !== undefined)
+  return s.reached && s.section && (s.rows.length > 0 || s.note !== undefined || recordShown(s.record))
 }
 
 /** `AnliegenStationSection.credit`. */
@@ -919,8 +911,8 @@ function hearingMethodOf(d: AnliegenDetail, id: AnliegenStepId): AnliegenStation
  * The sections, in the rail's order. Built from the same steps as the rail,
  * so a row links exactly where a section renders.
  */
-export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
-  const sections: AnliegenStationSection[] = stepsOf(d).filter(hasSection).map((s) => ({
+export function anliegenSections(d: AnliegenDetail, placed: PlacedCourse = placedCourseOf(d)): AnliegenStationSection[] {
+  const sections: AnliegenStationSection[] = placed.steps.filter(hasSection).map((s) => ({
     id: s.id,
     anchor: s.id,
     heading: s.name,
@@ -928,16 +920,13 @@ export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
     note: s.note ?? null,
     gaps: [] as AnliegenGap[],
     credit: sectionCredit(d, s.id),
-    record: recordOfRows(s.rows),
+    record: s.record,
+    unplaced: null,
     hearing: hearingMethodOf(d, s.id),
   }))
   // What found no step stands at the end of the last section, never dropped.
   const last = sections.at(-1)
-  const rest = unplacedRows(d)
-  if (last && rest.length) {
-    last.rows = [...last.rows, ...rest]
-    last.record = recordOfRows(last.rows)
-  }
+  if (last && recordShown(placed.unplaced)) last.unplaced = placed.unplaced
   for (const { at, gap } of anliegenSectionGaps(d)) {
     // A step without a section of its own hands its gap to the course's
     // last section, so no gap is ever lost.
@@ -952,8 +941,11 @@ export function anliegenSections(d: AnliegenDetail): AnliegenStationSection[] {
  * erreicht"); a row the item did not reach shows nothing else, as SpineRail
  * keeps an unreached station silent but for that word.
  */
-export function anliegenRail(d: AnliegenDetail, headline: AnliegenHeadline = anliegenHeadline(d)): AnliegenRailRow[] {
-  const steps = stepsOf(d)
+export function anliegenRail(
+  d: AnliegenDetail,
+  headline: AnliegenHeadline = anliegenHeadline(d),
+  { steps }: PlacedCourse = placedCourseOf(d),
+): AnliegenRailRow[] {
   let markedAt = -1
   steps.forEach((s, i) => {
     if (s.reached) markedAt = i
@@ -1345,7 +1337,9 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
   const headline = anliegenHeadline(d)
   const vb = d.root.kind === 'volksbegehren'
   const br = anliegenIsBundesrat(d.root.kind)
-  const base = anliegenSections(d)
+  // One placing of the record for the rail and the sections.
+  const placed = placedCourseOf(d)
+  const base = anliegenSections(d, placed)
   const statementsAt = anliegenStatementsAt(base)
   const sections = base.map((s) =>
     s.id === statementsAt ? { ...s, rows: [...s.rows, ...statementsCountRow(d)] } : s)
@@ -1365,7 +1359,7 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
     railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : vb ? ANLIEGEN_PAGE_DE.railLabelVolksbegehren : ANLIEGEN_PAGE_DE.railLabel,
     statementsHeading: br ? ANLIEGEN_PAGE_DE.statementsHeadingBundesrat : ANLIEGEN_PAGE_DE.statementsHeading,
     documentsNote: d.course.documentsWithheld ? ANLIEGEN_PAGE_DE.documentsWithheld : null,
-    rail: anliegenRail(d, headline),
+    rail: anliegenRail(d, headline, placed),
     sections,
     statementsAt,
     participation: anliegenParticipation(d, statementsAt),

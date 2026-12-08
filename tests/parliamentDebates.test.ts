@@ -17,11 +17,11 @@ import {
   reduceSpeechTable,
   speakerOf,
   speechOf,
-  type RawDebatePhase,
 } from '../server/utils/parliament/debates'
+import type { RawVerlaufPhase } from '../server/utils/parliament/phases'
 
-function phases(name: string): RawDebatePhase[] {
-  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawDebatePhase[] } }).content.phase
+function phases(name: string): RawVerlaufPhase[] {
+  return (JSON.parse(readFileSync(new URL(`./fixtures/debatte/${name}.json`, import.meta.url), 'utf8')) as { content: { phase: RawVerlaufPhase[] } }).content.phase
 }
 
 const P = 'https://www.parlament.gv.at'
@@ -70,6 +70,20 @@ describe('readDebates', () => {
     const br = readDebates(phases('XXVII-I-1042')).filter((d) => d.step === 'plenum-br')
     expect(br).toHaveLength(1)
     expect(br[0]!.protocol).toEqual([])
+  })
+
+  // Per stage, not per phase: a „Debatte" stage of a sitting no table covers is a debate of its own.
+  it('reads the protocol pages of a sitting no table in the phase covers', () => {
+    const table = { rendertype: 'table', data: { rows: [['<a href="/person/1">BR A (V/W)</a>', 'Pro', [{ sitzung_id: 931, fund_von: 5, url: '/dokument/BR/BRSITZ/931/x.html#a' }], null]] } }
+    const pages = (sitting: number) => [{ sitzung_id: sitting, fund_von: 7, url: `/dokument/BR/BRSITZ/${sitting}/y.html#b` }]
+    const phase = (sitting: number) => [{ name: 'Plenarberatungen BR', stages: [
+      { date: '10.01.2025', text: `${sitting}. Sitzung: Debatte`, fsth: pages(sitting) },
+      { date: '21.01.2025', text: 'Wortmeldungen in der Debatte', reden: table },
+    ] }]
+    // Another sitting: both debates, in the Verlauf's order.
+    expect(readDebates(phase(925)).map((d) => [d.sitting, d.speeches.length, d.protocol.length])).toEqual([[925, 0, 1], [931, 1, 0]])
+    // The table's own sitting, listed both ways: one debate, from the table.
+    expect(readDebates(phase(931)).map((d) => [d.sitting, d.speeches.length, d.protocol.length])).toEqual([[931, 1, 0]])
   })
 
   // An Antrag's first reading is a debate of its own step.
@@ -143,6 +157,16 @@ describe('reduceSpeechTable', () => {
     const raw = phases(name)
     const reduced = raw.map((p) => ({ ...p, stages: (p.stages ?? []).map((s) => ({ ...s, reden: reduceSpeechTable(s.reden) })) }))
     expect(readDebates(reduced)).toEqual(readDebates(raw))
+  })
+
+  // A row that is no speech counts nowhere: not in Parliament's record, not in the cache's.
+  it('keeps no row that is no speech', () => {
+    const table = { rendertype: 'table', data: { rows: [['<a href="/person/1">Abg. A (V)</a>', 'Pro', [], null], null, 'x'] as unknown as unknown[][] } }
+    const raw = [{ name: 'Plenarberatungen NR', stages: [{ date: '01.01.2025', reden: table }] }]
+    const reduced = [{ name: 'Plenarberatungen NR', stages: [{ date: '01.01.2025', reden: reduceSpeechTable(table) }] }]
+    expect(reduceSpeechTable(table)?.data?.rows).toHaveLength(1)
+    expect(readDebates(reduced)).toEqual(readDebates(raw))
+    expect(readDebates(reduced)[0]!.speeches).toHaveLength(1)
   })
 
   // A name the gate refuses never reaches the reduced table; its club does.

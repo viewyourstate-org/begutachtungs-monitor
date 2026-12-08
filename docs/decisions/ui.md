@@ -157,55 +157,87 @@ the reasoning in full stands in that component's header comment.
   report is the source and stands in the row already).
 - **A debate in plenary and the Parlamentskorrespondenz's articles stand
   at the step where they happened** (maintainer's placement, 08.12.2026;
-  `DebateList`, `CorrespondenceList`, `app/utils/parliamentRecord.ts`; the
-  data in `parliament.md`). In „Im Parlament" (`ParliamentStationSection`)
-  in the step's sub-section, after its frame (entry „„Im Parlament" has a
+  the form rewritten the same day; `DebateList`, `SpeechList`,
+  `CorrespondenceList`, `app/utils/parliamentRecord.ts`; the data in
+  `parliament.md`). In „Im Parlament" (`ParliamentStationSection`) in the
+  step's sub-section, after its frame (entry „„Im Parlament" has a
   sub-section per step"): the arrival's and the committee's in „Im
   Ausschuss", the Nationalrat's debate in „Im Nationalrat", the
   Bundesrat's three steps in „Im Bundesrat"; a first reading gets „Erste
   Lesung" before the committee, an article placed at no step „Weitere
   Meldungen" at the end, and a step's sub-section exists for them where it
-  has no fact. Under the step's row of one frame until the section got its
-  sub-sections the same day. On an Anliegen they are rows of the step's own section,
-  „Debatte" and „Parlamentskorrespondenz" (a Volksbegehren's „Erste Lesung"
-  becomes a section by them), „Weitere Meldungen" closing the last section.
-  The form: each debate is one line, its short fact, „Debatte am 14.10.2021
-  in der 127. Sitzung: 10 Wortmeldungen", and the line is a closed fold
-  (`Disclosure`); opened, the speeches stand on the white sheet
-  (`ListBox`), one row each in Parliament's order: the name linked to the
-  member's page at Parliament, the Klub as the site names it (and the Land
-  in the Bundesrat), the Wortmeldungsart in Parliament's word, „Protokoll,
-  S. 106" and „Video". Above the sheet the term „Wortmeldungsart" opens its
-  definition (`TermNote`, `TERMS.wortmeldungsart`): how a speaker
-  registered, not how they voted, and what „BM" or „StS" before a name
-  means. Several debates of one sitting at one step (the budget: 17 items
-  over the caches, 15 to 17 debates each, 08.12.2026) are one fold, „15
-  Debatten in der 91. Sitzung, 08. bis 10.07.2026: 372 Wortmeldungen"
-  (`debateGroupsOf`, `sittingSummaryDe`; maintainer, the same day): the
-  record does not say what each was about, every one links the same
-  agenda, and fifteen identical lines could not be told apart. Opened, a
-  „Nicht im Monitor" sentence first („worüber jede dieser Debatten ging.
-  Die Tagesordnung der 91. Sitzung nennt es.", the agenda linked), then
-  each debate under its label „Debatte 1 · 08.07.2026 · 28 Wortmeldungen"
-  with its list, no fold inside the fold. Debates of different sittings
-  stay lines of their own. The articles stand open, a row each with the day in a column of
-  its own and the title as a quotation, linked to the article's section on
-  this item; the newest three, then „N weitere Meldungen beim Parlament"
-  to the item's page there. Why: the frame stays a few facts to consult
-  („A box says what one does with it"), and a debate holds up to 52
-  speeches (495 d.B. XXVIII), the budget sixteen debates; a list of objects
-  stands on a sheet; articles are few, one to three on 92 % of the steps
-  that have any. Rejected: a table with a head (four columns do not fit a
-  phone's frame, and stacked it is a list again), the speeches open under
-  the row (the frame would stop being a few facts), a sub-section „Debatte"
-  under a frame of all steps (the debate would leave its step; a step's own
-  sub-section keeps it there), the help rule's `TermNote` styling for the
-  list. Nothing is counted, ranked or filtered
-  per person or per Klub (`docs/decisions/legal.md`). Where the Bundesrat's
-  record lists the debate's protocol pages and no speeches, the line links
-  the pages and says nothing about speakers. An item not debated yet has no
-  line and no sentence: that is a state, not a gap. The credit line (in
-  „Im Parlament" one, under the whole section) names
+  has no fact. On an Anliegen under the frame of the step's own section,
+  as in „Im Parlament" (a Volksbegehren's „Erste Lesung" becomes a section
+  by them); what finds no step of the item, a debate or an article, stands
+  at the end of the course's last section under one „Weitere Meldungen"
+  (`AnliegenStationSection.unplaced`), so nothing there reads as that
+  step's. The form: a step's debates are ONE fold (`FoldSection`), like
+  „Dokumente (2)", headed by what it holds (`debateFoldHeadingDe`):
+  „Debatte (6 Wortmeldungen)", „Debatte" for one without speeches,
+  „Debatten (15)" for several; an h4 label of the step in „Im Parlament"
+  and under „Weitere Meldungen", an h3 under an Anliegen's step. Inside,
+  the term „Wortmeldungsart" opens its definition first (`TermNote`,
+  `TERMS.wortmeldungsart`): how a speaker registered, not how they voted,
+  and what „BM" or „StS" before a name means. One debate opens with its
+  day and sitting („Debatte am 14.10.2021 in der 127. Sitzung"), several
+  stand each under its line („…: 10 Wortmeldungen"). Several debates of
+  one sitting at one step (the budget: 17 items over the caches, 15 to 17
+  debates each) stand together under „15 Debatten in der 91. Sitzung, 08.
+  bis 10.07.2026: 372 Wortmeldungen" (`debateGroupsOf`,
+  `sittingSummaryDe`): the record does not say what each was about, every
+  one links the same agenda, and fifteen identical lines could not be told
+  apart; a „Nicht im Monitor" sentence first („worüber jede dieser
+  Debatten ging. Die Tagesordnung der 91. Sitzung nennt es.", the agenda
+  linked), then each debate under its label „Debatte 1 · 08.07.2026 · 28
+  Wortmeldungen". No fold inside the fold. The tables of such a group are
+  drawn only once the fold has been opened, and stay after (maintainer,
+  08.12.2026): the budget's page (495 d.B. XXVIII) carried 444 speeches in
+  them, some 2,000 components a phone had to hydrate before the page
+  answered. The fold's summary, the gap sentence, the term and each
+  debate's label stay in the server's HTML. Accepted cost: find-in-page
+  and a reader without JavaScript see those names only once the fold is
+  opened. A single debate's fold renders as before. The speeches of a debate are a
+  table on the white sheet (`SpeechList`, `TableFrame`), a row per speech
+  in Parliament's order, under a head: „Name" (linked to the member's page
+  at Parliament), „Klub" („Klub, Land" where a speaker of the Bundesrat
+  names one; the Klub as the site names it, a member without one „ohne
+  Klub"), „Wortmeldungsart" in Parliament's word, „Protokoll" („S. 106")
+  and the video. A cell that failed the member-page check reads „Name
+  nicht übernommen", muted, and the „Methode" says „Einen Namen zeigt der
+  Monitor nur, wo das Parlament die Seite des Mitglieds verlinkt." A
+  speaker without a Klub („A", „OF") reads „ohne Klub". Below a sheet of 36rem the rows stack: the name on its
+  own line, Klub · Wortmeldungsart under it, the links last; the head goes
+  and the protocol link says „Protokoll" itself. The articles stand open,
+  a row each with the day in a column of its own and the title as a
+  quotation, linked to the article's section on this item; the newest
+  three, then „N weitere Meldungen beim Parlament" to the item's page
+  there. Why: the step keeps its few facts to consult and its comparison
+  in reach („A box says what one does with it"), and a debate holds up to
+  52 speeches (495 d.B. XXVIII), the budget sixteen debates; a reader runs
+  down one column to find who spoke for or against, or where a speech
+  stands in the minutes; articles are few, one to three on 92 % of the
+  steps that have any. Rejected and replaced the same day: one closed line
+  per debate (`Disclosure`) under the step's frame, its speeches a list on
+  a sheet (`ListBox`), one wrapping line per speech — hard to scan, and
+  the lines floated between the frame and the comparison, belonging to
+  neither (maintainer); on an Anliegen the same lines as rows of the
+  step's frame. The table with a head was rejected before it (four
+  columns do not fit a phone's frame, and stacked it is a list again);
+  revised: stacked below 36rem it keeps a row per speech, and from there
+  up the columns are what make the list readable. Rejected still: the
+  speeches open under the step (the frame would stop being a few facts),
+  a sub-section „Debatte" under a frame of all steps (the debate would
+  leave its step; a step's own sub-section keeps it there), the help
+  rule's `TermNote` styling for the list. Nothing is counted, ranked or
+  filtered per person or per Klub (`docs/decisions/legal.md`). Where the
+  Bundesrat's record lists the debate's protocol pages and no speeches,
+  the line links the pages and says nothing about speakers. An item not
+  debated yet has no fold and no sentence: that is a state, not a gap.
+  Where the Vorlage's own record could not be read (`rvRecordUnread`),
+  one sentence under „Stand" says why the rest is missing: „Gerade nicht
+  abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten,
+  Meldungen und Anhörung fehlen deshalb."
+  The credit line (in „Im Parlament" one, under the whole section) names
   „Parlamentskorrespondenz" and „Stenographische Protokolle" beside the
   „Verlauf" (the speech lists stand on the history page, under it), claims
   „Zuordnung" where the monitor placed an article, and its „Methode"

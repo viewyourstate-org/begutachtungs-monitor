@@ -251,8 +251,17 @@ areas: `docs/decisions.md`.
   Tagesordnung" before it (the agenda document, else the sitting's page,
   only of the debate's own sitting); a table in a committee's phase is not
   read. Where
-  the Bundesrat's phase has no table, the stage „N. Sitzung: Debatte" with
-  its protocol pages (`fsth`) stands as a debate without speeches. A
+  no table of the phase covers a sitting, the stage „N. Sitzung: Debatte"
+  with its protocol pages (`fsth`, the Bundesrat's) stands as a debate
+  without speeches. Decided per stage, not per phase (08.12.2026, review):
+  the Bundesrat lists one sitting both ways, and that stays one debate,
+  read from the table; a „Debatte" stage of another sitting beside a table
+  is a debate of its own, where the rule per phase dropped it without a
+  word (0 of 3,249 phases in the caches that day, so nothing shown
+  changed); one whose references name no sitting is not read beside a
+  table. A row of a table that is no array is no speech, in Parliament's
+  record and in the Anliegen's reduced one alike (`rowsOf`): kept as an
+  empty row it read back as a blank speech. A
   speaker is named only where the cell is exactly one link to
   `/person/<n>` (`speakerOf`); the Klub (and the Bundesrat's Land) is read
   off the cell's end, the Wortmeldungsart taken as written (also
@@ -261,7 +270,9 @@ areas: `docs/decisions.md`.
   article is placed at the step it reports on (`assignArticles`): the phase
   of the Verlauf that lists it, else an arrival's title („Neu im …",
   „Vorlagen:") the arrival, else the first of „Bundesrat", „Nationalrat",
-  „…ausschuss" in the title that step where the record has it, else the
+  „…ausschuss" in the title that step where the record has it — a
+  committee „des Bundesrates" („EU-Ausschuss des Bundesrates: …") the
+  Bundesrat's, not the Nationalrat's committee (08.12.2026, review) —, else the
   day where it falls in exactly one step's span, else no step (the page
   lists it apart). `additional` is false on every link in the caches and
   is not read. Links are held to Parliament's paths (`/aktuelles/pk/`,
@@ -303,10 +314,20 @@ areas: `docs/decisions.md`.
   kept: people heard by a committee hold no office by being heard
   (`legal.md`, Privacy). The record and the document are fetched uncached,
   as a Stellungnahme's record (`statementDocument.ts`), because the text
-  names the people heard; the answer is kept a week in the derived layer
-  (`committee-hearing`, keyed `<gp>-<inr>` and for a Sammelbericht
-  `<gp>-<inr>-<PET|BI>-<n>`), a PDF-only report as such, a failure not at
-  all. Within 2 s beside the Vorlage's other enrichment
+  names the people heard; the reading is kept a week in the derived layer
+  (`committee-hearing-v2`, keyed `<gp>-<inr>`), a PDF-only report as
+  such, a failure not at all. One entry per report since 08.12.2026
+  (review; `committee-hearing` before, one per report and item): a
+  Sammelbericht covers up to 21 items and was fetched and parsed once for
+  each; now it is read once, and what is kept is name-free — whether the
+  committee heard anyone and the items its hearing paragraphs name by
+  number („PET-28") —, and each item's answer is picked from it. A record
+  that lists no document yet (Parliament attaches them days after it
+  links the report) says „gerade nicht abrufbar" as before, but is kept
+  for half an hour (`NO_DOCUMENT_TTL_MS`, the running period's
+  `UPSTREAM_LIST_TTL_S`): it is an answer, not a failure, and uncached it
+  had every view of the page fetch the record again until the document
+  came. Within 2 s beside the Vorlage's other enrichment
   (`HEARING_BUDGET_MS`); past it the page says „gerade nicht abrufbar".
 
 - **The Bundesrat's Einspruch is an event of the station Parlament**

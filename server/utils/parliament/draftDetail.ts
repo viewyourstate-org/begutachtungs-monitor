@@ -419,6 +419,9 @@ export async function enactmentOfItem(
     // carried-over Vorlage's open window read as closed.
     enactment.filingOpen = isVorlageFilingOpen(rv.content, rvLink.gp, currentGp)
   } catch {
+    // Said on the page (`rvRecordUnread`): what follows is missing for a
+    // reason, and an item not yet debated must not look like this one.
+    enactment.rvRecordUnread = true
     // RV enrichment is optional: bgblNumber/bgblRisUrl, amendedIn,
     // committeeReport and its hearing, plenaryAmendments, both status fields, the vote, the
     // procedure's later dates, notPromulgated, successor, the Einspruch and

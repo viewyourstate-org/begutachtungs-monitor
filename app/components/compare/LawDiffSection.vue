@@ -88,9 +88,8 @@ const anchorId = lawDiffAnchorOf(scope)
 const route = useRoute()
 const router = useRouter()
 
-/* The step, the URL's pair, the three requests and what is on screen —
- * `useLawDiffStep`, where the reasons for their keys and their swapping
- * stand. */
+/* The step, the URL's pair and the three requests — `useLawDiffStep`,
+ * where the reasons for their keys stand. */
 const {
   steps,
   scopeDefault,
@@ -235,7 +234,7 @@ function unitCite(u: LawDiffUnit): { text: string; subject: string } | null {
  * What this comparison shows, per document, and one entry per compared
  * version for the credit line (`lawDiffCredits`).
  */
-const credits = computed(() => lawDiffCredits(data.value, reasoning.value, pair.value, namedCount.value, first))
+const credits = computed(() => lawDiffCredits(data.value, reasoning.value, pair, namedCount.value, first))
 const paraTitlesTag = computed(() => (mixedPublishers(credits.value.sources) ? ' (RIS)' : ''))
 const paraTitlesAsOf = computed(() => (paraTitles.value?.asOf ? formatDateDe(paraTitles.value.asOf) : null))
 
@@ -258,9 +257,7 @@ const hasList = computed(() => status.value === 'success' && !!data.value?.avail
  *
  * It counts the changes, not the units: the unchanged ones are context, and
  * „413 Paragraphen" for a comparison with five changes would announce the
- * wrong thing. A step switch is announced only where its count differs: the
- * previous list stays on screen until the next arrives, so the region never
- * passes through „loading" in between (`useLawDiffStep`).
+ * wrong thing.
  */
 const loadAnnouncement = computed(() => {
   if (status.value === 'pending' || status.value === 'idle') return ''
@@ -294,16 +291,16 @@ const loadAnnouncement = computed(() => {
  * step.
  */
 const heading = lawStationPairQuestion(scopeDefault.from, scopeDefault.to, first)
-const fromLabel = computed(() => lawStationLabelOf(pair.value.from, first))
+const fromLabel = computed(() => lawStationLabelOf(pair.from, first))
 /* The skeleton's sentence: „Der Gesetzestext des Ausschussantrags wird mit
    dem der Fassung im Bundesgesetzblatt verglichen …" (`lawStationGenitiveDe`). */
-const fromGenitive = computed(() => lawStationGenitiveDe(pair.value.from, first))
-const toGenitive = computed(() => lawStationGenitiveDe(pair.value.to, first))
+const fromGenitive = computed(() => lawStationGenitiveDe(pair.from, first))
+const toGenitive = computed(() => lawStationGenitiveDe(pair.to, first))
 /* A unit the later text numbers otherwise: „§ 13 → § 9", as the Beilage
    (`TextComparisonSection`) and the Länder comparisons write it (26.10.2026)
    — it replaced „(im Entwurf § 13)", so one sign means one thing. */
 const movedFrom = (u: LawDiffUnit) => renumberedFrom(u.fromId, u.id)
-const toLabel = computed(() => lawStationLabelOf(pair.value.to, first))
+const toLabel = computed(() => lawStationLabelOf(pair.to, first))
 
 /** The three sources of a name and their order live in `#shared/utils/unitName`. */
 function nameOf(u: LawDiffUnit): string | null {
@@ -545,8 +542,8 @@ function unitLabel(u: LawDiffUnit): string | null {
 const mergedNote = computed(() =>
   mergedLawsNote(
     data.value?.lawsOnlyInTo ?? [],
-    pair.value.from,
-    pair.value.to,
+    pair.from,
+    pair.to,
     data.value?.largerAct ?? null,
     data.value?.otherDrafts?.length ? { others: data.value.otherDrafts, gp: props.gp } : null,
     first,
@@ -567,12 +564,12 @@ const droppedLaws = computed(() => new Set((data.value?.droppedLaws ?? []).map((
  * From the draft, `mergedNote` names the act.
  */
 const outsideNote = computed(() =>
-  pair.value.from === 'me' || !data.value?.bundledWithOtherDrafts
+  pair.from === 'me' || !data.value?.bundledWithOtherDrafts
     ? null
     : outsideDraftNote(data.value.lawsOutsideDraft, data.value.largerAct),
 )
 const droppedNote = computed(() =>
-  droppedLawsNote(data.value?.lawsOnlyInFrom ?? [], pair.value.from, pair.value.to, first),
+  droppedLawsNote(data.value?.lawsOnlyInFrom ?? [], pair.from, pair.to, first),
 )
 /**
  * After the Bundesrat's Einspruch the Nationalrat adopted a changed text
@@ -599,8 +596,7 @@ const objectionNote = computed(() => (props.changedAfterObjection ? OBJECTION_ST
         <ComparisonCaveats :notes="[objectionNote, outsideNote, mergedNote, droppedNote, reasoningNote]" />
       </template>
 
-      <!-- Only on the first load: a later answer keeps the previous list
-           until it arrives (`useLawDiffStep`). -->
+      <!-- While the comparison loads (`useLawDiffStep`). -->
       <ListSkeleton v-if="status === 'pending' || status === 'idle'" class="mt-3">
         Der Gesetzestext {{ fromGenitive }}
         wird mit dem {{ toGenitive }} verglichen …

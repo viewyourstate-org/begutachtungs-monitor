@@ -14,7 +14,7 @@ import {
   relatedItemsOf,
   type VorlageContent,
 } from '../server/utils/parliament/vorlageDetailAssembly'
-import { parliamentStandDe, vorlageStations, vorlageStatusDe } from '../app/utils/spine'
+import { parliamentStandDe, stationFacts, vorlageStations, vorlageStatusDe } from '../app/utils/spine'
 import { itemBylineDe, itemCiteAsDe, itemCopyDe } from '../app/utils/itemKind'
 import { wegFor } from '../app/utils/wege'
 
@@ -153,7 +153,7 @@ describe('a committee’s motion (BUA, 14.11.2026)', () => {
     expect(begutachtung!.followUp).toEqual({ before: 'Bezug zu ', link: { href: '/entwuerfe/XXVIII/antrag/14', label: 'Initiativantrag 14/A →' }, after: '' })
     // A motion has no third station (16.11.2026): pale, with its reason.
     expect(item).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', trail: 'not-walked', facts: ['keine', 'Antrag eines Ausschusses'] })
-    expect(vorlageStations(bua('XXVIII-I-14', 14))[2]!.facts[0]).toBe('Ausschussantrag')
+    expect(stationFacts(vorlageStations(bua('XXVIII-I-14', 14))[2]!)[0]).toBe('Ausschussantrag')
     // A parent without a page of ours: no line.
     expect(vorlageStations(bua('XXVIII-I-14', 14))[0]!.followUp).toBeUndefined()
   })
@@ -255,11 +255,12 @@ describe('vorlageStations', () => {
     const [, item, parlament] = vorlageStations(rv, { statementTotal: 3 })
     expect(item).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'done', facts: ['08.07.2026', '3 Stellungnahmen'] })
     expect(item!.trail).toBeUndefined()
-    expect(parlament!.facts).toEqual(['im Nationalrat unverändert beschlossen'])
+    expect(stationFacts(parlament!)).toEqual(['im Nationalrat unverändert beschlossen'])
   })
   it('keeps „Parlament" reached for a motion that lapsed with its period', () => {
     const lapsed = d({ gpEnded: true, enactment: enactment({ bgblNumber: null, houseStatus: '2', houseStatusText: null, amendedIn: [], rvGpEnded: true }) })
-    expect(vorlageStations(lapsed)[2]).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'GP beendet'] })
+    expect(vorlageStations(lapsed)[2]).toMatchObject({ state: 'done' })
+    expect(stationFacts(vorlageStations(lapsed)[2]!)).toEqual(['Initiativantrag', '09.07.2025', 'GP beendet'])
     expect(vorlageStations(lapsed)[3]).toMatchObject({ state: 'never', facts: [] })
   })
   it('says what a draft’s page says about Parlament and Bundesgesetzblatt', () => {
@@ -271,7 +272,8 @@ describe('vorlageStations', () => {
   it('heads an open Vorlage’s card as a draft’s page heads its Vorlage', () => {
     const open = d({ enactment: enactment({ bgblNumber: null, houseStatus: '2', houseStatusText: null, amendedIn: [], filingOpen: true }) })
     expect(vorlageStatusDe(open)).toBe('Im Parlament')
-    expect(vorlageStations(open)[2]).toMatchObject({ state: 'current', facts: ['Initiativantrag', '09.07.2025', 'in Behandlung'] })
+    expect(vorlageStations(open)[2]).toMatchObject({ state: 'current' })
+    expect(stationFacts(vorlageStations(open)[2]!)).toEqual(['Initiativantrag', '09.07.2025', 'in Behandlung'])
   })
 
   /* A record without a text list (14.11.2026): 306 of GP XXVII carry no
@@ -291,11 +293,13 @@ describe('vorlageStations', () => {
     it('says „im Nationalrat beschlossen" for an Antrag and for a Regierungsvorlage, never „unverändert"', () => {
       const antrag = withoutList('XXVIII-A-372', 'A', 372, enactment({ amendedIn: null }))
       expect(antrag.textEvolution).toEqual([])
-      expect(vorlageStations(antrag)[2]).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen'] })
+      expect(vorlageStations(antrag)[2]).toMatchObject({ state: 'done' })
+      expect(stationFacts(vorlageStations(antrag)[2]!)).toEqual(['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen'])
       expect(parliamentStandDe(antrag, undefined, 'antrag')).toBe('Der Nationalrat hat den Text beschlossen.')
 
       const rv = withoutList('XXVIII-I-589', 'I', 589, enactment({ rvCitation: '589 d.B.', amendedIn: null }))
-      expect(vorlageStations(rv)[2]).toMatchObject({ state: 'done', facts: ['im Nationalrat beschlossen'] })
+      expect(vorlageStations(rv)[2]).toMatchObject({ state: 'done' })
+      expect(stationFacts(vorlageStations(rv)[2]!)).toEqual(['im Nationalrat beschlossen'])
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text beschlossen.')
     })
 
@@ -306,7 +310,7 @@ describe('vorlageStations', () => {
 
     it('keeps „Text unverändert" where the list is there and names no change', () => {
       const rv = withoutList('XXVIII-I-589', 'I', 589, enactment({ rvCitation: '589 d.B.', amendedIn: [] }))
-      expect(vorlageStations(rv)[2]).toMatchObject({ facts: ['im Nationalrat unverändert beschlossen'] })
+      expect(stationFacts(vorlageStations(rv)[2]!)).toEqual(['im Nationalrat unverändert beschlossen'])
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text der Regierungsvorlage unverändert beschlossen.')
     })
   })
@@ -328,7 +332,7 @@ describe('the committee’s own consultation (10.11.2026)', () => {
     const [begutachtung, item, parlament] = vorlageStations(at('XXVIII-A-372', 'A', 372))
     expect(begutachtung).toMatchObject({ state: 'done', facts: ['Ausschussbegutachtung', 'Ausschuss für innere Angelegenheiten', 'beschlossen am 04.09.2025', '58 Stellen angeschrieben'] })
     expect(item!.facts).not.toContain('ohne Begutachtung')
-    expect(parlament!.facts).not.toContain('Ausschussbegutachtung')
+    expect(stationFacts(parlament!)).not.toContain('Ausschussbegutachtung')
   })
 })
 
@@ -362,7 +366,7 @@ describe('a motion of the Bundesrat (GABR, GABR13; 14.11.2026)', () => {
     expect(officialTitleOf('I', 'Gesetzesantrag der Bundesrätinnen und Bundesräte A, B betreffend Pensionen')).toBeNull()
     // The pale third station's reason and „Parlament"'s first fact, the variant's words.
     expect(vorlageStations(d)[1]).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', facts: ['keine', 'Antrag von Mitgliedern des Bundesrates'] })
-    expect(vorlageStations(d)[2]!.facts[0]).toBe('Gesetzesantrag von Mitgliedern des Bundesrates')
+    expect(stationFacts(vorlageStations(d)[2]!)[0]).toBe('Gesetzesantrag von Mitgliedern des Bundesrates')
     expect(vorlageStations(at('XXVII-I-21', 'XXVII', 21))[1]!.facts).toEqual(['keine', 'Antrag des Bundesrates'])
   })
   it('says “nicht feststellbar” for the Begutachtung, and never claims a window the flag does not open', () => {

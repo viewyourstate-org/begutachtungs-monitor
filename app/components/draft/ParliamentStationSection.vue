@@ -164,6 +164,9 @@ const documents = computed(() =>
         {{ mergedRow.lead }}<NuxtLink :to="mergedRow.link.href" class="link-inline">{{ mergedRow.link.label }}</NuxtLink>{{ mergedRow.tail }}
       </template>
     </FactList>
+    <!-- The Vorlage's record could not be read just now: what Parliament
+         did after its arrival is missing for that reason, said once. -->
+    <GapNote v-if="enactment.rvRecordUnread" kind="unavailable" :text="PARLIAMENT_RECORD_DE.recordUnread" class="mt-3 text-sm text-ink-secondary" />
     <!-- On a motion's own page (16.11.2026): the motion itself — what it
          would change, its documents, the Stellungnahmen on it and the door
          (`ItemOwnBlocks`). A motion enters at this station, so its text
@@ -195,14 +198,15 @@ const documents = computed(() =>
                  report (08.12.2026): the sentence, or why it is not known. -->
             <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" gap />
           </template>
-          <!-- Each Abänderungsantrag by number and its movers by Klub, never
-               a deputy by name (05.12.2026, docs/decisions/framing.md); the
-               Bundesrat's Einspruch with its own item linked. -->
+          <!-- Each Abänderungsantrag by number and its movers by Klub, the
+               Klubs' shared act (docs/decisions/legal.md, „A holder of
+               public office is named …"); the Bundesrat's Einspruch with
+               its own item linked. -->
           <template v-for="fact in linkedFacts(part)" :key="fact.key" #[`value-${fact.key}`]>
             <template v-for="(piece, i) in fact.parts" :key="i"><ExternalLink v-if="piece.href" :href="piece.href" class="link-inline">{{ piece.text }}</ExternalLink><template v-else>{{ piece.text }}</template></template>
           </template>
         </FactList>
-        <!-- Its debates in plenary, a fold each (`DebateList`). -->
+        <!-- Its debates in plenary, one fold for the step (`DebateList`). -->
         <DebateList v-if="part.record.debates.length" :debates="part.record.debates" />
         <!-- The text this step changed, exactly its pair (`lawDiffSteps`):
              the committee's Vorlage → Ausschussfassung, the plenary's
@@ -254,7 +258,7 @@ const documents = computed(() =>
          per sub-section would repeat the same sources up to five times.
          The comparisons carry their own, at their tables. Under the frame
          (one frame) until then. -->
-    <SectionCredits :sources="creditSources" :marked="false" :own="placed ? 'Zuordnung' : undefined">
+    <SectionCredits :sources="creditSources" :marked="false" :own="placed ? PARLIAMENT_RECORD_DE.creditPlacement : undefined">
       <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
       <span v-for="source in recordCredits" :key="source.what">{{ source.what }}</span>
       <template v-if="allArticles.length || allDebates.length || hearingShown" #method>

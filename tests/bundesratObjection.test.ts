@@ -22,6 +22,8 @@ import {
   parliamentOutcome,
   parliamentStandDe,
   railSpeech,
+  stationFacts,
+  stationLines,
   vorlageStations,
   vorlageStatusDe,
   type Station,
@@ -109,7 +111,7 @@ function pageOf(lawName: string, item: ProcedureRoot & { ityp: 'I' | 'A' }, ebrN
 }
 
 /** A station as one string: its lines (`Station.factLines`) set apart by „ / ", the facts in a line by „ · ". */
-const rail = (stations: Station[]) => stations.map((s) => `${s.name}: ${s.state} [${(s.factLines ?? [s.facts]).map((l) => l.join(' · ')).join(' / ')}]`)
+const rail = (stations: Station[]) => stations.map((s) => `${s.name}: ${s.state} [${stationLines(s).map((l) => l.join(' · ')).join(' / ')}]`)
 
 describe('findBundesratObjection — the anchor in the law’s Verlauf', () => {
   it('reads the day and the EBR from „Antrag, Einspruch zu erheben, angenommen"', () => {
@@ -283,7 +285,7 @@ describe('the five laws, as their pages say it', () => {
     expect(parliamentStandDe({ enactment: e, textEvolution: [] }, TODAY)).toBe('Der Nationalrat hat den Text beschlossen.')
     const [parlament, bgbl] = laterStations({ enactment: e, textEvolution: [], gpEnded: true, active: false, motionPath: null }, TODAY)
     expect(parlament.factLines!.at(-1)![0]).toMatch(/^im Bundesrat: Einspruch am \d{2}\.\d{2}\.\d{4}$/)
-    expect(parlament.facts.join(' ')).not.toMatch(/nicht kundgemacht/)
+    expect(stationFacts(parlament).join(' ')).not.toMatch(/nicht kundgemacht/)
     expect(bgbl).toMatchObject({ state: 'never', facts: [] })
   })
 
