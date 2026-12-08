@@ -214,30 +214,34 @@ const unhyphenate = (s: string) => s.replace(/(\p{Ll})-(\p{Ll})/gu, '$1$2')
  * zur …": the deputy who reports. Only from the last „und" before it, so
  * „Rechts- und Gemeindeangelegenheiten" earlier in the sentence stays.
  */
-const RAPPORTEUR_RE = /\s+und\s+(?:(?!\sund\s)[^:„]){1,80}?\s+zu(?:r|m)\s+Berichterstatter(?:in)?\s+bestellt/u
+const RAPPORTEUR_RE = /\s+und\s+(?:(?!\sund\s)[^:„]){1,80}?\s+zu(?:r|m)\s+(?:Minderheitsb|B)erichterstatter(?:in)?\s+bestellt/u
 
-/* What still names a person after the clause is gone: a rapporteur in another
- * form („Minderheitsberichterstatter", „zu Berichterstattern", in a sentence
- * of its own) or a deputy's title. */
+/* What names a person other than in that clause: a rapporteur in another
+ * form („zu Berichterstattern", in a sentence of its own) or a deputy's
+ * title in any other part of the decision. */
 const PERSON_RE = /Berichterstatt|\bAbg(?:e|in)?\.|Abgeordnet|\bLAbg|\bVPin?\b|Präsident|Klubobm/u
 
 /* A decision up to its vote's verb: „… wird einstimmig die Annahme … empfohlen". */
 const UP_TO_VOTE_RE = /^.*?\b(?:empfohlen|beigetreten|zum Beschluss erhoben)\b/u
 
 /**
- * A committee's decision without the deputy it names as rapporteur
- * (05.12.2026, `docs/decisions/legal.md`: „No deputy of a Landtag is
- * named"). Every decision of a committee on a Gesetzesvorlage in the cache
- * names one, in the form `RAPPORTEUR_RE` takes out.
+ * A committee's decision as the step shows it, with the deputy it names as
+ * rapporteur (08.12.2026, `docs/decisions/legal.md`, „A holder of public
+ * office is named …": the report is the member's own act; from 05.12.2026
+ * until then the clause was cut). Every decision of a committee on a
+ * Gesetzesvorlage in the cache names one, in the form `RAPPORTEUR_RE`
+ * reads: there the decision stands whole.
  *
- * FAIL-SAFE: where a person could still be named after that (`PERSON_RE`),
+ * FAIL-SAFE: where a person is named outside that clause (`PERSON_RE`) —
+ * a form not read, which could be another member's motion, a group's act —
  * the decision is cut after its vote's verb; where even that part names
- * one, null — the step then stands with its sitting alone. Never a name.
+ * one, null — the step then stands with its sitting alone. Only the
+ * rapporteur is named, and only in the form read.
  */
-export function withoutRapporteur(decision: string): string | null {
-  const said = decision.replace(RAPPORTEUR_RE, '')
-  if (!PERSON_RE.test(said)) return said
-  const upToVote = UP_TO_VOTE_RE.exec(said)?.[0]
+export function tirolDecisionText(decision: string): string | null {
+  const rest = decision.replace(RAPPORTEUR_RE, '')
+  if (!PERSON_RE.test(rest)) return decision
+  const upToVote = UP_TO_VOTE_RE.exec(rest)?.[0]
   return upToVote && !PERSON_RE.test(upToVote) ? `${upToVote}.` : null
 }
 
@@ -261,9 +265,10 @@ const VOTE_SHAPE_RE = /^(?:einstimmig|mehrheitlich)(?:\s*\([^()]+\))?(?:\s+-\s+m
  * Erledigung „Annahme Landtag" carry none. Measured on the 26
  * Gesetzesvorlagen in the cache (05.12.2026): 22 with the committee's
  * decision written out, each in one of these forms; the four without it
- * (two of 2025, two still before the committee) give null. A form not read,
- * or one that would carry a deputy's name, gives null too — the row is
- * then missing, never guessed.
+ * (two of 2025, two still before the committee) give null. A form not read
+ * gives null too, and so does a vote with a deputy in it: no decision in
+ * the cache has one, so its shape is not known — the row is then missing,
+ * never guessed.
  */
 export function tirolCommitteeVote(decision: string): string | null {
   const vote = COMMITTEE_VOTE_RE.exec(unhyphenate(decision))?.[1]?.trim()
@@ -331,7 +336,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
     // A plenary sitting stands once per day it had the item on its agenda,
     // and without a word of what it did: the Erledigung below says that.
     if (!decision && sitting && (sitting === plenary?.sitting || procedure.some((s) => s.label === sitting))) continue
-    const label = [sitting, decision ? withoutRapporteur(decision) : decision].filter(Boolean).join(': ')
+    const label = [sitting, decision ? tirolDecisionText(decision) : decision].filter(Boolean).join(': ')
     if (label) procedure.push({ date: dottedDate(date), label, url: null })
   }
   // The committee that passed it: its row of the same sitting.

@@ -15,7 +15,7 @@
  *  - the item's detail JSON, through a leaf of its own that keeps the record
  *    REDUCED (`reduceAnliegenContent`): the Erstunterzeichner of a
  *    Bürgerinitiative and the addressees of the committee's requests never
- *    reach a cache.
+ *    reach a cache; of `names[]` only the members who handed a Petition in.
  *
  * The API ignores a filter key it does not know and answers with the whole
  * list, so every answer is checked against its own `count` and every row
@@ -263,8 +263,10 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
   // name (`reduceAnliegenContent`); entries written before carry it, so
   // the new name leaves them unread until they expire. v3 the same day:
   // no member named in a motion or a title, no media reference. v4 since
-  // 08.12.2026: the reduced record keeps the topics' labels.
-  name: 'anliegen-gegenstand-v4',
+  // 08.12.2026: the reduced record keeps the topics' labels. v5 the same
+  // day: the presenters keep their name again, beside their page at
+  // Parliament; entries before carry the club alone.
+  name: 'anliegen-gegenstand-v5',
   // Derived, not fetched: the reduction is our code, and an entry written
   // by an older reducer must not outlive it on disk.
   base: DERIVED_CACHE,
@@ -282,8 +284,8 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * „Stand nicht gelesen" rows (15.11.2026).
  */
 const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
-  // v2 since 15.11.2026, v3 since 08.12.2026: see `anliegen-gegenstand-v4`.
-  name: 'anliegen-gegenstand-settled-v3',
+  // v2 since 15.11.2026, v3 and v4 since 08.12.2026: see `anliegen-gegenstand-v5`.
+  name: 'anliegen-gegenstand-settled-v4',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
@@ -296,8 +298,8 @@ const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * read again within the half hour.
  */
 const getBundesratRecord = defineCachedFunction(readAnliegenRecord, {
-  // v2 since 08.12.2026: see `anliegen-gegenstand-v4`.
-  name: 'anliegen-gegenstand-br-v2',
+  // v2 and v3 since 08.12.2026: see `anliegen-gegenstand-v5`.
+  name: 'anliegen-gegenstand-br-v3',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S, (entry: { value?: unknown; mtime?: number }) =>

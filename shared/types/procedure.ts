@@ -109,14 +109,17 @@ export interface VorlageDetail {
   /** The committee that moved a committee's motion, in the nominative
    *  („Budgetausschuss"), parsed from the record's description („Bericht und
    *  Antrag des Budgetausschusses über den Entwurf …"); null on every other
-   *  kind and where the description does not parse. Never the
-   *  Berichterstatter of `names[]`: no deputy is named. */
+   *  kind and where the description does not parse. Not the
+   *  Berichterstatter of `names[]`, which is not read: no page shows the
+   *  report as the member's own step (`docs/decisions/legal.md`, „A holder
+   *  of public office is named …", would name them there). */
   committee: string | null
   /** Who moved a motion of the Bundesrat (14.11.2026), from its `DOKTYP`:
    *  the Bundesrat itself (`GABR`, „Gesetzesantrag des Bundesrates") or a
    *  third of its members (`GABR13`, Parliament's type „Gesetzesantrag von
    *  einem Drittel der Mitglieder des Bundesrates", § 21 Abs. 6 GO-BR); null
-   *  on every other kind. The members are never named. */
+   *  on every other kind. The members are not named: the motion is a
+   *  group's act. */
   variant: BundesratMotionVariant | null
   /** What a treaty's Vorlage is (`treatyKindOf`, 14.11.2026): a
    *  Staatsvertrag or an Art.-15a-Vereinbarung; null on every other kind. */
@@ -144,7 +147,7 @@ export interface VorlageDetail {
   /** The Klubs of an Antrag's movers, in upstream order, by upstream's own
    *  club names; null on a Vorlage, or where a code could not be named — the
    *  byline then says „von Abgeordneten" without clubs rather than half of
-   *  them. No deputy is named. */
+   *  them. No deputy is named: the motion is a group's act. */
   moverClubs: string[] | null
   /** The item's own documents (its text, Erläuterungen, …). */
   documents: DraftDocument[]

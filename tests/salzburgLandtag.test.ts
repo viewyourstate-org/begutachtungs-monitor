@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { germanDate, motionStep, reportFacts, voteOf, withoutDeputies } from '../server/utils/laender/texts/salzburgLandtag'
+import { checkedVote, germanDate, motionStep, reportFacts, voteOf } from '../server/utils/laender/texts/salzburgLandtag'
 
 describe('Salzburg committee report — the facts in its own sentences', () => {
   const report = 'Nr. 184 der Beilagen zum stenographischen Protokoll des Salzburger Landtages (6. Session der 16. Gesetzgebungsperiode) ' +
@@ -24,32 +24,37 @@ describe('Salzburg committee report — the facts in its own sentences', () => {
     expect(voteOf('In der Sitzung wurde von der FPÖ folgender Abänderungsantrag eingebracht: Das in der Nr. 452 enthaltene Gesetz wird mit folgender Änderung ')).toBeNull()
   })
 
-  // The reports of the 15. GP name the deputies without a Klub (LGBl. Nr. 96/2017 and six more, 05.12.2026): the Klubs stay, the names go.
-  it('names no deputy in a split vote', () => {
+  // The reports of the 15. GP name the deputies without a Klub (LGBl. Nr. 96/2017 and six more):
+  // since 08.12.2026 their names stay, as the report gives them (until then they were cut).
+  it('names the deputies without a Klub in a split vote', () => {
     expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP, SPÖ, Grüne und der Abg. ohne Fraktionszugehörigkeit A und B MBA gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D – sohin mehrstimmig – zum Beschluss erhoben.'))
-      .toBe('Mehrstimmig, mit den Stimmen von ÖVP, SPÖ, Grüne und der Abg. ohne Fraktionszugehörigkeit gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit')
-    expect(withoutDeputies('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit B MBA gegen die Stimmen von SPÖ, FPÖ'))
-      .toBe('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit gegen die Stimmen von SPÖ, FPÖ')
-    // A deputy named another way: the vote says only what is safe.
-    expect(withoutDeputies('mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ')).toBeNull()
-    expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ – sohin mehrstimmig – zum Beschluss erhoben.')).toBe('Mehrstimmig')
+      .toBe('Mehrstimmig, mit den Stimmen von ÖVP, SPÖ, Grüne und der Abg. ohne Fraktionszugehörigkeit A und B MBA gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D')
+    expect(checkedVote('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit Mag. Huber MBA gegen die Stimmen von SPÖ, FPÖ'))
+      .toBe('mit den Stimmen von ÖVP, Grüne, TSS und des Abg. ohne Fraktionszugehörigkeit Mag. Huber MBA gegen die Stimmen von SPÖ, FPÖ')
+    expect(checkedVote('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit A, ÖVP und SPÖ gegen die Stimmen der FPÖ'))
+      .toBe('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit A, ÖVP und SPÖ gegen die Stimmen der FPÖ')
+    expect(checkedVote('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit A und der SPÖ'))
+      .toBe('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit A und der SPÖ')
   })
 
-  // Fail-safe (review, 05.12.2026): only the words of a vote stay; any other form of a name falls back.
-  it('keeps every Klub around the unaffiliated members, and says nothing it does not know', () => {
-    expect(withoutDeputies('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit A, ÖVP und SPÖ gegen die Stimmen der FPÖ'))
-      .toBe('mit den Stimmen der Abg. ohne Fraktionszugehörigkeit, ÖVP und SPÖ gegen die Stimmen der FPÖ')
-    expect(withoutDeputies('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit A und der SPÖ'))
-      .toBe('mit den Stimmen von ÖVP gegen die Stimmen der Abg. ohne Fraktionszugehörigkeit und der SPÖ')
+  // Fail-safe (review, 05.12.2026; names since 08.12.2026): only the words of a vote, the
+  // Klubs and, after „der Abg. ohne Fraktionszugehörigkeit", names stay; anything else falls back.
+  it('says nothing it cannot place', () => {
     for (const leak of [
+      'mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ',
       'mit den Stimmen von ÖVP und des Abgeordneten Huber gegen die Stimmen der SPÖ',
       'mit den Stimmen von ÖVP und LAbg. Huber gegen die Stimmen der SPÖ',
       'mit den Stimmen von ÖVP und Klubobmann Huber gegen die Stimmen der SPÖ',
       'mit den Stimmen von ÖVP und der Abgeordneten ohne Fraktionszugehörigkeit Huber gegen die Stimmen der SPÖ',
-    ]) expect(withoutDeputies(leak), leak).toBeNull()
-    expect(withoutDeputies('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')).toBe('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')
-    expect(withoutDeputies('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D'))
-      .toBe('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit')
+      // After the phrase, only names: a role, lower-case text or a long run is not read as one.
+      'mit den Stimmen von ÖVP und der Abg. ohne Fraktionszugehörigkeit Klubobmann Huber gegen die Stimmen der SPÖ',
+      'mit den Stimmen von ÖVP und der Abg. ohne Fraktionszugehörigkeit Huber, die sich enthielt, gegen die Stimmen der SPÖ',
+      'mit den Stimmen von ÖVP und der Abg. ohne Fraktionszugehörigkeit A B C D E F G H I J K L M gegen die Stimmen der SPÖ',
+    ]) expect(checkedVote(leak), leak).toBeNull()
+    expect(voteOf('Der Antrag wurde mit den Stimmen von ÖVP und der Abg. Huber gegen die Stimmen der SPÖ – sohin mehrstimmig – zum Beschluss erhoben.')).toBe('Mehrstimmig')
+    expect(checkedVote('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')).toBe('mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN')
+    expect(checkedVote('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D'))
+      .toBe('mit den Stimmen von ÖVP, SPÖ und Grüne gegen die Stimmen der FPS, eine Stimme der FWS und der Abg. ohne Fraktionszugehörigkeit C-D')
   })
 
   const split = 'mit den Stimmen von ÖVP, FPÖ und SPÖ gegen die Stimmen von KPÖ PLUS und GRÜNEN - sohin mehrstimmig –'

@@ -73,7 +73,7 @@ export function voteOf(sentence: string): string | null {
   if (/\beinstimmig\b/.test(sentence)) return 'Einstimmig'
   const split = /(mit (?:den )?Stimmen (?:von |der |des )?.{2,160}?gegen die Stimmen? (?:von |der |des )?.{2,120}?)\s*[–-]\s*sohin\s+mehrstimmig/.exec(sentence)
   if (split) {
-    const said = withoutDeputies(split[1]!.trim())
+    const said = checkedVote(split[1]!.trim())
     return said ? `Mehrstimmig, ${said}` : 'Mehrstimmig'
   }
   return /\bmehrstimmig\b/.test(sentence) ? 'Mehrstimmig' : null
@@ -83,53 +83,66 @@ export function voteOf(sentence: string): string | null {
  * Every word a split vote of the reports is made of (05.12.2026, read over
  * the 22 split votes of the 54 reports in the corpus cache): the Klubs as the
  * reports spell them, and the words between them. „der Abg. ohne
- * Fraktionszugehörigkeit" is the one mention of members it keeps.
+ * Fraktionszugehörigkeit" is the one mention of members, followed by their
+ * names.
  */
 const VOTE_WORDS: ReadonlySet<string> = new Set(['mit', 'den', 'der', 'des', 'die', 'von', 'Stimmen', 'Stimme', 'gegen', 'und', 'eine', 'sowie'])
 const VOTE_KLUBS: ReadonlySet<string> = new Set(['ÖVP', 'SPÖ', 'FPÖ', 'FPS', 'FWS', 'TSS', 'KPÖ', 'PLUS', 'NEOS', 'GRÜNE', 'GRÜNEN', 'Grüne', 'Grünen'])
 const UNAFFILIATED = ['Abg.', 'ohne', 'Fraktionszugehörigkeit'] as const
 
+/*
+ * A deputy's name as the reports write it after that phrase: a surname
+ * („C-D"), an academic title before or after it („Mag.", „MBA"), „und"
+ * between two names. A word that says a role or a function is no name
+ * (`ROLE_WORD`), and a run longer than `MAX_NAME_TOKENS` is not read as
+ * names either.
+ */
+const NAME_WORD = /^\p{Lu}[\p{L}'’]*(?:-\p{Lu}[\p{L}'’]*)*$/u
+const TITLES: ReadonlySet<string> = new Set(['Mag.', 'Mag.a', 'MMag.', 'Dr.', 'Dr.in', 'DDr.', 'Ing.', 'Dipl.-Ing.', 'Prof.', 'Bakk.', 'LL.M.', 'B.A.', 'M.A.'])
+const ROLE_WORD = /^(?:Abg|LAbg|Abgeordnet|Klub|Präsident|Landesr|Landeshauptm|Bürgerm|Fraktion|Mitglied|Stimm|Vorsitz|Berichterstatt)/u
+const MAX_NAME_TOKENS = 12
+
 const bare = (token: string) => token.replace(/,$/, '')
 const isVoteWord = (token: string | undefined) => token !== undefined && (VOTE_WORDS.has(bare(token)) || VOTE_KLUBS.has(bare(token)))
+const isNameToken = (token: string) => {
+  const t = bare(token)
+  return t === 'und' || TITLES.has(t) || (NAME_WORD.test(t) && !ROLE_WORD.test(t))
+}
 
 /**
- * A split vote without a deputy's name (05.12.2026, `docs/decisions/legal.md`,
- * „No deputy of a Landtag is named"). The reports of the 15th period name
- * the members without a Klub („… und der Abg. ohne Fraktionszugehörigkeit A
- * und B MBA gegen …"; 7 of 53 votes in the corpus cache, decided 2015–2018):
- * „der Abg. ohne Fraktionszugehörigkeit" stays, the names after it go, up
- * to the next word of the vote — a Klub, „gegen", or an „und" before one —
- * so no Klub goes with them.
+ * A split vote as the report says it, with the names of the deputies
+ * without a Klub (08.12.2026, `docs/decisions/legal.md`, „A holder of
+ * public office is named …": a vote cast as a member without a Klub is the
+ * member's own; until then the names were dropped). The reports of the 15th
+ * period name them („… und der Abg. ohne Fraktionszugehörigkeit A und B MBA
+ * gegen …"; 7 of 53 votes in the corpus cache, decided 2015–2018): after „der
+ * Abg. ohne Fraktionszugehörigkeit" come their names, up to the next word of
+ * the vote — a Klub, „gegen", or an „und" before one.
  *
- * FAIL-SAFE: what is left may hold only the words of a vote (`VOTE_WORDS`,
- * `VOTE_KLUBS`) and that one phrase. Anything else — a name, „des
- * Abgeordneten Huber", „LAbg.", a title, a Klub the reports have not used
- * yet — gives null, and the vote is said as „Mehrstimmig" alone: one thing
- * less, never a name.
+ * FAIL-SAFE: the vote may hold only the words of a vote (`VOTE_WORDS`,
+ * `VOTE_KLUBS`), that phrase, and after it names in the shape the reports
+ * use (`isNameToken`). Anything else — a name in another form („des
+ * Abgeordneten Huber", „LAbg."), a role, free text, a Klub the reports have
+ * not used yet — gives null, and the vote is said as „Mehrstimmig" alone:
+ * one thing less, never text the monitor cannot place.
  */
-export function withoutDeputies(vote: string): string | null {
+export function checkedVote(vote: string): string | null {
   const tokens = vote.trim().split(/\s+/)
-  const kept: string[] = []
   for (let i = 0; i < tokens.length;) {
     const isMark = UNAFFILIATED.every((word, k) => bare(tokens[i + k] ?? '') === word)
     if (!isMark) {
-      kept.push(tokens[i]!)
+      if (!isVoteWord(tokens[i])) return null
       i++
       continue
     }
-    kept.push(...tokens.slice(i, i + UNAFFILIATED.length).map(bare))
     i += UNAFFILIATED.length
     // The names: every token up to the vote's next word; an „und" between two names is theirs.
-    let comma = /,$/.test(tokens[i - 1]!)
-    while (i < tokens.length && !(isVoteWord(tokens[i]) && !(bare(tokens[i]!) === 'und' && !isVoteWord(tokens[i + 1])))) {
-      comma = /,$/.test(tokens[i]!)
-      i++
-    }
-    if (comma) kept[kept.length - 1] += ','
+    const from = i
+    while (i < tokens.length && !(isVoteWord(tokens[i]) && !(bare(tokens[i]!) === 'und' && !isVoteWord(tokens[i + 1])))) i++
+    const names = tokens.slice(from, i)
+    if (names.length > MAX_NAME_TOKENS || !names.every(isNameToken) || bare(names[0] ?? 'A') === 'und' || bare(names.at(-1) ?? 'A') === 'und') return null
   }
-  const clean = kept.every((token, k) => isVoteWord(token) ||
-    UNAFFILIATED.some((word, w) => bare(token) === word && UNAFFILIATED.every((x, j) => bare(kept[k - w + j] ?? '') === x)))
-  return clean ? kept.join(' ') : null
+  return tokens.join(' ')
 }
 
 const PARTIES: readonly [RegExp, string][] = [[/^ÖVP/, 'ÖVP'], [/^FPÖ/, 'FPÖ'], [/^SPÖ/, 'SPÖ'], [/^GRÜNE/, 'GRÜNE'], [/^KPÖ/, 'KPÖ PLUS'], [/^NEOS/, 'NEOS']]

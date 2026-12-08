@@ -43,11 +43,21 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   stays open. A closed item says participation is „nicht möglich".
 - **Never named: the Erstunterzeichner of a Bürgerinitiative** (a private
   person; dropped in the reader before anything is cached, and a test holds
-  a name against every field), **the member who hands in a Petition** (the
-  club only, as an Initiativantrag shows its movers), **whom the committee
-  asked for a statement** (free text that names persons behind „;", „*" and
-  alone; only the number and the dates). List 305, the supporters by name,
-  is not read at all.
+  a name against every field) and **whom the committee asked for a
+  statement** (free text that names persons behind „;", „*" and alone; only
+  the number and the dates). List 305, the supporters by name, is not read
+  at all.
+- **The member who hands in a Petition is named, with the Klub**
+  (08.12.2026, `legal.md`, „A holder of public office is named …"; until
+  then the Klub only, as an Initiativantrag shows its movers, which stay so
+  as a group's act): „Überreicht von: <Name> (ÖVP), Mitglied des
+  Nationalrates" (`presentersFact`). The name comes from `names[]` and is
+  kept only beside a link to the member's page at Parliament (997 of the
+  998 „Petition überreicht von" entries in the cache; the one without,
+  XXV/BI/58, keeps its Klub alone, and a page where any presenter lacks a
+  name says the Klubs alone). The name stands on the item's page only: the
+  title keeps „überreicht vom Abgeordneten …" cut, in the list as on the
+  page, so no list carries or is searched by a member.
 - **No stage text is passed through.** The course is typed facts from a
   closed vocabulary; a stage no pattern recognises is counted and the page
   says that a step could not be read. The committee ends an item in three
@@ -152,7 +162,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   the page says so in the committee's section, where the Übermittlung
   stands, as it says there why the committee reported as it did; what
   became of the petition after the Bundesrat stands in the course's last
-  section. Members of the Bundesrat are shown by club only.
+  section. The member of the Bundesrat who handed a petition in is named
+  with the Klub, as in the Nationalrat (08.12.2026); the Berichterstatter
+  of the plenary's „Berichterstattung durch …" is not, because no page
+  shows that step, and the movers of an Entschließungsantrag stay unnamed
+  as a group's act.
 - **The section is called „Anliegen an das Parlament"** since the Bundesrat's
   petitions are in it (one constant, `ANLIEGEN_SECTION_DE`); sentences about
   the Nationalrat keep its name. The address stays `/anliegen`.
@@ -162,9 +176,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   d.B.)"). In an ended period „Nur offene" is
   unavailable and says why, and the records take the long TTL of settled
   periods.
-- **Members of the Nationalrat are cut from the record too,** not only
-  private persons: their names stand in their own motions („Antrag der
-  Abgeordneten …") and in two titles („überreicht vom Abgeordneten …").
+- **Members of the Nationalrat are cut from the record where no page
+  names them,** not only private persons: their names stand in their
+  motions („Antrag der Abgeordneten …", a group's act) and in two titles
+  („überreicht vom Abgeordneten …"; the presenters are named from
+  `names[]` instead, since 08.12.2026).
 - **The plenary's vote on the Sammelbericht is the one shown,** on a
   forwarded item too, never a later vote on the subject committee's report.
   What the plenary did with the subject committee's report is not read.

@@ -98,8 +98,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   answer that rests on a failed read of the draft's PDF is served and not
   kept (`onlyComplete`), as the Bund's is.
 - **Landtag motions name the party only where the committee report does;**
-  members named there are never named (§12.61; the rule for every Landtag
-  document: `legal.md`, „No deputy of a Landtag is named"). In Land submitter data only
+  the members who move them are not named: a motion is a group's act
+  (§12.61; since 08.12.2026 the rule for every Landtag document is `legal.md`,
+  „A holder of public office is named …", which replaced „No deputy of a
+  Landtag is named"). In Land submitter data only
   unambiguous organisation and authority abbreviations are expanded (§12.64).
 - **A Landtag's vote stands in the record's words, and where the monitor
   has none, the row says why** (05.12.2026, `landVoteGapDe`,
@@ -111,10 +113,16 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   none (Salzburg's report), „Nicht veröffentlicht" only with proof that the
   Land publishes no vote — no Land has given it. A committee's vote is its
   own row, „Abstimmung im Ausschuss", never the plenary's (Tirol,
-  `tirolCommitteeVote`). No deputy by name: Tirol's rapporteur leaves the
-  committee's step (`withoutRapporteur`), Salzburg's deputies without a Klub
-  stay „der Abg. ohne Fraktionszugehörigkeit" (`withoutDeputies`); a vote
-  that could still carry a name is not said.
+  `tirolCommitteeVote`). A deputy is named for their own act (08.12.2026,
+  `legal.md`, „A holder of public office is named …"): Tirol's rapporteur
+  stays in the committee's step (`tirolDecisionText`), Salzburg's deputies
+  without a Klub stand by name after „der Abg. ohne Fraktionszugehörigkeit"
+  (`checkedVote`). From 05.12.2026 until then both were cut
+  (`withoutRapporteur`, `withoutDeputies`). Only the forms read are passed:
+  a Tirol decision that names a person outside the rapporteur's clause is
+  cut after its vote, and a Salzburg vote with any word that is neither a
+  vote's, a Klub's nor a name after that phrase is said as „Mehrstimmig"
+  alone.
 - **The title search takes no law passed on or before its draft's Frist**
   (04.12.2026, `lawDecidedAt` in `lgblSearch.ts`): a Landtag does not pass
   the outcome of a Begutachtung still running. The day is RIS's

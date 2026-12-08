@@ -127,12 +127,14 @@
     "names": [
       {
         "funktext": "Petition überreicht von",
-        "name": "(gekürzt)",
+        "name": "Mandatarin Beispiel",
+        "url": "/person/0",
         "frak_code": "V"
       },
       {
         "funktext": "Petition überreicht von",
-        "name": "(gekürzt)",
+        "name": "Mandatar Zweitbeispiel",
+        "url": "/person/0",
         "frak_code": "V"
       }
     ],

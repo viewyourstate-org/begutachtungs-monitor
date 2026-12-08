@@ -190,8 +190,9 @@ describe('the legend and the fold of each sheet', () => {
     // „für Programme gesperrt“, the rest read in full. The Steiermark's three cells of its
     // document system are no block but an outage, and Kärnten publishes no support (maintainer).
     // A Volksbegehren's Unterstützung moved from „liest es nicht" to „teilweise" on 08.12.2026:
-    // the monitor reads its total from the Beilage.
-    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 13, none: 17, publishedPart: 8, publishedNone: 12, closed: 29 })
+    // the monitor reads its total from the Beilage. „Wer einbringt" of a Petition in either
+    // chamber read whole the same day (the member by name and Klub): two „publishedPart" became „published".
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 17, partial: 4, partialNone: 13, none: 17, publishedPart: 6, publishedNone: 12, closed: 29 })
   })
 
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
@@ -329,7 +330,8 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     const mark = (row: string, step: string) => datenlageCellMark(cell(row, step))
     expect(mark('petition', 'verlauf')).toBe('partial')
     expect(mark('buergerinitiative', 'verlauf')).toBe('partial')
-    expect(cell('petition', 'wer')).toEqual({ source: 'published', monitor: 'part', text: 'den Klub, nicht den Namen des Mitglieds' })
+    // Since 08.12.2026 the member who handed it in by name and Klub (until then the Klub alone).
+    expect(cell('petition', 'wer')).toEqual({ source: 'published', monitor: 'all', text: 'das Mitglied mit Namen und Klub' })
     expect(cell('petition-bundesrat', 'wer')).toEqual(cell('petition', 'wer'))
     for (const row of ['petition', 'buergerinitiative']) {
       expect(mark(row, 'stellungnahmen')).toBe('publishedPart')

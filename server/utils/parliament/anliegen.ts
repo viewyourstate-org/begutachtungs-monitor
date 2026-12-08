@@ -15,13 +15,16 @@
  * counted in `unreadStages` and its text goes nowhere.
  *
  * NO NAME OF A PRIVATE PERSON LEAVES THIS MODULE.
- *  - `names[]`: only „Petition überreicht von" entries are kept, and of
- *    them only the club (`frak_code`): the page states who handed a Petition
- *    in by club, as an Initiativantrag's movers (decision 6 of the plan), so
- *    no member's name is read or cached either. The Erstunterzeichner of a
- *    Bürgerinitiative is a private person on all 36 of GP XXVIII; the
- *    function text decides, not the kind (one Bürgerinitiative carries a
- *    „Petition überreicht von" entry).
+ *  - `names[]`: only „Petition überreicht von" entries are kept, with the
+ *    member's name and club: handing a Petition in is the member's own act,
+ *    so the page names them (08.12.2026, `docs/decisions/legal.md`, „A
+ *    holder of public office is named …"; until then the club only, decision
+ *    6 of the plan). The name is kept only beside a link to the member's
+ *    page at Parliament (`/person/<n>`), which 997 of the 998 entries in the
+ *    cache carry; the one without (XXV/BI/58) keeps its club alone. The
+ *    Erstunterzeichner of a Bürgerinitiative is a private person on all 36
+ *    of GP XXVIII; the function text decides, not the kind (one
+ *    Bürgerinitiative carries a „Petition überreicht von" entry).
  *  - A committee's request for a statement keeps its date and whether it was
  *    adopted, never whom it asks: 222 of 1,796 addressees carry a person
  *    behind a „;", others behind a „*", and some requests go to a person
@@ -88,6 +91,8 @@ export interface RawAnliegenPhase {
 export interface RawAnliegenName {
   funktext?: string | null
   name?: string | null
+  /** The member's page at Parliament, „/person/8245"; absent on a private person. */
+  url?: string | null
   frak_code?: string | null
 }
 
@@ -174,23 +179,49 @@ export function volksbegehrenOfVorlage(
   return { root, followed: anliegenIsFollowed(root) }
 }
 
-/** The one function text whose entries are kept — members of the Nationalrat or the Bundesrat, by club only (41 of 42 Petitionen an den Bundesrat; the 42nd says „Eingebracht von" and is dropped). */
+/** The one function text whose entries are kept — members of the Nationalrat or the Bundesrat (41 of 42 Petitionen an den Bundesrat; the 42nd says „Eingebracht von" and is dropped). */
 export const PRESENTER_FUNKTEXT = 'Petition überreicht von'
 
-/** content.names[] → the clubs of the members who handed a Petition in; every other entry, and every name, is dropped. */
-export function presentersOf(names: readonly RawAnliegenName[] | null | undefined): AnliegenPresenter[] {
+/** A member's page at Parliament, as `names[].url` gives it: the mark that the entry is a member, and the only one beside which a name is kept. */
+const MEMBER_PAGE = /^\/person\/\d+$/
+
+/**
+ * content.names[] → the „Petition überreicht von" entries as they may be
+ * kept: function text, the member's name (only beside `MEMBER_PAGE`, else
+ * null), that link and the club. Every other entry goes — the
+ * Erstunterzeichner of a Bürgerinitiative among them.
+ */
+function presenterEntriesOf(names: readonly RawAnliegenName[] | null | undefined): RawAnliegenName[] {
   if (!Array.isArray(names)) return []
-  const out: AnliegenPresenter[] = []
+  const out: RawAnliegenName[] = []
   for (const n of names) {
     if (n?.funktext !== PRESENTER_FUNKTEXT) continue
-    out.push({ club: (n.frak_code ?? '').trim() || null })
+    const url = (n.url ?? '').trim()
+    const member = MEMBER_PAGE.test(url)
+    out.push({
+      funktext: PRESENTER_FUNKTEXT,
+      name: member ? (n.name ?? '').replace(/\s+/g, ' ').trim() || null : null,
+      url: member ? url : null,
+      frak_code: (n.frak_code ?? '').trim() || null,
+    })
   }
   return out
 }
 
+/** content.names[] → the members who handed a Petition in, by name and club; every other entry is dropped. */
+export function presentersOf(names: readonly RawAnliegenName[] | null | undefined): AnliegenPresenter[] {
+  return presenterEntriesOf(names).map((n) => ({ name: n.name ?? null, club: n.frak_code ?? null }))
+}
+
 const REQUEST_STAGE = /^Antrag auf Einholung einer Stellungnahme von\b/
 const REQUEST_ADOPTED = /-\s*angenommen\s*$/
-/** A Petition an den Bundesrat's plenary stages that name members: the Berichterstatter, and the movers of an Entschließungsantrag. */
+/**
+ * A Petition an den Bundesrat's plenary stages that name members: the
+ * Berichterstatter, and the movers of an Entschließungsantrag. The movers
+ * are a group's act and stay unnamed; the Berichterstatter's report is the
+ * member's own and could be named (08.12.2026), but no page shows the step
+ * (`BR_KNOWN` reads nothing off it), so the name is not kept either.
+ */
 const BR_REPORTER_STAGE = /^(\d+\. Sitzung)\s*:\s*Berichterstattung durch\b/
 const BR_RESOLUTION_STAGE = /^Unselbständiger Entschließungsantrag der Bundesr(?:ä|a)t/
 const BR_RESOLUTION_ADOPTED = /\bangenommen\s*\((\d+\/E-BR\/\d+)\)/
@@ -209,12 +240,14 @@ const NR_MOTION_STAGE = /^(\d+\.\s*Sitzung des Nationalrates)\s*:\s*Antrag de[rs
 /**
  * „…, überreicht vom Abgeordneten <Name>" — the members who handed a
  * Petition in, named in its title (64/PET XXII, in list 101 and the record)
- * and in a sitting's line (11/PET XXII). Shown by club only (decision 6 of
- * the plan), so the phrase and what follows it go; up to the next tag in a
- * stage, to the end in a title.
+ * and in a sitting's line (11/PET XXII). The page names them once, from
+ * `names[]` (`presentersOf`, 08.12.2026); the title stays the Petition's
+ * subject, in the list as on the page, and no list is ordered or searched
+ * by a member. So the phrase and what follows it go; up to the next tag in
+ * a stage, to the end in a title.
  */
 const PRESENTER_PHRASE = /,?\s*überreicht vo[mn]\b[^<]*/g
-/** A Petition's title without the members who handed it in (`PRESENTER_PHRASE`). */
+/** A Petition's title without the members who handed it in (`PRESENTER_PHRASE`); they stand in `AnliegenDetail.presenters`. */
 export function anliegenTitleOf(title: string | null | undefined): string {
   return (title ?? '').replace(PRESENTER_PHRASE, '').trim()
 }
@@ -222,10 +255,12 @@ const NR_RESOLUTION_MOTION_STAGE = /^(\d+\.\s*Sitzung des Nationalrates)\s*:\s*U
 
 /**
  * A stage cut to what may be kept: the addressee of a request for a
- * statement, a Bundesrat's Berichterstatter, the movers of an
- * Entschließungsantrag and a media reference's author and headline are
- * replaced, keeping only what the reader reads off the line (adopted or
- * not, the Entschließung's number).
+ * statement, the movers of an Entschließungsantrag and a media reference's
+ * author and headline are replaced, keeping only what the reader reads off
+ * the line (adopted or not, the Entschließung's number). A Bundesrat's
+ * Berichterstatter and a presenter named in a line go too: they could be
+ * named (08.12.2026), but nothing reads them off the line — the presenters
+ * come from `names[]`.
  */
 function reduceStageText(text: string): string {
   const plain = stripHtmlToText(text)
@@ -250,13 +285,13 @@ function reduceStageText(text: string): string {
 
 /**
  * The record as it may be kept: the keys this module reads, `names[]`
- * reduced to the presenters' function text and club (no name), every stage cut to its date and text (the
+ * reduced to the presenters (`presenterEntriesOf`: name, link and club of a
+ * member, nobody else), every stage cut to its date and text (the
  * speakers' table and the protocol anchors beside it go), and the addressee
  * of every request for a statement, a Bundesrat's Berichterstatter, the
- * members named in their own motions in either chamber and every media
- * reference replaced
- * (`reduceStageText`) — so no
- * name reaches a cache, whatever reads the record next.
+ * members named in their motions in either chamber (a group's act) and
+ * every media reference replaced (`reduceStageText`) — so no name but a
+ * presenter's reaches a cache, whatever reads the record next.
  */
 export function reduceAnliegenContent(content: AnliegenContent | null | undefined): AnliegenContent | null {
   if (!content) return null
@@ -275,7 +310,7 @@ export function reduceAnliegenContent(content: AnliegenContent | null | undefine
     status: content.status ? { number: content.status.number ?? null, description: content.status.description ?? null } : null,
     phase,
     documents: content.documents ?? null,
-    names: presentersOf(content.names).map((p) => ({ funktext: PRESENTER_FUNKTEXT, frak_code: p.club })),
+    names: presenterEntriesOf(content.names),
     reference: (content.reference ?? []).map((r) => ({ text: r?.text ?? null, url: r?.url ?? null, zitation: r?.zitation ?? null })),
     ...reducedTopics(content),
   }
@@ -810,7 +845,7 @@ function ensureCommittee(c: AnliegenCommittee | null, name: string, assignedAt: 
  *   10 10  [<Ausschuss> des Bundesrates:] Bericht N/BR [und Zu N/BR] d.B.   committee report
  *   10 10  Kenntnisnahme des Berichts angenommen [mehrstimmig | Einhellig]   plenary
  *   10 10  Auf der Tagesordnung der N. Sitzung; N. Sitzung: Debatte; Wortmeldungen in der Debatte   known
- *   13 13  N. Sitzung: Berichterstattung durch …                      known (the member is never read)
+ *   13 13  N. Sitzung: Berichterstattung durch …                      known (the member is not read: no page shows the step)
  *    1  1  Unselbständiger Entschließungsantrag der Bundesräte … angenommen (N/E-BR/N)   resolution
  *    1  1  Gilt gemäß § 16 Abs. 5 GO-BR als zurückgezogen             withdrawn
  *   14 14  Keine Veröffentlichung der Dokumente                       documents withheld (no step: dated
@@ -1020,7 +1055,8 @@ export function endedWithPeriod(course: Pick<AnliegenCourse, 'end'>, itemGp: str
 /**
  * The page of one Anliegen from its record and the counts of list 143 — the
  * pure half of `getAnliegenDetail`. `names[]` is reduced here as well, so a
- * record that was not reduced before still lets no private name through.
+ * record that was not reduced before still lets no private name through:
+ * only the presenters, a member's name only beside their page.
  */
 export function assembleAnliegenDetail(root: AnliegenRoot, content: AnliegenContent, counts: AnliegenCounts): AnliegenDetail {
   const course = readAnliegenCourse(content, root.kind)
@@ -1117,9 +1153,10 @@ export interface AnliegenListEntry {
  * only place an `AnliegenListEntry` is built from such a row, for the
  * Nationalrat's lists (`getAnliegenOfKind`) and the Bundesrat's
  * (`getBundesratPetitions`, with its citation) alike. A member who handed a
- * Petition in is never named, also not in its title (64/PET XXII): the title
- * passes `anliegenTitleOf`. The Bundesrat's list handed its titles out uncut
- * until 05.12.2026, beside the Nationalrat's, which cut them.
+ * Petition in is named on its page (`presentersOf`), not in the list: the
+ * title passes `anliegenTitleOf` (64/PET XXII), so no list carries a
+ * member's name. The Bundesrat's list handed its titles out uncut until
+ * 05.12.2026, beside the Nationalrat's, which cut them.
  */
 export function anliegenListEntryOf(row: Pick<VorlageRow, 'title' | 'date'>, root: AnliegenRoot, citation?: string | null): AnliegenListEntry {
   return {

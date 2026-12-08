@@ -305,8 +305,11 @@ areas: `docs/decisions.md`.
   address that names it (`/entwuerfe/<gp>/ausschussantrag/<n>`, …), and
   `/vorlage/<n>` 301s there once the type is read. One read per period
   (`getItemsForGp`, `ITYP` I with these `DOKTYP`s, asserted on every row);
-  never `{ GP_CODE }` alone. A Berichterstatter in `names[]` is never
-  printed; Bundesrat members are never named.
+  never `{ GP_CODE }` alone. A Berichterstatter in `names[]` is not read:
+  no page shows a committee's report as a member's step (it could name
+  them, `legal.md`, „A holder of public office is named …", 08.12.2026).
+  The members who move a motion of the Bundesrat are not named: a group's
+  act.
 - **A law from an Ausschussantrag claims „ohne Begutachtung" only under the
   Antrag's three checks, and stays silent when its „Bezug zu" parent was
   consulted** (`related-consulted`): a committee motion on a consulted

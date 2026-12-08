@@ -122,29 +122,37 @@ an entry holds, and the other areas: `docs/decisions.md`.
   that office** (maintainer, 05.12.2026): the entry of Parliament's
   `content.names[]` marked „Übermittelt von" (`mapInvitedBy`), a holder of
   public office acting in it. A draft's page printed the name before that
-  day and `/datenschutz#names` had not said so; it does now. It is the one
-  name read from that list: a Vorlage's entry gives its ministry
-  (`ministryOf`), an Antrag's, an Abänderungsantrag's (since 05.12.2026)
-  and a Petition's give clubs only (`moverClubsOf`, `amendmentMoverClubsOf`,
-  `presentersOf`).
-- **No deputy of a Landtag is named** (maintainer, 05.12.2026). A Landtag's
-  documents name deputies where its record is read: Salzburg's committee
-  reports of the 15th period name the members without a Klub in the vote
-  („… und der Abg. ohne Fraktionszugehörigkeit A und B MBA
-  gegen …", 7 of 53 votes in the cache, decided 2015–2018), and every
-  decision of a Tirol committee on a Gesetzesvorlage names its rapporteur.
-  The pages printed both until that day, which `/datenschutz#names` did not
-  cover. The vote keeps „der Abg. ohne Fraktionszugehörigkeit" and drops the
-  names (`withoutDeputies`); the rapporteur's clause leaves the step
-  (`withoutRapporteur`). A Klub by its name, never a deputy by theirs, as
-  for the Nationalrat's Anträge and Petitionen.
-  Both fail safe (the branch's review, same day): a Salzburg vote may hold
-  only the words its reports use for a vote and the Klubs they name, else it
-  says „Mehrstimmig" alone; a Tirol decision that still names a person is
-  cut after its vote's verb, or the step keeps its sitting alone.
-  Oberösterreich's record needs no filter: its „Dafür"/„Dagegen" lists hold
-  Klubs or „-" only (86 records in the cache, read the same day). The other
-  Länder's Landtag records are not read.
+  day and `/datenschutz#names` had not said so; it does now. A Vorlage's
+  entry gives its ministry (`ministryOf`); an Antrag's and an
+  Abänderungsantrag's (since 05.12.2026) give clubs (`moverClubsOf`,
+  `amendmentMoverClubsOf`), a group's act; a Petition's presenters are
+  named with their Klub since 08.12.2026 (next rule).
+- **A holder of public office is named for an act the source records as
+  their own; an act the source records as a Klub's is named by the Klub;
+  nothing is ever counted or listed per person** (maintainer, 08.12.2026;
+  replaces „No deputy of a Landtag is named" of 05.12.2026 and the „never
+  a deputy by theirs" of `framing.md`). Office holders are the members of
+  the Nationalrat, the Bundesrat and a Landtag, of the Bundesregierung and
+  a Landesregierung, and a Staatssekretär. Their own acts, named: a speech
+  in plenary, a report as Berichterstatter, a Petition handed in, a vote
+  cast as a member without a Klub. A Klub's acts, by the Klub: a vote the
+  record gives per Klub, the movers of an Antrag or an Abänderungsantrag
+  („… Kolleginnen und Kollegen", signed as a group). Why: the earlier rule
+  protected nobody (Parliament publishes these names under CC BY 4.0, in
+  the minutes and on video), it hid from a reader what the source shows
+  them, and it named a minister in office while it hid a member acting in
+  office. The danger it stood for is a scoreboard of persons; that is
+  barred where it arises: no figure, ranking, list or page per person,
+  and no person in a filter. Private persons stay unnamed (the rule
+  above), and so do people heard by a committee as experts or
+  Auskunftspersonen, who hold no office by being heard. Legal basis as
+  for the minister: Art 6 Abs 1 lit f DSGVO, said on `/datenschutz#names`.
+  Until 08.12.2026 the Landtag readers dropped deputies' names
+  (`withoutDeputies`, Salzburg's members without a Klub in 7 of 53 votes;
+  `withoutRapporteur`, every Tirol committee decision) and a Petition
+  showed its presenters' Klubs only (`presentersOf`). Oberösterreich's
+  record needs no filter either way: its „Dafür"/„Dagegen" lists hold
+  Klubs or „-" only. The other Länder's Landtag records are not read.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone

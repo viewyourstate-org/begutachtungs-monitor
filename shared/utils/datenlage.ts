@@ -557,8 +557,8 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   ooe: ['published', 'im Verzeichnis des Landtags nach „Antrag angenommen“, meist mit den Klubs'],
   // `salzburgLandtag.ts` (`voteOf`): from the committee's report, which RIS links at the law,
   // so only once it is promulgated (as „Weg"); 53 of 54 reports read, 6 of 374 laws with a
-  // linked Vorlage link no report (`LAND_VOTE_GAP_DE`). Deputies without a Klub are not named
-  // (`withoutDeputies`).
+  // linked Vorlage link no report (`LAND_VOTE_GAP_DE`). Deputies without a Klub are named as the
+  // report names them (`checkedVote`, since 08.12.2026; until then cut).
   sbg: ['published', 'aus dem Bericht des Ausschusses, den das RIS nach der Kundmachung beim Gesetz verlinkt: „einstimmig“ oder mit den Klubs'],
   // landtagsregister.md, „Abstimmungen" (05.12.2026): the stenographic protocol on
   // www.landtag.steiermark.at gives the vote on each Ausschuss's motion — „mit den Stimmen der

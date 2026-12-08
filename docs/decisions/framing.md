@@ -89,8 +89,12 @@ and copy everywhere. What an entry holds, and the other areas:
   sources name none, and in Oberösterreich and Niederösterreich every larger
   party sits in the Landesregierung (Proporz). „Blocking" is still not
   observable, so nothing about a draft without a Vorlage is booked to a
-  Klub. A Klub stands by its name, never a deputy by theirs: the movers of
-  a motion are „ÖVP, SPÖ und NEOS", not three people. Per law, the facts
+  Klub. An act the source records as a group's stands by the Klub: the
+  movers of a motion are „ÖVP, SPÖ und NEOS", not three people. An act it
+  records as a member's own (a speech, a report, a Petition handed in)
+  names the member, with the Klub, and nothing is counted per person
+  (`legal.md`, „A holder of public office is named …", 08.12.2026; until
+  then „never a deputy by theirs"). Per law, the facts
   stand wherever the source has them; a Land whose record shows the
   decision without the vote says so (`GapNote`). Across a period, a figure
   per Klub only against an official yardstick, as for the ministries

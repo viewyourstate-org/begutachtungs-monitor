@@ -12,9 +12,10 @@
  *
  * WHAT IT NEVER SAYS:
  *  - a private person's name: a Bürgerinitiative is „von mindestens 500
- *    Bürgerinnen und Bürgern eingebracht", whoever stands in `names[]`, and
- *    the members of the Nationalrat who hand a Petition in are stated by club
- *    only, as an Initiativantrag's movers are (decision 6 of the plan);
+ *    Bürgerinnen und Bürgern eingebracht", whoever stands in `names[]`. The
+ *    members who hand a Petition in are no private persons: they are named
+ *    with their Klub, an act of their own (08.12.2026; until then by club
+ *    only, decision 6 of the plan);
  *  - whom the committee asked for a statement: the addressee names persons
  *    (step 0), so the committee's section counts the requests and says so
  *    in a gap sentence;
@@ -374,21 +375,33 @@ export function voteFacts(vote: AnliegenClubVote | null, majorityOnly: boolean):
 }
 
 /**
- * Who handed a Petition in, as the page of an Initiativantrag states its
- * movers: by club, never by name (`itemBylineDe`, `moverClubsOf`). The
- * clubs once each, in Parliament's order; the name is read nowhere here, so
- * it reaches neither the view nor the HTML.
+ * Who handed a Petition in: the members by name, each with their club —
+ * „Dipl.-Ing. Dr. A (GRÜNE), Mitglied des Nationalrates" — once each, in
+ * Parliament's order. Handing a Petition in is the member's own act
+ * (08.12.2026, `docs/decisions/legal.md`, „A holder of public office is
+ * named …"). A club code the table does not know is left out rather than
+ * shown as a bare letter. Where any presenter has no name (an entry without
+ * a member's page), the sentence falls back to the clubs alone, as it stood
+ * until then: one thing less, never a guess at who.
  */
 function presentersFact(presenters: AnliegenDetail['presenters'], bundesrat: boolean): AnliegenFact | null {
   if (!presenters.length) return null
+  const clubOf = (p: AnliegenDetail['presenters'][number]) => (p.club ? CLUB_NAMES[p.club] : undefined)
+  const chamber = bundesrat ? 'Bundesrates' : 'Nationalrates'
+  if (presenters.every((p) => p.name)) {
+    const named: string[] = []
+    for (const p of presenters) {
+      const club = clubOf(p)
+      const who = club ? `${p.name} (${club})` : p.name!
+      if (!named.includes(who)) named.push(who)
+    }
+    return { text: `${listDe(named)}, ${named.length === 1 ? 'Mitglied' : 'Mitglieder'} des ${chamber}` }
+  }
   const clubs: string[] = []
   for (const p of presenters) {
-    // A code the table does not know is left out rather than shown as a bare letter.
-    const club = p.club ? CLUB_NAMES[p.club] : undefined
+    const club = clubOf(p)
     if (club && !clubs.includes(club)) clubs.push(club)
   }
-  // Members of the Bundesrat are never named either, only their club (docs/decisions.md).
-  const chamber = bundesrat ? 'Bundesrates' : 'Nationalrates'
   const who = presenters.length === 1 ? `einem Mitglied des ${chamber}` : `Mitgliedern des ${chamber}`
   return { text: `${who}${clubs.length ? ` (${clubs.join(', ')})` : ''}` }
 }

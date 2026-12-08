@@ -35,6 +35,14 @@ reference „siehe auch Autor Platzhalter (2006): Schlagzeile Platzhalter.
 (N/MED-K/K. GP)" (Parliament's own citation kept). Each reads to the same
 course as its recording.
 
+Since 08.12.2026 the members who handed a Petition in are named on its page
+(`docs/decisions/legal.md`, „A holder of public office is named …"). So
+every „Petition überreicht von" entry in `names[]`, whatever the placeholder
+above says, reads „Mandatarin Beispiel" (further ones „Mandatar
+Zweitbeispiel", „Mandatarin Beispiel 3" …) with the link `/person/0`, a name
+a test expects on the page and in the reduced record; every other name keeps
+its placeholder, which a test holds against every answer.
+
 Licence: Petitionen and Bürgerinitiativen — Geschichtsseiten of Petitionen /
 Bürgerinitiativen: CC BY 4.0 per Parliament's dataset pages; no Stellungnahmen
 data in them. Volksbegehren — no dedicated dataset; item data of a Beilage.

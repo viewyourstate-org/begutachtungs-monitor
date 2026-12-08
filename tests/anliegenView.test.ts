@@ -160,7 +160,7 @@ describe('anliegenRail — recorded items', () => {
       'Nationalrat [open] — ',
     ])
     expect(anliegenSections(d).map(section)).toEqual([
-      ['## Eingebracht', 'Einlangen im Nationalrat: am 25.09.2025', 'Überreicht von: Mitgliedern des Nationalrates (ÖVP)', 'Unterstützungen: 24'],
+      ['## Eingebracht', 'Einlangen im Nationalrat: am 25.09.2025', 'Überreicht von: Mandatarin Beispiel (ÖVP) und Mandatar Zweitbeispiel (ÖVP), Mitglieder des Nationalrates', 'Unterstützungen: 24'],
       ['## Ausschuss für Petitionen und Bürgerinitiativen', 'Beratung: zugewiesen am 26.09.2025 · 4 Sitzungen, zuletzt am 22.10.2026 · 6 Stellungnahmen angefordert'],
     ])
     expect(anliegenHeadline(d).text).toBe('In Behandlung')
@@ -553,23 +553,33 @@ describe('words the page never uses', () => {
     }
   })
 
-  // A Petition's presenters by club, in the wording an Initiativantrag's movers have.
-  it('states a Petition’s presenters by club, never by name (XXVIII/PET/13)', () => {
+  // A Petition's presenters by name and Klub since 08.12.2026: handing a Petition in is the
+  // member's own act (docs/decisions/legal.md, „A holder of public office is named …").
+  it('names a Petition’s presenters with their Klub (XXVIII/PET/13)', () => {
     const d = detail('XXVIII-PET-13')
     const eingebracht = (presenters: AnliegenDetail['presenters']) =>
       anliegenSections({ ...d, presenters })[0]!.rows.filter((r) => r.key === 'presenters').map((r) => `${r.title}: ${r.facts.map(factText).join('')}`)
-    expect(eingebracht([{ club: 'V' }])).toEqual(['Überreicht von: einem Mitglied des Nationalrates (ÖVP)'])
-    expect(eingebracht([{ club: 'V' }, { club: 'V' }])).toEqual(['Überreicht von: Mitgliedern des Nationalrates (ÖVP)'])
-    expect(eingebracht([{ club: 'S' }, { club: 'V' }, { club: 'S' }])).toEqual(['Überreicht von: Mitgliedern des Nationalrates (SPÖ, ÖVP)'])
-    expect(eingebracht([{ club: null }])).toEqual(['Überreicht von: einem Mitglied des Nationalrates'])
-    expect(eingebracht([{ club: 'Q' }, { club: null }])).toEqual(['Überreicht von: Mitgliedern des Nationalrates'])
+    // The fixture's own two, as the page shows them.
+    expect(eingebracht(d.presenters)).toEqual(['Überreicht von: Mandatarin Beispiel (ÖVP) und Mandatar Zweitbeispiel (ÖVP), Mitglieder des Nationalrates'])
+    expect(eingebracht([{ name: 'A', club: 'V' }])).toEqual(['Überreicht von: A (ÖVP), Mitglied des Nationalrates'])
+    expect(eingebracht([{ name: 'A', club: 'S' }, { name: 'B', club: 'V' }, { name: 'C', club: 'G' }])).toEqual(['Überreicht von: A (SPÖ), B (ÖVP) und C (GRÜNE), Mitglieder des Nationalrates'])
+    // The same member twice is named once; a code the table does not know is left out.
+    expect(eingebracht([{ name: 'A', club: 'V' }, { name: 'A', club: 'V' }])).toEqual(['Überreicht von: A (ÖVP), Mitglied des Nationalrates'])
+    expect(eingebracht([{ name: 'A', club: 'Q' }])).toEqual(['Überreicht von: A, Mitglied des Nationalrates'])
+    // An entry without a name (no member's page): the clubs alone, as until 08.12.2026.
+    expect(eingebracht([{ name: null, club: 'V' }])).toEqual(['Überreicht von: einem Mitglied des Nationalrates (ÖVP)'])
+    expect(eingebracht([{ name: 'A', club: 'S' }, { name: null, club: 'V' }, { name: 'B', club: 'S' }])).toEqual(['Überreicht von: Mitgliedern des Nationalrates (SPÖ, ÖVP)'])
+    expect(eingebracht([{ name: null, club: null }])).toEqual(['Überreicht von: einem Mitglied des Nationalrates'])
+    expect(eingebracht([{ name: null, club: 'Q' }, { name: null, club: null }])).toEqual(['Überreicht von: Mitgliedern des Nationalrates'])
     expect(eingebracht([])).toEqual([])
   })
 
   // A Bürgerinitiative never names anyone, even with a „Petition überreicht von" entry.
   it('names nobody on a Bürgerinitiative', () => {
-    const d = detail('XXVIII-BI-5', { presenters: [{ club: 'V' }] })
-    expect(JSON.stringify(anliegenView(d))).not.toMatch(/überreicht/i)
+    const d = detail('XXVIII-BI-5', { presenters: [{ name: 'Mandatarin Beispiel', club: 'V' }] })
+    const text = JSON.stringify(anliegenView(d))
+    expect(text).not.toMatch(/überreicht/i)
+    expect(text).not.toContain('Mandatarin Beispiel')
   })
 
   // The back link leads to the list of Anliegen (step 3).

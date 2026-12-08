@@ -157,8 +157,9 @@ const T = {
   // ANLIEGEN_FIRST_LIST_GP: the oldest period the monitor's list offers (an older list
   // would say states nobody checked); list 101 holds older periods too (AS, `ANLIEGEN_FILTERS`).
   fromGp: `ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode`,
-  // AV `presentersFact`; DA:44-47; UPV decision 6: the club, never the member's name.
-  club: 'den Klub, nicht den Namen des Mitglieds',
+  // AV `presentersFact`; DA:44-47; until 08.12.2026 the club alone (UPV decision 6), since
+  // then the member's name with it (docs/decisions/legal.md, „A holder of public office is named …").
+  presenter: 'das Mitglied mit Namen und Klub',
   // list 143, `list143.ts`; DA:35-43.
   electronic: 'elektronisch, solange das Anliegen behandelt wird',
   // AS:10-16, 590-598; DA:68-69, 139 (34 of 59 forwarded items without an entry).
@@ -225,7 +226,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     // not the list's (the survey had `published`).
     liste: { source: 'published', monitor: 'part', text: T.fromGp },
     // AV:317-329 (`presentersFact`); DA:44-47; AS:17-24.
-    wer: { source: 'published', monitor: 'part', text: T.club },
+    wer: { source: 'published', monitor: 'all', text: T.presenter },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
     verlauf: { source: 'partial', monitor: 'all', text: T.forwarded },
     stellungnahmen: { source: 'published', monitor: 'part', text: T.requested },
@@ -270,7 +271,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     // AS:1045-1088 (`{ ITYP: ['PET-BR'] }` once); `anliegen.ts`; AT:322-335.
     liste: { source: 'published', monitor: 'all', text: 'alle, ohne Gesetzgebungsperiode' },
     // AS:170-184; AV:325-327; DA:86.
-    wer: { source: 'published', monitor: 'part', text: T.club },
+    wer: { source: 'published', monitor: 'all', text: T.presenter },
     // `list143.ts`, `rowIsBundesratParticipation`; UPV open decision 1.
     unterstuetzung: { source: 'published', monitor: 'all' },
     // AS:785-806 (the closed vocabulary, all 42); the figure below.

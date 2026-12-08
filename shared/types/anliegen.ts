@@ -234,11 +234,15 @@ export interface AnliegenParticipation {
 }
 
 /**
- * A member of the Nationalrat (or of the Bundesrat) who handed in a Petition — by club only. The
- * monitor shows the club, not who: as the page of an Initiativantrag states
- * its movers (decision 6 of the plan). No name is read, cached or answered.
+ * A member of the Nationalrat (or of the Bundesrat) who handed in a
+ * Petition, by name and club: handing it in is the member's own act
+ * (08.12.2026, `docs/decisions/legal.md`, „A holder of public office is
+ * named …"; until then by club only, as an Initiativantrag's movers, which
+ * are a group's act and stay so). Never counted or listed per member.
  */
 export interface AnliegenPresenter {
+  /** The member's name as Parliament gives it („Dipl.-Ing. Dr. …"); null where the entry links no member's page. */
+  name: string | null
   /** Parliament's club code (`frak_code`), as it gives it. */
   club: string | null
 }

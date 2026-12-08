@@ -378,7 +378,9 @@ describe('no private person’s name reaches the answer', () => {
     approvalstate: '1',
     names: [
       { funktext: 'Erstunterzeichnerin/Erstunterzeichner', name: PLACEHOLDER, frak_code: null },
-      { funktext: 'Petition überreicht von', name: 'Abg. Beispiel', frak_code: 'V' },
+      { funktext: 'Petition überreicht von', name: 'Abg. Beispiel', url: '/person/0', frak_code: 'V' },
+      // An entry of that function text without a member's page (XXV/BI/58 has one): its club alone.
+      { funktext: 'Petition überreicht von', name: PLACEHOLDER, frak_code: null },
     ],
     phase: [{ name: 'Ausschussberatungen NR', stages: [
       { date: '26.02.2025', text: `Zuweisung an den <a href="/ausschuss/XXVIII/A-PB/1/00932">${PB}</a>` },
@@ -389,19 +391,28 @@ describe('no private person’s name reaches the answer', () => {
   }
 
   // `names[]`: the function text decides, whatever the kind — the
-  // Erstunterzeichner goes, a member who handed it in stays by club, never by name.
-  it('keeps only the club of a member who handed the item in, and no name', () => {
-    expect(presentersOf(content.names)).toEqual([{ club: 'V' }])
+  // Erstunterzeichner goes; a member who handed it in stays, by name and club
+  // since 08.12.2026 (until then by club only), the name only beside the member's page.
+  it('keeps a member who handed the item in by name and club, and no one else', () => {
+    expect(presentersOf(content.names)).toEqual([{ name: 'Abg. Beispiel', club: 'V' }, { name: null, club: null }])
   })
 
-  // No name of a presenter reaches the answer or the cached record either.
-  it('keeps a presenter’s name out of the detail and the reduced record', () => {
+  // The presenter's name reaches the answer and the cached record; the Erstunterzeichner's never.
+  it('keeps the presenter’s name in the detail and the reduced record, and only theirs', () => {
     const detail = assembleAnliegenDetail(root, content, { statements: null, support: null })
-    expect(detail.presenters).toEqual([{ club: 'V' }])
-    expect(JSON.stringify(detail)).not.toContain('Abg. Beispiel')
+    expect(detail.presenters).toEqual([{ name: 'Abg. Beispiel', club: 'V' }, { name: null, club: null }])
     const reduced = reduceAnliegenContent(content)
-    expect(reduced?.names).toEqual([{ funktext: 'Petition überreicht von', frak_code: 'V' }])
-    expect(JSON.stringify(reduced)).not.toContain('Abg. Beispiel')
+    expect(reduced?.names).toEqual([
+      { funktext: 'Petition überreicht von', name: 'Abg. Beispiel', url: '/person/0', frak_code: 'V' },
+      { funktext: 'Petition überreicht von', name: null, url: null, frak_code: null },
+    ])
+    for (const text of [JSON.stringify(detail), JSON.stringify(reduced?.names)]) {
+      expect(text).toContain('Abg. Beispiel')
+      expect(text).not.toContain('Mustername')
+      expect(text).not.toContain('Erstunterzeichner')
+    }
+    // The reduced record yields the same presenters.
+    expect(presentersOf(reduced?.names)).toEqual(detail.presenters)
   })
 
   // The request keeps its date and result; the addressee goes, alone or behind „;".

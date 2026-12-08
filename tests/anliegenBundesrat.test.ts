@@ -138,7 +138,7 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
       'Ausschuss für BürgerInnenrechte und Petitionen* [done] — An das Bundesministerium für Klimaschutz, Umwelt, Energie, Mobilität, Innovation und Technologie übermittelt am 16.10.2024',
     ])
     expect(anliegenSections(detail(56)).map(section)).toEqual([
-      ['## Eingebracht', 'Einlangen im Bundesrat: am 05.04.2024', 'Überreicht von: einem Mitglied des Bundesrates (FPÖ)', 'Unterstützungen: 285'],
+      ['## Eingebracht', 'Einlangen im Bundesrat: am 05.04.2024', 'Überreicht von: Mandatarin Beispiel (FPÖ), Mitglied des Bundesrates', 'Unterstützungen: 285'],
       [
         '## Ausschuss für BürgerInnenrechte und Petitionen',
         'Beratung: zugewiesen am 05.04.2024 · 1 Sitzung am 25.06.2024 · vertagt',
@@ -255,10 +255,11 @@ describe('the page of a Petition an den Bundesrat', () => {
   })
 })
 
-describe('no name reaches a Petition an den Bundesrat’s answer', () => {
-  // Every placeholder of the fixtures — member, Berichterstatter, movers — stays out
-  // of the reduced record, the detail, the view and the row.
-  it('keeps every name out of the record, the detail, the view and the row', () => {
+describe('no name but the presenter’s reaches a Petition an den Bundesrat’s answer', () => {
+  // Every placeholder of the fixtures — Berichterstatter, movers — stays out of the reduced
+  // record, the detail, the view and the row. The member who handed it in is named
+  // (08.12.2026) in the record, the detail and the view, never in the list's row.
+  it('keeps every other name out of the record, the detail, the view and the row', () => {
     for (const nr of [56, 28, 22]) {
       const root = { gp: 'BR', kind: 'petition-bundesrat', inr: nr } as const
       const reduced = reduceAnliegenContent(content(nr))
@@ -271,6 +272,8 @@ describe('no name reaches a Petition an den Bundesrat’s answer', () => {
         expect(text, String(nr)).not.toContain('Platzhalter')
         expect(text, String(nr)).not.toMatch(/einstimmig/i)
       }
+      for (const text of [JSON.stringify(reduced), JSON.stringify(d), JSON.stringify(anliegenView(d))]) expect(text, String(nr)).toContain('Mandatarin Beispiel')
+      expect(JSON.stringify(anliegenRowView(row)), String(nr)).not.toContain('Mandatarin Beispiel')
       // The reduced record reads the same course.
       expect(readAnliegenCourse(reduced, root.kind)).toEqual(readAnliegenCourse(content(nr), root.kind))
     }
