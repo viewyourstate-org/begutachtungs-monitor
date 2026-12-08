@@ -7,6 +7,7 @@ import { todayIso } from '#shared/utils/format'
 import { BIS_PARAM, VON_PARAM, weekStartOf } from '#shared/utils/periodCalendar'
 import { CUSTOM_SPAN_OPTION, CUSTOM_SPAN_VALUE } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
+import { topicsFromQuery } from '~/utils/topics'
 import { listBoxStatusOf } from '~/utils/listState'
 import {
   ANLIEGEN_ART_OPTIONS,
@@ -15,6 +16,10 @@ import {
   ANLIEGEN_SPAN_MIN_DAY,
   anliegenSortOf,
   anliegenSortNotesDe,
+  anliegenTopicChips,
+  anliegenTopicUnknown,
+  anliegenTopicUnknownDe,
+  filterAnliegenByTopic,
   anliegenCustomSpanOf,
   anliegenRowsInSpan,
   anliegenArtOf,
@@ -109,14 +114,24 @@ const onlyOpen = computed(() => !periodEnded.value && route.query.alle !== '1')
 const sortKey = computed<AnliegenSort>(() => anliegenSortOf(route.query.sort))
 const reversed = computed(() => firstQueryValue(route.query.reverse) === '1')
 
-type QueryChange = { art?: AnliegenArt; onlyOpen?: boolean; gp?: string; span?: { von: string; bis: string } | null; sort?: AnliegenSort; reversed?: boolean }
+/* The topics (08.12.2026, `TopicChips`, as on /entwuerfe): Parliament's,
+ * without the one every Anliegen carries; several mean any of them. The
+ * menu is the rows in view before any other filter, so it does not change
+ * under „Nur offene" or the search; a row whose topics are unknown matches
+ * none and is counted (`anliegenTopicUnknownDe`). In the address only. */
+const thema = computed<string[]>({
+  get: () => topicsFromQuery(route.query.thema),
+  set: (value) => setQuery({ thema: value }),
+})
+
+type QueryChange = { art?: AnliegenArt; onlyOpen?: boolean; gp?: string; span?: { von: string; bis: string } | null; sort?: AnliegenSort; reversed?: boolean; thema?: string[] }
 /** The list's address with one change — what `setQuery` goes to and a link to a variant carries. */
-function queryWith(next: QueryChange): Record<string, string> {
+function queryWith(next: QueryChange): Record<string, string | string[]> {
   const a = next.art ?? art.value
   const open = next.onlyOpen ?? route.query.alle !== '1'
   const span = next.span !== undefined ? next.span : custom.value
   const gp = next.gp ?? chosenGp.value
-  const query: Record<string, string> = {}
+  const query: Record<string, string | string[]> = {}
   if (a !== 'alle') query.art = a
   if (span?.von) {
     query[VON_PARAM] = span.von
@@ -127,6 +142,9 @@ function queryWith(next: QueryChange): Record<string, string> {
   if (sort !== 'stand') query.sort = sort
   if (next.reversed ?? reversed.value) query.reverse = '1'
   if (searchTerm.value) query.q = searchTerm.value
+  // Repeated, never joined: labels carry commas (`docs/decisions/lists.md`, „Topics").
+  const topics = next.thema ?? thema.value
+  if (topics.length) query.thema = topics
   return query
 }
 function setQuery(next: QueryChange) {
@@ -182,7 +200,10 @@ const inPeriod = computed(() => (data.value ? anliegenRowsInView(data.value, art
 const inSpan = computed(() => (custom.value ? anliegenRowsInSpan(inPeriod.value, custom.value, art.value) : null))
 const inView = computed(() => inSpan.value?.rows ?? inPeriod.value)
 const sorted = computed(() => sortAnliegenRows(inView.value, sortKey.value, reversed.value))
-const filtered = computed(() => filterAnliegenRows(sorted.value, art.value, onlyOpen.value).map(anliegenRowView))
+const kindAndState = computed(() => filterAnliegenRows(sorted.value, art.value, onlyOpen.value))
+const filtered = computed(() => filterAnliegenByTopic(kindAndState.value, thema.value).map(anliegenRowView))
+const topicChips = computed(() => anliegenTopicChips(inView.value, thema.value))
+const topicUnknownLine = computed(() => anliegenTopicUnknownDe(anliegenTopicUnknown(kindAndState.value, thema.value)))
 /* The search (16.11.2026; the list had none, the draft list and the EU's do):
  * over what a row shows — title, citation, kind — by the lists' one word
  * rule (`matchesQuery`). It narrows the rows after kind, period and „Nur
@@ -195,7 +216,7 @@ const views = computed(() => filtered.value.filter((v) => !searchTerm.value || m
 const sortNotes = computed(() => anliegenSortNotesDe(views.value, sortKey.value))
 
 const PAGE_STEP = 10
-const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm, sortKey, reversed])
+const { visible, shown, more, all } = usePagedList(views, PAGE_STEP, [art, onlyOpen, chosenGp, custom, searchTerm, sortKey, reversed, thema])
 
 /* What the Bundesrat's whole list holds, which no period's rows show: its size, the newest, the undated. */
 const bundesratFacts = computed(() => (data.value && !data.value.bundesrat.unread ? bundesratFactsOf(data.value.bundesrat.rows) : null))
@@ -250,6 +271,9 @@ useSeoMeta({
       </template>
       <template #header>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- The topics first in the row, as on /entwuerfe: its panel opens
+               at the row's left edge, under its button. -->
+          <TopicChips v-model="thema" :options="topicChips" class="basis-full md:contents" />
           <ToggleChip
             :pressed="onlyOpen"
             :unavailable="periodEnded ? ANLIEGEN_LIST_DE.onlyOpenEnded : null"
@@ -295,10 +319,11 @@ useSeoMeta({
           </TokenSelect>
         </div>
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
-          {{ countLine }}<template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
+          {{ countLine }}<template v-if="thema.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.topicMatches(filtered.length, thema) }}</template><template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
         <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <GapNote v-if="topicUnknownLine" :text="topicUnknownLine" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
           <template v-for="item in beforeList.items" :key="item.key">
@@ -309,6 +334,13 @@ useSeoMeta({
 
       <template #empty>
         <ListBoxNotice v-if="viewUnread" role="alert" :title="unreadLines.join(' ')" />
+        <ListBoxNotice v-else-if="thema.length && kindAndState.length && !filtered.length" :title="ANLIEGEN_LIST_DE.noTopicMatch">
+          <template #action>
+            <button type="button" class="link-inline text-sm" @click="thema = []">
+              {{ ANLIEGEN_LIST_DE.clearTopics }}
+            </button>
+          </template>
+        </ListBoxNotice>
         <ListBoxNotice v-else-if="searchTerm && filtered.length" :title="ANLIEGEN_LIST_DE.noMatch(searchTerm)">
           <template #action>
             <button type="button" class="link-inline text-sm" @click="q = ''">
@@ -322,6 +354,14 @@ useSeoMeta({
             <NuxtLink :to="{ path: route.path, query: queryWith({ gp: empty.to.gp, span: null }) }" class="link-inline text-sm">
               {{ empty.to.label }}
             </NuxtLink>
+          </template>
+          <!-- No Volksbegehren open in the Nationalrat: where the ones
+               collecting support stand now (08.12.2026), a place and its
+               link, no gap sentence (`docs/decisions/ui.md`). -->
+          <template v-else-if="empty.elsewhere" #action>
+            <p class="text-sm text-ink-secondary">
+              {{ empty.elsewhere.before }}<ExternalLink :href="empty.elsewhere.href" class="link-inline">{{ empty.elsewhere.label }}</ExternalLink>
+            </p>
           </template>
         </ListBoxNotice>
       </template>

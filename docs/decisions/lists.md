@@ -312,6 +312,21 @@ and the site search. What an entry holds, and the other areas:
   the draft's page, as a tick box in the filter. In a row one token keeps
   the topics together and apart from the facts beside them, which a dot
   between each did not.
+- **`/anliegen` filters by topic as `/entwuerfe` does** (08.12.2026,
+  maintainer; `anliegenTopicChips`, `filterAnliegenByTopic`). The same
+  button „Themen" and its tick boxes, first in the row before „Nur
+  offene"; several mean any of them; `?thema=` repeated, in the address
+  only. Parliament's topics without „Parlament und Demokratie", which it
+  gives every Anliegen (`anliegenOwnTopics`, `docs/decisions/anliegen.md`);
+  „Noch ohne Thema" stands last while a row has no topic of its own. The
+  menu is the rows of the chosen period and kind before „Nur offene" and
+  the search; every Anliegen kind carries topics, so no scope sentence. A
+  row whose record did not arrive has unknown topics: under a choice it
+  matches none and one „Gerade nicht abrufbar" sentence counts it
+  (`anliegenTopicUnknownDe`). The count line keeps the period's count and
+  adds the topic's, as it adds the search's („· 21 zum Thema Bildung"). Not
+  built: the „Nicht veröffentlicht" sentence that links the untagged rows,
+  which `/entwuerfe` has; the chip „Noch ohne Thema" reaches them.
 
 ## Search
 
