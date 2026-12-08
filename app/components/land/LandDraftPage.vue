@@ -131,11 +131,15 @@ const amends = computed(() => {
 
 /* A Textgegenüberstellung the Land published in a form the monitor does
    not read yet (Kärnten, Tirol, 23.10.2026): said so, never „keine". */
-const tguListed = computed(() => (draft.value?.documents ?? []).some((d) => /gegenüberstellung|\bTGÜ/i.test(d.title) && !/^Regierungsvorlage\b/.test(d.title)))
+const tguDocument = computed(() => (draft.value?.documents ?? []).find((d) => /gegenüberstellung|\bTGÜ/i.test(d.title) && !/^Regierungsvorlage\b/.test(d.title)) ?? null)
+/* That document as a row of the frame (08.12.2026, maintainer): it exists,
+   linked where it stands, so no gap sentence (`docs/decisions/ui.md`, „What
+   exists elsewhere is a row of the facts frame"). */
+const TGU_ROW: Fact[] = [{ key: 'tgu', title: 'Textgegenüberstellung des Landes' }]
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
-/** Steiermark's Frist: on the Landtag's page, not in the interface the monitor reads (`fristUnknown`, `fristGap`). */
-const FRIST_NOT_IN_INTERFACE_DE = 'Die Frist steht auf der Seite des Landtags, aber nicht in der Schnittstelle, über die der Monitor liest.'
+/** Steiermark's Frist: on the Landtag's page, not in the interface the monitor reads (`fristUnknown`, `fristGap`) — a row saying where it stands. */
+const FRIST_ELSEWHERE_DE = { before: 'auf der ', link: 'Seite des Landtags' } as const
 const WEEKS_DE: Record<number, string> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht' }
 
 const documents = computed<DraftDocument[]>(() =>
@@ -144,6 +148,25 @@ const documents = computed<DraftDocument[]>(() =>
 const fristFacts = computed<Fact[]>(() => {
   const d = draft.value
   return d?.deadline ? [fristFact(d.startedAt, d.deadline)] : []
+})
+
+/* Steiermark (07.12.2026): the Land publishes the Frist on the Landtag's
+ * page, which is the draft's own page here, and the interface the monitor
+ * reads leaves it out. Since 08.12.2026 (maintainer) a row of the frame
+ * says where it stands, not a gap sentence (`docs/decisions/ui.md`, „What
+ * exists elsewhere is a row of the facts frame"): open (`fristUnknown`) and
+ * in a closed period (`fristGap`) alike. */
+const fristElsewhere = computed(() => {
+  const d = draft.value
+  return !!d && !d.deadline && (d.fristUnknown === 'outOfScope' || (!d.fristUnknown && !!d.startedAt && d.fristGap === 'outOfScope'))
+})
+const fristElsewhereFacts = computed<Fact[]>(() => {
+  const d = draft.value
+  if (!d) return []
+  return [
+    ...(d.startedAt ? [{ key: 'beginn', title: 'Beginn der Begutachtung', text: `am ${formatDateDe(d.startedAt)}` }] : []),
+    { key: 'frist', title: 'Begutachtungsfrist' },
+  ]
 })
 
 const stationList = computed(() =>
@@ -345,7 +368,11 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              summary and before the documents (22.10.2026). -->
         <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
         <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
-          <GapNote v-if="tguListed" kind="outOfScope" text="Textgegenüberstellungen in der Form dieses Landes. Die des Entwurfs steht unter den Dokumenten." class="text-sm text-ink-secondary" />
+          <FactList v-if="tguDocument" :facts="TGU_ROW">
+            <template #value-tgu>
+              <p>im Dokument des Landes: <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
+            </template>
+          </FactList>
           <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />
         </PageSubsection>
         <!-- The Land's reasons, after what the draft changes — the order of
@@ -394,21 +421,25 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
           </SectionCredits>
         </div>
-        <!-- Steiermark (`fristUnknown: 'outOfScope'`, 07.12.2026): the Land
-             publishes the Frist on the Landtag's page, but the interface the
-             monitor reads leaves it out, so the gap is ours. -->
-        <p v-else-if="detail.draft.fristUnknown === 'outOfScope'" class="text-sm text-ink-secondary">
-          <template v-if="detail.draft.startedAt">In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}. </template>
-          <GapNote as="span" kind="outOfScope">
-            {{ FRIST_NOT_IN_INTERFACE_DE }} Ob der Entwurf noch offen ist,
-            sagt der Monitor deshalb nicht.
-          </GapNote>
+        <!-- Steiermark (`fristElsewhere`): the Frist stands on the
+             Landtag's page, the draft's own; a row says where, with the link
+             (08.12.2026, maintainer). -->
+        <div v-else-if="fristElsewhere">
+          <FactList :facts="fristElsewhereFacts">
+            <template #value-frist>
+              <p>{{ FRIST_ELSEWHERE_DE.before }}<ExternalLink :href="detail.draft.url" class="link-inline">{{ FRIST_ELSEWHERE_DE.link }}</ExternalLink></p>
+            </template>
+          </FactList>
           <!-- The way to file, which the door card above gives only for a
                running Frist (07.12.2026, as Tirol's below). -->
-          <template v-if="detail.filing.kind === 'document'">
+          <p v-if="detail.draft.fristUnknown === 'outOfScope' && detail.filing.kind === 'document'" class="mt-3 text-sm text-ink-secondary">
             Wohin eine Stellungnahme geht, steht {{ detail.filing.in ?? 'im Entwurf' }}.
-          </template>
-        </p>
+          </p>
+          <SectionCredits :sources="[]" :marked="false">
+            <span>Quelle: Land {{ landName }}</span>
+            <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
+          </SectionCredits>
+        </div>
         <!-- Tirol's Verordnungen (`fristUnknown: 'notPublished'`, and a cached `true`): the register they are
              published in has no field for the Frist, and the documents'
              dates are as often the Verordnung's own deadlines. Its own
@@ -435,10 +466,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              not left blank. -->
         <p v-else-if="detail.draft.startedAt" class="text-sm text-ink-secondary">
           In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}.
-          <!-- Steiermark's closed periods (`fristGap`): the Land publishes
-               the Frist, the interface the monitor reads leaves it out. -->
-          <GapNote v-if="detail.draft.fristGap === 'outOfScope'" as="span" kind="outOfScope" :text="FRIST_NOT_IN_INTERFACE_DE" />
-          <GapNote v-else as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
+          <GapNote as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
         </p>
         <!-- The Landtag's own Begutachtung (`runBy`, Kärnten § 18a K-LTGO):
              its committee sent an Antrag out through the Verfassungsdienst,
@@ -460,6 +488,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           :statements="detail.statements"
           :statements-url="detail.statementsUrl"
           :statements-gap="detail.statementsGap"
+          :statements-elsewhere="detail.statementsElsewhere ?? null"
           :active="detail.draft.active || !!detail.draft.fristUnknown"
           :publication-note="publicationNote"
           :land-name="landName"

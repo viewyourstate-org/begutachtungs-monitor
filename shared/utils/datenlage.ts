@@ -405,7 +405,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // monitor's gap — it cannot tie them to the draft.
     // Where they are, then the one obstacle, in the words of the cell „Weg" (04.12.2026),
     // so a first reader can place it; the draft page's own wording („beim Gegenstand, zu dem
-    // der Entwurf dort wird", `NOE_STATEMENTS_GAP`) does not carry in a cell. The Land's page says it
+    // der Entwurf dort wird", `NOE_STATEMENTS_ELSEWHERE`) does not carry in a cell. The Land's page says it
     // of Gesetzesentwürfe, which go on to the Landtag (datenlage-pruefung.md, 14.11.2026);
     // where Stellungnahmen to a Verordnungsentwurf stand is not checked.
     statements: ['publishedNone', 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht'],

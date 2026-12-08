@@ -310,6 +310,16 @@ export interface LandDraftDetail {
    * says this sentence instead of „keine veröffentlicht".
    */
   statementsGap: string | null
+  /**
+   * Where the Stellungnahmen stand, where the Land publishes them elsewhere
+   * than the monitor reads and a link reaches the place (08.12.2026,
+   * maintainer): drawn as a row of a frame, not as a gap sentence
+   * (`docs/decisions/ui.md`, „What exists elsewhere is a row of the facts
+   * frame"). `before` the link's words, `label` them, `after` the rest.
+   * Absent on the Länder without such a place, and on an answer cached
+   * before it, which keeps its `statementsGap`.
+   */
+  statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /** Where a Stellungnahme goes, as the Land states it. */
   filing: LandFiling
   /** The Land's own summary, point by point (OÖ); null where it has none. */

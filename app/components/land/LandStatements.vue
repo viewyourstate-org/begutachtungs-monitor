@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LandStatement } from '#shared/types'
 import ListBox from '~/components/ui/ListBox.vue'
+import type { Fact } from '~/components/ui/FactList.vue'
 import {
   type StatementFilter,
   availableStatementFilters,
@@ -38,6 +39,8 @@ const props = defineProps<{
    * said instead of „keine veröffentlicht", which would be untrue.
    */
   statementsGap?: string | null
+  /** Where the Land publishes them, as a row of a frame (`LandDraftDetail.statementsElsewhere`), in place of `statementsGap`. */
+  statementsElsewhere?: { before: string; label: string; href: string; after: string } | null
   /** The Begutachtung still runs: „noch keine" rather than „keine". */
   active: boolean
   /** The Land's rule for publishing, where it states one. */
@@ -83,11 +86,20 @@ const filtered = computed(() => {
   return rows.value
 })
 const { visible, shown, more, all: showAll } = usePagedList(filtered, STATEMENT_PAGE_SIZE, [filter])
+
+const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlicht' }]
 </script>
 
 <template>
   <PageSubsection heading="Stellungnahmen">
-    <GapNote v-if="statementsGap" :text="statementsGap" class="text-sm text-ink-secondary" />
+    <!-- They exist, at a place the Land names: a row saying where, with
+         the link (08.12.2026, maintainer; `docs/decisions/ui.md`). -->
+    <FactList v-if="statementsElsewhere" :facts="ELSEWHERE_ROW">
+      <template #value-veroeffentlicht>
+        <p>{{ statementsElsewhere.before }}<ExternalLink :href="statementsElsewhere.href" class="link-inline">{{ statementsElsewhere.label }}</ExternalLink>{{ statementsElsewhere.after }}</p>
+      </template>
+    </FactList>
+    <GapNote v-else-if="statementsGap" :text="statementsGap" class="text-sm text-ink-secondary" />
     <GapNote v-else-if="statements === null && statementsUrl" kind="unavailable" class="text-sm text-ink-secondary">
       die Stellungnahmen –
       <ExternalLink :href="statementsUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink>.

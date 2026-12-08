@@ -12,7 +12,7 @@
  * list when its Frist ends, and the monitor with it (`NOE_RETENTION`). The
  * start of a Begutachtung the Land names nowhere. The Stellungnahmen it
  * publishes on its Landtag's site, at the Gegenstand the draft becomes,
- * which its own page does not link (`NOE_STATEMENTS_GAP`). On 22.10.2026 the
+ * which its own page does not link (`NOE_STATEMENTS_ELSEWHERE`). On 22.10.2026 the
  * page was offline („aus sicherheitstechnischen Gründen"); read again and
  * measured on 30.10.2026.
  *
@@ -23,7 +23,6 @@
  * must carry its title and „Bürgerbegutachtung bis …" — any other page of
  * the Land's site under the same path is no draft (404, never a page).
  */
-import { gapDe } from '#shared/utils/gaps'
 import type { LandConsultation, LandDocument } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
@@ -42,7 +41,19 @@ export const NOE_NUMBER_RE = /^[A-Za-z0-9][A-Za-z0-9_().-]{2,119}$/
 
 export const NOE_RETENTION = 'Das Land Niederösterreich zeigt einen Entwurf nur, solange seine Begutachtung läuft.'
 
-export const NOE_STATEMENTS_GAP = gapDe('outOfScope', 'die Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht sie auf der Website des NÖ Landtags, beim Gegenstand, zu dem der Entwurf dort wird; seine eigene Seite verknüpft den Entwurf nicht mit diesem Gegenstand.')
+/**
+ * Where a draft's Stellungnahmen stand: in the NÖ Landtag's register of
+ * Gegenstände (`docs/research/landtagsregister.md`), at the item the draft
+ * becomes there, which the Land's own page does not link. A row of the
+ * page's frame since 08.12.2026 (maintainer), a „Nicht im Monitor"
+ * sentence until then.
+ */
+export const NOE_STATEMENTS_ELSEWHERE = {
+  before: 'auf der Website des NÖ Landtags, ',
+  label: 'bei seinen Gegenständen',
+  href: 'https://noe-landtag.gv.at/gegenstaende',
+  after: ', beim Gegenstand, zu dem der Entwurf dort wird. Die Seite des Landes verknüpft den Entwurf nicht mit ihm.',
+} as const
 
 export function noeDraftUrl(number: string): string {
   return `${DIR}${number}.html`
