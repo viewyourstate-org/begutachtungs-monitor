@@ -126,6 +126,25 @@
         "zitation": "7/BI",
         "url": "/gegenstand/XXIV/BI/7"
       }
-    ]
+    ],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Budget und Finanzen"
+          },
+          {
+            "label": "Gesundheit und Ernährung"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Soziales"
+          }
+        ]
+      }
+    }
   }
 }

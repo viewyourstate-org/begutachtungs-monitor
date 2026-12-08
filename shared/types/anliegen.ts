@@ -264,6 +264,29 @@ export interface AnliegenDetail {
   documents: AnliegenDocument[]
   counts: AnliegenCounts
   /**
+   * The topics Parliament assigns the item („Verkehr und Infrastruktur"),
+   * in its order (`topicsOf`). `[]`: read, none assigned yet; absent:
+   * unknown. Nothing is said about either on the page.
+   */
+  topics?: string[]
+  /**
+   * What a Volksbegehren asks for, in its Beilage's words
+   * (`volksbegehrenWortlaut.ts`), the Beilage's HTML it was read from, and
+   * whether a „Begründung" follows there (not taken): the lead under its
+   * title and the sub-section „Wortlaut". Absent on the other kinds and
+   * where it was not read — not in the form, a PDF only, late or failed —,
+   * which is no gap: neither is a step of the procedure.
+   */
+  wortlaut?: { paragraphs: string[]; url: string; reasons: boolean }
+  /**
+   * A Volksbegehren's result as the Bundeswahlbehörde found it, from the
+   * same Beilage (`volksbegehrenResult`, 08.12.2026): gültige Eintragungen
+   * with the Unterstützungserklärungen, and the share of those entitled to
+   * vote as printed („2,00"). For the station „Eintragung". Absent where it
+   * was not read, as `wortlaut`.
+   */
+  registration?: { valid: number; share: string; url: string }
+  /**
    * Whether the item's Gesetzgebungsperiode is over, from the running period
    * (`gpHasEnded`). Set by the API route, not by the reader, which knows no
    * running period. Absent or false where it is unknown — a page never says
@@ -332,6 +355,14 @@ export interface AnliegenRow {
    *    counted as either.
    */
   carriedFrom: AnliegenCarriedFrom
+  /**
+   * Parliament's topics, from the same record (08.12.2026, the list's
+   * „Themen"), in its order and as Parliament gives them, „Parlament und
+   * Demokratie" included (the app leaves it out, `anliegenOwnTopics`).
+   * `[]`: none assigned yet; absent: unknown — the record did not arrive or
+   * its topics could not be read.
+   */
+  topics?: string[]
 }
 
 /** `AnliegenRow.carriedFrom`: the predecessor, null for none, `'unread'` where it is not known. */

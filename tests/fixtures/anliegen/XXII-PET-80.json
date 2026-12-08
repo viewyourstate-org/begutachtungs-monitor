@@ -276,6 +276,25 @@
         "frak_code": "V"
       }
     ],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Außenpolitik"
+          },
+          {
+            "label": "Europäische Union"
+          },
+          {
+            "label": "Inneres und Recht"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

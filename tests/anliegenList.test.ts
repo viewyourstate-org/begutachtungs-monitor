@@ -321,7 +321,9 @@ describe('sort, filter and the count line', () => {
     expect(anliegenEmptyDe(closed, 'XXVIII', 'buergerinitiative', true).title).toBe('Derzeit ist keine Bürgerinitiative offen.')
     expect(anliegenEmptyDe(closed, 'XXVIII', 'volksbegehren', true)).toEqual({
       title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.',
-      note: 'Nicht im Monitor: Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.',
+      note: null,
+      // Where the ones collecting support stand now, as a place with a link (08.12.2026), no gap sentence.
+      elsewhere: { before: 'Volksbegehren, die gerade Unterstützungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: 'https://www.bmi.gv.at/411/start.html' },
       to: null,
     })
     expect(anliegenEmptyDe([row('petition', 1, { open: null })], 'XXVIII', 'petition', true).title)

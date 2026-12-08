@@ -26,6 +26,7 @@
 import { type GapKind, gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { listDe } from './geltendeFassung'
 import type {
+  DescriptionBlock,
   AnliegenClubVote,
   AnliegenCommittee,
   AnliegenDetail,
@@ -59,6 +60,9 @@ import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
+import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
+import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
+import { topicCounts, topicMatches } from '#shared/utils/topics'
 
 // ---------------------------------------------------------------------------
 // Shapes the page places
@@ -86,7 +90,7 @@ export type AnliegenStepState = 'done' | 'current' | 'open'
  * committee's step, not a step of its own (as the Bundesrat's objection is
  * an event inside a draft's station), so there is no „Erledigung" row.
  */
-export type AnliegenStepId = 'eingebracht' | 'ausschuss' | 'nationalrat' | 'fachausschuss' | 'erste-lesung' | 'bundesrat'
+export type AnliegenStepId = 'eintragung' | 'eingebracht' | 'ausschuss' | 'nationalrat' | 'fachausschuss' | 'erste-lesung' | 'bundesrat'
 
 /**
  * A row of the rail: the step's name and its SUMMARY — at most one or two
@@ -191,6 +195,30 @@ export interface AnliegenView {
   identity: { kind: string; rest: string }
   /** What „Zitieren" in the header copies (`CiteButton`): the citation, the title, Parliament's address. */
   cite: { text: string; subject: string }
+  /**
+   * Parliament's topics as one line under the title, „Themen: Verkehr und
+   * Infrastruktur, Soziales" (08.12.2026), as on a Ministerialentwurf's
+   * page, each a link into the list under that topic (`anliegenTopicLine`).
+   * Never „Parlament und Demokratie". Null where no other topic was
+   * assigned or the topics are unknown — neither is said.
+   */
+  topics: AnliegenTopicLine | null
+  /**
+   * A Volksbegehren's demand as the lead under its title (08.12.2026,
+   * `SummaryLead`), labelled with the Beilage's own word, „Wortlaut"; „mehr"
+   * leads to the whole of it in „Eingelangt" (`#wortlaut`), as a draft's
+   * lead leads to „Worum geht es?". Null on the other kinds and where the
+   * demand was not read.
+   */
+  lead: { lead: SummaryLead; href: string; linkName: string } | null
+  /**
+   * The whole demand for the sub-section „Wortlaut" in „Eingelangt"
+   * (08.12.2026, maintainer: what there is to read stands on our side), its
+   * paragraphs as `DraftDescription` draws a summary, and the Beilage it
+   * was read from. Its Begründung is a row of the frame (`elsewhereRows`).
+   * Null where no lead is.
+   */
+  wortlaut: { blocks: DescriptionBlock[]; url: string } | null
   headline: AnliegenHeadline
   railLabel: string
   /** The statements section's heading: „an den Nationalrat", for a Petition an den Bundesrat „an den Bundesrat". */
@@ -230,6 +258,13 @@ export const ANLIEGEN_PAGE_DE = {
   railLabel: 'Das Anliegen im Nationalrat',
   railLabelBundesrat: 'Die Petition im Bundesrat',
   documentsHeading: 'Dokumente',
+  /** The credit line under „Eintragung" where the result was read: the Bundeswahlbehörde's finding, as the Beilage prints it. */
+  registrationSource: 'Quelle: Bundeswahlbehörde, in der',
+  registrationSourceLink: 'Beilage',
+  /** The sub-section with a Volksbegehren's demand, named with the Beilage's own word („mit folgendem Wortlaut beantragt"). */
+  wortlautHeading: 'Wortlaut',
+  /** The credit line's item: the document the Wortlaut was read from. */
+  wortlautSource: 'Beilage',
   documentsWithheld: gapDe('notPublished', 'die Dokumente dieser Petition.'),
   statementsHeading: 'Stellungnahmen an den Nationalrat',
   statementsHeadingBundesrat: 'Stellungnahmen an den Bundesrat',
@@ -263,8 +298,6 @@ const BR_ADDRESSEE_UNKNOWN = 'eine Stelle der Bundesverwaltung'
  * (15.11.2026) — why is not in the record. */
 const BR_TRANSMISSION_NOTE = 'Berichtet der Ausschuss nicht binnen sechs Monaten nach der Zuweisung, leitet die Präsidentin oder der Präsident des Bundesrates die Petition an das zuständige Mitglied der Bundesregierung weiter (§ 25 Abs. 3 GO-BR).'
 const SUPPORT_QUOTE = 'Die elektronische Unterstützung dient der Abbildung der politischen Interessenlage und hat für die Beratungen im Nationalrat informativen Charakter.'
-const VOLKSBEGEHREN_SUPPORT_OBJECT = 'Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt.'
-const VOLKSBEGEHREN_SUPPORT = gapDe('outOfScope', VOLKSBEGEHREN_SUPPORT_OBJECT)
 /* No „mehr": whether an old item ever had the window is not read. */
 const CLOSED_BOTH = 'Unterstützung und Stellungnahme sind nicht möglich.'
 /* A Volksbegehren's `statementsstate` is „0" on 78 and „9 …" on 7 of 85: on
@@ -404,6 +437,67 @@ function plain(f: AnliegenFact): AnliegenFact {
   return { text: factText(f) }
 }
 
+/**
+ * The Bundesministerium für Inneres' table of every Volksbegehren since
+ * 1945, with its Eintragungszeitraum, Eintragungen and
+ * Unterstützungserklärungen (read 08.12.2026: „Essen nicht wegwerfen!",
+ * 11.–18.3.2024, 126.767 Eintragungen, 99.043 Unterstützungserklärungen).
+ * Linked, never read: the monitor has no interface to it.
+ */
+export const BMI_VOLKSBEGEHREN = 'https://www.bmi.gv.at/411/alle_volksbegehren_der_zweiten_republik.html'
+
+/**
+ * What exists of an Anliegen outside the monitor, as a row of its frame
+ * with where it stands (maintainer, 08.12.2026: a thing that is there and
+ * linked is a fact to consult, not a gap; `docs/decisions/ui.md`): a
+ * Volksbegehren's Begründung, which the page does not show
+ * (`volksbegehrenWortlaut.ts`), where one follows. Its Unterstützung and
+ * Eintragung have a station of their own (`registrationStep`).
+ */
+function elsewhereRows(d: AnliegenDetail): AnliegenSectionRow[] {
+  if (d.root.kind !== 'volksbegehren' || !d.wortlaut?.reasons) return []
+  return [{
+    key: 'begruendung',
+    title: 'Begründung',
+    facts: [{ text: 'in der ', link: { href: d.wortlaut.url, label: 'Beilage des Parlaments', external: true } }],
+  }]
+}
+
+/**
+ * A Volksbegehren's first station (08.12.2026, maintainer): the
+ * Unterstützungserklärungen and the Eintragungsverfahren at the
+ * Bundesministerium für Inneres, before it arrives in the Nationalrat —
+ * the larger part of its way, which the rail left out by starting at
+ * „Eingelangt". Reached, since every followed Volksbegehren arrived.
+ *
+ * What it shows (08.12.2026, maintainer;
+ * `docs/research/volksbegehren-eintragung.md`): the Bundeswahlbehörde's
+ * result as the Beilage reprints it, gültige Eintragungen with the
+ * Unterstützungserklärungen and the share of those entitled to vote, the
+ * Bundeswahlbehörde's own words; the rail's summary is the count. The
+ * Eintragungszeitraum stands only in the Innenministerium's table, which
+ * states no licence, so a row links it. Without a result read, the rail
+ * says where it happened and the row links the table. No link on the
+ * rail, as on every rail row: the row leads to the section.
+ */
+function registrationStep(d: AnliegenDetail): Step {
+  const r = d.registration
+  const ministry: AnliegenFact = { text: 'beim ', link: { href: BMI_VOLKSBEGEHREN, label: 'Bundesministerium für Inneres', external: true } }
+  return {
+    id: 'eintragung',
+    name: 'Eintragung',
+    reached: true,
+    summary: [{ text: r ? `${formatNumberDe(r.valid)} gültige Eintragungen` : 'beim Bundesministerium für Inneres' }],
+    rows: r
+      ? [
+          { key: 'eintragungen', title: 'Gültige Eintragungen', facts: [{ text: `${formatNumberDe(r.valid)} inklusive Unterstützungserklärungen` }, { text: `${r.share} % der Stimmberechtigten` }] },
+          { key: 'zeitraum', title: 'Eintragungszeitraum', facts: [ministry] },
+        ]
+      : [{ key: 'ergebnis', title: 'Ergebnis', facts: [ministry] }],
+    section: true,
+  }
+}
+
 function arrivalStep(d: AnliegenDetail): Step {
   const { course, root } = d
   const vb = root.kind === 'volksbegehren'
@@ -418,7 +512,10 @@ function arrivalStep(d: AnliegenDetail): Step {
     ]))
     summary = [{ text: `aus der ${periodDe(course.carriedFrom.gp)} übernommen` }]
   } else if (course.arrivedAt) {
-    rows.push(...row('einlangen', 'Einlangen', [{ text: `am ${formatDateDe(course.arrivedAt)}` }]))
+    // Parliament's stage name, with its chamber (08.12.2026, maintainer):
+    // „Einlangen" alone repeated the heading and did not say where — a
+    // Volksbegehren is supported at the Innenministerium before it arrives.
+    rows.push(...row('einlangen', `Einlangen im ${anliegenIsBundesrat(root.kind) ? 'Bundesrat' : 'Nationalrat'}`, [{ text: `am ${formatDateDe(course.arrivedAt)}` }]))
     summary = [{ text: `am ${formatDateDe(course.arrivedAt)}` }]
   }
   const presenters = root.kind === 'petition' || root.kind === 'petition-bundesrat'
@@ -429,6 +526,7 @@ function arrivalStep(d: AnliegenDetail): Step {
   // The Unterstützung is given to the item itself, so its count stands with it.
   const support = anliegenCounts(d).find((c) => c.key === 'support')
   if (support) rows.push({ key: 'support', title: support.title, facts: [{ text: support.text }] })
+  rows.push(...elsewhereRows(d))
   return { id: 'eingebracht', name: vb ? 'Eingelangt' : 'Eingebracht', reached: true, summary, rows, section: true }
 }
 
@@ -527,7 +625,7 @@ function petitionSteps(d: AnliegenDetail): Step[] {
 /** Volksbegehren: Eingelangt · Erste Lesung (where held) · the committee by its name · Nationalrat. */
 function volksbegehrenSteps(d: AnliegenDetail): Step[] {
   const { course } = d
-  const steps: Step[] = [arrivalStep(d)]
+  const steps: Step[] = [registrationStep(d), arrivalStep(d)]
   if (course.firstReading) {
     const facts = [{ text: `am ${formatDateDe(course.firstReading)}` }]
     steps.push({ id: 'erste-lesung', name: 'Erste Lesung', reached: true, summary: facts, rows: [], section: false })
@@ -753,8 +851,8 @@ export function anliegenStatementsAt(sections: readonly AnliegenStationSection[]
  * Unterstützen and Stellung nehmen, each only on the item's own open flag —
  * the door is blue, and blue means one can act. Closed, a muted line says so
  * and nothing is blue. A Volksbegehren takes no Unterstützung in the
- * Nationalrat at all; the Einlangen's section says where it does, without
- * a link (the official address is not verified; `anliegenSectionGaps`).
+ * Nationalrat at all; its first station says where it does
+ * (`registrationStep`).
  *
  * The door is the detail pages' shared card (`PageDoor`, 05.12.2026; until
  * then a component of its own, `AnliegenDoor`): no Frist and no countdown,
@@ -853,7 +951,6 @@ const GAPS_DE = {
   administration: 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
   whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.',
   afterBundesrat: 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
-  volksbegehrenSupport: `${VOLKSBEGEHREN_SUPPORT_OBJECT} Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.`,
   addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
   whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; den Sammelbericht des Ausschusses liest der Monitor nicht aus.',
   volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
@@ -891,11 +988,8 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
     return out
   }
 
-  // A Volksbegehren takes its Unterstützung before it arrives, where the
-  // other kinds' Einbringung counts theirs.
-  if (d.root.kind === 'volksbegehren') {
-    add('eingebracht', 'outOfScope', GAPS_DE.volksbegehrenSupport)
-  }
+  // A Volksbegehren's Unterstützung and Eintragung are no gap: they stand
+  // at the Innenministerium, a row of the frame says where (`elsewhereRows`).
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
   if (course.committee?.statementRequests.some((r) => r.adopted)) {
@@ -944,6 +1038,104 @@ export function anliegenLoadingLabelDe(kind: AnliegenKind | null): string {
   return `${kind ? ANLIEGEN_KIND_LABEL[kind].one : 'Anliegen'} wird geladen …`
 }
 
+/**
+ * The topic Parliament gives every Anliegen: on all 1,214 records with
+ * topics, Petitionen, Bürgerinitiativen and Volksbegehren of every period
+ * read and the Petitionen an den Bundesrat (measured 08.12.2026 over the
+ * corpus cache). It names the kind of item, not what it is about.
+ */
+export const ANLIEGEN_KIND_TOPIC = 'Parlament und Demokratie'
+
+/**
+ * Parliament's topics without `ANLIEGEN_KIND_TOPIC` (maintainer,
+ * 08.12.2026), on the page, in the list's menu and in its filter alike.
+ * Also where it is the only topic (31 of 1,214 records): there it is no
+ * subject either (20/PET XXVIII, on Gewaltschutz after a separation,
+ * carries it alone), so the item is as one not tagged yet. Unknown
+ * (undefined) stays unknown.
+ */
+export function anliegenOwnTopics(topics: readonly string[] | undefined): string[] | undefined {
+  return topics?.filter((t) => t !== ANLIEGEN_KIND_TOPIC)
+}
+
+/** One topic on an Anliegen's page, linked into the list under it; the accessible name contains the visible one (WCAG 2.5.3). */
+export interface AnliegenTopicLink {
+  label: string
+  to: string
+  title: string
+}
+
+/** „Thema: " or „Themen: " and the topics as links, in Parliament's order. */
+export interface AnliegenTopicLine {
+  lead: string
+  links: AnliegenTopicLink[]
+}
+
+/**
+ * A topic as a link into `/anliegen` under it (08.12.2026), in the period
+ * the item stands in: its own, or for a Petition an den Bundesrat the one
+ * it arrived in, as the list files it; without a period where that is not
+ * known (the list then opens on the running one).
+ */
+export function anliegenTopicLinkFor(label: string, gp: string | null): AnliegenTopicLink {
+  return {
+    label,
+    to: `${ANLIEGEN_PATH}?${topicQuery(label)}${gp ? `&gp=${gp}` : ''}`,
+    title: `Alle Anliegen zum Thema ${label} anzeigen`,
+  }
+}
+
+/** The line of topics under an Anliegen's title; null where it has none of its own or they are unknown. */
+export function anliegenTopicLine(d: Pick<AnliegenDetail, 'topics' | 'root' | 'course'>): AnliegenTopicLine | null {
+  const own = anliegenOwnTopics(d.topics) ?? []
+  if (!own.length) return null
+  const gp = anliegenIsBundesrat(d.root.kind) ? (d.course.arrivedAt ? gpOfDay(d.course.arrivedAt) : null) : d.root.gp
+  return { lead: topicLeadDe(own.length), links: own.map((label) => anliegenTopicLinkFor(label, gp)) }
+}
+
+/**
+ * The list's tick boxes „Themen": the topics of the rows in view before any
+ * other filter, without counts (`topicChipsFor`), never `ANLIEGEN_KIND_TOPIC`,
+ * and „Noch ohne Thema" last while a row has no topic of its own — one
+ * not tagged yet, or tagged with that one alone.
+ */
+export function anliegenTopicChips(rows: readonly AnliegenRow[], chosen: readonly string[]): TopicChip[] {
+  const counts = topicCounts(rows.map((r) => ({ topics: anliegenOwnTopics(r.topics) })))
+  return topicChipsFor(counts.options, counts.untagged, chosen)
+}
+
+/** The rows under the chosen topics (any of them); a row whose topics are unknown matches none (`anliegenTopicUnknown`). */
+export function filterAnliegenByTopic(rows: readonly AnliegenRow[], chosen: readonly string[]): AnliegenRow[] {
+  return chosen.length ? rows.filter((r) => topicMatches(anliegenOwnTopics(r.topics), chosen)) : [...rows]
+}
+
+/** How many rows a chosen topic leaves out because their topics are unknown — said, never dropped in silence. */
+export function anliegenTopicUnknown(rows: readonly AnliegenRow[], chosen: readonly string[]): number {
+  return chosen.length ? rows.filter((r) => !r.topics).length : 0
+}
+
+/** The sentence for those rows (`GapNote`), null for none. */
+export function anliegenTopicUnknownDe(n: number): string | null {
+  if (n < 1) return null
+  return gapDe(
+    'unavailable',
+    n === 1
+      ? 'das Thema eines Anliegens; es steht deshalb nicht in der Liste.'
+      : `das Thema von ${formatNumberDe(n)} Anliegen; sie stehen deshalb nicht in der Liste.`,
+  )
+}
+
+/** The lead's label: the word with which the Beilage introduces the demand („mit folgendem Wortlaut beantragt"). */
+export const WORTLAUT_LABEL_DE = 'Wortlaut'
+
+/** A Volksbegehren's lead from its Wortlaut (`AnliegenDetail.wortlaut`), cut as every lead is (`summaryLead`); null without one. */
+export function anliegenLead(d: AnliegenDetail): AnliegenView['lead'] {
+  const w = d.wortlaut
+  if (!w?.paragraphs.length) return null
+  const lead = summaryLead([{ kind: 'heading', text: WORTLAUT_LABEL_DE }, ...w.paragraphs.map((text) => ({ kind: 'paragraph' as const, text }))])
+  return lead ? { lead, href: '#wortlaut', linkName: leadLinkNameDe(WORTLAUT_LABEL_DE) } : null
+}
+
 export function anliegenView(d: AnliegenDetail): AnliegenView {
   const kind = ANLIEGEN_KIND_LABEL[d.root.kind].one
   const headline = anliegenHeadline(d)
@@ -960,6 +1152,11 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
       text: citeLineDe(anliegenCitationDe(d.root.kind, d.citation, d.root.gp), d.title, d.parliamentUrl),
       subject: CITE_SUBJECT_DE[d.root.kind],
     },
+    topics: anliegenTopicLine(d),
+    lead: anliegenLead(d),
+    wortlaut: d.wortlaut?.paragraphs.length
+      ? { blocks: d.wortlaut.paragraphs.map((text) => ({ kind: 'paragraph' as const, text })), url: d.wortlaut.url }
+      : null,
     headline,
     railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : ANLIEGEN_PAGE_DE.railLabel,
     statementsHeading: br ? ANLIEGEN_PAGE_DE.statementsHeadingBundesrat : ANLIEGEN_PAGE_DE.statementsHeading,
@@ -1011,6 +1208,11 @@ export const ANLIEGEN_LIST_DE = {
   search: 'Anliegen durchsuchen',
   matches: (n: number, q: string) => `${formatNumberDe(n)} ${n === 1 ? 'passt' : 'passen'} zu „${q}“`,
   noMatch: (q: string) => `Kein Anliegen dieser Auswahl passt zu „${q}“.`,
+  /** The count line's clause under chosen topics, as the search's („· 12 zum Thema Bildung"). */
+  topicMatches: (n: number, chosen: readonly string[]) =>
+    `${formatNumberDe(n)} ${chosen.length === 1 ? `zum Thema ${topicLabelDe(chosen[0]!)}` : `zu ${formatNumberDe(chosen.length)} Themen`}`,
+  noTopicMatch: 'Kein Anliegen dieser Auswahl hat eines der gewählten Themen.',
+  clearTopics: 'Themen zurücksetzen',
   clear: 'Suche löschen',
   /**
    * A carried Bürgerinitiative's or Volksbegehren's Kennung (07.12.2026):
@@ -1031,7 +1233,6 @@ export const ANLIEGEN_LIST_DE = {
    * lists' own headings, which `EntryList` draws for every list.
    */
   columns: { lead: 'Anliegen', support: 'Unterstützungen' },
-  vbSupportNote: VOLKSBEGEHREN_SUPPORT,
 } as const
 
 /**
@@ -1366,11 +1567,30 @@ export function anliegenUnreadDe(kinds: readonly AnliegenKind[], art: AnliegenAr
 
 /**
  * What an empty list says — only when the list answered for that kind. With
- * the toggle on, no open item; for a Volksbegehren also where it is
- * supported, which the monitor does not follow. Where the participation of
+ * the toggle on, no open item; for a Volksbegehren also where the ones
+ * collecting support now stand (`elsewhere`, the Innenministerium's page,
+ * 08.12.2026: a place with a link, no gap sentence). Where the participation of
  * a row could not be read, no emptiness is claimed: the sentence says what
  * could not be read.
  */
+/** An empty list's notice: its title, a note, a period to switch to, and a place outside the monitor that holds what the reader looked for. */
+export interface AnliegenEmpty {
+  title: string
+  note: string | null
+  to: { gp: string; label: string } | null
+  elsewhere?: { before: string; label: string; href: string }
+}
+
+/**
+ * The Volksbegehren collecting Unterstützungserklärungen now, at the
+ * Bundesministerium für Inneres (read 08.12.2026: „Derzeit können für
+ * folgende beim BMI registrierte Volksbegehren Unterstützungserklärungen
+ * abgegeben werden"): where a reader who finds none open in the Nationalrat
+ * can support one before it arrives there.
+ */
+export const BMI_VOLKSBEGEHREN_AKTUELL = 'https://www.bmi.gv.at/411/start.html'
+const VB_COLLECTING = { before: 'Volksbegehren, die gerade Unterstützungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: BMI_VOLKSBEGEHREN_AKTUELL } as const
+
 export function anliegenEmptyDe(
   rows: readonly AnliegenRow[],
   gp: string,
@@ -1380,7 +1600,7 @@ export function anliegenEmptyDe(
   span: DateWindow | null = null,
   /** What the Bundesrat's list holds as a whole, for the tab's empty state (`bundesratFactsOf`). */
   bundesrat: BundesratFacts | null = null,
-): { title: string; note: string | null; to: { gp: string; label: string } | null } {
+): AnliegenEmpty {
   const ofKind = rows.filter((r) => art === 'alle' || r.root.kind === art)
   if (onlyOpen && ofKind.some((r) => r.open === null)) {
     return { title: gapDe('unreadable', 'ob Unterstützung und Stellungnahme möglich sind.'), note: null, to: null }
@@ -1392,13 +1612,14 @@ export function anliegenEmptyDe(
     const none = onlyOpen ? ANLIEGEN_NONE_OPEN_DE[art] : ANLIEGEN_NONE_DE[art]
     return {
       title: `${days} ist ${none} eingelangt.`,
-      note: onlyOpen && art === 'volksbegehren' ? ANLIEGEN_LIST_DE.vbSupportNote : null,
+      note: null,
       to: null,
+      ...(onlyOpen && art === 'volksbegehren' ? { elsewhere: VB_COLLECTING } : {}),
     }
   }
   if (onlyOpen) {
     if (art === 'volksbegehren') {
-      return { title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.', note: ANLIEGEN_LIST_DE.vbSupportNote, to: null }
+      return { title: 'Derzeit liegt kein Volksbegehren im Nationalrat, zu dem eine Stellungnahme möglich ist.', note: null, to: null, elsewhere: VB_COLLECTING }
     }
     if (art === 'petition') return { title: 'Derzeit ist keine Petition offen.', note: null, to: null }
     if (art === 'buergerinitiative') return { title: 'Derzeit ist keine Bürgerinitiative offen.', note: null, to: null }

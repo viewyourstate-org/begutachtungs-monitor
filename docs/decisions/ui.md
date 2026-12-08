@@ -988,6 +988,19 @@ the reasoning in full stands in that component's header comment.
   on purpose: the verification check's own leads („Nicht geprüft:",
   „Nicht gezeigt:"), the Lesefassung's per-§ reasons, and the list's count
   line, whose clauses already say „gerade nicht abrufbar".
+- **What exists elsewhere is a row of the facts frame, not a gap sentence**
+  (maintainer, 08.12.2026). Where the thing is published at a place a link
+  reaches and the page only does not show it (a Volksbegehren's Begründung
+  in its Beilage, its Unterstützung and Eintragung at the
+  Innenministerium), the section's grey frame carries a row named after the
+  thing whose value says where it stands, with the link („Begründung: in
+  der Beilage des Parlaments ↗"). A lead word there read as a failure, and
+  a sentence between the frame and the next sub-section stood lost. A gap
+  sentence stays where something is missing: not published, not readable,
+  not answered, withheld by the monitor's own rule (a name), or a step the
+  monitor does not follow and no single place shows. Every row of this
+  kind keeps the rule above it, „Say what cannot be shown": the row says
+  where the thing is, so nothing is silent.
 - **A request that failed as a whole is one gap sentence** (06.12.2026,
   `LaenderFailedNote`). The Länder come in one answer that carries each
   Land's state; when that answer does not come at all (the browser's

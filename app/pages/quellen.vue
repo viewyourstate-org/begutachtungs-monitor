@@ -71,6 +71,12 @@
  *     „Land Oberösterreich" (`landPublisherDe`).
  *   - Volksbegehren (05.12.2026): the entry says what is shown of them,
  *     as the Begutachtung's does; until then it named no field at all.
+ *     Since 08.12.2026 also the topics (of every Anliegen) and a
+ *     Volksbegehren's Wortlaut, read from its Beilage (not its Begründung),
+ *     and the Bundeswahlbehörde's total of the Eintragungen the same Beilage
+ *     reprints (`docs/research/volksbegehren-eintragung.md`). No licence is
+ *     claimed for the Beilage: the entry says what is shown, not that
+ *     Parliament's „freie Werke" covers it.
  *
  * Read again at the sources on 04.12.2026, nothing changed: Parliament's
  * overview „Daten und Lizenz" („25 Datensätze, die unter CC BY 4.0
@@ -191,9 +197,13 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
             Petitionen an den Nationalrat und an den Bundesrat und
             parlamentarische Bürgerinitiativen, samt der Zahl der
-            Unterstützungen. Für Volksbegehren führt das Parlament keinen
+            Unterstützungen und den Themen, die das Parlament ihnen
+            zuordnet. Für Volksbegehren führt das Parlament keinen
             eigenen Datensatz und nennt keine Lizenz; der Monitor zeigt von
-            ihnen Titel, Daten und die Schritte im Nationalrat.
+            ihnen Titel, Daten, Themen und die Schritte im Nationalrat, dazu
+            ihren Wortlaut und die Zahl der gültigen Eintragungen, wie sie die
+            Bundeswahlbehörde festgestellt hat, aus der Beilage, in der der
+            Nationalrat das Volksbegehren abdruckt.
           </dd>
         </div>
         <div id="parlament-begutachtung">

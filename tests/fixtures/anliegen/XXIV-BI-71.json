@@ -70,6 +70,19 @@
         "frak_code": null
       }
     ],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Wirtschaft"
+          }
+        ]
+      }
+    }
   }
 }

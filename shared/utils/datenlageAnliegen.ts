@@ -251,9 +251,11 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     liste: { source: 'published', monitor: 'part', text: T.fromGp },
     // VB §5.2, §5.5, §5.6 („private persons — their republication was not assessed"); AV:400-405.
     wer: { source: 'published', monitor: 'none', text: 'die Bevollmächtigten sind Privatpersonen' },
-    // As the item page and `/wege` say it (`gapDe('outOfScope', …)`, AV:244, `wege.ts`
-    // `VOLKSBEGEHREN_GAP`); VB §5.5 (the BMI publishes them), §5.2; DL old line.
-    unterstuetzung: { source: 'published', monitor: 'none', text: 'sie liegen beim Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich' },
+    // Since 08.12.2026 the total, as the Bundeswahlbehörde found it, from the Beilage the
+    // page reads (`volksbegehrenResult`, `docs/research/volksbegehren-eintragung.md`); the
+    // days and the split per Land stay at the Bundesministerium für Inneres, linked from the
+    // station „Eintragung". VB §5.5 (the BMI publishes them), §5.2.
+    unterstuetzung: { source: 'published', monitor: 'part', text: 'die Summe der gültigen Eintragungen aus der Beilage des Nationalrats; den Eintragungszeitraum führt das Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich' },
     // AS:125-132; VB §5.1 („Pre-1996 rows are skeletal"); UPV „Step 0" (15 with one stage,
     // GP X–XVIII; 6 without a plenary step, GP XX–XXI).
     verlauf: { source: 'partial', monitor: 'all', text: `vor der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode oft nur das Einlangen` },

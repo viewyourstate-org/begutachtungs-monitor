@@ -7,7 +7,9 @@ Recordings of Parliament's detail JSON, nothing invented, fetched 2026-11-14
 Every file is cut to the `content` keys the reader uses (`ityp`, `doktyp`,
 `title`, `zitation`, `einlangen`, `statementsstate`, `approvalstate`,
 `status` without its documents, `phase` with each stage reduced to `date` and
-`text`, `documents`, `names`, `reference` without `subject`). The speakers'
+`text`, `documents`, `names`, `reference` without `subject`, and since
+2026-12-08 `topics` with each bubble's `label` alone, taken from the same
+recordings in `.cache/anliegen/`, fetched 2026-11-14 and 2026-11-15). The speakers'
 tables and protocol anchors beside the stages are left out. Anonymised: in
 `names[]` only `funktext` and `frak_code` are kept and every `name` reads
 „(gekürzt)", members included; the addressee of every „Antrag auf Einholung

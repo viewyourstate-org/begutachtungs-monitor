@@ -65,6 +65,19 @@
         "frak_code": "F"
       }
     ],
-    "reference": null
+    "reference": null,
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Verkehr und Infrastruktur"
+          }
+        ]
+      }
+    }
   }
 }

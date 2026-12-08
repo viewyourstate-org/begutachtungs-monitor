@@ -126,6 +126,19 @@
         "zitation": "25/BI",
         "url": "/gegenstand/XXVII/BI/25"
       }
-    ]
+    ],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Bildung"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

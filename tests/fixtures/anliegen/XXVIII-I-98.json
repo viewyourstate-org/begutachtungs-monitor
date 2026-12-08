@@ -109,6 +109,19 @@
       }
     ],
     "names": [],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Information und Medien"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

@@ -68,6 +68,7 @@ import { parseGermanDate, parseIsoDate } from './dates'
 import { readClubVote } from './clubVote'
 import { isFilingOpen, mapDocuments, type RawDocumentGroup } from './detailJson'
 import { extractLinks, stripHtmlToText } from './htmlText'
+import { topicsOf } from './topics'
 import type { VorlageRow } from './list101'
 
 // ---------------------------------------------------------------------------
@@ -104,6 +105,8 @@ export interface AnliegenContent {
   documents?: RawDocumentGroup[] | null
   names?: RawAnliegenName[] | null
   reference?: { text?: string | null; url?: string | null; zitation?: string | null }[] | null
+  /** Parliament's topics, read only through `topicsOf` (raw and reduced share its shape). */
+  topics?: unknown
 }
 
 // ---------------------------------------------------------------------------
@@ -274,7 +277,21 @@ export function reduceAnliegenContent(content: AnliegenContent | null | undefine
     documents: content.documents ?? null,
     names: presentersOf(content.names).map((p) => ({ funktext: PRESENTER_FUNKTEXT, frak_code: p.club })),
     reference: (content.reference ?? []).map((r) => ({ text: r?.text ?? null, url: r?.url ?? null, zitation: r?.zitation ?? null })),
+    ...reducedTopics(content),
   }
+}
+
+/**
+ * The topics as they may be kept: Parliament's shape with the labels alone,
+ * so `topicsOf` reads the reduced record as it reads the raw one. No key
+ * stays no key („not tagged yet"), a shape `topicsOf` does not know stays
+ * unknown (`null`); the links beside the labels go.
+ */
+function reducedTopics(content: AnliegenContent): Pick<AnliegenContent, 'topics'> {
+  if (!('topics' in content)) return {}
+  const labels = topicsOf(content)
+  if (!labels) return { topics: null }
+  return { topics: { rendertype: 'bubbles', data: { bubbles: labels.map((label) => ({ label })) } } }
 }
 
 // ---------------------------------------------------------------------------
@@ -1018,7 +1035,14 @@ export function assembleAnliegenDetail(root: AnliegenRoot, content: AnliegenCont
     // „Keine Veröffentlichung der Dokumente": none shown, whatever the record lists.
     documents: course.documentsWithheld ? [] : mapDocuments(content.documents),
     counts,
+    ...topicsField(content),
   }
+}
+
+/** `topics` where they were read (`[]` not tagged yet); no key where unknown. */
+function topicsField(content: AnliegenContent): Pick<AnliegenDetail, 'topics'> {
+  const topics = topicsOf(content)
+  return topics ? { topics } : {}
 }
 
 /** The record's `zitation` — for a Petition an den Bundesrat only in Parliament's shape („56/PET-BR/2024") —, else `anliegenCitation`. */

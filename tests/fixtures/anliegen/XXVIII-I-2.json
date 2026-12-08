@@ -102,6 +102,31 @@
         "zitation": "2547 d.B.",
         "url": "/gegenstand/XXVII/I/2547"
       }
-    ]
+    ],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Gesundheit und Ernährung"
+          },
+          {
+            "label": "Inneres und Recht"
+          },
+          {
+            "label": "Klima, Umwelt und Energie"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Soziales"
+          },
+          {
+            "label": "Wirtschaft"
+          }
+        ]
+      }
+    }
   }
 }

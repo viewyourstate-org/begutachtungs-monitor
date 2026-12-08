@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnliegenDetail, AnliegenKind } from '../shared/types'
 import { anliegenIsBundesrat } from '../shared/utils/anliegen'
 import { assembleAnliegenDetail, type AnliegenContent } from '../server/utils/parliament/anliegen'
-import { anliegenView, gapText, type AnliegenView } from '../app/utils/anliegenView'
+import { BMI_VOLKSBEGEHREN, anliegenView, gapText, type AnliegenView } from '../app/utils/anliegenView'
 
 const KIND: Readonly<Record<string, AnliegenKind>> = { PET: 'petition', BI: 'buergerinitiative', I: 'volksbegehren', 'PET-BR': 'petition-bundesrat' }
 
@@ -42,7 +42,8 @@ const WHY_REPORT = 'Nicht im Monitor: warum der Ausschuss so berichtet hat. Der 
 const WHOM = 'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.'
 const VA = 'Nicht veröffentlicht: was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'
 const ADMIN = 'Nicht veröffentlicht: was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'
-const VB_SUPPORT = 'Nicht im Monitor: Unterstützung und Eintragung, bevor ein Volksbegehren im Nationalrat einlangt. Sie liegen beim Bundesministerium für Inneres, ohne Schnittstelle.'
+/** Since 08.12.2026 a station of its own with a row saying where it stands, no longer a gap sentence (`registrationStep`). */
+const VB_SUPPORT_ROW = 'ROW:ergebnis'
 
 describe('each gap stands in the section of its step', () => {
   it('Petition and Bürgerinitiative: the committee’s gaps in its section, what came after in the last', () => {
@@ -56,13 +57,27 @@ describe('each gap stands in the section of its step', () => {
     expect(gapsBySection(anliegenView(detail('XXIV-PET-144')))).toEqual({ nationalrat: [VA, AFTER_NR] })
   })
 
-  it('Volksbegehren: where its Unterstützung happens stands with its Einlangen, once', () => {
+  it('Volksbegehren: where its Unterstützung happens is a station of its own, its row linked, once, and no gap', () => {
     for (const name of ['XXVIII-I-98', 'XXVIII-I-2']) {
       const v = anliegenView(detail(name))
-      expect(gapsBySection(v)).toEqual({ eingebracht: [VB_SUPPORT], nationalrat: [AFTER_NR] })
+      expect(gapsBySection(v)).toEqual({ nationalrat: [AFTER_NR] })
+      expect(v.rail[0]!.id).toBe('eintragung')
+      const row = v.sections.find((s) => s.id === 'eintragung')!.rows.find((r) => r.key === 'ergebnis')!
+      expect(row.title).toBe('Ergebnis')
+      expect(row.facts[0]!.link).toEqual({ href: BMI_VOLKSBEGEHREN, label: 'Bundesministerium für Inneres', external: true })
       // Never said a second time, under the door or anywhere else.
-      expect(JSON.stringify(v).match(/Unterstützung und Eintragung/g)).toHaveLength(1)
+      expect(JSON.stringify(v).match(/Bundesministerium für Inneres/g)).toHaveLength(2)
     }
+  })
+
+  it('Volksbegehren: its Begründung is a row linking the Beilage, only where one follows the demand', () => {
+    const d = detail('XXVIII-I-2')
+    const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'
+    const rowOf = (reasons: boolean) =>
+      anliegenView({ ...d, wortlaut: { paragraphs: ['Wir fordern X.'], url, reasons } }).sections.find((s) => s.id === 'eingebracht')!.rows.find((r) => r.key === 'begruendung')
+    expect(rowOf(true)?.facts[0]!.link).toEqual({ href: url, label: 'Beilage des Parlaments', external: true })
+    expect(rowOf(false)).toBeUndefined()
+    expect(anliegenView(d).sections.find((s) => s.id === 'eingebracht')!.rows.find((r) => r.key === 'begruendung')).toBeUndefined()
   })
 
   it('Volksbegehren: a committee that requested statements says why it only counts them', () => {
@@ -119,7 +134,7 @@ function oldList(d: AnliegenDetail): string[] {
     if (d.course.disposal?.kind === 'volksanwaltschaft' && d.course.plenary?.kind === 'uebermittlung-zugestimmt') out.push(VA)
     if (d.course.committee?.statementRequests.some((r) => r.adopted)) out.push(WHOM)
   } else {
-    out.push(VB_SUPPORT)
+    out.push(VB_SUPPORT_ROW)
   }
   return [...out, ...unread]
 }
@@ -137,7 +152,8 @@ describe('no entry of the old „Was diese Seite nicht zeigt" is lost', () => {
       const d = { ...base, course: { ...base.course, unreadStages } }
       const shown = allGaps(anliegenView(d))
       for (const entry of oldList(d)) {
-        if (entry.startsWith('UNREAD:')) expect(shown).toContain(`Nicht im Monitor: ${unreadStages} Einträge im Verlauf des Parlaments. Der Monitor konnte sie nicht zuordnen; sie stehen auf parlament.gv.at.`)
+        if (entry.startsWith('ROW:')) expect(anliegenView(d).sections.flatMap((s) => s.rows.map((r) => r.key))).toContain(entry.slice(4))
+        else if (entry.startsWith('UNREAD:')) expect(shown).toContain(`Nicht im Monitor: ${unreadStages} Einträge im Verlauf des Parlaments. Der Monitor konnte sie nicht zuordnen; sie stehen auf parlament.gv.at.`)
         else expect(shown).toContain(entry)
       }
     }

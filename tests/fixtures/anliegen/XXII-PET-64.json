@@ -124,6 +124,19 @@
         "frak_code": "V"
       }
     ],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Verkehr und Infrastruktur"
+          }
+        ]
+      }
+    }
   }
 }

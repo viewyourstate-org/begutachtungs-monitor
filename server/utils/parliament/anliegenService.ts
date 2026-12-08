@@ -62,6 +62,11 @@ import {
   type AnliegenListEntry,
 } from './anliegen'
 import { mapVorlageRow } from './list101'
+import { readVolksbegehrenBeilage, type VolksbegehrenBeilage } from './volksbegehrenWortlaut'
+import { topicsOf } from './topics'
+import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
+import { decodeHtml } from '../upstream/decodeHtml'
+import { storageKeyOf } from '../cache/key'
 import { mapParticipationRow, type ParticipationRow } from './list143'
 
 /**
@@ -254,8 +259,9 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
   // v2 since 15.11.2026: the reduced record no longer keeps a presenter's
   // name (`reduceAnliegenContent`); entries written before carry it, so
   // the new name leaves them unread until they expire. v3 the same day:
-  // no member named in a motion or a title, no media reference.
-  name: 'anliegen-gegenstand-v3',
+  // no member named in a motion or a title, no media reference. v4 since
+  // 08.12.2026: the reduced record keeps the topics' labels.
+  name: 'anliegen-gegenstand-v4',
   // Derived, not fetched: the reduction is our code, and an entry written
   // by an older reducer must not outlive it on disk.
   base: DERIVED_CACHE,
@@ -273,8 +279,8 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * „Stand nicht gelesen" rows (15.11.2026).
  */
 const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
-  // v2 since 15.11.2026: see `anliegen-gegenstand-v3`.
-  name: 'anliegen-gegenstand-settled-v2',
+  // v2 since 15.11.2026, v3 since 08.12.2026: see `anliegen-gegenstand-v4`.
+  name: 'anliegen-gegenstand-settled-v3',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
@@ -287,13 +293,20 @@ const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  * read again within the half hour.
  */
 const getBundesratRecord = defineCachedFunction(readAnliegenRecord, {
-  name: 'anliegen-gegenstand-br',
+  // v2 since 08.12.2026: see `anliegen-gegenstand-v4`.
+  name: 'anliegen-gegenstand-br-v2',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S, (entry: { value?: unknown; mtime?: number }) =>
     readAnliegenCourse(entry.value as AnliegenContent | null, 'petition-bundesrat').end !== 'offen' ||
     Date.now() - (entry.mtime ?? 0) <= UPSTREAM_LIST_TTL_S * 1000),
 })
+
+/** A row's topics where they were read; no key where unknown (`AnliegenRow.topics`). */
+function topicsField(content: AnliegenContent): Pick<AnliegenRow, 'topics'> {
+  const topics = topicsOf(content)
+  return topics ? { topics } : {}
+}
 
 /** The record of one item, through the leaf its period (or its chamber) decides. */
 function anliegenRecordOf(root: AnliegenRoot, currentGp: string | null): Promise<AnliegenContent | null> {
@@ -351,8 +364,74 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   }
   // List 143 failed or not in time: the counts stay unread, never 0.
   const participation = await countsRead
-  return assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
+  const detail = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null))
+  if (root.kind !== 'volksbegehren') return detail
+  const beilage = await beilageWithin(detail, Math.max(0, deadline - Date.now()))
+  if (!beilage) return detail
+  const { reading, url } = beilage
+  return {
+    ...detail,
+    ...(reading.wortlaut ? { wortlaut: { ...reading.wortlaut, url } } : {}),
+    ...(reading.result ? { registration: { valid: reading.result.valid, share: reading.result.share, url } } : {}),
+  }
 }
+
+/** The Beilage's HTML among the Volksbegehren's documents (the group „Volksbegehren"; 53 of 54 in GP XXII–XXVIII). */
+function beilageHtmlOf(detail: AnliegenDetail): string | null {
+  for (const doc of detail.documents) {
+    const html = doc.formats.find((f) => f.type === 'html')
+    if (html) return html.url
+  }
+  return null
+}
+
+/**
+ * The Beilage's reading — the demand and the Bundeswahlbehörde's result —
+ * within what is left of the page's budget. Late, it runs on into its
+ * cache and the next visit has it; failed, there is no lead and no count,
+ * and the log says why. Neither is a gap on the page
+ * (`AnliegenDetail.wortlaut`, `AnliegenDetail.registration`).
+ */
+async function beilageWithin(detail: AnliegenDetail, budgetMs: number): Promise<{ reading: VolksbegehrenBeilage; url: string } | null> {
+  const url = beilageHtmlOf(detail)
+  if (!url) return null
+  const reading = await withinBudget(
+    getVolksbegehrenBeilage(url, detail.title).catch((err: unknown) => {
+      console.warn(`[anliegen] Beilage not read: ${url}`, err)
+      return null
+    }),
+    budgetMs,
+  )
+  return reading ? { reading, url } : null
+}
+
+/** As the shared document fetch (`upstream/fetchDocument.ts`): the link comes from upstream data, so upstream hosts only. */
+const WORTLAUT_POLICY: UpstreamPolicy = { timeoutMs: 10_000, retries: 1, maxBytes: 2 * 1024 * 1024, upstreamHostsOnly: true }
+
+/**
+ * A Volksbegehren's demand and the Bundeswahlbehörde's result, read from
+ * its Beilage. Only these are kept: the Beilage names the Bevollmächtigte, private persons, so it is
+ * fetched here and not through the shared document cache, which keeps a
+ * page whole — no name reaches a cache (`reduceAnliegenContent`'s rule). A
+ * Beilage is never changed once printed, so the settled periods' time; a
+ * failed fetch throws and is not kept, a text not in the form is kept as
+ * null.
+ */
+const getVolksbegehrenBeilage = defineCachedFunction(
+  async (url: string, title: string): Promise<VolksbegehrenBeilage> => {
+    const body = await upstreamBytes(url, WORTLAUT_POLICY)
+    const charset = /charset=([\w-]+)/i.exec(body.contentType ?? '')?.[1]
+    return readVolksbegehrenBeilage(decodeHtml(body.bytes, charset), title)
+  },
+  {
+    // v3 since 08.12.2026: the demand, whether reasons follow it, and the
+    // Bundeswahlbehörde's result (v2 kept the demand alone).
+    name: 'volksbegehren-beilage-v3',
+    base: DERIVED_CACHE,
+    getKey: (url: string) => storageKeyOf(url),
+    ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
+  },
+)
 
 /**
  * The rows of the list for one period, and every Petition an den Bundesrat
@@ -416,7 +495,7 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
   const inPeriod = bundesrat.entries.filter((e) => anliegenArrivedInGp(e.arrivedAt, gp))
   const outside = bundesrat.entries.filter((e) => !anliegenArrivedInGp(e.arrivedAt, gp))
   const periodEnded = gpHasEnded(gp, currentGp)
-  const read = new Map<string, Pick<AnliegenRow, 'lastStepAt' | 'state' | 'carriedFrom'>>()
+  const read = new Map<string, Pick<AnliegenRow, 'lastStepAt' | 'state' | 'carriedFrom' | 'topics'>>()
   const keyOf = (root: AnliegenRoot) => `${root.kind}-${root.inr}`
   await withinBudget(
     mapWithConcurrency([...entries, ...inPeriod, ...outside], READ_CONCURRENCY, async (entry) => {
@@ -429,6 +508,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
             state: anliegenStateOf(entry.root, readAnliegenCourse(content, entry.root.kind), anliegenIsBundesrat(entry.root.kind) ? false : periodEnded),
             // From the same record, no request of its own.
             carriedFrom: rowCarriedFromOf(content.reference, entry.root.kind),
+            // Parliament's topics, for the list's „Themen" (08.12.2026); unknown stays absent.
+            ...topicsField(content),
           })
         }
       } catch {
@@ -453,6 +534,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
       counts: countsOf(row),
       // A record not in: whether it was carried is not known for the kinds that can be (`mayBeCarried`).
       carriedFrom: r ? r.carriedFrom : mayBeCarried(entry, gp) ? 'unread' : null,
+      // Absent where the record did not arrive or its topics could not be read: unknown, never „none".
+      ...(r?.topics ? { topics: r.topics } : {}),
     }
   }
   return {

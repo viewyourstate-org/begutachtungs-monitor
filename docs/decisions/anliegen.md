@@ -80,10 +80,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   why a Bundesrat committee reported as it did, maintainer, 06.12.2026:
   „Nicht veröffentlicht" claimed an absence nobody had checked). In the
   Nationalrat's, which agreed to the Übermittlung: what the
-  Volksanwaltschaft did. In the Einlangen's of a Volksbegehren:
-  Unterstützung and Eintragung before it arrives („Nicht im Monitor":
-  Bundesministerium für Inneres, no interface; said there once, no longer
-  also under the door). In the last section of the course, the subject
+  Volksanwaltschaft did. A Volksbegehren's Unterstützung and Eintragung
+  before it arrives stood here as a gap in the Einlangen's section
+  („Nicht im Monitor") until 08.12.2026; since then they are a station of
+  their own („The rail is the page's table of contents", below). In the
+  last section of the course, the subject
   committee's on a forwarded item: what became of the Anliegen after the
   Nationalrat („Nicht veröffentlicht": no source links a later law to it,
   as `/datenlage` says of „Folge"). What a subject committee did where its
@@ -196,6 +197,67 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   the Stellungnahmen and theirs, because the statements the committee
   requests stand in the same list. „Stellungnahmen: 0" is a row only where
   no table counts them. No „Beteiligung" box.
+- **A Volksbegehren's rail starts at the Innenministerium** (08.12.2026,
+  maintainer; `registrationStep`): „Eintragung", before „Eingelangt", for
+  the Unterstützungserklärungen and the Eintragungsverfahren, the larger
+  part of its way, which the rail left out by starting where Parliament's
+  record does. Reached on every followed Volksbegehren, its summary „beim
+  Bundesministerium für Inneres", and since the same day (maintainer's
+  decisions 1A, 2A, 3A of `docs/research/volksbegehren-eintragung.md`)
+  the count: the Bundeswahlbehörde's total of gültige Eintragungen with
+  the Unterstützungserklärungen and its share of those entitled to vote,
+  read from the Beilage the page already reads (`volksbegehrenResult`; all
+  53, each equal to the ministry's table), credited „Bundeswahlbehörde, in
+  der Beilage". The Eintragungszeitraum stays a row linking the ministry's
+  table, which states no licence; the split per Land and of the
+  Unterstützungserklärungen is not shown. Where no result is read, one row
+  „Ergebnis" links the table.
+- **What an Anliegen is about stands under its title, in Parliament's
+  topics and, for a Volksbegehren, in its own words** (08.12.2026). Parliament
+  writes no Kurzinformation for an Anliegen, and the record's
+  `description` is the title again with the presenting member's name. So:
+  the topics as one line, as on a Ministerialentwurf (`anliegenTopicLine`),
+  each a link into `/anliegen` under that topic in the item's period (a
+  Petition an den Bundesrat's: the one it arrived in), since the list
+  filters by topic too (`docs/decisions/lists.md`, „Topics"); and never
+  „Parlament und Demokratie" (`anliegenOwnTopics`), because Parliament gives
+  it to every Anliegen (1,214 of 1,214) and it names the kind of item, not
+  its subject. Where it is the only topic (31), the item has no line: 20/PET
+  XXVIII, on Gewaltschutz after a separation, carries it alone. The reduced
+  record keeps the labels alone (`reduceAnliegenContent`). A
+  Volksbegehren's lead is the demand from its Beilage
+  (`volksbegehrenWortlaut.ts`, `SummaryLead` labelled „Wortlaut", „mehr im
+  Volksbegehren" opening the Beilage until the same day, then „mehr" to
+  the sub-section „Wortlaut" in „Eingelangt", which holds the whole demand
+  (maintainer: what there is to read stands on our side)): read on 53 of the 54 of GP
+  XXII–XXVIII, the 54th a PDF. Section „2." of a Beilage names the
+  Bevollmächtigte, private persons, so the reader stops before it and the
+  Beilage is fetched outside the shared document cache, which keeps a page
+  whole; only the demand is cached (`volksbegehren-beilage-v3`). A lead
+  that is late, failed or not in the form is no gap: the lead is no step.
+  The maintainer decided all of this on 08.12.2026: the tag left out, the
+  lead shipped on our reading that a Beilage of the Nationalrat is an
+  official text (no licence is claimed on `/quellen`), and a demand that
+  names a holder of public office kept as the initiators wrote it (2079
+  d.B. XXVII names the Bundeskanzler). All 53 demands were read whole that
+  day: no private person is named in any. 1798 d.B. XXVII carries its
+  paragraph twice in Parliament's file, the first copy without its „ü";
+  the lead shows it as the file has it. **The Begründung is not shown**
+  (maintainer, 08.12.2026): a median of 2,500 characters and up to 79,000
+  (2074 d.B. XXVII), quotations of third parties, and 2173 d.B. XXVII names
+  a crime victim, a private person, by her first name; every one would
+  have to be read by hand, new ones included. The sub-section names it
+  with its place, „Nicht im Monitor: die Begründung des Volksbegehrens. Sie
+  steht in seiner Beilage." (only where one follows the demand).
+  **Not built: a lead from a Petition's or a Bürgerinitiative's own text**
+  (maintainer, 08.12.2026; to be taken up with the question to the
+  Parlamentsdirektion on Stellungnahmen, which is the same question).
+  It is the petitioners' work, not an official one, Parliament's licence
+  names the lists and Geschichtsseiten, not the documents, the text ends
+  in the Erstunterzeichner's name, and every extract would have to be
+  read for names, new items included. Measured for it on 08.12.2026 over the text
+  versions of GP XXV–XXVIII: a Bürgerinitiative has an „Anliegen" heading
+  in 197 of 227 texts (71 more are scans only), a Petition in 2 of 314.
 
 ## Measured figures
 

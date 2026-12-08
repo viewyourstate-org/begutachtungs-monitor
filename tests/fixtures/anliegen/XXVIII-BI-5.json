@@ -125,6 +125,25 @@
         "zitation": "53/BI",
         "url": "/gegenstand/XXVII/BI/53"
       }
-    ]
+    ],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Budget und Finanzen"
+          },
+          {
+            "label": "Klima, Umwelt und Energie"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Verkehr und Infrastruktur"
+          }
+        ]
+      }
+    }
   }
 }

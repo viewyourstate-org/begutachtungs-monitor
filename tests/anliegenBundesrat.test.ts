@@ -138,7 +138,7 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
       'Ausschuss für BürgerInnenrechte und Petitionen* [done] — An das Bundesministerium für Klimaschutz, Umwelt, Energie, Mobilität, Innovation und Technologie übermittelt am 16.10.2024',
     ])
     expect(anliegenSections(detail(56)).map(section)).toEqual([
-      ['## Eingebracht', 'Einlangen: am 05.04.2024', 'Überreicht von: einem Mitglied des Bundesrates (FPÖ)', 'Unterstützungen: 285'],
+      ['## Eingebracht', 'Einlangen im Bundesrat: am 05.04.2024', 'Überreicht von: einem Mitglied des Bundesrates (FPÖ)', 'Unterstützungen: 285'],
       [
         '## Ausschuss für BürgerInnenrechte und Petitionen',
         'Beratung: zugewiesen am 05.04.2024 · 1 Sitzung am 25.06.2024 · vertagt',

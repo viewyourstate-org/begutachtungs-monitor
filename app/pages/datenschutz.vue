@@ -341,7 +341,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
           Bei Petitionen und Bürgerinitiativen nennt der Monitor weder, wer
           sie als Erste oder Erster unterzeichnet hat, noch welche
           Abgeordneten eine Petition überreichen – nur deren Klub. Die Liste
-          der Unterstützenden liest er nicht.
+          der Unterstützenden liest er nicht. Bei Volksbegehren nennt er
+          die Bevollmächtigten und ihre Stellvertretung nicht.
         </li>
         <li>
           Aus den Unterlagen der Landtage nennt der Monitor keine

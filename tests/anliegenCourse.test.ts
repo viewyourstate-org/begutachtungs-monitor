@@ -422,6 +422,36 @@ describe('no private person’s name reaches the answer', () => {
   })
 })
 
+describe('Parliament’s topics', () => {
+  const root: AnliegenRoot = { gp: 'XXVIII', kind: 'petition', inr: 13 }
+  const raw = (topics: unknown): AnliegenContent => ({ ...fixture('XXVIII-PET-13'), topics })
+  const bubbles = (labels: string[]) => ({ rendertype: 'bubbles', data: { title: '', bubbles: labels.map((label) => ({ label, link: `/suche?thema=${label}` })) } })
+
+  it('carries the recorded labels into the detail, in Parliament’s order', () => {
+    const detail = assembleAnliegenDetail(root, fixture('XXVIII-PET-13'), { statements: null, support: null })
+    expect(detail.topics).toEqual(['Klima, Umwelt und Energie', 'Parlament und Demokratie', 'Verkehr und Infrastruktur'])
+  })
+
+  it('keeps the labels and drops the links before the record is cached, and reads the same from either', () => {
+    const content = raw(bubbles(['Soziales', 'Bildung']))
+    const reduced = reduceAnliegenContent(content)
+    expect(JSON.stringify(reduced?.topics)).not.toContain('/suche')
+    const counts = { statements: null, support: null }
+    expect(assembleAnliegenDetail(root, reduced!, counts).topics).toEqual(['Soziales', 'Bildung'])
+    expect(assembleAnliegenDetail(root, content, counts).topics).toEqual(['Soziales', 'Bildung'])
+  })
+
+  it('says „none yet“ for a record without the key and „unknown“ for a shape it does not know, before and after the cache', () => {
+    const { topics: _, ...untagged } = fixture('XXVIII-PET-13')
+    const counts = { statements: null, support: null }
+    expect(assembleAnliegenDetail(root, untagged, counts).topics).toEqual([])
+    expect(assembleAnliegenDetail(root, reduceAnliegenContent(untagged)!, counts).topics).toEqual([])
+    const odd = raw({ rendertype: 'list', data: [] })
+    expect(assembleAnliegenDetail(root, odd, counts)).not.toHaveProperty('topics')
+    expect(assembleAnliegenDetail(root, reduceAnliegenContent(odd)!, counts)).not.toHaveProperty('topics')
+  })
+})
+
 describe('anliegenIsFollowed', () => {
   // A Volksbegehren's page is true from GP XXII on (step 0: single-stage records
   // in GP X–XVIII, reports without a plenary step in GP XX–XXI).

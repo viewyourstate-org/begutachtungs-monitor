@@ -99,6 +99,19 @@
         "frak_code": "B"
       }
     ],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Inneres und Recht"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

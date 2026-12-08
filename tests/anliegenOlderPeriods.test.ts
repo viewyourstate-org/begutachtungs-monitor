@@ -238,7 +238,7 @@ describe('the Übermittlung an die Volksanwaltschaft — the committee’s third
     ])
     expect(view.sections.map(section)).toEqual([
       // `frak_code` „B": not in `CLUB_NAMES` (read on GP XXVIII), so no club is named rather than a bare letter.
-      ['## Eingebracht', 'Einlangen: am 05.12.2011', 'Überreicht von: einem Mitglied des Nationalrates (BZÖ)', 'Unterstützungen: 12'],
+      ['## Eingebracht', 'Einlangen im Nationalrat: am 05.12.2011', 'Überreicht von: einem Mitglied des Nationalrates (BZÖ)', 'Unterstützungen: 12'],
       [
         `## ${PB}`,
         'Beratung: zugewiesen am 06.12.2011 · 1 Sitzung am 12.03.2012',

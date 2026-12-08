@@ -129,6 +129,19 @@
         "zitation": "40/BI",
         "url": "/gegenstand/XXIV/BI/40"
       }
-    ]
+    ],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Bildung"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

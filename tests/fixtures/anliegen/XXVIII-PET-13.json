@@ -136,6 +136,22 @@
         "frak_code": "V"
       }
     ],
-    "reference": []
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Klima, Umwelt und Energie"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Verkehr und Infrastruktur"
+          }
+        ]
+      }
+    }
   }
 }

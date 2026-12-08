@@ -63,6 +63,22 @@
         "frak_code": "S"
       }
     ],
-    "reference": null
+    "reference": null,
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Inneres und Recht"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Wirtschaft"
+          }
+        ]
+      }
+    }
   }
 }

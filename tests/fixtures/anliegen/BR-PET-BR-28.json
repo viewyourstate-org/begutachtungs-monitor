@@ -96,6 +96,19 @@
         "frak_code": "V"
       }
     ],
-    "reference": null
+    "reference": null,
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Information und Medien"
+          },
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
   }
 }

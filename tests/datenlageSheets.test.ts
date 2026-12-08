@@ -189,7 +189,9 @@ describe('the legend and the fold of each sheet', () => {
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is
     // „für Programme gesperrt“, the rest read in full. The Steiermark's three cells of its
     // document system are no block but an outage, and Kärnten publishes no support (maintainer).
-    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 13, none: 17, publishedPart: 7, publishedNone: 13, closed: 29 })
+    // A Volksbegehren's Unterstützung moved from „liest es nicht" to „teilweise" on 08.12.2026:
+    // the monitor reads its total from the Beilage.
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 15, partial: 4, partialNone: 13, none: 17, publishedPart: 8, publishedNone: 12, closed: 29 })
   })
 
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
@@ -335,9 +337,9 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     }
     for (const row of ['petition', 'buergerinitiative', 'volksbegehren']) expect(cell(row, 'erledigung')).toEqual({ source: 'published', monitor: 'all' })
     expect(cell('eci', 'unterstuetzung')).toEqual({ source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` })
-    // What the monitor leaves out by its own rule reads „veröffentlicht, der Monitor liest es nicht" (04.12.2026).
-    expect(mark('volksbegehren', 'unterstuetzung')).toBe('publishedNone')
-    expect(cell('volksbegehren', 'unterstuetzung').text).toMatch(/Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich/)
+    // The total from the Beilage, the days at the Innenministerium (08.12.2026; „liest es nicht" until then).
+    expect(mark('volksbegehren', 'unterstuetzung')).toBe('publishedPart')
+    expect(cell('volksbegehren', 'unterstuetzung').text).toMatch(/^die Summe der gültigen Eintragungen aus der Beilage des Nationalrats; .*Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich$/)
     expect(cell('volksbegehren', 'unterstuetzung').text).not.toMatch(/Schnittstelle/)
     for (const row of ['eci', 'buergerinitiative', 'volksbegehren']) expect(mark(row, 'wer'), row).toBe('publishedNone')
     // Measured on 04.12.2026: no number in law, no field on the page; the words say so, lest

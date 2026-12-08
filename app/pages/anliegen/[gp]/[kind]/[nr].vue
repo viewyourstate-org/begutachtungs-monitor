@@ -4,6 +4,7 @@ import { anliegenApiBase, anliegenKindOfSegment, anliegenRootOf } from '#shared/
 import { ANLIEGEN_BACK_DE, ANLIEGEN_LIST_DE, ANLIEGEN_PAGE_DE, anliegenLoadingLabelDe, anliegenView, type AnliegenStationSection } from '~/utils/anliegenView'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import type { PageDoor } from '~/utils/pageDoors'
+import type { SourceEntry } from '#shared/utils/provenance'
 
 /**
  * The page of one Anliegen an das Parlament — a Petition
@@ -92,6 +93,9 @@ const doors = computed<PageDoor[]>(() => {
 })
 
 /* A section's rows as `FactList` facts; the value is the fact line in the slot. */
+/** The Wortlaut's credit: Parliament's Beilage, for which no licence is claimed (`/quellen`, Volksbegehren). */
+const WORTLAUT_SOURCES: SourceEntry[] = [{ what: 'Wortlaut', publisher: 'parlament', terms: 'keine-lizenz' }]
+
 const factsOf = (s: AnliegenStationSection) => s.rows.map((r) => ({ key: r.key, title: r.title }))
 
 /* The Stellungnahmen — client-side and lazy, as on the page of a Vorlage:
@@ -148,6 +152,17 @@ useSeoMeta({
             <span class="text-ink">{{ view.identity.kind }}</span> {{ view.identity.rest }}
           </span>
         </template>
+        <!-- What the Anliegen is about, in Parliament's topics (08.12.2026),
+             as under a Ministerialentwurf's title (`TopicLinks`): each a
+             link into the list under that topic, commas between them. -->
+        <p v-if="view.topics" class="mt-2 text-sm text-ink-secondary">
+          {{ view.topics.lead }}<template v-for="(t, i) in view.topics.links" :key="t.label">
+            <NuxtLink :to="t.to" :aria-label="t.title" :title="t.title" class="link-inline">{{ t.label }}</NuxtLink><template v-if="i < view.topics.links.length - 1">, </template>
+          </template>
+        </p>
+        <!-- A Volksbegehren's demand in its own words (08.12.2026,
+             `SummaryLead`): what it asks for, before the card. -->
+        <SummaryLead v-if="view.lead" :lead="view.lead.lead" :href="view.lead.href" :link-name="view.lead.linkName" />
       </DraftHeader>
     </template>
 
@@ -200,7 +215,13 @@ useSeoMeta({
           </FactList>
           <!-- An explanation, not a fact: under the facts, quieter. -->
           <p v-if="section.note" class="text-sm text-ink-secondary" :class="section.rows.length ? 'mt-3' : ''">{{ section.note }}</p>
-          <SectionCredits :sources="[]" :marked="false">
+          <!-- „Eintragung": the count is the Bundeswahlbehörde's, printed
+               in the Beilage; without it the one row names and links the
+               Innenministerium itself, and no line is owed. -->
+          <SectionCredits v-if="section.id === 'eintragung' && item.registration" :sources="[]" :marked="false">
+            <span>{{ ANLIEGEN_PAGE_DE.registrationSource }} <ExternalLink :href="item.registration.url" class="link-muted">{{ ANLIEGEN_PAGE_DE.registrationSourceLink }}</ExternalLink></span>
+          </SectionCredits>
+          <SectionCredits v-else-if="section.id !== 'eintragung'" :sources="[]" :marked="false">
             <span>Quelle: <ExternalLink :href="item.parliamentUrl" class="link-muted">{{ ANLIEGEN_PAGE_DE.source }}</ExternalLink></span>
           </SectionCredits>
         </div>
@@ -221,6 +242,22 @@ useSeoMeta({
             <AnliegenFactText :fact="gap" />
           </GapNote>
         </div>
+
+        <!-- A Volksbegehren's demand, whole (08.12.2026), where the lead's
+             „mehr" leads: the text people signed, in the Beilage's words.
+             Its Begründung is not shown (long, with third parties' words
+             and in one case a private person's name); a row of the frame
+             above says where it stands (`elsewhereRows`). -->
+        <PageSubsection
+          v-if="section.id === 'eingebracht' && view.wortlaut"
+          id="wortlaut"
+          :heading="ANLIEGEN_PAGE_DE.wortlautHeading"
+        >
+          <DraftDescription :blocks="view.wortlaut.blocks" />
+          <SectionCredits :sources="WORTLAUT_SOURCES" :marked="false">
+            <ExternalLink :href="view.wortlaut.url" class="link-muted">{{ ANLIEGEN_PAGE_DE.wortlautSource }}</ExternalLink>
+          </SectionCredits>
+        </PageSubsection>
 
         <!-- The item's own documents, with the step that brought it in.
              „Keine Veröffentlichung der Dokumente" (14 Petitionen an den

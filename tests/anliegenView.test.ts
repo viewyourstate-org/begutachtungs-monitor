@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { AnliegenCounts, AnliegenDetail, AnliegenKind } from '../shared/types'
+import type { AnliegenCounts, AnliegenDetail, AnliegenKind, AnliegenRow } from '../shared/types'
 import { anliegenStatementFormUrl, anliegenSupportFormUrl } from '../shared/utils/anliegen'
 import { assembleAnliegenDetail, type AnliegenContent } from '../server/utils/parliament/anliegen'
 import {
@@ -19,6 +19,12 @@ import {
   anliegenParticipation,
   anliegenRail,
   anliegenSections,
+  anliegenLead,
+  anliegenTopicChips,
+  anliegenTopicLine,
+  anliegenTopicUnknown,
+  anliegenTopicUnknownDe,
+  filterAnliegenByTopic,
   anliegenView,
   factText,
   gapText,
@@ -153,7 +159,7 @@ describe('anliegenRail — recorded items', () => {
       'Nationalrat [open] — ',
     ])
     expect(anliegenSections(d).map(section)).toEqual([
-      ['## Eingebracht', 'Einlangen: am 25.09.2025', 'Überreicht von: Mitgliedern des Nationalrates (ÖVP)', 'Unterstützungen: 24'],
+      ['## Eingebracht', 'Einlangen im Nationalrat: am 25.09.2025', 'Überreicht von: Mitgliedern des Nationalrates (ÖVP)', 'Unterstützungen: 24'],
       ['## Ausschuss für Petitionen und Bürgerinitiativen', 'Beratung: zugewiesen am 26.09.2025 · 4 Sitzungen, zuletzt am 22.10.2026 · 6 Stellungnahmen angefordert'],
     ])
     expect(anliegenHeadline(d).text).toBe('In Behandlung')
@@ -170,15 +176,18 @@ describe('anliegenRail — recorded items', () => {
   it('reads a Volksbegehren with an erste Lesung and the committee’s duties (XXVIII/I/98)', () => {
     const d = detail('XXVIII-I-98')
     expect(anliegenRail(d).map(line)).toEqual([
+      // Its first station, before it arrives (08.12.2026): the Innenministerium's part of its way.
+      'Eintragung [done] — beim Bundesministerium für Inneres',
       'Eingelangt [done] — am 28.05.2025',
       'Erste Lesung [done] — am 11.07.2025',
       'Verfassungsausschuss [done] — Bericht 200 d.B.',
       'Nationalrat* [done] — Zur Kenntnis genommen am 24.09.2025',
     ])
     // The Erste Lesung is a date and nothing more: no section, no link.
-    expect(anliegenRail(d).map((r) => r.href)).toEqual(['#eingebracht', null, '#ausschuss', '#nationalrat'])
+    expect(anliegenRail(d).map((r) => r.href)).toEqual(['#eintragung', '#eingebracht', null, '#ausschuss', '#nationalrat'])
     expect(anliegenSections(d).map(section)).toEqual([
-      ['## Eingelangt', 'Einlangen: am 28.05.2025'],
+      ['## Eintragung', 'Ergebnis: beim Bundesministerium für Inneres'],
+      ['## Eingelangt', 'Einlangen im Nationalrat: am 28.05.2025'],
       [
         '## Verfassungsausschuss',
         'Beratung: zugewiesen am 11.07.2025 · 1 Sitzung am 15.09.2025',
@@ -195,16 +204,17 @@ describe('anliegenRail — recorded items', () => {
   it('reads a carried-over Volksbegehren with a resolution and no first reading (XXVIII/I/2)', () => {
     const d = detail('XXVIII-I-2')
     const rows = anliegenRail(d)
-    expect(rows.map((r) => r.id)).toEqual(['eingebracht', 'ausschuss', 'nationalrat'])
+    expect(rows.map((r) => r.id)).toEqual(['eintragung', 'eingebracht', 'ausschuss', 'nationalrat'])
     expect(rows.map(line)).toEqual([
+      'Eintragung [done] — beim Bundesministerium für Inneres',
       'Eingelangt [done] — aus der XXVII. Gesetzgebungsperiode übernommen',
       'Umweltausschuss [done] — Bericht 180 d.B.',
       'Nationalrat* [done] — Zur Kenntnis genommen am 10.07.2025',
     ])
     const sections = anliegenSections(d)
-    expect(section(sections[0]!)).toEqual(['## Eingelangt', 'Übernommen: aus der XXVII. Gesetzgebungsperiode (2547 d.B.) · in der XXVIII. Gesetzgebungsperiode seit 24.10.2024'])
-    expect(sections[0]!.rows[0]!.facts[0]!.link?.href).toBe('/anliegen/XXVII/volksbegehren/2547')
-    expect(section(sections[2]!)).toEqual(['## Nationalrat', 'Beschluss: Zur Kenntnis genommen am 10.07.2025 · alle Klubs dafür', 'Entschließung: angenommen (6/AEA)'])
+    expect(section(sections[1]!)).toEqual(['## Eingelangt', 'Übernommen: aus der XXVII. Gesetzgebungsperiode (2547 d.B.) · in der XXVIII. Gesetzgebungsperiode seit 24.10.2024'])
+    expect(sections[1]!.rows[0]!.facts[0]!.link?.href).toBe('/anliegen/XXVII/volksbegehren/2547')
+    expect(section(sections[3]!)).toEqual(['## Nationalrat', 'Beschluss: Zur Kenntnis genommen am 10.07.2025 · alle Klubs dafür', 'Entschließung: angenommen (6/AEA)'])
   })
 
   // Every row says its state in a word; exactly one is marked.
@@ -379,6 +389,103 @@ describe('anliegenCounts and the gaps', () => {
     ])
     expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
     expect(v.unreadStages).toBeNull()
+  })
+})
+
+describe('a Volksbegehren’s station „Eintragung“', () => {
+  const d = detail('XXVIII-I-2')
+  const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'
+
+  it('shows the Bundeswahlbehörde’s count, and links the Innenministerium for the days', () => {
+    const v = anliegenView({ ...d, registration: { valid: 126767, share: '2,00', url } })
+    expect(v.rail[0]!.facts.map(factText)).toEqual(['126.767 gültige Eintragungen'])
+    expect(section(v.sections[0]!)).toEqual([
+      '## Eintragung',
+      'Gültige Eintragungen: 126.767 inklusive Unterstützungserklärungen · 2,00 % der Stimmberechtigten',
+      'Eintragungszeitraum: beim Bundesministerium für Inneres',
+    ])
+  })
+
+  it('without a result read, says where it happened and links the table', () => {
+    const v = anliegenView(d)
+    expect(v.rail[0]!.facts.map(factText)).toEqual(['beim Bundesministerium für Inneres'])
+    expect(section(v.sections[0]!)).toEqual(['## Eintragung', 'Ergebnis: beim Bundesministerium für Inneres'])
+  })
+})
+
+describe('the topics under the title', () => {
+  const item = (topics: string[] | undefined, kind: AnliegenKind = 'petition', gp = 'XXVIII', arrivedAt: string | null = null) =>
+    ({ topics, root: { gp, kind, inr: 1 }, course: { arrivedAt } }) as unknown as AnliegenDetail
+  const labels = (d: AnliegenDetail) => anliegenTopicLine(d)?.links.map((l) => l.label)
+
+  it('leaves out the topic every Anliegen carries, and links each other one into the list of its period', () => {
+    const line = anliegenTopicLine(item(['Klima, Umwelt und Energie', 'Parlament und Demokratie', 'Verkehr und Infrastruktur']))!
+    expect(line.lead).toBe('Themen: ')
+    expect(line.links[0]).toEqual({
+      label: 'Klima, Umwelt und Energie',
+      to: '/anliegen?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII',
+      title: 'Alle Anliegen zum Thema Klima, Umwelt und Energie anzeigen',
+    })
+    expect(labels(item(['Parlament und Demokratie', 'Bildung']))).toEqual(['Bildung'])
+    expect(anliegenTopicLine(item(['Parlament und Demokratie', 'Bildung']))!.lead).toBe('Thema: ')
+  })
+
+  it('links a Petition an den Bundesrat into the period it arrived in', () => {
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', '2024-04-05'))!.links[0]!.to).toBe('/anliegen?thema=Soziales&gp=XXVII')
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', null))!.links[0]!.to).toBe('/anliegen?thema=Soziales')
+  })
+
+  it('says nothing where it is the only one, nor for none or unknown', () => {
+    expect(anliegenTopicLine(item(['Parlament und Demokratie']))).toBeNull()
+    expect(anliegenTopicLine(item([]))).toBeNull()
+    expect(anliegenTopicLine(item(undefined))).toBeNull()
+  })
+})
+
+describe('the list’s topics', () => {
+  const row = (inr: number, topics?: string[]) => ({ root: { gp: 'XXVIII', kind: 'petition', inr }, ...(topics ? { topics } : {}) }) as unknown as AnliegenRow
+  const rows = [
+    row(1, ['Bildung', 'Parlament und Demokratie']),
+    row(2, ['Parlament und Demokratie', 'Soziales']),
+    row(3, ['Parlament und Demokratie']),
+    row(4),
+  ]
+
+  it('offers the topics of the rows, never the one every Anliegen carries, and „Noch ohne Thema“ last', () => {
+    expect(anliegenTopicChips(rows, []).map((c) => c.value)).toEqual(['Bildung', 'Soziales', 'ohne'])
+    expect(anliegenTopicChips(rows, ['Wirtschaft']).map((c) => c.value)).toEqual(['Bildung', 'Soziales', 'Wirtschaft', 'ohne'])
+  })
+
+  it('keeps a row that carries any chosen topic, and one with none of its own under „ohne“', () => {
+    expect(filterAnliegenByTopic(rows, ['Bildung', 'Soziales']).map((r) => r.root.inr)).toEqual([1, 2])
+    expect(filterAnliegenByTopic(rows, ['ohne']).map((r) => r.root.inr)).toEqual([3])
+    expect(filterAnliegenByTopic(rows, []).length).toBe(4)
+  })
+
+  it('counts the rows whose topics are unknown under a choice, and says so', () => {
+    expect(anliegenTopicUnknown(rows, ['Bildung'])).toBe(1)
+    expect(anliegenTopicUnknown(rows, [])).toBe(0)
+    expect(anliegenTopicUnknownDe(1)).toBe('Gerade nicht abrufbar: das Thema eines Anliegens; es steht deshalb nicht in der Liste.')
+    expect(anliegenTopicUnknownDe(0)).toBeNull()
+  })
+})
+
+describe('a Volksbegehren’s lead', () => {
+  const base = { wortlaut: undefined } as unknown as AnliegenDetail
+  const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'
+
+  it('labels the demand with the Beilage’s word and leads to the whole of it on the page', () => {
+    const lead = anliegenLead({ ...base, wortlaut: { paragraphs: ['Der Nationalrat möge X beschließen.'], url, reasons: true } })
+    expect(lead).toEqual({ lead: { label: 'Wortlaut', text: 'Der Nationalrat möge X beschließen.', cut: false }, href: '#wortlaut', linkName: 'Mehr unter „Wortlaut“' })
+  })
+
+  it('cuts a long demand as every lead is cut, and says nothing without one', () => {
+    const long = 'Der Bundesverfassungsgesetzgeber wird aufgefordert dem Beispiel von Frankreich, Italien und Tschechien zu folgen und strenge Gesetze zur Bekämpfung von Lebensmittelverschwendung zu beschließen.'
+    const lead = anliegenLead({ ...base, wortlaut: { paragraphs: [long, 'Zweiter Absatz.'], url, reasons: false } })!
+    expect(lead.lead.cut).toBe(true)
+    expect(lead.lead.text.length).toBeLessThanOrEqual(160)
+    expect(anliegenLead(base)).toBeNull()
+    expect(anliegenLead({ ...base, wortlaut: { paragraphs: [], url, reasons: false } })).toBeNull()
   })
 })
 
