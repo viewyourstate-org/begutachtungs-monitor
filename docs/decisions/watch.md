@@ -8,6 +8,11 @@ paths:
   - "server/utils/explanations/**"
   - "server/utils/wfa/**"
   - "server/utils/upstream/**"
+  - "server/utils/lawtext/**"
+  - "server/utils/kons/**"
+  - "server/utils/diff/stationDocuments.ts"
+  - "shared/utils/draftStations.ts"
+  - "shared/utils/lawStations.ts"
   - ".github/workflows/**"
 ---
 
@@ -47,7 +52,8 @@ the others are the sweep's reading, each with the place to confirm it.
     Stellungnahmen canary (`/entwuerfe/XXVIII/8` names the
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
     is `ok` whenever its `current()` read did not throw ✓; the EU lists,
-    on `initiatives: null` only ✓; every Volksbegehren's Wortlaut.
+    on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of
+    the running period.
   - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a
     baseline. Its cache hides a document changed after it was first
     fetched.
@@ -65,24 +71,25 @@ the others are the sweep's reading, each with the place to confirm it.
 
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
-| `listHeaders.ts`, `assertListHeader`; mappers `list81/101/142/143.ts` | Lists 81, 101, 142, 143 keep their columns at fixed positions | Loud for the asserted columns (502, nothing cached). ✓ Silent for list 101's vote column 31 (`VOTE_COLUMN`) and `VHG` (17), which are read but not asserted | Nothing (canary only for list 142) | `foundations.md`, „Every whole-list read is checked against the `count`" |
+| `listHeaders.ts`, `assertListHeader`; mappers `list81.ts`, `list101.ts`, `list142.ts`, `list143.ts` | Lists 81, 101, 142, 143 keep their columns at fixed positions | Loud for the asserted columns (502, nothing cached). ✓ Silent for list 101's vote column 31 (`VOTE_COLUMN`) and `VHG` (17), which are read but not asserted; `DOKTYP` (11) is not asserted either but held by its value (`foreignDoktype`), loud | Nothing (canary only for list 142) | `foundations.md`, „Every whole-list read is checked against the `count`" |
 | `upstream/parliament.ts` `assertRowsMatchGp`, `statements.ts` `countOf` | The API ignores unknown filter keys, `showAll` stops at 100,000, `count` is the true total | Loud (502: filter not applied, list short) | Nothing | `foundations.md`, same entry |
 | `privacy.ts` `classifySubmitter`, `orgAllowlist.ts`, `list142.ts` | A person files as „Nachname, Vorname[; …]", an organisation carries a keyword; the non-public placeholder's wording | Silent both ways: a new filing style can name a private person, or show an organisation as „Privatperson" | Uptime canary ✓ (only when every submitter degrades); `pnpm audit:classifier` on a code change | `legal.md`, „No private person is named." and the entries after it |
-| `list142.ts` `pickStatementDocument` | The first PDF of a Stellungnahme's record is its own file | Silent (a wrong file linked); none falls back to the page | Nothing | none |
-| `list101.ts`, `draftStations.ts`, `openVorlagen.ts` `STATUS_IN_PROCEDURE` | `STATUS` has five codes with fixed meanings (two were learned in September 2026) | Silent: a new code drops a Vorlage from „now open" or puts it at the wrong station | Nothing | none |
+| `list142.ts` `pickStatementDocument` | The first PDF of a Stellungnahme's record is its own file | Silent where the first PDF is another file (a wrong file is linked); a record without a PDF links the page, safe | Nothing | none |
+| `list101.ts`, `shared/utils/draftStations.ts`, `openVorlagen.ts` `STATUS_IN_PROCEDURE`, `antraege.ts` `ANTRAG_STATUS_IN_HOUSE` | `STATUS` has five codes: the API's legend names 2 and 5, 1 and 3 were read in September 2026, 4 is inferred from four cases (October 2026) | Silent: a new code drops a Vorlage or an Antrag from „now open" or puts it at the wrong station | Nothing | none |
 | `detailJson.ts` stage constants (`HOUSE_DECISION_STAGE`, `BR_DECISION_FORMS`, `NO_PROMULGATION_STAGE`, …), `stationMap.ts`, `bundesratObjection.ts` | The Verlauf's phase and stage texts keep their German wording | Mostly safe: a step goes unread and the page shows the weaker state; the Einspruch says `unread`. No counter of unread stages on a draft's page | Nothing | `parliament.md`, „The Bundesrat's Einspruch is an event of the station Parlament" |
-| `anliegen.ts` stage grammar | The committee's, plenary's and Bundesrat's steps keep their phrasing | Loud: an unknown stage is counted (`unreadStages`) and said. Silent where a known phrase changes its meaning | Nothing | `anliegen.md`, „No stage text is passed through." |
+| `parliament/anliegen.ts` stage grammar | The committee's, plenary's and Bundesrat's steps keep their phrasing | Loud: an unknown stage is counted (`unreadStages`) and said. Silent where a known phrase changes its meaning | Nothing | `anliegen.md`, „No stage text is passed through." |
 | `detailJson.ts` `isFilingOpen`, `filingPredatesSecondRound` | `statementsstate` is „1" while open; „9 … 1.8.2021" means not yet possible | ✓ Silent: any other value reads as closed, so an open window can vanish | Nothing | `parliament.md`, „§ 23b GOG-NR covers more than Vorlagen and less than everything." |
-| `detailJson.ts` `parseVote`, `clubVote.ts` | `infavor` is true or false | ✓ Silent: a third state reads as „not in favour" | Nothing | none |
-| `stationDocuments.ts`, `lawStations.ts`, `namedInRv.ts`, `anliegenService.ts` `BEILAGE_GROUP` | Document groups keep their measured titles („Gesetzestext (Arbeitsdokument ParlDion)", „Erläuterungen", „Volksbegehren") | Partly loud (a text with no § is „Nicht lesbar"); a renamed group makes a station or a Beilage vanish, silent | Nothing | `comparison.md`, „Stations are recognised by a measured whitelist of exact document titles" |
+| `detailJson.ts` `parseVote` | `infavor` is true or false | ✓ Silent: a third state reads as „not in favour" | Nothing | none |
+| `clubVote.ts` `CLUB_VOTE` | A step's vote reads „Dafür: A, B, dagegen: C" | Safe: any other wording gives no club vote | Nothing | `anliegen.md`, „No stage text is passed through." |
+| `diff/stationDocuments.ts`, `shared/utils/lawStations.ts`, `namedInRv.ts`, `anliegenService.ts` `BEILAGE_GROUP` | Document groups keep their measured titles („Gesetzestext (Arbeitsdokument ParlDion)", „Erläuterungen", „Volksbegehren") | Partly loud (a text with no § is „Nicht lesbar"); a renamed group makes a station or a Beilage vanish, silent | Nothing | `comparison.md`, „Stations are recognised by a measured whitelist of exact document titles" |
 | `detailJson.ts` `findRvLinks`, `extractBgblLink`, `bgblNumberOf`; `stationMap.ts` | A Ministerialentwurf's stages link its Vorlagen as `/gegenstand/…/I/…` | Safe: a changed link reads as „no Regierungsvorlage yet" | Nothing | `parliament.md`, „Building the station map from the Vorlage via `preconst`" (rejected) |
-| `detailJson.ts` `parseShortinfo`, `topics.ts`, `mapInvitedBy` | Kurzinformation structure in tags; `topics.data.bubbles[].label`; „Übermittelt von" names an office holder | Topics are three-state, so a reshaped key is „unknown", loud enough. The rest safe | Nothing | `lists.md`, „A Ministerialentwurf's topic is Parliament's tag"; `legal.md`, the transmitting member |
+| `detailJson.ts` `parseShortinfo`, `parliament/topics.ts`, `mapInvitedBy` | Kurzinformation structure in tags; `topics.data.bubbles[].label`; „Übermittelt von" names an office holder | Topics are three-state, so a reshaped key is „unknown", loud enough. The rest safe | Nothing | `lists.md`, „A Ministerialentwurf's topic is Parliament's tag"; `legal.md`, „The member of the Bundesregierung who transmitted a draft is named" |
 | `lawtext/parliamentHtml.ts`, `annex/wordTemplate.ts`, `parlDionAnnex.ts`, `explanationsHtml.ts` | Parliament's Word HTML keeps its style classes and headers; a published document never changes under its address (kept 30 days on disk) | Partly loud; a misclassified block is silent; a document changed later is silent for up to 30 days | Drift (annex path only) | `annex.md`, „Parliament's copy of an annex is translated into RIS's spelling at the door"; `foundations.md`, „Published documents are kept on disk" |
 | `volksbegehrenWortlaut.ts` Wortlaut | The Beilage's opening sentence, „Begründung" and section „2." | Loud (`wortlautUnreadable`, „Nicht lesbar"). Silent: a name inside a demand of the right shape | Uptime ✓ | `anliegen.md`, „A refusal is said three ways" |
 | `volksbegehrenWortlaut.ts` `resultOf` | Section 3's row „Österreich" | Safe: no count, a row links the ministry's table. Not said as a gap | Nothing | `anliegen.md`, „A Volksbegehren's rail starts at the Innenministerium" |
 | `takenUpFinder.ts`, `takenUpGuard.ts` | The Erläuterungen' words for suggestions taken up; how they name a person | A miss is safe („found by search"). The person guard is silent: a new naming style passes | Nothing (`pnpm corpus:taken-up-unread` by hand) | `comparison.md`, „What the Erläuterungen say about the Begutachtung" |
 | `explanations/*` (RIS XML, HTML, PDF) | Headings address Ziffer and §; the PDF's line rhythm | Loud where the PDF reader refuses or a Begründung cannot be attached; a misattached passage is silent | Nothing (harness rounds by hand) | `comparison.md`, „A change whose Begründung could not be attached says so" |
-| `routeMatch.ts`, `textMatch.ts` | Text overlap thresholds still separate true pairs | Silent: reads „Bisher keine Regierungsvorlage" | Calibration | `parliament.md`, „The calibration is re-measured every week" |
+| `routeMatch.ts`, `lawtext/textMatch.ts` | Text overlap thresholds still separate true pairs | Silent: reads „Bisher keine Regierungsvorlage" | Calibration | `parliament.md`, „The calibration is re-measured every week" |
 | `precedingDraft.ts`, `related.ts`, `skippedLaws.ts`, `namedInRv.ts` | Title similarity 0.50 finds a predecessor | Safe by design: a negative is never a headline | Nothing | `parliament.md`, „A positive from a constructed join (title similarity)" |
 
 ## RIS and the Bund's documents
@@ -90,7 +97,7 @@ the others are the sweep's reading, each with the place to confirm it.
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
 | `konsLaw.ts`, `upstream/fetch.ts` `RisEnvelopeError`, `pages.ts` | RIS ignores unknown parameters, reports errors inside HTTP 200, `Hits` is true | Loud where guarded (throw, not cached) | Nothing | `lesefassung.md`, „Real states answer, outages throw." |
-| `begutCorpus.ts` | The Begut list reads whole by page | ✓ A shortfall after the second pass is logged only | Journal; drift's window check sees a stale list | `parliament.md`, „The RIS Begut list is read whole or the shortfall is said" |
+| `begutCorpus.ts` | The Begut list reads whole by page | ✓ A shortfall after the second pass is logged only | Journal (the drift harness reads RIS's list on its own and would see a stale list, not this shortfall) | `parliament.md`, „The RIS Begut list is read whole or the shortfall is said" |
 | `risRecord.ts`, `vorblattService.ts` | Ministries name the Gegenüberstellung and Erläuterungen in the measured ways | Loud („Nicht lesbar", never a false „none"); a misnamed document silent | Drift | `annex.md`, „No Textgegenüberstellung among a draft's documents is „Nicht lesbar"" |
 | `risJoin.ts`, `titleSimilarity.ts`, `ministryCodes.ts` | Frist ends match; ministry codes and lineage of GP XXVII/XXVIII (wrong for the next government) | Silent: no annex, a wrong „nur beim Parlament", a wrong Frist start; ambiguity matches nothing | Nothing (no match-rate watch) | `parliament.md`, „The RIS↔ME join weighs the end of the Frist highest" |
 | `bgblJoin.ts`, `bgblVorlage.ts`, `bgblLaws.ts` | Teil I keyed by period and item; Teil II by title score | Safe: a miss reads „keine Kundmachung gefunden" | Nothing | `parliament.md`, „Never link a chain by short title" |
@@ -131,7 +138,7 @@ the others are the sweep's reading, each with the place to confirm it.
 | `portalFeedback.ts` | Feedback rows' `status`, `userType`, names | Safe: unknown rows are counted, never named | Nothing | `eu-feedback.md`, „Who is named, and what is never kept" |
 | `eciRegister.ts` | The register's shape, status words, ten step names | Loud for the list (`null`). A status rename shows the wrong stage, silent; an unknown step is said | Uptime (list only) | `eu.md`, „The European Citizens' Initiative is an object of its own" |
 | `vorblatt.ts`, `umsetzungshinweis.ts`, `actCitations.ts`, `landEuReading.ts` | The WFA's EU heading and sentences; how drafts cite acts; the Länder's EU headings | Safe: a miss means no marker, never a wrong one | Nothing | `eu.md`, „D1. The EU fact appears only as a positive finding" |
-| `bundesrecht.ts`, `landesrecht.ts` | RIS's full-text search and envelope | Silent both ways: a deadline can look new or already transposed | Nothing | `eu.md`, „D4. A deadline only for an act that is new to Austrian law" |
+| `eu/bundesrecht.ts`, `eu/landesrecht.ts` | RIS's full-text search and envelope | Silent both ways: a deadline can look new or already transposed | Nothing | `eu.md`, „D4. A deadline only for an act that is new to Austrian law" |
 
 ## Silent, and watched by nothing
 
@@ -148,7 +155,7 @@ or a sentence in its area file saying why none.
 2. **The privacy classifier against a new filing style.** The canary
    catches only the mass failure; a single private name is caught by no
    one.
-3. **Parliament's codes and flags:** `STATUS`, `statementsstate`, the vote's
+3. **Parliament's codes and flags:** `STATUS` (two copies of the set), `statementsstate`, the vote's
    `infavor`, list 101's unasserted vote column. A new value turns a
    window closed or a vote against, without a word.
 4. **The RIS↔Parliament join's match rate.** Ministry codes are hard-coded
