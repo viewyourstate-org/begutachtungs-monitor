@@ -239,8 +239,12 @@ describe('vorlageStations', () => {
   it('draws a motion’s „Regierungsvorlage" pale and lets the motion enter at „Parlament" (16.11.2026)', () => {
     const [, rv, parlament] = vorlageStations(d(), { statementTotal: 466, amendedLawCount: 1, showsAnnex: true })
     expect(rv).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', trail: 'not-walked', facts: ['keine', 'Antrag von Abgeordneten'], comparison: null })
-    // The arrival first, what it changes, the house's record, the count last.
-    expect(parlament).toMatchObject({ id: 'parlament', facts: ['Initiativantrag', '09.07.2025', 'ändert 1 Gesetz', 'im Nationalrat beschlossen', 'im Ausschuss und im Nationalrat geändert', '466 Stellungnahmen'] })
+    // The arrival's line first — what it changes, the count last —, then a line per step of the house (08.12.2026).
+    expect(parlament).toMatchObject({ id: 'parlament', factLines: [
+      ['Initiativantrag', '09.07.2025', 'ändert 1 Gesetz', '466 Stellungnahmen'],
+      ['im Ausschuss', 'Text geändert'],
+      ['im Nationalrat geändert beschlossen'],
+    ] })
     expect(parlament!.arrivalComparison).toEqual({ id: 'vorschlag', question: 'Was ändert der Entwurf?' })
     expect(parlament!.comparison).toMatchObject({ id: 'parlament' })
     // „ohne Begutachtung" stands on the first station only.
@@ -251,7 +255,7 @@ describe('vorlageStations', () => {
     const [, item, parlament] = vorlageStations(rv, { statementTotal: 3 })
     expect(item).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'done', facts: ['08.07.2026', '3 Stellungnahmen'] })
     expect(item!.trail).toBeUndefined()
-    expect(parlament!.facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert'])
+    expect(parlament!.facts).toEqual(['im Nationalrat unverändert beschlossen'])
   })
   it('keeps „Parlament" reached for a motion that lapsed with its period', () => {
     const lapsed = d({ gpEnded: true, enactment: enactment({ bgblNumber: null, houseStatus: '2', houseStatusText: null, amendedIn: [], rvGpEnded: true }) })
@@ -260,7 +264,7 @@ describe('vorlageStations', () => {
   })
   it('says what a draft’s page says about Parlament and Bundesgesetzblatt', () => {
     const [, , parlament, bgbl] = vorlageStations(d())
-    expect(parlament).toMatchObject({ state: 'done', facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen', 'im Ausschuss und im Nationalrat geändert'] })
+    expect(parlament).toMatchObject({ state: 'done', factLines: [['Initiativantrag', '09.07.2025'], ['im Ausschuss', 'Text geändert'], ['im Nationalrat geändert beschlossen']] })
     expect(bgbl).toMatchObject({ state: 'done', facts: ['BGBl. I Nr. 56/2025'] })
     expect(vorlageStatusDe(d())).toBe('Gesetz geworden')
   })
@@ -295,14 +299,14 @@ describe('vorlageStations', () => {
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text beschlossen.')
     })
 
-    it('still says „im Nationalrat geändert" where the plenary adopted an Abänderungsantrag', () => {
+    it('still says „Text geändert" on the Nationalrat’s line where the plenary adopted an Abänderungsantrag', () => {
       const antrag = withoutList('XXVIII-A-372', 'A', 372, enactment({ amendedIn: null, plenaryAmendments: motion }))
-      expect(vorlageStations(antrag)[2]).toMatchObject({ facts: ['Initiativantrag', '09.07.2025', 'im Nationalrat beschlossen', 'im Nationalrat geändert'] })
+      expect(vorlageStations(antrag)[2]).toMatchObject({ factLines: [['Initiativantrag', '09.07.2025'], ['im Nationalrat geändert beschlossen']] })
     })
 
     it('keeps „Text unverändert" where the list is there and names no change', () => {
       const rv = withoutList('XXVIII-I-589', 'I', 589, enactment({ rvCitation: '589 d.B.', amendedIn: [] }))
-      expect(vorlageStations(rv)[2]).toMatchObject({ facts: ['im Nationalrat beschlossen', 'Text unverändert'] })
+      expect(vorlageStations(rv)[2]).toMatchObject({ facts: ['im Nationalrat unverändert beschlossen'] })
       expect(parliamentStandDe(rv, undefined, 'rv')).toBe('Der Nationalrat hat den Text der Regierungsvorlage unverändert beschlossen.')
     })
   })

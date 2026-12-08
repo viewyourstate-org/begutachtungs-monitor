@@ -250,7 +250,9 @@ describe('stations — what parliament did with the Vorlage', () => {
   it('names the houses from the Vorlage even when the draft mirrors a sibling', () => {
     const d = enacted({ amendedIn: ['ausschuss', 'plenum'] })
     expect(parliamentOutcome(d)).toBe('amended')
-    expect(parlament(d).facts).toEqual(['im Nationalrat beschlossen', 'im Ausschuss und im Nationalrat geändert'])
+    // Each change on the step that made it (08.12.2026): the committee's has
+    // no line of its own here (no Zuweisung read), so it gets one without a day.
+    expect(parlament(d).factLines).toEqual([['im Ausschuss', 'Text geändert'], ['im Nationalrat geändert beschlossen']])
   })
 
   /* And the other direction: a mirror full of a sibling's Ausschussfassungen
@@ -258,7 +260,7 @@ describe('stations — what parliament did with the Vorlage', () => {
   it('lets the Vorlage say it changed nothing, against a mirror that shows changes', () => {
     const d = enacted({ amendedIn: [] }, [doc('Geändert im Ausschuss')])
     expect(parliamentOutcome(d)).toBe('unchanged')
-    expect(parlament(d).facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert'])
+    expect(parlament(d).facts).toEqual(['im Nationalrat unverändert beschlossen'])
   })
 
   /* The single-RV case — nearly all of them — where the mirror IS that
@@ -287,7 +289,7 @@ describe('stations — what parliament did with the Vorlage', () => {
      changed nothing" — so the mirror, the best evidence left, answers. */
   it('falls back to the mirror when the Vorlage could not be read', () => {
     expect(parlament(enacted({ amendedIn: null }, [doc('Geändert im Plenum')])).facts)
-      .toEqual(['im Nationalrat beschlossen', 'im Nationalrat geändert'])
+      .toEqual(['im Nationalrat geändert beschlossen'])
   })
 
   /* No text list anywhere (14.11.2026): 306 records of GP XXVII carry none.
@@ -310,7 +312,7 @@ describe('stations — what parliament did with the Vorlage', () => {
     it('still says „im Nationalrat geändert" where the plenary adopted an Abänderungsantrag, and nothing about the committee', () => {
       const d = enacted({ amendedIn: null, plenaryAmendments: amendment as never })
       expect(parliamentOutcome(d)).toBe('amended')
-      expect(parlament(d).facts).toEqual(['im Nationalrat beschlossen', 'im Nationalrat geändert'])
+      expect(parlament(d).factLines).toEqual([['im Nationalrat geändert beschlossen']])
       for (const item of ['rv', 'antrag'] as const) {
         expect(parliamentStandDe(d, '2026-11-14', item)).toBe('Der Text wurde im Parlament weiter geändert.')
       }
@@ -319,7 +321,7 @@ describe('stations — what parliament did with the Vorlage', () => {
     it('keeps „Text unverändert" where the record has a list that names no change', () => {
       const d = enacted({ amendedIn: [] })
       expect(parliamentOutcome(d)).toBe('unchanged')
-      expect(parlament(d).facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert'])
+      expect(parlament(d).facts).toEqual(['im Nationalrat unverändert beschlossen'])
       expect(parliamentStandDe(d, '2026-11-14', 'rv')).toBe('Der Nationalrat hat den Text der Regierungsvorlage unverändert beschlossen.')
       expect(parliamentStandDe(d, '2026-11-14', 'antrag')).toBe('Der Nationalrat hat den Text des Antrags unverändert beschlossen.')
     })
@@ -447,7 +449,7 @@ describe('the four house outcomes on the page', () => {
         amendedIn: ['ausschuss'],
       },
     })
-    expect(row(d, 'parlament').facts).toEqual(['im Nationalrat beschlossen', 'im Ausschuss geändert'])
+    expect(row(d, 'parlament').factLines).toEqual([['im Ausschuss', 'Text geändert'], ['im Nationalrat beschlossen']])
   })
 
   it('leaves the Parlament station reached, not unreachable, once the house is done', () => {
@@ -525,10 +527,11 @@ describe('the Vorlage\'s period, not the draft\'s', () => {
     expect(row(d, 'bgbl')).toMatchObject({ state: 'open', facts: ['ausstehend'] })
   })
 
-  it('keeps the amendment „in Behandlung" too, not „GP beendet"', () => {
+  it('keeps the amendment while parliament holds the text, not „GP beendet"', () => {
     const d = carried(false, { amendedIn: ['ausschuss'] })
     expect(procedureStatusDe(d)).toBe('Im Parlament')
-    expect(row(d, 'parlament').facts).toEqual(['in Behandlung', 'im Ausschuss geändert'])
+    // The committee's step carries its change; a running procedure has no ending line.
+    expect(row(d, 'parlament').factLines).toEqual([['im Ausschuss', 'Text geändert']])
   })
 
   it('lets it lapse once its own period is over too', () => {
@@ -587,7 +590,7 @@ describe('the third-reading vote on the Parlament row', () => {
   it('says „einstimmig" where the record says „Einstimmig"', () => {
     expect(voteLineDe({ einstimmig: true })).toBe('einstimmig')
     const d = draft({ enactment: { ...draft().enactment!, vote: { einstimmig: true, passed: true }, amendedIn: [] } })
-    expect(row(d).facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert', 'einstimmig'])
+    expect(row(d).factLines).toEqual([['im Nationalrat unverändert beschlossen', 'einstimmig']])
   })
 
   /* „OF" stands in no Nationalrat vote record of GP XXII–XXVIII (05.12.2026);
@@ -601,17 +604,17 @@ describe('the third-reading vote on the Parlament row', () => {
   it('claims nothing where upstream kept no club list, and nothing before the vote', () => {
     expect(voteLineDe(null)).toBeNull()
     expect(voteLineDe(vote([], []))).toBeNull()
-    expect(row(withVote(null, { amendedIn: [] })).facts).toEqual(['im Nationalrat beschlossen', 'Text unverändert'])
+    expect(row(withVote(null, { amendedIn: [] })).facts).toEqual(['im Nationalrat unverändert beschlossen'])
   })
 
-  it('comes after the amendment, so the row reads in procedural order', () => {
+  it('stands on the Nationalrat’s line, after the change the committee made on its own', () => {
     const d = withVote(vote(['ÖVP', 'GRÜNE'], ['SPÖ']), {
       bgblNumber: null,
       houseStatus: '5',
       houseStatusText: 'Beschlossen im Nationalrat',
       amendedIn: ['ausschuss'],
     })
-    expect(row(d).facts).toEqual(['im Nationalrat beschlossen', 'im Ausschuss geändert', 'ÖVP und GRÜNE dafür, SPÖ dagegen'])
+    expect(row(d).factLines).toEqual([['im Ausschuss', 'Text geändert'], ['im Nationalrat beschlossen', 'ÖVP und GRÜNE dafür, SPÖ dagegen']])
   })
 
   it('states it on a rejected Vorlage too — who was for it is the finding there', () => {
@@ -872,7 +875,11 @@ describe('a Gesetzesbeschluss that was not promulgated', () => {
       },
     })
     expect(parlament.state).toBe('done')
-    expect(parlament.facts).toEqual(['im Bundesrat: Beschluss am 17.07.2025', 'nicht kundgemacht – Formalfehler', 'neu eingebracht als Initiativantrag 416/A'])
+    expect(parlament.factLines).toEqual([
+      ['im Nationalrat beschlossen am 10.07.2025'],
+      ['im Bundesrat: Beschluss am 17.07.2025'],
+      ['nicht kundgemacht – Formalfehler', 'neu eingebracht als Initiativantrag 416/A'],
+    ])
     expect(bgbl).toMatchObject({
       state: 'done',
       facts: ['BGBl. I Nr. 65/2025', 'über Initiativantrag 416/A'],
@@ -886,7 +893,7 @@ describe('a Gesetzesbeschluss that was not promulgated', () => {
       decidedAt: '2025-07-10',
       notPromulgated: { date: '2025-09-24', reason: 'unbekannt', successorAntrag: null },
     })
-    expect(parlament.facts).toEqual(['im Nationalrat beschlossen am 10.07.2025', 'nicht kundgemacht'])
+    expect(parlament.factLines).toEqual([['im Nationalrat beschlossen am 10.07.2025'], ['nicht kundgemacht']])
     expect(bgbl).toMatchObject({ state: 'never', facts: [] })
     expect(headline).toBe('Beschlossen – nicht kundgemacht')
   })
@@ -896,7 +903,7 @@ describe('a Gesetzesbeschluss that was not promulgated', () => {
   it('past the window without a stage: since when, and the last station stays open', () => {
     const { parlament, bgbl, headline } = at({ decidedAt: '2022-06-15', bundesratDecidedAt: '2022-06-29' })
     expect(parlament.state).toBe('done')
-    expect(parlament.facts).toEqual(['im Bundesrat: Beschluss am 29.06.2022', 'seit 29.06.2022 nicht kundgemacht'])
+    expect(parlament.factLines).toEqual([['im Nationalrat beschlossen am 15.06.2022'], ['im Bundesrat: Beschluss am 29.06.2022'], ['seit 29.06.2022 nicht kundgemacht']])
     expect(bgbl).toMatchObject({ state: 'open', facts: ['nicht kundgemacht'] })
     expect(headline).toBe('Beschlossen – nicht kundgemacht')
   })

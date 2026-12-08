@@ -228,49 +228,78 @@ the reasoning in full stands in that component's header comment.
 - **Five stations, vertical at every width** (15.09.2026, `SpineRail`). The
   yellow dot and wash mark the station the text is on; nothing else on the
   rail is yellow. A new fact extends a row's fact line; it adds no row („The
-  five stations stay five", `docs/decisions/routes.md`). On the rail a fact
+  five stations stay five", `docs/decisions/routes.md`). A station may show
+  one line per step inside it (Parlament, `Station.factLines`), which is no
+  new row of the rail: no dot, no segment, one link. On the rail a fact
   never links (`SpineRail`).
-- **The Parlament row names the step** (maintainer, 08.12.2026;
-  `parliamentRailStep` and `parliamentStepDe` in `app/utils/spine.ts`,
+- **The Parlament row lists the steps** (maintainer, 08.12.2026;
+  `parliamentStepsDe` and `parliamentLinesDe` in `app/utils/spine.ts`,
   `parliamentStepAnchor` in `app/utils/parliamentParts.ts`). „Parlament"
-  stays one station; its first fact says the step the item is at or last
-  reached, with its day, in the words of the sub-sections of „Im
-  Parlament": „im Ausschuss seit 11.06.2026" (assigned, no report yet),
-  „im Ausschuss: Bericht am 30.06.2026", „erste Lesung am …" (only where no
-  Zuweisung follows it), „im Nationalrat beschlossen am 07.07.2026" (a
-  treaty „genehmigt"), „im Bundesrat seit 09.07.2026" (arrived, undecided,
-  by the rule „Stand" uses), „im Bundesrat: kein Einspruch am 15.07.2026"
+  stays one station; its facts stand in one line per step the item
+  reached, in the order they happened, each with its day, in the words of
+  the sub-sections of „Im Parlament":
+
+  ```
+  im Ausschuss: Bericht am 30.06.2026 · Text geändert
+  im Nationalrat beschlossen am 07.07.2026 · ÖVP, SPÖ und NEOS dafür, GRÜNE dagegen
+  im Bundesrat: kein Einspruch am 15.07.2026
+  ```
+
+  The committee „im Ausschuss seit 11.06.2026" (assigned, no report yet)
+  or „im Ausschuss: Bericht am 30.06.2026"; „erste Lesung am …" only where
+  no Zuweisung follows it, placed by its day; „im Nationalrat beschlossen
+  am 07.07.2026" (a treaty „genehmigt") with the third-reading vote on the
+  same line; „im Bundesrat seit 09.07.2026" (arrived, undecided, by the
+  rule „Stand" uses), „im Bundesrat: kein Einspruch am 15.07.2026"
   („Zustimmung" where only that form was read, „Beschluss" where only its
-  day), „im Bundesrat: Einspruch am 19.12.2019" with what followed and its
-  day („Beharrungsbeschluss am 27.02.2020"). It replaces the bare „in
-  Behandlung", „beschlossen", „genehmigt" and the „beschlossen" of „Text
-  unverändert beschlossen", which reads „Text unverändert" beside a step.
-  The change fact stays as it was, after the step („im Ausschuss und im
-  Nationalrat geändert"); a treaty after the Bundesrat's step keeps „im
-  Nationalrat genehmigt". The third-reading vote follows as before, and
-  reads „im Nationalrat …" where the step named is the Bundesrat's: beside
-  „im Bundesrat: kein Einspruch" it read as the Bundesrat's vote. Where the
-  procedure ended otherwise the outcome's own word stays and no step is
-  named: „abgelehnt", „zurückgezogen", „… miterledigt", „an den Ausschuss
-  zurückverwiesen", „GP beendet". The days come from the Vorlage's Verlauf
-  the server already reads (`decidedAt`, `bundesratArrivedAt`,
-  `bundesratDecisions`, the Einspruch's, and since this day the Zuweisung's
-  and the report's, `findCommitteeDates`): no request of its own. A day
-  not read leaves the step without one, never a guessed one. Measured in
-  the SSR cassette that day: 589 of 605 records with a committee phase
-  carry a dated Zuweisung (the 16 without are committees' own motions), all
-  485 linked reports a dated stage. The row's link, not the fact, leads to
-  the sub-section of the step it names (`#parlament-ausschuss`,
+  day), „im Bundesrat: Einspruch am 19.12.2019 · Beharrungsbeschluss am
+  27.02.2020" with what followed and its day. A step that did not happen
+  has no line: no Bundesrat line on a budget law, no committee line where
+  none was assigned. The change facts stand on the step that made them:
+  „Text geändert" on the committee's line for the Ausschussfassung; on the
+  Nationalrat's line the word goes into the verb (maintainer, 08.12.2026):
+  „im Nationalrat geändert beschlossen am …" for the plenary's change,
+  „im Nationalrat unverändert beschlossen am …" where the text list proves
+  Parliament changed nothing; nothing where the list is missing. „Text
+  unverändert" as a fact of its own after the date read as if only the
+  plenary were meant, and made the line wrap. The Regierungsvorlage's row
+  gets no such word: whether it changed the draft is our own comparison,
+  no record, and nearly every Vorlage differs from its draft. A step
+  whose act the record proves but dates nowhere keeps its line without a
+  day („im Ausschuss · Text geändert"). An outcome that ended the procedure
+  otherwise is the last line in its own words: „abgelehnt",
+  „zurückgezogen", „… miterledigt", „an den Ausschuss zurückverwiesen",
+  „GP beendet", or the Kundmachung's gap („nicht kundgemacht", „seit …
+  nicht kundgemacht"). Where no step is known, the one line is „in
+  Behandlung". A motion's page puts its arrival first, as a line of its
+  own („Initiativantrag · 09.07.2025 · ändert 1 Gesetz · 466
+  Stellungnahmen"). The lines are lines of the station's facts, each its
+  own fact line (`SpineRail`, a paragraph each, read in order). Where there
+  are several, each hangs: its step starts flush and its wrap is indented,
+  so at 390 px a fact that runs onto a second line („FPÖ dagegen") does
+  not pass for the next step. The same type and spacing as every fact line. The days come
+  from the Vorlage's Verlauf the server already reads (`decidedAt`,
+  `bundesratArrivedAt`, `bundesratDecisions`, the Einspruch's, the
+  Zuweisung's and the report's, `findCommitteeDates`): no request of its
+  own. A day not read leaves the step without one, never a guessed one.
+  Measured in the SSR cassette that day: 589 of 605 records with a
+  committee phase carry a dated Zuweisung (the 16 without are committees'
+  own motions), all 485 linked reports a dated stage. The row stays one
+  link, to the sub-section of the latest step (`#parlament-ausschuss`,
   `#parlament-nationalrat`, `#parlament-bundesrat`,
-  `#parlament-erste-lesung`), and to `#parlament` where the row names no
-  step or that sub-section does not render, as for a committee that has
-  not reported. A motion's page keeps `#parlament`: its own text and
-  Stellungnahmen stand right under „Stand" (`ItemOwnBlocks`), and the step's
-  link would jump past what a reader of that page came for. On every page with the station: a Ministerialentwurf
-  through its Vorlage, a Vorlage, an Antrag, a committee's or the
-  Bundesrat's motion, a treaty. The state card and the list rows keep their
-  own words; neither reads the row. Why not a station per body: next entry
-  under „Rejected alternatives".
+  `#parlament-erste-lesung`), and to `#parlament` where the procedure
+  ended otherwise or that sub-section does not render, as for a committee
+  that has not reported. A motion's page keeps `#parlament`: its own text
+  and Stellungnahmen stand right under „Stand" (`ItemOwnBlocks`), and the
+  step's link would jump past what a reader of that page came for. On
+  every page with the station: a Ministerialentwurf through its Vorlage, a
+  Vorlage, an Antrag, a committee's or the Bundesrat's motion, a treaty.
+  The state card and the list rows keep their own words; neither reads the
+  row. Replaced the same day's first form, one fact line that named the
+  latest step and appended the rest („im Bundesrat: kein Einspruch · im
+  Ausschuss und im Nationalrat geändert · im Nationalrat …"): which body did
+  what had to be read out of the order of the facts. Why not a station per
+  body: next entry under „Rejected alternatives".
 - **A step not reached gets no section** (15.09.2026). A station's section
   renders exactly when the station has happened and something to say; until
   then the station is a row of the rail in plain text, not a link, and the
@@ -1385,16 +1414,16 @@ the reasoning in full stands in that component's header comment.
   force is no step of the procedure (it is a fact of the Entwurf, „ändert 2
   Gesetze"); readers ask what Parliament did, not which body did it. On
   the rail, that is; inside „Im Parlament" each body's step is a
-  sub-section since 08.12.2026, and the rail's row names the step in its
-  fact (next entry; „The Parlament row names the step").
+  sub-section since 08.12.2026, and the rail's row lists the steps in its
+  lines (next entry; „The Parlament row lists the steps").
 - **Ausschuss, Nationalrat and Bundesrat as stations of the rail**
   (maintainer, 08.12.2026). Not every bill passes all three: the Bundesrat
   has no say on the budget, a Fristsetzung can skip the committee, an
   Initiativantrag enters directly, so separate stations would draw
   „skipped" states that are false. The Länder have no second chamber, and
   `/wege` keeps five columns („The five stations stay five",
-  `docs/decisions/routes.md`). One station whose fact names the step
-  replaced it („The Parlament row names the step").
+  `docs/decisions/routes.md`). One station with a line per step replaced
+  it („The Parlament row lists the steps").
 - **„Im Parlament" as one frame of rows, and one comparison of both steps
   behind a switch** (01.10. to 08.12.2026; maintainer). With the debates
   and the articles under its rows the frame grew too long to consult, and

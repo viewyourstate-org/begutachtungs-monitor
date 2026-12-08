@@ -1,9 +1,9 @@
 /**
- * The rail's Parlament row names the step (maintainer, 08.12.2026):
- * „Parlament" stays one station, and its first fact says where the item is
- * or last was, with its day, in the words of the sub-sections of „Im
- * Parlament"; the row's link leads to that sub-section, or to the section
- * where it does not render. The days are read from the Vorlage's Verlauf
+ * The rail's Parlament row lists the steps (maintainer, 08.12.2026):
+ * „Parlament" stays one station, with one line per step the item reached,
+ * in the order they happened, each with its day, in the words of the
+ * sub-sections of „Im Parlament"; the row's one link leads to the latest
+ * step's sub-section, or to the section where it does not render. The days are read from the Vorlage's Verlauf
  * the server already has (`findCommitteeDates` beside `findCommitteeReport`).
  */
 import { readFileSync } from 'node:fs'
@@ -73,31 +73,54 @@ describe('the days of the committee step, from the Verlauf', () => {
   })
 })
 
-describe('the step the Parlament row names', () => {
+describe('the Parlament row: one line per step reached', () => {
+  const VOTE = 'ÖVP, SPÖ und NEOS dafür, FPÖ und GRÜNE dagegen'
+  const lines = (e: EnactmentInfo) => parlament(e).factLines
+
   it('assigned, no report yet: „im Ausschuss seit …"', () => {
-    expect(parlament(ASSIGNED).facts).toEqual(['im Ausschuss seit 11.06.2026'])
+    expect(lines(ASSIGNED)).toEqual([['im Ausschuss seit 11.06.2026']])
   })
 
-  it('reported: „im Ausschuss: Bericht am …", and what the committee changed beside it', () => {
-    expect(parlament(REPORTED).facts).toEqual(['im Ausschuss: Bericht am 30.06.2026'])
-    expect(parlament({ ...REPORTED, amendedIn: ['ausschuss'] }).facts).toEqual(['im Ausschuss: Bericht am 30.06.2026', 'im Ausschuss geändert'])
+  it('reported: „im Ausschuss: Bericht am …", and „Text geändert" on that line where the committee changed it', () => {
+    expect(lines(REPORTED)).toEqual([['im Ausschuss: Bericht am 30.06.2026']])
+    expect(lines({ ...REPORTED, amendedIn: ['ausschuss'] })).toEqual([['im Ausschuss: Bericht am 30.06.2026', 'Text geändert']])
   })
 
-  it('decided in the Nationalrat: „im Nationalrat beschlossen am …", the vote after it', () => {
-    expect(parlament(DECIDED).facts).toEqual(['im Nationalrat beschlossen am 07.07.2026', 'ÖVP, SPÖ und NEOS dafür, FPÖ und GRÜNE dagegen'])
+  it('decided in the Nationalrat: each change on its step, the vote on the Nationalrat’s line', () => {
+    expect(lines({ ...DECIDED, amendedIn: ['ausschuss', 'plenum'] })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026', 'Text geändert'],
+      ['im Nationalrat geändert beschlossen am 07.07.2026', VOTE],
+    ])
+    // The flat facts are the same, line after line.
+    expect(parlament(DECIDED).facts).toEqual(['im Ausschuss: Bericht am 30.06.2026', 'im Nationalrat beschlossen am 07.07.2026', VOTE])
   })
 
-  it('at the Bundesrat while its window is open: „im Bundesrat seit …", the vote named as the Nationalrat’s', () => {
-    expect(parlament(AT_BUNDESRAT).facts).toEqual(['im Bundesrat seit 09.07.2026', 'im Nationalrat ÖVP, SPÖ und NEOS dafür, FPÖ und GRÜNE dagegen'])
+  it('at the Bundesrat while its window is open: „im Bundesrat seit …" below the Nationalrat’s line', () => {
+    expect(lines(AT_BUNDESRAT)).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026'],
+      ['im Nationalrat beschlossen am 07.07.2026', VOTE],
+      ['im Bundesrat seit 09.07.2026'],
+    ])
   })
 
-  it('the Bundesrat raised no Einspruch: „im Bundesrat: kein Einspruch am …"', () => {
-    expect(parlament(NO_OBJECTION).facts).toEqual(['im Bundesrat: kein Einspruch am 15.07.2026', 'im Nationalrat ÖVP, SPÖ und NEOS dafür, FPÖ und GRÜNE dagegen'])
-    // Promulgated and changed in both steps: the step, then what the text went through.
-    const law = { ...NO_OBJECTION, bgblNumber: 'BGBl. I Nr. 80/2026', amendedIn: ['ausschuss', 'plenum'] as const, vote: null }
-    expect(parlament({ ...law, amendedIn: [...law.amendedIn] }).facts).toEqual(['im Bundesrat: kein Einspruch am 15.07.2026', 'im Ausschuss und im Nationalrat geändert'])
-    // Unchanged: the step says the Beschluss, the change fact what it did to the text.
-    expect(parlament({ ...NO_OBJECTION, bgblNumber: 'BGBl. I Nr. 80/2026', vote: null }).facts).toEqual(['im Bundesrat: kein Einspruch am 15.07.2026', 'Text unverändert'])
+  it('the Bundesrat raised no Einspruch: „im Bundesrat: kein Einspruch am …" as the last line', () => {
+    expect(lines({ ...NO_OBJECTION, amendedIn: ['ausschuss'] })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026', 'Text geändert'],
+      ['im Nationalrat beschlossen am 07.07.2026', VOTE],
+      ['im Bundesrat: kein Einspruch am 15.07.2026'],
+    ])
+    // Promulgated, the text list names no change: „Text unverändert" on the Nationalrat’s line.
+    expect(lines({ ...NO_OBJECTION, bgblNumber: 'BGBl. I Nr. 80/2026', vote: null })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026'],
+      ['im Nationalrat unverändert beschlossen am 07.07.2026'],
+      ['im Bundesrat: kein Einspruch am 15.07.2026'],
+    ])
+    // No text list: nothing about the text.
+    expect(lines({ ...NO_OBJECTION, bgblNumber: 'BGBl. I Nr. 80/2026', vote: null, amendedIn: null })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026'],
+      ['im Nationalrat beschlossen am 07.07.2026'],
+      ['im Bundesrat: kein Einspruch am 15.07.2026'],
+    ])
   })
 
   it('a Zustimmung only, or the Bundesrat’s day alone: its form, or „Beschluss"', () => {
@@ -106,45 +129,77 @@ describe('the step the Parlament row names', () => {
     expect(parliamentStepDe({ ...NO_OBJECTION, bundesratDecisions: null })?.text).toBe('im Bundesrat: Beschluss am 15.07.2026')
   })
 
-  it('the Bundesrat objected: „im Bundesrat: Einspruch am …" and what followed, with its day', () => {
+  it('the Bundesrat objected: „im Bundesrat: Einspruch am …" and what followed, with its day, on the Bundesrat’s line', () => {
     const objected = { ...DECIDED, vote: null, bundesratObjection: { date: '2019-12-19', ebr: null, outcome: 'beharrung' as const, decidedAt: '2020-02-27' } }
-    expect(parlament(objected).facts.slice(0, 2)).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'Beharrungsbeschluss am 27.02.2020'])
+    expect(lines({ ...objected, bgblNumber: 'BGBl. I Nr. 11/2020' })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026'],
+      ['im Nationalrat unverändert beschlossen am 07.07.2026'],
+      ['im Bundesrat: Einspruch am 19.12.2019', 'Beharrungsbeschluss am 27.02.2020'],
+    ])
+    // Without a Kundmachung long after the Beharrungsbeschluss: the gap as the last line.
+    expect(lines(objected)!.at(-1)).toEqual(['seit 27.02.2020 nicht kundgemacht'])
     const pending = { ...objected, bundesratObjection: { ...objected.bundesratObjection, outcome: 'pending' as const, decidedAt: null } }
-    expect(parlament(pending).facts).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'noch nicht entschieden'])
+    expect(lines(pending)!.at(-1)).toEqual(['im Bundesrat: Einspruch am 19.12.2019', 'noch nicht entschieden'])
+  })
+
+  it('a budget law: promulgated without the Bundesrat, so no Bundesrat line', () => {
+    const budget = { ...DECIDED, bgblNumber: 'BGBl. I Nr. 70/2026', houseStatus: '5', amendedIn: ['ausschuss'] as ['ausschuss'] }
+    expect(lines(budget)).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026', 'Text geändert'],
+      ['im Nationalrat beschlossen am 07.07.2026', VOTE],
+    ])
+  })
+
+  it('no committee line where none was assigned', () => {
+    const direct = enactment({ houseStatusText: 'Beschlossen im Nationalrat', decidedAt: '2026-07-07', filingOpen: false, houseStatus: '5' })
+    expect(lines(direct)).toEqual([['im Nationalrat beschlossen am 07.07.2026']])
   })
 
   it('names a step without its day where the day was not read, never a guessed one', () => {
-    expect(parlament({ ...REPORTED, committeeReportedAt: null }).facts).toEqual(['im Ausschuss: Bericht'])
-    expect(parlament({ ...DECIDED, decidedAt: null, vote: null }).facts).toEqual(['im Nationalrat beschlossen'])
+    expect(lines({ ...REPORTED, committeeReportedAt: null })).toEqual([['im Ausschuss: Bericht']])
+    expect(lines({ ...DECIDED, decidedAt: null, vote: null })).toEqual([['im Ausschuss: Bericht am 30.06.2026'], ['im Nationalrat beschlossen']])
     expect(parliamentStepDe({ ...NO_OBJECTION, bundesratDecidedAt: null, bundesratDecisions: [{ kind: 'kein-einspruch', date: null, vote: null }] })?.text)
       .toBe('im Bundesrat: kein Einspruch')
-    // No committee day and nothing else: the row keeps „in Behandlung".
-    expect(parlament(enactment()).facts).toEqual(['in Behandlung'])
+    // No step known at all: the one line „in Behandlung".
+    expect(lines(enactment())).toEqual([['in Behandlung']])
   })
 
-  it('an erste Lesung after any Zuweisung is the step; on the same day the Zuweisung follows it', () => {
+  it('an erste Lesung after any Zuweisung gets a line, placed by its day; on the same day the Zuweisung follows it', () => {
     const debate = (date: string) => ({ step: 'erste-lesung-nr' as const, date, sitting: 27, speeches: [], protocol: [], agenda: null })
     expect(parliamentStepDe(enactment({ debates: [debate('2025-05-22')] }))?.text).toBe('erste Lesung am 22.05.2025')
+    expect(lines(enactment({ committeeAssignedAt: '2025-05-01', debates: [debate('2025-05-22')] })))
+      .toEqual([['im Ausschuss seit 01.05.2025'], ['erste Lesung am 22.05.2025']])
+    expect(lines(enactment({ committeeAssignedAt: '2025-05-01', committeeReport: REPORT, committeeReportedAt: '2025-06-30', debates: [debate('2025-05-22')] })))
+      .toEqual([['erste Lesung am 22.05.2025'], ['im Ausschuss: Bericht am 30.06.2025']])
     // 149/A XXVIII: first reading and Zuweisung on 22.05.2025, the Zuweisung after it.
     const phase = phaseOf('XXVIII-A-149')
     const a149 = enactment({ debates: readDebates(phase as RawDebatePhase[]), committeeAssignedAt: findCommitteeDates(phase).assignedAt })
     expect(parliamentStepDe(a149)?.text).toBe('im Ausschuss seit 22.05.2025')
+    expect(lines(a149)).toEqual([['im Ausschuss seit 22.05.2025']])
   })
 
-  it('a treaty is „genehmigt", at the Nationalrat and after the Bundesrat', () => {
+  it('a treaty is „genehmigt", with no change fact, and the Bundesrat’s line after it', () => {
     const treaty = { ...DECIDED, vote: null, treaty: 'staatsvertrag' as const }
-    expect(parlament(treaty).facts).toEqual(['im Nationalrat genehmigt am 07.07.2026'])
-    expect(parlament({ ...NO_OBJECTION, vote: null, treaty: 'staatsvertrag' }).facts).toEqual(['im Bundesrat: kein Einspruch am 15.07.2026', 'im Nationalrat genehmigt'])
+    expect(lines(treaty)).toEqual([['im Ausschuss: Bericht am 30.06.2026'], ['im Nationalrat genehmigt am 07.07.2026']])
+    expect(lines({ ...NO_OBJECTION, vote: null, treaty: 'staatsvertrag', bgblNumber: 'BGBl. III Nr. 9/2026' })).toEqual([
+      ['im Ausschuss: Bericht am 30.06.2026'],
+      ['im Nationalrat genehmigt am 07.07.2026'],
+      ['im Bundesrat: kein Einspruch am 15.07.2026'],
+    ])
   })
 
-  it('keeps the outcome’s own word where the procedure ended otherwise, and names no step', () => {
+  it('an outcome that ended the procedure otherwise is the last line, in its own words', () => {
     const ended = (o: Partial<EnactmentInfo>) => ({ ...REPORTED, filingOpen: false, ...o })
-    expect(parlament(ended({ houseStatusText: 'in dritter Lesung abgelehnt' })).facts).toEqual(['abgelehnt'])
-    expect(parlament(ended({ houseStatusText: 'Zurückgezogen' })).facts).toEqual(['zurückgezogen'])
-    expect(parlament(ended({ houseStatus: '3' })).facts).toEqual(['an den Ausschuss zurückverwiesen'])
-    expect(parlament(ended({ houseStatusText: 'Miterledigt mit Bericht 565 d.B.' })).facts).toEqual(['mit 565 d.B. miterledigt'])
-    expect(parlament(ended({ rvGpEnded: true })).facts).toEqual(['GP beendet'])
-    expect(parlament(ended({ rvGpEnded: true, amendedIn: ['ausschuss'] })).facts).toEqual(['GP beendet', 'im Ausschuss geändert'])
+    const report = ['im Ausschuss: Bericht am 30.06.2026']
+    expect(lines(ended({ houseStatusText: 'in dritter Lesung abgelehnt' }))).toEqual([report, ['abgelehnt']])
+    expect(lines(ended({ houseStatusText: 'Zurückgezogen' }))).toEqual([report, ['zurückgezogen']])
+    expect(lines(ended({ houseStatus: '3' }))).toEqual([report, ['an den Ausschuss zurückverwiesen']])
+    expect(lines(ended({ houseStatusText: 'Miterledigt mit Bericht 565 d.B.' }))).toEqual([report, ['mit 565 d.B. miterledigt']])
+    expect(lines(ended({ rvGpEnded: true }))).toEqual([report, ['GP beendet']])
+    expect(lines(ended({ rvGpEnded: true, amendedIn: ['ausschuss'] }))).toEqual([[...report, 'Text geändert'], ['GP beendet']])
+    // Nothing reached before it: the outcome alone.
+    expect(lines(enactment({ houseStatusText: 'Zurückgezogen', filingOpen: false }))).toEqual([['zurückgezogen']])
+    // The row's link then opens the section, not a step.
     for (const o of [{ houseStatusText: 'abgelehnt' }, { rvGpEnded: true }]) expect(parliamentRailStep({ enactment: ended(o), textEvolution: [] }, TODAY)).toBeNull()
   })
 })
@@ -154,7 +209,7 @@ describe('where the Parlament row leads', () => {
   const anchor = (e: EnactmentInfo, options: Parameters<typeof parliamentStepAnchor>[1] = NONE) =>
     parliamentStepAnchor({ enactment: e, textEvolution: [] }, options, TODAY)
 
-  it('to the sub-section of the step the fact names', () => {
+  it('to the sub-section of the latest step', () => {
     expect(anchor(REPORTED)).toBe('#parlament-ausschuss')
     expect(anchor(DECIDED)).toBe('#parlament-nationalrat')
     expect(anchor(NO_OBJECTION)).toBe('#parlament-bundesrat')

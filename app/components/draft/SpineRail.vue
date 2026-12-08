@@ -49,6 +49,12 @@
  * the accountability layer — the reason this project exists — and it was
  * set as trailing 12px grey punctuation behind a date and a count.
  *
+ * ONE ROW PER STATION, ITS FACTS IN LINES (08.12.2026). A station's facts
+ * are one line, except where a station holds steps of its own: the
+ * Parlament row has a line per step the item reached (Ausschuss,
+ * Nationalrat, Bundesrat), each its own fact line. They are lines of the
+ * row, not rows: no dot, no rail segment, one link.
+ *
  * A FACT NEVER LINKS (06.11.2026). A link stands on a line of its own with
  * its arrow, and it jumps to a section of this page, never to another page
  * („In 3 Entwürfen der Länder ausgeführt →" lands in „Ausführung durch die
@@ -115,6 +121,8 @@ const props = defineProps<{
    device nothing would ever reveal these rows as targets. */
 const STATION = RAIL_STATION_LINK
 const LINK = 'link-inline'
+/** One line of several in a station's facts: flush start, indented wrap. */
+const HANGING = 'pl-3 -indent-3 *:indent-0'
 
 const marked = computed(() => markedStation(props.stations))
 
@@ -149,7 +157,7 @@ function railOf(s: Station, next: Station): string {
 const speech = computed(() => railSpeech(props.stations))
 const rows = computed(() => props.stations.map((s, i) => {
   const reached = (state: string) => state === 'done' || state === 'current'
-  const { silent, facts, announce } = speech.value[i]!
+  const { silent, lines, announce } = speech.value[i]!
   const href = s.comparison ? props.comparisonAnchors?.[s.comparison.id] : undefined
   // A motion's „Was ändert der Entwurf?" on „Parlament" (16.11.2026,
   // `Station.arrivalComparison`): the same contract, before the station's own.
@@ -170,7 +178,7 @@ const rows = computed(() => props.stations.map((s, i) => {
     // for attention in favour of the link.
     factClass: reached(s.state) ? 'text-ink' : 'text-ink-secondary',
     href: props.anchors?.[s.id],
-    facts,
+    lines,
     comparison: href && s.comparison ? { href, question: s.comparison.question } : null,
     arrivalComparison: arrivalHref && s.arrivalComparison ? { href: arrivalHref, question: s.arrivalComparison.question } : null,
     // Silent with the facts: a link out of a row that says nothing yet
@@ -261,9 +269,20 @@ const rows = computed(() => props.stations.map((s, i) => {
           <a v-if="row.href" :href="row.href" :class="STATION">{{ row.name }}</a>
           <template v-else>{{ row.name }}</template>
         </p>
-        <p v-if="row.facts.length" class="mt-0.5 leading-snug" :class="row.factClass">
-          <FactLine :parts="row.facts" />
-        </p>
+        <!-- A station's facts are one line, or one per step inside it
+             (`Station.factLines`, 08.12.2026: the Parlament row lists the
+             steps the item reached). Each line is a paragraph of its own,
+             so a screen reader reads them in order. Where there are
+             several, each hangs: its step starts flush, and whatever it
+             wraps to is indented, so on a phone a long fact running onto
+             a second line („FPÖ dagegen") cannot pass for the next step.
+             The facts' own spans keep no indent (`*:indent-0`; text-indent
+             is inherited, and an inline-block would shift its first line). -->
+        <div v-if="row.lines.length" class="mt-0.5 leading-snug" :class="row.factClass">
+          <p v-for="(line, l) in row.lines" :key="l" :class="row.lines.length > 1 ? HANGING : undefined">
+            <FactLine :parts="line" />
+          </p>
+        </div>
         <!-- Above the row's overlay, so the question keeps its own target,
              its own focus ring and its own destination. -->
         <p v-if="row.arrivalComparison" class="relative z-10 mt-1 leading-snug">

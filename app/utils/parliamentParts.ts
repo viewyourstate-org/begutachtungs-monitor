@@ -167,11 +167,11 @@ export function parliamentParts(
 }
 
 /**
- * Where the rail's Parlament row leads (08.12.2026, maintainer): to the
- * sub-section of the step its fact names (`parliamentRailStep`) —
- * `#parlament-ausschuss` for „im Ausschuss seit …" —, and to the section
- * `#parlament` where the row names no step or the step's sub-section does
- * not render (`parliamentParts` drops a step with nothing to say). The
+ * Where the rail's Parlament row leads (08.12.2026, maintainer): its one
+ * link opens the sub-section of the latest step its lines list
+ * (`parliamentRailStep`) — `#parlament-ausschuss` where the last line is
+ * „im Ausschuss: Bericht am …" —, and the section `#parlament` where the
+ * procedure ended otherwise or the step's sub-section does not render (`parliamentParts` drops a step with nothing to say). The
  * rail's facts never link (docs/decisions/ui.md); the row's anchor does.
  * `options` are the section's own (`ParliamentStationSection`), so the
  * anchor sees the sub-sections the page draws.

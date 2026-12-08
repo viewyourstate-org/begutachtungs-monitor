@@ -83,6 +83,14 @@ export interface Station {
    * "nach der Begutachtung", not "durch die Stellungnahmen" (framing rule).
    */
   facts: string[]
+  /**
+   * The same facts in lines, where a station has more than one thing to
+   * tell (08.12.2026): the Parlament row, one line per step the item
+   * reached (`parliamentLinesDe`). `facts` is then these lines flattened,
+   * for whatever only counts or searches them; build both with `lined`.
+   * Absent: the facts are one line.
+   */
+  factLines?: string[][]
   /** The comparison this station produced, as the question it answers; null
    *  where none exists or none can be shown. */
   comparison: { id: ComparisonId; question: string } | null
@@ -924,24 +932,25 @@ export function objectionFollowUpDe(o: BundesratObjection): string | null {
 }
 
 /* ------------------------------------------------------------------ *
- * The step the rail's Parlament row names (maintainer, 08.12.2026)
+ * The steps the rail's Parlament row lists (maintainer, 08.12.2026)
  *
  * „Parlament" stays ONE station of the rail. Not every bill passes every
  * body — the Bundesrat has no say on the budget, a Fristsetzung can skip
  * the committee, an Initiativantrag enters directly —, so stations for
  * Ausschuss, Nationalrat and Bundesrat would draw false „skipped" states,
  * the Länder have no second chamber, and `/wege` keeps five columns
- * (docs/decisions/ui.md, „The Parlament row names the step"). Instead the
- * row's first fact names the step the item is at or last reached, with its
- * day, in the words of the sub-sections of „Im Parlament"
- * (`PARLIAMENT_PARTS_DE`), and the row's link leads to that sub-section
- * (`parliamentStepAnchor`).
+ * (docs/decisions/ui.md, „The Parlament row lists the steps"). Instead the
+ * row shows one line per step the item reached, in the order they
+ * happened, each with its day, in the words of the sub-sections of „Im
+ * Parlament" (`PARLIAMENT_PARTS_DE`), and the row's one link leads to the
+ * latest step's sub-section (`parliamentStepAnchor`). A step that did not
+ * happen gets no line.
  * ------------------------------------------------------------------ */
 
 /** A step of „Im Parlament" with a sub-section: every part but „Weitere Meldungen". */
 export type ParliamentStepId = Exclude<ParliamentPartKey, 'meldungen'>
 
-/** The step a Parlament row names, and its words. */
+/** A step a Parlament row lists, and its words. */
 export interface ParliamentStepFact {
   step: ParliamentStepId
   text: string
@@ -950,58 +959,78 @@ export interface ParliamentStepFact {
 const onDayDe = (iso: string | null | undefined): string => (iso ? ` am ${formatDateDe(iso)}` : '')
 
 /**
- * The step the item is at or last reached, from the dates the Vorlage's
- * record carries — never a guessed one: a step whose day is not read stands
- * without it. In the procedure's order, the latest first:
+ * The steps the item reached, from the dates the Vorlage's record carries —
+ * never a guessed one: a step whose day is not read stands without it. In
+ * the order they happened:
  *
- *   im Bundesrat: Einspruch am 19.12.2019        the Einspruch (`bundesratObjection`)
- *   im Bundesrat: kein Einspruch am 15.07.2026   a decision read (`bundesratDecisions`);
- *                 Zustimmung / Beschluss          other forms, or only its day
- *   im Bundesrat seit 25.09.2026                 arrived, undecided, the window open
+ *   im Ausschuss seit 16.06.2026                 `committeeAssignedAt`, no report yet
+ *   im Ausschuss: Bericht am 30.06.2026          `committeeReport`, `committeeReportedAt`
+ *   erste Lesung am 11.06.2026                   only after any Zuweisung (on the same day
+ *                                                the Zuweisung follows it); before or after
+ *                                                the committee's line by their days
  *   im Nationalrat beschlossen am 07.07.2026     `decidedAt`; a treaty „genehmigt";
  *                                                also without a day where a Kundmachung
  *                                                or the house status proves the Beschluss
- *   im Ausschuss: Bericht am 30.06.2026          `committeeReport`, `committeeReportedAt`
- *   erste Lesung am 11.06.2026                   a first reading after any Zuweisung
- *   im Ausschuss seit 16.06.2026                 `committeeAssignedAt`
+ *   im Bundesrat seit 25.09.2026                 arrived, undecided, the window open
+ *   im Bundesrat: kein Einspruch am 15.07.2026   a decision read (`bundesratDecisions`);
+ *                 Zustimmung / Beschluss          other forms, or only its day
+ *   im Bundesrat: Einspruch am 19.12.2019        the Einspruch (`bundesratObjection`)
  *
- * Null where none of them is known: the row keeps „in Behandlung". The
- * Bundesrat is named „seit" by the same rule as „Stand" (`decidedStandDe`),
- * so the two never disagree about where the text is.
+ * Empty where none of them is known. Only the steps' own words: what a
+ * step did to the text, the vote and how the procedure ended are the row's
+ * (`parliamentLinesDe`). The Bundesrat is named „seit" by the same rule as
+ * „Stand" (`decidedStandDe`), so the two never disagree about where the
+ * text is.
  */
-export function parliamentStepDe(e: EnactmentInfo | null | undefined): ParliamentStepFact | null {
-  if (!e) return null
+export function parliamentStepsDe(e: EnactmentInfo | null | undefined): ParliamentStepFact[] {
+  if (!e) return []
+  const steps: ParliamentStepFact[] = []
+
+  const assigned = e.committeeAssignedAt ?? null
+  const committee: ParliamentStepFact | null = e.committeeReport
+    ? { step: 'ausschuss', text: `im Ausschuss: Bericht${onDayDe(e.committeeReportedAt)}` }
+    : assigned ? { step: 'ausschuss', text: `im Ausschuss seit ${formatDateDe(assigned)}` } : null
+  const firstReading = (e.debates ?? []).filter((d) => d.step === 'erste-lesung-nr' && d.date).at(-1)?.date ?? null
+  const reading: ParliamentStepFact | null = firstReading && (!assigned || firstReading > assigned)
+    ? { step: 'erste-lesung', text: `erste Lesung am ${formatDateDe(firstReading)}` }
+    : null
+  // The committee's line stands at its own day — the report's where it
+  // reported, the Zuweisung's while it has not —, an undated one after the
+  // first reading.
+  const committeeDay = e.committeeReport ? e.committeeReportedAt ?? null : assigned
+  if (committee && reading && committeeDay && committeeDay < firstReading!) steps.push(committee, reading)
+  else steps.push(...[reading, committee].filter((s): s is ParliamentStepFact => s !== null))
+
+  const decided = Boolean(e.decidedAt || e.bgblNumber) || houseOutcomeOf(e.houseStatus, e.houseStatusText) === 'decided'
+  if (decided) steps.push({ step: 'nationalrat', text: `im Nationalrat ${e.treaty ? 'genehmigt' : 'beschlossen'}${onDayDe(e.decidedAt)}` })
+
   const objection = e.bundesratObjection
-  if (objection) return { step: 'bundesrat', text: `im Bundesrat: Einspruch${onDayDe(objection.date)}` }
   const decisions = e.bundesratDecisions ?? []
-  if (decisions.length || e.bundesratDecidedAt) {
+  if (objection) {
+    steps.push({ step: 'bundesrat', text: `im Bundesrat: Einspruch${onDayDe(objection.date)}` })
+  } else if (decisions.length || e.bundesratDecidedAt) {
     const noObjection = decisions.find((d) => d.kind === 'kein-einspruch')
     const shown = noObjection ?? decisions[0]
     const word = noObjection ? 'kein Einspruch' : shown ? 'Zustimmung' : 'Beschluss'
-    return { step: 'bundesrat', text: `im Bundesrat: ${word}${onDayDe(shown?.date ?? e.bundesratDecidedAt)}` }
+    steps.push({ step: 'bundesrat', text: `im Bundesrat: ${word}${onDayDe(shown?.date ?? e.bundesratDecidedAt)}` })
+  } else if (decided && !e.bgblNumber && (e.filingOpen || e.houseStatus === '4') && e.bundesratArrivedAt) {
+    steps.push({ step: 'bundesrat', text: `im Bundesrat seit ${formatDateDe(e.bundesratArrivedAt)}` })
   }
-  const decided = Boolean(e.decidedAt || e.bgblNumber) || houseOutcomeOf(e.houseStatus, e.houseStatusText) === 'decided'
-  if (decided) {
-    if (!e.bgblNumber && (e.filingOpen || e.houseStatus === '4') && e.bundesratArrivedAt) {
-      return { step: 'bundesrat', text: `im Bundesrat seit ${formatDateDe(e.bundesratArrivedAt)}` }
-    }
-    return { step: 'nationalrat', text: `im Nationalrat ${e.treaty ? 'genehmigt' : 'beschlossen'}${onDayDe(e.decidedAt)}` }
-  }
-  if (e.committeeReport) return { step: 'ausschuss', text: `im Ausschuss: Bericht${onDayDe(e.committeeReportedAt)}` }
-  const firstReading = (e.debates ?? []).filter((d) => d.step === 'erste-lesung-nr' && d.date).at(-1)?.date ?? null
-  const assigned = e.committeeAssignedAt ?? null
-  if (firstReading && (!assigned || firstReading > assigned)) return { step: 'erste-lesung', text: `erste Lesung am ${formatDateDe(firstReading)}` }
-  if (assigned) return { step: 'ausschuss', text: `im Ausschuss seit ${formatDateDe(assigned)}` }
-  return null
+  return steps
+}
+
+/** The step the item is at or last reached — the last of
+ *  `parliamentStepsDe` —, or null where none is known. */
+export function parliamentStepDe(e: EnactmentInfo | null | undefined): ParliamentStepFact | null {
+  return parliamentStepsDe(e).at(-1) ?? null
 }
 
 /**
- * The step the rail's Parlament row names, or null where it names none:
+ * The step the rail's Parlament row leads to: the latest it lists, or null
  * where the procedure ended otherwise — rejected, withdrawn, merged,
- * recommitted, lapsed with its period — the row keeps that outcome's own
- * words (`laterStations`) and leads to the section. ONE function for the
- * row's words and its link (`parliamentStepAnchor`), so the link always
- * opens the step the row names.
+ * recommitted, lapsed with its period —, where the row's last line is that
+ * outcome's own words (`parliamentLinesDe`) and its link opens the section
+ * (`parliamentStepAnchor`).
  */
 export function parliamentRailStep(d: ParliamentFacts, today: string = todayIso()): ParliamentStepFact | null {
   const e = d.enactment
@@ -1082,6 +1111,127 @@ export const PARLIAMENT_HISTORY_SOURCES: SourceEntry[] = [{ what: 'Verlauf', pub
 const kept = (...facts: (string | null | undefined)[]): string[] =>
   facts.filter((f): f is string => Boolean(f))
 
+/** A station's facts in lines (`Station.factLines`), and the same facts
+ *  flattened; an empty line is dropped, so no line stands blank. */
+function lined(lines: readonly string[][]): Pick<Station, 'facts' | 'factLines'> {
+  const shown = lines.filter((l) => l.length > 0)
+  return { facts: shown.flat(), factLines: shown }
+}
+
+/**
+ * The Parlament row's lines where the item has a Vorlage's record
+ * (maintainer, 08.12.2026): one line per step it reached, in the order
+ * they happened (`parliamentStepsDe`), each with what that step did:
+ *
+ *   im Ausschuss: Bericht am 30.06.2026 · Text geändert
+ *   im Nationalrat beschlossen am 07.07.2026 · ÖVP, SPÖ und NEOS dafür, GRÜNE dagegen
+ *   (im Nationalrat unverändert beschlossen am … where Parliament changed nothing,
+ *   im Nationalrat geändert beschlossen am … where the plenary changed the text)
+ *   im Bundesrat: kein Einspruch am 15.07.2026
+ *
+ * „Text geändert" stands on the step that changed the text — the
+ * committee's for the Ausschussfassung, the Nationalrat's for the
+ * plenary's (`amendedStations`, read from the Vorlage that carries the
+ * outcome, so the fact and the Kundmachung are about the same Vorlage) —,
+ * „Text unverändert" on the Nationalrat's where the text list proves it
+ * (`parliamentOutcome`), and nothing where the list is missing. The
+ * third-reading vote stands on the Nationalrat's line: the record is null
+ * until that reading happens, so the phrase appears exactly where there is
+ * one. What followed an Einspruch stands on the Bundesrat's line.
+ *
+ * The last line, where the procedure ended otherwise, says how in the
+ * outcome's own words: „abgelehnt", „zurückgezogen", „… miterledigt", „an
+ * den Ausschuss zurückverwiesen", „GP beendet", or the Kundmachung's gap
+ * („nicht kundgemacht", „seit … nicht kundgemacht"). Where neither a step
+ * nor an ending is known, the one line is „in Behandlung".
+ *
+ * A step whose line is missing but whose act the record proves — a
+ * changed text, a vote — gets its line without a day: „im Ausschuss",
+ * „im Nationalrat". A treaty is approved, not decided (Art. 50 B-VG), and
+ * no change fact stands beside it.
+ */
+function parliamentLinesDe(d: ParliamentFacts, e: EnactmentInfo, today: string): string[][] {
+  const outcome = parliamentOutcome(d)
+  const unpromulgated = promulgationState(e, today)
+  const noPromulgation = e.notPromulgated ?? null
+  const objection = e.bundesratObjection ?? null
+
+  /** How the procedure ended where it ended otherwise than in a Kundmachung
+   *  or a running Beschluss: the row's last line. An Einspruch's own
+   *  outcome („GP beendet", „noch nicht entschieden") stands on the
+   *  Bundesrat's line instead. */
+  const ending: string[] | null = unpromulgated === 'overdue'
+    ? [`seit ${formatDateDe(finalDecisionOf(e) ?? '')} nicht kundgemacht`]
+    : unpromulgated === 'explicit' && objection
+      ? ['nicht kundgemacht']
+      : unpromulgated === 'explicit' && noPromulgation
+        ? kept(
+            noPromulgation.reason === 'formalfehler' ? 'nicht kundgemacht – Formalfehler' : 'nicht kundgemacht',
+            noPromulgation.successorAntrag ? `neu eingebracht als Initiativantrag ${noPromulgation.successorAntrag.citation}` : null,
+          )
+        : objection
+          ? null
+          : outcome === 'rejected'
+            ? ['abgelehnt']
+            : outcome === 'withdrawn'
+              ? ['zurückgezogen']
+              : outcome === 'merged'
+                ? [mergedDe(e.mergedWith ?? mergedWithCitation(e.houseStatusText)).replace(/^M/, 'm')]
+                : outcome === 'recommitted'
+                  ? ['an den Ausschuss zurückverwiesen']
+                  : (outcome === 'pending' || outcome === 'amended' || outcome === 'lapsed') && !e.bgblNumber && e.rvGpEnded
+                      ? ['GP beendet']
+                      : null
+
+  const lines = parliamentStepsDe(e).map((s) => ({ step: s.step, facts: [s.text] }))
+  /** The step's line, or a new one without a day where the record proves
+   *  the step but dates it nowhere — before the steps that follow it. */
+  const lineOf = (step: 'ausschuss' | 'nationalrat') => {
+    const found = lines.find((l) => l.step === step)
+    if (found) return found
+    const later: ParliamentStepId[] = step === 'ausschuss' ? ['nationalrat', 'bundesrat'] : ['bundesrat']
+    const at = lines.findIndex((l) => later.includes(l.step))
+    const line = { step, facts: [step === 'ausschuss' ? 'im Ausschuss' : 'im Nationalrat'] }
+    lines.splice(at < 0 ? lines.length : at, 0, line)
+    return line
+  }
+
+  if (objection) {
+    const followUp = objectionFollowUpDe(objection)
+    if (followUp) lines.find((l) => l.step === 'bundesrat')?.facts.push(followUp)
+  }
+  // What each step did to the text — where today's sources say it, and
+  // never beside an outcome that ended the procedure without a Beschluss.
+  const ended = outcome === 'rejected' || outcome === 'withdrawn' || outcome === 'merged' || outcome === 'recommitted'
+  if (!ended && !e.treaty) {
+    const changedIn = amendedStations(d).stations
+    if (changedIn.includes('ausschuss')) lineOf('ausschuss').facts.push('Text geändert')
+    // The Nationalrat's word goes into its verb (maintainer, 08.12.2026):
+    // „unverändert beschlossen" says what was decided and costs no fact of
+    // its own; „Text unverändert" after the date read as if only the plenary
+    // were meant. A line without „beschlossen" (no day, no decision read)
+    // keeps the fact.
+    const nationalratSays = (word: 'geändert' | 'unverändert') => {
+      const line = lineOf('nationalrat')
+      const head = line.facts[0] ?? ''
+      if (head.startsWith('im Nationalrat beschlossen')) line.facts[0] = head.replace('im Nationalrat beschlossen', `im Nationalrat ${word} beschlossen`)
+      else line.facts.push(`Text ${word}`)
+    }
+    if (changedIn.includes('plenum')) nationalratSays('geändert')
+    else if (outcome === 'unchanged') nationalratSays('unverändert')
+  }
+  const vote = voteLineDe(e.vote)
+  if (vote) {
+    const nationalrat = lines.find((l) => l.step === 'nationalrat')
+    if (nationalrat) nationalrat.facts.push(vote)
+    else if (ending) ending.push(vote)
+    else lineOf('nationalrat').facts.push(vote)
+  }
+
+  const out = [...lines.map((l) => l.facts), ...(ending ? [ending] : [])]
+  return out.length ? out : [['in Behandlung']]
+}
+
 /**
  * What a page's Parlament and Bundesgesetzblatt stations need — the
  * outcome's record and the draft's few facts that bound it. A
@@ -1100,25 +1250,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
    *  every measured Kundmachung (`overdue`). The same reading as the list
    *  row's (`promulgationState`). */
   const unpromulgated = e ? promulgationState(e, today) : null
-  const noPromulgation = e?.notPromulgated ?? null
   const successor = e?.successor ?? null
-
-  /** Which body changed the text — the one thing the parliament station can
-   *  report without a comparison behind it. The plenary's as „im
-   *  Nationalrat", as the sub-section of „Im Parlament" names that step
-   *  (08.12.2026; „im Plenum" until then — the Bundesrat has a plenary too). Read from the Vorlage that
-   *  carries the outcome, so the fact and the Kundmachung beside it are
-   *  about the same Vorlage. */
-  const changedIn = amendedStations(d).stations
-  const ausschuss = changedIn.includes('ausschuss')
-  const plenum = changedIn.includes('plenum')
-  const amended = ausschuss && plenum
-    ? 'im Ausschuss und im Nationalrat geändert'
-    : ausschuss
-      ? 'im Ausschuss geändert'
-      : plenum
-        ? 'im Nationalrat geändert'
-        : null
 
   const outcome = parliamentOutcome(d)
   /** Terminal: parliament is done with the text, in one direction or the
@@ -1129,21 +1261,11 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
    *  unreachable for a reason other than the end of the period. A
    *  Miterledigung too: the item itself is never promulgated. */
   const noBgblEver = outcome === 'rejected' || outcome === 'withdrawn' || outcome === 'merged'
-  /** Whether parliament is still holding the text — orthogonal to WHAT it
-   *  did with it, so the two are read separately. By the Vorlage's period:
-   *  a carry-over is still in Behandlung after the draft's has ended. */
-  const running = e && !e.bgblNumber ? (e.rvGpEnded ? 'GP beendet' : 'in Behandlung') : null
-
   /** The period that bounds where the text now stands: the Vorlage's once
    *  there is one, the draft's while there is none (02.10.2026).
    *  Only the rows that can stand on either side of that line read it; the
    *  ones that are about the draft alone keep `d.gpEnded`. */
   const periodEnded = e ? e.rvGpEnded : d.gpEnded
-  /** How the clubs voted in the third reading. No condition guards it: the
-   *  record is null until that reading happens, so the phrase appears
-   *  exactly where there is one. */
-  const voteLine = voteLineDe(e?.vote)
-
   /** As in `stations()`: the Initiativantrag route of a draft. */
   const viaMotion = !e && !d.active && carriesDraft(d.motionPath) ? d.motionPath : null
 
@@ -1152,21 +1274,13 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
    *  the station `current` only while the Nationalrat may still decide. */
   const objection = e?.bundesratObjection ?? null
 
-  /** The step the row names, with its day (08.12.2026); null where the
-   *  outcome's own word stands instead. The page's link reads the same
-   *  function (`parliamentStepAnchor`). */
-  const step = parliamentRailStep(d, today)
-  /** A treaty is approved, not decided (Art. 50 B-VG): „genehmigt" stays
-   *  where the step named is the Bundesrat's, as the Nationalrat's act. */
-  const treatyFacts = kept(step?.text ?? 'genehmigt', step && step.step !== 'nationalrat' ? 'im Nationalrat genehmigt' : null)
-
   return [
     {
       id: 'parlament',
       name: 'Parlament',
       // No date of the station's own: parliament's dates are its steps'
-      // (the Vorlage's record), and the step's day stands in the step's
-      // fact below („im Nationalrat beschlossen am …", 08.12.2026).
+      // (the Vorlage's record), each on its step's line below („im
+      // Nationalrat beschlossen am …", 08.12.2026).
       state: !e
         ? viaMotion ? 'done' : d.gpEnded && !d.active ? 'never' : 'open'
         : objection && !e.bgblNumber && objection.outcome === 'pending'
@@ -1174,84 +1288,13 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
           : e.bgblNumber || houseDone || unpromulgated || objection
             ? 'done'
             : e.rvGpEnded ? 'never' : 'current',
-      // The step first (08.12.2026, `parliamentRailStep`): where the text is
-      // or last was, with its day — „im Ausschuss seit 16.06.2026", „im
-      // Nationalrat beschlossen am 07.07.2026", „im Bundesrat: kein Einspruch
-      // am 15.07.2026". It takes the place of the bare words „in Behandlung",
-      // „beschlossen" and „genehmigt", and of the „beschlossen" in „Text
-      // unverändert beschlossen", which the step now says. Where the
-      // procedure ended otherwise, the outcome's own word stays and no step
-      // is named: „abgelehnt", „zurückgezogen", „miterledigt …", „an den
-      // Ausschuss zurückverwiesen", „GP beendet".
-      //
-      // Then what the text went through — „im Ausschuss und im Nationalrat
-      // geändert" or „Text unverändert" —, then the Kundmachung's gap where
-      // there is one, then the vote. The row reads in the order the
-      // procedure ran after its headline: what the house did, what that did
-      // to the text, how the clubs stood on it. The vote is the Nationalrat's
-      // third reading, so where the step named is the Bundesrat it says so
-      // („im Nationalrat alle Klubs dafür"): beside „im Bundesrat: kein
-      // Einspruch" it would read as the Bundesrat's.
-      facts: kept(
-        // The Antrag route: the Antrag and its own Einlangen, the one date
-        // this station has here. `outcome` is null on that route (no
-        // Vorlage), so the chain below adds nothing to it.
-        ...(viaMotion ? [`${routeWordDe(viaMotion)} ${viaMotion.motion.citation}`, formatDateDe(viaMotion.motion.einlangen)] : []),
-        // The Bundesrat objected: the Einspruch as the step, what followed
-        // it, what the text went through, then — after a decision on it —
-        // the Kundmachung's gap, counted from that decision.
-        ...(objection && e
-          ? kept(
-              step?.text,
-              objectionFollowUpDe(objection),
-              outcome === 'unchanged' ? 'Text unverändert' : amended,
-              unpromulgated === 'explicit'
-                ? 'nicht kundgemacht'
-                : unpromulgated === 'overdue'
-                  ? `seit ${formatDateDe(finalDecisionOf(e) ?? '')} nicht kundgemacht`
-                  : null,
-            )
-          : []),
-        // Decided and not promulgated: the step and what the text went
-        // through, then the gap — with its cause and its successor only
-        // where Parliament's record names them; otherwise as time alone,
-        // counted from the end of the procedure.
-        ...(objection
-          ? []
-          : unpromulgated === 'explicit' && noPromulgation
-            ? kept(
-                step?.text ?? 'beschlossen',
-                amended,
-                noPromulgation.reason === 'formalfehler' ? 'nicht kundgemacht – Formalfehler' : 'nicht kundgemacht',
-                noPromulgation.successorAntrag
-                  ? `neu eingebracht als Initiativantrag ${noPromulgation.successorAntrag.citation}`
-                  : null,
-              )
-            : unpromulgated === 'overdue' && e
-              ? kept(
-                  step?.text ?? 'beschlossen',
-                  amended,
-                  `seit ${formatDateDe(finalDecisionOf(e) ?? '')} nicht kundgemacht`,
-                )
-              : outcome === null
-                ? []
-                : outcome === 'unchanged'
-                  ? e?.treaty
-                    ? treatyFacts
-                    : step ? [step.text, 'Text unverändert'] : ['Text unverändert beschlossen']
-                  : outcome === 'rejected'
-                    ? ['abgelehnt']
-                    : outcome === 'withdrawn'
-                      ? ['zurückgezogen']
-                      : outcome === 'merged'
-                        ? [mergedDe(e?.mergedWith ?? mergedWithCitation(e?.houseStatusText)).replace(/^M/, 'm')]
-                        : outcome === 'recommitted'
-                          ? ['an den Ausschuss zurückverwiesen']
-                          : outcome === 'decided'
-                            ? e?.treaty ? treatyFacts : kept(step?.text ?? 'beschlossen', amended)
-                            : kept(step?.text ?? running, amended)),
-        voteLine && step?.step === 'bundesrat' ? `im Nationalrat ${voteLine}` : voteLine,
-      ),
+      // One line per step the item reached, then how the procedure ended
+      // where it ended otherwise (08.12.2026, `parliamentLinesDe`). The
+      // Antrag route of a draft without a Vorlage: the Antrag and its own
+      // Einlangen, the one date this station has there.
+      ...lined(e
+        ? parliamentLinesDe(d, e, today)
+        : viaMotion ? [[`${routeWordDe(viaMotion)} ${viaMotion.motion.citation}`, formatDateDe(viaMotion.motion.einlangen)]] : []),
       // Only where a changed text is ON THIS PAGE — `lastParliamentStation`,
       // not the fact line above it. Where parliament changed the text of a
       // sibling Vorlage the fact is true and the comparison still has
@@ -1598,16 +1641,17 @@ function vorlageItemStations(d: VorlageDetail, ctx: VorlageStationContext, today
   }
   // A motion (16.11.2026): no Regierungsvorlage, pale with its reason, and
   // the motion enters at „Parlament" — its kind and Einlangen first, then
-  // what it changes, then the house's record, the count last as on every
-  // row. The station was reached the day the motion arrived, so a motion
-  // that lapsed with its period is `done` there („GP beendet"), not `never`.
+  // what it changes, the count last as on every row, all on the line of
+  // its arrival; then the house's record, a line per step (08.12.2026).
+  // The station was reached the day the motion arrived, so a motion that
+  // lapsed with its period is `done` there („GP beendet"), not `never`.
   const [parlament, bgbl] = later
   return [
     { id: 'rv', name: 'Regierungsvorlage', state: 'never', facts: ['keine', noRv], comparison: null, trail: 'not-walked' },
     {
       ...parlament,
       state: parlament.state === 'never' || parlament.state === 'open' ? 'done' : parlament.state,
-      facts: kept(itemCopyDe(d).word, arrival, changes, ...parlament.facts, count),
+      ...lined([kept(itemCopyDe(d).word, arrival, changes, count), ...(parlament.factLines ?? [parlament.facts])]),
       ...(own ? { arrivalComparison: own } : {}),
     },
     bgbl,
@@ -1935,7 +1979,9 @@ export function landStations(
 export interface RailSpeech {
   /** Behind a station the text has not reached, so it shows nothing. */
   silent: boolean
-  facts: string[]
+  /** The visible facts, one array per line (`Station.factLines`); empty
+   *  where the row shows none. */
+  lines: string[][]
   /** „ausstehend" or „nicht erreicht" where the row shows no fact — the
    *  state in words, never the hollow dot alone. */
   announce: string | null
@@ -1960,11 +2006,11 @@ export function railSpeech(list: readonly Station[]): RailSpeech[] {
   const reached = (s: Station) => s.state === 'done' || s.state === 'current'
   return list.map((s, i) => {
     const silent = !reached(s) && list.slice(0, i).some((earlier) => !reached(earlier) && !earlier.trail)
-    const facts = silent ? [] : s.facts
+    const lines = silent ? [] : s.factLines ?? (s.facts.length ? [s.facts] : [])
     return {
       silent,
-      facts,
-      announce: facts.length ? null : s.state === 'open' ? 'ausstehend' : s.state === 'never' ? 'nicht erreicht' : null,
+      lines,
+      announce: lines.length ? null : s.state === 'open' ? 'ausstehend' : s.state === 'never' ? 'nicht erreicht' : null,
     }
   })
 }
