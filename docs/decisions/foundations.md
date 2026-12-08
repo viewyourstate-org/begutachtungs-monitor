@@ -214,6 +214,22 @@ holds, and the other areas: `docs/decisions.md`.
   to be applied again, which also finishes what the stop left. These are
   checks, not a lock, on purpose: the daily run never waits on anything,
   so a day's copy is not put at risk for a clean-up run by hand.
+- **The sitemap names a Land's draft pages only where a crawler's page
+  views do no harm** (08.12.2026; `server/routes/sitemap.xml.get.ts`,
+  `LAENDER_NOT_NAMED`). A search engine opens every page a sitemap names,
+  and a Land draft's page reads the Land's site when its cache is cold, so
+  an entry in the sitemap is in the end a read at the Land. Measured on the
+  server's daily counts from 30.10. to 08.12.2026: programs opened the
+  Länder's draft pages 6,200 times (readers: 3,244) before any stood in
+  the sitemap, found through the list's links. In the journal of the 14
+  days before, the one Land that answered a list read with a 403 was
+  Steiermark. So the sitemap names the period's drafts of every Land but
+  Steiermark, whose site is read at one request every ten seconds: there a
+  crawler's page views would stand in the queue before a reader's. To be
+  reopened when Steiermark is read without a pace, and whenever another
+  Land starts to refuse. Not measured: how many of the listed pages answer
+  404 because the Land's page does not parse. The list links the same
+  pages, and counting them would take a read per draft.
 
 ## Language models
 

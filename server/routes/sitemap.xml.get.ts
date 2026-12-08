@@ -4,12 +4,16 @@
  * records that have no Gegenstand at Parliament — and, since 15.11.2026, the
  * pages of the period's Anliegen an das Parlament, and the pages of every
  * Petition an den Bundesrat (42; they carry no period and do not change).
- * Since 08.12.2026 also the Länder's draft pages (`/entwuerfe/salzburg/…`):
- * someone affected by a Land's draft searches for it by its title, and its
- * page was the one kind of draft page the sitemap did not name.
- * Reuses cached leaves (no extra upstream load); same ETag pattern
- * as /feed.xml. Referenced from public/robots.txt.
+ * Since 08.12.2026 also the Länder's draft pages (`/entwuerfe/salzburg/…`),
+ * Steiermark's excepted (`LAENDER_NOT_NAMED`): someone affected by a Land's
+ * draft searches for it by its title, and its page was the one kind of
+ * draft page the sitemap did not name.
+ * Its own reads reuse cached leaves (no extra upstream load). The page
+ * views a crawler makes of the pages it names are another matter, and the
+ * reason for that exception. Same ETag pattern as /feed.xml. Referenced
+ * from public/robots.txt.
  */
+import type { LandCode } from '#shared/types'
 import { anliegenPath } from '#shared/utils/anliegen'
 import { euActPath, euCitizensInitiativePath, euInitiativePath, euUmsetzungWindow } from '#shared/utils/eu'
 import { todayIso } from '#shared/utils/format'
@@ -21,6 +25,18 @@ import { dedupeDraftList } from '../utils/parliament/draftList'
 
 /** The EU and Bund-zu-Land maps are additions to the sitemap, never its precondition: without them in time, only `/eu-recht`. */
 const EU_MAP_BUDGET_MS = 2_500
+
+/**
+ * The Länder whose draft pages the sitemap does not name (08.12.2026). A
+ * search engine opens every page a sitemap names, and a Land draft's page
+ * reads the Land's site when its cache is cold. Steiermark's site is read
+ * at one request every ten seconds and falls silent for two hours after a
+ * 403 (`docs/decisions/foundations.md`, „Upstream blocks are respected"):
+ * there a crawler's page views would stand in the queue before a reader's.
+ * The measurement behind the other eight is in the same file, „The sitemap
+ * names a Land's draft pages only where a crawler's page views do no harm".
+ */
+const LAENDER_NOT_NAMED: ReadonlySet<LandCode> = new Set<LandCode>(['stmk'])
 
 export default defineEventHandler(async (event) => {
   const { siteUrl, siteFeedback } = useRuntimeConfig(event).public
@@ -43,6 +59,11 @@ export default defineEventHandler(async (event) => {
     // could not be read is missing from `items` already; a read that comes
     // late leaves them all out, as above. A period the calendar does not
     // reach has no window and no Länder rows, as on the list.
+    // It is the list's set and no more: a draft the Land gives no date, and
+    // a running one that began before the period, are not in it. And no
+    // less: a page the Land's reader cannot parse answers 404 from here as
+    // it does from the list's link. How many do is not measured; counting
+    // them would take a read per draft.
     // Auto-imported, not imported: the route tests stub it as a global.
     laenderWindow ? withinBudget(readLaenderInWindow(laenderWindow, 'all'), EU_MAP_BUDGET_MS) : null,
     // The Anliegen from list 101's rows alone — no detail read per item. A
@@ -93,7 +114,9 @@ export default defineEventHandler(async (event) => {
   ].sort()
   // Sorted and de-duplicated, as the EU pages: the body — and its ETag — does
   // not move with the order in which the Länder answered.
-  const landDraftPaths = [...new Set((landDrafts?.items ?? []).map((d) => landDraftPath(d.land, d.id)))].sort()
+  const landDraftPaths = [...new Set(
+    (landDrafts?.items ?? []).filter((d) => !LAENDER_NOT_NAMED.has(d.land)).map((d) => landDraftPath(d.land, d.id)),
+  )].sort()
   const anliegenPaths = [...(anliegen?.entries ?? []), ...(bundesrat ?? [])].map((e) => anliegenPath(e.root)).sort()
   const body = buildSitemap(siteUrl, dedupeDraftList(items), withRisActiveOn(risOnly.items), euActPaths, bundesrechtPaths, lawPaths, anliegenPaths, euInitiativePaths, eciPaths, isSiteFeedbackOn(siteFeedback) ? ['/feedback'] : [], landDraftPaths)
 

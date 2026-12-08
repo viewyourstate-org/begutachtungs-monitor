@@ -159,8 +159,9 @@ describe('a jointly issued draft', () => {
         { land: 'w', id: 'w-2026014' },
         { land: 'sbg', id: 'sbg-35442' },
         { land: 'sbg', id: 'sbg-35442' },
+        { land: 'stmk', id: 'stmk-2731' },
       ],
-      sources: [{ land: 'sbg', state: 'ok' }, { land: 'w', state: 'ok' }, { land: 't', state: 'unavailable' }],
+      sources: [{ land: 'sbg', state: 'ok' }, { land: 'w', state: 'ok' }, { land: 'stmk', state: 'ok' }, { land: 't', state: 'unavailable' }],
       undated: {},
     }))
     vi.stubGlobal('readLaenderInWindow', readLaenderInWindow)
@@ -170,6 +171,8 @@ describe('a jointly issued draft', () => {
     expect(count(xml, `<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)).toBe(1)
     expect(count(xml, `<loc>${SITE}/entwuerfe/wien/2026014</loc>`)).toBe(1)
     expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeLessThan(xml.indexOf('/entwuerfe/wien/2026014'))
+    // Steiermark's site is read at a pace: a crawler is not sent to its pages (`LAENDER_NOT_NAMED`).
+    expect(xml).not.toContain('/entwuerfe/steiermark/')
   })
 
   it('leaves the Länder\'s drafts out when they are not read in time, and the rest stands', async () => {

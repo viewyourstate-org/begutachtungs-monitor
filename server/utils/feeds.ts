@@ -477,8 +477,10 @@ export function buildSitemap(
   /**
    * The pages of the Länder's drafts of the period
    * (`/entwuerfe/salzburg/35442`, `landDraftPath`, 08.12.2026): those the
-   * list `/entwuerfe` holds for the period's window. Empty where the Länder
-   * were not read in time; a Land whose list could not be read is missing.
+   * list `/entwuerfe` holds for the period's window, without the Länder the
+   * route leaves out (`LAENDER_NOT_NAMED` in `sitemap.xml.get.ts`). Empty
+   * where the Länder were not read in time; a Land whose list could not be
+   * read is missing.
    * The page of a Land's draft was the one kind of draft page the sitemap
    * did not name, though it is found the same way: by the draft's title.
    */
