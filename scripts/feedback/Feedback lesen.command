@@ -3,10 +3,11 @@
 # double-click (03.12.2026, maintainer). macOS opens a .command file in
 # Terminal and runs it there, so the command's questions are answered by a
 # person at a real terminal, as `pnpm feedback:month` demands. For the
-# Dock, drag `Feedback lesen.app`, which sits beside this file, into the
-# Dock once, from the checkout the reading runs in (04.12.2026): it opens
-# this file and carries a name and an icon of its own, where this file
-# showed as a document.
+# Dock, drag this file into the Dock's right-hand side once, from the
+# checkout the reading runs in. An app bundle that opened it with a name
+# and an icon of its own (04.12.2026) was removed on 08.12.2026: an
+# unsigned app whose program is a shell script is a pattern security tools
+# flag, and the name and icon were not worth that.
 #
 # The server comes from BM_FEEDBACK_HOST in the shell profile, never from
 # this file: no server detail in the repository, and a copy of the monitor
@@ -21,7 +22,7 @@ cd "${0:A:h}/../.." || exit 1
 if [[ -z ${BM_FEEDBACK_HOST//[[:space:]]/} ]]; then
   print -r -- 'Abgebrochen: Es fehlt, welcher Server gelesen wird. Eine Zeile in ~/.zshrc setzt ihn:'
   print -r -- '  export BM_FEEDBACK_HOST=<ssh-Ziel>'
-  print -r -- 'Danach das Symbol im Dock noch einmal anklicken.'
+  print -r -- 'Danach „Feedback lesen“ noch einmal starten (im Dock oder per Doppelklick).'
   code=1
 else
   # Ctrl+C belongs to the command, which then closes the reading cleanly

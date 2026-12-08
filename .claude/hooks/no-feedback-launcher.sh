@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # PreToolUse hook for Bash: a session never starts the reading of
 # „Feedback zum Monitor" (04.12.2026, maintainer). `pnpm feedback:month`
-# refuses under CLAUDECODE, but `Feedback lesen.command` and
-# `Feedback lesen.app` start it in Terminal, where that variable is not
-# set, and the readers' originals would reach the session
-# (`docs/decisions/legal.md`, `.claude/skills/feedback-round`, section 0).
+# refuses under CLAUDECODE, but `Feedback lesen.command` starts it in
+# Terminal, where that variable is not set, and the readers' originals
+# would reach the session (`docs/decisions/legal.md`,
+# `.claude/skills/feedback-round`, section 0). `Feedback lesen.app`, which
+# opened the launcher, was removed on 08.12.2026; it is still blocked
+# because a checkout of an older commit carries it.
 #
 # Blocks a command that opens either of them (`open`, also by a glob or
 # the app's id, and `osascript`), or runs the launcher or the app's

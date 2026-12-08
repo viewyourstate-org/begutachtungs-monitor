@@ -340,11 +340,13 @@ an entry holds, and the other areas: `docs/decisions.md`.
   server from inside an AI coding session: a session that started the
   reading app could ask its server for the originals, and they would go
   to the provider and into the session's transcript. The double-click
-  launcher `scripts/feedback/Feedback lesen.command` (03.12.2026), and
-  the app beside it that opens it from the Dock (`Feedback lesen.app`,
-  04.12.2026), start the same command in Terminal, where that check does
-  not reach, so a session opens neither (`.claude/skills/feedback-round`);
-  a hook blocks the usual ways of opening them
+  launcher `scripts/feedback/Feedback lesen.command` (03.12.2026), also
+  from the Dock, starts the same command in Terminal, where that check
+  does not reach, so a session never opens it
+  (`.claude/skills/feedback-round`). The app bundle that opened it with a
+  name and an icon of its own (04.12.2026) was removed on 08.12.2026: an
+  unsigned app whose program is a shell script is a pattern security tools
+  flag. A hook blocks the usual ways of opening either
   (`.claude/hooks/no-feedback-launcher.sh`, 04.12.2026, maintainer). At
   the end of each month an AI service orders the rewrites into concerns
   and drafts what became of them (`.claude/skills/feedback-round`), and
