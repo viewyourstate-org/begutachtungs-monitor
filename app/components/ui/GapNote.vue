@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * A gap sentence (`shared/utils/gaps.ts`, 15.11.2026): the lead word in
- * semibold, in the text's own ink — weight carries it, never a colour or a
- * symbol. Three ways in:
+ * medium, in the text's own ink — weight carries it, never a colour or a
+ * symbol. Medium, not semibold (08.12.2026): a row title above the note is
+ * medium in darker ink, and a heavier lead word outranked it. Three ways in:
  * - `text` alone: a finished string, as a server reason arrives. A string
  *   without a lead word renders as it is, so a reason that is a state of the
  *   procedure stays plain.
@@ -34,7 +35,7 @@ const parts = computed(() => {
 <template>
   <component :is="as ?? 'p'">
     <template v-if="parts.lead">
-      <span class="font-semibold">{{ parts.lead }}:</span>
+      <span class="font-medium">{{ parts.lead }}:</span>
       {{ ' ' }}<slot>{{ parts.rest }}</slot>
     </template>
     <template v-else>{{ parts.full }}</template>
