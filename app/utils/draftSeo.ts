@@ -15,9 +15,11 @@ const SNIPPET_CHARS = 160
  * the RIS record's page and a Land draft's page, so a search result says
  * whether one can still take part before it says what the draft is about.
  * Neither the number of Stellungnahmen nor the Ministerium: a search engine
- * keeps a snippet for weeks, and a count in it goes stale; a Ministerium's
- * name runs to 80 characters of the 160. Both stand in the link preview
- * (`useDraftSeo`), which is read when the link is shared.
+ * keeps a snippet for weeks, and a count in it goes stale; the Ministerium's
+ * name, up to 80 characters, would take the room the Kurzinformation needs.
+ * The RIS record's page has no Kurzinformation and names the Ministerium in
+ * that place (`app/pages/entwuerfe/[id].vue`). Both stand in the link
+ * preview (`useDraftSeo`), which is read when the link is shared.
  *
  * Headings of the Kurzinformation are structure, not content: a snippet
  * opening with the bare word „Ziel" wastes the characters a search result

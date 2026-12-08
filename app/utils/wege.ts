@@ -1641,6 +1641,10 @@ export interface WegeExplainer {
  * Each page's words. The place in the H1 tells the two pages apart without
  * becoming part of the name; the country's comes from the configured
  * Member State (`EU_MEMBER_STATE_NAME_DE`), as the EU overview's title does.
+ * The search titles name the place too, the country's from the same
+ * configuration (maintainer, 08.12.2026): a search is made from anywhere,
+ * and a result that does not say whose lawmaking it explains misleads a
+ * reader from another country.
  *
  * The EU's lede is its own: an EU act walks to „Geltung" or „Umsetzung",
  * the rail's last station, and a Citizens' Initiative is no text that comes
@@ -1649,7 +1653,7 @@ export interface WegeExplainer {
 export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | 'searchTitle' | 'lede' | 'description' | 'explainer'>> = {
   [WEGE_STATE]: {
     title: `${WEGE_COPY.title} in ${EU_MEMBER_STATE_NAME_DE}`,
-    searchTitle: 'Wie entsteht ein Gesetz – und wo kann ich mich beteiligen?',
+    searchTitle: `Wie entsteht ein Gesetz in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`,
     lede: WEGE_COPY.lede,
     description:
       `Alle Wege, die ein Text in ${EU_MEMBER_STATE_NAME_DE} zum Gesetz oder zur Verordnung nehmen kann – beim Bund und in den Ländern –, und die Wege eines Anliegens an das Parlament: Station für Station, und wo eine Stellungnahme oder eine Unterstützung möglich ist.`,

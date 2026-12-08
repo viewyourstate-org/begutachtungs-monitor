@@ -538,8 +538,9 @@ describe('one page per jurisdiction (16.11.2026)', () => {
       expect(p.description.length, p.path).toBeGreaterThan(0)
     }
     expect(country.lede).toBe(WEGE_COPY.lede)
-    // The search title is the page's question in a reader's words, never its name (08.12.2026).
-    expect(country.searchTitle).toBe('Wie entsteht ein Gesetz – und wo kann ich mich beteiligen?')
+    // The search title is the page's question in a reader's words, never its name (08.12.2026);
+    // the country's names the country, from the same configuration as the H1.
+    expect(country.searchTitle).toBe(`Wie entsteht ein Gesetz in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`)
     expect(eu.searchTitle).toBe('Wie entsteht EU-Recht – und wo kann ich mich beteiligen?')
     for (const p of pages) {
       expect(p.searchTitle.length, p.path).toBeGreaterThan(0)

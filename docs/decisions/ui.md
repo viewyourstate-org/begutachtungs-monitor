@@ -376,7 +376,10 @@ the reasoning in full stands in that component's header comment.
   is the monitor's own word for the page; someone who does not know the
   monitor searches in their own words. So `/entwuerfe` carries
   „Gesetzesentwürfe von Bund und Ländern", and the routes pages carry
-  their question (`WegePage.searchTitle`). The name stays one word for one
+  their question (`WegePage.searchTitle`), which names the place: „Wie
+  entsteht ein Gesetz in Österreich – und wo kann ich mich beteiligen?",
+  the country from the configured Member State (maintainer, 08.12.2026),
+  because a search is made from anywhere. The name stays one word for one
   page, so a reader who arrives from a search result sees the page under
   the name every link uses. Whether this brings more readers from a search
   is not measured: the site counts the referring host, never the search.
