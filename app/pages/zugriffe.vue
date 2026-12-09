@@ -25,6 +25,7 @@ import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
@@ -51,9 +52,13 @@ const SEITEN_STEP = 10
 const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [])
 const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
 
-/** Names for the page classes of `server/utils/zaehlung/klassen.ts`. */
+/**
+ * Names for the page classes of `server/utils/zaehlung/klassen.ts`. A class
+ * that is one page carries that page's name (`PAGE_NAME_DE`, 09.12.2026);
+ * a class of many pages, a page that is gone, or a file is named here.
+ */
 const KLASSE_NAME: Record<string, string> = {
-  start: 'Startseite',
+  start: PAGE_NAME_DE['/'],
   entwuerfe: 'Liste der Entwürfe',
   'entwurf-bund': 'Entwürfe des Bundes',
   'entwurf-land': 'Entwürfe der Länder',
@@ -62,35 +67,35 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted on their own since 15.11.2026; before, under „Andere Seiten".
   anliegen: `Liste der ${ANLIEGEN_SECTION_DE}`,
   'anliegen-gegenstand': 'Petitionen, Bürgerinitiativen, Volksbegehren und Petitionen an den Bundesrat',
-  'eu-recht': 'EU-Recht',
+  'eu-recht': PAGE_NAME_DE['/eu-recht'],
   // Counted on their own since 15.11.2026.
   'eu-initiative': 'Vorhaben der EU-Kommission',
   'eu-vorschlag': 'Vorschläge der EU-Kommission',
   'eu-buergerinitiative': 'Europäische Bürgerinitiativen',
-  wege: 'Wege',
+  wege: PAGE_NAME_DE['/wege'],
   // Counted on its own since 16.11.2026; before, the EU's ways stood on `/wege`.
-  'eu-wege': 'Wege der Gesetzgebung in der EU',
-  datenlage: DATEN_TITLE_DE.datenlage,
+  'eu-wege': PAGE_NAME_DE['/eu-recht/wege'],
+  datenlage: PAGE_NAME_DE['/datenlage'],
   // Counted since 19.11.2026, the day the page was made.
-  genauigkeit: DATEN_TITLE_DE.genauigkeit,
+  genauigkeit: PAGE_NAME_DE['/genauigkeit'],
   // Counted since 28.11.2026, the day the page was made.
-  zahlen: DATEN_TITLE_DE.zahlen,
+  zahlen: PAGE_NAME_DE['/zahlen'],
   // Counted since 29.11.2026, the day the pages were made.
-  rechtslage: DATEN_TITLE_DE.rechtslage,
-  daten: 'Daten',
+  rechtslage: PAGE_NAME_DE['/rechtslage'],
+  daten: PAGE_NAME_DE['/daten'],
   // A page of its own since 16.11.2026; before, a section of the Impressum.
-  quellen: DATEN_TITLE_DE.quellen,
+  quellen: PAGE_NAME_DE['/quellen'],
   // Counted since 17.11.2026; before, `/suche` redirected and was not counted.
-  suche: 'Suche',
+  suche: PAGE_NAME_DE['/suche'],
   // A page until 14.11.2026; its counts stay, the row stands in the lighter gray.
   'so-funktionierts': 'So funktioniert’s',
-  ueber: 'Über',
-  impressum: 'Impressum',
-  datenschutz: 'Datenschutz',
-  zugriffe: DATEN_TITLE_DE.zugriffe,
+  ueber: PAGE_NAME_DE['/ueber'],
+  impressum: PAGE_NAME_DE['/impressum'],
+  datenschutz: PAGE_NAME_DE['/datenschutz'],
+  zugriffe: PAGE_NAME_DE['/zugriffe'],
   // Made 30.11.2026; counted from the day „Feedback zum Monitor" is
   // switched on (`siteFeedback`), since the page answers 404 before.
-  feedback: 'Feedback zum Monitor',
+  feedback: PAGE_NAME_DE['/feedback'],
   sonstige: 'Andere Seiten',
   feed: 'RSS-Feed (feed.xml)',
   kalender: 'Fristen-Kalender (kalender.ics)',

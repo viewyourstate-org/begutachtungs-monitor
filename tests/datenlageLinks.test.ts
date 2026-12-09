@@ -7,6 +7,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { PAGE_NAME_DE } from '../app/utils/pageNames'
 import { DATEN_PAGES, DATEN_TITLE_DE } from '../shared/utils/daten'
 import { DATENLAGE_SOURCES, DATENLAGE_STEP_KEYS, DATENLAGE_STEPS } from '../shared/utils/datenlage'
 import { DATENLAGE_PATH, DATENLAGE_STEP_PARAM, datenlageSourceHref, datenlageStepHref } from '../shared/utils/datenlageAddress'
@@ -32,8 +33,10 @@ describe('the links of an opened source', () => {
       expect(path).toBe('/entwuerfe')
       expect(parseSourceList(new URLSearchParams(query).get(SOURCE_PARAM))).toEqual([source.key])
     }
-    // „Entwürfe" is the list's own name, its H1; the search title may differ (08.12.2026).
-    expect(page('entwuerfe/index.vue')).toMatch(/<h1 class="page-title">\s*Entwürfe\s*<\/h1>/)
+    // The link carries the list's name, its H1 (`PAGE_NAME_DE`); the search
+    // title may differ (08.12.2026). `shared/` cannot import the name from
+    // `app/`, so the label is held against it here.
+    expect(datenlageSourceLinks(DATENLAGE_SOURCES[0]!.key)[0]!.label).toBe(PAGE_NAME_DE['/entwuerfe'])
   })
 
   it('lands on /rechtslage at the Bund\'s block or the Land\'s own, anchors the page defines', () => {

@@ -3,11 +3,11 @@ import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
-import { PAGE_TITLE_DE } from '~/utils/pageTitles'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
 import { PUBLISHER } from '~/utils/publisher'
 
 usePageSeo({
-  title: PAGE_TITLE_DE['/ueber'],
+  title: PAGE_NAME_DE['/ueber'],
   description:
     'Worum es beim Begutachtungs-Monitor geht, wie er funktioniert, woher die Daten stammen und wo seine Grenzen liegen.',
 })
@@ -21,7 +21,7 @@ const contact = useContact()
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Über das Projekt
+      {{ PAGE_NAME_DE['/ueber'] }}
     </h1>
 
     <ProseSection id="mission" heading="Worum es geht" first>

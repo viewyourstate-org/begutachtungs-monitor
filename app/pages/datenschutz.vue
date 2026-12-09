@@ -64,10 +64,10 @@
  */
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
-import { PAGE_TITLE_DE } from '~/utils/pageTitles'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
 
 usePageSeo({
-  title: PAGE_TITLE_DE['/datenschutz'],
+  title: PAGE_NAME_DE['/datenschutz'],
   description:
     'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, ein Cookie nur für die Auswahl der Quellen – und warum Privatpersonen nicht namentlich genannt werden.',
 })
@@ -79,7 +79,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Datenschutz
+      {{ PAGE_NAME_DE['/datenschutz'] }}
     </h1>
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Der Monitor kennt keine Konten, bindet keine Drittanbieter ein und

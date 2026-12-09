@@ -40,11 +40,11 @@
  * personally: `#shares` says both, in the same words as `/ueber#support`
  * and `/datenschutz#donations`. Change the three together.
  */
-import { PAGE_TITLE_DE } from '~/utils/pageTitles'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
 import { PUBLISHER, boardLineOf } from '~/utils/publisher'
 
 usePageSeo({
-  title: PAGE_TITLE_DE['/impressum'],
+  title: PAGE_NAME_DE['/impressum'],
   description:
     'Offenlegung nach § 25 Mediengesetz: Medieninhaber, Unternehmensgegenstand, Beteiligungsverhältnisse und grundlegende Richtung des Begutachtungs-Monitors.',
 })
@@ -56,7 +56,7 @@ const boardLine = boardLineOf(PUBLISHER.board)
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Impressum
+      {{ PAGE_NAME_DE['/impressum'] }}
     </h1>
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Offenlegung nach § 25 Mediengesetz.

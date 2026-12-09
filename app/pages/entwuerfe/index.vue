@@ -17,7 +17,7 @@ import {
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { cutKeeping } from '~/utils/pagedList'
-import { PAGE_TITLE_DE } from '~/utils/pageTitles'
+import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '~/utils/pageNames'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
@@ -43,7 +43,7 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 // the header and every link keep the page's name, „Entwürfe" (08.12.2026,
 // `docs/decisions/ui.md`).
 usePageSeo({
-  title: PAGE_TITLE_DE['/entwuerfe'],
+  title: PAGE_SEARCH_TITLE_DE['/entwuerfe'],
   description:
     'Alle Gesetzes- und Verordnungsentwürfe des Bundes und der Länder, in Begutachtung und abgeschlossen, und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
 })
@@ -616,7 +616,7 @@ const statementsSortNote = computed(() => {
   <div class="mx-auto w-full max-w-4xl">
     <header>
       <h1 class="page-title">
-        Entwürfe
+        {{ PAGE_NAME_DE['/entwuerfe'] }}
       </h1>
       <p class="mt-2 text-ink-secondary">
         {{ PAGE_DE.definition }} {{ PAGE_DE.lede }}

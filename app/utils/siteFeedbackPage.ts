@@ -42,15 +42,12 @@
  * repository's history keeps what stood. What went and why:
  * `docs/decisions/ui.md`, „Rejected alternatives".
  */
-import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
-import { DATEN_TITLE_DE } from '#shared/utils/daten'
-import { EU_PAGE_TITLE_DE, euWegePath } from '#shared/utils/eu'
 import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'
 import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/siteFeedbackRounds'
 import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
-import { WEGE_COPY } from './wege'
+import { PAGE_NAME_DE } from './pageNames'
 
 /** The tabs, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
@@ -153,35 +150,13 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
 }
 
 /**
- * The site's pages by the name they carry (01.12.2026), for „Umgesetzt auf
- * der Seite …" at a concern. A page of one draft, law or Anliegen has no
- * name of its own here and keeps its address.
+ * „Begutachtung in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
+ * at a concern; the address itself where the page has no name
+ * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen keeps its address).
  */
-const PAGE_NAME_DE: Readonly<Record<string, string>> = {
-  '/': 'Startseite',
-  '/entwuerfe': 'Entwürfe',
-  '/anliegen': ANLIEGEN_SECTION_DE,
-  '/eu-recht': EU_PAGE_TITLE_DE,
-  '/wege': WEGE_COPY.title,
-  [euWegePath()]: `${WEGE_COPY.title} in der EU`,
-  '/daten': 'Daten',
-  '/zahlen': DATEN_TITLE_DE.zahlen,
-  '/quellen': DATEN_TITLE_DE.quellen,
-  '/datenlage': DATEN_TITLE_DE.datenlage,
-  '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
-  '/rechtslage': DATEN_TITLE_DE.rechtslage,
-  '/zugriffe': DATEN_TITLE_DE.zugriffe,
-  '/suche': 'Suche',
-  '/ueber': 'Über das Projekt',
-  '/impressum': 'Impressum',
-  '/datenschutz': 'Datenschutz',
-  '/feedback': 'Feedback zum Monitor',
-}
-
-/** „Begutachtung in Zahlen" for `/zahlen`; the address itself where the page has no name. */
 export function pageNameDe(path: string): string {
   const bare = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
-  const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare] : undefined
+  const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare as keyof typeof PAGE_NAME_DE] : undefined
   return name ? `„${name}“` : path
 }
 

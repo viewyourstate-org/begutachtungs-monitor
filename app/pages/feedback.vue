@@ -36,6 +36,7 @@ import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '#shared/ut
 import { siteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { todayIso } from '#shared/utils/format'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
 import { siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
 
 if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
@@ -43,7 +44,7 @@ if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {
 }
 
 usePageSeo({
-  title: 'Feedback zum Monitor',
+  title: PAGE_NAME_DE['/feedback'],
   description:
     'Was dem Begutachtungs-Monitor geschrieben wird, in eigenen Worten neu gefasst, und was daraus geworden ist: was umgesetzt wird, was nicht, und warum.',
 })
@@ -63,7 +64,7 @@ const view = siteFeedbackView(ENTRIES, GROUPS, today.value)
 <template>
   <div class="mx-auto w-full max-w-2xl">
     <h1 class="page-title">
-      Feedback zum Monitor
+      {{ PAGE_NAME_DE['/feedback'] }}
     </h1>
     <p class="mt-3 leading-relaxed text-ink-secondary">
       Hier steht, was dem Monitor geschrieben wird, in eigenen Worten neu

@@ -615,6 +615,16 @@ the reasoning in full stands in that component's header comment.
   page, so a reader who arrives from a search result sees the page under
   the name every link uses. Whether this brings more readers from a search
   is not measured: the site counts the referring host, never the search.
+- **A page's name stands once, in `PAGE_NAME_DE`** (09.12.2026,
+  `app/utils/pageNames.ts`). Its H1, the footer's link, „Umgesetzt auf der
+  Seite …" on `/feedback`, its row on `/zugriffe` and the SSR smoke test
+  read it from there; a search title that differs stands beside it in
+  `PAGE_SEARCH_TITLE_DE`. Typed in up to five places, names had drifted:
+  `/zugriffe` called „Über das Projekt" „Über" and „Wege der Gesetzgebung
+  in Österreich" „Wege". Those rows now carry the full name (maintainer,
+  09.12.2026). The header's labels are the navigation's own shorter words
+  and stay in `AppHeader`. A row of `/zugriffe` that counts many pages, a
+  page that is gone or a file keeps its own label there.
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one
   you cannot act on.

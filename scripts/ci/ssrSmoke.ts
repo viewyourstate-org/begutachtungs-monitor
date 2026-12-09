@@ -79,7 +79,7 @@ import { installFetchCache } from '../lib/harnessCache'
 import { renderedTitle } from '../lib/renderedTitle'
 import { DATEN_TITLE_DE } from '../../shared/utils/daten'
 import { HOME_DE } from '../../app/utils/doors'
-import { PAGE_TITLE_DE } from '../../app/utils/pageTitles'
+import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../app/utils/pageNames'
 import { WEGE_PAGES } from '../../app/utils/wege'
 
 const port = Number(argAssigned('port') ?? 3100)
@@ -139,13 +139,13 @@ interface Route {
  */
 const ROUTES: Route[] = [
   { path: '/', title: HOME_DE.title },
-  { path: '/entwuerfe', title: PAGE_TITLE_DE['/entwuerfe'] },
+  { path: '/entwuerfe', title: PAGE_SEARCH_TITLE_DE['/entwuerfe'] },
   // Eine abgeschlossene Periode mit Stationsfilter — die andere Hälfte der
   // Liste, und die, die ohne Stationskarte anders rendert.
-  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_TITLE_DE['/entwuerfe'] },
-  { path: '/ueber', title: PAGE_TITLE_DE['/ueber'] },
-  { path: '/impressum', title: PAGE_TITLE_DE['/impressum'] },
-  { path: '/datenschutz', title: PAGE_TITLE_DE['/datenschutz'] },
+  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/entwuerfe'] },
+  { path: '/ueber', title: PAGE_NAME_DE['/ueber'] },
+  { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
+  { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },
   { path: '/quellen', title: DATEN_TITLE_DE.quellen },
   // Beide Wege-Seiten, die des Staats und die der EU: dieselbe `WegeView`,
   // aus eingecheckten Daten, ohne Upstream.

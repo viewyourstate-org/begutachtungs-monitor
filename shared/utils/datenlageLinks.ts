@@ -74,7 +74,7 @@ export function datenlageTextParts(text: string | DatenlageLinkedText): { before
  */
 export const DATENSCHUTZ_HOSTING_LINK: DatenlageLink = { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' }
 
-/** The list of drafts, `app/pages/entwuerfe/index.vue`: its address and its title. */
+/** The list of drafts: its address and its name (`PAGE_NAME_DE`, held by `tests/datenlageLinks.test.ts`). */
 const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path

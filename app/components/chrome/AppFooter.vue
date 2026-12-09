@@ -60,7 +60,8 @@
 
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { COOPERATION_DE } from '~/utils/contact'
-import { SITE_FEEDBACK_DE, SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
+import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
@@ -69,11 +70,11 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
    to it, the sources it credits, the two pages the law asks for, then
    support and the code. */
 const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
-  { label: 'Über das Projekt', to: '/ueber' },
-  ...(siteFeedback ? [{ label: SITE_FEEDBACK_DE.name, to: SITE_FEEDBACK_PATH }] : []),
-  { label: 'Quellen und Lizenzen', to: '/quellen' },
-  { label: 'Impressum', to: '/impressum' },
-  { label: 'Datenschutz', to: '/datenschutz' },
+  { label: PAGE_NAME_DE['/ueber'], to: '/ueber' },
+  ...(siteFeedback ? [{ label: PAGE_NAME_DE[SITE_FEEDBACK_PATH], to: SITE_FEEDBACK_PATH }] : []),
+  { label: PAGE_NAME_DE['/quellen'], to: '/quellen' },
+  { label: PAGE_NAME_DE['/impressum'], to: '/impressum' },
+  { label: PAGE_NAME_DE['/datenschutz'], to: '/datenschutz' },
   { label: 'Projekt unterstützen', to: '/ueber#support' },
   { label: 'Quellcode auf GitHub', href: 'https://github.com/viewyourstate-org/begutachtungs-monitor' },
 ]
