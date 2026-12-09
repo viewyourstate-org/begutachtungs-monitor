@@ -240,8 +240,10 @@ Before you start:
   checkout's modules. Let it install its own (fast, from the pnpm store), and
   remove the worktree afterwards. Use `--allow-dirty` only when the
   maintainer says so.
-- **Note the live revision** (`/srv/begutachtungs-monitor/REVISION`) so a
-  rollback has a target.
+- **Note the live revision** (`SERVER=… ./deploy/live.sh revision`) so a
+  rollback has a target. `deploy/live.sh` holds the read-only checks of the
+  server as fixed commands (`-h` lists them); use it for every check below
+  that it covers, instead of an ssh line typed by hand.
 - **A change to how documents are read** needs the heap of the new revision
   compared with the live one first: `deploy/README.md`, "Every later deploy".
 
@@ -251,13 +253,15 @@ IP.
 Afterwards, run these checks yourself instead of listing them as the
 maintainer's to-dos:
 
-1. `REVISION` on the server equals the pushed commit.
-2. Check memory with the commands in `deploy/infrastructure.md` ("Memory: is it
-   thrashing"), against the `MemoryMax=` that `bootstrap.sh` sets. The alarms
-   are the ones defined there: `workingset_refault_file` climbing, a growing
-   `full` in `memory.pressure`, or `anon` near the ceiling. A `max` count in
+1. `REVISION` on the server equals the pushed commit. `deploy/live.sh`
+   without a subcommand prints it together with what the next check needs:
+   the service state with its restarts, and memory.
+2. Check memory against the `MemoryMax=` that `bootstrap.sh` sets. The alarms
+   are the ones defined in `deploy/infrastructure.md` ("Memory: is it
+   thrashing"): `workingset_refault_file` climbing, a growing `full` in
+   `memory.pressure`, or `anon` near the ceiling. A `max` count in
    `memory.events` counts page-cache reclaim and is no alarm. Count the
-   restarts in `journalctl -u begutachtungs-monitor`.
+   restarts in the app's journal (`deploy/live.sh log --since <when>`).
 3. The prewarm finished. `deploy.sh` waits for it. A bump of a reader version
    costs a cold rebuild of several minutes. A failed prewarm does not fail the
    deploy, so read the output.
