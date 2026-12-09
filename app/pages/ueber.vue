@@ -3,10 +3,11 @@ import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
+import { PAGE_TITLE_DE } from '~/utils/pageTitles'
 import { PUBLISHER } from '~/utils/publisher'
 
 usePageSeo({
-  title: 'Über das Projekt',
+  title: PAGE_TITLE_DE['/ueber'],
   description:
     'Worum es beim Begutachtungs-Monitor geht, wie er funktioniert, woher die Daten stammen und wo seine Grenzen liegen.',
 })

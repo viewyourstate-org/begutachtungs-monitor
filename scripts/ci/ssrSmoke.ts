@@ -2,7 +2,8 @@
 /**
  * Der SSR-Rauchtest: rendert der **gebaute** Server seine Seiten wirklich?
  *
- * Usage:  npx vite-node scripts/ci/ssrSmoke.ts -- [--port=3100] [--cache=.cache/ssr-cassette]
+ * Usage:  pnpm ci:ssr-smoke [--port=3100] [--cache=.cache/ssr-cassette]
+ *         (mit `-c vitest.config.ts`: die Seitentitel kommen aus `app/` und `shared/`)
  *         (setzt `pnpm build` voraus — die Prüfung gilt `.output/`, nicht dem Dev-Server)
  *
  * **Die zweite Hälfte einer Fehlerklasse, die zweimal ausgeliefert wurde.**
@@ -45,6 +46,14 @@
  * still leer bleibt, antwortet 200. Das Merkmal ist deshalb der `<title>`,
  * den die Seite selbst setzt — die Fehlerseite trägt ihn nicht.
  *
+ * Der erwartete Titel kommt aus derselben Konstante, die die Seite an
+ * `usePageSeo` gibt, nie aus einer Abschrift (09.12.2026). Viermal
+ * (30.09., 17.11., 30.11., 09.12.2026) wurde ein Titel umformuliert, und der
+ * Lauf war in der Nacht darauf rot, ohne dass eine Seite kaputt war. Geprüft
+ * wird, dass der Text im `<title>` den Titel enthält: wie die Vorlage in
+ * `app/app.vue` ihn ergänzt, bleibt deren Sache (die Startseite folgt ihr
+ * nicht).
+ *
  * Die zwei Detailseiten stehen NICHT mit fester Nummer hier. Eine
  * Geschäftszahl, die im Jänner aus der Liste fällt, ist eine rote Nacht ohne
  * Befund; sie werden deshalb aus der Liste des laufenden Servers geholt.
@@ -67,6 +76,11 @@ import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { argAssigned } from '../lib/args'
 import { installFetchCache } from '../lib/harnessCache'
+import { renderedTitle } from '../lib/renderedTitle'
+import { DATEN_TITLE_DE } from '../../shared/utils/daten'
+import { HOME_DE } from '../../app/utils/doors'
+import { PAGE_TITLE_DE } from '../../app/utils/pageTitles'
+import { WEGE_PAGES } from '../../app/utils/wege'
 
 const port = Number(argAssigned('port') ?? 3100)
 const cache = argAssigned('cache') ?? '.cache/ssr-cassette'
@@ -109,37 +123,42 @@ async function waitForServer(): Promise<void> {
 
 interface Route {
   path: string
-  /** Was im Körper stehen muss — der `<title>`, den die Seite selbst setzt. */
-  marker: string
+  /** Was im Körper stehen muss, wörtlich: der Anfang eines Feeds, eines Kalenders. */
+  marker?: string
+  /** Was der `<title>` der Seite enthalten muss: die Konstante, die die Seite selbst setzt. */
+  title?: string
   status?: number
   /** Eine Server-Route, die JSON antwortet: der Körper muss sich als Objekt lesen lassen. */
   json?: boolean
 }
 
 /**
- * Die festen Routen: jede gerenderte Seite, die drei Server-Routen, und der
- * Fall, der KEIN 500 sein darf.
+ * Die festen Routen: eine Auswahl der Seiten, nicht jede (die Detailseiten
+ * folgen in `detailRoutes`, eine Länderseite nie), die drei Server-Routen,
+ * und der Fall, der KEIN 500 sein darf.
  */
 const ROUTES: Route[] = [
-  { path: '/', marker: '<title>Begutachtungs-Monitor · Wo Sie bei Gesetzen mitreden können</title>' },
-  { path: '/entwuerfe', marker: '<title>Gesetzesentwürfe von Bund und Ländern · Begutachtungs-Monitor</title>' },
+  { path: '/', title: HOME_DE.title },
+  { path: '/entwuerfe', title: PAGE_TITLE_DE['/entwuerfe'] },
   // Eine abgeschlossene Periode mit Stationsfilter — die andere Hälfte der
   // Liste, und die, die ohne Stationskarte anders rendert.
-  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', marker: '<title>Gesetzesentwürfe von Bund und Ländern · Begutachtungs-Monitor</title>' },
-  { path: '/ueber', marker: '<title>Über das Projekt · Begutachtungs-Monitor</title>' },
-  { path: '/impressum', marker: '<title>Impressum · Begutachtungs-Monitor</title>' },
-  { path: '/datenschutz', marker: '<title>Datenschutz · Begutachtungs-Monitor</title>' },
-  { path: '/quellen', marker: '<title>Quellen und Lizenzen · Begutachtungs-Monitor</title>' },
-  { path: '/wege', marker: '<title>Wie entsteht ein Gesetz in Österreich – und wo kann ich mich beteiligen? · Begutachtungs-Monitor</title>' },
+  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_TITLE_DE['/entwuerfe'] },
+  { path: '/ueber', title: PAGE_TITLE_DE['/ueber'] },
+  { path: '/impressum', title: PAGE_TITLE_DE['/impressum'] },
+  { path: '/datenschutz', title: PAGE_TITLE_DE['/datenschutz'] },
+  { path: '/quellen', title: DATEN_TITLE_DE.quellen },
+  // Beide Wege-Seiten, die des Staats und die der EU: dieselbe `WegeView`,
+  // aus eingecheckten Daten, ohne Upstream.
+  ...Object.values(WEGE_PAGES).map((page): Route => ({ path: page.path, title: page.searchTitle })),
   // Beide rendern aus eingecheckten Daten, ohne Upstream (20.11.2026).
-  { path: '/genauigkeit', marker: '<title>Genauigkeit der Textvergleiche · Begutachtungs-Monitor</title>' },
-  { path: '/datenlage', marker: '<title>Datenlage der Quellen · Begutachtungs-Monitor</title>' },
+  { path: '/genauigkeit', title: DATEN_TITLE_DE.genauigkeit },
+  { path: '/datenlage', title: DATEN_TITLE_DE.datenlage },
   { path: '/feed.xml', marker: '<rss' },
   { path: '/kalender.ics', marker: 'BEGIN:VCALENDAR' },
   { path: '/sitemap.xml', marker: '<urlset' },
   // Eine Nummer, die es nicht gibt, ist ein 404 und kein 500 — die
   // Unterscheidung, die `http/params.ts` für Seitenrouten trifft.
-  { path: '/entwuerfe/XXVIII/999999', marker: '', status: 404 },
+  { path: '/entwuerfe/XXVIII/999999', status: 404 },
 ]
 
 /**
@@ -166,7 +185,7 @@ async function detailRoutes(): Promise<Route[]> {
   if (first) {
     out.push({ path: `/entwuerfe/${first.gp}/${first.inr}`, marker: '<title>' })
     for (const part of ['gegenueberstellung', 'konsolidiert', 'diff', 'begruendung']) {
-      out.push({ path: `/api/drafts/${first.gp}/${first.inr}/${part}`, marker: '', json: true })
+      out.push({ path: `/api/drafts/${first.gp}/${first.inr}/${part}`, json: true })
     }
   }
   const ris = (await (await drive(`${base}/api/ris-drafts?status=all`)).json()) as {
@@ -176,7 +195,7 @@ async function detailRoutes(): Promise<Route[]> {
   if (firstRis) {
     out.push({ path: `/entwuerfe/${firstRis.id}`, marker: '<title>' })
     for (const part of ['gegenueberstellung', 'konsolidiert']) {
-      out.push({ path: `/api/ris-drafts/${firstRis.id}/${part}`, marker: '', json: true })
+      out.push({ path: `/api/ris-drafts/${firstRis.id}/${part}`, json: true })
     }
   }
   if (!first || !firstRis) {
@@ -207,13 +226,17 @@ for (const route of routes) {
     const res = await drive(`${base}${route.path}`, { signal: AbortSignal.timeout(120_000) })
     const body = await res.text()
     const readable = !route.json || isJsonObject(body)
-    const ok = res.status === want && readable && (route.marker === '' || body.includes(route.marker))
+    const hasMarker = !route.marker || body.includes(route.marker)
+    const title = renderedTitle(body)
+    const hasTitle = route.title === undefined || (title?.includes(route.title) ?? false)
+    const ok = res.status === want && readable && hasMarker && hasTitle
     line = `${ok ? '✔' : '✘'} ${String(res.status).padStart(3)}  ${route.path}  (${Date.now() - started} ms, ${body.length} B)`
     if (!ok) {
       failed++
       if (res.status !== want) line += `\n     erwartet: HTTP ${want}`
       else if (!readable) line += '\n     der Körper ist kein JSON-Objekt'
-      else line += `\n     fehlt im Körper: ${route.marker}`
+      else if (!hasMarker) line += `\n     fehlt im Körper: ${route.marker}`
+      else line += `\n     erwartet im <title>: ${route.title}\n     steht dort:        ${title ?? '(kein <title>)'}`
     }
   } catch (err) {
     failed++

@@ -21,6 +21,13 @@ skill. What an entry holds, and the other areas: `docs/decisions.md`.
 
 - **Every measurement calls the shipped function, never a copy,** and code in
   a harness that passes judgement is tested like production code (§12.12a).
+- **The nightly SSR smoke test takes a page's title from the constant the
+  page sets** (09.12.2026, `scripts/ci/ssrSmoke.ts`). Four times a title
+  was reworded and the next night was red with no page broken; each time
+  the test held a hand copy. A page the test checks keeps its title in a
+  module both import (`app/utils/pageTitles.ts` where the page has no copy
+  module of its own), and the test looks for it inside the rendered
+  `<title>`, leaving the site name's template to `app/app.vue`.
 - **A harness resolves a law as the page does** (21.11.2026,
   `scripts/lib/productionSources.ts`). A failed lookup counts as a draft not
   reached, never as a law that does not exist.

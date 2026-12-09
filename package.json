@@ -68,7 +68,7 @@
     "corpus:wege-nutzung": "vite-node scripts/corpus/wegeNutzung.ts --",
     "corpus:datenlage": "vite-node -c vitest.config.ts scripts/corpus/datenlage.ts --",
     "ci:annex-drift": "vite-node scripts/ci/annexDrift.ts --",
-    "ci:ssr-smoke": "vite-node scripts/ci/ssrSmoke.ts --",
+    "ci:ssr-smoke": "vite-node -c vitest.config.ts scripts/ci/ssrSmoke.ts --",
     "ci:gate-record": "vite-node -c vitest.config.ts scripts/ci/gateGoldenRecord.ts --",
     "feedback:month": "vite-node scripts/feedback/month.ts --",
     "feedback:browser-check": "vite-node scripts/feedback/browserCheck.ts --",

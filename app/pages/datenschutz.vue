@@ -64,9 +64,10 @@
  */
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
+import { PAGE_TITLE_DE } from '~/utils/pageTitles'
 
 usePageSeo({
-  title: 'Datenschutz',
+  title: PAGE_TITLE_DE['/datenschutz'],
   description:
     'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, ein Cookie nur für die Auswahl der Quellen – und warum Privatpersonen nicht namentlich genannt werden.',
 })
