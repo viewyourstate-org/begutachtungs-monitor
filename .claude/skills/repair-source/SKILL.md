@@ -195,8 +195,9 @@ Report in English and in plain words, in this order:
    less, a sentence on a legal page with its old and new wording, a name
    newly shown, a new source, a question to the publisher.
 
-Commit, merge, push and deploy each wait for the maintainer's word (`ship`
-skill). Write nothing on the issue, which is public, unless he asks, and
+The commit of your own finished fix needs no word; merge, push and deploy
+each wait for the maintainer's (`ship` skill). Write nothing on the issue,
+which is public, unless he asks, and
 never close it by hand: the probe closes it once the source reads, and an
 issue closed while the source still fails is opened again as a new alarm.
 After the deploy, check that the issue did close, and read the journal for

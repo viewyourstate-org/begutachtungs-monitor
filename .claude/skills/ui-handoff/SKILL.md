@@ -82,7 +82,9 @@ In this order:
    wording, with the place it stands. `/ueber` says a person has read every
    text of the site, and that holds only if none goes live unread
    (`docs/decisions/legal.md`). Say so when there is none.
-6. **State:** uncommitted, and which preview servers or worktrees are still
+6. **State:** the commit on the branch (`ship`: your own finished work is
+   committed once the checks are green, without asking), or why something
+   is still uncommitted, and which preview servers or worktrees are still
    running. Clean them up unless they are needed for the review.
-7. **One closing question** ("Should I commit?") that a single "yes" can
-   answer. Committing then follows the `ship` skill.
+7. **One closing question** that a single "yes" can answer, about the next
+   step, which is the maintainer's: usually "Should I ship it?".

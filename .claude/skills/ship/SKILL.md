@@ -5,10 +5,18 @@ description: Commit, review, merge, clean up, push and deploy changes to the Beg
 
 # Ship
 
-Work happens on a local branch. The steps run in this order, and each needs
-its own word from the maintainer:
+Work happens on a local branch. The steps run in this order. The commit
+needs no word from the maintainer; each of the others needs its own:
 
-1. **Commit:** commit on the branch, then stop.
+1. **Commit:** when a piece of your own work is finished and the checks are
+   green, commit it on the branch without asking, say what you committed,
+   then stop (maintainer, 09.12.2026: the commit is local, the branch is
+   never pushed, and the review comes before the merge; in two weeks 47
+   questions „may I commit?" had been answered with a bare „yes"). This
+   covers your own changes only. A change in the tree that you did not
+   make is committed only when the maintainer names it: on 04.12.2026
+   „commit and bring it on main" was read as covering a file another
+   process had changed, and the commit had to be undone.
 2. **Merge:** merge the branch into `main` locally (step 5), then clean up
    (step 5a).
 3. **Push:** push `main`. If the work is still on an unmerged branch,

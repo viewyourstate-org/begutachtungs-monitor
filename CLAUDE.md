@@ -140,9 +140,11 @@ Rules in full: `docs/decisions/framing.md`.
   work that continues an existing branch stays on it.
   A branch is reviewed once, after its work is committed and before the
   merge into `main` (skill `branch-review`).
-  Commit, merge, push and deploy each need their own go-ahead from the
-  maintainer (skill `ship`). Others edit
-  this checkout at the same time: commit only your own hunks, and never
+  A session commits its own finished work on the branch without asking,
+  once the checks are green, and says what it committed. Merge, push and
+  deploy each need their own go-ahead from the maintainer (skill `ship`).
+  Others edit this checkout at the same time: commit only your own hunks,
+  a change you did not make only when the maintainer names it, and never
   `git stash`, reset or otherwise move the working tree.
 - **No Claude attribution** in commits or pull requests.
   `.claude/settings.json` turns it off; never add it by hand.

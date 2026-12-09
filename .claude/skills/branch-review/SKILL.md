@@ -183,9 +183,10 @@ In this order, in plain words:
    sees what was considered.
 6. **Checks:** what ran and its result; what was not checked (a real phone,
    a screen reader, a live upstream source, the corpus comparison).
-7. **State:** uncommitted, other people's files left alone, worktrees or
-   servers still running. Close with one question a single „yes" answers,
-   usually „Should I commit?".
+7. **State:** what you committed (the fixes, once no decision is open;
+   `ship`, step 4, needs no word for your own work), other people's files
+   left alone, worktrees or servers still running. Close with one question
+   a single „yes" answers, usually „Should I merge it into `main`?".
 
 **Mark the review.** `ship` merges a branch only when its newest commit
 carries the review's note, a local git note that is never pushed. When the
