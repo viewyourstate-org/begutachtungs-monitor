@@ -216,21 +216,12 @@ session, no file under `private/`.
   are not yours, ask before pushing them along.
 - If the pre-push hook rejects the push, fix it on the branch and merge
   again. Amend only commits that were never pushed.
-- The hook checks the working copy the push starts from, not the commits.
-  Twice on 02.12.2026 it failed on a commit whose tests were green, each
-  time because of that working copy:
-  - **Push from the main checkout, not from a linked worktree.** Started
-    from a scratch worktree the hook fails on
-    `tests/harnessRecord.test.ts`, „does not know the commit outside a
-    checkout": git hands a hook its own directory, so the test's git call
-    outside the checkout finds a repository after all.
-  - **`tests/templateImports.test.ts` red in the main checkout and green
-    elsewhere** means the list of auto-imported components in `.nuxt/` is
-    stale. The dev server writes it; after a merge that adds components
-    it knows them only once that server was restarted. Ask the maintainer
-    to restart it, then push.
-
-  Neither is a reason for `--no-verify`; that needs the maintainer's word.
+- The hook runs the five checks on the pushed commit itself, in a temporary
+  copy it makes and removes (since 09.12.2026; about a minute). What the
+  folder the push starts from holds, its branch, its uncommitted work, its
+  `.nuxt`, no longer matters, so a push may start from any working copy and
+  nobody has to restart a dev server first. A refusal is therefore about
+  the commit. `--no-verify` needs the maintainer's word.
 - If `gh` holds several accounts, run each `gh` command with the repo owner's
   token, as in `GH_TOKEN=$(gh auth token -u <owner>) gh …`. Never run
   `gh auth switch`, because it changes the account for every checkout on the
