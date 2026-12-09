@@ -127,6 +127,11 @@ describe('house rules', () => {
     expect(breaks('detail-section-shell', '<SectionHeading id="a-heading" anchor="a">A</SectionHeading>', 'app/components/land/LandLawPage.vue')).toBe(true)
     expect(breaks('detail-section-shell', '<DetailSection id="begutachtung" heading="Die Begutachtung">', 'app/components/land/LandLawPage.vue')).toBe(false)
     expect(breaks('detail-door-card', '<DoorCard :door="door" />', 'app/pages/entwuerfe/[id].vue')).toBe(true)
+    // A lead for the review, not a failure: a `dl` drawn as rows, also with a bound class.
+    expect(breaks('object-list-as-dl', '<dl class="mt-1 divide-y divide-hairline border-y border-hairline text-sm">', 'app/pages/zahlen.vue')).toBe(true)
+    expect(breaks('object-list-as-dl', "<dl :class=\"['divide-y divide-hairline text-sm', !flush && 'border-y']\">", 'app/components/x.vue')).toBe(true)
+    expect(breaks('object-list-as-dl', '<dl class="grid grid-cols-[auto_1fr] gap-x-4">', 'app/pages/quellen.vue')).toBe(false)
+    expect(rule('object-list-as-dl').enforced).toBe(false)
     // The skeleton draws what the detail pages may not; the list pages keep their width.
     expect(ruleCovers(rule('detail-door-card'), 'app/components/detail/DetailSection.vue')).toBe(false)
     expect(ruleCovers(rule('detail-section-shell'), 'app/components/eu/EuFensterList.vue')).toBe(false)

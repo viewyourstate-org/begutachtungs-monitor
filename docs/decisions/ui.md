@@ -739,7 +739,9 @@ the reasoning in full stands in that component's header comment.
   Vorlagen left out for a draft before the cut or of an earlier period
   stand in a `dl` of number and reason, because what stands of each is why
   it is in no row, not the Vorlage. The Vorlagen of several ministries
-  above them are rows (maintainer, 06.12.2026).
+  above them are rows (maintainer, 06.12.2026). The branch review is shown
+  every added `dl` that is drawn as rows (house rule `object-list-as-dl`,
+  a lead and not a failure, since a `dl` of facts looks the same).
 - **Every multi-colour categorical palette passes the palette validator;**
   text never carries the data colour.
 - **Parts of one whole are one stacked bar; rows compared with each other

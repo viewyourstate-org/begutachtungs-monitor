@@ -263,6 +263,16 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     why: 'A shared useFetch key keeps the options of its first registration (CLAUDE.md, gotchas).',
   },
   {
+    id: 'object-list-as-dl',
+    // The shape both hand-built lists of 06.12.2026 had. Not enforced: five
+    // `dl`s of facts about one object are drawn the same way.
+    pattern: /<dl\b[^>]*\bdivide-y\b/,
+    files: ['app/'],
+    codeOnly: true,
+    enforced: false,
+    why: 'A list of drafts, Vorlagen or laws is EntryItem rows in an EntryList, never a `dl` drawn as rows; a `dl` of facts about one object is fine (docs/decisions/ui.md, „The rows behind a figure are the list\'s rows").',
+  },
+  {
     id: 'type-escape',
     pattern: /\bas any\b|:\s*any\b|@ts-expect-error|eslint-disable/,
     files: SOURCE,
