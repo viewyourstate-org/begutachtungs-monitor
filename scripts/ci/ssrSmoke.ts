@@ -79,7 +79,7 @@ import { installFetchCache } from '../lib/harnessCache'
 import { renderedTitle } from '../lib/renderedTitle'
 import { DATEN_TITLE_DE } from '../../shared/utils/daten'
 import { HOME_DE } from '../../app/utils/doors'
-import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../app/utils/pageNames'
+import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../shared/utils/pageNames'
 import { WEGE_PAGES } from '../../app/utils/wege'
 
 const port = Number(argAssigned('port') ?? 3100)

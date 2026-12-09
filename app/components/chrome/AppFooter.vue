@@ -60,7 +60,7 @@
 
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { COOPERATION_DE } from '~/utils/contact'
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { SITE_FEEDBACK_PATH } from '~/utils/siteFeedback'
 
 const contact = useContact()

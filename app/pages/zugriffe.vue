@@ -25,7 +25,7 @@ import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
@@ -54,8 +54,10 @@ const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
 
 /**
  * Names for the page classes of `server/utils/zaehlung/klassen.ts`. A class
- * that is one page carries that page's name (`PAGE_NAME_DE`, 09.12.2026);
- * a class of many pages, a page that is gone, or a file is named here.
+ * that counts one page carries that page's name (`PAGE_NAME_DE`,
+ * 09.12.2026); a class of many pages, a page that is gone, or a file is
+ * named here. The two lists are „Liste der …" here, not their name: the
+ * table counts their single pages in rows beside them.
  */
 const KLASSE_NAME: Record<string, string> = {
   start: PAGE_NAME_DE['/'],
@@ -67,7 +69,8 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted on their own since 15.11.2026; before, under „Andere Seiten".
   anliegen: `Liste der ${ANLIEGEN_SECTION_DE}`,
   'anliegen-gegenstand': 'Petitionen, Bürgerinitiativen, Volksbegehren und Petitionen an den Bundesrat',
-  'eu-recht': PAGE_NAME_DE['/eu-recht'],
+  // The overview and every act's page (`klassen.ts`), so not the overview's name.
+  'eu-recht': 'EU-Recht',
   // Counted on their own since 15.11.2026.
   'eu-initiative': 'Vorhaben der EU-Kommission',
   'eu-vorschlag': 'Vorschläge der EU-Kommission',

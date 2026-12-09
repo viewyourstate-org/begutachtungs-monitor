@@ -25,6 +25,7 @@ import {
   type SiteFeedbackRequest,
 } from '#shared/utils/siteFeedback'
 import { formatNumberDe } from '#shared/utils/format'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 /** The page the button leads to without JavaScript, and that lists what came in. */
 export const SITE_FEEDBACK_PATH = '/feedback'
@@ -35,7 +36,7 @@ export const SITE_FEEDBACK_PATH = '/feedback'
  */
 export const SITE_FEEDBACK_DE = {
   /** The button's name, and the dialog's heading. */
-  name: 'Feedback zum Monitor',
+  name: PAGE_NAME_DE['/feedback'],
   /** What the button shows below `sm`; contained in its name (WCAG 2.5.3). */
   short: 'Feedback',
   close: 'Schließen',

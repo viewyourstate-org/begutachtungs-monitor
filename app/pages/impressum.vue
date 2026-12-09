@@ -40,7 +40,7 @@
  * personally: `#shares` says both, in the same words as `/ueber#support`
  * and `/datenschutz#donations`. Change the three together.
  */
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER, boardLineOf } from '~/utils/publisher'
 
 usePageSeo({

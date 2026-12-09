@@ -36,7 +36,7 @@ import type { SiteFeedbackEntriesFile, SiteFeedbackGroupsFile } from '#shared/ut
 import { siteFeedbackView } from '#shared/utils/siteFeedbackRounds'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { todayIso } from '#shared/utils/format'
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { siteFeedbackStateDe } from '~/utils/siteFeedbackPage'
 
 if (!isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)) {

@@ -3,7 +3,7 @@ import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER } from '~/utils/publisher'
 
 usePageSeo({

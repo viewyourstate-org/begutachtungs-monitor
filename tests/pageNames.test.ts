@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { euWegePath } from '../shared/utils/eu'
 import { SITE_PAGE_TEMPLATES } from '../shared/utils/sitePages'
-import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../app/utils/pageNames'
+import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../shared/utils/pageNames'
 import { WEGE_PAGES } from '../app/utils/wege'
 
 /**
@@ -21,6 +23,14 @@ describe('PAGE_NAME_DE', () => {
     expect(Object.keys(PAGE_NAME_DE)).toContain(euWegePath())
     for (const page of Object.values(WEGE_PAGES)) {
       expect(PAGE_NAME_DE[page.path as keyof typeof PAGE_NAME_DE]).toBe(page.title)
+    }
+  })
+
+  it('is the H1 of the pages whose name is written in the list', () => {
+    const pages = { '/entwuerfe': 'entwuerfe/index.vue', '/ueber': 'ueber.vue', '/impressum': 'impressum.vue', '/datenschutz': 'datenschutz.vue', '/feedback': 'feedback.vue' } as const
+    for (const [path, file] of Object.entries(pages)) {
+      const source = readFileSync(join(import.meta.dirname, '..', 'app', 'pages', file), 'utf8')
+      expect(source, file).toMatch(new RegExp(`<h1 class="page-title">\\s*\\{\\{ PAGE_NAME_DE\\['${path}'\\] \\}\\}\\s*</h1>`))
     }
   })
 

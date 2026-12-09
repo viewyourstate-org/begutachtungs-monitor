@@ -53,6 +53,7 @@ import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laende
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euPath, euWegePath } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
+import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { SECOND_ROUND_CLAUSE, type StationId } from './spine'
 import { draftFiltersFromQuery, draftUrlQuery } from './draftFilters'
 import { EU_BUERGERINITIATIVE_DE } from './euBuergerinitiative'
@@ -1502,8 +1503,8 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
 
 export const WEGE_COPY = {
   // „Der Weg eines Entwurfs" until 16.11.2026: it named two of the page's six blocks. An Anliegen, an EU act and a Citizens' Initiative are no Entwurf.
-  // The name of every jurisdiction's page; its H1 adds where (`WegePage.title`), so the place never becomes part of the name.
-  title: 'Wege der Gesetzgebung',
+  // The stem of every jurisdiction's page name; the name adds where (`PAGE_NAME_DE`, `WegePage.title`).
+  title: WEGE_NAME_STEM_DE,
   lede: 'Welche Stationen ein Text durchläuft, bis er gilt – und wo Sie sich beteiligen können.',
   notFollowedPrefix: 'nicht im Monitor',
   selected: 'dieser Weg',
@@ -1567,7 +1568,7 @@ export interface WegSeam {
  * directly and not every one draws rules.
  */
 /** The EU page's H1, and the words of the link that leads to it. */
-const EU_WEGE_TITLE = `${WEGE_COPY.title} in der EU`
+const EU_WEGE_TITLE = PAGE_NAME_DE['/eu-recht/wege']
 
 export const WEG_SEAMS: readonly WegSeam[] = [
   {
@@ -1652,7 +1653,7 @@ export interface WegeExplainer {
  */
 export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | 'searchTitle' | 'lede' | 'description' | 'explainer'>> = {
   [WEGE_STATE]: {
-    title: `${WEGE_COPY.title} in ${EU_MEMBER_STATE_NAME_DE}`,
+    title: PAGE_NAME_DE[WEGE_PATH],
     searchTitle: `Wie entsteht ein Gesetz in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`,
     lede: WEGE_COPY.lede,
     description:

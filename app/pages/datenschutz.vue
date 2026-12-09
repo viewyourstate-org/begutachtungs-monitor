@@ -64,7 +64,7 @@
  */
 import { isSiteFeedbackOn, SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import { REPORT_LABEL_DE } from '~/utils/contact'
-import { PAGE_NAME_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],

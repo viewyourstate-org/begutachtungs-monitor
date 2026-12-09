@@ -1,0 +1,61 @@
+/**
+ * The site's pages by the name they carry, and the search title where it
+ * differs (09.12.2026). One entry per page without a changing part, so a
+ * page is called the same wherever it is named: its H1, the footer, the
+ * link on `/datenlage`, „Umgesetzt auf der Seite …" on `/feedback`, its
+ * row on `/zugriffe`, and the nightly SSR smoke test
+ * (`scripts/ci/ssrSmoke.ts`), which looks for the page's title in the
+ * rendered `<title>`. Until then a name was typed in up to six places, and
+ * they had drifted: `/zugriffe` called „Über das Projekt" „Über".
+ *
+ * A page whose copy keeps its name in a light module of `shared/` points
+ * to it (`DATEN_TITLE_DE`, `EU_PAGE_TITLE_DE`, `ANLIEGEN_SECTION_DE`); every
+ * other name is written here, and its page's copy reads it from here
+ * (`WEGE_PAGES`, `SEARCH_DE`, `SITE_FEEDBACK_DE`). The direction matters:
+ * the footer reads this list on every page, so it imports no page's code.
+ *
+ * Not every entry is an H1. The home page's H1 and `<title>` are its
+ * promise (`HOME_DE`); „Startseite" is what a count or a concern calls it.
+ * The header's labels are the navigation's own shorter words („Wege",
+ * „Daten") and stay in `AppHeader.vue`. A page of one draft, law or
+ * Anliegen has no name here.
+ *
+ * A search title differs from the name only where the name is the
+ * monitor's own word and a reader searches in others (`docs/decisions/ui.md`,
+ * „A page's search title may differ from its name"). The routes pages keep
+ * theirs in `WEGE_PAGES` (`searchTitle`), the home page's in `HOME_DE`.
+ *
+ * Pure module.
+ */
+import { ANLIEGEN_SECTION_DE } from './anliegen'
+import { DATEN_DE, DATEN_TITLE_DE } from './daten'
+import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from './eu'
+
+/** The stem of every routes page's name; each name adds where. */
+export const WEGE_NAME_STEM_DE = 'Wege der Gesetzgebung'
+
+export const PAGE_NAME_DE = {
+  '/': 'Startseite',
+  '/entwuerfe': 'Entwürfe',
+  '/anliegen': ANLIEGEN_SECTION_DE,
+  '/eu-recht': EU_PAGE_TITLE_DE,
+  '/wege': `${WEGE_NAME_STEM_DE} in ${EU_MEMBER_STATE_NAME_DE}`,
+  '/eu-recht/wege': `${WEGE_NAME_STEM_DE} in der EU`,
+  '/daten': DATEN_DE.title,
+  '/zahlen': DATEN_TITLE_DE.zahlen,
+  '/quellen': DATEN_TITLE_DE.quellen,
+  '/datenlage': DATEN_TITLE_DE.datenlage,
+  '/genauigkeit': DATEN_TITLE_DE.genauigkeit,
+  '/rechtslage': DATEN_TITLE_DE.rechtslage,
+  '/zugriffe': DATEN_TITLE_DE.zugriffe,
+  '/suche': 'Suche',
+  '/ueber': 'Über das Projekt',
+  '/impressum': 'Impressum',
+  '/datenschutz': 'Datenschutz',
+  '/feedback': 'Feedback zum Monitor',
+} as const satisfies Readonly<Record<string, string>>
+
+/** The search titles that differ from the page's name. */
+export const PAGE_SEARCH_TITLE_DE = {
+  '/entwuerfe': 'Gesetzesentwürfe von Bund und Ländern',
+} as const satisfies Readonly<Partial<Record<keyof typeof PAGE_NAME_DE, string>>>

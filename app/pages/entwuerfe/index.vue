@@ -17,7 +17,7 @@ import {
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { cutKeeping } from '~/utils/pagedList'
-import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '~/utils/pageNames'
+import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'

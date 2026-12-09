@@ -21,6 +21,7 @@
 import type { EuActSummary } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 import { listDe } from './geltendeFassung'
 import { formatNumberDe } from '#shared/utils/format'
@@ -53,7 +54,7 @@ export const SEARCH_TYPING_MS = 400
 const count = (n: number) => `${formatNumberDe(n)} Treffer`
 
 export const SEARCH_DE = {
-  title: 'Suche',
+  title: PAGE_NAME_DE['/suche'],
   lede: 'In den Entwürfen und Gesetzen, den Anliegen an das Parlament und im EU-Recht.',
   field: 'Entwürfe, Anliegen und EU-Recht durchsuchen',
   submit: 'Suchen',

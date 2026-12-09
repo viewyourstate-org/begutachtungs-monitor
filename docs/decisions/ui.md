@@ -616,15 +616,22 @@ the reasoning in full stands in that component's header comment.
   the name every link uses. Whether this brings more readers from a search
   is not measured: the site counts the referring host, never the search.
 - **A page's name stands once, in `PAGE_NAME_DE`** (09.12.2026,
-  `app/utils/pageNames.ts`). Its H1, the footer's link, „Umgesetzt auf der
-  Seite …" on `/feedback`, its row on `/zugriffe` and the SSR smoke test
-  read it from there; a search title that differs stands beside it in
-  `PAGE_SEARCH_TITLE_DE`. Typed in up to five places, names had drifted:
-  `/zugriffe` called „Über das Projekt" „Über" and „Wege der Gesetzgebung
-  in Österreich" „Wege". Those rows now carry the full name (maintainer,
-  09.12.2026). The header's labels are the navigation's own shorter words
-  and stay in `AppHeader`. A row of `/zugriffe` that counts many pages, a
-  page that is gone or a file keeps its own label there.
+  `shared/utils/pageNames.ts`). Its H1, the footer's link, the link on
+  `/datenlage`, „Umgesetzt auf der Seite …" on `/feedback`, its row on
+  `/zugriffe` and the SSR smoke test read it from there; a search title
+  that differs stands beside it in `PAGE_SEARCH_TITLE_DE`. Typed in up to
+  six places, names had drifted: `/zugriffe` called „Über das Projekt"
+  „Über" and „Wege der Gesetzgebung in Österreich" „Wege"; those rows now
+  carry the full name (maintainer, 09.12.2026), and „Umgesetzt auf der
+  Seite …" names `/wege` with its place too. The list is plain text in
+  `shared/`, and a page's copy module reads its name from it, never the
+  other way: the footer reads the list on every page, and an import of
+  `wege.ts` or the search there put their code into every page's first
+  load. The header's labels are the navigation's own shorter words and
+  stay in `AppHeader`. A row of `/zugriffe` that counts many pages („EU-Recht":
+  the overview and every act), a page that is gone or a file keeps its own
+  label there, and so do the two lists („Liste der Entwürfe"), whose single
+  pages are counted in rows beside them.
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one
   you cannot act on.

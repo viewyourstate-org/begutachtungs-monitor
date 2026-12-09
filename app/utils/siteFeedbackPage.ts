@@ -47,7 +47,7 @@ import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/site
 import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/siteFeedbackRounds'
 import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
-import { PAGE_NAME_DE } from './pageNames'
+import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 /** The tabs, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {

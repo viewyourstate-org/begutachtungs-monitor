@@ -37,6 +37,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG, SOURCE_PARAM } from './laender'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
+import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
 
@@ -74,8 +75,8 @@ export function datenlageTextParts(text: string | DatenlageLinkedText): { before
  */
 export const DATENSCHUTZ_HOSTING_LINK: DatenlageLink = { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' }
 
-/** The list of drafts: its address and its name (`PAGE_NAME_DE`, held by `tests/datenlageLinks.test.ts`). */
-const DRAFTS_LIST = { path: '/entwuerfe', title: 'Entwürfe' } as const
+/** The list of drafts: its address and its name. */
+const DRAFTS_LIST = { path: '/entwuerfe', title: PAGE_NAME_DE['/entwuerfe'] } as const
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
 
