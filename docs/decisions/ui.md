@@ -622,7 +622,9 @@ the reasoning in full stands in that component's header comment.
   that differs stands beside it in `PAGE_SEARCH_TITLE_DE`. Typed in up to
   six places, names had drifted: `/zugriffe` called „Über das Projekt"
   „Über" and „Wege der Gesetzgebung in Österreich" „Wege"; those rows now
-  carry the full name (maintainer, 09.12.2026), and „Umgesetzt auf der
+  carry the full name (maintainer, 09.12.2026; the row of `/wege` also
+  holds the EU's routes of 14. and 15.11.2026, before they had a page of
+  their own, and keeps the name anyway), and „Umgesetzt auf der
   Seite …" names `/wege` with its place too. The list is plain text in
   `shared/`, and a page's copy module reads its name from it, never the
   other way: the footer reads the list on every page, and an import of
