@@ -249,7 +249,7 @@ async function runBuild(gp: string): Promise<EuMapBuildReport> {
     let bundLand: { run: () => Promise<BundLandBuildReport> } | null = null
     try {
       const { items, sources } = await readLaenderInWindow(window, 'all')
-      const unavailable = sources.filter((s) => s.state === 'unavailable').map((s) => s.land)
+      const unavailable = sources.filter((s) => s.state !== 'ok').map((s) => s.land)
       const bl = await bundLandPopulation(gp, items)
       const [eu, blReport] = await runAligned([{ store, jobs: landJobs(items), label: 'eu-karte' }, bl], LAND_CONCURRENCY)
       laender = eu!
@@ -360,7 +360,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
     ris: risOnly.items,
     outcomes,
     laender: laender.items,
-    unavailableLands: laender.sources.filter((s) => s.state === 'unavailable').map((s) => s.land),
+    unavailableLands: laender.sources.filter((s) => s.state !== 'ok').map((s) => s.land),
     today: todayIso(),
   })
   // A day — or a Vorlage's Kundmachung — nobody answered is not a failure

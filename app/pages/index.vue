@@ -323,7 +323,7 @@ function unreadableOf(sources: readonly LandSourceState[] | undefined, state: Ha
   if (!chosenLaender.value.length || state === 'off' || state === 'loading') return []
   return chosenLaender.value
     .map((land) => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable' as const, listUrl: null })
-    .filter((s) => s.state === 'unavailable')
+    .filter((s): s is typeof s & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
 }
 const unreadableLaender = computed(() => unreadableOf(laender.value?.sources, laenderState.value))
 /* The Länder's request failed as a whole (06.12.2026, `LaenderFailedNote`):
@@ -872,7 +872,7 @@ function submitSearch() {
             class="mt-2 text-sm text-ink-muted"
             @retry="refreshLaender()"
           />
-          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
             {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
               <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
           </GapNote>

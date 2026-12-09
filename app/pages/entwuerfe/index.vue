@@ -711,7 +711,7 @@ const statementsSortNote = computed(() => {
           class="text-sm text-ink-muted"
           @retry="retryLaender()"
         />
-        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" kind="unavailable" class="text-sm text-ink-muted">
+        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" class="text-sm text-ink-muted">
           {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
             <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
         </GapNote>

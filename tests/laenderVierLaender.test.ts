@@ -7,9 +7,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bgldNextPage, bgldSubmitter, bgldUnidYear, parseBgldPage } from '../server/utils/laender/burgenland'
+import { BGLD_CURRENT, bgldNextPage, bgldSubmitter, bgldUnidYear, parseBgldPage } from '../server/utils/laender/burgenland'
 import { draftKindOfTitle, landDate } from '../server/utils/laender/draftKind'
-import { LandSourceError } from '../server/utils/laender/gate'
+import { LandEntryError, LandSourceError, landSourceStateOf } from '../server/utils/laender/gate'
 import { noeDraftUrl, parseNoeDraftPage, parseNoeList } from '../server/utils/laender/niederoesterreich'
 import { LandSiteBlockedError, LandSiteBusyError, SitePacer, documentLink, documentLinkParts } from '../server/utils/laender/session'
 import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, STMK_SEARCH_BODY, droppedConnection, stmkRowsOf } from '../server/utils/laender/steiermark'
@@ -97,6 +97,28 @@ describe('Burgenland', () => {
   it('refuses a page that is not the list', () => {
     expect(() => parseBgldPage('<html><h1>Wartung</h1></html>', 'https://apps.bgld.gv.at/x')).toThrow(LandSourceError)
   })
+
+  // An empty list is „none" only without a trace of an entry (09.12.2026).
+  it('fails where the panels changed form, rather than read „no draft"', () => {
+    const changed = fx('burgenland-aktuell-2026-10-30.html').replace(/<div class="panel panel-default">/g, '<div class="card">')
+    expect(() => parseBgldPage(changed, BGLD_CURRENT)).toThrow(LandEntryError)
+  })
+
+  it('reads the running list with no panel under its heading as empty', () => {
+    const html = fx('burgenland-aktuell-2026-10-30.html')
+    const parts = html.split('<div class="panel panel-default">')
+    // Each panel runs to the next; the last ends where the page's closing markup begins, after its list of documents.
+    const last = parts.at(-1)!
+    const tail = last.slice(last.lastIndexOf('</ul>') + '</ul>'.length)
+    const empty = parts[0] + tail
+    expect(empty).not.toMatch(/computedField1|Begutachtungsfrist/)
+    expect(parseBgldPage(empty, BGLD_CURRENT)).toEqual([])
+  })
+
+  it('holds only the running list to the rule: an archive view in a changed form stays empty, as before', () => {
+    const changed = fx('burgenland-abgeschlossen-gesetz-2026-2026-10-30.html').replace(/fldFile/g, 'datei')
+    expect(parseBgldPage(changed, 'https://apps.bgld.gv.at/x', 'gesetz')).toEqual([])
+  })
 })
 
 describe('Niederösterreich', () => {
@@ -132,6 +154,22 @@ describe('Niederösterreich', () => {
   it('refuses a page that is not the list', () => {
     expect(() => parseNoeList('<p>Diese Seite ist aus sicherheitstechnischen Gründen nicht erreichbar.</p>')).toThrow(LandSourceError)
   })
+
+  // An empty list is „none" only without a trace of an entry (09.12.2026).
+  it('fails where every entry changed form, rather than read „no draft"', () => {
+    const changed = fx('niederoesterreich-liste-2026-10-30.html').replace(/bis (\d{4})-(\d{2})-(\d{2}):/g, 'bis $3.$2.$1:')
+    expect(() => parseNoeList(changed)).toThrow(LandEntryError)
+  })
+
+  it('reads a list with only the information page as empty', () => {
+    const html = fx('niederoesterreich-liste-2026-10-30.html')
+    const onlyInfo = html.replace(/<a href="\/noe\/Kontakt-Landesverwaltung\/(?!Buergerbegutachtung_Allgemeininfo)[^"]+" class="article-link">[\s\S]*?<\/a>/g, '')
+    expect(onlyInfo).not.toBe(html)
+    expect(parseNoeList(onlyInfo)).toEqual([])
+    // Renamed at one end only, the information page is still told apart.
+    expect(parseNoeList(onlyInfo.replace(/Buergerbegutachtung_Allgemeininfo1/g, 'Buergerbegutachtung_Information'))).toEqual([])
+    expect(parseNoeList(onlyInfo.replace(/Allgemeine Informationen - Bürgerbegutachtung/g, 'Bürgerbegutachtung: So geht es'))).toEqual([])
+  })
 })
 
 describe('Vorarlberg', () => {
@@ -155,6 +193,22 @@ describe('Vorarlberg', () => {
 
   it('refuses a page without its heading', () => {
     expect(() => parseVbgList('<h1>Seite nicht gefunden</h1>')).toThrow(LandSourceError)
+  })
+
+  // An empty list is „none" only without a trace of an entry (09.12.2026).
+  it('fails where the entries lost their headings, rather than read „no draft"', () => {
+    const changed = fx('vorarlberg-2026-10-30.html').replace(/<h4>([\s\S]*?)<\/h4>/g, '<h3>$1</h3>')
+    expect(() => parseVbgList(changed)).toThrow(LandEntryError)
+  })
+
+  it('reads the heading with nothing under it as empty, an image under it included', () => {
+    const html = fx('vorarlberg-2026-10-30.html')
+    const start = html.indexOf('Begutachtungsverfahren zu einem Gesetzesentwurf')
+    const end = html.indexOf('class="contacts', start)
+    const empty = html.slice(0, start) + 'Begutachtungsverfahren zu einem Gesetzesentwurf im Gange:&nbsp;</h3> <p> </p> <div ' + html.slice(end)
+    expect(parseVbgList(empty)).toEqual([])
+    const withImage = empty.replace('<p> </p>', '<p><img src="/documents/302033/0/Begutachtung.jpg/4f2a" alt="" /></p>')
+    expect(parseVbgList(withImage)).toEqual([])
   })
 
   // The door lands in the form, not on the page that links it (15.11.2026).
@@ -331,5 +385,33 @@ describe('SitePacer', () => {
     const booked = [pacer.turn(), pacer.turn(), pacer.turn()]
     await expect(pacer.turn()).rejects.toBeInstanceOf(LandSiteBusyError)
     await booked[0]
+  })
+})
+
+// „Nicht lesbar" where the Land answered with its list and an entry failed;
+// „Gerade nicht abrufbar" where the page may not be the list at all (09.12.2026).
+describe('a Land that could not be read, by whose failure', () => {
+  const thrown = (read: () => unknown) => {
+    try {
+      read()
+    } catch (e) {
+      return e
+    }
+    throw new Error('did not throw')
+  }
+
+  it('tells an unreadable entry from a page that is not the list', () => {
+    const notTheList = thrown(() => parseNoeList('<p>Wartungsarbeiten</p>'))
+    expect(notTheList).toBeInstanceOf(LandSourceError)
+    expect(notTheList).not.toBeInstanceOf(LandEntryError)
+    const vbgEntry = fx('vorarlberg-2026-10-30.html').replace('Ende der Begutachtungsfrist: <strong>10. November 2026</strong>', 'Ende der Begutachtungsfrist: <strong>bald</strong>')
+    expect(thrown(() => parseVbgList(vbgEntry))).toBeInstanceOf(LandEntryError)
+  })
+
+  it('turns the failure into the source state the page reads its lead word from', () => {
+    expect(landSourceStateOf({ status: 'fulfilled', value: [] })).toBe('ok')
+    expect(landSourceStateOf({ status: 'rejected', reason: new LandEntryError('vbg', 'Eintrag nicht lesbar') })).toBe('unreadable')
+    expect(landSourceStateOf({ status: 'rejected', reason: new LandSourceError('vbg', 'Überschrift fehlt') })).toBe('unavailable')
+    expect(landSourceStateOf({ status: 'rejected', reason: new Error('HTTP 503') })).toBe('unavailable')
   })
 })

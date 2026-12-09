@@ -508,7 +508,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const sources = laenderData.value?.sources
     return chosenLaender.value
       .map((land) => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable' as const, listUrl: null })
-      .filter((s) => s.state === 'unavailable')
+      .filter((s): s is typeof s & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
   })
   /* The Länder's request failed as a whole (06.12.2026): the list says so
    * in one sentence (`LaenderFailedNote`), not once per Land — beside the

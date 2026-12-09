@@ -35,7 +35,7 @@ import type { LandConsultation, LandDocument } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { landDate } from './draftKind'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 
 const ORIGIN = 'https://vorarlberg.at'
 export const VBG_LIST = `${ORIGIN}/-/aktuelle-begutachtungsverfahren`
@@ -110,7 +110,7 @@ export function parseVbgList(html: string): LandConsultation[] {
       const name = text(label!)
       if (url && name) documents.push({ title: /^Kunsttext$/i.test(name) ? 'Textgegenüberstellung (Kunsttext)' : name, url })
     }
-    if (!title || !deadline || !folder) throw new LandSourceError('vbg', `Eintrag nicht lesbar: ${title || '?'}`)
+    if (!title || !deadline || !folder) throw new LandEntryError('vbg', `Eintrag nicht lesbar: ${title || '?'}`)
     out.push({
       id: `vbg-${folder}`,
       land: 'vbg',
@@ -123,5 +123,10 @@ export function parseVbgList(html: string): LandConsultation[] {
       active: false,
     })
   }
+  /* An empty list is an answer only where the article shows no entry at all
+   * (09.12.2026): a Frist or a link into a numbered document folder under
+   * the heading without an `<h4>` is an entry in a form the reader does not
+   * know. An image is no trace: Liferay serves those from `/documents/` too. */
+  if (!out.length && /Begutachtungsfrist|<a href="\/documents\/\d+\/\d+\//.test(body)) throw new LandEntryError('vbg', 'Liste ohne lesbaren Eintrag')
   return out
 }

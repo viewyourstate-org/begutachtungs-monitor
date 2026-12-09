@@ -115,17 +115,17 @@ the others are the sweep's reading, each with the place to confirm it.
 
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
-| `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment | Loud for heading and Frist. ✓ Silent: a panel without the field or a draft without the UNID link is skipped, and no count or floor stops an empty list | Uptime (running list only) | none |
+| `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment | Loud for heading, Frist and an empty list that shows a Frist or the field. Silent: a single panel without the field or a draft without the UNID link is skipped beside readable ones | Uptime (running list only) | `laender.md`, „A Land's running list is empty only where …" |
 | `kaernten.ts` `parseKtnList` and the chain pages | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Uptime (running list only) | none |
 | `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
-| `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | ✓ Silent: a changed date form skips every entry, the list is empty and `ok` | Uptime (blind to this case) | none |
+| `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | Loud for an empty list beside an entry link. Silent: a single entry in a changed form is skipped beside readable ones | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `oberoesterreich.ts` | `jahr`/`nummer` links, the Frist sentence, the Landtag page's section ids | Loud for headings, Frist, an empty list. Silent: changed Landtag section ids empty its statements and steps | Uptime (lists only) | none |
 | `salzburg.ts` current list | „N Einträge" on the page | Loud (stated count) | Uptime | none |
 | `salzburg.ts` register and grouping | Table head, at least 500 rows; annex titles „… - Anlage/TGÜ" | The register's refusal is swallowed in `current()`; a new annex wording makes a draft of its own, silent | Nothing | `laender.md`, measured figures („Salzburg title search") |
 | `steiermark.ts` (PALLAST REST) | Undocumented JSON; a Stellungnahme's label starts „Stellungnahme"; `datEvaluation` will carry the Frist | Loud for shape and rows. Silent: a changed label scheme miscounts Stellungnahmen | Uptime | `laender.md`, „Steiermark is read through PALLAST's REST interface" |
 | `tirol.ts` list and Landtag record | Stated count of „Begutachtungsfrist"; the record's `Allgemein` block; the rapporteur's and vote's phrasing | Loud for the list (stated count). The record falls back to `stage: 'unknown'`; a changed vote phrase drops the vote | Uptime (list only) | `laender.md`, measured („Tirol's committee 22 of 22") |
 | `tirol.ts` Verordnungen (data.gv.at) | Keyword id, office name, a Stellungnahme's file title | Loud for the envelope and the count. Silent: a renamed keyword or office shortens the list | Nothing | none |
-| `vorarlberg.ts` `parseVbgList` | `<h4>` blocks under the heading, each with a Frist and a numbered folder | ✓ Silent: no `<h4>` gives an empty list that passes | Uptime (blind to this case) | none |
+| `vorarlberg.ts` `parseVbgList` | `<h4>` blocks under the heading, each with a Frist and a numbered folder | Loud for an empty list under a Frist or a document | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `wien.ts` | Section ids, „Auflagefrist", Stellungnahmen named `<number>s<n>.pdf` | Loud for the list. Silent: a changed file name scheme gives zero Stellungnahmen without a gap | Uptime (list only) | none |
 | `draftKind.ts`, per-Land title rules | A title names its kind in its first law word | Silent: a wrong kind picks the wrong reader and LGBl type | Nothing | none |
 | `landTguService.ts`, `texts/read.ts` | Document titles tell draft, TGÜ, Erläuterungen and letter apart | Mostly loud (a gap naming what was searched); a wrong document that looks like a draft silent | Nothing | `laender.md`, „A document a Land files as the draft but that is not one is not read as the draft" |
@@ -141,7 +141,7 @@ the others are the sweep's reading, each with the place to confirm it.
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
 | `cellar.ts`, `cellarDossier.ts`, `cellarVorschlag.ts`, `cellarUmsetzung.ts` | The `cdm:` predicates and the date types `EV`, `MA`, `PE`, inferred by measurement | Loud for a malformed answer. Silent for a renamed predicate: „unknown act", no deadline, an empty rail, a shifted date | Nothing (no Cellar probe) | `eu.md`, „An EU act has a rail of its own, read from the Cellar" |
-| `haveYourSay.ts`, `portalService.ts` | The portal's undocumented JSON; the status word `OPEN` | Loud for shape (`initiatives: null`). ✓ Silent: a renamed `OPEN` gives a well-formed empty list, which the probe takes as `ok` | Uptime (shape only) | `eu.md`, „The portal is read narrowly and gently" |
+| `haveYourSay.ts`, `portalService.ts` | The portal's undocumented JSON; the status word `OPEN` | Loud for shape (`initiatives: null`) and for rows of which none is `OPEN`. Silent: a renamed query parameter the portal answers with no rows at all | Uptime | `eu.md`, „The portal is read narrowly and gently" |
 | `portalFeedback.ts` | Feedback rows' `status`, `userType`, names | Safe: unknown rows are counted, never named | Nothing | `eu-feedback.md`, „Who is named, and what is never kept" |
 | `eciRegister.ts` | The register's shape, status words, ten step names | Loud for the list (`null`). A status rename shows the wrong stage, silent; an unknown step is said | Uptime (list only) | `eu.md`, „The European Citizens' Initiative is an object of its own" |
 | `vorblatt.ts`, `umsetzungshinweis.ts`, `actCitations.ts`, `landEuReading.ts` | The WFA's EU heading and sentences; how drafts cite acts; the Länder's EU headings | Safe: a miss means no marker, never a wrong one | Nothing | `eu.md`, „D1. The EU fact appears only as a positive finding" |
@@ -152,27 +152,20 @@ the others are the sweep's reading, each with the place to confirm it.
 The open work, roughly by what a reader would lose. Each needs a watcher
 or a sentence in its area file saying why none.
 
-1. **A Land's list empties itself.** Niederösterreich, Vorarlberg and
-   Burgenland skip every entry they no longer recognise and return an
-   empty list, which the Uptime probe takes as `ok` and the page shows as
-   „no draft in Begutachtung". The same holds for the portal's `OPEN`.
-   Cheapest watcher: a probe that also fails on a list that was non-empty
-   in the last run and is empty now, or a reader that throws where the
-   page shows entries it could not read.
-2. **The privacy classifier against a new filing style.** The canary
+1. **The privacy classifier against a new filing style.** The canary
    catches only the mass failure; a single private name is caught by no
    one.
-3. **Parliament's codes and flags:** `STATUS` (two copies of the set), `statementsstate`, the vote's
+2. **Parliament's codes and flags:** `STATUS` (two copies of the set), `statementsstate`, the vote's
    `infavor`, list 101's unasserted vote column. A new value turns a
    window closed or a vote against, without a word.
-4. **The RIS↔Parliament join's match rate.** Ministry codes are hard-coded
+3. **The RIS↔Parliament join's match rate.** Ministry codes are hard-coded
    for the running government; nothing would notice the rate falling after
    a reshuffle.
-5. **The Cellar's predicates and date types.** No probe asks the Cellar.
-6. **Parts the Länder probe never reads:** Kärnten's Verordnungen and
+4. **The Cellar's predicates and date types.** No probe asks the Cellar.
+5. **Parts the Länder probe never reads:** Kärnten's Verordnungen and
    chain pages, Salzburg's register, Tirol's Landtag records and its
    Verordnungen on data.gv.at; a refusal there reaches the journal at best.
-7. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
+6. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
    new scheme reads as zero statements.
-8. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,
+7. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,
    draft text) between harness rounds.

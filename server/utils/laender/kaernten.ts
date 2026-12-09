@@ -42,7 +42,7 @@ import type { LandConsultation, LandDocument, LandLandtag, LandProcedureStep, La
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords, type LgblEntry } from './lgblSearch'
 
 const SITE = 'https://www.ktn.gv.at'
@@ -235,7 +235,7 @@ export function parseKtnList(html: string, { requireFrist }: { requireFrist: boo
     })
   }
   if (requireFrist && !out.length && all.some((t) => TITLE_RE.test(t.text))) {
-    throw new LandSourceError('ktn', 'Entwürfe ohne lesbare Geschäftszahl')
+    throw new LandEntryError('ktn', 'Entwürfe ohne lesbare Geschäftszahl')
   }
   return out
 }

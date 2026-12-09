@@ -17,6 +17,35 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 
 ## Länder
 
+- **A Land's running list is empty only where the page shows no trace of
+  an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
+  Niederösterreich, Vorarlberg and Burgenland now share it: a list link
+  beside the general information (told by its address or its heading), a
+  Frist or a link into a numbered document folder under Vorarlberg's
+  heading (an image is none), a Frist or `computedField1` on Burgenland's
+  running list, with no draft read, throws `LandSourceError`. Burgenland's
+  archive views are not held to it: none was measured for the case, and
+  one throw would sink the whole archive. The page then says „Nicht
+  lesbar" and the Uptime probe opens a `land-quelle` issue, instead of „no
+  draft in Begutachtung" without proof.
+- **A Land that failed says whose failure it was** (09.12.2026, the
+  maintainer's decision in the branch review). A reader throws
+  `LandEntryError` where it recognised the list (its heading, its count)
+  and an entry on it could not be read: the source state is `unreadable`
+  and the sentence opens „Nicht lesbar". Every other failure (no answer, a
+  page without the list's heading, an empty list without proof that the
+  page is the list) stays `unavailable`, „Gerade nicht abrufbar": a
+  maintenance page served with HTTP 200 is the Land's gap, not ours. The
+  services that only ask whether a Land was read (`euMapService`,
+  `bundLandMapService`, the Uptime probe) test for `ok`, so both states
+  count as unread there. The check
+  sits in the reader, not in the probe: a probe that compares today's
+  count with yesterday's needs state between runs and cannot tell an
+  honest drop to zero from a broken one. Only the empty list is caught; a
+  single entry in a new form beside readable ones is still skipped where
+  the reader skipped it before. Measured before: in the 37 daily lists of
+  the server's archive (02.11. to 09.12.2026) none of the three was ever
+  empty, so the honest empty page is a test's, not a sample's.
 - **Precision before coverage.** A § of a Land's Textgegenüberstellung is
   shown only where RIS confirms its current wording on the document's date
   (≥ 0.98 word match) or the § is new; the rest is withheld and counted

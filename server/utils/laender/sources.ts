@@ -87,7 +87,7 @@ import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, 
 import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, type StmkDraft, type StmkPeriod } from './steiermark'
 import { stmkPastDrafts } from './stmkPastStore'
 import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
-import { LandSourceError } from './gate'
+import { LandSourceError, landSourceStateOf } from './gate'
 import { draftKindOfTitle } from './draftKind'
 import { LandSession } from './session'
 import { pdfPages } from './texts/read'
@@ -1213,7 +1213,7 @@ export async function readLaender(): Promise<LaenderRead> {
     const result = results[i]!
     if (result.status === 'fulfilled') items.push(...result.value)
     else console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
-    return { land, state: result.status === 'fulfilled' ? 'ok' : 'unavailable', listUrl: READERS[land].listUrl }
+    return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl }
   })
   return {
     items: withLandActiveOn(items).filter((item) => item.active),
@@ -1249,7 +1249,7 @@ export async function readLaenderInWindow(
     const result = results[i]!
     if (result.status === 'fulfilled') items.push(...result.value)
     else console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
-    return { land, state: result.status === 'fulfilled' ? 'ok' : 'unavailable', listUrl: READERS[land].listUrl }
+    return { land, state: landSourceStateOf(result), listUrl: READERS[land].listUrl }
   })
   const inWindow = await withListVerdicts(
     withLandActiveOn(items).filter((d) => landDraftInWindow(d, window, keepRunning)),

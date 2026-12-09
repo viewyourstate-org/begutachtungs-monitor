@@ -321,7 +321,8 @@ function openInitiativeOf(raw: unknown): EuOpenInitiative {
  * on any shape the reader does not know — an answer without its page, a row
  * without a number or without its statuses — so a changed interface is
  * „not read", never a shorter list. A row whose statuses hold no open
- * window (none on 15.11.2026) is left out.
+ * window (none on 15.11.2026) is left out here; whether a list of such rows
+ * alone is a changed status word, `readOpenWindows` decides over all pages.
  */
 export function parseOpenWindows(answer: unknown): OpenWindowsPage {
   const page = isObject(answer) ? answer.initiativeResultDtoPage : null
@@ -348,7 +349,10 @@ export interface PortalOpenWindows {
  * kept once. A page whose answer names another page number did not honour
  * the unverified parameter: the reading stops there and says it is cut,
  * rather than count the first page twice. A page that fails throws, so
- * nothing partial is cached as if it were the list.
+ * nothing partial is cached as if it were the list. So does a list whose
+ * rows hold no open window at all (09.12.2026): it was asked for `OPEN`
+ * only, so the status word has changed, and „nothing open" would be a claim
+ * without proof. A closed row beside open ones is left out, as before.
  */
 export async function readOpenWindows(fetchJson: (url: string) => Promise<unknown>): Promise<PortalOpenWindows> {
   const first = parseOpenWindows(await fetchJson(openWindowsUrl(0)))
@@ -367,6 +371,7 @@ export async function readOpenWindows(fetchJson: (url: string) => Promise<unknow
     keep(next)
     rows += next.rows
   }
+  if (rows > 0 && byId.size === 0) throw new Error('Portal: keine Zeile mit offenem Fenster')
   return {
     initiatives: [...byId.values()],
     cut: complete && rows >= first.total ? null : { read: rows, total: first.total },

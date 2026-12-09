@@ -175,12 +175,14 @@ export interface LandStage {
  * Whether a Land could be read.
  *
  * `unavailable` covers the source failing AND the source answering with
- * something the parser does not recognise: a maintenance page served with
- * HTTP 200 must never read as „keine Begutachtung offen".
+ * something the parser does not recognise as its list: a maintenance page
+ * served with HTTP 200 must never read as „keine Begutachtung offen".
+ * `unreadable`: the page is the list, but an entry on it could not be read
+ * (`LandEntryError`, 09.12.2026) — the Land answered, the reading failed.
  */
 export interface LandSourceState {
   land: LandCode
-  state: 'ok' | 'unavailable'
+  state: 'ok' | 'unavailable' | 'unreadable'
   /** The Land's own list, for „dort nachsehen". */
   listUrl: string
 }

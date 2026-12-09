@@ -35,7 +35,7 @@ import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } fro
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 
 export const WIEN_LIST = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe'
 export const WIEN_STATEMENTS = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe-stellungnahmen'
@@ -88,7 +88,7 @@ export function parseWienList(html: string): WienEntry[] {
     const pdfs = [...block.matchAll(PDF_RE)]
     const recipient = RECIPIENT_RE.exec(block)
     if (!title || !startedAt || !deadline || !pdfs.length || !recipient) {
-      throw new LandSourceError('w', `Eintrag „${title.slice(0, 40)}" ohne ${!deadline ? 'Frist' : !pdfs.length ? 'Dokument' : 'Adresse'}`)
+      throw new LandEntryError('w', `Eintrag „${title.slice(0, 40)}" ohne ${!deadline ? 'Frist' : !pdfs.length ? 'Dokument' : 'Adresse'}`)
     }
     const documents: LandDocument[] = pdfs.map((p) => {
       const date = p[3] ? isoOf(p[3], p[4]!, p[5]!) : null

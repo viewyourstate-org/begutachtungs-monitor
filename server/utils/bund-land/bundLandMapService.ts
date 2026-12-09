@@ -169,7 +169,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | nul
     window,
     store,
     laender: laender.items,
-    unavailableLands: laender.sources.filter((s) => s.state === 'unavailable').map((s) => s.land),
+    unavailableLands: laender.sources.filter((s) => s.state !== 'ok').map((s) => s.land),
     federal: federal ?? [],
     today: todayIso(),
   })

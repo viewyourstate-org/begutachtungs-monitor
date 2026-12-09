@@ -73,6 +73,9 @@ describe('the reader of the open windows', () => {
     expect(() => parseOpenWindows({ initiativeResultDtoPage: { content: [{ id: 7 }] } })).toThrow()
     expect(() => parseOpenWindows({ initiativeResultDtoPage: { content: [{ id: 7, currentStatuses: [{ receivingFeedbackStatus: 'OPEN' }] }] } })).toThrow()
     expect(() => parseOpenWindows({ initiativeResultDtoPage: { content: [{ id: 1_000_000_000, currentStatuses: [] }] } })).toThrow()
+  })
+
+  it('leaves out a row without an open window, and reads an empty page as empty', () => {
     // A status that is not open is no window; a row without one is left out.
     expect(parseOpenWindows({ initiativeResultDtoPage: { content: [{ id: 7, currentStatuses: [{ frontEndStage: 'ROADMAP', receivingFeedbackStatus: 'CLOSED' }] }] } }).initiatives).toEqual([])
     // An empty list is a list: the portal's statement that nothing is open.
@@ -128,6 +131,21 @@ describe('reading the whole list', () => {
     const read = await readOpenWindows(async () => pageOf(0, [1, 2], 2, 4))
     expect(read.initiatives.map((i) => i.id)).toEqual([1, 2])
     expect(read.cut).toEqual({ read: 2, total: 4 })
+  })
+
+  // Asked for open windows only, rows with none mean a renamed status word (09.12.2026).
+  it('throws where no row of the whole list carries an open window, and only then', async () => {
+    const raw = fixture('open-windows') as { initiativeResultDtoPage: { content: { currentStatuses: Record<string, unknown>[] }[] } }
+    for (const row of raw.initiativeResultDtoPage.content) for (const s of row.currentStatuses) s.receivingFeedbackStatus = 'OPENED'
+    await expect(readOpenWindows(async () => raw)).rejects.toThrow()
+    // A later page of closed rows only takes nothing from the first.
+    const closedPage = pageOf(1, [3, 4], 2, 4)
+    for (const row of closedPage.initiativeResultDtoPage.content) row.currentStatuses[0]!.receivingFeedbackStatus = 'CLOSED'
+    const pages = [pageOf(0, [1, 2], 2, 4), closedPage]
+    let n = 0
+    expect((await readOpenWindows(async () => pages[n++])).initiatives.map((i) => i.id)).toEqual([1, 2])
+    // Nothing on the portal is an answer.
+    expect((await readOpenWindows(async () => pageOf(0, [], 1, 0))).initiatives).toEqual([])
   })
 
   it('throws where a page fails, so nothing partial is cached as the list', async () => {

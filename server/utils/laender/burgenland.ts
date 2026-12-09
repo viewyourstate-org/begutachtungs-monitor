@@ -32,7 +32,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
 import { draftKindOfTitle, landDate } from './draftKind'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 import { attr, hiddenInputs, pageForms } from './session'
 
 export const BGLD_ORIGIN = 'https://apps.bgld.gv.at'
@@ -201,7 +201,7 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
     const title = text(titleHtml)
     const fristText = /(?:Ende der Begutachtungsfrist|Begutachtungsfrist abgelaufen am):([^<]*)</.exec(panel)?.[1]
     const deadline = fristText ? landDate(decodeEntities(fristText).replace(/\u00a0/g, ' ')) : null
-    if (!title || !deadline) throw new LandSourceError('bgld', `Eintrag ohne Titel oder lesbare Frist: ${title || '?'}`)
+    if (!title || !deadline) throw new LandEntryError('bgld', `Eintrag ohne Titel oder lesbare Frist: ${title || '?'}`)
     const [docsUl, statementsUl] = [...panel.matchAll(/<ul\b[^>]*>([\s\S]*?)<\/ul>/g)].map((m) => m[1]!)
     const documents: LandDocument[] = links(docsUl ?? '')
     const unid = UNID_RE.exec(documents[0]?.url ?? '')?.[1]?.toLowerCase()
@@ -222,6 +222,13 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
       },
       statements,
     })
+  }
+  /* The running list is empty only where the page shows no entry at all
+   * (09.12.2026): a Frist with no draft read is an entry in a form the
+   * reader does not know. The archive's views are not held to it: none was
+   * measured for the case, and one throw would sink the whole archive. */
+  if (!out.length && pageUrl === BGLD_CURRENT && /Begutachtungsfrist|computedField1/.test(html)) {
+    throw new LandEntryError('bgld', `Liste ohne lesbaren Eintrag: ${pageUrl}`)
   }
   return out
 }

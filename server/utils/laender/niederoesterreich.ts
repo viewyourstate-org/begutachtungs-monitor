@@ -28,7 +28,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { draftKindOfTitle, landDate } from './draftKind'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 
 const ORIGIN = 'https://www.noe.gv.at'
 const DIR = `${ORIGIN}/noe/Kontakt-Landesverwaltung/`
@@ -93,7 +93,7 @@ export function parseNoeList(html: string): LandConsultation[] {
     if (!m) continue
     const number = decodeEntities(href!)
     const deadline = landDate(m[1]!)
-    if (!deadline || !NOE_NUMBER_RE.test(number)) throw new LandSourceError('noe', `Eintrag nicht lesbar: ${heading}`)
+    if (!deadline || !NOE_NUMBER_RE.test(number)) throw new LandEntryError('noe', `Eintrag nicht lesbar: ${heading}`)
     out.push({
       id: `noe-${number}`,
       land: 'noe',
@@ -106,6 +106,15 @@ export function parseNoeList(html: string): LandConsultation[] {
       active: false,
     })
   }
+  /* An empty list is an answer only where the page shows no entry at all
+   * (09.12.2026): a list link beside the general information that yielded
+   * no draft is an entry in a form the reader does not know, and „no draft
+   * in Begutachtung" would be a claim without proof. The general
+   * information is told by its address or by its heading, so a rename of
+   * one of them alone raises no alarm. */
+  const entryLinks = [...html.matchAll(/<a\b[^>]*href="\/noe\/Kontakt-Landesverwaltung\/([^"]+)"[^>]*class="article-link"[^>]*>([\s\S]*?)<\/a>/g)]
+    .filter(([, href, body]) => !/Allgemeininfo/i.test(href!) && !/^Allgemeine Informationen/.test(text(/<span class="art-h">([\s\S]*?)<\/span>/.exec(body!)?.[1] ?? '')))
+  if (!out.length && entryLinks.length) throw new LandEntryError('noe', 'Liste ohne lesbaren Eintrag')
   return out
 }
 

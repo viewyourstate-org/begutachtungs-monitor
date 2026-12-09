@@ -30,7 +30,7 @@ import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } fro
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords } from './lgblSearch'
 
 const BASE = 'https://service.salzburg.gv.at/pub/'
@@ -110,7 +110,7 @@ export function parseSalzburgList(html: string, listUrl: string): RawEntry[] {
     const deadline = frist ? isoOf(frist[1]!, frist[2]!, frist[3]!) : null
     const title = link ? text(link[2]!) : ''
     if (!url || !deadline || !title) {
-      throw new LandSourceError('sbg', `Eintrag ohne ${!url ? 'Dokument' : !deadline ? 'Frist' : 'Titel'}`)
+      throw new LandEntryError('sbg', `Eintrag ohne ${!url ? 'Dokument' : !deadline ? 'Frist' : 'Titel'}`)
     }
     entries.push({ title, url, deadline })
   }

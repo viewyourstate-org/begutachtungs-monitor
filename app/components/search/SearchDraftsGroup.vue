@@ -71,7 +71,7 @@ const listLink = computed(() => {
           class="text-sm text-ink-muted"
           @retry="retryLaender()"
         />
-        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" kind="unavailable" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
+        <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" :text="`${LAND_NAME[s.land]}.`" class="text-sm text-ink-muted" />
       </template>
       <ListBoxState :state="listState" @retry="retry()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />

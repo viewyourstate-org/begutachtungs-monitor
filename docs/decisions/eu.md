@@ -319,7 +319,11 @@ The code names the EU rules D1 to D7; this is where they are defined
   (`docs/research/eu-zyklus.md`, 1.2 and 1.3), and every request names the
   site in its User-Agent. A break is noticed by the uptime check's EU
   canary (`.github/workflows/uptime.yml`) and repaired here; the
-  maintainer writes when a break leaves a question.
+  maintainer writes when a break leaves a question. The list of open
+  windows asks for `OPEN` only, so a list whose rows, over all pages read,
+  all carry another status word throws rather than read as „nothing open"
+  (09.12.2026); a closed row beside open ones, or a page of them beside
+  another, is left out, as before.
 - **Who gave feedback on the portal:** `docs/decisions/eu-feedback.md`.
 
 ### The European Citizens' Initiative

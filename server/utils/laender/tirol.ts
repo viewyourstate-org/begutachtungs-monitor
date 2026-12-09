@@ -47,7 +47,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
 import type { UpstreamPolicy } from '../upstream/fetch'
 import { LandSession, pageForms, postbackDocument, type Postback } from './session'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
 const LTE = 'https://lte.tirol.gv.at'
@@ -111,7 +111,7 @@ export function parseTirolList(html: string): LandConsultation[] {
     const title = lines.slice(0, Math.max(0, at)).join(' ').trim()
     const deadline = longDate(/Begutachtungsfrist:?\s*(.+)$/.exec(dates)?.[1])
     if (!gn || !gj || !title || !deadline) {
-      throw new LandSourceError('t', `Eintrag „${title.slice(0, 40)}" ohne ${!gn || !gj ? 'Landtagsnummer' : 'Frist'}`)
+      throw new LandEntryError('t', `Eintrag „${title.slice(0, 40)}" ohne ${!gn || !gj ? 'Landtagsnummer' : 'Frist'}`)
     }
     const url = tirolRecordUrl(gj, gn)
     out.push({
@@ -127,14 +127,14 @@ export function parseTirolList(html: string): LandConsultation[] {
     })
   }
   const stated = html.match(/Begutachtungsfrist/g)?.length ?? 0
-  if (out.length && stated !== out.length) throw new LandSourceError('t', `Liste nennt ${stated} Fristen, gelesen sind ${out.length}`)
+  if (out.length && stated !== out.length) throw new LandEntryError('t', `Liste nennt ${stated} Fristen, gelesen sind ${out.length}`)
   if (!out.length) {
     /* No running Gesetzentwurf is an answer (23.11.2026): the heading stands
      * with nothing under it, and that read as a failure took Tirol's
      * Verordnungen offline too. Only with no trace of an entry on the page:
      * entries in a new markup must still fail, never read as „none". */
     if (/<h2[^>]*>\s*Laufende Begutachtungsverfahren\s*<\/h2>/.test(html) && !/risLink\.xhtml|Begutachtungsfrist/.test(html)) return []
-    throw new LandSourceError('t', 'Liste ohne Eintrag')
+    throw new LandEntryError('t', 'Liste ohne Eintrag')
   }
   return out
 }

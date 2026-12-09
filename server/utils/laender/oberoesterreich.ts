@@ -30,7 +30,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
-import { LandSourceError } from './gate'
+import { LandEntryError, LandSourceError } from './gate'
 
 const SITE = 'https://www.land-oberoesterreich.gv.at/'
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
@@ -117,7 +117,7 @@ export function parseOoeVerordnungen(html: string): LandConsultation[] {
   for (const [, linkId, href, label, rest] of html.matchAll(LINK_RE)) {
     const url = safeExternalUrl(new URL(decodeEntities(href!), SITE).href)
     const title = text(label!)
-    if (!url || !title) throw new LandSourceError('ooe', `Verordnungseintrag ${linkId} ohne ${url ? 'Titel' : 'Dokument'}`)
+    if (!url || !title) throw new LandEntryError('ooe', `Verordnungseintrag ${linkId} ohne ${url ? 'Titel' : 'Dokument'}`)
     const deadline = ooeFristOf(rest!)
     if (deadline) {
       out.push({ id: `ooe-v${linkId}`, land: 'ooe', kind: 'verordnung', title, startedAt: null, deadline, url, documents: [{ title: 'Entwurf', url }], active: false })
