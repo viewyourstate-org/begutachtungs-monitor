@@ -14,7 +14,7 @@ import {
 } from '../shared/utils/bedingungen'
 import {
   candidateExcerpt,
-  candidatesOf,
+  shownCandidatesOf,
   classRowOf,
   readPassages,
   readTakenUp,
@@ -105,8 +105,8 @@ describe('a candidate as shown', () => {
 
   it('shows at most TAKEN_UP_SHOWN and counts all', () => {
     const hits = Array.from({ length: TAKEN_UP_SHOWN + 3 }, (_, i) => ({ text: `Anregung ${i}.` }))
-    expect(candidatesOf(hits)).toMatchObject({ total: TAKEN_UP_SHOWN + 3 })
-    expect(candidatesOf(hits).passages).toHaveLength(TAKEN_UP_SHOWN)
+    expect(shownCandidatesOf(hits)).toMatchObject({ total: TAKEN_UP_SHOWN + 3 })
+    expect(shownCandidatesOf(hits).passages).toHaveLength(TAKEN_UP_SHOWN)
   })
 })
 

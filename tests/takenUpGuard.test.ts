@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BEDINGUNGEN, takenUpView, withheldDe } from '../shared/utils/bedingungen'
-import { candidatesOf, classRowOf, readTakenUp, type TakenUpClassesFile } from '../server/utils/parliament/takenUp'
+import { shownCandidatesOf, classRowOf, readTakenUp, type TakenUpClassesFile } from '../server/utils/parliament/takenUp'
 import { guardCandidates, personRiskOf } from '../server/utils/parliament/takenUpGuard'
 
 /*
@@ -43,7 +43,7 @@ describe('the person guard', () => {
   it('counts the withheld, quotes the rest', () => {
     const hits = [{ text: 'Die Anregung des OGH wurde aufgegriffen.' }, { text: 'Laut Stellungnahme von Dr. Muster …' }, { text: 'Die Begutachtung (Höpfel/Ratz, WK²) …' }]
     expect(guardCandidates(hits).withheld).toBe(2)
-    expect(candidatesOf(hits)).toEqual({ passages: ['Die Anregung des OGH wurde aufgegriffen.'], total: 3, withheld: 2 })
+    expect(shownCandidatesOf(hits)).toEqual({ passages: ['Die Anregung des OGH wurde aufgegriffen.'], total: 3, withheld: 2 })
   })
 
   it('says in the fold how many were not quoted, and still counts them in the line', () => {

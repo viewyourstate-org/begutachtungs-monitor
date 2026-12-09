@@ -28,7 +28,7 @@ import { fetchDocument } from '../upstream/fetchDocument'
 import { mapDocuments } from './detailJson'
 import { getGegenstand } from './drafts'
 import { explanationsFormats } from './namedInRv'
-import { candidatesOf, classRowOf, readTakenUp, takenUpApplies, type TakenUpClassesFile } from './takenUp'
+import { shownCandidatesOf, classRowOf, readTakenUp, takenUpApplies, type TakenUpClassesFile } from './takenUp'
 import { besondererTeilStart, erlParagraphsOfHtml, takenUpHits } from './takenUpFinder'
 
 /** The hand readings there are, one file per period. A new period's file is added here. */
@@ -90,7 +90,7 @@ const searchExplanations = defineCachedFunction(
       paragraphs = read
     }
     if (!paragraphs.length) return { readable: false, url, reason: gapDe('unreadable', 'Die Erläuterungen dieser Regierungsvorlage ließen sich nicht auslesen.') }
-    return { readable: true, url, ...candidatesOf(takenUpHits(paragraphs, besondererTeilStart(paragraphs))) }
+    return { readable: true, url, ...shownCandidatesOf(takenUpHits(paragraphs, besondererTeilStart(paragraphs))) }
   },
   {
     name: 'uebernommen-suche',

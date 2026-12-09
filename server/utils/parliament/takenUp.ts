@@ -189,7 +189,7 @@ export const TAKEN_UP_SHOWN = 10
  * has read these, so the guard applies; it never applies to a passage read
  * by hand (`readPassages`).
  */
-export function candidatesOf(hits: readonly Pick<TakenUpHit, 'text'>[]): { passages: string[]; total: number; withheld: number } {
+export function shownCandidatesOf(hits: readonly Pick<TakenUpHit, 'text'>[]): { passages: string[]; total: number; withheld: number } {
   const { quotable, withheld } = guardCandidates(hits)
   return { passages: quotable.slice(0, TAKEN_UP_SHOWN).map((h) => candidateExcerpt(h.text)), total: hits.length, withheld }
 }
