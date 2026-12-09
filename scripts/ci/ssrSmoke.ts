@@ -122,15 +122,15 @@ interface Route {
  */
 const ROUTES: Route[] = [
   { path: '/', marker: '<title>Begutachtungs-Monitor · Wo Sie bei Gesetzen mitreden können</title>' },
-  { path: '/entwuerfe', marker: '<title>Entwürfe · Begutachtungs-Monitor</title>' },
+  { path: '/entwuerfe', marker: '<title>Gesetzesentwürfe von Bund und Ländern · Begutachtungs-Monitor</title>' },
   // Eine abgeschlossene Periode mit Stationsfilter — die andere Hälfte der
   // Liste, und die, die ohne Stationskarte anders rendert.
-  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', marker: '<title>Entwürfe · Begutachtungs-Monitor</title>' },
+  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', marker: '<title>Gesetzesentwürfe von Bund und Ländern · Begutachtungs-Monitor</title>' },
   { path: '/ueber', marker: '<title>Über das Projekt · Begutachtungs-Monitor</title>' },
   { path: '/impressum', marker: '<title>Impressum · Begutachtungs-Monitor</title>' },
   { path: '/datenschutz', marker: '<title>Datenschutz · Begutachtungs-Monitor</title>' },
   { path: '/quellen', marker: '<title>Quellen und Lizenzen · Begutachtungs-Monitor</title>' },
-  { path: '/wege', marker: '<title>Wege der Gesetzgebung in Österreich · Begutachtungs-Monitor</title>' },
+  { path: '/wege', marker: '<title>Wie entsteht ein Gesetz in Österreich – und wo kann ich mich beteiligen? · Begutachtungs-Monitor</title>' },
   // Beide rendern aus eingecheckten Daten, ohne Upstream (20.11.2026).
   { path: '/genauigkeit', marker: '<title>Genauigkeit der Textvergleiche · Begutachtungs-Monitor</title>' },
   { path: '/datenlage', marker: '<title>Datenlage der Quellen · Begutachtungs-Monitor</title>' },
