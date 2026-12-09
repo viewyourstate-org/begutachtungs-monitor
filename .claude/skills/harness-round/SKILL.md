@@ -49,8 +49,9 @@ The commands are in the header of `scripts/harness/round.sh`. Follow them
 from there, so the script stays the single source.
 
 1. **Clean commit.** The builder refuses a `+dirty` round. If the maintainer's
-   tree is dirty, measure in a clean scratch worktree at HEAD: symlink
-   `node_modules` and `.cache`, run `pnpm exec nuxt prepare` once, and set
+   tree is dirty, measure in a clean working copy at HEAD:
+   `scripts/dev/worktree.sh at HEAD --dir <scratchpad>` brings the modules
+   and a `.nuxt` of its own. Symlink `.cache` into it and set
    `HARNESS_CACHE=<main checkout>/.harness-cache`. Never link `.nuxt`: what
    writes it would write into the main checkout's (`ship`, step 1).
 2. **Run** `pnpm build && pnpm ci:ssr-smoke`, then `pnpm harness:round <outdir>`.
@@ -99,11 +100,11 @@ from there, so the script stays the single source.
       class that moved; every unmarked fault that is new is named.
 4. **Agents** implement on `fx-*` branches, each with an independent reviewer.
    You re-measure their figures yourself. Set up their worktrees yourself:
-   - `git worktree add -b fx-<name> <scratchpad>/wt/<name> <base>`, naming
-     the exact base commit in the brief. A tool-made worktree may be cut
-     from a stale `main`.
-   - Symlink `node_modules`, `.harness-cache`, `.cache` and `.data`. Run
-     `pnpm exec nuxt prepare` once, because a fresh worktree has no `.nuxt`.
+   - `scripts/dev/worktree.sh new fx-<name> --base <base> --dir <scratchpad>/wt`,
+     naming the exact base commit in the brief. A tool-made worktree may be
+     cut from a stale `main`. The script brings the modules and a `.nuxt`
+     of the copy's own.
+   - Symlink `.harness-cache`, `.cache` and `.data` into the copy yourself.
    - Make sure `.git/info/exclude` lists `/node_modules`, `/.harness-cache`,
      `/.cache` and `/.data` without a trailing slash, so a symlink can never
      be staged.

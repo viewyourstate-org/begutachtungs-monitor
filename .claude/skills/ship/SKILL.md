@@ -42,7 +42,12 @@ Before the first edit of a piece of work, check `git branch --show-current`.
 If it is `main`, open a local branch named after the work, in short
 kebab-case (`git switch -c land-steiermark-tgu`), and say so. Keep one topic
 per branch. If the work continues something already on a branch, stay on
-it.
+it. `scripts/dev/state.sh` (shown at the start of every session) lists the
+branches that exist and where each is checked out.
+
+When the checkout is on another branch or holds someone else's uncommitted
+work, do not switch it: open the branch in a working copy of its own,
+`scripts/dev/worktree.sh new <branch> --dir <scratchpad>`, and work there.
 
 ## 1. Whose changes are these?
 
@@ -70,25 +75,32 @@ under Claude's message, so this step comes before everything else.
 
 When you staged hunks, the working tree is not what gets committed. For
 anything beyond a trivial split, run the checks on the staged state in a
-scratch worktree (`git worktree add <scratch> HEAD`, symlink `node_modules`,
-`git diff --cached | git -C <scratch> apply`). Never run
-`pnpm install` in a worktree whose `node_modules` is a symlink: it purges the
-main checkout's modules through the link.
+working copy of its own:
 
-Do not link `.nuxt` into a scratch worktree. `nuxt prepare` and
-`pnpm typecheck` write that folder, and through a link they write into the
-main checkout's, under the maintainer's running dev server. It happened on
-08.12.2026 (two type files of the main checkout named a scratch worktree)
-and reproduces between two scratch worktrees: after one `nuxt prepare`
-through the link, four files of the linked folder name the other worktree,
-`app.config.mjs` and `ui.css` among them. A linked `.nuxt` also shows as
-untracked and could be staged.
+```sh
+copy=$(scripts/dev/worktree.sh at HEAD --staged --dir <scratchpad>)
+(cd "$copy" && pnpm lint && pnpm test)   # and the typechecks
+scripts/dev/worktree.sh rm "$copy" --force
+```
 
-Run `pnpm exec nuxt prepare` there instead, once the patch is applied, as
-the measuring worktrees do (`harness-round`). The worktree then has a
-`.nuxt` of its own that knows the patch's components and auto-imports,
-which `tests/templateImports.test.ts` reads from it. Without a `.nuxt`,
-lint, the tests and the server typecheck fail.
+**Every working copy is made and removed with `scripts/dev/worktree.sh`,
+never by hand:** `new <branch>` for work on a branch, `at <ref>` for a
+check or a measurement, `preview <path>` for its dev server, `rm <path>`.
+Pass your scratchpad as `--dir`. The script links the main checkout's
+`node_modules` only when they were installed from the copy's lockfile,
+installs the copy's own otherwise, gives the copy a `.nuxt` of its own and
+links nothing else; its header has the reasons and the incidents. Two rules
+stay yours:
+
+- Never link `.nuxt` into a copy afterwards. Through a linked `.nuxt`,
+  `nuxt prepare` and `pnpm typecheck` wrote into the main checkout's build
+  folder, under the maintainer's running dev server (08.12.2026). The
+  caches a measuring copy shares are linked as `harness-round` says.
+- Never run `pnpm install`, `add` or `remove` in a copy whose `node_modules`
+  is a link. Without a terminal pnpm refuses by itself; at a terminal it
+  asks, with yes as the default, and then purges the main checkout's
+  modules. A copy that needs its own modules is made with `at <ref>
+  --install`.
 
 A build goes elsewhere. Where a `.nuxt` exists, `pnpm build` keeps its
 build folder in `node_modules/.cache/nuxt/.nuxt`, and with `node_modules`
@@ -186,9 +198,10 @@ session had merged minutes before, which nobody had asked to push.
 
 Part of a merge and of „ship"; no separate go-ahead.
 
-1. `git worktree list`: a worktree that holds the merged branch is removed
-   with `git worktree remove <path>` once `git -C <path> status --short` is
-   empty. If it shows changes, they are someone else's: leave the worktree,
+1. `scripts/dev/state.sh` lists the working copies and the branches `main`
+   lacks. A copy that holds the merged branch is removed with
+   `scripts/dev/worktree.sh rm <path>`, which refuses while the copy holds
+   changes. If it refuses, the changes are someone else's: leave the copy,
    name its path and the files, and go on.
 2. Delete the branch with `git branch -d <branch>`. Never `-D`: a refusal
    means it holds commits `main` does not, so stop and say so.
@@ -233,13 +246,13 @@ Before you start:
 - **No harness may be running against a server.** Check your own background
   tasks and subagents. A build stalls the dev server and kills a running
   measurement. Let it finish, or deploy first.
-- **Deploy from a clean tree.** `deploy.sh` refuses a dirty one, and the
-  maintainer's tree usually is dirty. Use a clean scratch worktree at the
-  pushed `main`, and do **not** symlink `node_modules` into it: `deploy.sh`
-  runs `pnpm install` itself, which through a link would purge the main
-  checkout's modules. Let it install its own (fast, from the pnpm store), and
-  remove the worktree afterwards. Use `--allow-dirty` only when the
-  maintainer says so.
+- **Deploy from a clean copy of the pushed `main`.** `deploy.sh` refuses a
+  dirty tree, and the maintainer's usually is dirty. Make the copy with
+  `scripts/dev/worktree.sh at origin/main --install --dir <scratchpad>`,
+  run `deploy.sh` in it, and remove it afterwards with `worktree.sh rm`.
+  `--install` gives the copy its own modules: `deploy.sh` runs
+  `pnpm install` itself, which must never meet a linked `node_modules`. Use
+  `--allow-dirty` only when the maintainer says so.
 - **Note the live revision** (`SERVER=… ./deploy/live.sh revision`) so a
   rollback has a target. `deploy/live.sh` holds the read-only checks of the
   server as fixed commands (`-h` lists them); use it for every check below

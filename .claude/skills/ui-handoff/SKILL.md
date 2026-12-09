@@ -45,8 +45,10 @@ left?" and "why did you change that?".
 - **Dev server.** The maintainer's runs on :3000. Use it, and never start a
   second one there. If the browser and `curl` disagree, or an edit is
   missing from the bundle, the server is stale. Ask him to restart it.
-  Branches, worktrees and fake data get their own server on another port
-  (`pnpm dev --port 3111`). Stop it afterwards.
+  Branches, working copies and fake data get their own server on another
+  port: `scripts/dev/worktree.sh preview <path>` takes the first free one
+  from 3111 and keeps the copy's vite cache apart from his server's. Stop
+  it afterwards.
 - **Screenshots** at desktop width and at true phone width. Chrome's own
   `--window-size` cannot go below about 500 px, so use the bundled script:
 
