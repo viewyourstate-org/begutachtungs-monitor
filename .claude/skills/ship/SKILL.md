@@ -12,7 +12,9 @@ needs no word from the maintainer; each of the others needs its own:
    green, commit it on the branch without asking, say what you committed,
    then stop (maintainer, 09.12.2026: the commit is local, the branch is
    never pushed, and the review comes before the merge; in two weeks 47
-   questions „may I commit?" had been answered with a bare „yes"). This
+   questions „may I commit?" had been answered with a bare „yes"). Where a
+   skill has the maintainer read the result before it is committed
+   (`feedback-round`, `taken-up-reading`), that reading comes first. This
    covers your own changes only. A change in the tree that you did not
    make is committed only when the maintainer names it: on 04.12.2026
    „commit and bring it on main" was read as covering a file another
@@ -78,10 +80,14 @@ anything beyond a trivial split, run the checks on the staged state in a
 working copy of its own:
 
 ```sh
-copy=$(scripts/dev/worktree.sh at HEAD --staged --dir <scratchpad>)
-(cd "$copy" && pnpm lint && pnpm test)   # and the typechecks
-scripts/dev/worktree.sh rm "$copy" --force
+copy=$(scripts/dev/worktree.sh at HEAD --staged --dir <scratchpad>) \
+  && (cd "$copy" && pnpm lint && pnpm test)   # and the typechecks
+[ -n "$copy" ] && scripts/dev/worktree.sh rm "$copy" --force
 ```
+
+Keep the `&&`: when the script fails it prints no path, and `cd ""` stays
+where it is, so unchained the checks would run on the checkout's working
+tree and report green for something that is not the staged state.
 
 **Every working copy is made and removed with `scripts/dev/worktree.sh`,
 never by hand:** `new <branch>` for work on a branch, `at <ref>` for a

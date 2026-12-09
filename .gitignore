@@ -1,4 +1,6 @@
-node_modules/
+# Without a trailing slash: a working copy links this folder
+# (scripts/dev/worktree.sh), and a pattern that ends in / matches no link.
+node_modules
 dist/
 .DS_Store
 *.local
@@ -10,6 +12,9 @@ dist/
 .nuxt/
 .output/
 .data/
+# Written into a working copy by `scripts/dev/worktree.sh preview`, so its
+# dev server keeps a vite cache of its own.
+/.nuxtrc
 
 # Private working docs (to-dos, timeline, outreach and correspondence, grant
 # and Verein papers, legal history) — never public. Everything private lives

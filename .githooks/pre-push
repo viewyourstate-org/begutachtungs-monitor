@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs, before every push, exactly the five commands that
-# `.github/workflows/ci.yml` runs, on each commit being pushed, so "green
-# here" means "green on the runner".
+# `.github/workflows/ci.yml` runs, on the newest commit of each ref being
+# pushed (as CI does), so "green here" means "green on the runner".
 #
 # Why it exists: `pnpm typecheck:tools` is the only check that sees `tests/`
 # and `scripts/` — `nuxt typecheck` covers the app and `shared/`, and vitest
@@ -66,14 +66,18 @@ unset $(git rev-parse --local-env-vars)
 # git feeds one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
 # A deletion carries the all-zero sha as its local one, and there is nothing to
 # check about a deletion. Several refs can carry the same commit: it is checked
-# once.
+# once, an annotated tag as the commit it names. A commit a remote branch
+# already holds is not checked again: a tag on it, or a second name for it,
+# pushes nothing CI has not run on.
 shas=""
 while read -r _local_ref local_sha _remote_ref _remote_sha; do
   case "$local_sha" in
     *[!0]*)
+      commit_sha=$(git rev-parse --verify --quiet "$local_sha^{commit}") || continue
+      [ -n "$(git rev-list -n 1 "$commit_sha" --not --remotes)" ] || continue
       case " $shas " in
-        *" $local_sha "*) ;;
-        *) shas="$shas $local_sha" ;;
+        *" $commit_sha "*) ;;
+        *) shas="$shas $commit_sha" ;;
       esac
       ;;
   esac

@@ -141,8 +141,10 @@ Rules in full: `docs/decisions/framing.md`.
   A branch is reviewed once, after its work is committed and before the
   merge into `main` (skill `branch-review`).
   A session commits its own finished work on the branch without asking,
-  once the checks are green, and says what it committed. Merge, push and
-  deploy each need their own go-ahead from the maintainer (skill `ship`).
+  once the checks are green, and says what it committed; where a skill has
+  the maintainer read a result first, that reading comes before the commit.
+  Merge, push and deploy each need their own go-ahead from the maintainer
+  (skill `ship`).
   Others edit this checkout at the same time: commit only your own hunks,
   a change you did not make only when the maintainer names it, and never
   `git stash`, reset or otherwise move the working tree.

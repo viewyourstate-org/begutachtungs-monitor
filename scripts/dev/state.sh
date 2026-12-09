@@ -85,7 +85,6 @@ if [ "$(g rev-parse --is-inside-work-tree)" = true ]; then
   if b=$(g symbolic-ref -q --short HEAD); then here_branch=$b
   else here_branch="detached at $(g rev-parse --short HEAD)"; fi
   here_changes=$(changes_in "$here_top")
-  [ -z "$here_branch" ] && here_branch="no commit yet"
   echo "Here:          $here_branch, $here_changes"
 else
   here_real=""
@@ -94,11 +93,11 @@ fi
 
 # --- 2. main against origin/main -------------------------------------------
 
-common=$(g rev-parse --git-common-dir)
-case "$common" in /*) ;; *) common="$(pwd)/$common" ;; esac
+common=$(g rev-parse --path-format=absolute --git-common-dir)
 fetched=""
 if [ -f "$common/FETCH_HEAD" ]; then
-  m=$(stat -f %m "$common/FETCH_HEAD" 2>/dev/null || stat -c %Y "$common/FETCH_HEAD" 2>/dev/null)
+  # GNU first: its `stat -f` means something else and prints before it fails.
+  m=$(stat -c %Y "$common/FETCH_HEAD" 2>/dev/null || stat -f %m "$common/FETCH_HEAD" 2>/dev/null)
   [ -n "$m" ] && fetched=" (as of the last fetch, $(fmt_epoch "$m"))"
 fi
 has_main=no

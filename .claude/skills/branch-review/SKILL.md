@@ -161,7 +161,9 @@ the question above.
 - Touch only your own files and hunks. Never `git stash`, reset, restore or
   check out over someone else's work.
 - Afterwards, run the checks of step 0 again. Fix what turned red.
-- Do not commit. Committing follows `ship` and needs the maintainer's word.
+- Commit the fixes on the branch once the checks are green and no decision
+  about them is open (`ship`: your own finished work needs no word). A fix
+  that waits on the maintainer's answer stays uncommitted until he gives it.
 
 ## 5. Report and ask
 
@@ -183,9 +185,8 @@ In this order, in plain words:
    sees what was considered.
 6. **Checks:** what ran and its result; what was not checked (a real phone,
    a screen reader, a live upstream source, the corpus comparison).
-7. **State:** what you committed (the fixes, once no decision is open;
-   `ship`, step 4, needs no word for your own work), other people's files
-   left alone, worktrees or servers still running. Close with one question
+7. **State:** what you committed (the fixes, once no decision is open),
+   other people's files left alone, worktrees or servers still running. Close with one question
    a single „yes" answers, usually „Should I merge it into `main`?".
 
 **Mark the review.** `ship` merges a branch only when its newest commit

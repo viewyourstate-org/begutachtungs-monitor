@@ -15,9 +15,11 @@
 #
 # What it deliberately never shows: the readers' original texts in
 # site-feedback/inbox/ (only their number) and the page-view day files in
-# zaehlung/ (only their names and sizes: they hold referring hosts the site
-# does not publish). The runbook is deploy/infrastructure.md, "Recurring
-# commands".
+# zaehlung/ (only their names, sizes and dates: they hold referring hosts the
+# site does not publish). The runbook is deploy/infrastructure.md, "Recurring
+# commands". Its rows "What runs", "App logs" and "Memory: is it thrashing"
+# give the commands of `revision`, `log` and `memory` to type by hand; a
+# change to one is a change to both.
 set -uo pipefail
 
 usage() {
@@ -133,17 +135,28 @@ case "$sub" in
     if [ -z "$pattern" ]; then
       remote "journalctl -u $unit --no-pager -o short-iso --since '$since' -n $lines"
     else
-      # The pattern stays here. The server sends up to 20000 lines of the
+      # The pattern stays here. The server sends up to $fetch lines of the
       # window, the filter runs locally, and --lines then keeps the last
       # matches, so a rare line in a long window is still found.
-      out=$(remote "journalctl -u $unit --no-pager -o short-iso --since '$since' -n 20000")
+      fetch=20000
+      out=$(remote "journalctl -u $unit --no-pager -o short-iso --since '$since' -n $fetch")
       status=$?
       # A failed connection is not an empty journal: say nothing about matches.
       [ "$status" -eq 0 ] || exit "$status"
+      # A result is a claim about the lines that were read, so say which
+      # those were. journalctl answers a unit it does not know like an empty
+      # window; and a window longer than the limit was searched only in part.
+      if [ -z "$out" ] || [ "$out" = "-- No entries --" ]; then
+        echo "(the journal holds no entries of $unit since $since; nothing was searched. Is the unit's name right?)"
+        exit 0
+      fi
+      if [ "$(printf '%s\n' "$out" | wc -l)" -ge "$fetch" ]; then
+        echo "live.sh: the window holds more than $fetch lines; only the newest $fetch were searched. Narrow --since for the rest." >&2
+      fi
       matched=$(printf '%s\n' "$out" | grep -E -e "$pattern")
       case $? in
         0) printf '%s\n' "$matched" | tail -n "$lines" ;;
-        1) echo "(no line since $since matched)" ;;
+        1) echo "(no line of the ones read since $since matched)" ;;
         *) die "log: grep could not use the pattern" ;;
       esac
       exit "$status"

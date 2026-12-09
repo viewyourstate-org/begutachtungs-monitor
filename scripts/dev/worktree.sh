@@ -57,6 +57,9 @@ EOF
 NUXTRC_MARK='# written by scripts/dev/worktree.sh preview: the vite cache stays in this copy'
 NUXTRC_LINE='vite.cacheDir=.nuxt/cache/vite'
 
+# The staged diff `at --staged` carries from the caller to the copy.
+STAGED_PATCH=""
+
 common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
   || die "not inside a git repository"
 case "$common_dir" in
@@ -131,7 +134,7 @@ linked_worktree() {
 }
 
 cmd_new() {
-  local branch="" base=main dir=""
+  local branch="" base="" dir=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --base) base=${2:?--base needs a ref}; shift 2 ;;
@@ -141,16 +144,25 @@ cmd_new() {
     esac
   done
   [ -n "$branch" ] || { usage; exit 2; }
-  local parent copy
+  local parent copy start=""
+  if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$branch"; then
+    # An existing branch stands where it stands: a caller who names a base
+    # would get another one than they asked for, and not notice.
+    [ -z "$base" ] || die "the branch $branch exists already; leave out --base to check it out as it is"
+  else
+    # Resolved here, in the folder the script is called from, as `at` does:
+    # `HEAD` is the caller's, not the main checkout's.
+    start=$(git rev-parse --verify --quiet "${base:-main}^{commit}") || die "${base:-main} is not a commit"
+  fi
   parent=$(parent_dir "$dir")
   copy="$parent/wt-${branch//\//-}"
   [ ! -e "$copy" ] || die "$copy exists already"
-  if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$branch"; then
+  if [ -z "$start" ]; then
     say "checking out the existing branch $branch in $copy"
     git -C "$MAIN" worktree add "$copy" "$branch" >&2 || die "git refused to check out $branch (message above)"
   else
-    say "creating the branch $branch from $base in $copy"
-    git -C "$MAIN" worktree add -b "$branch" "$copy" "$base" >&2
+    say "creating the branch $branch from ${base:-main} in $copy"
+    git -C "$MAIN" worktree add -b "$branch" "$copy" "$start" >&2
   fi
   dependencies "$copy" no
   printf '%s\n' "$copy"
@@ -169,16 +181,19 @@ cmd_at() {
     esac
   done
   [ -n "$ref" ] || { usage; exit 2; }
-  local sha parent copy patch=""
+  local sha parent copy
   sha=$(git rev-parse --verify --quiet "$ref^{commit}") || die "$ref is not a commit"
   # The index of the checkout the script is called from, taken before the
   # copy exists. `apply --index` below writes it into the copy's index and
   # files alike: new files are tracked and deletions staged, as in the commit
   # that would be made, so `git diff --cached` in the copy shows the same.
+  # The file holds the whole staged diff; the trap takes it away on every
+  # way out, a refused folder name included.
   if [ "$staged" = yes ]; then
     git diff --cached --quiet && die "nothing is staged in $(git rev-parse --show-toplevel)"
-    patch=$(mktemp "${TMPDIR:-/tmp}/worktree-staged.XXXXXX")
-    git diff --cached --binary > "$patch"
+    STAGED_PATCH=$(mktemp "${TMPDIR:-/tmp}/worktree-staged.XXXXXX")
+    trap 'rm -f "$STAGED_PATCH"' EXIT
+    git diff --cached --binary > "$STAGED_PATCH"
   fi
   parent=$(parent_dir "$dir")
   copy="$parent/${name:-wt-$(git rev-parse --short "$sha")}"
@@ -186,13 +201,10 @@ cmd_at() {
   [ ! -e "$copy" ] || die "$copy exists already"
   say "creating a detached copy at $(git log -1 --format='%h %s' "$sha") in $copy"
   git -C "$MAIN" worktree add --detach "$copy" "$sha" >&2
-  if [ -n "$patch" ]; then
+  if [ -n "$STAGED_PATCH" ]; then
     say "applying the staged changes (git apply --index)"
-    if ! git -C "$copy" apply --index "$patch" >&2; then
-      rm -f "$patch"
-      die "the staged changes do not apply on $ref; the copy is at $copy, remove it with: scripts/dev/worktree.sh rm $copy --force"
-    fi
-    rm -f "$patch"
+    git -C "$copy" apply --index "$STAGED_PATCH" >&2 \
+      || die "the staged changes do not apply on $ref; the copy is at $copy, remove it with: scripts/dev/worktree.sh rm $copy --force"
   fi
   dependencies "$copy" "$install"
   printf '%s\n' "$copy"
@@ -256,15 +268,24 @@ cmd_rm() {
   [ -n "$path" ] || { usage; exit 2; }
   path=$(linked_worktree "$path")
   # The `.nuxtrc` that `preview` wrote is ours, not a change of the copy.
+  # `.gitignore` hides it; a copy of an older commit shows it as untracked,
+  # so it is left out of the count here. It is deleted only once the removal
+  # goes ahead: a refused `rm` leaves the copy as it found it.
+  local changes ours=no
   if [ -f "$path/.nuxtrc" ] && [ "$(head -n 1 "$path/.nuxtrc")" = "$NUXTRC_MARK" ] \
     && [ -z "$(git -C "$path" ls-files -- .nuxtrc)" ]; then
-    rm "$path/.nuxtrc"
+    ours=yes
   fi
-  local changes
   changes=$(git -C "$path" status --porcelain)
+  if [ "$ours" = yes ]; then
+    changes=$(printf '%s\n' "$changes" | grep -v -x -F '?? .nuxtrc' || true)
+  fi
   if [ -n "$changes" ] && [ "$force" = no ]; then
     printf '%s\n' "$changes" >&2
     die "$path has the changes above; remove it anyway with --force"
+  fi
+  if [ "$ours" = yes ]; then
+    rm "$path/.nuxtrc"
   fi
   # The link itself, never what it points to: no -r, no trailing slash.
   if [ -L "$path/node_modules" ]; then
