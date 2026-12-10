@@ -42,7 +42,7 @@ usePageSeo({ title: TITLE, description: DE.lede })
     <!-- The petition to the European Parliament: not followed, said with
          the way to its portal (`EP_PETITION_DE`, one wording with
          `/datenlage`). -->
-    <GapNote kind="outOfScope" class="mt-10 text-ink-secondary">
+    <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">
       {{ EP_PETITION_DE.object }} {{ EP_PETITION_DE.linked }}:
       <ExternalLink :href="EP_PETITIONEN.href" class="link-inline">{{ EP_PETITIONEN.label }}</ExternalLink>. {{ EP_PETITION_DE.reason }}
     </GapNote>

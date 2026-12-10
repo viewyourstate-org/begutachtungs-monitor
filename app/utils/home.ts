@@ -17,8 +17,8 @@
  * once its source answered. On its way: the door's loading words. After a
  * failure: the door's gap sentence (`doorFailedDe`). A part missing beside
  * a number that still stands (the RIS half, a Land) is said in the row's
- * notes, as the level's page says it above its box or under its choice. Never a
- * zero for something unread.
+ * notes, as the level's page says it in its box's head or under its
+ * choice. Never a zero for something unread.
  *
  * Words and addresses of the rows come from the header's registry
  * (`SITE_NAV`), never typed twice; the sentences stand here, so a second

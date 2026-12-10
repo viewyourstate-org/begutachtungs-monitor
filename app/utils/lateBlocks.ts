@@ -23,7 +23,7 @@ export function settledCount(total: number, states: readonly HalfState[]): numbe
 }
 
 /**
- * The sentence under a box whose block is missing: „… werden noch geladen."
+ * The sentence about a block that is missing: „… werden noch geladen."
  * or „… sind gerade nicht abrufbar." — the failure in the page's existing
  * words (`Die Kundmachungen des Bundes sind gerade nicht abrufbar.`), the
  * pending state in `/entwuerfe`'s (`draftCountLabel`). Null where the block

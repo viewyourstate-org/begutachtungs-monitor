@@ -11,8 +11,12 @@
  * still sits above what it changes, now inside the box that shows it.
  *
  * What stays OUTSIDE: the caption (`SectionCredits`), which stands under
- * the frame as under a chart, and warnings on how to read the list, above
- * it. A page-level filter bar (`/entwuerfe`) is the page's, not a box's.
+ * the frame as under a chart. A page-level filter bar (`/entwuerfe`) is
+ * the page's, not a box's. What the rows do not hold is said INSIDE, in the
+ * tool row (`header`), since 10.12.2026 on every page: until then a
+ * level's page said it between its sentence and the box, where it read
+ * as a second intro (`docs/decisions/ui.md`, „Where a list says what it
+ * lacks").
  *
  * The head is WHITE since the second pass on 02.10.2026, in three layers
  * that every box shares: the `tabs` slot chooses WHAT is listed

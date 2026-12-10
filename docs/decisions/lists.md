@@ -206,7 +206,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   door's loading words while it is on its way, its gap sentence after a
   failure (`doorFailedDe`), none in the level page's words. A part missing
   beside a number that still stands is said in the row's notes, in the
-  words the level's page says it with above its box: the RIS half
+  words the level's page says it with in its box's head: the RIS half
   („Gerade nicht abrufbar: die Verordnungsentwürfe aus dem RIS.", and then
   no „keine offen"), each Land not read. The three counts come late
   (`useLateFetch`, key `home`) and keep only the count and its notes
@@ -229,10 +229,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Landesgesetzblatt (`LAENDER_TO_BGBL`), read over the window of the
   Bund's newest laws' period (`/api/dashboard/laender?gp=`): the Länder it
   does not follow that far are named once (`LAENDER_NOT_TO_BGBL_DE`), a
-  Land not read above the box, the link to `/laender/alle?station=bgbl`
-  without a number (`laenderEnactedHref`). No ranking for the Länder, said
-  once under their list (`LAENDER_RANKED_GAP_DE`): the monitor counts no
-  Stellungnahmen for them. Three rows each, as the pages' other previews.
+  Land not read before them, both in the box's head, the link to
+  `/laender/alle?station=bgbl` without a number (`laenderEnactedHref`). No
+  ranking for the Länder, said once as the page's closing line
+  (`LAENDER_RANKED_GAP_DE`): the monitor counts no Stellungnahmen for them. Three rows each, as the pages' other previews.
 - **Old addresses of the homepage's state.** `/?thema=…`, the Bund's box
   under topics, answers 301 to the Bund's running Begutachtungen with the
   same topics (`homeTopicRedirect`). A `?quellen=` on the homepage is

@@ -668,8 +668,8 @@ the reasoning in full stands in that component's header comment.
   gap sentence with the way to ask again, none in words; the number in
   the heading's link only once its source answered, the one the linked
   list states for the same set, by the function it counts with; a Land
-  that could not be read named above the box and shown with its gap in its
-  row, never a number. Every source is asked through `useLateFetch` under
+  that could not be read named under the choice „Land" or in its box's
+  head („Where a list says what it lacks", below), never a number. Every source is asked through `useLateFetch` under
   the page's key, so a cold one holds the render two seconds at most, and
   keeps only its preview in the payload (`transform`). The homepage names
   the three pages in a row each, with the heading's number of the open
@@ -1406,6 +1406,28 @@ the reasoning in full stands in that component's header comment.
   automatic retry: `$fetch` already retries a timeout once, so the reader
   has waited two budgets (6 s each on the Länder's page, 30 s on the lists of
   drafts).
+- **Where a list says what it lacks: three places, one meaning each**
+  (maintainer, 10.12.2026). In the box's head (`ListBox`'s `header`): what
+  the rows that stand do not hold, a half or a Land that failed or is on
+  its way, a list the source cut, a Land the monitor does not follow that
+  far; first what failed just now, then what the monitor never holds. In
+  the rows' place: why no rows stand, the loading line, the failure with
+  the way to ask again, or the gap that forbids „keine offen"
+  (`ListBoxState`, the `empty` slot). In a row: what that entry lacks.
+  Nothing between a block's sentence and its box, and nothing under the
+  box: a note there read as a second intro or as a footnote, and one block
+  on `/laender` said what it lacked at three heights. The choice „Land"
+  keeps its own line under its chips, which is about the chips' numbers. A
+  sentence about a list the page does not have at all (the Länder's
+  ranking, the Anliegen to a Land, the petition to the European
+  Parliament) belongs to no box: it is the page's closing line, 32 px
+  under the last block in the help size (`mt-8 text-sm
+  text-ink-secondary`). Before, the level pages (new that day) said a gap
+  above the box while every full list said it in the head, and the Bund's
+  open box was drawn empty under its note when no Ministerialentwurf was
+  open and the RIS half failed; that case is the box's failed state now
+  (`bundOpenBoxState`). Not done: the full lists' head still orders its
+  notes by hand.
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,
   never to a page from which the reader must find it. So every Parliament

@@ -115,8 +115,19 @@ const openTotal = computed(() => bundOpenTotal(meState.value, risState.value, mi
 
 /* THE DOOR „STELLUNG NEHMEN IM PARLAMENT": what it says, no figure. */
 const parlamentStatus = computed(() => doorStatus(PARLAMENT, halfState(true, secondRound.data.value, secondRound.error.value), secondRound.data.value ?? null))
-/* The RIS half on its way while rows stand: said under the box. */
+/* WHAT THE ROWS DO NOT HOLD stands in the box's head (`docs/decisions/ui.md`,
+ * „Where a list says what it lacks"): the RIS half on its way while rows
+ * stand, or failed beside Ministerialentwürfe that stand or are on their
+ * way. With none of them open the failure takes the rows' place
+ * (`bundOpenBoxState`), and where the Ministerialentwürfe failed too the
+ * box says that the open drafts cannot be shown, which holds for both. */
 const openPendingLine = computed(() => (openShown.value.length ? pendingHalvesLine(risState.value === 'loading', null) : null))
+const risGapBeside = computed(() => risState.value === 'failed' && (openShown.value.length > 0 || meState.value === 'loading'))
+/* „Erneut versuchen" in the rows' place asks each half that failed again. */
+function retryOpen() {
+  if (meState.value === 'failed') ministerial.refresh()
+  if (risState.value === 'failed') ris.refresh()
+}
 
 /* THE ANLIEGEN. */
 const anliegenState = computed(() => halfState(true, anliegen.data.value, anliegen.error.value))
@@ -174,17 +185,20 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <!-- The RIS half failed: under the heading, as on the homepage, so the
-           rows are not read as all that is open. Not where the
-           Ministerialentwürfe failed too: the box then says that the open
-           drafts cannot be shown, which holds for both halves. -->
-      <GapNote v-if="risState === 'failed' && meState !== 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
-        {{ DRAFTS.risGap.object }} –
-        <NuxtLink :to="DRAFTS.risGap.retry.href" class="link-inline font-medium">{{ DRAFTS.risGap.retry.label }}</NuxtLink>
-        oder
-        <ExternalLink :href="BUND_ADDRESSES.ris.href" class="link-inline font-medium">{{ DRAFTS.risGap.lookUp }}</ExternalLink>.
-      </GapNote>
-      <EntryList :entries="openShown" :state="openState" :heading-level="3" class="mt-4" @retry="ministerial.refresh()">
+      <EntryList :entries="openShown" :state="openState" :heading-level="3" class="mt-4" @retry="retryOpen()">
+        <!-- The RIS half failed or on its way: in the box's head, so the
+             rows are not read as all that is open. -->
+        <template v-if="risGapBeside || openPendingLine" #header>
+          <GapNote v-if="risGapBeside" kind="unavailable" class="text-sm text-ink-muted">
+            {{ DRAFTS.risGap.object }} –
+            <NuxtLink :to="DRAFTS.risGap.retry.href" class="link-inline font-medium">{{ DRAFTS.risGap.retry.label }}</NuxtLink>
+            oder
+            <ExternalLink :href="BUND_ADDRESSES.ris.href" class="link-inline font-medium">{{ DRAFTS.risGap.lookUp }}</ExternalLink>.
+          </GapNote>
+          <p v-else class="text-sm text-ink-muted">
+            {{ openPendingLine }}
+          </p>
+        </template>
         <template #empty>
           <!-- None open, said only when the RIS half is known to be empty too. -->
           <div v-if="ris.data.value" class="p-4">
@@ -192,9 +206,6 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
           </div>
         </template>
       </EntryList>
-      <p v-if="openPendingLine" class="mt-2 text-sm text-ink-muted">
-        {{ openPendingLine }}
-      </p>
       <p class="mt-3">
         <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>
@@ -225,11 +236,6 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-1 text-sm text-ink-secondary">
         {{ ANLIEGEN.note }}
       </p>
-      <!-- A kind whose list did not arrive, rows whose participation was
-           not read: the list's own gap sentences, beside the rows. -->
-      <template v-if="anliegenShown.length">
-        <GapNote v-for="n in anliegenAnswer?.notes ?? []" :key="n" :text="n" class="mt-2 text-sm text-ink-muted" />
-      </template>
       <EntryList
         :entries="anliegenShown"
         :state="anliegenBox"
@@ -239,6 +245,12 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
         class="mt-4"
         @retry="anliegen.refresh()"
       >
+        <!-- A kind whose list did not arrive, rows whose participation was
+             not read: the list's own gap sentences, in the box's head
+             while rows stand; without rows they take the rows' place. -->
+        <template v-if="anliegenShown.length && anliegenAnswer?.notes.length" #header>
+          <GapNote v-for="n in anliegenAnswer?.notes ?? []" :key="n" :text="n" class="text-sm text-ink-muted" />
+        </template>
         <template #empty>
           <div v-if="anliegenAnswer" class="p-4 text-sm text-ink-muted">
             <p v-if="anliegenAnswer.empty">
@@ -288,10 +300,13 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-1 text-sm text-ink-secondary">
         {{ rankedLineDe(ranked.gp, currentGp) }}
       </p>
-      <EntryList :entries="rankedShown" ordered :heading-level="3" class="mt-4" />
-      <p v-if="outcomesLine" class="mt-2 text-sm text-ink-muted">
-        {{ outcomesLine }}
-      </p>
+      <EntryList :entries="rankedShown" ordered :heading-level="3" class="mt-4">
+        <!-- The outcomes on their way or failed: the rows stand without
+             their chips meanwhile, said in the box's head. -->
+        <template v-if="outcomesLine" #header>
+          <GapNote :text="outcomesLine" class="text-sm text-ink-muted" />
+        </template>
+      </EntryList>
     </section>
 
   </div>

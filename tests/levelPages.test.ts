@@ -285,6 +285,16 @@ describe('the Bund\'s open box', () => {
   it('states the Ministerialentwürfe\'s failure as a gap sentence', () => {
     expect(bundOpenBoxState('failed', 'ready', 0)).toEqual({ failed: { text: 'Gerade nicht abrufbar: die offenen Entwürfe.' } })
   })
+
+  it('puts the RIS half\'s failure in the rows\' place only where no row stands, never an empty box (10.12.2026)', () => {
+    // No Ministerialentwurf open and RIS failed: the gap is why the box may not say „keine offen".
+    expect(bundOpenBoxState('ready', 'failed', 0)).toEqual({ failed: { text: BUND_RIS_GAP_DE } })
+    // Beside rows that stand the page says it in the box's head, and the rows stay.
+    expect(bundOpenBoxState('ready', 'failed', 2)).toBeNull()
+    // The Ministerialentwürfe's own state goes first.
+    expect(bundOpenBoxState('loading', 'failed', 0)).toEqual({ loading: 'Offene Entwürfe werden geladen …' })
+    expect(bundOpenBoxState('failed', 'failed', 0)).toEqual({ failed: { text: 'Gerade nicht abrufbar: die offenen Entwürfe.' } })
+  })
 })
 
 describe('the three pages', () => {
@@ -383,7 +393,8 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
     const closed = [draftSummary({ inr: 2, active: false })]
     expect(rankedOutcomesLine(open, 'loading')).toBeNull()
     expect(rankedOutcomesLine(closed, 'loading')).toBe('Was aus den Entwürfen wurde, wird noch geladen.')
-    expect(rankedOutcomesLine(closed, 'failed')).toBe('Was aus den Entwürfen wurde, ist gerade nicht abrufbar.')
+    // A failure is a gap sentence with its lead word, as every note in a box's head (10.12.2026).
+    expect(rankedOutcomesLine(closed, 'failed')).toBe('Gerade nicht abrufbar: was aus den Entwürfen wurde.')
     expect(rankedOutcomesLine(closed, 'ready')).toBeNull()
   })
 })

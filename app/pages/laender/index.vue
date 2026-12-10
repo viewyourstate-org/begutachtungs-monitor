@@ -182,18 +182,19 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <!-- A failed request while earlier rows still stand: said above them.
-           Which Länder are not held in full and which could not be read
-           stands once, under the choice in the page's head, a few lines
-           up, and is not repeated at the box. -->
-      <LaenderFailedNote
-        v-if="state === 'failed' && openShown.length"
-        :laender="LAND_CODES"
-        :retrying="retrying"
-        class="mt-2 text-sm text-ink-muted"
-        @retry="refresh()"
-      />
       <EntryList :entries="openShown" :state="boxState" :heading-level="3" class="mt-4" @retry="refresh()">
+        <!-- A failed request while earlier rows still stand: in the box's
+             head. Which Länder are not held in full and which could not be
+             read stands once, under the choice in the page's head, a few
+             lines up, and is not repeated at the box. -->
+        <template v-if="state === 'failed' && openShown.length" #header>
+          <LaenderFailedNote
+            :laender="LAND_CODES"
+            :retrying="retrying"
+            class="text-sm text-ink-muted"
+            @retry="refresh()"
+          />
+        </template>
         <template #empty>
           <LaenderFailedNote
             v-if="state === 'failed'"
@@ -220,24 +221,26 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ recentLine }}
       </p>
-      <!-- The request failed while earlier rows still stand: said above
-           them. Without rows the box says it (`#empty`). -->
-      <LaenderFailedNote
-        v-if="recentState === 'failed' && recentShown.length"
-        :laender="LAENDER_TO_BGBL"
-        :retrying="recentRetrying"
-        :what="ENACTED.what"
-        class="mt-2 text-sm text-ink-muted"
-        @retry="recent.refresh()"
-      />
-      <!-- A Land that could not be read is named: its rows are missing, and
-           the box must not read as if it had promulgated nothing. -->
-      <GapNote v-for="s in recentUnreadable" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
-        {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-          <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
-      </GapNote>
       <EntryList :entries="recentShown" :state="recentBox" :heading-level="3" class="mt-4" @retry="recent.refresh()">
+        <!-- What the rows do not hold, in the box's head: first what
+             failed just now, then what the monitor never holds. -->
         <template #header>
+          <!-- The request failed while earlier rows still stand. Without
+               rows the box says it in their place (`#empty`). -->
+          <LaenderFailedNote
+            v-if="recentState === 'failed' && recentShown.length"
+            :laender="LAENDER_TO_BGBL"
+            :retrying="recentRetrying"
+            :what="ENACTED.what"
+            class="text-sm text-ink-muted"
+            @retry="recent.refresh()"
+          />
+          <!-- A Land that could not be read is named: its rows are missing,
+               and the box must not read as if it had promulgated nothing. -->
+          <GapNote v-for="s in recentUnreadable" :key="s.land" :kind="s.state" class="text-sm text-ink-muted">
+            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+              <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
+          </GapNote>
           <GapNote v-if="LAENDER_NOT_TO_BGBL_DE && LAENDER_TO_BGBL.length" :text="LAENDER_NOT_TO_BGBL_DE" class="text-sm text-ink-muted" />
           <LandCoverageNote :lands="LAENDER_TO_BGBL" where="kundgemacht" />
         </template>
@@ -257,9 +260,12 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
           </p>
         </template>
       </EntryList>
-      <!-- No ranking for the Länder, and why, once. -->
-      <GapNote :text="LAENDER_RANKED_GAP_DE" class="mt-4 text-sm text-ink-muted" />
     </section>
+
+    <!-- No ranking for the Länder, and why, once: a list the page does not
+         have, so the page's closing line and not a note of the box above
+         it; set as the Länder lists' closing line (`/laender/alle`). -->
+    <GapNote :text="LAENDER_RANKED_GAP_DE" class="mt-8 text-sm text-ink-secondary" />
 
   </div>
 </template>

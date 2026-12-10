@@ -109,15 +109,16 @@ const sections = computed(() => EU_BLOCKS_DE.map((block, i) => {
       <p class="mt-1 text-sm text-ink-secondary">
         {{ s.block.note }}
       </p>
-      <!-- What the list says beside the same count (the portal's page cap),
-           where rows stand; without rows it stands in the box. -->
-      <template v-if="s.hits.length">
-        <GapNote v-for="n in s.notes" :key="n" :text="n" class="mt-2 text-sm text-ink-muted" />
-      </template>
       <!-- The search's short rows (`SearchHitList`), as approved. The
            loading line and the failure stand in the rows' place, with the
            way to ask again (`ListBoxState`); none in the list's words. -->
       <ListBox class="mt-4">
+        <!-- What the list says beside the same count (the portal's page
+             cap): in the box's head while rows stand; without rows it
+             takes their place. -->
+        <template v-if="s.hits.length && s.notes.length" #header>
+          <GapNote v-for="n in s.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+        </template>
         <ListBoxState :state="s.boxState" @retry="s.refresh()">
           <SearchHitList v-if="s.hits.length" :hits="s.hits" query="" :heading-level="3" />
           <div v-else class="px-4 py-3 text-sm text-ink-muted">

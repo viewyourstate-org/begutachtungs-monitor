@@ -284,8 +284,10 @@ export const BUND_BLOCKS_DE = {
     id: 'bund-mitgeredet',
     heading: 'Wo am meisten mitgeredet wurde',
     noun: 'Ministerialentwürfe',
-    /** The outcomes on their way or failed, under the rows (`blockStateLine`). */
+    /** The outcomes on their way, in the box's head (`blockStateLine`). */
     outcomesSubject: 'Was aus den Entwürfen wurde,',
+    /** The outcomes failed: a gap sentence's object, as every failure in a box's head. */
+    outcomesGap: 'was aus den Entwürfen wurde.',
   },
 } as const
 
@@ -420,11 +422,19 @@ export function previewTotal(state: HalfState, preview: LevelPreview<unknown> | 
  * stand in the rows' place; then, with none of them open, the RIS half on
  * its way. Both halves are late on this page (`useLateFetch`), where the
  * homepage awaits the first.
+ *
+ * None of them open and the RIS half failed: its gap sentence takes the
+ * rows' place, with the way to ask again. It is why the box may not say
+ * „keine offen"; until 10.12.2026 the sentence stood above a box that was
+ * drawn empty. Beside rows that stand, the same gap is said in the box's
+ * head, by the page.
  */
 export function bundOpenBoxState(ministerial: HalfState, ris: HalfState, rows: number): ListBoxStatus {
   if (ministerial === 'loading') return { loading: BUND_BLOCKS_DE.drafts.loading }
   if (ministerial === 'failed') return { failed: { text: doorFailedDe(BUND_BLOCKS_DE.drafts) } }
-  return !rows && ris === 'loading' ? { loading: BUND_BLOCKS_DE.drafts.loading } : null
+  if (rows) return null
+  if (ris === 'loading') return { loading: BUND_BLOCKS_DE.drafts.loading }
+  return ris === 'failed' ? { failed: { text: BUND_RIS_GAP_DE } } : null
 }
 
 /**
@@ -526,14 +536,17 @@ export function rankedRowsView(items: readonly DraftSummary[], outcomes: readonl
 }
 
 /**
- * The outcomes on their way or failed, said under the ranking: the rows
+ * The outcomes on their way or failed, said in the ranking's head: the rows
  * stand without their chips meanwhile, and the sentence above them
  * promises what became of them. Only where a closed row is shown.
  */
 export function rankedOutcomesLine(items: readonly Pick<DraftSummary, 'active'>[], outcomes: HalfState): string | null {
-  return items.slice(0, LEVEL_PREVIEW_ROWS).some((d) => !d.active)
-    ? blockStateLine(BUND_BLOCKS_DE.ranked.outcomesSubject, 'singular', outcomes)
-    : null
+  if (!items.slice(0, LEVEL_PREVIEW_ROWS).some((d) => !d.active)) return null
+  // A failure opens with its lead word, as the RIS half's in the box above
+  // (`BUND_RIS_GAP_DE`); the wait keeps the lists' words („wird noch geladen").
+  return outcomes === 'failed'
+    ? gapDe('unavailable', BUND_BLOCKS_DE.ranked.outcomesGap)
+    : blockStateLine(BUND_BLOCKS_DE.ranked.outcomesSubject, 'singular', outcomes)
 }
 
 /* ------------------------------------------------------------------ */
@@ -580,7 +593,8 @@ export function unreadLandDe(s: UnreadLandSource): string {
 
 /**
  * The Länder's box without rows, every Land answered or named as
- * unreadable above the box: none open, in words true for what was read.
+ * unreadable under the choice „Land": none open, in words true for what
+ * was read.
  * Null where no Land could be read — the box then shows the failure, never
  * „keine offen".
  */
@@ -636,7 +650,7 @@ export function laenderEnactedLineDe(gp: string | null, searched: boolean): stri
 
 /**
  * The Länder's newest laws without rows, every Land followed that far
- * answered or named as unreadable above the box: none promulgated in the
+ * answered or named as unreadable in the box's head: none promulgated in the
  * window, by gazette. Null where none of them could be read (the box then
  * shows the failure).
  */
