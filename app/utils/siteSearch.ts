@@ -3,33 +3,40 @@
  *
  * ONE ANSWER PER LIST, NEVER A POOLED ONE. The lists search different sets
  * by their own rule (`useFullTextSearch` says why that forbids one merged
- * list), so the page answers in groups — Entwürfe und Gesetze, Anliegen,
- * EU-Recht and its lists — each with the list's own count and its first
- * rows, and a link into the list with the term set, where the reader finds
- * the same rows. No ranking across groups, no total.
+ * list), so the page answers in groups, each with the list's own count and
+ * its first rows, and a link into the list with the term set, where the
+ * reader finds the same rows. No ranking across groups, no total.
+ *
+ * BY LEVEL, TOP DOWN (10.12.2026), as the header orders the site: the EU,
+ * the Bund, the Länder (`SITE_LEVELS`). Each level is a heading of its own
+ * and its lists stand under it (`SEARCH_LEVELS`), so a list keeps its own
+ * name — „Entwürfe und Gesetze" under „Bund" and again under „Länder" —
+ * and the level says whose it is. There is no choice of sources on this
+ * page any more: the Bund's drafts and the Länder's are two lists, as they
+ * are two pages, and the EU's acts count with every source, as `/eu` does.
  *
  * THE SAME ROWS AS THE LIST. Every group is computed by its list's own
- * code: the draft list's rows by `useDraftList`, the Anliegen by
- * `anliegenSearchRows`, each EU list by its view function and its
- * `haystack`. A count here that differs from the list it links to would be
- * a defect, not a nuance.
+ * code: the drafts by `useDraftList` with the list's sources
+ * (`SEARCH_DRAFT_SOURCES`), the Anliegen by `anliegenSearchRows`, each EU
+ * list by its view function and its `haystack`. A count here that differs
+ * from the list it links to would be a defect, not a nuance.
  *
  * Without a term the page stands with its field and says what it searches.
  * The term is never stored: the page-view count keeps the path alone
  * (`server/utils/zaehlung/klassen.ts`).
  */
-import type { EuActSummary } from '#shared/types'
+import type { EuActSummary, LandCode } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
-import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
-import { SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
+import { LAND_CODES } from '#shared/utils/laender'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { listDe } from './geltendeFassung'
 import { formatNumberDe } from '#shared/utils/format'
 import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView } from './entryView'
 import { EU_ECI_LIST_DE, type EuEciListView } from './euEciList'
 import { EU_FENSTER_DE, type EuFensterView } from './euFenster'
-import { EU_MAP_HEADING_DE, EU_RESTATING_DE, euActHaystack, euActsRows, euRestatingRows, filterEuActs } from './euKarte'
+import { EU_MAP_HEADING_DE, EU_RESTATING_DE, euActHaystack, euActsRows, euRestatingRows } from './euKarte'
 import { EU_UMSETZUNG_DE, type EuUmsetzungView } from './euUmsetzung'
 
 /** One row of an answer: what the list's row shows first — title, what it is, where it stands. */
@@ -66,40 +73,89 @@ export const SEARCH_DE = {
   allIn: (n: number, list: string) => (n > SEARCH_HITS_SHOWN ? `Alle ${formatNumberDe(n)} in ${list}` : `In ${list} ansehen`),
   drafts: {
     heading: 'Entwürfe und Gesetze',
-    list: 'der Liste der Entwürfe',
-    /** The list searches the full text of the running Begutachtungen too; this page does not. */
+    /** The Bund's list searches the full text of its running Begutachtungen too; this page does not. */
     fullText: 'Die Liste sucht dort auch im Volltext der laufenden Begutachtungen.',
   },
   anliegen: {
-    heading: ANLIEGEN_SECTION_DE,
-    list: 'den Anliegen',
     scope: 'In der laufenden Gesetzgebungsperiode, offene und erledigte.',
   },
   eu: {
-    heading: EU_PAGE_TITLE_DE,
-    /**
-     * Under the two act lists: the source chips stand in the drafts' box,
-     * and these lists keep only the acts a chosen source implements — so
-     * they say whose choice applies, never narrowed in silence.
-     */
-    sources: (chosen: readonly SourceCode[]) => `Nach Ihrer Quellenwahl bei den Entwürfen: ${listDe(chosen.map((c) => SOURCE_NAME[c]))}.`,
-    list: 'dieser Liste',
     /** The lists without a hit, in one line rather than a box each. */
     noneIn: (headings: readonly string[]) => `Nichts gefunden in: ${listDe(headings)}.`,
   },
 } as const
+
+/** The EU's lists, which share one answer component (`SearchEuGroup`). */
+export type EuSearchGroupId = 'fenster' | 'umsetzung' | 'akte' | 'wiederholt' | 'eci'
+export type SearchGroupId = EuSearchGroupId | 'bund-entwuerfe' | 'bund-anliegen' | 'laender-entwuerfe'
+
+/** One list the search answers for, and where its answer links. */
+export interface SearchGroup {
+  id: SearchGroupId
+  level: SiteLevel
+  /** The list's own name, under its level's heading. */
+  heading: string
+  /** The list's page. */
+  path: string
+  /** Where the list stands on its page; null where the page is the list. */
+  anchor: string | null
+  /** The link's words for the list: „In {list} ansehen". */
+  list: string
+  /** What the link carries beside the term. */
+  query?: Readonly<Record<string, string>>
+}
+
+const EU_LIST = 'dieser Liste'
+
+/**
+ * Every list, top down: the EU's (its drafts' lists, then the Citizens'
+ * Initiatives, as the level's two parts „Entwürfe · Anliegen" stand), the
+ * Bund's drafts and its Anliegen, the Länder's drafts. The Anliegen link
+ * carries `alle=1`: the search counts open and closed ones, the list's
+ * default shows the open ones only (`SearchAnliegenGroup`).
+ */
+export const SEARCH_GROUPS: readonly SearchGroup[] = [
+  { id: 'fenster', level: 'eu', heading: EU_FENSTER_DE.heading, path: EU_PATH, anchor: 'eu-fenster', list: EU_LIST },
+  { id: 'umsetzung', level: 'eu', heading: EU_UMSETZUNG_DE.heading, path: EU_PATH, anchor: 'eu-umsetzung', list: EU_LIST },
+  { id: 'akte', level: 'eu', heading: EU_MAP_HEADING_DE, path: EU_PATH, anchor: 'eu-akte-heading', list: EU_LIST },
+  { id: 'wiederholt', level: 'eu', heading: EU_RESTATING_DE.heading, path: EU_PATH, anchor: 'eu-wiederholt-heading', list: EU_LIST },
+  { id: 'eci', level: 'eu', heading: EU_ECI_LIST_DE.heading, path: EU_ANLIEGEN_PATH, anchor: null, list: EU_LIST },
+  { id: 'bund-entwuerfe', level: 'bund', heading: SEARCH_DE.drafts.heading, path: BUND_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[BUND_PATH]}` },
+  { id: 'bund-anliegen', level: 'bund', heading: ANLIEGEN_SECTION_DE, path: BUND_ANLIEGEN_PATH, anchor: null, list: 'den Anliegen', query: { alle: '1' } },
+  { id: 'laender-entwuerfe', level: 'laender', heading: SEARCH_DE.drafts.heading, path: LAENDER_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[LAENDER_PATH]}` },
+]
+
+/** The levels as the page heads them, each with its lists. */
+export const SEARCH_LEVELS: readonly { level: SiteLevel; heading: string; groups: readonly SearchGroup[] }[] =
+  SITE_LEVELS.map((level) => ({ level, heading: SITE_LEVEL_LABEL_DE[level], groups: SEARCH_GROUPS.filter((g) => g.level === level) }))
+
+export function searchGroup(id: SearchGroupId): SearchGroup {
+  return SEARCH_GROUPS.find((g) => g.id === id)!
+}
+
+/** The link under a group's answer: its list with the term set. */
+export function searchGroupLink(group: SearchGroup, q: string): { path: string; query: Record<string, string>; hash?: string } {
+  return { path: group.path, query: { q, ...group.query }, ...(group.anchor ? { hash: `#${group.anchor}` } : {}) }
+}
+
+/**
+ * The sources of the two draft lists, as their pages have them: the Bund
+ * alone, and the nine Länder without the Bund. Fixed: the source is the
+ * page (`/bund`, `/laender`), there is no choice to read.
+ */
+export const SEARCH_DRAFT_SOURCES: Record<'bund-entwuerfe' | 'laender-entwuerfe', { bund: boolean; laender: readonly LandCode[] }> = {
+  'bund-entwuerfe': { bund: true, laender: [] },
+  'laender-entwuerfe': { bund: false, laender: LAND_CODES },
+}
 
 export function hitOfEntry(v: EntryView): SearchHit {
   const detail = [v.kindLabel, v.citation && !v.kindLabel.includes(v.citation) ? v.citation : null].filter(Boolean).join(' ')
   return { key: v.key, to: v.to, href: v.href, title: v.title, detail: detail || null, state: v.state }
 }
 
-/** One of the EU page's lists as an answer: its hits, or null where its source could not be read. */
-export interface EuSearchGroup {
-  id: 'fenster' | 'eci' | 'umsetzung' | 'akte' | 'wiederholt'
-  heading: string
-  /** Where the list stands on `/eu-recht`. */
-  anchor: string
+/** One of the EU's lists as an answer: its hits, or null where its source could not be read. */
+export interface EuSearchAnswer {
+  group: SearchGroup
   hits: SearchHit[] | null
 }
 
@@ -107,11 +163,9 @@ const hit = (key: string, to: string, title: string, detail: string | null, stat
   ({ key, to, href: null, title, detail, state })
 
 /** „Jetzt offen: Rückmeldung an die Kommission" — its default tab, „Alle". */
-export function fensterSearch(view: EuFensterView | null, q: string): EuSearchGroup {
+export function fensterSearch(view: EuFensterView | null, q: string): EuSearchAnswer {
   return {
-    id: 'fenster',
-    heading: EU_FENSTER_DE.heading,
-    anchor: 'eu-fenster',
+    group: searchGroup('fenster'),
     hits: view?.tabs
       ? view.tabs.alle
           .filter((r) => matchesQuery(r.haystack, q))
@@ -121,11 +175,9 @@ export function fensterSearch(view: EuFensterView | null, q: string): EuSearchGr
 }
 
 /** „Jetzt unterstützbar: Europäische Bürgerinitiativen" — one list, no tabs. */
-export function eciSearch(view: EuEciListView | null, q: string): EuSearchGroup {
+export function eciSearch(view: EuEciListView | null, q: string): EuSearchAnswer {
   return {
-    id: 'eci',
-    heading: EU_ECI_LIST_DE.heading,
-    anchor: 'eu-buergerinitiativen',
+    group: searchGroup('eci'),
     hits: view?.rows
       ? view.rows.filter((r) => matchesQuery(r.haystack, q)).map((r) => hit(r.key, r.path, r.title, 'Europäische Bürgerinitiative', r.state))
       : null,
@@ -137,11 +189,9 @@ export function eciSearch(view: EuEciListView | null, q: string): EuSearchGroup 
  * delegated and implementing ones — the list's default chip. A seeded
  * search opens the list on the tab that holds a hit (`EuUmsetzungList`).
  */
-export function umsetzungSearch(view: EuUmsetzungView | null, q: string): EuSearchGroup {
+export function umsetzungSearch(view: EuUmsetzungView | null, q: string): EuSearchAnswer {
   return {
-    id: 'umsetzung',
-    heading: EU_UMSETZUNG_DE.heading,
-    anchor: 'eu-umsetzung',
+    group: searchGroup('umsetzung'),
     hits: view?.tabs
       ? [...view.tabs.laufend, ...view.tabs.abgelaufen]
           .filter((r) => !r.commission && matchesQuery(r.haystack, q))
@@ -151,21 +201,24 @@ export function umsetzungSearch(view: EuUmsetzungView | null, q: string): EuSear
 }
 
 /**
- * The acts drafts implement, and apart the acts they only restate, under
- * the site's source choice as on the map. `builtAt: null` — the map not
- * built yet — is no hit list but a gap.
+ * The acts drafts implement, and apart the acts they only restate, with
+ * every source, as `/eu` lists them (10.12.2026): the Bund's drafts and
+ * all nine Länder's. Until then they followed the site's source choice
+ * (`filterEuActs`); with every source that filter keeps every act, since
+ * an act stands in the map only through a draft of the Bund or a Land, so
+ * no filter applies. `builtAt: null` — the map not built yet — is no hit
+ * list but a gap.
  */
 export function actSearch(
   data: { builtAt: string | null; acts: readonly EuActSummary[]; restatingOnly: readonly EuActSummary[] } | null,
-  chosen: readonly SourceCode[],
   q: string,
   today: string,
-): EuSearchGroup[] {
+): [EuSearchAnswer, EuSearchAnswer] {
   const ready = !!data?.builtAt
-  const narrowed = (acts: readonly EuActSummary[]) => filterEuActs(acts, chosen).filter((a) => matchesQuery(euActHaystack(a), q))
+  const matching = (acts: readonly EuActSummary[]) => acts.filter((a) => matchesQuery(euActHaystack(a), q))
   const rowHit = (r: ReturnType<typeof euActsRows>[number]) => hit(r.key, r.path, r.label, r.subject, r.state)
   return [
-    { id: 'akte', heading: EU_MAP_HEADING_DE, anchor: 'eu-akte-heading', hits: ready ? euActsRows({ acts: narrowed(data!.acts) }).map(rowHit) : null },
-    { id: 'wiederholt', heading: EU_RESTATING_DE.heading, anchor: 'eu-wiederholt-heading', hits: ready ? euRestatingRows({ restatingOnly: narrowed(data!.restatingOnly) }, today).map(rowHit) : null },
+    { group: searchGroup('akte'), hits: ready ? euActsRows({ acts: matching(data!.acts) }).map(rowHit) : null },
+    { group: searchGroup('wiederholt'), hits: ready ? euRestatingRows({ restatingOnly: matching(data!.restatingOnly) }, today).map(rowHit) : null },
   ]
 }

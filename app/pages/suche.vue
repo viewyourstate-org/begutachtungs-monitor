@@ -24,10 +24,15 @@
  * instead of walking back through the words typed; Enter still pushes, an
  * act of its own. Below two characters the page shows the hint: one letter
  * matches half of every list and says nothing.
+ *
+ * BY LEVEL (10.12.2026): a heading per level, EU · Bund · Länder as the
+ * header has them, and under it its lists' answers (`SEARCH_LEVELS`). The
+ * page reads no choice of sources: the Bund's and the Länder's drafts are
+ * two answers now, as they are two pages, so an old link's `?quellen=` is
+ * neither read nor carried on, and every answer stands.
  */
-import { SOURCE_PARAM } from '#shared/utils/laender'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'
-import { SEARCH_DE, SEARCH_MIN_LEN, SEARCH_TYPING_MS } from '~/utils/siteSearch'
+import { SEARCH_DE, SEARCH_DRAFT_SOURCES, SEARCH_LEVELS, SEARCH_MIN_LEN, SEARCH_TYPING_MS, searchGroup } from '~/utils/siteSearch'
 
 const route = useRoute()
 
@@ -35,11 +40,10 @@ const termOf = (raw: unknown) => (firstQueryValue(raw) ?? '').slice(0, MAX_LIST_
 const asked = computed(() => termOf(route.query.q))
 /* The term the answers are for: none below the minimum. */
 const query = computed(() => (asked.value.length >= SEARCH_MIN_LEN ? asked.value : ''))
-const quellen = computed(() => firstQueryValue(route.query[SOURCE_PARAM]))
 const term = ref(asked.value)
 
 function addressFor(q: string) {
-  return { path: '/suche', query: { ...(q ? { q } : {}), ...(quellen.value ? { [SOURCE_PARAM]: quellen.value } : {}) } }
+  return { path: '/suche', query: q ? { q } : {} }
 }
 
 /* What this page wrote last: its own replace coming back through the route
@@ -94,7 +98,6 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
           class="min-w-0 flex-1"
           :ui="{ base: 'min-h-target' }"
         />
-        <input v-if="quellen" type="hidden" :name="SOURCE_PARAM" :value="quellen">
         <UButton type="submit" color="neutral" variant="outline" class="min-h-target">
           {{ SEARCH_DE.submit }}
         </UButton>
@@ -103,9 +106,15 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
     </header>
 
     <template v-if="query">
-      <SearchDraftsGroup :query="query" />
-      <SearchAnliegenGroup :query="query" />
-      <SearchEuGroup :query="query" />
+      <section v-for="{ level, heading } in SEARCH_LEVELS" :key="level" :aria-labelledby="`suche-${level}`" class="page-section">
+        <h2 :id="`suche-${level}`" class="section-heading">{{ heading }}</h2>
+        <SearchEuGroup v-if="level === 'eu'" :query="query" />
+        <template v-else-if="level === 'bund'">
+          <SearchDraftsGroup :query="query" :group="searchGroup('bund-entwuerfe')" :sources="SEARCH_DRAFT_SOURCES['bund-entwuerfe']" />
+          <SearchAnliegenGroup :query="query" />
+        </template>
+        <SearchDraftsGroup v-else :query="query" :group="searchGroup('laender-entwuerfe')" :sources="SEARCH_DRAFT_SOURCES['laender-entwuerfe']" />
+      </section>
     </template>
   </div>
 </template>
