@@ -41,7 +41,7 @@ describe('every list box loads through the one piece', () => {
       'app/components/statements/StatementsPanel.vue',
       'app/pages/index.vue',
       'app/pages/bund/anliegen.vue',
-      'app/pages/eu-recht/index.vue',
+      'app/pages/eu/index.vue',
     ]) {
       const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
       expect(src, file).not.toMatch(/<FetchGate|<LoadingState|<ListSkeleton/)

@@ -37,8 +37,8 @@ import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
 import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG } from './laender'
-import { EU_PAGE_TITLE_DE, euPath } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, landListNameDe, landListPath } from './levelPaths'
+import { EU_PAGE_TITLE_DE } from './eu'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, landListNameDe, landListPath } from './levelPaths'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
@@ -137,7 +137,7 @@ export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title:
  */
 export function datenlageEuLinks(): DatenlageLink[] {
   return [
-    { label: EU_PAGE_TITLE_DE, href: euPath() },
+    { label: EU_PAGE_TITLE_DE, href: EU_PATH },
     { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${QUELLEN_SECTION.eu}` },
   ]
 }
@@ -158,7 +158,7 @@ const ANLIEGEN_ALL: readonly AnliegenKind[] = ['volksbegehren', 'petition-bundes
  */
 export const DATENLAGE_ECI_LINK: DatenlageLink = {
   label: 'Jetzt unterstützbar: Europäische Bürgerinitiativen',
-  href: `${euPath()}#eu-buergerinitiativen`,
+  href: `${EU_PATH}#eu-buergerinitiativen`,
 }
 
 /**

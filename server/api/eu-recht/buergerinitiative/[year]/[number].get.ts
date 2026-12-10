@@ -3,7 +3,7 @@
  * EuBuergerinitiativeResponse: one European Citizens' Initiative by its
  * register number — ECI(2022)000002 is `/api/eu-recht/buergerinitiative/
  * 2022/2` (step 5 of the EU cycle, 15.11.2026). An initiative in collection
- * from the list on `/eu-recht`, or one that ended long ago: every
+ * from the list on `/eu`, or one that ended long ago: every
  * initiative of the register has a page.
  *
  * The cached read and fixed list of fields of `eciByNumber` /

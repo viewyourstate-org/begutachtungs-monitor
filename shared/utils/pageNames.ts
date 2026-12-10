@@ -9,10 +9,9 @@
  * they had drifted: `/zugriffe` called „Über das Projekt" „Über".
  *
  * A page whose copy keeps its name in a light module of `shared/` points
- * to it (`DATEN_TITLE_DE`, `EU_PAGE_TITLE_DE`, and since 10.12.2026
- * `LEVEL_PAGE_NAME_DE` for the level pages: the lists of the Bund and the
- * Länder and the Anliegen; a Land's list has a changing part and so no
- * entry); every
+ * to it (`DATEN_TITLE_DE`, and since 10.12.2026 `LEVEL_PAGE_NAME_DE` for
+ * the level pages: the lists of the EU, the Bund and the Länder and their
+ * Anliegen; a Land's list has a changing part and so no entry); every
  * other name is written here, and its page's copy reads it from here
  * (`WEGE_PAGES`, `SEARCH_DE`, `SITE_FEEDBACK_DE`). The direction matters:
  * the footer reads this list on every page, so it imports no page's code.
@@ -31,8 +30,8 @@
  * Pure module.
  */
 import { DATEN_DE, DATEN_TITLE_DE } from './daten'
-import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
+import { EU_MEMBER_STATE_NAME_DE } from './eu'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
 
 /** The stem of every routes page's name; each name adds where. */
 export const WEGE_NAME_STEM_DE = 'Wege der Gesetzgebung'
@@ -42,7 +41,7 @@ export const PAGE_NAME_DE = {
   [BUND_PATH]: LEVEL_PAGE_NAME_DE[BUND_PATH],
   [BUND_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
   [LAENDER_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_PATH],
-  '/eu-recht': EU_PAGE_TITLE_DE,
+  [EU_PATH]: LEVEL_PAGE_NAME_DE[EU_PATH],
   '/wege': `${WEGE_NAME_STEM_DE} in ${EU_MEMBER_STATE_NAME_DE}`,
   '/eu-recht/wege': `${WEGE_NAME_STEM_DE} in der EU`,
   '/daten': DATEN_DE.title,

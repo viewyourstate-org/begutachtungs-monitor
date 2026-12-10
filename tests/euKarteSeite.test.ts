@@ -11,15 +11,11 @@ import {
   euActPageView,
   euActsRows,
   euRestatingRows,
-  euSourceUnavailable,
-  filterEuActs,
   incompleteNoteDe,
   laneNameOf,
   restatingCountsDe,
 } from '../app/utils/euKarte'
 import type { EuActDraft, EuActResponse, EuActsResponse } from '../shared/types/eu'
-import type { LandCode } from '../shared/types/laender'
-import type { SourceCode } from '../shared/utils/laender'
 import { viewOfRow } from '../app/utils/entryView'
 import { draftSummary } from './helpers/builders'
 
@@ -374,48 +370,10 @@ describe('the fold of acts drafts only restate', () => {
     ])
   })
 
-  it('is filtered by the same chips, and empty where the selection leaves none', () => {
-    expect(filterEuActs(restating, ['sbg']).map((a) => a.celex)).toEqual(['32009L0043'])
-    expect(filterEuActs(restating, ['bund']).map((a) => a.celex)).toEqual(['32009L0043', '32016R0679'])
-    expect(filterEuActs(restating, ['w'])).toEqual([])
-    // A Land with restating drafts only is available on the site's chips, as the page passes both lists.
-    expect(Object.keys(euSourceUnavailable(restating, [])).sort()).toEqual(['noe', 'ooe', 'stmk', 't', 'vbg', 'w'])
-  })
-
   it('orders by the map\'s tabs in a row: running nearest first, passed most recent first, none last', () => {
     const at = (celex: string, deadline: string | null) => ({ ...restating[0]!, celex, label: celex, transposition: deadline ? { deadline, otherDates: [] } : null })
     const acts = [at('ohne', null), at('alt', '2011-06-30'), at('spaet', '2028-01-01'), at('neu', '2026-01-01'), at('bald', '2026-11-23')] as EuActsResponse['restatingOnly']
     expect(euRestatingRows({ restatingOnly: acts }, '2026-11-16').map((r) => r.key)).toEqual(['bald', 'spaet', 'neu', 'alt', 'ohne'])
-  })
-})
-
-describe('the overview\'s source chips', () => {
-  const acts = [
-    { celex: 'A', counts: { bund: 1, laender: 0 }, lands: [] },
-    { celex: 'B', counts: { bund: 0, laender: 2 }, lands: ['sbg', 'bgld'] },
-    { celex: 'C', counts: { bund: 2, laender: 1 }, lands: ['ktn'] },
-    { celex: 'D', counts: { bund: 0, laender: 1 }, lands: ['vbg'] },
-  ] as const satisfies readonly { celex: string; counts: { bund: number; laender: number }; lands: readonly LandCode[] }[]
-  const pick = (chosen: SourceCode[]) => filterEuActs(acts.map((a) => ({ ...a, lands: [...a.lands] })), chosen).map((a) => a.celex)
-
-  it('shows every act where nothing is chosen', () => {
-    expect(pick([])).toEqual(['A', 'B', 'C', 'D'])
-  })
-
-  it('keeps an act where the chosen Bund or any chosen Land implements it', () => {
-    expect(pick(['bund'])).toEqual(['A', 'C'])
-    expect(pick(['sbg'])).toEqual(['B'])
-    expect(pick(['bund', 'vbg'])).toEqual(['A', 'C', 'D'])
-    expect(pick(['w'])).toEqual([])
-  })
-
-  it('makes a Land without an act unavailable, saying why — unread or not in the map', () => {
-    const lands = acts.map((a) => ({ lands: [...a.lands] }))
-    const reasons = euSourceUnavailable(lands, ['stmk'])
-    expect(Object.keys(reasons).sort()).toEqual(['noe', 'ooe', 'stmk', 't', 'w'])
-    expect(reasons.stmk).toBe('Gerade nicht abrufbar')
-    expect(reasons.w).toBe('Kein Entwurf des Landes setzt einen Rechtsakt um, den der Monitor kennt')
-    expect(reasons.bund).toBeUndefined()
   })
 })
 

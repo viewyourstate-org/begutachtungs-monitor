@@ -1,6 +1,6 @@
 <!--
   How the list of directives with a transposition date near today on
-  /eu-recht is read — the „Methode" under it. A `<dl>` in the caller's
+  /eu is read — the „Methode" under it. A `<dl>` in the caller's
   `prose-flow`, each term the answer itself (docs/decisions.md, „A method
   text is the credit line in full sentences").
 -->

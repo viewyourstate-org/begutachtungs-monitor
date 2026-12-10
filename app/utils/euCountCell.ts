@@ -1,5 +1,5 @@
 /**
- * A count in a column of its own in the EU lists of `/eu-recht` — the
+ * A count in a column of its own in the EU lists of `/eu` — the
  * directives' drafts and notified measures (`euUmsetzung.ts`), an act's
  * drafts (`euKarte.ts`), a Citizens' Initiative's supporters
  * (`euEciList.ts`) — where the draft list keeps its Stellungnahmen

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Richtlinien, die Österreich umzusetzen hat" on `/eu-recht` (step 7 of
+ * „Richtlinien, die Österreich umzusetzen hat" on `/eu` (step 7 of
  * the EU cycle, 15.11.2026): every directive with a transposition date
  * within two years of today, by deadline, each with what the monitor found
  * and what the country notified (`euUmsetzungView`, which holds every

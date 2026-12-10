@@ -46,12 +46,12 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, EU_PATH } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
-import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euPath, euWegePath } from '#shared/utils/eu'
+import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euWegePath } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { SECOND_ROUND_CLAUSE, type StationId } from './spine'
@@ -1038,13 +1038,13 @@ export function wegCellLinkRest(row: Pick<WegMatrixRow, 'label' | 'stationLabels
  * in collection, on the EU page (steps 3 and 5 of the EU cycle). Exported
  * for the homepage's doors (`app/utils/doors.ts`, 16.11.2026), which lead
  * to the same two lists. */
-export const EU_FENSTER_HREF = `${euPath()}#eu-fenster`
-export const EU_BUERGERINITIATIVEN_HREF = `${euPath()}#eu-buergerinitiativen`
+export const EU_FENSTER_HREF = `${EU_PATH}#eu-fenster`
+export const EU_BUERGERINITIATIVEN_HREF = `${EU_PATH}#eu-buergerinitiativen`
 /* „Richtlinien, die Österreich umzusetzen hat" (`EuUmsetzungList`): where
  * the row „Richtlinie" leads since 16.11.2026. The open feedback windows,
  * where it led before, are the blue cells' matter and stand behind the two
  * station headers that carry them. */
-const EU_UMSETZUNG_HREF = `${euPath()}#eu-umsetzung`
+const EU_UMSETZUNG_HREF = `${EU_PATH}#eu-umsetzung`
 
 /** The drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so). */
 export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe, die EU-Recht umsetzen', href: '/entwuerfe?eu=umsetzung' } as const

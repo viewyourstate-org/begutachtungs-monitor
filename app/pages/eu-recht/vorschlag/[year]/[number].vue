@@ -23,6 +23,7 @@
  */
 import type { EuVorschlagResponse } from '#shared/types'
 import { EU_PAGE_TITLE_DE, EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress, euWegePath } from '#shared/utils/eu'
+import { EU_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_VORSCHLAG_DE as DE, euVorschlagView } from '~/utils/euVorschlag'
 import { allRoutesLink } from '~/utils/spine'
@@ -73,7 +74,7 @@ usePageSeo({
   description: () => (view.value ? DE.seo.description(reference, view.value.status) : DE.seo.fallbackDescription),
 })
 
-const back = euPath()
+const back = EU_PATH
 
 /* The state card's way out (16.11.2026): the EU's ways, with the row of the
  * act the consultation behind the proposal foresees, where the portal names

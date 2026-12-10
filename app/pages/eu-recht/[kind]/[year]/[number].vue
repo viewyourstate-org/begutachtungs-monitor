@@ -38,6 +38,8 @@
 import type { EuActResponse } from '#shared/types'
 import { euActCiteDe } from '#shared/utils/citations'
 import { EU_PAGE_TITLE_DE, euActCelex, euWegePath } from '#shared/utils/eu'
+// The back link stands in the template only: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { EU_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { euActCredits, euActPageView } from '~/utils/euKarte'
 import { euRailView } from '~/utils/euRail'
@@ -125,7 +127,7 @@ const headLine = computed(() => {
   return line ? line[0]!.toUpperCase() + line.slice(1) : ''
 })
 
-/* The credit line, as on the overview (`/eu-recht`), plus where each stand
+/* The credit line, as on the overview (`/eu`), plus where each stand
  * on the page comes from — only the ones a lane or row shows (`euActCredits`). */
 const credits = computed(() => (data.value ? euActCredits(data.value) : null))
 
@@ -141,7 +143,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
     :error="error"
     :data="view"
     loading-label="Rechtsakt wird geladen …"
-    :back="{ to: '/eu-recht', label: 'Alle Rechtsakte' }"
+    :back="{ to: EU_PATH, label: 'Alle Rechtsakte' }"
     :replaced="answer !== null"
     @retry="refresh()"
   >
@@ -154,7 +156,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
         :title="answer === 'unbekannt' ? 'Zu diesem Rechtsakt kennt der Monitor keinen Entwurf.' : 'Gerade nicht abrufbar: Die Karte wird gerade erstellt.'"
         :description="answer === 'unbekannt' ? 'Kein Entwurf des Bundes oder der Länder im Fenster dieser Gesetzgebungsperiode nennt ihn.' : 'Sobald der Monitor die Entwürfe einmal gelesen hat, steht der Rechtsakt hier mit seinen Entwürfen.'"
       >
-        <NuxtLink to="/eu-recht" class="link-quiet font-medium">Alle Rechtsakte</NuxtLink>
+        <NuxtLink :to="EU_PATH" class="link-quiet font-medium">Alle Rechtsakte</NuxtLink>
       </EmptyState>
     </template>
     <template #header="{ data: page }">

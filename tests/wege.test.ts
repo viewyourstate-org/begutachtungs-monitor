@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, EU_PATH } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -284,9 +284,9 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
       expect(wegCellLabel(r, 'stellungnahme')).toBe('Rückmeldung möglich')
     }
     // The directive's row leads to the directives Austria has to transpose; the open windows stand behind the two stations that carry them.
-    expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe('/eu-recht#eu-umsetzung')
-    expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe('/eu-recht#eu-fenster')
-    expect(EU_MATRIX.stations.map((s) => s.href)).toEqual(['/eu-recht#eu-fenster', '/eu-recht#eu-fenster', null, null, null])
+    expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe(`${EU_PATH}#eu-umsetzung`)
+    expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe(`${EU_PATH}#eu-fenster`)
+    expect(EU_MATRIX.stations.map((s) => s.href)).toEqual([`${EU_PATH}#eu-fenster`, `${EU_PATH}#eu-fenster`, null, null, null])
     expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'stellungnahme-teils', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteLink).toEqual(EU_IMPLEMENTING_LIST)
     // The seam back (16.11.2026): the note's own words lead to the country's ways.
@@ -301,7 +301,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(r.cells).toEqual({ registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' })
     expect(wegCellLabel(r, 'stellungnahme')).toBe('Unterstützung möglich')
     expect(r.note).toContain('die Kommission antwortet binnen sechs Monaten mit Gründen')
-    expect(r.href).toBe('/eu-recht#eu-buergerinitiativen')
+    expect(r.href).toBe(`${EU_PATH}#eu-buergerinitiativen`)
   })
 
   it('an Anliegen: the rail\'s station names as its code writes them, and where the three kinds differ', () => {
@@ -578,7 +578,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
 
   it('every internal link of a page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
-      [euPath()]: new Set(['eu-fenster', 'eu-umsetzung', 'eu-buergerinitiativen']),
+      [EU_PATH]: new Set(['eu-fenster', 'eu-umsetzung', 'eu-buergerinitiativen']),
       '/rechtslage': new Set(['begutachtung', 'laender', 'volksrechte']),
     }
     for (const p of pages) {
@@ -596,7 +596,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
           if (url.hash) expect(wegePageRows(target).some((r) => `#weg-${r.id}` === url.hash), href).toBe(true)
           continue
         }
-        expect(['/entwuerfe', BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', euPath()], href).toContain(url.pathname)
+        expect(['/entwuerfe', BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH], href).toContain(url.pathname)
         if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
       }
     }
@@ -678,12 +678,12 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       'anliegen/anliegen-buergerinitiative/ausschuss': `${BUND_ANLIEGEN_PATH}?art=buergerinitiative`,
       'anliegen/anliegen-volksbegehren/ausschuss': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
       'anliegen/anliegen-petition-bundesrat/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition-bundesrat`,
-      'eu/eu-richtlinie/konsultation': `${euPath()}#eu-fenster`,
-      'eu/eu-richtlinie/vorschlag': `${euPath()}#eu-fenster`,
-      'eu/eu-verordnung/konsultation': `${euPath()}#eu-fenster`,
-      'eu/eu-verordnung/vorschlag': `${euPath()}#eu-fenster`,
-      'eu/eu-kommission/vorschlag': `${euPath()}#eu-fenster`,
-      'eci/eu-buergerinitiative/sammlung': `${euPath()}#eu-buergerinitiativen`,
+      'eu/eu-richtlinie/konsultation': `${EU_PATH}#eu-fenster`,
+      'eu/eu-richtlinie/vorschlag': `${EU_PATH}#eu-fenster`,
+      'eu/eu-verordnung/konsultation': `${EU_PATH}#eu-fenster`,
+      'eu/eu-verordnung/vorschlag': `${EU_PATH}#eu-fenster`,
+      'eu/eu-kommission/vorschlag': `${EU_PATH}#eu-fenster`,
+      'eci/eu-buergerinitiative/sammlung': `${EU_PATH}#eu-buergerinitiativen`,
     })
   })
   it('links no mark but the blue one', () => {

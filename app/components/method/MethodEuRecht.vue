@@ -1,7 +1,7 @@
 <!--
   How the monitor reads whether a draft carries out EU law, which act and by
   when — the „Methode" under the EU fact of a draft (`EntwurfFrame`), the
-  map /eu-recht and an act's page (14.11.2026; until then
+  map /eu and an act's page (14.11.2026; until then
   /so-funktionierts#eu-recht).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
@@ -93,7 +93,7 @@
       <dt>Die Seite EU-Recht kennt nur die laufende Gesetzgebungsperiode</dt>
       <dd>
         Die Seite
-        <NuxtLink to="/eu-recht" class="link-inline">EU-Recht</NuxtLink>
+        <NuxtLink :to="EU_PATH" class="link-inline">EU-Recht</NuxtLink>
         liest nur die Begutachtungen, die in der laufenden
         Gesetzgebungsperiode begonnen haben, und nur die, die der Monitor
         kennt. Dass ein Land dort keinen Entwurf zu einem Rechtsakt hat, heißt
@@ -105,4 +105,6 @@
 
 <script setup lang="ts">
 import { datenlageStepHref } from '#shared/utils/datenlageAddress'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { EU_PATH } from '#shared/utils/levelPaths'
 </script>

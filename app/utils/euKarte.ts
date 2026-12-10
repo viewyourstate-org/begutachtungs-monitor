@@ -1,6 +1,6 @@
 /**
  * The EU map's pages as words and positions: the overview of every act a draft of the window implements
- * (`/eu-recht`) and one act with its drafts, Bund and Länder
+ * (`/eu`) and one act with its drafts, Bund and Länder
  * (`/eu-recht/richtlinie/2024/1069`).
  *
  * TWO DATES AND A STAND PER DRAFT, NO VERDICT (rule D6), as on the draft's
@@ -17,7 +17,7 @@
 import type { EuActDraft, EuActResponse, EuActSummary, EuActsResponse, EuPublisher, EuStand } from '#shared/types'
 import { euActSubject } from '#shared/utils/eu'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_CODES, LAND_NAME, landShortTitle, type SourceCode } from '#shared/utils/laender'
+import { LAND_NAME, landShortTitle } from '#shared/utils/laender'
 import { PUBLISHER_NAME_DE, eurLexSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { viewOfRow, type EntryState, type EntryView } from './entryView'
 import { countCell, draftsWhoseDe, type EuCountCell } from './euCountCell'
@@ -246,7 +246,7 @@ export function euActsRows(r: Pick<EuActsResponse, 'acts'>, sort: EuActSort = 'f
   return [...r.acts].sort(euActComparator(sort, direction, tieDirection)).map((a) => actsRowOf(a, countsDe(a.counts)))
 }
 
-/** The map's list on `/eu-recht`: the acts the drafts of the period implement. */
+/** The map's list on `/eu`: the acts the drafts of the period implement. */
 export const EU_MAP_HEADING_DE = 'Rechtsakte, die Entwürfe dieser Periode umsetzen'
 
 /**
@@ -281,35 +281,6 @@ export function euRestatingRows(r: Pick<EuActsResponse, 'restatingOnly'>, today:
       return rank[ta] - rank[tb] || byDeadline(deadlineDirection(ta))(a, b)
     })
     .map((a) => actsRowOf(a, restatingCountsDe(a.counts)))
-}
-
-/**
- * Why a source cannot join the EU map's lists, per Land; absent where it
- * can. The site's chips (`SourceChips`) stand on the map as on every list
- * (06.11.2026) — all of them, a Land without an act unavailable rather than
- * hidden, as `/entwuerfe` draws a Land the chosen station does not reach.
- * The reason speaks of the monitor's map, never of the Land (rule D6: an
- * absence is no finding); a Land the build could not read says so instead.
- */
-export function euSourceUnavailable(
-  acts: readonly Pick<EuActSummary, 'lands'>[],
-  incomplete: readonly EuPublisher[],
-): Partial<Record<SourceCode, string>> {
-  const present = new Set<SourceCode>(acts.flatMap((a) => a.lands))
-  return Object.fromEntries(LAND_CODES.filter((l) => !present.has(l)).map((l) => [
-    l,
-    incomplete.includes(l) ? 'Gerade nicht abrufbar' : 'Kein Entwurf des Landes setzt einen Rechtsakt um, den der Monitor kennt',
-  ]))
-}
-
-/**
- * The acts the chosen sources implement: one passes where the Bund is
- * chosen and has an implementing draft, or any chosen Land is among its
- * Länder. Nothing chosen is everyone. The rows themselves are untouched.
- */
-export function filterEuActs<A extends Pick<EuActSummary, 'counts' | 'lands'>>(acts: readonly A[], chosen: readonly SourceCode[]): A[] {
-  if (!chosen.length) return [...acts]
-  return acts.filter((a) => (chosen.includes('bund') && a.counts.bund > 0) || a.lands.some((l) => chosen.includes(l)))
 }
 
 /**

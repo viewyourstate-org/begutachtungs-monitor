@@ -8,10 +8,9 @@
  *
  * The list on the white sheet of every list of rows (`ListBox`, box
  * grammar): rows you operate — each links, five stand and the rest fold
- * in the site's idiom (`ListMore`), the chips filter it. Everything that
- * operates on it stands inside the box, the chips in its head per
- * `ListBox`'s rule, the empty selection and the fold at its foot; nothing
- * floats above it.
+ * in the site's idiom (`ListMore`). Everything that operates on it stands
+ * inside the box, the search in its head per `ListBox`'s rule, the fold at
+ * its foot; nothing floats above it.
  *
  * THE DEADLINE AS TABS, THE ORDER IN THE COLUMN HEADER (06.11.2026). One
  * list of deadlines ahead, passed and absent read as unsorted in any order,
@@ -30,25 +29,21 @@
  * „Abgelaufen" names the day, never the transposition (D6), and no tab or
  * box carries a colour.
  *
- * THE SEARCH (06.11.2026), under the chips as on `/entwuerfe`: the label,
+ * THE SEARCH (06.11.2026), in the box's head: the label,
  * the official title and the CELEX, by the lists' word rule
  * (`matchesQuery`, `euActHaystack`). Over the map's list only; under a
  * query it stands uncut, the rule of every list (whoever searches gets the
  * whole result). Tabs, order and search are
- * not in the address: the page has one list, and the chips' `?quellen=` is
- * the choice the site shares. A link's `?q=` (the site search, 17.11.2026)
+ * not in the address: the page has one list. A link's `?q=` (the site search, 17.11.2026)
  * seeds every field on the page once, on arrival (`useArrivalQuery`).
  *
- * The source chips select rows and change nothing in a row: an act stays
- * where the Bund (ticked) has an implementing draft or any ticked Land does.
- * They are the site's (`SourceChips`, `useSourceChoice`, 06.11.2026): one
- * choice, one `?quellen=`, on the homepage, the list and here — so the map
- * opens on the Bund alone, as every list does, and a reader who ticked
- * Salzburg anywhere finds Salzburg here. Until then the page had chips of
- * its own, nothing ticked meaning everyone, which gave the same address two
- * meanings. A Land without an act stands unavailable with its reason
- * (`euSourceUnavailable`), as the list draws a Land a station does not
- * reach.
+ * NO SOURCE CHIPS (10.12.2026): the page is the source. The lists show
+ * every act a draft of the Bund or of any Land carries out, and each row
+ * says whose drafts they are. Until then the site's chips (`SourceChips`,
+ * 06.11.2026) selected rows here as on every list, opening on the Bund
+ * alone; with the header by level the EU's page answers for the EU's acts,
+ * whoever carries them out. A Land the build could not read keeps its
+ * sentence in the box's head (`incompleteNoteDe`).
  *
  * No verdict anywhere on it, as on the draft's fact (rule D6): the counts
  * are of drafts that implement an act, never of acts not implemented — the
@@ -59,11 +54,9 @@
  * An amendment restates the whole Umsetzungshinweis of the law it changes
  * (rule D4), so these are listed so their pages are reachable, never
  * counted as implemented. Until then a fold under the map's box, which
- * read as more of the same list. The site's chips select them too — one
- * choice for the whole site — but the map's tabs, order and search stop
+ * read as more of the same list. The map's tabs, order and search stop
  * at its heading: one fixed order (`euRestatingRows`), five rows and ten a
- * press like the page's other lists. The section goes where the selection
- * leaves none.
+ * press like the page's other lists. The section goes where there is none.
  */
 import type { EuActSummary, EuActsResponse } from '#shared/types'
 import { risSource, eurLexSource, sourceItemsDe } from '#shared/utils/provenance'
@@ -73,7 +66,7 @@ import { matchesQuery } from '#shared/utils/textMatch'
 import { countLabelDe, todayIso } from '#shared/utils/format'
 import { listBoxStatusOf } from '~/utils/listState'
 import { WEGE_PAGES } from '~/utils/wege'
-import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, euSourceUnavailable, filterEuActs, incompleteNoteDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
+import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, incompleteNoteDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
 
 usePageSeo({
   title: EU_PAGE_TITLE_DE,
@@ -95,22 +88,16 @@ const MAP_LOADING = 'Rechtsakte werden geladen …'
 /* The frame stands at once (a list shows its frame while loading): loading and failure in the rows' place (`ListBoxState`). */
 const listState = computed(() => listBoxStatusOf({ status: status.value, error: error.value, hasData: !!data.value }, MAP_LOADING))
 
-/* The site's choice of sources, never empty (`useSourceChoice`). */
-const { chosen, bund, toggle } = useSourceChoice()
-
-// A Land whose drafts only restate acts is available too: the chips select both lists.
-const sourceUnavailable = computed(() =>
-  data.value ? euSourceUnavailable([...data.value.acts, ...data.value.restatingOnly], data.value.incomplete) : {})
 const allRows = computed(() => (data.value ? euActsRows(data.value) : []))
 const incomplete = computed(() => (data.value ? incompleteNoteDe(data.value.incomplete) : null))
 
-/* The chips, then the search: both narrow the set the tabs divide. */
+/* The search narrows the set the tabs divide. */
 /* Seeded by a link's `?q=` (`useArrivalQuery`), as every list on the page. */
 const seeded = useArrivalQuery()
 const q = ref(seeded)
 const query = computed(() => q.value.trim())
 const narrowed = <A extends EuActSummary>(acts: readonly A[]): A[] =>
-  filterEuActs(acts, chosen.value).filter((a) => !query.value || matchesQuery(euActHaystack(a), query.value))
+  acts.filter((a) => !query.value || matchesQuery(euActHaystack(a), query.value))
 const actsLeft = computed(() => (data.value ? narrowed(data.value.acts) : []))
 
 /* The tabs, on the main list's acts, and the order; a tab opens in its own order. */
@@ -166,15 +153,14 @@ const TAB_LABEL: Record<EuDeadlineTab, string> = { laufend: 'Frist läuft', abge
 const TABS = (['laufend', 'abgelaufen', 'ohne'] as const).map((value) => ({ value, label: TAB_LABEL[value] }))
 const inTab = <A extends EuActSummary>(acts: readonly A[]): A[] => acts.filter((a) => deadlineTabOf(a, today) === tab.value)
 const rows = computed(() => euActsRows({ acts: inTab(actsLeft.value) }, sort.value, direction.value, tieDirection.value))
-/* The acts drafts only restate: the chips alone, in their section's own order. */
+/* The acts drafts only restate, in their section's own order. */
 /* The section's own search (16.11.2026), by the map's word rule
  * (`euActHaystack`): the map's search stops at this section's heading, and
- * the list had none. `restatingAll` is what the chips leave — it decides
- * whether the section stands, so a search without a match keeps the box and
- * its field. */
+ * the list had none. `restatingAll` decides whether the section stands, so a
+ * search without a match keeps the box and its field. */
 const qRestating = ref(seeded)
 const queryRestating = computed(() => qRestating.value.trim())
-const restatingAll = computed(() => (data.value ? filterEuActs(data.value.restatingOnly, chosen.value) : []))
+const restatingAll = computed(() => data.value?.restatingOnly ?? [])
 const restatingRows = computed(() => euRestatingRows({
   restatingOnly: restatingAll.value.filter((a) => !queryRestating.value || matchesQuery(euActHaystack(a), queryRestating.value)),
 }, today))
@@ -242,7 +228,7 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
     <EuUmsetzungList />
 
     <!-- The frame stands while the map loads (16.11.2026, a list shows its
-         frame while loading): heading, tabs, chips, the search (disabled),
+         frame while loading): heading, tabs, the search (disabled),
          the column header (plain) and the credit line at once; the loading
          line, or the request's failure with „Erneut versuchen", where the
          rows will be (`ListBoxState`). The count line comes with the
@@ -257,24 +243,20 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         <template #tabs>
           <ListTabs v-model="tab" :options="TABS" group-label="Umsetzungsfrist" />
         </template>
-        <!-- Whose drafts, in the tool row, the lists' source chips
-             (`SourceChips`): they decide which rows exist at all. -->
         <template #header>
-          <SourceChips :unavailable="sourceUnavailable" />
-          <!-- A Land that could not be read, under the chips — where
-               the list names its unreadable Länder. -->
+          <!-- A Land that could not be read, at the head of the box —
+               where the list names its unreadable Länder. -->
           <p v-if="incomplete" class="text-sm text-ink-muted">
             {{ incomplete }}
           </p>
-          <!-- The search on a line of its own, the whole width, after
-               what fixes the set — as on `/entwuerfe`. Its placeholder
-               counts what the chips left over. -->
+          <!-- The search on a line of its own, the whole width, as on
+               the drafts' lists. Its placeholder counts the acts. -->
           <UInput
             v-model="q"
             type="search"
             :maxlength="MAX_LIST_QUERY_CHARS"
             icon="i-lucide-search"
-            :placeholder="data ? `In ${countLabelDe(filterEuActs(data.acts, chosen).length, 'Rechtsakt', 'Rechtsakten')} suchen …` : 'Rechtsakte durchsuchen …'"
+            :placeholder="data ? `In ${countLabelDe(data.acts.length, 'Rechtsakt', 'Rechtsakten')} suchen …` : 'Rechtsakte durchsuchen …'"
             aria-label="Rechtsakte durchsuchen"
             :disabled="!data"
             class="w-full"
@@ -323,12 +305,9 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         </ColumnHeader>
         <ListBoxState :state="listState" @retry="refresh()">
           <!-- Inside the sheet, as a list box's notice: a card in the
-               sheet would be a box in a box (`ListBoxNotice`). Empty
-               only where the chosen Länder have no act and the Bund is
-               off; the Bund has acts, so it is the way back. -->
-          <!-- A search that found nothing in this tab says so, and where
-               its hits are (`hitsElsewhere`). An empty tab and the chips' empty selection keep
-               their own words, the latter its way back. -->
+               sheet would be a box in a box (`ListBoxNotice`). A search
+               that found nothing in this tab says so, and where its hits
+               are (`hitsElsewhere`); an empty tab keeps its own words. -->
           <ListBoxNotice
             v-if="!rows.length && query"
             :title="`Unter „${TAB_LABEL[tab]}“ passt kein Rechtsakt zu „${query}“.`"
@@ -341,19 +320,9 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
             </template>
           </ListBoxNotice>
           <ListBoxNotice
-            v-else-if="!rows.length && actsLeft.length"
-            :title="`Kein Rechtsakt dieser Auswahl unter „${TAB_LABEL[tab]}“.`"
-          />
-          <ListBoxNotice
             v-else-if="!rows.length"
-            title="Kein Rechtsakt, den ein Entwurf aus dieser Auswahl umsetzt."
-          >
-            <template v-if="!bund" #action>
-              <button type="button" class="link-inline text-sm" @click="toggle('bund')">
-                Bund dazunehmen
-              </button>
-            </template>
-          </ListBoxNotice>
+            :title="`Kein Rechtsakt unter „${TAB_LABEL[tab]}“.`"
+          />
           <ul v-else role="list" class="divide-y divide-hairline">
             <EuActRow v-for="row in shown" :key="row.key" :row="row" />
           </ul>
@@ -400,8 +369,8 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
     </template>
 
     <!-- The acts drafts only restate (D4), a section of its own
-         (16.11.2026): the site's chips select it, the map's tabs, order
-         and search stop at its heading. -->
+         (16.11.2026): the map's tabs, order and search stop at its
+         heading. -->
     <section v-if="restatingAll.length" aria-labelledby="eu-wiederholt-heading" class="page-section">
       <h2 id="eu-wiederholt-heading" class="section-heading">{{ EU_RESTATING_DE.heading }}</h2>
       <p class="mt-2 text-ink-secondary">

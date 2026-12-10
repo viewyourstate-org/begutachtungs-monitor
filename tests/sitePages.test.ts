@@ -61,7 +61,7 @@ describe('isSitePage', () => {
   it('takes the pages a reader can be on', () => {
     for (const path of [
       '/', '/bund', '/laender', '/laender/salzburg', '/laender/niederoesterreich', '/suche', '/zahlen', '/feedback', '/eu-recht/wege', '/datenschutz',
-      '/bund/anliegen',
+      '/bund/anliegen', '/eu',
       '/entwuerfe/XXVIII/12', '/entwuerfe/xxviii/12',
       '/entwuerfe/XXVIII/vorlage/129', '/entwuerfe/XXVIII/antrag/7',
       '/entwuerfe/BEGUT_COO_2026_100_2_1234567', '/entwuerfe/BEGUT_000F68C6_EE0B_466F_AEEE_920FB6B6767A',

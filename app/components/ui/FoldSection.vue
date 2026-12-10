@@ -43,7 +43,7 @@ withDefaults(
     size?: 'lg' | 'base' | 'sm'
     /** The heading level: 3 for a station's sub-section, 4 under an h3 sub-section. */
     level?: 3 | 4
-    /** Opens the fold from outside — a search with hits inside (`/eu-recht`). Closing it stays the reader's. */
+    /** Opens the fold from outside — a search with hits inside (`/eu`). Closing it stays the reader's. */
     open?: boolean
   }>(),
   { headingId: undefined, size: 'lg', level: 3, open: false },
