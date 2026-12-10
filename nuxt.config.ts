@@ -183,6 +183,11 @@ export default defineNuxtConfig({
     '/entwuerfe': { redirect: { to: '/bund', statusCode: 301 } },
     '/anliegen': { redirect: { to: '/bund/anliegen', statusCode: 301 } },
     '/eu-recht': { redirect: { to: '/eu', statusCode: 301 } },
+    // The EU's „Wege der Gesetzgebung" stood here from 16.11.2026; since
+    // 10.12.2026 one page holds the EU's, the Bund's and the Länder's ways
+    // in the header's order. `?weg=` comes along (Nitro carries the query
+    // over), and every row is on that page.
+    '/eu-recht/wege': { redirect: { to: '/wege', statusCode: 301 } },
     // `/suche` redirected onto `/entwuerfe` from 22.09. to 17.11.2026 and
     // is the site search again since (`app/pages/suche.vue`): an old
     // `/suche?q=` link now lands on every list's answer.

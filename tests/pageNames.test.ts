@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { euWegePath } from '../shared/utils/eu'
 import { SITE_PAGE_TEMPLATES } from '../shared/utils/sitePages'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../shared/utils/pageNames'
-import { WEGE_PAGES } from '../app/utils/wege'
+import { WEGE_PAGE } from '../app/utils/wege'
 
 /**
  * The site's page names stand in one list (09.12.2026), held against the
@@ -19,11 +18,9 @@ describe('PAGE_NAME_DE', () => {
     expect(Object.keys(PAGE_NAME_DE).sort()).toEqual([...fixedPages].sort())
   })
 
-  it('writes the routes pages at the addresses their copy names', () => {
-    expect(Object.keys(PAGE_NAME_DE)).toContain(euWegePath())
-    for (const page of Object.values(WEGE_PAGES)) {
-      expect(PAGE_NAME_DE[page.path as keyof typeof PAGE_NAME_DE]).toBe(page.title)
-    }
+  it('writes the routes page at the address its copy names, and the old EU page no more (10.12.2026)', () => {
+    expect(PAGE_NAME_DE[WEGE_PAGE.path as keyof typeof PAGE_NAME_DE]).toBe(WEGE_PAGE.title)
+    expect(Object.keys(PAGE_NAME_DE)).not.toContain('/eu-recht/wege')
   })
 
   it('is the H1 of the pages whose name is written in the list', () => {

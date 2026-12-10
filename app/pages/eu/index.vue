@@ -66,12 +66,12 @@
  */
 import type { EuActSummary, EuActsResponse } from '#shared/types'
 import { risSource, eurLexSource, sourceItemsDe } from '#shared/utils/provenance'
-import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE, euWegePath } from '#shared/utils/eu'
+import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { countLabelDe, todayIso } from '#shared/utils/format'
 import { listBoxStatusOf } from '~/utils/listState'
-import { WEGE_PAGES } from '~/utils/wege'
+import { EU_WEGE_LINK } from '~/utils/wege'
 import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, incompleteNoteDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
 
 usePageSeo({
@@ -216,8 +216,8 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         {{ LEDE }}
       </p>
       <p class="mt-2 text-ink-secondary">
-        {{ WEGE_LEAD }}<!-- The EU's ways (16.11.2026), named by their page's own title.
-        --><NuxtLink :to="euWegePath()" class="link-inline">{{ WEGE_PAGES.eu.title }}</NuxtLink>
+        {{ WEGE_LEAD }}<!-- The EU's ways (16.11.2026): the EU's group of `/wege` since 10.12.2026.
+        --><NuxtLink :to="EU_WEGE_LINK.href" class="link-inline">{{ EU_WEGE_LINK.label }}</NuxtLink>
       </p>
     </header>
 

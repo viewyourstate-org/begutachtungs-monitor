@@ -104,7 +104,7 @@ const LANDS = Object.keys(LAND_SLUG) as LandCode[]
 
 const SHAPES: PageShape[] = [
   ...[
-    '/', '/bund', '/bund/anliegen', '/daten', '/datenlage', '/datenschutz', '/eu', '/eu/anliegen', '/eu-recht/wege', '/feedback',
+    '/', '/bund', '/bund/anliegen', '/daten', '/datenlage', '/datenschutz', '/eu', '/eu/anliegen', '/feedback',
     '/genauigkeit', '/impressum', '/laender', '/quellen', '/rechtslage', '/suche', '/ueber', '/wege', '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),
   /* A Land's list (10.12.2026): its slug, one of nine words of the site's own. */

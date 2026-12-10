@@ -13,7 +13,7 @@
  * the level pages: the lists of the EU, the Bund and the Länder and their
  * Anliegen; a Land's list has a changing part and so no entry); every
  * other name is written here, and its page's copy reads it from here
- * (`WEGE_PAGES`, `SEARCH_DE`, `SITE_FEEDBACK_DE`). The direction matters:
+ * (`WEGE_PAGE`, `SEARCH_DE`, `SITE_FEEDBACK_DE`). The direction matters:
  * the footer reads this list on every page, so it imports no page's code.
  *
  * Not every entry is an H1. The home page's H1 and `<title>` are its
@@ -24,16 +24,19 @@
  *
  * A search title differs from the name only where the name is the
  * monitor's own word and a reader searches in others (`docs/decisions/ui.md`,
- * „A page's search title may differ from its name"). The routes pages keep
- * theirs in `WEGE_PAGES` (`searchTitle`), the home page's in `HOME_DE`.
+ * „A page's search title may differ from its name"). The routes page keeps
+ * its own in `WEGE_PAGE` (`searchTitle`), the home page's in `HOME_DE`.
  *
  * Pure module.
  */
 import { DATEN_DE, DATEN_TITLE_DE } from './daten'
-import { EU_MEMBER_STATE_NAME_DE } from './eu'
 import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
 
-/** The stem of every routes page's name; each name adds where. */
+/**
+ * The name of the page of ways (10.12.2026: one page for the EU, the Bund
+ * and the Länder, so the name adds no place). The EU's own pages call its
+ * group by it with „in der EU" added (`EU_WEGE_LINK`).
+ */
 export const WEGE_NAME_STEM_DE = 'Wege der Gesetzgebung'
 
 export const PAGE_NAME_DE = {
@@ -43,8 +46,7 @@ export const PAGE_NAME_DE = {
   [LAENDER_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_PATH],
   [EU_PATH]: LEVEL_PAGE_NAME_DE[EU_PATH],
   [EU_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
-  '/wege': `${WEGE_NAME_STEM_DE} in ${EU_MEMBER_STATE_NAME_DE}`,
-  '/eu-recht/wege': `${WEGE_NAME_STEM_DE} in der EU`,
+  '/wege': WEGE_NAME_STEM_DE,
   '/daten': DATEN_DE.title,
   '/zahlen': DATEN_TITLE_DE.zahlen,
   '/quellen': DATEN_TITLE_DE.quellen,

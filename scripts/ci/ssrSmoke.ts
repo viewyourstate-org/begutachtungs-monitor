@@ -80,7 +80,7 @@ import { renderedTitle } from '../lib/renderedTitle'
 import { DATEN_TITLE_DE } from '../../shared/utils/daten'
 import { HOME_DE } from '../../app/utils/doors'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../shared/utils/pageNames'
-import { WEGE_PAGES } from '../../app/utils/wege'
+import { WEGE_PAGE } from '../../app/utils/wege'
 
 const port = Number(argAssigned('port') ?? 3100)
 const cache = argAssigned('cache') ?? '.cache/ssr-cassette'
@@ -147,9 +147,9 @@ const ROUTES: Route[] = [
   { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
   { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },
   { path: '/quellen', title: DATEN_TITLE_DE.quellen },
-  // Beide Wege-Seiten, die des Staats und die der EU: dieselbe `WegeView`,
+  // Die Wege-Seite, EU, Bund und Länder auf einer (10.12.2026): `WegeView`
   // aus eingecheckten Daten, ohne Upstream.
-  ...Object.values(WEGE_PAGES).map((page): Route => ({ path: page.path, title: page.searchTitle })),
+  { path: WEGE_PAGE.path, title: WEGE_PAGE.searchTitle },
   // Beide rendern aus eingecheckten Daten, ohne Upstream (20.11.2026).
   { path: '/genauigkeit', title: DATEN_TITLE_DE.genauigkeit },
   { path: '/datenlage', title: DATEN_TITLE_DE.datenlage },

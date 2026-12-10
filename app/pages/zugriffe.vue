@@ -82,8 +82,10 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted since 10.12.2026; before, a section of the EU's page.
   'eu-anliegen': 'Liste der Europäischen Bürgerinitiativen',
   wege: PAGE_NAME_DE['/wege'],
-  // Counted on its own since 16.11.2026; before, the EU's ways stood on `/wege`.
-  'eu-wege': PAGE_NAME_DE['/eu-recht/wege'],
+  // A page from 16.11.2026 until 10.12.2026, `/eu-recht/wege`; before and
+  // since, the EU's ways stand on `/wege`. Its counts stay, the row stands
+  // in the lighter gray.
+  'eu-wege': 'Wege der Gesetzgebung in der EU',
   datenlage: PAGE_NAME_DE['/datenlage'],
   // Counted since 19.11.2026, the day the page was made.
   genauigkeit: PAGE_NAME_DE['/genauigkeit'],
@@ -116,7 +118,7 @@ const KLASSE_NAME: Record<string, string> = {
  * the row stands in the muted gray; when each class was counted lives in
  * the comments above, not on the page.
  */
-const KLASSE_ENTFALLEN = new Set(['so-funktionierts'])
+const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
 </script>
 
 <template>

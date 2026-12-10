@@ -22,12 +22,12 @@
  * fixed list of fields lets through, never an official's name or address.
  */
 import type { EuInitiativeResponse } from '#shared/types'
-import { EU_PAGE_TITLE_DE, euInitiativeId, euPath, euWegePath } from '#shared/utils/eu'
+import { EU_PAGE_TITLE_DE, euInitiativeId, euPath } from '#shared/utils/eu'
 import { EU_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_INITIATIVE_DE as DE, euInitiativeView } from '~/utils/euInitiative'
 import { allRoutesLink } from '~/utils/spine'
-import { euWegFor, wegHref } from '~/utils/wege'
+import { EU_WEGE_LINK, euWegFor, wegHref } from '~/utils/wege'
 
 definePageMeta({
   // One address per initiative: a number with leading zeros 301s to the
@@ -70,7 +70,7 @@ const back = `${EU_PATH}#eu-fenster`
  * act the Commission foresees, by the track the rail takes (`euWegFor`). */
 const routesLink = computed(() => {
   const id = data.value?.state === 'gefunden' ? euWegFor({ source: 'portal', actType: data.value.initiative.actType ?? null }) : null
-  return allRoutesLink(id ? wegHref(id) : euWegePath())
+  return allRoutesLink(id ? wegHref(id) : EU_WEGE_LINK.href)
 })
 </script>
 

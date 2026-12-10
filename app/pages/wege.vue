@@ -1,15 +1,14 @@
 <script setup lang="ts">
 /**
- * The country's „Wege der Gesetzgebung": Bund, Länder, Anliegen an das
- * Parlament, where EU law enters, and what the monitor does not follow.
- * Replaces the prose of /so-funktionierts#stationen and #wege (14.11.2026).
- * The EU's ways are a page of their own since 16.11.2026
- * (`pages/eu-recht/wege.vue`); both are `WegeView`, every word in
- * `app/utils/wege.ts`.
+ * „Wege der Gesetzgebung": the EU, the Bund with the Anliegen an das
+ * Parlament, the Länder, and what the monitor does not follow, in the
+ * header's order. Replaces the prose of /so-funktionierts#stationen and
+ * #wege (14.11.2026). From 16.11.2026 the EU's ways had a page of their own
+ * at `/eu-recht/wege`, a 301 here since 10.12.2026. Drawn by `WegeView`,
+ * every word in `app/utils/wege.ts`.
  */
-import { WEGE_STATE } from '~/utils/wege'
 </script>
 
 <template>
-  <WegeView :jurisdiction="WEGE_STATE" />
+  <WegeView />
 </template>

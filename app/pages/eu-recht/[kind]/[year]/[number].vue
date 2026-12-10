@@ -37,14 +37,14 @@
  */
 import type { EuActResponse } from '#shared/types'
 import { euActCiteDe } from '#shared/utils/citations'
-import { EU_PAGE_TITLE_DE, euActCelex, euWegePath } from '#shared/utils/eu'
+import { EU_PAGE_TITLE_DE, euActCelex } from '#shared/utils/eu'
 // The back link stands in the template only: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { EU_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { euActCredits, euActPageView } from '~/utils/euKarte'
 import { euRailView } from '~/utils/euRail'
 import { allRoutesLink } from '~/utils/spine'
-import { euWegFor, wegHref } from '~/utils/wege'
+import { EU_WEGE_LINK, euWegFor, wegHref } from '~/utils/wege'
 
 definePageMeta({
   // One address per act, as per draft (`/entwuerfe/[gp]/[inr]`): a kind in
@@ -96,7 +96,7 @@ const earlierSections = computed(() => rail.value?.sections.filter((s) => s.id !
  * marked where its kind and its author are read (`euWegFor`). */
 const routesLink = computed(() => {
   const id = data.value ? euWegFor({ source: 'act', kind: data.value.act.kind, adoptedBy: data.value.rail?.adoptedBy ?? null }) : null
-  return allRoutesLink(id ? wegHref(id) : euWegePath())
+  return allRoutesLink(id ? wegHref(id) : EU_WEGE_LINK.href)
 })
 
 /*

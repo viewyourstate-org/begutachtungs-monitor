@@ -1,7 +1,7 @@
 /**
- * The pages „Wege der Gesetzgebung", one per jurisdiction since 16.11.2026
- * (`WEGE_PAGES`: the country's at `/wege`, the EU's at `euWegePath()`), and
- * first the kinds of path a text can take to a law or a Verordnung, as the
+ * The page „Wege der Gesetzgebung" at `/wege` (`WEGE_PAGE`), one page for
+ * the EU, the Bund and the Länder in the header's order since 10.12.2026,
+ * and first the kinds of path a text can take to a law or a Verordnung, as the
  * country's national matrices draw them: one row per kind, one column per station
  * of the rail (`StationId`), and per cell whether the path passes the
  * station, skips it, or whether that depends on the case. Under the matrix,
@@ -46,11 +46,11 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
-import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euWegePath } from '#shared/utils/eu'
+import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { PAGE_NAME_DE, WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import { SECOND_ROUND_CLAUSE, type StationId } from './spine'
@@ -60,14 +60,19 @@ import { euInitiativeTrackOf } from './euInitiative'
 import { EU_RAIL_DE } from './euRail'
 
 /* ------------------------------------------------------------------ */
-/* One page per jurisdiction (16.11.2026)                              */
+/* One page, the jurisdictions in the header's order (10.12.2026)      */
 /* ------------------------------------------------------------------ */
 
 /**
- * Whose ways a matrix, a seam or an instrument shows: the country this
- * site follows, or the EU. The EU is a jurisdiction of its own, as for its
- * object pages, so a country's ways and the EU's are two pages, and a
- * second country later gets a page of its own instead of sharing one.
+ * Whose ways a matrix or an instrument shows: the country this site
+ * follows, or the EU. Every matrix and instrument carries it, so the data
+ * says whose law each row is, and a second country's rows would be tagged
+ * with its own id rather than written into Austria's.
+ *
+ * From 16.11.2026 each jurisdiction had a page of its own, so that a second
+ * country would get one; since 10.12.2026 one page holds them, its groups
+ * in the header's order (`SITE_LEVELS`), each level read from its
+ * jurisdiction (`WEGE_LEVEL_JURISDICTION`).
  *
  * The country's id is its code as a path segment would carry it (`/at`, the
  * plan's step 6, set aside on 09.12.2026), taken from the configured Member
@@ -77,10 +82,21 @@ import { EU_RAIL_DE } from './euRail'
 export const WEGE_STATE = EU_MEMBER_STATE_ECI.toLowerCase() as Lowercase<typeof EU_MEMBER_STATE_ECI>
 export type WegeJurisdiction = typeof WEGE_STATE | 'eu'
 
-/** The country's page of ways. It stays at `/wege` unless step 6 moves the country's pages below its segment. */
+/** Whose law each of the header's levels is: the EU's own, the Bund's and the Länder's the country's. */
+export const WEGE_LEVEL_JURISDICTION: Record<SiteLevel, WegeJurisdiction> = {
+  eu: 'eu',
+  bund: WEGE_STATE,
+  laender: WEGE_STATE,
+}
+
+/** The page of ways: the EU's, the Bund's and the Länder's (10.12.2026; the EU's stood at `/eu-recht/wege` from 16.11.2026, now a 301 here). */
 export const WEGE_PATH = '/wege'
 
-/** Each jurisdiction's page, by its address — the EU's built by the EU address helper, so step 6 moves it with the rest. */
+/** A level's group on the page, by its anchor: `/wege#eu`. The group's id is the level's key. */
+export function wegeGroupHref(level: SiteLevel): string {
+  return `${WEGE_PATH}#${level}`
+}
+
 /**
  * The lists of drafts, where a national row's blue marks lead
  * (`wegCellHref`): the Bund's and the Länder's since 10.12.2026, when the
@@ -89,11 +105,6 @@ export const WEGE_PATH = '/wege'
  */
 const DRAFTS_LIST_PATH_OF: Record<WegLevel, string> = { bund: BUND_PATH, land: LAENDER_PATH }
 const DRAFTS_LIST_PATHS: readonly string[] = Object.values(DRAFTS_LIST_PATH_OF)
-
-export const WEGE_PATH_OF: Record<WegeJurisdiction, string> = {
-  [WEGE_STATE]: WEGE_PATH,
-  eu: euWegePath(),
-}
 
 /**
  * What a path does at a station.
@@ -167,10 +178,10 @@ export const WEG_IDS = [
 export type WegId = (typeof WEG_IDS)[number]
 
 /**
- * The rows of the EU's page that an EU object's page can name as its own
+ * The EU's rows that an EU object's page can name as its own
  * (`euWegFor`): an act's three kinds and the Citizens' Initiative. Listed
- * here, beside the national ids, so `wegHref` knows each row's page without
- * reading the pages, which are built from rows that call it.
+ * here, beside the national ids, so `wegHref` takes them without reading
+ * the page, which is built from rows that call it.
  */
 export const EU_WEG_IDS = ['eu-richtlinie', 'eu-verordnung', 'eu-kommission', 'eu-buergerinitiative'] as const
 
@@ -900,9 +911,9 @@ export interface WegMatrixRow {
   label: string
   note: string | null
   /**
-   * The note itself as a link, where its words name what another page
-   * shows — the seam between two jurisdictions' pages, at the row where a
-   * law crosses („Umsetzung durch Bund oder Land" → the country's ways).
+   * The note itself as a link, where its words name what another group
+   * shows — the seam between two jurisdictions, at the row where a law
+   * crosses („Umsetzung durch Bund oder Land" → the Bund's group).
    * Absent where the note is plain text.
    */
   noteHref?: string
@@ -961,8 +972,10 @@ function wegPlainGroup(g: { key: string; label: string; note: string | null; row
 
 export interface WegMatrix {
   id: string
-  /** Whose ways: the page that draws this matrix (`WEGE_PAGES`). */
+  /** Whose ways: the EU's or the country's. */
   jurisdiction: WegeJurisdiction
+  /** The header's level whose group on the page holds it (`WEGE_PAGE.groups`), one of its jurisdiction's (`WEGE_LEVEL_JURISDICTION`). */
+  level: SiteLevel
   /** The table's caption, for a screen reader. */
   caption: string
   /** The head of the rows' column: „Weg" in every matrix (16.11.2026) — the bar under it says whose ways. */
@@ -1065,9 +1078,13 @@ const CAPTION_BY_LEVEL: Record<WegLevel, string> = {
   bund: 'Wege zum Bundesgesetz und zur Verordnung des Bundes, nach Station',
   land: 'Wege zum Landesgesetz und zur Verordnung eines Landes, nach Station',
 }
+/* A row's level by the site's levels: the Länder's matrix stands in the group „Länder". */
+const SITE_LEVEL_OF: Record<WegLevel, SiteLevel> = { bund: 'bund', land: 'laender' }
+
 export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
   id: g.level,
   jurisdiction: WEGE_STATE,
+  level: SITE_LEVEL_OF[g.level],
   caption: CAPTION_BY_LEVEL[g.level],
   pathColumn: 'Weg',
   stations: wegStationsOf(g.level).map((s) => ({
@@ -1102,12 +1119,16 @@ const euCells = (konsultation: WegCell, vorschlag: WegCell, beschluss: WegCell, 
 export const EU_MATRIX: WegMatrix = {
   id: 'eu',
   jurisdiction: 'eu',
+  level: 'eu',
   caption: 'Wege eines EU-Rechtsakts, nach Station',
   pathColumn: 'Weg',
   stations: EU_STATIONS,
   groups: [wegPlainGroup({
     key: 'eu',
-    label: 'EU-Rechtsakt',
+    // The level's word since 10.12.2026, as „Bund" and „Länder" head their
+    // matrices: it opens the page's group „EU". „EU-Rechtsakt" until then;
+    // the rows say which act, the caption keeps the word.
+    label: SITE_LEVEL_LABEL_DE.eu,
     // No note (16.11.2026): where one gives feedback is the legend's blue and the rows' link, as in every other bar.
     note: null,
     rows: [
@@ -1130,14 +1151,16 @@ export const EU_MATRIX: WegMatrix = {
        *  - Umsetzung: passed — Art. 288 AEUV, a directive needs a national
        *    act (wege-zu-einer-rechtsnorm.md, „EU"); where a Stellungnahme is
        *    possible then is the national matrix's, so no mark here.
-       * The seam to the country's page (16.11.2026): the note's own words,
-       * „Umsetzung durch Bund oder Land", link the page that draws the Bund's
-       * and the Länder's ways — the place where the law crosses. */
+       * The seam (16.11.2026): the note's own words, „Umsetzung durch Bund
+       * oder Land", link the Bund's and the Länder's ways — the place where
+       * the law crosses. The country's page until 10.12.2026; since then
+       * the Bund's group further down the same page, the first the
+       * directive enters, the Länder's following it. */
       {
         id: 'eu-richtlinie',
         label: 'Richtlinie',
         note: 'Umsetzung durch Bund oder Land',
-        noteHref: WEGE_PATH,
+        noteHref: wegeGroupHref('bund'),
         noteLink: EU_IMPLEMENTING_LIST,
         notFollowed: null,
         cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
@@ -1216,6 +1239,7 @@ const ECI_STATIONS: WegMatrixStation[] = [
 export const ECI_MATRIX: WegMatrix = {
   id: 'eci',
   jurisdiction: 'eu',
+  level: 'eu',
   caption: 'Weg einer Europäischen Bürgerinitiative, nach Station',
   pathColumn: 'Weg',
   stations: ECI_STATIONS,
@@ -1286,6 +1310,9 @@ const anliegenCells = (eingebracht: WegCell, ersteLesung: WegCell, ausschuss: We
 export const ANLIEGEN_MATRIX: WegMatrix = {
   id: 'anliegen',
   jurisdiction: WEGE_STATE,
+  // The Bund's, as its list's address says (`/bund/anliegen`): in the
+  // Bund's group since 10.12.2026, after its matrix; before, after the Länder.
+  level: 'bund',
   caption: 'Wege eines Anliegens an das Parlament, nach Station',
   pathColumn: 'Weg',
   stations: ANLIEGEN_STATIONS,
@@ -1390,13 +1417,12 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   })],
 }
 
-/** Every matrix, each page's in its order: the national ones, then the objects with rails of their own. */
-/* The order on each page (16.11.2026): how a text becomes law, then how
- * people start something themselves. The country's page: Bund, Länder,
- * Anliegen an das Parlament; the EU's: an EU act, the European Citizens'
- * Initiative. Until 16.11.2026 one page held all five, Austria before the
- * EU within each part; a page draws its own (`jurisdiction`), in this
- * order. */
+/** Every matrix: the national ones, then the objects with rails of their own. */
+/* The order within a level's group (16.11.2026): how a text becomes law,
+ * then how people start something themselves — an EU act, then the
+ * European Citizens' Initiative; the Bund's matrix, then the Anliegen an
+ * das Parlament. The groups themselves stand in the header's order
+ * (`WEGE_PAGE`), each taking its matrices (`level`) in this order. */
 export const WEG_MATRICES: readonly WegMatrix[] = [...NATIONAL_MATRICES, ANLIEGEN_MATRIX, EU_MATRIX, ECI_MATRIX]
 
 /* ------------------------------------------------------------------ */
@@ -1425,7 +1451,7 @@ export const WEG_INSTRUMENT_LEVEL_LABEL: Record<WegInstrumentLevel, string> = {
  */
 export interface WegInstrument {
   id: string
-  /** Whose instrument: the page whose list „Nicht im Monitor" holds it. */
+  /** Whose instrument: the EU's or the country's. */
   jurisdiction: WegeJurisdiction
   level: WegInstrumentLevel
   name: string
@@ -1439,8 +1465,8 @@ export interface WegInstrument {
   notFollowed: string
 }
 
-/* Bund, Land, EU — the order of the matrices above (16.11.2026; it ran EU,
- * Bund, Land, against them). */
+/* Listed Bund, Land, EU; the page shows them in the header's order, EU,
+ * Bund, Land, as its groups (`WEGE_PAGE.instruments`, 10.12.2026). */
 export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
   /* Art. 49b B-VG: on the Nationalrat's decision; the result goes to the
    * Nationalrat and the Bundesregierung. The memo cites no binding effect
@@ -1509,9 +1535,20 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
 
 export const WEGE_COPY = {
   // „Der Weg eines Entwurfs" until 16.11.2026: it named two of the page's six blocks. An Anliegen, an EU act and a Citizens' Initiative are no Entwurf.
-  // The stem of every jurisdiction's page name; the name adds where (`PAGE_NAME_DE`, `WegePage.title`).
+  // The page's name (`PAGE_NAME_DE`), without a place since 10.12.2026: the page holds the EU and the country.
   title: WEGE_NAME_STEM_DE,
-  lede: 'Welche Stationen ein Text durchläuft, bis er gilt – und wo Sie sich beteiligen können.',
+  /*
+   * True for all three groups (10.12.2026). A text walks to „Geltung" or,
+   * an EU directive, to its „Umsetzung" — the EU act's last station; an
+   * Anliegen, the Citizens' Initiative among them, is no text that comes to
+   * apply and ends with its Erledigung, the Commission's answer for a
+   * Citizens' Initiative. The EU's page said the first half in its own lede
+   * from 16.11.2026; a bar carries its name only, so the sentence stands
+   * here for every group.
+   */
+  lede: 'Welche Stationen ein Text durchläuft, bis er gilt oder umgesetzt wird, und ein Anliegen, bis es erledigt ist – und wo Sie sich beteiligen können.',
+  // The jump links' name for a screen reader (10.12.2026): the three groups, in the header's words.
+  levelsNav: 'Ebenen auf dieser Seite',
   notFollowedPrefix: 'nicht im Monitor',
   selected: 'dieser Weg',
   instrumentsHeading: 'Nicht im Monitor',
@@ -1521,89 +1558,40 @@ export const WEGE_COPY = {
 } as const
 
 /* ------------------------------------------------------------------ */
-/* The seams, and the pages                                            */
+/* The page                                                            */
 /* ------------------------------------------------------------------ */
 
 /**
- * A seam: one line of a page that leads to another jurisdiction's page,
- * where a law crosses between them. It passes no station of the page, so
- * it is no matrix row: a group of the card with its bar and its lines, at
- * the place in the page's order where the other jurisdiction's law enters
- * (`after`, a matrix id, or null where it opens the page). The way back is a row's own note
- * (`WegMatrixRow.noteHref`): on the EU's page the directive's „Umsetzung
- * durch Bund oder Land".
+ * A group of the page: one of the header's levels, under its word („EU",
+ * „Bund", „Länder"), with its matrices. Each procedure keeps a table of its
+ * own with its own stations — the levels cannot share columns — so the
+ * group is the matrices in a row, the first headed by the level's word as
+ * its bar. `id` is the group's anchor (`wegeGroupHref`), the level's key.
  */
-export interface WegSeam {
-  id: string
-  /** The page that draws this line. */
-  jurisdiction: WegeJurisdiction
-  /** The matrix it follows on that page; null where it opens the page. */
-  after: string | null
-  /** The bar's name. */
-  bar: string
+export interface WegeGroup {
+  id: SiteLevel
   label: string
-  /** The other jurisdiction's page. */
-  href: string
-  note: string
-  noteLink: { label: string; href: string } | null
+  /** Whose law the group shows (`WEGE_LEVEL_JURISDICTION`). */
+  jurisdiction: WegeJurisdiction
+  matrices: readonly WegMatrix[]
 }
 
 /**
- * Where EU law enters the country's ways (16.11.2026; the „EU" lead line
- * `EU_LEAD` above the national matrix until the EU got a matrix on this
- * page, the same day). Art. 288 AEUV — a Richtlinie needs a national act
- * (Umsetzung), a Verordnung applies directly and draws accompanying rules;
- * the monitor marks both on a draft (`EuMarker`: `umsetzung`,
- * `flankierend-vo`). The list filters only the first (`EuFilter`), so its
- * link says so. It enters the Bund's and the Länder's paths alike, so it
- * belongs to neither matrix. IT OPENS THE PAGE (16.11.2026; for some hours
- * it stood after the Länder, where the EU's matrix had been): a directive
- * exists before the draft that carries it out, so the page reads EU, Bund,
- * Länder, the way a law travels — and mirrors the EU's page, which ends at
- * „Umsetzung durch Bund oder Land" with the link here. One line costs the
- * Bund's matrix no screen, which two EU matrices on top would have. Between
- * two matrices it read as a table that had lost its stations.
+ * „Wege der Gesetzgebung" (10.12.2026): one page for the EU, the Bund and
+ * the Länder, in the header's order. Drawn by one component (`WegeView`)
+ * from this object.
  *
- * THE LINK IS NAMED AFTER THE PAGE IT OPENS (17.11.2026), in that page's own
- * H1 (`EU_WEGE_TITLE`). Until then it read „EU-Richtlinie, EU-Verordnung",
- * the lead line's words of 14.11.2026: two objects, where every other bold
- * line of the card names a thing that walks the stations beside it — a row
- * without its stations again. The note says what happens to each in the
- * country, as a sentence with its own subject, so it is not read as a
- * description of the EU's page; „wo nötig", since a Verordnung applies
- * directly and not every one draws rules.
- */
-/** The EU page's H1, and the words of the link that leads to it. */
-const EU_WEGE_TITLE = PAGE_NAME_DE['/eu-recht/wege']
-
-export const WEG_SEAMS: readonly WegSeam[] = [
-  {
-    id: 'eu-recht',
-    jurisdiction: WEGE_STATE,
-    after: null,
-    bar: 'EU-Recht',
-    label: EU_WEGE_TITLE,
-    href: WEGE_PATH_OF.eu,
-    note: 'Eine Richtlinie setzen Bund oder Land um, zu einer Verordnung erlassen sie wo nötig begleitende Regeln',
-    noteLink: EU_IMPLEMENTING_LIST,
-  },
-]
-
-/** A part of a page's card, in the page's order. */
-export type WegeBlock = { kind: 'matrix'; matrix: WegMatrix } | { kind: 'seam'; seam: WegSeam }
-
-/**
- * One jurisdiction's „Wege der Gesetzgebung" (16.11.2026). Both pages are
- * drawn by one component (`WegePage`) from this object; a page file only
- * names its jurisdiction. A third jurisdiction is an id in
- * `WegeJurisdiction`, an address in `WEGE_PATH_OF`, its words in
- * `WEGE_PAGE_COPY`, its matrices, seams and instruments tagged with it, and
- * a page file of three lines.
+ * TWO PAGES UNTIL 10.12.2026. From 16.11.2026 the country's ways stood at
+ * `/wege` and the EU's at `/eu-recht/wege`, so that a second country would
+ * get a page of its own. No second country is planned, the header runs
+ * EU · Bund · Länder, and a directive's crossing to the draft that carries
+ * it out is a link down the same page now (`noteHref` of „Richtlinie"),
+ * where it was a link between two pages and a line „EU-Recht" that opened
+ * the country's page and led away.
  */
 export interface WegePage {
-  jurisdiction: WegeJurisdiction
   path: string
-  /** The H1 and the name links use: the name and where („in Österreich"). */
+  /** The H1 and the name links use. */
   title: string
   /**
    * The search result's and the link preview's title (08.12.2026): the
@@ -1617,9 +1605,9 @@ export interface WegePage {
   description: string
   /** An official explainer under the lede; null where the page has none. */
   explainer: WegeExplainer | null
-  /** The matrices and seams, in the page's order. */
-  blocks: readonly WegeBlock[]
-  /** The list „Nicht im Monitor". */
+  /** The groups, in the header's order (`SITE_LEVELS`). */
+  groups: readonly WegeGroup[]
+  /** The list „Nicht im Monitor", in the groups' order. */
   instruments: readonly WegInstrument[]
 }
 
@@ -1633,6 +1621,11 @@ export interface WegePage {
  * still holds, but it places public comment at the Ministerialentwurf alone;
  * § 23b GOG-NR (BGBl. I 63/2021) added the parliamentary procedure on
  * 01.08.2021, the very window this monitor shows.
+ *
+ * IT STAYS IN THE PAGE'S HEAD (10.12.2026), above the EU's group, although
+ * it is the Bund's: the card's bars carry a name and nothing else, so a
+ * group has no place for a sentence, and the line names its subject („So
+ * entsteht ein Bundesgesetz"), so nobody takes it for the EU's.
  */
 export interface WegeExplainer {
   lead: string
@@ -1644,77 +1637,58 @@ export interface WegeExplainer {
   note: string
 }
 
+/* An instrument's level by the header's: „Land" stands in the place of the Länder. */
+const INSTRUMENT_SITE_LEVEL: Record<WegInstrumentLevel, SiteLevel> = { eu: 'eu', bund: 'bund', land: 'laender' }
+
 /**
- * Each page's words. The place in the H1 tells the two pages apart without
- * becoming part of the name; the country's comes from the configured
- * Member State (`EU_MEMBER_STATE_NAME_DE`), as the EU overview's title does.
- * The search titles name the place too, the country's from the same
- * configuration (maintainer, 08.12.2026): a search is made from anywhere,
- * and a result that does not say whose lawmaking it explains misleads a
- * reader from another country.
- *
- * The EU's lede is its own: an EU act walks to „Geltung" or „Umsetzung",
- * the rail's last station, and a Citizens' Initiative is no text that comes
- * to apply — it ends with the Commission's answer.
+ * The page. The search title names the place, the country from the
+ * configured Member State (`EU_MEMBER_STATE_NAME_DE`; maintainer,
+ * 08.12.2026): a search is made from anywhere, and a result that does not
+ * say whose lawmaking it explains misleads a reader from another country.
  */
-export const WEGE_PAGE_COPY: Record<WegeJurisdiction, Pick<WegePage, 'title' | 'searchTitle' | 'lede' | 'description' | 'explainer'>> = {
-  [WEGE_STATE]: {
-    title: PAGE_NAME_DE[WEGE_PATH],
-    searchTitle: `Wie entsteht ein Gesetz in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`,
-    lede: WEGE_COPY.lede,
-    description:
-      `Alle Wege, die ein Text in ${EU_MEMBER_STATE_NAME_DE} zum Gesetz oder zur Verordnung nehmen kann – beim Bund und in den Ländern –, und die Wege eines Anliegens an das Parlament: Station für Station, und wo eine Stellungnahme oder eine Unterstützung möglich ist.`,
-    explainer: {
-      lead: 'So entsteht ein Bundesgesetz:',
-      label: 'Video des Parlaments',
-      href: 'https://www.parlament.gv.at/aktuelles/mediathek/videos/parlament-erklaert-folge-5',
-      detail: '(3 Min., 2020), auch',
-      signLanguage: {
-        label: 'in Gebärdensprache',
-        href: 'https://www.parlament.gv.at/services/barrierefreiheit/gebaerdensprache',
-      },
-      note: 'Seit August 2021 sind Stellungnahmen auch noch während der Behandlung im Parlament möglich.',
+export const WEGE_PAGE: WegePage = {
+  path: WEGE_PATH,
+  title: PAGE_NAME_DE[WEGE_PATH],
+  searchTitle: `Wie entstehen EU-Recht und Gesetze in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`,
+  lede: WEGE_COPY.lede,
+  description:
+    `Die Wege eines Rechtsakts der EU, eines Gesetzes oder einer Verordnung in ${EU_MEMBER_STATE_NAME_DE} – beim Bund und in den Ländern –, einer Europäischen Bürgerinitiative und eines Anliegens an das Parlament: Station für Station, und wo eine Rückmeldung, eine Stellungnahme oder eine Unterstützung möglich ist.`,
+  explainer: {
+    lead: 'So entsteht ein Bundesgesetz:',
+    label: 'Video des Parlaments',
+    href: 'https://www.parlament.gv.at/aktuelles/mediathek/videos/parlament-erklaert-folge-5',
+    detail: '(3 Min., 2020), auch',
+    signLanguage: {
+      label: 'in Gebärdensprache',
+      href: 'https://www.parlament.gv.at/services/barrierefreiheit/gebaerdensprache',
     },
+    note: 'Seit August 2021 sind Stellungnahmen auch noch während der Behandlung im Parlament möglich.',
   },
-  eu: {
-    title: EU_WEGE_TITLE,
-    searchTitle: 'Wie entsteht EU-Recht – und wo kann ich mich beteiligen?',
-    lede: 'Welche Stationen ein Rechtsakt der EU bis zur Geltung oder Umsetzung durchläuft und eine Europäische Bürgerinitiative bis zur Antwort der Kommission – und wo Sie sich beteiligen können.',
-    description:
-      'Die Wege eines Rechtsakts der Europäischen Union und einer Europäischen Bürgerinitiative, Station für Station, und wo eine Rückmeldung oder eine Unterstützung möglich ist.',
-    explainer: null,
-  },
+  groups: SITE_LEVELS.map((level) => ({
+    id: level,
+    label: SITE_LEVEL_LABEL_DE[level],
+    jurisdiction: WEGE_LEVEL_JURISDICTION[level],
+    matrices: WEG_MATRICES.filter((m) => m.level === level),
+  })),
+  instruments: [...WEG_INSTRUMENTS].sort(
+    (a, b) => SITE_LEVELS.indexOf(INSTRUMENT_SITE_LEVEL[a.level]) - SITE_LEVELS.indexOf(INSTRUMENT_SITE_LEVEL[b.level]),
+  ),
 }
 
-function wegePage(jurisdiction: WegeJurisdiction): WegePage {
-  const blocks: WegeBlock[] = []
-  const seamsAfter = (id: string | null) => WEG_SEAMS.filter((s) => s.jurisdiction === jurisdiction && s.after === id)
-  for (const seam of seamsAfter(null)) blocks.push({ kind: 'seam', seam })
-  for (const matrix of WEG_MATRICES.filter((m) => m.jurisdiction === jurisdiction)) {
-    blocks.push({ kind: 'matrix', matrix })
-    for (const seam of seamsAfter(matrix.id)) blocks.push({ kind: 'seam', seam })
-  }
-  return {
-    jurisdiction,
-    path: WEGE_PATH_OF[jurisdiction],
-    ...WEGE_PAGE_COPY[jurisdiction],
-    blocks,
-    instruments: WEG_INSTRUMENTS.filter((i) => i.jurisdiction === jurisdiction),
-  }
-}
+/**
+ * The EU's group, for a link from the EU's own pages (10.12.2026): „So
+ * entsteht EU-Recht: Wege der Gesetzgebung in der EU" on `/eu`, and an EU
+ * object's „Alle Wege im Überblick" where its kind has no row. Its words
+ * name what the anchor opens, the EU's ways, not the page.
+ */
+export const EU_WEGE_LINK = { label: `${WEGE_NAME_STEM_DE} in der EU`, href: wegeGroupHref('eu') } as const
 
-/** Every jurisdiction's page, the country's first. */
-export const WEGE_PAGES: Record<WegeJurisdiction, WegePage> = {
-  [WEGE_STATE]: wegePage(WEGE_STATE),
-  eu: wegePage('eu'),
-}
-
-/** The matrices a page draws. */
+/** The matrices of the page, in its order. */
 export function wegePageMatrices(page: WegePage): WegMatrix[] {
-  return page.blocks.flatMap((b) => (b.kind === 'matrix' ? [b.matrix] : []))
+  return page.groups.flatMap((g) => [...g.matrices])
 }
 
-/** Every row a page draws, in its order. */
+/** Every row the page draws, in its order. */
 export function wegePageRows(page: WegePage): WegMatrixRow[] {
   return wegePageMatrices(page).flatMap((m) => m.groups.flatMap(wegGroupRows))
 }
@@ -1723,18 +1697,17 @@ export function wegePageRows(page: WegePage): WegMatrixRow[] {
 const TAKE_PART_WORDS = ['Stellungnahme', 'Rückmeldung', 'Unterstützung'] as const
 
 /**
- * A page's legend (16.11.2026): only the marks its matrices draw, and for
- * the blue mark only the ways to take part its rows name — „Stellungnahme
- * oder Unterstützung möglich" on the country's page, „Rückmeldung oder
- * Unterstützung möglich" on the EU's. A legend that names what the page
- * does not draw sends the reader looking for it.
+ * The page's legend (16.11.2026; one for the whole page since 10.12.2026):
+ * only the marks its matrices draw, and for the blue mark only the ways to
+ * take part its rows name. A legend that names what the page does not draw
+ * sends the reader looking for it.
  */
 export function wegLegend(page: WegePage): { cell: WegCell; label: string }[] {
   const rows = wegePageRows(page)
   const drawn = new Set(rows.flatMap((r) => Object.values(r.cells)))
-  /* Each blue mark names the ways its own cells offer: the outlined one on
-   * /wege stands only on rows without words of their own (Stellungnahme),
-   * on the EU's page only on the Commission's act (Rückmeldung). */
+  /* Each blue mark names the ways its own cells offer: the outlined one
+   * stands on rows without words of their own (Stellungnahme) and on the
+   * Commission's act (Rückmeldung). */
   const joined = (cell: 'stellungnahme' | 'stellungnahme-teils') => {
     const said = rows.filter((r) => Object.values(r.cells).includes(cell)).map((r) => r.takePart ?? 'Stellungnahme')
     const words = TAKE_PART_WORDS.filter((w) => said.some((t) => t.includes(w)))
@@ -1749,10 +1722,9 @@ export function wegLegend(page: WegePage): { cell: WegCell; label: string }[] {
 }
 
 /**
- * The row `?weg=` names on a page, or null: only a row the page draws. An
- * unknown value, or a row of another jurisdiction's page, selects nothing —
- * an old `/wege?weg=eu-…` included, which no code ever wrote (the national
- * ids alone were readable before 16.11.2026).
+ * The row `?weg=` names, or null: only a row the page draws. An unknown
+ * value selects nothing. Every id is on the one page since 10.12.2026, the
+ * EU's too; an old `/eu-recht/wege?weg=…` arrives here with its query.
  */
 export function wegSelected(page: WegePage, value: unknown): string | null {
   const id = Array.isArray(value) ? value[0] : value
@@ -1763,19 +1735,13 @@ export function isWegId(value: unknown): value is WegId {
   return typeof value === 'string' && (WEG_IDS as readonly string[]).includes(value)
 }
 
-/**
- * The page that holds a row, with the row marked: `/wege?weg=gesetz`,
- * `/eu-recht/wege?weg=eu-richtlinie`. Each id knows its page from the id
- * lists, not from the pages (the Anliegen's matrix calls this while the
- * pages are not built yet).
- */
+/** The page with a row marked: `/wege?weg=gesetz`, `/wege?weg=eu-richtlinie`. */
 export function wegHref(id: WegId | EuWegId): string {
-  const jurisdiction: WegeJurisdiction = (EU_WEG_IDS as readonly string[]).includes(id) ? 'eu' : WEGE_STATE
-  return `${WEGE_PATH_OF[jurisdiction]}?weg=${id}`
+  return `${WEGE_PATH}?weg=${id}`
 }
 
 /**
- * Which row of the EU's page an EU object's page walks, from what the page
+ * Which of the EU's rows an EU object's page walks, from what the page
  * already holds; null where none fits for certain.
  *
  *  - An act: „Rechtsakt der Kommission" where the Cellar names the

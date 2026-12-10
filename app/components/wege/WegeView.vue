@@ -1,54 +1,53 @@
 <script setup lang="ts">
 /**
- * One jurisdiction's „Wege der Gesetzgebung" (16.11.2026): every kind of
- * path a text can take there, and where a reader can take part. The
- * country's page (`/wege`) and the EU's (`euWegePath()`) are this one
- * component, fed by their `WegePage` (`app/utils/wege.ts`); a page file
- * names only its jurisdiction. Until 16.11.2026 one page held both, the EU
- * as a matrix between the Länder and the Anliegen; the EU is a jurisdiction
- * of its own, as for its object pages, so a second country gets a page of
- * its own later instead of sharing one with Austria.
+ * „Wege der Gesetzgebung" (`/wege`): every kind of path a text can take in
+ * the EU, the Bund and the Länder, and where a reader can take part, drawn
+ * from one object (`WEGE_PAGE`, `app/utils/wege.ts`).
  *
- * SEVERAL MATRICES, ONE CARD (16.11.2026). Each object walks the stations of
- * its own rail, so each has a matrix of its own (`WegMatrix`). They stand
- * in the lists' white card (`ListBox`): a tool the reader operates, with
- * the page's one legend in its head, above the first matrix, and each group
- * as a bar inside it — the matrices' groups, the seams and the list „Nicht
- * im Monitor" at one rank (h2 where the card shows rails).
+ * ONE PAGE, THE HEADER'S ORDER (10.12.2026). Three groups, EU, Bund,
+ * Länder, as the header has them, each a part of the card with an id
+ * (`eu`, `bund`, `laender`) that the jump links under the lede lead to.
+ * From 16.11.2026 the EU's ways were a page of their own, so that a second
+ * country would get one too; no second country is planned, and on one page
+ * a directive's „Umsetzung durch Bund oder Land" leads down to the Bund's
+ * group instead of away. Each procedure keeps a table of its own with its
+ * own stations (`WegMatrix`): the levels cannot share columns.
  *
- * THE SEAM (16.11.2026): where the other jurisdiction's law enters this
- * page's paths, one line of the card links that page (`WegSeam`): on the
- * country's page the EU's directives and regulations, as its first line.
- * The way back is a row's own note, on the EU's page.
+ * SEVERAL MATRICES, ONE CARD (16.11.2026). They stand in the lists' white
+ * card (`ListBox`): a tool the reader operates, with the page's one legend
+ * in its head, above the first matrix, and each matrix's group as a bar
+ * inside it. A level's word is the bar of its first matrix („EU", „Bund",
+ * „Länder"); the list „Nicht im Monitor" is a bar at the same rank (h2
+ * where the card shows rails).
+ *
+ * THE JUMP LINKS are plain anchors, not router links: the browser keeps
+ * `?weg=` and lands the group with its scroll margin.
  *
  * „Nicht im Monitor": the instruments the monitor does not follow, without
- * stations — name, level, what one can do, the duty to respond where the law
- * states one, the official page where a memo names one, and why the monitor
- * does not follow it, in the words the national matrix uses for its rows.
+ * stations, in the groups' order — name, level, what one can do, the duty
+ * to respond where the law states one, the official page where a memo
+ * names one, and why the monitor does not follow it, in the words the
+ * national matrix uses for its rows.
  *
- * `?weg=<id>` marks one row of this page in ink (selection is ink) with
- * `aria-current`, for the object pages that link here with their path. A
- * row of another page, or an unknown id, marks nothing (`wegSelected`).
+ * `?weg=<id>` marks one row in ink (selection is ink) with `aria-current`,
+ * for the object pages that link here with their path. An unknown id marks
+ * nothing (`wegSelected`).
  *
  * All copy is in `app/utils/wege.ts`.
  */
-import { WEG_INSTRUMENT_LEVEL_LABEL, WEGE_COPY, WEGE_PAGES, type WegCell, type WegeJurisdiction, wegLegend, wegSelected } from '~/utils/wege'
+import { WEG_INSTRUMENT_LEVEL_LABEL, WEGE_COPY, WEGE_PAGE, type WegCell, wegLegend, wegSelected } from '~/utils/wege'
 import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SECTION_BAR } from '~/utils/wegeMarks'
 
-const props = defineProps<{
-  jurisdiction: WegeJurisdiction
-}>()
-
-const page = computed(() => WEGE_PAGES[props.jurisdiction])
-const legend = computed(() => wegLegend(page.value))
+const page = WEGE_PAGE
+const legend = wegLegend(page)
 /* The marks that stand in the legend's second column, beside their sure mark. */
 const SOMETIMES = new Set<WegCell>(['teils', 'stellungnahme-teils'])
 
 // The search title is the page's question, the H1 its name (`WegePage.searchTitle`).
-usePageSeo({ title: () => page.value.searchTitle, description: () => page.value.description })
+usePageSeo({ title: page.searchTitle, description: page.description })
 
 const route = useRoute()
-const selected = computed(() => wegSelected(page.value, route.query.weg))
+const selected = computed(() => wegSelected(page, route.query.weg))
 </script>
 
 <template>
@@ -69,15 +68,25 @@ const selected = computed(() => wegSelected(page.value, route.query.weg))
         <ExternalLink :href="page.explainer.signLanguage.href" class="link-inline">{{ page.explainer.signLanguage.label }}</ExternalLink>.
         {{ page.explainer.note }}
       </p>
+      <!-- The three groups, in the header's words and order (10.12.2026):
+           the page is some 7,300 px tall on a phone. Plain anchors, so the
+           browser keeps `?weg=`. -->
+      <nav :aria-label="WEGE_COPY.levelsNav" class="mt-4">
+        <ul role="list" class="flex flex-wrap gap-x-6 gap-y-1">
+          <li v-for="group in page.groups" :key="group.id">
+            <a :href="`#${group.id}`" class="link-inline tap-target">{{ group.label }}</a>
+          </li>
+        </ul>
+      </nav>
     </header>
 
     <!-- One sheet at every width (`ListBox`, the lists' card): the legend in
-         its head, then each matrix — a table while the card is wide enough, rails below that —
-         with the seams in their places, and last the list of what the monitor does not follow. -->
+         its head, then each group's matrices — a table while the card is wide enough, rails below that —
+         and last the list of what the monitor does not follow. -->
     <ListBox class="mt-8">
       <!-- The legend in the card's head, above the first column header: it
-           scrolls away with the page, the station names stay. Only the
-           marks this page draws (`wegLegend`).
+           scrolls away with the page, the station names stay. One for the
+           whole page, naming the marks it draws (`wegLegend`).
            PAIRS OVER THE TABLE, ONE ENTRY PER LINE OVER THE RAILS
            (07.12.2026, maintainer; one line from 16.11.2026 until five
            entries no longer fitted): the legend switches with the matrices,
@@ -100,39 +109,28 @@ const selected = computed(() => wegSelected(page.value, route.query.weg))
         </div>
       </template>
 
-      <template v-for="(block, i) in page.blocks" :key="block.kind === 'matrix' ? block.matrix.id : block.seam.id">
+      <!-- A group per level, in the header's order (10.12.2026): its
+           matrices in a row, the first headed by the level's word. The id
+           is the jump links' target, with the page's scroll margin. -->
+      <section
+        v-for="(group, gi) in page.groups"
+        :id="group.id"
+        :key="group.id"
+        :aria-label="group.label"
+        class="scroll-mt-6"
+        :class="gi > 0 && 'border-t border-hairline'"
+      >
         <WegMatrix
-          v-if="block.kind === 'matrix'"
-          :matrix="block.matrix"
+          v-for="(matrix, mi) in group.matrices"
+          :key="matrix.id"
+          :matrix="matrix"
           :selected="selected"
-          :class="i > 0 && 'border-t border-hairline'"
+          :class="mi > 0 && 'border-t border-hairline'"
         />
-        <!-- A seam: a group of the card with its bar and its lines, the same
-             at every width — it passes no station, so it has no columns. The
-             note is a sentence, so its link stands on a line of its own and
-             not behind a „·" as in a matrix row (17.11.2026). -->
-        <section
-          v-else
-          :aria-labelledby="`wege-${block.seam.id}`"
-          :class="i > 0 && 'border-t border-hairline'"
-        >
-          <h2 :id="`wege-${block.seam.id}`" :class="WEG_SECTION_BAR">
-            {{ block.seam.bar }}
-          </h2>
-          <p class="px-4 py-3 text-sm">
-            <NuxtLink :to="block.seam.href" class="link-inline font-medium">
-              {{ block.seam.label }}
-            </NuxtLink>
-            <span class="mt-0.5 block text-ink-secondary">{{ block.seam.note }}</span>
-            <span v-if="block.seam.noteLink" class="mt-0.5 block">
-              <NuxtLink :to="block.seam.noteLink.href" class="link-inline">{{ block.seam.noteLink.label }}</NuxtLink>
-            </span>
-          </p>
-        </section>
-      </template>
+      </section>
 
       <!-- Not in the monitor: instruments without stations, a group of the
-           card like the matrices' groups. -->
+           card like the matrices' groups, EU first as the groups above. -->
       <section v-if="page.instruments.length" aria-labelledby="wege-nicht-im-monitor" class="border-t border-hairline">
         <h2 id="wege-nicht-im-monitor" :class="WEG_SECTION_BAR">
           {{ WEGE_COPY.instrumentsHeading }}<span class="font-normal text-ink-secondary">: {{ WEGE_COPY.instrumentsLede }}</span>

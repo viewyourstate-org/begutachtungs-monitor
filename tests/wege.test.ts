@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
 import { EU_BUERGERINITIATIVE_DE } from '../app/utils/euBuergerinitiative'
-import { EU_MEMBER_STATE_NAME_DE, euPath, euWegePath } from '../shared/utils/eu'
+import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
 import { buildSitemap } from '../server/utils/feeds'
 import {
   ANLIEGEN_MATRIX,
@@ -15,17 +15,17 @@ import {
   EU_IMPLEMENTING_LIST,
   EU_MATRIX,
   EU_WEG_IDS,
+  EU_WEGE_LINK,
   NATIONAL_MATRICES,
   WEGE,
-  WEGE_PAGES,
+  WEGE_LEVEL_JURISDICTION,
+  WEGE_PAGE,
   WEGE_PATH,
-  WEGE_PATH_OF,
   WEGE_STATE,
   WEG_MATRICES,
   WEG_IDS,
   WEG_INSTRUMENTS,
   WEG_LEGEND,
-  WEG_SEAMS,
   WEG_SECTIONS,
   WEG_STATIONS,
   WEG_STATION_ORDER,
@@ -42,6 +42,7 @@ import {
   wegHref,
   wegLegend,
   wegSelected,
+  wegeGroupHref,
   wegePageMatrices,
   wegePageRows,
 } from '../app/utils/wege'
@@ -140,19 +141,14 @@ describe('wege matrix', () => {
     expect(new Set(WEG_LEGEND.map((l) => l.cell))).toEqual(drawn)
   })
 
-  it('each page\'s legend names every mark that page draws and no other (16.11.2026)', () => {
-    for (const page of Object.values(WEGE_PAGES)) {
-      const drawn = new Set(wegePageRows(page).flatMap((r) => Object.values(r.cells)))
-      expect(new Set(wegLegend(page).map((l) => l.cell)), page.path).toEqual(drawn)
-    }
-    // The blue mark names only the ways to take part the page's rows name.
-    const blue = (j: keyof typeof WEGE_PAGES) => wegLegend(WEGE_PAGES[j]).find((l) => l.cell === 'stellungnahme')!.label
-    expect(blue(WEGE_STATE)).toBe('Stellungnahme oder Unterstützung möglich')
-    expect(blue('eu')).toBe('Rückmeldung oder Unterstützung möglich')
+  it('the page\'s one legend names every mark the page draws and no other (16.11.2026; one page since 10.12.2026)', () => {
+    const drawn = new Set(wegePageRows(WEGE_PAGE).flatMap((r) => Object.values(r.cells)))
+    expect(new Set(wegLegend(WEGE_PAGE).map((l) => l.cell))).toEqual(drawn)
+    // The blue mark names the ways to take part the rows name, the EU's Rückmeldung among them.
+    const label = (cell: 'stellungnahme' | 'stellungnahme-teils') => wegLegend(WEGE_PAGE).find((l) => l.cell === cell)!.label
+    expect(label('stellungnahme')).toBe('Stellungnahme, Rückmeldung oder Unterstützung möglich')
     // The outlined one names only the ways its own cells offer (07.12.2026).
-    const sometimes = (j: keyof typeof WEGE_PAGES) => wegLegend(WEGE_PAGES[j]).find((l) => l.cell === 'stellungnahme-teils')!.label
-    expect(sometimes(WEGE_STATE)).toBe('Stellungnahme in manchen Fällen möglich')
-    expect(sometimes('eu')).toBe('Rückmeldung in manchen Fällen möglich')
+    expect(label('stellungnahme-teils')).toBe('Stellungnahme oder Rückmeldung in manchen Fällen möglich')
   })
 
   it('a row names only the way to take part; „möglich" and „in manchen Fällen" are said in one place (possibleDe)', () => {
@@ -190,10 +186,9 @@ const rowOf = (m: (typeof WEG_MATRICES)[number], id: string) => rowsOf(m).find((
 describe('the matrices with rails of their own (16.11.2026)', () => {
   it('the national matrices come first, Bund then Länder, each the five stations, together every row of WEGE', () => {
     expect(WEG_MATRICES.slice(0, 2)).toEqual([...NATIONAL_MATRICES])
-    // Each page: how a text becomes law, then how people start something themselves (16.11.2026: one page per jurisdiction).
+    // Within a level: how a text becomes law, then how people start something themselves; the levels in the header's order (10.12.2026).
     expect(WEG_MATRICES.map((m) => m.id)).toEqual(['bund', 'land', 'anliegen', 'eu', 'eci'])
-    expect(wegePageMatrices(WEGE_PAGES[WEGE_STATE]).map((m) => m.id)).toEqual(['bund', 'land', 'anliegen'])
-    expect(wegePageMatrices(WEGE_PAGES.eu).map((m) => m.id)).toEqual(['eu', 'eci'])
+    expect(wegePageMatrices(WEGE_PAGE).map((m) => m.id)).toEqual(['eu', 'eci', 'bund', 'anliegen', 'land'])
     expect(WEGE_COPY.title).toBe('Wege der Gesetzgebung')
     expect(NATIONAL_MATRICES.map((m) => m.id)).toEqual(['bund', 'land'])
     for (const m of NATIONAL_MATRICES) expect(m.stations.map((s) => s.id)).toEqual([...WEG_STATION_ORDER])
@@ -296,9 +291,9 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(EU_MATRIX.stations.map((s) => s.href)).toEqual([`${EU_PATH}#eu-fenster`, `${EU_PATH}#eu-fenster`, null, null, null])
     expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'stellungnahme-teils', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteLink).toEqual(EU_IMPLEMENTING_LIST)
-    // The seam back (16.11.2026): the note's own words lead to the country's ways.
+    // The seam (16.11.2026): the note's own words lead to the Bund's group, down the same page since 10.12.2026.
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').note).toBe('Umsetzung durch Bund oder Land')
-    expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteHref).toBe(WEGE_PATH)
+    expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteHref).toBe(`${WEGE_PATH}#bund`)
   })
 
   it('a European Citizens\' Initiative: its rail\'s stations, Unterstützung at „Sammlung", the rest only with a million', () => {
@@ -512,124 +507,118 @@ describe('wegFor', () => {
     expect(isWegId('nope')).toBe(false)
   })
 
-  it('leads every id to the page that holds its row, and that page selects it (16.11.2026)', () => {
+  it('leads every id to the page, which holds its row and selects it (one page since 10.12.2026)', () => {
     for (const id of [...WEG_IDS, ...EU_WEG_IDS]) {
       const url = new URL(wegHref(id), 'https://example.invalid')
-      const pages = Object.values(WEGE_PAGES).filter((p) => wegePageRows(p).some((r) => r.id === id))
-      expect(pages.length, id).toBe(1)
-      expect(url.pathname, id).toBe(pages[0]!.path)
-      expect(wegSelected(pages[0]!, url.searchParams.get('weg')), id).toBe(id)
+      expect(url.pathname, id).toBe(WEGE_PAGE.path)
+      expect(wegSelected(WEGE_PAGE, url.searchParams.get('weg')), id).toBe(id)
     }
     expect(wegHref('gesetz')).toBe('/wege?weg=gesetz')
-    expect(wegHref('eu-richtlinie')).toBe(`${euWegePath()}?weg=eu-richtlinie`)
+    expect(wegHref('eu-richtlinie')).toBe('/wege?weg=eu-richtlinie')
   })
 })
 
-describe('one page per jurisdiction (16.11.2026)', () => {
-  const pages = Object.values(WEGE_PAGES)
-  const country = WEGE_PAGES[WEGE_STATE]
-  const eu = WEGE_PAGES.eu
+describe('one page, the levels in the header\'s order (10.12.2026)', () => {
+  const page = WEGE_PAGE
+  const matricesOf = (id: string) => page.groups.find((g) => g.id === id)!.matrices.map((m) => m.id)
 
-  it('the country\'s page stays at /wege, the EU\'s is built by the EU address helper', () => {
+  it('stands at /wege, „Wege der Gesetzgebung" without a place', () => {
     expect(WEGE_STATE).toBe('at')
-    expect(country.path).toBe('/wege')
-    expect(eu.path).toBe(euWegePath())
-    expect(eu.path).toBe(`${euPath()}/wege`)
-    expect(WEGE_PATH_OF).toEqual({ [WEGE_STATE]: country.path, eu: eu.path })
-  })
-
-  it('both are „Wege der Gesetzgebung"; the H1 adds where, the country from configuration', () => {
-    expect(country.title).toBe(`Wege der Gesetzgebung in ${EU_MEMBER_STATE_NAME_DE}`)
-    expect(country.title).toBe('Wege der Gesetzgebung in Österreich')
-    expect(eu.title).toBe('Wege der Gesetzgebung in der EU')
-    for (const p of pages) {
-      expect(p.title.startsWith(WEGE_COPY.title), p.path).toBe(true)
-      expect(p.lede.length, p.path).toBeGreaterThan(0)
-      expect(p.description.length, p.path).toBeGreaterThan(0)
-    }
-    expect(country.lede).toBe(WEGE_COPY.lede)
+    expect(page.path).toBe('/wege')
+    expect(page.title).toBe('Wege der Gesetzgebung')
+    expect(page.title).toBe(WEGE_COPY.title)
+    expect(page.lede).toBe(WEGE_COPY.lede)
+    expect(page.description.length).toBeGreaterThan(0)
     // The search title is the page's question in a reader's words, never its name (08.12.2026);
-    // the country's names the country, from the same configuration as the H1.
-    expect(country.searchTitle).toBe(`Wie entsteht ein Gesetz in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`)
-    expect(eu.searchTitle).toBe('Wie entsteht EU-Recht – und wo kann ich mich beteiligen?')
-    for (const p of pages) {
-      expect(p.searchTitle.length, p.path).toBeGreaterThan(0)
-      expect(p.searchTitle, p.path).not.toBe(p.title)
-      expect(p.searchTitle, p.path).not.toContain(WEGE_COPY.title)
+    // it names the country from the same configuration as before.
+    expect(page.searchTitle).toBe(`Wie entstehen EU-Recht und Gesetze in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`)
+    expect(page.searchTitle).not.toContain(WEGE_COPY.title)
+    // The EU's lede of 16.11.2026 lives on in the one lede: a text walks to Geltung or Umsetzung, an Anliegen is no text that comes to apply.
+    expect(page.lede).toMatch(/gilt oder umgesetzt wird/)
+    expect(page.lede).toMatch(/Anliegen/)
+    // The Parliament's video is the Bund's and says so.
+    expect(page.explainer?.lead).toBe('So entsteht ein Bundesgesetz:')
+  })
+
+  it('has three groups, EU, Bund, Länder, under the header\'s words, each with its id', () => {
+    expect(page.groups.map((g) => g.id)).toEqual([...SITE_LEVELS])
+    expect(page.groups.map((g) => g.label)).toEqual(SITE_LEVELS.map((l) => SITE_LEVEL_LABEL_DE[l]))
+    expect(page.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder'])
+    expect(matricesOf('eu')).toEqual(['eu', 'eci'])
+    // „Anliegen an das Parlament" is the Bund's, as its address says.
+    expect(matricesOf('bund')).toEqual(['bund', 'anliegen'])
+    expect(matricesOf('laender')).toEqual(['land'])
+    // The level's word is the bar of its group's first matrix.
+    for (const g of page.groups) expect(g.matrices[0]!.groups[0]!.label, g.id).toBe(g.label)
+    for (const level of SITE_LEVELS) expect(wegeGroupHref(level)).toBe(`/wege#${level}`)
+  })
+
+  it('keeps every matrix and instrument tagged with its jurisdiction, each level read from its own', () => {
+    expect(WEGE_LEVEL_JURISDICTION).toEqual({ eu: 'eu', bund: WEGE_STATE, laender: WEGE_STATE })
+    for (const g of page.groups) {
+      expect(g.jurisdiction, g.id).toBe(WEGE_LEVEL_JURISDICTION[g.id])
+      for (const m of g.matrices) expect(m.jurisdiction, m.id).toBe(g.jurisdiction)
     }
-    expect(new Set(pages.map((p) => p.searchTitle)).size).toBe(pages.length)
-    // An ECI is no text that comes to apply: the EU's lede names both objects by their last stations.
-    expect(eu.lede).toMatch(/Rechtsakt/)
-    expect(eu.lede).toMatch(/Bürgerinitiative/)
+    for (const i of WEG_INSTRUMENTS) expect(i.jurisdiction, i.id).toBe(i.level === 'eu' ? 'eu' : WEGE_STATE)
   })
 
-  it('every matrix, row and instrument stands on exactly one page', () => {
-    for (const m of WEG_MATRICES) expect(pages.filter((p) => wegePageMatrices(p).includes(m)).length, m.id).toBe(1)
-    for (const r of WEG_MATRICES.flatMap(rowsOf)) expect(pages.filter((p) => wegePageRows(p).includes(r)).length, r.id).toBe(1)
-    for (const i of WEG_INSTRUMENTS) expect(pages.filter((p) => p.instruments.includes(i)).length, i.id).toBe(1)
-    expect(pages.flatMap((p) => p.instruments).length).toBe(WEG_INSTRUMENTS.length)
+  it('draws every matrix, row and instrument once', () => {
+    expect([...wegePageMatrices(page)].sort((a, b) => a.id.localeCompare(b.id))).toEqual([...WEG_MATRICES].sort((a, b) => a.id.localeCompare(b.id)))
+    const rows = wegePageRows(page).map((r) => r.id)
+    expect(new Set(rows).size).toBe(rows.length)
+    expect(rows.length).toBe(WEG_MATRICES.flatMap(rowsOf).length)
+    expect([...page.instruments].sort((a, b) => a.id.localeCompare(b.id))).toEqual([...WEG_INSTRUMENTS].sort((a, b) => a.id.localeCompare(b.id)))
   })
 
-  it('the country holds Bund, Länder, Anliegen and its own instruments; the EU its act, the ECI and the EP petition', () => {
-    expect(country.instruments.map((i) => i.id)).toEqual(['volksbefragung', 'laender'])
-    expect(eu.instruments.map((i) => i.id)).toEqual(['eu-petition'])
-    expect(wegePageRows(eu).map((r) => r.id)).toEqual([...EU_WEG_IDS])
+  it('lists „Nicht im Monitor" in the groups\' order, the EU\'s first', () => {
+    expect(page.instruments.map((i) => i.id)).toEqual(['eu-petition', 'volksbefragung', 'laender'])
   })
 
-  it('the seam to the EU: one line that opens the country\'s page, linking the EU\'s page and the drafts that carry out EU law', () => {
-    expect(WEG_SEAMS.map((s) => s.id)).toEqual(['eu-recht'])
-    expect(country.blocks.map((b) => (b.kind === 'matrix' ? b.matrix.id : `seam:${b.seam.id}`))).toEqual(['seam:eu-recht', 'bund', 'land', 'anliegen'])
-    expect(eu.blocks.every((b) => b.kind === 'matrix')).toBe(true)
-    const seam = WEG_SEAMS[0]!
-    expect(seam.jurisdiction).toBe(WEGE_STATE)
-    expect(seam.href).toBe(eu.path)
-    expect(seam.noteLink).toEqual(EU_IMPLEMENTING_LIST)
+  it('the crossing from a directive to the draft that carries it out leads down the page to the Bund\'s group', () => {
+    const directive = rowOf(EU_MATRIX, 'eu-richtlinie')
+    expect(directive.noteHref).toBe(wegeGroupHref('bund'))
+    expect(directive.noteLink).toEqual(EU_IMPLEMENTING_LIST)
+    // The EU's own pages lead to the EU's group.
+    expect(EU_WEGE_LINK).toEqual({ label: 'Wege der Gesetzgebung in der EU', href: '/wege#eu' })
   })
 
-  it('every internal link of a page leads to a page that exists, a row it holds, or a section it has', () => {
+  it('every internal link of the page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
       [EU_PATH]: new Set(['eu-fenster', 'eu-umsetzung']),
       [EU_ANLIEGEN_PATH]: new Set(['eu-buergerinitiativen']),
       '/rechtslage': new Set(['begutachtung', 'laender', 'volksrechte']),
+      [WEGE_PATH]: new Set([...page.groups.map((g) => g.id), ...wegePageRows(page).map((r) => `weg-${r.id}`)]),
     }
-    for (const p of pages) {
-      const links = [
-        ...wegePageMatrices(p).flatMap((m) => m.stations.map((s) => s.href)),
-        ...wegePageRows(p).flatMap((r) => [r.href, r.noteHref ?? null, r.noteLink?.href ?? null]),
-        ...p.blocks.flatMap((b) => (b.kind === 'seam' ? [b.seam.href, b.seam.noteLink?.href ?? null] : [])),
-      ].filter((h): h is string => h !== null)
-      for (const href of links) {
-        const url = new URL(href, 'https://example.invalid')
-        const target = pages.find((x) => x.path === url.pathname)
-        if (target) {
-          const weg = url.searchParams.get('weg')
-          if (weg !== null) expect(wegSelected(target, weg), href).toBe(weg)
-          if (url.hash) expect(wegePageRows(target).some((r) => `#weg-${r.id}` === url.hash), href).toBe(true)
-          continue
-        }
+    const links = [
+      ...wegePageMatrices(page).flatMap((m) => m.stations.map((s) => s.href)),
+      ...wegePageRows(page).flatMap((r) => [r.href, r.noteHref ?? null, r.noteLink?.href ?? null]),
+      EU_WEGE_LINK.href,
+    ].filter((h): h is string => h !== null)
+    for (const href of links) {
+      const url = new URL(href, 'https://example.invalid')
+      if (url.pathname === WEGE_PATH) {
+        const weg = url.searchParams.get('weg')
+        if (weg !== null) expect(wegSelected(page, weg), href).toBe(weg)
+      } else {
         expect([BUND_PATH, LAENDER_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
-        if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
       }
+      if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
     }
   })
 
-  it('?weg= selects only a row of the page: an unknown or foreign value selects nothing', () => {
-    expect(wegSelected(country, 'gesetz')).toBe('gesetz')
-    expect(wegSelected(country, ['landesgesetz'])).toBe('landesgesetz')
-    expect(wegSelected(country, 'eu-richtlinie')).toBeNull()
-    expect(wegSelected(eu, 'eu-buergerinitiative')).toBe('eu-buergerinitiative')
-    expect(wegSelected(eu, 'gesetz')).toBeNull()
-    for (const p of pages) {
-      expect(wegSelected(p, 'nope')).toBeNull()
-      expect(wegSelected(p, undefined)).toBeNull()
-      expect(wegSelected(p, null)).toBeNull()
-    }
+  it('?weg= selects a row of any level; an unknown value selects nothing', () => {
+    expect(wegSelected(page, 'gesetz')).toBe('gesetz')
+    expect(wegSelected(page, ['landesgesetz'])).toBe('landesgesetz')
+    expect(wegSelected(page, 'eu-richtlinie')).toBe('eu-richtlinie')
+    expect(wegSelected(page, 'eu-buergerinitiative')).toBe('eu-buergerinitiative')
+    expect(wegSelected(page, 'nope')).toBeNull()
+    expect(wegSelected(page, undefined)).toBeNull()
+    expect(wegSelected(page, null)).toBeNull()
   })
 
-  it('the sitemap holds both pages', () => {
+  it('the sitemap holds the page', () => {
     const SITE = 'https://example.invalid'
-    const xml = buildSitemap(SITE, [])
-    for (const p of pages) expect(xml, p.path).toContain(`<loc>${SITE}${p.path}</loc>`)
+    expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}${page.path}</loc>`)
   })
 })
 

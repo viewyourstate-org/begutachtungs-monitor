@@ -16,11 +16,13 @@
  */
 import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH } from './levelPaths'
 
-/** The header turned from kinds to levels, and the three lists it named moved with it. */
+/** The header turned from kinds to levels, and the three lists it named moved with it; the EU's ways joined the one page of ways. */
 export const MOVED_PAGES: Readonly<Record<string, string>> = {
   '/entwuerfe': BUND_PATH,
   '/anliegen': BUND_ANLIEGEN_PATH,
   '/eu-recht': EU_PATH,
+  // The EU's ways, on the one page of ways since 10.12.2026 (`WEGE_PATH`, which lives in `app/`).
+  '/eu-recht/wege': '/wege',
 }
 
 /** The successor of a moved page's path (one slash at its end ignored), or null. */

@@ -22,12 +22,12 @@
  * acts the page stays and links each.
  */
 import type { EuVorschlagResponse } from '#shared/types'
-import { EU_PAGE_TITLE_DE, EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress, euWegePath } from '#shared/utils/eu'
+import { EU_PAGE_TITLE_DE, EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress } from '#shared/utils/eu'
 import { EU_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_VORSCHLAG_DE as DE, euVorschlagView } from '~/utils/euVorschlag'
 import { allRoutesLink } from '~/utils/spine'
-import { euWegFor, wegHref } from '~/utils/wege'
+import { EU_WEGE_LINK, euWegFor, wegHref } from '~/utils/wege'
 
 definePageMeta({
   // One address per proposal: a number with leading zeros („0780", as the
@@ -82,7 +82,7 @@ const back = EU_PATH
 const routesLink = computed(() => {
   const c = data.value?.consultation
   const id = c?.state === 'gefunden' ? euWegFor({ source: 'portal', actType: c.initiative.actType ?? null }) : null
-  return allRoutesLink(id ? wegHref(id) : euWegePath())
+  return allRoutesLink(id ? wegHref(id) : EU_WEGE_LINK.href)
 })
 </script>
 
