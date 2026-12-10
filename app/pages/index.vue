@@ -596,7 +596,7 @@ function submitSearch() {
          cell's rows. The grid's name is an h2 for assistive technology
          (`HOME_DE.gridHeading`). The level words are plain text: the header
          links the levels. -->
-    <section class="mt-10 sm:mt-12" aria-labelledby="grid-heading">
+    <section class="mt-10 sm:mt-12 md:border-b md:border-hairline" aria-labelledby="grid-heading">
       <h2 id="grid-heading" class="sr-only">
         {{ HOME_DE.gridHeading }}
       </h2>
@@ -609,14 +609,20 @@ function submitSearch() {
           {{ HOME_DE.followHeading }}
         </p>
       </div>
-      <!-- A level: a hairline over the whole row, the level's word on its
-           first line, then its two cells. At `md` each row of the grid
-           aligns its three first lines on one baseline. -->
+      <!-- A level: its word, then its two cells. ONE SYSTEM OF LINES per
+           width, never two lines a few pixels apart: on a phone each row
+           carries its hairline above and below, as door rows do, and the
+           levels are set apart by space; from `md` one hairline spans each
+           level, the rows are divided inside their cell, a cell's last row
+           is closed by the next level's line (the grid's own at the end) —
+           its own line stays where a gap sentence follows, which is no part
+           of the row's link —
+           and the three first lines of a level share one baseline. -->
       <div
         v-for="row in grid"
         :key="row.level"
         :class="GRID_COLUMNS"
-        class="border-t border-hairline pb-8 md:grid md:items-baseline"
+        class="pb-8 md:grid md:items-baseline md:border-t md:border-hairline md:pb-0"
       >
         <h3 :id="`grid-${row.level}`" class="pt-4 text-xl font-semibold text-ink md:pt-3">
           {{ row.label }}
@@ -625,9 +631,7 @@ function submitSearch() {
           <h4 :id="`grid-${row.level}-act`" class="mt-3 text-sm font-semibold text-ink md:sr-only">
             {{ HOME_DE.actHeading }}
           </h4>
-          <!-- On a phone the rows' first hairline stands under the label;
-               from `md` the level's hairline is the first row's top. -->
-          <ul role="list" class="mt-2 border-t border-hairline md:mt-0 md:border-t-0">
+          <ul role="list" class="mt-2 border-t border-hairline md:mt-0 md:border-t-0 md:[&>li:last-child]:border-b-0">
             <DoorRow
               v-for="door in row.doors"
               :key="door.id"
@@ -644,7 +648,11 @@ function submitSearch() {
           <h4 :id="`grid-${row.level}-follow`" class="mt-6 text-sm font-semibold text-ink md:sr-only">
             {{ HOME_DE.followHeading }}
           </h4>
-          <ul role="list" class="mt-2 border-t border-hairline md:mt-0 md:border-t-0">
+          <ul
+            role="list"
+            class="mt-2 border-t border-hairline md:mt-0 md:border-t-0"
+            :class="row.followGaps.length ? '' : 'md:[&>li:last-child]:border-b-0'"
+          >
             <DoorRow
               v-for="item in row.follow"
               :key="item.id"
@@ -657,7 +665,7 @@ function submitSearch() {
           </ul>
           <!-- What the level's cell cannot show, said in it: the Länder's
                missing ranking (`LAENDER_RANKED_GAP_DE`). -->
-          <GapNote v-for="gap in row.followGaps" :key="gap" :text="gap" class="mt-3 text-sm text-ink-muted" />
+          <GapNote v-for="gap in row.followGaps" :key="gap" :text="gap" class="mt-3 text-sm text-ink-muted md:pb-4" />
         </div>
       </div>
     </section>
