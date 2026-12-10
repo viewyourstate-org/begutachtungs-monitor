@@ -77,6 +77,19 @@ export const DRAFT_STATION_LABEL: Record<DraftStation, string> = {
  *  draft page. The list's tab says both (`DRAFT_STATION_LABEL`). */
 export const PARLIAMENT_NAME = { bund: 'Parlament', land: 'Landtag' } as const
 
+/** The level a list's rows all come from: the Bund's, the Länder's, or null for a list holding both. */
+export type StationLevel = keyof typeof PARLIAMENT_NAME
+
+/**
+ * A station's name in a list's own controls (10.12.2026): a list of one
+ * level names the parliament station by its house, „Parlament" on the
+ * Bund's list and „Landtag" on the Länder's; only a list holding both says
+ * both (`DRAFT_STATION_LABEL`).
+ */
+export function draftStationLabel(station: DraftStation, level: StationLevel | null = null): string {
+  return station === 'parlament' && level ? PARLIAMENT_NAME[level] : DRAFT_STATION_LABEL[station]
+}
+
 /** Furthest wins when a draft produced more than one Vorlage (ME→RV is
  *  1:n): the chain reached the Bundesgesetzblatt even if only one
  *  strand did. */

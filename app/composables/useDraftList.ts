@@ -68,6 +68,7 @@ import {
   openVorlageStationOf,
   otherOpenStation,
   otherStationPointerDe,
+  listLevelOf,
   coherentFilters,
   draftRowsOf,
   isOhneChoice,
@@ -1103,7 +1104,8 @@ export function useDraftList(filters: DraftFilters, sources: {
     topicFilters.value ? topicUnknownDe(meBeforeTopic.value.filter((d) => d.topics === undefined).length) : null)
 
   /**
-   * „1 weitere unter „Parlament / Landtag“ →" (16.11.2026): under
+   * „1 weitere unter „Parlament“ →" (16.11.2026; the tab in the list's
+   * level's words since 10.12.2026, `listLevelOf`): under
    * „Stellungnahme möglich" on one of the two Parliament tabs, the rows the
    * other one holds under every other filter as it stands, with a link that
    * switches to it and keeps them (`urlQueryWith`). The homepage's door opens
@@ -1130,7 +1132,7 @@ export function useDraftList(filters: DraftFilters, sources: {
       if (!data || otherMeError.value || otherMeStatus.value !== 'success' || data.stationsAvailable === false) return null
       me = underTopic((searchBundHalves(data, null, qDebounced.value).me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))), data.topicsAvailable !== false)
     }
-    const text = otherStationPointerDe(rowsAt(st, me, []).length, other)
+    const text = otherStationPointerDe(rowsAt(st, me, []).length, other, listLevelOf(bund.value, chosenLaender.value))
     return text ? { text, to: { query: urlQueryWith({ stations: st }) } } : null
   })
 

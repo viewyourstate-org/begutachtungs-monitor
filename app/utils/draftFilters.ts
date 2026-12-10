@@ -15,7 +15,7 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, LandLawSource, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
 import { searchDrafts, searchRis } from '#shared/utils/searchHaystack'
-import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
+import { DRAFT_STATION_ORDER, type StationLevel, draftStationLabel } from '#shared/utils/draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { GP_STARTS, gpSpanLabelDe, gpWindow, intToRoman, isPlausibleGp, periodAgainstSource, romanToInt } from '#shared/utils/gp'
 import {
@@ -1228,8 +1228,23 @@ export function sameDraftFilters(a: DraftFilterValues, b: DraftFilterValues): bo
  * What the list page builds from the filters — pure, so it is tested
  * ------------------------------------------------------------------ */
 
-/* The value of the tab a multi-station link lands on — no station has it. */
-const VERORDNUNG_NO_STATION = 'Verordnungsentwürfe kommen nicht ins Parlament oder in den Landtag'
+/* Why two tabs hold nothing under „Verordnungsentwürfe", in the list's level's words (`stationTabsFor`). */
+const VERORDNUNG_NO_STATION: Record<StationLevel | 'beide', string> = {
+  bund: 'Verordnungsentwürfe kommen nicht ins Parlament',
+  land: 'Verordnungsentwürfe kommen nicht in den Landtag',
+  beide: 'Verordnungsentwürfe kommen nicht ins Parlament oder in den Landtag',
+}
+
+/**
+ * The level whose words a list's controls speak (10.12.2026): the Bund's
+ * list says „Parlament", a list of Länder only „Landtag", and only a list
+ * holding both says both (`draftStationLabel`). Null for both, and for no
+ * source at all.
+ */
+export function listLevelOf(bund: boolean, laender: readonly LandCode[]): StationLevel | null {
+  if (bund) return laender.length ? null : 'bund'
+  return laender.length ? 'land' : null
+}
 
 export interface StationTab {
   value: string
@@ -1246,13 +1261,16 @@ export interface StationTab {
  * Under „Verordnungsentwürfe" two tabs cannot hold anything — without a
  * Gegenstand there is no Regierungsvorlage — and stay in place, unavailable,
  * so the strip does not change shape with the Art filter.
+ *
+ * `level`: the parliament tab in the list's words, „Parlament" or
+ * „Landtag" (`listLevelOf`); „Parlament / Landtag" only where both stand.
  */
-export function stationTabsFor(art: ArtFilter): StationTab[] {
+export function stationTabsFor(art: ArtFilter, level: StationLevel | null = null): StationTab[] {
   return [
     { value: '', label: 'Alle', selectLabel: 'Alle Stationen' },
     ...DRAFT_STATION_ORDER.map((value) => {
       const noVorlage = art === 'verordnung' && (value === 'rv' || value === 'parlament')
-      return { value: value as string, label: DRAFT_STATION_LABEL[value], disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION : undefined }
+      return { value: value as string, label: draftStationLabel(value, level), disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION[level ?? 'beide'] : undefined }
     }),
   ]
 }
@@ -1278,15 +1296,16 @@ export function otherOpenStation(status: DraftStatus, stations: readonly DraftSt
 }
 
 /**
- * The pointer's words: „1 weitere unter „Parlament / Landtag“", the count
+ * The pointer's words: „1 weitere unter „Parlament“", the count
  * being the rows the reader then sees under that tab. „weitere" without a
  * noun, because the rows are of several kinds (a Ministerialentwurf, a
  * Vorlage, a committee's motion) and one noun would be false for some.
- * Null for none: never „0 weitere".
+ * Null for none: never „0 weitere". The tab by its name in the list's
+ * level (`stationTabsFor`).
  */
-export function otherStationPointerDe(n: number, station: DraftStation): string | null {
+export function otherStationPointerDe(n: number, station: DraftStation, level: StationLevel | null = null): string | null {
   if (n < 1) return null
-  return `${countLabelDe(n, 'weitere', 'weitere')} unter „${DRAFT_STATION_LABEL[station]}“`
+  return `${countLabelDe(n, 'weitere', 'weitere')} unter „${draftStationLabel(station, level)}“`
 }
 
 /**

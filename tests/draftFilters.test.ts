@@ -45,6 +45,7 @@ import {
   sameDraftFilters,
   spanOptionsFor,
   stationTabsFor,
+  listLevelOf,
   otherOpenStation,
   otherStationPointerDe,
   unionGps,
@@ -280,6 +281,27 @@ describe('stationTabsFor', () => {
     expect(tabs.find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament oder in den Landtag')
     expect(tabs.find((t) => t.value === 'bgbl')?.disabled).toBe(false)
   })
+
+  it('names the parliament tab in the list\'s level: „Parlament" for the Bund, „Landtag" for the Länder (10.12.2026)', () => {
+    const label = (level: 'bund' | 'land' | null) => stationTabsFor('', level).find((t) => t.value === 'parlament')?.label
+    expect(label('bund')).toBe('Parlament')
+    expect(label('land')).toBe('Landtag')
+    expect(label(null)).toBe('Parlament / Landtag')
+    expect(stationTabsFor('verordnung', 'bund').find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament')
+    expect(stationTabsFor('verordnung', 'land').find((t) => t.value === 'parlament')?.reason).toBe('Verordnungsentwürfe kommen nicht in den Landtag')
+    // The other tabs keep their words on every level.
+    expect(stationTabsFor('', 'land').map((t) => t.label)).toEqual(['Alle', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Kundgemacht'])
+  })
+})
+
+describe('listLevelOf', () => {
+  it('is the Bund alone, Länder alone, or null for both and for none', () => {
+    expect(listLevelOf(true, [])).toBe('bund')
+    expect(listLevelOf(false, ['sbg'])).toBe('land')
+    expect(listLevelOf(false, ['sbg', 't'])).toBe('land')
+    expect(listLevelOf(true, ['sbg'])).toBeNull()
+    expect(listLevelOf(false, [])).toBeNull()
+  })
 })
 /* The pointer from one of the two Parliament tabs to the other (16.11.2026):
  * the homepage's door opens on „Regierungsvorlage", and a row at
@@ -305,6 +327,12 @@ describe('otherOpenStation / otherStationPointerDe', () => {
     expect(otherStationPointerDe(3, 'rv')).toBe('3 weitere unter „Regierungsvorlage“')
     expect(otherStationPointerDe(1200, 'rv')).toBe('1.200 weitere unter „Regierungsvorlage“')
     expect(otherStationPointerDe(0, 'rv')).toBeNull()
+  })
+
+  it('names the tab as the list\'s level does', () => {
+    expect(otherStationPointerDe(1, 'parlament', 'bund')).toBe('1 weitere unter „Parlament“')
+    expect(otherStationPointerDe(2, 'parlament', 'land')).toBe('2 weitere unter „Landtag“')
+    expect(otherStationPointerDe(2, 'rv', 'land')).toBe('2 weitere unter „Regierungsvorlage“')
   })
 })
 
