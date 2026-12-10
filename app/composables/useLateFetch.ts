@@ -23,6 +23,7 @@
  * `status`, which says `success` for a deadline the server missed.
  */
 import type { Ref } from 'vue'
+import { fetchKey } from '~/utils/fetchKey'
 
 /**
  * How long the server's render waits for a late block (12.11.2026). Warm,
@@ -38,9 +39,13 @@ const SSR_DEADLINE_MS = 2000
  * fetch (and a new payload entry) rather than a stale answer under an old key.
  * @param options.wanted Whether the block is asked for at all; `enabled`
  * keeps the request from being made, on the server too. Omitted: always.
+ * The state is part of the key (`fetchKey`, 10.12.2026): a switched-off
+ * block never holds the entry a switched-on one needs, and a flip is a key
+ * change, which fetches the newly wanted block once — so `wanted` is not
+ * watched as well.
  * @param options.key A namespace before the URL. Two pages that ask the same
  * endpoint with the same query would otherwise share one key — and a shared
- * key keeps the first registration's options (budget, `enabled`).
+ * key keeps the first registration's options (budget). Omitted: `late`.
  */
 export function useLateFetch<T>(
   url: string,
@@ -49,7 +54,7 @@ export function useLateFetch<T>(
 ) {
   const { wanted } = options
   const fetched = useAsyncData<T | null>(
-    () => `${options.key ? `${options.key}:` : ''}${url}:${JSON.stringify(query())}`,
+    () => fetchKey(options.key ?? 'late', wanted?.value ?? true, url, query()),
     () => {
       /* Cast, not `$fetch<T>`: over a `string` URL Nitro's route typing
        * stays an unresolved conditional for a generic `T` — and past a
@@ -61,7 +66,7 @@ export function useLateFetch<T>(
       if (!import.meta.server) return read
       return Promise.race([read, new Promise<null>((resolve) => { setTimeout(() => resolve(null), SSR_DEADLINE_MS) })])
     },
-    wanted ? { lazy: true, enabled: wanted, watch: [wanted] } : { lazy: true },
+    wanted ? { lazy: true, enabled: wanted } : { lazy: true },
   )
   onNuxtReady(() => {
     if ((wanted?.value ?? true) && fetched.status.value === 'success' && fetched.data.value === null) void fetched.refresh()

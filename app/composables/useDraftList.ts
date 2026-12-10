@@ -88,6 +88,7 @@ import { matchesQuery } from '#shared/utils/textMatch'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
+import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftList(filters: DraftFilters, sources: {
   /** The Bund is among the reader's sources (`useSourceChoice`). */
@@ -282,9 +283,19 @@ export function useDraftList(filters: DraftFilters, sources: {
    * nothing and are asked only where they are rows. */
   const requests = computed(() => withoutDraftRequests(artBySources.value, artSources.value))
   const vorlagenWanted = computed(() => requests.value.vorlagen)
+  /* Each late request below is keyed by whether it is wanted (`fetchKey`,
+   * 10.12.2026): a list that does not want it — the Bund's list for the
+   * Länder's laws, the other instance on the site search — must not hold the
+   * entry a list that wants it needs, or that list's request is never made.
+   * A flip is a key change and fetches once, so nothing watches the flag. */
   const secondRoundFetch = useFetch<DashboardSecondRound>(
     '/api/dashboard/zweite-runde',
-    { lazy: true, server: false, enabled: vorlagenWanted, watch: [vorlagenWanted] },
+    {
+      key: () => fetchKey('zweite-runde', vorlagenWanted.value, '/api/dashboard/zweite-runde'),
+      lazy: true,
+      server: false,
+      enabled: vorlagenWanted,
+    },
   )
 
   /**
@@ -300,12 +311,14 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   const pointerStation = computed(() => otherOpenStation(statusFilter.value, stations.value))
   const otherMeWanted = computed(() => pointerStation.value !== null && wantsMe.value)
+  const otherMeQuery = computed(() => ({ ...query.value, station: pointerStation.value ?? undefined }))
   const otherMeFetch = useFetch<DraftsResponse>('/api/drafts', {
-    query: computed(() => ({ ...query.value, station: pointerStation.value ?? undefined })),
+    /* Its own namespace: the list's Ministerialentwürfe ask the same URL with other options. */
+    key: () => fetchKey('entwuerfe-andere-station', otherMeWanted.value, '/api/drafts', otherMeQuery.value),
+    query: otherMeQuery,
     lazy: true,
     server: false,
     enabled: otherMeWanted,
-    watch: [otherMeWanted],
   })
 
   /**
@@ -321,12 +334,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * the options of „Ohne Entwurf" can be offered (`artUnavailable`).
    */
   const lawsWanted = computed(() => requests.value.bundLaws)
+  const lawsQuery = computed(() => ({ gp: span.value.gp || undefined }))
   const lawsFetch = useFetch<LawsWithoutBegutachtung>('/api/ohne-begutachtung', {
-    query: computed(() => ({ gp: span.value.gp || undefined })),
+    key: () => fetchKey('gesetze-bund', lawsWanted.value, '/api/ohne-begutachtung', lawsQuery.value),
+    query: lawsQuery,
     lazy: true,
     server: false,
     enabled: lawsWanted,
-    watch: [lawsWanted],
   })
 
   /**
@@ -341,11 +355,11 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   const landLawsWanted = computed(() => requests.value.landLaws)
   const landLawsFetch = useFetch<LandLawsResponse>('/api/laender/gesetze', {
+    key: () => fetchKey('gesetze-laender', landLawsWanted.value, '/api/laender/gesetze', laenderSpan.value),
     query: laenderSpan,
     lazy: true,
     server: false,
     enabled: landLawsWanted,
-    watch: [landLawsWanted],
   })
 
   /**
@@ -356,12 +370,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * as the laws: up to a hundred records are read for the running period.
    */
   const antraegeWanted = computed(() => bund.value && antragRowsOf(artBySources.value, statusFilter.value))
+  const antraegeQuery = computed(() => ({ gp: span.value.gp || undefined }))
   const antraegeFetch = useFetch<AntraegeResponse>('/api/antraege', {
-    query: computed(() => ({ gp: span.value.gp || undefined })),
+    key: () => fetchKey('antraege', antraegeWanted.value, '/api/antraege', antraegeQuery.value),
+    query: antraegeQuery,
     lazy: true,
     server: false,
     enabled: antraegeWanted,
-    watch: [antraegeWanted],
   })
 
   /**
@@ -371,12 +386,13 @@ export function useDraftList(filters: DraftFilters, sources: {
    * detail records (`/api/staatsvertraege`).
    */
   const treatiesWanted = computed(() => bund.value && treatyRowsOf(artBySources.value))
+  const treatiesQuery = computed(() => ({ gp: span.value.gp || undefined }))
   const treatiesFetch = useFetch<StaatsvertraegeResponse>('/api/staatsvertraege', {
-    query: computed(() => ({ gp: span.value.gp || undefined })),
+    key: () => fetchKey('staatsvertraege', treatiesWanted.value, '/api/staatsvertraege', treatiesQuery.value),
+    query: treatiesQuery,
     lazy: true,
     server: false,
     enabled: treatiesWanted,
-    watch: [treatiesWanted],
   })
 
   const { data: secondRound, error: secondRoundError } = secondRoundFetch

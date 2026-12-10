@@ -28,6 +28,7 @@ import type { ArtFilter } from '~/utils/draftFilters'
 import { draftKindArt, halfState, lateHalves, unionGps, unionMinistries } from '~/utils/draftFilters'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { useLateFetch } from '~/composables/useLateFetch'
+import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftHalves(filters: {
   art: Ref<ArtFilter>
@@ -70,15 +71,17 @@ export function useDraftHalves(filters: {
   const risQuery = computed(() => (kindArt.value ? { ...query.value, art: kindArt.value } : query.value))
 
   /* `enabled` keeps the request from being made at all, on the server too, so
-   * a filtered list ships only the half it renders. Watched is the half's own
-   * wanted-ness and not `art`: switching between the halves then fetches the
-   * one that is newly wanted and leaves the other untouched. Switching back
-   * fetches again — the same as every other filter on this page, which are all
-   * URL-driven and keyed into `useFetch`. */
+   * a filtered list ships only the half it renders. The key carries the
+   * half's own wanted-ness, not `art` (`fetchKey`, 10.12.2026): switching
+   * between the halves is a key change that fetches the one newly wanted
+   * once and leaves the other untouched, and a list without the Bund never
+   * holds the entry a list with it needs. Switching back fetches again — the
+   * same as every other filter on this page, which are all URL-driven and
+   * keyed into `useFetch`. */
   const draftsFetch = useFetch<DraftsResponse>('/api/drafts', {
+    key: () => fetchKey('entwuerfe', wantsMe.value, '/api/drafts', query.value),
     query,
     enabled: wantsMe,
-    watch: [wantsMe],
     lazy: true,
   })
 
