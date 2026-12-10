@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
-import { EU_PAGE_TITLE_DE, euPath } from '../shared/utils/eu'
+import { euPath } from '../shared/utils/eu'
 import { LAND_CODES } from '../shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
@@ -85,7 +85,7 @@ describe('the page names', () => {
       '/bund': 'Entwürfe des Bundes',
       '/bund/anliegen': ANLIEGEN_SECTION_DE,
       '/laender': 'Entwürfe der Länder',
-      '/eu': EU_PAGE_TITLE_DE,
+      '/eu': 'Vorhaben der EU',
       '/eu/anliegen': 'Anliegen an die EU',
     })
     expect(landListNameDe('sbg')).toBe('Entwürfe des Landes Salzburg')

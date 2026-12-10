@@ -15,7 +15,7 @@
  */
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from './anliegen'
-import { EU_BASE_PATH, EU_PAGE_TITLE_DE } from './eu'
+import { EU_BASE_PATH } from './eu'
 import { LAND_CODES, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 
@@ -79,7 +79,9 @@ export const LEVEL_PAGE_NAME_DE = {
   [BUND_PATH]: 'Entwürfe des Bundes',
   [BUND_ANLIEGEN_PATH]: ANLIEGEN_SECTION_DE,
   [LAENDER_PATH]: 'Entwürfe der Länder',
-  [EU_PATH]: EU_PAGE_TITLE_DE,
+  // The EU's own page, the Commission's open windows; the list calls its
+  // rows „Vorhaben" (10.12.2026). „EU-Recht in Österreich" is `EU_COUNTRY_PATH`.
+  [EU_PATH]: 'Vorhaben der EU',
   [EU_ANLIEGEN_PATH]: 'Anliegen an die EU',
 } as const
 
