@@ -164,6 +164,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the Länder's boxes, one choice; in the second without counts, and
   Niederösterreich and Vorarlberg stay ordinary chips there (an unavailable
   chip ignores presses, and a Land ticked above must be unticked here too).
+  The price is length, measured 10.12.2026 with all nine Länder in view:
+  the page is 9,216 px tall on a 390 px phone (6,909 px with the chapter as
+  the Bund's alone, 5,789 px before the levels) and 5,163 px at 1,280 px
+  (3,969 px, 3,394 px); the chapter starts at 4,054 px and 2,436 px, the
+  Bund's newest law at 4,591 px and 2,842 px, the Länder's group at
+  6,910 px and 3,958 px. A row of a Land's law is tall on a phone: its
+  title is the law's whole name.
   Until this rule the chapter was the Bund's alone, and before 10.12.2026 a
   ticked Land's newest laws sorted in among the Bund's.
 
