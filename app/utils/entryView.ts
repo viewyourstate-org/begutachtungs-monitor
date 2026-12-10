@@ -56,7 +56,7 @@ import type {
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { isLandLaw, type DraftListRow } from '#shared/utils/draftOrder'
-import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStations'
+import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
@@ -411,14 +411,14 @@ function chainState(chain: DraftChain, deadline: string | null, today: string): 
  *
  * The chip only ever names the current station: a draft whose Vorlage
  * arrived on Monday and was promulgated on Friday says „Neu:
- * Bundesgesetzblatt", not both. The words are the tabs' (`DRAFT_STATION_LABEL`),
- * so the chip and the tab that filters for it say the same thing — except
- * that a row knows its source, so where the tab says „Parlament / Landtag"
- * the chip names the one it is (`PARLIAMENT_NAME`).
+ * Bundesgesetzblatt", not both. The words are the tabs' of the row's own
+ * level (`draftStationLabel`), so the chip and the tab that filters for it
+ * say the same thing: a row knows its source, so it names the house and
+ * the Gazette it is, „Landtag" and „Landesgesetzblatt" on a Land's row.
  */
-function stationNewLabel(station: DraftStation | null, date: string | null | undefined, level: keyof typeof PARLIAMENT_NAME = 'bund'): string | null {
+function stationNewLabel(station: DraftStation | null, date: string | null | undefined, level: StationLevel = 'bund'): string | null {
   if (!station || !isWithinNewWindow(date)) return null
-  return `Neu: ${station === 'parlament' ? PARLIAMENT_NAME[level] : DRAFT_STATION_LABEL[station]}`
+  return `Neu: ${draftStationLabel(station, level)}`
 }
 
 /**
@@ -807,7 +807,7 @@ export function viewOfLandLaw(law: LandLaw): EntryView {
     topics: [],
     note: law.begutachtung.kind === 'none' ? 'ohne Begutachtung' : law.route?.kind === 'antrag' ? 'Initiativantrag' : null,
     eu: null,
-    newLabel: stationNewLabel('bgbl', law.date),
+    newLabel: stationNewLabel('bgbl', law.date, 'land'),
     participation: { kind: 'unasked' },
     state: { label: 'Kundgemacht', detail: law.nr, tone: 'inactive', actionable: false },
   }

@@ -48,7 +48,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
-import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
+import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER, GAZETTE_NAME, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
@@ -272,12 +272,12 @@ export const WEG_LEVEL_NOTE: Record<WegLevel, string | null> = {
  * and Länder are a matrix each, so the header says „Parlament" and
  * „Bundesgesetzblatt" over the Bund's rows, „Landtag" and
  * „Landesgesetzblatt" over the Länder's, and no sentence has to translate
- * a shared header. The stations are the same five; the list's tab behind
- * a header keeps its own words („Parlament / Landtag", „Kundgemacht").
+ * a shared header. The stations are the same five, and since 10.12.2026
+ * the list's tab behind a header says the same word (`draftStationLabel`).
  */
 export const WEG_LEVEL_STATION_LABEL: Record<WegLevel, Partial<Record<StationId, string>>> = {
-  bund: { parlament: 'Parlament', bgbl: 'Bundesgesetzblatt' },
-  land: { parlament: 'Landtag', bgbl: 'Landesgesetzblatt' },
+  bund: { parlament: PARLIAMENT_NAME.bund, bgbl: GAZETTE_NAME.bund },
+  land: { parlament: PARLIAMENT_NAME.land, bgbl: GAZETTE_NAME.land },
 }
 
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage

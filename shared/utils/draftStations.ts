@@ -69,7 +69,9 @@ export const DRAFT_STATION_LABEL: Record<DraftStation, string> = {
   /* „Kundgemacht" since 22.10.2026, not „Bundesgesetzblatt": the Länder's
    * drafts reach this station too, in their Landesgesetzblatt, and a tab
    * naming the Bund's Gazette over them would be wrong. The state is what
-   * both share; the citation under it says which Gazette. */
+   * both share; the citation under it says which Gazette. Since 10.12.2026
+   * the lists are one level each and name their Gazette (`GAZETTE_NAME`);
+   * this word is left for a list that holds both. */
   bgbl: 'Kundgemacht',
 }
 
@@ -77,17 +79,25 @@ export const DRAFT_STATION_LABEL: Record<DraftStation, string> = {
  *  draft page. The list's tab says both (`DRAFT_STATION_LABEL`). */
 export const PARLIAMENT_NAME = { bund: 'Parlament', land: 'Landtag' } as const
 
+/** The last station's name where the source is known, as a draft's page
+ *  and `/wege` name it: the Gazette the text is published in. */
+export const GAZETTE_NAME = { bund: 'Bundesgesetzblatt', land: 'Landesgesetzblatt' } as const
+
 /** The level a list's rows all come from: the Bund's, the Länder's, or null for a list holding both. */
 export type StationLevel = keyof typeof PARLIAMENT_NAME
 
 /**
- * A station's name in a list's own controls (10.12.2026): a list of one
- * level names the parliament station by its house, „Parlament" on the
- * Bund's list and „Landtag" on the Länder's; only a list holding both says
- * both (`DRAFT_STATION_LABEL`).
+ * A station's name in a list's own controls and in a row (10.12.2026): a
+ * list of one level names the last two stations as that level has them,
+ * „Parlament" and „Bundesgesetzblatt" on the Bund's list, „Landtag" and
+ * „Landesgesetzblatt" on the Länder's, the words of a draft's page and of
+ * `/wege`. Only a list holding both says „Parlament / Landtag" and
+ * „Kundgemacht" (`DRAFT_STATION_LABEL`).
  */
 export function draftStationLabel(station: DraftStation, level: StationLevel | null = null): string {
-  return station === 'parlament' && level ? PARLIAMENT_NAME[level] : DRAFT_STATION_LABEL[station]
+  if (level && station === 'parlament') return PARLIAMENT_NAME[level]
+  if (level && station === 'bgbl') return GAZETTE_NAME[level]
+  return DRAFT_STATION_LABEL[station]
 }
 
 /** Furthest wins when a draft produced more than one Vorlage (ME→RV is

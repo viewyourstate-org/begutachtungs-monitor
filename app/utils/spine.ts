@@ -1333,10 +1333,10 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
     {
       id: 'bgbl',
       // The Gazette, as the section it leads to („Im Bundesgesetzblatt"):
-      // every row is its section's name without „Im". The LISTS say
-      // „Kundgemacht" (`DRAFT_STATION_LABEL`), because their tabs hold Bund
-      // and Länder together; a draft page holds one source, so the Gazette
-      // is never ambiguous here (22.10.2026).
+      // every row is its section's name without „Im". The lists said
+      // „Kundgemacht" from 22.10.2026 while their tabs held Bund and Länder
+      // together; since 10.12.2026 each list is one level and its tab says
+      // the Gazette too (`draftStationLabel`).
       name: 'Bundesgesetzblatt',
       // The GP is the boundary here as it is for the Vorlage: while it runs a
       // law can still come, whatever the Frist says; once it is over, nothing.

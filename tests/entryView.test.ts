@@ -532,6 +532,15 @@ describe('Zone 2 — Kennung', () => {
     }
     expect(viewOfLand(land).newLabel).toBe('Neu: Landtag')
   })
+
+  it('names the Landesgesetzblatt on a Land row whose law was published this week, as its list\'s tab does', () => {
+    const land: LandConsultation = {
+      id: 'ooe-2026-16120', land: 'ooe', kind: 'gesetz', title: 'Oö. Gleichbehandlungsgesetz', startedAt: '2026-10-01',
+      deadline: '2026-11-12', url: 'https://www.land-oberoesterreich.gv.at/', documents: [], active: false,
+      stage: { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 45/2026', date: todayIso() },
+    }
+    expect(viewOfLand(land).newLabel).toBe('Neu: Landesgesetzblatt')
+  })
 })
 
 /* „Neu" at every station (03.10.2026): the mark names the station the row
@@ -555,7 +564,7 @@ describe('The „Neu" mark', () => {
     expect(closed(chain({ rvDate: daysAgo(3) }))).toBe('Neu: Regierungsvorlage')
     expect(closed(chain({ station: 'parlament', rvDate: daysAgo(30), decidedAt: daysAgo(0) }))).toBe('Neu: Parlament')
     expect(closed(chain({ station: 'bgbl', bgblNumber: 'Bundesgesetzblatt I Nr. 69/2026', bgblDate: daysAgo(NEW_ARRIVAL_DAYS) })))
-      .toBe('Neu: Kundgemacht')
+      .toBe('Neu: Bundesgesetzblatt')
   })
 
   it('stops at the window, and says nothing where the date was not read', () => {
@@ -576,12 +585,12 @@ describe('The „Neu" mark', () => {
       rvCitation: '594 d.B.',
       bgblNumber: 'Bundesgesetzblatt I Nr. 69/2026',
       bgblDate: daysAgo(0),
-    } as ClosedOutcome).newLabel).toBe('Neu: Kundgemacht')
+    } as ClosedOutcome).newLabel).toBe('Neu: Bundesgesetzblatt')
   })
 
   it('marks a Verordnung promulgated this week', () => {
     const outcome = { state: 'kundgemacht' as const, nummer: 'BGBl. II Nr. 50/2026', datum: daysAgo(0), url: null, days: 12 }
-    expect(viewOfRis(ris({ active: false, outcome })).newLabel).toBe('Neu: Kundgemacht')
+    expect(viewOfRis(ris({ active: false, outcome })).newLabel).toBe('Neu: Bundesgesetzblatt')
   })
 
   // The chip names the station even where zone 2 already names the
@@ -701,7 +710,7 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
   })
 
   it('marks a Kundmachung of this week by the Bundesgesetzblatt\'s rule, and only then', () => {
-    expect(viewOfLaw(law({ bgblDate: daysAgo(0) })).newLabel).toBe('Neu: Kundgemacht')
+    expect(viewOfLaw(law({ bgblDate: daysAgo(0) })).newLabel).toBe('Neu: Bundesgesetzblatt')
     expect(viewOfLaw(law({ bgblDate: daysAgo(NEW_ARRIVAL_DAYS + 1) })).newLabel).toBeNull()
   })
 

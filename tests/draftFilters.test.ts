@@ -289,8 +289,15 @@ describe('stationTabsFor', () => {
     expect(label(null)).toBe('Parlament / Landtag')
     expect(stationTabsFor('verordnung', 'bund').find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament')
     expect(stationTabsFor('verordnung', 'land').find((t) => t.value === 'parlament')?.reason).toBe('Verordnungsentwürfe kommen nicht in den Landtag')
-    // The other tabs keep their words on every level.
-    expect(stationTabsFor('', 'land').map((t) => t.label)).toEqual(['Alle', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Kundgemacht'])
+    // The first two keep their words on every level.
+    expect(stationTabsFor('', 'land').map((t) => t.label)).toEqual(['Alle', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Landesgesetzblatt'])
+  })
+
+  it('names the last tab by the list\'s Gazette, and „Kundgemacht" only over a list of both (10.12.2026)', () => {
+    const label = (level: 'bund' | 'land' | null) => stationTabsFor('', level).find((t) => t.value === 'bgbl')?.label
+    expect(label('bund')).toBe('Bundesgesetzblatt')
+    expect(label('land')).toBe('Landesgesetzblatt')
+    expect(label(null)).toBe('Kundgemacht')
   })
 })
 

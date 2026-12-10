@@ -51,6 +51,7 @@ import type {
   LandConsultation,
   LandSourceState,
 } from '#shared/types'
+import { GAZETTE_NAME } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
@@ -160,7 +161,8 @@ const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
 const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.'
 
 /** What the newest laws' link is „Alle …" of, the Bund's and the Länder's. */
-const ENACTED_NOUN_DE = 'kundgemachten Entwürfe'
+/** What the link of „Zuletzt Gesetz geworden" is „Alle …" of: the list's tab it opens, by its name (`GAZETTE_NAME`). */
+const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
 
 /** The link under an open drafts' box to the whole list: „Alle Entwürfe des Bundes, auch abgeschlossene". */
 function allDraftsDe(path: typeof BUND_DRAFTS_PATH | typeof LAENDER_DRAFTS_PATH): { label: string; href: string } {
@@ -267,7 +269,7 @@ export const BUND_BLOCKS_DE = {
   enacted: {
     id: 'bund-kundgemacht',
     heading: 'Zuletzt Gesetz geworden',
-    noun: ENACTED_NOUN_DE,
+    noun: ENACTED_NOUN_DE.bund,
     loading: 'Kundmachungen werden geladen …',
     /** After the lead word, where the answer failed. */
     failedObject: 'die Kundmachungen.',
@@ -308,7 +310,7 @@ export const LAENDER_BLOCKS_DE = {
   enacted: {
     id: 'laender-kundgemacht',
     heading: 'Zuletzt Gesetz geworden',
-    noun: ENACTED_NOUN_DE,
+    noun: ENACTED_NOUN_DE.land,
     loading: 'Kundmachungen der Länder werden geladen …',
     /** What `LaenderFailedNote` names as not read. */
     what: 'Kundmachungen',

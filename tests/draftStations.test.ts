@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DraftChain } from '../shared/types'
-import { chainCoverageOf, furtherChain, mayClaimOutcome, stationFor } from '../shared/utils/draftStations'
+import { chainCoverageOf, draftStationLabel, furtherChain, mayClaimOutcome, stationFor } from '../shared/utils/draftStations'
 
 /**
  * The three inferences behind the station filter.
@@ -157,5 +157,26 @@ describe('mayClaimOutcome', () => {
      * accusation is not. A budget that ran out must fall silent, not guess. */
     expect(mayClaimOutcome('unlinked')).toBe(false)
     expect(mayClaimOutcome('unknown')).toBe(false)
+  })
+})
+
+describe('draftStationLabel', () => {
+  it('names the last two stations as the list\'s level has them, the words of a draft\'s page and of /wege', () => {
+    expect(draftStationLabel('parlament', 'bund')).toBe('Parlament')
+    expect(draftStationLabel('bgbl', 'bund')).toBe('Bundesgesetzblatt')
+    expect(draftStationLabel('parlament', 'land')).toBe('Landtag')
+    expect(draftStationLabel('bgbl', 'land')).toBe('Landesgesetzblatt')
+  })
+
+  it('says both houses and „Kundgemacht" only where a list holds Bund and Länder', () => {
+    expect(draftStationLabel('parlament')).toBe('Parlament / Landtag')
+    expect(draftStationLabel('bgbl')).toBe('Kundgemacht')
+  })
+
+  it('keeps the first two stations\' words on every level', () => {
+    for (const level of ['bund', 'land', null] as const) {
+      expect(draftStationLabel('begutachtung', level)).toBe('Begutachtung')
+      expect(draftStationLabel('rv', level)).toBe('Regierungsvorlage')
+    }
   })
 })

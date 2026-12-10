@@ -42,7 +42,17 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   it, never applied hidden (`dropBundOnly`). The parliament tab reads
   „Parlament" on the Bund's list and „Landtag" on the Länder's
   (`draftStationLabel`, `listLevelOf`); only a list that held both would
-  keep „Parlament / Landtag". The Methode shows each sentence only on a
+  keep „Parlament / Landtag". The last tab names the level's gazette the
+  same way, „Bundesgesetzblatt" or „Landesgesetzblatt" (`GAZETTE_NAME`,
+  maintainer, 10.12.2026), and so do a row's pill („Neu:
+  Landesgesetzblatt", `stationNewLabel`) and the level pages' link to the
+  tab („Alle Entwürfe im Bundesgesetzblatt →"); only a list of both levels
+  would keep „Kundgemacht", the word the tab had while the one list held
+  both. The names are the ones `/wege` heads its columns with, read from
+  the same constants, so a tab, a pill and that table cannot name one
+  station differently. A row's grey state stays „Kundgemacht" with its
+  citation („Kundgemacht · LGBl. Nr. 103/2026"): there the word is the
+  step that happened, and the number names the gazette. The Methode shows each sentence only on a
   list it is true of. Why: on the one list of Bund and Länder (`/entwuerfe`
   until 10.12.2026) „Ministerium", „Themen", the period names and most of
   „Art" were the Bund's, „Zeitraum" had three modes depending on the
