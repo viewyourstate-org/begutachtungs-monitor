@@ -1,8 +1,10 @@
+import type { FederalLaw } from './dashboard'
 import type { DraftSummary } from './drafts'
 import type { RisConsultation } from './ris'
 
 /* ------------------------------------------------------------------ *
- * Full-text search over the running Begutachtungen
+ * Full-text search over a period's Begutachtungen and Regierungsvorlagen
+ * (the running Begutachtungen only until 10.12.2026)
  * ------------------------------------------------------------------ */
 
 /**
@@ -26,6 +28,24 @@ export interface BegutSearchSnippet {
 export type BegutSearchEntry =
   | { kind: 'draft'; draft: DraftSummary }
   | { kind: 'ris'; consultation: RisConsultation }
+  /* A Regierungsvorlage RIS found (10.12.2026), as the row the list shows
+     for it: its law where it is one of the list's law rows, else the Vorlage
+     itself. One that a Ministerialentwurf preceded is that draft's row. */
+  | { kind: 'law'; law: FederalLaw }
+  | { kind: 'vorlage'; vorlage: SearchVorlage }
+
+/** A Regierungsvorlage or a treaty's Vorlage as a hit's row: list 101's row of it. */
+export interface SearchVorlage {
+  gp: string
+  inr: number
+  /** „405 d.B." */
+  citation: string
+  /** Parliament's short title. */
+  title: string
+  /** Einlangen im Nationalrat, ISO; null where the list gives none. */
+  date: string | null
+  itemKind: 'regierungsvorlage' | 'staatsvertrag'
+}
 
 export interface BegutSearchHit {
   entry: BegutSearchEntry
@@ -56,9 +76,22 @@ export interface BegutSearchHit {
 export interface BegutSearchResponse {
   /** The query as it went to RIS — normalised, with the asterisk. */
   query: string
-  /** How many Begutachtungen are open today, i.e. were searched. */
+  /** The Gesetzgebungsperiode searched (10.12.2026; the running one until then). */
+  gp: string
+  /** How many Begutachtungen of the period the corpus holds, open and closed, i.e. were searched. */
   corpusSize: number
+  /** How many Regierungsvorlagen of the period RIS publishes, i.e. were searched; null where they could not be. */
+  vorlagenListed: number | null
   /** Hits according to RIS, including the ones we could not resolve. */
   total: number
   hits: BegutSearchHit[]
+  /**
+   * Regierungsvorlagen RIS found that the monitor joins to no page of its own
+   * (`regvJoin.ts`): counted and said, never shown as a row.
+   */
+  vorlagenUnjoined: number
+  /** The Vorlagen could not be searched just now (their index or RIS did not answer): said, never a „kommt nicht vor". */
+  vorlagenUnread: boolean
+  /** The Begutachtungen' hits ran past what one search reads (`BEGUT_MAX_PAGES`): said, so „kommt nicht vor" never stands on a cut. */
+  truncated: boolean
 }

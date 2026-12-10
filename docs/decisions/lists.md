@@ -369,6 +369,34 @@ and the site search. What an entry holds, and the other areas:
 - **Full-text search matches only what a result row shows.** A hit that sits
   only in a ministry's name is labelled and sorted last, not deleted
   (§12.31).
+- **The full text searches the period in view: its Begutachtungen, open and
+  closed, and its Regierungsvorlagen** (10.12.2026, maintainer;
+  `begutSearchService.ts`, `regvSearchService.ts`, `regvJoin.ts`). Until
+  then the running Begutachtungen only, and a law whose words stand only in
+  its Erläuterungen was found nowhere: 405 d.B. had no Begutachtung, so „mittleres
+  Management" had no record to stand in. RIS publishes the government's
+  Vorlagen (`Applikation=RegV`, Gesetzestext, Erläuterungen,
+  Textgegenüberstellung, Vorblatt) and searches them, filtered by the
+  Ministerrat's day; the Begutachtungen have no period filter, so they come
+  newest Frist first and are read until a page reaches before the period,
+  500 at most, and a cut is said. A RegV record carries no d.B. number: a
+  cached index per period joins it by exact long title (RIS's `Titel`; its
+  `Kurztitel` is the short name in a third of the records) to the law it
+  became, then to Parliament's record of the Vorlage. Measured that day:
+  186 of the 198 Vorlagen of GP XXVIII joined; of the twelve left, six are
+  Verordnungen of the Bundesregierung, which have no such page. A hit lands
+  on the row the list shows for it: a Vorlage from a Ministerialentwurf on
+  the draft's row, a law on its law row, else a row of the Vorlage itself
+  (`viewOfSearchVorlage`); a hit and a row that lead to the same page are
+  one (`splitByListed`). Status, station, Art and Ministerium cut a hit as
+  they cut its row (`fullTextHits.ts`); a span of the reader's own, a
+  Land's own period, „Setzt EU-Recht um" and the options of laws that came
+  as a motion or from a Land do not run it. Said, never silent: Vorlagen
+  RIS found that join to no page („Nicht im Monitor"), Vorlagen that could
+  not be searched („Gerade nicht abrufbar"), a cut Begutachtung read. An
+  Initiativantrag and a committee's motion are not in RIS, so their
+  Begründung stays unsearched. Rejected: an index of the texts of our own
+  (below), and a join by similar title.
 - **The list search on `/entwuerfe` is filtered on the page, with the same
   per-row predicate the endpoints use** (`shared/utils/searchHaystack.ts`,
   12.11.2026): one search, one code path, no refetch per term. The
@@ -396,7 +424,7 @@ and the site search. What an entry holds, and the other areas:
     through `anliegenSearchRows` (open and closed, the link carries
     `alle=1`), the EU lists through their view functions and `haystack`. A
     count here that differs from the list behind its link is a defect.
-  - **The full text of the running Begutachtungen stays on `/entwuerfe`:**
+  - **The full text of the Bund's drafts and Vorlagen stays on `/entwuerfe`:**
     it costs a request to RIS. The drafts group says the list searches it.
   - **A list that could not be read or is still loading says so on its own
     line;** only lists that answered can stand in „Nichts gefunden in: …".

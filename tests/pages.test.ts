@@ -326,6 +326,7 @@ describe('no paged read walks page by page by accident', () => {
     'ris/begutCorpus.ts': 'pauses 300 ms between pages on purpose — the whole Begut corpus, 46 pages, read unattended by the prewarm',
     'ris/bgblService.ts': 'a Bundesgesetzblatt year page runs to 3,6 MB; walking a dozen at once would hold them all on a 320 MB heap, and the walk rebuilds from cached pages',
     'harness/risKonsHistory.ts': 'harness-only; the harnesses set their own concurrency over laws, and a reader never waits on it',
+    'search/begutSearchService.ts': 'the full text reads Begut hits newest Frist first and stops at the first page that reaches before the period: page N decides whether page N+1 is needed, and RIS has no period filter for Begut',
   }
 
   it('reads through readPages, or names its reason', async () => {

@@ -246,6 +246,11 @@ export function useDraftList(filters: DraftFilters, sources: {
     return !!span.value.gp && !!current && span.value.gp !== current
   })
 
+  /* The Bund's period in view, the one the full text searches (10.12.2026,
+   * `useFullTextSearch`); '' where one Land is chosen alone and its own
+   * calendar names the span. */
+  const bundGpInView = computed(() => (periodView.value.mode === 'bund' ? span.value.gp || availableGps.value[0] || '' : ''))
+
   /**
    * The second open window — and since 18.09.2026 these are rows, not a section.
    *
@@ -1223,6 +1228,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     otherStationPointer,
     othersInView,
     pastSpan,
+    bundGpInView,
     refreshing,
     retry,
     rows,

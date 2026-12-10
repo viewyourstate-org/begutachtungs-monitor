@@ -522,23 +522,31 @@ export function choiceAdmitsDraft(choice: ArtChoice, kind: RisConsultationKind):
 }
 
 /**
- * Whether the full text can hold a row of this option (15.11.2026). It
- * searches the Bund's running Begutachtungen, so its every hit is a draft in
- * Begutachtung: never a law without a draft (the group „Ohne Entwurf"), a
- * treaty, or a draft already brought in as an Initiativantrag (that route is
- * known only once the Begutachtung is over, `antragRouteCitation`). Under
- * those options the block „Außerdem im Volltext" showed running drafts the
- * select excludes; now the full text does not apply there, and the line
- * above the list says that only the titles were searched.
+ * Whether the full text can hold a row of this option (15.11.2026; widened
+ * 10.12.2026). It searches the Bund's Begutachtungen of the period and its
+ * Regierungsvorlagen, so its hits are drafts, RIS records, laws that came as
+ * a Regierungsvorlage, and Vorlagen and treaties. None under the options
+ * whose rows it cannot reach: the Länder's laws, and the laws that came as a
+ * motion (an Antrag is not in RIS). There the line above the list says that
+ * only the titles were searched.
  */
 export function fullTextAdmitsChoice(choice: ArtChoice): boolean {
-  return (['gesetz', 'verordnung', 'unbestimmt'] as const).some((kind) => choiceAdmitsDraft(choice, kind))
+  return choice !== 'ohne-landesgesetz' && choice !== 'ohne-antrag' && choice !== 'ohne-ausschussantrag'
 }
 
-/** A full-text hit by the applied option: a Ministerialentwurf is a law
- *  draft, a RIS record names its kind. */
+/** A full-text hit by the applied option, by the rule of the row it is in the
+ *  list: a Ministerialentwurf's, a RIS record's kind, a law's
+ *  (`federalLawsOf`), and a Vorlage's under „Alle Arten" (a treaty's also
+ *  under „Staatsverträge"). */
 export function choiceAdmitsSearchHit(choice: ArtChoice, entry: BegutSearchEntry): boolean {
-  return choiceAdmitsDraft(choice, entry.kind === 'draft' ? 'gesetz' : entry.consultation.kind)
+  switch (entry.kind) {
+    case 'draft': return choiceAdmitsMinisterialentwurf(choice, entry.draft)
+    case 'ris': return choiceAdmitsDraft(choice, entry.consultation.kind)
+    case 'law': return entry.law.consultation === 'none' || entry.law.consultation === 'committee'
+      ? choiceAdmitsBundLaw(choice, entry.law.item.kind)
+      : choice === ''
+    case 'vorlage': return choice === '' || (entry.vorlage.itemKind === 'staatsvertrag' && choice === 'staatsvertraege')
+  }
 }
 
 /** A Ministerialentwurf: a law draft by kind, and under „als Initiativantrag"

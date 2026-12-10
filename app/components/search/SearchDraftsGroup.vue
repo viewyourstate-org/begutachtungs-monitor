@@ -7,7 +7,7 @@
  * and the rows are its first rows in its default order.
  *
  * The count line counts each kind apart, as the list does; the link names
- * no total for the same reason. The full text of the running Begutachtungen
+ * no total for the same reason. The full text of the Bund's drafts and Regierungsvorlagen
  * is the list's second answer and costs a request to RIS — it stays there,
  * and the line under the link says so.
  */

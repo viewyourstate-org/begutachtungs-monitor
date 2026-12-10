@@ -79,7 +79,8 @@ function toConsultation(r: RisBegutFlat): RisConsultation {
   }
 }
 
-function inWindow(r: RisBegutFlat, w: { from: string; to: string | null }): boolean {
+/** Whether a record belongs to the window's period: by its Beginn. Also the full text's period rule (`begutSearchService.ts`). */
+export function inWindow(r: Pick<RisBegutFlat, 'beginn'>, w: { from: string; to: string | null }): boolean {
   // Anchored on Beginn: a consultation belongs to the period it started in,
   // the same way a Ministerialentwurf stays with the GP it was filed in.
   if (!r.beginn) return false

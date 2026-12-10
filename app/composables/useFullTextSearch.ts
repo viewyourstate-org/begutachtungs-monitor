@@ -15,9 +15,10 @@
  *  - **A different rule.** The list searches substrings over metadata, RIS
  *    whole words with AND and `*` over the documents. Same input, two rules —
  *    so two named answers, never one pooled list.
- *  - **A different set.** The list carries a whole Gesetzgebungsperiode, open
- *    and closed; the full text knows only what is open TODAY (7 to 25
- *    records). Hence below the list, and „außerdem" rather than „auch".
+ *  - **A different set.** The list carries a whole Gesetzgebungsperiode, the
+ *    Länder too; the full text knows the Bund's Begutachtungen of the period
+ *    and its Regierungsvorlagen (since 10.12.2026; what was open TODAY
+ *    until then). Hence below the list, and „außerdem" rather than „auch".
  *  - **A different price.** The list filter costs nothing and answers at
  *    once; the full text costs one RIS call (0,2–2,1 s) plus the documents
  *    for the Fundstelle. So its own, longer debounce, a minimum length,
@@ -29,10 +30,11 @@
 import type { Ref } from 'vue'
 import type { BegutSearchHit, BegutSearchResponse } from '#shared/types'
 import type { EntryView } from '~/utils/entryView'
-import { splitByListed, viewOfRow } from '~/utils/entryView'
-import { meRow, risRow } from '#shared/utils/draftOrder'
+import { splitByListed } from '~/utils/entryView'
+import { hitMinistry, hitOpen, hitStation, viewOfHit } from '~/utils/fullTextHits'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { type ArtChoice, choiceAdmitsSearchHit, fullTextAdmitsChoice } from '~/utils/draftFilters'
+import { formatNumberDe } from '#shared/utils/format'
 
 const FULLTEXT_MIN_LEN = 3
 const FULLTEXT_DEBOUNCE_MS = 700
@@ -40,11 +42,12 @@ const FULLTEXT_DEBOUNCE_MS = 700
 export async function useFullTextSearch(
   filters: DraftFilters,
   /**
-   * The span in view is an earlier one than the running span — a Bund GP or,
-   * with one Land chosen alone, that Land's own period (14.11.2026; the page
-   * knows which calendar names it, `periodViewFor`).
+   * The Bund's Gesetzgebungsperiode in view, searched by the full text
+   * (10.12.2026); '' where the view is no Bund period — a span of the
+   * reader's own, or one Land's own period — and the full text does not
+   * apply (its hits would stand beside a list cut otherwise).
    */
-  pastSpan: Ref<boolean>,
+  gp: Ref<string>,
   /** Every row the list carries under the filters — not only the cut on the
    *  page —, so a draft hit twice stands once. */
   entries: Ref<EntryView[]>,
@@ -57,27 +60,18 @@ export async function useFullTextSearch(
   /**
    * Can the full text say anything at all under these filters?
    *
-   * It knows only the running Begutachtungen. Under „Nicht möglich", in an
-   * older period and under a station AFTER the Begutachtung there is nothing
-   * for it to search — and a block of running Verfahren there would
-   * contradict the filter the reader set. Instead a line above the list says
-   * that only the titles were searched here.
-   *
-   * Ressort and the draft kinds of „Art" are NOT part of this condition:
-   * they exclude no search, they cut the hits (`fullTextHits`). The options
-   * of „Art" that no running draft can belong to are (15.11.2026,
-   * `fullTextAdmitsChoice`): under „Ohne Entwurf" the block listed running
-   * drafts beneath a list of laws without one.
-   *
-   * „Setzt EU-Recht um" is (04.11.2026): the hits come from RIS's search
-   * and carry no EU fact, so they could not be cut by it — a block of hits
-   * under that chip would hold drafts the chip excludes. The list's rows,
-   * which carry the fact, are searched by title as everywhere.
+   * Since 10.12.2026 it searches the Bund's Begutachtungen of the period in
+   * view, open and closed, and its Regierungsvorlagen, so status and station
+   * exclude no search: they cut the hits, as Art and Ministerium do
+   * (`fullTextHits`). It does not apply where the view is no Bund period
+   * (`gp` empty), under the options of „Art" none of its hits can belong to
+   * (`fullTextAdmitsChoice`), and under „Setzt EU-Recht um" (04.11.2026):
+   * the hits come from RIS's search and carry no EU fact, so they could not
+   * be cut by it. There a line above the list says that only the titles
+   * were searched.
    */
   const fullTextApplies = computed(() => {
-    if (statusFilter.value === 'closed') return false
-    if (pastSpan.value) return false
-    if (stations.value.length && !stations.value.includes('begutachtung')) return false
+    if (!gp.value) return false
     if (eu.value) return false
     return fullTextAdmitsChoice(art.value)
   })
@@ -125,7 +119,7 @@ export async function useFullTextSearch(
     execute: runFullText,
     clear: clearFullText,
   } = await useFetch<BegutSearchResponse>('/api/suche', {
-    query: { q: fullTextTerm },
+    query: { q: fullTextTerm, gp },
     server: false,
     lazy: true,
     immediate: false,
@@ -135,6 +129,10 @@ export async function useFullTextSearch(
   watch(fullTextTerm, (term) => {
     if (term) runFullText()
     else clearFullText()
+  })
+  /* Another period with the same term: a new search, not the old answer. */
+  watch(gp, () => {
+    if (fullTextTerm.value) runFullText()
   })
 
   /** Whether a full-text answer stands below the list at all. */
@@ -152,24 +150,22 @@ export async function useFullTextSearch(
       (fullTextTerm.value !== qDebounced.value || fullTextStatus.value === 'pending'),
   )
 
-  /** The hits that survive the active filters — Art and Ressort. */
+  /** The hits that survive the active filters — status, station, Art and
+   *  Ministerium, each by the rule of the row the hit is in the list. */
   const fullTextHits = computed<BegutSearchHit[]>(() =>
     (fullText.value?.hits ?? []).filter((hit) => {
       if (!choiceAdmitsSearchHit(art.value, hit.entry)) return false
-      if (ministry.value) {
-        const code =
-          hit.entry.kind === 'draft' ? hit.entry.draft.ministryCode : hit.entry.consultation.ministryCode
-        if ((code ?? '').toUpperCase() !== ministry.value.toUpperCase()) return false
-      }
+      const open = hitOpen(hit.entry)
+      if (statusFilter.value === 'open' && open !== true) return false
+      if (statusFilter.value === 'closed' && open !== false) return false
+      if (stations.value.length && !stations.value.includes(hitStation(hit.entry))) return false
+      if (ministry.value && (hitMinistry(hit.entry) ?? '').toUpperCase() !== ministry.value.toUpperCase()) return false
       return true
     }),
   )
 
   const fullTextViews = computed(() =>
-    fullTextHits.value.map((hit) => ({
-      hit,
-      view: viewOfRow(hit.entry.kind === 'draft' ? meRow(hit.entry.draft) : risRow(hit.entry.consultation)),
-    })),
+    fullTextHits.value.map((hit) => ({ hit, view: viewOfHit(hit.entry) })),
   )
 
   /**
@@ -185,7 +181,13 @@ export async function useFullTextSearch(
   /* Against `entries` whole, not the page's cut (`splitByListed`). */
   const split = computed(() => splitByListed(fullTextViews.value, entries.value))
   /** One key, one piece of evidence — the same map for both lists. */
-  const hitByKey = computed(() => new Map(fullTextViews.value.map((v) => [v.view.key, v.hit])))
+  /* Each hit under its own key, and a hit in the list also under the key of
+   * the row that carries it (`listedKeyOf`: the same page, another kind). */
+  const hitByKey = computed(() => {
+    const map = new Map(fullTextViews.value.map((v) => [v.view.key, v.hit]))
+    for (const [v, key] of split.value.listedKeyOf) if (!map.has(key)) map.set(key, v.hit)
+    return map
+  })
   /** The second list's rows — as a computed, not a `.map()` in the prop: an
    *  array the template builds is a new one on every render. */
   const fullTextExtraEntries = computed(() => split.value.extra.map((v) => v.view))
@@ -206,15 +208,19 @@ export async function useFullTextSearch(
   )
 
   /**
-   * How many Begutachtungen were searched, in the genitive. „Kommt in DIE 7
+   * What was searched, in the genitive (10.12.2026): „der 590 Begutachtungen
+   * und 198 Regierungsvorlagen des Bundes in der XXVIII. GP". „Kommt in DIE 7
    * Begutachtungen nicht vor" stood here once, until the rendered page showed
    * it: a tool that talks about Gesetzestexte must not decline its own
-   * sentence wrongly.
+   * sentence wrongly. The Vorlagen only where they were searched.
    */
   const fullTextCorpus = computed(() => {
-    const n = fullText.value?.corpusSize ?? 0
+    const r = fullText.value
+    if (!r) return ''
+    const begut = r.corpusSize === 1 ? 'der einen Begutachtung' : `der ${formatNumberDe(r.corpusSize)} Begutachtungen`
+    const vorlagen = r.vorlagenListed === null || r.vorlagenUnread ? '' : ` und ${r.vorlagenListed === 1 ? 'einen Regierungsvorlage' : `${formatNumberDe(r.vorlagenListed)} Regierungsvorlagen`}`
     // „des Bundes" since 24.10.2026: the full text is RIS's, and the Länder are not in it.
-    return n === 1 ? 'der einen laufenden Begutachtung des Bundes' : `der ${n} laufenden Begutachtungen des Bundes`
+    return `${begut}${vorlagen} des Bundes in der ${r.gp}. GP`
   })
 
   return {

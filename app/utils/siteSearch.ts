@@ -68,7 +68,7 @@ export const SEARCH_DE = {
     heading: 'Entwürfe und Gesetze',
     list: 'der Liste der Entwürfe',
     /** The list searches the full text of the running Begutachtungen too; this page does not. */
-    fullText: 'Die Liste sucht dort auch im Volltext der laufenden Begutachtungen.',
+    fullText: 'Die Liste sucht dort auch im Volltext der Entwürfe und Regierungsvorlagen des Bundes.',
   },
   anliegen: {
     heading: ANLIEGEN_SECTION_DE,

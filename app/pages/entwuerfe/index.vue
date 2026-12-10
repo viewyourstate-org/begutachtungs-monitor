@@ -202,6 +202,17 @@ function applyWish(): void {
 }
 watch(openUnavailable, applyWish, { immediate: true })
 
+/* „Ohne Filter" under the full text's hidden hits (10.12.2026): every
+ * filter that can cut a hit — status, station, Art, Ministerium — back to
+ * its default, the period and the term kept. */
+function showEveryHit(): void {
+  wantsOpen.value = false
+  statusFilter.value = 'all'
+  stations.value = []
+  chosenArt.value = ''
+  ministry.value = ''
+}
+
 /* A navigation to another list sets the filters from its URL
  * (`useDraftFilters`), and the wish follows as at setup: it is what that URL
  * says. The tick stayed across the header's „Entwürfe" until 22.10.2026. */
@@ -312,7 +323,7 @@ const {
   ohneUnreadNote,
   otherStationPointer,
   othersInView,
-  pastSpan,
+  bundGpInView,
   refreshing,
   retry,
   rows,
@@ -561,10 +572,10 @@ const {
   fullTextCorpus,
 } = await useFullTextSearch(
   filters,
-  /* The full text knows the running Begutachtungen of any date: under a span
-   * of the reader's own its hits would stand beside a list that excludes
-   * them, so only the titles are searched there, and the list says so. */
-  computed(() => pastSpan.value || !!customSpan.value),
+  /* The Bund's period in view (10.12.2026). Under a span of the reader's own
+   * the period's hits would stand beside a list that excludes some of them,
+   * so only the titles are searched there, and the list says so. */
+  computed(() => (customSpan.value ? '' : bundGpInView.value)),
   entries,
   appliedArt,
 )
@@ -1086,8 +1097,9 @@ const statementsSortNote = computed(() => {
         </p>
         <!-- THE SEARCH'S LIMIT, at the place where it affects somebody: under
                these filters ONLY the title was searched, because the full text
-               knows nothing that is not currently running. Above the list, like
-               every other statement about what it is not doing. -->
+               knows only the Bund's documents of one period
+               (`fullTextApplies`). Above the list, like every other statement
+               about what it is not doing. -->
         <p
           v-if="qDebounced.length >= FULLTEXT_MIN_LEN && !fullTextApplies"
           class="text-sm text-ink-muted"
@@ -1164,22 +1176,25 @@ const statementsSortNote = computed(() => {
     <!-- THE SAME FIELD'S SECOND ANSWER. Its
          own section with its own heading, never mixed into the list: the
          list searches a whole Gesetzgebungsperiode by title, this block the
-         documents of what is open today. -->
+         documents of the Bund's drafts and Regierungsvorlagen of that period
+         (10.12.2026; what was open today until then). -->
     <section v-if="gateData && fullTextActive" class="mt-8">
       <!-- An h2 in the outline, the sub-heading's face on the page
            (02.10.2026): it heads a block under the results, as the h3 of a
            draft page's section does. In the serif it was a third heading
            style. -->
       <h2 class="font-sans text-base font-semibold text-ink">
-        Außerdem im Volltext der laufenden Begutachtungen des Bundes
+        Außerdem im Volltext der Entwürfe und Regierungsvorlagen des Bundes
       </h2>
       <!-- The asterisk is explained here and not at the field: it applies
            to THIS half — RIS searches whole words, the list above searches
            substrings. A usage note belongs with what it changes. -->
       <p class="mt-1 text-sm text-ink-muted">
-        Alle Dokumente eines Entwurfs des Bundes – Text, Erläuterungen,
-        Gegenüberstellung, Anhänge. Gesucht werden ganze Wörter,
-        <code>Klima*</code> findet auch zusammengesetzte.<template v-if="landsApply"> In den Dokumenten der Länder sucht der Monitor nicht, nur in ihren Titeln.</template>
+        Alle Dokumente der Entwürfe, die der Bund in dieser
+        Gesetzgebungsperiode in Begutachtung geschickt hat – Text,
+        Erläuterungen, Gegenüberstellung, Anhänge –, und seiner
+        Regierungsvorlagen mit ihren Erläuterungen. Gesucht werden ganze
+        Wörter, <code>Klima*</code> findet auch zusammengesetzte.<template v-if="landsApply"> In den Dokumenten der Länder sucht der Monitor nicht, nur in ihren Titeln.</template>
       </p>
 
       <!-- While RIS searches: the list's own loading state, the words under
@@ -1199,33 +1214,39 @@ const statementsSortNote = computed(() => {
           Alle Volltext-Treffer stehen schon in der Liste oben – jeder mit
           seiner Fundstelle.
         </p>
-        <!-- TWO THINGS AT ONCE: the empty answer names the corpus size —
-             „nichts gefunden" means something different over 9 running
-             Verfahren than over 700 — and „kommt nicht vor" is a statement
-             about the corpus, so it stands only where RIS really had
-             nothing. What the filters took away is said by the line
-             below. -->
+        <!-- TWO THINGS AT ONCE: the empty answer names what was searched —
+             „nichts gefunden" means something different over 9 Verfahren
+             than over 700 — and „kommt nicht vor" is a statement about it, so
+             it stands only where RIS really had nothing and every part was
+             searched: not where the Vorlagen did not answer or the
+             Begutachtungen were cut (the gap lines below). What the filters
+             took away is said by the line below. -->
         <p
-          v-else-if="!fullTextFilteredOut"
+          v-else-if="!fullTextFilteredOut && !fullText.vorlagenUnread && !fullText.truncated && !fullText.vorlagenUnjoined"
           class="mt-3 text-sm text-ink-secondary"
         >
           „{{ qDebounced }}“ kommt in den Dokumenten {{ fullTextCorpus }}
-          nicht vor. Das Archiv bis 2004 durchsucht das
+          nicht vor. Frühere Perioden bis 2004 durchsucht das
           <ExternalLink href="https://www.ris.bka.gv.at/Begut/">RIS selbst</ExternalLink>.
         </p>
         <p v-if="fullTextFilteredOut" class="mt-3 text-sm text-ink-secondary">
           <span class="font-medium text-ink">Ausgeblendet:</span>
-          {{ countLabelDe(fullTextFilteredOut, 'laufende Begutachtung', 'laufende Begutachtungen') }},
-          die „{{ qDebounced }}“ im Volltext
-          {{ fullTextFilteredOut === 1 ? 'führt' : 'führen' }} – Art oder Ministerium
-          schließen sie aus.
+          {{ countLabelDe(fullTextFilteredOut, 'Treffer', 'Treffer') }}
+          im Volltext – die Filter der Liste schließen
+          {{ fullTextFilteredOut === 1 ? 'ihn' : 'sie' }} aus.
           <button
             type="button"
             class="tap-target link-inline font-medium"
-            @click="chosenArt = ''; ministry = ''"
-          >Alle Arten und Ministerien</button>
-          zeigen sie.
+            @click="showEveryHit()"
+          >Ohne Filter</button>
+          {{ fullTextFilteredOut === 1 ? 'zeigt ihn' : 'zeigt sie' }}.
         </p>
+        <!-- What the full text could not search, or found and cannot show
+             (10.12.2026): each a gap sentence of its own, never folded into
+             „kommt nicht vor". -->
+        <GapNote v-if="fullText?.vorlagenUnread" kind="unavailable" text="der Volltext der Regierungsvorlagen. Gesucht ist nur in den Begutachtungen." class="mt-3 text-sm text-ink-secondary" />
+        <GapNote v-if="fullText?.vorlagenUnjoined" kind="outOfScope" :text="`${countLabelDe(fullText?.vorlagenUnjoined ?? 0, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort, die der Monitor keiner seiner Seiten zuordnen kann.`" class="mt-3 text-sm text-ink-secondary" />
+        <GapNote v-if="fullText?.truncated" kind="outOfScope" text="weitere Begutachtungen mit diesem Wort. Eine Suche liest die 500 mit der jüngsten Frist." class="mt-3 text-sm text-ink-secondary" />
       </template>
     </section>
 

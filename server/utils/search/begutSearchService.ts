@@ -1,5 +1,5 @@
 /**
- * Full-text search over the running Begutachtungen.
+ * Full-text search over a period's Begutachtungen and Regierungsvorlagen.
  *
  * Nuxt-aware glue around the pure module `begutSearch.ts`. Three steps, and
  * none of them builds an index: RIS searches (`Suchworte` and
@@ -17,11 +17,17 @@
  * claiming „steht in einer Anlage oder einem PDF", and it ranks below a hit
  * that carries its evidence.
  *
- * ONLY THE RUNNING ONES: the question is whether one of the drafts open NOW
- * is a vehicle for the reader's concern. The whole corpus is a different
- * question at a different resolution — the hits then spread over a dozen
- * Gesetzgebungsperioden and the join above knows one at a time. Its own item
- * in the TODO.
+ * THE PERIOD IN VIEW, open and closed, and its Regierungsvorlagen too
+ * (10.12.2026). Until then only the running Begutachtungen: the question was
+ * whether a draft open now carries the reader's concern. A law whose words
+ * stand only in its Erläuterungen (405 d.B., „mittleres Management") was
+ * found nowhere, because it never had a Begutachtung and its Vorlage was
+ * never searched. Still one period at a
+ * time: the joins know one, and RIS's archive across all periods is linked.
+ * The Begutachtungen are asked newest Frist first and read until their Frist
+ * ends before the period (RIS has no period filter for them,
+ * `docs/api-exploration.md` §2), at most `BEGUT_MAX_PAGES` pages; the
+ * Vorlagen by the Ministerrat's day (`regvSearchService.ts`).
  *
  * NOT CACHED, deliberately: the key would be the reader's input, hence
  * unboundedly many keys in a store production holds in RAM
@@ -30,13 +36,15 @@
  * expensive, not the arbitrary.
  */
 import type {
+  BegutSearchEntry,
   BegutSearchHit,
   BegutSearchResponse,
+  FederalLaw,
   RisConsultation,
   RisConsultationDetail,
   RisDocumentFormats,
 } from '#shared/types'
-import { todayIso } from '#shared/utils/format'
+import { gpWindow } from '#shared/utils/gp'
 import {
   blocksFromPlainText,
   locateInBlocks,
@@ -52,12 +60,18 @@ import { PUBLISHED_DOCUMENT_TTL_S } from '../cache/ttl'
 import type { TextBlock } from '../lawtext/lawUnits'
 import { parseRisXml } from '../lawtext/risXml'
 import { ministryTokens, type MinistryToken } from '#shared/utils/searchHaystack'
-import { getDraftsForGp, getCurrentGp, reconcileActive } from '../parliament/drafts'
+import { getDraftsForGp, getCurrentGp, getItemsForGp, reconcileActive } from '../parliament/drafts'
+import { getStationMapForGp } from '../parliament/stationMap'
+import { withinBudget } from '../http/budget'
+import { getBgblOutcomesForGp } from '../ris/bgblService'
+import { getFederalLaws } from '../ris/skippedLawsService'
+import { getRegvIndexForGp, searchRegv } from './regvSearchService'
+import type { RegvRecord } from './regvJoin'
 import { getRisBegutCorpus, getRisMapForGp } from '../ris/begutCorpus'
 import { attachFristStart } from '../ris/fristStart'
 import { mapWithConcurrency } from '../pool'
-import { getRisConsultation } from '../ris/risOnly'
-import { asArray, isOpenOn } from '../ris/risRecord'
+import { getRisConsultation, inWindow } from '../ris/risOnly'
+import { asArray } from '../ris/risRecord'
 import {
   RIS_API_BASE,
   RisEnvelopeError,
@@ -218,41 +232,64 @@ const fetchBegutDocument = defineCachedFunction(
   { name: 'begut-dokument-xml', base: DOCUMENT_CACHE, getKey: (url: string) => storageKeyOf(url), maxAge: PUBLISHED_DOCUMENT_TTL_S, swr: false },
 )
 
+/** How many pages of Begutachtungen one search reads: 500 records, about a period's worth of a common word. */
+const BEGUT_MAX_PAGES = 5
+
 /**
- * The document numbers RIS has for these words — open today.
+ * The document numbers RIS has for these words among the period's
+ * Begutachtungen, and whether the read stopped short of the period's start.
+ *
+ * RIS has no period filter for Begut (`Begut.Gesetzgebungsperiode` is
+ * ignored), so the hits come newest Frist first and the read stops at the
+ * first page whose last Frist ends before the period began. The corpus then
+ * keeps the period's own (`inWindow`). Paging is not stable within a shared
+ * day (`docs/api-exploration.md` §2): a record on a page boundary can come
+ * twice, which the caller folds.
  *
  * Uncached (see the header) and without retries: this request hangs off a
  * page someone is waiting on. If RIS fails, that is a 502 with a sentence,
  * not an empty hit list — **a failure is not an answer**, and „zu
  * ‚Klimaschutz' gibt es nichts" would be this product's costliest lie.
  */
-async function searchRisIds(terms: readonly SearchTerm[], day: string): Promise<string[]> {
-  const params = new URLSearchParams({
-    Applikation: 'Begut',
-    Suchworte: searchQueryString(terms),
-    InBegutachtungAm: day,
-    DokumenteProSeite: 'OneHundred',
-    Seitennummer: '1',
-  })
+async function searchBegutIds(terms: readonly SearchTerm[], from: string): Promise<{ ids: string[]; truncated: boolean }> {
+  const ids: string[] = []
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  let result: any
-  try {
-    result = await risJson<any>(`${RIS_API_BASE}?${params}`, { ...SEARCH_POLICY, accept: 'application/json' })
-  } catch (cause) {
-    if (cause instanceof RisEnvelopeError) {
-      throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS hat einen Fehler gemeldet' })
+  for (let page = 1; page <= BEGUT_MAX_PAGES; page++) {
+    const params = new URLSearchParams({
+      Applikation: 'Begut',
+      Suchworte: searchQueryString(terms),
+      'Sortierung.SortedByColumn': 'EndeBegutachtungsfrist',
+      'Sortierung.SortDirection': 'Descending',
+      DokumenteProSeite: 'OneHundred',
+      Seitennummer: String(page),
+    })
+    let result: any
+    try {
+      result = await risJson<any>(`${RIS_API_BASE}?${params}`, { ...SEARCH_POLICY, accept: 'application/json' })
+    } catch (cause) {
+      if (cause instanceof RisEnvelopeError) {
+        throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS hat einen Fehler gemeldet' })
+      }
+      throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS ist gerade nicht erreichbar', cause })
     }
-    throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS ist gerade nicht erreichbar', cause })
+    const refs = asArray<any>(result.OgdDocumentResults?.OgdDocumentReference)
+    for (const r of refs) {
+      const id = String(r?.Data?.Metadaten?.Technisch?.ID ?? '')
+      if (id) ids.push(id)
+    }
+    const total = Number(result.OgdDocumentResults?.Hits?.['#text'] ?? 0)
+    const lastEnd = String(refs.at(-1)?.Data?.Metadaten?.Bundesrecht?.Begut?.EndeBegutachtungsfrist ?? '')
+    // Done: RIS has no more, or the last Frist on this page ended before the period.
+    if (page * 100 >= total || refs.length < 100 || (lastEnd && lastEnd < from)) return { ids, truncated: false }
   }
-  const refs = asArray<any>(result.OgdDocumentResults?.OgdDocumentReference)
-  return refs.map((r) => String(r?.Data?.Metadaten?.Technisch?.ID ?? '')).filter(Boolean)
   /* eslint-enable @typescript-eslint/no-explicit-any */
+  return { ids, truncated: true }
 }
 
-/** How many Begutachtungen are open on that day — our own number, from the corpus. */
-async function runningCount(day: string): Promise<number> {
+/** The Begutachtungen of the period the corpus holds, open and closed — what was searched. */
+async function periodCount(window: { from: string; to: string | null }): Promise<number> {
   const corpus = await getRisBegutCorpus()
-  return corpus.records.filter((r) => isOpenOn(r, day)).length
+  return corpus.records.filter((r) => inWindow(r, window)).length
 }
 
 /** What a search has left of its PDF fetches. */
@@ -263,7 +300,7 @@ interface PdfBudget { left: number }
  *
  * `locate` walks the same record up to four times and `scan` twice over the
  * same documents — the same XML was parsed up to eight times per request.
- * The map is created in `searchRunningBegut` and dies with it: a parse is
+ * The map is created in `searchFullText` and dies with it: a parse is
  * never cached beyond the request (`cache/base.ts`, `kons/konsCache.ts`),
  * because it changes with the parser and the document does not.
  */
@@ -301,7 +338,6 @@ async function blocksOf(
   memo.set(key, blocks)
   return blocks
 }
-
 /**
  * One pass over all documents of a record, in one format.
  *
@@ -354,13 +390,12 @@ async function scan(
  *     Measured 21.09.2026: 3 of 7 hits for „klima" are of this kind.
  */
 async function locate(
-  detail: Pick<RisConsultationDetail, DocumentKey | 'otherDocuments'>,
+  documents: readonly SearchDocument[],
   terms: readonly SearchTerm[],
   tokens: readonly MinistryToken[],
   budget: PdfBudget,
   memo: BlockMemo,
 ): Promise<Pick<BegutSearchHit, 'place' | 'designation' | 'snippet' | 'ministryOnly'>> {
-  const documents = documentsOf(detail)
   for (const format of ['xml', 'pdf'] as const) {
     const found = await scan(documents, terms, format, tokens, budget, memo)
     if (found) return { ...found, ministryOnly: false }
@@ -379,7 +414,7 @@ async function ministryVocabulary(): Promise<MinistryToken[]> {
 }
 
 /** The fields a row needs — the detail record carries more than has to go over the wire. */
-function toConsultationView(d: RisConsultation): RisConsultation {
+function toConsultationView(d: RisConsultation, outcome: RisConsultation['outcome']): RisConsultation {
   return {
     id: d.id,
     kind: d.kind,
@@ -391,76 +426,175 @@ function toConsultationView(d: RisConsultation): RisConsultation {
     deadline: d.deadline,
     active: d.active,
     risUrl: d.risUrl,
-    // The search says nothing about the outcome: it searches the RUNNING
-    // Begutachtungen, and there is none there.
-    outcome: null,
+    // Its Kundmachung, as the list's row prints it (10.12.2026): the search
+    // reaches closed records now, and a row without it would read weaker
+    // than the same row in the list.
+    outcome,
   }
 }
 
 /**
- * What the running Begutachtungen say about these words.
+ * A Regierungsvorlage's documents as places of a hit, in the order of what
+ * a finding means: what is to become law, then the government's reasons,
+ * then the comparison, then the rest by RIS's own names.
+ */
+const REGV_LABEL: Readonly<Record<string, string>> = {
+  Gesetzestext: 'im Gesetzestext der Regierungsvorlage',
+  Erläuterungen: 'in den Erläuterungen der Regierungsvorlage',
+  Textgegenüberstellung: 'in der Textgegenüberstellung der Regierungsvorlage',
+}
+function regvDocuments(record: RegvRecord): SearchDocument[] {
+  const named = Object.keys(REGV_LABEL)
+  const rank = (label: string) => (named.includes(label) ? named.indexOf(label) : named.length)
+  return [...record.documents]
+    .sort((a, b) => rank(a.label) - rank(b.label))
+    .map((d) => ({ label: REGV_LABEL[d.label] ?? `in „${d.label}“ der Regierungsvorlage`, formats: d.formats }))
+}
+
+/** How long the search waits for the period's join of the Vorlagen before it says they could not be searched. */
+const REGV_INDEX_BUDGET_MS = 8_000
+/** And for the station map and the laws a Vorlage's row is read from. */
+const ROWS_BUDGET_MS = 4_000
+
+/** A hit's row key, the list's (`draftOrder.ts`): the same draft, law or Vorlage hit twice stands once. */
+function entryKey(entry: BegutSearchEntry): string {
+  switch (entry.kind) {
+    case 'draft': return `me-${entry.draft.gp}-${entry.draft.inr}`
+    case 'ris': return `ris-${entry.consultation.id}`
+    case 'law': return `law-${entry.law.bgblNumber}`
+    case 'vorlage': return `rv-${entry.vorlage.citation}`
+  }
+}
+
+/**
+ * What a period's Begutachtungen and Regierungsvorlagen say about these
+ * words (10.12.2026; `searchRunningBegut`, over the running Begutachtungen
+ * only, until then).
  *
  * The empty hit list is a result here, not a defect, and therefore carries
- * `corpusSize` with it: „in den 7 laufenden Begutachtungen kommt das Wort
- * nicht vor" is an answer, „keine Treffer" is not.
+ * `corpusSize` and `vorlagenListed` with it: „in den 590 Begutachtungen und
+ * 198 Regierungsvorlagen kommt das Wort nicht vor" is an answer, „keine
+ * Treffer" is not — and it stands only where both halves were searched.
  */
-export async function searchRunningBegut(raw: string): Promise<BegutSearchResponse> {
+export async function searchFullText(raw: string, gpParam: string | null): Promise<BegutSearchResponse> {
   const terms = parseSearchQuery(raw)
-  // „laufend" is the Vienna calendar day, the same one every other surface
-  // decides `active` on (`#shared/utils/format.todayIso`) — the UTC day this
-  // used to take would have searched yesterday's corpus until 02:00.
-  const day = todayIso()
+  const currentGp = await getCurrentGp()
+  const gp = gpParam && gpWindow(gpParam) ? gpParam : currentGp
+  const window = gpWindow(gp)!
+  const empty = { query: raw.trim(), gp, total: 0, hits: [], vorlagenUnjoined: 0, vorlagenUnread: false, truncated: false }
   if (!terms.length) {
-    return { query: raw.trim(), corpusSize: await runningCount(day), total: 0, hits: [] }
+    const index = await withinBudget(getRegvIndexForGp(gp), REGV_INDEX_BUDGET_MS)
+    return { ...empty, corpusSize: await periodCount(window), vorlagenListed: index?.listed ?? null }
   }
 
-  const [ids, corpusSize, gp, tokens] = await Promise.all([
-    searchRisIds(terms, day),
-    runningCount(day),
-    getCurrentGp(),
+  const corpus = await getRisBegutCorpus()
+  const inPeriod = new Set(corpus.records.filter((r) => inWindow(r, window)).map((r) => r.id))
+  const [begut, regvHits, index, tokens] = await Promise.all([
+    searchBegutIds(terms, window.from),
+    // The Vorlagen are the second half: where RIS or their join fails, the
+    // drafts still answer, and the page says what is missing.
+    searchRegv(terms, gp).catch(() => null),
+    withinBudget(getRegvIndexForGp(gp), REGV_INDEX_BUDGET_MS),
     ministryVocabulary(),
   ])
+  const begutIds = [...new Set(begut.ids)].filter((id) => inPeriod.has(id))
   const budget: PdfBudget = { left: PDF_BUDGET }
   // Lives exactly as long as this search (see `BlockMemo`).
   const memo: BlockMemo = new Map()
 
-  // The running period's join: every record open today was begun within it,
-  // so exactly one map suffices. If it fails, the search stays usable — the
-  // hits then point at their RIS page.
-  const [map, drafts] = await Promise.all([
+  // The period's join of the RIS records onto drafts, its drafts, their
+  // chains (which Vorlage a draft became), its laws without a draft row and
+  // its Kundmachungen. Each may fail: the hits then point at their RIS page
+  // or stand as the Vorlage.
+  const [map, drafts, chains, laws, items, outcomes] = await Promise.all([
     getRisMapForGp(gp).catch(() => null),
     getDraftsForGp(gp).catch(() => null),
+    withinBudget(getStationMapForGp(gp), ROWS_BUDGET_MS),
+    withinBudget(getFederalLaws(gp), ROWS_BUDGET_MS),
+    getItemsForGp(gp).catch(() => null),
+    getBgblOutcomesForGp(gp).catch(() => null),
   ])
   const inrOf = new Map<string, number>()
   for (const row of map?.rows ?? []) if (row.risId) inrOf.set(row.risId, row.inr)
+  const draftOf = (inr: number) => {
+    const draft = drafts?.items.find((d) => d.inr === inr)
+    // With the Frist's start from the same map (28.11.2026), so the hit's
+    // Frist level (`fristLevelDe`) reads as on the list.
+    return draft ? attachFristStart([reconcileActive(draft)], [map])[0]! : null
+  }
 
-  const resolved = await mapWithConcurrency(ids, LOCATE_CONCURRENCY, async (id, index) => {
+  const begutHits = await mapWithConcurrency(begutIds, LOCATE_CONCURRENCY, async (id, index): Promise<BegutSearchHit | null> => {
     const detail = await getRisConsultation(id)
     // A record our corpus does not know yet (it is up to 20 h old): better
     // left out than shown as a row without a destination.
     if (!detail) return null
-    // The cap hangs off the position in the hit list, no longer off the
-    // batch boundary: `hits.length + batch.length` used to decide it, so how
-    // many records a batch happened to skip decided who got a place — with
-    // four per batch that could be eight instead of twelve. Now it is the
-    // first LOCATE_CAP in input order.
+    // The cap hangs off the position in the hit list: the first LOCATE_CAP
+    // in input order get a place.
     const evidence =
       index < LOCATE_CAP
-        ? await locate(detail, terms, tokens, budget, memo)
+        ? await locate(documentsOf(detail), terms, tokens, budget, memo)
         : { place: null, designation: null, snippet: null, ministryOnly: false }
     const inr = inrOf.get(id)
-    const draft = inr !== undefined ? drafts?.items.find((d) => d.inr === inr) : undefined
-    const hit: BegutSearchHit = {
-      entry: draft
-        // With the Frist's start from the same map (28.11.2026), so the hit's
-        // Frist level (`fristLevelDe`) reads as on the list.
-        ? { kind: 'draft', draft: attachFristStart([reconcileActive(draft)], [map])[0]! }
-        : { kind: 'ris', consultation: toConsultationView(detail) },
+    const draft = inr !== undefined ? draftOf(inr) : null
+    return {
+      entry: draft ? { kind: 'draft', draft } : { kind: 'ris', consultation: toConsultationView(detail, outcomes?.[id] ?? null) },
       ...evidence,
     }
-    return hit
   })
-  const hits: BegutSearchHit[] = resolved.filter((h) => h !== null)
+
+  /* The Vorlagen, each as the row the list shows for it: the draft whose
+   * chain names it, else its law among the list's law rows, else the Vorlage
+   * from list 101. One the join gives no page is counted, never a row. */
+  const draftOfVorlage = new Map<number, number>()
+  for (const [inr, chain] of Object.entries(chains ?? {})) {
+    for (const link of chain.rvLinks ?? []) if (link.gp === gp) draftOfVorlage.set(link.inr, Number(inr))
+  }
+  const lawOfVorlage = new Map<number, FederalLaw>()
+  for (const law of laws?.available ? [...laws.withoutDraft, ...laws.others] : []) {
+    if (law.item.kind === 'rv') lawOfVorlage.set(law.item.inr, law)
+  }
+  const itemOf = new Map((items ?? []).map((row) => [row.inr, row]))
+  const entryOfVorlage = (inr: number): BegutSearchEntry | null => {
+    const draftInr = draftOfVorlage.get(inr)
+    const draft = draftInr !== undefined ? draftOf(draftInr) : null
+    if (draft) return { kind: 'draft', draft }
+    const law = lawOfVorlage.get(inr)
+    if (law) return { kind: 'law', law }
+    const row = itemOf.get(inr)
+    if (!row || (row.doktyp !== 'RV' && row.doktyp !== 'RVS')) return null
+    return {
+      kind: 'vorlage',
+      vorlage: { gp, inr, citation: row.citation, title: row.title, date: row.date ? row.date.slice(0, 10) : null, itemKind: row.doktyp === 'RVS' ? 'staatsvertrag' : 'regierungsvorlage' },
+    }
+  }
+  let vorlagenUnjoined = 0
+  const joined = (regvHits ?? []).flatMap((record) => {
+    const inr = index?.inrOf[record.id]
+    const entry = inr !== undefined ? entryOfVorlage(inr) : null
+    if (!entry) {
+      vorlagenUnjoined++
+      return []
+    }
+    return [{ record, entry }]
+  })
+  const regvHitsResolved = await mapWithConcurrency(joined, LOCATE_CONCURRENCY, async ({ record, entry }, i): Promise<BegutSearchHit> => ({
+    entry,
+    ...(i < LOCATE_CAP
+      ? await locate(regvDocuments(record), terms, tokens, budget, memo)
+      : { place: null, designation: null, snippet: null, ministryOnly: false }),
+  }))
+
+  /* One row per draft, law or Vorlage: a draft found in its Begutachtung and
+   * in its Vorlage stands once, with the stronger evidence (a named place
+   * first, the Begutachtung's before the Vorlage's). */
+  const byKey = new Map<string, BegutSearchHit>()
+  for (const hit of [...begutHits, ...regvHitsResolved]) {
+    if (!hit) continue
+    const key = entryKey(hit.entry)
+    const known = byKey.get(key)
+    if (!known || (!known.place && hit.place)) byKey.set(key, hit)
+  }
+  const hits = [...byKey.values()]
 
   /*
    * Three classes, and the order is a judgement about the ANSWER, not about
@@ -485,8 +619,13 @@ export async function searchRunningBegut(raw: string): Promise<BegutSearchRespon
     // The reader's input back, not our normalised version: „3 von 7 führen
     // ‚strom'" read like a typo made by the tool.
     query: raw.trim(),
-    corpusSize,
-    total: ids.length,
+    gp,
+    corpusSize: inPeriod.size,
+    vorlagenListed: index?.listed ?? null,
+    total: begutIds.length + (regvHits?.length ?? 0),
     hits: ranked,
+    vorlagenUnjoined,
+    vorlagenUnread: regvHits === null || index === null,
+    truncated: begut.truncated,
   }
 }

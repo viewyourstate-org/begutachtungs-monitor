@@ -649,6 +649,15 @@ describe('splitByListed', () => {
     expect(inList).toBe(2)
   })
 
+  it('counts a hit as listed where a row leads to the same page, and names that row (10.12.2026)', () => {
+    const vorlageHit = { view: { key: 'rv-405 d.B.', to: '/entwuerfe/XXVIII/vorlage/405' } }
+    const { extra, inList, listedKeyOf } = splitByListed([vorlageHit], [{ key: 'law-BGBl. I Nr. 22/2026', to: '/entwuerfe/XXVIII/vorlage/405' }])
+    expect(extra).toEqual([])
+    expect(inList).toBe(1)
+    expect(listedKeyOf.get(vorlageHit)).toBe('law-BGBl. I Nr. 22/2026')
+    expect(splitByListed([vorlageHit], [{ key: 'x', to: '/entwuerfe/XXVIII/vorlage/406' }]).extra).toEqual([vorlageHit])
+  })
+
   it('keeps a hit no row carries as a row of its own', () => {
     const outside = hit(999)
     const { extra, inList } = splitByListed([outside, hit(101)], listed)

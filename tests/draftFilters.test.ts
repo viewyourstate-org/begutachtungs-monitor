@@ -1074,9 +1074,9 @@ describe('the full text under „Art" (15.11.2026)', () => {
   const me = { kind: 'draft', draft: {} } as BegutSearchEntry
   const ris = (kind: RisConsultationKind) => ({ kind: 'ris', consultation: { kind } }) as BegutSearchEntry
 
-  it('searches only under the options a running draft can belong to', () => {
-    const searched = ART_CHOICES.filter((c) => fullTextAdmitsChoice(c.value)).map((c) => c.value)
-    expect(searched).toEqual(['', 'mit', 'gesetz', 'verordnung', 'andere'])
+  it('searches under every option but those whose rows it cannot reach: the Länder\'s laws and the laws that came as a motion (10.12.2026)', () => {
+    const unsearched = ART_CHOICES.filter((c) => !fullTextAdmitsChoice(c.value)).map((c) => c.value)
+    expect(unsearched).toEqual(['ohne-antrag', 'ohne-ausschussantrag', 'ohne-landesgesetz'])
   })
 
   it('never lets a hit through under „Ohne Entwurf", the Nationalrat group or „als Initiativantrag"', () => {
