@@ -56,19 +56,26 @@ not yet followed, or the EU cycle, starts there.
   order of `SITE_LEVELS`, each under the header's word: „EU" (the matrix
   of an EU act, then the European Citizens' Initiative), „Bund" (its
   matrix, then „Anliegen an das Parlament", the Bund's as its address
-  `/bund/anliegen` says) and „Länder". The level's word is the bar of the
-  group's first matrix, so the EU act's bar reads „EU" as the Bund's reads
-  „Bund"; the group's id (`eu`, `bund`, `laender`) is the target of three
-  jump links under the lede. Each procedure keeps a table of its own with
-  its own stations: the levels cannot share columns. One legend names
-  every mark the page draws, and one list „Nicht im Monitor" holds the
-  instruments of all three, the EU's first. The H1 names no place, as the
-  page holds the EU and the country; the search title does
-  (`EU_MEMBER_STATE_NAME_DE`). One lede holds for all three groups: a text
+  `/bund/anliegen` says) and „Länder". Since 11.12.2026 each level is a
+  section under its word as a heading, each table in a box of its own,
+  named above it by its level page's name where the level holds two
+  (`WegMatrix.title`; `docs/decisions/ui.md`, „`/wege` has a heading per
+  level and a box per table"); until then one card held every table and
+  the level's word was the bar of the group's first matrix. The section's
+  id (`eu`, `bund`, `laender`) is the address other pages link to
+  (`wegeGroupHref`); the page itself has no jump links since the headings
+  carry it. Each procedure keeps a table of its own with its own
+  stations: the levels cannot share columns. One legend names every mark
+  the page draws, in the head of each level's first box, and one list
+  „Nicht im Monitor", a section after the levels, holds the instruments
+  of all three, the EU's first. The H1 names no place, as the page holds
+  the EU and the country; the search title does
+  (`EU_MEMBER_STATE_NAME_DE`). One lede holds for all three levels: a text
   walks until it applies or is transposed, an Anliegen until it is dealt
-  with — the EU's lede of 16.11.2026 said the first half, and a bar has no
-  place for a sentence. The Parliament's video stays in the page's head
-  for the same reason; its line says it is about a Bundesgesetz. Why one
+  with — the EU's lede of 16.11.2026 said the first half. The
+  Parliament's video is the Bund's table's (`WegMatrix.explainer`) and
+  stands under its title; it stood in the page's head while the bars had
+  no place for a sentence. Why one
   page: the reason for two was a second country, and none is planned; the
   header runs EU, Bund, Länder, and the page now reads as the header does;
   and the crossing from a directive to the draft that carries it out is a
@@ -92,8 +99,9 @@ not yet followed, or the EU cycle, starts there.
   the Länder's following; beside it „Entwürfe des Bundes, die EU-Recht
   umsetzen". The header „Umsetzung oder Geltung" carries none, as
   „Geltung" does not cross. A directive exists before the draft that
-  carries it out, so the page reads EU, Bund, Länder; the way back up is
-  the jump links under the lede. Until 10.12.2026 the note led to the
+  carries it out, so the page reads EU, Bund, Länder; a reader goes back
+  up past the levels' headings (until 11.12.2026 by the jump links under
+  the lede). Until 10.12.2026 the note led to the
   country's page, and that page opened with one line of its card, „EU-Recht", that
   only linked back to the EU's page and the list of drafts that carry out
   EU law (`WEG_SEAMS`); with the EU's tables in its place the line went.
@@ -113,24 +121,24 @@ not yet followed, or the EU cycle, starts there.
   Parlament (the Nationalrat's three kinds and the Petition an den
   Bundesrat, whose rail names its last column „Bundesrat"; four columns,
   since the committee's Erledigung is part of the committee's row); one
-  card, one legend, the blue mark wherever one can take part, each row
-  naming how („Rückmeldung möglich"). The matrices read as one grid: the
-  first column is „Weg" in each, a bar carries its name and no sentence,
-  and the station columns have one width in every matrix, so all marks
+  legend, the blue mark wherever one can take part, each row naming how
+  („Rückmeldung möglich"). The matrices read as one grid: the first column
+  is „Weg" in each, the heading above the box says whose ways, and the
+  station columns have one width in every matrix, so all marks
   stand in five verticals. A header that does not fit breaks between words
   or at a compound's joint („Regierungs-vorlage", `wegHeaderLabel`), never
   where the browser guesses, and stands on the bottom line, next to its
   marks. Five columns are what these rails have, not a rule: a rail with
-  four or six stations gets four or six. Within a level's group the page
-  runs: how a text becomes law (an EU act; the Bund's), how people start
-  something themselves (the Citizens' Initiative; the Anliegen), and after
-  the three groups what is not followed. Table or rails is the card's
-  question, not the window's (a container query at 50rem): the table stays
-  while the card holds the five station columns and 200 px for the paths.
+  four or six stations gets four or six. Within a level the page runs: how
+  a text becomes law (an EU act; the Bund's), how people start something
+  themselves (the Citizens' Initiative; the Anliegen), and after the three
+  levels what is not followed. Table or rails is the box's question, not
+  the window's (a container query at 50rem): the table stays while the box
+  holds the five station columns and 200 px for the paths.
   Only the instruments the monitor does not follow are a list without
   stations, „Nicht im Monitor", each with its reason.
 - **Rows stand under where a text starts** (07.12.2026, maintainer:
-  „same starting points grouped"; `WEG_SECTIONS`). Under the Bund's bar:
+  „same starting points grouped"; `WEG_SECTIONS`). In the Bund's table:
   „Gesetz aus einem Entwurf eines Ministeriums" (als Regierungsvorlage, als
   Initiativantrag, als Ausschussantrag), „Gesetz ohne Entwurf"
   (Regierungsvorlage, Initiativantrag, Ausschussantrag, Gesetzesantrag des
@@ -144,7 +152,8 @@ not yet followed, or the EU cycle, starts there.
   others, with no word that calls it the rule. The full name (`label`)
   stays for screen readers, which do not announce a rowgroup header
   reliably, and for the blue marks' link names (`WegRowName`). The
-  heading is quieter than the bar (`WEG_SUBSECTION_HEAD`). A subgroup
+  heading is quiet (`WEG_SUBSECTION_HEAD`), and on the rails one heading
+  level below what stands above the box (`wegBlockHeadingLevel`). A subgroup
   keeps its heading even with one row: without it the row read as part of
   the subgroup above. Rejected: parallel labels in one flat list
   („Entwurf → Initiativantrag"), which repeat the start in every row and

@@ -700,6 +700,29 @@ the reasoning in full stands in that component's header comment.
   the wrong word for the EU's list, the Länder had no switch, and a third
   page that belongs to no one level could not stand in it (both under
   „Rejected alternatives").
+- **`/wege` has a heading per level and a box per table** (maintainer,
+  11.12.2026, after a mock; `WegeView`). Each level is a section under its
+  word as an h2 („EU", „Bund", „Länder", `section-heading`), and each table
+  stands in a `ListBox` of its own. Where a level holds two tables, each
+  has an h3 above its box in the words of the level's pages
+  (`WegMatrix.title` from `LEVEL_PAGE_NAME_DE`: „Vorhaben der EU",
+  „Anliegen an die EU", „Entwürfe des Bundes", „Anliegen an das
+  Parlament"; `wegeTitlesShown`), in a sub-section's face (`text-lg
+  font-semibold`, as `PageSubsection`); the Länder's one table has none.
+  The legend heads each level's first box; the Parliament's video stands
+  under „Entwürfe des Bundes" as a block's sentence on the level pages
+  (`mt-1 text-sm text-ink-secondary`); „Nicht im Monitor" is a section of
+  its own after the levels, with one sentence and its box. The tables
+  draw no title bar, and on the rails a subgroup's heading is one level
+  below what stands above its box (h4 under a title, h3 under „Länder").
+  Until then one white card held all five tables, each opened by a grey
+  bar inside it, a level's word being the bar of its first table, with
+  the legend once in the card's head and three jump links under the
+  lede: the page was 4,575 px tall at 1,280 px and 8,315 px on a 390 px
+  phone, and a level began at a bar inside a table. With the headings
+  outside the boxes the page is scanned by them, as the level pages are.
+  The page has no jump links and no contents list of its own; the levels'
+  addresses (`/wege#eu`, `wegeGroupHref`) land on their headings.
 - **A single page leads back to its level's list** (maintainer,
   10.12.2026; the addresses in `shared/utils/levelPaths.ts`): a Bund draft
   to `/bund/entwuerfe`, a Land's draft or law to that Land's list, an EU

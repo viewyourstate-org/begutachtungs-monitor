@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -35,16 +35,18 @@ import {
   wegCellHref,
   wegCellLabel,
   wegCellLinkName,
+  wegBlockHeadingLevel,
   wegFor,
-  wegGroupRows,
   wegGroups,
   wegHeaderLabel,
   wegHref,
   wegLegend,
+  wegMatrixRows,
   wegSelected,
   wegeGroupHref,
   wegePageMatrices,
   wegePageRows,
+  wegeTitlesShown,
 } from '../app/utils/wege'
 
 const isAnliegenLink = (href: string | null | undefined) => typeof href === 'string' && href.startsWith(`${BUND_ANLIEGEN_PATH}?`)
@@ -102,7 +104,7 @@ describe('wege matrix', () => {
   it('groups every row once, Bund before Länder', () => {
     const groups = wegGroups()
     expect(groups.map((g) => g.level)).toEqual(['bund', 'land'])
-    expect(groups.flatMap(wegGroupRows).length).toBe(WEGE.length)
+    expect(groups.flatMap(wegMatrixRows).length).toBe(WEGE.length)
   })
 
   it('a Staatsvertrag is always kundgemacht, only the Teil varies (BGBlG §§ 3–5), and takes no Stellungnahme in Parliament (RVS)', () => {
@@ -137,7 +139,7 @@ describe('wege matrix', () => {
   })
 
   it('the legend names every mark the matrices draw, the dash too', () => {
-    const drawn = new Set(WEG_MATRICES.flatMap((m) => m.groups.flatMap((g) => wegGroupRows(g).flatMap((r) => Object.values(r.cells)))))
+    const drawn = new Set(WEG_MATRICES.flatMap((m) => wegMatrixRows(m).flatMap((r) => Object.values(r.cells))))
     expect(new Set(WEG_LEGEND.map((l) => l.cell))).toEqual(drawn)
   })
 
@@ -152,7 +154,7 @@ describe('wege matrix', () => {
   })
 
   it('a row names only the way to take part; „möglich" and „in manchen Fällen" are said in one place (possibleDe)', () => {
-    for (const m of WEG_MATRICES) for (const r of m.groups.flatMap(wegGroupRows)) if (r.takePart) expect(r.takePart, r.id).not.toMatch(/möglich|Fällen/)
+    for (const m of WEG_MATRICES) for (const r of wegMatrixRows(m)) if (r.takePart) expect(r.takePart, r.id).not.toMatch(/möglich|Fällen/)
     expect(wegCellLabel({ takePart: 'Rückmeldung' }, 'stellungnahme')).toBe('Rückmeldung möglich')
     expect(wegCellLabel({ takePart: 'Rückmeldung' }, 'stellungnahme-teils')).toBe('Rückmeldung in manchen Fällen möglich')
     expect(wegCellLabel({}, 'stellungnahme-teils')).toBe('Stellungnahme in manchen Fällen möglich')
@@ -160,7 +162,7 @@ describe('wege matrix', () => {
 
   it('an outlined blue cell says „in manchen Fällen" in its row\'s own words, and never links (07.12.2026)', () => {
     for (const m of WEG_MATRICES) {
-      for (const r of m.groups.flatMap(wegGroupRows)) {
+      for (const r of wegMatrixRows(m)) {
         for (const [station, c] of Object.entries(r.cells)) {
           if (c !== 'stellungnahme-teils') continue
           expect(wegCellLabel(r, c), r.id).toMatch(/ in manchen Fällen möglich$/)
@@ -180,7 +182,7 @@ describe('wege matrix', () => {
   })
 })
 
-const rowsOf = (m: (typeof WEG_MATRICES)[number]) => m.groups.flatMap(wegGroupRows)
+const rowsOf = (m: (typeof WEG_MATRICES)[number]) => wegMatrixRows(m)
 const rowOf = (m: (typeof WEG_MATRICES)[number], id: string) => rowsOf(m).find((r) => r.id === id)!
 
 describe('the matrices with rails of their own (16.11.2026)', () => {
@@ -205,13 +207,12 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     }
     expect(WEG_SECTIONS.bund.map((sec) => sec.label)).toEqual(['Gesetz aus einem Entwurf eines Ministeriums', 'Gesetz ohne Entwurf', 'Nach jedem Gesetz möglich', 'Verordnung', 'Vertrag'])
     expect(WEG_SECTIONS.land.map((sec) => sec.label)).toEqual(['Landesgesetz aus einem Entwurf', 'Landesgesetz ohne Entwurf', 'Nach jedem Landesgesetz möglich', 'Verordnung'])
-    // The matrix carries them under its one bar.
+    // The matrix carries them as its blocks, in that order.
     for (const m of NATIONAL_MATRICES) {
-      expect(m.groups).toHaveLength(1)
-      expect(m.groups[0]!.blocks.map((b) => b.label)).toEqual(WEG_SECTIONS[m.id as 'bund' | 'land'].map((sec) => sec.label))
+      expect(m.blocks.map((b) => b.label)).toEqual(WEG_SECTIONS[m.id as 'bund' | 'land'].map((sec) => sec.label))
     }
-    // The other matrices: one block without a heading under their bar.
-    for (const m of [ANLIEGEN_MATRIX, EU_MATRIX, ECI_MATRIX]) expect(m.groups.flatMap((g) => g.blocks.map((b) => b.label))).toEqual([null])
+    // The other matrices: one block without a heading, directly under the table's head.
+    for (const m of [ANLIEGEN_MATRIX, EU_MATRIX, ECI_MATRIX]) expect(m.blocks.map((b) => b.label)).toEqual([null])
   })
 
   it('names a row by how it goes on under its heading, and in full where it stands alone (07.12.2026)', () => {
@@ -243,7 +244,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     for (const s of WEG_MATRICES.flatMap((m) => m.stations)) expect(wegHeaderLabel(s.label).replaceAll('\u00AD', '')).toBe(s.label)
   })
 
-  it('the first column is „Weg" in every matrix: the bar under it names whose ways (16.11.2026)', () => {
+  it('the first column is „Weg" in every matrix: the heading above the box names whose ways (16.11.2026)', () => {
     expect(new Set(WEG_MATRICES.map((m) => m.pathColumn))).toEqual(new Set(['Weg']))
   })
 
@@ -251,7 +252,6 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     const [bund, land] = NATIONAL_MATRICES
     expect(bund!.stations.map((s) => s.label)).toEqual(['Entwurf', 'Begutachtung', 'Regierungsvorlage', 'Parlament', 'Bundesgesetzblatt'])
     expect(land!.stations.map((s) => s.label)).toEqual(['Entwurf', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Landesgesetzblatt'])
-    expect(NATIONAL_MATRICES.flatMap((m) => m.groups.map((g) => g.note))).toEqual([null, null])
     // A Länder header opens the Länder's list, as the Länder rows do; the Bund's opens the Bund's.
     expect(bund!.stations.map((s) => s.href)).toEqual(WEG_STATIONS.map((s) => s.href))
     for (const s of bund!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${BUND_DRAFTS_PATH}\\?station=\\w+$`))
@@ -328,7 +328,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(br.stationLabels).toEqual({ nationalrat: 'Bundesrat' })
     expect(wegCellLabel(br, 'stellungnahme')).toBe('Unterstützung und Stellungnahme möglich')
     expect(br.source?.href).toMatch(/^https:\/\/www\.parlament\.gv\.at\//)
-    expect(ANLIEGEN_MATRIX.groups[0]!.label).toBe('Anliegen an das Parlament')
+    expect(ANLIEGEN_MATRIX.title).toBe('Anliegen an das Parlament')
   })
 
   it('Petition, Bürgerinitiative, Volksbegehren and Petition an den Bundesrat link to their kind on /anliegen', () => {
@@ -390,6 +390,8 @@ describe('instruments the monitor does not follow', () => {
   it('the heading says what the list is, and the lede no longer lists what is followed', () => {
     expect(WEGE_COPY.instrumentsHeading).toBe('Nicht im Monitor')
     expect(WEGE_COPY.instrumentsLede).not.toMatch(/Petition|Konsultation|Bürgerinitiativ/)
+    // A paragraph of its own under the heading since 11.12.2026, so a sentence, not a fragment after a colon.
+    expect(WEGE_COPY.instrumentsLede).toMatch(/^[A-ZÄÖÜ].*\.$/)
   })
 })
 
@@ -536,8 +538,15 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
     // The EU's lede of 16.11.2026 lives on in the one lede: a text walks to Geltung or Umsetzung, an Anliegen is no text that comes to apply.
     expect(page.lede).toMatch(/gilt oder umgesetzt wird/)
     expect(page.lede).toMatch(/Anliegen/)
-    // The Parliament's video is the Bund's and says so.
-    expect(page.explainer?.lead).toBe('So entsteht ein Bundesgesetz:')
+  })
+
+  it('the Parliament\'s video is the Bund\'s table\'s and says so: under its title, on no other table (11.12.2026)', () => {
+    const [bund] = NATIONAL_MATRICES
+    expect(bund!.explainer?.lead).toBe('So entsteht ein Bundesgesetz:')
+    expect(page.groups.find((g) => g.id === 'bund')!.matrices[0]).toBe(bund)
+    expect(wegePageMatrices(page).filter((m) => m.explainer).map((m) => m.id)).toEqual(['bund'])
+    // Linked, never embedded: an official page.
+    expect(bund!.explainer!.href).toMatch(/^https:\/\/www\.parlament\.gv\.at\//)
   })
 
   it('has three groups, EU, Bund, Länder, under the header\'s words, each with its id', () => {
@@ -548,9 +557,32 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
     // „Anliegen an das Parlament" is the Bund's, as its address says.
     expect(matricesOf('bund')).toEqual(['bund', 'anliegen'])
     expect(matricesOf('laender')).toEqual(['land'])
-    // The level's word is the bar of its group's first matrix.
-    for (const g of page.groups) expect(g.matrices[0]!.groups[0]!.label, g.id).toBe(g.label)
     for (const level of SITE_LEVELS) expect(wegeGroupHref(level)).toBe(`/wege#${level}`)
+  })
+
+  it('names every table by a level page\'s name, each once, never typed a second time (11.12.2026)', () => {
+    expect(Object.fromEntries(WEG_MATRICES.map((m) => [m.id, m.title]))).toEqual({
+      eu: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
+      eci: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
+      bund: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
+      anliegen: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
+      land: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+    })
+    expect(wegePageMatrices(page).map((m) => m.title)).toEqual(['Vorhaben der EU', 'Anliegen an die EU', 'Entwürfe des Bundes', 'Anliegen an das Parlament', 'Entwürfe der Länder'])
+    const titles = WEG_MATRICES.map((m) => m.title)
+    expect(new Set(titles).size).toBe(titles.length)
+    // The words come from `LEVEL_PAGE_NAME_DE`; the module that builds the tables does not spell them out.
+    const source = readFileSync(new URL('../app/utils/wege.ts', import.meta.url), 'utf8')
+    for (const t of titles) for (const q of [`'${t}'`, `\`${t}\``, `"${t}"`]) expect(source, t).not.toContain(q)
+  })
+
+  it('shows a table\'s title above its box only where its level holds several; a subgroup\'s heading on the rails stands one below (11.12.2026)', () => {
+    expect(page.groups.filter((g) => wegeTitlesShown(g)).map((g) => g.id)).toEqual(['eu', 'bund'])
+    expect(page.groups.map((g) => wegBlockHeadingLevel(g))).toEqual([4, 4, 3])
+    expect(wegeTitlesShown({ matrices: [] })).toBe(false)
+    expect(wegeTitlesShown({ matrices: [EU_MATRIX] })).toBe(false)
+    expect(wegeTitlesShown({ matrices: [EU_MATRIX, ECI_MATRIX] })).toBe(true)
+    expect(wegBlockHeadingLevel({ matrices: [NATIONAL_MATRICES[1]!] })).toBe(3)
   })
 
   it('keeps every matrix and instrument tagged with its jurisdiction, each level read from its own', () => {
@@ -647,8 +679,8 @@ describe('euWegFor', () => {
 
 describe('every blue mark links to where that can be done now (16.11.2026)', () => {
   /** Every blue cell of every matrix, as `matrix/row/station → link`. */
-  const links = Object.fromEntries(WEG_MATRICES.flatMap((m) => m.groups.flatMap((g) => wegGroupRows(g).flatMap((r) =>
-    m.stations.filter((st) => r.cells[st.id] === 'stellungnahme').map((st) => [`${m.id}/${r.id}/${st.id}`, wegCellHref(r, st.id)])))))
+  const links = Object.fromEntries(WEG_MATRICES.flatMap((m) => wegMatrixRows(m).flatMap((r) =>
+    m.stations.filter((st) => r.cells[st.id] === 'stellungnahme').map((st) => [`${m.id}/${r.id}/${st.id}`, wegCellHref(r, st.id)]))))
 
   it('pins each link, or none with the reason at the row', () => {
     expect(links).toEqual({
@@ -687,7 +719,7 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
     })
   })
   it('links no mark but the blue one', () => {
-    for (const m of WEG_MATRICES) for (const g of m.groups) for (const r of wegGroupRows(g)) for (const st of m.stations) {
+    for (const m of WEG_MATRICES) for (const r of wegMatrixRows(m)) for (const st of m.stations) {
       if (r.cells[st.id] !== 'stellungnahme') expect(wegCellHref(r, st.id)).toBeNull()
     }
   })
@@ -708,13 +740,13 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
   })
   it('names where it leads, the row\'s own words first', () => {
     const [bund] = NATIONAL_MATRICES
-    const row = wegGroupRows(bund!.groups[0]!).find((r) => r.id === 'antrag-ohne-begutachtung')!
+    const row = wegMatrixRows(bund!).find((r) => r.id === 'antrag-ohne-begutachtung')!
     const parlament = bund!.stations.find((s) => s.id === 'parlament')!
     expect(wegCellLinkName(row, parlament)).toBe('Stellungnahme möglich: Initiativantrag ohne Entwurf, Parlament – offene anzeigen')
-    const eci = wegGroupRows(ECI_MATRIX.groups[0]!)[0]!
+    const eci = wegMatrixRows(ECI_MATRIX)[0]!
     expect(wegCellLinkName(eci, ECI_MATRIX.stations[1]!)).toBe('Unterstützung möglich: Europäische Bürgerinitiative, Sammlung – offene anzeigen')
     // A station the row names itself is said once.
-    const kommission = wegGroupRows(EU_MATRIX.groups[0]!).find((r) => r.id === 'eu-kommission')!
+    const kommission = wegMatrixRows(EU_MATRIX).find((r) => r.id === 'eu-kommission')!
     expect(wegCellLinkName(kommission, EU_MATRIX.stations[1]!)).toBe('Rückmeldung möglich: Rechtsakt der Kommission – offene anzeigen')
   })
 })

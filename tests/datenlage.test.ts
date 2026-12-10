@@ -46,7 +46,7 @@ import {
 import { LAND_CODES } from '../shared/utils/laender'
 import { COVERAGE_ROWS, LAND_COVERAGE } from '../shared/utils/laenderCoverage'
 import { LEVELS, LEVEL_LABEL_DE } from '../shared/utils/levels'
-import { WEG_LEVEL_LABEL } from '../app/utils/wege'
+import { SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 
 describe('datenlage', () => {
   it('gives every source a cell for every step', () => {
@@ -306,7 +306,9 @@ describe('the matrix of the overview (03.12.2026)', () => {
   it('takes its levels from the one list the site keeps, as /wege does', () => {
     expect(LEVELS).toEqual(['bund', 'land'])
     expect(LEVEL_LABEL_DE).toEqual({ bund: 'Bund', land: 'Länder' })
-    expect(WEG_LEVEL_LABEL).toBe(LEVEL_LABEL_DE)
+    // /wege heads its levels by the header's words, which read these.
+    expect(SITE_LEVEL_LABEL_DE.bund).toBe(LEVEL_LABEL_DE.bund)
+    expect(SITE_LEVEL_LABEL_DE.laender).toBe(LEVEL_LABEL_DE.land)
   })
 
   it('has the sources as rows under two bars: the Bund alone, then the nine Länder', () => {

@@ -1,8 +1,9 @@
 /**
  * The levels of a country's lawmaking the site follows, and their names
- * (03.12.2026): one list for every page that groups by level, so the bars
- * of `/wege` and of `/datenlage` say the same words. Until then `/wege`
- * kept them alone (`WEG_LEVEL_LABEL`, which reads them from here now).
+ * (03.12.2026): one list for every page that groups by level, so the
+ * level headings of `/wege` (through `SITE_LEVEL_LABEL_DE`) and the bars of
+ * `/datenlage` say the same words. Until 03.12.2026 `/wege` kept them
+ * alone.
  *
  * The EU is no level here: its lawmaking is a jurisdiction of its own
  * (`docs/decisions/routes.md`, „One page of ways per jurisdiction"). A

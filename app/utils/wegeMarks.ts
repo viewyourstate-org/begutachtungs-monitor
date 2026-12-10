@@ -44,16 +44,9 @@ export const WEG_MARK_CLASS: Record<WegCell, string> = {
 
 export const WEG_MARK_GLYPH: Record<WegCell, string> = { durch: '', stellungnahme: '', 'stellungnahme-teils': '', teils: '', entfaellt: '–' }
 
-/* A group's bar inside the card, at both widths: the page's ground as a
- * quiet band between the white rows, the name in the rows' size AND in the
- * rows' typeface (`font-sans`, 16.11.2026): the bar is a `th` in a table
- * and an `h2` elsewhere, and the base style sets every h2 in the heading
- * serif — so „Nicht im Monitor" stood in another typeface than the bars
- * above it. */
-export const WEG_SECTION_BAR = 'border-b border-hairline bg-page px-4 py-2 text-left font-sans text-sm font-semibold text-ink'
-
-/* A subgroup's heading under the group's bar (07.12.2026, `WEG_SECTIONS`):
- * quieter than the bar, on the rows' white, the start of the rows under it
- * in the secondary ink; the hairline under it ties it to them. Same
- * typeface rule as the bar: a `th` and an `h3`. */
+/* A subgroup's heading inside a table's box (07.12.2026, `WEG_SECTIONS`):
+ * quiet, on the rows' white, the start of the rows under it in the
+ * secondary ink; the hairline under it ties it to them. In the rows'
+ * typeface (`font-sans`), as a `th` in the table and as an h3 or h4 on the
+ * rails. */
 export const WEG_SUBSECTION_HEAD = 'border-b border-hairline px-4 pt-4 pb-2 text-left font-sans text-sm font-medium text-ink-secondary'

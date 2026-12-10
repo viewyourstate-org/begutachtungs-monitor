@@ -45,8 +45,8 @@
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
 import { gapDe } from '#shared/utils/gaps'
-import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import type { Level } from '#shared/utils/levels'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER, GAZETTE_NAME, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -252,20 +252,6 @@ const anliegenListHref = (kind: AnliegenKind): string => `${BUND_ANLIEGEN_PATH}?
  * Bundesrat. Their plain link landed on an empty list (measured
  * 16.11.2026: none open of either), and a row's link should show the kind. */
 const anliegenListAllHref = (kind: AnliegenKind): string => `${anliegenListHref(kind)}&alle=1`
-
-/** A group's bar: the site's level names (`LEVEL_LABEL_DE`, 03.12.2026), so `/datenlage`'s bars read the same words. */
-export const WEG_LEVEL_LABEL: Record<WegLevel, string> = LEVEL_LABEL_DE
-
-/**
- * What a group's bar adds to its name. Nothing since 16.11.2026: the
- * Länder's sentence („Parlament ist hier der Landtag, kundgemacht wird im
- * Landesgesetzblatt") became the Länder matrix's own column names
- * (`WEG_LEVEL_STATION_LABEL`).
- */
-export const WEG_LEVEL_NOTE: Record<WegLevel, string | null> = {
-  bund: null,
-  land: null,
-}
 
 /**
  * The last two stations by their names at each level (16.11.2026): Bund
@@ -839,12 +825,10 @@ function wegById(id: WegId): Weg {
   return weg
 }
 
-/** The level groups in table order, each as its subgroups (`WEG_SECTIONS`). */
-export function wegGroups(): { level: WegLevel; label: string; note: string | null; blocks: WegMatrixBlock<Weg>[] }[] {
+/** The national levels in table order, each as its subgroups (`WEG_SECTIONS`). */
+export function wegGroups(): { level: WegLevel; blocks: WegMatrixBlock<Weg>[] }[] {
   return (['bund', 'land'] as const).map((level) => ({
     level,
-    label: WEG_LEVEL_LABEL[level],
-    note: WEG_LEVEL_NOTE[level],
     blocks: WEG_SECTIONS[level].map((sec) => ({ key: sec.key, label: sec.label, rows: sec.rows.map(wegById) })),
   }))
 }
@@ -886,7 +870,7 @@ export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
 
 /**
  * A matrix of `/wege` (16.11.2026): the stations of one rail as columns,
- * its kinds of path as rows in groups. The national matrix (`WEGE`) is the
+ * its kinds of path as rows, in blocks. The national matrix (`WEGE`) is the
  * first; an EU act, a European Citizens' Initiative and an Anliegen an das
  * Parlament each have their own, because each walks the rail of its own
  * page and none of them is a sixth station of the national one
@@ -911,9 +895,9 @@ export interface WegMatrixRow {
   label: string
   note: string | null
   /**
-   * The note itself as a link, where its words name what another group
+   * The note itself as a link, where its words name what another level
    * shows — the seam between two jurisdictions, at the row where a law
-   * crosses („Umsetzung durch Bund oder Land" → the Bund's group).
+   * crosses („Umsetzung durch Bund oder Land" → the Bund's section).
    * Absent where the note is plain text.
    */
   noteHref?: string
@@ -941,10 +925,10 @@ export interface WegMatrixRow {
 }
 
 /**
- * Rows under a group's bar: under a heading of their own (a subgroup,
- * `WEG_SECTIONS`), or, with `label` null, directly under the bar. One shape
- * for every matrix (branch review, 07.12.2026), so the matrix draws one way
- * and a row stands in exactly one place.
+ * Rows of a matrix: under a heading of their own (a subgroup,
+ * `WEG_SECTIONS`), or, with `label` null, directly under the table's head.
+ * One shape for every matrix (branch review, 07.12.2026), so the matrix
+ * draws one way and a row stands in exactly one place.
  */
 export interface WegMatrixBlock<R extends WegMatrixRow = WegMatrixRow> {
   key: string
@@ -952,36 +936,48 @@ export interface WegMatrixBlock<R extends WegMatrixRow = WegMatrixRow> {
   rows: R[]
 }
 
-export interface WegMatrixGroup {
-  key: string
-  label: string
-  /** What the group's bar adds to its name, as `WEG_LEVEL_NOTE` does. */
-  note: string | null
-  blocks: WegMatrixBlock[]
+/** A matrix's rows in their order, across its blocks. */
+export function wegMatrixRows(matrix: Pick<WegMatrix, 'blocks'>): WegMatrixRow[] {
+  return matrix.blocks.flatMap((b) => b.rows)
 }
 
-/** A group's rows in their order, across its blocks. */
-export function wegGroupRows(group: Pick<WegMatrixGroup, 'blocks'>): WegMatrixRow[] {
-  return group.blocks.flatMap((b) => b.rows)
+/** Rows that stand directly under the table's head: one block without a heading. */
+function wegPlainBlocks(key: string, rows: WegMatrixRow[]): WegMatrixBlock[] {
+  return [{ key, label: null, rows }]
 }
 
-/** A group whose rows stand directly under its bar: one block without a heading. */
-function wegPlainGroup(g: { key: string; label: string; note: string | null; rows: WegMatrixRow[] }): WegMatrixGroup {
-  return { key: g.key, label: g.label, note: g.note, blocks: [{ key: g.key, label: null, rows: g.rows }] }
-}
-
+/**
+ * NO GROUP LAYER SINCE 11.12.2026. Until then a matrix held its rows in
+ * groups, each with a bar inside the table that carried a name („EU",
+ * „Europäische Bürgerinitiative", „Bund", „Anliegen an das Parlament",
+ * „Länder") and a note that was null in every matrix; every matrix had
+ * exactly one. The page now names each table by a heading above its box
+ * (`title`), so the bar, its name and its note went, and the blocks hang
+ * from the matrix directly.
+ */
 export interface WegMatrix {
   id: string
   /** Whose ways: the EU's or the country's. */
   jurisdiction: WegeJurisdiction
-  /** The header's level whose group on the page holds it (`WEGE_PAGE.groups`), one of its jurisdiction's (`WEGE_LEVEL_JURISDICTION`). */
+  /** The header's level whose section on the page holds it (`WEGE_PAGE.groups`), one of its jurisdiction's (`WEGE_LEVEL_JURISDICTION`). */
   level: SiteLevel
+  /**
+   * The table's name on the page, in the words of the level's page that
+   * lists the same things (`LEVEL_PAGE_NAME_DE`): „Vorhaben der EU",
+   * „Anliegen an die EU", „Entwürfe des Bundes", „Anliegen an das
+   * Parlament", „Entwürfe der Länder". It stands above the table's box
+   * where its level holds several tables (`wegeTitlesShown`); a level with
+   * one is named by its own heading.
+   */
+  title: string
   /** The table's caption, for a screen reader. */
   caption: string
-  /** The head of the rows' column: „Weg" in every matrix (16.11.2026) — the bar under it says whose ways. */
+  /** The head of the rows' column: „Weg" in every matrix (16.11.2026) — the heading above the box says whose ways. */
   pathColumn: string
   stations: WegMatrixStation[]
-  groups: WegMatrixGroup[]
+  blocks: WegMatrixBlock[]
+  /** An official explainer of the table's process, under its title and above its box; null where none (`WegeExplainer`). */
+  explainer: WegeExplainer | null
 }
 
 /** What a cell of a row says in words: a blue mark in the row's own way to take part, any other mark in the matrix's words. */
@@ -1069,6 +1065,48 @@ const EU_UMSETZUNG_HREF = `${EU_COUNTRY_PATH}#eu-umsetzung`
 export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe des Bundes, die EU-Recht umsetzen', href: `${BUND_DRAFTS_PATH}?eu=umsetzung` } as const
 
 /**
+ * An official explainer of a table's process, linked and never embedded: an
+ * embedded player would be a third-party resource at runtime, and the video
+ * is the publisher's work (© Parlamentsdirektion/Newsroom).
+ *
+ * `note` says what the explainer no longer covers. The Parliament's video of
+ * January 2020 was checked against the B-VG and the GOG-NR on 22.11.2026 and
+ * still holds, but it places public comment at the Ministerialentwurf alone;
+ * § 23b GOG-NR (BGBl. I 63/2021) added the parliamentary procedure on
+ * 01.08.2021, the very window this monitor shows.
+ *
+ * IT BELONGS TO THE TABLE IT EXPLAINS (11.12.2026): the Bund's
+ * (`WegMatrix.explainer`), drawn under the title „Entwürfe des Bundes" and
+ * above that table's box, as a block's sentence stands under its heading
+ * on the level pages. From 22.11.2026 it stood in the page's head, from
+ * 10.12.2026 above the EU's tables although it is the Bund's: one card held
+ * every table under bars that carried a name and nothing else, so no table
+ * had a place for a sentence. With a heading above each box it has one.
+ */
+export interface WegeExplainer {
+  lead: string
+  label: string
+  href: string
+  /** Between the two links: length, year and the word leading to the second. */
+  detail: string
+  signLanguage: { label: string; href: string }
+  note: string
+}
+
+/* The Parliament's „Parlament erklärt" on how a Bundesgesetz comes about. */
+const BUNDESGESETZ_EXPLAINER: WegeExplainer = {
+  lead: 'So entsteht ein Bundesgesetz:',
+  label: 'Video des Parlaments',
+  href: 'https://www.parlament.gv.at/aktuelles/mediathek/videos/parlament-erklaert-folge-5',
+  detail: '(3 Min., 2020), auch',
+  signLanguage: {
+    label: 'in Gebärdensprache',
+    href: 'https://www.parlament.gv.at/services/barrierefreiheit/gebaerdensprache',
+  },
+  note: 'Seit August 2021 sind Stellungnahmen auch noch während der Behandlung im Parlament möglich.',
+}
+
+/**
  * A. The national matrices as `WegMatrix`: the five stations, once for the
  * Bund and once for the Länder, each under its own header
  * (`WEG_LEVEL_STATION_LABEL`). A Länder header leads to the Länder's list,
@@ -1078,20 +1116,29 @@ const CAPTION_BY_LEVEL: Record<WegLevel, string> = {
   bund: 'Wege zum Bundesgesetz und zur Verordnung des Bundes, nach Station',
   land: 'Wege zum Landesgesetz und zur Verordnung eines Landes, nach Station',
 }
-/* A row's level by the site's levels: the Länder's matrix stands in the group „Länder". */
+/* A row's level by the site's levels: the Länder's matrix stands in the section „Länder". */
 const SITE_LEVEL_OF: Record<WegLevel, SiteLevel> = { bund: 'bund', land: 'laender' }
+/* Each national table's name: its level's list of Entwürfe. */
+const NATIONAL_TITLE: Record<WegLevel, string> = {
+  bund: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
+  land: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+}
+/* The explainer is the Bund's: the video tells how a Bundesgesetz comes about. */
+const NATIONAL_EXPLAINER: Record<WegLevel, WegeExplainer | null> = { bund: BUNDESGESETZ_EXPLAINER, land: null }
 
 export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
   id: g.level,
   jurisdiction: WEGE_STATE,
   level: SITE_LEVEL_OF[g.level],
+  title: NATIONAL_TITLE[g.level],
   caption: CAPTION_BY_LEVEL[g.level],
   pathColumn: 'Weg',
   stations: wegStationsOf(g.level).map((s) => ({
     ...s,
     label: WEG_LEVEL_STATION_LABEL[g.level][s.id] ?? s.label,
   })),
-  groups: [{ key: g.level, label: g.label, note: g.note, blocks: g.blocks }],
+  blocks: g.blocks,
+  explainer: NATIONAL_EXPLAINER[g.level],
 }))
 
 /**
@@ -1120,104 +1167,97 @@ export const EU_MATRIX: WegMatrix = {
   id: 'eu',
   jurisdiction: 'eu',
   level: 'eu',
+  title: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
   caption: 'Wege eines EU-Rechtsakts, nach Station',
   pathColumn: 'Weg',
   stations: EU_STATIONS,
-  groups: [wegPlainGroup({
-    key: 'eu',
-    // The level's word since 10.12.2026, as „Bund" and „Länder" head their
-    // matrices: it opens the page's group „EU". „EU-Rechtsakt" until then;
-    // the rows say which act, the caption keeps the word.
-    label: SITE_LEVEL_LABEL_DE.eu,
-    // No note (16.11.2026): where one gives feedback is the legend's blue and the rows' link, as in every other bar.
-    note: null,
-    rows: [
-      /* A directive on a legislative proposal.
-       *  - Konsultation: blue — Art. 11 Abs. 3 EUV, COM(2021) 219: Sondierung
-       *    (call for evidence) and öffentliche Konsultation, „jede Person"
-       *    (wege-zu-einer-rechtsnorm.md, „Wo man sich äußern kann", EU;
-       *    eu-zyklus.md § 3). Not every proposal had one (the portal holds
-       *    proposals from 2017, eu-zyklus.md § 2.4: 29 of 36 found) — the
-       *    blue mark stands for the windows the row holds, as a
-       *    Verordnungsentwurf's Begutachtung does in the national matrix.
-       *  - Vorschlag: blue — the feedback period on the adopted proposal
-       *    (eu-zyklus.md § 3, „Angenommener Vorschlag", jede Person; § 2.4:
-       *    present in all 29 initiatives found).
-       *  - Parlament und Rat: passed, no channel for individuals (eu-zyklus.md
-       *    § 3; the proposal's page says so, `noChannel` in euInitiative.ts).
-       *    Under a special procedure the Council decides alone and the rail
-       *    names the station „Rat" (`decisionStation`); passed either way.
-       *  - Amtsblatt: passed (eu-zyklus.md § 2.4, station 4).
-       *  - Umsetzung: passed — Art. 288 AEUV, a directive needs a national
-       *    act (wege-zu-einer-rechtsnorm.md, „EU"); where a Stellungnahme is
-       *    possible then is the national matrix's, so no mark here.
-       * The seam (16.11.2026): the note's own words, „Umsetzung durch Bund
-       * oder Land", link the Bund's and the Länder's ways — the place where
-       * the law crosses. The country's page until 10.12.2026; since then
-       * the Bund's group further down the same page, the first the
-       * directive enters, the Länder's following it. */
-      {
-        id: 'eu-richtlinie',
-        label: 'Richtlinie',
-        note: 'Umsetzung durch Bund oder Land',
-        noteHref: wegeGroupHref('bund'),
-        noteLink: EU_IMPLEMENTING_LIST,
-        notFollowed: null,
-        cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
-        href: EU_UMSETZUNG_HREF,
-        // The marks lead to the open windows, as both station headers do (16.11.2026).
-        openHref: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung',
-        stationLabels: { wirkung: EU_RAIL_DE.name.umsetzung },
-      },
-      /* A regulation on a legislative proposal: the directive's cells, the
-       * last station „Geltung" — Art. 288 AEUV, it applies directly; the
-       * national rules that accompany it are drafts of the national matrix
-       * (wege-zu-einer-rechtsnorm.md, „EU"). Sources of the other cells as
-       * above. */
-      {
-        id: 'eu-verordnung',
-        label: 'Verordnung',
-        note: 'gilt unmittelbar',
-        noteLink: null,
-        notFollowed: null,
-        cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
-        href: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung',
-        stationLabels: { wirkung: EU_RAIL_DE.name.geltung },
-      },
-      /* A delegated or implementing act of the Commission.
-       *  - Konsultation: `stellungnahme-teils` — the initiative's rail shows
-       *    it only where the portal holds a period before the draft
-       *    (`showConsultation`, euInitiative.ts); no memo says such acts
-       *    have one, and where one is held anyone can give feedback
-       *    (eu-zyklus.md § 3, „Fahrplan / Aufforderung zur Stellungnahme",
-       *    „jede Person").
-       *  - Vorschlag: at its place the Commission's own station, „Rechtsakt
-       *    der Kommission" (euInitiative.ts, track `kommission`), with the
-       *    feedback on the draft act: blue — eu-zyklus.md § 3 („Entwurf
-       *    eines delegierten oder Durchführungsrechtsakts", jede Person) and
-       *    wege-zu-einer-rechtsnorm.md („Rückmeldung … zu Entwürfen
-       *    delegierter und Durchführungsrechtsakte"). Its length is open in
-       *    both memos; that it has one is not.
-       *  - Parlament und Rat: none — eu-zyklus.md § 2.4 („hat keine
-       *    Stationen 2 und 3 in dieser Form"); the act's rail omits them
-       *    (`euRailView`, `commission`).
-       *  - Amtsblatt, Umsetzung oder Geltung: passed (`euRailView`, the rail
-       *    of an act of the Commission). */
-      {
-        id: 'eu-kommission',
-        label: 'Rechtsakt der Kommission',
-        note: 'delegiert oder zur Durchführung; Rückmeldung zum Entwurf',
-        noteLink: null,
-        notFollowed: null,
-        cells: euCells('stellungnahme-teils', 'stellungnahme', 'entfaellt', 'durch', 'durch'),
-        href: EU_FENSTER_HREF,
-        takePart: 'Rückmeldung',
-        stationLabels: { vorschlag: 'Rechtsakt der Kommission' },
-      },
-    ],
-  })],
+  explainer: null,
+  blocks: wegPlainBlocks('eu', [
+    /* A directive on a legislative proposal.
+     *  - Konsultation: blue — Art. 11 Abs. 3 EUV, COM(2021) 219: Sondierung
+     *    (call for evidence) and öffentliche Konsultation, „jede Person"
+     *    (wege-zu-einer-rechtsnorm.md, „Wo man sich äußern kann", EU;
+     *    eu-zyklus.md § 3). Not every proposal had one (the portal holds
+     *    proposals from 2017, eu-zyklus.md § 2.4: 29 of 36 found) — the
+     *    blue mark stands for the windows the row holds, as a
+     *    Verordnungsentwurf's Begutachtung does in the national matrix.
+     *  - Vorschlag: blue — the feedback period on the adopted proposal
+     *    (eu-zyklus.md § 3, „Angenommener Vorschlag", jede Person; § 2.4:
+     *    present in all 29 initiatives found).
+     *  - Parlament und Rat: passed, no channel for individuals (eu-zyklus.md
+     *    § 3; the proposal's page says so, `noChannel` in euInitiative.ts).
+     *    Under a special procedure the Council decides alone and the rail
+     *    names the station „Rat" (`decisionStation`); passed either way.
+     *  - Amtsblatt: passed (eu-zyklus.md § 2.4, station 4).
+     *  - Umsetzung: passed — Art. 288 AEUV, a directive needs a national
+     *    act (wege-zu-einer-rechtsnorm.md, „EU"); where a Stellungnahme is
+     *    possible then is the national matrix's, so no mark here.
+     * The seam (16.11.2026): the note's own words, „Umsetzung durch Bund
+     * oder Land", link the Bund's and the Länder's ways — the place where
+     * the law crosses. The country's page until 10.12.2026; since then
+     * the Bund's group further down the same page, the first the
+     * directive enters, the Länder's following it. */
+    {
+      id: 'eu-richtlinie',
+      label: 'Richtlinie',
+      note: 'Umsetzung durch Bund oder Land',
+      noteHref: wegeGroupHref('bund'),
+      noteLink: EU_IMPLEMENTING_LIST,
+      notFollowed: null,
+      cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
+      href: EU_UMSETZUNG_HREF,
+      // The marks lead to the open windows, as both station headers do (16.11.2026).
+      openHref: EU_FENSTER_HREF,
+      takePart: 'Rückmeldung',
+      stationLabels: { wirkung: EU_RAIL_DE.name.umsetzung },
+    },
+    /* A regulation on a legislative proposal: the directive's cells, the
+     * last station „Geltung" — Art. 288 AEUV, it applies directly; the
+     * national rules that accompany it are drafts of the national matrix
+     * (wege-zu-einer-rechtsnorm.md, „EU"). Sources of the other cells as
+     * above. */
+    {
+      id: 'eu-verordnung',
+      label: 'Verordnung',
+      note: 'gilt unmittelbar',
+      noteLink: null,
+      notFollowed: null,
+      cells: euCells('stellungnahme', 'stellungnahme', 'durch', 'durch', 'durch'),
+      href: EU_FENSTER_HREF,
+      takePart: 'Rückmeldung',
+      stationLabels: { wirkung: EU_RAIL_DE.name.geltung },
+    },
+    /* A delegated or implementing act of the Commission.
+     *  - Konsultation: `stellungnahme-teils` — the initiative's rail shows
+     *    it only where the portal holds a period before the draft
+     *    (`showConsultation`, euInitiative.ts); no memo says such acts
+     *    have one, and where one is held anyone can give feedback
+     *    (eu-zyklus.md § 3, „Fahrplan / Aufforderung zur Stellungnahme",
+     *    „jede Person").
+     *  - Vorschlag: at its place the Commission's own station, „Rechtsakt
+     *    der Kommission" (euInitiative.ts, track `kommission`), with the
+     *    feedback on the draft act: blue — eu-zyklus.md § 3 („Entwurf
+     *    eines delegierten oder Durchführungsrechtsakts", jede Person) and
+     *    wege-zu-einer-rechtsnorm.md („Rückmeldung … zu Entwürfen
+     *    delegierter und Durchführungsrechtsakte"). Its length is open in
+     *    both memos; that it has one is not.
+     *  - Parlament und Rat: none — eu-zyklus.md § 2.4 („hat keine
+     *    Stationen 2 und 3 in dieser Form"); the act's rail omits them
+     *    (`euRailView`, `commission`).
+     *  - Amtsblatt, Umsetzung oder Geltung: passed (`euRailView`, the rail
+     *    of an act of the Commission). */
+    {
+      id: 'eu-kommission',
+      label: 'Rechtsakt der Kommission',
+      note: 'delegiert oder zur Durchführung; Rückmeldung zum Entwurf',
+      noteLink: null,
+      notFollowed: null,
+      cells: euCells('stellungnahme-teils', 'stellungnahme', 'entfaellt', 'durch', 'durch'),
+      href: EU_FENSTER_HREF,
+      takePart: 'Rückmeldung',
+      stationLabels: { vorschlag: 'Rechtsakt der Kommission' },
+    },
+  ]),
 }
 
 /**
@@ -1240,39 +1280,36 @@ export const ECI_MATRIX: WegMatrix = {
   id: 'eci',
   jurisdiction: 'eu',
   level: 'eu',
+  title: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
   caption: 'Weg einer Europäischen Bürgerinitiative, nach Station',
   pathColumn: 'Weg',
   stations: ECI_STATIONS,
-  groups: [wegPlainGroup({
-    key: 'eci',
-    label: 'Europäische Bürgerinitiative',
-    note: null,
-    rows: [
-      /* Art. 11 Abs. 4 EUV; VO (EU) 2019/788 Art. 3 (memo, „Wo man sich
-       * äußern kann", EU).
-       *  - Registrierung: passed — every initiative in the register is
-       *    registered (REGISTERED on 28 of 28, docs/decisions.md, „The rail
-       *    comes from the register's progress").
-       *  - Sammlung: blue — Unionsbürger support it (memo, same row); the door
-       *    stands while the collection runs (decisions.md, „The door stands
-       *    only while the collection runs").
-       *  - Prüfung, Einreichung, Antwort der Kommission: `teils` — only an
-       *    initiative with a million signatures from a quarter of the Member
-       *    States goes on (Art. 3); measured VERIFICATION 7, SUBMITTED 5,
-       *    ANSWERED 4 of 28 (decisions.md). After a submission the answer is
-       *    owed within six months (Art. 15 Abs. 2): the row's note. */
-      {
-        id: 'eu-buergerinitiative',
-        label: 'Europäische Bürgerinitiative',
-        note: 'unterstützen; die Kommission antwortet binnen sechs Monaten mit Gründen',
-        noteLink: null,
-        notFollowed: null,
-        cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' },
-        href: EU_BUERGERINITIATIVEN_HREF,
-        takePart: 'Unterstützung',
-      },
-    ],
-  })],
+  explainer: null,
+  blocks: wegPlainBlocks('eci', [
+    /* Art. 11 Abs. 4 EUV; VO (EU) 2019/788 Art. 3 (memo, „Wo man sich
+     * äußern kann", EU).
+     *  - Registrierung: passed — every initiative in the register is
+     *    registered (REGISTERED on 28 of 28, docs/decisions.md, „The rail
+     *    comes from the register's progress").
+     *  - Sammlung: blue — Unionsbürger support it (memo, same row); the door
+     *    stands while the collection runs (decisions.md, „The door stands
+     *    only while the collection runs").
+     *  - Prüfung, Einreichung, Antwort der Kommission: `teils` — only an
+     *    initiative with a million signatures from a quarter of the Member
+     *    States goes on (Art. 3); measured VERIFICATION 7, SUBMITTED 5,
+     *    ANSWERED 4 of 28 (decisions.md). After a submission the answer is
+     *    owed within six months (Art. 15 Abs. 2): the row's note. */
+    {
+      id: 'eu-buergerinitiative',
+      label: 'Europäische Bürgerinitiative',
+      note: 'unterstützen; die Kommission antwortet binnen sechs Monaten mit Gründen',
+      noteLink: null,
+      notFollowed: null,
+      cells: { registrierung: 'durch', sammlung: 'stellungnahme', pruefung: 'teils', einreichung: 'teils', antwort: 'teils' },
+      href: EU_BUERGERINITIATIVEN_HREF,
+      takePart: 'Unterstützung',
+    },
+  ]),
 }
 
 /**
@@ -1313,108 +1350,104 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   // The Bund's, as its list's address says (`/bund/anliegen`): in the
   // Bund's group since 10.12.2026, after its matrix; before, after the Länder.
   level: 'bund',
+  // „an das Parlament" since 16.11.2026: the Petition an den Bundesrat is a row.
+  title: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
   caption: 'Wege eines Anliegens an das Parlament, nach Station',
   pathColumn: 'Weg',
   stations: ANLIEGEN_STATIONS,
-  groups: [wegPlainGroup({
-    key: 'anliegen',
-    // „an das Parlament" since 16.11.2026: the Petition an den Bundesrat is a row.
-    label: 'Anliegen an das Parlament',
-    // No note (16.11.2026): a bar carries its name only. The Fachausschuss is a fact of the one Anliegen that was forwarded, shown on its own page.
-    note: null,
-    rows: [
-      /* § 100 Abs. 1 Z 1 GOG-NR: handed in by a member of the Nationalrat.
-       *  - Eingebracht: passed (§ 100 Abs. 1 Z 1).
-       *  - Erste Lesung: none — the rail of a Petition has none
-       *    (`petitionSteps`; plan umsetzungsplan-petitionen-volksbegehren.md,
-       *    step 2).
-       *  - Ausschuss für Petitionen und Bürgerinitiativen: blue — electronic
-       *    support on Parliament's page (legal basis not found, memo
-       *    „Offen") and Stellungnahmen during its treatment, § 23b Abs. 2.
-       *    Its Erledigung, a report with one of three motions (§ 100c
-       *    Abs. 3), stands in this row of the rail.
-       *  - Nationalrat: passed — it takes note of the committee's
-       *    Sammelbericht (decisions.md, „Framing"). */
-      {
-        id: 'anliegen-petition',
-        label: 'Petition',
-        note: 'über Abgeordnete einbringen; der Ausschuss muss berichten',
-        noteLink: null,
-        source: PARLAMENT_PETITIONEN,
-        notFollowed: null,
-        cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
-        href: anliegenListHref('petition'),
-        takePart: 'Unterstützung und Stellungnahme',
-      },
-      /* § 100 Abs. 1 Z 2, Abs. 2 GOG-NR: 500 Austrian citizens from 16,
-       * signed by hand. Cells and their sources as the Petition's; the first
-       * signatory is informed of the outcome (§ 100d). */
-      {
-        id: 'anliegen-buergerinitiative',
-        label: 'Parlamentarische Bürgerinitiative',
-        note: 'mit 500 Unterschriften einbringen; der Ausschuss muss berichten',
-        noteLink: null,
-        source: PARLAMENT_PETITIONEN,
-        notFollowed: null,
-        cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
-        href: anliegenListHref('buergerinitiative'),
-        takePart: 'Unterstützung und Stellungnahme',
-      },
-      /* Art. 41 Abs. 2 B-VG; its way to a law is the row `volksbegehren` of
-       * the national matrix, which the note links instead of repeating it.
-       *  - Eingelangt: passed (Art. 41 Abs. 2: „dem Nationalrat zur
-       *    Behandlung vorzulegen").
-       *  - Erste Lesung: `teils` — only on the Nationalrat's decision (§ 69
-       *    GOG-NR, volksbegehren.md § 2); the rail shows it „only where
-       *    held".
-       *  - Ausschuss: blue, a Stellungnahme only — § 23b Abs. 1 GOG-NR; no
-       *    Unterstützung in the Nationalrat (`anliegenParticipation`); the
-       *    deadlines of § 24 GOG-NR; its committee's report is a fact of
-       *    this row (`volksbegehrenSteps`).
-       *  - Nationalrat: passed — the report is owed to it (§ 24 GOG-NR). */
-      {
-        id: 'anliegen-volksbegehren',
-        label: 'Volksbegehren',
-        note: 'der Nationalrat muss es in Fristen behandeln',
-        noteLink: { label: 'Weg zum Gesetz', href: `${wegHref('volksbegehren')}#weg-volksbegehren` },
-        notFollowed: null,
-        gap: VOLKSBEGEHREN_GAP,
-        cells: anliegenCells('durch', 'teils', 'stellungnahme', 'durch'),
-        href: anliegenListAllHref('volksbegehren'),
-        // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
-        openHref: anliegenListHref('volksbegehren'),
-        takePart: 'Stellungnahme',
-        stationLabels: { eingebracht: 'Eingelangt' },
-      },
-      /* § 25 GO-BR: handed in by a member of the Bundesrat (Abs. 1),
-       * assigned to its committee (Abs. 2). Its rail (`bundesratSteps`):
-       * Eingebracht · the committee (with its Erledigung) · Bundesrat.
-       *  - Erste Lesung: none.
-       *  - Ausschuss: blue — online support on Parliament's page („im
-       *    Nationalrat oder Bundesrat") and Stellungnahmen during the
-       *    treatment (`anliegenParticipation`, `WINDOW_NOTE_BR`). Its
-       *    Erledigung, in this row of the rail, is the committee's report
-       *    or, without one within six months, the forwarding to the
-       *    responsible member of the Bundesregierung (Abs. 3): 31 of 42
-       *    ended so, 10 with a report, 1 „gilt als zurückgezogen".
-       *  - Bundesrat (the column „Nationalrat"): `teils` — the plenary only
-       *    after a report. */
-      {
-        id: 'anliegen-petition-bundesrat',
-        label: 'Petition an den Bundesrat',
-        note: 'über Mitglieder des Bundesrates einbringen; ohne Bericht binnen sechs Monaten an die Regierung',
-        noteLink: null,
-        source: PARLAMENT_PETITIONEN,
-        notFollowed: null,
-        cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'teils'),
-        href: anliegenListAllHref('petition-bundesrat'),
-        // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
-        openHref: anliegenListHref('petition-bundesrat'),
-        takePart: 'Unterstützung und Stellungnahme',
-        stationLabels: { nationalrat: 'Bundesrat' },
-      },
-    ],
-  })],
+  explainer: null,
+  blocks: wegPlainBlocks('anliegen', [
+    /* § 100 Abs. 1 Z 1 GOG-NR: handed in by a member of the Nationalrat.
+     *  - Eingebracht: passed (§ 100 Abs. 1 Z 1).
+     *  - Erste Lesung: none — the rail of a Petition has none
+     *    (`petitionSteps`; plan umsetzungsplan-petitionen-volksbegehren.md,
+     *    step 2).
+     *  - Ausschuss für Petitionen und Bürgerinitiativen: blue — electronic
+     *    support on Parliament's page (legal basis not found, memo
+     *    „Offen") and Stellungnahmen during its treatment, § 23b Abs. 2.
+     *    Its Erledigung, a report with one of three motions (§ 100c
+     *    Abs. 3), stands in this row of the rail.
+     *  - Nationalrat: passed — it takes note of the committee's
+     *    Sammelbericht (decisions.md, „Framing"). */
+    {
+      id: 'anliegen-petition',
+      label: 'Petition',
+      note: 'über Abgeordnete einbringen; der Ausschuss muss berichten',
+      noteLink: null,
+      source: PARLAMENT_PETITIONEN,
+      notFollowed: null,
+      cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
+      href: anliegenListHref('petition'),
+      takePart: 'Unterstützung und Stellungnahme',
+    },
+    /* § 100 Abs. 1 Z 2, Abs. 2 GOG-NR: 500 Austrian citizens from 16,
+     * signed by hand. Cells and their sources as the Petition's; the first
+     * signatory is informed of the outcome (§ 100d). */
+    {
+      id: 'anliegen-buergerinitiative',
+      label: 'Parlamentarische Bürgerinitiative',
+      note: 'mit 500 Unterschriften einbringen; der Ausschuss muss berichten',
+      noteLink: null,
+      source: PARLAMENT_PETITIONEN,
+      notFollowed: null,
+      cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'durch'),
+      href: anliegenListHref('buergerinitiative'),
+      takePart: 'Unterstützung und Stellungnahme',
+    },
+    /* Art. 41 Abs. 2 B-VG; its way to a law is the row `volksbegehren` of
+     * the national matrix, which the note links instead of repeating it.
+     *  - Eingelangt: passed (Art. 41 Abs. 2: „dem Nationalrat zur
+     *    Behandlung vorzulegen").
+     *  - Erste Lesung: `teils` — only on the Nationalrat's decision (§ 69
+     *    GOG-NR, volksbegehren.md § 2); the rail shows it „only where
+     *    held".
+     *  - Ausschuss: blue, a Stellungnahme only — § 23b Abs. 1 GOG-NR; no
+     *    Unterstützung in the Nationalrat (`anliegenParticipation`); the
+     *    deadlines of § 24 GOG-NR; its committee's report is a fact of
+     *    this row (`volksbegehrenSteps`).
+     *  - Nationalrat: passed — the report is owed to it (§ 24 GOG-NR). */
+    {
+      id: 'anliegen-volksbegehren',
+      label: 'Volksbegehren',
+      note: 'der Nationalrat muss es in Fristen behandeln',
+      noteLink: { label: 'Weg zum Gesetz', href: `${wegHref('volksbegehren')}#weg-volksbegehren` },
+      notFollowed: null,
+      gap: VOLKSBEGEHREN_GAP,
+      cells: anliegenCells('durch', 'teils', 'stellungnahme', 'durch'),
+      href: anliegenListAllHref('volksbegehren'),
+      // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
+      openHref: anliegenListHref('volksbegehren'),
+      takePart: 'Stellungnahme',
+      stationLabels: { eingebracht: 'Eingelangt' },
+    },
+    /* § 25 GO-BR: handed in by a member of the Bundesrat (Abs. 1),
+     * assigned to its committee (Abs. 2). Its rail (`bundesratSteps`):
+     * Eingebracht · the committee (with its Erledigung) · Bundesrat.
+     *  - Erste Lesung: none.
+     *  - Ausschuss: blue — online support on Parliament's page („im
+     *    Nationalrat oder Bundesrat") and Stellungnahmen during the
+     *    treatment (`anliegenParticipation`, `WINDOW_NOTE_BR`). Its
+     *    Erledigung, in this row of the rail, is the committee's report
+     *    or, without one within six months, the forwarding to the
+     *    responsible member of the Bundesregierung (Abs. 3): 31 of 42
+     *    ended so, 10 with a report, 1 „gilt als zurückgezogen".
+     *  - Bundesrat (the column „Nationalrat"): `teils` — the plenary only
+     *    after a report. */
+    {
+      id: 'anliegen-petition-bundesrat',
+      label: 'Petition an den Bundesrat',
+      note: 'über Mitglieder des Bundesrates einbringen; ohne Bericht binnen sechs Monaten an die Regierung',
+      noteLink: null,
+      source: PARLAMENT_PETITIONEN,
+      notFollowed: null,
+      cells: anliegenCells('durch', 'entfaellt', 'stellungnahme', 'teils'),
+      href: anliegenListAllHref('petition-bundesrat'),
+      // The mark leads to the open ones (16.11.2026), the list's empty state saying when there are none.
+      openHref: anliegenListHref('petition-bundesrat'),
+      takePart: 'Unterstützung und Stellungnahme',
+      stationLabels: { nationalrat: 'Bundesrat' },
+    },
+  ]),
 }
 
 /** Every matrix: the national ones, then the objects with rails of their own. */
@@ -1543,16 +1576,14 @@ export const WEGE_COPY = {
    * Anliegen, the Citizens' Initiative among them, is no text that comes to
    * apply and ends with its Erledigung, the Commission's answer for a
    * Citizens' Initiative. The EU's page said the first half in its own lede
-   * from 16.11.2026; a bar carries its name only, so the sentence stands
-   * here for every group.
+   * from 16.11.2026; the sentence stands here for every level.
    */
   lede: 'Welche Stationen ein Text durchläuft, bis er gilt oder umgesetzt wird, und ein Anliegen, bis es erledigt ist – und wo Sie sich beteiligen können.',
-  // The jump links' name for a screen reader (10.12.2026): the three groups, in the header's words.
-  levelsNav: 'Ebenen auf dieser Seite',
   notFollowedPrefix: 'nicht im Monitor',
   selected: 'dieser Weg',
   instrumentsHeading: 'Nicht im Monitor',
-  instrumentsLede: 'weitere Wege, sich zu äußern, ohne Stationen',
+  // A paragraph under the heading since 11.12.2026, so a sentence; until then a fragment after the bar's colon.
+  instrumentsLede: 'Weitere Wege, sich zu äußern, ohne Stationen.',
   // The end of a blue mark's link name (`wegCellLinkName`, 16.11.2026).
   openLink: 'offene anzeigen',
 } as const
@@ -1562,11 +1593,12 @@ export const WEGE_COPY = {
 /* ------------------------------------------------------------------ */
 
 /**
- * A group of the page: one of the header's levels, under its word („EU",
- * „Bund", „Länder"), with its matrices. Each procedure keeps a table of its
- * own with its own stations — the levels cannot share columns — so the
- * group is the matrices in a row, the first headed by the level's word as
- * its bar. `id` is the group's anchor (`wegeGroupHref`), the level's key.
+ * A section of the page: one of the header's levels, under its word („EU",
+ * „Bund", „Länder") as the section's heading, with its matrices. Each
+ * procedure keeps a table of its own with its own stations — the levels
+ * cannot share columns — so a section holds a box per table, each named by
+ * its `title` where the level has several (`wegeTitlesShown`). `id` is the
+ * section's anchor (`wegeGroupHref`), the level's key.
  */
 export interface WegeGroup {
   id: SiteLevel
@@ -1603,38 +1635,10 @@ export interface WegePage {
   searchTitle: string
   lede: string
   description: string
-  /** An official explainer under the lede; null where the page has none. */
-  explainer: WegeExplainer | null
-  /** The groups, in the header's order (`SITE_LEVELS`). */
+  /** The levels' sections, in the header's order (`SITE_LEVELS`). */
   groups: readonly WegeGroup[]
-  /** The list „Nicht im Monitor", in the groups' order. */
+  /** The list „Nicht im Monitor", in the levels' order. */
   instruments: readonly WegInstrument[]
-}
-
-/**
- * An official explainer of the page's process, linked and never embedded: an
- * embedded player would be a third-party resource at runtime, and the video
- * is the publisher's work (© Parlamentsdirektion/Newsroom).
- *
- * `note` says what the explainer no longer covers. The Parliament's video of
- * January 2020 was checked against the B-VG and the GOG-NR on 22.11.2026 and
- * still holds, but it places public comment at the Ministerialentwurf alone;
- * § 23b GOG-NR (BGBl. I 63/2021) added the parliamentary procedure on
- * 01.08.2021, the very window this monitor shows.
- *
- * IT STAYS IN THE PAGE'S HEAD (10.12.2026), above the EU's group, although
- * it is the Bund's: the card's bars carry a name and nothing else, so a
- * group has no place for a sentence, and the line names its subject („So
- * entsteht ein Bundesgesetz"), so nobody takes it for the EU's.
- */
-export interface WegeExplainer {
-  lead: string
-  label: string
-  href: string
-  /** Between the two links: length, year and the word leading to the second. */
-  detail: string
-  signLanguage: { label: string; href: string }
-  note: string
 }
 
 /* An instrument's level by the header's: „Land" stands in the place of the Länder. */
@@ -1653,17 +1657,6 @@ export const WEGE_PAGE: WegePage = {
   lede: WEGE_COPY.lede,
   description:
     `Die Wege eines Rechtsakts der EU, eines Gesetzes oder einer Verordnung in ${EU_MEMBER_STATE_NAME_DE} – beim Bund und in den Ländern –, einer Europäischen Bürgerinitiative und eines Anliegens an das Parlament: Station für Station, und wo eine Rückmeldung, eine Stellungnahme oder eine Unterstützung möglich ist.`,
-  explainer: {
-    lead: 'So entsteht ein Bundesgesetz:',
-    label: 'Video des Parlaments',
-    href: 'https://www.parlament.gv.at/aktuelles/mediathek/videos/parlament-erklaert-folge-5',
-    detail: '(3 Min., 2020), auch',
-    signLanguage: {
-      label: 'in Gebärdensprache',
-      href: 'https://www.parlament.gv.at/services/barrierefreiheit/gebaerdensprache',
-    },
-    note: 'Seit August 2021 sind Stellungnahmen auch noch während der Behandlung im Parlament möglich.',
-  },
   groups: SITE_LEVELS.map((level) => ({
     id: level,
     label: SITE_LEVEL_LABEL_DE[level],
@@ -1690,7 +1683,27 @@ export function wegePageMatrices(page: WegePage): WegMatrix[] {
 
 /** Every row the page draws, in its order. */
 export function wegePageRows(page: WegePage): WegMatrixRow[] {
-  return wegePageMatrices(page).flatMap((m) => m.groups.flatMap(wegGroupRows))
+  return wegePageMatrices(page).flatMap(wegMatrixRows)
+}
+
+/**
+ * Whether a level's tables show their titles above their boxes
+ * (11.12.2026): only where the level holds several, so the reader can tell
+ * them apart („Vorhaben der EU", „Anliegen an die EU"). A level with one
+ * table, the Länder's, is named by its own heading, and a title under it
+ * would say the same twice.
+ */
+export function wegeTitlesShown(group: Pick<WegeGroup, 'matrices'>): boolean {
+  return group.matrices.length > 1
+}
+
+/**
+ * The heading level of a subgroup („Gesetz ohne Entwurf") where a table
+ * shows as rails: one below what stands above its box, an h4 under a
+ * table's title (h3), an h3 directly under the level's heading (h2).
+ */
+export function wegBlockHeadingLevel(group: Pick<WegeGroup, 'matrices'>): 3 | 4 {
+  return wegeTitlesShown(group) ? 4 : 3
 }
 
 /* The ways to take part the blue mark stands for, in the legend's order. */
