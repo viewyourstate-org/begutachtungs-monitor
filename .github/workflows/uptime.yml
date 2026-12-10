@@ -374,7 +374,7 @@ jobs:
           now=$(date -u '+%Y-%m-%d %H:%M UTC')
           prefix="Volksbegehren-Wortlaut nicht gelesen: "
           gh label create "$VB_LABEL" --repo "$GITHUB_REPOSITORY" --force \
-            --color D93F0B --description "A Volksbegehren's Wortlaut was refused by the reader's guards; opened and closed by the Uptime workflow" >/dev/null
+            --color D93F0B --description "A Volksbegehren's Wortlaut was refused by the reader; opened and closed by the Uptime workflow" >/dev/null
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" --state open \
                    --json number --jq '.[0].number // empty')
           title=""
