@@ -4,7 +4,7 @@
  * whose law is not known, a Volksbegehren before GP XXII — on the page of a
  * Vorlage or Antrag, on the page of an Anliegen and on the error page.
  * Treaties have a page since the same day (step 5); Petitionen,
- * Bürgerinitiativen and Volksbegehren since 15.11.2026, under `/anliegen`,
+ * Bürgerinitiativen and Volksbegehren since 15.11.2026, under `/anliegen/…`,
  * so the text names them among what is followed.
  *
  * The item exists at Parliament; the monitor has no page for it. Until this
@@ -16,6 +16,7 @@
  * Pure module: no Nuxt auto-imports.
  */
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { GP_RE } from '#shared/utils/gp'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
 
@@ -24,7 +25,7 @@ export const NOT_FOLLOWED_DE = {
   text: `Diesen Gegenstand führt das Parlament, der Monitor folgt ihm aber nicht auf einer eigenen Seite. Er folgt Regierungsvorlagen, Ausschussanträgen, Gesetzesanträgen aus dem Bundesrat, den Anträgen von Abgeordneten auf ein Bundesgesetz und Staatsverträgen, dazu Petitionen, Bürgerinitiativen und Volksbegehren im Nationalrat und Petitionen an den Bundesrat als ${ANLIEGEN_SECTION_DE}.`,
   link: 'Auf parlament.gv.at ansehen',
   /** Where a refused item is an Anliegen of a period the monitor does not follow: the section it follows them in. */
-  anliegenLink: { label: `Alle ${ANLIEGEN_SECTION_DE}`, href: ANLIEGEN_PATH },
+  anliegenLink: { label: `Alle ${ANLIEGEN_SECTION_DE}`, href: BUND_ANLIEGEN_PATH },
 } as const
 
 /**

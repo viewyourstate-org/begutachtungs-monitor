@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The „Zeitraum" select of a list, with a span of the reader's own as one
- * of its values (18.11.2026; /entwuerfe first, /anliegen the same day). The
+ * of its values (18.11.2026; /entwuerfe first, /bund/anliegen the same day). The
  * caller passes the periods and the span as it stands; this component draws
  * them, so every list with a Zeitraum looks and behaves the same.
  *

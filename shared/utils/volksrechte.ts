@@ -42,14 +42,14 @@
  * announcements (Landes-Verlautbarungsgesetz). The opened row names each.
  *
  * The monitor follows the Bund's Volksbegehren, Petitionen and
- * Bürgerinitiativen in Parliament (`/anliegen`) and none of the Länder's
+ * Bürgerinitiativen in Parliament (`/bund/anliegen`) and none of the Länder's
  * procedures (`docs/decisions/routes.md`); the section says both.
  *
  * Copy in German, out of the page's logic. Pure module.
  */
 import type { LandCode } from '../types'
-import { ANLIEGEN_PATH } from './anliegen'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
+import { BUND_ANLIEGEN_PATH } from './levelPaths'
 import { NOT_IN_CONSTITUTION, SHORT_NOT_REGULATED, rechtslageOpenLine, type LawText, type RechtslageCellMark, type RechtslageLegendLine, type RechtslageTableColumn, type RechtslageTableRow } from './rechtslage'
 
 /** The day every cell below was read at its source. */
@@ -61,7 +61,7 @@ export const VOLKSRECHTE_DE = {
   /** The intro in parts, its link between them. */
   intro: [
     { text: 'Wie Menschen selbst ein Gesetz verlangen oder über eines abstimmen können. Der Monitor verfolgt die Volksbegehren, Petitionen und Bürgerinitiativen des Bundes unter ' },
-    { text: 'Anliegen', to: ANLIEGEN_PATH },
+    { text: 'Anliegen', to: BUND_ANLIEGEN_PATH },
     { text: '.' },
   ],
   /**
@@ -86,7 +86,7 @@ export const VOLKSRECHTE_DE = {
   rowHeader: 'Bund oder Land',
   /** The link from a row's detail to the same Land in „Begutachtung", and the Bund's to its Anliegen. */
   otherTable: 'Begutachtung',
-  anliegen: { label: 'Volksbegehren, Petitionen und Bürgerinitiativen im Parlament', to: ANLIEGEN_PATH },
+  anliegen: { label: 'Volksbegehren, Petitionen und Bürgerinitiativen im Parlament', to: BUND_ANLIEGEN_PATH },
   begehren: 'Ein Gesetz verlangen',
   abstimmen: 'Über ein Gesetz abstimmen',
   basisHeading: 'Grundlagen',

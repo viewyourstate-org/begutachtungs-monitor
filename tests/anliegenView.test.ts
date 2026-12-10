@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AnliegenCounts, AnliegenDetail, AnliegenKind, AnliegenRow } from '../shared/types'
 import { anliegenStatementFormUrl, anliegenSupportFormUrl } from '../shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '../shared/utils/levelPaths'
 import { assembleAnliegenDetail, type AnliegenContent } from '../server/utils/parliament/anliegen'
 import {
   ANLIEGEN_BACK_DE,
@@ -437,7 +438,7 @@ describe('the topics under the title', () => {
     expect(line.links[0]).toEqual({
       label: 'Klima, Umwelt und Energie',
       // `alle=1`: open and closed alike, so the list holds the item the reader came from.
-      to: '/anliegen?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII&alle=1',
+      to: `${BUND_ANLIEGEN_PATH}?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII&alle=1`,
       title: 'Alle Anliegen zum Thema Klima, Umwelt und Energie anzeigen',
     })
     expect(labels(item(['Parlament und Demokratie', 'Bildung']))).toEqual(['Bildung'])
@@ -445,8 +446,8 @@ describe('the topics under the title', () => {
   })
 
   it('links a Petition an den Bundesrat into the period it arrived in', () => {
-    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', '2024-04-05'))!.links[0]!.to).toBe('/anliegen?thema=Soziales&gp=XXVII&alle=1')
-    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', null))!.links[0]!.to).toBe('/anliegen?thema=Soziales&alle=1')
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', '2024-04-05'))!.links[0]!.to).toBe(`${BUND_ANLIEGEN_PATH}?thema=Soziales&gp=XXVII&alle=1`)
+    expect(anliegenTopicLine(item(['Soziales'], 'petition-bundesrat', 'BR', null))!.links[0]!.to).toBe(`${BUND_ANLIEGEN_PATH}?thema=Soziales&alle=1`)
   })
 
   it('says nothing where it is the only one, nor for none or unknown', () => {
@@ -584,6 +585,6 @@ describe('words the page never uses', () => {
 
   // The back link leads to the list of Anliegen (step 3).
   it('leads back to the list of Anliegen', () => {
-    expect(ANLIEGEN_BACK_DE).toEqual({ to: '/anliegen', label: 'Alle Anliegen' })
+    expect(ANLIEGEN_BACK_DE).toEqual({ to: BUND_ANLIEGEN_PATH, label: 'Alle Anliegen' })
   })
 })

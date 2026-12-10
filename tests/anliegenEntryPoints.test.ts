@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { VOLKSBEGEHREN_FIRST_GP, volksbegehrenOfVorlage } from '../server/utils/parliament/anliegen'
 import { pageKindOf } from '../server/utils/parliament/vorlageDetailAssembly'
 import { anliegenPath } from '../shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '../shared/utils/levelPaths'
 import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe } from '../app/utils/notFollowed'
 
 /**
@@ -52,7 +53,7 @@ describe('the refusal of an item the monitor does not follow', () => {
 
   it('no longer lists Petitionen, Bürgerinitiativen and Volksbegehren as not followed', () => {
     expect(NOT_FOLLOWED_DE.text).toMatch(/folgt .*Petitionen, Bürgerinitiativen und Volksbegehren im Nationalrat und Petitionen an den Bundesrat als Anliegen an das Parlament\./)
-    expect(NOT_FOLLOWED_DE.anliegenLink.href).toBe('/anliegen')
+    expect(NOT_FOLLOWED_DE.anliegenLink.href).toBe(BUND_ANLIEGEN_PATH)
   })
 
   it('says for an old Volksbegehren from when the monitor follows them, and why not before', () => {

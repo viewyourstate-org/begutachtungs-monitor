@@ -22,7 +22,7 @@ export function useReversibleSort<K extends string>(sort: Ref<K>, reversed: Ref<
 
 /**
  * The same, for a caller whose order is written in one step (07.12.2026,
- * `/anliegen`): order and direction come from one source and go back in one
+ * `/bund/anliegen`): order and direction come from one source and go back in one
  * call. Where each write navigates, two refs set one after the other would
  * navigate twice, the second from the stale address.
  */

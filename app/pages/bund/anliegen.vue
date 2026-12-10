@@ -41,7 +41,9 @@ import {
 } from '~/utils/anliegenView'
 
 /**
- * The list of Anliegen an das Parlament — Petitionen, Bürgerinitiativen
+ * The list of Anliegen an das Parlament (`/bund/anliegen`, the Bund's half
+ * „Anliegen" of the switch „Entwürfe | Anliegen" since 10.12.2026; until
+ * then `/anliegen`) — Petitionen, Bürgerinitiativen
  * and Volksbegehren of a period in the Nationalrat (step 3 of
  * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`), and the
  * Petitionen an den Bundesrat: a tab of their own and a part of „Alle",
@@ -246,6 +248,9 @@ useSeoMeta({
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
+    <!-- Entwürfe | Anliegen (`LevelSwitch`): this page is the Bund's Anliegen.
+         Placed as on `/bund`, before the header, so neither half moves. -->
+    <LevelSwitch level="bund" current="anliegen" class="mb-6" />
     <header>
       <h1 class="page-title">{{ ANLIEGEN_LIST_DE.title }}</h1>
       <p class="mt-2 text-ink-secondary">{{ ANLIEGEN_LIST_DE.definition }} {{ ANLIEGEN_LIST_DE.lede }}</p>

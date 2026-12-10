@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { ANLIEGEN_PATH } from '#shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
@@ -224,7 +224,7 @@ const VOLKSBEGEHREN_GAP = gapDe('outOfScope', 'Unterstützung und Eintragung, so
 
 /* The list of Anliegen an das Parlament narrowed to one kind — its own
  * `?art=` (`anliegenArtOf`), open ones first as the list opens. */
-const anliegenListHref = (kind: AnliegenKind): string => `${ANLIEGEN_PATH}?art=${kind}`
+const anliegenListHref = (kind: AnliegenKind): string => `${BUND_ANLIEGEN_PATH}?art=${kind}`
 /* The same list without „Nur offene" (`?alle=1`), for the kinds of which
  * hardly one is open on a given day — a Volksbegehren, a Petition an den
  * Bundesrat. Their plain link landed on an empty list (measured
@@ -471,7 +471,7 @@ export const WEGE: readonly Weg[] = [
    * Gesetzestext" (until 14.11.2026) was only partly true. Kundgemacht
    * `teils`: no law is owed (§ 24 GOG-NR sets deadlines, not an outcome).
    * Followed since 15.11.2026 for its time in the Nationalrat, as an Anliegen
-   * an den Nationalrat (`/anliegen`, from GP XXII on, `anliegenIsFollowed`):
+   * an den Nationalrat (`/bund/anliegen`, from GP XXII on, `anliegenIsFollowed`):
    * its course from the Einlangen to the plenary, not what became of it
    * afterwards — that is attribution over years, which no source links
    * (volksbegehren.md, verdict and § 9). Unterstützung and Eintragung happen

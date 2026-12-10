@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
-import { ANLIEGEN_PATH } from '../shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -46,7 +46,7 @@ import {
   wegePageRows,
 } from '../app/utils/wege'
 
-const isAnliegenLink = (href: string | null | undefined) => typeof href === 'string' && href.startsWith(`${ANLIEGEN_PATH}?`)
+const isAnliegenLink = (href: string | null | undefined) => typeof href === 'string' && href.startsWith(`${BUND_ANLIEGEN_PATH}?`)
 
 /** Every link into the list of Entwürfe: rows, station headers, the EU lead-in. */
 const listLinks = [
@@ -596,7 +596,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
           if (url.hash) expect(wegePageRows(target).some((r) => `#weg-${r.id}` === url.hash), href).toBe(true)
           continue
         }
-        expect(['/entwuerfe', ANLIEGEN_PATH, '/datenlage', '/rechtslage', euPath()], href).toContain(url.pathname)
+        expect(['/entwuerfe', BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', euPath()], href).toContain(url.pathname)
         if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
       }
     }
@@ -668,16 +668,16 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       'bund/ausschussantrag/parlament': null,
       // No list option of its own.
       'bund/bundesrat-antrag/parlament': null,
-      'bund/volksbegehren/parlament': `${ANLIEGEN_PATH}?art=volksbegehren`,
+      'bund/volksbegehren/parlament': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
       'bund/verordnung/begutachtung': '/entwuerfe?status=open&station=begutachtung&art=verordnung',
       // Not followed.
       'bund/regulierungsbehoerde/begutachtung': null,
       'land/landesgesetz/begutachtung': `/entwuerfe?status=open&station=begutachtung&art=gesetz&${L}`,
       'land/landesverordnung/begutachtung': `/entwuerfe?status=open&station=begutachtung&art=verordnung&${L}`,
-      'anliegen/anliegen-petition/ausschuss': `${ANLIEGEN_PATH}?art=petition`,
-      'anliegen/anliegen-buergerinitiative/ausschuss': `${ANLIEGEN_PATH}?art=buergerinitiative`,
-      'anliegen/anliegen-volksbegehren/ausschuss': `${ANLIEGEN_PATH}?art=volksbegehren`,
-      'anliegen/anliegen-petition-bundesrat/ausschuss': `${ANLIEGEN_PATH}?art=petition-bundesrat`,
+      'anliegen/anliegen-petition/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition`,
+      'anliegen/anliegen-buergerinitiative/ausschuss': `${BUND_ANLIEGEN_PATH}?art=buergerinitiative`,
+      'anliegen/anliegen-volksbegehren/ausschuss': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
+      'anliegen/anliegen-petition-bundesrat/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition-bundesrat`,
       'eu/eu-richtlinie/konsultation': `${euPath()}#eu-fenster`,
       'eu/eu-richtlinie/vorschlag': `${euPath()}#eu-fenster`,
       'eu/eu-verordnung/konsultation': `${euPath()}#eu-fenster`,

@@ -40,7 +40,7 @@ describe('every list box loads through the one piece', () => {
       'app/components/eu/EuFeedbackBlock.vue',
       'app/components/statements/StatementsPanel.vue',
       'app/pages/index.vue',
-      'app/pages/anliegen/index.vue',
+      'app/pages/bund/anliegen.vue',
       'app/pages/eu-recht/index.vue',
     ]) {
       const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')

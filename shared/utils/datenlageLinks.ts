@@ -31,14 +31,14 @@
  * Pure module; `tests/datenlageLinks.test.ts` holds every target against
  * the constant that defines it.
  */
-import { ANLIEGEN_KIND_LABEL, ANLIEGEN_PATH } from './anliegen'
+import { ANLIEGEN_KIND_LABEL } from './anliegen'
 import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
 import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG } from './laender'
-import { BUND_PATH, landListNameDe, landListPath } from './levelPaths'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, landListNameDe, landListPath } from './levelPaths'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
@@ -143,7 +143,7 @@ export function datenlageEuLinks(): DatenlageLink[] {
 }
 
 /**
- * The list of `/anliegen` narrowed to one kind, as `/wege` links its rows
+ * The list of `/bund/anliegen` narrowed to one kind, as `/wege` links its rows
  * (`anliegenListHref`, `anliegenListAllHref` in `app/utils/wege.ts`, which
  * `shared/` cannot import; `tests/datenlageLinks.test.ts` holds the two
  * together): the kinds of which hardly one is open on a given day without
@@ -163,7 +163,7 @@ export const DATENLAGE_ECI_LINK: DatenlageLink = {
 
 /**
  * Where an opened row of the table „Anliegen" leads (03.12.2026): a kind of
- * the Bund to its list on `/anliegen`, named by the list's tab; the European
+ * the Bund to its list on `/bund/anliegen`, named by the list's tab; the European
  * Citizens' Initiative to its section of the EU's page. The Länder and the
  * petition to the European Parliament have no page of the monitor: none.
  */
@@ -171,5 +171,5 @@ export function datenlageAnliegenLinks(row: string): DatenlageLink[] {
   if (row === 'eci') return [DATENLAGE_ECI_LINK]
   const kind = (Object.keys(ANLIEGEN_KIND_LABEL) as AnliegenKind[]).find((k) => k === row)
   if (!kind) return []
-  return [{ label: ANLIEGEN_KIND_LABEL[kind].many, href: `${ANLIEGEN_PATH}?art=${kind}${ANLIEGEN_ALL.includes(kind) ? '&alle=1' : ''}` }]
+  return [{ label: ANLIEGEN_KIND_LABEL[kind].many, href: `${BUND_ANLIEGEN_PATH}?art=${kind}${ANLIEGEN_ALL.includes(kind) ? '&alle=1' : ''}` }]
 }

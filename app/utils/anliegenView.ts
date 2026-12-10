@@ -43,7 +43,6 @@ import type {
 } from '#shared/types'
 import {
   ANLIEGEN_KIND_LABEL,
-  ANLIEGEN_PATH,
   ANLIEGEN_SECTION_DE,
   ANLIEGEN_FIRST_LIST_GP,
   anliegenArrivedInGp,
@@ -54,6 +53,7 @@ import {
   anliegenStatementFormUrl,
   anliegenSupportFormUrl,
 } from '#shared/utils/anliegen'
+import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
 import { gpNameDe, gpOfDay, gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
@@ -292,7 +292,7 @@ export interface AnliegenView {
 // ---------------------------------------------------------------------------
 
 /** Where an item page's back link leads: the list of Anliegen (step 3 of the plan). */
-export const ANLIEGEN_BACK_DE = { to: ANLIEGEN_PATH, label: 'Alle Anliegen' } as const
+export const ANLIEGEN_BACK_DE = { to: BUND_ANLIEGEN_PATH, label: 'Alle Anliegen' } as const
 
 export const ANLIEGEN_PAGE_DE = {
   parliamentLink: 'Auf parlament.gv.at',
@@ -1256,7 +1256,7 @@ export interface AnliegenTopicLine {
 }
 
 /**
- * A topic as a link into `/anliegen` under it (08.12.2026), in the period
+ * A topic as a link into `/bund/anliegen` under it (08.12.2026), in the period
  * the item stands in: its own, or for a Petition an den Bundesrat the one
  * it arrived in, as the list files it; without a period where that is not
  * known (the list then opens on the running one).
@@ -1265,7 +1265,7 @@ export function anliegenTopicLinkFor(label: string, gp: string | null): Anliegen
   return {
     label,
     // `alle=1`: open and closed alike, so the list holds the item the reader came from.
-    to: `${ANLIEGEN_PATH}?${topicQuery(label)}${gp ? `&gp=${gp}` : ''}&alle=1`,
+    to: `${BUND_ANLIEGEN_PATH}?${topicQuery(label)}${gp ? `&gp=${gp}` : ''}&alle=1`,
     title: `Alle Anliegen zum Thema ${label} anzeigen`,
   }
 }
@@ -1930,7 +1930,7 @@ const ANLIEGEN_NONE_OPEN_DE: Readonly<Record<AnliegenArt, string>> = {
 export const ANLIEGEN_SPAN_MIN_DAY = gpWindow(ANLIEGEN_FIRST_LIST_GP)?.from ?? ''
 
 /**
- * `?von=&bis=` as /anliegen applies them: the days held against the Bund's
+ * `?von=&bis=` as /bund/anliegen applies them: the days held against the Bund's
  * calendar (`customSpanOf`), so the rows are fetched for the one period the
  * span lies in, as on /entwuerfe. The list reaches back to
  * `ANLIEGEN_FIRST_LIST_GP` only: a start before it is moved to that
