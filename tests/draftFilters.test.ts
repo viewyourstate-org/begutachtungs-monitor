@@ -576,6 +576,17 @@ describe('draftCountLabel', () => {
     ).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Regierungsvorlage mit Ausschussbegutachtung')
   })
 
+  it('counts the budget procedure and „nicht feststellbar" in terms of their own, never added to the others (10.12.2026)', () => {
+    const laws = [
+      ...Array.from({ length: 3 }, () => ({ consultation: 'none' as const })),
+      { consultation: 'budget' as const },
+      ...Array.from({ length: 2 }, () => ({ consultation: 'unknown' as const })),
+    ]
+    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws })).toBe(
+      '3 Gesetze ohne Begutachtung · 1 Gesetz im Budgetverfahren · 2 Gesetze, Begutachtung nicht feststellbar',
+    )
+  })
+
   it('claims „ohne Begutachtung" only where every Vorlage is checked', () => {
     const vorlagen = [{ consultation: { kind: 'none' as const } }, { consultation: { kind: 'unknown' as const } }]
     expect(draftCountLabel({ ...both, ris: null, vorlagen })).toBe('148 Gesetzesentwürfe · 2 Regierungsvorlagen')

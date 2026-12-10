@@ -21,7 +21,7 @@
  * Either way the answer is incomplete and stays in the cache for minutes,
  * not hours (`keepIncompleteFor`).
  */
-import type { CommitteeConsultation, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap } from '#shared/types'
+import type { CommitteeConsultation, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap, OtherFederalLaw } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { getRoutePaths } from '../parliament/routePathsService'
 import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
@@ -252,6 +252,28 @@ const buildSkippedLaws = defineCachedFunction(
     const unread = [...consultations.values()].some((c) => c === undefined) || [...mentions.values()].some((m) => m === undefined)
 
     const items: LawWithoutBegutachtung[] = []
+    /* The other laws with a page of their own (10.12.2026): rows under
+     * „Alle Arten", so that every law of the period stands in the list. A
+     * law whose check did not finish below is one of them, as „nicht
+     * feststellbar" — the weaker state, never left out of the list. */
+    const otherLaws: OtherFederalLaw[] = []
+    const rowOf = (record: BgblRecord, item: CarryingItem, title: string) => ({
+      bgblNumber: record.nummer,
+      bgblDate: record.datum,
+      item: {
+        kind: item.kind,
+        ...(item.variant ? { variant: item.variant } : {}),
+        gp,
+        inr: item.inr,
+        citation: item.citation,
+        parliamentUrl: `https://www.parlament.gv.at/gegenstand/${gp}/${itypOf(item)}/${item.inr}`,
+      },
+      title,
+      decidedAt: record.datumNationalrat,
+    })
+    const other = (record: BgblRecord, c: { item?: CarryingItem; title?: string }, consultation: OtherFederalLaw['consultation']) => {
+      if (c.item && c.title) otherLaws.push({ ...rowOf(record, c.item, c.title), consultation, committee: null })
+    }
     /* Where the live match did not finish, a law that came without a
      * Vorlage after the table's day may be a draft's motion not matched
      * yet: it says nothing, as any check that did not run. So does a law a
@@ -259,50 +281,47 @@ const buildSkippedLaws = defineCachedFunction(
      * measured those (`meAntragJoin.ts` reads Initiativanträge only). */
     let unmatched = false
     for (const { record, class: c } of refined) {
+      if (c.kind === 'exempt' || c.kind === 'unknown') other(record, c, c.kind === 'exempt' ? 'budget' : 'unknown')
       if (c.kind !== 'none' && c.kind !== 'committee') continue
       const committeeOnly = !record.regierungsvorlagen.length && !record.initiativantraege.length && Boolean(record.ausschussberichte?.length)
       /* A law whose motion's Gesetzestext cannot be read for good says
        * nothing either, for good (`RoutePaths.unreadable`). */
       const motionUnreadable = record.initiativantraege.some((inr) => routes.unreadable.motions.initiativantrag.has(inr)) ||
         (committeeOnly && (record.ausschussberichte ?? []).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr)))
-      if (motionUnreadable) continue
-      if (routes.checkedThrough !== null && (record.datum > routes.checkedThrough || committeeOnly)) {
-        unmatched = true
+      if (motionUnreadable) {
+        other(record, c, 'unknown')
         continue
       }
-      const ityp = itypOf(c.item)
+      if (routes.checkedThrough !== null && (record.datum > routes.checkedThrough || committeeOnly)) {
+        unmatched = true
+        other(record, c, 'unknown')
+        continue
+      }
       items.push({
-        bgblNumber: record.nummer,
-        bgblDate: record.datum,
-        item: {
-          kind: c.item.kind,
-          ...(c.item.variant ? { variant: c.item.variant } : {}),
-          gp,
-          inr: c.item.inr,
-          citation: c.item.citation,
-          parliamentUrl: `https://www.parlament.gv.at/gegenstand/${gp}/${ityp}/${c.item.inr}`,
-        },
-        title: c.title,
-        decidedAt: record.datumNationalrat,
+        ...rowOf(record, c.item, c.title),
         consultation: c.kind,
         committee: c.kind === 'committee' ? c.consultation : null,
       })
     }
-    items.sort((a, b) => b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true }))
+    const newestFirst = (a: { bgblDate: string; bgblNumber: string }, b: { bgblDate: string; bgblNumber: string }) =>
+      b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true })
+    items.sort(newestFirst)
+    otherLaws.sort(newestFirst)
 
     // A committee read that failed is mostly the start-up's load (four
     // parallel detail reads on a cold Gegenstand cache): held seconds, like
     // a pending answer, not ten minutes — those laws are left out meanwhile
     // and come back on the next request, from the leaf cache.
     return {
-      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, items },
+      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, items, otherLaws },
       complete: vorlagen !== null && antraege !== null && drafts !== null && ausschussantraege !== null && !unread && !unmatched &&
         ausschussantraege.every((a) => a.related !== undefined),
       ...(unread ? { pending: true } : {}),
     }
   },
   {
-    name: 'ohne-begutachtung-gp',
+    // v2 (10.12.2026): the answer carries `otherLaws`.
+    name: 'ohne-begutachtung-gp-v2',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     // Complete: served up to a day old while it rebuilds. Unread or pending:

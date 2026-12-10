@@ -9,9 +9,20 @@
 -->
 <template>
   <dl>
+    <!-- The Bund's laws no draft's row holds (10.12.2026, `otherLaws`): rows
+         under „Alle Arten", so that every law with a page is found in the
+         list; the one gap is said here. -->
     <div>
-      <dt>Budgetgesetze stehen nicht unter den Gesetzen ohne Entwurf</dt>
-      <dd>Beim Bund wie in Salzburg: Sie entstehen im Budgetverfahren.</dd>
+      <dt>Budgetgesetze und „Begutachtung nicht feststellbar“ stehen nur unter „Alle Arten“</dt>
+      <dd>
+        Budgetgesetze entstehen im Budgetverfahren, beim Bund wie in
+        Salzburg. Bei einem Gesetz mit „Begutachtung nicht feststellbar“
+        lässt sich aus den Quellen nicht belegen, ob ihm ein
+        Ministerialentwurf in Begutachtung vorausging. Unter den Gesetzen
+        ohne Entwurf steht deshalb keines von beiden. Keine Zeile hat ein
+        Bundesgesetz, zu dem das Parlament keinen Gegenstand führt: Der
+        Monitor hat keine Seite, die sie verlinken könnte.
+      </dd>
     </div>
     <!-- What the one-line note above the rows names (`withoutDraftGapDe`,
          16.11.2026): the states it means, and where the Anträge stand. -->

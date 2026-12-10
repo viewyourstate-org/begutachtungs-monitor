@@ -689,6 +689,14 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
     expect(open.to).toBe('/entwuerfe/XXVIII/vorlage/594')
   })
 
+  it('states the class of a law no draft row holds, in /zahlen\'s words, and links its item (10.12.2026)', () => {
+    const { consultation: _c, committee: _m, ...rest } = law({ item: { kind: 'rv', gp: 'XXVIII', inr: 405, citation: '405 d.B.', parliamentUrl: '' } })
+    const unknown = viewOfLaw({ ...rest, consultation: 'unknown', committee: null })
+    expect(unknown.note).toBe('Begutachtung nicht feststellbar')
+    expect(unknown.to).toBe('/entwuerfe/XXVIII/vorlage/405')
+    expect(viewOfLaw({ ...rest, consultation: 'budget', committee: null }).note).toBe('Budgetverfahren')
+  })
+
   it('links to the item’s own page (10.11.2026)', () => {
     const v = viewOfLaw(law())
     expect(v.to).toBe('/entwuerfe/XXVIII/antrag/667')

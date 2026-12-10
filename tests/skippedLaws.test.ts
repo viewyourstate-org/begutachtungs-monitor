@@ -60,7 +60,13 @@ function input(over: Partial<SkippedLawsInput> = {}): SkippedLawsInput {
   }
 }
 
-const classOf = (i: SkippedLawsInput) => classifySkippedLaws(i).map((c) => c.class)
+/* The decision alone: the item a budget or „nicht feststellbar" law carries
+ * for its row is held by its own test („names the item …" below). */
+const classOf = (i: SkippedLawsInput) => classifySkippedLaws(i).map(({ class: c }) => {
+  if (c.kind !== 'unknown' && c.kind !== 'exempt') return c
+  const { item: _item, title: _title, ...decision } = c
+  return decision
+})
 
 describe('classifySkippedLaws — none', () => {
   it('names the carrying item and Parliament\'s title where every check ran and found nothing', () => {
@@ -129,6 +135,22 @@ describe('classifySkippedLaws — consulted', () => {
     expect(viaRv[0]!.kind).toBe('consulted')
     const viaAntrag = classOf(input({ records: [r], vorlagen: [vorlage(300, 'ASVG, Änderung')], motionPaths: { XXVIII: { 1: { ...PATH_460, motion: { ...PATH_460.motion, inr: 667 } } } } }))
     expect(viaAntrag[0]!.kind).toBe('consulted')
+  })
+})
+
+describe('the item of a law no row under „Ohne Entwurf" holds (10.12.2026)', () => {
+  it('names the carrying item and title of a budget and a „nicht feststellbar" law, where the list holds the item', () => {
+    const budget = record({ initiativantraege: [], regierungsvorlagen: [68], kurztitel: 'Bundesfinanzgesetz 2026' })
+    expect(classifySkippedLaws(input({ records: [budget], vorlagen: [vorlage(68, 'Bundesfinanzgesetz 2026')] }))[0]!.class).toMatchObject({
+      kind: 'exempt', item: { kind: 'rv', inr: 68 }, title: 'Bundesfinanzgesetz 2026',
+    })
+    const drafts = [draftSummary({ title: 'ASVG, Änderung', arrivedAt: '2025-12-01' })]
+    const doubt = classifySkippedLaws(input({ drafts, antraege: [antrag(667, 'ASVG, Änderung')] }))[0]!.class
+    expect(doubt).toMatchObject({ kind: 'unknown', reason: 'preceding-draft', item: { kind: 'antrag', inr: 667 }, title: 'ASVG, Änderung' })
+  })
+  it('names none where the period\'s list does not hold the item', () => {
+    const c = classifySkippedLaws(input({ antraege: null }))[0]!.class
+    expect(c).toEqual({ kind: 'unknown', reason: 'unchecked' })
   })
 })
 
@@ -361,9 +383,10 @@ describe('a mention silences (12.11.2026)', () => {
     const { refineByMention } = await import('../server/utils/ris/skippedLaws')
     const law = (inr: number) => ({ record: record(), class: { kind: 'none' as const, item: { kind: 'antrag' as const, inr, citation: `${inr}/A` }, title: 'X' } })
     const out = refineByMention([law(1), law(2), law(3)], (item) => (item.inr === 1 ? true : item.inr === 2 ? undefined : false))
+    // The item and title stay: the law is still a row under „Alle Arten" (10.12.2026).
     expect(out.map((l) => l.class)).toEqual([
-      { kind: 'unknown', reason: 'mentions' },
-      { kind: 'unknown', reason: 'unchecked' },
+      { kind: 'unknown', reason: 'mentions', item: law(1).class.item, title: 'X' },
+      { kind: 'unknown', reason: 'unchecked', item: law(2).class.item, title: 'X' },
       law(3).class,
     ])
   })

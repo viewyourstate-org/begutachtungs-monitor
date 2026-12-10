@@ -11,7 +11,7 @@
  * Pure module: no Nuxt auto-imports, so the server list, the client merge
  * and vitest all run the same function.
  */
-import type { AntragRow, DraftSummary, LandConsultation, LandLaw, LawWithoutBegutachtung, OpenVorlage, RisConsultation, TreatyRow } from '../types'
+import type { AntragRow, DraftSummary, FederalLaw, LandConsultation, LandLaw, OpenVorlage, RisConsultation, TreatyRow } from '../types'
 
 /**
  * What ordering needs from a row, and nothing else.
@@ -176,7 +176,7 @@ export type DraftListRow =
   /* A law without a Begutachtungsentwurf in the list: the Bund's without a
      Ministerialentwurf, or a Land's without a draft in its
      register — one row kind, told apart by `isLandLaw`. */
-  | { kind: 'law'; key: string; law: LawWithoutBegutachtung | LandLaw }
+  | { kind: 'law'; key: string; law: FederalLaw | LandLaw }
   /* An Initiativantrag of the option „Alle Initiativanträge" (14.11.2026,
      `/api/antraege`), whatever its state. */
   | { kind: 'antrag'; key: string; antrag: AntragRow }
@@ -250,12 +250,12 @@ export function treatyRow(treaty: TreatyRow): DraftListRow {
 }
 
 /** A Land's law, not the Bund's: only a Land's carries its Land. */
-export function isLandLaw(law: LawWithoutBegutachtung | LandLaw): law is LandLaw {
+export function isLandLaw(law: FederalLaw | LandLaw): law is LandLaw {
   return 'land' in law
 }
 
 /* Keyed by the Kundmachung: one law, one row, whichever item carried it. */
-export function lawRow(law: LawWithoutBegutachtung | LandLaw): DraftListRow {
+export function lawRow(law: FederalLaw | LandLaw): DraftListRow {
   return { kind: 'law', key: isLandLaw(law) ? `law-${law.land}-${law.year}-${law.number}` : `law-${law.bgblNumber}`, law }
 }
 
@@ -321,7 +321,7 @@ export function draftRows(
   ris: readonly RisConsultation[],
   vorlagen: readonly OpenVorlage[] = [],
   laender: readonly LandConsultation[] = [],
-  laws: readonly (LawWithoutBegutachtung | LandLaw)[] = [],
+  laws: readonly (FederalLaw | LandLaw)[] = [],
 ): DraftListRow[] {
   return [...me.map(meRow), ...ris.map(risRow), ...vorlagen.map(vorlageRow), ...laender.map(landRow), ...laws.map(lawRow)]
 }

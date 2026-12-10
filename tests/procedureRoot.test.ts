@@ -170,6 +170,7 @@ describe('refineByCommittee', () => {
     const out = refineByCommittee([none(1), none(2), none(3)], (item) => (item.inr === 1 ? consultation : item.inr === 2 ? null : undefined))
     expect(out.map((l) => l.class.kind)).toEqual(['committee', 'none', 'unknown'])
     expect(out[0]!.class).toMatchObject({ consultation })
-    expect(out[2]!.class).toEqual({ kind: 'unknown', reason: 'unchecked' })
+    // The item stays: the law is still a row under „Alle Arten" (10.12.2026).
+    expect(out[2]!.class).toEqual({ kind: 'unknown', reason: 'unchecked', item: none(3).class.item, title: none(3).class.title })
   })
 })

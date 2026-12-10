@@ -263,7 +263,32 @@ export interface LawsWithoutBegutachtung {
   coversFrom: string
   /** Newest Kundmachung first. Only laws whose every check ran and found no draft. */
   items: LawWithoutBegutachtung[]
+  /**
+   * The period's other federal laws that no draft's row holds (10.12.2026):
+   * the budget procedure and those whose Begutachtung is „nicht
+   * feststellbar", each with the item it came as. Rows under „Alle Arten"
+   * only, never under an option of „Ohne Entwurf", so that every law of the
+   * period is found in the list — by its title or its Kundmachung. Newest
+   * Kundmachung first. A law without an item at Parliament has no page to
+   * link and stands only in `/zahlen`'s count. Absent in an answer cached
+   * before that day.
+   */
+  otherLaws?: OtherFederalLaw[]
 }
+
+/**
+ * A federal law of the period in neither class under „Ohne Entwurf"
+ * (`LawsWithoutBegutachtung.otherLaws`): its row states the class in the
+ * words `/zahlen` uses, „Budgetverfahren" or „Begutachtung nicht
+ * feststellbar", and claims nothing more.
+ */
+export interface OtherFederalLaw extends Omit<LawWithoutBegutachtung, 'consultation' | 'committee'> {
+  consultation: 'budget' | 'unknown'
+  committee: null
+}
+
+/** A row of a federal law in the list: one under „Ohne Entwurf", or another one. */
+export type FederalLaw = LawWithoutBegutachtung | OtherFederalLaw
 
 /**
  * Payload of /api/dashboard/laender — the Länder's rows for the homepage's

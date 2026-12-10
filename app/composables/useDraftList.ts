@@ -22,6 +22,7 @@ import type {
   DraftSummary,
   LandCode,
   LandLawsResponse,
+  FederalLaw,
   LawsWithoutBegutachtung,
   RisConsultation,
   RisConsultationKind,
@@ -706,8 +707,13 @@ export function useDraftList(filters: DraftFilters, sources: {
     const laws = lawsData.value
     if (!lawsInViewAt(st) || !laws?.available) return []
     if (selectedGp.value && selectedGp.value !== laws.gp) return []
-    return laws.items
-      .filter((l) => choiceAdmitsBundLaw(appliedArt.value, l.item.kind))
+    /* The period's other laws (10.12.2026, `otherLaws`): under „Alle Arten"
+     * only, where every law of the period stands; never under an option of
+     * „Ohne Entwurf", whose claim they do not carry. Merged newest first. */
+    const others = appliedArt.value === '' ? laws.otherLaws ?? [] : []
+    const admitted: FederalLaw[] = laws.items.filter((l) => choiceAdmitsBundLaw(appliedArt.value, l.item.kind))
+    return [...admitted, ...others]
+      .sort((a, b) => b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true }))
       .filter((l) => matchesQuery(`${l.title} ${l.item.citation} ${l.bgblNumber}`, qDebounced.value))
       .filter((l) => inSpan(lawRow(l)))
   }

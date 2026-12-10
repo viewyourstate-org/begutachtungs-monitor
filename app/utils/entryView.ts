@@ -47,6 +47,7 @@ import type {
   DraftSummary,
   LandConsultation,
   LandLaw,
+  FederalLaw,
   LawWithoutBegutachtung,
   OpenVorlage,
   RisConsultation,
@@ -750,10 +751,22 @@ export function lawRowIdentity(law: {
   }
 }
 
+/** The note of a federal law's row, by its class: the words `/zahlen` uses
+ *  for it (`LAW_ROUTE_DE`), „nicht feststellbar" with its subject, since a
+ *  row has no heading to lend it one (10.12.2026). */
+const LAW_NOTE_DE: Record<FederalLaw['consultation'], string> = {
+  none: 'ohne Begutachtung',
+  committee: 'Ausschussbegutachtung',
+  budget: 'Budgetverfahren',
+  unknown: 'Begutachtung nicht feststellbar',
+}
+
 /**
  * A federal law that reached the Bundesgesetzblatt without a Begutachtung
- * — a row only under the chip „Ohne
- * Begutachtung".
+ * — a row under the chip „Ohne Begutachtung" and under „Alle Arten" — or
+ * another law of the period no draft's row holds (10.12.2026,
+ * `LawsWithoutBegutachtung.otherLaws`): budget procedure or „nicht
+ * feststellbar", a row under „Alle Arten" only, its note the class.
  *
  * Zone 2 names the item the law came to the Nationalrat as — „Regierungs-
  * vorlage 253 d.B." or „Initiativantrag 408/A" — and the procedural fact
@@ -767,12 +780,12 @@ export function lawRowIdentity(law: {
  * Fundstelle, and the „Neu" chip by the same rule, dated by the Kundmachung.
  * Zone 3 stays empty (`unasked`).
  */
-export function viewOfLaw(law: LawWithoutBegutachtung): EntryView {
+export function viewOfLaw(law: FederalLaw): EntryView {
   return {
     key: `law-${law.bgblNumber}`,
     ...lawRowIdentity(law),
-    // The row's class (10.11.2026): never both notes on one row.
-    note: law.consultation === 'committee' ? 'Ausschussbegutachtung' : 'ohne Begutachtung',
+    // The row's class (10.11.2026): one note per row, never two.
+    note: LAW_NOTE_DE[law.consultation],
     newLabel: stationNewLabel('bgbl', law.bgblDate),
     participation: { kind: 'unasked' },
     state: outcomeState({ rvCitation: null, bgblNumber: law.bgblNumber }, null),

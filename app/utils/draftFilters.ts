@@ -13,7 +13,7 @@
  * arrive without this page.
  */
 import { gapDe } from '#shared/utils/gaps'
-import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, LandLawSource, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
+import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, FederalLaw, LandLawSource, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
 import { searchDrafts, searchRis } from '#shared/utils/searchHaystack'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
@@ -1439,11 +1439,13 @@ export function draftCountLabel(c: {
   /** The Vorlagen whose record could not be read (`DashboardSecondRound.unread`)
    *  where the view shows Vorlagen — said, never counted. */
   vorlagenUnread?: number
-  /** The enacted laws without a Ministerialentwurf that stand in the list
-   *  (`?begutachtung=ohne`), each with its class (`consultation`);
-   *  `pending` while they are on their way (14.11.2026) — they come lazily,
-   *  and an empty list before the answer would count as „none found". */
-  laws?: readonly Pick<LawWithoutBegutachtung, 'consultation'>[] | 'pending'
+  /** The enacted federal laws that stand in the list as laws — those
+   *  without a Ministerialentwurf and, under „Alle Arten", the budget
+   *  procedure's and the „nicht feststellbar" ones (10.12.2026) — each with
+   *  its class (`consultation`); `pending` while they are on their way
+   *  (14.11.2026) — they come lazily, and an empty list before the answer
+   *  would count as „none found". */
+  laws?: readonly Pick<FederalLaw, 'consultation'>[] | 'pending'
   /**
    * The Länder's laws without a draft in the register that stand in the list: those that say „ohne Begutachtung" (Salzburg) join the Bund's
    * term — the same claim, wherever the law was made —, the rest are counted
@@ -1537,6 +1539,12 @@ export function draftCountLabel(c: {
   const lawsCommittee = laws?.filter((l) => l.consultation === 'committee').length ?? 0
   if (lawsNone) parts.push(`${countLabelDe(lawsNone, 'Gesetz', 'Gesetze')} ohne Begutachtung`)
   if (lawsCommittee) parts.push(`${countLabelDe(lawsCommittee, 'Gesetz', 'Gesetze')} mit Ausschussbegutachtung`)
+  /* Each class a term of its own, in the row's words (10.12.2026): never
+   * added to „ohne Begutachtung", which would claim it of them. */
+  const lawsBudget = laws?.filter((l) => l.consultation === 'budget').length ?? 0
+  const lawsUnknown = laws?.filter((l) => l.consultation === 'unknown').length ?? 0
+  if (lawsBudget) parts.push(`${countLabelDe(lawsBudget, 'Gesetz', 'Gesetze')} im Budgetverfahren`)
+  if (lawsUnknown) parts.push(`${countLabelDe(lawsUnknown, 'Gesetz', 'Gesetze')}, Begutachtung nicht feststellbar`)
   if (landOther) parts.push(`${countLabelDe(landOther, 'Landesgesetz', 'Landesgesetze')} ohne zugeordneten Entwurf`)
   if (landPlain) parts.push(countLabelDe(landPlain, 'Landesgesetz', 'Landesgesetze'))
   /* A term of their own, never added to the drafts: an Initiativantrag is
