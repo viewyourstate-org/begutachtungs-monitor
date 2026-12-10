@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -1049,7 +1049,7 @@ export const EU_BUERGERINITIATIVEN_HREF = EU_ANLIEGEN_PATH
  * the row „Richtlinie" leads since 16.11.2026. The open feedback windows,
  * where it led before, are the blue cells' matter and stand behind the two
  * station headers that carry them. */
-const EU_UMSETZUNG_HREF = `${EU_PATH}#eu-umsetzung`
+const EU_UMSETZUNG_HREF = `${EU_COUNTRY_PATH}#eu-umsetzung`
 
 /** The Bund's drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so).
  * The Bund's since 10.12.2026, when each level got a list of its own; the label names whose list it opens. */

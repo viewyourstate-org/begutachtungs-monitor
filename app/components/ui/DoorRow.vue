@@ -21,23 +21,29 @@ import type { DoorStatus } from '~/utils/doors'
  * `min-h-target`. Each row is bounded by a hairline above and below
  * (maintainer, 16.11.2026): the caller adds the one above (`border-t`)
  * where no row stands before it.
+ *
+ * `labelTag` (10.12.2026): the label is a heading on the homepage, where
+ * each door opens a part of the page's outline; a row that stands under a
+ * list page's lede passes `p`, so the page's outline stays its lists'.
  */
-defineProps<{
+withDefaults(defineProps<{
   label: string
   href: string
   note?: string | null
   status: DoorStatus
-}>()
+  /** The element of the label: a heading on the homepage, `p` where the row is no part of the outline. */
+  labelTag?: 'h3' | 'h4' | 'h5' | 'p'
+}>(), { note: null, labelTag: 'h4' })
 </script>
 
 <template>
   <li class="group relative border-b border-hairline py-3">
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h4 class="text-lg font-semibold">
+      <component :is="labelTag" class="text-lg font-semibold">
         <NuxtLink :to="href" class="link-quiet after:absolute after:inset-0 group-hover:underline group-hover:decoration-2">
           {{ label }}
         </NuxtLink>
-      </h4>
+      </component>
       <!-- No „→" on the row (16.11.2026; tried at the row's end and at the
            label within the hour): blue, bold, the hover's underline and the
            lines around the row already say it leads somewhere, and a fifth

@@ -40,7 +40,7 @@ import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender
 import {
   BUND_ANLIEGEN_PATH,
   BUND_PATH,
-  EU_PATH,
+  EU_COUNTRY_PATH,
   LAENDER_PATH,
   SITE_LEVELS,
   SITE_LEVEL_LABEL_DE,
@@ -476,7 +476,7 @@ export const FOLLOW_ITEMS: readonly FollowItem[] = [
     level: 'eu',
     // The EU page's own heading of the list the row leads to.
     label: EU_MAP_HEADING_DE,
-    href: `${EU_PATH}#eu-akte-heading`,
+    href: `${EU_COUNTRY_PATH}#eu-akte-heading`,
     subject: 'Die Rechtsakte, die Entwürfe dieser Periode umsetzen,',
   },
   { id: 'bund-kundgemacht', level: 'bund', label: 'Zuletzt Gesetz geworden', href: null, subject: 'Die Kundmachungen des Bundes', expanded: true },

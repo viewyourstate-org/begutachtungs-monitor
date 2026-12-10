@@ -36,6 +36,14 @@ export const BUND_ANLIEGEN_PATH = '/bund/anliegen'
 export const LAENDER_PATH = '/laender'
 export const EU_PATH = '/eu'
 export const EU_ANLIEGEN_PATH = '/eu/anliegen'
+/**
+ * Where the lists of the EU's law in this country stand: the directives to
+ * transpose, the acts drafts carry out and the acts drafts only restate.
+ * They count drafts of the Bund and of the Länder, so they belong to no one
+ * level; a link to one of them is built from this address, never from
+ * `EU_PATH` (10.12.2026).
+ */
+export const EU_COUNTRY_PATH: string = EU_PATH
 
 /** A Land's list page: `/laender/salzburg`. */
 export function landListPath(land: LandCode): string {
