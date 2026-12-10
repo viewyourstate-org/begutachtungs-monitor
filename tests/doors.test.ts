@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { AnliegenListResponse, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
-import { ANLIEGEN_PATH } from '../shared/utils/anliegen'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
-import { euPath } from '../shared/utils/eu'
+import { LAND_CODES } from '../shared/utils/laender'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
 import { anliegenCountLineDe, anliegenRowsInView } from '../app/utils/anliegenView'
 import { EU_ECI_LIST_DE, euEciListView } from '../app/utils/euEciList'
 import { EU_FENSTER_DE, euFensterView } from '../app/utils/euFenster'
-import { WEGE_PATH, WEGE_STATE } from '../app/utils/wege'
+import { EU_BUERGERINITIATIVEN_HREF, EU_FENSTER_HREF, WEGE_PATH, WEGE_STATE } from '../app/utils/wege'
 import {
   DOORS,
   HOME_DE,
   anliegenDoorAnswer,
   doorFailedDe,
+  homeDoorGroups,
   homeDoorOf,
+  laenderDoorHead,
+  laenderInView,
+  laenderOpenCounts,
+  laenderOpenEmptyDe,
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
@@ -68,26 +73,42 @@ const eciRow = (number: number): EciOpenRow => ({ year: 2026, number, reference:
 const eci = (initiatives: EciOpenRow[] | null): EuBuergerinitiativenResponse => ({ initiatives, counts: null, registerUrl: 'https://citizens-initiative.europa.eu/_de' })
 
 describe('the doors as data', () => {
-  it('are tagged with their jurisdiction, the country\'s first, then the EU\'s', () => {
-    expect(DOORS.map((d) => [d.id, d.jurisdiction])).toEqual([
-      ['begutachtung', WEGE_STATE],
-      ['parlament', WEGE_STATE],
-      ['anliegen', WEGE_STATE],
-      ['eu-rueckmeldung', 'eu'],
-      ['eu-buergerinitiative', 'eu'],
+  /* Top down by level, the header's order (10.12.2026). */
+  it('run top down by level, each tagged with its level and jurisdiction', () => {
+    expect(DOORS.map((d) => [d.id, d.level, d.jurisdiction])).toEqual([
+      ['eu-rueckmeldung', 'eu', 'eu'],
+      ['eu-buergerinitiative', 'eu', 'eu'],
+      ['begutachtung', 'bund', WEGE_STATE],
+      ['parlament', 'bund', WEGE_STATE],
+      ['anliegen', 'bund', WEGE_STATE],
+      ['laender-begutachtung', 'laender', WEGE_STATE],
     ])
   })
 
-  it('expand the first door only', () => {
-    expect(DOORS.filter((d) => d.expanded).map((d) => d.id)).toEqual(['begutachtung'])
+  it('group under the header\'s level words, in its order', () => {
+    const groups = homeDoorGroups()
+    expect(groups.map((g) => g.level)).toEqual([...SITE_LEVELS])
+    expect(groups.map((g) => g.label)).toEqual(SITE_LEVELS.map((l) => SITE_LEVEL_LABEL_DE[l]))
+    expect(groups.map((g) => g.doors.map((d) => d.id))).toEqual([
+      ['eu-rueckmeldung', 'eu-buergerinitiative'],
+      ['begutachtung', 'parlament', 'anliegen'],
+      ['laender-begutachtung'],
+    ])
+  })
+
+  it('expand the Bund\'s and the Länder\'s open list, under one label', () => {
+    expect(DOORS.filter((d) => d.expanded).map((d) => d.id)).toEqual(['begutachtung', 'laender-begutachtung'])
+    expect(homeDoorOf('laender-begutachtung').label).toBe(homeDoorOf('begutachtung').label)
+    expect(homeDoorOf('laender-begutachtung').subject).toBe('Die offenen Entwürfe der Länder')
   })
 
   it('lead to the lists that state the same set', () => {
-    expect(homeDoorOf('begutachtung').href).toBe('/entwuerfe?status=open&station=begutachtung')
-    expect(homeDoorOf('parlament').href).toBe('/entwuerfe?status=open&station=parlament')
-    expect(homeDoorOf('anliegen').href).toBe(ANLIEGEN_PATH)
-    expect(homeDoorOf('eu-rueckmeldung').href).toBe(`${euPath()}#eu-fenster`)
-    expect(homeDoorOf('eu-buergerinitiative').href).toBe(`${euPath()}#eu-buergerinitiativen`)
+    expect(homeDoorOf('begutachtung').href).toBe(`${BUND_PATH}?status=open&station=begutachtung`)
+    expect(homeDoorOf('parlament').href).toBe(`${BUND_PATH}?status=open&station=parlament`)
+    expect(homeDoorOf('anliegen').href).toBe(BUND_ANLIEGEN_PATH)
+    expect(homeDoorOf('laender-begutachtung').href).toBe(`${LAENDER_PATH}?status=open&station=begutachtung`)
+    expect(homeDoorOf('eu-rueckmeldung').href).toBe(EU_FENSTER_HREF)
+    expect(homeDoorOf('eu-buergerinitiative').href).toBe(EU_BUERGERINITIATIVEN_HREF)
     expect(HOME_DE.wegeLink.href).toBe(WEGE_PATH)
   })
 
@@ -97,7 +118,7 @@ describe('the doors as data', () => {
 
   it('open the lede with where, then who may, then what follows', () => {
     expect(HOME_DE.lede).toEqual([
-      'Bei Gesetzen von Bund, Ländern und EU: wo Sie jetzt mitreden können.',
+      'Bei Gesetzen von EU, Bund und Ländern: wo Sie jetzt mitreden können.',
       'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
       'Und was danach aus jedem Entwurf wurde – Regierungsvorlage, Beschluss, Gesetzblatt –, soweit Bund und Länder es veröffentlichen.',
     ])
@@ -246,9 +267,9 @@ describe('the open list under the topics ticked in its head (03.12.2026)', () =>
   })
 
   it('links the door\'s own list with every chosen topic, each its own parameter', () => {
-    expect(openDoorHref([])).toBe('/entwuerfe?status=open&station=begutachtung')
-    expect(openDoorHref(['Bildung', 'Klima, Umwelt und Energie'], '&quellen=bund'))
-      .toBe('/entwuerfe?status=open&station=begutachtung&thema=Bildung&thema=Klima%2C%20Umwelt%20und%20Energie&quellen=bund')
+    expect(openDoorHref([])).toBe(`${BUND_PATH}?status=open&station=begutachtung`)
+    expect(openDoorHref(['Bildung', 'Klima, Umwelt und Energie']))
+      .toBe(`${BUND_PATH}?status=open&station=begutachtung&thema=Bildung&thema=Klima%2C%20Umwelt%20und%20Energie`)
   })
 
   it('says a choice no open draft carries, for one and for several', () => {
@@ -271,5 +292,59 @@ describe('the open list under the topics ticked in its head (03.12.2026)', () =>
       const served = filterDraftList(listRows, { status: f.status, stations: f.stations, ministry: undefined, q: undefined, stationsUsable: true })
       expect(served.filter((d) => topicMatches(d.topics, f.thema))).toHaveLength(openDraftsUnder(open, chosen, true).length)
     }
+  })
+})
+
+/* The Länder's open list (10.12.2026): all nine unless the reader narrows
+ * them, its number only once the Länder answered and only where the linked
+ * list holds the same Länder. */
+describe('the Länder\'s open list', () => {
+  it('shows all nine while none is chosen, else the chosen, in the nine\'s order', () => {
+    expect(laenderInView([])).toEqual([...LAND_CODES])
+    expect(laenderInView(['w', 'sbg'])).toEqual(['sbg', 'w'])
+  })
+
+  it('states its number only once the Länder answered', () => {
+    expect(laenderDoorHead([], 'loading', 0).total).toBeUndefined()
+    expect(laenderDoorHead([], 'failed', 0).total).toBeUndefined()
+    expect(laenderDoorHead([], 'ready', 21).total).toBe(21)
+    expect(laenderDoorHead(['sbg'], 'loading', 3).total).toBeUndefined()
+  })
+
+  it('links the list of all nine while none is chosen, and while all nine are', () => {
+    const href = `${LAENDER_PATH}?status=open&station=begutachtung`
+    expect(laenderDoorHead([], 'ready', 21)).toEqual({ href, noun: 'offenen Entwürfe', total: 21 })
+    expect(laenderDoorHead([...LAND_CODES], 'ready', 21)).toEqual({ href, noun: 'offenen Entwürfe', total: 21 })
+  })
+
+  it('links one Land\'s own list with its number', () => {
+    expect(laenderDoorHead(['sbg'], 'ready', 3)).toEqual({ href: `${landListPath('sbg')}?status=open&station=begutachtung`, noun: 'offenen Entwürfe', total: 3 })
+  })
+
+  it('links the Länder\'s list without a number where several are chosen: it would hold more', () => {
+    expect(laenderDoorHead(['sbg', 'w'], 'ready', 5)).toEqual({
+      href: `${LAENDER_PATH}?status=open&station=begutachtung`,
+      noun: 'offenen Entwürfe der Länder',
+      total: undefined,
+    })
+  })
+
+  it('counts each Land that answered, a zero included, and none that did not', () => {
+    const counts = laenderOpenCounts(
+      [{ land: 'sbg' }, { land: 'sbg' }, { land: 'w' }, { land: 'ktn' }],
+      [{ land: 'sbg', state: 'ok' }, { land: 'w', state: 'ok' }, { land: 't', state: 'ok' }, { land: 'ktn', state: 'unavailable' }],
+    )
+    expect(counts).toEqual({ sbg: 2, w: 1, t: 0 })
+  })
+
+  it('says none open in words true for the Länder in view, and nothing where none could be read', () => {
+    expect(laenderOpenEmptyDe(9, 0)).toBe('Derzeit ist in keinem Land eine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(1, 0)).toBe('Derzeit ist im gewählten Land keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(3, 0)).toBe('Derzeit ist in den gewählten Ländern keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(9, 2)).toBe('In den übrigen Ländern ist derzeit keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(9, 8)).toBe('Im übrigen Land ist derzeit keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(3, 1)).toBe('In den übrigen gewählten Ländern ist derzeit keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(2, 1)).toBe('Im übrigen gewählten Land ist derzeit keine Begutachtung offen.')
+    expect(laenderOpenEmptyDe(3, 3)).toBeNull()
   })
 })

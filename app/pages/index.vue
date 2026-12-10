@@ -2,37 +2,36 @@
 import type {
   AnliegenListResponse,
   DashboardEnacted,
-  DashboardLaender,
   DashboardOutcomes,
   DashboardPayload,
   DashboardSecondRound,
-  DraftStation,
   EuBuergerinitiativenResponse,
   EuFensterResponse,
   LaenderResponse,
-  LandCode,
-  LandConsultation,
   LandSourceState,
   RisConsultationsResponse,
 } from '#shared/types'
-import { LAND_CODES, LAND_NAME, landStationsReason, type SourceCode } from '#shared/utils/laender'
+import { LAND_NAME } from '#shared/utils/laender'
+import { BUND_PATH } from '#shared/utils/levelPaths'
+import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { HOME_LIST_LENGTH, compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
-import { viewOfDraft, viewOfLand, viewOfOutcome, viewOfRow } from '~/utils/entryView'
-import { landStationDate, mergeNewestFirst } from '#shared/utils/landRecent'
-import { listDe } from '~/utils/geltendeFassung'
+import { viewOfDraft, viewOfOutcome, viewOfRow } from '~/utils/entryView'
 import { gpWindow } from '#shared/utils/gp'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { SEARCH_DE } from '~/utils/siteSearch'
-import { halfState, pendingHalvesLine, type HalfState } from '~/utils/draftFilters'
+import { halfState, pendingHalvesLine } from '~/utils/draftFilters'
 import { blockStateLine, settledCount } from '~/utils/lateBlocks'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
-import { noSourceReadable } from '~/utils/readableSources'
 import {
-  DOORS,
   HOME_DE,
+  HOME_LIST_DE,
   anliegenDoorAnswer,
-  homeDoorOf,
+  homeDoorGroups,
+  laenderDoorHead,
+  laenderInView,
+  laenderOpenCounts,
+  laenderOpenEmptyDe,
   openDoorHref,
   openDraftsUnder,
   openTopicsEmptyDe,
@@ -164,11 +163,11 @@ const enactedFetch = useLateFetch<DashboardEnacted>('/api/dashboard/enacted', ()
 
 /* „Beschlossen, noch nicht kundgemacht" left the homepage on 16.11.2026: it
  * is a station of one object, and the page is no longer organised along a
- * draft's stations. The set stays on `/entwuerfe` (the Parlament tab,
+ * draft's stations. The set stays on the Bund's list (the Parlament tab,
  * `status=closed`); its endpoint went the same day. */
 
-/* THE DOORS' COUNTS (16.11.2026, `app/utils/doors.ts`). Each door after the
- * first reads the endpoint its own list reads, through `useLateFetch` with
+/* THE DOORS' COUNTS (16.11.2026, `app/utils/doors.ts`). Each door that is
+ * a row reads the endpoint its own list reads, through `useLateFetch` with
  * the page's key like every other addition: the server waits two seconds at
  * most, so no door can hold the render, and a door that missed the deadline
  * stands in its loading words until the browser has asked again. Each
@@ -202,7 +201,7 @@ const eciFetch = useLateFetch<EuBuergerinitiativenResponse>('/api/eu-recht/buerg
  * Verordnungsentwürfe.
  *
  * SERVER-RENDERED, and that is the point. This is not a bonus block:
- * without it the open list (the first door, „Stellung nehmen zu einem
+ * without it the Bund's open list („Stellung nehmen zu einem
  * Entwurf") names a fraction of what is open and says nothing about the
  * rest — 4 of 8 on
  * 2026-09-17. A correction to a claim the page makes cannot be the one part
@@ -214,7 +213,7 @@ const eciFetch = useLateFetch<EuBuergerinitiativenResponse>('/api/eu-recht/buerg
  * Server-rendered when it is warm, that is — since 12.11.2026 it races the
  * server's deadline (`useLateFetch`), and the open list stands with the
  * Ministerialentwürfe meanwhile and says under the box that these rows are
- * still on their way (`pendingHalvesLine`), as `/entwuerfe` does. Until
+ * still on their way (`pendingHalvesLine`), as the list does. Until
  * then the list waited for this half, and on a cold server its 6 s budget
  * was the page's delivery time. */
 const { data: risOnly, error: risError } = useLateFetch<RisConsultationsResponse>(
@@ -226,128 +225,49 @@ const { data: risOnly, error: risError } = useLateFetch<RisConsultationsResponse
   { timeout: 6000, key: 'home' },
 )
 
-/* The Länder the reader chose (`useSourceChoice`, 22.10.2026). Server-rendered
- * like the RIS half, and for its reason: a chosen Land's rows sort in among
- * the others by Frist, so they cannot arrive after the list. Asked only when
- * a Land is chosen — the default homepage pays nothing for them. One answer
- * carries every Land; the choice is applied below. So it is asked again only
- * when the choice goes from none to some, never on a switch between Länder:
- * watching the list itself refetched on every chip and blanked the list
- * while it did (25.10.2026). Since 12.11.2026 a late block like the RIS
- * half (`useLateFetch`) — except where the Bund is unticked: then the
- * Länder are the list, and it shows its loading state until they come. */
-const { bund, laender: chosenLaender, queryValue: sourcesQuery } = useSourceChoice()
-const wantsLaender = computed(() => chosenLaender.value.length > 0)
+/* The Länder's open drafts (10.12.2026: always asked, for the Länder in
+ * view). Server-rendered like the RIS half, through the server's two-second
+ * deadline (`useLateFetch`); a box that misses it shows its loading line
+ * until the browser has asked again. One answer carries every Land — the
+ * running Begutachtungen, `/api/laender` without parameters —, and the
+ * choice is applied below, so a switch between Länder asks nothing.
+ *
+ * Until 10.12.2026 it was asked only when a Land was chosen, because the
+ * Länder's rows sorted in among the Bund's. Now the Länder have a box of
+ * their own under their level heading, and it holds all nine unless the
+ * reader narrows it (`laenderInView`). */
+const { laender: chosenLaender } = useSourceChoice()
+const inView = computed(() => laenderInView(chosenLaender.value))
 const { data: laender, error: laenderError, status: laenderStatus, refresh: refreshLaender } = useLateFetch<LaenderResponse>(
   '/api/laender',
   () => ({}),
-  { timeout: 6000, wanted: wantsLaender, key: 'home' },
+  { timeout: 6000, key: 'home' },
 )
 
 const { data, error, refresh, status } = await dashboardFetch
 const { data: outcomes, error: outcomesError } = await outcomesFetch
 const { data: enacted, error: enactedError } = await enactedFetch
 
-/* The chosen Länder in „Zuletzt Gesetz geworden" (30.10.2026): their newest
- * Kundmachungen beside the Bund's. (Their Landtag decisions still awaiting
- * one, the payload's other half, stood under „Beschlossen, noch nicht
- * kundgemacht" until 16.11.2026.) Asked only when a Land is chosen, like the open list's
- * Länder, and after the Bund's Kundmachungen, because their period is the
- * window the Länder are read over — 0.5 s warm, a cached cut of the
- * lists behind the section's link (`/api/dashboard/laender`).
- *
- * Registered after the Kundmachungen have settled, not beside them: the
- * period is part of the key, and the key the server rendered under must be
- * the key the browser hydrates with. When the Kundmachungen missed the
- * server's deadline it asks without a period (the endpoint's default, the
- * running one) and asks again once they arrive. So with a Land chosen and
- * both cold the server may wait two deadlines (12.11.2026). */
-const { data: landRecent, error: landRecentError, status: landRecentStatus, refresh: refreshLandRecent } = await useLateFetch<DashboardLaender>(
-  '/api/dashboard/laender',
-  () => ({ gp: enacted.value?.gp }),
-  { timeout: 4000, wanted: wantsLaender, key: 'home' },
-)
-const chosenOf = (rows: readonly LandConsultation[] | undefined) =>
-  (rows ?? []).filter((d) => chosenLaender.value.includes(d.land))
-
 /* Where each late block stands (`halfState`): not asked for, on its way,
  * there, or failed — never read from the fetch's `status` (see above). */
 const risState = computed(() => halfState(true, risOnly.value, risError.value))
-const laenderState = computed(() => halfState(wantsLaender.value, laender.value, laenderError.value))
+const laenderState = computed(() => halfState(true, laender.value, laenderError.value))
 const outcomesState = computed(() => halfState(true, outcomes.value, outcomesError.value))
 const enactedState = computed(() => halfState(true, enacted.value, enactedError.value))
-const landRecentState = computed(() => halfState(wantsLaender.value, landRecent.value, landRecentError.value))
-
-const unreadableRecent = computed(() => unreadableOf(landRecent.value?.sources, landRecentState.value))
 
 /**
- * Which sources each box can draw from (30.10.2026). Every box whose rows
- * the choice decides carries the chips (`SourceChips`), and a Land that can
- * give a box no rows is dashed there with its reason — `/entwuerfe`'s
- * grammar, from the same station map (`LAND_FOLLOWED_STATIONS`). The
- * reasons are statements about the monitor, not about the Länder: some
- * Landtage run a Begutachtung of their own on bills before them (Kärnten,
- * Oberösterreich, Steiermark, Burgenland), none takes Stellungnahmen on a
- * Regierungsvorlage, and nobody here counts a Land's Stellungnahmen.
+ * THE BUND'S OPEN LIST (10.12.2026): the Ministerialentwürfe and the RIS
+ * Verordnungsentwürfe, never a Land's row. The levels are separated, so
+ * each list's controls apply to all its rows: the „Themen" button is this
+ * box's, and no source chips stand here any more.
  */
-type SourceReasons = Partial<Record<SourceCode, string | null>>
-const everyLand = (reason: string): SourceReasons => Object.fromEntries(LAND_CODES.map((land) => [land, reason]))
-const atStation = (station: DraftStation): SourceReasons =>
-  Object.fromEntries(LAND_CODES.map((land) => [land, landStationsReason(land, [station])]))
-/* The doors after the first are the Bund's and the EU's and carry no chips
- * (16.11.2026): their rows are not the choice's to decide. */
-const RANKED_UNAVAILABLE = everyLand('Für die Länder zählt der Monitor keine Stellungnahmen')
-const ENACTED_UNAVAILABLE = atStation('bgbl')
 
 /**
- * The reason in words, where none of the chosen Länder can give the box a
- * row: a dashed chip's reason is its title, and a title reaches no phone
- * (`/entwuerfe` says it in its count line for the same reason). One reason
- * when they share it, else what they have in common.
- */
-function noneApply(reasons: SourceReasons): string | null {
-  const given = chosenLaender.value.map((land) => reasons[land] ?? null)
-  if (!given.length || given.some((r) => r === null)) return null
-  return new Set(given).size === 1 ? `${given[0]}.` : 'Die gewählten Länder verfolgt der Monitor nicht bis zu dieser Station.'
-}
-const applying = (reasons: SourceReasons) => chosenLaender.value.filter((land) => !reasons[land])
-
-/* The chosen Länder's rows, and the chosen Länder that could not be read —
- * a failed fetch counts as every chosen Land unreadable, never as none open;
- * one still on its way counts as none unreadable (12.11.2026: that includes
- * the server's missed deadline, `success` with `null`). */
-const chosenLandItems = computed(() =>
-  (laender.value?.items ?? []).filter((item) => chosenLaender.value.includes(item.land)),
-)
-function unreadableOf(sources: readonly LandSourceState[] | undefined, state: HalfState) {
-  if (!chosenLaender.value.length || state === 'off' || state === 'loading') return []
-  return chosenLaender.value
-    .map((land) => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable' as const, listUrl: null })
-    .filter((s): s is typeof s & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
-}
-const unreadableLaender = computed(() => unreadableOf(laender.value?.sources, laenderState.value))
-/* The Länder's request failed as a whole (06.12.2026, `LaenderFailedNote`):
- * one sentence, beside the Bund's rows only — without the Bund the box says
- * it (`noSourceReadable`). A failed half stays `failed` while it is asked
- * again (Nuxt keeps the error until an answer); the status tells. */
-const laenderFailed = computed(() => bund.value && !topicApplies.value && laenderState.value === 'failed' && chosenLaender.value.length > 0)
-const laenderRetrying = computed(() => laenderStatus.value === 'pending')
-const landRecentFailed = computed(() => landRecentState.value === 'failed' && chosenLaender.value.length > 0)
-const landRecentRetrying = computed(() => landRecentStatus.value === 'pending')
-/* A sentence per Land only where an answer named the Land unreadable. */
-const listedUnreadableLaender = computed(() => (topicApplies.value || laenderState.value === 'failed' ? [] : unreadableLaender.value))
-const listedUnreadableRecent = computed(() => (landRecentState.value === 'failed' ? [] : unreadableRecent.value))
-/* The list links carry the choice when it came from the address alone: the
- * cookie would carry it otherwise, a shared link has none. */
-const sourcesParam = computed(() => (sourcesQuery.value ? `&quellen=${sourcesQuery.value}` : ''))
-const openDoor = homeDoorOf('begutachtung')
-
-/**
- * THE TOPICS OF THE OPEN LIST (03.12.2026, `TopicChips` in the first box's
+ * THE TOPICS OF THE OPEN LIST (03.12.2026, `TopicChips` in the Bund box's
  * head): tick a topic and the box shows the open Ministerialentwürfe that
- * carry it, in place; the Verordnungsentwürfe and the Länder's rows step
- * back, as on `/entwuerfe` under a topic, and the head says so. Only this
- * box: the other two do not react to the choice, so they carry no chips.
+ * carry it, in place; the Verordnungsentwürfe step back, as on the list
+ * under a topic, and the head says so. Only this box: the others do not
+ * react to the choice, so they carry no chips.
  *
  * The choice lives in the address alone, `/?thema=…` read as the list reads
  * it (`topicsFromQuery`), so the server renders the filtered box and nothing
@@ -368,14 +288,13 @@ const chosenTopics = computed<string[]>({
     void router.replace({ query })
   },
 })
-/* A topic narrows the Bund's drafts; with the Bund unticked it does nothing. */
-const topicApplies = computed(() => bund.value && chosenTopics.value.length > 0)
+const topicApplies = computed(() => chosenTopics.value.length > 0)
 /* The topics at hand: the dashboard answered with the map that carries them. */
-const topicsAtHand = computed(() => bund.value && data.value?.topicsAvailable === true)
+const topicsAtHand = computed(() => data.value?.topicsAvailable === true)
 /* The chips: the open drafts' topics with their counts (`topicCounts`, the
  * list menu's function), „Noch ohne Thema" while one is untagged. Without
- * the Bund or the topics only what the address chose, ticked, without a
- * number — a choice is never hidden. */
+ * the topics only what the address chose, ticked, without a number — a
+ * choice is never hidden. */
 const topicChips = computed(() => {
   if (!topicsAtHand.value) return topicChipsFor([], 0, chosenTopics.value)
   const counts = topicCounts(data.value?.open ?? [])
@@ -385,18 +304,16 @@ const topicChips = computed(() => {
  * could not be read, said and not dropped in silence (the list's rule). */
 const topicUnknown = computed(() =>
   topicApplies.value && topicsAtHand.value ? topicUnknownDe((data.value?.open ?? []).filter((d) => d.topics === undefined).length) : null)
-/* Every Land of this box steps back under a topic, with the list's reason. */
-const OPEN_TOPIC_UNAVAILABLE = everyLand(TOPIC_DE.laenderReason)
 /* The heading's link: the door's own list with the same topics, so its
  * total is the number of rows the list shows (`openDoorHref`). */
-const openListHref = computed(() => openDoorHref(topicApplies.value ? chosenTopics.value : [], sourcesParam.value))
+const openListHref = computed(() => openDoorHref(topicApplies.value ? chosenTopics.value : []))
 
 /**
- * What is open right now, both kinds, in ONE deadline-ordered list.
+ * What is open right now at the Bund, both kinds, in ONE deadline-ordered list.
  *
- * Same rows as `/entwuerfe` (`draftRows`): two row types, one order, never a
- * pooled total. What differs is the cap — this is the front door, not the
- * corpus view.
+ * Same rows as the Bund's list (`draftRows`): two row types, one order,
+ * never a pooled total. What differs is the cap — this is the front door,
+ * not the corpus view.
  *
  * Five rows, then out to the filter — `HOME_LIST_LENGTH`, the same length
  * every list on this page is cut to.
@@ -413,10 +330,8 @@ const openListHref = computed(() => openDoorHref(topicApplies.value ? chosenTopi
  * the topics are not at hand —, and no row of another kind. */
 const openRows = computed(() =>
   draftRows(
-    bund.value ? openDraftsUnder(data.value?.open ?? [], topicApplies.value ? chosenTopics.value : [], topicsAtHand.value) : [],
-    bund.value && !topicApplies.value ? (risOnly.value?.items ?? []) : [],
-    [],
-    topicApplies.value ? [] : chosenLandItems.value,
+    openDraftsUnder(data.value?.open ?? [], topicApplies.value ? chosenTopics.value : [], topicsAtHand.value),
+    topicApplies.value ? [] : (risOnly.value?.items ?? []),
   ).sort(compareRowsByFrist),
 )
 /* A choice no open draft carries: said in the empty box, only with proof. */
@@ -429,49 +344,78 @@ const openTopicsEmpty = computed(() =>
 const visibleOpenRows = computed(() => openRows.value.slice(0, HOME_LIST_LENGTH).map(viewOfRow))
 
 /**
- * The open list's late halves (12.11.2026). With the Bund ticked the
- * Ministerialentwürfe carry the list, and the RIS half and the chosen
- * Länder sort in when they come — said under the box meanwhile, never
- * counted as none. With the Bund unticked the Länder ARE the list, and its
- * wait is the list's own loading state. The rows' number in the header waits
- * for every half, like the count line on `/entwuerfe`.
+ * The open list's late half (12.11.2026): the Ministerialentwürfe carry the
+ * list, and the RIS half sorts in when it comes — said under the box
+ * meanwhile, never counted as none. The rows' number in the header waits
+ * for it, like the count line of the list.
  */
-/* Under a topic neither half is part of the view: nothing waits for it and
- * nothing is said about it — decided by the choice, not by the answers, so
- * no line comes and goes while a half loads. */
-const openRisPending = computed(() => bund.value && !topicApplies.value && risState.value === 'loading')
-const openLaenderPending = computed(() => bund.value && !topicApplies.value && laenderState.value === 'loading')
-/** The loading lines of the homepage's list boxes, in the rows' place (`ListBoxState`). */
-const HOME_LIST_DE = {
-  openLoading: 'Offene Entwürfe werden geladen …',
-  enactedLoading: 'Kundmachungen werden geladen …',
-} as const
-const openWaiting = computed(() =>
-  (!bund.value && laenderState.value === 'loading') ||
-  (!visibleOpenRows.value.length && (openRisPending.value || openLaenderPending.value)))
+/* Under a topic the RIS half is not part of the view: nothing waits for it
+ * and nothing is said about it — decided by the choice, not by the
+ * answers, so no line comes and goes while it loads. */
+const openRisPending = computed(() => !topicApplies.value && risState.value === 'loading')
+const openWaiting = computed(() => !visibleOpenRows.value.length && openRisPending.value)
 /*
- * The open list's box before it has rows (`ListBoxState`): with the Bund
- * ticked the dashboard carries the list, so its wait and its failure stand
- * in the rows' place (`FetchGate`'s rule: pending or idle without data is
- * loading, a refresh keeps the rows); then the late halves (`openWaiting`).
+ * The open list's box before it has rows (`ListBoxState`): the dashboard
+ * carries the list, so its wait and its failure stand in the rows' place
+ * (`FetchGate`'s rule: pending or idle without data is loading, a refresh
+ * keeps the rows); then the late half (`openWaiting`).
  */
 const openState = computed<ListBoxStatus>(() => {
-  if (bund.value && !data.value) {
+  if (!data.value) {
     if (status.value === 'pending' || status.value === 'idle') return { loading: HOME_LIST_DE.openLoading }
     if (error.value) return { failed: { text: LIST_STATE_DE.failed } }
   }
-  if (noSourceReadable(bund.value, chosenLaender.value, unreadableLaender.value) && !openRows.value.length) return { failed: { text: LIST_STATE_DE.failed } }
   return openWaiting.value ? { loading: HOME_LIST_DE.openLoading } : null
 })
-const openPendingLine = computed(() =>
-  pendingHalvesLine(openRisPending.value, openLaenderPending.value ? chosenLaender.value : null))
-const openTotal = computed(() => settledCount(openRows.value.length, [
-  bund.value && !topicApplies.value ? risState.value : 'off',
-  topicApplies.value ? 'off' : laenderState.value,
-]))
+const openPendingLine = computed(() => pendingHalvesLine(openRisPending.value, null))
+/* The RIS half's own list, to ask again where it failed. */
+const risRetryHref = `${BUND_PATH}?art=verordnung&status=open`
+const openTotal = computed(() => settledCount(openRows.value.length, [topicApplies.value ? 'off' : risState.value]))
 
 /**
- * NO count line on this page, unlike `/entwuerfe`.
+ * THE LÄNDER'S OPEN LIST (10.12.2026): the open drafts of the Länder in
+ * view, by Frist, cut like every list here, built with the rows the Bund
+ * and the Länder shared until then (`draftRows`, `viewOfRow`) — one
+ * definition of „open", the endpoint's. Its chooser (`SourceChips
+ * laender-only`) narrows the nine; no Land chosen is all of them.
+ */
+const laenderItems = computed(() => (laender.value?.items ?? []).filter((item) => inView.value.includes(item.land)))
+const laenderRows = computed(() => draftRows([], [], [], laenderItems.value).sort(compareRowsByFrist))
+const visibleLaenderRows = computed(() => laenderRows.value.slice(0, HOME_LIST_LENGTH).map(viewOfRow))
+/* Each Land's open drafts in its chip, once the Länder answered. */
+const laenderCounts = computed(() => (laender.value ? laenderOpenCounts(laender.value.items, laender.value.sources) : undefined))
+
+/* The Länder in view that could not be read — a Land the answer does not
+ * name counts as unreadable, never as none open; while the answer is on
+ * its way (12.11.2026: that includes the server's missed deadline,
+ * `success` with `null`) or failed as a whole, none is named. */
+const unreadableLaender = computed(() => {
+  if (laenderState.value !== 'ready') return []
+  return inView.value
+    .map((land): LandSourceState => laender.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
+})
+/* A failed request stays `failed` while it is asked again (Nuxt keeps the
+ * error until an answer); the status tells (`LaenderFailedNote`). */
+const laenderRetrying = computed(() => laenderStatus.value === 'pending')
+/* The box before it has rows: its loading line while the Länder are on
+ * their way, the failure where no Land in view could be read. A request
+ * that failed as a whole is said by `LaenderFailedNote` in the empty box,
+ * one sentence with its retry. */
+const laenderBoxState = computed<ListBoxStatus>(() => {
+  if (laenderState.value === 'loading') return { loading: HOME_LIST_DE.laenderLoading }
+  if (laenderState.value === 'ready' && !laenderRows.value.length && unreadableLaender.value.length === inView.value.length) {
+    return { failed: { text: LIST_STATE_DE.failed } }
+  }
+  return null
+})
+const laenderEmpty = computed(() => laenderOpenEmptyDe(inView.value.length, unreadableLaender.value.length))
+/* The heading's link and number (`laenderDoorHead`): the number only once
+ * the Länder answered and where the linked list holds the same Länder. */
+const laenderHead = computed(() => laenderDoorHead(chosenLaender.value, laenderState.value, laenderRows.value.length))
+
+/**
+ * NO count line on this page, unlike the lists it leads to.
  *
  * There it states a corpus nobody can see (336 rows behind filters); here
  * the list is a handful of rows and every one of them says in its own
@@ -505,7 +449,7 @@ const rankedRows = computed(() => {
 })
 
 /**
- * Five Vorlagen, and the rest on `/entwuerfe` — no longer three with a
+ * Five Vorlagen, and the rest on the Bund's list — no longer three with a
  * „weitere anzeigen" button under them.
  *
  * The section has no Frist to rank by — the door closes with the end of the
@@ -517,31 +461,25 @@ const rankedRows = computed(() => {
  * link. The list exists as a filter now, so the way out is a link like
  * every other section's.
  */
-/* The Bund's alone, and so empty while the Bund is unticked: the box then
- * stays, with its chips and the reason, rather than ignore the choice. */
-const rankedShown = computed(() => (bund.value ? rankedRows.value : []))
 /* The outcomes on their way or failed, said under the ranking
  * (12.11.2026). The rows stand without their chips meanwhile, which claims
  * nothing — but the sentence above them promises „was aus ihnen geworden
  * ist", and the wins must not go missing in silence. Only where a closed
  * row is shown: an open draft has no outcome to wait for. */
 const outcomesLine = computed(() =>
-  bund.value && (data.value?.ranked.items ?? []).some((d) => !d.active)
+  (data.value?.ranked.items ?? []).some((d) => !d.active)
     ? blockStateLine('Was aus den Entwürfen wurde,', 'singular', outcomesState.value)
     : null)
 
 /* Uncapped: the endpoint already delivers `HOME_LIST_LENGTH` rows — the cap
  * sits where the Vorlagen are read from list 101, not here. `?? []` does not
  * tell „nichts kundgemacht" from „nicht abrufbar"; that is done by the two
- * sentences in the template, which still ask `enacted` themselves. */
-const enactedMerged = computed(() =>
-  mergeNewestFirst(
-    bund.value ? (enacted.value?.items ?? []) : [], (o) => o.bgblDate,
-    chosenOf(landRecent.value?.enacted), landStationDate,
-  ).slice(0, HOME_LIST_LENGTH),
-)
-const enactedEntries = computed(() =>
-  enactedMerged.value.map((m) => (m.from === 'a' ? viewOfOutcome(m.item) : viewOfLand(m.item))))
+ * sentences in the template, which still ask `enacted` themselves.
+ *
+ * The Bund's alone since 10.12.2026: the Länder's newest laws, merged in
+ * while a Land was chosen (30.10.2026), stand on the Länder's own lists,
+ * where every row is a Land's. */
+const enactedEntries = computed(() => (enacted.value?.items ?? []).slice(0, HOME_LIST_LENGTH).map(viewOfOutcome))
 
 /**
  * The Gesetzgebungsperiode each accountability section is counted over,
@@ -600,79 +538,29 @@ const enactedIsFallback = computed(() => isFallbackGp(enactedGp.value))
 
 /* The section's one way out points at the filter that shows the same list
  * uncut — and during a fallback that filter needs the period
- * spelled into it, because `/entwuerfe` defaults to the RUNNING one and
+ * spelled into it, because the list defaults to the RUNNING one and
  * would otherwise answer the link with an empty list. Only during the
  * fallback: in the ordinary case the period is already the default, and the
  * parameter would buy nothing but an active-filter chip on arrival. */
 const rankedHref = computed(
   () =>
-    '/entwuerfe?art=gesetz&sort=stellungnahmen' +
+    `${BUND_PATH}?art=gesetz&sort=stellungnahmen` +
     (rankedIsFallback.value ? `&gp=${rankedGp.value}` : ''),
 )
 const enactedHref = computed(
-  () => '/entwuerfe?station=bgbl' + (enactedIsFallback.value ? `&gp=${enactedGp.value}` : '') + sourcesParam.value,
+  () => `${BUND_PATH}?station=bgbl` + (enactedIsFallback.value ? `&gp=${enactedGp.value}` : ''),
 )
 
 /* The EU map's window (06.11.2026), the page's last section, went on
  * 14.11.2026: „EU-Recht" is in the header navigation, which is the door to
  * `/eu-recht` now (docs/decisions.md, EU law). */
 
-/* „Zuletzt Gesetz geworden" with Länder chosen (30.10.2026). The Bund's
- * sentences below stay as they were for the Bund alone; with a Land the
- * section is two gazettes, and the sentence names both and the window each
- * is read over. A Land's window is the Bund's period as a time span
- * (`readLaenderInWindow`): it has its own legislative periods. */
-const enactedLoading = computed(() =>
-  (bund.value && enactedState.value === 'loading') || landRecentState.value === 'loading')
-const enactedAnswered = computed(() => (!bund.value || !!enacted.value) && (!wantsLaender.value || !!landRecent.value))
-
-/* As the gazettes call themselves: „Landesgesetzblatt für das Burgenland",
- * „… für die Steiermark", „… für Salzburg". */
-const GAZETTE_FOR: Partial<Record<LandCode, string>> = { bgld: 'das Burgenland', stmk: 'die Steiermark' }
-function landGazettesDe(lands: readonly LandCode[]): string {
-  const names = lands.map((land) => GAZETTE_FOR[land] ?? LAND_NAME[land])
-  return names.length === 1 ? `im Landesgesetzblatt für ${names[0]}` : `in den Landesgesetzblättern für ${listDe(names)}`
-}
-function landWindowDe(gp: string | null): string | null {
-  const w = gp ? gpWindow(gp) : null
-  if (!w) return null
-  return w.to
-    ? `aus Begutachtungen vom ${formatDateDe(w.from)} bis ${formatDateDe(w.to)}`
-    : `aus Begutachtungen seit dem ${formatDateDe(w.from)}`
-}
-const enactedLaender = computed(() => applying(ENACTED_UNAVAILABLE))
-/* One half still on its way while the other has rows (12.11.2026): said
- * under the box where a failed half is, in the words that tell the two
- * apart. The Bund's failure keeps its own line in the template. */
-const enactedPendingLines = computed(() => [
-  bund.value && enactedState.value === 'loading' ? blockStateLine('Die Kundmachungen des Bundes', 'plural', 'loading') : null,
-  enactedLaender.value.length && landRecentState.value === 'loading' ? blockStateLine('Die Kundmachungen der Länder', 'plural', 'loading') : null,
-].filter((line): line is string => line !== null))
-const enactedLandLine = computed(() => {
-  if (!enactedLaender.value.length) return null
-  const gp = enactedGp.value ?? currentGp.value
-  const land = [landGazettesDe(enactedLaender.value), landWindowDe(gp)].filter(Boolean).join(' ')
-  const bundGazette = `im Bundesgesetzblatt${gp ? ` aus der ${gp}. Gesetzgebungsperiode` : ''}`
-  const lead = !bund.value
-    ? `Die jüngsten Kundmachungen ${land}`
-    : enactedIsFallback.value
-      ? `Aus der ${currentGp.value}. Gesetzgebungsperiode ist im Bundesgesetzblatt noch kein Entwurf kundgemacht. Hier stehen deshalb die jüngsten Kundmachungen ${bundGazette} und ${land}`
-      : `Die jüngsten Kundmachungen ${bundGazette} und ${land}`
-  const blocks = bund.value && !enactedIsFallback.value
-    ? ' Der Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert sich beim Bund nichts.'
-    : ''
-  // Whose finding a row is, said once where a row rests on ours (`isEnactedLandLaw`).
-  const searched = enactedMerged.value.some((m) => m.from === 'b' && m.item.stage && m.item.stage !== 'unknown' && m.item.stage.via === 'suche')
-    ? ' Wo ein Land die Kundmachung nicht selbst verzeichnet, hat sie unsere Suche im RIS gefunden.'
-    : ''
-  return `${lead} – und die Begutachtung, aus der sie hervorgegangen sind.${blocks}${searched}`
-})
+const enactedLoading = computed(() => enactedState.value === 'loading')
 
 /**
- * The doors after the first, as rows (16.11.2026): each with where its
- * block stands (`halfState`) and its answer read by the door's own function
- * — the one its list counts with (`app/utils/doors.ts`). The Bund's choice
- * in the chips does not touch them: they are the Bund's and the EU's.
+ * The doors that are rows (16.11.2026): each with where its block stands
+ * (`halfState`) and its answer read by the door's own function — the one
+ * its list counts with (`app/utils/doors.ts`).
  */
 const { data: secondRound, error: secondRoundError } = secondRoundFetch
 const { data: anliegen, error: anliegenError } = anliegenFetch
@@ -685,22 +573,33 @@ const doorBlocks: Partial<Record<DoorId, () => DoorBlock>> = {
   'eu-rueckmeldung': () => ({ data: fenster.value, error: fensterError.value, answer: fenster.value ? fensterDoorAnswer(fenster.value) : null }),
   'eu-buergerinitiative': () => ({ data: eci.value, error: eciError.value, answer: eci.value ? eciDoorAnswer(eci.value) : null }),
 }
-/* In the module's order; the expanded door is the open list above them. */
-const doorRows = computed(() => DOORS.filter((door) => !door.expanded).map((door) => {
-  const block = doorBlocks[door.id]?.()
-  return { door, status: doorStatus(door, halfState(true, block?.data, block?.error), block?.answer ?? null) }
-}))
+/* Under the header's level words, top down (10.12.2026, `homeDoorGroups`):
+ * the expanded doors are the open lists, drawn by the template; each row
+ * has its status. A row opens with a hairline where it is the first of its
+ * group or follows an open list, so every row is bounded above and below. */
+const doorGroups = computed(() => homeDoorGroups().map((group) => ({
+  ...group,
+  doors: group.doors.map((door, i) => {
+    const block = door.expanded ? undefined : doorBlocks[door.id]?.()
+    return {
+      door,
+      lineAbove: i === 0 || group.doors[i - 1]!.expanded === true,
+      afterList: i > 0 && group.doors[i - 1]!.expanded === true,
+      status: door.expanded ? null : doorStatus(door, halfState(true, block?.data, block?.error), block?.answer ?? null),
+    }
+  }),
+})))
 
 /* The way in for whoever arrives with a subject, not a date: the site
  * search (`/suche`, 17.11.2026), which answers per list — the drafts, the
  * Anliegen, the EU's lists. Until then the field led onto `/entwuerfe?q=`
  * and reached one list in three. A plain GET form, so it works before
  * hydration; with JavaScript the submit becomes a client-side navigation.
- * The site's choice of sources travels along, as on every link here. */
+ * No choice of sources since 10.12.2026: the search answers per level. */
 const searchTerm = ref('')
 function submitSearch() {
   const q = searchTerm.value.trim()
-  return navigateTo({ path: '/suche', query: { ...(q ? { q } : {}), ...(sourcesQuery.value ? { quellen: sourcesQuery.value } : {}) } })
+  return navigateTo({ path: '/suche', query: q ? { q } : {} })
 }
 </script>
 
@@ -716,8 +615,15 @@ function submitSearch() {
          expanded into the open list, the others one row each with what is
          open and the list it leads to. Then ONE chapter for the following,
          the ranking and the newest laws. „Beschlossen, noch nicht
-         kundgemacht" stays on `/entwuerfe`; the lists „Jetzt im Parlament"
-         and „Anliegen an das Parlament" became door rows. -->
+         kundgemacht" stays on the Bund's list; the lists „Jetzt im Parlament"
+         and „Anliegen an das Parlament" became door rows.
+
+         BY LEVEL since 10.12.2026: the header names the levels, EU · Bund ·
+         Länder, and every list holds one of them. This page is the one place
+         that crosses them, so „Jetzt mitreden" is grouped under the header's
+         own words, top down, each level a heading with its doors under it;
+         the Bund and the Länder each have their open list. „Was daraus
+         wurde" is the Bund's. -->
     <header>
       <h1 class="page-title">
         {{ HOME_DE.h1 }}
@@ -772,7 +678,6 @@ function submitSearch() {
           class="min-w-0 flex-1"
           :ui="{ base: 'min-h-target' }"
         />
-        <input v-if="sourcesQuery" type="hidden" name="quellen" :value="sourcesQuery">
         <UButton type="submit" color="neutral" variant="outline" class="min-h-target">
           Suchen
         </UButton>
@@ -812,218 +717,252 @@ function submitSearch() {
       <h2 id="act-heading" class="section-heading">
         {{ HOME_DE.actHeading }}
       </h2>
-      <!-- The doors are a list: one item per way of taking part, the first
-           expanded into its own list, the others one row each
-           (16.11.2026). The first is a section like the lists under „Was
-           daraus wurde": its heading in ink at `text-xl`, its one way out
-           „Alle N offenen Entwürfe →" on the right. The other four are rows
-           whose heading is a step below it (`text-lg`) and above the 16 px
-           h4 of the list's rows, the label in blue — the row is what you
-           act on, ending in the site's „→". Each of those four rows is bounded by a hairline above
-           and below (maintainer, 16.11.2026), so the reader sees where
-           each target begins and ends; the first door has no line above
-           it, the chapter head is its edge. -->
-      <ul role="list" class="mt-6">
-        <li>
-          <!-- ONE list, because the question is one: "was läuft gerade, wo
-               kann ich noch mitreden?". Which official
-               register happens to carry a record is plumbing, and plumbing does
-               not belong in the page skeleton — it belongs on the row, which is
-               why both row kinds now lead their meta line with the type word.
+      <!-- THE LEVELS (10.12.2026): one group per header word, top down, its
+           heading plain text in the level's words (`SITE_LEVEL_LABEL_DE`),
+           no link — the header already leads to each level. Three steps by
+           size and weight: the chapter (serif), the level (`text-xl`
+           semibold, ink), the door (`text-lg` semibold). A group is set off
+           from the one above it by the space that stood between the open
+           list and the door rows, `mt-10`. -->
+      <div
+        v-for="(group, g) in doorGroups"
+        :key="group.level"
+        :class="g === 0 ? 'mt-6' : 'mt-10'"
+      >
+        <h3 :id="`level-${group.level}`" class="text-xl font-semibold text-ink">
+          {{ group.label }}
+        </h3>
+        <!-- The doors are a list: one item per way of taking part (16.11.2026),
+             the open lists expanded, the others one row each. -->
+        <ul role="list" class="mt-3">
+          <template v-for="item in group.doors" :key="item.door.id">
+            <!-- THE BUND'S OPEN LIST. ONE list, because the question is one:
+                 "was läuft gerade, wo kann ich noch mitreden?". Which official
+                 register happens to carry a record is plumbing, and plumbing does
+                 not belong in the page skeleton — it belongs on the row, which is
+                 why both row kinds lead their meta line with the type word.
 
-               The split cost the page its deadline order: on 17.09.2026 the
-               first row was a Frist ending on the 21st while a Verordnung ended
-               that same day, below a second heading. Urgency is the one thing
-               two lists cannot preserve.
+                 The split cost the page its deadline order: on 17.09.2026 the
+                 first row was a Frist ending on the 21st while a Verordnung ended
+                 that same day, below a second heading. Urgency is the one thing
+                 two lists cannot preserve.
 
-               The door's label is the list's heading (16.11.2026); it was
-               „Jetzt in Begutachtung", a stage, under a chapter of its own. -->
-          <ListHeader
-            id="open-heading"
-            :level="3"
-            :to="openListHref"
-            noun="offenen Entwürfe"
-            :total="openState ? undefined : openTotal"
-            :visible="visibleOpenRows.length"
-          >
-            {{ openDoor.label }}
-          </ListHeader>
-          <!-- Directly under the heading, not under the list: this one is
-                 not provenance but a correction to what the list claims, and a
-                 reader who learns at the bottom that rows are missing has
-                 already read it as complete. Rendered only when they are. -->
-          <!-- Names the missing rows by what they are, not by the register
-                 that does not carry them. „Die Entwürfe ohne Gegenstand im
-                 Parlament" put the site's densest piece of jargon in the one
-                 state where its gloss below the list was suppressed — the
-                 gloss only rendered when such a row was present, and this line
-                 only renders when none is. -->
-          <!-- A chosen Land that could not be read, said like the RIS half
-                 below: its rows are missing, and the list must not read as if
-                 that Land had nothing open. -->
-          <!-- Not under a topic (03.12.2026): neither the Länder nor the RIS
-                 half is part of that view. -->
-          <!-- The request failed as a whole (06.12.2026): one sentence, not
-                 one per Land — no Land's state is known then. -->
-          <LaenderFailedNote
-            v-if="laenderFailed"
-            :laender="chosenLaender"
-            :retrying="laenderRetrying"
-            class="mt-2 text-sm text-ink-muted"
-            @retry="refreshLaender()"
-          />
-          <GapNote v-for="s in listedUnreadableLaender" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
-            {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-              <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
-          </GapNote>
-          <GapNote v-if="bund && !topicApplies && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
-            die Verordnungsentwürfe aus dem RIS –
-            <NuxtLink
-              to="/entwuerfe?art=verordnung&status=open"
-              class="link-inline font-medium"
-            >noch einmal versuchen</NuxtLink>
-            oder
-            <ExternalLink
-              href="https://www.ris.bka.gv.at/Begut/"
-              class="link-inline font-medium"
-            >im RIS nachsehen</ExternalLink>.
-          </GapNote>
-
-          <!-- Always the box, since the chips moved into its head (22.10.2026):
-                 a list that vanished when empty would take the control that
-                 could fill it with it. For the same reason the loading state
-                 stands inside it (`#state`) rather than in its place: a chip
-                 that blanked the box took itself away until the answer came. -->
-          <EntryList :entries="visibleOpenRows" :state="openState" :heading-level="4" class="mt-4" @retry="refresh()">
-            <!-- Where the rows come from (`SourceChips`), in the box's head
-                   like every list's controls. -->
-            <template #header>
-              <!-- Under a topic every Land steps back with the list's reason:
-                   the Länder button is drawn dashed. -->
-              <SourceChips :unavailable="topicApplies ? OPEN_TOPIC_UNAVAILABLE : undefined" />
-              <!-- The chosen Länder this list does not hold in full, under the
-                     chips that chose them — true of this list only
-                     (`landsIncompleteFor`, `laufend`); not under a topic, which
-                     holds none of their rows. -->
-              <LandCoverageNote :lands="topicApplies ? [] : chosenLaender" where="laufend" />
-              <!-- The topics (03.12.2026, `TopicChips`): the button of
-                   `/entwuerfe`, its panel open from the start — a tick box
-                   per topic of the open drafts, each with the rows it holds;
-                   this box narrows in place. Folded, the button still names
-                   the choice. What the choice cannot hold stands under it,
-                   one sentence per gap and open or folded alike, as on
-                   `/entwuerfe`: the rows of other kinds, the topics not at
-                   hand (the rows then unfiltered), the drafts whose topics
-                   could not be read. -->
-              <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" start-open />
-              <GapNote v-if="topicApplies" :text="TOPIC_SCOPE_DE" class="text-sm text-ink-muted" />
-              <GapNote v-if="topicApplies && data && !topicsAtHand" kind="unavailable" class="text-sm text-ink-muted">
-                {{ TOPIC_DE.unavailable.before }}<span class="font-medium">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+                 The door's label is the list's heading (16.11.2026); it was
+                 „Jetzt in Begutachtung", a stage, under a chapter of its own. -->
+            <li v-if="item.door.id === 'begutachtung'">
+              <ListHeader
+                :id="`door-${item.door.id}`"
+                :level="4"
+                :to="openListHref"
+                noun="offenen Entwürfe"
+                :total="openState ? undefined : openTotal"
+                :visible="visibleOpenRows.length"
+              >
+                {{ item.door.label }}
+              </ListHeader>
+              <!-- Directly under the heading, not under the list: this one is
+                   not provenance but a correction to what the list claims, and a
+                   reader who learns at the bottom that rows are missing has
+                   already read it as complete. Rendered only when they are.
+                   Names the missing rows by what they are, not by the register
+                   that does not carry them. Not under a topic (03.12.2026): the
+                   RIS half is not part of that view. -->
+              <GapNote v-if="!topicApplies && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+                die Verordnungsentwürfe aus dem RIS –
+                <NuxtLink
+                  :to="risRetryHref"
+                  class="link-inline font-medium"
+                >noch einmal versuchen</NuxtLink>
+                oder
+                <ExternalLink
+                  :href="BUND_ADDRESSES.ris.href"
+                  class="link-inline font-medium"
+                >im RIS nachsehen</ExternalLink>.
               </GapNote>
-              <GapNote v-if="topicUnknown" :text="topicUnknown" class="text-sm text-ink-muted" />
-            </template>
-            <!-- Until 12.11.2026 the list waited here for every half, because
-                   the RIS rows sort in between the others by Frist and a list
-                   drawn from one half reorders when they come. On the server
-                   that wait was the page's delivery time, so the
-                   Ministerialentwürfe stand now, and the halves on their way
-                   are said under the box (`openPendingLine`). The skeleton
-                   stays where nothing could stand yet: the Länder alone, or no
-                   row at all while a half is pending — never „keine offen". -->
-            <template #empty>
-              <!-- The no-open moment is exactly the moment to subscribe. Said
-                     only when every chosen half is known to be empty — with the
-                     RIS half missing this would be a claim the page cannot make. -->
-              <!-- A choice no open draft carries (03.12.2026): said, never an
-                   empty box — and only while the topics are at hand. -->
-              <div v-if="openTopicsEmpty" class="p-4">
-                <EmptyState :title="openTopicsEmpty" />
-              </div>
-              <div v-else-if="!topicApplies && (!bund || risOnly) && !unreadableLaender.length" class="p-4">
-                <EmptyState
-                  title="Derzeit ist keine Begutachtung offen"
-                  description="Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen."
-                >
-                  <!-- The header's own links (`SubscribeLinks`) rather than a
-                         second set built here: one wording for the same three ways
-                         to follow, wherever they stand. `leading-7` for the header's
-                         reason, the links are `tap-target` boxes in the line. -->
-                  <div>
-                    <SubscribeLinks />
+
+              <!-- Always the box (22.10.2026): a list that vanished when empty
+                   would take the control that could fill it with it. For the
+                   same reason the loading state stands inside it (`#state`)
+                   rather than in its place. -->
+              <EntryList :entries="visibleOpenRows" :state="openState" :heading-level="5" class="mt-4" @retry="refresh()">
+                <template #header>
+                  <!-- The topics (03.12.2026, `TopicChips`): the list's
+                       button, its panel open from the start — a tick box per
+                       topic of the open drafts, each with the rows it holds;
+                       this box narrows in place. Folded, the button still names
+                       the choice. What the choice cannot hold stands under it,
+                       one sentence per gap and open or folded alike, as on the
+                       list: the rows of other kinds, the topics not at hand
+                       (the rows then unfiltered), the drafts whose topics could
+                       not be read. -->
+                  <TopicChips v-if="topicChips.length" v-model="chosenTopics" :options="topicChips" start-open />
+                  <GapNote v-if="topicApplies" :text="TOPIC_SCOPE_DE" class="text-sm text-ink-muted" />
+                  <GapNote v-if="topicApplies && data && !topicsAtHand" kind="unavailable" class="text-sm text-ink-muted">
+                    {{ TOPIC_DE.unavailable.before }}<span class="font-medium">{{ TOPIC_DE.unavailable.strong }}</span>{{ TOPIC_DE.unavailable.after }}
+                  </GapNote>
+                  <GapNote v-if="topicUnknown" :text="topicUnknown" class="text-sm text-ink-muted" />
+                </template>
+                <!-- Until 12.11.2026 the list waited here for every half, because
+                     the RIS rows sort in between the others by Frist and a list
+                     drawn from one half reorders when they come. On the server
+                     that wait was the page's delivery time, so the
+                     Ministerialentwürfe stand now, and the half on its way
+                     is said under the box (`openPendingLine`). The skeleton
+                     stays where nothing could stand yet — never „keine offen". -->
+                <template #empty>
+                  <!-- A choice no open draft carries (03.12.2026): said, never an
+                       empty box — and only while the topics are at hand. -->
+                  <div v-if="openTopicsEmpty" class="p-4">
+                    <EmptyState :title="openTopicsEmpty" />
                   </div>
-                </EmptyState>
-              </div>
-            </template>
-          </EntryList>
-          <!-- UNDER the box, not above it (12.11.2026): the line goes when the
-                 rows come, and above the list it would pull the list up with it.
-                 Where a failed half's line stands above, this one is not a
-                 correction to the list but a note on its way to completion. -->
-          <p v-if="openPendingLine && !openWaiting" class="mt-2 text-sm text-ink-muted">
-            {{ openPendingLine }}
-          </p>
-        </li>
-        <!-- The other doors, one row each (16.11.2026): the label is the way
-             in, in blue — „you can do something here" —, beside it what is
-             open, in the words of the list it leads to, or the loading words,
-             or the gap sentence; a note under it where the label needs one.
-             No tiles, no icons: a row of the list grammar, divided by the
-             hairline. THE WHOLE ROW IS THE TARGET (16.11.2026), with one
-             `<a>`: the label's link is stretched over the row by its
-             `::after` (`relative` on the item), so the count, the note and
-             a gap sentence lie under it while the link's name stays the
-             label — they are read as what they are, not as a link's name.
-             Hovering anywhere underlines the label, the site's one hover
-             state; a bare row takes no ground (main.css, „naked bar/label:
-             text only"); focus rings the label (`:focus-visible`). The notes
-             are text only today; a link in one would need `relative z-10`
-             to stay above the stretched one. `py-3` around a `text-lg` line
-             is 52 px, above `min-h-target`. -->
-        <li
-          v-for="(row, i) in doorRows"
-          :key="row.door.id"
-          class="group relative border-b border-hairline py-3"
-          :class="i === 0 ? 'mt-10 border-t' : ''"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h3 class="text-lg font-semibold">
-              <NuxtLink :to="row.door.href" class="link-quiet after:absolute after:inset-0 group-hover:underline group-hover:decoration-2">
-                {{ row.door.label }}
-              </NuxtLink>
-            </h3>
-            <!-- No „→" on the row (16.11.2026; tried at the row's end and
-                 at the label within the hour): blue, bold, the hover's
-                 underline and the lines around the row already say it leads
-                 somewhere, and a fifth sign was decoration. The status has
-                 the right end. -->
-            <div class="ml-auto flex items-center">
-              <GapNote v-if="row.status.kind === 'failed'" :text="row.status.text" class="text-sm text-ink-muted" />
-              <p v-else-if="row.status.kind === 'loading'" class="text-sm text-ink-muted">
-                {{ row.status.text }}
+                  <!-- The no-open moment is exactly the moment to subscribe. Said
+                       only when the RIS half is known to be empty too — with it
+                       missing this would be a claim the page cannot make. -->
+                  <div v-else-if="!topicApplies && risOnly" class="p-4">
+                    <EmptyState :title="HOME_LIST_DE.bundOpenEmpty" :description="HOME_LIST_DE.openEmptyNext">
+                      <!-- The header's own links (`SubscribeLinks`) rather than a
+                           second set built here: one wording for the same ways
+                           to follow, wherever they stand. -->
+                      <div>
+                        <SubscribeLinks />
+                      </div>
+                    </EmptyState>
+                  </div>
+                </template>
+              </EntryList>
+              <!-- UNDER the box, not above it (12.11.2026): the line goes when the
+                   rows come, and above the list it would pull the list up with it. -->
+              <p v-if="openPendingLine && !openWaiting" class="mt-2 text-sm text-ink-muted">
+                {{ openPendingLine }}
               </p>
-              <!-- Something is open: the list rows' chip, in the calm blue
-                   of a Frist not yet close (16.11.2026, `EntryState`) — the
-                   same statement as „Stellungnahme möglich" in a row, so the
-                   same sign, and all five doors end alike. One line: there
-                   is one fact. Part of the row's link, no target of its own.
-                   „Derzeit kein …" stays plain text: nothing to act on. -->
-              <EntryState
-                v-else-if="row.status.open && row.status.text"
-                :state="{ label: row.status.text, detail: null, tone: 'neutral', actionable: true }"
+            </li>
+
+            <!-- THE LÄNDER'S OPEN LIST (10.12.2026): the Bund's box's grammar,
+                 for the Länder in view — all nine unless the reader narrows
+                 them in the box's head (`SourceChips laender-only`). Its link
+                 and number follow the door's rule (`laenderDoorHead`). -->
+            <li v-if="item.door.id === 'laender-begutachtung'">
+              <ListHeader
+                :id="`door-${item.door.id}`"
+                :level="4"
+                :to="laenderHead.href"
+                :noun="laenderHead.noun"
+                :total="laenderHead.total"
+                :visible="visibleLaenderRows.length"
+              >
+                {{ item.door.label }}
+              </ListHeader>
+              <!-- A Land in view that could not be read, named with the way to
+                   its own list: its rows are missing, and the list must not
+                   read as if that Land had nothing open. -->
+              <!-- A failed request while earlier rows still stand: said above
+                   them, so they do not read as the answer. Without rows the
+                   box itself says it (`#empty`). -->
+              <LaenderFailedNote
+                v-if="laenderState === 'failed' && visibleLaenderRows.length"
+                :laender="inView"
+                :retrying="laenderRetrying"
+                class="mt-2 text-sm text-ink-muted"
+                @retry="refreshLaender()"
               />
-              <p v-else-if="row.status.text" class="text-sm tabular-nums text-ink-secondary">
-                {{ row.status.text }}
+              <GapNote v-for="s in unreadableLaender" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
+                {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+                  <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
+              </GapNote>
+              <EntryList :entries="visibleLaenderRows" :state="laenderBoxState" :heading-level="5" class="mt-4" @retry="refreshLaender()">
+                <template #header>
+                  <SourceChips laender-only :counts="laenderCounts" />
+                  <!-- The Länder in view this list does not hold in full
+                       (`landsIncompleteFor`, `laufend`). -->
+                  <LandCoverageNote :lands="inView" where="laufend" />
+                </template>
+                <template #empty>
+                  <!-- The request failed as a whole (06.12.2026): one sentence
+                       with the way to ask again, not one per Land — no Land's
+                       state is known then. -->
+                  <LaenderFailedNote
+                    v-if="laenderState === 'failed'"
+                    :laender="inView"
+                    :retrying="laenderRetrying"
+                    class="p-4 text-sm text-ink-muted"
+                    @retry="refreshLaender()"
+                  />
+                  <!-- None open, in words true for the Länder in view; where
+                       some could not be read, of the others. -->
+                  <div v-else-if="laenderEmpty" class="p-4">
+                    <EmptyState :title="laenderEmpty" :description="HOME_LIST_DE.openEmptyNext">
+                      <div>
+                        <SubscribeLinks />
+                      </div>
+                    </EmptyState>
+                  </div>
+                </template>
+              </EntryList>
+            </li>
+
+            <!-- The other doors, one row each (16.11.2026): the label is the way
+                 in, in blue — „you can do something here" —, beside it what is
+                 open, in the words of the list it leads to, or the loading words,
+                 or the gap sentence; a note under it where the label needs one.
+                 No tiles, no icons: a row of the list grammar, divided by the
+                 hairline. THE WHOLE ROW IS THE TARGET (16.11.2026), with one
+                 `<a>`: the label's link is stretched over the row by its
+                 `::after` (`relative` on the item), so the count, the note and
+                 a gap sentence lie under it while the link's name stays the
+                 label — they are read as what they are, not as a link's name.
+                 Hovering anywhere underlines the label, the site's one hover
+                 state; a bare row takes no ground (main.css, „naked bar/label:
+                 text only"); focus rings the label (`:focus-visible`). The notes
+                 are text only today; a link in one would need `relative z-10`
+                 to stay above the stretched one. `py-3` around a `text-lg` line
+                 is 52 px, above `min-h-target`. Each row is bounded by a
+                 hairline above and below (maintainer, 16.11.2026). -->
+            <li
+              v-if="item.status"
+              class="group relative border-b border-hairline py-3"
+              :class="[item.lineAbove && 'border-t', item.afterList && 'mt-10']"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <h4 class="text-lg font-semibold">
+                  <NuxtLink :to="item.door.href" class="link-quiet after:absolute after:inset-0 group-hover:underline group-hover:decoration-2">
+                    {{ item.door.label }}
+                  </NuxtLink>
+                </h4>
+                <!-- No „→" on the row (16.11.2026; tried at the row's end and
+                     at the label within the hour): blue, bold, the hover's
+                     underline and the lines around the row already say it leads
+                     somewhere, and a fifth sign was decoration. The status has
+                     the right end. -->
+                <div class="ml-auto flex items-center">
+                  <GapNote v-if="item.status.kind === 'failed'" :text="item.status.text" class="text-sm text-ink-muted" />
+                  <p v-else-if="item.status.kind === 'loading'" class="text-sm text-ink-muted">
+                    {{ item.status.text }}
+                  </p>
+                  <!-- Something is open: the list rows' chip, in the calm blue
+                       of a Frist not yet close (16.11.2026, `EntryState`) — the
+                       same statement as „Stellungnahme möglich" in a row, so the
+                       same sign, and all doors end alike. One line: there
+                       is one fact. Part of the row's link, no target of its own.
+                       „Derzeit kein …" stays plain text: nothing to act on. -->
+                  <EntryState
+                    v-else-if="item.status.open && item.status.text"
+                    :state="{ label: item.status.text, detail: null, tone: 'neutral', actionable: true }"
+                  />
+                  <p v-else-if="item.status.text" class="text-sm tabular-nums text-ink-secondary">
+                    {{ item.status.text }}
+                  </p>
+                </div>
+              </div>
+              <p v-if="item.door.note" class="mt-1 text-sm text-ink-secondary">
+                {{ item.door.note }}
               </p>
-            </div>
-          </div>
-          <p v-if="row.door.note" class="mt-1 text-sm text-ink-secondary">
-            {{ row.door.note }}
-          </p>
-          <template v-if="row.status.kind === 'answered'">
-            <GapNote v-for="note in row.status.notes" :key="note" :text="note" class="mt-1 text-sm text-ink-muted" />
+              <template v-if="item.status.kind === 'answered'">
+                <GapNote v-for="note in item.status.notes" :key="note" :text="note" class="mt-1 text-sm text-ink-muted" />
+              </template>
+            </li>
           </template>
-        </li>
-      </ul>
+        </ul>
+      </div>
       <p class="mt-4">
         <NuxtLink :to="HOME_DE.wegeLink.href" class="tap-target text-sm font-medium link-quiet">
           {{ HOME_DE.wegeLink.label }} →
@@ -1032,7 +971,9 @@ function submitSearch() {
     </section>
 
     <!-- WHAT BECAME OF IT (16.11.2026): one chapter for the following, the
-         newest laws and the ranking, each a list of its own under it. -->
+         newest laws and the ranking, each a list of its own under it. The
+         Bund's since 10.12.2026: no source chips, no Land's row — the
+         Länder's newest laws stand on their own lists. -->
     <section v-if="data" class="page-section" aria-labelledby="follow-heading">
       <h2 id="follow-heading" class="section-heading">
         {{ HOME_DE.followHeading }}
@@ -1077,10 +1018,7 @@ function submitSearch() {
              stands still because the period it belongs to is over. So the
              fallback replaces it rather than adding to it — one reason per
              state, and the true one. -->
-        <p v-if="enactedLandLine" class="mt-2 text-sm text-ink-secondary">
-          {{ enactedLandLine }}
-        </p>
-        <p v-else class="mt-2 text-sm text-ink-secondary">
+        <p class="mt-2 text-sm text-ink-secondary">
           <template v-if="enactedIsFallback">Aus der {{ currentGp }}.
             Gesetzgebungsperiode ist noch kein Entwurf kundgemacht. Hier stehen
             deshalb die jüngsten Kundmachungen im Bundesgesetzblatt aus der
@@ -1095,21 +1033,9 @@ function submitSearch() {
         <!-- Same row and the same chip as the ranking below: the object
              is the Begutachtung, and what became of it goes in the aside.
 
-             ALWAYS THE BOX since the chips stand in its head (30.10.2026),
-             for the open list's reason: a box that vanished while loading or
-             empty would take with it the control that could fill it. So the
-             skeleton and both silences stand inside it. -->
-        <!-- The chosen Länder cannot give this box a row: said in words
-             (`noneApply`). Above the box while the Bund fills it, inside it
-             where nothing does. -->
-        <p v-if="bund && noneApply(ENACTED_UNAVAILABLE)" class="mt-2 text-sm text-ink-muted">
-          {{ noneApply(ENACTED_UNAVAILABLE) }}
-        </p>
+             ALWAYS THE BOX (30.10.2026): the skeleton and both silences
+             stand inside it. -->
         <EntryList :entries="enactedEntries" :heading-level="4" :state="!enactedEntries.length && enactedLoading ? { loading: HOME_LIST_DE.enactedLoading } : null" class="mt-4">
-          <template #header>
-            <SourceChips :unavailable="ENACTED_UNAVAILABLE" />
-            <LandCoverageNote :lands="enactedLaender" where="kundgemacht" />
-          </template>
           <template #empty>
             <!-- Two different silences, said differently: nothing promulgated
                  yet is a fact about the period, an unreachable endpoint is a
@@ -1119,37 +1045,13 @@ function submitSearch() {
                  names the period rather than saying „dieser":
                  a demonstrative here points at nothing the reader
                  can see, and now there are two periods it could mean. -->
-            <p v-if="!bund && noneApply(ENACTED_UNAVAILABLE)" class="p-4 text-sm text-ink-muted">
-              {{ noneApply(ENACTED_UNAVAILABLE) }}
-            </p>
-            <p v-else-if="enactedAnswered && enactedLaender.length && !unreadableRecent.length" class="p-4 text-sm text-ink-muted">
-              Aus den gewählten Quellen ist in diesem Zeitraum bisher kein Entwurf
-              kundgemacht worden.
-            </p>
-            <p v-else-if="enactedAnswered && !unreadableRecent.length" class="p-4 text-sm text-ink-muted">
+            <p v-if="enacted" class="p-4 text-sm text-ink-muted">
               Aus der <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
               ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.
             </p>
             <GapNote v-else kind="unavailable" text="die Kundmachungen." class="p-4 text-sm text-ink-muted" />
           </template>
         </EntryList>
-        <!-- One half missing while the other has rows: said, so the list does
-             not read as if that half had promulgated nothing. -->
-        <template v-if="enactedEntries.length">
-          <GapNote v-if="bund && enactedState === 'failed'" kind="unavailable" text="die Kundmachungen des Bundes." class="mt-2 text-sm text-ink-muted" />
-          <p v-for="line in enactedPendingLines" :key="line" class="mt-2 text-sm text-ink-muted">
-            {{ line }}
-          </p>
-          <LaenderFailedNote
-            v-if="landRecentFailed"
-            :laender="chosenLaender"
-            :retrying="landRecentRetrying"
-            what="Kundmachungen"
-            class="mt-2 text-sm text-ink-muted"
-            @retry="refreshLandRecent()"
-          />
-          <GapNote v-for="s in listedUnreadableRecent" :key="s.land" kind="unavailable" :text="`die Kundmachungen des Landes ${LAND_NAME[s.land]}.`" class="mt-2 text-sm text-ink-muted" />
-        </template>
       </section>
 
       <!-- Below the newest laws since 17.11.2026 (maintainer): it spans the
@@ -1173,16 +1075,15 @@ function submitSearch() {
              the sort cannot speak about — a draft without a Gegenstand has
              no Stellungnahmen count and never will. The count is
              the GP's Ministerialentwürfe: the ranked rows behind the link,
-             ahead of the few law drafts without a Gegenstand (and any
-             chosen Land's) that stand unranked after them since
-             23.10.2026. -->
+             ahead of the few law drafts without a Gegenstand that stand
+             unranked after them since 23.10.2026. -->
         <ListHeader
           id="ranked-heading"
           :level="3"
           :to="rankedHref"
           noun="Ministerialentwürfe"
-          :total="bund ? data.ranked.total : undefined"
-          :visible="rankedShown.length"
+          :total="data.ranked.total"
+          :visible="rankedRows.length"
         >
           Wo am meisten mitgeredet wurde
         </ListHeader>
@@ -1211,12 +1112,6 @@ function submitSearch() {
           > (seit {{ rankedGpStart }})</template> – offene und abgeschlossene – und
           daneben, was aus ihnen geworden ist.
         </p>
-        <!-- The chosen Länder cannot give this box a row: said in words
-             (`noneApply`). Above the box while the Bund fills it, inside it
-             where nothing does. -->
-        <p v-if="bund && noneApply(RANKED_UNAVAILABLE)" class="mt-2 text-sm text-ink-muted">
-          {{ noneApply(RANKED_UNAVAILABLE) }}
-        </p>
         <!-- The same anatomy as everywhere, and here that is the point: the
              number that is ranked by stands in THE SAME column as in every
              other section, and the outcome beside it rather than in its place.
@@ -1229,14 +1124,7 @@ function submitSearch() {
              chips). A ranked list shows its key by ORDER — the number needs
              alignment, not enlargement. An ordered list, because the order
              carries meaning here. -->
-        <EntryList :entries="rankedShown" ordered :heading-level="4" class="mt-4">
-          <template #header>
-            <SourceChips :unavailable="RANKED_UNAVAILABLE" />
-          </template>
-          <template #empty>
-            <p class="p-4 text-sm text-ink-muted">{{ noneApply(RANKED_UNAVAILABLE) }}</p>
-          </template>
-        </EntryList>
+        <EntryList :entries="rankedRows" ordered :heading-level="4" class="mt-4" />
         <p v-if="outcomesLine" class="mt-2 text-sm text-ink-muted">
           {{ outcomesLine }}
         </p>
