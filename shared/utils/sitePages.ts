@@ -98,9 +98,11 @@ const LANDS = Object.keys(LAND_SLUG) as LandCode[]
 
 const SHAPES: PageShape[] = [
   ...[
-    '/', '/anliegen', '/daten', '/datenlage', '/datenschutz', '/entwuerfe', '/eu-recht', '/eu-recht/wege', '/feedback',
-    '/genauigkeit', '/impressum', '/quellen', '/rechtslage', '/suche', '/ueber', '/wege', '/zahlen', '/zugriffe',
+    '/', '/anliegen', '/bund', '/daten', '/datenlage', '/datenschutz', '/eu-recht', '/eu-recht/wege', '/feedback',
+    '/genauigkeit', '/impressum', '/laender', '/quellen', '/rechtslage', '/suche', '/ueber', '/wege', '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),
+  /* A Land's list (10.12.2026): its slug, one of nine words of the site's own. */
+  { template: '/laender/[land]', params: each((slug) => LANDS.some((land) => LAND_SLUG[land] === slug)) },
   {
     template: '/anliegen/[gp]/[kind]/[nr]',
     params: ([gp, kind, nr]) => anliegenRootOf(gp!.toUpperCase(), kind!.toLowerCase(), nr!) !== null,

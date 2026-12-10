@@ -56,7 +56,7 @@ describe('every list box loads through the one piece', () => {
       'app/components/entry/EntryList.vue',
       'app/components/eu/EuFeedbackPanel.vue',
       'app/components/eu/EuFeedbackBlock.vue',
-      'app/pages/entwuerfe/index.vue',
+      'app/components/entry/DraftListView.vue',
     ]) {
       const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
       expect(src, file).not.toMatch(/animate-spin|<LoadingState/)

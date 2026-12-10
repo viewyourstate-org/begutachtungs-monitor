@@ -1,0 +1,78 @@
+/**
+ * The words of the lists of drafts by level (10.12.2026): the Bund's
+ * (`/bund`), the Länder's (`/laender`) and one Land's (`/laender/<slug>`),
+ * and the sentences of their shared list (`DraftListView`) that differ by
+ * level. In one place, so a second language replaces them without touching
+ * a page.
+ *
+ * The pages' names are the levels' (`LEVEL_PAGE_NAME_DE`, `landListNameDe`)
+ * and their search titles the registry's (`PAGE_SEARCH_TITLE_DE`); a
+ * Land's search title is built here, as its page has no fixed address.
+ *
+ * Each lede opens with what an Entwurf is (set apart from an Anliegen, whose
+ * list says where it comes from), then says what the list holds. A meta
+ * description is true of its own page only: no Ministerium on a Länder page,
+ * no Länder on the Bund's.
+ */
+import type { LandCode } from '#shared/types'
+import { gapDe } from '#shared/utils/gaps'
+import { LAND_NAME } from '#shared/utils/laender'
+import { DATENLAGE_PATH } from '#shared/utils/datenlageAddress'
+import { DATENLAGE_ANLIEGEN_DE } from '#shared/utils/datenlageAnliegen'
+
+/** What an Entwurf is: the first sentence of every lede. */
+const DEFINITION_DE = 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern.'
+
+export const BUND_LIST_DE = {
+  lede: `${DEFINITION_DE} Meist kommt er von einem Ministerium. Alle Entwürfe des Bundes eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist.`,
+  description:
+    'Alle Gesetzes- und Verordnungsentwürfe des Bundes, in Begutachtung und abgeschlossen, und die Bundesgesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
+} as const
+
+export const LAENDER_LIST_DE = {
+  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Wo gerade eine Begutachtung läuft, und je Land alle Entwürfe eines Zeitraums.`,
+  description:
+    'Die Gesetzes- und Verordnungsentwürfe der neun Länder: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen – filterbar nach Station, Zeitraum und EU-Bezug.',
+  /** The heading over the list of every Land's drafts, under the overview. */
+  listHeading: 'Alle Entwürfe der Länder',
+} as const
+
+/** A Land's lede: „Alle Entwürfe des Landes Salzburg eines Zeitraums – …". The laws' term is the „Art" option's. */
+export function landListLedeDe(land: LandCode): string {
+  return `Alle Entwürfe des Landes ${LAND_NAME[land]} eines Zeitraums – in Begutachtung und abgeschlossen – und die Landesgesetze ohne zugeordneten Entwurf.`
+}
+
+/** A Land's search title: „Gesetzesentwürfe des Landes Salzburg". */
+export function landListSearchTitleDe(land: LandCode): string {
+  return `Gesetzesentwürfe des Landes ${LAND_NAME[land]}`
+}
+
+export function landListDescriptionDe(land: LandCode): string {
+  return `Alle Gesetzes- und Verordnungsentwürfe des Landes ${LAND_NAME[land]}, in Begutachtung und abgeschlossen, und die Landesgesetze ohne zugeordneten Entwurf – filterbar nach Station, Zeitraum und EU-Bezug.`
+}
+
+/** The back link of a Land's list. */
+export const ALL_LAENDER_LABEL_DE = 'Alle Länder'
+
+/**
+ * The Anliegen in the Länder, under `/laender` and each Land's list: the
+ * monitor follows none of them (the Bund's and the EU's have lists of their
+ * own), so the gap is said where a reader of the Länder would look for
+ * them, with the way to what each Land publishes (`/datenlage`'s table
+ * „Anliegen"). Cut around the link, as `GapNote`'s slot takes it.
+ */
+export const LAENDER_ANLIEGEN_GAP_DE = {
+  before: 'die Petitionen an die Landtage und andere Anliegen in den Ländern. Was jedes Land dazu veröffentlicht, zeigt die',
+  link: { label: 'Datenlage', href: `${DATENLAGE_PATH}#${DATENLAGE_ANLIEGEN_DE.id}` },
+  after: '.',
+} as const
+
+/** The list's sentences that differ by level (`DraftListView`). */
+export const DRAFT_LIST_DE = {
+  /** An empty search's note: the fields the field searches, and where the Ministerium is filtered. */
+  searchFieldsBund: 'Dieses Feld durchsucht Titel, Zitat, Debattennamen und Kürzel des Ministeriums. Nach dem Ministerium filtert „Filter“ daneben.',
+  /** The same on a list of the Länder: a Land's draft by its title, a Land's law also by short title and number (`useDraftList`). */
+  searchFieldsLaender: 'Dieses Feld durchsucht die Titel, bei Landesgesetzen auch Kurztitel und Nummer.',
+  /** Under a term on a list of the Länder: their documents are not searched, as the Bund's are (`useFullTextSearch`). */
+  laenderTitlesOnly: gapDe('outOfScope', 'die Suche in den Dokumenten der Länder.'),
+} as const

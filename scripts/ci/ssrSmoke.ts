@@ -139,10 +139,10 @@ interface Route {
  */
 const ROUTES: Route[] = [
   { path: '/', title: HOME_DE.title },
-  { path: '/entwuerfe', title: PAGE_SEARCH_TITLE_DE['/entwuerfe'] },
+  { path: '/bund', title: PAGE_SEARCH_TITLE_DE['/bund'] },
   // Eine abgeschlossene Periode mit Stationsfilter — die andere Hälfte der
   // Liste, und die, die ohne Stationskarte anders rendert.
-  { path: '/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/entwuerfe'] },
+  { path: '/bund?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/bund'] },
   { path: '/ueber', title: PAGE_NAME_DE['/ueber'] },
   { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
   { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },

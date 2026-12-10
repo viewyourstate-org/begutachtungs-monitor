@@ -8,7 +8,10 @@
  * on a line, and a select in front of three links (25.10.2026, the first
  * try) said neither what it chose nor that the links followed it. Open,
  * every row names its source, so nothing has to be inferred; the sources
- * the list shows come first, the one a reader most likely wants on top.
+ * the page shows come first, the one a reader most likely wants on top.
+ * The page says which (`first`, 10.12.2026): the Bund's list the Bund, a
+ * Land's list that Land, `/laender` the nine Länder. It followed the
+ * reader's choice of sources until the lists were split by level.
  *
  * A native <details> (`Disclosure`): opens in place, without hydration, by
  * keyboard. Not inside a <p> — the callers set it in a <div>.
@@ -20,17 +23,20 @@ import { SOURCE_CODES, SOURCE_NAME, type SourceCode } from '#shared/utils/laende
 import { feedUrlsOf } from '~/composables/useFeedUrls'
 import Disclosure from '~/components/ui/Disclosure.vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   ministry?: string
-}>()
+  /** The sources the page shows, in the order they come first; the rest follow in theirs. */
+  first?: readonly SourceCode[]
+}>(), {
+  ministry: undefined,
+  first: () => ['bund'],
+})
 
-const { bund, laender } = useSourceChoice()
 const { siteUrl } = useRuntimeConfig().public
 
-/* The list's sources first, in their order; the others after them. */
+/* The page's sources first, in the order given; the others after them. */
 const rows = computed(() => {
-  const chosen = SOURCE_CODES.filter((code) => (code === 'bund' ? bund.value : laender.value.includes(code)))
-  const order: SourceCode[] = [...chosen, ...SOURCE_CODES.filter((code) => !chosen.includes(code))]
+  const order: SourceCode[] = [...props.first, ...SOURCE_CODES.filter((code) => !props.first.includes(code))]
   return order.map((code) => ({ code, name: code === 'bund' ? 'Bund' : `Land ${SOURCE_NAME[code]}`, ...feedUrlsOf(siteUrl, code) }))
 })
 </script>

@@ -27,7 +27,7 @@ describe('PAGE_NAME_DE', () => {
   })
 
   it('is the H1 of the pages whose name is written in the list', () => {
-    const pages = { '/entwuerfe': 'entwuerfe/index.vue', '/ueber': 'ueber.vue', '/impressum': 'impressum.vue', '/datenschutz': 'datenschutz.vue', '/feedback': 'feedback.vue' } as const
+    const pages = { '/bund': 'bund/index.vue', '/laender': 'laender/index.vue', '/ueber': 'ueber.vue', '/impressum': 'impressum.vue', '/datenschutz': 'datenschutz.vue', '/feedback': 'feedback.vue' } as const
     for (const [path, file] of Object.entries(pages)) {
       const source = readFileSync(join(import.meta.dirname, '..', 'app', 'pages', file), 'utf8')
       expect(source, file).toMatch(new RegExp(`<h1 class="page-title">\\s*\\{\\{ PAGE_NAME_DE\\['${path}'\\] \\}\\}\\s*</h1>`))

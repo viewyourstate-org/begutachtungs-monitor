@@ -22,10 +22,14 @@ import { compactHeadingOf, doorActionsIn, doorGroupActions, doorSections, doorSt
 const ROOT = join(import.meta.dirname, '..')
 const PAGES = join(ROOT, 'app/pages')
 
+/** Routes with a dynamic segment that are a list, not the page of one thing: a Land's list of drafts (`/laender/salzburg`, 10.12.2026). */
+const LIST_ROUTES = ['laender/[land].vue']
+
 const detailRoutes = (): string[] =>
   readdirSync(PAGES, { encoding: 'utf8', recursive: true })
     .filter((f) => f.endsWith('.vue') && f.includes('['))
     .map((f) => f.split('\\').join('/'))
+    .filter((f) => !LIST_ROUTES.includes(f))
     .sort()
 
 /** Components a thin route renders that stand on the skeleton themselves. */

@@ -94,8 +94,16 @@ export function useDraftFilters(sources: {
    * not have its address rewritten into the list's.
    */
   syncUrl?: boolean
+  /**
+   * Carry the reader's choice of sources (`?quellen=`) along when a filter
+   * URL is written (default). Off on the lists whose page fixes its sources
+   * (10.12.2026, `/bund`, `/laender`, a Land's list): the address names
+   * the sources there, so the parameter is neither written nor kept.
+   */
+  keepSources?: boolean
 } = {}): DraftFilters {
   const syncUrl = options.syncUrl ?? true
+  const keepSources = options.keepSources ?? true
   const route = useRoute()
   const router = useRouter()
 
@@ -192,9 +200,10 @@ export function useDraftFilters(sources: {
 
   // Keep the URL in sync with the filters (defaults stay out of the URL).
   /* `quellen` is not this list's filter but the site's choice of sources
-   * (`useSourceChoice`), and the write-back must not drop it. */
+   * (`useSourceChoice`), and the write-back must not drop it — except on a
+   * page whose address fixes the sources (`keepSources`). */
   function urlQueryWith(patch: Partial<DraftFilterValues>): LocationQueryRaw {
-    const quellen = route.query[SOURCE_PARAM]
+    const quellen = keepSources ? route.query[SOURCE_PARAM] : undefined
     return { ...draftUrlQuery({ ...current(), ...patch }), ...(quellen !== undefined ? { [SOURCE_PARAM]: quellen } : {}) }
   }
   function writeUrl(): void {

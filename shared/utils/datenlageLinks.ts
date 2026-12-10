@@ -12,9 +12,10 @@
  *    mapping a Land to one of them would be a guess about its licence;
  *  - on `/rechtslage` the Bund's block (`RECHTSLAGE_ANCHOR.bund`) and each
  *    Land's own block, which carries the Land's slug (`RECHTSLAGE_LAENDER`);
- *  - its drafts: the list `/entwuerfe` with that source alone chosen
- *    (`?quellen=`, `SOURCE_PARAM`). Following such a link sets no cookie:
- *    only a reader's own toggle writes it (`useSourceChoice`).
+ *  - its drafts: its level's list, the Bund's (`/bund`) or the Land's own
+ *    (`/laender/salzburg`), since the lists were split by level
+ *    (10.12.2026; until then the mixed list with that source alone chosen,
+ *    `?quellen=`).
  *  - a step's chapters of `/genauigkeit` (`genauigkeitArten`), each read
  *    against its own text: „Textgegenüberstellung" is measured by the
  *    Textgegenüberstellung of the Ministerium, the whole Paragraph checked
@@ -23,9 +24,9 @@
  *    no chapter: their counts stand at their cells.
  *
  * Each link is named by where it lands, in words the site already has: the
- * pages' titles (`DATEN_TITLE_DE`), the list's title „Entwürfe", the
- * chapters' and the table's headings. `shared/` cannot import from `app/`,
- * so the list's path is written here as the list's page has it.
+ * pages' titles (`DATEN_TITLE_DE`), the lists' names („Entwürfe des
+ * Bundes", „Entwürfe des Landes Salzburg"), the chapters' and the table's
+ * headings.
  *
  * Pure module; `tests/datenlageLinks.test.ts` holds every target against
  * the constant that defines it.
@@ -35,7 +36,8 @@ import type { AnliegenKind } from '../types'
 import { DATEN_PAGES, DATEN_TITLE_DE } from './daten'
 import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
-import { LAND_SLUG, SOURCE_PARAM } from './laender'
+import { LAND_SLUG } from './laender'
+import { BUND_PATH, landListNameDe, landListPath } from './levelPaths'
 import { EU_PAGE_TITLE_DE, euPath } from './eu'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
@@ -75,8 +77,12 @@ export function datenlageTextParts(text: string | DatenlageLinkedText): { before
  */
 export const DATENSCHUTZ_HOSTING_LINK: DatenlageLink = { label: 'Datenschutzerklärung', href: '/datenschutz#hosting' }
 
-/** The list of drafts: its address and its name. */
-const DRAFTS_LIST = { path: '/entwuerfe', title: PAGE_NAME_DE['/entwuerfe'] } as const
+/** A source's list of drafts: its address and its name. */
+function draftsListOf(source: DatenlageSourceKey): DatenlageLink {
+  return source === 'bund'
+    ? { label: PAGE_NAME_DE[BUND_PATH], href: BUND_PATH }
+    : { label: landListNameDe(source), href: landListPath(source) }
+}
 
 const QUELLEN_PATH = DATEN_PAGES.find((page) => page.title === DATEN_TITLE_DE.quellen)!.path
 
@@ -87,7 +93,7 @@ export const QUELLEN_SECTION = { bund: 'bund', laender: 'laender', eu: 'eu' } as
 export function datenlageSourceLinks(source: DatenlageSourceKey): DatenlageLink[] {
   const bund = source === 'bund'
   return [
-    { label: DRAFTS_LIST.title, href: `${DRAFTS_LIST.path}?${SOURCE_PARAM}=${source}` },
+    draftsListOf(source),
     { label: DATEN_TITLE_DE.rechtslage, href: `${RECHTSLAGE_PATH}#${bund ? RECHTSLAGE_ANCHOR.bund : LAND_SLUG[source]}` },
     { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${bund ? QUELLEN_SECTION.bund : QUELLEN_SECTION.laender}` },
   ]

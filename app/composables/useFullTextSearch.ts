@@ -1,5 +1,5 @@
 /**
- * The second half of the search on `/entwuerfe`: the full text.
+ * The second half of the search on the Bund's list (`/bund`): the full text.
  *
  * ONE FIELD, TWO ANSWERS — since 21.09.2026, and the second one prevents the
  * false inference the field alone produces. The field searches title,
@@ -51,6 +51,13 @@ export async function useFullTextSearch(
   /** The option of „Art" that filters the list — the chosen one, or „Alle
    *  Arten" where it cannot be offered (the page's `appliedArt`). */
   art: Ref<ArtChoice>,
+  /**
+   * The Bund is among the list's sources. The full text is RIS's, the Bund's
+   * running Begutachtungen only, so on a list of the Länder alone it never
+   * applies (10.12.2026): its block would list drafts the page does not hold.
+   * Absent: the Bund is among them.
+   */
+  bund?: Ref<boolean>,
 ) {
   const { statusFilter, ministry, q, qDebounced, stations, eu } = filters
 
@@ -75,6 +82,7 @@ export async function useFullTextSearch(
    * which carry the fact, are searched by title as everywhere.
    */
   const fullTextApplies = computed(() => {
+    if (bund && !bund.value) return false
     if (statusFilter.value === 'closed') return false
     if (pastSpan.value) return false
     if (stations.value.length && !stations.value.includes('begutachtung')) return false

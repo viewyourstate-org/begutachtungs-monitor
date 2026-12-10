@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DraftStation } from '#shared/types'
+import type { DraftStation, LandCode } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
 import { formatNumberDe, todayIso } from '#shared/utils/format'
@@ -14,17 +14,36 @@ import {
   spanOptionsFor,
   CUSTOM_SPAN_OPTION,
   CUSTOM_SPAN_VALUE,
+  listLevelOf,
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { cutKeeping } from '~/utils/pagedList'
-import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
+import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { TOPIC_DE, topicChipsFor } from '~/utils/topics'
 import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
 /**
+ * The list of drafts of one level (10.12.2026): the Bund's on `/bund`, the
+ * nine Länder's on `/laender`, one Land's on `/laender/<slug>`. It was the
+ * page `/entwuerfe`, which held the Bund and the Länder behind source chips;
+ * split by level, each list's head holds only the controls that apply to its
+ * rows, and the page fixes the sources (`bund`, `laender`) instead of
+ * reading the reader's choice (`useSourceChoice`). The machinery below takes
+ * its sources as parameters already, so one Land, several, or the Bund alone
+ * each get their period select, their „Art" options and their notes.
+ *
+ * What only the Bund's rows have stands only on the Bund's list: „Themen"
+ * and „Ministerium" (a Land's draft has neither), the full text (RIS's, the
+ * Bund's running Begutachtungen) and the Methode's sentences on Vorlagen and
+ * Anträge. The parliament tab says „Parlament" or „Landtag" (`listLevelOf`).
+ *
+ * The page keeps its title, lede and subscribe links in the `head` slot,
+ * which gets the list's `ministry`: choosing a Ministerium is the moment
+ * somebody decides to follow it, and its feed joins the subscribe links.
+ *
  * Every Begutachtung of a period, in ONE list — Ministerialentwürfe and the
  * Begutachtungen Parliament has no Gegenstand for.
  *
@@ -39,23 +58,23 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
  * sources since 24.10.2026), because a headline "336 Entwürfe" would imply
  * the Stellungnahmen figures cover all of them.
  */
-// The search title says in a reader's words what the list holds; the H1,
-// the header and every link keep the page's name, „Entwürfe" (08.12.2026,
-// `docs/decisions/ui.md`).
-usePageSeo({
-  title: PAGE_SEARCH_TITLE_DE['/entwuerfe'],
-  description:
-    'Alle Gesetzes- und Verordnungsentwürfe des Bundes und der Länder, in Begutachtung und abgeschlossen, und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist – filterbar nach Station, Zeitraum, Ministerium und EU-Bezug.',
-})
+const props = defineProps<{
+  /** The Bund's rows are in the list. */
+  bund: boolean
+  /** The Länder whose rows are in the list, in display order. */
+  laender: readonly LandCode[]
+  /**
+   * A visible heading over the list, where the page has more above it than
+   * its title (`/laender`: the overview of the nine Länder). Without it the
+   * results get the hidden „Ergebnisse".
+   */
+  heading?: string
+}>()
 
-/** The lede: what an Entwurf is (set apart from an Anliegen, whose list
- * says where it comes from), then what the list holds. The definition
- * holds for every row kind: amendments, „Andere Entwürfe" and committee
- * drafts included. Not in the meta description above. */
-const PAGE_DE = {
-  definition: 'Ein Entwurf schlägt vor, ein Gesetz, eine Verordnung oder einen anderen Rechtstext neu zu schaffen oder zu ändern. Meist kommt er von einem Ministerium oder einer Landesregierung.',
-  lede: 'Alle Entwürfe eines Zeitraums – in Begutachtung und abgeschlossen, Gesetzes- wie Verordnungsentwürfe – und die Gesetze, zu denen kein Entwurf in Begutachtung bekannt ist.',
-} as const
+defineSlots<{
+  /** The page's head: title, lede, subscribe links — with the list's Ministerium for its feed. */
+  head?: (props: { ministry: string }) => unknown
+}>()
 
 /**
  * Two axes, not one.
@@ -131,16 +150,19 @@ const sortOptions: { value: string; label: string }[] = [
   { value: reversedOption('stellungnahmen'), label: 'Wenigste Stellungnahmen' },
 ]
 
-/* Where the rows come from (`useSourceChoice`) — read before the filters
- * since 14.11.2026: which time spans the list offers depends on it
- * (`periodViewFor`). The rest of the rule is written further down, where
- * the Länder rows are built. */
+/* Where the rows come from: fixed by the page (10.12.2026), read before
+ * the filters since 14.11.2026 — which time spans the list offers depends
+ * on it (`periodViewFor`). The address names the sources, so a filter URL
+ * neither writes nor keeps `?quellen=` (`keepSources`). */
 const contact = useContact()
-const { bund, laender: chosenLaender } = useSourceChoice()
+const bund = computed(() => props.bund)
+const chosenLaender = computed(() => [...props.laender])
+/* Whose words the controls speak: „Parlament" or „Landtag" for the parliament tab. */
+const level = computed(() => listLevelOf(props.bund, props.laender))
 
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
-const filters = useDraftFilters({ bund, laender: chosenLaender })
+const filters = useDraftFilters({ bund, laender: chosenLaender }, { keepSources: false })
 const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
 /* Either column turned round by a second click (`SortHeader`, 06.11.2026). */
 const { choose: chooseColumn, selectValue: sortSelect } = useReversibleSort(sort, reversed)
@@ -157,8 +179,8 @@ function toggleEu(): void {
 }
 
 /* The station tabs, one selected at most (`stationTabsFor` says why two
- * stand unavailable under „Verordnungsentwürfe"). */
-const stationTabs = computed(() => stationTabsFor(art.value))
+ * stand unavailable under „Verordnungsentwürfe"), in the level's words. */
+const stationTabs = computed(() => stationTabsFor(art.value, level.value))
 
 const stationTab = computed<string>({
   get: () => stations.value[0] ?? '',
@@ -208,7 +230,19 @@ watch(openUnavailable, applyWish, { immediate: true })
 onNavigate(() => {
   wantsOpen.value = statusFilter.value === 'open'
   applyWish()
+  dropBundOnly()
 })
+
+/* „Ministerium" and „Themen" are the Bund's (a Land's draft carries
+ * neither), so a list without the Bund has no such controls (10.12.2026).
+ * A link that names one anyway is read without it, and the write-back takes
+ * it out of the address: a filter the page cannot show must not narrow it. */
+function dropBundOnly(): void {
+  if (props.bund) return
+  if (ministry.value) ministry.value = ''
+  if (thema.value.length) thema.value = []
+}
+dropBundOnly()
 
 /**
  * The rarer filters — Art, period, Ressort — behind one disclosure, at every
@@ -317,7 +351,6 @@ const {
   retry,
   rows,
   selectedGp,
-  sourceUnavailable,
   stationConflict,
   stationsUnavailable,
   topicOptions,
@@ -414,10 +447,9 @@ const artSelect = computed(() => artSelectFor({
   landSelected: landsApply.value,
   unavailable: artOptionReasonsFor(artSources.value, artAnswers.value),
 }))
-/* The Ressort select's reason where it cannot be used (`TokenSelect`). */
-const ministryUnavailable = computed(() =>
-  !bund.value ? 'Nur für Entwürfe des Bundes' : ohneApplied.value ? OHNE_MINISTRY_REASON : null,
-)
+/* The Ressort select's reason where it cannot be used (`TokenSelect`).
+ * Only on the Bund's list, so the Bund is always among its sources. */
+const ministryUnavailable = computed(() => (ohneApplied.value ? OHNE_MINISTRY_REASON : null))
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
  * from the Ministerialentwürfe, „Noch ohne Thema" last while one is
  * untagged, a chosen value the menu lacks drawn ticked all the same
@@ -427,9 +459,7 @@ const ministryUnavailable = computed(() =>
  * it stays out of the „Filter" count and the closed panel's chips — its own
  * button, always in view, says what is chosen. */
 const topicChips = computed(() => topicChipsFor(topicOptions.value, topicsUntagged.value, thema.value))
-const topicUnavailable = computed(() =>
-  !bund.value ? TOPIC_DE.bundOnly : ohneApplied.value ? TOPIC_DE.ohneReason : null,
-)
+const topicUnavailable = computed(() => (ohneApplied.value ? TOPIC_DE.ohneReason : null))
 /** What the list's box says before it has rows (`ListBoxState`). */
 const LIST_DE = {
   loading: 'Entwürfe werden geladen …',
@@ -567,6 +597,8 @@ const {
   computed(() => pastSpan.value || !!customSpan.value),
   entries,
   appliedArt,
+  /* RIS's full text is the Bund's: never on a list of the Länder alone. */
+  bund,
 )
 
 /**
@@ -613,28 +645,14 @@ const statementsSortNote = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <header>
-      <h1 class="page-title">
-        {{ PAGE_NAME_DE['/entwuerfe'] }}
-      </h1>
-      <p class="mt-2 text-ink-secondary">
-        {{ PAGE_DE.definition }} {{ PAGE_DE.lede }}
-      </p>
-      <!-- Subscribing belongs to the page, not to the list's controls
-           (02.10.2026): between the count line and the rows it split the
-           list from its head. It still follows the Ressort filter — choosing
-           one is the moment somebody decides „dieses Ressort verfolge ich" —
-           and stays outside every live region, so a screen reader does not
-           read it out on each keystroke. -->
-      <div class="mt-2">
-        <SubscribeLinks :ministry="ministry" />
-        <!-- „Wie vollständig die Länder-Entwürfe sind" stood here as a fold
-             until 14.11.2026; it is one line among the state notes now
-             (`LandCoverageNote`). The door to the EU map (`EuMapLink`) went the
-             same day: „EU-Recht" is in the header navigation. -->
-      </div>
-    </header>
+  <div>
+    <!-- The page's head (title, lede, subscribe links). Subscribing belongs
+         to the page, not to the list's controls (02.10.2026): between the
+         count line and the rows it split the list from its head. It still
+         follows the Ressort filter — choosing one is the moment somebody
+         decides „dieses Ressort verfolge ich" — and stays outside every live
+         region, so a screen reader does not read it out on each keystroke. -->
+    <slot name="head" :ministry="ministry" />
 
     <!-- NO FetchGate around the list since 23.10.2026: the box, its controls
          and its column header stand while the rows load, and the loading and
@@ -653,7 +671,12 @@ const statementsSortNote = computed(() => {
          that fixes the SET stands above the count line, the search last
          among it, because its placeholder counts what the controls before
          it left over. -->
-    <h2 class="sr-only">Ergebnisse</h2>
+    <h2 v-if="heading" class="page-section section-heading">
+      {{ heading }}
+    </h2>
+    <h2 v-else class="sr-only">
+      Ergebnisse
+    </h2>
     <EntryList
       :entries="shownEntries"
       class="mt-6"
@@ -688,12 +711,8 @@ const statementsSortNote = computed(() => {
       <!-- The tool row, `ListBox`'s `header`: it brings the column, the
            gaps and the inset the head drew here itself until 03.10.2026. -->
       <template #header>
-        <!-- Where the rows come from (`SourceChips`), on a line of its
-             own: ten chips do not fit beside the selects. FIRST in the
-             head since 30.10.2026, as in every homepage box: the sources
-             decide which rows exist at all, the filters below narrow
-             them — and the chips stand in the same place on both pages. -->
-        <SourceChips :unavailable="sourceUnavailable" />
+        <!-- No source chips since 10.12.2026: the page is the source (the
+             Bund's list, the Länder's, one Land's). -->
         <GapNote v-if="lawsUnreadable" kind="unavailable" text="die Gesetze des Bundes ohne Entwurf." class="text-sm text-ink-muted" />
         <p v-if="lawsReachNote" class="text-sm text-ink-muted">
           {{ lawsReachNote }}
@@ -735,6 +754,7 @@ const statementsSortNote = computed(() => {
                own (`basis-full`) and the two chips follow under it.
                Unavailable with the Ressort's reasons, in the same place. -->
           <TopicChips
+            v-if="bund"
             v-model="thema"
             :options="topicChips"
             :unavailable="topicUnavailable"
@@ -874,11 +894,11 @@ const statementsSortNote = computed(() => {
               </TokenSelect>
             </div>
             <!-- The Ressort takes the rest of the line, so the filters end
-                 where the search below ends; its names are the longest. -->
-            <div class="min-w-0 md:flex-1">
+                 where the search below ends; its names are the longest.
+                 The Bund's list only: a Land's draft has no Ministerium. -->
+            <div v-if="bund" class="min-w-0 md:flex-1">
               <label for="filter-ministry" class="sr-only">Ministerium</label>
-              <!-- Off with the Bund: a Land's draft has no Ministerium; and
-                   under „Ohne Entwurf" its rows carry none. -->
+              <!-- Off under „Ohne Entwurf": its rows carry none. -->
               <TokenSelect
                 id="filter-ministry"
                 v-model="ministry"
@@ -1089,13 +1109,20 @@ const statementsSortNote = computed(() => {
                knows nothing that is not currently running. Above the list, like
                every other statement about what it is not doing. -->
         <p
-          v-if="qDebounced.length >= FULLTEXT_MIN_LEN && !fullTextApplies"
+          v-if="bund && qDebounced.length >= FULLTEXT_MIN_LEN && !fullTextApplies"
           class="text-sm text-ink-muted"
         >
           Unter diesen Filtern ist <span class="font-medium text-ink">nicht</span>
           in den Dokumenten gesucht, nur in Titel, Zitat, Debattennamen und
           Kürzel des Ministeriums.
         </p>
+        <!-- The Länder's lists have no full text at all (`useFullTextSearch`):
+             said once a term is long enough for the Bund's to have answered. -->
+        <GapNote
+          v-else-if="!bund && qDebounced.length >= FULLTEXT_MIN_LEN"
+          :text="DRAFT_LIST_DE.laenderTitlesOnly"
+          class="text-sm text-ink-muted"
+        />
       </template>
       <!-- Only the rows hit by the full text TOO carry evidence: the gain
            on a row that is there anyway („das Wort steht in § 6") instead of
@@ -1118,7 +1145,7 @@ const statementsSortNote = computed(() => {
         <ListBoxNotice
           :title="fullTextActive ? undefined : 'Keine Entwürfe gefunden'"
           :description="fullTextActive ? undefined : qDebounced
-            ? 'Dieses Feld durchsucht Titel, Zitat, Debattennamen und Kürzel des Ministeriums. Nach dem Ministerium filtert „Filter“ daneben.'
+            ? (bund ? DRAFT_LIST_DE.searchFieldsBund : DRAFT_LIST_DE.searchFieldsLaender)
             : 'Andere Filter oder einen anderen Suchbegriff versuchen.'"
         >
           <p v-if="fullTextActive" class="text-base text-ink-secondary">
@@ -1158,7 +1185,7 @@ const statementsSortNote = computed(() => {
          the list it belongs to, above the full-text block. -->
     <SectionCredits :sources="[]" :marked="false">
       <template #method>
-        <MethodEntwurfsliste />
+        <MethodEntwurfsliste :bund="bund" :laender="laender" />
       </template>
     </SectionCredits>
     <!-- THE SAME FIELD'S SECOND ANSWER. Its
@@ -1179,7 +1206,7 @@ const statementsSortNote = computed(() => {
       <p class="mt-1 text-sm text-ink-muted">
         Alle Dokumente eines Entwurfs des Bundes – Text, Erläuterungen,
         Gegenüberstellung, Anhänge. Gesucht werden ganze Wörter,
-        <code>Klima*</code> findet auch zusammengesetzte.<template v-if="landsApply"> In den Dokumenten der Länder sucht der Monitor nicht, nur in ihren Titeln.</template>
+        <code>Klima*</code> findet auch zusammengesetzte.
       </p>
 
       <!-- While RIS searches: the list's own loading state, the words under

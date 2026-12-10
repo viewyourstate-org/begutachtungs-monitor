@@ -60,7 +60,7 @@ describe('the list of pages', () => {
 describe('isSitePage', () => {
   it('takes the pages a reader can be on', () => {
     for (const path of [
-      '/', '/entwuerfe', '/suche', '/zahlen', '/feedback', '/eu-recht/wege', '/datenschutz',
+      '/', '/bund', '/laender', '/laender/salzburg', '/laender/niederoesterreich', '/suche', '/zahlen', '/feedback', '/eu-recht/wege', '/datenschutz',
       '/entwuerfe/XXVIII/12', '/entwuerfe/xxviii/12',
       '/entwuerfe/XXVIII/vorlage/129', '/entwuerfe/XXVIII/antrag/7',
       '/entwuerfe/BEGUT_COO_2026_100_2_1234567', '/entwuerfe/BEGUT_000F68C6_EE0B_466F_AEEE_920FB6B6767A',
@@ -98,6 +98,8 @@ describe('isSitePage', () => {
       '/eu-recht/initiative/Brunhilde',
       '/eu-recht/vorschlag/2026/Brunhilde',
       '/zahlen/Brunhilde',
+      '/laender/Brunhilde',
+      '/laender/sbg',
     ]) expect(isSitePage(path), path).toBe(false)
   })
 
@@ -114,7 +116,7 @@ describe('isSitePage', () => {
   })
 
   it('refuses what is no plain path of this site', () => {
-    for (const path of ['', 'suche', '//evil.example/suche', '/suche?q=Brunhilde', '/suche#x', '/Suche', '/entwuerfe/XXVIII/12/x', '/api/drafts'])
+    for (const path of ['', 'suche', '/entwuerfe', '/laender/salzburg/12', '//evil.example/suche', '/suche?q=Brunhilde', '/suche#x', '/Suche', '/entwuerfe/XXVIII/12/x', '/api/drafts'])
       expect(isSitePage(path), path).toBe(false)
   })
 })
