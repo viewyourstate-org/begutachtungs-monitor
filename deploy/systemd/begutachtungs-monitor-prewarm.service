@@ -53,7 +53,7 @@
 # the list shows the one that just began.
 #
 # Sixth call since 22.10.2026: the Länder of the running period, every
-# draft open and closed — what `/entwuerfe` shows once a Land is chosen, and
+# draft open and closed — what `/laender` shows once a Land is chosen, and
 # what every closed Land draft page reads. Cold it is the Salzburg register
 # (13 s), the Landesgesetzblatt of three Länder from RIS (about 40 requests)
 # and the title search over all of it. All
@@ -143,7 +143,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 300 "http://127.0.0.1:3000/
 # The homepage's cut of the same Länder lists (30.10.2026): read right after them, it
 # costs the cut and nothing upstream.
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/dashboard/laender
-# The three lists of /eu-recht that read the Commission (16.11.2026): the
+# The three lists of /eu and /eu/anliegen that read the Commission (16.11.2026): the
 # open feedback windows of „Ihre Meinung zählt", the European Citizens'
 # Initiatives in collection, the directives to transpose. None was warmed;
 # each answer is kept a day, so the day's first reader paid for it — measured
@@ -178,7 +178,7 @@ ExecStart=-/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 1800 "http://127.0.0.1:3000/api/eu-recht/karte?gp=aktuell"
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 900 http://127.0.0.1:3000/api/stations/vorperiode
 # Ninth call since 09.11.2026: the laws of the running period without a
-# Begutachtung, behind the chip „Ohne Begutachtung" on /entwuerfe. LAST on purpose: it reads both station maps
+# Begutachtung, behind the chip „Ohne Begutachtung" on /bund. LAST on purpose: it reads both station maps
 # above under a 2.5 s budget and answers `gap: 'pending'` while either is
 # cold — ExecStart= lines of a oneshot run one after the other, so here
 # both are warm and the answer is the six-hour one. Its own reads are the
@@ -188,7 +188,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 900 http://127.0.0.1:3000/a
 # station map on the 320 MB heap, and nobody needs it warm.
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/ohne-begutachtung
 # Tenth call since 11.11.2026: the Länder's laws without a draft in their
-# register — rows of /entwuerfe once a Land is chosen. After the Länder
+# register — rows of /laender once a Land is chosen. After the Länder
 # lists above, whose registers and title search it reads (all held
 # stale-while-revalidate); its own reads are the Landesgesetzblatt indexes
 # those lists already fetched and, for Salzburg, the Landtag PDFs behind the
@@ -199,7 +199,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/a
 # „nicht abrufbar" here within its 2 s budget instead of queueing more pages.
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 300 http://127.0.0.1:3000/api/laender/gesetze
 # Twelfth call since 15.11.2026: the running period's Anliegen an den
-# Nationalrat — the list /anliegen and the homepage's block. Lists 101 and
+# Nationalrat — the list /bund/anliegen and the homepage's block. Lists 101 and
 # 143, per kind and for the Petitionen an den Bundesrat, side by side; then
 # one detail JSON per item at four at a time, the period's (about 70 in GP
 # XXVIII) first and the Bundesrat's 42 after them, so this one call warms both
@@ -210,7 +210,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 300 http://127.0.0.1:3000/a
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 60 http://127.0.0.1:3000/api/anliegen
 # Since 16.11.2026: the open Vorlagen and motions that take a Stellungnahme —
 # the homepage's door „Stellung nehmen im Parlament" and the rows of
-# /entwuerfe under „Regierungsvorlage" and „Parlament / Landtag". The
+# /bund under „Regierungsvorlage" and „Parlament / Landtag". The
 # endpoint has no cache of its own: it reads list 101 (`items-gp`), one
 # detail JSON per candidate (`gegenstand`, both 30 minutes fresh and served
 # up to three hours while they refresh) and each candidate's Stellungnahmen
