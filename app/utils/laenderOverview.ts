@@ -3,12 +3,18 @@
  * one row per Land, its name the way to its list, and at the row's right
  * end what is open there now.
  *
- * WHAT COUNTS AS OPEN is the list's own definition, not a second one: the
- * rows come from `/api/laender?status=open`, the request the Länder's list
- * makes under „Stellungnahme möglich" (`useDraftHalves`), and the server
- * keeps exactly the drafts whose Frist runs and is known
- * (`readLaenderInWindow`: `!fristUnknown && active`). So N here is the
- * number of rows that Land has in `/laender` under „Stellungnahme möglich".
+ * WHAT COUNTS AS OPEN is the homepage's definition, not a second one
+ * (10.12.2026): the rows come from `/api/laender` without parameters, the
+ * running Begutachtungen the homepage's Länder box reads (`readLaender`:
+ * each Land's current drafts whose Frist has not passed, or which the Land
+ * lists as running where it gives no Frist). So N here is the number of
+ * that Land's drafts the homepage shows as running. Until 10.12.2026 the
+ * overview asked `/api/laender?status=open`, the Länder's list under
+ * „Stellungnahme möglich", read for the period's window: the same 25 rows
+ * when measured that day, in 4.1 s against 0.03 s. The two can differ
+ * where a draft runs outside the period's window or without a known
+ * Frist (`fristUnknown`), which the list leaves out of „Stellungnahme
+ * möglich".
  *
  * A Land that was not read is never a zero (CLAUDE.md, „Say what cannot be
  * shown"): its row says its source's state with the list's lead word, and

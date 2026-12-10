@@ -3,7 +3,7 @@ import type { LaenderResponse, LandCode, LandSourceState } from '../shared/types
 import { LAND_CODES } from '../shared/utils/laender'
 import { LAENDER_OVERVIEW_DE, laenderOverviewRows, openDraftsDe } from '../app/utils/laenderOverview'
 
-/** An answer of `/api/laender?status=open`: the drafts by Land, every source as given or ok. */
+/** An answer of `/api/laender` without parameters: the running drafts by Land, every source as given or ok. */
 function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): Pick<LaenderResponse, 'items' | 'sources'> {
   const items = LAND_CODES.flatMap((land) =>
     Array.from({ length: open[land] ?? 0 }, (_, i) => ({ land, id: `${land}-${i}` }))) as unknown as LaenderResponse['items']

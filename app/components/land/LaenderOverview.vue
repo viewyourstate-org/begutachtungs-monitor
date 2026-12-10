@@ -12,8 +12,8 @@
  * on. A Land not read says so in its gap sentence, whose own link to the
  * Land's list stands above the stretched one (`relative z-10`).
  *
- * One request for all nine (`/api/laender?status=open`, the list's own
- * under „Stellungnahme möglich"), late like the homepage's Länder
+ * One request for all nine, the homepage's (`/api/laender` without
+ * parameters: the running Begutachtungen), late like there
  * (`useLateFetch`): the page does not wait for a cold Land. While it is on
  * its way, and where it failed as a whole, the sheet says so once at its
  * foot; no row then says anything of its Land.
@@ -25,7 +25,7 @@ import { LAENDER_OVERVIEW_DE, laenderOverviewRows } from '~/utils/laenderOvervie
 
 const { data, error, status, refresh } = useLateFetch<LaenderResponse>(
   '/api/laender',
-  () => ({ status: 'open' }),
+  () => ({}),
   /* The list's budget for the Länder (`useDraftHalves`): Salzburg's register
    * needs thirteen seconds cold. */
   { timeout: 30000, key: 'laender-uebersicht' },
