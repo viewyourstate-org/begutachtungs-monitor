@@ -128,11 +128,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   each ending in a blue „→" after its status, always shown. Each of the
   four rows is bounded by a hairline above and below, so each target shows
   where it begins and ends; no line above the first door (maintainer,
-  16.11.2026). „Was daraus wurde" is the Bund's, without chips (10.12.2026):
-  the newest laws, then the ranking, what changes after every plenary week
-  above what spans the whole period (maintainer, 17.11.2026); a Land's
-  newest laws stand on its own list. „Beschlossen, noch nicht kundgemacht"
-  is on `/bund` only. Doors are data tagged with their jurisdiction
+  16.11.2026). „Was daraus wurde" is grouped by level as well (next
+  entry). „Beschlossen, noch nicht kundgemacht" is on `/bund` only. Doors are data tagged with their jurisdiction
   (`WEGE_STATE`, `'eu'`), so a country's segment (`/at`) and a second
   country are configuration. Measured 10.12.2026, the cost of the EU's
   group standing first: the first Bund draft starts at 1,368 px on a
@@ -141,6 +138,34 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   accepted the top-down order with its fallback named (the homepage
   ordered by what a reader can do, the hierarchy only where levels are
   named side by side); his word on these figures is open.
+- **„Was daraus wurde" is grouped by level like the first chapter**
+  (maintainer, 10.12.2026; `homeFollowGroups`, `FOLLOW_ITEMS` in
+  `app/utils/doors.ts`). The EU's group is one row in the doors' grammar
+  (`DoorRow`), labelled with the heading of `/eu`'s list of the acts the
+  period's drafts carry out (`EU_MAP_HEADING_DE`) and leading to it, with
+  the number that list states in its search field, „N Rechtsakte"
+  (`euActsAnswer`), plain text: nothing there is to act on. Only that
+  count, whether the map is built and the publishers not read reach the
+  payload (`euActsCountOf`, through `useLateFetch`'s `transform`), never
+  the acts. A map not built yet and a true zero are said in the page's
+  words, no zero stands while a publisher could not be read, and nothing
+  counts acts not carried out (`docs/decisions/eu.md`, D6). The Bund keeps
+  both lists: the newest laws, then the ranking, what changes after every
+  plenary week above what spans the whole period (maintainer, 17.11.2026).
+  The Länder have „Zuletzt Gesetz geworden" for the Länder in view of the
+  open list's box (`laenderToBgbl` over `laenderInView`), asked on every
+  load (`/api/dashboard/laender`): the Länder in view the monitor does not
+  follow to the Landesgesetzblatt are named once (`laenderNotToBgblDe`), in
+  the rows' place where no Land in view is followed that far; the link goes
+  to `/laender?station=bgbl`, or one Land's list where one is chosen
+  (`laenderEnactedHref`), without a number, as the Bund's. No ranking for
+  the Länder, said once under their list (`LAENDER_RANKED_GAP_DE`): the
+  monitor counts no Stellungnahmen for them. The chooser stands in both of
+  the Länder's boxes, one choice; in the second without counts, and
+  Niederösterreich and Vorarlberg stay ordinary chips there (an unavailable
+  chip ignores presses, and a Land ticked above must be unticked here too).
+  Until this rule the chapter was the Bund's alone, and before 10.12.2026 a
+  ticked Land's newest laws sorted in among the Bund's.
 
 ## „Ohne Entwurf" and the select „Art"
 

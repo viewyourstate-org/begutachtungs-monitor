@@ -46,15 +46,22 @@ const SSR_DEADLINE_MS = 2000
  * @param options.key A namespace before the URL. Two pages that ask the same
  * endpoint with the same query would otherwise share one key — and a shared
  * key keeps the first registration's options (budget). Omitted: `late`.
+ * @param options.transform What of the answer the page keeps (10.12.2026):
+ * run where the request is made, so on the server only its result reaches
+ * the payload — the homepage's count of the EU map's acts, not the few
+ * hundred acts. A transformed entry never shares a key with a plain one for
+ * the same URL (`:transformed` after the namespace); a caller with a
+ * transform names its own `key`, so two transforms never meet either.
  */
-export function useLateFetch<T>(
+export function useLateFetch<T, Raw = T>(
   url: string,
   query: () => Record<string, unknown>,
-  options: { timeout: number; wanted?: Ref<boolean>; key?: string },
+  options: { timeout: number; wanted?: Ref<boolean>; key?: string; transform?: (raw: Raw) => T },
 ) {
-  const { wanted } = options
+  const { wanted, transform } = options
+  const namespace = `${options.key ?? 'late'}${transform ? ':transformed' : ''}`
   const fetched = useAsyncData<T | null>(
-    () => fetchKey(options.key ?? 'late', wanted?.value ?? true, url, query()),
+    () => fetchKey(namespace, wanted?.value ?? true, url, query()),
     () => {
       /* Cast, not `$fetch<T>`: over a `string` URL Nitro's route typing
        * stays an unresolved conditional for a generic `T` — and past a
@@ -62,7 +69,8 @@ export function useLateFetch<T>(
        * `/api/antraege` was added, 14.11.2026). So `$fetch` is called here
        * through a plain signature, which skips the route union entirely. */
       const plainFetch = $fetch as unknown as (request: string, opts: { query: Record<string, unknown>; timeout: number }) => Promise<unknown>
-      const read = plainFetch(url, { query: query(), timeout: options.timeout }) as Promise<T>
+      const raw = plainFetch(url, { query: query(), timeout: options.timeout })
+      const read = (transform ? raw.then((r) => transform(r as Raw)) : raw) as Promise<T>
       if (!import.meta.server) return read
       return Promise.race([read, new Promise<null>((resolve) => { setTimeout(() => resolve(null), SSR_DEADLINE_MS) })])
     },

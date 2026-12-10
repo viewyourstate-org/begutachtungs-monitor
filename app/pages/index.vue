@@ -2,10 +2,12 @@
 import type {
   AnliegenListResponse,
   DashboardEnacted,
+  DashboardLaender,
   DashboardOutcomes,
   DashboardPayload,
   DashboardSecondRound,
   EuBuergerinitiativenResponse,
+  EuActsResponse,
   EuFensterResponse,
   LaenderResponse,
   LandSourceState,
@@ -15,7 +17,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { BUND_PATH } from '#shared/utils/levelPaths'
 import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { HOME_LIST_LENGTH, compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
-import { viewOfDraft, viewOfOutcome, viewOfRow } from '~/utils/entryView'
+import { viewOfDraft, viewOfLand, viewOfOutcome, viewOfRow } from '~/utils/entryView'
 import { gpWindow } from '#shared/utils/gp'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { SEARCH_DE } from '~/utils/siteSearch'
@@ -26,8 +28,18 @@ import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 import {
   HOME_DE,
   HOME_LIST_DE,
+  LAENDER_RANKED_GAP_DE,
   anliegenDoorAnswer,
+  euActsAnswer,
+  euActsCountOf,
   homeDoorGroups,
+  homeFollowGroups,
+  homeFollowItemOf,
+  laenderEnactedEmptyDe,
+  laenderEnactedHref,
+  laenderEnactedLineDe,
+  laenderNotToBgblDe,
+  laenderToBgbl,
   laenderDoorHead,
   laenderInView,
   laenderOpenCounts,
@@ -41,6 +53,7 @@ import {
   parlamentDoorAnswer,
   type DoorAnswer,
   type DoorId,
+  type EuActsCount,
 } from '~/utils/doors'
 import { topicCounts } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicChipsFor, topicsFromQuery, topicUnknownDe } from '~/utils/topics'
@@ -197,6 +210,18 @@ const eciFetch = useLateFetch<EuBuergerinitiativenResponse>('/api/eu-recht/buerg
   key: 'home',
 })
 
+/* „Was daraus wurde" for the EU (10.12.2026): one row to the acts drafts
+ * of the period carry out, with the number `/eu` states for that list. The
+ * answer holds a few hundred acts; the homepage keeps its count only
+ * (`transform`, run where the request is made, so the payload carries
+ * `EuActsCount`), under a key of its own that never meets `/eu`'s request.
+ * The EU's budget, 20 s, as its two doors. */
+const euActsFetch = useLateFetch<EuActsCount, EuActsResponse>('/api/eu-recht', () => ({}), {
+  timeout: 20000,
+  key: 'home-eu-akte',
+  transform: euActsCountOf,
+})
+
 /* The Begutachtungen Parliament has no Gegenstand for — mostly
  * Verordnungsentwürfe.
  *
@@ -247,6 +272,21 @@ const { data: laender, error: laenderError, status: laenderStatus, refresh: refr
 const { data, error, refresh, status } = await dashboardFetch
 const { data: outcomes, error: outcomesError } = await outcomesFetch
 const { data: enacted, error: enactedError } = await enactedFetch
+
+/* The Länder's newest Kundmachungen (30.10.2026; their own box since
+ * 10.12.2026, asked on every load for the Länder in view). Read over the
+ * Bund's Kundmachungen' period, so it is registered after they have
+ * settled: the period is part of the key, and the key the server rendered
+ * under must be the key the browser hydrates with. When the Kundmachungen
+ * missed the server's deadline it asks without a period (the endpoint's
+ * default, the running one) and asks again once they arrive. So cold, the
+ * server may wait two deadlines (12.11.2026). 0.5 s warm, a cached cut of
+ * the lists behind the box's link (`/api/dashboard/laender`). */
+const { data: landRecent, error: landRecentError, status: landRecentStatus, refresh: refreshLandRecent } = await useLateFetch<DashboardLaender>(
+  '/api/dashboard/laender',
+  () => ({ gp: enacted.value?.gp }),
+  { timeout: 4000, key: 'home' },
+)
 
 /* Where each late block stands (`halfState`): not asked for, on its way,
  * there, or failed — never read from the fetch's `status` (see above). */
@@ -558,6 +598,51 @@ const enactedHref = computed(
 const enactedLoading = computed(() => enactedState.value === 'loading')
 
 /**
+ * THE LÄNDER'S „ZULETZT GESETZ GEWORDEN" (10.12.2026): the newest
+ * Kundmachungen of the Länder in view — the same as in the open list's box
+ * (`laenderInView`) — that the monitor follows to the Landesgesetzblatt
+ * (`laenderToBgbl`); the two it does not are named once
+ * (`laenderNotToBgblDe`), and where no Land in view is followed that far
+ * that sentence stands in the rows' place. The rows come newest first over
+ * all Länder (`newestPerLand`), so a cut of the filtered list keeps the
+ * order. Separate from the Bund's box: the Bund's list stays the Bund's.
+ */
+const landRecentState = computed(() => halfState(true, landRecent.value, landRecentError.value))
+const laenderBgbl = computed(() => laenderToBgbl(inView.value))
+const notToBgbl = computed(() => laenderNotToBgblDe(inView.value))
+const landEnactedRows = computed(() =>
+  (landRecent.value?.enacted ?? []).filter((d) => laenderBgbl.value.includes(d.land)).slice(0, HOME_LIST_LENGTH))
+const landEnactedEntries = computed(() => landEnactedRows.value.map(viewOfLand))
+/* The Länder of the box that could not be read — one the answer does not
+ * name counts as unreadable, never as none promulgated; none is named while
+ * the answer is on its way or failed as a whole. */
+const unreadableRecent = computed(() => {
+  if (landRecentState.value !== 'ready') return []
+  return laenderBgbl.value
+    .map((land): LandSourceState => landRecent.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
+})
+const landRecentRetrying = computed(() => landRecentStatus.value === 'pending')
+const landEnactedBoxState = computed<ListBoxStatus>(() => {
+  if (!laenderBgbl.value.length) return null
+  if (landRecentState.value === 'loading') return { loading: HOME_LIST_DE.laenderEnactedLoading }
+  if (landRecentState.value === 'ready' && !landEnactedRows.value.length && unreadableRecent.value.length === laenderBgbl.value.length) {
+    return { failed: { text: LIST_STATE_DE.failed } }
+  }
+  return null
+})
+const landEnactedEmpty = computed(() =>
+  laenderEnactedEmptyDe(chosenLaender.value, laenderBgbl.value, unreadableRecent.value.map((s) => s.land)))
+/* The sentence under the heading names the window the rows were read over:
+ * the answer's period, else the Bund's. */
+const landEnactedLine = computed(() => laenderEnactedLineDe(
+  chosenLaender.value,
+  landRecent.value?.gp ?? enactedGp.value ?? currentGp.value,
+  landEnactedRows.value.some((d) => d.stage && d.stage !== 'unknown' && d.stage.via === 'suche'),
+))
+const landEnactedHref = computed(() => laenderEnactedHref(chosenLaender.value, enactedIsFallback.value ? enactedGp.value : null))
+
+/**
  * The doors that are rows (16.11.2026): each with where its block stands
  * (`halfState`) and its answer read by the door's own function — the one
  * its list counts with (`app/utils/doors.ts`).
@@ -589,6 +674,17 @@ const doorGroups = computed(() => homeDoorGroups().map((group) => ({
     }
   }),
 })))
+
+/* „Was daraus wurde" under the same level words (10.12.2026,
+ * `homeFollowGroups`): the EU's row with its status, the lists drawn by the
+ * template. */
+const { data: euActs, error: euActsError } = euActsFetch
+const euActsStatus = computed(() => doorStatus(
+  homeFollowItemOf('eu-akte'),
+  halfState(true, euActs.value, euActsError.value),
+  euActs.value ? euActsAnswer(euActs.value) : null,
+))
+const followGroups = homeFollowGroups()
 
 /* The way in for whoever arrives with a subject, not a date: the site
  * search (`/suche`, 17.11.2026), which answers per list — the drafts, the
@@ -900,66 +996,15 @@ function submitSearch() {
               </EntryList>
             </li>
 
-            <!-- The other doors, one row each (16.11.2026): the label is the way
-                 in, in blue — „you can do something here" —, beside it what is
-                 open, in the words of the list it leads to, or the loading words,
-                 or the gap sentence; a note under it where the label needs one.
-                 No tiles, no icons: a row of the list grammar, divided by the
-                 hairline. THE WHOLE ROW IS THE TARGET (16.11.2026), with one
-                 `<a>`: the label's link is stretched over the row by its
-                 `::after` (`relative` on the item), so the count, the note and
-                 a gap sentence lie under it while the link's name stays the
-                 label — they are read as what they are, not as a link's name.
-                 Hovering anywhere underlines the label, the site's one hover
-                 state; a bare row takes no ground (main.css, „naked bar/label:
-                 text only"); focus rings the label (`:focus-visible`). The notes
-                 are text only today; a link in one would need `relative z-10`
-                 to stay above the stretched one. `py-3` around a `text-lg` line
-                 is 52 px, above `min-h-target`. Each row is bounded by a
-                 hairline above and below (maintainer, 16.11.2026). -->
-            <li
+            <!-- The other doors, one row each (16.11.2026, `DoorRow`). -->
+            <DoorRow
               v-if="item.status"
-              class="group relative border-b border-hairline py-3"
+              :label="item.door.label"
+              :href="item.door.href"
+              :note="item.door.note"
+              :status="item.status"
               :class="[item.lineAbove && 'border-t', item.afterList && 'mt-10']"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <h4 class="text-lg font-semibold">
-                  <NuxtLink :to="item.door.href" class="link-quiet after:absolute after:inset-0 group-hover:underline group-hover:decoration-2">
-                    {{ item.door.label }}
-                  </NuxtLink>
-                </h4>
-                <!-- No „→" on the row (16.11.2026; tried at the row's end and
-                     at the label within the hour): blue, bold, the hover's
-                     underline and the lines around the row already say it leads
-                     somewhere, and a fifth sign was decoration. The status has
-                     the right end. -->
-                <div class="ml-auto flex items-center">
-                  <GapNote v-if="item.status.kind === 'failed'" :text="item.status.text" class="text-sm text-ink-muted" />
-                  <p v-else-if="item.status.kind === 'loading'" class="text-sm text-ink-muted">
-                    {{ item.status.text }}
-                  </p>
-                  <!-- Something is open: the list rows' chip, in the calm blue
-                       of a Frist not yet close (16.11.2026, `EntryState`) — the
-                       same statement as „Stellungnahme möglich" in a row, so the
-                       same sign, and all doors end alike. One line: there
-                       is one fact. Part of the row's link, no target of its own.
-                       „Derzeit kein …" stays plain text: nothing to act on. -->
-                  <EntryState
-                    v-else-if="item.status.open && item.status.text"
-                    :state="{ label: item.status.text, detail: null, tone: 'neutral', actionable: true }"
-                  />
-                  <p v-else-if="item.status.text" class="text-sm tabular-nums text-ink-secondary">
-                    {{ item.status.text }}
-                  </p>
-                </div>
-              </div>
-              <p v-if="item.door.note" class="mt-1 text-sm text-ink-secondary">
-                {{ item.door.note }}
-              </p>
-              <template v-if="item.status.kind === 'answered'">
-                <GapNote v-for="note in item.status.notes" :key="note" :text="note" class="mt-1 text-sm text-ink-muted" />
-              </template>
-            </li>
+            />
           </template>
         </ul>
       </div>
@@ -970,165 +1015,253 @@ function submitSearch() {
       </p>
     </section>
 
-    <!-- WHAT BECAME OF IT (16.11.2026): one chapter for the following, the
-         newest laws and the ranking, each a list of its own under it. The
-         Bund's since 10.12.2026: no source chips, no Land's row — the
-         Länder's newest laws stand on their own lists. -->
+    <!-- WHAT BECAME OF IT (16.11.2026): one chapter for the following.
+         BY LEVEL since 10.12.2026 (maintainer), in the grammar of „Jetzt
+         mitreden": the EU's one row to the acts drafts carry out, the Bund's
+         newest laws and ranking, the Länder's newest laws without a ranking
+         (`homeFollowGroups`). -->
     <section v-if="data" class="page-section" aria-labelledby="follow-heading">
       <h2 id="follow-heading" class="section-heading">
         {{ HOME_DE.followHeading }}
       </h2>
-      <!-- The chapter opens with the end of the chain since 17.11.2026
-           (maintainer): participation that arrived somewhere, and the part
-           of „Was daraus wurde" that changes, after every plenary week,
-           where the ranking below spans the whole period. What stood here
-           until 18.09.2026 was the most recently CLOSED Begutachtungen —
-           four rows whose chip said "bisher keine Regierungsvorlage"
-           because they were two weeks old and the median wait is 40 days.
-           Predictable from the date beside it is not an outcome. The
-           shelving half has not left the page; it sits below, on the rows
-           where the wait has become evidence. -->
-      <section class="mt-8" aria-labelledby="enacted-heading">
-        <!-- This link pointed at „?status=closed" because the filter „im
-             Bundesgesetzblatt" did not exist: it would have needed a station
-             per row, which was a work package rather than a link.
-             The station map exists since 18.09.2026, so the link now
-             points at exactly the set the heading names. Still without a
-             number: the section shows the newest Kundmachungen, and a number
-             beside it would be the number of all of them. -->
-        <ListHeader
-          id="enacted-heading"
-          :level="3"
-          :to="enactedHref"
-          noun="kundgemachten Entwürfe"
-        >
-          Zuletzt Gesetz geworden
-        </ListHeader>
-        <!-- „… – aus welcher Begutachtung" stood in the heading until
-             18.09.2026 and was a duplicate twice over: the sentence below
-             says it in full, and every row names its Ministerialentwurf.
-             The heading states what the section is, the rows answer it.
-
-             The rhythm said out loud, because it is the section's one
-             surprise: this list can stand still for two months and then
-             turn over almost completely. Better read as the institution's
-             calendar than as a stale page. -->
-        <!-- The Blöcke sentence explains why nothing moves here for weeks,
-             and it is the wrong explanation during a fallback: then the list
-             stands still because the period it belongs to is over. So the
-             fallback replaces it rather than adding to it — one reason per
-             state, and the true one. -->
-        <p class="mt-2 text-sm text-ink-secondary">
-          <template v-if="enactedIsFallback">Aus der {{ currentGp }}.
-            Gesetzgebungsperiode ist noch kein Entwurf kundgemacht. Hier stehen
-            deshalb die jüngsten Kundmachungen im Bundesgesetzblatt aus der
-            {{ enactedGp }}. Gesetzgebungsperiode – und die Begutachtung, aus der
-            sie hervorgegangen sind.</template>
-          <template v-else>Die jüngsten Kundmachungen im Bundesgesetzblatt aus der
-            <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
-            – und die Begutachtung, aus der sie hervorgegangen sind. Der
-            Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert
-            sich hier nichts.</template>
-        </p>
-        <!-- Same row and the same chip as the ranking below: the object
-             is the Begutachtung, and what became of it goes in the aside.
-
-             ALWAYS THE BOX (30.10.2026): the skeleton and both silences
-             stand inside it. -->
-        <EntryList :entries="enactedEntries" :heading-level="4" :state="!enactedEntries.length && enactedLoading ? { loading: HOME_LIST_DE.enactedLoading } : null" class="mt-4">
-          <template #empty>
-            <!-- Two different silences, said differently: nothing promulgated
-                 yet is a fact about the period, an unreachable endpoint is a
-                 fact about us. -->
-            <!-- Reached only when the period before has nothing either — the
-                 fallback has already run by the time the page sees this. It
-                 names the period rather than saying „dieser":
-                 a demonstrative here points at nothing the reader
-                 can see, and now there are two periods it could mean. -->
-            <p v-if="enacted" class="p-4 text-sm text-ink-muted">
-              Aus der <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
-              ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.
-            </p>
-            <GapNote v-else kind="unavailable" text="die Kundmachungen." class="p-4 text-sm text-ink-muted" />
-          </template>
-        </EntryList>
-      </section>
-
-      <!-- Below the newest laws since 17.11.2026 (maintainer): it spans the
-           whole period and barely moves between visits. These five rows
-           carry change and standstill with the stakes attached: 707
-           Stellungnahmen that became a Gesetz, 616 that have been waiting
-           since Oktober 2025. Ordered by participation, never by outcome:
-           Nachverfolgung, kein Punktestand. Until 17.11.2026 it opened the
-           chapter, because the list then below it was four rows of
-           „bisher keine Regierungsvorlage" (ME→RV latency, not shelving);
-           that list became the newest laws on 18.09.2026, and the reason
-           went with it. -->
-      <section
-        v-if="rankedRows.length"
-        class="mt-12"
-        aria-labelledby="ranked-heading"
+      <div
+        v-for="(group, g) in followGroups"
+        :key="group.level"
+        :class="g === 0 ? 'mt-6' : 'mt-10'"
       >
-        <!-- The link continues the ranking rather than pointing at the pool
-             it was drawn from: `?sort=stellungnahmen` is the same order,
-             uncut, and `?art=gesetz` keeps the Verordnungen out, which
-             the sort cannot speak about — a draft without a Gegenstand has
-             no Stellungnahmen count and never will. The count is
-             the GP's Ministerialentwürfe: the ranked rows behind the link,
-             ahead of the few law drafts without a Gegenstand that stand
-             unranked after them since 23.10.2026. -->
-        <ListHeader
-          id="ranked-heading"
-          :level="3"
-          :to="rankedHref"
-          noun="Ministerialentwürfe"
-          :total="data.ranked.total"
-          :visible="rankedRows.length"
-        >
-          Wo am meisten mitgeredet wurde
-        </ListHeader>
-        <!-- „… – und was daraus wurde" left the heading on 18.09.2026, for
-             the reason the section below it lost its second half: the
-             sentence under the heading says it, and the outcome sits as a
-             chip on every closed row. What made this section stop being a
-             leaderboard was never the heading — it was the chips. -->
-        <!-- Volumetric, not "gerade": the ranking spans the whole GP,
-             open and closed — the Frist line under each count says which
-             is which. -->
-        <!-- The fallback says itself, in its own sentence and BEFORE the
-             claim it qualifies. Naming the period inside the
-             existing sentence would have been enough to be accurate and not
-             enough to be read: „der XXVIII." where the reader expects
-             „XXIX." is a single changed numeral in the middle of a line.
-             The reason goes first, then the ordinary sentence with the
-             ordinary period in it. -->
-        <p class="mt-2 text-sm text-ink-secondary">
-          <template v-if="rankedIsFallback">Die {{ currentGp }}. Gesetzgebungsperiode
-            hat dafür noch zu wenige Begutachtungen. Hier stehen deshalb die
-            Entwürfe</template><template v-else>Die Entwürfe</template> mit den
-          meisten Stellungnahmen der
-          <template v-if="rankedGp">{{ rankedGp }}. </template>Gesetzgebungsperiode<template
-            v-if="rankedGpStart"
-          > (seit {{ rankedGpStart }})</template> – offene und abgeschlossene – und
-          daneben, was aus ihnen geworden ist.
-        </p>
-        <!-- The same anatomy as everywhere, and here that is the point: the
-             number that is ranked by stands in THE SAME column as in every
-             other section, and the outcome beside it rather than in its place.
+        <h3 :id="`follow-level-${group.level}`" class="text-xl font-semibold text-ink">
+          {{ group.label }}
+        </h3>
+        <ul role="list" class="mt-3">
+          <template v-for="item in group.items" :key="item.id">
+            <!-- THE EU (10.12.2026): one row in the doors' grammar to the
+                 acts the drafts of this period carry out, with the number
+                 `/eu` states for that list (`euActsAnswer`). Counts of drafts
+                 that carry out an act, never of acts not carried out
+                 (docs/decisions/eu.md, D6). -->
+            <DoorRow
+              v-if="item.id === 'eu-akte'"
+              :label="item.label"
+              :href="item.href!"
+              :status="euActsStatus"
+              class="border-t"
+            />
+            <li v-if="item.id === 'bund-kundgemacht'">
+              <!-- The chapter opens with the end of the chain since 17.11.2026
+                   (maintainer): participation that arrived somewhere, and the part
+                   of „Was daraus wurde" that changes, after every plenary week,
+                   where the ranking below spans the whole period. What stood here
+                   until 18.09.2026 was the most recently CLOSED Begutachtungen —
+                   four rows whose chip said "bisher keine Regierungsvorlage"
+                   because they were two weeks old and the median wait is 40 days.
+                   Predictable from the date beside it is not an outcome. The
+                   shelving half has not left the page; it sits below, on the rows
+                   where the wait has become evidence. -->
 
-             Until 18.09.2026 this section promoted the number into the
-             right-hand slot and thereby EVICTED the outcome. But „846
-             Stellungnahmen → Bisher keine Regierungsvorlage" IS the tracking;
-             the pair is the statement, not the number alone (what stopped
-             this section being a leaderboard were the
-             chips). A ranked list shows its key by ORDER — the number needs
-             alignment, not enlargement. An ordered list, because the order
-             carries meaning here. -->
-        <EntryList :entries="rankedRows" ordered :heading-level="4" class="mt-4" />
-        <p v-if="outcomesLine" class="mt-2 text-sm text-ink-muted">
-          {{ outcomesLine }}
-        </p>
-      </section>
+              <!-- This link pointed at „?status=closed" because the filter „im
+                   Bundesgesetzblatt" did not exist: it would have needed a station
+                   per row, which was a work package rather than a link.
+                   The station map exists since 18.09.2026, so the link now
+                   points at exactly the set the heading names. Still without a
+                   number: the section shows the newest Kundmachungen, and a number
+                   beside it would be the number of all of them. -->
+              <ListHeader
+                id="enacted-heading"
+                :level="4"
+                :to="enactedHref"
+                :noun="HOME_LIST_DE.enactedNoun"
+              >
+                {{ item.label }}
+              </ListHeader>
+              <!-- „… – aus welcher Begutachtung" stood in the heading until
+                   18.09.2026 and was a duplicate twice over: the sentence below
+                   says it in full, and every row names its Ministerialentwurf.
+                   The heading states what the section is, the rows answer it.
+
+                   The rhythm said out loud, because it is the section's one
+                   surprise: this list can stand still for two months and then
+                   turn over almost completely. Better read as the institution's
+                   calendar than as a stale page. -->
+              <!-- The Blöcke sentence explains why nothing moves here for weeks,
+                   and it is the wrong explanation during a fallback: then the list
+                   stands still because the period it belongs to is over. So the
+                   fallback replaces it rather than adding to it — one reason per
+                   state, and the true one. -->
+              <p class="mt-2 text-sm text-ink-secondary">
+                <template v-if="enactedIsFallback">Aus der {{ currentGp }}.
+                  Gesetzgebungsperiode ist noch kein Entwurf kundgemacht. Hier stehen
+                  deshalb die jüngsten Kundmachungen im Bundesgesetzblatt aus der
+                  {{ enactedGp }}. Gesetzgebungsperiode – und die Begutachtung, aus der
+                  sie hervorgegangen sind.</template>
+                <template v-else>Die jüngsten Kundmachungen im Bundesgesetzblatt aus der
+                  <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
+                  – und die Begutachtung, aus der sie hervorgegangen sind. Der
+                  Nationalrat beschließt in Blöcken: zwischen zwei Plenarwochen ändert
+                  sich hier nichts.</template>
+              </p>
+              <!-- Same row and the same chip as the ranking below: the object
+                   is the Begutachtung, and what became of it goes in the aside.
+
+                   ALWAYS THE BOX (30.10.2026): the skeleton and both silences
+                   stand inside it. -->
+              <EntryList :entries="enactedEntries" :heading-level="5" :state="!enactedEntries.length && enactedLoading ? { loading: HOME_LIST_DE.enactedLoading } : null" class="mt-4">
+                <template #empty>
+                  <!-- Two different silences, said differently: nothing promulgated
+                       yet is a fact about the period, an unreachable endpoint is a
+                       fact about us. -->
+                  <!-- Reached only when the period before has nothing either — the
+                       fallback has already run by the time the page sees this. It
+                       names the period rather than saying „dieser":
+                       a demonstrative here points at nothing the reader
+                       can see, and now there are two periods it could mean. -->
+                  <p v-if="enacted" class="p-4 text-sm text-ink-muted">
+                    Aus der <template v-if="enactedGp">{{ enactedGp }}. </template>Gesetzgebungsperiode
+                    ist bisher kein Entwurf im Bundesgesetzblatt kundgemacht worden.
+                  </p>
+                  <GapNote v-else kind="unavailable" text="die Kundmachungen." class="p-4 text-sm text-ink-muted" />
+                </template>
+              </EntryList>
+            </li>
+
+            <li v-if="item.id === 'bund-mitgeredet' && rankedRows.length" class="mt-12">
+              <!-- Below the newest laws since 17.11.2026 (maintainer): it spans the
+                   whole period and barely moves between visits. These five rows
+                   carry change and standstill with the stakes attached: 707
+                   Stellungnahmen that became a Gesetz, 616 that have been waiting
+                   since Oktober 2025. Ordered by participation, never by outcome:
+                   Nachverfolgung, kein Punktestand. Until 17.11.2026 it opened the
+                   chapter, because the list then below it was four rows of
+                   „bisher keine Regierungsvorlage" (ME→RV latency, not shelving);
+                   that list became the newest laws on 18.09.2026, and the reason
+                   went with it. -->
+              <!-- The link continues the ranking rather than pointing at the pool
+                   it was drawn from: `?sort=stellungnahmen` is the same order,
+                   uncut, and `?art=gesetz` keeps the Verordnungen out, which
+                   the sort cannot speak about — a draft without a Gegenstand has
+                   no Stellungnahmen count and never will. The count is
+                   the GP's Ministerialentwürfe: the ranked rows behind the link,
+                   ahead of the few law drafts without a Gegenstand that stand
+                   unranked after them since 23.10.2026. -->
+              <ListHeader
+                id="ranked-heading"
+                :level="4"
+                :to="rankedHref"
+                noun="Ministerialentwürfe"
+                :total="data.ranked.total"
+                :visible="rankedRows.length"
+              >
+                {{ item.label }}
+              </ListHeader>
+              <!-- „… – und was daraus wurde" left the heading on 18.09.2026, for
+                   the reason the section below it lost its second half: the
+                   sentence under the heading says it, and the outcome sits as a
+                   chip on every closed row. What made this section stop being a
+                   leaderboard was never the heading — it was the chips. -->
+              <!-- Volumetric, not "gerade": the ranking spans the whole GP,
+                   open and closed — the Frist line under each count says which
+                   is which. -->
+              <!-- The fallback says itself, in its own sentence and BEFORE the
+                   claim it qualifies. Naming the period inside the
+                   existing sentence would have been enough to be accurate and not
+                   enough to be read: „der XXVIII." where the reader expects
+                   „XXIX." is a single changed numeral in the middle of a line.
+                   The reason goes first, then the ordinary sentence with the
+                   ordinary period in it. -->
+              <p class="mt-2 text-sm text-ink-secondary">
+                <template v-if="rankedIsFallback">Die {{ currentGp }}. Gesetzgebungsperiode
+                  hat dafür noch zu wenige Begutachtungen. Hier stehen deshalb die
+                  Entwürfe</template><template v-else>Die Entwürfe</template> mit den
+                meisten Stellungnahmen der
+                <template v-if="rankedGp">{{ rankedGp }}. </template>Gesetzgebungsperiode<template
+                  v-if="rankedGpStart"
+                > (seit {{ rankedGpStart }})</template> – offene und abgeschlossene – und
+                daneben, was aus ihnen geworden ist.
+              </p>
+              <!-- The same anatomy as everywhere, and here that is the point: the
+                   number that is ranked by stands in THE SAME column as in every
+                   other section, and the outcome beside it rather than in its place.
+
+                   Until 18.09.2026 this section promoted the number into the
+                   right-hand slot and thereby EVICTED the outcome. But „846
+                   Stellungnahmen → Bisher keine Regierungsvorlage" IS the tracking;
+                   the pair is the statement, not the number alone (what stopped
+                   this section being a leaderboard were the
+                   chips). A ranked list shows its key by ORDER — the number needs
+                   alignment, not enlargement. An ordered list, because the order
+                   carries meaning here. -->
+              <EntryList :entries="rankedRows" ordered :heading-level="5" class="mt-4" />
+              <p v-if="outcomesLine" class="mt-2 text-sm text-ink-muted">
+                {{ outcomesLine }}
+              </p>
+            </li>
+
+            <!-- THE LÄNDER (10.12.2026): their newest Kundmachungen, for the
+                 Länder in view of the open list's box, whose chooser stands
+                 here too — a control stands at what it changes, and the two
+                 boxes share one choice. -->
+            <li v-if="item.id === 'laender-kundgemacht'">
+              <ListHeader
+                id="laender-enacted-heading"
+                :level="4"
+                :to="landEnactedHref"
+                :noun="HOME_LIST_DE.enactedNoun"
+              >
+                {{ item.label }}
+              </ListHeader>
+              <p class="mt-2 text-sm text-ink-secondary">
+                {{ landEnactedLine }}
+              </p>
+              <!-- The request failed while earlier rows still stand: said above
+                   them. Without rows the box says it (`#empty`). -->
+              <LaenderFailedNote
+                v-if="landRecentState === 'failed' && landEnactedEntries.length"
+                :laender="laenderBgbl"
+                :retrying="landRecentRetrying"
+                what="Kundmachungen"
+                class="mt-2 text-sm text-ink-muted"
+                @retry="refreshLandRecent()"
+              />
+              <!-- A Land that could not be read is named: its rows are missing,
+                   and the box must not read as if it had promulgated nothing. -->
+              <GapNote v-for="s in unreadableRecent" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
+                {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+                  <ExternalLink :href="s.listUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink></template>.
+              </GapNote>
+              <EntryList :entries="landEnactedEntries" :heading-level="5" :state="landEnactedBoxState" class="mt-4" @retry="refreshLandRecent()">
+                <template #header>
+                  <!-- The same choice as the open list's (`useSourceChoice`), no
+                       counts: a Land's rows here are capped, a count would say
+                       nothing. Niederösterreich and Vorarlberg stay ordinary
+                       chips — an unavailable chip ignores presses, and a Land
+                       ticked above must be unticked here too; the sentence
+                       below names them. -->
+                  <SourceChips laender-only />
+                  <GapNote v-if="notToBgbl && laenderBgbl.length" :text="notToBgbl" class="text-sm text-ink-muted" />
+                  <LandCoverageNote :lands="laenderBgbl" where="kundgemacht" />
+                </template>
+                <template #empty>
+                  <!-- No Land in view is followed that far: the reason in the
+                       rows' place, never an empty box. -->
+                  <GapNote v-if="!laenderBgbl.length && notToBgbl" :text="notToBgbl" class="p-4 text-sm text-ink-muted" />
+                  <LaenderFailedNote
+                    v-else-if="landRecentState === 'failed'"
+                    :laender="laenderBgbl"
+                    :retrying="landRecentRetrying"
+                    what="Kundmachungen"
+                    class="p-4 text-sm text-ink-muted"
+                    @retry="refreshLandRecent()"
+                  />
+                  <p v-else-if="landEnactedEmpty" class="p-4 text-sm text-ink-muted">
+                    {{ landEnactedEmpty }}
+                  </p>
+                </template>
+              </EntryList>
+              <!-- No ranking for the Länder, and why, once (10.12.2026). -->
+              <GapNote :text="LAENDER_RANKED_GAP_DE" class="mt-4 text-sm text-ink-muted" />
+            </li>
+          </template>
+        </ul>
+      </div>
 
       <!-- NO credit line of its own (03.10.2026, tried and removed within
            the hour): nothing here is a document and nothing shown is marked

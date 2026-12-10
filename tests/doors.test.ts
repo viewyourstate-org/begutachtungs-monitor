@@ -2,14 +2,28 @@ import { describe, expect, it } from 'vitest'
 import type { AnliegenListResponse, LandCode, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
+import { gpWindow } from '../shared/utils/gp'
+import { formatDateDe } from '../shared/utils/format'
+import { EU_MAP_HEADING_DE, incompleteNoteDe } from '../app/utils/euKarte'
 import { anliegenCountLineDe, anliegenRowsInView } from '../app/utils/anliegenView'
 import { EU_ECI_LIST_DE, euEciListView } from '../app/utils/euEciList'
 import { EU_FENSTER_DE, euFensterView } from '../app/utils/euFenster'
 import { EU_BUERGERINITIATIVEN_HREF, EU_FENSTER_HREF, WEGE_PATH, WEGE_STATE } from '../app/utils/wege'
 import {
   DOORS,
+  FOLLOW_ITEMS,
   HOME_DE,
+  LAENDER_RANKED_GAP_DE,
+  euActsAnswer,
+  euActsCountOf,
+  homeFollowGroups,
+  homeFollowItemOf,
+  laenderEnactedEmptyDe,
+  laenderEnactedHref,
+  laenderEnactedLineDe,
+  laenderNotToBgblDe,
+  laenderToBgbl,
   anliegenDoorAnswer,
   doorFailedDe,
   homeDoorGroups,
@@ -362,5 +376,108 @@ describe('the Länder\'s open list', () => {
     expect(laenderOpenEmptyDe(3, 1)).toBe('In den übrigen gewählten Ländern ist derzeit keine Begutachtung offen.')
     expect(laenderOpenEmptyDe(2, 1)).toBe('Im übrigen gewählten Land ist derzeit keine Begutachtung offen.')
     expect(laenderOpenEmptyDe(3, 3)).toBeNull()
+  })
+})
+
+/* „Was daraus wurde" by level (maintainer, 10.12.2026). */
+describe('the chapter „Was daraus wurde"', () => {
+  it('groups its items under the header\'s level words, top down', () => {
+    const groups = homeFollowGroups()
+    expect(groups.map((g) => [g.level, g.label])).toEqual(SITE_LEVELS.map((l) => [l, SITE_LEVEL_LABEL_DE[l]]))
+    expect(groups.map((g) => g.items.map((i) => i.id))).toEqual([
+      ['eu-akte'],
+      ['bund-kundgemacht', 'bund-mitgeredet'],
+      ['laender-kundgemacht'],
+    ])
+    expect(FOLLOW_ITEMS.filter((i) => !i.expanded).map((i) => i.id)).toEqual(['eu-akte'])
+  })
+
+  it('leads the EU\'s row to the acts list of `/eu`, under that list\'s own heading', () => {
+    const row = homeFollowItemOf('eu-akte')
+    expect(row.label).toBe(EU_MAP_HEADING_DE)
+    expect(row.href).toBe(`${EU_PATH}#eu-akte-heading`)
+  })
+
+  it('gives the Länder\'s list the Bund\'s heading: the level heading says whose', () => {
+    expect(homeFollowItemOf('laender-kundgemacht').label).toBe(homeFollowItemOf('bund-kundgemacht').label)
+  })
+})
+
+describe('the EU\'s row: Rechtsakte, die Entwürfe dieser Periode umsetzen', () => {
+  const row = homeFollowItemOf('eu-akte')
+  const count = (acts: number, builtAt: string | null = '2026-12-10T03:00:00Z', incomplete: ReturnType<typeof euActsCountOf>['incomplete'] = []) =>
+    ({ builtAt, acts, incomplete })
+
+  it('keeps of the answer only the count, the build and the unread publishers', () => {
+    const acts = [{ celex: 'a' }, { celex: 'b' }] as unknown as Parameters<typeof euActsCountOf>[0]['acts']
+    expect(euActsCountOf({ builtAt: 'x', acts, incomplete: [] })).toEqual({ builtAt: 'x', acts: 2, incomplete: [] })
+  })
+
+  it('says it is on its way, never a zero', () => {
+    expect(doorStatus(row, 'loading', null)).toEqual({ kind: 'loading', text: 'Die Rechtsakte, die Entwürfe dieser Periode umsetzen, werden noch geladen.' })
+  })
+
+  it('says a failure as a gap sentence', () => {
+    expect(doorStatus(row, 'failed', null)).toEqual({ kind: 'failed', text: `${GAP_LEAD_DE.unavailable}: die Rechtsakte, die Entwürfe dieser Periode umsetzen.` })
+  })
+
+  it('states the number the list\'s search field states, as plain text', () => {
+    expect(doorStatus(row, 'ready', euActsAnswer(count(37)))).toEqual({ kind: 'answered', text: '37 Rechtsakte', notes: [], open: false })
+    expect(euActsAnswer(count(1))).toMatchObject({ text: '1 Rechtsakt' })
+  })
+
+  it('says a map not built yet in the page\'s words, and a true zero in words', () => {
+    expect(euActsAnswer(count(0, null))).toEqual({ text: 'Die Karte ist noch nicht gebaut', notes: [], open: false })
+    expect(euActsAnswer(count(0))).toEqual({ text: 'Bisher kein Rechtsakt, den der Monitor kennt', notes: [], open: false })
+  })
+
+  it('carries the page\'s note where a publisher could not be read, and then claims no zero', () => {
+    const note = incompleteNoteDe(['sbg'])!
+    expect(euActsAnswer(count(3, 'x', ['sbg']))).toEqual({ text: '3 Rechtsakte', notes: [note], open: false })
+    expect(euActsAnswer(count(0, 'x', ['sbg']))).toEqual({ text: null, notes: [note], open: false })
+  })
+})
+
+describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
+  it('holds the Länder in view the monitor follows to the Landesgesetzblatt', () => {
+    expect(laenderToBgbl([...LAND_CODES])).toEqual(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'])
+    expect(laenderToBgbl(['noe', 'vbg'])).toEqual([])
+  })
+
+  it('names once, in the gap wording, the Länder in view it does not follow that far', () => {
+    expect(laenderNotToBgblDe([...LAND_CODES])).toBe(`${GAP_LEAD_DE.outOfScope}: die Entwürfe von Niederösterreich und Vorarlberg, sobald ihre Begutachtung endet.`)
+    expect(laenderNotToBgblDe(['vbg', 'sbg'])).toBe(`${GAP_LEAD_DE.outOfScope}: die Entwürfe von Vorarlberg, sobald ihre Begutachtung endet.`)
+    expect(laenderNotToBgblDe(['sbg', 'w'])).toBeNull()
+  })
+
+  it('links the Länder\'s list at the Landesgesetzblatt, or one Land\'s, the period only during a fallback', () => {
+    expect(laenderEnactedHref([], null)).toBe(`${LAENDER_PATH}?station=bgbl`)
+    expect(laenderEnactedHref(['sbg'], null)).toBe(`${landListPath('sbg')}?station=bgbl`)
+    expect(laenderEnactedHref(['sbg', 'w'], null)).toBe(`${LAENDER_PATH}?station=bgbl`)
+    expect(laenderEnactedHref([], 'XXVII')).toBe(`${LAENDER_PATH}?station=bgbl&gp=XXVII`)
+  })
+
+  it('names the gazettes and the window under the heading', () => {
+    const from = formatDateDe(gpWindow('XXVIII')!.from)
+    expect(laenderEnactedLineDe([], 'XXVIII', false))
+      .toBe(`Die jüngsten Kundmachungen in den Landesgesetzblättern aus Begutachtungen seit dem ${from} – und die Begutachtung, aus der sie hervorgegangen sind.`)
+    expect(laenderEnactedLineDe(['stmk', 'noe'], 'XXVIII', true)).toBe(
+      `Die jüngsten Kundmachungen im Landesgesetzblatt für die Steiermark aus Begutachtungen seit dem ${from} – und die Begutachtung, aus der sie hervorgegangen sind. Wo ein Land die Kundmachung nicht selbst verzeichnet, hat sie unsere Suche im RIS gefunden.`)
+    expect(laenderEnactedLineDe(['bgld', 'w'], null, false))
+      .toBe('Die jüngsten Kundmachungen in den Landesgesetzblättern für das Burgenland und Wien – und die Begutachtung, aus der sie hervorgegangen sind.')
+  })
+
+  it('says none promulgated in words true for the Länder in view, and nothing where none could be read', () => {
+    const all = laenderToBgbl([...LAND_CODES])
+    expect(laenderEnactedEmptyDe([], all, [])).toBe('In keinem Land, das der Monitor bis zum Landesgesetzblatt verfolgt, ist aus Begutachtungen dieses Zeitraums bisher ein Gesetz kundgemacht worden.')
+    expect(laenderEnactedEmptyDe([], all, ['sbg'])).toBe('In den übrigen Landesgesetzblättern ist aus Begutachtungen dieses Zeitraums bisher kein Gesetz kundgemacht worden.')
+    expect(laenderEnactedEmptyDe(['stmk'], ['stmk'], [])).toBe('Im Landesgesetzblatt für die Steiermark ist aus Begutachtungen dieses Zeitraums bisher kein Gesetz kundgemacht worden.')
+    expect(laenderEnactedEmptyDe(['sbg', 'w', 't'], ['sbg', 'w', 't'], ['t'])).toBe('In den Landesgesetzblättern für Salzburg und Wien ist aus Begutachtungen dieses Zeitraums bisher kein Gesetz kundgemacht worden.')
+    expect(laenderEnactedEmptyDe(['sbg'], ['sbg'], ['sbg'])).toBeNull()
+    expect(laenderEnactedEmptyDe(['noe'], [], [])).toBeNull()
+  })
+
+  it('says once why the Länder have no ranking', () => {
+    expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.outOfScope}: wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.`)
   })
 })

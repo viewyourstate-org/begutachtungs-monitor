@@ -32,13 +32,15 @@
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { AnliegenListResponse, DashboardSecondRound, DraftSummary, EuBuergerinitiativenResponse, EuFensterResponse, LandCode, LandConsultation, LandSourceState } from '#shared/types'
-import { countLabelDe, formatNumberDe } from '#shared/utils/format'
+import type { AnliegenListResponse, DashboardSecondRound, DraftSummary, EuActsResponse, EuBuergerinitiativenResponse, EuFensterResponse, LandCode, LandConsultation, LandSourceState } from '#shared/types'
+import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { LAND_CODES } from '#shared/utils/laender'
+import { gpWindow } from '#shared/utils/gp'
+import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
   BUND_PATH,
+  EU_PATH,
   LAENDER_PATH,
   SITE_LEVELS,
   SITE_LEVEL_LABEL_DE,
@@ -50,6 +52,8 @@ import { anliegenOpenCount, anliegenUnreadDe } from './anliegenView'
 import type { HalfState } from './draftFilters'
 import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView } from './euFenster'
+import { EU_MAP_HEADING_DE, incompleteNoteDe } from './euKarte'
+import { listDe } from './geltendeFassung'
 import { blockStateLine } from './lateBlocks'
 import { SECOND_ROUND_WINDOW } from './spine'
 import { topicQuery } from './topics'
@@ -98,6 +102,9 @@ export const HOME_LIST_DE = {
   bundOpenEmpty: 'Derzeit ist beim Bund keine Begutachtung offen',
   /** Under both open lists' empty state, before the ways to follow. */
   openEmptyNext: 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.',
+  laenderEnactedLoading: 'Kundmachungen der Länder werden geladen …',
+  /** What the newest laws' link is „Alle …" of, the Bund's and the Länder's. */
+  enactedNoun: 'kundgemachten Entwürfe',
 } as const
 
 /* ------------------------------------------------------------------ */
@@ -364,7 +371,7 @@ export type DoorStatus =
   | { kind: 'answered'; text: string | null; notes: string[]; open: boolean }
 
 /** The door's gap sentence: „Gerade nicht abrufbar: die offenen Fristen der Kommission." */
-export function doorFailedDe(door: Door): string {
+export function doorFailedDe(door: Pick<Door, 'subject'>): string {
   const subject = door.subject.replace(/,$/, '')
   return gapDe('unavailable', `${subject.charAt(0).toLowerCase()}${subject.slice(1)}.`)
 }
@@ -374,7 +381,7 @@ export function doorFailedDe(door: Door): string {
  * read through the door's own function below. `off` never reaches a door:
  * every door is always asked.
  */
-export function doorStatus(door: Door, state: HalfState, answer: DoorAnswer | null): DoorStatus {
+export function doorStatus(door: Pick<Door, 'subject'>, state: HalfState, answer: DoorAnswer | null): DoorStatus {
   if (state === 'failed' || answer === 'unread') return { kind: 'failed', text: doorFailedDe(door) }
   if (state !== 'ready' || !answer) {
     return { kind: 'loading', text: blockStateLine(door.subject, 'plural', 'loading') ?? '' }
@@ -437,3 +444,180 @@ export function eciDoorAnswer(r: EuBuergerinitiativenResponse): DoorAnswer {
   if (!view.rows) return 'unread'
   return { text: view.rows.length ? EU_ECI_LIST_DE.count(view.rows.length) : 'Derzeit keine Initiative in der Sammlung', notes: [], open: view.rows.length > 0 }
 }
+
+/* ------------------------------------------------------------------ */
+/* What became of it                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * „Was daraus wurde" BY LEVEL (maintainer, 10.12.2026), in the grammar of
+ * „Jetzt mitreden": the EU's one row to the acts drafts of the period carry
+ * out, the Bund's two lists as they stood, and the Länder's newest laws,
+ * without a ranking. Until then the chapter was the Bund's alone.
+ * `expanded`: a list of its own on the page; else a row with its status.
+ */
+export type FollowId = 'eu-akte' | 'bund-kundgemacht' | 'bund-mitgeredet' | 'laender-kundgemacht'
+
+export interface FollowItem {
+  id: FollowId
+  level: SiteLevel
+  /** The row's label or the list's heading. */
+  label: string
+  /** A row's one link; a list builds its own (period, chosen Länder). */
+  href: string | null
+  /** A row's subject for its loading and gap sentences. */
+  subject: string
+  expanded?: true
+}
+
+export const FOLLOW_ITEMS: readonly FollowItem[] = [
+  {
+    id: 'eu-akte',
+    level: 'eu',
+    // The EU page's own heading of the list the row leads to.
+    label: EU_MAP_HEADING_DE,
+    href: `${EU_PATH}#eu-akte-heading`,
+    subject: 'Die Rechtsakte, die Entwürfe dieser Periode umsetzen,',
+  },
+  { id: 'bund-kundgemacht', level: 'bund', label: 'Zuletzt Gesetz geworden', href: null, subject: 'Die Kundmachungen des Bundes', expanded: true },
+  { id: 'bund-mitgeredet', level: 'bund', label: 'Wo am meisten mitgeredet wurde', href: null, subject: 'Die Entwürfe mit den meisten Stellungnahmen', expanded: true },
+  // The Bund's words: the level heading above says whose.
+  { id: 'laender-kundgemacht', level: 'laender', label: 'Zuletzt Gesetz geworden', href: null, subject: 'Die Kundmachungen der Länder', expanded: true },
+]
+
+/** The chapter's items under each level heading, top down. */
+export function homeFollowGroups(): { level: SiteLevel; label: string; items: FollowItem[] }[] {
+  return SITE_LEVELS
+    .map((level) => ({ level, label: SITE_LEVEL_LABEL_DE[level], items: FOLLOW_ITEMS.filter((i) => i.level === level) }))
+    .filter((g) => g.items.length > 0)
+}
+
+export function homeFollowItemOf(id: FollowId): FollowItem {
+  const item = FOLLOW_ITEMS.find((i) => i.id === id)
+  if (!item) throw new Error(`unknown item ${id}`)
+  return item
+}
+
+/**
+ * What of `/api/eu-recht` the homepage keeps (`useLateFetch`'s `transform`):
+ * the number of acts, whether the map is built, and the publishers that
+ * could not be read — never the acts themselves.
+ */
+export interface EuActsCount {
+  builtAt: string | null
+  acts: number
+  incomplete: EuActsResponse['incomplete']
+}
+
+export function euActsCountOf(r: Pick<EuActsResponse, 'builtAt' | 'acts' | 'incomplete'>): EuActsCount {
+  return { builtAt: r.builtAt, acts: r.acts.length, incomplete: r.incomplete }
+}
+
+/**
+ * The EU row's status: the number `/eu` states for the same set, in its
+ * search field („In N Rechtsakten suchen …", `data.acts.length`), as „N
+ * Rechtsakte". Plain text, never the blue chip: nothing here is to be acted
+ * on. Where the map is not built, the page's own words, short; a true zero
+ * in the page's words; and no zero while a publisher could not be read —
+ * the page's note goes with it. Counts are of drafts that carry out an
+ * act, never a verdict (docs/decisions/eu.md, D6).
+ */
+export function euActsAnswer(r: EuActsCount): DoorAnswer {
+  if (!r.builtAt) return { text: 'Die Karte ist noch nicht gebaut', notes: [], open: false }
+  const note = incompleteNoteDe(r.incomplete)
+  const notes = note ? [note] : []
+  if (r.acts) return { text: countLabelDe(r.acts, 'Rechtsakt', 'Rechtsakte'), notes, open: false }
+  return { text: notes.length ? null : 'Bisher kein Rechtsakt, den der Monitor kennt', notes, open: false }
+}
+
+/** The Länder in view that the monitor follows to the Landesgesetzblatt (`LAND_FOLLOWED_STATIONS`). */
+export function laenderToBgbl(inView: readonly LandCode[]): LandCode[] {
+  return inView.filter((land) => !landStationsReason(land, ['bgbl']))
+}
+
+/**
+ * The Länder in view the monitor does not follow to the Landesgesetzblatt,
+ * named once in the gap wording of the chips' reason (`landStationsReason`
+ * for `bgbl`): „Nicht im Monitor: die Entwürfe von Niederösterreich und
+ * Vorarlberg, sobald ihre Begutachtung endet." Null where there is none.
+ */
+export function laenderNotToBgblDe(inView: readonly LandCode[]): string | null {
+  const out = inView.filter((land) => landStationsReason(land, ['bgbl']))
+  if (!out.length) return null
+  return gapDe('outOfScope', `die Entwürfe von ${listDe(out.map((land) => LAND_NAME[land]))}, sobald ihre Begutachtung endet.`)
+}
+
+/**
+ * The Länder list's way out: the Länder's list at the Landesgesetzblatt,
+ * or one Land's where exactly one is chosen; the period spelled in only
+ * during the Bund's fallback, as the Bund's link does. No number, as the
+ * Bund's has none: the box shows the newest, not all of them.
+ */
+export function laenderEnactedHref(chosen: readonly LandCode[], fallbackGp: string | null): string {
+  const inView = laenderInView(chosen)
+  const base = inView.length === 1 ? landListPath(inView[0]!) : LAENDER_PATH
+  return `${base}?station=bgbl${fallbackGp ? `&gp=${fallbackGp}` : ''}`
+}
+
+/* As the gazettes call themselves: „Landesgesetzblatt für das Burgenland",
+ * „… für die Steiermark", „… für Salzburg". */
+const GAZETTE_FOR: Partial<Record<LandCode, string>> = { bgld: 'das Burgenland', stmk: 'die Steiermark' }
+
+/**
+ * The sentence under the Länder's heading (30.10.2026, its own since
+ * 10.12.2026): which gazettes, over which window — a Land's window is the
+ * Bund's period as a time span (`readLaenderInWindow`), since the Länder
+ * have periods of their own. All Länder in view: the gazettes unnamed (the
+ * gap sentence names the two not followed); some: each named.
+ */
+export function laenderEnactedLineDe(chosen: readonly LandCode[], gp: string | null, searched: boolean): string {
+  const lands = laenderToBgbl(laenderInView(chosen))
+  const gazettes = !chosen.length || lands.length === 0 ? 'in den Landesgesetzblättern' : gazettesDe(lands)
+  const w = gp ? gpWindow(gp) : null
+  let window = ''
+  if (w?.to) window = ` aus Begutachtungen vom ${formatDateDe(w.from)} bis ${formatDateDe(w.to)}`
+  else if (w) window = ` aus Begutachtungen seit dem ${formatDateDe(w.from)}`
+  // Whose finding a row is, said once where a row rests on ours (`isEnactedLandLaw`).
+  const search = searched ? ' Wo ein Land die Kundmachung nicht selbst verzeichnet, hat sie unsere Suche im RIS gefunden.' : ''
+  return `Die jüngsten Kundmachungen ${gazettes}${window} – und die Begutachtung, aus der sie hervorgegangen sind.${search}`
+}
+
+/** „im Landesgesetzblatt für Salzburg", „in den Landesgesetzblättern für das Burgenland und Wien". */
+function gazettesDe(lands: readonly LandCode[]): string {
+  const names = lands.map((land) => GAZETTE_FOR[land] ?? LAND_NAME[land])
+  return names.length === 1 ? `im Landesgesetzblatt für ${names[0]}` : `in den Landesgesetzblättern für ${listDe(names)}`
+}
+
+/**
+ * The Länder list without rows, every Land it can show answered or named
+ * as unreadable above it: no Kundmachung in the period, in words true for
+ * the Länder in view — by gazette, which also spares the article a Land's
+ * name would need („die Steiermark"). Null where none of them could be
+ * read (the box then shows the failure) or none is followed that far (the
+ * gap sentence stands there). `lands`: the Länder in view followed to the
+ * Landesgesetzblatt.
+ */
+export function laenderEnactedEmptyDe(chosen: readonly LandCode[], lands: readonly LandCode[], unreadable: readonly LandCode[]): string | null {
+  const read = lands.filter((land) => !unreadable.includes(land))
+  if (!read.length) return null
+  const window = 'aus Begutachtungen dieses Zeitraums'
+  if (!chosen.length && !unreadable.length) {
+    return `In keinem Land, das der Monitor bis zum Landesgesetzblatt verfolgt, ist ${window} bisher ein Gesetz kundgemacht worden.`
+  }
+  if (!chosen.length) {
+    return read.length === 1
+      ? `Im übrigen Landesgesetzblatt ist ${window} bisher kein Gesetz kundgemacht worden.`
+      : `In den übrigen Landesgesetzblättern ist ${window} bisher kein Gesetz kundgemacht worden.`
+  }
+  const where = gazettesDe(read)
+  return `${where.charAt(0).toUpperCase()}${where.slice(1)} ist ${window} bisher kein Gesetz kundgemacht worden.`
+}
+
+/**
+ * Why the Länder have no ranking, said once under their list: the words
+ * the ranking's dashed chips had until 10.12.2026.
+ */
+export const LAENDER_RANKED_GAP_DE = gapDe(
+  'outOfScope',
+  'wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.',
+)
