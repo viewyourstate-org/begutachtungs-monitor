@@ -18,7 +18,8 @@ paths:
 
 # The lists, the homepage and search
 
-The lists (`/bund`, `/laender` and a list per Land, `/bund/anliegen`), their
+The levels' own pages (`/eu`, `/bund`, `/laender`), the lists
+(`/bund/entwuerfe`, `/laender/alle` and a list per Land, `/bund/anliegen`), their
 filters and spans, the homepage and the site search. What an entry holds, and the other areas:
 `docs/decisions.md`. How a list loads and what its notes say:
 `docs/decisions/ui.md`.
@@ -27,10 +28,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 
 - **One list of drafts per level; the page is the source** (maintainer,
   10.12.2026; `DraftListView` with the props `bund` and `laender`, the
-  addresses in `shared/utils/levelPaths.ts`): `/bund` the Bund's drafts
-  and laws, `/laender` all the Länder's drafts, `/laender/<slug>` one
-  Land's (`landListPath`; an unknown slug is
-  a 404). No source chips on any list, and no list reads the reader's
+  addresses in `shared/utils/levelPaths.ts`): `/bund/entwuerfe` the
+  Bund's drafts and laws, `/laender/alle` all the Länder's drafts,
+  `/laender/<slug>` one Land's (`landListPath`; an unknown slug is a 404,
+  and no Land's slug is `alle`). Each stands one step below its level's
+  own page (next entry but one) and carries a back link to it. No source chips on any list, and no list reads the reader's
   choice of sources. Each list's head holds only what applies to all its
   rows: the Bund's has every control; a Länder list has no „Themen" and no
   „Ministerium" (not rendered; the mixed list drew them dashed with a
@@ -49,14 +51,14 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   10.12.2026 it showed 14 open Bund drafts, and 25 open Länder drafts
   stood behind „Länder: keine", a default from before the Länder were
   read. An old link that names sources (`?quellen=`) is sent on from
-  `/bund` to the level it names (`listPathOfSources`: the Bund's list
+  `/bund/entwuerfe`, where `/entwuerfe` answers 301, to the level it names (`listPathOfSources`: the Bund's list
   wherever the Bund is among them or the value names no source, one Land's
   list for exactly one Land, the Länder's for several); the lists' filter
   addresses neither write nor keep the parameter.
 - **The Länder's drafts are one list; the Land is a choice at its head**
   (maintainer, 10.12.2026; `LandChoice`, `landChoiceLinks` in
   `app/utils/landChoice.ts`), as „Ministerium" is on the Bund's. On
-  `/laender` and on every Land's list it stands at the same place, under
+  `/laender/alle` and on every Land's list it stands at the same place, under
   the page's header and directly above the list it changes: „Alle
   Länder" and the nine Länder in `LAND_CODES` order, as links in a
   labelled `nav`, the current one with `aria-current="page"`. Links, not
@@ -70,14 +72,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   First built as an underlined row in the header's grammar and redrawn
   the same day: ten names do not fit one line at 1,280 px, a wrapped row
   of tabs reads as broken, and it stood as a third row of tabs between
-  the header's and the list's stations. „Alle Länder" leads back to
-  `/laender`, so a Land's list has no back link. A link keeps what the
+  the header's and the list's stations. „Alle Länder" leads to
+  `/laender/alle`; the back link above the title leads to the Länder's
+  own page, as on every list of a level (10.12.2026). A link keeps what the
   reader narrowed (status,
   station, „Art", the search, the order) and leaves the span behind
   (`SPAN_CLEARED` patched into the filters' `urlQueryWith`, handed to the
   head slot as `carried`): a Bund period, a Land's Landtag period and a
   span of dates belong to the calendar of the list they were chosen on.
-  Both pages show the list under the hidden „Ergebnisse", as `/bund`.
+  Both pages show the list under the hidden „Ergebnisse", as `/bund/entwuerfe`.
   Each link shows how many of its Land's drafts are in Begutachtung now,
   „Alle Länder" their sum, from the homepage's request (`/api/laender`
   without parameters, late through `useLateFetch`), so the choice and
@@ -96,7 +99,41 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the Land's own list. „Alle Länder" then sums the Länder that answered,
   as the homepage's total does. Measured 10.12.2026, with the table that stood
   here before: the homepage's count (25), the sum of the nine Länder (25)
-  and the rows of `/laender?status=open&station=begutachtung` (25) agree.
+  and the rows of `/laender/alle?status=open&station=begutachtung` (25) agree.
+- **Each level's address is its own page; the lists stand one step
+  below** (maintainer, 10.12.2026; `BUND_PATH`, `EU_PATH`, `LAENDER_PATH`
+  and the lists' constants in `shared/utils/levelPaths.ts`; the page's
+  rule in `docs/decisions/ui.md`, „Each level has a page of its own").
+  `/bund` names „Entwürfe des Bundes" and „Anliegen an das Parlament",
+  `/eu` „EU-Recht in Österreich", „Vorhaben der EU" and „Anliegen an die
+  EU", each with its three rows that end next and the link to the list;
+  every link to a list, with or without a filter, is built from the
+  list's constant, and only the header leads to the level's page. A
+  filter query on a level's page is ignored: `/bund`, `/eu` and
+  `/laender` were lists for some hours of the same day and never live, so
+  nothing redirects from them. The live addresses answer 301 to their lists in one hop:
+  `/entwuerfe`, `/begutachtungen` and `/weitere-entwuerfe` (with its
+  `art=verordnung`) to `/bund/entwuerfe`, `/anliegen` to `/bund/anliegen`,
+  `/eu-recht/wege` to `/wege`. `/eu-recht#eu-fenster` and
+  `#eu-buergerinitiativen`, the two lists „EU-Recht in Österreich" held
+  until that day, are sent on by the page itself once mounted (a fragment
+  never reaches the server). A list keeps its page-view class at its new
+  address (`entwuerfe`, `entwuerfe-laender`, `eu-vorhaben`); the levels'
+  pages have one each.
+- **The Länder's own page: the open drafts of all nine, then a row per
+  Land** (maintainer, 10.12.2026; `app/pages/laender/index.vue`,
+  `landLevelRows`). The preview is the homepage's Länder box with none
+  chosen: the three open drafts that end next, the Länder not read named
+  above the box with the way to their own list, the coverage note for
+  open drafts in the box's head (`LandCoverageNote`, `laufend`), the
+  number in the heading's link by `laenderDoorHead`. „Nach Land" is a row
+  per Land (`DoorRow`) to its list, with „N offen" counted as the choice
+  „Land" counts it (`landOpenRows`), „Derzeit keiner offen" for none, and
+  for a Land not read its gap sentence, never a number. One request,
+  `/api/laender` without parameters, under the page's key. Unlike the
+  table that stood above the Länder's list for some hours the same day
+  (under „Rejected alternatives"), the rows stand on a page of their own,
+  so the nine Länder are not shown twice above one list.
 - **An open Vorlage or motion without a draft stands under the tab of its
   own station** (16.11.2026, `OpenVorlage.station`, `stationFor` on list
   101's status), as a draft's row does: „Regierungsvorlage" while the
@@ -109,7 +146,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **The strip selects one station at most, and the address names one**
   (`parseStations`, 16.11.2026, maintainer's decision): no control of the
   page can produce two at once, so a link may not either. The homepage's
-  door „Stellung nehmen im Parlament" opens „Parlament" on `/bund`. Under
+  door „Stellung nehmen im Parlament" opens „Parlament" on `/bund/entwuerfe`. Under
   „Stellungnahme möglich" each of the two tabs alone points to the other
   with the rows it holds under the same filters („1 weitere unter
   „Parlament“ →", „Landtag" on a Länder list; `otherOpenStation`), counted by the same steps
@@ -149,7 +186,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   that list prints no single number for the set, the door says „Derzeit
   möglich" without a number (Stellung nehmen im Parlament: the list splits
   it by kind). The Länder box's number stands only once the Länder answered
-  and only where the linked list holds the same set: all nine (`/laender`)
+  and only where the linked list holds the same set: all nine (`/laender/alle`)
   or one Land (its list); with several chosen the link stands without a
   number (`laenderDoorHead`). The two expanded doors are section heads like
   the lists under „Was daraus wurde" (ink, „Alle N offenen Entwürfe →"
@@ -159,7 +196,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   four rows is bounded by a hairline above and below, so each target shows
   where it begins and ends; no line above the first door (maintainer,
   16.11.2026). „Was daraus wurde" is grouped by level as well (next
-  entry). „Beschlossen, noch nicht kundgemacht" is on `/bund` only. Doors are data tagged with their jurisdiction
+  entry). „Beschlossen, noch nicht kundgemacht" is on `/bund/entwuerfe` only. Doors are data tagged with their jurisdiction
   (`WEGE_STATE`, `'eu'`), so a country's segment (`/at`) and a second
   country are configuration. Measured 10.12.2026, the cost of the EU's
   group standing first: the first Bund draft starts at 1,368 px on a
@@ -173,8 +210,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `app/utils/doors.ts`). The EU's group is one row in the doors' grammar
   (`DoorRow`), labelled with the heading of the list of the acts the
   period's drafts carry out (`EU_MAP_HEADING_DE`) and leading to it on
-  „EU-Recht in Österreich" (`EU_COUNTRY_PATH`; on `/eu` until that page
-  took the three Austrian lists the same day), with
+  „EU-Recht in Österreich" (`EU_COUNTRY_PATH`, `/eu-recht`; on `/eu`
+  until that page took the three Austrian lists the same day), with
   the number that list states in its search field, „N Rechtsakte"
   (`euActsAnswer`), plain text: nothing there is to act on. Only that
   count, whether the map is built and the publishers not read reach the
@@ -189,7 +226,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   load (`/api/dashboard/laender`): the Länder in view the monitor does not
   follow to the Landesgesetzblatt are named once (`laenderNotToBgblDe`), in
   the rows' place where no Land in view is followed that far; the link goes
-  to `/laender?station=bgbl`, or one Land's list where one is chosen
+  to `/laender/alle?station=bgbl`, or one Land's list where one is chosen
   (`laenderEnactedHref`), without a number, as the Bund's. No ranking for
   the Länder, said once under their list (`LAENDER_RANKED_GAP_DE`): the
   monitor counts no Stellungnahmen for them. The chooser stands in both of
@@ -299,17 +336,17 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `readLaenderInWindow`). The select „Zeitraum" states the dates („seit
   24.10.2024 (GP XXVIII)", `gpSpanLabelDe`) instead of a note explaining
   the rule; value and `?gp=` stay the GP code. Not per-Land period
-  selectors on `/laender`: ten controls for one question, and spans that
+  selectors on `/laender/alle`: ten controls for one question, and spans that
   compare with nothing. A Land's own periods are offered on its own list
   (next entry).
 - **Which spans the select offers follows the page; one control, one
   calendar** (14.11.2026, `shared/utils/periodCalendar.ts`, `spanOptionsFor`;
   decided by the page and no longer by the reader's sources since
-  10.12.2026). `/bund`: the Bund's periods as above. A Land's list
+  10.12.2026). `/bund/entwuerfe`: the Bund's periods as above. A Land's list
   (`/laender/<slug>`): that Land's own Landtag periods, named as the Land
   names them („seit … (17. Gesetzgebungsperiode)"), each from the
   constituent sitting to the day before the next, the newest open-ended;
-  then the Bund's spans its calendar does not reach back to. `/laender`:
+  then the Bund's spans its calendar does not reach back to. `/laender/alle`:
   the Bund's spans by their dates alone — no period name, since none is
   theirs.
   A Land whose calendar is empty, or does not reach back to the span, gets
@@ -382,7 +419,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   draft whose topics are unknown matches no topic and is counted in a
   sentence of its own, never dropped in silence.
 - **A tick box per topic, and several mean OR** (03.12.2026,
-  `TopicChips`). On `/bund` one button „Themen", the first control of
+  `TopicChips`). On `/bund/entwuerfe` one button „Themen", the first control of
   the row of „Stellungnahme möglich", saying what is chosen („Themen:
   alle", „Themen: Bildung", „Themen: 2 gewählt"), opens the period's topics
   in place below it, the Länder control's grammar. First, because its panel
@@ -416,7 +453,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   view asks for, so it does not come and go while a half loads. Under
   „Ohne Entwurf" the topic is cleared, as the Ministerium is.
 - **The page filters by topic itself, the endpoint can too** (`topicMatches`,
-  one predicate): `/bund` cuts its Ministerialentwürfe as it searches
+  one predicate): `/bund/entwuerfe` cuts its Ministerialentwürfe as it searches
   them, so the sentences under a topic count what every other filter
   leaves, the search included, and a topic costs no request;
   `/api/drafts?thema=` filters the same way for every other caller. The
@@ -424,11 +461,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Ministerium's. One predicate everywhere, several topics included.
 - **The homepage filters its open list in place, and its count is the
   list's** (03.12.2026). The Bund's open list carries the button „Themen"
-  of `/bund` in its head, its panel open from the start: each topic of the open
+  of `/bund/entwuerfe` in its head, its panel open from the start: each topic of the open
   drafts with the rows it holds and „Noch ohne Thema" while one is
   untagged. Open, because it holds only the open drafts' topics, a
   handful, and a reader should see what is there without a press; on
-  `/bund` it holds the period's twenty and starts closed. One button
+  `/bund/entwuerfe` it holds the period's twenty and starts closed. One button
   in both, so the control reads as one and folds away; folded, it still
   names the choice. The start is not stored or written to the address.
   The other boxes, the Länder's open list among them, do not react to the
@@ -461,7 +498,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the draft's page, as a tick box in the filter. In a row one token keeps
   the topics together and apart from the facts beside them, which a dot
   between each did not.
-- **`/bund/anliegen` filters by topic as `/bund` does** (08.12.2026,
+- **`/bund/anliegen` filters by topic as `/bund/entwuerfe` does** (08.12.2026,
   maintainer; `anliegenTopicChips`, `filterAnliegenByTopic`). The same
   button „Themen" and its tick boxes, first in the row before „Nur
   offene"; several mean any of them; `?thema=` repeated, in the address
@@ -475,7 +512,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`anliegenTopicUnknownDe`). The count line keeps the period's count and
   adds the topic's, as it adds the search's („· 21 zum Thema Bildung"). Not
   built: the „Nicht veröffentlicht" sentence that links the untagged rows,
-  which `/bund` has; the chip „Noch ohne Thema" reaches them.
+  which `/bund/entwuerfe` has; the chip „Noch ohne Thema" reaches them.
 
 ## Search
 
@@ -491,7 +528,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   and by level** (10.12.2026, `SEARCH_GROUPS`, `SEARCH_LEVELS`). The
   homepage's field leads there. A heading per level, top down as the
   header (EU, Bund, Länder), and its lists under it, each under its own
-  name: the EU's four lists on `/eu` and the Citizens' Initiatives on
+  name: the Commission's windows on `/eu/vorhaben`, the three lists of
+  `/eu-recht` and the Citizens' Initiatives on
   `/eu/anliegen`; the Bund's Entwürfe und Gesetze and its Anliegen; the
   Länder's Entwürfe und Gesetze. Each group shows its list's own count and
   first rows and links into the list with the term set. No ranking across
@@ -502,7 +540,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     its filters read `/suche`'s address without writing it, `syncUrl:
     false`), the Anliegen through `anliegenSearchRows` (open and closed,
     the link carries `alle=1`), the EU lists through their view functions
-    and `haystack`, the acts with every source as `/eu` shows them. A
+    and `haystack`, the acts with every source as `/eu-recht` shows them. A
     count here that differs from the list behind its link is a defect.
     Measured for „steuer", 10.12.2026: the Bund 7 Gesetzesentwürfe, 6
     Verordnungsentwürfe and 1 Gesetz mit Ausschussbegutachtung, the Länder
@@ -512,7 +550,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     ignored, and an old link that carries it shows every group. The
     Länder's notes (a Land not read, its laws without a draft) stand in the
     Länder's answer only.
-  - **The full text of the running Begutachtungen stays on `/bund`:**
+  - **The full text of the running Begutachtungen stays on `/bund/entwuerfe`:**
     it costs a request to RIS. The Bund's drafts group says the list
     searches it.
   - **A list that could not be read or is still loading says so on its own

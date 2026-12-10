@@ -61,22 +61,28 @@ The code names the EU rules D1 to D7; this is where they are defined
   the same reader over a Landesgesetz's text unchanged.
 - **The header's „EU" is the door to the EU's page, `/eu`** (14.11.2026,
   as „EU-Recht" to `/eu-recht`; the first of the levels since 10.12.2026,
-  `docs/decisions/ui.md`), as the page grows into the EU cycle. Link rows
-  under its header (`LevelDoors`, 10.12.2026) lead to `/eu/anliegen` and
-  to „EU-Recht in Österreich". The lists' filter „Setzt EU-Recht um"
-  stays — it combines with the other filters, it is no door.
+  `docs/decisions/ui.md`), as the page grows into the EU cycle. Since
+  10.12.2026 `/eu` is the EU's own page: it names „EU-Recht in
+  Österreich", „Vorhaben der EU" and „Anliegen an die EU", in that order,
+  each with a sentence and the three rows that end next (`EU_BLOCKS_DE`
+  in `app/utils/levelPages.ts`), the rows the site search's short ones;
+  for some hours of that day it was the windows' list, with link rows
+  under its header (`LevelDoors`) to the other two. The lists' filter
+  „Setzt EU-Recht um" stays — it combines with the other filters, it is no door.
 - **Each EU source starts with a licence check, not with code,** written up
   in `docs/research/` (the Commission's consultation endpoint, the register
   of the European Citizens' Initiative).
 
-### The acts and the lists on `/eu` and `/eu-recht`
+### The acts and the lists on `/eu/vorhaben` and `/eu-recht`
 
-- **`/eu` is „Vorhaben der EU", the Commission's open windows alone**
-  (maintainer, 10.12.2026; `EU_PATH`, `LEVEL_PAGE_NAME_DE`): the EU's own
-  page, named by the word its list uses for its rows. For the same day it
-  was „EU-Recht in Österreich" and held four lists; the three about this
-  country went back to a page of their own (next entry), since they count
-  drafts of the Bund and the Länder and so belong to no one level.
+- **`/eu/vorhaben` is „Vorhaben der EU", the Commission's open windows
+  alone** (maintainer, 10.12.2026; `EU_VORHABEN_PATH`,
+  `LEVEL_PAGE_NAME_DE`), named by the word its list uses for its rows; at
+  `/eu` for some hours of that day, until `/eu` became the EU's own page.
+  For the same day `/eu` was „EU-Recht in Österreich" and held four lists;
+  the three about this country went back to a page of their own (next
+  entry), since they count drafts of the Bund and the Länder and so
+  belong to no one level.
 - **„EU-Recht in Österreich" is `/eu-recht`, three lists and no source
   chips** (maintainer, 10.12.2026; `EU_COUNTRY_PATH`, the EU's base
   `EU_BASE_PATH`): the directives to transpose, the acts drafts carry
@@ -89,15 +95,18 @@ The code names the EU rules D1 to D7; this is where they are defined
   whose drafts they are, so its counts are the ones `/suche` shows. A
   Land the build could not read keeps its sentence in the box's head
   (`incompleteNoteDe`). Until 10.12.2026 the site's chips selected the
-  acts here as on every list, opening on the Bund alone. Two link rows
-  under its header lead to the windows and to the Citizens' Initiatives,
-  which stood on it until then; they carry those sections' old ids,
-  `eu-fenster` and `eu-buergerinitiativen`, so a link from before with
-  that fragment lands on the row that leads to the list. Its page-view
-  class stays `eu-recht`; `/eu` counts as `eu-vorhaben`.
+  acts here as on every list, opening on the Bund alone. The windows and
+  the Citizens' Initiatives, which stood on it until then, have pages of
+  their own; a link from before with those sections' fragments,
+  `#eu-fenster` or `#eu-buergerinitiativen`, is sent on to the list once
+  the page has mounted (a fragment never reaches the server). For some
+  hours of that day two link rows under its header led there instead
+  (`LevelDoors`). A back link above its title leads to the EU's own page,
+  „← EU". Its page-view class stays `eu-recht`; `/eu/vorhaben` counts as
+  `eu-vorhaben`, `/eu` as `ebene-eu`.
 - **A single EU page names the list page it belongs to** (10.12.2026): an
   act leads back to „EU-Recht in Österreich" („Alle Rechtsakte"); a
-  Commission initiative and a proposal to the windows on `/eu`, the
+  Commission initiative and a proposal to the windows on `/eu/vorhaben`, the
   proposal's back link and the initiative's „not known" state by the
   name „Vorhaben der EU"; a Citizens' Initiative to `/eu/anliegen`.
 - **The European Citizens' Initiatives stand on `/eu/anliegen`**
@@ -143,7 +152,7 @@ The code names the EU rules D1 to D7; this is where they are defined
   (`EU_UMSETZUNG_SORT_COLUMNS`, a test holds the two columns out). The
   Commission's delegated and implementing directives stay behind a chip
   that is off and says how many they are.
-- **The windows open on the portal are listed first on `/eu`**
+- **The windows open on the portal are listed first on `/eu/vorhaben`**
   (15.11.2026, `EuFensterList`; the page's one list since 10.12.2026): one request a day for the list, one row
   per window by closing day, tabs by where in the process
   („Konsultation", „Vorschlag", „Entwurf eines Rechtsakts"). No count of
@@ -214,9 +223,10 @@ The code names the EU rules D1 to D7; this is where they are defined
     a month like it. No prewarm line, no stored file.
   - **Every EU single page's address is built by `euPath`**
     (`shared/utils/eu.ts`) below one base, `/eu-recht` (`EU_BASE_PATH`);
-    moving them to `/eu` was set aside (09.12.2026). The EU's two list
-    pages, `/eu` and `/eu/anliegen`, and „EU-Recht in Österreich" at the
-    base itself, come from `levelPaths.ts` (10.12.2026).
+    moving them to `/eu` was set aside (09.12.2026). The EU's own page,
+    `/eu`, its two list pages, `/eu/vorhaben` and `/eu/anliegen`, and
+    „EU-Recht in Österreich" at the base itself, come from `levelPaths.ts`
+    (10.12.2026).
 - **An EU page is a detail page** (15.11.2026): the rules of „The detail
   pages" (`docs/decisions/ui.md`) hold and are not restated here. The
   act's, the proposal's, the initiative's and the Citizens' Initiative's

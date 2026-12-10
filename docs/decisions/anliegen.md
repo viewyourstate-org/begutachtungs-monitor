@@ -27,14 +27,18 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   address with the Entwürfe: `AnliegenRoot`, the list `/bund/anliegen`, the
   pages `/anliegen/<gp>/<kind>/<nr>`, a rail of their own. The list read is their
   own too (three list-101 reads per period, each row asserted against the
-  requested type); `VOLKBG` never joins `getItemsForGp`. The Bund's second
-  page under the header's „Bund" (maintainer, 10.12.2026; a header label
-  of its own, „Anliegen", from 16.11.2026 until then): a link row under
-  the header of „Entwürfe des Bundes" leads to it with the list's „N
-  offen" (`LevelDoors`, `anliegenDoorAnswer`), and a back link above its
-  title leads there. For some hours of 10.12.2026 the two pages were the
-  halves of a switch „Entwürfe | Anliegen" above the title
-  (`docs/decisions/ui.md`). And a door on the homepage under „Bund".
+  requested type); `VOLKBG` never joins `getItemsForGp`. One of the
+  Bund's two lists under the header's „Bund" (maintainer, 10.12.2026; a
+  header label of its own, „Anliegen", from 16.11.2026 until then): the
+  Bund's own page, `/bund`, names it beside „Entwürfe des Bundes" with a
+  sentence, three open Anliegen in the list's order and „Alle N offenen
+  Anliegen →", N the list's „N offen" (`anliegenPreview`,
+  `anliegenOpenCount`), and a back link above the list's title, „← Bund",
+  leads there. For some hours of 10.12.2026 a link row under the header
+  of „Entwürfe des Bundes" led to it (`LevelDoors`), and for some hours
+  before that the two pages were the halves of a switch „Entwürfe |
+  Anliegen" above the title (`docs/decisions/ui.md`). And a door on the
+  homepage under „Bund".
 - **Why it is built although Parliament shows the same items:** the aim is
   one place from lawmaking to raising one's voice. The memo recommended
   linking only; the maintainer decided otherwise (14.11.2026).
@@ -76,11 +80,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   list sorts by the last step and never by outcome, every closed state has
   one colour. Since 07.12.2026 its column headers (on a phone a select)
   order it by Unterstützungen or Stellungnahmen too, either way round
-  (`?sort=`, `?reverse=1`, as on `/bund`): both count participation. A
+  (`?sort=`, `?reverse=1`, as on `/bund/entwuerfe`): both count participation. A
   count not read, and a Volksbegehren's Unterstützungen, stand last in both
   directions, and while such a row is in view a line says why
   (`anliegenSortNotesDe`, 07.12.2026, maintainer's decision), as
-  `/bund`'s „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
+  `/bund/entwuerfe`'s „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
   (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
@@ -145,7 +149,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   stand in the period they arrived in, under „Alle" and on their own tab
   alike (07.12.2026, maintainer's decision; the tab listed all of them,
   whatever the period, until then, and counted them apart from „Alle"):
-  one list counts the same petitions one way, as `/laender` files a Land's
+  one list counts the same petitions one way, as `/laender/alle` files a Land's
   draft by the Bund's period. An empty tab says the period holds none and
   points to the period of the newest one (the running period has none; the
   newest arrived on 05.04.2024). One arrived before the list's first

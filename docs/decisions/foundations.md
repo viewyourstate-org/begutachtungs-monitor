@@ -127,15 +127,20 @@ holds, and the other areas: `docs/decisions.md`.
   (`zaehlung/klassen.ts`) stays, labelled „bis <date>" on `/zugriffe`, for
   the days already counted; the 301 itself is not counted, the successor's
   page is. Where the same page moves, its class key moves with it and the
-  series goes on: the three list addresses of 10.12.2026 (`/entwuerfe` →
-  `/bund`, `/anliegen` → `/bund/anliegen`, `/eu-recht` → `/eu`; maintainer)
-  keep their keys under the new addresses, the Länder's lists and
-  `/eu/anliegen` got classes of their own, and until 10.12.2026 „Liste der
-  Entwürfe" counted the one list of Bund and Länder. An old link that
-  names sources (`?quellen=`) is sent on from `/bund` to the level it
-  names (`listPathOfSources`). Old anchors are not mapped: the fragment never reaches the
-  server, and a section dissolved into the places it describes has no one
-  target. A move to another host needs a path-keeping 301 from the old
+  series goes on: the list addresses of 10.12.2026 (`/entwuerfe` →
+  `/bund/entwuerfe`, `/anliegen` → `/bund/anliegen`; maintainer) keep
+  their keys under the new addresses, the Länder's lists, `/eu/vorhaben`,
+  `/eu/anliegen` and the levels' own pages (`/eu`, `/bund`, `/laender`)
+  got classes of their own, and until 10.12.2026 „Liste der Entwürfe"
+  counted the one list of Bund and Länder. `/bund`, `/eu` and `/laender`
+  were lists for some hours of that day, never live, so nothing redirects
+  from them. An old link that names sources (`?quellen=`) is sent on from
+  `/bund/entwuerfe` to the level it names (`listPathOfSources`). Old
+  anchors are not mapped by the server: the fragment never reaches it, and
+  a section dissolved into the places it describes has no one target. A
+  section that became a list of its own may be caught by its old page
+  once mounted: `/eu-recht#eu-fenster` and `#eu-buergerinitiativen` go on
+  to their lists (10.12.2026). A move to another host needs a path-keeping 301 from the old
   host, under which these rules still apply. The move to
   `viewyourstate.org/at` that was planned for March 2027 is set aside
   (maintainer, 09.12.2026): it was decided for one application serving
@@ -405,8 +410,9 @@ holds, and the other areas: `docs/decisions.md`.
   text and `FassungVom` serves every reference date; a copy would be a sync
   job with no gain.
 - **Renaming the path word `/entwuerfe` now.** The three LIST addresses
-  moved on 10.12.2026 by the maintainer's decision (`/bund`, `/laender`,
-  `/bund/anliegen`, `/eu`; every list address comes from
+  moved on 10.12.2026 by the maintainer's decision (`/bund/entwuerfe`,
+  `/laender/alle`, `/bund/anliegen`, `/eu/vorhaben`, `/eu/anliegen`, each
+  one step below its level's own page; every list address comes from
   `shared/utils/levelPaths.ts`); the single pages keep their path word, and
   `ANLIEGEN_PATH`, `EU_BASE_PATH` and `euPath(…)` are bases of single
   pages only. The single pages' address was renamed once already, and a
