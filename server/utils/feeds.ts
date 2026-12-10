@@ -13,8 +13,8 @@
 import type { DraftSummary, LandCode, LandConsultation, OpenVorlage, RisConsultation } from '../../shared/types'
 import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
-import { LAND_NAME, landDraftPath } from '../../shared/utils/laender'
-import { ANLIEGEN_PATH } from '../../shared/utils/anliegen'
+import { LAND_CODES, LAND_NAME, landDraftPath } from '../../shared/utils/laender'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../../shared/utils/levelPaths'
 import { euWegePath } from '../../shared/utils/eu'
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { itemPath } from '../../shared/utils/procedureRoot'
@@ -433,7 +433,7 @@ export function buildSitemap(
   risItems: RisConsultation[] = [],
   /**
    * The EU acts' pages (`euActPath`) from the period's EU map — empty where
-   * no map is built; the overview `/eu-recht` stands either way.
+   * no map is built; the EU's page `/eu` stands either way.
    */
   euActPaths: string[] = [],
   /**
@@ -453,7 +453,7 @@ export function buildSitemap(
   /**
    * The pages of the period's Anliegen an das Parlament
    * (`/anliegen/XXVIII/petition/21`) from the rows of list 101 — empty where
-   * the read failed or came late; the list `/anliegen` stands either way.
+   * the read failed or came late; the list `/bund/anliegen` stands either way.
    */
   anliegenPaths: string[] = [],
   /**
@@ -477,7 +477,7 @@ export function buildSitemap(
   /**
    * The pages of the Länder's drafts of the period
    * (`/entwuerfe/salzburg/35442`, `landDraftPath`, 08.12.2026): those the
-   * list `/entwuerfe` holds for the period's window, without the Länder the
+   * Länder's list holds for the period's window, without the Länder the
    * route leaves out (`LAENDER_NOT_NAMED` in `sitemap.xml.get.ts`). Empty
    * where the Länder were not read in time; a Land whose list could not be
    * read is missing.
@@ -488,11 +488,16 @@ export function buildSitemap(
 ): string {
   const urls = [
     siteUrl,
-    // One list for both kinds since 17.09.2026 and one URL namespace since
-    // 18.09.2026; everything under
-    // `/weitere-entwuerfe` 301s into it and a sitemap must not advertise a
-    // redirect.
-    `${siteUrl}/entwuerfe`,
+    // The levels' lists, in the header's order (10.12.2026): the EU's page
+    // and its Anliegen, the Bund's drafts and Anliegen, the Länder's list
+    // and each Land's. Their old addresses `/eu-recht`, `/anliegen` and
+    // `/entwuerfe` 301 here, and a sitemap must not advertise a redirect.
+    `${siteUrl}${EU_PATH}`,
+    `${siteUrl}${EU_ANLIEGEN_PATH}`,
+    `${siteUrl}${BUND_PATH}`,
+    `${siteUrl}${BUND_ANLIEGEN_PATH}`,
+    `${siteUrl}${LAENDER_PATH}`,
+    ...LAND_CODES.map((land) => `${siteUrl}${landListPath(land)}`),
     `${siteUrl}/wege`,
     `${siteUrl}/datenlage`,
     `${siteUrl}/genauigkeit`,
@@ -505,10 +510,8 @@ export function buildSitemap(
     `${siteUrl}/datenschutz`,
     `${siteUrl}/zugriffe`,
     ...optionalPaths.map((path) => `${siteUrl}${path}`),
-    `${siteUrl}/eu-recht`,
     // The EU's „Wege der Gesetzgebung“, a page of its own since 16.11.2026.
     `${siteUrl}${euWegePath()}`,
-    `${siteUrl}${ANLIEGEN_PATH}`,
     ...euActPaths.map((path) => `${siteUrl}${path}`),
     ...euInitiativePaths.map((path) => `${siteUrl}${path}`),
     ...eciPaths.map((path) => `${siteUrl}${path}`),

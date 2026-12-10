@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DraftSummary } from '../shared/types'
 import { firstQueryValue } from '../shared/utils/queryParams'
 import { gpWindow } from '../shared/utils/gp'
+import { BUND_PATH, LAENDER_PATH } from '../shared/utils/levelPaths'
 import { buildIcsCalendar, buildRssFeed, buildSitemap } from '../server/utils/feeds'
 import { foldJointDraft } from '../server/utils/parliament/draftList'
 import { windowsOpenOn } from '../server/utils/eu/haveYourSay'
@@ -184,7 +185,8 @@ describe('a jointly issued draft', () => {
     expect(xml).not.toContain('/entwuerfe/salzburg/')
     expect(count(xml, `<loc>${SITE}/entwuerfe/XXVIII/302</loc>`)).toBe(1)
     expect(count(xml, `<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)).toBe(1)
-    expect(count(xml, `<loc>${SITE}/entwuerfe</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}${BUND_PATH}</loc>`)).toBe(1)
+    expect(count(xml, `<loc>${SITE}${LAENDER_PATH}</loc>`)).toBe(1)
   })
 
   it('has its calendar file built from the folded row, naming both Ressorts', async () => {

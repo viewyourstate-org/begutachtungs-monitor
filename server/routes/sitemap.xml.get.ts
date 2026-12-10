@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
     withinBudget(getLawsWithoutBegutachtung(gp), EU_MAP_BUDGET_MS),
     withinBudget(readLandLaws(gp, gpWindow(gp)), EU_MAP_BUDGET_MS),
     // The Länder's drafts of the period (08.12.2026): the very read and
-    // window the list `/entwuerfe` makes for its Länder half, every status
+    // window the Länder's list (`/laender`) makes, every status
     // (`/api/laender?gp=…&status=all`), so the sitemap names no page the
     // site does not link, and its cache is the list's. A Land whose list
     // could not be read is missing from `items` already; a read that comes
