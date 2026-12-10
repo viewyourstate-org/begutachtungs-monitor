@@ -34,11 +34,16 @@ function k(path: string, contentType: string | null = HTML) {
 describe('klassifiziere', () => {
   it('names every page of app/pages and server/routes', () => {
     expect(k('/')).toEqual({ klasse: 'start' })
+    // The levels' own pages, a class each (10.12.2026).
+    expect(k('/eu')).toEqual({ klasse: 'ebene-eu' })
+    expect(k('/bund')).toEqual({ klasse: 'ebene-bund' })
+    expect(k('/bund/?status=open')).toEqual({ klasse: 'ebene-bund' })
+    expect(k('/laender')).toEqual({ klasse: 'ebene-laender' })
     // The Bund's list keeps the key of the list it was at `/entwuerfe` (10.12.2026).
-    expect(k('/bund')).toEqual({ klasse: 'entwuerfe' })
-    expect(k('/bund/?status=open')).toEqual({ klasse: 'entwuerfe' })
+    expect(k('/bund/entwuerfe')).toEqual({ klasse: 'entwuerfe' })
+    expect(k('/bund/entwuerfe/?status=open')).toEqual({ klasse: 'entwuerfe' })
     // The Länder's list and each Land's, one class without a Land code.
-    expect(k('/laender')).toEqual({ klasse: 'entwuerfe-laender' })
+    expect(k('/laender/alle')).toEqual({ klasse: 'entwuerfe-laender' })
     expect(k('/laender/salzburg')).toEqual({ klasse: 'entwuerfe-laender' })
     expect(k('/laender/Wien/?art=gesetz')).toEqual({ klasse: 'entwuerfe-laender' })
     expect(k('/entwuerfe/XXVIII/88')).toEqual({ klasse: 'entwurf-bund' })
@@ -58,9 +63,9 @@ describe('klassifiziere', () => {
     expect(k('/zugriffe')).toEqual({ klasse: 'zugriffe' })
     expect(k('/feedback')).toEqual({ klasse: 'feedback' })
     // „EU-Recht in Österreich“ keeps its address and its key, with every act's
-    // page; the Commission's windows on `/eu` are a page of their own (10.12.2026).
+    // page; the Commission's windows on `/eu/vorhaben` are a page of their own (10.12.2026).
     expect(k('/eu-recht')).toEqual({ klasse: 'eu-recht' })
-    expect(k('/eu')).toEqual({ klasse: 'eu-vorhaben' })
+    expect(k('/eu/vorhaben')).toEqual({ klasse: 'eu-vorhaben' })
     expect(k('/eu-recht/richtlinie/2024/1069')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu/anliegen')).toEqual({ klasse: 'eu-anliegen' })
     expect(k('/eu-recht/initiative/18953')).toEqual({ klasse: 'eu-initiative' })

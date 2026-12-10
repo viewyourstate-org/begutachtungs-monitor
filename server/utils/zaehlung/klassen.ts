@@ -14,15 +14,31 @@ import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
 import { anliegenKindOfSegment } from '#shared/utils/anliegen'
 import { itemKindOfSegment } from '#shared/utils/procedureRoot'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
+import {
+  BUND_ANLIEGEN_PATH,
+  BUND_DRAFTS_PATH,
+  BUND_PATH,
+  EU_ANLIEGEN_PATH,
+  EU_COUNTRY_PATH,
+  EU_PATH,
+  EU_VORHABEN_PATH,
+  LAENDER_DRAFTS_PATH,
+  LAENDER_PATH,
+} from '#shared/utils/levelPaths'
 
 export const KLASSEN = [
   'start',
-  // The Bund's list of drafts, `/bund` since 10.12.2026; until then the one
-  // list of Bund and Länder at `/entwuerfe`, which redirects now. The same
-  // key, so the series runs on.
+  // The levels' own pages, `/eu`, `/bund` and `/laender` (10.12.2026): what
+  // each level holds, with the rows that end next. A class each, since each
+  // is one page; the lists below them keep their classes.
+  'ebene-eu',
+  'ebene-bund',
+  'ebene-laender',
+  // The Bund's list of drafts, `/bund/entwuerfe` since 10.12.2026; until
+  // then the one list of Bund and Länder at `/entwuerfe`, which redirects
+  // now. The same key, so the series runs on.
   'entwuerfe',
-  // The Länder's list, `/laender`, and each Land's, `/laender/<slug>`
+  // The Länder's list, `/laender/alle`, and each Land's, `/laender/<slug>`
   // (10.12.2026), with no Land code: the count says which parts of the
   // site are read. Before, the Länder's drafts were listed under
   // `entwuerfe`.
@@ -48,8 +64,8 @@ export const KLASSEN = [
   // counted here; since, they are pages of their own, `eu-vorhaben` and
   // `eu-anliegen`. The page kept its name and address, so its key.
   'eu-recht',
-  // „Vorhaben der EU", `/eu` (10.12.2026): the Commission's open windows,
-  // the EU's own page. Before, a section of `/eu-recht`, counted there.
+  // „Vorhaben der EU", `/eu/vorhaben` (10.12.2026): the Commission's open
+  // windows. Before, a section of `/eu-recht`, counted there.
   'eu-vorhaben',
   // The European Citizens' Initiatives in collection, `/eu/anliegen`
   // (10.12.2026); before, a section of the EU's page, counted there.
@@ -126,10 +142,13 @@ const FIXED: Record<string, Klasse> = {
   '/': 'start',
   // `/entwuerfe` and `/anliegen` are 301s since 10.12.2026, never counted;
   // their pages are counted at their new addresses.
-  [BUND_PATH]: 'entwuerfe',
-  [LAENDER_PATH]: 'entwuerfe-laender',
+  [EU_PATH]: 'ebene-eu',
+  [BUND_PATH]: 'ebene-bund',
+  [LAENDER_PATH]: 'ebene-laender',
+  [BUND_DRAFTS_PATH]: 'entwuerfe',
+  [LAENDER_DRAFTS_PATH]: 'entwuerfe-laender',
   [BUND_ANLIEGEN_PATH]: 'anliegen',
-  [EU_PATH]: 'eu-vorhaben',
+  [EU_VORHABEN_PATH]: 'eu-vorhaben',
   [EU_COUNTRY_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   '/wege': 'wege',
@@ -204,7 +223,7 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
   }
 
   // A Land's list, `/laender/<slug>`: a slug the router does not know is a
-  // 404 and never counted.
+  // 404 and never counted. `/laender/alle` is fixed above.
   if (parts[0] === LAENDER_PATH.slice(1) && parts.length === 2) return { klasse: 'entwuerfe-laender' }
 
   // `/anliegen/<gp>/<kind>/<nr>`: an Anliegen's page, by the kind segments

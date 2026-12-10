@@ -25,7 +25,7 @@ import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
@@ -62,10 +62,14 @@ const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
  */
 const KLASSE_NAME: Record<string, string> = {
   start: PAGE_NAME_DE['/'],
+  // Counted since 10.12.2026, the day the levels' pages were made.
+  'ebene-eu': PAGE_NAME_DE[EU_PATH],
+  'ebene-bund': PAGE_NAME_DE[BUND_PATH],
+  'ebene-laender': PAGE_NAME_DE[LAENDER_PATH],
   // Until 10.12.2026 the one list of Bund and Länder at `/entwuerfe`; the
-  // Bund's list at `/bund` since, under the same key.
+  // Bund's list at `/bund/entwuerfe` since, under the same key.
   entwuerfe: 'Liste der Entwürfe des Bundes',
-  // Counted since 10.12.2026: `/laender` and each Land's list.
+  // Counted since 10.12.2026: `/laender/alle` and each Land's list.
   'entwuerfe-laender': 'Listen der Entwürfe der Länder',
   'entwurf-bund': 'Entwürfe des Bundes',
   'entwurf-land': 'Entwürfe der Länder',
@@ -77,7 +81,7 @@ const KLASSE_NAME: Record<string, string> = {
   // „EU-Recht in Österreich“ and every act's page (`klassen.ts`), so not the page's name.
   'eu-recht': 'EU-Recht',
   // Counted since 10.12.2026; before, a section of „EU-Recht in Österreich“.
-  'eu-vorhaben': `Liste der ${PAGE_NAME_DE[EU_PATH]}`,
+  'eu-vorhaben': `Liste der ${PAGE_NAME_DE[EU_VORHABEN_PATH]}`,
   // Counted on their own since 15.11.2026.
   'eu-initiative': 'Vorhaben der EU-Kommission',
   'eu-vorschlag': 'Vorschläge der EU-Kommission',
