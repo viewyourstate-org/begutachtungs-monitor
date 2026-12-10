@@ -211,9 +211,9 @@ onBeforeUnmount(() => headObserver?.disconnect())
              accessibility tree), so `#frist` still lands at the strip: the
              strip names the phases only, and a phone opens a
              step from the fold „Was die Schritte heißen".
-             The cell's `h-px` lets the link fill it (`h-full`), so its hover
-             ground and its target run the row's full height, as the opened
-             head's ground does. -->
+             From 44rem the cell's `h-px` lets the link fill it (`h-full`),
+             so its hover ground and its target run the row's full height,
+             as the opened head's ground does. -->
         <tr :class="[STRIP, 'invisible h-0 overflow-hidden @[44rem]:visible @[44rem]:table-row @[44rem]:h-auto']" :style="stripStyle">
           <th
             v-for="(step, i) in columns"
@@ -234,7 +234,7 @@ onBeforeUnmount(() => headObserver?.disconnect())
               replace
               :aria-expanded="openStep === step.id ? 'true' : 'false'"
               :aria-controls="datenlagePanelId(step.id)"
-              :class="['focus-ring-off flex h-full min-h-target w-full items-end justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent', headPad(i)]"
+              :class="['focus-ring-off flex min-h-target @[44rem]:h-full w-full items-end justify-center px-0 pt-1 pb-1.5 text-center text-[0.6875rem] leading-tight text-ink hyphens-manual hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent', headPad(i)]"
             >
               {{ step.head }}
             </NuxtLink>

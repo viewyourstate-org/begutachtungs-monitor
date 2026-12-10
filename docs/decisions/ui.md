@@ -817,7 +817,10 @@ the reasoning in full stands in that component's header comment.
   keeps 3.26:1 under it, 3.61:1 on the white. The same day's first reading
   tinted the name alone, from figures taken on the page's ground, not the
   sheet's. The whole line is the target of a row's one link, name and marks, since the
-  line answers to the pointer as a whole. A step goes by one name, its
+  line answers to the pointer as a whole. So does a step head (10.12.2026): its link
+  fills the head cell, so its hover ground and its target cover what the
+  opened head's ground covers; a short head beside the four lines of
+  „Textgegenüberstellung" answered over its lower half only. A step goes by one name, its
   column head and its name everywhere on the page. The maintainer read the
   ten names on 03.12.2026 and renamed one: the third step is
   „Textgegenüberstellung" („Änderungen" until then); its head breaks at
