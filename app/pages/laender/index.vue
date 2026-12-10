@@ -1,51 +1,101 @@
 <script setup lang="ts">
 /**
  * „Länder" (10.12.2026): the Länder's own page. One preview across all
- * nine, the three open drafts that end next, built as the homepage's
- * Länder box builds them (`draftRows`, `compareRowsByFrist`, its unread
- * Länder and its coverage note), then „Nach Land": a row per Land
- * (`DoorRow`) with what is in Begutachtung there now, each to that Land's
- * list. Words and rules: `app/utils/levelPages.ts`.
+ * nine, the three open drafts that end next (`draftRows`,
+ * `compareRowsByFrist`, with the Länder that could not be read and the
+ * coverage note), then „Nach Land": a row per Land (`DoorRow`) with what
+ * is in Begutachtung there now, each to that Land's list; then „Zuletzt
+ * Gesetz geworden", the Länder's newest Kundmachungen, which stood under
+ * „Was daraus wurde" on the homepage until 10.12.2026. Words and rules:
+ * `app/utils/levelPages.ts`.
  *
- * One request for both parts: the running Begutachtungen of every Land,
- * `/api/laender` without parameters, as the homepage and the choice
- * „Land" ask it, through `useLateFetch` under this page's key, so the
- * server waits two seconds at most for a cold Land.
+ * One request for the first two parts: the running Begutachtungen of every
+ * Land, `/api/laender` without parameters, as the choice „Land" asks it,
+ * through `useLateFetch` under this page's key, so the server waits two
+ * seconds at most for a cold Land. The homepage's row counts the same
+ * answer by the same function (`laenderOpenCountOf`).
  */
-import type { LaenderResponse } from '#shared/types'
+import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
-import { HOME_LIST_DE, laenderDoorHead, laenderOpenEmptyDe, unreadLandSources } from '~/utils/doors'
 import { halfState } from '~/utils/draftFilters'
-import { viewOfRow } from '~/utils/entryView'
+import { viewOfLand, viewOfRow } from '~/utils/entryView'
 import { LAND_CHOICE_DE } from '~/utils/landChoice'
-import { LAENDER_BLOCKS_DE, LEVEL_PAGES_DE, LEVEL_PREVIEW_ROWS, landLevelRows } from '~/utils/levelPages'
+import {
+  LAENDER_BLOCKS_DE,
+  LAENDER_NOT_TO_BGBL_DE,
+  LAENDER_RANKED_GAP_DE,
+  LAENDER_TO_BGBL,
+  LEVEL_PAGES_DE,
+  LEVEL_PREVIEW_ROWS,
+  isFallbackGp,
+  laenderEnactedEmptyDe,
+  laenderEnactedHref,
+  laenderEnactedLineDe,
+  laenderEnactedPreviewOf,
+  laenderOpenCountOf,
+  laenderOpenEmptyDe,
+  laenderOpenTotal,
+  landLevelRows,
+  unreadLandSources,
+} from '~/utils/levelPages'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 
 const DE = LEVEL_PAGES_DE.laender
 const DRAFTS = LAENDER_BLOCKS_DE.drafts
 const PER_LAND = LAENDER_BLOCKS_DE.perLand
+const ENACTED = LAENDER_BLOCKS_DE.enacted
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-/* The homepage's budget for the Länder, 6 s. */
+/* 6 s, the budget the Länder had on the homepage. */
 const { data, error, status, refresh } = useLateFetch<LaenderResponse>('/api/laender', () => ({}), {
   timeout: 6000,
   key: 'level-laender',
 })
 const state = computed(() => halfState(true, data.value, error.value))
 
-/* THE OPEN DRAFTS OF ALL NINE, as the homepage's Länder box with none chosen. */
+/* The periods „Zuletzt Gesetz geworden" is read over: the Länder's newest
+ * laws are read over the window of the Bund's (the running period, or the
+ * one before during its fallback), and the fallback is known against the
+ * running period. Each kept to its period alone (`transform`). */
+const running = useLateFetch<Pick<DashboardPayload, 'gp'>, DashboardPayload>('/api/dashboard', () => ({}), {
+  timeout: 10000,
+  key: 'level-laender',
+  transform: (r) => ({ gp: r.gp }),
+})
+const bundEnacted = useLateFetch<Pick<DashboardEnacted, 'gp'>, DashboardEnacted>('/api/dashboard/enacted', () => ({}), {
+  timeout: 10000,
+  key: 'level-laender',
+  transform: (r) => ({ gp: r.gp }),
+})
+await bundEnacted
+
+/* The Länder's newest Kundmachungen (30.10.2026), over the Bund's
+ * Kundmachungen' period, so registered after they settled: the period is
+ * part of the key, and the key the server rendered under must be the key
+ * the browser hydrates with. Where they missed the server's deadline it
+ * asks without a period (the endpoint's default, the running one) and asks
+ * again once they arrive. 0.5 s warm, a cached cut of the lists behind
+ * the link. */
+const recent = useLateFetch<ReturnType<typeof laenderEnactedPreviewOf>, DashboardLaender>(
+  '/api/dashboard/laender',
+  () => ({ gp: bundEnacted.data.value?.gp }),
+  { timeout: 4000, key: 'level-laender', transform: laenderEnactedPreviewOf },
+)
+
+/* THE OPEN DRAFTS OF ALL NINE. */
 const openRows = computed(() => draftRows([], [], [], data.value?.items ?? []).sort(compareRowsByFrist))
 const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow))
-/* The heading's link and number, by the door's rule (`laenderDoorHead`). */
-const head = computed(() => laenderDoorHead([], state.value, openRows.value.length))
-/* The Länder that could not be read: one the answer does not name counts
- * as unreadable, never as none open; none is named while the answer is on
- * its way or failed as a whole. */
-const unreadable = computed(() => (state.value === 'ready' ? unreadLandSources(LAND_CODES, data.value?.sources) : []))
+/* The heading's number, the homepage's row's (`laenderOpenCountOf`), only
+ * once the Länder answered; and the Länder that could not be read — one
+ * the answer does not name counts as unreadable, never as none open; none
+ * is named while the answer is on its way or failed as a whole. */
+const count = computed(() => (data.value ? laenderOpenCountOf(data.value) : null))
+const openTotal = computed(() => laenderOpenTotal(state.value, count.value?.open ?? 0))
+const unreadable = computed(() => (state.value === 'ready' ? count.value?.unread ?? [] : []))
 const retrying = computed(() => status.value === 'pending')
 const boxState = computed<ListBoxStatus>(() => {
   if (state.value === 'loading') return { loading: DRAFTS.loading }
@@ -54,10 +104,35 @@ const boxState = computed<ListBoxStatus>(() => {
   }
   return null
 })
-const empty = computed(() => laenderOpenEmptyDe(LAND_CODES.length, unreadable.value.length))
+const empty = computed(() => laenderOpenEmptyDe(unreadable.value.length))
 
 /* „NACH LAND": a row per Land. */
 const rows = computed(() => landLevelRows(state.value, data.value))
+
+/* „ZULETZT GESETZ GEWORDEN": the newest Kundmachungen of the Länder the
+ * monitor follows to the Landesgesetzblatt (`LAENDER_TO_BGBL`); the two it
+ * does not are named once (`LAENDER_NOT_TO_BGBL_DE`). */
+const recentState = computed(() => halfState(true, recent.data.value, recent.error.value))
+const recentShown = computed(() => (recent.data.value?.rows ?? []).map(viewOfLand))
+const recentUnreadable = computed(() => (recentState.value === 'ready' ? unreadLandSources(LAENDER_TO_BGBL, recent.data.value?.sources) : []))
+const recentRetrying = computed(() => recent.status.value === 'pending')
+const recentBox = computed<ListBoxStatus>(() => {
+  if (!LAENDER_TO_BGBL.length) return null
+  if (recentState.value === 'loading') return { loading: ENACTED.loading }
+  if (recentState.value === 'ready' && !recentShown.value.length && recentUnreadable.value.length === LAENDER_TO_BGBL.length) {
+    return { failed: { text: LIST_STATE_DE.failed } }
+  }
+  return null
+})
+const recentEmpty = computed(() => laenderEnactedEmptyDe(recentUnreadable.value.map((s) => s.land)))
+/* The sentence names the window the rows were read over: the answer's
+ * period, else the Bund's, else the running one. */
+const enactedGp = computed(() => bundEnacted.data.value?.gp ?? null)
+const recentLine = computed(() => laenderEnactedLineDe(
+  recent.data.value?.gp ?? enactedGp.value ?? running.data.value?.gp ?? null,
+  (recent.data.value?.rows ?? []).some((d) => d.stage && d.stage !== 'unknown' && d.stage.via === 'suche'),
+))
+const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.value, running.data.value?.gp) ? enactedGp.value : null))
 </script>
 
 <template>
@@ -74,10 +149,9 @@ const rows = computed(() => landLevelRows(state.value, data.value))
     <section :aria-labelledby="DRAFTS.id" class="mt-10">
       <ListHeader
         :id="DRAFTS.id"
-        :level="2"
-        :to="head.href"
-        :noun="head.noun"
-        :total="head.total"
+        :to="DRAFTS.to"
+        :noun="DRAFTS.noun"
+        :total="openTotal"
         :visible="openShown.length"
       >
         {{ DRAFTS.heading }}
@@ -113,7 +187,7 @@ const rows = computed(() => landLevelRows(state.value, data.value))
             @retry="refresh()"
           />
           <div v-else-if="empty" class="p-4">
-            <EmptyState :title="empty" :description="HOME_LIST_DE.openEmptyNext" />
+            <EmptyState :title="empty" :description="DRAFTS.emptyNext" />
           </div>
         </template>
       </EntryList>
@@ -140,6 +214,55 @@ const rows = computed(() => landLevelRows(state.value, data.value))
           :class="i === 0 && 'border-t'"
         />
       </ul>
+    </section>
+
+    <!-- „Zuletzt Gesetz geworden": the Bund's grammar, for the Länder. -->
+    <section :aria-labelledby="ENACTED.id" class="mt-12">
+      <ListHeader :id="ENACTED.id" :to="recentHref" :noun="ENACTED.noun">
+        {{ ENACTED.heading }}
+      </ListHeader>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ recentLine }}
+      </p>
+      <!-- The request failed while earlier rows still stand: said above
+           them. Without rows the box says it (`#empty`). -->
+      <LaenderFailedNote
+        v-if="recentState === 'failed' && recentShown.length"
+        :laender="LAENDER_TO_BGBL"
+        :retrying="recentRetrying"
+        :what="ENACTED.what"
+        class="mt-2 text-sm text-ink-muted"
+        @retry="recent.refresh()"
+      />
+      <!-- A Land that could not be read is named: its rows are missing, and
+           the box must not read as if it had promulgated nothing. -->
+      <GapNote v-for="s in recentUnreadable" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
+        {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+          <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
+      </GapNote>
+      <EntryList :entries="recentShown" :state="recentBox" :heading-level="3" class="mt-4" @retry="recent.refresh()">
+        <template #header>
+          <GapNote v-if="LAENDER_NOT_TO_BGBL_DE && LAENDER_TO_BGBL.length" :text="LAENDER_NOT_TO_BGBL_DE" class="text-sm text-ink-muted" />
+          <LandCoverageNote :lands="LAENDER_TO_BGBL" where="kundgemacht" />
+        </template>
+        <template #empty>
+          <!-- No Land is followed that far: the reason in the rows' place. -->
+          <GapNote v-if="!LAENDER_TO_BGBL.length && LAENDER_NOT_TO_BGBL_DE" :text="LAENDER_NOT_TO_BGBL_DE" class="p-4 text-sm text-ink-muted" />
+          <LaenderFailedNote
+            v-else-if="recentState === 'failed'"
+            :laender="LAENDER_TO_BGBL"
+            :retrying="recentRetrying"
+            :what="ENACTED.what"
+            class="p-4 text-sm text-ink-muted"
+            @retry="recent.refresh()"
+          />
+          <p v-else-if="recentEmpty" class="p-4 text-sm text-ink-muted">
+            {{ recentEmpty }}
+          </p>
+        </template>
+      </EntryList>
+      <!-- No ranking for the Länder, and why, once. -->
+      <GapNote :text="LAENDER_RANKED_GAP_DE" class="mt-4 text-sm text-ink-muted" />
     </section>
 
     <p class="mt-8">

@@ -39,7 +39,10 @@ describe('every list box loads through the one piece', () => {
       'app/components/eu/EuUmsetzungList.vue',
       'app/components/eu/EuFeedbackBlock.vue',
       'app/components/statements/StatementsPanel.vue',
-      'app/pages/index.vue',
+      // The lists' previews (10.12.2026; the homepage's boxes until then).
+      'app/pages/eu/index.vue',
+      'app/pages/bund/index.vue',
+      'app/pages/laender/index.vue',
       'app/pages/bund/anliegen.vue',
       'app/pages/eu-recht/index.vue',
     ]) {

@@ -1,23 +1,13 @@
 /**
- * The homepage's doors (16.11.2026): the ways of taking part that are open
- * today, one per row, each with what is open and the list it leads to —
- * `/wege` made live.
+ * A door (16.11.2026): a row that leads to a list and says what is open
+ * behind it, in the words of that list (`DoorRow`). The homepage's doors
+ * stood here until 10.12.2026, grouped by level under „Jetzt mitreden";
+ * the homepage now has a row per level (`app/utils/home.ts`), and the
+ * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`):
+ * „Stellung nehmen im Parlament" under the Bund's drafts, a row per Land
+ * under „Nach Land".
  *
- * GROUPED BY LEVEL since 10.12.2026: the header names the levels, EU · Bund
- * · Länder, and every list below it holds one level, so each list's
- * controls apply to all its rows. The homepage is the one place that
- * crosses the levels, and it does so under the header's own words: each
- * door carries its level (`SiteLevel`), and `DOORS` runs top down. The page used to be organised along one object's
- * stations (a draft's: Begutachtung, Regierungsvorlage, Beschluss,
- * Kundmachung); four objects with four rails take part now (a draft, an
- * Anliegen an das Parlament, an EU act, a European Citizens' Initiative),
- * so the page opens with where to act, and the following comes after.
- *
- * Every door is data here, tagged with its jurisdiction (`WegeJurisdiction`),
- * so a second country later is configuration — its doors with its own tag —
- * and no label, link or host name stands in the template.
- *
- * THE RULES OF A DOOR'S COUNT (docs/decisions.md, „The homepage"):
+ * THE RULES OF A DOOR'S COUNT (docs/decisions/lists.md):
  * - shown only once its source answered; while it is on its way the page's
  *   loading words (`blockStateLine`), after a failure a gap sentence
  *   („Gerade nicht abrufbar: …"), never a zero and never silence;
@@ -25,341 +15,21 @@
  * - the number is the one the linked list states for the same set, derived
  *   by the function that list derives it with. Where no such function gives
  *   one number, the door says that it is possible, in words without a number
- *   (`parlament`, below).
+ *   (`parlamentDoorAnswer`, below).
  *
- * The German copy of the homepage lives here too (`HOME_DE`), so a second
- * language replaces this module's strings and not the template.
+ * The answers below are the lists' own counts, read once more by the
+ * levels' previews (`anliegenPreview`, `fensterPreview`, `eciPreview`).
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { AnliegenListResponse, DashboardSecondRound, DraftSummary, EuActsResponse, EuBuergerinitiativenResponse, EuFensterResponse, LandCode, LandConsultation, LandSourceState } from '#shared/types'
-import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
+import type { AnliegenListResponse, DashboardSecondRound, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
+import { countLabelDe, formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { gpWindow } from '#shared/utils/gp'
-import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
-import {
-  BUND_ANLIEGEN_PATH,
-  BUND_DRAFTS_PATH,
-  EU_COUNTRY_PATH,
-  LAENDER_DRAFTS_PATH,
-  SITE_LEVELS,
-  SITE_LEVEL_LABEL_DE,
-  landListPath,
-  type SiteLevel,
-} from '#shared/utils/levelPaths'
-import { topicMatches } from '#shared/utils/topics'
 import { anliegenOpenCount, anliegenUnreadDe } from './anliegenView'
 import type { HalfState } from './draftFilters'
 import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView } from './euFenster'
-import { EU_MAP_HEADING_DE, incompleteNoteDe } from './euKarte'
-import { listDe } from './geltendeFassung'
 import { blockStateLine } from './lateBlocks'
-import { SECOND_ROUND_WINDOW } from './spine'
-import { topicQuery } from './topics'
-import { EU_BUERGERINITIATIVEN_HREF, EU_FENSTER_HREF, WEGE_PATH, WEGE_STATE, type WegeJurisdiction } from './wege'
-
-/* ------------------------------------------------------------------ */
-/* The page's own words                                                */
-/* ------------------------------------------------------------------ */
-
-/**
- * The header and the two chapter heads. The title still leads with the
- * product name: the homepage is what a search for the name finds.
- */
-export const HOME_DE = {
-  title: 'Begutachtungs-Monitor · Wo Sie bei Gesetzen mitreden können',
-  /** The shared preview's title: the name, then the promise. */
-  ogTitle: 'Begutachtungs-Monitor – wo Sie bei Gesetzen mitreden können',
-  description:
-    'Wo Sie bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an das Parlament, die EU – und was aus jedem Entwurf wurde.',
-  h1: 'Wo Sie bei Gesetzen mitreden können – und was daraus wird',
-  /**
-   * The lede, one sentence per thought: where, who may, what follows. The
-   * first is short since 16.11.2026: it named every door below one by one,
-   * and the doors say that themselves a screen further down.
-   */
-  lede: [
-    // The levels top down, as the header names them (10.12.2026).
-    'Bei Gesetzen von EU, Bund und Ländern: wo Sie jetzt mitreden können.',
-    'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
-    'Und was danach aus jedem Entwurf wurde – Regierungsvorlage, Beschluss, Gesetzblatt –, soweit Bund und Länder es veröffentlichen.',
-  ],
-  actHeading: 'Jetzt mitreden',
-  followHeading: 'Was daraus wurde',
-  wegeLink: { label: 'Alle Wege der Gesetzgebung', href: WEGE_PATH },
-} as const
-
-/**
- * The homepage's list boxes in words: the loading line in the rows' place
- * (`ListBoxState`) and the open lists' empty states.
- */
-export const HOME_LIST_DE = {
-  openLoading: 'Offene Entwürfe werden geladen …',
-  laenderLoading: 'Offene Entwürfe der Länder werden geladen …',
-  enactedLoading: 'Kundmachungen werden geladen …',
-  /** The Bund's open list, every half answered and none open. */
-  bundOpenEmpty: 'Derzeit ist beim Bund keine Begutachtung offen',
-  /** Under both open lists' empty state, before the ways to follow. */
-  openEmptyNext: 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.',
-  laenderEnactedLoading: 'Kundmachungen der Länder werden geladen …',
-  /** What the newest laws' link is „Alle …" of, the Bund's and the Länder's. */
-  enactedNoun: 'kundgemachten Entwürfe',
-} as const
-
-/* ------------------------------------------------------------------ */
-/* The doors                                                           */
-/* ------------------------------------------------------------------ */
-
-export type DoorId = 'eu-rueckmeldung' | 'eu-buergerinitiative' | 'begutachtung' | 'parlament' | 'anliegen' | 'laender-begutachtung'
-
-export interface Door {
-  id: DoorId
-  /** Whose way it is: the country's (`WEGE_STATE`) or the EU's. */
-  jurisdiction: WegeJurisdiction
-  /** The header's level the door stands under on the page (10.12.2026). */
-  level: SiteLevel
-  /** A verb phrase: what the reader can do. */
-  label: string
-  /** The list behind the door, which states the same count. */
-  href: string
-  /** One sentence under the label, where the label needs one; else null. */
-  note: string | null
-  /**
-   * What is counted, as the subject of the page's loading and gap sentences
-   * („Die offenen Fristen der Kommission werden noch geladen.").
-   */
-  subject: string
-  /** Expanded: the door's body is a list of its own on the page, not a row. */
-  expanded?: true
-}
-
-/** The open lists' filter: the running Begutachtungen, as the lists name them. */
-const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
-
-/**
- * Top down by level, the header's order (10.12.2026): the EU's two, the
- * Bund's three, the Länder's one. Until then the country's three came
- * first and the EU's last, in the order a law is made, nearest first. The
- * Bund's and the Länder's „Stellung nehmen zu einem Entwurf" are expanded —
- * their body is the open list, the reason the page exists — and share the
- * label: the level heading above each says whose.
- *
- * „Ein Anliegen … unterstützen oder Stellung nehmen", not „Petition oder
- * Bürgerinitiative unterstützen": the count is the list's „offen", which
- * holds the Volksbegehren too — a Stellungnahme, no Unterstützung, here
- * (decisions.md, „Anliegen an den Nationalrat") — and „offen" comes from
- * list 143, which never opens a door by itself; which of the two an item
- * takes is said on its page.
- */
-export const DOORS: readonly Door[] = [
-  {
-    id: 'eu-rueckmeldung',
-    jurisdiction: 'eu',
-    level: 'eu',
-    label: 'Rückmeldung an die EU-Kommission geben',
-    href: EU_FENSTER_HREF,
-    note: null,
-    subject: 'Die offenen Fristen der Kommission',
-  },
-  {
-    id: 'eu-buergerinitiative',
-    jurisdiction: 'eu',
-    level: 'eu',
-    label: 'Europäische Bürgerinitiative unterstützen',
-    href: EU_BUERGERINITIATIVEN_HREF,
-    note: null,
-    subject: 'Die Initiativen in der Sammlung',
-  },
-  {
-    id: 'begutachtung',
-    jurisdiction: WEGE_STATE,
-    level: 'bund',
-    label: 'Stellung nehmen zu einem Entwurf',
-    href: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
-    note: null,
-    subject: 'Die offenen Entwürfe',
-    expanded: true,
-  },
-  {
-    id: 'parlament',
-    jurisdiction: WEGE_STATE,
-    level: 'bund',
-    label: 'Stellung nehmen im Parlament',
-    // The tab „Parlament / Landtag" alone (16.11.2026): the door's words and
-    // the tab agree, and most of its rows stand there — every motion from
-    // its Einlangen, a Vorlage once the Nationalrat has decided. The Vorlagen
-    // the Nationalrat still has stand under „Regierungsvorlage"; the list
-    // points there with their count (`otherStationPointerDe`). A link naming
-    // both tabs was tried the same day and dropped: two tabs selected at
-    // once is a state no control of the list can produce.
-    href: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
-    // The sentence of the section „Jetzt im Parlament" this row replaces:
-    // where a Stellungnahme goes, never what it achieves (decisions.md, „Copy
-    // about statements on a Regierungsvorlage"), and how long it is possible.
-    note: `Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
-    subject: 'Die Vorlagen, zu denen Stellung genommen werden kann,',
-  },
-  {
-    id: 'anliegen',
-    jurisdiction: WEGE_STATE,
-    level: 'bund',
-    label: 'Ein Anliegen an das Parlament unterstützen oder Stellung nehmen',
-    href: BUND_ANLIEGEN_PATH,
-    note: 'Petitionen, Bürgerinitiativen und Volksbegehren, die der Nationalrat gerade behandelt.',
-    subject: 'Die offenen Anliegen',
-  },
-  {
-    id: 'laender-begutachtung',
-    jurisdiction: WEGE_STATE,
-    level: 'laender',
-    label: 'Stellung nehmen zu einem Entwurf',
-    // The list of all nine; the box's head narrows it to the Länder in view
-    // (`laenderDoorHead`).
-    href: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
-    note: null,
-    subject: 'Die offenen Entwürfe der Länder',
-    expanded: true,
-  },
-]
-
-/** The doors under each level heading, top down; a level without a door is left out. */
-export function homeDoorGroups(): { level: SiteLevel; label: string; doors: Door[] }[] {
-  return SITE_LEVELS
-    .map((level) => ({ level, label: SITE_LEVEL_LABEL_DE[level], doors: DOORS.filter((d) => d.level === level) }))
-    .filter((g) => g.doors.length > 0)
-}
-
-export function homeDoorOf(id: DoorId): Door {
-  const door = DOORS.find((d) => d.id === id)
-  if (!door) throw new Error(`unknown door ${id}`)
-  return door
-}
-
-/**
- * The Bund's open list under the topics ticked in its head (03.12.2026,
- * `TopicChips`, `?thema=` on the homepage): the open Ministerialentwürfe
- * that carry any of them, by the list's predicate (`topicMatches`). None
- * ticked, or the topics not at hand: the rows as they are — the page then
- * says they stand unfiltered.
- *
- * THE COUNT IS THE LIST'S (`docs/decisions/lists.md`): these rows are every
- * running Frist of the period, the carried-over ones included, as
- * `/api/drafts` without a period gathers them, and the door's link opens
- * its own list, `status=open&station=begutachtung`, with the same topics
- * (`openDoorHref`) — not `status=open` alone, which adds the drafts whose
- * Regierungsvorlage takes Stellungnahmen and which these rows do not hold.
- * So the box's total under a topic is the number of rows its link opens,
- * by the door's own equivalence: a running Frist stands at the Begutachtung.
- */
-export function openDraftsUnder<T extends Pick<DraftSummary, 'topics'>>(open: readonly T[], chosen: readonly string[], available: boolean): T[] {
-  return available ? open.filter((d) => topicMatches(d.topics, chosen)) : [...open]
-}
-
-/**
- * The Bund's open list with the chosen topics, each its own `thema`, in
- * the order chosen (already the menu's, `topicsFromQuery`). No sources
- * since 10.12.2026: `/bund/entwuerfe` holds the Bund's drafts alone.
- */
-export function openDoorHref(chosen: readonly string[]): string {
-  return `${homeDoorOf('begutachtung').href}${chosen.map((t) => `&${topicQuery(t)}`).join('')}`
-}
-
-/* ------------------------------------------------------------------ */
-/* The Länder's open list                                              */
-/* ------------------------------------------------------------------ */
-
-/**
- * The Länder the box shows (10.12.2026): those the reader chose
- * (`useSourceChoice`, cookie `quellen`, `?quellen=`), and all nine while
- * none is chosen. The stored choice keeps its format; only its reading
- * here changed — until then no Land chosen meant no Land shown, and 25 open
- * drafts of the Länder stood behind a chip nobody had to press for the
- * Bund's 14. In the nine's order.
- */
-export function laenderInView(chosen: readonly LandCode[]): LandCode[] {
-  return chosen.length ? LAND_CODES.filter((land) => chosen.includes(land)) : [...LAND_CODES]
-}
-
-/** The box's way out: where it leads, what it is „Alle …" of, and the number, where it stands. */
-export interface LaenderDoorHead {
-  href: string
-  noun: string
-  total: number | undefined
-}
-
-/**
- * The Länder box's heading link (10.12.2026), by the door's rule: the
- * number stands only once the Länder answered, and only where the linked
- * list holds the same set. All nine in view: the Länder's list. One: that
- * Land's list. Some: the Länder's list without a number, because it would
- * hold the other Länder's drafts too.
- */
-export function laenderDoorHead(chosen: readonly LandCode[], state: HalfState, open: number): LaenderDoorHead {
-  const inView = laenderInView(chosen)
-  const total = state === 'ready' ? open : undefined
-  if (inView.length === LAND_CODES.length) return { href: homeDoorOf('laender-begutachtung').href, noun: 'offenen Entwürfe', total }
-  if (inView.length === 1) return { href: `${landListPath(inView[0]!)}${OPEN_BEGUTACHTUNG_QUERY}`, noun: 'offenen Entwürfe', total }
-  return { href: homeDoorOf('laender-begutachtung').href, noun: 'offenen Entwürfe der Länder', total: undefined }
-}
-
-/**
- * Each Land's open drafts in the answer, for the chooser's chips; only the
- * Länder whose source answered, so a Land that could not be read carries
- * no number rather than a zero.
- */
-export function laenderOpenCounts(items: readonly Pick<LandConsultation, 'land'>[], sources: readonly Pick<LandSourceState, 'land' | 'state'>[]): Partial<Record<LandCode, number>> {
-  const counts: Partial<Record<LandCode, number>> = {}
-  for (const s of sources) if (s.state === 'ok') counts[s.land] = 0
-  for (const item of items) if (counts[item.land] !== undefined) counts[item.land]! += 1
-  return counts
-}
-
-/** A Land whose source did not answer, or answered and could not be read. */
-export type UnreadLandSource = LandSourceState & { state: 'unavailable' | 'unreadable' }
-
-/**
- * The Länder among `lands` that could not be read, for the gap sentences
- * above a box. A Land the answer does not name counts as unreadable, never
- * as none open. The caller asks only once the answer is there: while it is
- * on its way or failed as a whole, no Land is named.
- */
-export function unreadLandSources(lands: readonly LandCode[], sources: readonly LandSourceState[] | null | undefined): UnreadLandSource[] {
-  return lands
-    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
-    .filter((s): s is UnreadLandSource => s.state !== 'ok')
-}
-
-/**
- * The Länder box without rows, every Land in view answered or named as
- * unreadable above the box: none open, in words true for what is in view.
- * Null where no Land in view could be read — the box then shows the
- * failure, never „keine offen".
- */
-export function laenderOpenEmptyDe(inView: number, unreadable: number): string | null {
-  if (unreadable >= inView) return null
-  const all = inView === LAND_CODES.length
-  if (unreadable === 0) {
-    if (all) return 'Derzeit ist in keinem Land eine Begutachtung offen.'
-    return inView === 1
-      ? 'Derzeit ist im gewählten Land keine Begutachtung offen.'
-      : 'Derzeit ist in den gewählten Ländern keine Begutachtung offen.'
-  }
-  const rest = inView - unreadable
-  if (all) return rest === 1 ? 'Im übrigen Land ist derzeit keine Begutachtung offen.' : 'In den übrigen Ländern ist derzeit keine Begutachtung offen.'
-  return rest === 1 ? 'Im übrigen gewählten Land ist derzeit keine Begutachtung offen.' : 'In den übrigen gewählten Ländern ist derzeit keine Begutachtung offen.'
-}
-
-/**
- * The open list's empty box under a choice no open draft carries — a
- * bookmark weeks later. Said only while the topics are at hand: an absence
- * is claimed only with proof.
- */
-export function openTopicsEmptyDe(chosen: number): string {
-  return chosen === 1
-    ? 'Derzeit trägt kein offener Ministerialentwurf dieses Thema.'
-    : 'Derzeit trägt kein offener Ministerialentwurf eines dieser Themen.'
-}
 
 /* ------------------------------------------------------------------ */
 /* What a door says about what is open                                 */
@@ -385,8 +55,13 @@ export type DoorStatus =
   | { kind: 'failed'; text: string }
   | { kind: 'answered'; text: string | null; notes: string[]; open: boolean }
 
-/** The door's gap sentence: „Gerade nicht abrufbar: die offenen Fristen der Kommission." */
-export function doorFailedDe(door: Pick<Door, 'subject'>): string {
+/**
+ * The door's gap sentence: „Gerade nicht abrufbar: die offenen Fristen der
+ * Kommission." `subject`: what is counted, as the subject of the loading
+ * sentence („Die offenen Fristen der Kommission werden noch geladen."),
+ * with its comma where it is a clause.
+ */
+export function doorFailedDe(door: { subject: string }): string {
   const subject = door.subject.replace(/,$/, '')
   return gapDe('unavailable', `${subject.charAt(0).toLowerCase()}${subject.slice(1)}.`)
 }
@@ -396,7 +71,7 @@ export function doorFailedDe(door: Pick<Door, 'subject'>): string {
  * read through the door's own function below. `off` never reaches a door:
  * every door is always asked.
  */
-export function doorStatus(door: Pick<Door, 'subject'>, state: HalfState, answer: DoorAnswer | null): DoorStatus {
+export function doorStatus(door: { subject: string }, state: HalfState, answer: DoorAnswer | null): DoorStatus {
   if (state === 'failed' || answer === 'unread') return { kind: 'failed', text: doorFailedDe(door) }
   if (state !== 'ready' || !answer) {
     return { kind: 'loading', text: blockStateLine(door.subject, 'plural', 'loading') ?? '' }
@@ -459,180 +134,3 @@ export function eciDoorAnswer(r: EuBuergerinitiativenResponse): DoorAnswer {
   if (!view.rows) return 'unread'
   return { text: view.rows.length ? EU_ECI_LIST_DE.count(view.rows.length) : 'Derzeit keine Initiative in der Sammlung', notes: [], open: view.rows.length > 0 }
 }
-
-/* ------------------------------------------------------------------ */
-/* What became of it                                                   */
-/* ------------------------------------------------------------------ */
-
-/**
- * „Was daraus wurde" BY LEVEL (maintainer, 10.12.2026), in the grammar of
- * „Jetzt mitreden": the EU's one row to the acts drafts of the period carry
- * out, the Bund's two lists as they stood, and the Länder's newest laws,
- * without a ranking. Until then the chapter was the Bund's alone.
- * `expanded`: a list of its own on the page; else a row with its status.
- */
-export type FollowId = 'eu-akte' | 'bund-kundgemacht' | 'bund-mitgeredet' | 'laender-kundgemacht'
-
-export interface FollowItem {
-  id: FollowId
-  level: SiteLevel
-  /** The row's label or the list's heading. */
-  label: string
-  /** A row's one link; a list builds its own (period, chosen Länder). */
-  href: string | null
-  /** A row's subject for its loading and gap sentences. */
-  subject: string
-  expanded?: true
-}
-
-export const FOLLOW_ITEMS: readonly FollowItem[] = [
-  {
-    id: 'eu-akte',
-    level: 'eu',
-    // The EU page's own heading of the list the row leads to.
-    label: EU_MAP_HEADING_DE,
-    href: `${EU_COUNTRY_PATH}#eu-akte-heading`,
-    subject: 'Die Rechtsakte, die Entwürfe dieser Periode umsetzen,',
-  },
-  { id: 'bund-kundgemacht', level: 'bund', label: 'Zuletzt Gesetz geworden', href: null, subject: 'Die Kundmachungen des Bundes', expanded: true },
-  { id: 'bund-mitgeredet', level: 'bund', label: 'Wo am meisten mitgeredet wurde', href: null, subject: 'Die Entwürfe mit den meisten Stellungnahmen', expanded: true },
-  // The Bund's words: the level heading above says whose.
-  { id: 'laender-kundgemacht', level: 'laender', label: 'Zuletzt Gesetz geworden', href: null, subject: 'Die Kundmachungen der Länder', expanded: true },
-]
-
-/** The chapter's items under each level heading, top down. */
-export function homeFollowGroups(): { level: SiteLevel; label: string; items: FollowItem[] }[] {
-  return SITE_LEVELS
-    .map((level) => ({ level, label: SITE_LEVEL_LABEL_DE[level], items: FOLLOW_ITEMS.filter((i) => i.level === level) }))
-    .filter((g) => g.items.length > 0)
-}
-
-export function homeFollowItemOf(id: FollowId): FollowItem {
-  const item = FOLLOW_ITEMS.find((i) => i.id === id)
-  if (!item) throw new Error(`unknown item ${id}`)
-  return item
-}
-
-/**
- * What of `/api/eu-recht` the homepage keeps (`useLateFetch`'s `transform`):
- * the number of acts, whether the map is built, and the publishers that
- * could not be read — never the acts themselves.
- */
-export interface EuActsCount {
-  builtAt: string | null
-  acts: number
-  incomplete: EuActsResponse['incomplete']
-}
-
-export function euActsCountOf(r: Pick<EuActsResponse, 'builtAt' | 'acts' | 'incomplete'>): EuActsCount {
-  return { builtAt: r.builtAt, acts: r.acts.length, incomplete: r.incomplete }
-}
-
-/**
- * The EU row's status: the number `/eu-recht` states for the same set, in its
- * search field („In N Rechtsakten suchen …", `data.acts.length`), as „N
- * Rechtsakte". Plain text, never the blue chip: nothing here is to be acted
- * on. Where the map is not built, the page's own words, short; a true zero
- * in the page's words; and no zero while a publisher could not be read —
- * the page's note goes with it. Counts are of drafts that carry out an
- * act, never a verdict (docs/decisions/eu.md, D6).
- */
-export function euActsAnswer(r: EuActsCount): DoorAnswer {
-  if (!r.builtAt) return { text: 'Die Karte ist noch nicht gebaut', notes: [], open: false }
-  const note = incompleteNoteDe(r.incomplete)
-  const notes = note ? [note] : []
-  if (r.acts) return { text: countLabelDe(r.acts, 'Rechtsakt', 'Rechtsakte'), notes, open: false }
-  return { text: notes.length ? null : 'Bisher kein Rechtsakt, den der Monitor kennt', notes, open: false }
-}
-
-/** The Länder in view that the monitor follows to the Landesgesetzblatt (`LAND_FOLLOWED_STATIONS`). */
-export function laenderToBgbl(inView: readonly LandCode[]): LandCode[] {
-  return inView.filter((land) => !landStationsReason(land, ['bgbl']))
-}
-
-/**
- * The Länder in view the monitor does not follow to the Landesgesetzblatt,
- * named once in the gap wording of the chips' reason (`landStationsReason`
- * for `bgbl`): „Nicht im Monitor: die Entwürfe von Niederösterreich und
- * Vorarlberg, sobald ihre Begutachtung endet." Null where there is none.
- */
-export function laenderNotToBgblDe(inView: readonly LandCode[]): string | null {
-  const out = inView.filter((land) => landStationsReason(land, ['bgbl']))
-  if (!out.length) return null
-  return gapDe('outOfScope', `die Entwürfe von ${listDe(out.map((land) => LAND_NAME[land]))}, sobald ihre Begutachtung endet.`)
-}
-
-/**
- * The Länder list's way out: the Länder's list at the Landesgesetzblatt,
- * or one Land's where exactly one is chosen; the period spelled in only
- * during the Bund's fallback, as the Bund's link does. No number, as the
- * Bund's has none: the box shows the newest, not all of them.
- */
-export function laenderEnactedHref(chosen: readonly LandCode[], fallbackGp: string | null): string {
-  const inView = laenderInView(chosen)
-  const base = inView.length === 1 ? landListPath(inView[0]!) : LAENDER_DRAFTS_PATH
-  return `${base}?station=bgbl${fallbackGp ? `&gp=${fallbackGp}` : ''}`
-}
-
-/* As the gazettes call themselves: „Landesgesetzblatt für das Burgenland",
- * „… für die Steiermark", „… für Salzburg". */
-const GAZETTE_FOR: Partial<Record<LandCode, string>> = { bgld: 'das Burgenland', stmk: 'die Steiermark' }
-
-/**
- * The sentence under the Länder's heading (30.10.2026, its own since
- * 10.12.2026): which gazettes, over which window — a Land's window is the
- * Bund's period as a time span (`readLaenderInWindow`), since the Länder
- * have periods of their own. All Länder in view: the gazettes unnamed (the
- * gap sentence names the two not followed); some: each named.
- */
-export function laenderEnactedLineDe(chosen: readonly LandCode[], gp: string | null, searched: boolean): string {
-  const lands = laenderToBgbl(laenderInView(chosen))
-  const gazettes = !chosen.length || lands.length === 0 ? 'in den Landesgesetzblättern' : gazettesDe(lands)
-  const w = gp ? gpWindow(gp) : null
-  let window = ''
-  if (w?.to) window = ` aus Begutachtungen vom ${formatDateDe(w.from)} bis ${formatDateDe(w.to)}`
-  else if (w) window = ` aus Begutachtungen seit dem ${formatDateDe(w.from)}`
-  // Whose finding a row is, said once where a row rests on ours (`isEnactedLandLaw`).
-  const search = searched ? ' Wo ein Land die Kundmachung nicht selbst verzeichnet, hat sie unsere Suche im RIS gefunden.' : ''
-  return `Die jüngsten Kundmachungen ${gazettes}${window} – und die Begutachtung, aus der sie hervorgegangen sind.${search}`
-}
-
-/** „im Landesgesetzblatt für Salzburg", „in den Landesgesetzblättern für das Burgenland und Wien". */
-function gazettesDe(lands: readonly LandCode[]): string {
-  const names = lands.map((land) => GAZETTE_FOR[land] ?? LAND_NAME[land])
-  return names.length === 1 ? `im Landesgesetzblatt für ${names[0]}` : `in den Landesgesetzblättern für ${listDe(names)}`
-}
-
-/**
- * The Länder list without rows, every Land it can show answered or named
- * as unreadable above it: no Kundmachung in the period, in words true for
- * the Länder in view — by gazette, which also spares the article a Land's
- * name would need („die Steiermark"). Null where none of them could be
- * read (the box then shows the failure) or none is followed that far (the
- * gap sentence stands there). `lands`: the Länder in view followed to the
- * Landesgesetzblatt.
- */
-export function laenderEnactedEmptyDe(chosen: readonly LandCode[], lands: readonly LandCode[], unreadable: readonly LandCode[]): string | null {
-  const read = lands.filter((land) => !unreadable.includes(land))
-  if (!read.length) return null
-  const window = 'aus Begutachtungen dieses Zeitraums'
-  if (!chosen.length && !unreadable.length) {
-    return `In keinem Land, das der Monitor bis zum Landesgesetzblatt verfolgt, ist ${window} bisher ein Gesetz kundgemacht worden.`
-  }
-  if (!chosen.length) {
-    return read.length === 1
-      ? `Im übrigen Landesgesetzblatt ist ${window} bisher kein Gesetz kundgemacht worden.`
-      : `In den übrigen Landesgesetzblättern ist ${window} bisher kein Gesetz kundgemacht worden.`
-  }
-  const where = gazettesDe(read)
-  return `${where.charAt(0).toUpperCase()}${where.slice(1)} ist ${window} bisher kein Gesetz kundgemacht worden.`
-}
-
-/**
- * Why the Länder have no ranking, said once under their list: the words
- * the ranking's dashed chips had until 10.12.2026.
- */
-export const LAENDER_RANKED_GAP_DE = gapDe(
-  'outOfScope',
-  'wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.',
-)

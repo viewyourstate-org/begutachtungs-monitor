@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { DATEN_PAGES, DATEN_PATH } from '#shared/utils/daten'
-import { SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS, levelOfPath } from '#shared/utils/levelPaths'
+import { levelOfPath } from '#shared/utils/levelPaths'
+import { SITE_NAV, type SiteNavId } from '~/utils/siteNav'
 
 const route = useRoute()
 
@@ -31,19 +32,15 @@ const route = useRoute()
  */
 type NavItem = { label: string; to: string; current: (path: string) => boolean }
 
-const navItems: readonly NavItem[] = [
-  ...SITE_LEVELS.map((level) => ({
-    label: SITE_LEVEL_LABEL_DE[level],
-    to: SITE_LEVEL_PATH[level],
-    current: (path: string) => levelOfPath(path) === level,
-  })),
-  { label: 'Wege', to: '/wege', current: (path: string) => levelOfPath(path) === 'wege' },
-  {
-    label: 'Daten',
-    to: DATEN_PATH,
-    current: (path: string) => [DATEN_PATH, ...DATEN_PAGES.map((p) => p.path)].some((to) => isAtOrBelow(path, to)),
-  },
-]
+/* The items' words and addresses: `SITE_NAV`, which the homepage reads too. */
+const CURRENT: Record<SiteNavId, (path: string) => boolean> = {
+  eu: (path) => levelOfPath(path) === 'eu',
+  bund: (path) => levelOfPath(path) === 'bund',
+  laender: (path) => levelOfPath(path) === 'laender',
+  wege: (path) => levelOfPath(path) === 'wege',
+  daten: (path) => [DATEN_PATH, ...DATEN_PAGES.map((p) => p.path)].some((to) => isAtOrBelow(path, to)),
+}
+const navItems: readonly NavItem[] = SITE_NAV.map((item) => ({ label: item.label, to: item.to, current: CURRENT[item.id] }))
 
 /*
  * The site search (`/suche`, 17.11.2026), from every page: most readers

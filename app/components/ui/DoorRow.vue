@@ -2,8 +2,10 @@
 import type { DoorStatus } from '~/utils/doors'
 
 /**
- * One row of the homepage's doors (16.11.2026; a component since
- * 10.12.2026, when „Was daraus wurde" took the same row for the EU's acts).
+ * One row that leads to a list or a page and says what stands behind it
+ * (16.11.2026, the homepage's doors; a component since 10.12.2026). Today:
+ * the homepage's five rows, one per header item; „Nach Land" on
+ * `/laender`; the door „Stellung nehmen im Parlament" on `/bund`.
  *
  * The label is the way in, in blue — „you can do something here" —, beside
  * it what stands behind it, in the words of the list it leads to, or the
@@ -22,18 +24,18 @@ import type { DoorStatus } from '~/utils/doors'
  * (maintainer, 16.11.2026): the caller adds the one above (`border-t`)
  * where no row stands before it.
  *
- * `labelTag` (10.12.2026): the label is a heading on the homepage, where
- * each door opens a part of the page's outline; a row that stands under a
- * list page's lede passes `p`, so the page's outline stays its lists'.
+ * `labelTag` (10.12.2026): the label is a heading where the row is a part
+ * of the page's outline (a level's page, under its section's h2: `h3`);
+ * the homepage's rows pass `p`, a list of ways in, not of sections.
  */
 withDefaults(defineProps<{
   label: string
   href: string
   note?: string | null
   status: DoorStatus
-  /** The element of the label: a heading on the homepage, `p` where the row is no part of the outline. */
-  labelTag?: 'h3' | 'h4' | 'h5' | 'p'
-}>(), { note: null, labelTag: 'h4' })
+  /** The element of the label: a heading where the row is part of the outline, `p` where it is not. */
+  labelTag: 'h3' | 'h4' | 'h5' | 'p'
+}>(), { note: null })
 </script>
 
 <template>

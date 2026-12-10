@@ -92,7 +92,6 @@ const sections = computed(() => EU_BLOCKS_DE.map((block, i) => {
     >
       <ListHeader
         :id="s.block.id"
-        :level="2"
         :to="s.block.to"
         :noun="s.block.noun"
         :total="s.total"

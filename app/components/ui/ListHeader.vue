@@ -5,9 +5,10 @@
  * The counterpart to `ListMore`, and the division of labour between them is
  * the rule this component exists to enforce: `ListMore` belongs where
  * someone is WORKING THROUGH a list and the rest of it is the same page's
- * business (`/entwuerfe`, the Stellungnahmen panel). A section on the
- * homepage is a window onto a corpus that lives elsewhere, so its way out
- * is a link to that corpus — never a button that grows the front page.
+ * business (`/entwuerfe`, the Stellungnahmen panel). A preview on a
+ * level's page (the homepage's sections until 10.12.2026) is a window onto
+ * a corpus that lives elsewhere, so its way out is a link to that corpus —
+ * never a button that grows the page.
  *
  * ONE link per section, and it sits here. Until 18.09.2026 the open list
  * had two — „Alle Entwürfe →" beside the heading and „Alle 13 offenen
@@ -32,16 +33,6 @@ const props = defineProps<{
   total?: number
   /** How many rows the section is showing of it. */
   visible?: number
-  /**
-   * The heading's level. 2 by default, the chapter head; 3 where the list
-   * stands under a chapter of its own (the homepage since 16.11.2026: the
-   * first door under „Jetzt mitreden", the two lists under „Was daraus
-   * wurde"). A sub-heading wears size and weight, not the chapter's bar.
-   * 4 under a level heading (the homepage's open lists since 10.12.2026,
-   * under „Bund" and „Länder"): a step below the level's `text-xl`, the
-   * size of the door rows beside it.
-   */
-  level?: 2 | 3 | 4
 }>()
 
 /**
@@ -69,13 +60,9 @@ const label = computed(
 
 <template>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-    <h3 v-if="level === 3" :id="id" class="text-xl font-semibold text-ink">
-      <slot />
-    </h3>
-    <h4 v-else-if="level === 4" :id="id" class="text-lg font-semibold text-ink">
-      <slot />
-    </h4>
-    <h2 v-else :id="id" class="section-heading">
+    <!-- Always a section's h2 (10.12.2026): the h3 and h4 of the homepage's
+         chapters went with them. -->
+    <h2 :id="id" class="section-heading">
       <slot />
     </h2>
     <!-- Standalone link: quiet at rest, underlined on hover (main.css). -->
