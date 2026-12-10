@@ -15,7 +15,7 @@
  */
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from './anliegen'
-import { EU_BASE_PATH, EU_PAGE_TITLE_DE, euWegePath } from './eu'
+import { EU_BASE_PATH, EU_PAGE_TITLE_DE } from './eu'
 import { LAND_CODES, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 
@@ -139,7 +139,8 @@ function isBelow(path: string, base: string): boolean {
 export function levelOfPath(path: string): SiteLevel | 'wege' | null {
   const p = path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/'
 
-  if (isAtOrBelow(p, '/wege') || isAtOrBelow(p, euWegePath())) return 'wege'
+  // One page of ways since 10.12.2026; the EU's, `/eu-recht/wege`, redirects there.
+  if (isAtOrBelow(p, '/wege')) return 'wege'
   if (isAtOrBelow(p, EU_PATH) || isAtOrBelow(p, EU_BASE_PATH)) return 'eu'
   if (isAtOrBelow(p, LAENDER_PATH)) return 'laender'
   if (LAND_CODES.some((land) => isAtOrBelow(p, `${DRAFTS_PATH}/${LAND_SLUG[land]}`))) return 'laender'

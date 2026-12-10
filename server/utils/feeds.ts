@@ -15,7 +15,6 @@ import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
 import { LAND_CODES, LAND_NAME, landDraftPath } from '../../shared/utils/laender'
 import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../../shared/utils/levelPaths'
-import { euWegePath } from '../../shared/utils/eu'
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { itemPath } from '../../shared/utils/procedureRoot'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
@@ -510,8 +509,6 @@ export function buildSitemap(
     `${siteUrl}/datenschutz`,
     `${siteUrl}/zugriffe`,
     ...optionalPaths.map((path) => `${siteUrl}${path}`),
-    // The EU's „Wege der Gesetzgebung“, a page of its own since 16.11.2026.
-    `${siteUrl}${euWegePath()}`,
     ...euActPaths.map((path) => `${siteUrl}${path}`),
     ...euInitiativePaths.map((path) => `${siteUrl}${path}`),
     ...eciPaths.map((path) => `${siteUrl}${path}`),

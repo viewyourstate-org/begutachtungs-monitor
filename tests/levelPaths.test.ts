@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
-import { EU_PAGE_TITLE_DE, euPath, euWegePath } from '../shared/utils/eu'
+import { EU_PAGE_TITLE_DE, euPath } from '../shared/utils/eu'
 import { LAND_CODES } from '../shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
@@ -102,11 +102,11 @@ describe('levelOfPath', () => {
     expect(levelOfPath(euPath('initiative', 13192))).toBe('eu')
   })
 
-  it('Wege: /wege, its pages and the EU routes page', () => {
+  it('Wege: /wege with its groups and rows, the one page of ways since 10.12.2026', () => {
     expect(levelOfPath('/wege')).toBe('wege')
     expect(levelOfPath('/wege/')).toBe('wege')
-    expect(levelOfPath(euWegePath())).toBe('wege')
-    expect(levelOfPath('/eu-recht/wege')).toBe('wege')
+    expect(levelOfPath('/wege#eu')).toBe('wege')
+    expect(levelOfPath('/wege?weg=eu-richtlinie')).toBe('wege')
   })
 
   it('Länder: the new pages and a Land draft or law', () => {

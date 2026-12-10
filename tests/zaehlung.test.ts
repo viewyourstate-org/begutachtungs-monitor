@@ -44,8 +44,8 @@ describe('klassifiziere', () => {
     expect(k('/entwuerfe/XXVIII/88')).toEqual({ klasse: 'entwurf-bund' })
     expect(k('/entwuerfe/BEGUT_COO_2026_100_2_1234567')).toEqual({ klasse: 'entwurf-bund' })
     expect(k('/wege')).toEqual({ klasse: 'wege' })
-    // The EU's ways, a page of their own since 16.11.2026.
-    expect(k('/eu-recht/wege')).toEqual({ klasse: 'eu-wege' })
+    // The EU's ways, a page of their own from 16.11.2026 to 10.12.2026; now a 301, never counted, and no longer its class.
+    expect(k('/eu-recht/wege')?.klasse).not.toBe('eu-wege')
     expect(k('/datenlage')).toEqual({ klasse: 'datenlage' })
     expect(k('/genauigkeit')).toEqual({ klasse: 'genauigkeit' })
     expect(k('/zahlen')).toEqual({ klasse: 'zahlen' })

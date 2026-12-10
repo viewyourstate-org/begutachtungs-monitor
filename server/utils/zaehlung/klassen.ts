@@ -14,7 +14,6 @@ import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
 import { anliegenKindOfSegment } from '#shared/utils/anliegen'
 import { itemKindOfSegment } from '#shared/utils/procedureRoot'
-import { euWegePath } from '#shared/utils/eu'
 import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 
 export const KLASSEN = [
@@ -62,9 +61,10 @@ export const KLASSEN = [
   // word before the act rule below.
   'eu-buergerinitiative',
   'wege',
-  // The EU's „Wege der Gesetzgebung“, `euWegePath()` (16.11.2026): a page of
-  // its own, so a class of its own, as each EU page added since 15.11.2026;
-  // `wege` stays the country's page, which held the EU's ways until then.
+  // The EU's „Wege der Gesetzgebung“, `/eu-recht/wege` (16.11.2026): a page
+  // of its own, so a class of its own, as each EU page added since
+  // 15.11.2026. Back on `/wege` on 10.12.2026 (301 there), counted under
+  // `wege` since; the class stays for the days counted before.
   'eu-wege',
   'datenlage',
   // How the monitor's comparisons are checked and how often they hold,
@@ -126,7 +126,6 @@ const FIXED: Record<string, Klasse> = {
   [EU_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   '/wege': 'wege',
-  [euWegePath()]: 'eu-wege',
   '/datenlage': 'datenlage',
   '/genauigkeit': 'genauigkeit',
   '/zahlen': 'zahlen',
