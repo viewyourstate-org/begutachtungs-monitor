@@ -11,7 +11,8 @@ Before a draft law reaches Parliament, the ministry publishes it for consultatio
 - **Drafts and laws**, [of the federal level](https://begutachtungs-monitor.at/bund) and [of all nine states (Länder)](https://begutachtungs-monitor.at/laender): every draft of a legislative period, in consultation and closed, laws and regulations, with its deadline and the number of statements. Also the laws for which no consulted draft is known.
 - **What happened afterwards**: for each draft, the way through the government bill (Regierungsvorlage) and Parliament's decision to the Federal Law Gazette, and section by section what changed between the draft and the government bill.
 - **How the law would read**: the consolidated text of the changed sections, shown only where the ministry's own comparison document (Textgegenüberstellung) confirms it.
-- **[EU law](https://begutachtungs-monitor.at/eu)**: what the European Commission is taking feedback on now, which directives Austria has to transpose, and which draft carries out which act.
+- **[EU proposals](https://begutachtungs-monitor.at/eu)**: what the European Commission is taking feedback on now.
+- **[EU law in Austria](https://begutachtungs-monitor.at/eu-recht)**: which directives Austria has to transpose, and which draft of the federal level or of a state carries out which act.
 - **[Requests to Parliament](https://begutachtungs-monitor.at/bund/anliegen)**: petitions, citizens' initiatives and popular initiatives (Volksbegehren), and where one can support them or send a statement now.
 - **Subscribe to deadlines**: as an [RSS feed](https://begutachtungs-monitor.at/feed.xml) and a [calendar](https://begutachtungs-monitor.at/kalender.ics), without an account.
 
