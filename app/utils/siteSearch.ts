@@ -62,8 +62,10 @@ const count = (n: number) => `${formatNumberDe(n)} Treffer`
 
 export const SEARCH_DE = {
   title: PAGE_NAME_DE['/suche'],
-  lede: 'In den Entwürfen und Gesetzen, den Anliegen an das Parlament und im EU-Recht.',
-  field: 'Entwürfe, Anliegen und EU-Recht durchsuchen',
+  /** What is searched, top down by level as the groups answer (`SEARCH_GROUPS`, 10.12.2026). */
+  lede: 'Im EU-Recht, in den Entwürfen und Gesetzen von Bund und Ländern und in den Anliegen an die EU und an das Parlament.',
+  /** The two words of the levels' switch „Entwürfe | Anliegen", true at every level (10.12.2026). */
+  field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
   /** Before a term: what one can type. */
   hint: 'Ein Wort genügt: ein Thema, ein Gesetz oder eine Nummer wie „132/ME“. Die Treffer erscheinen beim Tippen.',
