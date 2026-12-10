@@ -10,7 +10,6 @@ import type {
   EuActsResponse,
   EuFensterResponse,
   LaenderResponse,
-  LandSourceState,
   RisConsultationsResponse,
 } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
@@ -24,6 +23,7 @@ import { SEARCH_DE } from '~/utils/siteSearch'
 import { halfState, pendingHalvesLine } from '~/utils/draftFilters'
 import { blockStateLine, settledCount } from '~/utils/lateBlocks'
 import { useLateFetch } from '~/composables/useLateFetch'
+import { BUND_BLOCKS_DE } from '~/utils/levelPages'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 import {
   HOME_DE,
@@ -44,6 +44,7 @@ import {
   laenderInView,
   laenderOpenCounts,
   laenderOpenEmptyDe,
+  unreadLandSources,
   openDoorHref,
   openDraftsUnder,
   openTopicsEmptyDe,
@@ -409,7 +410,8 @@ const openState = computed<ListBoxStatus>(() => {
 })
 const openPendingLine = computed(() => pendingHalvesLine(openRisPending.value, null))
 /* The RIS half's own list, to ask again where it failed. */
-const risRetryHref = `${BUND_DRAFTS_PATH}?art=verordnung&status=open`
+/* The RIS half's gap, in the words of the Bund's own page (`BUND_BLOCKS_DE`). */
+const RIS_GAP = BUND_BLOCKS_DE.drafts.risGap
 const openTotal = computed(() => settledCount(openRows.value.length, [topicApplies.value ? 'off' : risState.value]))
 
 /**
@@ -429,12 +431,7 @@ const laenderCounts = computed(() => (laender.value ? laenderOpenCounts(laender.
  * name counts as unreadable, never as none open; while the answer is on
  * its way (12.11.2026: that includes the server's missed deadline,
  * `success` with `null`) or failed as a whole, none is named. */
-const unreadableLaender = computed(() => {
-  if (laenderState.value !== 'ready') return []
-  return inView.value
-    .map((land): LandSourceState => laender.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
-    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
-})
+const unreadableLaender = computed(() => (laenderState.value === 'ready' ? unreadLandSources(inView.value, laender.value?.sources) : []))
 /* A failed request stays `failed` while it is asked again (Nuxt keeps the
  * error until an answer); the status tells (`LaenderFailedNote`). */
 const laenderRetrying = computed(() => laenderStatus.value === 'pending')
@@ -616,12 +613,7 @@ const landEnactedEntries = computed(() => landEnactedRows.value.map(viewOfLand))
 /* The Länder of the box that could not be read — one the answer does not
  * name counts as unreadable, never as none promulgated; none is named while
  * the answer is on its way or failed as a whole. */
-const unreadableRecent = computed(() => {
-  if (landRecentState.value !== 'ready') return []
-  return laenderBgbl.value
-    .map((land): LandSourceState => landRecent.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
-    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
-})
+const unreadableRecent = computed(() => (landRecentState.value === 'ready' ? unreadLandSources(laenderBgbl.value, landRecent.value?.sources) : []))
 const landRecentRetrying = computed(() => landRecentStatus.value === 'pending')
 const landEnactedBoxState = computed<ListBoxStatus>(() => {
   if (!laenderBgbl.value.length) return null
@@ -864,16 +856,16 @@ function submitSearch() {
                    that does not carry them. Not under a topic (03.12.2026): the
                    RIS half is not part of that view. -->
               <GapNote v-if="!topicApplies && risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
-                die Verordnungsentwürfe aus dem RIS –
+                {{ RIS_GAP.object }} –
                 <NuxtLink
-                  :to="risRetryHref"
+                  :to="RIS_GAP.retry.href"
                   class="link-inline font-medium"
-                >noch einmal versuchen</NuxtLink>
+                >{{ RIS_GAP.retry.label }}</NuxtLink>
                 oder
                 <ExternalLink
                   :href="BUND_ADDRESSES.ris.href"
                   class="link-inline font-medium"
-                >im RIS nachsehen</ExternalLink>.
+                >{{ RIS_GAP.lookUp }}</ExternalLink>.
               </GapNote>
 
               <!-- Always the box (22.10.2026): a list that vanished when empty

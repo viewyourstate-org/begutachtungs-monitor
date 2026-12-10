@@ -32,6 +32,7 @@ import {
   laenderInView,
   laenderOpenCounts,
   laenderOpenEmptyDe,
+  unreadLandSources,
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
@@ -479,5 +480,26 @@ describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
 
   it('says once why the Länder have no ranking', () => {
     expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.outOfScope}: wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.`)
+  })
+})
+
+describe('the Länder that could not be read', () => {
+  const ok = (land: LandCode) => ({ land, state: 'ok' as const, listUrl: `https://example.invalid/${land}` })
+
+  it('names a Land whose source failed or could not be read, with the source\'s own state', () => {
+    const sources = [ok('w'), { ...ok('sbg'), state: 'unreadable' as const }, { ...ok('t'), state: 'unavailable' as const }]
+    expect(unreadLandSources(['w', 'sbg', 't'], sources).map((s) => [s.land, s.state])).toEqual([
+      ['sbg', 'unreadable'],
+      ['t', 'unavailable'],
+    ])
+  })
+
+  it('counts a Land the answer does not name as not reached, never as none open', () => {
+    expect(unreadLandSources(['w', 'ktn'], [ok('w')])).toEqual([{ land: 'ktn', state: 'unavailable', listUrl: '' }])
+    expect(unreadLandSources(['w'], undefined).map((s) => s.land)).toEqual(['w'])
+  })
+
+  it('asks only about the Länder in view', () => {
+    expect(unreadLandSources(['w'], [ok('w'), { ...ok('sbg'), state: 'unreadable' as const }])).toEqual([])
   })
 })

@@ -105,8 +105,10 @@ const anliegenTotal = computed(() => previewTotal(anliegenState.value, anliegen.
         {{ DRAFTS.note }}
       </p>
       <!-- The RIS half failed: under the heading, as on the homepage, so the
-           rows are not read as all that is open. -->
-      <GapNote v-if="risState === 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
+           rows are not read as all that is open. Not where the
+           Ministerialentwürfe failed too: the box then says that the open
+           drafts cannot be shown, which holds for both halves. -->
+      <GapNote v-if="risState === 'failed' && meState !== 'failed'" kind="unavailable" class="mt-2 text-sm text-ink-muted">
         {{ DRAFTS.risGap.object }} –
         <NuxtLink :to="DRAFTS.risGap.retry.href" class="link-inline font-medium">{{ DRAFTS.risGap.retry.label }}</NuxtLink>
         oder

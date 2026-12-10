@@ -315,6 +315,21 @@ export function laenderOpenCounts(items: readonly Pick<LandConsultation, 'land'>
   return counts
 }
 
+/** A Land whose source did not answer, or answered and could not be read. */
+export type UnreadLandSource = LandSourceState & { state: 'unavailable' | 'unreadable' }
+
+/**
+ * The Länder among `lands` that could not be read, for the gap sentences
+ * above a box. A Land the answer does not name counts as unreadable, never
+ * as none open. The caller asks only once the answer is there: while it is
+ * on its way or failed as a whole, no Land is named.
+ */
+export function unreadLandSources(lands: readonly LandCode[], sources: readonly LandSourceState[] | null | undefined): UnreadLandSource[] {
+  return lands
+    .map((land): LandSourceState => sources?.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .filter((s): s is UnreadLandSource => s.state !== 'ok')
+}
+
 /**
  * The Länder box without rows, every Land in view answered or named as
  * unreadable above the box: none open, in words true for what is in view.

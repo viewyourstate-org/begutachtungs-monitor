@@ -12,12 +12,12 @@
  * „Land" ask it, through `useLateFetch` under this page's key, so the
  * server waits two seconds at most for a cold Land.
  */
-import type { LaenderResponse, LandSourceState } from '#shared/types'
+import type { LaenderResponse } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
-import { HOME_LIST_DE, laenderDoorHead, laenderOpenEmptyDe } from '~/utils/doors'
+import { HOME_LIST_DE, laenderDoorHead, laenderOpenEmptyDe, unreadLandSources } from '~/utils/doors'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfRow } from '~/utils/entryView'
 import { LAND_CHOICE_DE } from '~/utils/landChoice'
@@ -45,12 +45,7 @@ const head = computed(() => laenderDoorHead([], state.value, openRows.value.leng
 /* The Länder that could not be read: one the answer does not name counts
  * as unreadable, never as none open; none is named while the answer is on
  * its way or failed as a whole. */
-const unreadable = computed(() => {
-  if (state.value !== 'ready') return []
-  return LAND_CODES
-    .map((land): LandSourceState => data.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
-    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
-})
+const unreadable = computed(() => (state.value === 'ready' ? unreadLandSources(LAND_CODES, data.value?.sources) : []))
 const retrying = computed(() => status.value === 'pending')
 const boxState = computed<ListBoxStatus>(() => {
   if (state.value === 'loading') return { loading: DRAFTS.loading }
