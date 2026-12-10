@@ -14,7 +14,18 @@ import type { DraftSummary, LandCode, LandConsultation, OpenVorlage, RisConsulta
 import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
 import { LAND_CODES, LAND_NAME, landDraftPath } from '../../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../../shared/utils/levelPaths'
+import {
+  BUND_ANLIEGEN_PATH,
+  BUND_DRAFTS_PATH,
+  BUND_PATH,
+  EU_ANLIEGEN_PATH,
+  EU_COUNTRY_PATH,
+  EU_PATH,
+  EU_VORHABEN_PATH,
+  LAENDER_DRAFTS_PATH,
+  LAENDER_PATH,
+  landListPath,
+} from '../../shared/utils/levelPaths'
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { itemPath } from '../../shared/utils/procedureRoot'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
@@ -432,7 +443,7 @@ export function buildSitemap(
   risItems: RisConsultation[] = [],
   /**
    * The EU acts' pages (`euActPath`) from the period's EU map — empty where
-   * no map is built; the EU's page `/eu` stands either way.
+   * no map is built; „EU-Recht in Österreich“, `/eu-recht`, stands either way.
    */
   euActPaths: string[] = [],
   /**
@@ -487,17 +498,20 @@ export function buildSitemap(
 ): string {
   const urls = [
     siteUrl,
-    // The levels' lists, in the header's order (10.12.2026): the EU's page
-    // and its Anliegen, „EU-Recht in Österreich“, the Bund's drafts and
-    // Anliegen, the Länder's list and each Land's. The old addresses
-    // `/anliegen` and `/entwuerfe` 301 here, and a sitemap must not
-    // advertise a redirect.
+    // The levels, in the header's order (10.12.2026), each its own page
+    // and then its lists: the EU's windows and Anliegen, „EU-Recht in
+    // Österreich“, the Bund's drafts and Anliegen, the Länder's list and
+    // each Land's. The old addresses `/anliegen` and `/entwuerfe` 301 to
+    // the lists, and a sitemap must not advertise a redirect.
     `${siteUrl}${EU_PATH}`,
+    `${siteUrl}${EU_VORHABEN_PATH}`,
     `${siteUrl}${EU_ANLIEGEN_PATH}`,
     `${siteUrl}${EU_COUNTRY_PATH}`,
     `${siteUrl}${BUND_PATH}`,
+    `${siteUrl}${BUND_DRAFTS_PATH}`,
     `${siteUrl}${BUND_ANLIEGEN_PATH}`,
     `${siteUrl}${LAENDER_PATH}`,
+    `${siteUrl}${LAENDER_DRAFTS_PATH}`,
     ...LAND_CODES.map((land) => `${siteUrl}${landListPath(land)}`),
     `${siteUrl}/wege`,
     `${siteUrl}/datenlage`,

@@ -16,7 +16,7 @@ import { landDraftInWindow } from '../shared/utils/draftOrder'
 import { openVorlageWordDe } from '../shared/utils/secondRound'
 import { itemCopyDe } from '../app/utils/itemKind'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LAENDER_PATH, landListPath } from '../shared/utils/levelPaths'
 
 const SITE = 'https://begutachtungs-monitor.at'
 
@@ -141,7 +141,7 @@ describe('buildSitemap', () => {
     const xml = buildSitemap(SITE, [], [], [], [], [], ['/anliegen/XXVIII/petition/21', '/anliegen/XXVIII/volksbegehren/98'])
     expect(xml).toContain(`<loc>${SITE}/anliegen/XXVIII/petition/21</loc>`)
     expect(xml).toContain(`<loc>${SITE}/anliegen/XXVIII/volksbegehren/98</loc>`)
-    expect(xml.match(/<loc>/g)).toHaveLength(29)
+    expect(xml.match(/<loc>/g)).toHaveLength(32)
   })
 
   it('lists the static pages plus one loc per consultation', () => {
@@ -162,10 +162,14 @@ describe('buildSitemap', () => {
     expect(xml).toContain(`<loc>${SITE}/entwuerfe/XXVIII/88</loc>`)
   })
 
-  it('lists the levels\' lists, and none of their old addresses, which redirect (10.12.2026)', () => {
+  it('lists the levels\' pages and their lists, and none of their old addresses, which redirect (10.12.2026)', () => {
     const xml = buildSitemap(SITE, [])
-    const levels = [EU_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, BUND_PATH, BUND_ANLIEGEN_PATH, LAENDER_PATH, ...LAND_CODES.map(landListPath)]
-    expect(levels).toHaveLength(15)
+    const levels = [
+      EU_PATH, EU_VORHABEN_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH,
+      BUND_PATH, BUND_DRAFTS_PATH, BUND_ANLIEGEN_PATH,
+      LAENDER_PATH, LAENDER_DRAFTS_PATH, ...LAND_CODES.map(landListPath),
+    ]
+    expect(levels).toHaveLength(18)
     for (const path of levels) expect(xml.split(`<loc>${SITE}${path}</loc>`), path).toHaveLength(2)
     for (const old of ['/entwuerfe', '/anliegen']) expect(xml, old).not.toContain(`<loc>${SITE}${old}</loc>`)
   })
@@ -175,15 +179,15 @@ describe('buildSitemap', () => {
     expect(buildSitemap(SITE, [], [], [], [], [], [], [], [], ['/feedback'])).toContain(`<loc>${SITE}/feedback</loc>`)
   })
 
-  it('lists the EU\'s page always, and each act page the map knows', () => {
-    // Without a map only the EU's page; with one, every act's page.
-    expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}${EU_PATH}</loc>`)
+  it('lists „EU-Recht in Österreich“ always, and each act page the map knows', () => {
+    // Without a map only the page of the EU's law; with one, every act's page.
+    expect(buildSitemap(SITE, [])).toContain(`<loc>${SITE}${EU_COUNTRY_PATH}</loc>`)
     // The EU's „Wege der Gesetzgebung“ stood beside the country's from 16.11.2026; on /wege since 10.12.2026, the old address a 301.
     expect(buildSitemap(SITE, [])).not.toContain(`<loc>${SITE}/eu-recht/wege</loc>`)
     const xml = buildSitemap(SITE, [], [], ['/eu-recht/richtlinie/2024/1069', '/eu-recht/verordnung/2022/2554'])
     expect(xml).toContain(`<loc>${SITE}/eu-recht/richtlinie/2024/1069</loc>`)
     expect(xml).toContain(`<loc>${SITE}/eu-recht/verordnung/2022/2554</loc>`)
-    expect(xml.match(/<loc>/g)).toHaveLength(29)
+    expect(xml.match(/<loc>/g)).toHaveLength(32)
   })
 
   it('lists the pages of the Länder\'s drafts it is given, after the Bund\'s drafts (08.12.2026)', () => {
@@ -192,7 +196,7 @@ describe('buildSitemap', () => {
     expect(xml).toContain(`<loc>${SITE}/entwuerfe/salzburg/35442</loc>`)
     expect(xml).toContain(`<loc>${SITE}/entwuerfe/wien/2026014</loc>`)
     expect(xml.indexOf('/entwuerfe/salzburg/35442')).toBeGreaterThan(xml.indexOf('/entwuerfe/XXVIII/88'))
-    expect(xml.match(/<loc>/g)).toHaveLength(30)
+    expect(xml.match(/<loc>/g)).toHaveLength(33)
   })
 
   it('lists each Grundsatzgesetz page the Bund-zu-Land map knows, and no overview', () => {
@@ -200,12 +204,12 @@ describe('buildSitemap', () => {
     const xml = buildSitemap(SITE, [], [], [], ['/bundesrecht/2025/44', '/bundesrecht/2026/2'])
     expect(xml).toContain(`<loc>${SITE}/bundesrecht/2025/44</loc>`)
     expect(xml).toContain(`<loc>${SITE}/bundesrecht/2026/2</loc>`)
-    expect(xml.match(/<loc>/g)).toHaveLength(29)
+    expect(xml.match(/<loc>/g)).toHaveLength(32)
   })
 
   it('yields only the static pages for an empty list, well-formed', () => {
     const xml = buildSitemap(SITE, [])
-    expect(xml.match(/<loc>/g)).toHaveLength(27)
+    expect(xml.match(/<loc>/g)).toHaveLength(30)
     // `/suche` does NOT belong in here any more since 22.09.2026: the page
     // is gone, the field on `/entwuerfe` answers both, and the path
     // 301s there — a sitemap must not advertise a redirect.
