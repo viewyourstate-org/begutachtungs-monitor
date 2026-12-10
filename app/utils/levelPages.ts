@@ -108,7 +108,7 @@ export interface LevelPageDe {
   /** The meta description: the lede, the page's own sentence. */
   description: string
   lede: string
-  /** The level's group on `/wege`, under the blocks. */
+  /** The level's group on `/wege`: the second line of the page's head, under the intro. */
   wegeLink: { label: string; href: string }
 }
 

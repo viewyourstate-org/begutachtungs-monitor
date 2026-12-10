@@ -152,6 +152,13 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-2 text-ink-secondary">
         {{ DE.lede }}
       </p>
+      <!-- How a law comes about on this level, with the intro that says
+           what the level is: the level's group on `/wege`. -->
+      <p class="mt-3">
+        <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+          {{ DE.wegeLink.label }} →
+        </NuxtLink>
+      </p>
     </header>
 
     <section :aria-labelledby="DRAFTS.id" class="mt-10">
@@ -287,10 +294,5 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       </p>
     </section>
 
-    <p class="mt-8">
-      <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
-        {{ DE.wegeLink.label }} →
-      </NuxtLink>
-    </p>
   </div>
 </template>

@@ -637,8 +637,14 @@ the reasoning in full stands in that component's header comment.
   the words and rules in `app/utils/levelPages.ts`). The header's „EU",
   „Bund" and „Länder" lead to `/eu`, `/bund` and `/laender`. Each names
   the level's pages, explains each in a sentence and shows the three rows
-  that end next, with the link to the whole list in the heading; the link
-  to the level's group on `/wege` closes the page. H1 is the header's word
+  that end next, with the link to the whole list in the heading. The link
+  to the level's group on `/wege` („So entsteht ein Bundesgesetz: …")
+  stands under the intro, as the second line of the page's head: the
+  intro says what the level is, the link how a law comes about there. It
+  closed the page for a few hours; with the lists of „Was daraus wurde"
+  added, the Bund's page is 4,593 px tall on a 390 px phone, and a link
+  at its end is not found. It is no copy of the header's „Wege", which
+  opens the page's top: this one opens the level's part. H1 is the header's word
   (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3. `/eu`:
   „EU-Recht in Österreich" (the directives whose deadline ends next,
   without the Commission's own, as the list opens), „Vorhaben der EU"

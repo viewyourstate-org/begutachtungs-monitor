@@ -144,6 +144,13 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-2 text-ink-secondary">
         {{ DE.lede }}
       </p>
+      <!-- How a law comes about on this level, with the intro that says
+           what the level is: the level's group on `/wege`. -->
+      <p class="mt-3">
+        <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+          {{ DE.wegeLink.label }} →
+        </NuxtLink>
+      </p>
     </header>
 
     <section :aria-labelledby="DRAFTS.id" class="mt-10">
@@ -265,10 +272,5 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <GapNote :text="LAENDER_RANKED_GAP_DE" class="mt-4 text-sm text-ink-muted" />
     </section>
 
-    <p class="mt-8">
-      <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
-        {{ DE.wegeLink.label }} →
-      </NuxtLink>
-    </p>
   </div>
 </template>
