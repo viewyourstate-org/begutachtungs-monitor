@@ -500,10 +500,6 @@ export function lawsWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
   return `${countLabelDe(r.laws.total, 'Bundesgesetz', 'Bundesgesetze')} der ${periodDe(r)} im Bundesgesetzblatt`
 }
 
-/* The classes' words stand in `lawRoutes.ts` (10.12.2026), so that the
- * list's rows read them without this module's record. */
-export { LAW_ROUTE_DE, type LawRoute }
-
 /* By how much input the way opened, the gap of the sources last (29.11.2026, `ZahlenLawRoutes`): an order of ways, never of actors. */
 export const LAW_ROUTES: readonly LawRoute[] = ['consulted', 'committee', 'exempt', 'none', 'unknown']
 

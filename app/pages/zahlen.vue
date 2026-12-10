@@ -116,10 +116,8 @@ import {
   fristExactDe,
   fristStartDe,
   fristWholeDe,
-  LAW_ROUTE_DE,
   LAW_ROUTES,
   lawRouteMeters,
-  type LawRoute,
   lawsWholeDe,
   leftOutHeadDe,
   leftOutViews,
@@ -131,6 +129,7 @@ import {
   sharedViews,
   startComparedDe,
 } from '#shared/utils/bedingungen'
+import { LAW_ROUTE_DE, type LawRoute } from '#shared/utils/lawRoutes'
 import {
   GRECO_YARDSTICK,
   LAW_ROW_LEAD_DE,

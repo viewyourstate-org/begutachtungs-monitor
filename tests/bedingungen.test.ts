@@ -12,7 +12,6 @@ import {
   FRIST_WEEKS_DE,
   FRIST_WEEKS_SHORT_DE,
   GOVERNMENT_CUT,
-  LAW_ROUTE_DE,
   MINISTRY_NOTHING_DE,
   accountExampleView,
   accountMeters,
@@ -60,6 +59,7 @@ import {
   sharedViews,
   startComparedDe,
 } from '../shared/utils/bedingungen'
+import { LAW_ROUTE_DE } from '../shared/utils/lawRoutes'
 import {
   BEDINGUNGEN_GESETZE,
   GRECO_YARDSTICK,
