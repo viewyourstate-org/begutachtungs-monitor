@@ -381,9 +381,13 @@ jobs:
                    --json number --jq '.[0].number // empty')
           title=""
           [ -n "$open" ] && title=$(gh issue view "$open" --repo "$GITHUB_REPOSITORY" --json title --jq .title)
-          # Whether the open issue's title names an entry: each follows ": " or ", ",
-          # so "2 d.B. XXVIII" is not found inside "12 d.B. XXVIII".
-          named() { case "$title" in *": $1"*|*", $1"*) return 0 ;; *) return 1 ;; esac; }
+          # Whether the open issue's title names a Volksbegehren, whatever its
+          # reason: an entry follows ": " or ", " and is followed by " (", so
+          # "2 d.B. XXVIII" is found neither inside "12 d.B. XXVIII" nor as the
+          # start of a longer number.
+          named() { case "$title" in *": $1 ("*|*", $1 ("*) return 0 ;; *) return 1 ;; esac; }
+          # Whether it names this entry with this reason.
+          named_as() { case "$title" in *": $1"|*": $1, "*|*", $1"|*", $1, "*) return 0 ;; *) return 1 ;; esac; }
           if [ -n "$REFUSED" ]; then
             if [ -z "$open" ]; then
               body=$(printf '%s\n\n%s\n%s\n\n%s' \
@@ -394,16 +398,27 @@ jobs:
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" \
                 --title "$prefix$REFUSED" --body "$body"
             else
-              # A refusal the title does not name yet is news: say it, and name it.
+              # A Volksbegehren the title does not name yet is news: say it, with a
+              # mention, and name it. One it names under another reason is the same
+              # refusal by another guard: say that, without a mention.
               new=""
+              changed=""
               IFS=',' read -ra entries <<< "$REFUSED"
               for e in "${entries[@]}"; do
                 e="${e# }"
-                named "$e" || new="${new:+$new, }$e"
+                if ! named "${e% (*}"; then new="${new:+$new, }$e"
+                elif ! named_as "$e"; then changed="${changed:+$changed, }$e"
+                fi
               done
               if [ -n "$new" ]; then
                 gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
                   --body "@$MENTION — refused as well at $now: $new. Probe: $RUN_URL"
+              fi
+              if [ -n "$changed" ]; then
+                gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
+                  --body "Still refused, by another guard, at $now: $changed. Probe: $RUN_URL"
+              fi
+              if [ -n "$new$changed" ]; then
                 gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$prefix$REFUSED"
               else
                 echo "still refused, issue #$open already open"
