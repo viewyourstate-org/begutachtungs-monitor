@@ -104,6 +104,7 @@ describe('house rules', () => {
       'detail-section-shell': '<section id="x" class="page-section scroll-mt-6">',
       'detail-door-card': '<DraftDoorCard compact frist :deadline="d" />',
       'detail-page-width': '<div class="mx-auto w-full max-w-4xl">',
+      'label-description-length': `gh label create x --description "${'x'.repeat(101)}"`,
     }
     for (const r of HOUSE_RULES.filter((x) => x.enforced)) {
       expect(examples[r.id], `an example for ${r.id}`).toBeDefined()
