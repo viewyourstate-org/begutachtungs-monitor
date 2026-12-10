@@ -16,7 +16,7 @@
 import type { LandCode } from '../types'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from './anliegen'
 import { EU_BASE_PATH, EU_PAGE_TITLE_DE, euWegePath } from './eu'
-import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
+import { LAND_CODES, LAND_NAME, LAND_SLUG, parseSourceList } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 
 export type SiteLevel = 'eu' | 'bund' | 'laender'
@@ -77,6 +77,22 @@ export const LEVEL_PAGE_NAME_DE = {
 /** A Land's list page's name: „Entwürfe des Landes Salzburg". */
 export function landListNameDe(land: LandCode): string {
   return `Entwürfe des Landes ${LAND_NAME[land]}`
+}
+
+/**
+ * Where an old shared link's choice of sources leads (10.12.2026): the
+ * mixed list took `?quellen=bund,sbg`, and its address now redirects to
+ * the Bund's list with its query, so the Bund's list sends a link that
+ * still carries `quellen` on to the level the sources name. With the Bund
+ * among them, or a value that names no source, the Bund's list; Länder
+ * alone, one Land's list for exactly one, the Länder's for several.
+ * Takes the parameter's value (`SOURCE_PARAM`, its first where repeated).
+ */
+export function listPathOfSources(value: string | null | undefined): string {
+  const sources = parseSourceList(value)
+  if (!sources || sources.includes('bund')) return BUND_PATH
+  const lands = sources.filter((s): s is LandCode => s !== 'bund')
+  return lands.length === 1 ? landListPath(lands[0]!) : LAENDER_PATH
 }
 
 /** The old list of drafts; its pages of one draft or law keep their addresses below it. */

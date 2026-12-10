@@ -16,6 +16,7 @@ import {
   landOfListSlug,
   levelOfPath,
   levelPartPath,
+  listPathOfSources,
 } from '../shared/utils/levelPaths'
 
 describe('the levels', () => {
@@ -54,6 +55,25 @@ describe('the addresses', () => {
     expect(landOfListSlug('Salzburg')).toBeNull()
     expect(landOfListSlug('sbg')).toBeNull()
     expect(landOfListSlug('')).toBeNull()
+  })
+})
+
+describe('listPathOfSources: where an old link\'s `?quellen=` leads (10.12.2026)', () => {
+  it('to the Bund\'s list wherever the Bund is named', () => {
+    expect(listPathOfSources('bund')).toBe('/bund')
+    expect(listPathOfSources('bund,sbg')).toBe('/bund')
+    expect(listPathOfSources('sbg,bund,t')).toBe('/bund')
+  })
+
+  it('to one Land\'s list for exactly one Land, to the Länder\'s for several', () => {
+    expect(listPathOfSources('sbg')).toBe('/laender/salzburg')
+    expect(listPathOfSources('SBG, unbekannt')).toBe('/laender/salzburg')
+    expect(listPathOfSources('sbg,t')).toBe('/laender')
+    expect(listPathOfSources(LAND_CODES.join(','))).toBe('/laender')
+  })
+
+  it('to the Bund\'s list for a value that names no source', () => {
+    for (const value of [undefined, null, '', 'x', ',,']) expect(listPathOfSources(value), String(value)).toBe('/bund')
   })
 })
 
