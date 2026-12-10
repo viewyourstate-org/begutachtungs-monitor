@@ -26,6 +26,8 @@ const props = defineProps<{
    * numbers in the chips, and a list stands right below it.
    */
   lead?: string
+  /** `span` where the note runs on in a paragraph of its own page (under the choice „Land"); `p` on its own line. */
+  as?: 'p' | 'span'
 }>()
 
 const parts = computed(() => {
@@ -35,10 +37,10 @@ const parts = computed(() => {
 </script>
 
 <template>
-  <p v-if="parts" class="text-sm text-ink-muted">
+  <component :is="as ?? 'p'" v-if="parts" class="text-sm text-ink-muted">
     <template v-for="(part, i) in parts" :key="i">
       <NuxtLink v-if="part.href" :to="part.href" class="link-inline">{{ part.text }}</NuxtLink>
       <template v-else>{{ part.text }}</template>
     </template>
-  </p>
+  </component>
 </template>

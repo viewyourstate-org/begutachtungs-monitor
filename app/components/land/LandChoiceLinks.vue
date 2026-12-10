@@ -86,11 +86,14 @@ const unread = computed(() => unreadLaender(rows.value))
         @retry="$emit('retry')"
       />
       <template v-else>
-        <p>{{ LAND_CHOICE_DE.counts }}</p>
-        <!-- Whose number may be too low: the Länder whose running drafts
-             the monitor does not hold in full. All nine are asked on every
-             page, since every page shows all nine numbers. -->
-        <LandCoverageNote :lands="LAND_CODES" where="laufend" :lead="LAND_CHOICE_DE.incompleteLead" />
+        <!-- One paragraph (maintainer, 10.12.2026): what the numbers count,
+             and running on, whose number may be too low: the Länder whose
+             running drafts the monitor does not hold in full. All nine are
+             asked on every page, since every page shows all nine numbers. -->
+        <p>
+          {{ LAND_CHOICE_DE.counts }}
+          <LandCoverageNote as="span" :lands="LAND_CODES" where="laufend" :lead="LAND_CHOICE_DE.incompleteLead" />
+        </p>
         <GapNote v-for="s in unread" :key="s.land" :kind="s.gap">
           {{ LAND_CHOICE_DE.gapObject(s.land) }}<template v-if="s.listUrl"> –
             <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
