@@ -27,11 +27,14 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   address with the Entwürfe: `AnliegenRoot`, the list `/bund/anliegen`, the
   pages `/anliegen/<gp>/<kind>/<nr>`, a rail of their own. The list read is their
   own too (three list-101 reads per period, each row asserted against the
-  requested type); `VOLKBG` never joins `getItemsForGp`. The Bund's half
-  „Anliegen" of the switch „Entwürfe | Anliegen" under the header's „Bund"
-  (maintainer, 10.12.2026, `LevelSwitch`; a header label of its own,
-  „Anliegen", from 16.11.2026 until then), and a door on the homepage under
-  „Bund".
+  requested type); `VOLKBG` never joins `getItemsForGp`. The Bund's second
+  page under the header's „Bund" (maintainer, 10.12.2026; a header label
+  of its own, „Anliegen", from 16.11.2026 until then): a link row under
+  the header of „Entwürfe des Bundes" leads to it with the list's „N
+  offen" (`LevelDoors`, `anliegenDoorAnswer`), and a back link above its
+  title leads there. For some hours of 10.12.2026 the two pages were the
+  halves of a switch „Entwürfe | Anliegen" above the title
+  (`docs/decisions/ui.md`). And a door on the homepage under „Bund".
 - **Why it is built although Parliament shows the same items:** the aim is
   one place from lawmaking to raising one's voice. The memo recommended
   linking only; the maintainer decided otherwise (14.11.2026).
