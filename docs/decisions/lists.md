@@ -123,86 +123,96 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Stellungnahme möglich" one „Nicht im Monitor" sentence names them in one
   line. The states it means and where the Initiativanträge stand are the
   list's „Methode" (`MethodEntwurfsliste`).
-- **The homepage: act first, then follow; the one page that crosses the
-  levels** (16.11.2026; by level since 10.12.2026, maintainer;
-  `app/utils/doors.ts`). Four objects take part on their own rails (a
-  draft, an Anliegen, an EU act, a Citizens' Initiative), so the page is not
-  organised along one object's stations. „Jetzt mitreden" holds the doors,
-  the ways of taking part open today (`/wege` made live), grouped under the
-  header's three words, top down (`homeDoorGroups`; each door carries its
-  level): the EU's two; the Bund's „Stellung nehmen zu einem Entwurf",
-  expanded into its open list, „Stellung nehmen im Parlament" and the
-  Anliegen; the Länder's „Stellung nehmen zu einem Entwurf", expanded into
-  theirs. The others are one row each, with what is open and a link to its
-  list. The Bund's open list is the Bund's alone (Ministerialentwürfe and
-  RIS Verordnungsentwürfe), its „Themen" button stays, since it applies to
-  its rows, and no source chips stand there. The Länder's box shows the
-  Länder's open drafts by default, all nine while none is chosen; its
-  chooser is `SourceChips` in its `laenderOnly` form („Länder: alle"). The
-  cookie `quellen` keeps its format and is still set only when the reader
-  changes the choice; only its reading changed (none chosen = all; until
-  10.12.2026 none chosen meant no Land, and the open list showed the Bund's
-  drafts alone). A door's count stands only once its source
-  answered: loading words while it is on its way, a gap sentence after a
-  failure, „derzeit keine" in words for a true zero, and it is the number
-  the linked list states, from the function that list counts with; where
-  that list prints no single number for the set, the door says „Derzeit
-  möglich" without a number (Stellung nehmen im Parlament: the list splits
-  it by kind). The Länder box's number stands only once the Länder answered
-  and only where the linked list holds the same set: all nine (`/laender`)
-  or one Land (its list); with several chosen the link stands without a
-  number (`laenderDoorHead`). The two expanded doors are section heads like
-  the lists under „Was daraus wurde" (ink, „Alle N offenen Entwürfe →"
-  their one way out); the other four are rows a step below them, the label blue and the whole row
-  its target (one link stretched over the row, hover underlines the label),
-  each ending in a blue „→" after its status, always shown. Each of the
-  four rows is bounded by a hairline above and below, so each target shows
-  where it begins and ends; no line above the first door (maintainer,
-  16.11.2026). „Was daraus wurde" is grouped by level as well (next
-  entry). „Beschlossen, noch nicht kundgemacht" is on `/bund` only. Doors are data tagged with their jurisdiction
-  (`WEGE_STATE`, `'eu'`), so a country's segment (`/at`) and a second
-  country are configuration. Measured 10.12.2026, the cost of the EU's
-  group standing first: the first Bund draft starts at 1,368 px on a
-  390 px phone (1,094 px before) and at 1,013 px at 1,280 px wide (831 px
-  before); on a phone neither stands on the first screen. The maintainer
-  accepted the top-down order with its fallback named (the homepage
-  ordered by what a reader can do, the hierarchy only where levels are
-  named side by side); his word on these figures is open.
-- **„Was daraus wurde" is grouped by level like the first chapter**
-  (maintainer, 10.12.2026; `homeFollowGroups`, `FOLLOW_ITEMS` in
-  `app/utils/doors.ts`). The EU's group is one row in the doors' grammar
-  (`DoorRow`), labelled with the heading of `/eu`'s list of the acts the
-  period's drafts carry out (`EU_MAP_HEADING_DE`) and leading to it, with
-  the number that list states in its search field, „N Rechtsakte"
-  (`euActsAnswer`), plain text: nothing there is to act on. Only that
-  count, whether the map is built and the publishers not read reach the
-  payload (`euActsCountOf`, through `useLateFetch`'s `transform`), never
-  the acts. A map not built yet and a true zero are said in the page's
-  words, no zero stands while a publisher could not be read, and nothing
-  counts acts not carried out (`docs/decisions/eu.md`, D6). The Bund keeps
-  both lists: the newest laws, then the ranking, what changes after every
-  plenary week above what spans the whole period (maintainer, 17.11.2026).
-  The Länder have „Zuletzt Gesetz geworden" for the Länder in view of the
-  open list's box (`laenderToBgbl` over `laenderInView`), asked on every
-  load (`/api/dashboard/laender`): the Länder in view the monitor does not
-  follow to the Landesgesetzblatt are named once (`laenderNotToBgblDe`), in
-  the rows' place where no Land in view is followed that far; the link goes
-  to `/laender?station=bgbl`, or one Land's list where one is chosen
-  (`laenderEnactedHref`), without a number, as the Bund's. No ranking for
-  the Länder, said once under their list (`LAENDER_RANKED_GAP_DE`): the
-  monitor counts no Stellungnahmen for them. The chooser stands in both of
-  the Länder's boxes, one choice; in the second without counts, and
-  Niederösterreich and Vorarlberg stay ordinary chips there (an unavailable
-  chip ignores presses, and a Land ticked above must be unticked here too).
-  The price is length, measured 10.12.2026 with all nine Länder in view:
-  the page is 9,216 px tall on a 390 px phone (6,909 px with the chapter as
-  the Bund's alone, 5,789 px before the levels) and 5,163 px at 1,280 px
-  (3,969 px, 3,394 px); the chapter starts at 4,054 px and 2,436 px, the
-  Bund's newest law at 4,591 px and 2,842 px, the Länder's group at
-  6,910 px and 3,958 px. A row of a Land's law is tall on a phone: its
-  title is the law's whole name.
-  Until this rule the chapter was the Bund's alone, and before 10.12.2026 a
-  ticked Land's newest laws sorted in among the Bund's.
+- **The homepage: one grid, the levels as its rows, „Jetzt mitreden" and
+  „Was daraus wurde" as its columns; under it the open drafts only; the one
+  page that crosses the levels** (16.11.2026; by level since 10.12.2026,
+  one grid since 10.12.2026, maintainer; `homeGrid`, `DOORS` and
+  `FOLLOW_ITEMS` in `app/utils/doors.ts`). Four objects take part on their
+  own rails (a draft, an Anliegen, an EU act, a Citizens' Initiative), so
+  the page is not organised along one object's stations. Each level stands
+  once, in the header's words, top down; its first cell holds the doors,
+  the ways of taking part open today (`/wege` made live), its second the
+  rows to what became of a draft. Every door and every item is one row
+  (`DoorRow`, compact: the label at body size, its status under it), the
+  label blue and the whole row its target. At 768 px and wider the two
+  questions stand once on top as the columns' heads, one hairline spans
+  each level, the rows are divided inside their cell and a cell's last row
+  is closed by the next level's line; on a phone the levels stack, each
+  cell under its question as a small label, and every row is bounded by
+  its own hairline above and below, the levels set apart by space. For
+  assistive technology the grid is headings, not a table: an h2 that only
+  they hear („EU, Bund und Länder im Überblick"), the level as h3, the
+  question as h4 in every cell (visually hidden at 768 px and wider, where
+  the column heads are hidden from them instead), so a row's level and
+  question are said once each at every width, also while a screen reader
+  reads on, where a table's headers are announced only in table mode. The
+  door labels are no headings. The level words are no links: the header
+  links the levels.
+  A row's count stands only once its source answered: loading words while
+  it is on its way, a gap sentence after a failure, „derzeit keine" in
+  words for a true zero, and it is the number the linked list states, from
+  the function that list counts with; where that list prints no single
+  number for the set, the row says „Derzeit möglich" without a number
+  (Stellung nehmen im Parlament: the list splits it by kind). The Bund's
+  „Stellung nehmen zu einem Entwurf" counts its open drafts with no topic
+  chosen, both halves (`bundOpenDoorAnswer`): the number waits for the RIS
+  half, and while that half failed there is no number and its gap sentence
+  instead. The Länder's counts all nine, whatever the reader chose for the
+  box below (`laenderOpenDoorAnswer`, `laenderDoorHead([], …)`): the grid is
+  the site's overview, the box the reader's view; a Land not read is named
+  by its lead word, and then no zero is claimed. „Was daraus wurde": the
+  EU's row to the acts the period's drafts carry out (next entry); the
+  Bund's „Zuletzt Gesetz geworden" (`/bund?station=bgbl`) and „Wo am
+  meisten mitgeredet wurde" (`/bund?art=gesetz&sort=stellungnahmen`, the
+  period spelled in during a fallback, `rankedFollowHref`); the Länder's
+  „Zuletzt Gesetz geworden" (`/laender?station=bgbl`). A row shows a number
+  only where the page holds the linked list's own number without asking
+  for more: the ranking's („N Ministerialentwürfe", the dashboard's
+  `ranked.total`); the newest laws' rows show none. Under the Länder's row
+  stands which Länder the monitor does not follow to the Landesgesetzblatt
+  (`laenderNotToBgblDe`), and in their cell why they have no ranking
+  (`LAENDER_RANKED_GAP_DE`). Adding a row to „Was daraus wurde" is an entry
+  in `FOLLOW_ITEMS` plus, where it has a number, its request and its block
+  on the page (`followBlocks`).
+  Under the grid, „Jetzt in Begutachtung" holds the two open lists under
+  their pages' names (`LEVEL_PAGE_NAME_DE`): „Entwürfe des Bundes", the
+  Ministerialentwürfe and the RIS Verordnungsentwürfe, its „Themen" button,
+  no source chips; „Entwürfe der Länder", all nine while none is chosen,
+  its chooser `SourceChips` in its `laenderOnly` form („Länder: alle").
+  Each has „Alle N offenen Entwürfe →" as its one way out; the Länder box's
+  number stands only once the Länder answered and only where the linked
+  list holds the same set: all nine (`/laender`) or one Land (its list),
+  with several chosen the link stands without a number. The cookie
+  `quellen` keeps its format and is still set only when the reader changes
+  the choice; only its reading changed (none chosen = all; until 10.12.2026
+  none chosen meant no Land). The page asks for the dashboard (awaited: the
+  open Ministerialentwürfe and the ranking's number), the RIS half, the
+  Länder, the open Vorlagen, the Anliegen, the Commission's windows, the
+  Citizens' Initiatives and the EU map's count; the outcomes, the Bund's
+  newest Kundmachungen and the Länder's are no longer asked. „Beschlossen,
+  noch nicht kundgemacht" is on `/bund` only. Doors are data tagged with
+  their jurisdiction (`WEGE_STATE`, `'eu'`), so a country's segment
+  (`/at`) and a second country are configuration.
+  Measured 10.12.2026 with all nine Länder in view: the page is 3,000 px
+  tall at 1,280 px and 5,288 px on a 390 px phone (5,163 px and 9,216 px
+  with the two chapters by level); the Länder's level starts at 1,068 px
+  and 1,792 px, „Jetzt in Begutachtung" at 1,333 px and 2,267 px. The
+  price: the first Bund draft stands at 1,654 px and 2,723 px (1,013 px and
+  1,368 px with the two chapters by level, 831 px and 1,094 px before the
+  levels). During a Periodenwechsel the Bund's newest laws' row links the
+  running period, which may hold none yet: the period the list fell back
+  to came with the list that left the page.
+- **„Was daraus wurde" for the EU is one row** (maintainer, 10.12.2026;
+  `FOLLOW_ITEMS` in `app/utils/doors.ts`), labelled with the heading of
+  `/eu`'s list of the acts the period's drafts carry out
+  (`EU_MAP_HEADING_DE`) and leading to it, with the number that list
+  states in its search field, „N Rechtsakte" (`euActsAnswer`), plain text:
+  nothing there is to act on. Only that count, whether the map is built and
+  the publishers not read reach the payload (`euActsCountOf`, through
+  `useLateFetch`'s `transform`), never the acts. A map not built yet and a
+  true zero are said in the page's words, no zero stands while a publisher
+  could not be read, and nothing counts acts not carried out
+  (`docs/decisions/eu.md`, D6).
 
 ## „Ohne Entwurf" and the select „Art"
 
@@ -552,6 +562,14 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (27.11.2026). It would shorten the way to them from 2,221 px to about
   1,470 px, but the heading promises taking part first, and taking part is
   the half with a deadline.
+- **The homepage as two chapters, each grouped by level** (built and
+  replaced 10.12.2026): „Jetzt mitreden" with the EU's doors, the Bund's
+  open list and doors, the Länder's open list; then „Was daraus wurde" with
+  the EU's row, the Bund's newest laws and ranking, the Länder's newest
+  laws with a second chooser. Each level heading stood twice, and the page
+  was hard to grasp: 9,216 px tall on a 390 px phone and 5,163 px at
+  1,280 px, „Was daraus wurde" starting at 4,054 px and 2,436 px, four
+  screens down on a phone. Replaced by one grid with the levels as rows.
 - **For now: a page `/ressorts`, a view per organisation, citation aliases**
   (UI review, 27.08.2026). Filters by outcome or state, a share image per
   page and base rates wait on funding (CLAUDE.md, „Deferred on purpose").
