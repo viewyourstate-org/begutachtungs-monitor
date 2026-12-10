@@ -24,7 +24,16 @@ import type { DoorStatus } from '~/utils/doors'
  *
  * `labelTag` (10.12.2026): the label is a heading on the homepage, where
  * each door opens a part of the page's outline; a row that stands under a
- * list page's lede passes `p`, so the page's outline stays its lists'.
+ * list page's lede passes `p`, so the page's outline stays its lists'. The
+ * homepage's grid passes `p` too since 10.12.2026: there the level and the
+ * question are the headings, and a door is a row under them.
+ *
+ * `compact` (10.12.2026): the homepage's grid sets two columns of rows side
+ * by side, about 400 px each at 1,280 px, and a label runs to „Ein Anliegen
+ * an das Parlament unterstützen oder Stellung nehmen". So the label at body
+ * size and the status on its own line under it, at every width, rather than
+ * beside the label, where it would wrap to the right edge on some rows and
+ * not on others. A status that is empty leaves no line.
  */
 withDefaults(defineProps<{
   label: string
@@ -33,13 +42,15 @@ withDefaults(defineProps<{
   status: DoorStatus
   /** The element of the label: a heading on the homepage, `p` where the row is no part of the outline. */
   labelTag?: 'h3' | 'h4' | 'h5' | 'p'
-}>(), { note: null, labelTag: 'h4' })
+  /** A denser row: the label at body size, the status under it. */
+  compact?: boolean
+}>(), { note: null, labelTag: 'h4', compact: false })
 </script>
 
 <template>
   <li class="group relative border-b border-hairline py-3">
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <component :is="labelTag" class="text-lg font-semibold">
+    <div :class="compact ? 'flex flex-col items-start gap-y-1.5' : 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1'">
+      <component :is="labelTag" :class="compact ? 'text-base font-semibold' : 'text-lg font-semibold'">
         <NuxtLink :to="href" class="link-quiet after:absolute after:inset-0 group-hover:underline group-hover:decoration-2">
           {{ label }}
         </NuxtLink>
@@ -48,7 +59,7 @@ withDefaults(defineProps<{
            label within the hour): blue, bold, the hover's underline and the
            lines around the row already say it leads somewhere, and a fifth
            sign was decoration. The status has the right end. -->
-      <div class="ml-auto flex items-center">
+      <div v-if="status.kind !== 'answered' || status.text" :class="compact ? 'flex items-center' : 'ml-auto flex items-center'">
         <GapNote v-if="status.kind === 'failed'" :text="status.text" class="text-sm text-ink-muted" />
         <p v-else-if="status.kind === 'loading'" class="text-sm text-ink-muted">
           {{ status.text }}
