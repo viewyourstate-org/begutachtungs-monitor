@@ -4,9 +4,9 @@ paths:
   - "app/pages/bund/**"
   - "app/pages/laender/**"
   - "app/composables/{useDraftList,useDraftFilters,useFullTextSearch,useArrivalQuery,usePagedList}.ts"
-  - "app/utils/{doors,draftFilters,draftListCopy,laenderOverview,fetchKey,siteSearch,listState,entryView,pagedList,topics}.ts"
+  - "app/utils/{doors,draftFilters,draftListCopy,landChoice,fetchKey,siteSearch,listState,entryView,pagedList,topics}.ts"
   - "app/components/{entry,search}/**"
-  - "app/components/land/LaenderOverview.vue"
+  - "app/components/land/LandChoice.vue"
   - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton,LevelSwitch}.vue"
   - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams,topics,levelPaths}.ts"
   - "server/utils/parliament/{topics,topicsService}.ts"
@@ -28,8 +28,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **One list of drafts per level; the page is the source** (maintainer,
   10.12.2026; `DraftListView` with the props `bund` and `laender`, the
   addresses in `shared/utils/levelPaths.ts`): `/bund` the Bund's drafts
-  and laws, `/laender` the overview of the nine Länder and then all their
-  drafts, `/laender/<slug>` one Land's (`landListPath`; an unknown slug is
+  and laws, `/laender` all the Länder's drafts, `/laender/<slug>` one
+  Land's (`landListPath`; an unknown slug is
   a 404). No source chips on any list, and no list reads the reader's
   choice of sources. Each list's head holds only what applies to all its
   rows: the Bund's has every control; a Länder list has no „Themen" and no
@@ -53,20 +53,39 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   wherever the Bund is among them or the value names no source, one Land's
   list for exactly one Land, the Länder's for several); the lists' filter
   addresses neither write nor keep the parameter.
-- **`/laender` opens with the nine Länder, one row each** (maintainer,
-  10.12.2026; `LaenderOverview`, `laenderOverviewRows` in
-  `app/utils/laenderOverview.ts`): the Land's name as the row's one link,
-  to its list, and at the row's end what is open there now, from the answer
-  of the running Begutachtungen (`/api/laender` without parameters, the
-  homepage's request), so the overview and the homepage count one set. A
-  Land that was not read gets a gap sentence with its lead word and its
-  list's link, never a zero; while the request is on its way, or where it
-  failed as a whole, no row says anything of its Land and the sheet says
-  once what happened (`LaenderFailedNote`). Late like the homepage's
-  Länder (`useLateFetch`), so a cold Land does not hold the page. Measured
-  10.12.2026: the homepage's count (25), the sum of the overview's nine
-  rows (25) and the rows of `/laender?status=open&station=begutachtung`
-  (25) agree.
+- **The Länder's drafts are one list; the Land is a choice at its head**
+  (maintainer, 10.12.2026; `LandChoice`, `landChoiceLinks` in
+  `app/utils/landChoice.ts`), as „Ministerium" is on the Bund's. On
+  `/laender` and on every Land's list it stands at the same place, under
+  the page's header and directly above the list it changes: „Alle" and
+  the nine Länder in `LAND_CODES` order, as links in a labelled `nav`,
+  the current one with `aria-current="page"`, drawn in ink with an ink
+  line (`LevelSwitch`'s grammar; selection is ink). Links, not a select
+  or chips, because each choice is a page: a Land keeps its list at
+  `/laender/<slug>`, since only a one-Land list can offer the Land's own
+  Landtag periods in „Zeitraum", and an address per Land can be handed
+  to someone in that Land. „Alle" leads back to `/laender`, so a Land's
+  list has no back link. A link keeps what the reader narrowed (status,
+  station, „Art", the search, the order) and leaves the span behind
+  (`SPAN_CLEARED` patched into the filters' `urlQueryWith`, handed to the
+  head slot as `carried`): a Bund period, a Land's Landtag period and a
+  span of dates belong to the calendar of the list they were chosen on.
+  Both pages show the list under the hidden „Ergebnisse", as `/bund`.
+  Each link shows how many of its Land's drafts are in Begutachtung now,
+  „Alle" their sum, from the homepage's request (`/api/laender` without
+  parameters, late through `useLateFetch`), so the choice and the
+  homepage count one set; one line under the choice says what the
+  numbers count, and each link's name says it to a screen reader
+  („Salzburg, 5 Entwürfe in Begutachtung"). A number stands only once
+  the request answered; while it is on its way, or where it failed as a
+  whole, no link carries one and the line under the choice says what
+  happened (`LaenderFailedNote`). A Land that was not read carries no
+  number, never a zero: its link's name says its source's state with the
+  lead word, and a gap sentence under the choice names it with the way to
+  the Land's own list. „Alle" then sums the Länder that answered, as the
+  homepage's total does. Measured 10.12.2026, with the table that stood
+  here before: the homepage's count (25), the sum of the nine Länder (25)
+  and the rows of `/laender?status=open&station=begutachtung` (25) agree.
 - **An open Vorlage or motion without a draft stands under the tab of its
   own station** (16.11.2026, `OpenVorlage.station`, `stationFor` on list
   101's status), as a draft's row does: „Regierungsvorlage" while the
@@ -511,6 +530,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   stays in the SSR HTML so the organisation can find itself (§12.15).
 - **Truncating titles.** Official titles put the distinguishing part at the
   end (§12.28).
+- **A table of the nine Länder at the top of `/laender`** (built and
+  replaced 10.12.2026, `LaenderOverview`): a row per Land, its name the
+  link to the Land's list, what is open there at the row's end, and all
+  nine Länder's drafts under it. It showed the nine Länder twice on one
+  page, and a page per Land with a back link read as nine separate lists
+  of which `/laender` was the index. The choice „Land" at the list's head
+  replaced it, with the same counts.
 - **Moving the homepage's follow-up sections above „Jetzt im Parlament"**
   (27.11.2026). It would shorten the way to them from 2,221 px to about
   1,470 px, but the heading promises taking part first, and taking part is
