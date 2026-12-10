@@ -13,7 +13,7 @@
  * arrive without this page.
  */
 import { gapDe } from '#shared/utils/gaps'
-import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, FederalLaw, LandLawSource, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
+import type { AntraegeResponse, AntragRow, AntragState, BegutSearchEntry, DraftChain, DraftStation, DraftStatus, DraftsResponse, DraftSummary, LandCode, LandLaw, FederalLaw, LandLawSource, LawWithoutBegutachtung, FederalLawsOfPeriod, FederalLawsGap, OpenVorlage, RisConsultation, RisConsultationKind, RisConsultationsResponse, StaatsvertraegeResponse, TreatyState } from '#shared/types'
 import { searchDrafts, searchRis } from '#shared/utils/searchHaystack'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { countLabelDe, formatDateDe, formatNumberDe } from '#shared/utils/format'
@@ -680,7 +680,7 @@ export function antragGapNotes(a: Pick<AntraegeResponse, 'bgblUnread'> & Partial
  * two ends of their way (16.11.2026): a Regierungsvorlage without a draft, an
  * Ausschussantrag and a Gesetzesantrag aus dem Bundesrat stand in the list
  * while a Stellungnahme is possible (`/api/dashboard/zweite-runde`) and once
- * their law is kundgemacht (`/api/ohne-begutachtung`); in between —
+ * their law is kundgemacht (`/api/bundesgesetze`); in between —
  * beschlossen and not yet kundgemacht, abgelehnt, zurückgezogen, miterledigt,
  * verfallen — no source of the list holds them. An Initiativantrag is a row
  * in every state, but only under „Alle Initiativanträge", and an open one
@@ -750,12 +750,12 @@ export function choiceAdmitsBundLaw(choice: ArtChoice, kind: LawWithoutBegutacht
  * The Bund's law rows an option of „Art" shows (10.12.2026): those „ohne
  * Begutachtung" and with an Ausschussbegutachtung by the item they came as
  * (`choiceAdmitsBundLaw`), and under „Alle Arten" alone the period's other
- * laws (`otherLaws`: budget procedure, „nicht feststellbar"), never under
+ * laws (`others`: budget procedure, „nicht feststellbar"), never under
  * an option of „Ohne Entwurf", whose claim they do not carry. Unordered.
  */
-export function federalLawsOf(laws: Pick<LawsWithoutBegutachtung, 'items' | 'otherLaws'>, choice: ArtChoice): FederalLaw[] {
-  const admitted: FederalLaw[] = laws.items.filter((l) => choiceAdmitsBundLaw(choice, l.item.kind))
-  return choice === '' ? [...admitted, ...laws.otherLaws] : admitted
+export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | 'others'>, choice: ArtChoice): FederalLaw[] {
+  const admitted: FederalLaw[] = laws.withoutDraft.filter((l) => choiceAdmitsBundLaw(choice, l.item.kind))
+  return choice === '' ? [...admitted, ...laws.others] : admitted
 }
 
 /**
@@ -788,7 +788,7 @@ export function choiceAdmitsLandLaw(
  * (14.11.2026)
  *
  * Three answers come late, on the client: the Bund's laws without a draft
- * (`/api/ohne-begutachtung`), the Länder's laws (`/api/laender/gesetze`)
+ * (`/api/bundesgesetze`), the Länder's laws (`/api/laender/gesetze`)
  * and the open Regierungsvorlagen (`/api/dashboard/zweite-runde`). They are
  * rows — and two of them also say whether an option of „Ohne Entwurf" can
  * be offered. One rule for every option of the select: an option's
@@ -843,7 +843,7 @@ export function artUnavailableBySources(s: ArtSources): Partial<Record<ArtChoice
 /** The answers that decide what the sources leave open. `undefined`: not
  *  there yet — unknown is not unavailable, so the option stays enabled. */
 export interface ArtAnswers {
-  bundLaws?: Pick<LawsWithoutBegutachtung, 'available' | 'gap'> & Partial<Pick<LawsWithoutBegutachtung, 'coversFrom'>> | null
+  bundLaws?: Pick<FederalLawsOfPeriod, 'available' | 'gap'> & Partial<Pick<FederalLawsOfPeriod, 'coversFrom'>> | null
   bundLawsFailed?: boolean
   /** The Bund's laws answered `pending` or `unread` and the page will ask
    *  again (15.11.2026): still unknown, so the options stay enabled — and
@@ -887,7 +887,7 @@ function committeeRouteReason(a: ArtAnswers, gapText: GapText): string | null {
   return routeRowsReason(a, gapText)
 }
 
-type GapText = (gap: LawsWithoutBegutachtungGap | null | undefined, coversFrom?: string) => string | null
+type GapText = (gap: FederalLawsGap | null | undefined, coversFrom?: string) => string | null
 
 /**
  * Every option's reason, the sources' first, then the answers': where the
@@ -1012,7 +1012,7 @@ export type EuFilter = '' | 'umsetzung'
  * a draft behind them. A chip until 14.11.2026, now the group of that name
  * in the select „Art" (`ART_CHOICES`); out of the URL while off, like
  * `EuFilter`: `?begutachtung=ohne`. Not passed
- * to the list endpoints — the page asks its own (`/api/ohne-begutachtung`)
+ * to the list endpoints — the page asks its own (`/api/bundesgesetze`)
  * and steps the other halves back, as `art` decides which halves are asked.
  *
  * `mit` (14.11.2026) is the counterpart, „Alle mit Entwurf": the drafts of
@@ -1618,27 +1618,27 @@ const BEFORE_SOURCE_CLAIM = 'Für diese Gesetzgebungsperiode lässt sich nicht p
 
 /** Why the period in view carries no such rows — the chip's reason (`ToggleChip`).
  *  `beforeSource` names where the source begins when the answer says it. */
-const BEGUTACHTUNG_GAP_REASON: Record<LawsWithoutBegutachtungGap, (coversFrom: string | undefined) => string> = {
+const BEGUTACHTUNG_GAP_REASON: Record<FederalLawsGap, (coversFrom: string | undefined) => string> = {
   unlinked: () => 'Für diese Gesetzgebungsperiode ist nicht erfasst, welche Gesetze auf einen Ministerialentwurf zurückgehen',
   unread: () => 'Gerade nicht abrufbar',
   pending: () => 'Die Daten werden gerade eingelesen – gleich verfügbar',
   beforeSource: (coversFrom) => (coversFrom ? `${bgblReachDe(coversFrom)}. ${BEFORE_SOURCE_CLAIM}` : BEFORE_SOURCE_CLAIM),
 }
 
-export function begutachtungGapReason(gap: LawsWithoutBegutachtungGap | null | undefined, coversFrom?: string): string | null {
+export function begutachtungGapReason(gap: FederalLawsGap | null | undefined, coversFrom?: string): string | null {
   return gap ? BEGUTACHTUNG_GAP_REASON[gap](coversFrom) : null
 }
 
 /* The same gaps in the words an option's label can carry after its name
  * (`artOptionReasonsFor`): „Alle ohne Entwurf – gerade nicht abrufbar". */
-const BEGUTACHTUNG_GAP_SHORT: Record<LawsWithoutBegutachtungGap, (coversFrom: string | undefined) => string> = {
+const BEGUTACHTUNG_GAP_SHORT: Record<FederalLawsGap, (coversFrom: string | undefined) => string> = {
   unlinked: () => 'für diese GP nicht erfasst',
   unread: () => 'gerade nicht abrufbar',
   pending: () => 'wird gerade eingelesen',
   beforeSource: (coversFrom) => (coversFrom ? `erst ab ${coversFrom.slice(0, 4)} prüfbar` : 'für diese GP nicht prüfbar'),
 }
 
-export function begutachtungGapShort(gap: LawsWithoutBegutachtungGap | null | undefined, coversFrom?: string): string | null {
+export function begutachtungGapShort(gap: FederalLawsGap | null | undefined, coversFrom?: string): string | null {
   return gap ? BEGUTACHTUNG_GAP_SHORT[gap](coversFrom) : null
 }
 
@@ -1649,7 +1649,7 @@ export function begutachtungGapShort(gap: LawsWithoutBegutachtungGap | null | un
  * missing. Null where the source holds the whole period, or the answer has
  * another gap (said elsewhere).
  */
-export function lawsReachNoteDe(laws: Pick<LawsWithoutBegutachtung, 'gp' | 'available' | 'gap' | 'coversFrom'> | null | undefined): string | null {
+export function lawsReachNoteDe(laws: Pick<FederalLawsOfPeriod, 'gp' | 'available' | 'gap' | 'coversFrom'> | null | undefined): string | null {
   if (!laws?.coversFrom) return null
   if (!laws.available) return laws.gap === 'beforeSource' ? `${begutachtungGapReason('beforeSource', laws.coversFrom)}.` : null
   if (periodAgainstSource(laws.gp, laws.coversFrom) !== 'straddles') return null

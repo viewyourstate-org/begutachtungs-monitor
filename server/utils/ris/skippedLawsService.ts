@@ -21,7 +21,7 @@
  * Either way the answer is incomplete and stays in the cache for minutes,
  * not hours (`keepIncompleteFor`).
  */
-import type { CommitteeConsultation, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap } from '#shared/types'
+import type { CommitteeConsultation, FederalLawsOfPeriod, FederalLawsGap } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { getRoutePaths } from '../parliament/routePathsService'
 import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
@@ -92,8 +92,8 @@ async function chainsOf(gp: string): Promise<
   return { ok: true, chains, complete: drafts.every((d) => chains[d.inr] !== undefined) }
 }
 
-function unavailable(gp: string, gap: LawsWithoutBegutachtungGap, complete: boolean): Gathered<LawsWithoutBegutachtung> {
-  return { value: { gp, available: false, gap, coversFrom: BGBL_AUTH_FROM, items: [], otherLaws: [] }, complete, ...(gap === 'pending' ? { pending: true } : {}) }
+function unavailable(gp: string, gap: FederalLawsGap, complete: boolean): Gathered<FederalLawsOfPeriod> {
+  return { value: { gp, available: false, gap, coversFrom: BGBL_AUTH_FROM, withoutDraft: [], others: [] }, complete, ...(gap === 'pending' ? { pending: true } : {}) }
 }
 
 const toItem = (v: { inr: number; citation: string; title: string; date: string }): ParliamentItem => ({
@@ -149,7 +149,7 @@ async function ausschussantraegeOf(gp: string, rows: readonly { inr: number; cit
 }
 
 const buildSkippedLaws = defineCachedFunction(
-  async (gp: string): Promise<Gathered<LawsWithoutBegutachtung>> => {
+  async (gp: string): Promise<Gathered<FederalLawsOfPeriod>> => {
     /* A period that ended before the Bundesgesetzblatt in RIS begins: no
      * law of it is in the source, now or later — said as that, before any
      * chain is read (15.11.2026; until then it answered `unlinked`, a reason
@@ -251,7 +251,7 @@ const buildSkippedLaws = defineCachedFunction(
     )
     const unread = [...consultations.values()].some((c) => c === undefined) || [...mentions.values()].some((m) => m === undefined)
 
-    const { items, otherLaws, unmatched } = lawRowsOf(refined, gp, routes)
+    const { withoutDraft, others, unmatched } = lawRowsOf(refined, gp, routes)
 
     // A committee read that failed is mostly the start-up's load (four
     // parallel detail reads on a cold Gegenstand cache): held seconds, like
@@ -259,15 +259,14 @@ const buildSkippedLaws = defineCachedFunction(
     // under no option (`lawRowsOf`), and come back on the next request,
     // from the leaf cache.
     return {
-      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, items, otherLaws },
+      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, withoutDraft, others },
       complete: vorlagen !== null && antraege !== null && drafts !== null && ausschussantraege !== null && !unread && !unmatched &&
         ausschussantraege.every((a) => a.related !== undefined),
       ...(unread ? { pending: true } : {}),
     }
   },
   {
-    // v2 (10.12.2026): the answer carries `otherLaws`.
-    name: 'ohne-begutachtung-gp-v2',
+    name: 'bundesgesetze-gp',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     // Complete: served up to a day old while it rebuilds. Unread or pending:
@@ -277,6 +276,6 @@ const buildSkippedLaws = defineCachedFunction(
 )
 
 /** The period's laws without a Begutachtung — the cached half's value. */
-export async function getLawsWithoutBegutachtung(gp: string): Promise<LawsWithoutBegutachtung> {
+export async function getFederalLaws(gp: string): Promise<FederalLawsOfPeriod> {
   return (await buildSkippedLaws(gp)).value
 }

@@ -86,7 +86,7 @@ and the site search. What an entry holds, and the other areas:
   zugeordneten Entwurf". The Bund's laws without a Ministerialentwurf stand
   in the default list too; „Ohne Entwurf" only narrows to them.
 - **Every federal law with a page is a row under „Alle Arten"** (10.12.2026,
-  `LawsWithoutBegutachtung.otherLaws`, `lawRowsOf`, `federalLawsOf`). A law in the budget
+  `FederalLawsOfPeriod.others`, `lawRowsOf`, `federalLawsOf`). A law in the budget
   procedure and one whose Begutachtung is „nicht feststellbar" stand there
   as law rows, their note the class in `/zahlen`'s words („Budgetverfahren",
   „Begutachtung nicht feststellbar"), counted each in a term of its own,
@@ -112,6 +112,15 @@ and the site search. What an entry holds, and the other areas:
   list breaks „one answer per list"), and rows only for a „nicht
   feststellbar" law with an Ausschussbegutachtung (it fixed the one case
   and left the rest unfindable).
+  A budget law's page says „Budgetverfahren" at its first station too,
+  pale, with `/zahlen`'s definition under the rail (maintainer, 10.12.2026;
+  `VorlageDetail.budgetProcedure`): it said „nicht feststellbar" while its
+  row said „Budgetverfahren". Decided from the item alone by the
+  classification's rule (`budgetExemptReason`: the curated table, the
+  title), so it needs no request. The answer is `/api/bundesgesetze`
+  (`FederalLawsOfPeriod`, `withoutDraft` and `others`; maintainer, the same
+  day): `/api/ohne-begutachtung` until then, whose name no longer said
+  what it held, keeps a 301.
 - **„Ohne Entwurf", whatever the sources (14.11.2026).** It holds at both
   levels (no Ministerialentwurf; no draft in Salzburg's register), and it
   never switches with the selection: „Ohne Ministerialentwurf" was false

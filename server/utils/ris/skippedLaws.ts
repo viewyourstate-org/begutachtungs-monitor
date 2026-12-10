@@ -199,7 +199,7 @@ export type SkippedClass =
   | { kind: 'consulted'; via: 'vorlage' | 'bgbl' | 'antrag' | 'ausschussantrag' }
   /* `item` and `title` (10.12.2026): the item the law came as, where the
    * period's lists hold it — the row under „Alle Arten" links it
-   * (`LawsWithoutBegutachtung.otherLaws`). Absent where none is known. */
+   * (`FederalLawsOfPeriod.others`). Absent where none is known. */
   | { kind: 'exempt'; reason: string; item?: CarryingItem; title?: string }
   | { kind: 'unknown'; reason: UnknownReason; item?: CarryingItem; title?: string }
   | { kind: 'none'; item: CarryingItem; title: string }
@@ -505,9 +505,9 @@ export interface RouteReach {
 
 /**
  * The list's rows of the classified laws (10.12.2026; the loop stood in
- * `skippedLawsService.ts` until then). `items`: the laws „ohne Begutachtung"
+ * `skippedLawsService.ts` until then). `withoutDraft`: the laws „ohne Begutachtung"
  * and with an Ausschussbegutachtung, the rows under „Ohne Entwurf".
- * `otherLaws`: the budget procedure and „nicht feststellbar", rows under
+ * `others`: the budget procedure and „nicht feststellbar", rows under
  * „Alle Arten" only, each with its item — a law without one has no page to
  * link and is no row.
  *
@@ -526,9 +526,9 @@ export function lawRowsOf(
   classified: readonly ClassifiedLaw[],
   gp: string,
   routes: RouteReach,
-): { items: LawWithoutBegutachtung[]; otherLaws: OtherFederalLaw[]; unmatched: boolean } {
-  const items: LawWithoutBegutachtung[] = []
-  const otherLaws: OtherFederalLaw[] = []
+): { withoutDraft: LawWithoutBegutachtung[]; others: OtherFederalLaw[]; unmatched: boolean } {
+  const withoutDraft: LawWithoutBegutachtung[] = []
+  const others: OtherFederalLaw[] = []
   const rowOf = (record: BgblRecord, item: CarryingItem, title: string) => ({
     bgblNumber: record.nummer,
     bgblDate: record.datum,
@@ -544,7 +544,7 @@ export function lawRowsOf(
     decidedAt: record.datumNationalrat,
   })
   const other = (record: BgblRecord, c: { item?: CarryingItem; title?: string }, consultation: OtherFederalLaw['consultation']) => {
-    if (c.item && c.title !== undefined) otherLaws.push({ ...rowOf(record, c.item, c.title), consultation, committee: null })
+    if (c.item && c.title !== undefined) others.push({ ...rowOf(record, c.item, c.title), consultation, committee: null })
   }
   /* Where the live match did not finish, a law that came without a
    * Vorlage after the table's day may be a draft's motion not matched
@@ -569,9 +569,9 @@ export function lawRowsOf(
       unmatched = true
       continue
     }
-    items.push({ ...rowOf(record, c.item, c.title), consultation: c.kind, committee: c.kind === 'committee' ? c.consultation : null })
+    withoutDraft.push({ ...rowOf(record, c.item, c.title), consultation: c.kind, committee: c.kind === 'committee' ? c.consultation : null })
   }
   const newestFirst = (a: { bgblDate: string; bgblNumber: string }, b: { bgblDate: string; bgblNumber: string }) =>
     b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true })
-  return { items: items.sort(newestFirst), otherLaws: otherLaws.sort(newestFirst), unmatched }
+  return { withoutDraft: withoutDraft.sort(newestFirst), others: others.sort(newestFirst), unmatched }
 }

@@ -159,12 +159,20 @@ export interface VorlageDetail {
   /**
    * The fact „ohne Begutachtung", true ONLY where the evidence carries it:
    * the law is among the period's laws without a Begutachtung
-   * (`getLawsWithoutBegutachtung`), or — a Vorlage not yet promulgated — the
+   * (`getFederalLaws`), or — a Vorlage not yet promulgated — the
    * second round's check found no draft (`none`). False in every other case,
    * including a check that did not answer in time: then the page says
    * nothing about it, neither way.
    */
   withoutBegutachtung: boolean
+  /**
+   * The budget procedure (10.12.2026, `budgetExemptReason`): the item's own
+   * number in the curated table or a title the rule names. The first
+   * station then says „Budgetverfahren", as the list's row does and
+   * `/zahlen` counts it, and not „nicht feststellbar". Decided from the item
+   * alone: no request, so it never waits or fails.
+   */
+  budgetProcedure: boolean
   /**
    * The committee's own consultation, read from the item's Verlauf
    * (`readCommitteeConsultation`) — an Ausschussbegutachtung. Where it is

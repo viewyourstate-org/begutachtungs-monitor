@@ -582,7 +582,7 @@ describe('draftCountLabel', () => {
       bgblNumber: `BGBl. I Nr. ${kind}-${consultation}`, bgblDate: '2026-03-31', title: 'T', decidedAt: null, committee: null, consultation,
       item: { kind, gp: 'XXVIII', inr: 1, citation: '1 d.B.', parliamentUrl: '' },
     })
-    const laws = { items: [law('rv', 'none'), law('antrag', 'none')], otherLaws: [law('rv', 'exempt'), law('antrag', 'unknown')] } as Parameters<typeof federalLawsOf>[0]
+    const laws = { withoutDraft: [law('rv', 'none'), law('antrag', 'none')], others: [law('rv', 'exempt'), law('antrag', 'unknown')] } as Parameters<typeof federalLawsOf>[0]
     expect(federalLawsOf(laws, '').map((l) => l.consultation)).toEqual(['none', 'none', 'exempt', 'unknown'])
     expect(federalLawsOf(laws, 'ohne').map((l) => l.consultation)).toEqual(['none', 'none'])
     expect(federalLawsOf(laws, 'ohne-vorlage').map((l) => l.item.kind)).toEqual(['rv'])

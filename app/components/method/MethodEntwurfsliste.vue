@@ -9,7 +9,7 @@
 -->
 <template>
   <dl>
-    <!-- The Bund's laws no draft's row holds (10.12.2026, `otherLaws`): rows
+    <!-- The Bund's laws no draft's row holds (10.12.2026, `others`): rows
          under „Alle Arten", so that every law with a page is found in the
          list; the one gap is said here. -->
     <div>

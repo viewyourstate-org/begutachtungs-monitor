@@ -59,6 +59,7 @@ import { listDe } from './geltendeFassung'
 import { landLawBegutachtungFacts } from './landLaw'
 import { motionRouteFactDe, namedInRvFactDe, namedInRvShortDe } from './outcomes'
 import { CARRIED_PART_FACTS_DE, ITEM_KIND_DE, RELATED_CONSULTED_FACTS_DE, carriedDraftsDe, draftNounDe, itemCopyDe, noRvReasonDe, relatedConsultedDe, relatedFollowUpDe } from './itemKind'
+import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
 
 export type StationId = 'entwurf' | 'begutachtung' | 'rv' | 'parlament' | 'bgbl'
 
@@ -1595,6 +1596,10 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   const related = d.itemKind === 'ausschussantrag' ? relatedFollowUpDe(d.relatedItems) : null
   // Only where the list classed the law `none` (`skippedLaws`; for a
   // committee's motion decision 2 of 14.11.2026) — else „nicht feststellbar".
+  // The budget procedure (10.12.2026): the class the list's row and
+  // `/zahlen` name, pale as a station without a Begutachtung; what it means
+  // opens under the rail (`bedingungen-budgetverfahren`).
+  if (d.budgetProcedure) return begutachtungStation([LAW_ROUTE_DE.exempt], 'not-walked')
   if (d.withoutBegutachtung) {
     const none = begutachtungStation(['ohne Begutachtung', 'kein Ministerialentwurf'], 'not-walked')
     return related ? { ...none, followUp: related } : none

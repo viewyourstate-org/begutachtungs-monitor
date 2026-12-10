@@ -12,7 +12,7 @@ import { ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { budgetExemptReason } from '#shared/utils/budgetExempt'
 import { itemPath, lawItemKindOf, parliamentItemUrl, rootCitation, vorlagePath } from '#shared/utils/procedureRoot'
 import { withinBudget } from '../http/budget'
-import { getLawsWithoutBegutachtung } from '../ris/skippedLawsService'
+import { getFederalLaws } from '../ris/skippedLawsService'
 import { enactmentOfItem } from './draftDetail'
 import { getCurrentGp, getDraftsForGp, getGegenstand } from './drafts'
 import { findPrecedingDraft } from './precedingDraft'
@@ -119,9 +119,9 @@ async function evidenceOfNoBegutachtung(
   const lawKind = lawItemKindOf(kind)
   if (!lawKind) return false
   if (promulgated) {
-    const laws = await withinBudget(getLawsWithoutBegutachtung(root.gp), EVIDENCE_BUDGET_MS)
+    const laws = await withinBudget(getFederalLaws(root.gp), EVIDENCE_BUDGET_MS)
     if (!laws?.available) return false
-    return laws.items.some((l) => l.item.kind === lawKind && l.item.gp === root.gp && l.item.inr === root.inr)
+    return laws.withoutDraft.some((l) => l.item.kind === lawKind && l.item.gp === root.gp && l.item.inr === root.inr)
   }
   // A committee's motion not yet promulgated: its check (`skippedLaws`,
   // decision 2 of 14.11.2026) runs on laws only, so no fact — the page says
@@ -172,5 +172,11 @@ export async function getVorlageDetail(root: VorlageRoot): Promise<VorlageDetail
   // says so, and „ohne Begutachtung" beside it would contradict it — the
   // list's own rule (`related-consulted`), read off the parent's record here.
   const withoutBegutachtung = evidence && !relatedItems.some((r) => r.consultedDraft)
-  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, relatedItems, carriedDrafts })
+  /* The budget procedure by the classification's own rule (10.12.2026), so
+   * the page says what the list's row says: the item's number in the
+   * curated table, or its title. */
+  const ityp = itemKind === 'initiativantrag' ? 'A' as const : 'I' as const
+  const budgetProcedure = lawItemKindOf(itemKind) !== null &&
+    budgetExemptReason(root.gp, [{ ityp, inr: root.inr }], [(content.title ?? '').trim()]) !== null
+  return assembleVorlageDetail({ root, itemKind, content, enactment, currentGp, withoutBegutachtung, budgetProcedure, relatedItems, carriedDrafts })
 }

@@ -186,7 +186,7 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 900 http://127.0.0.1:3000/a
 # list 81 and 101 (cached) and one list call for the period's Anträge — a
 # few MB. The running period only: an older one would build a third
 # station map on the 320 MB heap, and nobody needs it warm.
-ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/ohne-begutachtung
+ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/bundesgesetze
 # Tenth call since 11.11.2026: the Länder's laws without a draft in their
 # register — rows of /entwuerfe once a Land is chosen. After the Länder
 # lists above, whose registers and title search it reads (all held

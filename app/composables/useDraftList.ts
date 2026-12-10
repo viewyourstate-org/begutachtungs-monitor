@@ -22,7 +22,7 @@ import type {
   DraftSummary,
   LandCode,
   LandLawsResponse,
-  LawsWithoutBegutachtung,
+  FederalLawsOfPeriod,
   RisConsultation,
   RisConsultationKind,
 } from '#shared/types'
@@ -321,7 +321,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    * the options of „Ohne Entwurf" can be offered (`artUnavailable`).
    */
   const lawsWanted = computed(() => requests.value.bundLaws)
-  const lawsFetch = useFetch<LawsWithoutBegutachtung>('/api/ohne-begutachtung', {
+  const lawsFetch = useFetch<FederalLawsOfPeriod>('/api/bundesgesetze', {
     query: computed(() => ({ gp: span.value.gp || undefined })),
     lazy: true,
     server: false,
@@ -586,7 +586,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /**
    * „Ohne Entwurf": the list shows ONLY the procedures no draft preceded.
    * For the Bund, those without a Ministerialentwurf: the period's enacted
-   * laws from `/api/ohne-begutachtung` (station Bundesgesetzblatt) and the
+   * laws from `/api/bundesgesetze` (station Bundesgesetzblatt) and the
    * open Vorlagen that say „ohne Begutachtung" or „Ausschussbegutachtung"
    * (station Regierungsvorlage). For the Länder, the laws that say „ohne
    * Begutachtung" — Salzburg's only (`OHNE_LANDS`); the other chosen Länder
@@ -596,7 +596,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    *
    * Unavailable — with its reason, keeping its state, like „Stellungnahme
    * möglich" under „Bundesgesetzblatt" — without the Bund, and where the
-   * period cannot carry the claim (`LawsWithoutBegutachtung.gap`): then the
+   * period cannot carry the claim (`FederalLawsOfPeriod.gap`): then the
    * filter steps back and the list is what it is without it.
    */
   /**

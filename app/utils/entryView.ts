@@ -766,7 +766,7 @@ const LAW_NOTE_DE: Record<FederalLaw['consultation'], string> = {
  * A federal law that reached the Bundesgesetzblatt without a Begutachtung
  * — a row under the chip „Ohne Begutachtung" and under „Alle Arten" — or
  * another law of the period no draft's row holds (10.12.2026,
- * `LawsWithoutBegutachtung.otherLaws`): budget procedure or „nicht
+ * `FederalLawsOfPeriod.others`): budget procedure or „nicht
  * feststellbar", a row under „Alle Arten" only, its note the class.
  *
  * Zone 2 names the item the law came to the Nationalrat as — „Regierungs-

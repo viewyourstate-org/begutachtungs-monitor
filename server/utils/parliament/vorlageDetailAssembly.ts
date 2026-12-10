@@ -334,6 +334,8 @@ export interface VorlageDetailInputs {
   enactment: EnactmentInfo
   currentGp: string
   withoutBegutachtung: boolean
+  /** The budget procedure (`VorlageDetail.budgetProcedure`); absent: false. */
+  budgetProcedure?: boolean
   /** A motion's page: the drafts whose text it carries (`draftsCarriedBy` over the motion routes); absent or empty elsewhere. */
   carriedDrafts?: VorlageDetail['carriedDrafts']
 }
@@ -384,6 +386,7 @@ export function assembleVorlageDetail(input: VorlageDetailInputs): VorlageDetail
     // The item's own record outranks the list: a committee consultation is a
     // Begutachtung, so „ohne Begutachtung" is never said beside it.
     withoutBegutachtung: input.withoutBegutachtung && committeeConsultation === null,
+    budgetProcedure: input.budgetProcedure ?? false,
     committeeConsultation,
     gpEnded: gpHasEnded(root.gp, currentGp),
     draftPath: draft ? `/entwuerfe/${draft.gp}/${draft.inr}` : null,
