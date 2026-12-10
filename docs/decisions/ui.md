@@ -968,7 +968,16 @@ the reasoning in full stands in that component's header comment.
   `docs/research/laender-luecken.md`; three that said what a Land does
   (Archiv, Weg, Kundmachung) were recast into the thing needed, the other
   five stood so already. „Abstimmung" (05.12.2026) brought its own need:
-  the memo has no „Ziel" for „Landtagsbeschluss".
+  the memo has no „Ziel" for „Landtagsbeschluss". Since 10.12.2026 (maintainer)
+  every step has a need: „EU-Bezug" and „Texte" gained theirs, which the
+  memo does not name, and the four that said „im Registereintrag" (the
+  memo's word for a Land's list) name where the thing stands, beside the
+  draft or the Vorlage, since the Bund's row stands under them too;
+  „Abstimmung" reads „im Nationalrat oder Landtag". Rejected the same day,
+  after a mock: a page „Was der Monitor von den Quellen bräuchte" that
+  collected the needs. With the sources beside each need it said the
+  opened steps a second time, without them it held little more than they
+  do; a target in the maintainer's own voice belongs outside the site.
 - **One sheet per procedure on `/datenlage`, drawn by one component**
   (maintainer, 03.12.2026; built 04.12.2026, `shared/utils/datenlageSheet.ts`,
   `datenlageEu.ts`, `datenlageAnliegen.ts`). The blocks „Gesetzgebung der

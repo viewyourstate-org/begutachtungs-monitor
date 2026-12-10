@@ -176,7 +176,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('verordnungen'),
     question: 'Ob die Quelle neben Gesetzesentwürfen auch Verordnungsentwürfe zur Begutachtung veröffentlicht.',
     // §5 (Oberösterreich) and §6d (Kärnten, Tirol).
-    needed: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Registereintrag.',
+    needed: 'Jeder Verordnungsentwurf mit Beginn und Frist als Datum im Eintrag des Entwurfs.',
   },
   {
     key: 'archive',
@@ -219,6 +219,9 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     key: 'eu',
     ...stepName('eu'),
     question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches.',
+    // 10.12.2026 (maintainer): the memo names no „Ziel" here; the need follows from the
+    // cells, where the act stands mostly in running text.
+    needed: 'Im Entwurf die Nummer des EU-Rechtsakts, den er umsetzt, als eigene Angabe und nicht nur im Text.',
   },
   {
     key: 'frist',
@@ -249,7 +252,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('way'),
     question: 'Welche Regierungsvorlage und welcher Beschluss aus dem Entwurf wurden.',
     // §2 (Salzburg, Wien) and §6b (Kärnten).
-    needed: 'Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.',
+    needed: 'Beim Entwurf die Regierungsvorlage, die aus ihm wurde.',
   },
   // 05.12.2026, the maintainer's decision: the pages show a Klub's vote where the source
   // records it (`docs/decisions/framing.md`, „A Klub is named where the source names it"), so
@@ -261,19 +264,21 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     key: 'vote',
     ...stepName('vote'),
     question: 'Wie im Nationalrat oder im Landtag über den Beschluss abgestimmt wurde, nach Klubs.',
-    needed: 'Im Registereintrag der Vorlage die Abstimmung des Landtags, nach Klubs.',
+    needed: 'Bei der Vorlage die Abstimmung im Nationalrat oder Landtag, nach Klubs.',
   },
   {
     key: 'texts',
     ...stepName('texts'),
     question: 'Welche späteren Fassungen der Monitor mit dem Entwurf vergleichen kann.',
+    // 10.12.2026 (maintainer): as at „EU-Bezug", a need the memo does not name.
+    needed: 'Vorlage, Text des Ausschusses und Beschluss als eigene Dokumente, jedes mit einem Verweis auf den Entwurf.',
   },
   {
     key: 'kundmachung',
     ...stepName('kundmachung'),
     question: 'In welchem Gesetzblatt das Ergebnis kundgemacht wurde.',
     // §2 and §5.
-    needed: 'Im Registereintrag das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
+    needed: 'Beim Entwurf das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
   },
 ]
 
