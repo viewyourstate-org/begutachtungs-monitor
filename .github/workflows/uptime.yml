@@ -339,17 +339,19 @@ jobs:
           while IFS= read -r item; do
             [ -z "$item" ] && continue
             gp=${item%%/*}; nr=${item#*/}
-            # A reason where the demand was refused, "" where it was read and taken;
-            # "unread" where the Beilage was not read this time (late, failed, none
-            # as HTML yet) and "api" where the detail did not answer: both unknown.
+            # A reason where the demand was refused, "read" where it was read and
+            # taken; "unread" where the Beilage was not read this time (late, failed,
+            # none as HTML yet) and "api" where the detail did not answer: both
+            # unknown. "read" is said, never inferred: an empty answer gives jq no
+            # input, and it then prints nothing and exits 0.
             reason=$(curl -sS -L --max-time 60 --retry 1 --retry-delay 15 --retry-all-errors "${SITE}api/anliegen/$gp/volksbegehren/$nr" \
                        | jq -r 'if type != "object" or (has("root") | not) then "api"
                                 elif .wortlautUnreadable then .wortlautUnreadable.reason
-                                elif .wortlaut then ""
+                                elif .wortlaut then "read"
                                 else "unread" end' 2>/dev/null)
-            [ $? -ne 0 ] && reason=api
+            { [ $? -ne 0 ] || [ -z "$reason" ]; } && reason=api
             case "$reason" in
-              "") ;;
+              read) ;;
               api|unread) unknown="${unknown:+$unknown, }$nr d.B. $gp" ;;
               *) refused="${refused:+$refused, }$nr d.B. $gp ($reason)" ;;
             esac
