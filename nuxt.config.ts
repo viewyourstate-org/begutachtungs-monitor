@@ -154,7 +154,10 @@ export default defineNuxtConfig({
     // the header, the sitemap and the README, so it lands there. The old
     // anchors (#vergleich, #lesefassung …) have no target any more.
     '/so-funktionierts': { redirect: { to: '/wege', statusCode: 301 } },
-    '/begutachtungen': { redirect: { to: '/entwuerfe', statusCode: 301 } },
+    // The drafts' list was /entwuerfe until 10.12.2026; this rule led there
+    // until then and now leads to its successor, so no redirect leads to a
+    // redirect.
+    '/begutachtungen': { redirect: { to: '/bund', statusCode: 301 } },
     '/begutachtungen/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
     // The Begutachtungen without a Gegenstand had their own list for a few
     // hours on 17.09.2026 and their own detail path until 18.09.2026; the
@@ -164,9 +167,22 @@ export default defineNuxtConfig({
     // in the page, not in a second URL prefix that calls two thirds of the
     // corpus „weitere". Both rules: the bare path lands on the filter, and
     // everything beneath it — detail pages and their `.ics` — keeps its
-    // suffix.
-    '/weitere-entwuerfe': { redirect: { to: '/entwuerfe?art=verordnung', statusCode: 301 } },
+    // suffix. The bare path led to /entwuerfe?art=verordnung until
+    // 10.12.2026; the filter now lives on the Bund's list.
+    '/weitere-entwuerfe': { redirect: { to: '/bund?art=verordnung', statusCode: 301 } },
     '/weitere-entwuerfe/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
+    // The header turned from kinds to levels on 10.12.2026 (EU · Bund ·
+    // Länder), and the three lists it named moved with it. /entwuerfe held
+    // the Bund's and the Länder's drafts behind source chips; its successor
+    // is the Bund's list, which sends an old link that still carries
+    // ?quellen= on to the level it names (Nitro carries the query over).
+    // /anliegen held the Anliegen an das Parlament, now the Bund's half
+    // „Anliegen"; /eu-recht was the EU's page, now /eu. Exact paths only:
+    // the pages of one draft, Anliegen or act below them keep their
+    // addresses.
+    '/entwuerfe': { redirect: { to: '/bund', statusCode: 301 } },
+    '/anliegen': { redirect: { to: '/bund/anliegen', statusCode: 301 } },
+    '/eu-recht': { redirect: { to: '/eu', statusCode: 301 } },
     // `/suche` redirected onto `/entwuerfe` from 22.09. to 17.11.2026 and
     // is the site search again since (`app/pages/suche.vue`): an old
     // `/suche?q=` link now lands on every list's answer.
