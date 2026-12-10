@@ -18,10 +18,10 @@ export const EU_ACT_PATH_WORD: Record<'richtlinie' | 'verordnung' | 'beschluss' 
 }
 
 /**
- * Where the monitor's EU pages sit. The base flips to `/eu` with the rename
- * (the plan's step 6), and so it is written HERE ONCE: from now on no other
- * file writes it as a literal — a page, a link or a route builds its address
- * through `euPath`.
+ * Where the monitor's EU pages sit. The base would flip to `/eu` with the
+ * rename (the plan's step 6, set aside on 09.12.2026), and so it is written
+ * HERE ONCE: from now on no other file writes it as a literal — a page, a
+ * link or a route builds its address through `euPath`.
  */
 export const EU_BASE_PATH = '/eu-recht'
 

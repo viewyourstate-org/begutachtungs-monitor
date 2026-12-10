@@ -3,7 +3,7 @@ import { mailtoOf, reportMailtoOf } from '~/utils/contact'
 /**
  * The monitor's contact address and the `mailto:` links built on it
  * (17.11.2026). The address is configuration, so no page writes it out: the
- * site moves to another name, and a copy run by someone else has its own.
+ * site may move to another name, and a copy run by someone else has its own.
  *
  * `reportHref` carries the page the reader is on (`app/utils/contact.ts`
  * says why). Without the fragment: the server never sees it, and an

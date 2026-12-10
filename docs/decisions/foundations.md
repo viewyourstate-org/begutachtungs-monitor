@@ -369,8 +369,9 @@ holds, and the other areas: `docs/decisions.md`.
   text and `FassungVom` serves every reference date; a copy would be a sync
   job with no gain.
 - **Renaming the path word `/entwuerfe` now.** The address was renamed once
-  already, and a restructure with a country segment is planned: rename at
-  most once, then. Candidate for that day: `/verfahren` — a page is one
+  already, and a restructure with a country segment was planned and is set
+  aside (09.12.2026, „An address that goes away keeps working" above):
+  rename at most once, on the day of such a restructure. Candidate for that day: `/verfahren` — a page is one
   procedure, which holds for drafts that end, laws without a draft and
   Verordnungen, and the new pages' API already says `verfahren`.
   `/gesetze` is rejected: most drafts never become one.

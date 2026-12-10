@@ -70,14 +70,15 @@ import { EU_RAIL_DE } from './euRail'
  * object pages, so a country's ways and the EU's are two pages, and a
  * second country later gets a page of its own instead of sharing one.
  *
- * The country's id is its code as a path segment will carry it (`/at`, the
- * plan's step 6), taken from the configured Member State
+ * The country's id is its code as a path segment would carry it (`/at`, the
+ * plan's step 6, set aside on 09.12.2026), taken from the configured Member
+ * State
  * (`EU_MEMBER_STATE_ECI`, „AT"), never written here.
  */
 export const WEGE_STATE = EU_MEMBER_STATE_ECI.toLowerCase() as Lowercase<typeof EU_MEMBER_STATE_ECI>
 export type WegeJurisdiction = typeof WEGE_STATE | 'eu'
 
-/** The country's page of ways. It stays at `/wege` until step 6 moves the country's pages below its segment. */
+/** The country's page of ways. It stays at `/wege` unless step 6 moves the country's pages below its segment. */
 export const WEGE_PATH = '/wege'
 
 /** Each jurisdiction's page, by its address — the EU's built by the EU address helper, so step 6 moves it with the rest. */

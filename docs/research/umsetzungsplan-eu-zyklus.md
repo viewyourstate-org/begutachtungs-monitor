@@ -93,7 +93,9 @@ the three split procedures above, which may be why).
    an act: no field of the register joins an initiative to an act.
 5. The EU is a jurisdiction of its own. Its objects get one canonical home
    under `/eu`; a country holds a view onto it. The move happens together
-   with the rename to `viewyourstate.org/at`, not before.
+   with the rename to `viewyourstate.org/at`, not before. The rename is set
+   aside since 2026-12-09 (`docs/decisions/foundations.md`), and steps 5
+   and 6 wait with it.
 6. `/eu-recht` splits at that move: the overview stays Austria's view and
    becomes `/at/eu-recht`; everything below it moves to `/eu/…`.
 7. The portal's undocumented interface is used. The Commission is asked in
@@ -568,7 +570,7 @@ read), and stands a second time at the end of „Sammlung".
 ### Step 6 — the move to `/eu`, with the rename
 
 Part of the maintainer's dated task for the rename, not of this plan's
-schedule.
+schedule. The rename is set aside since 2026-12-09; this step waits with it.
 
 - The base flips from `/eu-recht` to `/eu`. `/eu-recht` itself becomes
   `/at/eu-recht`; every address below it answers one 301 to `/eu/…`, with

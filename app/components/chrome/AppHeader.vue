@@ -52,7 +52,8 @@ const navItems: readonly { label: string; to: string; also?: readonly string[] }
 const SEARCH = { label: 'Suche', to: '/suche' } as const
 
 /* The project's motto, the same in every language of the site. Two halves,
-   because the first is highlighted: it is the name the site moves to. */
+   because the first is highlighted: it is the name a move of the site would
+   give it (set aside on 09.12.2026, `docs/decisions/foundations.md`). */
 const MOTTO_NAME = 'view your state'
 const MOTTO_REST = ' – state your view'
 
@@ -89,8 +90,9 @@ function isItemActive(item: { to: string; also?: readonly string[] }): boolean {
       <div class="flex w-full items-center justify-between gap-1 pb-2 sm:w-auto">
         <!-- The motto under the wordmark (19.11.2026): it says what the name
              does not — the site is about taking part, not only watching —
-             and it is the name the site moves to (ViewYourState), so the
-             relaunch arrives as something readers already know. Inside the
+             and it carries the name a move of the site would give it
+             (ViewYourState; set aside on 09.12.2026), so that name would
+             arrive as something readers already know. Inside the
              link, so one target covers both lines: the link's name is its
              visible text plus a hidden „zur Startseite" (an `aria-label`
              would leave the motto out of the name, WCAG 2.5.3). English on a
@@ -113,8 +115,9 @@ function isItemActive(item: { to: string; also?: readonly string[] }): boolean {
           >§</span>
           <span class="font-heading text-lg leading-tight font-semibold">Begutachtungs-Monitor</span>
           <!-- The highlighter (yellow's one meaning) under the motto's first
-               half: „view your state" becomes the site's name (ViewYourState),
-               so the header points to it before the move. A stroke over
+               half: „view your state" is the name a move would give the
+               site (ViewYourState; set aside on 09.12.2026), and the header
+               points to it. A stroke over
                30–90 % of the line, not a filled box: lower, at 12 px it
                read as a thick underline through the descenders. The marked
                words in ink (13.5:1 on mark). -->

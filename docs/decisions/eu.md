@@ -169,7 +169,8 @@ The code names the EU rules D1 to D7; this is where they are defined
     asked when the act's page is, beside the Amtsblatt reference and cached
     a month like it. No prewarm line, no stored file.
   - **Every EU address is built by `euPath`** (`shared/utils/eu.ts`) below
-    one base, `/eu-recht` until the rename moves the acts to `/eu`.
+    one base, `/eu-recht` unless a rename moves the acts to `/eu` (set
+    aside, 09.12.2026).
 - **An EU page is a detail page** (15.11.2026): the rules of „The detail
   pages" (`docs/decisions/ui.md`) hold and are not restated here. The
   act's, the proposal's, the initiative's and the Citizens' Initiative's
