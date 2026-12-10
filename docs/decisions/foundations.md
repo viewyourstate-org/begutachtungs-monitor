@@ -7,7 +7,8 @@ paths:
   - "server/routes/**"
   - "deploy/**"
   - ".github/workflows/**"
-  - "app/composables/useDraftHalves.ts"
+  - "app/composables/{useDraftHalves,useLateFetch}.ts"
+  - "app/utils/fetchKey.ts"
   - "server/middleware/**"
   - "server/plugins/**"
   - "server/utils/pool.ts"
@@ -44,6 +45,21 @@ holds, and the other areas: `docs/decisions.md`.
   (`useDraftHalves.ts`); a cold Länder read was measured at up to 30 s.
   Rows that sort in later keep the reader's cut (`cutKeeping`), and the cut
   holds under a search query too.
+- **A fetch that can be switched off carries its on/off state in its key**
+  (10.12.2026, found in the build; `fetchKey`, `useLateFetch`). Nuxt keeps
+  one entry per key and gives every later registration the first one's
+  options, `enabled` included, until the last registration is disposed; on
+  an in-app page change the new page registers while the old one is still
+  mounted. So a registration that is switched off never shares a key with
+  one that is switched on: `fetchKey` builds the key from a namespace for
+  the call, the on/off state, the URL and the query (keys sorted,
+  `undefined` dropped), and two instances with the same state and query
+  still share one request. A flip of the state is a key change, which Nuxt
+  answers by moving the registration and fetching once, so no separate
+  watch on the flag. Measured in a browser before the fix: `/bund`, then an
+  in-app move to `/laender`, left the Länder's list on „Entwürfe werden
+  geladen …" with 0 rows after 9 s (a direct load showed 50), and the site
+  search's Länder group never loaded; after it, 50 rows on every move.
 - **Upstream calls identify themselves** with one `User-Agent`, retry twice
   on 5xx, and time out after 8 s per attempt, because timeout × 3 is how long
   an SSR render blocks before the error page.
@@ -110,7 +126,14 @@ holds, and the other areas: `docs/decisions.md`.
   newsletters and podcast notes do not expire. Its class in the page count
   (`zaehlung/klassen.ts`) stays, labelled „bis <date>" on `/zugriffe`, for
   the days already counted; the 301 itself is not counted, the successor's
-  page is. Old anchors are not mapped: the fragment never reaches the
+  page is. Where the same page moves, its class key moves with it and the
+  series goes on: the three list addresses of 10.12.2026 (`/entwuerfe` →
+  `/bund`, `/anliegen` → `/bund/anliegen`, `/eu-recht` → `/eu`; maintainer)
+  keep their keys under the new addresses, the Länder's lists and
+  `/eu/anliegen` got classes of their own, and until 10.12.2026 „Liste der
+  Entwürfe" counted the one list of Bund and Länder. An old link that
+  names sources (`?quellen=`) is sent on from `/bund` to the level it
+  names (`listPathOfSources`). Old anchors are not mapped: the fragment never reaches the
   server, and a section dissolved into the places it describes has no one
   target. A move to another host needs a path-keeping 301 from the old
   host, under which these rules still apply. The move to
@@ -381,10 +404,15 @@ holds, and the other areas: `docs/decisions.md`.
 - **Our own copy of the law in force** (for a page per law). RIS holds the
   text and `FassungVom` serves every reference date; a copy would be a sync
   job with no gain.
-- **Renaming the path word `/entwuerfe` now.** The address was renamed once
-  already, and a restructure with a country segment was planned and is set
-  aside (09.12.2026, „An address that goes away keeps working" above):
-  rename at most once, on the day of such a restructure. Candidate for that day: `/verfahren` — a page is one
+- **Renaming the path word `/entwuerfe` now.** The three LIST addresses
+  moved on 10.12.2026 by the maintainer's decision (`/bund`, `/laender`,
+  `/bund/anliegen`, `/eu`; every list address comes from
+  `shared/utils/levelPaths.ts`); the single pages keep their path word, and
+  `ANLIEGEN_PATH`, `EU_BASE_PATH` and `euPath(…)` are bases of single
+  pages only. The single pages' address was renamed once already, and a
+  restructure with a country segment was planned and is set aside
+  (09.12.2026, „An address that goes away keeps working" above): rename
+  them at most once, on the day of such a restructure. Candidate for that day: `/verfahren` — a page is one
   procedure, which holds for drafts that end, laws without a draft and
   Verordnungen, and the new pages' API already says `verfahren`.
   `/gesetze` is rejected: most drafts never become one.

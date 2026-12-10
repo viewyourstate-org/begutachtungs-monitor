@@ -3,6 +3,7 @@ paths:
   - "server/utils/parliament/anliegen*.ts"
   - "server/api/anliegen/**"
   - "app/pages/anliegen/**"
+  - "app/pages/bund/anliegen.vue"
   - "app/components/anliegen/**"
   - "app/utils/anliegenView.ts"
   - "shared/utils/anliegen.ts"
@@ -23,12 +24,14 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 - **A different object, not a sixth kind of draft.** A Petition, a
   parlamentarische Bürgerinitiative and a Volksbegehren need not end in a
   law and walk none of the five stations. They share no type, list or
-  address with the Entwürfe: `AnliegenRoot`, `/anliegen`,
-  `/anliegen/<gp>/<kind>/<nr>`, a rail of their own. The list read is their
+  address with the Entwürfe: `AnliegenRoot`, the list `/bund/anliegen`, the
+  pages `/anliegen/<gp>/<kind>/<nr>`, a rail of their own. The list read is their
   own too (three list-101 reads per period, each row asserted against the
-  requested type); `VOLKBG` never joins `getItemsForGp`. A header label of
-  its own, „Anliegen" (16.11.2026; the wordmark leads to the
-  homepage), and a door on the homepage.
+  requested type); `VOLKBG` never joins `getItemsForGp`. The Bund's half
+  „Anliegen" of the switch „Entwürfe | Anliegen" under the header's „Bund"
+  (maintainer, 10.12.2026, `LevelSwitch`; a header label of its own,
+  „Anliegen", from 16.11.2026 until then), and a door on the homepage under
+  „Bund".
 - **Why it is built although Parliament shows the same items:** the aim is
   one place from lawmaking to raising one's voice. The memo recommended
   linking only; the maintainer decided otherwise (14.11.2026).
@@ -70,11 +73,11 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   list sorts by the last step and never by outcome, every closed state has
   one colour. Since 07.12.2026 its column headers (on a phone a select)
   order it by Unterstützungen or Stellungnahmen too, either way round
-  (`?sort=`, `?reverse=1`, as on /entwuerfe): both count participation. A
+  (`?sort=`, `?reverse=1`, as on `/bund`): both count participation. A
   count not read, and a Volksbegehren's Unterstützungen, stand last in both
   directions, and while such a row is in view a line says why
   (`anliegenSortNotesDe`, 07.12.2026, maintainer's decision), as
-  /entwuerfe's „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
+  `/bund`'s „Gereiht sind nur …" does. Not by state, which is the outcome, and not A–Z
   (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
@@ -139,7 +142,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   stand in the period they arrived in, under „Alle" and on their own tab
   alike (07.12.2026, maintainer's decision; the tab listed all of them,
   whatever the period, until then, and counted them apart from „Alle"):
-  one list counts the same petitions one way, as /entwuerfe files a Land's
+  one list counts the same petitions one way, as `/laender` files a Land's
   draft by the Bund's period. An empty tab says the period holds none and
   points to the period of the newest one (the running period has none; the
   newest arrived on 05.04.2024). One arrived before the list's first
@@ -169,7 +172,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   as a group's act.
 - **The section is called „Anliegen an das Parlament"** since the Bundesrat's
   petitions are in it (one constant, `ANLIEGEN_SECTION_DE`); sentences about
-  the Nationalrat keep its name. The address stays `/anliegen`.
+  the Nationalrat keep its name. The list's address is `/bund/anliegen`
+  since 10.12.2026 (`BUND_ANLIEGEN_PATH`; `/anliegen` until then, which now
+  answers 301), and an Anliegen's page keeps `/anliegen/<gp>/<kind>/<nr>`
+  (`ANLIEGEN_PATH`, the base of single pages only).
 - **The list offers GP XXII to the running period** (15.11.2026), the
   periods the reader is measured on; there the Sammelbericht is a stage of
   its own in five spellings („Sammelbericht über die Petitionen Nr. … (N
@@ -244,7 +250,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   writes no Kurzinformation for an Anliegen, and the record's
   `description` is the title again with the presenting member's name. So:
   the topics as one line, as on a Ministerialentwurf (`anliegenTopicLine`),
-  each a link into `/anliegen` under that topic in the item's period (a
+  each a link into `/bund/anliegen` under that topic in the item's period (a
   Petition an den Bundesrat's: the one it arrived in), since the list
   filters by topic too (`docs/decisions/lists.md`, „Topics"); and never
   „Parlament und Demokratie" (`anliegenOwnTopics`), because Parliament gives

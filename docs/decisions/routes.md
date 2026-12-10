@@ -50,17 +50,18 @@ not yet followed, or the EU cycle, starts there.
   maintainer's decision). The Bundesrat's objection and a Volksabstimmung
   are events inside a station. Whatever does not fit is a different object
   and gets a rail of its own on a page of its own — an EU act under
-  `/eu-recht`, a Petition, Bürgerinitiative or Volksbegehren under
-  `/anliegen` (`docs/decisions/anliegen.md`). No sixth station.
+  `/eu-recht/…`, a Petition, Bürgerinitiative or Volksbegehren under
+  `/anliegen/…` (`docs/decisions/anliegen.md`). No sixth station.
 - **One page of ways per jurisdiction** (16.11.2026). The EU is a
   jurisdiction of its own, as for its object pages, so a country's ways and
   the EU's are two pages, and a second country gets a page of its own
   instead of sharing one with Austria. The country's page stays at `/wege`
   (Bund, Länder, Anliegen an das Parlament; of „Nicht im Monitor" the
   Volksbefragung and the Länder's instruments); the EU's stands at
-  `euWegePath()`, `/eu-recht/wege` until step 6 moves it to `/eu/wege` with
-  every other EU address (EU-Rechtsakt, Europäische Bürgerinitiative; the
-  Petition an das Europäische Parlament). Both are „Wege der Gesetzgebung";
+  `euWegePath()`, `/eu-recht/wege`, below the EU's single pages (moving them
+  to `/eu` was set aside, 09.12.2026; `/eu` is the EU's list page since
+  10.12.2026), with EU-Rechtsakt, Europäische Bürgerinitiative and the
+  Petition an das Europäische Parlament. Both are „Wege der Gesetzgebung";
   the H1 adds where („in Österreich", from `EU_MEMBER_STATE_NAME_DE`; „in der
   EU"), so the place never becomes part of the name. The EU's lede is its
   own: an act walks to „Geltung" or „Umsetzung", and a Citizens' Initiative

@@ -583,8 +583,35 @@ the reasoning in full stands in that component's header comment.
 
 ## Design and accessibility
 
-- **The header holds five labels: Entwürfe, Anliegen, EU-Recht, Wege,
-  Daten** (maintainer, 29.11.2026; `AppHeader`). „Daten" leads to `/daten`,
+- **The header is by level, top down: „EU · Bund · Länder · Wege · Daten",
+  and „Suche"** (maintainer, 10.12.2026; `AppHeader`, `SITE_LEVELS` and
+  `levelOfPath` in `shared/utils/levelPaths.ts`). Until 10.12.2026 it named
+  kinds and mixed two axes, „Entwürfe · Anliegen · EU-Recht · Wege · Daten".
+  Levels, because every reader in Austria knows the three words, where a
+  lay reader had needed three attempts to tell „Entwurf" from „Anliegen";
+  because a reader who lands on one draft's page from a search engine now
+  sees in the header at which level they are (58 % of 32,789 page views
+  from 31.10. to 10.12.2026 were single draft pages, 48 % the Bund's, 10 %
+  a Land's); and because each level's list then holds only controls that
+  apply to all its rows (`docs/decisions/lists.md`). Top down, EU, Bund,
+  Länder: `LEVELS` (`shared/utils/levels.ts`) already kept Bund and Länder
+  „top down, the order every grouping keeps", the Anliegen sheet of
+  `/datenlage` already ran EU, Bund, Länder, and it is the way a law
+  travels, which the monitor follows (the EU act, the federal draft, the
+  Land's law). The EU stood last until then because it was modelled as a
+  jurisdiction beside countries; with Austria the product (maintainer,
+  09.12.2026: no second country, no move to another domain) it is the top
+  of one ladder. `SITE_LEVELS` holds the three; `LEVELS` keeps the
+  country's two, since `/wege` draws a group per level. A label is current
+  on its level's lists and on every single page of that level
+  (`levelOfPath`): a Bund draft marks „Bund", a Salzburg draft „Länder", an
+  EU act „EU"; „Wege" is current on both routes pages. Measured 10.12.2026
+  (headless Chrome, system font, 14 px): the five labels take 171.9 px (EU
+  18.4, Bund 33.5, Länder 44.9, Wege 36.8, Daten 38.3) against 251.3 px
+  before; each link carries 8 px side padding, so „EU" is not an 18 px wide
+  target. What the row leaves at phone width is computed, to be
+  re-measured on the built header.
+  „Daten" (maintainer, 29.11.2026) leads to `/daten`,
   a page that lists the pages about the data with the question each
   answers, and is current on each of them; „Über" moved to the footer.
   A page, not a menu that opens: the names „Datenlage", „Genauigkeit",
@@ -596,18 +623,46 @@ the reasoning in full stands in that component's header comment.
   keep the short word. So `/daten` is one list without group headings
   (maintainer, 30.11.2026): four stood there for a day, most over a single
   page. Each of the pages carries „← Daten" above its title (maintainer,
-  30.11.2026; `BackLink`, `DATEN_BACK_DE`), as a draft carries „← Alle
-  Entwürfe": a reader who landed from a shared link finds its siblings.
+  30.11.2026; `BackLink`, `DATEN_BACK_DE`), as a single page carries the
+  way back to its level's list (next entry but one): a reader who landed
+  from a shared link finds its siblings.
   „Alle Daten" would promise a data set. `/daten` itself no longer links
-  `/ueber` (30.11.2026); the footer does. A sixth label fits at no phone width (measured at
-  320 and 360 px, the comment in `AppHeader`); a new one replaces one.
+  `/ueber` (30.11.2026); the footer does. A sixth label fit at no phone
+  width with the labels by kind (measured at 320 and 360 px, 29.11.2026);
+  a new one replaces one.
+- **„Entwürfe | Anliegen" is a switch between two pages of a level, not a
+  header label** (maintainer, 10.12.2026; `LevelSwitch`, `levelPartPath`).
+  Anliegen exist at every level, so they have no label of their own and
+  each level's page carries them. The EU's and the Bund's list pages open
+  with the switch above their title, two real pages with their own
+  address, title and server-rendered list: `/eu` and `/eu/anliegen`,
+  `/bund` and `/bund/anliegen`. The grid is the one `/wege` and
+  `/datenlage` already draw: the level against what the state proposes and
+  what people start. The Länder have no switch: the monitor reads no
+  Land's petitions, and one „Nicht im Monitor" sentence on `/laender` and
+  on each Land's page says so and points to the Anliegen table of
+  `/datenlage` (`LAENDER_ANLIEGEN_GAP_DE`). The switch speaks the header's
+  grammar a step larger: the current half in ink with a 2 px ink line, the
+  other in secondary ink with the hover line; ink, not blue, since the
+  current half is the one you cannot act on, and not heavier, so nothing
+  moves when the page changes. Cost, named: the Anliegen are one click
+  deeper (they drew about 3 % of page views, 31.10. to 10.12.2026).
+- **A single page leads back to its level's list** (maintainer,
+  10.12.2026; the addresses in `shared/utils/levelPaths.ts`): a Bund draft
+  to `/bund`, a Land's draft or law to that Land's list, an EU act or
+  proposal to `/eu`, a Commission initiative to `/eu#eu-fenster`, a
+  Citizens' Initiative to `/eu/anliegen`, an Anliegen to `/bund/anliegen`.
+  The pages keep their own addresses (`docs/decisions/foundations.md`,
+  „Renaming the path word `/entwuerfe`").
 - **A page's search title may differ from its name** (08.12.2026). The
   `<title>` and the link preview's title (`usePageSeo`) say in a reader's
   words what the page answers; the H1, the header's labels and every link
-  keep the page's name. A name like „Entwürfe" or „Wege der Gesetzgebung"
+  keep the page's name. A name like „Entwürfe des Bundes" or „Wege der Gesetzgebung"
   is the monitor's own word for the page; someone who does not know the
-  monitor searches in their own words. So `/entwuerfe` carries
-  „Gesetzesentwürfe von Bund und Ländern", and the routes pages carry
+  monitor searches in their own words. So each list of drafts carries its
+  level's (`PAGE_SEARCH_TITLE_DE`; a Land's list builds its own in
+  `draftListCopy.ts`; the one list of Bund and Länder carried
+  „Gesetzesentwürfe von Bund und Ländern" until 10.12.2026), and the routes pages carry
   their question (`WegePage.searchTitle`), which names the place: „Wie
   entsteht ein Gesetz in Österreich – und wo kann ich mich beteiligen?",
   the country from the configured Member State (maintainer, 08.12.2026),
@@ -630,10 +685,12 @@ the reasoning in full stands in that component's header comment.
   other way: the footer reads the list on every page, and an import of
   `wege.ts` or the search there put their code into every page's first
   load. The header's labels are the navigation's own shorter words and
-  stay in `AppHeader`. A row of `/zugriffe` that counts many pages („EU-Recht":
-  the overview and every act), a page that is gone or a file keeps its own
-  label there, and so do the two lists („Liste der Entwürfe"), whose single
-  pages are counted in rows beside them.
+  stay in `AppHeader`. A row of `/zugriffe` that counts many pages (the
+  EU's: its overview and every act), a page that is gone or a file keeps
+  its own label there, and so do the lists, whose single pages are counted
+  in rows beside them (until 10.12.2026 „Liste der Entwürfe" counted the
+  one list of Bund and Länder; `docs/decisions/foundations.md`, „An
+  address that goes away keeps working").
 - **Two hues, one meaning each.** Blue means „you can do something here",
   yellow is the highlighter. Selection is ink: a selected control is the one
   you cannot act on.
@@ -729,8 +786,8 @@ the reasoning in full stands in that component's header comment.
   for the drafts of `/zahlen`; written down here 06.12.2026, after a fold of
   laws was built a second time as a `dl` of its own). Wherever a page
   lists the drafts, Vorlagen or laws a figure counts, each is an `EntryItem`
-  in an `EntryList`, built from the same row view the list `/entwuerfe`
-  uses for that kind, so a law looks there as it looks in the list: a draft
+  in an `EntryList`, built from the same row view the lists of drafts
+  (`DraftListView`) use for that kind, so a law looks there as it looks in the list: a draft
   is a draft, a law is a law. The figure's own value per row stands in the
   count column, its dates in the state; where the rows carry no value, the
   list draws no count column (`EntryList`'s `countColumn` null; maintainer,
@@ -978,7 +1035,8 @@ the reasoning in full stands in that component's header comment.
   the member state's claim, `eu.md`); the Anliegen fourteen rows with marks under „EU",
   „Bund" and „Länder" over seven steps, „Eingebracht von" and
   „Unterstützungen" the item page's own words. The section's heading is
-  „Anliegen", the header's label: „Anliegen an das Parlament" is false for
+  „Anliegen", the word of the switch „Entwürfe | Anliegen" (the header's
+  label until 10.12.2026): „Anliegen an das Parlament" is false for
   a table with EU and Länder rows. **Each table is named by what it
   follows** (maintainer, 04.12.2026): „Entwürfe von Bund und Ländern",
   „Entwürfe der EU", „Anliegen". The two drafts' tables are named as a
@@ -1206,7 +1264,7 @@ the reasoning in full stands in that component's header comment.
   No spinning circle in a list: until then the circle stood beside the
   loading line and the stripe over stale rows, two signs for one thing.
   The stripe alone never carries an empty box, which without words reads
-  as an empty list. A late half of `/entwuerfe` or the homepage is said in
+  as an empty list. A late half of a list of drafts or the homepage is said in
   words beside the rows that stand and takes no stripe: those rows are no
   previous answer.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
@@ -1285,10 +1343,12 @@ the reasoning in full stands in that component's header comment.
   on reading after the browser gives up, so a second try usually finds the
   answer. While it asks again the line says „Die Entwürfe der Länder
   werden noch geladen." and holds the focus. A sentence per Land only
-  where the answer named that Land unreadable; none beside the Bund off,
-  where the list box says the failure with its own button. No further
+  where the answer named that Land unreadable; none on the Länder's lists,
+  which hold no Bund (10.12.2026), where the list box says the failure with
+  its own button. No further
   automatic retry: `$fetch` already retries a timeout once, so the reader
-  has waited two budgets (6 s each on the homepage, 30 s on `/entwuerfe`).
+  has waited two budgets (6 s each on the homepage, 30 s on the lists of
+  drafts).
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,
   never to a page from which the reader must find it. So every Parliament
@@ -1374,7 +1434,7 @@ the reasoning in full stands in that component's header comment.
   says what exists, never an open question and never a promise.
   „Umgesetzt" is a record, written once and
   never re-checked, so its sentence is followed, in the same paragraph, by
-  „Umgesetzt auf der Seite „Entwürfe“.", the page's name the link. When an
+  „Umgesetzt auf der Seite „Entwürfe des Bundes“.", the page's name the link. When an
   answer changes, the new one replaces it and `since` becomes its day;
   neither the page nor the data keeps the old one (the repository's
   history does). Behind the fold the
@@ -1454,6 +1514,29 @@ the reasoning in full stands in that component's header comment.
   highlighter points, it does not invite, and links without their blue lost
   the one convention every reader brings. Green collides with the diff's
   inserted green, violet with link blue.
+- **„Bund" first in the header, by use** (maintainer, 10.12.2026). The
+  Bund's pages draw 48 % of page views, the EU's about 8 %; but in a row
+  of five short words the first place costs little, and one order
+  everywhere is worth more.
+- **Länder · Bund · EU, nearest first** (maintainer, 10.12.2026). The
+  tables of `/rechtslage` and `/datenlage` lead with the Bund as the
+  fullest row and would have to flip, and the row would lead with the
+  level the monitor covers least completely.
+- **Keeping the kinds in the header and switching the level inside
+  „Entwürfe"** (maintainer, 10.12.2026). The header stays mixed, and the
+  Länder stay one click deeper.
+- **„Anliegen" as a sixth label beside the levels** (maintainer,
+  10.12.2026). Two axes again; Anliegen exist at every level, and the
+  European Citizens' Initiative would stand under what is otherwise the
+  Bund's list.
+- **A dropdown under each level's label for „Entwürfe" and „Anliegen"**
+  (maintainer, 10.12.2026). A label that opens a menu is a button among
+  links, the reason „Daten" became a page on 29.11.2026; it needs
+  JavaScript and an overlay on a phone, and saves no tap.
+- **A switch „Entwürfe | Anliegen" that swaps the table in place**
+  (maintainer, 10.12.2026). The two lists have different columns, filters
+  and feeds; each half needs its own address, title and server-rendered
+  list.
 - **A 16 px heading inside the source's summary** (until 03.12.2026). It
   stood 2 px under the sub-section's 18 px h3, and the two bold lines read
   as stacked without a step.
