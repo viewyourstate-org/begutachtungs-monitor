@@ -27,13 +27,15 @@
  * The Begutachtungen are asked newest Frist first and read until their Frist
  * ends before the period (RIS has no period filter for them,
  * `docs/api-exploration.md` §2), at most `BEGUT_MAX_PAGES` pages; the
- * Vorlagen by the Ministerrat's day (`regvSearchService.ts`).
+ * Vorlagen by the Ministerrat's day (`regvSearchService.ts`). Both in pages
+ * of 20, four at a time: RIS's time grows with the hits a page holds, and
+ * a common word took 4–7 s in pages of 100 (`readPagesUntil`).
  *
  * NOT CACHED, deliberately: the key would be the reader's input, hence
  * unboundedly many keys in a store production holds in RAM
- * (`cache/base.ts`). RIS answers in fractions of a second and the documents
- * underneath sit in the persistent layer anyway — what is cached is the
- * expensive, not the arbitrary.
+ * (`cache/base.ts`). The documents underneath sit in the persistent layer
+ * anyway — what is cached is the expensive, not the arbitrary. What a search
+ * still waits on is RIS's answer to it.
  */
 import type {
   BegutSearchEntry,
@@ -71,7 +73,8 @@ import { getRisBegutCorpus, getRisMapForGp } from '../ris/begutCorpus'
 import { attachFristStart } from '../ris/fristStart'
 import { mapWithConcurrency } from '../pool'
 import { getRisConsultation, inWindow } from '../ris/risOnly'
-import { asArray } from '../ris/risRecord'
+import { asArray, begutCollector } from '../ris/risRecord'
+import { PAGE_CONCURRENCY, readPagesUntil, risPageCount } from '../upstream/pages'
 import {
   RIS_API_BASE,
   RisEnvelopeError,
@@ -232,8 +235,10 @@ const fetchBegutDocument = defineCachedFunction(
   { name: 'begut-dokument-xml', base: DOCUMENT_CACHE, getKey: (url: string) => storageKeyOf(url), maxAge: PUBLISHED_DOCUMENT_TTL_S, swr: false },
 )
 
+/** Hits per page of the Begut search: RIS's time grows with them (`readPagesUntil`). */
+const BEGUT_PAGE_SIZE = 20
 /** How many pages of Begutachtungen one search reads: 500 records, about a period's worth of a common word. */
-const BEGUT_MAX_PAGES = 5
+const BEGUT_MAX_PAGES = 25
 
 /**
  * The document numbers RIS has for these words among the period's
@@ -252,38 +257,45 @@ const BEGUT_MAX_PAGES = 5
  * ‚Klimaschutz' gibt es nichts" would be this product's costliest lie.
  */
 async function searchBegutIds(terms: readonly SearchTerm[], from: string): Promise<{ ids: string[]; truncated: boolean }> {
-  const ids: string[] = []
   /* eslint-disable @typescript-eslint/no-explicit-any */
-  for (let page = 1; page <= BEGUT_MAX_PAGES; page++) {
-    const params = new URLSearchParams({
-      Applikation: 'Begut',
-      Suchworte: searchQueryString(terms),
-      'Sortierung.SortedByColumn': 'EndeBegutachtungsfrist',
-      'Sortierung.SortDirection': 'Descending',
-      DokumenteProSeite: 'OneHundred',
-      Seitennummer: String(page),
-    })
-    let result: any
+  const ask = async (extra: Record<string, string>): Promise<any> => {
+    const params = new URLSearchParams({ Applikation: 'Begut', Suchworte: searchQueryString(terms), ...extra })
     try {
-      result = await risJson<any>(`${RIS_API_BASE}?${params}`, { ...SEARCH_POLICY, accept: 'application/json' })
+      return await risJson<any>(`${RIS_API_BASE}?${params}`, { ...SEARCH_POLICY, accept: 'application/json' })
     } catch (cause) {
       if (cause instanceof RisEnvelopeError) {
         throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS hat einen Fehler gemeldet' })
       }
       throw createError({ statusCode: 502, statusMessage: 'Die Suche im RIS ist gerade nicht erreichbar', cause })
     }
-    const refs = asArray<any>(result.OgdDocumentResults?.OgdDocumentReference)
-    for (const r of refs) {
-      const id = String(r?.Data?.Metadaten?.Technisch?.ID ?? '')
-      if (id) ids.push(id)
-    }
-    const total = Number(result.OgdDocumentResults?.Hits?.['#text'] ?? 0)
-    const lastEnd = String(refs.at(-1)?.Data?.Metadaten?.Bundesrecht?.Begut?.EndeBegutachtungsfrist ?? '')
-    // Done: RIS has no more, or the last Frist on this page ended before the period.
-    if (page * 100 >= total || refs.length < 100 || (lastEnd && lastEnd < from)) return { ids, truncated: false }
   }
+  const fetchPage = (page: number) =>
+    ask({
+      'Sortierung.SortedByColumn': 'EndeBegutachtungsfrist',
+      'Sortierung.SortDirection': 'Descending',
+      DokumenteProSeite: 'Twenty',
+      Seitennummer: String(page),
+    })
+  const refsOf = (result: any) => asArray<any>(result?.OgdDocumentResults?.OgdDocumentReference)
+  const totalOf = (result: any) => Number(result?.OgdDocumentResults?.Hits?.['#text'] ?? 0)
+  // Done: RIS has no more, or the last Frist on this page ended before the period.
+  const isLast = (result: any, page: number) => {
+    const refs = refsOf(result)
+    const lastEnd = String(refs.at(-1)?.Data?.Metadaten?.Bundesrecht?.Begut?.EndeBegutachtungsfrist ?? '')
+    return page * BEGUT_PAGE_SIZE >= totalOf(result) || refs.length < BEGUT_PAGE_SIZE || (lastEnd !== '' && lastEnd < from)
+  }
+  const { pages, ended } = await readPagesUntil(fetchPage, (first) => risPageCount(totalOf(first), BEGUT_PAGE_SIZE), isLast, BEGUT_MAX_PAGES)
+  // Paging skips a record wherever it sends another twice, within a shared
+  // Frist day (`begutCollector`): that day is asked for whole, with the
+  // same words — a handful of records, one page. A day before the period
+  // is not asked: the caller keeps the period's own.
+  const collected = begutCollector()
+  for (const page of pages) collected.add(refsOf(page))
+  const repaired = await mapWithConcurrency(collected.takeRepeatedDays().filter((day) => day >= from), PAGE_CONCURRENCY, (day) => ask({ InBegutachtungAm: day, DokumenteProSeite: 'OneHundred' }))
+  for (const page of repaired) collected.add(refsOf(page))
+  const ids = collected.records('Descending').map((r) => r.id)
   /* eslint-enable @typescript-eslint/no-explicit-any */
-  return { ids, truncated: true }
+  return { ids, truncated: !ended }
 }
 
 /** The Begutachtungen of the period the corpus holds, open and closed — what was searched. */
@@ -523,7 +535,8 @@ export async function searchFullText(raw: string, gpParam: string | null): Promi
     return draft ? attachFristStart([reconcileActive(draft)], [map])[0]! : null
   }
 
-  const begutHits = await mapWithConcurrency(begutIds, LOCATE_CONCURRENCY, async (id, index): Promise<BegutSearchHit | null> => {
+  // Not awaited here: the passages in the Vorlagen are looked for beside these.
+  const begutLocated = mapWithConcurrency(begutIds, LOCATE_CONCURRENCY, async (id, index): Promise<BegutSearchHit | null> => {
     const detail = await getRisConsultation(id)
     // A record our corpus does not know yet (it is up to 20 h old): better
     // left out than shown as a row without a destination.
@@ -577,12 +590,17 @@ export async function searchFullText(raw: string, gpParam: string | null): Promi
     }
     return [{ record, entry }]
   })
-  const regvHitsResolved = await mapWithConcurrency(joined, LOCATE_CONCURRENCY, async ({ record, entry }, i): Promise<BegutSearchHit> => ({
+  const regvLocated = mapWithConcurrency(joined, LOCATE_CONCURRENCY, async ({ record, entry }, i): Promise<BegutSearchHit> => ({
     entry,
     ...(i < LOCATE_CAP
       ? await locate(regvDocuments(record), terms, tokens, budget, memo)
       : { place: null, designation: null, snippet: null, ministryOnly: false }),
   }))
+
+  // Side by side, they share the PDF budget by arrival: where it runs out,
+  // which hit still gets a place from a PDF is no longer decided in favour
+  // of the Begutachtungen.
+  const [begutHits, regvHitsResolved] = await Promise.all([begutLocated, regvLocated])
 
   /* One row per draft, law or Vorlage: a draft found in its Begutachtung and
    * in its Vorlage stands once, with the stronger evidence (a named place

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PAGE_CONCURRENCY, readPages, risPageCount } from '../server/utils/upstream/pages'
+import { PAGE_CONCURRENCY, readPages, readPagesUntil, risPageCount } from '../server/utils/upstream/pages'
 import { RisEnvelopeError } from '../server/utils/upstream/fetch'
 import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/nitroCache'
 
@@ -112,6 +112,52 @@ describe('readPages — the helper', () => {
     expect(risPageCount(101)).toBe(2)
     expect(risPageCount(1151)).toBe(12)
     expect(risPageCount(21, 20)).toBe(2)
+  })
+})
+
+describe('readPagesUntil — a read whose pages say where it ends', () => {
+  it('starts no page after the one that ended the read, drops those in flight, and keeps page order', async () => {
+    const asked: number[] = []
+    // Page 6 ends it; pages arrive in reverse order of their number within a wave.
+    const read = await readPagesUntil(
+      async (n) => {
+        asked.push(n)
+        await new Promise((r) => setTimeout(r, 10 - n))
+        return n
+      },
+      () => 25,
+      (n) => n === 6,
+      25,
+    )
+    expect(read).toEqual({ pages: [1, 2, 3, 4, 5, 6], ended: true })
+    // Page 1, then four at a time: pages 7 to 9 were already started beside 6, none after.
+    expect(Math.max(...asked)).toBeLessThanOrEqual(9)
+  })
+
+  it('a first page that ends the read costs one request', async () => {
+    const asked: number[] = []
+    const read = await readPagesUntil(async (n) => (asked.push(n), n), () => 25, () => true, 25)
+    expect(read).toEqual({ pages: [1], ended: true })
+    expect(asked).toEqual([1])
+  })
+
+  it('says the read was cut where no page ended it within the ceiling', async () => {
+    const read = await readPagesUntil(async (n) => n, () => 40, () => false, 5)
+    expect(read).toEqual({ pages: [1, 2, 3, 4, 5], ended: false })
+  })
+
+  it('fails the whole read when one page fails', async () => {
+    await expect(
+      readPagesUntil(
+        async (n) => {
+          if (n === 3) throw new Error('page 3')
+          return n
+        },
+        () => 9,
+        () => false,
+        9,
+      ),
+    ).rejects.toThrow('page 3')
   })
 })
 
@@ -326,7 +372,6 @@ describe('no paged read walks page by page by accident', () => {
     'ris/begutCorpus.ts': 'pauses 300 ms between pages on purpose — the whole Begut corpus, 46 pages, read unattended by the prewarm',
     'ris/bgblService.ts': 'a Bundesgesetzblatt year page runs to 3,6 MB; walking a dozen at once would hold them all on a 320 MB heap, and the walk rebuilds from cached pages',
     'harness/risKonsHistory.ts': 'harness-only; the harnesses set their own concurrency over laws, and a reader never waits on it',
-    'search/begutSearchService.ts': 'the full text reads Begut hits newest Frist first and stops at the first page that reaches before the period: page N decides whether page N+1 is needed, and RIS has no period filter for Begut',
   }
 
   it('reads through readPages, or names its reason', async () => {

@@ -379,8 +379,10 @@ and the site search. What an entry holds, and the other areas:
   Textgegenüberstellung, Vorblatt) and searches them, filtered by the
   Ministerrat's day; the Begutachtungen have no period filter, so they come
   newest Frist first and are read until a page reaches before the period,
-  500 at most, and a cut is said. A RegV record carries no d.B. number: a
-  cached index per period joins it by exact long title (RIS's `Titel`; its
+  500 at most, and a cut is said. Within a shared Frist day RIS pages
+  unstably, so a record sent twice marks a day where another was skipped,
+  and that day is asked again with the same words (`begutCollector`). A
+  RegV record carries no d.B. number: a cached index per period joins it by exact long title (RIS's `Titel`; its
   `Kurztitel` is the short name in a third of the records) to the law it
   became, then to Parliament's record of the Vorlage. Measured that day:
   186 of the 198 Vorlagen of GP XXVIII joined; of the twelve left, six are

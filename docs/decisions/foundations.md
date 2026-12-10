@@ -100,6 +100,13 @@ holds, and the other areas: `docs/decisions.md`.
   stay the loop's, and one failed page fails the read. Sequential on
   purpose, and named in `tests/pages.test.ts`: the Begut corpus (paced) and
   a Bundesgesetzblatt year (pages of up to 3.6 MB on a 320 MB heap).
+  A read that ends where a page's content says, not its count, does the
+  same through `readPagesUntil` (10.12.2026): the full text's
+  Begutachtungen, newest Frist first until one ends before the period. No
+  page after the ending one is started; up to three in flight are dropped.
+  RIS's time grows with the hits a page holds (Begut „Datenschutz": 10 a
+  page 0.4 s, 100 a page 3.5 s, five pages of 20 at once 1.7 s), so the
+  searches ask pages of 20.
 - **The current legislative period is never hardcoded without a fallback
   path.** Units and scripts say `aktuell` and `vorperiode`, because a roman
   numeral in a unit file turns wrong on the day nobody is looking.

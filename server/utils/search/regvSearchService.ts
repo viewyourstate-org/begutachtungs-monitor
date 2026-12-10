@@ -45,6 +45,14 @@ const INDEX_POLICY: UpstreamPolicy = { timeoutMs: 15_000, retries: 2, upstreamHo
 const SEARCH_POLICY: UpstreamPolicy = { timeoutMs: 20_000, retries: 0, upstreamHostsOnly: true }
 /** A period holds about 200 Vorlagen (198 in XXVIII by 10.12.2026); ten pages is a ceiling, not a budget. */
 const MAX_PAGES = 10
+/**
+ * The search reads pages of 20, side by side. RIS serves about 25 Vorlagen
+ * a second whatever the page size (10.12.2026: „Pflege", 65 hits, 2,3–3,4 s
+ * in pages of 10 or 20), but one page of 100 alone took 6,7 s
+ * („Datenschutz"). Fifty pages are the ceiling the index's ten of 100 are.
+ */
+const SEARCH_PAGE_SIZE = 20
+const SEARCH_MAX_PAGES = 50
 /** Parliament's records read at once for the second step: the lane of the Gegenstand reads caps them anyway. */
 const DESCRIPTION_CONCURRENCY = 4
 const INDEX_TTL_S = 60 * 60 * 6
@@ -139,10 +147,10 @@ export async function searchRegv(terms: readonly SearchTerm[], gp: string): Prom
   const win = windowParams(gp)
   if (!win) return []
   const url = (page: number) =>
-    `${RIS_API_BASE}?${new URLSearchParams({ Applikation: 'RegV', Suchworte: searchQueryString(terms), ...win, DokumenteProSeite: 'OneHundred', Seitennummer: String(page) })}`
+    `${RIS_API_BASE}?${new URLSearchParams({ Applikation: 'RegV', Suchworte: searchQueryString(terms), ...win, DokumenteProSeite: 'Twenty', Seitennummer: String(page) })}`
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const pages = await readPages((page) => risJson<any>(url(page), { ...SEARCH_POLICY, accept: 'application/json' }), (first) => risPageCount(totalOf(first)), MAX_PAGES)
+    const pages = await readPages((page) => risJson<any>(url(page), { ...SEARCH_POLICY, accept: 'application/json' }), (first) => risPageCount(totalOf(first), SEARCH_PAGE_SIZE), SEARCH_MAX_PAGES)
     const read = await Promise.all(Array.from({ length: pages.prefetched }, (_, i) => pages.get(i + 1)))
     return read.flatMap((page) => asArray(page?.OgdDocumentResults?.OgdDocumentReference).map(regvRecordOf).filter((r) => r !== null))
   } catch (cause) {
