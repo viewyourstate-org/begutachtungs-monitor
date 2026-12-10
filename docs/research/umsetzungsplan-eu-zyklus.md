@@ -575,11 +575,11 @@ schedule. The rename is set aside since 2026-12-09; this step waits with it.
 - The base flips from `/eu-recht` to `/eu`. `/eu-recht` itself becomes
   `/at/eu-recht`; every address below it answers one 301 to `/eu/…`, with
   no chain through `/at`.
-- The EU's „Wege der Gesetzgebung" (`/eu-recht/wege` since 16.11.2026,
-  built by `euWegePath()`) moves with the base to `/eu/wege`, and the
-  country's `/wege` to `/at/wege` with Austria's other pages
-  (`WEGE_PATH`; the header's „Wege" writes `/wege` too). Its page-view
-  class `eu-wege` and the sitemap follow the helper.
+- „Wege der Gesetzgebung" is one page since 10.12.2026, `/wege`, with the
+  EU's group first (`WEGE_PATH`; the EU's own page, `/eu-recht/wege` from
+  16.11.2026, answers 301 to it). It holds the EU's ways and Austria's, so
+  where it stands after the rename is open: this step named `/eu/wege`
+  and `/at/wege` for two pages.
 - The act page's last station becomes one block per country the instance
   covers; Austria's block is today's timeline and rows.
 - A country's facts keep pointing at the EU store; the EU store knows no
