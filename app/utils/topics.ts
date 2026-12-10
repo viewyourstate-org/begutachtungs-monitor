@@ -27,7 +27,7 @@ export const TOPIC_DE = {
   none: 'Noch ohne Thema',
   /** The link after the sentence on the untagged drafts in view. */
   untaggedLink: 'Noch ohne Thema ansehen',
-  /** A Land's chip while a topic is chosen (`SourceChips`), as the Ministerium's. */
+  /** Why a topic cannot narrow the Länder's rows, as the Ministerium's reason. */
   laenderReason: 'Länder-Entwürfe haben kein Thema des Parlaments',
   /** The button's reason under „Ohne Entwurf" (`coherentFilters` clears the choice there). */
   ohneReason: 'Gesetze und Vorlagen ohne Entwurf stehen unter keinem Thema',

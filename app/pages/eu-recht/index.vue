@@ -52,8 +52,8 @@
  *
  * NO SOURCE CHIPS (10.12.2026): the page is the source. The lists show
  * every act a draft of the Bund or of any Land carries out, and each row
- * says whose drafts they are. Until then the site's chips (`SourceChips`,
- * 06.11.2026) selected rows here as on every list, opening on the Bund
+ * says whose drafts they are. Until then the site's source chips
+ * (06.11.2026) selected rows here as on every list, opening on the Bund
  * alone; with the header by level this page answers for the EU's acts,
  * whoever carries them out. A Land the build could not read keeps its
  * sentence in the box's head (`incompleteNoteDe`).

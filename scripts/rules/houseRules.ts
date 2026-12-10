@@ -215,17 +215,15 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     why: 'No model call while a request is served (CLAUDE.md, gotchas).',
   },
   {
-    id: 'one-cookie',
-    // Browser storage too: /datenschutz says the site keeps nothing in the
-    // browser but the `quellen` cookie.
+    id: 'no-cookie',
+    // Browser storage too: /datenschutz says the site sets no cookie and
+    // keeps nothing in the browser. Until 10.12.2026 the one exception was
+    // `quellen`, the homepage's choice of Länder, which went with its chips.
     pattern: /useCookie\s*[<(]|setCookie\s*\(|document\.cookie|['"]set-cookie['"]|\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b/i,
     files: SOURCE,
     codeOnly: true,
-    except: [
-      { path: 'app/composables/useSourceChoice.ts', line: /useCookie/, why: 'The one cookie, `quellen`, named on /datenschutz.' },
-    ],
     enforced: true,
-    why: 'The one cookie is `quellen`, and nothing else is kept in the browser; anything more changes /datenschutz (CLAUDE.md, „Legal").',
+    why: 'The site sets no cookie and keeps nothing in the browser; anything changes /datenschutz (CLAUDE.md, „Legal").',
   },
   {
     id: 'nothing-from-private',

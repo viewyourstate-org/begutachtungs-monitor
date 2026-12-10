@@ -5,8 +5,8 @@ import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
 
 /**
  * Themen — the topics Parliament assigns a Ministerialentwurf, as tick
- * boxes in a list box's head (03.12.2026), beside `SourceChips`: on
- * `/entwuerfe` and in the homepage's open list. It replaced a select
+ * boxes in a list box's head (03.12.2026), on the Bund's list (in the
+ * homepage's open list too until 10.12.2026). It replaced a select
  * „Thema" in the „Filter" panel: a tick box per topic lets a reader with
  * two concerns choose both, and the control stands at what it changes.
  *
@@ -73,8 +73,8 @@ function toggle(value: string): void {
 
 <template>
   <div class="flex min-w-0 flex-wrap items-center gap-2">
-    <!-- The Länder button's grammar (`SourceChips`): a ticked chip while a
-         topic is chosen, an outline while none is. The label truncates
+    <!-- The grammar of the lists' Länder button (until 10.12.2026): a
+         ticked chip while a topic is chosen, an outline while none is. The label truncates
          where a long topic does not fit a 320 px line; the text stays whole
          in the button, so its name is the full value. -->
     <UButton

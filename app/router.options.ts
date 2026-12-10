@@ -5,8 +5,7 @@
  * One in front: a change of the query alone, on the same page, is a change
  * of state and not a navigation, and never scrolls. The pages write their
  * state into the query with `router.replace` — the list's filters
- * (`useDraftFilters`, the start page), the sources of a list (`quellen`,
- * `useSourceChoice`), an opened row of `/rechtslage` (`?zeile=`). Such a
+ * (`useDraftFilters`), an opened row of `/rechtslage` (`?zeile=`). Such a
  * write from a page reached by a deep link drops the hash, and Nuxt reads
  * „same path, hash gone" as a link to the top of the page: the reader
  * landed at the page header (02.10.2026, first met at the § comparison's

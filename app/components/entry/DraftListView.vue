@@ -33,7 +33,7 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
  * page `/entwuerfe`, which held the Bund and the Länder behind source chips;
  * split by level, each list's head holds only the controls that apply to its
  * rows, and the page fixes the sources (`bund`, `laender`) instead of
- * reading the reader's choice (`useSourceChoice`). The machinery below takes
+ * reading the reader's choice (a cookie until 10.12.2026). The machinery below takes
  * its sources as parameters already, so one Land, several, or the Bund alone
  * each get their period select, their „Art" options and their notes.
  *

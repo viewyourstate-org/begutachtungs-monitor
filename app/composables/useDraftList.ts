@@ -91,7 +91,7 @@ import type { DraftFilters } from '~/composables/useDraftFilters'
 import { fetchKey } from '~/utils/fetchKey'
 
 export function useDraftList(filters: DraftFilters, sources: {
-  /** The Bund is among the reader's sources (`useSourceChoice`). */
+  /** The Bund is among the list's sources (the page fixes them, `DraftListView`). */
   bund: Ref<boolean>
   laender: Ref<LandCode[]>
 }) {
@@ -138,8 +138,9 @@ export function useDraftList(filters: DraftFilters, sources: {
   })
 
   /**
-   * Where the rows come from (`useSourceChoice`, 22.10.2026): the Bund, and
-   * the Länder the reader chose — or one Land alone, with the Bund off.
+   * Where the rows come from (22.10.2026; fixed by the page since
+   * 10.12.2026, `DraftListView`): the Bund, or the Länder — all nine, or
+   * one Land alone.
    *
    * The Länder's drafts come running and closed, for the period used as a
    * TIME WINDOW: a draft belongs to GP XXVIII when its Begutachtung began

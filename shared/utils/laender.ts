@@ -79,44 +79,34 @@ export function landLawName(law: { shortTitle: string | null; title: string }): 
 
 /**
  * Where the lists' drafts come from: the Bund (Parliament's list and RIS),
- * and each Land the monitor reads. The reader's choice among them — since
- * 22.10.2026 the Bund too, so a list can show one Land alone.
+ * and each Land the monitor reads. A list's sources are fixed by its page
+ * since 10.12.2026 (the lists are by level); the codes name a feed's source
+ * and an old link's choice (`SOURCE_PARAM`).
  */
 export type SourceCode = 'bund' | LandCode
 
 /** Display order: the Bund first, then the Länder. */
 export const SOURCE_CODES: readonly SourceCode[] = ['bund', ...LAND_CODES]
 
-/** What a reader sees without having chosen: the lists as they were before the Länder. */
-export const DEFAULT_SOURCES: readonly SourceCode[] = ['bund']
-
 export const SOURCE_NAME: Record<SourceCode, string> = { bund: 'Bund', ...LAND_NAME }
 
-/** The URL parameter and the cookie that carry the choice. */
+/**
+ * The URL parameter that carried a choice of sources (22.10.2026). Nothing
+ * on the site chooses sources any more (10.12.2026: the lists are by level,
+ * and the homepage's Länder chips and their cookie went); an old link that
+ * names some is sent on to the level they name (`listPathOfSources`).
+ */
 export const SOURCE_PARAM = 'quellen'
-export const SOURCE_COOKIE = 'quellen'
-
-/** A year: a choice of sources is not something one makes weekly. */
-export const SOURCE_COOKIE_MAX_AGE_S = 60 * 60 * 24 * 365
 
 /**
  * `"bund,sbg"` → the known codes in display order, unknown ones dropped.
- * Null for a missing value or one that names no known source: the choice is
- * never empty (`useSourceChoice`), so an empty list cannot be a choice.
+ * Null for a missing value or one that names no known source.
  */
 export function parseSourceList(value: string | null | undefined): SourceCode[] | null {
   if (value === null || value === undefined) return null
   const wanted = new Set(value.split(',').map((v) => v.trim().toLowerCase()))
   const codes = SOURCE_CODES.filter((code) => wanted.has(code))
   return codes.length ? codes : null
-}
-
-export function formatSourceList(codes: readonly SourceCode[]): string {
-  return SOURCE_CODES.filter((code) => codes.includes(code)).join(',')
-}
-
-export function isDefaultSources(codes: readonly SourceCode[]): boolean {
-  return formatSourceList(codes) === formatSourceList(DEFAULT_SOURCES)
 }
 
 /**

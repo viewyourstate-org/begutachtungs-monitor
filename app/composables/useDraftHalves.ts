@@ -38,7 +38,7 @@ export function useDraftHalves(filters: {
   /** What the Länder half is asked for — a GP or a Land's own period. */
   laenderSpan: DraftFilters['laenderSpan']
   query: DraftFilters['query']
-  /** The Bund is among the reader's sources (`useSourceChoice`, 22.10.2026). */
+  /** The Bund is among the list's sources (22.10.2026; fixed by the page, `DraftListView`). */
   bund: Ref<boolean>
   /** A chosen Land can join this view (the page decides, `landUnavailable`). */
   wantsLaender: Ref<boolean>

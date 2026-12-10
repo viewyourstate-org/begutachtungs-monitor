@@ -10,7 +10,7 @@ import {
   submitterOfFile,
 } from '../server/utils/laender/salzburg'
 import { LandSourceError } from '../server/utils/laender/gate'
-import { formatSourceList, isDefaultSources, landDraftPath, landLawGroupTitle, landShortTitle, parseSourceList } from '../shared/utils/laender'
+import { landDraftPath, landLawGroupTitle, landShortTitle, parseSourceList } from '../shared/utils/laender'
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 const GESETZE = fixture('salzburg-gesetze-2026-10-22.html')
@@ -212,7 +212,7 @@ describe('Salzburg — the gate', () => {
   })
 })
 
-describe('the reader’s choice of sources', () => {
+describe('an old link\'s choice of sources', () => {
   it('reads the URL value in display order, and never as an empty choice', () => {
     expect(parseSourceList('w,bund')).toEqual(['bund', 'w'])
     expect(parseSourceList('SBG, xyz')).toEqual(['sbg'])
@@ -220,12 +220,6 @@ describe('the reader’s choice of sources', () => {
     expect(parseSourceList('')).toBeNull()
     expect(parseSourceList('xyz')).toBeNull()
     expect(parseSourceList(null)).toBeNull()
-    expect(formatSourceList(['w', 'bund'])).toBe('bund,w')
-  })
-
-  it('knows the default, which the address and the cookie leave out', () => {
-    expect(isDefaultSources(['bund'])).toBe(true)
-    expect(isDefaultSources(['bund', 'sbg'])).toBe(false)
   })
 })
 

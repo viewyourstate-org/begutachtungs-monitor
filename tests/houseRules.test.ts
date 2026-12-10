@@ -107,7 +107,7 @@ describe('house rules', () => {
       'word-anweisung': "const label = 'die Novellierungsanordnung'",
       'no-ts-ignore': '// @ts-ignore',
       'no-model-call-in-server': "import Anthropic from '@anthropic-ai/sdk'",
-      'one-cookie': "localStorage.setItem('seen', '1')",
+      'no-cookie': "localStorage.setItem('seen', '1')",
       // Assembled, or this file would break the rule it tests.
       'nothing-from-private': `readFileSync('${'private'}/outreach/x.md')`,
       'detail-section-shell': '<section id="x" class="page-section scroll-mt-6">',
@@ -131,8 +131,8 @@ describe('house rules', () => {
     expect(breaks('no-email-address', "x = 'vorname.nachname@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(true)
     expect(breaks('no-email-address', "export const SALZBURG_FILING_EMAIL = 'post@example.gv.at'", 'server/utils/laender/salzburg.ts')).toBe(false)
     expect(breaks('no-host-name', "const url = 'https://begutachtungs-monitor.at/feed'", 'server/utils/feeds.ts')).toBe(true)
-    expect(breaks('one-cookie', "setResponseHeader(event, 'Set-Cookie', c)")).toBe(true)
-    expect(breaks('one-cookie', "import { AsyncLocalStorage } from 'node:async_hooks'")).toBe(false)
+    expect(breaks('no-cookie', "setResponseHeader(event, 'Set-Cookie', c)")).toBe(true)
+    expect(breaks('no-cookie', "import { AsyncLocalStorage } from 'node:async_hooks'")).toBe(false)
     expect(breaks('nothing-from-private', `join(ROOT, '${'private'}', 'outreach')`)).toBe(true)
     expect(breaks('detail-section-shell', '<SectionHeading id="a-heading" anchor="a">A</SectionHeading>', 'app/components/land/LandLawPage.vue')).toBe(true)
     expect(breaks('detail-section-shell', '<DetailSection id="begutachtung" heading="Die Begutachtung">', 'app/components/land/LandLawPage.vue')).toBe(false)

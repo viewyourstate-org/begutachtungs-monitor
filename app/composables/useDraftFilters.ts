@@ -83,7 +83,7 @@ export interface DraftFilters {
 }
 
 export function useDraftFilters(sources: {
-  /** The Bund is among the reader's sources (`useSourceChoice`). */
+  /** The Bund is among the list's sources (the page fixes them, `DraftListView`). */
   bund: Ref<boolean>
   laender: Ref<LandCode[]>
 }, options: {
@@ -199,9 +199,10 @@ export function useDraftFilters(sources: {
   watch(begutachtung, (b) => { art.value = coherentFilters({ art: art.value, ministry: ministry.value }, b, false).art })
 
   // Keep the URL in sync with the filters (defaults stay out of the URL).
-  /* `quellen` is not this list's filter but the site's choice of sources
-   * (`useSourceChoice`), and the write-back must not drop it — except on a
-   * page whose address fixes the sources (`keepSources`). */
+  /* `quellen` is not this list's filter but an old link's choice of
+   * sources, which the Bund's list sends on to its level
+   * (`listPathOfSources`); the write-back keeps it only where `keepSources`
+   * says so. */
   function urlQueryWith(patch: Partial<DraftFilterValues>): LocationQueryRaw {
     const quellen = keepSources ? route.query[SOURCE_PARAM] : undefined
     return { ...draftUrlQuery({ ...current(), ...patch }), ...(quellen !== undefined ? { [SOURCE_PARAM]: quellen } : {}) }
