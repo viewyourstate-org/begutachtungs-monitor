@@ -3,6 +3,7 @@ import type { DraftStation } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
 import { formatNumberDe, todayIso } from '#shared/utils/format'
+import { risSource } from '#shared/utils/provenance'
 import {
   artSelectFor,
   artOptionReasonsFor,
@@ -579,6 +580,8 @@ const {
   entries,
   appliedArt,
 )
+/** Whether the full text quotes a passage anywhere on the page, its own rows or the list's: then its credit line stands. */
+const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
 
 /**
  * The count line on a phone (25.11.2026): past two terms it folds to the
@@ -1163,7 +1166,8 @@ const statementsSortNote = computed(() => {
     <!-- NO source line of its own, for the homepage's reason (03.10.2026):
          rows are facts, not documents, nothing is marked by us here, and the
          footer's „Quellen und Lizenzen" link (`/quellen`) is the page's
-         attribution. But the list's „Methode" (14.11.2026): what it leaves
+         attribution. A full-text passage on a row is credited by the
+         full-text block's own line below. But the list's „Methode" (14.11.2026): what it leaves
          out by design and how a row gets its span — the credit line's last
          item, alone, so it opens in place as on every other section
          (`SectionCredits` with no sources and nothing marked). Right under
@@ -1250,6 +1254,11 @@ const statementsSortNote = computed(() => {
         <!-- Proven is only that RIS has more hits, not that they belong to
              the period: the sentence says the cut, nothing more. -->
         <GapNote v-if="fullText?.truncated" kind="outOfScope" :text="`Begutachtungen mit diesem Wort nach den ${formatNumberDe(fullText?.readLimit ?? 0)} mit der jüngsten Frist. Mehr liest eine Suche nicht.`" class="mt-3 text-sm text-ink-secondary" />
+        <!-- The passages are RIS's documents, the highlighting ours
+             (10.12.2026, maintainer): the line covers the passages on the
+             list's rows above as well, which the list's own line, about
+             rows and not documents, does not. -->
+        <SectionCredits v-if="fullTextQuotes" :sources="[risSource('Fundstellen')]" />
       </template>
     </section>
 

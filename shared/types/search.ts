@@ -64,8 +64,10 @@ export interface BegutSearchHit {
   designation: string | null
   snippet: BegutSearchSnippet | null
   /**
-   * The word stands EXCLUSIVELY in a mention of a Ressort — in the
-   * Begleitschreiben's Verteiler, in a signature line.
+   * The word stands EXCLUSIVELY in a mention of a Ressort — in a signature
+   * line, a list of ministries. Until 10.12.2026 mostly the
+   * Begleitschreiben's Verteiler, which the search no longer reads
+   * (`docs/decisions/legal.md`).
    *
    * Every Begleitschreiben lists all ministries as recipients, so every
    * portfolio word hits every draft: „klima" returns a

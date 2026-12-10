@@ -128,7 +128,7 @@ const PDF_BUDGET = 48
 const PDF_MAX_BYTES = 16 * 1024 * 1024
 
 /** A record's document fields — exactly those `RisConsultationDetail` carries. */
-type DocumentKey = 'mainDocument' | 'explanations' | 'textComparison' | 'coverLetter'
+type DocumentKey = 'mainDocument' | 'explanations' | 'textComparison'
 
 /** A document as this search sees it: a label and a few URLs. */
 interface SearchDocument {
@@ -147,18 +147,23 @@ interface SearchDocument {
  * mentions the subject, the law text does not say it. The search therefore
  * stops at the first hit in this list: it names the strongest place, not all
  * of them.
+ *
+ * NOT THE BEGLEITSCHREIBEN (10.12.2026, maintainer): covering letters are
+ * linked, never fetched or parsed (`docs/decisions/legal.md`); the readable
+ * ones name an official's service address, and a snippet quoted a ministry's
+ * mailbox. Read since 19.09.2026 for the running records, the search took
+ * it to a whole period before the branch review caught it.
  */
 const DOCUMENT_ORDER: readonly { key: DocumentKey; label: string }[] = [
   { key: 'mainDocument', label: 'im Entwurfstext' },
   { key: 'explanations', label: 'in den Erläuterungen' },
   { key: 'textComparison', label: 'in der Textgegenüberstellung' },
-  { key: 'coverLetter', label: 'im Begleitschreiben' },
 ]
 
 /**
  * All documents of a record, in that ranking.
  *
- * THE FOUR NAMED ONES FIRST, because their label means something: „im
+ * THE THREE NAMED ONES FIRST, because their label means something: „im
  * Entwurfstext" says that what is meant to become law stands there, „in den
  * Erläuterungen" says the ressort mentions the subject. Then the rest the
  * record carries — and only since 22.09.2026 at all.
