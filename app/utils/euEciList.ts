@@ -1,6 +1,7 @@
 /**
  * The list „Jetzt unterstützbar: Europäische Bürgerinitiativen" on
- * `/eu-recht` (step 5 of the EU cycle, 15.11.2026), as words: every
+ * `/eu/anliegen` (step 5 of the EU cycle, 15.11.2026; on `/eu-recht` until
+ * 10.12.2026), as words: every
  * initiative the register lists in collection today, by the last day of its
  * collection, the soonest first.
  *
@@ -30,6 +31,17 @@ import { gapDe } from '#shared/utils/gaps'
 import { deadlineTone } from './deadlines'
 import type { EntryState } from './entryView'
 import { countCell, wordCell, type EuCountCell } from './euCountCell'
+
+/**
+ * The EU's Anliegen page (`/eu/anliegen`, 10.12.2026), its words beside the
+ * list's: what an Anliegen is against an Entwurf, then what the page holds,
+ * in the form of the Bund's (`ANLIEGEN_LIST_DE`). The title is the level's
+ * (`LEVEL_PAGE_NAME_DE`).
+ */
+export const EU_ANLIEGEN_PAGE_DE = {
+  definition: 'Anliegen kommen aus der Bevölkerung, nicht von der Kommission.',
+  lede: 'Europäische Bürgerinitiativen, die gerade Unterstützungen sammeln – und wo Sie jetzt unterstützen können.',
+} as const
 
 const DE = {
   heading: 'Jetzt unterstützbar: Europäische Bürgerinitiativen',

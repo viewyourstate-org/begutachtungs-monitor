@@ -1,6 +1,6 @@
 <!--
   How the list „Jetzt unterstützbar: Europäische Bürgerinitiativen" on
-  /eu is read (step 5 of the EU cycle, 15.11.2026) — the „Methode"
+  /eu/anliegen is read (step 5 of the EU cycle, 15.11.2026) — the „Methode"
   under it, in the style of `MethodEuFenster`. A `<dl>` in the caller's
   `prose-flow`, each term the answer itself (docs/decisions.md, „A method
   text is the credit line in full sentences").

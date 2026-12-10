@@ -6,6 +6,12 @@
  * to its page, where the drafts stand on one track. The header's lede is
  * one sentence and the link to the EU's ways (`LEDE`, `WEGE_LEAD`).
  *
+ * The EU's half „Entwürfe" of the switch „Entwürfe | Anliegen"
+ * (`LevelSwitch`, 10.12.2026): the Commission's open windows, the
+ * directives to transpose and the acts drafts carry out. The European
+ * Citizens' Initiatives, which come from the people and not from the
+ * Commission, are the other half, `/eu/anliegen`.
+ *
  * The list on the white sheet of every list of rows (`ListBox`, box
  * grammar): rows you operate — each links, five stand and the rest fold
  * in the site's idiom (`ListMore`). Everything that operates on it stands
@@ -71,13 +77,13 @@ import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_
 usePageSeo({
   title: EU_PAGE_TITLE_DE,
   description:
-    'Wozu die Europäische Kommission gerade Rückmeldungen entgegennimmt, welche Europäischen Bürgerinitiativen Unterstützungen sammeln, welche Richtlinien Österreich umzusetzen hat – und welche Entwürfe des Bundes und der Länder sie umsetzen.',
+    `Wozu die Europäische Kommission gerade Rückmeldungen entgegennimmt, welche Richtlinien ${EU_MEMBER_STATE_NAME_DE} umzusetzen hat – und welche Entwürfe des Bundes und der Länder sie umsetzen.`,
 })
 
 /* The lede: one sentence on what the page holds, and the way to the EU's
  * ways on a line of its own (16.11.2026). What each list shows, its own
  * lede says. */
-const LEDE = `Woran man sich in der EU gerade beteiligen kann, und welches EU-Recht ${EU_MEMBER_STATE_NAME_DE} umzusetzen hat.`
+const LEDE = `Woran man sich bei Vorhaben der EU-Kommission gerade beteiligen kann, und welches EU-Recht ${EU_MEMBER_STATE_NAME_DE} umzusetzen hat.`
 const WEGE_LEAD = 'So entsteht EU-Recht: '
 
 const { data, status, error, refresh } = useFetch<EuActsResponse>('/api/eu-recht', { lazy: true })
@@ -199,6 +205,9 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
   <div class="mx-auto w-full max-w-4xl">
     <!-- A list page, so the list's frame (`/entwuerfe`): its width, and the
          title with its lede in a header. -->
+    <!-- Entwürfe | Anliegen (`LevelSwitch`): this page is the EU's Entwürfe.
+         Placed as on `/bund`, before the header, so neither half moves. -->
+    <LevelSwitch level="eu" current="entwuerfe" class="mb-6" />
     <header>
       <h1 class="page-title">
         {{ EU_PAGE_TITLE_DE }}
@@ -216,11 +225,6 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
          15.11.2026): the windows open on the Commission's portal. Its own
          fetch and its own states, like the lists below. -->
     <EuFensterList />
-
-    <!-- The other way to take part at EU level now (step 5 of the EU cycle,
-         15.11.2026): the European Citizens' Initiatives in collection, from
-         the Commission's register. Its own fetch and its own states. -->
-    <EuEciList />
 
     <!-- From the directives' side (step 7 of the EU cycle): what has
          to be transposed, whether or not a draft exists. Its own fetch and

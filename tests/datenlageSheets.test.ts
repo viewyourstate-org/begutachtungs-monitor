@@ -451,7 +451,7 @@ describe('the links at the end of an opened row', () => {
     expect(datenlageAnliegenLinks('petition')[0]!.label).toBe('Petitionen')
   })
 
-  it('leads the European Citizens\' Initiative to its section of the EU page, named by its heading', () => {
+  it('leads the European Citizens\' Initiative to the EU\'s Anliegen page, named by its list\'s heading', () => {
     expect(datenlageAnliegenLinks('eci')).toEqual([DATENLAGE_ECI_LINK])
     expect(DATENLAGE_ECI_LINK.href).toBe(EU_BUERGERINITIATIVEN_HREF)
     expect(DATENLAGE_ECI_LINK.label).toBe(EU_ECI_LIST_DE.heading)

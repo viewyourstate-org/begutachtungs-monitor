@@ -23,7 +23,7 @@
  */
 import type { EuBuergerinitiativeResponse } from '#shared/types'
 import { EU_CITIZENS_INITIATIVE_PATH_WORD, EU_PAGE_TITLE_DE, euCitizensInitiativeAddress, euCitizensInitiativeReference, euPath } from '#shared/utils/eu'
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { EU_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_BUERGERINITIATIVE_DE as DE, euBuergerinitiativeView } from '~/utils/euBuergerinitiative'
 import { allRoutesLink } from '~/utils/spine'
@@ -67,7 +67,7 @@ usePageSeo({
   description: () => (view.value ? DE.seo.description(reference, view.value.status) : DE.seo.fallbackDescription),
 })
 
-const back = `${EU_PATH}#eu-buergerinitiativen`
+const back = EU_ANLIEGEN_PATH
 
 /* The state card's way out (16.11.2026): the EU's ways, the Citizens' Initiative's row marked. */
 const routesLink = allRoutesLink(wegHref('eu-buergerinitiative'))

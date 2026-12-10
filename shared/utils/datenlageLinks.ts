@@ -38,7 +38,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG } from './laender'
 import { EU_PAGE_TITLE_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, landListNameDe, landListPath } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, landListNameDe, landListPath } from './levelPaths'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
@@ -152,19 +152,19 @@ export function datenlageEuLinks(): DatenlageLink[] {
 const ANLIEGEN_ALL: readonly AnliegenKind[] = ['volksbegehren', 'petition-bundesrat']
 
 /**
- * The section of the EU's page that lists the European Citizens'
- * Initiatives, by its heading (`EU_ECI_LIST_DE.heading`) and anchor
- * (`EU_BUERGERINITIATIVEN_HREF`), both in `app/`; the test holds them.
+ * The EU's Anliegen page, which lists the European Citizens' Initiatives,
+ * by the list's heading (`EU_ECI_LIST_DE.heading`, in `app/`) and the
+ * page's address (`EU_BUERGERINITIATIVEN_HREF`); the test holds them.
  */
 export const DATENLAGE_ECI_LINK: DatenlageLink = {
   label: 'Jetzt unterstützbar: Europäische Bürgerinitiativen',
-  href: `${EU_PATH}#eu-buergerinitiativen`,
+  href: EU_ANLIEGEN_PATH,
 }
 
 /**
  * Where an opened row of the table „Anliegen" leads (03.12.2026): a kind of
- * the Bund to its list on `/bund/anliegen`, named by the list's tab; the European
- * Citizens' Initiative to its section of the EU's page. The Länder and the
+ * the Bund to its list on `/bund/anliegen`, named by the list's tab; the
+ * European Citizens' Initiative to the EU's Anliegen page. The Länder and the
  * petition to the European Parliament have no page of the monitor: none.
  */
 export function datenlageAnliegenLinks(row: string): DatenlageLink[] {

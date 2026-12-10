@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, EU_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, EU_ANLIEGEN_PATH, EU_PATH } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
@@ -1034,12 +1034,13 @@ export function wegCellLinkRest(row: Pick<WegMatrixRow, 'label' | 'stationLabels
   return `: ${at === row.label ? row.label : `${row.label}, ${at}`} – ${WEGE_COPY.openLink}`
 }
 
-/* The windows open on the Commission's portal and the Citizens' Initiatives
- * in collection, on the EU page (steps 3 and 5 of the EU cycle). Exported
- * for the homepage's doors (`app/utils/doors.ts`, 16.11.2026), which lead
- * to the same two lists. */
+/* The windows open on the Commission's portal, on the EU's page, and the
+ * Citizens' Initiatives in collection, on the EU's Anliegen page since
+ * 10.12.2026 (steps 3 and 5 of the EU cycle). Exported for the homepage's
+ * doors (`app/utils/doors.ts`, 16.11.2026), which lead to the same two
+ * lists. */
 export const EU_FENSTER_HREF = `${EU_PATH}#eu-fenster`
-export const EU_BUERGERINITIATIVEN_HREF = `${EU_PATH}#eu-buergerinitiativen`
+export const EU_BUERGERINITIATIVEN_HREF = EU_ANLIEGEN_PATH
 /* „Richtlinien, die Österreich umzusetzen hat" (`EuUmsetzungList`): where
  * the row „Richtlinie" leads since 16.11.2026. The open feedback windows,
  * where it led before, are the blue cells' matter and stand behind the two

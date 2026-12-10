@@ -31,7 +31,7 @@
  */
 import { DATEN_DE, DATEN_TITLE_DE } from './daten'
 import { EU_MEMBER_STATE_NAME_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
 
 /** The stem of every routes page's name; each name adds where. */
 export const WEGE_NAME_STEM_DE = 'Wege der Gesetzgebung'
@@ -42,6 +42,7 @@ export const PAGE_NAME_DE = {
   [BUND_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
   [LAENDER_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_PATH],
   [EU_PATH]: LEVEL_PAGE_NAME_DE[EU_PATH],
+  [EU_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
   '/wege': `${WEGE_NAME_STEM_DE} in ${EU_MEMBER_STATE_NAME_DE}`,
   '/eu-recht/wege': `${WEGE_NAME_STEM_DE} in der EU`,
   '/daten': DATEN_DE.title,

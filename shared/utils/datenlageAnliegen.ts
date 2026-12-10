@@ -492,10 +492,22 @@ type AnliegenRowKey = keyof typeof EU | keyof typeof BUND | AnliegenLand
 /** The Länder's summaries open with the gap sentence Wien's row carries (`DATENLAGE_ANLIEGEN_WIEN`): whose gap it is, the monitor's. */
 const LANDTAG_NOT_FOLLOWED = gapDe('outOfScope', 'Petitionen an den Landtag.')
 
+/**
+ * The petition to the European Parliament, said once (10.12.2026): its
+ * row's summary here, and the gap sentence under the Citizens' Initiatives
+ * on the EU's Anliegen page (`/eu/anliegen`), which links the portal
+ * between `linked` and `reason`.
+ */
+export const EP_PETITION_DE = {
+  object: 'Petitionen an das Europäische Parlament.',
+  linked: 'Der Monitor verlinkt das Petitionsportal des Europäischen Parlaments',
+  reason: 'Es bietet keine Schnittstelle und weist automatische Abfragen ab.',
+} as const
+
 /** Each row's summary (the survey's §3). The Länder's without the Landtag's adjective: the row names the Land. */
 const SUMMARY: Readonly<Record<AnliegenRowKey, string>> = {
   eci: `Der Monitor folgt jeder Europäischen Bürgerinitiative von der Registrierung bis zur Antwort der Kommission, mit den Unterstützungen insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}. Quelle ist das Register der Europäischen Bürgerinitiative.`,
-  'ep-petition': 'Der Monitor verlinkt das Petitionsportal des Europäischen Parlaments. Es bietet keine Schnittstelle und weist automatische Abfragen ab.',
+  'ep-petition': `${EP_PETITION_DE.linked}. ${EP_PETITION_DE.reason}`,
   petition: 'Der Monitor folgt Petitionen an den Nationalrat auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen sind die Liste der Gegenstände des Parlaments mit dem Verlauf jedes Gegenstands und die Liste der Beteiligungen mit den Zahlen der Unterstützungen und Stellungnahmen.',
   buergerinitiative: 'Der Monitor folgt parlamentarischen Bürgerinitiativen auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
   volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
