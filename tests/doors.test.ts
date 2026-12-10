@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AnliegenListResponse, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
+import type { AnliegenListResponse, LandCode, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
 import { BUND_ANLIEGEN_PATH, BUND_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
@@ -302,6 +302,22 @@ describe('the Länder\'s open list', () => {
   it('shows all nine while none is chosen, else the chosen, in the nine\'s order', () => {
     expect(laenderInView([])).toEqual([...LAND_CODES])
     expect(laenderInView(['w', 'sbg'])).toEqual(['sbg', 'w'])
+  })
+
+  /* A tick narrows, as with the topics: none ticked is all nine, one
+   * ticked is that one, unticking the last is all again. */
+  it('narrows by ticking: none is all, one is that one, unticking the last is all again', () => {
+    let chosen: LandCode[] = []
+    expect(laenderInView(chosen)).toHaveLength(LAND_CODES.length)
+    chosen = ['sbg']
+    expect(laenderInView(chosen)).toEqual(['sbg'])
+    chosen = ['sbg', 'w']
+    expect(laenderInView(chosen)).toEqual(['sbg', 'w'])
+    chosen = chosen.filter((l) => l !== 'w')
+    expect(laenderInView(chosen)).toEqual(['sbg'])
+    chosen = chosen.filter((l) => l !== 'sbg')
+    expect(laenderInView(chosen)).toEqual([...LAND_CODES])
+    expect(laenderInView([...LAND_CODES])).toEqual([...LAND_CODES])
   })
 
   it('states its number only once the Länder answered', () => {

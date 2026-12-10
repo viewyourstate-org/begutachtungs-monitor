@@ -59,12 +59,12 @@ import { formatNumberDe } from '#shared/utils/format'
  * No lead („Entwürfe von:"): the chips name themselves.
  *
  * THE LÄNDER ALONE (`laenderOnly`, 10.12.2026): the homepage's Länder box,
- * where the Bund has a group of its own. No „Bund" chip, and the same
- * stored choice read the other way round: no Land chosen is all nine in
- * view („Länder: alle"), a chip is ticked while its Land is in view, and
- * unticking the last chosen one returns to all. „Alle Länder" then goes
- * back to all and is locked while all are in view: pressing it there could
- * only mean none, which is all again. `counts`: each Land's open drafts,
+ * where the Bund has a group of its own. No „Bund" chip, and the rule of
+ * „Themen" (`TopicChips`): a tick NARROWS. None ticked is all nine in view
+ * („Länder: alle"), ticking a Land chooses it, so a reader who wants one
+ * Land ticks one, and unticking the last returns to all. So no „Alle
+ * Länder" chip, as there is no „Alle Themen": nothing ticked is all. The
+ * stored value keeps its format (`bund,sbg`). `counts`: each Land's open drafts,
  * shown in its chip as `TopicChips` shows a topic's rows. Without the prop
  * the component behaves as before.
  */
@@ -79,18 +79,8 @@ const props = defineProps<{
 
 const { chosen, laender, isLocked, toggle, setLaender } = useSourceChoice()
 
-/** A Land in view: chosen, or — Länder only — none chosen. */
-const inView = (land: LandCode) => laender.value.includes(land) || (props.laenderOnly === true && laender.value.length === 0)
 /** Länder only: the chosen narrow the view (all nine chosen narrow nothing). */
 const narrowed = computed(() => laender.value.length > 0 && !(props.laenderOnly && laender.value.length === LAND_CODES.length))
-
-/** Länder only, all in view: unticking one keeps the other eight. */
-function toggleLand(land: LandCode): void {
-  if (props.laenderOnly && laender.value.length === 0) setLaender(LAND_CODES.filter((l) => l !== land))
-  else toggle(land)
-}
-
-const ALL_IN_VIEW = 'Die Liste zeigt bereits alle Länder'
 
 const LOCKED = 'Ohne andere Quelle bleibt der Bund ausgewählt'
 
@@ -126,7 +116,7 @@ const longLabel = computed(() => laenderLabel(4))
  * as two more items without a box, a disabled one as broken, and clearing
  * is one or two presses anyway.
  */
-const allLaender = computed(() => laender.value.length === LAND_CODES.length || (props.laenderOnly === true && laender.value.length === 0))
+const allLaender = computed(() => laender.value.length === LAND_CODES.length)
 
 /** The one reason when every Land is out of this view for the same one. */
 const allUnavailable = computed(() => {
@@ -178,25 +168,15 @@ const allUnavailable = computed(() => {
       aria-label="Länder"
       class="flex basis-full flex-wrap items-center gap-2 border-l-2 border-baseline pl-3"
     >
-      <ToggleChip
-        v-if="laenderOnly"
-        :pressed="allLaender"
-        :mixed="narrowed"
-        :locked="allLaender ? ALL_IN_VIEW : null"
-        class="me-2"
-        @toggle="setLaender([])"
-      >
-        Alle Länder
-      </ToggleChip>
-      <ToggleChip v-else :pressed="allLaender" :mixed="laender.length > 0" class="me-2" @toggle="setLaender(allLaender ? [] : LAND_CODES)">
+      <ToggleChip v-if="!laenderOnly" :pressed="allLaender" :mixed="laender.length > 0" class="me-2" @toggle="setLaender(allLaender ? [] : LAND_CODES)">
         Alle Länder
       </ToggleChip>
       <ToggleChip
         v-for="land in LAND_CODES"
         :key="land"
-        :pressed="inView(land)"
+        :pressed="laender.includes(land)"
         :unavailable="props.unavailable?.[land] ?? null"
-        @toggle="toggleLand(land)"
+        @toggle="toggle(land)"
       >
         {{ LAND_NAME[land] }}<template v-if="props.counts?.[land] !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(props.counts[land]!) }}</span></template>
       </ToggleChip>
