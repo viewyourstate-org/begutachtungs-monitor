@@ -2,7 +2,7 @@
 // Screenshot a page at true desktop and phone widths with the installed
 // Google Chrome, over the DevTools protocol, and report horizontal overflow.
 //
-//   node shot.mjs <url> <outdir> [--widths=1280,390] [--selector=<css>] [--full]
+//   node shot.mjs <url> <outdir> [--widths=1280,390] [--selector=<css>] [--full] [--wait=<ms>]
 //
 // Why CDP and not `chrome --screenshot`: the window has a minimum width of
 // about 500 px, so a "390 px" shot from the command line is a crop of a
@@ -88,7 +88,7 @@ for (const width of widths) {
   const loaded = once('Page.loadEventFired')
   await send('Page.navigate', { url })
   await loaded
-  await sleep(1500) // hydration and async lists
+  await sleep(Number(opt.wait ?? 1500)) // hydration and async lists; `--wait=<ms>` for a slower answer
   // The dev server's floating Nuxt DevTools pill would cover content.
   await send('Runtime.evaluate', { expression: `document.querySelectorAll('#nuxt-devtools-container, nuxt-devtools-frame').forEach((el) => el.remove())` })
   const { result } = await send('Runtime.evaluate', {
