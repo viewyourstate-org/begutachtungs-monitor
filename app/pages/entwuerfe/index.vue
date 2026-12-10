@@ -1222,7 +1222,7 @@ const statementsSortNote = computed(() => {
              Begutachtungen were cut (the gap lines below). What the filters
              took away is said by the line below. -->
         <p
-          v-else-if="!fullTextFilteredOut && !fullText.vorlagenUnread && !fullText.truncated && !fullText.vorlagenUnjoined"
+          v-else-if="!fullTextFilteredOut && !fullText.vorlagenUnread && !fullText.truncated && !fullText.vorlagenUnjoined && !fullText.vorlagenUnplaced"
           class="mt-3 text-sm text-ink-secondary"
         >
           „{{ qDebounced }}“ kommt in den Dokumenten {{ fullTextCorpus }}
@@ -1245,8 +1245,11 @@ const statementsSortNote = computed(() => {
              (10.12.2026): each a gap sentence of its own, never folded into
              „kommt nicht vor". -->
         <GapNote v-if="fullText?.vorlagenUnread" kind="unavailable" text="der Volltext der Regierungsvorlagen. Gesucht ist nur in den Begutachtungen." class="mt-3 text-sm text-ink-secondary" />
+        <GapNote v-if="fullText?.vorlagenUnplaced" kind="unavailable" :text="`zu welcher Seite ${countLabelDe(fullText?.vorlagenUnplaced ?? 0, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort ${fullText?.vorlagenUnplaced === 1 ? 'gehört' : 'gehören'}.`" class="mt-3 text-sm text-ink-secondary" />
         <GapNote v-if="fullText?.vorlagenUnjoined" kind="outOfScope" :text="`${countLabelDe(fullText?.vorlagenUnjoined ?? 0, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort, die der Monitor keiner seiner Seiten zuordnen kann.`" class="mt-3 text-sm text-ink-secondary" />
-        <GapNote v-if="fullText?.truncated" kind="outOfScope" text="weitere Begutachtungen mit diesem Wort. Eine Suche liest die 500 mit der jüngsten Frist." class="mt-3 text-sm text-ink-secondary" />
+        <!-- Proven is only that RIS has more hits, not that they belong to
+             the period: the sentence says the cut, nothing more. -->
+        <GapNote v-if="fullText?.truncated" kind="outOfScope" :text="`Begutachtungen mit diesem Wort nach den ${formatNumberDe(fullText?.readLimit ?? 0)} mit der jüngsten Frist. Mehr liest eine Suche nicht.`" class="mt-3 text-sm text-ink-secondary" />
       </template>
     </section>
 

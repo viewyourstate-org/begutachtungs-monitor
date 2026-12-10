@@ -1,5 +1,5 @@
 import type { FederalLaw } from './dashboard'
-import type { DraftSummary } from './drafts'
+import type { DraftStation, DraftSummary } from './drafts'
 import type { RisConsultation } from './ris'
 
 /* ------------------------------------------------------------------ *
@@ -45,6 +45,10 @@ export interface SearchVorlage {
   /** Einlangen im Nationalrat, ISO; null where the list gives none. */
   date: string | null
   itemKind: 'regierungsvorlage' | 'staatsvertrag'
+  /** Where its row stands, by list 101's status (`stationFor`), as an open Vorlage's row does. */
+  station: DraftStation
+  /** Open for Stellungnahmen by its own record (`getOpenVorlagen`); false outside the running period; null where the record did not answer. */
+  open: boolean | null
 }
 
 export interface BegutSearchHit {
@@ -71,6 +75,12 @@ export interface BegutSearchHit {
    * dozens of §§, the name IS the subject.
    */
   ministryOnly: boolean
+  /**
+   * False where the hit's documents were not read for a place (10.12.2026):
+   * past `LOCATE_CAP`, so place and snippet are null without the documents
+   * having been searched — no sentence about where the word stands.
+   */
+  located: boolean
 }
 
 export interface BegutSearchResponse {
@@ -90,8 +100,24 @@ export interface BegutSearchResponse {
    * (`regvJoin.ts`): counted and said, never shown as a row.
    */
   vorlagenUnjoined: number
-  /** The Vorlagen could not be searched just now (their index or RIS did not answer): said, never a „kommt nicht vor". */
+  /**
+   * Regierungsvorlagen RIS found whose page cannot be told just now
+   * (10.12.2026): the index that joins them, or the station map that leads
+   * one to its draft, did not answer in time or was built incomplete. A gap
+   * of the moment, never counted as „no page" (`vorlagenUnjoined`).
+   */
+  vorlagenUnplaced: number
+  /** The Vorlagen could not be searched just now (RIS did not answer): said, never a „kommt nicht vor". */
   vorlagenUnread: boolean
   /** The Begutachtungen' hits ran past what one search reads (`BEGUT_MAX_PAGES`): said, so „kommt nicht vor" never stands on a cut. */
   truncated: boolean
+  /** How many Begutachtungen one search reads at most, for the sentence that says a cut. */
+  readLimit: number
+  /**
+   * Whether the draft hits carry their chain (the period's station map in
+   * time, and a period whose links exist, `mayClaimOutcome`). Without it the
+   * list does not filter its drafts by station, and neither does the page
+   * its hits.
+   */
+  chainsKnown: boolean
 }

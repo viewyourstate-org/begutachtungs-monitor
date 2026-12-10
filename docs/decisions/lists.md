@@ -391,7 +391,22 @@ and the site search. What an entry holds, and the other areas:
   the draft's row, a law on its law row, else a row of the Vorlage itself
   (`viewOfSearchVorlage`); a hit and a row that lead to the same page are
   one (`splitByListed`). Status, station, Art and Ministerium cut a hit as
-  they cut its row (`fullTextHits.ts`); a span of the reader's own, a
+  they cut its row: a hit whose row the list shows is matched to it first
+  and always kept, since the list's own predicates let the row through;
+  only the rest are cut, by the list's rules for their kind, shared with
+  the server where it filters (`fullTextHits.ts`, `canParticipate`,
+  `draftMinistryCodes`). A draft hit carries its chain as the list's row
+  does, and a Vorlage its station and whether its own record takes
+  Stellungnahmen. Until the branch review (10.12.2026) a parallel rule set
+  cut hits whose rows stood right above, and the page said the filters hid
+  them. An earlier period's read starts at its own first page, found by
+  halving: from page 1 a common word's later hits filled the 500. Two
+  kinds of Vorlage without a row are said apart: one the complete join
+  leaves without a page („Nicht im Monitor") and one whose page the reads
+  of the moment cannot tell — the index, the station map or the laws not
+  at hand, an index entry left undecided („Gerade nicht abrufbar",
+  `placeVorlagen`). Hits past the cap of documents read get no place and
+  no sentence about one (`located`). A span of the reader's own, a
   Land's own period, „Setzt EU-Recht um" and the options of laws that came
   as a motion or from a Land do not run it. Said, never silent: Vorlagen
   RIS found that join to no page („Nicht im Monitor"), Vorlagen that could

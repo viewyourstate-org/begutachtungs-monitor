@@ -1,11 +1,21 @@
 /**
  * A full-text hit as the list knows its row (10.12.2026): the row itself,
- * where it stands, whether it is open and which ministry it names — each by
- * the rule the list applies to that kind, so the filters cut a hit as they
- * cut its row (`useFullTextSearch`).
+ * and whether the list's filters would show it.
+ *
+ * A hit whose row the list shows needs none of this: it lends its evidence
+ * to that row, which the list's own predicates have already let through
+ * (`useFullTextSearch`, split first). The rules here are for the rest, the
+ * hits that stand as rows of their own below the list, and they are the
+ * list's rules, not a second set: `canParticipate` and `draftMinistryCodes`
+ * are the server's for its drafts, a RIS record stands under „Begutachtung"
+ * and, once promulgated, under „Bundesgesetzblatt" too (`risList.ts`), and a
+ * Vorlage where its list-101 status puts it, open by its own record
+ * (`SearchVorlage`). A parallel set cut hits whose rows stood in the list
+ * (branch review, 10.12.2026).
  */
-import type { BegutSearchEntry, DraftStation } from '#shared/types'
+import type { BegutSearchEntry, DraftStation, DraftStatus } from '#shared/types'
 import { lawRow, meRow, risRow } from '#shared/utils/draftOrder'
+import { canParticipate, draftMinistryCodes } from '#shared/utils/draftStations'
 import { type EntryView, viewOfRow, viewOfSearchVorlage } from './entryView'
 
 /** A hit's row, as the list draws that kind. */
@@ -18,29 +28,48 @@ export function viewOfHit(entry: BegutSearchEntry): EntryView {
   }
 }
 
-/** Where a hit's row stands, by the station tabs' rule for that kind; a Vorlage the search names only is „Parlament", where every arrived Vorlage stands. */
-export function hitStation(entry: BegutSearchEntry): DraftStation {
+/**
+ * The station tabs a hit's row stands under; null where the list does not
+ * filter that kind by station (a draft while the station map is not at hand
+ * stands under every tab, `filterDraftList`'s `stationsUsable`).
+ */
+export function hitStations(entry: BegutSearchEntry, chainsKnown: boolean): DraftStation[] | null {
   switch (entry.kind) {
-    case 'draft': return entry.draft.chain?.station ?? 'begutachtung'
-    case 'ris': return entry.consultation.outcome?.state === 'kundgemacht' ? 'bgbl' : 'begutachtung'
-    case 'law': return 'bgbl'
-    case 'vorlage': return 'parlament'
+    case 'draft': return chainsKnown ? [entry.draft.chain?.station ?? 'begutachtung'] : null
+    case 'ris': return entry.consultation.outcome?.state === 'kundgemacht' ? ['begutachtung', 'bgbl'] : ['begutachtung']
+    case 'law': return ['bgbl']
+    case 'vorlage': return [entry.vorlage.station]
   }
 }
 
-/** Whether a hit's row is open for Stellungnahmen; null where the search cannot tell (a Vorlage), which no status filter admits. */
+/** Whether a hit's row is open for Stellungnahmen; null where its record did not say, which no status filter admits. */
 export function hitOpen(entry: BegutSearchEntry): boolean | null {
   switch (entry.kind) {
-    case 'draft': return entry.draft.active
+    case 'draft': return canParticipate(entry.draft)
     case 'ris': return entry.consultation.active
     case 'law': return false
-    case 'vorlage': return null
+    case 'vorlage': return entry.vorlage.open
   }
 }
 
-/** The ministry a hit's row names; null for a law or a Vorlage, which a Ministerium filter therefore cuts, as it cuts their rows. */
-export function hitMinistry(entry: BegutSearchEntry): string | null {
-  if (entry.kind === 'draft') return entry.draft.ministryCode
-  if (entry.kind === 'ris') return entry.consultation.ministryCode
-  return null
+/** The ministries a hit's row names, upper-cased; none for a law or a Vorlage, which a Ministerium filter therefore cuts, as it cuts their rows. */
+export function hitMinistries(entry: BegutSearchEntry): string[] {
+  if (entry.kind === 'draft') return draftMinistryCodes(entry.draft)
+  if (entry.kind === 'ris') return [entry.consultation.ministryCode.toUpperCase()]
+  return []
+}
+
+/** Status, station and Ministerium, by the list's rule for the hit's kind. Art is `choiceAdmitsSearchHit`'s. */
+export function hitPassesFilters(
+  entry: BegutSearchEntry,
+  filters: { status: DraftStatus; stations: readonly DraftStation[]; ministry: string },
+  chainsKnown: boolean,
+): boolean {
+  const open = hitOpen(entry)
+  if (filters.status === 'open' && open !== true) return false
+  if (filters.status === 'closed' && open !== false) return false
+  const stations = hitStations(entry, chainsKnown)
+  if (filters.stations.length && stations && !stations.some((s) => filters.stations.includes(s))) return false
+  if (filters.ministry && !hitMinistries(entry).includes(filters.ministry.toUpperCase())) return false
+  return true
 }

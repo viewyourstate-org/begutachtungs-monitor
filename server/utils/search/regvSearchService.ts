@@ -66,6 +66,12 @@ export interface RegvIndex {
   inrOf: Record<string, number>
   /** How many RegV records the period has. */
   listed: number
+  /**
+   * RegV ids the second step could not decide because a candidate's record
+   * did not answer (an incomplete build, kept minutes, not hours): their
+   * page is unknown just now, not missing.
+   */
+  unsettled: string[]
 }
 
 /** The Ministerrat's window of a period, as RIS's parameters want it. */
@@ -75,6 +81,7 @@ function windowParams(gp: string): Record<string, string> | null {
   return { BeschlussdatumVon: win.from, BeschlussdatumBis: win.to ?? todayIso() }
 }
 
+// RIS's JSON is generated from XML and not contractual; `Hits` is read defensively.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const totalOf = (result: any) => Number(result?.OgdDocumentResults?.Hits?.['#text'] ?? 0)
 
@@ -84,6 +91,7 @@ async function listRegv(gp: string): Promise<RegvRecord[]> {
   if (!win) return []
   const url = (page: number) =>
     `${RIS_API_BASE}?${new URLSearchParams({ Applikation: 'RegV', ...win, DokumenteProSeite: 'OneHundred', Seitennummer: String(page) })}`
+  // RIS's page JSON, read by `totalOf` and `regvRecordOf`.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pages = await readPages((page) => risJson<any>(url(page), { ...INDEX_POLICY, accept: 'application/json' }), (first) => risPageCount(totalOf(first)), MAX_PAGES)
   const read = await Promise.all(Array.from({ length: pages.prefetched }, (_, i) => pages.get(i + 1)))
@@ -114,16 +122,20 @@ const buildRegvIndex = defineCachedFunction(
         unread = true
       }
     })
+    const unsettled: string[] = []
     for (const record of rest) {
       const candidates = candidatesFor(record, rows, taken)
       // A candidate not read could be the one: no pick among the rest.
-      if (candidates.some((c) => !descriptions.has(c.inr))) continue
+      if (candidates.some((c) => !descriptions.has(c.inr))) {
+        unsettled.push(record.id)
+        continue
+      }
       const inr = pickByDescription(record, candidates.map((c) => ({ inr: c.inr, description: descriptions.get(c.inr) })))
       if (inr === null) continue
       inrOf.set(record.id, inr)
       taken.add(inr)
     }
-    return { value: { gp, inrOf: Object.fromEntries(inrOf), listed: records.length }, complete: !unread }
+    return { value: { gp, inrOf: Object.fromEntries(inrOf), listed: records.length, unsettled }, complete: !unread }
   },
   {
     name: 'regv-index-gp',
@@ -140,8 +152,9 @@ export async function getRegvIndexForGp(gp: string): Promise<RegvIndex> {
 
 /**
  * The RegV records of the period that carry these words, in RIS's order.
- * Uncached and without retries; a failure is a 502, never an empty list
- * (`begutSearchService.ts`, „a failure is not an answer").
+ * Uncached and without retries; a failure throws, never an empty list
+ * (`begutSearchService.ts`, „a failure is not an answer"), and the search
+ * says so as `vorlagenUnread` while the Begutachtungen still answer.
  */
 export async function searchRegv(terms: readonly SearchTerm[], gp: string): Promise<RegvRecord[]> {
   const win = windowParams(gp)
@@ -149,6 +162,7 @@ export async function searchRegv(terms: readonly SearchTerm[], gp: string): Prom
   const url = (page: number) =>
     `${RIS_API_BASE}?${new URLSearchParams({ Applikation: 'RegV', Suchworte: searchQueryString(terms), ...win, DokumenteProSeite: 'Twenty', Seitennummer: String(page) })}`
   try {
+    // RIS's page JSON, read by `totalOf` and `regvRecordOf`.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pages = await readPages((page) => risJson<any>(url(page), { ...SEARCH_POLICY, accept: 'application/json' }), (first) => risPageCount(totalOf(first), SEARCH_PAGE_SIZE), SEARCH_MAX_PAGES)
     const read = await Promise.all(Array.from({ length: pages.prefetched }, (_, i) => pages.get(i + 1)))

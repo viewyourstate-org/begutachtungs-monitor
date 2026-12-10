@@ -10,6 +10,7 @@
 // a rule vitest has to be able to execute without Nuxt's aliases.
 import type { DraftStation, DraftStatus, DraftSummary } from '../../../shared/types'
 import { draftMatches } from '../../../shared/utils/searchHaystack'
+import { canParticipate, draftMinistryCodes } from '../../../shared/utils/draftStations'
 import { topicMatches } from '../../../shared/utils/topics'
 import { passesEuFilter, type EuFilter } from '../eu/euFilter'
 
@@ -99,25 +100,6 @@ export function dedupeDraftList<T extends DraftSummary>(items: readonly T[]): T[
   return [...groups.values()].map((group) => foldJointDraft(group))
 }
 
-/**
- * „Offen" means: someone can say something here.
- *
- * Until 18.09.2026 that was the running Begutachtungsfrist alone. But a
- * Regierungsvorlage can be commented on in the Nationalrat just as well
- * (`statementsstate`), and for the reader that is the same question — one
- * station further on. Both under one switch is the only arrangement in which
- * the two windows do not need two pages; the station next to it says which
- * of the two this is.
- */
-export function canParticipate(item: Pick<DraftSummary, 'active' | 'chain'>): boolean {
-  return item.active || item.chain?.filingOpen === true
-}
-
-/** Every Ressort code of a draft, upper-cased — the lead first, then the fold's. */
-function ministryCodes(item: DraftSummary): string[] {
-  return [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
-}
-
 export function filterDraftList<T extends DraftSummary>(
   items: readonly T[],
   filter: DraftListFilter,
@@ -136,7 +118,7 @@ export function filterDraftList<T extends DraftSummary>(
     // Lead OR co-ressort: on a jointly issued draft both ministries sent it,
     // so „Alle Entwürfe des Ministeriums BMJ" has to contain 302/ME whichever
     // of the two the fold put first.
-    if (ministry && !ministryCodes(item).includes(ministry)) return false
+    if (ministry && !draftMinistryCodes(item).includes(ministry)) return false
     // No map, no EU filter. With one, a row without `eu` (a carried-over
     // row of the period before, which this map does not cover) is unknown
     // and does not pass: the filter shows what is known to implement.

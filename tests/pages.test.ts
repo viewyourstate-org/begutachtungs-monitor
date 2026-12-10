@@ -117,21 +117,24 @@ describe('readPages — the helper', () => {
 
 describe('readPagesUntil — a read whose pages say where it ends', () => {
   it('starts no page after the one that ended the read, drops those in flight, and keeps page order', async () => {
-    const asked: number[] = []
-    // Page 6 ends it; pages arrive in reverse order of their number within a wave.
+    let ended = false
+    const startedAfterEnd: number[] = []
+    // Pages arrive in reverse order of their number within a wave.
     const read = await readPagesUntil(
       async (n) => {
-        asked.push(n)
-        await new Promise((r) => setTimeout(r, 10 - n))
+        if (ended) startedAfterEnd.push(n)
+        await new Promise((r) => setTimeout(r, Math.max(0, 10 - n)))
         return n
       },
       () => 25,
-      (n) => n === 6,
+      (n) => {
+        if (n === 6) ended = true
+        return n === 6
+      },
       25,
     )
     expect(read).toEqual({ pages: [1, 2, 3, 4, 5, 6], ended: true })
-    // Page 1, then four at a time: pages 7 to 9 were already started beside 6, none after.
-    expect(Math.max(...asked)).toBeLessThanOrEqual(9)
+    expect(startedAfterEnd).toEqual([])
   })
 
   it('a first page that ends the read costs one request', async () => {

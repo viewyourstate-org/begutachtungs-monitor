@@ -113,32 +113,96 @@ export function pickByDescription(
   return hits.length === 1 ? hits[0]!.inr : null
 }
 
-/** A RegV record from RIS's JSON: its id, title, day and documents. Null where it carries no id. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function regvRecordOf(ref: any): RegvRecord | null {
-  const meta = ref?.Data?.Metadaten
+/** The fields of a RegV record this module reads; RIS's JSON is generated from XML and not contractual, so every one may be missing. */
+interface RegvRef {
+  Data?: {
+    Metadaten?: {
+      Technisch?: { ID?: unknown }
+      Bundesrecht?: { Titel?: unknown; Kurztitel?: unknown; RegV?: { Beschlussdatum?: unknown } }
+    }
+    Dokumentliste?: { ContentReference?: RegvContent | RegvContent[] }
+  }
+}
+interface RegvContent {
+  ContentType?: unknown
+  Name?: unknown
+  Urls?: { ContentUrl?: RegvUrl | RegvUrl[] }
+}
+interface RegvUrl { DataType?: unknown; Url?: unknown }
+
+const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v])
+
+/**
+ * A RegV record from RIS's JSON: its id, title, day and documents. Null
+ * where it carries no id. The main document is a law's „Gesetzestext"; a
+ * treaty's or a Verordnung's keeps RIS's own name, „Hauptdokument"
+ * (`tests/fixtures/ris-regv-mittleres-management.json`). Attachments (a
+ * treaty's texts in its languages) are not read for a place.
+ */
+export function regvRecordOf(ref: unknown): RegvRecord | null {
+  const data = (ref as RegvRef | null)?.Data
+  const meta = data?.Metadaten
   const id = String(meta?.Technisch?.ID ?? '')
   if (!id) return null
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const refs: any[] = [].concat(ref?.Data?.Dokumentliste?.ContentReference ?? [])
-  const documents = refs
-    .filter((c) => c?.ContentType === 'MainDocument' || c?.ContentType === 'Material')
+  // `Titel` is the long title; `Kurztitel` is the same in 134 of the 198
+  // records of GP XXVIII and the short name in the other 64
+  // („Klimagesetz"), measured 10.12.2026.
+  const title = String(meta?.Bundesrecht?.Titel ?? meta?.Bundesrecht?.Kurztitel ?? '').trim()
+  const isLaw = /^Bundes(verfassungs)?gesetz\b/.test(title)
+  const documents = asList(data?.Dokumentliste?.ContentReference)
+    .filter((c) => c.ContentType === 'MainDocument' || c.ContentType === 'Material')
     .map((c) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const urls: any[] = [].concat(c?.Urls?.ContentUrl ?? [])
-      const url = (type: string) => urls.find((u) => u?.DataType === type)?.Url ?? null
+      const urls = asList(c.Urls?.ContentUrl)
+      const url = (type: string) => {
+        const found = urls.find((u) => u.DataType === type)?.Url
+        return typeof found === 'string' ? found : null
+      }
       return {
-        label: c.ContentType === 'MainDocument' ? 'Gesetzestext' : String(c?.Name ?? ''),
+        label: c.ContentType === 'MainDocument' ? (isLaw ? 'Gesetzestext' : 'Hauptdokument') : String(c.Name ?? ''),
         formats: { xml: url('Xml'), html: url('Html'), pdf: url('Pdf') },
       }
     })
-  return {
-    id,
-    // `Titel` is the long title; `Kurztitel` is the same in 134 of the 198
-    // records of GP XXVIII and the short name in the other 64
-    // („Klimagesetz"), measured 10.12.2026.
-    title: String(meta?.Bundesrecht?.Titel ?? meta?.Bundesrecht?.Kurztitel ?? '').trim(),
-    decidedOn: meta?.Bundesrecht?.RegV?.Beschlussdatum ? String(meta.Bundesrecht.RegV.Beschlussdatum) : null,
-    documents,
+  const decided = meta?.Bundesrecht?.RegV?.Beschlussdatum
+  return { id, title, decidedOn: decided ? String(decided) : null, documents }
+}
+
+/**
+ * Where a Vorlage the search found leads (10.12.2026): the row it stands
+ * as, no page of the monitor at all, or a page that cannot be told just now.
+ *
+ * Two kinds of „no row", and the page says them apart (CLAUDE.md, „Say what
+ * cannot be shown"): `unjoined` is a Vorlage the complete join leaves
+ * without a page — six of the twelve in GP XXVIII are Verordnungen of the
+ * Bundesregierung —, „Nicht im Monitor". `unplaced` is one whose page the
+ * reads of this moment cannot tell: the index did not answer or left it
+ * undecided, or the row it would lead to (a draft's, a law's) could not be
+ * read — „Gerade nicht abrufbar". Counting the second as the first turned a
+ * slow index after a deploy into a claim about the monitor's reach.
+ *
+ * `entryOf` gives the row for a joined item: the entry, `'unplaced'` where
+ * the reads that decide it did not answer, null where the item is no row
+ * of the list's (not a Vorlage or a treaty).
+ */
+export function placeVorlagen<R extends { id: string }, E>(
+  records: readonly R[],
+  index: { inrOf: Readonly<Record<string, number>>; unsettled: readonly string[] } | null,
+  entryOf: (inr: number) => E | 'unplaced' | null,
+): { placed: { record: R; entry: E }[]; unjoined: number; unplaced: number } {
+  const placed: { record: R; entry: E }[] = []
+  let unjoined = 0
+  let unplaced = 0
+  const unsettled = new Set(index?.unsettled ?? [])
+  for (const record of records) {
+    const inr = index?.inrOf[record.id]
+    if (inr === undefined) {
+      if (index === null || unsettled.has(record.id)) unplaced++
+      else unjoined++
+      continue
+    }
+    const entry = entryOf(inr)
+    if (entry === 'unplaced') unplaced++
+    else if (entry === null) unjoined++
+    else placed.push({ record, entry })
   }
+  return { placed, unjoined, unplaced }
 }

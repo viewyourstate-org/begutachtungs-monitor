@@ -237,8 +237,13 @@ export function landRow(item: LandConsultation): DraftListRow {
   return { kind: 'land', key: `land-${item.id}`, item }
 }
 
+/** A Vorlage's row key, by its citation: the open Vorlage's row and a full-text hit on it are one (`viewOfSearchVorlage`). */
+export function searchVorlageKey(vorlage: { citation: string }): string {
+  return `rv-${vorlage.citation}`
+}
+
 export function vorlageRow(vorlage: OpenVorlage): DraftListRow {
-  return { kind: 'vorlage', key: `rv-${vorlage.citation}`, vorlage }
+  return { kind: 'vorlage', key: searchVorlageKey(vorlage), vorlage }
 }
 
 export function antragRow(antrag: AntragRow): DraftListRow {

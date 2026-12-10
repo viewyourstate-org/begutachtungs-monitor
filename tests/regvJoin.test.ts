@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
-import { candidatesFor, joinByLaw, normalizeTitle, pickByDescription, regvRecordOf, type RegvRecord } from '../server/utils/search/regvJoin'
+import { readFileSync } from 'node:fs'
+import { candidatesFor, joinByLaw, normalizeTitle, pickByDescription, placeVorlagen, regvRecordOf, type RegvRecord } from '../server/utils/search/regvJoin'
 
 /**
  * The join of RIS's Regierungsvorlagen onto Parliament's items
@@ -66,5 +67,39 @@ describe('regvJoin', () => {
       ],
     })
     expect(regvRecordOf({ Data: { Metadaten: { Technisch: {} } } })).toBeNull()
+  })
+
+  it('reads RIS\'s recorded answer: the long title, the day, a law\'s Gesetzestext and a treaty\'s Hauptdokument', () => {
+    // RIS's search for „mittleres Management", 10.12.2026, two of its seven
+    // records, the embedded images and all but one attachment cut.
+    const page = JSON.parse(readFileSync('tests/fixtures/ris-regv-mittleres-management.json', 'utf8'))
+    const records = [].concat(page.OgdSearchResult.OgdDocumentResults.OgdDocumentReference).map(regvRecordOf)
+    const dienstrecht = records.find((r) => r?.id === 'REGV_D9F80695_F82D_4B95_870D_2258EB7E9901')!
+    expect(normalizeTitle(dienstrecht.title)).toBe(normalizeTitle(TITLE_405))
+    expect(dienstrecht.decidedOn).toBe('2026-02-24')
+    expect(dienstrecht.documents.map((d) => d.label)).toEqual(['Gesetzestext', 'Vorblatt und WFA', 'Erläuterungen', 'Textgegenüberstellung'])
+    expect(dienstrecht.documents[0]!.formats.xml).toMatch(/\.xml$/)
+    const treaty = records.find((r) => r?.id === 'REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C')!
+    // A treaty's main document is no Gesetzestext, and its texts in each language are not read.
+    expect(treaty.documents.map((d) => d.label)).toEqual(['Hauptdokument', 'Erläuterungen', 'Vorblatt und WFA'])
+  })
+})
+
+describe('placeVorlagen — where a found Vorlage leads', () => {
+  const records = [{ id: 'A' }, { id: 'B' }, { id: 'C' }]
+  const index = { inrOf: { A: 1, B: 2 }, unsettled: [] as string[] }
+
+  it('a row for a joined one, „no page" only where the complete join left it without one', () => {
+    const out = placeVorlagen(records, index, (inr) => (inr === 1 ? 'row-1' : null))
+    expect(out).toEqual({ placed: [{ record: { id: 'A' }, entry: 'row-1' }], unjoined: 2, unplaced: 0 })
+  })
+
+  it('an index that did not answer leaves every one unknown just now, never „no page"', () => {
+    expect(placeVorlagen(records, null, () => 'row')).toEqual({ placed: [], unjoined: 0, unplaced: 3 })
+  })
+
+  it('one the index could not decide, or whose row could not be read, is unknown just now', () => {
+    const out = placeVorlagen(records, { ...index, unsettled: ['C'] }, (inr) => (inr === 2 ? 'unplaced' : 'row'))
+    expect(out).toEqual({ placed: [{ record: { id: 'A' }, entry: 'row' }], unjoined: 0, unplaced: 2 })
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { canParticipate } from '../shared/utils/draftStations'
 import {
-  canParticipate,
   dedupeDraftList,
   filterDraftList,
   sortDraftList,

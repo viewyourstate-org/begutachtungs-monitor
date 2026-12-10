@@ -1,0 +1,256 @@
+{
+ "OgdSearchResult": {
+  "OgdDocumentResults": {
+   "Hits": {
+    "@pageNumber": "1",
+    "@pageSize": "10",
+    "#text": "2"
+   },
+   "OgdDocumentReference": [
+    {
+     "Data": {
+      "Metadaten": {
+       "Technisch": {
+        "ID": "REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C",
+        "Applikation": "RegV",
+        "Organ": "BMEIA (Bundesministerium für europäische und internationale Angelegenheiten)",
+        "ImportTimestamp": {
+         "@xsi:nil": "true",
+         "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+        }
+       },
+       "Allgemein": {
+        "Geaendert": "2026-09-11",
+        "DokumentUrl": "https://ogd.ris.bka.gv.at/Dokument.wxe?Abfrage=RegV&Dokumentnummer=REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C"
+       },
+       "Bundesrecht": {
+        "Kurztitel": "Protokoll von 1997 zur Änderung des Internationalen Übereinkommens von 1973 zur Verhütung der Meeresverschmutzung durch Schiffe in der Fassung des Protokolls von 1978 zu diesem Übereinkommen",
+        "Titel": "Protokoll von 1997 zur Änderung des Internationalen Übereinkommens von 1973 zur Verhütung der Meeresverschmutzung durch Schiffe in der Fassung des Protokolls von 1978 zu diesem Übereinkommen",
+        "RegV": {
+         "EinbringendeStelle": "BMEIA (Bundesministerium für europäische und internationale Angelegenheiten)",
+         "Beschlussdatum": "2026-09-09",
+         "Schlagworte": "Kartei VE/69*"
+        }
+       }
+      },
+      "Dokumentliste": {
+       "ContentReference": [
+        {
+         "ContentType": "MainDocument",
+         "Name": "Hauptdokument",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Material",
+         "Name": "Erläuterungen",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0001_A5FA0F0F_8E44_42FB_86E3_320FC9D32686.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0001_A5FA0F0F_8E44_42FB_86E3_320FC9D32686.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0001_A5FA0F0F_8E44_42FB_86E3_320FC9D32686.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0001_A5FA0F0F_8E44_42FB_86E3_320FC9D32686.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Material",
+         "Name": "Vorblatt und WFA",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0002_1D634C15_D369_48E9_958F_05A343F6E461.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0002_1D634C15_D369_48E9_958F_05A343F6E461.html"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Materialien_0002_1D634C15_D369_48E9_958F_05A343F6E461.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Attachment",
+         "Name": "Vertragstext in deutscher Übersetzung (1 von 6)",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Anlagen_0001_ED9C9452_AF75_4944_AC70_7AC284C7D44A.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Anlagen_0001_ED9C9452_AF75_4944_AC70_7AC284C7D44A.html"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_84CEDAB2_2D03_443D_A325_D9D309E34F5C/Anlagen_0001_ED9C9452_AF75_4944_AC70_7AC284C7D44A.pdf"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "Data": {
+      "Metadaten": {
+       "Technisch": {
+        "ID": "REGV_D9F80695_F82D_4B95_870D_2258EB7E9901",
+        "Applikation": "RegV",
+        "Organ": "BKA (Bundeskanzleramt)",
+        "ImportTimestamp": {
+         "@xsi:nil": "true",
+         "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+        }
+       },
+       "Allgemein": {
+        "Geaendert": "2026-02-24",
+        "DokumentUrl": "https://ogd.ris.bka.gv.at/Dokument.wxe?Abfrage=RegV&Dokumentnummer=REGV_D9F80695_F82D_4B95_870D_2258EB7E9901"
+       },
+       "Bundesrecht": {
+        "Kurztitel": "Bundesgesetz, mit dem das Beamten-Dienstrechtsgesetz 1979, das Gehaltsgesetz 1956, das Vertragsbedienstetengesetz 1948, das Landeslehrer-Dienstrechtsgesetz, das Landesvertragslehrpersonengesetz 1966 und das Bundeslehrer-Lehrverpflichtungsgesetz geändert werden",
+        "Titel": "Bundesgesetz, mit dem das Beamten-Dienstrechtsgesetz 1979, das Gehaltsgesetz 1956, das Vertragsbedienstetengesetz 1948, das Landeslehrer-Dienstrechtsgesetz, das Landesvertragslehrpersonengesetz 1966 und das Bundeslehrer-Lehrverpflichtungsgesetz geändert werden",
+        "RegV": {
+         "EinbringendeStelle": "BKA (Bundeskanzleramt)",
+         "Beschlussdatum": "2026-02-24"
+        }
+       }
+      },
+      "Dokumentliste": {
+       "ContentReference": [
+        {
+         "ContentType": "MainDocument",
+         "Name": "Hauptdokument",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Material",
+         "Name": "Vorblatt und WFA",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0001_AC72D7F9_D216_4F66_A8BF_C9EA808E98F8.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0001_AC72D7F9_D216_4F66_A8BF_C9EA808E98F8.html"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0001_AC72D7F9_D216_4F66_A8BF_C9EA808E98F8.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Material",
+         "Name": "Erläuterungen",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0002_35826850_EC0E_4665_8C79_E158019E31D2.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0002_35826850_EC0E_4665_8C79_E158019E31D2.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0002_35826850_EC0E_4665_8C79_E158019E31D2.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0002_35826850_EC0E_4665_8C79_E158019E31D2.pdf"
+           }
+          ]
+         }
+        },
+        {
+         "ContentType": "Material",
+         "Name": "Textgegenüberstellung",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0003_FEB20D96_799F_4829_8D1B_E6795D47A1DF.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0003_FEB20D96_799F_4829_8D1B_E6795D47A1DF.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0003_FEB20D96_799F_4829_8D1B_E6795D47A1DF.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/RegV/REGV_D9F80695_F82D_4B95_870D_2258EB7E9901/Materialien_0003_FEB20D96_799F_4829_8D1B_E6795D47A1DF.pdf"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

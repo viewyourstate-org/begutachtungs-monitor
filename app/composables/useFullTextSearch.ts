@@ -20,8 +20,8 @@
  *    and its Regierungsvorlagen (since 10.12.2026; what was open TODAY
  *    until then). Hence below the list, and „außerdem" rather than „auch".
  *  - **A different price.** The list filter costs nothing and answers at
- *    once; the full text costs one RIS call (0,2–2,1 s) plus the documents
- *    for the Fundstelle. So its own, longer debounce, a minimum length,
+ *    once; the full text costs RIS's answers for both halves (1–5 s since
+ *    10.12.2026) plus the documents for the Fundstelle. So its own, longer debounce, a minimum length,
  *    client-side and lazy — it never holds the list up.
  *
  * `/suche` was the second address for this question until 22.09.2026 and now
@@ -31,7 +31,7 @@ import type { Ref } from 'vue'
 import type { BegutSearchHit, BegutSearchResponse } from '#shared/types'
 import type { EntryView } from '~/utils/entryView'
 import { splitByListed } from '~/utils/entryView'
-import { hitMinistry, hitOpen, hitStation, viewOfHit } from '~/utils/fullTextHits'
+import { hitPassesFilters, viewOfHit } from '~/utils/fullTextHits'
 import type { DraftFilters } from '~/composables/useDraftFilters'
 import { type ArtChoice, choiceAdmitsSearchHit, fullTextAdmitsChoice } from '~/utils/draftFilters'
 import { formatNumberDe } from '#shared/utils/format'
@@ -80,8 +80,8 @@ export async function useFullTextSearch(
    * The term that goes to RIS — with a debounce of its own.
    *
    * 700 ms instead of the list's 300, and only from three characters up:
-   * every value here is a call to RIS plus up to twelve document sets fetched
-   * after it. The list meanwhile keeps filtering on every keystroke.
+   * every value here is a search in RIS's two collections plus up to
+   * twelve document sets per collection fetched after it. The list meanwhile keeps filtering on every keystroke.
    */
   const fullTextTerm = ref('')
   let fullTextTimer: ReturnType<typeof setTimeout> | undefined
@@ -150,22 +150,8 @@ export async function useFullTextSearch(
       (fullTextTerm.value !== qDebounced.value || fullTextStatus.value === 'pending'),
   )
 
-  /** The hits that survive the active filters — status, station, Art and
-   *  Ministerium, each by the rule of the row the hit is in the list. */
-  const fullTextHits = computed<BegutSearchHit[]>(() =>
-    (fullText.value?.hits ?? []).filter((hit) => {
-      if (!choiceAdmitsSearchHit(art.value, hit.entry)) return false
-      const open = hitOpen(hit.entry)
-      if (statusFilter.value === 'open' && open !== true) return false
-      if (statusFilter.value === 'closed' && open !== false) return false
-      if (stations.value.length && !stations.value.includes(hitStation(hit.entry))) return false
-      if (ministry.value && (hitMinistry(hit.entry) ?? '').toUpperCase() !== ministry.value.toUpperCase()) return false
-      return true
-    }),
-  )
-
   const fullTextViews = computed(() =>
-    fullTextHits.value.map((hit) => ({ hit, view: viewOfHit(hit.entry) })),
+    (fullText.value?.hits ?? []).map((hit) => ({ hit, view: viewOfHit(hit.entry) })),
   )
 
   /**
@@ -177,20 +163,42 @@ export async function useFullTextSearch(
    * in § 6") — and only the rest becomes a list of its own below. The key
    * comes from the same adapter as the row (`entryView`), so the two halves
    * cannot drift apart.
+   *
+   * SPLIT FIRST, FILTER SECOND (10.12.2026, branch review). A hit whose row
+   * the list shows passed the list's own predicates already; filtering it
+   * again by a rule of the page's own cut hits whose rows stood right above,
+   * and the page said the filters hid them. Only the rest, the rows of their
+   * own, are cut, by the list's rules for their kind (`fullTextHits.ts`).
    */
   /* Against `entries` whole, not the page's cut (`splitByListed`). */
   const split = computed(() => splitByListed(fullTextViews.value, entries.value))
+  /** The hits without a row in the list that the active filters admit: status, station, Art and Ministerium. */
+  const fullTextExtra = computed(() =>
+    split.value.extra.filter(
+      (v) =>
+        choiceAdmitsSearchHit(art.value, v.hit.entry) &&
+        hitPassesFilters(
+          v.hit.entry,
+          { status: statusFilter.value, stations: stations.value, ministry: ministry.value },
+          fullText.value?.chainsKnown ?? false,
+        ),
+    ),
+  )
   /** One key, one piece of evidence — the same map for both lists. */
   /* Each hit under its own key, and a hit in the list also under the key of
    * the row that carries it (`listedKeyOf`: the same page, another kind). */
   const hitByKey = computed(() => {
-    const map = new Map(fullTextViews.value.map((v) => [v.view.key, v.hit]))
-    for (const [v, key] of split.value.listedKeyOf) if (!map.has(key)) map.set(key, v.hit)
+    const map = new Map<string, BegutSearchHit>()
+    for (const [v, key] of split.value.listedKeyOf) {
+      map.set(v.view.key, v.hit)
+      if (!map.has(key)) map.set(key, v.hit)
+    }
+    for (const v of fullTextExtra.value) map.set(v.view.key, v.hit)
     return map
   })
   /** The second list's rows — as a computed, not a `.map()` in the prop: an
    *  array the template builds is a new one on every render. */
-  const fullTextExtraEntries = computed(() => split.value.extra.map((v) => v.view))
+  const fullTextExtraEntries = computed(() => fullTextExtra.value.map((v) => v.view))
   const fullTextInList = computed(() => split.value.inList)
   /**
    * WHAT THE FILTERS TOOK AWAY, and why that is a number of its own.
@@ -203,9 +211,7 @@ export async function useFullTextSearch(
    * must never invent. So both are counted
    * separately and said separately, with the way back.
    */
-  const fullTextFilteredOut = computed(
-    () => (fullText.value?.hits.length ?? 0) - fullTextHits.value.length,
-  )
+  const fullTextFilteredOut = computed(() => split.value.extra.length - fullTextExtra.value.length)
 
   /**
    * What was searched, in the genitive (10.12.2026): „der 590 Begutachtungen
@@ -218,7 +224,7 @@ export async function useFullTextSearch(
     const r = fullText.value
     if (!r) return ''
     const begut = r.corpusSize === 1 ? 'der einen Begutachtung' : `der ${formatNumberDe(r.corpusSize)} Begutachtungen`
-    const vorlagen = r.vorlagenListed === null || r.vorlagenUnread ? '' : ` und ${r.vorlagenListed === 1 ? 'einen Regierungsvorlage' : `${formatNumberDe(r.vorlagenListed)} Regierungsvorlagen`}`
+    const vorlagen = r.vorlagenListed === null || r.vorlagenUnread ? '' : ` und ${r.vorlagenListed === 1 ? 'der einen Regierungsvorlage' : `${formatNumberDe(r.vorlagenListed)} Regierungsvorlagen`}`
     // „des Bundes" since 24.10.2026: the full text is RIS's, and the Länder are not in it.
     return `${begut}${vorlagen} des Bundes in der ${r.gp}. GP`
   })

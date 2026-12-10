@@ -57,7 +57,7 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { isLandLaw, type DraftListRow } from '#shared/utils/draftOrder'
+import { isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
 import { DRAFT_STATION_LABEL, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
@@ -679,13 +679,14 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
  * draft's, not a law row's. Zone 2 names it by list 101; nothing about a
  * Begutachtung (the search checked none) and no count (`unasked`). Zone 4
  * the weakest state the list carries, its arrival: „Im Nationalrat
- * eingelangt" with its day. Its page is the item's. The key is an open
+ * eingelangt" with its day; „Stellungnahme möglich" where its own record
+ * says so, as the open Vorlage's row does. Its page is the item's. The key is an open
  * Vorlage's (`rv-<citation>`), so the hit adds its evidence to that row
  * where the list shows it.
  */
 export function viewOfSearchVorlage(v: SearchVorlage): EntryView {
   return {
-    key: `rv-${v.citation}`,
+    key: searchVorlageKey(v),
     to: itemPath(v.gp, v.itemKind, v.inr),
     href: null,
     title: v.title,
@@ -700,7 +701,11 @@ export function viewOfSearchVorlage(v: SearchVorlage): EntryView {
     eu: null,
     newLabel: null,
     participation: { kind: 'unasked' },
-    state: { label: 'Im Nationalrat eingelangt', detail: v.date ? formatDateDe(v.date) : null, tone: 'inactive', actionable: false },
+    // Open by its own record: the state an open Vorlage's row says
+    // (`openVorlageState`), so the hit reads as that row would.
+    state: v.open === true
+      ? openVorlageState(v.date)
+      : { label: 'Im Nationalrat eingelangt', detail: v.date ? formatDateDe(v.date) : null, tone: 'inactive', actionable: false },
   }
 }
 
