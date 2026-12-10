@@ -96,15 +96,17 @@ export interface DatenlageStepInfo {
   /** What the step asks of a source, in one sentence. */
   question: string
   /**
-   * What the monitor would need of a source to show the step, from the
-   * „Ziel" of the matching gap in `docs/research/laender-luecken.md`, a
-   * memo about the Länder. Absent where the memo names none, except at
-   * „Abstimmung", whose need the step brought with it (05.12.2026: the memo
-   * has the row „Landtagsbeschluss" and no „Ziel" for it). A need, never
-   * a goal for the Länder (`docs/decisions/ui.md`, „An opened step ends in
-   * what the monitor would need").
+   * What the monitor would need of a source to show the step. Every step
+   * has one (10.12.2026). Where `docs/research/laender-luecken.md`, a memo
+   * about the Länder, names a „Ziel" for the matching gap, the need comes
+   * from it; „Abstimmung" (05.12.2026: the memo has the row
+   * „Landtagsbeschluss" and no „Ziel" for it), „EU-Bezug" and „Texte"
+   * (10.12.2026) brought their own. Worded so it fits the Bund's row as
+   * well as a Land's. A need, never a goal for the Länder
+   * (`docs/decisions/ui.md`, „An opened step ends in what the monitor
+   * would need").
    */
-  needed?: string
+  needed: string
   /**
    * Whether the monitor keeps what a source takes offline again at this
    * step, one sentence in the opened step before „Was der Monitor dafür

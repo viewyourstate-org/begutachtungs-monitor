@@ -513,7 +513,7 @@ describe('what an opened step says the monitor would need (04.12.2026)', () => {
   })
 
   it('names the thing needed in every step, the three recast from what a Land does among them, „Abstimmung" (05.12.2026), „EU-Bezug" and „Texte" (10.12.2026)', () => {
-    const needed = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.needed).map((s) => [s.key, s.needed]))
+    const needed = Object.fromEntries(DATENLAGE_STEPS.map((s) => [s.key, s.needed]))
     expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'eu', 'frist', 'statements', 'statementCount', 'way', 'vote', 'texts', 'kundmachung'])
     expect(needed.vote).toBe('Bei der Vorlage die Abstimmung im Nationalrat oder Landtag, nach Klubs.')
     expect(needed.archive).toBe('Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.')
