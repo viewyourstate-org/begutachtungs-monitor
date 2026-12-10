@@ -34,7 +34,7 @@ import type { EuUmsetzungResponse } from '#shared/types'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { todayIso } from '#shared/utils/format'
-import { EU_UMSETZUNG_DE as DE, EU_UMSETZUNG_SORT_COLUMNS as SORTS, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungSort, type EuUmsetzungTab } from '~/utils/euUmsetzung'
+import { EU_UMSETZUNG_DE as DE, EU_UMSETZUNG_SORT_COLUMNS as SORTS, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungSort, type EuUmsetzungTab } from '~/utils/euUmsetzung'
 import { reversedOption } from '~/composables/useReversibleSort'
 import { listBoxStatusOf } from '~/utils/listState'
 import { EU_OVERVIEW_LIST_INITIAL as INITIAL, EU_OVERVIEW_LIST_STEP as STEP } from '~/utils/euKarte'
@@ -79,9 +79,10 @@ const sortOptions = computed(() => [
 ])
 const sortId = useId()
 
+/* The tab's rows, the chip applied, by the function the link row to this
+ * list counts with (`euUmsetzungRunningCount`), then the search. */
 const rows = computed(() => sortUmsetzungRows(
-  (view.value?.tabs?.[tab.value] ?? [])
-    .filter((r) => withCommission.value || !r.commission)
+  (view.value ? euUmsetzungTabRows(view.value, tab.value, withCommission.value) ?? [] : [])
     .filter((r) => !query.value || matchesQuery(r.haystack, query.value)),
   sort.value,
   tab.value,

@@ -23,8 +23,8 @@ const route = useRoute()
  * order a law travels: the EU act, the federal draft, the Land's law. With
  * Austria alone the EU is the top of one ladder, no longer a jurisdiction
  * beside the countries. Anliegen have no label of their own because they
- * exist at every level: the switch „Entwürfe | Anliegen" on the EU's and
- * the Bund's pages (`LevelSwitch`) leads to them. A level's label is
+ * exist at every level: a link row under the header of the EU's and the
+ * Bund's first page (`LevelDoors`, 10.12.2026) leads to them. A level's label is
  * current on every page of its level (`levelOfPath`): its lists and each
  * single draft, law, Anliegen or act, so a Salzburg draft marks „Länder".
  * „Wege" is current on both routes pages, the EU's too.

@@ -7,6 +7,7 @@ import {
   BUND_BACK_DE,
   BUND_PATH,
   EU_ANLIEGEN_PATH,
+  EU_COUNTRY_PATH,
   EU_PATH,
   LAENDER_PATH,
   LEVEL_PAGE_NAME_DE,
@@ -17,7 +18,6 @@ import {
   landListPath,
   landOfListSlug,
   levelOfPath,
-  levelPartPath,
   listPathOfSources,
 } from '../shared/utils/levelPaths'
 
@@ -29,18 +29,16 @@ describe('the levels', () => {
 })
 
 describe('the addresses', () => {
-  it('of the halves of the EU and the Bund', () => {
-    expect(levelPartPath('bund', 'entwuerfe')).toBe('/bund')
-    expect(levelPartPath('bund', 'anliegen')).toBe('/bund/anliegen')
-    expect(levelPartPath('eu', 'entwuerfe')).toBe('/eu')
-    expect(levelPartPath('eu', 'anliegen')).toBe('/eu/anliegen')
-    expect([BUND_PATH, BUND_ANLIEGEN_PATH, LAENDER_PATH, EU_PATH, EU_ANLIEGEN_PATH]).toEqual([
+  it('of the levels\' pages, and of „EU-Recht in Österreich“ at the EU\'s base (10.12.2026)', () => {
+    expect([BUND_PATH, BUND_ANLIEGEN_PATH, LAENDER_PATH, EU_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH]).toEqual([
       '/bund',
       '/bund/anliegen',
       '/laender',
       '/eu',
       '/eu/anliegen',
+      '/eu-recht',
     ])
+    expect(EU_COUNTRY_PATH).toBe(euPath())
   })
 
   it('of a Land, round trip for all nine', () => {

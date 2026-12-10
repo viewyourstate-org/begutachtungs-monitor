@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * The Bund's drafts and laws (10.12.2026): the list that was `/entwuerfe`,
- * with the Bund as its only source (`DraftListView`). „Entwürfe | Anliegen"
- * above the title leads to the Bund's other list (`LevelSwitch`).
+ * with the Bund as its only source (`DraftListView`). Link rows under the
+ * header lead to the Bund's other list and to „EU-Recht in Österreich"
+ * (`LevelDoors`).
  *
  * The old mixed list's address redirects here with its query, and an old
  * shared link may still name sources (`?quellen=bund,sbg`): such a link is
@@ -15,6 +16,8 @@ import { BUND_PATH, listPathOfSources } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
 import { firstQueryValue } from '#shared/utils/queryParams'
 import { BUND_LIST_DE } from '~/utils/draftListCopy'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
 
 definePageMeta({
   middleware: [
@@ -42,7 +45,6 @@ const NO_LAENDER: readonly LandCode[] = []
   <div class="mx-auto w-full max-w-4xl">
     <DraftListView :bund="true" :laender="NO_LAENDER">
       <template #head="{ ministry }">
-        <LevelSwitch level="bund" current="entwuerfe" class="mb-6" />
         <header>
           <h1 class="page-title">
             {{ PAGE_NAME_DE['/bund'] }}
@@ -54,6 +56,7 @@ const NO_LAENDER: readonly LandCode[] = []
             <SubscribeLinks :ministry="ministry" />
           </div>
         </header>
+        <LevelDoors :doors="LEVEL_DOORS_OF[BUND_PATH]" />
       </template>
     </DraftListView>
   </div>

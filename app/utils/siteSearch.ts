@@ -64,7 +64,7 @@ export const SEARCH_DE = {
   title: PAGE_NAME_DE['/suche'],
   /** What is searched, top down by level as the groups answer (`SEARCH_GROUPS`, 10.12.2026). */
   lede: 'Im EU-Recht, in den Entwürfen und Gesetzen von Bund und Ländern und in den Anliegen an die EU und an das Parlament.',
-  /** The two words of the levels' switch „Entwürfe | Anliegen", true at every level (10.12.2026). */
+  /** The two kinds a level's pages list, true at every level (10.12.2026; the words of the levels' switch „Entwürfe | Anliegen" while it stood). */
   field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
   /** Before a term: what one can type. */

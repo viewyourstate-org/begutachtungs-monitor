@@ -56,24 +56,6 @@ export function landOfListSlug(slug: string): LandCode | null {
   return LAND_CODES.find((land) => LAND_SLUG[land] === slug) ?? null
 }
 
-/** The two halves of the EU's and the Bund's list pages. */
-export type LevelPart = 'entwuerfe' | 'anliegen'
-
-export const LEVEL_PART_LABEL_DE: Record<LevelPart, string> = {
-  entwuerfe: 'Entwürfe',
-  anliegen: 'Anliegen',
-}
-
-const LEVEL_PART_PATH: Record<'eu' | 'bund', Record<LevelPart, string>> = {
-  eu: { entwuerfe: EU_PATH, anliegen: EU_ANLIEGEN_PATH },
-  bund: { entwuerfe: BUND_PATH, anliegen: BUND_ANLIEGEN_PATH },
-}
-
-/** The address of one half of a level's list: `levelPartPath('bund', 'anliegen')` → `/bund/anliegen`. */
-export function levelPartPath(level: 'eu' | 'bund', part: LevelPart): string {
-  return LEVEL_PART_PATH[level][part]
-}
-
 /** The level list pages' names, by address. */
 export const LEVEL_PAGE_NAME_DE = {
   [BUND_PATH]: 'Entwürfe des Bundes',

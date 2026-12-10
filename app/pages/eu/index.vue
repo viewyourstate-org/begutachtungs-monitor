@@ -18,6 +18,8 @@
  */
 import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { EU_WEGE_LINK } from '~/utils/wege'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
 
 const TITLE = LEVEL_PAGE_NAME_DE[EU_PATH]
 
@@ -49,6 +51,10 @@ usePageSeo({
         --><NuxtLink :to="EU_WEGE_LINK.href" class="link-inline">{{ EU_WEGE_LINK.label }}</NuxtLink>
       </p>
     </header>
+
+    <!-- What else belongs to the EU, and „EU-Recht in Österreich", as link
+         rows with what stands behind each (`LevelDoors`). -->
+    <LevelDoors :doors="LEVEL_DOORS_OF[EU_PATH]" />
 
     <EuFensterList />
   </div>

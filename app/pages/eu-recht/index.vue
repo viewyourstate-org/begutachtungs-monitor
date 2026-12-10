@@ -74,6 +74,9 @@
 import type { EuActSummary, EuActsResponse } from '#shared/types'
 import { risSource, eurLexSource, sourceItemsDe } from '#shared/utils/provenance'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
+import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { countLabelDe, todayIso } from '#shared/utils/format'
@@ -217,6 +220,12 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         {{ LEDE }}
       </p>
     </header>
+
+    <!-- Where the page's two other lists went (10.12.2026): the windows
+         and the Citizens' Initiatives, as link rows with their ids
+         `eu-fenster` and `eu-buergerinitiativen`, so an old link with the
+         fragment lands on the pointer (`LevelDoors`). -->
+    <LevelDoors :doors="LEVEL_DOORS_OF[EU_COUNTRY_PATH]" />
 
     <!-- From the directives' side (step 7 of the EU cycle): what has
          to be transposed, whether or not a draft exists. Its own fetch and

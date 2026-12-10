@@ -101,6 +101,13 @@ const DE = {
   unread: 'Die Liste der Richtlinien konnte nicht gelesen werden: Der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.',
   empty: (tab: EuUmsetzungTab) => `Keine Richtlinie unter „${DE.tab[tab]}“.`,
   count: (n: number) => (n === 1 ? '1 Richtlinie' : `${n} Richtlinien`),
+  /**
+   * What the list holds when opened, said elsewhere (10.12.2026, the link
+   * row to „EU-Recht in Österreich"): the count line's noun and what the
+   * tab „Frist läuft" says.
+   */
+  running: (n: number) => (n === 1 ? '1 Richtlinie mit laufender Frist' : `${n} Richtlinien mit laufender Frist`),
+  runningNone: 'Keine Richtlinie mit laufender Frist',
   credits: ['Quellen:', 'Richtlinien, Fristen und gemeldete Maßnahmen (EUR-Lex)', 'Entwürfe: Vorblatt und Gesetzestext (RIS), Dokumente der Länder'],
 } as const
 
@@ -200,4 +207,25 @@ export function euUmsetzungView(r: EuUmsetzungResponse, today: string): EuUmsetz
     tabs: { laufend: laufend.map(rowOf), abgelaufen: abgelaufen.map(rowOf) },
     commissionCount: r.rows.filter((x) => x.form === 'delegierte-richtlinie' || x.form === 'durchfuehrungsrichtlinie').length,
   }
+}
+
+/**
+ * A tab's rows before the reader's search, with or without the
+ * Commission's directives (the chip): what the list counts with
+ * (`EuUmsetzungList`). Null where the Cellar did not answer.
+ */
+export function euUmsetzungTabRows(view: Pick<EuUmsetzungView, 'tabs'>, tab: EuUmsetzungTab, withCommission: boolean): EuUmsetzungRowView[] | null {
+  if (!view.tabs) return null
+  return view.tabs[tab].filter((r) => withCommission || !r.commission)
+}
+
+/**
+ * The number the list states when opened (10.12.2026): tab „Frist läuft",
+ * the Commission's directives behind their chip, no search — the count
+ * line's „N Richtlinien" a reader sees first. The link row to „EU-Recht in
+ * Österreich" states it (`LevelDoors`). Null where the Cellar did not
+ * answer: a failure, never a zero.
+ */
+export function euUmsetzungRunningCount(view: Pick<EuUmsetzungView, 'tabs'>): number | null {
+  return euUmsetzungTabRows(view, 'laufend', false)?.length ?? null
 }
