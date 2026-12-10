@@ -200,15 +200,42 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   list's „Methode" (`MethodEntwurfsliste`).
 - **The homepage explains the header: five rows** (maintainer,
   10.12.2026; `app/pages/index.vue`, `app/utils/home.ts`). The head stays:
-  the H1, the lede's three sentences, the search field, the ways to follow
+  the H1, the lede's two sentences (the third, what became of the drafts,
+  left on 11.12.2026: the rows show it), the search field (below `sm` its
+  button the search's sign alone, named „Suchen"), the ways to follow
   (`SubscribeLinks`). Under it one row per header item, in the header's
-  order: EU, Bund, Länder, Wege, Daten (`DoorRow`, its label a `p`: the
-  rows are ways in, not parts of the outline). Labels and addresses come
+  order: EU, Bund, Länder, Wege, Daten (`DoorRow`, its label an `h2` since
+  11.12.2026, when each level's row began to carry a box whose rows are
+  `h3`). Labels and addresses come
   from the header's registry (`SITE_NAV`, `app/utils/siteNav.ts`), never
   typed twice; under each a sentence on what is behind it. The three levels
   state what is open there now: the EU „N offene Fristen" (the
   Commission's open windows), the Bund and the Länder „N Entwürfe in
   Begutachtung". Wege and Daten state nothing beside their sentence.
+- **A level's row carries the first row of its own list** (maintainer,
+  11.12.2026, variant „D" of the mocks). Under the sentence the box the
+  level's page draws, by the same component, cut to one row: „Vorhaben der
+  EU" (`EuPreviewBox`, the list whose number the EU's row states), the
+  Bund's open drafts (`BundOpenBox`), the Länder's (`LaenderOpenBox`), each
+  with the list's column header. So the homepage looks like the list one
+  click later, and the reader sees what a row of it is before choosing a
+  level. The box speaks for loading, failure and none in the page's
+  words, and the row's head then shows nothing beside the label
+  (`homeHeadStatus`): one place for each fact, the level page's, as ff2ca21c
+  („A failed Bund box says it once") set. The Länder not read stay in the
+  row's notes, which stand where `/laender` has its choice „Land". The
+  Bund's row has a line of Parliament's topics above its box
+  (`homeTopicLine`): each topic with its open Ministerialentwürfe and a link
+  to the running Begutachtungen under it, by the counts of the list's own
+  menu, so a number is the rows its link opens. It stands in the Bund's
+  row because only Ministerialentwürfe carry those topics, and above the
+  box because under it it read as the first draft's topics. Without the
+  topics at hand (`topicsAvailable`) the line is absent and nothing says
+  so: it is a reading aid, not a step of a law. Wege and Daten leave the
+  rules: under the levels, apart and quieter, two columns from `md`, label
+  and sentence, no number — background to the levels, not a level. The
+  label's stretched link covers only the row's head and sentence, so the
+  box's and the topics' links are links of their own (`DoorRow`).
 - **A level's row states the number its page states, by the same
   function** (`homeEuStatus`, `homeBundStatus`, `homeLaenderStatus`). The
   EU's is `fensterPreview`'s total, which „Alle N offenen Fristen" on `/eu`
@@ -221,9 +248,11 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   beside a number that still stands is said in the row's notes, in the
   words the level's page says it with in its box's head: the RIS half
   („Gerade nicht abrufbar: die Verordnungsentwürfe aus dem RIS.", and then
-  no „keine offen"), each Land not read. The three counts come late
-  (`useLateFetch`, key `home`) and keep only the count and its notes
-  (`transform`), so the page's payload carries no list.
+  no „keine offen"), each Land not read. Since 11.12.2026 the box under the
+  row says all of it but the Länder not read (above). The answers come late
+  (`useLateFetch`, key `home`) and keep only the count, its notes, the row
+  that ends next and the Bund's topics line (`transform`), so the page's
+  payload carries no list.
 - **What became of the drafts stands on the levels' pages** (10.12.2026;
   until then „Was daraus wurde" on the homepage). `/bund` ends with
   „Zuletzt Gesetz geworden", the newest Kundmachungen in the

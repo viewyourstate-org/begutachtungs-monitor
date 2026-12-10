@@ -79,13 +79,12 @@ import {
 import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
 import type { HalfState } from './draftFilters'
 import { viewOfDraft, type EntryView } from './entryView'
-import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
-import { EU_FENSTER_DE, euFensterView } from './euFenster'
-import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows } from './euUmsetzung'
+import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
+import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
+import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
-import { eciSearch, fensterSearch, type SearchHit } from './siteSearch'
 import { SECOND_ROUND_WINDOW } from './spine'
 import { wegeGroupHref } from './wege'
 
@@ -355,16 +354,25 @@ export function anliegenPreview(r: AnliegenListResponse): LevelPreview<EntryView
   return previewOf(anliegenDoorAnswer(r), open.map(anliegenRowView), anliegenOpenCount(r).open)
 }
 
+/*
+ * THE EU'S PREVIEWS KEEP THE LISTS' OWN ROWS (11.12.2026): each row as its
+ * list draws it, under the list's column header (`EuFensterRows`,
+ * `EuUmsetzungRows`, `EuEciRows`), as the Bund's and the Länder's previews
+ * show the first rows of their `EntryList`. Until then the search's short
+ * rows (`SearchHit`), without a header: a preview then looked unlike the
+ * list one click later.
+ */
+
 /** The Commission's open windows, the soonest to close first: the list's tab „Alle" as it opens. */
-export function fensterPreview(r: EuFensterResponse): LevelPreview<SearchHit> {
+export function fensterPreview(r: EuFensterResponse): LevelPreview<EuFensterRowView> {
   const view = euFensterView(r)
-  return previewOf(fensterDoorAnswer(r), fensterSearch(view, '').hits ?? [], view.counts.alle)
+  return previewOf(fensterDoorAnswer(r), sortFensterRows(view.tabs?.alle ?? [], 'ende', false), view.counts.alle)
 }
 
 /** The Citizens' Initiatives in collection, in the list's order (the soonest to end first). */
-export function eciPreview(r: EuBuergerinitiativenResponse): LevelPreview<SearchHit> {
+export function eciPreview(r: EuBuergerinitiativenResponse): LevelPreview<EuEciRowView> {
   const view = euEciListView(r)
-  return previewOf(eciDoorAnswer(r), eciSearch(view, '').hits ?? [], view.rows?.length ?? 0)
+  return previewOf(eciDoorAnswer(r), sortEciRows(view.rows ?? [], 'ende', false), view.rows?.length ?? 0)
 }
 
 /**
@@ -374,14 +382,12 @@ export function eciPreview(r: EuBuergerinitiativenResponse): LevelPreview<Search
  * list states (`euUmsetzungRunningCount`). A Cellar that did not answer is
  * a failure, never a zero.
  */
-export function umsetzungPreview(r: EuUmsetzungResponse, today: string): LevelPreview<SearchHit> {
+export function umsetzungPreview(r: EuUmsetzungResponse, today: string): LevelPreview<EuUmsetzungRowView> {
   const view = euUmsetzungView(r, today)
   const total = euUmsetzungRunningCount(view)
   const rows = euUmsetzungTabRows(view, 'laufend', false)
   if (total === null || rows === null) return 'unread'
-  const hits = sortUmsetzungRows(rows, 'frist', 'laufend', false)
-    .map((row): SearchHit => ({ key: row.key, to: row.path, href: null, title: row.label, detail: row.subject, state: row.state }))
-  return previewOf({ text: total ? EU_UMSETZUNG_DE.running(total) : EU_UMSETZUNG_DE.runningNone, notes: [], open: false }, hits, total)
+  return previewOf({ text: total ? EU_UMSETZUNG_DE.running(total) : EU_UMSETZUNG_DE.runningNone, notes: [], open: false }, sortUmsetzungRows(rows, 'frist', 'laufend', false), total)
 }
 
 /**

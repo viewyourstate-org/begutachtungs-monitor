@@ -125,72 +125,35 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
             </div>
           </div>
         </template>
-        <!-- Over rows, and over the loading line that holds their place: plain labels until rows exist. -->
-        <ColumnHeader v-if="loadingNow || rows.length" :sortable="rows.length > 1" class="gap-4 md:flex">
-          <ColumnLabel
-            :label="DE.column.title"
-            :sort="rows.length > 1 ? { order: DE.order.title[0], reverseOrder: DE.order.title[1], active: sort === 'titel', reversed } : null"
-            class="min-w-0 flex-1"
-            @choose="choose('titel')"
-          />
-          <ColumnLabel :label="DE.column.stage" class="w-40 shrink-0" />
-          <ColumnLabel :label="DE.column.act" class="w-48 shrink-0" />
-          <ColumnLabel
-            :label="DE.column.end"
-            :sort="rows.length > 1 ? { order: DE.order.end[0], reverseOrder: DE.order.end[1], active: sort === 'ende', reversed } : null"
-            align="end"
-            class="entry-col-state flex justify-end"
-            @choose="choose('ende')"
-          />
-        </ColumnHeader>
-        <ListBoxState :state="listState" @retry="refresh()">
-          <!-- The portal could not be read: said in the rows' place, with the way to the portal — never an empty list. -->
-          <ListBoxNotice v-if="!ready && data" role="status">
-            <GapNote kind="unavailable" class="text-ink-secondary">
-              {{ DE.unread }}
-              <ExternalLink :href="data.portalUrl" class="link-inline">{{ DE.portalLink }}</ExternalLink>
-            </GapNote>
-          </ListBoxNotice>
-          <ListBoxNotice v-else-if="!view?.counts.alle" role="status" :title="DE.none" />
-          <ListBoxNotice v-else-if="!rows.length && query" :title="DE.noMatch(tab, query)">
-            <template #action>
-              <button type="button" class="link-inline text-sm" @click="q = ''">
-                {{ DE.clear }}
-              </button>
-            </template>
-          </ListBoxNotice>
-          <ListBoxNotice v-else-if="!rows.length" :title="DE.empty(tab)" />
-          <ul v-else role="list" class="divide-y divide-hairline">
-            <li v-for="row in shown" :key="row.key">
-              <NuxtLink
-                :to="row.path"
-                class="group flex flex-col gap-3 px-4 py-3 hover:bg-hover md:flex-row md:items-center md:gap-4"
-              >
-                <div class="min-w-0 flex-1">
-                  <h3 class="font-medium text-ink group-hover:underline group-hover:decoration-2">{{ row.title }}</h3>
-                  <p v-if="row.titleNote" class="mt-0.5 text-sm text-ink-muted">
-                    {{ row.titleNote }}
-                  </p>
-                  <!-- The card says stage and act in words; from `md` the columns carry them. -->
-                  <p class="mt-0.5 text-sm text-ink-muted md:hidden">
-                    {{ DE.said.stage }}: {{ row.stage }}<template v-if="row.act"> ·&nbsp;{{ DE.said.act }}: {{ row.act }}</template>
-                  </p>
-                </div>
-                <p class="hidden w-40 shrink-0 text-sm text-ink-secondary md:block">
-                  <span class="sr-only">{{ DE.said.stage }}: </span>{{ row.stage }}
-                </p>
-                <p class="hidden w-48 shrink-0 text-sm text-ink-secondary hyphens-auto md:block">
-                  <template v-if="row.act">
-                    <span class="sr-only">{{ DE.said.act }}: </span>{{ row.act }}
-                  </template>
-                </p>
-                <div class="flex md:entry-col-state md:justify-end">
-                  <EntryState :state="row.state" />
-                </div>
-              </NuxtLink>
-            </li>
-          </ul>
-        </ListBoxState>
+        <!-- The rows and their column header, as the preview on `/eu` and the
+             homepage draw them (`EuFensterRows`); the order in the labels
+             from two rows on. -->
+        <EuFensterRows
+          :rows="shown"
+          :state="listState"
+          :sorting="rows.length > 1 ? { sort, reversed } : null"
+          @choose="choose"
+          @retry="refresh()"
+        >
+          <template #empty>
+            <!-- The portal could not be read: said in the rows' place, with the way to the portal — never an empty list. -->
+            <ListBoxNotice v-if="!ready && data" role="status">
+              <GapNote kind="unavailable" class="text-ink-secondary">
+                {{ DE.unread }}
+                <ExternalLink :href="data.portalUrl" class="link-inline">{{ DE.portalLink }}</ExternalLink>
+              </GapNote>
+            </ListBoxNotice>
+            <ListBoxNotice v-else-if="!view?.counts.alle" role="status" :title="DE.none" />
+            <ListBoxNotice v-else-if="!rows.length && query" :title="DE.noMatch(tab, query)">
+              <template #action>
+                <button type="button" class="link-inline text-sm" @click="q = ''">
+                  {{ DE.clear }}
+                </button>
+              </template>
+            </ListBoxNotice>
+            <ListBoxNotice v-else :title="DE.empty(tab)" />
+          </template>
+        </EuFensterRows>
         <ListMore
           v-if="!query && rows.length"
           :visible="visible"

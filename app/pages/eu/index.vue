@@ -7,14 +7,16 @@
  * „Anliegen an die EU" (the Citizens' Initiatives in the list's order).
  * Words and rules: `app/utils/levelPages.ts`.
  *
- * The rows are the site search's short rows (`SearchHitList` in a
- * `ListBox`, no column line), as approved: the three lists differ in
- * their columns, and a preview names what a row is, not its figures.
+ * The rows are each list's own, under its column header (`EuPreviewBox`,
+ * 11.12.2026), as `/bund` and `/laender` show the first rows of their
+ * `EntryList`: a preview looks like the list one click later. Until then
+ * the site search's short rows (`SearchHitList`), without a header.
  *
  * Every block asks its list's endpoint through `useLateFetch`, so the
  * server waits two seconds at most for a cold source, and keeps only its
  * preview (`transform`), under a key of this page's own.
  */
+import type { Ref } from 'vue'
 import type { EuBuergerinitiativenResponse, EuFensterResponse, EuUmsetzungResponse } from '#shared/types'
 import { todayIso } from '#shared/utils/format'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
@@ -31,7 +33,9 @@ import {
   umsetzungPreview,
   type LevelPreview,
 } from '~/utils/levelPages'
-import type { SearchHit } from '~/utils/siteSearch'
+import type { EuEciRowView } from '~/utils/euEciList'
+import type { EuFensterRowView } from '~/utils/euFenster'
+import type { EuUmsetzungRowView } from '~/utils/euUmsetzung'
 
 const DE = LEVEL_PAGES_DE.eu
 
@@ -39,38 +43,50 @@ usePageSeo({ title: DE.searchTitle, description: DE.description })
 
 /* The EU's budget, as the homepage's doors: the portal, the register and the Cellar, 20 s. */
 const EU_TIMEOUT = 20000
-const umsetzung = useLateFetch<LevelPreview<SearchHit>, EuUmsetzungResponse>('/api/eu-recht/umsetzung', () => ({}), {
+const umsetzung = useLateFetch<LevelPreview<EuUmsetzungRowView>, EuUmsetzungResponse>('/api/eu-recht/umsetzung', () => ({}), {
   timeout: EU_TIMEOUT,
   key: 'level-eu',
   transform: (r) => umsetzungPreview(r, todayIso()),
 })
-const fenster = useLateFetch<LevelPreview<SearchHit>, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
+const fenster = useLateFetch<LevelPreview<EuFensterRowView>, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
   timeout: EU_TIMEOUT,
   key: 'level-eu',
   transform: fensterPreview,
 })
-const eci = useLateFetch<LevelPreview<SearchHit>, EuBuergerinitiativenResponse>('/api/eu-recht/buergerinitiativen', () => ({}), {
+const eci = useLateFetch<LevelPreview<EuEciRowView>, EuBuergerinitiativenResponse>('/api/eu-recht/buergerinitiativen', () => ({}), {
   timeout: EU_TIMEOUT,
   key: 'level-eu',
   transform: eciPreview,
 })
 
-/* The blocks in the page's order, each with where its answer stands. */
-const fetches = [umsetzung, fenster, eci] as const
-const sections = computed(() => EU_BLOCKS_DE.map((block, i) => {
-  const { data, error, refresh } = fetches[i]!
-  const state = halfState(true, data.value, error.value)
-  const preview = data.value && data.value !== 'unread' ? data.value : null
+/* The blocks in the page's order, each with where its answer stands and
+ * its rows as its list draws them (`EuPreviewBox`). */
+type PreviewFetch<Row> = { data: Ref<LevelPreview<Row> | null | undefined>; error: typeof umsetzung.error; refresh: () => Promise<void> }
+function section<Row>(block: (typeof EU_BLOCKS_DE)[number], fetched: PreviewFetch<Row>) {
+  const data = fetched.data.value
+  const state = halfState(true, data, fetched.error.value)
+  const preview = data && data !== 'unread' ? data : null
   return {
     block,
-    refresh,
-    boxState: previewBoxState(state, data.value, block),
-    total: previewTotal(state, data.value),
-    hits: preview?.rows ?? [],
+    refresh: fetched.refresh,
+    boxState: previewBoxState(state, data, block),
+    total: previewTotal(state, data),
+    rows: preview?.rows ?? [],
     empty: preview?.empty ?? null,
     notes: preview?.notes ?? [],
   }
-}))
+}
+const sections = computed(() => {
+  const [recht, vorhaben, anliegen] = EU_BLOCKS_DE
+  const u = section<EuUmsetzungRowView>(recht!, umsetzung)
+  const f = section<EuFensterRowView>(vorhaben!, fenster)
+  const e = section<EuEciRowView>(anliegen!, eci)
+  return [
+    { ...u, list: { kind: 'umsetzung' as const, rows: u.rows } },
+    { ...f, list: { kind: 'fenster' as const, rows: f.rows } },
+    { ...e, list: { kind: 'eci' as const, rows: e.rows } },
+  ]
+})
 </script>
 
 <template>
@@ -102,33 +118,24 @@ const sections = computed(() => EU_BLOCKS_DE.map((block, i) => {
         :to="s.block.to"
         :noun="s.block.noun"
         :total="s.total"
-        :visible="Math.min(LEVEL_PREVIEW_ROWS, s.hits.length)"
+        :visible="Math.min(LEVEL_PREVIEW_ROWS, s.rows.length)"
       >
         {{ s.block.heading }}
       </ListHeader>
       <p class="mt-1 text-sm text-ink-secondary">
         {{ s.block.note }}
       </p>
-      <!-- The search's short rows (`SearchHitList`), as approved. The
-           loading line and the failure stand in the rows' place, with the
-           way to ask again (`ListBoxState`); none in the list's words. -->
-      <ListBox class="mt-4">
-        <!-- What the list says beside the same count (the portal's page
-             cap): in the box's head while rows stand; without rows it
-             takes their place. -->
-        <template v-if="s.hits.length && s.notes.length" #header>
-          <GapNote v-for="n in s.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
-        </template>
-        <ListBoxState :state="s.boxState" @retry="s.refresh()">
-          <SearchHitList v-if="s.hits.length" :hits="s.hits" query="" :heading-level="3" />
-          <div v-else class="px-4 py-3 text-sm text-ink-muted">
-            <p v-if="s.empty">
-              {{ s.empty }}
-            </p>
-            <GapNote v-for="n in s.notes" :key="n" :text="n" />
-          </div>
-        </ListBoxState>
-      </ListBox>
+      <!-- The list's own rows under its column header (`EuPreviewBox`).
+           The loading line and the failure stand in the rows' place, with
+           the way to ask again (`ListBoxState`); none in the list's words. -->
+      <EuPreviewBox
+        :list="s.list"
+        :state="s.boxState"
+        :empty="s.empty"
+        :notes="s.notes"
+        class="mt-4"
+        @retry="s.refresh()"
+      />
     </section>
 
   </div>

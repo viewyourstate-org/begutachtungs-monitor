@@ -659,10 +659,13 @@ the reasoning in full stands in that component's header comment.
   `/laender`: the choice „Land" in the page's head, the chips of the
   Länder's lists (`LandChoiceLinks`, none marked), then „Entwürfe der
   Länder" across all nine and the Länder's „Zuletzt Gesetz geworden"
-  (`docs/decisions/lists.md`, „The Länder's own page"). The EU's rows are the site search's short rows
-  (`SearchHitList` in a `ListBox`, no column line), the Bund's and the
-  Länder's the lists' rows (`EntryList`): the EU's three lists have
-  different columns, the drafts and Anliegen share the list's. A preview
+  (`docs/decisions/lists.md`, „The Länder's own page"). Every preview shows its list's own rows
+  under the list's column header: the Bund's and the Länder's `EntryList`,
+  the EU's each list's rows (`EuPreviewBox` with `EuUmsetzungRows`,
+  `EuFensterRows`, `EuEciRows`, which the lists draw too). Until
+  11.12.2026 the EU's were the site search's short rows (`SearchHitList`,
+  no column line), so a preview looked unlike the list one click later;
+  the homepage's EU row shows the same box with one row. A preview
   follows the rules the homepage's boxes and doors had (`docs/decisions/lists.md`,
   „A level's row states the number its page states"): the list's loading line in the rows' place, a failure as a
   gap sentence with the way to ask again, none in words; the number in

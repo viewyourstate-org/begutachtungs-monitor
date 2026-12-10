@@ -23,7 +23,7 @@
  */
 import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAND_NAME } from '#shared/utils/laender'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
@@ -42,7 +42,6 @@ import {
   laenderEnactedLineDe,
   laenderEnactedPreviewOf,
   laenderOpenCountOf,
-  laenderOpenEmptyDe,
   laenderOpenTotal,
   unreadLandSources,
 } from '~/utils/levelPages'
@@ -104,14 +103,8 @@ const count = computed(() => (data.value ? laenderOpenCountOf(data.value) : null
 const openTotal = computed(() => laenderOpenTotal(state.value, count.value?.open ?? 0))
 const unreadable = computed(() => (state.value === 'ready' ? count.value?.unread ?? [] : []))
 const retrying = computed(() => status.value === 'pending')
-const boxState = computed<ListBoxStatus>(() => {
-  if (state.value === 'loading') return { loading: DRAFTS.loading }
-  if (state.value === 'ready' && !openRows.value.length && unreadable.value.length === LAND_CODES.length) {
-    return { failed: { text: LIST_STATE_DE.failed } }
-  }
-  return null
-})
-const empty = computed(() => laenderOpenEmptyDe(unreadable.value.length))
+/* The box, its states and its words for none: `LaenderOpenBox`, which the
+ * homepage's Länder row draws too. */
 
 /* „ZULETZT GESETZ GEWORDEN": the newest Kundmachungen of the Länder the
  * monitor follows to the Landesgesetzblatt (`LAENDER_TO_BGBL`); the two it
@@ -182,34 +175,18 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <!-- No column „Stellungnahmen", as on every list of the Länder
-           (`listSortKeys`): the page's closing line says why. -->
-      <EntryList :entries="openShown" :state="boxState" :count-column="null" :heading-level="3" class="mt-4" @retry="refresh()">
-        <!-- A failed request while earlier rows still stand: in the box's
-             head. Which Länder are not held in full and which could not be
-             read stands once, under the choice in the page's head, a few
-             lines up, and is not repeated at the box. -->
-        <template v-if="state === 'failed' && openShown.length" #header>
-          <LaenderFailedNote
-            :laender="LAND_CODES"
-            :retrying="retrying"
-            class="text-sm text-ink-muted"
-            @retry="refresh()"
-          />
-        </template>
-        <template #empty>
-          <LaenderFailedNote
-            v-if="state === 'failed'"
-            :laender="LAND_CODES"
-            :retrying="retrying"
-            class="p-4 text-sm text-ink-muted"
-            @retry="refresh()"
-          />
-          <div v-else-if="empty" class="p-4">
-            <EmptyState :title="empty" :description="DRAFTS.emptyNext" />
-          </div>
-        </template>
-      </EntryList>
+      <!-- Which Länder are not held in full and which could not be read
+           stands once, under the choice in the page's head, a few lines
+           up, and is not repeated at the box. -->
+      <LaenderOpenBox
+        :entries="openShown"
+        :state="state"
+        :unreadable="unreadable.length"
+        :retrying="retrying"
+        :heading-level="3"
+        class="mt-4"
+        @retry="refresh()"
+      />
       <p class="mt-3">
         <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>

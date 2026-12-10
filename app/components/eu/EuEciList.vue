@@ -45,7 +45,6 @@ const { data, status, error, refresh } = useFetch<EuBuergerinitiativenResponse>(
 const view = computed(() => (data.value ? euEciListView(data.value) : null))
 /* The frame stands at once (a list shows its frame while loading): loading and failure in the rows' place (`ListBoxState`). */
 const listState = computed(() => listBoxStatusOf({ status: status.value, error: error.value, hasData: !!view.value }, DE.loading))
-const loadingNow = computed(() => !!listState.value && 'loading' in listState.value)
 /* Read: the register's rows are in. The count line waits for them — a count is data. */
 const ready = computed(() => !!view.value?.rows)
 
@@ -114,70 +113,33 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
             </div>
           </div>
         </template>
-        <!-- Over rows, and over the loading line that holds their place: plain labels until rows exist. -->
-        <ColumnHeader v-if="loadingNow || rows.length" :sortable="rows.length > 1" class="gap-4 md:flex">
-          <ColumnLabel
-            :label="DE.column.title"
-            :sort="rows.length > 1 ? { order: DE.order.title[0], reverseOrder: DE.order.title[1], active: sort === 'titel', reversed } : null"
-            class="min-w-0 flex-1"
-            @choose="choose('titel')"
-          />
-          <ColumnLabel
-            :label="DE.column.supporters"
-            :sort="rows.length > 1 ? { order: DE.order.supporters[0], reverseOrder: DE.order.supporters[1], active: sort === 'unterstuetzungen', reversed } : null"
-            align="end"
-            class="entry-col-count flex justify-end whitespace-nowrap"
-            @choose="choose('unterstuetzungen')"
-          />
-          <ColumnLabel
-            :label="DE.column.end"
-            :sort="rows.length > 1 ? { order: DE.order.end[0], reverseOrder: DE.order.end[1], active: sort === 'ende', reversed } : null"
-            align="end"
-            class="entry-col-state flex justify-end"
-            @choose="choose('ende')"
-          />
-        </ColumnHeader>
-        <ListBoxState :state="listState" @retry="refresh()">
-          <!-- The register could not be read: said in the rows' place, with the way to the register — never an empty list. -->
-          <ListBoxNotice v-if="!ready && data" role="status">
-            <GapNote kind="unavailable" class="text-ink-secondary">
-              {{ DE.unread }}
-              <ExternalLink :href="data.registerUrl" class="link-inline">{{ DE.registerLink }}</ExternalLink>
-            </GapNote>
-          </ListBoxNotice>
-          <ListBoxNotice v-else-if="!view?.rows?.length" role="status" :title="DE.none" />
-          <ListBoxNotice v-else-if="!rows.length" :title="DE.noMatch(query)">
-            <template #action>
-              <button type="button" class="link-inline text-sm" @click="q = ''">
-                {{ DE.clear }}
-              </button>
-            </template>
-          </ListBoxNotice>
-          <ul v-else role="list" class="divide-y divide-hairline">
-            <li v-for="row in shown" :key="row.key">
-              <NuxtLink
-                :to="row.path"
-                class="group flex flex-col gap-3 px-4 py-3 hover:bg-hover md:flex-row md:items-center md:gap-4"
-              >
-                <div class="min-w-0 flex-1">
-                  <h3 class="font-medium text-ink group-hover:underline group-hover:decoration-2">{{ row.title }}</h3>
-                  <p v-if="row.titleNote" class="mt-0.5 text-sm text-ink-muted">
-                    {{ row.titleNote }}
-                  </p>
-                  <!-- The card says the count in words; from `md` the column carries it. -->
-                  <p class="mt-0.5 text-sm text-ink-muted md:hidden">
-                    {{ row.supporters.said }}
-                  </p>
-                  <GapNote v-if="row.gap" :text="row.gap" class="mt-0.5 text-sm text-ink-secondary" />
-                </div>
-                <EuCountCell :cell="row.supporters" />
-                <div class="flex md:entry-col-state md:justify-end">
-                  <EntryState :state="row.state" />
-                </div>
-              </NuxtLink>
-            </li>
-          </ul>
-        </ListBoxState>
+        <!-- The rows and their column header, as the preview on `/eu` draws
+             them (`EuEciRows`); the order in the labels from two rows on. -->
+        <EuEciRows
+          :rows="shown"
+          :state="listState"
+          :sorting="rows.length > 1 ? { sort, reversed } : null"
+          @choose="choose"
+          @retry="refresh()"
+        >
+          <template #empty>
+            <!-- The register could not be read: said in the rows' place, with the way to the register — never an empty list. -->
+            <ListBoxNotice v-if="!ready && data" role="status">
+              <GapNote kind="unavailable" class="text-ink-secondary">
+                {{ DE.unread }}
+                <ExternalLink :href="data.registerUrl" class="link-inline">{{ DE.registerLink }}</ExternalLink>
+              </GapNote>
+            </ListBoxNotice>
+            <ListBoxNotice v-else-if="!view?.rows?.length" role="status" :title="DE.none" />
+            <ListBoxNotice v-else :title="DE.noMatch(query)">
+              <template #action>
+                <button type="button" class="link-inline text-sm" @click="q = ''">
+                  {{ DE.clear }}
+                </button>
+              </template>
+            </ListBoxNotice>
+          </template>
+        </EuEciRows>
         <ListMore
           v-if="!query && rows.length"
           :visible="visible"

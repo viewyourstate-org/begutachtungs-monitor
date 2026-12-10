@@ -26,10 +26,9 @@ import type {
 } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
-import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { doorStatus, parlamentDoorAnswer, type DoorAnswer } from '~/utils/doors'
-import { halfState, pendingHalvesLine } from '~/utils/draftFilters'
+import { halfState } from '~/utils/draftFilters'
 import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
 import {
   BUND_BLOCKS_DE,
@@ -108,6 +107,7 @@ const meState = computed(() => halfState(true, ministerial.data.value, ministeri
 const risState = computed(() => halfState(true, ris.data.value, ris.error.value))
 const openRows = computed(() => draftRows(ministerial.data.value?.open ?? [], ris.data.value?.items ?? []).sort(compareRowsByFrist))
 const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow))
+/* No number in the heading while the box stands in its loading or failure words. */
 const openState = computed(() => bundOpenBoxState(meState.value, risState.value, openShown.value.length))
 /* The number waits for both halves; the homepage's row states the same
  * one (`bundOpenTotal`). */
@@ -115,15 +115,9 @@ const openTotal = computed(() => bundOpenTotal(meState.value, risState.value, mi
 
 /* THE DOOR „STELLUNG NEHMEN IM PARLAMENT": what it says, no figure. */
 const parlamentStatus = computed(() => doorStatus(PARLAMENT, halfState(true, secondRound.data.value, secondRound.error.value), secondRound.data.value ?? null))
-/* WHAT THE ROWS DO NOT HOLD stands in the box's head (`docs/decisions/ui.md`,
- * „Where a list says what it lacks"): the RIS half on its way while rows
- * stand, or failed beside Ministerialentwürfe that stand or are on their
- * way. With none of them open the failure takes the rows' place
- * (`bundOpenBoxState`), and where the Ministerialentwürfe failed too the
- * box says that the open drafts cannot be shown, which holds for both. */
-const openPendingLine = computed(() => (openShown.value.length ? pendingHalvesLine(risState.value === 'loading', null) : null))
-const risGapBeside = computed(() => risState.value === 'failed' && (openShown.value.length > 0 || meState.value === 'loading'))
-/* „Erneut versuchen" in the rows' place asks each half that failed again. */
+/* The box, its states and what its rows do not hold: `BundOpenBox`, which
+ * the homepage's Bund row draws too. „Erneut versuchen" in the rows' place
+ * asks each half that failed again. */
 function retryOpen() {
   if (meState.value === 'failed') ministerial.refresh()
   if (risState.value === 'failed') ris.refresh()
@@ -185,27 +179,7 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <EntryList :entries="openShown" :state="openState" :heading-level="3" class="mt-4" @retry="retryOpen()">
-        <!-- The RIS half failed or on its way: in the box's head, so the
-             rows are not read as all that is open. -->
-        <template v-if="risGapBeside || openPendingLine" #header>
-          <GapNote v-if="risGapBeside" kind="unavailable" class="text-sm text-ink-muted">
-            {{ DRAFTS.risGap.object }} –
-            <NuxtLink :to="DRAFTS.risGap.retry.href" class="link-inline font-medium">{{ DRAFTS.risGap.retry.label }}</NuxtLink>
-            oder
-            <ExternalLink :href="BUND_ADDRESSES.ris.href" class="link-inline font-medium">{{ DRAFTS.risGap.lookUp }}</ExternalLink>.
-          </GapNote>
-          <p v-else class="text-sm text-ink-muted">
-            {{ openPendingLine }}
-          </p>
-        </template>
-        <template #empty>
-          <!-- None open, said only when the RIS half is known to be empty too. -->
-          <div v-if="ris.data.value" class="p-4">
-            <EmptyState :title="DRAFTS.empty" :description="DRAFTS.emptyNext" />
-          </div>
-        </template>
-      </EntryList>
+      <BundOpenBox :entries="openShown" :ministerial="meState" :ris="risState" :heading-level="3" class="mt-4" @retry="retryOpen()" />
       <p class="mt-3">
         <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>

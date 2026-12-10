@@ -3,7 +3,27 @@ import { describe, expect, it } from 'vitest'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { DATEN_PATH } from '../shared/utils/daten'
 import { BUND_DRAFTS_PATH, SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS } from '../shared/utils/levelPaths'
-import { HOME_DE, HOME_ROWS, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '../app/utils/home'
+import type { EuFensterResponse, LandConsultation } from '../shared/types'
+import {
+  HOME_DE,
+  HOME_LEVEL_ROWS,
+  HOME_MORE_ROWS,
+  HOME_PREVIEW_ROWS,
+  HOME_ROWS,
+  HOME_TOPICS_LEAD_DE,
+  homeBundStatus,
+  homeEuStatus,
+  homeFensterOf,
+  homeFirstRows,
+  homeHeadStatus,
+  homeLaenderOf,
+  homeLaenderStatus,
+  homeMinisterialOf,
+  homeRisOf,
+  homeTopicLine,
+  homeTopicRedirect,
+} from '../app/utils/home'
+import { draftSummary, risConsultation } from './helpers/builders'
 import { BUND_RIS_GAP_DE, bundOpenTotal, laenderOpenTotal, previewTotal, type LaenderOpenCount, type LevelCount } from '../app/utils/levelPages'
 import { SITE_NAV } from '../app/utils/siteNav'
 
@@ -19,10 +39,10 @@ describe('the rows', () => {
 
   it('say under each what is behind it, in the approved words', () => {
     expect(HOME_ROWS.map((r) => r.note)).toEqual([
-      'Viele Regeln beginnen in der EU. Woran man sich dort gerade beteiligen kann, welche Bürgerinitiativen Unterschriften sammeln – und was Österreich davon umzusetzen hat.',
-      'Gesetze und Verordnungen für ganz Österreich: die Entwürfe der Ministerien, zu denen man Stellung nehmen kann, was das Parlament daraus macht – und die Anliegen der Bevölkerung an das Parlament.',
-      'Die Entwürfe der neun Länder: alle zusammen oder Land für Land, mit dem, was gerade in Begutachtung ist.',
-      'Welche Stationen ein Gesetz durchläuft, bis es gilt – in der EU, im Bund und in den Ländern – und an welchen man sich beteiligen kann.',
+      'Woran man sich in der EU gerade beteiligen kann, welche Bürgerinitiativen Unterschriften sammeln – und was Österreich davon umzusetzen hat.',
+      'Die Entwürfe der Ministerien für ganz Österreich und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an das Parlament.',
+      'Was in den neun Ländern gerade in Begutachtung ist, und was aus ihren Entwürfen wurde.',
+      'Welche Stationen ein Gesetz durchläuft, bis es gilt, und an welchen man sich beteiligen kann.',
       'Was der Monitor liest, wie vollständig und wie genau – in Zahlen, und als Daten zum Weiterverwenden.',
     ])
   })
@@ -32,14 +52,101 @@ describe('the rows', () => {
     expect(JSON.stringify(HOME_DE)).not.toMatch(/Paragraf|https?:/)
   })
 
-  it('keep the head: the product name at the head of the title, the lede\'s three sentences', () => {
+  it('keep the head: the product name at the head of the title, the lede\'s two sentences', () => {
     expect(HOME_DE.title.startsWith('Begutachtungs-Monitor')).toBe(true)
     expect(HOME_DE.ogTitle.startsWith('Begutachtungs-Monitor')).toBe(true)
     expect(HOME_DE.lede).toEqual([
       'Bei Gesetzen von EU, Bund und Ländern: wo Sie jetzt mitreden können.',
       'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
-      'Und was danach aus jedem Entwurf wurde – Regierungsvorlage, Beschluss, Gesetzblatt –, soweit Bund und Länder es veröffentlichen.',
     ])
+  })
+
+  it('set the three levels with a box apart from Wege and Daten', () => {
+    expect(HOME_LEVEL_ROWS.map((r) => r.id)).toEqual(['eu', 'bund', 'laender'])
+    expect(HOME_MORE_ROWS.map((r) => r.id)).toEqual(['wege', 'daten'])
+  })
+})
+
+describe('a level\'s row beside its box', () => {
+  it('keeps the number in its head and leaves loading, failure and none to the box', () => {
+    const open = { kind: 'answered' as const, text: '16 Entwürfe in Begutachtung', notes: ['n'], open: true }
+    expect(homeHeadStatus(open, false)).toEqual({ ...open, notes: [] })
+    expect(homeHeadStatus(open, true)).toEqual(open)
+    const nothing = { kind: 'answered', text: null, notes: [], open: false }
+    expect(homeHeadStatus({ kind: 'loading', text: 'x' }, true)).toEqual(nothing)
+    expect(homeHeadStatus({ kind: 'failed', text: 'x' }, true)).toEqual(nothing)
+    expect(homeHeadStatus({ kind: 'answered', text: 'Derzeit keine offene Frist', notes: [], open: false }, false)).toEqual(nothing)
+  })
+
+  it('keeps the Länder not read where the box does not say them', () => {
+    expect(homeHeadStatus({ kind: 'answered', text: null, notes: ['Salzburg'], open: false }, true)).toMatchObject({ notes: ['Salzburg'], text: null })
+  })
+})
+
+describe('the row of the level\'s list, and what the payload keeps', () => {
+  const me = (inr: number, deadline: string, topics?: string[]) => draftSummary({ inr, deadline, active: true, topics })
+  const ris = (id: string, deadline: string) => risConsultation({ id, deadline, active: true })
+  const land = (id: string, deadline: string) => ({ land: 'sbg', id, title: id, deadline, active: true, startedAt: null }) as unknown as LandConsultation
+
+  it('shows one row, the first of the level page\'s order', () => {
+    expect(HOME_PREVIEW_ROWS).toBe(1)
+    const rows = homeFirstRows([me(1, '2026-12-20'), me(2, '2026-12-12')], [ris('r', '2026-12-15')], [])
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ kind: 'me', draft: { inr: 2 } })
+  })
+
+  it('keeps of each half its count and its soonest row, so the first of both is the first of either', () => {
+    const dashboard = { open: [me(1, '2026-12-20'), me(2, '2026-12-18'), me(3, '2027-01-05')], topicsAvailable: false }
+    const kept = homeMinisterialOf(dashboard)
+    expect(kept.open).toBe(3)
+    expect(kept.rows.map((d) => d.inr)).toEqual([2])
+    const risKept = homeRisOf({ items: [ris('a', '2026-12-30'), ris('b', '2026-12-14')] })
+    expect(risKept).toMatchObject({ open: 2, rows: [{ id: 'b' }] })
+    expect(homeFirstRows(kept.rows, risKept.rows, [])[0]).toMatchObject({ kind: 'ris', item: { id: 'b' } })
+  })
+
+  it('keeps the Länder\'s count, the Länder not read, and the soonest row', () => {
+    const kept = homeLaenderOf({ items: [land('x', '2026-12-30'), land('y', '2026-12-11')], sources: [] })
+    expect(kept.open).toBe(2)
+    expect(kept.unread).toHaveLength(9)
+    expect(kept.rows.map((r) => r.id)).toEqual(['y'])
+  })
+
+  it('keeps of „Vorhaben der EU" its count and the window that closes next', () => {
+    const r: EuFensterResponse = {
+      initiatives: [1, 2, 3].map((id) => ({ id, reference: null, actType: null, title: `Vorhaben ${id}`, titleIsGerman: true, topics: [], windows: [{ stage: 'PLANNING_WORKFLOW', start: '2026-11-01', end: `2026-12-2${id}` }] })),
+      cut: null,
+      portalUrl: 'https://portal.example',
+    }
+    const kept = homeFensterOf(r)
+    if (kept === 'unread') throw new Error('read')
+    expect(kept.total).toBe(3)
+    expect(kept.rows.map((x) => x.title)).toEqual(['Vorhaben 1'])
+    expect(homeFensterOf({ ...r, initiatives: null })).toBe('unread')
+  })
+})
+
+describe('the Bund\'s topics line', () => {
+  const open = [
+    draftSummary({ inr: 1, active: true, topics: ['Wirtschaft'] }),
+    draftSummary({ inr: 2, active: true, topics: ['Bildung', 'Wirtschaft'] }),
+    draftSummary({ inr: 3, active: true, topics: [] }),
+  ]
+
+  it('names each topic with its open Ministerialentwürfe, in the menu\'s order, „Noch ohne Thema" last', () => {
+    expect(HOME_TOPICS_LEAD_DE).toBe('Themen:')
+    expect(homeTopicLine(open).map((t) => [t.label, t.count])).toEqual([['Bildung', 1], ['Wirtschaft', 2], ['Noch ohne Thema', 1]])
+  })
+
+  it('links each to the Bund\'s running Begutachtungen under it, the list whose rows its number counts', () => {
+    const [bildung, , ohne] = homeTopicLine(open)
+    expect(bildung!.to).toEqual({ path: BUND_DRAFTS_PATH, query: { status: 'open', station: 'begutachtung', thema: 'Bildung' } })
+    expect(ohne!.to.query.thema).toBe('ohne')
+  })
+
+  it('is absent where the dashboard had no topics at hand', () => {
+    expect(homeMinisterialOf({ open, topicsAvailable: false }).topics).toEqual([])
+    expect(homeMinisterialOf({ open, topicsAvailable: true }).topics).toHaveLength(3)
   })
 })
 
