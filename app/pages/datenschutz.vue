@@ -31,10 +31,12 @@
  *     address, no user agent, no cookie is stored. Files under the
  *     StateDirectory, deploy/infrastructure.md; published whole on
  *     /zugriffe;
- *   - one cookie, `quellen`, and only after a source chip was pressed:
- *     app/composables/useSourceChoice.ts (22.10.2026). The only browser
- *     storage on the site — grep for localStorage/useCookie before changing
- *     the sentence;
+ *   - no cookie and no browser storage (10.12.2026): the one cookie until
+ *     then, `quellen`, went with the homepage's Länder chips that set it
+ *     (22.10.2026 to 10.12.2026). The house rule `no-cookie`
+ *     (scripts/rules/houseRules.ts) fails on useCookie, setCookie,
+ *     document.cookie, a Set-Cookie header and any browser storage, so the
+ *     sentence cannot turn untrue unnoticed;
  *   - „Feedback zum Monitor" (30.11.2026), shown only where the feature is
  *     on (`siteFeedback`): what an entry carries and what it never carries,
  *     shared/utils/siteFeedback.ts and server/utils/siteFeedback/; the days
@@ -69,7 +71,7 @@ import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
   description:
-    'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, ein Cookie nur für die Auswahl der Länder auf der Startseite – und warum Privatpersonen nicht namentlich genannt werden.',
+    'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, kein Cookie – und warum Privatpersonen nicht namentlich genannt werden.',
 })
 
 const contact = useContact()
@@ -84,9 +86,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
     <p class="mt-4 leading-relaxed text-ink-secondary">
       Der Monitor kennt keine Konten, bindet keine Drittanbieter ein und
       führt keine Zugriffsprotokolle. Er zählt Seitenaufrufe, aber nur als
-      Summe je Tag. Ein Cookie setzt er nur, wenn Sie
-      auf der Startseite auswählen, welche Länder die Liste der offenen
-      Entwürfe zeigt.
+      Summe je Tag. Er setzt kein Cookie.
       <template v-if="siteFeedback">Einen Text speichert er nur, wenn Sie ihm Feedback schreiben.</template>
       Deshalb ist diese
       Erklärung kurz – und sie beschreibt nur, was tatsächlich passiert.
@@ -158,29 +158,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       </p>
     </ProseSection>
 
-    <ProseSection id="cookie" heading="Wenn Sie Länder auswählen">
-      <p>
-        Wählen Sie auf der Startseite unter „Länder“ einzelne Länder aus,
-        merkt sich der Monitor die Auswahl in einem Cookie namens
-        <code>quellen</code>. Es enthält nur die Kürzel der gewählten
-        Quellen (etwa <code>bund,sbg</code>), keine Kennung und nichts, was
-        Sie von anderen Besucherinnen und Besuchern unterscheidet. Es wird nur
-        gesetzt, wenn Sie die Auswahl ändern, und gilt ein Jahr. Der Server
-        liest es, um die Startseite gleich mit Ihrer Auswahl auszuliefern.
-      </p>
-      <p>
-        Das Cookie ist für eine Funktion nötig, die Sie selbst aufrufen;
-        dafür braucht es keine Einwilligung (§ 165 Abs 3 TKG 2021). Löschen
-        können Sie es in Ihrem Browser oder indem Sie zur Grundauswahl
-        zurückkehren, alle Länder. Die Auswahl steht außerdem in der Adresse
-        (<code>?quellen=bund,sbg</code>), sodass ein geteilter Link dieselbe
-        Liste zeigt.
-      </p>
-    </ProseSection>
-
     <ProseSection id="does-not-happen" heading="Was nicht passiert">
       <ul>
-        <li>Kein weiteres Cookie und keine andere Speicherung im Browser.</li>
+        <li>Kein Cookie und keine Speicherung im Browser.</li>
         <li>
           Kein Tracking, keine Analytik-Dienste, keine Profilbildung, keine
           automatisierte Entscheidungsfindung.
