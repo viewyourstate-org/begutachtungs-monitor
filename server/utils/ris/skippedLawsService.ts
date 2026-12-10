@@ -23,6 +23,7 @@
  */
 import type { CommitteeConsultation, FederalLawsOfPeriod, FederalLawsGap } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '#shared/utils/antragPathTable'
+import antragWording from '../../../shared/data/antrag-wording.json'
 import { getRoutePaths } from '../parliament/routePathsService'
 import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
 import { gpHasEnded, periodAgainstSource, previousGp } from '#shared/utils/gp'
@@ -35,13 +36,16 @@ import { settleWithinBudget } from '../http/budget'
 import { getAntraegeForGp, getDraftsForGp, getGegenstand, getItemsForGp } from '../parliament/drafts'
 import { getStationMapForGp } from '../parliament/stationMap'
 import { getBgblTeil1Year } from './bgblService'
-import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, lawRowsOf, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
+import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, lawRowsOf, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AntragWording, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
 import type { BgblRecord } from './bgblJoin'
 import { parentConsulted, relatedItemsOf, type VorlageContent } from '../parliament/vorlageDetailAssembly'
 import { mapDocuments, readCommitteeConsultation } from '../parliament/detailJson'
 import { stripHtmlToText } from '../parliament/htmlText'
 import { fetchDocument } from '../upstream/fetchDocument'
 import { mapWithConcurrency } from '../pool'
+
+/** What the wording check of Anträge read (`scripts/corpus/antragWording.ts`). */
+const ANTRAG_WORDING: Readonly<Record<string, AntragWording>> = antragWording
 
 /** Six hours, the station map's lifetime: a law arrives a few times a week. */
 const SKIPPED_TTL_S = 60 * 60 * 6
@@ -216,6 +220,8 @@ const buildSkippedLaws = defineCachedFunction(
       vorlagen,
       antraege,
       drafts,
+      draftChains: own.chains,
+      antragWording: ANTRAG_WORDING,
       ausschussantraege,
       bundesratsantraege,
     })

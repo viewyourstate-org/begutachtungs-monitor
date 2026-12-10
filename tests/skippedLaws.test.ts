@@ -9,10 +9,13 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath } from '../shared/types'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
-import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
+import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, wentElsewhere, wordingClears, yearsOfPeriod, type AntragWording, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
 import { EXEMPT, budgetExemptReason, exemptReasonFor, isBudgetLawTitle } from '../shared/utils/budgetExempt'
 import { periodAgainstSource } from '../shared/utils/gp'
 import { draftSummary } from './helpers/builders'
+import antragWording from '../shared/data/antrag-wording.json'
+
+const ANTRAG_WORDING: Readonly<Record<string, AntragWording | undefined>> = antragWording
 
 function record(over: Partial<BgblRecord> = {}): BgblRecord {
   return {
@@ -198,6 +201,74 @@ describe('classifySkippedLaws — unknown', () => {
     expect(classOf(input({ drafts }))[0]).toEqual({ kind: 'unknown', reason: 'preceding-draft' })
   })
 
+  /* 10.12.2026: 561/A against 64/ME, which is 296 d.B. and BGBl. I Nr.
+   * 116/2025. The title matched; the draft's own record says it went
+   * elsewhere, and the wording check read both texts and found no
+   * provision of the draft in the Antrag (13.12.2026). */
+  it('but not, for an Antrag, by a draft that went its own way and whose wording the check cleared', () => {
+    const drafts = [draftSummary({ inr: 23, title: 'Allgemeines Sozialversicherungsgesetz u.a., Änderung', arrivedAt: '2025-11-03' })]
+    const elsewhere = { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: 'Bundesgesetzblatt I Nr. 50/2025' }
+    const antragWording = { XXVIII: { motions: [667], drafts: [23], sharedPassage: {} } }
+    expect(classOf(input({ drafts, draftChains: { 23: elsewhere }, antragWording }))[0]!.kind).toBe('none')
+  })
+
+  /* The two conditions of 13.12.2026: the matched draft's text was read
+   * (40/ME XXVII exists only as a PDF), and no passage of 50 words stands
+   * in both (459/A XXVIII, 58 words of 43/ME at a share below the floor). */
+  it('and still, for an Antrag, where the wording check did not cover the pair', () => {
+    const drafts = [draftSummary({ inr: 23, title: 'Allgemeines Sozialversicherungsgesetz u.a., Änderung', arrivedAt: '2025-11-03' })]
+    const draftChains = { 23: { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: 'Bundesgesetzblatt I Nr. 50/2025' } }
+    const unknown = { kind: 'unknown', reason: 'preceding-draft' }
+    const run = (antragWording?: SkippedLawsInput['antragWording']) => classOf(input({ drafts, draftChains, antragWording }))[0]
+    expect(run(undefined)).toEqual(unknown)
+    expect(run({ XXVIII: { motions: [667], drafts: [], sharedPassage: {} } })).toEqual(unknown)
+    expect(run({ XXVIII: { motions: [], drafts: [23], sharedPassage: {} } })).toEqual(unknown)
+    expect(run({ XXVIII: { motions: [667], drafts: [23], sharedPassage: { 667: [23] } } })).toEqual(unknown)
+    // Another period's reading says nothing about this one.
+    expect(run({ XXVII: { motions: [667], drafts: [23], sharedPassage: {} } })).toEqual(unknown)
+  })
+
+  it('reads the measured wording: 561/A against 64/ME cleared, 459/A against 43/ME not', () => {
+    const xxviii = ANTRAG_WORDING.XXVIII
+    expect(wordingClears(xxviii, 561, 64)).toBe(true)
+    expect(wordingClears(xxviii, 459, 43)).toBe(false)
+    expect(xxviii?.sharedPassage['459']).toContain(43)
+    expect(wordingClears(undefined, 561, 64)).toBe(false)
+  })
+
+  it('and still by a draft whose record knows no Vorlage, or reached this very law', () => {
+    const drafts = [draftSummary({ inr: 23, title: 'Allgemeines Sozialversicherungsgesetz u.a., Änderung', arrivedAt: '2025-11-03' })]
+    const unknown = { kind: 'unknown', reason: 'preceding-draft' }
+    // The wording check cleared the pair: what is left to decide is the draft's own way.
+    const antragWording = { XXVIII: { motions: [667], drafts: [23], sharedPassage: {} } }
+    expect(classOf(input({ drafts, draftChains: {}, antragWording }))[0]).toEqual(unknown)
+    expect(classOf(input({ drafts, draftChains: { 23: { rvLinks: [], bgblNumber: null } }, antragWording }))[0]).toEqual(unknown)
+    // 2962/A against 171/ME: the draft's Vorlage (1435 d.B.) did not become law, so the Antrag may carry it.
+    expect(classOf(input({ drafts, draftChains: { 23: { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: null } }, antragWording }))[0]).toEqual(unknown)
+    // 416/A against 2/ME: the draft's chain reached the law the Antrag carries.
+    expect(classOf(input({ drafts, draftChains: { 23: { rvLinks: [{ gp: 'XXVIII', inr: 80 }], bgblNumber: 'Bundesgesetzblatt I Nr. 14/2026' } }, antragWording }))[0]).toEqual(unknown)
+  })
+
+  /* 405 d.B. against 23/ME, 939 d.B. XXVII: a Vorlage and a committee's
+   * motion have no wording check in a closed period, so the title keeps
+   * deciding for them. */
+  it('and still, for a Vorlage or a committee\'s motion, by a draft that went elsewhere', () => {
+    const drafts = [draftSummary({ inr: 23, title: 'Glücksspielgesetz, Änderung', arrivedAt: '2025-11-03' })]
+    const draftChains = { 23: { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: 'Bundesgesetzblatt I Nr. 50/2025' } }
+    const viaVorlage = input({ records: [record({ regierungsvorlagen: [405], initiativantraege: [] })], vorlagen: [vorlage(405, 'Glücksspielgesetz, Änderung')], drafts, draftChains, antragWording: { XXVIII: { motions: [405], drafts: [23], sharedPassage: {} } } })
+    expect(classOf(viaVorlage)[0]).toEqual({ kind: 'unknown', reason: 'preceding-draft' })
+  })
+
+  it('compares a draft\'s own way with the law\'s items and number', () => {
+    const chain = { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: 'Bundesgesetzblatt I Nr. 50/2025' }
+    expect(wentElsewhere(chain, 'XXVIII', [405], 'BGBl. I Nr. 22/2026')).toBe(true)
+    expect(wentElsewhere(chain, 'XXVIII', [129], 'BGBl. I Nr. 22/2026')).toBe(false)
+    expect(wentElsewhere(chain, 'XXVII', [129], 'BGBl. I Nr. 22/2026')).toBe(true)
+    expect(wentElsewhere(chain, 'XXVIII', [], 'BGBl. I Nr. 50/2025')).toBe(false)
+    expect(wentElsewhere(undefined, 'XXVIII', [], 'BGBl. I Nr. 22/2026')).toBe(false)
+    expect(wentElsewhere({ ...chain, bgblNumber: null }, 'XXVIII', [405], 'BGBl. I Nr. 22/2026')).toBe(false)
+  })
+
   it('but not by a draft that began after it', () => {
     const drafts = [draftSummary({ title: 'Allgemeines Sozialversicherungsgesetz u.a., Änderung', arrivedAt: '2026-02-10' })]
     expect(classOf(input({ drafts }))[0]!.kind).toBe('none')
@@ -291,6 +362,9 @@ describe('classifySkippedLaws — a law from a committee\'s motion (decision 2, 
     // A plausible draft behind the parent, or behind the motion itself.
     const draft = draftSummary({ title: 'Bundesbezügegesetz, Änderung', arrivedAt: '2024-10-01' })
     expect(classOf(buaInput({ drafts: [draft] }))[0]).toEqual({ kind: 'unknown', reason: 'preceding-draft' })
+    // A draft that went elsewhere still counts here: no wording check for a committee's motion (10.12.2026).
+    const elsewhere = { [draft.inr]: { rvLinks: [{ gp: 'XXVIII', inr: 129 }], bgblNumber: 'Bundesgesetzblatt I Nr. 50/2025' } }
+    expect(classOf(buaInput({ drafts: [draft], draftChains: elsewhere }))[0]).toEqual({ kind: 'unknown', reason: 'preceding-draft' })
     expect(classOf(buaInput({ drafts: null }))[0]).toEqual({ kind: 'unknown', reason: 'unchecked' })
     // The budget procedure.
     expect(classOf(buaInput({ ausschussantraege: [bua(undefined, 'Bundesfinanzgesetz 2029')] }))[0]!.kind).toBe('exempt')

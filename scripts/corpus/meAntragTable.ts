@@ -29,7 +29,9 @@
  * from earlier runs hid 18 of GP XXVIII's 127 documented pairs, a draft's
  * record naming its Regierungsvorlage only once that is filed. Then, per period,
  * `begutachtungSkipped.ts`, `meAntragJoin.ts`, and this script over all
- * three periods; read the join's calibration lines before the table.
+ * three periods; read the join's calibration lines before the table. Then
+ * `antragWording.ts` over the same texts (13.12.2026): what the list of laws
+ * without a Begutachtung may release for an Antrag rests on it.
  *
  * WHAT GOES IN: only the hits `meAntragJoin.ts` calls „belegt" (containment
  * ≥ 0,55, read off a gap in the data, and a passage of 50 words both share;

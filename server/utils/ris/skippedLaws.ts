@@ -160,6 +160,21 @@ export interface SkippedLawsInput {
   /** List 81 of `gp`; null where unread. */
   drafts: readonly DraftSummary[] | null
   /**
+   * The chains of `drafts`, by draft number (10.12.2026): what each draft's
+   * own record says it became. For an Initiativantrag, a draft whose chain
+   * links a Vorlage of its own, not this law's, is no plausible predecessor
+   * by title (`wentElsewhere`, `precedingDraftOf`). Optional: absent, or a
+   * draft without an entry, means the title alone decides, as before.
+   */
+  draftChains?: Readonly<Record<number, DraftChainLinks | undefined>>
+  /**
+   * What the wording check of Anträge read, by period
+   * (`shared/data/antrag-wording.json`, 13.12.2026). A draft that went
+   * elsewhere is skipped for an Antrag only where this shows the check
+   * covered the pair (`wordingClears`). Optional: absent, the title decides.
+   */
+  antragWording?: Readonly<Record<string, AntragWording | undefined>>
+  /**
    * List 101's committee motions (`BUA`) of `gp` that a record of the period
    * names as its Ausschussbericht, each with its „Bezug zu"
    * (14.11.2026); null where the list is unread. Optional: absent means the
@@ -216,6 +231,73 @@ export interface ClassifiedLaw {
 export function bgblIKey(nummer: string | null | undefined): string | null {
   const m = /\bI\s+Nr\.\s*(\d+)\s*\/\s*(\d{4})/.exec(nummer ?? '')
   return m ? `I ${m[1]}/${m[2]}` : null
+}
+
+/** What `wentElsewhere` reads of a draft's chain. */
+export type DraftChainLinks = { rvLinks?: readonly { gp: string; inr: number }[]; bgblNumber?: string | null }
+
+/**
+ * Did this draft go its own way (10.12.2026)? True only where its own record
+ * links at least one Vorlage, none of them `vorlagen` of period `gp`, and its
+ * chain reached a Kundmachung that is not `lawNumber`. A draft without a
+ * known Vorlage stays a candidate: it may have been carried by any law, and
+ * the title is the only evidence there is. So does one whose Vorlage did not
+ * become law: an Antrag may then carry its text (171/ME → 1435 d.B., then
+ * 2962/A with the same title as BGBl. I Nr. 18/2023). One draft with two
+ * Vorlagen (an open question in `docs/decisions/parliament.md`) is covered
+ * where Parliament's stage record links both; one that links only the other
+ * is the remainder this cannot see.
+ */
+export function wentElsewhere(chain: DraftChainLinks | undefined, gp: string, vorlagen: readonly number[], lawNumber: string): boolean {
+  const links = chain?.rvLinks ?? []
+  if (!links.length) return false
+  if (links.some((l) => l.gp === gp && vorlagen.includes(l.inr))) return false
+  const own = bgblIKey(chain?.bgblNumber)
+  return own !== null && own !== bgblIKey(lawNumber)
+}
+
+/**
+ * What the wording check of Anträge read in one period
+ * (`scripts/corpus/antragWording.ts`): the Anträge and drafts whose
+ * Gesetzestext it read and could judge, and per Antrag the drafts it shares
+ * a passage of `SHARED_PASSAGE` words with, word for word.
+ */
+export interface AntragWording {
+  motions: readonly number[]
+  drafts: readonly number[]
+  sharedPassage: Readonly<Record<string, readonly number[]>>
+}
+
+/**
+ * Did the wording check cover this pair and find no provision of the draft
+ * in the Antrag (13.12.2026)? True only where both texts were read and
+ * judged, and no passage of `SHARED_PASSAGE` words stands in both. A draft
+ * that exists only as a PDF was never read (40/ME XXVII against 1113/A),
+ * and a passage can stand in an Antrag whose share stays below the floor
+ * (459/A XXVIII, 58 words of 43/ME at 12.5 %): in both, the check says
+ * nothing, and the title keeps its doubt.
+ */
+export function wordingClears(wording: AntragWording | undefined, antrag: number, draft: number): boolean {
+  if (!wording) return false
+  return wording.motions.includes(antrag) && wording.drafts.includes(draft) && !(wording.sharedPassage[String(antrag)] ?? []).includes(draft)
+}
+
+/**
+ * The title check. For an Initiativantrag (`antrag`, its number) without
+ * the drafts whose own record shows they went elsewhere (`wentElsewhere`)
+ * and whose text the wording check read beside the Antrag's and found no
+ * provision of in it (`wordingClears`): the title then adds no evidence. A
+ * Regierungsvorlage and a committee's motion have no such check in a closed
+ * period, and the title is their only one: 939 d.B. XXVII, matched by title,
+ * holds 30 % of a draft's text (`docs/decisions/parliament.md`).
+ */
+function precedingDraftOf(item: { title: string; date: string | null }, input: SkippedLawsInput, antrag: number | null, vorlagen: readonly number[], lawNumber: string): DraftSummary | null {
+  const chains = input.draftChains
+  const wording = input.antragWording?.[input.gp]
+  const skip = antrag !== null && chains
+    ? (d: DraftSummary) => d.gp === input.gp && wentElsewhere(chains[d.inr], input.gp, vorlagen, lawNumber) && wordingClears(wording, antrag, d.inr)
+    : undefined
+  return findPrecedingDraft(item, input.drafts ?? [], skip)
 }
 
 /** Is this record a federal law of period `gp`? The corpus, before anything is classified. */
@@ -309,7 +391,7 @@ function ausschussantragOf(r: BgblRecord, maps: PeriodMaps): AusschussantragItem
  * check that did not run. Errs towards silence throughout. Null where every
  * parent was checked and none was consulted.
  */
-function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): UnknownReason | null {
+function relatedReason(bua: AusschussantragItem, r: BgblRecord, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): UnknownReason | null {
   if (!bua.related) return 'unchecked'
   const partial = new Set(input.antragPartial?.[input.gp] ?? [])
   for (const rel of bua.related) {
@@ -322,7 +404,7 @@ function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: C
     if (rel.consulted === undefined) return 'unchecked'
     const own = rel.gp === input.gp ? (rel.ityp === 'I' ? maps.vorlagen : maps.antraege)?.get(rel.inr) ?? null : null
     if (!own || !input.drafts) return 'unchecked'
-    if (findPrecedingDraft(own, input.drafts as DraftSummary[]) !== null) return 'preceding-draft'
+    if (precedingDraftOf(own, input, null, [bua.inr, ...(rel.ityp === 'I' ? [rel.inr] : [])], r.nummer) !== null) return 'preceding-draft'
   }
   return null
 }
@@ -338,12 +420,12 @@ function classifyAusschussantrag(r: BgblRecord, bua: AusschussantragItem, input:
   const carrying = { item: { kind: 'ausschussantrag' as const, inr: bua.inr, citation: bua.citation }, title: bua.title }
   const exempt = budgetExemptReason(input.gp, [{ ityp: 'I', inr: bua.inr }], [r.kurztitel, r.titel, bua.title])
   if (exempt) return { kind: 'exempt', reason: exempt, ...carrying }
-  const related = relatedReason(bua, input, idx, maps)
+  const related = relatedReason(bua, r, input, idx, maps)
   if (related) return { kind: 'unknown', reason: related, ...carrying }
   // A part of a consulted draft's text in the motion: neither (04.12.2026).
   if ((input.ausschussPartial?.[input.gp] ?? []).includes(bua.inr)) return { kind: 'unknown', reason: 'partial-text', ...carrying }
   if (!input.drafts) return { kind: 'unknown', reason: 'unchecked', ...carrying }
-  if (findPrecedingDraft(bua, input.drafts as DraftSummary[]) !== null) return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
+  if (precedingDraftOf(bua, input, null, [bua.inr], r.nummer) !== null) return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
   return { kind: 'none', ...carrying }
 }
 
@@ -410,7 +492,7 @@ function classifyOne(r: BgblRecord, input: SkippedLawsInput, idx: ConsultedIndex
   // hold is a check that did not run, and that never becomes the claim.
   if (!input.drafts || own.some((o) => o === null)) return { kind: 'unknown', reason: 'unchecked', ...carrying }
   const parliament = own as ParliamentItem[]
-  if (parliament.some((o) => findPrecedingDraft(o, input.drafts as DraftSummary[]) !== null)) {
+  if (parliament.some((o, i) => precedingDraftOf(o, input, items[i]!.ityp === 'A' ? items[i]!.inr : null, r.regierungsvorlagen, r.nummer) !== null)) {
     return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
   }
   return { kind: 'none', ...carryingOf(0) }

@@ -32,6 +32,49 @@ areas: `docs/decisions.md`.
   Begutachtung"; a law whose Nationalrat committee itself invited written
   Stellungnahmen is „Ausschussbegutachtung", never both. A period whose
   drafts are not linked to Vorlagen carries no such rows at all.
+- **For an Initiativantrag, a draft that went its own way is no plausible
+  draft by title, where the wording check covered the pair** (10.12.2026,
+  conditions 13.12.2026; `wentElsewhere`, `wordingClears`,
+  `precedingDraftOf` in `server/utils/ris/skippedLaws.ts`). Three things
+  together: the draft's own stage record links a Vorlage of its own, none
+  of the law's, and its chain reached a Kundmachung other than the law's;
+  the wording check read the Gesetzestext of both the Antrag and the draft
+  and could judge them; and no passage of `SHARED_PASSAGE` words stands in
+  both. Then the title match is not evidence. 561/A, the
+  Dienstrechts-Novelle 2025, stood as „nicht feststellbar" against 64/ME,
+  the DokuG-Novelle 2025, on „Novelle 2025" alone; its longest passage
+  with the draft is six words. A draft whose Vorlage did not become law
+  stays a candidate: 2962/A carries the title of 171/ME, whose 1435 d.B.
+  was never promulgated. A draft whose record links no Vorlage stays one
+  too, and so does every draft the check did not read beside the Antrag:
+  a draft that exists only as a PDF (40/ME XXVII against 1113/A and
+  967/A), or an Antrag whose text was not read. 459/A XXVIII keeps its
+  doubt against 43/ME: the two share 58 words in a row, while the share
+  (12.5 %) stays below the floor. What the check read stands in
+  `shared/data/antrag-wording.json`, written from the join's cached texts
+  by `pnpm corpus:antrag-wording` (not as a third export of
+  `antragPathTable.ts`, whose reports of 05.12.2026 were not kept); a pair
+  it does not hold keeps its doubt, so an Antrag of the running period
+  newer than the last run keeps it until the next. Only for an
+  Initiativantrag. A Regierungsvorlage and a committee's motion of a
+  closed period have no wording check, and the title is their only one:
+  across both periods the rule would have moved 30 of them, 29 to „ohne
+  Begutachtung", among them 939 d.B. XXVII, which holds 30 % of a draft's
+  text (below, „A consulted draft under another title"). So 405 d.B.
+  (BGBl. I Nr. 22/2026) stays „nicht feststellbar" against 23/ME although
+  23/ME is 129 d.B. Measured 13.12.2026 with `pnpm
+  corpus:ohne-begutachtung` before and after on the same cache: XXVII 42,
+  XXVIII 4 laws from „nicht feststellbar" to „ohne Begutachtung", XXVI
+  none, every one read before the commit; the rule without the two
+  conditions moved 103. In each, the doubted draft had become its own
+  Vorlage and an earlier law, and the longest shared passage is an
+  amendment formula of at most 15 words, but one: 3158/A XXVII shares 41
+  words of the points table in Anlage B with 195/ME, and as much with
+  1528 d.B., the law in force it amends; what it changes (A1 for A2 in
+  § 12d, displaced persons) stands in neither. One more of XXVII (3655/A)
+  stays „nicht feststellbar", now because its own documents mention a
+  Begutachtung. 416/A XXVIII keeps its doubt: its draft (2/ME) reached the
+  very law the Antrag carries.
 - **The source's reach is said as structural, never as „gerade"
   (15.11.2026).** The Bundesgesetzblatt in RIS begins 01.01.2004
   (`BGBL_AUTH_FROM`, one constant; answers carry it as `coversFrom`). A

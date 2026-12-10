@@ -58,6 +58,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import type { CommitteeConsultation, DraftSummary } from '../../shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '../../shared/utils/antragPathTable'
+import antragWording from '../../shared/data/antrag-wording.json'
 import { previousGp } from '../../shared/utils/gp'
 import { todayIso } from '../../shared/utils/format'
 import { findHouseDecisionDate, findRvLinks, mapDocuments, parseStages, readCommitteeConsultation, type RawDocumentGroup, type RawPhase, type RawStage } from '../../server/utils/parliament/detailJson'
@@ -65,7 +66,7 @@ import { stripHtmlToText } from '../../server/utils/parliament/htmlText'
 import { mapDraftRow } from '../../server/utils/parliament/list81'
 import { DOKTYP_COLUMN, foreignDoktype, mapAntragRow, mapVorlageRow } from '../../server/utils/parliament/list101'
 import { bundesratVariantOf, moverClubsOf, parentConsulted, relatedItemsOf, type VorlageContent } from '../../server/utils/parliament/vorlageDetailAssembly'
-import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type BundesratsantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
+import { bgblIKey, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AntragWording, type AusschussantragItem, type BundesratsantragItem, type ClassifiedLaw, type ParliamentItem } from '../../server/utils/ris/skippedLaws'
 import { PARLIAMENT, getJson, getParliamentHtml } from '../lib/http'
 import { cachedJson, cachedText } from '../lib/diskCache'
 import { fetchBgblRecords } from '../lib/corpus'
@@ -183,7 +184,18 @@ const chains = await pool(unique, CONCURRENCY, async (me) => {
 // 2. The production classification
 // ---------------------------------------------------------------------------
 
-const firstPass = classifySkippedLaws({ gp, records, chains, motionPaths: ANTRAG_PATHS, antragPartial: ANTRAG_PARTIAL, vorlagen, antraege, drafts, ausschussantraege })
+// The period's own drafts by number, for the title check (`wentElsewhere`,
+// 10.12.2026), each with the Kundmachung its Vorlage reached: RIS keys a law
+// by its Vorlage, as the station map reads it (`bgblVorlage.ts`).
+const lawOfVorlage = new Map(records.filter((r) => r.gp === gp).flatMap((r) => r.regierungsvorlagen.map((inr) => [inr, r.nummer] as const)))
+const draftChains = Object.fromEntries(unique.flatMap((m, i) => {
+  if (m.gp !== gp) return []
+  const rvLinks = chains[i]!.rvLinks
+  const law = rvLinks.find((l) => l.gp === gp && lawOfVorlage.has(l.inr))
+  return [[m.inr, { rvLinks, bgblNumber: law ? lawOfVorlage.get(law.inr)! : null }]]
+}))
+const ANTRAG_WORDING: Readonly<Record<string, AntragWording>> = antragWording
+const firstPass = classifySkippedLaws({ gp, records, chains, motionPaths: ANTRAG_PATHS, antragPartial: ANTRAG_PARTIAL, vorlagen, antraege, drafts, draftChains, antragWording: ANTRAG_WORDING, ausschussantraege })
 
 // The committee check (10.11.2026): every `none` against its carrying item's
 // Verlauf, as the endpoint does it (`refineByCommittee`).
