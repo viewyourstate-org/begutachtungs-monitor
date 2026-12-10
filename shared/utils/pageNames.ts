@@ -30,7 +30,8 @@
  * Pure module.
  */
 import { DATEN_DE, DATEN_TITLE_DE } from './daten'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
+import { EU_PAGE_TITLE_DE } from './eu'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
 
 /**
  * The name of the page of ways (10.12.2026: one page for the EU, the Bund
@@ -46,6 +47,8 @@ export const PAGE_NAME_DE = {
   [LAENDER_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_PATH],
   [EU_PATH]: LEVEL_PAGE_NAME_DE[EU_PATH],
   [EU_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
+  // The EU's law in this country: no one level's page (`EU_COUNTRY_PATH`).
+  [EU_COUNTRY_PATH]: EU_PAGE_TITLE_DE,
   '/wege': WEGE_NAME_STEM_DE,
   '/daten': DATEN_DE.title,
   '/zahlen': DATEN_TITLE_DE.zahlen,

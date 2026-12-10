@@ -149,8 +149,8 @@ describe('pageNameDe', () => {
     expect(pageNameDe('/entwuerfe')).toBe('„Entwürfe des Bundes“')
     expect(pageNameDe('/entwuerfe/')).toBe('„Entwürfe des Bundes“')
     expect(pageNameDe('/anliegen')).toBe(pageNameDe('/bund/anliegen'))
-    expect(pageNameDe('/eu-recht')).toBe(pageNameDe('/eu'))
-    expect(pageNameDe('/eu-recht')).not.toBe('/eu-recht')
+    // „EU-Recht in Österreich" kept its address and its name (10.12.2026).
+    expect(pageNameDe('/eu-recht')).toBe('„EU-Recht in Österreich“')
   })
 })
 

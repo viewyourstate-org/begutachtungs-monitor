@@ -5,9 +5,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
-import { EU_BASE_PATH } from '../shared/utils/eu'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
 import { EU_FENSTER_DE } from '../app/utils/euFenster'
 import { EU_MAP_HEADING_DE, EU_RESTATING_DE } from '../app/utils/euKarte'
@@ -18,9 +17,9 @@ describe('the site search groups', () => {
   it('stand by level, top down, with their names, lists and anchors', () => {
     expect(SEARCH_GROUPS.map((g) => [g.level, g.heading, g.path, g.anchor])).toEqual([
       ['eu', EU_FENSTER_DE.heading, EU_PATH, 'eu-fenster'],
-      ['eu', EU_UMSETZUNG_DE.heading, EU_PATH, 'eu-umsetzung'],
-      ['eu', EU_MAP_HEADING_DE, EU_PATH, 'eu-akte-heading'],
-      ['eu', EU_RESTATING_DE.heading, EU_PATH, 'eu-wiederholt-heading'],
+      ['eu', EU_UMSETZUNG_DE.heading, EU_COUNTRY_PATH, 'eu-umsetzung'],
+      ['eu', EU_MAP_HEADING_DE, EU_COUNTRY_PATH, 'eu-akte-heading'],
+      ['eu', EU_RESTATING_DE.heading, EU_COUNTRY_PATH, 'eu-wiederholt-heading'],
       ['eu', EU_ECI_LIST_DE.heading, EU_ANLIEGEN_PATH, null],
       ['bund', SEARCH_DE.drafts.heading, BUND_PATH, null],
       ['bund', ANLIEGEN_SECTION_DE, BUND_ANLIEGEN_PATH, null],
@@ -43,7 +42,8 @@ describe('the site search groups', () => {
   })
 
   it('never link to a list address the levels replaced', () => {
-    const old = ['/entwuerfe', ANLIEGEN_PATH, EU_BASE_PATH]
+    // `/eu-recht` is a page again (10.12.2026), „EU-Recht in Österreich".
+    const old = ['/entwuerfe', ANLIEGEN_PATH]
     for (const g of SEARCH_GROUPS) {
       const { path } = searchGroupLink(g, 'x')
       for (const o of old) expect(path === o || path.startsWith(`${o}/`), `${g.id} → ${path}`).toBe(false)

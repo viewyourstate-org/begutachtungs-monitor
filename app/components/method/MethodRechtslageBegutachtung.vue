@@ -41,7 +41,7 @@
           <li>
             ob das Recht der EU eine Konsultation vorschreibt; was der Monitor
             von der Gesetzgebung der EU liest, steht unter
-            <NuxtLink :to="EU_PATH" class="link-inline">EU-Recht</NuxtLink>,
+            <NuxtLink :to="EU_COUNTRY_PATH" class="link-inline">{{ EU_PAGE_TITLE_DE }}</NuxtLink>,
           </li>
           <li>Verordnungen der Bezirkshauptmannschaften und Gemeinden.</li>
         </ul>
@@ -52,5 +52,6 @@
 
 <script setup lang="ts">
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
+import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
 </script>

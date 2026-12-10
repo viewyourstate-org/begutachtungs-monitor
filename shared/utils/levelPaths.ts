@@ -37,13 +37,14 @@ export const LAENDER_PATH = '/laender'
 export const EU_PATH = '/eu'
 export const EU_ANLIEGEN_PATH = '/eu/anliegen'
 /**
- * Where the lists of the EU's law in this country stand: the directives to
- * transpose, the acts drafts carry out and the acts drafts only restate.
- * They count drafts of the Bund and of the Länder, so they belong to no one
- * level; a link to one of them is built from this address, never from
- * `EU_PATH` (10.12.2026).
+ * „EU-Recht in Österreich" (10.12.2026): the page of the lists of the EU's
+ * law in this country, the directives to transpose, the acts drafts carry
+ * out and the acts drafts only restate. They count drafts of the Bund and
+ * of the Länder, so they belong to no one level; a link to one of them is
+ * built from this address, never from `EU_PATH`. The EU's base, where the
+ * page stood under the same name before the header was by level.
  */
-export const EU_COUNTRY_PATH: string = EU_PATH
+export const EU_COUNTRY_PATH = EU_BASE_PATH
 
 /** A Land's list page: `/laender/salzburg`. */
 export function landListPath(land: LandCode): string {

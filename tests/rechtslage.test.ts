@@ -81,7 +81,7 @@ describe('Rechtslage', () => {
   /* 04.12.2026: „Was diese Seite nicht sagt" left the foot of the page; each sentence stands in its table's „Methode". */
   it('the table\'s „Methode" keeps the proof behind „Praxis" and says what was not read', () => {
     const method = readFileSync('app/components/method/MethodRechtslageBegutachtung.vue', 'utf8')
-    for (const text of ['Volltextsuche im Bundesrecht', 'Richtlinien der', 'Bezirkshauptmannschaften', ':to="EU_PATH"']) expect(method).toContain(text)
+    for (const text of ['Volltextsuche im Bundesrecht', 'Richtlinien der', 'Bezirkshauptmannschaften', ':to="EU_COUNTRY_PATH"']) expect(method).toContain(text)
   })
 
   it('every fact names a source', () => {

@@ -90,10 +90,10 @@
       </dd>
     </div>
     <div>
-      <dt>Die Seite EU-Recht kennt nur die laufende Gesetzgebungsperiode</dt>
+      <dt>Die Seite {{ EU_PAGE_TITLE_DE }} kennt nur die laufende Gesetzgebungsperiode</dt>
       <dd>
         Die Seite
-        <NuxtLink :to="EU_PATH" class="link-inline">EU-Recht</NuxtLink>
+        <NuxtLink :to="EU_COUNTRY_PATH" class="link-inline">{{ EU_PAGE_TITLE_DE }}</NuxtLink>
         liest nur die Begutachtungen, die in der laufenden
         Gesetzgebungsperiode begonnen haben, und nur die, die der Monitor
         kennt. Dass ein Land dort keinen Entwurf zu einem Rechtsakt hat, heißt
@@ -106,5 +106,6 @@
 <script setup lang="ts">
 import { datenlageStepHref } from '#shared/utils/datenlageAddress'
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
+import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
 </script>

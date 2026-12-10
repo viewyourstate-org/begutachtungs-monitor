@@ -140,12 +140,14 @@ describe('the moved pages (10.12.2026)', () => {
   })
 
   it('stay pages of the site, so an entry written on one before the move keeps its page', () => {
-    for (const path of ['/entwuerfe', '/anliegen', '/eu-recht', '/eu-recht/wege', '/entwuerfe/']) expect(isSitePage(path), path).toBe(true)
+    for (const path of ['/entwuerfe', '/anliegen', '/eu-recht/wege', '/entwuerfe/']) expect(isSitePage(path), path).toBe(true)
     expect(movedPageSuccessor('/entwuerfe')).toBe('/bund')
     // The EU's ways, on the one page of ways since 10.12.2026.
     expect(movedPageSuccessor('/eu-recht/wege')).toBe('/wege')
     expect(movedPageSuccessor('/anliegen/')).toBe('/bund/anliegen')
-    expect(movedPageSuccessor('/eu-recht')).toBe('/eu')
+    // „EU-Recht in Österreich" kept its address (10.12.2026): a page, not a move.
+    expect(movedPageSuccessor('/eu-recht')).toBeNull()
+    expect(isSitePage('/eu-recht')).toBe(true)
     // Only the list's own address moved; words below it are still refused.
     expect(movedPageSuccessor('/entwuerfe/Brunhilde')).toBeNull()
     expect(isSitePage('/entwuerfe/Brunhilde')).toBe(false)

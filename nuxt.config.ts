@@ -172,17 +172,17 @@ export default defineNuxtConfig({
     '/weitere-entwuerfe': { redirect: { to: '/bund?art=verordnung', statusCode: 301 } },
     '/weitere-entwuerfe/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
     // The header turned from kinds to levels on 10.12.2026 (EU · Bund ·
-    // Länder), and the three lists it named moved with it. /entwuerfe held
+    // Länder), and two lists it named moved with it. /entwuerfe held
     // the Bund's and the Länder's drafts behind source chips; its successor
     // is the Bund's list, which sends an old link that still carries
     // ?quellen= on to the level it names (Nitro carries the query over).
-    // /anliegen held the Anliegen an das Parlament, now the Bund's half
-    // „Anliegen"; /eu-recht was the EU's page, now /eu. Exact paths only:
-    // the pages of one draft, Anliegen or act below them keep their
-    // addresses.
+    // /anliegen held the Anliegen an das Parlament, now on /bund/anliegen.
+    // Exact paths only: the pages of one draft or Anliegen below them keep
+    // their addresses. /eu-recht stays a page, „EU-Recht in Österreich";
+    // the Commission's windows and the Citizens' Initiatives it held moved
+    // to /eu and /eu/anliegen, and link rows on it lead there.
     '/entwuerfe': { redirect: { to: '/bund', statusCode: 301 } },
     '/anliegen': { redirect: { to: '/bund/anliegen', statusCode: 301 } },
-    '/eu-recht': { redirect: { to: '/eu', statusCode: 301 } },
     // The EU's „Wege der Gesetzgebung" stood here from 16.11.2026; since
     // 10.12.2026 one page holds the EU's, the Bund's and the Länder's ways
     // in the header's order. `?weg=` comes along (Nitro carries the query

@@ -22,8 +22,8 @@
  * fixed list of fields lets through, never an official's name or address.
  */
 import type { EuInitiativeResponse } from '#shared/types'
-import { EU_PAGE_TITLE_DE, euInitiativeId, euPath } from '#shared/utils/eu'
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { euInitiativeId, euPath } from '#shared/utils/eu'
+import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_INITIATIVE_DE as DE, euInitiativeView } from '~/utils/euInitiative'
 import { allRoutesLink } from '~/utils/spine'
@@ -88,7 +88,7 @@ const routesLink = computed(() => {
   >
     <template #replacement>
       <h1 class="page-title">
-        {{ EU_PAGE_TITLE_DE }}
+        {{ LEVEL_PAGE_NAME_DE[EU_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(id!)" :description="DE.unknownDescription">
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>

@@ -29,7 +29,7 @@ import type { EuActSummary, LandCode } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { LAND_CODES } from '#shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { listDe } from './geltendeFassung'
 import { formatNumberDe } from '#shared/utils/format'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -107,20 +107,23 @@ export interface SearchGroup {
   query?: Readonly<Record<string, string>>
 }
 
+/* „In dieser Liste ansehen": the link stands under the list's own heading,
+ * so it names no page, and is true on each of the EU's three pages. */
 const EU_LIST = 'dieser Liste'
 
 /**
- * Every list, top down: the EU's (its drafts' lists, then the Citizens'
- * Initiatives, as the level's two parts „Entwürfe · Anliegen" stand), the
+ * Every list, top down: the EU's (the Commission's windows on `/eu`, the
+ * three lists of „EU-Recht in Österreich", `EU_COUNTRY_PATH`, then the
+ * Citizens' Initiatives on `/eu/anliegen`, 10.12.2026), the
  * Bund's drafts and its Anliegen, the Länder's drafts. The Anliegen link
  * carries `alle=1`: the search counts open and closed ones, the list's
  * default shows the open ones only (`SearchAnliegenGroup`).
  */
 export const SEARCH_GROUPS: readonly SearchGroup[] = [
   { id: 'fenster', level: 'eu', heading: EU_FENSTER_DE.heading, path: EU_PATH, anchor: 'eu-fenster', list: EU_LIST },
-  { id: 'umsetzung', level: 'eu', heading: EU_UMSETZUNG_DE.heading, path: EU_PATH, anchor: 'eu-umsetzung', list: EU_LIST },
-  { id: 'akte', level: 'eu', heading: EU_MAP_HEADING_DE, path: EU_PATH, anchor: 'eu-akte-heading', list: EU_LIST },
-  { id: 'wiederholt', level: 'eu', heading: EU_RESTATING_DE.heading, path: EU_PATH, anchor: 'eu-wiederholt-heading', list: EU_LIST },
+  { id: 'umsetzung', level: 'eu', heading: EU_UMSETZUNG_DE.heading, path: EU_COUNTRY_PATH, anchor: 'eu-umsetzung', list: EU_LIST },
+  { id: 'akte', level: 'eu', heading: EU_MAP_HEADING_DE, path: EU_COUNTRY_PATH, anchor: 'eu-akte-heading', list: EU_LIST },
+  { id: 'wiederholt', level: 'eu', heading: EU_RESTATING_DE.heading, path: EU_COUNTRY_PATH, anchor: 'eu-wiederholt-heading', list: EU_LIST },
   { id: 'eci', level: 'eu', heading: EU_ECI_LIST_DE.heading, path: EU_ANLIEGEN_PATH, anchor: null, list: EU_LIST },
   { id: 'bund-entwuerfe', level: 'bund', heading: SEARCH_DE.drafts.heading, path: BUND_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[BUND_PATH]}` },
   { id: 'bund-anliegen', level: 'bund', heading: ANLIEGEN_SECTION_DE, path: BUND_ANLIEGEN_PATH, anchor: null, list: 'den Anliegen', query: { alle: '1' } },

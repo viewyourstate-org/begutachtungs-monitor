@@ -38,7 +38,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG } from './laender'
 import { EU_PAGE_TITLE_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, landListNameDe, landListPath } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, landListNameDe, landListPath } from './levelPaths'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
@@ -131,13 +131,14 @@ export function datenlageStepLinks(step: DatenlageStep): { genauigkeit: { title:
 }
 
 /**
- * The row of „Entwürfe der EU" (03.12.2026): the EU's page, and the
+ * The row of „Entwürfe der EU" (03.12.2026): „EU-Recht in Österreich"
+ * (`EU_COUNTRY_PATH` since 10.12.2026, the page its name names), and the
  * EU's section of `/quellen`, where the licences of the portal and of
  * EUR-Lex stand.
  */
 export function datenlageEuLinks(): DatenlageLink[] {
   return [
-    { label: EU_PAGE_TITLE_DE, href: EU_PATH },
+    { label: EU_PAGE_TITLE_DE, href: EU_COUNTRY_PATH },
     { label: DATEN_TITLE_DE.quellen, href: `${QUELLEN_PATH}#${QUELLEN_SECTION.eu}` },
   ]
 }

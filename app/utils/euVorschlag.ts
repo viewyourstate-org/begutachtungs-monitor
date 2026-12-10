@@ -35,11 +35,11 @@
  */
 import type { EuConsultation, EuProcedure, EuProcedureEvent, EuProposalAct, EuProposalStand, EuVorschlagResponse } from '#shared/types'
 import { euProposalCiteDe } from '#shared/utils/citations'
-import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { EU_EVENTS, EU_PROCEDURE_TYPES } from '#shared/utils/euEvents'
 import { euProposalStandOf } from '#shared/utils/euVorschlag'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
+import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { EU_INITIATIVE_DE, euDoor, feedbackQuoteOf, isOpen } from './euInitiative'
 import type { PageDoor } from './pageDoors'
 import {
@@ -109,7 +109,8 @@ const DE = {
   },
   unknown: (reference: string) => `Auf EUR-Lex gibt es keinen Vorschlag ${reference}.`,
   unknownDescription: 'EUR-Lex hat auf die Frage nach dieser Nummer geantwortet, dass es sie nicht kennt.',
-  back: EU_PAGE_TITLE_DE,
+  // The back link names the page it leads to, the EU's own (10.12.2026).
+  back: LEVEL_PAGE_NAME_DE[EU_PATH],
   loading: 'Vorschlag wird geladen …',
   seo: {
     fallbackTitle: 'Vorschlag der Europäischen Kommission',

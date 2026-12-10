@@ -22,8 +22,8 @@
  * acts the page stays and links each.
  */
 import type { EuVorschlagResponse } from '#shared/types'
-import { EU_PAGE_TITLE_DE, EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress } from '#shared/utils/eu'
-import { EU_PATH } from '#shared/utils/levelPaths'
+import { EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress } from '#shared/utils/eu'
+import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_VORSCHLAG_DE as DE, euVorschlagView } from '~/utils/euVorschlag'
 import { allRoutesLink } from '~/utils/spine'
@@ -99,7 +99,7 @@ const routesLink = computed(() => {
   >
     <template #replacement>
       <h1 class="page-title">
-        {{ EU_PAGE_TITLE_DE }}
+        {{ LEVEL_PAGE_NAME_DE[EU_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(reference)" :description="DE.unknownDescription">
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>

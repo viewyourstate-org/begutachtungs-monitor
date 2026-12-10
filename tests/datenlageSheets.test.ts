@@ -33,7 +33,7 @@ import { EU_MEMBER_STATE_NAME_DE } from '../shared/utils/eu'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '../shared/utils/laender'
 import { LEVELS } from '../shared/utils/levels'
-import { EU_PATH } from '../shared/utils/levelPaths'
+import { EU_COUNTRY_PATH } from '../shared/utils/levelPaths'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
 import { EU_BUERGERINITIATIVEN_HREF, WEG_MATRICES } from '../app/utils/wege'
 
@@ -459,7 +459,7 @@ describe('the links at the end of an opened row', () => {
 
   it('gives the Länder and the EP petition no link, and the EU row its page and its section of /quellen', () => {
     for (const key of ['ep-petition', ...LAND_CODES.filter((l) => l !== 'w')]) expect(datenlageSheetRows(DATENLAGE_ANLIEGEN_SHEET).find((r) => r.key === key)!.links, key).toEqual([])
-    expect(DATENLAGE_EU_SHEET.groups[0]!.rows[0]!.links.map((l) => l.href)).toEqual([EU_PATH, '/quellen#eu'])
+    expect(DATENLAGE_EU_SHEET.groups[0]!.rows[0]!.links.map((l) => l.href)).toEqual([EU_COUNTRY_PATH, '/quellen#eu'])
   })
 })
 

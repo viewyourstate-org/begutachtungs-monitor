@@ -22,8 +22,8 @@
  * of the organisers' texts.
  */
 import type { EuBuergerinitiativeResponse } from '#shared/types'
-import { EU_CITIZENS_INITIATIVE_PATH_WORD, EU_PAGE_TITLE_DE, euCitizensInitiativeAddress, euCitizensInitiativeReference, euPath } from '#shared/utils/eu'
-import { EU_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
+import { EU_CITIZENS_INITIATIVE_PATH_WORD, euCitizensInitiativeAddress, euCitizensInitiativeReference, euPath } from '#shared/utils/eu'
+import { EU_ANLIEGEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_BUERGERINITIATIVE_DE as DE, euBuergerinitiativeView } from '~/utils/euBuergerinitiative'
 import { allRoutesLink } from '~/utils/spine'
@@ -87,7 +87,7 @@ const routesLink = allRoutesLink(wegHref('eu-buergerinitiative'))
   >
     <template #replacement>
       <h1 class="page-title">
-        {{ EU_PAGE_TITLE_DE }}
+        {{ LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(reference)" :description="DE.unknownDescription">
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>

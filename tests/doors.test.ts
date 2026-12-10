@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnliegenListResponse, LandCode, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_COUNTRY_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
 import { gpWindow } from '../shared/utils/gp'
 import { formatDateDe } from '../shared/utils/format'
 import { EU_MAP_HEADING_DE, incompleteNoteDe } from '../app/utils/euKarte'
@@ -392,10 +392,10 @@ describe('the chapter „Was daraus wurde"', () => {
     expect(FOLLOW_ITEMS.filter((i) => !i.expanded).map((i) => i.id)).toEqual(['eu-akte'])
   })
 
-  it('leads the EU\'s row to the acts list of `/eu`, under that list\'s own heading', () => {
+  it('leads the EU\'s row to the acts list of „EU-Recht in Österreich“, under that list\'s own heading', () => {
     const row = homeFollowItemOf('eu-akte')
     expect(row.label).toBe(EU_MAP_HEADING_DE)
-    expect(row.href).toBe(`${EU_PATH}#eu-akte-heading`)
+    expect(row.href).toBe(`${EU_COUNTRY_PATH}#eu-akte-heading`)
   })
 
   it('gives the Länder\'s list the Bund\'s heading: the level heading says whose', () => {

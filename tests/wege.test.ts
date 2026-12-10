@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -286,7 +286,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
       expect(wegCellLabel(r, 'stellungnahme')).toBe('Rückmeldung möglich')
     }
     // The directive's row leads to the directives Austria has to transpose; the open windows stand behind the two stations that carry them.
-    expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe(`${EU_PATH}#eu-umsetzung`)
+    expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe(`${EU_COUNTRY_PATH}#eu-umsetzung`)
     expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe(`${EU_PATH}#eu-fenster`)
     expect(EU_MATRIX.stations.map((s) => s.href)).toEqual([`${EU_PATH}#eu-fenster`, `${EU_PATH}#eu-fenster`, null, null, null])
     expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'stellungnahme-teils', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
@@ -584,7 +584,8 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
 
   it('every internal link of the page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
-      [EU_PATH]: new Set(['eu-fenster', 'eu-umsetzung']),
+      [EU_PATH]: new Set(['eu-fenster']),
+      [EU_COUNTRY_PATH]: new Set(['eu-umsetzung', 'eu-akte-heading', 'eu-wiederholt-heading', 'eu-fenster', 'eu-buergerinitiativen']),
       [EU_ANLIEGEN_PATH]: new Set(['eu-buergerinitiativen']),
       '/rechtslage': new Set(['begutachtung', 'laender', 'volksrechte']),
       [WEGE_PATH]: new Set([...page.groups.map((g) => g.id), ...wegePageRows(page).map((r) => `weg-${r.id}`)]),
@@ -600,7 +601,7 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
         const weg = url.searchParams.get('weg')
         if (weg !== null) expect(wegSelected(page, weg), href).toBe(weg)
       } else {
-        expect([BUND_PATH, LAENDER_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
+        expect([BUND_PATH, LAENDER_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_COUNTRY_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
       }
       if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
     }
