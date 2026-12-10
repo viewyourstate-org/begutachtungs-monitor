@@ -285,8 +285,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   Volksbegehrens; er steht in der Beilage." in „Eingelangt"; and the
   Uptime workflow asks the detail of every Volksbegehren of the running
   period and opens an issue labelled `volksbegehren-wortlaut`, comments
-  on it when a further one is refused, and closes it only on proof: when
-  every Volksbegehren it names was read and taken in that run. A list or
+  on it when a further one is refused (with a mention) or one it names is
+  refused by another guard (without one), keeps naming one that did not
+  answer with its old reason, and closes it only on proof: when every
+  Volksbegehren it names was read and taken in that run. A list or
   a Beilage that did not answer opens and closes nothing. A refused Wortlaut is a reading that
   failed, so it is a gap, as a late lead is not. What the guards do not catch is a name
   inside a demand of the right shape: in 53 none, and the text is already

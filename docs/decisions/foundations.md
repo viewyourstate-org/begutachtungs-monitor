@@ -332,6 +332,19 @@ holds, and the other areas: `docs/decisions.md`.
   orphaned packages and Nitro's trace picks them up (13.8 MB against
   5.26 MB for one commit).
 
+- **A workflow's labels fit GitHub's limits** (10.12.2026). The alarm
+  workflows create their issue label on every run (`gh label create
+  --force`), so a label GitHub refuses fails that step on every run: a
+  107-character description held the Volksbegehren alarm red from 09. to
+  10.12.2026 while the site was up. A description stays within 100
+  characters, held by the house rule `label-description-length`.
+- **An alarm's decision is code with tests, the workflow only calls `gh`**
+  (10.12.2026, `scripts/ci/vbAlarm.ts`). The Volksbegehren alarm's issue
+  logic was shell in YAML, and three of its faults in two days were found
+  only in production. Its open issue's title is its whole memory, so the
+  next title is computed from the old one and the run: one not answered
+  this time stays named with its old reason, one read leaves.
+
 ## Rejected alternatives
 
 - **A health endpoint, a dead man's switch, a status page.** Stale data is

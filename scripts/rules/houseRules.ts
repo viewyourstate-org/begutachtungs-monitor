@@ -298,15 +298,15 @@ export const HOUSE_RULES: readonly HouseRule[] = [
   },
   {
     id: 'label-description-length',
-    pattern: /--description "[^"]{101,}"/,
+    pattern: /(--description|\s-d)[ =]("[^"]{101,}"|'[^']{101,}')/,
     files: ['.github/workflows/'],
     enforced: true,
-    why: 'GitHub refuses a label description over 100 characters, and the step that creates the label fails with it: the Volksbegehren alarm failed every Uptime run from 09. to 10.12.2026.',
+    why: 'GitHub refuses a label description over 100 characters, and the step that creates the label fails the run (docs/decisions/foundations.md, „A workflow\'s labels fit GitHub\'s limits").',
   },
 ]
 
 /** The file kinds the rules read; images, PDFs and the like are skipped. */
-export const SCANNED_EXTENSIONS = ['.ts', '.mts', '.mjs', '.js', '.vue', '.css', '.md', '.sh', '.json', '.yml'] as const
+export const SCANNED_EXTENSIONS = ['.ts', '.mts', '.mjs', '.js', '.vue', '.css', '.md', '.sh', '.json', '.yml', '.yaml'] as const
 
 /** Whether the rules read this kind of file at all. */
 export const isScanned = (path: string): boolean => SCANNED_EXTENSIONS.some((ext) => path.endsWith(ext))

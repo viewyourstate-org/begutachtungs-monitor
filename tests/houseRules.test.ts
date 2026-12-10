@@ -57,6 +57,15 @@ describe('house rules', () => {
     // Guards the scan itself: a wrong root would turn every rule green.
     expect(texts.has('app/app.vue')).toBe(true)
     expect([...texts.keys()].filter((f) => f.startsWith('server/')).length).toBeGreaterThan(50)
+    expect(texts.has('.github/workflows/uptime.yml')).toBe(true)
+  })
+
+  it('lets a label description of exactly 100 characters pass', () => {
+    const rule = HOUSE_RULES.find((r) => r.id === 'label-description-length')!
+    for (const ok of [`--description "${'x'.repeat(100)}"`, `-d '${'x'.repeat(100)}'`]) {
+      expect(findBreaks(rule, '.github/workflows/x.yml', `gh label create x ${ok}`)).toEqual([])
+    }
+    expect(findBreaks(rule, '.github/workflows/x.yml', `gh label create x -d '${'x'.repeat(101)}'`)).toHaveLength(1)
   })
 
   for (const r of HOUSE_RULES.filter((x) => x.enforced)) {

@@ -63,7 +63,9 @@
 # labelled `volksbegehren-wortlaut`, naming each refused one and why. A
 # refusal is the reader's verdict on a document that does not change, so
 # one look decides; the page says „Nicht lesbar" meanwhile. A refusal the
-# open issue does not name yet is commented and added to its title. An
+# open issue does not name yet is commented with a mention and added to its
+# title; one it names under another reason is commented without one. The
+# decision is scripts/ci/vbAlarm.ts (tests/vbAlarm.test.ts). An
 # answer that did not come says nothing either way: a list without the
 # Volksbegehren (`unread.kinds`) opens and closes nothing, and the issue
 # closes only when every Volksbegehren it names was read and taken this
@@ -363,6 +365,19 @@ jobs:
           if [ -n "$unknown" ]; then echo "not known this time: $unknown"; fi
           if [ -z "$refused$unknown" ]; then echo "every Wortlaut read"; fi
 
+      # The decision is `scripts/ci/vbAlarm.ts`, tested in `tests/vbAlarm.test.ts`;
+      # this step only reads the issue and calls `gh` with what it says.
+      - name: Check out the alarm's decision
+        if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci/vbAlarm.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
+        with:
+          node-version: 22
+
       - name: Open, update or close the Volksbegehren issue
         if: steps.probe.outputs.reason == '' && steps.vb.outputs.answered == 'yes'
         env:
@@ -374,69 +389,43 @@ jobs:
         run: |
           set -euo pipefail
           now=$(date -u '+%Y-%m-%d %H:%M UTC')
-          prefix="Volksbegehren-Wortlaut nicht gelesen: "
           gh label create "$VB_LABEL" --repo "$GITHUB_REPOSITORY" --force \
             --color D93F0B --description "A Volksbegehren's Wortlaut was refused by the reader; opened and closed by the Uptime workflow" >/dev/null
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" --state open \
                    --json number --jq '.[0].number // empty')
-          title=""
-          [ -n "$open" ] && title=$(gh issue view "$open" --repo "$GITHUB_REPOSITORY" --json title --jq .title)
-          # Whether the open issue's title names a Volksbegehren, whatever its
-          # reason: an entry follows ": " or ", " and is followed by " (", so
-          # "2 d.B. XXVIII" is found neither inside "12 d.B. XXVIII" nor as the
-          # start of a longer number.
-          named() { case "$title" in *": $1 ("*|*", $1 ("*) return 0 ;; *) return 1 ;; esac; }
-          # Whether it names this entry with this reason.
-          named_as() { case "$title" in *": $1"|*": $1, "*|*", $1"|*", $1, "*) return 0 ;; *) return 1 ;; esac; }
-          if [ -n "$REFUSED" ]; then
-            if [ -z "$open" ]; then
+          TITLE=""
+          [ -n "$open" ] && TITLE=$(gh issue view "$open" --repo "$GITHUB_REPOSITORY" --json title --jq .title)
+          d=$(TITLE="$TITLE" node scripts/ci/vbAlarm.ts)
+          field() { jq -r ".$1 // empty" <<< "$d"; }
+          case "$(field kind)" in
+            open)
               body=$(printf '%s\n\n%s\n%s\n\n%s' \
                 "@$MENTION — the reader refused a Volksbegehren's Wortlaut at $now." \
-                "**Volksbegehren:** $REFUSED" \
+                "**Volksbegehren:** $(field refused)" \
                 "**Probe:** $RUN_URL" \
-                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`) and raise the cache name \`volksbegehren-beilage-vN\` in \`anliegenService.ts\`, or the old refusal stays cached for up to a week; or leave it refused. Closes itself when no Volksbegehren of the period is refused.")
+                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`) and raise the cache name \`volksbegehren-beilage-vN\` in \`anliegenService.ts\`, or the old refusal stays cached for up to a week; or leave it refused. Closes itself when no Volksbegehren of the period is refused."))
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" \
-                --title "$prefix$REFUSED" --body "$body"
-            else
-              # A Volksbegehren the title does not name yet is news: say it, with a
-              # mention, and name it. One it names under another reason is the same
-              # refusal by another guard: say that, without a mention.
-              new=""
-              changed=""
-              IFS=',' read -ra entries <<< "$REFUSED"
-              for e in "${entries[@]}"; do
-                e="${e# }"
-                if ! named "${e% (*}"; then new="${new:+$new, }$e"
-                elif ! named_as "$e"; then changed="${changed:+$changed, }$e"
-                fi
-              done
-              if [ -n "$new" ]; then
+                --title "$(field title)" --body "$body"
+              ;;
+            update)
+              # A Volksbegehren the title did not name is news, said with a mention;
+              # one named under another reason is the same refusal by another guard.
+              fresh=$(field fresh); changed=$(field changed); title=$(field title)
+              if [ -n "$fresh" ]; then
                 gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
-                  --body "@$MENTION — refused as well at $now: $new. Probe: $RUN_URL"
+                  --body "@$MENTION — refused as well at $now: $fresh. Probe: $RUN_URL"
               fi
               if [ -n "$changed" ]; then
                 gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
                   --body "Still refused, by another guard, at $now: $changed. Probe: $RUN_URL"
               fi
-              if [ -n "$new$changed" ]; then
-                gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$prefix$REFUSED"
-              else
-                echo "still refused, issue #$open already open"
-              fi
-            fi
-          elif [ -n "$open" ]; then
-            # Close only on proof: a Volksbegehren the issue names that was not
-            # read this time could still be refused.
-            pending=""
-            IFS=',' read -ra entries <<< "$UNKNOWN"
-            for e in "${entries[@]}"; do
-              e="${e# }"
-              [ -n "$e" ] && named "$e" && pending="${pending:+$pending, }$e"
-            done
-            if [ -z "$pending" ]; then
+              [ -n "$title" ] && gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$title"
+              pending=$(field pending)
+              echo "issue #$open stays open${pending:+; not read this time: $pending}"
+              ;;
+            close)
               gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
                 --comment "No Volksbegehren of the running period is refused at $now. Probe: $RUN_URL"
-            else
-              echo "issue #$open stays open: not read this time: $pending"
-            fi
-          fi
+              ;;
+            none) echo "no Volksbegehren refused, no issue open" ;;
+          esac
