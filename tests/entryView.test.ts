@@ -32,7 +32,8 @@ import {
 } from '../app/utils/entryView'
 import { draftRows } from '../shared/utils/draftOrder'
 import { DRAFT_ALIASES } from '../shared/utils/draftAliases'
-import { draftHaystack, draftMatches, risMatches } from '../shared/utils/searchHaystack'
+import { antragHaystack, draftHaystack, draftMatches, federalLawHaystack, risMatches, treatyHaystack } from '../shared/utils/searchHaystack'
+import { matchesQuery } from '../shared/utils/textMatch'
 import { draftSummary, risConsultation } from './helpers/builders'
 
 /** A deadline far in the past, so `active` never has a say. */
@@ -527,6 +528,14 @@ describe('Zone 2 — Kennung', () => {
     expect(viewOfRis(verordnung).state.detail).toBe('BGBl. II Nr. 113/2026')
     expect(risMatches(verordnung, '113/2026', [])).toBe(true)
     expect(risMatches({ ...verordnung, outcome: { ...verordnung.outcome!, state: 'ausstehend' } }, '113/2026', [])).toBe(false)
+
+    // An Antrag and a treaty only once promulgated; a law row always (it is one).
+    const bgbl = { number: 'BGBl. I Nr. 14/2026', date: '2026-03-31' }
+    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'promulgated', bgbl }), '14/2026')).toBe(true)
+    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'decided', bgbl }), '14/2026')).toBe(false)
+    expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: { ...bgbl, number: 'BGBl. III Nr. 9/2026' } }), 'bgbl. iii nr. 9/2026')).toBe(true)
+    expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: null }), '9/2026')).toBe(false)
+    expect(matchesQuery(federalLawHaystack(law({ bgblNumber: 'BGBl. I Nr. 22/2026' })), 'BGBl. I Nr. 22/2026')).toBe(true)
   })
 
   /* „Neu" is tied to a running procedure: on a closed one it would mark the
@@ -694,7 +703,7 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
     const unknown = viewOfLaw({ ...rest, consultation: 'unknown', committee: null })
     expect(unknown.note).toBe('Begutachtung nicht feststellbar')
     expect(unknown.to).toBe('/entwuerfe/XXVIII/vorlage/405')
-    expect(viewOfLaw({ ...rest, consultation: 'budget', committee: null }).note).toBe('Budgetverfahren')
+    expect(viewOfLaw({ ...rest, consultation: 'exempt', committee: null }).note).toBe('Budgetverfahren')
   })
 
   it('links to the item’s own page (10.11.2026)', () => {

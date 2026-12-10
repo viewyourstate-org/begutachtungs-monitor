@@ -747,6 +747,18 @@ export function choiceAdmitsBundLaw(choice: ArtChoice, kind: LawWithoutBegutacht
 }
 
 /**
+ * The Bund's law rows an option of „Art" shows (10.12.2026): those „ohne
+ * Begutachtung" and with an Ausschussbegutachtung by the item they came as
+ * (`choiceAdmitsBundLaw`), and under „Alle Arten" alone the period's other
+ * laws (`otherLaws`: budget procedure, „nicht feststellbar"), never under
+ * an option of „Ohne Entwurf", whose claim they do not carry. Unordered.
+ */
+export function federalLawsOf(laws: Pick<LawsWithoutBegutachtung, 'items' | 'otherLaws'>, choice: ArtChoice): FederalLaw[] {
+  const admitted: FederalLaw[] = laws.items.filter((l) => choiceAdmitsBundLaw(choice, l.item.kind))
+  return choice === '' ? [...admitted, ...laws.otherLaws] : admitted
+}
+
+/**
  * A Land's law without a draft joined to it. Under „Alle ohne Entwurf" and
  * its two items only the evidenced „ohne Begutachtung" (Salzburg); under
  * „Landesgesetze ohne zugeordneten Entwurf" every law the count line calls
@@ -1541,7 +1553,7 @@ export function draftCountLabel(c: {
   if (lawsCommittee) parts.push(`${countLabelDe(lawsCommittee, 'Gesetz', 'Gesetze')} mit Ausschussbegutachtung`)
   /* Each class a term of its own, in the row's words (10.12.2026): never
    * added to „ohne Begutachtung", which would claim it of them. */
-  const lawsBudget = laws?.filter((l) => l.consultation === 'budget').length ?? 0
+  const lawsBudget = laws?.filter((l) => l.consultation === 'exempt').length ?? 0
   const lawsUnknown = laws?.filter((l) => l.consultation === 'unknown').length ?? 0
   if (lawsBudget) parts.push(`${countLabelDe(lawsBudget, 'Gesetz', 'Gesetze')} im Budgetverfahren`)
   if (lawsUnknown) parts.push(`${countLabelDe(lawsUnknown, 'Gesetz', 'Gesetze')}, Begutachtung nicht feststellbar`)

@@ -39,6 +39,7 @@ import { BEDINGUNGEN_QUESTIONS_DE, KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, 
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe, spanInDays, weeksDe } from './format'
 import { gapDe } from './gaps'
 import { largestRemainder } from './genauigkeit'
+import { LAW_ROUTE_DE, type LawRoute } from './lawRoutes'
 import { BEDINGUNGEN_MASSSTAB } from './massstab'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH, VORLAGE_RULES_DE } from './rechtslage'
 import { vorlagePath } from './procedureRoot'
@@ -499,23 +500,9 @@ export function lawsWholeDe(r: BedingungenRecord = BEDINGUNGEN): string {
   return `${countLabelDe(r.laws.total, 'Bundesgesetz', 'Bundesgesetze')} der ${periodDe(r)} im Bundesgesetzblatt`
 }
 
-export type LawRoute = 'consulted' | 'none' | 'committee' | 'exempt' | 'unknown'
-
-/**
- * The five ways a law of the period came about, in the site's words for
- * them: „ohne Begutachtung" and „Ausschussbegutachtung" as a law's page
- * says them (`vorlageBegutachtung` in `app/utils/spine.ts`), the budget
- * procedure as the list's „Methode" names it (`MethodEntwurfsliste`), and
- * „nicht feststellbar" as the rail says it. The classes are the production
- * classification's (`server/utils/ris/skippedLaws.ts`).
- */
-export const LAW_ROUTE_DE: Record<LawRoute, string> = {
-  consulted: 'mit Begutachtung',
-  none: 'ohne Begutachtung',
-  committee: 'Ausschussbegutachtung',
-  exempt: 'Budgetverfahren',
-  unknown: 'nicht feststellbar',
-}
+/* The classes' words stand in `lawRoutes.ts` (10.12.2026), so that the
+ * list's rows read them without this module's record. */
+export { LAW_ROUTE_DE, type LawRoute }
 
 /* By how much input the way opened, the gap of the sources last (29.11.2026, `ZahlenLawRoutes`): an order of ways, never of actors. */
 export const LAW_ROUTES: readonly LawRoute[] = ['consulted', 'committee', 'exempt', 'none', 'unknown']

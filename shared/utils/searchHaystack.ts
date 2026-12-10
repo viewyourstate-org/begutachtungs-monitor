@@ -28,7 +28,7 @@
  * reach it without Nuxt's aliases; auto-imported in `app/` and imported
  * there as `#shared/utils/searchHaystack`.
  */
-import type { DraftSummary, RisConsultation } from '../types'
+import type { AntragRow, DraftSummary, FederalLaw, RisConsultation, TreatyRow } from '../types'
 import { aliasHaystack } from './draftAliases'
 import { bgblShort } from './format'
 import { MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from './queryParams'
@@ -72,6 +72,25 @@ export function draftHaystack(item: DraftSearchFields): string {
   const topics = item.topics?.length ? ` ${item.topics.join(' ')}` : ''
   const bgbl = item.chain?.station === 'bgbl' ? printedBgbl(item.chain.bgblNumber) : ''
   return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}${bgbl}`
+}
+
+/**
+ * An Initiativantrag's row (`viewOfAntrag`): title and citation, and its
+ * Kundmachung once its law is promulgated, as the row's state prints it
+ * (10.12.2026).
+ */
+export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl'>): string {
+  return `${a.title} ${a.citation}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+}
+
+/** A treaty's row, by the same rule as an Antrag's. */
+export function treatyHaystack(t: Pick<TreatyRow, 'title' | 'citation' | 'state' | 'bgbl'>): string {
+  return `${t.title} ${t.citation}${t.state === 'promulgated' ? printedBgbl(t.bgbl?.number) : ''}`
+}
+
+/** A federal law's row (`viewOfLaw`): title, the item it came as, and its Kundmachung, which every such row prints. */
+export function federalLawHaystack(l: Pick<FederalLaw, 'title' | 'bgblNumber'> & { item: Pick<FederalLaw['item'], 'citation'> }): string {
+  return `${l.title} ${l.item.citation}${printedBgbl(l.bgblNumber)}`
 }
 
 /** The fields of a RIS record the search reads. */

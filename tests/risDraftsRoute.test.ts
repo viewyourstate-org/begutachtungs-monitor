@@ -88,3 +88,15 @@ describe('without that station the outcome stays a garnish', () => {
     expect(answer.items.every((i) => i.outcome === null)).toBe(true)
   })
 })
+
+/* The search reads the Kundmachung the row prints (`risHaystack`,
+ * 10.12.2026), so the route attaches each record's outcome before it
+ * filters: until the branch review it attached it after, and `?q=50/2026`
+ * missed the record the page's own search finds. */
+describe('the search reads the Kundmachung the row prints', () => {
+  it('finds a promulgated record by its number, and not one still pending', async () => {
+    getBgblOutcomesForGp.mockResolvedValue(OUTCOMES)
+    const answer = await request({ q: '50/2026' })
+    expect(answer.items.map((i) => i.id)).toEqual(['BEGUT_A'])
+  })
+})

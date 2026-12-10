@@ -109,7 +109,8 @@ export default defineEventHandler(async (event) => {
   // the sitemap does not print it, but no caller may inherit the day the
   // cache was filled on. Folded, so a draft two Ressorts sent is one URL.
   const lawPaths = [
-    ...(bundLaws?.available ? bundLaws.items.map((l) => itemPath(l.item.gp, itemKindOfLawItem(l.item.kind), l.item.inr)) : []),
+    // Every law row's page, the „Alle Arten" ones too (10.12.2026, `otherLaws`).
+    ...(bundLaws?.available ? [...bundLaws.items, ...bundLaws.otherLaws].map((l) => itemPath(l.item.gp, itemKindOfLawItem(l.item.kind), l.item.inr)) : []),
     ...(landLaws?.items ?? []).map((l) => landLawPath(l.land, l)),
   ].sort()
   // Sorted and de-duplicated, as the EU pages: the body — and its ETag — does

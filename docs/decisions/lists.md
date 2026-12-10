@@ -86,7 +86,7 @@ and the site search. What an entry holds, and the other areas:
   zugeordneten Entwurf". The Bund's laws without a Ministerialentwurf stand
   in the default list too; „Ohne Entwurf" only narrows to them.
 - **Every federal law with a page is a row under „Alle Arten"** (10.12.2026,
-  `LawsWithoutBegutachtung.otherLaws`, `lawRowsAt`). A law in the budget
+  `LawsWithoutBegutachtung.otherLaws`, `lawRowsOf`, `federalLawsOf`). A law in the budget
   procedure and one whose Begutachtung is „nicht feststellbar" stand there
   as law rows, their note the class in `/zahlen`'s words („Budgetverfahren",
   „Begutachtung nicht feststellbar"), counted each in a term of its own,
@@ -94,8 +94,14 @@ and the site search. What an entry holds, and the other areas:
   Until then „doubt says nothing" kept them out of every list: a law had a
   page and no row, and a search for its title or Kundmachung found
   nothing (BGBl. I Nr. 22/2026, 405 d.B. XXVIII, „nicht feststellbar" by a
-  similar draft's title). A law whose check did not finish (an unreadable
-  motion, a route not matched yet) is such a row too, the weaker state.
+  similar draft's title). Only a doubt that holds is such a row, a motion
+  whose text cannot be read for good among them. A check that did not run
+  (a read that failed, a list that did not answer, a route not matched
+  yet) makes no row under any option, as before: shown as „nicht
+  feststellbar" it would claim the sources cannot settle what only did not
+  answer just now, and a failed read of the drafts' list would turn every
+  „ohne Begutachtung" law into one. The answer is then incomplete and asked
+  again within minutes (branch review, 10.12.2026).
   The note says the class even where the law's page shows a positive fact
   (405 d.B.'s Ausschussbegutachtung): a row with „Ausschussbegutachtung"
   would read as that class, which counts only laws with no draft behind
@@ -364,8 +370,12 @@ and the site search. What an entry holds, and the other areas:
   Nr. 22/2026" finds every row whose state names that number — a draft at
   the station Bundesgesetzblatt, a promulgated RIS record, Antrag or
   treaty — in the short form the row prints, and under the row's own
-  condition. The laws without a draft searched theirs already. A law that
-  has a page but no row (`unknown` in `skippedLaws.ts`) is still not found.
+  condition. The laws without a draft searched theirs already. A federal
+  law without a Gegenstand at Parliament has neither page nor row and is
+  not found (below, „Every federal law with a page is a row under „Alle
+  Arten""). The haystacks of every row kind stand together in
+  `searchHaystack.ts`, so the server's `?q=` reads them as the page does:
+  the RIS endpoint attaches each record's outcome before it filters.
 - **The site search (`/suche`, 17.11.2026) answers per list, never pooled.**
   The homepage's field leads there. Groups: Entwürfe und Gesetze, Anliegen,
   and each of the EU page's five lists. Each group shows its list's own

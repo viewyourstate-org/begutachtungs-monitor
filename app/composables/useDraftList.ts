@@ -22,7 +22,6 @@ import type {
   DraftSummary,
   LandCode,
   LandLawsResponse,
-  FederalLaw,
   LawsWithoutBegutachtung,
   RisConsultation,
   RisConsultationKind,
@@ -61,7 +60,6 @@ import {
   artUnavailableBySources,
   artUnavailableFor,
   artUnavailableNote,
-  choiceAdmitsBundLaw,
   choiceAdmitsDraft,
   choiceAdmitsLandLaw,
   choiceAdmitsMinisterialentwurf,
@@ -81,11 +79,12 @@ import {
   draftCountLabel,
   searchBundHalves,
   withoutDraftRequests,
+  federalLawsOf,
   withoutDraftGapDe,
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
-import { printedBgbl } from '#shared/utils/searchHaystack'
+import { antragHaystack, federalLawHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
@@ -707,14 +706,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     const laws = lawsData.value
     if (!lawsInViewAt(st) || !laws?.available) return []
     if (selectedGp.value && selectedGp.value !== laws.gp) return []
-    /* The period's other laws (10.12.2026, `otherLaws`): under „Alle Arten"
-     * only, where every law of the period stands; never under an option of
-     * „Ohne Entwurf", whose claim they do not carry. Merged newest first. */
-    const others = appliedArt.value === '' ? laws.otherLaws ?? [] : []
-    const admitted: FederalLaw[] = laws.items.filter((l) => choiceAdmitsBundLaw(appliedArt.value, l.item.kind))
-    return [...admitted, ...others]
-      .sort((a, b) => b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true }))
-      .filter((l) => matchesQuery(`${l.title} ${l.item.citation} ${l.bgblNumber}`, qDebounced.value))
+    /* Unordered: the list sorts every row by the reader's order (`rows`). */
+    return federalLawsOf(laws, appliedArt.value)
+      .filter((l) => matchesQuery(federalLawHaystack(l), qDebounced.value))
       .filter((l) => inSpan(lawRow(l)))
   }
   const lawRows = computed(() => lawRowsAt(stations.value))
@@ -890,7 +884,7 @@ export function useDraftList(filters: DraftFilters, sources: {
       .filter((a) => !named.has(a.citation))
       .filter((a) => statusFilter.value === 'all' || (statusFilter.value === 'open') === (a.state === 'open'))
       .filter((a) => !st.length || st.includes(antragStationOf(a.state)))
-      .filter((a) => matchesQuery(`${a.title} ${a.citation}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`, qDebounced.value))
+      .filter((a) => matchesQuery(antragHaystack(a), qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
   }
   const antragItems = computed(() => antragItemsAt(stations.value, meOfView.value))
@@ -913,7 +907,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (statusFilter.value === 'open') return []
     return data.items
       .filter((t) => !st.length || st.includes(treatyStationOf(t.state)))
-      .filter((t) => matchesQuery(`${t.title} ${t.citation}${t.state === 'promulgated' ? printedBgbl(t.bgbl?.number) : ''}`, qDebounced.value))
+      .filter((t) => matchesQuery(treatyHaystack(t), qDebounced.value))
       .filter((t) => inSpan(treatyRow(t)))
   }
   const treatyItems = computed(() => treatyItemsAt(stations.value))

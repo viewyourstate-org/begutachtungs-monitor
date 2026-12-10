@@ -70,6 +70,7 @@ import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
 import { vorlageOfParliamentUrl } from '#shared/utils/secondRound'
 import { ITEM_KIND_DE, itemCopyDe } from './itemKind'
 import { mergedDe } from '#shared/utils/miterledigung'
+import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
 
 /**
  * Zone 3 — what was filed in this Verfahren.
@@ -755,10 +756,10 @@ export function lawRowIdentity(law: {
  *  for it (`LAW_ROUTE_DE`), „nicht feststellbar" with its subject, since a
  *  row has no heading to lend it one (10.12.2026). */
 const LAW_NOTE_DE: Record<FederalLaw['consultation'], string> = {
-  none: 'ohne Begutachtung',
-  committee: 'Ausschussbegutachtung',
-  budget: 'Budgetverfahren',
-  unknown: 'Begutachtung nicht feststellbar',
+  none: LAW_ROUTE_DE.none,
+  committee: LAW_ROUTE_DE.committee,
+  exempt: LAW_ROUTE_DE.exempt,
+  unknown: `Begutachtung ${LAW_ROUTE_DE.unknown}`,
 }
 
 /**

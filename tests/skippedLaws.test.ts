@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath } from '../shared/types'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
-import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
+import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
 import { EXEMPT, budgetExemptReason, exemptReasonFor, isBudgetLawTitle } from '../shared/utils/budgetExempt'
 import { periodAgainstSource } from '../shared/utils/gp'
 import { draftSummary } from './helpers/builders'
@@ -442,5 +442,39 @@ describe('periodAgainstSource with the Bundesgesetzblatt in RIS', () => {
   it('says nothing for a period the calendar does not hold', () => {
     expect(periodAgainstSource('XIII', BGBL_AUTH_FROM)).toBeNull()
     expect(periodAgainstSource('XXIX', BGBL_AUTH_FROM)).toBeNull()
+  })
+})
+
+describe('lawRowsOf — the list\'s rows of the classified laws (10.12.2026)', () => {
+  const item = (inr: number) => ({ kind: 'antrag' as const, inr, citation: `${inr}/A` })
+  const at = (n: number, over: Partial<BgblRecord> = {}) => record({ id: `L${n}`, nummer: `BGBl. I Nr. ${n}/2026`, datum: `2026-03-${String(n).padStart(2, '0')}`, initiativantraege: [n], ...over })
+  const none = { motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } }
+  const reach = (over: Partial<Parameters<typeof lawRowsOf>[2]> = {}) => ({ checkedThrough: null, unreadable: none, ...over })
+
+  it('makes a row of every doubt that holds, newest first, and none of a check that did not run', () => {
+    const { items, otherLaws, unmatched } = lawRowsOf([
+      { record: at(1), class: { kind: 'none', item: item(1), title: 'Ohne' } },
+      { record: at(2), class: { kind: 'exempt', reason: 'BFG', item: item(2), title: 'Budget' } },
+      { record: at(3), class: { kind: 'unknown', reason: 'preceding-draft', item: item(3), title: 'Ähnlich' } },
+      // A read that failed or a list that did not answer: no row anywhere.
+      { record: at(4), class: { kind: 'unknown', reason: 'unchecked', item: item(4), title: 'Ungeprüft' } },
+      // No item: no page to link.
+      { record: at(5), class: { kind: 'unknown', reason: 'no-item' } },
+    ], 'XXVIII', reach())
+    expect(items.map((l) => [l.item.citation, l.consultation])).toEqual([['1/A', 'none']])
+    expect(otherLaws.map((l) => [l.item.citation, l.consultation])).toEqual([['3/A', 'unknown'], ['2/A', 'exempt']])
+    expect(otherLaws[0]).toMatchObject({ bgblNumber: 'BGBl. I Nr. 3/2026', title: 'Ähnlich', committee: null, item: { gp: 'XXVIII', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/3' } })
+    expect(unmatched).toBe(false)
+  })
+
+  it('makes a motion unreadable for good a „nicht feststellbar" row, and one not matched yet no row', () => {
+    const law = (n: number) => ({ record: at(n), class: { kind: 'none' as const, item: item(n), title: 'T' } })
+    const unreadable = lawRowsOf([law(1)], 'XXVIII', reach({ unreadable: { motions: { initiativantrag: new Set([1]), ausschussantrag: new Set() } } }))
+    expect(unreadable.items).toEqual([])
+    expect(unreadable.otherLaws.map((l) => l.consultation)).toEqual(['unknown'])
+    const late = lawRowsOf([law(1), law(9)], 'XXVIII', reach({ checkedThrough: '2026-03-05' }))
+    expect(late.items.map((l) => l.item.inr)).toEqual([1])
+    expect(late.otherLaws).toEqual([])
+    expect(late.unmatched).toBe(true)
   })
 })

@@ -19,9 +19,11 @@
         Salzburg. Bei einem Gesetz mit „Begutachtung nicht feststellbar“
         lässt sich aus den Quellen nicht belegen, ob ihm ein
         Ministerialentwurf in Begutachtung vorausging. Unter den Gesetzen
-        ohne Entwurf steht deshalb keines von beiden. Keine Zeile hat ein
-        Bundesgesetz, zu dem das Parlament keinen Gegenstand führt: Der
-        Monitor hat keine Seite, die sie verlinken könnte.
+        ohne Entwurf steht deshalb keines von beiden. Ein Bundesgesetz, zu
+        dem das Parlament keinen Gegenstand führt, hat keine Zeile: Der
+        Monitor hat keine Seite, auf die eine Zeile verweisen könnte. Ebenso
+        fehlt ein Gesetz, solange eine Liste des Parlaments, die der Monitor
+        für seine Prüfung braucht, gerade nicht abrufbar ist.
       </dd>
     </div>
     <!-- What the one-line note above the rows names (`withoutDraftGapDe`,

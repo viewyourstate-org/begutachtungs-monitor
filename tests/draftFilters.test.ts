@@ -4,6 +4,7 @@ import { LAND_CODES } from '../shared/utils/laender'
 import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
+  federalLawsOf,
   laenderFailedTerm,
   withoutDraftGapDe,
   type DraftFilterValues,
@@ -576,10 +577,22 @@ describe('draftCountLabel', () => {
     ).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Regierungsvorlage mit Ausschussbegutachtung')
   })
 
+  it('shows the other laws under „Alle Arten" only, never under an option of „Ohne Entwurf" (10.12.2026)', () => {
+    const law = (kind: 'rv' | 'antrag', consultation: 'none' | 'exempt' | 'unknown') => ({
+      bgblNumber: `BGBl. I Nr. ${kind}-${consultation}`, bgblDate: '2026-03-31', title: 'T', decidedAt: null, committee: null, consultation,
+      item: { kind, gp: 'XXVIII', inr: 1, citation: '1 d.B.', parliamentUrl: '' },
+    })
+    const laws = { items: [law('rv', 'none'), law('antrag', 'none')], otherLaws: [law('rv', 'exempt'), law('antrag', 'unknown')] } as Parameters<typeof federalLawsOf>[0]
+    expect(federalLawsOf(laws, '').map((l) => l.consultation)).toEqual(['none', 'none', 'exempt', 'unknown'])
+    expect(federalLawsOf(laws, 'ohne').map((l) => l.consultation)).toEqual(['none', 'none'])
+    expect(federalLawsOf(laws, 'ohne-vorlage').map((l) => l.item.kind)).toEqual(['rv'])
+    expect(federalLawsOf(laws, 'gesetz')).toEqual([])
+  })
+
   it('counts the budget procedure and „nicht feststellbar" in terms of their own, never added to the others (10.12.2026)', () => {
     const laws = [
       ...Array.from({ length: 3 }, () => ({ consultation: 'none' as const })),
-      { consultation: 'budget' as const },
+      { consultation: 'exempt' as const },
       ...Array.from({ length: 2 }, () => ({ consultation: 'unknown' as const })),
     ]
     expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws })).toBe(

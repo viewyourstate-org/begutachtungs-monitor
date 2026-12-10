@@ -270,10 +270,9 @@ export interface LawsWithoutBegutachtung {
    * only, never under an option of „Ohne Entwurf", so that every law of the
    * period is found in the list — by its title or its Kundmachung. Newest
    * Kundmachung first. A law without an item at Parliament has no page to
-   * link and stands only in `/zahlen`'s count. Absent in an answer cached
-   * before that day.
+   * link and stands only in `/zahlen`'s count.
    */
-  otherLaws?: OtherFederalLaw[]
+  otherLaws: OtherFederalLaw[]
 }
 
 /**
@@ -283,7 +282,8 @@ export interface LawsWithoutBegutachtung {
  * feststellbar", and claims nothing more.
  */
 export interface OtherFederalLaw extends Omit<LawWithoutBegutachtung, 'consultation' | 'committee'> {
-  consultation: 'budget' | 'unknown'
+  /** The classes' names of `/zahlen` (`LawRoute`): `exempt` is the budget procedure. */
+  consultation: 'exempt' | 'unknown'
   committee: null
 }
 

@@ -116,13 +116,17 @@ export default defineEventHandler(async (event): Promise<RisConsultationsRespons
    * only its own (`shared/utils/searchHaystack.ts`). */
   const ministryTokenList = ministryTokens(ministries.map((m) => m.name))
 
-  const filtered = filterRisConsultations(items, { ...query, art, wants, ministryTokens: ministryTokenList, outcomes, euUsable: markers !== null })
+  /* Each row carries its outcome BEFORE the filter: the search reads the
+   * Kundmachung the row prints (`risHaystack`, 10.12.2026), so a filter on
+   * rows without it would miss what the page's own search finds. */
+  const withOutcomes = items.map((item) => ({ ...item, outcome: outcomes[item.id] ?? null }))
+  const filtered = filterRisConsultations(withOutcomes, { ...query, art, wants, ministryTokens: ministryTokenList, outcomes, euUsable: markers !== null })
 
   const availableGps = listAvailableGps(currentGp)
   if (!availableGps.includes(gp)) availableGps.push(gp)
 
   return {
-    items: filtered.map((item) => ({ ...item, outcome: outcomes[item.id] ?? null })),
+    items: filtered,
     total: filtered.length,
     /* Die Periode, nicht die Ansicht: `gpTotal` und `withGegenstand`
      * beschreiben das durchsuchte Fenster, und mitgelesene Zeilen der
