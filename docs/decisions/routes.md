@@ -1,7 +1,6 @@
 ---
 paths:
   - "app/pages/wege.vue"
-  - "app/pages/eu-recht/wege*"
   - "app/components/wege/**"
   - "app/utils/{wege,wegeMarks,notFollowed}.ts"
 ---
@@ -52,45 +51,60 @@ not yet followed, or the EU cycle, starts there.
   and gets a rail of its own on a page of its own — an EU act under
   `/eu-recht/…`, a Petition, Bürgerinitiative or Volksbegehren under
   `/anliegen/…` (`docs/decisions/anliegen.md`). No sixth station.
-- **One page of ways per jurisdiction** (16.11.2026). The EU is a
-  jurisdiction of its own, as for its object pages, so a country's ways and
-  the EU's are two pages, and a second country gets a page of its own
-  instead of sharing one with Austria. The country's page stays at `/wege`
-  (Bund, Länder, Anliegen an das Parlament; of „Nicht im Monitor" the
-  Volksbefragung and the Länder's instruments); the EU's stands at
-  `euWegePath()`, `/eu-recht/wege`, below the EU's single pages (moving them
-  to `/eu` was set aside, 09.12.2026; `/eu` is the EU's list page since
-  10.12.2026), with EU-Rechtsakt, Europäische Bürgerinitiative and the
-  Petition an das Europäische Parlament. Both are „Wege der Gesetzgebung";
-  the H1 adds where („in Österreich", from `EU_MEMBER_STATE_NAME_DE`; „in der
-  EU"), so the place never becomes part of the name. The EU's lede is its
-  own: an act walks to „Geltung" or „Umsetzung", and a Citizens' Initiative
-  is no text that comes to apply. One component draws both (`WegeView`)
-  from one object per page (`WegePage` in `app/utils/wege.ts`); every
-  matrix, seam and instrument carries its jurisdiction, and each page's
-  legend names only the marks it draws. A third jurisdiction is an id, an
-  address in `WEGE_PATH_OF`, its words in `WEGE_PAGE_COPY`, its rows tagged,
-  and a page file of three lines.
-- **The seam is a link in both directions, where a law crosses**
-  (16.11.2026), never a generic „see also". On the EU's page the
-  directive's note „Umsetzung durch Bund oder Land" is itself the link to
-  the country's page, beside „Entwürfe des Bundes, die EU-Recht umsetzen"; the header
-  „Umsetzung oder Geltung" carries none, as „Geltung" does not cross. On
-  the country's page one line of the card, „EU-Recht" with „EU-Richtlinie,
-  EU-Verordnung", opens the page — it enters the Bund's and the Länder's
-  paths alike, so it belongs to neither matrix; a directive exists before
-  the draft that carries it out, so the page reads EU, Bund, Länder, and
-  mirrors the EU's page, which ends with the link here — and links the
-  EU's page and the list of drafts that carry out EU law (`WEG_SEAMS`). It
-  is a group of the card, not a paragraph above it. `?weg=` selects a row
-  only on the page that holds it (`wegSelected`); `wegHref` leads each id to
-  its page, and the EU object pages' state cards lead to the EU's page with
-  their row where their kind is read (`euWegFor`).
+- **One page of ways, in the header's order** (10.12.2026, maintainer's
+  decision). `/wege`, „Wege der Gesetzgebung", holds three groups in the
+  order of `SITE_LEVELS`, each under the header's word: „EU" (the matrix
+  of an EU act, then the European Citizens' Initiative), „Bund" (its
+  matrix, then „Anliegen an das Parlament", the Bund's as its address
+  `/bund/anliegen` says) and „Länder". The level's word is the bar of the
+  group's first matrix, so the EU act's bar reads „EU" as the Bund's reads
+  „Bund"; the group's id (`eu`, `bund`, `laender`) is the target of three
+  jump links under the lede. Each procedure keeps a table of its own with
+  its own stations: the levels cannot share columns. One legend names
+  every mark the page draws, and one list „Nicht im Monitor" holds the
+  instruments of all three, the EU's first. The H1 names no place, as the
+  page holds the EU and the country; the search title does
+  (`EU_MEMBER_STATE_NAME_DE`). One lede holds for all three groups: a text
+  walks until it applies or is transposed, an Anliegen until it is dealt
+  with — the EU's lede of 16.11.2026 said the first half, and a bar has no
+  place for a sentence. The Parliament's video stays in the page's head
+  for the same reason; its line says it is about a Bundesgesetz. Why one
+  page: the reason for two was a second country, and none is planned; the
+  header runs EU, Bund, Länder, and the page now reads as the header does;
+  and the crossing from a directive to the draft that carries it out is a
+  link down the same page instead of a link to another one. The data
+  stays tagged: every matrix and instrument carries its jurisdiction
+  (`WegeJurisdiction`) and every matrix its level, and the page composes
+  the jurisdictions in level order (`WEGE_LEVEL_JURISDICTION`,
+  `WEGE_PAGE`). `/eu-recht/wege` answers 301 to `/wege` for good; Nitro
+  carries `?weg=` along, and every row is on the page. The EU's own pages
+  lead to the EU's group (`EU_WEGE_LINK`, `/wege#eu`) or to their row.
+  Rejected, after it stood from 16.11.2026 to 10.12.2026: **one page per
+  jurisdiction**, the country's at `/wege` and the EU's at
+  `/eu-recht/wege`, so that a second country would get a page of its own
+  instead of sharing one with Austria. It split the header's one „Wege"
+  into two addresses and made the crossing from a directive to its
+  Umsetzung a jump to another page.
+- **The seam is a link, where a law crosses** (16.11.2026; on one page
+  since 10.12.2026), never a generic „see also". The directive's note
+  „Umsetzung durch Bund oder Land" is itself the link, to the Bund's group
+  further down the page (`/wege#bund`), the first the directive enters,
+  the Länder's following; beside it „Entwürfe des Bundes, die EU-Recht
+  umsetzen". The header „Umsetzung oder Geltung" carries none, as
+  „Geltung" does not cross. A directive exists before the draft that
+  carries it out, so the page reads EU, Bund, Länder; the way back up is
+  the jump links under the lede. Until 10.12.2026 the note led to the
+  country's page, and that page opened with one line of its card, „EU-Recht", that
+  only linked back to the EU's page and the list of drafts that carry out
+  EU law (`WEG_SEAMS`); with the EU's tables in its place the line went.
+  `?weg=` selects a row (`wegSelected`); `wegHref` leads each id to the
+  page, and the EU object pages' state cards lead to their row where their
+  kind is read (`euWegFor`), to the EU's group otherwise.
 - **The graphic shows every route that exists, the monitor follows
   fewer.** A route that is not followed stands in the graphic as „nicht im
   Monitor" with its reason. Every followed object has a matrix of its own
   with the stations of its own rail, names and order read from the rail's
-  code (`WEG_MATRICES`, `WegMatrix`), each on its jurisdiction's page: the
+  code (`WEG_MATRICES`, `WegMatrix`), each in its level's group: the
   national norm (Bund and Länder a matrix each, the same five stations, the
   last two named „Parlament" and „Bundesgesetzblatt" or „Landtag" and
   „Landesgesetzblatt" in the header, so no sentence translates one), an EU
@@ -107,10 +121,10 @@ not yet followed, or the EU cycle, starts there.
   or at a compound's joint („Regierungs-vorlage", `wegHeaderLabel`), never
   where the browser guesses, and stands on the bottom line, next to its
   marks. Five columns are what these rails have, not a rule: a rail with
-  four or six stations gets four or six. The pages are „Wege der
-  Gesetzgebung" and each runs: how a text becomes law (Bund, Länder; an EU
-  act), how people start something themselves (Anliegen; the Citizens'
-  Initiative), then what is not followed. Table or rails is the card's
+  four or six stations gets four or six. Within a level's group the page
+  runs: how a text becomes law (an EU act; the Bund's), how people start
+  something themselves (the Citizens' Initiative; the Anliegen), and after
+  the three groups what is not followed. Table or rails is the card's
   question, not the window's (a container query at 50rem): the table stays
   while the card holds the five station columns and 200 px for the paths.
   Only the instruments the monitor does not follow are a list without
@@ -167,7 +181,7 @@ not yet followed, or the EU cycle, starts there.
   promise. The outlined square links nowhere: no list holds „sometimes".
   Not a pale fill: no blue pale enough to read as „less" reaches the 3:1 a
   mark needs on white (WCAG 1.4.11); the edge in the full blue does.
-- **Each thing stands once among the pages of ways** (15./16.11.2026). What
+- **Each thing stands once on the page of ways** (15./16.11.2026). What
   is a route to a norm is a row, and only a row: a Volksbegehren in the Bund
   or a Land, an initiative of Gemeinden or citizens, and the
   Volksabstimmung, which sits between the Beschluss and the Kundmachung — a
