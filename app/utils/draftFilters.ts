@@ -1213,6 +1213,17 @@ export function draftUrlQuery(f: DraftFilterValues): Record<string, string | str
 }
 
 /**
+ * The span cleared (10.12.2026): what a link from a list of drafts to
+ * another set of sources leaves behind. A Bund period, a Land's own
+ * Landtag period and a span of the reader's own each belong to the
+ * calendar of the list they were chosen on (`periodViewFor`); every other
+ * filter means the same on the next list. Patched into the filters' URL
+ * (`useDraftFilters`' `urlQueryWith`), so the choice „Land" at the head of
+ * the Länder's lists carries the reader's narrowing and nothing else.
+ */
+export const SPAN_CLEARED: Readonly<Pick<DraftFilterValues, 'gp' | 'landtag' | 'von' | 'bis'>> = { gp: '', landtag: '', von: '', bis: '' }
+
+/**
  * Whether two states write the same URL — and are therefore the same list,
  * since the URL carries every filter and the round trip loses nothing.
  * `useDraftFilters` tells its own write-back from a navigation by it.

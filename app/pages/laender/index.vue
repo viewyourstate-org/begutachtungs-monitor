@@ -1,10 +1,13 @@
 <script setup lang="ts">
 /**
- * The Länder's drafts (10.12.2026): first the nine Länder, each with what
- * is open there now and the way to its own list (`LaenderOverview`), then
- * every Land's drafts in one list (`DraftListView` with the nine as its
- * sources). No „Entwürfe | Anliegen" switch: the monitor follows no
- * Anliegen in the Länder, and the page says so under the list.
+ * The Länder's drafts (10.12.2026): every Land's drafts in one list
+ * (`DraftListView` with the nine as its sources), and at its head the
+ * choice „Land" (`LandChoice`) with „Alle" current, each Land a link to
+ * its own list with what is in Begutachtung there now. One list, the Land
+ * a choice at its head; the pages per Land stay for their Landtag periods
+ * and their address. A Land's list (`[land].vue`) has the same structure.
+ * No „Entwürfe | Anliegen" switch: the monitor follows no Anliegen in the
+ * Länder, and the page says so under the list.
  */
 import { LAND_CODES, type SourceCode } from '#shared/utils/laender'
 import { LAENDER_PATH } from '#shared/utils/levelPaths'
@@ -22,8 +25,8 @@ const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
-    <DraftListView :bund="false" :laender="LAND_CODES" :heading="LAENDER_LIST_DE.listHeading">
-      <template #head>
+    <DraftListView :bund="false" :laender="LAND_CODES">
+      <template #head="{ carried }">
         <header>
           <h1 class="page-title">
             {{ PAGE_NAME_DE['/laender'] }}
@@ -35,8 +38,8 @@ const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
             <SubscribeLinks :first="FEEDS_FIRST" />
           </div>
         </header>
-        <LaenderOverview class="mt-6" />
-        <!-- Under the sheet, as under the homepage's open list: the Länder
+        <LandChoice :current="null" :carried="carried" class="mt-6" />
+        <!-- Under the choice, as under the homepage's open list: the Länder
              whose open drafts the monitor does not hold in full. -->
         <LandCoverageNote :lands="LAND_CODES" where="laufend" class="mt-3" />
       </template>

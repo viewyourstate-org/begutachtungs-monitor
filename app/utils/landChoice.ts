@@ -1,0 +1,167 @@
+/**
+ * The choice „Land" at the head of the Länder's lists (10.12.2026), on
+ * `/laender` and on every Land's list: „Alle" and the nine Länder as links,
+ * each with how many of its drafts are in Begutachtung now. One list, the
+ * Land a choice at its head, as „Ministerium" is on the Bund's; the pages
+ * per Land stay because each Land has its own Landtag periods, and an
+ * address per Land can be handed to someone in that Land.
+ *
+ * WHAT COUNTS is the homepage's definition, not a second one: the numbers
+ * come from `/api/laender` without parameters, the running Begutachtungen
+ * the homepage's Länder box reads (`readLaender`: each Land's current
+ * drafts whose Frist has not passed, or which the Land lists as running
+ * where it gives no Frist). So a Land's number is the number of its drafts
+ * the homepage shows as running, and „Alle" is their sum, the homepage's
+ * total of the nine. Until 10.12.2026 the overview of the nine (a table
+ * with a row per Land) asked `/api/laender?status=open`, the Länder's list
+ * under „Stellungnahme möglich", read for the period's window: the same 25
+ * rows when measured that day, in 4.1 s against 0.03 s. The two can differ
+ * where a draft runs outside the period's window or without a known Frist
+ * (`fristUnknown`), which the list leaves out of „Stellungnahme möglich".
+ *
+ * A Land that was not read is never a zero (CLAUDE.md, „Say what cannot be
+ * shown"): its link carries no number, its name for a screen reader says
+ * its source's state with the lead word, and a gap sentence under the
+ * choice names it with the way to the Land's own list where the answer
+ * gives one. While the request is on its way, or where it failed as a
+ * whole, no link carries a number: without an answer no Land's state is
+ * known, and the line under the choice says once what happened.
+ *
+ * Pure module: `tests/landChoice.test.ts`.
+ */
+import type { LocationQueryRaw } from 'vue-router'
+import type { LaenderResponse, LandCode } from '#shared/types'
+import { countLabelDe } from '#shared/utils/format'
+import { gapLabelDe } from '#shared/utils/gaps'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { LAENDER_PATH, landListPath } from '#shared/utils/levelPaths'
+import type { HalfState } from './draftFilters'
+import { blockStateLine } from './lateBlocks'
+
+/** What the drafts the numbers count are called, in the gap sentences and the names a screen reader hears. */
+const COUNTED_DE = 'Entwürfe in Begutachtung'
+
+export const LAND_CHOICE_DE = {
+  /** The choice's name for a screen reader: the axis its links are values of. */
+  label: 'Land',
+  /** The link to every Land's drafts, first in the row. */
+  all: 'Alle',
+  /** The line under the choice once the numbers stand. */
+  counts: 'Die Zahlen nennen die Entwürfe, die gerade in Begutachtung sind.',
+  /** What a screen reader hears after a Land's name where its source answered with none. */
+  none: 'derzeit kein Entwurf in Begutachtung',
+  /** What an unread Land's gap sentence is about, after its lead word: „die Entwürfe in Begutachtung in Kärnten". */
+  gapObject: (land: LandCode) => `die ${COUNTED_DE} in ${LAND_NAME[land]}`,
+  lookUp: 'beim Land nachsehen',
+  loading: blockStateLine(`Die ${COUNTED_DE}`, 'plural', 'loading')!,
+} as const
+
+/** „3 Entwürfe in Begutachtung", „1 Entwurf in Begutachtung". */
+export function openDraftsDe(n: number): string {
+  return countLabelDe(n, 'Entwurf in Begutachtung', COUNTED_DE)
+}
+
+export type LandOpenStatus =
+  /** The request is on its way, or failed as a whole: nothing is said of the Land. */
+  | { kind: 'pending' }
+  | { kind: 'open'; n: number; text: string }
+  | { kind: 'none'; text: string }
+  /** The Land's source was not read: its lead word, and its own list where the answer names it. */
+  | { kind: 'gap'; gap: 'unavailable' | 'unreadable'; listUrl: string | null }
+
+export interface LandOpenRow {
+  land: LandCode
+  status: LandOpenStatus
+}
+
+/**
+ * What is open in each of the nine Länder, in `LAND_CODES` order, for the
+ * request's state and its answer. `state` is `halfState` of the fetch:
+ * `ready` with an answer, `loading` while it is on its way, `failed` where
+ * it failed as a whole.
+ */
+export function landOpenRows(
+  state: HalfState,
+  answer: Pick<LaenderResponse, 'items' | 'sources'> | null | undefined,
+): LandOpenRow[] {
+  return LAND_CODES.map((land) => ({
+    land,
+    status: state === 'ready' && answer ? statusOf(land, answer) : { kind: 'pending' },
+  }))
+}
+
+function statusOf(land: LandCode, answer: Pick<LaenderResponse, 'items' | 'sources'>): LandOpenStatus {
+  const source = answer.sources.find((s) => s.land === land)
+  /* A Land the answer does not name was not read: the same as a source that failed. */
+  if (!source) return { kind: 'gap', gap: 'unavailable', listUrl: null }
+  if (source.state !== 'ok') return { kind: 'gap', gap: source.state, listUrl: source.listUrl || null }
+  const n = answer.items.filter((d) => d.land === land).length
+  return n > 0 ? { kind: 'open', n, text: openDraftsDe(n) } : { kind: 'none', text: LAND_CHOICE_DE.none }
+}
+
+/** One link of the choice. */
+export interface LandChoiceLink {
+  /** The Land, or `alle` for the link to every Land's drafts. */
+  key: LandCode | 'alle'
+  /** The visible name. */
+  name: string
+  to: { path: string; query: LocationQueryRaw }
+  /** The page this link leads to is the one shown (`aria-current="page"`). */
+  current: boolean
+  /** The number beside the name; null where none stands (not answered yet, or not read). */
+  count: number | null
+  /**
+   * What a screen reader hears after the name, so the link's name is
+   * „Salzburg, 5 Entwürfe in Begutachtung"; null where nothing is known.
+   */
+  spoken: string | null
+}
+
+/**
+ * The ten links: „Alle" (`/laender`) and the nine Länder in `LAND_CODES`
+ * order, each to its own list. `current` is the page's Land, null on
+ * `/laender`. `query` is what every link carries: the list's filters
+ * without its span (`SPAN_CLEARED`), so a reader who narrowed the list
+ * keeps that when choosing another Land.
+ *
+ * „Alle" counts the Länder whose source answered, as the homepage's total
+ * does; a Land not read is named under the choice. Where no Land answered,
+ * „Alle" carries no number either.
+ */
+export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode | null, query: LocationQueryRaw): LandChoiceLink[] {
+  const counted = rows.flatMap((r) => (r.status.kind === 'open' ? [r.status.n] : r.status.kind === 'none' ? [0] : []))
+  const total = counted.length ? counted.reduce((a, b) => a + b, 0) : null
+  const all: LandChoiceLink = {
+    key: 'alle',
+    name: LAND_CHOICE_DE.all,
+    to: { path: LAENDER_PATH, query },
+    current: current === null,
+    count: total,
+    spoken: total === null ? null : total > 0 ? openDraftsDe(total) : LAND_CHOICE_DE.none,
+  }
+  return [all, ...rows.map((row): LandChoiceLink => ({
+    key: row.land,
+    name: LAND_NAME[row.land],
+    to: { path: landListPath(row.land), query },
+    current: row.land === current,
+    count: row.status.kind === 'open' ? row.status.n : row.status.kind === 'none' ? 0 : null,
+    spoken: spokenOf(row.status),
+  }))]
+}
+
+function spokenOf(status: LandOpenStatus): string | null {
+  switch (status.kind) {
+    case 'open':
+    case 'none':
+      return status.text
+    case 'gap':
+      return gapLabelDe(COUNTED_DE, status.gap)
+    case 'pending':
+      return null
+  }
+}
+
+/** The Länder that were not read, for the gap sentences under the choice. */
+export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; gap: 'unavailable' | 'unreadable'; listUrl: string | null }[] {
+  return rows.flatMap((r) => (r.status.kind === 'gap' ? [{ land: r.land, gap: r.status.gap, listUrl: r.status.listUrl }] : []))
+}

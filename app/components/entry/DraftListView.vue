@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { LocationQueryRaw } from 'vue-router'
 import type { DraftStation, LandCode } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
 import { earliestSpanDay, landtagParts, landtagValue, orderedRange, weekStartOf } from '#shared/utils/periodCalendar'
@@ -15,6 +16,7 @@ import {
   CUSTOM_SPAN_OPTION,
   CUSTOM_SPAN_VALUE,
   listLevelOf,
+  SPAN_CLEARED,
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { cutKeeping } from '~/utils/pagedList'
@@ -43,6 +45,8 @@ import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
  * The page keeps its title, lede and subscribe links in the `head` slot,
  * which gets the list's `ministry`: choosing a Ministerium is the moment
  * somebody decides to follow it, and its feed joins the subscribe links.
+ * And `carried`: the Länder's lists draw the choice „Land" there, whose
+ * links keep the reader's filters but not the span.
  *
  * Every Begutachtung of a period, in ONE list — Ministerialentwürfe and the
  * Begutachtungen Parliament has no Gegenstand for.
@@ -63,17 +67,16 @@ const props = defineProps<{
   bund: boolean
   /** The Länder whose rows are in the list, in display order. */
   laender: readonly LandCode[]
-  /**
-   * A visible heading over the list, where the page has more above it than
-   * its title (`/laender`: the overview of the nine Länder). Without it the
-   * results get the hidden „Ergebnisse".
-   */
-  heading?: string
 }>()
 
 defineSlots<{
-  /** The page's head: title, lede, subscribe links — with the list's Ministerium for its feed. */
-  head?: (props: { ministry: string }) => unknown
+  /**
+   * The page's head: title, lede, subscribe links — with the list's
+   * Ministerium for its feed, and `carried`, the list's filters without its
+   * span (`SPAN_CLEARED`): the query a link to the same list over other
+   * sources carries (the choice „Land", `LandChoice`).
+   */
+  head?: (props: { ministry: string; carried: LocationQueryRaw }) => unknown
 }>()
 
 /**
@@ -164,6 +167,9 @@ const level = computed(() => listLevelOf(props.bund, props.laender))
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
 const filters = useDraftFilters({ bund, laender: chosenLaender }, { keepSources: false })
 const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
+/* What a link to this list over other sources keeps (10.12.2026): every
+ * filter but the span, which belongs to this list's calendar. */
+const carried = computed(() => urlQueryWith(SPAN_CLEARED))
 /* Either column turned round by a second click (`SortHeader`, 06.11.2026). */
 const { choose: chooseColumn, selectValue: sortSelect } = useReversibleSort(sort, reversed)
 
@@ -652,7 +658,7 @@ const statementsSortNote = computed(() => {
          follows the Ressort filter — choosing one is the moment somebody
          decides „dieses Ressort verfolge ich" — and stays outside every live
          region, so a screen reader does not read it out on each keystroke. -->
-    <slot name="head" :ministry="ministry" />
+    <slot name="head" :ministry="ministry" :carried="carried" />
 
     <!-- NO FetchGate around the list since 23.10.2026: the box, its controls
          and its column header stand while the rows load, and the loading and
@@ -671,10 +677,7 @@ const statementsSortNote = computed(() => {
          that fixes the SET stands above the count line, the search last
          among it, because its placeholder counts what the controls before
          it left over. -->
-    <h2 v-if="heading" class="page-section section-heading">
-      {{ heading }}
-    </h2>
-    <h2 v-else class="sr-only">
+    <h2 class="sr-only">
       Ergebnisse
     </h2>
     <EntryList

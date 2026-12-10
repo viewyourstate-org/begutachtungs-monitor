@@ -30,11 +30,13 @@ export const BUND_LIST_DE = {
 } as const
 
 export const LAENDER_LIST_DE = {
-  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Wo gerade eine Begutachtung läuft, und je Land alle Entwürfe eines Zeitraums.`,
+  /* Until 10.12.2026 it ended „Wo gerade eine Begutachtung läuft, und je Land
+   * alle Entwürfe eines Zeitraums.": the table of the nine Länder above the
+   * list, and the list. The table went; the list is every Land's, and the
+   * choice „Land" says what runs where (`LandChoice`). */
+  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Alle Entwürfe der neun Länder eines Zeitraums – in Begutachtung und abgeschlossen – und die Landesgesetze ohne zugeordneten Entwurf.`,
   description:
     'Die Gesetzes- und Verordnungsentwürfe der neun Länder: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen – filterbar nach Station, Zeitraum und EU-Bezug.',
-  /** The heading over the list of every Land's drafts, under the overview. */
-  listHeading: 'Alle Entwürfe der Länder',
 } as const
 
 /** A Land's lede: „Alle Entwürfe des Landes Salzburg eines Zeitraums – …". The laws' term is the „Art" option's. */
@@ -50,9 +52,6 @@ export function landListSearchTitleDe(land: LandCode): string {
 export function landListDescriptionDe(land: LandCode): string {
   return `Alle Gesetzes- und Verordnungsentwürfe des Landes ${LAND_NAME[land]}, in Begutachtung und abgeschlossen, und die Landesgesetze ohne zugeordneten Entwurf – filterbar nach Station, Zeitraum und EU-Bezug.`
 }
-
-/** The back link of a Land's list. */
-export const ALL_LAENDER_LABEL_DE = 'Alle Länder'
 
 /**
  * The Anliegen in the Länder, under `/laender` and each Land's list: the
