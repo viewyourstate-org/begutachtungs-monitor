@@ -1051,8 +1051,9 @@ export const EU_BUERGERINITIATIVEN_HREF = EU_ANLIEGEN_PATH
  * station headers that carry them. */
 const EU_UMSETZUNG_HREF = `${EU_PATH}#eu-umsetzung`
 
-/** The drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so). */
-export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe, die EU-Recht umsetzen', href: `${BUND_PATH}?eu=umsetzung` } as const
+/** The Bund's drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so).
+ * The Bund's since 10.12.2026, when each level got a list of its own; the label names whose list it opens. */
+export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe des Bundes, die EU-Recht umsetzen', href: `${BUND_PATH}?eu=umsetzung` } as const
 
 /**
  * A. The national matrices as `WegMatrix`: the five stations, once for the

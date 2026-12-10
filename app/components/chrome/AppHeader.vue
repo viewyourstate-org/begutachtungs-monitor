@@ -159,8 +159,8 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
       <nav aria-label="Hauptnavigation">
         <!-- Wraps rather than scrolls the page: a nav item is not worth a
              horizontal scrollbar on the whole document. But it should not
-             have to (10.12.2026; measured: the labels, headless Chrome, the
-             system font at 14 px, on the live site; computed: the row). The
+             have to (measured 10.12.2026, headless Chrome, the system font
+             at 14 px: the labels on the live site, the row as built). The
              five labels take 171.9 px („EU" 18.4, „Bund" 33.5, „Länder"
              44.9, „Wege" 36.8, „Daten" 38.3), against 251.3 px for the
              five before. „EU" alone would be an 18 px wide target, so every
@@ -168,9 +168,12 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
              it back at its edges with `-mx-2`: the first label's text
              starts on the page frame, the last one's ends on it. Below
              360 px the gap is `gap-x-1`: 5 × 16 + 4 × 4 = 96 px of padding
-             and gaps, 267.9 px in the 276.6 px column at 320 px. From
-             360 px, `sm` included, `gap-x-2`: 24 px from text to text, as
-             the `sm:gap-x-6` before. A sixth label does not fit at 320 px
+             and gaps. Built, the row stands on one line at 320 px: 267.9 px
+             from the first link's box to the last one's, 251.9 px from
+             text to text, in a column of 288 px (276.6 px beside a
+             scrollbar). From 360 px, `sm` included, `gap-x-2`: 283.9 px
+             in a column of 328 px, 24 px from text to text, as the
+             `sm:gap-x-6` before. A sixth label does not fit at 320 px
              with these targets. -->
         <ul class="-mx-2 flex flex-wrap items-center gap-x-1 gap-y-1 min-[360px]:gap-x-2">
           <li v-for="item in navItems" :key="item.to">

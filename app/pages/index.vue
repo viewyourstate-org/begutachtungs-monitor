@@ -552,8 +552,8 @@ const enactedHref = computed(
 )
 
 /* The EU map's window (06.11.2026), the page's last section, went on
- * 14.11.2026: „EU-Recht" is in the header navigation, which is the door to
- * `/eu-recht` now (docs/decisions.md, EU law). */
+ * 14.11.2026: the header navigation is the door to the EU's page (its label
+ * „EU" and `/eu` since 10.12.2026; docs/decisions/eu.md). */
 
 const enactedLoading = computed(() => enactedState.value === 'loading')
 

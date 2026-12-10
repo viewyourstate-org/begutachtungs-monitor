@@ -266,7 +266,7 @@ export function openDoorHref(chosen: readonly string[]): string {
  * The Länder the box shows (10.12.2026): those the reader chose
  * (`useSourceChoice`, cookie `quellen`, `?quellen=`), and all nine while
  * none is chosen. The stored choice keeps its format; only its reading
- * here changed — until then no Land chosen meant no Land shown, and 21 open
+ * here changed — until then no Land chosen meant no Land shown, and 25 open
  * drafts of the Länder stood behind a chip nobody had to press for the
  * Bund's 14. In the nine's order.
  */

@@ -609,8 +609,10 @@ the reasoning in full stands in that component's header comment.
   (headless Chrome, system font, 14 px): the five labels take 171.9 px (EU
   18.4, Bund 33.5, Länder 44.9, Wege 36.8, Daten 38.3) against 251.3 px
   before; each link carries 8 px side padding, so „EU" is not an 18 px wide
-  target. What the row leaves at phone width is computed, to be
-  re-measured on the built header.
+  target. Built, the row stands on one line at 320 px: 267.9 px from the
+  first link's box to the last one's (251.9 px from text to text) in a
+  column of 288 px, 276.6 px beside a scrollbar; at 360 px 283.9 px in
+  328 px.
   „Daten" (maintainer, 29.11.2026) leads to `/daten`,
   a page that lists the pages about the data with the question each
   answers, and is current on each of them; „Über" moved to the footer.

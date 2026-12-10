@@ -74,7 +74,7 @@ not yet followed, or the EU cycle, starts there.
 - **The seam is a link in both directions, where a law crosses**
   (16.11.2026), never a generic „see also". On the EU's page the
   directive's note „Umsetzung durch Bund oder Land" is itself the link to
-  the country's page, beside „Entwürfe, die EU-Recht umsetzen"; the header
+  the country's page, beside „Entwürfe des Bundes, die EU-Recht umsetzen"; the header
   „Umsetzung oder Geltung" carries none, as „Geltung" does not cross. On
   the country's page one line of the card, „EU-Recht" with „EU-Richtlinie,
   EU-Verordnung", opens the page — it enters the Bund's and the Länder's
