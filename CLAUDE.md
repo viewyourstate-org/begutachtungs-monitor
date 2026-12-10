@@ -13,26 +13,22 @@ state – state your view*. Live at https://begutachtungs-monitor.at.
 
 - **Language:** the UI is German today; English follows soon. New code keeps
   copy where a second language can replace it, not scattered through logic.
-- **Name:** the site moves to `viewyourstate.org/at`. The address comes from
-  `runtimeConfig.public.siteUrl`; no new code writes a host name or assumes
-  the site sits at the root path.
+- **Address:** the address comes from `runtimeConfig.public.siteUrl`; no new
+  code writes a host name or assumes the site sits at the root path, so that
+  a copy runs under any address.
 
-- **Goal:** follow a law from the EU draft through the national level to the
-  regions, in every EU country and the important European ones, and make
-  taking part in lawmaking easier.
-- **Today:** Austria, the first country and the test of the idea: the Bund's
-  Begutachtungsverfahren, the nine Länder, and the EU act a draft carries out.
-  The core is the accountability layer: what became of a draft and of the
-  input to it (Ministerialentwurf → Regierungsvorlage → law), section by
-  section.
-- **Next:** Germany. It has no central source for drafts (each ministry
-  publishes its own), so expect a source per publisher, as with the Länder.
-- **Also next:** the routes to a norm that `/wege` shows but the monitor does
+- **Goal:** follow a law in Austria from the EU draft through the Bund to the
+  Länder, and make taking part in lawmaking easier.
+- **Today:** Austria: the Bund's Begutachtungsverfahren, the nine Länder, and
+  the EU act a draft carries out. The core is the accountability layer: what
+  became of a draft and of the input to it (Ministerialentwurf →
+  Regierungsvorlage → law), section by section.
+- **Next:** the routes to a norm that `/wege` shows but the monitor does
   not follow yet. Before building one, read `docs/decisions/routes.md` and the
   last section of
   `docs/research/wege-zu-einer-rechtsnorm.md`.
-- **Therefore:** nothing new hardcodes Austria where configuration would do.
-  Countries become path segments (`/at`, `/de`), not separate codebases.
+- **Therefore:** nothing new hardcodes Austria where configuration would do,
+  so that the tool stays easy to copy for another country.
 
 Why the tool exists and why it should work: `docs/why-this-tool.md`.
 

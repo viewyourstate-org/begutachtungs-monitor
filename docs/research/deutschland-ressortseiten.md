@@ -2,10 +2,10 @@
 
 **As of 2026-11-03.** Research memo answering one question: where would a
 monitor for Germany read Referentenentwürfe and the statements on them, and
-how hard is each source? Germany is the next country after Austria
-(`CLAUDE.md`, "What this is"). This is a first pass, not a survey: eleven of
-sixteen federal ministries were read, each from page 1 of its list and one
-example. Nothing here is built.
+how hard is each source? Germany was considered as a next country when this
+was written; on 2026-12-09 the maintainer set a second country aside. This is
+a first pass, not a survey: eleven of sixteen federal ministries were read,
+each from page 1 of its list and one example. Nothing here is built.
 
 ## Findings in four sentences
 

@@ -138,7 +138,8 @@ interfaces and adds what follows the consultation.
   links them; it does not read them.
 - **Announced consultations.** No source lists a consultation before it
   starts.
-- **Other countries.** Austria is the first; Germany is next.
+- **Other countries.** The monitor covers Austria. The code is open, so that
+  someone in another country can make a copy.
 - **Judge.** No scores, no rankings by outcome, and no figure presented as
   the effect of a Stellungnahme.
 

@@ -112,8 +112,12 @@ holds, and the other areas: `docs/decisions.md`.
   the days already counted; the 301 itself is not counted, the successor's
   page is. Old anchors are not mapped: the fragment never reaches the
   server, and a section dissolved into the places it describes has no one
-  target. The move to `viewyourstate.org/at` needs a path-keeping 301 from
-  the old host, under which these rules still apply.
+  target. A move to another host needs a path-keeping 301 from the old
+  host, under which these rules still apply. The move to
+  `viewyourstate.org/at` that was planned for March 2027 is set aside
+  (maintainer, 09.12.2026): it was decided for one application serving
+  several countries, no second country is planned, and staying can be
+  undone while a move cannot.
   **One exception** (maintainer, 30.11.2026): `/statistik`, the page of the
   page views, became `/zugriffe` without a 301. The word is kept free for
   another page, and hardly anyone links a page about the site's own use. The
