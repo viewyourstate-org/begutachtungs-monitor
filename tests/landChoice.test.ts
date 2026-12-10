@@ -57,10 +57,10 @@ describe('landOpenRows', () => {
 })
 
 describe('landChoiceLinks', () => {
-  it('is „Alle" and the nine Länder in their order, each to its own list', () => {
+  it('is „Alle Länder" and the nine Länder in their order, each to its own list', () => {
     const links = landChoiceLinks(landOpenRows('ready', answer({})), null, {})
     expect(links.map((l) => l.key)).toEqual(['alle', ...LAND_CODES])
-    expect(linkOf(links, 'alle')).toMatchObject({ name: 'Alle', to: { path: '/laender' } })
+    expect(linkOf(links, 'alle')).toMatchObject({ name: 'Alle Länder', to: { path: '/laender' } })
     expect(linkOf(links, 'sbg')).toMatchObject({ name: 'Salzburg', to: { path: '/laender/salzburg' } })
   })
 
@@ -70,7 +70,7 @@ describe('landChoiceLinks', () => {
     expect(landChoiceLinks(rows, 'sbg', {}).filter((l) => l.current).map((l) => l.key)).toEqual(['sbg'])
   })
 
-  it('counts each Land and sums them under „Alle", so the numbers are the homepage\'s', () => {
+  it('counts each Land and sums them under „Alle Länder", so the numbers are the homepage\'s', () => {
     const links = landChoiceLinks(landOpenRows('ready', answer({ sbg: 5, t: 2 })), 'sbg', {})
     expect(linkOf(links, 'sbg')).toMatchObject({ count: 5, spoken: '5 Entwürfe in Begutachtung' })
     expect(linkOf(links, 'w')).toMatchObject({ count: 0, spoken: 'derzeit kein Entwurf in Begutachtung' })
@@ -81,7 +81,7 @@ describe('landChoiceLinks', () => {
     const link = linkOf(landChoiceLinks(landOpenRows('ready', answer({ sbg: 5 })), null, {}), 'sbg')
     expect(`${link.name}, ${link.spoken}`).toBe('Salzburg, 5 Entwürfe in Begutachtung')
     const none = linkOf(landChoiceLinks(landOpenRows('ready', answer({})), null, {}), 'alle')
-    expect(`${none.name}, ${none.spoken}`).toBe('Alle, derzeit kein Entwurf in Begutachtung')
+    expect(`${none.name}, ${none.spoken}`).toBe('Alle Länder, derzeit kein Entwurf in Begutachtung')
   })
 
   it('never shows a number for a Land that was not read, and says why to a screen reader', () => {
@@ -89,7 +89,7 @@ describe('landChoiceLinks', () => {
     const links = landChoiceLinks(rows, null, {})
     expect(linkOf(links, 'ktn')).toMatchObject({ count: null, spoken: 'Entwürfe in Begutachtung: gerade nicht abrufbar' })
     expect(linkOf(links, 'noe')).toMatchObject({ count: null, spoken: 'Entwürfe in Begutachtung: nicht lesbar' })
-    // „Alle" counts the Länder that answered, as the homepage's total does.
+    // „Alle Länder" counts the Länder that answered, as the homepage's total does.
     expect(linkOf(links, 'alle').count).toBe(3)
     expect(unreadLaender(rows)).toEqual([
       { land: 'ktn', gap: 'unavailable', listUrl: 'https://land.example/ktn' },

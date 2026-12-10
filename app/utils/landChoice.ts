@@ -1,6 +1,6 @@
 /**
  * The choice „Land" at the head of the Länder's lists (10.12.2026), on
- * `/laender` and on every Land's list: „Alle" and the nine Länder as links,
+ * `/laender` and on every Land's list: „Alle Länder" and the nine Länder as links,
  * each with how many of its drafts are in Begutachtung now. One list, the
  * Land a choice at its head, as „Ministerium" is on the Bund's; the pages
  * per Land stay because each Land has its own Landtag periods, and an
@@ -11,7 +11,7 @@
  * the homepage's Länder box reads (`readLaender`: each Land's current
  * drafts whose Frist has not passed, or which the Land lists as running
  * where it gives no Frist). So a Land's number is the number of its drafts
- * the homepage shows as running, and „Alle" is their sum, the homepage's
+ * the homepage shows as running, and „Alle Länder" is their sum, the homepage's
  * total of the nine. Until 10.12.2026 the overview of the nine (a table
  * with a row per Land) asked `/api/laender?status=open`, the Länder's list
  * under „Stellungnahme möglich", read for the period's window: the same 25
@@ -45,9 +45,11 @@ export const LAND_CHOICE_DE = {
   /** The choice's name for a screen reader: the axis its links are values of. */
   label: 'Land',
   /** The link to every Land's drafts, first in the row. */
-  all: 'Alle',
+  all: 'Alle Länder',
   /** The line under the choice once the numbers stand. */
   counts: 'Die Zahlen nennen die Entwürfe, die gerade in Begutachtung sind.',
+  /** How the coverage note opens under that line: it is about the numbers, not about the list below. */
+  incompleteLead: 'Nicht vollständig gezählt: ',
   /** What a screen reader hears after a Land's name where its source answered with none. */
   none: 'derzeit kein Entwurf in Begutachtung',
   /** What an unread Land's gap sentence is about, after its lead word: „die Entwürfe in Begutachtung in Kärnten". */
@@ -118,15 +120,15 @@ export interface LandChoiceLink {
 }
 
 /**
- * The ten links: „Alle" (`/laender`) and the nine Länder in `LAND_CODES`
+ * The ten links: „Alle Länder" (`/laender`) and the nine Länder in `LAND_CODES`
  * order, each to its own list. `current` is the page's Land, null on
  * `/laender`. `query` is what every link carries: the list's filters
  * without its span (`SPAN_CLEARED`), so a reader who narrowed the list
  * keeps that when choosing another Land.
  *
- * „Alle" counts the Länder whose source answered, as the homepage's total
+ * „Alle Länder" counts the Länder whose source answered, as the homepage's total
  * does; a Land not read is named under the choice. Where no Land answered,
- * „Alle" carries no number either.
+ * „Alle Länder" carries no number either.
  */
 export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode | null, query: LocationQueryRaw): LandChoiceLink[] {
   const counted = rows.flatMap((r) => (r.status.kind === 'open' ? [r.status.n] : r.status.kind === 'none' ? [0] : []))

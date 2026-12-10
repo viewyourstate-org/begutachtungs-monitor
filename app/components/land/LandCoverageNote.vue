@@ -20,9 +20,18 @@ const props = defineProps<{
   lands: readonly LandCode[]
   undatedKtn?: number
   where?: CoverageNoteScope
+  /**
+   * Other opening words than the note's own „Nicht vollständig in dieser
+   * Liste: " (10.12.2026): under the choice „Land" the note is about the
+   * numbers in the chips, and a list stands right below it.
+   */
+  lead?: string
 }>()
 
-const parts = computed(() => landCoverageNote(props.lands, props.undatedKtn, props.where))
+const parts = computed(() => {
+  const built = landCoverageNote(props.lands, props.undatedKtn, props.where)
+  return built && props.lead ? [{ ...built[0]!, text: props.lead }, ...built.slice(1)] : built
+})
 </script>
 
 <template>

@@ -9,13 +9,16 @@
  *
  * Ten real links in a labelled `nav`, not buttons: each leads to a page of
  * its own (a Land's list offers that Land's Landtag periods, and its
- * address can be handed on). The grammar is `LevelSwitch`'s, the header's
- * one step down: the current link in ink with a 2 px ink line, the others
- * in secondary ink with the hover line. Ink, not blue: the current Land is
- * the one link you cannot act on (`docs/decisions/ui.md`, „Two hues, one
- * meaning each"). Not heavier, so nothing moves when the page changes. The
- * number beside a name is `ListTabs`' count, muted and tabular. The row
- * wraps on a phone, every link keeps the minimum target size.
+ * address can be handed on). Drawn as chips, the grammar of the list's
+ * other choices (`ToggleChip`, `TopicChips`): an outline, and the current
+ * Land the ticked chip's ink ring on its tinted ground, without the box, as
+ * one Land is chosen and not several. Ink, not blue: selection is ink
+ * (`docs/decisions/ui.md`, „Two hues, one meaning each"). Not the
+ * underlined row of the header and of the list's stations: ten names do
+ * not fit one line, a wrapped tab row reads as broken, and it stood as a
+ * third row of tabs between those two. Chips wrap by nature; every one
+ * keeps the minimum target size. The number in a chip is the topics'
+ * count, tabular.
  *
  * What each Land has in Begutachtung now: one request for all nine, the
  * homepage's (`/api/laender` without parameters), late like there
@@ -58,20 +61,21 @@ const retrying = computed(() => state.value === 'failed' && status.value === 'pe
 <template>
   <div>
     <nav :aria-label="LAND_CHOICE_DE.label">
-      <ul class="flex flex-wrap gap-x-5 border-b border-hairline">
-        <li v-for="link in links" :key="link.key">
-          <NuxtLink
+      <ul class="flex flex-wrap gap-2">
+        <li v-for="link in links" :key="link.key" class="max-w-full">
+          <!-- `exact`: the link to all Länder is a prefix of every Land's
+               address and must not count as the current page there. -->
+          <UButton
             :to="link.to"
+            exact
+            color="neutral"
+            :variant="link.current ? 'subtle' : 'outline'"
             :aria-current="link.current ? 'page' : undefined"
-            class="inline-flex min-h-target items-end gap-1.5 rounded-t-sm pb-2.5 text-base transition-colors"
-            :class="
-              link.current
-                ? 'text-ink shadow-[inset_0_-2px_0_var(--color-ink)]'
-                : 'text-ink-secondary hover:text-ink hover:shadow-[inset_0_-2px_0_var(--color-ink-secondary)]'
-            "
+            class="min-h-target max-w-full"
+            :class="link.current && 'ring-ink'"
           >
-            {{ link.name }}<span v-if="link.count !== null" class="tabular-nums text-ink-muted" aria-hidden="true">{{ formatNumberDe(link.count) }}</span><span v-if="link.spoken" class="sr-only">, {{ link.spoken }}</span>
-          </NuxtLink>
+            <span class="min-w-0">{{ link.name }}<template v-if="link.count !== null">&nbsp;<span class="tabular-nums" aria-hidden="true">{{ formatNumberDe(link.count) }}</span></template><span v-if="link.spoken" class="sr-only">, {{ link.spoken }}</span></span>
+          </UButton>
         </li>
       </ul>
     </nav>
@@ -90,6 +94,10 @@ const retrying = computed(() => state.value === 'failed' && status.value === 'pe
       />
       <template v-else>
         <p>{{ LAND_CHOICE_DE.counts }}</p>
+        <!-- Whose number may be too low: the Länder whose running drafts
+             the monitor does not hold in full. All nine are asked on every
+             page, since every page shows all nine numbers. -->
+        <LandCoverageNote :lands="LAND_CODES" where="laufend" :lead="LAND_CHOICE_DE.incompleteLead" />
         <GapNote v-for="s in unread" :key="s.land" :kind="s.gap">
           {{ LAND_CHOICE_DE.gapObject(s.land) }}<template v-if="s.listUrl"> –
             <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.

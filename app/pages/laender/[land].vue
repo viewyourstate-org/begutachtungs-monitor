@@ -5,7 +5,7 @@
  * (`DraftListView`), so its period select offers the Land's own Landtag
  * periods, and the address can be handed to someone in that Land. The
  * structure is `/laender`'s: the choice „Land" (`LandChoice`) with this
- * Land current stands at the list's head, and „Alle" there leads back to
+ * Land current stands at the list's head, and „Alle Länder" there leads back to
  * every Land's drafts, so the page needs no back link. An address whose
  * slug names no Land is a 404.
  *
@@ -54,9 +54,6 @@ const FEEDS_FIRST: readonly SourceCode[] = [land]
           </div>
         </header>
         <LandChoice :current="land" :carried="carried" class="mt-6" />
-        <!-- Where `/laender` has it: this Land, where the monitor does not
-             hold its open drafts in full. -->
-        <LandCoverageNote :lands="LAENDER" where="laufend" class="mt-3" />
       </template>
     </DraftListView>
     <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">

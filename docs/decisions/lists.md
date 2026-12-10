@@ -57,33 +57,44 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (maintainer, 10.12.2026; `LandChoice`, `landChoiceLinks` in
   `app/utils/landChoice.ts`), as „Ministerium" is on the Bund's. On
   `/laender` and on every Land's list it stands at the same place, under
-  the page's header and directly above the list it changes: „Alle" and
-  the nine Länder in `LAND_CODES` order, as links in a labelled `nav`,
-  the current one with `aria-current="page"`, drawn in ink with an ink
-  line (`LevelSwitch`'s grammar; selection is ink). Links, not a select
-  or chips, because each choice is a page: a Land keeps its list at
-  `/laender/<slug>`, since only a one-Land list can offer the Land's own
-  Landtag periods in „Zeitraum", and an address per Land can be handed
-  to someone in that Land. „Alle" leads back to `/laender`, so a Land's
-  list has no back link. A link keeps what the reader narrowed (status,
+  the page's header and directly above the list it changes: „Alle
+  Länder" and the nine Länder in `LAND_CODES` order, as links in a
+  labelled `nav`, the current one with `aria-current="page"`. Links, not
+  a select or buttons, because each choice is a page: a Land keeps its
+  list at `/laender/<slug>`, since only a one-Land list can offer the
+  Land's own Landtag periods in „Zeitraum", and an address per Land can
+  be handed to someone in that Land. They are drawn as chips, the look
+  of the lists' other choices (`ToggleChip`): an outline, the current
+  Land with the ticked chip's ink ring on its tinted ground and without
+  the box, since one Land is chosen and not several (selection is ink).
+  First built as an underlined row in the header's grammar and redrawn
+  the same day: ten names do not fit one line at 1,280 px, a wrapped row
+  of tabs reads as broken, and it stood as a third row of tabs between
+  the header's and the list's stations. „Alle Länder" leads back to
+  `/laender`, so a Land's list has no back link. A link keeps what the
+  reader narrowed (status,
   station, „Art", the search, the order) and leaves the span behind
   (`SPAN_CLEARED` patched into the filters' `urlQueryWith`, handed to the
   head slot as `carried`): a Bund period, a Land's Landtag period and a
   span of dates belong to the calendar of the list they were chosen on.
   Both pages show the list under the hidden „Ergebnisse", as `/bund`.
   Each link shows how many of its Land's drafts are in Begutachtung now,
-  „Alle" their sum, from the homepage's request (`/api/laender` without
-  parameters, late through `useLateFetch`), so the choice and the
-  homepage count one set; one line under the choice says what the
+  „Alle Länder" their sum, from the homepage's request (`/api/laender`
+  without parameters, late through `useLateFetch`), so the choice and
+  the homepage count one set; one line under the choice says what the
   numbers count, and each link's name says it to a screen reader
-  („Salzburg, 5 Entwürfe in Begutachtung"). A number stands only once
+  („Salzburg, 5 Entwürfe in Begutachtung"). Under that line, on every
+  page, the Länder whose running drafts the monitor does not hold in
+  full, as „Nicht vollständig gezählt: …" (`LandCoverageNote` with its
+  own opening words): the note is about the numbers, and „in dieser
+  Liste" would be read as the list right below. A number stands only once
   the request answered; while it is on its way, or where it failed as a
   whole, no link carries one and the line under the choice says what
   happened (`LaenderFailedNote`). A Land that was not read carries no
   number, never a zero: its link's name says its source's state with the
   lead word, and a gap sentence under the choice names it with the way to
-  the Land's own list. „Alle" then sums the Länder that answered, as the
-  homepage's total does. Measured 10.12.2026, with the table that stood
+  the Land's own list. „Alle Länder" then sums the Länder that answered,
+  as the homepage's total does. Measured 10.12.2026, with the table that stood
   here before: the homepage's count (25), the sum of the nine Länder (25)
   and the rows of `/laender?status=open&station=begutachtung` (25) agree.
 - **An open Vorlage or motion without a draft stands under the tab of its
