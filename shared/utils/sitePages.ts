@@ -28,6 +28,11 @@
  *
  * The page a reader met a 404 on is not one either, by definition.
  *
+ * A MOVED PAGE STAYS ONE (10.12.2026). An entry written on a list before
+ * it moved carries the old address (`/entwuerfe`); `MOVED_PAGES` keeps
+ * it a page of the site. The record is separate from the list of
+ * templates, which holds only the files under `app/pages`.
+ *
  * HOW IT STAYS IN STEP WITH `app/pages`. `tests/sitePages.test.ts` holds
  * `SITE_PAGE_TEMPLATES` against the files there, so a new page fails the
  * test until it is listed here, and it finds each regex a page's
@@ -44,6 +49,7 @@ import { anliegenRootOf } from './anliegen'
 import { euActCelex, euInitiativeId } from './eu'
 import { GP_RE, parseInr } from './gp'
 import { LAND_SLUG } from './laender'
+import { movedPageSuccessor } from './movedPages'
 import { itypOfKind } from './procedureRoot'
 
 type Check = (segment: string) => boolean
@@ -152,6 +158,7 @@ function valuesUnder(template: string, parts: string[]): string[] | null {
  */
 export function isSitePage(path: string): boolean {
   if (!path.startsWith('/')) return false
+  if (movedPageSuccessor(path) !== null) return true
   const parts = partsOf(path)
   return SHAPES.some((shape) => {
     const values = valuesUnder(shape.template, parts)

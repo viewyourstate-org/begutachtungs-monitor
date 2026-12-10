@@ -144,6 +144,14 @@ describe('pageNameDe', () => {
     expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/entwuerfe/XXVIII/166')
     expect(pageNameDe('/constructor')).toBe('/constructor')
   })
+
+  it('names a page that moved by its successor (10.12.2026)', () => {
+    expect(pageNameDe('/entwuerfe')).toBe('„Entwürfe des Bundes“')
+    expect(pageNameDe('/entwuerfe/')).toBe('„Entwürfe des Bundes“')
+    expect(pageNameDe('/anliegen')).toBe(pageNameDe('/bund/anliegen'))
+    expect(pageNameDe('/eu-recht')).toBe(pageNameDe('/eu'))
+    expect(pageNameDe('/eu-recht')).not.toBe('/eu-recht')
+  })
 })
 
 describe('concerns by status', () => {

@@ -1,0 +1,30 @@
+/**
+ * Pages of the site that moved to a new address, old → successor
+ * (10.12.2026). The redirects themselves are the 301s in `routeRules`
+ * (`nuxt.config.ts`); this record is for what keeps an old address as
+ * data: an entry of „Feedback zum Monitor" stores the path it was written
+ * on, and one written before the move carries the old list's address. It
+ * stays a page of the site (`isSitePage`) and is named by its successor's
+ * name (`pageNameDe`, „Umgesetzt auf der Seite …").
+ *
+ * Only pages an entry can carry: the feedback form exists since
+ * 30.11.2026, so older moves (`/so-funktionierts`, `/begutachtungen`) have
+ * no entry to name. `tests/sitePages.test.ts` holds each line against its
+ * redirect.
+ *
+ * Pure module.
+ */
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_PATH } from './levelPaths'
+
+/** The header turned from kinds to levels, and the three lists it named moved with it. */
+export const MOVED_PAGES: Readonly<Record<string, string>> = {
+  '/entwuerfe': BUND_PATH,
+  '/anliegen': BUND_ANLIEGEN_PATH,
+  '/eu-recht': EU_PATH,
+}
+
+/** The successor of a moved page's path (one slash at its end ignored), or null. */
+export function movedPageSuccessor(path: string): string | null {
+  const bare = path.replace(/(.)\/$/, '$1')
+  return Object.hasOwn(MOVED_PAGES, bare) ? MOVED_PAGES[bare]! : null
+}

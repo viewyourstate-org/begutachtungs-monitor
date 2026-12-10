@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { RIS_ID_RE } from '../shared/utils/risConsultations'
 import { isSitePage, RIS_ISSUED_ID_RE, SITE_PAGE_TEMPLATES } from '../shared/utils/sitePages'
+import { MOVED_PAGES, movedPageSuccessor } from '../shared/utils/movedPages'
 
 /**
  * Which addresses are pages of this site (`shared/utils/sitePages.ts`,
@@ -117,7 +118,35 @@ describe('isSitePage', () => {
   })
 
   it('refuses what is no plain path of this site', () => {
-    for (const path of ['', 'suche', '/entwuerfe', '/laender/salzburg/12', '//evil.example/suche', '/suche?q=Brunhilde', '/suche#x', '/Suche', '/entwuerfe/XXVIII/12/x', '/api/drafts'])
+    for (const path of ['', 'suche', '/entwuerf', '/laender/salzburg/12', '//evil.example/suche', '/suche?q=Brunhilde', '/suche#x', '/Suche', '/entwuerfe/XXVIII/12/x', '/api/drafts'])
       expect(isSitePage(path), path).toBe(false)
+  })
+})
+
+describe('the moved pages (10.12.2026)', () => {
+  const CONFIG = readFileSync(join(import.meta.dirname, '..', 'nuxt.config.ts'), 'utf8')
+
+  it('are no page file any more, and each successor is one', () => {
+    for (const [old, successor] of Object.entries(MOVED_PAGES)) {
+      expect(SITE_PAGE_TEMPLATES, old).not.toContain(old)
+      expect(SITE_PAGE_TEMPLATES, successor).toContain(successor)
+    }
+  })
+
+  it('each answer the 301 to the successor this record names', () => {
+    for (const [old, successor] of Object.entries(MOVED_PAGES)) {
+      expect(CONFIG, old).toContain(`'${old}': { redirect: { to: '${successor}', statusCode: 301 } },`)
+    }
+  })
+
+  it('stay pages of the site, so an entry written on one before the move keeps its page', () => {
+    for (const path of ['/entwuerfe', '/anliegen', '/eu-recht', '/entwuerfe/']) expect(isSitePage(path), path).toBe(true)
+    expect(movedPageSuccessor('/entwuerfe')).toBe('/bund')
+    expect(movedPageSuccessor('/anliegen/')).toBe('/bund/anliegen')
+    expect(movedPageSuccessor('/eu-recht')).toBe('/eu')
+    // Only the list's own address moved; words below it are still refused.
+    expect(movedPageSuccessor('/entwuerfe/Brunhilde')).toBeNull()
+    expect(isSitePage('/entwuerfe/Brunhilde')).toBe(false)
+    expect(isSitePage('/eu-recht/Brunhilde')).toBe(false)
   })
 })

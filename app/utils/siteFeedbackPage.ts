@@ -48,6 +48,7 @@ import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/
 import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { movedPageSuccessor } from '#shared/utils/movedPages'
 
 /** The tabs, in the order the page shows the statuses. */
 export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string>> = {
@@ -153,9 +154,12 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
  * „Begutachtung in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
  * at a concern; the address itself where the page has no name
  * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen keeps its address).
+ * A page that moved is named by its successor (`MOVED_PAGES`, 10.12.2026):
+ * `/entwuerfe` is „Entwürfe des Bundes".
  */
 export function pageNameDe(path: string): string {
-  const bare = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
+  const stripped = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
+  const bare = movedPageSuccessor(stripped) ?? stripped
   const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare as keyof typeof PAGE_NAME_DE] : undefined
   return name ? `„${name}“` : path
 }
