@@ -108,6 +108,8 @@ const DE = {
    */
   running: (n: number) => (n === 1 ? '1 Richtlinie mit laufender Frist' : `${n} Richtlinien mit laufender Frist`),
   runningNone: 'Keine Richtlinie mit laufender Frist',
+  /** That count as the subject of a row's loading and gap sentences. */
+  runningSubject: 'Die Richtlinien mit laufender Frist',
   credits: ['Quellen:', 'Richtlinien, Fristen und gemeldete Maßnahmen (EUR-Lex)', 'Entwürfe: Vorblatt und Gesetzestext (RIS), Dokumente der Länder'],
 } as const
 

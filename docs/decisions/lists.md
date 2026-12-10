@@ -7,7 +7,7 @@ paths:
   - "app/utils/{doors,draftFilters,draftListCopy,landChoice,fetchKey,siteSearch,listState,entryView,pagedList,topics}.ts"
   - "app/components/{entry,search}/**"
   - "app/components/land/LandChoice.vue"
-  - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton,LevelSwitch}.vue"
+  - "app/components/ui/{SpanSelect,SpanCutNote,DateRangeButton}.vue"
   - "shared/utils/{searchHaystack,periodCalendar,draftOrder,queryParams,topics,levelPaths}.ts"
   - "server/utils/parliament/{topics,topicsService}.ts"
   - "server/api/suche.get.ts"
@@ -188,26 +188,38 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   none chosen meant no Land). The page asks for the dashboard (awaited: the
   open Ministerialentwürfe and the ranking's number), the RIS half, the
   Länder, the open Vorlagen, the Anliegen, the Commission's windows, the
-  Citizens' Initiatives and the EU map's count; the outcomes, the Bund's
+  Citizens' Initiatives, the EU map's count and the count of the
+  directives to transpose; the outcomes, the Bund's
   newest Kundmachungen and the Länder's are no longer asked. „Beschlossen,
   noch nicht kundgemacht" is on `/bund` only. Doors are data tagged with
   their jurisdiction (`WEGE_STATE`, `'eu'`), so a country's segment
   (`/at`) and a second country are configuration.
-  Measured 10.12.2026 with all nine Länder in view: the page is 3,000 px
-  tall at 1,280 px and 5,288 px on a 390 px phone (5,163 px and 9,216 px
-  with the two chapters by level); the Länder's level starts at 1,068 px
-  and 1,792 px, „Jetzt in Begutachtung" at 1,333 px and 2,267 px. The
-  price: the first Bund draft stands at 1,654 px and 2,723 px (1,013 px and
+  Measured 10.12.2026 with all nine Länder in view and both of the EU's
+  rows: the page is 3,025 px tall at 1,280 px and 5,363 px on a 390 px
+  phone (5,163 px and 9,216 px with the two chapters by level, 3,394 px
+  and 5,789 px before the levels); the Länder's level starts at 1,093 px
+  and 1,867 px, „Jetzt in Begutachtung" at 1,358 px and 2,342 px. The
+  price: the first Bund draft stands at 1,667 px and 2,782 px (1,013 px and
   1,368 px with the two chapters by level, 831 px and 1,094 px before the
-  levels). During a Periodenwechsel the Bund's newest laws' row links the
+  levels). What stands where the first draft stood is the Bund's row with
+  the number of its open drafts, at 702 px and 1,247 px, one click from
+  the list. During a Periodenwechsel the Bund's newest laws' row links the
   running period, which may hold none yet: the period the list fell back
   to came with the list that left the page.
-- **„Was daraus wurde" for the EU is one row** (maintainer, 10.12.2026;
-  `FOLLOW_ITEMS` in `app/utils/doors.ts`), labelled with the heading of
-  `/eu`'s list of the acts the period's drafts carry out
-  (`EU_MAP_HEADING_DE`) and leading to it, with the number that list
-  states in its search field, „N Rechtsakte" (`euActsAnswer`), plain text:
-  nothing there is to act on. Only that count, whether the map is built and
+- **„Was daraus wurde" for the EU is two rows, both to „EU-Recht in
+  Österreich"** (maintainer, 10.12.2026; `FOLLOW_ITEMS` in
+  `app/utils/doors.ts`). First the directives Austria has to transpose,
+  under their list's heading (`EU_UMSETZUNG_DE.heading`) with the number
+  that list shows when opened, „N Richtlinien mit laufender Frist": the
+  one list of the site that looks ahead, since it names every directive
+  whose deadline runs, with or without a draft. Its count is the request
+  and the function of the link row „EU-Recht in Österreich" on the level
+  pages (`useDoorAnswer('umsetzung')`, `euUmsetzungRunningCount`), so the
+  homepage, the level pages and the list state one number. Then the acts
+  the period's drafts carry out, labelled with the heading of that page's
+  list (`EU_MAP_HEADING_DE`) and leading to it, with the number that list
+  states in its search field, „N Rechtsakte" (`euActsAnswer`). Both plain
+  text: nothing there is to act on. Only that count, whether the map is built and
   the publishers not read reach the payload (`euActsCountOf`, through
   `useLateFetch`'s `transform`), never the acts. A map not built yet and a
   true zero are said in the page's words, no zero stands while a publisher

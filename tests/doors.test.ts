@@ -156,7 +156,7 @@ describe('the homepage\'s grid', () => {
     const grid = homeGrid()
     expect(grid.map((r) => [r.level, r.label])).toEqual(SITE_LEVELS.map((l) => [l, SITE_LEVEL_LABEL_DE[l]]))
     expect(grid.map((r) => [r.doors.map((d) => d.id), r.follow.map((i) => i.id)])).toEqual([
-      [['eu-rueckmeldung', 'eu-buergerinitiative'], ['eu-akte']],
+      [['eu-rueckmeldung', 'eu-buergerinitiative'], ['eu-umsetzung', 'eu-akte']],
       [['begutachtung', 'parlament', 'anliegen'], ['bund-kundgemacht', 'bund-mitgeredet']],
       [['laender-begutachtung'], ['laender-kundgemacht']],
     ])
@@ -415,7 +415,7 @@ describe('the chapter „Was daraus wurde"', () => {
     const groups = homeFollowGroups()
     expect(groups.map((g) => [g.level, g.label])).toEqual(SITE_LEVELS.map((l) => [l, SITE_LEVEL_LABEL_DE[l]]))
     expect(groups.map((g) => g.items.map((i) => i.id))).toEqual([
-      ['eu-akte'],
+      ['eu-umsetzung', 'eu-akte'],
       ['bund-kundgemacht', 'bund-mitgeredet'],
       ['laender-kundgemacht'],
     ])
@@ -425,6 +425,14 @@ describe('the chapter „Was daraus wurde"', () => {
     const row = homeFollowItemOf('eu-akte')
     expect(row.label).toBe(EU_MAP_HEADING_DE)
     expect(row.href).toBe(`${EU_COUNTRY_PATH}#eu-akte-heading`)
+  })
+
+  it('opens the EU\'s cell with the directives to transpose, under their list\'s heading and with its subject', () => {
+    const row = homeFollowItemOf('eu-umsetzung')
+    expect(row.label).toBe('Richtlinien, die Österreich umzusetzen hat')
+    expect(row.href).toBe(`${EU_COUNTRY_PATH}#eu-umsetzung`)
+    expect(followStatus(row, 'loading', null)).toEqual({ kind: 'loading', text: 'Die Richtlinien mit laufender Frist werden noch geladen.' })
+    expect(followStatus(row, 'ready', { text: '47 Richtlinien mit laufender Frist', notes: [], open: false })).toEqual({ kind: 'answered', text: '47 Richtlinien mit laufender Frist', notes: [], open: false })
   })
 
   it('leads each row to the list its heading led to', () => {

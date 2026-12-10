@@ -5,7 +5,7 @@ import { euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView } from '..
 import { DOOR_SOURCES, LEVEL_BACK_DE, LEVEL_DOORS, LEVEL_DOORS_OF, umsetzungDoorAnswer, type LevelDoorId } from '../app/utils/levelDoors'
 import type { EuUmsetzungResponse, EuUmsetzungRow } from '../shared/types/eu'
 import { EU_PAGE_TITLE_DE } from '../shared/utils/eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LEVEL_PAGE_NAME_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from '../shared/utils/levelPaths'
 
 /* The link rows under a level page's header (10.12.2026): each a page by
  * its name, with the number its list states for the same set. */
@@ -80,6 +80,7 @@ describe('the rows', () => {
     expect(LEVEL_DOORS_OF).toEqual({
       [EU_PATH]: ['eu-anliegen', 'eu-recht'],
       [BUND_PATH]: ['bund-anliegen', 'eu-recht'],
+      [LAENDER_PATH]: ['eu-recht'],
       [EU_COUNTRY_PATH]: ['eu-vorhaben', 'eu-anliegen'],
     })
     // A page never links to itself.

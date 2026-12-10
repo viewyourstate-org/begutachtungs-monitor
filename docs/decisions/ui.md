@@ -654,9 +654,10 @@ the reasoning in full stands in that component's header comment.
   opens). Each status is asked of the list's endpoint with a transform
   that keeps the row's answer only (`useDoorAnswer`). A page of Anliegen
   shows no rows; a back link above its title leads to its level's first
-  page by its name („← Vorhaben der EU", „← Entwürfe des Bundes"), as a
-  Land's list leads back to „Alle Länder". The Länder's pages take the
-  same component with their own rows. The Länder have no Anliegen page:
+  page by its name („← Vorhaben der EU", „← Entwürfe des Bundes"). The
+  Länder's pages, `/laender` and every Land's list, show one row, to
+  „EU-Recht in Österreich", whose lists count their drafts as the Bund's
+  (`LEVEL_DOORS_OF[LAENDER_PATH]`). The Länder have no Anliegen page:
   the monitor reads no Land's petitions, and one „Nicht im Monitor"
   sentence on `/laender` and on each Land's page says so and points to the
   Anliegen table of `/datenlage` (`LAENDER_ANLIEGEN_GAP_DE`). Cost, named:
@@ -692,8 +693,10 @@ the reasoning in full stands in that component's header comment.
   level's (`PAGE_SEARCH_TITLE_DE`; a Land's list builds its own in
   `draftListCopy.ts`; the one list of Bund and Länder carried
   „Gesetzesentwürfe von Bund und Ländern" until 10.12.2026), and the routes pages carry
-  their question (`WegePage.searchTitle`), which names the place: „Wie
-  entsteht ein Gesetz in Österreich – und wo kann ich mich beteiligen?",
+  their question (`WEGE_PAGE.searchTitle`), which names the place: „Wie
+  entstehen EU-Recht und Gesetze in Österreich – und wo kann ich mich
+  beteiligen?" since the ways are one page (10.12.2026; until then „Wie
+  entsteht ein Gesetz in Österreich – …"),
   the country from the configured Member State (maintainer, 08.12.2026),
   because a search is made from anywhere. The name stays one word for one
   page, so a reader who arrives from a search result sees the page under
@@ -709,7 +712,9 @@ the reasoning in full stands in that component's header comment.
   carry the full name (maintainer, 09.12.2026; the row of `/wege` also
   holds the EU's routes of 14. and 15.11.2026, before they had a page of
   their own, and keeps the name anyway), and „Umgesetzt auf der
-  Seite …" names `/wege` with its place too. The list is plain text in
+  Seite …" names `/wege` with its place too. Since 10.12.2026 the page is
+  „Wege der Gesetzgebung" without a place: it holds the EU's ways and
+  Austria's. The list is plain text in
   `shared/`, and a page's copy module reads its name from it, never the
   other way: the footer reads the list on every page, and an import of
   `wege.ts` or the search there put their code into every page's first

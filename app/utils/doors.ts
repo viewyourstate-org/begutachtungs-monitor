@@ -59,6 +59,7 @@ import type { HalfState } from './draftFilters'
 import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView } from './euFenster'
 import { EU_MAP_HEADING_DE, incompleteNoteDe } from './euKarte'
+import { EU_UMSETZUNG_DE } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
 import { blockStateLine } from './lateBlocks'
 import { SECOND_ROUND_WINDOW } from './spine'
@@ -512,7 +513,7 @@ export function eciDoorAnswer(r: EuBuergerinitiativenResponse): DoorAnswer {
  * newest, not a count the page could state without asking for the list.
  * Another row is one entry here, plus its request and its block on the page.
  */
-export type FollowId = 'eu-akte' | 'bund-kundgemacht' | 'bund-mitgeredet' | 'laender-kundgemacht'
+export type FollowId = 'eu-umsetzung' | 'eu-akte' | 'bund-kundgemacht' | 'bund-mitgeredet' | 'laender-kundgemacht'
 
 export interface FollowItem {
   id: FollowId
@@ -543,6 +544,17 @@ export function laenderNotToBgblDe(lands: readonly LandCode[]): string | null {
 const AT_BGBL_QUERY = '?station=bgbl'
 
 export const FOLLOW_ITEMS: readonly FollowItem[] = [
+  // First, as on „EU-Recht in Österreich": the one list that looks ahead,
+  // every directive whose deadline runs, with or without a draft. Label
+  // and count are that list's own (`EU_UMSETZUNG_DE`); the page reads the
+  // count as the link rows of the level pages do (`useDoorAnswer`).
+  {
+    id: 'eu-umsetzung',
+    level: 'eu',
+    label: EU_UMSETZUNG_DE.heading,
+    href: `${EU_COUNTRY_PATH}#eu-umsetzung`,
+    subject: EU_UMSETZUNG_DE.runningSubject,
+  },
   {
     id: 'eu-akte',
     level: 'eu',

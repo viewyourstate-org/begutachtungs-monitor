@@ -6,11 +6,15 @@
  * its own list with what is in Begutachtung there now. One list, the Land
  * a choice at its head; the pages per Land stay for their Landtag periods
  * and their address. A Land's list (`[land].vue`) has the same structure.
- * No „Entwürfe | Anliegen" switch: the monitor follows no Anliegen in the
- * Länder, and the page says so under the list.
+ * Under the header one link row, to „EU-Recht in Österreich"
+ * (`LevelDoors`): its lists count the Länder's drafts too. None to
+ * Anliegen: the monitor follows none in the Länder, and the page says so
+ * under the list.
  */
 import { LAND_CODES, type SourceCode } from '#shared/utils/laender'
 import { LAENDER_PATH } from '#shared/utils/levelPaths'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
 import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_LIST_DE } from '~/utils/draftListCopy'
 
@@ -38,6 +42,8 @@ const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
             <SubscribeLinks :first="FEEDS_FIRST" />
           </div>
         </header>
+        <!-- What else concerns the Länder: the lists of EU law count their drafts too. -->
+        <LevelDoors :doors="LEVEL_DOORS_OF[LAENDER_PATH]" />
         <LandChoice :current="null" :carried="carried" class="mt-6" />
       </template>
     </DraftListView>

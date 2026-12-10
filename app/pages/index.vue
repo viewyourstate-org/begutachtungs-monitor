@@ -180,6 +180,11 @@ const euActsFetch = useLateFetch<EuActsCount, EuActsResponse>('/api/eu-recht', (
   key: 'home-eu-akte',
   transform: euActsCountOf,
 })
+/* The directives whose deadline runs, the EU's first row of „Was daraus
+ * wurde": the request and the count of the link row „EU-Recht in
+ * Österreich" on the level pages (`useDoorAnswer`), so both state one
+ * number. */
+const umsetzungDoor = useDoorAnswer('umsetzung')
 
 /* The Begutachtungen Parliament has no Gegenstand for — mostly
  * Verordnungsentwürfe.
@@ -449,6 +454,7 @@ const doorBlocks: Record<DoorId, () => RowBlock> = {
  * period come with the dashboard, so it asks for nothing more; during a
  * Periodenwechsel its link names the period (`rankedFollowHref`). */
 const followBlocks: Partial<Record<FollowId, () => RowBlock & { href?: string }>> = {
+  'eu-umsetzung': () => ({ state: umsetzungDoor.state.value, answer: umsetzungDoor.answer.value }),
   'eu-akte': () => blockOf<EuActsCount>(euActs.value, euActsError.value, euActsAnswer),
   'bund-mitgeredet': () => ({
     ...blockOf(data.value, error.value, (d) => rankedFollowAnswer(d.ranked.total)),

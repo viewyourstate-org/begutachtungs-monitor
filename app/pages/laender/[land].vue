@@ -14,7 +14,9 @@
  */
 import type { LandCode } from '#shared/types'
 import type { SourceCode } from '#shared/utils/laender'
-import { landListNameDe, landOfListSlug } from '#shared/utils/levelPaths'
+import { LAENDER_PATH, landListNameDe, landOfListSlug } from '#shared/utils/levelPaths'
+// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
+import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
 import {
   LAENDER_ANLIEGEN_GAP_DE,
   landListDescriptionDe,
@@ -53,6 +55,8 @@ const FEEDS_FIRST: readonly SourceCode[] = [land]
             <SubscribeLinks :first="FEEDS_FIRST" />
           </div>
         </header>
+        <!-- As on `/laender`: the row to „EU-Recht in Österreich". -->
+        <LevelDoors :doors="LEVEL_DOORS_OF[LAENDER_PATH]" />
         <LandChoice :current="land" :carried="carried" class="mt-6" />
       </template>
     </DraftListView>

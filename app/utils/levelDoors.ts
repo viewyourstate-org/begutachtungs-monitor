@@ -19,7 +19,7 @@
  */
 import type { AnliegenListResponse, EuBuergerinitiativenResponse, EuFensterResponse, EuUmsetzungResponse } from '#shared/types'
 import { EU_PAGE_TITLE_DE } from '#shared/utils/eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { anliegenDoorAnswer, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungView } from './euUmsetzung'
 
@@ -102,7 +102,7 @@ export const LEVEL_DOORS: Readonly<Record<LevelDoorId, LevelDoor>> = {
     id: 'eu-recht',
     label: EU_PAGE_TITLE_DE,
     href: EU_COUNTRY_PATH,
-    subject: 'Die Richtlinien mit laufender Frist',
+    subject: EU_UMSETZUNG_DE.runningSubject,
     source: 'umsetzung',
     anchor: null,
   },
@@ -112,11 +112,14 @@ export const LEVEL_DOORS: Readonly<Record<LevelDoorId, LevelDoor>> = {
  * Which rows each page shows, in order: what else belongs to its level,
  * then „EU-Recht in Österreich", which belongs to none. The pages of the
  * Anliegen show none: they lead back to their level's first page
- * (`LEVEL_BACK_DE`).
+ * (`LEVEL_BACK_DE`). The Länder's entry stands for `/laender` and for
+ * every Land's list: the monitor follows no Anliegen there, and the lists
+ * of EU law count the Länder's drafts as the Bund's.
  */
 export const LEVEL_DOORS_OF = {
   [EU_PATH]: ['eu-anliegen', 'eu-recht'],
   [BUND_PATH]: ['bund-anliegen', 'eu-recht'],
+  [LAENDER_PATH]: ['eu-recht'],
   [EU_COUNTRY_PATH]: ['eu-vorhaben', 'eu-anliegen'],
 } as const satisfies Readonly<Record<string, readonly LevelDoorId[]>>
 
