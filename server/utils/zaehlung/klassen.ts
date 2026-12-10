@@ -15,10 +15,19 @@ import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
 import { anliegenKindOfSegment } from '#shared/utils/anliegen'
 import { itemKindOfSegment } from '#shared/utils/procedureRoot'
 import { euWegePath } from '#shared/utils/eu'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 
 export const KLASSEN = [
   'start',
+  // The Bund's list of drafts, `/bund` since 10.12.2026; until then the one
+  // list of Bund and Länder at `/entwuerfe`, which redirects now. The same
+  // key, so the series runs on.
   'entwuerfe',
+  // The Länder's list, `/laender`, and each Land's, `/laender/<slug>`
+  // (10.12.2026), with no Land code: the count says which parts of the
+  // site are read. Before, the Länder's drafts were listed under
+  // `entwuerfe`.
+  'entwuerfe-laender',
   'entwurf-bund',
   'entwurf-land',
   // The page of an item without a Ministerialentwurf,
@@ -26,14 +35,20 @@ export const KLASSEN = [
   // ausschussantrag, …; decision 10 of 14.11.2026). The days before
   // 14.11.2026 counted these pages as `sonstige` and stay so.
   'vorlage-bund',
-  // The list of Anliegen an das Parlament, `/anliegen`, and the page of
-  // one, `/anliegen/<gp>/<kind>/<nr>`, whatever the kind (Petition,
+  // The list of Anliegen an das Parlament, `/anliegen` until 10.12.2026 and
+  // `/bund/anliegen` since, under the same key; and the page of one,
+  // `/anliegen/<gp>/<kind>/<nr>`, whatever the kind (Petition,
   // Bürgerinitiative, Volksbegehren). The days before 15.11.2026 counted
   // these pages as `sonstige` and stay so.
   'anliegen',
   'anliegen-gegenstand',
   'frist-kalender',
+  // The EU's page, `/eu-recht` until 10.12.2026 and `/eu` since, under the
+  // same key, and every act's page below `/eu-recht`.
   'eu-recht',
+  // The European Citizens' Initiatives in collection, `/eu/anliegen`
+  // (10.12.2026); before, a section of the EU's page, counted there.
+  'eu-anliegen',
   // The page of an initiative of the Commission's portal,
   // `/eu-recht/initiative/<nr>` (step 3 of the EU cycle, 15.11.2026).
   'eu-initiative',
@@ -103,9 +118,13 @@ export interface Treffer {
 
 const FIXED: Record<string, Klasse> = {
   '/': 'start',
-  '/entwuerfe': 'entwuerfe',
-  '/anliegen': 'anliegen',
-  '/eu-recht': 'eu-recht',
+  // `/entwuerfe`, `/anliegen` and `/eu-recht` are 301s since 10.12.2026,
+  // never counted; their pages are counted at their new addresses.
+  [BUND_PATH]: 'entwuerfe',
+  [LAENDER_PATH]: 'entwuerfe-laender',
+  [BUND_ANLIEGEN_PATH]: 'anliegen',
+  [EU_PATH]: 'eu-recht',
+  [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   '/wege': 'wege',
   [euWegePath()]: 'eu-wege',
   '/datenlage': 'datenlage',
@@ -177,6 +196,10 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
     // the router knows (`itemKindOfSegment`) — the path is lowercased here.
     if (rest.length === 3 && itemKindOfSegment(rest[1]!) !== null) return { klasse: 'vorlage-bund' }
   }
+
+  // A Land's list, `/laender/<slug>`: a slug the router does not know is a
+  // 404 and never counted.
+  if (parts[0] === LAENDER_PATH.slice(1) && parts.length === 2) return { klasse: 'entwuerfe-laender' }
 
   // `/anliegen/<gp>/<kind>/<nr>`: an Anliegen's page, by the kind segments
   // the router knows (`anliegenKindOfSegment`), as for `vorlage-bund` — a

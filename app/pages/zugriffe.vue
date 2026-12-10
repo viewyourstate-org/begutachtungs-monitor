@@ -56,12 +56,16 @@ const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
  * Names for the page classes of `server/utils/zaehlung/klassen.ts`. A class
  * that counts one page carries that page's name (`PAGE_NAME_DE`,
  * 09.12.2026); a class of many pages, a page that is gone, or a file is
- * named here. The two lists are „Liste der …" here, not their name: the
- * table counts their single pages in rows beside them.
+ * named here. A list is „Liste der …" here, not its page's name: the table
+ * counts its single pages in rows beside it.
  */
 const KLASSE_NAME: Record<string, string> = {
   start: PAGE_NAME_DE['/'],
-  entwuerfe: 'Liste der Entwürfe',
+  // Until 10.12.2026 the one list of Bund and Länder at `/entwuerfe`; the
+  // Bund's list at `/bund` since, under the same key.
+  entwuerfe: 'Liste der Entwürfe des Bundes',
+  // Counted since 10.12.2026: `/laender` and each Land's list.
+  'entwuerfe-laender': 'Listen der Entwürfe der Länder',
   'entwurf-bund': 'Entwürfe des Bundes',
   'entwurf-land': 'Entwürfe der Länder',
   // Counted on their own since 14.11.2026; before, under „Andere Seiten".
@@ -75,6 +79,8 @@ const KLASSE_NAME: Record<string, string> = {
   'eu-initiative': 'Vorhaben der EU-Kommission',
   'eu-vorschlag': 'Vorschläge der EU-Kommission',
   'eu-buergerinitiative': 'Europäische Bürgerinitiativen',
+  // Counted since 10.12.2026; before, a section of the EU's page.
+  'eu-anliegen': 'Liste der Europäischen Bürgerinitiativen',
   wege: PAGE_NAME_DE['/wege'],
   // Counted on its own since 16.11.2026; before, the EU's ways stood on `/wege`.
   'eu-wege': PAGE_NAME_DE['/eu-recht/wege'],
