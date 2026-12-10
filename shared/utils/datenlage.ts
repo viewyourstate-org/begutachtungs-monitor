@@ -223,7 +223,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     question: 'Ob der Entwurf sagt, dass er EU-Recht umsetzt, und welches.',
     // 10.12.2026 (maintainer): the memo names no „Ziel" here; the need follows from the
     // cells, where the act stands mostly in running text.
-    needed: 'Im Entwurf die Nummer des EU-Rechtsakts, den er umsetzt, als eigene Angabe und nicht nur im Text.',
+    needed: 'Beim Entwurf die Nummer des EU-Rechtsakts, den er umsetzt, als eigene Angabe, nicht nur im Text des Entwurfs.',
   },
   {
     key: 'frist',
@@ -280,7 +280,7 @@ export const DATENLAGE_STEPS: readonly DatenlageStepInfo[] = [
     ...stepName('kundmachung'),
     question: 'In welchem Gesetzblatt das Ergebnis kundgemacht wurde.',
     // §2 and §5.
-    needed: 'Beim Entwurf das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
+    needed: 'Beim Entwurf oder bei seiner Vorlage das Gesetzblatt, sobald das Ergebnis kundgemacht ist.',
   },
 ]
 

@@ -518,7 +518,7 @@ describe('what an opened step says the monitor would need (04.12.2026)', () => {
     expect(needed.vote).toBe('Bei der Vorlage die Abstimmung im Nationalrat oder Landtag, nach Klubs.')
     expect(needed.archive).toBe('Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.')
     expect(needed.way).toBe('Beim Entwurf die Regierungsvorlage, die aus ihm wurde.')
-    expect(needed.kundmachung).toBe('Beim Entwurf das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')
+    expect(needed.kundmachung).toBe('Beim Entwurf oder bei seiner Vorlage das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')
     for (const text of Object.values(needed)) expect(text).not.toMatch(/\b(nennt|bleiben)\b/)
   })
 })
