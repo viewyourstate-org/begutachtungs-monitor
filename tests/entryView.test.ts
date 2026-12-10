@@ -32,7 +32,7 @@ import {
 } from '../app/utils/entryView'
 import { draftRows } from '../shared/utils/draftOrder'
 import { DRAFT_ALIASES } from '../shared/utils/draftAliases'
-import { draftHaystack } from '../shared/utils/searchHaystack'
+import { draftHaystack, draftMatches, risMatches } from '../shared/utils/searchHaystack'
 import { draftSummary, risConsultation } from './helpers/builders'
 
 /** A deadline far in the past, so `active` never has a say. */
@@ -510,6 +510,23 @@ describe('Zone 2 — Kennung', () => {
     expect(draftHaystack(tagged).toLowerCase()).toContain('umwelt')
     expect(viewOfDraft(tagged).topics.join(' ').toLowerCase()).toContain('umwelt')
     expect(draftHaystack(draft())).toBe(draftHaystack(draft({ topics: [] })))
+  })
+
+  /* The Kundmachung (10.12.2026): a row that reached the Bundesgesetzblatt
+   * prints its number, so „22/2026" and „BGBl. I Nr. 22/2026" find it — in
+   * the printed form, and only where the row prints it. */
+  it('finds a row by the Kundmachung it prints, and only then', () => {
+    const chain = { station: 'bgbl' as const, rvCitation: '405 d.B.', rvDate: '2026-02-24', bgblNumber: 'Bundesgesetzblatt I Nr. 22/2026', filingOpen: false }
+    const promulgated = draft({ active: false, chain })
+    expect(viewOfDraft(promulgated).state.detail).toBe('BGBl. I Nr. 22/2026')
+    expect(draftMatches(promulgated, '22/2026')).toBe(true)
+    expect(draftMatches(promulgated, 'bgbl. i nr. 22/2026')).toBe(true)
+    expect(draftMatches(draft({ active: false, chain: { ...chain, station: 'parlament', bgblNumber: null } }), '22/2026')).toBe(false)
+
+    const verordnung = ris({ active: false, outcome: { state: 'kundgemacht', nummer: 'BGBl. II Nr. 113/2026', datum: '2026-05-01', url: null, days: 30 } })
+    expect(viewOfRis(verordnung).state.detail).toBe('BGBl. II Nr. 113/2026')
+    expect(risMatches(verordnung, '113/2026', [])).toBe(true)
+    expect(risMatches({ ...verordnung, outcome: { ...verordnung.outcome!, state: 'ausstehend' } }, '113/2026', [])).toBe(false)
   })
 
   /* „Neu" is tied to a running procedure: on a closed one it would mark the

@@ -84,6 +84,7 @@ import {
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
+import { printedBgbl } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
@@ -883,7 +884,7 @@ export function useDraftList(filters: DraftFilters, sources: {
       .filter((a) => !named.has(a.citation))
       .filter((a) => statusFilter.value === 'all' || (statusFilter.value === 'open') === (a.state === 'open'))
       .filter((a) => !st.length || st.includes(antragStationOf(a.state)))
-      .filter((a) => matchesQuery(`${a.title} ${a.citation}`, qDebounced.value))
+      .filter((a) => matchesQuery(`${a.title} ${a.citation}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`, qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
   }
   const antragItems = computed(() => antragItemsAt(stations.value, meOfView.value))
@@ -906,7 +907,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (statusFilter.value === 'open') return []
     return data.items
       .filter((t) => !st.length || st.includes(treatyStationOf(t.state)))
-      .filter((t) => matchesQuery(`${t.title} ${t.citation}`, qDebounced.value))
+      .filter((t) => matchesQuery(`${t.title} ${t.citation}${t.state === 'promulgated' ? printedBgbl(t.bgbl?.number) : ''}`, qDebounced.value))
       .filter((t) => inSpan(treatyRow(t)))
   }
   const treatyItems = computed(() => treatyItemsAt(stations.value))

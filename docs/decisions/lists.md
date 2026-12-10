@@ -338,6 +338,13 @@ and the site search. What an entry holds, and the other areas:
   12.11.2026): one search, one code path, no refetch per term. The
   endpoints still accept `q` and answer with the rows the page shows for
   it. The row prints every alias the search reads.
+- **A row is found by the Kundmachung it prints** (10.12.2026,
+  `printedBgbl` in `shared/utils/searchHaystack.ts`): „22/2026" or „BGBl. I
+  Nr. 22/2026" finds every row whose state names that number — a draft at
+  the station Bundesgesetzblatt, a promulgated RIS record, Antrag or
+  treaty — in the short form the row prints, and under the row's own
+  condition. The laws without a draft searched theirs already. A law that
+  has a page but no row (`unknown` in `skippedLaws.ts`) is still not found.
 - **The site search (`/suche`, 17.11.2026) answers per list, never pooled.**
   The homepage's field leads there. Groups: Entwürfe und Gesetze, Anliegen,
   and each of the EU page's five lists. Each group shows its list's own
