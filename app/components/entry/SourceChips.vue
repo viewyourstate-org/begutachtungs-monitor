@@ -2,18 +2,18 @@
 import type { LandCode } from '#shared/types'
 import type { SourceCode } from '#shared/utils/laender'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { formatNumberDe } from '#shared/utils/format'
 
 /**
  * Bund · Länder — which sources the list draws from (22.10.2026), in the
  * list's own box since the same day: the box's head is where a list's
  * controls stand (`ListBox`).
  *
- * IN EVERY BOX WHOSE ROWS THE CHOICE DECIDES (30.10.2026): on the homepage
- * the open list („Stellung nehmen zu einem Entwurf") and „Zuletzt Gesetz
- * geworden" (and the ranking, with every Land dashed) — so a list that
+ * IN EVERY BOX WHOSE ROWS THE CHOICE DECIDES (30.10.2026) — so a list that
  * reacts to the choice always shows it, and a control stands at what it
- * changes. The homepage's other doors (16.11.2026) are the Bund's and the
- * EU's alone and carry none.
+ * changes. On the homepage since 10.12.2026 only the Länder's open list,
+ * in its Länder-only form (below): the Bund's lists there have a group of
+ * their own and carry none.
  *
  * Checkboxes that ADD to the one list, not a Bund/Länder switch: the
  * question the list answers — where can I still say something, and what is
@@ -57,13 +57,40 @@ import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
  * the Bund back, and the Bund alone stays ticked and says why.
  *
  * No lead („Entwürfe von:"): the chips name themselves.
+ *
+ * THE LÄNDER ALONE (`laenderOnly`, 10.12.2026): the homepage's Länder box,
+ * where the Bund has a group of its own. No „Bund" chip, and the same
+ * stored choice read the other way round: no Land chosen is all nine in
+ * view („Länder: alle"), a chip is ticked while its Land is in view, and
+ * unticking the last chosen one returns to all. „Alle Länder" then goes
+ * back to all and is locked while all are in view: pressing it there could
+ * only mean none, which is all again. `counts`: each Land's open drafts,
+ * shown in its chip as `TopicChips` shows a topic's rows. Without the prop
+ * the component behaves as before.
  */
 const props = defineProps<{
   /** Per source, why it cannot join this view; absent where it can. */
   unavailable?: Partial<Record<SourceCode, string | null>>
+  /** The Länder only, none chosen meaning all (the homepage's Länder box). */
+  laenderOnly?: boolean
+  /** Per Land, the rows it gives the box; absent where unknown. */
+  counts?: Partial<Record<LandCode, number>>
 }>()
 
 const { chosen, laender, isLocked, toggle, setLaender } = useSourceChoice()
+
+/** A Land in view: chosen, or — Länder only — none chosen. */
+const inView = (land: LandCode) => laender.value.includes(land) || (props.laenderOnly === true && laender.value.length === 0)
+/** Länder only: the chosen narrow the view (all nine chosen narrow nothing). */
+const narrowed = computed(() => laender.value.length > 0 && !(props.laenderOnly && laender.value.length === LAND_CODES.length))
+
+/** Länder only, all in view: unticking one keeps the other eight. */
+function toggleLand(land: LandCode): void {
+  if (props.laenderOnly && laender.value.length === 0) setLaender(LAND_CODES.filter((l) => l !== land))
+  else toggle(land)
+}
+
+const ALL_IN_VIEW = 'Die Liste zeigt bereits alle Länder'
 
 const LOCKED = 'Ohne andere Quelle bleibt der Bund ausgewählt'
 
@@ -81,7 +108,7 @@ const panelId = useId()
  */
 function laenderLabel(maxNames: number): string {
   const n = laender.value.length
-  if (n === 0) return 'keine'
+  if (n === 0) return props.laenderOnly ? 'alle' : 'keine'
   if (n === LAND_CODES.length) return 'alle'
   if (n <= maxNames) return laender.value.map((land: LandCode) => LAND_NAME[land]).join(', ')
   return `${n} von ${LAND_CODES.length}`
@@ -99,7 +126,7 @@ const longLabel = computed(() => laenderLabel(4))
  * as two more items without a box, a disabled one as broken, and clearing
  * is one or two presses anyway.
  */
-const allLaender = computed(() => laender.value.length === LAND_CODES.length)
+const allLaender = computed(() => laender.value.length === LAND_CODES.length || (props.laenderOnly === true && laender.value.length === 0))
 
 /** The one reason when every Land is out of this view for the same one. */
 const allUnavailable = computed(() => {
@@ -109,8 +136,9 @@ const allUnavailable = computed(() => {
 </script>
 
 <template>
-  <div role="group" aria-label="Quellen der Liste" class="flex flex-wrap items-center gap-2">
+  <div role="group" :aria-label="laenderOnly ? 'Länder der Liste' : 'Quellen der Liste'" class="flex flex-wrap items-center gap-2">
     <ToggleChip
+      v-if="!laenderOnly"
       :pressed="chosen.includes('bund')"
       :unavailable="props.unavailable?.bund ?? null"
       :locked="isLocked('bund') ? LOCKED : null"
@@ -120,9 +148,9 @@ const allUnavailable = computed(() => {
     </ToggleChip>
     <UButton
       color="neutral"
-      :variant="laender.length && !allUnavailable ? 'subtle' : 'outline'"
+      :variant="narrowed && !allUnavailable ? 'subtle' : 'outline'"
       class="shrink-0"
-      :class="allUnavailable ? 'cursor-not-allowed outline-1 outline-dashed -outline-offset-1 outline-baseline bg-page text-ink-muted ring-0 hover:bg-page' : laender.length && 'ring-ink'"
+      :class="allUnavailable ? 'cursor-not-allowed outline-1 outline-dashed -outline-offset-1 outline-baseline bg-page text-ink-muted ring-0 hover:bg-page' : narrowed && 'ring-ink'"
       :aria-expanded="allUnavailable ? undefined : open"
       :aria-controls="allUnavailable ? undefined : panelId"
       :aria-disabled="allUnavailable ? true : undefined"
@@ -150,17 +178,27 @@ const allUnavailable = computed(() => {
       aria-label="Länder"
       class="flex basis-full flex-wrap items-center gap-2 border-l-2 border-baseline pl-3"
     >
-      <ToggleChip :pressed="allLaender" :mixed="laender.length > 0" class="me-2" @toggle="setLaender(allLaender ? [] : LAND_CODES)">
+      <ToggleChip
+        v-if="laenderOnly"
+        :pressed="allLaender"
+        :mixed="narrowed"
+        :locked="allLaender ? ALL_IN_VIEW : null"
+        class="me-2"
+        @toggle="setLaender([])"
+      >
+        Alle Länder
+      </ToggleChip>
+      <ToggleChip v-else :pressed="allLaender" :mixed="laender.length > 0" class="me-2" @toggle="setLaender(allLaender ? [] : LAND_CODES)">
         Alle Länder
       </ToggleChip>
       <ToggleChip
         v-for="land in LAND_CODES"
         :key="land"
-        :pressed="laender.includes(land)"
+        :pressed="inView(land)"
         :unavailable="props.unavailable?.[land] ?? null"
-        @toggle="toggle(land)"
+        @toggle="toggleLand(land)"
       >
-        {{ LAND_NAME[land] }}
+        {{ LAND_NAME[land] }}<template v-if="props.counts?.[land] !== undefined">&nbsp;<span class="tabular-nums">{{ formatNumberDe(props.counts[land]!) }}</span></template>
       </ToggleChip>
     </div>
   </div>

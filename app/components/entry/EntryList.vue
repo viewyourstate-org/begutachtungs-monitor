@@ -115,9 +115,10 @@ const props = defineProps<{
   /**
    * The level of each row's title, one below the list's heading: 3 under a
    * chapter head (h2), 4 under a list heading that is itself an h3 (the
-   * homepage since 16.11.2026, `ListHeader` `level`).
+   * homepage since 16.11.2026, `ListHeader` `level`); 5 under an h4 (the
+   * homepage's open lists under their level heading, 10.12.2026).
    */
-  headingLevel?: 3 | 4
+  headingLevel?: 3 | 4 | 5
 }>()
 
 defineEmits<{ 'update:sort': [key: string]; retry: [] }>()

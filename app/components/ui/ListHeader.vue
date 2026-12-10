@@ -37,8 +37,11 @@ const props = defineProps<{
    * stands under a chapter of its own (the homepage since 16.11.2026: the
    * first door under „Jetzt mitreden", the two lists under „Was daraus
    * wurde"). A sub-heading wears size and weight, not the chapter's bar.
+   * 4 under a level heading (the homepage's open lists since 10.12.2026,
+   * under „Bund" and „Länder"): a step below the level's `text-xl`, the
+   * size of the door rows beside it.
    */
-  level?: 2 | 3
+  level?: 2 | 3 | 4
 }>()
 
 /**
@@ -69,6 +72,9 @@ const label = computed(
     <h3 v-if="level === 3" :id="id" class="text-xl font-semibold text-ink">
       <slot />
     </h3>
+    <h4 v-else-if="level === 4" :id="id" class="text-lg font-semibold text-ink">
+      <slot />
+    </h4>
     <h2 v-else :id="id" class="section-heading">
       <slot />
     </h2>

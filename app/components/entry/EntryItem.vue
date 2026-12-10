@@ -56,7 +56,7 @@ const props = defineProps<{
    */
   query?: string | null
   /** The title's heading level, one below the list's heading (`EntryList`). 3 by default. */
-  headingLevel?: 3 | 4
+  headingLevel?: 3 | 4 | 5
   /** No zone 3: the list draws no count column (`EntryList`'s `countColumn` null, 06.12.2026). */
   noCount?: boolean
 }>()
@@ -166,7 +166,7 @@ const externalHost = computed(() => {
            „Bundesstaatsanwaltschaft" went whole onto a line of its own and the
            row stood a line taller than the card it is (01.10.2026). -->
       <component
-        :is="headingLevel === 4 ? 'h4' : 'h3'"
+        :is="`h${headingLevel ?? 3}`"
         class="font-medium text-ink"
         :class="{ 'group-hover/entry:underline group-hover/entry:decoration-2': isLink }"
         :title="entry.titleFull ?? entry.title"
