@@ -2,7 +2,7 @@
 paths:
   - "app/**/*.vue"
   - "app/assets/**"
-  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage,levelPages}.ts"
+  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage,levelPages,home,siteNav}.ts"
   - "shared/utils/gaps.ts"
   - "scripts/feedback/app/ui/**"
 ---
@@ -644,24 +644,29 @@ the reasoning in full stands in that component's header comment.
   without the Commission's own, as the list opens), „Vorhaben der EU"
   (the windows that close next), „Anliegen an die EU" (the Citizens'
   Initiatives in the list's order). `/bund`: „Entwürfe des Bundes" (the
-  open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, as
-  the homepage's Bund box builds them, and under the box the whole list,
-  „auch abgeschlossene"), „Anliegen an das Parlament" (three open ones in
-  the list's order). `/laender`: „Entwürfe der Länder" across all nine,
-  then „Nach Land", a row per Land (`DoorRow`) with what is in
-  Begutachtung there. The EU's rows are the site search's short rows
+  open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, and
+  under the box the whole list, „auch abgeschlossene", and the door
+  „Stellung nehmen im Parlament" as one `DoorRow`, its label an h3),
+  „Anliegen an das Parlament" (three open ones in the list's order), then
+  „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde", which
+  stood under „Was daraus wurde" on the homepage until 10.12.2026.
+  `/laender`: „Entwürfe der Länder" across all nine, then „Nach Land", a
+  row per Land (`DoorRow`) with what is in Begutachtung there, then the
+  Länder's „Zuletzt Gesetz geworden". The EU's rows are the site search's short rows
   (`SearchHitList` in a `ListBox`, no column line), the Bund's and the
   Länder's the lists' rows (`EntryList`): the EU's three lists have
   different columns, the drafts and Anliegen share the list's. A preview
-  follows the homepage's boxes and doors (`docs/decisions/lists.md`, „The
-  homepage"): the list's loading line in the rows' place, a failure as a
+  follows the rules the homepage's boxes and doors had (`docs/decisions/lists.md`,
+  „A level's row states the number its page states"): the list's loading line in the rows' place, a failure as a
   gap sentence with the way to ask again, none in words; the number in
   the heading's link only once its source answered, the one the linked
   list states for the same set, by the function it counts with; a Land
   that could not be read named above the box and shown with its gap in its
   row, never a number. Every source is asked through `useLateFetch` under
   the page's key, so a cold one holds the render two seconds at most, and
-  keeps only its preview in the payload (`transform`). The lists:
+  keeps only its preview in the payload (`transform`). The homepage names
+  the three pages in a row each, with the heading's number of the open
+  set (`docs/decisions/lists.md`, „The homepage explains the header"). The lists:
   `/bund/entwuerfe`, `/bund/anliegen`, `/eu/vorhaben`, `/eu/anliegen`,
   `/laender/alle` and `/laender/<slug>`; „EU-Recht in Österreich" keeps
   `/eu-recht`. Each of them carries one back link above its title to its
@@ -1309,7 +1314,7 @@ the reasoning in full stands in that component's header comment.
   No spinning circle in a list: until then the circle stood beside the
   loading line and the stripe over stale rows, two signs for one thing.
   The stripe alone never carries an empty box, which without words reads
-  as an empty list. A late half of a list of drafts or the homepage is said in
+  as an empty list. A late half of a list of drafts or of the Bund's page is said in
   words beside the rows that stand and takes no stripe: those rows are no
   previous answer.
 - **A list's notes state, they do not explain** (14.11.2026). Above the
@@ -1392,7 +1397,7 @@ the reasoning in full stands in that component's header comment.
   which hold no Bund (10.12.2026), where the list box says the failure with
   its own button. No further
   automatic retry: `$fetch` already retries a timeout once, so the reader
-  has waited two budgets (6 s each on the homepage, 30 s on the lists of
+  has waited two budgets (6 s each on the Länder's page, 30 s on the lists of
   drafts).
 - **A door lands in the form** (15.11.2026). A button that sends the reader
   to file a Stellungnahme leads as close to the form as the source allows,

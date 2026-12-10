@@ -37,8 +37,9 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   leads there. For some hours of 10.12.2026 a link row under the header
   of „Entwürfe des Bundes" led to it (`LevelDoors`), and for some hours
   before that the two pages were the halves of a switch „Entwürfe |
-  Anliegen" above the title (`docs/decisions/ui.md`). And a door on the
-  homepage under „Bund".
+  Anliegen" above the title (`docs/decisions/ui.md`). Until 10.12.2026 a
+  door on the homepage under „Bund" led to it too; the homepage's row
+  „Bund" now names the Anliegen in its sentence.
 - **Why it is built although Parliament shows the same items:** the aim is
   one place from lawmaking to raising one's voice. The memo recommended
   linking only; the maintainer decided otherwise (14.11.2026).
@@ -156,7 +157,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   period (15/PET-BR, 10.04.1997); where the list reaches back to that
   first day it is named with its link („Nicht im Monitor"). In the running
   period an older one that is still open stands too, under both tabs and
-  in the homepage's count, and the count line says how many came from an
+  in the count of `/bund`'s heading (the homepage's door's until
+  10.12.2026), and the count line says how many came from an
   earlier period (`bundesratCarriedOver`): no period ends a Petition an den
   Bundesrat, and open deadlines are carried over likewise
   (`docs/decisions/framing.md`). One whose participation was not read is
