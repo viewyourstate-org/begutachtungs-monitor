@@ -14,7 +14,7 @@ import type { LandCode } from '#shared/types'
 import { LAND_CODES, LAND_SLUG } from '#shared/utils/laender'
 import { anliegenKindOfSegment } from '#shared/utils/anliegen'
 import { itemKindOfSegment } from '#shared/utils/procedureRoot'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 
 export const KLASSEN = [
   'start',
@@ -42,9 +42,15 @@ export const KLASSEN = [
   'anliegen',
   'anliegen-gegenstand',
   'frist-kalender',
-  // The EU's page, `/eu-recht` until 10.12.2026 and `/eu` since, under the
-  // same key, and every act's page below `/eu-recht`.
+  // „EU-Recht in Österreich", `/eu-recht` (`EU_COUNTRY_PATH`), and every
+  // act's page below it. Until 10.12.2026 the page also held the
+  // Commission's open windows and the European Citizens' Initiatives,
+  // counted here; since, they are pages of their own, `eu-vorhaben` and
+  // `eu-anliegen`. The page kept its name and address, so its key.
   'eu-recht',
+  // „Vorhaben der EU", `/eu` (10.12.2026): the Commission's open windows,
+  // the EU's own page. Before, a section of `/eu-recht`, counted there.
+  'eu-vorhaben',
   // The European Citizens' Initiatives in collection, `/eu/anliegen`
   // (10.12.2026); before, a section of the EU's page, counted there.
   'eu-anliegen',
@@ -118,12 +124,13 @@ export interface Treffer {
 
 const FIXED: Record<string, Klasse> = {
   '/': 'start',
-  // `/entwuerfe`, `/anliegen` and `/eu-recht` are 301s since 10.12.2026,
-  // never counted; their pages are counted at their new addresses.
+  // `/entwuerfe` and `/anliegen` are 301s since 10.12.2026, never counted;
+  // their pages are counted at their new addresses.
   [BUND_PATH]: 'entwuerfe',
   [LAENDER_PATH]: 'entwuerfe-laender',
   [BUND_ANLIEGEN_PATH]: 'anliegen',
-  [EU_PATH]: 'eu-recht',
+  [EU_PATH]: 'eu-vorhaben',
+  [EU_COUNTRY_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
   '/wege': 'wege',
   '/datenlage': 'datenlage',
@@ -211,7 +218,7 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
   if (parts[0] === 'eu-recht' && parts.length === 4 && parts[1] === 'vorschlag') return { klasse: 'eu-vorschlag' }
   // A European Citizens' Initiative: `/eu-recht/buergerinitiative/<year>/<nr>`.
   if (parts[0] === 'eu-recht' && parts.length === 4 && parts[1] === 'buergerinitiative') return { klasse: 'eu-buergerinitiative' }
-  // The EU map: the overview above, one act's page `/eu-recht/<kind>/<year>/<number>` here.
+  // The EU map: „EU-Recht in Österreich“ above, one act's page `/eu-recht/<kind>/<year>/<number>` here.
   if (parts[0] === 'eu-recht' && parts.length === 4) return { klasse: 'eu-recht' }
   // An initiative of the Commission's portal: `/eu-recht/initiative/<nr>`.
   if (parts[0] === 'eu-recht' && parts.length === 3 && parts[1] === 'initiative') return { klasse: 'eu-initiative' }

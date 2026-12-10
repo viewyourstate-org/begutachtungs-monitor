@@ -14,7 +14,7 @@ import type { DraftSummary, LandCode, LandConsultation, OpenVorlage, RisConsulta
 import { formatDateDe } from '../../shared/utils/format'
 import { RIS_KIND_LABEL, risFilingNote } from '../../shared/utils/risConsultations'
 import { LAND_CODES, LAND_NAME, landDraftPath } from '../../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, landListPath } from '../../shared/utils/levelPaths'
 import { landDraftDate } from '../../shared/utils/draftOrder'
 import { itemPath } from '../../shared/utils/procedureRoot'
 import { SECOND_ROUND_CLAUSE, openVorlageWordDe, vorlageOfParliamentUrl } from '../../shared/utils/secondRound'
@@ -488,11 +488,13 @@ export function buildSitemap(
   const urls = [
     siteUrl,
     // The levels' lists, in the header's order (10.12.2026): the EU's page
-    // and its Anliegen, the Bund's drafts and Anliegen, the Länder's list
-    // and each Land's. Their old addresses `/eu-recht`, `/anliegen` and
-    // `/entwuerfe` 301 here, and a sitemap must not advertise a redirect.
+    // and its Anliegen, „EU-Recht in Österreich“, the Bund's drafts and
+    // Anliegen, the Länder's list and each Land's. The old addresses
+    // `/anliegen` and `/entwuerfe` 301 here, and a sitemap must not
+    // advertise a redirect.
     `${siteUrl}${EU_PATH}`,
     `${siteUrl}${EU_ANLIEGEN_PATH}`,
+    `${siteUrl}${EU_COUNTRY_PATH}`,
     `${siteUrl}${BUND_PATH}`,
     `${siteUrl}${BUND_ANLIEGEN_PATH}`,
     `${siteUrl}${LAENDER_PATH}`,

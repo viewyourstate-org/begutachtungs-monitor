@@ -25,6 +25,7 @@ import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
+import { EU_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
@@ -73,8 +74,10 @@ const KLASSE_NAME: Record<string, string> = {
   // Counted on their own since 15.11.2026; before, under „Andere Seiten".
   anliegen: `Liste der ${ANLIEGEN_SECTION_DE}`,
   'anliegen-gegenstand': 'Petitionen, Bürgerinitiativen, Volksbegehren und Petitionen an den Bundesrat',
-  // The overview and every act's page (`klassen.ts`), so not the overview's name.
+  // „EU-Recht in Österreich“ and every act's page (`klassen.ts`), so not the page's name.
   'eu-recht': 'EU-Recht',
+  // Counted since 10.12.2026; before, a section of „EU-Recht in Österreich“.
+  'eu-vorhaben': `Liste der ${PAGE_NAME_DE[EU_PATH]}`,
   // Counted on their own since 15.11.2026.
   'eu-initiative': 'Vorhaben der EU-Kommission',
   'eu-vorschlag': 'Vorschläge der EU-Kommission',

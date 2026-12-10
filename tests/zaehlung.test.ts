@@ -57,8 +57,10 @@ describe('klassifiziere', () => {
     expect(k('/datenschutz')).toEqual({ klasse: 'datenschutz' })
     expect(k('/zugriffe')).toEqual({ klasse: 'zugriffe' })
     expect(k('/feedback')).toEqual({ klasse: 'feedback' })
-    // The EU's page keeps the key of `/eu-recht` (10.12.2026), with every act's page.
-    expect(k('/eu')).toEqual({ klasse: 'eu-recht' })
+    // „EU-Recht in Österreich“ keeps its address and its key, with every act's
+    // page; the Commission's windows on `/eu` are a page of their own (10.12.2026).
+    expect(k('/eu-recht')).toEqual({ klasse: 'eu-recht' })
+    expect(k('/eu')).toEqual({ klasse: 'eu-vorhaben' })
     expect(k('/eu-recht/richtlinie/2024/1069')).toEqual({ klasse: 'eu-recht' })
     expect(k('/eu/anliegen')).toEqual({ klasse: 'eu-anliegen' })
     expect(k('/eu-recht/initiative/18953')).toEqual({ klasse: 'eu-initiative' })
@@ -73,7 +75,7 @@ describe('klassifiziere', () => {
 
   it('names no page class for the old list addresses, which answer a 301 that is never counted (10.12.2026)', () => {
     // Only the page a 301 lands on is counted; an HTML answer here would be a page the router lost.
-    for (const path of ['/entwuerfe', '/anliegen', '/eu-recht']) {
+    for (const path of ['/entwuerfe', '/anliegen']) {
       expect(k(path, null), path).toBeNull()
       expect(k(path), path).toEqual({ klasse: 'sonstige' })
     }
