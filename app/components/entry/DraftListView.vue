@@ -15,7 +15,9 @@ import {
   spanOptionsFor,
   CUSTOM_SPAN_OPTION,
   CUSTOM_SPAN_VALUE,
+  listCountsStatements,
   listLevelOf,
+  listSortKeys,
   SPAN_CLEARED,
   stationTabsFor,
 } from '~/utils/draftFilters'
@@ -146,11 +148,11 @@ const OPEN_UNAVAILABLE: Partial<Record<DraftStation, string>> = {
  * of the titles start with „Änderung" or „Verordnung", and the search finds
  * a law by name faster than an alphabet does.
  */
-const sortOptions: { value: string; label: string }[] = [
-  { value: 'frist', label: 'Nach Frist' },
-  { value: reversedOption('frist'), label: 'Nach Frist, umgekehrt' },
-  { value: 'stellungnahmen', label: 'Meiste Stellungnahmen' },
-  { value: reversedOption('stellungnahmen'), label: 'Wenigste Stellungnahmen' },
+const SORT_OPTIONS: { key: SortKey; value: string; label: string }[] = [
+  { key: 'frist', value: 'frist', label: 'Nach Frist' },
+  { key: 'frist', value: reversedOption('frist'), label: 'Nach Frist, umgekehrt' },
+  { key: 'stellungnahmen', value: 'stellungnahmen', label: 'Meiste Stellungnahmen' },
+  { key: 'stellungnahmen', value: reversedOption('stellungnahmen'), label: 'Wenigste Stellungnahmen' },
 ]
 
 /* Where the rows come from: fixed by the page (10.12.2026), read before
@@ -162,6 +164,11 @@ const bund = computed(() => props.bund)
 const chosenLaender = computed(() => [...props.laender])
 /* Whose words the controls speak: „Parlament" or „Landtag" for the parliament tab. */
 const level = computed(() => listLevelOf(props.bund, props.laender))
+/* The orders this list offers and whether it draws the column
+ * „Stellungnahmen": a list of Länder only has neither (`listSortKeys`). */
+const sortKeys = computed(() => listSortKeys(level.value))
+const sortOptions = computed(() => SORT_OPTIONS.filter((o) => sortKeys.value.includes(o.key)))
+const countsStatements = computed(() => listCountsStatements(level.value))
 
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
@@ -247,6 +254,12 @@ function dropBundOnly(): void {
   if (props.bund) return
   if (ministry.value) ministry.value = ''
   if (thema.value.length) thema.value = []
+  // The order by Stellungnahmen too (`listSortKeys`): an old link that
+  // names it opens the list by Frist.
+  if (!sortKeys.value.includes(sort.value)) {
+    sort.value = 'frist'
+    reversed.value = false
+  }
 }
 dropBundOnly()
 
@@ -307,12 +320,14 @@ const shownFilterChips = computed(() =>
  * The two orders as the column header carries them (`EntryList`,
  * `SortHeader`): Frist is the Stand column, the ranking the Stellungnahmen
  * column. The Entwurf column orders nothing. Below `md` the page
- * offers the same two as a select.
+ * offers the same two as a select. A list of Länder only has the Stand
+ * column's alone (`countsStatements`).
  */
 const SORT_COLUMNS = {
   count: { key: 'stellungnahmen', order: 'meiste zuerst', reverseOrder: 'wenigste zuerst' },
   state: { key: 'frist', order: 'nächste Frist zuerst', reverseOrder: 'späteste Frist zuerst' },
 } as const
+const sortColumns = computed(() => (countsStatements.value ? SORT_COLUMNS : { state: SORT_COLUMNS.state }))
 
 /* The header hands back one of `SORT_COLUMNS`' keys. */
 function chooseSort(key: string) {
@@ -683,7 +698,8 @@ const statementsSortNote = computed(() => {
     <EntryList
       :entries="shownEntries"
       class="mt-6"
-      :sortable="SORT_COLUMNS"
+      :sortable="sortColumns"
+      :count-column="countsStatements ? undefined : null"
       :sort="sort"
       :reversed="reversed"
       :query="qDebounced"

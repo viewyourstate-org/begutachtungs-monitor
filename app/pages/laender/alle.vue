@@ -13,7 +13,7 @@
 import { LAND_CODES, type SourceCode } from '#shared/utils/laender'
 import { LAENDER_DRAFTS_PATH, levelBackDe } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
-import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_LIST_DE } from '~/utils/draftListCopy'
+import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_COUNT_GAP_DE, LAENDER_LIST_DE } from '~/utils/draftListCopy'
 
 usePageSeo({
   title: PAGE_SEARCH_TITLE_DE[LAENDER_DRAFTS_PATH],
@@ -46,9 +46,14 @@ const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
         <LandChoice :current="null" :carried="carried" class="mt-6" />
       </template>
     </DraftListView>
-    <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">
-      {{ LAENDER_ANLIEGEN_GAP_DE.before }}
-      <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
-    </GapNote>
+    <!-- The page's closing lines: what a list of the Länder does not
+         have at all, its count of Stellungnahmen and the Anliegen. -->
+    <div class="mt-8 space-y-2 text-sm text-ink-secondary">
+      <GapNote :text="LAENDER_COUNT_GAP_DE" />
+      <GapNote kind="outOfScope">
+        {{ LAENDER_ANLIEGEN_GAP_DE.before }}
+        <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
+      </GapNote>
+    </div>
   </div>
 </template>

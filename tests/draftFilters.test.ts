@@ -45,7 +45,9 @@ import {
   sameDraftFilters,
   spanOptionsFor,
   stationTabsFor,
+  listCountsStatements,
   listLevelOf,
+  listSortKeys,
   otherOpenStation,
   otherStationPointerDe,
   unionGps,
@@ -308,6 +310,21 @@ describe('listLevelOf', () => {
     expect(listLevelOf(false, ['sbg', 't'])).toBe('land')
     expect(listLevelOf(true, ['sbg'])).toBeNull()
     expect(listLevelOf(false, [])).toBeNull()
+  })
+})
+
+describe('listSortKeys', () => {
+  it('offers no order by Stellungnahmen and no column of them on a list of Länder only (10.12.2026)', () => {
+    // No Land counts them in public: every row said „nicht gezählt".
+    expect(listSortKeys('land')).toEqual(['frist'])
+    expect(listCountsStatements('land')).toBe(false)
+  })
+
+  it('keeps both orders and the column wherever the Bund is listed', () => {
+    for (const level of ['bund', null] as const) {
+      expect(listSortKeys(level)).toEqual(['frist', 'stellungnahmen'])
+      expect(listCountsStatements(level)).toBe(true)
+    }
   })
 })
 /* The pointer from one of the two Parliament tabs to the other (16.11.2026):

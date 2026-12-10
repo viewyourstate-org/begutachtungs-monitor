@@ -675,10 +675,14 @@ export function laenderEnactedPreviewOf(r: DashboardLaender): { gp: string; rows
 }
 
 /**
- * Why the Länder have no ranking, said once under their newest laws: the
- * words the ranking's dashed chips had until 10.12.2026.
+ * Why the Länder have no ranking, said once as their page's closing line.
+ * The reason is the source's: no Land states how many Stellungnahmen
+ * arrive (`LAENDER_COUNT_GAP_DE`, the Länder lists' sentence), which is
+ * also why the page's boxes draw no column of them. Until 10.12.2026 it
+ * said „Für die Länder zählt der Monitor keine Stellungnahmen." while
+ * every row beside it said „nicht gezählt": two owners for one gap.
  */
 export const LAENDER_RANKED_GAP_DE = gapDe(
   'outOfScope',
-  'wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.',
+  'wo in den Ländern am meisten mitgeredet wurde. Wie viele Stellungnahmen eingehen, zählt kein Land öffentlich.',
 )

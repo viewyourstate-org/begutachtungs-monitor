@@ -60,6 +60,15 @@ export function landListDescriptionDe(land: LandCode): string {
  * them, with the way to what each Land publishes (`/datenlage`'s table
  * „Anliegen"). Cut around the link, as `GapNote`'s slot takes it.
  */
+/**
+ * Why a list of the Länder has no column „Stellungnahmen" (10.12.2026),
+ * said once under it: no Land states how many arrive (`/datenlage`, „Anzahl":
+ * none of the nine). Until then every row said „nicht gezählt" in a column
+ * of its own (`listSortKeys`). The Stellungnahmen a Land does publish
+ * stand on the draft's page.
+ */
+export const LAENDER_COUNT_GAP_DE = gapDe('notPublished', 'wie viele Stellungnahmen zu einem Entwurf eingehen. Kein Land zählt sie öffentlich.')
+
 export const LAENDER_ANLIEGEN_GAP_DE = {
   before: 'die Petitionen an die Landtage und andere Anliegen in den Ländern. Was jedes Land dazu veröffentlicht, zeigt die',
   link: { label: 'Datenlage', href: `${DATENLAGE_PATH}#${DATENLAGE_ANLIEGEN_DE.id}` },

@@ -24,7 +24,9 @@ const frist = computed(() => (props.line.fristClause ? fristQuoteOf(props.line.f
 
 <template>
   <PageSubsection :id="id" heading="Ausführung durch die Länder">
-    <EntryList v-if="entries.length" :entries="entries" />
+    <!-- Länder rows only: no column „Stellungnahmen", as on the Länder's
+         lists (`listSortKeys`, 10.12.2026). -->
+    <EntryList v-if="entries.length" :entries="entries" :count-column="null" />
     <template v-else>
       <p class="text-ink-secondary">
         Noch kein Entwurf der Länder im Fenster.

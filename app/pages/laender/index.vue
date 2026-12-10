@@ -182,7 +182,9 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <EntryList :entries="openShown" :state="boxState" :heading-level="3" class="mt-4" @retry="refresh()">
+      <!-- No column „Stellungnahmen", as on every list of the Länder
+           (`listSortKeys`): the page's closing line says why. -->
+      <EntryList :entries="openShown" :state="boxState" :count-column="null" :heading-level="3" class="mt-4" @retry="refresh()">
         <!-- A failed request while earlier rows still stand: in the box's
              head. Which Länder are not held in full and which could not be
              read stands once, under the choice in the page's head, a few
@@ -221,7 +223,7 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ recentLine }}
       </p>
-      <EntryList :entries="recentShown" :state="recentBox" :heading-level="3" class="mt-4" @retry="recent.refresh()">
+      <EntryList :entries="recentShown" :state="recentBox" :count-column="null" :heading-level="3" class="mt-4" @retry="recent.refresh()">
         <!-- What the rows do not hold, in the box's head: first what
              failed just now, then what the monitor never holds. -->
         <template #header>

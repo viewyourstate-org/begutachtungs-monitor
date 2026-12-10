@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { LAENDER_COUNT_GAP_DE } from '../app/utils/draftListCopy'
 import type {
   AnliegenListResponse,
   AnliegenRow,
@@ -443,7 +444,13 @@ describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
   })
 
   it('says once why the Länder have no ranking', () => {
-    expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.outOfScope}: wo in den Ländern am meisten mitgeredet wurde. Für die Länder zählt der Monitor keine Stellungnahmen.`)
+    expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.outOfScope}: wo in den Ländern am meisten mitgeredet wurde. Wie viele Stellungnahmen eingehen, zählt kein Land öffentlich.`)
+  })
+
+  it('names one owner for the count the Länder do not have: no Land publishes it (10.12.2026)', () => {
+    // The Länder lists' closing line; until then a row said „nicht gezählt" and the page „zählt der Monitor keine".
+    expect(LAENDER_COUNT_GAP_DE).toBe(`${GAP_LEAD_DE.notPublished}: wie viele Stellungnahmen zu einem Entwurf eingehen. Kein Land zählt sie öffentlich.`)
+    expect(LAENDER_RANKED_GAP_DE).toContain('zählt kein Land öffentlich')
   })
 })
 

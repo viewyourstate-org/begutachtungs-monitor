@@ -1257,6 +1257,25 @@ export function listLevelOf(bund: boolean, laender: readonly LandCode[]): Statio
   return laender.length ? 'land' : null
 }
 
+/**
+ * The orders a list offers (10.12.2026): a list of Länder only has no
+ * order by Stellungnahmen, and no column of them. No Land counts them in
+ * public, so every row said „nicht gezählt" under a header that asked
+ * „wie viele", 494 times on the list of all nine, and the column could be
+ * sorted. While the one list held the Bund too the column was the
+ * Ministerialentwürfe's; a Länder list says the fact once, as its page's
+ * closing line (`LAENDER_COUNT_GAP_DE`). A list that holds the Bund keeps
+ * both orders.
+ */
+export function listSortKeys(level: StationLevel | null): readonly SortKey[] {
+  return level === 'land' ? ['frist'] : ['frist', 'stellungnahmen']
+}
+
+/** Whether a list draws the column „Stellungnahmen": wherever it can be ordered by it (`listSortKeys`). */
+export function listCountsStatements(level: StationLevel | null): boolean {
+  return listSortKeys(level).includes('stellungnahmen')
+}
+
 export interface StationTab {
   value: string
   label: string

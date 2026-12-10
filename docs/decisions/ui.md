@@ -1418,9 +1418,10 @@ the reasoning in full stands in that component's header comment.
   box: a note there read as a second intro or as a footnote, and one block
   on `/laender` said what it lacked at three heights. The choice „Land"
   keeps its own line under its chips, which is about the chips' numbers. A
-  sentence about a list the page does not have at all (the Länder's
-  ranking, the Anliegen to a Land, the petition to the European
-  Parliament) belongs to no box: it is the page's closing line, 32 px
+  sentence about something the page does not have at all (the Länder's
+  ranking, their count of Stellungnahmen, the Anliegen to a Land, the
+  petition to the European Parliament) belongs to no box: it is the
+  page's closing line, 32 px
   under the last block in the help size (`mt-8 text-sm
   text-ink-secondary`). Before, the level pages (new that day) said a gap
   above the box while every full list said it in the head, and the Bund's

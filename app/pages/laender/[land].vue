@@ -18,6 +18,7 @@ import type { SourceCode } from '#shared/utils/laender'
 import { landListNameDe, landOfListSlug, levelBackDe } from '#shared/utils/levelPaths'
 import {
   LAENDER_ANLIEGEN_GAP_DE,
+  LAENDER_COUNT_GAP_DE,
   landListDescriptionDe,
   landListLedeDe,
   landListSearchTitleDe,
@@ -60,9 +61,14 @@ const FEEDS_FIRST: readonly SourceCode[] = [land]
         <LandChoice :current="land" :carried="carried" class="mt-6" />
       </template>
     </DraftListView>
-    <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">
-      {{ LAENDER_ANLIEGEN_GAP_DE.before }}
-      <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
-    </GapNote>
+    <!-- The page's closing lines: what a list of the Länder does not
+         have at all, its count of Stellungnahmen and the Anliegen. -->
+    <div class="mt-8 space-y-2 text-sm text-ink-secondary">
+      <GapNote :text="LAENDER_COUNT_GAP_DE" />
+      <GapNote kind="outOfScope">
+        {{ LAENDER_ANLIEGEN_GAP_DE.before }}
+        <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
+      </GapNote>
+    </div>
   </div>
 </template>

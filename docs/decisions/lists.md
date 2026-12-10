@@ -37,7 +37,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   rows: the Bund's has every control; a Länder list has no „Themen" and no
   „Ministerium" (not rendered; the mixed list drew them dashed with a
   reason), no full text (RIS's, the Bund's running Begutachtungen), and a
-  typed term says that the Länder's documents are not searched. A filter
+  typed term says that the Länder's documents are not searched. A list
+  that holds only Länder draws no column „Stellungnahmen" and offers no
+  order by it (`listSortKeys`, maintainer, 10.12.2026): no Land states
+  how many arrive, so every row said „nicht gezählt" under a header that
+  asked „wie viele", 494 times on the list of all nine, in a column that
+  could be sorted. The fact is said once, as the page's closing line
+  („Nicht veröffentlicht: wie viele Stellungnahmen zu einem Entwurf
+  eingehen. Kein Land zählt sie öffentlich.", `LAENDER_COUNT_GAP_DE`; on
+  `/laender` inside the sentence about the ranking it has not), and an old
+  link with `?sort=stellungnahmen` opens by Frist. The same on the level
+  page's two boxes and in a Bund draft's block „Ausführung durch die
+  Länder"; a list that mixes Bund and Länder (an EU act's drafts) keeps
+  the column, where a Land's row says „nicht gezählt". The Stellungnahmen
+  a Land does publish stand on the draft's page. A filter
   that does not exist on a level's list is dropped from a link that carries
   it, never applied hidden (`dropBundOnly`). The parliament tab reads
   „Parlament" on the Bund's list and „Landtag" on the Länder's
