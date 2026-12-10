@@ -77,7 +77,7 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
   checked and stated** on `/quellen`.
 - **No third-party resources at runtime:** no web fonts, CDN, analytics
   service or third-party cookie. The one cookie is our own, `quellen`, set
-  only when a reader changes the sources of a list. Page views are counted,
+  only when a reader chooses Länder on the homepage. Page views are counted,
   visitors are not.
 - **Every code change, wherever it is made, is held against the legal
   pages:** `/impressum`, `/datenschutz`, `/quellen` and `/ueber`. If it could

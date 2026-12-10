@@ -69,7 +69,7 @@ import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 usePageSeo({
   title: PAGE_NAME_DE['/datenschutz'],
   description:
-    'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, ein Cookie nur für die Auswahl der Quellen – und warum Privatpersonen nicht namentlich genannt werden.',
+    'Welche Daten der Begutachtungs-Monitor verarbeitet: kein Tracking, keine Zugriffsprotokolle, Seitenaufrufe nur als Summe je Tag, ein Cookie nur für die Auswahl der Länder auf der Startseite – und warum Privatpersonen nicht namentlich genannt werden.',
 })
 
 const contact = useContact()
@@ -85,7 +85,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       Der Monitor kennt keine Konten, bindet keine Drittanbieter ein und
       führt keine Zugriffsprotokolle. Er zählt Seitenaufrufe, aber nur als
       Summe je Tag. Ein Cookie setzt er nur, wenn Sie
-      auswählen, aus welchen Quellen die Liste der Entwürfe stammt.
+      auf der Startseite auswählen, welche Länder die Liste der offenen
+      Entwürfe zeigt.
       <template v-if="siteFeedback">Einen Text speichert er nur, wenn Sie ihm Feedback schreiben.</template>
       Deshalb ist diese
       Erklärung kurz – und sie beschreibt nur, was tatsächlich passiert.
@@ -157,21 +158,21 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
       </p>
     </ProseSection>
 
-    <ProseSection id="cookie" heading="Wenn Sie Quellen auswählen">
+    <ProseSection id="cookie" heading="Wenn Sie Länder auswählen">
       <p>
-        Ändern Sie über „Entwürfe von“ die Auswahl – Bund und Länder –,
-        merkt sich der Monitor sie in einem Cookie namens
+        Wählen Sie auf der Startseite unter „Länder“ einzelne Länder aus,
+        merkt sich der Monitor die Auswahl in einem Cookie namens
         <code>quellen</code>. Es enthält nur die Kürzel der gewählten
         Quellen (etwa <code>bund,sbg</code>), keine Kennung und nichts, was
         Sie von anderen Besucherinnen und Besuchern unterscheidet. Es wird nur
         gesetzt, wenn Sie die Auswahl ändern, und gilt ein Jahr. Der Server
-        liest es, um die Liste gleich mit Ihrer Auswahl auszuliefern.
+        liest es, um die Startseite gleich mit Ihrer Auswahl auszuliefern.
       </p>
       <p>
         Das Cookie ist für eine Funktion nötig, die Sie selbst aufrufen;
         dafür braucht es keine Einwilligung (§ 165 Abs 3 TKG 2021). Löschen
         können Sie es in Ihrem Browser oder indem Sie zur Grundauswahl
-        zurückkehren, nur den Bund. Die Auswahl steht außerdem in der Adresse
+        zurückkehren, alle Länder. Die Auswahl steht außerdem in der Adresse
         (<code>?quellen=bund,sbg</code>), sodass ein geteilter Link dieselbe
         Liste zeigt.
       </p>
