@@ -64,7 +64,6 @@ import {
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
   LEVEL_PAGE_NAME_DE,
-  landListPath,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -76,14 +75,13 @@ import {
   filterAnliegenRows,
   sortAnliegenRows,
 } from './anliegenView'
-import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer, type DoorStatus } from './doors'
+import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
 import type { HalfState } from './draftFilters'
 import { viewOfDraft, type EntryView } from './entryView'
 import { EU_ECI_LIST_DE, euEciListView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
-import { landOpenRows } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
 import { eciSearch, fensterSearch, type SearchHit } from './siteSearch'
@@ -289,7 +287,7 @@ export const BUND_BLOCKS_DE = {
   },
 } as const
 
-/** The Länder's three blocks: the open drafts of all nine, a row per Land, the newest laws. */
+/** The Länder's two blocks: the open drafts of all nine and the newest laws. The choice „Land" stands in the page's head (`LandChoiceLinks`). */
 export const LAENDER_BLOCKS_DE = {
   drafts: {
     id: 'laender-entwuerfe',
@@ -301,16 +299,6 @@ export const LAENDER_BLOCKS_DE = {
     subject: 'Die offenen Entwürfe der Länder',
     emptyNext: OPEN_EMPTY_NEXT_DE,
     all: allDraftsDe(LAENDER_DRAFTS_PATH),
-  },
-  perLand: {
-    id: 'laender-je-land',
-    heading: 'Nach Land',
-    note: 'Die Entwürfe eines Landes, mit den Zeiträumen seines Landtags. Die Zahl nennt, wie viele gerade in Begutachtung sind.',
-    open: (n: number) => `${n} offen`,
-    none: 'Derzeit keiner offen',
-    loading: 'Wird geladen …',
-    /** After the lead word of the Land's gap: what the row would count. */
-    gapObject: 'die Entwürfe in Begutachtung.',
   },
   /**
    * „Zuletzt Gesetz geworden" of the Länder: the Bund's heading, the page
@@ -544,41 +532,6 @@ export function rankedOutcomesLine(items: readonly Pick<DraftSummary, 'active'>[
   return items.slice(0, LEVEL_PREVIEW_ROWS).some((d) => !d.active)
     ? blockStateLine(BUND_BLOCKS_DE.ranked.outcomesSubject, 'singular', outcomes)
     : null
-}
-
-/* ------------------------------------------------------------------ */
-/* The Länder, one row each                                            */
-/* ------------------------------------------------------------------ */
-
-export interface LandLevelRow {
-  land: LandCode
-  label: string
-  href: string
-  status: DoorStatus
-}
-
-/**
- * „Nach Land": a row per Land to its list (`DoorRow`), with what is in
- * Begutachtung there now, counted as the choice „Land" counts it
- * (`landOpenRows`). A Land whose source was not read shows its gap, never
- * a number; where the request failed as a whole, every row does, since no
- * Land's state is known.
- */
-export function landLevelRows(state: HalfState, answer: Pick<LaenderResponse, 'items' | 'sources'> | null | undefined): LandLevelRow[] {
-  const DE = LAENDER_BLOCKS_DE.perLand
-  return landOpenRows(state, answer).map((row): LandLevelRow => {
-    const s = row.status
-    const status: DoorStatus = state === 'failed'
-      ? { kind: 'failed', text: gapDe('unavailable', DE.gapObject) }
-      : s.kind === 'open'
-        ? { kind: 'answered', text: DE.open(s.n), notes: [], open: true }
-        : s.kind === 'none'
-          ? { kind: 'answered', text: DE.none, notes: [], open: false }
-          : s.kind === 'gap'
-            ? { kind: 'failed', text: gapDe(s.gap, DE.gapObject) }
-            : { kind: 'loading', text: DE.loading }
-    return { land: row.land, label: LAND_NAME[row.land], href: landListPath(row.land), status }
-  })
 }
 
 /* ------------------------------------------------------------------ */

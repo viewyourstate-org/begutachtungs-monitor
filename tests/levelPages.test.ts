@@ -28,7 +28,6 @@ import {
   LAENDER_DRAFTS_PATH,
   LEVEL_PAGE_NAME_DE,
   SITE_LEVELS,
-  landListPath,
 } from '../shared/utils/levelPaths'
 import { anliegenOpenCount } from '../app/utils/anliegenView'
 import { euFensterView } from '../app/utils/euFenster'
@@ -60,7 +59,6 @@ import {
   laenderOpenCountOf,
   laenderOpenEmptyDe,
   laenderOpenTotal,
-  landLevelRows,
   levelCountOf,
   previewBoxState,
   previewTotal,
@@ -286,32 +284,6 @@ describe('the Bund\'s open box', () => {
 
   it('states the Ministerialentwürfe\'s failure as a gap sentence', () => {
     expect(bundOpenBoxState('failed', 'ready', 0)).toEqual({ failed: { text: 'Gerade nicht abrufbar: die offenen Entwürfe.' } })
-  })
-})
-
-describe('„Nach Land"', () => {
-  it('is a row per Land in their order, each to its own list', () => {
-    const rows = landLevelRows('ready', laender({ sbg: 3 }))
-    expect(rows.map((r) => r.land)).toEqual([...LAND_CODES])
-    expect(rows.map((r) => r.href)).toEqual(LAND_CODES.map(landListPath))
-    expect(rows.find((r) => r.land === 'sbg')!.label).toBe('Salzburg')
-  })
-
-  it('counts what is open as the choice „Land" counts it, and none in words', () => {
-    const rows = landLevelRows('ready', laender({ sbg: 3 }))
-    expect(rows.find((r) => r.land === 'sbg')!.status).toEqual({ kind: 'answered', text: '3 offen', notes: [], open: true })
-    expect(rows.find((r) => r.land === 'w')!.status).toEqual({ kind: 'answered', text: 'Derzeit keiner offen', notes: [], open: false })
-  })
-
-  it('shows a Land that was not read with its gap, never a number', () => {
-    const rows = landLevelRows('ready', laender({ ktn: 2 }, { ktn: 'unavailable', noe: 'unreadable' }))
-    expect(rows.find((r) => r.land === 'ktn')!.status).toEqual({ kind: 'failed', text: 'Gerade nicht abrufbar: die Entwürfe in Begutachtung.' })
-    expect(rows.find((r) => r.land === 'noe')!.status).toEqual({ kind: 'failed', text: 'Nicht lesbar: die Entwürfe in Begutachtung.' })
-  })
-
-  it('stands in the loading words while the answer is on its way, and every row in its gap where it failed as a whole', () => {
-    for (const r of landLevelRows('loading', null)) expect(r.status).toEqual({ kind: 'loading', text: 'Wird geladen …' })
-    for (const r of landLevelRows('failed', null)) expect(r.status.kind).toBe('failed')
   })
 })
 

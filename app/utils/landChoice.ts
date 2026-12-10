@@ -41,6 +41,14 @@ import { blockStateLine } from './lateBlocks'
 /** What the drafts the numbers count are called, in the gap sentences and the names a screen reader hears. */
 const COUNTED_DE = 'Entwürfe in Begutachtung'
 
+/**
+ * How long the browser waits for the running Begutachtungen of all nine
+ * (`/api/laender`), wherever the choice is drawn: the list's budget for
+ * the Länder (`useDraftHalves`), since Salzburg's register needs thirteen
+ * seconds cold.
+ */
+export const LAND_CHOICE_BUDGET_MS = 30000
+
 export const LAND_CHOICE_DE = {
   /** The choice's name for a screen reader: the axis its links are values of. */
   label: 'Land',
@@ -122,7 +130,8 @@ export interface LandChoiceLink {
 /**
  * The ten links: „Alle Länder" (`/laender/alle`) and the nine Länder in `LAND_CODES`
  * order, each to its own list. `current` is the page's Land, null on
- * `/laender/alle`. `query` is what every link carries: the list's filters
+ * `/laender/alle`; on the Länder's own page (`overview`) none of the ten is
+ * the page, so none is marked. `query` is what every link carries: the list's filters
  * without its span (`SPAN_CLEARED`), so a reader who narrowed the list
  * keeps that when choosing another Land.
  *
@@ -130,14 +139,14 @@ export interface LandChoiceLink {
  * does; a Land not read is named under the choice. Where no Land answered,
  * „Alle Länder" carries no number either.
  */
-export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode | null, query: LocationQueryRaw): LandChoiceLink[] {
+export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode | null, query: LocationQueryRaw, overview = false): LandChoiceLink[] {
   const counted = rows.flatMap((r) => (r.status.kind === 'open' ? [r.status.n] : r.status.kind === 'none' ? [0] : []))
   const total = counted.length ? counted.reduce((a, b) => a + b, 0) : null
   const all: LandChoiceLink = {
     key: 'alle',
     name: LAND_CHOICE_DE.all,
     to: { path: LAENDER_DRAFTS_PATH, query },
-    current: current === null,
+    current: !overview && current === null,
     count: total,
     spoken: total === null ? null : total > 0 ? openDraftsDe(total) : LAND_CHOICE_DE.none,
   }
@@ -145,7 +154,7 @@ export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode 
     key: row.land,
     name: LAND_NAME[row.land],
     to: { path: landListPath(row.land), query },
-    current: row.land === current,
+    current: !overview && row.land === current,
     count: row.status.kind === 'open' ? row.status.n : row.status.kind === 'none' ? 0 : null,
     spoken: spokenOf(row.status),
   }))]

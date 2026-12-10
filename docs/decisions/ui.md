@@ -656,9 +656,10 @@ the reasoning in full stands in that component's header comment.
   „Anliegen an das Parlament" (three open ones in the list's order), then
   „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde", which
   stood under „Was daraus wurde" on the homepage until 10.12.2026.
-  `/laender`: „Entwürfe der Länder" across all nine, then „Nach Land", a
-  row per Land (`DoorRow`) with what is in Begutachtung there, then the
-  Länder's „Zuletzt Gesetz geworden". The EU's rows are the site search's short rows
+  `/laender`: the choice „Land" in the page's head, the chips of the
+  Länder's lists (`LandChoiceLinks`, none marked), then „Entwürfe der
+  Länder" across all nine and the Länder's „Zuletzt Gesetz geworden"
+  (`docs/decisions/lists.md`, „The Länder's own page"). The EU's rows are the site search's short rows
   (`SearchHitList` in a `ListBox`, no column line), the Bund's and the
   Länder's the lists' rows (`EntryList`): the EU's three lists have
   different columns, the drafts and Anliegen share the list's. A preview

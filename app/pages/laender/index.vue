@@ -1,19 +1,25 @@
 <script setup lang="ts">
 /**
- * „Länder" (10.12.2026): the Länder's own page. One preview across all
- * nine, the three open drafts that end next (`draftRows`,
- * `compareRowsByFrist`, with the Länder that could not be read and the
- * coverage note), then „Nach Land": a row per Land (`DoorRow`) with what
- * is in Begutachtung there now, each to that Land's list; then „Zuletzt
- * Gesetz geworden", the Länder's newest Kundmachungen, which stood under
- * „Was daraus wurde" on the homepage until 10.12.2026. Words and rules:
- * `app/utils/levelPages.ts`.
+ * „Länder" (10.12.2026): the Länder's own page. In its head the choice
+ * „Land", the chips of the Länder's lists at the place they have there
+ * (`LandChoiceLinks`), with what the numbers count, which Länder are not
+ * counted in full and which could not be read. Then one preview across
+ * all nine, the three open drafts that end next (`draftRows`,
+ * `compareRowsByFrist`), and „Zuletzt Gesetz geworden", the Länder's
+ * newest Kundmachungen, which stood under „Was daraus wurde" on the
+ * homepage until 10.12.2026. Words and rules: `app/utils/levelPages.ts`.
  *
- * One request for the first two parts: the running Begutachtungen of every
- * Land, `/api/laender` without parameters, as the choice „Land" asks it,
- * through `useLateFetch` under this page's key, so the server waits two
- * seconds at most for a cold Land. The homepage's row counts the same
- * answer by the same function (`laenderOpenCountOf`).
+ * The Land is chosen with the lists' chips and not with a row per Land
+ * („Nach Land", for a few hours): the Länder's drafts are one list and the
+ * Land a choice at its head, and a reader met the same choice in two
+ * shapes on neighbouring pages (`docs/decisions/lists.md`).
+ *
+ * One request for the choice and the preview: the running Begutachtungen
+ * of every Land, `/api/laender` without parameters, through `useLateFetch`
+ * under this page's key, so the server waits two seconds at most for a
+ * cold Land, and the chips' numbers and the rows cannot disagree. The
+ * homepage's row counts the same answer by the same function
+ * (`laenderOpenCountOf`).
  */
 import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
@@ -22,7 +28,7 @@ import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfLand, viewOfRow } from '~/utils/entryView'
-import { LAND_CHOICE_DE } from '~/utils/landChoice'
+import { LAND_CHOICE_BUDGET_MS } from '~/utils/landChoice'
 import {
   LAENDER_BLOCKS_DE,
   LAENDER_NOT_TO_BGBL_DE,
@@ -38,21 +44,21 @@ import {
   laenderOpenCountOf,
   laenderOpenEmptyDe,
   laenderOpenTotal,
-  landLevelRows,
   unreadLandSources,
 } from '~/utils/levelPages'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 
 const DE = LEVEL_PAGES_DE.laender
 const DRAFTS = LAENDER_BLOCKS_DE.drafts
-const PER_LAND = LAENDER_BLOCKS_DE.perLand
 const ENACTED = LAENDER_BLOCKS_DE.enacted
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-/* 6 s, the budget the Länder had on the homepage. */
+/* The choice's budget, as on the Länder's lists: Salzburg's register needs
+ * thirteen seconds cold, and the page shows its loading words that long
+ * before it would call the Länder unavailable. */
 const { data, error, status, refresh } = useLateFetch<LaenderResponse>('/api/laender', () => ({}), {
-  timeout: 6000,
+  timeout: LAND_CHOICE_BUDGET_MS,
   key: 'level-laender',
 })
 const state = computed(() => halfState(true, data.value, error.value))
@@ -92,7 +98,8 @@ const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map
 /* The heading's number, the homepage's row's (`laenderOpenCountOf`), only
  * once the Länder answered; and the Länder that could not be read — one
  * the answer does not name counts as unreadable, never as none open; none
- * is named while the answer is on its way or failed as a whole. */
+ * while the answer is on its way or failed as a whole. The choice in the
+ * page's head names each of them; here they decide the box's own words. */
 const count = computed(() => (data.value ? laenderOpenCountOf(data.value) : null))
 const openTotal = computed(() => laenderOpenTotal(state.value, count.value?.open ?? 0))
 const unreadable = computed(() => (state.value === 'ready' ? count.value?.unread ?? [] : []))
@@ -105,9 +112,6 @@ const boxState = computed<ListBoxStatus>(() => {
   return null
 })
 const empty = computed(() => laenderOpenEmptyDe(unreadable.value.length))
-
-/* „NACH LAND": a row per Land. */
-const rows = computed(() => landLevelRows(state.value, data.value))
 
 /* „ZULETZT GESETZ GEWORDEN": the newest Kundmachungen of the Länder the
  * monitor follows to the Landesgesetzblatt (`LAENDER_TO_BGBL`); the two it
@@ -151,6 +155,18 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
           {{ DE.wegeLink.label }} →
         </NuxtLink>
       </p>
+      <!-- The choice „Land", at the place it has on the Länder's lists,
+           from this page's own request. None of the ten is this page. -->
+      <LandChoiceLinks
+        :current="null"
+        overview
+        :carried="{}"
+        :state="state"
+        :answer="data"
+        :retrying="retrying"
+        class="mt-6"
+        @retry="refresh()"
+      />
     </header>
 
     <section :aria-labelledby="DRAFTS.id" class="mt-10">
@@ -166,9 +182,10 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-1 text-sm text-ink-secondary">
         {{ DRAFTS.note }}
       </p>
-      <!-- As on the homepage: a failed request while earlier rows still
-           stand, said above them; a Land that could not be read, named with
-           the way to its own list. -->
+      <!-- A failed request while earlier rows still stand: said above them.
+           Which Länder are not held in full and which could not be read
+           stands once, under the choice in the page's head, a few lines
+           up, and is not repeated at the box. -->
       <LaenderFailedNote
         v-if="state === 'failed' && openShown.length"
         :laender="LAND_CODES"
@@ -176,15 +193,7 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
         class="mt-2 text-sm text-ink-muted"
         @retry="refresh()"
       />
-      <GapNote v-for="s in unreadable" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
-        {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
-          <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
-      </GapNote>
       <EntryList :entries="openShown" :state="boxState" :heading-level="3" class="mt-4" @retry="refresh()">
-        <template #header>
-          <!-- The Länder this list does not hold in full (`laufend`). -->
-          <LandCoverageNote :lands="LAND_CODES" where="laufend" />
-        </template>
         <template #empty>
           <LaenderFailedNote
             v-if="state === 'failed'"
@@ -201,26 +210,6 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-3">
         <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>
-    </section>
-
-    <section :aria-labelledby="PER_LAND.id" class="mt-12">
-      <h2 :id="PER_LAND.id" class="section-heading">
-        {{ PER_LAND.heading }}
-      </h2>
-      <p class="mt-1 text-sm text-ink-secondary">
-        {{ PER_LAND.note }}
-      </p>
-      <ul role="list" class="mt-4">
-        <DoorRow
-          v-for="(row, i) in rows"
-          :key="row.href"
-          :label="row.label"
-          :href="row.href"
-          :status="row.status"
-          label-tag="h3"
-          :class="i === 0 && 'border-t'"
-        />
-      </ul>
     </section>
 
     <!-- „Zuletzt Gesetz geworden": the Bund's grammar, for the Länder. -->

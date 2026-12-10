@@ -108,7 +108,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   Parlament" under its box) and „Anliegen an das Parlament", then „Zuletzt
   Gesetz geworden" and „Wo am meisten mitgeredet wurde"; `/eu`
   „EU-Recht in Österreich", „Vorhaben der EU" and „Anliegen an die EU";
-  `/laender` its drafts, „Nach Land" and „Zuletzt Gesetz geworden"; each
+  `/laender` the choice „Land" in its head, its drafts and „Zuletzt Gesetz geworden"; each
   with its three rows and the link to the list;
   every link to a list, with or without a filter, is built from the
   list's constant, and only the header leads to the level's page. A
@@ -123,22 +123,31 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   never reaches the server). A list keeps its page-view class at its new
   address (`entwuerfe`, `entwuerfe-laender`, `eu-vorhaben`); the levels'
   pages have one each.
-- **The Länder's own page: the open drafts of all nine, then a row per
-  Land, then their newest laws** (maintainer, 10.12.2026;
-  `app/pages/laender/index.vue`, `landLevelRows`). The preview, as the
-  homepage's Länder box with none chosen had it: the three open drafts
-  that end next, the Länder not read named above the box with the way to
-  their own list, the coverage note for open drafts in the box's head
-  (`LandCoverageNote`, `laufend`), the number in the heading's link only
-  once the Länder answered (`laenderOpenCountOf`, `laenderOpenTotal`, the
-  homepage's row's number). „Nach Land" is a row
-  per Land (`DoorRow`) to its list, with „N offen" counted as the choice
-  „Land" counts it (`landOpenRows`), „Derzeit keiner offen" for none, and
-  for a Land not read its gap sentence, never a number. One request,
-  `/api/laender` without parameters, under the page's key. Unlike the
-  table that stood above the Länder's list for some hours the same day
-  (under „Rejected alternatives"), the rows stand on a page of their own,
-  so the nine Länder are not shown twice above one list.
+- **The Länder's own page: the choice „Land" in its head, then the open
+  drafts of all nine and their newest laws** (maintainer, 10.12.2026;
+  `app/pages/laender/index.vue`, `LandChoiceLinks`). The choice is the
+  chips of the Länder's lists, at the place they have there, so a reader
+  who chooses Salzburg lands on a page with the same chips in the same
+  place; no chip is marked, since the page is none of the ten
+  (`landChoiceLinks`, `overview`), and „Alle Länder" leads to the list of
+  all nine. Under the chips, once: what the numbers count, the Länder not
+  counted in full and each Land that could not be read with the way to
+  its own list. The preview does not repeat that at its box: the three
+  open drafts that end next, the number in the heading's link only once
+  the Länder answered (`laenderOpenCountOf`, `laenderOpenTotal`, the
+  homepage's row's number), and the box's own states. One request for
+  both, `/api/laender` without parameters, under the page's key and with
+  the choice's budget (`LAND_CHOICE_BUDGET_MS`), so the chips' numbers
+  and the rows cannot disagree. For a few hours of the same day the
+  choice stood here as „Nach Land", a row per Land (`DoorRow`) with „N
+  offen", under the preview: the same choice in two shapes on
+  neighbouring pages, and the table of nine Länder back in another form
+  (under „Rejected alternatives"). The chips are not drawn inside each
+  list's box, where the old homepage had them: there they narrowed the
+  box in place, which needs a remembered choice (the cookie that went
+  that day), and each Land has a page of its own now, which shows more
+  than a narrowed preview could. What that gives up: several Länder
+  chosen at once.
 - **An open Vorlage or motion without a draft stands under the tab of its
   own station** (16.11.2026, `OpenVorlage.station`, `stationFor` on list
   101's status), as a draft's row does: „Regierungsvorlage" while the

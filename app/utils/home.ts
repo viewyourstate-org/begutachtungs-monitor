@@ -17,7 +17,7 @@
  * once its source answered. On its way: the door's loading words. After a
  * failure: the door's gap sentence (`doorFailedDe`). A part missing beside
  * a number that still stands (the RIS half, a Land) is said in the row's
- * notes, in the words the level's page says it with above its box. Never a
+ * notes, as the level's page says it above its box or under its choice. Never a
  * zero for something unread.
  *
  * Words and addresses of the rows come from the header's registry
@@ -123,7 +123,7 @@ export function homeBundStatus(ministerial: HalfState, ris: HalfState, ministeri
  * The Länder's row: „25 Entwürfe in Begutachtung", the number of „Alle 25
  * offenen Entwürfe" on `/laender` (`laenderOpenCountOf`,
  * `laenderOpenTotal`), each Land that could not be read in the notes, as
- * the page names it above its box. No Land read at all and none open: a
+ * the page names it under its choice „Land". No Land read at all and none open: a
  * failure, as the page's box says it.
  */
 export function homeLaenderStatus(state: HalfState, count: LaenderOpenCount | null | undefined): DoorStatus {

@@ -70,6 +70,14 @@ describe('landChoiceLinks', () => {
     expect(landChoiceLinks(rows, 'sbg', {}).filter((l) => l.current).map((l) => l.key)).toEqual(['sbg'])
   })
 
+  it('marks none on the Länder\'s own page, which is none of the ten, and changes nothing else', () => {
+    const rows = landOpenRows('ready', answer({ sbg: 5 }))
+    const overview = landChoiceLinks(rows, null, {}, true)
+    expect(overview.filter((l) => l.current)).toEqual([])
+    expect(overview.map((l) => ({ ...l, current: false }))).toEqual(landChoiceLinks(rows, null, {}).map((l) => ({ ...l, current: false })))
+    expect(linkOf(overview, 'alle')).toMatchObject({ to: { path: '/laender/alle' }, count: 5 })
+  })
+
   it('counts each Land and sums them under „Alle Länder", so the numbers are the homepage\'s', () => {
     const links = landChoiceLinks(landOpenRows('ready', answer({ sbg: 5, t: 2 })), 'sbg', {})
     expect(linkOf(links, 'sbg')).toMatchObject({ count: 5, spoken: '5 Entwürfe in Begutachtung' })

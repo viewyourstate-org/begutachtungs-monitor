@@ -4,8 +4,7 @@
  * stood here until 10.12.2026, grouped by level under „Jetzt mitreden";
  * the homepage now has a row per level (`app/utils/home.ts`), and the
  * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`):
- * „Stellung nehmen im Parlament" under the Bund's drafts, a row per Land
- * under „Nach Land".
+ * „Stellung nehmen im Parlament" under the Bund's drafts.
  *
  * THE RULES OF A DOOR'S COUNT (docs/decisions/lists.md):
  * - shown only once its source answered; while it is on its way the page's
