@@ -2,8 +2,7 @@
 paths:
   - "app/**/*.vue"
   - "app/assets/**"
-  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage,levelDoors}.ts"
-  - "app/composables/useDoorAnswer.ts"
+  - "app/utils/{terms,spine,railLink,typography,pauseLines,contact,siteFeedback,siteFeedbackPage,levelPages}.ts"
   - "shared/utils/gaps.ts"
   - "scripts/feedback/app/ui/**"
 ---
@@ -633,55 +632,67 @@ the reasoning in full stands in that component's header comment.
   `/ueber` (30.11.2026); the footer does. A sixth label fit at no phone
   width with the labels by kind (measured at 320 and 360 px, 29.11.2026);
   a new one replaces one.
-- **A level's other pages are link rows under its first page's header,
-  not a header label and not a switch** (maintainer, 10.12.2026;
-  `LevelDoors`, the rows in `app/utils/levelDoors.ts`). Anliegen exist at
-  every level, so they have no label of their own and each level's pages
-  carry them: real pages with their own address, title and
-  server-rendered list, `/eu` and `/eu/anliegen`, `/bund` and
-  `/bund/anliegen`. Under the header (H1, lede, feeds) and before the
-  list, a short list of rows in the homepage's door grammar (`DoorRow`,
-  the label a `p`, the first row with the hairline above): `/eu` leads to
-  „Anliegen an die EU" and „EU-Recht in Österreich", `/bund` to „Anliegen
-  an das Parlament" and „EU-Recht in Österreich", `/eu-recht` to
-  „Vorhaben der EU" and „Anliegen an die EU". A row's label is the name of
-  the page it leads to, the one every other link uses; beside it what
-  stands there, by the doors' rules (`docs/decisions.md`, „The
-  homepage"): the number only once the source answered, the loading
-  words meanwhile, a gap sentence after a failure, and the number the
-  linked list states for the same set, by the function it counts with
-  („47 Richtlinien mit laufender Frist", the list of directives as it
-  opens). Each status is asked of the list's endpoint with a transform
-  that keeps the row's answer only (`useDoorAnswer`). A page of Anliegen
-  shows no rows; a back link above its title leads to its level's first
-  page by its name („← Vorhaben der EU", „← Entwürfe des Bundes"). The
-  Länder's pages, `/laender` and every Land's list, show one row, to
-  „EU-Recht in Österreich", whose lists count their drafts as the Bund's
-  (`LEVEL_DOORS_OF[LAENDER_PATH]`). The Länder have no Anliegen page:
-  the monitor reads no Land's petitions, and one „Nicht im Monitor"
-  sentence on `/laender` and on each Land's page says so and points to the
-  Anliegen table of `/datenlage` (`LAENDER_ANLIEGEN_GAP_DE`). Cost, named:
-  the Anliegen are one click deeper (they drew about 3 % of page views,
-  31.10. to 10.12.2026), and a row's request is one more for the page, at
-  most two seconds of the server's render (`useLateFetch`).
-  For some hours of 10.12.2026 the EU's and the Bund's pages opened with
-  a switch „Entwürfe | Anliegen" above the title (`LevelSwitch`, two
-  underlined tabs in the header's grammar, the current half in ink). It
-  went the same day, for four reasons. On `/eu` and `/bund/anliegen`
-  three rows of underlined tabs stood stacked, the header's, the switch's
-  and the list's own, and read as one control. „Entwürfe" was the wrong
-  word for the EU's list, whose rows are the Commission's „Vorhaben". The
-  Länder had no switch, so a level's pages looked different from level to
-  level. And a third page, „EU-Recht in Österreich", which belongs to no
-  one level, could not stand in a two-part switch. A link row carries a
-  number besides, so the reader sees what is behind it before the
-  click.
+- **Each level has a page of its own, and its lists stand one step below
+  it** (maintainer, 10.12.2026; `app/pages/{eu,bund,laender}/index.vue`,
+  the words and rules in `app/utils/levelPages.ts`). The header's „EU",
+  „Bund" and „Länder" lead to `/eu`, `/bund` and `/laender`. Each names
+  the level's pages, explains each in a sentence and shows the three rows
+  that end next, with the link to the whole list in the heading; the link
+  to the level's group on `/wege` closes the page. H1 is the header's word
+  (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3. `/eu`:
+  „EU-Recht in Österreich" (the directives whose deadline ends next,
+  without the Commission's own, as the list opens), „Vorhaben der EU"
+  (the windows that close next), „Anliegen an die EU" (the Citizens'
+  Initiatives in the list's order). `/bund`: „Entwürfe des Bundes" (the
+  open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, as
+  the homepage's Bund box builds them, and under the box the whole list,
+  „auch abgeschlossene"), „Anliegen an das Parlament" (three open ones in
+  the list's order). `/laender`: „Entwürfe der Länder" across all nine,
+  then „Nach Land", a row per Land (`DoorRow`) with what is in
+  Begutachtung there. The EU's rows are the site search's short rows
+  (`SearchHitList` in a `ListBox`, no column line), the Bund's and the
+  Länder's the lists' rows (`EntryList`): the EU's three lists have
+  different columns, the drafts and Anliegen share the list's. A preview
+  follows the homepage's boxes and doors (`docs/decisions/lists.md`, „The
+  homepage"): the list's loading line in the rows' place, a failure as a
+  gap sentence with the way to ask again, none in words; the number in
+  the heading's link only once its source answered, the one the linked
+  list states for the same set, by the function it counts with; a Land
+  that could not be read named above the box and shown with its gap in its
+  row, never a number. Every source is asked through `useLateFetch` under
+  the page's key, so a cold one holds the render two seconds at most, and
+  keeps only its preview in the payload (`transform`). The lists:
+  `/bund/entwuerfe`, `/bund/anliegen`, `/eu/vorhaben`, `/eu/anliegen`,
+  `/laender/alle` and `/laender/<slug>`; „EU-Recht in Österreich" keeps
+  `/eu-recht`. Each of them carries one back link above its title to its
+  level's page, by the level's word („← Bund", `levelBackDe`). The Länder
+  have no Anliegen page: the monitor reads no Land's petitions, and one
+  „Nicht im Monitor" sentence on `/laender/alle` and on each Land's list
+  says so and points to the Anliegen table of `/datenlage`
+  (`LAENDER_ANLIEGEN_GAP_DE`). Cost, named: every list is one click
+  deeper from the header, and the level's page asks up to three sources.
+  For some hours of the same day the level's address was its first list,
+  and link rows under the list's intro (`LevelDoors`, in the doors'
+  grammar with a count each) led to the level's other pages and to
+  „EU-Recht in Österreich". They went the same day, for two reasons: the
+  Anliegen were too hidden under another list's intro, and the row to
+  „EU-Recht in Österreich" stood off on the Bund's and the Länder's lists,
+  which are not about the EU. A page per level names each page with what
+  it is, which a row could not. Before the rows, for some hours more, the
+  EU's and the Bund's pages opened with a switch „Entwürfe | Anliegen"
+  above the title (`LevelSwitch`); it went because three rows of
+  underlined tabs stood stacked and read as one control, „Entwürfe" was
+  the wrong word for the EU's list, the Länder had no switch, and a third
+  page that belongs to no one level could not stand in it (both under
+  „Rejected alternatives").
 - **A single page leads back to its level's list** (maintainer,
   10.12.2026; the addresses in `shared/utils/levelPaths.ts`): a Bund draft
-  to `/bund`, a Land's draft or law to that Land's list, an EU act to
-  „EU-Recht in Österreich" (`/eu-recht`), a proposal to `/eu`, a
-  Commission initiative to `/eu#eu-fenster`, a Citizens' Initiative to
-  `/eu/anliegen`, an Anliegen to `/bund/anliegen`.
+  to `/bund/entwuerfe`, a Land's draft or law to that Land's list, an EU
+  act to „EU-Recht in Österreich" (`/eu-recht`), a proposal to
+  `/eu/vorhaben`, a Commission initiative to `/eu/vorhaben#eu-fenster`, a
+  Citizens' Initiative to `/eu/anliegen`, an Anliegen to `/bund/anliegen`;
+  the list, not the level's page, since the list is where its siblings
+  stand.
   The pages keep their own addresses (`docs/decisions/foundations.md`,
   „Renaming the path word `/entwuerfe`").
 - **A page's search title may differ from its name** (08.12.2026). The
@@ -1564,9 +1575,18 @@ the reasoning in full stands in that component's header comment.
   European Citizens' Initiative would stand under what is otherwise the
   Bund's list.
 - **A dropdown under each level's label for „Entwürfe" and „Anliegen"**
-  (maintainer, 10.12.2026). A label that opens a menu is a button among
-  links, the reason „Daten" became a page on 29.11.2026; it needs
-  JavaScript and an overlay on a phone, and saves no tap.
+  (maintainer, 10.12.2026, considered twice that day). A label that opens
+  a menu is a button among links, the reason „Daten" became a page on
+  29.11.2026; it needs JavaScript and an overlay on a phone, and saves no
+  tap. Considered again when the link rows hid the Anliegen: on a phone
+  the menu is collapsed, so nothing of it is seen until it is opened, and
+  a menu entry has no room to say what a page is, which the level's page
+  does in a sentence and three rows.
+- **Link rows under a level's first list to its other pages** (maintainer,
+  10.12.2026, in place for some hours; `LevelDoors`). The Anliegen stood
+  hidden under another list's intro, and the row to „EU-Recht in
+  Österreich" stood off on the Bund's and the Länder's lists; the levels'
+  own pages replaced them (above, „Each level has a page of its own …").
 - **A switch „Entwürfe | Anliegen" that swaps the table in place**
   (maintainer, 10.12.2026). The two lists have different columns, filters
   and feeds; each half needs its own address, title and server-rendered
@@ -1574,8 +1594,9 @@ the reasoning in full stands in that component's header comment.
 - **A switch „Entwürfe | Anliegen" between two pages, above the title**
   (maintainer, 10.12.2026, in place for some hours). Three rows of
   underlined tabs stacked on a page, the wrong word for the EU's list, no
-  place for a third page and none for a number; the link rows replaced
-  it (above, „A level's other pages are link rows …").
+  place for a third page and none for a number; link rows replaced it,
+  and the levels' own pages them (above, „Each level has a page of its
+  own …").
 - **A 16 px heading inside the source's summary** (until 03.12.2026). It
   stood 2 px under the sub-section's 18 px h3, and the two bold lines read
   as stacked without a step.
