@@ -335,7 +335,7 @@ export function percentLabelDe(count: number, whole: number, percent: number): s
 }
 
 /**
- * The list `/entwuerfe` filtered to one ministry's Gesetzesentwürfe of the
+ * The Bund's list (`BUND_PATH`) filtered to one ministry's Gesetzesentwürfe of the
  * period, open and closed: the query the list reads (`draftFiltersFromQuery`
  * in `app/utils/draftFilters.ts`: `art`, `gp`, and `ministry` as the code;
  * status „all" is its default and stays out of the address). Gesetzesentwürfe

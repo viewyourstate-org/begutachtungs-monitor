@@ -8,6 +8,7 @@
  * BGBl. I Nr. 16/2026), read 14.11.2026 — only the keys these readers touch.
  */
 import { describe, expect, it } from 'vitest'
+import { BUND_PATH } from '../shared/utils/levelPaths'
 import type { EnactmentInfo, VorlageDetail } from '../shared/types'
 import { assembleVorlageDetail, pageKindOf, treatyKindOf, type VorlageContent } from '../server/utils/parliament/vorlageDetailAssembly'
 import { pickBgblForTreaty, pickBgblIForItem } from '../server/utils/ris/bgblVorlage'
@@ -232,7 +233,7 @@ describe('the list option „Staatsverträge" (decision 3)', () => {
   it('/wege: the treaty row is followed and opens the option', () => {
     const w = WEGE.find((x) => x.id === 'staatsvertrag')!
     expect(w.notFollowed).toBeNull()
-    expect(w.href).toBe('/entwuerfe?art=staatsvertraege')
+    expect(w.href).toBe(`${BUND_PATH}?art=staatsvertraege`)
     expect(wegFor({ source: 'vorlage', ityp: 'I', withoutBegutachtung: false, itemKind: 'staatsvertrag' })).toBe('staatsvertrag')
   })
 })

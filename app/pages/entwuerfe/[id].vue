@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BUND_BACK_DE } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { LONG_TITLE_CLAMP_CHARS, ledeLongTitle } from '~/utils/longTitle'
@@ -283,12 +284,12 @@ const doors = computed<PageDoor[]>(() => {
     :error="error"
     :data="data"
     loading-label="Entwurf wird geladen …"
-    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :back="BUND_BACK_DE"
     :doors="doors"
     @retry="refresh()"
   >
     <template #loading="{ label }">
-      <DraftSkeleton :label="label" />
+      <DraftSkeleton :label="label" :back="BUND_BACK_DE" />
     </template>
     <template #header="{ data }">
       <!-- Same header anatomy as the Ministerialentwurf page. The identity

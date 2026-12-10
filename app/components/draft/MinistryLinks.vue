@@ -1,4 +1,6 @@
 <script lang="ts">
+import { BUND_PATH } from '#shared/utils/levelPaths'
+
 export interface MinistryLink {
   code: string
   name: string
@@ -23,7 +25,7 @@ export function ministryLinkFor(
   return {
     code,
     name,
-    to: regulation ? `/entwuerfe?art=${scope.art}&ministry=${code}` : `/entwuerfe?ministry=${code}&gp=${scope.gp}`,
+    to: regulation ? `${BUND_PATH}?art=${scope.art}&ministry=${code}` : `${BUND_PATH}?ministry=${code}&gp=${scope.gp}`,
     label: `Alle ${regulation ? 'Verordnungsentwürfe' : 'Entwürfe'} des Ministeriums ${name} anzeigen`,
   }
 }

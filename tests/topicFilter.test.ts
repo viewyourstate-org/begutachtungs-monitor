@@ -4,6 +4,7 @@ import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, topicMatches } from '../shared
 import { TOPIC_SCOPE_DE, topicButtonLabelDe, topicChipsFor, topicLeadDe, topicLinkFor, topicScopeApplies, topicsFromQuery, topicUnknownDe, topicUntaggedDe } from '../app/utils/topics'
 import { draftFiltersFromQuery, draftUrlQuery } from '../app/utils/draftFilters'
 import { draftSummary } from './helpers/builders'
+import { BUND_PATH } from '../shared/utils/levelPaths'
 
 /**
  * The topic filter (`?thema=`, 03.12.2026; several): one
@@ -165,7 +166,7 @@ describe('the line on a draft\'s page', () => {
 
   it('links each topic into the period\'s list under it, the label written as the list reads it', () => {
     const link = topicLinkFor('Klima, Umwelt und Energie', 'XXVIII')
-    expect(link.to).toBe('/entwuerfe?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII')
+    expect(link.to).toBe(`${BUND_PATH}?thema=Klima%2C%20Umwelt%20und%20Energie&gp=XXVIII`)
     expect(new URLSearchParams(link.to.split('?')[1]).get('thema')).toBe('Klima, Umwelt und Energie')
     // The accessible name contains the visible one (WCAG 2.5.3).
     expect(link.title).toContain(link.label)

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { SOURCE_PARAM, parseSourceList } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, EU_ANLIEGEN_PATH, EU_PATH } from '../shared/utils/levelPaths'
+import { SOURCE_PARAM } from '../shared/utils/laender'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -48,18 +48,23 @@ import {
 
 const isAnliegenLink = (href: string | null | undefined) => typeof href === 'string' && href.startsWith(`${BUND_ANLIEGEN_PATH}?`)
 
-/** Every link into the list of Entwürfe: rows, station headers, the EU lead-in. */
+/* The lists of Entwürfe since 10.12.2026: the Bund's and the Länder's. */
+const DRAFT_LISTS = [BUND_PATH, LAENDER_PATH]
+const isDraftListLink = (href: string | null | undefined): href is string =>
+  typeof href === 'string' && DRAFT_LISTS.some((path) => href.startsWith(`${path}?`))
+
+/** Every link into a list of Entwürfe: rows, both matrices' station headers, the EU lead-in. */
 const listLinks = [
   ...WEGE.map((w) => w.href).filter((h) => !isAnliegenLink(h)),
-  ...WEG_STATIONS.map((s) => s.href),
-  ...WEGE.map((w) => w.noteLink?.href ?? null).filter((h) => h !== null && h.startsWith('/entwuerfe')),
+  ...NATIONAL_MATRICES.flatMap((m) => m.stations.map((s) => s.href)),
+  ...WEGE.map((w) => w.noteLink?.href ?? null).filter(isDraftListLink),
   EU_IMPLEMENTING_LIST.href,
 ].filter((href): href is string => href !== null)
 
-/* The parameters `/entwuerfe` reads: its filter contract (`draftUrlQuery`
- * writes exactly the keys `draftFiltersFromQuery` reads) and the source
- * choice (`useSourceChoice`). */
-const LIST_PARAMS = new Set(['status', 'station', 'art', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung', SOURCE_PARAM])
+/* The parameters the lists of drafts read: their filter contract
+ * (`draftUrlQuery` writes exactly the keys `draftFiltersFromQuery` reads).
+ * No sources parameter: each list is its level's. */
+const LIST_PARAMS = new Set(['status', 'station', 'art', 'gp', 'ministry', 'q', 'sort', 'reverse', 'eu', 'begutachtung'])
 
 function queryOf(href: string): Record<string, string> {
   const url = new URL(href, 'https://example.invalid')
@@ -252,9 +257,11 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(bund!.stations.map((s) => s.label)).toEqual(['Entwurf', 'Begutachtung', 'Regierungsvorlage', 'Parlament', 'Bundesgesetzblatt'])
     expect(land!.stations.map((s) => s.label)).toEqual(['Entwurf', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Landesgesetzblatt'])
     expect(NATIONAL_MATRICES.flatMap((m) => m.groups.map((g) => g.note))).toEqual([null, null])
-    // A Länder header opens the list with the Länder alone, as the Länder rows do; the Bund's is the plain tab.
+    // A Länder header opens the Länder's list, as the Länder rows do; the Bund's opens the Bund's.
     expect(bund!.stations.map((s) => s.href)).toEqual(WEG_STATIONS.map((s) => s.href))
-    for (const s of land!.stations.filter((x) => x.href)) expect(s.href).toMatch(/^\/entwuerfe\?station=\w+&quellen=bgld,/)
+    for (const s of bund!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${BUND_PATH}\\?station=\\w+$`))
+    for (const s of land!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${LAENDER_PATH}\\?station=\\w+$`))
+    expect(land!.stations.filter((x) => x.href)).toHaveLength(4)
   })
 
   it('every row has a cell for each station of its matrix and passes one for certain; ids are unique across the pages', () => {
@@ -423,8 +430,9 @@ describe('Anliegen an das Parlament (15.11.2026)', () => {
 })
 
 describe('wege links into the list', () => {
-  it('lead to /entwuerfe only', () => {
-    for (const href of listLinks) expect(href.startsWith('/entwuerfe?'), href).toBe(true)
+  it('lead to the Bund\'s or the Länder\'s list only, and to both', () => {
+    for (const href of listLinks) expect(isDraftListLink(href), href).toBe(true)
+    for (const path of DRAFT_LISTS) expect(listLinks.some((href) => href.startsWith(`${path}?`)), path).toBe(true)
   })
 
   it('use only parameters the list page reads', () => {
@@ -435,9 +443,8 @@ describe('wege links into the list', () => {
 
   it('carry values the list keeps: the filter round trip reproduces each link', () => {
     for (const href of listLinks) {
-      const { [SOURCE_PARAM]: sources, ...filters } = queryOf(href)
+      const filters = queryOf(href)
       expect(draftUrlQuery(draftFiltersFromQuery(filters)), href).toEqual(filters)
-      if (sources !== undefined) expect(parseSourceList(sources), href).not.toBeNull()
     }
   })
 
@@ -463,12 +470,15 @@ describe('wege links into the list', () => {
     expect(optionOf('staatsvertrag')).toBe('Staatsverträge')
   })
 
-  it('the Länder rows open the Länder alone', () => {
-    for (const w of WEGE.filter((x) => x.level === 'land' && x.href)) {
-      const sources = parseSourceList(queryOf(w.href!)[SOURCE_PARAM])
-      expect(sources).not.toBeNull()
-      expect(sources).not.toContain('bund')
-    }
+  it('the Länder rows open the Länder\'s list, the Bund\'s rows the Bund\'s, with no sources parameter (10.12.2026)', () => {
+    const listRows = WEGE.filter((x) => x.href && !isAnliegenLink(x.href))
+    const land = listRows.filter((x) => x.level === 'land')
+    const bund = listRows.filter((x) => x.level === 'bund')
+    expect(land.length).toBeGreaterThan(0)
+    expect(bund.length).toBeGreaterThan(0)
+    for (const w of land) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(LAENDER_PATH)
+    for (const w of bund) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(BUND_PATH)
+    for (const w of listRows) expect(queryOf(w.href!), w.id).not.toHaveProperty(SOURCE_PARAM)
   })
 })
 
@@ -597,7 +607,7 @@ describe('one page per jurisdiction (16.11.2026)', () => {
           if (url.hash) expect(wegePageRows(target).some((r) => `#weg-${r.id}` === url.hash), href).toBe(true)
           continue
         }
-        expect(['/entwuerfe', BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
+        expect([BUND_PATH, LAENDER_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
         if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
       }
     }
@@ -646,35 +656,34 @@ describe('euWegFor', () => {
 })
 
 describe('every blue mark links to where that can be done now (16.11.2026)', () => {
-  const L = `${SOURCE_PARAM}=bgld,ktn,noe,ooe,sbg,stmk,t,vbg,w`
   /** Every blue cell of every matrix, as `matrix/row/station → link`. */
   const links = Object.fromEntries(WEG_MATRICES.flatMap((m) => m.groups.flatMap((g) => wegGroupRows(g).flatMap((r) =>
     m.stations.filter((st) => r.cells[st.id] === 'stellungnahme').map((st) => [`${m.id}/${r.id}/${st.id}`, wegCellHref(r, st.id)])))))
 
   it('pins each link, or none with the reason at the row', () => {
     expect(links).toEqual({
-      'bund/gesetz/begutachtung': '/entwuerfe?status=open&station=begutachtung&art=gesetz',
-      'bund/gesetz/rv': '/entwuerfe?status=open&station=rv&art=gesetz',
-      'bund/gesetz/parlament': '/entwuerfe?status=open&station=parlament&art=gesetz',
+      'bund/gesetz/begutachtung': `${BUND_PATH}?status=open&station=begutachtung&art=gesetz`,
+      'bund/gesetz/rv': `${BUND_PATH}?status=open&station=rv&art=gesetz`,
+      'bund/gesetz/parlament': `${BUND_PATH}?status=open&station=parlament&art=gesetz`,
       // The route is known only once the law is kundgemacht.
       'bund/gesetz-als-antrag/begutachtung': null,
       'bund/gesetz-als-antrag/parlament': null,
       'bund/gesetz-als-ausschussantrag/begutachtung': null,
       'bund/gesetz-als-ausschussantrag/parlament': null,
-      'bund/vorlage-ohne-begutachtung/rv': '/entwuerfe?status=open&station=rv&art=vorlage&begutachtung=ohne',
-      'bund/vorlage-ohne-begutachtung/parlament': '/entwuerfe?status=open&station=parlament&art=vorlage&begutachtung=ohne',
+      'bund/vorlage-ohne-begutachtung/rv': `${BUND_PATH}?status=open&station=rv&art=vorlage&begutachtung=ohne`,
+      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_PATH}?status=open&station=parlament&art=vorlage&begutachtung=ohne`,
       // Open Initiativanträge are rows under „Alle Initiativanträge" only.
-      'bund/antrag-ohne-begutachtung/parlament': '/entwuerfe?status=open&station=parlament&art=initiativantraege',
+      'bund/antrag-ohne-begutachtung/parlament': `${BUND_PATH}?status=open&station=parlament&art=initiativantraege`,
       // Under its own option an open Ausschussantrag is never a row.
       'bund/ausschussantrag/parlament': null,
       // No list option of its own.
       'bund/bundesrat-antrag/parlament': null,
       'bund/volksbegehren/parlament': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
-      'bund/verordnung/begutachtung': '/entwuerfe?status=open&station=begutachtung&art=verordnung',
+      'bund/verordnung/begutachtung': `${BUND_PATH}?status=open&station=begutachtung&art=verordnung`,
       // Not followed.
       'bund/regulierungsbehoerde/begutachtung': null,
-      'land/landesgesetz/begutachtung': `/entwuerfe?status=open&station=begutachtung&art=gesetz&${L}`,
-      'land/landesverordnung/begutachtung': `/entwuerfe?status=open&station=begutachtung&art=verordnung&${L}`,
+      'land/landesgesetz/begutachtung': `${LAENDER_PATH}?status=open&station=begutachtung&art=gesetz`,
+      'land/landesverordnung/begutachtung': `${LAENDER_PATH}?status=open&station=begutachtung&art=verordnung`,
       'anliegen/anliegen-petition/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition`,
       'anliegen/anliegen-buergerinitiative/ausschuss': `${BUND_ANLIEGEN_PATH}?art=buergerinitiative`,
       'anliegen/anliegen-volksbegehren/ausschuss': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
@@ -693,8 +702,10 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
     }
   })
   it('writes the address the list writes itself, on a tab the Art leaves open, with the open filter on', () => {
-    for (const href of Object.values(links)) {
-      if (!href?.startsWith('/entwuerfe?')) continue
+    const onLists = Object.values(links).filter(isDraftListLink)
+    // Both lists are reached, so the loop below checks real links.
+    for (const path of DRAFT_LISTS) expect(onLists.some((href) => href.startsWith(`${path}?`)), path).toBe(true)
+    for (const href of onLists) {
       const params = new URLSearchParams(href.split('?')[1])
       const f = draftFiltersFromQuery(Object.fromEntries(params))
       expect(f.status).toBe('open')

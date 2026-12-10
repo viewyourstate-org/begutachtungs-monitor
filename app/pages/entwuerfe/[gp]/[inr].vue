@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BUND_BACK_DE } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { AmendedLawsResponse, DraftDetail, RvStatementsResponse } from '#shared/types'
 import type { ComparisonId, StationContext, StationId } from '~/utils/spine'
@@ -432,12 +433,12 @@ const ministryLinks = computed(() => {
     :error="error"
     :data="data"
     loading-label="Begutachtung wird geladen …"
-    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :back="BUND_BACK_DE"
     :doors="doors"
     @retry="refresh()"
   >
     <template #loading="{ label }">
-      <DraftSkeleton :label="label" />
+      <DraftSkeleton :label="label" :back="BUND_BACK_DE" />
     </template>
     <template #header="{ data }">
       <DraftHeader

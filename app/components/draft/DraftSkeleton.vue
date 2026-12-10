@@ -14,10 +14,12 @@
  * back link is the real one — the way back works before the data does.
  *
  * The bars are `ListSkeleton`'s, and like there the label is for screen
- * readers only.
+ * readers only. The back link is the caller's (10.12.2026): a Bund page
+ * leads to the Bund's list, a Land's page to the Land's.
  */
 defineProps<{
   label?: string
+  back: { to: string; label: string }
 }>()
 
 const STATIONS = ['w-1/2', 'w-2/5', 'w-3/5', 'w-1/3', 'w-2/5'] as const
@@ -27,7 +29,7 @@ const BAR = 'animate-pulse rounded bg-hairline motion-reduce:animate-none'
 <template>
   <div role="status">
     <span class="sr-only">{{ label ?? 'Wird geladen …' }}</span>
-    <BackLink to="/entwuerfe" label="Alle Entwürfe" />
+    <BackLink :to="back.to" :label="back.label" />
     <div aria-hidden="true">
       <div :class="[BAR, 'h-4 w-40']" />
       <!-- The h1's line height at both sizes, two lines: most titles wrap. -->

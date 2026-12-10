@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { landBackDe } from '#shared/utils/levelPaths'
 import { wegHref } from '~/utils/wege'
 import type { BgblLawsResponse, LandCode, LandLawDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
@@ -34,6 +35,9 @@ const props = defineProps<{
   year: string
   nr: string
 }>()
+
+/* The way back leads to the Land's own list. */
+const back = computed(() => landBackDe(props.land))
 
 const url = computed(() => `/api/laender/${props.land}/lgbl/${props.year}/${props.nr}`)
 const { data, error, refresh, status } = await useFetch<LandLawDetail>(url, { lazy: true })
@@ -112,11 +116,11 @@ useSeoMeta({
     :error="error"
     :data="data"
     loading-label="Gesetz wird geladen …"
-    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :back="back"
     @retry="refresh()"
   >
     <template #loading="{ label }">
-      <DraftSkeleton :label="label" />
+      <DraftSkeleton :label="label" :back="back" />
     </template>
     <template #header="{ data: detail }">
       <DraftHeader :title="heading">

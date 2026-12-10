@@ -163,6 +163,7 @@ import {
   type WegeNutzungRow,
 } from '#shared/utils/wegeNutzung'
 import { gpYearsShortDe } from '#shared/utils/gp'
+import { BUND_PATH } from '#shared/utils/levelPaths'
 import { WEGE_PATH } from '~/utils/wege'
 
 usePageSeo({
@@ -193,7 +194,7 @@ const YARDSTICK_VORLAGE: Yardstick = CHECK_DE.vorlage.yardstick
 const YARDSTICK_UEBERNOMMEN: Yardstick = CHECK_DE.uebernommen.yardstick
 
 /** The list of the period's laws without a Ministerialentwurf: the Bund's laws under „Alle ohne Entwurf" at the Bundesgesetzblatt. */
-const lawsWithoutLink = { path: '/entwuerfe', query: { begutachtung: 'ohne', station: 'bgbl', gp: r.gp, quellen: 'bund' } }
+const lawsWithoutLink = { path: BUND_PATH, query: { begutachtung: 'ohne', station: 'bgbl', gp: r.gp } }
 
 /*
  * The two sections whose classes make one whole, as one stacked bar each
@@ -703,7 +704,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         </div>
         <ul role="list" class="divide-y divide-hairline" :aria-label="`Frist der Ministerialentwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
           <li v-for="m in ministries" :key="m.code">
-            <NuxtLink :to="{ path: '/entwuerfe', query: m.query }" :class="[FRIST_GRID, MINISTRY_ROW]">
+            <NuxtLink :to="{ path: BUND_PATH, query: m.query }" :class="[FRIST_GRID, MINISTRY_ROW]">
               <span :class="MINISTRY_NAME">
                 <span class="block text-base font-medium text-ink group-hover:underline group-hover:decoration-2">{{ m.name }}</span>
                 <span class="mt-0.5 block text-ink-muted">{{ m.drafts }}</span>
@@ -742,7 +743,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
         </div>
         <ul role="list" class="divide-y divide-hairline" :aria-label="`Regierungsvorlagen der Ministerialentwürfe seit ${formatDateDe(r.ministries.since)} nach Ministerium, nach dem Namen geordnet`">
           <li v-for="m in ministries" :key="m.code">
-            <NuxtLink :to="{ path: '/entwuerfe', query: m.query }" :class="[VORLAGE_GRID, MINISTRY_ROW]">
+            <NuxtLink :to="{ path: BUND_PATH, query: m.query }" :class="[VORLAGE_GRID, MINISTRY_ROW]">
               <span :class="MINISTRY_NAME" class="text-base font-medium text-ink group-hover:underline group-hover:decoration-2">{{ m.name }}</span>
               <span v-for="f in shareFigures(m)" :key="f.key" class="block">
                 <span class="sr-only">{{ f.label }} </span>

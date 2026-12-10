@@ -46,10 +46,9 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, EU_ANLIEGEN_PATH, EU_PATH } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
-import { LAND_CODES, SOURCE_PARAM, formatSourceList } from '#shared/utils/laender'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE, euWegePath } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
@@ -82,8 +81,14 @@ export type WegeJurisdiction = typeof WEGE_STATE | 'eu'
 export const WEGE_PATH = '/wege'
 
 /** Each jurisdiction's page, by its address — the EU's built by the EU address helper, so step 6 moves it with the rest. */
-/** The list of drafts, where a national row's blue marks lead (`wegCellHref`). */
-const DRAFTS_LIST_PATH = '/entwuerfe'
+/**
+ * The lists of drafts, where a national row's blue marks lead
+ * (`wegCellHref`): the Bund's and the Länder's since 10.12.2026, when the
+ * one list `/entwuerfe` was split by level. A Länder row needs no sources
+ * parameter any more: the page is the Länder's.
+ */
+const DRAFTS_LIST_PATH_OF: Record<WegLevel, string> = { bund: BUND_PATH, land: LAENDER_PATH }
+const DRAFTS_LIST_PATHS: readonly string[] = Object.values(DRAFTS_LIST_PATH_OF)
 
 export const WEGE_PATH_OF: Record<WegeJurisdiction, string> = {
   [WEGE_STATE]: WEGE_PATH,
@@ -123,12 +128,18 @@ export interface WegStation {
   href: string | null
 }
 
-export const WEG_STATIONS: readonly WegStation[] = WEG_STATION_ORDER.map((id) => ({
-  id,
-  label: id === 'entwurf' ? 'Entwurf' : DRAFT_STATION_LABEL[id],
-  // „Entwurf" is no tab: every row of the list is past it.
-  href: id === 'entwurf' ? null : `/entwuerfe?station=${id}`,
-}))
+/** A level's stations, each leading to that level's list under its tab. */
+export function wegStationsOf(level: WegLevel): readonly WegStation[] {
+  return WEG_STATION_ORDER.map((id) => ({
+    id,
+    label: id === 'entwurf' ? 'Entwurf' : DRAFT_STATION_LABEL[id],
+    // „Entwurf" is no tab: every row of the list is past it.
+    href: id === 'entwurf' ? null : `${DRAFTS_LIST_PATH_OF[level]}?station=${id}`,
+  }))
+}
+
+/** The Bund's stations: the matrix's columns as the Bund's list has them. */
+export const WEG_STATIONS: readonly WegStation[] = wegStationsOf('bund')
 
 export const WEG_IDS = [
   'gesetz',
@@ -258,10 +269,6 @@ export const WEG_LEVEL_STATION_LABEL: Record<WegLevel, Partial<Record<StationId,
   land: { parlament: 'Landtag', bgbl: 'Landesgesetzblatt' },
 }
 
-/* Every Land as the only sources: the list's own parameter
- * (`useSourceChoice`), so a Länder row opens the Länder alone. */
-const LAENDER_SOURCES = formatSourceList(LAND_CODES)
-
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
  * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
 // The section „Begutachtung" since 04.12.2026; `#laender`, its former anchor, still lands there.
@@ -293,7 +300,7 @@ export const WEGE: readonly Weg[] = [
    *    GOG-NR admits Stellungnahmen on „Vorlagen der Bundesregierung"
    *    „während des parlamentarischen Gesetzgebungsverfahrens"
    *    (`SECOND_ROUND_WINDOW`). The list offers „Stellungnahme möglich" under
-   *    both tabs for that reason (`OPEN_UNAVAILABLE` in pages/entwuerfe).
+   *    both tabs for that reason (`OPEN_UNAVAILABLE` in `DraftListView`).
    *  - Kundgemacht: Art. 49 Abs. 1 B-VG, BGBl. I (BGBlG § 3 Z 1). */
   {
     id: 'gesetz',
@@ -304,7 +311,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?art=gesetz',
+    href: `${BUND_PATH}?art=gesetz`,
   },
   /* A Ministerialentwurf whose text became law as an Initiativantrag — both
    * routes of the list's option of the same name in the plural (`ART_CHOICES`,
@@ -331,7 +338,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme-teils', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?art=als-antrag',
+    href: `${BUND_PATH}?art=als-antrag`,
     // No link behind either mark (16.11.2026, `wegCellHref`): the list
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
     // on an inactive draft, `stationMap.ts`), so no view holds such a draft
@@ -358,7 +365,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?art=als-ausschussantrag',
+    href: `${BUND_PATH}?art=als-ausschussantrag`,
     // As the Initiativantrag's: the route is known only once kundgemacht.
     openSkip: ['begutachtung', 'parlament'],
   },
@@ -385,7 +392,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?begutachtung=ohne&art=vorlage',
+    href: `${BUND_PATH}?begutachtung=ohne&art=vorlage`,
   },
   /* The same page for an Initiativantrag (`ityp` 'A'). Art. 41 Abs. 1 B-VG,
    * § 26 Abs. 4 GOG-NR (five members); no Begutachtung: Parliament's
@@ -402,11 +409,11 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?begutachtung=ohne&art=antrag',
+    href: `${BUND_PATH}?begutachtung=ohne&art=antrag`,
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
     // under „Alle Initiativanträge", which holds them alone (`antragRowsOf`), at „Parlament"
     // (`antragStationOf`); „Initiativanträge ohne Entwurf" holds their laws.
-    openHref: '/entwuerfe?art=initiativantraege',
+    openHref: `${BUND_PATH}?art=initiativantraege`,
   },
   /* § 27 Abs. 1 GOG-NR: a committee's own motion. Parliament lists it as an
    * item of its own (type BUA, 84 in GP XXVII, 18 in XXVIII), and § 23b
@@ -430,7 +437,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: '/entwuerfe?begutachtung=ohne&art=ausschussantrag',
+    href: `${BUND_PATH}?begutachtung=ohne&art=ausschussantrag`,
     // No link behind the mark (16.11.2026): an open Ausschussantrag is a row
     // only under „Alle Arten" — under its own option only where „ohne
     // Entwurf" is evidenced (`choiceAdmitsOpenVorlage`), which no check
@@ -536,7 +543,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: '/entwuerfe?art=verordnung',
+    href: `${BUND_PATH}?art=verordnung`,
   },
   /* § 9 Abs. 4 WFA-GV counts on Verordnungen for which „ein
    * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils` (memo:
@@ -611,7 +618,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['teils', 'stellungnahme-teils', 'teils', 'teils', 'durch']),
-    href: '/entwuerfe?art=staatsvertraege',
+    href: `${BUND_PATH}?art=staatsvertraege`,
   },
 
   /* -------------------------------------------------------------- Länder */
@@ -639,7 +646,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'durch', 'durch', 'durch']),
-    href: `/entwuerfe?art=gesetz&${SOURCE_PARAM}=${LAENDER_SOURCES}`,
+    href: `${LAENDER_PATH}?art=gesetz`,
   },
   /* `landLawStations`: every Land's law from RIS without a joined draft,
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
@@ -660,7 +667,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'teils', 'durch', 'durch']),
-    href: `/entwuerfe?begutachtung=ohne&art=landesgesetz&${SOURCE_PARAM}=${LAENDER_SOURCES}`,
+    href: `${LAENDER_PATH}?begutachtung=ohne&art=landesgesetz`,
   },
   /* A motion of members or of a committee in the Landtag (every Land's
    * constitution or Geschäftsordnung, memo „Wer einen Gesetzesvorschlag in
@@ -774,7 +781,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: `/entwuerfe?art=verordnung&${SOURCE_PARAM}=${LAENDER_SOURCES}`,
+    href: `${LAENDER_PATH}?art=verordnung`,
   },
 ]
 
@@ -1003,8 +1010,8 @@ export function wegStationLabel(row: Pick<WegMatrixRow, 'stationLabels'>, statio
  * On the drafts list the link is the row's own (`openHref`, else `href`)
  * plus the station and the open filter, written by the list's own query
  * helpers (`draftFiltersFromQuery`, `draftUrlQuery`) so the address is the
- * one the list writes itself; the sources parameter of a Länder row passes
- * as it is. Every other list (the Anliegen, the EU's windows and Citizens'
+ * one the list writes itself, on the Bund's list as on the Länder's. Every
+ * other list (the Anliegen, the EU's windows and Citizens'
  * Initiatives) has no station filter: its open items are the station's,
  * and the link is that list as it is.
  */
@@ -1013,13 +1020,10 @@ export function wegCellHref(row: Pick<WegMatrixRow, 'cells' | 'href' | 'openHref
   const base = row.openHref === undefined ? row.href : row.openHref
   if (!base) return null
   const [path, search = ''] = base.split('?')
-  if (path !== DRAFTS_LIST_PATH || !(DRAFT_STATION_ORDER as readonly string[]).includes(stationId)) return base
-  const params = new URLSearchParams(search)
-  const filters = draftFiltersFromQuery(Object.fromEntries(params))
+  if (!path || !DRAFTS_LIST_PATHS.includes(path) || !(DRAFT_STATION_ORDER as readonly string[]).includes(stationId)) return base
+  const filters = draftFiltersFromQuery(Object.fromEntries(new URLSearchParams(search)))
   const own = draftUrlQuery({ ...filters, stations: [stationId as DraftStation], status: 'open' })
-  const source = params.get(SOURCE_PARAM)
-  const query = [...Object.entries(own).map(([k, v]) => `${k}=${v}`), ...(source ? [`${SOURCE_PARAM}=${source}`] : [])]
-  return `${path}?${query.join('&')}`
+  return `${path}?${Object.entries(own).map(([k, v]) => `${k}=${v}`).join('&')}`
 }
 
 /** A blue mark's link in words — what it leads to, never the mark alone: „Stellungnahme möglich: Ausschussantrag, Parlament – offene anzeigen". */
@@ -1048,13 +1052,13 @@ export const EU_BUERGERINITIATIVEN_HREF = EU_ANLIEGEN_PATH
 const EU_UMSETZUNG_HREF = `${EU_PATH}#eu-umsetzung`
 
 /** The drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so). */
-export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe, die EU-Recht umsetzen', href: '/entwuerfe?eu=umsetzung' } as const
+export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe, die EU-Recht umsetzen', href: `${BUND_PATH}?eu=umsetzung` } as const
 
 /**
  * A. The national matrices as `WegMatrix`: the five stations, once for the
  * Bund and once for the Länder, each under its own header
- * (`WEG_LEVEL_STATION_LABEL`). A Länder header leads to the list with the
- * Länder as its only sources, as the Länder rows do.
+ * (`WEG_LEVEL_STATION_LABEL`). A Länder header leads to the Länder's list,
+ * as the Länder rows do.
  */
 const CAPTION_BY_LEVEL: Record<WegLevel, string> = {
   bund: 'Wege zum Bundesgesetz und zur Verordnung des Bundes, nach Station',
@@ -1065,10 +1069,9 @@ export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
   jurisdiction: WEGE_STATE,
   caption: CAPTION_BY_LEVEL[g.level],
   pathColumn: 'Weg',
-  stations: WEG_STATIONS.map((s) => ({
+  stations: wegStationsOf(g.level).map((s) => ({
     ...s,
     label: WEG_LEVEL_STATION_LABEL[g.level][s.id] ?? s.label,
-    href: s.href && g.level === 'land' ? `${s.href}&${SOURCE_PARAM}=${LAENDER_SOURCES}` : s.href,
   })),
   groups: [{ key: g.level, label: g.label, note: g.note, blocks: g.blocks }],
 }))

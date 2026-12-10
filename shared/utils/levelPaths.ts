@@ -80,6 +80,18 @@ export function landListNameDe(land: LandCode): string {
 }
 
 /**
+ * The back link on top of a Bund page of one draft, motion or law, and of
+ * its loading skeleton (10.12.2026): the Bund's list, by its name, since
+ * „Alle Entwürfe" no longer names one list of Bund and Länder.
+ */
+export const BUND_BACK_DE = { to: BUND_PATH, label: 'Alle Entwürfe des Bundes' } as const
+
+/** The back link on top of a Land's page of one draft or law: „Alle Entwürfe des Landes Salzburg". */
+export function landBackDe(land: LandCode): { to: string; label: string } {
+  return { to: landListPath(land), label: `Alle ${landListNameDe(land)}` }
+}
+
+/**
  * Where an old shared link's choice of sources leads (10.12.2026): the
  * mixed list took `?quellen=bund,sbg`, and its address now redirects to
  * the Bund's list with its query, so the Bund's list sends a link that

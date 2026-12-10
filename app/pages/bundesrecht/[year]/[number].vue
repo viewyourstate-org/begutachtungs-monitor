@@ -20,6 +20,7 @@
  * would look empty. The pages are reached from the Land drafts' fact and
  * from the Ministerialentwurf's line.
  */
+import { BUND_BACK_DE } from '#shared/utils/levelPaths'
 import type { BundLandActResponse } from '#shared/types'
 import { bundLandActPageView } from '~/utils/bundesrecht'
 
@@ -62,7 +63,7 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
     :error="error"
     :data="view"
     loading-label="Grundsatzgesetz wird geladen …"
-    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :back="BUND_BACK_DE"
     :replaced="answer !== null"
     @retry="refresh()"
   >
@@ -75,7 +76,7 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
         :title="answer === 'unbekannt' ? 'Unter dieser Nummer kennt der Monitor kein Grundsatzgesetz.' : 'Gerade nicht abrufbar: Die Übersicht wird gerade erstellt.'"
         :description="answer === 'unbekannt' ? 'Weder ein Entwurf der Länder im Fenster dieser Gesetzgebungsperiode noch die Suche im Bundesgesetzblatt nennt es.' : 'Sobald der Monitor die Entwürfe der Länder einmal gelesen hat, steht das Gesetz hier mit seinen Entwürfen.'"
       >
-        <NuxtLink to="/entwuerfe" class="link-quiet font-medium">Alle Entwürfe</NuxtLink>
+        <NuxtLink :to="BUND_BACK_DE.to" class="link-quiet font-medium">{{ BUND_BACK_DE.label }}</NuxtLink>
       </EmptyState>
     </template>
     <template #header="{ data: page }">

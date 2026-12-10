@@ -4,6 +4,7 @@ import { EU_PAGE_TITLE_DE, euPath, euWegePath } from '../shared/utils/eu'
 import { LAND_CODES } from '../shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
+  BUND_BACK_DE,
   BUND_PATH,
   EU_ANLIEGEN_PATH,
   EU_PATH,
@@ -11,6 +12,7 @@ import {
   LEVEL_PAGE_NAME_DE,
   SITE_LEVELS,
   SITE_LEVEL_LABEL_DE,
+  landBackDe,
   landListNameDe,
   landListPath,
   landOfListSlug,
@@ -138,5 +140,13 @@ describe('levelOfPath', () => {
     expect(levelOfPath('/bund?quellen=bund#liste')).toBe('bund')
     expect(levelOfPath('/bundesrecht')).toBeNull()
     expect(levelOfPath('/wegebau')).toBeNull()
+  })
+})
+
+describe('the back links of a page of one draft or law', () => {
+  it('lead to the list of its level, by name', () => {
+    expect(BUND_BACK_DE).toEqual({ to: BUND_PATH, label: 'Alle Entwürfe des Bundes' })
+    expect(landBackDe('sbg')).toEqual({ to: '/laender/salzburg', label: 'Alle Entwürfe des Landes Salzburg' })
+    for (const land of LAND_CODES) expect(landBackDe(land).to).toBe(landListPath(land))
   })
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { landBackDe } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { originTokens, withOrigin } from '~/utils/origin'
@@ -44,6 +45,9 @@ const props = defineProps<{
   land: LandCode
   number: string
 }>()
+
+/* The way back leads to the Land's own list. */
+const back = computed(() => landBackDe(props.land))
 
 /* Whether the draft implements EU law — the Bund's fact in the same card,
  * read from the Land's own documents (`EntwurfFrame`). Both facts need only
@@ -244,12 +248,12 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
     :error="error"
     :data="data"
     loading-label="Entwurf wird geladen …"
-    :back="{ to: '/entwuerfe', label: 'Alle Entwürfe' }"
+    :back="back"
     :doors="doors"
     @retry="refresh()"
   >
     <template #loading="{ label }">
-      <DraftSkeleton :label="label" />
+      <DraftSkeleton :label="label" :back="back" />
     </template>
     <template #header="{ data: detail }">
       <DraftHeader :title="shortTitle ?? detail.draft.title">
