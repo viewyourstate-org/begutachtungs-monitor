@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnliegenListResponse, LandCode, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_COUNTRY_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_COUNTRY_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, landListPath } from '../shared/utils/levelPaths'
 import { gpWindow } from '../shared/utils/gp'
 import { formatDateDe } from '../shared/utils/format'
 import { EU_MAP_HEADING_DE, incompleteNoteDe } from '../app/utils/euKarte'
@@ -117,10 +117,10 @@ describe('the doors as data', () => {
   })
 
   it('lead to the lists that state the same set', () => {
-    expect(homeDoorOf('begutachtung').href).toBe(`${BUND_PATH}?status=open&station=begutachtung`)
-    expect(homeDoorOf('parlament').href).toBe(`${BUND_PATH}?status=open&station=parlament`)
+    expect(homeDoorOf('begutachtung').href).toBe(`${BUND_DRAFTS_PATH}?status=open&station=begutachtung`)
+    expect(homeDoorOf('parlament').href).toBe(`${BUND_DRAFTS_PATH}?status=open&station=parlament`)
     expect(homeDoorOf('anliegen').href).toBe(BUND_ANLIEGEN_PATH)
-    expect(homeDoorOf('laender-begutachtung').href).toBe(`${LAENDER_PATH}?status=open&station=begutachtung`)
+    expect(homeDoorOf('laender-begutachtung').href).toBe(`${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung`)
     expect(homeDoorOf('eu-rueckmeldung').href).toBe(EU_FENSTER_HREF)
     expect(homeDoorOf('eu-buergerinitiative').href).toBe(EU_BUERGERINITIATIVEN_HREF)
     expect(HOME_DE.wegeLink.href).toBe(WEGE_PATH)
@@ -281,9 +281,9 @@ describe('the open list under the topics ticked in its head (03.12.2026)', () =>
   })
 
   it('links the door\'s own list with every chosen topic, each its own parameter', () => {
-    expect(openDoorHref([])).toBe(`${BUND_PATH}?status=open&station=begutachtung`)
+    expect(openDoorHref([])).toBe(`${BUND_DRAFTS_PATH}?status=open&station=begutachtung`)
     expect(openDoorHref(['Bildung', 'Klima, Umwelt und Energie']))
-      .toBe(`${BUND_PATH}?status=open&station=begutachtung&thema=Bildung&thema=Klima%2C%20Umwelt%20und%20Energie`)
+      .toBe(`${BUND_DRAFTS_PATH}?status=open&station=begutachtung&thema=Bildung&thema=Klima%2C%20Umwelt%20und%20Energie`)
   })
 
   it('says a choice no open draft carries, for one and for several', () => {
@@ -342,7 +342,7 @@ describe('the Länder\'s open list', () => {
   })
 
   it('links the list of all nine while none is chosen, and while all nine are', () => {
-    const href = `${LAENDER_PATH}?status=open&station=begutachtung`
+    const href = `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung`
     expect(laenderDoorHead([], 'ready', 21)).toEqual({ href, noun: 'offenen Entwürfe', total: 21 })
     expect(laenderDoorHead([...LAND_CODES], 'ready', 21)).toEqual({ href, noun: 'offenen Entwürfe', total: 21 })
   })
@@ -353,7 +353,7 @@ describe('the Länder\'s open list', () => {
 
   it('links the Länder\'s list without a number where several are chosen: it would hold more', () => {
     expect(laenderDoorHead(['sbg', 'w'], 'ready', 5)).toEqual({
-      href: `${LAENDER_PATH}?status=open&station=begutachtung`,
+      href: `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung`,
       noun: 'offenen Entwürfe der Länder',
       total: undefined,
     })
@@ -451,10 +451,10 @@ describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
   })
 
   it('links the Länder\'s list at the Landesgesetzblatt, or one Land\'s, the period only during a fallback', () => {
-    expect(laenderEnactedHref([], null)).toBe(`${LAENDER_PATH}?station=bgbl`)
+    expect(laenderEnactedHref([], null)).toBe(`${LAENDER_DRAFTS_PATH}?station=bgbl`)
     expect(laenderEnactedHref(['sbg'], null)).toBe(`${landListPath('sbg')}?station=bgbl`)
-    expect(laenderEnactedHref(['sbg', 'w'], null)).toBe(`${LAENDER_PATH}?station=bgbl`)
-    expect(laenderEnactedHref([], 'XXVII')).toBe(`${LAENDER_PATH}?station=bgbl&gp=XXVII`)
+    expect(laenderEnactedHref(['sbg', 'w'], null)).toBe(`${LAENDER_DRAFTS_PATH}?station=bgbl`)
+    expect(laenderEnactedHref([], 'XXVII')).toBe(`${LAENDER_DRAFTS_PATH}?station=bgbl&gp=XXVII`)
   })
 
   it('names the gazettes and the window under the heading', () => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * One act in the EU overview's lists (`/eu`): the map and the
+ * One act in the EU overview's lists (`/eu-recht`): the map and the
  * section of acts drafts only restate share it, so the two read alike.
  *
  * The list row's anatomy (`EntryItem`): the whole row is the link, the

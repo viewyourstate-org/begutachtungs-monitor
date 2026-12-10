@@ -1,6 +1,6 @@
 /**
  * The choice „Land" at the head of the Länder's lists (10.12.2026), on
- * `/laender` and on every Land's list: „Alle Länder" and the nine Länder as links,
+ * `/laender/alle` and on every Land's list: „Alle Länder" and the nine Länder as links,
  * each with how many of its drafts are in Begutachtung now. One list, the
  * Land a choice at its head, as „Ministerium" is on the Bund's; the pages
  * per Land stay because each Land has its own Landtag periods, and an
@@ -34,7 +34,7 @@ import type { LaenderResponse, LandCode } from '#shared/types'
 import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
-import { LAENDER_PATH, landListPath } from '#shared/utils/levelPaths'
+import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { HalfState } from './draftFilters'
 import { blockStateLine } from './lateBlocks'
 
@@ -120,9 +120,9 @@ export interface LandChoiceLink {
 }
 
 /**
- * The ten links: „Alle Länder" (`/laender`) and the nine Länder in `LAND_CODES`
+ * The ten links: „Alle Länder" (`/laender/alle`) and the nine Länder in `LAND_CODES`
  * order, each to its own list. `current` is the page's Land, null on
- * `/laender`. `query` is what every link carries: the list's filters
+ * `/laender/alle`. `query` is what every link carries: the list's filters
  * without its span (`SPAN_CLEARED`), so a reader who narrowed the list
  * keeps that when choosing another Land.
  *
@@ -136,7 +136,7 @@ export function landChoiceLinks(rows: readonly LandOpenRow[], current: LandCode 
   const all: LandChoiceLink = {
     key: 'alle',
     name: LAND_CHOICE_DE.all,
-    to: { path: LAENDER_PATH, query },
+    to: { path: LAENDER_DRAFTS_PATH, query },
     current: current === null,
     count: total,
     spoken: total === null ? null : total > 0 ? openDraftsDe(total) : LAND_CHOICE_DE.none,

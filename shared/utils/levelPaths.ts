@@ -1,10 +1,18 @@
 /**
  * The site's levels as the header orders them, EU · Bund · Länder, and the
- * addresses of their list pages (10.12.2026). The header said what a page
+ * addresses of their pages (10.12.2026). The header said what a page
  * lists („Entwürfe", „Anliegen", „EU-Recht"); it now says whose lawmaking
  * it is, top down, the way a law travels from the EU draft to the Länder.
  * The pages of one draft, law or Anliegen keep their addresses, so
  * `levelOfPath` maps them to the level whose label is current there.
+ *
+ * A LEVEL'S ADDRESS IS ITS OWN PAGE, the lists one step below (10.12.2026,
+ * the same day): `/bund`, `/eu` and `/laender` name each of the level's
+ * pages, explain it in a sentence and show the rows that end next; the
+ * lists stand at `/bund/entwuerfe`, `/eu/vorhaben` and `/laender/alle`.
+ * For a few hours the level's address was its first list, with link rows
+ * under the lists' intros to the others; the Anliegen were too hidden that
+ * way (`docs/decisions/ui.md`).
  *
  * The words „EU", „Bund", „Länder" stay in `levels.ts`, the page names of
  * the Anliegen and the EU in their light modules; this module only reads
@@ -31,10 +39,25 @@ export const SITE_LEVEL_LABEL_DE: Record<SiteLevel, string> = {
   laender: LEVEL_LABEL_DE.land,
 }
 
+/** The levels' own pages: what each holds, with the rows that end next. */
 export const BUND_PATH = '/bund'
-export const BUND_ANLIEGEN_PATH = '/bund/anliegen'
 export const LAENDER_PATH = '/laender'
 export const EU_PATH = '/eu'
+
+/** A level's page, by its level: the header's links. */
+export const SITE_LEVEL_PATH: Readonly<Record<SiteLevel, string>> = { eu: EU_PATH, bund: BUND_PATH, laender: LAENDER_PATH }
+
+/** The Bund's list of drafts and laws: what was `/entwuerfe`. */
+export const BUND_DRAFTS_PATH = '/bund/entwuerfe'
+export const BUND_ANLIEGEN_PATH = '/bund/anliegen'
+/**
+ * Every Land's drafts in one list, beside each Land's (`landListPath`).
+ * No Land's slug is `alle` (`tests/levelPaths.test.ts`), so the static
+ * page never shadows a Land.
+ */
+export const LAENDER_DRAFTS_PATH = '/laender/alle'
+/** „Vorhaben der EU": the Commission's open feedback windows. */
+export const EU_VORHABEN_PATH = '/eu/vorhaben'
 export const EU_ANLIEGEN_PATH = '/eu/anliegen'
 /**
  * „EU-Recht in Österreich" (10.12.2026): the page of the lists of the EU's
@@ -56,16 +79,28 @@ export function landOfListSlug(slug: string): LandCode | null {
   return LAND_CODES.find((land) => LAND_SLUG[land] === slug) ?? null
 }
 
-/** The level list pages' names, by address. */
+/**
+ * The levels' list pages' names, by address. A level's own page is named
+ * by the level's word (`SITE_LEVEL_LABEL_DE`).
+ */
 export const LEVEL_PAGE_NAME_DE = {
-  [BUND_PATH]: 'Entwürfe des Bundes',
+  [BUND_DRAFTS_PATH]: 'Entwürfe des Bundes',
   [BUND_ANLIEGEN_PATH]: ANLIEGEN_SECTION_DE,
-  [LAENDER_PATH]: 'Entwürfe der Länder',
-  // The EU's own page, the Commission's open windows; the list calls its
-  // rows „Vorhaben" (10.12.2026). „EU-Recht in Österreich" is `EU_COUNTRY_PATH`.
-  [EU_PATH]: 'Vorhaben der EU',
+  [LAENDER_DRAFTS_PATH]: 'Entwürfe der Länder',
+  // The Commission's open windows; the list calls its rows „Vorhaben"
+  // (10.12.2026). „EU-Recht in Österreich" is `EU_COUNTRY_PATH`.
+  [EU_VORHABEN_PATH]: 'Vorhaben der EU',
   [EU_ANLIEGEN_PATH]: 'Anliegen an die EU',
 } as const
+
+/**
+ * The back link on top of a level's list pages, „EU-Recht in Österreich"
+ * included, and its Anliegen (10.12.2026): the level's page, by the
+ * level's word („← Bund").
+ */
+export function levelBackDe(level: SiteLevel): { to: string; label: string } {
+  return { to: SITE_LEVEL_PATH[level], label: SITE_LEVEL_LABEL_DE[level] }
+}
 
 /** A Land's list page's name: „Entwürfe des Landes Salzburg". */
 export function landListNameDe(land: LandCode): string {
@@ -77,7 +112,7 @@ export function landListNameDe(land: LandCode): string {
  * its loading skeleton (10.12.2026): the Bund's list, by its name, since
  * „Alle Entwürfe" no longer names one list of Bund and Länder.
  */
-export const BUND_BACK_DE = { to: BUND_PATH, label: 'Alle Entwürfe des Bundes' } as const
+export const BUND_BACK_DE = { to: BUND_DRAFTS_PATH, label: `Alle ${LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH]}` } as const
 
 /** The back link on top of a Land's page of one draft or law: „Alle Entwürfe des Landes Salzburg". */
 export function landBackDe(land: LandCode): { to: string; label: string } {
@@ -95,9 +130,9 @@ export function landBackDe(land: LandCode): { to: string; label: string } {
  */
 export function listPathOfSources(value: string | null | undefined): string {
   const sources = parseSourceList(value)
-  if (!sources || sources.includes('bund')) return BUND_PATH
+  if (!sources || sources.includes('bund')) return BUND_DRAFTS_PATH
   const lands = sources.filter((s): s is LandCode => s !== 'bund')
-  return lands.length === 1 ? landListPath(lands[0]!) : LAENDER_PATH
+  return lands.length === 1 ? landListPath(lands[0]!) : LAENDER_DRAFTS_PATH
 }
 
 /** The old list of drafts; its pages of one draft or law keep their addresses below it. */

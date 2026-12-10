@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -50,7 +50,7 @@ import {
 const isAnliegenLink = (href: string | null | undefined) => typeof href === 'string' && href.startsWith(`${BUND_ANLIEGEN_PATH}?`)
 
 /* The lists of Entwürfe since 10.12.2026: the Bund's and the Länder's. */
-const DRAFT_LISTS = [BUND_PATH, LAENDER_PATH]
+const DRAFT_LISTS = [BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH]
 const isDraftListLink = (href: string | null | undefined): href is string =>
   typeof href === 'string' && DRAFT_LISTS.some((path) => href.startsWith(`${path}?`))
 
@@ -254,8 +254,8 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(NATIONAL_MATRICES.flatMap((m) => m.groups.map((g) => g.note))).toEqual([null, null])
     // A Länder header opens the Länder's list, as the Länder rows do; the Bund's opens the Bund's.
     expect(bund!.stations.map((s) => s.href)).toEqual(WEG_STATIONS.map((s) => s.href))
-    for (const s of bund!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${BUND_PATH}\\?station=\\w+$`))
-    for (const s of land!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${LAENDER_PATH}\\?station=\\w+$`))
+    for (const s of bund!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${BUND_DRAFTS_PATH}\\?station=\\w+$`))
+    for (const s of land!.stations.filter((x) => x.href)) expect(s.href).toMatch(new RegExp(`^${LAENDER_DRAFTS_PATH}\\?station=\\w+$`))
     expect(land!.stations.filter((x) => x.href)).toHaveLength(4)
   })
 
@@ -287,8 +287,8 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     }
     // The directive's row leads to the directives Austria has to transpose; the open windows stand behind the two stations that carry them.
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').href).toBe(`${EU_COUNTRY_PATH}#eu-umsetzung`)
-    expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe(`${EU_PATH}#eu-fenster`)
-    expect(EU_MATRIX.stations.map((s) => s.href)).toEqual([`${EU_PATH}#eu-fenster`, `${EU_PATH}#eu-fenster`, null, null, null])
+    expect(rowOf(EU_MATRIX, 'eu-verordnung').href).toBe(`${EU_VORHABEN_PATH}#eu-fenster`)
+    expect(EU_MATRIX.stations.map((s) => s.href)).toEqual([`${EU_VORHABEN_PATH}#eu-fenster`, `${EU_VORHABEN_PATH}#eu-fenster`, null, null, null])
     expect(rowOf(EU_MATRIX, 'eu-kommission').cells).toEqual({ konsultation: 'stellungnahme-teils', vorschlag: 'stellungnahme', beschluss: 'entfaellt', amtsblatt: 'durch', wirkung: 'durch' })
     expect(rowOf(EU_MATRIX, 'eu-richtlinie').noteLink).toEqual(EU_IMPLEMENTING_LIST)
     // The seam (16.11.2026): the note's own words lead to the Bund's group, down the same page since 10.12.2026.
@@ -471,8 +471,8 @@ describe('wege links into the list', () => {
     const bund = listRows.filter((x) => x.level === 'bund')
     expect(land.length).toBeGreaterThan(0)
     expect(bund.length).toBeGreaterThan(0)
-    for (const w of land) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(LAENDER_PATH)
-    for (const w of bund) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(BUND_PATH)
+    for (const w of land) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(LAENDER_DRAFTS_PATH)
+    for (const w of bund) expect(new URL(w.href!, 'https://example.invalid').pathname, w.id).toBe(BUND_DRAFTS_PATH)
     for (const w of listRows) expect(queryOf(w.href!), w.id).not.toHaveProperty(SOURCE_PARAM)
   })
 })
@@ -584,8 +584,8 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
 
   it('every internal link of the page leads to a page that exists, a row it holds, or a section it has', () => {
     const anchors: Record<string, Set<string>> = {
-      [EU_PATH]: new Set(['eu-fenster']),
-      [EU_COUNTRY_PATH]: new Set(['eu-umsetzung', 'eu-akte-heading', 'eu-wiederholt-heading', 'eu-fenster', 'eu-buergerinitiativen']),
+      [EU_VORHABEN_PATH]: new Set(['eu-fenster']),
+      [EU_COUNTRY_PATH]: new Set(['eu-umsetzung', 'eu-akte-heading', 'eu-wiederholt-heading']),
       [EU_ANLIEGEN_PATH]: new Set(['eu-buergerinitiativen']),
       '/rechtslage': new Set(['begutachtung', 'laender', 'volksrechte']),
       [WEGE_PATH]: new Set([...page.groups.map((g) => g.id), ...wegePageRows(page).map((r) => `weg-${r.id}`)]),
@@ -601,7 +601,7 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
         const weg = url.searchParams.get('weg')
         if (weg !== null) expect(wegSelected(page, weg), href).toBe(weg)
       } else {
-        expect([BUND_PATH, LAENDER_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_PATH, EU_COUNTRY_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
+        expect([BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH, BUND_ANLIEGEN_PATH, '/datenlage', '/rechtslage', EU_VORHABEN_PATH, EU_COUNTRY_PATH, EU_ANLIEGEN_PATH], href).toContain(url.pathname)
       }
       if (url.hash) expect(anchors[url.pathname]?.has(url.hash.slice(1)), href).toBe(true)
     }
@@ -652,37 +652,37 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
 
   it('pins each link, or none with the reason at the row', () => {
     expect(links).toEqual({
-      'bund/gesetz/begutachtung': `${BUND_PATH}?status=open&station=begutachtung&art=gesetz`,
-      'bund/gesetz/rv': `${BUND_PATH}?status=open&station=rv&art=gesetz`,
-      'bund/gesetz/parlament': `${BUND_PATH}?status=open&station=parlament&art=gesetz`,
+      'bund/gesetz/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&art=gesetz`,
+      'bund/gesetz/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&art=gesetz`,
+      'bund/gesetz/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=gesetz`,
       // The route is known only once the law is kundgemacht.
       'bund/gesetz-als-antrag/begutachtung': null,
       'bund/gesetz-als-antrag/parlament': null,
       'bund/gesetz-als-ausschussantrag/begutachtung': null,
       'bund/gesetz-als-ausschussantrag/parlament': null,
-      'bund/vorlage-ohne-begutachtung/rv': `${BUND_PATH}?status=open&station=rv&art=vorlage&begutachtung=ohne`,
-      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_PATH}?status=open&station=parlament&art=vorlage&begutachtung=ohne`,
+      'bund/vorlage-ohne-begutachtung/rv': `${BUND_DRAFTS_PATH}?status=open&station=rv&art=vorlage&begutachtung=ohne`,
+      'bund/vorlage-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=vorlage&begutachtung=ohne`,
       // Open Initiativanträge are rows under „Alle Initiativanträge" only.
-      'bund/antrag-ohne-begutachtung/parlament': `${BUND_PATH}?status=open&station=parlament&art=initiativantraege`,
+      'bund/antrag-ohne-begutachtung/parlament': `${BUND_DRAFTS_PATH}?status=open&station=parlament&art=initiativantraege`,
       // Under its own option an open Ausschussantrag is never a row.
       'bund/ausschussantrag/parlament': null,
       // No list option of its own.
       'bund/bundesrat-antrag/parlament': null,
       'bund/volksbegehren/parlament': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
-      'bund/verordnung/begutachtung': `${BUND_PATH}?status=open&station=begutachtung&art=verordnung`,
+      'bund/verordnung/begutachtung': `${BUND_DRAFTS_PATH}?status=open&station=begutachtung&art=verordnung`,
       // Not followed.
       'bund/regulierungsbehoerde/begutachtung': null,
-      'land/landesgesetz/begutachtung': `${LAENDER_PATH}?status=open&station=begutachtung&art=gesetz`,
-      'land/landesverordnung/begutachtung': `${LAENDER_PATH}?status=open&station=begutachtung&art=verordnung`,
+      'land/landesgesetz/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&art=gesetz`,
+      'land/landesverordnung/begutachtung': `${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung&art=verordnung`,
       'anliegen/anliegen-petition/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition`,
       'anliegen/anliegen-buergerinitiative/ausschuss': `${BUND_ANLIEGEN_PATH}?art=buergerinitiative`,
       'anliegen/anliegen-volksbegehren/ausschuss': `${BUND_ANLIEGEN_PATH}?art=volksbegehren`,
       'anliegen/anliegen-petition-bundesrat/ausschuss': `${BUND_ANLIEGEN_PATH}?art=petition-bundesrat`,
-      'eu/eu-richtlinie/konsultation': `${EU_PATH}#eu-fenster`,
-      'eu/eu-richtlinie/vorschlag': `${EU_PATH}#eu-fenster`,
-      'eu/eu-verordnung/konsultation': `${EU_PATH}#eu-fenster`,
-      'eu/eu-verordnung/vorschlag': `${EU_PATH}#eu-fenster`,
-      'eu/eu-kommission/vorschlag': `${EU_PATH}#eu-fenster`,
+      'eu/eu-richtlinie/konsultation': `${EU_VORHABEN_PATH}#eu-fenster`,
+      'eu/eu-richtlinie/vorschlag': `${EU_VORHABEN_PATH}#eu-fenster`,
+      'eu/eu-verordnung/konsultation': `${EU_VORHABEN_PATH}#eu-fenster`,
+      'eu/eu-verordnung/vorschlag': `${EU_VORHABEN_PATH}#eu-fenster`,
+      'eu/eu-kommission/vorschlag': `${EU_VORHABEN_PATH}#eu-fenster`,
       'eci/eu-buergerinitiative/sammlung': EU_ANLIEGEN_PATH,
     })
   })

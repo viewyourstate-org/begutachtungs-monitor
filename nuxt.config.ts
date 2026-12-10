@@ -155,9 +155,9 @@ export default defineNuxtConfig({
     // anchors (#vergleich, #lesefassung …) have no target any more.
     '/so-funktionierts': { redirect: { to: '/wege', statusCode: 301 } },
     // The drafts' list was /entwuerfe until 10.12.2026; this rule led there
-    // until then and now leads to its successor, so no redirect leads to a
-    // redirect.
-    '/begutachtungen': { redirect: { to: '/bund', statusCode: 301 } },
+    // until then and now leads to its successor, the Bund's list, so no
+    // redirect leads to a redirect.
+    '/begutachtungen': { redirect: { to: '/bund/entwuerfe', statusCode: 301 } },
     '/begutachtungen/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
     // The Begutachtungen without a Gegenstand had their own list for a few
     // hours on 17.09.2026 and their own detail path until 18.09.2026; the
@@ -169,7 +169,7 @@ export default defineNuxtConfig({
     // everything beneath it — detail pages and their `.ics` — keeps its
     // suffix. The bare path led to /entwuerfe?art=verordnung until
     // 10.12.2026; the filter now lives on the Bund's list.
-    '/weitere-entwuerfe': { redirect: { to: '/bund?art=verordnung', statusCode: 301 } },
+    '/weitere-entwuerfe': { redirect: { to: '/bund/entwuerfe?art=verordnung', statusCode: 301 } },
     '/weitere-entwuerfe/**': { redirect: { to: '/entwuerfe/**', statusCode: 301 } },
     // The header turned from kinds to levels on 10.12.2026 (EU · Bund ·
     // Länder), and two lists it named moved with it. /entwuerfe held
@@ -180,8 +180,11 @@ export default defineNuxtConfig({
     // Exact paths only: the pages of one draft or Anliegen below them keep
     // their addresses. /eu-recht stays a page, „EU-Recht in Österreich";
     // the Commission's windows and the Citizens' Initiatives it held moved
-    // to /eu and /eu/anliegen, and link rows on it lead there.
-    '/entwuerfe': { redirect: { to: '/bund', statusCode: 301 } },
+    // to /eu/vorhaben and /eu/anliegen, and the page sends an old link with
+    // one of their fragments on (a fragment never reaches the server).
+    // /bund, /eu and /laender are the levels' own pages; as lists they
+    // were never live, so nothing redirects from them.
+    '/entwuerfe': { redirect: { to: '/bund/entwuerfe', statusCode: 301 } },
     '/anliegen': { redirect: { to: '/bund/anliegen', statusCode: 301 } },
     // The EU's „Wege der Gesetzgebung" stood here from 16.11.2026; since
     // 10.12.2026 one page holds the EU's, the Bund's and the Länder's ways

@@ -1,5 +1,5 @@
 /**
- * The second half of the search on the Bund's list (`/bund`): the full text.
+ * The second half of the search on the Bund's list (`/bund/entwuerfe`): the full text.
  *
  * ONE FIELD, TWO ANSWERS — since 21.09.2026, and the second one prevents the
  * false inference the field alone produces. The field searches title,

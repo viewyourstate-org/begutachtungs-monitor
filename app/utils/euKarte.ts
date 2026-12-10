@@ -1,6 +1,6 @@
 /**
  * The EU map's pages as words and positions: the overview of every act a draft of the window implements
- * (`/eu`) and one act with its drafts, Bund and Länder
+ * (`/eu-recht`) and one act with its drafts, Bund and Länder
  * (`/eu-recht/richtlinie/2024/1069`).
  *
  * TWO DATES AND A STAND PER DRAFT, NO VERDICT (rule D6), as on the draft's
@@ -246,7 +246,7 @@ export function euActsRows(r: Pick<EuActsResponse, 'acts'>, sort: EuActSort = 'f
   return [...r.acts].sort(euActComparator(sort, direction, tieDirection)).map((a) => actsRowOf(a, countsDe(a.counts)))
 }
 
-/** The map's list on `/eu`: the acts the drafts of the period implement. */
+/** The map's list on `/eu-recht`: the acts the drafts of the period implement. */
 export const EU_MAP_HEADING_DE = 'Rechtsakte, die Entwürfe dieser Periode umsetzen'
 
 /**

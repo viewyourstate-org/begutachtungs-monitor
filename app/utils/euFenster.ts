@@ -1,5 +1,5 @@
 /**
- * The list „Jetzt offen: Rückmeldung an die Kommission" on `/eu`
+ * The list „Jetzt offen: Rückmeldung an die Kommission" on `/eu/vorhaben`
  * (step 3 of the EU cycle, 15.11.2026), as words: every window in which the
  * Commission takes feedback on its portal „Ihre Meinung zählt" today, by
  * closing day, the soonest first.

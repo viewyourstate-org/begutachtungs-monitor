@@ -10,8 +10,9 @@
  *
  * A page whose copy keeps its name in a light module of `shared/` points
  * to it (`DATEN_TITLE_DE`, and since 10.12.2026 `LEVEL_PAGE_NAME_DE` for
- * the level pages: the lists of the EU, the Bund and the Länder and their
- * Anliegen; a Land's list has a changing part and so no entry); every
+ * the lists of the EU, the Bund and the Länder and their Anliegen, and
+ * `SITE_LEVEL_LABEL_DE` for each level's own page, named by the header's
+ * word; a Land's list has a changing part and so no entry); every
  * other name is written here, and its page's copy reads it from here
  * (`WEGE_PAGE`, `SEARCH_DE`, `SITE_FEEDBACK_DE`). The direction matters:
  * the footer reads this list on every page, so it imports no page's code.
@@ -25,13 +26,26 @@
  * A search title differs from the name only where the name is the
  * monitor's own word and a reader searches in others (`docs/decisions/ui.md`,
  * „A page's search title may differ from its name"). The routes page keeps
- * its own in `WEGE_PAGE` (`searchTitle`), the home page's in `HOME_DE`.
+ * its own in `WEGE_PAGE` (`searchTitle`), the home page's in `HOME_DE`,
+ * the levels' pages theirs in `LEVEL_PAGES_DE` (`app/utils/levelPages.ts`).
  *
  * Pure module.
  */
 import { DATEN_DE, DATEN_TITLE_DE } from './daten'
 import { EU_PAGE_TITLE_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE } from './levelPaths'
+import {
+  BUND_ANLIEGEN_PATH,
+  BUND_DRAFTS_PATH,
+  BUND_PATH,
+  EU_ANLIEGEN_PATH,
+  EU_COUNTRY_PATH,
+  EU_PATH,
+  EU_VORHABEN_PATH,
+  LAENDER_DRAFTS_PATH,
+  LAENDER_PATH,
+  LEVEL_PAGE_NAME_DE,
+  SITE_LEVEL_LABEL_DE,
+} from './levelPaths'
 
 /**
  * The name of the page of ways (10.12.2026: one page for the EU, the Bund
@@ -42,10 +56,14 @@ export const WEGE_NAME_STEM_DE = 'Wege der Gesetzgebung'
 
 export const PAGE_NAME_DE = {
   '/': 'Startseite',
-  [BUND_PATH]: LEVEL_PAGE_NAME_DE[BUND_PATH],
+  // The levels' own pages (10.12.2026), by the header's word.
+  [EU_PATH]: SITE_LEVEL_LABEL_DE.eu,
+  [BUND_PATH]: SITE_LEVEL_LABEL_DE.bund,
+  [LAENDER_PATH]: SITE_LEVEL_LABEL_DE.laender,
+  [BUND_DRAFTS_PATH]: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
   [BUND_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
-  [LAENDER_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_PATH],
-  [EU_PATH]: LEVEL_PAGE_NAME_DE[EU_PATH],
+  [LAENDER_DRAFTS_PATH]: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+  [EU_VORHABEN_PATH]: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
   [EU_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
   // The EU's law in this country: no one level's page (`EU_COUNTRY_PATH`).
   [EU_COUNTRY_PATH]: EU_PAGE_TITLE_DE,
@@ -66,6 +84,6 @@ export const PAGE_NAME_DE = {
 
 /** The search titles that differ from the page's name. */
 export const PAGE_SEARCH_TITLE_DE = {
-  [BUND_PATH]: 'Gesetzesentwürfe des Bundes',
-  [LAENDER_PATH]: 'Gesetzesentwürfe der Länder',
+  [BUND_DRAFTS_PATH]: 'Gesetzesentwürfe des Bundes',
+  [LAENDER_DRAFTS_PATH]: 'Gesetzesentwürfe der Länder',
 } as const satisfies Readonly<Partial<Record<keyof typeof PAGE_NAME_DE, string>>>

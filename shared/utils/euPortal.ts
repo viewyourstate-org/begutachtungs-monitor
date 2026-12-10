@@ -1,7 +1,7 @@
 /**
  * The words of the Commission's portal „Ihre Meinung zählt" that the pages
  * print (15.11.2026): its stages and the kinds of act the Commission
- * foresees. Here once, so the list on `/eu` and an initiative's page
+ * foresees. Here once, so the list on `/eu/vorhaben` and an initiative's page
  * cannot name one window two ways.
  *
  * Pure module: auto-imported in `app/`, imported relatively by the server

@@ -1,61 +1,133 @@
 <script setup lang="ts">
 /**
- * „Vorhaben der EU" (10.12.2026): the EU's own page, the first of its
- * level. Where one can take part now (step 3 of the EU cycle, 15.11.2026):
- * the Commission's open feedback windows on its portal, with their
- * heading and the anchor `eu-fenster` (`EuFensterList`, its own fetch and
- * its own states). The header's lede is one sentence and the link to the
- * EU's ways (`LEDE`, `WEGE_LEAD`).
+ * „EU" (10.12.2026): the EU's own page. It names the level's three pages
+ * in the order the maintainer chose, each with its sentence and the three
+ * rows that end next: „EU-Recht in Österreich" (the directives whose
+ * deadline ends next), „Vorhaben der EU" (the windows that close next),
+ * „Anliegen an die EU" (the Citizens' Initiatives in the list's order).
+ * Words and rules: `app/utils/levelPages.ts`.
  *
- * The name is the list's own word for its rows, „Vorhaben". Until the
- * same day the page was „EU-Recht in Österreich" and held three lists
- * more: the directives to transpose, the acts drafts carry out and the
- * acts drafts only restate. They count drafts of the Bund and the Länder,
- * so they went back to a page of their own, `EU_COUNTRY_PATH`; the
- * European Citizens' Initiatives, which come from the people and not from
- * the Commission, stand on `/eu/anliegen`. Link rows under the header
- * (`LevelDoors`) lead to both.
+ * The rows are the site search's short rows (`SearchHitList` in a
+ * `ListBox`, no column line), as approved: the three lists differ in
+ * their columns, and a preview names what a row is, not its figures.
+ *
+ * Every block asks its list's endpoint through `useLateFetch`, so the
+ * server waits two seconds at most for a cold source, and keeps only its
+ * preview (`transform`), under a key of this page's own.
  */
-import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
-import { EU_WEGE_LINK } from '~/utils/wege'
-// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
-import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
+import type { EuBuergerinitiativenResponse, EuFensterResponse, EuUmsetzungResponse } from '#shared/types'
+import { todayIso } from '#shared/utils/format'
+import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
+import { useLateFetch } from '~/composables/useLateFetch'
+import { halfState } from '~/utils/draftFilters'
+import {
+  EU_BLOCKS_DE,
+  LEVEL_PAGES_DE,
+  LEVEL_PREVIEW_ROWS,
+  eciPreview,
+  fensterPreview,
+  previewBoxState,
+  previewTotal,
+  umsetzungPreview,
+  type LevelPreview,
+} from '~/utils/levelPages'
+import type { SearchHit } from '~/utils/siteSearch'
 
-const TITLE = LEVEL_PAGE_NAME_DE[EU_PATH]
+const DE = LEVEL_PAGES_DE.eu
 
-/* The lede: one sentence on what the page holds, and the way to the EU's
- * ways on a line of its own (16.11.2026). What the list shows, its own
- * lede says. */
-const LEDE = 'Woran man sich bei Vorhaben der EU-Kommission gerade beteiligen kann.'
-const WEGE_LEAD = 'So entsteht EU-Recht: '
+usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-usePageSeo({
-  title: TITLE,
-  description: 'Wozu die Europäische Kommission gerade Rückmeldungen entgegennimmt.',
+/* The EU's budget, as the homepage's doors: the portal, the register and the Cellar, 20 s. */
+const EU_TIMEOUT = 20000
+const umsetzung = useLateFetch<LevelPreview<SearchHit>, EuUmsetzungResponse>('/api/eu-recht/umsetzung', () => ({}), {
+  timeout: EU_TIMEOUT,
+  key: 'level-eu',
+  transform: (r) => umsetzungPreview(r, todayIso()),
 })
+const fenster = useLateFetch<LevelPreview<SearchHit>, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
+  timeout: EU_TIMEOUT,
+  key: 'level-eu',
+  transform: fensterPreview,
+})
+const eci = useLateFetch<LevelPreview<SearchHit>, EuBuergerinitiativenResponse>('/api/eu-recht/buergerinitiativen', () => ({}), {
+  timeout: EU_TIMEOUT,
+  key: 'level-eu',
+  transform: eciPreview,
+})
+
+/* The blocks in the page's order, each with where its answer stands. */
+const fetches = [umsetzung, fenster, eci] as const
+const sections = computed(() => EU_BLOCKS_DE.map((block, i) => {
+  const { data, error, refresh } = fetches[i]!
+  const state = halfState(true, data.value, error.value)
+  const preview = data.value && data.value !== 'unread' ? data.value : null
+  return {
+    block,
+    refresh,
+    boxState: previewBoxState(state, data.value, block),
+    total: previewTotal(state, data.value),
+    hits: preview?.rows ?? [],
+    empty: preview?.empty ?? null,
+    notes: preview?.notes ?? [],
+  }
+}))
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
-    <!-- A list page, so the list's frame (`/bund`): its width, and the
-         title with its lede in a header. -->
     <header>
       <h1 class="page-title">
-        {{ TITLE }}
+        {{ SITE_LEVEL_LABEL_DE.eu }}
       </h1>
       <p class="mt-2 text-ink-secondary">
-        {{ LEDE }}
-      </p>
-      <p class="mt-2 text-ink-secondary">
-        {{ WEGE_LEAD }}<!-- The EU's ways (16.11.2026): the EU's group of `/wege` since 10.12.2026.
-        --><NuxtLink :to="EU_WEGE_LINK.href" class="link-inline">{{ EU_WEGE_LINK.label }}</NuxtLink>
+        {{ DE.lede }}
       </p>
     </header>
 
-    <!-- What else belongs to the EU, and „EU-Recht in Österreich", as link
-         rows with what stands behind each (`LevelDoors`). -->
-    <LevelDoors :doors="LEVEL_DOORS_OF[EU_PATH]" />
+    <section
+      v-for="(s, i) in sections"
+      :key="s.block.id"
+      :aria-labelledby="s.block.id"
+      :class="i === 0 ? 'mt-10' : 'mt-12'"
+    >
+      <ListHeader
+        :id="s.block.id"
+        :level="2"
+        :to="s.block.to"
+        :noun="s.block.noun"
+        :total="s.total"
+        :visible="Math.min(LEVEL_PREVIEW_ROWS, s.hits.length)"
+      >
+        {{ s.block.heading }}
+      </ListHeader>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ s.block.note }}
+      </p>
+      <!-- What the list says beside the same count (the portal's page cap),
+           where rows stand; without rows it stands in the box. -->
+      <template v-if="s.hits.length">
+        <GapNote v-for="n in s.notes" :key="n" :text="n" class="mt-2 text-sm text-ink-muted" />
+      </template>
+      <!-- The search's short rows (`SearchHitList`), as approved. The
+           loading line and the failure stand in the rows' place, with the
+           way to ask again (`ListBoxState`); none in the list's words. -->
+      <ListBox class="mt-4">
+        <ListBoxState :state="s.boxState" @retry="s.refresh()">
+          <SearchHitList v-if="s.hits.length" :hits="s.hits" query="" :heading-level="3" />
+          <div v-else class="px-4 py-3 text-sm text-ink-muted">
+            <p v-if="s.empty">
+              {{ s.empty }}
+            </p>
+            <GapNote v-for="n in s.notes" :key="n" :text="n" />
+          </div>
+        </ListBoxState>
+      </ListBox>
+    </section>
 
-    <EuFensterList />
+    <p class="mt-8">
+      <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+        {{ DE.wegeLink.label }} →
+      </NuxtLink>
+    </p>
   </div>
 </template>

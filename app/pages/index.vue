@@ -14,7 +14,7 @@ import type {
   RisConsultationsResponse,
 } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
-import { BUND_PATH } from '#shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { HOME_LIST_LENGTH, compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { viewOfDraft, viewOfLand, viewOfOutcome, viewOfRow } from '~/utils/entryView'
@@ -211,10 +211,10 @@ const eciFetch = useLateFetch<EuBuergerinitiativenResponse>('/api/eu-recht/buerg
 })
 
 /* „Was daraus wurde" for the EU (10.12.2026): one row to the acts drafts
- * of the period carry out, with the number `/eu` states for that list. The
+ * of the period carry out, with the number `/eu-recht` states for that list. The
  * answer holds a few hundred acts; the homepage keeps its count only
  * (`transform`, run where the request is made, so the payload carries
- * `EuActsCount`), under a key of its own that never meets `/eu`'s request.
+ * `EuActsCount`), under a key of its own that never meets `/eu-recht`'s request.
  * The EU's budget, 20 s, as its two doors. */
 const euActsFetch = useLateFetch<EuActsCount, EuActsResponse>('/api/eu-recht', () => ({}), {
   timeout: 20000,
@@ -409,7 +409,7 @@ const openState = computed<ListBoxStatus>(() => {
 })
 const openPendingLine = computed(() => pendingHalvesLine(openRisPending.value, null))
 /* The RIS half's own list, to ask again where it failed. */
-const risRetryHref = `${BUND_PATH}?art=verordnung&status=open`
+const risRetryHref = `${BUND_DRAFTS_PATH}?art=verordnung&status=open`
 const openTotal = computed(() => settledCount(openRows.value.length, [topicApplies.value ? 'off' : risState.value]))
 
 /**
@@ -584,11 +584,11 @@ const enactedIsFallback = computed(() => isFallbackGp(enactedGp.value))
  * parameter would buy nothing but an active-filter chip on arrival. */
 const rankedHref = computed(
   () =>
-    `${BUND_PATH}?art=gesetz&sort=stellungnahmen` +
+    `${BUND_DRAFTS_PATH}?art=gesetz&sort=stellungnahmen` +
     (rankedIsFallback.value ? `&gp=${rankedGp.value}` : ''),
 )
 const enactedHref = computed(
-  () => `${BUND_PATH}?station=bgbl` + (enactedIsFallback.value ? `&gp=${enactedGp.value}` : ''),
+  () => `${BUND_DRAFTS_PATH}?station=bgbl` + (enactedIsFallback.value ? `&gp=${enactedGp.value}` : ''),
 )
 
 /* The EU map's window (06.11.2026), the page's last section, went on
@@ -1036,7 +1036,7 @@ function submitSearch() {
           <template v-for="item in group.items" :key="item.id">
             <!-- THE EU (10.12.2026): one row in the doors' grammar to the
                  acts the drafts of this period carry out, with the number
-                 `/eu` states for that list (`euActsAnswer`). Counts of drafts
+                 `/eu-recht` states for that list (`euActsAnswer`). Counts of drafts
                  that carry out an act, never of acts not carried out
                  (docs/decisions/eu.md, D6). -->
             <DoorRow

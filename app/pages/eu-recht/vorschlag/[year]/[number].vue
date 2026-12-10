@@ -23,7 +23,7 @@
  */
 import type { EuVorschlagResponse } from '#shared/types'
 import { EU_PROPOSAL_PATH_WORD, euPath, euProposalAddress } from '#shared/utils/eu'
-import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
+import { EU_VORHABEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_VORSCHLAG_DE as DE, euVorschlagView } from '~/utils/euVorschlag'
 import { allRoutesLink } from '~/utils/spine'
@@ -74,7 +74,7 @@ usePageSeo({
   description: () => (view.value ? DE.seo.description(reference, view.value.status) : DE.seo.fallbackDescription),
 })
 
-const back = EU_PATH
+const back = EU_VORHABEN_PATH
 
 /* The state card's way out (16.11.2026): the EU's ways, with the row of the
  * act the consultation behind the proposal foresees, where the portal names
@@ -99,7 +99,7 @@ const routesLink = computed(() => {
   >
     <template #replacement>
       <h1 class="page-title">
-        {{ LEVEL_PAGE_NAME_DE[EU_PATH] }}
+        {{ LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(reference)" :description="DE.unknownDescription">
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>

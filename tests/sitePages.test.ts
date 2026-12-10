@@ -62,7 +62,7 @@ describe('isSitePage', () => {
   it('takes the pages a reader can be on', () => {
     for (const path of [
       '/', '/bund', '/laender', '/laender/salzburg', '/laender/niederoesterreich', '/suche', '/zahlen', '/feedback', '/eu-recht/wege', '/datenschutz',
-      '/bund/anliegen', '/eu', '/eu/anliegen',
+      '/bund/anliegen', '/eu', '/eu/anliegen', '/bund/entwuerfe', '/eu/vorhaben', '/laender/alle',
       '/entwuerfe/XXVIII/12', '/entwuerfe/xxviii/12',
       '/entwuerfe/XXVIII/vorlage/129', '/entwuerfe/XXVIII/antrag/7',
       '/entwuerfe/BEGUT_COO_2026_100_2_1234567', '/entwuerfe/BEGUT_000F68C6_EE0B_466F_AEEE_920FB6B6767A',
@@ -141,7 +141,7 @@ describe('the moved pages (10.12.2026)', () => {
 
   it('stay pages of the site, so an entry written on one before the move keeps its page', () => {
     for (const path of ['/entwuerfe', '/anliegen', '/eu-recht/wege', '/entwuerfe/']) expect(isSitePage(path), path).toBe(true)
-    expect(movedPageSuccessor('/entwuerfe')).toBe('/bund')
+    expect(movedPageSuccessor('/entwuerfe')).toBe('/bund/entwuerfe')
     // The EU's ways, on the one page of ways since 10.12.2026.
     expect(movedPageSuccessor('/eu-recht/wege')).toBe('/wege')
     expect(movedPageSuccessor('/anliegen/')).toBe('/bund/anliegen')

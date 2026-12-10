@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BUND_PATH } from '#shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 
 export interface MinistryLink {
   code: string
@@ -25,7 +25,7 @@ export function ministryLinkFor(
   return {
     code,
     name,
-    to: regulation ? `${BUND_PATH}?art=${scope.art}&ministry=${code}` : `${BUND_PATH}?ministry=${code}&gp=${scope.gp}`,
+    to: regulation ? `${BUND_DRAFTS_PATH}?art=${scope.art}&ministry=${code}` : `${BUND_DRAFTS_PATH}?ministry=${code}&gp=${scope.gp}`,
     label: `Alle ${regulation ? 'Verordnungsentwürfe' : 'Entwürfe'} des Ministeriums ${name} anzeigen`,
   }
 }

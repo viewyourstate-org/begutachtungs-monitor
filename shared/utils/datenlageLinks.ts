@@ -12,7 +12,7 @@
  *    mapping a Land to one of them would be a guess about its licence;
  *  - on `/rechtslage` the Bund's block (`RECHTSLAGE_ANCHOR.bund`) and each
  *    Land's own block, which carries the Land's slug (`RECHTSLAGE_LAENDER`);
- *  - its drafts: its level's list, the Bund's (`/bund`) or the Land's own
+ *  - its drafts: its level's list, the Bund's (`/bund/entwuerfe`) or the Land's own
  *    (`/laender/salzburg`), since the lists were split by level
  *    (10.12.2026; until then the mixed list with that source alone chosen,
  *    `?quellen=`).
@@ -38,7 +38,7 @@ import type { DatenlageSourceKey, DatenlageStep } from './datenlage'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from './genauigkeit'
 import { LAND_SLUG } from './laender'
 import { EU_PAGE_TITLE_DE } from './eu'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, landListNameDe, landListPath } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, landListNameDe, landListPath } from './levelPaths'
 import { PAGE_NAME_DE } from './pageNames'
 import { BUND_ADDRESS_LIST, landAddressList, type SourceAddress } from './quellenAdressen'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from './rechtslage'
@@ -80,7 +80,7 @@ export const DATENSCHUTZ_HOSTING_LINK: DatenlageLink = { label: 'Datenschutzerkl
 /** A source's list of drafts: its address and its name. */
 function draftsListOf(source: DatenlageSourceKey): DatenlageLink {
   return source === 'bund'
-    ? { label: PAGE_NAME_DE[BUND_PATH], href: BUND_PATH }
+    ? { label: PAGE_NAME_DE[BUND_DRAFTS_PATH], href: BUND_DRAFTS_PATH }
     : { label: landListNameDe(source), href: landListPath(source) }
 }
 

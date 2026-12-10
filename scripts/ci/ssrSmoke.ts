@@ -79,6 +79,7 @@ import { installFetchCache } from '../lib/harnessCache'
 import { renderedTitle } from '../lib/renderedTitle'
 import { DATEN_TITLE_DE } from '../../shared/utils/daten'
 import { HOME_DE } from '../../app/utils/doors'
+import { LEVEL_PAGES_DE } from '../../app/utils/levelPages'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '../../shared/utils/pageNames'
 import { WEGE_PAGE } from '../../app/utils/wege'
 
@@ -139,10 +140,13 @@ interface Route {
  */
 const ROUTES: Route[] = [
   { path: '/', title: HOME_DE.title },
-  { path: '/bund', title: PAGE_SEARCH_TITLE_DE['/bund'] },
+  // Die Seite der Ebene „Bund“ (10.12.2026): drei Vorschauen, jede mit der
+  // Frist des Servers von zwei Sekunden.
+  { path: '/bund', title: LEVEL_PAGES_DE.bund.searchTitle },
+  { path: '/bund/entwuerfe', title: PAGE_SEARCH_TITLE_DE['/bund/entwuerfe'] },
   // Eine abgeschlossene Periode mit Stationsfilter — die andere Hälfte der
   // Liste, und die, die ohne Stationskarte anders rendert.
-  { path: '/bund?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/bund'] },
+  { path: '/bund/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/bund/entwuerfe'] },
   { path: '/ueber', title: PAGE_NAME_DE['/ueber'] },
   { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
   { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },

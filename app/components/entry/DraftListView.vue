@@ -28,8 +28,8 @@ import type { ListBoxStatus } from '~/utils/listState'
 import MethodEntwurfsliste from '~/components/method/MethodEntwurfsliste.vue'
 
 /**
- * The list of drafts of one level (10.12.2026): the Bund's on `/bund`, the
- * nine Länder's on `/laender`, one Land's on `/laender/<slug>`. It was the
+ * The list of drafts of one level (10.12.2026): the Bund's on `/bund/entwuerfe`, the
+ * nine Länder's on `/laender/alle`, one Land's on `/laender/<slug>`. It was the
  * page `/entwuerfe`, which held the Bund and the Länder behind source chips;
  * split by level, each list's head holds only the controls that apply to its
  * rows, and the page fixes the sources (`bund`, `laender`) instead of

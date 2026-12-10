@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Jetzt offen: Rückmeldung an die Kommission" on `/eu` (step 3 of
+ * „Jetzt offen: Rückmeldung an die Kommission" on `/eu/vorhaben` (step 3 of
  * the EU cycle, 15.11.2026): every window in which the Commission takes
  * feedback on its portal today, by closing day (`euFensterView`, which
  * holds every word and the rule: dates, no count of contributions, no

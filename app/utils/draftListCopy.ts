@@ -1,6 +1,6 @@
 /**
  * The words of the lists of drafts by level (10.12.2026): the Bund's
- * (`/bund`), the Länder's (`/laender`) and one Land's (`/laender/<slug>`),
+ * (`/bund/entwuerfe`), the Länder's (`/laender/alle`) and one Land's (`/laender/<slug>`),
  * and the sentences of their shared list (`DraftListView`) that differ by
  * level. In one place, so a second language replaces them without touching
  * a page.
@@ -54,7 +54,7 @@ export function landListDescriptionDe(land: LandCode): string {
 }
 
 /**
- * The Anliegen in the Länder, under `/laender` and each Land's list: the
+ * The Anliegen in the Länder, under `/laender/alle` and each Land's list: the
  * monitor follows none of them (the Bund's and the EU's have lists of their
  * own), so the gap is said where a reader of the Länder would look for
  * them, with the way to what each Land publishes (`/datenlage`'s table

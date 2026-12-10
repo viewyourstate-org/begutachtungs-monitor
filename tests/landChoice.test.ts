@@ -60,7 +60,7 @@ describe('landChoiceLinks', () => {
   it('is „Alle Länder" and the nine Länder in their order, each to its own list', () => {
     const links = landChoiceLinks(landOpenRows('ready', answer({})), null, {})
     expect(links.map((l) => l.key)).toEqual(['alle', ...LAND_CODES])
-    expect(linkOf(links, 'alle')).toMatchObject({ name: 'Alle Länder', to: { path: '/laender' } })
+    expect(linkOf(links, 'alle')).toMatchObject({ name: 'Alle Länder', to: { path: '/laender/alle' } })
     expect(linkOf(links, 'sbg')).toMatchObject({ name: 'Salzburg', to: { path: '/laender/salzburg' } })
   })
 

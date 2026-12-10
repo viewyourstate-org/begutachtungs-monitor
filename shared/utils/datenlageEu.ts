@@ -12,7 +12,7 @@
  * columns and add steps that do not apply; the cells say which acts a step
  * covers.
  *
- * The last step is „Gemeldet", the column word of `/eu`, never
+ * The last step is „Gemeldet", the column word of `/eu-recht`, never
  * „Umsetzung": a notified measure is the member state's claim, and nothing
  * on the site says „umgesetzt" (`docs/decisions/eu.md`).
  *

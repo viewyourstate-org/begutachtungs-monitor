@@ -102,13 +102,13 @@ const DE = {
   empty: (tab: EuUmsetzungTab) => `Keine Richtlinie unter „${DE.tab[tab]}“.`,
   count: (n: number) => (n === 1 ? '1 Richtlinie' : `${n} Richtlinien`),
   /**
-   * What the list holds when opened, said elsewhere (10.12.2026, the link
-   * row to „EU-Recht in Österreich"): the count line's noun and what the
-   * tab „Frist läuft" says.
+   * What the list holds when opened, said elsewhere (10.12.2026, the EU's
+   * own page, `app/utils/levelPages.ts`): the count line's noun and what
+   * the tab „Frist läuft" says.
    */
   running: (n: number) => (n === 1 ? '1 Richtlinie mit laufender Frist' : `${n} Richtlinien mit laufender Frist`),
   runningNone: 'Keine Richtlinie mit laufender Frist',
-  /** That count as the subject of a row's loading and gap sentences. */
+  /** That count as the subject of a preview's gap sentence. */
   runningSubject: 'Die Richtlinien mit laufender Frist',
   credits: ['Quellen:', 'Richtlinien, Fristen und gemeldete Maßnahmen (EUR-Lex)', 'Entwürfe: Vorblatt und Gesetzestext (RIS), Dokumente der Länder'],
 } as const
@@ -224,8 +224,8 @@ export function euUmsetzungTabRows(view: Pick<EuUmsetzungView, 'tabs'>, tab: EuU
 /**
  * The number the list states when opened (10.12.2026): tab „Frist läuft",
  * the Commission's directives behind their chip, no search — the count
- * line's „N Richtlinien" a reader sees first. The link row to „EU-Recht in
- * Österreich" states it (`LevelDoors`). Null where the Cellar did not
+ * line's „N Richtlinien" a reader sees first. The EU's own page states it
+ * in its preview's heading (`umsetzungPreview`). Null where the Cellar did not
  * answer: a failure, never a zero.
  */
 export function euUmsetzungRunningCount(view: Pick<EuUmsetzungView, 'tabs'>): number | null {

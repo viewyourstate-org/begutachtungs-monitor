@@ -39,13 +39,12 @@ import {
   type AnliegenArt,
   type AnliegenSort,
 } from '~/utils/anliegenView'
-import { LEVEL_BACK_DE } from '~/utils/levelDoors'
-import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
+import { levelBackDe } from '#shared/utils/levelPaths'
 
 /**
- * The list of Anliegen an das Parlament (`/bund/anliegen`, the Bund's
- * second page since 10.12.2026, its back link to „Entwürfe des Bundes";
- * until then `/anliegen`) — Petitionen, Bürgerinitiativen
+ * The list of Anliegen an das Parlament (`/bund/anliegen` since 10.12.2026,
+ * one of the Bund's pages, its back link to the Bund's own page; until
+ * then `/anliegen`) — Petitionen, Bürgerinitiativen
  * and Volksbegehren of a period in the Nationalrat (step 3 of
  * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`), and the
  * Petitionen an den Bundesrat: a tab of their own and a part of „Alle",
@@ -71,7 +70,7 @@ import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
  * unavailable, with its reason (`onlyOpenEnded`), as „Stellungnahme möglich"
  * does on /entwuerfe where a station rules it out.
  */
-const BACK = LEVEL_BACK_DE[BUND_ANLIEGEN_PATH]
+const BACK = levelBackDe('bund')
 
 const route = useRoute()
 
@@ -252,9 +251,8 @@ useSeoMeta({
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
-    <!-- Back to the level's first page, which links here in a row
-         (`LEVEL_BACK_DE`, 10.12.2026), as a Land's list leads back to the
-         Länder's. -->
+    <!-- Back to the level's page (10.12.2026), which names the Bund's other
+         pages, as every list of a level leads back to its level's. -->
     <BackLink :to="BACK.to" :label="BACK.label" />
     <header>
       <h1 class="page-title">{{ ANLIEGEN_LIST_DE.title }}</h1>

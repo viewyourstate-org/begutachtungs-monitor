@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The choice „Land" at the head of the Länder's lists (10.12.2026): on
- * `/laender` and on every Land's list, at the same place, directly above
+ * `/laender/alle` and on every Land's list, at the same place, directly above
  * the list it changes. The Länder's drafts are one list, and the Land is a
  * choice at its head, as „Ministerium" is on the Bund's; the table of the
  * nine Länder that stood here showed them twice on one page and read as
@@ -35,7 +35,7 @@ import { halfState } from '~/utils/draftFilters'
 import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, unreadLaender } from '~/utils/landChoice'
 
 const props = defineProps<{
-  /** The page's Land, null on `/laender`. */
+  /** The page's Land, null on `/laender/alle`. */
   current: LandCode | null
   /** What every link carries: the list's filters without its span (`DraftListView`'s `carried`). */
   carried: LocationQueryRaw

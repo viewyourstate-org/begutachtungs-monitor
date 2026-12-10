@@ -14,7 +14,7 @@ import { DATENLAGE_PATH, DATENLAGE_STEP_PARAM, datenlageSourceHref, datenlageSte
 import { DATENLAGE_STEP_CHAPTERS, DATENSCHUTZ_HOSTING_LINK, QUELLEN_SECTION, datenlageSourceLinks, datenlageStepLinks, datenlageTextParts } from '../shared/utils/datenlageLinks'
 import { DATENLAGE_DRAFT_SHEET, DATENLAGE_SHEETS, datenlageSheetsOpenFromQuery } from '../shared/utils/datenlageSheet'
 import { GENAUIGKEIT_PATH, genauigkeitArten } from '../shared/utils/genauigkeit'
-import { BUND_PATH, landListNameDe, landListPath } from '../shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH, landListNameDe, landListPath } from '../shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_LAENDER, RECHTSLAGE_PATH, begutachtungRows } from '../shared/utils/rechtslage'
 
 const page = (path: string) => readFileSync(new URL(`../app/pages/${path}`, import.meta.url), 'utf8')
@@ -23,18 +23,18 @@ const component = (path: string) => readFileSync(new URL(`../app/components/${pa
 describe('the links of an opened source', () => {
   it('gives every source its drafts, its Rechtslage and its section on /quellen, named by the pages\' titles', () => {
     for (const source of DATENLAGE_SOURCES) {
-      const list = source.key === 'bund' ? PAGE_NAME_DE['/bund'] : landListNameDe(source.key)
+      const list = source.key === 'bund' ? PAGE_NAME_DE['/bund/entwuerfe'] : landListNameDe(source.key)
       expect(datenlageSourceLinks(source.key).map((l) => l.label), source.key).toEqual([list, DATEN_TITLE_DE.rechtslage, DATEN_TITLE_DE.quellen])
     }
   })
 
   it('opens the source\'s own list: the Bund\'s, or the Land\'s (10.12.2026)', () => {
     for (const source of DATENLAGE_SOURCES) {
-      expect(datenlageSourceLinks(source.key)[0]!.href, source.key).toBe(source.key === 'bund' ? BUND_PATH : landListPath(source.key))
+      expect(datenlageSourceLinks(source.key)[0]!.href, source.key).toBe(source.key === 'bund' ? BUND_DRAFTS_PATH : landListPath(source.key))
     }
     // The link carries the list's name, its H1 (`PAGE_NAME_DE`, `landListNameDe`);
     // the search title may differ (08.12.2026).
-    expect(datenlageSourceLinks('bund')[0]!.label).toBe(PAGE_NAME_DE['/bund'])
+    expect(datenlageSourceLinks('bund')[0]!.label).toBe(PAGE_NAME_DE['/bund/entwuerfe'])
     expect(datenlageSourceLinks('sbg')[0]).toEqual({ label: 'Entwürfe des Landes Salzburg', href: '/laender/salzburg' })
   })
 

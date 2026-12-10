@@ -2,7 +2,7 @@
 /**
  * One initiative of the Commission's portal „Ihre Meinung zählt" —
  * `/eu-recht/initiative/13192`, by the portal's own number (step 3 of the
- * EU cycle, 15.11.2026). An open window of the list on `/eu`, or one
+ * EU cycle, 15.11.2026). An open window of the list on `/eu/vorhaben`, or one
  * that closed: a closed window stays a page, with what was open, until
  * when, and how many contributions the portal counts.
  *
@@ -23,7 +23,7 @@
  */
 import type { EuInitiativeResponse } from '#shared/types'
 import { euInitiativeId, euPath } from '#shared/utils/eu'
-import { EU_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
+import { EU_VORHABEN_PATH, LEVEL_PAGE_NAME_DE } from '#shared/utils/levelPaths'
 import { todayIso } from '#shared/utils/format'
 import { EU_INITIATIVE_DE as DE, euInitiativeView } from '~/utils/euInitiative'
 import { allRoutesLink } from '~/utils/spine'
@@ -64,7 +64,7 @@ usePageSeo({
   description: () => (view.value ? DE.seo.description(view.value.status) : DE.seo.fallbackDescription),
 })
 
-const back = `${EU_PATH}#eu-fenster`
+const back = `${EU_VORHABEN_PATH}#eu-fenster`
 
 /* The state card's way out (16.11.2026): the EU's ways, with the row of the
  * act the Commission foresees, by the track the rail takes (`euWegFor`). */
@@ -88,7 +88,7 @@ const routesLink = computed(() => {
   >
     <template #replacement>
       <h1 class="page-title">
-        {{ LEVEL_PAGE_NAME_DE[EU_PATH] }}
+        {{ LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(id!)" :description="DE.unknownDescription">
         <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>

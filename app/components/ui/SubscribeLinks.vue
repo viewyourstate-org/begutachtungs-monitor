@@ -10,7 +10,7 @@
  * every row names its source, so nothing has to be inferred; the sources
  * the page shows come first, the one a reader most likely wants on top.
  * The page says which (`first`, 10.12.2026): the Bund's list the Bund, a
- * Land's list that Land, `/laender` the nine Länder. It followed the
+ * Land's list that Land, `/laender/alle` the nine Länder. It followed the
  * reader's choice of sources until the lists were split by level.
  *
  * A native <details> (`Disclosure`): opens in place, without hydration, by

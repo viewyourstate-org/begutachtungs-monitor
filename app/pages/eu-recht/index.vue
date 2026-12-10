@@ -11,13 +11,13 @@
  * A PAGE OF ITS OWN, AT ITS OLD ADDRESS (10.12.2026). The three lists
  * count drafts of the Bund and of the Länder, so they belong to no one
  * level of the header; for the day they stood on `/eu` beside the
- * Commission's open windows, which are the EU's own and stay there. The
- * page keeps the name and the address it had until then. Two link rows
- * under the header (`LevelDoors`) lead to what it held besides: the
- * windows (`/eu`) and the European Citizens' Initiatives (`/eu/anliegen`).
- * They carry the ids of those lists' old sections, `eu-fenster` and
- * `eu-buergerinitiativen`, so an old link with that fragment lands on the
- * pointer.
+ * Commission's open windows, which are the EU's own (`/eu/vorhaben`). The
+ * page keeps the name and the address it had until then. What it held
+ * besides, the windows (`/eu/vorhaben`) and the European Citizens'
+ * Initiatives (`/eu/anliegen`), the EU's own page names beside it, and the
+ * back link leads there. An old link with the fragment of one of their
+ * sections, `#eu-fenster` or `#eu-buergerinitiativen`, is sent on to that
+ * list once the page has mounted (below).
  *
  * The list on the white sheet of every list of rows (`ListBox`, box
  * grammar): rows you operate — each links, five stand and the rest fold
@@ -74,9 +74,8 @@
 import type { EuActSummary, EuActsResponse } from '#shared/types'
 import { risSource, eurLexSource, sourceItemsDe } from '#shared/utils/provenance'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
-// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
-import { EU_COUNTRY_PATH } from '#shared/utils/levelPaths'
-import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
+import { levelBackDe } from '#shared/utils/levelPaths'
+import { EU_BUERGERINITIATIVEN_HREF, EU_FENSTER_HREF } from '~/utils/wege'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { matchesQuery } from '#shared/utils/textMatch'
 import { countLabelDe, todayIso } from '#shared/utils/format'
@@ -84,13 +83,32 @@ import { listBoxStatusOf } from '~/utils/listState'
 import { EU_MAP_HEADING_DE, EU_OVERVIEW_LIST_INITIAL, EU_OVERVIEW_LIST_STEP, EU_ACTS_COLUMN_DE, EU_ACTS_SORT_DE, deadlineDirection, deadlineOrderDe, euActOwnDirection, deadlineReverseOrderDe, deadlineTabOf, euActHaystack, euActsRows, EU_RESTATING_DE, euRestatingRows, incompleteNoteDe, type EuActSort, type EuDeadlineTab } from '~/utils/euKarte'
 
 /* The lede: one sentence on what the page holds (16.11.2026; since
- * 10.12.2026 without the Commission's windows, which stand on `/eu`). What
+ * 10.12.2026 without the Commission's windows, which stand on `/eu/vorhaben`). What
  * each list shows, its own lede says. */
 const LEDE = `Welche Richtlinien ${EU_MEMBER_STATE_NAME_DE} umzusetzen hat und welches EU-Recht Entwürfe des Bundes und der Länder umsetzen.`
 
 usePageSeo({
   title: EU_PAGE_TITLE_DE,
   description: `Welche Richtlinien ${EU_MEMBER_STATE_NAME_DE} umzusetzen hat – und welche Entwürfe des Bundes und der Länder EU-Recht umsetzen.`,
+})
+
+const BACK = levelBackDe('eu')
+
+/* OLD LINKS TO THE TWO LISTS THAT LEFT (10.12.2026). Until that day the
+ * Commission's windows and the Citizens' Initiatives were sections of this
+ * page, `#eu-fenster` and `#eu-buergerinitiativen`, and links with those
+ * fragments are out in the wild. A fragment never reaches the server, so
+ * no 301 can catch it: the page sends such a link on to the list's own
+ * page once it has mounted, replacing the entry, so „Zurück" does not land
+ * here again. */
+const MOVED_SECTIONS: Readonly<Record<string, string>> = {
+  '#eu-fenster': EU_FENSTER_HREF,
+  '#eu-buergerinitiativen': EU_BUERGERINITIATIVEN_HREF,
+}
+const route = useRoute()
+onMounted(() => {
+  const to = MOVED_SECTIONS[route.hash]
+  if (to) void navigateTo(to, { replace: true })
 })
 
 const { data, status, error, refresh } = useFetch<EuActsResponse>('/api/eu-recht', { lazy: true })
@@ -210,8 +228,11 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
-    <!-- A list page, so the list's frame (`/entwuerfe`): its width, and the
-         title with its lede in a header. -->
+    <!-- Back to the level's page (10.12.2026), which names this page beside
+         the EU's own lists. -->
+    <BackLink :to="BACK.to" :label="BACK.label" />
+    <!-- A list page, so the list's frame (`/bund/entwuerfe`): its width, and
+         the title with its lede in a header. -->
     <header>
       <h1 class="page-title">
         {{ EU_PAGE_TITLE_DE }}
@@ -220,12 +241,6 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
         {{ LEDE }}
       </p>
     </header>
-
-    <!-- Where the page's two other lists went (10.12.2026): the windows
-         and the Citizens' Initiatives, as link rows with their ids
-         `eu-fenster` and `eu-buergerinitiativen`, so an old link with the
-         fragment lands on the pointer (`LevelDoors`). -->
-    <LevelDoors :doors="LEVEL_DOORS_OF[EU_COUNTRY_PATH]" />
 
     <!-- From the directives' side (step 7 of the EU cycle): what has
          to be transposed, whether or not a draft exists. Its own fetch and

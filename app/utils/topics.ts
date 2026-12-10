@@ -14,7 +14,7 @@
 import type { TopicOption } from '#shared/types'
 import { formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { BUND_PATH } from '#shared/utils/levelPaths'
+import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { MAX_TOPICS, TOPIC_NONE, normalizeTopics, queryValues } from '#shared/utils/topics'
 
@@ -165,7 +165,7 @@ export function topicQuery(thema: string): string {
 export function topicLinkFor(label: string, gp: string): { label: string; to: string; title: string } {
   return {
     label,
-    to: `${BUND_PATH}?${topicQuery(label)}&gp=${gp}`,
+    to: `${BUND_DRAFTS_PATH}?${topicQuery(label)}&gp=${gp}`,
     title: `Alle Entwürfe zum Thema ${label} anzeigen`,
   }
 }

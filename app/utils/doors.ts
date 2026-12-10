@@ -39,9 +39,9 @@ import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
 import {
   BUND_ANLIEGEN_PATH,
-  BUND_PATH,
+  BUND_DRAFTS_PATH,
   EU_COUNTRY_PATH,
-  LAENDER_PATH,
+  LAENDER_DRAFTS_PATH,
   SITE_LEVELS,
   SITE_LEVEL_LABEL_DE,
   landListPath,
@@ -176,7 +176,7 @@ export const DOORS: readonly Door[] = [
     jurisdiction: WEGE_STATE,
     level: 'bund',
     label: 'Stellung nehmen zu einem Entwurf',
-    href: `${BUND_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
+    href: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     note: null,
     subject: 'Die offenen Entwürfe',
     expanded: true,
@@ -193,7 +193,7 @@ export const DOORS: readonly Door[] = [
     // points there with their count (`otherStationPointerDe`). A link naming
     // both tabs was tried the same day and dropped: two tabs selected at
     // once is a state no control of the list can produce.
-    href: `${BUND_PATH}?status=open&station=parlament`,
+    href: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
     // The sentence of the section „Jetzt im Parlament" this row replaces:
     // where a Stellungnahme goes, never what it achieves (decisions.md, „Copy
     // about statements on a Regierungsvorlage"), and how long it is possible.
@@ -216,7 +216,7 @@ export const DOORS: readonly Door[] = [
     label: 'Stellung nehmen zu einem Entwurf',
     // The list of all nine; the box's head narrows it to the Länder in view
     // (`laenderDoorHead`).
-    href: `${LAENDER_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
+    href: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     note: null,
     subject: 'Die offenen Entwürfe der Länder',
     expanded: true,
@@ -259,7 +259,7 @@ export function openDraftsUnder<T extends Pick<DraftSummary, 'topics'>>(open: re
 /**
  * The Bund's open list with the chosen topics, each its own `thema`, in
  * the order chosen (already the menu's, `topicsFromQuery`). No sources
- * since 10.12.2026: `/bund` holds the Bund's drafts alone.
+ * since 10.12.2026: `/bund/entwuerfe` holds the Bund's drafts alone.
  */
 export function openDoorHref(chosen: readonly string[]): string {
   return `${homeDoorOf('begutachtung').href}${chosen.map((t) => `&${topicQuery(t)}`).join('')}`
@@ -392,7 +392,7 @@ export function doorStatus(door: Pick<Door, 'subject'>, state: HalfState, answer
 /**
  * Stellung nehmen im Parlament — „Derzeit möglich", NO FIGURE, where some
  * are open (16.11.2026). The list behind the door
- * (`/bund?status=open&station=parlament`) states no single number for this
+ * (`/bund/entwuerfe?status=open&station=parlament`) states no single number for this
  * set: its count line splits it by kind (`draftCountLabel`), a Vorlage that
  * carries a Ministerialentwurf stands there as that Ministerialentwurf, and
  * the rows at „Parlament" stand under the next tab. A figure here would be
@@ -514,7 +514,7 @@ export function euActsCountOf(r: Pick<EuActsResponse, 'builtAt' | 'acts' | 'inco
 }
 
 /**
- * The EU row's status: the number `/eu` states for the same set, in its
+ * The EU row's status: the number `/eu-recht` states for the same set, in its
  * search field („In N Rechtsakten suchen …", `data.acts.length`), as „N
  * Rechtsakte". Plain text, never the blue chip: nothing here is to be acted
  * on. Where the map is not built, the page's own words, short; a true zero
@@ -555,7 +555,7 @@ export function laenderNotToBgblDe(inView: readonly LandCode[]): string | null {
  */
 export function laenderEnactedHref(chosen: readonly LandCode[], fallbackGp: string | null): string {
   const inView = laenderInView(chosen)
-  const base = inView.length === 1 ? landListPath(inView[0]!) : LAENDER_PATH
+  const base = inView.length === 1 ? landListPath(inView[0]!) : LAENDER_DRAFTS_PATH
   return `${base}?station=bgbl${fallbackGp ? `&gp=${fallbackGp}` : ''}`
 }
 

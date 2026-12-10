@@ -1,55 +1,156 @@
 <script setup lang="ts">
 /**
- * The Länder's drafts (10.12.2026): every Land's drafts in one list
- * (`DraftListView` with the nine as its sources), and at its head the
- * choice „Land" (`LandChoice`) with „Alle Länder" current, each Land a link to
- * its own list with what is in Begutachtung there now. One list, the Land
- * a choice at its head; the pages per Land stay for their Landtag periods
- * and their address. A Land's list (`[land].vue`) has the same structure.
- * Under the header one link row, to „EU-Recht in Österreich"
- * (`LevelDoors`): its lists count the Länder's drafts too. None to
- * Anliegen: the monitor follows none in the Länder, and the page says so
- * under the list.
+ * „Länder" (10.12.2026): the Länder's own page. One preview across all
+ * nine, the three open drafts that end next, built as the homepage's
+ * Länder box builds them (`draftRows`, `compareRowsByFrist`, its unread
+ * Länder and its coverage note), then „Nach Land": a row per Land
+ * (`DoorRow`) with what is in Begutachtung there now, each to that Land's
+ * list. Words and rules: `app/utils/levelPages.ts`.
+ *
+ * One request for both parts: the running Begutachtungen of every Land,
+ * `/api/laender` without parameters, as the homepage and the choice
+ * „Land" ask it, through `useLateFetch` under this page's key, so the
+ * server waits two seconds at most for a cold Land.
  */
-import { LAND_CODES, type SourceCode } from '#shared/utils/laender'
-import { LAENDER_PATH } from '#shared/utils/levelPaths'
-// Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
-import { LEVEL_DOORS_OF } from '~/utils/levelDoors'
-import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
-import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_LIST_DE } from '~/utils/draftListCopy'
+import type { LaenderResponse, LandSourceState } from '#shared/types'
+import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
+import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
+import { useLateFetch } from '~/composables/useLateFetch'
+import { HOME_LIST_DE, laenderDoorHead, laenderOpenEmptyDe } from '~/utils/doors'
+import { halfState } from '~/utils/draftFilters'
+import { viewOfRow } from '~/utils/entryView'
+import { LAND_CHOICE_DE } from '~/utils/landChoice'
+import { LAENDER_BLOCKS_DE, LEVEL_PAGES_DE, LEVEL_PREVIEW_ROWS, landLevelRows } from '~/utils/levelPages'
+import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 
-usePageSeo({
-  title: PAGE_SEARCH_TITLE_DE[LAENDER_PATH],
-  description: LAENDER_LIST_DE.description,
+const DE = LEVEL_PAGES_DE.laender
+const DRAFTS = LAENDER_BLOCKS_DE.drafts
+const PER_LAND = LAENDER_BLOCKS_DE.perLand
+
+usePageSeo({ title: DE.searchTitle, description: DE.description })
+
+/* The homepage's budget for the Länder, 6 s. */
+const { data, error, status, refresh } = useLateFetch<LaenderResponse>('/api/laender', () => ({}), {
+  timeout: 6000,
+  key: 'level-laender',
 })
+const state = computed(() => halfState(true, data.value, error.value))
 
-/* The nine Länder's feeds first, the Bund's last (`SubscribeLinks`). */
-const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
+/* THE OPEN DRAFTS OF ALL NINE, as the homepage's Länder box with none chosen. */
+const openRows = computed(() => draftRows([], [], [], data.value?.items ?? []).sort(compareRowsByFrist))
+const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow))
+/* The heading's link and number, by the door's rule (`laenderDoorHead`). */
+const head = computed(() => laenderDoorHead([], state.value, openRows.value.length))
+/* The Länder that could not be read: one the answer does not name counts
+ * as unreadable, never as none open; none is named while the answer is on
+ * its way or failed as a whole. */
+const unreadable = computed(() => {
+  if (state.value !== 'ready') return []
+  return LAND_CODES
+    .map((land): LandSourceState => data.value?.sources.find((s) => s.land === land) ?? { land, state: 'unavailable', listUrl: '' })
+    .filter((s): s is LandSourceState & { state: 'unavailable' | 'unreadable' } => s.state !== 'ok')
+})
+const retrying = computed(() => status.value === 'pending')
+const boxState = computed<ListBoxStatus>(() => {
+  if (state.value === 'loading') return { loading: DRAFTS.loading }
+  if (state.value === 'ready' && !openRows.value.length && unreadable.value.length === LAND_CODES.length) {
+    return { failed: { text: LIST_STATE_DE.failed } }
+  }
+  return null
+})
+const empty = computed(() => laenderOpenEmptyDe(LAND_CODES.length, unreadable.value.length))
+
+/* „NACH LAND": a row per Land. */
+const rows = computed(() => landLevelRows(state.value, data.value))
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-4xl">
-    <DraftListView :bund="false" :laender="LAND_CODES">
-      <template #head="{ carried }">
-        <header>
-          <h1 class="page-title">
-            {{ PAGE_NAME_DE['/laender'] }}
-          </h1>
-          <p class="mt-2 text-ink-secondary">
-            {{ LAENDER_LIST_DE.lede }}
-          </p>
-          <div class="mt-2">
-            <SubscribeLinks :first="FEEDS_FIRST" />
+    <header>
+      <h1 class="page-title">
+        {{ SITE_LEVEL_LABEL_DE.laender }}
+      </h1>
+      <p class="mt-2 text-ink-secondary">
+        {{ DE.lede }}
+      </p>
+    </header>
+
+    <section :aria-labelledby="DRAFTS.id" class="mt-10">
+      <ListHeader
+        :id="DRAFTS.id"
+        :level="2"
+        :to="head.href"
+        :noun="head.noun"
+        :total="head.total"
+        :visible="openShown.length"
+      >
+        {{ DRAFTS.heading }}
+      </ListHeader>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ DRAFTS.note }}
+      </p>
+      <!-- As on the homepage: a failed request while earlier rows still
+           stand, said above them; a Land that could not be read, named with
+           the way to its own list. -->
+      <LaenderFailedNote
+        v-if="state === 'failed' && openShown.length"
+        :laender="LAND_CODES"
+        :retrying="retrying"
+        class="mt-2 text-sm text-ink-muted"
+        @retry="refresh()"
+      />
+      <GapNote v-for="s in unreadable" :key="s.land" :kind="s.state" class="mt-2 text-sm text-ink-muted">
+        {{ LAND_NAME[s.land] }}<template v-if="s.listUrl"> –
+          <ExternalLink :href="s.listUrl" class="link-inline font-medium">{{ LAND_CHOICE_DE.lookUp }}</ExternalLink></template>.
+      </GapNote>
+      <EntryList :entries="openShown" :state="boxState" :heading-level="3" class="mt-4" @retry="refresh()">
+        <template #header>
+          <!-- The Länder this list does not hold in full (`laufend`). -->
+          <LandCoverageNote :lands="LAND_CODES" where="laufend" />
+        </template>
+        <template #empty>
+          <LaenderFailedNote
+            v-if="state === 'failed'"
+            :laender="LAND_CODES"
+            :retrying="retrying"
+            class="p-4 text-sm text-ink-muted"
+            @retry="refresh()"
+          />
+          <div v-else-if="empty" class="p-4">
+            <EmptyState :title="empty" :description="HOME_LIST_DE.openEmptyNext" />
           </div>
-        </header>
-        <!-- What else concerns the Länder: the lists of EU law count their drafts too. -->
-        <LevelDoors :doors="LEVEL_DOORS_OF[LAENDER_PATH]" />
-        <LandChoice :current="null" :carried="carried" class="mt-6" />
-      </template>
-    </DraftListView>
-    <GapNote kind="outOfScope" class="mt-8 text-sm text-ink-secondary">
-      {{ LAENDER_ANLIEGEN_GAP_DE.before }}
-      <NuxtLink :to="LAENDER_ANLIEGEN_GAP_DE.link.href" class="link-inline">{{ LAENDER_ANLIEGEN_GAP_DE.link.label }}</NuxtLink>{{ LAENDER_ANLIEGEN_GAP_DE.after }}
-    </GapNote>
+        </template>
+      </EntryList>
+      <p class="mt-3">
+        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+      </p>
+    </section>
+
+    <section :aria-labelledby="PER_LAND.id" class="mt-12">
+      <h2 :id="PER_LAND.id" class="section-heading">
+        {{ PER_LAND.heading }}
+      </h2>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ PER_LAND.note }}
+      </p>
+      <ul role="list" class="mt-4">
+        <DoorRow
+          v-for="(row, i) in rows"
+          :key="row.href"
+          :label="row.label"
+          :href="row.href"
+          :status="row.status"
+          label-tag="h3"
+          :class="i === 0 && 'border-t'"
+        />
+      </ul>
+    </section>
+
+    <p class="mt-8">
+      <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+        {{ DE.wegeLink.label }} →
+      </NuxtLink>
+    </p>
   </div>
 </template>

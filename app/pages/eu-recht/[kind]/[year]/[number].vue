@@ -127,7 +127,7 @@ const headLine = computed(() => {
   return line ? line[0]!.toUpperCase() + line.slice(1) : ''
 })
 
-/* The credit line, as on the overview (`/eu`), plus where each stand
+/* The credit line, as on the overview (`/eu-recht`), plus where each stand
  * on the page comes from — only the ones a lane or row shows (`euActCredits`). */
 const credits = computed(() => (data.value ? euActCredits(data.value) : null))
 

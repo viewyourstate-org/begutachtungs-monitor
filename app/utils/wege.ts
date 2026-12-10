@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import { LEVEL_LABEL_DE, type Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -103,7 +103,7 @@ export function wegeGroupHref(level: SiteLevel): string {
  * one list `/entwuerfe` was split by level. A Länder row needs no sources
  * parameter any more: the page is the Länder's.
  */
-const DRAFTS_LIST_PATH_OF: Record<WegLevel, string> = { bund: BUND_PATH, land: LAENDER_PATH }
+const DRAFTS_LIST_PATH_OF: Record<WegLevel, string> = { bund: BUND_DRAFTS_PATH, land: LAENDER_DRAFTS_PATH }
 const DRAFTS_LIST_PATHS: readonly string[] = Object.values(DRAFTS_LIST_PATH_OF)
 
 /**
@@ -322,7 +322,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?art=gesetz`,
+    href: `${BUND_DRAFTS_PATH}?art=gesetz`,
   },
   /* A Ministerialentwurf whose text became law as an Initiativantrag — both
    * routes of the list's option of the same name in the plural (`ART_CHOICES`,
@@ -349,7 +349,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'stellungnahme-teils', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?art=als-antrag`,
+    href: `${BUND_DRAFTS_PATH}?art=als-antrag`,
     // No link behind either mark (16.11.2026, `wegCellHref`): the list
     // knows the route only once the law is kundgemacht (`antragRouteCitation`
     // on an inactive draft, `stationMap.ts`), so no view holds such a draft
@@ -376,7 +376,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?art=als-ausschussantrag`,
+    href: `${BUND_DRAFTS_PATH}?art=als-ausschussantrag`,
     // As the Initiativantrag's: the route is known only once kundgemacht.
     openSkip: ['begutachtung', 'parlament'],
   },
@@ -403,7 +403,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'stellungnahme', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?begutachtung=ohne&art=vorlage`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=vorlage`,
   },
   /* The same page for an Initiativantrag (`ityp` 'A'). Art. 41 Abs. 1 B-VG,
    * § 26 Abs. 4 GOG-NR (five members); no Begutachtung: Parliament's
@@ -420,11 +420,11 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?begutachtung=ohne&art=antrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=antrag`,
     // The mark leads to the open Initiativanträge (16.11.2026): they are rows
     // under „Alle Initiativanträge", which holds them alone (`antragRowsOf`), at „Parlament"
     // (`antragStationOf`); „Initiativanträge ohne Entwurf" holds their laws.
-    openHref: `${BUND_PATH}?art=initiativantraege`,
+    openHref: `${BUND_DRAFTS_PATH}?art=initiativantraege`,
   },
   /* § 27 Abs. 1 GOG-NR: a committee's own motion. Parliament lists it as an
    * item of its own (type BUA, 84 in GP XXVII, 18 in XXVIII), and § 23b
@@ -448,7 +448,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'entfaellt', 'stellungnahme', 'durch']),
-    href: `${BUND_PATH}?begutachtung=ohne&art=ausschussantrag`,
+    href: `${BUND_DRAFTS_PATH}?begutachtung=ohne&art=ausschussantrag`,
     // No link behind the mark (16.11.2026): an open Ausschussantrag is a row
     // only under „Alle Arten" — under its own option only where „ohne
     // Entwurf" is evidenced (`choiceAdmitsOpenVorlage`), which no check
@@ -554,7 +554,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: `${BUND_PATH}?art=verordnung`,
+    href: `${BUND_DRAFTS_PATH}?art=verordnung`,
   },
   /* § 9 Abs. 4 WFA-GV counts on Verordnungen for which „ein
    * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils` (memo:
@@ -629,7 +629,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['teils', 'stellungnahme-teils', 'teils', 'teils', 'durch']),
-    href: `${BUND_PATH}?art=staatsvertraege`,
+    href: `${BUND_DRAFTS_PATH}?art=staatsvertraege`,
   },
 
   /* -------------------------------------------------------------- Länder */
@@ -657,7 +657,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'durch', 'durch', 'durch']),
-    href: `${LAENDER_PATH}?art=gesetz`,
+    href: `${LAENDER_DRAFTS_PATH}?art=gesetz`,
   },
   /* `landLawStations`: every Land's law from RIS without a joined draft,
    * whether it came as a Regierungsvorlage or as a motion in the Landtag
@@ -678,7 +678,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: null,
     notFollowed: null,
     cells: row(['entfaellt', 'teils', 'teils', 'durch', 'durch']),
-    href: `${LAENDER_PATH}?begutachtung=ohne&art=landesgesetz`,
+    href: `${LAENDER_DRAFTS_PATH}?begutachtung=ohne&art=landesgesetz`,
   },
   /* A motion of members or of a committee in the Landtag (every Land's
    * constitution or Geschäftsordnung, memo „Wer einen Gesetzesvorschlag in
@@ -792,7 +792,7 @@ export const WEGE: readonly Weg[] = [
     noteLink: LAND_LAW_LINK,
     notFollowed: null,
     cells: row(['durch', 'stellungnahme', 'entfaellt', 'entfaellt', 'durch']),
-    href: `${LAENDER_PATH}?art=verordnung`,
+    href: `${LAENDER_DRAFTS_PATH}?art=verordnung`,
   },
 ]
 
@@ -1056,7 +1056,7 @@ export function wegCellLinkRest(row: Pick<WegMatrixRow, 'label' | 'stationLabels
  * 10.12.2026 (steps 3 and 5 of the EU cycle). Exported for the homepage's
  * doors (`app/utils/doors.ts`, 16.11.2026), which lead to the same two
  * lists. */
-export const EU_FENSTER_HREF = `${EU_PATH}#eu-fenster`
+export const EU_FENSTER_HREF = `${EU_VORHABEN_PATH}#eu-fenster`
 export const EU_BUERGERINITIATIVEN_HREF = EU_ANLIEGEN_PATH
 /* „Richtlinien, die Österreich umzusetzen hat" (`EuUmsetzungList`): where
  * the row „Richtlinie" leads since 16.11.2026. The open feedback windows,
@@ -1066,7 +1066,7 @@ const EU_UMSETZUNG_HREF = `${EU_COUNTRY_PATH}#eu-umsetzung`
 
 /** The Bund's drafts that carry out an EU act (the list's `EuFilter`: directives only, so the words say so).
  * The Bund's since 10.12.2026, when each level got a list of its own; the label names whose list it opens. */
-export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe des Bundes, die EU-Recht umsetzen', href: `${BUND_PATH}?eu=umsetzung` } as const
+export const EU_IMPLEMENTING_LIST = { label: 'Entwürfe des Bundes, die EU-Recht umsetzen', href: `${BUND_DRAFTS_PATH}?eu=umsetzung` } as const
 
 /**
  * A. The national matrices as `WegMatrix`: the five stations, once for the
@@ -1677,7 +1677,7 @@ export const WEGE_PAGE: WegePage = {
 
 /**
  * The EU's group, for a link from the EU's own pages (10.12.2026): „So
- * entsteht EU-Recht: Wege der Gesetzgebung in der EU" on `/eu`, and an EU
+ * entsteht EU-Recht: Wege der Gesetzgebung in der EU" on `/eu/vorhaben`, and an EU
  * object's „Alle Wege im Überblick" where its kind has no row. Its words
  * name what the anchor opens, the EU's ways, not the page.
  */

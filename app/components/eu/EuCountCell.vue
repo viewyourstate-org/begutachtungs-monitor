@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A count in its column of an EU list on `/eu` (`app/utils/euCountCell.ts`):
+ * A count in its column of an EU list on `/eu-recht` (`app/utils/euCountCell.ts`):
  * the cell of the dense row from `md` up, where the draft list keeps its
  * Stellungnahmen (`entry-col-count`). Below `md` the row is a card and says
  * the observation in words itself (`cell.said`), so the cell is not drawn.

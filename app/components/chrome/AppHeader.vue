@@ -1,15 +1,7 @@
 <script setup lang="ts">
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { DATEN_PAGES, DATEN_PATH } from '#shared/utils/daten'
-import {
-  BUND_PATH,
-  EU_PATH,
-  LAENDER_PATH,
-  SITE_LEVEL_LABEL_DE,
-  SITE_LEVELS,
-  levelOfPath,
-  type SiteLevel,
-} from '#shared/utils/levelPaths'
+import { SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS, levelOfPath } from '#shared/utils/levelPaths'
 
 const route = useRoute()
 
@@ -23,8 +15,10 @@ const route = useRoute()
  * order a law travels: the EU act, the federal draft, the Land's law. With
  * Austria alone the EU is the top of one ladder, no longer a jurisdiction
  * beside the countries. Anliegen have no label of their own because they
- * exist at every level: a link row under the header of the EU's and the
- * Bund's first page (`LevelDoors`, 10.12.2026) leads to them. A level's label is
+ * exist at every level: each level's label leads to the level's own page
+ * (10.12.2026), which names its Anliegen beside its lists, with the rows
+ * that end next. No dropdown: collapsed on a phone, and with no room to
+ * say what a page is (`docs/decisions/ui.md`). A level's label is
  * current on every page of its level (`levelOfPath`): its lists and each
  * single draft, law, Anliegen or act, so a Salzburg draft marks „Länder".
  * „Wege" is current on both routes pages, the EU's too.
@@ -37,12 +31,10 @@ const route = useRoute()
  */
 type NavItem = { label: string; to: string; current: (path: string) => boolean }
 
-const LEVEL_PATH: Record<SiteLevel, string> = { eu: EU_PATH, bund: BUND_PATH, laender: LAENDER_PATH }
-
 const navItems: readonly NavItem[] = [
   ...SITE_LEVELS.map((level) => ({
     label: SITE_LEVEL_LABEL_DE[level],
-    to: LEVEL_PATH[level],
+    to: SITE_LEVEL_PATH[level],
     current: (path: string) => levelOfPath(path) === level,
   })),
   { label: 'Wege', to: '/wege', current: (path: string) => levelOfPath(path) === 'wege' },

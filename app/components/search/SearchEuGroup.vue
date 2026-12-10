@@ -3,13 +3,13 @@
  * The EU's lists on `/suche`, under the level's heading „EU" (10.12.2026):
  * the windows of the Commission's portal, the directives to transpose, the
  * acts drafts implement, the acts drafts only restate — the four lists of
- * `/eu` — and the European Citizens' Initiatives, a page of their own
+ * `/eu/vorhaben` and `/eu-recht` — and the European Citizens' Initiatives, a page of their own
  * (`/eu/anliegen`). Each stays an answer of its own, by its list's view
  * function and `haystack` (`siteSearch.ts`), each link onto its list with
  * the term set (`?q=`, read by every list there on arrival).
  *
  * The two act lists count with every source, the Bund and all nine Länder,
- * as `/eu` shows them: there is no choice of sources to follow any more
+ * as `/eu-recht` shows them: there is no choice of sources to follow any more
  * (`actSearch`).
  *
  * A list with hits stands as a box; the lists without a hit share one line;

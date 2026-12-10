@@ -13,7 +13,7 @@
  * name — „Entwürfe und Gesetze" under „Bund" and again under „Länder" —
  * and the level says whose it is. There is no choice of sources on this
  * page any more: the Bund's drafts and the Länder's are two lists, as they
- * are two pages, and the EU's acts count with every source, as `/eu` does.
+ * are two pages, and the EU's acts count with every source, as `/eu-recht` does.
  *
  * THE SAME ROWS AS THE LIST. Every group is computed by its list's own
  * code: the drafts by `useDraftList` with the list's sources
@@ -29,7 +29,7 @@ import type { EuActSummary, LandCode } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { LAND_CODES } from '#shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { listDe } from './geltendeFassung'
 import { formatNumberDe } from '#shared/utils/format'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -112,7 +112,7 @@ export interface SearchGroup {
 const EU_LIST = 'dieser Liste'
 
 /**
- * Every list, top down: the EU's (the Commission's windows on `/eu`, the
+ * Every list, top down: the EU's (the Commission's windows on `/eu/vorhaben`, the
  * three lists of „EU-Recht in Österreich", `EU_COUNTRY_PATH`, then the
  * Citizens' Initiatives on `/eu/anliegen`, 10.12.2026), the
  * Bund's drafts and its Anliegen, the Länder's drafts. The Anliegen link
@@ -120,14 +120,14 @@ const EU_LIST = 'dieser Liste'
  * default shows the open ones only (`SearchAnliegenGroup`).
  */
 export const SEARCH_GROUPS: readonly SearchGroup[] = [
-  { id: 'fenster', level: 'eu', heading: EU_FENSTER_DE.heading, path: EU_PATH, anchor: 'eu-fenster', list: EU_LIST },
+  { id: 'fenster', level: 'eu', heading: EU_FENSTER_DE.heading, path: EU_VORHABEN_PATH, anchor: 'eu-fenster', list: EU_LIST },
   { id: 'umsetzung', level: 'eu', heading: EU_UMSETZUNG_DE.heading, path: EU_COUNTRY_PATH, anchor: 'eu-umsetzung', list: EU_LIST },
   { id: 'akte', level: 'eu', heading: EU_MAP_HEADING_DE, path: EU_COUNTRY_PATH, anchor: 'eu-akte-heading', list: EU_LIST },
   { id: 'wiederholt', level: 'eu', heading: EU_RESTATING_DE.heading, path: EU_COUNTRY_PATH, anchor: 'eu-wiederholt-heading', list: EU_LIST },
   { id: 'eci', level: 'eu', heading: EU_ECI_LIST_DE.heading, path: EU_ANLIEGEN_PATH, anchor: null, list: EU_LIST },
-  { id: 'bund-entwuerfe', level: 'bund', heading: SEARCH_DE.drafts.heading, path: BUND_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[BUND_PATH]}` },
+  { id: 'bund-entwuerfe', level: 'bund', heading: SEARCH_DE.drafts.heading, path: BUND_DRAFTS_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH]}` },
   { id: 'bund-anliegen', level: 'bund', heading: ANLIEGEN_SECTION_DE, path: BUND_ANLIEGEN_PATH, anchor: null, list: 'den Anliegen', query: { alle: '1' } },
-  { id: 'laender-entwuerfe', level: 'laender', heading: SEARCH_DE.drafts.heading, path: LAENDER_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[LAENDER_PATH]}` },
+  { id: 'laender-entwuerfe', level: 'laender', heading: SEARCH_DE.drafts.heading, path: LAENDER_DRAFTS_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH]}` },
 ]
 
 /** The levels as the page heads them, each with its lists. */
@@ -146,7 +146,7 @@ export function searchGroupLink(group: SearchGroup, q: string): { path: string; 
 /**
  * The sources of the two draft lists, as their pages have them: the Bund
  * alone, and the nine Länder without the Bund. Fixed: the source is the
- * page (`/bund`, `/laender`), there is no choice to read.
+ * page (`/bund/entwuerfe`, `/laender/alle`), there is no choice to read.
  */
 export const SEARCH_DRAFT_SOURCES: Record<'bund-entwuerfe' | 'laender-entwuerfe', { bund: boolean; laender: readonly LandCode[] }> = {
   'bund-entwuerfe': { bund: true, laender: [] },
@@ -207,7 +207,7 @@ export function umsetzungSearch(view: EuUmsetzungView | null, q: string): EuSear
 
 /**
  * The acts drafts implement, and apart the acts they only restate, with
- * every source, as `/eu` lists them (10.12.2026): the Bund's drafts and
+ * every source, as `/eu-recht` lists them (10.12.2026): the Bund's drafts and
  * all nine Länder's. Until then they followed the site's source choice
  * (`filterEuActs`); with every source that filter keeps every act, since
  * an act stands in the map only through a draft of the Bund or a Land, so

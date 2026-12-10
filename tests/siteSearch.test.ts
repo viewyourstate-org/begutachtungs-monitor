@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
 import { LAND_CODES } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_PATH, LAENDER_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
 import { EU_FENSTER_DE } from '../app/utils/euFenster'
 import { EU_MAP_HEADING_DE, EU_RESTATING_DE } from '../app/utils/euKarte'
@@ -16,14 +16,14 @@ import { SEARCH_DE, SEARCH_DRAFT_SOURCES, SEARCH_GROUPS, SEARCH_LEVELS, actSearc
 describe('the site search groups', () => {
   it('stand by level, top down, with their names, lists and anchors', () => {
     expect(SEARCH_GROUPS.map((g) => [g.level, g.heading, g.path, g.anchor])).toEqual([
-      ['eu', EU_FENSTER_DE.heading, EU_PATH, 'eu-fenster'],
+      ['eu', EU_FENSTER_DE.heading, EU_VORHABEN_PATH, 'eu-fenster'],
       ['eu', EU_UMSETZUNG_DE.heading, EU_COUNTRY_PATH, 'eu-umsetzung'],
       ['eu', EU_MAP_HEADING_DE, EU_COUNTRY_PATH, 'eu-akte-heading'],
       ['eu', EU_RESTATING_DE.heading, EU_COUNTRY_PATH, 'eu-wiederholt-heading'],
       ['eu', EU_ECI_LIST_DE.heading, EU_ANLIEGEN_PATH, null],
-      ['bund', SEARCH_DE.drafts.heading, BUND_PATH, null],
+      ['bund', SEARCH_DE.drafts.heading, BUND_DRAFTS_PATH, null],
       ['bund', ANLIEGEN_SECTION_DE, BUND_ANLIEGEN_PATH, null],
-      ['laender', SEARCH_DE.drafts.heading, LAENDER_PATH, null],
+      ['laender', SEARCH_DE.drafts.heading, LAENDER_DRAFTS_PATH, null],
     ])
   })
 
@@ -34,11 +34,11 @@ describe('the site search groups', () => {
   })
 
   it('link into their list with the term set', () => {
-    expect(searchGroupLink(searchGroup('fenster'), 'Wasser')).toEqual({ path: EU_PATH, query: { q: 'Wasser' }, hash: '#eu-fenster' })
+    expect(searchGroupLink(searchGroup('fenster'), 'Wasser')).toEqual({ path: EU_VORHABEN_PATH, query: { q: 'Wasser' }, hash: '#eu-fenster' })
     expect(searchGroupLink(searchGroup('eci'), 'Wasser')).toEqual({ path: EU_ANLIEGEN_PATH, query: { q: 'Wasser' } })
-    expect(searchGroupLink(searchGroup('bund-entwuerfe'), 'Wasser')).toEqual({ path: BUND_PATH, query: { q: 'Wasser' } })
+    expect(searchGroupLink(searchGroup('bund-entwuerfe'), 'Wasser')).toEqual({ path: BUND_DRAFTS_PATH, query: { q: 'Wasser' } })
     expect(searchGroupLink(searchGroup('bund-anliegen'), 'Wasser')).toEqual({ path: BUND_ANLIEGEN_PATH, query: { q: 'Wasser', alle: '1' } })
-    expect(searchGroupLink(searchGroup('laender-entwuerfe'), 'Wasser')).toEqual({ path: LAENDER_PATH, query: { q: 'Wasser' } })
+    expect(searchGroupLink(searchGroup('laender-entwuerfe'), 'Wasser')).toEqual({ path: LAENDER_DRAFTS_PATH, query: { q: 'Wasser' } })
   })
 
   it('never link to a list address the levels replaced', () => {

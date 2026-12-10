@@ -97,7 +97,7 @@ export function useDraftFilters(sources: {
   /**
    * Carry the reader's choice of sources (`?quellen=`) along when a filter
    * URL is written (default). Off on the lists whose page fixes its sources
-   * (10.12.2026, `/bund`, `/laender`, a Land's list): the address names
+   * (10.12.2026, `/bund/entwuerfe`, `/laender/alle`, a Land's list): the address names
    * the sources there, so the parameter is neither written nor kept.
    */
   keepSources?: boolean
