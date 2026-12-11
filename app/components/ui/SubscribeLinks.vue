@@ -44,33 +44,39 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
          targets are layout, not `tap-target` (29.11.2026): its negative
          margins let a wrapped line's targets cover the lower half of the
          line above and take its clicks. -->
-    <p v-if="source && urls" class="flex flex-wrap items-center gap-x-4 text-sm">
-      <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
-        <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-        {{ subscribeLineLabelDe(source) }}:
-      </span>
-      <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
+    <!-- The list's form in one <template>: the ministry's line inside it,
+         so the `v-else` below answers this condition and not the ministry's
+         (11.12.2026: placed between them, it showed the home page's link
+         under the Bund's line whenever no ministry was chosen). -->
+    <template v-if="source && urls">
+      <p class="flex flex-wrap items-center gap-x-4 text-sm">
+        <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
+          <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          {{ subscribeLineLabelDe(source) }}:
+        </span>
+        <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
            operating system hands it to Apple Calendar or Outlook and the tab
            stays here, so `_blank` would only leave an empty tab behind
            (Chrome), and „neues Fenster" and the ↗ would announce a window
            that never opens. Google and RSS are pages. -->
-      <a :href="urls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
-      <ExternalLink :href="urls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
-      <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
-      <NuxtLink
-        :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
-        class="inline-flex min-h-target items-center link-quiet"
-      >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
-    </p>
-    <!-- Its own line under the Bund's, with the same three links: the
+        <a :href="urls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
+        <ExternalLink :href="urls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
+        <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
+        <NuxtLink
+          :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
+          class="inline-flex min-h-target items-center link-quiet"
+        >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
+      </p>
+      <!-- Its own line under the Bund's, with the same three links: the
          filter is the moment somebody decides „dieses Ministerium verfolge
          ich", and one more link at the line's end did not say which. -->
-    <p v-if="ministryUrls" class="flex flex-wrap items-center gap-x-4 text-sm">
-      <span class="inline-flex min-h-target items-center pl-6 font-medium text-ink">{{ SUBSCRIBE_DE.ministryLine }}:</span>
-      <a :href="ministryUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
-      <ExternalLink :href="ministryUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
-      <ExternalLink :href="ministryUrls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
-    </p>
+      <p v-if="ministryUrls" class="flex flex-wrap items-center gap-x-4 text-sm">
+        <span class="inline-flex min-h-target items-center pl-6 font-medium text-ink">{{ SUBSCRIBE_DE.ministryLine }}:</span>
+        <a :href="ministryUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
+        <ExternalLink :href="ministryUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
+        <ExternalLink :href="ministryUrls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
+      </p>
+    </template>
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->
     <NuxtLink
       v-else
