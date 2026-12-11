@@ -201,18 +201,19 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-2 text-ink-secondary">
         {{ DE.lede }}
       </p>
+      <!-- The whole list, closed drafts included (11.12.2026): it spans
+           every block below, from Begutachtung to Bundesgesetzblatt, so it
+           stands in the page's head rather than under one of them, first:
+           the level's own list before the explainer. -->
+      <p class="mt-3">
+        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+      </p>
       <!-- How a law comes about on this level, with the intro that says
            what the level is: the level's group on `/wege`. -->
-      <p class="mt-3">
+      <p class="mt-1">
         <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
           {{ DE.wegeLink.label }} →
         </NuxtLink>
-      </p>
-      <!-- The whole list, closed drafts included (11.12.2026): it spans
-           every block below, from Begutachtung to Bundesgesetzblatt, so it
-           stands in the page's head rather than under one of them. -->
-      <p class="mt-1">
-        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>
     </header>
 

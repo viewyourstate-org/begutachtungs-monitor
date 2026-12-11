@@ -670,7 +670,7 @@ the reasoning in full stands in that component's header comment.
   (`/wege`), and clash with „Wo am meisten mitgeredet wurde"; and not the
   stations as blocks of their own, which named one task twice. The whole
   list, „Alle Entwürfe des Bundes, auch abgeschlossene", stands in the
-  page's head under the link to `/wege`: it spans every block, and at
+  page's head, above the link to `/wege`: it spans every block, and at
   the end of „Stellung nehmen" its „abgeschlossene" contradicted the
   block; in „Was aus den Entwürfen wurde" it would stand beside the
   ranking's „Alle … Ministerialentwürfe", nearly the same list.
