@@ -88,15 +88,17 @@ const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
        ends and the footer stands apart from the content without being the
        heaviest block on it. A dark band, as most civic sites have, was
        mocked and turned down for that reason: under a light header the
-       colophon outweighed the page. Two columns from `sm`: the invitation
+       colophon outweighed the page. For the same reason the heading stands
+       one step above the body text and below the titles of the start
+       page's cards: at their size it read as one more door. Two columns from `sm`: the invitation
        on the left, the links on the right, then the one statement under a
        hairline. -->
   <footer class="border-t border-hairline bg-surface">
     <div class="h-0.75 bg-mark" aria-hidden="true" />
-    <div class="page-frame pt-12 pb-8 sm:pt-14">
+    <div class="page-frame pt-8 pb-8 sm:pt-10">
       <div class="flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
         <div class="max-w-[30rem] flex-[1_1_22rem]">
-          <h2 class="text-2xl leading-tight font-semibold text-ink">{{ COOPERATION_DE.heading }}</h2>
+          <h2 class="text-lg leading-snug font-semibold text-ink">{{ COOPERATION_DE.heading }}</h2>
           <p class="mt-2 leading-relaxed text-ink-secondary">{{ COOPERATION_DE.line }}</p>
           <p class="mt-4 font-medium">
             <a :href="contact.mailtoWith(COOPERATION_DE.subject)" class="link-inline whitespace-nowrap">{{ contact.email }}</a>
