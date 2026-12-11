@@ -403,7 +403,7 @@ jobs:
                 "@$MENTION — the reader refused a Volksbegehren's Wortlaut at $now." \
                 "**Volksbegehren:** $(field refused)" \
                 "**Probe:** $RUN_URL" \
-                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`) and raise the cache name \`volksbegehren-beilage-vN\` in \`anliegenService.ts\`, or the old refusal stays cached for up to a week; or leave it refused. Closes itself when no Volksbegehren of the period is refused."))
+                "The page shows the count and „Nicht lesbar: der Wortlaut …“ meanwhile. The reason names the guard: \`no-opening\`, \`empty\` or \`no-boundary\` mean the Beilage's form changed; \`too-long\`, \`address\` or \`personal\` that the cut may have passed the Bevollmächtigte. Open the Beilage, then adjust \`server/utils/parliament/volksbegehrenWortlaut.ts\` with a fixture of the new form (\`tests/fixtures/volksbegehren/\`) and raise the cache name \`volksbegehren-beilage-vN\` in \`anliegenService.ts\`, or the old refusal stays cached for up to a week; or leave it refused. Closes itself when no Volksbegehren of the period is refused.")
               gh issue create --repo "$GITHUB_REPOSITORY" --label "$VB_LABEL" \
                 --title "$(field title)" --body "$body"
               ;;
