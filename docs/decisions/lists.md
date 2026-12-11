@@ -247,8 +247,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   `app/utils/subscribe.ts`). `/abonnieren` holds every source's calendar
   and feed, a section with an anchor each, and says what each kind of link
   does; `/ueber#subscribe` points there. The Bund's list and a Land's list
-  carry their source's three links in one line, nothing to open, and „Andere
-  Quellen und Erklärung" to the source's anchor; the home page and
+  carry their source's three links in one line, nothing to open, under a
+  label that names the source in the title's words („Fristen des Landes
+  Burgenland abonnieren", „Fristen des Bundes abonnieren"; „Fristen
+  abonnieren" alone, over the Land chooser, could read as every Land or
+  the chosen one), and „Andere Quellen und Erklärung" to the source's
+  anchor; the home page and
   `/laender/alle`, which show several sources, carry one blue link to the
   page. Rejected: the fold of all eleven sources on every page (until
   11.12.2026). Its summary was black text behind a chevron and read as

@@ -10,7 +10,6 @@
  * that read as „Weiterlesen".
  */
 import { LAND_SLUG, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
-import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 export const SUBSCRIBE_PATH = '/abonnieren'
 
@@ -19,15 +18,24 @@ export function subscribeAnchorOf(source: SourceCode): string {
   return source === 'bund' ? 'bund' : LAND_SLUG[source]
 }
 
+/**
+ * The label of a list's line: the source by the words of the page's title
+ * („Entwürfe des Landes Burgenland"), so the line says by itself that it
+ * subscribes to this source only (11.12.2026: „Fristen abonnieren" alone,
+ * over the Land chooser, could read as every Land or the chosen one).
+ */
+export function subscribeLineLabelDe(source: SourceCode): string {
+  return source === 'bund' ? 'Fristen des Bundes abonnieren' : `Fristen des Landes ${SOURCE_NAME[source]} abonnieren`
+}
+
 /** A source's name in a row: „Bund", „Land Tirol". */
 export function subscribeSourceNameDe(source: SourceCode): string {
   return source === 'bund' ? 'Bund' : `Land ${SOURCE_NAME[source]}`
 }
 
 export const SUBSCRIBE_DE = {
-  /** The link on a page of several sources, and the line's label before a colon. */
+  /** The link on a page of several sources. */
   link: 'Fristen abonnieren: Kalender oder RSS',
-  lineLabel: PAGE_NAME_DE[SUBSCRIBE_PATH],
   /** After the line's links: the page with the other sources and what each link does. */
   more: 'Andere Quellen und Erklärung',
   apple: 'Apple/Outlook-Kalender',

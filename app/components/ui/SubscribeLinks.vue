@@ -7,7 +7,7 @@
  *
  * Two forms, by what the page shows (11.12.2026, `app/utils/subscribe.ts`):
  * - `source` given (the Bund's list, a Land's list): that source's links in
- *   one line, nothing to open, and a link to `/abonnieren` for the others
+ *   one line, its label naming the source, nothing to open, and a link to `/abonnieren` for the others
  *   and for what each link does.
  * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
  *   Several sources times three links do not fit a line, and the page says
@@ -20,7 +20,7 @@
  */
 import type { SourceCode } from '#shared/utils/laender'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
-import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf } from '~/utils/subscribe'
+import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf, subscribeLineLabelDe } from '~/utils/subscribe'
 
 const props = defineProps<{
   source?: SourceCode
@@ -44,7 +44,7 @@ const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : 
     <p v-if="source && urls" class="flex flex-wrap items-center gap-x-4 text-sm">
       <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
         <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-        {{ SUBSCRIBE_DE.lineLabel }}:
+        {{ subscribeLineLabelDe(source) }}:
       </span>
       <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
            operating system hands it to Apple Calendar or Outlook and the tab
