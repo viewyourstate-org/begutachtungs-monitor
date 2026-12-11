@@ -98,6 +98,16 @@ describe('klassifiziere', () => {
     expect(k('/entwuerfe/XXVIII/88/frist.ics', 'text/calendar')).toEqual({ klasse: 'frist-kalender' })
   })
 
+  it('counts a Grundsatzgesetz\'s page and a Landesgesetz\'s page each under a class of its own (11.12.2026)', () => {
+    expect(k('/bundesrecht/2026/5')).toEqual({ klasse: 'grundsatzgesetz' })
+    expect(k('/bundesrecht/2026/5/')).toEqual({ klasse: 'grundsatzgesetz' })
+    expect(k('/entwuerfe/salzburg/lgbl/2026/57')).toEqual({ klasse: 'landesgesetz' })
+    expect(k('/entwuerfe/Tirol/LGBl/2024/3')).toEqual({ klasse: 'landesgesetz' })
+    // Another depth, or a slug that names no Land, stays where it was.
+    expect(k('/bundesrecht/2026')).toEqual({ klasse: 'sonstige' })
+    expect(k('/entwuerfe/nirgendwo/lgbl/2026/57')).toEqual({ klasse: 'sonstige' })
+  })
+
   it('counts the list of Anliegen as anliegen, and every item page as anliegen-gegenstand, whatever the kind', () => {
     expect(k('/bund/anliegen')).toEqual({ klasse: 'anliegen' })
     expect(k('/bund/anliegen/?art=petition')).toEqual({ klasse: 'anliegen' })

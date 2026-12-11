@@ -51,6 +51,14 @@ export const KLASSEN = [
   // ausschussantrag, …; decision 10 of 14.11.2026). The days before
   // 14.11.2026 counted these pages as `sonstige` and stay so.
   'vorlage-bund',
+  // The page of a Grundsatzgesetz, `/bundesrecht/<year>/<nr>`: which Länder
+  // drafts carry it out. The days before 11.12.2026 counted it as
+  // `sonstige` and stay so.
+  'grundsatzgesetz',
+  // The page of a Landesgesetz without a draft in the register,
+  // `/entwuerfe/<land>/lgbl/<year>/<nr>`, with no Land code, as the Länder's
+  // lists. The days before 11.12.2026 counted it as `sonstige` and stay so.
+  'landesgesetz',
   // The list of Anliegen an den Bund, `/anliegen` until 10.12.2026 and
   // `/bund/anliegen` since, under the same key; and the page of one,
   // `/anliegen/<gp>/<kind>/<nr>`, whatever the kind (Petition,
@@ -214,6 +222,8 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
   if (parts[0] === 'entwuerfe') {
     const rest = parts.slice(1)
     if (rest.at(-1) === 'frist.ics' && (rest.length === 2 || rest.length === 3)) return { klasse: 'frist-kalender' }
+    // `/entwuerfe/<land>/lgbl/<year>/<nr>`: a Landesgesetz's own page.
+    if (rest.length === 4 && rest[1] === 'lgbl' && LAND_BY_SLUG.has(rest[0]!)) return { klasse: 'landesgesetz' }
     // A Land's static directory wins over `[gp]/[inr]`, as in the router.
     if (rest.length === 2) {
       const land = LAND_BY_SLUG.get(rest[0]!)
@@ -225,6 +235,9 @@ export function klassifiziere(path: string, contentType?: string | null): Treffe
     // the router knows (`itemKindOfSegment`) — the path is lowercased here.
     if (rest.length === 3 && itemKindOfSegment(rest[1]!) !== null) return { klasse: 'vorlage-bund' }
   }
+
+  // A Grundsatzgesetz's page, `/bundesrecht/<year>/<nr>`.
+  if (parts[0] === 'bundesrecht' && parts.length === 3) return { klasse: 'grundsatzgesetz' }
 
   // A Land's list, `/laender/<slug>`: a slug the router does not know is a
   // 404 and never counted. `/laender/alle` is fixed above.
