@@ -83,10 +83,10 @@ const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
 </script>
 
 <template>
-  <!-- The header's mirror (maintainer, 11.12.2026): its surface, its
-       hairline and its marker rule, so the page is framed alike at both
-       ends and the footer stands apart from the content without being the
-       heaviest block on it. A dark band, as most civic sites have, was
+  <!-- The header's surface and hairline (maintainer, 11.12.2026), so the
+       footer stands apart from the content without being the heaviest
+       block on it. Not its yellow marker rule: that stands in the header
+       only (maintainer, 11.12.2026). A dark band, as most civic sites have, was
        mocked and turned down for that reason: under a light header the
        colophon outweighed the page. For the same reason the heading stands
        one step above the body text and below the titles of the start
@@ -94,7 +94,6 @@ const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
        on the left, the links on the right, then the one statement under a
        hairline. -->
   <footer class="border-t border-hairline bg-surface">
-    <div class="h-0.75 bg-mark" aria-hidden="true" />
     <div class="page-frame pt-8 pb-8 sm:pt-10">
       <div class="flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
         <div class="max-w-[30rem] flex-[1_1_22rem]">
