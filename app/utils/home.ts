@@ -77,7 +77,7 @@ export const HOME_DE = {
   /** Under each level's name, what is behind it: its page's parts. */
   tiles: {
     eu: `Vorhaben der Kommission, Bürgerinitiativen, EU-Recht in ${EU_MEMBER_STATE_NAME_DE}`,
-    bund: 'Entwürfe der Ministerien und was aus ihnen wurde, Anliegen an den Bund',
+    bund: 'Entwürfe der Ministerien, Stellungnahmen bis ins Parlament, Anliegen an den Bund',
     laender: 'Entwürfe der neun Länder und was aus ihnen wurde',
   } satisfies Record<SiteLevel, string>,
 } as const

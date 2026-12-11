@@ -28,7 +28,7 @@ describe('the tiles and the quiet line', () => {
   it('say under each level what is behind it, in the approved words', () => {
     expect(HOME_TILES.map((t) => t.note)).toEqual([
       'Vorhaben der Kommission, Bürgerinitiativen, EU-Recht in Österreich',
-      'Entwürfe der Ministerien und was aus ihnen wurde, Anliegen an den Bund',
+      'Entwürfe der Ministerien, Stellungnahmen bis ins Parlament, Anliegen an den Bund',
       'Entwürfe der neun Länder und was aus ihnen wurde',
     ])
   })
