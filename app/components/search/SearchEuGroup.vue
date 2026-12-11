@@ -64,9 +64,7 @@ const none = computed(() => answers.value.filter((a) => a.hits?.length === 0))
         <SearchHitList :hits="hits!.slice(0, SEARCH_HITS_SHOWN)" :query="query" :heading-level="4" />
       </ListBox>
       <p class="mt-3 text-sm">
-        <NuxtLink :to="searchGroupLink(group, query)" class="link-inline font-medium">
-          {{ SEARCH_DE.allIn(hits!.length, group.list) }}
-        </NuxtLink>
+        <NuxtLink :to="searchGroupLink(group, query)" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(hits!.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
       </p>
     </section>
     <div class="mt-6 flex flex-col gap-2 text-sm text-ink-muted" aria-live="polite">

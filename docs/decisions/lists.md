@@ -579,6 +579,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   - **The full text of the running Begutachtungen stays on `/bund/entwuerfe`:**
     it costs a request to RIS. The Bund's drafts group says the list
     searches it.
+  - **The link under an answer leads on as every such link does:** quiet at
+    rest, „→" after its words (11.12.2026; it was underlined, without the
+    arrow). The door rows of the empty page keep no arrow, as rows.
   - **A list that could not be read or is still loading says so on its own
     line;** only lists that answered can stand in „Nichts gefunden in: …".
   - **`/eu?q=` and `/eu/anliegen?q=` seed every list's field on arrival** and are not
