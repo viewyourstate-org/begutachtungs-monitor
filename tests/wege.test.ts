@@ -747,7 +747,7 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
       const f = draftFiltersFromQuery(Object.fromEntries(params))
       expect(f.status).toBe('open')
       expect(f.stations).toHaveLength(1)
-      expect(stationTabsFor(f.art).find((t) => t.value === f.stations[0])?.disabled).toBeFalsy()
+      expect(stationTabsFor(f.art, href.startsWith(`${BUND_DRAFTS_PATH}?`) ? 'bund' : 'land').find((t) => t.value === f.stations[0])?.disabled).toBeFalsy()
       // No topic in these links: every value a string (`draftUrlQuery`).
       const own = new URLSearchParams(draftUrlQuery(f) as Record<string, string>)
       own.forEach((v, k) => expect(params.get(k)).toBe(v))

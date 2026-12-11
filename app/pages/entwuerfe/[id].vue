@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BUND_BACK_DE } from '#shared/utils/levelPaths'
+import { BUND_BACK_DE, WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { LONG_TITLE_CLAMP_CHARS, ledeLongTitle } from '~/utils/longTitle'
@@ -123,7 +123,7 @@ const euTimelineCtx = computed<EuTimelineContext | null>(() => (data.value
 /** The map card's way out: the overview of all paths, with this draft's own row marked. */
 const wegLink = computed(() => {
   const id = data.value ? wegFor({ source: 'ris', kind: data.value.kind }) : null
-  return id ? wegHref(id) : '/wege'
+  return id ? wegHref(id) : WEGE_PATH
 })
 
 /* The long title as the lede: what the heading does not already say, clamped when long. */

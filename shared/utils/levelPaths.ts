@@ -44,6 +44,15 @@ export const BUND_PATH = '/bund'
 export const LAENDER_PATH = '/laender'
 export const EU_PATH = '/eu'
 
+/**
+ * The page of ways, „Wege der Gesetzgebung": the EU's, the Bund's and the
+ * Länder's (10.12.2026; the EU's stood at `/eu-recht/wege` from
+ * 16.11.2026, now a 301 here). Beside the levels' pages: the header links
+ * it after them, and shared code names it too (`levelOfPath`,
+ * `MOVED_PAGES`, `PAGE_NAME_DE`).
+ */
+export const WEGE_PATH = '/wege'
+
 /** A level's page, by its level: the header's links. */
 export const SITE_LEVEL_PATH: Readonly<Record<SiteLevel, string>> = { eu: EU_PATH, bund: BUND_PATH, laender: LAENDER_PATH }
 
@@ -163,8 +172,8 @@ const DRAFTS_PATH = '/entwuerfe'
 /** The Bund's consolidated laws (`/bundesrecht/2026/5`). */
 const BUNDESRECHT_PATH = '/bundesrecht'
 
-/** `path` is `base` or an address below it. */
-function isAtOrBelow(path: string, base: string): boolean {
+/** `path` is `base` or an address below it: where a header label is current (`levelOfPath`, `AppHeader`). */
+export function isAtOrBelow(path: string, base: string): boolean {
   return path === base || path.startsWith(`${base}/`)
 }
 
@@ -183,7 +192,7 @@ export function levelOfPath(path: string): SiteLevel | 'wege' | null {
   const p = path.replace(/[?#].*$/, '').replace(/\/+$/, '') || '/'
 
   // One page of ways since 10.12.2026; the EU's, `/eu-recht/wege`, redirects there.
-  if (isAtOrBelow(p, '/wege')) return 'wege'
+  if (isAtOrBelow(p, WEGE_PATH)) return 'wege'
   if (isAtOrBelow(p, EU_PATH) || isAtOrBelow(p, EU_BASE_PATH)) return 'eu'
   if (isAtOrBelow(p, LAENDER_PATH)) return 'laender'
   if (LAND_CODES.some((land) => isAtOrBelow(p, `${DRAFTS_PATH}/${LAND_SLUG[land]}`))) return 'laender'

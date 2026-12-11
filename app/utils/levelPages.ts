@@ -27,10 +27,14 @@
  * the function that list counts with (`anliegenOpenCount`, `euFensterView`,
  * `euEciListView`, `euUmsetzungRunningCount`). The homepage's tile of a
  * level states the same number by the same function (`fensterPreview`,
- * `bundOpenTotal`, `laenderOpenCountOf`), so the two cannot drift.
+ * `bundOpenTotal`, `laenderOpenCountOf`) and waits as long for it
+ * (`LEVEL_BUDGET_MS`), so the two cannot drift.
  *
  * A preview keeps its rows and its count only (`useLateFetch`'s
- * `transform`), so the page's payload never carries a list.
+ * `transform`): of a source whose rows merge with another's, its own first
+ * rows (`firstRowsOf`). So the page's payload carries no whole list, save
+ * one: the open Initiativanträge, whose rows on `/bund` depend on another
+ * request (`OpenAntraege`).
  *
  * All German copy of the three pages stands here; the names of pages come
  * from their registries (`LEVEL_PAGE_NAME_DE`, `EU_PAGE_TITLE_DE`), never
@@ -44,8 +48,10 @@ import type {
   AntragRow,
   ClosedOutcome,
   DashboardEnacted,
+  DashboardPayload,
   DashboardSecondRound,
   DashboardLaender,
+  DraftsResponse,
   DraftSummary,
   EuBuergerinitiativenResponse,
   EuFensterResponse,
@@ -54,8 +60,11 @@ import type {
   LandCode,
   LandConsultation,
   LandSourceState,
+  OpenVorlage,
+  RisConsultation,
+  RisConsultationsResponse,
 } from '#shared/types'
-import { antragRow, compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
+import { antragRow, compareRowsByFrist, draftRows, landRow, meRow, risRow, vorlageRow, type DraftListRow } from '#shared/utils/draftOrder'
 import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
 import { countLabelDe, formatDateDe } from '#shared/utils/format'
@@ -72,6 +81,7 @@ import {
   LEVEL_SECTION_NAME_DE,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
+import { antragRouteCitation } from '#shared/utils/motionPath'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
 import {
   ANLIEGEN_LIST_DE,
@@ -88,6 +98,7 @@ import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from '.
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
 import { listDe } from './geltendeFassung'
+import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from './landChoice'
 import { blockStateLine, settledCount } from './lateBlocks'
 import type { ListBoxStatus } from './listState'
 import { SECOND_ROUND_WINDOW } from './spine'
@@ -95,6 +106,56 @@ import { wegeGroupHref } from './wege'
 
 /** The rows a preview shows: the three that end next. */
 export const LEVEL_PREVIEW_ROWS = 3
+
+/**
+ * How long the browser waits for each endpoint a level's page asks
+ * (11.12.2026), in one place: the homepage's tile of a level asks the same
+ * endpoints with the same budgets, so a tile never calls a source
+ * unavailable that its level's page would still have waited for. Until
+ * then the homepage gave the Länder 6 s and `/laender` 30 s.
+ */
+export const LEVEL_BUDGET_MS = {
+  /* The EU: the portal, the register and the Cellar, 20 s each. */
+  '/api/eu-recht/fenster': 20000,
+  '/api/eu-recht/buergerinitiativen': 20000,
+  '/api/eu-recht/umsetzung': 20000,
+  /* The dashboard's open Ministerialentwürfe, its ranking and its period. */
+  '/api/dashboard': 10000,
+  /* The RIS corpus; warm it is milliseconds. */
+  '/api/ris-drafts': 6000,
+  /* The Ministerialentwürfe the server places at a Parliament station. */
+  '/api/drafts': 10000,
+  '/api/dashboard/zweite-runde': 10000,
+  /* Up to a hundred records read on a cold cache, as the Anliegen. */
+  '/api/antraege': 30000,
+  /* Lists and records together, up to 20 s on the server's side. */
+  '/api/anliegen': 30000,
+  /* The end of the chain is half of what the monitor promises, and a cold
+   * cache must not silence it. */
+  '/api/dashboard/enacted': 10000,
+  '/api/dashboard/outcomes': 10000,
+  /* A cached cut of the Länder's lists, 0.5 s warm. */
+  '/api/dashboard/laender': 4000,
+  /* The choice's budget, as on the Länder's lists: Salzburg's register
+   * needs thirteen seconds cold. */
+  '/api/laender': LAND_CHOICE_BUDGET_MS,
+} as const
+
+/**
+ * The first rows of one source in the list's own order (`compareRowsByFrist`),
+ * as many as a preview shows: what a page keeps of a source whose rows it
+ * merges with another's. The first rows of the merge are always among the
+ * first rows of each part, since `Array.prototype.sort` is stable and the
+ * parts keep their order in the merge; `tests/levelPages.test.ts` holds
+ * the rows against those of the uncut sources.
+ */
+export function firstRowsOf<T>(items: readonly T[], row: (item: T) => DraftListRow): T[] {
+  return items
+    .map((item) => ({ item, row: row(item) }))
+    .sort((a, b) => compareRowsByFrist(a.row, b.row))
+    .slice(0, LEVEL_PREVIEW_ROWS)
+    .map(({ item }) => item)
+}
 
 /* ------------------------------------------------------------------ */
 /* The pages' own words                                                */
@@ -164,7 +225,6 @@ const OPEN_BEGUTACHTUNG_QUERY = '?status=open&station=begutachtung'
 /** Under the open drafts' words for none open, the Bund's and the Länder's. */
 const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begutachtung aufliegen.'
 
-/** What the newest laws' link is „Alle …" of, the Bund's and the Länder's. */
 /** What the link of „Zuletzt Gesetz geworden" is „Alle …" of: the list's tab it opens, by its name (`GAZETTE_NAME`). */
 const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
 
@@ -372,12 +432,18 @@ export const BUND_BLOCKS_DE = {
    * „Wo am meisten mitgeredet wurde": the period's drafts by Stellungnahmen,
    * each with what became of it. Ordered by participation, never by
    * outcome; the number is the period's Ministerialentwürfe behind the link
-   * (`rankedHref`, `rankedLineDe`). Shown only where it has rows.
+   * (`rankedHref`, `rankedLineDe`). Left out only where the answer came
+   * and the period has no rows to rank; while it is on its way or failed,
+   * the box says so (`rankedBoxState`).
    */
   ranked: {
     id: 'bund-mitgeredet',
     heading: 'Wo am meisten mitgeredet wurde',
     noun: 'Ministerialentwürfe',
+    /** The rows come with the dashboard's answer: its wait, in the rows' place (`rankedBoxState`). */
+    loading: 'Entwürfe mit den meisten Stellungnahmen werden geladen …',
+    /** The dashboard's answer failed, as the subject of the gap sentence (`doorFailedDe`). */
+    subject: 'Die Entwürfe mit den meisten Stellungnahmen',
     /** The outcomes on their way, in the box's head (`blockStateLine`). */
     outcomesSubject: 'Was aus den Entwürfen wurde,',
     /** The outcomes failed: a gap sentence's object, as every failure in a box's head. */
@@ -561,6 +627,33 @@ export function bundOpenTotal(ministerial: HalfState, ris: HalfState, ministeria
   return ministerial === 'ready' ? settledCount(ministerialOpen + (ris === 'ready' ? risOpen : 0), [ris]) : undefined
 }
 
+/** A source of the Bund's open box as `/bund` keeps it: its first rows (`firstRowsOf`) and how many it holds. */
+export interface OpenPreview<T> { first: T[]; count: number }
+
+/**
+ * What `/bund` keeps of `/api/dashboard`: the running period, the open
+ * Ministerialentwürfe's first rows and their number, and the ranking's
+ * rows shown.
+ */
+export interface BundDashboardPreview {
+  gp: string
+  open: OpenPreview<DraftSummary>
+  ranked: DashboardPayload['ranked']
+}
+
+export function bundDashboardPreviewOf(r: Pick<DashboardPayload, 'gp' | 'open' | 'ranked'>): BundDashboardPreview {
+  return {
+    gp: r.gp,
+    open: { first: firstRowsOf(r.open, meRow), count: r.open.length },
+    ranked: { ...r.ranked, items: r.ranked.items.slice(0, LEVEL_PREVIEW_ROWS) },
+  }
+}
+
+/** What `/bund` keeps of the RIS half: its first rows and how many are open. */
+export function risPreviewOf(r: Pick<RisConsultationsResponse, 'items'>): OpenPreview<RisConsultation> {
+  return { first: firstRowsOf(r.items, risRow), count: r.items.length }
+}
+
 /** The RIS half failed, as a row's note says it: the gap sentence of the box's head, without its links. */
 export const BUND_RIS_GAP_DE = gapDe('unavailable', `${BUND_BLOCKS_DE.drafts.risGap.object}.`)
 
@@ -571,7 +664,39 @@ export const BUND_RIS_GAP_DE = gapDe('unavailable', `${BUND_BLOCKS_DE.drafts.ris
 /** The two tabs of the Bund's list a Stellungnahme in Parliament stands under. */
 export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
 
-/** What `/bund` keeps of the Initiativanträge: the open ones and the list's notes on them (`antragGapNotes`). */
+/**
+ * What `/bund` keeps of the Ministerialentwürfe the server placed at a tab
+ * (`/api/drafts?status=open&station=…`): their first rows, and the
+ * Initiativanträge the rows of all of them name (`antragRouteCitation`,
+ * 2/ME → 416/A), which the tab does not list twice.
+ */
+export interface MeAtTab { items: DraftSummary[]; named: string[] }
+
+export function meAtTabOf(r: Pick<DraftsResponse, 'items'>): MeAtTab {
+  return {
+    items: firstRowsOf(r.items, meRow),
+    named: r.items.map(antragRouteCitation).filter((c): c is string => c !== null),
+  }
+}
+
+/**
+ * What `/bund` keeps of the Vorlagen open for a Stellungnahme: per tab the
+ * first rows of those standing there (`openVorlagenAtStations` under
+ * „Alle Arten"), and how many could not be read.
+ */
+export interface VorlagenAtTabs { tabs: Record<ParlamentTab, OpenVorlage[]>; unread: number }
+
+export function vorlagenAtTabsOf(r: Pick<DashboardSecondRound, 'items' | 'unread'>): VorlagenAtTabs {
+  const at = (tab: ParlamentTab) => firstRowsOf(openVorlagenAtStations(r.items, [tab], ''), vorlageRow)
+  return { tabs: { rv: at('rv'), parlament: at('parlament') }, unread: r.unread }
+}
+
+/**
+ * What `/bund` keeps of the Initiativanträge: the open ones and the list's
+ * notes on them (`antragGapNotes`). Not cut to the first rows: which of
+ * them the tab lists depends on the Ministerialentwürfe beside them
+ * (`MeAtTab.named`), another request, which may answer later.
+ */
 export interface OpenAntraege { items: AntragRow[]; notes: string[] }
 
 export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
@@ -580,13 +705,13 @@ export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
 
 /**
  * The sources a tab's rows come from, as the Bund's list reads them under
- * „Stellungnahme möglich" and „Alle Arten": the Ministerialentwürfe the
- * server placed at the tab (`/api/drafts?status=open&station=…`), the
- * Vorlagen open for a Stellungnahme, and the open Initiativanträge.
+ * „Stellungnahme möglich" and „Alle Arten", each as `/bund` keeps it: the
+ * Ministerialentwürfe the server placed at the tab, the Vorlagen open for
+ * a Stellungnahme, and the open Initiativanträge.
  */
 export interface ParlamentSources {
-  me: { state: HalfState; items: readonly DraftSummary[] }
-  vorlagen: { state: HalfState; data: Pick<DashboardSecondRound, 'items' | 'unread'> | null }
+  me: { state: HalfState; data: MeAtTab | null }
+  vorlagen: { state: HalfState; data: VorlagenAtTabs | null }
   antraege: { state: HalfState; data: OpenAntraege | null }
 }
 
@@ -625,12 +750,13 @@ export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): Par
     ...(tab === 'parlament' ? [{ state: s.antraege.state, object: DE.failedObject.antraege }] : []),
   ]
   if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { box: { loading: DE.loading }, rows: [], notes: [], empty: null }
-  const me = s.me.state === 'ready' ? s.me.items : []
+  const me = s.me.state === 'ready' ? s.me.data : null
   const vorlagen = s.vorlagen.state === 'ready' && s.vorlagen.data ? s.vorlagen.data : null
   const antraege = tab === 'parlament' && s.antraege.state === 'ready' && s.antraege.data ? s.antraege.data : null
+  const named = new Set(me?.named ?? [])
   const rows = [
-    ...draftRows(me, [], openVorlagenAtStations(vorlagen?.items ?? [], st, '')),
-    ...antraegeAtStations(antraege?.items ?? [], st, 'open', me).map(antragRow),
+    ...draftRows(me?.items ?? [], [], vorlagen?.tabs[tab] ?? []),
+    ...antraegeAtStations(antraege?.items ?? [], st, 'open', []).filter((a) => !named.has(a.citation)).map(antragRow),
   ].sort((a, b) => compareRowsByFrist(a, b))
   const failed = parts.filter((p) => p.state === 'failed')
   if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
@@ -721,6 +847,16 @@ export function rankedLineDe(rankedGp: string | null | undefined, currentGp: str
 }
 
 /**
+ * The ranking's box before it has rows (11.12.2026): its rows come with
+ * the dashboard's answer, so the box waits and fails with it, and asks it
+ * again. Until then the block was left out meanwhile, without a word.
+ */
+export function rankedBoxState(dashboard: HalfState): ListBoxStatus {
+  if (dashboard === 'failed') return { failed: { text: doorFailedDe(BUND_BLOCKS_DE.ranked) } }
+  return dashboard === 'loading' ? { loading: BUND_BLOCKS_DE.ranked.loading } : null
+}
+
+/**
  * The ranking's rows, each with the outcome that belongs to it. A row whose
  * Gegenstand could not be read carries no chip, never „bisher keine
  * Regierungsvorlage"; an open draft has no outcome yet.
@@ -774,6 +910,22 @@ export interface LaenderOpenCount { open: number; unread: UnreadLandSource[] }
 
 export function laenderOpenCountOf(r: Pick<LaenderResponse, 'items' | 'sources'>): LaenderOpenCount {
   return { open: r.items.length, unread: unreadLandSources(LAND_CODES, r.sources) }
+}
+
+/**
+ * What `/laender` keeps of `/api/laender`: the first rows of all nine, the
+ * number its heading states (`laenderOpenCountOf`), and what the choice
+ * „Land" in its head reads (`landChoiceAnswerOf`), so the chips and the
+ * rows still come from one answer.
+ */
+export interface LaenderPagePreview {
+  first: LaenderResponse['items']
+  count: LaenderOpenCount
+  choice: LandChoiceAnswer
+}
+
+export function laenderPagePreviewOf(r: Pick<LaenderResponse, 'items' | 'sources'>): LaenderPagePreview {
+  return { first: firstRowsOf(r.items, landRow), count: laenderOpenCountOf(r), choice: landChoiceAnswerOf(r) }
 }
 
 /** The number in the heading's link: only once the Länder answered. */

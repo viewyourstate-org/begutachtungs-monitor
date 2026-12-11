@@ -26,6 +26,7 @@ import { halfState } from '~/utils/draftFilters'
 import {
   EU_BLOCKS_DE,
   euBlockDe,
+  LEVEL_BUDGET_MS,
   LEVEL_PAGES_DE,
   LEVEL_PREVIEW_ROWS,
   eciPreview,
@@ -43,20 +44,18 @@ const DE = LEVEL_PAGES_DE.eu
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-/* The EU's budget, as the homepage's doors: the portal, the register and the Cellar, 20 s. */
-const EU_TIMEOUT = 20000
 const umsetzung = useLateFetch<LevelPreview<EuUmsetzungRowView>, EuUmsetzungResponse>('/api/eu-recht/umsetzung', () => ({}), {
-  timeout: EU_TIMEOUT,
+  timeout: LEVEL_BUDGET_MS['/api/eu-recht/umsetzung'],
   key: 'level-eu',
   transform: (r) => umsetzungPreview(r, todayIso()),
 })
 const fenster = useLateFetch<LevelPreview<EuFensterRowView>, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
-  timeout: EU_TIMEOUT,
+  timeout: LEVEL_BUDGET_MS['/api/eu-recht/fenster'],
   key: 'level-eu',
   transform: fensterPreview,
 })
 const eci = useLateFetch<LevelPreview<EuEciRowView>, EuBuergerinitiativenResponse>('/api/eu-recht/buergerinitiativen', () => ({}), {
-  timeout: EU_TIMEOUT,
+  timeout: LEVEL_BUDGET_MS['/api/eu-recht/buergerinitiativen'],
   key: 'level-eu',
   transform: eciPreview,
 })

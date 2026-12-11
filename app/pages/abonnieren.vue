@@ -17,7 +17,9 @@
  * months (`subscribeMinistries`): the period's list still names ministries
  * of the government before, whose feeds stay empty. Each has a calendar
  * and a feed (`?ressort=`, 11.12.2026; the calendar learned the scope the
- * feed had). Should the list not load, the group says so and where the
+ * feed had). The list comes late (`useLateFetch`, 11.12.2026): the server
+ * waits two seconds at most for it, and meanwhile the group says it is on
+ * its way. Should it not load, the group says so and where the
  * subscriptions still are, and the rest of the page
  * stands: it touches no other endpoint.
  *
@@ -27,9 +29,13 @@
  */
 import { LAND_CODES, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
+import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import type { SubscribeMinistry } from '#shared/utils/subscribeMinistries'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
+import { useLateFetch } from '~/composables/useLateFetch'
+import { halfState } from '~/utils/draftFilters'
+import { blockStateLine } from '~/utils/lateBlocks'
 import { SUBSCRIBE_DE, subscribeAnchorOf } from '~/utils/subscribe'
 import GapNote from '~/components/ui/GapNote.vue'
 import SubscribeRow from '~/components/ui/SubscribeRow.vue'
@@ -45,12 +51,19 @@ const rowOf = (code: SourceCode, name: string) => ({ code, name, anchor: subscri
 const bund = rowOf('bund', 'Alle Entwürfe des Bundes')
 const laender = LAND_CODES.map((code) => rowOf(code, SOURCE_NAME[code]))
 
-const { data: ministryData, error: ministryError } = await useFetch<{ ministries: SubscribeMinistry[] }>(
+/* Until 11.12.2026 awaited with no deadline, so a cold list held the whole
+ * page. 10 s, as the dashboard's Ministerialentwürfe: it reads the cached
+ * lists of the Bund's feed. */
+const { data: ministryData, error: ministryError } = useLateFetch<{ ministries: SubscribeMinistry[] }>(
   '/api/abonnieren/ministerien',
-  { key: 'abonnieren-ministerien' },
+  () => ({}),
+  { timeout: 10000, key: 'abonnieren' },
 )
+const ministryState = computed(() => halfState(true, ministryData.value, ministryError.value))
 const ministries = computed(() =>
   ministryData.value?.ministries.map((m) => ({ ...m, ...feedUrlsOf(siteUrl, 'bund', m.code) })) ?? null)
+/* While the list is on its way: the lists' words for a block not there yet. */
+const MINISTRY_LOADING = blockStateLine('Die Ministerien', 'plural', 'loading')
 const MINISTRY_GAP = gapDe(
   'unavailable',
   'die Liste der Ministerien. Die Abos eines Ministeriums gibt es auch über den Filter „Ministerien“ auf der Liste der Entwürfe des Bundes.',
@@ -91,7 +104,7 @@ const MINISTRY_GAP = gapDe(
         in den letzten zwölf Monaten einen Entwurf in Begutachtung geschickt
         haben; die Abos jedes anderen gibt es über den Filter „Ministerien“
         auf der
-        <NuxtLink to="/bund/entwuerfe" class="link-inline">Liste der Entwürfe des Bundes</NuxtLink>.
+        <NuxtLink :to="BUND_DRAFTS_PATH" class="link-inline">Liste der Entwürfe des Bundes</NuxtLink>.
       </p>
       <ul v-if="ministries" role="list" class="mt-1 divide-rows text-sm">
         <SubscribeRow
@@ -104,7 +117,10 @@ const MINISTRY_GAP = gapDe(
           {{ m.name }}
         </SubscribeRow>
       </ul>
-      <GapNote v-else-if="ministryError" :text="MINISTRY_GAP" class="mt-2 text-sm" />
+      <p v-else-if="ministryState === 'loading'" class="mt-2 text-sm text-ink-muted">
+        {{ MINISTRY_LOADING }}
+      </p>
+      <GapNote v-else-if="ministryState === 'failed'" :text="MINISTRY_GAP" class="mt-2 text-sm" />
     </section>
 
     <!-- Its own group: these items publish no Frist, so a feed is all there

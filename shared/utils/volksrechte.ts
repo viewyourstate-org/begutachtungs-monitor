@@ -49,7 +49,7 @@
  */
 import type { LandCode } from '../types'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
-import { BUND_ANLIEGEN_PATH } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, WEGE_PATH } from './levelPaths'
 import { NOT_IN_CONSTITUTION, SHORT_NOT_REGULATED, rechtslageOpenLine, type LawText, type RechtslageCellMark, type RechtslageLegendLine, type RechtslageTableColumn, type RechtslageTableRow } from './rechtslage'
 
 /** The day every cell below was read at its source. */
@@ -71,7 +71,7 @@ export const VOLKSRECHTE_DE = {
    * folded into a sentence about what is followed carried no lead word.
    * Below the table since 07.12.2026 (maintainer), above it until then.
    */
-  notFollowed: { text: 'die Verfahren der Länder; warum, steht unter ', link: { text: 'Wege', to: '/wege' }, after: '.' },
+  notFollowed: { text: 'die Verfahren der Länder; warum, steht unter ', link: { text: 'Wege', to: WEGE_PATH }, after: '.' },
   /**
    * The table's legend (04.12.2026, a paragraph above the table until the
    * same day), in the form of „Begutachtung"'s: „nicht geregelt", the

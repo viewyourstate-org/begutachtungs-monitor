@@ -35,6 +35,16 @@ import { fetchKey } from '~/utils/fetchKey'
 const SSR_DEADLINE_MS = 2000
 
 /**
+ * A transform comes with its own `key` (11.12.2026): two transforms of one
+ * URL under one key would share an entry, and the second page would be
+ * handed what the first one kept. Until then a convention only.
+ */
+type LateFetchOptions<T, Raw> = { timeout: number; wanted?: Ref<boolean> } & (
+  | { key?: string; transform?: undefined }
+  | { key: string; transform: (raw: Raw) => T }
+)
+
+/**
  * @param query A getter: the key follows it, so a changed query is a new
  * fetch (and a new payload entry) rather than a stale answer under an old key.
  * @param options.wanted Whether the block is asked for at all; `enabled`
@@ -51,12 +61,13 @@ const SSR_DEADLINE_MS = 2000
  * the payload — the homepage's count of the EU map's acts, not the few
  * hundred acts. A transformed entry never shares a key with a plain one for
  * the same URL (`:transformed` after the namespace); a caller with a
- * transform names its own `key`, so two transforms never meet either.
+ * transform must name its own `key` (`LateFetchOptions`), so two transforms
+ * never meet either.
  */
 export function useLateFetch<T, Raw = T>(
   url: string,
   query: () => Record<string, unknown>,
-  options: { timeout: number; wanted?: Ref<boolean>; key?: string; transform?: (raw: Raw) => T },
+  options: LateFetchOptions<T, Raw>,
 ) {
   const { wanted, transform } = options
   const namespace = `${options.key ?? 'late'}${transform ? ':transformed' : ''}`

@@ -29,12 +29,13 @@ import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfLand, viewOfRow } from '~/utils/entryView'
-import { LAND_CHOICE_BUDGET_MS } from '~/utils/landChoice'
+import { LAND_CHOICE_DE } from '~/utils/landChoice'
 import {
   LAENDER_BLOCKS_DE,
   LAENDER_NOT_TO_BGBL_DE,
   LAENDER_RANKED_GAP_DE,
   LAENDER_TO_BGBL,
+  LEVEL_BUDGET_MS,
   LEVEL_PAGES_DE,
   LEVEL_PREVIEW_ROWS,
   isFallbackGp,
@@ -42,9 +43,10 @@ import {
   laenderEnactedHref,
   laenderEnactedLineDe,
   laenderEnactedPreviewOf,
-  laenderOpenCountOf,
   laenderOpenTotal,
+  laenderPagePreviewOf,
   unreadLandSources,
+  type LaenderPagePreview,
 } from '~/utils/levelPages'
 import { LIST_STATE_DE, type ListBoxStatus } from '~/utils/listState'
 
@@ -54,12 +56,14 @@ const ENACTED = LAENDER_BLOCKS_DE.enacted
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-/* The choice's budget, as on the Länder's lists: Salzburg's register needs
- * thirteen seconds cold, and the page shows its loading words that long
- * before it would call the Länder unavailable. */
-const { data, error, status, refresh } = useLateFetch<LaenderResponse>('/api/laender', () => ({}), {
-  timeout: LAND_CHOICE_BUDGET_MS,
+/* The choice's budget, as on the Länder's lists: the page shows its
+ * loading words that long before it would call the Länder unavailable.
+ * It keeps the preview's rows, the heading's number and the choice's
+ * numbers (`laenderPagePreviewOf`). */
+const { data, error, status, refresh } = useLateFetch<LaenderPagePreview, LaenderResponse>('/api/laender', () => ({}), {
+  timeout: LEVEL_BUDGET_MS['/api/laender'],
   key: 'level-laender',
+  transform: laenderPagePreviewOf,
 })
 const state = computed(() => halfState(true, data.value, error.value))
 
@@ -68,12 +72,12 @@ const state = computed(() => halfState(true, data.value, error.value))
  * one before during its fallback), and the fallback is known against the
  * running period. Each kept to its period alone (`transform`). */
 const running = useLateFetch<Pick<DashboardPayload, 'gp'>, DashboardPayload>('/api/dashboard', () => ({}), {
-  timeout: 10000,
+  timeout: LEVEL_BUDGET_MS['/api/dashboard'],
   key: 'level-laender',
   transform: (r) => ({ gp: r.gp }),
 })
 const bundEnacted = useLateFetch<Pick<DashboardEnacted, 'gp'>, DashboardEnacted>('/api/dashboard/enacted', () => ({}), {
-  timeout: 10000,
+  timeout: LEVEL_BUDGET_MS['/api/dashboard/enacted'],
   key: 'level-laender',
   transform: (r) => ({ gp: r.gp }),
 })
@@ -84,23 +88,22 @@ await bundEnacted
  * part of the key, and the key the server rendered under must be the key
  * the browser hydrates with. Where they missed the server's deadline it
  * asks without a period (the endpoint's default, the running one) and asks
- * again once they arrive. 0.5 s warm, a cached cut of the lists behind
- * the link. */
+ * again once they arrive. A cached cut of the lists behind the link. */
 const recent = useLateFetch<ReturnType<typeof laenderEnactedPreviewOf>, DashboardLaender>(
   '/api/dashboard/laender',
   () => ({ gp: bundEnacted.data.value?.gp }),
-  { timeout: 4000, key: 'level-laender', transform: laenderEnactedPreviewOf },
+  { timeout: LEVEL_BUDGET_MS['/api/dashboard/laender'], key: 'level-laender', transform: laenderEnactedPreviewOf },
 )
 
 /* THE OPEN DRAFTS OF ALL NINE. */
-const openRows = computed(() => draftRows([], [], [], data.value?.items ?? []).sort(compareRowsByFrist))
+const openRows = computed(() => draftRows([], [], [], data.value?.first ?? []).sort(compareRowsByFrist))
 const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow))
 /* The heading's number, the homepage's row's (`laenderOpenCountOf`), only
  * once the Länder answered; and the Länder that could not be read — one
  * the answer does not name counts as unreadable, never as none open; none
  * while the answer is on its way or failed as a whole. The choice in the
  * page's head names each of them; here they decide the box's own words. */
-const count = computed(() => (data.value ? laenderOpenCountOf(data.value) : null))
+const count = computed(() => data.value?.count ?? null)
 const openTotal = computed(() => laenderOpenTotal(state.value, count.value?.open ?? 0))
 const unreadable = computed(() => (state.value === 'ready' ? count.value?.unread ?? [] : []))
 const retrying = computed(() => status.value === 'pending')
@@ -162,7 +165,7 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
         overview
         :carried="{}"
         :state="state"
-        :answer="data"
+        :answer="data?.choice"
         :retrying="retrying"
         class="mt-6"
         @retry="refresh()"

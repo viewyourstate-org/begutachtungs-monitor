@@ -25,8 +25,8 @@
  * request is aborted once nobody holds it.
  *
  * `namespace` names the call: two calls to one URL with different options
- * (the Ministerialentwürfe for the list and for the pointer to the other
- * Parliament tab) never share an entry. The query is written with its keys
+ * (`/api/dashboard` on `/bund` and on the homepage, each with its own
+ * budget and its own cut) never share an entry. The query is written with its keys
  * sorted and `undefined` dropped, as the request sends it.
  *
  * Pure module: `tests/fetchKey.test.ts`.

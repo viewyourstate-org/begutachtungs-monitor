@@ -30,7 +30,7 @@
  * Pure module: `tests/landChoice.test.ts`.
  */
 import type { LocationQueryRaw } from 'vue-router'
-import type { LaenderResponse, LandCode } from '#shared/types'
+import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
 import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
@@ -71,6 +71,25 @@ export function openDraftsDe(n: number): string {
   return countLabelDe(n, 'Entwurf in Begutachtung', COUNTED_DE)
 }
 
+/**
+ * What the choice reads of `/api/laender` (11.12.2026): each Land's source
+ * and how many of its drafts are running, nothing of the drafts
+ * themselves. What `LandChoice` keeps of the answer (`useLateFetch`'s
+ * `transform`), so a Land's list does not carry every Land's rows in its
+ * payload for ten numbers.
+ */
+export interface LandChoiceAnswer {
+  /** The running drafts per Land; a Land with none is absent. */
+  open: Partial<Record<LandCode, number>>
+  sources: LandSourceState[]
+}
+
+export function landChoiceAnswerOf(r: Pick<LaenderResponse, 'items' | 'sources'>): LandChoiceAnswer {
+  const open: Partial<Record<LandCode, number>> = {}
+  for (const d of r.items) open[d.land] = (open[d.land] ?? 0) + 1
+  return { open, sources: r.sources }
+}
+
 export type LandOpenStatus =
   /** The request is on its way, or failed as a whole: nothing is said of the Land. */
   | { kind: 'pending' }
@@ -92,7 +111,7 @@ export interface LandOpenRow {
  */
 export function landOpenRows(
   state: HalfState,
-  answer: Pick<LaenderResponse, 'items' | 'sources'> | null | undefined,
+  answer: LandChoiceAnswer | null | undefined,
 ): LandOpenRow[] {
   return LAND_CODES.map((land) => ({
     land,
@@ -100,12 +119,12 @@ export function landOpenRows(
   }))
 }
 
-function statusOf(land: LandCode, answer: Pick<LaenderResponse, 'items' | 'sources'>): LandOpenStatus {
+function statusOf(land: LandCode, answer: LandChoiceAnswer): LandOpenStatus {
   const source = answer.sources.find((s) => s.land === land)
   /* A Land the answer does not name was not read: the same as a source that failed. */
   if (!source) return { kind: 'gap', gap: 'unavailable', listUrl: null }
   if (source.state !== 'ok') return { kind: 'gap', gap: source.state, listUrl: source.listUrl || null }
-  const n = answer.items.filter((d) => d.land === land).length
+  const n = answer.open[land] ?? 0
   return n > 0 ? { kind: 'open', n, text: openDraftsDe(n) } : { kind: 'none', text: LAND_CHOICE_DE.none }
 }
 

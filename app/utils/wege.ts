@@ -46,9 +46,9 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, WEGE_PATH, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
-import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER, GAZETTE_NAME, PARLIAMENT_NAME } from '#shared/utils/draftStations'
+import { DRAFT_STATION_ORDER, PARLIAMENT_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
 import { EU_MEMBER_STATE_ECI, EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { EP_PETITIONEN, PARLAMENT_PETITIONEN, type SourceAddress } from '#shared/utils/quellenAdressen'
@@ -89,8 +89,8 @@ export const WEGE_LEVEL_JURISDICTION: Record<SiteLevel, WegeJurisdiction> = {
   laender: WEGE_STATE,
 }
 
-/** The page of ways: the EU's, the Bund's and the Länder's (10.12.2026; the EU's stood at `/eu-recht/wege` from 16.11.2026, now a 301 here). */
-export const WEGE_PATH = '/wege'
+/** The page of ways (`WEGE_PATH`, `shared/utils/levelPaths.ts`), re-exported for this page's callers. */
+export { WEGE_PATH }
 
 /** A level's group on the page, by its anchor: `/wege#eu`. The group's id is the level's key. */
 export function wegeGroupHref(level: SiteLevel): string {
@@ -133,17 +133,25 @@ export const WEG_STATION_ORDER: readonly StationId[] = ['entwurf', 'begutachtung
 
 export interface WegStation {
   id: StationId
-  /** The list tabs' words (`DRAFT_STATION_LABEL`); „Entwurf" is the rail's. */
+  /** The level's list tabs' words (`draftStationLabel`); „Entwurf" is the rail's. */
   label: string
   /** The list under that station's tab; null where the list has no such tab. */
   href: string | null
 }
 
-/** A level's stations, each leading to that level's list under its tab. */
-export function wegStationsOf(level: WegLevel): readonly WegStation[] {
+/**
+ * A level's stations, each leading to that level's list under its tab and
+ * named as that tab (16.11.2026): Bund and Länder are a matrix each, so
+ * the header says „Parlament" and „Bundesgesetzblatt" over the Bund's
+ * rows, „Landtag" and „Landesgesetzblatt" over the Länder's, and no
+ * sentence has to translate a shared header. Since 11.12.2026 the words
+ * come from the lists' own function (`draftStationLabel`), no longer from
+ * an overlay of this page's.
+ */
+export function wegStationsOf(level: WegLevel): WegStation[] {
   return WEG_STATION_ORDER.map((id) => ({
     id,
-    label: id === 'entwurf' ? 'Entwurf' : DRAFT_STATION_LABEL[id],
+    label: id === 'entwurf' ? 'Entwurf' : draftStationLabel(id, level),
     // „Entwurf" is no tab: every row of the list is past it.
     href: id === 'entwurf' ? null : `${DRAFTS_LIST_PATH_OF[level]}?station=${id}`,
   }))
@@ -251,19 +259,6 @@ const anliegenListHref = (kind: AnliegenKind): string => `${BUND_ANLIEGEN_PATH}?
  * Bundesrat. Their plain link landed on an empty list (measured
  * 16.11.2026: none open of either), and a row's link should show the kind. */
 const anliegenListAllHref = (kind: AnliegenKind): string => `${anliegenListHref(kind)}&alle=1`
-
-/**
- * The last two stations by their names at each level (16.11.2026): Bund
- * and Länder are a matrix each, so the header says „Parlament" and
- * „Bundesgesetzblatt" over the Bund's rows, „Landtag" and
- * „Landesgesetzblatt" over the Länder's, and no sentence has to translate
- * a shared header. The stations are the same five, and since 10.12.2026
- * the list's tab behind a header says the same word (`draftStationLabel`).
- */
-export const WEG_LEVEL_STATION_LABEL: Record<WegLevel, Partial<Record<StationId, string>>> = {
-  bund: { parlament: PARLIAMENT_NAME.bund, bgbl: GAZETTE_NAME.bund },
-  land: { parlament: PARLIAMENT_NAME.land, bgbl: GAZETTE_NAME.land },
-}
 
 /* The Begutachtung per Land, as the law has it: the Länder on /rechtslage
  * (`shared/utils/rechtslage.ts`; until 29.11.2026 a step of /datenlage). */
@@ -1109,7 +1104,7 @@ const BUNDESGESETZ_EXPLAINER: WegeExplainer = {
 /**
  * A. The national matrices as `WegMatrix`: the five stations, once for the
  * Bund and once for the Länder, each under its own header
- * (`WEG_LEVEL_STATION_LABEL`). A Länder header leads to the Länder's list,
+ * (`wegStationsOf`). A Länder header leads to the Länder's list,
  * as the Länder rows do.
  */
 const CAPTION_BY_LEVEL: Record<WegLevel, string> = {
@@ -1133,10 +1128,7 @@ export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
   title: NATIONAL_TITLE[g.level],
   caption: CAPTION_BY_LEVEL[g.level],
   pathColumn: 'Weg',
-  stations: wegStationsOf(g.level).map((s) => ({
-    ...s,
-    label: WEG_LEVEL_STATION_LABEL[g.level][s.id] ?? s.label,
-  })),
+  stations: wegStationsOf(g.level),
   blocks: g.blocks,
   explainer: NATIONAL_EXPLAINER[g.level],
 }))

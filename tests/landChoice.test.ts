@@ -2,18 +2,26 @@ import { describe, expect, it } from 'vitest'
 import type { LaenderResponse, LandCode, LandSourceState } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
 import { draftFiltersFromQuery, draftUrlQuery, SPAN_CLEARED } from '../app/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, openDraftsDe, unreadLaender } from '../app/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landOpenRows, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
 
-/** An answer of `/api/laender` without parameters: the running drafts by Land, every source as given or ok. */
-function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): Pick<LaenderResponse, 'items' | 'sources'> {
+/** An answer of `/api/laender` without parameters, as the choice keeps it: the running drafts by Land, every source as given or ok. */
+function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): LandChoiceAnswer {
   const items = LAND_CODES.flatMap((land) =>
     Array.from({ length: open[land] ?? 0 }, (_, i) => ({ land, id: `${land}-${i}` }))) as unknown as LaenderResponse['items']
   const sources = LAND_CODES.map((land) => ({ land, state: states[land] ?? 'ok', listUrl: `https://land.example/${land}` }))
-  return { items, sources }
+  return landChoiceAnswerOf({ items, sources })
 }
 
 const statusOf = (rows: ReturnType<typeof landOpenRows>, land: LandCode) => rows.find((r) => r.land === land)!.status
 const linkOf = (links: ReturnType<typeof landChoiceLinks>, key: LandCode | 'alle') => links.find((l) => l.key === key)!
+
+describe('landChoiceAnswerOf', () => {
+  it('keeps of the answer the sources and each Land\'s number, none of the drafts (11.12.2026)', () => {
+    const items = [{ land: 'sbg' }, { land: 'w' }, { land: 'sbg' }] as unknown as LaenderResponse['items']
+    const sources = LAND_CODES.map((land) => ({ land, state: 'ok' as const, listUrl: '' }))
+    expect(landChoiceAnswerOf({ items, sources })).toEqual({ open: { sbg: 2, w: 1 }, sources })
+  })
+})
 
 describe('landOpenRows', () => {
   it('has the nine Länder in their order', () => {

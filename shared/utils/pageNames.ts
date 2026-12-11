@@ -20,7 +20,7 @@
  * Not every entry is an H1. The home page's H1 and `<title>` are its
  * promise (`HOME_DE`); „Startseite" is what a count or a concern calls it.
  * The header's labels are the navigation's own shorter words („Wege",
- * „Daten") and stay in `AppHeader.vue`. A page of one draft, law or
+ * „Daten") and stay in `SITE_NAV` (`app/utils/siteNav.ts`). A page of one draft, law or
  * Anliegen has no name here.
  *
  * A search title differs from the name only where the name is the
@@ -45,6 +45,7 @@ import {
   LAENDER_PATH,
   LEVEL_PAGE_NAME_DE,
   SITE_LEVEL_LABEL_DE,
+  WEGE_PATH,
 } from './levelPaths'
 
 /**
@@ -67,7 +68,7 @@ export const PAGE_NAME_DE = {
   [EU_ANLIEGEN_PATH]: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
   // The EU's law in this country: no one level's page (`EU_COUNTRY_PATH`).
   [EU_COUNTRY_PATH]: EU_PAGE_TITLE_DE,
-  '/wege': WEGE_NAME_STEM_DE,
+  [WEGE_PATH]: WEGE_NAME_STEM_DE,
   '/daten': DATEN_DE.title,
   '/zahlen': DATEN_TITLE_DE.zahlen,
   '/quellen': DATEN_TITLE_DE.quellen,

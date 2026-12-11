@@ -49,6 +49,7 @@ import { anliegenRootOf } from './anliegen'
 import { euActCelex, euInitiativeId } from './eu'
 import { GP_RE, parseInr } from './gp'
 import { LAND_SLUG } from './laender'
+import { WEGE_PATH } from './levelPaths'
 import { movedPageSuccessor } from './movedPages'
 import { itypOfKind } from './procedureRoot'
 
@@ -106,7 +107,7 @@ const SHAPES: PageShape[] = [
   ...[
     '/', '/abonnieren', '/bund', '/bund/anliegen', '/bund/entwuerfe', '/daten', '/datenlage', '/datenschutz', '/eu', '/eu/anliegen', '/eu/vorhaben',
     '/eu-recht', '/feedback', '/genauigkeit', '/impressum', '/laender', '/laender/alle', '/quellen', '/rechtslage', '/suche', '/ueber',
-    '/wege', '/zahlen', '/zugriffe',
+    WEGE_PATH, '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),
   /* A Land's list (10.12.2026): its slug, one of nine words of the site's own. */
   { template: '/laender/[land]', params: each((slug) => LANDS.some((land) => LAND_SLUG[land] === slug)) },

@@ -34,9 +34,8 @@
  * BEFORE A TERM (11.12.2026): the answers' frame, a section per level
  * under the same headings, and in it the lists the answers come from, each
  * a door to its list as on the level pages (`DoorRow`). The empty page was the homepage's field
- * without its tiles; now it shows where the answers will come from and
- * says the one search it does not do, the Bund's full text. Links only, no
- * counts: nothing to load, so nothing that can fail.
+ * without its tiles; now it shows where the answers will come from. Links
+ * only, no counts: nothing to load, so nothing that can fail.
  */
 import type { DoorStatus } from '~/utils/doors'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'

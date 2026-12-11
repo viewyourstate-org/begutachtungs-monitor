@@ -129,10 +129,20 @@ describe('the number rule across the two pages', () => {
     const laender = readFileSync('app/pages/laender/index.vue', 'utf8')
     const eu = readFileSync('app/pages/eu/index.vue', 'utf8')
     expect(bund).toMatch(/bundOpenTotal\(/)
-    expect(laender).toMatch(/laenderOpenCountOf\(/)
+    // `/laender` keeps the count `laenderOpenCountOf` gives (`laenderPagePreviewOf`, `tests/levelPages.test.ts`).
+    expect(laender).toMatch(/laenderPagePreviewOf\b/)
     expect(laender).toMatch(/laenderOpenTotal\(/)
     expect(eu).toMatch(/fensterPreview/)
     expect(previewTotal('ready', { rows: [], total: 39, empty: null, notes: [] })).toBe(39)
+  })
+
+  it('waits for each count as long as the level\'s page waits for it (11.12.2026)', () => {
+    for (const file of ['app/pages/index.vue', 'app/pages/bund/index.vue', 'app/pages/laender/index.vue', 'app/pages/eu/index.vue']) {
+      const page = readFileSync(file, 'utf8')
+      const budgets = [...page.matchAll(/timeout: ([^,\n]+)/g)].map((m) => m[1])
+      expect(budgets.length, file).toBeGreaterThan(0)
+      for (const budget of budgets) expect(budget, file).toMatch(/^LEVEL_BUDGET_MS\['\/api\//)
+    }
   })
 
   it('keeps no list in the homepage\'s payload: every count is late and transformed to its count', () => {

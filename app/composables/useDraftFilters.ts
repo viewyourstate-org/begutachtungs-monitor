@@ -22,7 +22,6 @@ import {
   sameDraftFilters,
   coherentFilters,
 } from '~/utils/draftFilters'
-import { SOURCE_PARAM } from '#shared/utils/laender'
 import { type CustomSpan, type PeriodView, coherentSpan, customSpanOf, laenderSpanQuery, periodViewFor } from '#shared/utils/periodCalendar'
 
 export interface DraftFilters {
@@ -90,20 +89,12 @@ export function useDraftFilters(sources: {
   /**
    * Write the filters back into the address (default). Off where another
    * page reads the list's state from its own URL without owning it — the
-   * site search (`/suche`, 17.11.2026) takes `?q=` and `?quellen=` and must
-   * not have its address rewritten into the list's.
+   * site search (`/suche`, 17.11.2026) takes `?q=` and must not have its
+   * address rewritten into the list's.
    */
   syncUrl?: boolean
-  /**
-   * Carry the reader's choice of sources (`?quellen=`) along when a filter
-   * URL is written (default). Off on the lists whose page fixes its sources
-   * (10.12.2026, `/bund/entwuerfe`, `/laender/alle`, a Land's list): the address names
-   * the sources there, so the parameter is neither written nor kept.
-   */
-  keepSources?: boolean
 } = {}): DraftFilters {
   const syncUrl = options.syncUrl ?? true
-  const keepSources = options.keepSources ?? true
   const route = useRoute()
   const router = useRouter()
 
@@ -199,22 +190,19 @@ export function useDraftFilters(sources: {
   watch(begutachtung, (b) => { art.value = coherentFilters({ art: art.value, ministry: ministry.value }, b, false).art })
 
   // Keep the URL in sync with the filters (defaults stay out of the URL).
-  /* `quellen` is not this list's filter but an old link's choice of
-   * sources, which the Bund's list sends on to its level
-   * (`listPathOfSources`); the write-back keeps it only where `keepSources`
-   * says so. */
+  /* Nothing but the filters: the page fixes the list's sources and its
+   * address names them (10.12.2026), so an old link's `?quellen=` is not
+   * written back; it is read where the old address is sent on
+   * (`listPathOfSources`). */
   function urlQueryWith(patch: Partial<DraftFilterValues>): LocationQueryRaw {
-    const quellen = keepSources ? route.query[SOURCE_PARAM] : undefined
-    return { ...draftUrlQuery({ ...current(), ...patch }), ...(quellen !== undefined ? { [SOURCE_PARAM]: quellen } : {}) }
+    return draftUrlQuery({ ...current(), ...patch })
   }
   function writeUrl(): void {
     if (!syncUrl) return
     router.replace({ query: urlQueryWith({}) })
   }
-  /* The refs, not `query`, which carries the applied `span`: a source
-   * toggle changes `span` at once, before its own navigation has landed, and a write-back
-   * then would carry the old `quellen` over the new. The refs follow once it
-   * has landed (the navigation watcher below), and that writes. */
+  /* The refs, not `query`: the URL carries every filter the reader set
+   * (`current`), and `query` only the five the endpoints are asked with. */
   const rawQuery = computed(() =>
     JSON.stringify([statusFilter.value, stations.value, gp.value, landtag.value, von.value, bis.value, ministry.value, eu.value]))
   watch([rawQuery, qDebounced, art, sort, reversed, begutachtung, thema], writeUrl)

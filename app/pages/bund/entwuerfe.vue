@@ -49,7 +49,7 @@ const NO_LAENDER: readonly LandCode[] = []
         <BackLink :to="BACK.to" :label="BACK.label" />
         <header>
           <h1 class="page-title">
-            {{ PAGE_NAME_DE['/bund/entwuerfe'] }}
+            {{ PAGE_NAME_DE[BUND_DRAFTS_PATH] }}
           </h1>
           <p class="mt-2 text-ink-secondary">
             {{ BUND_LIST_DE.lede }}

@@ -24,6 +24,7 @@ import {
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
   LAENDER_PATH,
+  WEGE_PATH,
 } from '#shared/utils/levelPaths'
 
 export const KLASSEN = [
@@ -153,7 +154,7 @@ const FIXED: Record<string, Klasse> = {
   [EU_VORHABEN_PATH]: 'eu-vorhaben',
   [EU_COUNTRY_PATH]: 'eu-recht',
   [EU_ANLIEGEN_PATH]: 'eu-anliegen',
-  '/wege': 'wege',
+  [WEGE_PATH]: 'wege',
   '/datenlage': 'datenlage',
   '/genauigkeit': 'genauigkeit',
   '/zahlen': 'zahlen',

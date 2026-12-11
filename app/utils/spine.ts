@@ -51,6 +51,7 @@ import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
 import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME } from '#shared/utils/laender'
+import { WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
@@ -311,7 +312,7 @@ export function enactmentStatusDe(
  * object's page its row there (`wegHref`), else the EU's group
  * (`EU_WEGE_LINK`, `/wege#eu`, since 10.12.2026).
  */
-export function allRoutesLink(to: string = '/wege'): { to: string; label: string } {
+export function allRoutesLink(to: string = WEGE_PATH): { to: string; label: string } {
   return { to, label: 'Alle Wege im Überblick' }
 }
 

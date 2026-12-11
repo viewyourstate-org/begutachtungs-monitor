@@ -23,7 +23,9 @@
  * was a miss nobody could see.
  *
  * The Länder's notes stand only in the Länder's answer: a Land that could
- * not be read is named, and its laws without a draft. The Länder's request
+ * not be read is named, and its laws without a draft; and, once the term
+ * is long enough for the Bund's full text to answer, that the Länder's
+ * answer searched the titles only (`laenderTitlesOnly`, as on their list). The Länder's request
  * failing as a whole is the box's failure, with its retry, as on the list
  * without the Bund (`nothingReadable`).
  */
@@ -34,6 +36,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { risSource } from '#shared/utils/provenance'
 import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
+import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
 import { fullTextComplete } from '~/utils/fullTextHits'
 import type { ListBoxStatus } from '~/utils/listState'
 import { SEARCH_DE, SEARCH_HITS_SHOWN, hitOfEntry, searchGroupLink, type SearchGroup } from '~/utils/siteSearch'
@@ -49,6 +52,7 @@ const bund = ref(props.sources.bund)
 const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
+const { qDebounced } = filters
 const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
@@ -116,6 +120,14 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         </SearchHitList>
       </ListBoxState>
     </ListBox>
+    <!-- The Länder's lists have no full text at all (`useFullTextSearch`):
+         said once a term is long enough for the Bund's to have answered,
+         as on their list (`DraftListView`). -->
+    <GapNote
+      v-if="!sources.bund && sources.laender.length && qDebounced.length >= FULLTEXT_MIN_LEN"
+      :text="DRAFT_LIST_DE.laenderTitlesOnly"
+      class="mt-3 text-sm text-ink-muted"
+    />
     <p class="mt-3 text-sm">
       <NuxtLink :to="listLink" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(0, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
     </p>

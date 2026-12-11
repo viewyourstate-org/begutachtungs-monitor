@@ -15,7 +15,7 @@
 import type { LocationQueryRaw } from 'vue-router'
 import type { LaenderResponse, LandCode } from '#shared/types'
 import { halfState } from '~/utils/draftFilters'
-import { LAND_CHOICE_BUDGET_MS } from '~/utils/landChoice'
+import { LAND_CHOICE_BUDGET_MS, landChoiceAnswerOf, type LandChoiceAnswer } from '~/utils/landChoice'
 
 defineProps<{
   /** The page's Land, null on `/laender/alle`. */
@@ -24,11 +24,12 @@ defineProps<{
   carried: LocationQueryRaw
 }>()
 
-const { data, error, status, refresh } = useLateFetch<LaenderResponse>(
+const { data, error, status, refresh } = useLateFetch<LandChoiceAnswer, LaenderResponse>(
   '/api/laender',
   () => ({}),
-  /* One key for both pages, so going from one Land to the next asks nothing again. */
-  { timeout: LAND_CHOICE_BUDGET_MS, key: 'laender-wahl' },
+  /* One key for both pages, so going from one Land to the next asks nothing
+   * again; the numbers and the sources only (`landChoiceAnswerOf`). */
+  { timeout: LAND_CHOICE_BUDGET_MS, key: 'laender-wahl', transform: landChoiceAnswerOf },
 )
 const state = computed(() => halfState(true, data.value, error.value))
 /* Asked again after a failure: Nuxt keeps the error until an answer, so the pending status tells the two apart. */

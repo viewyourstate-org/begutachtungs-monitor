@@ -1177,8 +1177,8 @@ function parseGp(v: unknown): string {
 /**
  * A Land period the calendar holds, in its canonical spelling — lower or
  * upper case, as `parseGp` reads a GP; anything else is dropped, never an
- * error card. Whether it APPLIES depends on the sources, which the URL does
- * not always carry (the cookie): `coherentSpan` decides that.
+ * error card. Whether it APPLIES depends on the list's sources, which its
+ * page fixes and the query does not carry: `coherentSpan` decides that.
  */
 function parseLandtagParam(v: unknown, calendars: LandPeriodCalendars): string {
   return parseLandtag(firstQueryValue(v), calendars)?.value ?? ''
@@ -1290,21 +1290,19 @@ export function sameDraftFilters(a: DraftFilterValues, b: DraftFilterValues): bo
  * ------------------------------------------------------------------ */
 
 /* Why two tabs hold nothing under „Verordnungsentwürfe", in the list's level's words (`stationTabsFor`). */
-const VERORDNUNG_NO_STATION: Record<StationLevel | 'beide', string> = {
+const VERORDNUNG_NO_STATION: Record<StationLevel, string> = {
   bund: 'Verordnungsentwürfe kommen nicht ins Parlament',
   land: 'Verordnungsentwürfe kommen nicht in den Landtag',
-  beide: 'Verordnungsentwürfe kommen nicht ins Parlament oder in den Landtag',
 }
 
 /**
  * The level whose words a list's controls speak (10.12.2026): the Bund's
- * list says „Parlament", a list of Länder only „Landtag", and only a list
- * holding both says both (`draftStationLabel`). Null for both, and for no
- * source at all.
+ * list says „Parlament", a list of Länder „Landtag" (`draftStationLabel`).
+ * Each list holds one level since its page fixes the sources; none holds
+ * both any more.
  */
-export function listLevelOf(bund: boolean, laender: readonly LandCode[]): StationLevel | null {
-  if (bund) return laender.length ? null : 'bund'
-  return laender.length ? 'land' : null
+export function listLevelOf(bund: boolean): StationLevel {
+  return bund ? 'bund' : 'land'
 }
 
 /**
@@ -1317,12 +1315,12 @@ export function listLevelOf(bund: boolean, laender: readonly LandCode[]): Statio
  * closing line (`LAENDER_COUNT_GAP_DE`). A list that holds the Bund keeps
  * both orders.
  */
-export function listSortKeys(level: StationLevel | null): readonly SortKey[] {
+export function listSortKeys(level: StationLevel): readonly SortKey[] {
   return level === 'land' ? ['frist'] : ['frist', 'stellungnahmen']
 }
 
 /** Whether a list draws the column „Stellungnahmen": wherever it can be ordered by it (`listSortKeys`). */
-export function listCountsStatements(level: StationLevel | null): boolean {
+export function listCountsStatements(level: StationLevel): boolean {
   return listSortKeys(level).includes('stellungnahmen')
 }
 
@@ -1342,15 +1340,15 @@ export interface StationTab {
  * Gegenstand there is no Regierungsvorlage — and stay in place, unavailable,
  * so the strip does not change shape with the Art filter.
  *
- * `level`: the parliament tab in the list's words, „Parlament" or
- * „Landtag" (`listLevelOf`); „Parlament / Landtag" only where both stand.
+ * `level`: the last two tabs in the list's words, „Parlament" and
+ * „Bundesgesetzblatt" or „Landtag" and „Landesgesetzblatt" (`listLevelOf`).
  */
-export function stationTabsFor(art: ArtFilter, level: StationLevel | null = null): StationTab[] {
+export function stationTabsFor(art: ArtFilter, level: StationLevel): StationTab[] {
   return [
     { value: '', label: 'Alle', selectLabel: 'Alle Stationen' },
     ...DRAFT_STATION_ORDER.map((value) => {
       const noVorlage = art === 'verordnung' && (value === 'rv' || value === 'parlament')
-      return { value: value as string, label: draftStationLabel(value, level), disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION[level ?? 'beide'] : undefined }
+      return { value: value as string, label: draftStationLabel(value, level), disabled: noVorlage, reason: noVorlage ? VERORDNUNG_NO_STATION[level] : undefined }
     }),
   ]
 }

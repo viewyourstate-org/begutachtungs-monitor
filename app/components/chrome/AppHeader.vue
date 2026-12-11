@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Used only in the template: imported explicitly (a template-only helper is not auto-imported at runtime).
 import { DATEN_PAGES, DATEN_PATH } from '#shared/utils/daten'
-import { levelOfPath } from '#shared/utils/levelPaths'
+import { isAtOrBelow, levelOfPath } from '#shared/utils/levelPaths'
 import { SITE_NAV, type SiteNavId } from '~/utils/siteNav'
 
 const route = useRoute()
@@ -22,7 +22,7 @@ const route = useRoute()
  * say what a page is (`docs/decisions/ui.md`). A level's label is
  * current on every page of its level (`levelOfPath`): its lists and each
  * single draft, law, Anliegen or act, so a Salzburg draft marks „Länder".
- * „Wege" is current on both routes pages, the EU's too.
+ * „Wege" is current on the routes page.
  *
  * „Daten" since 29.11.2026 (maintainer): the pages that explain the data
  * (`/zahlen`, `/genauigkeit`, `/datenlage`, `/rechtslage`, `/quellen`,
@@ -65,11 +65,6 @@ const SEARCH = { label: 'Suche', to: '/suche' } as const
    give it (set aside on 09.12.2026, `docs/decisions/foundations.md`). */
 const MOTTO_NAME = 'view your state'
 const MOTTO_REST = ' – state your view'
-
-/* `path` is `to` or a page below it. */
-function isAtOrBelow(path: string, to: string): boolean {
-  return path === to || path.startsWith(`${to}/`)
-}
 
 /* The search is current on its page. */
 const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))

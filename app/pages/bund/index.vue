@@ -26,7 +26,7 @@ import type {
   DashboardPayload,
   DashboardSecondRound,
   DraftsResponse,
-  DraftSummary,
+  RisConsultation,
   RisConsultationsResponse,
 } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
@@ -36,27 +36,37 @@ import { halfState } from '~/utils/draftFilters'
 import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
 import {
   BUND_BLOCKS_DE,
+  LEVEL_BUDGET_MS,
   LEVEL_PAGES_DE,
   LEVEL_PREVIEW_ROWS,
   anliegenPreview,
+  bundDashboardPreviewOf,
   bundEnactedEmptyDe,
   bundEnactedHref,
   bundEnactedLineDe,
   bundOpenBoxState,
   bundOpenTotal,
   enactedPreviewOf,
+  meAtTabOf,
   openAntraegeOf,
   parlamentTabPreview,
   previewBoxState,
   previewTotal,
   rankedHref,
   rankedLineDe,
+  rankedBoxState,
   rankedOutcomesLine,
   rankedRowsView,
+  risPreviewOf,
+  vorlagenAtTabsOf,
+  type BundDashboardPreview,
   type LevelPreview,
+  type MeAtTab,
   type OpenAntraege,
+  type OpenPreview,
   type ParlamentSources,
   type ParlamentTab,
+  type VorlagenAtTabs,
 } from '~/utils/levelPages'
 
 const DE = LEVEL_PAGES_DE.bund
@@ -71,82 +81,78 @@ const OUTCOMES = BUND_BLOCKS_DE.outcomes
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
-/* The dashboard's answer: the open Ministerialentwürfe, the running period
- * and the ranking's first rows, nothing else (`transform`); 10 s, the
- * budget it had on the homepage. */
-const ministerial = useLateFetch<Pick<DashboardPayload, 'gp' | 'open' | 'ranked'>, DashboardPayload>('/api/dashboard', () => ({}), {
-  timeout: 10000,
+/* The dashboard's answer: the open Ministerialentwürfe's first rows and
+ * their number, the running period and the ranking's first rows, nothing
+ * else (`transform`). */
+const ministerial = useLateFetch<BundDashboardPreview, DashboardPayload>('/api/dashboard', () => ({}), {
+  timeout: LEVEL_BUDGET_MS['/api/dashboard'],
   key: 'level-bund',
-  transform: (r) => ({ gp: r.gp, open: r.open, ranked: { ...r.ranked, items: r.ranked.items.slice(0, LEVEL_PREVIEW_ROWS) } }),
+  transform: bundDashboardPreviewOf,
 })
-/* The RIS half, the homepage's request with its budget (6 s, the RIS
- * corpus; warm it is milliseconds). */
-const ris = useLateFetch<RisConsultationsResponse>('/api/ris-drafts', () => ({ status: 'open' }), {
-  timeout: 6000,
+/* The RIS half, the homepage's request with its budget: its first rows and their number. */
+const ris = useLateFetch<OpenPreview<RisConsultation>, RisConsultationsResponse>('/api/ris-drafts', () => ({ status: 'open' }), {
+  timeout: LEVEL_BUDGET_MS['/api/ris-drafts'],
   key: 'level-bund',
+  transform: risPreviewOf,
 })
 /* „Stellung nehmen im Parlament": the sources of the list's two Parliament
  * tabs under „Stellungnahme möglich" (`ParlamentSources`). The
  * Ministerialentwürfe per tab, as the list asks for them (the server places
- * a draft at its station); the Vorlagen open for a Stellungnahme, 10 s as on
- * the homepage; the Initiativanträge, up to a hundred records read on a cold
- * cache, so 30 s, as the Anliegen. Each keeps what the tabs need. */
-const meAt = (station: ParlamentTab) => useLateFetch<DraftSummary[], DraftsResponse>('/api/drafts', () => ({ status: 'open', station }), {
-  timeout: 10000,
+ * a draft at its station); the Vorlagen open for a Stellungnahme; the
+ * Initiativanträge. Each keeps what the tabs need. */
+const meAt = (station: ParlamentTab) => useLateFetch<MeAtTab, DraftsResponse>('/api/drafts', () => ({ status: 'open', station }), {
+  timeout: LEVEL_BUDGET_MS['/api/drafts'],
   key: 'level-bund',
-  transform: (r) => r.items,
+  transform: meAtTabOf,
 })
 const meRv = meAt('rv')
 const meParlament = meAt('parlament')
-const secondRound = useLateFetch<Pick<DashboardSecondRound, 'items' | 'unread'>, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
-  timeout: 10000,
+const secondRound = useLateFetch<VorlagenAtTabs, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
+  timeout: LEVEL_BUDGET_MS['/api/dashboard/zweite-runde'],
   key: 'level-bund',
-  transform: (r) => ({ items: r.items, unread: r.unread }),
+  transform: vorlagenAtTabsOf,
 })
 const antraege = useLateFetch<OpenAntraege, AntraegeResponse>('/api/antraege', () => ({}), {
-  timeout: 30000,
+  timeout: LEVEL_BUDGET_MS['/api/antraege'],
   key: 'level-bund',
   transform: openAntraegeOf,
 })
-/* The Anliegen: lists and records together, up to 20 s on the server's
- * side, so 30 s, as the homepage's door. */
+/* The Anliegen: lists and records together. */
 const anliegen = useLateFetch<LevelPreview<EntryView>, AnliegenListResponse>('/api/anliegen', () => ({}), {
-  timeout: 30000,
+  timeout: LEVEL_BUDGET_MS['/api/anliegen'],
   key: 'level-bund',
   transform: anliegenPreview,
 })
-/* The newest Kundmachungen: the period and the rows shown. 10 s, the
- * budget they had on the homepage: the end of the chain is half of what
- * the monitor promises, and a cold cache must not silence it. */
+/* The newest Kundmachungen: the period and the rows shown. */
 const enacted = useLateFetch<DashboardEnacted>('/api/dashboard/enacted', () => ({}), {
-  timeout: 10000,
+  timeout: LEVEL_BUDGET_MS['/api/dashboard/enacted'],
   key: 'level-bund',
   transform: enactedPreviewOf,
 })
 /* The ranking's outcomes: an upstream fan-out of its own, so the rows
  * stand without their chips while it is on its way. */
 const outcomes = useLateFetch<DashboardOutcomes>('/api/dashboard/outcomes', () => ({}), {
-  timeout: 10000,
+  timeout: LEVEL_BUDGET_MS['/api/dashboard/outcomes'],
   key: 'level-bund',
 })
 
 /* THE OPEN DRAFTS. */
 const meState = computed(() => halfState(true, ministerial.data.value, ministerial.error.value))
 const risState = computed(() => halfState(true, ris.data.value, ris.error.value))
-const openRows = computed(() => draftRows(ministerial.data.value?.open ?? [], ris.data.value?.items ?? []).sort(compareRowsByFrist))
+const openRows = computed(() => draftRows(ministerial.data.value?.open.first ?? [], ris.data.value?.first ?? []).sort(compareRowsByFrist))
 const openShown = computed(() => openRows.value.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow))
 /* No number in the heading while the box stands in its loading or failure words. */
 const openState = computed(() => bundOpenBoxState(meState.value, risState.value, openShown.value.length))
 /* The number waits for both halves; the homepage's row states the same
  * one (`bundOpenTotal`). */
-const openTotal = computed(() => bundOpenTotal(meState.value, risState.value, ministerial.data.value?.open.length ?? 0, ris.data.value?.items.length ?? 0))
+const openTotal = computed(() => bundOpenTotal(meState.value, risState.value, ministerial.data.value?.open.count ?? 0, ris.data.value?.count ?? 0))
 
 /* „STELLUNG NEHMEN IM PARLAMENT": each tab's first rows, no figure. */
 const meOf = { rv: meRv, parlament: meParlament }
 function parlamentSources(tab: ParlamentTab): ParlamentSources {
   const me = meOf[tab]
   return {
-    me: { state: halfState(true, me.data.value, me.error.value), items: me.data.value ?? [] },
+    me: { state: halfState(true, me.data.value, me.error.value), data: me.data.value ?? null },
     vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
     antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
   }
@@ -184,12 +190,15 @@ const enactedShown = computed(() => (enacted.data.value?.items ?? []).map(viewOf
 const enactedBox = computed(() => (!enactedShown.value.length && enactedState.value === 'loading' ? { loading: ENACTED.loading } : null))
 
 /* The ranking: its rows come with the dashboard, their outcomes on their
- * own; a row whose outcome is not read carries no chip. Shown only where
- * it has rows, as on the homepage. */
+ * own; a row whose outcome is not read carries no chip. */
 const ranked = computed(() => ministerial.data.value?.ranked ?? null)
 const outcomesState = computed(() => halfState(true, outcomes.data.value, outcomes.error.value))
 const rankedShown = computed(() => rankedRowsView(ranked.value?.items ?? [], outcomes.data.value?.rankedOutcomes))
 const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? [], outcomesState.value))
+/* The ranking's box waits and fails with the dashboard's answer, and the
+ * block is left out only where that answer came with no rows to rank. */
+const rankedBox = computed(() => rankedBoxState(meState.value))
+const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.value.length > 0)
 </script>
 
 <template>
@@ -351,21 +360,21 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <!-- „Wo am meisten mitgeredet wurde": ordered by participation, never by
            outcome; the outcome beside the count on every closed row is what
            keeps it from being a leaderboard. -->
-      <div v-if="ranked && rankedShown.length" class="mt-6">
+      <div v-if="rankedStands" class="mt-6">
         <ListHeader
           :id="RANKED.id"
-          :to="rankedHref(ranked.gp, currentGp)"
+          :to="rankedHref(ranked?.gp, currentGp)"
           :noun="RANKED.noun"
-          :total="ranked.total"
+          :total="rankedBox ? undefined : ranked?.total"
           :visible="rankedShown.length"
           :level="3"
         >
           {{ RANKED.heading }}
         </ListHeader>
         <p class="mt-1 text-sm text-ink-secondary">
-          {{ rankedLineDe(ranked.gp, currentGp) }}
+          {{ rankedLineDe(ranked?.gp, currentGp) }}
         </p>
-        <EntryList :entries="rankedShown" ordered :heading-level="4" class="mt-3">
+        <EntryList :entries="rankedShown" :state="rankedBox" ordered :heading-level="4" class="mt-3" @retry="ministerial.refresh()">
           <!-- The outcomes on their way or failed: the rows stand without
                their chips meanwhile, said in the box's head. -->
           <template v-if="outcomesLine" #header>

@@ -25,11 +25,11 @@
  * Begutachtung").
  */
 import type { LocationQueryRaw } from 'vue-router'
-import type { LaenderResponse, LandCode } from '#shared/types'
+import type { LandCode } from '#shared/types'
 import { formatNumberDe } from '#shared/utils/format'
 import { LAND_CODES } from '#shared/utils/laender'
 import type { HalfState } from '~/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, unreadLaender } from '~/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceLinks, landOpenRows, unreadLaender, type LandChoiceAnswer } from '~/utils/landChoice'
 
 const props = defineProps<{
   /** The page's Land, null on `/laender/alle`. */
@@ -40,7 +40,7 @@ const props = defineProps<{
   carried: LocationQueryRaw
   /** Where the request for the running Begutachtungen of all nine stands, and its answer. */
   state: HalfState
-  answer: Pick<LaenderResponse, 'items' | 'sources'> | null | undefined
+  answer: LandChoiceAnswer | null | undefined
   /** The request is asked again after a failure. */
   retrying: boolean
 }>()

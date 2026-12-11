@@ -25,7 +25,7 @@ import type { ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
-import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH } from '#shared/utils/levelPaths'
+import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
@@ -88,7 +88,7 @@ const KLASSE_NAME: Record<string, string> = {
   'eu-buergerinitiative': 'Europäische Bürgerinitiativen',
   // Counted since 10.12.2026; before, a section of the EU's page.
   'eu-anliegen': 'Liste der Europäischen Bürgerinitiativen',
-  wege: PAGE_NAME_DE['/wege'],
+  wege: PAGE_NAME_DE[WEGE_PATH],
   // A page from 16.11.2026 until 10.12.2026, `/eu-recht/wege`; before and
   // since, the EU's ways stand on `/wege`. Its counts stay, the row stands
   // in the lighter gray.

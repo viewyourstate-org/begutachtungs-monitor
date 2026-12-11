@@ -9,14 +9,14 @@
  * most for each, and a tile whose answer missed the deadline stands in its
  * loading words until the browser has asked again. Each keeps only its
  * count and its notes (`transform`), so the page's payload carries no
- * list. The budgets are the level pages' own.
+ * list. The budgets are the level pages' own (`LEVEL_BUDGET_MS`).
  */
 import type { DashboardPayload, EuFensterResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
-import { fensterPreview, laenderOpenCountOf, levelCountOf, type LaenderOpenCount, type LevelCount } from '~/utils/levelPages'
+import { LEVEL_BUDGET_MS, fensterPreview, laenderOpenCountOf, levelCountOf, type LaenderOpenCount, type LevelCount } from '~/utils/levelPages'
 import { SEARCH_DE } from '~/utils/siteSearch'
 
 definePageMeta({
@@ -62,7 +62,7 @@ useHead({
 
 /* The EU: the Commission's open windows, as `/eu` counts them. */
 const fenster = useLateFetch<LevelCount, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
-  timeout: 20000,
+  timeout: LEVEL_BUDGET_MS['/api/eu-recht/fenster'],
   key: 'home',
   transform: (r) => levelCountOf(fensterPreview(r)),
 })
@@ -70,19 +70,19 @@ const fenster = useLateFetch<LevelCount, EuFensterResponse>('/api/eu-recht/fenst
  * each half's count alone, as `/bund` sums them (`bundOpenTotal`). An
  * object, never a bare number: a zero would read as „not there yet". */
 const ministerial = useLateFetch<{ open: number }, DashboardPayload>('/api/dashboard', () => ({}), {
-  timeout: 10000,
+  timeout: LEVEL_BUDGET_MS['/api/dashboard'],
   key: 'home',
   transform: (r) => ({ open: r.open.length }),
 })
 const ris = useLateFetch<{ open: number }, RisConsultationsResponse>('/api/ris-drafts', () => ({ status: 'open' }), {
-  timeout: 6000,
+  timeout: LEVEL_BUDGET_MS['/api/ris-drafts'],
   key: 'home',
   transform: (r) => ({ open: r.items.length }),
 })
 /* The Länder: the running Begutachtungen of all nine and the Länder that
  * could not be read, as `/laender` counts them. */
 const laender = useLateFetch<LaenderOpenCount, LaenderResponse>('/api/laender', () => ({}), {
-  timeout: 6000,
+  timeout: LEVEL_BUDGET_MS['/api/laender'],
   key: 'home',
   transform: laenderOpenCountOf,
 })

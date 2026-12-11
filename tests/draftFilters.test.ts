@@ -270,45 +270,40 @@ describe('draftApiQuery', () => {
 
 describe('stationTabsFor', () => {
   it('offers „Alle" and every station, all available', () => {
-    const tabs = stationTabsFor('')
+    const tabs = stationTabsFor('', 'bund')
     expect(tabs.map((t) => t.value)).toEqual(['', 'begutachtung', 'rv', 'parlament', 'bgbl'])
     expect(tabs.some((t) => t.disabled)).toBe(false)
   })
 
   it('keeps the two stations a Verordnungsentwurf cannot reach in place, unavailable', () => {
     // The strip does not change shape with the Art filter.
-    const tabs = stationTabsFor('verordnung')
+    const tabs = stationTabsFor('verordnung', 'bund')
     expect(tabs.filter((t) => t.disabled).map((t) => t.value)).toEqual(['rv', 'parlament'])
-    expect(tabs.find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament oder in den Landtag')
+    expect(tabs.find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament')
     expect(tabs.find((t) => t.value === 'bgbl')?.disabled).toBe(false)
   })
 
   it('names the parliament tab in the list\'s level: „Parlament" for the Bund, „Landtag" for the Länder (10.12.2026)', () => {
-    const label = (level: 'bund' | 'land' | null) => stationTabsFor('', level).find((t) => t.value === 'parlament')?.label
+    const label = (level: 'bund' | 'land') => stationTabsFor('', level).find((t) => t.value === 'parlament')?.label
     expect(label('bund')).toBe('Parlament')
     expect(label('land')).toBe('Landtag')
-    expect(label(null)).toBe('Parlament / Landtag')
     expect(stationTabsFor('verordnung', 'bund').find((t) => t.value === 'rv')?.reason).toBe('Verordnungsentwürfe kommen nicht ins Parlament')
     expect(stationTabsFor('verordnung', 'land').find((t) => t.value === 'parlament')?.reason).toBe('Verordnungsentwürfe kommen nicht in den Landtag')
     // The first two keep their words on every level.
     expect(stationTabsFor('', 'land').map((t) => t.label)).toEqual(['Alle', 'Begutachtung', 'Regierungsvorlage', 'Landtag', 'Landesgesetzblatt'])
   })
 
-  it('names the last tab by the list\'s Gazette, and „Kundgemacht" only over a list of both (10.12.2026)', () => {
-    const label = (level: 'bund' | 'land' | null) => stationTabsFor('', level).find((t) => t.value === 'bgbl')?.label
+  it('names the last tab by the list\'s Gazette (10.12.2026)', () => {
+    const label = (level: 'bund' | 'land') => stationTabsFor('', level).find((t) => t.value === 'bgbl')?.label
     expect(label('bund')).toBe('Bundesgesetzblatt')
     expect(label('land')).toBe('Landesgesetzblatt')
-    expect(label(null)).toBe('Kundgemacht')
   })
 })
 
 describe('listLevelOf', () => {
-  it('is the Bund alone, Länder alone, or null for both and for none', () => {
-    expect(listLevelOf(true, [])).toBe('bund')
-    expect(listLevelOf(false, ['sbg'])).toBe('land')
-    expect(listLevelOf(false, ['sbg', 't'])).toBe('land')
-    expect(listLevelOf(true, ['sbg'])).toBeNull()
-    expect(listLevelOf(false, [])).toBeNull()
+  it('is the Bund\'s for the Bund\'s list, the Länder\'s for every other', () => {
+    expect(listLevelOf(true)).toBe('bund')
+    expect(listLevelOf(false)).toBe('land')
   })
 })
 
@@ -319,11 +314,9 @@ describe('listSortKeys', () => {
     expect(listCountsStatements('land')).toBe(false)
   })
 
-  it('keeps both orders and the column wherever the Bund is listed', () => {
-    for (const level of ['bund', null] as const) {
-      expect(listSortKeys(level)).toEqual(['frist', 'stellungnahmen'])
-      expect(listCountsStatements(level)).toBe(true)
-    }
+  it('keeps both orders and the column on the Bund\'s list', () => {
+    expect(listSortKeys('bund')).toEqual(['frist', 'stellungnahmen'])
+    expect(listCountsStatements('bund')).toBe(true)
   })
 })
 describe('unionGps / unionMinistries', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BUND_BACK_DE } from '#shared/utils/levelPaths'
+import { BUND_BACK_DE, WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref, type MotionDraft } from '~/utils/wege'
 import type { AmendedLawsResponse, RvStatementsResponse, VorlageDetail } from '#shared/types'
@@ -76,7 +76,7 @@ const vorlageWeg = computed(() => {
   const id = d
     ? wegFor({ source: 'vorlage', ityp: d.ityp, withoutBegutachtung: d.withoutBegutachtung, itemKind: d.itemKind, motionDraft: motionDraftOf(d.carriedDrafts ?? []) })
     : null
-  return id ? wegHref(id) : '/wege'
+  return id ? wegHref(id) : WEGE_PATH
 })
 const isAntrag = computed(() => ityp.value === 'A')
 /** What the item is, from its record — the route's segment until it arrives. */

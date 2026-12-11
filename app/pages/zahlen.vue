@@ -166,8 +166,7 @@ import {
   type WegeNutzungRow,
 } from '#shared/utils/wegeNutzung'
 import { gpYearsShortDe } from '#shared/utils/gp'
-import { BUND_DRAFTS_PATH } from '#shared/utils/levelPaths'
-import { WEGE_PATH } from '~/utils/wege'
+import { BUND_DRAFTS_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 
 usePageSeo({
   title: DATEN_TITLE_DE.zahlen,

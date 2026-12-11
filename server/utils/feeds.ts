@@ -360,10 +360,6 @@ export function buildRssFeed(
 }
 
 /**
- * The feed of what takes Stellungnahmen in Parliament right now
- * (`/feed.xml?quelle=parlament`, 23.11.2026), newest Einlangen first.
- */
-/**
  * One half of Parliament's feed (`?quelle=parlament&art=`, 11.12.2026), by
  * what an item IS, which never changes: the government's bills, or the
  * motions of the Nationalrat's committees and of the Bundesrat. Not by
@@ -386,6 +382,10 @@ export function vorlagenFeedPartOf(kind: OpenVorlage['kind']): VorlagenFeedPart 
   return kind === 'regierungsvorlage' ? 'regierungsvorlagen' : 'antraege'
 }
 
+/**
+ * The feed of what takes Stellungnahmen in Parliament right now
+ * (`/feed.xml?quelle=parlament`, 23.11.2026), newest Einlangen first.
+ */
 export function buildVorlagenRssFeed(siteUrl: string, gp: string, items: readonly OpenVorlage[], part?: VorlagenFeedPart): string {
   const channel = VORLAGEN_FEED_CHANNEL[part ?? 'beide']
   const shown = part ? items.filter((v) => vorlagenFeedPartOf(v.kind) === part) : items

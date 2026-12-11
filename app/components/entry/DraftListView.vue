@@ -160,12 +160,12 @@ const SORT_OPTIONS: { key: SortKey; value: string; label: string }[] = [
 /* Where the rows come from: fixed by the page (10.12.2026), read before
  * the filters since 14.11.2026 — which time spans the list offers depends
  * on it (`periodViewFor`). The address names the sources, so a filter URL
- * neither writes nor keeps `?quellen=` (`keepSources`). */
+ * carries none (`urlQueryWith`). */
 const contact = useContact()
 const bund = computed(() => props.bund)
 const chosenLaender = computed(() => [...props.laender])
 /* Whose words the controls speak: „Parlament" or „Landtag" for the parliament tab. */
-const level = computed(() => listLevelOf(props.bund, props.laender))
+const level = computed(() => listLevelOf(props.bund))
 /* The orders this list offers and whether it draws the column
  * „Stellungnahmen": a list of Länder only has neither (`listSortKeys`). */
 const sortKeys = computed(() => listSortKeys(level.value))
@@ -174,7 +174,7 @@ const countsStatements = computed(() => listCountsStatements(level.value))
 
 /* Filter state, URL binding and the query for both endpoints:
  * `useDraftFilters`, with the pure half in `app/utils/draftFilters.ts`. */
-const filters = useDraftFilters({ bund, laender: chosenLaender }, { keepSources: false })
+const filters = useDraftFilters({ bund, laender: chosenLaender })
 const { statusFilter, art, gp, landtag, von, bis, customSpan, periodView, span, laenderSpan, ministry, thema, q, qDebounced, sort, reversed, stations, eu, begutachtung, query, urlQueryWith, onNavigate } = filters
 /* What a link to this list over other sources keeps (10.12.2026): every
  * filter but the span, which belongs to this list's calendar. */

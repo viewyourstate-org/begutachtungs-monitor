@@ -14,7 +14,7 @@
  *
  * Pure module.
  */
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH } from './levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, WEGE_PATH } from './levelPaths'
 
 /**
  * The header turned from kinds to levels, and two lists it named moved with
@@ -25,8 +25,8 @@ import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH } from './levelPaths'
 export const MOVED_PAGES: Readonly<Record<string, string>> = {
   '/entwuerfe': BUND_DRAFTS_PATH,
   '/anliegen': BUND_ANLIEGEN_PATH,
-  // The EU's ways, on the one page of ways since 10.12.2026 (`WEGE_PATH`, which lives in `app/`).
-  '/eu-recht/wege': '/wege',
+  // The EU's ways, on the one page of ways since 10.12.2026.
+  '/eu-recht/wege': WEGE_PATH,
 }
 
 /** The successor of a moved page's path (one slash at its end ignored), or null. */

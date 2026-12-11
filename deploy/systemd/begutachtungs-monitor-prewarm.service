@@ -143,9 +143,11 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 300 "http://127.0.0.1:3000/
 # The homepage's cut of the same Länder lists (30.10.2026): read right after them, it
 # costs the cut and nothing upstream.
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/dashboard/laender
-# The three lists of /eu and /eu/anliegen that read the Commission (16.11.2026): the
-# open feedback windows of „Ihre Meinung zählt", the European Citizens'
-# Initiatives in collection, the directives to transpose. None was warmed;
+# The three lists that read the Commission (16.11.2026): the open feedback
+# windows of „Ihre Meinung zählt" (/eu/vorhaben), the European Citizens'
+# Initiatives in collection (/eu/anliegen), the directives to transpose
+# (/eu-recht); /eu shows the first rows of all three, the homepage counts
+# the windows, and the site search reads them too. None was warmed;
 # each answer is kept a day, so the day's first reader paid for it — measured
 # on the production build after a restart: 6.6 s, 8 to 15 s and 2.5 s, and a
 # page rendered on the server waits for the slowest of its lists. Before the

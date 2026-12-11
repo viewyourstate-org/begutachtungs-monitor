@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { landBackDe } from '#shared/utils/levelPaths'
+import { WEGE_PATH, landBackDe } from '#shared/utils/levelPaths'
 import { SECTION_ID } from '~/utils/detailPage'
 import { wegFor, wegHref } from '~/utils/wege'
 import { originTokens, withOrigin } from '~/utils/origin'
@@ -117,7 +117,7 @@ const leadLinkName = leadLinkNameDe(SUMMARY_HEADING_DE)
    whole title then stands under it, as on the RIS page. */
 const shortTitle = computed(() => (draft.value ? landShortTitle(draft.value.title) : null))
 /** The map card's way out: the overview of all paths, with this draft's own row marked. */
-const wegLink = computed(() => (draft.value ? wegHref(wegFor({ source: 'land', kind: draft.value.kind }) ?? 'landesgesetz') : '/wege'))
+const wegLink = computed(() => (draft.value ? wegHref(wegFor({ source: 'land', kind: draft.value.kind }) ?? 'landesgesetz') : WEGE_PATH))
 
 const kindLabel = computed(() => (draft.value ? RIS_KIND_LABEL[draft.value.kind] : ''))
 const citeAs = computed(() => (draft.value ? `${kindLabel.value} „${draft.value.title}“ (${landPublisherDe(draft.value)})` : ''))
