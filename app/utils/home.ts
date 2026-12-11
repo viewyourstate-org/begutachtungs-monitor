@@ -3,8 +3,8 @@
  * column: the promise in one h1 of two lines, one sentence on who may take
  * part, the search, a tile per level (EU, Bund, Länder, in the header's
  * order) with a sentence on what is behind it and what is open there now,
- * and one quiet line with „Wege der Gesetzgebung", „Daten" and the ways to
- * follow. Nothing else: each list stands on its level's page, one click
+ * one quiet line with „Wege der Gesetzgebung" and „Begutachtung in
+ * Zahlen", and the ways to follow under the search. Nothing else: each list stands on its level's page, one click
  * away, with the same words and rules (`app/utils/levelPages.ts`).
  *
  * WHY. From 10.12.2026 the page explained the header in a row per item,
@@ -24,14 +24,16 @@
  * tile's notes, as the level's page says it in its box's head or under
  * its choice. Never a zero for something unread.
  *
- * Words and addresses of the tiles and of „Daten" come from the header's
- * registry (`SITE_NAV`), the name of `/wege` from the page names
+ * Words and addresses of the tiles come from the header's registry
+ * (`SITE_NAV`), those of `/zahlen` from the Daten registry (`DATEN_PAGES`),
+ * the name of `/wege` from the page names
  * (`WEGE_NAME_STEM_DE`, the words the levels' pages link it with), never
  * typed twice; the sentences stand here, so a second language replaces
  * this module's strings and not the template.
  *
  * Pure module: `tests/home.test.ts`.
  */
+import { DATEN_PAGES, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { BUND_DRAFTS_PATH, SITE_LEVELS, type SiteLevel } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -94,13 +96,20 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
 
 /**
  * The quiet line under the tiles: how a law comes about, by the name the
- * levels' pages link `/wege` with, and the header's „Daten". The ways to
- * follow (`SubscribeLinks`) stand under the search.
+ * levels' pages link `/wege` with, and „Begutachtung in Zahlen". The ways
+ * to follow (`SubscribeLinks`) stand under the search.
  */
-export const HOME_MORE_LINKS: readonly HomeLink[] = (['wege', 'daten'] as const).map((id) => {
-  const item = SITE_NAV.find((i) => i.id === id)!
-  return { label: id === 'wege' ? WEGE_NAME_STEM_DE : item.label, href: item.to }
-})
+const WEGE_NAV = SITE_NAV.find((i) => i.id === 'wege')!
+/* „Begutachtung in Zahlen", not the header's „Daten" (maintainer,
+ * 11.12.2026): of the six pages behind „Daten" it is the one about the
+ * subject, what became of the Begutachtungen, not about the tool; the
+ * header keeps „Daten" one click away. Title and address from the Daten
+ * registry, so they cannot drift from the page. */
+const ZAHLEN_PAGE = DATEN_PAGES.find((p) => p.title === DATEN_TITLE_DE.zahlen)!
+export const HOME_MORE_LINKS: readonly HomeLink[] = [
+  { label: WEGE_NAME_STEM_DE, href: WEGE_NAV.to },
+  { label: ZAHLEN_PAGE.title, href: ZAHLEN_PAGE.path },
+]
 
 /** What the levels' tiles count: the subject of their loading and gap sentences, the level's page's. */
 const EU_WINDOWS = EU_BLOCKS_DE.find((b) => b.id === 'eu-vorhaben')!

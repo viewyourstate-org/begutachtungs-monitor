@@ -221,7 +221,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`SubscribeLinks`, calendar and RSS as before); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
   one quiet line, „Wege der Gesetzgebung" (the name the levels' pages link
-  `/wege` with) and „Daten". The search was 56 px tall on the first day
+  `/wege` with) and „Begutachtung in Zahlen" (`/zahlen`; „Daten" the
+  first hours: of the six pages behind the header's „Daten" it is the one
+  about the subject, not the tool, and the header keeps „Daten" one
+  click away). The search was 56 px tall on the first day
   and the subscription at the page's end (variant „J", maintainer,
   11.12.2026): the search page has fewer than one view per twelve of the
   homepage's since counting began, the feed and the calendar some 12,000
