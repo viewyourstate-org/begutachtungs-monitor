@@ -44,7 +44,7 @@ import { openDraftsDe } from './landChoice'
 import {
   BUND_BLOCKS_DE,
   BUND_RIS_GAP_DE,
-  EU_BLOCKS_DE,
+  euBlockDe,
   LAENDER_BLOCKS_DE,
   bundOpenTotal,
   laenderOpenEmptyDe,
@@ -112,7 +112,7 @@ export const HOME_MORE_LINKS: readonly HomeLink[] = [
 ]
 
 /** What the levels' tiles count: the subject of their loading and gap sentences, the level's page's. */
-const EU_WINDOWS = EU_BLOCKS_DE.find((b) => b.id === 'eu-vorhaben')!
+const EU_WINDOWS = euBlockDe('eu-vorhaben')
 
 /**
  * The EU's tile: the Commission's open windows, „39 offene Fristen", the

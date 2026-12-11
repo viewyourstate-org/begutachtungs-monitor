@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * „EU" (10.12.2026): the EU's own page. It names the level's three pages
- * in the order the maintainer chose, each with its sentence and the three
- * rows that end next: „EU-Recht in Österreich" (the directives whose
- * deadline ends next), „Vorhaben" (the windows that close next),
- * „Anliegen" (the Citizens' Initiatives in the list's order).
+ * „EU" (10.12.2026): the EU's own page. It names the level's three pages,
+ * each with its sentence and the three rows that end next, in the order
+ * of `/bund` (11.12.2026): where a reader can take part first,
+ * „Rückmeldung geben" (the windows that close next) and „Anliegen
+ * unterstützen" (the Citizens' Initiatives in the list's order), then
+ * „EU-Recht in Österreich" (the directives whose deadline ends next).
  * Words and rules: `app/utils/levelPages.ts`.
  *
  * The rows are each list's own, under its column header (`EuPreviewBox`,
@@ -24,6 +25,7 @@ import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
 import {
   EU_BLOCKS_DE,
+  euBlockDe,
   LEVEL_PAGES_DE,
   LEVEL_PREVIEW_ROWS,
   eciPreview,
@@ -77,15 +79,16 @@ function section<Row>(block: (typeof EU_BLOCKS_DE)[number], fetched: PreviewFetc
   }
 }
 const sections = computed(() => {
-  const [recht, vorhaben, anliegen] = EU_BLOCKS_DE
-  const u = section<EuUmsetzungRowView>(recht!, umsetzung)
-  const f = section<EuFensterRowView>(vorhaben!, fenster)
-  const e = section<EuEciRowView>(anliegen!, eci)
-  return [
-    { ...u, list: { kind: 'umsetzung' as const, rows: u.rows } },
-    { ...f, list: { kind: 'fenster' as const, rows: f.rows } },
-    { ...e, list: { kind: 'eci' as const, rows: e.rows } },
-  ]
+  const f = section<EuFensterRowView>(euBlockDe('eu-vorhaben'), fenster)
+  const e = section<EuEciRowView>(euBlockDe('eu-anliegen'), eci)
+  const u = section<EuUmsetzungRowView>(euBlockDe('eu-recht'), umsetzung)
+  // In `EU_BLOCKS_DE`'s order.
+  const byId = {
+    'eu-vorhaben': { ...f, list: { kind: 'fenster' as const, rows: f.rows } },
+    'eu-anliegen': { ...e, list: { kind: 'eci' as const, rows: e.rows } },
+    'eu-recht': { ...u, list: { kind: 'umsetzung' as const, rows: u.rows } },
+  }
+  return EU_BLOCKS_DE.map((b) => byId[b.id as keyof typeof byId])
 })
 </script>
 

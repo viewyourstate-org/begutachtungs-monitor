@@ -70,7 +70,6 @@ import {
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
   LEVEL_PAGE_NAME_DE,
-  LEVEL_SECTION_NAME_DE,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -171,16 +170,43 @@ const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entw
 
 /**
  * The link to the whole list: „Alle Entwürfe des Bundes, auch
- * abgeschlossene". Under the open drafts' box on `/laender`; in the page's
- * head on `/bund` (11.12.2026), where it spans the three stations of
- * „Stellung nehmen" and „Was aus den Entwürfen wurde" alike.
+ * abgeschlossene". In the level page's head (11.12.2026), above the way
+ * to `/wege`: it spans every block of the page, open and closed.
  */
 function allDraftsDe(path: typeof BUND_DRAFTS_PATH | typeof LAENDER_DRAFTS_PATH): { label: string; href: string } {
   return { label: `Alle ${LEVEL_PAGE_NAME_DE[path]}, auch abgeschlossene`, href: path }
 }
 
-/** The EU's three blocks, in the page's order: the EU's law in this country, the Commission's windows, the Citizens' Initiatives. */
+/**
+ * The EU's three blocks, in the page's order (11.12.2026, as `/bund`):
+ * where a reader can take part first, named by what the reader does —
+ * „Rückmeldung geben" (the Commission's open windows; the portal's own
+ * word, since „Stellung nehmen" names the Austrian procedures on this
+ * site) and „Anliegen unterstützen" (the Citizens' Initiatives in
+ * collection) —, then the follow-up, „EU-Recht in Österreich", named as
+ * the page it leads to. Until then the follow-up stood first and the other
+ * two by their lists' names, „Vorhaben" and „Anliegen". The page and the
+ * homepage find a block by its id, never by its place.
+ */
 export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
+  {
+    id: 'eu-vorhaben',
+    heading: 'Rückmeldung geben',
+    to: EU_VORHABEN_PATH,
+    noun: 'offenen Fristen',
+    note: 'Bevor die EU-Kommission einen Rechtsakt vorschlägt oder erlässt, nimmt sie Rückmeldungen entgegen – von jeder und jedem, im Portal „Ihre Meinung zählt“. Hier stehen die Vorhaben mit offener Frist.',
+    loading: EU_FENSTER_DE.loading,
+    subject: 'Die offenen Fristen der Kommission',
+  },
+  {
+    id: 'eu-anliegen',
+    heading: 'Anliegen unterstützen',
+    to: EU_ANLIEGEN_PATH,
+    noun: 'Initiativen in der Sammlung',
+    note: 'Europäische Bürgerinitiativen kommen aus der Bevölkerung. Wer eine unterstützt, hilft ihr über die nötige Zahl an Unterschriften; dann muss die Kommission antworten.',
+    loading: EU_ECI_LIST_DE.loading,
+    subject: 'Die Initiativen in der Sammlung',
+  },
   {
     id: 'eu-recht',
     heading: EU_PAGE_TITLE_DE,
@@ -190,25 +216,12 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
     loading: EU_UMSETZUNG_DE.loading,
     subject: EU_UMSETZUNG_DE.runningSubject,
   },
-  {
-    id: 'eu-vorhaben',
-    heading: LEVEL_SECTION_NAME_DE[EU_VORHABEN_PATH],
-    to: EU_VORHABEN_PATH,
-    noun: 'offenen Fristen',
-    note: 'Bevor die EU-Kommission einen Rechtsakt vorschlägt oder erlässt, nimmt sie Rückmeldungen entgegen – von jeder und jedem, im Portal „Ihre Meinung zählt“. Hier stehen die Vorhaben mit offener Frist.',
-    loading: EU_FENSTER_DE.loading,
-    subject: 'Die offenen Fristen der Kommission',
-  },
-  {
-    id: 'eu-anliegen',
-    heading: LEVEL_SECTION_NAME_DE[EU_ANLIEGEN_PATH],
-    to: EU_ANLIEGEN_PATH,
-    noun: 'Initiativen in der Sammlung',
-    note: 'Europäische Bürgerinitiativen kommen aus der Bevölkerung. Wer eine unterstützt, hilft ihr über die nötige Zahl an Unterschriften; dann muss die Kommission antworten.',
-    loading: EU_ECI_LIST_DE.loading,
-    subject: 'Die Initiativen in der Sammlung',
-  },
 ]
+
+/** One of the EU's blocks by its id. */
+export function euBlockDe(id: 'eu-vorhaben' | 'eu-anliegen' | 'eu-recht'): LevelBlockDe {
+  return EU_BLOCKS_DE.find((b) => b.id === id)!
+}
 
 /**
  * The Bund's three blocks, in the page's order (11.12.2026): „Stellung
@@ -368,11 +381,22 @@ export const BUND_BLOCKS_DE = {
   },
 } as const
 
-/** The Länder's two blocks: the open drafts of all nine and the newest laws. The choice „Land" stands in the page's head (`LandChoiceLinks`). */
+/**
+ * The Länder's two blocks: the open drafts of all nine and the newest laws.
+ * The choice „Land" and the whole list stand in the page's head
+ * (`LandChoiceLinks`, `drafts.all`).
+ */
 export const LAENDER_BLOCKS_DE = {
+  /**
+   * „Stellung nehmen" (11.12.2026, as on `/bund`): named by what a reader
+   * does. One list, no station under it: at the Länder a Stellungnahme is
+   * possible in the Begutachtung only (the list's „Regierungsvorlage" and
+   * „Landtag" under „Stellungnahme möglich" held no row that day), and a
+   * group heading over one list would be decoration.
+   */
   drafts: {
     id: 'laender-entwuerfe',
-    heading: LEVEL_SECTION_NAME_DE[LAENDER_DRAFTS_PATH],
+    heading: 'Stellung nehmen',
     to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
     note: 'Was gerade in einem der neun Länder in Begutachtung ist – die nächste Frist zuerst.',

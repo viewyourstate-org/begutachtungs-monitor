@@ -38,6 +38,7 @@ import {
   BUND_BLOCKS_DE,
   BUND_RIS_GAP_DE,
   EU_BLOCKS_DE,
+  euBlockDe,
   LAENDER_BLOCKS_DE,
   LAENDER_NOT_TO_BGBL_DE,
   LAENDER_RANKED_GAP_DE,
@@ -136,13 +137,14 @@ function laender(open: Partial<Record<LandCode, number>>, states: Partial<Record
 
 describe('the pages\' words', () => {
   it('name each list by its registry and lead to it', () => {
+    // Where a reader can take part first, named by what the reader does (11.12.2026).
     expect(EU_BLOCKS_DE.map((b) => [b.heading, b.to])).toEqual([
+      ['Rückmeldung geben', EU_VORHABEN_PATH],
+      ['Anliegen unterstützen', EU_ANLIEGEN_PATH],
       [EU_PAGE_TITLE_DE, EU_COUNTRY_PATH],
-      ['Vorhaben', EU_VORHABEN_PATH],
-      ['Anliegen', EU_ANLIEGEN_PATH],
     ])
     expect([BUND_BLOCKS_DE.stellung.heading, BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, BUND_BLOCKS_DE.outcomes.heading, LAENDER_BLOCKS_DE.drafts.heading])
-      .toEqual(['Stellung nehmen', 'Begutachtung', 'Anliegen unterstützen', 'Was aus den Entwürfen wurde', 'Entwürfe'])
+      .toEqual(['Stellung nehmen', 'Begutachtung', 'Anliegen unterstützen', 'Was aus den Entwürfen wurde', 'Stellung nehmen'])
     expect(BUND_BLOCKS_DE.anliegen.to).toBe(BUND_ANLIEGEN_PATH)
   })
 
@@ -258,7 +260,7 @@ describe('a preview', () => {
 })
 
 describe('a preview\'s box and number', () => {
-  const block = EU_BLOCKS_DE[1]!
+  const block = euBlockDe('eu-vorhaben')
   const answered = fensterPreview(fenster([openWindow(1, '2027-01-01')]))
 
   it('stands in its loading line while the answer is on its way, the server\'s missed deadline included', () => {

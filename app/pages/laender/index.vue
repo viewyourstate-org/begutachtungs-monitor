@@ -3,8 +3,9 @@
  * „Länder" (10.12.2026): the Länder's own page. In its head the choice
  * „Land", the chips of the Länder's lists at the place they have there
  * (`LandChoiceLinks`), with what the numbers count, which Länder are not
- * counted in full and which could not be read. Then one preview across
- * all nine, the three open drafts that end next (`draftRows`,
+ * counted in full and which could not be read, and the whole list. Then
+ * „Stellung nehmen" (11.12.2026, as on `/bund`), one preview across all
+ * nine, the three open drafts that end next (`draftRows`,
  * `compareRowsByFrist`), and „Zuletzt Gesetz geworden", the Länder's
  * newest Kundmachungen, which stood under „Was daraus wurde" on the
  * homepage until 10.12.2026. Words and rules: `app/utils/levelPages.ts`.
@@ -141,9 +142,15 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
       <p class="mt-2 text-ink-secondary">
         {{ DE.lede }}
       </p>
+      <!-- The whole list, closed drafts included (11.12.2026, as on `/bund`):
+           it spans every block below, so it stands in the page's head,
+           before the explainer. -->
+      <p class="mt-3">
+        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+      </p>
       <!-- How a law comes about on this level, with the intro that says
            what the level is: the level's group on `/wege`. -->
-      <p class="mt-3">
+      <p class="mt-1">
         <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
           {{ DE.wegeLink.label }} →
         </NuxtLink>
@@ -187,9 +194,6 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
         class="mt-4"
         @retry="refresh()"
       />
-      <p class="mt-3">
-        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
-      </p>
     </section>
 
     <!-- „Zuletzt Gesetz geworden": the Bund's grammar, for the Länder. -->

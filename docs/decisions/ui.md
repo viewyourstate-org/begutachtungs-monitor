@@ -647,11 +647,17 @@ the reasoning in full stands in that component's header comment.
   opens the page's top: this one opens the level's part. H1 is the header's word
   (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3; a block
   holding several lists names each by an h3 (`ListHeader` `level`) with
-  its rows h4 (`/bund` only, 11.12.2026). `/eu`:
+  its rows h4 (`/bund` only, 11.12.2026). The three pages share one
+  order (11.12.2026, maintainer's decision): where a reader can take part
+  first, each block named by what the reader does, then the follow-up,
+  named as the page it leads to; the lists keep their names in the
+  header, the site search and `/wege`. `/eu`: „Rückmeldung geben" (the
+  Commission's windows that close next; the portal's own word, since
+  „Stellung nehmen" names the Austrian procedures here), „Anliegen
+  unterstützen" (the Citizens' Initiatives in the list's order), then
   „EU-Recht in Österreich" (the directives whose deadline ends next,
-  without the Commission's own, as the list opens), „Vorhaben"
-  (the windows that close next), „Anliegen" (the Citizens'
-  Initiatives in the list's order). `/bund`, three blocks (11.12.2026,
+  without the Commission's own, as the list opens); until then that one
+  stood first and the others as „Vorhaben" and „Anliegen". `/bund`, three blocks (11.12.2026,
   maintainer's decision): „Stellung nehmen" with its stations in the
   order a law goes, the block's link „Alle mit „Stellungnahme möglich"“
   to the list's tab „Alle" under that filter, every station at once, and
@@ -674,9 +680,14 @@ the reasoning in full stands in that component's header comment.
   the end of „Stellung nehmen" its „abgeschlossene" contradicted the
   block; in „Was aus den Entwürfen wurde" it would stand beside the
   ranking's „Alle … Ministerialentwürfe", nearly the same list.
-  `/laender`: the choice „Land" in the page's head, the chips of the
-  Länder's lists (`LandChoiceLinks`, none marked), then „Entwürfe der
-  Länder" across all nine and the Länder's „Zuletzt Gesetz geworden"
+  `/laender`: in the page's head the whole list, the way to `/wege` and
+  the choice „Land", the chips of the Länder's lists
+  (`LandChoiceLinks`, none marked), then „Stellung nehmen", the open
+  drafts across all nine with no station under it (a Stellungnahme is
+  possible in the Begutachtung only there, and one list under a group
+  heading would be decoration), and the Länder's „Zuletzt Gesetz
+  geworden", not „Was aus den Entwürfen wurde": it lists Landesgesetze
+  without a draft too
   (`docs/decisions/lists.md`, „The Länder's own page"). Every preview shows its list's own rows
   under the list's column header: the Bund's and the Länder's `EntryList`,
   the EU's each list's rows (`EuPreviewBox` with `EuUmsetzungRows`,
