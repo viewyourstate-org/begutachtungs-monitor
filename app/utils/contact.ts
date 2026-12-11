@@ -32,15 +32,15 @@ export const REPORT_LABEL_DE = 'Fehler melden'
 export const REPORT_LEAD_DE = 'Hinweis an'
 
 /**
- * The invitation to work with the monitor: one line in the footer of every
- * page (`AppFooter`), the heading in bold, then the asks, then the address
- * on a line of its own. Asks by name, because „Feedback" addresses nobody:
+ * The invitation to work with the monitor, in the footer of every page
+ * (`AppFooter`): the heading, the asks as one sentence, then the address.
+ * Asks by name, because „Feedback" addresses nobody:
  * a reader with an introduction to offer or a workshop to ask for does not
  * see themselves in it. No price and no promise.
  */
 export const COOPERATION_DE = {
   heading: 'Am Monitor mitwirken',
-  line: 'eine Funktion wünschen, einen Kontakt vermitteln, einen Workshop anfragen',
+  line: 'Eine Funktion wünschen, einen Kontakt vermitteln, einen Workshop anfragen.',
   /** Subject of the mail the footer's address opens. */
   subject: 'Mitwirken am Monitor',
 } as const

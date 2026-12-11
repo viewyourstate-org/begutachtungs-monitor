@@ -28,18 +28,20 @@
  *     plain link to the page, not the dialog;
  *   - source code — AGPL § 13 requires offering users the source on network
  *     interaction: this link is the implementation, not an extra;
- *   - „Am Monitor mitwirken" with the address, the first line and the one
- *     line here in the text's size (maintainer, 17.11.2026): the invitation
- *     to work with the project, on every page, because the people it is for
- *     arrive on a draft's page from a feed or a search and never see the
- *     start page. One sentence and the address, no link to a longer text
- *     and no section: a block of rows under every page would stand beside
- *     the doors into lawmaking and be read as one of them. It is also the
- *     contact line („Kontakt: …" stood in the colophon until then): the
- *     project's addressees should not have to go to the Impressum first.
- *     „Am Monitor", not a bare „Mitmachen": on this site that word means
- *     taking part in lawmaking. No header label for it: a sixth does not
- *     fit at 320 px (`AppHeader`);
+ *   - „Am Monitor mitwirken" with the address: the invitation to work with
+ *     the project, on every page, because the people it is for arrive on a
+ *     draft's page from a feed or a search and never see the start page
+ *     (maintainer, 17.11.2026). A heading, one sentence of asks and the
+ *     address, no link to a longer text: rows under every page would stand
+ *     beside the doors into lawmaking and be read as one of them. Until
+ *     11.12.2026 it was one line, „Am Monitor mitwirken: eine Funktion …",
+ *     and that lead in bold before a colon is the grammar of a gap sentence
+ *     (`GapNote`), so it read as one more note under the last section. It is
+ *     also the contact line („Kontakt: …" stood in the colophon until
+ *     17.11.2026): the project's addressees should not have to go to the
+ *     Impressum first. „Am Monitor", not a bare „Mitmachen": on this site
+ *     that word means taking part in lawmaking. No header label for it: a
+ *     sixth does not fit at 320 px (`AppHeader`);
  *   - „Projekt unterstützen" — a pointer to /ueber, not a donate button:
  *     the ask, its channels and the no-deductibility caveat stand together
  *     there; the footer carries the pointer, not the pitch;
@@ -81,44 +83,45 @@ const footerLinks: readonly { label: string; to?: string; href?: string }[] = [
 </script>
 
 <template>
-  <footer class="border-t border-hairline">
-    <div class="page-frame py-8">
-      <p class="mb-5 leading-relaxed text-ink-secondary">
-        <strong class="font-semibold text-ink">{{ COOPERATION_DE.heading }}:</strong>
-        {{ COOPERATION_DE.line }}
-        <!-- Always on a line of its own (maintainer, 17.11.2026): at the
-             end of the sentence it broke wherever the width put it, once
-             at its own hyphen. `block` on a wrapper, so the link is as wide
-             as the address and not the line. -->
-        <span class="block">
-          <a :href="contact.mailtoWith(COOPERATION_DE.subject)" class="link-inline whitespace-nowrap">{{ contact.email }}</a>
-        </span>
-      </p>
-      <!-- Two lines since 29.11.2026 (maintainer): one row of links in one
-           grammar, and the one statement apart. Until then three rows took
-           three separators (a full stop, middle dots, a gap). The row is
-           one list, so a screen reader hears it as one, and its links are
-           set apart by a gap, not a dot: the underline already marks where
-           a link ends (`docs/decisions/ui.md`, „A middle dot separates
-           plain facts"). Every link keeps the target size the Impressum's
-           had, but as layout, not as `tap-target`: that utility cancels
-           its height with negative margins, so once the row wraps, a
-           lower line's targets cover the lower half of the line above
-           and take its clicks. Here each line is as tall as its targets,
-           and one `-my-2` on the block keeps the footer's outer rhythm.
-           The statement takes a line of the same height, so it stands at
-           the distance the link lines keep from each other. -->
-      <div class="-my-2 flex flex-col text-sm leading-relaxed text-ink-muted">
-        <nav aria-label="Fußzeile">
-          <ul class="flex flex-wrap items-center gap-x-5">
+  <!-- The header's mirror (maintainer, 11.12.2026): its surface, its
+       hairline and its marker rule, so the page is framed alike at both
+       ends and the footer stands apart from the content without being the
+       heaviest block on it. A dark band, as most civic sites have, was
+       mocked and turned down for that reason: under a light header the
+       colophon outweighed the page. Two columns from `sm`: the invitation
+       on the left, the links on the right, then the one statement under a
+       hairline. -->
+  <footer class="border-t border-hairline bg-surface">
+    <div class="h-0.75 bg-mark" aria-hidden="true" />
+    <div class="page-frame pt-12 pb-8 sm:pt-14">
+      <div class="flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
+        <div class="max-w-[30rem] flex-[1_1_22rem]">
+          <h2 class="text-2xl leading-tight font-semibold text-ink">{{ COOPERATION_DE.heading }}</h2>
+          <p class="mt-2 leading-relaxed text-ink-secondary">{{ COOPERATION_DE.line }}</p>
+          <p class="mt-4 font-medium">
+            <a :href="contact.mailtoWith(COOPERATION_DE.subject)" class="link-inline whitespace-nowrap">{{ contact.email }}</a>
+          </p>
+        </div>
+        <!-- One list, so a screen reader hears it as one; its links are set
+             apart by a gap, not a dot: the underline already marks where a
+             link ends (`docs/decisions/ui.md`, „A middle dot separates
+             plain facts"). Each link is as tall as its target, as layout,
+             not `tap-target`: that utility cancels its height with negative
+             margins, so the lower row's targets would cover the upper's.
+             On a phone the links run in a wrapping row, as they did before
+             11.12.2026: two columns there wrap the labels at 320 px and
+             part „Quellcode auf GitHub" from its arrow. From `sm` two
+             columns, each as wide as its longest label. -->
+        <nav aria-label="Fußzeile" class="-my-2">
+          <ul class="flex flex-wrap gap-x-5 text-sm leading-snug text-ink-muted sm:grid sm:grid-cols-[repeat(2,max-content)] sm:gap-x-10">
             <li v-for="link in footerLinks" :key="link.label">
               <ExternalLink v-if="link.href" :href="link.href" class="inline-flex min-h-target items-center link-muted">{{ link.label }}</ExternalLink>
               <NuxtLink v-else :to="link.to!" class="inline-flex min-h-target items-center link-muted">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </nav>
-        <p class="flex min-h-target items-center">Kein amtliches Angebot.</p>
       </div>
+      <p class="mt-10 border-t border-hairline pt-5 text-sm text-ink-muted">Kein amtliches Angebot.</p>
     </div>
   </footer>
 </template>
