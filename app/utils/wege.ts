@@ -1502,8 +1502,10 @@ export const LAENDER_ANLIEGEN_MATRIX: WegMatrix = {
      *    months); on the committee's report in B (§ 34 Abs. 5), N (§ 41
      *    Abs. 2), T (§ 65 Abs. 5), K (§ 38 Abs. 5), V (§ 10 Abs. 1 lit. k);
      *    never for a single petition in St (GeoLT § 16 Abs. 3 Z 1, „ohne
-     *    Befassung des Landtages"); not settled from the text in O (LGO
-     *    § 24 Abs. 5 against § 59).
+     *    Befassung des Landtages"); in O only on the committee's motion:
+     *    § 24 Abs. 5 Z 3 applies the duty to move only „sinngemäß", and § 59
+     *    lets the committee end a petition with a letter on its own
+     *    resolution (petitionen-laender-und-eu.md, „Offen", 8.).
      * Not followed: readable in Oberösterreich, Vorarlberg, Burgenland and
      * Niederösterreich, none built (umsetzungsplan-petitionen-laender.md). */
     {

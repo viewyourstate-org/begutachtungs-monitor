@@ -1103,7 +1103,7 @@ Praxis ist damit nicht geprüft, nur das Recht.
 | Burgenland | jede Person (GO § 34) | immer: „an den Petitionsausschuß zu verweisen" (§ 34 Abs. 1) | keine gefunden; gehört wird nur, wer einbringt (Abs. 4) | teils: „schriftlich zu beantworten oder hierüber dem Landtag zu berichten" (Abs. 5) |
 | Kärnten | **nur über ein Mitglied** des Landtags oder der Landesregierung (K-LTGO § 26 Abs. 1) | immer (§ 26 Abs. 2) | keine gefunden | teils: mit Bericht des Ausschusses (§ 38 Abs. 5); keine Frist gefunden |
 | Niederösterreich | jede Person (LGO 2001 § 41) | immer (§ 41 Abs. 1) | keine gefunden | teils: „Der Ausschuss entscheidet, ob ein Bericht an den Landtag zu erstatten ist" (§ 41 Abs. 2) |
-| Oberösterreich | jede Person (Art. 64 Abs. 1) | immer, wenn schriftlich und Landessache (Oö. LGO 2009 § 25 Abs. 13) | keine gefunden | nicht aus dem Text zu klären (Offen, 8.) |
+| Oberösterreich | jede Person (Art. 64 Abs. 1) | immer, wenn schriftlich und Landessache (Oö. LGO 2009 § 25 Abs. 13) | keine gefunden | teils: nur auf Antrag des Ausschusses (Offen, 8.) |
 | Salzburg | jede Person; **behandelt nur, wenn ein Mitglied sie unterstützt** (L-GOG § 83 Abs. 1) | immer (§ 83 Abs. 3) | **Unterstützung im Internet**, „längstens bis zum Ende der Behandlung der Petition im Ausschuss für Petitionen" (§ 83a) | immer: „Beschlussfassung im Landtag hat innerhalb von drei Monaten … zu erfolgen" (§ 83 Abs. 3) |
 | Steiermark | jede Person (Art. 76) | immer (GeoLT § 32 Abs. 1) | nicht gezählt: die digitale Unterstützung (§ 32) ist im Gesetz nicht an den Ausschuss gebunden | nie für die einzelne Petition: „ohne Befassung des Landtages" (§ 16 Abs. 3 Z 1); jährlich ein Bericht (§ 32 Abs. 4) |
 | Tirol | jede Person (Art. 12 TLO) | immer (GO 2015 § 19 Abs. 5a, § 65) | **Unterstützung im Internet** „von jeder Person … bis zum Ende der Behandlung … im Ausschuss" (§ 30a Abs. 3) | teils: nur wenn der Ausschuss sie mit Bericht und Antrag vorlegt (§ 65 Abs. 5); jährlich ein Bericht (Abs. 8) |
@@ -1172,7 +1172,7 @@ Bürgerinnen- und Bürgerrechtegesetz § 8).
   Mitglied muss sie unterstützen, damit der Landtag sie behandelt.
 - **Oberösterreich:** Abschnitt 4 fand Erledigungen durch ein Schreiben
   („kein Handlungsbedarf"), keinen Schritt im Plenum. Die Geschäftsordnung
-  lässt beides lesen (Offen, 8.).
+  sieht das so vor (Offen, 8.).
 
 Was daraus auf `/wege` steht: `docs/decisions/routes.md`, „The Länder have
 Anliegen too"; die Belege je Zelle im Kommentar der Zeilen in
@@ -1212,16 +1212,37 @@ Anliegen too"; die Belege je Zelle im Kommentar der Zeilen in
    Petitionsportal des Landes (Abschnitt 3). Offen bleibt, ob das Land
    Programme zulässt und die Weiterverwendung erlaubt.
 8. Ob der Petitionsausschuss in Oberösterreich dem Landtag einen Antrag
-   schuldet. Oö. LGO 2009 § 24 Abs. 5 Z 3 mit Abs. 1: Der Ausschuss „hat
-   … einen Antrag gemäß § 22 Abs. 2 Z 3 zu stellen", auch für Petitionen;
-   § 59 lässt ihn dagegen mit einem Schreiben enden. Aus dem Text nicht zu
-   klären (Abschnitt 5); auf `/wege` steht deshalb „nur in manchen Fällen".
-9. Ob ein Volksbegehren in Niederösterreich in Begutachtung geht. Art. 25
-   Abs. 1 NÖ LV verlangt sie für jede Vorlage der Landesregierung mit einem
-   Gesetzesvorschlag, und ein Volksbegehren wird eine solche Vorlage
-   (Art. 26 Abs. 2); das NÖ VVVG (§ 24) sagt dazu nichts, und Art. 25
-   Abs. 4 gibt kein Recht darauf. Wenn ja, stünde Niederösterreich neben
-   Kärnten und Oberösterreich (Abschnitt 5).
+   schuldet. Beantwortet am 11.12.2026: nein. Oö. LGO 2009 § 24 Abs. 5 Z 3
+   lässt Abs. 1 („einen Antrag gemäß § 22 Abs. 2 Z 3 zu stellen") für
+   Petitionen nur sinngemäß gelten; § 59 regelt den Petitionsausschuss
+   eigens: Er kann „von der Verhandlung sogleich Abstand … nehmen", die
+   Petition an die Landesregierung weiterleiten oder in andere Beratungen
+   einbeziehen (Abs. 1), und das abschließende Schreiben an die
+   Einschreiterin oder den Einschreiter bedarf eines Beschlusses des
+   Ausschusses, mit dem Stimmverhalten der Fraktionen (Abs. 3). Müsste jede
+   Petition mit einem Antrag ins Plenum, liefen diese Erledigungen leer; die
+   besondere Regel geht vor. Dagegen spricht nur, dass § 24 Abs. 3 und 6
+   die Antragspflicht für andere Gegenstände ausdrücklich aufheben, für
+   Petitionen nicht. Die Praxis folgt § 59: 161 Erledigungen durch ein
+   Schreiben, keine im Plenum (Abschnitt 4). Ins Plenum kommt eine Petition
+   nur, wenn der Ausschuss einen Antrag stellt oder eine Frist verstreicht,
+   die der Landtag ihm setzt (§ 25 Abs. 4); auf `/wege` steht „nur in
+   manchen Fällen".
+9. Ob ein Volksbegehren in Niederösterreich in Begutachtung geht.
+   Gelesen am 11.12.2026, nicht belegt. Dafür spricht der Wortlaut: Art. 25
+   Abs. 1 NÖ LV verlangt sie für „Vorlagen der Landesregierung, die
+   Gesetzesvorschläge zum Gegenstand haben", und ein Volksbegehren ist dem
+   Landtag „als Vorlage der Landesregierung" vorzulegen (Art. 26 Abs. 2).
+   Dagegen der Zweck: Die Landesregierung legt das Volksbegehren nur „samt
+   Begründung und etwaigen Unterlagen … binnen 8 Wochen" vor (NÖ VVVG
+   § 24 Abs. 1) und kann seinen Text nicht ändern, also nichts aus einer
+   Begutachtung aufnehmen; als „einfache Anregung" (Art. 26 Abs. 1) ist es
+   gar kein Gesetzesvorschlag. Art. 25 Abs. 4 gibt kein Recht auf die
+   Begutachtung, und ihr Fehlen ändert nichts am Beschluss des Landtags.
+   Wahrscheinlich daher keine; belegen ließe es nur die Liste der
+   Begutachtungen des Landes während eines Volksbegehrens. Für `/wege`
+   ändert es nichts: Die Begutachtung eines Volksbegehrens ist dort schon
+   „in manchen Fällen möglich", wegen Kärnten und Oberösterreich.
 
 ## Quellen
 
