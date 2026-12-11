@@ -226,7 +226,7 @@ function submitSearch() {
          data, links set apart by a gap, not a dot (`docs/decisions/ui.md`). -->
     <ul role="list" class="mt-8 flex flex-wrap justify-center gap-x-6 text-sm">
       <li v-for="link in HOME_MORE_LINKS" :key="link.href">
-        <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
+        <NuxtLink :to="link.href" class="inline-flex min-h-target items-center font-medium link-quiet">{{ link.label }}</NuxtLink>
       </li>
     </ul>
 
