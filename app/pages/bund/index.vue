@@ -221,9 +221,9 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
          list's tab its link opens: the open drafts in Begutachtung, then
          the first rows of the list's two Parliament tabs. -->
     <section :aria-labelledby="STELLUNG.id" class="mt-10">
-      <h2 :id="STELLUNG.id" class="section-heading">
+      <ListHeader :id="STELLUNG.id" :to="STELLUNG.to" :noun="STELLUNG.noun">
         {{ STELLUNG.heading }}
-      </h2>
+      </ListHeader>
       <p class="mt-1 text-sm text-ink-secondary">
         {{ STELLUNG.note }}
       </p>

@@ -234,6 +234,14 @@ export const BUND_BLOCKS_DE = {
   stellung: {
     id: 'bund-stellung-nehmen',
     heading: 'Stellung nehmen',
+    /**
+     * The block's set uncut (11.12.2026): the list's tab „Alle" under
+     * „Stellungnahme möglich", every station at once, which none of the
+     * three stations' links opens. Named by the filter's own words; no
+     * number, the list's count line splits the set by kind.
+     */
+    to: `${BUND_DRAFTS_PATH}?status=open`,
+    noun: 'mit „Stellungnahme möglich“',
     note: `Zu einem Entwurf kann man zuerst in der Begutachtung Stellung nehmen, zu einem Gesetz danach auch im Parlament. Dort gehen freigegebene Stellungnahmen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
   },
   /** The first station of „Stellung nehmen": the open drafts in Begutachtung. */

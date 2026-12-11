@@ -653,7 +653,9 @@ the reasoning in full stands in that component's header comment.
   (the windows that close next), „Anliegen" (the Citizens'
   Initiatives in the list's order). `/bund`, three blocks (11.12.2026,
   maintainer's decision): „Stellung nehmen" with its stations in the
-  order a law goes, each named as the list's tab it opens: „Begutachtung"
+  order a law goes, the block's link „Alle mit „Stellungnahme möglich"“
+  to the list's tab „Alle" under that filter, every station at once, and
+  each station named as the list's tab it opens: „Begutachtung"
   (the open Ministerialentwürfe and RIS Verordnungsentwürfe that end
   next), „Regierungsvorlage" and „Parlament" (the first rows of those
   tabs; one `DoorRow` „Stellung nehmen im Parlament" until then); „Anliegen

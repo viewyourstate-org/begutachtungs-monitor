@@ -152,6 +152,8 @@ describe('the pages\' words', () => {
   })
 
   it('show the Parliament\'s stations of „Stellung nehmen" as two lists, each linking its one tab of the Bund\'s list', () => {
+    // The block's own link: every station at once, the list's tab „Alle".
+    expect(BUND_BLOCKS_DE.stellung).toMatchObject({ to: `${BUND_DRAFTS_PATH}?status=open`, noun: 'mit „Stellungnahme möglich“' })
     const P = BUND_BLOCKS_DE.parlament
     expect(P.subject).toBe('Die Vorlagen, zu denen Stellung genommen werden kann,')
     // Where a Stellungnahme in Parliament goes, never what it achieves (framing.md).
