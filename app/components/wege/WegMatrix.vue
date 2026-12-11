@@ -272,22 +272,34 @@ onBeforeUnmount(() => formObserver?.disconnect())
               </span>
               <GapNote v-if="row.gap" as="span" :text="row.gap" class="block text-ink-secondary" />
             </p>
+            <!-- ONE LINE OF TEXT PER STATION (11.12.2026): the station's name
+                 and what one can do there run on as one sentence beside the
+                 mark and wrap like any text, the mark on the first line.
+                 Until then name and word were two flex items: where both did
+                 not fit, each wrapped in a column of its own („Rechtsakt der
+                 / Kommission" beside „· / Rückmeldung / möglich", the dot
+                 alone on a line). The dot and a link stay together
+                 (`whitespace-nowrap`); a longer plain phrase may break. -->
             <ol class="mt-2 space-y-1 text-sm">
-              <li v-for="station in matrix.stations" :key="station.id" class="flex items-center gap-2">
-                <span class="inline-flex w-4 shrink-0 justify-center" aria-hidden="true">
+              <li v-for="station in matrix.stations" :key="station.id" class="flex items-start gap-2">
+                <!-- As tall as a line of the text, so the mark stands on the first. -->
+                <span class="inline-flex h-5 w-4 shrink-0 items-center justify-center" aria-hidden="true">
                   <span :class="WEG_MARK_CLASS[row.cells[station.id]!]">{{ WEG_MARK_GLYPH[row.cells[station.id]!] }}</span>
                 </span>
-                <span :class="row.cells[station.id] === 'entfaellt' ? 'text-ink-secondary' : 'text-ink'">
-                  {{ wegStationLabel(row, station) }}
+                <span class="min-w-0">
+                  <span :class="row.cells[station.id] === 'entfaellt' ? 'text-ink-secondary' : 'text-ink'">{{ wegStationLabel(row, station) }}</span>
+                  <!-- The blue mark's word as its link (16.11.2026), the rest of the name for a screen reader. -->
+                  <template v-if="wegCellHref(row, station.id)">
+                    {{ ' ' }}<span class="whitespace-nowrap text-ink-secondary">·&nbsp;<NuxtLink :to="wegCellHref(row, station.id)!" class="link-inline tap-target">{{ wegCellLabel(row, 'stellungnahme') }}<span class="sr-only">{{ wegCellLinkRest(row, station) }}</span></NuxtLink></span>
+                  </template>
+                  <template v-else-if="SAID_ON_RAIL.has(row.cells[station.id]!)">
+                    {{ ' ' }}<span class="text-ink-secondary">·&nbsp;{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
+                  </template>
+                  <!-- The space keeps the hidden word apart from the name for a screen reader. -->
+                  <template v-else>
+                    {{ ' ' }}<span class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
+                  </template>
                 </span>
-                <!-- The blue mark's word as its link (16.11.2026), the rest of the name for a screen reader. -->
-                <span v-if="wegCellHref(row, station.id)" class="text-ink-secondary">
-                  ·&nbsp;<NuxtLink :to="wegCellHref(row, station.id)!" class="link-inline tap-target">{{ wegCellLabel(row, 'stellungnahme') }}<span class="sr-only">{{ wegCellLinkRest(row, station) }}</span></NuxtLink>
-                </span>
-                <span v-else-if="SAID_ON_RAIL.has(row.cells[station.id]!)" class="text-ink-secondary">
-                  ·&nbsp;{{ wegCellLabel(row, row.cells[station.id]!) }}
-                </span>
-                <span v-else class="sr-only">{{ wegCellLabel(row, row.cells[station.id]!) }}</span>
               </li>
             </ol>
           </li>

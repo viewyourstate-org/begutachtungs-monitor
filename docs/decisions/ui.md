@@ -733,6 +733,10 @@ the reasoning in full stands in that component's header comment.
   hidden table row on a phone. No scrolling code of the page's own: the
   site's anchor handling finds the id (`hash-anchor.client.ts`,
   `router.options.ts`).
+  On the rails a station's name and what one can do there are one line
+  of text beside the mark, wrapping like any text, the mark on the first
+  line, the dot and a link kept together (11.12.2026); as two flex
+  items each wrapped in a column of its own, the dot alone on a line.
 - **A single page leads back to its level's list** (maintainer,
   10.12.2026; the addresses in `shared/utils/levelPaths.ts`): a Bund draft
   to `/bund/entwuerfe`, a Land's draft or law to that Land's list, an EU
