@@ -33,11 +33,12 @@
  *
  * BEFORE A TERM (11.12.2026): the answers' frame, a section per level
  * under the same headings, and in it the lists the answers come from, each
- * a link to its list (`searchGroupPlainLink`). The empty page was the homepage's field
+ * a door to its list as on the level pages (`DoorRow`). The empty page was the homepage's field
  * without its tiles; now it shows where the answers will come from and
  * says the one search it does not do, the Bund's full text. Links only, no
  * counts: nothing to load, so nothing that can fail.
  */
+import type { DoorStatus } from '~/utils/doors'
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'
 import { SEARCH_DE, SEARCH_DRAFT_SOURCES, SEARCH_LEVELS, SEARCH_MIN_LEN, SEARCH_TYPING_MS, searchGroup, searchGroupPlainLink } from '~/utils/siteSearch'
 
@@ -85,6 +86,9 @@ usePageSeo({
   title: () => (query.value ? `${SEARCH_DE.title}: „${query.value}“` : SEARCH_DE.title),
   description: SEARCH_DE.lede,
 })
+/* Before a term a row says nothing on its right: no count is loaded. */
+const NO_STATUS: DoorStatus = { kind: 'answered', text: null, notes: [], open: false }
+
 useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
 </script>
 
@@ -125,11 +129,19 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
         </template>
         <SearchDraftsGroup v-else :query="query" :group="searchGroup('laender-entwuerfe')" :sources="SEARCH_DRAFT_SOURCES['laender-entwuerfe']" />
       </template>
-      <ul v-else role="list" class="mt-4 space-y-1">
-        <li v-for="group in groups" :key="group.id">
-          <NuxtLink :to="searchGroupPlainLink(group)" class="inline-flex min-h-target items-center py-1 font-semibold link-quiet">{{ group.heading }}</NuxtLink>
-          <p v-if="group.id === 'bund-entwuerfe'" class="mb-2 text-sm text-ink-muted">{{ SEARCH_DE.lists.fullText }}</p>
-        </li>
+      <!-- The lists as the level pages' doors (`DoorRow`, 11.12.2026), with
+           no status: the page loads nothing before a term. -->
+      <ul v-else role="list" class="mt-4">
+        <DoorRow
+          v-for="(group, i) in groups"
+          :key="group.id"
+          :label="group.heading"
+          :href="searchGroupPlainLink(group)"
+          :note="group.id === 'bund-entwuerfe' ? SEARCH_DE.lists.fullText : null"
+          :status="NO_STATUS"
+          label-tag="h3"
+          :class="{ 'border-t': i === 0 }"
+        />
       </ul>
     </section>
   </div>

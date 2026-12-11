@@ -151,9 +151,10 @@ export function searchGroupLink(group: SearchGroup, q: string): { path: string; 
   return { path: group.path, query: { q, ...group.query }, ...(group.anchor ? { hash: `#${group.anchor}` } : {}) }
 }
 
-/** A list without a term, as the empty page links it: its page, at the list, with what it carries beside the term. */
-export function searchGroupPlainLink(group: SearchGroup): { path: string; query: Record<string, string>; hash?: string } {
-  return { path: group.path, query: { ...group.query }, ...(group.anchor ? { hash: `#${group.anchor}` } : {}) }
+/** A list without a term, as the empty page links it (`DoorRow`'s `href`): its page, at the list, with what it carries beside the term. */
+export function searchGroupPlainLink(group: SearchGroup): string {
+  const query = new URLSearchParams(group.query).toString()
+  return `${group.path}${query ? `?${query}` : ''}${group.anchor ? `#${group.anchor}` : ''}`
 }
 
 /**
