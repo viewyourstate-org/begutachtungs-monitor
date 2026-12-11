@@ -190,6 +190,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Parlament“ →", „Landtag" on a Länder list; `otherOpenStation`), counted by the same steps
   as the list's own rows and left out while a part of the count is loading
   or failed, never „0 weitere".
+- **A running Begutachtungsfrist keeps a draft under „Begutachtung"**
+  (maintainer, 11.12.2026, `atStation` in
+  `server/utils/parliament/draftList.ts`): a row stands at the furthest
+  station its chain reached, and while its Frist runs at the Begutachtung
+  as well. The government can table the Regierungsvorlage before the Frist
+  ends (170/ME, 824 d.B. on 09.12.2026, Frist to 08.01.2027); the draft
+  then left „in Begutachtung" while `/bund` and the homepage counted it
+  open, 15 against the list's 14. Dropping the station from the count's
+  link instead was measured and rejected: `status=open` alone holds 166
+  rows, every Vorlage and motion in Parliament among them.
 - **Between the open window and the law, rows without a draft are named,
   not dropped** (`withoutDraftGapDe`, 16.11.2026). A Regierungsvorlage
   without a draft, an Ausschussantrag and a Gesetzesantrag aus dem

@@ -103,6 +103,18 @@ describe('filterDraftList', () => {
     expect(titles(filterDraftList(rows, { ...ALL, stations: ['bgbl'] }))).toEqual(['3/ME'])
   })
 
+  /* 170/ME (Pflegefondsgesetz): the Regierungsvorlage 824 d.B. came on
+   * 09.12.2026, the Begutachtungsfrist runs to 08.01.2027. Counted open on
+   * the homepage, it was missing under „Begutachtung" (11.12.2026). */
+  it('keeps a draft with a running Frist at the Begutachtung after its Regierungsvorlage came', () => {
+    const early = draft({ inr: 170, citation: '170/ME', active: true, chain: { station: 'rv', filingOpen: false } as DraftSummary['chain'] })
+    const ended = draft({ inr: 171, citation: '171/ME', active: false, chain: { station: 'rv', filingOpen: false } as DraftSummary['chain'] })
+    const all = [early, ended]
+    expect(titles(filterDraftList(all, { ...ALL, status: 'open', stations: ['begutachtung'] }))).toEqual(['170/ME'])
+    expect(titles(filterDraftList(all, { ...ALL, stations: ['rv'] }))).toEqual(['170/ME', '171/ME'])
+    expect(titles(filterDraftList(all, { ...ALL, stations: ['begutachtung'] }))).toEqual(['170/ME'])
+  })
+
   it('drops the station filter where the map could not be read', () => {
     // Otherwise a period whose stations we failed to resolve would answer
     // with an empty list instead of an unfiltered one.

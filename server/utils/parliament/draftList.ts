@@ -113,6 +113,21 @@ export function canParticipate(item: Pick<DraftSummary, 'active' | 'chain'>): bo
   return item.active || item.chain?.filingOpen === true
 }
 
+/**
+ * Whether a draft stands at one of the chosen stations: the furthest its
+ * chain reached, the Begutachtung where none was read. A draft whose
+ * Begutachtungsfrist still runs stands at the Begutachtung too (11.12.2026),
+ * whatever came after: the government can table its Regierungsvorlage
+ * before the Frist ends (170/ME, Pflegefondsgesetz, 824 d.B. on 09.12.2026
+ * with the Frist to 08.01.2027), and the draft then dropped out of „in
+ * Begutachtung" while the homepage and `/bund` counted it there, as a
+ * Stellungnahme to it is still possible.
+ */
+function atStation(item: Pick<DraftSummary, 'active' | 'chain'>, stations: ReadonlySet<DraftStation>): boolean {
+  if (stations.has(item.chain?.station ?? 'begutachtung')) return true
+  return item.active && stations.has('begutachtung')
+}
+
 /** Every Ressort code of a draft, upper-cased — the lead first, then the fold's. */
 function ministryCodes(item: DraftSummary): string[] {
   return [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
@@ -130,7 +145,7 @@ export function filterDraftList<T extends DraftSummary>(
     if (status === 'closed' && canParticipate(item)) return false
     // No station map, no station filter — the response says so, rather than
     // silently filtering away everything we could not look up.
-    if (stationFilter && stationsUsable && !stationFilter.has(item.chain?.station ?? 'begutachtung')) {
+    if (stationFilter && stationsUsable && !atStation(item, stationFilter)) {
       return false
     }
     // Lead OR co-ressort: on a jointly issued draft both ministries sent it,
