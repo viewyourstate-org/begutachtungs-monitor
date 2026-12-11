@@ -141,8 +141,8 @@ describe('the pages\' words', () => {
       ['Vorhaben', EU_VORHABEN_PATH],
       ['Anliegen', EU_ANLIEGEN_PATH],
     ])
-    expect([BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, LAENDER_BLOCKS_DE.drafts.heading])
-      .toEqual(['Entwürfe', 'Anliegen', 'Entwürfe'])
+    expect([BUND_BLOCKS_DE.stellung.heading, BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, BUND_BLOCKS_DE.outcomes.heading, LAENDER_BLOCKS_DE.drafts.heading])
+      .toEqual(['Stellung nehmen', 'Begutachtung', 'Anliegen unterstützen', 'Was aus den Entwürfen wurde', 'Entwürfe'])
     expect(BUND_BLOCKS_DE.anliegen.to).toBe(BUND_ANLIEGEN_PATH)
   })
 
@@ -151,11 +151,11 @@ describe('the pages\' words', () => {
     expect(LAENDER_BLOCKS_DE.drafts.to).toBe(`${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung`)
   })
 
-  it('show „Stellung nehmen im Parlament" as two lists, each linking its one tab of the Bund\'s list', () => {
+  it('show the Parliament\'s stations of „Stellung nehmen" as two lists, each linking its one tab of the Bund\'s list', () => {
     const P = BUND_BLOCKS_DE.parlament
-    expect(P.heading).toBe('Stellung nehmen im Parlament')
     expect(P.subject).toBe('Die Vorlagen, zu denen Stellung genommen werden kann,')
-    expect(P.note).toMatch(/^Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs\. /)
+    // Where a Stellungnahme in Parliament goes, never what it achieves (framing.md).
+    expect(BUND_BLOCKS_DE.stellung.note).toMatch(/Dort gehen freigegebene Stellungnahmen an die parlamentarischen Klubs\. Eine veröffentlichte Frist gibt es dafür nicht/)
     expect(P.tabs.rv).toMatchObject({ heading: 'Regierungsvorlage', to: `${BUND_DRAFTS_PATH}?status=open&station=rv` })
     expect(P.tabs.parlament).toMatchObject({ heading: 'Parlament', to: `${BUND_DRAFTS_PATH}?status=open&station=parlament` })
   })
@@ -304,8 +304,9 @@ describe('the Bund\'s open box', () => {
 describe('the three pages', () => {
   const page = (level: string) => readFileSync(`app/pages/${level}/index.vue`, 'utf8')
 
-  /* The one list inside a block (11.12.2026): the two tabs of „Stellung
-   * nehmen im Parlament" on `/bund`, each an h3 with its rows h4. */
+  /* Lists inside a block (11.12.2026), on `/bund` only: the three stations
+   * of „Stellung nehmen" and the two lists of „Was aus den Entwürfen
+   * wurde", each an h3 by `ListHeader` with its rows h4. */
   it('open with the level\'s word as H1 and keep the outline: h1, the blocks\' h2, the rows\' h3', () => {
     for (const level of ['eu', 'bund', 'laender'] as const) {
       const source = page(level)
@@ -313,9 +314,10 @@ describe('the three pages', () => {
       expect(source, level).not.toMatch(/<h[456]\b/)
       expect(source, level).not.toMatch(/heading-level="5"/)
       const nested = [...source.matchAll(/heading-level="4"/g)].length
-      expect(nested, level).toBe(level === 'bund' ? 1 : 0)
+      const subHeadings = [...source.matchAll(/:level="3"/g)].length
+      expect(nested, level).toBe(level === 'bund' ? 4 : 0)
+      expect(subHeadings, level).toBe(level === 'bund' ? 4 : 0)
     }
-    expect(page('bund')).toMatch(/<ListHeader :id="t\.de\.id"[^>]*:level="3">/)
   })
 
   it('ask every source through `useLateFetch`, under a key of the page\'s own', () => {

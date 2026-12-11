@@ -1,16 +1,17 @@
 <script setup lang="ts">
 /**
  * „Bund" (10.12.2026): the Bund's own page. It names the level's lists,
- * each with its sentence and three rows: „Entwürfe", the open drafts that
- * end next, Ministerialentwürfe and the RIS Verordnungsentwürfe together
- * (`draftRows`, `compareRowsByFrist`); „Stellung nehmen im Parlament",
- * the first rows of the list's two Parliament tabs under „Stellungnahme
- * möglich" (`parlamentTabPreview`, 11.12.2026; a door row until then);
- * „Anliegen", three open ones in the list's own order; then what became of
- * the drafts, the two lists that stood under „Was daraus wurde" on the
- * homepage until 10.12.2026: „Zuletzt Gesetz geworden", the newest
- * Kundmachungen, and „Wo am meisten mitgeredet wurde", the period's drafts
- * by Stellungnahmen with their outcomes. Words and rules:
+ * each with its sentence and three rows, in three blocks (11.12.2026):
+ * „Stellung nehmen" with its stations as sub-headings, „Begutachtung" (the
+ * open drafts that end next, Ministerialentwürfe and the RIS
+ * Verordnungsentwürfe together, `draftRows`, `compareRowsByFrist`),
+ * „Regierungsvorlage" and „Parlament" (the first rows of the list's two
+ * Parliament tabs under „Stellungnahme möglich", `parlamentTabPreview`);
+ * „Anliegen unterstützen", three open ones in the list's own order; and
+ * „Was aus den Entwürfen wurde", the two lists that stood under „Was daraus
+ * wurde" on the homepage until 10.12.2026: „Zuletzt Gesetz geworden", the
+ * newest Kundmachungen, and „Wo am meisten mitgeredet wurde", the period's
+ * drafts by Stellungnahmen with their outcomes. Words and rules:
  * `app/utils/levelPages.ts`.
  *
  * The rows are the lists' own (`EntryList` with its column line), as
@@ -59,12 +60,14 @@ import {
 } from '~/utils/levelPages'
 
 const DE = LEVEL_PAGES_DE.bund
+const STELLUNG = BUND_BLOCKS_DE.stellung
 const DRAFTS = BUND_BLOCKS_DE.drafts
 const PARLAMENT = BUND_BLOCKS_DE.parlament
 const PARLAMENT_TABS: readonly ParlamentTab[] = ['rv', 'parlament']
 const ANLIEGEN = BUND_BLOCKS_DE.anliegen
 const ENACTED = BUND_BLOCKS_DE.enacted
 const RANKED = BUND_BLOCKS_DE.ranked
+const OUTCOMES = BUND_BLOCKS_DE.outcomes
 
 usePageSeo({ title: DE.searchTitle, description: DE.description })
 
@@ -207,36 +210,36 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       </p>
     </header>
 
-    <section :aria-labelledby="DRAFTS.id" class="mt-10">
-      <ListHeader
-        :id="DRAFTS.id"
-        :to="DRAFTS.to"
-        :noun="DRAFTS.noun"
-        :total="openState ? undefined : openTotal"
-        :visible="openShown.length"
-      >
-        {{ DRAFTS.heading }}
-      </ListHeader>
-      <p class="mt-1 text-sm text-ink-secondary">
-        {{ DRAFTS.note }}
-      </p>
-      <BundOpenBox :entries="openShown" :ministerial="meState" :ris="risState" :heading-level="3" class="mt-4" @retry="retryOpen()" />
-      <p class="mt-3">
-        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
-      </p>
-    </section>
-
-    <!-- „Stellung nehmen im Parlament" (11.12.2026): the first rows of the
-         list's two Parliament tabs, each linking its tab alone: the strip
-         selects one station at most. No number in a link: the list's count
-         line splits the set by kind. -->
-    <section :aria-labelledby="PARLAMENT.id" class="mt-12">
-      <h2 :id="PARLAMENT.id" class="section-heading">
-        {{ PARLAMENT.heading }}
+    <!-- „Stellung nehmen" (11.12.2026): one block for one thing a reader
+         does, its stations as h3 in the order a law goes, each named as the
+         list's tab its link opens: the open drafts in Begutachtung, then
+         the first rows of the list's two Parliament tabs. -->
+    <section :aria-labelledby="STELLUNG.id" class="mt-10">
+      <h2 :id="STELLUNG.id" class="section-heading">
+        {{ STELLUNG.heading }}
       </h2>
       <p class="mt-1 text-sm text-ink-secondary">
-        {{ PARLAMENT.note }}
+        {{ STELLUNG.note }}
       </p>
+      <div class="mt-6">
+        <ListHeader
+          :id="DRAFTS.id"
+          :to="DRAFTS.to"
+          :noun="DRAFTS.noun"
+          :total="openState ? undefined : openTotal"
+          :visible="openShown.length"
+          :level="3"
+        >
+          {{ DRAFTS.heading }}
+        </ListHeader>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {{ DRAFTS.note }}
+        </p>
+        <BundOpenBox :entries="openShown" :ministerial="meState" :ris="risState" :heading-level="4" class="mt-3" @retry="retryOpen()" />
+      </div>
+      <!-- The Parliament's two stations, each linking its tab alone: the
+           strip selects one station at most. No number in a link: the
+           list's count line splits the set by kind. -->
       <div v-for="t in parlamentTabs" :key="t.tab" class="mt-6">
         <ListHeader :id="t.de.id" :to="t.de.to" :noun="t.de.noun" :level="3">
           {{ t.de.heading }}
@@ -267,6 +270,11 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
           </template>
         </EntryList>
       </div>
+      <!-- The whole list, closed drafts included: the way to all three
+           stations at once, so it closes the block. -->
+      <p class="mt-4">
+        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+      </p>
     </section>
 
     <section :aria-labelledby="ANLIEGEN.id" class="mt-12">
@@ -308,52 +316,61 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       </EntryList>
     </section>
 
-    <!-- „Zuletzt Gesetz geworden": the end of the chain, participation that
-         arrived somewhere. The link without a number: the block shows the
-         newest, a number would be that of all of them. -->
-    <section :aria-labelledby="ENACTED.id" class="mt-12">
-      <ListHeader :id="ENACTED.id" :to="bundEnactedHref(enactedGp, currentGp)" :noun="ENACTED.noun">
-        {{ ENACTED.heading }}
-      </ListHeader>
-      <p class="mt-1 text-sm text-ink-secondary">
-        {{ bundEnactedLineDe(enactedGp, currentGp) }}
-      </p>
-      <EntryList :entries="enactedShown" :state="enactedBox" :heading-level="3" class="mt-4">
-        <template #empty>
-          <!-- Two silences, said differently: nothing promulgated is a fact
-               about the period, an answer that failed one about us. -->
-          <p v-if="enacted.data.value" class="p-4 text-sm text-ink-muted">
-            {{ bundEnactedEmptyDe(enactedGp) }}
-          </p>
-          <GapNote v-else kind="unavailable" :text="ENACTED.failedObject" class="p-4 text-sm text-ink-muted" />
-        </template>
-      </EntryList>
-    </section>
+    <!-- „Was aus den Entwürfen wurde" (11.12.2026): the follow-up on the
+         drafts, its subject named since the Anliegen stand between it and
+         „Stellung nehmen"; its two lists as h3. -->
+    <section :aria-labelledby="OUTCOMES.id" class="mt-12">
+      <h2 :id="OUTCOMES.id" class="section-heading">
+        {{ OUTCOMES.heading }}
+      </h2>
 
-    <!-- „Wo am meisten mitgeredet wurde": ordered by participation, never by
-         outcome; the outcome beside the count on every closed row is what
-         keeps it from being a leaderboard. -->
-    <section v-if="ranked && rankedShown.length" :aria-labelledby="RANKED.id" class="mt-12">
-      <ListHeader
-        :id="RANKED.id"
-        :to="rankedHref(ranked.gp, currentGp)"
-        :noun="RANKED.noun"
-        :total="ranked.total"
-        :visible="rankedShown.length"
-      >
-        {{ RANKED.heading }}
-      </ListHeader>
-      <p class="mt-1 text-sm text-ink-secondary">
-        {{ rankedLineDe(ranked.gp, currentGp) }}
-      </p>
-      <EntryList :entries="rankedShown" ordered :heading-level="3" class="mt-4">
-        <!-- The outcomes on their way or failed: the rows stand without
-             their chips meanwhile, said in the box's head. -->
-        <template v-if="outcomesLine" #header>
-          <GapNote :text="outcomesLine" class="text-sm text-ink-muted" />
-        </template>
-      </EntryList>
-    </section>
+      <!-- „Zuletzt Gesetz geworden": the end of the chain, participation that
+           arrived somewhere. The link without a number: the block shows the
+           newest, a number would be that of all of them. -->
+      <div class="mt-6">
+        <ListHeader :id="ENACTED.id" :to="bundEnactedHref(enactedGp, currentGp)" :noun="ENACTED.noun" :level="3">
+          {{ ENACTED.heading }}
+        </ListHeader>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {{ bundEnactedLineDe(enactedGp, currentGp) }}
+        </p>
+        <EntryList :entries="enactedShown" :state="enactedBox" :heading-level="4" class="mt-3">
+          <template #empty>
+            <!-- Two silences, said differently: nothing promulgated is a fact
+                 about the period, an answer that failed one about us. -->
+            <p v-if="enacted.data.value" class="p-4 text-sm text-ink-muted">
+              {{ bundEnactedEmptyDe(enactedGp) }}
+            </p>
+            <GapNote v-else kind="unavailable" :text="ENACTED.failedObject" class="p-4 text-sm text-ink-muted" />
+          </template>
+        </EntryList>
+      </div>
 
+      <!-- „Wo am meisten mitgeredet wurde": ordered by participation, never by
+           outcome; the outcome beside the count on every closed row is what
+           keeps it from being a leaderboard. -->
+      <div v-if="ranked && rankedShown.length" class="mt-6">
+        <ListHeader
+          :id="RANKED.id"
+          :to="rankedHref(ranked.gp, currentGp)"
+          :noun="RANKED.noun"
+          :total="ranked.total"
+          :visible="rankedShown.length"
+          :level="3"
+        >
+          {{ RANKED.heading }}
+        </ListHeader>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {{ rankedLineDe(ranked.gp, currentGp) }}
+        </p>
+        <EntryList :entries="rankedShown" ordered :heading-level="4" class="mt-3">
+          <!-- The outcomes on their way or failed: the rows stand without
+               their chips meanwhile, said in the box's head. -->
+          <template v-if="outcomesLine" #header>
+            <GapNote :text="outcomesLine" class="text-sm text-ink-muted" />
+          </template>
+        </EntryList>
+      </div>
+    </section>
   </div>
 </template>

@@ -182,9 +182,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`openVorlageStationOf` by the kind, `antragStationOf`).
 - **The strip selects one station at most, and the address names one**
   (`parseStations`, 16.11.2026, maintainer's decision): no control of the
-  page can produce two at once, so a link may not either. So
-  „Stellung nehmen im Parlament" on `/bund` is two lists (11.12.2026,
-  maintainer's decision), the first rows of „Regierungsvorlage" and of
+  page can produce two at once, so a link may not either. So the
+  Parliament's stations of „Stellung nehmen" on `/bund` are two lists
+  (11.12.2026, maintainer's decision), the first rows of „Regierungsvorlage" and of
   „Parlament" under „Stellungnahme möglich", each linking its tab alone
   (`parlamentTabPreview`, by the list's own steps `openVorlagenAtStations`
   and `antraegeAtStations`). Until then one door row, „Derzeit möglich",
@@ -295,6 +295,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`transform`), so the page's payload carries no list.
 - **What became of the drafts stands on the levels' pages** (10.12.2026;
   until then „Was daraus wurde" on the homepage). `/bund` ends with
+  „Was aus den Entwürfen wurde" (11.12.2026, `docs/decisions/ui.md`):
   „Zuletzt Gesetz geworden", the newest Kundmachungen in the
   Bundesgesetzblatt with the Begutachtung each came from, then „Wo am
   meisten mitgeredet wurde", the period's drafts by Stellungnahmen, each

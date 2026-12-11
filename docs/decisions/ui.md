@@ -645,19 +645,29 @@ the reasoning in full stands in that component's header comment.
   added, the Bund's page is 4,593 px tall on a 390 px phone, and a link
   at its end is not found. It is no copy of the header's „Wege", which
   opens the page's top: this one opens the level's part. H1 is the header's word
-  (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3. `/eu`:
+  (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3; a block
+  holding several lists names each by an h3 (`ListHeader` `level`) with
+  its rows h4 (`/bund` only, 11.12.2026). `/eu`:
   „EU-Recht in Österreich" (the directives whose deadline ends next,
   without the Commission's own, as the list opens), „Vorhaben"
   (the windows that close next), „Anliegen" (the Citizens'
-  Initiatives in the list's order). `/bund`: „Entwürfe" (the
-  open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, and
-  under the box the whole list, „auch abgeschlossene"), „Stellung nehmen
-  im Parlament" (11.12.2026: the first rows of the list's two Parliament
-  tabs, each an h3 by `ListHeader` `level` with its rows h4; one `DoorRow`
-  until then),
-  „Anliegen" (three open ones in the list's order), then
-  „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde", which
-  stood under „Was daraus wurde" on the homepage until 10.12.2026.
+  Initiatives in the list's order). `/bund`, three blocks (11.12.2026,
+  maintainer's decision): „Stellung nehmen" with its stations in the
+  order a law goes, each named as the list's tab it opens: „Begutachtung"
+  (the open Ministerialentwürfe and RIS Verordnungsentwürfe that end
+  next), „Regierungsvorlage" and „Parlament" (the first rows of those
+  tabs; one `DoorRow` „Stellung nehmen im Parlament" until then), and at
+  the block's end the whole list, „auch abgeschlossene"; „Anliegen
+  unterstützen" (three open ones in the list's order), named by what a
+  reader does, as „Stellung nehmen" is; „Was aus den Entwürfen wurde"
+  with „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde",
+  which stood under „Was daraus wurde" on the homepage until 10.12.2026.
+  Where a reader can take part comes first. The third block names its
+  subject, not „daraus": the Anliegen stand between it and the drafts,
+  and both its lists hold Ministerialentwürfe only. Not „Mitreden" for
+  the first block: it would take in the Anliegen, a way of their own
+  (`/wege`), and clash with „Wo am meisten mitgeredet wurde"; and not the
+  stations as blocks of their own, which named one task twice.
   `/laender`: the choice „Land" in the page's head, the chips of the
   Länder's lists (`LandChoiceLinks`, none marked), then „Entwürfe der
   Länder" across all nine and the Länder's „Zuletzt Gesetz geworden"

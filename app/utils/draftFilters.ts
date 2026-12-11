@@ -582,8 +582,8 @@ export function draftRowsOf(choice: ArtChoice): { me: boolean; ris: boolean; lae
  * 1 of 14.11.2026: the default list stays as it was) — and, since
  * 16.11.2026 (maintainer's decision), under „Stellungnahme möglich" with
  * „Alle Arten", the open ones: that status holds every item a Stellungnahme
- * can be filed on, and `/bund`'s lists „Stellung nehmen im Parlament" lead
- * there, one per tab. Without them it showed the eleven open Vorlagen and motions
+ * can be filed on, and `/bund`'s „Stellung nehmen" leads there, a list per
+ * tab. Without them it showed the eleven open Vorlagen and motions
  * and left out 99 open Anträge. Not under „Alle ohne Entwurf" and its Arts:
  * whether a draft preceded an Antrag is known only once it is a law.
  */

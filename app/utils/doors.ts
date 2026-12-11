@@ -5,7 +5,8 @@
  * the homepage now has a tile per level (`app/utils/home.ts`), and the
  * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`).
  * „Stellung nehmen im Parlament", a door without a figure until
- * 11.12.2026, is two lists there now (`parlamentTabPreview`).
+ * 11.12.2026, is two lists under `/bund`'s „Stellung nehmen" now
+ * (`parlamentTabPreview`).
  *
  * THE RULES OF A DOOR'S COUNT (docs/decisions/lists.md):
  * - shown only once its source answered; while it is on its way the page's

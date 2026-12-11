@@ -424,7 +424,7 @@ areas: `docs/decisions.md`.
   (`/api/antraege`, outside „Alle Arten"), and the open ones are rows under
   „Stellungnahme möglich" with „Alle Arten" too (16.11.2026, maintainer's
   decision, `antragRowsOf`): that status holds every item one can file on,
-  and `/bund`'s two lists „Stellung nehmen im Parlament" lead there. An
+  and `/bund`'s „Stellung nehmen" leads there, a list per tab. An
   open Antrag sorts as an open Vorlage, by its Einlangen, never ahead for
   being open (`rowOrderKey`). The exception to „every": one that carries a
   consulted draft's text: that is a row of its draft, and its own page names

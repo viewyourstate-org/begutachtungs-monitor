@@ -16,8 +16,9 @@
  * laws and the drafts with the most Stellungnahmen on `/bund`, the Länder's
  * newest laws on `/laender`, with the words and rules they had on the
  * homepage, whose two chapters by level they leave (`app/utils/home.ts`).
- * So does „Stellung nehmen im Parlament", on `/bund` under the Bund's
- * drafts: the homepage's door until 10.12.2026, two lists since 11.12.2026.
+ * On `/bund` they stand under „Was aus den Entwürfen wurde" since
+ * 11.12.2026, after „Stellung nehmen" and „Anliegen unterstützen"
+ * (`BUND_BLOCKS_DE`).
  *
  * THE RULES OF A PREVIEW were the homepage's boxes and doors: the loading
  * words in the rows' place, a failure as a gap sentence, a true empty in
@@ -205,14 +206,35 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
 ]
 
 /**
- * The Bund's five blocks, in the page's order: the open drafts, „Stellung
- * nehmen im Parlament" with its two tabs, the Anliegen, the newest laws,
- * the drafts with the most Stellungnahmen.
+ * The Bund's three blocks, in the page's order (11.12.2026): „Stellung
+ * nehmen" with its three stations (the open drafts in Begutachtung, then
+ * the list's two Parliament tabs), „Anliegen unterstützen", and „Was aus
+ * den Entwürfen wurde" with the newest laws and the drafts with the most
+ * Stellungnahmen. Where a reader can take part comes first; the follow-up
+ * names its subject, since the Anliegen stand between it and the drafts.
  */
 export const BUND_BLOCKS_DE = {
+  /**
+   * „Stellung nehmen" (11.12.2026, maintainer's decision): one block for
+   * one thing a reader does, its stations as sub-headings in the order a
+   * law goes, each named as the list's tab it opens. Until then „Entwürfe"
+   * and „Stellung nehmen im Parlament" stood as two blocks. Not „Mitreden":
+   * it would take in the Anliegen, a way of their own that starts with the
+   * public (`/wege`), and clash with „Wo am meisten mitgeredet wurde". The
+   * Anliegen follow as their own block. The note says where a Stellungnahme
+   * in Parliament goes, never what it achieves (`docs/decisions/framing.md`,
+   * „Copy about statements on a Regierungsvorlage"), and how long it is
+   * possible (`SECOND_ROUND_WINDOW`).
+   */
+  stellung: {
+    id: 'bund-stellung-nehmen',
+    heading: 'Stellung nehmen',
+    note: `Zu einem Entwurf kann man zuerst in der Begutachtung Stellung nehmen, zu einem Gesetz danach auch im Parlament. Dort gehen freigegebene Stellungnahmen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
+  },
+  /** The first station of „Stellung nehmen": the open drafts in Begutachtung. */
   drafts: {
     id: 'bund-entwuerfe',
-    heading: LEVEL_SECTION_NAME_DE[BUND_DRAFTS_PATH],
+    heading: draftStationLabel('begutachtung', 'bund'),
     // The list opened on the running Begutachtungen: the set the number counts.
     to: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
@@ -235,8 +257,9 @@ export const BUND_BLOCKS_DE = {
     },
   },
   /**
-   * „Stellung nehmen im Parlament" (11.12.2026): two lists, one per tab of
-   * the Bund's list under „Stellungnahme möglich", each its tab's first
+   * The Parliament's two stations of „Stellung nehmen" (11.12.2026): two
+   * lists, one per tab of the Bund's list under „Stellungnahme möglich",
+   * each its tab's first
    * rows in the list's own order (`parlamentTabPreview`), with the link to
    * that tab alone; the strip selects one station at most, so no link names
    * both (`docs/decisions/lists.md`). Until then one door row, „Derzeit
@@ -244,14 +267,9 @@ export const BUND_BLOCKS_DE = {
    * them Initiativanträge), while the 34 under „Regierungsvorlage" stood
    * behind the list's pointer to the other tab. No number in
    * either link: the list's count line splits the set by kind
-   * (`draftCountLabel`). The note: where a Stellungnahme goes, never what it
-   * achieves (decisions.md, „Copy about statements on a
-   * Regierungsvorlage"), and how long it is possible.
+   * (`draftCountLabel`).
    */
   parlament: {
-    id: 'bund-parlament',
-    heading: 'Stellung nehmen im Parlament',
-    note: `Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
     loading: 'Vorlagen werden geladen …',
     subject: 'Die Vorlagen, zu denen Stellung genommen werden kann,',
     /** Every source of the tab answered, none open and no gap. */
@@ -279,9 +297,14 @@ export const BUND_BLOCKS_DE = {
       },
     },
   },
+  /**
+   * The Anliegen an den Bund, named by what a reader does there (11.12.2026),
+   * as „Stellung nehmen" beside it; the link names the list („Alle 40
+   * offenen Anliegen"), which keeps its name „Anliegen" (`LEVEL_SECTION_NAME_DE`).
+   */
   anliegen: {
     id: 'bund-anliegen',
-    heading: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
+    heading: 'Anliegen unterstützen',
     // The list opens on the open ones of the running period („Nur offene").
     to: BUND_ANLIEGEN_PATH,
     noun: 'offenen Anliegen',
@@ -289,6 +312,17 @@ export const BUND_BLOCKS_DE = {
     loading: ANLIEGEN_LIST_DE.loading,
     subject: 'Die offenen Anliegen',
     columns: ANLIEGEN_LIST_DE.columns,
+  },
+  /**
+   * „Was aus den Entwürfen wurde" (11.12.2026): the two lists that stood
+   * under „Was daraus wurde" on the homepage until 10.12.2026, as
+   * sub-headings. Its subject named, not „daraus": the Anliegen stand
+   * between it and „Stellung nehmen". Both lists hold Ministerialentwürfe
+   * only, so the heading claims no more than they show.
+   */
+  outcomes: {
+    id: 'bund-was-aus-den-entwuerfen-wurde',
+    heading: 'Was aus den Entwürfen wurde',
   },
   /**
    * „Zuletzt Gesetz geworden": the newest Kundmachungen in the
@@ -490,7 +524,7 @@ export function bundOpenTotal(ministerial: HalfState, ris: HalfState, ministeria
 export const BUND_RIS_GAP_DE = gapDe('unavailable', `${BUND_BLOCKS_DE.drafts.risGap.object}.`)
 
 /* ------------------------------------------------------------------ */
-/* Stellung nehmen im Parlament                                        */
+/* Stellung nehmen: the Parliament's two stations                      */
 /* ------------------------------------------------------------------ */
 
 /** The two tabs of the Bund's list a Stellungnahme in Parliament stands under. */
