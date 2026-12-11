@@ -94,7 +94,8 @@
     "vite-node": "^6.0.0",
     "vitest": "^4.1.12",
     "vue": "3.5.44",
-    "vue-tsc": "3.3.13"
+    "vue-tsc": "3.3.13",
+    "yaml": "^2.9.0"
   },
   "packageManager": "pnpm@10.33.0",
   "pnpm": {
