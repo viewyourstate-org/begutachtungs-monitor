@@ -36,7 +36,7 @@ const frist = computed(() => (props.line.fristClause ? fristQuoteOf(props.line.f
       </p>
     </template>
     <p class="mt-3 text-sm">
-      <NuxtLink :to="line.path" class="link-inline">Zum Grundsatzgesetz {{ line.citation }} →</NuxtLink>
+      <NuxtLink :to="line.path" class="link-nav">Zum Grundsatzgesetz {{ line.citation }} →</NuxtLink>
     </p>
     <SectionCredits :sources="[]" :marked="false">
       <span>Quellen:</span>

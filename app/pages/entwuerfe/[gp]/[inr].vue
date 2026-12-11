@@ -676,7 +676,7 @@ const ministryLinks = computed(() => {
               <ExternalLink
                 v-if="data.risDraft.risUrl"
                 :href="data.risDraft.risUrl"
-                class="link-inline"
+                class="link-nav"
               >Derselbe Entwurf im RIS</ExternalLink>
               <GapNote v-else as="span" kind="notPublished" text="Diesen Entwurf führt das RIS nicht." />
             </p>

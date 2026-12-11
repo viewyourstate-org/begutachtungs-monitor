@@ -79,7 +79,7 @@ const quoted = computed(() => Boolean(props.yardstick.href))
       </figcaption>
     </figure>
     <p v-if="link" class="mt-2 pb-1 text-sm">
-      <NuxtLink :to="link.to" class="link-inline">{{ link.text }} →</NuxtLink>
+      <NuxtLink :to="link.to" class="link-nav">{{ link.text }} →</NuxtLink>
     </p>
   </Disclosure>
   <figure v-else :class="compact ? '' : 'rounded-xl border border-hairline bg-frame px-4 py-3'">

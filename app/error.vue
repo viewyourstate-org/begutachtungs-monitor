@@ -79,14 +79,14 @@ function retry() {
           {{ description }}
         </p>
         <p v-if="notFollowed?.parliamentUrl" class="mt-3">
-          <ExternalLink :href="notFollowed.parliamentUrl" class="link-inline">{{ NOT_FOLLOWED_DE.link }}</ExternalLink>
+          <ExternalLink :href="notFollowed.parliamentUrl" class="link-nav">{{ NOT_FOLLOWED_DE.link }}</ExternalLink>
         </p>
         <!-- An Anliegen of a period the monitor does not follow (a Volksbegehren
              before GP XXII): the section where it follows the later ones. A
              plain link with `clearError`, which leaves the error state at
              once. -->
         <p v-if="notFollowed?.anliegenFrom" class="mt-2">
-          <a :href="NOT_FOLLOWED_DE.anliegenLink.href" class="link-inline" @click.prevent="goAnliegen">{{ NOT_FOLLOWED_DE.anliegenLink.label }}</a>
+          <a :href="NOT_FOLLOWED_DE.anliegenLink.href" class="link-nav" @click.prevent="goAnliegen">{{ NOT_FOLLOWED_DE.anliegenLink.label }}</a>
         </p>
         <!-- No reload on a 404 or 410: the page is missing, not merely failing to load -->
         <div class="mt-6">

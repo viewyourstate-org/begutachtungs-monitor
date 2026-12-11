@@ -504,7 +504,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
            number did not say where it led. The list holds the 60 and the
            8 together; its count line prints each apart. -->
       <p class="text-sm">
-        <NuxtLink :to="lawsWithoutLink" class="link-inline">Die Gesetze ohne Begutachtung und mit Ausschussbegutachtung in der Liste</NuxtLink>
+        <NuxtLink :to="lawsWithoutLink" class="link-nav">Die Gesetze ohne Begutachtung und mit Ausschussbegutachtung in der Liste</NuxtLink>
       </p>
       <template #credits>
         <SectionCredits :as-of="formatDateDe(r.laws.readOn)" :sources="SOURCES_LAWS" :marked="false" own="Zuordnung">

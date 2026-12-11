@@ -863,11 +863,18 @@ the reasoning in full stands in that component's header comment.
 - **A link that takes the reader somewhere is medium weight; a link that
   is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
   beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren",
-  rows of links to other pages and a document opened from a row's own
-  column (PDF, HTML, a Stellungnahme's citation) are `link-nav`. A name or protocol page in
-  a table, a title in a list, the document under a gap note and a link inside a
-  heading stay `link-quiet`: the weight in the shared class was rejected
-  because it would lighten a heading's semibold and thicken every table.
+  rows of links to other pages, a way on alone in its paragraph („Zum
+  Grundsatzgesetz … →", „Derselbe Entwurf im RIS", the error page's) and
+  a document opened from a row's own column (PDF, HTML, a Stellungnahme's
+  citation) are `link-nav`. The rest underline belongs to a link inside a
+  sentence (`link-inline`, WCAG 1.4.1), not to a way on that stands
+  alone. A document or citation that is a fact's value (Materialien, the
+  source of a quote, a Regierungsvorlage named in a station) stays
+  `link-inline` for now: it is content, not a way on. A name or
+  protocol page in a table, a title in a list, the document under a gap
+  note and a link inside a heading stay `link-quiet`: the weight in the
+  shared class was rejected because it would lighten a heading's semibold
+  and thicken every table.
   `pnpm check:rules` (`link-nav-weight`) refuses the weight written
   beside `link-quiet`.
 - **A link in metadata wears the line's muted ink** (03.10.2026,
