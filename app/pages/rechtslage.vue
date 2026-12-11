@@ -178,11 +178,16 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
               </div>
             </dl>
           </template>
-          <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times. -->
-          <p class="mt-3">
-            <template v-if="row.data"><a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="link-inline">{{ ALL_LAENDER_POINTER }}</a> · </template>
-            <NuxtLink :to="rechtslageRowLink(route.query, VOLKSRECHTE_OF.get(row.id)!)" class="link-inline">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</NuxtLink>
-          </p>
+          <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times.
+               The opened row's ways on: one line of quiet links set apart by a gap, as a Datenlage panel's (11.12.2026, docs/decisions/ui.md). -->
+          <ul role="list" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
+            <li v-if="row.data">
+              <a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="inline-flex min-h-target items-center link-quiet">{{ ALL_LAENDER_POINTER }}</a>
+            </li>
+            <li>
+              <NuxtLink :to="rechtslageRowLink(route.query, VOLKSRECHTE_OF.get(row.id)!)" class="inline-flex min-h-target items-center link-quiet">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</NuxtLink>
+            </li>
+          </ul>
         </template>
         <!-- What all nine Länder must do, once, in the table's sheet (04.12.2026; under the table until then, where it read as a section of its own). -->
         <template #foot>
@@ -231,10 +236,15 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
               </dd>
             </div>
           </dl>
-          <p class="mt-3">
-            <NuxtLink v-if="row.id === volksrechteRowId('bund')" :to="VOLKSRECHTE_DE.anliegen.to" class="link-inline">{{ VOLKSRECHTE_DE.anliegen.label }}</NuxtLink><template v-if="row.id === volksrechteRowId('bund')"> · </template>
-            <NuxtLink :to="rechtslageRowLink(route.query, BEGUTACHTUNG_OF.get(row.id)!)" class="link-inline">{{ VOLKSRECHTE_DE.otherTable }}: {{ row.name }}</NuxtLink>
-          </p>
+          <!-- The opened row's ways on, as in the table above. -->
+          <ul role="list" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
+            <li v-if="row.id === volksrechteRowId('bund')">
+              <NuxtLink :to="VOLKSRECHTE_DE.anliegen.to" class="inline-flex min-h-target items-center link-quiet">{{ VOLKSRECHTE_DE.anliegen.label }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="rechtslageRowLink(route.query, BEGUTACHTUNG_OF.get(row.id)!)" class="inline-flex min-h-target items-center link-quiet">{{ VOLKSRECHTE_DE.otherTable }}: {{ row.name }}</NuxtLink>
+            </li>
+          </ul>
         </template>
       </RechtslageTable>
       <!-- Below the sheet, not in its foot (`docs/decisions/ui.md`, „A comparison of law is a table whose rows open"). -->

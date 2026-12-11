@@ -124,6 +124,8 @@ export const HOUSE_RULES: readonly HouseRule[] = [
       'app/components/data/YardstickFrame.vue',
       'app/components/data/DatenlageRowPanel.vue',
       'app/components/data/DatenlageStepPanel.vue',
+      // Its links stand in the tables' opened rows (11.12.2026).
+      'app/pages/rechtslage.vue',
     ],
     codeOnly: true,
     enforced: true,

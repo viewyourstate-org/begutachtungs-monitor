@@ -878,9 +878,10 @@ the reasoning in full stands in that component's header comment.
   (maintainer, 11.12.2026: the „Maßstab" fold „feels a bit heavy").
   Inside a box that serves another part of the page, a link stays
   regular `link-quiet`, so the box's own content leads: the „Maßstab"
-  fold and frame (its source and „Alle Entwürfe: … →") and the link rows
-  of the Datenlage panels (`link-nav-apparatus` refuses `link-nav`
-  there). The same holds for a link that closes a row of regular
+  fold and frame (its source and „Alle Entwürfe: … →"), the link rows
+  of the Datenlage panels and the ways on at the foot of an opened row
+  on /rechtslage, a line set apart by a gap (`link-nav-apparatus`
+  refuses `link-nav` there). The same holds for a link that closes a row of regular
   actions: „Alle Möglichkeiten →" after Apple, Google and RSS keeps their
   weight, while the same component's lone „Fristen abonnieren" is
   `link-nav`.
