@@ -32,6 +32,10 @@ describe('the full text\'s hits', () => {
     expect(hitStations({ kind: 'law', law: law('none') }, true)).toEqual(['bgbl'])
     expect(hitStations(vorlage, true)).toEqual(['rv'])
     expect(hitStations({ kind: 'draft', draft: draftSummary({ active: true }) }, true)).toEqual(['begutachtung'])
+    // A running Frist keeps a draft under „Begutachtung" after its Vorlage came, as `atStation` keeps its row (170/ME).
+    const fristRuns = draftSummary({ active: true, chain: { station: 'rv' } as never })
+    expect(hitStations({ kind: 'draft', draft: fristRuns }, true)).toEqual(['rv', 'begutachtung'])
+    expect(hitPassesFilters({ kind: 'draft', draft: fristRuns }, { ...none, stations: ['begutachtung'] }, true)).toBe(true)
     // Without the station map the list does not filter its drafts by station.
     expect(hitStations({ kind: 'draft', draft: draftSummary() }, false)).toBeNull()
     // A promulgated RIS record stands under „Begutachtung" and „Bundesgesetzblatt" (`risList.ts`).

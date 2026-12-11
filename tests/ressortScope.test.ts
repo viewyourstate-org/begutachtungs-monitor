@@ -21,6 +21,7 @@ describe('scopeToRessort', () => {
 
   it('accepts a code as the sources write it and nothing else', () => {
     expect(RESSORT_RE.test('BMLUK')).toBe(true)
+    expect(RESSORT_RE.test('BMKÖS')).toBe(true)
     expect(RESSORT_RE.test('BM-1')).toBe(false)
   })
 })

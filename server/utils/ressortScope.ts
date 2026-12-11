@@ -11,8 +11,12 @@
  * PURE MODULE: no Nuxt auto-imports, no I/O.
  */
 
-/** A code as RIS and Parliament write them; anything else is no ministry. */
-export const RESSORT_RE = /^[A-Za-z]{2,20}$/
+/**
+ * A code as RIS and Parliament write them, umlauts included (BMKÖS, the
+ * period before: its list's filter offers it, so its links must answer);
+ * anything else is no ministry.
+ */
+export const RESSORT_RE = /^\p{L}{2,20}$/u
 
 interface MeRow {
   ministryCode: string

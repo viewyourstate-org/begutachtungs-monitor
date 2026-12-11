@@ -31,15 +31,22 @@ export function viewOfHit(entry: BegutSearchEntry): EntryView {
 /**
  * The station tabs a hit's row stands under; null where the list does not
  * filter that kind by station (a draft while the station map is not at hand
- * stands under every tab, `filterDraftList`'s `stationsUsable`).
+ * stands under every tab, `filterDraftList`'s `stationsUsable`). A draft
+ * whose Frist still runs stands under „Begutachtung" too, whatever came
+ * after (`draftList.ts`, `atStation`).
  */
 export function hitStations(entry: BegutSearchEntry, chainsKnown: boolean): DraftStation[] | null {
   switch (entry.kind) {
-    case 'draft': return chainsKnown ? [entry.draft.chain?.station ?? 'begutachtung'] : null
+    case 'draft': return chainsKnown ? draftHitStations(entry.draft) : null
     case 'ris': return entry.consultation.outcome?.state === 'kundgemacht' ? ['begutachtung', 'bgbl'] : ['begutachtung']
     case 'law': return ['bgbl']
     case 'vorlage': return [entry.vorlage.station]
   }
+}
+
+function draftHitStations(draft: Extract<BegutSearchEntry, { kind: 'draft' }>['draft']): DraftStation[] {
+  const reached = draft.chain?.station ?? 'begutachtung'
+  return draft.active && reached !== 'begutachtung' ? [reached, 'begutachtung'] : [reached]
 }
 
 /** Whether a hit's row is open for Stellungnahmen; null where its record did not say, which no status filter admits. */
