@@ -1350,9 +1350,9 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   // The Bund's, as its list's address says (`/bund/anliegen`): in the
   // Bund's group since 10.12.2026, after its matrix; before, after the Länder.
   level: 'bund',
-  // „an das Parlament" since 16.11.2026: the Petition an den Bundesrat is a row.
+  // „an das Parlament" from 16.11.2026, the Petition an den Bundesrat a row; „an den Bund" since 11.12.2026.
   title: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
-  caption: 'Wege eines Anliegens an das Parlament, nach Station',
+  caption: 'Wege eines Anliegens an den Bund, nach Station',
   pathColumn: 'Weg',
   stations: ANLIEGEN_STATIONS,
   explainer: null,
@@ -1656,7 +1656,7 @@ export const WEGE_PAGE: WegePage = {
   searchTitle: `Wie entstehen EU-Recht und Gesetze in ${EU_MEMBER_STATE_NAME_DE} – und wo kann ich mich beteiligen?`,
   lede: WEGE_COPY.lede,
   description:
-    `Die Wege eines Rechtsakts der EU, eines Gesetzes oder einer Verordnung in ${EU_MEMBER_STATE_NAME_DE} – beim Bund und in den Ländern –, einer Europäischen Bürgerinitiative und eines Anliegens an das Parlament: Station für Station, und wo eine Rückmeldung, eine Stellungnahme oder eine Unterstützung möglich ist.`,
+    `Die Wege eines Rechtsakts der EU, eines Gesetzes oder einer Verordnung in ${EU_MEMBER_STATE_NAME_DE} – beim Bund und in den Ländern –, einer Europäischen Bürgerinitiative und eines Anliegens an den Bund: Station für Station, und wo eine Rückmeldung, eine Stellungnahme oder eine Unterstützung möglich ist.`,
   groups: SITE_LEVELS.map((level) => ({
     id: level,
     label: SITE_LEVEL_LABEL_DE[level],

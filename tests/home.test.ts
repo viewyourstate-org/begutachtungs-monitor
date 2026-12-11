@@ -40,7 +40,7 @@ describe('the rows', () => {
   it('say under each what is behind it, in the approved words', () => {
     expect(HOME_ROWS.map((r) => r.note)).toEqual([
       'Woran man sich in der EU gerade beteiligen kann, welche Bürgerinitiativen Unterschriften sammeln – und was Österreich davon umzusetzen hat.',
-      'Die Entwürfe der Ministerien für ganz Österreich und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an das Parlament.',
+      'Die Entwürfe der Ministerien für ganz Österreich und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an den Bund.',
       'Was in den neun Ländern gerade in Begutachtung ist, und was aus ihren Entwürfen wurde.',
       'Welche Stationen ein Gesetz durchläuft, bis es gilt, und an welchen man sich beteiligen kann.',
       'Was der Monitor liest, wie vollständig und wie genau – in Zahlen, und als Daten zum Weiterverwenden.',

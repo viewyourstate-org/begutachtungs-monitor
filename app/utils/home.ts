@@ -92,7 +92,7 @@ export const HOME_DE = {
   /** Under each header item, what is behind it. */
   rows: {
     eu: `Woran man sich in der EU gerade beteiligen kann, welche Bürgerinitiativen Unterschriften sammeln – und was ${EU_MEMBER_STATE_NAME_DE} davon umzusetzen hat.`,
-    bund: `Die Entwürfe der Ministerien für ganz ${EU_MEMBER_STATE_NAME_DE} und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an das Parlament.`,
+    bund: `Die Entwürfe der Ministerien für ganz ${EU_MEMBER_STATE_NAME_DE} und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an den Bund.`,
     laender: 'Was in den neun Ländern gerade in Begutachtung ist, und was aus ihren Entwürfen wurde.',
     wege: 'Welche Stationen ein Gesetz durchläuft, bis es gilt, und an welchen man sich beteiligen kann.',
     daten: 'Was der Monitor liest, wie vollständig und wie genau – in Zahlen, und als Daten zum Weiterverwenden.',
