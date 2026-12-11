@@ -182,6 +182,19 @@ async function serverJson<T>(cls: CostClass, path: string): Promise<T> {
   })
 }
 
+/**
+ * Hosts whose documents are fetched only while the Land links them:
+ * Vorarlberg allows `/documents/`, which its `robots.txt` excludes, on that
+ * condition, since an outdated version can stay reachable after it is no
+ * longer linked (`docs/decisions/foundations.md`, 11.12.2026). A URL from a
+ * stored answer of an earlier run may be such a version.
+ */
+const LINKED_NOW_ONLY = new Set(['vorarlberg.at'])
+/** The document URLs of the list fetched in this run; `null` while the list is a stored one. */
+let linkedNow: Set<string> | null = null
+/** URLs not fetched because no list of this run links them, for the run's summary. */
+const notLinkedNow = new Set<string>()
+
 /** A Land's PDF as bytes, through the door the server reads it through (`landPdfBytes`), cached by the URL's sha1. */
 async function pdfBytes(url: string): Promise<Uint8Array> {
   const key = sha1(url)
@@ -192,6 +205,10 @@ async function pdfBytes(url: string): Promise<Uint8Array> {
     return bytes
   } catch {
     if (cachedOnly) throw new Error('nicht im Cache (pdf)')
+    if (LINKED_NOW_ONLY.has(new URL(url).hostname) && !linkedNow?.has(url)) {
+      notLinkedNow.add(url)
+      throw new Error('nicht abgerufen: das Land verlinkt die Adresse in der Liste dieses Laufs nicht')
+    }
     const started = Date.now()
     requestsThisRun.set('pdf', (requestsThisRun.get('pdf') ?? 0) + 1)
     const bytes = await landPdfBytes(url)
@@ -251,6 +268,8 @@ for (let attempt = 1; attempt <= 3 && unreadable().length; attempt++) {
   }
   await writeFile(join(CACHE, 'server', `${sha1(listPath)}.json`), JSON.stringify(list))
 }
+
+if (requestsThisRun.get('server-list')) linkedNow = new Set(list.items.flatMap((i) => i.documents.map((d) => d.url)))
 
 let items = list.items.filter((i) => !onlyLand || i.land === onlyLand)
 if (show) items = items.filter((i) => i.id === show)
@@ -1077,6 +1096,7 @@ for (const cls of ['server-list', 'server-detail', 'server-erl', 'pdf', 'cellar'
   const ms = cs.reduce((s, c) => s + c.ms, 0)
   console.log(`  ${cls.padEnd(14)} ${pad(cs.length, 5)} answers · ${pad((bytes / 1e6).toFixed(1), 6)} MB · fetch time sum ${pad((ms / 1000).toFixed(0), 5)} s · median ${pad((quantile(cs.map((c) => c.ms), 0.5) / 1000).toFixed(1), 5)} s`)
 }
+if (notLinkedNow.size) process.stderr.write(`Not fetched, no list of this run links them (${[...LINKED_NOW_ONLY].join(', ')}): ${notLinkedNow.size} documents\n`)
 process.stderr.write(`Requests this run: ${[...requestsThisRun].map(([k, v]) => `${k} ${v}`).join(' · ') || 'none'} · read ${readSeconds.toFixed(0)} s · total ${((Date.now() - started) / 1000).toFixed(0)} s\n`)
 
 const failed = rows.filter((r) => r.error || r.law.error)

@@ -53,3 +53,13 @@ describe('cachedLandExplanations — a failed read of the draft is not kept (20.
     expect(cachedPdfPages.mock.calls.filter(([url]) => url === DRAFT)).toHaveLength(1)
   })
 })
+
+describe('cachedLandExplanations — a replaced document is a new answer (11.12.2026)', () => {
+  it('reads and links the new version, not the kept answer of the old one, under the same number', async () => {
+    const ERL_NEW = 'https://service.salzburg.gv.at/pub/get/1003'
+    cachedPdfPages.mockImplementation(async (url: string) => PAGES[url === ERL_NEW ? ERL : url]!)
+    expect((await cachedLandExplanations('sbg', '1001', detail)).document?.url).toBe(ERL)
+    const replaced = { ...detail, draft: { ...detail.draft, documents: [{ title: 'Entwurf', url: DRAFT }, { title: 'Erläuterungen', url: ERL_NEW }] } }
+    expect((await cachedLandExplanations('sbg', '1001', replaced)).document?.url).toBe(ERL_NEW)
+  })
+})

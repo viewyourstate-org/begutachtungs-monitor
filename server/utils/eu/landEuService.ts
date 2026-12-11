@@ -48,7 +48,7 @@ import { DERIVED_CACHE } from '../cache/base'
 import { storageKeyOf } from '../cache/key'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S, PUBLISHED_DOCUMENT_TTL_S } from '../cache/ttl'
-import { readLandDraftTexts } from '../laender/landDraftTexts'
+import { landDraftCacheKey, readLandDraftTexts } from '../laender/landDraftTexts'
 import { NOT_A_DRAFT } from '../laender/texts/read'
 import type { LandDraftRecord } from '../laender/texts/stations'
 
@@ -201,9 +201,9 @@ export async function assembleLandEu(land: LandCode, detail: LandDraftRecord): P
 export const readLandEuRecht = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<EuRechtResponse>> => assembleLandEu(land, detail),
   {
-    name: 'land-eu-recht',
+    name: 'land-eu-recht-2',
     base: DERIVED_CACHE,
-    getKey: (land: LandCode, number: string) => `${land}-${number}`,
+    getKey: landDraftCacheKey,
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,
     validate: onlyComplete,

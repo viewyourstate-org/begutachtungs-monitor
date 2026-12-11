@@ -17,6 +17,7 @@ import type { HtmlExplanations } from '../explanations/explanationsHtml'
 import { compareReasoningByParagraph } from '../explanations/reasoningDiff'
 import { headingAddress, leadingAddress, splitHeading, ziffernOf } from '../explanations/risExplanations'
 import { articleNumberKey } from '../text/designation'
+import { landDraftCacheKey } from './landDraftTexts'
 import { landDraftUnits } from './landLawDiff'
 import { cachedLandComparison } from './landLawDiffService'
 import { joinWrapped, parseLandExplanations } from './landExplanations'
@@ -217,9 +218,10 @@ export async function compareLandReasoning(
  * counts up with what the answer holds (2: the § of a new law joined by its
  * own designation, 21.11.2026; 3: a document's bare „Zu Z" read as its §'s
  * Ziffern, a grouped instruction joined at its head's §, 22.11.2026), so an
- * answer cached before is not served for a day after a deploy.
+ * answer cached before is not served for a day after a deploy; 4: keyed by
+ * the documents too, 11.12.2026 (`landDraftCacheKey`).
  */
 export const cachedLandReasoning = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftDetail): Promise<LandReasoningResponse> => compareLandReasoning(land, number, detail),
-  { name: 'land-reasoning-3', base: DERIVED_CACHE, getKey: (land: LandCode, number: string) => `${land}-${number}`, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
+  { name: 'land-reasoning-4', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false },
 )

@@ -15,10 +15,11 @@
  * SMALL ON PURPOSE. The pages of a draft are tens to hundreds of kB; the
  * memo holds a handful of drafts and drops them after minutes. It is not a
  * cache of the Länder's documents — the facts' own caches are
- * (`land-eu-recht`, `land-bundesrecht`).
+ * (`land-eu-recht-2`, `land-bundesrecht-2`).
  */
 import type { LandCode, LandExplanationsResponse } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
+import { storageKeyOf } from '../cache/key'
 import type { LandEuInput } from '../eu/landEuReading'
 import { readLandExplanations } from './landExplanationsRead'
 import { pdfPages } from './texts/read'
@@ -39,9 +40,25 @@ const HOLD_MAX = 8
 
 const held = new Map<string, { at: number; read: Promise<LandDraftTexts> }>()
 
+/** The draft's documents as one token: a replaced document has a new URL, so a new token. */
+function documentsKey(detail: LandDraftRecord): string {
+  return detail.draft.documents.map((d) => d.url).sort().join(' ')
+}
+
 /** The key: the Land and the documents read, so a replaced document is a new read. */
 function keyOf(land: LandCode, detail: LandDraftRecord): string {
-  return `${land}|${detail.draft.documents.map((d) => d.url).sort().join(' ')}`
+  return `${land}|${documentsKey(detail)}`
+}
+
+/**
+ * The cache key of a reading drawn from a Land's draft: its number and the
+ * documents as the Land links them now. Keyed by the number alone, a
+ * reading kept for a day carried a replaced document's old URL that long,
+ * a URL the Land no longer links (`docs/decisions/foundations.md`,
+ * Vorarlberg, 11.12.2026).
+ */
+export function landDraftCacheKey(land: LandCode, number: string, detail: LandDraftRecord): string {
+  return storageKeyOf(`${land}-${number}|${documentsKey(detail)}`)
 }
 
 async function read(land: LandCode, detail: LandDraftRecord): Promise<LandDraftTexts> {

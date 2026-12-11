@@ -9,6 +9,7 @@ import type { LandCode, LandExplanationsResponse } from '#shared/types'
 import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
+import { landDraftCacheKey } from './landDraftTexts'
 import { readLandExplanations } from './landExplanationsRead'
 import { landPdfBytes } from './texts/read'
 import { cachedPdfPages } from './texts/pdfPagesService'
@@ -31,7 +32,7 @@ export async function landExplanations(land: LandCode, detail: LandDraftRecord):
  */
 const readCachedLandExplanations = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<LandExplanationsResponse>> => landExplanations(land, detail),
-  { name: 'land-explanations-2', base: DERIVED_CACHE, getKey: (land: LandCode, number: string) => `${land}-${number}`, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
+  { name: 'land-explanations-3', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
 )
 
 export async function cachedLandExplanations(land: LandCode, number: string, detail: LandDraftRecord): Promise<LandExplanationsResponse> {

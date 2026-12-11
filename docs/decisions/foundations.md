@@ -225,13 +225,22 @@ holds, and the other areas: `docs/decisions.md`.
   condition. It fetches only a URL that a public page of the Land links
   at that moment. An outdated version is replaced by hand there and can
   stay reachable for a while after it is no longer linked; the condition
-  keeps such a version from spreading. The reader holds it: it takes a
-  draft's documents from the list it has just read (`sources.ts`, never a
-  stored URL), and a draft gone from that list is gone in the monitor too.
-  A document's URL carries an id and a timestamp, so a new version is a
-  new URL and the stored copy of the old one is not served for it. A
-  reader of the page per Gesetzesvorhaben takes its URLs from that page
-  the same way. Whether the content may be reused the answer leaves open.
+  keeps such a version from spreading. The reader takes a draft's
+  documents from the list as last read (`sources.ts`), never from a
+  stored URL, and a draft gone from that list is gone in the monitor too.
+  That list is at most half an hour old, and up to three and a half hours
+  for a visitor served while it is renewed (`UPSTREAM_LIST_TTL_S`,
+  `LIST_STALE_S`): a URL the Land stopped linking within that window can
+  still be fetched once. A document's URL carries an id and a timestamp,
+  so a new version is a new URL, and the stored pages of the old one are
+  not read for it; the readings drawn from a draft are keyed by its
+  documents too (`landDraftCacheKey`), so none links an old version's URL
+  after the list has changed. A reader of the page per Gesetzesvorhaben,
+  once built, takes its URLs from that page the same way. The condition
+  binds the scripts as well: `corpus:eu-laender` fetches a Vorarlberg
+  document only when the list it fetched in the same run links it, never
+  from a stored answer of an earlier run (maintainer, 11.12.2026). Whether
+  the content may be reused the answer leaves open.
 - **The archive job obeys `robots.txt`** (maintainer, 05.12.2026;
   `deploy/bin/laender-archive.mjs`). It is the one part that is a robot
   beyond argument: scheduled, in bulk, storing copies. It reads each
