@@ -97,6 +97,7 @@ describe('house rules', () => {
     // A pattern that no longer matches its own example would pass silently.
     const examples: Record<string, string> = {
       'no-v-html': '<div v-html="text" />',
+      'link-nav-weight': '<NuxtLink to="/x" class="text-sm font-medium link-quiet">',
       'shared-import-alias': "import { gapDe } from '../../shared/utils/gaps'",
       'no-host-name': "const home = 'https://viewyourstate.org/at'",
       'no-third-party-runtime': '<link href="https://fonts.googleapis.com/css2">',

@@ -498,7 +498,7 @@
  *
  * The weight is not in `link-quiet` itself on purpose. A link that IS the
  * content keeps its surroundings' weight: a name or a protocol page in a
- * table, a title in a list, a document in a caption, and a link inside a
+ * table, a title in a list, the document under a gap note, and a link inside a
  * heading, whose semibold a weight here would override and lighten.
  */
 @utility link-nav {

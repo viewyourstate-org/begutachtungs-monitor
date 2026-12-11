@@ -116,6 +116,17 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     why: 'No v-html for upstream content; the server reduces it to plain text (CLAUDE.md, gotchas).',
   },
   {
+    id: 'link-nav-weight',
+    // The weight beside `link-quiet` in one class list, either order: the
+    // hand-written pair `link-nav` replaced (11.12.2026), after two links
+    // on the homepage had missed the weight.
+    pattern: /class="[^"]*(?:\blink-quiet\b[^"]*\bfont-(?:medium|semibold)\b|\bfont-(?:medium|semibold)\b[^"]*\blink-quiet\b)/,
+    files: ['app/'],
+    codeOnly: true,
+    enforced: true,
+    why: 'A link that takes the reader somewhere is `link-nav`, not `link-quiet` with a weight written beside it (docs/decisions/ui.md, „A link that takes the reader somewhere is medium weight").',
+  },
+  {
     id: 'shared-import-alias',
     // `from '…'`, `import('…')` and a bare `import '…'`, with or without a
     // path after `shared`.

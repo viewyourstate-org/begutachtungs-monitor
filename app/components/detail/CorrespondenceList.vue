@@ -45,6 +45,6 @@ const view = computed(() => articlesViewOf(props.articles))
         <ExternalLink :href="row.url" class="link-quiet">„{{ row.title }}“</ExternalLink>
       </template>
     </DatedRows>
-    <ExternalLink v-if="view.more" :href="moreHref" class="link-quiet tap-target">{{ PARLIAMENT_RECORD_DE.articlesMore(view.more) }}</ExternalLink>
+    <ExternalLink v-if="view.more" :href="moreHref" class="link-nav tap-target">{{ PARLIAMENT_RECORD_DE.articlesMore(view.more) }}</ExternalLink>
   </div>
 </template>

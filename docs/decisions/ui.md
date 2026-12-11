@@ -849,7 +849,7 @@ the reasoning in full stands in that component's header comment.
   fine ones, because 44 px on desktop made controls taller than the rows they
   sit under. `/ueber` names the exception.
 - **One hover state for every link: a 2 px underline** (03.10.2026,
-  `link-inline`, `link-quiet`, `link-muted` in `main.css`). Hover never
+  `link-inline`, `link-quiet`, `link-nav`, `link-muted` in `main.css`). Hover never
   removes an underline. What has an edge (a row, a chip, a control) answers
   with the hover ground instead.
 - **A chapter head whose section has an id carries a `#` link to it**
@@ -862,11 +862,14 @@ the reasoning in full stands in that component's header comment.
   the section's name stays the heading's text.
 - **A link that takes the reader somewhere is medium weight; a link that
   is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
-  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren" and
-  rows of links to other pages are `link-nav`. A name or protocol page in
-  a table, a title in a list, a document in a caption and a link inside a
+  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren",
+  rows of links to other pages and a document opened from a row's own
+  column (PDF, HTML, a Stellungnahme's citation) are `link-nav`. A name or protocol page in
+  a table, a title in a list, the document under a gap note and a link inside a
   heading stay `link-quiet`: the weight in the shared class was rejected
   because it would lighten a heading's semibold and thicken every table.
+  `pnpm check:rules` (`link-nav-weight`) refuses the weight written
+  beside `link-quiet`.
 - **A link in metadata wears the line's muted ink** (03.10.2026,
   `link-muted`): captions and credit lines under a box, the footer. Blue
   `link-inline` and `link-quiet` stay for content.

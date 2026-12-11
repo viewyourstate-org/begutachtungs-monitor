@@ -560,7 +560,7 @@ const ministryLinks = computed(() => {
         <ExternalLink
           v-if="divergence.url"
           :href="divergence.url"
-          class="tap-target link-nav"
+          class="tap-target link-inline font-medium"
         >
           {{ formatDateDe(divergence.date) }}</ExternalLink><span v-else class="font-medium text-ink">{{
           formatDateDe(divergence.date)
