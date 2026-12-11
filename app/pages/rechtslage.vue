@@ -50,6 +50,7 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { VOLKSRECHTE_COLUMNS, VOLKSRECHTE_DE, VOLKSRECHTE_MARKS, VOLKSRECHTE_READ_ON, volksrechteFull, volksrechteRowId, volksrechteRows, type VolksrechteColumn } from '#shared/utils/volksrechte'
 import { formatDateDe } from '#shared/utils/format'
 import { risSource } from '#shared/utils/provenance'
+import type { LinkRowItem } from '~/utils/linkRow'
 import { rechtslageRowLink } from '~/utils/rechtslageTable'
 
 usePageSeo({
@@ -79,6 +80,18 @@ const BEGUTACHTUNG_OF = new Map([...VOLKSRECHTE_OF].map(([b, v]) => [v, b]))
 
 /** The link from a Land's opened row to the strip at the table's foot, named by what the strip holds. */
 const ALL_LAENDER_POINTER = `${BEGUTACHTUNG_DE.allLaender}: ${RECHTSLAGE_LAENDER_ALL.map((f) => f.label).join(', ')}`
+
+/** The ways on at the foot of an opened Begutachtung row: what holds for all nine (a Land's row only), then the same row among the Volksrechte. */
+function begutachtungRowLinks(row: { id: string; name: string; data?: unknown }): LinkRowItem[] {
+  const other: LinkRowItem = { label: `${BEGUTACHTUNG_DE.otherTable}: ${row.name}`, to: rechtslageRowLink(route.query, VOLKSRECHTE_OF.get(row.id)!) }
+  return row.data ? [{ label: ALL_LAENDER_POINTER, href: `#${RECHTSLAGE_ANCHOR.alleLaender}` }, other] : [other]
+}
+
+/** The ways on at the foot of an opened Volksrechte row: the Bund's Anliegen (the Bund's row only), then the same row in „Begutachtung". */
+function volksrechteRowLinks(row: { id: string; name: string }): LinkRowItem[] {
+  const other: LinkRowItem = { label: `${VOLKSRECHTE_DE.otherTable}: ${row.name}`, to: rechtslageRowLink(route.query, BEGUTACHTUNG_OF.get(row.id)!) }
+  return row.id === volksrechteRowId('bund') ? [{ label: VOLKSRECHTE_DE.anliegen.label, to: VOLKSRECHTE_DE.anliegen.to }, other] : [other]
+}
 
 /** The rows a Land's opened row shows, in `LAND_ROW_DE`'s order; a Land without any shows its note alone. */
 const ROWS = (Object.keys(LAND_ROW_DE) as (keyof typeof LAND_ROW_DE)[]).filter((k): k is LandRow => k !== 'basis')
@@ -180,14 +193,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           </template>
           <!-- A Land's row points to what holds for all nine at the table's foot, so a reader who opens one Land sees that there is more, without the text nine times.
                The opened row's ways on: one line of quiet links set apart by a gap, as a Datenlage panel's (11.12.2026, docs/decisions/ui.md). -->
-          <ul role="list" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
-            <li v-if="row.data">
-              <a :href="`#${RECHTSLAGE_ANCHOR.alleLaender}`" class="inline-flex min-h-target items-center link-quiet">{{ ALL_LAENDER_POINTER }}</a>
-            </li>
-            <li>
-              <NuxtLink :to="rechtslageRowLink(route.query, VOLKSRECHTE_OF.get(row.id)!)" class="inline-flex min-h-target items-center link-quiet">{{ BEGUTACHTUNG_DE.otherTable }}: {{ row.name }}</NuxtLink>
-            </li>
-          </ul>
+          <LinkRow class="mt-3" :links="begutachtungRowLinks(row)" />
         </template>
         <!-- What all nine Länder must do, once, in the table's sheet (04.12.2026; under the table until then, where it read as a section of its own). -->
         <template #foot>
@@ -237,14 +243,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
             </div>
           </dl>
           <!-- The opened row's ways on, as in the table above. -->
-          <ul role="list" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
-            <li v-if="row.id === volksrechteRowId('bund')">
-              <NuxtLink :to="VOLKSRECHTE_DE.anliegen.to" class="inline-flex min-h-target items-center link-quiet">{{ VOLKSRECHTE_DE.anliegen.label }}</NuxtLink>
-            </li>
-            <li>
-              <NuxtLink :to="rechtslageRowLink(route.query, BEGUTACHTUNG_OF.get(row.id)!)" class="inline-flex min-h-target items-center link-quiet">{{ VOLKSRECHTE_DE.otherTable }}: {{ row.name }}</NuxtLink>
-            </li>
-          </ul>
+          <LinkRow class="mt-3" :links="volksrechteRowLinks(row)" />
         </template>
       </RechtslageTable>
       <!-- Below the sheet, not in its foot (`docs/decisions/ui.md`, „A comparison of law is a table whose rows open"). -->

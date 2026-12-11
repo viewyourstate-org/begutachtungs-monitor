@@ -19,6 +19,7 @@ import {
   type DatenlageSheetStep,
 } from '#shared/utils/datenlageSheet'
 import { DATENLAGE_FOCUS_SCROLL } from '~/utils/datenlageMatrix'
+import type { LinkRowItem } from '~/utils/linkRow'
 
 const props = defineProps<{
   sheet: DatenlageSheet
@@ -32,6 +33,11 @@ const props = defineProps<{
 const phases = computed(() => props.sheet.phases)
 const stepsByKey = computed(() => new Map(props.sheet.steps.map((s) => [s.key, s])))
 const stepOf = (key: string): DatenlageSheetStep => stepsByKey.value.get(key)!
+/** The source's own pages first, leaving the site, then its neighbours on it. */
+const links = computed((): LinkRowItem[] => [
+  ...(props.source.sources ?? []).map((a): LinkRowItem => ({ label: a.label, href: a.href, external: true })),
+  ...props.source.links.map((l): LinkRowItem => ({ label: l.label, to: l.href })),
+])
 </script>
 
 <template>
@@ -70,14 +76,7 @@ const stepOf = (key: string): DatenlageSheetStep => stepsByKey.value.get(key)!
              (`quellenAdressen.ts`), then its neighbours: its drafts, its
              law, its licence, each named by where it lands. One line of
              quiet links; the source's leave the site and say so. -->
-        <ul v-if="source.sources?.length || source.links.length" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
-          <li v-for="address in source.sources ?? []" :key="address.href">
-            <ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>
-          </li>
-          <li v-for="link in source.links" :key="link.href">
-            <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
-          </li>
-        </ul>
+        <LinkRow v-if="links.length" class="mt-3" :links="links" />
       </template>
     </td>
   </tr>

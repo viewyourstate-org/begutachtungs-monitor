@@ -145,14 +145,13 @@ describe('the same addresses on /quellen', () => {
 })
 
 describe('the opened row', () => {
-  it('renders a source\'s pages through ExternalLink, before its neighbours, with their classes', () => {
-    const external = panel.indexOf('<ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>')
-    const internal = panel.indexOf('<NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>')
+  it('renders a source\'s pages as leaving the site, before its neighbours, in one LinkRow', () => {
+    const external = panel.indexOf('...(props.source.sources ?? []).map((a): LinkRowItem => ({ label: a.label, href: a.href, external: true }))')
+    const internal = panel.indexOf('...props.source.links.map((l): LinkRowItem => ({ label: l.label, to: l.href }))')
     expect(external).toBeGreaterThan(-1)
     expect(internal).toBeGreaterThan(external)
-    expect(panel).toMatch(/v-for="address in source\.sources \?\? \[\]"/)
-    // A row with addresses and no neighbours keeps its list.
-    expect(panel).toMatch(/<ul v-if="source\.sources\?\.length \|\| source\.links\.length"/)
+    // A row with addresses and no neighbours keeps its line.
+    expect(panel).toMatch(/<LinkRow v-if="links\.length" class="mt-3" :links="links" \/>/)
   })
 })
 

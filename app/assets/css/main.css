@@ -501,7 +501,8 @@
  * table, a title in a list, the document under a gap note, and a link
  * inside a heading, whose semibold a weight here would override and
  * lighten. And a
- * link inside a box of apparatus (the „Maßstab" fold, a Datenlage panel)
+ * link inside a box of apparatus (the „Maßstab" fold, a Datenlage panel,
+ * an opened row on /rechtslage)
  * stays `link-quiet`, so the box's own content leads (docs/decisions/ui.md).
  */
 @utility link-nav {

@@ -880,10 +880,10 @@ the reasoning in full stands in that component's header comment.
   regular `link-quiet`, so the box's own content leads: the „Maßstab"
   fold and frame (its source and „Alle Entwürfe: … →"), the link rows
   of the Datenlage panels and the ways on at the foot of an opened row
-  on /rechtslage, a line set apart by a gap (`link-nav-apparatus`
-  refuses `link-nav` there). The same holds for a link that closes a row of regular
-  actions: „Alle Möglichkeiten →" after Apple, Google and RSS keeps their
-  weight, while the same component's lone „Fristen abonnieren" is
+  on /rechtslage, both one `LinkRow`; `link-nav-apparatus` refuses
+  `link-nav` in their files. The same holds for a link that closes a row of regular
+  actions: „Alle Möglichkeiten →" after Apple, Google and RSS keeps
+  their weight, while the same component's lone „Fristen abonnieren" is
   `link-nav`.
   Underlined for now, each for its own reason: a document or citation
   that is a fact's value (Materialien, the source of a quote, a
@@ -915,8 +915,9 @@ the reasoning in full stands in that component's header comment.
   its share in a legend („1.085 · 23,0 %", `StackLegend`), and the site's
   name in a tab's title. **Never between links:** the underline already
   marks where a link ends, so a row of links is set apart by a gap (the
-  footer, `SubscribeLinks`) and links inside a sentence by commas (the
-  Länder on `/rechtslage`, „Text, Erläuterungen" in a comparison's credit).
+  footer, `SubscribeLinks`, the foot of an opened row on `/rechtslage`)
+  and links inside a sentence by commas (the Länder on `/rechtslage`,
+  „Text, Erläuterungen" in a comparison's credit).
   **Never in place of grammar:** a label and its explanation take a colon
   („nicht im Monitor: …"), an aside takes parentheses („6 Wochen und mehr
   (Regelfall)"), two clauses a semicolon (`/wege`'s notes), an enumeration
