@@ -137,8 +137,9 @@ function submitSearch() {
          (`min-h-target`), not larger (variant „J", 11.12.2026): the search
          page has fewer than one view per twelve of the homepage's since
          counting began (/zugriffe), so the tiles, not the field, carry the
-         page. Round, as the centred head is. An edge, no shadow: the
-         site's one shadow is for what floats over the page
+         page. The corners of every field too (a pill was tried the same
+         day and dropped by the maintainer). An edge, no shadow: the site's
+         one shadow is for what floats over the page
          (`SiteFeedbackButton`). -->
     <form
       action="/suche"
@@ -156,11 +157,11 @@ function submitSearch() {
         :placeholder="`${SEARCH_DE.field} …`"
         :aria-label="SEARCH_DE.field"
         class="min-w-0 flex-1"
-        :ui="{ base: 'min-h-target rounded-full ps-10 pe-4', leading: 'ps-4' }"
+        :ui="{ base: 'min-h-target' }"
       />
-      <!-- Below `sm` the search's sign alone, round, so the field keeps
+      <!-- Below `sm` the search's sign alone, square, so the field keeps
            the width; the word stays the button's name at every width. -->
-      <UButton type="submit" color="neutral" variant="outline" class="min-h-target justify-center rounded-full px-5 max-sm:w-11 max-sm:px-0">
+      <UButton type="submit" color="neutral" variant="outline" class="min-h-target justify-center max-sm:w-11 max-sm:px-0">
         <UIcon name="i-lucide-search" class="size-5 sm:hidden" aria-hidden="true" />
         <span class="max-sm:sr-only">{{ SEARCH_DE.submit }}</span>
       </UButton>
@@ -168,10 +169,11 @@ function submitSearch() {
 
     <!-- The ways to follow (`SubscribeLinks`) directly under the search,
          visible, as before the tiles: the feed and the calendar are
-         fetched some 12,000 times since counting began (/zugriffe). Its
-         label centred, its list in the column when open. It touches no
-         endpoint, so no failed answer can take it down. -->
-    <SubscribeLinks class="mt-3 [&>summary]:mx-auto" />
+         fetched some 12,000 times since counting began (/zugriffe). At the
+         column's start, under the field's (maintainer, 11.12.2026: centred
+         it was tried and not needed). It touches no endpoint, so no failed
+         answer can take it down. -->
+    <SubscribeLinks class="mt-3" />
 
     <!-- A TILE PER LEVEL (11.12.2026), in the header's order. One `<a>`:
          the name's link is stretched over the tile by its `::after`, so the

@@ -214,9 +214,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the h1 in two lines, one element („Wo Sie bei Gesetzen mitreden können",
   smaller under it „Und was daraus wird", no full stop), so a screen
   reader and a search engine read one sentence; one lede sentence on who
-  may take part; the search, round, at the height of every field of the
-  site (below `sm` its button the search's sign alone, named „Suchen"),
-  and under it, centred and visible, „Fristen abonnieren"
+  may take part; the search, at the height and with the corners of every
+  field of the site (below `sm` its button the search's sign alone, named
+  „Suchen"; a pill was tried the same day and dropped),
+  and under it, visible and at the column's start, „Fristen abonnieren"
   (`SubscribeLinks`, calendar and RSS as before); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
   one quiet line, „Wege der Gesetzgebung" (the name the levels' pages link
