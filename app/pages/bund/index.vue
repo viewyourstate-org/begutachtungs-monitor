@@ -208,6 +208,12 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
           {{ DE.wegeLink.label }} →
         </NuxtLink>
       </p>
+      <!-- The whole list, closed drafts included (11.12.2026): it spans
+           every block below, from Begutachtung to Bundesgesetzblatt, so it
+           stands in the page's head rather than under one of them. -->
+      <p class="mt-1">
+        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+      </p>
     </header>
 
     <!-- „Stellung nehmen" (11.12.2026): one block for one thing a reader
@@ -270,11 +276,6 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
           </template>
         </EntryList>
       </div>
-      <!-- The whole list, closed drafts included: the way to all three
-           stations at once, so it closes the block. -->
-      <p class="mt-4">
-        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
-      </p>
     </section>
 
     <section :aria-labelledby="ANLIEGEN.id" class="mt-12">

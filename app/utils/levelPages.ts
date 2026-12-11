@@ -169,7 +169,12 @@ const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begut
 /** What the link of „Zuletzt Gesetz geworden" is „Alle …" of: the list's tab it opens, by its name (`GAZETTE_NAME`). */
 const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
 
-/** The link under an open drafts' box to the whole list: „Alle Entwürfe des Bundes, auch abgeschlossene". */
+/**
+ * The link to the whole list: „Alle Entwürfe des Bundes, auch
+ * abgeschlossene". Under the open drafts' box on `/laender`; in the page's
+ * head on `/bund` (11.12.2026), where it spans the three stations of
+ * „Stellung nehmen" and „Was aus den Entwürfen wurde" alike.
+ */
 function allDraftsDe(path: typeof BUND_DRAFTS_PATH | typeof LAENDER_DRAFTS_PATH): { label: string; href: string } {
   return { label: `Alle ${LEVEL_PAGE_NAME_DE[path]}, auch abgeschlossene`, href: path }
 }

@@ -656,8 +656,7 @@ the reasoning in full stands in that component's header comment.
   order a law goes, each named as the list's tab it opens: „Begutachtung"
   (the open Ministerialentwürfe and RIS Verordnungsentwürfe that end
   next), „Regierungsvorlage" and „Parlament" (the first rows of those
-  tabs; one `DoorRow` „Stellung nehmen im Parlament" until then), and at
-  the block's end the whole list, „auch abgeschlossene"; „Anliegen
+  tabs; one `DoorRow` „Stellung nehmen im Parlament" until then); „Anliegen
   unterstützen" (three open ones in the list's order), named by what a
   reader does, as „Stellung nehmen" is; „Was aus den Entwürfen wurde"
   with „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde",
@@ -667,7 +666,12 @@ the reasoning in full stands in that component's header comment.
   and both its lists hold Ministerialentwürfe only. Not „Mitreden" for
   the first block: it would take in the Anliegen, a way of their own
   (`/wege`), and clash with „Wo am meisten mitgeredet wurde"; and not the
-  stations as blocks of their own, which named one task twice.
+  stations as blocks of their own, which named one task twice. The whole
+  list, „Alle Entwürfe des Bundes, auch abgeschlossene", stands in the
+  page's head under the link to `/wege`: it spans every block, and at
+  the end of „Stellung nehmen" its „abgeschlossene" contradicted the
+  block; in „Was aus den Entwürfen wurde" it would stand beside the
+  ranking's „Alle … Ministerialentwürfe", nearly the same list.
   `/laender`: the choice „Land" in the page's head, the chips of the
   Länder's lists (`LandChoiceLinks`, none marked), then „Entwürfe der
   Länder" across all nine and the Länder's „Zuletzt Gesetz geworden"
