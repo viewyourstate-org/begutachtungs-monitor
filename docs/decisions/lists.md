@@ -593,6 +593,9 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     nothing can fail. Rejected: example terms as links, because choosing
     them is an editorial act and a term that stops matching leads to an
     empty answer.
+  - **A row marks the term in its second line too** (11.12.2026): the EU's
+    rows match in the subject printed there, and unmarked they did not say
+    why they stood.
   - **The term is never stored:** the page-view count keeps the path alone
     (class `suche`). Result pages are `noindex`.
   - Rejected: a scope dropdown beside the field, because it asks for the

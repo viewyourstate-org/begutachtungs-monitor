@@ -2,7 +2,8 @@
 /**
  * The rows of one answer on `/suche` (`SearchHit`): the row of every list
  * of the site, reduced to what tells hits apart — the title with the term
- * marked, what it is, and where it stands (`EntryState`, the lists' state
+ * marked, what it is (marked too: the EU's rows match in the subject they
+ * print there, 11.12.2026), and where it stands (`EntryState`, the lists' state
  * box). No columns: the list behind the link has them.
  *
  * Links as `EntryItem` makes them, for the same reasons written there:
@@ -59,7 +60,7 @@ const rows = computed(() => props.hits.map((hit) => {
             <HighlightedText :text="row.hit.title" :query="query" /><span v-if="row.external" aria-hidden="true">&nbsp;↗</span><span v-if="row.host" class="sr-only"> (auf {{ row.host }}, neues Fenster)</span>
           </component>
           <p v-if="row.hit.detail" class="mt-0.5 text-sm text-ink-secondary">
-            {{ row.hit.detail }}
+            <HighlightedText :text="row.hit.detail" :query="query" />
           </p>
         </div>
         <div class="flex sm:entry-col-state sm:justify-end">
