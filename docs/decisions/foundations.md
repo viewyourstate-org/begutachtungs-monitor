@@ -403,6 +403,14 @@ holds, and the other areas: `docs/decisions.md`.
   only in production. Its open issue's title is its whole memory, so the
   next title is computed from the old one and the run: one not answered
   this time stays named with its old reason, one read leaves.
+- **Every workflow's run scripts parse as bash** (11.12.2026,
+  `tests/workflowShell.test.ts`). Bash reads a step's whole script before
+  its first command, so a syntax error anywhere makes the step do nothing,
+  and it shows only where GitHub runs it: a stray `)` in the Volksbegehren
+  issue's body kept that alarm from ever opening, updating or closing its
+  issue, hidden until 11.12.2026 behind the label fault above. The test
+  runs `bash -n` on every step whose shell is bash, with `${{ … }}` as a
+  plain word; its header names what that cannot see.
 
 ## Rejected alternatives
 
