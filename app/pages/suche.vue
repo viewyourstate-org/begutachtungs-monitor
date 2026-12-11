@@ -137,7 +137,6 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
           :key="group.id"
           :label="group.heading"
           :href="searchGroupPlainLink(group)"
-          :note="group.id === 'bund-entwuerfe' ? SEARCH_DE.lists.fullText : null"
           :status="NO_STATUS"
           label-tag="h3"
           :class="{ 'border-t': i === 0 }"

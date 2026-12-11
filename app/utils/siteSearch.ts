@@ -66,15 +66,6 @@ export const SEARCH_DE = {
   /** The two kinds a level's pages list, true at every level (10.12.2026; the words of the levels' switch „Entwürfe | Anliegen" while it stood). */
   field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
-  /**
-   * Before a term, under each level's heading: the lists the answers come
-   * from (11.12.2026), so the empty page shows the answer's shape and where
-   * each list lives.
-   */
-  lists: {
-    /** Under the Bund's drafts: the one search this page does not do. */
-    fullText: 'Im Volltext der laufenden Begutachtungen sucht nur die Liste selbst.',
-  },
   /** Before a term: what one can type. */
   hint: 'Ein Wort genügt: ein Thema, ein Gesetz oder eine Nummer wie „132/ME“. Die Treffer erscheinen beim Tippen.',
   count,
@@ -83,8 +74,22 @@ export const SEARCH_DE = {
   allIn: (n: number, list: string) => (n > SEARCH_HITS_SHOWN ? `Alle ${formatNumberDe(n)} in ${list}` : `In ${list} ansehen`),
   drafts: {
     heading: 'Entwürfe und Gesetze',
-    /** The Bund's list searches the full text of its running Begutachtungen too; this page does not. */
-    fullText: 'Die Liste sucht dort auch im Volltext der laufenden Begutachtungen.',
+  },
+  /**
+   * The Bund's drafts' second answer (11.12.2026): the documents of the
+   * drafts in Begutachtung today, RIS's search, as the list's block
+   * „Außerdem im Volltext …" on `/bund/entwuerfe`, in plainer words.
+   */
+  fullText: {
+    heading: 'Außerdem im Text der Entwürfe, die gerade in Begutachtung sind',
+    scope: 'Alle Dokumente eines Entwurfs – Text, Erläuterungen, Gegenüberstellung, Anhänge. Gesucht werden ganze Wörter, „Klima*“ findet auch zusammengesetzte.',
+    tooShort: (min: number) => `Im Text der Entwürfe wird ab ${min} Zeichen gesucht.`,
+    loading: 'Im Text der Entwürfe wird gesucht …',
+    loaded: 'Die Suche im Text der Entwürfe ist abgeschlossen.',
+    /** A `GapNote` sentence after its lead word. */
+    failed: 'die Suche im Text der Entwürfe im RIS. Die Treffer oben sind davon nicht betroffen.',
+    allAbove: 'Alle Treffer im Text stehen schon oben unter „Entwürfe und Gesetze“, jeder mit seiner Fundstelle.',
+    none: (q: string, corpus: string) => `„${q}“ kommt in den Dokumenten ${corpus} nicht vor.`,
   },
   anliegen: {
     scope: 'In der laufenden Gesetzgebungsperiode, offene und erledigte.',

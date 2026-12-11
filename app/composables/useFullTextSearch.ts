@@ -23,8 +23,8 @@
  *    for the Fundstelle. So its own, longer debounce, a minimum length,
  *    client-side and lazy — it never holds the list up.
  *
- * `/suche` was the second address for this question until 22.09.2026 and now
- * 301s onto the list — the argument that made two lists one on 17.09.2026.
+ * The site search (`/suche`) gives the same answer under „Bund" since
+ * 11.12.2026, by this composable (`SearchDraftsGroup`).
  */
 import type { Ref } from 'vue'
 import type { BegutSearchHit, BegutSearchResponse } from '#shared/types'

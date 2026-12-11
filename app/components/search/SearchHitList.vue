@@ -62,6 +62,9 @@ const rows = computed(() => props.hits.map((hit) => {
           <p v-if="row.hit.detail" class="mt-0.5 text-sm text-ink-secondary">
             <HighlightedText :text="row.hit.detail" :query="query" />
           </p>
+          <!-- Where the full text found the word (`SearchEvidence`), on the
+               Bund's drafts only; part of the row's link, as on the list. -->
+          <slot name="evidence" :hit="row.hit" />
         </div>
         <div class="flex sm:entry-col-state sm:justify-end">
           <EntryState :state="row.hit.state" />

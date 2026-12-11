@@ -10,9 +10,16 @@
  * default order. There is no choice of sources: the source is the page.
  *
  * The count line counts each kind apart, as the list does; the link names
- * no total for the same reason. The full text of the running Begutachtungen
- * is the Bund's list's second answer and costs a request to RIS — it stays
- * there, and the line under the link says so.
+ * no total for the same reason.
+ *
+ * THE FULL TEXT (11.12.2026): the Bund's answer has the list's second
+ * answer too, by the list's own code (`useFullTextSearch`): the documents
+ * of the drafts in Begutachtung today, searched by RIS, with its debounce,
+ * its minimum length and its lazy client-side request. A draft hit by both
+ * stands once, as on the list: in the rows above with its passage, the
+ * rest in a box of its own under its own heading, never pooled into the
+ * count. Until then the full text stayed on `/bund/entwuerfe` and a line
+ * here said so, and „Klimaschutz" in a § 6 was a miss nobody could see.
  *
  * The Länder's notes stand only in the Länder's answer: a Land that could
  * not be read is named, and its laws without a draft. The Länder's request
@@ -20,6 +27,8 @@
  * without the Bund (`nothingReadable`).
  */
 import type { LandCode } from '#shared/types'
+import type { ArtChoice } from '~/utils/draftFilters'
+import { useFullTextSearch } from '~/composables/useFullTextSearch'
 import { LAND_NAME } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
 import type { ListBoxStatus } from '~/utils/listState'
@@ -38,6 +47,22 @@ const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
+
+/* The full text, the Bund's alone (`bund`): no span of the reader's own and
+ * every Art, as the list opens. */
+const {
+  FULLTEXT_MIN_LEN,
+  fullText,
+  fullTextActive,
+  fullTextPending,
+  fullTextError,
+  hitByKey,
+  fullTextExtraEntries,
+  fullTextInList,
+  fullTextCorpus,
+} = await useFullTextSearch(filters, computed(() => false), entries, ref<ArtChoice>(''), bund)
+const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
+const fullTextId = `${props.group.id}-volltext`
 
 const headingId = `suche-${props.group.id}`
 /* The list's box states, as its page has them: loading until the lead
@@ -74,12 +99,42 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
       </template>
       <ListBoxState :state="listState" @retry="retry()">
         <ListBoxNotice v-if="!hits.length" role="status" :title="SEARCH_DE.noMatch(query)" />
-        <SearchHitList v-else :hits="hits" :query="query" :heading-level="4" />
+        <SearchHitList v-else :hits="hits" :query="query" :heading-level="4">
+          <template #evidence="{ hit }">
+            <SearchEvidence :hit="hitByKey.get(hit.key)" />
+          </template>
+        </SearchHitList>
       </ListBoxState>
     </ListBox>
     <p class="mt-3 text-sm">
-      <NuxtLink :to="listLink" class="link-inline font-medium">{{ SEARCH_DE.allIn(0, group.list) }}</NuxtLink>
-      <span v-if="sources.bund" class="text-ink-muted"> – {{ SEARCH_DE.drafts.fullText }}</span>
+      <NuxtLink :to="listLink" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(0, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
     </p>
+
+    <!-- THE SAME FIELD'S SECOND ANSWER, the Bund's only: its own heading and
+         box, never mixed into the count above. An error is no answer: it
+         says so, never „kommt nicht vor". -->
+    <section v-if="sources.bund && gateData" :aria-labelledby="fullTextId" class="mt-6">
+      <h3 :id="fullTextId" class="font-semibold text-ink">{{ SEARCH_DE.fullText.heading }}</h3>
+      <p class="mt-1 text-sm text-ink-muted">{{ SEARCH_DE.fullText.scope }}</p>
+      <p v-if="!fullTextActive" class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.tooShort(FULLTEXT_MIN_LEN) }}</p>
+      <ListBox v-else-if="fullTextPending" class="mt-2">
+        <ListBoxState :state="{ loading: SEARCH_DE.fullText.loading }" :loaded="SEARCH_DE.fullText.loaded" />
+      </ListBox>
+      <GapNote v-else-if="fullTextError" kind="unavailable" :text="SEARCH_DE.fullText.failed" class="mt-3 text-sm text-ink-secondary" />
+      <template v-else-if="fullText">
+        <ListBox v-if="fullTextHits.length" class="mt-2">
+          <template #header>
+            <p class="text-sm text-ink-muted">{{ SEARCH_DE.count(fullTextHits.length) }}</p>
+          </template>
+          <SearchHitList :hits="fullTextHits" :query="query" :heading-level="4">
+            <template #evidence="{ hit }">
+              <SearchEvidence :hit="hitByKey.get(hit.key)" />
+            </template>
+          </SearchHitList>
+        </ListBox>
+        <p v-else-if="fullTextInList" class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.allAbove }}</p>
+        <p v-else class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.none(query, fullTextCorpus) }}</p>
+      </template>
+    </section>
   </section>
 </template>

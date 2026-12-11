@@ -576,9 +576,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     ignored, and an old link that carries it shows every group. The
     Länder's notes (a Land not read, its laws without a draft) stand in the
     Länder's answer only.
-  - **The full text of the running Begutachtungen stays on `/bund/entwuerfe`:**
-    it costs a request to RIS. The Bund's drafts group says the list
-    searches it.
+  - **The Bund's answer carries the full text too** (11.12.2026), by the
+    list's own `useFullTextSearch`: its debounce (700 ms), its three
+    characters and its lazy request to RIS. A draft hit by title and text
+    stands once, in the rows above with its passage; the rest stand in a
+    box of their own, „Außerdem im Text der Entwürfe, die gerade in
+    Begutachtung sind", never pooled into the count. A failed request is a
+    gap line, never „kommt nicht vor". Until then the full text stayed on
+    `/bund/entwuerfe` because it costs a request, and a sentence under the
+    link said so; a reader who typed „Klimaschutz" saw no Bund draft while
+    an open one carried the word in its text.
   - **The link under an answer leads on as every such link does:** quiet at
     rest, „→" after its words (11.12.2026; it was underlined, without the
     arrow). The door rows of the empty page keep no arrow, as rows.
@@ -591,8 +598,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     agree.
   - **Before a term the page lists where the answers come from** (11.12.2026):
     the answers' frame, a section per level under the same headings, and in
-    it each list as a door (`DoorRow`, no status) to it without a term, and under the Bund's drafts the one search this page
-    does not do, the full text. Links only, no counts, so nothing loads and
+    it each list as a door (`DoorRow`, no status) to it without a term.
+    Links only, no counts, so nothing loads and
     nothing can fail. Rejected: example terms as links, because choosing
     them is an editorial act and a term that stops matching leads to an
     empty answer.
