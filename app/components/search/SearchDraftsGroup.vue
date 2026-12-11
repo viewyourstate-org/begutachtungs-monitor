@@ -33,6 +33,8 @@ import { useFullTextSearch } from '~/composables/useFullTextSearch'
 import { LAND_NAME } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { risSource } from '#shared/utils/provenance'
+import { BUND_ADDRESSES } from '#shared/utils/quellenAdressen'
+import { fullTextComplete } from '~/utils/fullTextHits'
 import type { ListBoxStatus } from '~/utils/listState'
 import { SEARCH_DE, SEARCH_HITS_SHOWN, hitOfEntry, searchGroupLink, type SearchGroup } from '~/utils/siteSearch'
 
@@ -62,8 +64,11 @@ const {
   fullTextExtraEntries,
   fullTextInList,
   fullTextCorpus,
+  fullTextFilteredOut,
 } = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtChoice>(''), bund)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
+/* Into the list at its full-text block, with the term set. */
+const fullTextLink = computed(() => ({ ...searchGroupLink(props.group, props.query), hash: '#volltext' }))
 const fullTextId = `${props.group.id}-volltext`
 /* Whether a passage stands anywhere in this answer, on the rows above or in
  * the box: then the full text's credit line stands, as on the list. */
@@ -131,14 +136,24 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
           <template #header>
             <p class="text-sm text-ink-muted">{{ SEARCH_DE.count(fullTextHits.length) }}</p>
           </template>
-          <SearchHitList :hits="fullTextHits" :query="query" :heading-level="4">
+          <SearchHitList :hits="fullTextHits.slice(0, SEARCH_HITS_SHOWN)" :query="query" :heading-level="4">
             <template #evidence="{ hit }">
               <SearchEvidence :hit="hitByKey.get(hit.key)" />
             </template>
           </SearchHitList>
         </ListBox>
+        <p v-if="fullTextHits.length" class="mt-3 text-sm">
+          <NuxtLink :to="fullTextLink" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(fullTextHits.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
+        </p>
         <p v-else-if="fullTextInList" class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.allAbove }}</p>
-        <p v-else class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.none(query, fullTextCorpus) }}</p>
+        <!-- „Kommt nicht vor" only where every part was searched and nothing
+             was hidden (`fullTextComplete`); otherwise the gap lines below
+             say what is missing. -->
+        <p v-else-if="!fullTextFilteredOut && fullTextComplete(fullText)" class="mt-3 text-sm text-ink-secondary">
+          {{ SEARCH_DE.fullText.none(query, fullTextCorpus) }}
+          <ExternalLink :href="BUND_ADDRESSES.ris.href">{{ SEARCH_DE.fullText.noneLink }}</ExternalLink>.
+        </p>
+        <FullTextGapNotes v-if="fullText" :full-text="fullText" />
         <!-- The passages are RIS's documents, the marking ours (the list's
              rule, 10.12.2026): the line covers the passages on the rows
              above as well. -->

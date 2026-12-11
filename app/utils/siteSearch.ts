@@ -77,19 +77,22 @@ export const SEARCH_DE = {
   },
   /**
    * The Bund's drafts' second answer (11.12.2026): the documents of the
-   * drafts in Begutachtung today, RIS's search, as the list's block
-   * „Außerdem im Volltext …" on `/bund/entwuerfe`, in plainer words.
+   * Bund's drafts of the period and its Regierungsvorlagen, RIS's search,
+   * as the list's block „Außerdem im Volltext …" on `/bund/entwuerfe`, in
+   * plainer words.
    */
   fullText: {
-    heading: 'Außerdem im Text der Entwürfe, die gerade in Begutachtung sind',
-    scope: 'Alle Dokumente eines Entwurfs – Text, Erläuterungen, Gegenüberstellung, Anhänge. Gesucht werden ganze Wörter, „Klima*“ findet auch zusammengesetzte.',
-    tooShort: (min: number) => `Im Text der Entwürfe wird ab ${min} Zeichen gesucht.`,
-    loading: 'Im Text der Entwürfe wird gesucht …',
-    loaded: 'Die Suche im Text der Entwürfe ist abgeschlossen.',
+    heading: 'Außerdem im Text der Entwürfe und Regierungsvorlagen',
+    scope: 'Alle Dokumente der Entwürfe, die der Bund in dieser Gesetzgebungsperiode in Begutachtung geschickt hat – Text, Erläuterungen, Gegenüberstellung, Anhänge –, und seiner Regierungsvorlagen mit ihren Erläuterungen. Gesucht werden ganze Wörter, „Klima*“ findet auch zusammengesetzte.',
+    tooShort: (min: number) => `Im Text der Entwürfe und Regierungsvorlagen wird ab ${min} Zeichen gesucht.`,
+    loading: 'Im Text der Entwürfe und Regierungsvorlagen wird gesucht …',
+    loaded: 'Die Suche im Text der Entwürfe und Regierungsvorlagen ist abgeschlossen.',
     /** A `GapNote` sentence after its lead word. */
-    failed: 'die Suche im Text der Entwürfe im RIS. Die Treffer oben sind davon nicht betroffen.',
+    failed: 'die Suche im Text der Entwürfe und Regierungsvorlagen im RIS. Die Treffer oben sind davon nicht betroffen.',
     allAbove: 'Alle Treffer im Text stehen schon oben unter „Entwürfe und Gesetze“, jeder mit seiner Fundstelle.',
-    none: (q: string, corpus: string) => `„${q}“ kommt in den Dokumenten ${corpus} nicht vor.`,
+    /** Followed by a link to RIS's own search, as on the list. */
+    none: (q: string, corpus: string) => `„${q}“ kommt in den Dokumenten ${corpus} nicht vor. Frühere Perioden bis 2004 durchsucht das`,
+    noneLink: 'RIS selbst',
   },
   anliegen: {
     scope: 'In der laufenden Gesetzgebungsperiode, offene und erledigte.',

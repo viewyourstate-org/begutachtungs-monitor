@@ -13,7 +13,7 @@
  * (`SearchVorlage`). A parallel set cut hits whose rows stood in the list
  * (branch review, 10.12.2026).
  */
-import type { BegutSearchEntry, DraftStation, DraftStatus } from '#shared/types'
+import type { BegutSearchEntry, BegutSearchResponse, DraftStation, DraftStatus } from '#shared/types'
 import { lawRow, meRow, risRow } from '#shared/utils/draftOrder'
 import { canParticipate, draftMinistryCodes } from '#shared/utils/draftStations'
 import { type EntryView, viewOfRow, viewOfSearchVorlage } from './entryView'
@@ -72,4 +72,13 @@ export function hitPassesFilters(
   if (filters.stations.length && stations && !stations.some((s) => filters.stations.includes(s))) return false
   if (filters.ministry && !hitMinistries(entry).includes(filters.ministry.toUpperCase())) return false
   return true
+}
+
+/**
+ * Whether the full text searched every part it searches (11.12.2026): only
+ * then may an empty answer say „kommt nicht vor". Otherwise the gap lines
+ * (`FullTextGapNotes`) say what is missing.
+ */
+export function fullTextComplete(r: Pick<BegutSearchResponse, 'vorlagenUnread' | 'vorlagenUnplaced' | 'vorlagenUnjoined' | 'truncated'>): boolean {
+  return !r.vorlagenUnread && !r.truncated && !r.vorlagenUnjoined && !r.vorlagenUnplaced
 }

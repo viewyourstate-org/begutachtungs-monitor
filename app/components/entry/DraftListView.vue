@@ -23,6 +23,7 @@ import {
   stationTabsFor,
 } from '~/utils/draftFilters'
 import { cutKeeping } from '~/utils/pagedList'
+import { fullTextComplete } from '~/utils/fullTextHits'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { gapLabelDe } from '#shared/utils/gaps'
 import { DRAFT_LIST_DE } from '~/utils/draftListCopy'
@@ -1228,7 +1229,9 @@ const statementsSortNote = computed(() => {
          list searches a whole Gesetzgebungsperiode by title, this block the
          documents of the Bund's drafts and Regierungsvorlagen of that period
          (10.12.2026; what was open today until then). -->
-    <section v-if="gateData && fullTextActive" class="mt-8">
+    <!-- `#volltext`: where the site search's „Alle … in der Liste" for the
+         full text lands (11.12.2026). -->
+    <section v-if="gateData && fullTextActive" id="volltext" class="mt-8">
       <!-- An h2 in the outline, the sub-heading's face on the page
            (02.10.2026): it heads a block under the results, as the h3 of a
            draft page's section does. In the serif it was a third heading
@@ -1272,7 +1275,7 @@ const statementsSortNote = computed(() => {
              Begutachtungen were cut (the gap lines below). What the filters
              took away is said by the line below. -->
         <p
-          v-else-if="!fullTextFilteredOut && !fullText.vorlagenUnread && !fullText.truncated && !fullText.vorlagenUnjoined && !fullText.vorlagenUnplaced"
+          v-else-if="!fullTextFilteredOut && fullTextComplete(fullText)"
           class="mt-3 text-sm text-ink-secondary"
         >
           „{{ qDebounced }}“ kommt in den Dokumenten {{ fullTextCorpus }}
@@ -1291,15 +1294,9 @@ const statementsSortNote = computed(() => {
           >Ohne Filter</button>
           {{ fullTextFilteredOut === 1 ? 'zeigt ihn' : 'zeigt sie' }}.
         </p>
-        <!-- What the full text could not search, or found and cannot show
-             (10.12.2026): each a gap sentence of its own, never folded into
-             „kommt nicht vor". -->
-        <GapNote v-if="fullText?.vorlagenUnread" kind="unavailable" text="der Volltext der Regierungsvorlagen. Gesucht ist nur in den Begutachtungen." class="mt-3 text-sm text-ink-secondary" />
-        <GapNote v-if="fullText?.vorlagenUnplaced" kind="unavailable" :text="`zu welcher Seite ${countLabelDe(fullText?.vorlagenUnplaced ?? 0, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort ${fullText?.vorlagenUnplaced === 1 ? 'gehört' : 'gehören'}.`" class="mt-3 text-sm text-ink-secondary" />
-        <GapNote v-if="fullText?.vorlagenUnjoined" kind="outOfScope" :text="`${countLabelDe(fullText?.vorlagenUnjoined ?? 0, 'Regierungsvorlage', 'Regierungsvorlagen')} mit diesem Wort, die der Monitor keiner seiner Seiten zuordnen kann.`" class="mt-3 text-sm text-ink-secondary" />
-        <!-- Proven is only that RIS has more hits, not that they belong to
-             the period: the sentence says the cut, nothing more. -->
-        <GapNote v-if="fullText?.truncated" kind="outOfScope" :text="`Begutachtungen mit diesem Wort nach den ${formatNumberDe(fullText?.readLimit ?? 0)} mit der jüngsten Frist. Mehr liest eine Suche nicht.`" class="mt-3 text-sm text-ink-secondary" />
+        <!-- What the full text could not search, or found and cannot show:
+             the gap lines the site search's Bund answer says too. -->
+        <FullTextGapNotes v-if="fullText" :full-text="fullText" />
         <!-- The passages are RIS's documents, the highlighting ours
              (10.12.2026, maintainer): the line covers the passages on the
              list's rows above as well, which the list's own line, about

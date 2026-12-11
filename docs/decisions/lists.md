@@ -706,15 +706,20 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     Länder's notes (a Land not read, its laws without a draft) stand in the
     Länder's answer only.
   - **The Bund's answer carries the full text too** (11.12.2026), by the
-    list's own `useFullTextSearch`: its debounce (700 ms), its three
-    characters and its lazy request to RIS. A draft hit by title and text
-    stands once, in the rows above with its passage; the rest stand in a
-    box of their own, „Außerdem im Text der Entwürfe, die gerade in
-    Begutachtung sind", never pooled into the count. A failed request is a
-    gap line, never „kommt nicht vor". Until then the full text stayed on
-    `/bund/entwuerfe` because it costs a request, and a sentence under the
-    link said so; a reader who typed „Klimaschutz" saw no Bund draft while
-    an open one carried the word in its text.
+    list's own `useFullTextSearch`: the Bund's period the list opens on,
+    its Begutachtungen and Regierungsvorlagen, its debounce (700 ms), its
+    three characters and its lazy request to RIS. A draft hit by title and
+    text stands once, in the rows above with its passage; the rest stand in
+    a box of their own, „Außerdem im Text der Entwürfe und
+    Regierungsvorlagen", never pooled into the count, its first five rows
+    and „Alle … in der Liste" onto the list's block (`#volltext`), as every
+    answer. Its gaps are the list's, by the same component
+    (`FullTextGapNotes`), and „kommt nicht vor" stands only where every
+    part was searched (`fullTextComplete`); a failed request is a gap line.
+    Until then the full text stayed on `/bund/entwuerfe` because it costs a
+    request, and a sentence under the link said so; a reader who typed
+    „Klimaschutz" saw no Bund draft while an open one carried the word in
+    its text.
   - **The link under an answer leads on as every such link does:** quiet at
     rest, „→" after its words (11.12.2026; it was underlined, without the
     arrow). The door rows of the empty page keep no arrow, as rows.
