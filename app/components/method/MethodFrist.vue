@@ -30,7 +30,7 @@
         (<ExternalLink :href="BEDINGUNGEN_MASSSTAB.frist.href" class="link-inline">{{ BEDINGUNGEN_MASSSTAB.frist.source }}</ExternalLink>);
         die schwarze Marke im Balken steht bei sechs Wochen. Der Balken ist
         grau, wo die Frist kürzer ist, und schwarz ab sechs Wochen, wie auf
-        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
+        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>.
       </dd>
     </div>
     <div v-if="startSource === 'ris'">
@@ -69,7 +69,7 @@
         Die gestrichelte Linie ist der Median der Gesetzgebungsperiode, in
         der die Frist begann. Wie sich die Fristen verteilen, auch je
         Ministerium, zeigt
-        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
+        <NuxtLink to="/zahlen#frist" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>.
       </dd>
     </div>
     <div v-else-if="median === 'verordnung'">

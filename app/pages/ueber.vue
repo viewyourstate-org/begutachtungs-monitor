@@ -127,7 +127,7 @@ const contact = useContact()
         Fristen, Zahlen und Texte kommen aus den amtlichen Quellen, die
         Vergleiche rechnet gewöhnliche Software, und beim Aufruf einer Seite
         wird kein KI-System befragt. Eine Ausnahme steht auf der Seite
-        <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung in Zahlen</NuxtLink>
+        <NuxtLink to="/zahlen#uebernommen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>
         und bei den Entwürfen unter „Die Regierungsvorlage“:
         Ob eine Regierungsvorlage sagt, was sie aus der Begutachtung
         übernommen hat, hat ein KI-Assistent gelesen. Ein Mensch hat jede
@@ -239,7 +239,7 @@ const contact = useContact()
         einem Entwurf gehören,
         wo die Quelle es nicht nennt, die Textvergleiche und die Zählungen
         auf der Seite
-        <NuxtLink to="/zahlen" class="link-inline">Begutachtung in Zahlen</NuxtLink>.
+        <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>.
         Unter jedem
         solchen Abschnitt steht, was vom Monitor stammt, und „Methode“ öffnet
         dort, wie es entsteht. Eine fehlende

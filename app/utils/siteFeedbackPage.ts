@@ -151,7 +151,7 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
 }
 
 /**
- * „Begutachtung in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
+ * „Begutachtung im Bund in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
  * at a concern; the address itself where the page has no name
  * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen keeps its address).
  * A page that moved is named by its successor (`MOVED_PAGES`, 10.12.2026):

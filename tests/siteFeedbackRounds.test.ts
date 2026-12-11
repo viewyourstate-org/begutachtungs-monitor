@@ -137,9 +137,9 @@ describe('the figures of each round', () => {
 
 describe('pageNameDe', () => {
   it('names a page of the site and keeps the address of one without a name', () => {
-    expect(pageNameDe('/zahlen')).toBe('„Begutachtung in Zahlen“')
-    expect(pageNameDe('/zahlen/')).toBe('„Begutachtung in Zahlen“')
-    expect(pageNameDe('/zahlen#frist')).toBe('„Begutachtung in Zahlen“')
+    expect(pageNameDe('/zahlen')).toBe('„Begutachtung im Bund in Zahlen“')
+    expect(pageNameDe('/zahlen/')).toBe('„Begutachtung im Bund in Zahlen“')
+    expect(pageNameDe('/zahlen#frist')).toBe('„Begutachtung im Bund in Zahlen“')
     expect(pageNameDe('/')).toBe('„Startseite“')
     expect(pageNameDe('/entwuerfe/XXVIII/166')).toBe('/entwuerfe/XXVIII/166')
     expect(pageNameDe('/constructor')).toBe('/constructor')

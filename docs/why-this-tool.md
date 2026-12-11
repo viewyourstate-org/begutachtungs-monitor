@@ -131,7 +131,7 @@ interfaces and adds what follows the consultation.
 - **A statistics view across procedures.** The base rates are measured and
   published in `docs/decisions.md`; on the site a draft's share of changed
   provisions is set against its period, and they have no page of their own
-  yet. The conditions for taking part have one (`/zahlen`, „Begutachtung in Zahlen"): whether
+  yet. The conditions for taking part have one (`/zahlen`, „Begutachtung im Bund in Zahlen"): whether
   there was a Begutachtung, how long the Frist was, and whether the
   Regierungsvorlage says what it took up.
 - **Summaries of what the statements say.** The monitor counts statements and

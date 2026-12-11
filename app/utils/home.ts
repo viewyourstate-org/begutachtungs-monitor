@@ -96,11 +96,11 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
 
 /**
  * The quiet line under the tiles: how a law comes about, by the name the
- * levels' pages link `/wege` with, and „Begutachtung in Zahlen". The ways
+ * levels' pages link `/wege` with, and „Begutachtung im Bund in Zahlen". The ways
  * to follow (`SubscribeLinks`) stand under the search.
  */
 const WEGE_NAV = SITE_NAV.find((i) => i.id === 'wege')!
-/* „Begutachtung in Zahlen", not the header's „Daten" (maintainer,
+/* „Begutachtung im Bund in Zahlen", not the header's „Daten" (maintainer,
  * 11.12.2026): of the six pages behind „Daten" it is the one about the
  * subject, what became of the Begutachtungen, not about the tool; the
  * header keeps „Daten" one click away. Title and address from the Daten

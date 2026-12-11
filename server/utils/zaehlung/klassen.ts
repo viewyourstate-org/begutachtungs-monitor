@@ -92,7 +92,7 @@ export const KLASSEN = [
   // How the monitor's comparisons are checked and how often they hold,
   // `/genauigkeit` (19.11.2026). Before, its figures stood on /datenlage.
   'genauigkeit',
-  // „Begutachtung in Zahlen“, the conditions for taking part counted for
+  // „Begutachtung im Bund in Zahlen“, the conditions for taking part counted for
   // the period, `/zahlen` (28.11.2026).
   'zahlen',
   // What constitution and law require of a Begutachtung, `/rechtslage`

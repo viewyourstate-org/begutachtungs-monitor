@@ -34,7 +34,7 @@ describe('the tiles and the quiet line', () => {
   })
 
   it('name /wege as the levels\' pages do, and /zahlen by its title in the Daten registry', () => {
-    expect(HOME_MORE_LINKS).toEqual([{ label: WEGE_NAME_STEM_DE, href: '/wege' }, { label: 'Begutachtung in Zahlen', href: '/zahlen' }])
+    expect(HOME_MORE_LINKS).toEqual([{ label: WEGE_NAME_STEM_DE, href: '/wege' }, { label: 'Begutachtung im Bund in Zahlen', href: '/zahlen' }])
     expect(WEGE_NAME_STEM_DE).toBe('Wege der Gesetzgebung')
   })
 

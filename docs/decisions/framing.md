@@ -650,7 +650,12 @@ names its remainder; each yardstick was read at its source that day.
   corpus:bedingungen-ministerium -- --gp XXVIII --since 2025-03-03` prints
   the counts „n von N", the Frist in whole weeks and its median, ordered by
   name, for a cut the caller names.
-- **The page `/zahlen`, „Begutachtung in Zahlen", shows one count of one
+- **The page `/zahlen`, „Begutachtung im Bund in Zahlen" (named
+  „Begutachtung in Zahlen" until 11.12.2026; maintainer, decided
+  05.12.2026: it counts the Bund alone, and mostly what happens before
+  Parliament; done when the homepage linked it under the tiles of all
+  three levels),
+  shows one count of one
   day, not live figures** (28.11.2026). The page is named for what it
   holds: „Bedingungen" alone reads as terms and conditions, so the word
   stays in the running text and in the names of the count's files. The ministries are sent their figures before their section

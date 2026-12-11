@@ -1,6 +1,10 @@
 <script setup lang="ts">
 /**
- * Begutachtung in Zahlen (28.11.2026): the page that lays out the count of
+ * Begutachtung im Bund in Zahlen (28.11.2026; „Begutachtung in Zahlen"
+ * until 11.12.2026; decided 05.12.2026: it counts the Bund alone, and
+ * mostly what happens before Parliament; done when the homepage linked it
+ * under the three levels' tiles): the page
+ * that lays out the count of
  * the conditions for taking part — whether there was a Begutachtung, how
  * much time a law without one had in Parliament (06.12.2026), how long the
  * Frist was, whether the Regierungsvorlage came before it ended, and

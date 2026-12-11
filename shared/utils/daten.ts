@@ -25,13 +25,13 @@ export const DATEN_PATH = '/daten'
 /**
  * The pages' titles, each a topic with its subject (30.11.2026): „Rechtslage"
  * alone reads on this site as the law a draft would change, „Statistik"
- * under „Begutachtung in Zahlen" as figures about laws, „Datenlage" does not
+ * under „Begutachtung im Bund in Zahlen" as figures about laws, „Datenlage" does not
  * say whose. A link in running text may keep the short „Rechtslage",
  * „Datenlage" or „Genauigkeit" where the sentence names the subject; the
  * addresses keep the short word too.
  */
 export const DATEN_TITLE_DE = {
-  zahlen: 'Begutachtung in Zahlen',
+  zahlen: 'Begutachtung im Bund in Zahlen',
   quellen: 'Quellen und Lizenzen',
   datenlage: 'Datenlage der Quellen',
   genauigkeit: 'Genauigkeit der Textvergleiche',
