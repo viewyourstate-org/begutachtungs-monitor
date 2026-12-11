@@ -14,7 +14,6 @@
  * `/entwuerfe/<slug>/…`.
  */
 import type { LandCode } from '#shared/types'
-import type { SourceCode } from '#shared/utils/laender'
 import { landListNameDe, landOfListSlug, levelBackDe } from '#shared/utils/levelPaths'
 import {
   LAENDER_ANLIEGEN_GAP_DE,
@@ -38,8 +37,6 @@ const BACK = levelBackDe('laender')
 
 /* One array each for the page's life: a new one per render would be a new source set. */
 const LAENDER: readonly LandCode[] = [land]
-/* This Land's feeds first (`SubscribeLinks`). */
-const FEEDS_FIRST: readonly SourceCode[] = [land]
 </script>
 
 <template>
@@ -55,7 +52,7 @@ const FEEDS_FIRST: readonly SourceCode[] = [land]
             {{ landListLedeDe(land) }}
           </p>
           <div class="mt-2">
-            <SubscribeLinks :first="FEEDS_FIRST" />
+            <SubscribeLinks :source="land" />
           </div>
         </header>
         <LandChoice :current="land" :carried="carried" class="mt-6" />

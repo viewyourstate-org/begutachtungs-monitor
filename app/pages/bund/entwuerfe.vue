@@ -55,7 +55,7 @@ const NO_LAENDER: readonly LandCode[] = []
             {{ BUND_LIST_DE.lede }}
           </p>
           <div class="mt-2">
-            <SubscribeLinks :ministry="ministry" />
+            <SubscribeLinks source="bund" :ministry="ministry" />
           </div>
         </header>
       </template>

@@ -1,91 +1,77 @@
 <script setup lang="ts">
 /**
- * The ways to follow the corpus without an account: per source a deadline
- * calendar (Apple/Outlook, Google) and an RSS feed (25.10.2026: one feed per
- * source, the Bund and each Land, never mixed).
+ * The ways to follow the corpus without an account, where a page shows
+ * its list: per source a deadline calendar (Apple/Outlook, Google) and an
+ * RSS feed (25.10.2026: one feed per source, the Bund and each Land, never
+ * mixed).
  *
- * One line closed, a list open. Six sources times three links cannot stand
- * on a line, and a select in front of three links (25.10.2026, the first
- * try) said neither what it chose nor that the links followed it. Open,
- * every row names its source, so nothing has to be inferred; the sources
- * the page shows come first, the one a reader most likely wants on top.
- * The page says which (`first`, 10.12.2026): the Bund's list the Bund, a
- * Land's list that Land, `/laender/alle` the nine Länder. It followed the
- * reader's choice of sources until the lists were split by level.
+ * Two forms, by what the page shows (11.12.2026, `app/utils/subscribe.ts`):
+ * - `source` given (the Bund's list, a Land's list): that source's links in
+ *   one line, nothing to open, and a link to `/abonnieren` for the others
+ *   and for what each link does.
+ * - no `source` (the home page, `/laender/alle`): one link to `/abonnieren`.
+ *   Several sources times three links do not fit a line, and the page says
+ *   what a reader who has never subscribed to anything needs to know.
+ * Before, one fold with all eleven sources stood on every page: its
+ * summary read as „Weiterlesen", black, and opened onto 33 links.
  *
- * A native <details> (`Disclosure`): opens in place, without hydration, by
- * keyboard. Not inside a <p> — the callers set it in a <div>.
- *
- * `ministry` adds that Ressort's own feed under the Bund: the ressort filter
- * is the moment somebody decides „dieses Ressort verfolge ich".
+ * `ministry` adds that Ministerium's own feed beside the Bund's: the filter
+ * is the moment somebody decides „dieses Ministerium verfolge ich".
  */
-import { SOURCE_CODES, SOURCE_NAME, type SourceCode } from '#shared/utils/laender'
+import type { SourceCode } from '#shared/utils/laender'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
-import Disclosure from '~/components/ui/Disclosure.vue'
+import { SUBSCRIBE_DE, SUBSCRIBE_PATH, subscribeAnchorOf } from '~/utils/subscribe'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
+  source?: SourceCode
   ministry?: string
-  /** The sources the page shows, in the order they come first; the rest follow in theirs. */
-  first?: readonly SourceCode[]
-}>(), {
-  ministry: undefined,
-  first: () => ['bund'],
-})
+}>()
 
 const { siteUrl } = useRuntimeConfig().public
-
-/* The page's sources first, in the order given; the others after them. */
-const rows = computed(() => {
-  const order: SourceCode[] = [...props.first, ...SOURCE_CODES.filter((code) => !props.first.includes(code))]
-  return order.map((code) => ({ code, name: code === 'bund' ? 'Bund' : `Land ${SOURCE_NAME[code]}`, ...feedUrlsOf(siteUrl, code) }))
-})
+const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : null))
 </script>
 
 <template>
-  <Disclosure>
-    <template #summary>
-      <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-      Fristen abonnieren – als Kalender oder RSS-Feed
-    </template>
-    <ul class="mt-1 divide-y divide-hairline text-sm">
-      <li
-        v-for="row in rows"
-        :key="row.code"
-        class="flex flex-col gap-x-4 gap-y-0.5 py-2 sm:flex-row sm:items-baseline"
-      >
-        <span class="w-40 shrink-0 font-medium text-ink">{{ row.name }}</span>
-        <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
-             already marks where a link ends (`docs/decisions/ui.md`).
-             The targets are layout, not `tap-target` (29.11.2026): its
-             negative margins let a wrapped line's targets cover the lower
-             half of the line above and take its clicks. One `-my-2` on the
-             row keeps the row's rhythm, as in `AppFooter`. -->
-        <span class="-my-2 flex flex-wrap gap-x-4">
-          <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
-               operating system hands it to Apple Calendar or Outlook and the
-               tab stays here, so `_blank` would only leave an empty tab
-               behind (Chrome), and „neues Fenster" and the ↗ would announce
-               a window that never opens. Google and RSS are pages. -->
-          <a :href="row.webcalUrl" class="inline-flex min-h-target items-center link-inline">Apple/Outlook-Kalender</a>
-          <ExternalLink :href="row.googleCalUrl" class="inline-flex min-h-target items-center link-inline">Google-Kalender</ExternalLink>
-          <ExternalLink :href="row.feedUrl" class="inline-flex min-h-target items-center link-inline">RSS</ExternalLink>
-          <template v-if="row.code === 'bund' && props.ministry">
-            <ExternalLink
-              :href="`/feed.xml?ressort=${encodeURIComponent(props.ministry)}`"
-              class="inline-flex min-h-target items-center link-inline"
-            >RSS nur für dieses Ministerium</ExternalLink>
-          </template>
-        </span>
-      </li>
-      <!-- Its own row, after the sources: these items publish no Frist, so a
-           feed is all there is to subscribe to (23.11.2026). -->
-      <li class="flex flex-col gap-x-4 gap-y-0.5 py-2 sm:flex-row sm:items-baseline">
-        <span class="w-40 shrink-0 font-medium text-ink">Im Parlament</span>
-        <span>
-          <ExternalLink href="/feed.xml?quelle=parlament" class="tap-target link-inline">RSS</ExternalLink>
-          – Vorlagen und Anträge, zu denen gerade eine Stellungnahme möglich ist; ohne veröffentlichte Frist, daher kein Kalender
-        </span>
-      </li>
-    </ul>
-  </Disclosure>
+  <div>
+    <!-- One root, the comments inside it: a comment beside the root makes
+         a fragment in dev, and the caller's class then reaches the client
+         and not the server (a hydration mismatch). -->
+    <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
+         already marks where a link ends (`docs/decisions/ui.md`). The
+         targets are layout, not `tap-target` (29.11.2026): its negative
+         margins let a wrapped line's targets cover the lower half of the
+         line above and take its clicks. -->
+    <p v-if="source && urls" class="flex flex-wrap items-center gap-x-4 text-sm">
+      <span class="inline-flex min-h-target items-center gap-2 font-medium text-ink">
+        <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
+        {{ SUBSCRIBE_DE.lineLabel }}:
+      </span>
+      <!-- A plain <a>, not ExternalLink: `webcal://` opens no page. The
+           operating system hands it to Apple Calendar or Outlook and the tab
+           stays here, so `_blank` would only leave an empty tab behind
+           (Chrome), and „neues Fenster" and the ↗ would announce a window
+           that never opens. Google and RSS are pages. -->
+      <a :href="urls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
+      <ExternalLink :href="urls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
+      <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
+      <ExternalLink
+        v-if="source === 'bund' && ministry"
+        :href="`/feed.xml?ressort=${encodeURIComponent(ministry)}`"
+        class="inline-flex min-h-target items-center link-inline"
+      >{{ SUBSCRIBE_DE.ministryRss }}</ExternalLink>
+      <NuxtLink
+        :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
+        class="inline-flex min-h-target items-center link-quiet"
+      >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
+    </p>
+    <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->
+    <NuxtLink
+      v-else
+      :to="SUBSCRIBE_PATH"
+      class="inline-flex min-h-target items-center gap-2 text-sm font-medium link-quiet"
+    >
+      <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0" aria-hidden="true" />
+      {{ SUBSCRIBE_DE.link }}
+    </NuxtLink>
+  </div>
 </template>

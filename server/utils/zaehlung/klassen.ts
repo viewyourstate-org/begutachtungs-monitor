@@ -106,6 +106,8 @@ export const KLASSEN = [
   // The site search, `/suche` (17.11.2026); its term is never kept — the
   // count reads the path alone. Before, a 301 and not counted.
   'suche',
+  // Every subscription and what its links do, `/abonnieren` (11.12.2026).
+  'abonnieren',
   // Dissolved on 14.11.2026 (301 to /wege); the class stays for the days
   // counted before.
   'so-funktionierts',
@@ -159,6 +161,7 @@ const FIXED: Record<string, Klasse> = {
   '/daten': 'daten',
   '/quellen': 'quellen',
   '/suche': 'suche',
+  '/abonnieren': 'abonnieren',
   '/ueber': 'ueber',
   '/impressum': 'impressum',
   '/datenschutz': 'datenschutz',

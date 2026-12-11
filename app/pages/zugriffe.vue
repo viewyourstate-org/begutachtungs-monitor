@@ -107,6 +107,8 @@ const KLASSE_NAME: Record<string, string> = {
   suche: PAGE_NAME_DE['/suche'],
   // A page until 14.11.2026; its counts stay, the row stands in the lighter gray.
   'so-funktionierts': 'So funktioniert’s',
+  // Counted since 11.12.2026, the day the page was made.
+  abonnieren: PAGE_NAME_DE['/abonnieren'],
   ueber: PAGE_NAME_DE['/ueber'],
   impressum: PAGE_NAME_DE['/impressum'],
   datenschutz: PAGE_NAME_DE['/datenschutz'],

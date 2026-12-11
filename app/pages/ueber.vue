@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { isSiteFeedbackOn } from '#shared/utils/siteFeedback'
-import { feedUrlsOf } from '~/composables/useFeedUrls'
 import { REPORT_LABEL_DE } from '~/utils/contact'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { PUBLISHER } from '~/utils/publisher'
@@ -12,8 +10,7 @@ usePageSeo({
     'Worum es beim Begutachtungs-Monitor geht, wie er funktioniert, woher die Daten stammen und wo seine Grenzen liegen.',
 })
 
-const { webcalUrl, googleCalUrl, icsDisplayUrl } = useFeedUrls()
-const { siteUrl, siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
+const { siteFeedback: siteFeedbackSwitch } = useRuntimeConfig().public
 const siteFeedback = isSiteFeedbackOn(siteFeedbackSwitch)
 const contact = useContact()
 </script>
@@ -137,31 +134,15 @@ const contact = useContact()
       </p>
     </ProseSection>
 
+    <!-- 11.12.2026: the links and what they do stand on /abonnieren, one
+         fact on one page; the section and its anchor stay for whoever
+         linked here. -->
     <ProseSection id="subscribe" heading="Abonnieren">
       <p>
-        Neue Begutachtungsverfahren gibt es als
-        <ExternalLink href="/feed.xml" class="link-inline">RSS-Feed</ExternalLink> für jeden
-        Feed-Reader. Alle Begutachtungsfristen lassen sich als Kalender
-        abonnieren:
-        <a :href="webcalUrl" class="link-inline">Fristen-Kalender abonnieren</a>
-        (Apple Kalender, Outlook),
-        <ExternalLink
-          :href="googleCalUrl"
-          class="link-inline"
-        >zu Google Kalender hinzufügen</ExternalLink>
-        – oder die Adresse
-        <span class="select-all font-medium text-ink">{{ icsDisplayUrl }}</span>
-        manuell als Kalender-Abo eintragen. Beides funktioniert ohne
-        Registrierung, mit dem Kalender oder Feed-Reader, den man ohnehin
-        nutzt.
-      </p>
-      <p>
-        Feed und Kalender oben gelten für die Entwürfe des Bundes. Jedes Land,
-        das der Monitor liest, hat einen eigenen:
-        <template v-for="(land, i) in LAND_CODES" :key="land"><template v-if="i">, </template>{{ LAND_NAME[land] }}
-          (<ExternalLink :href="`/feed.xml?quelle=${land}`" class="link-inline">RSS</ExternalLink>,
-          <a :href="feedUrlsOf(siteUrl, land).webcalUrl" class="link-inline">Kalender</a>)</template>.
-        Über den Listen wählt man die Quelle des Abos direkt vor den Links.
+        Neue Entwürfe und ihre Fristen lassen sich ohne Registrierung als
+        Kalender oder RSS-Feed abonnieren, für den Bund und jedes Land
+        einzeln, mit dem Kalender oder Feed-Reader, den man ohnehin nutzt:
+        <NuxtLink to="/abonnieren" class="link-inline">Fristen abonnieren</NuxtLink>.
       </p>
     </ProseSection>
 

@@ -10,7 +10,7 @@
  * Land's list (`[land].vue`) has the same structure. No Anliegen: the
  * monitor follows none in the Länder, and the page says so under the list.
  */
-import { LAND_CODES, type SourceCode } from '#shared/utils/laender'
+import { LAND_CODES } from '#shared/utils/laender'
 import { LAENDER_DRAFTS_PATH, levelBackDe } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE, PAGE_SEARCH_TITLE_DE } from '#shared/utils/pageNames'
 import { LAENDER_ANLIEGEN_GAP_DE, LAENDER_COUNT_GAP_DE, LAENDER_LIST_DE } from '~/utils/draftListCopy'
@@ -21,9 +21,6 @@ usePageSeo({
 })
 
 const BACK = levelBackDe('laender')
-
-/* The nine Länder's feeds first, the Bund's last (`SubscribeLinks`). */
-const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
 </script>
 
 <template>
@@ -40,7 +37,7 @@ const FEEDS_FIRST: readonly SourceCode[] = LAND_CODES
             {{ LAENDER_LIST_DE.lede }}
           </p>
           <div class="mt-2">
-            <SubscribeLinks :first="FEEDS_FIRST" />
+            <SubscribeLinks />
           </div>
         </header>
         <LandChoice :current="null" :carried="carried" class="mt-6" />

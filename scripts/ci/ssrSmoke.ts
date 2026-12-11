@@ -148,6 +148,7 @@ const ROUTES: Route[] = [
   // Liste, und die, die ohne Stationskarte anders rendert.
   { path: '/bund/entwuerfe?gp=XXVII&status=all&station=bgbl', title: PAGE_SEARCH_TITLE_DE['/bund/entwuerfe'] },
   { path: '/ueber', title: PAGE_NAME_DE['/ueber'] },
+  { path: '/abonnieren', title: PAGE_NAME_DE['/abonnieren'] },
   { path: '/impressum', title: PAGE_NAME_DE['/impressum'] },
   { path: '/datenschutz', title: PAGE_NAME_DE['/datenschutz'] },
   { path: '/quellen', title: DATEN_TITLE_DE.quellen },

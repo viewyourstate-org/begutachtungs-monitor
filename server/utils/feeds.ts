@@ -520,6 +520,7 @@ export function buildSitemap(
     `${siteUrl}/rechtslage`,
     `${siteUrl}/daten`,
     `${siteUrl}/quellen`,
+    `${siteUrl}/abonnieren`,
     `${siteUrl}/ueber`,
     `${siteUrl}/impressum`,
     `${siteUrl}/datenschutz`,

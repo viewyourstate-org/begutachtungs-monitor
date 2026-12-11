@@ -39,7 +39,7 @@ describe('fasseZusammen', () => {
     ])
     // Every page class, most views first, ties in KLASSEN order; bots never.
     expect(s.nachSeite.map((r) => r.klasse)).toEqual([
-      'entwurf-bund', 'entwurf-land', 'start', 'ebene-eu', 'ebene-bund', 'ebene-laender', 'entwuerfe', 'entwuerfe-laender', 'vorlage-bund', 'anliegen', 'anliegen-gegenstand', 'eu-recht', 'eu-vorhaben', 'eu-anliegen', 'eu-initiative', 'eu-vorschlag', 'eu-buergerinitiative', 'wege', 'eu-wege', 'datenlage', 'genauigkeit', 'zahlen', 'rechtslage', 'daten', 'quellen', 'suche', 'so-funktionierts',
+      'entwurf-bund', 'entwurf-land', 'start', 'ebene-eu', 'ebene-bund', 'ebene-laender', 'entwuerfe', 'entwuerfe-laender', 'vorlage-bund', 'anliegen', 'anliegen-gegenstand', 'eu-recht', 'eu-vorhaben', 'eu-anliegen', 'eu-initiative', 'eu-vorschlag', 'eu-buergerinitiative', 'wege', 'eu-wege', 'datenlage', 'genauigkeit', 'zahlen', 'rechtslage', 'daten', 'quellen', 'suche', 'abonnieren', 'so-funktionierts',
       'ueber', 'impressum', 'datenschutz', 'zugriffe', 'feedback', 'sonstige',
     ])
     expect(s.nachSeite.filter((r) => r.aufrufe)).toEqual([

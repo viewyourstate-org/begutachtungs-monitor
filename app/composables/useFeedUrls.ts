@@ -9,11 +9,6 @@ import type { SourceCode } from '#shared/utils/laender'
  * Calendar needs its render?cid= deep link; the bare address remains for
  * manual entry (visible, selectable — works without any protocol handler).
  */
-export function useFeedUrls(source: SourceCode = 'bund') {
-  return feedUrlsOf(useRuntimeConfig().public.siteUrl, source)
-}
-
-/** The same, outside setup — for a component whose source changes (`SubscribeLinks`). */
 export function feedUrlsOf(siteUrl: string, source: SourceCode) {
   // One source per subscription (25.10.2026): the Bund at the bare address, a Land with `?quelle=`.
   const query = source === 'bund' ? '' : `?quelle=${source}`

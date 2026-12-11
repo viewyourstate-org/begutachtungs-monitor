@@ -218,7 +218,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   field of the site (below `sm` its button the search's sign alone, named
   „Suchen"; a pill was tried the same day and dropped),
   and under it, visible and at the column's start, „Fristen abonnieren"
-  (`SubscribeLinks`, calendar and RSS as before); a tile per level, EU,
+  (`SubscribeLinks`, a link to `/abonnieren` since 11.12.2026, see
+  below); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
   one quiet line, „Wege der Gesetzgebung" (the name the levels' pages link
   `/wege` with) and „Begutachtung im Bund in Zahlen" (`/zahlen`; „Daten" the
@@ -241,6 +242,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   its count. Labels and addresses come from the header's registry
   (`SITE_NAV`), never typed twice. Topics are not on the homepage: they
   live on the Bund list's filter.
+- **Subscriptions have a page; a list carries its own source's line**
+  (maintainer, 11.12.2026; `/abonnieren`, `SubscribeLinks`,
+  `app/utils/subscribe.ts`). `/abonnieren` holds every source's calendar
+  and feed, a section with an anchor each, and says what each kind of link
+  does; `/ueber#subscribe` points there. The Bund's list and a Land's list
+  carry their source's three links in one line, nothing to open, and „Andere
+  Quellen und Erklärung" to the source's anchor; the home page and
+  `/laender/alle`, which show several sources, carry one blue link to the
+  page. Rejected: the fold of all eleven sources on every page (until
+  11.12.2026). Its summary was black text behind a chevron and read as
+  „Weiterlesen", not as something to do, and it opened onto 33 links with
+  the page's own source sorted first.
 - **A level's tile states the number its page states, by the same
   function** (`homeEuStatus`, `homeBundStatus`, `homeLaenderStatus`). The
   EU's is `fensterPreview`'s total, which „Alle N offenen Fristen" on `/eu`

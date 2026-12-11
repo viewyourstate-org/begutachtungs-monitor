@@ -57,6 +57,7 @@ describe('klassifiziere', () => {
     expect(k('/quellen')).toEqual({ klasse: 'quellen' })
     // The path alone: the search term never reaches the count.
     expect(k('/suche')).toEqual({ klasse: 'suche' })
+    expect(k('/abonnieren')).toEqual({ klasse: 'abonnieren' })
     expect(k('/ueber')).toEqual({ klasse: 'ueber' })
     expect(k('/impressum')).toEqual({ klasse: 'impressum' })
     expect(k('/datenschutz')).toEqual({ klasse: 'datenschutz' })

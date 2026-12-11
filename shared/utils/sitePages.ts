@@ -104,7 +104,7 @@ const LANDS = Object.keys(LAND_SLUG) as LandCode[]
 
 const SHAPES: PageShape[] = [
   ...[
-    '/', '/bund', '/bund/anliegen', '/bund/entwuerfe', '/daten', '/datenlage', '/datenschutz', '/eu', '/eu/anliegen', '/eu/vorhaben',
+    '/', '/abonnieren', '/bund', '/bund/anliegen', '/bund/entwuerfe', '/daten', '/datenlage', '/datenschutz', '/eu', '/eu/anliegen', '/eu/vorhaben',
     '/eu-recht', '/feedback', '/genauigkeit', '/impressum', '/laender', '/laender/alle', '/quellen', '/rechtslage', '/suche', '/ueber',
     '/wege', '/zahlen', '/zugriffe',
   ].map((template) => ({ template })),

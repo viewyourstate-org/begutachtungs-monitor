@@ -76,6 +76,7 @@ export const PAGE_NAME_DE = {
   '/rechtslage': DATEN_TITLE_DE.rechtslage,
   '/zugriffe': DATEN_TITLE_DE.zugriffe,
   '/suche': 'Suche',
+  '/abonnieren': 'Fristen abonnieren',
   '/ueber': 'Über das Projekt',
   '/impressum': 'Impressum',
   '/datenschutz': 'Datenschutz',
