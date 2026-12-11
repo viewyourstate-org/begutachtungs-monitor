@@ -363,12 +363,37 @@ export function buildRssFeed(
  * The feed of what takes Stellungnahmen in Parliament right now
  * (`/feed.xml?quelle=parlament`, 23.11.2026), newest Einlangen first.
  */
-export function buildVorlagenRssFeed(siteUrl: string, gp: string, items: readonly OpenVorlage[]): string {
+/**
+ * One half of Parliament's feed (`?quelle=parlament&art=`, 11.12.2026), by
+ * what an item IS, which never changes: the government's bills, or the
+ * motions of the Nationalrat's committees and of the Bundesrat. Not by
+ * where it stands (`/bund`'s tabs „Regierungsvorlage" and „Parlament"): a
+ * Vorlage the plenary has debated moves to the second tab while its window
+ * runs on, and in a feed cut that way it would leave one feed and arrive in
+ * the other as new. Without `art` both halves, as before; its subscribers
+ * keep what they have.
+ */
+export const VORLAGEN_FEED_PARTS = ['regierungsvorlagen', 'antraege'] as const
+export type VorlagenFeedPart = (typeof VORLAGEN_FEED_PARTS)[number]
+
+const VORLAGEN_FEED_CHANNEL: Readonly<Record<VorlagenFeedPart | 'beide', { title: string; what: string }>> = {
+  beide: { title: 'Stellungnahme im Parlament möglich', what: 'Regierungsvorlagen und Anträge im Parlament' },
+  regierungsvorlagen: { title: 'Regierungsvorlagen, Stellungnahme möglich', what: 'Regierungsvorlagen im Nationalrat' },
+  antraege: { title: 'Anträge im Parlament, Stellungnahme möglich', what: 'Anträge der Ausschüsse des Nationalrats und Anträge im Bundesrat' },
+}
+
+export function vorlagenFeedPartOf(kind: OpenVorlage['kind']): VorlagenFeedPart {
+  return kind === 'regierungsvorlage' ? 'regierungsvorlagen' : 'antraege'
+}
+
+export function buildVorlagenRssFeed(siteUrl: string, gp: string, items: readonly OpenVorlage[], part?: VorlagenFeedPart): string {
+  const channel = VORLAGEN_FEED_CHANNEL[part ?? 'beide']
+  const shown = part ? items.filter((v) => vorlagenFeedPartOf(v.kind) === part) : items
   return renderRss(siteUrl, {
-    title: 'Begutachtungs-Monitor – Stellungnahme im Parlament möglich',
-    description: `Regierungsvorlagen und Anträge im Parlament, zu denen gerade eine Stellungnahme möglich ist: ${SECOND_ROUND_CLAUSE}, ohne veröffentlichte Frist.`,
-    selfUrl: `${siteUrl}/feed.xml?quelle=parlament`,
-  }, items.map((v) => vorlageEntry(siteUrl, gp, v)))
+    title: `Begutachtungs-Monitor – ${channel.title}`,
+    description: `${channel.what}, zu denen gerade eine Stellungnahme möglich ist: ${SECOND_ROUND_CLAUSE}, ohne veröffentlichte Frist.`,
+    selfUrl: `${siteUrl}/feed.xml?quelle=parlament${part ? `&art=${part}` : ''}`,
+  }, shown.map((v) => vorlageEntry(siteUrl, gp, v)))
 }
 
 function renderRss(

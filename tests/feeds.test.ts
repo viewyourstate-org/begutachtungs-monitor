@@ -526,6 +526,22 @@ describe('the feed of what takes Stellungnahmen in Parliament (23.11.2026)', () 
     expect(xml).toContain(`href="${SITE}/feed.xml?quelle=parlament"`)
   })
 
+  it('splits by what an item is, never by where it stands, and keeps both halves without `art`', () => {
+    // A Vorlage the plenary has debated (`parlament`) stays a Regierungsvorlage.
+    const rv = open({ station: 'parlament' })
+    const antrag = open({ kind: 'ausschussantrag', citation: '365 d.B.', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/365', consultation: { kind: 'committee' } })
+    const br = open({ kind: 'bundesratsantrag', variant: 'bundesrat', citation: '12/A-BR', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A-BR/12', consultation: { kind: 'committee' } })
+    const rvs = buildVorlagenRssFeed(SITE, 'XXVIII', [rv, antrag, br], 'regierungsvorlagen')
+    expect(rvs).toContain('740 d.B.')
+    expect(rvs).not.toContain('365 d.B.')
+    expect(rvs).toContain(`href="${SITE}/feed.xml?quelle=parlament&amp;art=regierungsvorlagen"`)
+    const antraege = buildVorlagenRssFeed(SITE, 'XXVIII', [rv, antrag, br], 'antraege')
+    expect(antraege).not.toContain('740 d.B.')
+    expect(antraege).toContain('365 d.B.')
+    expect(antraege).toContain('12/A-BR')
+    expect(buildVorlagenRssFeed(SITE, 'XXVIII', [rv, antrag, br]).match(/<item>/g)).toHaveLength(3)
+  })
+
   it('leaves the statement count out (frozen in guid-keyed readers)', () => {
     expect(buildVorlagenRssFeed(SITE, 'XXVIII', [open({ statementCount: 987 })])).not.toContain('987')
   })

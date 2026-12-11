@@ -14,9 +14,12 @@
  *
  * Optional ?quelle=t (or any Land's code) is that Land's feed instead
  * (`feedSourceOf`, 25.10.2026); without it, the Bund's. `?quelle=parlament`
- * (23.11.2026) is the items taking Stellungnahmen in Parliament.
+ * (23.11.2026) is the items taking Stellungnahmen in Parliament; with
+ * `&art=regierungsvorlagen` or `&art=antraege` one half of them
+ * (11.12.2026, `VORLAGEN_FEED_PARTS`).
  */
 import { dedupeDraftList } from '../utils/parliament/draftList'
+import { VORLAGEN_FEED_PARTS, type VorlagenFeedPart } from '../utils/feeds'
 import { feedSourceOf, landRssItems } from '../utils/laender/feedSource'
 import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
 
@@ -26,8 +29,13 @@ export default defineEventHandler(async (event) => {
   if (source === 'parlament') {
     // Loaded here, as the Länder readers are: the Bund's feed needs none of it.
     const { getOpenVorlagen } = await import('../utils/parliament/openVorlagen')
+    // `?art=` one half of it (`VORLAGEN_FEED_PARTS`); checked before the read.
+    const art = firstQueryValue(getQuery(event).art)
+    if (art !== undefined && !(VORLAGEN_FEED_PARTS as readonly string[]).includes(art)) {
+      throw createError({ statusCode: 404, statusMessage: 'Unbekannte Art' })
+    }
     const { gp, items } = await getOpenVorlagen(await getCurrentGp())
-    return respondWithEtag(event, buildVorlagenRssFeed(siteUrl, gp, items), 'application/rss+xml; charset=utf-8')
+    return respondWithEtag(event, buildVorlagenRssFeed(siteUrl, gp, items, art as VorlagenFeedPart | undefined), 'application/rss+xml; charset=utf-8')
   }
   if (source !== 'bund') {
     const { items, gap } = await landRssItems(source, await getCurrentGp())

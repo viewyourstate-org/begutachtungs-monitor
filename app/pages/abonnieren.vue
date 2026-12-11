@@ -108,14 +108,24 @@ const MINISTRY_GAP = gapDe(
     </section>
 
     <!-- Its own group: these items publish no Frist, so a feed is all there
-         is to subscribe to (23.11.2026). -->
-    <section aria-labelledby="abo-parlament" class="mt-8">
+         is to subscribe to (23.11.2026). Two feeds by what an item is, never
+         by where it stands (11.12.2026, `VORLAGEN_FEED_PARTS`): a Vorlage
+         the plenary has debated stays in its feed while its window runs. -->
+    <section id="parlament" aria-labelledby="abo-parlament" class="mt-8 scroll-mt-24">
       <h2 id="abo-parlament" class="card-heading">
         {{ SUBSCRIBE_DE.parlamentName }}
       </h2>
+      <p class="mt-1 text-sm text-ink-secondary">
+        Regierungsvorlagen und Anträge, zu denen gerade eine Stellungnahme
+        möglich ist, bis zum Beschluss im Bundesrat. Eine Frist wird dafür
+        nicht veröffentlicht, daher gibt es keinen Kalender.
+      </p>
       <ul role="list" class="mt-1 divide-rows text-sm">
-        <SubscribeRow id="parlament" :webcal-url="null" :google-cal-url="null" feed-url="/feed.xml?quelle=parlament">
-          Vorlagen und Anträge, zu denen gerade eine Stellungnahme möglich ist; ohne veröffentlichte Frist, daher kein Kalender
+        <SubscribeRow id="regierungsvorlagen" :webcal-url="null" :google-cal-url="null" feed-url="/feed.xml?quelle=parlament&art=regierungsvorlagen">
+          {{ SUBSCRIBE_DE.regierungsvorlagen }}
+        </SubscribeRow>
+        <SubscribeRow id="antraege" :webcal-url="null" :google-cal-url="null" feed-url="/feed.xml?quelle=parlament&art=antraege">
+          {{ SUBSCRIBE_DE.antraege }}
         </SubscribeRow>
       </ul>
     </section>

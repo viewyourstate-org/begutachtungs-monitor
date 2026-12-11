@@ -39,4 +39,7 @@ export const SUBSCRIBE_DE = {
   /** The second line on the Bund's list while a ministry is chosen. */
   ministryLine: 'Nur dieses Ministerium',
   parlamentName: 'Im Parlament',
+  /** The two feeds of Parliament's open items, by what an item is (`VORLAGEN_FEED_PARTS`). */
+  regierungsvorlagen: 'Regierungsvorlagen',
+  antraege: 'Anträge der Ausschüsse und im Bundesrat',
 } as const

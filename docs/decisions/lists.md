@@ -265,7 +265,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the ministries of the government before, whose feeds stay empty, and no
   list of current ministries is kept. A ministry has a calendar and a feed
   (`?ressort=` on both, one rule in `server/utils/ressortScope.ts`); the
-  Bund's list, a ministry chosen, carries them in a second line. Rejected: a
+  Bund's list, a ministry chosen, carries them in a second line.
+  Parliament's open items have two feeds, by what an item is, never by
+  where it stands (`?quelle=parlament&art=regierungsvorlagen|antraege`,
+  `VORLAGEN_FEED_PARTS`): split by `/bund`'s tabs, a Vorlage the plenary
+  has debated would leave one feed and arrive in the other as new while
+  its window runs on. Without `art` both, for its subscribers; the page
+  no longer offers it. No calendar: no Frist is published. Rejected: a
   builder that chooses sources before it shows links. The feeds are one
   per source, never mixed, so it would only filter a list that fits a
   screen; it pays only if feeds could be combined, which is the
