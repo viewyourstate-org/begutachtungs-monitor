@@ -146,8 +146,8 @@ describe('the same addresses on /quellen', () => {
 
 describe('the opened row', () => {
   it('renders a source\'s pages through ExternalLink, before its neighbours, with their classes', () => {
-    const external = panel.indexOf('<ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-nav">{{ address.label }}</ExternalLink>')
-    const internal = panel.indexOf('<NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-nav">{{ link.label }}</NuxtLink>')
+    const external = panel.indexOf('<ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>')
+    const internal = panel.indexOf('<NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>')
     expect(external).toBeGreaterThan(-1)
     expect(internal).toBeGreaterThan(external)
     expect(panel).toMatch(/v-for="address in source\.sources \?\? \[\]"/)

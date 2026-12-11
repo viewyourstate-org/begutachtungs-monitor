@@ -64,7 +64,7 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
         <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
         <NuxtLink
           :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
-          class="inline-flex min-h-target items-center link-nav"
+          class="inline-flex min-h-target items-center link-quiet"
         >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
       </p>
       <!-- Its own line under the Bund's, with the same three links: the

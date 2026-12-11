@@ -74,23 +74,23 @@ const quoted = computed(() => Boolean(props.yardstick.href))
         <template v-if="yardstick.lead">{{ yardstick.lead }}{{ ' ' }}</template><template v-if="quoted">„{{ yardstick.text }}“</template><template v-else>{{ yardstick.text }}</template>
       </p>
       <figcaption v-if="yardstick.href || yardstick.to" class="mt-1">
-        <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="link-nav">{{ yardstick.source }} →</NuxtLink>
-        <ExternalLink v-else :href="yardstick.href!" class="link-nav">{{ yardstick.source }}</ExternalLink>
+        <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="link-quiet">{{ yardstick.source }} →</NuxtLink>
+        <ExternalLink v-else :href="yardstick.href!" class="link-quiet">{{ yardstick.source }}</ExternalLink>
       </figcaption>
     </figure>
     <p v-if="link" class="mt-2 pb-1 text-sm">
-      <NuxtLink :to="link.to" class="link-nav">{{ link.text }} →</NuxtLink>
+      <NuxtLink :to="link.to" class="link-quiet">{{ link.text }} →</NuxtLink>
     </p>
   </Disclosure>
   <figure v-else :class="compact ? '' : 'rounded-xl border border-hairline bg-frame px-4 py-3'">
     <!-- The name left, the source right on the same line, in blue: the
          head row of the state card (`ProcedureCard`). The source is a text
-         a reader can open and read, not a credit, so `link-nav`, not the
+         a reader can open and read, not a credit, so `link-quiet`, not the
          muted ink of a credit line; it wraps under the name on a phone. -->
     <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
       <span class="font-medium text-ink">Maßstab</span>
-      <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="tap-target link-nav">{{ yardstick.source }} →</NuxtLink>
-      <ExternalLink v-else-if="yardstick.href" :href="yardstick.href" class="tap-target link-nav">{{ yardstick.source }}</ExternalLink>
+      <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="tap-target link-quiet">{{ yardstick.source }} →</NuxtLink>
+      <ExternalLink v-else-if="yardstick.href" :href="yardstick.href" class="tap-target link-quiet">{{ yardstick.source }}</ExternalLink>
     </figcaption>
     <!-- The lead is ours, the quotation theirs: only the second is the blockquote. -->
     <div :class="compact ? 'mt-0.5 text-sm text-ink' : 'mt-1.5 leading-relaxed text-ink'">

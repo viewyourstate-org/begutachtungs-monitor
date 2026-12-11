@@ -72,10 +72,10 @@ const stepOf = (key: string): DatenlageSheetStep => stepsByKey.value.get(key)!
              quiet links; the source's leave the site and say so. -->
         <ul v-if="source.sources?.length || source.links.length" class="mt-3 flex list-none flex-wrap gap-x-4 pl-0">
           <li v-for="address in source.sources ?? []" :key="address.href">
-            <ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-nav">{{ address.label }}</ExternalLink>
+            <ExternalLink :href="address.href" class="inline-flex min-h-target items-center link-quiet">{{ address.label }}</ExternalLink>
           </li>
           <li v-for="link in source.links" :key="link.href">
-            <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-nav">{{ link.label }}</NuxtLink>
+            <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
           </li>
         </ul>
       </template>
