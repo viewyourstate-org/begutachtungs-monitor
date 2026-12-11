@@ -21,13 +21,13 @@
  * its own scale, so the rows are not compared by height: 895 Initiativanträge
  * beside 43 Volksbegehren would read as a ranking of the ways.
  */
-import { ANLIEGEN_FIRST_LIST_GP } from './anliegen'
+import { ANLIEGEN_FIRST_LIST_GP, ANLIEGEN_SECTION_DE } from './anliegen'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { gpSpanLabelDe, periodAgainstSource } from './gp'
 import RECORD from '../data/wege-nutzung.json'
 
-/** The kinds counted, in the order of `/wege`: how a text becomes law, then the Anliegen an das Parlament. */
+/** The kinds counted, in the order of `/wege`: how a text becomes law, then the Anliegen an den Bund. */
 export const WEGE_NUTZUNG_KINDS = [
   'ministerialentwurf',
   'verordnungsentwurf',
@@ -78,7 +78,7 @@ export const WEGE_NUTZUNG_ANCHOR = 'wege'
 /** The two groups, named as the bars of `/wege` name them. */
 export const WEGE_NUTZUNG_GROUPS: readonly { key: string; label: string; kinds: readonly WegeNutzungKind[] }[] = [
   { key: 'bund', label: 'Bund', kinds: ['ministerialentwurf', 'verordnungsentwurf', 'regierungsvorlage', 'initiativantrag', 'ausschussantrag', 'bundesrat-antrag', 'staatsvertrag'] },
-  { key: 'anliegen', label: 'Anliegen an das Parlament', kinds: ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'] },
+  { key: 'anliegen', label: ANLIEGEN_SECTION_DE, kinds: ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat'] },
 ]
 
 /**

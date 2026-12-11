@@ -47,7 +47,7 @@ const EVIDENCE_BUDGET_MS = 2_000
  *
  * An Einspruch (type EBR) is followed — as an event on its law's page — so
  * its address leads there (`followedAt`), where the law is known. A
- * Volksbegehren (type VOLKBG) is an Anliegen an das Parlament since
+ * Volksbegehren (type VOLKBG) is an Anliegen an den Bund since
  * 15.11.2026 and its address leads to that page (`volksbegehrenOfVorlage`);
  * one before GP XXII is refused, with the period from which they are
  * followed (`anliegenFrom`).

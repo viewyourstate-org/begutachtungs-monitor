@@ -9,7 +9,7 @@ paths:
   - "shared/utils/anliegen.ts"
 ---
 
-# Anliegen an das Parlament
+# Anliegen an den Bund
 
 Petitionen, Bürgerinitiativen and Volksbegehren in the Nationalrat, and the
 Petitionen an den Bundesrat. What an entry holds, and the other areas:
@@ -30,7 +30,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   requested type); `VOLKBG` never joins `getItemsForGp`. One of the
   Bund's two lists under the header's „Bund" (maintainer, 10.12.2026; a
   header label of its own, „Anliegen", from 16.11.2026 until then): the
-  Bund's own page, `/bund`, names it beside „Entwürfe des Bundes" with a
+  Bund's own page, `/bund`, names it „Anliegen" beside „Entwürfe" with a
   sentence, three open Anliegen in the list's order and „Alle N offenen
   Anliegen →", N the list's „N offen" (`anliegenPreview`,
   `anliegenOpenCount`), and a back link above the list's title, „← Bund",
@@ -179,9 +179,18 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   of the plenary's „Berichterstattung durch …" is not, because no page
   shows that step, and the movers of an Entschließungsantrag stay unnamed
   as a group's act.
-- **The section is called „Anliegen an das Parlament"** since the Bundesrat's
-  petitions are in it (one constant, `ANLIEGEN_SECTION_DE`); sentences about
-  the Nationalrat keep its name. The list's address is `/bund/anliegen`
+- **The section is called „Anliegen an den Bund"** (11.12.2026), the pair
+  of „Entwürfe des Bundes" as „Anliegen an die EU" is the EU's; „Anliegen
+  an das Parlament" from 15.11.2026, when the Bundesrat's petitions made
+  „Anliegen an den Nationalrat" false (one constant, `ANLIEGEN_SECTION_DE`);
+  sentences about the Nationalrat keep its name.
+- **Under a level's heading a list is named by what it holds** (maintainer,
+  11.12.2026; `LEVEL_SECTION_NAME_DE`): on `/bund`, `/eu`, `/laender`,
+  `/wege` and `/suche` the heading „Bund", „EU" or „Länder" stands right
+  above, so the lists read „Entwürfe" and „Anliegen" (the EU's „Vorhaben"
+  and „Anliegen"). Where the name stands alone, the page's H1 and title, a
+  back link, „Alle … auch abgeschlossene", it is the full one
+  (`LEVEL_PAGE_NAME_DE`). The list's address is `/bund/anliegen`
   since 10.12.2026 (`BUND_ANLIEGEN_PATH`; `/anliegen` until then, which now
   answers 301), and an Anliegen's page keeps `/anliegen/<gp>/<kind>/<nr>`
   (`ANLIEGEN_PATH`, the base of single pages only).

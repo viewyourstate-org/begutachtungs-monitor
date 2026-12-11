@@ -61,8 +61,8 @@ import { EP_PETITIONEN, EU_ADDRESSES, PARLAMENT_PETITIONEN, type SourceAddress }
 /** The section's anchor, heading, and the paragraph under its table. */
 export const DATENLAGE_ANLIEGEN_DE = {
   id: 'anliegen',
-  // The header's label for the section (`AppHeader.vue`, 16.11.2026). „Anliegen an das
-  // Parlament" (`ANLIEGEN_SECTION_DE`) is false for a table with EU and Länder rows.
+  // The header's label for the section (`AppHeader.vue`, 16.11.2026). „Anliegen an den
+  // Bund" (`ANLIEGEN_SECTION_DE`) is false for a table with EU and Länder rows.
   heading: 'Anliegen',
   caption: 'Was jede Quelle zu jedem Schritt eines Anliegens veröffentlicht und was der Monitor davon liest',
   // PLE, date; LTR „Nicht geprüft"; UPL:10. What a Land's row stands for, and what of the

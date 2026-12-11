@@ -1,5 +1,5 @@
 /**
- * An Anliegen an das Parlament: a Petition, a parlamentarische
+ * An Anliegen an den Bund: a Petition, a parlamentarische
  * Bürgerinitiative or a Volksbegehren in the Nationalrat, and since
  * 15.11.2026 a Petition an den Bundesrat.
  *

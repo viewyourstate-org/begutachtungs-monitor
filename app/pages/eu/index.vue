@@ -3,8 +3,8 @@
  * „EU" (10.12.2026): the EU's own page. It names the level's three pages
  * in the order the maintainer chose, each with its sentence and the three
  * rows that end next: „EU-Recht in Österreich" (the directives whose
- * deadline ends next), „Vorhaben der EU" (the windows that close next),
- * „Anliegen an die EU" (the Citizens' Initiatives in the list's order).
+ * deadline ends next), „Vorhaben" (the windows that close next),
+ * „Anliegen" (the Citizens' Initiatives in the list's order).
  * Words and rules: `app/utils/levelPages.ts`.
  *
  * The rows are each list's own, under its column header (`EuPreviewBox`,

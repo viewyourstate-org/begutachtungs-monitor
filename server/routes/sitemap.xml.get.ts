@@ -2,7 +2,7 @@
  * GET /sitemap.xml — static pages plus every detail page of the current GP,
  * from both halves of the Begutachtung: the Ministerialentwürfe and the
  * records that have no Gegenstand at Parliament — and, since 15.11.2026, the
- * pages of the period's Anliegen an das Parlament, and the pages of every
+ * pages of the period's Anliegen an den Bund, and the pages of every
  * Petition an den Bundesrat (42; they carry no period and do not change).
  * Since 08.12.2026 also the Länder's draft pages (`/entwuerfe/salzburg/…`),
  * Steiermark's excepted (`LAENDER_NOT_NAMED`): someone affected by a Land's

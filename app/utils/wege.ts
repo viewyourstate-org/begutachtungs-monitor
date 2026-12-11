@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER, GAZETTE_NAME, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -244,7 +244,7 @@ const BMI_REFERENDA = { label: 'bmi.gv.at', href: 'https://www.bmi.gv.at/410/sta
  * the Anliegen's. */
 const VOLKSBEGEHREN_GAP = gapDe('outOfScope', 'Unterstützung und Eintragung, solange sie laufen; ihr Ergebnis zeigt er ab dem Einlangen.')
 
-/* The list of Anliegen an das Parlament narrowed to one kind — its own
+/* The list of Anliegen an den Bund narrowed to one kind — its own
  * `?art=` (`anliegenArtOf`), open ones first as the list opens. */
 const anliegenListHref = (kind: AnliegenKind): string => `${BUND_ANLIEGEN_PATH}?art=${kind}`
 /* The same list without „Nur offene" (`?alle=1`), for the kinds of which
@@ -871,8 +871,8 @@ export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
 /**
  * A matrix of `/wege` (16.11.2026): the stations of one rail as columns,
  * its kinds of path as rows, in blocks. The national matrix (`WEGE`) is the
- * first; an EU act, a European Citizens' Initiative and an Anliegen an das
- * Parlament each have their own, because each walks the rail of its own
+ * first; an EU act, a European Citizens' Initiative and an Anliegen an den
+ * Bund each have their own, because each walks the rail of its own
  * page and none of them is a sixth station of the national one
  * (docs/decisions.md, „The five stations stay five"). One page template
  * draws them all (`WegMatrix`).
@@ -962,10 +962,10 @@ export interface WegMatrix {
   /** The header's level whose section on the page holds it (`WEGE_PAGE.groups`), one of its jurisdiction's (`WEGE_LEVEL_JURISDICTION`). */
   level: SiteLevel
   /**
-   * The table's name on the page, in the words of the level's page that
-   * lists the same things (`LEVEL_PAGE_NAME_DE`): „Vorhaben der EU",
-   * „Anliegen an die EU", „Entwürfe des Bundes", „Anliegen an das
-   * Parlament", „Entwürfe der Länder". It stands above the table's box
+   * The table's name on the page, under its level's heading, in the words
+   * of the level's page that lists the same things
+   * (`LEVEL_SECTION_NAME_DE`): „Vorhaben", „Anliegen" under „EU",
+   * „Entwürfe", „Anliegen" under „Bund", „Entwürfe" under „Länder". It stands above the table's box
    * where its level holds several tables (`wegeTitlesShown`); a level with
    * one is named by its own heading.
    */
@@ -1120,8 +1120,8 @@ const CAPTION_BY_LEVEL: Record<WegLevel, string> = {
 const SITE_LEVEL_OF: Record<WegLevel, SiteLevel> = { bund: 'bund', land: 'laender' }
 /* Each national table's name: its level's list of Entwürfe. */
 const NATIONAL_TITLE: Record<WegLevel, string> = {
-  bund: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
-  land: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+  bund: LEVEL_SECTION_NAME_DE[BUND_DRAFTS_PATH],
+  land: LEVEL_SECTION_NAME_DE[LAENDER_DRAFTS_PATH],
 }
 /* The explainer is the Bund's: the video tells how a Bundesgesetz comes about. */
 const NATIONAL_EXPLAINER: Record<WegLevel, WegeExplainer | null> = { bund: BUNDESGESETZ_EXPLAINER, land: null }
@@ -1167,7 +1167,7 @@ export const EU_MATRIX: WegMatrix = {
   id: 'eu',
   jurisdiction: 'eu',
   level: 'eu',
-  title: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
+  title: LEVEL_SECTION_NAME_DE[EU_VORHABEN_PATH],
   caption: 'Wege eines EU-Rechtsakts, nach Station',
   pathColumn: 'Weg',
   stations: EU_STATIONS,
@@ -1280,7 +1280,7 @@ export const ECI_MATRIX: WegMatrix = {
   id: 'eci',
   jurisdiction: 'eu',
   level: 'eu',
-  title: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
+  title: LEVEL_SECTION_NAME_DE[EU_ANLIEGEN_PATH],
   caption: 'Weg einer Europäischen Bürgerinitiative, nach Station',
   pathColumn: 'Weg',
   stations: ECI_STATIONS,
@@ -1313,7 +1313,7 @@ export const ECI_MATRIX: WegMatrix = {
 }
 
 /**
- * D. An Anliegen an das Parlament. The columns are the rail of its page
+ * D. An Anliegen an den Bund. The columns are the rail of its page
  * (`petitionSteps`, `volksbegehrenSteps`, `bundesratSteps` in `anliegenView.ts`):
  * Eingebracht (a Volksbegehren „Eingelangt") · Erste Lesung · Ausschuss ·
  * Nationalrat (a Petition an den Bundesrat „Bundesrat"). The committee's
@@ -1351,7 +1351,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   // Bund's group since 10.12.2026, after its matrix; before, after the Länder.
   level: 'bund',
   // „an das Parlament" since 16.11.2026: the Petition an den Bundesrat is a row.
-  title: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
+  title: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
   caption: 'Wege eines Anliegens an das Parlament, nach Station',
   pathColumn: 'Weg',
   stations: ANLIEGEN_STATIONS,

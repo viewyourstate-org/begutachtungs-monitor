@@ -94,6 +94,21 @@ export const LEVEL_PAGE_NAME_DE = {
 } as const
 
 /**
+ * The same lists' names under their level's own heading (11.12.2026): on
+ * the level's page, on `/wege` and on `/suche` the heading „Bund", „EU" or
+ * „Länder" stands right above, so the list says only what it holds. A name
+ * that stands alone (the page's H1, its title, a back link, „Alle …")
+ * keeps the full one (`LEVEL_PAGE_NAME_DE`).
+ */
+export const LEVEL_SECTION_NAME_DE = {
+  [BUND_DRAFTS_PATH]: 'Entwürfe',
+  [BUND_ANLIEGEN_PATH]: 'Anliegen',
+  [LAENDER_DRAFTS_PATH]: 'Entwürfe',
+  [EU_VORHABEN_PATH]: 'Vorhaben',
+  [EU_ANLIEGEN_PATH]: 'Anliegen',
+} as const satisfies Record<keyof typeof LEVEL_PAGE_NAME_DE, string>
+
+/**
  * The back link on top of a level's list pages, „EU-Recht in Österreich"
  * included, and its Anliegen (10.12.2026): the level's page, by the
  * level's word („← Bund").

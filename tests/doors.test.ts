@@ -102,7 +102,7 @@ describe('Stellung nehmen im Parlament', () => {
   })
 })
 
-describe('Anliegen an das Parlament', () => {
+describe('Anliegen an den Bund', () => {
   it('counts what the list\'s count line counts as „offen", the Petitionen an den Bundesrat of the period included', () => {
     const data = anliegenList(
       [anliegenRow({ inr: 1 }), anliegenRow({ inr: 2, open: false }), anliegenRow({ inr: 3, kind: 'volksbegehren' })],

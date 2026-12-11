@@ -4,7 +4,7 @@
  * term set — never into one of the list addresses the levels replaced.
  */
 import { describe, expect, it } from 'vitest'
-import { ANLIEGEN_PATH, ANLIEGEN_SECTION_DE } from '../shared/utils/anliegen'
+import { ANLIEGEN_PATH } from '../shared/utils/anliegen'
 import { LAND_CODES } from '../shared/utils/laender'
 import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { EU_ECI_LIST_DE } from '../app/utils/euEciList'
@@ -22,7 +22,7 @@ describe('the site search groups', () => {
       ['eu', EU_RESTATING_DE.heading, EU_COUNTRY_PATH, 'eu-wiederholt-heading'],
       ['eu', EU_ECI_LIST_DE.heading, EU_ANLIEGEN_PATH, null],
       ['bund', SEARCH_DE.drafts.heading, BUND_DRAFTS_PATH, null],
-      ['bund', ANLIEGEN_SECTION_DE, BUND_ANLIEGEN_PATH, null],
+      ['bund', 'Anliegen', BUND_ANLIEGEN_PATH, null],
       ['laender', SEARCH_DE.drafts.heading, LAENDER_DRAFTS_PATH, null],
     ])
   })

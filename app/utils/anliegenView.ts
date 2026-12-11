@@ -1,5 +1,5 @@
 /**
- * Everything the page of an Anliegen an das Parlament says in words — a
+ * Everything the page of an Anliegen an den Bund says in words — a
  * Petition, a Bürgerinitiative, a Volksbegehren, a Petition an den
  * Bundesrat — built from its
  * `AnliegenDetail` (step 2 of

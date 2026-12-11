@@ -1,5 +1,5 @@
 /**
- * The Anliegen an das Parlament of a period and the page of one — the
+ * The Anliegen an den Bund of a period and the page of one — the
  * Nuxt-aware glue around the pure readers in `anliegen.ts` and `list143.ts`
  * (step 1 of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
  *

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
  * „Bund" (10.12.2026): the Bund's own page. It names the level's lists,
- * each with its sentence and three rows: „Entwürfe des Bundes", the open
- * drafts that end next, Ministerialentwürfe and the RIS
- * Verordnungsentwürfe together (`draftRows`, `compareRowsByFrist`), with
- * the door „Stellung nehmen im Parlament" under them; „Anliegen an das
- * Parlament", three open ones in the list's own order; then what became of
+ * each with its sentence and three rows: „Entwürfe", the open drafts that
+ * end next, Ministerialentwürfe and the RIS Verordnungsentwürfe together
+ * (`draftRows`, `compareRowsByFrist`), with the door „Stellung nehmen im
+ * Parlament" under them; „Anliegen", three open ones in the list's own
+ * order; then what became of
  * the drafts, the two lists that stood under „Was daraus wurde" on the
  * homepage until 10.12.2026: „Zuletzt Gesetz geworden", the newest
  * Kundmachungen, and „Wo am meisten mitgeredet wurde", the period's drafts

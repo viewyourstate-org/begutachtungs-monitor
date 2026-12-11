@@ -1,5 +1,5 @@
 /**
- * The Stellungnahmen on one Anliegen an das Parlament
+ * The Stellungnahmen on one Anliegen an den Bund
  * (`/api/anliegen/XXVIII/buergerinitiative/5/stellungnahmen`) — list 142
  * with the item as parent, the same classifier and the same privacy rule as
  * on a Regierungsvorlage (`getStatementsForItem`; the Vorlage's route is

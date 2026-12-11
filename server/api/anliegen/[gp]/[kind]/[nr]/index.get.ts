@@ -1,5 +1,5 @@
 /**
- * The page of one Anliegen an das Parlament — a Petition, a
+ * The page of one Anliegen an den Bund — a Petition, a
  * Bürgerinitiative or a Volksbegehren (`/api/anliegen/XXVIII/buergerinitiative/5`).
  *
  * 400 for a malformed period, kind or number, 404 for a period that does not

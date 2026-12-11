@@ -55,7 +55,7 @@ not yet followed, or the EU cycle, starts there.
   decision). `/wege`, „Wege der Gesetzgebung", holds three groups in the
   order of `SITE_LEVELS`, each under the header's word: „EU" (the matrix
   of an EU act, then the European Citizens' Initiative), „Bund" (its
-  matrix, then „Anliegen an das Parlament", the Bund's as its address
+  matrix, then „Anliegen an den Bund", the Bund's as its address
   `/bund/anliegen` says) and „Länder". Since 11.12.2026 each level is a
   section under its word as a heading, each table in a box of its own,
   named above it by its level page's name where the level holds two
@@ -118,8 +118,8 @@ not yet followed, or the EU cycle, starts there.
   last two named „Parlament" and „Bundesgesetzblatt" or „Landtag" and
   „Landesgesetzblatt" in the header, so no sentence translates one), an EU
   act (Konsultation · Vorschlag · Parlament und Rat · Amtsblatt · Umsetzung
-  oder Geltung), a European Citizens' Initiative, an Anliegen an das
-  Parlament (the Nationalrat's three kinds and the Petition an den
+  oder Geltung), a European Citizens' Initiative, an Anliegen an den
+  Bund (the Nationalrat's three kinds and the Petition an den
   Bundesrat, whose rail names its last column „Bundesrat"; four columns,
   since the committee's Erledigung is part of the committee's row); one
   legend, the blue mark wherever one can take part, each row naming how

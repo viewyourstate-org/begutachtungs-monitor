@@ -79,7 +79,7 @@ export const HOME_DE = {
   /** The shared preview's title: the name, then the promise. */
   ogTitle: 'Begutachtungs-Monitor – wo Sie bei Gesetzen mitreden können',
   description:
-    'Wo Sie bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an das Parlament, die EU – und was aus jedem Entwurf wurde.',
+    'Wo Sie bei Gesetzen mitreden können – Begutachtungen von Bund und Ländern, Regierungsvorlagen, Anliegen an den Bund, die EU – und was aus jedem Entwurf wurde.',
   h1: 'Wo Sie bei Gesetzen mitreden können – und was daraus wird',
   /** The lede, one sentence per thought: where, who may. */
   lede: [

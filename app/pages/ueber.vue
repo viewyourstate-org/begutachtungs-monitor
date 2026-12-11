@@ -47,7 +47,7 @@ const contact = useContact()
       <p>
         Dazu kommen Gesetze, die ohne Begutachtung entstehen, das EU-Recht
         von der Konsultation der Kommission bis zur Umsetzung in Österreich
-        und die Anliegen an das Parlament: Petitionen, Bürgerinitiativen und
+        und die Anliegen an den Bund: Petitionen, Bürgerinitiativen und
         Volksbegehren. Alle Wege auf einen Blick zeigt die Seite
         <NuxtLink to="/wege" class="link-inline">Wege</NuxtLink>.
       </p>

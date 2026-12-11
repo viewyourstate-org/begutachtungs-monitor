@@ -27,7 +27,6 @@ import {
   EU_COUNTRY_PATH,
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
-  LEVEL_PAGE_NAME_DE,
   SITE_LEVELS,
 } from '../shared/utils/levelPaths'
 import { anliegenOpenCount } from '../app/utils/anliegenView'
@@ -135,11 +134,11 @@ describe('the pages\' words', () => {
   it('name each list by its registry and lead to it', () => {
     expect(EU_BLOCKS_DE.map((b) => [b.heading, b.to])).toEqual([
       [EU_PAGE_TITLE_DE, EU_COUNTRY_PATH],
-      [LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH], EU_VORHABEN_PATH],
-      [LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH], EU_ANLIEGEN_PATH],
+      ['Vorhaben', EU_VORHABEN_PATH],
+      ['Anliegen', EU_ANLIEGEN_PATH],
     ])
     expect([BUND_BLOCKS_DE.drafts.heading, BUND_BLOCKS_DE.anliegen.heading, LAENDER_BLOCKS_DE.drafts.heading])
-      .toEqual(['Entwürfe des Bundes', 'Anliegen an das Parlament', 'Entwürfe der Länder'])
+      .toEqual(['Entwürfe', 'Anliegen', 'Entwürfe'])
     expect(BUND_BLOCKS_DE.anliegen.to).toBe(BUND_ANLIEGEN_PATH)
   })
 

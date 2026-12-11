@@ -26,10 +26,9 @@
  * (`server/utils/zaehlung/klassen.ts`).
  */
 import type { EuActSummary, LandCode } from '#shared/types'
-import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { LAND_CODES } from '#shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { listDe } from './geltendeFassung'
 import { formatNumberDe } from '#shared/utils/format'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -63,7 +62,7 @@ const count = (n: number) => `${formatNumberDe(n)} Treffer`
 export const SEARCH_DE = {
   title: PAGE_NAME_DE['/suche'],
   /** What is searched, top down by level as the groups answer (`SEARCH_GROUPS`, 10.12.2026). */
-  lede: 'Im EU-Recht, in den Entwürfen und Gesetzen von Bund und Ländern und in den Anliegen an die EU und an das Parlament.',
+  lede: 'Im EU-Recht, in den Entwürfen und Gesetzen von Bund und Ländern und in den Anliegen an die EU und an den Bund.',
   /** The two kinds a level's pages list, true at every level (10.12.2026; the words of the levels' switch „Entwürfe | Anliegen" while it stood). */
   field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
@@ -126,7 +125,7 @@ export const SEARCH_GROUPS: readonly SearchGroup[] = [
   { id: 'wiederholt', level: 'eu', heading: EU_RESTATING_DE.heading, path: EU_COUNTRY_PATH, anchor: 'eu-wiederholt-heading', list: EU_LIST },
   { id: 'eci', level: 'eu', heading: EU_ECI_LIST_DE.heading, path: EU_ANLIEGEN_PATH, anchor: null, list: EU_LIST },
   { id: 'bund-entwuerfe', level: 'bund', heading: SEARCH_DE.drafts.heading, path: BUND_DRAFTS_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH]}` },
-  { id: 'bund-anliegen', level: 'bund', heading: ANLIEGEN_SECTION_DE, path: BUND_ANLIEGEN_PATH, anchor: null, list: 'den Anliegen', query: { alle: '1' } },
+  { id: 'bund-anliegen', level: 'bund', heading: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH], path: BUND_ANLIEGEN_PATH, anchor: null, list: 'den Anliegen', query: { alle: '1' } },
   { id: 'laender-entwuerfe', level: 'laender', heading: SEARCH_DE.drafts.heading, path: LAENDER_DRAFTS_PATH, anchor: null, list: `der Liste der ${LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH]}` },
 ]
 

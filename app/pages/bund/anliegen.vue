@@ -42,7 +42,7 @@ import {
 import { levelBackDe } from '#shared/utils/levelPaths'
 
 /**
- * The list of Anliegen an das Parlament (`/bund/anliegen` since 10.12.2026,
+ * The list of Anliegen an den Bund (`/bund/anliegen` since 10.12.2026,
  * one of the Bund's pages, its back link to the Bund's own page; until
  * then `/anliegen`) — Petitionen, Bürgerinitiativen
  * and Volksbegehren of a period in the Nationalrat (step 3 of

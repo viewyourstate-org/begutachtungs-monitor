@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_PAGE_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -329,7 +329,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(br.stationLabels).toEqual({ nationalrat: 'Bundesrat' })
     expect(wegCellLabel(br, 'stellungnahme')).toBe('Unterstützung und Stellungnahme möglich')
     expect(br.source?.href).toMatch(/^https:\/\/www\.parlament\.gv\.at\//)
-    expect(ANLIEGEN_MATRIX.title).toBe('Anliegen an das Parlament')
+    expect(ANLIEGEN_MATRIX.title).toBe('Anliegen')
   })
 
   it('Petition, Bürgerinitiative, Volksbegehren and Petition an den Bundesrat link to their kind on /anliegen', () => {
@@ -409,7 +409,7 @@ describe('the Volksabstimmung, a station of a law\'s path (16.11.2026)', () => {
   })
 })
 
-describe('Anliegen an das Parlament (15.11.2026)', () => {
+describe('Anliegen an den Bund (15.11.2026)', () => {
   it('the Volksbegehren row is followed for its time in the Nationalrat and says what before it is not', () => {
     const w = WEGE.find((x) => x.id === 'volksbegehren')!
     expect(w.notFollowed).toBeNull()
@@ -564,24 +564,27 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
     expect(page.groups.map((g) => g.label)).toEqual(SITE_LEVELS.map((l) => SITE_LEVEL_LABEL_DE[l]))
     expect(page.groups.map((g) => g.label)).toEqual(['EU', 'Bund', 'Länder'])
     expect(matricesOf('eu')).toEqual(['eu', 'eci'])
-    // „Anliegen an das Parlament" is the Bund's, as its address says.
+    // „Anliegen an den Bund" is the Bund's, as its address says.
     expect(matricesOf('bund')).toEqual(['bund', 'anliegen'])
     expect(matricesOf('laender')).toEqual(['land'])
     for (const level of SITE_LEVELS) expect(wegeGroupHref(level)).toBe(`/wege#${level}`)
   })
 
-  it('names every table by a level page\'s name, each once, never typed a second time (11.12.2026)', () => {
+  it('names every table by its list\'s name under the level\'s heading, once per level, never typed a second time (11.12.2026)', () => {
     expect(Object.fromEntries(WEG_MATRICES.map((m) => [m.id, m.title]))).toEqual({
-      eu: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
-      eci: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
-      bund: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
-      anliegen: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
-      land: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+      eu: LEVEL_SECTION_NAME_DE[EU_VORHABEN_PATH],
+      eci: LEVEL_SECTION_NAME_DE[EU_ANLIEGEN_PATH],
+      bund: LEVEL_SECTION_NAME_DE[BUND_DRAFTS_PATH],
+      anliegen: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
+      land: LEVEL_SECTION_NAME_DE[LAENDER_DRAFTS_PATH],
     })
-    expect(wegePageMatrices(page).map((m) => m.title)).toEqual(['Vorhaben der EU', 'Anliegen an die EU', 'Entwürfe des Bundes', 'Anliegen an das Parlament', 'Entwürfe der Länder'])
-    const titles = WEG_MATRICES.map((m) => m.title)
-    expect(new Set(titles).size).toBe(titles.length)
-    // The words come from `LEVEL_PAGE_NAME_DE`; the module that builds the tables does not spell them out.
+    expect(wegePageMatrices(page).map((m) => m.title)).toEqual(['Vorhaben', 'Anliegen', 'Entwürfe', 'Anliegen', 'Entwürfe'])
+    for (const group of page.groups) {
+      const inGroup = group.matrices.map((m) => m.title)
+      expect(new Set(inGroup).size).toBe(inGroup.length)
+    }
+    const titles = [...new Set(WEG_MATRICES.map((m) => m.title))]
+    // The words come from `LEVEL_SECTION_NAME_DE`; the module that builds the tables does not spell them out.
     const source = readFileSync(new URL('../app/utils/wege.ts', import.meta.url), 'utf8')
     for (const t of titles) for (const q of [`'${t}'`, `\`${t}\``, `"${t}"`]) expect(source, t).not.toContain(q)
   })

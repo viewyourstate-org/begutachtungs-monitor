@@ -18,11 +18,14 @@ export const ANLIEGEN_PATH = '/anliegen'
 /**
  * The section's name, wherever a page names the SECTION (list heading,
  * homepage block, footer, /wege, /datenlage, statistics, refusals, meta) —
- * one place to change it. „Anliegen an das Parlament" until 15.11.2026: with
- * the Petitionen an den Bundesrat in it, that name was false. Sentences about
- * the Nationalrat itself keep saying „Nationalrat".
+ * one place to change it. „Anliegen an den Nationalrat" until 15.11.2026: with
+ * the Petitionen an den Bundesrat in it, that name was false. „Anliegen an
+ * das Parlament" until 11.12.2026, when the Bund's pair became „Entwürfe des
+ * Bundes" and „Anliegen an den Bund", as the EU's „Anliegen an die EU".
+ * Sentences about the Nationalrat itself keep saying „Nationalrat". Under
+ * the level's own heading the section is „Anliegen" (`LEVEL_SECTION_NAME_DE`).
  */
-export const ANLIEGEN_SECTION_DE = 'Anliegen an das Parlament'
+export const ANLIEGEN_SECTION_DE = 'Anliegen an den Bund'
 
 /** Every kind; the order of the list's tabs. */
 export const ANLIEGEN_KINDS: readonly AnliegenKind[] = ['petition', 'buergerinitiative', 'volksbegehren', 'petition-bundesrat']

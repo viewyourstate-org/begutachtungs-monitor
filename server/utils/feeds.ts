@@ -461,7 +461,7 @@ export function buildSitemap(
    */
   lawPaths: string[] = [],
   /**
-   * The pages of the period's Anliegen an das Parlament
+   * The pages of the period's Anliegen an den Bund
    * (`/anliegen/XXVIII/petition/21`) from the rows of list 101 — empty where
    * the read failed or came late; the list `/bund/anliegen` stands either way.
    */

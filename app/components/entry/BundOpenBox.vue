@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The box of the Bund's open drafts (11.12.2026, out of `/bund`): on
- * `/bund` under „Entwürfe des Bundes" with the three that end next, and on
+ * `/bund` under „Entwürfe" with the three that end next, and on
  * the homepage in the Bund's row with the first — one piece, so the
  * homepage looks like the list one click later and the two cannot drift.
  * The caller cuts the rows (`draftRows`, `compareRowsByFrist`).

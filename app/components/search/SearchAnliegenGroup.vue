@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Anliegen an das Parlament" on `/suche`, under „Bund": the rows the
+ * „Anliegen" on `/suche`, under „Bund": the rows the
  * Anliegen list shows for `?q=…&alle=1` (`anliegenSearchRows`) — the running period,
  * every kind, open and closed. Whoever searches by subject wants what
  * became of an Anliegen as well as where one can still sign, so „Nur

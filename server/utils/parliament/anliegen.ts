@@ -1,5 +1,5 @@
 /**
- * The course of an Anliegen an das Parlament — a Petition, a
+ * The course of an Anliegen an den Bund — a Petition, a
  * parlamentarische Bürgerinitiative or a Volksbegehren in the Nationalrat,
  * a Petition an den Bundesrat — read from its Verlauf, and the rest of its page from the detail JSON (step 1 of
  * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).

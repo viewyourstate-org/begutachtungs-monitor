@@ -17,7 +17,7 @@
  * section under its word as an h2 („EU", „Bund", „Länder"), and each table
  * stands in a box of its own (`ListBox`). Where a level holds several
  * tables, each is named by an h3 above its box, in the words of the level's
- * pages („Vorhaben der EU", „Anliegen an das Parlament";
+ * pages („Vorhaben", „Anliegen";
  * `wegeTitlesShown`). Until then one card held all five tables, each
  * opened by a grey bar inside it, a level's word being the bar of its first
  * table: the page was 4,575 px tall at 1,280 px and 8,315 px on a 390 px

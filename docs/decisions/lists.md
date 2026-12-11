@@ -127,10 +127,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   below** (maintainer, 10.12.2026; `BUND_PATH`, `EU_PATH`, `LAENDER_PATH`
   and the lists' constants in `shared/utils/levelPaths.ts`; the page's
   rule in `docs/decisions/ui.md`, „Each level has a page of its own").
-  `/bund` names „Entwürfe des Bundes" (with the door „Stellung nehmen im
-  Parlament" under its box) and „Anliegen an das Parlament", then „Zuletzt
+  `/bund` names „Entwürfe" (with the door „Stellung nehmen im
+  Parlament" under its box) and „Anliegen", then „Zuletzt
   Gesetz geworden" and „Wo am meisten mitgeredet wurde"; `/eu`
-  „EU-Recht in Österreich", „Vorhaben der EU" and „Anliegen an die EU";
+  „EU-Recht in Österreich", „Vorhaben" and „Anliegen";
   `/laender` the choice „Land" in its head, its drafts and „Zuletzt Gesetz geworden"; each
   with its three rows and the link to the list;
   every link to a list, with or without a filter, is built from the

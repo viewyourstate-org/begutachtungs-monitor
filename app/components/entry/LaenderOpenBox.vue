@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The box of the Länder's open drafts (11.12.2026, out of `/laender`): on
- * `/laender` under „Entwürfe der Länder" with the three that end next, and
+ * `/laender` under „Entwürfe" with the three that end next, and
  * on the homepage in the Länder's row with the first — one piece, so the
  * homepage looks like the list one click later and the two cannot drift.
  * The caller cuts the rows (`draftRows`, `compareRowsByFrist`).

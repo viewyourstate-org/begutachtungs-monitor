@@ -86,7 +86,7 @@ describe('the rows', () => {
   const rows = wegeNutzungRows()
 
   it('stand in the two groups of /wege, each kind exactly once', () => {
-    expect(WEGE_NUTZUNG_GROUPS.map((g) => g.label)).toEqual(['Bund', 'Anliegen an das Parlament'])
+    expect(WEGE_NUTZUNG_GROUPS.map((g) => g.label)).toEqual(['Bund', 'Anliegen an den Bund'])
     expect(WEGE_NUTZUNG_GROUPS.flatMap((g) => g.kinds).sort()).toEqual([...WEGE_NUTZUNG_KINDS].sort())
   })
 

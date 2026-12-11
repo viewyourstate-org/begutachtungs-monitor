@@ -647,13 +647,13 @@ the reasoning in full stands in that component's header comment.
   opens the page's top: this one opens the level's part. H1 is the header's word
   (`SITE_LEVEL_LABEL_DE`), each block an h2, its rows h3. `/eu`:
   „EU-Recht in Österreich" (the directives whose deadline ends next,
-  without the Commission's own, as the list opens), „Vorhaben der EU"
-  (the windows that close next), „Anliegen an die EU" (the Citizens'
-  Initiatives in the list's order). `/bund`: „Entwürfe des Bundes" (the
+  without the Commission's own, as the list opens), „Vorhaben"
+  (the windows that close next), „Anliegen" (the Citizens'
+  Initiatives in the list's order). `/bund`: „Entwürfe" (the
   open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, and
   under the box the whole list, „auch abgeschlossene", and the door
   „Stellung nehmen im Parlament" as one `DoorRow`, its label an h3),
-  „Anliegen an das Parlament" (three open ones in the list's order), then
+  „Anliegen" (three open ones in the list's order), then
   „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde", which
   stood under „Was daraus wurde" on the homepage until 10.12.2026.
   `/laender`: the choice „Land" in the page's head, the chips of the
@@ -705,12 +705,12 @@ the reasoning in full stands in that component's header comment.
   word as an h2 („EU", „Bund", „Länder", `section-heading`), and each table
   stands in a `ListBox` of its own. Where a level holds two tables, each
   has an h3 above its box in the words of the level's pages
-  (`WegMatrix.title` from `LEVEL_PAGE_NAME_DE`: „Vorhaben der EU",
-  „Anliegen an die EU", „Entwürfe des Bundes", „Anliegen an das
-  Parlament"; `wegeTitlesShown`), in a sub-section's face (`text-lg
+  (`WegMatrix.title` from `LEVEL_SECTION_NAME_DE`: „Vorhaben" and
+  „Anliegen" under „EU", „Entwürfe" and „Anliegen" under „Bund";
+  `wegeTitlesShown`), in a sub-section's face (`text-lg
   font-semibold`, as `PageSubsection`); the Länder's one table has none.
   The legend heads each level's first box; the Parliament's video stands
-  under „Entwürfe des Bundes" as a block's sentence on the level pages
+  under the Bund's „Entwürfe" as a block's sentence on the level pages
   (`mt-1 text-sm text-ink-secondary`); „Nicht im Monitor" is a section of
   its own after the levels, with one sentence and its box. The tables
   draw no title bar, and on the rails a subgroup's heading is one level
@@ -1133,7 +1133,7 @@ the reasoning in full stands in that component's header comment.
   „Bund" and „Länder" over seven steps, „Eingebracht von" and
   „Unterstützungen" the item page's own words. The section's heading is
   „Anliegen", the word every level's pages use for them (the header's
-  label until 10.12.2026): „Anliegen an das Parlament" is false for
+  label until 10.12.2026): „Anliegen an den Bund" is false for
   a table with EU and Länder rows. **Each table is named by what it
   follows** (maintainer, 04.12.2026): „Entwürfe von Bund und Ländern",
   „Entwürfe der EU", „Anliegen". The two drafts' tables are named as a

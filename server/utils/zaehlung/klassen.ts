@@ -50,7 +50,7 @@ export const KLASSEN = [
   // ausschussantrag, …; decision 10 of 14.11.2026). The days before
   // 14.11.2026 counted these pages as `sonstige` and stay so.
   'vorlage-bund',
-  // The list of Anliegen an das Parlament, `/anliegen` until 10.12.2026 and
+  // The list of Anliegen an den Bund, `/anliegen` until 10.12.2026 and
   // `/bund/anliegen` since, under the same key; and the page of one,
   // `/anliegen/<gp>/<kind>/<nr>`, whatever the kind (Petition,
   // Bürgerinitiative, Volksbegehren). The days before 15.11.2026 counted

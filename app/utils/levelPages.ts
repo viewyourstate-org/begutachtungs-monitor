@@ -65,6 +65,7 @@ import {
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
   LEVEL_PAGE_NAME_DE,
+  LEVEL_SECTION_NAME_DE,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -181,7 +182,7 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
   },
   {
     id: 'eu-vorhaben',
-    heading: LEVEL_PAGE_NAME_DE[EU_VORHABEN_PATH],
+    heading: LEVEL_SECTION_NAME_DE[EU_VORHABEN_PATH],
     to: EU_VORHABEN_PATH,
     noun: 'offenen Fristen',
     note: 'Bevor die EU-Kommission einen Rechtsakt vorschlägt oder erlässt, nimmt sie Rückmeldungen entgegen – von jeder und jedem, im Portal „Ihre Meinung zählt“. Hier stehen die Vorhaben mit offener Frist.',
@@ -190,7 +191,7 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
   },
   {
     id: 'eu-anliegen',
-    heading: LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH],
+    heading: LEVEL_SECTION_NAME_DE[EU_ANLIEGEN_PATH],
     to: EU_ANLIEGEN_PATH,
     noun: 'Initiativen in der Sammlung',
     note: 'Europäische Bürgerinitiativen kommen aus der Bevölkerung. Wer eine unterstützt, hilft ihr über die nötige Zahl an Unterschriften; dann muss die Kommission antworten.',
@@ -207,7 +208,7 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
 export const BUND_BLOCKS_DE = {
   drafts: {
     id: 'bund-entwuerfe',
-    heading: LEVEL_PAGE_NAME_DE[BUND_DRAFTS_PATH],
+    heading: LEVEL_SECTION_NAME_DE[BUND_DRAFTS_PATH],
     // The list opened on the running Begutachtungen: the set the number counts.
     to: `${BUND_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
@@ -250,7 +251,7 @@ export const BUND_BLOCKS_DE = {
   },
   anliegen: {
     id: 'bund-anliegen',
-    heading: LEVEL_PAGE_NAME_DE[BUND_ANLIEGEN_PATH],
+    heading: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
     // The list opens on the open ones of the running period („Nur offene").
     to: BUND_ANLIEGEN_PATH,
     noun: 'offenen Anliegen',
@@ -294,7 +295,7 @@ export const BUND_BLOCKS_DE = {
 export const LAENDER_BLOCKS_DE = {
   drafts: {
     id: 'laender-entwuerfe',
-    heading: LEVEL_PAGE_NAME_DE[LAENDER_DRAFTS_PATH],
+    heading: LEVEL_SECTION_NAME_DE[LAENDER_DRAFTS_PATH],
     to: `${LAENDER_DRAFTS_PATH}${OPEN_BEGUTACHTUNG_QUERY}`,
     noun: 'offenen Entwürfe',
     note: 'Was gerade in einem der neun Länder in Begutachtung ist – die nächste Frist zuerst.',
@@ -345,7 +346,7 @@ function previewOf<Row>(answer: DoorAnswer, all: readonly Row[], total: number):
 }
 
 /**
- * The open Anliegen an das Parlament, in the list's own default order
+ * The open Anliegen an den Bund, in the list's own default order
  * („Stand", newest step first) and with „Nur offene", as the list opens;
  * the count is the list's „N offen" (`anliegenOpenCount`).
  */

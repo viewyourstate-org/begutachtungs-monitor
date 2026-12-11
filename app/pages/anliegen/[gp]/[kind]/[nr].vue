@@ -8,7 +8,7 @@ import type { SourceEntry } from '#shared/utils/provenance'
 import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources, type RowRecord } from '~/utils/parliamentRecord'
 
 /**
- * The page of one Anliegen an das Parlament — a Petition
+ * The page of one Anliegen an den Bund — a Petition
  * (`/anliegen/<GP>/petition/<nr>`), a parlamentarische Bürgerinitiative
  * (`…/buergerinitiative/<nr>`), a Volksbegehren (`…/volksbegehren/<nr>`,
  * its d.B. number), or a Petition an den Bundesrat

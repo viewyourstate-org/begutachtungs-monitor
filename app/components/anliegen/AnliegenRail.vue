@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The course of an Anliegen an das Parlament, one row per step — its own
+ * The course of an Anliegen an den Bund, one row per step — its own
  * rail, never the five stations of a draft (`SpineRail`): a Petition, a
  * Bürgerinitiative or a Volksbegehren walks none of them, and no law has to
  * result. The PAGE's view module builds the rows (`anliegenRail`); this
