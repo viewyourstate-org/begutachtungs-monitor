@@ -77,7 +77,7 @@ const KLASSE_NAME: Record<string, string> = {
   'vorlage-bund': 'Vorlagen und Anträge ohne Entwurf',
   // Counted on their own since 11.12.2026; before, under „Andere Seiten".
   grundsatzgesetz: 'Grundsatzgesetze des Bundes',
-  landesgesetz: 'Landesgesetze ohne Entwurf',
+  landesgesetz: 'Landesgesetze ohne zugeordneten Entwurf',
   // Counted on their own since 15.11.2026; before, under „Andere Seiten".
   anliegen: `Liste der ${ANLIEGEN_SECTION_DE}`,
   'anliegen-gegenstand': 'Petitionen, Bürgerinitiativen, Volksbegehren und Petitionen an den Bundesrat',
