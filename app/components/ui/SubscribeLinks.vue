@@ -15,8 +15,9 @@
  * Before, one fold with all eleven sources stood on every page: its
  * summary read as „Weiterlesen", black, and opened onto 33 links.
  *
- * `ministry` adds that Ministerium's own feed beside the Bund's: the filter
- * is the moment somebody decides „dieses Ministerium verfolge ich".
+ * `ministry` adds that Ministerium's own calendar and feed in a second line
+ * under the Bund's: the filter is the moment somebody decides „dieses
+ * Ministerium verfolge ich".
  */
 import type { SourceCode } from '#shared/utils/laender'
 import { feedUrlsOf } from '~/composables/useFeedUrls'
@@ -29,6 +30,8 @@ const props = defineProps<{
 
 const { siteUrl } = useRuntimeConfig().public
 const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : null))
+/* The chosen ministry's own calendar and feed (11.12.2026; before, its feed alone). */
+const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ? feedUrlsOf(siteUrl, 'bund', props.ministry) : null))
 </script>
 
 <template>
@@ -54,15 +57,19 @@ const urls = computed(() => (props.source ? feedUrlsOf(siteUrl, props.source) : 
       <a :href="urls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
       <ExternalLink :href="urls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
       <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
-      <ExternalLink
-        v-if="source === 'bund' && ministry"
-        :href="`/feed.xml?ressort=${encodeURIComponent(ministry)}`"
-        class="inline-flex min-h-target items-center link-inline"
-      >{{ SUBSCRIBE_DE.ministryRss }}</ExternalLink>
       <NuxtLink
         :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
         class="inline-flex min-h-target items-center link-quiet"
       >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
+    </p>
+    <!-- Its own line under the Bund's, with the same three links: the
+         filter is the moment somebody decides „dieses Ministerium verfolge
+         ich", and one more link at the line's end did not say which. -->
+    <p v-if="ministryUrls" class="flex flex-wrap items-center gap-x-4 text-sm">
+      <span class="inline-flex min-h-target items-center pl-6 font-medium text-ink">{{ SUBSCRIBE_DE.ministryLine }}:</span>
+      <a :href="ministryUrls.webcalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.apple }}</a>
+      <ExternalLink :href="ministryUrls.googleCalUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.google }}</ExternalLink>
+      <ExternalLink :href="ministryUrls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
     </p>
     <!-- Blue and standalone: subscribing is something to do (`docs/decisions/ui.md`, two hues). -->
     <NuxtLink

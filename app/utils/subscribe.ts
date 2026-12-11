@@ -36,6 +36,7 @@ export const SUBSCRIBE_DE = {
   apple: 'Apple/Outlook-Kalender',
   google: 'Google-Kalender',
   rss: 'RSS',
-  ministryRss: 'RSS nur für dieses Ministerium',
+  /** The second line on the Bund's list while a ministry is chosen. */
+  ministryLine: 'Nur dieses Ministerium',
   parlamentName: 'Im Parlament',
 } as const

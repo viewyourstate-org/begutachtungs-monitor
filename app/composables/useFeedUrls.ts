@@ -9,9 +9,10 @@ import type { SourceCode } from '#shared/utils/laender'
  * Calendar needs its render?cid= deep link; the bare address remains for
  * manual entry (visible, selectable — works without any protocol handler).
  */
-export function feedUrlsOf(siteUrl: string, source: SourceCode) {
-  // One source per subscription (25.10.2026): the Bund at the bare address, a Land with `?quelle=`.
-  const query = source === 'bund' ? '' : `?quelle=${source}`
+export function feedUrlsOf(siteUrl: string, source: SourceCode, ministry?: string) {
+  // One source per subscription (25.10.2026): the Bund at the bare address, a Land with `?quelle=`;
+  // one ministry of the Bund's with `?ressort=` (11.12.2026: the calendar too, not the feed alone).
+  const query = source !== 'bund' ? `?quelle=${source}` : ministry ? `?ressort=${encodeURIComponent(ministry)}` : ''
   const icsUrl = `${siteUrl}/kalender.ics${query}`
   const webcalUrl = icsUrl.replace(/^https?:\/\//, 'webcal://')
   const googleCalUrl = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcalUrl)}`

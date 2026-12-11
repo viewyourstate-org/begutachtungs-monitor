@@ -7,16 +7,27 @@
  *
  * Optional ?quelle=t (or any Land's code): that Land's Fristen instead
  * (`feedSourceOf`, 25.10.2026); without it, the Bund's.
+ *
+ * Optional ?ressort=BMJ (11.12.2026): one ministry's Fristen of the Bund's,
+ * by the feed's rule (`scopeToRessort`), under the ministry's name. A
+ * well-formed code with nothing in it is an empty calendar, not an error,
+ * as in the feed: a quiet ministry is no broken subscription.
  */
 import { LAND_NAME } from '#shared/utils/laender'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 import { feedSourceOf, landFeedItems } from '../utils/laender/feedSource'
+import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
 
 export default defineEventHandler(async (event) => {
   const siteUrl = useRuntimeConfig(event).public.siteUrl
   const source = feedSourceOf(event)
   // Parliament's open items publish no Frist: nothing a calendar could hold.
   if (source === 'parlament') throw createError({ statusCode: 404, statusMessage: 'Keine Fristen in dieser Quelle' })
+  const ressortParam = firstQueryValue(getQuery(event).ressort)
+  if (ressortParam !== undefined && (source !== 'bund' || !RESSORT_RE.test(ressortParam))) {
+    throw createError({ statusCode: 404, statusMessage: 'Unbekanntes Ministerium' })
+  }
+  const code = ressortParam?.toUpperCase()
   const gp = await getCurrentGp()
   if (source !== 'bund') {
     const body = buildIcsCalendar(siteUrl, [], [], await landFeedItems(source, gp), `Begutachtungsfristen – Land ${LAND_NAME[source]}`)
@@ -43,11 +54,12 @@ export default defineEventHandler(async (event) => {
   // Folded as `/api/drafts` folds: a draft two Ressorts sent stands in list
   // 81 twice, and two VEVENTs with one UID make the calendar invalid under
   // RFC 5545 — apps then keep one of them, or neither.
-  const body = buildIcsCalendar(
-    siteUrl,
-    dedupeDraftList([...items.map(reconcileActive), ...carryOver]),
-    [...withRisActiveOn(risOnly.items), ...risCarryOver],
-  )
+  const me = dedupeDraftList([...items.map(reconcileActive), ...carryOver])
+  const ris = [...withRisActiveOn(risOnly.items), ...risCarryOver]
+  const scope = code ? scopeToRessort(code, me, ris) : null
+  const body = scope
+    ? buildIcsCalendar(siteUrl, scope.me, scope.ris, [], `Begutachtungsfristen – ${scope.name ?? code}`)
+    : buildIcsCalendar(siteUrl, me, ris)
 
   return respondWithEtag(event, body, 'text/calendar; charset=utf-8')
 })
