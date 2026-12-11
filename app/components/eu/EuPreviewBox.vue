@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * The box of an EU list's preview (11.12.2026): on `/eu` under each list's
- * heading with its first rows (`LEVEL_PREVIEW_ROWS`), and on the homepage
- * in the EU's row with the first of „Vorhaben der EU" — one piece, so the
- * two cannot drift. The rows are the list's own, under its column header
+ * heading with its first rows (`LEVEL_PREVIEW_ROWS`); on the homepage, in
+ * the EU's row with the first of „Vorhaben der EU", until its tiles that
+ * day. The rows are the list's own, under its column header
  * (`EuFensterRows`, `EuUmsetzungRows`, `EuEciRows`); the caller cuts them.
  *
  * The loading line and the failure stand in the rows' place, with the way

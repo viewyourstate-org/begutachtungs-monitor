@@ -158,7 +158,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   its own list. The preview does not repeat that at its box: the three
   open drafts that end next, the number in the heading's link only once
   the Länder answered (`laenderOpenCountOf`, `laenderOpenTotal`, the
-  homepage's row's number), and the box's own states. One request for
+  homepage's tile's number), and the box's own states. One request for
   both, `/api/laender` without parameters, under the page's key and with
   the choice's budget (`LAND_CHOICE_BUDGET_MS`), so the chips' numbers
   and the rows cannot disagree. For a few hours of the same day the
@@ -198,45 +198,29 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Stellungnahme möglich" one „Nicht im Monitor" sentence names them in one
   line. The states it means and where the Initiativanträge stand are the
   list's „Methode" (`MethodEntwurfsliste`).
-- **The homepage explains the header: five rows** (maintainer,
-  10.12.2026; `app/pages/index.vue`, `app/utils/home.ts`). The head stays:
-  the H1, the lede's two sentences (the third, what became of the drafts,
-  left on 11.12.2026: the rows show it), the search field (below `sm` its
-  button the search's sign alone, named „Suchen"), the ways to follow
-  (`SubscribeLinks`). Under it one row per header item, in the header's
-  order: EU, Bund, Länder, Wege, Daten (`DoorRow`, its label an `h2` since
-  11.12.2026, when each level's row began to carry a box whose rows are
-  `h3`). Labels and addresses come
-  from the header's registry (`SITE_NAV`, `app/utils/siteNav.ts`), never
-  typed twice; under each a sentence on what is behind it. The three levels
-  state what is open there now: the EU „N offene Fristen" (the
-  Commission's open windows), the Bund and the Länder „N Entwürfe in
-  Begutachtung". Wege and Daten state nothing beside their sentence.
-- **A level's row carries the first row of its own list** (maintainer,
-  11.12.2026, variant „D" of the mocks). Under the sentence the box the
-  level's page draws, by the same component, cut to one row: „Vorhaben der
-  EU" (`EuPreviewBox`, the list whose number the EU's row states), the
-  Bund's open drafts (`BundOpenBox`), the Länder's (`LaenderOpenBox`), each
-  with the list's column header. So the homepage looks like the list one
-  click later, and the reader sees what a row of it is before choosing a
-  level. The box speaks for loading, failure and none in the page's
-  words, and the row's head then shows nothing beside the label
-  (`homeHeadStatus`): one place for each fact, the level page's, as ff2ca21c
-  („A failed Bund box says it once") set. The Länder not read stay in the
-  row's notes, which stand where `/laender` has its choice „Land". The
-  Bund's row has a line of Parliament's topics above its box
-  (`homeTopicLine`): each topic with its open Ministerialentwürfe and a link
-  to the running Begutachtungen under it, by the counts of the list's own
-  menu, so a number is the rows its link opens. It stands in the Bund's
-  row because only Ministerialentwürfe carry those topics, and above the
-  box because under it it read as the first draft's topics. Without the
-  topics at hand (`topicsAvailable`) the line is absent and nothing says
-  so: it is a reading aid, not a step of a law. Wege and Daten leave the
-  rules: under the levels, apart and quieter, two columns from `md`, label
-  and sentence, no number — background to the levels, not a level. The
-  label's stretched link covers only the row's head and sentence, so the
-  box's and the topics' links are links of their own (`DoorRow`).
-- **A level's row states the number its page states, by the same
+- **The homepage is search first: a tile per level and one quiet line**
+  (maintainer, 11.12.2026, variant „H"; `app/pages/index.vue`,
+  `app/utils/home.ts`). Top down, in one centred column and nothing else:
+  the h1 in two lines, one element („Wo Sie bei Gesetzen mitreden können",
+  smaller under it „Und was daraus wird", no full stop), so a screen
+  reader and a search engine read one sentence; one lede sentence on who
+  may take part; the search, 56 px tall and round, the page's first thing
+  to do (below `sm` its button the search's sign alone, named „Suchen");
+  a tile per level, EU, Bund, Länder in the header's order, three columns
+  from `md`; under them one quiet line, „Wege der Gesetzgebung" (the name
+  the levels' pages link `/wege` with) and „Daten", and under it, centred,
+  „Fristen abonnieren" (`SubscribeLinks`, calendar and RSS as before). A
+  tile is one link: its name, an `h2` in the heading serif and link blue
+  with an arrow, stretched over the tile (`::after`), so the sentence and
+  the count lie under it and the link's name stays the level's. Under the
+  name a sentence on the level page's parts, at the foot what is open
+  there now, as the lists' chip. From `md` the tiles share their rows
+  (`subgrid`), so the three counts stand on one line whatever the
+  sentences' length; a note (a Land not read, the RIS half) stands under
+  its count. Labels and addresses come from the header's registry
+  (`SITE_NAV`), never typed twice. Topics are not on the homepage: they
+  live on the Bund list's filter.
+- **A level's tile states the number its page states, by the same
   function** (`homeEuStatus`, `homeBundStatus`, `homeLaenderStatus`). The
   EU's is `fensterPreview`'s total, which „Alle N offenen Fristen" on `/eu`
   states; the Bund's is `bundOpenTotal`, „Alle N offenen Entwürfe" on
@@ -245,14 +229,12 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`app/utils/doors.ts`): the number only once its source answered, the
   door's loading words while it is on its way, its gap sentence after a
   failure (`doorFailedDe`), none in the level page's words. A part missing
-  beside a number that still stands is said in the row's notes, in the
+  beside a number that still stands is said in the tile's notes, in the
   words the level's page says it with in its box's head: the RIS half
   („Gerade nicht abrufbar: die Verordnungsentwürfe aus dem RIS.", and then
-  no „keine offen"), each Land not read. Since 11.12.2026 the box under the
-  row says all of it but the Länder not read (above). The answers come late
-  (`useLateFetch`, key `home`) and keep only the count, its notes, the row
-  that ends next and the Bund's topics line (`transform`), so the page's
-  payload carries no list.
+  no „keine offen"), each Land not read. The answers come late
+  (`useLateFetch`, key `home`) and keep only the count and its notes
+  (`transform`), so the page's payload carries no list.
 - **What became of the drafts stands on the levels' pages** (10.12.2026;
   until then „Was daraus wurde" on the homepage). `/bund` ends with
   „Zuletzt Gesetz geworden", the newest Kundmachungen in the
@@ -626,6 +608,18 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   page, and a page per Land with a back link read as nine separate lists
   of which `/laender` was the index. The choice „Land" at the list's head
   replaced it, with the same counts.
+- **A level's row with the first row of its own list** (variant „D",
+  11.12.2026, replaced the same day by the tiles; before it from
+  10.12.2026 the same five rows without the box). Under each level's
+  label and sentence the box its page draws, cut to one row, the Bund's
+  with a line of Parliament's topics, and Wege and Daten as two rows
+  under the levels. Three reasons it went: the single entry pulled the
+  click and left readers on one draft instead of the level's lists; the
+  level's name above a box no longer read as a door; and the line per
+  level with its deadline read as an afterthought. The topics left with
+  it: the earlier „topics as an always-open line" stays rejected (above),
+  and the topics live on the Bund list's filter. `homeTopicRedirect`
+  keeps the old `/?thema=` addresses.
 - **The homepage as two chapters by level** (16.11.2026 to 10.12.2026,
   replaced by the five rows). „Jetzt mitreden" held the doors, the ways of
   taking part open today, grouped EU · Bund · Länder under the header's

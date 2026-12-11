@@ -3,155 +3,56 @@ import { describe, expect, it } from 'vitest'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { DATEN_PATH } from '../shared/utils/daten'
 import { BUND_DRAFTS_PATH, SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS } from '../shared/utils/levelPaths'
-import type { EuFensterResponse, LandConsultationRow } from '../shared/types'
+import { WEGE_NAME_STEM_DE } from '../shared/utils/pageNames'
 import {
   HOME_DE,
-  HOME_LEVEL_ROWS,
-  HOME_MORE_ROWS,
-  HOME_PREVIEW_ROWS,
-  HOME_ROWS,
-  HOME_TOPICS_LEAD_DE,
+  HOME_MORE_LINKS,
+  HOME_TILES,
   homeBundStatus,
   homeEuStatus,
-  homeFensterOf,
-  homeFirstRows,
-  homeHeadStatus,
-  homeLaenderOf,
   homeLaenderStatus,
-  homeMinisterialOf,
-  homeRisOf,
-  homeTopicLine,
   homeTopicRedirect,
 } from '../app/utils/home'
-import { draftSummary, risConsultation } from './helpers/builders'
 import { BUND_RIS_GAP_DE, bundOpenTotal, laenderOpenTotal, previewTotal, type LaenderOpenCount, type LevelCount } from '../app/utils/levelPages'
 import { SITE_NAV } from '../app/utils/siteNav'
 
-/* The homepage (10.12.2026): the header explained, a row per item, and the
- * number a level's row states is the one its page states. */
+/* The homepage (11.12.2026, „H"): search first, a tile per level, one
+ * quiet line, and the number a level's tile states is the one its page
+ * states. */
 
-describe('the rows', () => {
-  it('follow the header\'s items, in its order, by its words and addresses', () => {
-    expect(HOME_ROWS.map((r) => [r.id, r.label, r.href])).toEqual(SITE_NAV.map((i) => [i.id, i.label, i.to]))
-    expect(HOME_ROWS.slice(0, 3).map((r) => [r.label, r.href])).toEqual(SITE_LEVELS.map((l) => [SITE_LEVEL_LABEL_DE[l], SITE_LEVEL_PATH[l]]))
-    expect(HOME_ROWS.slice(3).map((r) => [r.label, r.href])).toEqual([['Wege', '/wege'], ['Daten', DATEN_PATH]])
+describe('the tiles and the quiet line', () => {
+  it('follow the header\'s levels, in its order, by its words and addresses', () => {
+    expect(HOME_TILES.map((t) => [t.id, t.label, t.href])).toEqual(SITE_NAV.slice(0, 3).map((i) => [i.id, i.label, i.to]))
+    expect(HOME_TILES.map((t) => [t.label, t.href])).toEqual(SITE_LEVELS.map((l) => [SITE_LEVEL_LABEL_DE[l], SITE_LEVEL_PATH[l]]))
   })
 
-  it('say under each what is behind it, in the approved words', () => {
-    expect(HOME_ROWS.map((r) => r.note)).toEqual([
-      'Woran man sich in der EU gerade beteiligen kann, welche Bürgerinitiativen Unterschriften sammeln – und was Österreich davon umzusetzen hat.',
-      'Die Entwürfe der Ministerien für ganz Österreich und was das Parlament daraus macht. Dazu die Anliegen der Bevölkerung an den Bund.',
-      'Was in den neun Ländern gerade in Begutachtung ist, und was aus ihren Entwürfen wurde.',
-      'Welche Stationen ein Gesetz durchläuft, bis es gilt, und an welchen man sich beteiligen kann.',
-      'Was der Monitor liest, wie vollständig und wie genau – in Zahlen, und als Daten zum Weiterverwenden.',
+  it('say under each level what is behind it, in the approved words', () => {
+    expect(HOME_TILES.map((t) => t.note)).toEqual([
+      'Vorhaben der Kommission, Bürgerinitiativen, EU-Recht in Österreich',
+      'Entwürfe der Ministerien und was aus ihnen wurde, Anliegen an den Bund',
+      'Entwürfe der neun Länder und was aus ihnen wurde',
     ])
+  })
+
+  it('name /wege as the levels\' pages do, and „Daten" as the header does', () => {
+    expect(HOME_MORE_LINKS).toEqual([{ label: WEGE_NAME_STEM_DE, href: '/wege' }, { label: 'Daten', href: DATEN_PATH }])
+    expect(WEGE_NAME_STEM_DE).toBe('Wege der Gesetzgebung')
   })
 
   it('write no host name and spell „Paragraph", never „Paragraf"', () => {
-    for (const r of HOME_ROWS) expect(r.href.startsWith('/'), r.id).toBe(true)
+    for (const l of [...HOME_TILES, ...HOME_MORE_LINKS]) expect(l.href.startsWith('/'), l.label).toBe(true)
     expect(JSON.stringify(HOME_DE)).not.toMatch(/Paragraf|https?:/)
   })
 
-  it('keep the head: the product name at the head of the title, the lede\'s two sentences', () => {
+  it('keep the head: the product name at the head of the title, the h1 in two lines without a full stop, one lede sentence', () => {
     expect(HOME_DE.title.startsWith('Begutachtungs-Monitor')).toBe(true)
     expect(HOME_DE.ogTitle.startsWith('Begutachtungs-Monitor')).toBe(true)
-    expect(HOME_DE.lede).toEqual([
-      'Bei Gesetzen von EU, Bund und Ländern: wo Sie jetzt mitreden können.',
-      'Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.',
-    ])
-  })
-
-  it('set the three levels with a box apart from Wege and Daten', () => {
-    expect(HOME_LEVEL_ROWS.map((r) => r.id)).toEqual(['eu', 'bund', 'laender'])
-    expect(HOME_MORE_ROWS.map((r) => r.id)).toEqual(['wege', 'daten'])
+    expect(HOME_DE.h1).toEqual({ promise: 'Wo Sie bei Gesetzen mitreden können', more: 'Und was daraus wird' })
+    expect(HOME_DE.lede).toBe('Eine Stellungnahme abgeben kann jede und jeder, ohne Organisation, juristische Ausbildung oder bestimmte Form.')
   })
 })
 
-describe('a level\'s row beside its box', () => {
-  it('keeps the number in its head and leaves loading, failure and none to the box', () => {
-    const open = { kind: 'answered' as const, text: '16 Entwürfe in Begutachtung', notes: ['n'], open: true }
-    expect(homeHeadStatus(open, false)).toEqual({ ...open, notes: [] })
-    expect(homeHeadStatus(open, true)).toEqual(open)
-    const nothing = { kind: 'answered', text: null, notes: [], open: false }
-    expect(homeHeadStatus({ kind: 'loading', text: 'x' }, true)).toEqual(nothing)
-    expect(homeHeadStatus({ kind: 'failed', text: 'x' }, true)).toEqual(nothing)
-    expect(homeHeadStatus({ kind: 'answered', text: 'Derzeit keine offene Frist', notes: [], open: false }, false)).toEqual(nothing)
-  })
-
-  it('keeps the Länder not read where the box does not say them', () => {
-    expect(homeHeadStatus({ kind: 'answered', text: null, notes: ['Salzburg'], open: false }, true)).toMatchObject({ notes: ['Salzburg'], text: null })
-  })
-})
-
-describe('the row of the level\'s list, and what the payload keeps', () => {
-  const me = (inr: number, deadline: string, topics?: string[]) => draftSummary({ inr, deadline, active: true, topics })
-  const ris = (id: string, deadline: string) => risConsultation({ id, deadline, active: true })
-  // A row as `/api/laender` sends it: the draft with the address of its page (`LandConsultationRow`).
-  const land = (id: string, deadline: string) => ({ land: 'sbg', id, title: id, deadline, active: true, startedAt: null, path: `/entwuerfe/salzburg/${id}` }) as unknown as LandConsultationRow
-
-  it('shows one row, the first of the level page\'s order', () => {
-    expect(HOME_PREVIEW_ROWS).toBe(1)
-    const rows = homeFirstRows([me(1, '2026-12-20'), me(2, '2026-12-12')], [ris('r', '2026-12-15')], [])
-    expect(rows).toHaveLength(1)
-    expect(rows[0]).toMatchObject({ kind: 'me', draft: { inr: 2 } })
-  })
-
-  it('keeps of each half its count and its soonest row, so the first of both is the first of either', () => {
-    const dashboard = { open: [me(1, '2026-12-20'), me(2, '2026-12-18'), me(3, '2027-01-05')], topicsAvailable: false }
-    const kept = homeMinisterialOf(dashboard)
-    expect(kept.open).toBe(3)
-    expect(kept.rows.map((d) => d.inr)).toEqual([2])
-    const risKept = homeRisOf({ items: [ris('a', '2026-12-30'), ris('b', '2026-12-14')] })
-    expect(risKept).toMatchObject({ open: 2, rows: [{ id: 'b' }] })
-    expect(homeFirstRows(kept.rows, risKept.rows, [])[0]).toMatchObject({ kind: 'ris', item: { id: 'b' } })
-  })
-
-  it('keeps the Länder\'s count, the Länder not read, and the soonest row', () => {
-    const kept = homeLaenderOf({ items: [land('x', '2026-12-30'), land('y', '2026-12-11')], sources: [] })
-    expect(kept.open).toBe(2)
-    expect(kept.unread).toHaveLength(9)
-    expect(kept.rows.map((r) => r.id)).toEqual(['y'])
-  })
-
-  it('keeps of „Vorhaben der EU" its count and the window that closes next', () => {
-    const r: EuFensterResponse = {
-      initiatives: [1, 2, 3].map((id) => ({ id, reference: null, actType: null, title: `Vorhaben ${id}`, titleIsGerman: true, topics: [], windows: [{ stage: 'PLANNING_WORKFLOW', start: '2026-11-01', end: `2026-12-2${id}` }] })),
-      cut: null,
-      portalUrl: 'https://portal.example',
-    }
-    const kept = homeFensterOf(r)
-    if (kept === 'unread') throw new Error('read')
-    expect(kept.total).toBe(3)
-    expect(kept.rows.map((x) => x.title)).toEqual(['Vorhaben 1'])
-    expect(homeFensterOf({ ...r, initiatives: null })).toBe('unread')
-  })
-})
-
-describe('the Bund\'s topics line', () => {
-  const open = [
-    draftSummary({ inr: 1, active: true, topics: ['Wirtschaft'] }),
-    draftSummary({ inr: 2, active: true, topics: ['Bildung', 'Wirtschaft'] }),
-    draftSummary({ inr: 3, active: true, topics: [] }),
-  ]
-
-  it('names each topic with its open Ministerialentwürfe, in the menu\'s order, „Noch ohne Thema" last', () => {
-    expect(HOME_TOPICS_LEAD_DE).toBe('Themen:')
-    expect(homeTopicLine(open).map((t) => [t.label, t.count])).toEqual([['Bildung', 1], ['Wirtschaft', 2], ['Noch ohne Thema', 1]])
-  })
-
-  it('links each to the Bund\'s running Begutachtungen under it, the list whose rows its number counts', () => {
-    const [bildung, , ohne] = homeTopicLine(open)
-    expect(bildung!.to).toEqual({ path: BUND_DRAFTS_PATH, query: { status: 'open', station: 'begutachtung', thema: 'Bildung' } })
-    expect(ohne!.to.query.thema).toBe('ohne')
-  })
-
-  it('is absent where the dashboard had no topics at hand', () => {
-    expect(homeMinisterialOf({ open, topicsAvailable: false }).topics).toEqual([])
-    expect(homeMinisterialOf({ open, topicsAvailable: true }).topics).toHaveLength(3)
-  })
-})
-
-describe('the EU\'s row', () => {
+describe('the EU\'s tile', () => {
   const count = (total: number, notes: string[] = [], empty: string | null = total ? null : 'Derzeit keine offene Frist'): LevelCount => ({ total, empty, notes })
 
   it('states the number „Vorhaben der EU" states, once answered', () => {
@@ -171,7 +72,7 @@ describe('the EU\'s row', () => {
   })
 })
 
-describe('the Bund\'s row', () => {
+describe('the Bund\'s tile', () => {
   it('states the number of „Alle N offenen Entwürfe" on /bund, by the same function', () => {
     expect(homeBundStatus('ready', 'ready', 10, 6)).toEqual({ kind: 'answered', text: '16 Entwürfe in Begutachtung', notes: [], open: true })
     expect(bundOpenTotal('ready', 'ready', 10, 6)).toBe(16)
@@ -194,7 +95,7 @@ describe('the Bund\'s row', () => {
   })
 })
 
-describe('the Länder\'s row', () => {
+describe('the Länder\'s tile', () => {
   const ok = (open: number, unread: LaenderOpenCount['unread'] = []): LaenderOpenCount => ({ open, unread })
 
   it('states the number of „Alle N offenen Entwürfe" on /laender, once answered', () => {
@@ -224,7 +125,7 @@ describe('the Länder\'s row', () => {
 
 describe('the number rule across the two pages', () => {
   /* The levels' pages read their heading's number through these functions too. */
-  it('gives the level pages\' headings and the rows one source each', () => {
+  it('gives the level pages\' headings and the tiles one source each', () => {
     const bund = readFileSync('app/pages/bund/index.vue', 'utf8')
     const laender = readFileSync('app/pages/laender/index.vue', 'utf8')
     const eu = readFileSync('app/pages/eu/index.vue', 'utf8')
@@ -235,13 +136,15 @@ describe('the number rule across the two pages', () => {
     expect(previewTotal('ready', { rows: [], total: 39, empty: null, notes: [] })).toBe(39)
   })
 
-  it('keeps no list in the homepage\'s payload: every count is late and transformed', () => {
+  it('keeps no list in the homepage\'s payload: every count is late and transformed to its count', () => {
     const page = readFileSync('app/pages/index.vue', 'utf8')
     expect(page).not.toMatch(/\buseFetch\b/)
     const fetches = [...page.matchAll(/useLateFetch</g)].length
     expect(fetches).toBe(4)
     expect([...page.matchAll(/transform: /g)].length).toBe(fetches)
     for (const key of page.matchAll(/key: '([^']+)'/g)) expect(key[1]).toBe('home')
+    // No row of a list on the homepage since its tiles (11.12.2026): the boxes stay on the levels' pages.
+    expect(page).not.toMatch(/<(BundOpenBox|LaenderOpenBox|EuPreviewBox|DoorRow)\b|rows:/)
   })
 })
 

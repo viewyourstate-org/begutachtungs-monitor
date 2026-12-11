@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * The box of the Bund's open drafts (11.12.2026, out of `/bund`): on
- * `/bund` under „Entwürfe" with the three that end next, and on
- * the homepage in the Bund's row with the first — one piece, so the
- * homepage looks like the list one click later and the two cannot drift.
+ * `/bund` under „Entwürfe" with the three that end next. It stood on the
+ * homepage too, with the first, until the homepage's tiles that day.
  * The caller cuts the rows (`draftRows`, `compareRowsByFrist`).
  *
  * The rows are the list's own (`EntryList` with its column line). Before

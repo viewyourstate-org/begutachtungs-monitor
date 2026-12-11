@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * The box of the Länder's open drafts (11.12.2026, out of `/laender`): on
- * `/laender` under „Entwürfe" with the three that end next, and
- * on the homepage in the Länder's row with the first — one piece, so the
- * homepage looks like the list one click later and the two cannot drift.
+ * `/laender` under „Entwürfe" with the three that end next. It stood on
+ * the homepage too, with the first, until the homepage's tiles that day.
  * The caller cuts the rows (`draftRows`, `compareRowsByFrist`).
  *
  * The rows are the list's own (`EntryList`), with no column
@@ -11,7 +10,7 @@
  * loading line stands in the rows' place; where no Land could be read the
  * failure does. Which Länder are not held in full and which could not be
  * read is said by the caller, once (under the choice „Land" on
- * `/laender`, in the row's notes on the homepage), and not repeated here;
+ * `/laender`, in the tile's notes on the homepage), and not repeated here;
  * the words for none are true for what was read (`laenderOpenEmptyDe`).
  */
 import { LAND_CODES } from '#shared/utils/laender'

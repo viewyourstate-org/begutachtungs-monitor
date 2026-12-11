@@ -24,7 +24,7 @@
  * words; and the number in the heading's link („Alle 39 …") only once its
  * source answered, the number the linked list states for the same set, by
  * the function that list counts with (`anliegenOpenCount`, `euFensterView`,
- * `euEciListView`, `euUmsetzungRunningCount`). The homepage's row of a
+ * `euEciListView`, `euUmsetzungRunningCount`). The homepage's tile of a
  * level states the same number by the same function (`fensterPreview`,
  * `bundOpenTotal`, `laenderOpenCountOf`), so the two cannot drift.
  *
@@ -405,7 +405,7 @@ export function previewBoxState(state: HalfState, preview: LevelPreview<unknown>
 
 /**
  * A preview without its rows: what the homepage keeps of the same answer
- * (`transform`), so its row states the number the level's heading states,
+ * (`transform`), so its tile states the number the level's heading states,
  * by the same function, and its payload carries no list.
  */
 export type LevelCount = { total: number; empty: string | null; notes: string[] } | 'unread'

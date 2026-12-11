@@ -664,10 +664,10 @@ the reasoning in full stands in that component's header comment.
   the EU's each list's rows (`EuPreviewBox` with `EuUmsetzungRows`,
   `EuFensterRows`, `EuEciRows`, which the lists draw too). Until
   11.12.2026 the EU's were the site search's short rows (`SearchHitList`,
-  no column line), so a preview looked unlike the list one click later;
-  the homepage's EU row shows the same box with one row. A preview
+  no column line), so a preview looked unlike the list one click later.
+  A preview
   follows the rules the homepage's boxes and doors had (`docs/decisions/lists.md`,
-  „A level's row states the number its page states"): the list's loading line in the rows' place, a failure as a
+  „A level's tile states the number its page states"): the list's loading line in the rows' place, a failure as a
   gap sentence with the way to ask again, none in words; the number in
   the heading's link only once its source answered, the one the linked
   list states for the same set, by the function it counts with; a Land
@@ -675,8 +675,8 @@ the reasoning in full stands in that component's header comment.
   head („Where a list says what it lacks", below), never a number. Every source is asked through `useLateFetch` under
   the page's key, so a cold one holds the render two seconds at most, and
   keeps only its preview in the payload (`transform`). The homepage names
-  the three pages in a row each, with the heading's number of the open
-  set (`docs/decisions/lists.md`, „The homepage explains the header"). The lists:
+  the three pages in a tile each, with the heading's number of the open
+  set (`docs/decisions/lists.md`, „The homepage is search first"). The lists:
   `/bund/entwuerfe`, `/bund/anliegen`, `/eu/vorhaben`, `/eu/anliegen`,
   `/laender/alle` and `/laender/<slug>`; „EU-Recht in Österreich" keeps
   `/eu-recht`. Each of them carries one back link above its title to its
@@ -700,6 +700,22 @@ the reasoning in full stands in that component's header comment.
   the wrong word for the EU's list, the Länder had no switch, and a third
   page that belongs to no one level could not stand in it (both under
   „Rejected alternatives").
+- **The homepage's tiles carry an arrow** (maintainer, 11.12.2026;
+  `app/pages/index.vue`). A tile per level is a white sheet with a
+  hairline, `rounded-2xl`, one link: the level's name, an `h2` in the
+  heading serif and link blue, stretched over the tile (`::after`), as
+  `DoorRow` stretches its label. At the name's line's right end an arrow
+  (`i-lucide-arrow-right`, `aria-hidden`). It revises „No „→" on the row"
+  (16.11.2026, `DoorRow`) for the tiles only: in a row of the list grammar
+  blue, bold, the hover's underline and the lines around it said that it
+  leads somewhere; set as a name over a sheet with a sentence and a chip
+  under it, the level names no longer read as clickable. The door on
+  `/bund` keeps its row without an arrow. Hover as a bordered sheet: the
+  edge darkens (`hover-edge`), the ground takes the ink tint laid on the
+  surface (`hover-on-surface`), the name underlines at 2 px; the edge
+  darkens on keyboard focus too. No shadow: the site gives one only to
+  what floats over the page (`SiteFeedbackButton`), so neither the tiles
+  nor the homepage's search field carry one, as the mock had.
 - **`/wege` has a heading per level and a box per table** (maintainer,
   11.12.2026, after a mock; `WegeView`). Each level is a section under its
   word as an h2 („EU", „Bund", „Länder", `section-heading`), and each table

@@ -1,57 +1,22 @@
 <script setup lang="ts">
 /**
- * The homepage (10.12.2026): the header explained. The head as before —
- * the promise, the search, the ways to follow —, then one row per header
- * item in its order (EU, Bund, Länder, Wege, Daten), each with its
- * sentence, and for the three levels what is open there now, the number
- * the level's page states (`app/utils/home.ts`).
- *
- * Until then the page had two chapters by level, „Jetzt mitreden" and „Was
- * daraus wurde", with the open lists, the doors and the newest laws: the
- * three levels stood twice, on a page 5,139 px tall at 1,280 px and
- * 9,168 px on a phone. Each list now stands on its level's page, one click
- * away, with the same words and rules (`app/utils/levelPages.ts`).
- *
- * WHAT A LEVEL'S ROW CARRIES (11.12.2026): under its number and sentence
- * the first row of the level's own list, in the box its page draws, by
- * the same component (`EuPreviewBox`, `BundOpenBox`, `LaenderOpenBox`):
- * the homepage looks like the list one click later. The box stands in the
- * page's words while the answer is on its way or after a failure, and the
- * row's head then says nothing (`homeHeadStatus`): one place for each
- * fact. The Bund's row carries its topics line above the box. Wege and
- * Daten stand apart under the levels, as background.
+ * The homepage (11.12.2026, „H"): search first. The promise, who may take
+ * part, the search, a tile per level with what is open there now, and one
+ * quiet line with the background pages and the ways to follow; nothing
+ * else. Why, and what it replaced: `app/utils/home.ts`.
  *
  * THE ANSWERS COME LATE (`useLateFetch`): the server waits two seconds at
- * most for each, and a box whose answer missed the deadline stands in its
+ * most for each, and a tile whose answer missed the deadline stands in its
  * loading words until the browser has asked again. Each keeps only its
- * count, its notes and the row that ends next (`transform`, `homeFensterOf`,
- * `homeMinisterialOf`, `homeRisOf`, `homeLaenderOf`), so the page's
- * payload carries no list. The budgets are the level pages' own.
+ * count and its notes (`transform`), so the page's payload carries no
+ * list. The budgets are the level pages' own.
  */
-import type { DashboardPayload, EuFensterResponse, LaenderResponse, LandConsultation, RisConsultation, RisConsultationsResponse } from '#shared/types'
+import type { DashboardPayload, EuFensterResponse, LaenderResponse, RisConsultationsResponse } from '#shared/types'
 import { MAX_LIST_QUERY_CHARS } from '#shared/utils/queryParams'
 import { useLateFetch } from '~/composables/useLateFetch'
 import { halfState } from '~/utils/draftFilters'
-import { viewOfRow } from '~/utils/entryView'
-import type { EuFensterRowView } from '~/utils/euFenster'
-import {
-  HOME_DE,
-  HOME_LEVEL_ROWS,
-  HOME_MORE_ROWS,
-  HOME_TOPICS_LEAD_DE,
-  homeBundStatus,
-  homeEuStatus,
-  homeFensterOf,
-  homeFirstRows,
-  homeHeadStatus,
-  homeLaenderOf,
-  homeLaenderStatus,
-  homeMinisterialOf,
-  homeRisOf,
-  homeTopicRedirect,
-  type HomeMinisterial,
-} from '~/utils/home'
-import { EU_BLOCKS_DE, levelCountOf, previewBoxState, type LaenderOpenCount, type LevelPreview } from '~/utils/levelPages'
+import { HOME_DE, HOME_MORE_LINKS, HOME_TILES, homeBundStatus, homeEuStatus, homeLaenderStatus, homeTopicRedirect } from '~/utils/home'
+import { fensterPreview, laenderOpenCountOf, levelCountOf, type LaenderOpenCount, type LevelCount } from '~/utils/levelPages'
 import { SEARCH_DE } from '~/utils/siteSearch'
 
 definePageMeta({
@@ -95,71 +60,46 @@ useHead({
   }],
 })
 
-/* The EU: the Commission's open windows, as `/eu` counts them, and the
- * one that closes next, as „Vorhaben der EU" draws it. */
-const fenster = useLateFetch<LevelPreview<EuFensterRowView>, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
+/* The EU: the Commission's open windows, as `/eu` counts them. */
+const fenster = useLateFetch<LevelCount, EuFensterResponse>('/api/eu-recht/fenster', () => ({}), {
   timeout: 20000,
   key: 'home',
-  transform: homeFensterOf,
+  transform: (r) => levelCountOf(fensterPreview(r)),
 })
 /* The Bund: the open Ministerialentwürfe and the RIS Verordnungsentwürfe,
- * each half's count, as `/bund` sums them (`bundOpenTotal`), and its row
- * that ends next; the Ministerialentwürfe bring the topics line. An
+ * each half's count alone, as `/bund` sums them (`bundOpenTotal`). An
  * object, never a bare number: a zero would read as „not there yet". */
-const ministerial = useLateFetch<HomeMinisterial, DashboardPayload>('/api/dashboard', () => ({}), {
+const ministerial = useLateFetch<{ open: number }, DashboardPayload>('/api/dashboard', () => ({}), {
   timeout: 10000,
   key: 'home',
-  transform: homeMinisterialOf,
+  transform: (r) => ({ open: r.open.length }),
 })
-const ris = useLateFetch<{ open: number; rows: RisConsultation[] }, RisConsultationsResponse>('/api/ris-drafts', () => ({ status: 'open' }), {
+const ris = useLateFetch<{ open: number }, RisConsultationsResponse>('/api/ris-drafts', () => ({ status: 'open' }), {
   timeout: 6000,
   key: 'home',
-  transform: homeRisOf,
+  transform: (r) => ({ open: r.items.length }),
 })
 /* The Länder: the running Begutachtungen of all nine and the Länder that
- * could not be read, as `/laender` counts them, and the row that ends next. */
-const laender = useLateFetch<LaenderOpenCount & { rows: LandConsultation[] }, LaenderResponse>('/api/laender', () => ({}), {
+ * could not be read, as `/laender` counts them. */
+const laender = useLateFetch<LaenderOpenCount, LaenderResponse>('/api/laender', () => ({}), {
   timeout: 6000,
   key: 'home',
-  transform: homeLaenderOf,
+  transform: laenderOpenCountOf,
 })
 
-const euState = computed(() => halfState(true, fenster.data.value, fenster.error.value))
-const meState = computed(() => halfState(true, ministerial.data.value, ministerial.error.value))
-const risState = computed(() => halfState(true, ris.data.value, ris.error.value))
-const laenderState = computed(() => halfState(true, laender.data.value, laender.error.value))
-
-/* The heads: the number only; the box says the rest (`homeHeadStatus`).
- * The Länder not read stay in the row's notes — their page names them
- * under its choice „Land", which the homepage does not have. */
-const statuses = computed(() => ({
-  eu: homeHeadStatus(homeEuStatus(euState.value, fenster.data.value ? levelCountOf(fenster.data.value) : null), false),
-  bund: homeHeadStatus(homeBundStatus(meState.value, risState.value, ministerial.data.value?.open ?? 0, ris.data.value?.open ?? 0), false),
-  laender: homeHeadStatus(homeLaenderStatus(laenderState.value, laender.data.value), true),
-}))
-
-/* THE BOXES, each its level page's, with the row that ends next. */
-const EU_WINDOWS = EU_BLOCKS_DE.find((b) => b.id === 'eu-vorhaben')!
-const euBox = computed(() => {
-  const preview = fenster.data.value && fenster.data.value !== 'unread' ? fenster.data.value : null
-  return {
-    list: { kind: 'fenster' as const, rows: preview?.rows ?? [] },
-    state: previewBoxState(euState.value, fenster.data.value, EU_WINDOWS),
-    empty: preview?.empty ?? null,
-    notes: preview?.notes ?? [],
+const tiles = computed(() => {
+  const status = {
+    eu: homeEuStatus(halfState(true, fenster.data.value, fenster.error.value), fenster.data.value),
+    bund: homeBundStatus(
+      halfState(true, ministerial.data.value, ministerial.error.value),
+      halfState(true, ris.data.value, ris.error.value),
+      ministerial.data.value?.open ?? 0,
+      ris.data.value?.open ?? 0,
+    ),
+    laender: homeLaenderStatus(halfState(true, laender.data.value, laender.error.value), laender.data.value),
   }
+  return HOME_TILES.map((tile) => ({ ...tile, status: status[tile.id] }))
 })
-const bundShown = computed(() => homeFirstRows(ministerial.data.value?.rows ?? [], ris.data.value?.rows ?? [], []).map(viewOfRow))
-const laenderShown = computed(() => homeFirstRows([], [], laender.data.value?.rows ?? []).map(viewOfRow))
-const laenderRetrying = computed(() => laender.status.value === 'pending')
-const laenderUnreadable = computed(() => (laenderState.value === 'ready' ? laender.data.value?.unread.length ?? 0 : 0))
-/* „Erneut versuchen" in the Bund's box asks each half that failed again, as on `/bund`. */
-function retryBund() {
-  if (meState.value === 'failed') ministerial.refresh()
-  if (risState.value === 'failed') ris.refresh()
-}
-/* The topics line: only where the dashboard had the topics at hand (`homeMinisterialOf`). */
-const topics = computed(() => ministerial.data.value?.topics ?? [])
 
 /* The way in for whoever arrives with a subject, not a date: the site
  * search (`/suche`, 17.11.2026), which answers per list. A plain GET form,
@@ -173,117 +113,113 @@ function submitSearch() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl">
-    <header>
-      <h1 class="page-title">
-        {{ HOME_DE.h1 }}
+  <div class="mx-auto w-full max-w-4xl pt-4 sm:pt-12">
+    <header class="text-center">
+      <!-- One h1 in two lines (11.12.2026), so a screen reader and a search
+           engine read the whole sentence; the second smaller, in the
+           h1's weight and the secondary ink (8.2:1 on the page). -->
+      <h1 class="page-title leading-tight sm:text-[2.6rem]">
+        {{ HOME_DE.h1.promise }}
+        <span class="mt-2 block text-[0.6em] text-ink-secondary">{{ HOME_DE.h1.more }}</span>
       </h1>
       <!-- No link in the lede (18.09.2026): a promise is not navigation.
            „abgeben kann sie jede und jeder" (14.11.2026) answers „Betrifft
-           mich das?" once, for a reader arriving cold. What became of the
-           drafts, its third sentence until 11.12.2026, the rows below
-           show. -->
-      <p class="mt-3 text-ink-secondary">
-        {{ HOME_DE.lede.join(' ') }}
+           mich das?" once, for a reader arriving cold. -->
+      <p class="mx-auto mt-4 max-w-prose text-ink-secondary sm:text-lg">
+        {{ HOME_DE.lede }}
       </p>
-
-      <!-- On submit, not on input: a page change per keystroke takes the
-           cursor out of the word (WCAG 3.2.2). Full width, in the search
-           page's words (`SEARCH_DE.field`); the placeholder counts nothing,
-           the answers come per list. -->
-      <form
-        action="/suche"
-        method="get"
-        role="search"
-        class="mt-6 flex gap-2"
-        @submit.prevent="submitSearch"
-      >
-        <UInput
-          v-model="searchTerm"
-          name="q"
-          type="search"
-          :maxlength="MAX_LIST_QUERY_CHARS"
-          icon="i-lucide-search"
-          :placeholder="`${SEARCH_DE.field} …`"
-          :aria-label="SEARCH_DE.field"
-          class="min-w-0 flex-1"
-          :ui="{ base: 'min-h-target' }"
-        />
-        <!-- Below `sm` the search's sign alone, square, so the field keeps
-             the width; the word stays the button's name at every width. -->
-        <UButton type="submit" color="neutral" variant="outline" class="min-h-target justify-center max-sm:min-w-11">
-          <UIcon name="i-lucide-search" class="size-5 sm:hidden" aria-hidden="true" />
-          <span class="max-sm:sr-only">{{ SEARCH_DE.submit }}</span>
-        </UButton>
-      </form>
-
-      <!-- The account-free alert tier, in the header since 18.09.2026: a
-           line about the page, and it touches no endpoint, so no failed
-           answer can take it down. -->
-      <div class="mt-4">
-        <SubscribeLinks />
-      </div>
     </header>
 
-    <!-- THE HEADER EXPLAINED (10.12.2026): a row per item, in its order.
-         The levels' labels are headings (`h2`, 11.12.2026): each row now
-         carries a box whose rows are `h3`, as on the level's page. -->
-    <ul role="list" class="mt-10">
-      <DoorRow
-        v-for="(row, i) in HOME_LEVEL_ROWS"
-        :key="row.id"
-        :label="row.label"
-        :href="row.href"
-        :note="row.note"
-        :status="statuses[row.id]"
-        label-tag="h2"
-        :class="i === 0 && 'border-t'"
-      >
-        <!-- The first row of the level's own list, in its page's box. -->
-        <EuPreviewBox
-          v-if="row.id === 'eu'"
-          :list="euBox.list"
-          :state="euBox.state"
-          :empty="euBox.empty"
-          :notes="euBox.notes"
-          @retry="fenster.refresh()"
-        />
-        <template v-else-if="row.id === 'bund'">
-          <!-- Above the box, under the sentence: under the box it read as
-               the first draft's topics. Only the Ministerialentwürfe carry
-               Parliament's topics, so the line is the Bund's, and needs
-               no label of its own. -->
-          <p v-if="topics.length" class="mb-3 text-sm text-ink-secondary">
-            {{ HOME_TOPICS_LEAD_DE }}
-            <template v-for="(t, k) in topics" :key="t.label">
-              <NuxtLink :to="t.to" class="link-inline">{{ t.label }}</NuxtLink>&nbsp;<span class="tabular-nums">{{ t.count }}</span><template v-if="k < topics.length - 1"> · </template>
-            </template>
-          </p>
-          <BundOpenBox :entries="bundShown" :ministerial="meState" :ris="risState" :heading-level="3" @retry="retryBund()" />
-        </template>
-        <LaenderOpenBox
-          v-else
-          :entries="laenderShown"
-          :state="laenderState"
-          :unreadable="laenderUnreadable"
-          :retrying="laenderRetrying"
-          :heading-level="3"
-          @retry="laender.refresh()"
-        />
-      </DoorRow>
-    </ul>
+    <!-- On submit, not on input: a page change per keystroke takes the
+         cursor out of the word (WCAG 3.2.2). Full width, in the search
+         page's words (`SEARCH_DE.field`); the placeholder counts nothing,
+         the answers come per list. The page's first thing to do, so the
+         largest: 56 px, a pill. An edge, no shadow: the site's one shadow
+         is for what floats over the page (`SiteFeedbackButton`). -->
+    <form
+      action="/suche"
+      method="get"
+      role="search"
+      class="mt-8 flex gap-2"
+      @submit.prevent="submitSearch"
+    >
+      <UInput
+        v-model="searchTerm"
+        name="q"
+        type="search"
+        size="xl"
+        :maxlength="MAX_LIST_QUERY_CHARS"
+        icon="i-lucide-search"
+        :placeholder="`${SEARCH_DE.field} …`"
+        :aria-label="SEARCH_DE.field"
+        class="min-w-0 flex-1"
+        :ui="{ base: 'h-14 rounded-full ps-12 pe-5', leading: 'ps-5' }"
+      />
+      <!-- Below `sm` the search's sign alone, round, so the field keeps
+           the width; the word stays the button's name at every width. -->
+      <UButton type="submit" color="neutral" variant="outline" size="xl" class="h-14 justify-center rounded-full px-6 max-sm:w-14 max-sm:px-0">
+        <UIcon name="i-lucide-search" class="size-5 sm:hidden" aria-hidden="true" />
+        <span class="max-sm:sr-only">{{ SEARCH_DE.submit }}</span>
+      </UButton>
+    </form>
 
-    <!-- Wege and Daten (11.12.2026): background to the levels, not a level,
-         so apart under them and quieter — no rule, no number, two columns
-         from `md`. Words and addresses from the header's registry. -->
-    <ul role="list" class="mt-8 grid gap-x-8 gap-y-4 md:grid-cols-2">
-      <li v-for="row in HOME_MORE_ROWS" :key="row.id">
-        <NuxtLink :to="row.href" class="link-quiet font-semibold">{{ row.label }}</NuxtLink>
-        <p class="mt-0.5 text-sm text-ink-secondary">
-          {{ row.note }}
+    <!-- A TILE PER LEVEL (11.12.2026), in the header's order. One `<a>`:
+         the name's link is stretched over the tile by its `::after`, so the
+         sentence and the count lie under it while the link's name stays
+         the level's (as `DoorRow`). The arrow says the tile leads on: as a
+         row of a list a bare name in blue read as a door, as a name over a
+         sheet it no longer did (`docs/decisions/ui.md`). From `md` the
+         tiles share their rows (`subgrid`), so the three counts stand on
+         one line whatever the sentences' length; a note stands under its
+         count. -->
+    <ul role="list" class="mt-10 grid gap-3 md:grid-cols-3 md:gap-y-0">
+      <li
+        v-for="tile in tiles"
+        :key="tile.id"
+        class="group relative rounded-2xl border border-hairline bg-surface p-5 hover:border-hover-edge hover:bg-hover-on-surface has-[a:focus-visible]:border-hover-edge md:row-span-4 md:grid md:grid-rows-subgrid md:gap-y-0"
+      >
+        <h2 class="flex items-center justify-between gap-3 text-2xl font-semibold">
+          <NuxtLink :to="tile.href" class="link-quiet after:absolute after:inset-0 after:rounded-2xl group-hover:underline group-hover:decoration-2">
+            {{ tile.label }}
+          </NuxtLink>
+          <UIcon name="i-lucide-arrow-right" class="size-5 shrink-0 text-link" aria-hidden="true" />
+        </h2>
+        <p class="mt-1.5 text-sm text-ink-secondary">
+          {{ tile.note }}
         </p>
+        <!-- What is open there now, at the tile's foot: the count as the
+             lists' chip (`EntryState`, as `DoorRow` draws it), the loading
+             words, or the gap sentence. „Derzeit kein …" is plain text:
+             nothing to act on. -->
+        <div class="pt-4 text-sm">
+          <GapNote v-if="tile.status.kind === 'failed'" :text="tile.status.text" class="text-ink-muted" />
+          <p v-else-if="tile.status.kind === 'loading'" class="text-ink-muted">
+            {{ tile.status.text }}
+          </p>
+          <div v-else-if="tile.status.open && tile.status.text" class="w-fit">
+            <EntryState :state="{ label: tile.status.text, detail: null, tone: 'neutral', actionable: true }" />
+          </div>
+          <p v-else-if="tile.status.text" class="tabular-nums text-ink-secondary">
+            {{ tile.status.text }}
+          </p>
+        </div>
+        <div v-if="tile.status.kind === 'answered' && tile.status.notes.length" class="text-sm">
+          <GapNote v-for="n in tile.status.notes" :key="n" :text="n" class="mt-1 text-ink-muted" />
+        </div>
       </li>
     </ul>
+
+    <!-- The background to the levels, quiet: how a law comes about and the
+         data, links set apart by a gap, not a dot (`docs/decisions/ui.md`);
+         under them the ways to follow (`SubscribeLinks`), its label
+         centred, its list in the column when open. It touches no endpoint,
+         so no failed answer can take it down. -->
+    <ul role="list" class="mt-8 flex flex-wrap justify-center gap-x-6 text-sm">
+      <li v-for="link in HOME_MORE_LINKS" :key="link.href">
+        <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
+      </li>
+    </ul>
+    <SubscribeLinks class="[&>summary]:mx-auto" />
 
     <!-- NO credit line of its own (03.10.2026): nothing here is a document
          and nothing shown is marked or classified by us; the footer's

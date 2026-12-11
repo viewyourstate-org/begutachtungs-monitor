@@ -2,7 +2,7 @@
  * A door (16.11.2026): a row that leads to a list and says what is open
  * behind it, in the words of that list (`DoorRow`). The homepage's doors
  * stood here until 10.12.2026, grouped by level under „Jetzt mitreden";
- * the homepage now has a row per level (`app/utils/home.ts`), and the
+ * the homepage now has a tile per level (`app/utils/home.ts`), and the
  * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`):
  * „Stellung nehmen im Parlament" under the Bund's drafts.
  *

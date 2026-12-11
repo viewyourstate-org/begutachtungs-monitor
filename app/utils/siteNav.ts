@@ -1,8 +1,8 @@
 /**
  * The header's five items (10.12.2026): the levels top down, then „Wege"
  * and „Daten" — their words and addresses in one place, read by the header
- * (`AppHeader`) and by the homepage, which explains each in a row
- * (`app/utils/home.ts`). Where an item is current stays the header's.
+ * (`AppHeader`) and by the homepage, a tile per level and a link each
+ * for the other two (`app/utils/home.ts`). Where an item is current stays the header's.
  *
  * Pure module: `tests/home.test.ts`.
  */

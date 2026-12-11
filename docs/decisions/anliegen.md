@@ -38,8 +38,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   of „Entwürfe des Bundes" led to it (`LevelDoors`), and for some hours
   before that the two pages were the halves of a switch „Entwürfe |
   Anliegen" above the title (`docs/decisions/ui.md`). Until 10.12.2026 a
-  door on the homepage under „Bund" led to it too; the homepage's row
-  „Bund" now names the Anliegen in its sentence.
+  door on the homepage under „Bund" led to it too; the homepage's tile
+  „Bund" now names the Anliegen an den Bund in its sentence.
 - **Why it is built although Parliament shows the same items:** the aim is
   one place from lawmaking to raising one's voice. The memo recommended
   linking only; the maintainer decided otherwise (14.11.2026).

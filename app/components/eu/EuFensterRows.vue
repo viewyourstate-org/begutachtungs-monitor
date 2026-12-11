@@ -1,10 +1,9 @@
 <script setup lang="ts">
 /**
  * The rows of „Vorhaben der EU" with their column header (11.12.2026, out
- * of `EuFensterList`): the list itself, the preview on `/eu` and the EU's
- * row on the homepage draw the same rows under the same labels, so a
- * preview looks like the list one click later — `EntryList`'s part for
- * the drafts' lists.
+ * of `EuFensterList`): the list itself and the preview on `/eu` draw the
+ * same rows under the same labels, so a preview looks like the list one
+ * click later — `EntryList`'s part for the drafts' lists.
  *
  * The header stands over rows and over the loading line that holds their
  * place; the loading line or the failure stands in the rows' place
