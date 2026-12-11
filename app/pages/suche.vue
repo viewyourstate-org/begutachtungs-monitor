@@ -30,9 +30,16 @@
  * page reads no choice of sources: the Bund's and the Länder's drafts are
  * two answers now, as they are two pages, so an old link's `?quellen=` is
  * neither read nor carried on, and every answer stands.
+ *
+ * BEFORE A TERM (11.12.2026): under the hint, the lists the answers come
+ * from, a column per level in the answers' order, each a link to its list
+ * (`searchGroupPlainLink`). The empty page was the homepage's field
+ * without its tiles; now it shows where the answers will come from and
+ * says the one search it does not do, the Bund's full text. Links only, no
+ * counts: nothing to load, so nothing that can fail.
  */
 import { MAX_LIST_QUERY_CHARS, firstQueryValue } from '#shared/utils/queryParams'
-import { SEARCH_DE, SEARCH_DRAFT_SOURCES, SEARCH_LEVELS, SEARCH_MIN_LEN, SEARCH_TYPING_MS, searchGroup } from '~/utils/siteSearch'
+import { SEARCH_DE, SEARCH_DRAFT_SOURCES, SEARCH_LEVELS, SEARCH_MIN_LEN, SEARCH_TYPING_MS, searchGroup, searchGroupPlainLink } from '~/utils/siteSearch'
 
 const route = useRoute()
 
@@ -104,6 +111,21 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
       </form>
       <p v-if="!query" class="mt-4 text-sm text-ink-muted">{{ SEARCH_DE.hint }}</p>
     </header>
+
+    <section v-if="!query" aria-labelledby="suche-listen" class="mt-12">
+      <h2 id="suche-listen" class="text-lg font-semibold">{{ SEARCH_DE.lists.heading }}</h2>
+      <div class="mt-4 grid gap-6 md:grid-cols-3">
+        <div v-for="{ level, heading, groups } in SEARCH_LEVELS" :key="level">
+          <h3 class="font-semibold text-ink">{{ heading }}</h3>
+          <ul role="list" class="mt-1 space-y-1 text-sm">
+            <li v-for="group in groups" :key="group.id">
+              <NuxtLink :to="searchGroupPlainLink(group)" class="inline-flex min-h-target items-center py-1 link-quiet">{{ group.heading }}</NuxtLink>
+              <p v-if="group.id === 'bund-entwuerfe'" class="mb-2 text-ink-muted">{{ SEARCH_DE.lists.fullText }}</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <template v-if="query">
       <section v-for="{ level, heading } in SEARCH_LEVELS" :key="level" :aria-labelledby="`suche-${level}`" class="page-section">

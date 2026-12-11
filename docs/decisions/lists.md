@@ -586,6 +586,13 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     „Abgelaufen" when only that tab holds a hit. The tab is derived from
     the answer, not set by a watcher, so the server render and hydration
     agree.
+  - **Before a term the page lists where the answers come from** (11.12.2026):
+    a column per level in the answers' order, each list's name a link to
+    it without a term, and under the Bund's drafts the one search this page
+    does not do, the full text. Links only, no counts, so nothing loads and
+    nothing can fail. Rejected: example terms as links, because choosing
+    them is an editorial act and a term that stops matching leads to an
+    empty answer.
   - **The term is never stored:** the page-view count keeps the path alone
     (class `suche`). Result pages are `noindex`.
   - Rejected: a scope dropdown beside the field, because it asks for the

@@ -66,6 +66,16 @@ export const SEARCH_DE = {
   /** The two kinds a level's pages list, true at every level (10.12.2026; the words of the levels' switch „Entwürfe | Anliegen" while it stood). */
   field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
+  /**
+   * Before a term, under the hint: the lists the answers come from, by level
+   * as the answers stand (11.12.2026), so the empty page shows the answer's
+   * shape and where each list lives.
+   */
+  lists: {
+    heading: 'Die Suche antwortet aus diesen Listen',
+    /** Under the Bund's drafts: the one search this page does not do. */
+    fullText: 'Im Volltext der laufenden Begutachtungen sucht nur die Liste selbst.',
+  },
   /** Before a term: what one can type. */
   hint: 'Ein Wort genügt: ein Thema, ein Gesetz oder eine Nummer wie „132/ME“. Die Treffer erscheinen beim Tippen.',
   count,
@@ -140,6 +150,11 @@ export function searchGroup(id: SearchGroupId): SearchGroup {
 /** The link under a group's answer: its list with the term set. */
 export function searchGroupLink(group: SearchGroup, q: string): { path: string; query: Record<string, string>; hash?: string } {
   return { path: group.path, query: { q, ...group.query }, ...(group.anchor ? { hash: `#${group.anchor}` } : {}) }
+}
+
+/** A list without a term, as the empty page links it: its page, at the list, with what it carries beside the term. */
+export function searchGroupPlainLink(group: SearchGroup): { path: string; query: Record<string, string>; hash?: string } {
+  return { path: group.path, query: { ...group.query }, ...(group.anchor ? { hash: `#${group.anchor}` } : {}) }
 }
 
 /**
