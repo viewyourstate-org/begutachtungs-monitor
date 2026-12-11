@@ -1410,7 +1410,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
       id: 'anliegen-volksbegehren',
       label: 'Volksbegehren',
       note: 'der Nationalrat muss es in Fristen behandeln',
-      noteLink: { label: 'Weg zum Gesetz', href: `${wegHref('volksbegehren')}#weg-volksbegehren` },
+      noteLink: { label: 'Weg zum Gesetz', href: wegHref('volksbegehren') },
       notFollowed: null,
       gap: VOLKSBEGEHREN_GAP,
       cells: anliegenCells('durch', 'teils', 'stellungnahme', 'durch'),
@@ -1748,9 +1748,20 @@ export function isWegId(value: unknown): value is WegId {
   return typeof value === 'string' && (WEG_IDS as readonly string[]).includes(value)
 }
 
-/** The page with a row marked: `/wege?weg=gesetz`, `/wege?weg=eu-richtlinie`. */
+/** A row's anchor on the page, the id of whichever form of the row is shown (`WegMatrix`): `weg-gesetz`. */
+export function wegRowAnchor(id: string): string {
+  return `weg-${id}`
+}
+
+/**
+ * The page opened at a row: `/wege?weg=gesetz#weg-gesetz`. `?weg=` marks
+ * the row, the anchor brings it into view. Until 11.12.2026 the address
+ * carried the query alone, so a reader who came from a draft's page
+ * landed at the top of the page with the marked row some thousand pixels
+ * below; only one link, written by hand, had the anchor.
+ */
 export function wegHref(id: WegId | EuWegId): string {
-  return `${WEGE_PATH}?weg=${id}`
+  return `${WEGE_PATH}?weg=${id}#${wegRowAnchor(id)}`
 }
 
 /**

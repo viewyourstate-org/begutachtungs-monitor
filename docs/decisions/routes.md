@@ -105,8 +105,9 @@ not yet followed, or the EU cycle, starts there.
   country's page, and that page opened with one line of its card, „EU-Recht", that
   only linked back to the EU's page and the list of drafts that carry out
   EU law (`WEG_SEAMS`); with the EU's tables in its place the line went.
-  `?weg=` selects a row (`wegSelected`); `wegHref` leads each id to the
-  page, and the EU object pages' state cards lead to their row where their
+  `?weg=` selects a row (`wegSelected`); `wegHref` leads each id to its
+  row on the page, with the row's anchor, so the page opens there
+  (11.12.2026), and the EU object pages' state cards lead to their row where their
   kind is read (`euWegFor`), to the EU's group otherwise.
 - **The graphic shows every route that exists, the monitor follows
   fewer.** A route that is not followed stands in the graphic as „nicht im

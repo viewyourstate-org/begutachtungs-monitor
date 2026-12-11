@@ -40,6 +40,7 @@ import {
   wegGroups,
   wegHeaderLabel,
   wegHref,
+  wegRowAnchor,
   wegLegend,
   wegMatrixRows,
   wegSelected,
@@ -321,7 +322,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     expect(wegCellLabel(vb, 'stellungnahme')).toBe('Stellungnahme möglich')
     expect(vb.stationLabels?.eingebracht).toBe('Eingelangt')
     // Its way to a law is the national row, linked, not repeated.
-    expect(vb.noteLink?.href).toBe(`${wegHref('volksbegehren')}#weg-volksbegehren`)
+    expect(vb.noteLink?.href).toBe(wegHref('volksbegehren'))
     // The Petition an den Bundesrat (§ 25 GO-BR): its rail's own names for two columns, the plenary only after a report.
     const br = rowOf(ANLIEGEN_MATRIX, 'anliegen-petition-bundesrat')
     expect(br.cells).toEqual({ eingebracht: 'durch', 'erste-lesung': 'entfaellt', ausschuss: 'stellungnahme', nationalrat: 'teils' })
@@ -515,8 +516,17 @@ describe('wegFor', () => {
       expect(url.pathname, id).toBe(WEGE_PAGE.path)
       expect(wegSelected(WEGE_PAGE, url.searchParams.get('weg')), id).toBe(id)
     }
-    expect(wegHref('gesetz')).toBe('/wege?weg=gesetz')
-    expect(wegHref('eu-richtlinie')).toBe('/wege?weg=eu-richtlinie')
+    expect(wegHref('gesetz')).toBe('/wege?weg=gesetz#weg-gesetz')
+    expect(wegHref('eu-richtlinie')).toBe('/wege?weg=eu-richtlinie#weg-eu-richtlinie')
+  })
+
+  it('opens the page at the row: every link carries the anchor of the row it marks (11.12.2026)', () => {
+    // Without it a reader from a draft's page landed at the top, the marked row far below.
+    for (const id of [...WEG_IDS, ...EU_WEG_IDS]) {
+      const url = new URL(wegHref(id), 'https://example.invalid')
+      expect(url.hash, id).toBe(`#${wegRowAnchor(url.searchParams.get('weg')!)}`)
+    }
+    expect(wegRowAnchor('gesetz')).toBe('weg-gesetz')
   })
 })
 

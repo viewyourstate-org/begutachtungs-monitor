@@ -57,7 +57,7 @@
  *
  * All copy is in `app/utils/wege.ts`.
  */
-import { WEGE_COPY, type WegCell, type WegMatrix, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegStationLabel } from '~/utils/wege'
+import { WEGE_COPY, type WegCell, type WegMatrix, wegCellHref, wegCellLabel, wegCellLinkName, wegCellLinkRest, wegHeaderLabel, wegRowAnchor, wegStationLabel } from '~/utils/wege'
 import { WEG_MARK_CLASS, WEG_MARK_GLYPH, WEG_SUBSECTION_HEAD } from '~/utils/wegeMarks'
 
 defineProps<{
@@ -98,6 +98,35 @@ const MARK_LINK_LINE = 'absolute bottom-0 left-1/2 h-0.5 w-3.5 -translate-x-1/2 
 
 /* A cell's mark is shown on the phone's rail with its word only where the dot alone would not say it. */
 const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'stellungnahme-teils', 'teils'])
+
+/*
+ * THE ROW'S ANCHOR STANDS ON THE FORM THAT IS SHOWN (11.12.2026). Both
+ * forms are in the page, one of them `display: none`, and an id may stand
+ * once. It stood on the table's row alone, so a link to a row (`wegHref`,
+ * `/wege?weg=…#weg-…`) found a hidden element on a phone and scrolled
+ * nowhere. The server and the first paint still give it to the table's
+ * rows; once mounted, the matrix looks which form its box shows and gives
+ * the ids to the rails' rows where the table is hidden, and again whenever
+ * the box's width crosses the switch. No scrolling here: the site's anchor
+ * handling looks the id up after the page has rendered and finds the row
+ * that is shown (`hash-anchor.client.ts` on a first load,
+ * `router.options.ts` on a navigation). Without JavaScript a narrow window
+ * stays at the page's top, as before.
+ */
+const table = useTemplateRef<HTMLTableElement>('table')
+const railsShown = ref(false)
+let formObserver: ResizeObserver | undefined
+function syncForm(): void {
+  railsShown.value = !!table.value && getComputedStyle(table.value).display === 'none'
+}
+onMounted(() => {
+  syncForm()
+  const box = table.value?.parentElement
+  if (!box || typeof ResizeObserver === 'undefined') return
+  formObserver = new ResizeObserver(syncForm)
+  formObserver.observe(box)
+})
+onBeforeUnmount(() => formObserver?.disconnect())
 </script>
 
 <template>
@@ -108,7 +137,7 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'stellungnahme-teils', '
          sticks, so the rows would show through under it. Each cell carries
          its own hairline instead; the last row leaves the box's edge
          alone. -->
-    <table class="hidden w-full table-fixed border-separate border-spacing-0 text-sm @[50rem]:table [&_tbody:last-child_tr:last-child>*]:border-b-0">
+    <table ref="table" class="hidden w-full table-fixed border-separate border-spacing-0 text-sm @[50rem]:table [&_tbody:last-child_tr:last-child>*]:border-b-0">
       <caption class="sr-only">
         {{ matrix.caption }}
       </caption>
@@ -147,7 +176,7 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'stellungnahme-teils', '
         </tr>
         <tr
           v-for="row in block.rows"
-          :id="`weg-${row.id}`"
+          :id="railsShown ? undefined : wegRowAnchor(row.id)"
           :key="row.id"
           :aria-current="selected === row.id ? 'true' : undefined"
         >
@@ -209,11 +238,15 @@ const SAID_ON_RAIL = new Set<WegCell>(['stellungnahme', 'stellungnahme-teils', '
           {{ block.label }}
         </component>
         <ul class="divide-y divide-hairline border-b border-hairline last:border-b-0">
+          <!-- The row's anchor while the rails are the form shown
+               (`railsShown`); nothing sticks above the rails, so the
+               page's scroll margin is enough. -->
           <li
             v-for="row in block.rows"
+            :id="railsShown ? wegRowAnchor(row.id) : undefined"
             :key="row.id"
             :aria-current="selected === row.id ? 'true' : undefined"
-            class="px-4 py-4"
+            class="scroll-mt-6 px-4 py-4"
             :class="selected === row.id && SELECTED_BAR"
           >
             <p class="text-sm">

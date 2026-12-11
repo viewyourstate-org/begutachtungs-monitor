@@ -723,6 +723,16 @@ the reasoning in full stands in that component's header comment.
   outside the boxes the page is scanned by them, as the level pages are.
   The page has no jump links and no contents list of its own; the levels'
   addresses (`/wege#eu`, `wegeGroupHref`) land on their headings.
+  A link to a row opens the page at that row (11.12.2026): `wegHref`
+  carries the row's anchor beside `?weg=`
+  (`/wege?weg=gesetz#weg-gesetz`), and the anchor stands on the form of
+  the row that is shown, the table's row or, in a narrow box, the
+  rail's (`WegMatrix`, `railsShown`). Until then only `?weg=` was
+  sent, so a reader from a draft's page landed at the page's top with
+  the marked row far below, and the one link that had an anchor found a
+  hidden table row on a phone. No scrolling code of the page's own: the
+  site's anchor handling finds the id (`hash-anchor.client.ts`,
+  `router.options.ts`).
 - **A single page leads back to its level's list** (maintainer,
   10.12.2026; the addresses in `shared/utils/levelPaths.ts`): a Bund draft
   to `/bund/entwuerfe`, a Land's draft or law to that Land's list, an EU
