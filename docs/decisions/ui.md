@@ -862,27 +862,33 @@ the reasoning in full stands in that component's header comment.
   the section's name stays the heading's text.
 - **A link that takes the reader somewhere is medium weight; a link that
   is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
-  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren",
-  the homepage's links to /wege and /zahlen, a way on alone in
-  its paragraph („Zum Grundsatzgesetz … →", „Derselbe Entwurf im RIS",
-  the error page's) and a document opened from a row's own column (PDF,
-  HTML, a Stellungnahme's citation) are `link-nav`. The rest underline belongs to a link inside a
-  sentence (`link-inline`, WCAG 1.4.1), not to a way on that stands
-  alone. A document or citation that is a fact's value (Materialien, the
-  source of a quote, a Regierungsvorlage named in a station) stays
-  `link-inline` for now: it is content, not a way on. A name or
-  protocol page in a table, a title in a list, the document under a gap
-  note and a link inside a heading stay `link-quiet`: the weight in the
-  shared class was rejected because it would lighten a heading's semibold
-  and thicken every table.
-  **The weight is for the page's level, not for a box of apparatus**
-  (maintainer, 11.12.2026: the „Maßstab" fold „feels a bit heavy"). Inside
-  a box that serves another part of the page, a link stays regular
-  `link-quiet`, so the box's own content leads: the „Maßstab" fold and
-  frame (its source and „Alle Entwürfe: … →"), „Alle Möglichkeiten →"
-  after the subscribe actions, the link rows of the Datenlage panels.
+  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren", the
+  homepage's links to /wege and /zahlen, a way on alone in its paragraph
+  („Zum Grundsatzgesetz … →", „Derselbe Entwurf im RIS", the error
+  page's) and a document opened from a row's own column (PDF, HTML, a
+  Stellungnahme's citation) are `link-nav`. The underline at rest belongs
+  to a link inside a sentence (`link-inline`, WCAG 1.4.1), not to a way
+  on that stands alone. A name or protocol page in a table, a title in a
+  list, the document under a gap note and a link inside a heading stay
+  `link-quiet`: the weight in the shared class was rejected because it
+  would lighten a heading's semibold and thicken every table.
   `pnpm check:rules` (`link-nav-weight`) refuses the weight written
   beside `link-quiet`.
+  **The weight is for the page's level, not for a box of apparatus**
+  (maintainer, 11.12.2026: the „Maßstab" fold „feels a bit heavy").
+  Inside a box that serves another part of the page, a link stays
+  regular `link-quiet`, so the box's own content leads: the „Maßstab"
+  fold and frame (its source and „Alle Entwürfe: … →") and the link rows
+  of the Datenlage panels (`link-nav-apparatus` refuses `link-nav`
+  there). The same holds for a link that closes a row of regular
+  actions: „Alle Möglichkeiten →" after Apple, Google and RSS keeps their
+  weight, while the same component's lone „Fristen abonnieren" is
+  `link-nav`.
+  Underlined for now, each for its own reason: a document or citation
+  that is a fact's value (Materialien, the source of a quote, a
+  Regierungsvorlage named in a station), the step rail's links
+  (`SpineRail`, whose header says why) and, still open, the source link
+  under a detail page's title („Auf parlament.gv.at ansehen").
 - **A link in metadata wears the line's muted ink** (03.10.2026,
   `link-muted`): captions and credit lines under a box, the footer. Blue
   `link-inline` and `link-quiet` stay for content.

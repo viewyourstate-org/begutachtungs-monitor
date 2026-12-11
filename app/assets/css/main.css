@@ -492,14 +492,15 @@
 /*
  * The navigation link: the standalone link that takes the reader somewhere
  * at the page's level — a back link, „Alle … →", „Fristen abonnieren", a
- * way on alone in its paragraph. `link-quiet` in medium weight, named once (11.12.2026): the weight
- * was written out beside `link-quiet` at some thirty call sites, and two
- * links on the homepage had missed it.
+ * way on alone in its paragraph. `link-quiet` in medium weight, named once
+ * (11.12.2026): the weight was written out beside `link-quiet` at some
+ * thirty call sites, and two links on the homepage had missed it.
  *
  * The weight is not in `link-quiet` itself on purpose. A link that IS the
  * content keeps its surroundings' weight: a name or a protocol page in a
- * table, a title in a list, the document under a gap note, and a link inside a
- * heading, whose semibold a weight here would override and lighten. And a
+ * table, a title in a list, the document under a gap note, and a link
+ * inside a heading, whose semibold a weight here would override and
+ * lighten. And a
  * link inside a box of apparatus (the „Maßstab" fold, a Datenlage panel)
  * stays `link-quiet`, so the box's own content leads (docs/decisions/ui.md).
  */

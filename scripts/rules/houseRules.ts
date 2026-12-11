@@ -116,6 +116,20 @@ export const HOUSE_RULES: readonly HouseRule[] = [
     why: 'No v-html for upstream content; the server reduces it to plain text (CLAUDE.md, gotchas).',
   },
   {
+    id: 'link-nav-apparatus',
+    // The boxes of apparatus whose links stay regular (maintainer,
+    // 11.12.2026: the Maßstab fold „feels a bit heavy").
+    pattern: /\blink-nav\b/,
+    files: [
+      'app/components/data/YardstickFrame.vue',
+      'app/components/data/DatenlageRowPanel.vue',
+      'app/components/data/DatenlageStepPanel.vue',
+    ],
+    codeOnly: true,
+    enforced: true,
+    why: 'A link inside a box of apparatus stays link-quiet, so the box\'s own content leads (docs/decisions/ui.md, „The weight is for the page\'s level").',
+  },
+  {
     id: 'link-nav-weight',
     // The weight beside `link-quiet` in one class list, either order: the
     // hand-written pair `link-nav` replaced (11.12.2026), after two links

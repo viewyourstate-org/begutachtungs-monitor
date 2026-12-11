@@ -40,7 +40,9 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
          a fragment in dev, and the caller's class then reaches the client
          and not the server (a hydration mismatch). -->
     <!-- Links set apart by a gap, not a dot (29.11.2026): the underline
-         already marks where a link ends (`docs/decisions/ui.md`). The
+         already marks where a link ends (`docs/decisions/ui.md`); the last,
+         „Alle Möglichkeiten →", is quiet and keeps the row's regular
+         weight, set apart by the gap and its arrow (11.12.2026). The
          targets are layout, not `tap-target` (29.11.2026): its negative
          margins let a wrapped line's targets cover the lower half of the
          line above and take its clicks. -->

@@ -84,9 +84,11 @@ const quoted = computed(() => Boolean(props.yardstick.href))
   </Disclosure>
   <figure v-else :class="compact ? '' : 'rounded-xl border border-hairline bg-frame px-4 py-3'">
     <!-- The name left, the source right on the same line, in blue: the
-         head row of the state card (`ProcedureCard`). The source is a text
-         a reader can open and read, not a credit, so `link-quiet`, not the
-         muted ink of a credit line; it wraps under the name on a phone. -->
+         head row of the state card (`ProcedureCard`), but in regular
+         weight: the frame is apparatus, and its quote leads (maintainer,
+         11.12.2026, docs/decisions/ui.md). The source is a text a reader
+         can open and read, not a credit, so `link-quiet`, not the muted
+         ink of a credit line; it wraps under the name on a phone. -->
     <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
       <span class="font-medium text-ink">Maßstab</span>
       <NuxtLink v-if="yardstick.to" :to="yardstick.to" class="tap-target link-quiet">{{ yardstick.source }} →</NuxtLink>
