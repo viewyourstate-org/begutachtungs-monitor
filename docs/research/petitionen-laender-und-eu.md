@@ -206,7 +206,10 @@ Beschluss), ist nicht geprüft.
 ### Tirol
 
 **Recht.** Art. 12 TLO: „Das Petitionsrecht steht jedermann zu"; eine
-Antwortpflicht ist nicht geregelt. Der Landtag (`tirol.gv.at/landtag/petitionen/`):
+Antwortpflicht ist nicht geregelt. (Ergänzt 11.12.2026, Abschnitt 5: Die
+Verfassung regelt keine, die Geschäftsordnung aber eine Mitteilung über das
+Ergebnis, und die elektronische Zustimmung hat seit 2025 eine Grundlage im
+Gesetz.) Der Landtag (`tirol.gv.at/landtag/petitionen/`):
 Petitionen gehen an den Petitionsausschuss; Erledigungen „beispielsweise
 Weiterleitung an die Landesvolksanwältin oder an ein Regierungsmitglied,
 aber auch die direkte Weiterleitung an den Tiroler Landtag in Form eines
@@ -1077,6 +1080,104 @@ Quelle: das Landtagsinformationssystem, `suche.vorarlberg.at/VLR/vlr_gov.nsf`.
 - EU: der Ausschuss der Regionen, 11 der 14 Folgeseiten, das Portal des
   Parlaments.
 
+## 5. Das Recht der Landtage, nachgelesen
+
+**11.12.2026.** Anlass: `/wege` bekommt unter „Länder" eine Tabelle
+„Anliegen" mit den Stationen Eingebracht · Ausschuss · Landtag, für die
+Petition an den Landtag und das Volksbegehren. Jede Zelle sollte das Recht
+belegen, nicht eine Vermutung. Die Abschnitte 2 bis 4 sagen, wo Petitionen
+stehen und wie sie veröffentlicht werden, aber nicht, ob ein Ausschuss sie
+behandelt, ob der Landtag es muss und ob man sich dabei beteiligen kann.
+
+**Methode.** Nur das konsolidierte Landesrecht im RIS, über die offene
+Schnittstelle (`Applikation=LrKons`, Fassung vom 11.12.2026), und die
+Dokumente, auf die sie verweist: die Geschäftsordnungen der acht Landtage,
+die Volksrechtegesetze und die Landesverfassungen. 151 Abfragen, höchstens
+eine je Sekunde. Keine Seite eines Landes oder Landtags wurde abgefragt; die
+Praxis ist damit nicht geprüft, nur das Recht.
+
+### Petition an den Landtag
+
+| Land | Wer einbringt | Ausschuss | Beteiligung im Ausschuss | Landtag |
+|---|---|---|---|---|
+| Burgenland | jede Person (GO § 34) | immer: „an den Petitionsausschuß zu verweisen" (§ 34 Abs. 1) | keine gefunden; gehört wird nur, wer einbringt (Abs. 4) | teils: „schriftlich zu beantworten oder hierüber dem Landtag zu berichten" (Abs. 5) |
+| Kärnten | **nur über ein Mitglied** des Landtags oder der Landesregierung (K-LTGO § 26 Abs. 1) | immer (§ 26 Abs. 2) | keine gefunden | teils: mit Bericht des Ausschusses (§ 38 Abs. 5); keine Frist gefunden |
+| Niederösterreich | jede Person (LGO 2001 § 41) | immer (§ 41 Abs. 1) | keine gefunden | teils: „Der Ausschuss entscheidet, ob ein Bericht an den Landtag zu erstatten ist" (§ 41 Abs. 2) |
+| Oberösterreich | jede Person (Art. 64 Abs. 1) | immer, wenn schriftlich und Landessache (Oö. LGO 2009 § 25 Abs. 13) | keine gefunden | nicht aus dem Text zu klären (Offen, 8.) |
+| Salzburg | jede Person; **behandelt nur, wenn ein Mitglied sie unterstützt** (L-GOG § 83 Abs. 1) | immer (§ 83 Abs. 3) | **Unterstützung im Internet**, „längstens bis zum Ende der Behandlung der Petition im Ausschuss für Petitionen" (§ 83a) | immer: „Beschlussfassung im Landtag hat innerhalb von drei Monaten … zu erfolgen" (§ 83 Abs. 3) |
+| Steiermark | jede Person (Art. 76) | immer (GeoLT § 32 Abs. 1) | nicht gezählt: die digitale Unterstützung (§ 32) ist im Gesetz nicht an den Ausschuss gebunden | nie für die einzelne Petition: „ohne Befassung des Landtages" (§ 16 Abs. 3 Z 1); jährlich ein Bericht (§ 32 Abs. 4) |
+| Tirol | jede Person (Art. 12 TLO) | immer (GO 2015 § 19 Abs. 5a, § 65) | **Unterstützung im Internet** „von jeder Person … bis zum Ende der Behandlung … im Ausschuss" (§ 30a Abs. 3) | teils: nur wenn der Ausschuss sie mit Bericht und Antrag vorlegt (§ 65 Abs. 5); jährlich ein Bericht (Abs. 8) |
+| Vorarlberg | „Alle Bürgerinnen und Bürger" (GO § 13 Abs. 1) | teils: „Er kann Petitionen dem … Ausschuss zuweisen" (§ 13 Abs. 3) | keine gefunden | teils: Beratungsgegenstand (§ 10 Abs. 1 lit. k), keine Pflicht zur Entscheidung; mitzuteilen, „welche Behandlung diese im Landtag erfahren hat" (§ 13 Abs. 4) |
+
+Wien fehlt: Die einzige geregelte Petition geht an den Gemeinderat
+(Abschnitt 3).
+
+Eine **Stellungnahme** der Öffentlichkeit zu einer Petition sieht kein
+Land vor (jeder Paragraph über Petitionen gelesen, jede Geschäftsordnung
+nach „Begutachtung" durchsucht; nach „Stellungnahme" nicht in jeder).
+
+### Volksbegehren im Land
+
+Oberösterreichs **Bürgerinnen- und Bürger-Initiative** ist dort das
+Volksbegehren: Art. 30 Abs. 1 Oö. L-VG nennt sie unter den vier Wegen, auf
+denen ein Gesetzesvorschlag in den Landtag kommt, an der Stelle, die in den
+anderen Verfassungen das Volksbegehren hat; der Landtag muss sie in Fristen
+behandeln (Art. 59). Unterschiede: 2 % genügen; ab 4 % folgt eine
+Bürger-Befragung, wenn der Landtag nicht handelt (Art. 59 Abs. 5 bis 7);
+eine Initiative kann auch Maßnahmen der Verwaltung verlangen, dann geht sie
+an die Landesregierung (Abs. 1 Z 2). Unter 2 % gilt sie als Petition (Oö.
+Bürgerinnen- und Bürgerrechtegesetz § 8).
+
+- **Ausschuss: in allen neun der Weg,** wie Regierungsvorlagen oder
+  Gesetzesanträge (B GO § 21 Abs. 2; K-LTGO § 28; NÖ LGO § 35 Abs. 2; Oö.
+  LGO § 24 Abs. 1; S L-GOG § 55; St GeoLT § 16 Abs. 1; T GO § 30; V GO
+  § 14 Abs. 1; W GO § 30a Abs. 2, dort für Gesetzesvorlagen, Volksbegehren
+  nicht eigens genannt). Tirol und Vorarlberg können ihn mit zwei Dritteln
+  überspringen.
+- **Begutachtung im Ausschuss: in zwei Ländern möglich.** Kärnten: „Gesetzes-
+  vorschläge aufgrund von Volksbegehren können vom zuständigen Ausschuss
+  einem Begutachtungsverfahren unterzogen werden" (K-LTGO § 18a Abs. 1;
+  Art. 33 Abs. 2, 3 K-LVG, Stellungnahme von „jede Person");
+  Oberösterreich, wenn der Ausschuss es beschließt (Art. 58 Abs. 2, 3 Oö.
+  L-VG, Landesbürgerinnen und Landesbürger). Ausdrücklich nicht im
+  Burgenland (Bürgerbegutachtungsgesetz § 6 Abs. 2) und in der Steiermark
+  (GeoLT § 24 Abs. 1), die sie auf Anträge von Mitgliedern oder Ausschüssen
+  beschränken; anderswo nicht gefunden.
+- **Landtag: immer.** Bericht oder Beschluss mit Frist im Burgenland (§ 21
+  Abs. 2), in Niederösterreich (§ 35 Abs. 2), Oberösterreich (LGO § 58) und
+  der Steiermark (§ 20 Abs. 1, „binnen einem Jahr"); Vorarlberg muss
+  entscheiden (Art. 33 Abs. 4). Keine Frist gefunden in Kärnten, Salzburg,
+  Tirol und Wien.
+- **Salzburg: die Volksabstimmung kommt zuerst.** Ein Volksbegehren ist dort
+  ein Gesetzesantrag „von wenigstens 10.000 … gestellte und in einer
+  Volksabstimmung angenommene" (Art. 21 Abs. 2 L-VG); wird er abgelehnt,
+  bekommt der Landtag nur einen Bericht (VAVBG § 17 Abs. 2).
+- **Volksbegehren von Gemeinden** (Burgenland, Niederösterreich, Tirol,
+  Vorarlberg) sind dasselbe Volksbegehren, nach demselben Artikel und
+  ebenso behandelt; die Gemeindeinitiative der Steiermark behandelt die
+  GeoLT wie ein Volksbegehren (§§ 16, 18, 20). In Niederösterreich wird
+  auch das Volksbegehren von 50 Gemeinden eine Vorlage der Landesregierung
+  (Art. 26 Abs. 2).
+
+### Was sich gegenüber den Abschnitten 2 und 3 ändert
+
+- **Tirol:** Die elektronische Zustimmung steht seit 01.07.2025 in der
+  Geschäftsordnung (§ 30a Abs. 3), für jede Person; Bürgerinitiativen
+  gelten dort als Petitionen (§ 30a Abs. 2). Die Verfassung regelt keine
+  Antwort, aber GO § 65 Abs. 6 verpflichtet die Landtagsdirektion, der
+  einbringenden Person schriftlich mitzuteilen, wie die Petition erledigt
+  wurde, mit den anwesenden Ausschussmitgliedern und ob einstimmig.
+- **Salzburg und Kärnten** unterscheiden sich: In Kärnten muss ein Mitglied
+  die Petition überreichen, in Salzburg bringt jede Person sie ein, und ein
+  Mitglied muss sie unterstützen, damit der Landtag sie behandelt.
+- **Oberösterreich:** Abschnitt 4 fand Erledigungen durch ein Schreiben
+  („kein Handlungsbedarf"), keinen Schritt im Plenum. Die Geschäftsordnung
+  lässt beides lesen (Offen, 8.).
+
+Was daraus auf `/wege` steht: `docs/decisions/routes.md`, „The Länder have
+Anliegen too"; die Belege je Zelle im Kommentar der Zeilen in
+`app/utils/wege.ts` (`LAENDER_ANLIEGEN_MATRIX`, `landes-volksbegehren`).
+
 ## Was sich nicht zeigen lässt, und warum
 
 - **Was aus einer Petition wurde,** über die Beantwortung hinaus. Keine
@@ -1110,6 +1211,17 @@ Quelle: das Landtagsinformationssystem, `suche.vorarlberg.at/VLR/vlr_gov.nsf`.
    Landtags-Geschäftsordnungsgesetz). Beantwortet am 04.12.2026: im
    Petitionsportal des Landes (Abschnitt 3). Offen bleibt, ob das Land
    Programme zulässt und die Weiterverwendung erlaubt.
+8. Ob der Petitionsausschuss in Oberösterreich dem Landtag einen Antrag
+   schuldet. Oö. LGO 2009 § 24 Abs. 5 Z 3 mit Abs. 1: Der Ausschuss „hat
+   … einen Antrag gemäß § 22 Abs. 2 Z 3 zu stellen", auch für Petitionen;
+   § 59 lässt ihn dagegen mit einem Schreiben enden. Aus dem Text nicht zu
+   klären (Abschnitt 5); auf `/wege` steht deshalb „nur in manchen Fällen".
+9. Ob ein Volksbegehren in Niederösterreich in Begutachtung geht. Art. 25
+   Abs. 1 NÖ LV verlangt sie für jede Vorlage der Landesregierung mit einem
+   Gesetzesvorschlag, und ein Volksbegehren wird eine solche Vorlage
+   (Art. 26 Abs. 2); das NÖ VVVG (§ 24) sagt dazu nichts, und Art. 25
+   Abs. 4 gibt kein Recht darauf. Wenn ja, stünde Niederösterreich neben
+   Kärnten und Oberösterreich (Abschnitt 5).
 
 ## Quellen
 
@@ -1135,3 +1247,10 @@ Quelle: das Landtagsinformationssystem, `suche.vorarlberg.at/VLR/vlr_gov.nsf`.
 - Wien: `www.wien.gv.at/petition/online/` und eine Detailseite;
   `www.wien.gv.at/robots.txt`.
 - data.gv.at, Suche „Petition" (ein Treffer: Petitionen des Parlaments).
+- RIS, konsolidiertes Landesrecht über die offene Schnittstelle, Fassung
+  vom 11.12.2026 (Abschnitt 5): die Geschäftsordnungen der Landtage
+  (Burgenland, K-LTGO, NÖ LGO 2001, Oö. LGO 2009, Salzburger L-GOG, GeoLT,
+  Tiroler GO 2015, Vorarlberger GO, Wiener GO), die Landesverfassungen,
+  das Oö. Bürgerinnen- und Bürgerrechtegesetz, das Burgenländische
+  Bürgerbegutachtungsgesetz, das K-VbegG 2023, das NÖ VVVG und das
+  Salzburger VAVBG.
