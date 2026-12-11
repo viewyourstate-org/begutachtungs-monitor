@@ -26,6 +26,13 @@ import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
 export default defineEventHandler(async (event) => {
   const siteUrl = useRuntimeConfig(event).public.siteUrl
   const source = feedSourceOf(event)
+  // `?ressort=` scopes the Bund's feed alone, and is refused, not dropped,
+  // on any other source or in any other shape: the calendar's rule
+  // (`kalender.ics.get.ts`), so the two links of one subscription agree.
+  const ressortParam = firstQueryValue(getQuery(event).ressort)
+  if (ressortParam !== undefined && (source !== 'bund' || !RESSORT_RE.test(ressortParam))) {
+    throw createError({ statusCode: 404, statusMessage: 'Unbekanntes Ministerium' })
+  }
   if (source === 'parlament') {
     // Loaded here, as the Länder readers are: the Bund's feed needs none of it.
     const { getOpenVorlagen } = await import('../utils/parliament/openVorlagen')
@@ -40,10 +47,6 @@ export default defineEventHandler(async (event) => {
   if (source !== 'bund') {
     const { items, gap } = await landRssItems(source, await getCurrentGp())
     return respondWithEtag(event, buildRssFeed(siteUrl, [], undefined, [], { code: source, items, gap }), 'application/rss+xml; charset=utf-8')
-  }
-  const ressortParam = firstQueryValue(getQuery(event).ressort)
-  if (ressortParam !== undefined && !RESSORT_RE.test(ressortParam)) {
-    throw createError({ statusCode: 404, statusMessage: 'Unbekanntes Ministerium' })
   }
   const code = ressortParam?.toUpperCase()
 

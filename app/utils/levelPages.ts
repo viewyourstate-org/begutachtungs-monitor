@@ -398,7 +398,7 @@ export const BUND_BLOCKS_DE = {
     // The list opens on the open ones of the running period („Nur offene").
     to: BUND_ANLIEGEN_PATH,
     noun: 'offenen Anliegen',
-    note: 'Petitionen, Bürgerinitiativen und Volksbegehren kommen aus der Bevölkerung, nicht von der Regierung. Man kann sie unterstützen oder zu ihnen Stellung nehmen, solange der Nationalrat sie behandelt.',
+    note: 'Petitionen, Bürgerinitiativen und Volksbegehren kommen aus der Bevölkerung, nicht von der Regierung. Petitionen und Bürgerinitiativen kann man unterstützen oder zu ihnen Stellung nehmen, solange der Nationalrat sie behandelt; zu einem Volksbegehren ist dann eine Stellungnahme möglich.',
     loading: ANLIEGEN_LIST_DE.loading,
     subject: 'Die offenen Anliegen',
     columns: ANLIEGEN_LIST_DE.columns,
@@ -851,6 +851,18 @@ export function rankedLineDe(rankedGp: string | null | undefined, currentGp: str
  * the dashboard's answer, so the box waits and fails with it, and asks it
  * again. Until then the block was left out meanwhile, without a word.
  */
+/**
+ * The box of „Zuletzt Gesetz geworden" on `/bund`: its loading words while
+ * no row has come, its failure in the rows' place with the way to ask
+ * again, as every other box of the page (`docs/decisions/ui.md`, „Where a
+ * list says what it lacks"). Rows that came stand whatever the state.
+ */
+export function bundEnactedBoxState(enacted: HalfState, hasRows: boolean): ListBoxStatus {
+  if (hasRows) return null
+  if (enacted === 'failed') return { failed: { text: gapDe('unavailable', BUND_BLOCKS_DE.enacted.failedObject) } }
+  return enacted === 'loading' ? { loading: BUND_BLOCKS_DE.enacted.loading } : null
+}
+
 export function rankedBoxState(dashboard: HalfState): ListBoxStatus {
   if (dashboard === 'failed') return { failed: { text: doorFailedDe(BUND_BLOCKS_DE.ranked) } }
   return dashboard === 'loading' ? { loading: BUND_BLOCKS_DE.ranked.loading } : null
@@ -1023,13 +1035,16 @@ export function laenderEnactedPreviewOf(r: DashboardLaender): { gp: string; rows
 
 /**
  * Why the Länder have no ranking, said once as their page's closing line.
- * The reason is the source's: no Land states how many Stellungnahmen
- * arrive (`LAENDER_COUNT_GAP_DE`, the Länder lists' sentence), which is
- * also why the page's boxes draw no column of them. Until 10.12.2026 it
- * said „Für die Länder zählt der Monitor keine Stellungnahmen." while
- * every row beside it said „nicht gezählt": two owners for one gap.
+ * The gap is the source's, so its lead word is too, as on the Länder's
+ * lists (`LAENDER_COUNT_GAP_DE`): no Land states how many Stellungnahmen
+ * arrive (`/datenlage`, „Anzahl"). A Land publishes a Stellungnahme only
+ * with its sender's consent (`LandStatement`), so a ranking by the files
+ * it published would count the consenting, not the participation; the
+ * missing ranking follows from the missing count and needs no lead word
+ * of its own (`docs/decisions/ui.md`). Until 11.12.2026 it opened with
+ * „Nicht im Monitor", one gap with two owners one click apart.
  */
 export const LAENDER_RANKED_GAP_DE = gapDe(
-  'outOfScope',
-  'wo in den Ländern am meisten mitgeredet wurde. Wie viele Stellungnahmen eingehen, zählt kein Land öffentlich.',
+  'notPublished',
+  'wie viele Stellungnahmen in den Ländern eingehen. Kein Land zählt sie öffentlich, deshalb zeigt der Monitor für die Länder nicht, wo am meisten mitgeredet wurde.',
 )

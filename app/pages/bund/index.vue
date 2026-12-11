@@ -41,6 +41,7 @@ import {
   LEVEL_PREVIEW_ROWS,
   anliegenPreview,
   bundDashboardPreviewOf,
+  bundEnactedBoxState,
   bundEnactedEmptyDe,
   bundEnactedHref,
   bundEnactedLineDe,
@@ -187,7 +188,7 @@ const currentGp = computed(() => ministerial.data.value?.gp ?? null)
 const enactedGp = computed(() => enacted.data.value?.gp ?? null)
 const enactedState = computed(() => halfState(true, enacted.data.value, enacted.error.value))
 const enactedShown = computed(() => (enacted.data.value?.items ?? []).map(viewOfOutcome))
-const enactedBox = computed(() => (!enactedShown.value.length && enactedState.value === 'loading' ? { loading: ENACTED.loading } : null))
+const enactedBox = computed(() => bundEnactedBoxState(enactedState.value, enactedShown.value.length > 0))
 
 /* The ranking: its rows come with the dashboard, their outcomes on their
  * own; a row whose outcome is not read carries no chip. */
@@ -345,14 +346,13 @@ const rankedStands = computed(() => meState.value !== 'ready' || rankedShown.val
         <p class="mt-1 text-sm text-ink-secondary">
           {{ bundEnactedLineDe(enactedGp, currentGp) }}
         </p>
-        <EntryList :entries="enactedShown" :state="enactedBox" :heading-level="4" class="mt-3">
+        <EntryList :entries="enactedShown" :state="enactedBox" :heading-level="4" class="mt-3" @retry="enacted.refresh()">
+          <!-- Nothing promulgated is a fact about the period; an answer that
+               failed is said by the box's state (`bundEnactedBoxState`). -->
           <template #empty>
-            <!-- Two silences, said differently: nothing promulgated is a fact
-                 about the period, an answer that failed one about us. -->
             <p v-if="enacted.data.value" class="p-4 text-sm text-ink-muted">
               {{ bundEnactedEmptyDe(enactedGp) }}
             </p>
-            <GapNote v-else kind="unavailable" :text="ENACTED.failedObject" class="p-4 text-sm text-ink-muted" />
           </template>
         </EntryList>
       </div>

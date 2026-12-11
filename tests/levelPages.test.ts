@@ -78,6 +78,7 @@ import {
   vorlagenAtTabsOf,
   rankedHref,
   rankedLineDe,
+  bundEnactedBoxState,
   rankedBoxState,
   rankedOutcomesLine,
   rankedRowsView,
@@ -428,6 +429,14 @@ describe('the Bund\'s „Zuletzt Gesetz geworden" and „Wo am meisten mitgerede
     expect(rankedBoxState('failed')).toEqual({ failed: { text: `${GAP_LEAD_DE.unavailable}: die Entwürfe mit den meisten Stellungnahmen.` } })
     expect(rankedBoxState('ready')).toBeNull()
   })
+
+  it('give „Zuletzt Gesetz geworden" its failure in the rows\' place, with the way to ask again (11.12.2026)', () => {
+    expect(bundEnactedBoxState('failed', false)).toEqual({ failed: { text: `${GAP_LEAD_DE.unavailable}: die Kundmachungen.` } })
+    expect(bundEnactedBoxState('loading', false)).toEqual({ loading: BUND_BLOCKS_DE.enacted.loading })
+    expect(bundEnactedBoxState('ready', false)).toBeNull()
+    // Rows that came stand, whatever the state.
+    expect(bundEnactedBoxState('failed', true)).toBeNull()
+  })
 })
 
 describe('the Länder\'s open drafts without rows', () => {
@@ -474,13 +483,15 @@ describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
   })
 
   it('says once why the Länder have no ranking', () => {
-    expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.outOfScope}: wo in den Ländern am meisten mitgeredet wurde. Wie viele Stellungnahmen eingehen, zählt kein Land öffentlich.`)
+    expect(LAENDER_RANKED_GAP_DE).toBe(`${GAP_LEAD_DE.notPublished}: wie viele Stellungnahmen in den Ländern eingehen. Kein Land zählt sie öffentlich, deshalb zeigt der Monitor für die Länder nicht, wo am meisten mitgeredet wurde.`)
   })
 
   it('names one owner for the count the Länder do not have: no Land publishes it (10.12.2026)', () => {
     // The Länder lists' closing line; until then a row said „nicht gezählt" and the page „zählt der Monitor keine".
     expect(LAENDER_COUNT_GAP_DE).toBe(`${GAP_LEAD_DE.notPublished}: wie viele Stellungnahmen zu einem Entwurf eingehen. Kein Land zählt sie öffentlich.`)
-    expect(LAENDER_RANKED_GAP_DE).toContain('zählt kein Land öffentlich')
+    // One owner on both pages: the source's lead word and its reason (11.12.2026).
+    expect(LAENDER_RANKED_GAP_DE.startsWith(`${GAP_LEAD_DE.notPublished}:`)).toBe(true)
+    expect(LAENDER_RANKED_GAP_DE).toContain('Kein Land zählt sie öffentlich')
   })
 })
 

@@ -87,7 +87,7 @@ const boardLine = boardLineOf(PUBLISHER.board)
         Daten zu Entwürfen des Bundes und der Länder, ihren
         Begutachtungsfristen und Stellungnahmen, zum weiteren Verlauf bis zur
         Kundmachung, zum EU-Recht, das sie umsetzen, und zu den Anliegen an
-        das Parlament.
+        den Bund.
       </p>
       <p>
         Der Zweck des Vereins, im Wortlaut seiner Statuten (§ 2):
