@@ -169,11 +169,12 @@ function submitSearch() {
 
     <!-- The ways to follow (`SubscribeLinks`) directly under the search,
          visible, as before the tiles: the feed and the calendar are
-         fetched some 12,000 times since counting began (/zugriffe). At the
-         column's start, under the field's (maintainer, 11.12.2026: centred
-         it was tried and not needed). It touches no endpoint, so no failed
-         answer can take it down. -->
-    <SubscribeLinks class="mt-3" />
+         fetched some 12,000 times since counting began (/zugriffe). Centred,
+         as the column (maintainer, 11.12.2026): at the field's start it read
+         as an option of the search. It stood there while it was a fold whose
+         list opened under it; since it is one link to /abonnieren nothing
+         opens. It touches no endpoint, so no failed answer can take it down. -->
+    <SubscribeLinks class="mt-3 text-center" />
 
     <!-- A TILE PER LEVEL (11.12.2026), in the header's order. One `<a>`:
          the name's link is stretched over the tile by its `::after`, so the

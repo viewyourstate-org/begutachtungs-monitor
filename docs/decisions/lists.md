@@ -217,7 +217,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   may take part; the search, at the height and with the corners of every
   field of the site (below `sm` its button the search's sign alone, named
   „Suchen"; a pill was tried the same day and dropped),
-  and under it, visible and at the column's start, „Fristen abonnieren"
+  and under it, visible and centred, „Fristen abonnieren"
   (`SubscribeLinks`, a link to `/abonnieren` since 11.12.2026, see
   below); a tile per level, EU,
   Bund, Länder in the header's order, three columns from `md`; under them
