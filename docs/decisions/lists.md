@@ -191,12 +191,15 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   opened „Parlament" alone (118 rows, 107 of them Initiativanträge), and
   the 34 under „Regierungsvorlage" stood behind the list's pointer to the
   other tab. Neither link carries a number: the
-  list's count line splits the set by kind. Under
-  „Stellungnahme möglich" each of the two tabs alone points to the other
-  with the rows it holds under the same filters („1 weitere unter
-  „Parlament“ →", „Landtag" on a Länder list; `otherOpenStation`), counted by the same steps
-  as the list's own rows and left out while a part of the count is loading
-  or failed, never „0 weitere".
+  list's count line splits the set by kind. **The list itself points to
+  no other tab** (maintainer, 11.12.2026): from 16.11.2026 each of the two
+  Parliament tabs under „Stellungnahme möglich" named the other with its
+  rows („118 weitere unter „Parlament“ →", „Landtag" on a Länder list),
+  a patch for the one door that opened a single tab. It went once
+  `/bund` linked each tab and the tab „Alle" under the filter: the strip
+  names the other tab right above the rows, no other filter points past
+  its own choice, and its count cost a second request for the
+  Ministerialentwürfe.
 - **A running Begutachtungsfrist keeps a draft under „Begutachtung"**
   (maintainer, 11.12.2026, `atStation` in
   `server/utils/parliament/draftList.ts`): a row stands at the furthest

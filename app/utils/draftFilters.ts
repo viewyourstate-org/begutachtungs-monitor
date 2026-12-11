@@ -1356,39 +1356,6 @@ export function stationTabsFor(art: ArtFilter, level: StationLevel | null = null
 }
 
 /**
- * The two tabs a Stellungnahme in Parliament stands under (16.11.2026): an
- * open Vorlage or motion at „Regierungsvorlage" while the Nationalrat has
- * it, at „Parlament / Landtag" once it is decided, at the Bundesrat or sent
- * back, and a motion there from the start (`openVorlageStationOf`; a
- * draft's row by its chain). A reader on one
- * of them under „Stellungnahme möglich" would not guess the other holds
- * more of the same, so the list points there (`otherStationPointerDe`).
- *
- * The other of the two, where the view is „Stellungnahme möglich" on
- * exactly one of them; else null — no pointer under any other station, under
- * several or none, or without the chip.
- */
-export function otherOpenStation(status: DraftStatus, stations: readonly DraftStation[]): 'rv' | 'parlament' | null {
-  if (status !== 'open' || stations.length !== 1) return null
-  if (stations[0] === 'rv') return 'parlament'
-  if (stations[0] === 'parlament') return 'rv'
-  return null
-}
-
-/**
- * The pointer's words: „1 weitere unter „Parlament“", the count
- * being the rows the reader then sees under that tab. „weitere" without a
- * noun, because the rows are of several kinds (a Ministerialentwurf, a
- * Vorlage, a committee's motion) and one noun would be false for some.
- * Null for none: never „0 weitere". The tab by its name in the list's
- * level (`stationTabsFor`).
- */
-export function otherStationPointerDe(n: number, station: DraftStation, level: StationLevel | null = null): string | null {
-  if (n < 1) return null
-  return `${countLabelDe(n, 'weitere', 'weitere')} unter „${draftStationLabel(station, level)}“`
-}
-
-/**
  * Both halves know the periods and the ressorts; the union is the menu — the
  * union of the halves that are ASKED FOR (the caller passes nothing for a
  * half it did not fetch). Under an Art filter the menu therefore names the

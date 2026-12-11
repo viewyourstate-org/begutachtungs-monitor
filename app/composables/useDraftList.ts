@@ -18,7 +18,6 @@ import type {
   StaatsvertraegeResponse,
   DashboardSecondRound,
   DraftStation,
-  DraftsResponse,
   DraftSummary,
   LandCode,
   LandLawsResponse,
@@ -63,9 +62,6 @@ import {
   choiceAdmitsLandLaw,
   choiceAdmitsMinisterialentwurf,
   openVorlagenAtStations,
-  otherOpenStation,
-  otherStationPointerDe,
-  listLevelOf,
   coherentFilters,
   draftRowsOf,
   isOhneChoice,
@@ -95,7 +91,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   laender: Ref<LandCode[]>
 }) {
   const { bund, laender: chosenLaender } = sources
-  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, thema, query, urlQueryWith } = filters
+  const { statusFilter, art, periodView, span, customSpan, laenderSpan, ministry, qDebounced, sort, reversed, stations, eu, begutachtung, thema, urlQueryWith } = filters
 
   /**
    * A span of the reader's own (`?von=&bis=`, 18.11.2026) cuts every row set
@@ -304,29 +300,6 @@ export function useDraftList(filters: DraftFilters, sources: {
   )
 
   /**
-   * The other Parliament tab's Ministerialentwürfe, for the pointer above the
-   * rows (16.11.2026, `otherStationPointer`). A draft's station filters on
-   * the server (`filterDraftList`, by its chain), so the rows the reader would
-   * see under the other tab are not in this page's answer: they are asked for
-   * with the same query, the station swapped, and then go through the same
-   * page-side steps as the visible half (`rowsAt`). Only where the pointer can
-   * stand and the view asks for the Ministerialentwürfe at all; on the client,
-   * lazily — the pointer is no part of the server's render. The RIS half needs
-   * no such request: it holds no row at either tab (`risStationWants`).
-   */
-  const pointerStation = computed(() => otherOpenStation(statusFilter.value, stations.value))
-  const otherMeWanted = computed(() => pointerStation.value !== null && wantsMe.value)
-  const otherMeQuery = computed(() => ({ ...query.value, station: pointerStation.value ?? undefined }))
-  const otherMeFetch = useFetch<DraftsResponse>('/api/drafts', {
-    /* Its own namespace: the list's Ministerialentwürfe ask the same URL with other options. */
-    key: () => fetchKey('entwuerfe-andere-station', otherMeWanted.value, '/api/drafts', otherMeQuery.value),
-    query: otherMeQuery,
-    lazy: true,
-    server: false,
-    enabled: otherMeWanted,
-  })
-
-  /**
    * The enacted laws of the period without a Ministerialentwurf —
    * rows of the default list since 10.11.2026, next to the drafts,
    * and what the chip „Ohne Entwurf" narrows to. Fetched like the
@@ -401,7 +374,6 @@ export function useDraftList(filters: DraftFilters, sources: {
   })
 
   const { data: secondRound, error: secondRoundError } = secondRoundFetch
-  const { data: otherMeData, error: otherMeError, status: otherMeStatus } = otherMeFetch
   const { data: lawsData, error: lawsError, refresh: refreshLaws } = lawsFetch
   const { data: landLawsData, error: landLawsError, refresh: refreshLandLaws } = landLawsFetch
   const { data: antraegeData, error: antraegeError } = antraegeFetch
@@ -961,9 +933,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /* The rows under a given station set (16.11.2026): every row kind through
    * its own station step above, with the Bund's two halves as the server
    * answered for that set (`me`, `ris`; their station filters upstream).
-   * Called for the tab in view (`rows`) and for the other Parliament tab
-   * (`otherStationPointer`), so the pointer counts exactly what that tab
-   * then shows. Unordered: the count needs no order. */
+   * Unordered: the caller sorts. */
   function rowsAt(st: readonly DraftStation[], me: readonly DraftSummary[], ris: readonly RisConsultation[]): DraftListRow[] {
     const laws = [...lawRowsAt(st), ...landLawRowsAt(st)]
     return ohneApplied.value
@@ -1119,39 +1089,6 @@ export function useDraftList(filters: DraftFilters, sources: {
   const topicUnknownNote = computed(() =>
     topicFilters.value ? topicUnknownDe(meBeforeTopic.value.filter((d) => d.topics === undefined).length) : null)
 
-  /**
-   * „1 weitere unter „Parlament“ →" (16.11.2026; the tab in the list's
-   * level's words since 10.12.2026, `listLevelOf`): under
-   * „Stellungnahme möglich" on one of the two Parliament tabs, the rows the
-   * other one holds under every other filter as it stands, with a link that
-   * switches to it and keeps them (`urlQueryWith`). The homepage's door opens
-   * on „Regierungsvorlage"; a tab joining the two was rejected.
-   *
-   * The count is the other tab's rows from the same steps as the list's own
-   * (`rowsAt`), so the number is what the reader finds there. While any part
-   * it depends on is on its way or failed — this list's halves, the other
-   * tab's Ministerialentwürfe, the open Vorlagen, the Anträge, the Länder —
-   * or the stations could not be read, no pointer stands: a number that
-   * changes a moment later, or one counted without a part, would be false,
-   * and none at all is only a missing convenience. Never „0 weitere".
-   */
-  const otherStationPointer = computed(() => {
-    const other = pointerStation.value
-    if (!other || chainUnlinkedPeriod.value || stationsUnavailable.value || listPending.value || !gateData.value) return null
-    const st = [other]
-    if (vorlagenInViewAt(st) && !secondRound.value) return null
-    if (antraegeInView.value && !antraegeData.value) return null
-    if (applyingLaenderAt(st).length && halfStates.value.laender !== 'ready') return null
-    let me: DraftSummary[] = []
-    if (wantsMe.value && !ohneApplied.value) {
-      const data = otherMeData.value
-      if (!data || otherMeError.value || otherMeStatus.value !== 'success' || data.stationsAvailable === false) return null
-      me = underTopic((searchBundHalves(data, null, qDebounced.value).me ?? []).filter((d) => choiceAdmitsMinisterialentwurf(appliedArt.value, d) && inSpan(meRow(d))), data.topicsAvailable !== false)
-    }
-    const text = otherStationPointerDe(rowsAt(st, me, []).length, other, listLevelOf(bund.value, chosenLaender.value))
-    return text ? { text, to: { query: urlQueryWith({ stations: st }) } } : null
-  })
-
   /* Rows per kind — each set is the filtered one as it stands in the list. */
   function countByKind(items: readonly { kind: RisConsultationKind }[]) {
     const counts: Partial<Record<RisConsultationKind, number>> = {}
@@ -1204,7 +1141,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const countLabel = computed(() => (nothingReadable.value && !entries.value.length ? '' : rowsCountLabel.value))
 
   /** Every fetch settled — on the server, the late ones at their deadline at most. */
-  const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, otherMeFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch]).then(() => {})
+  const ready: Promise<void> = Promise.all([halves.ready, secondRoundFetch, lawsFetch, landLawsFetch, antraegeFetch, treatiesFetch]).then(() => {})
 
   return {
     ready,
@@ -1237,7 +1174,6 @@ export function useDraftList(filters: DraftFilters, sources: {
     ohneSilentLaender,
     ohneSilentNote,
     ohneUnreadNote,
-    otherStationPointer,
     othersInView,
     pastSpan,
     bundGpInView,

@@ -378,7 +378,6 @@ const {
   ohneApplied,
   ohneSilentNote,
   ohneUnreadNote,
-  otherStationPointer,
   othersInView,
   bundGpInView,
   refreshing,
@@ -1037,16 +1036,6 @@ const statementsSortNote = computed(() => {
              Begutachtung" rests on (Bund, Salzburg) went that day: to the
              Vorlage's and the Landesgesetz's pages (`TERMS`), the Budgetgesetze
              to the Methode. -->
-        <!-- The other Parliament tab's rows under the same filters
-             (`otherStationPointer`, 16.11.2026): first among the notes,
-             right under the count it continues. A standalone „… →" link,
-             so quiet at rest like every other one (main.css); the whole
-             line is its name. -->
-        <p v-if="otherStationPointer" class="text-sm">
-          <NuxtLink :to="otherStationPointer.to" class="tap-target font-medium link-quiet">
-            {{ otherStationPointer.text }}<span aria-hidden="true">&nbsp;→</span>
-          </NuxtLink>
-        </p>
         <!-- An option of „Art" a link asked for that cannot apply here. -->
         <p v-if="artNote" class="text-sm text-ink-muted">
           {{ artNote }}

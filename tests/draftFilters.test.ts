@@ -49,8 +49,6 @@ import {
   listCountsStatements,
   listLevelOf,
   listSortKeys,
-  otherOpenStation,
-  otherStationPointerDe,
   unionGps,
   unionMinistries,
   withoutDraftRequests,
@@ -328,39 +326,6 @@ describe('listSortKeys', () => {
     }
   })
 })
-/* The pointer from one of the two Parliament tabs to the other (16.11.2026):
- * the homepage's door opens on „Regierungsvorlage", and a row at
- * „Parlament / Landtag" is named with its count instead of a tab that joins
- * the two. */
-describe('otherOpenStation / otherStationPointerDe', () => {
-  it('points from either Parliament tab to the other, under „Stellungnahme möglich" only', () => {
-    expect(otherOpenStation('open', ['rv'])).toBe('parlament')
-    expect(otherOpenStation('open', ['parlament'])).toBe('rv')
-    expect(otherOpenStation('all', ['rv'])).toBeNull()
-    expect(otherOpenStation('closed', ['parlament'])).toBeNull()
-  })
-
-  it('points nowhere from another station, from several or from none', () => {
-    expect(otherOpenStation('open', ['begutachtung'])).toBeNull()
-    expect(otherOpenStation('open', ['bgbl'])).toBeNull()
-    expect(otherOpenStation('open', ['rv', 'parlament'])).toBeNull()
-    expect(otherOpenStation('open', [])).toBeNull()
-  })
-
-  it('says the count and the other tab\'s label, and nothing for none', () => {
-    expect(otherStationPointerDe(1, 'parlament')).toBe('1 weitere unter „Parlament / Landtag“')
-    expect(otherStationPointerDe(3, 'rv')).toBe('3 weitere unter „Regierungsvorlage“')
-    expect(otherStationPointerDe(1200, 'rv')).toBe('1.200 weitere unter „Regierungsvorlage“')
-    expect(otherStationPointerDe(0, 'rv')).toBeNull()
-  })
-
-  it('names the tab as the list\'s level does', () => {
-    expect(otherStationPointerDe(1, 'parlament', 'bund')).toBe('1 weitere unter „Parlament“')
-    expect(otherStationPointerDe(2, 'parlament', 'land')).toBe('2 weitere unter „Landtag“')
-    expect(otherStationPointerDe(2, 'rv', 'land')).toBe('2 weitere unter „Regierungsvorlage“')
-  })
-})
-
 describe('unionGps / unionMinistries', () => {
   it('orders periods by their number, not their spelling', () => {
     // As strings XXVIII would sort before XXX.
