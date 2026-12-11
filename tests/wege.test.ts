@@ -228,7 +228,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     ])
     expect(WEG_SECTIONS.land.map((sec) => sec.rows.map((id) => short[id]))).toEqual([
       ['Entwurf in Begutachtung'],
-      ['Antrag im Landtag', 'Volksbegehren', 'Initiative von Gemeinden', 'ohne zugeordneten Entwurf'],
+      ['Antrag im Landtag', 'Volksbegehren', 'ohne zugeordneten Entwurf'],
       ['Volksabstimmung'],
       ['der Landesregierung'],
     ])
@@ -369,7 +369,6 @@ describe('instruments the monitor does not follow', () => {
   it('the Länder rows say where their instruments are published, and „Quellen nicht geprüft" stays only where nobody read it (volksrechte-laender.md, 04.12.2026)', () => {
     const reason = (id: string) => WEGE.find((w) => w.id === id)!.notFollowed
     expect(reason('landes-volksbegehren')).toBe('meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht')
-    expect(reason('landes-initiative')).toBe('meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht')
     expect(reason('landesgesetz-volksabstimmung')).toBe('Quellen nicht geprüft')
     expect(WEG_INSTRUMENTS.find((i) => i.id === 'laender')!.notFollowed).toBe('Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Bürgerrat nicht geprüft')
   })
@@ -785,8 +784,9 @@ describe('the Länder\'s Anliegen (11.12.2026, the law read in RIS)', () => {
     expect(WEGE.find((w) => w.id === 'landes-volksbegehren')!.cells.begutachtung).toBe('stellungnahme-teils')
   })
 
-  it('leaves the Gemeinden\'s initiative without a Begutachtung and with a Vorlage in Niederösterreich', () => {
-    expect(WEGE.find((w) => w.id === 'landes-initiative')!.cells).toEqual({ entwurf: 'entfaellt', begutachtung: 'entfaellt', rv: 'teils', parlament: 'durch', bgbl: 'teils' })
+  it('counts the Gemeinden\'s initiatives as the Volksbegehren they are, in one row', () => {
+    expect(WEGE.some((w) => (w.id as string) === 'landes-initiative')).toBe(false)
+    expect(WEGE.find((w) => w.id === 'landes-volksbegehren')!.note).toBe('auch von Gemeinden, in fünf Ländern; Vorlage in Niederösterreich und Salzburg')
   })
 
   it('follows none of them, and says why at each row', () => {

@@ -170,7 +170,6 @@ export const WEG_IDS = [
   'landesgesetz-ohne-entwurf',
   'landtag-antrag',
   'landes-volksbegehren',
-  'landes-initiative',
   'landesgesetz-volksabstimmung',
   'landesverordnung',
 ] as const
@@ -274,7 +273,7 @@ const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSL
  * has them: „Volksrechte der Länder" on /rechtslage (04.12.2026,
  * `shared/utils/volksrechte.ts`). The same label: it leads to the same page. */
 const LAND_VOLKSRECHTE_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.volksrechte}` }
-/* Why the monitor does not follow a Land's Volksbegehren (volksrechte-laender.md, decision C1), one sentence for each row that carries it. */
+/* Why the monitor does not follow a Land's Volksbegehren (volksrechte-laender.md, decision C1), one sentence for both rows that carry it: its way to a law and its Anliegen. */
 const LAND_VOLKSRECHTE_NOT_FOLLOWED = 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht'
 
 const row = (
@@ -710,6 +709,18 @@ export const WEGE: readonly Weg[] = [
    * Abs. 1), not found elsewhere (RIS, read 11.12.2026). Regierungsvorlage
    * `teils`: in N and S it becomes a Vorlage of the
    * Landesregierung (N Art. 26 Abs. 2, S Art. 21 Abs. 2). Landtag: passed.
+   * The Gemeinden's routes stand in this row since 11.12.2026 (maintainer;
+   * a row „Initiative von Gemeinden oder Bürgerinnen und Bürgern" until
+   * then): a Volksbegehren of Gemeinden in B (Art. 30 Abs. 1 Z 2, 3), N
+   * (Art. 26), T (Art. 37) and V (Art. 33) is the same Volksbegehren, same
+   * article and same treatment in the Landtag, and the Steiermark's
+   * Gemeindeinitiative (Art. 71 L-VG 2010) is treated as its Volksbegehren
+   * is (GeoLT §§ 16, 18, 20). Its own cells differed in the Begutachtung
+   * alone (none: B and St confine it to members' motions, none found in N,
+   * T, V), which the outlined mark already says is only in some cases; N's
+   * Volksbegehren of 50 Gemeinden becomes a Vorlage too (Art. 26 Abs. 2),
+   * so the Regierungsvorlage stays `teils`. The note counts the Länder
+   * instead of listing them: Land letters are unreadable to a citizen.
    * Kundgemacht `teils` (memo „?"). Not followed (volksrechte-laender.md,
    * 04.12.2026, decision C1): no Landtag register read lists them as a kind
    * of its own (landtagsregister.md), and the Ausführungsgesetze have the
@@ -722,39 +733,10 @@ export const WEGE: readonly Weg[] = [
     level: 'land',
     label: 'Volksbegehren im Land',
     short: 'Volksbegehren',
-    note: 'Vorlage in Niederösterreich und Salzburg',
+    note: 'auch von Gemeinden, in fünf Ländern; Vorlage in Niederösterreich und Salzburg',
     noteLink: LAND_VOLKSRECHTE_LINK,
     notFollowed: LAND_VOLKSRECHTE_NOT_FOLLOWED,
     cells: row(['entfaellt', 'stellungnahme-teils', 'teils', 'durch', 'teils']),
-    href: null,
-  },
-  /* The Gemeinden's routes, one row (memo, „Wer einen Gesetzesvorschlag
-   * in den Landtag bringt" and „Je Land, was besonders ist"): the
-   * Gemeindeinitiative of the Steiermark (Art. 71 L-VG 2010, 50 Gemeinden),
-   * a Volksbegehren of Gemeinden in B (Art. 30 Abs. 1 Z 2, 3), N (Art. 26),
-   * T (Art. 37), V (Art. 33). „Initiative von Gemeinden oder Bürgerinnen
-   * und Bürgern" in six Länder until 11.12.2026: Oberösterreich's
-   * Bürgerinitiative is that Land's Volksbegehren and stands in the row
-   * above and under „Anliegen". Cells (RIS, read 11.12.2026):
-   * Begutachtung `entfaellt` (`teils` until then, which rested on
-   * Oberösterreich's Art. 58 Abs. 2 alone): B and St confine the committee's
-   * Begutachtung to motions of members or committees (Bürgerbegutachtungs-
-   * gesetz § 6 Abs. 2, GeoLT § 24 Abs. 1), none found in N, T, V.
-   * Regierungsvorlage `teils` (`entfaellt` until then): N's Volksbegehren of
-   * 50 Gemeinden becomes a „Vorlage der Landesregierung" (Art. 26 Abs. 2).
-   * Landtag passed (B GO § 21, N LGO § 35, St GeoLT § 20 Abs. 1, T GO § 30,
-   * V Art. 33 Abs. 4); Kundgemacht `teils`. Not followed, for the reason of
-   * the row above: a Volksbegehren of Gemeinden is published as the Land's
-   * Volksbegehren is. The note counts the Länder instead of listing them
-   * (14.11.2026): Land letters (B, N, T, V) are unreadable to a citizen. */
-  {
-    id: 'landes-initiative',
-    level: 'land',
-    label: 'Initiative von Gemeinden',
-    note: 'in fünf Ländern, je Land eigene Form',
-    noteLink: LAND_VOLKSRECHTE_LINK,
-    notFollowed: LAND_VOLKSRECHTE_NOT_FOLLOWED,
-    cells: row(['entfaellt', 'entfaellt', 'teils', 'durch', 'teils']),
     href: null,
   },
   /* A Land's law put to a Volksabstimmung after the Landtag's Beschluss,
@@ -830,7 +812,7 @@ export const WEG_SECTIONS: Record<WegLevel, readonly WegSection[]> = {
   land: [
     { key: 'landesgesetz-mit-entwurf', label: 'Landesgesetz aus einem Entwurf', rows: ['landesgesetz'] },
     // „ohne zugeordneten Entwurf" is the monitor's matching gap, not a route: last, in its own words.
-    { key: 'landesgesetz-ohne-entwurf', label: 'Landesgesetz ohne Entwurf', rows: ['landtag-antrag', 'landes-volksbegehren', 'landes-initiative', 'landesgesetz-ohne-entwurf'] },
+    { key: 'landesgesetz-ohne-entwurf', label: 'Landesgesetz ohne Entwurf', rows: ['landtag-antrag', 'landes-volksbegehren', 'landesgesetz-ohne-entwurf'] },
     { key: 'jedes-landesgesetz', label: 'Nach jedem Landesgesetz möglich', rows: ['landesgesetz-volksabstimmung'] },
     { key: 'landesverordnung', label: 'Verordnung', rows: ['landesverordnung'] },
   ],
@@ -1642,7 +1624,7 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
    * Not followed: whether the Landtage's systems hold them was „nicht
    * geprüft" (memo, „Was sich verfolgen ließe", „Anträge, Volksbegehren,
    * Petitionen in den Landtagen").
-   * The Volksbegehren im Land, the Initiative of Gemeinden and the
+   * The Volksbegehren im Land (with the Gemeinden's) and the
    * Volksabstimmung are rows of the Länder matrix (16.11.2026), the
    * Volksbegehren also of their Anliegen (11.12.2026). The petitions' sources were read on 15.11.2026
    * (petitionen-laender-und-eu.md): readable in some Länder, not in

@@ -39,7 +39,7 @@ describe('Volksrechte der Länder (/rechtslage, 04.12.2026)', () => {
   })
 
   it('/wege’s Länder rows of Volksrechte lead to the section', () => {
-    for (const id of ['landes-volksbegehren', 'landes-initiative', 'landesgesetz-volksabstimmung']) {
+    for (const id of ['landes-volksbegehren', 'landesgesetz-volksabstimmung']) {
       expect(WEGE.find((w) => w.id === id)!.noteLink?.href, id).toBe(`/rechtslage#${RECHTSLAGE_ANCHOR.volksrechte}`)
     }
   })

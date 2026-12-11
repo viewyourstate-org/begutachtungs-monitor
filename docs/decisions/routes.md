@@ -107,8 +107,12 @@ not yet followed, or the EU cycle, starts there.
   Anliegen row. The same reading moved two cells of that table: the
   Volksbegehren's Begutachtung is outlined blue (a committee may open one
   in Kärnten, K-LTGO § 18a, and Oberösterreich, Art. 58 Abs. 2), and the
-  initiative row holds only the Gemeinden (five Länder, no Begutachtung, a
-  Vorlage of the Landesregierung in Niederösterreich). Volksabstimmung
+  row „Initiative von Gemeinden oder Bürgerinnen und Bürgern" went into the
+  Volksbegehren's (maintainer, same day): Oberösterreich's Bürgerinitiative
+  is its Volksbegehren, and the Gemeinden's routes are the same
+  Volksbegehren in four Länder and treated as one in the Steiermark, so the
+  row only repeated the Volksbegehren's with one cell less; its note says
+  „auch von Gemeinden, in fünf Ländern". Volksabstimmung
   stays in the way to a law, as at the Bund: it is a vote on a law the
   Landtag passed. Rejected: one table with „Anliegen" as a block, since a
   petition passes none of a draft's stations and the committee, where one
