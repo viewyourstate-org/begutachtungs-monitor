@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { DATEN_PATH } from '../shared/utils/daten'
 import { BUND_DRAFTS_PATH, SITE_LEVEL_LABEL_DE, SITE_LEVEL_PATH, SITE_LEVELS } from '../shared/utils/levelPaths'
-import type { EuFensterResponse, LandConsultation } from '../shared/types'
+import type { EuFensterResponse, LandConsultationRow } from '../shared/types'
 import {
   HOME_DE,
   HOME_LEVEL_ROWS,
@@ -86,7 +86,8 @@ describe('a level\'s row beside its box', () => {
 describe('the row of the level\'s list, and what the payload keeps', () => {
   const me = (inr: number, deadline: string, topics?: string[]) => draftSummary({ inr, deadline, active: true, topics })
   const ris = (id: string, deadline: string) => risConsultation({ id, deadline, active: true })
-  const land = (id: string, deadline: string) => ({ land: 'sbg', id, title: id, deadline, active: true, startedAt: null }) as unknown as LandConsultation
+  // A row as `/api/laender` sends it: the draft with the address of its page (`LandConsultationRow`).
+  const land = (id: string, deadline: string) => ({ land: 'sbg', id, title: id, deadline, active: true, startedAt: null, path: `/entwuerfe/salzburg/${id}` }) as unknown as LandConsultationRow
 
   it('shows one row, the first of the level page\'s order', () => {
     expect(HOME_PREVIEW_ROWS).toBe(1)
