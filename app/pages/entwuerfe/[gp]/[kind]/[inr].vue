@@ -98,13 +98,15 @@ const parliamentItem = computed(() =>
       ? 'bundesratsantrag' as const
       : isAntrag.value ? 'antrag' as const : 'rv' as const,
 )
-/* The term under the rail (`TERMS`): the committee's own consultation, or
- * „ohne Begutachtung" on the list's evidence — the facts `vorlageStations`
- * states; none where the rail says „nicht feststellbar". */
+/* The term under the rail (`TERMS`): the committee's own consultation, the
+ * budget procedure (10.12.2026), or „ohne Begutachtung" on the list's
+ * evidence — the facts `vorlageStations` states; none where the rail says
+ * „nicht feststellbar". */
 const begutachtungTerm = computed(() => {
   const d = data.value
   if (!d) return null
   if (d.committeeConsultation) return 'ausschussbegutachtung' as const
+  if (d.budgetProcedure) return 'bedingungen-budgetverfahren' as const
   return d.withoutBegutachtung ? 'ohne-begutachtung-bund' as const : null
 })
 

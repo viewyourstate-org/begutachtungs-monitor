@@ -28,8 +28,9 @@
  * reach it without Nuxt's aliases; auto-imported in `app/` and imported
  * there as `#shared/utils/searchHaystack`.
  */
-import type { DraftSummary, RisConsultation } from '../types'
+import type { AntragRow, DraftSummary, FederalLaw, RisConsultation, TreatyRow } from '../types'
 import { aliasHaystack } from './draftAliases'
+import { bgblShort } from './format'
 import { MAX_LIST_QUERY_CHARS, MAX_LIST_QUERY_TERMS } from './queryParams'
 import { matchesQuery, queryReadings } from './textMatch'
 
@@ -38,7 +39,18 @@ import { matchesQuery, queryReadings } from './textMatch'
  * ------------------------------------------------------------------ */
 
 /** The fields of a Ministerialentwurf the search reads. */
-export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries' | 'topics'>
+export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'citation' | 'ministryCode' | 'coMinistries' | 'topics' | 'chain'>
+
+/**
+ * The Kundmachung a row prints, in the form it prints it („BGBl. I Nr.
+ * 22/2026", `bgblShort`), or nothing. Since 10.12.2026: every row that
+ * reached the Bundesgesetzblatt names its number, so „22/2026" has to find
+ * it. The laws without a draft searched theirs already; the drafts, the
+ * RIS records, the Anträge and the treaties did not.
+ */
+export function printedBgbl(number: string | null | undefined): string {
+  return number ? ` ${bgblShort(number)}` : ''
+}
 
 /**
  * A Ministerialentwurf: title, Geschäftszahl, every Ressort code it carries,
@@ -52,15 +64,37 @@ export type DraftSearchFields = Pick<DraftSummary, 'gp' | 'inr' | 'title' | 'cit
  * - **Parliament's topics** since 03.12.2026: the row prints them
  *   (`EntryItem`), so „bildung" finds a draft tagged „Bildung" — where the
  *   row carries them; a row whose topics are unknown is searched without.
+ * - **The Kundmachung** since 10.12.2026, where the chain stands at the
+ *   Bundesgesetzblatt: the row's state prints it there (`chainState`).
  */
 export function draftHaystack(item: DraftSearchFields): string {
   const codes = [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
   const topics = item.topics?.length ? ` ${item.topics.join(' ')}` : ''
-  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}`
+  const bgbl = item.chain?.station === 'bgbl' ? printedBgbl(item.chain.bgblNumber) : ''
+  return `${item.title} ${item.citation} ${codes.join(' ')} ${aliasHaystack(item.gp, item.inr)}${topics}${bgbl}`
+}
+
+/**
+ * An Initiativantrag's row (`viewOfAntrag`): title and citation, and its
+ * Kundmachung once its law is promulgated, as the row's state prints it
+ * (10.12.2026).
+ */
+export function antragHaystack(a: Pick<AntragRow, 'title' | 'citation' | 'state' | 'bgbl'>): string {
+  return `${a.title} ${a.citation}${a.state === 'promulgated' ? printedBgbl(a.bgbl?.number) : ''}`
+}
+
+/** A treaty's row, by the same rule as an Antrag's. */
+export function treatyHaystack(t: Pick<TreatyRow, 'title' | 'citation' | 'state' | 'bgbl'>): string {
+  return `${t.title} ${t.citation}${t.state === 'promulgated' ? printedBgbl(t.bgbl?.number) : ''}`
+}
+
+/** A federal law's row (`viewOfLaw`): title, the item it came as, and its Kundmachung, which every such row prints. */
+export function federalLawHaystack(l: Pick<FederalLaw, 'title' | 'bgblNumber'> & { item: Pick<FederalLaw['item'], 'citation'> }): string {
+  return `${l.title} ${l.item.citation}${printedBgbl(l.bgblNumber)}`
 }
 
 /** The fields of a RIS record the search reads. */
-export type RisSearchFields = Pick<RisConsultation, 'title' | 'longTitle' | 'ministryCode'>
+export type RisSearchFields = Pick<RisConsultation, 'title' | 'longTitle' | 'ministryCode'> & Partial<Pick<RisConsultation, 'active' | 'outcome'>>
 
 /**
  * A Begutachtung without a Gegenstand: Kurztitel, Langtitel without the
@@ -74,9 +108,13 @@ export type RisSearchFields = Pick<RisConsultation, 'title' | 'longTitle' | 'min
  * The Kurztitel is NOT struck, even where it carries the Ministerklausel
  * („Verordnung der Bundesministerin für Landesverteidigung über den
  * Krankentransport"): it stands in the row, the reader sees the word.
+ *
+ * The Kundmachung since 10.12.2026, under the row's own condition: a closed
+ * record whose outcome is „kundgemacht" (`viewOfRis`).
  */
 export function risHaystack(item: RisSearchFields, tokens: readonly MinistryToken[]): string {
-  return `${item.title} ${stripMinistryMentions(item.longTitle ?? '', tokens)} ${item.ministryCode}`
+  const bgbl = !item.active && item.outcome?.state === 'kundgemacht' ? printedBgbl(item.outcome.nummer) : ''
+  return `${item.title} ${stripMinistryMentions(item.longTitle ?? '', tokens)} ${item.ministryCode}${bgbl}`
 }
 
 /* ------------------------------------------------------------------ *

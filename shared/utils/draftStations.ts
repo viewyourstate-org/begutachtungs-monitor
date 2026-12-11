@@ -10,7 +10,7 @@
  * and folding; this is the part that decides what the list CLAIMS about a
  * draft, and a claim belongs where it can be tested.
  */
-import type { ChainCoverage, DraftChain, DraftStation } from '../types'
+import type { ChainCoverage, DraftChain, DraftStation, DraftSummary } from '../types'
 
 /** Upstream's list-101 `Status`: "done in the house" (`mapVorlageRow`,
  *  verified 117/117 on GP XXVIII). */
@@ -190,4 +190,25 @@ export function chainCoverageOf(
 /** May the UI state what became of a draft in this period? */
 export function mayClaimOutcome(coverage: ChainCoverage): boolean {
   return coverage === 'linked'
+}
+
+/**
+ * „Offen" means: someone can say something here.
+ *
+ * Until 18.09.2026 that was the running Begutachtungsfrist alone. But a
+ * Regierungsvorlage can be commented on in the Nationalrat just as well
+ * (`statementsstate`), and for the reader that is the same question — one
+ * station further on. Both under one switch is the only arrangement in which
+ * the two windows do not need two pages; the station next to it says which
+ * of the two this is. Here since 10.12.2026 (from
+ * `server/utils/parliament/draftList.ts`): the full text's hits are cut by
+ * the same rule in the browser (`app/utils/fullTextHits.ts`).
+ */
+export function canParticipate(item: Pick<DraftSummary, 'active' | 'chain'>): boolean {
+  return item.active || item.chain?.filingOpen === true
+}
+
+/** Every ministry code of a draft, upper-cased — the lead first, then the fold's. */
+export function draftMinistryCodes(item: Pick<DraftSummary, 'ministryCode' | 'coMinistries'>): string[] {
+  return [item.ministryCode, ...item.coMinistries.map((m) => m.code)].map((c) => c.toUpperCase())
 }

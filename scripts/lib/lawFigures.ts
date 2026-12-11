@@ -15,7 +15,7 @@
  * Klubs cannot all be named in `unnamed`, and the sums are asserted.
  */
 import type { BundesratMotionVariant } from '../../shared/types'
-import type { LawRoute } from '../../shared/utils/bedingungen'
+import type { LawRoute } from '../../shared/utils/lawRoutes'
 import type {
   BedingungenGesetzeRecord,
   BedingungenLawRef,

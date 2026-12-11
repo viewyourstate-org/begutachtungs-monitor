@@ -199,7 +199,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **Statement texts and covering letters are linked, never fetched or
   parsed.** Covering letters are mostly scans, and the readable ones name an
   official's personal service address (§12.16). The rule binds the site and
-  every script that reads documents in bulk. A covering letter may be read by
+  every script that reads documents in bulk. The full text read the
+  Begleitschreiben of the running Begutachtungen from 19.09.2026 and of a
+  whole period from 10.12.2026, until the branch review found a snippet
+  quoting a ministry's mailbox; it reads none since that day (maintainer,
+  `DOCUMENT_ORDER` in `begutSearchService.ts`). A covering letter may be read by
   hand to check a date the sources disagree on (maintainer, 28.11.2026):
   nothing but the date is kept, the file is deleted afterwards, and what the
   letter showed is said in the decision file, not on a page.

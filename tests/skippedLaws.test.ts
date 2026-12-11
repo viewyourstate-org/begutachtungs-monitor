@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MotionPath } from '../shared/types'
 import type { BgblRecord } from '../server/utils/ris/bgblJoin'
-import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
+import { BGBL_AUTH_FROM, bgblIKey, classifySkippedLaws, isLawOfPeriod, lawRowsOf, yearsOfPeriod, type AusschussantragItem, type ParliamentItem, type SkippedLawsInput } from '../server/utils/ris/skippedLaws'
 import { EXEMPT, budgetExemptReason, exemptReasonFor, isBudgetLawTitle } from '../shared/utils/budgetExempt'
 import { periodAgainstSource } from '../shared/utils/gp'
 import { draftSummary } from './helpers/builders'
@@ -60,7 +60,13 @@ function input(over: Partial<SkippedLawsInput> = {}): SkippedLawsInput {
   }
 }
 
-const classOf = (i: SkippedLawsInput) => classifySkippedLaws(i).map((c) => c.class)
+/* The decision alone: the item a budget or „nicht feststellbar" law carries
+ * for its row is held by its own test („names the item …" below). */
+const classOf = (i: SkippedLawsInput) => classifySkippedLaws(i).map(({ class: c }) => {
+  if (c.kind !== 'unknown' && c.kind !== 'exempt') return c
+  const { item: _item, title: _title, ...decision } = c
+  return decision
+})
 
 describe('classifySkippedLaws — none', () => {
   it('names the carrying item and Parliament\'s title where every check ran and found nothing', () => {
@@ -129,6 +135,22 @@ describe('classifySkippedLaws — consulted', () => {
     expect(viaRv[0]!.kind).toBe('consulted')
     const viaAntrag = classOf(input({ records: [r], vorlagen: [vorlage(300, 'ASVG, Änderung')], motionPaths: { XXVIII: { 1: { ...PATH_460, motion: { ...PATH_460.motion, inr: 667 } } } } }))
     expect(viaAntrag[0]!.kind).toBe('consulted')
+  })
+})
+
+describe('the item of a law no row under „Ohne Entwurf" holds (10.12.2026)', () => {
+  it('names the carrying item and title of a budget and a „nicht feststellbar" law, where the list holds the item', () => {
+    const budget = record({ initiativantraege: [], regierungsvorlagen: [68], kurztitel: 'Bundesfinanzgesetz 2026' })
+    expect(classifySkippedLaws(input({ records: [budget], vorlagen: [vorlage(68, 'Bundesfinanzgesetz 2026')] }))[0]!.class).toMatchObject({
+      kind: 'exempt', item: { kind: 'rv', inr: 68 }, title: 'Bundesfinanzgesetz 2026',
+    })
+    const drafts = [draftSummary({ title: 'ASVG, Änderung', arrivedAt: '2025-12-01' })]
+    const doubt = classifySkippedLaws(input({ drafts, antraege: [antrag(667, 'ASVG, Änderung')] }))[0]!.class
+    expect(doubt).toMatchObject({ kind: 'unknown', reason: 'preceding-draft', item: { kind: 'antrag', inr: 667 }, title: 'ASVG, Änderung' })
+  })
+  it('names none where the period\'s list does not hold the item', () => {
+    const c = classifySkippedLaws(input({ antraege: null }))[0]!.class
+    expect(c).toEqual({ kind: 'unknown', reason: 'unchecked' })
   })
 })
 
@@ -361,9 +383,10 @@ describe('a mention silences (12.11.2026)', () => {
     const { refineByMention } = await import('../server/utils/ris/skippedLaws')
     const law = (inr: number) => ({ record: record(), class: { kind: 'none' as const, item: { kind: 'antrag' as const, inr, citation: `${inr}/A` }, title: 'X' } })
     const out = refineByMention([law(1), law(2), law(3)], (item) => (item.inr === 1 ? true : item.inr === 2 ? undefined : false))
+    // The item and title stay: the law is still a row under „Alle Arten" (10.12.2026).
     expect(out.map((l) => l.class)).toEqual([
-      { kind: 'unknown', reason: 'mentions' },
-      { kind: 'unknown', reason: 'unchecked' },
+      { kind: 'unknown', reason: 'mentions', item: law(1).class.item, title: 'X' },
+      { kind: 'unknown', reason: 'unchecked', item: law(2).class.item, title: 'X' },
       law(3).class,
     ])
   })
@@ -419,5 +442,39 @@ describe('periodAgainstSource with the Bundesgesetzblatt in RIS', () => {
   it('says nothing for a period the calendar does not hold', () => {
     expect(periodAgainstSource('XIII', BGBL_AUTH_FROM)).toBeNull()
     expect(periodAgainstSource('XXIX', BGBL_AUTH_FROM)).toBeNull()
+  })
+})
+
+describe('lawRowsOf — the list\'s rows of the classified laws (10.12.2026)', () => {
+  const item = (inr: number) => ({ kind: 'antrag' as const, inr, citation: `${inr}/A` })
+  const at = (n: number, over: Partial<BgblRecord> = {}) => record({ id: `L${n}`, nummer: `BGBl. I Nr. ${n}/2026`, datum: `2026-03-${String(n).padStart(2, '0')}`, initiativantraege: [n], ...over })
+  const none = { motions: { initiativantrag: new Set<number>(), ausschussantrag: new Set<number>() } }
+  const reach = (over: Partial<Parameters<typeof lawRowsOf>[2]> = {}) => ({ checkedThrough: null, unreadable: none, ...over })
+
+  it('makes a row of every doubt that holds, newest first, and none of a check that did not run', () => {
+    const { withoutDraft, others, unmatched } = lawRowsOf([
+      { record: at(1), class: { kind: 'none', item: item(1), title: 'Ohne' } },
+      { record: at(2), class: { kind: 'exempt', reason: 'BFG', item: item(2), title: 'Budget' } },
+      { record: at(3), class: { kind: 'unknown', reason: 'preceding-draft', item: item(3), title: 'Ähnlich' } },
+      // A read that failed or a list that did not answer: no row anywhere.
+      { record: at(4), class: { kind: 'unknown', reason: 'unchecked', item: item(4), title: 'Ungeprüft' } },
+      // No item: no page to link.
+      { record: at(5), class: { kind: 'unknown', reason: 'no-item' } },
+    ], 'XXVIII', reach())
+    expect(withoutDraft.map((l) => [l.item.citation, l.consultation])).toEqual([['1/A', 'none']])
+    expect(others.map((l) => [l.item.citation, l.consultation])).toEqual([['3/A', 'unknown'], ['2/A', 'exempt']])
+    expect(others[0]).toMatchObject({ bgblNumber: 'BGBl. I Nr. 3/2026', title: 'Ähnlich', committee: null, item: { gp: 'XXVIII', parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/A/3' } })
+    expect(unmatched).toBe(false)
+  })
+
+  it('makes a motion unreadable for good a „nicht feststellbar" row, and one not matched yet no row', () => {
+    const law = (n: number) => ({ record: at(n), class: { kind: 'none' as const, item: item(n), title: 'T' } })
+    const unreadable = lawRowsOf([law(1)], 'XXVIII', reach({ unreadable: { motions: { initiativantrag: new Set([1]), ausschussantrag: new Set() } } }))
+    expect(unreadable.withoutDraft).toEqual([])
+    expect(unreadable.others.map((l) => l.consultation)).toEqual(['unknown'])
+    const late = lawRowsOf([law(1), law(9)], 'XXVIII', reach({ checkedThrough: '2026-03-05' }))
+    expect(late.withoutDraft.map((l) => l.item.inr)).toEqual([1])
+    expect(late.others).toEqual([])
+    expect(late.unmatched).toBe(true)
   })
 })

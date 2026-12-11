@@ -47,7 +47,9 @@ import type {
   DraftSummary,
   LandConsultation,
   LandLaw,
+  FederalLaw,
   LawWithoutBegutachtung,
+  SearchVorlage,
   OpenVorlage,
   RisConsultation,
   TreatyRow,
@@ -55,7 +57,7 @@ import type {
 } from '#shared/types'
 import { aliasesFor } from '#shared/utils/draftAliases'
 import { draftFristStart } from '#shared/utils/fristStart'
-import { isLandLaw, type DraftListRow } from '#shared/utils/draftOrder'
+import { isLandLaw, searchVorlageKey, type DraftListRow } from '#shared/utils/draftOrder'
 import { draftStationLabel, type StationLevel } from '#shared/utils/draftStations'
 import { type DeadlineTone, deadlineTone, fristLevelDe, isNewArrival, isWithinNewWindow } from './deadlines'
 import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel, todayIso } from '#shared/utils/format'
@@ -69,6 +71,7 @@ import { itemKindOfLawItem, itemPath } from '#shared/utils/procedureRoot'
 import { vorlageOfParliamentUrl } from '#shared/utils/secondRound'
 import { ITEM_KIND_DE, itemCopyDe } from './itemKind'
 import { mergedDe } from '#shared/utils/miterledigung'
+import { LAW_ROUTE_DE } from '#shared/utils/lawRoutes'
 
 /**
  * Zone 3 — what was filed in this Verfahren.
@@ -671,6 +674,42 @@ export function viewOfVorlage(v: OpenVorlage): EntryView {
 }
 
 /**
+ * A Regierungsvorlage or a treaty's Vorlage the full text found that no
+ * other row of the list stands for (10.12.2026, `SearchVorlage`): not a
+ * draft's, not a law row's. Zone 2 names it by list 101; nothing about a
+ * Begutachtung (the search checked none) and no count (`unasked`). Zone 4
+ * the weakest state the list carries, its arrival: „Im Nationalrat
+ * eingelangt" with its day; „Stellungnahme möglich" where its own record
+ * says so, as the open Vorlage's row does. Its page is the item's. The key is an open
+ * Vorlage's (`rv-<citation>`), so the hit adds its evidence to that row
+ * where the list shows it.
+ */
+export function viewOfSearchVorlage(v: SearchVorlage): EntryView {
+  return {
+    key: searchVorlageKey(v),
+    to: itemPath(v.gp, v.itemKind, v.inr),
+    href: null,
+    title: v.title,
+    titleFull: v.title,
+    kindLabel: itemCopyDe({ itemKind: v.itemKind }).word,
+    citation: v.citation,
+    ministry: null,
+    coMinistries: [],
+    aliases: [],
+    topics: [],
+    note: null,
+    eu: null,
+    newLabel: null,
+    participation: { kind: 'unasked' },
+    // Open by its own record: the state an open Vorlage's row says
+    // (`openVorlageState`), so the hit reads as that row would.
+    state: v.open === true
+      ? openVorlageState(v.date)
+      : { label: 'Im Nationalrat eingelangt', detail: v.date ? formatDateDe(v.date) : null, tone: 'inactive', actionable: false },
+  }
+}
+
+/**
  * A Land's draft (22.10.2026). The Land stands where a Bund row names its
  * Ressort: who put it out.
  */
@@ -750,10 +789,22 @@ export function lawRowIdentity(law: {
   }
 }
 
+/** The note of a federal law's row, by its class: the words `/zahlen` uses
+ *  for it (`LAW_ROUTE_DE`), „nicht feststellbar" with its subject, since a
+ *  row has no heading to lend it one (10.12.2026). */
+const LAW_NOTE_DE: Record<FederalLaw['consultation'], string> = {
+  none: LAW_ROUTE_DE.none,
+  committee: LAW_ROUTE_DE.committee,
+  exempt: LAW_ROUTE_DE.exempt,
+  unknown: `Begutachtung ${LAW_ROUTE_DE.unknown}`,
+}
+
 /**
  * A federal law that reached the Bundesgesetzblatt without a Begutachtung
- * — a row only under the chip „Ohne
- * Begutachtung".
+ * — a row under the chip „Ohne Begutachtung" and under „Alle Arten" — or
+ * another law of the period no draft's row holds (10.12.2026,
+ * `FederalLawsOfPeriod.others`): budget procedure or „nicht
+ * feststellbar", a row under „Alle Arten" only, its note the class.
  *
  * Zone 2 names the item the law came to the Nationalrat as — „Regierungs-
  * vorlage 253 d.B." or „Initiativantrag 408/A" — and the procedural fact
@@ -767,12 +818,12 @@ export function lawRowIdentity(law: {
  * Fundstelle, and the „Neu" chip by the same rule, dated by the Kundmachung.
  * Zone 3 stays empty (`unasked`).
  */
-export function viewOfLaw(law: LawWithoutBegutachtung): EntryView {
+export function viewOfLaw(law: FederalLaw): EntryView {
   return {
     key: `law-${law.bgblNumber}`,
     ...lawRowIdentity(law),
-    // The row's class (10.11.2026): never both notes on one row.
-    note: law.consultation === 'committee' ? 'Ausschussbegutachtung' : 'ohne Begutachtung',
+    // The row's class (10.11.2026): one note per row, never two.
+    note: LAW_NOTE_DE[law.consultation],
     newLabel: stationNewLabel('bgbl', law.bgblDate),
     participation: { kind: 'unasked' },
     state: outcomeState({ rvCitation: null, bgblNumber: law.bgblNumber }, null),
@@ -927,18 +978,31 @@ export function viewOfRow(row: DraftListRow): EntryView {
 /**
  * Full-text hits split by whether the list already carries their row — by
  * the same key the row has, so the two halves cannot drift apart
- * (`useFullTextSearch`).
+ * (`useFullTextSearch`) — or, since 10.12.2026, by the same page: a
+ * Regierungsvorlage found in RIS leads to the page its law row leads to,
+ * and where the laws' answer came too late for the server to name that row,
+ * the hit is still that row, not a second one below. `listedKeyOf` names,
+ * for each hit in the list, the key of the row that carries it, so its
+ * Fundstelle lands on that row.
  *
  * `listed` is EVERY row matching the filters, never the cut on the page
  * (12.11.2026, since the list is cut under a query too): a hit whose row
  * waits behind „Weitere" is in the list, with its Fundstelle on its row,
  * and a second row for it below would read as a duplicate.
  */
-export function splitByListed<T extends { view: { key: string } }>(
+export function splitByListed<T extends { view: { key: string; to?: string | null } }>(
   hits: readonly T[],
-  listed: readonly { key: string }[],
-): { extra: T[]; inList: number } {
+  listed: readonly { key: string; to?: string | null }[],
+): { extra: T[]; inList: number; listedKeyOf: Map<T, string> } {
   const keys = new Set(listed.map((e) => e.key))
-  const extra = hits.filter((h) => !keys.has(h.view.key))
-  return { extra, inList: hits.length - extra.length }
+  const keyOfPage = new Map<string, string>()
+  for (const e of listed) if (e.to && !keyOfPage.has(e.to)) keyOfPage.set(e.to, e.key)
+  const listedKeyOf = new Map<T, string>()
+  const extra: T[] = []
+  for (const h of hits) {
+    const key = keys.has(h.view.key) ? h.view.key : h.view.to ? keyOfPage.get(h.view.to) : undefined
+    if (key) listedKeyOf.set(h, key)
+    else extra.push(h)
+  }
+  return { extra, inList: hits.length - extra.length, listedKeyOf }
 }

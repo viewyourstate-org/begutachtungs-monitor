@@ -32,7 +32,8 @@ import {
 } from '../app/utils/entryView'
 import { draftRows } from '../shared/utils/draftOrder'
 import { DRAFT_ALIASES } from '../shared/utils/draftAliases'
-import { draftHaystack } from '../shared/utils/searchHaystack'
+import { antragHaystack, draftHaystack, draftMatches, federalLawHaystack, risMatches, treatyHaystack } from '../shared/utils/searchHaystack'
+import { matchesQuery } from '../shared/utils/textMatch'
 import { draftSummary, risConsultation } from './helpers/builders'
 
 /** A deadline far in the past, so `active` never has a say. */
@@ -512,6 +513,31 @@ describe('Zone 2 — Kennung', () => {
     expect(draftHaystack(draft())).toBe(draftHaystack(draft({ topics: [] })))
   })
 
+  /* The Kundmachung (10.12.2026): a row that reached the Bundesgesetzblatt
+   * prints its number, so „22/2026" and „BGBl. I Nr. 22/2026" find it — in
+   * the printed form, and only where the row prints it. */
+  it('finds a row by the Kundmachung it prints, and only then', () => {
+    const chain = { station: 'bgbl' as const, rvCitation: '405 d.B.', rvDate: '2026-02-24', bgblNumber: 'Bundesgesetzblatt I Nr. 22/2026', filingOpen: false }
+    const promulgated = draft({ active: false, chain })
+    expect(viewOfDraft(promulgated).state.detail).toBe('BGBl. I Nr. 22/2026')
+    expect(draftMatches(promulgated, '22/2026')).toBe(true)
+    expect(draftMatches(promulgated, 'bgbl. i nr. 22/2026')).toBe(true)
+    expect(draftMatches(draft({ active: false, chain: { ...chain, station: 'parlament', bgblNumber: null } }), '22/2026')).toBe(false)
+
+    const verordnung = ris({ active: false, outcome: { state: 'kundgemacht', nummer: 'BGBl. II Nr. 113/2026', datum: '2026-05-01', url: null, days: 30 } })
+    expect(viewOfRis(verordnung).state.detail).toBe('BGBl. II Nr. 113/2026')
+    expect(risMatches(verordnung, '113/2026', [])).toBe(true)
+    expect(risMatches({ ...verordnung, outcome: { ...verordnung.outcome!, state: 'ausstehend' } }, '113/2026', [])).toBe(false)
+
+    // An Antrag and a treaty only once promulgated; a law row always (it is one).
+    const bgbl = { number: 'BGBl. I Nr. 14/2026', date: '2026-03-31' }
+    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'promulgated', bgbl }), '14/2026')).toBe(true)
+    expect(matchesQuery(antragHaystack({ title: 'ASVG', citation: '667/A', state: 'decided', bgbl }), '14/2026')).toBe(false)
+    expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: { ...bgbl, number: 'BGBl. III Nr. 9/2026' } }), 'bgbl. iii nr. 9/2026')).toBe(true)
+    expect(matchesQuery(treatyHaystack({ title: 'Abkommen', citation: '300 d.B.', state: 'promulgated', bgbl: null }), '9/2026')).toBe(false)
+    expect(matchesQuery(federalLawHaystack(law({ bgblNumber: 'BGBl. I Nr. 22/2026' })), 'BGBl. I Nr. 22/2026')).toBe(true)
+  })
+
   /* „Neu" is tied to a running procedure: on a closed one it would mark the
    * one thing nobody can change any more. */
   it('never marks a closed entry as new', () => {
@@ -632,6 +658,15 @@ describe('splitByListed', () => {
     expect(inList).toBe(2)
   })
 
+  it('counts a hit as listed where a row leads to the same page, and names that row (10.12.2026)', () => {
+    const vorlageHit = { view: { key: 'rv-405 d.B.', to: '/entwuerfe/XXVIII/vorlage/405' } }
+    const { extra, inList, listedKeyOf } = splitByListed([vorlageHit], [{ key: 'law-BGBl. I Nr. 22/2026', to: '/entwuerfe/XXVIII/vorlage/405' }])
+    expect(extra).toEqual([])
+    expect(inList).toBe(1)
+    expect(listedKeyOf.get(vorlageHit)).toBe('law-BGBl. I Nr. 22/2026')
+    expect(splitByListed([vorlageHit], [{ key: 'x', to: '/entwuerfe/XXVIII/vorlage/406' }]).extra).toEqual([vorlageHit])
+  })
+
   it('keeps a hit no row carries as a row of its own', () => {
     const outside = hit(999)
     const { extra, inList } = splitByListed([outside, hit(101)], listed)
@@ -679,6 +714,14 @@ describe('viewOfLaw — a law without a Begutachtung', () => {
     const open = viewOfVorlage(vorlage({ consultation: { kind: 'committee' } }))
     expect(open.note).toBe('Ausschussbegutachtung')
     expect(open.to).toBe('/entwuerfe/XXVIII/vorlage/594')
+  })
+
+  it('states the class of a law no draft row holds, in /zahlen\'s words, and links its item (10.12.2026)', () => {
+    const { consultation: _c, committee: _m, ...rest } = law({ item: { kind: 'rv', gp: 'XXVIII', inr: 405, citation: '405 d.B.', parliamentUrl: '' } })
+    const unknown = viewOfLaw({ ...rest, consultation: 'unknown', committee: null })
+    expect(unknown.note).toBe('Begutachtung nicht feststellbar')
+    expect(unknown.to).toBe('/entwuerfe/XXVIII/vorlage/405')
+    expect(viewOfLaw({ ...rest, consultation: 'exempt', committee: null }).note).toBe('Budgetverfahren')
   })
 
   it('links to the item’s own page (10.11.2026)', () => {

@@ -329,6 +329,42 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   „Landesgesetz", counted under its own term and never added to „ohne
   zugeordneten Entwurf". The Bund's laws without a Ministerialentwurf stand
   in the default list too; „Ohne Entwurf" only narrows to them.
+- **Every federal law with a page is a row under „Alle Arten"** (10.12.2026,
+  `FederalLawsOfPeriod.others`, `lawRowsOf`, `federalLawsOf`). A law in the budget
+  procedure and one whose Begutachtung is „nicht feststellbar" stand there
+  as law rows, their note the class in `/zahlen`'s words („Budgetverfahren",
+  „Begutachtung nicht feststellbar"), counted each in a term of its own,
+  and under no option of „Ohne Entwurf", whose claim they do not carry.
+  Until then „doubt says nothing" kept them out of every list: a law had a
+  page and no row, and a search for its title or Kundmachung found
+  nothing (BGBl. I Nr. 22/2026, 405 d.B. XXVIII, „nicht feststellbar" by a
+  similar draft's title). Only a doubt that holds is such a row, a motion
+  whose text cannot be read for good among them. A check that did not run
+  (a read that failed, a list that did not answer, a route not matched
+  yet) makes no row under any option, as before: shown as „nicht
+  feststellbar" it would claim the sources cannot settle what only did not
+  answer just now, and a failed read of the drafts' list would turn every
+  „ohne Begutachtung" law into one. The answer is then incomplete and asked
+  again within minutes (branch review, 10.12.2026).
+  The note says the class even where the law's page shows a positive fact
+  (405 d.B.'s Ausschussbegutachtung): a row with „Ausschussbegutachtung"
+  would read as that class, which counts only laws with no draft behind
+  them, and the count line and `/zahlen` would disagree. Measured that day
+  on GP XXVIII: 30 „nicht feststellbar" and 7 budget laws became rows; 2
+  laws without a Gegenstand have no page and no row, which the list's
+  „Methode" says. Rejected: the laws in `/suche` alone (a group without a
+  list breaks „one answer per list"), and rows only for a „nicht
+  feststellbar" law with an Ausschussbegutachtung (it fixed the one case
+  and left the rest unfindable).
+  A budget law's page says „Budgetverfahren" at its first station too,
+  pale, with `/zahlen`'s definition under the rail (maintainer, 10.12.2026;
+  `VorlageDetail.budgetProcedure`): it said „nicht feststellbar" while its
+  row said „Budgetverfahren". Decided from the item alone by the
+  classification's rule (`budgetExemptReason`: the curated table, the
+  title), so it needs no request. The answer is `/api/bundesgesetze`
+  (`FederalLawsOfPeriod`, `withoutDraft` and `others`; maintainer, the same
+  day): `/api/ohne-begutachtung` until then, whose name no longer said
+  what it held, keeps a 301.
 - **„Ohne Entwurf", whatever the level (14.11.2026).** It holds at both
   levels (no Ministerialentwurf; no draft in Salzburg's register), and it
   is one word on every list: „Ohne Ministerialentwurf" was false beside a
@@ -582,11 +618,67 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **Full-text search matches only what a result row shows.** A hit that sits
   only in a ministry's name is labelled and sorted last, not deleted
   (§12.31).
+- **The full text searches the period in view: its Begutachtungen, open and
+  closed, and its Regierungsvorlagen** (10.12.2026, maintainer;
+  `begutSearchService.ts`, `regvSearchService.ts`, `regvJoin.ts`). Until
+  then the running Begutachtungen only, and a law whose words stand only in
+  its Erläuterungen was found nowhere: 405 d.B. had no Begutachtung, so „mittleres
+  Management" had no record to stand in. RIS publishes the government's
+  Vorlagen (`Applikation=RegV`, Gesetzestext, Erläuterungen,
+  Textgegenüberstellung, Vorblatt) and searches them, filtered by the
+  Ministerrat's day; the Begutachtungen have no period filter, so they come
+  newest Frist first and are read until a page reaches before the period,
+  500 at most, and a cut is said. Within a shared Frist day RIS pages
+  unstably, so a record sent twice marks a day where another was skipped,
+  and that day is asked again with the same words (`begutCollector`). A
+  RegV record carries no d.B. number: a cached index per period joins it by exact long title (RIS's `Titel`; its
+  `Kurztitel` is the short name in a third of the records) to the law it
+  became, then to Parliament's record of the Vorlage. Measured that day:
+  186 of the 198 Vorlagen of GP XXVIII joined; of the twelve left, six are
+  Verordnungen of the Bundesregierung, which have no such page. A hit lands
+  on the row the list shows for it: a Vorlage from a Ministerialentwurf on
+  the draft's row, a law on its law row, else a row of the Vorlage itself
+  (`viewOfSearchVorlage`); a hit and a row that lead to the same page are
+  one (`splitByListed`). Status, station, Art and Ministerium cut a hit as
+  they cut its row: a hit whose row the list shows is matched to it first
+  and always kept, since the list's own predicates let the row through;
+  only the rest are cut, by the list's rules for their kind, shared with
+  the server where it filters (`fullTextHits.ts`, `canParticipate`,
+  `draftMinistryCodes`). A draft hit carries its chain as the list's row
+  does, and a Vorlage its station and whether its own record takes
+  Stellungnahmen. Until the branch review (10.12.2026) a parallel rule set
+  cut hits whose rows stood right above, and the page said the filters hid
+  them. An earlier period's read starts at its own first page, found by
+  halving: from page 1 a common word's later hits filled the 500. Two
+  kinds of Vorlage without a row are said apart: one the complete join
+  leaves without a page („Nicht im Monitor") and one whose page the reads
+  of the moment cannot tell — the index, the station map or the laws not
+  at hand, an index entry left undecided („Gerade nicht abrufbar",
+  `placeVorlagen`). Hits past the cap of documents read get no place and
+  no sentence about one (`located`). A span of the reader's own, a
+  Land's own period, „Setzt EU-Recht um" and the options of laws that came
+  as a motion or from a Land do not run it. Said, never silent: Vorlagen
+  RIS found that join to no page („Nicht im Monitor"), Vorlagen that could
+  not be searched („Gerade nicht abrufbar"), a cut Begutachtung read. An
+  Initiativantrag and a committee's motion are not in RIS, so their
+  Begründung stays unsearched. Rejected: an index of the texts of our own
+  (below), and a join by similar title.
 - **The list search on a list of drafts is filtered on the page, with the same
   per-row predicate the endpoints use** (`shared/utils/searchHaystack.ts`,
   12.11.2026): one search, one code path, no refetch per term. The
   endpoints still accept `q` and answer with the rows the page shows for
   it. The row prints every alias the search reads.
+- **A row is found by the Kundmachung it prints** (10.12.2026,
+  `printedBgbl` in `shared/utils/searchHaystack.ts`): „22/2026" or „BGBl. I
+  Nr. 22/2026" finds every row whose state names that number — a draft at
+  the station Bundesgesetzblatt, a promulgated RIS record, Antrag or
+  treaty — in the short form the row prints, and under the row's own
+  condition. The laws without a draft searched theirs already. A federal
+  law without a Gegenstand at Parliament has neither page nor row and is
+  not found (below, „Every federal law with a page is a row under „Alle
+  Arten""). The haystacks of every row kind stand together in
+  `searchHaystack.ts`, so the server's `?q=` reads them as the page does:
+  the RIS endpoint attaches each record's outcome before it filters.
 - **The site search (`/suche`, 17.11.2026) answers per list, never pooled,
   and by level** (10.12.2026, `SEARCH_GROUPS`, `SEARCH_LEVELS`). The
   homepage's field leads there. A heading per level, top down as the

@@ -81,6 +81,49 @@ export async function readPages<T>(
   }
 }
 
+/**
+ * `readPages` for a read that ends at a page its CONTENT names, not only its
+ * count: hits sorted by a date, read until a page reaches before the span
+ * (the full text's Begutachtungen, 10.12.2026). Page 1, then pages 2 to
+ * `pageCount(page 1)` — at most `maxPages` — `limit` at a time; `isLast`
+ * says of each page whether the read ends with it. Once one has, no later
+ * page is started; one already in flight is dropped. The pages up to the
+ * first that ended it come back in page order, and `ended` is false where
+ * none did within `maxPages`: the read was cut.
+ *
+ * Page N deciding over page N+1 kept this read one page after another,
+ * 100 hits at ~3,5 s each. RIS's time grows with the hits a page holds
+ * (Begut „Datenschutz", 10.12.2026: 10 a page 0,4 s, 100 a page 3,5 s;
+ * five pages of 20 at once 1,7 s), so small pages side by side are faster,
+ * at the price of up to `limit - 1` pages past the end that are dropped.
+ */
+export async function readPagesUntil<T>(
+  fetchPage: (page: number) => Promise<T>,
+  pageCount: (first: T) => number,
+  isLast: (page: T, n: number) => boolean,
+  maxPages: number,
+  limit: number = PAGE_CONCURRENCY,
+): Promise<{ pages: T[]; ended: boolean }> {
+  const first = await fetchPage(1)
+  if (isLast(first, 1)) return { pages: [first], ended: true }
+  const counted = Math.floor(pageCount(first))
+  const count = Number.isFinite(counted) ? Math.max(1, Math.min(maxPages, counted)) : 1
+  let endsAt = Number.POSITIVE_INFINITY
+  const rest = await mapWithConcurrency(
+    Array.from({ length: count - 1 }, (_, i) => i + 2),
+    limit,
+    async (n): Promise<T | null> => {
+      if (n > endsAt) return null
+      const page = await fetchPage(n)
+      if (isLast(page, n)) endsAt = Math.min(endsAt, n)
+      return page
+    },
+  )
+  // `endsAt` only falls, so every page up to it was started and arrived.
+  const pages = [first, ...rest.slice(0, Math.min(rest.length, endsAt - 1)).map((page) => page!)]
+  return { pages, ended: endsAt !== Number.POSITIVE_INFINITY }
+}
+
 /** The page count of a RIS answer of `perPage` documents a page, from its `Hits`. */
 export function risPageCount(hits: number, perPage = 100): number {
   return Math.ceil(hits / perPage)

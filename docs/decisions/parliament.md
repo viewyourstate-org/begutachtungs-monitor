@@ -42,9 +42,11 @@ areas: `docs/decisions.md`.
   `antragGapNotes`).
 - **A mention silences.** Every HTML document of the carrying Gegenstand
   except Gesetzestext and Textgegenüberstellung is read; „Begutacht…"
-  anywhere in it makes the law „nicht feststellbar" (no row, no count; the
+  anywhere in it makes the law „nicht feststellbar" (no row under „Ohne
+  Entwurf", no count there; a row under „Alle Arten" only, lists.md; the
   page says so). Read like the committee check: same round, same budget, an
-  unreadable document is a check that did not run and the law is left out.
+  unreadable document is a check that did not run and the law is no row
+  under any option (`lawRowsOf`).
   It errs towards silence: 607/A mentions another law's Begutachtung.
 - **The rail out of that station says it in shape too, never alone:** pale =
   not walked (a known „ohne Begutachtung"), pale and dashed = not known

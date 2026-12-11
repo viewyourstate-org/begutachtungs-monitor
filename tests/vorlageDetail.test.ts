@@ -236,6 +236,13 @@ describe('vorlageStations', () => {
     expect(vorlageStations(d({ withoutBegutachtung: false }))[0]).toMatchObject({ state: 'never', trail: 'unknown', facts: ['nicht feststellbar', 'ob ein Ministerialentwurf vorausging, ist hier nicht belegt'] })
     expect(vorlageStations(d())[0]!.trail).toBe('not-walked')
   })
+  it('says „Budgetverfahren" for a law of the budget procedure, as its row in the list does (10.12.2026)', () => {
+    expect(vorlageStations(d({ withoutBegutachtung: false, budgetProcedure: true }))[0]).toMatchObject({ state: 'never', trail: 'not-walked', facts: ['Budgetverfahren'] })
+    // The committee's own consultation is a fact of the record and stays first.
+    const committee = { committee: 'Budgetausschuss', date: '2025-05-20', invited: 3 }
+    expect(vorlageStations(d({ budgetProcedure: true, committeeConsultation: committee }))[0]!.facts[0]).toBe('Ausschussbegutachtung')
+    expect(assembleVorlageDetail({ root: { gp: 'XXVIII', ityp: 'A', inr: 372 }, content: record('XXVIII-A-372'), enactment: enactment(), currentGp: 'XXVIII', withoutBegutachtung: false }).budgetProcedure).toBe(false)
+  })
   it('draws a motion’s „Regierungsvorlage" pale and lets the motion enter at „Parlament" (16.11.2026)', () => {
     const [, rv, parlament] = vorlageStations(d(), { statementTotal: 466, amendedLawCount: 1, showsAnnex: true })
     expect(rv).toMatchObject({ id: 'rv', name: 'Regierungsvorlage', state: 'never', trail: 'not-walked', facts: ['keine', 'Antrag von Abgeordneten'], comparison: null })

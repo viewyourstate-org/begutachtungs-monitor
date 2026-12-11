@@ -4,6 +4,7 @@ import { LAND_CODES } from '../shared/utils/laender'
 import { datenlageSourceHref } from '../shared/utils/datenlageAddress'
 import { type LandPeriodCalendars, periodViewFor } from '../shared/utils/periodCalendar'
 import {
+  federalLawsOf,
   laenderFailedTerm,
   withoutDraftGapDe,
   type DraftFilterValues,
@@ -628,6 +629,29 @@ describe('draftCountLabel', () => {
     ).toBe('1 Regierungsvorlage ohne Begutachtung · 1 Regierungsvorlage mit Ausschussbegutachtung')
   })
 
+  it('shows the other laws under „Alle Arten" only, never under an option of „Ohne Entwurf" (10.12.2026)', () => {
+    const law = (kind: 'rv' | 'antrag', consultation: 'none' | 'exempt' | 'unknown') => ({
+      bgblNumber: `BGBl. I Nr. ${kind}-${consultation}`, bgblDate: '2026-03-31', title: 'T', decidedAt: null, committee: null, consultation,
+      item: { kind, gp: 'XXVIII', inr: 1, citation: '1 d.B.', parliamentUrl: '' },
+    })
+    const laws = { withoutDraft: [law('rv', 'none'), law('antrag', 'none')], others: [law('rv', 'exempt'), law('antrag', 'unknown')] } as Parameters<typeof federalLawsOf>[0]
+    expect(federalLawsOf(laws, '').map((l) => l.consultation)).toEqual(['none', 'none', 'exempt', 'unknown'])
+    expect(federalLawsOf(laws, 'ohne').map((l) => l.consultation)).toEqual(['none', 'none'])
+    expect(federalLawsOf(laws, 'ohne-vorlage').map((l) => l.item.kind)).toEqual(['rv'])
+    expect(federalLawsOf(laws, 'gesetz')).toEqual([])
+  })
+
+  it('counts the budget procedure and „nicht feststellbar" in terms of their own, never added to the others (10.12.2026)', () => {
+    const laws = [
+      ...Array.from({ length: 3 }, () => ({ consultation: 'none' as const })),
+      { consultation: 'exempt' as const },
+      ...Array.from({ length: 2 }, () => ({ consultation: 'unknown' as const })),
+    ]
+    expect(draftCountLabel({ me: null, vorlagen: [], ris: null, laterStationsOnly: false, laws })).toBe(
+      '3 Gesetze ohne Begutachtung · 1 Gesetz im Budgetverfahren · 2 Gesetze, Begutachtung nicht feststellbar',
+    )
+  })
+
   it('claims „ohne Begutachtung" only where every Vorlage is checked', () => {
     const vorlagen = [{ consultation: { kind: 'none' as const } }, { consultation: { kind: 'unknown' as const } }]
     expect(draftCountLabel({ ...both, ris: null, vorlagen })).toBe('148 Gesetzesentwürfe · 2 Regierungsvorlagen')
@@ -1102,9 +1126,9 @@ describe('the full text under „Art" (15.11.2026)', () => {
   const me = { kind: 'draft', draft: {} } as BegutSearchEntry
   const ris = (kind: RisConsultationKind) => ({ kind: 'ris', consultation: { kind } }) as BegutSearchEntry
 
-  it('searches only under the options a running draft can belong to', () => {
-    const searched = ART_CHOICES.filter((c) => fullTextAdmitsChoice(c.value)).map((c) => c.value)
-    expect(searched).toEqual(['', 'mit', 'gesetz', 'verordnung', 'andere'])
+  it('searches under every option but those whose rows it cannot reach: the Länder\'s laws and the laws that came as a motion (10.12.2026)', () => {
+    const unsearched = ART_CHOICES.filter((c) => !fullTextAdmitsChoice(c.value)).map((c) => c.value)
+    expect(unsearched).toEqual(['ohne-antrag', 'ohne-ausschussantrag', 'ohne-landesgesetz'])
   })
 
   it('never lets a hit through under „Ohne Entwurf", the Nationalrat group or „als Initiativantrag"', () => {

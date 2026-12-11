@@ -514,13 +514,13 @@ describe('what an opened step says the monitor would need (04.12.2026)', () => {
     expect(JSON.stringify(DATENLAGE_MATRIX_DE)).not.toContain('Ziel')
   })
 
-  it('names the thing needed in nine steps, the three recast from what a Land does among them, and „Abstimmung" (05.12.2026)', () => {
-    const needed = Object.fromEntries(DATENLAGE_STEPS.filter((s) => s.needed).map((s) => [s.key, s.needed]))
-    expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'frist', 'statements', 'statementCount', 'way', 'vote', 'kundmachung'])
-    expect(needed.vote).toBe('Im Registereintrag der Vorlage die Abstimmung des Landtags, nach Klubs.')
+  it('names the thing needed in every step, the three recast from what a Land does among them, „Abstimmung" (05.12.2026), „EU-Bezug" and „Texte" (10.12.2026)', () => {
+    const needed = Object.fromEntries(DATENLAGE_STEPS.map((s) => [s.key, s.needed]))
+    expect(Object.keys(needed)).toEqual(['verordnungen', 'archive', 'tgu', 'eu', 'frist', 'statements', 'statementCount', 'way', 'vote', 'texts', 'kundmachung'])
+    expect(needed.vote).toBe('Bei der Vorlage die Abstimmung im Nationalrat oder Landtag, nach Klubs.')
     expect(needed.archive).toBe('Eine Liste der abgeschlossenen Begutachtungen, in der die Entwürfe dauerhaft stehen.')
-    expect(needed.way).toBe('Im Registereintrag die Regierungsvorlage, die aus dem Entwurf wurde.')
-    expect(needed.kundmachung).toBe('Im Registereintrag das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')
+    expect(needed.way).toBe('Beim Entwurf die Regierungsvorlage, die aus ihm wurde.')
+    expect(needed.kundmachung).toBe('Beim Entwurf oder bei seiner Vorlage das Gesetzblatt, sobald das Ergebnis kundgemacht ist.')
     for (const text of Object.values(needed)) expect(text).not.toMatch(/\b(nennt|bleiben)\b/)
   })
 })

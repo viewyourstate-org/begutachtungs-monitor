@@ -186,7 +186,15 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 900 http://127.0.0.1:3000/a
 # list 81 and 101 (cached) and one list call for the period's Anträge — a
 # few MB. The running period only: an older one would build a third
 # station map on the 320 MB heap, and nobody needs it warm.
-ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/ohne-begutachtung
+ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 120 http://127.0.0.1:3000/api/bundesgesetze
+# Since 10.12.2026: the full text's join of RIS's Regierungsvorlagen onto
+# Parliament's items (`regvSearchService.ts`). The empty search asks for it
+# and waits 8 s; the build goes on after the call returns. Its reads are the
+# period's RegV list (two pages), the Teil-I pages above, list 101, and
+# Parliament's record of each Vorlage no law's title joined (the Gegenstand
+# leaf cache). Without it, the first search after a deploy would say the
+# Vorlagen could not be searched.
+ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 60 http://127.0.0.1:3000/api/suche
 # Tenth call since 11.11.2026: the Länder's laws without a draft in their
 # register — rows of /laender once a Land is chosen. After the Länder
 # lists above, whose registers and title search it reads (all held

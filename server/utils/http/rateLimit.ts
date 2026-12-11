@@ -110,9 +110,14 @@ export interface BucketRule {
  *   Warm, a draft page renders in about 90 ms; cold, its upstream calls
  *   queue in the per-host slots (`upstream/fetch.ts`, 16 at once to
  *   Parliament).
- * - `search` costs one uncached RIS request plus an XML re-parse every
- *   time. The field debounces 700 ms, so a reader typing produces a handful;
- *   20 at once and 12 a minute leave room for that and none for a loop.
+ * - `search` costs uncached RIS requests every time: since 10.12.2026 the
+ *   period's Begutachtungen in pages of 20 (one to 25, a handful more to
+ *   find an earlier period's first page or repeat a day the paging
+ *   skipped) and its Regierungsvorlagen (a few pages), plus the documents
+ *   of up to 24 hits. They queue in RIS's slots per host
+ *   (`upstream/fetch.ts`), so many searches at once wait rather than
+ *   multiply. The field debounces 700 ms, so a reader typing produces a
+ *   handful; 20 at once and 12 a minute leave room for that.
  * - `statementDocs` is up to 32 uncached upstream GETs per call. A reader
  *   scrolling a 700-row list fast sends ~22 batches, which the burst of 30
  *   absorbs; 20 a minute after that caps a loop at ~640 upstream requests a

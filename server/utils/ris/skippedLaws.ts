@@ -47,7 +47,7 @@
  * `precedingDraft.ts`), or a draft of the period before that the title check
  * does not see.
  */
-import type { MotionPath, CommitteeConsultation, DraftSummary } from '../../../shared/types'
+import type { MotionPath, CommitteeConsultation, DraftSummary, LawWithoutBegutachtung, MotionRoute, OtherFederalLaw } from '../../../shared/types'
 import { budgetExemptReason } from '../../../shared/utils/budgetExempt'
 import { GP_STARTS, gpEndedOn, periodAgainstSource } from '../../../shared/utils/gp'
 import { findPrecedingDraft } from '../parliament/precedingDraft'
@@ -197,8 +197,11 @@ export type UnknownReason = 'preceding-draft' | 'partial-text' | 'unchecked' | '
 
 export type SkippedClass =
   | { kind: 'consulted'; via: 'vorlage' | 'bgbl' | 'antrag' | 'ausschussantrag' }
-  | { kind: 'exempt'; reason: string }
-  | { kind: 'unknown'; reason: UnknownReason }
+  /* `item` and `title` (10.12.2026): the item the law came as, where the
+   * period's lists hold it — the row under „Alle Arten" links it
+   * (`FederalLawsOfPeriod.others`). Absent where none is known. */
+  | { kind: 'exempt'; reason: string; item?: CarryingItem; title?: string }
+  | { kind: 'unknown'; reason: UnknownReason; item?: CarryingItem; title?: string }
   | { kind: 'none'; item: CarryingItem; title: string }
   /** No draft either — but the Nationalrat's committee itself invited written
    *  Stellungnahmen (Ausschussbegutachtung, `readCommitteeConsultation`). */
@@ -332,15 +335,16 @@ function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: C
  * zu" parent was consulted (`relatedReason`).
  */
 function classifyAusschussantrag(r: BgblRecord, bua: AusschussantragItem, input: SkippedLawsInput, idx: ConsultedIndex, maps: PeriodMaps): SkippedClass {
+  const carrying = { item: { kind: 'ausschussantrag' as const, inr: bua.inr, citation: bua.citation }, title: bua.title }
   const exempt = budgetExemptReason(input.gp, [{ ityp: 'I', inr: bua.inr }], [r.kurztitel, r.titel, bua.title])
-  if (exempt) return { kind: 'exempt', reason: exempt }
+  if (exempt) return { kind: 'exempt', reason: exempt, ...carrying }
   const related = relatedReason(bua, input, idx, maps)
-  if (related) return { kind: 'unknown', reason: related }
+  if (related) return { kind: 'unknown', reason: related, ...carrying }
   // A part of a consulted draft's text in the motion: neither (04.12.2026).
-  if ((input.ausschussPartial?.[input.gp] ?? []).includes(bua.inr)) return { kind: 'unknown', reason: 'partial-text' }
-  if (!input.drafts) return { kind: 'unknown', reason: 'unchecked' }
-  if (findPrecedingDraft(bua, input.drafts as DraftSummary[]) !== null) return { kind: 'unknown', reason: 'preceding-draft' }
-  return { kind: 'none', item: { kind: 'ausschussantrag', inr: bua.inr, citation: bua.citation }, title: bua.title }
+  if ((input.ausschussPartial?.[input.gp] ?? []).includes(bua.inr)) return { kind: 'unknown', reason: 'partial-text', ...carrying }
+  if (!input.drafts) return { kind: 'unknown', reason: 'unchecked', ...carrying }
+  if (findPrecedingDraft(bua, input.drafts as DraftSummary[]) !== null) return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
+  return { kind: 'none', ...carrying }
 }
 
 /**
@@ -377,34 +381,39 @@ function classifyOne(r: BgblRecord, input: SkippedLawsInput, idx: ConsultedIndex
   // neither list holds stays a check that did not run.
   const motion = (i: { ityp: 'I' | 'A'; inr: number }) => (i.ityp === 'I' && !vorlagen?.has(i.inr) ? maps.bundesratsantraege?.get(i.inr) ?? null : null)
   const own = items.map((i) => (i.ityp === 'I' ? vorlagen?.get(i.inr) ?? motion(i) : antraege?.get(i.inr)) ?? null)
+  // The row is about the Vorlage where there is one: the government's text,
+  // and the item a reader looks for under the law's name. The budget and
+  // „nicht feststellbar" classes name it too, for their row under „Alle
+  // Arten" (10.12.2026): the first item the period's lists hold.
+  const carryingOf = (at: number): { item: CarryingItem; title: string } => {
+    const i = items[at]!
+    const o = own[at]!
+    const brMotion = motion(i)
+    return {
+      item: brMotion
+        ? { kind: 'bundesratsantrag', inr: i.inr, citation: o.citation, variant: brMotion.variant }
+        : { kind: i.ityp === 'I' ? 'rv' : 'antrag', inr: i.inr, citation: o.citation },
+      title: o.title,
+    }
+  }
+  const held = own.findIndex((o) => o !== null)
+  const carrying = held >= 0 ? carryingOf(held) : {}
   const exempt = budgetExemptReason(gp, items, [r.kurztitel, r.titel, ...own.map((o) => o?.title)])
-  if (exempt) return { kind: 'exempt', reason: exempt }
+  if (exempt) return { kind: 'exempt', reason: exempt, ...carrying }
 
   // A third of a consulted draft's text in the Antrag (09.11.2026): too
   // little to call it consulted, too much to call it „ohne Begutachtung".
   const partial = new Set(input.antragPartial?.[gp] ?? [])
-  if (r.initiativantraege.some((inr) => partial.has(inr))) return { kind: 'unknown', reason: 'partial-text' }
+  if (r.initiativantraege.some((inr) => partial.has(inr))) return { kind: 'unknown', reason: 'partial-text', ...carrying }
 
   // Every item has to be checked: a missing list or a row the list does not
   // hold is a check that did not run, and that never becomes the claim.
-  if (!input.drafts || own.some((o) => o === null)) return { kind: 'unknown', reason: 'unchecked' }
+  if (!input.drafts || own.some((o) => o === null)) return { kind: 'unknown', reason: 'unchecked', ...carrying }
   const parliament = own as ParliamentItem[]
   if (parliament.some((o) => findPrecedingDraft(o, input.drafts as DraftSummary[]) !== null)) {
-    return { kind: 'unknown', reason: 'preceding-draft' }
+    return { kind: 'unknown', reason: 'preceding-draft', ...carrying }
   }
-
-  // The row is about the Vorlage where there is one: the government's text,
-  // and the item a reader looks for under the law's name.
-  const first = items[0]!
-  const carrying = parliament[0]!
-  const brMotion = motion(first)
-  return {
-    kind: 'none',
-    item: brMotion
-      ? { kind: 'bundesratsantrag', inr: first.inr, citation: carrying.citation, variant: brMotion.variant }
-      : { kind: first.ityp === 'I' ? 'rv' : 'antrag', inr: first.inr, citation: carrying.citation },
-    title: carrying.title,
-  }
+  return { kind: 'none', ...carryingOf(0) }
 }
 
 /** Every federal law of `input.gp` with its class, oldest issue first. */
@@ -460,8 +469,8 @@ export function refineByMention(
     const c = law.class
     if (c.kind !== 'none') return law
     const mentions = mentionOf(c.item)
-    if (mentions === undefined) return { record: law.record, class: { kind: 'unknown', reason: 'unchecked' } }
-    return mentions ? { record: law.record, class: { kind: 'unknown', reason: 'mentions' } } : law
+    if (mentions === undefined) return { record: law.record, class: { kind: 'unknown', reason: 'unchecked', item: c.item, title: c.title } }
+    return mentions ? { record: law.record, class: { kind: 'unknown', reason: 'mentions', item: c.item, title: c.title } } : law
   })
 }
 
@@ -481,8 +490,88 @@ export function refineByCommittee(
     const c = law.class
     if (c.kind !== 'none') return law
     const consultation = consultationOf(c.item)
-    if (consultation === undefined) return { record: law.record, class: { kind: 'unknown', reason: 'unchecked' } }
+    if (consultation === undefined) return { record: law.record, class: { kind: 'unknown', reason: 'unchecked', item: c.item, title: c.title } }
     if (consultation === null) return law
     return { record: law.record, class: { kind: 'committee', item: c.item, title: c.title, consultation } }
   })
+}
+
+/** What `lawRowsOf` needs of the motion routes (`RoutePaths`). */
+export interface RouteReach {
+  /** The day the live match reached; null where the table covers the period. */
+  checkedThrough: string | null
+  unreadable: { motions: Readonly<Record<MotionRoute, ReadonlySet<number>>> }
+}
+
+/**
+ * The list's rows of the classified laws (10.12.2026; the loop stood in
+ * `skippedLawsService.ts` until then). `withoutDraft`: the laws „ohne Begutachtung"
+ * and with an Ausschussbegutachtung, the rows under „Ohne Entwurf".
+ * `others`: the budget procedure and „nicht feststellbar", rows under
+ * „Alle Arten" only, each with its item — a law without one has no page to
+ * link and is no row.
+ *
+ * ONLY A DOUBT THAT HOLDS IS A ROW. A check that did not run — a read that
+ * failed, a list that did not answer (`unchecked`), a route not matched yet
+ * (`unmatched`) — makes no row under any option: shown as „nicht
+ * feststellbar" it would claim the sources cannot settle what only did not
+ * answer just now, and every „ohne Begutachtung" law would turn into one
+ * when the drafts' list fails. The answer is then incomplete and asked
+ * again within minutes. A motion whose Gesetzestext cannot be read for good
+ * is a doubt that holds (`RoutePaths.unreadable`).
+ *
+ * Newest Kundmachung first, both lists. Pure.
+ */
+export function lawRowsOf(
+  classified: readonly ClassifiedLaw[],
+  gp: string,
+  routes: RouteReach,
+): { withoutDraft: LawWithoutBegutachtung[]; others: OtherFederalLaw[]; unmatched: boolean } {
+  const withoutDraft: LawWithoutBegutachtung[] = []
+  const others: OtherFederalLaw[] = []
+  const rowOf = (record: BgblRecord, item: CarryingItem, title: string) => ({
+    bgblNumber: record.nummer,
+    bgblDate: record.datum,
+    item: {
+      kind: item.kind,
+      ...(item.variant ? { variant: item.variant } : {}),
+      gp,
+      inr: item.inr,
+      citation: item.citation,
+      parliamentUrl: `https://www.parlament.gv.at/gegenstand/${gp}/${item.kind === 'antrag' ? 'A' : 'I'}/${item.inr}`,
+    },
+    title,
+    decidedAt: record.datumNationalrat,
+  })
+  const other = (record: BgblRecord, c: { item?: CarryingItem; title?: string }, consultation: OtherFederalLaw['consultation']) => {
+    if (c.item && c.title !== undefined) others.push({ ...rowOf(record, c.item, c.title), consultation, committee: null })
+  }
+  /* Where the live match did not finish, a law that came without a
+   * Vorlage after the table's day may be a draft's motion not matched
+   * yet: it says nothing, as any check that did not run. So does a law a
+   * committee's motion alone carried, whatever its day: the table never
+   * measured those (`meAntragJoin.ts` reads Initiativanträge only). */
+  let unmatched = false
+  for (const { record, class: c } of classified) {
+    if (c.kind === 'exempt') other(record, c, 'exempt')
+    if (c.kind === 'unknown' && c.reason !== 'unchecked') other(record, c, 'unknown')
+    if (c.kind !== 'none' && c.kind !== 'committee') continue
+    const committeeOnly = !record.regierungsvorlagen.length && !record.initiativantraege.length && Boolean(record.ausschussberichte?.length)
+    /* A law whose motion's Gesetzestext cannot be read for good says
+     * nothing either, for good. */
+    const motionUnreadable = record.initiativantraege.some((inr) => routes.unreadable.motions.initiativantrag.has(inr)) ||
+      (committeeOnly && (record.ausschussberichte ?? []).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr)))
+    if (motionUnreadable) {
+      other(record, c, 'unknown')
+      continue
+    }
+    if (routes.checkedThrough !== null && (record.datum > routes.checkedThrough || committeeOnly)) {
+      unmatched = true
+      continue
+    }
+    withoutDraft.push({ ...rowOf(record, c.item, c.title), consultation: c.kind, committee: c.kind === 'committee' ? c.consultation : null })
+  }
+  const newestFirst = (a: { bgblDate: string; bgblNumber: string }, b: { bgblDate: string; bgblNumber: string }) =>
+    b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true })
+  return { withoutDraft: withoutDraft.sort(newestFirst), others: others.sort(newestFirst), unmatched }
 }

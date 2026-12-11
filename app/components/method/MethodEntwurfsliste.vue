@@ -29,13 +29,26 @@ const salzburgListed = computed(() => props.laender.includes('sbg'))
 
 <template>
   <dl>
-    <div v-if="bund || salzburgListed">
-      <dt>Budgetgesetze stehen nicht unter den Gesetzen ohne Entwurf</dt>
+    <!-- The Bund's laws no draft's row holds (10.12.2026, `others`): rows
+         under „Alle Arten", so that every law with a page is found in the
+         list; the one gap is said here. -->
+    <div v-if="bund">
+      <dt>Budgetgesetze und „Begutachtung nicht feststellbar“ stehen nur unter „Alle Arten“</dt>
       <dd>
-        <template v-if="bund && salzburgListed">Beim Bund wie in Salzburg</template><template
-          v-else-if="bund"
-        >Beim Bund</template><template v-else>In Salzburg</template>: Sie entstehen im Budgetverfahren.
+        Budgetgesetze entstehen im Budgetverfahren. Bei einem Gesetz mit
+        „Begutachtung nicht feststellbar“
+        lässt sich aus den Quellen nicht belegen, ob ihm ein
+        Ministerialentwurf in Begutachtung vorausging. Unter den Gesetzen
+        ohne Entwurf steht deshalb keines von beiden. Ein Bundesgesetz, zu
+        dem das Parlament keinen Gegenstand führt, hat keine Zeile: Der
+        Monitor hat keine Seite, auf die eine Zeile verweisen könnte. Ebenso
+        fehlt ein Gesetz, solange eine Liste des Parlaments, die der Monitor
+        für seine Prüfung braucht, gerade nicht abrufbar ist.
       </dd>
+    </div>
+    <div v-if="salzburgListed">
+      <dt>Budgetgesetze stehen nicht unter den Gesetzen ohne Entwurf</dt>
+      <dd>In Salzburg: Sie entstehen im Budgetverfahren.</dd>
     </div>
     <!-- What the one-line note above the rows names (`withoutDraftGapDe`,
          16.11.2026): the states it means, and where the Anträge stand.

@@ -22,7 +22,7 @@ import type {
   DraftSummary,
   LandCode,
   LandLawsResponse,
-  LawsWithoutBegutachtung,
+  FederalLawsOfPeriod,
   RisConsultation,
   RisConsultationKind,
 } from '#shared/types'
@@ -59,7 +59,6 @@ import {
   artUnavailableBySources,
   artUnavailableFor,
   artUnavailableNote,
-  choiceAdmitsBundLaw,
   choiceAdmitsDraft,
   choiceAdmitsLandLaw,
   choiceAdmitsMinisterialentwurf,
@@ -79,10 +78,12 @@ import {
   draftCountLabel,
   searchBundHalves,
   withoutDraftRequests,
+  federalLawsOf,
   withoutDraftGapDe,
   withoutDraftRowsOf,
 } from '~/utils/draftFilters'
 import { matchesQuery } from '#shared/utils/textMatch'
+import { antragHaystack, federalLawHaystack, treatyHaystack } from '#shared/utils/searchHaystack'
 import { TOPIC_NONE, topicMatches } from '#shared/utils/topics'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from '~/utils/topics'
 import type { DraftFilters } from '~/composables/useDraftFilters'
@@ -246,6 +247,11 @@ export function useDraftList(filters: DraftFilters, sources: {
     return !!span.value.gp && !!current && span.value.gp !== current
   })
 
+  /* The Bund's period in view, the one the full text searches (10.12.2026,
+   * `useFullTextSearch`); '' where one Land is chosen alone and its own
+   * calendar names the span. */
+  const bundGpInView = computed(() => (periodView.value.mode === 'bund' ? span.value.gp || availableGps.value[0] || '' : ''))
+
   /**
    * The second open window — and since 18.09.2026 these are rows, not a section.
    *
@@ -334,8 +340,8 @@ export function useDraftList(filters: DraftFilters, sources: {
    */
   const lawsWanted = computed(() => requests.value.bundLaws)
   const lawsQuery = computed(() => ({ gp: span.value.gp || undefined }))
-  const lawsFetch = useFetch<LawsWithoutBegutachtung>('/api/ohne-begutachtung', {
-    key: () => fetchKey('gesetze-bund', lawsWanted.value, '/api/ohne-begutachtung', lawsQuery.value),
+  const lawsFetch = useFetch<FederalLawsOfPeriod>('/api/bundesgesetze', {
+    key: () => fetchKey('gesetze-bund', lawsWanted.value, '/api/bundesgesetze', lawsQuery.value),
     query: lawsQuery,
     lazy: true,
     server: false,
@@ -600,7 +606,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /**
    * „Ohne Entwurf": the list shows ONLY the procedures no draft preceded.
    * For the Bund, those without a Ministerialentwurf: the period's enacted
-   * laws from `/api/ohne-begutachtung` (station Bundesgesetzblatt) and the
+   * laws from `/api/bundesgesetze` (station Bundesgesetzblatt) and the
    * open Vorlagen that say „ohne Begutachtung" or „Ausschussbegutachtung"
    * (station Regierungsvorlage). For the Länder, the laws that say „ohne
    * Begutachtung" — Salzburg's only (`OHNE_LANDS`); the other chosen Länder
@@ -610,7 +616,7 @@ export function useDraftList(filters: DraftFilters, sources: {
    *
    * Unavailable — with its reason, keeping its state, like „Stellungnahme
    * möglich" under „Bundesgesetzblatt" — without the Bund, and where the
-   * period cannot carry the claim (`LawsWithoutBegutachtung.gap`): then the
+   * period cannot carry the claim (`FederalLawsOfPeriod.gap`): then the
    * filter steps back and the list is what it is without it.
    */
   /**
@@ -720,9 +726,9 @@ export function useDraftList(filters: DraftFilters, sources: {
     const laws = lawsData.value
     if (!lawsInViewAt(st) || !laws?.available) return []
     if (selectedGp.value && selectedGp.value !== laws.gp) return []
-    return laws.items
-      .filter((l) => choiceAdmitsBundLaw(appliedArt.value, l.item.kind))
-      .filter((l) => matchesQuery(`${l.title} ${l.item.citation} ${l.bgblNumber}`, qDebounced.value))
+    /* Unordered: the list sorts every row by the reader's order (`rows`). */
+    return federalLawsOf(laws, appliedArt.value)
+      .filter((l) => matchesQuery(federalLawHaystack(l), qDebounced.value))
       .filter((l) => inSpan(lawRow(l)))
   }
   const lawRows = computed(() => lawRowsAt(stations.value))
@@ -894,7 +900,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (!antraegeInView.value || !data) return []
     if (selectedGp.value && selectedGp.value !== data.gp) return []
     return antraegeAtStations(data.items, st, statusFilter.value, me)
-      .filter((a) => matchesQuery(`${a.title} ${a.citation}`, qDebounced.value))
+      .filter((a) => matchesQuery(antragHaystack(a), qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
   }
   const antragItems = computed(() => antragItemsAt(stations.value, meOfView.value))
@@ -917,7 +923,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     if (statusFilter.value === 'open') return []
     return data.items
       .filter((t) => !st.length || st.includes(treatyStationOf(t.state)))
-      .filter((t) => matchesQuery(`${t.title} ${t.citation}`, qDebounced.value))
+      .filter((t) => matchesQuery(treatyHaystack(t), qDebounced.value))
       .filter((t) => inSpan(treatyRow(t)))
   }
   const treatyItems = computed(() => treatyItemsAt(stations.value))
@@ -1234,6 +1240,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     otherStationPointer,
     othersInView,
     pastSpan,
+    bundGpInView,
     refreshing,
     retry,
     rows,

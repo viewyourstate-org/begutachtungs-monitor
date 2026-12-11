@@ -735,7 +735,9 @@ names its remainder; each yardstick was read at its source that day.
   did not say where it led), and a filter per class (the select „Art" sorts
   by kind of item and would gain a second axis, `docs/decisions/lists.md`).
   „Mit Begutachtung" stands in the list as drafts, not laws, and the budget
-  laws and „nicht feststellbar" are no rows, so nothing links them.
+  laws and „nicht feststellbar" are rows under „Alle Arten" only (since
+  10.12.2026, `lists.md`), mixed with every other row, so nothing links
+  them.
   Rejected: figures computed
   per request, which would move under the letter a ministry answers; one
   dot per draft on a week scale, a chart that needs a text twin; hiding

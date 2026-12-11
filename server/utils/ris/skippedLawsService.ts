@@ -16,12 +16,12 @@
  *    no rows at all, `available: false`, `gap: 'unread'`. A missing chain
  *    could be exactly the draft behind a law.
  *  - a source only SOME rows stand on — list 81, the Vorlagen, the Anträge:
- *    the rows it would have checked are `unknown` and left out
- *    (`skippedLaws.ts`), the rest stand.
+ *    the rows it would have checked are `unknown` (`unchecked`) and no row
+ *    under any option (`lawRowsOf`), the rest stand.
  * Either way the answer is incomplete and stays in the cache for minutes,
  * not hours (`keepIncompleteFor`).
  */
-import type { CommitteeConsultation, LawWithoutBegutachtung, LawsWithoutBegutachtung, LawsWithoutBegutachtungGap } from '#shared/types'
+import type { CommitteeConsultation, FederalLawsOfPeriod, FederalLawsGap } from '#shared/types'
 import { ANTRAG_PARTIAL, ANTRAG_PATHS } from '#shared/utils/antragPathTable'
 import { getRoutePaths } from '../parliament/routePathsService'
 import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
@@ -35,7 +35,7 @@ import { settleWithinBudget } from '../http/budget'
 import { getAntraegeForGp, getDraftsForGp, getGegenstand, getItemsForGp } from '../parliament/drafts'
 import { getStationMapForGp } from '../parliament/stationMap'
 import { getBgblTeil1Year } from './bgblService'
-import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
+import { BGBL_AUTH_FROM, classifySkippedLaws, isLawOfPeriod, lawRowsOf, mentionDocuments, mentionsBegutachtung, refineByCommittee, refineByMention, yearsOfPeriod, type AusschussantragItem, type CarryingItem, type ParliamentItem } from './skippedLaws'
 import type { BgblRecord } from './bgblJoin'
 import { parentConsulted, relatedItemsOf, type VorlageContent } from '../parliament/vorlageDetailAssembly'
 import { mapDocuments, readCommitteeConsultation } from '../parliament/detailJson'
@@ -92,8 +92,8 @@ async function chainsOf(gp: string): Promise<
   return { ok: true, chains, complete: drafts.every((d) => chains[d.inr] !== undefined) }
 }
 
-function unavailable(gp: string, gap: LawsWithoutBegutachtungGap, complete: boolean): Gathered<LawsWithoutBegutachtung> {
-  return { value: { gp, available: false, gap, coversFrom: BGBL_AUTH_FROM, items: [] }, complete, ...(gap === 'pending' ? { pending: true } : {}) }
+function unavailable(gp: string, gap: FederalLawsGap, complete: boolean): Gathered<FederalLawsOfPeriod> {
+  return { value: { gp, available: false, gap, coversFrom: BGBL_AUTH_FROM, withoutDraft: [], others: [] }, complete, ...(gap === 'pending' ? { pending: true } : {}) }
 }
 
 const toItem = (v: { inr: number; citation: string; title: string; date: string }): ParliamentItem => ({
@@ -149,7 +149,7 @@ async function ausschussantraegeOf(gp: string, rows: readonly { inr: number; cit
 }
 
 const buildSkippedLaws = defineCachedFunction(
-  async (gp: string): Promise<Gathered<LawsWithoutBegutachtung>> => {
+  async (gp: string): Promise<Gathered<FederalLawsOfPeriod>> => {
     /* A period that ended before the Bundesgesetzblatt in RIS begins: no
      * law of it is in the source, now or later — said as that, before any
      * chain is read (15.11.2026; until then it answered `unlinked`, a reason
@@ -251,58 +251,22 @@ const buildSkippedLaws = defineCachedFunction(
     )
     const unread = [...consultations.values()].some((c) => c === undefined) || [...mentions.values()].some((m) => m === undefined)
 
-    const items: LawWithoutBegutachtung[] = []
-    /* Where the live match did not finish, a law that came without a
-     * Vorlage after the table's day may be a draft's motion not matched
-     * yet: it says nothing, as any check that did not run. So does a law a
-     * committee's motion alone carried, whatever its day: the table never
-     * measured those (`meAntragJoin.ts` reads Initiativanträge only). */
-    let unmatched = false
-    for (const { record, class: c } of refined) {
-      if (c.kind !== 'none' && c.kind !== 'committee') continue
-      const committeeOnly = !record.regierungsvorlagen.length && !record.initiativantraege.length && Boolean(record.ausschussberichte?.length)
-      /* A law whose motion's Gesetzestext cannot be read for good says
-       * nothing either, for good (`RoutePaths.unreadable`). */
-      const motionUnreadable = record.initiativantraege.some((inr) => routes.unreadable.motions.initiativantrag.has(inr)) ||
-        (committeeOnly && (record.ausschussberichte ?? []).some((inr) => routes.unreadable.motions.ausschussantrag.has(inr)))
-      if (motionUnreadable) continue
-      if (routes.checkedThrough !== null && (record.datum > routes.checkedThrough || committeeOnly)) {
-        unmatched = true
-        continue
-      }
-      const ityp = itypOf(c.item)
-      items.push({
-        bgblNumber: record.nummer,
-        bgblDate: record.datum,
-        item: {
-          kind: c.item.kind,
-          ...(c.item.variant ? { variant: c.item.variant } : {}),
-          gp,
-          inr: c.item.inr,
-          citation: c.item.citation,
-          parliamentUrl: `https://www.parlament.gv.at/gegenstand/${gp}/${ityp}/${c.item.inr}`,
-        },
-        title: c.title,
-        decidedAt: record.datumNationalrat,
-        consultation: c.kind,
-        committee: c.kind === 'committee' ? c.consultation : null,
-      })
-    }
-    items.sort((a, b) => b.bgblDate.localeCompare(a.bgblDate) || b.bgblNumber.localeCompare(a.bgblNumber, 'de-AT', { numeric: true }))
+    const { withoutDraft, others, unmatched } = lawRowsOf(refined, gp, routes)
 
     // A committee read that failed is mostly the start-up's load (four
     // parallel detail reads on a cold Gegenstand cache): held seconds, like
-    // a pending answer, not ten minutes — those laws are left out meanwhile
-    // and come back on the next request, from the leaf cache.
+    // a pending answer, not ten minutes — those laws are no row meanwhile,
+    // under no option (`lawRowsOf`), and come back on the next request,
+    // from the leaf cache.
     return {
-      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, items },
+      value: { gp, available: true, gap: null, coversFrom: BGBL_AUTH_FROM, withoutDraft, others },
       complete: vorlagen !== null && antraege !== null && drafts !== null && ausschussantraege !== null && !unread && !unmatched &&
         ausschussantraege.every((a) => a.related !== undefined),
       ...(unread ? { pending: true } : {}),
     }
   },
   {
-    name: 'ohne-begutachtung-gp',
+    name: 'bundesgesetze-gp',
     base: DERIVED_CACHE,
     getKey: (gp: string) => gp,
     // Complete: served up to a day old while it rebuilds. Unread or pending:
@@ -312,6 +276,6 @@ const buildSkippedLaws = defineCachedFunction(
 )
 
 /** The period's laws without a Begutachtung — the cached half's value. */
-export async function getLawsWithoutBegutachtung(gp: string): Promise<LawsWithoutBegutachtung> {
+export async function getFederalLaws(gp: string): Promise<FederalLawsOfPeriod> {
   return (await buildSkippedLaws(gp)).value
 }

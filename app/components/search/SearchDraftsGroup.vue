@@ -14,12 +14,13 @@
  *
  * THE FULL TEXT (11.12.2026): the Bund's answer has the list's second
  * answer too, by the list's own code (`useFullTextSearch`): the documents
- * of the drafts in Begutachtung today, searched by RIS, with its debounce,
- * its minimum length and its lazy client-side request. A draft hit by both
- * stands once, as on the list: in the rows above with its passage, the
- * rest in a box of its own under its own heading, never pooled into the
- * count. Until then the full text stayed on `/bund/entwuerfe` and a line
- * here said so, and „Klimaschutz" in a § 6 was a miss nobody could see.
+ * of the Bund's drafts of the period and its Regierungsvorlagen, searched
+ * by RIS, with its debounce, its minimum length and its lazy client-side
+ * request. A draft hit by both stands once, as on the list: in the rows
+ * above with its passage, the rest in a box of its own under its own
+ * heading, never pooled into the count. Until then the full text stayed on
+ * `/bund/entwuerfe` and a line here said so, and „Klimaschutz" in a § 6
+ * was a miss nobody could see.
  *
  * The Länder's notes stand only in the Länder's answer: a Land that could
  * not be read is named, and its laws without a draft. The Länder's request
@@ -49,8 +50,8 @@ const list = useDraftList(filters, { bund, laender })
 const { countLabel, entries, gateData, gateStatus, listPending, lawsUnreadable, listedUnreadableLaender, unreadableLandLaws, nothingReadable, retry } = list
 await list.ready
 
-/* The full text, the Bund's alone (`bund`): no span of the reader's own and
- * every Art, as the list opens. */
+/* The full text, the Bund's alone (`bund`): the Bund's period the list
+ * opens on (`bundGpInView`) and every Art, as the list opens. */
 const {
   FULLTEXT_MIN_LEN,
   fullText,
@@ -61,7 +62,7 @@ const {
   fullTextExtraEntries,
   fullTextInList,
   fullTextCorpus,
-} = await useFullTextSearch(filters, computed(() => false), entries, ref<ArtChoice>(''), bund)
+} = await useFullTextSearch(filters, list.bundGpInView, entries, ref<ArtChoice>(''), bund)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
 const fullTextId = `${props.group.id}-volltext`
 /* Whether a passage stands anywhere in this answer, on the rows above or in

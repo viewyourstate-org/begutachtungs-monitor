@@ -154,6 +154,10 @@ export default defineNuxtConfig({
     // the header, the sitemap and the README, so it lands there. The old
     // anchors (#vergleich, #lesefassung …) have no target any more.
     '/so-funktionierts': { redirect: { to: '/wege', statusCode: 301 } },
+    // The answer of the Bund's laws without a draft row was renamed on
+    // 10.12.2026, when it came to carry the budget procedure and „nicht
+    // feststellbar" too (`FederalLawsOfPeriod`); its query (`?gp=`) goes along.
+    '/api/ohne-begutachtung': { redirect: { to: '/api/bundesgesetze', statusCode: 301 } },
     // The drafts' list was /entwuerfe until 10.12.2026; this rule led there
     // until then and now leads to its successor, the Bund's list, so no
     // redirect leads to a redirect.

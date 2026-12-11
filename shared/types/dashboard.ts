@@ -245,14 +245,19 @@ export interface LawWithoutBegutachtung {
  * first day the source holds (`coversFrom`) — no law of it can be read, now
  * or later.
  */
-export type LawsWithoutBegutachtungGap = 'unlinked' | 'unread' | 'pending' | 'beforeSource'
+export type FederalLawsGap = 'unlinked' | 'unread' | 'pending' | 'beforeSource'
 
-/** Payload of /api/ohne-begutachtung. */
-export interface LawsWithoutBegutachtung {
+/**
+ * Payload of /api/bundesgesetze: the federal laws of a period as the list
+ * shows them where no draft's row holds them. `/api/ohne-begutachtung`
+ * until 10.12.2026, when the answer came to carry the budget procedure and
+ * „nicht feststellbar" too (`others`); the old address keeps a 301.
+ */
+export interface FederalLawsOfPeriod {
   gp: string
   /** False: no rows, and `gap` says why — never an empty list passed off as „keine". */
   available: boolean
-  gap: LawsWithoutBegutachtungGap | null
+  gap: FederalLawsGap | null
   /**
    * The first day the source of the laws holds (ISO; the authentic
    * Bundesgesetzblatt in RIS, `BGBL_AUTH_FROM`). A period that began before
@@ -261,9 +266,36 @@ export interface LawsWithoutBegutachtung {
    * `gap: 'beforeSource'`.
    */
   coversFrom: string
-  /** Newest Kundmachung first. Only laws whose every check ran and found no draft. */
-  items: LawWithoutBegutachtung[]
+  /** The rows under „Ohne Entwurf" (and „Alle Arten"): „ohne Begutachtung"
+   *  and Ausschussbegutachtung. Newest Kundmachung first. Only laws whose
+   *  every check ran and found no draft. */
+  withoutDraft: LawWithoutBegutachtung[]
+  /**
+   * The period's other federal laws that no draft's row holds (10.12.2026):
+   * the budget procedure and those whose Begutachtung is „nicht
+   * feststellbar", each with the item it came as. Rows under „Alle Arten"
+   * only, never under an option of „Ohne Entwurf", so that every law of the
+   * period is found in the list — by its title or its Kundmachung. Newest
+   * Kundmachung first. A law without an item at Parliament has no page to
+   * link and stands only in `/zahlen`'s count.
+   */
+  others: OtherFederalLaw[]
 }
+
+/**
+ * A federal law of the period in neither class under „Ohne Entwurf"
+ * (`FederalLawsOfPeriod.others`): its row states the class in the
+ * words `/zahlen` uses, „Budgetverfahren" or „Begutachtung nicht
+ * feststellbar", and claims nothing more.
+ */
+export interface OtherFederalLaw extends Omit<LawWithoutBegutachtung, 'consultation' | 'committee'> {
+  /** The classes' names of `/zahlen` (`LawRoute`): `exempt` is the budget procedure. */
+  consultation: 'exempt' | 'unknown'
+  committee: null
+}
+
+/** A row of a federal law in the list: one under „Ohne Entwurf", or another one. */
+export type FederalLaw = LawWithoutBegutachtung | OtherFederalLaw
 
 /**
  * Payload of /api/dashboard/laender — the Länder's rows for the homepage's

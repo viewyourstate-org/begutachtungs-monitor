@@ -19,7 +19,7 @@ defineProps<{
    * evidence" belongs in the component that knows the evidence — not in a
    * `v-if` at every call site.
    */
-  hit?: Pick<BegutSearchHit, 'place' | 'designation' | 'snippet' | 'ministryOnly'> | null
+  hit?: Pick<BegutSearchHit, 'place' | 'designation' | 'snippet' | 'ministryOnly' | 'located'> | null
 }>()
 </script>
 
@@ -52,7 +52,10 @@ defineProps<{
        says what was checked and leaves the inference to the reader. Since
        21.09.2026 the PDF is read too, not only the XML — the case has been
        rarer since. -->
-  <p v-else-if="hit" class="mt-1 text-sm text-ink-muted">
+  <!-- A hit whose documents were not read for a place (past the search's
+       cap, 10.12.2026) gets no sentence: „steht in keinem der Dokumente"
+       would claim an absence nobody checked. -->
+  <p v-else-if="hit && hit.located" class="mt-1 text-sm text-ink-muted">
     Wörtlich steht das Wort in keinem der Dokumente, die hier gelesen werden.
     Das RIS findet auch Wortbestandteile und durchsucht Anlagen.
   </p>

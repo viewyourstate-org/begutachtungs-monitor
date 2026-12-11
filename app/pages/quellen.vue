@@ -174,8 +174,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>.
             Entwurfstexte, Vorblätter und Erläuterungen der Ministerien, Beginn und Ende
             der Begutachtungsfristen,
-            Textgegenüberstellungen, geltendes Bundes- und Landesrecht, das
-            Bundesgesetzblatt und die Landesgesetzblätter.
+            Textgegenüberstellungen, die Regierungsvorlagen der
+            Bundesregierung mit ihren Erläuterungen, geltendes Bundes- und
+            Landesrecht, das Bundesgesetzblatt und die Landesgesetzblätter.
           </dd>
         </div>
         <div id="parlament-stationen">

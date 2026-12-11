@@ -990,7 +990,10 @@ the reasoning in full stands in that component's header comment.
   keeps 3.26:1 under it, 3.61:1 on the white. The same day's first reading
   tinted the name alone, from figures taken on the page's ground, not the
   sheet's. The whole line is the target of a row's one link, name and marks, since the
-  line answers to the pointer as a whole. A step goes by one name, its
+  line answers to the pointer as a whole. So does a step head (10.12.2026): its link
+  fills the head cell, so its hover ground and its target cover what the
+  opened head's ground covers; a short head beside the four lines of
+  „Textgegenüberstellung" answered over its lower half only. A step goes by one name, its
   column head and its name everywhere on the page. The maintainer read the
   ten names on 03.12.2026 and renamed one: the third step is
   „Textgegenüberstellung" („Änderungen" until then); its head breaks at
@@ -1138,7 +1141,16 @@ the reasoning in full stands in that component's header comment.
   `docs/research/laender-luecken.md`; three that said what a Land does
   (Archiv, Weg, Kundmachung) were recast into the thing needed, the other
   five stood so already. „Abstimmung" (05.12.2026) brought its own need:
-  the memo has no „Ziel" for „Landtagsbeschluss".
+  the memo has no „Ziel" for „Landtagsbeschluss". Since 10.12.2026 (maintainer)
+  every step has a need: „EU-Bezug" and „Texte" gained theirs, which the
+  memo does not name, and the four that said „im Registereintrag" (the
+  memo's word for a Land's list) name where the thing stands, beside the
+  draft or the Vorlage, since the Bund's row stands under them too;
+  „Abstimmung" reads „im Nationalrat oder Landtag". Rejected the same day,
+  after a mock: a page „Was der Monitor von den Quellen bräuchte" that
+  collected the needs. With the sources beside each need it said the
+  opened steps a second time, without them it held little more than they
+  do; a target in the maintainer's own voice belongs outside the site.
 - **One sheet per procedure on `/datenlage`, drawn by one component**
   (maintainer, 03.12.2026; built 04.12.2026, `shared/utils/datenlageSheet.ts`,
   `datenlageEu.ts`, `datenlageAnliegen.ts`). The blocks „Gesetzgebung der

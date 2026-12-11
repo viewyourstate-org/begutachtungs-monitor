@@ -74,7 +74,7 @@ ones after building stand in those rules.
    kundgemacht" and „Nationalrat und Bundesrat haben den Text beschlossen;
    kundgemacht ist er seit dem … nicht." The Bundesrat objected (EBR 20 d.B.,
    150 d.B.), the Nationalrat repeated its decision; both are law (BGBl. I
-   Nr. 11/2020, 41/2020). `/api/ohne-begutachtung?gp=XXVII` lists both as
+   Nr. 11/2020, 41/2020). `/api/bundesgesetze?gp=XXVII` lists both as
    promulgated and links to these pages.
    Causes: `enactmentOfItem` (`server/utils/parliament/draftDetail.ts`) never
    asks RIS for an Antrag although RIS names it (`Initiativantrag.item`); the

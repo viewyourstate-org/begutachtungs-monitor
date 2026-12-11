@@ -82,7 +82,7 @@ beforeEach(() => {
   // The directives to transpose, each with a page of its own (step 7 of the EU cycle).
   vi.stubGlobal('directivesToTranspose', async () => [{ celex: '32024L1069' }])
   // The laws without a draft: not built, so none.
-  vi.stubGlobal('getLawsWithoutBegutachtung', async () => ({ gp: 'XXVIII', available: false, gap: 'pending', items: [] }))
+  vi.stubGlobal('getFederalLaws', async () => ({ gp: 'XXVIII', available: false, gap: 'pending', withoutDraft: [], others: [] }))
   vi.stubGlobal('readLandLaws', async () => ({ gp: 'XXVIII', items: [], sources: [], tally: {} }))
   // The Länder's drafts of the period, as the list reads them: none.
   vi.stubGlobal('readLaenderInWindow', async () => ({ items: [], sources: [], undated: {} }))

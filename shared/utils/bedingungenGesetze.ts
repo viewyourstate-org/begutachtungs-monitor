@@ -16,7 +16,8 @@
  * figure here is the script's, never typed.
  */
 import data from '../data/bedingungen-gesetze.json'
-import { BEDINGUNGEN, LAW_ROUTE_DE, LAW_ROUTES, meterRows, periodDe, rowShare, weekClassDe, type LawRoute, type RowShare } from './bedingungen'
+import { BEDINGUNGEN, LAW_ROUTES, meterRows, periodDe, rowShare, weekClassDe, type RowShare } from './bedingungen'
+import { LAW_ROUTE_DE, type LawRoute } from './lawRoutes'
 import { bgblOrderKey } from './citations'
 import { countLabelDe, formatDateDe, formatNumberDe, medianWeeksDaysDe } from './format'
 import { gapDe } from './gaps'
