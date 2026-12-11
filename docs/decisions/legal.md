@@ -255,12 +255,12 @@ an entry holds, and the other areas: `docs/decisions.md`.
   order, so its date, file number and the petition's number are readable
   and its body is not.
 - **The site sets no cookie and keeps nothing in the browser**
-  (10.12.2026; the house rule `no-cookie`). The one cookie until then,
+  (10.12.2026; the house rule `no-cookie`; `/datenschutz` says so). The
+  one cookie until then,
   `quellen`, remembered the Länder a reader had ticked in the homepage's
   boxes; it went with those boxes, when the homepage's lists moved to the
   levels' pages, where every list fixes its own sources. A link that names
   sources in `?quellen=` still works, as an address, not as storage.
-  `/datenschutz` says so.
 - **Page views are counted, visitors are not.** Daily sums per page class and
   referring host; no address, no hash, no cookie, no per-request line
   (§12.65). Fetches of the feed and the calendar are counted apart and
