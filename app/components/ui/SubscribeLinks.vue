@@ -64,7 +64,7 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
         <ExternalLink :href="urls.feedUrl" class="inline-flex min-h-target items-center link-inline">{{ SUBSCRIBE_DE.rss }}</ExternalLink>
         <NuxtLink
           :to="{ path: SUBSCRIBE_PATH, hash: `#${subscribeAnchorOf(source)}` }"
-          class="inline-flex min-h-target items-center link-quiet"
+          class="inline-flex min-h-target items-center link-nav"
         >{{ SUBSCRIBE_DE.more }} →</NuxtLink>
       </p>
       <!-- Its own line under the Bund's, with the same three links: the
@@ -81,7 +81,7 @@ const ministryUrls = computed(() => (props.source === 'bund' && props.ministry ?
     <NuxtLink
       v-else
       :to="SUBSCRIBE_PATH"
-      class="inline-flex min-h-target items-center gap-2 text-sm font-medium link-quiet"
+      class="inline-flex min-h-target items-center gap-2 text-sm link-nav"
     >
       <UIcon name="i-lucide-calendar-plus" class="size-4 shrink-0" aria-hidden="true" />
       {{ SUBSCRIBE_DE.link }}

@@ -20,7 +20,7 @@ defineProps<{ to: string; label: string }>()
   <div class="mb-4">
     <NuxtLink
       :to="to"
-      class="inline-flex min-h-target items-center text-sm font-medium link-quiet"
+      class="inline-flex min-h-target items-center text-sm link-nav"
     >
       ← {{ label }}
     </NuxtLink>

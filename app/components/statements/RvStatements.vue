@@ -219,12 +219,12 @@ const consultationSentence = computed<string | null>(() => {
       >
         <template #footer>
           <p class="flex border-t border-hairline px-4 py-3 text-sm sm:justify-end">
-            <ExternalLink :href="data.rvUrl" class="tap-target font-medium link-quiet">Alle Stellungnahmen {{ shortNoun }} auf parlament.gv.at</ExternalLink>
+            <ExternalLink :href="data.rvUrl" class="tap-target link-nav">Alle Stellungnahmen {{ shortNoun }} auf parlament.gv.at</ExternalLink>
           </p>
         </template>
       </StatementsPanel>
       <p v-else class="mt-3 text-sm">
-        <ExternalLink :href="data.rvUrl" class="tap-target font-medium link-quiet">Alle Stellungnahmen {{ shortNoun }} auf parlament.gv.at</ExternalLink>
+        <ExternalLink :href="data.rvUrl" class="tap-target link-nav">Alle Stellungnahmen {{ shortNoun }} auf parlament.gv.at</ExternalLink>
       </p>
       <!-- The same credit line as under the Begutachtung's list (03.10.2026):
            the rows are Parliament's, the Einordnung and the nameless

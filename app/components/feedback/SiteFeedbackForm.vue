@@ -213,7 +213,7 @@ async function writeAnother() {
       </p>
       <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{{ COPY.thanksNext }}</p>
       <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
-        <NuxtLink v-if="linksEarlier" :to="`${SITE_FEEDBACK_PATH}#anliegen`" class="tap-target text-sm font-medium link-quiet">{{ COPY.thanksLink }} →</NuxtLink>
+        <NuxtLink v-if="linksEarlier" :to="`${SITE_FEEDBACK_PATH}#anliegen`" class="tap-target text-sm link-nav">{{ COPY.thanksLink }} →</NuxtLink>
         <UButton color="neutral" variant="ghost" class="-mx-2.5 min-h-target" @click="writeAnother">{{ COPY.another }}</UButton>
       </div>
     </div>

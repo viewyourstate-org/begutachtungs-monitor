@@ -156,7 +156,7 @@ const citation = computed(() => (data.value ? euActCiteDe(data.value.act, data.v
         :title="answer === 'unbekannt' ? 'Zu diesem Rechtsakt kennt der Monitor keinen Entwurf.' : 'Gerade nicht abrufbar: Die Karte wird gerade erstellt.'"
         :description="answer === 'unbekannt' ? 'Kein Entwurf des Bundes oder der Länder im Fenster dieser Gesetzgebungsperiode nennt ihn.' : 'Sobald der Monitor die Entwürfe einmal gelesen hat, steht der Rechtsakt hier mit seinen Entwürfen.'"
       >
-        <NuxtLink :to="EU_COUNTRY_PATH" class="link-quiet font-medium">Alle Rechtsakte</NuxtLink>
+        <NuxtLink :to="EU_COUNTRY_PATH" class="link-nav">Alle Rechtsakte</NuxtLink>
       </EmptyState>
     </template>
     <template #header="{ data: page }">

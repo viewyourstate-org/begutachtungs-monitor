@@ -76,7 +76,7 @@ const ariaLabel = computed(
       v-if="href"
       :href="href"
       :aria-label="ariaLabel"
-      class="tap-target font-medium link-quiet"
+      class="tap-target link-nav"
     >PDF</ExternalLink>
   </span>
 </template>

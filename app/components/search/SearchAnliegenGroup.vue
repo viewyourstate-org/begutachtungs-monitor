@@ -43,7 +43,7 @@ const unread = computed(() => (data.value ? anliegenUnreadDe(anliegenUnreadKinds
       </ListBoxState>
     </ListBox>
     <p v-if="rows.length" class="mt-3 text-sm">
-      <NuxtLink :to="searchGroupLink(group, query)" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(rows.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
+      <NuxtLink :to="searchGroupLink(group, query)" class="inline-flex min-h-target items-center link-nav">{{ SEARCH_DE.allIn(rows.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
     </p>
   </section>
 </template>

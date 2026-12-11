@@ -90,7 +90,7 @@ const routesLink = allRoutesLink(wegHref('eu-buergerinitiative'))
         {{ LEVEL_PAGE_NAME_DE[EU_ANLIEGEN_PATH] }}
       </h1>
       <EmptyState class="mt-10" :title="DE.unknown(reference)" :description="DE.unknownDescription">
-        <NuxtLink :to="back" class="link-quiet font-medium">{{ DE.back }}</NuxtLink>
+        <NuxtLink :to="back" class="link-nav">{{ DE.back }}</NuxtLink>
       </EmptyState>
     </template>
     <template #fallback="{ data: answer }">

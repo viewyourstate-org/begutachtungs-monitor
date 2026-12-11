@@ -129,7 +129,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
       class="mt-3 text-sm text-ink-muted"
     />
     <p class="mt-3 text-sm">
-      <NuxtLink :to="listLink" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(0, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
+      <NuxtLink :to="listLink" class="inline-flex min-h-target items-center link-nav">{{ SEARCH_DE.allIn(0, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
     </p>
 
     <!-- THE SAME FIELD'S SECOND ANSWER, the Bund's only: its own heading and
@@ -155,7 +155,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
           </SearchHitList>
         </ListBox>
         <p v-if="fullTextHits.length" class="mt-3 text-sm">
-          <NuxtLink :to="fullTextLink" class="inline-flex min-h-target items-center font-medium link-quiet">{{ SEARCH_DE.allIn(fullTextHits.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
+          <NuxtLink :to="fullTextLink" class="inline-flex min-h-target items-center link-nav">{{ SEARCH_DE.allIn(fullTextHits.length, group.list) }}<span aria-hidden="true">&nbsp;→</span></NuxtLink>
         </p>
         <p v-else-if="fullTextInList" class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.allAbove }}</p>
         <!-- „Kommt nicht vor" only where every part was searched and nothing

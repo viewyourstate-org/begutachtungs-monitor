@@ -186,7 +186,7 @@ const anchor = computed(() =>
           <ExternalLink
             :href="link.href"
             :aria-label="linkAriaLabel(link.citation)"
-            class="tap-target font-medium link-quiet"
+            class="tap-target link-nav"
           >
             {{ link.citation }}
           </ExternalLink>
@@ -196,7 +196,7 @@ const anchor = computed(() =>
           <ExternalLink
             :href="file"
             :aria-label="submitter ? `Stellungnahme ${submitter} als PDF öffnen` : 'Stellungnahme als PDF öffnen'"
-            class="tap-target font-medium link-quiet"
+            class="tap-target link-nav"
           >PDF</ExternalLink>
         </span>
       </span>

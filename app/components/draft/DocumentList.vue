@@ -97,7 +97,7 @@ function docHint(doc: DraftDocument): string | null {
         </div>
         <!-- Two fixed columns, PDF then HTML, empty where a format is
              missing — so the same label never jumps between rows. A format
-             is a plain standalone link (`link-quiet`) since 03.10.2026, no
+             is a plain standalone link (`link-quiet`, `link-nav` since 11.12.2026) since 03.10.2026, no
              longer a bordered tag: it opens a document elsewhere and does
              nothing on this page, and a box here reads as „do something"
              — the outline buttons' job. The fixed columns, the weight and
@@ -121,7 +121,7 @@ function docHint(doc: DraftDocument): string | null {
               :href="formatOf(doc, type)!.url"
               target="_blank"
               rel="noopener"
-              class="link-quiet flex min-h-target items-center text-sm font-medium"
+              class="link-nav flex min-h-target items-center text-sm"
               :aria-label="`${doc.title} als ${formatNames[type]} auf ${source} öffnen (neues Fenster)`"
             >
               {{ formatNames[type] }}<span aria-hidden="true">&nbsp;↗</span>

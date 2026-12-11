@@ -103,7 +103,7 @@ const sections = computed(() => {
       <!-- How a law comes about on this level, with the intro that says
            what the level is: the level's group on `/wege`. -->
       <p class="mt-3">
-        <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+        <NuxtLink :to="DE.wegeLink.href" class="link-nav text-sm">
           {{ DE.wegeLink.label }} →
         </NuxtLink>
       </p>

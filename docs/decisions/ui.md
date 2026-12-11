@@ -860,6 +860,13 @@ the reasoning in full stands in that component's header comment.
   afterthought, and a lighter grey would break the 7:1 text contrast. A
   plain link, no copy button. It stands beside the h2, not inside it, so
   the section's name stays the heading's text.
+- **A link that takes the reader somewhere is medium weight; a link that
+  is the content keeps its surroundings' weight** (11.12.2026, `link-nav`
+  beside `link-quiet`). Back links, „Alle … →", „Fristen abonnieren" and
+  rows of links to other pages are `link-nav`. A name or protocol page in
+  a table, a title in a list, a document in a caption and a link inside a
+  heading stay `link-quiet`: the weight in the shared class was rejected
+  because it would lighten a heading's semibold and thicken every table.
 - **A link in metadata wears the line's muted ink** (03.10.2026,
   `link-muted`): captions and credit lines under a box, the footer. Blue
   `link-inline` and `link-quiet` stay for content.

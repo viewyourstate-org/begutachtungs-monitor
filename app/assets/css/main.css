@@ -490,6 +490,22 @@
 }
 
 /*
+ * The navigation link: the standalone link that takes the reader somewhere
+ * — a back link, „Alle … →", „Fristen abonnieren", a row of links to other
+ * pages. `link-quiet` in medium weight, named once (11.12.2026): the weight
+ * was written out beside `link-quiet` at some thirty call sites, and two
+ * links on the homepage had missed it.
+ *
+ * The weight is not in `link-quiet` itself on purpose. A link that IS the
+ * content keeps its surroundings' weight: a name or a protocol page in a
+ * table, a title in a list, a document in a caption, and a link inside a
+ * heading, whose semibold a weight here would override and lighten.
+ */
+@utility link-nav {
+  @apply link-quiet font-medium;
+}
+
+/*
  * The metadata link — a link inside a line that is muted throughout: the
  * caption under a box, the footer. Blue there would be the loudest thing in
  * the quietest text on the page. So it wears its surroundings' ink, and the

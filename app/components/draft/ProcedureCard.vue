@@ -64,7 +64,7 @@ withDefaults(defineProps<{
         <NuxtLink
           v-if="link"
           :to="link.to"
-          class="tap-target text-sm font-medium link-quiet"
+          class="tap-target text-sm link-nav"
         >
           {{ link.label }} →
         </NuxtLink>

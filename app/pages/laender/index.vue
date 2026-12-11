@@ -149,12 +149,12 @@ const recentHref = computed(() => laenderEnactedHref(isFallbackGp(enactedGp.valu
            it spans every block below, so it stands in the page's head,
            before the explainer. -->
       <p class="mt-3">
-        <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
+        <NuxtLink :to="DRAFTS.all.href" class="link-nav text-sm">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>
       <!-- How a law comes about on this level, with the intro that says
            what the level is: the level's group on `/wege`. -->
       <p class="mt-1">
-        <NuxtLink :to="DE.wegeLink.href" class="link-quiet text-sm font-medium">
+        <NuxtLink :to="DE.wegeLink.href" class="link-nav text-sm">
           {{ DE.wegeLink.label }} →
         </NuxtLink>
       </p>

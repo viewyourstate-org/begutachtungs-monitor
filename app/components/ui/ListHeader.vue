@@ -78,7 +78,7 @@ const label = computed(
     <!-- Standalone link: quiet at rest, underlined on hover (main.css). -->
     <NuxtLink
       :to="to"
-      class="inline-flex min-h-target items-center text-sm font-medium link-quiet"
+      class="inline-flex min-h-target items-center text-sm link-nav"
     >{{ label }}</NuxtLink>
   </div>
 </template>

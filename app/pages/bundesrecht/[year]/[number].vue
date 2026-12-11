@@ -76,7 +76,7 @@ const citation = computed(() => (view.value ? `${view.value.subject ? `${view.va
         :title="answer === 'unbekannt' ? 'Unter dieser Nummer kennt der Monitor kein Grundsatzgesetz.' : 'Gerade nicht abrufbar: Die Übersicht wird gerade erstellt.'"
         :description="answer === 'unbekannt' ? 'Weder ein Entwurf der Länder im Fenster dieser Gesetzgebungsperiode noch die Suche im Bundesgesetzblatt nennt es.' : 'Sobald der Monitor die Entwürfe der Länder einmal gelesen hat, steht das Gesetz hier mit seinen Entwürfen.'"
       >
-        <NuxtLink :to="BUND_BACK_DE.to" class="link-quiet font-medium">{{ BUND_BACK_DE.label }}</NuxtLink>
+        <NuxtLink :to="BUND_BACK_DE.to" class="link-nav">{{ BUND_BACK_DE.label }}</NuxtLink>
       </EmptyState>
     </template>
     <template #header="{ data: page }">

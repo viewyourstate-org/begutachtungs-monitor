@@ -114,7 +114,7 @@ const bedarfIntro = datenlageBedarfIntro()
           <p :id="datenlageMeasuredId(step.id)" class="font-medium text-ink">{{ step.measured.title }}</p>
           <ul :aria-labelledby="datenlageMeasuredId(step.id)" class="list-none pl-0">
             <li v-for="link in step.measured.chapters" :key="link.href">
-              <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
+              <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-nav">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </div>
