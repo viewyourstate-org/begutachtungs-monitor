@@ -95,7 +95,7 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
 /**
  * The quiet line under the tiles: how a law comes about, by the name the
  * levels' pages link `/wege` with, and the header's „Daten". The ways to
- * follow (`SubscribeLinks`) close it in the page.
+ * follow (`SubscribeLinks`) stand under the search.
  */
 export const HOME_MORE_LINKS: readonly HomeLink[] = (['wege', 'daten'] as const).map((id) => {
   const item = SITE_NAV.find((i) => i.id === id)!

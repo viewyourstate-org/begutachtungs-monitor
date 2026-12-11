@@ -214,12 +214,19 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   the h1 in two lines, one element („Wo Sie bei Gesetzen mitreden können",
   smaller under it „Und was daraus wird", no full stop), so a screen
   reader and a search engine read one sentence; one lede sentence on who
-  may take part; the search, 56 px tall and round, the page's first thing
-  to do (below `sm` its button the search's sign alone, named „Suchen");
-  a tile per level, EU, Bund, Länder in the header's order, three columns
-  from `md`; under them one quiet line, „Wege der Gesetzgebung" (the name
-  the levels' pages link `/wege` with) and „Daten", and under it, centred,
-  „Fristen abonnieren" (`SubscribeLinks`, calendar and RSS as before). A
+  may take part; the search, round, at the height of every field of the
+  site (below `sm` its button the search's sign alone, named „Suchen"),
+  and under it, centred and visible, „Fristen abonnieren"
+  (`SubscribeLinks`, calendar and RSS as before); a tile per level, EU,
+  Bund, Länder in the header's order, three columns from `md`; under them
+  one quiet line, „Wege der Gesetzgebung" (the name the levels' pages link
+  `/wege` with) and „Daten". The search was 56 px tall on the first day
+  and the subscription at the page's end (variant „J", maintainer,
+  11.12.2026): the search page has fewer than one view per twelve of the
+  homepage's since counting began, the feed and the calendar some 12,000
+  fetches, so the tiles carry the page and the subscription stays in
+  sight. The head stays centred, the one page that is: its job is a
+  choice, not reading, and its centred text is two lines and a sentence. A
   tile is one link: its name, an `h2` in the heading serif and link blue
   with an arrow, stretched over the tile (`::after`), so the sentence and
   the count lie under it and the link's name stays the level's. Under the

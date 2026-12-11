@@ -133,9 +133,13 @@ function submitSearch() {
     <!-- On submit, not on input: a page change per keystroke takes the
          cursor out of the word (WCAG 3.2.2). Full width, in the search
          page's words (`SEARCH_DE.field`); the placeholder counts nothing,
-         the answers come per list. The page's first thing to do, so the
-         largest: 56 px, a pill. An edge, no shadow: the site's one shadow
-         is for what floats over the page (`SiteFeedbackButton`). -->
+         the answers come per list. The height of every field of the site
+         (`min-h-target`), not larger (variant „J", 11.12.2026): the search
+         page has fewer than one view per twelve of the homepage's since
+         counting began (/zugriffe), so the tiles, not the field, carry the
+         page. Round, as the centred head is. An edge, no shadow: the
+         site's one shadow is for what floats over the page
+         (`SiteFeedbackButton`). -->
     <form
       action="/suche"
       method="get"
@@ -147,21 +151,27 @@ function submitSearch() {
         v-model="searchTerm"
         name="q"
         type="search"
-        size="xl"
         :maxlength="MAX_LIST_QUERY_CHARS"
         icon="i-lucide-search"
         :placeholder="`${SEARCH_DE.field} …`"
         :aria-label="SEARCH_DE.field"
         class="min-w-0 flex-1"
-        :ui="{ base: 'h-14 rounded-full ps-12 pe-5', leading: 'ps-5' }"
+        :ui="{ base: 'min-h-target rounded-full ps-10 pe-4', leading: 'ps-4' }"
       />
       <!-- Below `sm` the search's sign alone, round, so the field keeps
            the width; the word stays the button's name at every width. -->
-      <UButton type="submit" color="neutral" variant="outline" size="xl" class="h-14 justify-center rounded-full px-6 max-sm:w-14 max-sm:px-0">
+      <UButton type="submit" color="neutral" variant="outline" class="min-h-target justify-center rounded-full px-5 max-sm:w-11 max-sm:px-0">
         <UIcon name="i-lucide-search" class="size-5 sm:hidden" aria-hidden="true" />
         <span class="max-sm:sr-only">{{ SEARCH_DE.submit }}</span>
       </UButton>
     </form>
+
+    <!-- The ways to follow (`SubscribeLinks`) directly under the search,
+         visible, as before the tiles: the feed and the calendar are
+         fetched some 12,000 times since counting began (/zugriffe). Its
+         label centred, its list in the column when open. It touches no
+         endpoint, so no failed answer can take it down. -->
+    <SubscribeLinks class="mt-3 [&>summary]:mx-auto" />
 
     <!-- A TILE PER LEVEL (11.12.2026), in the header's order. One `<a>`:
          the name's link is stretched over the tile by its `::after`, so the
@@ -210,16 +220,12 @@ function submitSearch() {
     </ul>
 
     <!-- The background to the levels, quiet: how a law comes about and the
-         data, links set apart by a gap, not a dot (`docs/decisions/ui.md`);
-         under them the ways to follow (`SubscribeLinks`), its label
-         centred, its list in the column when open. It touches no endpoint,
-         so no failed answer can take it down. -->
+         data, links set apart by a gap, not a dot (`docs/decisions/ui.md`). -->
     <ul role="list" class="mt-8 flex flex-wrap justify-center gap-x-6 text-sm">
       <li v-for="link in HOME_MORE_LINKS" :key="link.href">
         <NuxtLink :to="link.href" class="inline-flex min-h-target items-center link-quiet">{{ link.label }}</NuxtLink>
       </li>
     </ul>
-    <SubscribeLinks class="[&>summary]:mx-auto" />
 
     <!-- NO credit line of its own (03.10.2026): nothing here is a document
          and nothing shown is marked or classified by us; the footer's
