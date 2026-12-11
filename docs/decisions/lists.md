@@ -182,9 +182,16 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   (`openVorlageStationOf` by the kind, `antragStationOf`).
 - **The strip selects one station at most, and the address names one**
   (`parseStations`, 16.11.2026, maintainer's decision): no control of the
-  page can produce two at once, so a link may not either. The door
-  „Stellung nehmen im Parlament" (on `/bund`, under the Bund's drafts)
-  opens „Parlament" on `/bund/entwuerfe`. Under
+  page can produce two at once, so a link may not either. So
+  „Stellung nehmen im Parlament" on `/bund` is two lists (11.12.2026,
+  maintainer's decision), the first rows of „Regierungsvorlage" and of
+  „Parlament" under „Stellungnahme möglich", each linking its tab alone
+  (`parlamentTabPreview`, by the list's own steps `openVorlagenAtStations`
+  and `antraegeAtStations`). Until then one door row, „Derzeit möglich",
+  opened „Parlament" alone (118 rows, 107 of them Initiativanträge), and
+  the 34 under „Regierungsvorlage" stood behind the list's pointer to the
+  other tab. Neither link carries a number: the
+  list's count line splits the set by kind. Under
   „Stellungnahme möglich" each of the two tabs alone points to the other
   with the rows it holds under the same filters („1 weitere unter
   „Parlament“ →", „Landtag" on a Länder list; `otherOpenStation`), counted by the same steps

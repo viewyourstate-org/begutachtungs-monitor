@@ -574,8 +574,8 @@ export function draftRowsOf(choice: ArtChoice): { me: boolean; ris: boolean; lae
  * 1 of 14.11.2026: the default list stays as it was) — and, since
  * 16.11.2026 (maintainer's decision), under „Stellungnahme möglich" with
  * „Alle Arten", the open ones: that status holds every item a Stellungnahme
- * can be filed on, and the home page's door „Stellung nehmen im Parlament"
- * leads there. Without them it showed the eleven open Vorlagen and motions
+ * can be filed on, and `/bund`'s lists „Stellung nehmen im Parlament" lead
+ * there, one per tab. Without them it showed the eleven open Vorlagen and motions
  * and left out 99 open Anträge. Not under „Alle ohne Entwurf" and its Arts:
  * whether a draft preceded an Antrag is known only once it is a law.
  */
@@ -644,6 +644,36 @@ export function openVorlageStationOf(v: Pick<OpenVorlage, 'station' | 'kind'>): 
  */
 export function antragStationOf(state: AntragState): DraftStation {
   return state === 'promulgated' ? 'bgbl' : 'parlament'
+}
+
+/**
+ * The open Vorlagen that are rows under a station set and an option of
+ * „Art" (11.12.2026, out of `useDraftList`): each under the tab of its own
+ * station (`openVorlageStationOf`), and only those the option admits
+ * (`choiceAdmitsOpenVorlage`; under „Alle Arten" the Vorlagen without a
+ * draft, a draft's Vorlage being that draft's row). The list then cuts by
+ * its search and span; `/bund`'s previews of the Parliament tabs take them
+ * as they are, so the preview's rows are the list's first.
+ */
+export function openVorlagenAtStations(items: readonly OpenVorlage[], st: readonly DraftStation[], choice: ArtChoice): OpenVorlage[] {
+  return items
+    .filter((v) => !st.length || st.includes(openVorlageStationOf(v)))
+    .filter((v) => choiceAdmitsOpenVorlage(choice, v.consultation.kind, v.kind))
+}
+
+/**
+ * The Initiativanträge that are rows under a station set and a status
+ * (11.12.2026, out of `useDraftList`): „Stellungnahme möglich" the open
+ * ones, „Nicht möglich" the rest, each at its station (`antragStationOf`);
+ * an Antrag a Ministerialentwurf's row beside it already names
+ * (`antragRouteCitation`, 2/ME → 416/A) is not listed twice.
+ */
+export function antraegeAtStations(items: readonly AntragRow[], st: readonly DraftStation[], status: DraftStatus, me: readonly DraftSummary[]): AntragRow[] {
+  const named = new Set(me.map((d) => antragRouteCitation(d)).filter((c): c is string => c !== null))
+  return items
+    .filter((a) => !named.has(a.citation))
+    .filter((a) => status === 'all' || (status === 'open') === (a.state === 'open'))
+    .filter((a) => !st.length || st.includes(antragStationOf(a.state)))
 }
 
 /** An Antrag of a period that ended before the Bundesgesetzblatt in RIS begins. */

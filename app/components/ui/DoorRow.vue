@@ -4,8 +4,10 @@ import type { DoorStatus } from '~/utils/doors'
 /**
  * One row that leads to a list or a page and says what stands behind it
  * (16.11.2026, the homepage's doors; a component since 10.12.2026). Today:
- * the door „Stellung nehmen im Parlament" on `/bund`. The homepage's rows
- * per header item (10.12.2026) gave way to its tiles on 11.12.2026.
+ * the lists on `/suche`'s empty page. The homepage's rows per header item
+ * (10.12.2026) gave way to its tiles on 11.12.2026, and the door „Stellung
+ * nehmen im Parlament" on `/bund` to two lists the same day
+ * (`parlamentTabPreview`).
  *
  * The label is the way in, in blue — „you can do something here" —, beside
  * it what stands behind it, in the words of the list it leads to, or the

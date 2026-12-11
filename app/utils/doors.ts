@@ -3,8 +3,9 @@
  * behind it, in the words of that list (`DoorRow`). The homepage's doors
  * stood here until 10.12.2026, grouped by level under „Jetzt mitreden";
  * the homepage now has a tile per level (`app/utils/home.ts`), and the
- * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`):
- * „Stellung nehmen im Parlament" under the Bund's drafts.
+ * doors it led with stand on the levels' pages (`app/utils/levelPages.ts`).
+ * „Stellung nehmen im Parlament", a door without a figure until
+ * 11.12.2026, is two lists there now (`parlamentTabPreview`).
  *
  * THE RULES OF A DOOR'S COUNT (docs/decisions/lists.md):
  * - shown only once its source answered; while it is on its way the page's
@@ -13,16 +14,15 @@
  * - a true zero is said in words, and the row still links to its list;
  * - the number is the one the linked list states for the same set, derived
  *   by the function that list derives it with. Where no such function gives
- *   one number, the door says that it is possible, in words without a number
- *   (`parlamentDoorAnswer`, below).
+ *   one number, the door says what is open in words, without a number.
  *
  * The answers below are the lists' own counts, read once more by the
  * levels' previews (`anliegenPreview`, `fensterPreview`, `eciPreview`).
  *
  * Pure module: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { AnliegenListResponse, DashboardSecondRound, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
-import { countLabelDe, formatNumberDe } from '#shared/utils/format'
+import type { AnliegenListResponse, EuBuergerinitiativenResponse, EuFensterResponse } from '#shared/types'
+import { formatNumberDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { anliegenOpenCount, anliegenUnreadDe } from './anliegenView'
 import type { HalfState } from './draftFilters'
@@ -76,27 +76,6 @@ export function doorStatus(door: { subject: string }, state: HalfState, answer: 
     return { kind: 'loading', text: blockStateLine(door.subject, 'plural', 'loading') ?? '' }
   }
   return { kind: 'answered', text: answer.text, notes: answer.notes, open: answer.open }
-}
-
-/**
- * Stellung nehmen im Parlament — „Derzeit möglich", NO FIGURE, where some
- * are open (16.11.2026). The list behind the door
- * (`/bund/entwuerfe?status=open&station=parlament`) states no single number for this
- * set: its count line splits it by kind (`draftCountLabel`), a Vorlage that
- * carries a Ministerialentwurf stands there as that Ministerialentwurf, and
- * the rows at „Parlament" stand under the next tab. A figure here would be
- * one the linked page never prints. So the row says in words that a
- * Stellungnahme is possible — an empty right side read as a row still
- * loading — and the zero, the same on both sides, in words too.
- *
- * Vorlagen whose record could not be read (`unread`, 05.12.2026) get the
- * Anliegen door's gap sentence, and while there are any the zero is not
- * said: an absence needs its proof.
- */
-export function parlamentDoorAnswer(r: Pick<DashboardSecondRound, 'items' | 'unread'>): DoorAnswer {
-  const notes = r.unread ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(r.unread, 'Vorlage', 'Vorlagen')}.`)] : []
-  if (r.items.length) return { text: 'Derzeit möglich', notes, open: true }
-  return { text: notes.length ? null : 'Derzeit zu keiner Vorlage möglich', notes, open: false }
 }
 
 /**

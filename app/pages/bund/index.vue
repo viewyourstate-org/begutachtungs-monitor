@@ -3,9 +3,10 @@
  * „Bund" (10.12.2026): the Bund's own page. It names the level's lists,
  * each with its sentence and three rows: „Entwürfe", the open drafts that
  * end next, Ministerialentwürfe and the RIS Verordnungsentwürfe together
- * (`draftRows`, `compareRowsByFrist`), with the door „Stellung nehmen im
- * Parlament" under them; „Anliegen", three open ones in the list's own
- * order; then what became of
+ * (`draftRows`, `compareRowsByFrist`); „Stellung nehmen im Parlament",
+ * the first rows of the list's two Parliament tabs under „Stellungnahme
+ * möglich" (`parlamentTabPreview`, 11.12.2026; a door row until then);
+ * „Anliegen", three open ones in the list's own order; then what became of
  * the drafts, the two lists that stood under „Was daraus wurde" on the
  * homepage until 10.12.2026: „Zuletzt Gesetz geworden", the newest
  * Kundmachungen, and „Wo am meisten mitgeredet wurde", the period's drafts
@@ -18,16 +19,18 @@
  */
 import type {
   AnliegenListResponse,
+  AntraegeResponse,
   DashboardEnacted,
   DashboardOutcomes,
   DashboardPayload,
   DashboardSecondRound,
+  DraftsResponse,
+  DraftSummary,
   RisConsultationsResponse,
 } from '#shared/types'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
-import { doorStatus, parlamentDoorAnswer, type DoorAnswer } from '~/utils/doors'
 import { halfState } from '~/utils/draftFilters'
 import { viewOfOutcome, viewOfRow, type EntryView } from '~/utils/entryView'
 import {
@@ -41,6 +44,8 @@ import {
   bundOpenBoxState,
   bundOpenTotal,
   enactedPreviewOf,
+  openAntraegeOf,
+  parlamentTabPreview,
   previewBoxState,
   previewTotal,
   rankedHref,
@@ -48,11 +53,15 @@ import {
   rankedOutcomesLine,
   rankedRowsView,
   type LevelPreview,
+  type OpenAntraege,
+  type ParlamentSources,
+  type ParlamentTab,
 } from '~/utils/levelPages'
 
 const DE = LEVEL_PAGES_DE.bund
 const DRAFTS = BUND_BLOCKS_DE.drafts
-const PARLAMENT = BUND_BLOCKS_DE.drafts.parlament
+const PARLAMENT = BUND_BLOCKS_DE.parlament
+const PARLAMENT_TABS: readonly ParlamentTab[] = ['rv', 'parlament']
 const ANLIEGEN = BUND_BLOCKS_DE.anliegen
 const ENACTED = BUND_BLOCKS_DE.enacted
 const RANKED = BUND_BLOCKS_DE.ranked
@@ -73,12 +82,28 @@ const ris = useLateFetch<RisConsultationsResponse>('/api/ris-drafts', () => ({ s
   timeout: 6000,
   key: 'level-bund',
 })
-/* The Vorlagen open for a Stellungnahme, the door's answer alone; 10 s, as
- * on the homepage. */
-const secondRound = useLateFetch<DoorAnswer, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
+/* „Stellung nehmen im Parlament": the sources of the list's two Parliament
+ * tabs under „Stellungnahme möglich" (`ParlamentSources`). The
+ * Ministerialentwürfe per tab, as the list asks for them (the server places
+ * a draft at its station); the Vorlagen open for a Stellungnahme, 10 s as on
+ * the homepage; the Initiativanträge, up to a hundred records read on a cold
+ * cache, so 30 s, as the Anliegen. Each keeps what the tabs need. */
+const meAt = (station: ParlamentTab) => useLateFetch<DraftSummary[], DraftsResponse>('/api/drafts', () => ({ status: 'open', station }), {
   timeout: 10000,
   key: 'level-bund',
-  transform: parlamentDoorAnswer,
+  transform: (r) => r.items,
+})
+const meRv = meAt('rv')
+const meParlament = meAt('parlament')
+const secondRound = useLateFetch<Pick<DashboardSecondRound, 'items' | 'unread'>, DashboardSecondRound>('/api/dashboard/zweite-runde', () => ({}), {
+  timeout: 10000,
+  key: 'level-bund',
+  transform: (r) => ({ items: r.items, unread: r.unread }),
+})
+const antraege = useLateFetch<OpenAntraege, AntraegeResponse>('/api/antraege', () => ({}), {
+  timeout: 30000,
+  key: 'level-bund',
+  transform: openAntraegeOf,
 })
 /* The Anliegen: lists and records together, up to 20 s on the server's
  * side, so 30 s, as the homepage's door. */
@@ -113,8 +138,24 @@ const openState = computed(() => bundOpenBoxState(meState.value, risState.value,
  * one (`bundOpenTotal`). */
 const openTotal = computed(() => bundOpenTotal(meState.value, risState.value, ministerial.data.value?.open.length ?? 0, ris.data.value?.items.length ?? 0))
 
-/* THE DOOR „STELLUNG NEHMEN IM PARLAMENT": what it says, no figure. */
-const parlamentStatus = computed(() => doorStatus(PARLAMENT, halfState(true, secondRound.data.value, secondRound.error.value), secondRound.data.value ?? null))
+/* „STELLUNG NEHMEN IM PARLAMENT": each tab's first rows, no figure. */
+const meOf = { rv: meRv, parlament: meParlament }
+function parlamentSources(tab: ParlamentTab): ParlamentSources {
+  const me = meOf[tab]
+  return {
+    me: { state: halfState(true, me.data.value, me.error.value), items: me.data.value ?? [] },
+    vorlagen: { state: halfState(true, secondRound.data.value, secondRound.error.value), data: secondRound.data.value ?? null },
+    antraege: { state: halfState(true, antraege.data.value, antraege.error.value), data: antraege.data.value ?? null },
+  }
+}
+const parlamentTabs = computed(() => PARLAMENT_TABS.map((tab) => ({ tab, de: PARLAMENT.tabs[tab], preview: parlamentTabPreview(tab, parlamentSources(tab)) })))
+/* „Erneut versuchen" asks each source of the tab that failed again. */
+function retryParlament(tab: ParlamentTab) {
+  const me = meOf[tab]
+  if (me.error.value) me.refresh()
+  if (secondRound.error.value) secondRound.refresh()
+  if (tab === 'parlament' && antraege.error.value) antraege.refresh()
+}
 /* The box, its states and what its rows do not hold: `BundOpenBox`, which
  * the homepage's Bund row draws too. „Erneut versuchen" in the rows' place
  * asks each half that failed again. */
@@ -183,18 +224,49 @@ const outcomesLine = computed(() => rankedOutcomesLine(ranked.value?.items ?? []
       <p class="mt-3">
         <NuxtLink :to="DRAFTS.all.href" class="link-quiet text-sm font-medium">{{ DRAFTS.all.label }} →</NuxtLink>
       </p>
-      <!-- The door the homepage led with until 10.12.2026, its one home now:
-           a Stellungnahme to a Regierungsvorlage, said without a figure. -->
-      <ul role="list" class="mt-4">
-        <DoorRow
-          :label="PARLAMENT.label"
-          :href="PARLAMENT.href"
-          :note="PARLAMENT.note"
-          :status="parlamentStatus"
-          label-tag="h3"
-          class="border-t"
-        />
-      </ul>
+    </section>
+
+    <!-- „Stellung nehmen im Parlament" (11.12.2026): the first rows of the
+         list's two Parliament tabs, each linking its tab alone: the strip
+         selects one station at most. No number in a link: the list's count
+         line splits the set by kind. -->
+    <section :aria-labelledby="PARLAMENT.id" class="mt-12">
+      <h2 :id="PARLAMENT.id" class="section-heading">
+        {{ PARLAMENT.heading }}
+      </h2>
+      <p class="mt-1 text-sm text-ink-secondary">
+        {{ PARLAMENT.note }}
+      </p>
+      <div v-for="t in parlamentTabs" :key="t.tab" class="mt-6">
+        <ListHeader :id="t.de.id" :to="t.de.to" :noun="t.de.noun" :level="3">
+          {{ t.de.heading }}
+        </ListHeader>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {{ t.de.note }}
+        </p>
+        <EntryList
+          :entries="t.preview.rows"
+          :state="t.preview.box"
+          :heading-level="4"
+          class="mt-3"
+          @retry="retryParlament(t.tab)"
+        >
+          <!-- A source that failed beside the others' rows, Vorlagen or
+               Anträge not read: the list's gap sentences, in the box's head
+               while rows stand; without rows they take the rows' place. -->
+          <template v-if="t.preview.rows.length && t.preview.notes.length" #header>
+            <GapNote v-for="n in t.preview.notes" :key="n" :text="n" class="text-sm text-ink-muted" />
+          </template>
+          <template #empty>
+            <div class="p-4 text-sm text-ink-muted">
+              <p v-if="t.preview.empty">
+                {{ t.preview.empty }}
+              </p>
+              <GapNote v-for="n in t.preview.notes" :key="n" :text="n" />
+            </div>
+          </template>
+        </EntryList>
+      </div>
     </section>
 
     <section :aria-labelledby="ANLIEGEN.id" class="mt-12">

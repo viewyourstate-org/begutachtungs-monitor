@@ -16,8 +16,8 @@
  * laws and the drafts with the most Stellungnahmen on `/bund`, the Länder's
  * newest laws on `/laender`, with the words and rules they had on the
  * homepage, whose two chapters by level they leave (`app/utils/home.ts`).
- * So does the door „Stellung nehmen im Parlament", on `/bund` under the
- * Bund's drafts.
+ * So does „Stellung nehmen im Parlament", on `/bund` under the Bund's
+ * drafts: the homepage's door until 10.12.2026, two lists since 11.12.2026.
  *
  * THE RULES OF A PREVIEW were the homepage's boxes and doors: the loading
  * words in the rows' place, a failure as a gap sentence, a true empty in
@@ -39,8 +39,11 @@
  */
 import type {
   AnliegenListResponse,
+  AntraegeResponse,
+  AntragRow,
   ClosedOutcome,
   DashboardEnacted,
+  DashboardSecondRound,
   DashboardLaender,
   DraftSummary,
   EuBuergerinitiativenResponse,
@@ -51,9 +54,10 @@ import type {
   LandConsultation,
   LandSourceState,
 } from '#shared/types'
-import { GAZETTE_NAME } from '#shared/utils/draftStations'
+import { antragRow, compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
+import { GAZETTE_NAME, draftStationLabel } from '#shared/utils/draftStations'
 import { EU_MEMBER_STATE_NAME_DE, EU_PAGE_TITLE_DE } from '#shared/utils/eu'
-import { formatDateDe } from '#shared/utils/format'
+import { countLabelDe, formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES, LAND_NAME, landStationsReason } from '#shared/utils/laender'
@@ -78,8 +82,8 @@ import {
   sortAnliegenRows,
 } from './anliegenView'
 import { anliegenDoorAnswer, doorFailedDe, eciDoorAnswer, fensterDoorAnswer, type DoorAnswer } from './doors'
-import type { HalfState } from './draftFilters'
-import { viewOfDraft, type EntryView } from './entryView'
+import { antraegeAtStations, antragGapNotes, openVorlagenAtStations, type HalfState } from './draftFilters'
+import { viewOfDraft, viewOfRow, type EntryView } from './entryView'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows, type EuEciRowView } from './euEciList'
 import { EU_FENSTER_DE, euFensterView, sortFensterRows, type EuFensterRowView } from './euFenster'
 import { EU_UMSETZUNG_DE, euUmsetzungRunningCount, euUmsetzungTabRows, euUmsetzungView, sortUmsetzungRows, type EuUmsetzungRowView } from './euUmsetzung'
@@ -201,9 +205,9 @@ export const EU_BLOCKS_DE: readonly LevelBlockDe[] = [
 ]
 
 /**
- * The Bund's four blocks, in the page's order: the open drafts (with the
- * door „Stellung nehmen im Parlament" under them), the Anliegen, the
- * newest laws, the drafts with the most Stellungnahmen.
+ * The Bund's five blocks, in the page's order: the open drafts, „Stellung
+ * nehmen im Parlament" with its two tabs, the Anliegen, the newest laws,
+ * the drafts with the most Stellungnahmen.
  */
 export const BUND_BLOCKS_DE = {
   drafts: {
@@ -229,24 +233,50 @@ export const BUND_BLOCKS_DE = {
       retry: { label: 'noch einmal versuchen', href: `${BUND_DRAFTS_PATH}?art=verordnung&status=open` },
       lookUp: 'im RIS nachsehen',
     },
-    /**
-     * The homepage's door „Stellung nehmen im Parlament" (16.11.2026), one
-     * row under the box since 10.12.2026, when the homepage gave up its
-     * doors. Its href is the tab „Parlament / Landtag" alone: the door's
-     * words and the tab agree, and most of its rows stand there — every
-     * motion from its Einlangen, a Vorlage once the Nationalrat has decided.
-     * The Vorlagen the Nationalrat still has stand under
-     * „Regierungsvorlage"; the list points there with their count
-     * (`otherStationPointerDe`). Its note: where a Stellungnahme goes, never
-     * what it achieves (decisions.md, „Copy about statements on a
-     * Regierungsvorlage"), and how long it is possible. Its status:
-     * `parlamentDoorAnswer`, no figure.
-     */
-    parlament: {
-      label: 'Stellung nehmen im Parlament',
-      href: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
-      note: `Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
-      subject: 'Die Vorlagen, zu denen Stellung genommen werden kann,',
+  },
+  /**
+   * „Stellung nehmen im Parlament" (11.12.2026): two lists, one per tab of
+   * the Bund's list under „Stellungnahme möglich", each its tab's first
+   * rows in the list's own order (`parlamentTabPreview`), with the link to
+   * that tab alone; the strip selects one station at most, so no link names
+   * both (`docs/decisions/lists.md`). Until then one door row, „Derzeit
+   * möglich", leading to „Parlament" alone (118 rows on 11.12.2026, 107 of
+   * them Initiativanträge), while the 34 under „Regierungsvorlage" stood
+   * behind the list's pointer to the other tab. No number in
+   * either link: the list's count line splits the set by kind
+   * (`draftCountLabel`). The note: where a Stellungnahme goes, never what it
+   * achieves (decisions.md, „Copy about statements on a
+   * Regierungsvorlage"), and how long it is possible.
+   */
+  parlament: {
+    id: 'bund-parlament',
+    heading: 'Stellung nehmen im Parlament',
+    note: `Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs. ${SECOND_ROUND_WINDOW}`,
+    loading: 'Vorlagen werden geladen …',
+    subject: 'Die Vorlagen, zu denen Stellung genommen werden kann,',
+    /** Every source of the tab answered, none open and no gap. */
+    empty: 'Derzeit ist hier keine Stellungnahme möglich.',
+    /** A source that failed while the others brought rows, after the lead word. */
+    failedObject: {
+      me: 'die Ministerialentwürfe.',
+      vorlagen: 'die Vorlagen ohne Ministerialentwurf.',
+      antraege: 'die Initiativanträge.',
+    },
+    tabs: {
+      rv: {
+        id: 'bund-parlament-rv',
+        heading: draftStationLabel('rv', 'bund'),
+        note: 'Vorlagen der Regierung, die der Nationalrat noch berät.',
+        to: `${BUND_DRAFTS_PATH}?status=open&station=rv`,
+        noun: `unter „${draftStationLabel('rv', 'bund')}“`,
+      },
+      parlament: {
+        id: 'bund-parlament-parlament',
+        heading: draftStationLabel('parlament', 'bund'),
+        note: 'Vorlagen, die der Nationalrat schon im Plenum behandelt hat, und Anträge aus dem Parlament selbst.',
+        to: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
+        noun: `unter „${draftStationLabel('parlament', 'bund')}“`,
+      },
     },
   },
   anliegen: {
@@ -458,6 +488,89 @@ export function bundOpenTotal(ministerial: HalfState, ris: HalfState, ministeria
 
 /** The RIS half failed, as a row's note says it: the gap sentence of the box's head, without its links. */
 export const BUND_RIS_GAP_DE = gapDe('unavailable', `${BUND_BLOCKS_DE.drafts.risGap.object}.`)
+
+/* ------------------------------------------------------------------ */
+/* Stellung nehmen im Parlament                                        */
+/* ------------------------------------------------------------------ */
+
+/** The two tabs of the Bund's list a Stellungnahme in Parliament stands under. */
+export type ParlamentTab = keyof typeof BUND_BLOCKS_DE.parlament.tabs
+
+/** What `/bund` keeps of the Initiativanträge: the open ones and the list's notes on them (`antragGapNotes`). */
+export interface OpenAntraege { items: AntragRow[]; notes: string[] }
+
+export function openAntraegeOf(r: AntraegeResponse): OpenAntraege {
+  return { items: r.items.filter((a) => a.state === 'open'), notes: antragGapNotes(r) }
+}
+
+/**
+ * The sources a tab's rows come from, as the Bund's list reads them under
+ * „Stellungnahme möglich" and „Alle Arten": the Ministerialentwürfe the
+ * server placed at the tab (`/api/drafts?status=open&station=…`), the
+ * Vorlagen open for a Stellungnahme, and the open Initiativanträge.
+ */
+export interface ParlamentSources {
+  me: { state: HalfState; items: readonly DraftSummary[] }
+  vorlagen: { state: HalfState; data: Pick<DashboardSecondRound, 'items' | 'unread'> | null }
+  antraege: { state: HalfState; data: OpenAntraege | null }
+}
+
+/**
+ * One tab's preview: its rows, the gap sentences beside them, and the words
+ * for none. `box` is the rows' place while a source is on its way, or when
+ * every source that answered brought none and one failed.
+ */
+export interface ParlamentTabPreview {
+  box: ListBoxStatus
+  rows: EntryView[]
+  notes: string[]
+  empty: string | null
+}
+
+/**
+ * A tab's first rows (11.12.2026), the rows the Bund's list shows under
+ * that tab with „Stellungnahme möglich" and nothing else chosen: the same
+ * steps (`openVorlagenAtStations`, `antraegeAtStations`, as `useDraftList`
+ * takes them), merged by `draftRows` and in the list's default order
+ * (`compareRowsByFrist`). An Initiativantrag stands at „Parlament" only.
+ *
+ * Rows only once every source of the tab answered: one still on its way
+ * may hold the first row. A source that failed is said beside the rows of
+ * the others; with none, the failure takes the rows' place. The Vorlagen
+ * whose record was not read, and the list's notes on the Anträge, stand as
+ * the list says them, and while any does, „keine" is not said: an absence
+ * needs its proof.
+ */
+export function parlamentTabPreview(tab: ParlamentTab, s: ParlamentSources): ParlamentTabPreview {
+  const DE = BUND_BLOCKS_DE.parlament
+  const st = [tab] as const
+  const parts = [
+    { state: s.me.state, object: DE.failedObject.me },
+    { state: s.vorlagen.state, object: DE.failedObject.vorlagen },
+    ...(tab === 'parlament' ? [{ state: s.antraege.state, object: DE.failedObject.antraege }] : []),
+  ]
+  if (parts.some((p) => p.state === 'loading' || p.state === 'off')) return { box: { loading: DE.loading }, rows: [], notes: [], empty: null }
+  const me = s.me.state === 'ready' ? s.me.items : []
+  const vorlagen = s.vorlagen.state === 'ready' && s.vorlagen.data ? s.vorlagen.data : null
+  const antraege = tab === 'parlament' && s.antraege.state === 'ready' && s.antraege.data ? s.antraege.data : null
+  const rows = [
+    ...draftRows(me, [], openVorlagenAtStations(vorlagen?.items ?? [], st, '')),
+    ...antraegeAtStations(antraege?.items ?? [], st, 'open', me).map(antragRow),
+  ].sort((a, b) => compareRowsByFrist(a, b))
+  const failed = parts.filter((p) => p.state === 'failed')
+  if (!rows.length && failed.length) return { box: { failed: { text: doorFailedDe(DE) } }, rows: [], notes: [], empty: null }
+  const notes = [
+    ...failed.map((p) => gapDe('unavailable', p.object)),
+    ...(vorlagen?.unread ? [gapDe('unavailable', `ob eine Stellungnahme möglich ist, bei ${countLabelDe(vorlagen.unread, 'Vorlage', 'Vorlagen')}.`)] : []),
+    ...(antraege?.notes ?? []),
+  ]
+  return {
+    box: null,
+    rows: rows.slice(0, LEVEL_PREVIEW_ROWS).map(viewOfRow),
+    notes,
+    empty: rows.length || notes.length ? null : DE.empty,
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* What became of the Bund's drafts                                    */

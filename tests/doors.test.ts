@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AnliegenListResponse, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative, OpenVorlage } from '../shared/types'
+import type { AnliegenListResponse, AnliegenRow, EciOpenRow, EuBuergerinitiativenResponse, EuFensterResponse, EuOpenInitiative } from '../shared/types'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { anliegenCountLineDe, anliegenRowsInView } from '../app/utils/anliegenView'
 import {
@@ -8,7 +8,6 @@ import {
   doorStatus,
   eciDoorAnswer,
   fensterDoorAnswer,
-  parlamentDoorAnswer,
 } from '../app/utils/doors'
 import { EU_ECI_LIST_DE, euEciListView } from '../app/utils/euEciList'
 import { EU_FENSTER_DE, euFensterView } from '../app/utils/euFenster'
@@ -41,15 +40,6 @@ const anliegenList = (rows: AnliegenRow[], over: Partial<AnliegenListResponse> =
   bundesrat: { rows: [], unread: false },
   ...over,
 })
-const vorlage = (citation: string): OpenVorlage => ({
-  kind: 'regierungsvorlage',
-  citation,
-  title: 'Titel',
-  date: '2026-11-01',
-  parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/1',
-  statementCount: 0,
-  consultation: { kind: 'unknown' },
-})
 const openWindow = (id: number): EuOpenInitiative => ({
   id, reference: null, actType: null, title: `Vorhaben ${id}`, titleIsGerman: true, topics: [],
   windows: [{ stage: 'PLANNING_WORKFLOW', start: '2026-11-01', end: '2026-12-31' }],
@@ -76,29 +66,11 @@ describe('a door\'s status', () => {
   })
 
   it('drops the clause\'s comma in the gap sentence', () => {
-    expect(doorFailedDe(BUND_BLOCKS_DE.drafts.parlament)).toBe(`${GAP_LEAD_DE.unavailable}: die Vorlagen, zu denen Stellung genommen werden kann.`)
-    expect(doorStatus(BUND_BLOCKS_DE.drafts.parlament, 'loading', null)).toEqual({
+    expect(doorFailedDe(BUND_BLOCKS_DE.parlament)).toBe(`${GAP_LEAD_DE.unavailable}: die Vorlagen, zu denen Stellung genommen werden kann.`)
+    expect(doorStatus(BUND_BLOCKS_DE.parlament, 'loading', null)).toEqual({
       kind: 'loading',
       text: 'Die Vorlagen, zu denen Stellung genommen werden kann, werden noch geladen.',
     })
-  })
-})
-
-describe('Stellung nehmen im Parlament', () => {
-  it('says „Derzeit möglich" where some are open, without a figure: the list behind it prints none for the set', () => {
-    expect(parlamentDoorAnswer({ items: [vorlage('1 d.B.'), vorlage('2 d.B.')], unread: 0 })).toMatchObject({ text: 'Derzeit möglich', notes: [] })
-  })
-
-  it('says a true zero in words', () => {
-    expect(parlamentDoorAnswer({ items: [], unread: 0 })).toMatchObject({ text: 'Derzeit zu keiner Vorlage möglich', notes: [] })
-  })
-
-  /* Records that did not answer (05.12.2026): an absence needs its proof. */
-  it('says how many Vorlagen were not read, and no zero while any were not', () => {
-    const note = 'Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 3 Vorlagen.'
-    expect(parlamentDoorAnswer({ items: [], unread: 3 })).toEqual({ text: null, notes: [note], open: false })
-    expect(parlamentDoorAnswer({ items: [vorlage('1 d.B.')], unread: 3 })).toEqual({ text: 'Derzeit möglich', notes: [note], open: true })
-    expect(parlamentDoorAnswer({ items: [], unread: 1 })).toMatchObject({ notes: ['Gerade nicht abrufbar: ob eine Stellungnahme möglich ist, bei 1 Vorlage.'] })
   })
 })
 
@@ -164,13 +136,11 @@ describe('Europäische Bürgerinitiative unterstützen', () => {
 describe('a door\'s `open` flag — whether the row shows the blue chip (16.11.2026)', () => {
   it('is set exactly where something is open behind the door', () => {
     const answers = [
-      parlamentDoorAnswer({ items: [], unread: 0 }),
       anliegenDoorAnswer(anliegenList([anliegenRow({ open: false })])),
       fensterDoorAnswer(fenster([])),
       eciDoorAnswer(eci([])),
     ]
     for (const a of answers) expect(a).toMatchObject({ open: false })
-    expect(parlamentDoorAnswer({ items: [vorlage('1 d.B.')], unread: 0 })).toMatchObject({ open: true })
     expect(anliegenDoorAnswer(anliegenList([anliegenRow({ open: true })]))).toMatchObject({ open: true })
   })
 })

@@ -33,6 +33,13 @@ const props = defineProps<{
   total?: number
   /** How many rows the section is showing of it. */
   visible?: number
+  /**
+   * The heading's level: a section's h2, or an h3 for a list inside a
+   * section (11.12.2026, the two tabs of „Stellung nehmen im Parlament"
+   * on `/bund`). Its rows' titles then sit one below (`EntryList`
+   * `headingLevel`).
+   */
+  level?: 2 | 3
 }>()
 
 /**
@@ -60,9 +67,12 @@ const label = computed(
 
 <template>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-    <!-- Always a section's h2 (10.12.2026): the h3 and h4 of the homepage's
-         chapters went with them. -->
-    <h2 :id="id" class="section-heading">
+    <!-- A section's h2 (10.12.2026: the h3 and h4 of the homepage's
+         chapters went with them), or a list's h3 inside a section. -->
+    <h3 v-if="level === 3" :id="id" class="text-lg font-semibold text-ink">
+      <slot />
+    </h3>
+    <h2 v-else :id="id" class="section-heading">
       <slot />
     </h2>
     <!-- Standalone link: quiet at rest, underlined on hover (main.css). -->

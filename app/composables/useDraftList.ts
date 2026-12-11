@@ -42,7 +42,6 @@ import {
   rowDay,
   vorlageRow,
 } from '#shared/utils/draftOrder'
-import { antragRouteCitation } from '#shared/utils/motionPath'
 import { noSourceReadable } from '~/utils/readableSources'
 import { viewOfRow } from '~/utils/entryView'
 import {
@@ -51,7 +50,7 @@ import {
   type ArtSources,
   antragGapNotes,
   antragRowsOf,
-  antragStationOf,
+  antraegeAtStations,
   treatyGapNotes,
   treatyRowsOf,
   treatyStationOf,
@@ -64,8 +63,7 @@ import {
   choiceAdmitsDraft,
   choiceAdmitsLandLaw,
   choiceAdmitsMinisterialentwurf,
-  choiceAdmitsOpenVorlage,
-  openVorlageStationOf,
+  openVorlagenAtStations,
   otherOpenStation,
   otherStationPointerDe,
   listLevelOf,
@@ -589,12 +587,11 @@ export function useDraftList(filters: DraftFilters, sources: {
     const list = secondRound.value
     if (!list || !vorlagenInViewAt(st)) return []
     if (selectedGp.value && selectedGp.value !== list.gp) return []
-    return list.items
-      // Each under the tab of its own station (16.11.2026), as a draft's row.
-      .filter((v) => !st.length || st.includes(openVorlageStationOf(v)))
-      // Under „Ohne Entwurf" only the rows that carry one of its two
-      // notes (`none`, `committee`).
-      .filter((v) => choiceAdmitsOpenVorlage(appliedArt.value, v.consultation.kind, v.kind))
+    // Each under the tab of its own station (16.11.2026), as a draft's row,
+    // and under „Ohne Entwurf" only the rows that carry one of its two
+    // notes (`none`, `committee`): `openVorlagenAtStations`, which `/bund`'s
+    // previews of the Parliament tabs share.
+    return openVorlagenAtStations(list.items, st, appliedArt.value)
       .filter((v) => matchesQuery(`${v.title} ${v.citation}`, qDebounced.value))
       .filter((v) => inSpan(vorlageRow(v)))
   }
@@ -896,11 +893,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     const data = antraegeData.value
     if (!antraegeInView.value || !data) return []
     if (selectedGp.value && selectedGp.value !== data.gp) return []
-    const named = new Set(me.map((d) => antragRouteCitation(d)).filter((c): c is string => c !== null))
-    return data.items
-      .filter((a) => !named.has(a.citation))
-      .filter((a) => statusFilter.value === 'all' || (statusFilter.value === 'open') === (a.state === 'open'))
-      .filter((a) => !st.length || st.includes(antragStationOf(a.state)))
+    return antraegeAtStations(data.items, st, statusFilter.value, me)
       .filter((a) => matchesQuery(`${a.title} ${a.citation}`, qDebounced.value))
       .filter((a) => inSpan(antragRow(a)))
   }

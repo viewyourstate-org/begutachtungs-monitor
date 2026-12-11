@@ -4,6 +4,7 @@ import { LAENDER_COUNT_GAP_DE } from '../app/utils/draftListCopy'
 import type {
   AnliegenListResponse,
   AnliegenRow,
+  AntragRow,
   EciOpenRow,
   EuBuergerinitiativenResponse,
   EuFensterResponse,
@@ -13,8 +14,9 @@ import type {
   LaenderResponse,
   LandCode,
   LandSourceState,
+  OpenVorlage,
 } from '../shared/types'
-import { draftRows } from '../shared/utils/draftOrder'
+import { compareRowsByFrist, draftRows } from '../shared/utils/draftOrder'
 import { EU_PAGE_TITLE_DE } from '../shared/utils/eu'
 import { formatDateDe } from '../shared/utils/format'
 import { GAP_LEAD_DE } from '../shared/utils/gaps'
@@ -60,8 +62,10 @@ import {
   laenderOpenEmptyDe,
   laenderOpenTotal,
   levelCountOf,
+  parlamentTabPreview,
   previewBoxState,
   previewTotal,
+  type ParlamentSources,
   rankedHref,
   rankedLineDe,
   rankedOutcomesLine,
@@ -147,13 +151,13 @@ describe('the pages\' words', () => {
     expect(LAENDER_BLOCKS_DE.drafts.to).toBe(`${LAENDER_DRAFTS_PATH}?status=open&station=begutachtung`)
   })
 
-  it('keep the homepage\'s door „Stellung nehmen im Parlament" on the Bund\'s page, to the tab „Parlament"', () => {
-    expect(BUND_BLOCKS_DE.drafts.parlament).toMatchObject({
-      label: 'Stellung nehmen im Parlament',
-      href: `${BUND_DRAFTS_PATH}?status=open&station=parlament`,
-      subject: 'Die Vorlagen, zu denen Stellung genommen werden kann,',
-    })
-    expect(BUND_BLOCKS_DE.drafts.parlament.note).toMatch(/^Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs\. /)
+  it('show „Stellung nehmen im Parlament" as two lists, each linking its one tab of the Bund\'s list', () => {
+    const P = BUND_BLOCKS_DE.parlament
+    expect(P.heading).toBe('Stellung nehmen im Parlament')
+    expect(P.subject).toBe('Die Vorlagen, zu denen Stellung genommen werden kann,')
+    expect(P.note).toMatch(/^Auch zu einer Regierungsvorlage kann Stellung genommen werden – freigegebene Stellungnahmen gehen an die parlamentarischen Klubs\. /)
+    expect(P.tabs.rv).toMatchObject({ heading: 'Regierungsvorlage', to: `${BUND_DRAFTS_PATH}?status=open&station=rv` })
+    expect(P.tabs.parlament).toMatchObject({ heading: 'Parlament', to: `${BUND_DRAFTS_PATH}?status=open&station=parlament` })
   })
 
   it('write no host name and spell „Paragraph", never „Paragraf"', () => {
@@ -300,13 +304,18 @@ describe('the Bund\'s open box', () => {
 describe('the three pages', () => {
   const page = (level: string) => readFileSync(`app/pages/${level}/index.vue`, 'utf8')
 
+  /* The one list inside a block (11.12.2026): the two tabs of „Stellung
+   * nehmen im Parlament" on `/bund`, each an h3 with its rows h4. */
   it('open with the level\'s word as H1 and keep the outline: h1, the blocks\' h2, the rows\' h3', () => {
     for (const level of ['eu', 'bund', 'laender'] as const) {
       const source = page(level)
       expect(source, level).toMatch(new RegExp(`<h1 class="page-title">\\s*\\{\\{ SITE_LEVEL_LABEL_DE\\.${level} \\}\\}\\s*</h1>`))
       expect(source, level).not.toMatch(/<h[456]\b/)
-      expect(source, level).not.toMatch(/heading-level="[45]"/)
+      expect(source, level).not.toMatch(/heading-level="5"/)
+      const nested = [...source.matchAll(/heading-level="4"/g)].length
+      expect(nested, level).toBe(level === 'bund' ? 1 : 0)
     }
+    expect(page('bund')).toMatch(/<ListHeader :id="t\.de\.id"[^>]*:level="3">/)
   })
 
   it('ask every source through `useLateFetch`, under a key of the page\'s own', () => {
@@ -471,5 +480,84 @@ describe('the Länder that could not be read', () => {
 
   it('asks only about the Länder given', () => {
     expect(unreadLandSources(['w'], [ok('w'), { ...ok('sbg'), state: 'unreadable' as const }])).toEqual([])
+  })
+})
+
+describe('„Stellung nehmen im Parlament": a tab\'s first rows (11.12.2026)', () => {
+  const vorlage = (citation: string, over: Partial<OpenVorlage> = {}): OpenVorlage => ({
+    kind: 'regierungsvorlage',
+    citation,
+    title: `Vorlage ${citation}`,
+    date: '2026-11-01',
+    parliamentUrl: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/1',
+    statementCount: 0,
+    station: 'rv',
+    consultation: { kind: 'none' },
+    ...over,
+  })
+  const antrag = (inr: number, over: Partial<AntragRow> = {}): AntragRow => ({
+    gp: 'XXVIII', inr, citation: `${inr}/A`, title: `Antrag ${inr}`, date: '2026-11-02',
+    parliamentUrl: `https://www.parlament.gv.at/gegenstand/XXVIII/A/${inr}`, state: 'open', bgbl: null, mergedWith: null, ...over,
+  })
+  const sources = (over: Partial<ParlamentSources> = {}): ParlamentSources => ({
+    me: { state: 'ready', items: [] },
+    vorlagen: { state: 'ready', data: { items: [], unread: 0 } },
+    antraege: { state: 'ready', data: { items: [], notes: [] } },
+    ...over,
+  })
+
+  it('files each row under its own tab: a Vorlage by its station, a motion and an Initiativantrag at „Parlament"', () => {
+    const s = sources({
+      vorlagen: { state: 'ready', data: { unread: 0, items: [
+        vorlage('1 d.B.'),
+        vorlage('2 d.B.', { station: 'parlament' }),
+        vorlage('3 d.B.', { kind: 'ausschussantrag' }),
+      ] } },
+      antraege: { state: 'ready', data: { items: [antrag(7)], notes: [] } },
+    })
+    expect(parlamentTabPreview('rv', s).rows.map((r) => r.citation)).toEqual(['1 d.B.'])
+    expect(parlamentTabPreview('parlament', s).rows.map((r) => r.citation).sort()).toEqual(['2 d.B.', '3 d.B.', '7/A'])
+  })
+
+  it('shows a Vorlage with a draft behind it as that draft\'s row only, as the list does', () => {
+    const me = draftSummary({ inr: 99, citation: '99/ME' })
+    const s = sources({
+      me: { state: 'ready', items: [me] },
+      vorlagen: { state: 'ready', data: { unread: 0, items: [vorlage('826 d.B.', { consultation: { kind: 'draft', gp: 'XXVIII', inr: 99 } })] } },
+    })
+    expect(parlamentTabPreview('rv', s).rows.map((r) => r.citation)).toEqual(['99/ME'])
+  })
+
+  it('cuts to the first three in the list\'s own order', () => {
+    const items = ['2026-11-01', '2026-12-09', '2026-10-01', '2026-11-20'].map((date, i) => vorlage(`${i + 1} d.B.`, { date }))
+    const p = parlamentTabPreview('rv', sources({ vorlagen: { state: 'ready', data: { unread: 0, items } } }))
+    expect(p.rows).toHaveLength(LEVEL_PREVIEW_ROWS)
+    const listOrder = draftRows([], [], items).sort((a, b) => compareRowsByFrist(a, b)).slice(0, LEVEL_PREVIEW_ROWS)
+    expect(p.rows.map((r) => r.key)).toEqual(listOrder.map((r) => r.key))
+  })
+
+  it('waits for every source of the tab, and „Regierungsvorlage" not for the Initiativanträge', () => {
+    const s = sources({ antraege: { state: 'loading', data: null } })
+    expect(parlamentTabPreview('parlament', s).box).toEqual({ loading: BUND_BLOCKS_DE.parlament.loading })
+    expect(parlamentTabPreview('rv', s).box).toBeNull()
+  })
+
+  it('says a true zero in words, and none while a gap stands', () => {
+    expect(parlamentTabPreview('rv', sources()).empty).toBe(BUND_BLOCKS_DE.parlament.empty)
+    const unread = parlamentTabPreview('rv', sources({ vorlagen: { state: 'ready', data: { items: [], unread: 3 } } }))
+    expect(unread.empty).toBeNull()
+    expect(unread.notes).toEqual([`${GAP_LEAD_DE.unavailable}: ob eine Stellungnahme möglich ist, bei 3 Vorlagen.`])
+    const antragGap = parlamentTabPreview('parlament', sources({ antraege: { state: 'ready', data: { items: [], notes: ['Lücke.'] } } }))
+    expect(antragGap).toMatchObject({ empty: null, notes: ['Lücke.'] })
+  })
+
+  it('says a failed source beside the others\' rows, and in the rows\' place where there are none', () => {
+    const failedMe = { me: { state: 'failed' as const, items: [] } }
+    const beside = parlamentTabPreview('rv', sources({ ...failedMe, vorlagen: { state: 'ready', data: { unread: 0, items: [vorlage('1 d.B.')] } } }))
+    expect(beside.box).toBeNull()
+    expect(beside.notes).toEqual([`${GAP_LEAD_DE.unavailable}: die Ministerialentwürfe.`])
+    expect(parlamentTabPreview('rv', sources(failedMe)).box).toEqual({
+      failed: { text: `${GAP_LEAD_DE.unavailable}: die Vorlagen, zu denen Stellung genommen werden kann.` },
+    })
   })
 })

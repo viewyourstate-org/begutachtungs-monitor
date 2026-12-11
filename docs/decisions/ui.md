@@ -651,8 +651,10 @@ the reasoning in full stands in that component's header comment.
   (the windows that close next), „Anliegen" (the Citizens'
   Initiatives in the list's order). `/bund`: „Entwürfe" (the
   open Ministerialentwürfe and RIS Verordnungsentwürfe that end next, and
-  under the box the whole list, „auch abgeschlossene", and the door
-  „Stellung nehmen im Parlament" as one `DoorRow`, its label an h3),
+  under the box the whole list, „auch abgeschlossene"), „Stellung nehmen
+  im Parlament" (11.12.2026: the first rows of the list's two Parliament
+  tabs, each an h3 by `ListHeader` `level` with its rows h4; one `DoorRow`
+  until then),
   „Anliegen" (three open ones in the list's order), then
   „Zuletzt Gesetz geworden" and „Wo am meisten mitgeredet wurde", which
   stood under „Was daraus wurde" on the homepage until 10.12.2026.
