@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_PARAM } from '../shared/utils/laender'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 import { artChoiceLabel, artChoiceOf, draftFiltersFromQuery, draftUrlQuery, stationTabsFor } from '../app/utils/draftFilters'
 import { anliegenArtOf } from '../app/utils/anliegenView'
 import { EU_RAIL_DE } from '../app/utils/euRail'
@@ -13,6 +13,7 @@ import {
   ANLIEGEN_STATION_NAMES,
   ECI_MATRIX,
   EU_IMPLEMENTING_LIST,
+  LAENDER_ANLIEGEN_MATRIX,
   EU_MATRIX,
   EU_WEG_IDS,
   EU_WEGE_LINK,
@@ -150,8 +151,8 @@ describe('wege matrix', () => {
     // The blue mark names the ways to take part the rows name, the EU's Rückmeldung among them.
     const label = (cell: 'stellungnahme' | 'stellungnahme-teils') => wegLegend(WEGE_PAGE).find((l) => l.cell === cell)!.label
     expect(label('stellungnahme')).toBe('Stellungnahme, Rückmeldung oder Unterstützung möglich')
-    // The outlined one names only the ways its own cells offer (07.12.2026).
-    expect(label('stellungnahme-teils')).toBe('Stellungnahme oder Rückmeldung in manchen Fällen möglich')
+    // The outlined one names only the ways its own cells offer (07.12.2026); the support of a petition to a Landtag joined it (11.12.2026).
+    expect(label('stellungnahme-teils')).toBe('Stellungnahme, Rückmeldung oder Unterstützung in manchen Fällen möglich')
   })
 
   it('a row names only the way to take part; „möglich" and „in manchen Fällen" are said in one place (possibleDe)', () => {
@@ -190,8 +191,8 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
   it('the national matrices come first, Bund then Länder, each the five stations, together every row of WEGE', () => {
     expect(WEG_MATRICES.slice(0, 2)).toEqual([...NATIONAL_MATRICES])
     // Within a level: how a text becomes law, then how people start something themselves; the levels in the header's order (10.12.2026).
-    expect(WEG_MATRICES.map((m) => m.id)).toEqual(['bund', 'land', 'anliegen', 'eu', 'eci'])
-    expect(wegePageMatrices(WEGE_PAGE).map((m) => m.id)).toEqual(['eu', 'eci', 'bund', 'anliegen', 'land'])
+    expect(WEG_MATRICES.map((m) => m.id)).toEqual(['bund', 'land', 'anliegen', 'laender-anliegen', 'eu', 'eci'])
+    expect(wegePageMatrices(WEGE_PAGE).map((m) => m.id)).toEqual(['eu', 'eci', 'bund', 'anliegen', 'land', 'laender-anliegen'])
     expect(WEGE_COPY.title).toBe('Wege der Gesetzgebung')
     expect(NATIONAL_MATRICES.map((m) => m.id)).toEqual(['bund', 'land'])
     for (const m of NATIONAL_MATRICES) expect(m.stations.map((s) => s.id)).toEqual([...WEG_STATION_ORDER])
@@ -227,7 +228,7 @@ describe('the matrices with rails of their own (16.11.2026)', () => {
     ])
     expect(WEG_SECTIONS.land.map((sec) => sec.rows.map((id) => short[id]))).toEqual([
       ['Entwurf in Begutachtung'],
-      ['Antrag im Landtag', 'Volksbegehren', 'Initiative von Gemeinden oder Bürgerinnen und Bürgern', 'ohne zugeordneten Entwurf'],
+      ['Antrag im Landtag', 'Volksbegehren', 'Initiative von Gemeinden', 'ohne zugeordneten Entwurf'],
       ['Volksabstimmung'],
       ['der Landesregierung'],
     ])
@@ -370,7 +371,7 @@ describe('instruments the monitor does not follow', () => {
     expect(reason('landes-volksbegehren')).toBe('meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht')
     expect(reason('landes-initiative')).toBe('meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht')
     expect(reason('landesgesetz-volksabstimmung')).toBe('Quellen nicht geprüft')
-    expect(WEG_INSTRUMENTS.find((i) => i.id === 'laender')!.notFollowed).toBe('Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Petitionen erst teils, Bürgerrat nicht geprüft')
+    expect(WEG_INSTRUMENTS.find((i) => i.id === 'laender')!.notFollowed).toBe('Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Bürgerrat nicht geprüft')
   })
 
   it('the two counts of the Bund\'s referenda stand beside the ministry\'s page that states them (05.12.2026)', () => {
@@ -566,7 +567,7 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
     expect(matricesOf('eu')).toEqual(['eu', 'eci'])
     // „Anliegen an den Bund" is the Bund's, as its address says.
     expect(matricesOf('bund')).toEqual(['bund', 'anliegen'])
-    expect(matricesOf('laender')).toEqual(['land'])
+    expect(matricesOf('laender')).toEqual(['land', 'laender-anliegen'])
     for (const level of SITE_LEVELS) expect(wegeGroupHref(level)).toBe(`/wege#${level}`)
   })
 
@@ -577,8 +578,9 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
       bund: LEVEL_SECTION_NAME_DE[BUND_DRAFTS_PATH],
       anliegen: LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH],
       land: LEVEL_SECTION_NAME_DE[LAENDER_DRAFTS_PATH],
+      'laender-anliegen': LAENDER_ANLIEGEN_SECTION_DE,
     })
-    expect(wegePageMatrices(page).map((m) => m.title)).toEqual(['Vorhaben', 'Anliegen', 'Entwürfe', 'Anliegen', 'Entwürfe'])
+    expect(wegePageMatrices(page).map((m) => m.title)).toEqual(['Vorhaben', 'Anliegen', 'Entwürfe', 'Anliegen', 'Entwürfe', 'Anliegen'])
     for (const group of page.groups) {
       const inGroup = group.matrices.map((m) => m.title)
       expect(new Set(inGroup).size).toBe(inGroup.length)
@@ -590,8 +592,9 @@ describe('one page, the levels in the header\'s order (10.12.2026)', () => {
   })
 
   it('shows a table\'s title above its box only where its level holds several; a subgroup\'s heading on the rails stands one below (11.12.2026)', () => {
-    expect(page.groups.filter((g) => wegeTitlesShown(g)).map((g) => g.id)).toEqual(['eu', 'bund'])
-    expect(page.groups.map((g) => wegBlockHeadingLevel(g))).toEqual([4, 4, 3])
+    // Every level holds two tables since the Länder's Anliegen (11.12.2026).
+    expect(page.groups.filter((g) => wegeTitlesShown(g)).map((g) => g.id)).toEqual(['eu', 'bund', 'laender'])
+    expect(page.groups.map((g) => wegBlockHeadingLevel(g))).toEqual([4, 4, 4])
     expect(wegeTitlesShown({ matrices: [] })).toBe(false)
     expect(wegeTitlesShown({ matrices: [EU_MATRIX] })).toBe(false)
     expect(wegeTitlesShown({ matrices: [EU_MATRIX, ECI_MATRIX] })).toBe(true)
@@ -761,5 +764,35 @@ describe('every blue mark links to where that can be done now (16.11.2026)', () 
     // A station the row names itself is said once.
     const kommission = wegMatrixRows(EU_MATRIX).find((r) => r.id === 'eu-kommission')!
     expect(wegCellLinkName(kommission, EU_MATRIX.stations[1]!)).toBe('Rückmeldung möglich: Rechtsakt der Kommission – offene anzeigen')
+  })
+})
+
+describe('the Länder\'s Anliegen (11.12.2026, the law read in RIS)', () => {
+  const cells = (id: string) => LAENDER_ANLIEGEN_MATRIX.blocks.flatMap((b) => b.rows).find((r) => r.id === id)!.cells
+
+  it('stands under „Länder" after the Entwürfe, with the Bund\'s Anliegen columns but „Erste Lesung"', () => {
+    expect(LAENDER_ANLIEGEN_MATRIX.level).toBe('laender')
+    expect(LAENDER_ANLIEGEN_MATRIX.stations.map((s) => s.label)).toEqual(['Eingebracht', 'Ausschuss', 'Landtag'])
+    expect(LAENDER_ANLIEGEN_MATRIX.blocks.flatMap((b) => b.rows).map((r) => r.label)).toEqual(['Petition an den Landtag', 'Volksbegehren'])
+  })
+
+  it('marks a petition\'s support outlined (Salzburg, Tirol) and its plenary as some cases only', () => {
+    expect(cells('laender-anliegen-petition')).toEqual({ eingebracht: 'durch', ausschuss: 'stellungnahme-teils', landtag: 'teils' })
+  })
+
+  it('gives the Volksbegehren its committee\'s Begutachtung where Kärnten and Oberösterreich allow it, here and on its way to a law', () => {
+    expect(cells('laender-anliegen-volksbegehren')).toEqual({ eingebracht: 'durch', ausschuss: 'stellungnahme-teils', landtag: 'durch' })
+    expect(WEGE.find((w) => w.id === 'landes-volksbegehren')!.cells.begutachtung).toBe('stellungnahme-teils')
+  })
+
+  it('leaves the Gemeinden\'s initiative without a Begutachtung and with a Vorlage in Niederösterreich', () => {
+    expect(WEGE.find((w) => w.id === 'landes-initiative')!.cells).toEqual({ entwurf: 'entfaellt', begutachtung: 'entfaellt', rv: 'teils', parlament: 'durch', bgbl: 'teils' })
+  })
+
+  it('follows none of them, and says why at each row', () => {
+    for (const r of LAENDER_ANLIEGEN_MATRIX.blocks.flatMap((b) => b.rows)) {
+      expect(r.notFollowed, r.id).toBeTruthy()
+      expect(r.href, r.id).toBeNull()
+    }
   })
 })

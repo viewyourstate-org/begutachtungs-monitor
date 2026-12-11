@@ -56,7 +56,8 @@ not yet followed, or the EU cycle, starts there.
   order of `SITE_LEVELS`, each under the header's word: „EU" (the matrix
   of an EU act, then the European Citizens' Initiative), „Bund" (its
   matrix, then „Anliegen an den Bund", the Bund's as its address
-  `/bund/anliegen` says) and „Länder". Since 11.12.2026 each level is a
+  `/bund/anliegen` says) and „Länder" (its matrix, then its „Anliegen",
+  see below). Since 11.12.2026 each level is a
   section under its word as a heading, each table in a box of its own,
   named above it by its level page's name where the level holds two
   (`WegMatrix.title`; `docs/decisions/ui.md`, „`/wege` has a heading per
@@ -92,6 +93,26 @@ not yet followed, or the EU cycle, starts there.
   instead of sharing one with Austria. It split the header's one „Wege"
   into two addresses and made the crossing from a directive to its
   Umsetzung a jump to another page.
+
+- **The Länder have Anliegen too** (maintainer, 11.12.2026, after a mock;
+  `LAENDER_ANLIEGEN_MATRIX`). Under „Länder" a second table names the ways
+  people take to a Landtag themselves: the petition to the Landtag (eight
+  Länder; Wien's goes to the Gemeinderat) and the Volksbegehren, which in
+  Oberösterreich is the Bürgerinitiative (Art. 30 Abs. 1, Art. 59 Oö.
+  L-VG). Its columns are the Bund's Anliegen columns without „Erste
+  Lesung": Eingebracht · Ausschuss · Landtag. No rail stands behind them,
+  since the monitor follows neither; every cell is the law's, read in RIS
+  on 11.12.2026 and cited at its row. The Volksbegehren also stays a row
+  of the Länder's way to a law, as the Bund's does, linked from its
+  Anliegen row. The same reading moved two cells of that table: the
+  Volksbegehren's Begutachtung is outlined blue (a committee may open one
+  in Kärnten, K-LTGO § 18a, and Oberösterreich, Art. 58 Abs. 2), and the
+  initiative row holds only the Gemeinden (five Länder, no Begutachtung, a
+  Vorlage of the Landesregierung in Niederösterreich). Volksabstimmung
+  stays in the way to a law, as at the Bund: it is a vote on a law the
+  Landtag passed. Rejected: one table with „Anliegen" as a block, since a
+  petition passes none of a draft's stations and the committee, where one
+  can take part, would have no column.
 - **The seam is a link, where a law crosses** (16.11.2026; on one page
   since 10.12.2026), never a generic „see also". The directive's note
   „Umsetzung durch Bund oder Land" is itself the link, to the Bund's group

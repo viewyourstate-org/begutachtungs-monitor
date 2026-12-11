@@ -109,6 +109,14 @@ export const LEVEL_SECTION_NAME_DE = {
 } as const satisfies Record<keyof typeof LEVEL_PAGE_NAME_DE, string>
 
 /**
+ * The Länder's Anliegen under „Länder" on `/wege` (11.12.2026): the ways
+ * people take to a Landtag themselves. The monitor follows none of them,
+ * so no list stands behind the name yet; the word is the one the other
+ * levels use (`LEVEL_SECTION_NAME_DE`), until a list of its own takes it.
+ */
+export const LAENDER_ANLIEGEN_SECTION_DE = LEVEL_SECTION_NAME_DE[BUND_ANLIEGEN_PATH]
+
+/**
  * The back link on top of a level's list pages, „EU-Recht in Österreich"
  * included, and its Anliegen (10.12.2026): the level's page, by the
  * level's word („← Bund").

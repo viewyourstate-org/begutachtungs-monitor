@@ -722,9 +722,10 @@ the reasoning in full stands in that component's header comment.
   stands in a `ListBox` of its own. Where a level holds two tables, each
   has an h3 above its box in the words of the level's pages
   (`WegMatrix.title` from `LEVEL_SECTION_NAME_DE`: „Vorhaben" and
-  „Anliegen" under „EU", „Entwürfe" and „Anliegen" under „Bund";
-  `wegeTitlesShown`), in a sub-section's face (`text-lg
-  font-semibold`, as `PageSubsection`); the Länder's one table has none.
+  „Anliegen" under „EU", „Entwürfe" and „Anliegen" under „Bund" and,
+  since the same day, under „Länder" (`LAENDER_ANLIEGEN_SECTION_DE`, a
+  name without a list behind it); `wegeTitlesShown`), in a sub-section's
+  face (`text-lg font-semibold`, as `PageSubsection`).
   The legend heads each level's first box; the Parliament's video stands
   under the Bund's „Entwürfe" as a block's sentence on the level pages
   (`mt-1 text-sm text-ink-secondary`); „Nicht im Monitor" is a section of

@@ -46,7 +46,7 @@
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { Level } from '#shared/utils/levels'
-import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
+import { BUND_ANLIEGEN_PATH, BUND_DRAFTS_PATH, EU_ANLIEGEN_PATH, EU_COUNTRY_PATH, EU_VORHABEN_PATH, LAENDER_ANLIEGEN_SECTION_DE, LAENDER_DRAFTS_PATH, LEVEL_SECTION_NAME_DE, SITE_LEVELS, SITE_LEVEL_LABEL_DE, type SiteLevel } from '#shared/utils/levelPaths'
 import { RECHTSLAGE_ANCHOR, RECHTSLAGE_PATH } from '#shared/utils/rechtslage'
 import { DRAFT_STATION_LABEL, DRAFT_STATION_ORDER, GAZETTE_NAME, PARLIAMENT_NAME } from '#shared/utils/draftStations'
 import type { AnliegenKind, DraftStation, EuActHead, EuAdoptedBy, LandDraftKind, ProcedureItemKind, RisConsultationKind } from '#shared/types'
@@ -274,6 +274,8 @@ const LAND_LAW_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSL
  * has them: „Volksrechte der Länder" on /rechtslage (04.12.2026,
  * `shared/utils/volksrechte.ts`). The same label: it leads to the same page. */
 const LAND_VOLKSRECHTE_LINK = { label: 'Rechtslage', href: `${RECHTSLAGE_PATH}#${RECHTSLAGE_ANCHOR.volksrechte}` }
+/* Why the monitor does not follow a Land's Volksbegehren (volksrechte-laender.md, decision C1), one sentence for each row that carries it. */
+const LAND_VOLKSRECHTE_NOT_FOLLOWED = 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht'
 
 const row = (
   cells: [entwurf: WegCell, begutachtung: WegCell, rv: WegCell, parlament: WegCell, bgbl: WegCell],
@@ -694,8 +696,19 @@ export const WEGE: readonly Weg[] = [
   },
   /* A Land's Volksbegehren, in all nine (B Art. 30, K Art. 31 Abs. 2, N
    * Art. 26, S Art. 21 Abs. 2, St Art. 69, T Art. 37, V Art. 33 Abs. 4, W
-   * § 131b WStV; Oberösterreich's Bürgerinitiative, Art. 59, is the next
-   * row). Regierungsvorlage `teils`: in N and S it becomes a Vorlage of the
+   * § 131b WStV), Oberösterreich's „Bürgerinnen- und Bürger-Initiative"
+   * included since 11.12.2026: Art. 30 Abs. 1 Oö. L-VG gives it the
+   * Volksbegehren's place among the ways a Gesetzesvorschlag reaches the
+   * Landtag, and the Landtag must treat it in Fristen (Art. 59; it stood in
+   * the next row until then). Begutachtung `stellungnahme-teils` since
+   * 11.12.2026 (`entfaellt` until then): the committee may put it to a
+   * Begutachtung in Kärnten (K-LTGO § 18a Abs. 1: „Gesetzesvorschläge
+   * aufgrund von Volksbegehren können vom zuständigen Ausschuss einem
+   * Begutachtungsverfahren unterzogen werden"; Art. 33 Abs. 2, 3 K-LVG,
+   * „jede Person") and Oberösterreich (Art. 58 Abs. 2, 3 Oö. L-VG); it is
+   * excluded in B (Bürgerbegutachtungsgesetz § 6 Abs. 2) and St (GeoLT § 24
+   * Abs. 1), not found elsewhere (RIS, read 11.12.2026). Regierungsvorlage
+   * `teils`: in N and S it becomes a Vorlage of the
    * Landesregierung (N Art. 26 Abs. 2, S Art. 21 Abs. 2). Landtag: passed.
    * Kundgemacht `teils` (memo „?"). Not followed (volksrechte-laender.md,
    * 04.12.2026, decision C1): no Landtag register read lists them as a kind
@@ -711,32 +724,37 @@ export const WEGE: readonly Weg[] = [
     short: 'Volksbegehren',
     note: 'Vorlage in Niederösterreich und Salzburg',
     noteLink: LAND_VOLKSRECHTE_LINK,
-    notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
-    cells: row(['entfaellt', 'entfaellt', 'teils', 'durch', 'teils']),
+    notFollowed: LAND_VOLKSRECHTE_NOT_FOLLOWED,
+    cells: row(['entfaellt', 'stellungnahme-teils', 'teils', 'durch', 'teils']),
     href: null,
   },
-  /* The Land-specific routes, one row (memo, „Wer einen Gesetzesvorschlag
+  /* The Gemeinden's routes, one row (memo, „Wer einen Gesetzesvorschlag
    * in den Landtag bringt" and „Je Land, was besonders ist"): the
    * Gemeindeinitiative of the Steiermark (Art. 71 L-VG 2010, 50 Gemeinden),
    * a Volksbegehren of Gemeinden in B (Art. 30 Abs. 1 Z 2, 3), N (Art. 26),
-   * T (Art. 37), V (Art. 33), and Oberösterreich's Bürgerinitiative (Art. 59
-   * Oö. L-VG). Begutachtung `teils` as in the memo („? (Art. 58 Abs. 2)" for
-   * O): grey, not the outlined blue, until the law says the committee's
-   * Begutachtung covers such an initiative (07.12.2026); Landtag passed; Kundgemacht `teils`. Not followed, for the reason
-   * of the row above: a Volksbegehren of Gemeinden is published as the
-   * Land's Volksbegehren is, Oberösterreich's Bürgerinitiative in the
-   * Amtliche Linzer Zeitung and on the Amtstafel (Oö. Bürgerinnen- und
-   * Bürgerrechtegesetz § 7 Abs. 3, § 9 Abs. 2). The note counts the Länder instead of listing them
-   * (14.11.2026): six names and three forms took three lines, and Land
-   * letters (B, N, T, V) are unreadable to a citizen. */
+   * T (Art. 37), V (Art. 33). „Initiative von Gemeinden oder Bürgerinnen
+   * und Bürgern" in six Länder until 11.12.2026: Oberösterreich's
+   * Bürgerinitiative is that Land's Volksbegehren and stands in the row
+   * above and under „Anliegen". Cells (RIS, read 11.12.2026):
+   * Begutachtung `entfaellt` (`teils` until then, which rested on
+   * Oberösterreich's Art. 58 Abs. 2 alone): B and St confine the committee's
+   * Begutachtung to motions of members or committees (Bürgerbegutachtungs-
+   * gesetz § 6 Abs. 2, GeoLT § 24 Abs. 1), none found in N, T, V.
+   * Regierungsvorlage `teils` (`entfaellt` until then): N's Volksbegehren of
+   * 50 Gemeinden becomes a „Vorlage der Landesregierung" (Art. 26 Abs. 2).
+   * Landtag passed (B GO § 21, N LGO § 35, St GeoLT § 20 Abs. 1, T GO § 30,
+   * V Art. 33 Abs. 4); Kundgemacht `teils`. Not followed, for the reason of
+   * the row above: a Volksbegehren of Gemeinden is published as the Land's
+   * Volksbegehren is. The note counts the Länder instead of listing them
+   * (14.11.2026): Land letters (B, N, T, V) are unreadable to a citizen. */
   {
     id: 'landes-initiative',
     level: 'land',
-    label: 'Initiative von Gemeinden oder Bürgerinnen und Bürgern',
-    note: 'in sechs Ländern, je Land eigene Form',
+    label: 'Initiative von Gemeinden',
+    note: 'in fünf Ländern, je Land eigene Form',
     noteLink: LAND_VOLKSRECHTE_LINK,
-    notFollowed: 'meist im Amtsblatt des Landes oder an der Amtstafel veröffentlicht',
-    cells: row(['entfaellt', 'teils', 'entfaellt', 'durch', 'teils']),
+    notFollowed: LAND_VOLKSRECHTE_NOT_FOLLOWED,
+    cells: row(['entfaellt', 'entfaellt', 'teils', 'durch', 'teils']),
     href: null,
   },
   /* A Land's law put to a Volksabstimmung after the Landtag's Beschluss,
@@ -1450,13 +1468,110 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
   ]),
 }
 
+/**
+ * E. An Anliegen an einen Landtag (11.12.2026, maintainer, after a mock):
+ * the ways people take to a Landtag themselves, under „Länder" as the
+ * Bund's Anliegen stand under „Bund". The monitor follows none of them, so
+ * no rail and no list stand behind the table: the columns are the stations
+ * the Landtage's law gives both kinds, the Bund's Anliegen columns without
+ * „Erste Lesung", which no Landtag holds for them. Every cell is the law's,
+ * read in RIS's consolidated Landesrecht on 11.12.2026 (the Geschäfts-
+ * ordnungen of the eight Landtage and the Volksrechte laws), cited at its
+ * row. Where to take part: a blue mark only where a Land's law opens it,
+ * outlined where only some do.
+ */
+const LAENDER_ANLIEGEN_STATIONS: WegMatrixStation[] = [
+  { id: 'eingebracht', label: 'Eingebracht', href: null },
+  { id: 'ausschuss', label: 'Ausschuss', href: null },
+  { id: 'landtag', label: PARLIAMENT_NAME.land, href: null },
+]
+
+const laenderAnliegenCells = (eingebracht: WegCell, ausschuss: WegCell, landtag: WegCell): Record<string, WegCell> =>
+  ({ eingebracht, ausschuss, landtag })
+
+export const LAENDER_ANLIEGEN_MATRIX: WegMatrix = {
+  id: 'laender-anliegen',
+  jurisdiction: WEGE_STATE,
+  level: 'laender',
+  title: LAENDER_ANLIEGEN_SECTION_DE,
+  caption: 'Wege eines Anliegens an einen Landtag, nach Station',
+  pathColumn: 'Weg',
+  stations: LAENDER_ANLIEGEN_STATIONS,
+  explainer: null,
+  blocks: wegPlainBlocks('laender-anliegen', [
+    /* A petition to the Landtag, in eight Länder: Wien's only regulated
+     * petition goes to the Gemeinderat and concerns the Gemeinde (Gesetz
+     * über Petitionen in Wien § 1; petitionen-laender-und-eu.md § 3).
+     * Who hands it in: anyone, but in Kärnten only through a member of the
+     * Landtag or the Landesregierung (K-LTGO § 26 Abs. 1), and in Salzburg
+     * it is treated only with a member's support (L-GOG § 83 Abs. 1).
+     *  - Eingebracht: passed in all eight (B GO § 34 Abs. 2, K § 26,
+     *    N LGO § 41, O Art. 64, S § 83, St Art. 76, T Art. 12 TLO,
+     *    V GO § 13 Abs. 2).
+     *  - Ausschuss: outlined blue. A committee treats it in seven (B § 34
+     *    Abs. 1, K § 26 Abs. 2, N § 41 Abs. 1, O LGO § 25 Abs. 13, S § 83
+     *    Abs. 3, St GeoLT § 32 Abs. 1, T GO § 19 Abs. 5a), in Vorarlberg
+     *    only where the President assigns it (§ 13 Abs. 3: „Er kann").
+     *    Support online until the committee ends in Salzburg (§ 83a) and
+     *    Tirol (GO § 30a Abs. 3, „von jeder Person"); Steiermark's online
+     *    signing is not counted, its law does not tie it to the committee.
+     *    No Stellungnahme by the public found in any Land.
+     *  - Landtag: `teils`. Owed only in Salzburg (§ 83 Abs. 3, three
+     *    months); on the committee's report in B (§ 34 Abs. 5), N (§ 41
+     *    Abs. 2), T (§ 65 Abs. 5), K (§ 38 Abs. 5), V (§ 10 Abs. 1 lit. k);
+     *    never for a single petition in St (GeoLT § 16 Abs. 3 Z 1, „ohne
+     *    Befassung des Landtages"); not settled from the text in O (LGO
+     *    § 24 Abs. 5 against § 59).
+     * Not followed: readable in Oberösterreich, Vorarlberg, Burgenland and
+     * Niederösterreich, none built (umsetzungsplan-petitionen-laender.md). */
+    {
+      id: 'laender-anliegen-petition',
+      label: 'Petition an den Landtag',
+      note: 'in acht Ländern; in Wien nur an den Gemeinderat',
+      noteLink: null,
+      notFollowed: 'in vier Ländern lesbar, noch nicht aufgenommen',
+      cells: laenderAnliegenCells('durch', 'stellungnahme-teils', 'teils'),
+      href: null,
+      takePart: 'Unterstützung',
+    },
+    /* A Land's Volksbegehren, Oberösterreich's Bürgerinitiative included
+     * (Art. 30 Abs. 1, Art. 59 Oö. L-VG); its way to a Landesgesetz is the
+     * row `landes-volksbegehren`, which the note links, as the Bund's
+     * Anliegen link theirs.
+     *  - Eingelangt: passed in all nine (B Art. 30 Abs. 1, K-VbegG 2023
+     *    § 17, N Art. 26 Abs. 2, O Art. 59 Abs. 3, S Art. 21 Abs. 2 — there
+     *    after a Volksabstimmung, VAVBG § 17 —, St GeoLT § 18 Abs. 1,
+     *    T Art. 37 Abs. 1, V Art. 33 Abs. 4, W § 131b Abs. 1 WStV).
+     *  - Ausschuss: outlined blue. A committee treats it in all nine
+     *    (B GO § 21 Abs. 2, K § 28, N LGO § 35 Abs. 2, O LGO § 24 Abs. 1,
+     *    S L-GOG § 55, St GeoLT § 16 Abs. 1, T GO § 30, V GO § 14 Abs. 1,
+     *    W GO § 30a Abs. 2; T and V may skip it with two thirds). A
+     *    Begutachtung with Stellungnahmen on the committee's decision in
+     *    Kärnten (K-LTGO § 18a) and Oberösterreich (Art. 58 Abs. 2), as the
+     *    row `landes-volksbegehren` has it.
+     *  - Landtag: passed — a report or decision is owed (B § 21 Abs. 2,
+     *    N § 35 Abs. 2, O LGO § 58, St § 20 Abs. 1, V Art. 33 Abs. 4); no
+     *    Frist found in K, S, T, W. */
+    {
+      id: 'laender-anliegen-volksbegehren',
+      label: 'Volksbegehren',
+      note: 'in Oberösterreich: Bürgerinitiative',
+      noteLink: { label: 'Weg zum Landesgesetz', href: wegHref('landes-volksbegehren') },
+      notFollowed: LAND_VOLKSRECHTE_NOT_FOLLOWED,
+      cells: laenderAnliegenCells('durch', 'stellungnahme-teils', 'durch'),
+      href: null,
+      stationLabels: { eingebracht: 'Eingelangt' },
+    },
+  ]),
+}
+
 /** Every matrix: the national ones, then the objects with rails of their own. */
 /* The order within a level's group (16.11.2026): how a text becomes law,
  * then how people start something themselves — an EU act, then the
  * European Citizens' Initiative; the Bund's matrix, then the Anliegen an
  * das Parlament. The groups themselves stand in the header's order
  * (`WEGE_PAGE`), each taking its matrices (`level`) in this order. */
-export const WEG_MATRICES: readonly WegMatrix[] = [...NATIONAL_MATRICES, ANLIEGEN_MATRIX, EU_MATRIX, ECI_MATRIX]
+export const WEG_MATRICES: readonly WegMatrix[] = [...NATIONAL_MATRICES, ANLIEGEN_MATRIX, LAENDER_ANLIEGEN_MATRIX, EU_MATRIX, ECI_MATRIX]
 
 /* ------------------------------------------------------------------ */
 /* Not in the monitor: instruments without stations                    */
@@ -1517,18 +1632,19 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     notFollowed: 'bisher eine (2013), an kein Gesetz gebunden',
   },
   /* The Länder's own instruments, one line (memo, the Länder tables):
-   * Volksbefragung and petitions as each
-   * Landesverfassung has them, the Bürgerrat of Vorarlberg (a guideline
-   * of the Landesregierung, Art. 1 Abs. 4 L-V). Duties differ — an answer
-   * to a petition within three months in V (Art. 10), an answer in O
-   * (Art. 64) and St (Art. 76), reasons from the Landtag after a
-   * Bürgerinitiative in O (Art. 59 Abs. 7) — so the line says „teils".
+   * the Volksbefragung as each Landesverfassung has it, the Bürgerrat of
+   * Vorarlberg (a guideline of the Landesregierung, Art. 1 Abs. 4 L-V).
+   * The petition to the Landtag stood here until 11.12.2026, with the duty
+   * „teils Pflicht zur Antwort" that was its own (V Art. 10, O Art. 64, St
+   * Art. 76); it is a row of the Länder's Anliegen now
+   * (`LAENDER_ANLIEGEN_MATRIX`), and neither instrument left here carries
+   * a duty the line could name.
    * Not followed: whether the Landtage's systems hold them was „nicht
    * geprüft" (memo, „Was sich verfolgen ließe", „Anträge, Volksbegehren,
    * Petitionen in den Landtagen").
-   * The Volksbegehren im Land, the Initiative of Gemeinden or citizens and
-   * the Volksabstimmung are rows of the Länder matrix and stand only there
-   * (16.11.2026). The petitions' sources were read on 15.11.2026
+   * The Volksbegehren im Land, the Initiative of Gemeinden and the
+   * Volksabstimmung are rows of the Länder matrix (16.11.2026), the
+   * Volksbegehren also of their Anliegen (11.12.2026). The petitions' sources were read on 15.11.2026
    * (petitionen-laender-und-eu.md): readable in some Länder, not in
    * others, none built — hence „teils geprüft".
    * Since 04.12.2026 the reason names each of the three
@@ -1544,10 +1660,10 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
     id: 'laender',
     jurisdiction: WEGE_STATE,
     level: 'land',
-    name: 'Volksbefragung, Petition, Bürgerrat',
+    name: 'Volksbefragung, Bürgerrat',
     act: 'je nach Landesverfassung',
-    duty: 'teils Pflicht zur Antwort',
-    notFollowed: 'Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Petitionen erst teils, Bürgerrat nicht geprüft',
+    duty: null,
+    notFollowed: 'Volksbefragungen selten (fünf im Landesgesetzblatt des RIS); Bürgerrat nicht geprüft',
   },
   /* Art. 227 AEUV: anyone resident in the Union, on a matter that affects
    * them directly. Not followed (petitionen-laender-und-eu.md, 15.11.2026):
