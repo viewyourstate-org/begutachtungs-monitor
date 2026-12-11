@@ -1090,10 +1090,22 @@ the reasoning in full stands in that component's header comment.
   the monitor derives says so, and stripes are the usual chart sign for a
   value worked out, not read. A small dot without a frame is „nicht
   erhoben". „Nicht im Monitor" is no mark: a row the monitor leaves out
-  entirely leaves the table (Wien's petition to the Gemeinderat, below), and a single cell
-  the monitor leaves out by its own rule reads „veröffentlicht, der
-  Monitor liest es nicht", without „noch", since some such cells are
-  names of private persons the monitor never shows. A source that shuts
+  entirely leaves the table (Wien's petition to the Gemeinderat, below).
+  The frame names only the monitor's own work not done yet: „liest einen
+  Teil davon" and „liest es nicht" mean a reader that is missing, and
+  the legend says „bisher" (maintainer, 11.12.2026). A cell the monitor
+  leaves out by its own rule (a private person's name, a statement's
+  text it only links, rows one press of „Weitere … lesen" away) reads
+  whole, and its words name the rule („Privatpersonen nennt der Monitor
+  nie"). A tie the source does not publish (which Vorlage belongs to a
+  draft, a proposal's number in the Commission's portal) is the source's
+  gap, „teilweise veröffentlicht", never the monitor's frame. A limit of
+  the monitor's reader on a complete document stays the monitor's
+  (Kärnten's Textgegenüberstellung finer than an Absatz, a text in one
+  column with coloured changes): putting it in the fill would blame the
+  Land for our parser. Until 11.12.2026 a cell left out by rule read
+  „veröffentlicht, der Monitor liest es nicht", and the frame mixed
+  missing work with rules nobody will change. A source that shuts
   programs out draws as „nicht veröffentlicht" (white, dotted frame) and is
   named „für Programme gesperrt", because it is published for people. What
   the monitor is not allowed to read is not „veröffentlicht" for it
@@ -1286,7 +1298,8 @@ the reasoning in full stands in that component's header comment.
   seventh state with a struck outline) stood there from the morning of
   04.12.2026 until the two channels the same day: a source that turns
   programs away is „für Programme gesperrt" since, a private person the
-  monitor never shows „veröffentlicht, der Monitor liest es nicht", and
+  monitor never shows „veröffentlicht" read whole with the rule in its
+  words (since 11.12.2026; „liest es nicht" until then), and
   Wien's row left (above; a row without marks since). No „entfällt": no cell needs one. On the new sheets a „nicht erhoben" may
   stand without a text where nobody has read anything to say; on the
   drafts' sheet every gap keeps its text. The page is as wide as `/wege`

@@ -34,8 +34,8 @@
  * text says what is known. A blocked cell is never „nicht erhoben", and
  * `none` stands only where the law or the publisher says it is not
  * published (maintainer, 04.12.2026). What the
- * monitor leaves out by its own rule, a private person, is
- * „veröffentlicht, der Monitor liest es nicht". Each cell's
+ * monitor leaves out by its own rule, a private person, is read
+ * whole, and its words name the rule (11.12.2026). Each cell's
  * evidence in the comment above it; abbreviations: PLE
  * `docs/research/petitionen-laender-und-eu.md`, LTR `landtagsregister.md`,
  * VB `volksbegehren.md`, UPV `umsetzungsplan-petitionen-volksbegehren.md`,
@@ -166,7 +166,10 @@ const T = {
   forwarded: 'nach einer Weiterleitung an einen Fachausschuss fehlt oft jeder weitere Eintrag',
   // `stellungnahmen.get.ts` (list 142); AV; DA:47-49; the old block: „Das Parlament führt das
   // als freien Text, der auch einzelne Personen nennt; der Monitor zeigt nur die Zahl."
-  requested: 'wen der Ausschuss um eine gebeten hat, nur als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt',
+  // Read whole since 11.12.2026: the names are left out by rule, the count is all there is.
+  requested: 'wen der Ausschuss um eine gebeten hat, als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt; Privatpersonen nennt der Monitor nie',
+  // A name the monitor never shows (docs/decisions/legal.md): the source's words, then the rule.
+  persons: (what: string) => `${what}; Privatpersonen nennt der Monitor nie`,
   // AV:790-794; DA:64-65; VB §5.3. The old block's last line.
   noLaw: 'keine Quelle verknüpft ein späteres Gesetz mit dem Anliegen',
 } as const
@@ -177,8 +180,9 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     // ECR:9-12, 76-84 (every initiative, JSON, checked against `recordsFound`).
     liste: { source: 'published', monitor: 'all' },
     // ECR:14-24, `ECI_DETAILS_FIELDS` (`members`, `funding` never read); the old block:
-    // „Das Register nennt dazu Personen; der Monitor liest diese Angaben nicht."
-    wer: { source: 'published', monitor: 'none', text: 'das Register nennt Personen, die eine Initiative organisieren oder finanzieren' },
+    // „Das Register nennt dazu Personen; der Monitor liest diese Angaben nicht." Read whole
+    // since 11.12.2026: a limit by the monitor's own rule is no gap (`datenlageCell.ts`).
+    wer: { source: 'published', monitor: 'all', text: T.persons('das Register nennt Personen, die eine Initiative organisieren oder finanzieren') },
     // ECR `ECI_COUNT_FIELDS`; EBI:56-61, 156.
     unterstuetzung: { source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` },
     // EBI:19-47; DE „The rail comes from the register's progress".
@@ -229,7 +233,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     wer: { source: 'published', monitor: 'all', text: T.presenter },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
     verlauf: { source: 'partial', monitor: 'all', text: T.forwarded },
-    stellungnahmen: { source: 'published', monitor: 'part', text: T.requested },
+    stellungnahmen: { source: 'published', monitor: 'all', text: T.requested },
     // AT:90-111; AV:797-806; DA:52-57.
     erledigung: { source: 'published', monitor: 'all' },
     folge: { source: 'none', text: T.noLaw },
@@ -237,11 +241,11 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
   buergerinitiative: {
     liste: { source: 'published', monitor: 'part', text: T.fromGp },
     // AS:21-24; AV:14-15, 405; DA:44-46. The old block: „ist eine Privatperson und wird nie genannt".
-    wer: { source: 'published', monitor: 'none', text: 'die Erstunterzeichnerin oder der Erstunterzeichner ist eine Privatperson' },
+    wer: { source: 'published', monitor: 'all', text: T.persons('die Erstunterzeichnerin oder der Erstunterzeichner ist eine Privatperson') },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
     // As the Petition; a Bürgerinitiative is carried over to the next period (AS:991-995, DA:70-72).
     verlauf: { source: 'partial', monitor: 'all', text: T.forwarded },
-    stellungnahmen: { source: 'published', monitor: 'part', text: T.requested },
+    stellungnahmen: { source: 'published', monitor: 'all', text: T.requested },
     // As the Petition: AT:90-111; AV:797-806; DA:52-57.
     erledigung: { source: 'published', monitor: 'all' },
     folge: { source: 'none', text: T.noLaw },
@@ -251,7 +255,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     // in list 101); DA „Volksbegehren from GP XXII on".
     liste: { source: 'published', monitor: 'part', text: T.fromGp },
     // VB §5.2, §5.5, §5.6 („private persons — their republication was not assessed"); AV:400-405.
-    wer: { source: 'published', monitor: 'none', text: 'die Bevollmächtigten sind Privatpersonen' },
+    wer: { source: 'published', monitor: 'all', text: T.persons('die Bevollmächtigten sind Privatpersonen') },
     // Since 08.12.2026 the total, as the Bundeswahlbehörde found it, from the Beilage the
     // page reads (`volksbegehrenResult`, `docs/research/volksbegehren-eintragung.md`); the
     // days and the split per Land stay at the Bundesministerium für Inneres, linked from the

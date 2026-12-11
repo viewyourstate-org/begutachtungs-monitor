@@ -73,16 +73,20 @@ export const DATENLAGE_EU_CELLS: Readonly<Record<DatenlageEuStep, DatenlageCell>
   vorhaben: { source: 'partial', monitor: 'all', text: 'zu Vorschlägen von vor 2017 fand die Stichprobe im Portal keines' },
   // `portalFeedback.ts`; `euPortal.ts` (`EU_FEEDBACK_MAX_PAGES` × `EU_FEEDBACK_PAGE_SIZE`,
   // `EU_FEEDBACK_AUTO_PAGES` unasked). The text of a feedback: `portalFeedback.ts`, linked,
-  // never read.
+  // never read. Read whole since 11.12.2026: the rest is one press away, and a text left
+  // unread by rule is no gap (`datenlageCell.ts`); the words keep both limits.
   rueckmeldungen: {
-    source: 'published', monitor: 'part',
-    text: `die neuesten ${n(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist, zunächst ${n(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} und weitere auf Anforderung; den Text einer Rückmeldung nicht, er verlinkt sie im Portal`,
+    source: 'published', monitor: 'all',
+    text: `die neuesten ${n(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist, weitere auf Anforderung bis ${n(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)}; den Text einer Rückmeldung verlinkt der Monitor im Portal`,
   },
   // `euInitiative.ts` (`notFollowedRail`); `haveYourSay.ts`, „THE JOIN IS PROVEN, NOT TRUSTED".
-  vorschlag: { source: 'published', monitor: 'part', text: 'mit einem Vorhaben verknüpft nur, wo das Portal die Nummer des Vorschlags nennt' },
+  // The missing number is the portal's gap, so the fill says it (11.12.2026; `monitor: 'part'`
+  // until then).
+  vorschlag: { source: 'partial', monitor: 'all', text: 'das Portal nennt bei einem Vorhaben nicht immer die Nummer seines Vorschlags; nur wo es sie nennt, verknüpft der Monitor beide' },
   // docs/decisions/eu.md, „Only steps on the allowlist are shown"; eu-zyklus.md,
-  // „Was nicht gezeigt werden kann" 6 and 7.
-  verfahren: { source: 'published', monitor: 'part', text: 'nur Schritte einer festen Liste; die übrigen zählt die Seite' },
+  // „Was nicht gezeigt werden kann" 6 and 7. Every step is read; the list decides which are
+  // named, so the frame is whole (11.12.2026; `monitor: 'part'` until then).
+  verfahren: { source: 'published', monitor: 'all', text: 'mit Namen die Schritte einer festen Liste; die übrigen zählt die Seite' },
   // umsetzungsplan-eu-zyklus.md, „Not in this plan".
   texte: { source: 'published', monitor: 'none', text: 'Vorschlag und Rechtsakt stehen in EUR-Lex; eine amtliche Textgegenüberstellung gibt es nicht' },
   // docs/decisions/eu.md (the rail's station „Amtsblatt"); `cellarDossier.ts`.

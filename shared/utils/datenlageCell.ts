@@ -23,8 +23,12 @@
  *
  *  - `published`, `partial`: the source publishes all of it or a part, and
  *    the monitor reads what there is (`all`), a part of it, or nothing of it.
- *    Nothing says „noch": some such cells are names of private persons the
- *    monitor never shows, and the cell's text says why.
+ *    A part or nothing is the monitor's own gap: work not done yet
+ *    (maintainer, 11.12.2026). What the monitor leaves out by its own rule
+ *    (a private person's name, a statement's text it only links, rows one
+ *    press away) is `all`, and the cell's words name the rule. A gap of the
+ *    source (a tie to the draft it does not publish) is `partial`, never
+ *    the monitor's frame.
  *  - `none`: the source does not publish it; `derived` where the monitor
  *    works it out itself.
  *  - `closed`: published for people, programs shut out (the source's
@@ -35,9 +39,7 @@
  *  - `unknown`: nobody has looked.
  *
  * „Nicht im Monitor" is no answer: a row the monitor leaves out entirely
- * is a row without marks (Wien's petition, `DatenlageSheetAbsentRow`), and
- * a single cell the monitor leaves out by its own rule reads
- * „veröffentlicht, der Monitor liest es nicht". What the LAW prescribes is
+ * is a row without marks (Wien's petition, `DatenlageSheetAbsentRow`). What the LAW prescribes is
  * no step here (29.11.2026, `/rechtslage`).
  */
 export type DatenlageSourceState = 'published' | 'partial' | 'none' | 'closed' | 'unknown'
@@ -214,9 +216,9 @@ export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; 
     key: 'frame',
     heading: 'Der Rahmen: was der Monitor davon liest',
     entries: [
-      { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.', uses: (c) => datenlageCellMonitor(c) === 'all' },
+      { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest alles, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln nicht zeigt, etwa Namen von Privatpersonen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'all' },
       { key: 'readPart', mark: 'publishedPart', label: 'liest einen Teil davon', meaning: 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'part' },
-      { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt; bei weißer Füllung, weil es nichts zu lesen gibt. Welcher Grund gilt, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'none' },
+      { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es bisher nicht; der Leser dafür fehlt noch.', uses: (c) => datenlageCellMonitor(c) === 'none' },
     ],
   },
   {

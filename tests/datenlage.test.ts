@@ -208,7 +208,8 @@ describe('datenlage', () => {
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('partial')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
     expect(datenlageCellMark(cell('bund', 'way'))).toBe('partial')
-    expect(datenlageCellMark(cell('noe', 'statements'))).toBe('publishedNone')
+    // The tie to the draft is the Land's gap: „teilweise veröffentlicht“ since 11.12.2026.
+    expect(datenlageCellMark(cell('noe', 'statements'))).toBe('partial')
     // Burgenland publishes a few and the monitor reads none (04.12.2026): both answers, and
     // the clause „die beigelegten liest der Monitor noch nicht" is the label's now.
     expect(cell('bgld', 'tgu')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
@@ -338,9 +339,9 @@ describe('the matrix of the overview (03.12.2026)', () => {
         ['nicht veröffentlicht, vom Monitor selbst zugeordnet', 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.'],
       ],
       [
-        ['liest, was es gibt', 'Der Monitor liest alles, was die Quelle dazu veröffentlicht.'],
+        ['liest, was es gibt', 'Der Monitor liest alles, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln nicht zeigt, etwa Namen von Privatpersonen, steht dabei.'],
         ['liest einen Teil davon', 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.'],
-        ['liest es nicht', 'Der Monitor liest es nicht: weil der Leser dafür noch fehlt, oder weil es Privatpersonen nennt; bei weißer Füllung, weil es nichts zu lesen gibt. Welcher Grund gilt, steht dabei.'],
+        ['liest es nicht', 'Der Monitor liest es bisher nicht; der Leser dafür fehlt noch.'],
       ],
       [['nicht erhoben', 'Was die Quelle hier veröffentlicht, ist nicht geprüft. Der Monitor zeigt es nicht.']],
     ])
@@ -375,7 +376,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     // das Land sie veröffentlicht" named no form.
     for (const land of ['stmk', 'vbg']) expect(of(land).tgu, land).toEqual({ source: 'published', monitor: 'none', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
     // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
-    expect(of('noe').statements).toEqual({ source: 'published', monitor: 'none', text: 'das Land veröffentlicht sie auf der Website des Landtags; welche Vorlage im Landtag zu welchem Entwurf gehört, sagt es nicht' })
+    expect(of('noe').statements).toEqual({ source: 'partial', monitor: 'all', text: 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht' })
     expect(of('noe').statements.text).not.toMatch(/Gegenstand/)
   })
 
