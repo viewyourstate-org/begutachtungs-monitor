@@ -1589,16 +1589,16 @@ the reasoning in full stands in that component's header comment.
   and promises nothing. Until 11.12.2026 it was one line with its heading
   in bold before a colon, the grammar of a gap sentence, and it read as
   one.
-- **The footer mirrors the header** (maintainer, 11.12.2026; `AppFooter`):
-  the white surface and the hairline, the invitation on the left and the
-  links in two columns on the right, „Kein amtliches Angebot." under a
-  hairline. The yellow marker rule, the one yellow that marks nothing,
-  stands in the header only; the footer carried it too until the
-  maintainer took it out the same day. A dark footer, as most civic
-  sites have, was mocked and turned down: under a light header the
-  colophon became the heaviest block on the page. A dark header to match
-  it was turned down too: it outweighs the draft below it and borrows
-  the look of a state portal.
+- **The footer takes the header's surface and hairline** (maintainer,
+  11.12.2026; `AppFooter`): the white surface and the hairline, the
+  invitation on the left and the links in two columns on the right,
+  „Kein amtliches Angebot." under a hairline. The yellow marker rule, the
+  one yellow that marks nothing, stands in the header only; the footer
+  carried it too until the maintainer took it out the same day. A dark
+  footer, as most civic sites have, was mocked and turned down: under a
+  light header the colophon became the heaviest block on the page. A
+  dark header to match it was turned down too: it outweighs the draft
+  below it and borrows the look of a state portal.
 - **Mail leaves from the reader's program, not from the server**
   (17.11.2026, `app/utils/contact.ts`): the server sends no mail, and
   whoever wants an answer writes one. „No contact form" stood here until
