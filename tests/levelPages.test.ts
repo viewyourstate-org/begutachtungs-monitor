@@ -170,9 +170,9 @@ describe('the pages\' words', () => {
     expect(words).not.toMatch(/https?:/)
   })
 
-  it('lead under the open drafts to the whole list', () => {
-    expect(BUND_BLOCKS_DE.drafts.all).toEqual({ label: 'Alle Entwürfe des Bundes, auch abgeschlossene', href: BUND_DRAFTS_PATH })
-    expect(LAENDER_BLOCKS_DE.drafts.all).toEqual({ label: 'Alle Entwürfe der Länder, auch abgeschlossene', href: LAENDER_DRAFTS_PATH })
+  it('lead from the page\'s head to the whole list, by its short name', () => {
+    expect(BUND_BLOCKS_DE.drafts.all).toEqual({ label: 'Alle Entwürfe', href: BUND_DRAFTS_PATH })
+    expect(LAENDER_BLOCKS_DE.drafts.all).toEqual({ label: 'Alle Entwürfe', href: LAENDER_DRAFTS_PATH })
   })
 
   it('give each level a search title of its own and its group on /wege', () => {

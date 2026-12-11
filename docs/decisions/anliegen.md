@@ -188,8 +188,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   11.12.2026; `LEVEL_SECTION_NAME_DE`): on `/bund`, `/eu`, `/laender`,
   `/wege` and `/suche` the heading „Bund", „EU" or „Länder" stands right
   above, so the lists read „Entwürfe" and „Anliegen" (the EU's „Vorhaben"
-  and „Anliegen"). Where the name stands alone, the page's H1 and title, a
-  back link, „Alle … auch abgeschlossene", it is the full one
+  and „Anliegen"), and the head's link to the whole list „Alle Entwürfe"
+  (11.12.2026; „Alle Entwürfe des Bundes, auch abgeschlossene" until
+  then). Where the name stands alone, the page's H1 and title, a back
+  link, it is the full one
   (`LEVEL_PAGE_NAME_DE`). The list's address is `/bund/anliegen`
   since 10.12.2026 (`BUND_ANLIEGEN_PATH`; `/anliegen` until then, which now
   answers 301), and an Anliegen's page keeps `/anliegen/<gp>/<kind>/<nr>`

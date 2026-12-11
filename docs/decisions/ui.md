@@ -675,10 +675,10 @@ the reasoning in full stands in that component's header comment.
   the first block: it would take in the Anliegen, a way of their own
   (`/wege`), and clash with „Wo am meisten mitgeredet wurde"; and not the
   stations as blocks of their own, which named one task twice. The whole
-  list, „Alle Entwürfe des Bundes, auch abgeschlossene", stands in the
+  list, „Alle Entwürfe", stands in the
   page's head, above the link to `/wege`: it spans every block, and at
-  the end of „Stellung nehmen" its „abgeschlossene" contradicted the
-  block; in „Was aus den Entwürfen wurde" it would stand beside the
+  the end of „Stellung nehmen" it led to closed drafts the block is not
+  about; in „Was aus den Entwürfen wurde" it would stand beside the
   ranking's „Alle … Ministerialentwürfe", nearly the same list.
   `/laender`: in the page's head the whole list, the way to `/wege` and
   the choice „Land", the chips of the Länder's lists

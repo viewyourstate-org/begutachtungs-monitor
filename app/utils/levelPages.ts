@@ -69,7 +69,7 @@ import {
   EU_COUNTRY_PATH,
   EU_VORHABEN_PATH,
   LAENDER_DRAFTS_PATH,
-  LEVEL_PAGE_NAME_DE,
+  LEVEL_SECTION_NAME_DE,
   type SiteLevel,
 } from '#shared/utils/levelPaths'
 import { WEGE_NAME_STEM_DE } from '#shared/utils/pageNames'
@@ -169,12 +169,16 @@ const OPEN_EMPTY_NEXT_DE = 'Neue Entwürfe erscheinen hier, sobald sie zur Begut
 const ENACTED_NOUN_DE = { bund: `Entwürfe im ${GAZETTE_NAME.bund}`, land: `Entwürfe im ${GAZETTE_NAME.land}` } as const
 
 /**
- * The link to the whole list: „Alle Entwürfe des Bundes, auch
- * abgeschlossene". In the level page's head (11.12.2026), above the way
- * to `/wege`: it spans every block of the page, open and closed.
+ * The link to the whole list: „Alle Entwürfe". In the level page's head
+ * (11.12.2026), above the way to `/wege`: it spans every block of the
+ * page, open and closed. The list's short name, as under a level's
+ * heading (`LEVEL_SECTION_NAME_DE`): the H1 „Bund" or „Länder" stands
+ * right above, and „Alle 15 offenen Entwürfe" further down already says
+ * what sets the open ones apart. Until 11.12.2026 „Alle Entwürfe des
+ * Bundes, auch abgeschlossene".
  */
 function allDraftsDe(path: typeof BUND_DRAFTS_PATH | typeof LAENDER_DRAFTS_PATH): { label: string; href: string } {
-  return { label: `Alle ${LEVEL_PAGE_NAME_DE[path]}, auch abgeschlossene`, href: path }
+  return { label: `Alle ${LEVEL_SECTION_NAME_DE[path]}`, href: path }
 }
 
 /**
