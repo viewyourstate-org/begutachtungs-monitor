@@ -31,9 +31,9 @@
  * two answers now, as they are two pages, so an old link's `?quellen=` is
  * neither read nor carried on, and every answer stands.
  *
- * BEFORE A TERM (11.12.2026): under the hint, the lists the answers come
- * from, a column per level in the answers' order, each a link to its list
- * (`searchGroupPlainLink`). The empty page was the homepage's field
+ * BEFORE A TERM (11.12.2026): the answers' frame, a section per level
+ * under the same headings, and in it the lists the answers come from, each
+ * a link to its list (`searchGroupPlainLink`). The empty page was the homepage's field
  * without its tiles; now it shows where the answers will come from and
  * says the one search it does not do, the Bund's full text. Links only, no
  * counts: nothing to load, so nothing that can fail.
@@ -112,31 +112,25 @@ useSeoMeta({ robots: () => (query.value ? 'noindex' : undefined) })
       <p v-if="!query" class="mt-4 text-sm text-ink-muted">{{ SEARCH_DE.hint }}</p>
     </header>
 
-    <section v-if="!query" aria-labelledby="suche-listen" class="mt-12">
-      <h2 id="suche-listen" class="text-lg font-semibold">{{ SEARCH_DE.lists.heading }}</h2>
-      <div class="mt-4 grid gap-6 md:grid-cols-3">
-        <div v-for="{ level, heading, groups } in SEARCH_LEVELS" :key="level">
-          <h3 class="font-semibold text-ink">{{ heading }}</h3>
-          <ul role="list" class="mt-1 space-y-1 text-sm">
-            <li v-for="group in groups" :key="group.id">
-              <NuxtLink :to="searchGroupPlainLink(group)" class="inline-flex min-h-target items-center py-1 link-quiet">{{ group.heading }}</NuxtLink>
-              <p v-if="group.id === 'bund-entwuerfe'" class="mb-2 text-ink-muted">{{ SEARCH_DE.lists.fullText }}</p>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <template v-if="query">
-      <section v-for="{ level, heading } in SEARCH_LEVELS" :key="level" :aria-labelledby="`suche-${level}`" class="page-section">
-        <h2 :id="`suche-${level}`" class="section-heading">{{ heading }}</h2>
+    <!-- One frame for both states (11.12.2026): a section per level, in
+         the answers' order. Before a term, its lists as links; with one,
+         their answers. -->
+    <section v-for="{ level, heading, groups } in SEARCH_LEVELS" :key="level" :aria-labelledby="`suche-${level}`" class="page-section">
+      <h2 :id="`suche-${level}`" class="section-heading">{{ heading }}</h2>
+      <template v-if="query">
         <SearchEuGroup v-if="level === 'eu'" :query="query" />
         <template v-else-if="level === 'bund'">
           <SearchDraftsGroup :query="query" :group="searchGroup('bund-entwuerfe')" :sources="SEARCH_DRAFT_SOURCES['bund-entwuerfe']" />
           <SearchAnliegenGroup :query="query" />
         </template>
         <SearchDraftsGroup v-else :query="query" :group="searchGroup('laender-entwuerfe')" :sources="SEARCH_DRAFT_SOURCES['laender-entwuerfe']" />
-      </section>
-    </template>
+      </template>
+      <ul v-else role="list" class="mt-4 space-y-1">
+        <li v-for="group in groups" :key="group.id">
+          <NuxtLink :to="searchGroupPlainLink(group)" class="inline-flex min-h-target items-center py-1 font-semibold link-quiet">{{ group.heading }}</NuxtLink>
+          <p v-if="group.id === 'bund-entwuerfe'" class="mb-2 text-sm text-ink-muted">{{ SEARCH_DE.lists.fullText }}</p>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

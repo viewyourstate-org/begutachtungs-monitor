@@ -67,12 +67,11 @@ export const SEARCH_DE = {
   field: 'Entwürfe und Anliegen durchsuchen',
   submit: 'Suchen',
   /**
-   * Before a term, under the hint: the lists the answers come from, by level
-   * as the answers stand (11.12.2026), so the empty page shows the answer's
-   * shape and where each list lives.
+   * Before a term, under each level's heading: the lists the answers come
+   * from (11.12.2026), so the empty page shows the answer's shape and where
+   * each list lives.
    */
   lists: {
-    heading: 'Die Suche antwortet aus diesen Listen',
     /** Under the Bund's drafts: the one search this page does not do. */
     fullText: 'Im Volltext der laufenden Begutachtungen sucht nur die Liste selbst.',
   },

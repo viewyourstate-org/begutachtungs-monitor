@@ -587,8 +587,8 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     the answer, not set by a watcher, so the server render and hydration
     agree.
   - **Before a term the page lists where the answers come from** (11.12.2026):
-    a column per level in the answers' order, each list's name a link to
-    it without a term, and under the Bund's drafts the one search this page
+    the answers' frame, a section per level under the same headings, and in
+    it each list's name as a link to it without a term, and under the Bund's drafts the one search this page
     does not do, the full text. Links only, no counts, so nothing loads and
     nothing can fail. Rejected: example terms as links, because choosing
     them is an editorial act and a term that stops matching leads to an
