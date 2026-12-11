@@ -144,7 +144,7 @@ bullets of CLAUDE.md in full: each carries its condition.
   `privacy.ts` needs the steps CLAUDE.md names, not tests alone, and what is
   named changes only with the maintainer.
 - **Third parties, storage, counting:** a resource from a third party at
-  runtime, a cookie besides `quellen`, anything kept in the reader's
+  runtime, any cookie, anything kept in the reader's
   browser, anything counted per visitor?
 - **Private information:** personal data, credentials, e-mail addresses,
   server details, anything from `private/`, and any name, quote or

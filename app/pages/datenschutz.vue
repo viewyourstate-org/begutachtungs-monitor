@@ -414,7 +414,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 
     <ProseSection id="version" heading="Stand">
       <p>
-        5. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        11. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>
