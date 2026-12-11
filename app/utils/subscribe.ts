@@ -28,11 +28,6 @@ export function subscribeLineLabelDe(source: SourceCode): string {
   return source === 'bund' ? 'Fristen des Bundes abonnieren' : `Fristen des Landes ${SOURCE_NAME[source]} abonnieren`
 }
 
-/** A source's name in a row: „Bund", „Land Tirol". */
-export function subscribeSourceNameDe(source: SourceCode): string {
-  return source === 'bund' ? 'Bund' : `Land ${SOURCE_NAME[source]}`
-}
-
 export const SUBSCRIBE_DE = {
   /** The link on a page of several sources. */
   link: 'Fristen abonnieren: Kalender oder RSS',

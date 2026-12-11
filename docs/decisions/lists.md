@@ -245,8 +245,17 @@ filters and spans, the homepage and the site search. What an entry holds, and th
 - **Subscriptions have a page; a list carries its own source's line**
   (maintainer, 11.12.2026; `/abonnieren`, `SubscribeLinks`,
   `app/utils/subscribe.ts`). `/abonnieren` holds every source's calendar
-  and feed, a section with an anchor each, and says what each kind of link
-  does; `/ueber#subscribe` points there. The Bund's list and a Land's list
+  and feed, links first, one row per source in four groups (Bund,
+  Ministerien, Länder, Parlament), each row with its anchor, and says at
+  its end what each kind of link does; `/ueber#subscribe` points there.
+  The ministries are those that sent a draft within the last twelve months
+  (`shared/utils/subscribeMinistries.ts`): the period's list still names
+  the ministries of the government before, whose feeds stay empty, and no
+  list of current ministries is kept. A ministry has RSS only. Rejected: a
+  builder that chooses sources before it shows links. The feeds are one
+  per source, never mixed, so it would only filter a list that fits a
+  screen; it pays only if feeds could be combined, which is the
+  maintainer's decision. The Bund's list and a Land's list
   carry their source's three links in one line, nothing to open, under a
   label that names the source in the title's words („Fristen des Landes
   Burgenland abonnieren", „Fristen des Bundes abonnieren"; „Fristen
