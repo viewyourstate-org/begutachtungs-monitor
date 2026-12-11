@@ -218,13 +218,28 @@ holds, and the other areas: `docs/decisions.md`.
   `/documents/` for every program and sets `Crawl-delay: 1`; the page of
   running Begutachtungen is not excluded, the drafts' documents lie in
   that folder and are read for the Erläuterungen and the references to EU
-  and federal law. It keeps reading while the Land is asked, as the other
-  two (maintainer, 05.12.2026).
+  and federal law. It kept reading while the Land was asked, as the other
+  two (maintainer, 05.12.2026). The Land said yes (auf Anfrage,
+  11.12.2026): the exclusion is meant for search engines and AI bots, the
+  path is not blocked, and the monitor may fetch the documents, on one
+  condition. It fetches only a URL that a public page of the Land links
+  at that moment. An outdated version is replaced by hand there and can
+  stay reachable for a while after it is no longer linked; the condition
+  keeps such a version from spreading. The reader holds it: it takes a
+  draft's documents from the list it has just read (`sources.ts`, never a
+  stored URL), and a draft gone from that list is gone in the monitor too.
+  A document's URL carries an id and a timestamp, so a new version is a
+  new URL and the stored copy of the old one is not served for it. A
+  reader of the page per Gesetzesvorhaben takes its URLs from that page
+  the same way. Whether the content may be reused the answer leaves open.
 - **The archive job obeys `robots.txt`** (maintainer, 05.12.2026;
   `deploy/bin/laender-archive.mjs`). It is the one part that is a robot
   beyond argument: scheduled, in bulk, storing copies. It reads each
   host's file once a run and fetches nothing the file excludes: today
-  everything on Kärnten's host and Vorarlberg's `/documents/`. Both Länder
+  everything on Kärnten's host and Vorarlberg's `/documents/`. Vorarlberg's
+  yes to the reader (above) leaves this as it is: a job that stores copies
+  is what its reason, versions that are no longer linked, speaks against
+  (maintainer, 11.12.2026). Both Länder
   keep those documents online themselves, Kärnten in its archive,
   Vorarlberg on its page per Gesetzesvorhaben; the archive was built for
   the Länder that delete. A file that does not answer excludes nothing, as
