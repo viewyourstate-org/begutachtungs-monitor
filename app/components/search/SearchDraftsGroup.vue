@@ -31,6 +31,7 @@ import type { ArtChoice } from '~/utils/draftFilters'
 import { useFullTextSearch } from '~/composables/useFullTextSearch'
 import { LAND_NAME } from '#shared/utils/laender'
 import { gapLabelDe } from '#shared/utils/gaps'
+import { risSource } from '#shared/utils/provenance'
 import type { ListBoxStatus } from '~/utils/listState'
 import { SEARCH_DE, SEARCH_HITS_SHOWN, hitOfEntry, searchGroupLink, type SearchGroup } from '~/utils/siteSearch'
 
@@ -63,6 +64,9 @@ const {
 } = await useFullTextSearch(filters, computed(() => false), entries, ref<ArtChoice>(''), bund)
 const fullTextHits = computed(() => fullTextExtraEntries.value.map(hitOfEntry))
 const fullTextId = `${props.group.id}-volltext`
+/* Whether a passage stands anywhere in this answer, on the rows above or in
+ * the box: then the full text's credit line stands, as on the list. */
+const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h.snippet !== null))
 
 const headingId = `suche-${props.group.id}`
 /* The list's box states, as its page has them: loading until the lead
@@ -134,6 +138,10 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         </ListBox>
         <p v-else-if="fullTextInList" class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.allAbove }}</p>
         <p v-else class="mt-3 text-sm text-ink-secondary">{{ SEARCH_DE.fullText.none(query, fullTextCorpus) }}</p>
+        <!-- The passages are RIS's documents, the marking ours (the list's
+             rule, 10.12.2026): the line covers the passages on the rows
+             above as well. -->
+        <SectionCredits v-if="fullTextQuotes" :sources="[risSource('Fundstellen')]" />
       </template>
     </section>
   </section>
