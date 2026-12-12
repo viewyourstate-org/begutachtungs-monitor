@@ -1549,7 +1549,12 @@ the reasoning in full stands in that component's header comment.
   Textgegenüberstellung in its row, the Stellungnahmen in „Veröffentlichung";
   where no Frist is named, the Begutachtung's frame keeps what the Land
   gives and ends in „Begutachtungsfrist" holding the gap
-  (`landFristGapRows`). Not a row: a sentence that stands in place of a
+  (`landFristGapRows`). Erläuterungen the monitor cannot read are a row
+  „Erläuterungen" holding the gap and the document it looked in
+  (`ExplanationsGapRow`, the Ministerium's and the Land's alike): „Gesucht
+  im Entwurf ↗" where that document is the draft itself, never its whole
+  title, which repeated the page's and carried „(Erläuterungen)" right
+  under „keine Erläuterungen". Not a row: a sentence that stands in place of a
   whole block that could not load (a comparison, the Erläuterungen, a list
   of Stellungnahmen „Gerade nicht abrufbar"), and a note inside a
   comparison at the paragraph it concerns. Carried to the Länder pages on

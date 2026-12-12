@@ -32,7 +32,7 @@ export async function landExplanations(land: LandCode, detail: LandDraftRecord):
  */
 const readCachedLandExplanations = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<LandExplanationsResponse>> => landExplanations(land, detail),
-  { name: 'land-explanations-3', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
+  { name: 'land-explanations-4', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
 )
 
 export async function cachedLandExplanations(land: LandCode, number: string, detail: LandDraftRecord): Promise<LandExplanationsResponse> {

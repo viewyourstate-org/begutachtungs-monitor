@@ -582,8 +582,12 @@ export interface LandTextDocument {
 export interface LandExplanationsResponse {
   available: boolean
   unavailableReason: string | null
-  /** The PDF they were read from. */
-  document: { label: string; url: string } | null
+  /**
+   * The PDF they were read from. `draft`: the document is the draft itself,
+   * the Land filing no Erläuterungen of their own (Tirol), so a page names it
+   * „Entwurf" and not by its title, which repeats the page's (12.12.2026).
+   */
+  document: { label: string; url: string; draft?: true } | null
   /** „Land Oberösterreich". */
   publisher: string
   /** Whether the Land headed a general part itself („Allgemeiner Teil", „Allgemeines"). */

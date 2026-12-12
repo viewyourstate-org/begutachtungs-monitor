@@ -46,12 +46,12 @@ const foldedParagraphs = computed(() => fold.value.folded.filter((i) => i.kind =
       Die Erläuterungen werden geladen …
     </p>
     <GapNote v-else-if="status === 'error' || !data" kind="unavailable" text="die Erläuterungen." class="text-sm text-ink-secondary" />
-    <template v-else-if="!data.available || !items.length">
-      <GapNote :text="data.unavailableReason ?? 'Nicht lesbar: Einen allgemeinen Teil der Erläuterungen fand der Monitor nicht.'" class="text-sm text-ink-secondary" />
-      <p v-if="data.document" class="mt-3 text-xs text-ink-muted">
-        <ExternalLink :href="data.document.url" class="link-quiet">{{ data.document.label }}</ExternalLink>
-      </p>
-    </template>
+    <!-- What the monitor cannot read, a person can: the gap and the document looked in, one row (`ExplanationsGapRow`). -->
+    <ExplanationsGapRow
+      v-else-if="!data.available || !items.length"
+      :reason="data.unavailableReason ?? 'Nicht lesbar: Einen allgemeinen Teil der Erläuterungen fand der Monitor nicht.'"
+      :document="data.document"
+    />
     <template v-else>
       <p v-if="!data.labelled" class="mb-3 text-sm text-ink-muted">
         Das Land gliedert diese Erläuterungen nicht selbst; wo der allgemeine Teil endet, haben wir abgegrenzt.

@@ -121,14 +121,10 @@ const loadAnnouncement = computed(() => {
 
     <GapNote v-else-if="status === 'error' || !data" kind="unavailable" text="die Erläuterungen." class="text-sm text-ink-secondary" />
 
-    <template v-else-if="!data.available">
-      <GapNote :text="data.unavailableReason" class="text-sm text-ink-secondary" />
-      <!-- What we cannot read, a human can: the document is linked even
-           when nothing stands here. -->
-      <p v-if="data.document" class="mt-3 text-xs text-ink-muted">
-        <ExternalLink :href="data.document.url" class="link-quiet">{{ data.document.label }}</ExternalLink>
-      </p>
-    </template>
+    <!-- What we cannot read, a human can: the gap and the document, one
+         row (`ExplanationsGapRow`), the document linked even when nothing
+         stands here. -->
+    <ExplanationsGapRow v-else-if="!data.available" :reason="data.unavailableReason ?? ''" :document="data.document" />
 
     <template v-else>
       <!-- The caveat stands ABOVE the text, the source below it: one says how

@@ -291,6 +291,8 @@ describe('the draft\'s own Erläuterungen, never the Vorlage\'s (20.11.2026)', (
     const read = await readLandExplanations('ktn', { draft: { title: 'Kärntner Beispielgesetz', documents: [doc('Entwurf', 'entwurf'), ...vorlageDocs] } }, async () => new Uint8Array(), pagesOf)
     expect(pagesRead).not.toContain('https://www.ktn.gv.at/DE/repos/files/rv-erl.pdf')
     expect(read.response.document?.url).toBe('https://www.ktn.gv.at/DE/repos/files/entwurf.pdf')
+    // The draft itself, so the page names it „Entwurf", not by a title that repeats its own (12.12.2026).
+    expect(read.response.document?.draft).toBe(true)
     // „In den Dokumenten des Landes fand der Monitor keine Erläuterungen" until
     // 21.11.2026: true, and loose — the record lists readable ones, the
     // Vorlage's. Said of the draft, and of the list, which proves no absence elsewhere.
