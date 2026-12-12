@@ -71,6 +71,7 @@ onUnmounted(() => clearTimeout(timer))
 const landName = computed(() => LAND_NAME[props.land])
 const law = computed(() => data.value?.law ?? null)
 const heading = computed(() => (law.value ? landLawName(law.value) : 'Landesgesetz'))
+const lawTerm = computed(() => (law.value ? landLawTerm(law.value) : null))
 const citeAs = computed(() => (law.value ? `${law.value.nr} (${landName.value})` : ''))
 /* The law's address in the comparison API (`LandLawDiffSection`): its page's own. */
 const lawNumber = computed(() => `lgbl/${props.year}/${props.nr}`)
@@ -143,7 +144,7 @@ useSeoMeta({
         </p>
       </DraftHeader>
     </template>
-    <template #state="{ data: detail }">
+    <template #state>
       <!-- What is known about a Begutachtung before the law stands once,
            as the card's first station (`landLawBegutachtungFacts`): pale
            where none took place or none can be told. -->
@@ -154,12 +155,11 @@ useSeoMeta({
         :comparison-anchors="comparisonAnchors"
         :link="allRoutesLink(wegHref('landesgesetz-ohne-entwurf'))"
       >
-        <!-- What the station's „ohne Begutachtung" or „kein Entwurf
-             zugeordnet" rests on, opening in place (`landLawTerm`); none
-             where the station gives its reason itself. -->
-        <template v-if="landLawTerm(detail.law)" #footer>
+        <!-- The word the list files the law under, opening in place
+             (`landLawTerm`); none for a law before the register's reach. -->
+        <template v-if="lawTerm" #footer>
           <div class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
-            <TermNote :term="landLawTerm(detail.law)!" />
+            <TermNote :term="lawTerm" />
           </div>
         </template>
       </ProcedureCard>

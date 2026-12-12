@@ -13,6 +13,7 @@ import { gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CONSOLIDATION_DAYS } from '#shared/utils/laender'
 import type { BgblLawsResponse, LandCode, LandLaw } from '#shared/types'
 import { fassungFacts, type FassungFact } from './geltendeFassung'
+import { choiceAdmitsLandLaw } from './draftFilters'
 import type { TermKey } from './terms'
 
 /**
@@ -74,17 +75,17 @@ export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | '
 }
 
 /**
- * The note under the law's card (`TermNote`), only where the station says
- * the words it explains (12.12.2026): „ohne Begutachtung", and „kein
- * Entwurf im Register des Landes zugeordnet" for a Land whose Landtag
- * documents the monitor does not read. Every other station gives its reason
- * itself; a note about a word the page does not show only confused.
+ * The note under the law's card (`TermNote`): the word the list files the law
+ * under, explained on its page (`docs/decisions/ui.md`, „A list's notes state,
+ * they do not explain"). „ohne Begutachtung" where the evidence says so;
+ * „ohne zugeordneten Entwurf" for every other law the list's option of that
+ * name holds (`choiceAdmitsLandLaw`, the one decision for both); none for a
+ * law before the register's reach, which the list calls a plain
+ * „Landesgesetz" and whose station says why (12.12.2026).
  */
-export function landLawTerm(law: Pick<LandLaw, 'begutachtung' | 'registerCovers'>): TermKey | null {
-  const b = law.begutachtung
-  if (b.kind === 'none') return 'ohne-begutachtung-land'
-  if (b.kind === 'silent' && (b.reason === 'unsupported' || b.reason === 'register-reach') && law.registerCovers === true) return 'kein-entwurf-zugeordnet'
-  return null
+export function landLawTerm(law: Pick<LandLaw, 'begutachtung' | 'registerCovers' | 'route'>): TermKey | null {
+  if (law.begutachtung.kind === 'none') return 'ohne-begutachtung-land'
+  return choiceAdmitsLandLaw('ohne-landesgesetz', law) ? 'ohne-zugeordneten-entwurf' : null
 }
 
 /**

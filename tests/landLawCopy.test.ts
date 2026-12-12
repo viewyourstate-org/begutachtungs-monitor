@@ -53,21 +53,22 @@ describe('landLawBegutachtungFacts', () => {
   })
 })
 
-describe('landLawTerm', () => {
-  it('explains only words the station shows (12.12.2026)', () => {
-    for (const land of LAND_CODES) for (const b of ALL) for (const covers of [true, false, null]) {
-      const term = landLawTerm({ begutachtung: b, registerCovers: covers })
-      const s = landLawBegutachtungFacts({ land, route: null, begutachtung: b, registerCovers: covers }).facts.join(' · ')
-      if (term === 'ohne-begutachtung-land') expect(s).toContain('ohne Begutachtung')
-      else if (term === 'kein-entwurf-zugeordnet') expect(s).toContain('kein Entwurf im Register des Landes zugeordnet')
-      else expect(term).toBeNull()
+describe('landLawTerm (12.12.2026)', () => {
+  it('explains the word the list files the law under, and only that', async () => {
+    const { choiceAdmitsLandLaw } = await import('../app/utils/draftFilters')
+    for (const b of ALL) for (const r of [route('vorlage'), route('antrag'), null]) for (const covers of [true, false, null]) {
+      const law = { begutachtung: b, registerCovers: covers, route: r }
+      const term = landLawTerm(law)
+      expect(term === 'ohne-begutachtung-land').toBe(b.kind === 'none')
+      expect(term === 'ohne-zugeordneten-entwurf').toBe(b.kind !== 'none' && choiceAdmitsLandLaw('ohne-landesgesetz', law))
       if (term) expect(TERMS[term].label).toMatch(/„.+“/)
     }
   })
 
-  it('leaves a law beyond the register\'s reach without a note: its station says why', () => {
-    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: false })).toBeNull()
-    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: true })).toBe('kein-entwurf-zugeordnet')
+  it('leaves a law before the register\'s reach without a note: the list calls it „Landesgesetz", its station says why', () => {
+    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: false, route: null })).toBeNull()
+    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: true, route: null })).toBe('ohne-zugeordneten-entwurf')
+    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'similar-draft' }, registerCovers: true, route: null })).toBe('ohne-zugeordneten-entwurf')
   })
 })
 

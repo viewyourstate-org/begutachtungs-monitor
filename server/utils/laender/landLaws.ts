@@ -212,7 +212,7 @@ export function hasSimilarDraft(law: { titel: string; datum: string }, decidedAt
  * The classification
  * ------------------------------------------------------------------ */
 
-/** The Länder whose sources can carry a Begutachtung statement per law. */
+/** The Länder whose sources can carry a Begutachtung statement per law; `TERMS['ohne-zugeordneten-entwurf']` names them in its copy. */
 export const STATEMENT_LANDS: ReadonlySet<LandCode> = new Set(['sbg'])
 
 /** What is known about one law when it is classified. */
