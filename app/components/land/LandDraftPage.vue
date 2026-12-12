@@ -9,7 +9,7 @@ import { LAND_HOST, LAND_NAME, LAND_PUBLICATION_NOTE, landDraftPath, landPublish
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
-import { landFristElsewhere, landFristElsewhereRows, landTguDocument } from '~/utils/landDraftFacts'
+import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument } from '~/utils/landDraftFacts'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
@@ -137,8 +137,9 @@ const amends = computed(() => {
 /* A Textgegenüberstellung the Land published in a form the monitor does
    not read yet (Kärnten, Tirol, 23.10.2026): said so, never „keine". */
 const tguDocument = computed(() => landTguDocument(draft.value?.documents ?? []))
-/* That document as a row of the frame (08.12.2026, maintainer): it exists,
-   linked where it stands, so no gap sentence (`landDraftFacts.ts`). */
+/* That document as a row of the frame (08.12.2026, maintainer): linked
+   where it stands; where the monitor finds none among the documents, the
+   row holds that gap (12.12.2026, `landDraftFacts.ts`). */
 const TGU_ROW: Fact[] = [{ key: 'tgu', title: 'Textgegenüberstellung des Landes' }]
 
 /* The span of a reckoned Frist, as the Land's letter writes it. */
@@ -158,6 +159,8 @@ const fristFacts = computed<Fact[]>(() => {
  * `landFristElsewhere`): on the Landtag's page, the draft's own. */
 const fristElsewhere = computed(() => !!draft.value && landFristElsewhere(draft.value))
 const fristElsewhereFacts = computed<Fact[]>(() => (draft.value ? landFristElsewhereRows(draft.value) : []))
+/* No Frist the Land names, and none elsewhere: the frame with the gap in the Frist's row (`landFristGapRows`). */
+const fristGapRows = computed(() => (draft.value ? landFristGapRows(draft.value) : null))
 
 const stationList = computed(() =>
   draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons) : [])
@@ -358,12 +361,14 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              summary and before the documents (22.10.2026). -->
         <LandLawDiffSection v-if="hasTgu" :land="land" :number="number" from="geltend" to="entwurf" :cite-as="citeAs" :kind="draft?.kind" />
         <PageSubsection v-else-if="amends" id="gegenueberstellung" heading="Was ändert der Entwurf?">
-          <FactList v-if="tguDocument" :facts="TGU_ROW">
+          <!-- Found or not, the row of the frame: where it is not found, its
+               value is the gap (12.12.2026). -->
+          <FactList :facts="TGU_ROW">
             <template #value-tgu>
-              <p>im Dokument <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
+              <p v-if="tguDocument">im Dokument <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
+              <GapNote v-else kind="unreadable" text="der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht." />
             </template>
           </FactList>
-          <GapNote v-else kind="unreadable" text="Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Textgegenüberstellung." class="text-sm text-ink-secondary" />
         </PageSubsection>
         <!-- The Land's reasons, after what the draft changes — the order of
              the Ministerialentwurf's page. -->
@@ -392,18 +397,21 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              measured on the Bund's drafts, and a Land's Frist has no
              yardstick of its own (`docs/decisions/framing.md`). -->
         <div v-if="fristFacts.length">
-          <FactList :facts="fristFacts" />
-          <!-- A Frist the monitor reckoned from the Land's cover letter
-               (Kärnten's Verordnungen, `ktnVoLetter`): measured against the
-               drafts where page and letter both speak, it can be off by two
-               days — said, so the date above is read as what it is. The
-               Land's gap: it names no day. -->
-          <GapNote v-if="detail.draft.deadlineFrom" kind="notPublished" class="mt-3 text-sm text-ink-secondary">
-            Einen Tag nennt das Land nicht. Es ersucht um Stellungnahme innerhalb von
-            {{ WEEKS_DE[detail.draft.deadlineFrom.weeks] ?? detail.draft.deadlineFrom.weeks }} Wochen ab Zustellung
-            seines Schreibens vom {{ formatDateDe(detail.draft.deadlineFrom.letterDate) }}. Das Ende der Frist ist
-            danach gerechnet und kann um ein, zwei Tage abweichen.
-          </GapNote>
+          <FactList :facts="fristFacts">
+            <!-- A Frist the monitor reckoned from the Land's cover letter
+                 (Kärnten's Verordnungen, `ktnVoLetter`): measured against the
+                 drafts where page and letter both speak, it can be off by two
+                 days — said under the Frist's row, so the date is read as
+                 what it is. The Land's gap: it names no day. -->
+            <template v-if="detail.draft.deadlineFrom" #after-frist>
+              <GapNote kind="notPublished" class="mt-1 text-ink-secondary">
+                Einen Tag nennt das Land nicht. Es ersucht um Stellungnahme innerhalb von
+                {{ WEEKS_DE[detail.draft.deadlineFrom.weeks] ?? detail.draft.deadlineFrom.weeks }} Wochen ab Zustellung
+                seines Schreibens vom {{ formatDateDe(detail.draft.deadlineFrom.letterDate) }}. Das Ende der Frist ist
+                danach gerechnet und kann um ein, zwei Tage abweichen.
+              </GapNote>
+            </template>
+          </FactList>
           <!-- A reckoned Frist is the monitor's own claim, said as the
                median is under a Ministerialentwurf's bar. -->
           <SectionCredits :sources="[]" :marked="false" :own="detail.draft.deadlineFrom ? 'Berechnung' : undefined">
@@ -430,49 +438,29 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
           </SectionCredits>
         </div>
-        <!-- Tirol's Verordnungen (`fristUnknown: 'notPublished'`, and a cached `true`): the register they are
-             published in has no field for the Frist, and the documents'
-             dates are as often the Verordnung's own deadlines. Its own
-             branch, apart from the reckoned-Frist sentence above: tied
-             to it, „nennt das Land nicht mehr" stood under every Frist
-             that was shown (24.10.2026). The date it was published is a
-             fact; the missing Frist is the Land's gap. -->
-        <p v-else-if="detail.draft.fristUnknown" class="text-sm text-ink-secondary">
-          <template v-if="detail.draft.startedAt">Im Informationsregister veröffentlicht am {{ formatDateDe(detail.draft.startedAt) }}. </template>
-          <GapNote as="span" kind="notPublished">
-            Eine Frist nennt das Land im Informationsregister nicht; wenn überhaupt, steht sie im
-            Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch
-            offen ist, sagt der Monitor deshalb nicht.
-          </GapNote>
+        <!-- No Frist the Land names (`landFristGapRows`, 12.12.2026): what
+             it does give — Tirol's day in the register, a closed draft's
+             start, the Landtag that runs it (Kärnten, § 18a K-LTGO) — and
+             the Frist's row holding the Land's gap. Until then each case
+             was a paragraph of its own. -->
+        <div v-else-if="fristGapRows">
+          <FactList :facts="fristGapRows">
+            <template v-for="r in fristGapRows.filter((row) => row.gap)" :key="r.key" #[`value-${r.key}`]>
+              <GapNote :kind="r.gap!.kind" :text="r.gap!.text" />
+            </template>
+          </FactList>
           <!-- The way to file, which the door card above gives only for
                a running Frist (24.10.2026). -->
-          <template v-if="detail.filing.kind === 'email'">
+          <p v-if="detail.draft.fristUnknown && detail.filing.kind === 'email'" class="mt-3 text-sm text-ink-secondary">
             Stellungnahmen nimmt <template v-if="detail.filing.recipient">das {{ detail.filing.recipient }}</template><template v-else>das Land</template>
             per E-Mail an <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a> entgegen.
-          </template>
-        </p>
-        <!-- A closed draft read from a register keeps its start and not
-             its Frist (Salzburg); Kärnten's archive keeps neither. Said,
-             not left blank. -->
-        <p v-else-if="detail.draft.startedAt" class="text-sm text-ink-secondary">
-          In Begutachtung gegangen am {{ formatDateDe(detail.draft.startedAt) }}.
-          <GapNote as="span" kind="notPublished" text="Die Frist nennt das Land nicht mehr." />
-        </p>
-        <!-- The Landtag's own Begutachtung (`runBy`, Kärnten § 18a K-LTGO):
-             its committee sent an Antrag out through the Verfassungsdienst,
-             and the date that places it is that decision, read off the
-             president's letter — never a Regierungsvorlage, which an
-             Antrag does not have. Who runs it is a fact; the missing dates
-             are the Land's gap. -->
-        <p v-else-if="detail.draft.runBy === 'landtag'" class="text-sm text-ink-secondary">
-          Diese Begutachtung führt der Landtag: Sein Ausschuss hat den Antrag<template v-if="detail.draft.placedAt">
-            am {{ formatDateDe(detail.draft.placedAt) }}</template> in Begutachtung geschickt, versandt hat ihn der
-          Verfassungsdienst.
-          <GapNote as="span" kind="notPublished" text="Beginn und Frist nennt das Land nicht." />
-        </p>
-        <GapNote v-else kind="notPublished" class="text-sm text-ink-secondary">
-          Weder Beginn noch Frist dieser Begutachtung nennt das Land<template v-if="detail.draft.placedAt">; in der Liste steht der Entwurf beim Datum seiner Regierungsvorlage</template>.
-        </GapNote>
+          </p>
+          <!-- A frame, so the credit line its siblings have. -->
+          <SectionCredits :sources="[]" :marked="false">
+            <span>Quelle: Land {{ landName }}</span>
+            <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
+          </SectionCredits>
+        </div>
 
         <LandStatements
           :statements="detail.statements"

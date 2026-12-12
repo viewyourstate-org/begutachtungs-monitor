@@ -4,7 +4,7 @@
  * and which draft gets it.
  */
 import { describe, expect, it } from 'vitest'
-import { landFristElsewhere, landFristElsewhereRows, landTguDocument } from '../app/utils/landDraftFacts'
+import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -50,5 +50,39 @@ describe('noeStatementsPlace — Niederösterreich’s Stellungnahmen by the dra
     expect(gesetz.statementsGap).toBeNull()
     expect(gesetz.statementsElsewhere?.href).toBe('https://noe-landtag.gv.at/gegenstaende')
     expect(noeStatementsPlace('verordnung')).toEqual({ statementsGap: 'Nicht im Monitor: die Stellungnahmen zu diesem Entwurf.', statementsElsewhere: null })
+  })
+})
+
+describe('landFristGapRows — no Frist the Land names: the gap in the Frist’s row', () => {
+  const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: null, ...over }) as Parameters<typeof landFristGapRows>[0]
+  const keys = (rows: ReturnType<typeof landFristGapRows>) => rows?.map((r) => [r.key, r.gap?.kind ?? r.text])
+
+  it('stands only where no Frist stands and none stands elsewhere', () => {
+    expect(landFristGapRows(draft({ deadline: '2026-12-20' }))).toBeNull()
+    expect(landFristGapRows(draft({ fristUnknown: 'outOfScope' }))).toBeNull()
+    expect(landFristGapRows(draft({ startedAt: '2026-11-20', fristGap: 'outOfScope' }))).toBeNull()
+  })
+
+  it('keeps what the Land gives and ends in the Frist’s row', () => {
+    // Tirol's register: the day it was published there.
+    expect(keys(landFristGapRows(draft({ fristUnknown: 'notPublished', startedAt: '2026-11-20' })))).toEqual([
+      ['veroeffentlicht', 'am 20.11.2026 im Informationsregister'],
+      ['frist', 'notPublished'],
+    ])
+    // A closed draft from a register: its start.
+    expect(keys(landFristGapRows(draft({ startedAt: '2026-03-02' })))).toEqual([
+      ['beginn', 'am 02.03.2026'],
+      ['frist', 'notPublished'],
+    ])
+    // Kärnten's Landtag runs it.
+    const landtag = landFristGapRows(draft({ runBy: 'landtag', placedAt: '2026-05-06' }))!
+    expect(landtag[0]).toMatchObject({ key: 'gefuehrt', title: 'Geführt von' })
+    expect(landtag[0]!.text).toContain('am 06.05.2026 in Begutachtung geschickt')
+    expect(landtag[1]!.gap).toEqual({ kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist.' })
+    // Neither.
+    expect(landFristGapRows(draft({}))).toEqual([
+      { key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist dieser Begutachtung.' } },
+    ])
+    expect(landFristGapRows(draft({ placedAt: '2026-05-06' }))![0]!.gap!.text).toContain('beim Datum seiner Regierungsvorlage')
   })
 })

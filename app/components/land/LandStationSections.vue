@@ -4,6 +4,7 @@ import type { Fact } from '~/components/ui/FactList.vue'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { LandStationView } from '~/utils/landStationView'
 import { citeLineDe } from '#shared/utils/citations'
+import type { GapKind } from '#shared/utils/gaps'
 import { formatDateDe } from '#shared/utils/format'
 import { landtagPairOf, landVoteGapDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
@@ -106,11 +107,28 @@ const rvFacts = computed<Fact[]>(() => {
       // Kärnten dates its Vorlage by the government's sitting, not by its arrival (`kaernten.ts`).
       ? [{ key: 'eingelangt', title: props.land === 'ktn' ? 'Beschlossen von der Landesregierung' : 'Eingelangt im Landtag', text: span ? `${formatDateDe(step.date)}, ${span}` : formatDateDe(step.date) }]
       : []),
-    // Only where it links the Vorlage or names it: „Die Vorlage: Regierungsvorlage" alone repeats the heading.
-    ...(step.url || vorlageName.value ? [{ key: 'vorlage', title: 'Die Vorlage' }] : []),
+    // Always: it links the Vorlage, names it, or holds why it has no link
+    // (`vorlageGap`). Never „Regierungsvorlage" alone, which repeats the heading.
+    { key: 'vorlage', title: 'Die Vorlage' },
   ]
 })
+/* Why the Vorlage's row has no link, in that row (12.12.2026: until then a
+   sentence under the frame). A link RIS gives that does not land on this
+   Vorlage (Kärnten, Steiermark) is not offered: „nicht verlinkt" would be
+   untrue there. A link RIS does not give proves no absence: the sentence
+   names what RIS lacks and takes no lead word. A step without its text
+   (Tirol lists the Vorlage's document only some days after it): no
+   comparison, and the row says why. */
+const vorlageGap = computed<{ kind?: GapKind; text: string } | null>(() => {
+  if (rvStep.value?.url) return null
+  const withheld = withheldLinkDe('zur Regierungsvorlage')
+  if (withheld) return { kind: 'outOfScope', text: withheld }
+  if (fromRis.value) return { text: 'Die Regierungsvorlage ist im RIS nicht verlinkt.' }
+  return { kind: 'unreadable', text: 'ihren Text fand der Monitor nicht; mit dem Entwurf vergleicht er sie deshalb nicht.' }
+})
+const VORLAGE_ROW: Fact[] = [{ key: 'vorlage', title: 'Die Vorlage' }]
 const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
+const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
 /* The frame of „Im Landtag", in „Im Parlament"'s order: where it stands,
    how it came in (a law's page, where that is no Vorlage), the committee,
@@ -161,10 +179,7 @@ const landtagPair = computed(() => landtagPairOf(props.comparisons))
 const toLgbl = computed(() => landFirstTextToLgbl(props.comparisons))
 const kundmachung = computed(() => props.view.lgbl?.kundmachung ?? null)
 /* A Kundmachung the rail marks reached whose number the record does not give: its day, where it has one. */
-const unnamedLgblFacts = computed<Fact[]>(() => {
-  const date = props.view.lgbl && !props.view.lgbl.kundmachung ? props.view.lgbl.date : null
-  return date ? [{ key: 'kundgemacht', title: 'Kundgemacht', text: `am ${formatDateDe(date)}` }] : []
-})
+const unnamedLgblDate = computed(() => (props.view.lgbl && !props.view.lgbl.kundmachung ? props.view.lgbl.date : null))
 /* Why a link RIS gives is not offered (`LandLawRoute.withheld`): it does not land on this item. */
 function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): string | null {
   const w = props.law?.route?.withheld
@@ -179,42 +194,31 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
   <DetailSection v-if="view.rv" :id="SECTION_ID.rv" heading="Die Regierungsvorlage">
     <!-- The frame and the sentence that says what it lacks are one block. -->
     <div v-if="rvStep">
-      <FactList v-if="rvFacts.length" :facts="rvFacts">
+      <FactList :facts="rvFacts">
         <template #value-vorlage>
           <ExternalLink v-if="rvStep.url" :href="rvStep.url" class="link-inline">
             Regierungsvorlage<template v-if="vorlageName">, {{ vorlageName }}</template>
           </ExternalLink>
-          <template v-else>
-            Regierungsvorlage<template v-if="vorlageName">, {{ vorlageName }}</template>
-          </template>
+          <p v-else-if="vorlageName">Regierungsvorlage, {{ vorlageName }}</p>
+          <GapNote v-if="vorlageGap" :kind="vorlageGap.kind" :text="vorlageGap.text" :class="vorlageName ? 'text-ink-secondary' : ''" />
         </template>
       </FactList>
       <!-- The Vorlage's facts are the record's, credited as under „Im
            Landtag" (06.12.2026): on a law's page they stood under that
            credit until they had a section of their own. -->
-      <SectionCredits v-if="rvFacts.length" :sources="[]" :marked="false">
+      <SectionCredits :sources="[]" :marked="false">
         <span>{{ recordCreditDe }}</span>
       </SectionCredits>
-      <!-- A link RIS does not give proves no absence (docs/decisions/ui.md,
-           the gap rule): the sentence names what RIS lacks and takes no
-           lead word. -->
-      <!-- A link RIS gives that does not land on this Vorlage (Kärnten,
-           Steiermark) is not offered, and the page says why: „nicht
-           verlinkt" would be untrue there. -->
-      <GapNote v-if="!rvStep.url && withheldLinkDe('zur Regierungsvorlage')" kind="outOfScope" :text="withheldLinkDe('zur Regierungsvorlage')!" class="mt-4 text-sm text-ink-secondary" />
-      <p v-else-if="!rvStep.url && fromRis" class="mt-4 text-sm text-ink-secondary">
-        Die Regierungsvorlage ist im RIS nicht verlinkt.
-      </p>
-      <!-- A step without its text (Tirol lists the Vorlage's document only
-           some days after it): no comparison, and the page says why. A
-           record that lists no document proves no absence. -->
-      <GapNote v-else-if="!rvStep.url" kind="unreadable" text="Den Text der Regierungsvorlage fand der Monitor nicht; mit dem Entwurf vergleicht er sie deshalb nicht." class="mt-4 text-sm text-ink-secondary" />
     </div>
     <!-- The rail marks the Vorlage reached (a later station is), and the
-         record the monitor reads lists none (06.12.2026): the section says
-         so, rather than the rail's row standing without one. A record that
-         lists no document proves no absence. -->
-    <GapNote v-else kind="unreadable" text="Die Regierungsvorlage fand der Monitor in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht." class="text-sm text-ink-secondary" />
+         record the monitor reads lists none (06.12.2026): the Vorlage's
+         row says so (12.12.2026), rather than the rail's row standing
+         without one. A record that lists no document proves no absence. -->
+    <FactList v-else :facts="VORLAGE_ROW">
+      <template #value-vorlage>
+        <GapNote kind="unreadable" text="der Monitor fand sie in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht." />
+      </template>
+    </FactList>
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
     <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :against="landtagPair" />
@@ -316,14 +320,18 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
        or on a law's page RIS itself. -->
   <DetailSection v-if="view.lgbl" :id="SECTION_ID.lgbl" heading="Im Landesgesetzblatt">
     <!-- The rail marks the Kundmachung reached and the record gives its
-         day without its number (06.12.2026): the section says so, rather
+         day without its number (06.12.2026): the row says so (12.12.2026), rather
          than the row standing without one. -->
     <div v-if="!kundmachung">
-      <FactList v-if="unnamedLgblFacts.length" :facts="unnamedLgblFacts" />
-      <SectionCredits v-if="unnamedLgblFacts.length" :sources="[]" :marked="false">
+      <FactList :facts="UNNAMED_LGBL_ROW">
+        <template #value-kundgemacht>
+          <p v-if="unnamedLgblDate">am {{ formatDateDe(unnamedLgblDate) }}</p>
+          <GapNote kind="unreadable" text="die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht." :class="unnamedLgblDate ? 'text-ink-secondary' : ''" />
+        </template>
+      </FactList>
+      <SectionCredits v-if="unnamedLgblDate" :sources="[]" :marked="false">
         <span>{{ recordCreditDe }}</span>
       </SectionCredits>
-      <GapNote kind="unreadable" text="Die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht." :class="['text-sm text-ink-secondary', unnamedLgblFacts.length ? 'mt-4' : '']" />
     </div>
     <!-- The frame and the sentence that says whose finding it is are one block. -->
     <div v-else>

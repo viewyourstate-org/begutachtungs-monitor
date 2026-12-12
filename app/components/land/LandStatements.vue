@@ -92,19 +92,23 @@ const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlichu
 
 <template>
   <PageSubsection heading="Stellungnahmen">
-    <!-- They exist, at a place the Land names: a row saying where, with
-         the link (08.12.2026, maintainer; `docs/decisions/ui.md`). -->
-    <FactList v-if="statementsElsewhere" :facts="ELSEWHERE_ROW">
+    <!-- Where they stand, as a row: at a place the Land names, with the
+         link (08.12.2026, maintainer; `docs/decisions/ui.md`), or the gap
+         that says why none are shown (12.12.2026: until then a sentence
+         alone under the heading). -->
+    <FactList v-if="statementsElsewhere || statementsGap || (statements === null && !statementsUrl)" :facts="ELSEWHERE_ROW">
       <template #value-veroeffentlicht>
-        <p>{{ statementsElsewhere.before }}<ExternalLink :href="statementsElsewhere.href" class="link-inline">{{ statementsElsewhere.label }}</ExternalLink>{{ statementsElsewhere.after }}</p>
+        <p v-if="statementsElsewhere">{{ statementsElsewhere.before }}<ExternalLink :href="statementsElsewhere.href" class="link-inline">{{ statementsElsewhere.label }}</ExternalLink>{{ statementsElsewhere.after }}</p>
+        <GapNote v-else-if="statementsGap" :text="statementsGap" />
+        <GapNote v-else kind="notPublished" text="das Land veröffentlicht sie zu diesem Entwurf nicht." />
       </template>
     </FactList>
-    <GapNote v-else-if="statementsGap" :text="statementsGap" class="text-sm text-ink-secondary" />
-    <GapNote v-else-if="statements === null && statementsUrl" kind="unavailable" class="text-sm text-ink-secondary">
+    <!-- The Land's page could not be read just now: the list's own state,
+         in the list's place, as for any list that did not load. -->
+    <GapNote v-else-if="statements === null" kind="unavailable" class="text-sm text-ink-secondary">
       die Stellungnahmen –
-      <ExternalLink :href="statementsUrl" class="link-inline font-medium">beim Land nachsehen</ExternalLink>.
+      <ExternalLink :href="statementsUrl!" class="link-inline font-medium">beim Land nachsehen</ExternalLink>.
     </GapNote>
-    <GapNote v-else-if="statements === null" kind="notPublished" text="Stellungnahmen zu diesem Entwurf veröffentlicht das Land nicht." class="text-sm text-ink-secondary" />
     <!-- On the list's own sheet (16.11.2026), as the Bund's empty states
          (`RvStatements`): the card that would hold the rows holds the
          sentence, and the Land's publication rule under it. -->

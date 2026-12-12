@@ -1538,6 +1538,22 @@ the reasoning in full stands in that component's header comment.
   monitor does not follow and no single place shows. Every row of this
   kind keeps the rule above it, „Say what cannot be shown": the row says
   where the thing is, so nothing is silent.
+- **On a detail page, a gap is a row of its step's frame** (maintainer,
+  12.12.2026). The gap sentence stands as the value of the row where the
+  missing thing would stand, under a title that names it, never as a
+  paragraph between the frame and the next block, where it „just floated
+  around". A note that qualifies a fact (a Frist reckoned from a letter)
+  stands under that fact's row (`FactList`'s `after-<key>` slot). Where a
+  row already exists for the thing, the gap takes it: the Vorlage's link
+  in „Die Vorlage", the Landesgesetzblatt's number in „Kundgemacht", the
+  Textgegenüberstellung in its row, the Stellungnahmen in „Veröffentlichung";
+  where no Frist is named, the Begutachtung's frame keeps what the Land
+  gives and ends in „Begutachtungsfrist" holding the gap
+  (`landFristGapRows`). Not a row: a sentence that stands in place of a
+  whole block that could not load (a comparison, the Erläuterungen, a list
+  of Stellungnahmen „Gerade nicht abrufbar"), and a note inside a
+  comparison at the paragraph it concerns. Carried to the Länder pages on
+  12.12.2026; the Bund's drafts and the EU pages follow.
 - **A request that failed as a whole is one gap sentence** (06.12.2026,
   `LaenderFailedNote`). The Länder come in one answer that carries each
   Land's state; when that answer does not come at all (the browser's
