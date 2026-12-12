@@ -48,9 +48,13 @@ function vorlageLabel(label: string): string {
   return label.replace(/,\s*(?:eingebracht|beschlossen in der .+)$/, '')
 }
 
-/** A text whose step files Anlagen apart: counted, so the comparison says it compares without them (`annexesUnread`). */
+/** A text whose step files Anlagen apart: carried, so the comparison says it compares without them and links each (`annexesUnread`). */
 function withAnnexes(source: TextSource, step: LandProcedureStep): TextSource {
-  return step.annexes?.length ? { ...source, annexes: step.annexes.length } : source
+  const annexes = (step.annexes ?? []).flatMap((a) => {
+    const url = safeExternalUrl(a.url)
+    return url ? [{ label: a.label, url }] : []
+  })
+  return annexes.length ? { ...source, annexes } : source
 }
 
 /** The texts of a draft's stations. `pagesOf`: how their PDFs are read — the comparison hands in the cached read (`pdfPagesService.ts`). */

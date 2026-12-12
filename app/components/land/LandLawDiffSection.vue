@@ -321,13 +321,21 @@ const unshownLaws = computed(() => [...new Set([...unshownByLaw.value.keys(), ..
 const droppedNote = computed(() => annexDroppedPagesNote(data.value?.droppedPages ?? 0))
 /* Anlagen a text's record files as documents of their own, which no reader
    opens (`annexesUnread`, 12.12.2026: Tirol's 2026-271 and 2026-277): said
-   above the list, so a list without them is not read as all that changed. */
-const annexNote = computed(() => {
+   above the list, so a list without them is not read as all that changed,
+   and each linked under its text, so the reader reaches what is not
+   compared (maintainer, 12.12.2026; a count per side until then). */
+const annexSides = computed(() => {
   const a = data.value?.annexesUnread
-  if (!a) return null
-  const sides = [[props.from, a.from], [props.to, a.to]].filter(([, n]) => Number(n) > 0).map(([s, n]) => `${LABEL[s as LandTextStation]} ${n}`)
-  return gapDe('outOfScope', `die Anlagen, die neben dem Gesetzestext als eigene Dokumente stehen (${sides.join(', ')}). Verglichen ist der Gesetzestext ohne sie.`)
+  if (!a) return []
+  return ([[props.from, a.from], [props.to, a.to]] as const)
+    .filter(([, refs]) => refs.length)
+    .map(([station, refs]) => ({ station, label: LABEL[station], refs: refs.map((r) => ({ url: r.url, name: annexName(r.label) })) }))
 })
+const ANNEX_NOTE_DE = gapDe('outOfScope', 'Anlagen, die als eigene Dokumente neben dem Gesetzestext stehen. Verglichen ist der Gesetzestext ohne sie.')
+/* „Anlage 1" from „Regierungsvorlage/Anlage 1" or „Gesetz nach Beschlussfassung … - Anlage 1"; the whole title where it names none. */
+function annexName(label: string): string {
+  return /\bAnlage\b.*$/.exec(label)?.[0].trim() ?? label
+}
 /* The numbers §§ move to, per group (26.10.2026): a § struck or withheld
    under such a number is the one in force there, „§ 33 (alt)" — beside
    „§ 34 → § 33" it read as the same §. Not narrowed by a search. */
@@ -449,7 +457,15 @@ const hasUnits = computed(() => units.value.length > 0)
            Begutachtung (2023-16039 and 2024-16064, LGBl. Nr. 95/2024). The
            one sentence that stays above, in the Bund's form for a warning
            that what follows may be misread. -->
-      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || annexNote || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, annexNote, renumberNote, reasoningGap]" class="mb-4">
+      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, reasoningGap]" class="mb-4">
+        <!-- The Anlagen not compared: the gap, then each text's Anlagen as links. -->
+        <div v-if="annexSides.length">
+          <GapNote :text="ANNEX_NOTE_DE" />
+          <p v-for="side in annexSides" :key="side.station">
+            {{ side.label }}:
+            <template v-for="(r, i) in side.refs" :key="r.url"><template v-if="i > 0">, </template><ExternalLink :href="r.url" class="link-inline">{{ r.name }}</ExternalLink></template>
+          </p>
+        </div>
         <p v-if="data.sharedWith.length">
           Dieselbe Kundmachung setzt auch
           <template v-for="(other, i) in data.sharedWith" :key="other.path"><template v-if="i > 0">{{ i === data.sharedWith.length - 1 ? ' und ' : ', ' }}</template>den Entwurf

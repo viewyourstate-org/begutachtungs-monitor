@@ -244,6 +244,9 @@ export type LandFiling =
   | { kind: 'document'; in?: string }
 
 /** One step after the Begutachtung, as the Land lists it (OÖ: „Im Landtag"). */
+/** An Anlage a record files as a document of its own: its title as the record gives it, and its address. */
+export interface LandAnnexRef { label: string; url: string }
+
 export interface LandProcedureStep {
   date: string | null
   label: string
@@ -268,9 +271,10 @@ export interface LandProcedureStep {
    * The Anlagen of the step's text that the record files as documents of
    * their own (Tirol, 12.12.2026: „Regierungsvorlage/Anlage 1", „Gesetz nach
    * Beschlussfassung im Landtag am … - Anlage 1"). Not read: a comparison of
-   * the text says it compares the text without them (`annexesUnread`).
+   * the text says it compares the text without them and links each
+   * (`annexesUnread`).
    */
-  annexes?: { label: string; url: string }[]
+  annexes?: LandAnnexRef[]
 }
 
 /**
@@ -435,10 +439,11 @@ export interface LandLawDiffResponse {
   droppedPages?: number
   /**
    * Anlagen of either text filed as documents of their own and not read
-   * (`LandProcedureStep.annexes`, 12.12.2026), counted per side: the page
-   * says the comparison is of the law text without them. Absent where none.
+   * (`LandProcedureStep.annexes`, 12.12.2026), per side: the page says the
+   * comparison is of the law text without them, and links each, so the
+   * reader reaches what is not compared. Absent where none.
    */
-  annexesUnread?: { from: number; to: number }
+  annexesUnread?: { from: LandAnnexRef[]; to: LandAnnexRef[] }
   /**
    * Laws the draft enacts anew whose text the Textgegenüberstellung does
    * not print — Kärnten's Artikel without an instruction (26.10.2026). Each

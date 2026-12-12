@@ -89,7 +89,7 @@ export async function compareLandTexts(
   const read = await Promise.all([a.read(), b.read()])
   const texts = compareReadTexts(from, to, read, [a.document, b.document])
   // Anlagen filed apart, which neither reader opens (`LandProcedureStep.annexes`): said, never dropped unsaid.
-  const compared = texts.available && (a.annexes || b.annexes) ? { ...texts, annexesUnread: { from: a.annexes ?? 0, to: b.annexes ?? 0 } } : texts
+  const compared = texts.available && (a.annexes || b.annexes) ? { ...texts, annexesUnread: { from: a.annexes ?? [], to: b.annexes ?? [] } } : texts
   if (!compared.available) return whole(compared)
   const stage = detail.draft.stage
   // The other drafts in the same Kundmachung are a warning above the list:
@@ -203,7 +203,9 @@ const readLandComparison = defineCachedFunction(
       const sources = textSources(land, detail)
       const stage = detail.draft.stage
       const kundmachung = stage && stage !== 'unknown' ? stage.detail ?? '' : ''
-      return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${sources[from]?.document.url ?? ''}|${sources[to]?.document.url ?? ''}`)
+      // And the Anlagen filed apart (12.12.2026): the answer links them (`annexesUnread`).
+      const annexes = [sources[from], sources[to]].flatMap((s) => s?.annexes ?? []).map((a) => a.url).join(' ')
+      return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${sources[from]?.document.url ?? ''}|${sources[to]?.document.url ?? ''}${annexes ? `|${annexes}` : ''}`)
     },
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,

@@ -4,7 +4,7 @@
  * comparison of a Land's draft goes through (`landLawDiffService`).
  */
 import { gapDe } from '#shared/utils/gaps'
-import type { LandDocument, LandTextDocument } from '#shared/types'
+import type { LandAnnexRef, LandDocument, LandTextDocument } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import type { LawUnit } from '../../lawtext/lawUnits'
 import { upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream/fetch'
@@ -59,8 +59,8 @@ export function notADraft(read: ReadText): boolean {
 export interface TextSource {
   document: LandTextDocument
   read: () => Promise<ReadText>
-  /** How many Anlagen of the text stand apart and are not read (`LandProcedureStep.annexes`). */
-  annexes?: number
+  /** The Anlagen of the text that stand apart and are not read (`LandProcedureStep.annexes`). */
+  annexes?: LandAnnexRef[]
 }
 
 /**

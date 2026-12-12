@@ -105,8 +105,8 @@ describe('Tirol\'s record names the decided text at the plenary\'s step', () => 
     expect(plenary.annexes).toEqual([{ label: `${DECIDED} - Anlage 1`, url: tirolDocumentUrl(RECORD, `${DECIDED} - Anlage 1`) }])
     expect(r.procedure.find((s) => s.station === 'rv')!.annexes).toEqual([{ label: 'Regierungsvorlage/Anlage 1', url: tirolDocumentUrl(RECORD, 'Regierungsvorlage/Anlage 1') }])
     const t = textSources('t', { draft: { documents: [], stage: r.stage }, procedure: r.procedure, landtag: r.landtag } as never)
-    expect(t.rv?.annexes).toBe(1)
-    expect(t.plenum?.annexes).toBe(1)
+    expect(t.rv?.annexes).toEqual(r.procedure.find((s) => s.station === 'rv')!.annexes)
+    expect(t.plenum?.annexes).toEqual(plenary.annexes)
   })
 })
 
