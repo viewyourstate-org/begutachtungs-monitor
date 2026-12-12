@@ -47,8 +47,6 @@
  * focused element or an anchor jump above it. On a short screen (a phone
  * held sideways, a laptop at 400 % zoom) a fixed button would cover a fifth
  * of it, so there it stands at the end of the page, below the footer.
- * The wrapper carries the footer's white (12.12.2026, maintainer): it is
- * the page's last strip, and the beige under the footer read as a gap.
  *
  * Its visible words shorten on a phone; its name stays „Feedback zum
  * Monitor", which contains them (WCAG 2.5.3).
@@ -72,7 +70,7 @@ function openDialog(event: MouseEvent) {
 </script>
 
 <template>
-  <div v-if="shown" class="site-feedback-dock bg-surface h-[calc(4.5rem+env(safe-area-inset-bottom))] print:hidden short:page-frame short:flex short:h-auto short:justify-end short:pb-6">
+  <div v-if="shown" class="site-feedback-dock h-[calc(4.5rem+env(safe-area-inset-bottom))] print:hidden short:page-frame short:flex short:h-auto short:justify-end short:pb-6">
     <UButton
       color="neutral"
       variant="outline"

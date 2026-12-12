@@ -1601,6 +1601,11 @@ the reasoning in full stands in that component's header comment.
   light header the colophon became the heaviest block on the page. A
   dark header to match it was turned down too: it outweighs the draft
   below it and borrows the look of a state portal.
+  The strip below the footer that the feedback button keeps free
+  (`SiteFeedbackButton`) carries the same white, edge to edge (maintainer,
+  12.12.2026): on the page's ground it read as a gap under the footer.
+  The layout lays one white box under both, so neither component carries
+  the other's ground.
 - **Mail leaves from the reader's program, not from the server**
   (17.11.2026, `app/utils/contact.ts`): the server sends no mail, and
   whoever wants an answer writes one. „No contact form" stood here until
