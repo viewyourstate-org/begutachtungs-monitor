@@ -10,22 +10,19 @@
  * „Auskunftspersonen" that opens its definition (`TermNote`), as the
  * Wortmeldungsart does under a debate. false: nothing, never „keine
  * Anhörung" — a report that does not mention one proves no absence.
- * null: the gap sentence, where `gap` is set (the frame of a Vorlage);
- * an Anliegen states its gaps with the step's others (`anliegenSectionGaps`).
+ * null: nothing here. On a Vorlage's page the gap is a row of the
+ * committee's frame („Auskunftspersonen", 12.12.2026); an Anliegen states
+ * it with its step's other gaps (`anliegenSectionGaps`).
  * Never a name: none travels.
  */
 import type { CommitteeHearing } from '#shared/types'
-import { COMMITTEE_HEARING_DE, committeeHeardDe, committeeHearingGap } from '~/utils/committeeHearing'
+import { COMMITTEE_HEARING_DE, committeeHeardDe } from '~/utils/committeeHearing'
 
-const props = defineProps<{
+defineProps<{
   hearing: CommitteeHearing
   /** A Petition's or Bürgerinitiative's Sammelbericht, which the committee's row does not link: the source names it. Absent where the row links the report. */
   sammelbericht?: { href: string; label: string } | null
-  /** Show the gap sentence of an unread report here. */
-  gap?: boolean
 }>()
-
-const gapNote = computed(() => (props.gap ? committeeHearingGap(props.hearing) : null))
 </script>
 
 <template>
@@ -38,5 +35,4 @@ const gapNote = computed(() => (props.gap ? committeeHearingGap(props.hearing) :
       <TermNote term="auskunftspersonen" />
     </div>
   </div>
-  <GapNote v-else-if="gapNote" :kind="gapNote.kind" :text="gapNote.text" class="mt-1 text-sm text-ink-secondary" />
 </template>

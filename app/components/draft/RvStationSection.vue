@@ -58,7 +58,7 @@ const rvCite = computed(() => {
 
 /* The wait's bar stands under the last waiting row: „Beim Ministerium" where
  * the handoff is dated, „Stand" where it is not. */
-const waitSlot = computed(() => `after-${props.view.facts.some((f) => f.key === 'ressort') ? 'ressort' : 'stand'}`)
+const waitSlot = computed(() => (!props.view.noRvBaseRate ? null : props.view.facts.some((f) => f.key === 'ressort') ? 'after-ressort' : 'after-stand'))
 /* What on the frame is ours, and which „Methode" opens under the credit
  * line (14.11.2026, `SectionCredits` `#method`; until then links to
  * /so-funktionierts):
@@ -93,6 +93,8 @@ const motionNote = computed(() => {
   const p = props.draft.motionPath
   return !!p && (!props.view.viaMotion || p.duringFrist)
 })
+/* Whether anything explains the verdict under „Stand": only beside a verdict, never beside a Vorlage or a running Frist. */
+const verdictNotes = computed(() => !props.draft.enactment && !props.draft.active && !!(props.view.context || props.view.motionCheck || motionNote.value))
 
 /* „In 298 d.B. genannt" (14.11.2026): the quote is the Vorlage's
  * Erläuterungen — a free work, the Vorlage's station — beside the Verlauf
@@ -117,16 +119,16 @@ const sources = computed(() =>
          the same form and the same weight (framing rule). Rows only:
          the box carries facts, never prose (the reason the prose box
          went on 18.09.2026), so whatever explains a row stands under
-         the frame, in the section's free text.
+         that row (`after-<key>`; under the frame until 12.12.2026).
 
          `id="ergebnis"` stays on the frame: the anchor is in circulation.
 
          No Stellungnahmen count here: the section above IS that number
          (18.09.2026). ME→RV is 1:n, so a split draft's further Vorlagen
          get a row (4 of 132 in the GP-XXVIII corpus). -->
-    <!-- The frame and the sentences that explain its verdict are one
-           block: the section body spaces blocks, not the frame's notes.
-         `empty:hidden`: with neither, the block would still take a gap. -->
+    <!-- The frame and its credit line are one block: the section body
+         spaces blocks. `empty:hidden`: with neither, the block would
+         still take a gap. -->
     <div class="empty:hidden">
       <FactList
         v-if="view.facts.length"
@@ -177,8 +179,27 @@ const sources = computed(() =>
         <!-- How long the draft has waited, against how long the last
              closed period waited (`RvWaitBar`), its marks labelled at
              the bar. -->
-        <template v-if="view.noRvBaseRate" #[waitSlot]>
-          <RvWaitBar :deadline="draft.deadline" :rate="view.noRvBaseRate" />
+        <!-- What explains the verdict, under its row „Stand" (12.12.2026:
+             until then a block under the frame): what is open, how far the
+             search for a motion reaches, a motion that carried part of the
+             text or was filed during the Frist, or for „genannt" why no
+             comparison follows. Then, where the handoff has no date, the
+             wait's bar, which hangs under „Stand" too. -->
+        <template v-if="verdictNotes || waitSlot === 'after-stand'" #after-stand>
+          <div v-if="verdictNotes" class="mt-1 space-y-2 text-ink-secondary">
+            <GapNote v-if="view.context" :text="view.context" />
+            <GapNote v-if="view.motionCheck" :text="view.motionCheck" />
+            <MotionPathNote
+              v-if="motionNote && draft.motionPath"
+              :path="draft.motionPath"
+              :gp="draft.gp"
+              :deadline="draft.deadline"
+            />
+          </div>
+          <RvWaitBar v-if="waitSlot === 'after-stand'" :deadline="draft.deadline" :rate="view.noRvBaseRate!" />
+        </template>
+        <template v-if="waitSlot === 'after-ressort'" #after-ressort>
+          <RvWaitBar :deadline="draft.deadline" :rate="view.noRvBaseRate!" />
         </template>
         <!-- „In 298 d.B. genannt" (14.11.2026): another draft's
              Vorlage names this one. The frame carries the state, never
@@ -232,21 +253,6 @@ const sources = computed(() =>
           <MethodAntragZuordnung :path="draft.motionPath" :also="draft.motionAlsoCarries" />
         </template>
       </SectionCredits>
-      <!-- What explains the frame's verdict: what is open, how far the
-           search for a motion reaches, a motion that carried part of the
-           text or was filed during the Frist, or for „genannt" why no
-           comparison follows. -->
-      <div v-if="!draft.enactment && !draft.active && (view.context || view.motionCheck || motionNote)" class="mt-4 space-y-2">
-        <GapNote v-if="view.context" :text="view.context" class="text-sm text-ink-secondary" />
-        <GapNote v-if="view.motionCheck" :text="view.motionCheck" class="text-sm text-ink-secondary" />
-        <MotionPathNote
-          v-if="motionNote && draft.motionPath"
-          :path="draft.motionPath"
-          :gp="draft.gp"
-          :deadline="draft.deadline"
-          :class="view.context ? 'pt-1' : ''"
-        />
-      </div>
     </div>
     <!-- The accountability core: what became of the draft, § by §, both
          ways — changed and unchanged alike (framing rule). Only

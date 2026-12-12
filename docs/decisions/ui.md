@@ -1557,8 +1557,13 @@ the reasoning in full stands in that component's header comment.
   under „keine Erläuterungen". Not a row: a sentence that stands in place of a
   whole block that could not load (a comparison, the Erläuterungen, a list
   of Stellungnahmen „Gerade nicht abrufbar"), and a note inside a
-  comparison at the paragraph it concerns. Carried to the Länder pages on
-  12.12.2026; the Bund's drafts and the EU pages follow.
+  comparison at the paragraph it concerns. On the Bund's drafts: a Vorlage
+  whose record could not be read is a row „Verlauf" beside „Stand"; what
+  explains the verdict „Bisher keine Regierungsvorlage" (what is open, how
+  far the search for a motion reaches, a partial motion route) stands
+  under „Stand"; an unread committee report's hearing is a row
+  „Auskunftspersonen", as on an Anliegen's page. Carried to the Länder
+  pages and the Bund's drafts on 12.12.2026; the EU pages follow.
 - **A request that failed as a whole is one gap sentence** (06.12.2026,
   `LaenderFailedNote`). The Länder come in one answer that carries each
   Land's state; when that answer does not come at all (the browser's
