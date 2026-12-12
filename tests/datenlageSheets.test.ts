@@ -188,7 +188,7 @@ describe('the legend and the fold of each sheet', () => {
     expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 38, partial: 22, none: 15, publishedNone: 14, derived: 6, publishedPart: 5, partialNone: 8, closed: 2 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
-    expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 4, publishedNone: 1 })
+    expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
     // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is
     // „für Programme gesperrt“, the rest read in full. The Steiermark's three cells of its
@@ -196,9 +196,9 @@ describe('the legend and the fold of each sheet', () => {
     // A Volksbegehren's Unterstützung moved from „liest es nicht" to „teilweise" on 08.12.2026:
     // the monitor reads its total from the Beilage. „Wer einbringt" of a Petition in either
     // chamber read whole the same day (the member by name and Klub): two „publishedPart" became „published".
-    // 11.12.2026: the three names of private persons and the two counts of whom a committee
-    // asked read whole, the rule in their words.
-    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 22, partial: 4, partialNone: 13, none: 17, publishedPart: 4, publishedNone: 9, closed: 29 })
+    // 11.12.2026: the three names of private persons read whole, the rule in their words; whom
+    // a committee asked stays a part (review, 12.12.2026: organisations are not told apart yet).
+    expect(counts(DATENLAGE_ANLIEGEN_SHEET)).toEqual({ published: 20, partial: 4, partialNone: 13, none: 17, publishedPart: 6, publishedNone: 9, closed: 29 })
   })
 
   it('draws a legend of a fill line and a frame line under their leads, and the dot alone, each with what the sheet uses (04.12.2026)', () => {
@@ -210,7 +210,7 @@ describe('the legend and the fold of each sheet', () => {
     ])
     expect(legend(DATENLAGE_EU_SHEET)).toEqual([
       ['Füllung (Quelle)', [['published', 'veröffentlicht'], ['partial', 'teilweise veröffentlicht']]],
-      ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedNone', 'liest es nicht']]],
+      ['Rahmen (Monitor)', [['published', 'liest, was es gibt'], ['publishedPart', 'liest einen Teil davon'], ['publishedNone', 'liest es nicht']]],
     ])
     // Both kinds of white: one entry, named by both.
     expect(legend(DATENLAGE_ANLIEGEN_SHEET)).toEqual([
@@ -275,7 +275,7 @@ describe('the legend and the fold of each sheet', () => {
     // in every Land before it came (05.12.2026), and brought the first „für Programme
     // gesperrt", Kärnten's.
     expect(used(DATENLAGE_DRAFT_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'closed', 'derived']], ['frame', ['readAll', 'readPart', 'readNone']]])
-    expect(used(DATENLAGE_EU_SHEET)).toEqual([['fill', ['published', 'partial']], ['frame', ['readAll', 'readNone']]])
+    expect(used(DATENLAGE_EU_SHEET)).toEqual([['fill', ['published', 'partial']], ['frame', ['readAll', 'readPart', 'readNone']]])
     // Nor has „Anliegen“ since the afternoon of 04.12.2026.
     expect(used(DATENLAGE_ANLIEGEN_SHEET)).toEqual([['fill', ['published', 'partial', 'none', 'closed']], ['frame', ['readAll', 'readPart', 'readNone']]])
   })
@@ -299,7 +299,7 @@ describe('the cells of „Entwürfe der EU" (brief, 03.12.2026)', () => {
   it('reads as ruled', () => {
     const marks = Object.fromEntries(Object.entries(DATENLAGE_EU_CELLS).map(([k, c]) => [k, datenlageCellMark(c)]))
     expect(marks).toEqual({
-      vorhaben: 'partial', rueckmeldungen: 'published', vorschlag: 'partial', verfahren: 'published',
+      vorhaben: 'partial', rueckmeldungen: 'published', vorschlag: 'publishedPart', verfahren: 'published',
       texte: 'publishedNone', amtsblatt: 'published', umsetzungsfrist: 'partial', gemeldet: 'partial',
     } satisfies Record<string, DatenlageMark>)
     // The old line „Der Text einer Rückmeldung" lives in the cell; no note under the table.
@@ -340,8 +340,8 @@ describe('the cells of „Anliegen" (brief, 03.12.2026)', () => {
     expect(cell('petition', 'wer')).toEqual({ source: 'published', monitor: 'all', text: 'das Mitglied mit Namen und Klub' })
     expect(cell('petition-bundesrat', 'wer')).toEqual(cell('petition', 'wer'))
     for (const row of ['petition', 'buergerinitiative']) {
-      expect(mark(row, 'stellungnahmen')).toBe('published')
-      expect(cell(row, 'stellungnahmen').text).toMatch(/^wen der Ausschuss um eine gebeten hat, als Zahl; .*Personen.*nie$/)
+      expect(mark(row, 'stellungnahmen')).toBe('publishedPart')
+      expect(cell(row, 'stellungnahmen').text).toMatch(/^wen der Ausschuss um eine gebeten hat, nur als Zahl; .*Personen/)
     }
     for (const row of ['petition', 'buergerinitiative', 'volksbegehren']) expect(cell(row, 'erledigung')).toEqual({ source: 'published', monitor: 'all' })
     expect(cell('eci', 'unterstuetzung')).toEqual({ source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` })

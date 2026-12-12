@@ -1095,7 +1095,8 @@ the reasoning in full stands in that component's header comment.
   Teil davon" and „liest es nicht" mean a reader that is missing, and
   the legend says „bisher" (maintainer, 11.12.2026). A cell the monitor
   leaves out by its own rule (a private person's name, a statement's
-  text it only links, rows one press of „Weitere … lesen" away) reads
+  text it only links, rows behind „Weitere … lesen" up to the ceiling the
+  cell names) reads
   whole, and its words name the rule („Privatpersonen nennt der Monitor
   nie"). A tie the source does not publish (which Vorlage belongs to a
   draft, a proposal's number in the Commission's portal) is the source's

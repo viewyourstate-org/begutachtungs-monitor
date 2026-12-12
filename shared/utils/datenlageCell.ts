@@ -25,10 +25,11 @@
  *    the monitor reads what there is (`all`), a part of it, or nothing of it.
  *    A part or nothing is the monitor's own gap: work not done yet
  *    (maintainer, 11.12.2026). What the monitor leaves out by its own rule
- *    (a private person's name, a statement's text it only links, rows one
- *    press away) is `all`, and the cell's words name the rule. A gap of the
- *    source (a tie to the draft it does not publish) is `partial`, never
- *    the monitor's frame.
+ *    (a private person's name, a statement's text it only links, rows
+ *    behind „Weitere … lesen" up to a ceiling the words name) is `all`, and
+ *    the cell's words name the rule. A gap of the source (a tie to the
+ *    draft it does not publish) is `partial` in the fill; whether the
+ *    monitor reads what there is stays the frame's answer.
  *  - `none`: the source does not publish it; `derived` where the monitor
  *    works it out itself.
  *  - `closed`: published for people, programs shut out (the source's
@@ -216,7 +217,7 @@ export const DATENLAGE_KEY_GROUPS: readonly { key: 'fill' | 'frame' | 'unsaid'; 
     key: 'frame',
     heading: 'Der Rahmen: was der Monitor davon liest',
     entries: [
-      { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest alles, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln nicht zeigt, etwa Namen von Privatpersonen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'all' },
+      { key: 'readAll', mark: 'published', label: 'liest, was es gibt', meaning: 'Der Monitor liest, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln auslässt, etwa Namen von Privatpersonen oder Texte, die er nur verlinkt, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'all' },
       { key: 'readPart', mark: 'publishedPart', label: 'liest einen Teil davon', meaning: 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.', uses: (c) => datenlageCellMonitor(c) === 'part' },
       { key: 'readNone', mark: 'publishedNone', label: 'liest es nicht', meaning: 'Der Monitor liest es bisher nicht; der Leser dafür fehlt noch.', uses: (c) => datenlageCellMonitor(c) === 'none' },
     ],

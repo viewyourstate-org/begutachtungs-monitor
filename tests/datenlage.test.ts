@@ -339,7 +339,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
         ['nicht veröffentlicht, vom Monitor selbst zugeordnet', 'Die Quelle nennt es nicht; der Monitor schließt es aus ihren Dokumenten oder sucht es im Rechtsinformationssystem. Die Seite eines Entwurfs sagt dann, dass die Zuordnung unsere ist.'],
       ],
       [
-        ['liest, was es gibt', 'Der Monitor liest alles, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln nicht zeigt, etwa Namen von Privatpersonen, steht dabei.'],
+        ['liest, was es gibt', 'Der Monitor liest, was die Quelle dazu veröffentlicht. Was er nach seinen Regeln auslässt, etwa Namen von Privatpersonen oder Texte, die er nur verlinkt, steht dabei.'],
         ['liest einen Teil davon', 'Der Monitor liest bisher nur einen Teil davon; welchen, steht dabei.'],
         ['liest es nicht', 'Der Monitor liest es bisher nicht; der Leser dafür fehlt noch.'],
       ],

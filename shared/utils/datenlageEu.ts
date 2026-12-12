@@ -80,9 +80,9 @@ export const DATENLAGE_EU_CELLS: Readonly<Record<DatenlageEuStep, DatenlageCell>
     text: `die neuesten ${n(EU_FEEDBACK_AUTO_PAGES * EU_FEEDBACK_PAGE_SIZE)} je Frist, weitere auf Anforderung bis ${n(EU_FEEDBACK_MAX_PAGES * EU_FEEDBACK_PAGE_SIZE)}; den Text einer Rückmeldung verlinkt der Monitor im Portal`,
   },
   // `euInitiative.ts` (`notFollowedRail`); `haveYourSay.ts`, „THE JOIN IS PROVEN, NOT TRUSTED".
-  // The missing number is the portal's gap, so the fill says it (11.12.2026; `monitor: 'part'`
-  // until then).
-  vorschlag: { source: 'partial', monitor: 'all', text: 'das Portal nennt bei einem Vorhaben nicht immer die Nummer seines Vorschlags; nur wo es sie nennt, verknüpft der Monitor beide' },
+  // Not the portal's gap without proof (review, 12.12.2026): a search that answers 406
+  // joins nothing either, and how often the number is truly absent is not measured.
+  vorschlag: { source: 'published', monitor: 'part', text: 'mit einem Vorhaben verknüpft nur, wo das Portal die Nummer des Vorschlags nennt' },
   // docs/decisions/eu.md, „Only steps on the allowlist are shown"; eu-zyklus.md,
   // „Was nicht gezeigt werden kann" 6 and 7. Every step is read; the list decides which are
   // named, so the frame is whole (11.12.2026; `monitor: 'part'` until then).

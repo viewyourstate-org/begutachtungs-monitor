@@ -26,8 +26,8 @@
  *
  * THE CELLS follow the survey of 03.12.2026 and the maintainer's brief of
  * the same day: no text states a licence or a reuse; a cell „veröffentlicht"
- * read whole carries no gap (a gap of the source is `partial`, a limit of
- * the monitor `monitor: 'part'`). A source that turns programs away is
+ * read whole carries no gap (a gap of the source is `partial`, work the
+ * monitor has not done yet `monitor: 'part'`). A source that turns programs away is
  * `closed` („für Programme gesperrt"): a 403, a CAPTCHA,
  * a robots.txt that excludes programs or fails. So is a cell whose only
  * place does, also where nobody could see what people find there; its
@@ -166,8 +166,9 @@ const T = {
   forwarded: 'nach einer Weiterleitung an einen Fachausschuss fehlt oft jeder weitere Eintrag',
   // `stellungnahmen.get.ts` (list 142); AV; DA:47-49; the old block: „Das Parlament führt das
   // als freien Text, der auch einzelne Personen nennt; der Monitor zeigt nur die Zahl."
-  // Read whole since 11.12.2026: the names are left out by rule, the count is all there is.
-  requested: 'wen der Ausschuss um eine gebeten hat, als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt; Privatpersonen nennt der Monitor nie',
+  // A part, not read whole (review, 12.12.2026): the free text names organisations too,
+  // and telling them from persons is work not done, not the rule on persons.
+  requested: 'wen der Ausschuss um eine gebeten hat, nur als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt',
   // A name the monitor never shows (docs/decisions/legal.md): the source's words, then the rule.
   persons: (what: string) => `${what}; Privatpersonen nennt der Monitor nie`,
   // AV:790-794; DA:64-65; VB §5.3. The old block's last line.
@@ -182,7 +183,9 @@ const EU: Readonly<Record<'eci' | 'ep-petition', Cells>> = {
     // ECR:14-24, `ECI_DETAILS_FIELDS` (`members`, `funding` never read); the old block:
     // „Das Register nennt dazu Personen; der Monitor liest diese Angaben nicht." Read whole
     // since 11.12.2026: a limit by the monitor's own rule is no gap (`datenlageCell.ts`).
-    wer: { source: 'published', monitor: 'all', text: T.persons('das Register nennt Personen, die eine Initiative organisieren oder finanzieren') },
+    // The organisers are natural persons by law (Regulation (EU) 2019/788, Art. 5). Who
+    // finances an initiative is no answer to „Wer" (review, 12.12.2026: the words named it).
+    wer: { source: 'published', monitor: 'all', text: T.persons('das Register nennt die Personen, die eine Initiative organisieren') },
     // ECR `ECI_COUNT_FIELDS`; EBI:56-61, 156.
     unterstuetzung: { source: 'published', monitor: 'all', text: `insgesamt und aus ${EU_MEMBER_STATE_NAME_DE}` },
     // EBI:19-47; DE „The rail comes from the register's progress".
@@ -233,7 +236,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     wer: { source: 'published', monitor: 'all', text: T.presenter },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
     verlauf: { source: 'partial', monitor: 'all', text: T.forwarded },
-    stellungnahmen: { source: 'published', monitor: 'all', text: T.requested },
+    stellungnahmen: { source: 'published', monitor: 'part', text: T.requested },
     // AT:90-111; AV:797-806; DA:52-57.
     erledigung: { source: 'published', monitor: 'all' },
     folge: { source: 'none', text: T.noLaw },
@@ -245,7 +248,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
     // As the Petition; a Bürgerinitiative is carried over to the next period (AS:991-995, DA:70-72).
     verlauf: { source: 'partial', monitor: 'all', text: T.forwarded },
-    stellungnahmen: { source: 'published', monitor: 'all', text: T.requested },
+    stellungnahmen: { source: 'published', monitor: 'part', text: T.requested },
     // As the Petition: AT:90-111; AV:797-806; DA:52-57.
     erledigung: { source: 'published', monitor: 'all' },
     folge: { source: 'none', text: T.noLaw },

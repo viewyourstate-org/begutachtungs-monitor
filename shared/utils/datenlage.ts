@@ -351,7 +351,9 @@ const R = {
  * Burgenland's was read on 04.12.2026).
  * Where the Land publishes a step on a page the monitor does not read, the
  * Land publishes it and the monitor does not read it (`publishedNone`),
- * never a gap of the Land: Vorarlberg keeps closed drafts,
+ * never a gap of the Land; only a tie the Land does not publish (which
+ * Vorlage belongs to the draft) is the Land's, in the fill (11.12.2026,
+ * `datenlageCell.ts`). Vorarlberg keeps closed drafts,
  * their way and their Stellungnahmen on the page of each Gesetzesvorhaben
  * (datenlage-pruefung.md, 14.11.2026).
  */
