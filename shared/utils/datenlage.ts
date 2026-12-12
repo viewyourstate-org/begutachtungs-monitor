@@ -411,14 +411,16 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     tgu: ['partialNone', 'nicht jedem Entwurf beigelegt und nach Fristende vom Netz; zweispaltig, das Gestrichene steht durchgestrichen in der rechten Spalte'],
     texts: ['none', R.gone],
     // datenlage-pruefung.md (14.11.2026): published at the Landtag, without the tie to the
-    // draft. „publishedNone" until 11.12.2026; the missing tie is the Land's gap, as in the
-    // cell „Weg", so the fill says it and the frame is whole.
+    // draft: the Land's gap, in the fill (11.12.2026; „publishedNone" until then). And no
+    // reader for the Landtag's register, in the frame (maintainer, 12.12.2026): its imprint
+    // asks written permission for any reuse (landtagsregister.md, Niederösterreich), which
+    // the monitor has not asked for.
     // Where they are, then the one obstacle, in the words of the cell „Weg" (04.12.2026),
     // so a first reader can place it; the draft page's own wording („beim Gegenstand, zu dem
     // der Entwurf dort wird", `NOE_STATEMENTS_ELSEWHERE`) does not carry in a cell. The Land's page says it
     // of Gesetzesentwürfe, which go on to the Landtag (datenlage-pruefung.md, 14.11.2026);
     // where Stellungnahmen to a Verordnungsentwurf stand is not checked.
-    statements: ['partial', 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht'],
+    statements: ['partialNone', 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung'],
   },
   ooe: {
     verordnungen: ['partial', `${R.noStart}; nach der Frist nichts mehr`],

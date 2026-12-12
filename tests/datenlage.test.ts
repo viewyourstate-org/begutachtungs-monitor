@@ -208,8 +208,8 @@ describe('datenlage', () => {
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('partial')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
     expect(datenlageCellMark(cell('bund', 'way'))).toBe('partial')
-    // The tie to the draft is the Land's gap: „teilweise veröffentlicht“ since 11.12.2026.
-    expect(datenlageCellMark(cell('noe', 'statements'))).toBe('partial')
+    // The tie is the Land's gap, the missing reader ours (11. and 12.12.2026).
+    expect(datenlageCellMark(cell('noe', 'statements'))).toBe('partialNone')
     // Burgenland publishes a few and the monitor reads none (04.12.2026): both answers, and
     // the clause „die beigelegten liest der Monitor noch nicht" is the label's now.
     expect(cell('bgld', 'tgu')).toEqual({ source: 'partial', monitor: 'none', text: 'selten beigelegt' })
@@ -376,7 +376,7 @@ describe('the matrix of the overview (03.12.2026)', () => {
     // das Land sie veröffentlicht" named no form.
     for (const land of ['stmk', 'vbg']) expect(of(land).tgu, land).toEqual({ source: 'published', monitor: 'none', text: 'ein Text in einer Spalte, die Änderungen farbig markiert' })
     // Where they are, then the one obstacle; no „Gegenstand", the Landtag's word.
-    expect(of('noe').statements).toEqual({ source: 'partial', monitor: 'all', text: 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht' })
+    expect(of('noe').statements).toEqual({ source: 'partial', monitor: 'none', text: 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung' })
     expect(of('noe').statements.text).not.toMatch(/Gegenstand/)
   })
 
