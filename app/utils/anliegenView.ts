@@ -44,8 +44,10 @@ import type {
 import {
   ANLIEGEN_KIND_LABEL,
   ANLIEGEN_SECTION_DE,
+  ANLIEGEN_COUNT_FIRST_GP,
   ANLIEGEN_FIRST_LIST_GP,
   VOLKSBEGEHREN_FIRST_GP,
+  anliegenCountRecorded,
   anliegenArrivedInGp,
   anliegenCitation,
   anliegenIsBundesrat,
@@ -1106,9 +1108,35 @@ export function anliegenParticipation(
  */
 export function anliegenCounts(d: AnliegenDetail): AnliegenCountFact[] {
   const count = (n: number | null) => (n === null ? 'nicht lesbar' : formatNumberDe(n))
+  // A 0 from before Parliament recorded the count is no count: no row, and
+  // the section's gap sentence says why (`countsUnrecordedGaps`).
+  const recorded = (which: CountKey, n: number | null) => n === null || anliegenCountRecorded(which, d.root, n)
   const out: AnliegenCountFact[] = []
-  if (d.root.kind !== 'volksbegehren') out.push({ key: 'support', title: 'Unterstützungen', text: count(d.counts.support) })
-  out.push({ key: 'statements', title: 'Stellungnahmen', text: count(d.counts.statements) })
+  if (d.root.kind !== 'volksbegehren' && recorded('support', d.counts.support)) {
+    out.push({ key: 'support', title: 'Unterstützungen', text: count(d.counts.support) })
+  }
+  if (recorded('statements', d.counts.statements)) out.push({ key: 'statements', title: 'Stellungnahmen', text: count(d.counts.statements) })
+  return out
+}
+
+type CountKey = keyof typeof ANLIEGEN_COUNT_FIRST_GP
+
+/**
+ * The sentence for a count Parliament did not record yet in a period
+ * (`ANLIEGEN_COUNT_FIRST_GP`), on the item's page and once in the list's
+ * head: „Nicht veröffentlicht", since the record holds a 0 for something
+ * it never counted.
+ */
+const COUNT_UNRECORDED_DE: Readonly<Record<CountKey, string>> = {
+  support: `elektronische Unterstützungen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`,
+  statements: `Stellungnahmen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.statements)}.`,
+}
+
+/** The counts of an item whose 0 is no count (`anliegenCountRecorded`), in the order the page names them. */
+function unrecordedCounts(d: Pick<AnliegenDetail, 'root' | 'counts'>): CountKey[] {
+  const out: CountKey[] = []
+  if (d.root.kind !== 'volksbegehren' && d.counts.support !== null && !anliegenCountRecorded('support', d.root, d.counts.support)) out.push('support')
+  if (d.counts.statements !== null && !anliegenCountRecorded('statements', d.root, d.counts.statements)) out.push('statements')
   return out
 }
 
@@ -1121,8 +1149,9 @@ export function anliegenCounts(d: AnliegenDetail): AnliegenCountFact[] {
 function statementsCountRow(d: AnliegenDetail): AnliegenSectionRow[] {
   const n = d.counts.statements
   if (n !== null && (n > 0 || d.participation.statements === 'open')) return []
-  const c = anliegenCounts(d).find((x) => x.key === 'statements')!
-  return [{ key: 'statements', title: c.title, facts: [{ text: c.text }] }]
+  // None where the count was not recorded: the section's gap says so.
+  const c = anliegenCounts(d).find((x) => x.key === 'statements')
+  return c ? [{ key: 'statements', title: c.title, facts: [{ text: c.text }] }] : []
 }
 
 /** The page's gap sentences after their lead word (`anliegenSectionGaps`), as copy a second language can replace. */
@@ -1183,6 +1212,13 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   // silent: no lead is no gap.
   if (d.wortlautUnreadable) {
     out.push({ at: 'eingebracht', gap: { kind: 'unreadable', ...GAPS_DE.wortlautUnreadable(d.wortlautUnreadable.url) } })
+  }
+  // A count Parliament did not record in the item's period, where its row
+  // would stand: the Unterstützungen in „Eingebracht", the Stellungnahmen
+  // with the committee's (`anliegenStatementsAt`; an item that never
+  // reached the committee has „Eingebracht" as its last section).
+  for (const which of unrecordedCounts(d)) {
+    out.push({ at: which === 'support' ? 'eingebracht' : 'ausschuss', gap: { kind: 'notPublished', text: COUNT_UNRECORDED_DE[which] } })
   }
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
@@ -1628,11 +1664,16 @@ export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount
 export function sortAnliegenRows(rows: readonly AnliegenRow[], sort: AnliegenSort = 'stand', reversed = false): AnliegenRow[] {
   const dir = reversed ? -1 : 1
   const day = (r: AnliegenRow) => r.lastStepAt ?? r.arrivedAt ?? null
+  /* A 0 Parliament did not record (`anliegenCountRecorded`) is no count, and stands last like one not read. */
+  const recorded = (r: AnliegenRow, which: CountKey): number | null => {
+    const n = which === 'support' ? r.counts.support : r.counts.statements
+    return n !== null && anliegenCountRecorded(which, r.root, n) ? n : null
+  }
   const count = (r: AnliegenRow): number | null =>
     sort === 'stellungnahmen'
-      ? r.counts.statements
+      ? recorded(r, 'statements')
       : sort === 'unterstuetzungen'
-        ? (r.root.kind === 'volksbegehren' ? null : r.counts.support)
+        ? (r.root.kind === 'volksbegehren' ? null : recorded(r, 'support'))
         : null
   /* Missing last whatever the direction; otherwise larger first, times `d`. */
   function desc<T extends string | number>(a: T | null, b: T | null, d: number): number {
@@ -1850,6 +1891,21 @@ export const ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE = gapDe(
 export function anliegenVolksbegehrenBeforeDe(view: { art: AnliegenArt; gp: string; spanFrom: string | null }): string | null {
   if (view.art !== 'alle' && view.art !== 'volksbegehren') return null
   return anliegenReachesBeforeVolksbegehren(view.gp, view.spanFrom) ? ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE : null
+}
+
+/**
+ * The lines in the box's head for the counts Parliament did not record in
+ * the period in view (`ANLIEGEN_COUNT_FIRST_GP`): said once here, so the
+ * rows' „nicht verzeichnet" needs no sentence each. Only on the tabs whose
+ * rows carry them, the Petitionen's and Bürgerinitiativen's and „Alle". A
+ * span of the reader's own lies in one period (`gp`).
+ */
+export function anliegenCountsUnrecordedDe(view: { art: AnliegenArt; gp: string }): string[] {
+  if (view.art !== 'alle' && view.art !== 'petition' && view.art !== 'buergerinitiative') return []
+  const root = { kind: 'petition', gp: view.gp } as const
+  return (Object.keys(COUNT_UNRECORDED_DE) as CountKey[])
+    .filter((which) => !anliegenCountRecorded(which, root, 0))
+    .map((which) => gapDe('notPublished', COUNT_UNRECORDED_DE[which]))
 }
 
 export function anliegenEmptyDe(
@@ -2161,9 +2217,12 @@ export function anliegenRowStand(row: AnliegenRow): EntryState {
  * in the column.
  */
 export function anliegenSupportCount(row: AnliegenRow): SecondCount {
+  const n = row.counts.support
   const value: SecondCount['value'] = row.root.kind === 'volksbegehren'
     ? { kind: 'impossible' }
-    : row.counts.support === null ? { kind: 'unavailable' } : { kind: 'count', count: row.counts.support }
+    : n === null
+      ? { kind: 'unavailable' }
+      : anliegenCountRecorded('support', row.root, n) ? { kind: 'count', count: n } : { kind: 'unrecorded' }
   return { value, one: 'Unterstützung', many: 'Unterstützungen' }
 }
 
@@ -2193,7 +2252,9 @@ export function anliegenRowView(row: AnliegenRow): EntryView {
     note: isCarried(row) ? ANLIEGEN_LIST_DE.carriedFrom(row.carriedFrom.gp) : null,
     eu: null,
     newLabel: null,
-    participation: statements === null ? { kind: 'unavailable' } : { kind: 'count', count: statements },
+    participation: statements === null
+      ? { kind: 'unavailable' }
+      : anliegenCountRecorded('statements', row.root, statements) ? { kind: 'count', count: statements } : { kind: 'unrecorded' },
     secondCount: anliegenSupportCount(row),
     state: anliegenRowStand(row),
   }

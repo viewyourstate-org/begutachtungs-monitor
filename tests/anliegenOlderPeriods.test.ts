@@ -333,3 +333,21 @@ describe('no name of a person survives the older records', () => {
     expect(JSON.stringify(reduced)).not.toContain('MED-K')
   })
 })
+
+describe('a count Parliament did not record in the period (12.12.2026)', () => {
+  it('drops the Unterstützungen row of GP XXII for a „Nicht veröffentlicht" sentence', () => {
+    const d = { ...assembleAnliegenDetail({ gp: 'XXII', kind: 'petition', inr: 47 }, content('XXII-PET-47'), { statements: 0, support: 0 }), periodEnded: true }
+    const view = anliegenView(d)
+    const eingebracht = view.sections.find((s) => s.id === 'eingebracht')!
+    expect(eingebracht.rows.map((r) => r.key)).not.toContain('support')
+    expect(eingebracht.gaps.map(gapText)).toContain('Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.')
+    // XXII records Stellungnahmen: its 0 is a count and stands.
+    expect(view.sections.flatMap((s) => s.rows).find((r) => r.key === 'statements')?.facts).toEqual([{ text: '0' }])
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('Stellungnahmen verzeichnet')
+  })
+
+  it('keeps a count above 0 from such a period', () => {
+    const view = anliegenView(detail('XXII-PET-47'))
+    expect(view.sections.find((s) => s.id === 'eingebracht')!.rows.find((r) => r.key === 'support')?.facts).toEqual([{ text: '12' }])
+  })
+})

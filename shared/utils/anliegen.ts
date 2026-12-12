@@ -106,6 +106,37 @@ export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
  */
 export const ANLIEGEN_FIRST_LIST_GP = 'XX'
 
+/**
+ * The first period in which Parliament records each count of a Petition or
+ * Bürgerinitiative (measured 12.12.2026 over the list's records of GP
+ * XX–XXIII): no item before XXIV has an electronic Unterstützung (0 of
+ * 407; the first is dated 26.02.2010, in XXIV), and no item before XXII a
+ * Stellungnahme (the first is dated 11.06.2003, in XXII). Before these
+ * periods a 0 in the record says that nothing was recorded, not that
+ * nobody supported or wrote, so the page shows no number there
+ * (`anliegenCountRecorded`). A count above 0 always stands. Where
+ * Parliament began to record within the period (XXII's statements, XXIV's
+ * support), an item older than that first record still shows its 0.
+ */
+export const ANLIEGEN_COUNT_FIRST_GP = { support: 'XXIV', statements: 'XXII' } as const
+
+/**
+ * Whether a count read from an item's record is one: false for a 0 of a
+ * Petition or Bürgerinitiative an den Nationalrat from before
+ * `ANLIEGEN_COUNT_FIRST_GP`. A Volksbegehren and a Petition an den
+ * Bundesrat („BR", no period) keep theirs.
+ */
+export function anliegenCountRecorded(
+  which: keyof typeof ANLIEGEN_COUNT_FIRST_GP,
+  root: Pick<AnliegenRoot, 'kind' | 'gp'>,
+  count: number,
+): boolean {
+  if (count > 0 || (root.kind !== 'petition' && root.kind !== 'buergerinitiative')) return true
+  const n = romanToInt(root.gp)
+  const first = romanToInt(ANLIEGEN_COUNT_FIRST_GP[which])
+  return n === null || first === null || n >= first
+}
+
 /** The periods the list offers, newest first: the running one down to `ANLIEGEN_FIRST_LIST_GP`. */
 export function anliegenListGps(currentGp: string): string[] {
   const first = romanToInt(ANLIEGEN_FIRST_LIST_GP)

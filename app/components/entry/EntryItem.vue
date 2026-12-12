@@ -334,6 +334,11 @@ const externalHost = computed(() => {
         <p v-else-if="entry.secondCount.value.kind === 'unavailable'" class="text-sm leading-tight text-ink-muted">
           <span class="md:sr-only">{{ entry.secondCount.many }} </span>nicht abrufbar
         </p>
+        <!-- A period before the source recorded this count: the box's head
+             says why, once (`Participation`'s `unrecorded`). -->
+        <p v-else-if="entry.secondCount.value.kind === 'unrecorded'" class="text-sm leading-tight text-ink-secondary">
+          <span class="md:sr-only">{{ entry.secondCount.many }} </span>nicht verzeichnet
+        </p>
         <!-- Not possible for this kind: an en dash under the column's
              heading, the words for everyone who cannot see the column; the
              card has no heading and says it in words. -->
@@ -411,6 +416,11 @@ const externalHost = computed(() => {
              and are published, this list just does not count them. -->
         <p v-else-if="entry.participation.kind === 'unavailable'" class="text-sm leading-tight text-ink-muted">
           <span class="md:sr-only">Stellungnahmen </span>nicht abrufbar
+        </p>
+        <!-- Before the source recorded the count (`unrecorded`): the
+             permanent absence's ink, since it will not change. -->
+        <p v-else-if="entry.participation.kind === 'unrecorded'" class="text-sm leading-tight text-ink-secondary">
+          <span class="md:sr-only">Stellungnahmen </span>nicht verzeichnet
         </p>
       </div>
 

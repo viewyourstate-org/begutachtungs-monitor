@@ -97,6 +97,14 @@ export type Participation =
    * cell that says nothing claims nothing.
    */
   | { kind: 'unasked' }
+  /**
+   * A 0 from a period before the source recorded the count at all
+   * (12.12.2026; an Anliegen's Stellungnahmen before
+   * `ANLIEGEN_COUNT_FIRST_GP`): „nicht verzeichnet", never 0, which would
+   * say that nobody wrote. Neither `unpublished` (the kind has the count,
+   * the period lacks it) nor `unavailable` (nothing failed).
+   */
+  | { kind: 'unrecorded' }
 
 /**
  * A second count column, before the Stellungnahmen — the one the Anliegen
@@ -108,7 +116,8 @@ export type Participation =
  * never 0.
  */
 export interface SecondCount {
-  value: { kind: 'count'; count: number } | { kind: 'unavailable' } | { kind: 'impossible' }
+  /** `unrecorded`: a 0 from a period before the source recorded the count, as `Participation`'s. */
+  value: { kind: 'count'; count: number } | { kind: 'unavailable' } | { kind: 'impossible' } | { kind: 'unrecorded' }
   /** The unit word for one and for many, said on the card and to a screen reader. */
   one: string
   many: string

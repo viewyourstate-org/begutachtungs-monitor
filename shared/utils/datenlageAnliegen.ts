@@ -48,7 +48,7 @@
  * vitest imports it relatively).
  */
 import type { LandCode } from '../types'
-import { ANLIEGEN_FIRST_LIST_GP, VOLKSBEGEHREN_FIRST_GP } from './anliegen'
+import { ANLIEGEN_COUNT_FIRST_GP, ANLIEGEN_FIRST_LIST_GP, VOLKSBEGEHREN_FIRST_GP } from './anliegen'
 import { SHY, type DatenlageCell } from './datenlageCell'
 import { datenlageAnliegenLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetRow, DatenlageSheetStep } from './datenlageSheet'
@@ -165,15 +165,17 @@ const T = {
   // AV `presentersFact`; DA:44-47; until 08.12.2026 the club alone (UPV decision 6), since
   // then the member's name with it (docs/decisions/legal.md, „A holder of public office is named …").
   presenter: 'das Mitglied mit Namen und Klub',
-  // list 143, `list143.ts`; DA:35-43.
-  electronic: 'elektronisch, solange das Anliegen behandelt wird',
+  // list 143, `list143.ts`; DA:35-43. The first period with any recorded
+  // (`ANLIEGEN_COUNT_FIRST_GP`, 12.12.2026): before it the record holds 0.
+  electronic: `elektronisch, solange das Anliegen behandelt wird; verzeichnet ab der ${ANLIEGEN_COUNT_FIRST_GP.support}. Gesetzgebungsperiode`,
   // AS:10-16, 590-598; DA:68-69, 139 (34 of 59 forwarded items without an entry).
   forwarded: 'nach einer Weiterleitung an einen Fachausschuss fehlt oft jeder weitere Eintrag',
   // `stellungnahmen.get.ts` (list 142); AV; DA:47-49; the old block: „Das Parlament führt das
   // als freien Text, der auch einzelne Personen nennt; der Monitor zeigt nur die Zahl."
   // A part, not read whole (review, 12.12.2026): the free text names organisations too,
   // and telling them from persons is work not done, not the rule on persons.
-  requested: 'wen der Ausschuss um eine gebeten hat, nur als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt',
+  // Recorded from `ANLIEGEN_COUNT_FIRST_GP.statements` on (12.12.2026).
+  requested: `wen der Ausschuss um eine gebeten hat, nur als Zahl; das Parlament führt das als freien Text, der auch einzelne Personen nennt; verzeichnet ab der ${ANLIEGEN_COUNT_FIRST_GP.statements}. Gesetzgebungsperiode`,
   // A name the monitor never shows (docs/decisions/legal.md): the source's words, then the rule.
   persons: (what: string) => `${what}; Privatpersonen nennt der Monitor nie`,
   // AV:790-794; DA:64-65; VB §5.3. The old block's last line.

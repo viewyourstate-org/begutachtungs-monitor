@@ -234,6 +234,21 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   run and the maintainer's decision. In an ended period „Nur offene" is unavailable and says why, and
   the records take the long TTL of settled periods (`-settled-v6` since
   12.12.2026: the reducer cuts the names of a members' Abänderungsantrag).
+- **A 0 from before Parliament recorded a count is no count** (12.12.2026,
+  maintainer; `ANLIEGEN_COUNT_FIRST_GP`, `anliegenCountRecorded`).
+  Measured over the list's records: no Petition or Bürgerinitiative before
+  GP XXIV has an electronic Unterstützung (0 of 407 in XX–XXIII; the first
+  dated 26.02.2010), none before XXII a Stellungnahme (the first
+  11.06.2003). There a 0 says nothing was recorded, not that nobody
+  supported or wrote. A row says „nicht verzeichnet" in the column, the
+  box's head says why once per count („Nicht veröffentlicht: elektronische
+  Unterstützungen verzeichnet das Parlament erst ab der XXIV.
+  Gesetzgebungsperiode.", `anliegenCountsUnrecordedDe`), and the item's
+  page has no count row but that sentence in the section where the row
+  stood. Such a row sorts last, like a count not read. A count above 0
+  always stands; inside the first period an item older than the first
+  record keeps its 0. Volksbegehren and the Bundesrat's petitions are not
+  touched. `/datenlage` names both periods in the cells' words.
 - **Members of the Nationalrat are cut from the record where no page
   names them,** not only private persons: their names stand in their
   motions („Antrag der Abgeordneten …", a group's act) and in two titles
