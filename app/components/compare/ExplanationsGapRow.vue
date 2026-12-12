@@ -19,7 +19,7 @@ defineProps<{
 }>()
 
 /* Its words, apart from the markup. */
-const DE = { title: 'Erläuterungen', inDraft: 'Gesucht im', draft: 'Entwurf', inDocument: 'im Dokument' } as const
+const DE = { title: 'Erläuterungen', inDraft: 'Gesucht im', draft: 'Entwurf', inDocument: 'Gesucht im Dokument' } as const
 const ROW: Fact[] = [{ key: 'erlaeuterungen', title: DE.title }]
 </script>
 

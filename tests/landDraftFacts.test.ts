@@ -75,10 +75,12 @@ describe('landFristGapRows — no Frist the Land names: the gap in the Frist’s
       ['frist', 'notPublished'],
     ])
     // Kärnten's Landtag runs it.
-    const landtag = landFristGapRows(draft({ runBy: 'landtag', placedAt: '2026-05-06' }))!
-    expect(landtag[0]).toMatchObject({ key: 'gefuehrt', title: 'Geführt von' })
-    expect(landtag[0]!.text).toContain('am 06.05.2026 in Begutachtung geschickt')
-    expect(landtag[1]!.gap).toEqual({ kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist.' })
+    // Kärnten's Landtag runs it: one fact per row.
+    expect(keys(landFristGapRows(draft({ runBy: 'landtag', placedAt: '2026-05-06' })))).toEqual([
+      ['gefuehrt', 'Landtag (Ausschuss), versandt vom Verfassungsdienst'],
+      ['geschickt', 'am 06.05.2026'],
+      ['frist', 'notPublished'],
+    ])
     // Neither.
     expect(landFristGapRows(draft({}))).toEqual([
       { key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist dieser Begutachtung.' } },

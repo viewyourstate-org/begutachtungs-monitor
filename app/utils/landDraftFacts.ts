@@ -59,7 +59,8 @@ export const LAND_GAP_ROWS_DE = {
   start: 'Beginn der Begutachtung',
   on: (d: string) => `am ${d}`,
   runBy: 'Geführt von',
-  runByLandtag: (on: string | null) => `dem Landtag. Sein Ausschuss hat den Antrag${on ? ` am ${on}` : ''} in Begutachtung geschickt, versandt hat ihn der Verfassungsdienst.`,
+  runByLandtag: 'Landtag (Ausschuss), versandt vom Verfassungsdienst',
+  placed: 'In Begutachtung geschickt',
   noFristInRegister: 'das Land nennt sie im Informationsregister nicht; wenn überhaupt, steht sie im Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch offen ist, sagt der Monitor deshalb nicht.',
   noFristAnyMore: 'das Land nennt sie nicht mehr.',
   noStartNorFrist: 'das Land nennt weder Beginn noch Frist.',
@@ -69,7 +70,7 @@ export const LAND_GAP_ROWS_DE = {
   vorlageNotFound: 'der Monitor fand sie in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht.',
   lgblNumberNotFound: 'die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
-  statementsNotPublished: 'das Land veröffentlicht sie zu diesem Entwurf nicht.',
+  statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
 } as const
 const DE = LAND_GAP_ROWS_DE
 
@@ -94,10 +95,12 @@ export function landFristGapRows(
   }
   // A closed draft read from a register keeps its start and not its Frist (Salzburg).
   if (d.startedAt) return [{ key: 'beginn', title: DE.start, text: DE.on(formatDateDe(d.startedAt)) }, frist(DE.noFristAnyMore)]
-  // The Landtag's own Begutachtung (Kärnten, § 18a K-LTGO): who runs it is a fact, the dates are the Land's gap.
+  // The Landtag's own Begutachtung (Kärnten, § 18a K-LTGO): who runs it and the day its committee sent the
+  // Antrag out are facts, one row each (maintainer, 12.12.2026: no prose in the frame); the dates are the Land's gap.
   if (d.runBy === 'landtag') {
     return [
-      { key: 'gefuehrt', title: DE.runBy, text: DE.runByLandtag(d.placedAt ? formatDateDe(d.placedAt) : null) },
+      { key: 'gefuehrt', title: DE.runBy, text: DE.runByLandtag },
+      ...(d.placedAt ? [{ key: 'geschickt', title: DE.placed, text: DE.on(formatDateDe(d.placedAt)) }] : []),
       frist(DE.noStartNorFrist),
     ]
   }
