@@ -18,19 +18,22 @@ defineProps<{
   document: { label: string; url: string; draft?: true } | null
 }>()
 
-const ROW: Fact[] = [{ key: 'erlaeuterungen', title: 'Erläuterungen' }]
+/* Its words, apart from the markup. */
+const DE = { title: 'Erläuterungen', inDraft: 'Gesucht im', draft: 'Entwurf', inDocument: 'im Dokument' } as const
+const ROW: Fact[] = [{ key: 'erlaeuterungen', title: DE.title }]
 </script>
 
 <template>
   <FactList :facts="ROW">
     <template #value-erlaeuterungen>
       <GapNote :text="reason" />
+      <!-- The document under a gap note stays `link-quiet` (docs/decisions/ui.md). -->
       <p v-if="document" class="mt-1 text-ink-secondary">
         <template v-if="document.draft">
-          Gesucht im <ExternalLink :href="document.url" class="link-inline">Entwurf</ExternalLink>
+          {{ DE.inDraft }} <ExternalLink :href="document.url" class="link-quiet">{{ DE.draft }}</ExternalLink>
         </template>
         <template v-else>
-          im Dokument <ExternalLink :href="document.url" class="link-inline">{{ document.label }}</ExternalLink>
+          {{ DE.inDocument }} <ExternalLink :href="document.url" class="link-quiet">{{ document.label }}</ExternalLink>
         </template>
       </p>
     </template>

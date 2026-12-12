@@ -9,7 +9,7 @@ import { LAND_HOST, LAND_NAME, LAND_PUBLICATION_NOTE, landDraftPath, landPublish
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
-import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument } from '~/utils/landDraftFacts'
+import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument, type LandGap } from '~/utils/landDraftFacts'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
 import type { StationId } from '~/utils/spine'
@@ -161,6 +161,10 @@ const fristElsewhere = computed(() => !!draft.value && landFristElsewhere(draft.
 const fristElsewhereFacts = computed<Fact[]>(() => (draft.value ? landFristElsewhereRows(draft.value) : []))
 /* No Frist the Land names, and none elsewhere: the frame with the gap in the Frist's row (`landFristGapRows`). */
 const fristGapRows = computed(() => (draft.value ? landFristGapRows(draft.value) : null))
+/* The rows of it whose value is the gap, for their slots. */
+const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.gap ? [{ key: r.key, gap: r.gap as LandGap }] : [])))
+/* Its credit line only beside a fact the Land gives, as under the other frames; a frame of gaps alone has no source to name. */
+const fristGapSourced = computed(() => (fristGapRows.value ?? []).some((r) => !r.gap))
 
 const stationList = computed(() =>
   draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons) : [])
@@ -366,7 +370,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           <FactList :facts="TGU_ROW">
             <template #value-tgu>
               <p v-if="tguDocument">im Dokument <ExternalLink :href="tguDocument.url" class="link-inline">{{ tguDocument.title }}</ExternalLink></p>
-              <GapNote v-else kind="unreadable" text="der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht." />
+              <GapNote v-else kind="unreadable" :text="LAND_GAP_ROWS_DE.tguNotFound" />
             </template>
           </FactList>
         </PageSubsection>
@@ -445,8 +449,8 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              was a paragraph of its own. -->
         <div v-else-if="fristGapRows">
           <FactList :facts="fristGapRows">
-            <template v-for="r in fristGapRows.filter((row) => row.gap)" :key="r.key" #[`value-${r.key}`]>
-              <GapNote :kind="r.gap!.kind" :text="r.gap!.text" />
+            <template v-for="r in fristGaps" :key="r.key" #[`value-${r.key}`]>
+              <GapNote :kind="r.gap.kind" :text="r.gap.text" />
             </template>
           </FactList>
           <!-- The way to file, which the door card above gives only for
@@ -455,8 +459,8 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             Stellungnahmen nimmt <template v-if="detail.filing.recipient">das {{ detail.filing.recipient }}</template><template v-else>das Land</template>
             per E-Mail an <a :href="`mailto:${detail.filing.address}`" class="link-inline font-medium">{{ detail.filing.address }}</a> entgegen.
           </p>
-          <!-- A frame, so the credit line its siblings have. -->
-          <SectionCredits :sources="[]" :marked="false">
+          <!-- The credit line its siblings have, where it shows a fact the Land gives. -->
+          <SectionCredits v-if="fristGapSourced" :sources="[]" :marked="false">
             <span>Quelle: Land {{ landName }}</span>
             <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
           </SectionCredits>

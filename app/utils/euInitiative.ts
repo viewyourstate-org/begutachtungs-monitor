@@ -296,8 +296,8 @@ const station = (id: EuRailStationId, name: string, facts: string[], gap: string
   ({ id, name, current: false, facts, gap, anchor: anchorOf(id), ...(ahead ? { ahead: true } : {}) })
 
 /* The station's gap is a row of its frame, under the title of what is missing (12.12.2026). */
-const section = (st: EuRailStation, facts: EuSectionFact[], gapTitle: string): EuRailSection =>
-  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, stationGap(st, gapTitle)) })
+const section = (st: EuRailStation, facts: EuSectionFact[], gapTitle: string, gapFirst = false): EuRailSection =>
+  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, stationGap(st, gapTitle), { gapFirst }) })
 
 /**
  * The proposals of the initiative the monitor has a page for: every
@@ -435,7 +435,8 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
     const gap = consulted.length ? null : track === 'gesetz' ? EU_RAIL_DE.portal.noPeriod : DE.noConsultation
     const st = station('konsultation', EU_RAIL_DE.name.konsultation, consulted.map((p) => EU_RAIL_DE.portal.until(stageDe(p), formatDateDe(p.feedbackEnd!))), gap)
     stations.push(st)
-    sections.push(section(st, [...periodFacts(i.id, consulted), initiativeFact(i)], EU_RAIL_DE.fact.consultationPeriod))
+    // The missing period stands where the periods would, before the initiative.
+    sections.push(section(st, [...periodFacts(i.id, consulted), initiativeFact(i)], EU_RAIL_DE.fact.consultationPeriod, true))
   }
 
   const name = track === 'gesetz' ? DE.name.vorschlag : track === 'kommission' ? DE.name.kommission : DE.name.sonstiges

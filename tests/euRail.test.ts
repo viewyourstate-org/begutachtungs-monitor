@@ -83,7 +83,7 @@ const section = (v: EuRailView, id: string) => v.sections.find((s) => s.id === i
 /** The dated steps of the two stations of the procedure, as „day label". */
 const steps = (v: EuRailView) => (section(v, 'beschluss').record?.rows ?? []).map((r) => `${r.date} ${r.label}`)
 /** A section's frame as lines „Name: fact", a link as „[label]"; a gap row is a row like any other, under the name of what is missing. */
-const frame = (v: EuRailView, id: string) => section(v, id).facts.map((f) => `${f.title ?? '–'}: ${f.parts.map((x) => (typeof x === 'string' ? x : `[${x.label}]`)).join(', ')}`)
+const frame = (v: EuRailView, id: string) => section(v, id).facts.map((f) => `${f.title}: ${f.gap ?? f.parts.map((x) => (typeof x === 'string' ? x : `[${x.label}]`)).join(', ')}`)
 /** The sentences under a section's rows (`EuSectionFact.notes`). */
 const notes = (v: EuRailView, id: string) => section(v, id).facts.flatMap((f) => f.notes ?? [])
 const links = (v: EuRailView, id: string) => section(v, id).facts.flatMap((f) => f.parts.filter((x) => typeof x !== 'string'))
@@ -92,7 +92,7 @@ const allStrings = (v: EuRailView): string[] => [
   v.status,
   v.note,
   ...v.stations.flatMap((s) => [s.name, s.gap, ...s.facts]),
-  ...v.sections.flatMap((s) => [s.heading, ...s.facts.flatMap((f) => f.notes ?? []), ...s.credits, s.record?.heading, s.record?.note, ...s.facts.flatMap((f) => [f.title, ...f.parts.map((x) => (typeof x === 'string' ? x : x.label))]), ...(s.record?.rows ?? []).flatMap((r) => [r.date, r.label])]),
+  ...v.sections.flatMap((s) => [s.heading, ...s.facts.flatMap((f) => f.notes ?? []), ...s.credits, s.record?.heading, s.record?.note, ...s.facts.flatMap((f) => [f.title, f.gap, ...f.parts.map((x) => (typeof x === 'string' ? x : x.label))]), ...(s.record?.rows ?? []).flatMap((r) => [r.date, r.label])]),
 ].filter((x): x is string => typeof x === 'string')
 
 describe('euRailView', () => {
@@ -272,10 +272,10 @@ describe('euRailView', () => {
 
     it('keeps the initiative as a fact where it had no feedback period before the proposal', () => {
       const v = euRailView(response({ consultation: found([pub({ stage: 'ADOPTION_WORKFLOW', type: 'PROP_DIR', reference: 'COM(2022)177' })]) }), TODAY)
-      // The missing period is a row of the frame, after the initiative it belongs to.
+      // The missing period is a row of the frame, where the periods would stand: before the initiative.
       expect(frame(v, 'konsultation')).toEqual([
-        'Vorhaben der Kommission: Nr. 13192, [im Portal „Ihre Meinung zählt“]',
         'Frist für Rückmeldungen: Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
+        'Vorhaben der Kommission: Nr. 13192, [im Portal „Ihre Meinung zählt“]',
       ])
     })
 
@@ -289,6 +289,15 @@ describe('euRailView', () => {
   it('counts drafts in the right number and says nothing for none', () => {
     expect(station(euRailView(response({ implementing: [draft, draft] }), TODAY), 'wirkung')!.facts).toEqual(['Umsetzungsfrist 07.05.2026', '2 Entwürfe im Monitor'])
     expect(station(euRailView(response(), TODAY), 'wirkung')!.facts).toEqual(['Umsetzungsfrist 07.05.2026'])
+  })
+
+  it('puts a gap row where the missing thing would stand, and a note under the row it qualifies', () => {
+    // A directive without its deadline: the gap opens the frame, where the deadline stands otherwise.
+    const noDeadline = euRailView(response({ act: { ...DIRECTIVE, transposition: null } }), TODAY)
+    expect(section(noDeadline, 'wirkung').facts[0]).toMatchObject({ title: 'Umsetzungsfrist', gap: 'Der Cellar nennt für diese Richtlinie keine Umsetzungsfrist.' })
+    // A partial start of application without a „Gilt" row of its own (it applies from its entry into force): under „In Kraft".
+    const same = euRailView(response({ act: REGULATION, rail: rail({ inForce: '2024-08-01', applies: '2024-08-01', partialApplication: ['2025-02-02'] }) }), TODAY)
+    expect(section(same, 'wirkung').facts.find((f) => f.key === 'in-kraft')!.notes).toEqual(['Für einzelne Bestimmungen nennt der Cellar einen eigenen Geltungsbeginn: 02.02.2025.'])
   })
 
   it('says one further step in the singular', () => {
@@ -433,7 +442,7 @@ describe('euRailView', () => {
     // Without the Cellar's answer no absence is claimed.
     expect(station(v, 'wirkung')!.gap).toBe('Die Umsetzungsfrist konnte nicht gelesen werden.')
     // No section opens empty: where nothing was read, the reason is the frame's row, under the name of what is missing.
-    expect(v.sections.map((s) => [s.record, s.facts[0]!.title, s.facts[0]!.gap])).toEqual([
+    expect(v.sections.map((s) => [s.record, s.facts[0]!.title, !!s.facts[0]!.gap])).toEqual([
       [null, 'Vorschlag der Kommission', true],
       [null, 'Verfahren', true],
       [null, 'Fundstelle', true],

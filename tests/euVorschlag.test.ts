@@ -299,9 +299,9 @@ describe('the page of a proposal', () => {
     const beschluss = v.sections[2]!
     expect(beschluss.facts[0]).toMatchObject({ title: 'Verfahren', parts: ['2026/0307(COD)', 'Ordentliches Gesetzgebungsverfahren', { href: 'https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026%2F0307(COD)', label: 'im Legislative Observatory (englisch)' }] })
     // The missing decision is the row „Beschluss"; that nobody can comment here is the row „Rückmeldungen".
-    expect(beschluss.facts.slice(1).map((f) => [f.title, f.parts, f.gap ?? false])).toEqual([
-      ['Beschluss', ['EUR-Lex verzeichnet zu diesem Vorschlag bisher keinen Beschluss von Parlament oder Rat, den der Monitor liest.'], true],
-      ['Rückmeldungen', ['Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.'], false],
+    expect(beschluss.facts.slice(1).map((f) => [f.title, f.gap ?? f.parts])).toEqual([
+      ['Beschluss', 'EUR-Lex verzeichnet zu diesem Vorschlag bisher keinen Beschluss von Parlament oder Rat, den der Monitor liest.'],
+      ['Rückmeldungen', ['Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.']],
     ])
     expect(beschluss.record).toMatchObject({ heading: 'Alle gelesenen Schritte des Verfahrens (1)', note: 'Der Cellar verzeichnet 1 weiteren Schritt dieses Verfahrens, den der Monitor nicht einzeln zeigt.' })
     // Stations ahead have no section, as on a draft's page; the first says in the rail what the record holds.
@@ -397,7 +397,7 @@ describe('the page of a proposal', () => {
     // The split procedure: no Observatory link under the plain number.
     expect(JSON.stringify(v.sections[2])).not.toContain('oeil.europarl')
     // No decision of Parliament or Council on record (2023/0077(COD), as on its acts' pages).
-    expect(v.sections[2]!.facts.find((f) => f.gap)).toMatchObject({ title: 'Beschluss', parts: ['EUR-Lex verzeichnet zu diesem Vorschlag keinen Beschluss von Parlament oder Rat, den der Monitor liest.'] })
+    expect(v.sections[2]!.facts.find((f) => f.gap)).toMatchObject({ title: 'Beschluss', gap: 'EUR-Lex verzeichnet zu diesem Vorschlag keinen Beschluss von Parlament oder Rat, den der Monitor liest.' })
   })
 
   it('says it could not read the Cellar, and claims no stand', () => {
@@ -408,7 +408,7 @@ describe('the page of a proposal', () => {
     expect(JSON.stringify(v)).not.toMatch(/Anhängig|Zurückgezogen|Rechtsakt geworden|noch keinen Rechtsakt/)
     // Unread is not „ahead": nobody knows whether the stations are reached, so each keeps its section and says so.
     expect(v.sections.map((x) => x.id)).toEqual(['konsultation', 'vorschlag', 'beschluss', 'amtsblatt', 'wirkung'])
-    for (const x of v.sections.slice(3)) expect(x.facts[0]!.parts[0]).toMatch(/^Gerade nicht abrufbar: /)
+    for (const x of v.sections.slice(3)) expect(x.facts[0]!.gap).toMatch(/^Gerade nicht abrufbar: /)
   })
 
   it('says a proposal without a procedure is one, not that nothing happened', () => {

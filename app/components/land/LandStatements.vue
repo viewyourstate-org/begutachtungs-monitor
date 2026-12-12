@@ -2,6 +2,7 @@
 import type { LandStatement } from '#shared/types'
 import ListBox from '~/components/ui/ListBox.vue'
 import type { Fact } from '~/components/ui/FactList.vue'
+import { LAND_GAP_ROWS_DE } from '~/utils/landDraftFacts'
 import {
   type StatementFilter,
   availableStatementFilters,
@@ -88,6 +89,21 @@ const filtered = computed(() => {
 const { visible, shown, more, all: showAll } = usePagedList(filtered, STATEMENT_PAGE_SIZE, [filter])
 
 const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlichung' }]
+
+/* What the subsection shows, decided once: the row of where they stand or
+   why none are shown, the Land's page that did not answer, or the list. */
+type StatementsShown =
+  | { kind: 'elsewhere'; at: NonNullable<typeof props.statementsElsewhere> }
+  | { kind: 'gap'; text: string }
+  | { kind: 'notPublished' }
+  | { kind: 'unavailable'; url: string }
+  | { kind: 'list'; statements: LandStatement[] }
+const shownAs = computed<StatementsShown>(() => {
+  if (props.statementsElsewhere) return { kind: 'elsewhere', at: props.statementsElsewhere }
+  if (props.statementsGap) return { kind: 'gap', text: props.statementsGap }
+  if (props.statements === null) return props.statementsUrl ? { kind: 'unavailable', url: props.statementsUrl } : { kind: 'notPublished' }
+  return { kind: 'list', statements: props.statements }
+})
 </script>
 
 <template>
@@ -96,23 +112,23 @@ const ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Veröffentlichu
          link (08.12.2026, maintainer; `docs/decisions/ui.md`), or the gap
          that says why none are shown (12.12.2026: until then a sentence
          alone under the heading). -->
-    <FactList v-if="statementsElsewhere || statementsGap || (statements === null && !statementsUrl)" :facts="ELSEWHERE_ROW">
+    <FactList v-if="shownAs.kind === 'elsewhere' || shownAs.kind === 'gap' || shownAs.kind === 'notPublished'" :facts="ELSEWHERE_ROW">
       <template #value-veroeffentlicht>
-        <p v-if="statementsElsewhere">{{ statementsElsewhere.before }}<ExternalLink :href="statementsElsewhere.href" class="link-inline">{{ statementsElsewhere.label }}</ExternalLink>{{ statementsElsewhere.after }}</p>
-        <GapNote v-else-if="statementsGap" :text="statementsGap" />
-        <GapNote v-else kind="notPublished" text="das Land veröffentlicht sie zu diesem Entwurf nicht." />
+        <p v-if="shownAs.kind === 'elsewhere'">{{ shownAs.at.before }}<ExternalLink :href="shownAs.at.href" class="link-inline">{{ shownAs.at.label }}</ExternalLink>{{ shownAs.at.after }}</p>
+        <GapNote v-else-if="shownAs.kind === 'gap'" :text="shownAs.text" />
+        <GapNote v-else kind="notPublished" :text="LAND_GAP_ROWS_DE.statementsNotPublished" />
       </template>
     </FactList>
     <!-- The Land's page could not be read just now: the list's own state,
          in the list's place, as for any list that did not load. -->
-    <GapNote v-else-if="statements === null" kind="unavailable" class="text-sm text-ink-secondary">
+    <GapNote v-else-if="shownAs.kind === 'unavailable'" kind="unavailable" class="text-sm text-ink-secondary">
       die Stellungnahmen –
-      <ExternalLink :href="statementsUrl!" class="link-inline font-medium">beim Land nachsehen</ExternalLink>.
+      <ExternalLink :href="shownAs.url" class="link-inline font-medium">beim Land nachsehen</ExternalLink>.
     </GapNote>
     <!-- On the list's own sheet (16.11.2026), as the Bund's empty states
          (`RvStatements`): the card that would hold the rows holds the
          sentence, and the Land's publication rule under it. -->
-    <ListBox v-else-if="!statements.length">
+    <ListBox v-else-if="!shownAs.statements.length">
       <ListBoxNotice
         :title="active ? 'Bisher keine veröffentlicht' : 'Das Land hat zu diesem Entwurf keine Stellungnahmen veröffentlicht'"
         :description="publicationNote ?? undefined"

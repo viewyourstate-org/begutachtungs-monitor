@@ -154,7 +154,6 @@ export async function readLandExplanations(
   const done = (response: LandExplanationsResponse, draftFailed = false): LandExplanationsRead => ({ response, pages, draftUrl, draftFailed })
   // No document to read them from: said of the list, which proves no absence („hat das Land nicht veröffentlicht" until 21.11.2026).
   if (!doc || !url) return done(unavailable(gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.'), publisher))
-  const document = own ? { label: doc.title, url } : { label: `${doc.title} (Erläuterungen)`, url, draft: true as const }
   const read = HEADINGS_BY_WEIGHT.has(land) ? await styledPages(await bytesOf(url)) : { pages: await pagesOf(url), bold: undefined }
   pages.set(url, read.pages)
   let draftFailed = false
@@ -172,6 +171,9 @@ export async function readLandExplanations(
     })
     if (chosen) draftUrl = chosen.url
   }
+  // `draft`: the document looked in is the draft itself, as chosen above — not the first of several candidates
+  // where another holds the law text (a covering letter listed first).
+  const document = own ? { label: doc.title, url } : { label: `${doc.title} (Erläuterungen)`, url, ...(draftUrl === url ? { draft: true as const } : {}) }
   const ofDraft = (draftPages: string[]) => ({ units: landDraftUnits(draftPages), text: draftPages.join('\n') })
   // Erläuterungen in the draft's PDF are none where the one document the Land filed as the draft evidently is none (`notADraft`, `draftSource`).
   // Burgenland files draft and Erläuterungen as one „Entwurf und Erläuterungen": its own, and the draft's too.

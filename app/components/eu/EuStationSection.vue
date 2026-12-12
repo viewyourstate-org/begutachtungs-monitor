@@ -59,11 +59,11 @@ const parts = computed(() => sectionPartsOf(props.section))
     <component :is="part.heading ? PageSubsection : 'div'" v-for="part in parts" :key="part.key" v-bind="part.heading ? { heading: part.heading } : {}">
       <div class="space-y-8">
         <div v-if="part.facts.length">
-          <FactList :facts="part.facts.map((f) => ({ key: f.key, title: f.title ?? undefined }))">
+          <FactList :facts="part.facts">
             <template v-for="f in part.facts" :key="f.key" #[`value-${f.key}`]>
               <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
               <!-- A gap row: the sentence under the title of what is missing, its lead word set apart (`GapNote`, 12.12.2026). -->
-              <GapNote v-if="f.gap" :text="f.parts.filter((x) => typeof x === 'string').join(' ')" />
+              <GapNote v-if="f.gap" :text="f.gap" />
               <p v-else class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>
                   <template v-for="(item, i) in f.parts" :key="i">

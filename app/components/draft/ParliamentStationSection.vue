@@ -6,7 +6,7 @@ import { LAW_STATION_LABEL, lawStationOf, type FirstTextName } from '#shared/uti
 import { beilageCitationDe, blgNrDe, buaCitationDe, citeLineDe, rvCitationDe } from '#shared/utils/citations'
 import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources } from '~/utils/parliamentRecord'
 import { PARLIAMENT_PARTS_DE, parliamentParts, type ParliamentPart } from '~/utils/parliamentParts'
-import { committeeHearingGap, committeeHearingShown } from '~/utils/committeeHearing'
+import { committeeHearingShown } from '~/utils/committeeHearing'
 import { PARLIAMENT_HISTORY_SOURCES, mergedStandDe, parliamentOutcome, parliamentStandDe, type ParliamentFacts, type ParliamentItem } from '~/utils/spine'
 
 /**
@@ -78,15 +78,6 @@ const mergedRow = computed(() => {
  * else stands at its step, below. Where the Vorlage's record could not be
  * read just now, a row „Verlauf" holds that gap (12.12.2026: until then a
  * sentence under the frame). */
-/* Why it is not known whether the committee heard Auskunftspersonen, as a
- * row of „Im Ausschuss" (12.12.2026: until then a sentence under the
- * report's link), as on an Anliegen's page. Where it heard them, the
- * sentence stays under the report it is read from. */
-const hearingGap = computed(() => committeeHearingGap(props.enactment.committeeHearing))
-function factsOf(part: ParliamentPart): Fact[] {
-  return part.key === 'ausschuss' && hearingGap.value ? [...part.facts, { key: 'auskunftspersonen', title: 'Auskunftspersonen' }] : part.facts
-}
-
 const standFacts = computed<Fact[]>(() => [
   { key: 'stand', title: PARLIAMENT_PARTS_DE.stand, text: parliamentStandDe(props.draft, undefined, props.item) },
   ...(props.enactment.rvRecordUnread ? [{ key: 'verlauf', title: 'Verlauf' }] : []),
@@ -202,18 +193,15 @@ const documents = computed(() =>
              where upstream kept no club list and not its word „Einstimmig"
              (`parseVote`), and where the Verlauf names no motion — never
              „keine". -->
-        <FactList v-if="factsOf(part).length" :facts="factsOf(part)">
+        <FactList v-if="part.facts.length" :facts="part.facts">
           <template v-if="part.key === 'ausschuss' && enactment.committeeReport" #value-bericht>
             <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <ExternalLink :href="enactment.committeeReport.url" class="link-inline">{{ enactment.committeeReport.label }}</ExternalLink>
               <CiteButton v-if="abCite" :text="abCite" subject="Den Ausschussbericht" />
             </span>
-            <!-- That the committee heard Auskunftspersonen, read from this
-                 report (08.12.2026); why it is not known is the row below. -->
-            <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" />
-          </template>
-          <template v-if="part.key === 'ausschuss' && hearingGap" #value-auskunftspersonen>
-            <GapNote :kind="hearingGap.kind" :text="hearingGap.text" />
+            <!-- Whether the committee heard Auskunftspersonen, read from this
+                 report (08.12.2026): the sentence, or why it is not known. -->
+            <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" gap />
           </template>
           <!-- Each Abänderungsantrag by number and its movers by Klub, the
                Klubs' shared act (docs/decisions/legal.md, „A holder of

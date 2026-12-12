@@ -27,6 +27,10 @@
  */
 import { parliamentDocumentSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { foldByBudget } from '~/utils/foldByBudget'
+import { gapDe } from '#shared/utils/gaps'
+
+/* The reason where an answer that is not available names none; `empty()` always names one today. */
+const NO_REASON_DE = gapDe('unreadable', 'die Erläuterungen.')
 
 /**
  * Two routes to the same document, because the two kinds of draft reach it
@@ -124,7 +128,7 @@ const loadAnnouncement = computed(() => {
     <!-- What we cannot read, a human can: the gap and the document, one
          row (`ExplanationsGapRow`), the document linked even when nothing
          stands here. -->
-    <ExplanationsGapRow v-else-if="!data.available" :reason="data.unavailableReason ?? ''" :document="data.document" />
+    <ExplanationsGapRow v-else-if="!data.available" :reason="data.unavailableReason ?? NO_REASON_DE" :document="data.document" />
 
     <template v-else>
       <!-- The caveat stands ABOVE the text, the source below it: one says how

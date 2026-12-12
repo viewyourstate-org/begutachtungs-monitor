@@ -40,10 +40,38 @@ export function landFristElsewhereRows(d: Pick<LandConsultation, 'startedAt'>): 
   ]
 }
 
+/** A gap as a row's value: its lead word's kind (none for a sentence that proves no absence) and the sentence. */
+export interface LandGap {
+  kind?: GapKind
+  text: string
+}
+
 /** A row whose value is a gap: what the Land does not name, in the row where it would stand (`GapNote`). */
 export interface LandGapRow extends LandFactRow {
-  gap?: { kind: GapKind; text: string }
+  gap?: LandGap
 }
+
+/** The words of the Länder pages' gap rows (12.12.2026), apart from the logic, so a second language can replace them. */
+export const LAND_GAP_ROWS_DE = {
+  frist: 'Begutachtungsfrist',
+  published: 'Veröffentlicht',
+  publishedOn: (d: string) => `am ${d} im Informationsregister`,
+  start: 'Beginn der Begutachtung',
+  on: (d: string) => `am ${d}`,
+  runBy: 'Geführt von',
+  runByLandtag: (on: string | null) => `dem Landtag. Sein Ausschuss hat den Antrag${on ? ` am ${on}` : ''} in Begutachtung geschickt, versandt hat ihn der Verfassungsdienst.`,
+  noFristInRegister: 'das Land nennt sie im Informationsregister nicht; wenn überhaupt, steht sie im Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch offen ist, sagt der Monitor deshalb nicht.',
+  noFristAnyMore: 'das Land nennt sie nicht mehr.',
+  noStartNorFrist: 'das Land nennt weder Beginn noch Frist.',
+  noStartNorFristListed: (byVorlage: boolean) => `das Land nennt weder Beginn noch Frist dieser Begutachtung${byVorlage ? '; in der Liste steht der Entwurf beim Datum seiner Regierungsvorlage' : ''}.`,
+  vorlageNotLinked: 'Die Regierungsvorlage ist im RIS nicht verlinkt.',
+  vorlageTextNotFound: 'ihren Text fand der Monitor nicht; mit dem Entwurf vergleicht er sie deshalb nicht.',
+  vorlageNotFound: 'der Monitor fand sie in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht.',
+  lgblNumberNotFound: 'die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht.',
+  tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
+  statementsNotPublished: 'das Land veröffentlicht sie zu diesem Entwurf nicht.',
+} as const
+const DE = LAND_GAP_ROWS_DE
 
 /**
  * The Begutachtung's frame where the Land names no Frist and no other row
@@ -56,30 +84,40 @@ export function landFristGapRows(
   d: Pick<LandConsultation, 'deadline' | 'fristUnknown' | 'fristGap' | 'startedAt' | 'runBy' | 'placedAt'>,
 ): LandGapRow[] | null {
   if (d.deadline || landFristElsewhere(d)) return null
-  const frist = (text: string): LandGapRow => ({ key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text } })
+  const frist = (text: string): LandGapRow => ({ key: 'frist', title: DE.frist, gap: { kind: 'notPublished', text } })
   // Tirol's Verordnungen: the register they are published in has no field for the Frist.
   if (d.fristUnknown) {
     return [
-      ...(d.startedAt ? [{ key: 'veroeffentlicht', title: 'Veröffentlicht', text: `am ${formatDateDe(d.startedAt)} im Informationsregister` }] : []),
-      frist('das Land nennt sie im Informationsregister nicht; wenn überhaupt, steht sie im Begutachtungsschreiben unter den Dokumenten. Ob der Entwurf noch offen ist, sagt der Monitor deshalb nicht.'),
+      ...(d.startedAt ? [{ key: 'veroeffentlicht', title: DE.published, text: DE.publishedOn(formatDateDe(d.startedAt)) }] : []),
+      frist(DE.noFristInRegister),
     ]
   }
   // A closed draft read from a register keeps its start and not its Frist (Salzburg).
-  if (d.startedAt) {
-    return [
-      { key: 'beginn', title: 'Beginn der Begutachtung', text: `am ${formatDateDe(d.startedAt)}` },
-      frist('das Land nennt sie nicht mehr.'),
-    ]
-  }
+  if (d.startedAt) return [{ key: 'beginn', title: DE.start, text: DE.on(formatDateDe(d.startedAt)) }, frist(DE.noFristAnyMore)]
   // The Landtag's own Begutachtung (Kärnten, § 18a K-LTGO): who runs it is a fact, the dates are the Land's gap.
   if (d.runBy === 'landtag') {
-    const on = d.placedAt ? ` am ${formatDateDe(d.placedAt)}` : ''
     return [
-      { key: 'gefuehrt', title: 'Geführt von', text: `dem Landtag. Sein Ausschuss hat den Antrag${on} in Begutachtung geschickt, versandt hat ihn der Verfassungsdienst.` },
-      frist('das Land nennt weder Beginn noch Frist.'),
+      { key: 'gefuehrt', title: DE.runBy, text: DE.runByLandtag(d.placedAt ? formatDateDe(d.placedAt) : null) },
+      frist(DE.noStartNorFrist),
     ]
   }
-  return [frist(`das Land nennt weder Beginn noch Frist dieser Begutachtung${d.placedAt ? '; in der Liste steht der Entwurf beim Datum seiner Regierungsvorlage' : ''}.`)]
+  return [frist(DE.noStartNorFristListed(!!d.placedAt))]
+}
+
+/**
+ * Why the row „Die Vorlage" has no link (12.12.2026: a sentence under the
+ * frame until then), or null where it has one. A link RIS gives that does
+ * not land on this Vorlage (Kärnten, Steiermark) is not offered, and
+ * `withheld` says why: „nicht verlinkt" would be untrue there. A link RIS
+ * does not give proves no absence: the sentence names what RIS lacks and
+ * takes no lead word. A step without its text (Tirol lists the Vorlage's
+ * document only some days after it): no comparison, and the row says why.
+ */
+export function landVorlageGap(o: { url: string | null; withheld: string | null; fromRis: boolean }): LandGap | null {
+  if (o.url) return null
+  if (o.withheld) return { kind: 'outOfScope', text: o.withheld }
+  if (o.fromRis) return { text: DE.vorlageNotLinked }
+  return { kind: 'unreadable', text: DE.vorlageTextNotFound }
 }
 
 /**

@@ -4,11 +4,11 @@ import type { Fact } from '~/components/ui/FactList.vue'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { LandStationView } from '~/utils/landStationView'
 import { citeLineDe } from '#shared/utils/citations'
-import type { GapKind } from '#shared/utils/gaps'
 import { formatDateDe } from '#shared/utils/format'
 import { landtagPairOf, landVoteGapDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
 import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
+import { LAND_GAP_ROWS_DE, landVorlageGap } from '~/utils/landDraftFacts'
 
 /**
  * The stations after a Land's Begutachtung, one section each, as the
@@ -112,20 +112,10 @@ const rvFacts = computed<Fact[]>(() => {
     { key: 'vorlage', title: 'Die Vorlage' },
   ]
 })
-/* Why the Vorlage's row has no link, in that row (12.12.2026: until then a
-   sentence under the frame). A link RIS gives that does not land on this
-   Vorlage (Kärnten, Steiermark) is not offered: „nicht verlinkt" would be
-   untrue there. A link RIS does not give proves no absence: the sentence
-   names what RIS lacks and takes no lead word. A step without its text
-   (Tirol lists the Vorlage's document only some days after it): no
-   comparison, and the row says why. */
-const vorlageGap = computed<{ kind?: GapKind; text: string } | null>(() => {
-  if (rvStep.value?.url) return null
-  const withheld = withheldLinkDe('zur Regierungsvorlage')
-  if (withheld) return { kind: 'outOfScope', text: withheld }
-  if (fromRis.value) return { text: 'Die Regierungsvorlage ist im RIS nicht verlinkt.' }
-  return { kind: 'unreadable', text: 'ihren Text fand der Monitor nicht; mit dem Entwurf vergleicht er sie deshalb nicht.' }
-})
+/* Why the Vorlage's row has no link, in that row (`landVorlageGap`). */
+const vorlageGap = computed(() => (rvStep.value
+  ? landVorlageGap({ url: rvStep.value.url ?? null, withheld: withheldLinkDe('zur Regierungsvorlage'), fromRis: fromRis.value })
+  : null))
 const VORLAGE_ROW: Fact[] = [{ key: 'vorlage', title: 'Die Vorlage' }]
 const lgblFacts: Fact[] = [{ key: 'kundmachung', title: 'Kundgemacht' }]
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
@@ -216,7 +206,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
          without one. A record that lists no document proves no absence. -->
     <FactList v-else :facts="VORLAGE_ROW">
       <template #value-vorlage>
-        <GapNote kind="unreadable" text="der Monitor fand sie in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht." />
+        <GapNote kind="unreadable" :text="LAND_GAP_ROWS_DE.vorlageNotFound" />
       </template>
     </FactList>
     <!-- What changed after the Begutachtung: the draft against the
@@ -326,7 +316,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
       <FactList :facts="UNNAMED_LGBL_ROW">
         <template #value-kundgemacht>
           <p v-if="unnamedLgblDate">am {{ formatDateDe(unnamedLgblDate) }}</p>
-          <GapNote kind="unreadable" text="die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht." :class="unnamedLgblDate ? 'text-ink-secondary' : ''" />
+          <GapNote kind="unreadable" :text="LAND_GAP_ROWS_DE.lgblNumberNotFound" :class="unnamedLgblDate ? 'text-ink-secondary' : ''" />
         </template>
       </FactList>
       <SectionCredits v-if="unnamedLgblDate" :sources="[]" :marked="false">

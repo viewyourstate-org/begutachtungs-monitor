@@ -58,7 +58,10 @@ const rvCite = computed(() => {
 
 /* The wait's bar stands under the last waiting row: „Beim Ministerium" where
  * the handoff is dated, „Stand" where it is not. */
-const waitSlot = computed(() => (!props.view.noRvBaseRate ? null : props.view.facts.some((f) => f.key === 'ressort') ? 'after-ressort' : 'after-stand'))
+const wait = computed(() => {
+  const rate = props.view.noRvBaseRate
+  return rate ? { slot: props.view.facts.some((f) => f.key === 'ressort') ? 'after-ressort' : 'after-stand', rate } : null
+})
 /* What on the frame is ours, and which „Methode" opens under the credit
  * line (14.11.2026, `SectionCredits` `#method`; until then links to
  * /so-funktionierts):
@@ -185,7 +188,7 @@ const sources = computed(() =>
              text or was filed during the Frist, or for „genannt" why no
              comparison follows. Then, where the handoff has no date, the
              wait's bar, which hangs under „Stand" too. -->
-        <template v-if="verdictNotes || waitSlot === 'after-stand'" #after-stand>
+        <template v-if="verdictNotes || wait?.slot === 'after-stand'" #after-stand>
           <div v-if="verdictNotes" class="mt-1 space-y-2 text-ink-secondary">
             <GapNote v-if="view.context" :text="view.context" />
             <GapNote v-if="view.motionCheck" :text="view.motionCheck" />
@@ -196,10 +199,10 @@ const sources = computed(() =>
               :deadline="draft.deadline"
             />
           </div>
-          <RvWaitBar v-if="waitSlot === 'after-stand'" :deadline="draft.deadline" :rate="view.noRvBaseRate!" />
+          <RvWaitBar v-if="wait?.slot === 'after-stand'" :deadline="draft.deadline" :rate="wait.rate" />
         </template>
-        <template v-if="waitSlot === 'after-ressort'" #after-ressort>
-          <RvWaitBar :deadline="draft.deadline" :rate="view.noRvBaseRate!" />
+        <template v-if="wait?.slot === 'after-ressort'" #after-ressort>
+          <RvWaitBar :deadline="draft.deadline" :rate="wait.rate" />
         </template>
         <!-- „In 298 d.B. genannt" (14.11.2026): another draft's
              Vorlage names this one. The frame carries the state, never

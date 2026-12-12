@@ -218,14 +218,18 @@ const station = (id: EuRailStationId, name: string, facts: string[], gap: string
 
 /* Notes stand under the frame's last row, the one they qualify (`framed`, 12.12.2026). */
 const section = (st: EuRailStation, facts: EuSectionFact[], notes: string[] = []): EuRailSection =>
-  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, null, notes) })
+  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, null, { notes }) })
 
 /** „1.502.319", „Stand 15.11.2026" — the parts of a count's fact. */
+/* The total, then the page's member state: its count, or — where the register gives a total and none for it — that
+   gap in its row (12.12.2026: a note under the total until then). */
 function countFacts(key: string, title: string, support: EciSupport, asOf: string | null, memberState: string | null): EuSectionFact[] {
   const own = ownCount(support, memberState)
   return [
     ...(support.total !== null ? [fact(key, title, [formatNumberDe(support.total), ...(asOf ? [DE.fact.asOf(formatDateDe(asOf))] : [])])] : []),
-    ...(own !== null ? [fact(`${key}-mitgliedstaat`, DE.fact.memberState, [formatNumberDe(own)])] : []),
+    ...(own !== null
+      ? [fact(`${key}-mitgliedstaat`, DE.fact.memberState, [formatNumberDe(own)])]
+      : memberState && support.total !== null ? [gapFact(DE.fact.memberState, DE.notes.noMemberState, `${key}-mitgliedstaat`)] : []),
   ]
 }
 
@@ -310,9 +314,7 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
       ? (i.deadline ? [DE.until(formatDateDe(i.deadline))] : [])
       : [...(endDay ? [DE.ended(formatDateDe(endDay))] : []), ...(early ? [DE.early] : [])]
     const counts = i.collected ? countFacts('unterstuetzungen', DE.fact.collected, i.collected, i.collected.asOf, memberState) : []
-    const notes = counts.length
-      ? [...(memberState && ownCount(i.collected, memberState) === null ? [DE.notes.noMemberState] : []), ...thresholdOnce()]
-      : []
+    const notes = counts.length ? thresholdOnce() : []
     sections.push(section(st, [
       ...(start ? [fact('beginn', DE.fact.start, [formatDateDe(start)])] : []),
       ...(endParts.length ? [fact('ende', DE.fact.end, endParts)] : []),
@@ -364,7 +366,7 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
       sections.push(section(st, [
         fact('eingereicht', DE.fact.submitted, [day(s?.date ?? null)]),
         ...counts,
-      ], counts.length ? [...(memberState && ownCount(i.submitted, memberState) === null ? [DE.notes.noMemberState] : []), ...thresholdOnce()] : []))
+      ], counts.length ? thresholdOnce() : []))
     } else {
       ahead('einreichung', DE.name.einreichung, null)
     }

@@ -287,7 +287,7 @@ describe('the page of an initiative', () => {
     expect(einreichung.facts.map((f) => f.title)).toEqual(['Eingereicht', 'Unterstützungen bei der Einreichung', 'davon aus Österreich'])
     expect(einreichung.facts[1]!.parts).toEqual(['1.117.104'])
     // The collection had no running count; the sentence says where the count stands.
-    expect(v.sections.find((s) => s.id === 'sammlung')!.facts.at(-1)).toMatchObject({ title: 'Unterstützungen laut Register', gap: true, parts: [expect.stringContaining('„Einreichung“')] })
+    expect(v.sections.find((s) => s.id === 'sammlung')!.facts.at(-1)).toMatchObject({ title: 'Unterstützungen laut Register', gap: expect.stringContaining('„Einreichung“') })
     expect(v.doors).toEqual([])
   })
 
@@ -309,10 +309,13 @@ describe('the page of an initiative', () => {
       { href: 'https://citizens-initiative.europa.eu/fur-free-europe', label: 'Folgemaßnahmen (englisch)' },
     ])
     expect(v.sections.map((s) => s.id)).toEqual(['registrierung', 'sammlung', 'pruefung', 'einreichung', 'antwort'])
-    // Without the answer's documents, their row holds the gap (12.12.2026: a sentence under the frame).
     const d = details('answered')
+    // A total without a count for the page's member state: that gap is the member state's row.
+    const noOwn = euBuergerinitiativeView({ ...d, submitted: d.submitted ? { ...d.submitted, byCountry: Object.fromEntries(Object.entries(d.submitted.byCountry).filter(([c]) => c !== EU_MEMBER_STATE_ECI)) } : null }, TODAY)
+    expect(noOwn.sections.find((s) => s.id === 'einreichung')!.facts.at(-1)).toMatchObject({ title: 'davon aus Österreich', gap: expect.stringMatching(/^Nicht veröffentlicht: Eine Zahl für Österreich/) })
+    // Without the answer's documents, their row holds the gap (12.12.2026: a sentence under the frame).
     const bare = euBuergerinitiativeView({ ...d, answer: d.answer ? { ...d.answer, links: [] } : null }, TODAY)
-    expect(bare.sections.find((s) => s.id === 'antwort')!.facts.at(-1)).toMatchObject({ key: 'dokumente', title: 'Dokumente', gap: true, parts: ['Nicht veröffentlicht: Die Dokumente der Antwort nennt das Register nicht.'] })
+    expect(bare.sections.find((s) => s.id === 'antwort')!.facts.at(-1)).toMatchObject({ key: 'dokumente', title: 'Dokumente', gap: 'Nicht veröffentlicht: Die Dokumente der Antwort nennt das Register nicht.' })
   })
 
   it('withdrawn: ends on „Zurückgezogen" with the register\'s day; the later stations are not drawn', () => {

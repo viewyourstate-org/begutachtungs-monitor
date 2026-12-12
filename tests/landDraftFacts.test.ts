@@ -4,7 +4,7 @@
  * and which draft gets it.
  */
 import { describe, expect, it } from 'vitest'
-import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument } from '../app/utils/landDraftFacts'
+import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -84,5 +84,18 @@ describe('landFristGapRows — no Frist the Land names: the gap in the Frist’s
       { key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist dieser Begutachtung.' } },
     ])
     expect(landFristGapRows(draft({ placedAt: '2026-05-06' }))![0]!.gap!.text).toContain('beim Datum seiner Regierungsvorlage')
+  })
+})
+
+describe('landVorlageGap — why the row „Die Vorlage" has no link', () => {
+  it('says nothing where it has one', () => {
+    expect(landVorlageGap({ url: 'https://example.org/rv.pdf', withheld: 'der Link …', fromRis: true })).toBeNull()
+  })
+
+  it('names a withheld link first, then what RIS lacks without a lead word, then the text not found', () => {
+    expect(landVorlageGap({ url: null, withheld: 'der Link, den das RIS angibt.', fromRis: true })).toEqual({ kind: 'outOfScope', text: 'der Link, den das RIS angibt.' })
+    // A link RIS does not give proves no absence: no lead word.
+    expect(landVorlageGap({ url: null, withheld: null, fromRis: true })).toEqual({ text: 'Die Regierungsvorlage ist im RIS nicht verlinkt.' })
+    expect(landVorlageGap({ url: null, withheld: null, fromRis: false })?.kind).toBe('unreadable')
   })
 })

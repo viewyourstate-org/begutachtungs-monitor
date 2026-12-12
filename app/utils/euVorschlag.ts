@@ -258,7 +258,7 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   // „Konsultation": from the portal, exactly as on an act's page.
   const konsultation = consultationStation(c)
   stations.push(konsultation)
-  sections.push(section(konsultation, framed(consultationFacts(c), stationGap(konsultation, consultationGapTitle(c))), [EU_RAIL_DE.credits[0], EU_RAIL_DE.portal.credit]))
+  sections.push(section(konsultation, framed(consultationFacts(c), stationGap(konsultation, consultationGapTitle(c)), { gapFirst: true }), [EU_RAIL_DE.credits[0], EU_RAIL_DE.portal.credit]))
 
   // „Vorschlag": the COM number and its day, the Commission's amended
   // proposals and its withdrawal, and the feedback period on THIS proposal.
@@ -305,7 +305,9 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   sections.push(section(
     beschluss,
     // The gap names what is missing: the procedure, a clear stand, or the decision. That nobody can
-    // comment at this station is a fact of the procedure, a row of its own (12.12.2026: a note under the frame).
+    // comment at this station is a fact of the procedure, a row of its own (12.12.2026: a note under the frame),
+    // and it closes the frame: the gap belongs to the procedure's rows, so it is placed among the facts, not by
+    // `framed`, which would put it last.
     framed([
       ...procedureFacts(p, body === 'parlament-rat'),
       ...typeFact,

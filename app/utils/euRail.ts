@@ -96,16 +96,16 @@ export interface EuFactLink {
 /** One fact of a section's frame (`FactList`): a name, and under it the fact. */
 export interface EuSectionFact {
   key: string
-  /** The name over the fact, in the station style. */
-  title: string | null
+  /** The name over the fact, in the station style; a gap row's names what is missing. */
+  title: string
   /** The fact, in order: plain words and links, set apart by commas. */
   parts: (string | EuFactLink)[]
   /** The fact is the act's citation: „Zitieren" stands beside it. */
   cite: boolean
   /** A feedback period with at least one contribution: the window whose senders the block „Wer Rückmeldung gegeben hat" reads on approach (`euFeedback.ts`). */
   feedback?: EuFeedbackRef
-  /** The row's value is a gap sentence: what is missing, under a title that names it (`gapFact`, 12.12.2026). */
-  gap?: true
+  /** The row's value is this gap sentence, in place of `parts`: what is missing, under a title that names it (`gapFact`, 12.12.2026). */
+  gap?: string
   /** Short sentences under the row that qualify it: what limits its reading (12.12.2026: until then paragraphs under the frame). */
   notes?: string[]
 }
@@ -601,13 +601,13 @@ function effectStation(r: EuActResponse, today: string): EuRailStation {
   }
 }
 
-export const fact = (key: string, title: string | null, parts: (string | EuFactLink)[], cite = false): EuSectionFact => ({ key, title, parts, cite })
+export const fact = (key: string, title: string, parts: (string | EuFactLink)[], cite = false): EuSectionFact => ({ key, title, parts, cite })
 
 /**
  * A gap as a row of the frame (12.12.2026): the sentence that says what is
  * missing, under a title that names it — never a paragraph beside the frame.
  */
-export const gapFact = (title: string, gap: string, key = 'luecke'): EuSectionFact => ({ ...fact(key, title, [gap]), gap: true })
+export const gapFact = (title: string, gap: string, key = 'luecke'): EuSectionFact => ({ ...fact(key, title, []), gap })
 
 /** A station's gap as its row, or none (`EuRailStation.gap`). */
 export const stationGap = (st: Pick<EuRailStation, 'gap'>, title: string): EuSectionFact | null => (st.gap ? gapFact(title, st.gap) : null)
@@ -616,16 +616,24 @@ export const stationGap = (st: Pick<EuRailStation, 'gap'>, title: string): EuSec
 export const withNotes = (f: EuSectionFact, notes: readonly string[]): EuSectionFact => (notes.length ? { ...f, notes: [...(f.notes ?? []), ...notes] } : f)
 
 /**
- * A section's frame: its facts, then the gap's row. A section never opens
- * empty: without either, the row says the procedure was not read. Notes
- * stand under the row they qualify, `under` by its key, else the last.
+ * A section's frame: its facts and the gap's row — after them, or first where
+ * the missing thing is what the frame would open with (`gapFirst`: a
+ * consultation's period, an act's deadline or entry into force). A section
+ * never opens empty: without either, the row says the procedure was not
+ * read. Notes stand under the row they qualify: the first of `under` the
+ * frame has, else its last row.
  */
-export function framed(facts: EuSectionFact[], gap: EuSectionFact | null, notes: readonly string[] = [], under?: string): Pick<EuRailSection, 'facts'> {
-  const rows = [...facts, ...(gap ? [gap] : [])]
+export function framed(
+  facts: EuSectionFact[],
+  gap: EuSectionFact | null,
+  o: { notes?: readonly string[]; under?: readonly string[]; gapFirst?: boolean } = {},
+): Pick<EuRailSection, 'facts'> {
+  const rows = gap ? (o.gapFirst ? [gap, ...facts] : [...facts, gap]) : [...facts]
   if (!rows.length) rows.push(gapFact(DE.fact.procedure, DE.gap.unread))
+  const notes = o.notes ?? []
   if (!notes.length) return { facts: rows }
-  const found = under ? rows.findIndex((f) => f.key === under) : -1
-  const at = found >= 0 ? found : rows.length - 1
+  const key = (o.under ?? []).find((k) => rows.some((f) => f.key === k))
+  const at = key ? rows.findIndex((f) => f.key === key) : rows.length - 1
   return { facts: rows.map((f, i) => (i === at ? withNotes(f, notes) : f)) }
 }
 
@@ -744,7 +752,7 @@ function sectionOf(st: EuRailStation, r: EuActResponse, rows: ReturnType<typeof 
     const c = r.consultation!
     const facts = consultationFacts(c)
     // Found, but no period before the proposal: the initiative is still a fact, the sentence a note under it.
-    return { ...base, ...framed(facts, stationGap(st, consultationGapTitle(c))), credits: [DE.credits[0], DE.portal.credit] }
+    return { ...base, ...framed(facts, stationGap(st, consultationGapTitle(c)), { gapFirst: true }), credits: [DE.credits[0], DE.portal.credit] }
   }
   if (st.id === 'vorschlag') {
     const feedback = proposalFeedbackOf(r.consultation)
@@ -777,13 +785,12 @@ function sectionOf(st: EuRailStation, r: EuActResponse, rows: ReturnType<typeof 
   const notified = notifiedOf(r)
   return {
     ...base,
-    // The gap names what the station lacks: a directive's deadline, or the day it entered into force. The partial
-    // start of application qualifies „Gilt".
+    // The gap names what the station lacks, first where it would stand: a directive's deadline, or the day it
+    // entered into force. The partial start of application qualifies „Gilt", or where none stands the entry into force.
     ...framed(
       [...effectFacts(r, today), ...notified.facts],
       stationGap(st, r.act.kind === 'richtlinie' || r.act.kind === 'rahmenbeschluss' ? DE.fact.deadline : DE.fact.inForce),
-      partial.length ? [DE.partial(partial.map((d) => formatDateDe(d)))] : [],
-      'gilt',
+      { notes: partial.length ? [DE.partial(partial.map((d) => formatDateDe(d)))] : [], under: ['gilt', 'in-kraft', 'wirksam'], gapFirst: true },
     ),
     record: notified.record,
   }

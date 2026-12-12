@@ -235,7 +235,8 @@ the reasoning in full stands in that component's header comment.
   the line links the pages and says nothing about speakers. An item not
   debated yet has no fold and no sentence: that is a state, not a gap.
   Where the Vorlage's own record could not be read (`rvRecordUnread`),
-  one sentence under „Stand" says why the rest is missing: „Gerade nicht
+  a row „Verlauf" beside „Stand" says why the rest is missing (12.12.2026;
+  a sentence under the frame until then): „Gerade nicht
   abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten,
   Meldungen und Anhörung fehlen deshalb."
   The credit line (in „Im Parlament" one, under the whole section) names
@@ -343,8 +344,9 @@ the reasoning in full stands in that component's header comment.
   only into the section of its own station, never another's. On a Land's
   page every station the rail marks reached has its section (06.12.2026);
   where the record gives nothing for it, the section says so in a gap
-  sentence: a Vorlage the record does not list, a Kundmachung whose number
-  it does not give. A Kundmachung proves the Landtag's Beschluss, so „Im
+  sentence, in the row where the missing thing would stand (12.12.2026):
+  a Vorlage the record does not list in „Die Vorlage", a Kundmachung whose
+  number it does not give in „Kundgemacht". A Kundmachung proves the Landtag's Beschluss, so „Im
   Landtag" stands with „Beschlossen" and the vote, or why the vote is
   missing, also where the record lists no step of the Landtag. An
   Initiativantrag is the exception (next entry).
@@ -1561,8 +1563,9 @@ the reasoning in full stands in that component's header comment.
   whose record could not be read is a row „Verlauf" beside „Stand"; what
   explains the verdict „Bisher keine Regierungsvorlage" (what is open, how
   far the search for a motion reaches, a partial motion route) stands
-  under „Stand"; an unread committee report's hearing is a row
-  „Auskunftspersonen", as on an Anliegen's page. On the EU pages every
+  under „Stand"; an unread committee report's hearing stays in the row
+  „Bericht", where the report it would be read from stands (its entry
+  above rejects a row of its own). On the EU pages every
   station's gap is a titled row of its frame (`gapFact`, `framed` in
   `euRail.ts`): „Vorschlag der Kommission", „Verfahren" or „Beschluss",
   „Fundstelle", „Umsetzungsfrist" or „In Kraft", „Vorhaben der

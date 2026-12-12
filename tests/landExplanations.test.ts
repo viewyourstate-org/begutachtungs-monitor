@@ -299,6 +299,23 @@ describe('the draft\'s own Erläuterungen, never the Vorlage\'s (20.11.2026)', (
     expect(read.response.unavailableReason).toBe('Nicht lesbar: Im Entwurf fand der Monitor keine Erläuterungen, die er lesen kann. Unter den Dokumenten zu diesem Entwurf stehen Erläuterungen nur zur Regierungsvorlage.')
   })
 
+  it('marks the document looked in as the draft only where it is the draft', async () => {
+    // The first candidate is a letter, the second the draft (Tirol's order): the Erläuterungen are looked for in the
+    // first, which is then not the draft, and a page must not call it „Entwurf".
+    const pagesOf = async (url: string) => (url.endsWith('/entwurf.pdf')
+      ? [[
+          'E n t w u r f', 'Verordnung der Landesregierung vom ………………, mit der eine längere Frist für die', 'zweite Fortschreibung des örtlichen Raumordnungskonzeptes der Marktgemeinde Sillian', 'festgelegt wird',
+          'Aufgrund des § 31d Abs. 1 des Tiroler Raumordnungsgesetzes 2022, LGBl. Nr. 43/2022, zuletzt', 'geändert durch das Gesetz LGBl. Nr. 51/2026, wird verordnet:',
+          '§ 1', 'Fortschreibung, Fristen', '(1) Die Frist für die zweite Fortschreibung des örtlichen Raumordnungskonzeptes der Marktgemeinde', 'Sillian wird mit 13 Jahren festgelegt.',
+          '§ 2', 'Inkrafttreten', 'Diese Verordnung tritt mit dem Ablauf des Tages der Kundmachung in Kraft.',
+        ].join('\n')]
+      : ['Sehr geehrte Damen und Herren, das Amt übermittelt den beiliegenden Entwurf zur Begutachtung.'])
+    const read = await readLandExplanations('ktn', { draft: { title: 'Kärntner Beispielgesetz', documents: [doc('Entwurf (1)', 'brief'), doc('Entwurf (2)', 'entwurf')] } }, async () => new Uint8Array(), pagesOf)
+    expect(read.draftUrl).toBe('https://www.ktn.gv.at/DE/repos/files/entwurf.pdf')
+    expect(read.response.document?.url).toBe('https://www.ktn.gv.at/DE/repos/files/brief.pdf')
+    expect(read.response.document?.draft).toBeUndefined()
+  })
+
   it('keeps the sentence of the Land\'s documents where no Vorlage\'s are listed', async () => {
     const read = await readLandExplanations('ktn', { draft: { title: 'Kärntner Beispielgesetz', documents: [doc('Entwurf', 'entwurf')] } }, async () => new Uint8Array(), async () => ['Gesetz vom …, mit dem das Kärntner Beispielgesetz geändert wird', '1. § 1 lautet:'])
     expect(read.response.unavailableReason).toBe('Nicht lesbar: In den Dokumenten des Landes fand der Monitor keine Erläuterungen, die er lesen kann.')
