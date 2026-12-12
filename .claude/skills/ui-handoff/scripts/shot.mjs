@@ -88,6 +88,10 @@ for (const width of widths) {
   const loaded = once('Page.loadEventFired')
   await send('Page.navigate', { url })
   await loaded
+  // Scrolled to before the wait, not after it: a section that loads when it
+  // comes into view (the comparisons, `lazy` and client-only) would else be
+  // captured as its skeleton, however long the wait (12.12.2026).
+  if (opt.selector) await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(opt.selector)})?.scrollIntoView()` })
   await sleep(Number(opt.wait ?? 1500)) // hydration and async lists; `--wait=<ms>` for a slower answer
   // The dev server's floating Nuxt DevTools pill would cover content.
   await send('Runtime.evaluate', { expression: `document.querySelectorAll('#nuxt-devtools-container, nuxt-devtools-frame').forEach((el) => el.remove())` })
