@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest'
 import type { LandLaw, LandLawBegutachtung } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
-import { landLawBegutachtungFacts } from '../app/utils/landLaw'
+import { landLawBegutachtungFacts, landLawTerm } from '../app/utils/landLaw'
+import { TERMS } from '../app/utils/terms'
 import { landLawStations } from '../app/utils/spine'
 
 const FORBIDDEN = /übersprungen|umgangen|ohne Öffentlichkeit|keine Möglichkeit|Paragraf/i
@@ -49,6 +50,24 @@ describe('landLawBegutachtungFacts', () => {
     expect(walked[0]).toMatchObject({ state: 'done' })
     expect(walked[0]!.trail).toBeUndefined()
     expect(stations[1]!.facts).not.toContain('ohne Begutachtung')
+  })
+})
+
+describe('landLawTerm', () => {
+  it('explains only words the station shows (12.12.2026)', () => {
+    for (const land of LAND_CODES) for (const b of ALL) for (const covers of [true, false, null]) {
+      const term = landLawTerm({ begutachtung: b, registerCovers: covers })
+      const s = landLawBegutachtungFacts({ land, route: null, begutachtung: b, registerCovers: covers }).facts.join(' · ')
+      if (term === 'ohne-begutachtung-land') expect(s).toContain('ohne Begutachtung')
+      else if (term === 'kein-entwurf-zugeordnet') expect(s).toContain('kein Entwurf im Register des Landes zugeordnet')
+      else expect(term).toBeNull()
+      if (term) expect(TERMS[term].label).toMatch(/„.+“/)
+    }
+  })
+
+  it('leaves a law beyond the register\'s reach without a note: its station says why', () => {
+    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: false })).toBeNull()
+    expect(landLawTerm({ begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: true })).toBe('kein-entwurf-zugeordnet')
   })
 })
 

@@ -10,7 +10,7 @@ import { citeLineDe } from '#shared/utils/citations'
 import { risSource } from '#shared/utils/provenance'
 import { displayId } from '#shared/utils/unitName'
 import { fassungSources } from '~/utils/geltendeFassung'
-import { landFassungFacts } from '~/utils/landLaw'
+import { landFassungFacts, landLawTerm } from '~/utils/landLaw'
 import { landStationAnchors, landStationView } from '~/utils/landStationView'
 
 /**
@@ -154,13 +154,12 @@ useSeoMeta({
         :comparison-anchors="comparisonAnchors"
         :link="allRoutesLink(wegHref('landesgesetz-ohne-entwurf'))"
       >
-        <!-- What the row's „ohne Begutachtung" (Salzburg) or „ohne
-             zugeordneten Entwurf" rests on, opening in place (14.11.2026,
-             `TERMS`) — from the list's notes and its fold „Wie
-             vollständig die Länder-Entwürfe sind". -->
-        <template #footer>
+        <!-- What the station's „ohne Begutachtung" or „kein Entwurf
+             zugeordnet" rests on, opening in place (`landLawTerm`); none
+             where the station gives its reason itself. -->
+        <template v-if="landLawTerm(detail.law)" #footer>
           <div class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
-            <TermNote :term="detail.law.begutachtung.kind === 'none' ? 'ohne-begutachtung-land' : 'ohne-zugeordneten-entwurf'" />
+            <TermNote :term="landLawTerm(detail.law)!" />
           </div>
         </template>
       </ProcedureCard>

@@ -13,6 +13,7 @@ import { gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CONSOLIDATION_DAYS } from '#shared/utils/laender'
 import type { BgblLawsResponse, LandCode, LandLaw } from '#shared/types'
 import { fassungFacts, type FassungFact } from './geltendeFassung'
+import type { TermKey } from './terms'
 
 /**
  * Why a draft may have existed and is no longer to be seen, where the
@@ -70,6 +71,20 @@ export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | '
       }
   }
   return unknown('kein Beleg')
+}
+
+/**
+ * The note under the law's card (`TermNote`), only where the station says
+ * the words it explains (12.12.2026): „ohne Begutachtung", and „kein
+ * Entwurf im Register des Landes zugeordnet" for a Land whose Landtag
+ * documents the monitor does not read. Every other station gives its reason
+ * itself; a note about a word the page does not show only confused.
+ */
+export function landLawTerm(law: Pick<LandLaw, 'begutachtung' | 'registerCovers'>): TermKey | null {
+  const b = law.begutachtung
+  if (b.kind === 'none') return 'ohne-begutachtung-land'
+  if (b.kind === 'silent' && (b.reason === 'unsupported' || b.reason === 'register-reach') && law.registerCovers === true) return 'kein-entwurf-zugeordnet'
+  return null
 }
 
 /**

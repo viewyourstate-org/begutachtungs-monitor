@@ -125,12 +125,15 @@ export const TERMS = {
     definition:
       'Im Register des Landes steht kein zugeordneter oder ähnlich benannter Entwurf, und die Unterlagen des Landtags berichten über keine Begutachtung.',
   },
-  /** Every other Landesgesetz without a joined draft (`LandLawPage`); from the
-   *  list's fold „Wie vollständig die Länder-Entwürfe sind" (until 14.11.2026). */
-  'ohne-zugeordneten-entwurf': {
-    label: 'Was „ohne zugeordneten Entwurf“ heißt',
+  /** A Landesgesetz the Land's register covers and no draft of it joins, in a
+   *  Land whose Landtag documents the monitor does not read (`landLawTerm`):
+   *  the station's words „kein Entwurf im Register des Landes zugeordnet".
+   *  Until 12.12.2026 „ohne zugeordneten Entwurf", the list's word, which the
+   *  page never showed. */
+  'kein-entwurf-zugeordnet': {
+    label: 'Was „kein Entwurf zugeordnet“ heißt',
     definition:
-      'Diesem Landesgesetz ist kein Entwurf aus dem Register des Landes zugeordnet. So heißt es nur, wo das Land seine Entwürfe zwei Jahre vor dem Gesetz noch zeigt; wo es sie früher abnimmt (Niederösterreich, Vorarlberg, Wien und die Gesetze Tirols), heißt es nur „Landesgesetz“, weil es einen Entwurf gegeben haben kann. Ob eine Begutachtung stattfand, sagt der Monitor nur für Salzburg, aus den Erläuterungen der Regierungsvorlage; die Unterlagen der anderen Landtage liest er für diese Frage nicht.',
+      'Das Land zeigt seine Entwürfe noch, die bis zu zwei Jahre vor diesem Gesetz begonnen haben. Keiner davon gehört zu diesem Gesetz. Ob es trotzdem eine Begutachtung gab, stünde in den Unterlagen des Landtags. Die liest der Monitor dafür bisher nur in Salzburg.',
   },
   /*
    * The period's count on `/zahlen` (28.11.2026): the same words under
