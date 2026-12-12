@@ -9,31 +9,27 @@
   the text the Landtag passed or the Kundmachung — and, where not the
   report, whose gap that is, is the Land's configuration
   (`LAND_COMMITTEE_TEXT`, `LAND_PLENUM_TEXT`), the same facts that decide
-  the pair in `texts/stations.ts`.
+  the pair in `texts/stations.ts`, and the pair the page offers
+  (`landtagPairOf`). The texts' sources name the Landtag's text only where
+  the monitor reads it (`landTextSourcesDe`).
 -->
 <script setup lang="ts">
 import type { LandCode } from '#shared/types'
-import { landCommitteeSentenceDe } from '#shared/utils/laender'
+import { landCommitteeSentenceDe, landTextSourcesDe, type LandtagPair } from '#shared/utils/laender'
 
-/* `toKundmachung`: the page holds the Vorlage against the Kundmachung, also
-   in a Land whose Landtag text the monitor reads (`LAND_PLENUM_TEXT`), where
-   the draft's record links none. */
-const props = defineProps<{ land: LandCode; toKundmachung?: boolean }>()
+/* `against`: the text the page holds the Vorlage against (`landtagPairOf`),
+   null where none is offered yet. */
+const props = withDefaults(defineProps<{ land: LandCode; against?: LandtagPair | null }>(), { against: null })
 
-const committeeSentence = computed(() => landCommitteeSentenceDe(props.land, props.toKundmachung))
+const sourcesSentence = computed(() => landTextSourcesDe(props.land))
+const committeeSentence = computed(() => landCommitteeSentenceDe(props.land, props.against))
 </script>
 
 <template>
   <dl>
     <div>
       <dt>Die Texte kommen von Land, Landtag und Landesgesetzblatt</dt>
-      <dd>
-        Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage,
-        Ausschussbericht und den Text, den der Landtag beschlossen hat, aus
-        den PDFs, die Landtag oder Land veröffentlichen,
-        das kundgemachte Gesetz aus dem Landesgesetzblatt im
-        Rechtsinformationssystem.
-      </dd>
+      <dd>{{ sourcesSentence }}</dd>
     </div>
     <div>
       <dt>Verglichen wird wie beim Bund</dt>

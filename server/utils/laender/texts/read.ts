@@ -29,6 +29,10 @@ export interface ReadText {
   notDraft?: true
   /** The document read, where its content chose another than the source names (`draftByContent`). */
   document?: LandTextDocument
+  /** Pages with text a reader cut after the text's end (`withoutCertification`): said as the pages not read (`droppedPages`). */
+  droppedPages?: number
+  /** Every page is a scan's text recognition, which the reader does not compare (`plenumSource`): the gap names the scan. */
+  scanned?: true
 }
 
 /** What the page says where a comparison or the Erläuterungen would read a draft that is none (`notADraft`). */
@@ -142,12 +146,14 @@ export function isOcrPage(ops: OperatorList, OPS: OperatorCodes): boolean {
   let mode = 0
   const saved: number[] = []
   let shown = 0
-  for (let i = 0; i < ops.fnArray.length; i++) {
-    const fn = ops.fnArray[i]
-    if (fn === OPS.save) saved.push(mode)
-    else if (fn === OPS.restore) mode = saved.pop() ?? 0
+  for (const [i, fn] of ops.fnArray.entries()) {
+    // pdf.js lists a Form XObject's operators inline between its Begin and
+    // End, without a save and restore of their own: a render mode set inside
+    // a form ends with it, as the PDF's graphics state says (12.12.2026).
+    if (fn === OPS.save || fn === OPS.paintFormXObjectBegin) saved.push(mode)
+    else if (fn === OPS.restore || fn === OPS.paintFormXObjectEnd) mode = saved.pop() ?? 0
     else if (fn === OPS.setTextRenderingMode) mode = Number(ops.argsArray[i]?.[0] ?? 0)
-    else if (show.has(fn!)) {
+    else if (show.has(fn)) {
       // 3: neither filled nor stroked; 7: the same, added to the clip.
       if ((mode & 3) !== 3) return false
       shown++
@@ -326,15 +332,24 @@ export function pdfSource(label: string, url: string, publisher: string, pagesOf
  * text the monitor reads, and the comparison says „Nicht lesbar" as for
  * any text without a unit of law (`compareReadTexts`); a scanned page
  * inside one is a page without text, said as such (`textlessPages`). And
- * without the Landtag's certification after the law (`withoutCertification`).
+ * without the Landtag's certification after the law (`withoutCertification`),
+ * every page with text cut after it said as a page not read (`droppedPages`).
  */
 export function plenumSource(url: string, publisher: string, pagesOf: PagesReader = pdfPages): TextSource {
   const label = documentLinkParts(url)?.label ?? 'Beschluss des Landtags'
   return {
     document: { label, url, publisher },
     read: async () => {
-      const pages = withoutCertification(await pagesOf(url, { withoutOcr: true }))
-      return { units: landDraftUnits(pages), text: pages.join('\n'), pages }
+      const visible = await pagesOf(url, { withoutOcr: true })
+      const { pages, droppedPages } = withoutCertification(visible)
+      const units = landDraftUnits(pages)
+      // Nothing visible to read: a scan, where the same pages read with their
+      // text recognition do carry text (maintainer, 12.12.2026: the gap names
+      // the scan). Asked only then; the cached read answers it.
+      if (!units?.length && visible.every((p) => !p.trim()) && (await pagesOf(url)).some((p) => p.trim())) {
+        return { units: null, text: '', pages, scanned: true }
+      }
+      return { units, text: pages.join('\n'), pages, ...(droppedPages ? { droppedPages } : {}) }
     },
   }
 }
@@ -345,17 +360,29 @@ export function plenumSource(url: string, publisher: string, pagesOf: PagesReade
  * the document carries them, the signatures of the Landtag's president and
  * the Landeshauptmann (Tirol, 12.12.2026). Neither is law text; read on,
  * the reader glued the sentence to the last § (2026-135 § 88, 2026-273 §
- * 82, 2026-563 § 80, 2026-567 § 9), which then read as changed. Cut at the
- * sentence's last place, with the rest of its page and every page after.
- * The sentence stands in the 20 decided texts read, and in none of the
- * other 1,445 cached Land PDFs.
+ * 82, 2026-563 § 80, 2026-567 § 9), which then read as changed. The
+ * sentence stands in the 20 decided texts read, and in none of the other
+ * 1,445 cached Land PDFs.
+ *
+ * Cut at the sentence's last place, with the rest of its page, the place
+ * of the signatures. Measured over the 20 cached decided texts
+ * (12.12.2026): 18 carry the sentence, each as the last text of its last
+ * page, with no text after it on that page and no page after it (the
+ * signatures are no text); the other two are scans without text. So the
+ * pages after the certification's page are not known to hold only
+ * signatures: one with text is cut, but counted (`droppedPages`), so the
+ * comparison says pages were not read (`annexDroppedPagesNote`), never
+ * dropping law text, an Anlage say, unsaid.
  */
-export function withoutCertification(pages: readonly string[]): string[] {
+export function withoutCertification(pages: readonly string[]): { pages: string[]; droppedPages: number } {
   for (let n = pages.length - 1; n >= 0; n--) {
     const at = [...pages[n]!.matchAll(CERTIFICATION_RE)].at(-1)?.index
-    if (at !== undefined) return [...pages.slice(0, n), pages[n]!.slice(0, at)]
+    if (at !== undefined) {
+      const after = pages.slice(n + 1).filter((p) => p.trim()).length
+      return { pages: [...pages.slice(0, n), pages[n]!.slice(0, at)], droppedPages: after }
+    }
   }
-  return [...pages]
+  return { pages: [...pages], droppedPages: 0 }
 }
 
 /** The certification, at a line's start (`withoutCertification`). */

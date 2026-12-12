@@ -10,9 +10,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import type { LandProcedureStep } from '../shared/types'
 import { landTextCiteDe } from '../shared/utils/citations'
-import { LAND_PLENUM_TEXT, landCommitteeSentenceDe } from '../shared/utils/laender'
+import { LAND_PLENUM_TEXT, landCommitteeSentenceDe, landTextSourcesDe, landtagPairOf } from '../shared/utils/laender'
 import { LAW_STATION_LABEL } from '../shared/utils/lawStations'
-import { pagesOfBytes, withoutCertification } from '../server/utils/laender/texts/read'
+import { LAND_STATION_AS_LAW, LAND_TEXT_IN, LAND_TEXT_LABEL, landComparisonAnchor } from '../shared/utils/landTextStations'
+import { isOcrPage, pagesOfBytes, plenumSource, withoutCertification, type PagesReader } from '../server/utils/laender/texts/read'
 import { parseTirolRecord, tirolDocumentUrl, tirolRecordUrl } from '../server/utils/laender/tirol'
 import type { LandDraftRecord } from '../server/utils/laender/texts/stations'
 import { landStations } from '../app/utils/spine'
@@ -67,19 +68,58 @@ describe('a scan with its text recognition is no text (isOcrPage)', () => {
   it('takes mode 7, invisible and added to the clip, as invisible too', async () => {
     expect((await pagesOfBytes(pdfOf([{ text: 'Clip', mode: 7 }]), { withoutOcr: true }))[0]!.trim()).toBe('')
   })
+
+  // pdf.js lists a Form XObject's operators inline, between Begin and End, without a save and
+  // restore of their own: a „3 Tr" inside the form must not make the page's text after it invisible.
+  it('ends a render mode set inside a form with the form', () => {
+    const OPS = { save: 10, restore: 11, setTextRenderingMode: 38, showText: 44, showSpacedText: 45, nextLineShowText: 46, nextLineSetSpacingShowText: 47, paintFormXObjectBegin: 74, paintFormXObjectEnd: 75 }
+    const ops = (list: [number, unknown[]][]) => ({ fnArray: list.map(([fn]) => fn), argsArray: list.map(([, args]) => args) })
+    const form: [number, unknown[]][] = [[OPS.paintFormXObjectBegin, []], [OPS.setTextRenderingMode, [3]], [OPS.showText, []], [OPS.paintFormXObjectEnd, []]]
+    expect(isOcrPage(ops([...form, [OPS.showText, []]]), OPS)).toBe(false)
+    // The form alone, all invisible: a scan's page.
+    expect(isOcrPage(ops(form), OPS)).toBe(true)
+    // And a mode set outside a form still holds after it.
+    expect(isOcrPage(ops([[OPS.setTextRenderingMode, [3]], ...form, [OPS.showText, []]]), OPS)).toBe(true)
+  })
 })
 
 describe('the Landtag\'s certification is not law text (withoutCertification)', () => {
   // 2026-135 § 88, 2026-273 § 82, 2026-563 § 80, 2026-567 § 9 read as changed for this sentence alone.
-  it('cuts the sentence, the rest of its page and every page after', () => {
-    const pages = ['§ 1\nText.\n', '§ 2\nDieses Gesetz tritt mit 1. Juli 2026 in Kraft.\nDas verfassungsmäßige Zustandekommen wird beurkundet.\nDie Landtagspräsidentin:      Der Landeshauptmann:\n', 'Unterschriften\n']
-    expect(withoutCertification(pages)).toEqual(['§ 1\nText.\n', '§ 2\nDieses Gesetz tritt mit 1. Juli 2026 in Kraft.\n'])
+  it('cuts the sentence and the rest of its page, the signatures\' place', () => {
+    const pages = ['§ 1\nText.\n', '§ 2\nDieses Gesetz tritt mit 1. Juli 2026 in Kraft.\nDas verfassungsmäßige Zustandekommen wird beurkundet.\nDie Landtagspräsidentin:      Der Landeshauptmann:\n']
+    expect(withoutCertification(pages)).toEqual({ pages: ['§ 1\nText.\n', '§ 2\nDieses Gesetz tritt mit 1. Juli 2026 in Kraft.\n'], droppedPages: 0 })
+  })
+
+  // Measured 12.12.2026: no decided text has a page after the certification's. One that has
+  // could carry law text (an Anlage); it is cut, and counted, so the page says pages were not read.
+  it('counts every page with text after the certification\'s page as not read', () => {
+    const pages = ['§ 1\nText.\nDas verfassungsmäßige Zustandekommen wird beurkundet.\n', 'Anlage 1\nTabelle\n', '  \n', 'Anlage 2\n']
+    expect(withoutCertification(pages)).toEqual({ pages: ['§ 1\nText.\n'], droppedPages: 2 })
   })
 
   it('leaves a text without it, and the words inside a sentence, alone', () => {
     const pages = ['§ 1\nOb das verfassungsmäßige Zustandekommen wird beurkundet, prüft niemand.\n']
-    expect(withoutCertification(pages)).toEqual(pages)
-    expect(withoutCertification(['§ 1\nText.\n'])).toEqual(['§ 1\nText.\n'])
+    expect(withoutCertification(pages)).toEqual({ pages, droppedPages: 0 })
+    expect(withoutCertification(['§ 1\nText.\n'])).toEqual({ pages: ['§ 1\nText.\n'], droppedPages: 0 })
+  })
+
+  it('reads the decided text with the pages it cut said', async () => {
+    const pagesOf: PagesReader = async () => ['§ 1\nText.\nDas verfassungsmäßige Zustandekommen wird beurkundet.\n', 'Anlage 1\n']
+    const read = await plenumSource(tirolDocumentUrl(RECORD, DECIDED), 'Tiroler Landtag', pagesOf).read()
+    expect(read.pages).toEqual(['§ 1\nText.\n'])
+    expect(read.droppedPages).toBe(1)
+    const clean: PagesReader = async () => ['§ 1\nText.\nDas verfassungsmäßige Zustandekommen wird beurkundet.\n']
+    expect((await plenumSource(tirolDocumentUrl(RECORD, DECIDED), 'Tiroler Landtag', clean).read()).droppedPages).toBeUndefined()
+  })
+
+  // Maintainer, 12.12.2026: a scanned decided text keeps its gap, and the gap names the scan.
+  it('marks a scan: nothing visible to read, text only in its text recognition', async () => {
+    const scan: PagesReader = async (_url, options) => (options?.withoutOcr ? ['', ''] : ['§ 1 Wettuntemehmer', 'LGB1.'])
+    const read = await plenumSource(tirolDocumentUrl(RECORD, DECIDED), 'Tiroler Landtag', scan).read()
+    expect(read).toMatchObject({ units: null, scanned: true })
+    // An empty document is no scan: the generic reason stays.
+    const empty: PagesReader = async () => ['', '']
+    expect((await plenumSource(tirolDocumentUrl(RECORD, DECIDED), 'Tiroler Landtag', empty).read()).scanned).toBeUndefined()
   })
 })
 
@@ -102,12 +142,26 @@ describe('Tirol\'s record names the decided text at the plenary\'s step', () => 
     const r = parseTirolRecord(withAnnexes, RECORD)
     const plenary = r.procedure.find((s) => s.station === 'parlament')!
     expect(plenary.url).toBe(tirolDocumentUrl(RECORD, DECIDED))
-    expect(plenary.annexes).toEqual([{ label: `${DECIDED} - Anlage 1`, url: tirolDocumentUrl(RECORD, `${DECIDED} - Anlage 1`) }])
-    expect(r.procedure.find((s) => s.station === 'rv')!.annexes).toEqual([{ label: 'Regierungsvorlage/Anlage 1', url: tirolDocumentUrl(RECORD, 'Regierungsvorlage/Anlage 1') }])
+    expect(plenary.annexes).toEqual([{ label: `${DECIDED} - Anlage 1`, name: 'Anlage 1', url: tirolDocumentUrl(RECORD, `${DECIDED} - Anlage 1`) }])
+    expect(r.procedure.find((s) => s.station === 'rv')!.annexes).toEqual([{ label: 'Regierungsvorlage/Anlage 1', name: 'Anlage 1', url: tirolDocumentUrl(RECORD, 'Regierungsvorlage/Anlage 1') }])
     const t = textSources('t', { draft: { documents: [], stage: r.stage }, procedure: r.procedure, landtag: r.landtag } as never)
     expect(t.rv?.annexes).toEqual(r.procedure.find((s) => s.station === 'rv')!.annexes)
     expect(t.plenum?.annexes).toEqual(plenary.annexes)
   })
+})
+
+describe('an Anlage of the decided text after any separator is never the text', () => {
+  const row = (label: string) => `<tr data-ri="9" class="ui-widget-content"><td role="gridcell">${label}</td></tr>`
+  const decidedRow = '<tr data-ri="1" class="ui-widget-content ui-datatable-odd"><td role="gridcell"><a id="j_id_7q:dokTable:1:'
+  for (const sep of ['/', '-', ' – ', '–', ' / ']) {
+    it(`„${DECIDED}${sep}Anlage 1"`, () => {
+      const annex = `${DECIDED}${sep}Anlage 1`
+      const r = parseTirolRecord(MIT_BESCHLUSS.replace(decidedRow, `${row(annex)}${decidedRow}`), RECORD)
+      const plenary = r.procedure.find((s) => s.station === 'parlament')!
+      expect(plenary.url).toBe(tirolDocumentUrl(RECORD, DECIDED))
+      expect(plenary.annexes).toEqual([{ label: annex, name: 'Anlage 1', url: tirolDocumentUrl(RECORD, annex) }])
+    })
+  }
 })
 
 describe('the Vorlage against the text the Landtag passed (textSources, comparisonsOf)', () => {
@@ -146,7 +200,7 @@ describe('the Vorlage against the text the Landtag passed (textSources, comparis
 })
 
 describe('the Plenarfassung on the page', () => {
-  it('asks the Bund\'s question for Vorlage → Plenarfassung on the rail\'s Landtag row', () => {
+  it('asks what the Landtag changed for Vorlage → Plenarfassung on the rail\'s Landtag row', () => {
     const s = { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 64/2026', date: '2026-08-14' } as const
     const land = { id: 't-2026-396', land: 't', kind: 'gesetz', title: 'Gesetz', startedAt: '2026-03-01', deadline: '2026-04-01', url: RECORD, documents: [], active: false, stage: s } as never
     const steps: LandProcedureStep[] = [
@@ -159,11 +213,13 @@ describe('the Plenarfassung on the page', () => {
 
   it('names the text with the Bund\'s word, in the diff section\'s maps', () => {
     expect(LAW_STATION_LABEL.plenum).toBe('Plenarfassung')
-    const section = readFileSync('app/components/land/LandLawDiffSection.vue', 'utf8')
-    expect(section).toMatch(/plenum: 'plenum'/)
-    expect(section).toMatch(/plenum: LAW_STATION_LABEL\.plenum/)
-    expect(section).toMatch(/plenum: 'in der Plenarfassung'/)
-    expect(section).toMatch(/'rv>plenum': 'textvergleich-landtag'/)
+    expect(LAND_STATION_AS_LAW.plenum).toBe('plenum')
+    expect(LAND_TEXT_LABEL.plenum).toBe('Plenarfassung')
+    expect(LAND_TEXT_IN.plenum).toBe('in der Plenarfassung')
+    // What the Landtag changed has one anchor, whichever text it is read from.
+    expect(landComparisonAnchor('rv', 'plenum')).toBe('textvergleich-landtag')
+    expect(landComparisonAnchor('rv', 'lgbl')).toBe('textvergleich-landtag')
+    expect(landComparisonAnchor('entwurf', 'lgbl')).toBe('textvergleich-lgbl')
   })
 
   it('cites the decided text nowhere, as the Bund\'s Plenarfassung', () => {
@@ -173,6 +229,26 @@ describe('the Plenarfassung on the page', () => {
   it('says in the „Methode" what the Vorlage is held against', () => {
     expect(landCommitteeSentenceDe('t')).toBe('Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Sein Bericht enthält den Gesetzestext nicht. Wir vergleichen die Regierungsvorlage mit dem Text, den der Landtag beschlossen hat (Plenarfassung); darin stecken die Änderungen von Ausschuss und Landtag, die redaktionelle Bearbeitung für die Kundmachung noch nicht.')
     // A Tirol draft whose record links no decided text is held against the Kundmachung, and says so.
-    expect(landCommitteeSentenceDe('t', true)).toBe(landCommitteeSentenceDe('sbg'))
+    expect(landCommitteeSentenceDe('t', 'lgbl')).toBe(landCommitteeSentenceDe('sbg'))
+    expect(landCommitteeSentenceDe('t', 'plenum')).toBe(landCommitteeSentenceDe('t'))
+  })
+
+  // One answer for the rail and the „Methode": the pair offered from the Vorlage on.
+  it('reads which text the Vorlage is held against from the pairs offered (landtagPairOf)', () => {
+    expect(landtagPairOf([['entwurf', 'rv'], ['rv', 'plenum'], ['entwurf', 'lgbl']])).toBe('plenum')
+    expect(landtagPairOf([['entwurf', 'rv'], ['rv', 'lgbl'], ['entwurf', 'lgbl']])).toBe('lgbl')
+    expect(landtagPairOf([['entwurf', 'rv'], ['rv', 'ausschuss'], ['entwurf', 'lgbl']])).toBe('ausschuss')
+    // The whole way is no Landtag pair; a draft still in the Landtag has none yet.
+    expect(landtagPairOf([['entwurf', 'lgbl']])).toBeNull()
+    expect(landtagPairOf([['entwurf', 'rv']])).toBeNull()
+    expect(landtagPairOf([])).toBeNull()
+  })
+
+  // The texts' sources name the text the Landtag passed only where the monitor reads it.
+  it('names the decided text among the sources only in a Land whose decided text it reads', () => {
+    expect(landTextSourcesDe('t')).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat, aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+    for (const land of ['bgld', 'ktn', 'noe', 'ooe', 'sbg', 'stmk', 'vbg', 'w'] as const) {
+      expect(landTextSourcesDe(land)).toBe('Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage und Ausschussbericht aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.')
+    }
   })
 })

@@ -52,7 +52,7 @@ function vorlageLabel(label: string): string {
 function withAnnexes(source: TextSource, step: LandProcedureStep): TextSource {
   const annexes = (step.annexes ?? []).flatMap((a) => {
     const url = safeExternalUrl(a.url)
-    return url ? [{ label: a.label, url }] : []
+    return url ? [{ ...a, url }] : []
   })
   return annexes.length ? { ...source, annexes } : source
 }

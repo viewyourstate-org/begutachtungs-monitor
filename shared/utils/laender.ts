@@ -244,9 +244,12 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *
  *  - `t` — the Landtag's record lists „Gesetz nach Beschlussfassung im
  *    Landtag am …" with 20 of the 25 Vorlagen of 2025–2026 that carry a
- *    Regierungsvorlage document; four of five read paired § for § with
- *    the Vorlage, the fifth is a scan (docs/research/tirol-beschlusstext.md,
- *    15.11.2026), which the reader says as „Nicht lesbar" (`isScannedText`).
+ *    Regierungsvorlage document (docs/research/tirol-beschlusstext.md,
+ *    15.11.2026). Measured against the Vorlage: 17 of 20 compared
+ *    (docs/decisions/laender.md, „Measured figures", the row „Tirol: Vorlage
+ *    → Plenarfassung"); the two scans read as pages without text and are
+ *    said as „Nicht lesbar" (`isOcrPage`, `withoutOcr` in
+ *    `server/utils/laender/texts/read.ts`).
  *  - `ktn` — Kärnten's pages publish the Landtag's Beschlüsse and the step
  *    links them (`kaernten.ts`); not measured as a text, not read as one.
  */
@@ -260,6 +263,18 @@ export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
   t: true,
   vbg: false,
   w: false,
+}
+
+/**
+ * Where the „Methode" of a Land's comparison says the texts come from
+ * (`MethodLandVergleich`): the text the Landtag passed only where the
+ * monitor reads it (`LAND_PLENUM_TEXT`).
+ */
+export function landTextSourcesDe(land: LandCode): string {
+  const landtag = LAND_PLENUM_TEXT[land]
+    ? 'Regierungsvorlage, Ausschussbericht und den Text, den der Landtag beschlossen hat,'
+    : 'Regierungsvorlage und Ausschussbericht'
+  return `Den Entwurf lesen wir aus dem PDF des Landes, ${landtag} aus den PDFs, die Landtag oder Land veröffentlichen, das kundgemachte Gesetz aus dem Landesgesetzblatt im Rechtsinformationssystem.`
 }
 
 /** What the Vorlage is held against where the committee's text is not, and the text the Landtag passed is not read either. */
@@ -281,14 +296,31 @@ export const LAND_PLENUM_SENTENCE_DE: Record<Exclude<LandCommitteeText, 'inRepor
   reportNotRead: `Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Den Bericht des Ausschusses lesen wir für dieses Land noch nicht. ${AGAINST_PLENUM_DE}`,
 }
 
+/** Which text the page holds the Vorlage against after it: the committee's, the Landtag's or the Kundmachung. */
+export type LandtagPair = 'ausschuss' | 'plenum' | 'lgbl'
+
 /**
- * The „Methode"'s sentence for a Land. `toKundmachung`: the page holds this
- * draft's Vorlage against the Kundmachung (`rv → lgbl`) — in a Land whose
- * Landtag text the monitor reads, a draft whose record links none.
+ * The pair the page offers from the Vorlage on (`texts/stations.ts`
+ * offers at most one): which text the Vorlage is held against, null where
+ * none is offered yet (a draft still in the Landtag). One answer for the
+ * rail's Landtag row (`landStations`) and the „Methode"
+ * (`landCommitteeSentenceDe`).
  */
-export function landCommitteeSentenceDe(land: LandCode, toKundmachung = false): string {
+export function landtagPairOf(comparisons: readonly (readonly [LandTextStation, LandTextStation])[]): LandtagPair | null {
+  const offers = (to: LandtagPair) => comparisons.some(([a, b]) => a === 'rv' && b === to)
+  return offers('ausschuss') ? 'ausschuss' : offers('plenum') ? 'plenum' : offers('lgbl') ? 'lgbl' : null
+}
+
+/**
+ * The „Methode"'s sentence for a Land. `against`: the text the page holds
+ * the Vorlage against (`landtagPairOf`). Where none is offered yet, the
+ * Land's configured path: the text the Landtag passed where the monitor
+ * reads it (`LAND_PLENUM_TEXT`), else the committee's state alone.
+ */
+export function landCommitteeSentenceDe(land: LandCode, against: LandtagPair | null = null): string {
   const state = LAND_COMMITTEE_TEXT[land] ?? 'reportNotRead'
-  return state === 'inReport' || toKundmachung || !LAND_PLENUM_TEXT[land] ? LAND_COMMITTEE_SENTENCE_DE[state] : LAND_PLENUM_SENTENCE_DE[state]
+  const toPlenum = against ? against === 'plenum' : LAND_PLENUM_TEXT[land]
+  return state !== 'inReport' && toPlenum ? LAND_PLENUM_SENTENCE_DE[state] : LAND_COMMITTEE_SENTENCE_DE[state]
 }
 
 /** Each Landtag as its sentences name it, with the article: „Wie der Kärntner Landtag abgestimmt hat". */

@@ -106,6 +106,16 @@ describe('compareLandTexts — the drafts sharing the Kundmachung, unread (21.11
   })
 })
 
+describe('compareReadTexts — a scanned text (12.12.2026)', () => {
+  it('names the scan in the gap, under „Nicht lesbar"', () => {
+    const doc = (label: string) => ({ label, url: null, publisher: 'Tiroler Landtag' })
+    const units = [{ id: 'Z1', text: 'Text.' }] as never
+    const got = compareReadTexts('rv', 'plenum', [{ units, text: '' }, { units: null, text: '', scanned: true }], [doc('Regierungsvorlage'), doc('Gesetz nach Beschlussfassung im Landtag am 5. Februar 2025')])
+    expect(got.available).toBe(false)
+    expect(got.unavailableReason).toBe('Nicht lesbar: „Gesetz nach Beschlussfassung im Landtag am 5. Februar 2025“ hat der Landtag als Scan veröffentlicht; maschinell erkannte Schrift vergleicht der Monitor nicht.')
+  })
+})
+
 describe('compareReadTexts — an instruction whose announced text one side did not read (19.11.2026)', () => {
   const unit = (id: string, text: string) => ({ article: 'Abschussplanverordnung', articleNumber: null, id, heading: null, quotedHeadings: [], text, blocks: [{ kind: 'novao', cls: 'pdf', text, gld: null }] }) as never
   const doc = (label: string) => ({ label, url: null, publisher: 'Land Salzburg' })
@@ -197,5 +207,52 @@ describe('compareReadTexts — a fault set into a Land unit is a change of subst
     }
     expect([...tried].sort()).toEqual([...MUTATION_KINDS].sort())
     expect(misses).toEqual([])
+  })
+})
+
+/**
+ * Anlagen a text's record files apart (12.12.2026, `annexesUnread`): carried
+ * per side on an answer that compares, and part of the answer's key, so an
+ * answer keyed without them is never served for a text that files one.
+ */
+describe('Anlagen filed apart (withAnnexesUnread, landComparisonKey)', async () => {
+  const { landComparisonKey, withAnnexesUnread } = await import('../server/utils/laender/landLawDiffService')
+  const ref = (n: number) => ({ label: `Regierungsvorlage/Anlage ${n}`, name: `Anlage ${n}`, url: `https://lte.tirol.gv.at/anlage-${n}` })
+  const compared = { ...answer([]), from: 'rv', to: 'plenum' } as LandLawDiffResponse
+
+  it('carries each side\'s Anlagen, only on an answer that compares', () => {
+    expect(withAnnexesUnread(compared, { annexes: [ref(1)] }, {})).toEqual({ ...compared, annexesUnread: { from: [ref(1)], to: [] } })
+    expect(withAnnexesUnread(compared, {}, { annexes: [ref(2)] }).annexesUnread).toEqual({ from: [], to: [ref(2)] })
+    expect(withAnnexesUnread(compared, {}, {})).toBe(compared)
+    expect(withAnnexesUnread(compared, { annexes: [] }, { annexes: [] })).toBe(compared)
+    const none = { ...compared, available: false, unavailableReason: 'Nicht lesbar: …' }
+    expect(withAnnexesUnread(none, { annexes: [ref(1)] }, {})).toBe(none)
+  })
+
+  it('keys the answer by the Anlagen too, per side', () => {
+    const doc = (url: string) => ({ document: { label: 'x', url, publisher: 'Tiroler Landtag' }, read: vi.fn() })
+    const tirol = { draft: { id: 't-2026-277', stage: null } } as unknown as LandDraftDetail
+    const key = (rv: unknown, plenum: unknown) => {
+      textSources.mockReturnValue({ rv, plenum } as never)
+      return landComparisonKey('t', '2026-277', 'rv', 'plenum', tirol)
+    }
+    const without = key(doc('https://a'), doc('https://b'))
+    const withFrom = key({ ...doc('https://a'), annexes: [ref(1)] }, doc('https://b'))
+    const withTo = key(doc('https://a'), { ...doc('https://b'), annexes: [ref(1)] })
+    expect(withFrom).not.toBe(without)
+    expect(withTo).not.toBe(without)
+    expect(withTo).not.toBe(withFrom)
+    expect(key({ ...doc('https://a'), annexes: [ref(1)] }, doc('https://b'))).toBe(withFrom)
+  })
+})
+
+describe('pages a reader cut after the text\'s end (ReadText.droppedPages)', () => {
+  it('are said as pages not read', () => {
+    const text = 'Im § 2 wird das Wort „Rotwild“ durch das Wort „Rot- und Gamswild“ ersetzt.'
+    const units = [{ article: 'Jagdgesetz', articleNumber: null, id: 'Z1', heading: null, quotedHeadings: [], text, blocks: [{ kind: 'novao', cls: 'pdf', text, gld: null }] }] as never
+    const doc = { label: 'x', url: 'https://x', publisher: 'p' }
+    const value = compareReadTexts('rv', 'plenum', [{ units, text: 'Text.' }, { units, text: 'Text.', droppedPages: 2 }], [doc, doc])
+    expect(value.available).toBe(true)
+    expect(value.droppedPages).toBe(2)
   })
 })

@@ -479,7 +479,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // read since 12.12.2026 (`LAND_PLENUM_TEXT`): Vorlage against it, 17 of 20 compared, the
     // two scans of 2025 said as „Nicht lesbar", one Vorlage without a unit the reader finds
     // (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
-    texts: ['published', 'Vorlage, Landtag, Gesetz; der Bericht des Ausschusses trägt keinen Text'],
+    texts: ['published', 'Vorlage, Landtag, Gesetz; der Ausschussbericht trägt keinen Text'],
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor

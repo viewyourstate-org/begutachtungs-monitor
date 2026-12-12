@@ -38,7 +38,7 @@ import { announcedKey, announcedReading, announcedVerdict } from './announcedTex
 import { comparedText, diffLandDraft, packageChanges } from './landLawDiff'
 import { compareTgu } from './landTguService'
 import { draftsSharingKundmachung } from './sources'
-import { NOT_A_DRAFT, textlessPages, type ReadText } from './texts/read'
+import { NOT_A_DRAFT, textlessPages, type ReadText, type TextSource } from './texts/read'
 import { cachedPdfPages } from './texts/pdfPagesService'
 import { textSources } from './texts/stations'
 
@@ -87,9 +87,7 @@ export async function compareLandTexts(
   const b = sources[to]
   if (!a || !b) return whole(unavailable(from, to, gapDe('unreadable', 'Einen der beiden Texte fand der Monitor unter den Dokumenten des Landes nicht.')))
   const read = await Promise.all([a.read(), b.read()])
-  const texts = compareReadTexts(from, to, read, [a.document, b.document])
-  // Anlagen filed apart, which neither reader opens (`LandProcedureStep.annexes`): said, never dropped unsaid.
-  const compared = texts.available && (a.annexes || b.annexes) ? { ...texts, annexesUnread: { from: a.annexes ?? [], to: b.annexes ?? [] } } : texts
+  const compared = withAnnexesUnread(compareReadTexts(from, to, read, [a.document, b.document]), a, b)
   if (!compared.available) return whole(compared)
   const stage = detail.draft.stage
   // The other drafts in the same Kundmachung are a warning above the list:
@@ -111,6 +109,18 @@ export async function compareLandTexts(
 }
 
 /**
+ * Anlagen either text files apart, which neither reader opens
+ * (`LandProcedureStep.annexes`): carried per side on an answer that
+ * compares, so the page says the comparison is without them and links each
+ * (`annexesUnread`). Never dropped unsaid; on an answer that compares
+ * nothing there is nothing to say it of.
+ */
+export function withAnnexesUnread(texts: LandLawDiffResponse, a: Pick<TextSource, 'annexes'>, b: Pick<TextSource, 'annexes'>): LandLawDiffResponse {
+  if (!texts.available || (!a.annexes?.length && !b.annexes?.length)) return texts
+  return { ...texts, annexesUnread: { from: a.annexes ?? [], to: b.annexes ?? [] } }
+}
+
+/**
  * Two texts of a draft as read, compared — the step every station pair
  * shares, apart from the reads and the drafts sharing a Kundmachung.
  * Exported for the Länder station harness (`scripts/harness/landStations.ts`),
@@ -123,7 +133,10 @@ export function compareReadTexts(from: LandTextStation, to: LandTextStation, rea
   if (read.some((r) => r.notDraft)) return unavailable(from, to, NOT_A_DRAFT, docs)
   const [x, y] = read.map((r) => r.units)
   if (!x?.length || !y?.length) {
-    const missing = !x?.length ? docs.fromDocument.label : docs.toDocument.label
+    const side = !x?.length ? 0 : 1
+    const missing = side === 0 ? docs.fromDocument.label : docs.toDocument.label
+    // A scan says so (maintainer, 12.12.2026): its words are a machine's guesses, not compared.
+    if (read[side].scanned) return unavailable(from, to, gapDe('unreadable', `„${missing}“ hat der Landtag als Scan veröffentlicht; maschinell erkannte Schrift vergleicht der Monitor nicht.`), docs)
     return unavailable(from, to, gapDe('unreadable', `In „${missing}“ fand der Monitor keinen Gesetzestext, den er Paragraph für Paragraph lesen kann.`), docs)
   }
   const all = diffLandDraft(x, y)
@@ -132,8 +145,9 @@ export function compareReadTexts(from: LandTextStation, to: LandTextStation, rea
   if (!overall.unchanged && !overall.changed) return unavailable(from, to, NOTHING_PAIRS, docs)
   const { units, withheld, unread } = settleAnnounced(all, x, y)
   const s = summarizeDiff(units)
-  // Pages inside either PDF without text: what stood on them reads as removed or new (`textlessPages`).
-  const droppedPages = textlessPages(read[0].pages) + textlessPages(read[1].pages)
+  // Pages inside either PDF without text: what stood on them reads as removed or new (`textlessPages`);
+  // and pages a reader cut after the text's end (`ReadText.droppedPages`, `withoutCertification`).
+  const droppedPages = textlessPages(read[0].pages) + textlessPages(read[1].pages) + (read[0].droppedPages ?? 0) + (read[1].droppedPages ?? 0)
   return {
     from,
     to,
@@ -199,14 +213,7 @@ const readLandComparison = defineCachedFunction(
   {
     name: 'land-law-diff',
     base: DERIVED_CACHE,
-    getKey: (land: LandCode, number: string, from: LandTextStation, to: LandTextStation, detail: LandDraftDetail) => {
-      const sources = textSources(land, detail)
-      const stage = detail.draft.stage
-      const kundmachung = stage && stage !== 'unknown' ? stage.detail ?? '' : ''
-      // And the Anlagen filed apart (12.12.2026): the answer links them (`annexesUnread`).
-      const annexes = [sources[from], sources[to]].flatMap((s) => s?.annexes ?? []).map((a) => a.url).join(' ')
-      return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${sources[from]?.document.url ?? ''}|${sources[to]?.document.url ?? ''}${annexes ? `|${annexes}` : ''}`)
-    },
+    getKey: landComparisonKey,
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,
     // An answer with a § unchecked for want of RIS, or without the drafts
@@ -215,6 +222,21 @@ const readLandComparison = defineCachedFunction(
     validate: onlyComplete,
   },
 )
+
+/**
+ * The storage key of one pair's comparison (`readLandComparison`): the pair,
+ * the Kundmachung, the addresses of the two texts and, per side, of the
+ * Anlagen they file apart (12.12.2026), which the answer links
+ * (`annexesUnread`).
+ */
+export function landComparisonKey(land: LandCode, number: string, from: LandTextStation, to: LandTextStation, detail: LandDraftDetail): string {
+  const sources = textSources(land, detail)
+  const stage = detail.draft.stage
+  const kundmachung = stage && stage !== 'unknown' ? stage.detail ?? '' : ''
+  const annexesOf = (s: TextSource | undefined) => (s?.annexes ?? []).map((a) => a.url).join(' ')
+  const annexes = sources[from]?.annexes?.length || sources[to]?.annexes?.length ? `|${annexesOf(sources[from])}|${annexesOf(sources[to])}` : ''
+  return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${sources[from]?.document.url ?? ''}|${sources[to]?.document.url ?? ''}${annexes}`)
+}
 
 /** The comparison of one pair, for every caller: the route and the Begründungsvergleich. */
 export async function cachedLandComparison(land: LandCode, number: string, from: LandTextStation, to: LandTextStation, detail: LandDraftDetail): Promise<LandLawDiffResponse> {

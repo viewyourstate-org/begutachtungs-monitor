@@ -165,8 +165,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   whose record links no decided text keeps Vorlage → Kundmachung, and its
   „Methode" says so. Anlagen a record files apart („Regierungsvorlage/
   Anlage 1", „… - Anlage 1"; 2 of 20 decided texts, each with the Vorlage's
-  own) are named at the step and counted on the comparison, which says it
-  compares the law text without them („Nicht im Monitor"); no reader opens
+  own) are linked above the comparison under a „Nicht im Monitor" note,
+  which says it compares the law text without them, each by its short name
+  („Anlage 1") under its text; no step renders them, and no reader opens
   them, in this pair or in any other. Kärnten publishes the Landtag's
   Beschlüsse too and can join by its entry, once measured. Rejected: the
   pair beside Vorlage → Kundmachung (two answers to one question), and not
@@ -256,12 +257,23 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Kärntner Landtag, and 26 scanned ÖNORM pages behind ooe-2026-16124's
   Word draft. Asked for by the decided text only: elsewhere it would change
   that Oberösterreich draft's reading, which was not measured for it.
+  The gap names the scan („… hat der Landtag als Scan veröffentlicht;
+  maschinell erkannte Schrift vergleicht der Monitor nicht"), and the pair
+  stays Vorlage → Plenarfassung: no fallback to the Kundmachung, whose
+  comparison would mix in the editing for publication (maintainer,
+  12.12.2026). Rejected the same day: falling back to Vorlage →
+  Kundmachung once the decided text is read and found a scan.
 - **The Landtag's certification ends the text it passed** (12.12.2026,
   `withoutCertification`): „Das verfassungsmäßige Zustandekommen wird
-  beurkundet." at a line's start, the rest of its page and every page after
-  (the signatures) are cut. Glued to the last §, it made four of the
-  measured comparisons show a change that is none. The sentence stands in
-  the 20 decided texts read and in none of the other 1,445 cached Land PDFs.
+  beurkundet." at a line's start and the rest of its page (the signatures'
+  place) are cut. Glued to the last §, it made four of the measured
+  comparisons show a change that is none. The sentence stands in the 20
+  decided texts read and in none of the other 1,445 cached Land PDFs. In 18
+  of the 20 it is the last text of the last page, nothing after it (the
+  signatures are no text; the other two are scans). A page with text after
+  the certification's page is cut too, but counted among the pages not read
+  (`droppedPages`), so the comparison says so and an Anlage there is never
+  dropped unsaid.
 - **Kärnten's session stamp at a page's head is the page's furniture**
   (20.11.2026, `SESSION_STAMP_RE` in `draftPdfLaw.ts`). „REG.SITZG." opens
   every page of a Vorlage for the Regierungssitzung; joined to the line

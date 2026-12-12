@@ -243,10 +243,14 @@ export type LandFiling =
    */
   | { kind: 'document'; in?: string }
 
-/** One step after the Begutachtung, as the Land lists it (OÖ: „Im Landtag"). */
-/** An Anlage a record files as a document of its own: its title as the record gives it, and its address. */
-export interface LandAnnexRef { label: string; url: string }
+/**
+ * An Anlage a record files as a document of its own: its title as the
+ * record gives it, its short name („Anlage 1"), which the page links it by,
+ * and its address.
+ */
+export interface LandAnnexRef { label: string; name: string; url: string }
 
+/** One step after the Begutachtung, as the Land lists it (OÖ: „Im Landtag"). */
 export interface LandProcedureStep {
   date: string | null
   label: string

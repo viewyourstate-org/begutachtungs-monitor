@@ -50,7 +50,7 @@ import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared
 import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
 import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, landStationPairQuestion, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
-import { LAND_NAME } from '#shared/utils/laender'
+import { LAND_NAME, landtagPairOf } from '#shared/utils/laender'
 import { WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
@@ -1982,7 +1982,8 @@ export function landStations(
      off the record until 23.10.2026, which offered Salzburg's Landtag the
      committee's comparison its page does not have. */
   const offers = (from: LandTextStation, to: LandTextStation) => comparisons.some(([a, b]) => a === from && b === to)
-  const landtagTo: LawStationId | null = offers('rv', 'ausschuss') ? 'ausschuss' : offers('rv', 'plenum') ? 'plenum' : offers('rv', 'lgbl') ? 'bgbl' : null
+  const pair = landtagPairOf(comparisons)
+  const landtagTo: LawStationId | null = pair === 'lgbl' ? 'bgbl' : pair
   return [
     ...head,
     {

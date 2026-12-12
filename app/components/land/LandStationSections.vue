@@ -5,7 +5,7 @@ import { SECTION_ID } from '~/utils/detailPage'
 import type { LandStationView } from '~/utils/landStationView'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
-import { landVoteGapDe } from '#shared/utils/laender'
+import { landtagPairOf, landVoteGapDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
 import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
 
@@ -144,7 +144,8 @@ const landtagFacts = computed<Fact[]>(() => {
 const voteGap = computed(() => (decided.value && !props.landtag?.decision?.vote
   ? landVoteGapDe(props.land, props.landtag ?? { report: null, decision: null }, props.view.page)
   : null))
-/* „Beilage 1420/2026" — what the report is cited by. */
+/* What the report is cited by, after „Bericht": „Beilage 1420/2026", or Tirol's
+   „und Antrag, GZ 396/2026" (`linkText`, the end of its label). */
 const reportName = computed(() => {
   const r = props.landtag?.report
   return r ? (r.linkText ?? r.label.replace(/^Ausschussbericht,?\s*/, '')) : null
@@ -154,6 +155,8 @@ const antragName = computed(() => {
   const r = props.law?.route
   return r?.kind === 'antrag' ? (r.number ? `Initiativantrag ${r.number}` : 'Initiativantrag') : ''
 })
+/* Which text the Vorlage is held against after it (`landtagPairOf`), for the „Methode" of Entwurf → Regierungsvorlage. */
+const landtagPair = computed(() => landtagPairOf(props.comparisons))
 /* What the Landtag changed against the Kundmachung: from the Vorlage, or from the Initiativantrag (a law's page). */
 const toLgbl = computed(() => landFirstTextToLgbl(props.comparisons))
 const kundmachung = computed(() => props.view.lgbl?.kundmachung ?? null)
@@ -214,7 +217,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     <GapNote v-else kind="unreadable" text="Die Regierungsvorlage fand der Monitor in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht." class="text-sm text-ink-secondary" />
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
-    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :vorlage-to-kundmachung="offers('rv', 'lgbl')" />
+    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :against="landtagPair" />
   </DetailSection>
 
   <!-- What the Landtag did, as „Im Parlament" says what Parliament did: a

@@ -131,9 +131,9 @@
  * TIROL'S LANDTAG RECORDS (12.12.2026): the cached list holds Tirol's
  * drafts as they stood in Begutachtung, and none of them had reached the
  * plenary when it was fetched. So the Landtag's own records in
- * `.harness-cache/tirol-tgu/pages` are a population of their own, read as
- * the product reads a record (`parseTirolRecord`) and offered what
- * `comparisonsOf` offers, the pairs from the Vorlage on: Vorlage → the text
+ * `tirol-tgu/pages` of the harness cache (`HARNESS_CACHE`) are a
+ * population of their own, read as the product reads a record
+ * (`parseTirolRecord`) and offered what `comparisonsOf` offers, the pairs from the Vorlage on: Vorlage → the text
  * the Landtag passed (`plenum`) or, where the monitor reads none, Vorlage →
  * Landesgesetzblatt. Counted apart (`record`), held to the same invariants
  * and checks; a pair a draft of the list already ran is not run twice. And
@@ -298,7 +298,7 @@ interface ComparisonLine {
   droppedPages?: number
   /** A Land law's page (an Initiativantrag or Vorlage without a draft), not a draft's. */
   law?: true
-  /** A Tirol Landtag record outside the list (`.harness-cache/tirol-tgu/pages`), not a draft of it. */
+  /** A Tirol Landtag record outside the list (`tirol-tgu/pages` of the harness cache), not a draft of it. */
   record?: true
 }
 const lines: ComparisonLine[] = []
@@ -373,7 +373,7 @@ const lawItems = [...lawDetails.values()].map((d) => ({ id: d.draft.id, land: d.
 // it (`parseTirolRecord`), offered the pairs from the Vorlage on that
 // `comparisonsOf` offers. Its id carries „@landtag": the list's draft of the
 // same number is another population.
-const TIROL_PAGES = '.harness-cache/tirol-tgu/pages'
+const TIROL_PAGES = join(process.env.HARNESS_CACHE ?? '.harness-cache', 'tirol-tgu', 'pages')
 const recordDetails = new Map<string, LandDraftDetail>()
 if ((!onlyLand || onlyLand === 't') && existsSync(TIROL_PAGES)) {
   for (const file of readdirSync(TIROL_PAGES).filter((f) => /^20\d{2}-\d+\.html$/.test(f)).sort()) {

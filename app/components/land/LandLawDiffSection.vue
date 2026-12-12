@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance, Ref } from 'vue'
-import type { LandCode, LandDraftKind, LandExplanationsResponse, LandLawDiffResponse, LandReasoningResponse, ReasoningDiffEntry, LandTextStation, LawDiffSegment, LawDiffUnit, LawStationId } from '#shared/types'
+import type { LandCode, LandDraftKind, LandExplanationsResponse, LandLawDiffResponse, LandReasoningResponse, ReasoningDiffEntry, LandTextStation, LawDiffSegment, LawDiffUnit } from '#shared/types'
 import { isNovelleUnits } from '#shared/utils/changeShare'
 import { diffUnitKey } from '#shared/utils/diffKey'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { landDiffKey, landExplanationsKey, landLawGroupTitle, landReasoningKey, landShortTitle } from '#shared/utils/laender'
-import { LAW_STATION_LABEL, landStationPairQuestion } from '#shared/utils/lawStations'
+import { landDiffKey, landExplanationsKey, landLawGroupTitle, landReasoningKey, landShortTitle, type LandtagPair } from '#shared/utils/laender'
+import { landStationPairQuestion } from '#shared/utils/lawStations'
+import { LAND_STATION_AS_LAW, LAND_TEXT_IN, LAND_TEXT_LABEL, landComparisonAnchor } from '#shared/utils/landTextStations'
 import { UNTITLED_TEXT_DE } from '#shared/utils/risConsultations'
 import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils/unitName'
 import { BADGE_CLASS, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
@@ -59,13 +60,12 @@ const props = withDefaults(defineProps<{
   /** Gesetz or Verordnung, for the name of a law the Textgegenüberstellung gives no heading (`UNTITLED_TEXT_DE`). */
   kind?: LandDraftKind
   /**
-   * The page holds this draft's Vorlage against the Kundmachung (`rv → lgbl`),
-   * for the „Methode" of Entwurf → Regierungsvorlage, which says what the
-   * Vorlage is held against after it (`landCommitteeSentenceDe`): in a Land
-   * whose Landtag text the monitor reads, a draft whose record links none.
+   * The text the page holds the Vorlage against after it (`landtagPairOf`),
+   * for the „Methode" of Entwurf → Regierungsvorlage, which says it
+   * (`landCommitteeSentenceDe`); null where none is offered yet.
    */
-  vorlageToKundmachung?: boolean
-}>(), { from: 'entwurf', to: 'lgbl', kind: 'gesetz', vorlageToKundmachung: false })
+  against?: LandtagPair | null
+}>(), { from: 'entwurf', to: 'lgbl', kind: 'gesetz', against: null })
 
 /* Keyed by draft and pair, so two instances never share an answer meant
    for one of them (`landDiffKey`).
@@ -179,32 +179,13 @@ function unitCite(u: LawDiffUnit): { text: string; subject: string } | null {
   return cited ? { text: citeLineDe(cited, doc.url), subject: cited.slice(doc.cited.length + 2) } : null
 }
 
-/* The Bund's question for the same pair, but for the body it names (`landStationPairQuestion`). */
-const AS_LAW_STATION: Record<Exclude<LandTextStation, 'geltend' | 'vorher' | 'nachher'>, LawStationId> = { entwurf: 'me', rv: 'rv', antrag: 'antrag', ausschuss: 'ausschuss', plenum: 'plenum', lgbl: 'bgbl' }
-/* The text the Landtag passed is the Bund's „Plenarfassung" (`LAW_STATION_LABEL.plenum`): one word for one thing. */
-const LABEL: Record<LandTextStation, string> = { geltend: 'Geltende Fassung', entwurf: 'Entwurf', rv: 'Regierungsvorlage', antrag: 'Initiativantrag', ausschuss: 'Ausschussfassung', plenum: LAW_STATION_LABEL.plenum, lgbl: 'Kundmachung', vorher: 'Fassung davor', nachher: 'Fassung danach' }
-/* „im Entwurf" — where the earlier text has a law the later one does not. */
-const IN_FROM: Record<LandTextStation, string> = { geltend: 'in der geltenden Fassung', entwurf: 'im Entwurf', rv: 'in der Regierungsvorlage', antrag: 'im Initiativantrag', ausschuss: 'in der Ausschussfassung', plenum: 'in der Plenarfassung', lgbl: 'in der Kundmachung', vorher: 'in der Fassung davor', nachher: 'in der Fassung danach' }
 /* A unit the later text numbers otherwise: „§ 13 → § 9", for every pair of
    texts this section compares (26.10.2026) — the federal Beilage's form
    (`TextComparisonSection`), which replaced „(in der geltenden Fassung § 13)". */
 const movedFrom = (u: LawDiffUnit) => renumberedFrom(u.fromId, u.id)
 
-/* Each comparison's anchor, which the bar and inbound links use. Two
-   comparisons end at the Kundmachung on a Salzburg page — the Landtag's step
-   and the whole way — and both were `textvergleich-lgbl` until 23.10.2026,
-   so the bar's link could not tell them apart. The whole way keeps it. */
-const ANCHOR: Record<string, string> = {
-  'geltend>entwurf': 'gegenueberstellung',
-  'entwurf>rv': 'textvergleich-rv',
-  'rv>ausschuss': 'textvergleich-ausschuss',
-  'rv>plenum': 'textvergleich-landtag',
-  'rv>lgbl': 'textvergleich-landtag',
-  'antrag>lgbl': 'textvergleich-landtag',
-  'entwurf>lgbl': 'textvergleich-lgbl',
-  'vorher>nachher': 'textvergleich-gesetz',
-}
-const anchor = ANCHOR[`${props.from}>${props.to}`] ?? `textvergleich-${props.from}-${props.to}`
+/* Each comparison's anchor, which the bar and inbound links use (`landComparisonAnchor`). */
+const anchor = landComparisonAnchor(props.from, props.to)
 
 /* The law in force against the draft is the Ministerialentwurf's
    „Was ändert der Entwurf?" — its heading and its anchor. */
@@ -215,9 +196,10 @@ const heading = computed(() => (props.from === 'geltend' || props.to === 'gelten
   ? 'Was ändert der Entwurf?'
   : props.from === 'vorher' || props.to === 'nachher' || props.from === 'nachher' || props.to === 'vorher'
     ? 'Was das Gesetz geändert hat'
-    : landStationPairQuestion(AS_LAW_STATION[props.from], AS_LAW_STATION[props.to])))
-const FROM_LABEL = computed(() => LABEL[props.from])
-const TO_LABEL = computed(() => LABEL[props.to])
+    // The Bund's question for the same pair, but for the body it names; the texts' names: `landTextStations.ts`.
+    : landStationPairQuestion(LAND_STATION_AS_LAW[props.from], LAND_STATION_AS_LAW[props.to])))
+const FROM_LABEL = computed(() => LAND_TEXT_LABEL[props.from])
+const TO_LABEL = computed(() => LAND_TEXT_LABEL[props.to])
 const isNovelle = computed(() => isNovelleUnits(units.value))
 const unitNoun = (n: number) => (isNovelle.value ? (n === 1 ? 'Änderungsanweisung' : 'Änderungsanweisungen') : (n === 1 ? 'Paragraph' : 'Paragraphen'))
 const BADGE_LABEL = badgeLabels('entfallen')
@@ -329,13 +311,9 @@ const annexSides = computed(() => {
   if (!a) return []
   return ([[props.from, a.from], [props.to, a.to]] as const)
     .filter(([, refs]) => refs.length)
-    .map(([station, refs]) => ({ station, label: LABEL[station], refs: refs.map((r) => ({ url: r.url, name: annexName(r.label) })) }))
+    .map(([station, refs]) => ({ station, label: LAND_TEXT_LABEL[station], refs }))
 })
 const ANNEX_NOTE_DE = gapDe('outOfScope', 'Anlagen, die als eigene Dokumente neben dem Gesetzestext stehen. Verglichen ist der Gesetzestext ohne sie.')
-/* „Anlage 1" from „Regierungsvorlage/Anlage 1" or „Gesetz nach Beschlussfassung … - Anlage 1"; the whole title where it names none. */
-function annexName(label: string): string {
-  return /\bAnlage\b.*$/.exec(label)?.[0].trim() ?? label
-}
 /* The numbers §§ move to, per group (26.10.2026): a § struck or withheld
    under such a number is the one in force there, „§ 33 (alt)" — beside
    „§ 34 → § 33" it read as the same §. Not narrowed by a search. */
@@ -513,7 +491,7 @@ const hasUnits = computed(() => units.value.length > 0)
                show it — so the §§ shown are not read as all the draft changes. -->
           <LandWithheldNotes :items="g.withheld" :reaches="g.reaches" :enacted="enactedLaws.has(g.article)" :moved-to="movedToByGroup.get(g.article)" :document-url="(ofLaw ? data.toDocument?.url : data.fromDocument?.url) ?? null" :lgbl="ofLaw" :station="station" :unread="g.unread" />
           <p v-if="addedLaws.has(g.article)" class="border-b border-hairline px-4 py-2.5 text-sm text-ink-secondary">
-            Dieses Gesetz kommt {{ IN_FROM[from] }} nicht vor; es ist auf dem Weg hinzugekommen.
+            Dieses Gesetz kommt {{ LAND_TEXT_IN[from] }} nicht vor; es ist auf dem Weg hinzugekommen.
           </p>
           <p v-else-if="droppedLaws.has(g.article)" class="border-b border-hairline px-4 py-2.5 text-sm text-ink-secondary">
             {{ FROM_LABEL === 'Entwurf' ? 'Der Entwurf' : `Die ${FROM_LABEL}` }} änderte dieses Gesetz; die {{ TO_LABEL }} ändert es nicht mehr.
@@ -654,11 +632,14 @@ const hasUnits = computed(() => units.value.length > 0)
           <MethodLandGegenueberstellung />
         </template>
         <template v-else-if="from === 'rv' && to === 'lgbl'" #method>
-          <MethodLandVergleich :land="land" to-kundmachung />
+          <MethodLandVergleich :land="land" against="lgbl" />
           <MethodLandKundmachung />
         </template>
-        <template v-else-if="(from === 'entwurf' && to === 'rv') || (from === 'rv' && (to === 'ausschuss' || to === 'plenum'))" #method>
-          <MethodLandVergleich :land="land" :to-kundmachung="vorlageToKundmachung" />
+        <template v-else-if="from === 'entwurf' && to === 'rv'" #method>
+          <MethodLandVergleich :land="land" :against="against" />
+        </template>
+        <template v-else-if="from === 'rv' && (to === 'ausschuss' || to === 'plenum')" #method>
+          <MethodLandVergleich :land="land" :against="to" />
         </template>
         <template v-else-if="to === 'lgbl'" #method>
           <MethodLandKundmachung />

@@ -101,10 +101,12 @@ describe('Tirol — the Landtag\'s record of one Gegenstand', () => {
     const r = parseTirolRecord(MIT_BERICHT, tirolRecordUrl('2026', '396'))
     expect(r.landtag?.report).toEqual({
       date: '2026-06-19',
-      label: 'Bericht und Antrag des Ausschusses',
+      label: 'Bericht und Antrag, GZ 396/2026',
       linkText: 'und Antrag, GZ 396/2026',
       url: tirolDocumentUrl(tirolRecordUrl('2026', '396'), 'Bericht und Antrag'),
     })
+    // The label ends with what the link covers (`LandProcedureStep.linkText`, `LandStepText`).
+    expect(r.landtag?.report?.label.endsWith(r.landtag.report.linkText!)).toBe(true)
     expect(LAND_COMMITTEE_TEXT.t).toBe('reportWithoutText')
     expect(textSources('t', { draft: { documents: [], stage: r.stage }, procedure: r.procedure, landtag: r.landtag } as never).ausschuss).toBeUndefined()
     // A record without the report: none.

@@ -52,8 +52,11 @@ describe('LAND_COMMITTEE_TEXT', () => {
     for (const land of WITH_VORLAGE_TEXT) {
       const state = LAND_COMMITTEE_TEXT[land]!
       expect(landCommitteeSentenceDe(land)).toBe(state !== 'inReport' && LAND_PLENUM_TEXT[land] ? LAND_PLENUM_SENTENCE_DE[state] : LAND_COMMITTEE_SENTENCE_DE[state])
-      // A draft whose Vorlage the page holds against the Kundmachung says the Kundmachung's sentence, in every Land.
-      expect(landCommitteeSentenceDe(land, true)).toBe(LAND_COMMITTEE_SENTENCE_DE[state])
+      // A draft whose Vorlage the page holds against the Kundmachung, or the committee's text, says that pair's sentence, in every Land.
+      expect(landCommitteeSentenceDe(land, 'lgbl')).toBe(LAND_COMMITTEE_SENTENCE_DE[state])
+      expect(landCommitteeSentenceDe(land, 'ausschuss')).toBe(LAND_COMMITTEE_SENTENCE_DE[state])
+      // Against the text the Landtag passed: that sentence, wherever the committee's text is not read apart.
+      expect(landCommitteeSentenceDe(land, 'plenum')).toBe(state === 'inReport' ? LAND_COMMITTEE_SENTENCE_DE[state] : LAND_PLENUM_SENTENCE_DE[state])
     }
     expect(landCommitteeSentenceDe('ooe')).toBe('Was der Ausschuss geändert hat, zeigen wir aus seinem Bericht: Er enthält den Gesetzestext.')
     expect(landCommitteeSentenceDe('sbg')).toBe(
@@ -65,7 +68,7 @@ describe('LAND_COMMITTEE_TEXT', () => {
     expect(landCommitteeSentenceDe('t')).toBe(
       'Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Sein Bericht enthält den Gesetzestext nicht. Wir vergleichen die Regierungsvorlage mit dem Text, den der Landtag beschlossen hat (Plenarfassung); darin stecken die Änderungen von Ausschuss und Landtag, die redaktionelle Bearbeitung für die Kundmachung noch nicht.',
     )
-    expect(landCommitteeSentenceDe('t', true)).toBe(landCommitteeSentenceDe('sbg'))
+    expect(landCommitteeSentenceDe('t', 'lgbl')).toBe(landCommitteeSentenceDe('sbg'))
     expect(landCommitteeSentenceDe('ktn')).toBe(notRead)
     // Never „the Land publishes none" for a Land the map does not know.
     expect(landCommitteeSentenceDe('w')).toBe(notRead)

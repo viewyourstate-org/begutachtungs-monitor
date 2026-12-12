@@ -288,8 +288,18 @@ const DRAFT_DOC: [RegExp, string][] = [
   [/^Regierungsvorlage\/Erläuternde Bemerkungen$/, 'Regierungsvorlage, Erläuterungen'],
 ]
 
-/** An Anlage of the text the Landtag passed, filed apart: „Gesetz nach Beschlussfassung im Landtag am 1. Juli 2026 - Anlage 1". */
-const DECIDED_ANNEX_RE = /^Gesetz nach Beschlussfassung im Landtag\b.*\s[-–]\s*Anlage\b/
+/**
+ * An Anlage of the text the Landtag passed, filed apart: „Gesetz nach
+ * Beschlussfassung im Landtag am 1. Juli 2026 - Anlage 1". After any
+ * separator the record may set („ - ", „–", „/", with or without spaces), so
+ * an Anlage is never taken for the text itself.
+ */
+const DECIDED_ANNEX_RE = /^Gesetz nach Beschlussfassung im Landtag\b.*?\s*[-–/]\s*Anlage\b/
+
+/** „Anlage 1" from „Regierungsvorlage/Anlage 1" or „Gesetz nach Beschlussfassung … - Anlage 1"; the whole title where it names none. */
+function annexName(label: string): string {
+  return /\bAnlage\b.*$/.exec(label)?.[0].trim() ?? label
+}
 
 /**
  * The Landtag's page of one Gegenstand → the draft's documents, its
@@ -329,7 +339,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   const vorlage = labels.find((l) => /^Regierungsvorlage$/.test(l))
   // Anlagen filed apart, „Regierungsvorlage/Anlage 1", „Gesetz nach Beschlussfassung … - Anlage 1"
   // (2026-271, 2026-277 of the 20 decided texts on 12.12.2026): the step names them, no comparison reads them.
-  const annexesOf = (re: RegExp) => labels.filter((l) => re.test(l)).map((l) => ({ label: l, url: docUrl(l) }))
+  const annexesOf = (re: RegExp) => labels.filter((l) => re.test(l)).map((l) => ({ label: l, name: annexName(l), url: docUrl(l) }))
   const rvAnnexes = annexesOf(/^Regierungsvorlage\s*\/\s*Anlage\b/)
   // No document listed (573 on 23.10.2026), no link: the step's address is
   // the Vorlage's text (`texts/stations.ts`), and the record page read as its
@@ -354,9 +364,10 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   // The committee's „Bericht und Antrag": a page of reasoning and the motion, no law text
   // (eight of eight read, 2025–2026, 12.12.2026: `LAND_COMMITTEE_TEXT`), so it is linked,
   // never compared. Its day is the committee's Annahme. Its number is the Vorlage's GZ.
+  // The label ends with what the link covers (`linkText`): the row reads „Bericht und Antrag, GZ …".
   const reportLabel = labels.find((l) => /^Bericht und Antrag$/.test(l))
   const report: LandProcedureStep | null = isVorlage && reportLabel
-    ? { date: committee?.date ?? null, label: 'Bericht und Antrag des Ausschusses', linkText: `und Antrag, GZ ${gz}`, url: docUrl(reportLabel) }
+    ? { date: committee?.date ?? null, label: `Bericht und Antrag, GZ ${gz}`, linkText: `und Antrag, GZ ${gz}`, url: docUrl(reportLabel) }
     : null
   if (plenary) procedure.push({ date: plenary.date, label: `Annahme im Landtag, ${plenary.sitting}`, url: beschluss ? docUrl(beschluss) : null, station: 'parlament', ...(beschluss && beschlussAnnexes.length ? { annexes: beschlussAnnexes } : {}) })
   if (lgbl) procedure.push({ date: kundmachungAt, label: `Kundmachung im Landesgesetzblatt ${lgbl}`, url: lgblEliUrl('TI', lgbl), station: 'bgbl' })
