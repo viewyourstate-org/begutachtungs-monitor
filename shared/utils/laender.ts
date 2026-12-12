@@ -227,7 +227,8 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
   ktn: 'reportNotRead',
   ooe: 'inReport',
   sbg: 'reportWithoutText',
-  t: 'reportNotRead',
+  // Eight „Bericht und Antrag“ of 2025–2026 read on 12.12.2026: a page of reasoning each, no law text.
+  t: 'reportWithoutText',
 }
 
 /** What the Vorlage is held against where the committee's text is not. */

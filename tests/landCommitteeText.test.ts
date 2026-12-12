@@ -51,7 +51,8 @@ describe('LAND_COMMITTEE_TEXT', () => {
       'Was der Ausschuss geändert hat, zeigen wir hier nicht: Sein Bericht enthält den Gesetzestext nicht. Wir vergleichen die Regierungsvorlage mit dem kundgemachten Gesetz; darin steckt dann auch die redaktionelle Bearbeitung für die Kundmachung.',
     )
     const notRead = 'Was der Ausschuss geändert hat, zeigen wir hier nicht: Den Bericht des Ausschusses lesen wir für dieses Land noch nicht. Wir vergleichen die Regierungsvorlage mit dem kundgemachten Gesetz; darin steckt dann auch die redaktionelle Bearbeitung für die Kundmachung.'
-    expect(landCommitteeSentenceDe('t')).toBe(notRead)
+    // Tirol's „Bericht und Antrag" carries no text: eight of eight read (12.12.2026).
+    expect(landCommitteeSentenceDe('t')).toBe(landCommitteeSentenceDe('sbg'))
     expect(landCommitteeSentenceDe('ktn')).toBe(notRead)
     // Never „the Land publishes none" for a Land the map does not know.
     expect(landCommitteeSentenceDe('w')).toBe(notRead)

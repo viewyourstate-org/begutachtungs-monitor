@@ -342,6 +342,13 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   // The committee that passed it: its row of the same sitting.
   const committeeDecision = committee ? behandlungen.findLast(([, sitting, decision]) => sitting === committee.sitting && decision)?.[2] : undefined
   const beschluss = labels.find((l) => /^Gesetz nach Beschlussfassung im Landtag\b/.test(l))
+  // The committee's „Bericht und Antrag": a page of reasoning and the motion, no law text
+  // (eight of eight read, 2025–2026, 12.12.2026: `LAND_COMMITTEE_TEXT`), so it is linked,
+  // never compared. Its day is the committee's Annahme. Its number is the Vorlage's GZ.
+  const reportLabel = labels.find((l) => /^Bericht und Antrag$/.test(l))
+  const report: LandProcedureStep | null = isVorlage && reportLabel
+    ? { date: committee?.date ?? null, label: 'Bericht und Antrag des Ausschusses', linkText: `und Antrag, GZ ${gz}`, url: docUrl(reportLabel) }
+    : null
   if (plenary) procedure.push({ date: plenary.date, label: `Annahme im Landtag, ${plenary.sitting}`, url: beschluss ? docUrl(beschluss) : null, station: 'parlament' })
   if (lgbl) procedure.push({ date: kundmachungAt, label: `Kundmachung im Landesgesetzblatt ${lgbl}`, url: lgblEliUrl('TI', lgbl), station: 'bgbl' })
   procedure.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
@@ -355,7 +362,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
     ? {
         committee: /Sitzung des (.+?) am \d/.exec(committee?.sitting ?? '')?.[1]?.replace(/^Ausschusses/, 'Ausschuss').replace(/^Finanzausschusses/, 'Finanzausschuss') ?? null,
         subcommittee: false,
-        report: null,
+        report,
         motions: [],
         // The record gives the plenary's vote nowhere: null, and the page says so (`landVoteGapDe`).
         decision: plenary ? { date: plenary.date, vote: null } : null,

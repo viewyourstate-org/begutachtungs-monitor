@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDecisionText, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf } from '../server/utils/laender/tirol'
 import { LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
+import { LAND_COMMITTEE_TEXT } from '../shared/utils/laender'
 
 // The Landesgesetzblatt's index is a cached Nitro function; no Kundmachung is read here.
 vi.mock('../server/utils/laender/lgblIndex', () => ({ lgblXmlUrl: vi.fn() }))
@@ -13,6 +14,8 @@ const LIST_ONE_LINK = fixture('tirol-liste-2026-11-29.html')
 const BEGUTACHTUNG = fixture('tirol-landtag-2026-722-2026-10-23.html')
 const VORLAGE = fixture('tirol-landtag-2026-573-2026-10-23.html')
 const KUNDGEMACHT = fixture('tirol-landtag-2026-135-2026-10-23.html')
+// A Vorlage with the committee's „Bericht und Antrag“ and the text the Landtag passed (12.12.2026).
+const MIT_BERICHT = fixture('tirol-landtag-2026-396-2026-10-23.html')
 
 describe('Tirol — the list, as served on 23.10.2026', () => {
   it('reads every entry with its Landtag number, Fassung and Frist', () => {
@@ -89,6 +92,23 @@ describe('Tirol — the Landtag\'s record of one Gegenstand', () => {
     expect(r.stage).toMatchObject({ station: 'rv', date: '2026-09-29' })
     expect(r.statements.map((s) => s.name)).toEqual(['AK Tirol', 'Bundesministerium für Bildung', 'Tiroler Gemeindeverband'])
     expect(r.landtag?.committee).toBe('Ausschuss für Wohnen, Raumordnung, Rechts- und Gemeindeangelegenheiten')
+  })
+
+  // Eight reports of 2025–2026 read on 12.12.2026: each a page of reasoning, no law text.
+  // So the report is linked, by the Vorlage's GZ, and never a text station.
+  it('links the committee\'s report, which carries no law text', async () => {
+    const { textSources } = await import('../server/utils/laender/texts/stations')
+    const r = parseTirolRecord(MIT_BERICHT, tirolRecordUrl('2026', '396'))
+    expect(r.landtag?.report).toEqual({
+      date: '2026-06-19',
+      label: 'Bericht und Antrag des Ausschusses',
+      linkText: 'und Antrag, GZ 396/2026',
+      url: tirolDocumentUrl(tirolRecordUrl('2026', '396'), 'Bericht und Antrag'),
+    })
+    expect(LAND_COMMITTEE_TEXT.t).toBe('reportWithoutText')
+    expect(textSources('t', { draft: { documents: [], stage: r.stage }, procedure: r.procedure, landtag: r.landtag } as never).ausschuss).toBeUndefined()
+    // A record without the report: none.
+    expect(parseTirolRecord(VORLAGE, url('573')).landtag?.report).toBeNull()
   })
 
   // A Vorlage whose record lists no „Regierungsvorlage" document (yet): the

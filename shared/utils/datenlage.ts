@@ -475,8 +475,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
     // im Landtag" with 20. The reader keeps neither (`report: null`,
     // `LAND_COMMITTEE_TEXT`). One report read: a page of reasoning, no law text
-    // (docs/research/tirol-beschlusstext.md).
-    texts: ['publishedPart', 'Vorlage, Gesetz; Bericht des Ausschusses und Beschluss des Landtags liest der Monitor noch nicht'],
+    // (docs/research/tirol-beschlusstext.md); eight by 12.12.2026, each so, and the report
+    // is linked since (`tirol.ts`). The Beschluss remains.
+    texts: ['publishedPart', 'Vorlage, Gesetz; der Bericht des Ausschusses trägt keinen Text; den Beschluss des Landtags liest der Monitor noch nicht'],
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
