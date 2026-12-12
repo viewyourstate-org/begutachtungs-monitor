@@ -14,7 +14,7 @@
  *
  * Pure module so vitest can import it relatively.
  */
-import type { AnliegenKind, LawStationId, TraceLink } from '../types'
+import type { AnliegenKind, LandTextStation, LawStationId, TraceLink } from '../types'
 import type { EuOjReference } from '../types/eu'
 import { ANLIEGEN_KIND_LABEL } from './anliegen'
 import { euActTitle } from './eu'
@@ -222,7 +222,7 @@ export function annexParagraphCiteDe(
  * document without an address.
  */
 export function landTextCiteDe(
-  station: 'geltend' | 'entwurf' | 'rv' | 'antrag' | 'ausschuss' | 'lgbl' | 'vorher' | 'nachher',
+  station: LandTextStation,
   document: { label: string; url: string | null } | null | undefined,
   citeAs: string | null | undefined,
 ): { cited: string; url: string } | null {
@@ -244,6 +244,9 @@ export function landTextCiteDe(
   // only where the Landesgesetzblatt changed one law; the wording before it has no single citation.
   else if (station === 'nachher') cited = /\sidF LGBl\.?\s*Nr\.\s*\d+\/\d{4}$/.test(label) ? label : null
   else if (station === 'vorher') cited = null
+  // The text the Landtag passed (Tirol's „Gesetz nach Beschlussfassung im Landtag am …"): a
+  // Beschluss, no Beilage, with no citation of its kind — as the Bund's Plenarfassung (`lawTextCiteDe`).
+  else if (station === 'plenum') cited = null
   else cited = /^LGBl\.?\s*Nr\.\s*\d+\/\d{4}$/.test(label) ? label : null
   return cited ? { cited, url } : null
 }

@@ -215,10 +215,11 @@ export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 
  *    (docs/research/landtagsregister.md, „Kärnten"). Never „the Land
  *    publishes none" without proof.
  *
- * Anywhere but `inReport` the page compares the Vorlage with the
- * Kundmachung. One map for the pair `texts/stations.ts` builds and the
- * comparison's „Methode" (`MethodLandVergleich`). A Land absent from it has
- * no Vorlage text the monitor reads; should one reach the „Methode", it
+ * Anywhere but `inReport` the page compares the Vorlage with the text the
+ * Landtag passed, where the monitor reads it (`LAND_PLENUM_TEXT`), else
+ * with the Kundmachung. One map for the pair `texts/stations.ts` builds and
+ * the comparison's „Methode" (`MethodLandVergleich`). A Land absent from it
+ * has no Vorlage text the monitor reads; should one reach the „Methode", it
  * says the weakest, `reportNotRead` (`landCommitteeSentenceDe`).
  */
 export type LandCommitteeText = 'inReport' | 'reportWithoutText' | 'reportNotRead'
@@ -231,8 +232,41 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
   t: 'reportWithoutText',
 }
 
-/** What the Vorlage is held against where the committee's text is not. */
+/**
+ * Whether the monitor reads the text a Landtag passed (12.12.2026): the
+ * plenary's own text, before the editing for the Kundmachung — the station
+ * `plenum`, named „Plenarfassung" as the Bund's (`LAW_STATION_LABEL`). Where
+ * it does, and the plenary's step of a draft's record links that text
+ * (`station: 'parlament'`), the page compares the Vorlage with it instead
+ * of with the Kundmachung, which carries the editing for publication too
+ * (`texts/stations.ts`); the „Methode" says which (`landCommitteeSentenceDe`).
+ * A Land joins by its entry, once its reader links the text at that step.
+ *
+ *  - `t` — the Landtag's record lists „Gesetz nach Beschlussfassung im
+ *    Landtag am …" with 20 of the 25 Vorlagen of 2025–2026 that carry a
+ *    Regierungsvorlage document; four of five read paired § for § with
+ *    the Vorlage, the fifth is a scan (docs/research/tirol-beschlusstext.md,
+ *    15.11.2026), which the reader says as „Nicht lesbar" (`isScannedText`).
+ *  - `ktn` — Kärnten's pages publish the Landtag's Beschlüsse and the step
+ *    links them (`kaernten.ts`); not measured as a text, not read as one.
+ */
+export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
+  bgld: false,
+  ktn: false,
+  noe: false,
+  ooe: false,
+  sbg: false,
+  stmk: false,
+  t: true,
+  vbg: false,
+  w: false,
+}
+
+/** What the Vorlage is held against where the committee's text is not, and the text the Landtag passed is not read either. */
 const AGAINST_KUNDMACHUNG_DE = 'Wir vergleichen die Regierungsvorlage mit dem kundgemachten Gesetz; darin steckt dann auch die redaktionelle Bearbeitung für die Kundmachung.'
+
+/** What the Vorlage is held against where the monitor reads the text the Landtag passed (`LAND_PLENUM_TEXT`). */
+const AGAINST_PLENUM_DE = 'Wir vergleichen die Regierungsvorlage mit dem Text, den der Landtag beschlossen hat (Plenarfassung); darin stecken die Änderungen von Ausschuss und Landtag, die redaktionelle Bearbeitung für die Kundmachung noch nicht.'
 
 /** The „Methode"'s sentence on the committee, one per state: a new state cannot fall through. */
 export const LAND_COMMITTEE_SENTENCE_DE: Record<LandCommitteeText, string> = {
@@ -241,8 +275,20 @@ export const LAND_COMMITTEE_SENTENCE_DE: Record<LandCommitteeText, string> = {
   reportNotRead: `Was der Ausschuss geändert hat, zeigen wir hier nicht: Den Bericht des Ausschusses lesen wir für dieses Land noch nicht. ${AGAINST_KUNDMACHUNG_DE}`,
 }
 
-export function landCommitteeSentenceDe(land: LandCode): string {
-  return LAND_COMMITTEE_SENTENCE_DE[LAND_COMMITTEE_TEXT[land] ?? 'reportNotRead']
+/** The same, where the Vorlage is held against the text the Landtag passed: the committee's changes are in it, only not apart. */
+export const LAND_PLENUM_SENTENCE_DE: Record<Exclude<LandCommitteeText, 'inReport'>, string> = {
+  reportWithoutText: `Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Sein Bericht enthält den Gesetzestext nicht. ${AGAINST_PLENUM_DE}`,
+  reportNotRead: `Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Den Bericht des Ausschusses lesen wir für dieses Land noch nicht. ${AGAINST_PLENUM_DE}`,
+}
+
+/**
+ * The „Methode"'s sentence for a Land. `toKundmachung`: the page holds this
+ * draft's Vorlage against the Kundmachung (`rv → lgbl`) — in a Land whose
+ * Landtag text the monitor reads, a draft whose record links none.
+ */
+export function landCommitteeSentenceDe(land: LandCode, toKundmachung = false): string {
+  const state = LAND_COMMITTEE_TEXT[land] ?? 'reportNotRead'
+  return state === 'inReport' || toKundmachung || !LAND_PLENUM_TEXT[land] ? LAND_COMMITTEE_SENTENCE_DE[state] : LAND_PLENUM_SENTENCE_DE[state]
 }
 
 /** Each Landtag as its sentences name it, with the article: „Wie der Kärntner Landtag abgestimmt hat". */

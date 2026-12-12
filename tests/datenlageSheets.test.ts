@@ -184,7 +184,8 @@ describe('the legend and the fold of each sheet', () => {
     // „Abstimmung" (05.12.2026): three „veröffentlicht", five not read, two „für Programme
     // gesperrt" (Kärnten, Tirol). Steiermark's Frist: not read since its interface leaves it
     // out (07.12.2026).
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 37, partial: 21, none: 15, publishedNone: 15, derived: 6, publishedPart: 6, partialNone: 8, closed: 2 })
+    // Tirol's texts read whole since the Landtag's decided text is (12.12.2026): one „publishedPart" became „published".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 38, partial: 21, none: 15, publishedNone: 15, derived: 6, publishedPart: 5, partialNone: 8, closed: 2 })
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 1, partial: 3, publishedPart: 3, publishedNone: 1 })
     // 49 „nicht erhoben“ until the measurement of 04.12.2026 (petitionen-laender-und-eu.md, section 4),
     // 30 after its morning, none after its afternoon: what a source shuts programs away from is

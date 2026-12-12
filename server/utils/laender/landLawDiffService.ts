@@ -6,9 +6,10 @@
  * `LandDraftDetail.comparisons`; this service compares what it is asked for
  * and nothing it was not offered.
  *
- * The Begutachtungsentwurf is the Land's PDF; the Regierungsvorlage and the
- * committee report are the Landtag's PDFs (the same reader,
- * `landLawDiff.ts`); the Kundmachung is the Landesgesetzblatt's XML in RIS.
+ * The Begutachtungsentwurf is the Land's PDF; the Regierungsvorlage, the
+ * committee report and the text the Landtag passed are the Landtag's PDFs
+ * (the same reader, `landLawDiff.ts`); the Kundmachung is the
+ * Landesgesetzblatt's XML in RIS.
  *
  * THE KUNDMACHUNG MUST BE CERTAIN — named by the Land, or decided by text
  * (`texts/kundmachung.ts`). `textSources` offers no other. Held
@@ -46,6 +47,7 @@ export const LAND_TEXT_PAIRS: readonly (readonly [LandTextStation, LandTextStati
   ['geltend', 'entwurf'],
   ['entwurf', 'rv'],
   ['rv', 'ausschuss'],
+  ['rv', 'plenum'],
   ['rv', 'lgbl'],
   ['antrag', 'lgbl'],
   // A Landesgesetz's page: the wording before it against the wording it brought (`landLawChangesService.ts`).
@@ -85,7 +87,9 @@ export async function compareLandTexts(
   const b = sources[to]
   if (!a || !b) return whole(unavailable(from, to, gapDe('unreadable', 'Einen der beiden Texte fand der Monitor unter den Dokumenten des Landes nicht.')))
   const read = await Promise.all([a.read(), b.read()])
-  const compared = compareReadTexts(from, to, read, [a.document, b.document])
+  const texts = compareReadTexts(from, to, read, [a.document, b.document])
+  // Anlagen filed apart, which neither reader opens (`LandProcedureStep.annexes`): said, never dropped unsaid.
+  const compared = texts.available && (a.annexes || b.annexes) ? { ...texts, annexesUnread: { from: a.annexes ?? 0, to: b.annexes ?? 0 } } : texts
   if (!compared.available) return whole(compared)
   const stage = detail.draft.stage
   // The other drafts in the same Kundmachung are a warning above the list:

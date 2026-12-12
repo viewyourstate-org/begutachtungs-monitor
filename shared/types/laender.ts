@@ -264,6 +264,13 @@ export interface LandProcedureStep {
    * `antrag → lgbl`). No station of the bar: the Landtag's steps hold it.
    */
   kind?: 'antrag'
+  /**
+   * The Anlagen of the step's text that the record files as documents of
+   * their own (Tirol, 12.12.2026: „Regierungsvorlage/Anlage 1", „Gesetz nach
+   * Beschlussfassung im Landtag am … - Anlage 1"). Not read: a comparison of
+   * the text says it compares the text without them (`annexesUnread`).
+   */
+  annexes?: { label: string; url: string }[]
 }
 
 /**
@@ -345,8 +352,12 @@ export interface LandDraftDetail {
  * The texts a Land's draft can be compared at (`landLawDiffService`).
  * `geltend` is the law in force as the Land's Textgegenüberstellung prints
  * it, held against RIS (`landTgu.ts`) — compared only with `entwurf`.
+ * `plenum` is the text the Landtag passed, as the Landtag publishes it
+ * („Gesetz nach Beschlussfassung im Landtag am …", Tirol), before the
+ * editing for the Kundmachung: the Bund's Plenarfassung
+ * (`LAW_STATION_LABEL.plenum`), one word for one thing (12.12.2026).
  */
-export type LandTextStation = 'geltend' | 'entwurf' | 'rv' | 'antrag' | 'ausschuss' | 'lgbl' | 'vorher' | 'nachher'
+export type LandTextStation = 'geltend' | 'entwurf' | 'rv' | 'antrag' | 'ausschuss' | 'plenum' | 'lgbl' | 'vorher' | 'nachher'
 
 /**
  * Two texts of a Land's draft, § by § (`landLawDiffService`): the
@@ -422,6 +433,12 @@ export interface LandLawDiffResponse {
   unreadAnnounced?: { law: string | null; id: string }[]
   /** Pages of the Land's document the reader did not read; said as the Bund's annex says it (`annexDroppedPagesNote`). */
   droppedPages?: number
+  /**
+   * Anlagen of either text filed as documents of their own and not read
+   * (`LandProcedureStep.annexes`, 12.12.2026), counted per side: the page
+   * says the comparison is of the law text without them. Absent where none.
+   */
+  annexesUnread?: { from: number; to: number }
   /**
    * Laws the draft enacts anew whose text the Textgegenüberstellung does
    * not print — Kärnten's Artikel without an instruction (26.10.2026). Each

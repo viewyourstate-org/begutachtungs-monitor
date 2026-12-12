@@ -214,7 +214,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     <GapNote v-else kind="unreadable" text="Die Regierungsvorlage fand der Monitor in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht." class="text-sm text-ink-secondary" />
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
-    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" />
+    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :vorlage-to-kundmachung="offers('rv', 'lgbl')" />
   </DetailSection>
 
   <!-- What the Landtag did, as „Im Parlament" says what Parliament did: a
@@ -278,10 +278,15 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
          report. Not against the Kundmachung, which adds the editing for
          publication („Hektar" → „ha") — not the committee's. -->
     <LandLawDiffSection v-if="offers('rv', 'ausschuss')" :land="land" :number="number" :cite-as="citeAs" from="rv" to="ausschuss" :kind="kind" />
-    <!-- Where the committee's report carries no text (Salzburg), what the
-         Landtag changed is read against the Kundmachung, the Landtag's own
-         text with the editing for publication in it (`texts/stations.ts`);
-         on a law's page from the Vorlage or the Initiativantrag. -->
+    <!-- Where the report carries no text and the Landtag publishes the text
+         it passed (Tirol, 12.12.2026), what the Landtag changed: the Vorlage
+         against that text, the Plenarfassung, before the editing for
+         publication. -->
+    <LandLawDiffSection v-if="offers('rv', 'plenum')" :land="land" :number="number" :cite-as="citeAs" from="rv" to="plenum" :kind="kind" />
+    <!-- Where neither text is read (Salzburg), what the Landtag changed is
+         read against the Kundmachung, the Landtag's own text with the
+         editing for publication in it (`texts/stations.ts`); on a law's page
+         from the Vorlage or the Initiativantrag. -->
     <LandLawDiffSection v-if="toLgbl" :land="land" :number="number" :cite-as="citeAs" :from="toLgbl" to="lgbl" :kind="kind" />
     <!-- Every step, in the Landtag's order and words: the sittings,
          agendas and Wortprotokolle the frame leaves out — on the sheet the

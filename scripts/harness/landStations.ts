@@ -128,10 +128,23 @@
  * prints, pair by pair, every unit whose change or segments moved since that
  * run — the old-against-new reading of a reader change.
  *
+ * TIROL'S LANDTAG RECORDS (12.12.2026): the cached list holds Tirol's
+ * drafts as they stood in Begutachtung, and none of them had reached the
+ * plenary when it was fetched. So the Landtag's own records in
+ * `.harness-cache/tirol-tgu/pages` are a population of their own, read as
+ * the product reads a record (`parseTirolRecord`) and offered what
+ * `comparisonsOf` offers, the pairs from the Vorlage on: Vorlage → the text
+ * the Landtag passed (`plenum`) or, where the monitor reads none, Vorlage →
+ * Landesgesetzblatt. Counted apart (`record`), held to the same invariants
+ * and checks; a pair a draft of the list already ran is not run twice. And
+ * listed, not asserted: the text the Landtag passed against the
+ * Landesgesetzblatt, where both are there — what remains is the editing for
+ * the Kundmachung, or a reader's fault.
+ *
  * Runs with `-c vitest.config.ts`: `texts/read.ts` imports `#shared`.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { LaenderResponse, LandCode, LandDraftDetail, LandLawDiffResponse, LandTextDocument, LandTextStation, LawDiffUnit } from '../../shared/types'
 import { installFetchCache } from '../lib/harnessCache'
@@ -139,7 +152,7 @@ import { harnessStamp, landListWindows } from '../lib/harnessRecord'
 import { argFlag, argPair } from '../lib/args'
 import { DERIVED_CACHE } from '../../server/utils/cache/base'
 import { UpstreamError } from '../../server/utils/upstream/fetch'
-import { landPdfBytes, pagesOfBytes } from '../../server/utils/laender/texts/read'
+import { landPdfBytes, pagesOfBytes, type PagesReader } from '../../server/utils/laender/texts/read'
 import { baselineMoves, landPairChecks, lgblNoneUnchanged, numbersOnly, pairsPerLand, recurringRuns, type PairState } from '../lib/landStationChecks'
 import { residuesOf, type Breach, type Residue } from '../lib/stationChecks'
 import { comparedText, diffLandDraft } from '../../server/utils/laender/landLawDiff'
@@ -167,7 +180,12 @@ class NotCached extends UpstreamError {
   readonly retryable = false
 }
 if (cachedOnly) globalThis.fetch = (async (input: unknown) => { throw new NotCached(`nicht im Cache (--cached-only): ${String(input)}`) }) as typeof fetch
-installFetchCache(process.env.HARNESS_CACHE ?? '.harness-cache')
+// Tirol's Landtag serves a document only in the session its page opened
+// (`tirol.ts`, „THE DOCUMENTS HAVE NO ADDRESS"): replayed from disk, the page
+// came without its cookie and an old view state, and every document read
+// „kein PDF" (12.12.2026). Its requests always go upstream; the PDF it serves
+// is kept below, in this harness's own folder, by its document address.
+installFetchCache(process.env.HARNESS_CACHE ?? '.harness-cache', { fresh: (url) => url.startsWith('https://lte.tirol.gv.at/') })
 
 // The comparison's module defines its Nitro cache at load: the identity
 // stands in for it, so what runs is the comparison itself.
@@ -187,7 +205,8 @@ Object.assign(globalThis, {
   createError: (input: { statusCode?: number; statusMessage?: string }) => Object.assign(new Error(input.statusMessage ?? 'upstream'), input),
 })
 const { compareReadTexts } = await import('../../server/utils/laender/landLawDiffService')
-const { textSources } = await import('../../server/utils/laender/texts/stations')
+const { comparisonsOf, textSources } = await import('../../server/utils/laender/texts/stations')
+const { TIROL_LIST, parseTirolRecord, tirolRecordUrl } = await import('../../server/utils/laender/tirol')
 const { lawAsDraftDetail, readLandLawPage } = await import('../../server/utils/laender/landLawsService')
 const { fetchLgblIndex } = await import('../../server/utils/laender/lgblIndex')
 const { isLawEntry, lgblParts } = await import('../../server/utils/laender/landLaws')
@@ -223,9 +242,11 @@ async function bytesOf(url: string): Promise<Uint8Array> {
   return bytes
 }
 const pagesCache = new Map<string, Promise<string[]>>()
-const pagesOf = (url: string) => {
-  if (!pagesCache.has(url)) pagesCache.set(url, bytesOf(url).then((b) => pagesOfBytes(b.slice())))
-  return pagesCache.get(url)!
+/** The product's `PagesReader` over the cached bytes, its options honoured: the text the Landtag passed is read without a scan's text recognition (`plenumSource`). */
+const pagesOf: PagesReader = (url, options) => {
+  const key = `${url}|${options?.withoutOcr ? 'ohne-ocr' : ''}`
+  if (!pagesCache.has(key)) pagesCache.set(key, bytesOf(url).then((b) => pagesOfBytes(b.slice(), options)))
+  return pagesCache.get(key)!
 }
 
 // --- The invariants ------------------------------------------------------
@@ -277,6 +298,8 @@ interface ComparisonLine {
   droppedPages?: number
   /** A Land law's page (an Initiativantrag or Vorlage without a draft), not a draft's. */
   law?: true
+  /** A Tirol Landtag record outside the list (`.harness-cache/tirol-tgu/pages`), not a draft of it. */
+  record?: true
 }
 const lines: ComparisonLine[] = []
 /**
@@ -345,11 +368,45 @@ for (const land of LAW_LANDS.filter((l) => (!onlyLand || l === onlyLand) && !sho
 }
 const lawItems = [...lawDetails.values()].map((d) => ({ id: d.draft.id, land: d.draft.land }))
 
+// --- Tirol's Landtag records (12.12.2026) ------------------------------------
+// Every cached record of a Vorlage the Landtag passed, as the product reads
+// it (`parseTirolRecord`), offered the pairs from the Vorlage on that
+// `comparisonsOf` offers. Its id carries „@landtag": the list's draft of the
+// same number is another population.
+const TIROL_PAGES = '.harness-cache/tirol-tgu/pages'
+const recordDetails = new Map<string, LandDraftDetail>()
+if ((!onlyLand || onlyLand === 't') && existsSync(TIROL_PAGES)) {
+  for (const file of readdirSync(TIROL_PAGES).filter((f) => /^20\d{2}-\d+\.html$/.test(f)).sort()) {
+    const [year, number] = file.replace('.html', '').split('-') as [string, string]
+    const id = `t-${year}-${number}@landtag`
+    if (show && show !== id) continue
+    const url = tirolRecordUrl(year, number)
+    let record: ReturnType<typeof parseTirolRecord>
+    try {
+      record = parseTirolRecord(readFileSync(join(TIROL_PAGES, file), 'utf8'), url)
+    } catch {
+      continue
+    }
+    if (!record.procedure.some((s) => s.station === 'parlament') || !record.procedure.some((s) => s.station === 'rv')) continue
+    const detail: LandDraftDetail = {
+      draft: { id, land: 't', kind: 'gesetz', title: record.title, startedAt: null, deadline: null, url, documents: record.documents, active: false, stage: record.stage },
+      statements: [], statementsUrl: null, statementsGap: null, filing: { kind: 'document' }, summary: null,
+      procedure: record.procedure, landtag: record.landtag, retentionNote: null, listUrl: TIROL_LIST, comparisons: [],
+    }
+    detail.comparisons = comparisonsOf('t', detail, false).filter(([a]) => a === 'rv')
+    recordDetails.set(id, detail)
+  }
+}
+const recordItems = [...recordDetails.keys()].map((id) => ({ id, land: 't' as LandCode }))
+/** The text the Landtag passed against the Landesgesetzblatt, per record: listed, not asserted. */
+const plenumNull: { draft: string; state: PairState; reason: string | null; stats: LandLawDiffResponse['stats'] | null; residues: Residue[] }[] = []
+
 let done = 0
-for (const item of [...items, ...lawItems]) {
+for (const item of [...items, ...lawItems, ...recordItems]) {
   const number = item.id.slice(item.id.indexOf('-') + 1)
   const file = `${EU}/server/${sha1(`/api/laender/${item.land}/${encodeURIComponent(number)}`)}.json`
-  const lawDetail = lawDetails.get(item.id)
+  const recordDetail = recordDetails.get(item.id)
+  const lawDetail = lawDetails.get(item.id) ?? recordDetail
   done++
   if (!lawDetail && !existsSync(file)) {
     draftsRun.push({ land: item.land, cached: false, pairs: 0 })
@@ -366,11 +423,11 @@ for (const item of [...items, ...lawItems]) {
     // check would count one comparison as two drafts).
     const docs = `${sources[from]?.document.url ?? ''}|${sources[to]?.document.label ?? ''}`
     if (lawDetail && draftDocs.has(docs)) {
-      lawPages[item.land]!.sameAsDraft++
+      if (!recordDetail) lawPages[item.land]!.sameAsDraft++
       continue
     }
     if (!lawDetail) draftDocs.add(docs)
-    const line: ComparisonLine = { land: item.land, draft: item.id, pair: `${from}→${to}`, state: 'verglichen', reason: null, from: null, to: null, stats: null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], ...(lawDetail ? { law: true as const } : {}) }
+    const line: ComparisonLine = { land: item.land, draft: item.id, pair: `${from}→${to}`, state: 'verglichen', reason: null, from: null, to: null, stats: null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], ...(recordDetail ? { record: true as const } : lawDetail ? { law: true as const } : {}) }
     lines.push(line)
     const a = sources[from]
     const b = sources[to]
@@ -430,6 +487,24 @@ for (const item of [...items, ...lawItems]) {
       find.error = String(err).slice(0, 200)
     }
   }
+  // A record's text the Landtag passed against the Landesgesetzblatt: what remains is the editing for the Kundmachung, or a reader's fault.
+  if (recordDetail && sources.plenum && sources.lgbl) {
+    const entry: (typeof plenumNull)[number] = { draft: item.id, state: 'verglichen', reason: null, stats: null, residues: [] }
+    plenumNull.push(entry)
+    try {
+      const value = compareReadTexts('plenum', 'lgbl', [await sources.plenum.read(), await sources.lgbl.read()], [sources.plenum.document, sources.lgbl.document])
+      if (!value.available) {
+        entry.state = 'nicht verfügbar'
+        entry.reason = value.unavailableReason
+      } else {
+        entry.stats = value.stats
+        entry.residues = residuesOf(value.units)
+      }
+    } catch (err) {
+      entry.state = /nicht im Cache/.test(String(err)) ? 'fehlt' : 'Fehler'
+      entry.reason = String(err).slice(0, 200)
+    }
+  }
   // The null comparison: nothing may change between the committee's text and the Kundmachung, unless the Landtag changed it.
   if (!lawDetail && sources.ausschuss && sources.lgbl) {
     const line = { land: item.land, draft: item.id, pair: 'ausschuss→lgbl', state: 'verglichen' as PairState, reason: null as string | null, from: null, to: null, stats: null as LandLawDiffResponse['stats'] | null, units: [], withheld: [], unread: [], breaches: [], symmetry: [], residues: [] as Residue[] }
@@ -448,7 +523,7 @@ for (const item of [...items, ...lawItems]) {
       line.reason = String(err).slice(0, 200)
     }
   }
-  process.stderr.write(`\r${done}/${items.length + lawItems.length} ${item.id}            `)
+  process.stderr.write(`\r${done}/${items.length + lawItems.length + recordItems.length} ${item.id}            `)
 }
 process.stderr.write('\n')
 
@@ -487,8 +562,9 @@ for (const { unit, from, to, where } of laterUnits.values()) {
 writeFileSync(join(outDir, 'comparisons.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n') + '\n')
 const out: string[] = []
 /* The drafts' pairs, which /genauigkeit counts, and the law pages' apart. */
-const draftLines = lines.filter((l) => !l.law)
+const draftLines = lines.filter((l) => !l.law && !l.record)
 const lawLines = lines.filter((l) => l.law)
+const recordLines = lines.filter((l) => l.record)
 out.push(`# Länder-Stationen: Vergleiche und Invarianten — ${new Date().toISOString().slice(0, 16)}`)
 out.push('')
 // A draft whose detail the cache lacks is not fetched (Steiermark's 30 of 40 on 21.11.2026): named here, not only in the table.
@@ -502,7 +578,8 @@ out.push('')
 out.push('| Paar | angeboten | verglichen | nicht verfügbar | fehlt | Fehler | Einheiten | geändert | neu | entfallen |')
 out.push('|---|---|---|---|---|---|---|---|---|---|')
 const byPair = new Map<string, ComparisonLine[]>()
-for (const l of lines) byPair.set(`${l.law ? 'Gesetz: ' : ''}${l.pair}`, [...(byPair.get(`${l.law ? 'Gesetz: ' : ''}${l.pair}`) ?? []), l])
+const pairGroup = (l: ComparisonLine) => `${l.law ? 'Gesetz: ' : l.record ? 'Landtag Tirol: ' : ''}${l.pair}`
+for (const l of lines) byPair.set(pairGroup(l), [...(byPair.get(pairGroup(l)) ?? []), l])
 for (const [pair, ls] of [...byPair].sort()) {
   const ok = ls.filter((l) => l.state === 'verglichen')
   const sum = (k: keyof LandLawDiffResponse['stats']) => ok.reduce((n, l) => n + (l.stats?.[k] ?? 0), 0)
@@ -521,6 +598,17 @@ for (const [land, c] of Object.entries(lawPages)) {
   out.push(`| ${land} | ${c.laws} | ${c.pages} | ${c.firstTextUnread} | ${c.offered} | ${c.sameAsDraft} | ${ls.filter((l) => l.state === 'verglichen').length} | ${ls.filter((l) => l.state === 'nicht verfügbar').length} | ${ls.filter((l) => l.state === 'fehlt').length} | ${ls.filter((l) => l.state === 'Fehler').length} |`)
 }
 out.push('')
+if (recordItems.length) {
+  out.push(`Landtag Tirol (${TIROL_PAGES}): ${recordItems.length} Vorlagen vom Landtag beschlossen, ${recordLines.length} Paare ab der Vorlage, ${recordLines.filter((l) => l.state === 'verglichen').length} verglichen`)
+  out.push('')
+  out.push('| Gegenstand | Paar | Zustand | Einheiten | unverändert | geändert | redaktionell | neu | entfallen | Grund |')
+  out.push('|---|---|---|---|---|---|---|---|---|---|')
+  for (const l of recordLines) {
+    const s = l.stats
+    out.push(`| ${l.draft} | ${l.pair} | ${l.state} | ${s ? `${s.total} | ${s.unchanged} | ${s.changed} | ${s.editorial} | ${s.inserted} | ${s.removed}` : '| | | | |'} | ${l.reason?.slice(0, 160) ?? ''} |`)
+  }
+  out.push('')
+}
 out.push('## Invarianten')
 out.push('')
 const allHits = lines.flatMap((l) => l.units.filter((u) => u.violations.length).map((u) => ({ l, u })))
@@ -600,6 +688,19 @@ for (const l of nullLines) {
   }
 }
 for (const r of nullWent) out.push(`- [weg] ${r}${nullBaseline.reasons[r] ? ` (war: ${nullBaseline.reasons[r]})` : ''}`)
+if (plenumNull.length) {
+  out.push('')
+  out.push('## Landtag Tirol: beschlossener Text → Landesgesetzblatt (gelistet, nicht geprüft)')
+  out.push('')
+  for (const e of plenumNull) {
+    const s = e.stats
+    out.push(`- ${e.draft}: ${e.state}${s ? ` — ${s.total} Einheiten, ${s.unchanged} unverändert, ${s.changed} geändert (${s.editorial} redaktionell), ${s.inserted} neu, ${s.removed} entfallen` : ''}${e.reason ? ` — ${e.reason}` : ''}`)
+    for (const r of e.residues) {
+      out.push(`  - ${r.change}${r.editorial ? ' (redaktionell)' : ''} ${r.unit}`)
+      for (const p of r.pieces.slice(0, 4)) out.push(`    - ${p}`)
+    }
+  }
+}
 const errors = lines.filter((l) => l.state === 'Fehler')
 if (errors.length) {
   out.push('')
@@ -680,6 +781,16 @@ writeFileSync(join(outDir, 'summary.json'), `${JSON.stringify({
     units: lawLines.reduce((n, l) => n + (l.stats?.total ?? 0), 0),
     withheld: lawLines.flatMap((l) => l.withheld.filter((w) => w.endsWith('|announced'))).length,
     unread: lawLines.flatMap((l) => l.unread).length,
+  },
+  // Tirol's Landtag records outside the list (12.12.2026): pairs from the Vorlage on, and how they ended.
+  landtagRecords: {
+    records: recordItems.length,
+    pairs: recordLines.length,
+    compared: recordLines.filter((l) => l.state === 'verglichen').length,
+    unavailable: recordLines.filter((l) => l.state === 'nicht verfügbar').length,
+    missing: recordLines.filter((l) => l.state === 'fehlt').length,
+    errored: recordLines.filter((l) => l.state === 'Fehler').length,
+    units: recordLines.reduce((n, l) => n + (l.stats?.total ?? 0), 0),
   },
   nullComparison: { pairs: nullLines.length, compared: nullCompared.length, units: nullUnits, residues: nullResidues.length, substantive: nullResidues.filter((r) => !r.editorial).length, came: nullCame.length, went: nullWent.length },
 }, null, 1)}\n`)

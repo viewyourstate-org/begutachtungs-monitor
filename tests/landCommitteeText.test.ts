@@ -1,11 +1,13 @@
 /**
  * Whose gap the committee's missing text is (15.11.2026): one map,
  * `LAND_COMMITTEE_TEXT`, decides the pair `texts/stations.ts` builds and
- * the sentence of the comparison's „Methode" (`MethodLandVergleich`).
+ * the sentence of the comparison's „Methode" (`MethodLandVergleich`) — with
+ * `LAND_PLENUM_TEXT` since 12.12.2026, which says whether the Vorlage is held
+ * against the text the Landtag passed or against the Kundmachung.
  */
 import { describe, expect, it, vi } from 'vitest'
 import type { LandCode } from '../shared/types'
-import { LAND_COMMITTEE_SENTENCE_DE, LAND_COMMITTEE_TEXT, landCommitteeSentenceDe, type LandCommitteeText } from '../shared/utils/laender'
+import { LAND_COMMITTEE_SENTENCE_DE, LAND_COMMITTEE_TEXT, LAND_PLENUM_SENTENCE_DE, LAND_PLENUM_TEXT, landCommitteeSentenceDe, type LandCommitteeText } from '../shared/utils/laender'
 import type { LandDraftRecord } from '../server/utils/laender/texts/stations'
 
 // The Landesgesetzblatt's index is a cached Nitro function; no Kundmachung is read here.
@@ -45,14 +47,25 @@ describe('LAND_COMMITTEE_TEXT', () => {
   it('says one sentence per state, and the weakest for a Land outside the map', () => {
     const states = Object.keys(LAND_COMMITTEE_SENTENCE_DE) as LandCommitteeText[]
     expect(states.sort()).toEqual(['inReport', 'reportNotRead', 'reportWithoutText'])
-    for (const land of WITH_VORLAGE_TEXT) expect(landCommitteeSentenceDe(land)).toBe(LAND_COMMITTEE_SENTENCE_DE[LAND_COMMITTEE_TEXT[land]!])
+    // Against the text the Landtag passed: every state but the report with the text has its own.
+    expect(Object.keys(LAND_PLENUM_SENTENCE_DE).sort()).toEqual(['reportNotRead', 'reportWithoutText'])
+    for (const land of WITH_VORLAGE_TEXT) {
+      const state = LAND_COMMITTEE_TEXT[land]!
+      expect(landCommitteeSentenceDe(land)).toBe(state !== 'inReport' && LAND_PLENUM_TEXT[land] ? LAND_PLENUM_SENTENCE_DE[state] : LAND_COMMITTEE_SENTENCE_DE[state])
+      // A draft whose Vorlage the page holds against the Kundmachung says the Kundmachung's sentence, in every Land.
+      expect(landCommitteeSentenceDe(land, true)).toBe(LAND_COMMITTEE_SENTENCE_DE[state])
+    }
     expect(landCommitteeSentenceDe('ooe')).toBe('Was der Ausschuss geändert hat, zeigen wir aus seinem Bericht: Er enthält den Gesetzestext.')
     expect(landCommitteeSentenceDe('sbg')).toBe(
       'Was der Ausschuss geändert hat, zeigen wir hier nicht: Sein Bericht enthält den Gesetzestext nicht. Wir vergleichen die Regierungsvorlage mit dem kundgemachten Gesetz; darin steckt dann auch die redaktionelle Bearbeitung für die Kundmachung.',
     )
     const notRead = 'Was der Ausschuss geändert hat, zeigen wir hier nicht: Den Bericht des Ausschusses lesen wir für dieses Land noch nicht. Wir vergleichen die Regierungsvorlage mit dem kundgemachten Gesetz; darin steckt dann auch die redaktionelle Bearbeitung für die Kundmachung.'
-    // Tirol's „Bericht und Antrag" carries no text: eight of eight read (12.12.2026).
-    expect(landCommitteeSentenceDe('t')).toBe(landCommitteeSentenceDe('sbg'))
+    // Tirol's „Bericht und Antrag" carries no text: eight of eight read (12.12.2026); the Vorlage
+    // is held against the text the Landtag passed, which the monitor reads since that day.
+    expect(landCommitteeSentenceDe('t')).toBe(
+      'Was der Ausschuss geändert hat, zeigen wir nicht gesondert: Sein Bericht enthält den Gesetzestext nicht. Wir vergleichen die Regierungsvorlage mit dem Text, den der Landtag beschlossen hat (Plenarfassung); darin stecken die Änderungen von Ausschuss und Landtag, die redaktionelle Bearbeitung für die Kundmachung noch nicht.',
+    )
+    expect(landCommitteeSentenceDe('t', true)).toBe(landCommitteeSentenceDe('sbg'))
     expect(landCommitteeSentenceDe('ktn')).toBe(notRead)
     // Never „the Land publishes none" for a Land the map does not know.
     expect(landCommitteeSentenceDe('w')).toBe(notRead)

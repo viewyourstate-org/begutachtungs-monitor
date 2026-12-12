@@ -32,20 +32,22 @@
 import { DERIVED_CACHE } from '../../cache/base'
 import { storageKeyOf } from '../../cache/key'
 import { DERIVED_ANALYSIS_TTL_S } from '../../cache/ttl'
-import { pdfPages } from './read'
+import { pdfPages, type PdfReadOptions } from './read'
 
 /**
  * Keyed by the URL through `storageKeyOf` (`cache/key.ts`): unstorage cuts a
  * key at its first „?" and reads „/" as a separator (`normalizeKey`), Land
  * documents differ in their query alone, and a long URL would pass the 255
- * bytes a key may take as a file name in dev.
+ * bytes a key may take as a file name in dev. A read without a scan's text
+ * recognition (`withoutOcr`, the text the Landtag passed) is another answer,
+ * under a key of its own.
  */
 export const cachedPdfPages = defineCachedFunction(
-  (url: string): Promise<string[]> => pdfPages(url),
+  (url: string, options?: PdfReadOptions): Promise<string[]> => pdfPages(url, options),
   {
     name: 'land-pdf-pages',
     base: DERIVED_CACHE,
-    getKey: storageKeyOf,
+    getKey: (url: string, options?: PdfReadOptions) => storageKeyOf(options?.withoutOcr ? `${url}|ohne-texterkennung` : url),
     maxAge: DERIVED_ANALYSIS_TTL_S,
     swr: false,
   },

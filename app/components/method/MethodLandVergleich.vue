@@ -5,18 +5,22 @@
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions.md, „A method text is the credit line in full sentences").
-  Which text the Vorlage is held against after it — the committee's report or
-  the Kundmachung — and, where not the report, whose gap that is, is the
-  Land's configuration (`LAND_COMMITTEE_TEXT`), the same fact that decides
+  Which text the Vorlage is held against after it — the committee's report,
+  the text the Landtag passed or the Kundmachung — and, where not the
+  report, whose gap that is, is the Land's configuration
+  (`LAND_COMMITTEE_TEXT`, `LAND_PLENUM_TEXT`), the same facts that decide
   the pair in `texts/stations.ts`.
 -->
 <script setup lang="ts">
 import type { LandCode } from '#shared/types'
 import { landCommitteeSentenceDe } from '#shared/utils/laender'
 
-const props = defineProps<{ land: LandCode }>()
+/* `toKundmachung`: the page holds the Vorlage against the Kundmachung, also
+   in a Land whose Landtag text the monitor reads (`LAND_PLENUM_TEXT`), where
+   the draft's record links none. */
+const props = defineProps<{ land: LandCode; toKundmachung?: boolean }>()
 
-const committeeSentence = computed(() => landCommitteeSentenceDe(props.land))
+const committeeSentence = computed(() => landCommitteeSentenceDe(props.land, props.toKundmachung))
 </script>
 
 <template>
@@ -24,8 +28,9 @@ const committeeSentence = computed(() => landCommitteeSentenceDe(props.land))
     <div>
       <dt>Die Texte kommen von Land, Landtag und Landesgesetzblatt</dt>
       <dd>
-        Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage und
-        Ausschussbericht aus den PDFs, die Landtag oder Land veröffentlichen,
+        Den Entwurf lesen wir aus dem PDF des Landes, Regierungsvorlage,
+        Ausschussbericht und den Text, den der Landtag beschlossen hat, aus
+        den PDFs, die Landtag oder Land veröffentlichen,
         das kundgemachte Gesetz aus dem Landesgesetzblatt im
         Rechtsinformationssystem.
       </dd>

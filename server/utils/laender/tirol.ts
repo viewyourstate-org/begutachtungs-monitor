@@ -288,6 +288,9 @@ const DRAFT_DOC: [RegExp, string][] = [
   [/^Regierungsvorlage\/Erläuternde Bemerkungen$/, 'Regierungsvorlage, Erläuterungen'],
 ]
 
+/** An Anlage of the text the Landtag passed, filed apart: „Gesetz nach Beschlussfassung im Landtag am 1. Juli 2026 - Anlage 1". */
+const DECIDED_ANNEX_RE = /^Gesetz nach Beschlussfassung im Landtag\b.*\s[-–]\s*Anlage\b/
+
 /**
  * The Landtag's page of one Gegenstand → the draft's documents, its
  * Stellungnahmen, its way through the Landtag and the station it reached.
@@ -324,10 +327,14 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
 
   const procedure: LandProcedureStep[] = []
   const vorlage = labels.find((l) => /^Regierungsvorlage$/.test(l))
+  // Anlagen filed apart, „Regierungsvorlage/Anlage 1", „Gesetz nach Beschlussfassung … - Anlage 1"
+  // (2026-271, 2026-277 of the 20 decided texts on 12.12.2026): the step names them, no comparison reads them.
+  const annexesOf = (re: RegExp) => labels.filter((l) => re.test(l)).map((l) => ({ label: l, url: docUrl(l) }))
+  const rvAnnexes = annexesOf(/^Regierungsvorlage\s*\/\s*Anlage\b/)
   // No document listed (573 on 23.10.2026), no link: the step's address is
   // the Vorlage's text (`texts/stations.ts`), and the record page read as its
   // PDF could only fail. The draft's own link opens the record.
-  if (isVorlage) procedure.push({ date: filedAt, label: `Regierungsvorlage, GZ ${gz}, eingebracht`, url: vorlage ? docUrl(vorlage) : null, station: 'rv' })
+  if (isVorlage) procedure.push({ date: filedAt, label: `Regierungsvorlage, GZ ${gz}, eingebracht`, url: vorlage ? docUrl(vorlage) : null, station: 'rv', ...(vorlage && rvAnnexes.length ? { annexes: rvAnnexes } : {}) })
   const erledigungen = (t.get('Erledigungen') ?? []).map(([date, art, sitting]) => ({ date: dottedDate(date), art: art ?? '', sitting: sitting ?? '' }))
   const plenary = erledigungen.findLast((e) => /^Annahme Landtag$/.test(e.art))
   const committee = erledigungen.findLast((e) => /^Annahme Ausschuss$/.test(e.art))
@@ -341,7 +348,9 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   }
   // The committee that passed it: its row of the same sitting.
   const committeeDecision = committee ? behandlungen.findLast(([, sitting, decision]) => sitting === committee.sitting && decision)?.[2] : undefined
-  const beschluss = labels.find((l) => /^Gesetz nach Beschlussfassung im Landtag\b/.test(l))
+  // The text the Landtag passed, never one of its Anlagen („… - Anlage 1").
+  const beschluss = labels.find((l) => /^Gesetz nach Beschlussfassung im Landtag\b/.test(l) && !DECIDED_ANNEX_RE.test(l))
+  const beschlussAnnexes = annexesOf(DECIDED_ANNEX_RE)
   // The committee's „Bericht und Antrag": a page of reasoning and the motion, no law text
   // (eight of eight read, 2025–2026, 12.12.2026: `LAND_COMMITTEE_TEXT`), so it is linked,
   // never compared. Its day is the committee's Annahme. Its number is the Vorlage's GZ.
@@ -349,7 +358,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   const report: LandProcedureStep | null = isVorlage && reportLabel
     ? { date: committee?.date ?? null, label: 'Bericht und Antrag des Ausschusses', linkText: `und Antrag, GZ ${gz}`, url: docUrl(reportLabel) }
     : null
-  if (plenary) procedure.push({ date: plenary.date, label: `Annahme im Landtag, ${plenary.sitting}`, url: beschluss ? docUrl(beschluss) : null, station: 'parlament' })
+  if (plenary) procedure.push({ date: plenary.date, label: `Annahme im Landtag, ${plenary.sitting}`, url: beschluss ? docUrl(beschluss) : null, station: 'parlament', ...(beschluss && beschlussAnnexes.length ? { annexes: beschlussAnnexes } : {}) })
   if (lgbl) procedure.push({ date: kundmachungAt, label: `Kundmachung im Landesgesetzblatt ${lgbl}`, url: lgblEliUrl('TI', lgbl), station: 'bgbl' })
   procedure.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
 

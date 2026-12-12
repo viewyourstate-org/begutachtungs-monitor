@@ -8,19 +8,26 @@
  *   entwurf → rv         what changed after the Begutachtung
  *   rv → ausschuss       what the committee changed — where its report
  *                        carries the text (Oberösterreich)
- *   rv → lgbl            what the Landtag changed — where the report does
- *                        not (Salzburg): the Kundmachung is the Landtag's
+ *   rv → plenum          what the Landtag changed — where the report does
+ *                        not, and the Landtag publishes the text it passed
+ *                        and the monitor reads it (Tirol, `LAND_PLENUM_TEXT`,
+ *                        12.12.2026): its own text, before the editing for
+ *                        publication. In place of rv → lgbl, never beside
+ *                        it; no plenum → lgbl, which would show the editing
+ *                        alone
+ *   rv → lgbl            what the Landtag changed — where neither text is
+ *                        read (Salzburg): the Kundmachung is the Landtag's
  *                        text, with the editing for publication in it
  *   entwurf → lgbl       the whole way
  *
  * A Kundmachung is a text only where it is certain: named by the Land, or
  * decided by text (`kundmachung.ts`, `LandStage.certainBy`).
  */
-import type { LandCode, LandDraftDetail, LandTextStation } from '#shared/types'
-import { LAND_COMMITTEE_TEXT, LAND_NAME } from '#shared/utils/laender'
+import type { LandCode, LandDraftDetail, LandProcedureStep, LandTextStation } from '#shared/types'
+import { LAND_COMMITTEE_TEXT, LAND_NAME, LAND_PLENUM_TEXT } from '#shared/utils/laender'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblXmlUrl } from '../lgblIndex'
-import { draftSource, pdfSource, readLgbl, type PagesReader, type TextSource } from './read'
+import { draftSource, pdfSource, plenumSource, readLgbl, type PagesReader, type TextSource } from './read'
 
 /** A draft as its Land records it, before its comparisons are known. */
 export type LandDraftRecord = Omit<LandDraftDetail, 'comparisons'>
@@ -41,6 +48,11 @@ function vorlageLabel(label: string): string {
   return label.replace(/,\s*(?:eingebracht|beschlossen in der .+)$/, '')
 }
 
+/** A text whose step files Anlagen apart: counted, so the comparison says it compares without them (`annexesUnread`). */
+function withAnnexes(source: TextSource, step: LandProcedureStep): TextSource {
+  return step.annexes?.length ? { ...source, annexes: step.annexes.length } : source
+}
+
 /** The texts of a draft's stations. `pagesOf`: how their PDFs are read — the comparison hands in the cached read (`pdfPagesService.ts`). */
 export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: PagesReader): Partial<Record<LandTextStation, TextSource>> {
   const out: Partial<Record<LandTextStation, TextSource>> = {}
@@ -49,7 +61,7 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
 
   const rv = detail.procedure?.find((s) => s.station === 'rv')
   const rvUrl = rv?.url ? safeExternalUrl(rv.url) : null
-  if (rv && rvUrl) out.rv = pdfSource(vorlageLabel(rv.label), rvUrl, LANDTAG[land], pagesOf)
+  if (rv && rvUrl) out.rv = withAnnexes(pdfSource(vorlageLabel(rv.label), rvUrl, LANDTAG[land], pagesOf), rv)
 
   // An Initiativantrag's text, where the procedure names one as a step of its own (a law's page).
   const antrag = detail.procedure?.find((s) => s.kind === 'antrag')
@@ -59,6 +71,12 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   const report = detail.landtag?.report
   const reportUrl = report?.url ? safeExternalUrl(report.url) : null
   if (report && reportUrl && LAND_COMMITTEE_TEXT[land] === 'inReport') out.ausschuss = pdfSource(report.label, reportUrl, LANDTAG[land], pagesOf)
+
+  // The text the Landtag passed, where the plenary's step links it: Tirol's
+  // „Gesetz nach Beschlussfassung im Landtag am …" (`parseTirolRecord`).
+  const plenary = LAND_PLENUM_TEXT[land] ? detail.procedure?.find((s) => s.station === 'parlament') : undefined
+  const plenaryUrl = plenary?.url ? safeExternalUrl(plenary.url) : null
+  if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf), plenary)
 
   const stage = detail.draft.stage
   if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {
@@ -75,7 +93,8 @@ export function comparisonsOf(land: LandCode, detail: LandDraftRecord, tgu: bool
   if (tgu) pairs.push(['geltend', 'entwurf'])
   if (t.entwurf && t.rv) pairs.push(['entwurf', 'rv'])
   if (t.rv && t.ausschuss) pairs.push(['rv', 'ausschuss'])
-  if (t.rv && t.lgbl && !t.ausschuss) pairs.push(['rv', 'lgbl'])
+  if (t.rv && t.plenum && !t.ausschuss) pairs.push(['rv', 'plenum'])
+  if (t.rv && t.lgbl && !t.ausschuss && !t.plenum) pairs.push(['rv', 'lgbl'])
   if (t.antrag && t.lgbl && !t.rv) pairs.push(['antrag', 'lgbl'])
   if (t.entwurf && t.lgbl) pairs.push(['entwurf', 'lgbl'])
   return pairs

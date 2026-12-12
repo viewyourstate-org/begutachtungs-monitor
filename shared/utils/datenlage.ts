@@ -473,11 +473,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     tgu: ['published'],
     // 15.11.2026, the Landtag's 52 Gegenstände of the type Regierungsvorlage (cached
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
-    // im Landtag" with 20. The reader keeps neither (`report: null`,
-    // `LAND_COMMITTEE_TEXT`). One report read: a page of reasoning, no law text
+    // im Landtag" with 20. One report read: a page of reasoning, no law text
     // (docs/research/tirol-beschlusstext.md); eight by 12.12.2026, each so, and the report
-    // is linked since (`tirol.ts`). The Beschluss remains.
-    texts: ['publishedPart', 'Vorlage, Gesetz; der Bericht des Ausschusses trägt keinen Text; den Beschluss des Landtags liest der Monitor noch nicht'],
+    // is linked since (`tirol.ts`, `LAND_COMMITTEE_TEXT`). The text the Landtag passed is
+    // read since 12.12.2026 (`LAND_PLENUM_TEXT`): Vorlage against it, 17 of 20 compared, the
+    // two scans of 2025 said as „Nicht lesbar", one Vorlage without a unit the reader finds
+    // (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
+    texts: ['published', 'Vorlage, Landtag, Gesetz; der Bericht des Ausschusses trägt keinen Text'],
     statements: ['published'],
   },
   // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor

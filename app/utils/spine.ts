@@ -48,7 +48,7 @@ import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miter
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
 import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
-import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, lawStationPairQuestion } from '#shared/utils/lawStations'
+import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, landStationPairQuestion, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME } from '#shared/utils/laender'
 import { WEGE_PATH } from '#shared/utils/levelPaths'
@@ -1982,7 +1982,7 @@ export function landStations(
      off the record until 23.10.2026, which offered Salzburg's Landtag the
      committee's comparison its page does not have. */
   const offers = (from: LandTextStation, to: LandTextStation) => comparisons.some(([a, b]) => a === from && b === to)
-  const landtagTo: LawStationId | null = offers('rv', 'ausschuss') ? 'ausschuss' : offers('rv', 'lgbl') ? 'bgbl' : null
+  const landtagTo: LawStationId | null = offers('rv', 'ausschuss') ? 'ausschuss' : offers('rv', 'plenum') ? 'plenum' : offers('rv', 'lgbl') ? 'bgbl' : null
   return [
     ...head,
     {
@@ -1994,7 +1994,7 @@ export function landStations(
     {
       id: 'parlament',
       name: 'Landtag',
-      comparison: landtagTo ? { id: 'parlament', question: lawStationPairQuestion('rv', landtagTo) } : null,
+      comparison: landtagTo ? { id: 'parlament', question: landStationPairQuestion('rv', landtagTo) } : null,
       ...after('parlament'),
     },
     { id: 'bgbl', name: 'Landesgesetzblatt', comparison: null, ...after('bgbl') },

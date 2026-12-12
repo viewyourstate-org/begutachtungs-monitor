@@ -471,6 +471,20 @@ const FIRST_TEXT_QUESTIONS: Readonly<Record<string, (noun: string) => string>> =
   'rv>bgbl': (noun) => `Was sich vom ${noun} bis zum Gesetz geändert hat`,
 }
 
+/**
+ * The same question on a Land's page (12.12.2026): the plenary there is the
+ * Landtag's, so the Bund's „das Parlament" would name the wrong body. Only
+ * the pairs that name a body differ; every other question is the Bund's,
+ * word for word.
+ */
+const LAND_PAIR_QUESTIONS: Readonly<Record<string, string>> = {
+  'rv>plenum': 'Was der Landtag an der Regierungsvorlage geändert hat',
+}
+
+export function landStationPairQuestion(from: LawStationId, to: LawStationId): string {
+  return LAND_PAIR_QUESTIONS[`${from}>${to}`] ?? lawStationPairQuestion(from, to)
+}
+
 export function lawStationPairQuestion(from: LawStationId, to: LawStationId, first?: FirstTextName | null): string {
   const named = first ? FIRST_TEXT_QUESTIONS[`${from}>${to}`] : undefined
   if (named && first) return named(first.noun)

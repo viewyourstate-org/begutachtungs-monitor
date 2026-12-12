@@ -11,6 +11,7 @@ import { upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream
 import { landDraftUnits, lgblUnits } from '../landLawDiff'
 import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
 import { isTirolDocumentUrl, tirolDocumentBytes } from '../tirol'
+import { documentLinkParts } from '../session'
 import { styledPages, type StyledPages } from './styledPages'
 import { withPdf } from '../../text/pdfDocument'
 import { fromMacRoman } from '../../annex/annexPdfPages'
@@ -58,6 +59,8 @@ export function notADraft(read: ReadText): boolean {
 export interface TextSource {
   document: LandTextDocument
   read: () => Promise<ReadText>
+  /** How many Anlagen of the text stand apart and are not read (`LandProcedureStep.annexes`). */
+  annexes?: number
 }
 
 /**
@@ -72,8 +75,22 @@ export async function landPdfBytes(url: string): Promise<Uint8Array> {
   return new Uint8Array(bytes)
 }
 
-/** How a reader gets a PDF's text per page: `pdfPages`, or the server's cached read of it (`pdfPagesService.ts`). */
-export type PagesReader = (url: string) => Promise<string[]>
+/**
+ * How a reader gets a PDF's text per page: `pdfPages`, or the server's
+ * cached read of it (`pdfPagesService.ts`). A reader that serves the
+ * Landtag's text (`plenumSource`) honours `options`.
+ */
+export type PagesReader = (url: string, options?: PdfReadOptions) => Promise<string[]>
+
+/**
+ * `withoutOcr`: a page whose every glyph is invisible — a scan with its
+ * text recognition laid over the image (`isOcrPage`) — is read as a page
+ * without text. Asked for by the text the Landtag passed only (12.12.2026):
+ * the rule is measured there, and read elsewhere it would change the
+ * reading of Oberösterreich's ooe-2026-16124, whose draft carries 26
+ * scanned pages of an ÖNORM behind its Word text.
+ */
+export interface PdfReadOptions { withoutOcr?: true }
 
 /**
  * A Land PDF's text per page, fetched and parsed on every call. The draft
@@ -81,20 +98,62 @@ export type PagesReader = (url: string) => Promise<string[]>
  * which they are handed as a `PagesReader`; this module stays free of Nitro
  * for the corpus scripts and the tests.
  */
-export async function pdfPages(url: string): Promise<string[]> {
-  return pagesOfBytes(await landPdfBytes(url))
+export async function pdfPages(url: string, options?: PdfReadOptions): Promise<string[]> {
+  return pagesOfBytes(await landPdfBytes(url), options)
 }
 
 /** A Land PDF's text per page, from bytes already read — `pdfPages` without the fetch. */
-export async function pagesOfBytes(bytes: Uint8Array): Promise<string[]> {
+export async function pagesOfBytes(bytes: Uint8Array, options?: PdfReadOptions): Promise<string[]> {
   return repairMacRoman(await withPdf(bytes, async (doc) => {
+    const { getResolvedPDFJS } = await import('unpdf')
+    const { normalizeUnicode, OPS } = await getResolvedPDFJS()
     // Unnormalised, so a misread font's „ﬂ" is still there to be read as its „ß"; normalised below as pdf.js would have.
     const runs: TextRun[][] = []
-    for (let n = 1; n <= doc.numPages; n++) runs.push((await (await doc.getPage(n)).getTextContent({ disableNormalization: true })).items as TextRun[])
-    const { getResolvedPDFJS } = await import('unpdf')
-    const { normalizeUnicode } = await getResolvedPDFJS()
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n)
+      runs.push(options?.withoutOcr && isOcrPage(await page.getOperatorList(), OPS) ? [] : (await page.getTextContent({ disableNormalization: true })).items as TextRun[])
+    }
     return repairMisreadFonts(runs).map((page) => pageText(page.map((run) => (run.str == null ? run : { ...run, str: normalizeUnicode(run.str) }))))
   }))
+}
+
+/** The operators of a page as pdf.js lists them (`getOperatorList`), and the codes they are named by (`OPS`). */
+interface OperatorList { fnArray: number[]; argsArray: unknown[][] }
+type OperatorCodes = Record<string, number>
+
+/**
+ * A page whose text is all drawn invisible (render mode 3 or 7): the text
+ * recognition a scanner's software lays over the scanned image, so that
+ * the page can be searched (12.12.2026). Its words are the recognition's
+ * guesses — Tirol's 2025-5 decided text reads „Wettuntemehmer", „LGB1.",
+ * „JTort" —, and compared, they made 21 of 30 units „geändert". A page
+ * with any visible glyph is a page of text.
+ *
+ * Measured over the 1,465 cached Land PDFs: invisible text stands in four,
+ * each a scan — Tirol's decided texts of 2025-5 and 2025-445 (ABBYY
+ * FineReader over a Canon copier, every page), a letter of the Kärntner
+ * Landtag (Acrobat's Paper Capture, every page), and pages 65 to 90 of
+ * ooe-2026-16124's draft, an ÖNORM scanned into a Word document. Not one
+ * page of a document set in Word or the like. Font names are no signal:
+ * ABBYY names its fonts „TimesNewRomanPSMT", as Word does.
+ */
+export function isOcrPage(ops: OperatorList, OPS: OperatorCodes): boolean {
+  const show = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText])
+  let mode = 0
+  const saved: number[] = []
+  let shown = 0
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i]
+    if (fn === OPS.save) saved.push(mode)
+    else if (fn === OPS.restore) mode = saved.pop() ?? 0
+    else if (fn === OPS.setTextRenderingMode) mode = Number(ops.argsArray[i]?.[0] ?? 0)
+    else if (show.has(fn!)) {
+      // 3: neither filled nor stroked; 7: the same, added to the clip.
+      if ((mode & 3) !== 3) return false
+      shown++
+    }
+  }
+  return shown > 0
 }
 
 /** A text run as pdf.js gives it: its text, its matrix, its height, its font. */
@@ -258,6 +317,49 @@ export async function readLgbl(xmlUrl: string | null): Promise<ReadText> {
 export function pdfSource(label: string, url: string, publisher: string, pagesOf?: PagesReader): TextSource {
   return { document: { label, url, publisher }, read: () => readPdf(url, pagesOf) }
 }
+
+/**
+ * The text a Landtag passed (`plenum`, 12.12.2026): Tirol's „Gesetz nach
+ * Beschlussfassung im Landtag am …", named by the document's own title
+ * where its address carries it (`documentLinkParts`). Read without a
+ * scan's text recognition (`withoutOcr`): a scanned decided text has no
+ * text the monitor reads, and the comparison says „Nicht lesbar" as for
+ * any text without a unit of law (`compareReadTexts`); a scanned page
+ * inside one is a page without text, said as such (`textlessPages`). And
+ * without the Landtag's certification after the law (`withoutCertification`).
+ */
+export function plenumSource(url: string, publisher: string, pagesOf: PagesReader = pdfPages): TextSource {
+  const label = documentLinkParts(url)?.label ?? 'Beschluss des Landtags'
+  return {
+    document: { label, url, publisher },
+    read: async () => {
+      const pages = withoutCertification(await pagesOf(url, { withoutOcr: true }))
+      return { units: landDraftUnits(pages), text: pages.join('\n'), pages }
+    },
+  }
+}
+
+/**
+ * The text a Landtag passed ends where the Landtag certifies it: „Das
+ * verfassungsmäßige Zustandekommen wird beurkundet.", and below it, where
+ * the document carries them, the signatures of the Landtag's president and
+ * the Landeshauptmann (Tirol, 12.12.2026). Neither is law text; read on,
+ * the reader glued the sentence to the last § (2026-135 § 88, 2026-273 §
+ * 82, 2026-563 § 80, 2026-567 § 9), which then read as changed. Cut at the
+ * sentence's last place, with the rest of its page and every page after.
+ * The sentence stands in the 20 decided texts read, and in none of the
+ * other 1,445 cached Land PDFs.
+ */
+export function withoutCertification(pages: readonly string[]): string[] {
+  for (let n = pages.length - 1; n >= 0; n--) {
+    const at = [...pages[n]!.matchAll(CERTIFICATION_RE)].at(-1)?.index
+    if (at !== undefined) return [...pages.slice(0, n), pages[n]!.slice(0, at)]
+  }
+  return [...pages]
+}
+
+/** The certification, at a line's start (`withoutCertification`). */
+const CERTIFICATION_RE = /(?<=^|\n)[ \t]*Das\s+verfassungsmäßige\s+Zustandekommen\s+wird\s+beurkundet\b/g
 
 /**
  * What a document's title says it is NOT: the draft's companions, filed as

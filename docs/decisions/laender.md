@@ -152,6 +152,26 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   cut after its vote, and a Salzburg vote with any word that is neither a
   vote's, a Klub's nor a name after that phrase is said as „Mehrstimmig"
   alone.
+- **Where the Landtag publishes the text it passed, the Vorlage is held
+  against that text, not against the Kundmachung** (12.12.2026,
+  `LAND_PLENUM_TEXT` in `shared/utils/laender.ts`, `texts/stations.ts`).
+  The station is `plenum`, named „Plenarfassung" as the Bund's: one word
+  for one thing. Tirol's record links „Gesetz nach Beschlussfassung im
+  Landtag am …" at the plenary's step; the pair Vorlage → Plenarfassung
+  takes the place of Vorlage → Kundmachung, which mixes the Landtag's
+  changes with the editing for publication (filled-in LGBl. numbers, a
+  missing dot after an instruction's number), and no Plenarfassung →
+  Kundmachung is offered, which would show the editing alone. A Tirol draft
+  whose record links no decided text keeps Vorlage → Kundmachung, and its
+  „Methode" says so. Anlagen a record files apart („Regierungsvorlage/
+  Anlage 1", „… - Anlage 1"; 2 of 20 decided texts, each with the Vorlage's
+  own) are named at the step and counted on the comparison, which says it
+  compares the law text without them („Nicht im Monitor"); no reader opens
+  them, in this pair or in any other. Kärnten publishes the Landtag's
+  Beschlüsse too and can join by its entry, once measured. Rejected: the
+  pair beside Vorlage → Kundmachung (two answers to one question), and not
+  offering it where Anlagen stand apart (the fallback is as silent about
+  them).
 - **The title search takes no law passed on or before its draft's Frist**
   (04.12.2026, `lawDecidedAt` in `lgblSearch.ts`): a Landtag does not pass
   the outcome of a Begutachtung still running. The day is RIS's
@@ -224,6 +244,24 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   law text. Salzburg's running head is known by its path or its save stamp,
   each line on its own, so a head wrapped onto two lines is no law text
   either.
+- **A scan's text recognition is not text, in the text a Landtag passed**
+  (12.12.2026, `isOcrPage` and `withoutOcr` in `texts/read.ts`). A page whose
+  every glyph is drawn invisible (render mode 3 or 7) is the recognition a
+  scanner's software lays over the image; read as a page without text, a
+  scanned decided text has no unit and the comparison says „Nicht lesbar".
+  Before, Tirol's 2025-5 showed 21 of 30 units changed for „Wettuntemehmer"
+  and „LGB1.". Font names are no signal (ABBYY names its fonts as Word
+  does). Measured over the 1,465 cached Land PDFs: invisible text in four,
+  each a scan — Tirol's decided texts 2025-5 and 2025-445, a letter of the
+  Kärntner Landtag, and 26 scanned ÖNORM pages behind ooe-2026-16124's
+  Word draft. Asked for by the decided text only: elsewhere it would change
+  that Oberösterreich draft's reading, which was not measured for it.
+- **The Landtag's certification ends the text it passed** (12.12.2026,
+  `withoutCertification`): „Das verfassungsmäßige Zustandekommen wird
+  beurkundet." at a line's start, the rest of its page and every page after
+  (the signatures) are cut. Glued to the last §, it made four of the
+  measured comparisons show a change that is none. The sentence stands in
+  the 20 decided texts read and in none of the other 1,445 cached Land PDFs.
 - **Kärnten's session stamp at a page's head is the page's furniture**
   (20.11.2026, `SESSION_STAMP_RE` in `draftPdfLaw.ts`). „REG.SITZG." opens
   every page of a Vorlage for the Regierungssitzung; joined to the line
@@ -413,6 +451,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Länder LGBl title match (Oberösterreich oracle) | 77 of 83 right, at most 2 wrong | (§12.43) |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
+| Tirol: Vorlage → Plenarfassung (`landStations.ts`, Landtag records) | 20 pairs, 17 compared, 944 units, 5 changed (2 editorial: a directive's number filled in; 3 real: 2026-131 Z 22, 2026-271 Z 84 and Art. III Z 74), 0 new, 0 removed; 2 scans „Nicht lesbar", 1 Vorlage without a unit (2026-9); invariants, breaches and missed mutations 0. The same 14 records against the Kundmachung: 20 changed (8 editorial), 2 new, 14 removed | 24 cached Landtag records with a decided text, 20 of them with a Vorlage · 12.12.2026 |
 | Landtag votes read | Oberösterreich 81 of 81 Beschlüsse (64 name the Klubs, 17 say „mehrstimmig" alone); Salzburg 53 of 54 reports (22 name the Klubs, 29 „einstimmig"; 7 named deputies without a Klub, now withheld); Tirol's committee 22 of 22 decisions written out, its plenary 0 of 20; Kärnten 0 of 35 Beschlüsse | the caches (86 Oberösterreich records, 54 Salzburg reports, 26 Tirol Gesetzesvorlagen, Kärnten's pages of 2021 and 2026) · 05.12.2026 |
 | Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
