@@ -47,7 +47,9 @@ import {
   ANLIEGEN_COUNT_FIRST_GP,
   ANLIEGEN_FIRST_LIST_GP,
   VOLKSBEGEHREN_FIRST_GP,
-  anliegenCountRecorded,
+  anliegenCountState,
+  type AnliegenCountKey,
+  type AnliegenCountState,
   anliegenArrivedInGp,
   anliegenCitation,
   anliegenIsBundesrat,
@@ -945,7 +947,8 @@ export function anliegenSections(d: AnliegenDetail, placed: PlacedCourse = place
   for (const { at, gap } of anliegenSectionGaps(d)) {
     // A step without a section of its own hands its gap to the course's
     // last section, so no gap is ever lost.
-    const home = (at === 'last' ? null : sections.find((s) => s.id === at)) ?? sections.at(-1)
+    const id = at === 'statements' ? anliegenStatementsAt(sections) : at
+    const home = (id === 'last' ? null : sections.find((s) => s.id === id)) ?? sections.at(-1)
     home?.gaps.push(gap)
   }
   return sections
@@ -1107,19 +1110,27 @@ export function anliegenParticipation(
  * only where no table states it (`statementsCountRow`).
  */
 export function anliegenCounts(d: AnliegenDetail): AnliegenCountFact[] {
-  const count = (n: number | null) => (n === null ? 'nicht lesbar' : formatNumberDe(n))
   // A 0 from before Parliament recorded the count is no count: no row, and
-  // the section's gap sentence says why (`countsUnrecordedGaps`).
-  const recorded = (which: CountKey, n: number | null) => n === null || anliegenCountRecorded(which, d.root, n)
-  const out: AnliegenCountFact[] = []
-  if (d.root.kind !== 'volksbegehren' && recorded('support', d.counts.support)) {
-    out.push({ key: 'support', title: 'Unterstützungen', text: count(d.counts.support) })
+  // the section's gap sentence says why (`anliegenSectionGaps`).
+  const fact = (key: AnliegenCountKey, title: string): AnliegenCountFact[] => {
+    const c = detailCountState(d, key)
+    return c.kind === 'unrecorded' ? [] : [{ key, title, text: c.kind === 'count' ? formatNumberDe(c.count) : 'nicht lesbar' }]
   }
-  if (recorded('statements', d.counts.statements)) out.push({ key: 'statements', title: 'Stellungnahmen', text: count(d.counts.statements) })
-  return out
+  return [
+    ...(d.root.kind !== 'volksbegehren' ? fact('support', 'Unterstützungen') : []),
+    ...fact('statements', 'Stellungnahmen'),
+  ]
 }
 
-type CountKey = keyof typeof ANLIEGEN_COUNT_FIRST_GP
+/** A count of the item's page as the page may show it (`anliegenCountState`). */
+function detailCountState(d: Pick<AnliegenDetail, 'root' | 'counts' | 'course'>, which: AnliegenCountKey): AnliegenCountState {
+  return anliegenCountState(which, { root: d.root, arrivedAt: d.course.arrivedAt }, d.counts[which])
+}
+
+/** A count of a list row as the row may show it (`anliegenCountState`). */
+function rowCountState(r: AnliegenRow, which: AnliegenCountKey): AnliegenCountState {
+  return anliegenCountState(which, r, r.counts[which])
+}
 
 /**
  * The sentence for a count Parliament did not record yet in a period
@@ -1127,17 +1138,9 @@ type CountKey = keyof typeof ANLIEGEN_COUNT_FIRST_GP
  * head: „Nicht veröffentlicht", since the record holds a 0 for something
  * it never counted.
  */
-const COUNT_UNRECORDED_DE: Readonly<Record<CountKey, string>> = {
+const COUNT_UNRECORDED_DE: Readonly<Record<AnliegenCountKey, string>> = {
   support: `elektronische Unterstützungen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`,
   statements: `Stellungnahmen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.statements)}.`,
-}
-
-/** The counts of an item whose 0 is no count (`anliegenCountRecorded`), in the order the page names them. */
-function unrecordedCounts(d: Pick<AnliegenDetail, 'root' | 'counts'>): CountKey[] {
-  const out: CountKey[] = []
-  if (d.root.kind !== 'volksbegehren' && d.counts.support !== null && !anliegenCountRecorded('support', d.root, d.counts.support)) out.push('support')
-  if (d.counts.statements !== null && !anliegenCountRecorded('statements', d.root, d.counts.statements)) out.push('statements')
-  return out
 }
 
 /**
@@ -1192,10 +1195,25 @@ const GAPS_DE = {
  * absence nobody checked. A Volksbegehren's Wortlaut the reader refused is
  * „Nicht lesbar": our reading of its Beilage failed.
  */
-export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] {
-  const out: { at: AnliegenStepId | 'last'; gap: AnliegenGap }[] = []
-  const add = (at: AnliegenStepId | 'last', kind: GapKind, text: string) => out.push({ at, gap: { kind, text } })
+/**
+ * Where a gap sentence stands: a step's section; „last", the course's last
+ * section; „statements", the section that counts the Stellungnahmen
+ * (`anliegenStatementsAt`).
+ */
+type AnliegenGapAt = AnliegenStepId | 'last' | 'statements'
+
+export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenGapAt; gap: AnliegenGap }[] {
+  const out: { at: AnliegenGapAt; gap: AnliegenGap }[] = []
+  const add = (at: AnliegenGapAt, kind: GapKind, text: string) => out.push({ at, gap: { kind, text } })
   const { course } = d
+
+  // A count Parliament did not record in the item's period, where its row
+  // would stand: the Unterstützungen in „Eingebracht", the Stellungnahmen
+  // where the page counts them (`anliegenStatementsAt`).
+  if (d.root.kind !== 'volksbegehren' && detailCountState(d, 'support').kind === 'unrecorded') {
+    add('eingebracht', 'notPublished', COUNT_UNRECORDED_DE.support)
+  }
+  if (detailCountState(d, 'statements').kind === 'unrecorded') add('statements', 'notPublished', COUNT_UNRECORDED_DE.statements)
 
   if (anliegenIsBundesrat(d.root.kind)) {
     if (course.transmission) add('ausschuss', 'notPublished', GAPS_DE.administration)
@@ -1212,13 +1230,6 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   // silent: no lead is no gap.
   if (d.wortlautUnreadable) {
     out.push({ at: 'eingebracht', gap: { kind: 'unreadable', ...GAPS_DE.wortlautUnreadable(d.wortlautUnreadable.url) } })
-  }
-  // A count Parliament did not record in the item's period, where its row
-  // would stand: the Unterstützungen in „Eingebracht", the Stellungnahmen
-  // with the committee's (`anliegenStatementsAt`; an item that never
-  // reached the committee has „Eingebracht" as its last section).
-  for (const which of unrecordedCounts(d)) {
-    out.push({ at: which === 'support' ? 'eingebracht' : 'ausschuss', gap: { kind: 'notPublished', text: COUNT_UNRECORDED_DE[which] } })
   }
   // Every committee's section counts its requests (`requestFacts`), the
   // Volksbegehren's too, so every one says why it only counts them.
@@ -1638,17 +1649,25 @@ export const ANLIEGEN_SORT_DE = {
  */
 export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[], sort: AnliegenSort): string[] {
   const unread = (n: number, what: string) => gapDe('unavailable', `${what} bei ${formatNumberDe(n)} Anliegen; ${n === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.`)
+  // A count Parliament did not record: the head says why (`anliegenCountsUnrecordedDe`), this line where such rows stand.
+  const unrecorded = (n: number, what: string) => `${formatNumberDe(n)} Anliegen ohne verzeichnete ${what} ${n === 1 ? 'folgt' : 'folgen'} nach dem Stand.`
   if (sort === 'unterstuetzungen') {
     const vb = views.filter((v) => v.secondCount?.value.kind === 'impossible').length
     const missing = views.filter((v) => v.secondCount?.value.kind === 'unavailable').length
+    const notRecorded = views.filter((v) => v.secondCount?.value.kind === 'unrecorded').length
     return [
       vb ? `Volksbegehren nehmen im Nationalrat keine Unterstützungen; ${vb === 1 ? 'es folgt' : 'sie folgen'} nach dem Stand.` : '',
       missing ? unread(missing, 'die Unterstützungen') : '',
+      notRecorded ? unrecorded(notRecorded, 'Unterstützungen') : '',
     ].filter(Boolean)
   }
   if (sort === 'stellungnahmen') {
     const missing = views.filter((v) => v.participation.kind === 'unavailable').length
-    return missing ? [unread(missing, 'die Stellungnahmen')] : []
+    const notRecorded = views.filter((v) => v.participation.kind === 'unrecorded').length
+    return [
+      missing ? unread(missing, 'die Stellungnahmen') : '',
+      notRecorded ? unrecorded(notRecorded, 'Stellungnahmen') : '',
+    ].filter(Boolean)
   }
   return []
 }
@@ -1664,16 +1683,16 @@ export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount
 export function sortAnliegenRows(rows: readonly AnliegenRow[], sort: AnliegenSort = 'stand', reversed = false): AnliegenRow[] {
   const dir = reversed ? -1 : 1
   const day = (r: AnliegenRow) => r.lastStepAt ?? r.arrivedAt ?? null
-  /* A 0 Parliament did not record (`anliegenCountRecorded`) is no count, and stands last like one not read. */
-  const recorded = (r: AnliegenRow, which: CountKey): number | null => {
-    const n = which === 'support' ? r.counts.support : r.counts.statements
-    return n !== null && anliegenCountRecorded(which, r.root, n) ? n : null
+  /* A 0 Parliament did not record (`anliegenCountState`) is no count, and stands last like one not read. */
+  const counted = (r: AnliegenRow, which: AnliegenCountKey): number | null => {
+    const c = rowCountState(r, which)
+    return c.kind === 'count' ? c.count : null
   }
   const count = (r: AnliegenRow): number | null =>
     sort === 'stellungnahmen'
-      ? recorded(r, 'statements')
+      ? counted(r, 'statements')
       : sort === 'unterstuetzungen'
-        ? (r.root.kind === 'volksbegehren' ? null : recorded(r, 'support'))
+        ? (r.root.kind === 'volksbegehren' ? null : counted(r, 'support'))
         : null
   /* Missing last whatever the direction; otherwise larger first, times `d`. */
   function desc<T extends string | number>(a: T | null, b: T | null, d: number): number {
@@ -1852,14 +1871,6 @@ export const BMI_VOLKSBEGEHREN_AKTUELL = 'https://www.bmi.gv.at/411/start.html'
 const VB_COLLECTING = { before: 'Volksbegehren, die gerade Unterstützungserklärungen sammeln: ', label: 'beim Bundesministerium für Inneres', href: BMI_VOLKSBEGEHREN_AKTUELL } as const
 
 /**
- * What an empty list says — only when the list answered for that kind. With
- * the toggle on, no open item; for a Volksbegehren also where the ones
- * collecting support now stand (`elsewhere`, the Innenministerium's page,
- * 08.12.2026: a place with a link, no gap sentence). Where the participation of
- * a row could not be read, no emptiness is claimed: the sentence says what
- * could not be read.
- */
-/**
  * Whether the view reaches before the first period from which Volksbegehren
  * are followed (`VOLKSBEGEHREN_FIRST_GP`): since 12.12.2026 the list offers
  * GP XX and XXI for their Petitionen and Bürgerinitiativen, and holds no
@@ -1895,19 +1906,26 @@ export function anliegenVolksbegehrenBeforeDe(view: { art: AnliegenArt; gp: stri
 
 /**
  * The lines in the box's head for the counts Parliament did not record in
- * the period in view (`ANLIEGEN_COUNT_FIRST_GP`): said once here, so the
- * rows' „nicht verzeichnet" needs no sentence each. Only on the tabs whose
- * rows carry them, the Petitionen's and Bürgerinitiativen's and „Alle". A
- * span of the reader's own lies in one period (`gp`).
+ * the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`): one per count, said once
+ * for the rows' „nicht verzeichnet", and only while such a row is in view.
  */
-export function anliegenCountsUnrecordedDe(view: { art: AnliegenArt; gp: string }): string[] {
-  if (view.art !== 'alle' && view.art !== 'petition' && view.art !== 'buergerinitiative') return []
-  const root = { kind: 'petition', gp: view.gp } as const
-  return (Object.keys(COUNT_UNRECORDED_DE) as CountKey[])
-    .filter((which) => !anliegenCountRecorded(which, root, 0))
-    .map((which) => gapDe('notPublished', COUNT_UNRECORDED_DE[which]))
+export function anliegenCountsUnrecordedDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[]): string[] {
+  const support = views.some((v) => v.secondCount?.value.kind === 'unrecorded')
+  const statements = views.some((v) => v.participation.kind === 'unrecorded')
+  return [
+    support ? gapDe('notPublished', COUNT_UNRECORDED_DE.support) : '',
+    statements ? gapDe('notPublished', COUNT_UNRECORDED_DE.statements) : '',
+  ].filter(Boolean)
 }
 
+/**
+ * What an empty list says — only when the list answered for that kind. With
+ * the toggle on, no open item; for a Volksbegehren also where the ones
+ * collecting support now stand (`elsewhere`, the Innenministerium's page,
+ * 08.12.2026: a place with a link, no gap sentence). Where the participation of
+ * a row could not be read, no emptiness is claimed: the sentence says what
+ * could not be read.
+ */
 export function anliegenEmptyDe(
   rows: readonly AnliegenRow[],
   gp: string,
@@ -2217,12 +2235,7 @@ export function anliegenRowStand(row: AnliegenRow): EntryState {
  * in the column.
  */
 export function anliegenSupportCount(row: AnliegenRow): SecondCount {
-  const n = row.counts.support
-  const value: SecondCount['value'] = row.root.kind === 'volksbegehren'
-    ? { kind: 'impossible' }
-    : n === null
-      ? { kind: 'unavailable' }
-      : anliegenCountRecorded('support', row.root, n) ? { kind: 'count', count: n } : { kind: 'unrecorded' }
+  const value: SecondCount['value'] = row.root.kind === 'volksbegehren' ? { kind: 'impossible' } : rowCountState(row, 'support')
   return { value, one: 'Unterstützung', many: 'Unterstützungen' }
 }
 
@@ -2235,7 +2248,6 @@ export function anliegenSupportCount(row: AnliegenRow): SecondCount {
  * („Bürgerinitiative 1/BI · aus der XXVII. GP").
  */
 export function anliegenRowView(row: AnliegenRow): EntryView {
-  const { statements } = row.counts
   return {
     key: `${row.root.kind}-${row.root.inr}`,
     to: anliegenPath(row.root),
@@ -2252,9 +2264,7 @@ export function anliegenRowView(row: AnliegenRow): EntryView {
     note: isCarried(row) ? ANLIEGEN_LIST_DE.carriedFrom(row.carriedFrom.gp) : null,
     eu: null,
     newLabel: null,
-    participation: statements === null
-      ? { kind: 'unavailable' }
-      : anliegenCountRecorded('statements', row.root, statements) ? { kind: 'count', count: statements } : { kind: 'unrecorded' },
+    participation: rowCountState(row, 'statements'),
     secondCount: anliegenSupportCount(row),
     state: anliegenRowStand(row),
   }

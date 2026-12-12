@@ -16,6 +16,7 @@ import {
   ANLIEGEN_SPAN_MIN_DAY,
   anliegenSortOf,
   anliegenSortNotesDe,
+  ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE,
   anliegenCountsUnrecordedDe,
   anliegenVolksbegehrenBeforeDe,
   anliegenTopicChips,
@@ -245,9 +246,12 @@ const beforeList = computed(() => (data.value && !data.value.bundesrat.unread
   : null))
 
 /* The Volksbegehren before `VOLKSBEGEHREN_FIRST_GP`, which a period of XX or XXI does not hold. */
-const volksbegehrenBefore = computed(() => anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null }))
-/* The counts Parliament did not record yet in the period in view (`ANLIEGEN_COUNT_FIRST_GP`), said once for the rows' „nicht verzeichnet". */
-const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe({ art: art.value, gp: chosenGp.value }))
+/* Not where the empty tab says it as its own title (`anliegenEmptyDe`). */
+const volksbegehrenBefore = computed(() => (empty.value?.title === ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE
+  ? null
+  : anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null })))
+/* The counts Parliament did not record in the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`), said once while such a row is in view. */
+const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(views.value))
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -336,12 +340,12 @@ useSeoMeta({
         <p v-if="countLine" class="text-sm tabular-nums text-ink-secondary" aria-live="polite">
           {{ countLine }}<template v-if="thema.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.topicMatches(filtered.length, thema) }}</template><template v-if="searchTerm && filtered.length"> ·&nbsp;{{ ANLIEGEN_LIST_DE.matches(views.length, searchTerm) }}</template>
         </p>
-        <GapNote v-for="line in countsUnrecorded" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in topicUnknownLines" :key="line" :text="line" class="text-sm text-ink-muted" />
-        <!-- Not over the empty tab whose own sentence it is (`anliegenEmptyDe`). -->
-        <GapNote v-if="volksbegehrenBefore && empty?.title !== volksbegehrenBefore" :text="volksbegehrenBefore" class="text-sm text-ink-muted" />
+        <!-- What the source never holds, after what failed just now. -->
+        <GapNote v-for="line in countsUnrecorded" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <GapNote v-if="volksbegehrenBefore" :text="volksbegehrenBefore" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
           <template v-for="item in beforeList.items" :key="item.key">

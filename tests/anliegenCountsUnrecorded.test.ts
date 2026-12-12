@@ -8,19 +8,20 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { AnliegenKind, AnliegenRow } from '../shared/types'
-import { anliegenCountRecorded } from '../shared/utils/anliegen'
+import { anliegenCountState } from '../shared/utils/anliegen'
 import {
   anliegenCountsUnrecordedDe,
   anliegenRowView,
+  anliegenSortNotesDe,
   anliegenSupportCount,
   sortAnliegenRows,
 } from '../app/utils/anliegenView'
 
-function row(gp: string, kind: AnliegenKind, inr: number, counts: AnliegenRow['counts']): AnliegenRow {
+function row(gp: string, kind: AnliegenKind, inr: number, counts: AnliegenRow['counts'], arrivedAt = '2001-01-01'): AnliegenRow {
   return {
     root: { gp, kind, inr },
     title: `Titel ${inr}`,
-    arrivedAt: '2001-01-01',
+    arrivedAt,
     lastStepAt: null,
     state: { kind: 'in-behandlung' },
     open: false,
@@ -29,22 +30,33 @@ function row(gp: string, kind: AnliegenKind, inr: number, counts: AnliegenRow['c
   }
 }
 
-describe('anliegenCountRecorded', () => {
+const item = (kind: AnliegenKind, gp: string, arrivedAt: string | null = null) => ({ root: { kind, gp }, arrivedAt })
+
+describe('anliegenCountState', () => {
   it('takes a 0 before the first recorded period as no count', () => {
-    expect(anliegenCountRecorded('support', { kind: 'petition', gp: 'XXIII' }, 0)).toBe(false)
-    expect(anliegenCountRecorded('support', { kind: 'buergerinitiative', gp: 'XX' }, 0)).toBe(false)
-    expect(anliegenCountRecorded('statements', { kind: 'petition', gp: 'XXI' }, 0)).toBe(false)
+    expect(anliegenCountState('support', item('petition', 'XXIII'), 0)).toEqual({ kind: 'unrecorded' })
+    expect(anliegenCountState('support', item('buergerinitiative', 'XX'), 0)).toEqual({ kind: 'unrecorded' })
+    expect(anliegenCountState('statements', item('petition', 'XXI'), 0)).toEqual({ kind: 'unrecorded' })
   })
 
-  it('keeps a 0 from the first recorded period on, and any count above 0', () => {
-    expect(anliegenCountRecorded('support', { kind: 'petition', gp: 'XXIV' }, 0)).toBe(true)
-    expect(anliegenCountRecorded('statements', { kind: 'petition', gp: 'XXII' }, 0)).toBe(true)
-    expect(anliegenCountRecorded('support', { kind: 'petition', gp: 'XX' }, 3)).toBe(true)
+  it('keeps a 0 from the first recorded period on, any count above 0, and a count not read', () => {
+    expect(anliegenCountState('support', item('petition', 'XXIV'), 0)).toEqual({ kind: 'count', count: 0 })
+    expect(anliegenCountState('statements', item('petition', 'XXII'), 0)).toEqual({ kind: 'count', count: 0 })
+    expect(anliegenCountState('support', item('petition', 'XX'), 3)).toEqual({ kind: 'count', count: 3 })
+    expect(anliegenCountState('support', item('petition', 'XX'), null)).toEqual({ kind: 'unavailable' })
   })
 
-  it('leaves a Volksbegehren and a Petition an den Bundesrat as they are', () => {
-    expect(anliegenCountRecorded('statements', { kind: 'volksbegehren', gp: 'XXII' }, 0)).toBe(true)
-    expect(anliegenCountRecorded('statements', { kind: 'petition-bundesrat', gp: 'BR' }, 0)).toBe(true)
+  it('reads a Petition an den Bundesrat by the period it arrived in', () => {
+    // 15/PET-BR arrived on 10.04.1997 (XX); 26/PET-BR, the first with support, on 17.06.2009 (XXIV).
+    expect(anliegenCountState('support', item('petition-bundesrat', 'BR', '1997-04-10'), 0)).toEqual({ kind: 'unrecorded' })
+    expect(anliegenCountState('statements', item('petition-bundesrat', 'BR', '1997-04-10'), 0)).toEqual({ kind: 'unrecorded' })
+    expect(anliegenCountState('support', item('petition-bundesrat', 'BR', '2009-06-17'), 0)).toEqual({ kind: 'count', count: 0 })
+    // Without a day of arrival no period can be told, and the 0 stands as read.
+    expect(anliegenCountState('support', item('petition-bundesrat', 'BR', null), 0)).toEqual({ kind: 'count', count: 0 })
+  })
+
+  it('leaves a Volksbegehren as it is', () => {
+    expect(anliegenCountState('statements', item('volksbegehren', 'XXII'), 0)).toEqual({ kind: 'count', count: 0 })
   })
 })
 
@@ -62,22 +74,25 @@ describe('the list', () => {
     expect(anliegenSupportCount(row('XX', 'petition', 1, { statements: null, support: null })).value).toEqual({ kind: 'unavailable' })
   })
 
-  it('orders a count not recorded last, like one not read', () => {
+  it('orders a count not recorded last, like one not read, and says so', () => {
     const rows = [
       row('XXIII', 'petition', 1, { statements: 0, support: 0 }),
       row('XXIII', 'petition', 2, { statements: 0, support: 5 }),
     ]
     expect(sortAnliegenRows(rows, 'unterstuetzungen', true).map((r) => r.root.inr)).toEqual([2, 1])
+    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'unterstuetzungen')).toEqual([
+      '1 Anliegen ohne verzeichnete Unterstützungen folgt nach dem Stand.',
+    ])
   })
 
-  it('says why once in the head, only where the period and tab hold such rows', () => {
-    expect(anliegenCountsUnrecordedDe({ art: 'alle', gp: 'XX' })).toEqual([
+  it('says why once in the head, only while such a row is in view', () => {
+    const xx = [row('XX', 'petition', 1, { statements: 0, support: 0 }), row('XX', 'petition', 2, { statements: 0, support: 0 })]
+    expect(anliegenCountsUnrecordedDe(xx.map(anliegenRowView))).toEqual([
       'Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.',
       'Nicht veröffentlicht: Stellungnahmen verzeichnet das Parlament erst ab der XXII. Gesetzgebungsperiode.',
     ])
-    expect(anliegenCountsUnrecordedDe({ art: 'petition', gp: 'XXIII' })).toHaveLength(1)
-    expect(anliegenCountsUnrecordedDe({ art: 'volksbegehren', gp: 'XX' })).toEqual([])
-    expect(anliegenCountsUnrecordedDe({ art: 'alle', gp: 'XXIV' })).toEqual([])
-    expect(anliegenCountsUnrecordedDe({ art: 'alle', gp: '' })).toEqual([])
+    expect(anliegenCountsUnrecordedDe([anliegenRowView(row('XXIII', 'petition', 1, { statements: 0, support: 0 }))])).toHaveLength(1)
+    expect(anliegenCountsUnrecordedDe([anliegenRowView(row('XXIV', 'petition', 1, { statements: 0, support: 0 }))])).toEqual([])
+    expect(anliegenCountsUnrecordedDe([])).toEqual([])
   })
 })

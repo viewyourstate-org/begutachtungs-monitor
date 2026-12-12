@@ -351,3 +351,40 @@ describe('a count Parliament did not record in the period (12.12.2026)', () => {
     expect(view.sections.find((s) => s.id === 'eingebracht')!.rows.find((r) => r.key === 'support')?.facts).toEqual([{ text: '12' }])
   })
 })
+
+describe('the sentence on Stellungnahmen not recorded stands where they are counted', () => {
+  it('in the committee\'s section of an item of GP XXI', () => {
+    const d = { ...assembleAnliegenDetail({ gp: 'XXI', kind: 'petition', inr: 47 }, content('XXII-PET-47'), { statements: 0, support: 0 }), periodEnded: true }
+    const view = anliegenView(d)
+    const at = view.sections.find((s) => s.gaps.map(gapText).some((t) => t.includes('Stellungnahmen verzeichnet')))
+    expect(at?.id).toBe(view.statementsAt)
+    expect(view.sections.flatMap((s) => s.rows).some((r) => r.key === 'statements')).toBe(false)
+  })
+})
+
+describe('GP XX and XXI on recorded records (12.12.2026)', () => {
+  it('reads 8/BI XX whole, the members\' Abänderungsantrag left aside with their names cut', () => {
+    const d = detail('XX-BI-8')
+    expect(anliegenView(d).unreadStages).toBeNull()
+    const stages = content('XX-BI-8').phase!.flatMap((p) => p.stages ?? []).map((s) => s.text ?? '')
+    expect(stages.some((t) => t.startsWith('Abänderungsantrag der Abgeordneten (gekürzt) (AA-333)'))).toBe(true)
+  })
+
+  it('reads the Abstandnahme of 36/PET XX as the committee\'s decision, ended by the plenary', () => {
+    const d = detail('XX-PET-36')
+    expect(d.course.disposal?.kind).toBe('abstandnahme')
+    expect(anliegenView(d).unreadStages).toBeNull()
+    expect(anliegenHeadline(d).text).not.toContain('In Behandlung')
+  })
+
+  it('reads the Sammelbericht in capitals of 1/BI XXI', () => {
+    const d = detail('XXI-BI-1')
+    expect(d.course.disposal?.report?.citation).toBe('302 d.B.')
+    expect(d.course.plenary?.report?.citation).toBe('302 d.B.')
+    expect(anliegenView(d).unreadStages).toBeNull()
+  })
+
+  it('says the one stage of 4/PET XX it cannot place, the Zuweisung to a third committee', () => {
+    expect(gapText(anliegenView(detail('XX-PET-4')).unreadStages!)).toContain('1 Eintrag im Verlauf des Parlaments')
+  })
+})

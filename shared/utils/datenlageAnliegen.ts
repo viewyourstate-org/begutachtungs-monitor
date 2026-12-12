@@ -54,6 +54,7 @@ import { datenlageAnliegenLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetRow, DatenlageSheetStep } from './datenlageSheet'
 import { EU_MEMBER_STATE_NAME_DE } from './eu'
 import { gapDe } from './gaps'
+import { intToRoman, romanToInt } from './gp'
 import { LAND_CODES, LAND_NAME, LAND_SLUG } from './laender'
 import { EU_BAR_LABEL_DE, LEVEL_LABEL_DE } from './levels'
 import { EP_PETITIONEN, EU_ADDRESSES, PARLAMENT_PETITIONEN, type SourceAddress } from './quellenAdressen'
@@ -159,7 +160,7 @@ const T = {
   // periods too (AS, `ANLIEGEN_FILTERS`). The XIX.'s records stop after the committee (no
   // status, no sitting's number; 29 items, `pnpm corpus:anliegen -- --gp XIX`, 12.12.2026):
   // the source's fact that keeps it out, said so the reader knows why.
-  petitionFromGp: `ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode; in der XIX. enden die Verläufe des Parlaments beim Ausschuss`,
+  petitionFromGp: `ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode; in der ${intToRoman(romanToInt(ANLIEGEN_FIRST_LIST_GP)! - 1)}. enden die Verläufe des Parlaments beim Ausschuss`,
   // VOLKSBEGEHREN_FIRST_GP: where a Volksbegehren's record starts to carry its course.
   volksbegehrenFromGp: `ab der ${VOLKSBEGEHREN_FIRST_GP}. Gesetzgebungsperiode`,
   // AV `presentersFact`; DA:44-47; until 08.12.2026 the club alone (UPV decision 6), since

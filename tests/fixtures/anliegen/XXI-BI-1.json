@@ -1,0 +1,96 @@
+{
+  "content": {
+    "ityp": "BI",
+    "doktyp": "BI",
+    "title": "Zeltweg darf kein NATO-Flugplatz werden!",
+    "zitation": "1/BI",
+    "einlangen": "2000-02-11T00:00:00",
+    "statementsstate": "0",
+    "approvalstate": "0",
+    "status": {
+      "number": 5,
+      "description": "Ausschussbericht <a href=\"/gegenstand/XXI/I/302\">302 d.B.</a> zur Kenntnis genommen"
+    },
+    "phase": [
+      {
+        "name": "Einlangen NR",
+        "stages": [
+          {
+            "date": "11.02.2000",
+            "text": "Einlangen im Nationalrat"
+          }
+        ]
+      },
+      {
+        "name": "Ausschussberatungen NR",
+        "stages": [
+          {
+            "date": "15.02.2000",
+            "text": "Zuweisung an den <a href=\"/ausschuss/XXI/A-PB/1/00145\">Ausschuss für Petitionen und Bürgerinitiativen</a>"
+          },
+          {
+            "date": "17.03.2000",
+            "text": "Ausschuss für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XXI/A-PB/1/00145/TO_00645152.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXI/A-PB/1/00145?selectedStage=105&selectedSession=2&selectedDate=17032000\">2. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "04.10.2000",
+            "text": "Ausschuss für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XXI/A-PB/1/00145/TO_00670317.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXI/A-PB/1/00145?selectedStage=105&selectedSession=3&selectedDate=04102000\">3. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "04.10.2000",
+            "text": "Ausschuss für Petitionen und Bürgerinitiativen: Antrag, die parlamentarische Bürgerinitiative durch Kenntnisnahme im Ausschuss zu erledigen<br>Dafür: F, ÖVP, dagegen: SPÖ, GRÜNE"
+          },
+          {
+            "date": "04.10.2000",
+            "text": "Ausschuss für Petitionen und Bürgerinitiativen: <a href=\"/gegenstand/XXI/I/302\">SAMMELBERICHT des Ausschusses für Petitionen und Bürgerinitiativen (302 d.B.)</a>"
+          }
+        ]
+      },
+      {
+        "name": "Plenarberatungen NR",
+        "stages": [
+          {
+            "date": "24.02.2000",
+            "text": "<a href=\"/gegenstand/XXI/NRSITZ/11\">11. Sitzung des Nationalrates</a>: Mitteilung des Einlangens und der Zuweisung an den <a href=\"/ausschuss/XXI/A-PB/1/00145\">Ausschuss für Petitionen und Bürgerinitiativen</a>"
+          },
+          {
+            "date": "31.01.2001",
+            "text": "Auf der <a href=\"/dokument/XXI/NRSITZ/55/TO.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXI/NRSITZ/55\">55. Sitzung des Nationalrates</a>"
+          },
+          {
+            "date": "01.02.2001",
+            "text": "55. Sitzung des Nationalrates: Unselbständiger Entschließungsantrag der Abgeordneten (gekürzt)"
+          },
+          {
+            "date": "01.02.2001",
+            "text": "55. Sitzung des Nationalrates: Debatte"
+          },
+          {
+            "date": "01.02.2001",
+            "text": "Wortmeldungen in der Debatte"
+          },
+          {
+            "date": "01.02.2001",
+            "text": "55. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: SPÖ, F, ÖVP, GRÜNE, dagegen: -"
+          }
+        ]
+      }
+    ],
+    "documents": null,
+    "names": [],
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Parlament und Demokratie"
+          },
+          {
+            "label": "Verkehr und Infrastruktur"
+          }
+        ]
+      }
+    }
+  }
+}

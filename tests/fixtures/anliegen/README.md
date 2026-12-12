@@ -35,6 +35,17 @@ reference „siehe auch Autor Platzhalter (2006): Schlagzeile Platzhalter.
 (N/MED-K/K. GP)" (Parliament's own citation kept). Each reads to the same
 course as its recording.
 
+The records of GP XX and XXI (`XX-BI-8.json`, `XX-PET-4.json`,
+`XX-PET-36.json`, `XXI-BI-1.json`, written 12.12.2026 from the recordings in
+`.cache/anliegen/`, fetched by `pnpm corpus:anliegen -- --gp XX` and `XXI`,
+same source pattern) are the production reducer's output
+(`reduceAnliegenContent`), so the members in a motion already read
+„(gekürzt)", then cut as above: stages to date and text, no speakers' tables,
+protocol anchors or articles; every presenter in `names[]` reads „Mandatarin
+Beispiel" (further ones „Mandatar Zweitbeispiel <n>") with `/person/0`, and a
+member linked in a stage „Abgeordnete Platzhalter" with `/person/0`. Read by
+hand for names before they were committed.
+
 Since 08.12.2026 the members who handed a Petition in are named on its page
 (`docs/decisions/legal.md`, „A holder of public office is named …"). So
 every „Petition überreicht von" entry in `names[]`, whatever the placeholder

@@ -6,11 +6,12 @@
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
   (docs/decisions/ui.md, „A method text is the credit line in full
-  sentences"). No number in it; the first period's name comes from the
-  record's constant (`WEGE_NUTZUNG_FIRST_GP`), so it moves with the list.
+  sentences"). No number in it; the Volksbegehren's first period is the
+  list's (`VOLKSBEGEHREN_FIRST_GP`), which the section's own first period
+  (`WEGE_NUTZUNG_FIRST_GP`) does not follow since 12.12.2026.
 -->
 <script setup lang="ts">
-import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
+import { VOLKSBEGEHREN_FIRST_GP } from '#shared/utils/anliegen'
 </script>
 
 <template>
@@ -55,7 +56,7 @@ import { WEGE_NUTZUNG_FIRST_GP } from '#shared/utils/wegeNutzung'
       </dd>
     </div>
     <div>
-      <dt>Volksbegehren ab der {{ WEGE_NUTZUNG_FIRST_GP }}. Gesetzgebungsperiode</dt>
+      <dt>Volksbegehren ab der {{ VOLKSBEGEHREN_FIRST_GP }}. Gesetzgebungsperiode</dt>
       <dd>
         Wie in der Liste der Anliegen: Ältere Einträge des Parlaments sind
         zu dünn für eine verlässliche Seite. Ein Volksbegehren zählt in der

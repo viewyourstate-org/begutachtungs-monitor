@@ -9,7 +9,7 @@
  * Pure module: no Nuxt auto-imports, so both runtimes and vitest read it.
  */
 import type { AnliegenCourse, AnliegenItemType, AnliegenKind, AnliegenRoot, AnliegenState } from '../types'
-import { GP_RE, gpWindow, intToRoman, parseInr, romanToInt } from './gp'
+import { GP_RE, gpOfDay, gpWindow, intToRoman, parseInr, romanToInt } from './gp'
 import { statementFormUrl, type StatementFormKind } from './statementForm'
 
 /** The section's address; every path of the object starts here. */
@@ -74,8 +74,8 @@ export function anliegenArrivedInGp(arrivedAt: string | null, gp: string): boole
  * XVIII) and 6 a committee report with no plenary step found (GP XX, XXI);
  * from GP XXII on the record carries the course. Before it, the address
  * answers with Parliament's link (and `NotFollowedData.anliegenFrom`).
- * Here since 12.12.2026 (server/utils/parliament/anliegen.ts until then,
- * which re-exports it), so `/datenlage` names it for the Volksbegehren.
+ * Here since 12.12.2026 (server/utils/parliament/anliegen.ts until then),
+ * so `/datenlage` names it for the Volksbegehren.
  */
 export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
 
@@ -107,34 +107,42 @@ export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
 export const ANLIEGEN_FIRST_LIST_GP = 'XX'
 
 /**
- * The first period in which Parliament records each count of a Petition or
- * Bürgerinitiative (measured 12.12.2026 over the list's records of GP
- * XX–XXIII): no item before XXIV has an electronic Unterstützung (0 of
- * 407; the first is dated 26.02.2010, in XXIV), and no item before XXII a
- * Stellungnahme (the first is dated 11.06.2003, in XXII). Before these
- * periods a 0 in the record says that nothing was recorded, not that
- * nobody supported or wrote, so the page shows no number there
- * (`anliegenCountRecorded`). A count above 0 always stands. Where
- * Parliament began to record within the period (XXII's statements, XXIV's
- * support), an item older than that first record still shows its 0.
+ * The first period in which Parliament records each count of an Anliegen
+ * (measured 12.12.2026 over the list's records): no Petition or
+ * Bürgerinitiative before GP XXIV has an electronic Unterstützung (0 of
+ * 407 in XX–XXIII; the first is dated 26.02.2010, in XXIV), and none
+ * before XXII a Stellungnahme (the first is dated 11.06.2003, in XXII).
+ * The Petitionen an den Bundesrat read alike by the period they arrived
+ * in: the eight before XXIV all hold 0 Unterstützungen, the first above 0
+ * arrived on 17.06.2009 (26/PET-BR). Before these periods a 0 in the
+ * record says that nothing was recorded, not that nobody supported or
+ * wrote, so the page shows no number there (`anliegenCountState`). A count
+ * above 0 always stands. Where Parliament began to record within the
+ * period, an item older than that first record still shows its 0.
  */
 export const ANLIEGEN_COUNT_FIRST_GP = { support: 'XXIV', statements: 'XXII' } as const
 
+export type AnliegenCountKey = keyof typeof ANLIEGEN_COUNT_FIRST_GP
+
 /**
- * Whether a count read from an item's record is one: false for a 0 of a
- * Petition or Bürgerinitiative an den Nationalrat from before
- * `ANLIEGEN_COUNT_FIRST_GP`. A Volksbegehren and a Petition an den
- * Bundesrat („BR", no period) keep theirs.
+ * A count of an Anliegen as the page may show it: a number, not read
+ * (null), or not recorded (a 0 before `ANLIEGEN_COUNT_FIRST_GP`). A
+ * Volksbegehren keeps its counts as they are.
  */
-export function anliegenCountRecorded(
-  which: keyof typeof ANLIEGEN_COUNT_FIRST_GP,
-  root: Pick<AnliegenRoot, 'kind' | 'gp'>,
-  count: number,
-): boolean {
-  if (count > 0 || (root.kind !== 'petition' && root.kind !== 'buergerinitiative')) return true
-  const n = romanToInt(root.gp)
+export type AnliegenCountState = { kind: 'count'; count: number } | { kind: 'unavailable' } | { kind: 'unrecorded' }
+
+export function anliegenCountState(
+  which: AnliegenCountKey,
+  item: { root: Pick<AnliegenRoot, 'kind' | 'gp'>; arrivedAt: string | null },
+  n: number | null,
+): AnliegenCountState {
+  if (n === null) return { kind: 'unavailable' }
+  if (n > 0 || item.root.kind === 'volksbegehren') return { kind: 'count', count: n }
+  // A Petition an den Bundesrat has no period of its own („BR"): the one it arrived in.
+  const gp = anliegenIsBundesrat(item.root.kind) ? (item.arrivedAt ? gpOfDay(item.arrivedAt) : null) : item.root.gp
+  const period = gp ? romanToInt(gp) : null
   const first = romanToInt(ANLIEGEN_COUNT_FIRST_GP[which])
-  return n === null || first === null || n >= first
+  return period !== null && first !== null && period < first ? { kind: 'unrecorded' } : { kind: 'count', count: n }
 }
 
 /** The periods the list offers, newest first: the running one down to `ANLIEGEN_FIRST_LIST_GP`. */

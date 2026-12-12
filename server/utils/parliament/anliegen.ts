@@ -153,10 +153,6 @@ export function assertAnliegenContent(content: AnliegenContent | null | undefine
   }
 }
 
-// `VOLKSBEGEHREN_FIRST_GP` stands in shared/utils/anliegen.ts since
-// 12.12.2026 (here until then), so `/datenlage` can say each row's own
-// first period.
-
 /**
  * Whether the monitor has a page for the item: every Petition and
  * Bürgerinitiative, a Volksbegehren from `VOLKSBEGEHREN_FIRST_GP` on. Pure,
@@ -505,7 +501,7 @@ const SAMMELBERICHT_LISTED = /^(?:(?:Sammelbericht|SAMMELBERICHT)\s+(?:des Aussc
  * The committee's decision to stop deliberating, GP XIX–XXII: „Abstandnahme
  * von der weiteren Verhandlung", then the club vote, „mehrstimmig" or
  * nothing, sometimes with „(im Sinne des) § 100b Abs. 1 GOG" after it.
- * In XX–XXII each of the 19 items that carry it goes on to the Sammelbericht
+ * In XX–XXII each of the 20 items that carry it goes on to the Sammelbericht
  * and the plenary's „Antrag, den Ausschussbericht zur Kenntnis zu nehmen"
  * (12.12.2026): no end of its own (`endOf`).
  */

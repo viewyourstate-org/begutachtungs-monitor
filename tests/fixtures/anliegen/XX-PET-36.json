@@ -1,0 +1,96 @@
+{
+  "content": {
+    "ityp": "PET",
+    "doktyp": "PET",
+    "title": "Abschaffung aller Tierversuche",
+    "zitation": "36/PET",
+    "einlangen": "1997-12-10T00:00:00",
+    "statementsstate": "0",
+    "approvalstate": "0",
+    "status": {
+      "number": 5,
+      "description": "Ausschussbericht <a href=\"/gegenstand/XX/I/1901\">1901 d.B.</a> zur Kenntnis genommen"
+    },
+    "phase": [
+      {
+        "name": "Einlangen NR",
+        "stages": [
+          {
+            "date": "10.12.1997",
+            "text": "Einlangen im Nationalrat"
+          }
+        ]
+      },
+      {
+        "name": "Ausschussberatungen NR",
+        "stages": [
+          {
+            "date": "19.12.1997",
+            "text": "Zuweisung an den <a href=\"/ausschuss/XX/A-PB/1/00144\">Ausschuß für Petitionen und Bürgerinitiativen</a>"
+          },
+          {
+            "date": "01.07.1998",
+            "text": "Ausschuß für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XX/A-PB/1/00144/TO_00460939.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XX/A-PB/1/00144?selectedStage=105&selectedSession=8&selectedDate=01071998\">8. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "19.03.1999",
+            "text": "Ausschuß für Petitionen und Bürgerinitiativen: auf <a href=\"/dokument/XX/A-PB/1/00144/TO_00586611.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XX/A-PB/1/00144?selectedStage=105&selectedSession=9&selectedDate=19031999\">9. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "19.03.1999",
+            "text": "Ausschuß für Petitionen und Bürgerinitiativen: Abstandnahme von der weiteren Verhandlung<br>Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE"
+          },
+          {
+            "date": "08.06.1999",
+            "text": "Ausschuß für Petitionen und Bürgerinitiativen: <a href=\"/gegenstand/XX/I/1901\">Sammelbericht des Ausschusses für Petitionen und Bürgerinitiativen (1901 d.B.)</a>"
+          }
+        ]
+      },
+      {
+        "name": "Plenarberatungen NR",
+        "stages": [
+          {
+            "date": "21.01.1998",
+            "text": "<a href=\"/gegenstand/XX/NRSITZ/106\">106. Sitzung des Nationalrates</a>: Mitteilung des Einlangens und der Zuweisung an den <a href=\"/ausschuss/XX/A-PB/1/00144\">Ausschuß für Petitionen und Bürgerinitiativen</a>"
+          },
+          {
+            "date": "16.06.1999",
+            "text": "Auf der <a href=\"/dokument/XX/NRSITZ/174/TO.html\">Tagesordnung</a> der <a href=\"/gegenstand/XX/NRSITZ/174\">174. Sitzung des Nationalrates</a>"
+          },
+          {
+            "date": "16.06.1999",
+            "text": "174. Sitzung des Nationalrates: Debatte"
+          },
+          {
+            "date": "16.06.1999",
+            "text": "Wortmeldungen in der Debatte"
+          },
+          {
+            "date": "16.06.1999",
+            "text": "174. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: SPÖ, ÖVP, L, GRÜNE, dagegen: F"
+          }
+        ]
+      }
+    ],
+    "documents": null,
+    "names": [
+      {
+        "funktext": "Petition überreicht von",
+        "name": "Mandatarin Beispiel",
+        "url": "/person/0",
+        "frak_code": "G"
+      }
+    ],
+    "reference": [],
+    "topics": {
+      "rendertype": "bubbles",
+      "data": {
+        "bubbles": [
+          {
+            "label": "Parlament und Demokratie"
+          }
+        ]
+      }
+    }
+  }
+}

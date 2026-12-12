@@ -352,3 +352,16 @@ describe('the list’s Petitionen an den Bundesrat', () => {
     expect(anliegenRowView(row(1, { state: { kind: 'zurueckgezogen', date: '2023-06-20' } })).state.label).toBe('Gilt als zurückgezogen')
   })
 })
+
+describe('a count Parliament did not record (12.12.2026)', () => {
+  // 22/PET-BR arrived on 24.04.2008, in GP XXIII: no Unterstützung was recorded before XXIV.
+  it('says „Nicht veröffentlicht" for the Unterstützungen of a petition from before GP XXIV', () => {
+    const d = assembleAnliegenDetail({ gp: 'BR', kind: 'petition-bundesrat', inr: 22 }, content(22), { statements: 0, support: 0 })
+    const view = anliegenView(d)
+    const rows = view.sections.flatMap((s) => s.rows.map((r) => r.key))
+    expect(rows).not.toContain('support')
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText))).toContain('Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.')
+    // XXIII records Stellungnahmen: the 0 is a count.
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('Stellungnahmen verzeichnet')
+  })
+})

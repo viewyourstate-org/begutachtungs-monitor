@@ -235,19 +235,27 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   the records take the long TTL of settled periods (`-settled-v6` since
   12.12.2026: the reducer cuts the names of a members' Abänderungsantrag).
 - **A 0 from before Parliament recorded a count is no count** (12.12.2026,
-  maintainer; `ANLIEGEN_COUNT_FIRST_GP`, `anliegenCountRecorded`).
+  maintainer; `ANLIEGEN_COUNT_FIRST_GP`, `anliegenCountState`).
   Measured over the list's records: no Petition or Bürgerinitiative before
   GP XXIV has an electronic Unterstützung (0 of 407 in XX–XXIII; the first
   dated 26.02.2010), none before XXII a Stellungnahme (the first
   11.06.2003). There a 0 says nothing was recorded, not that nobody
-  supported or wrote. A row says „nicht verzeichnet" in the column, the
-  box's head says why once per count („Nicht veröffentlicht: elektronische
+  supported or wrote. A Petition an den Bundesrat is read by the period it
+  arrived in: the eight before XXIV all hold 0 Unterstützungen, the first
+  above 0 arrived on 17.06.2009 (26/PET-BR, XXIV); 15/PET-BR (1997) also
+  falls before XXII. A row says „nicht verzeichnet" in the column; while
+  such a row is in view the box's head says why, once per count and after
+  what failed just now („Nicht veröffentlicht: elektronische
   Unterstützungen verzeichnet das Parlament erst ab der XXIV.
-  Gesetzgebungsperiode.", `anliegenCountsUnrecordedDe`), and the item's
-  page has no count row but that sentence in the section where the row
-  stood. Such a row sorts last, like a count not read. A count above 0
-  always stands; inside the first period an item older than the first
-  record keeps its 0. Volksbegehren and the Bundesrat's petitions are not
+  Gesetzgebungsperiode.", `anliegenCountsUnrecordedDe`). Under an order by
+  that count such rows stand last, like a count not read, and one line
+  says so („3 Anliegen ohne verzeichnete Unterstützungen folgen nach dem
+  Stand.", `anliegenSortNotesDe`). The item's page has no count row but
+  that sentence where the row stood: the Unterstützungen in
+  „Eingebracht", the Stellungnahmen in the section that counts them
+  (`anliegenStatementsAt`). A count above 0 always stands; inside the
+  first period an item older than the first record keeps its 0, as does a
+  Bundesrat petition without a day of arrival. Volksbegehren are not
   touched. `/datenlage` names both periods in the cells' words.
 - **Members of the Nationalrat are cut from the record where no page
   names them,** not only private persons: their names stand in their
@@ -453,6 +461,7 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 | The same, GP XX and XXI, before and after the forms of 12.12.2026 were read | before: XX 67 of 85 items fully read, XXI 113 of 132; after: XX 84 of 85 (one Zuweisung to a third committee, 4/PET XX), XXI 132 of 132; XXII 124 of 124 (its Abstandnahme read) | `pnpm corpus:anliegen -- --gp XX`, `XXI`, `XXII` · 12.12.2026 |
 | An Abstandnahme von der weiteren Verhandlung and what follows | 20 items in XX–XXII (14, 5, 1), every one with the Sammelbericht and the plenary taking note; 7 in XIX, none with anything after it | records in `.cache/anliegen` · 12.12.2026 |
 | Names in anything assembled or cached, all periods and kinds | 0 of 1,427 named and 20,179 linked persons | 1,227 records · 15.11.2026 |
+| The same for GP XX and XXI, through `reduceAnliegenContent` | 315 `names[]` entries kept, each with its `/person/` link; 0 movers' names left uncut („… der Abgeordneten (gekürzt)“); 0 titles with „überreicht vom“ | 229 records in `.cache/anliegen` · 12.12.2026 |
 | Speakers in the reduced record and the detail | every speech whose cell links `/person/<n>` named (all of them in the cache); a cell without that link names nobody; the reduced record reads to the same debates and articles as Parliament's on 1,181 of 1,181 | 1,181 records with a Verlauf · 08.12.2026 |
 | Erstunterzeichner names in anything assembled or cached | 0 of 300 | 701 records · 15.11.2026 |
 | Names on Bundesrat petitions (members handing in, Berichterstatter, movers) in the reduced record or the detail | 0 of 113, full name or surname | 42 records · 15.11.2026 |

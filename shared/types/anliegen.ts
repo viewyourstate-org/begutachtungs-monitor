@@ -101,7 +101,7 @@ export interface AnliegenCommittee {
  * A fourth, `abstandnahme`: „Abstandnahme von der weiteren Verhandlung",
  * the committee's decision to stop deliberating, with its vote (GP XIX to
  * XXII; read since 12.12.2026, unread until then). It ends nothing by
- * itself: in XX–XXII every one of the 19 items that carry it goes on to the
+ * itself: in XX–XXII every one of the 20 items that carry it goes on to the
  * Sammelbericht and the plenary taking note of it, so the plenary's step
  * decides the item's end and state (`endOf`, `anliegenStateOf`).
  */
