@@ -1196,7 +1196,7 @@ const GAPS_DE = {
     link: { href, label: 'Beilage', external: true },
     after: '.',
   }),
-  addressees: { title: 'Angefragte Stellen', text: 'das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.' },
+  addressees: { title: 'Angefragte Stellen', text: 'das Parlament nennt unter den angefragten Stellen auch einzelne Personen; der Monitor zeigt deshalb nur ihre Zahl.' },
   whyNote: { title: 'Grund', text: 'der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.' },
   whyAbstandnahme: { title: 'Grund', text: 'der Verlauf nennt nur den Beschluss und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.' },
   volksanwaltschaft: { title: 'Bei der Volksanwaltschaft', text: 'was sie mit dem Anliegen getan hat; der Verlauf des Parlaments endet mit der Übermittlung.' },

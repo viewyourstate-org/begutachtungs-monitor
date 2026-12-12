@@ -39,7 +39,7 @@ const AFTER_NR = 'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalr
 const AFTER_BR = 'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.'
 const WHY_NOTE = 'Nicht im Monitor: der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.'
 const WHY_REPORT = 'Nicht im Monitor: der Verlauf nennt nur den Bericht und die Abstimmung über ihn; den Bericht liest der Monitor nicht aus.'
-const WHOM = 'Nicht im Monitor: das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.'
+const WHOM = 'Nicht im Monitor: das Parlament nennt unter den angefragten Stellen auch einzelne Personen; der Monitor zeigt deshalb nur ihre Zahl.'
 const VA = 'Nicht veröffentlicht: was sie mit dem Anliegen getan hat; der Verlauf des Parlaments endet mit der Übermittlung.'
 const ADMIN = 'Nicht veröffentlicht: was sie mit der Petition getan hat; der Verlauf des Parlaments endet mit der Übermittlung.'
 /** Since 08.12.2026 a station of its own with a row saying where it stands, no longer a gap sentence (`registrationStep`). */

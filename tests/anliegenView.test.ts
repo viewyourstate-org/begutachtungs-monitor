@@ -428,7 +428,7 @@ describe('anliegenCounts and the gaps', () => {
     const v = anliegenView(detail('XXVIII-BI-5'))
     const gaps = (id: string) => v.sections.find((s) => s.id === id)!.gaps.map(gapText)
     expect(gaps('ausschuss')).toEqual([
-      'Nicht im Monitor: das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
+      'Nicht im Monitor: das Parlament nennt unter den angefragten Stellen auch einzelne Personen; der Monitor zeigt deshalb nur ihre Zahl.',
       'Nicht im Monitor: der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.',
     ])
     expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
