@@ -62,13 +62,13 @@ const parts = computed(() => sectionPartsOf(props.section))
           <FactList :facts="part.facts.map((f) => ({ key: f.key, title: f.title ?? undefined }))">
             <template v-for="f in part.facts" :key="f.key" #[`value-${f.key}`]>
               <!-- Flex row like every line with „Zitieren" (`CiteButton`). -->
-              <p class="flex flex-wrap items-center gap-x-3 gap-y-1" :class="f.title ? '' : 'text-ink-secondary'">
+              <!-- A gap row: the sentence under the title of what is missing, its lead word set apart (`GapNote`, 12.12.2026). -->
+              <GapNote v-if="f.gap" :text="f.parts.filter((x) => typeof x === 'string').join(' ')" />
+              <p v-else class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>
                   <template v-for="(item, i) in f.parts" :key="i">
                     <template v-if="i > 0">, </template>
-                    <!-- A frame's only sentence may be a gap sentence: its lead word set apart (`GapNote`). -->
-                    <GapNote v-if="typeof item === 'string' && !f.title" as="span" :text="item" />
-                    <template v-else-if="typeof item === 'string'">{{ item }}</template>
+                    <template v-if="typeof item === 'string'">{{ item }}</template>
                     <!-- A page of this site: the proposal's page, an act's page. -->
                     <NuxtLink v-else-if="item.internal" :to="item.href" class="link-inline">{{ item.label }}</NuxtLink>
                     <ExternalLink v-else :href="item.href" class="link-inline">{{ item.label }}</ExternalLink>
@@ -77,8 +77,11 @@ const parts = computed(() => sectionPartsOf(props.section))
                 <CiteButton v-if="f.cite && citation" :text="citation" subject="Den Rechtsakt" />
               </p>
             </template>
+            <!-- What qualifies a row, under it (12.12.2026: paragraphs under the frame until then). -->
+            <template v-for="f in part.facts.filter((x) => x.notes?.length)" :key="`notes-${f.key}`" #[`after-${f.key}`]>
+              <GapNote v-for="note in f.notes" :key="note" :text="note" class="mt-1 text-ink-secondary" />
+            </template>
           </FactList>
-          <GapNote v-for="note in part.notes" :key="note" :text="note" class="mt-3 text-sm text-ink-secondary" />
           <SectionCredits v-if="part.credits.length" :sources="[]" :marked="false">
             <span v-for="item in part.credits" :key="item">{{ item }}</span>
           </SectionCredits>

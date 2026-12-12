@@ -229,7 +229,8 @@ describe('the page of an initiative', () => {
       ['Unterstützungen laut Register', ['126', 'Stand 15.11.2026']],
       ['davon aus Österreich', ['0']],
     ])
-    expect(splitGap(sammlung.notes.at(-1))?.lead).toBe('Nicht im Monitor')
+    // Under the count it qualifies.
+    expect(splitGap(sammlung.facts.at(-1)!.notes!.at(-1))?.lead).toBe('Nicht im Monitor')
     expect(sammlung.credits).toEqual(['Quelle:', 'Europäische Kommission, Register der Europäischen Bürgerinitiative'])
   })
 
@@ -286,7 +287,7 @@ describe('the page of an initiative', () => {
     expect(einreichung.facts.map((f) => f.title)).toEqual(['Eingereicht', 'Unterstützungen bei der Einreichung', 'davon aus Österreich'])
     expect(einreichung.facts[1]!.parts).toEqual(['1.117.104'])
     // The collection had no running count; the sentence says where the count stands.
-    expect(v.sections.find((s) => s.id === 'sammlung')!.notes).toEqual([expect.stringContaining('„Einreichung“')])
+    expect(v.sections.find((s) => s.id === 'sammlung')!.facts.at(-1)).toMatchObject({ title: 'Unterstützungen laut Register', gap: true, parts: [expect.stringContaining('„Einreichung“')] })
     expect(v.doors).toEqual([])
   })
 
@@ -308,6 +309,10 @@ describe('the page of an initiative', () => {
       { href: 'https://citizens-initiative.europa.eu/fur-free-europe', label: 'Folgemaßnahmen (englisch)' },
     ])
     expect(v.sections.map((s) => s.id)).toEqual(['registrierung', 'sammlung', 'pruefung', 'einreichung', 'antwort'])
+    // Without the answer's documents, their row holds the gap (12.12.2026: a sentence under the frame).
+    const d = details('answered')
+    const bare = euBuergerinitiativeView({ ...d, answer: d.answer ? { ...d.answer, links: [] } : null }, TODAY)
+    expect(bare.sections.find((s) => s.id === 'antwort')!.facts.at(-1)).toMatchObject({ key: 'dokumente', title: 'Dokumente', gap: true, parts: ['Nicht veröffentlicht: Die Dokumente der Antwort nennt das Register nicht.'] })
   })
 
   it('withdrawn: ends on „Zurückgezogen" with the register\'s day; the later stations are not drawn', () => {

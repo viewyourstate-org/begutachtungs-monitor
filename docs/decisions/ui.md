@@ -1562,8 +1562,21 @@ the reasoning in full stands in that component's header comment.
   explains the verdict „Bisher keine Regierungsvorlage" (what is open, how
   far the search for a motion reaches, a partial motion route) stands
   under „Stand"; an unread committee report's hearing is a row
-  „Auskunftspersonen", as on an Anliegen's page. Carried to the Länder
-  pages and the Bund's drafts on 12.12.2026; the EU pages follow.
+  „Auskunftspersonen", as on an Anliegen's page. On the EU pages every
+  station's gap is a titled row of its frame (`gapFact`, `framed` in
+  `euRail.ts`): „Vorschlag der Kommission", „Verfahren" or „Beschluss",
+  „Fundstelle", „Umsetzungsfrist" or „In Kraft", „Vorhaben der
+  Kommission" or „Frist für Rückmeldungen"; a Citizens' Initiative's
+  missing count and answer documents in „Unterstützungen laut Register"
+  and „Dokumente". What qualifies a row stands under it
+  (`EuSectionFact.notes`): the partial start of application under „Gilt",
+  the register's threshold under the count, where the acts' effects are
+  told under „Rechtsakte". Facts of the procedure that were notes became
+  rows: „Rückmeldungen" (no way to comment at Parliament and Council),
+  „Rechtsakt" (a withdrawn proposal led to none). The steps the register
+  records and the monitor does not know stay in the state card's footer.
+  Carried to the Länder pages, the Bund's drafts and the EU pages on
+  12.12.2026.
 - **A request that failed as a whole is one gap sentence** (06.12.2026,
   `LaenderFailedNote`). The Länder come in one answer that carries each
   Land's state; when that answer does not come at all (the browser's

@@ -298,9 +298,10 @@ describe('the page of a proposal', () => {
     ])
     const beschluss = v.sections[2]!
     expect(beschluss.facts[0]).toMatchObject({ title: 'Verfahren', parts: ['2026/0307(COD)', 'Ordentliches Gesetzgebungsverfahren', { href: 'https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2026%2F0307(COD)', label: 'im Legislative Observatory (englisch)' }] })
-    expect(beschluss.notes).toEqual([
-      'EUR-Lex verzeichnet zu diesem Vorschlag bisher keinen Beschluss von Parlament oder Rat, den der Monitor liest.',
-      'Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.',
+    // The missing decision is the row „Beschluss"; that nobody can comment here is the row „Rückmeldungen".
+    expect(beschluss.facts.slice(1).map((f) => [f.title, f.parts, f.gap ?? false])).toEqual([
+      ['Beschluss', ['EUR-Lex verzeichnet zu diesem Vorschlag bisher keinen Beschluss von Parlament oder Rat, den der Monitor liest.'], true],
+      ['Rückmeldungen', ['Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.'], false],
     ])
     expect(beschluss.record).toMatchObject({ heading: 'Alle gelesenen Schritte des Verfahrens (1)', note: 'Der Cellar verzeichnet 1 weiteren Schritt dieses Verfahrens, den der Monitor nicht einzeln zeigt.' })
     // Stations ahead have no section, as on a draft's page; the first says in the rail what the record holds.
@@ -352,13 +353,16 @@ describe('the page of a proposal', () => {
     expect(v.stations[3]!.facts).toEqual(['Rücknahme durch die Kommission am 06.05.2024'])
     expect(JSON.stringify(v.stations[1])).not.toMatch(/zurückgezogen/i)
     expect(v.sections.map((x) => x.heading)).toEqual(['Konsultation', 'Vorschlag', 'Parlament und Rat', 'Zurückgezogen'])
-    expect(v.sections[3]!.facts.map((f) => [f.title, f.parts])).toEqual([['Rücknahme durch die Kommission', ['06.05.2024']]])
+    // That no act came of it is EUR-Lex's record, a row of the frame.
+    expect(v.sections[3]!.facts.map((f) => [f.title, f.parts])).toEqual([
+      ['Rücknahme durch die Kommission', ['06.05.2024']],
+      ['Rechtsakt', ['EUR-Lex verzeichnet keinen Rechtsakt, der aus diesem Vorschlag hervorgegangen ist.']],
+    ])
     // Said once on the page.
     expect(JSON.stringify(v).match(/keinen Rechtsakt/g)).toHaveLength(1)
-    expect(v.sections[3]!.notes).toEqual(['EUR-Lex verzeichnet keinen Rechtsakt, der aus diesem Vorschlag hervorgegangen ist.'])
     // Parliament's position before the withdrawal is a recorded step, shown as on an act's page.
     expect(v.stations[2]!.facts).toContain('Parlament 22.11.2023')
-    expect(v.sections[2]!.notes).not.toContain('Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.')
+    expect(v.sections[2]!.facts.flatMap((f) => f.parts)).not.toContain('Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.')
     expect(JSON.stringify(v)).not.toMatch(/Rechtsakt geworden|Rechtsakte geworden|\/eu-recht\/(richtlinie|verordnung)/)
   })
 
@@ -393,7 +397,7 @@ describe('the page of a proposal', () => {
     // The split procedure: no Observatory link under the plain number.
     expect(JSON.stringify(v.sections[2])).not.toContain('oeil.europarl')
     // No decision of Parliament or Council on record (2023/0077(COD), as on its acts' pages).
-    expect(v.sections[2]!.notes[0]).toBe('EUR-Lex verzeichnet zu diesem Vorschlag keinen Beschluss von Parlament oder Rat, den der Monitor liest.')
+    expect(v.sections[2]!.facts.find((f) => f.gap)).toMatchObject({ title: 'Beschluss', parts: ['EUR-Lex verzeichnet zu diesem Vorschlag keinen Beschluss von Parlament oder Rat, den der Monitor liest.'] })
   })
 
   it('says it could not read the Cellar, and claims no stand', () => {

@@ -74,7 +74,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { EU_ECI_QUOTE, EU_FEEDBACK_QUOTE_SOURCE } from './euFeedbackQuote'
 import { euDoor } from './euInitiative'
 import type { PageDoor } from './pageDoors'
-import { anchorOf, elementIdOf, fact, framed, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
+import { anchorOf, elementIdOf, fact, framed, gapFact, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact } from './euRail'
 
 /** The ten step names measured on 15.11.2026 (see the head). Any other is shown nowhere as a station. */
 export const ECI_KNOWN_STEPS: ReadonlySet<string> = new Set([
@@ -216,6 +216,7 @@ const day = (iso: string | null): string => (iso ? formatDateDe(iso) : DE.undate
 const station = (id: EuRailStationId, name: string, facts: string[], gap: string | null = null, ahead = false): EuRailStation =>
   ({ id, name, current: false, facts, gap, anchor: anchorOf(id), ...(ahead ? { ahead: true } : {}) })
 
+/* Notes stand under the frame's last row, the one they qualify (`framed`, 12.12.2026). */
 const section = (st: EuRailStation, facts: EuSectionFact[], notes: string[] = []): EuRailSection =>
   ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, null, notes) })
 
@@ -311,11 +312,12 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
     const counts = i.collected ? countFacts('unterstuetzungen', DE.fact.collected, i.collected, i.collected.asOf, memberState) : []
     const notes = counts.length
       ? [...(memberState && ownCount(i.collected, memberState) === null ? [DE.notes.noMemberState] : []), ...thresholdOnce()]
-      : [i.submitted ? DE.notes.noCountSubmitted : DE.notes.noCount]
+      : []
     sections.push(section(st, [
       ...(start ? [fact('beginn', DE.fact.start, [formatDateDe(start)])] : []),
       ...(endParts.length ? [fact('ende', DE.fact.end, endParts)] : []),
-      ...counts,
+      // No count: the row of the count holds that gap.
+      ...(counts.length ? counts : [gapFact(DE.fact.collected, i.submitted ? DE.notes.noCountSubmitted : DE.notes.noCount, 'unterstuetzungen')]),
     ], notes))
   }
 
@@ -375,8 +377,10 @@ export function euBuergerinitiativeView(i: EciInitiative, today: string, memberS
       const links = i.answer?.links ?? []
       sections.push(section(st, [
         fact('antwort', DE.fact.answer, [day(date)]),
-        ...(links.length ? [fact('dokumente', DE.fact.documents, links.map((l) => ({ href: l.url, label: linkLabel(l) })))] : []),
-      ], links.length ? [] : [DE.notes.noAnswerLinks]))
+        links.length
+          ? fact('dokumente', DE.fact.documents, links.map((l) => ({ href: l.url, label: linkLabel(l) })))
+          : gapFact(DE.fact.documents, DE.notes.noAnswerLinks, 'dokumente'),
+      ]))
     } else {
       ahead('antwort', DE.name.antwort, submitted ? DE.ahead.answer : null)
     }

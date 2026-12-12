@@ -46,6 +46,7 @@ import {
   EU_RAIL_DE,
   anchorOf,
   consultationFacts,
+  consultationGapTitle,
   consultationStation,
   elementIdOf,
   fact,
@@ -58,7 +59,9 @@ import {
   procedureRowsOf,
   proposalFeedbackOf,
   roleOf,
+  stationGap,
   withFeedback,
+  withNotes,
   type EuFactLink,
   type EuRailSection,
   type EuRailStation,
@@ -92,6 +95,10 @@ const DE = {
     unread: gapDe('unavailable', 'EUR-Lex hat nicht geantwortet; wo der Vorschlag steht, kann hier nicht gezeigt werden.'),
   },
   procedureType: 'Verfahrensart',
+  /** The row that says whether anyone can comment at the deciding station. */
+  channel: 'Rückmeldungen',
+  /** The row of a stand EUR-Lex does not make clear. */
+  stand: 'Stand',
   noDecisionYet: 'EUR-Lex verzeichnet zu diesem Vorschlag bisher keinen Beschluss von Parlament oder Rat, den der Monitor liest.',
   noDecision: 'EUR-Lex verzeichnet zu diesem Vorschlag keinen Beschluss von Parlament oder Rat, den der Monitor liest.',
   unreadProcedure: gapDe('unavailable', 'EUR-Lex hat nicht geantwortet; das Verfahren kann hier nicht gezeigt werden.'),
@@ -206,7 +213,7 @@ const station = (id: EuRailStationId, name: string, facts: string[], gap: string
 
 const CELLAR_CREDITS = [...EU_RAIL_DE.credits]
 
-const section = (st: EuRailStation, parts: Pick<EuRailSection, 'facts' | 'notes'>, credits: string[] = CELLAR_CREDITS, record: EuRailSection['record'] = null): EuRailSection =>
+const section = (st: EuRailStation, parts: Pick<EuRailSection, 'facts'>, credits: string[] = CELLAR_CREDITS, record: EuRailSection['record'] = null): EuRailSection =>
   ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record, credits: [...credits], ...parts })
 
 /**
@@ -251,7 +258,7 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   // „Konsultation": from the portal, exactly as on an act's page.
   const konsultation = consultationStation(c)
   stations.push(konsultation)
-  sections.push(section(konsultation, framed(consultationFacts(c), konsultation.gap), [EU_RAIL_DE.credits[0], EU_RAIL_DE.portal.credit]))
+  sections.push(section(konsultation, framed(consultationFacts(c), stationGap(konsultation, consultationGapTitle(c))), [EU_RAIL_DE.credits[0], EU_RAIL_DE.portal.credit]))
 
   // „Vorschlag": the COM number and its day, the Commission's amended
   // proposals and its withdrawal, and the feedback period on THIS proposal.
@@ -280,6 +287,7 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   const council = p ? lastOf(p.events, 'council') : null
   const signed = p ? lastOf(p.events, 'signature') : null
   const decided = !!(parliament || council)
+  const decisionGapTitle = !record || !p ? EU_RAIL_DE.fact.procedure : stand?.kind === 'unklar' ? DE.stand : EU_RAIL_DE.fact.decision
   const decisionGap = !record ? DE.unreadProcedure : !p ? DE.status.noProcedure : stand?.kind === 'unklar' ? DE.status.unclear : decided ? null : ended ? DE.noDecision : DE.noDecisionYet
   // The day of the last step the Cellar records, of whatever type: what „Anhängig" rests on.
   const lastStep = (stand?.kind === 'anhaengig' || stand?.kind === 'unklar') && stand.lastStep ? DE.status.lastStep(formatDateDe(stand.lastStep)) : null
@@ -296,7 +304,14 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
   const all = rows ? [...rows.proposal, ...rows.decision].sort((x, y) => (x.iso < y.iso ? -1 : x.iso > y.iso ? 1 : 0)) : []
   sections.push(section(
     beschluss,
-    framed([...procedureFacts(p, body === 'parlament-rat'), ...typeFact], decisionGap, ended ? [] : [EU_INITIATIVE_DE.noChannel]),
+    // The gap names what is missing: the procedure, a clear stand, or the decision. That nobody can
+    // comment at this station is a fact of the procedure, a row of its own (12.12.2026: a note under the frame).
+    framed([
+      ...procedureFacts(p, body === 'parlament-rat'),
+      ...typeFact,
+      ...(decisionGap ? [gapFact(decisionGapTitle, decisionGap)] : []),
+      ...(ended ? [] : [fact('rueckmeldungen', DE.channel, [EU_INITIATIVE_DE.noChannel])]),
+    ], null),
     CELLAR_CREDITS,
     all.length ? { heading: EU_RAIL_DE.record(all.length), rows: all, note: p && p.otherEvents > 0 ? EU_RAIL_DE.other(p.otherEvents) : null } : null,
   ))
@@ -318,14 +333,18 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
     const wirkung = station('wirkung', effectName, [DE.onActPages(acts.length)], null)
     stations.push(amtsblatt, wirkung)
     sections.push(section(amtsblatt, framed([links], null)))
-    sections.push(section(wirkung, framed([links], null, [DE.actsOnTheirPages])))
+    sections.push(section(wirkung, framed([withNotes(links, [DE.actsOnTheirPages])], null)))
   } else if (withdrawn) {
     // The procedure's end, in the rail's order of time: after whatever Parliament and Council still decided.
     const label = withdrawalEvent ? EU_EVENTS[withdrawalEvent.code]!.label : EU_EVENTS.WDW_byCOM!.label
     const day = stand?.kind === 'zurueckgezogen' ? formatDateDe(stand.date) : null
     const ende = station('ruecknahme', DE.withdrawn.name, [day ? DE.withdrawn.rail(label, day) : DE.withdrawn.undated], null)
     stations.push(ende)
-    sections.push(section(ende, framed([fact('ruecknahme', label, [day ?? DE.withdrawn.undated])], null, [DE.withdrawn.noAct])))
+    // That no act came of it is EUR-Lex's record, a row of its own (12.12.2026: a note under the frame).
+    sections.push(section(ende, framed([
+      fact('ruecknahme', label, [day ?? DE.withdrawn.undated]),
+      fact('rechtsakt', EU_RAIL_DE.fact.act, [DE.withdrawn.noAct]),
+    ], null)))
   } else {
     // Stations ahead stand in the rail only, as on a draft's page: a section
     // is for a station that is reached. The first one says, once, what the
@@ -335,8 +354,8 @@ export function euVorschlagView(r: EuVorschlagResponse, today: string): EuVorsch
     const wirkung = station('wirkung', effectName, [], null, true)
     stations.push(amtsblatt, wirkung)
     if (!record) {
-      sections.push(section(amtsblatt, framed([gapFact(noActSentence)], null)))
-      sections.push(section(wirkung, framed([gapFact(noActSentence)], null)))
+      sections.push(section(amtsblatt, framed([gapFact(EU_RAIL_DE.fact.reference, noActSentence)], null)))
+      sections.push(section(wirkung, framed([gapFact(EU_RAIL_DE.fact.act, noActSentence)], null)))
     }
   }
 

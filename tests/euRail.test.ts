@@ -82,15 +82,17 @@ const station = (v: EuRailView, id: string) => v.stations.find((s) => s.id === i
 const section = (v: EuRailView, id: string) => v.sections.find((s) => s.id === id)!
 /** The dated steps of the two stations of the procedure, as „day label". */
 const steps = (v: EuRailView) => (section(v, 'beschluss').record?.rows ?? []).map((r) => `${r.date} ${r.label}`)
-/** A section's frame as lines „Name: fact", a link as „[label]"; the sentence without a name as „–: …". */
+/** A section's frame as lines „Name: fact", a link as „[label]"; a gap row is a row like any other, under the name of what is missing. */
 const frame = (v: EuRailView, id: string) => section(v, id).facts.map((f) => `${f.title ?? '–'}: ${f.parts.map((x) => (typeof x === 'string' ? x : `[${x.label}]`)).join(', ')}`)
+/** The sentences under a section's rows (`EuSectionFact.notes`). */
+const notes = (v: EuRailView, id: string) => section(v, id).facts.flatMap((f) => f.notes ?? [])
 const links = (v: EuRailView, id: string) => section(v, id).facts.flatMap((f) => f.parts.filter((x) => typeof x !== 'string'))
 const allStrings = (v: EuRailView): string[] => [
   v.heading,
   v.status,
   v.note,
   ...v.stations.flatMap((s) => [s.name, s.gap, ...s.facts]),
-  ...v.sections.flatMap((s) => [s.heading, ...s.notes, ...s.credits, s.record?.heading, s.record?.note, ...s.facts.flatMap((f) => [f.title, ...f.parts.map((x) => (typeof x === 'string' ? x : x.label))]), ...(s.record?.rows ?? []).flatMap((r) => [r.date, r.label])]),
+  ...v.sections.flatMap((s) => [s.heading, ...s.facts.flatMap((f) => f.notes ?? []), ...s.credits, s.record?.heading, s.record?.note, ...s.facts.flatMap((f) => [f.title, ...f.parts.map((x) => (typeof x === 'string' ? x : x.label))]), ...(s.record?.rows ?? []).flatMap((r) => [r.date, r.label])]),
 ].filter((x): x is string => typeof x === 'string')
 
 describe('euRailView', () => {
@@ -131,7 +133,8 @@ describe('euRailView', () => {
     // Each section opens with a frame of facts, the link inside the fact.
     expect(frame(v, 'vorschlag')).toEqual(['Vorschlag der Kommission: [COM(2022) 177], 27.04.2022'])
     expect(links(v, 'vorschlag')).toEqual([{ href: 'https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:52022PC0177', label: 'COM(2022) 177' }])
-    expect(section(v, 'vorschlag')).toMatchObject({ record: null, notes: [], credits: ['Quelle:', 'Cellar des Amts für Veröffentlichungen der Europäischen Union (Metadaten)'] })
+    expect(notes(v, 'vorschlag')).toEqual([])
+    expect(section(v, 'vorschlag')).toMatchObject({ record: null, credits: ['Quelle:', 'Cellar des Amts für Veröffentlichungen der Europäischen Union (Metadaten)'] })
     expect(frame(v, 'beschluss')).toEqual([
       'Verfahren: 2022/0117(COD), Ordentliches Gesetzgebungsverfahren, [im Legislative Observatory (englisch)]',
       'Parlament: Standpunkt des EP in erster Lesung, 27.02.2024',
@@ -142,7 +145,7 @@ describe('euRailView', () => {
     // The record folded under the frame: every step the monitor reads, the
     // proposal on its document's day (the Cellar's adoption step a day later
     // stands aside). The Official Journal is its own station, not a row.
-    expect(section(v, 'beschluss').notes).toEqual([])
+    expect(notes(v, 'beschluss')).toEqual([])
     expect(section(v, 'beschluss').record).toEqual({
       heading: 'Alle gelesenen Schritte des Verfahrens (6)',
       rows: [
@@ -160,7 +163,8 @@ describe('euRailView', () => {
     expect(section(v, 'amtsblatt').facts[0]).toMatchObject({ cite: true, parts: [{ href: DIRECTIVE.eurLexUrl }] })
     // The drafts stand in the section themselves: their count is not a fact of the frame.
     expect(frame(v, 'wirkung')).toEqual(['Umsetzungsfrist: 07.05.2026'])
-    expect(section(v, 'wirkung')).toMatchObject({ record: null, notes: [] })
+    expect(section(v, 'wirkung')).toMatchObject({ record: null })
+    expect(notes(v, 'wirkung')).toEqual([])
   })
 
   it('heads the card with where the act stands: a state without a date, never a verdict', () => {
@@ -208,7 +212,8 @@ describe('euRailView', () => {
         'Öffentliche Konsultation: 04.10.2021 – 10.01.2022, 146 Rückmeldungen',
         'Vorhaben der Kommission: Nr. 13192, [im Portal „Ihre Meinung zählt“]',
       ])
-      expect(section(v, 'konsultation')).toMatchObject({ heading: 'Konsultation', notes: [], record: null, credits: ['Quelle:', 'Europäische Kommission, Portal „Ihre Meinung zählt“'] })
+      expect(notes(v, 'konsultation')).toEqual([])
+      expect(section(v, 'konsultation')).toMatchObject({ heading: 'Konsultation', record: null, credits: ['Quelle:', 'Europäische Kommission, Portal „Ihre Meinung zählt“'] })
     })
 
     it('sets the feedback period on the adopted proposal under „Vorschlag", with both sources credited', () => {
@@ -250,7 +255,8 @@ describe('euRailView', () => {
       const gap = (c: EuConsultation) => {
         const v = euRailView(response({ consultation: c }), TODAY)
         expect(station(v, 'konsultation')!.facts).toEqual([])
-        expect(frame(v, 'konsultation')).toEqual([`–: ${station(v, 'konsultation')!.gap}`])
+        // The gap is the row of what was not found: the initiative.
+        expect(frame(v, 'konsultation')).toEqual([`Vorhaben der Kommission: ${station(v, 'konsultation')!.gap}`])
         return station(v, 'konsultation')!.gap
       }
       expect(gap({ state: 'nicht-gefunden', reference: 'COM(2022)177', exhaustive: true })).toBe('Im Portal „Ihre Meinung zählt“ der Kommission wurde zu COM(2022)177 kein Vorhaben gefunden.')
@@ -266,8 +272,11 @@ describe('euRailView', () => {
 
     it('keeps the initiative as a fact where it had no feedback period before the proposal', () => {
       const v = euRailView(response({ consultation: found([pub({ stage: 'ADOPTION_WORKFLOW', type: 'PROP_DIR', reference: 'COM(2022)177' })]) }), TODAY)
-      expect(frame(v, 'konsultation')).toEqual(['Vorhaben der Kommission: Nr. 13192, [im Portal „Ihre Meinung zählt“]'])
-      expect(section(v, 'konsultation').notes).toEqual(['Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.'])
+      // The missing period is a row of the frame, after the initiative it belongs to.
+      expect(frame(v, 'konsultation')).toEqual([
+        'Vorhaben der Kommission: Nr. 13192, [im Portal „Ihre Meinung zählt“]',
+        'Frist für Rückmeldungen: Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
+      ])
     })
 
     it('has no such station for an act of the Commission, nor where nothing was asked', () => {
@@ -305,7 +314,8 @@ describe('euRailView', () => {
         gap: null,
         anchor: '#eu-wirkung',
       })
-      expect(section(v, 'wirkung').notes).toEqual(['Für einzelne Bestimmungen nennt der Cellar einen eigenen Geltungsbeginn: 02.02.2025, 02.08.2025, 02.08.2027.'])
+      // Under the row it qualifies, „Gilt".
+      expect(section(v, 'wirkung').facts.find((f) => f.key === 'gilt')!.notes).toEqual(['Für einzelne Bestimmungen nennt der Cellar einen eigenen Geltungsbeginn: 02.02.2025, 02.08.2025, 02.08.2027.'])
       expect(frame(v, 'wirkung')).toEqual(['In Kraft: seit 01.08.2024', 'Gilt: ab 02.08.2026', 'Gilt unmittelbar: in jedem Mitgliedstaat'])
     })
 
@@ -422,8 +432,13 @@ describe('euRailView', () => {
     expect(station(v, 'amtsblatt')!.gap).toBe('Die Fundstelle im Amtsblatt konnte nicht gelesen werden.')
     // Without the Cellar's answer no absence is claimed.
     expect(station(v, 'wirkung')!.gap).toBe('Die Umsetzungsfrist konnte nicht gelesen werden.')
-    // No section opens empty: where nothing was read, the reason is the frame.
-    expect(v.sections.map((s) => [s.record, s.facts[0]!.title, typeof s.facts[0]!.parts[0]])).toEqual([[null, null, 'string'], [null, null, 'string'], [null, null, 'string'], [null, null, 'string']])
+    // No section opens empty: where nothing was read, the reason is the frame's row, under the name of what is missing.
+    expect(v.sections.map((s) => [s.record, s.facts[0]!.title, s.facts[0]!.gap])).toEqual([
+      [null, 'Vorschlag der Kommission', true],
+      [null, 'Verfahren', true],
+      [null, 'Fundstelle', true],
+      [null, 'Umsetzungsfrist', true],
+    ])
     expect(v.note).toBeNull()
 
     const reg = euRailView(response({ act: REGULATION, rail: null }), TODAY)
@@ -442,8 +457,8 @@ describe('euRailView', () => {
     const v = euRailView(response({ rail: rail({ procedure: null }) }), TODAY)
     expect(station(v, 'vorschlag')).toMatchObject({ gap: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.', anchor: '#eu-vorschlag' })
     expect(station(v, 'beschluss')).toMatchObject({ name: 'Parlament und Rat', gap: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.', anchor: '#eu-beschluss' })
-    expect(frame(v, 'vorschlag')).toEqual(['–: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.'])
-    expect(frame(v, 'beschluss')).toEqual(['–: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.'])
+    expect(frame(v, 'vorschlag')).toEqual(['Vorschlag der Kommission: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.'])
+    expect(frame(v, 'beschluss')).toEqual(['Verfahren: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.'])
     expect(section(v, 'beschluss').record).toBeNull()
   })
 

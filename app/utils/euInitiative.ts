@@ -46,7 +46,7 @@ import { gapDe } from '#shared/utils/gaps'
 import { actTypeDe } from '#shared/utils/euPortal'
 import { EU_FEEDBACK_QUOTE_SOURCE, euFeedbackQuoteFor } from './euFeedbackQuote'
 import type { PageDoor } from './pageDoors'
-import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, periodFacts, periodParts, stageDe, withFeedback, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact, type EuSectionGroup } from './euRail'
+import { EU_RAIL_DE, anchorOf, elementIdOf, fact, feedbackRefOf, framed, initiativeFact, stationGap, periodFacts, periodParts, stageDe, withFeedback, type EuRailSection, type EuRailStation, type EuRailStationId, type EuSectionFact, type EuSectionGroup } from './euRail'
 
 /** What kind of act the Commission foresees decides the stations after it. */
 export type EuInitiativeTrack = 'gesetz' | 'kommission' | 'sonstiges'
@@ -101,6 +101,9 @@ const DE = {
   noProposalYet: 'Das Portal verzeichnet zu diesem Vorhaben noch keinen Vorschlag.',
   noDraftYet: 'Das Portal verzeichnet zu diesem Vorhaben noch keinen Entwurf eines Rechtsakts.',
   noAdoptionYet: 'Das Portal verzeichnet zu diesem Vorhaben noch keine Annahme durch die Kommission.',
+  /** The rows those two gaps stand in. */
+  draftRow: 'Entwurf eines Rechtsakts',
+  adoptionRow: 'Annahme durch die Kommission',
   noConsultation: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Entwurf keine Frist für Rückmeldungen.',
   notFollowedRail: gapDe('outOfScope', 'Nach der Kommission verfolgt der Monitor Vorhaben aus dem Portal noch nicht.'),
   // The heading of a proposal's block where it carries no COM number (`proposalGroupsOf`): its day, which sets it apart from the others.
@@ -292,8 +295,9 @@ function statusOf(i: EuInitiative, today: string): string {
 const station = (id: EuRailStationId, name: string, facts: string[], gap: string | null, ahead = false): EuRailStation =>
   ({ id, name, current: false, facts, gap, anchor: anchorOf(id), ...(ahead ? { ahead: true } : {}) })
 
-const section = (st: EuRailStation, facts: EuSectionFact[], gap: string | null, notes: string[] = []): EuRailSection =>
-  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, gap, notes) })
+/* The station's gap is a row of its frame, under the title of what is missing (12.12.2026). */
+const section = (st: EuRailStation, facts: EuSectionFact[], gapTitle: string): EuRailSection =>
+  ({ id: st.id, elementId: elementIdOf(st.id), heading: st.name, record: null, credits: [...DE.credits], ...framed(facts, stationGap(st, gapTitle)) })
 
 /**
  * The proposals of the initiative the monitor has a page for: every
@@ -396,7 +400,6 @@ function groupedSection(
     record: null,
     credits: [...DE.credits],
     facts,
-    notes: [],
     doorIds: placed?.own ?? [],
     groups: groups.map((g, n): EuSectionGroup => ({
       key: g.key,
@@ -432,7 +435,7 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
     const gap = consulted.length ? null : track === 'gesetz' ? EU_RAIL_DE.portal.noPeriod : DE.noConsultation
     const st = station('konsultation', EU_RAIL_DE.name.konsultation, consulted.map((p) => EU_RAIL_DE.portal.until(stageDe(p), formatDateDe(p.feedbackEnd!))), gap)
     stations.push(st)
-    sections.push(section(st, [...periodFacts(i.id, consulted), initiativeFact(i)], gap))
+    sections.push(section(st, [...periodFacts(i.id, consulted), initiativeFact(i)], EU_RAIL_DE.fact.consultationPeriod))
   }
 
   const name = track === 'gesetz' ? DE.name.vorschlag : track === 'kommission' ? DE.name.kommission : DE.name.sonstiges
@@ -455,7 +458,7 @@ export function euInitiativeView(i: EuInitiative, today: string): EuInitiativeVi
   if (!ownStation.ahead) {
     sections.push(groups.length
       ? groupedSection(i.id, ownStation, groups, ownFacts, null)
-      : section(ownStation, ownFacts, ownGap))
+      : section(ownStation, ownFacts, track === 'gesetz' ? EU_RAIL_DE.fact.proposal : track === 'kommission' ? DE.draftRow : DE.adoptionRow))
   }
 
   // After the Commission: only a legal act passes these, and the monitor does not follow it there yet.
