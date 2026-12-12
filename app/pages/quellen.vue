@@ -53,7 +53,8 @@
  *     for Burgenland, Steiermark and Vorarlberg; no Stellungnahmen for
  *     Niederösterreich and Vorarlberg, which publish them), and a second
  *     account of the readers beside `/datenlage` drifts. It names the
- *     Ausschussbericht, read as text for Oberösterreich, and keeps
+ *     Ausschussbericht, read as text for Oberösterreich, and since
+ *     12.12.2026 the text the Landtag passed, read for Tirol, and keeps
  *     „Stellungnahmen verlinkt er beim Land" word for word, because
  *     `docs/decisions/legal.md` rests a rule on that sentence.
  *   - Oberösterreich has an entry of its own since 05.12.2026 (maintainer):
@@ -275,8 +276,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         wo die Quelle sie nennt, und die Namen der
         Organisationen, die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
-        Textgegenüberstellung, Vorlage und Ausschussbericht zeigt er Stellen
-        im Wortlaut, jeweils mit Link auf das Dokument. Stellungnahmen
+        Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
+        der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
+        mit Link auf das Dokument. Stellungnahmen
         verlinkt er beim Land. Was er von welchem Land liest und was nicht,
         steht in der
         <NuxtLink to="/datenlage" class="link-inline">Datenlage</NuxtLink>.
