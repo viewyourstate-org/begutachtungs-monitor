@@ -27,6 +27,7 @@ import {
   anliegenSortOf,
   anliegenSortNotesDe,
   bundesratBeforeList,
+  anliegenVolksbegehrenBeforeDe,
   bundesratFactsOf,
   anliegenRowsInView,
 } from '../app/utils/anliegenView'
@@ -379,21 +380,39 @@ describe('sort, filter and the count line', () => {
 
   // What arrived before the list's first period is named where the view reaches
   // back to it, under „Alle" and the tab, narrowed as the rows are.
+  // Since the list reaches back to XX (12.12.2026) none of the 42 is older
+  // than it (15/PET-BR of 10.04.1997 stands in XX); the rule holds for a
+  // petition before XX, made up here.
   it('names the Petitionen an den Bundesrat older than the list', () => {
-    const rows = [row('petition-bundesrat', 15, { arrivedAt: '1997-04-10', title: 'Einführung des Mehrheitswahlrechtes', root: { gp: 'BR', kind: 'petition-bundesrat', inr: 15 } }), row('petition-bundesrat', 16, { arrivedAt: '2005-02-17' })]
-    const view = { art: 'petition-bundesrat' as const, gp: 'XXII', spanFrom: null, onlyOpen: false, q: '' }
+    const rows = [row('petition-bundesrat', 14, { arrivedAt: '1995-11-30', title: 'Einführung des Mehrheitswahlrechtes', root: { gp: 'BR', kind: 'petition-bundesrat', inr: 14 } }), row('petition-bundesrat', 15, { arrivedAt: '1997-04-10' })]
+    const view = { art: 'petition-bundesrat' as const, gp: 'XX', spanFrom: null, onlyOpen: false, q: '' }
     expect(bundesratBeforeList(rows, view)).toEqual({
-      lead: 'Eine Petition an den Bundesrat ist vor dem 20.12.2002 eingelangt, vor der ältesten Periode dieser Liste:',
-      items: [{ key: 'petition-bundesrat-15', label: '„Einführung des Mehrheitswahlrechtes“ (15/PET-BR)', to: '/anliegen/BR/petition-bundesrat/15', after: '.' }],
+      lead: 'Eine Petition an den Bundesrat ist vor dem 15.01.1996 eingelangt, vor der ältesten Periode dieser Liste:',
+      items: [{ key: 'petition-bundesrat-14', label: '„Einführung des Mehrheitswahlrechtes“ (14/PET-BR)', to: '/anliegen/BR/petition-bundesrat/14', after: '.' }],
     })
     expect(bundesratBeforeList(rows, { ...view, art: 'alle' })).not.toBeNull()
     expect(bundesratBeforeList(rows, { ...view, art: 'petition' })).toBeNull()
-    expect(bundesratBeforeList(rows, { ...view, gp: 'XXIII' })).toBeNull()
-    expect(bundesratBeforeList(rows, { ...view, gp: 'XXVIII', spanFrom: '2002-12-20' })).not.toBeNull()
-    expect(bundesratBeforeList(rows, { ...view, spanFrom: '2003-01-01' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, gp: 'XXI' })).toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, gp: 'XXVIII', spanFrom: '1996-01-15' })).not.toBeNull()
+    expect(bundesratBeforeList(rows, { ...view, spanFrom: '1996-02-01' })).toBeNull()
     expect(bundesratBeforeList(rows, { ...view, onlyOpen: true })).toBeNull()
     expect(bundesratBeforeList(rows, { ...view, q: 'Klima' })).toBeNull()
     expect(bundesratBeforeList(rows, { ...view, q: 'Mehrheitswahl' })).not.toBeNull()
+  })
+
+  // Since 12.12.2026 the list offers XX and XXI, the Volksbegehren still start at XXII:
+  // a view before it says so, and never „kein Volksbegehren".
+  it('says the Volksbegehren before XXII are not in the monitor, never that there are none', () => {
+    const gap = 'Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode; die Einträge des Parlaments zu ihnen sind zu lückenhaft für eine eigene Seite.'
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'alle', gp: 'XX', spanFrom: null })).toBe(gap)
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'volksbegehren', gp: 'XXI', spanFrom: null })).toBe(gap)
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'petition', gp: 'XX', spanFrom: null })).toBeNull()
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'alle', gp: 'XXII', spanFrom: null })).toBeNull()
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'alle', gp: '', spanFrom: '1998-01-01' })).toBe(gap)
+    expect(anliegenVolksbegehrenBeforeDe({ art: 'alle', gp: '', spanFrom: '2002-12-20' })).toBeNull()
+    expect(anliegenEmptyDe([], 'XX', 'volksbegehren', false).title).toBe(gap)
+    expect(anliegenEmptyDe([], 'XX', 'volksbegehren', false, { from: '1996-01-15', to: '1998-12-31' }).title).toBe(gap)
+    expect(anliegenEmptyDe([], 'XXII', 'volksbegehren', false).title).toBe('In der XXII. Gesetzgebungsperiode liegt kein Volksbegehren vor.')
   })
 
   // An unknown `?art=` is „Alle", never an error.

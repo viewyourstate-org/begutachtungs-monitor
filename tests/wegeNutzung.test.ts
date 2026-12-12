@@ -129,8 +129,10 @@ describe('the words', () => {
     expect(gpYearsShortDe('XC')).toBeNull()
   })
 
-  it('start where the Anliegen list starts', () => {
-    expect(WEGE_NUTZUNG_FIRST_GP).toBe(ANLIEGEN_FIRST_LIST_GP)
+  // The record was written when the Anliegen list started at XXII; the list reaches back to XX since 12.12.2026.
+  it('start where the record starts, at XXII, though the Anliegen list now reaches back further', () => {
+    expect(WEGE_NUTZUNG_FIRST_GP).toBe('XXII')
+    expect(ANLIEGEN_FIRST_LIST_GP).toBe('XX')
     expect(r.periods[0]!.gp).toBe(WEGE_NUTZUNG_FIRST_GP)
     expect(r.risUnclassified).toBe(35)
   })

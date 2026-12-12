@@ -16,6 +16,7 @@ import {
   ANLIEGEN_SPAN_MIN_DAY,
   anliegenSortOf,
   anliegenSortNotesDe,
+  anliegenVolksbegehrenBeforeDe,
   anliegenTopicChips,
   anliegenTopicUnknown,
   anliegenTopicUnknownDe,
@@ -242,6 +243,9 @@ const beforeList = computed(() => (data.value && !data.value.bundesrat.unread
   ? bundesratBeforeList(data.value.bundesrat.rows, { art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null, onlyOpen: onlyOpen.value, q: searchTerm.value })
   : null))
 
+/* The Volksbegehren before `VOLKSBEGEHREN_FIRST_GP`, which a period of XX or XXI does not hold. */
+const volksbegehrenBefore = computed(() => anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null }))
+
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
   description: ANLIEGEN_LIST_DE.lede,
@@ -332,6 +336,8 @@ useSeoMeta({
         <GapNote v-for="line in sortNotes" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in unreadLines" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-for="line in topicUnknownLines" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <!-- Not over the empty tab whose own sentence it is (`anliegenEmptyDe`). -->
+        <GapNote v-if="volksbegehrenBefore && empty?.title !== volksbegehrenBefore" :text="volksbegehrenBefore" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
           <template v-for="item in beforeList.items" :key="item.key">

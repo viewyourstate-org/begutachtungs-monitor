@@ -96,11 +96,17 @@ export interface AnliegenCommittee {
  * (144/PET XXIV) „Antrag auf Übermittlung an Volksanwaltschaft",
  * which the plenary then agreed to (§ 100c Abs. 3 GOG-NR). Forwarding to
  * the Bundesregierung, which the same paragraph allows, occurs nowhere in
- * the corpus and has no kind. „Abstandnahme von der weiteren Verhandlung"
- * (once, XXII) is no kind either: it stays unread and is said so.
+ * the corpus and has no kind.
+ *
+ * A fourth, `abstandnahme`: „Abstandnahme von der weiteren Verhandlung",
+ * the committee's decision to stop deliberating, with its vote (GP XIX to
+ * XXII; read since 12.12.2026, unread until then). It ends nothing by
+ * itself: in XX–XXII every one of the 19 items that carry it goes on to the
+ * Sammelbericht and the plenary taking note of it, so the plenary's step
+ * decides the item's end and state (`endOf`, `anliegenStateOf`).
  */
 export interface AnliegenDisposal {
-  kind: 'kenntnisnahme' | 'zuweisung' | 'volksanwaltschaft'
+  kind: 'kenntnisnahme' | 'zuweisung' | 'volksanwaltschaft' | 'abstandnahme'
   date: string
   /** The subject committee's name for a Zuweisung, else null. */
   to: string | null
@@ -159,7 +165,8 @@ export interface AnliegenResolution {
 }
 
 /** Where an item stands at the end of its record, from the stages alone. */
-export type AnliegenEnd = 'kenntnisnahme-ausschuss' | 'zuweisung' | 'volksanwaltschaft' | 'plenum' | 'uebernommen' | 'uebermittlung' | 'zurueckgezogen' | 'offen'
+/** `abstandnahme`: the committee's Abstandnahme with nothing after it in the record (only GP XIX, which the list does not offer; `endOf`). */
+export type AnliegenEnd = 'kenntnisnahme-ausschuss' | 'zuweisung' | 'volksanwaltschaft' | 'abstandnahme' | 'plenum' | 'uebernommen' | 'uebermittlung' | 'zurueckgezogen' | 'offen'
 
 /**
  * A Petition an den Bundesrat passed to the administration — „Übermittlung
@@ -365,6 +372,13 @@ export type AnliegenState =
    * Volksanwaltschaft did is not in the record.
    */
   | { kind: 'volksanwaltschaft'; date: string; agreed: boolean }
+  /**
+   * The committee's Abstandnahme von der weiteren Verhandlung, with no step
+   * of the plenary after it in the record: what the record says and no more
+   * (never „in Behandlung", which it contradicts, nor „ohne Erledigung",
+   * an absence the record cannot prove where it stops early, as in GP XIX).
+   */
+  | { kind: 'abstandnahme'; date: string }
   | { kind: 'volksbegehren-kenntnisnahme'; date: string }
   | { kind: 'bericht-zur-kenntnis'; date: string }
   | { kind: 'ohne-erledigung-periode-beendet' }

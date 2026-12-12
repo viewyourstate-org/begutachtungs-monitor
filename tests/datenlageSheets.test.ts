@@ -54,6 +54,18 @@ function findById(tree: unknown, id: string): Record<string, unknown>[] {
   return []
 }
 
+describe('the Anliegen an den Bund: from which period the monitor lists them', () => {
+  // Since 12.12.2026 the Petitionen and Bürgerinitiativen reach back to XX,
+  // the Volksbegehren still to XXII: each row says its own period.
+  it('says each row’s own first period, and why the XIX. is not listed', () => {
+    const petition = 'ab der XX. Gesetzgebungsperiode; in der XIX. enden die Verläufe des Parlaments beim Ausschuss'
+    expect(cell('petition', 'liste')).toEqual({ source: 'published', monitor: 'part', text: petition })
+    expect(cell('buergerinitiative', 'liste')).toEqual({ source: 'published', monitor: 'part', text: petition })
+    expect(cell('volksbegehren', 'liste')).toEqual({ source: 'published', monitor: 'part', text: 'ab der XXII. Gesetzgebungsperiode' })
+    expect(cell('volksbegehren', 'verlauf').text).toBe('vor der XXII. Gesetzgebungsperiode oft nur das Einlangen')
+  })
+})
+
 describe('the sheets of the page', () => {
   it('draws three, in the page\'s order, each row with a cell for every step in a phase', () => {
     expect(DATENLAGE_SHEETS).toEqual([DATENLAGE_DRAFT_SHEET, DATENLAGE_EU_SHEET, DATENLAGE_ANLIEGEN_SHEET])

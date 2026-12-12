@@ -45,6 +45,7 @@ import {
   ANLIEGEN_KIND_LABEL,
   ANLIEGEN_SECTION_DE,
   ANLIEGEN_FIRST_LIST_GP,
+  VOLKSBEGEHREN_FIRST_GP,
   anliegenArrivedInGp,
   anliegenCitation,
   anliegenIsBundesrat,
@@ -56,7 +57,7 @@ import {
 import { BUND_ANLIEGEN_PATH } from '#shared/utils/levelPaths'
 import { anliegenCitationDe, citeLineDe } from '#shared/utils/citations'
 import { CLUB_NAMES } from '#shared/utils/clubs'
-import { gpNameDe, gpOfDay, gpSpanLabelDe, gpWindow } from '#shared/utils/gp'
+import { gpNameDe, gpOfDay, gpSpanLabelDe, gpWindow, romanToInt } from '#shared/utils/gp'
 import { formatDateDe, formatNumberDe } from '#shared/utils/format'
 import { type CustomSpan, type DateWindow, customSpanOf, inDateWindow, orderedRange, windowDatesDe } from '#shared/utils/periodCalendar'
 import { matchesQuery } from '#shared/utils/textMatch'
@@ -329,6 +330,8 @@ const PLENARY_REPORT_NOTE = 'Der Nationalrat stimmt über den Bericht des Aussch
 /* Parliament's words: „Antrag auf Übermittlung an Volksanwaltschaft", „Antrag, der Übermittlung an die Volksanwaltschaft zuzustimmen". */
 const VOLKSANWALTSCHAFT_AGREED = 'An die Volksanwaltschaft übermittelt'
 const VOLKSANWALTSCHAFT_MOVED = 'Übermittlung an die Volksanwaltschaft beantragt'
+/* Parliament's words: „Abstandnahme von der weiteren Verhandlung" (GP XIX–XXII). */
+const ABSTANDNAHME = 'Von der weiteren Verhandlung Abstand genommen'
 const WINDOW_NOTE = 'Das Fenster hat keine Frist. Es schließt, wenn die Behandlung im Nationalrat endet.'
 /* Never shown so far: all 42 Petitionen an den Bundesrat are closed (15.11.2026). */
 const WINDOW_NOTE_BR = 'Das Fenster hat keine Frist. Es schließt, wenn die Behandlung im Bundesrat endet.'
@@ -608,7 +611,17 @@ function disposalFact(disp: NonNullable<AnliegenDetail['course']['disposal']>): 
     case 'kenntnisnahme': return { text: `Zur Kenntnis genommen am ${formatDateDe(disp.date)}` }
     case 'zuweisung': return { text: `An den ${disp.to ?? 'Fachausschuss'} weitergeleitet am ${formatDateDe(disp.date)}` }
     case 'volksanwaltschaft': return { text: `${VOLKSANWALTSCHAFT_MOVED} am ${formatDateDe(disp.date)}` }
+    case 'abstandnahme': return { text: `${ABSTANDNAHME} am ${formatDateDe(disp.date)}` }
   }
+}
+
+/**
+ * The title of the committee's row for its ending: „Erledigung", except for
+ * an Abstandnahme, which settles nothing by itself — the plenary takes note
+ * of the Sammelbericht after it — and is the committee's „Beschluss".
+ */
+function disposalRowTitle(disp: NonNullable<AnliegenDetail['course']['disposal']>): string {
+  return disp.kind === 'abstandnahme' ? 'Beschluss' : 'Erledigung'
 }
 
 /** The plenary's step on a Petition or a Bürgerinitiative: the Sammelbericht taken note of, or the Übermittlung an die Volksanwaltschaft agreed to. */
@@ -637,7 +650,7 @@ function petitionSteps(d: AnliegenDetail): Step[] {
     // A hearing is part of the deliberation; its source, the Sammelbericht, is linked in the Nationalrat's step only.
     rows: withHearing([
       ...row('beratung', 'Beratung', c ? [...assignedFact(c.assignedAt), ...sittingFacts(c), ...requestFacts(c)] : []),
-      ...row('erledigung', 'Erledigung', disp ? [disposalFact(disp), ...voteFacts(disp.vote, disp.majorityOnly)] : []),
+      ...row('erledigung', disp ? disposalRowTitle(disp) : 'Erledigung', disp ? [disposalFact(disp), ...voteFacts(disp.vote, disp.majorityOnly)] : []),
     ], ['beratung', 'erledigung'], d.hearings?.committee, disp?.report ?? null),
     section: true,
   }
@@ -990,6 +1003,7 @@ export function anliegenStateDe(state: AnliegenState): string {
     case 'weitergeleitet-bericht': return `An den ${state.committee} weitergeleitet, dort Bericht ${state.report}`
     case 'kenntnisnahme-ausschuss': return 'Im Ausschuss zur Kenntnis genommen'
     case 'volksanwaltschaft': return state.agreed ? VOLKSANWALTSCHAFT_AGREED : VOLKSANWALTSCHAFT_MOVED
+    case 'abstandnahme': return `Im Ausschuss: ${ABSTANDNAHME}`
     case 'volksbegehren-kenntnisnahme': return 'Vom Nationalrat zur Kenntnis genommen'
     case 'bericht-zur-kenntnis': return 'Bericht des Ausschusses vom Nationalrat zur Kenntnis genommen'
     case 'ohne-erledigung-periode-beendet': return 'Ohne Erledigung – Gesetzgebungsperiode beendet'
@@ -1123,6 +1137,7 @@ const GAPS_DE = {
   }),
   addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
   whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
+  whyAbstandnahme: 'warum der Ausschuss von der weiteren Verhandlung Abstand genommen hat. Der Verlauf nennt den Beschluss und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
   volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
   afterNationalrat: 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
 } as const
@@ -1131,7 +1146,7 @@ const GAPS_DE = {
  * Each gap with its reason (CLAUDE.md, „Say what cannot be shown, and
  * why"), at the step it qualifies (`at`; „last" for the course's last
  * section), each only where the item has the thing it is about: a reason
- * only after a Kenntnisnahme or a report, addressees only where a request
+ * only after a Kenntnisnahme, an Abstandnahme or a report, addressees only where a request
  * was adopted, the receiver's work only after an Übermittlung. In each
  * section in the order of its rows; what became of the item after the
  * course stands last.
@@ -1181,6 +1196,9 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenStepId | '
   if (subjectGap) add('fachausschuss', subjectGap.kind, subjectGap.text)
   if (course.disposal?.kind === 'kenntnisnahme') {
     add('ausschuss', 'outOfScope', GAPS_DE.whyNote)
+  }
+  if (course.disposal?.kind === 'abstandnahme') {
+    add('ausschuss', 'outOfScope', GAPS_DE.whyAbstandnahme)
   }
   // Agreed by the plenary, where the Übermittlung stands: the record ends
   // there (the Bundesrat's Übermittlung reads the same way).
@@ -1800,6 +1818,40 @@ const VB_COLLECTING = { before: 'Volksbegehren, die gerade Unterstützungserklä
  * a row could not be read, no emptiness is claimed: the sentence says what
  * could not be read.
  */
+/**
+ * Whether the view reaches before the first period from which Volksbegehren
+ * are followed (`VOLKSBEGEHREN_FIRST_GP`): since 12.12.2026 the list offers
+ * GP XX and XXI for their Petitionen and Bürgerinitiativen, and holds no
+ * Volksbegehren of them. A span of the reader's own reaches before it where
+ * it starts before that period's first day.
+ */
+export function anliegenReachesBeforeVolksbegehren(gp: string, spanFrom: string | null): boolean {
+  if (spanFrom !== null) {
+    const first = gpWindow(VOLKSBEGEHREN_FIRST_GP)?.from
+    return first !== undefined && spanFrom < first
+  }
+  const n = romanToInt(gp)
+  const first = romanToInt(VOLKSBEGEHREN_FIRST_GP)
+  return n !== null && first !== null && n < first
+}
+
+/** The Volksbegehren the list does not hold, said once („Nicht im Monitor"), in the words of a refused one's page (`notFollowedVolksbegehrenDe`). */
+export const ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE = gapDe(
+  'outOfScope',
+  `Volksbegehren vor der ${periodDe(VOLKSBEGEHREN_FIRST_GP)}; die Einträge des Parlaments zu ihnen sind zu lückenhaft für eine eigene Seite.`,
+)
+
+/**
+ * The line in the box's head where the view reaches before
+ * `VOLKSBEGEHREN_FIRST_GP` under „Alle" or the Volksbegehren's tab, else
+ * null: the rows of such a period hold no Volksbegehren, and the list must
+ * not read as if there were none.
+ */
+export function anliegenVolksbegehrenBeforeDe(view: { art: AnliegenArt; gp: string; spanFrom: string | null }): string | null {
+  if (view.art !== 'alle' && view.art !== 'volksbegehren') return null
+  return anliegenReachesBeforeVolksbegehren(view.gp, view.spanFrom) ? ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE : null
+}
+
 export function anliegenEmptyDe(
   rows: readonly AnliegenRow[],
   gp: string,
@@ -1813,6 +1865,12 @@ export function anliegenEmptyDe(
   const ofKind = rows.filter((r) => art === 'alle' || r.root.kind === art)
   if (onlyOpen && ofKind.some((r) => r.open === null)) {
     return { title: gapDe('unreadable', 'ob Unterstützung und Stellungnahme möglich sind.'), note: null, to: null }
+  }
+  /* No Volksbegehren in a view that reaches before the period they are
+   * followed from is the monitor's scope, never „kein Volksbegehren"
+   * (12.12.2026: the list reaches back to XX, the Volksbegehren to XXII). */
+  if (art === 'volksbegehren' && !ofKind.length && anliegenReachesBeforeVolksbegehren(gp, span?.from ?? null)) {
+    return { title: ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE, note: null, to: null }
   }
   /* Under a span of the reader's own the sentence names its days, never
    * „derzeit" or a period: the reader chose the days. */
@@ -1886,7 +1944,9 @@ function bundesratPointer(gp: string, facts: BundesratFacts | null): { note: str
  * back to the list's first day — the oldest period, or a span from that day
  * — they are named with a link each, never dropped in silence. Under „Alle"
  * and the Bundesrat's tab only, narrowed as the rows are („Nur offene", the
- * search). One of 42 on that day, 15/PET-BR of 10.04.1997.
+ * search). On that day one of 42, 15/PET-BR of 10.04.1997; since the list
+ * reaches back to GP XX (12.12.2026) it stands in that period, and none is
+ * older than the list.
  */
 export function bundesratBeforeList(
   rows: readonly AnliegenRow[],
@@ -2012,6 +2072,9 @@ export function anliegenRowStateWordsDe(state: AnliegenState): { short: string; 
       const text = state.agreed ? VOLKSANWALTSCHAFT_AGREED : VOLKSANWALTSCHAFT_MOVED
       return { short: text, label: text }
     }
+    case 'abstandnahme':
+      // Never a row so far: only GP XIX's records stop here, and the list does not offer XIX.
+      return { short: 'Im Ausschuss Abstand genommen', label: ABSTANDNAHME }
     case 'volksbegehren-kenntnisnahme':
       return { short: 'Zur Kenntnis genommen', label: 'Vom Nationalrat zur Kenntnis genommen' }
     case 'bericht-zur-kenntnis':

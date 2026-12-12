@@ -48,7 +48,7 @@
  * vitest imports it relatively).
  */
 import type { LandCode } from '../types'
-import { ANLIEGEN_FIRST_LIST_GP } from './anliegen'
+import { ANLIEGEN_FIRST_LIST_GP, VOLKSBEGEHREN_FIRST_GP } from './anliegen'
 import { SHY, type DatenlageCell } from './datenlageCell'
 import { datenlageAnliegenLinks } from './datenlageLinks'
 import type { DatenlageSheet, DatenlageSheetFigure, DatenlageSheetPhase, DatenlageSheetRow, DatenlageSheetStep } from './datenlageSheet'
@@ -154,9 +154,14 @@ type Cells = Readonly<Record<DatenlageAnliegenStep, DatenlageCell>>
 
 /* Texts several cells share, worded once. */
 const T = {
-  // ANLIEGEN_FIRST_LIST_GP: the oldest period the monitor's list offers (an older list
-  // would say states nobody checked); list 101 holds older periods too (AS, `ANLIEGEN_FILTERS`).
-  fromGp: `ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode`,
+  // ANLIEGEN_FIRST_LIST_GP: the oldest period the monitor's list offers for Petitionen and
+  // Bürgerinitiativen (an older list would say states nobody checked); list 101 holds older
+  // periods too (AS, `ANLIEGEN_FILTERS`). The XIX.'s records stop after the committee (no
+  // status, no sitting's number; 29 items, `pnpm corpus:anliegen -- --gp XIX`, 12.12.2026):
+  // the source's fact that keeps it out, said so the reader knows why.
+  petitionFromGp: `ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode; in der XIX. enden die Verläufe des Parlaments beim Ausschuss`,
+  // VOLKSBEGEHREN_FIRST_GP: where a Volksbegehren's record starts to carry its course.
+  volksbegehrenFromGp: `ab der ${VOLKSBEGEHREN_FIRST_GP}. Gesetzgebungsperiode`,
   // AV `presentersFact`; DA:44-47; until 08.12.2026 the club alone (UPV decision 6), since
   // then the member's name with it (docs/decisions/legal.md, „A holder of public office is named …").
   presenter: 'das Mitglied mit Namen und Klub',
@@ -231,7 +236,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
   petition: {
     // `ANLIEGEN_FIRST_LIST_GP`; DA:90-95; list 101, AS:1045-1055. The monitor's limit,
     // not the list's (the survey had `published`).
-    liste: { source: 'published', monitor: 'part', text: T.fromGp },
+    liste: { source: 'published', monitor: 'part', text: T.petitionFromGp },
     // AV:317-329 (`presentersFact`); DA:44-47; AS:17-24.
     wer: { source: 'published', monitor: 'all', text: T.presenter },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
@@ -242,7 +247,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     folge: { source: 'none', text: T.noLaw },
   },
   buergerinitiative: {
-    liste: { source: 'published', monitor: 'part', text: T.fromGp },
+    liste: { source: 'published', monitor: 'part', text: T.petitionFromGp },
     // AS:21-24; AV:14-15, 405; DA:44-46. The old block: „ist eine Privatperson und wird nie genannt".
     wer: { source: 'published', monitor: 'all', text: T.persons('die Erstunterzeichnerin oder der Erstunterzeichner ist eine Privatperson') },
     unterstuetzung: { source: 'published', monitor: 'all', text: T.electronic },
@@ -254,9 +259,9 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     folge: { source: 'none', text: T.noLaw },
   },
   volksbegehren: {
-    // AS:125-146 (`VOLKSBEGEHREN_FIRST_GP`, equal to `ANLIEGEN_FIRST_LIST_GP`); VB §5.1 (all 85
-    // in list 101); DA „Volksbegehren from GP XXII on".
-    liste: { source: 'published', monitor: 'part', text: T.fromGp },
+    // AS:125-146 (`VOLKSBEGEHREN_FIRST_GP`; older than `ANLIEGEN_FIRST_LIST_GP` since
+    // 12.12.2026); VB §5.1 (all 85 in list 101); DA „Volksbegehren from GP XXII on".
+    liste: { source: 'published', monitor: 'part', text: T.volksbegehrenFromGp },
     // VB §5.2, §5.5, §5.6 („private persons — their republication was not assessed"); AV:400-405.
     wer: { source: 'published', monitor: 'all', text: T.persons('die Bevollmächtigten sind Privatpersonen') },
     // Since 08.12.2026 the total, as the Bundeswahlbehörde found it, from the Beilage the
@@ -266,7 +271,7 @@ const BUND: Readonly<Record<'petition' | 'buergerinitiative' | 'volksbegehren' |
     unterstuetzung: { source: 'published', monitor: 'part', text: 'die Summe der gültigen Eintragungen aus der Beilage des Nationalrats; den Eintragungszeitraum führt das Bundesministerium für Inneres; im Nationalrat ist keine Unterstützung möglich' },
     // AS:125-132; VB §5.1 („Pre-1996 rows are skeletal"); UPV „Step 0" (15 with one stage,
     // GP X–XVIII; 6 without a plenary step, GP XX–XXI).
-    verlauf: { source: 'partial', monitor: 'all', text: `vor der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode oft nur das Einlangen` },
+    verlauf: { source: 'partial', monitor: 'all', text: `vor der ${VOLKSBEGEHREN_FIRST_GP}. Gesetzgebungsperiode oft nur das Einlangen` },
     // VB §2 and §6; `stellungnahmen.get.ts` (type `I`).
     stellungnahmen: { source: 'published', monitor: 'all', text: 'möglich seit 1. August 2021 (§ 23b GOG-NR)' },
     // AT:153-158; VB §5.2.
@@ -517,7 +522,7 @@ const SUMMARY: Readonly<Record<AnliegenRowKey, string>> = {
   'ep-petition': `${EP_PETITION_DE.linked}. ${EP_PETITION_DE.reason}`,
   petition: 'Der Monitor folgt Petitionen an den Nationalrat auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen sind die Liste der Gegenstände des Parlaments mit dem Verlauf jedes Gegenstands und die Liste der Beteiligungen mit den Zahlen der Unterstützungen und Stellungnahmen.',
   buergerinitiative: 'Der Monitor folgt parlamentarischen Bürgerinitiativen auf eigenen Seiten, solange der Nationalrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
-  volksbegehren: `Der Monitor folgt Volksbegehren ab der ${ANLIEGEN_FIRST_LIST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
+  volksbegehren: `Der Monitor folgt Volksbegehren ab der ${VOLKSBEGEHREN_FIRST_GP}. Gesetzgebungsperiode, für ihre Zeit im Nationalrat. Quellen wie bei der Petition an den Nationalrat; Unterstützung und Eintragung davor liegen beim Bundesministerium für Inneres.`,
   'petition-bundesrat': 'Der Monitor folgt Petitionen an den Bundesrat auf eigenen Seiten, solange der Bundesrat sie behandelt. Quellen wie bei der Petition an den Nationalrat.',
   bgld: `${LANDTAG_NOT_FOLLOWED} Der Landtag führt sie in einer Ansicht je Gesetzgebungsperiode.`,
   ktn: `${LANDTAG_NOT_FOLLOWED} Der Landtag hat kein Register; eine Petition steht im PDF der Sitzung, in der sie einlangt. Die Seiten des Landes schließen Programme in ihrer robots.txt aus.`,

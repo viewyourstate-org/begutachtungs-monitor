@@ -66,6 +66,7 @@ import type {
 } from '../../../shared/types'
 import {
   BUNDESRAT_PETITION_CITATION_RE,
+  VOLKSBEGEHREN_FIRST_GP,
   anliegenCanBeCarried,
   anliegenCitation,
   anliegenIsBundesrat,
@@ -152,14 +153,9 @@ export function assertAnliegenContent(content: AnliegenContent | null | undefine
   }
 }
 
-/**
- * The first period from which a Volksbegehren's page is true. Step 0
- * (15.11.2026, all 85 rows): 15 carry a single „Einlangen" stage (GP X to
- * XVIII) and 6 a committee report with no plenary step found (GP XX, XXI);
- * from GP XXII on the record carries the course. Before it, the address
- * answers with Parliament's link (and `NotFollowedData.anliegenFrom`).
- */
-export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
+// `VOLKSBEGEHREN_FIRST_GP` stands in shared/utils/anliegen.ts since
+// 12.12.2026 (here until then), so `/datenlage` can say each row's own
+// first period.
 
 /**
  * Whether the monitor has a page for the item: every Petition and
@@ -270,6 +266,14 @@ export function anliegenTitleOf(title: string | null | undefined): string {
   return (title ?? '').replace(PRESENTER_PHRASE, '').trim()
 }
 const NR_RESOLUTION_MOTION_STAGE = /^(\d+\.\s*Sitzung des Nationalrates)\s*:\s*Unselbständiger Entschließungsantrag der Abgeordneten\b/i
+/**
+ * A members' amendment in the plenary, of GP XX without the sitting before
+ * it: „Abänderungsantrag der Abgeordneten <Namen> und Genossen (AA-333)
+ * angenommen" (8/BI XX, 16.06.1998, on the subject committee's report). A
+ * group's act like `NR_MOTION_STAGE`: the record keeps the kind of step and
+ * its number, no name.
+ */
+const NR_AMENDMENT_STAGE = /^(?:(\d+\.\s*Sitzung des Nationalrates)\s*:\s*)?Abänderungsantrag der Abgeordneten\b.*?(\(\s*AA-\d+\s*\))(.*)$/
 
 /**
  * A stage cut to what may be kept: the addressee of a request for a
@@ -286,6 +290,11 @@ function reduceStageText(text: string): string {
   if (/überreicht vo[mn]\b/.test(plain)) return text.replace(PRESENTER_PHRASE, ' (gekürzt)')
   const motion = NR_MOTION_STAGE.exec(plain)
   if (motion?.[1] && motion[2]) return `${motion[1]}: Antrag der Abgeordneten (gekürzt) ${motion[2]}`
+  const amendment = NR_AMENDMENT_STAGE.exec(plain)
+  if (amendment?.[2]) {
+    const result = /\b(angenommen|abgelehnt)\b/.exec(amendment[3] ?? '')?.[1]
+    return `${amendment[1] ? `${amendment[1]}: ` : ''}Abänderungsantrag der Abgeordneten (gekürzt) ${amendment[2]}${result ? `<br><b>${result}</b>` : ''}`
+  }
   const resolutionMotion = NR_RESOLUTION_MOTION_STAGE.exec(plain)
   if (resolutionMotion?.[1]) return `${resolutionMotion[1]}: Unselbständiger Entschließungsantrag der Abgeordneten (gekürzt)`
   if (REQUEST_STAGE.test(plain)) {
@@ -412,7 +421,8 @@ type StageEvent =
 const SESSION_PREFIX = /^\d+\.\s*Sitzung des Nationalrates\s*:\s*/
 /** „Verfassungsausschuss:", „Unterausschuss des Unterrichtsausschusses :", „Besonderer Ausschuß zur …:". */
 const COMMITTEE_PREFIX = /^([^:]*?(?:ausschu(?:ss|ß)|Ausschu(?:ss|ß))[^:]*?)\s*:\s*/
-const SUBCOMMITTEE = /^Unterausschuss de[rs]\b/
+/** „Unterausschuss des …", and „Unterausschuß des Familienausschusses" of GP XX. */
+const SUBCOMMITTEE = /^Unterausschu(?:ss|ß) de[rs]\b/
 
 // Lines that are known and carry no fact the course keeps (step 0's
 // vocabulary, and GP XXII–XXIV's since 15.11.2026). Anchored on the whole
@@ -436,6 +446,10 @@ const IGNORED_WHOLE: readonly RegExp[] = [
   /^Auszugsweise Darstellung betreffend .+$/,
   /^Livestream zur Sitzung \(\d+\/VER\)$/,
   /^Mitteilung der auf Ersuchen des Ausschusses für Petitionen und Bürgerinitiativen erfolgten Zuweisung an den .+$/,
+  // A members' amendment in the plenary without its sitting (8/BI XX), raw
+  // and reduced (`NR_AMENDMENT_STAGE`): a step of the members, not of the
+  // item, as in `IGNORED_IN_SESSION`; the names are not read.
+  /^Abänderungsantrag der Abgeordneten\b.*\(\s*AA-\d+\s*\)(?:\s*(?:angenommen|abgelehnt)\b.*)?$/,
 ]
 // After „N. Sitzung des Nationalrates:".
 const IGNORED_IN_SESSION: readonly RegExp[] = [
@@ -447,6 +461,7 @@ const IGNORED_IN_SESSION: readonly RegExp[] = [
   // debate: steps of the members, not of the item; their names are not read.
   /^Antrag de[rs] Abgeordneten\b.*\(\s*\d+\/GO\s*\)/,
   /^Unselbständiger Entschließungsantrag der Abgeordneten\b/i,
+  /^Abänderungsantrag der Abgeordneten\b.*\(\s*AA-\d+\s*\)/,
   /^Wahl des besonderen Ausschusses\b/i,
 ]
 // After „<Ausschuss>:".
@@ -473,7 +488,8 @@ const DISPOSAL_KENNTNIS = /^Antrag, die (?:Petition|parlamentarische Bürgerinit
 // first missed every Zuweisung of GP XXV and counted 55 forwarded items as
 // „plenary only" (step 0).
 const DISPOSAL_ZUWEISUNG = /^Ersuchen an (?:den Präsidenten|die Präsidentin) um Zuweisung an den (.+?)(?:\s+(?:mehrstimmig|einstimmig|Einstimmig)\b.*)?$/
-const SAMMELBERICHT = /^Sammelbericht des Ausschusses für Petitionen und Bürgerinitiativen \((\d+\s*d\.B\.)\)$/
+/** „Sammelbericht des Ausschusses … (N d.B.)", and in capitals in GP XXI: „SAMMELBERICHT des Ausschusses … (302 d.B.)". */
+const SAMMELBERICHT = /^(?:Sammelbericht|SAMMELBERICHT) des Ausschusses für Petitionen und Bürgerinitiativen \((\d+\s*d\.B\.)\)$/
 /**
  * The same report as GP XXII–XXIV word it, the items listed in the line and
  * the Beilage at its end, all of it one link to „/gegenstand/<GP>/I/<N>":
@@ -485,6 +501,17 @@ const SAMMELBERICHT = /^Sammelbericht des Ausschusses für Petitionen und Bürge
  * Bürgerinitiativen Nr. … (1612 d.B.)" (15.11.2026, 1,100 records).
  */
 const SAMMELBERICHT_LISTED = /^(?:(?:Sammelbericht|SAMMELBERICHT)\s+(?:des Ausschusses für Petitionen und Bürgerinitiativen\s+)?(?:über die\s+)?)?Petitionen Nr\.\s[^()]*\((\d+\s*d\.B\.)\)$/
+/**
+ * The committee's decision to stop deliberating, GP XIX–XXII: „Abstandnahme
+ * von der weiteren Verhandlung", then the club vote, „mehrstimmig" or
+ * nothing, sometimes with „(im Sinne des) § 100b Abs. 1 GOG" after it.
+ * In XX–XXII each of the 19 items that carry it goes on to the Sammelbericht
+ * and the plenary's „Antrag, den Ausschussbericht zur Kenntnis zu nehmen"
+ * (12.12.2026): no end of its own (`endOf`).
+ */
+const DISPOSAL_ABSTANDNAHME = /^Abstandnahme von der weiteren Verhandlung$/
+/** The paragraph a GP XX Abstandnahme cites after its vote: a reference, not a remark on the vote (`readClubVote` would read it as one). */
+const GOG_100B = /\s*\((?:im Sinne des )?§ 100b Abs\. 1 GOG\)\s*$/
 /** The third way the committee ended an item (144/PET XXIV, the only one in GP XXII–XXVIII); the line carries no result. */
 const DISPOSAL_VOLKSANWALTSCHAFT = /^Antrag auf Übermittlung an (?:die )?Volksanwaltschaft$/
 /** The plenary's step on it: a vote on the Übermittlung, not on a report. */
@@ -562,6 +589,7 @@ function classifyStage(html: string): StageEvent {
     const zuweisung = DISPOSAL_ZUWEISUNG.exec(body)
     if (zuweisung?.[1]) return { t: 'disposal', kind: 'zuweisung', to: zuweisung[1].trim(), ...readClubVote(full) }
     if (DISPOSAL_VOLKSANWALTSCHAFT.test(body)) return { t: 'disposal', kind: 'volksanwaltschaft', to: null, ...readClubVote(full) }
+    if (DISPOSAL_ABSTANDNAHME.test(body)) return { t: 'disposal', kind: 'abstandnahme', to: null, ...readClubVote(full.replace(GOG_100B, '')) }
     const sammel = SAMMELBERICHT.exec(body) ?? SAMMELBERICHT_LISTED.exec(body)
     if (sammel?.[1] && !tail) return { t: 'sammelbericht', ref: reportRef(sammel[1], html) }
     const report = COMMITTEE_REPORT.exec(body)
@@ -653,7 +681,16 @@ export function rowCarriedFromOf(reference: AnliegenContent['reference'], kind: 
   return carriedFromOf(reference) ?? (namesPredecessor(reference) ? 'unread' : null)
 }
 
-/** `end`: carried over, else the plenary, else the committee's disposal, else open. */
+/**
+ * `end`: carried over, else the plenary, else the committee's disposal, else
+ * open. An Abstandnahme von der weiteren Verhandlung is followed by the
+ * plenary in every record of GP XX–XXII, so it is no end there; where the
+ * record stops after it (only GP XIX, whose records stop after the
+ * committee and which the list does not offer) the end is the committee's
+ * decision and nothing more: not „offen", which would read as still in
+ * deliberation or, after the period, as never decided, and not the
+ * plenary's step, which the record does not show.
+ */
 function endOf(course: Omit<AnliegenCourse, 'end'>): AnliegenEnd {
   if (course.carriedTo) return 'uebernommen'
   if (course.plenary) return 'plenum'
@@ -662,6 +699,7 @@ function endOf(course: Omit<AnliegenCourse, 'end'>): AnliegenEnd {
     case 'kenntnisnahme': return 'kenntnisnahme-ausschuss'
     case 'zuweisung': return 'zuweisung'
     case 'volksanwaltschaft': return 'volksanwaltschaft'
+    case 'abstandnahme': return 'abstandnahme'
   }
 }
 

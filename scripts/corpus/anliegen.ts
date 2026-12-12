@@ -11,7 +11,7 @@
  * last stage (14.11.2026). So the course is read from the stages, and this
  * script says which stage texts exist, how often, and how an item ends.
  *
- *     pnpm corpus:anliegen                       # XXII to the running period, all Volksbegehren, Bundesrat petitions
+ *     pnpm corpus:anliegen                       # XX to the running period, all Volksbegehren, Bundesrat petitions
  *     pnpm corpus:anliegen -- --gp XXVIII        # one period's Petitionen and Bürgerinitiativen
  *     pnpm corpus:anliegen -- --kind volksbegehren
  *     pnpm corpus:anliegen -- --lines 40         # how many vocabulary lines per kind
@@ -148,6 +148,8 @@ function shape(text: string): string {
     .replace(/\s+/g, ' ')
     .replace(/(Einholung einer Stellungnahme von) .*?( - (?:angenommen|abgelehnt))?$/i, '$1 <…>$2')
     .replace(/Antrag de[rs] Abgeordneten .*? (auf|betreffend)/i, 'Antrag der Abgeordneten <…> $1')
+    // „Abänderungsantrag der Abgeordneten <Namen> und Genossen (AA-333)" (8/BI XX).
+    .replace(/(Abänderungsantrag der Abgeordneten) .*?(\(\s*AA-)/i, '$1 <…> $2')
     .replace(/(antrag der Bundesr(?:äte|ätinnen|ätin|at)) .*? (auf|betreffend)/i, '$1 <…> $2')
     // The Bundesrat's rapporteur is named in the line („Berichterstattung
     // durch den Bundesrat …"): the shape, not who.

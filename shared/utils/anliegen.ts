@@ -69,20 +69,42 @@ export function anliegenArrivedInGp(arrivedAt: string | null, gp: string): boole
 }
 
 /**
- * The oldest period the list offers. The reader is measured on GP XXII to
- * XXVIII (`pnpm corpus:anliegen -- --gp …`, 15.11.2026: 1,100 Petitionen and
- * Bürgerinitiativen, one stage unread in XXII and one in XXV, 20 items of
- * XXII–XXIV read by hand against the record); an older period's list would
- * say states nobody checked. A page of an older item still answers (its
- * address is Parliament's).
- *
- * It equals `VOLKSBEGEHREN_FIRST_GP` (server/utils/parliament/anliegen.ts)
- * by measurement, not by definition: that one is where a Volksbegehren's
- * record starts to carry its course, this one where the reader was checked
- * over the Petitionen and Bürgerinitiativen. Two constants, so that moving
- * one does not move the other.
+ * The first period from which a Volksbegehren's page is true. Step 0
+ * (15.11.2026, all 85 rows): 15 carry a single „Einlangen" stage (GP X to
+ * XVIII) and 6 a committee report with no plenary step found (GP XX, XXI);
+ * from GP XXII on the record carries the course. Before it, the address
+ * answers with Parliament's link (and `NotFollowedData.anliegenFrom`).
+ * Here since 12.12.2026 (server/utils/parliament/anliegen.ts until then,
+ * which re-exports it), so `/datenlage` names it for the Volksbegehren.
  */
-export const ANLIEGEN_FIRST_LIST_GP = 'XXII'
+export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
+
+/**
+ * The oldest period the list offers. The reader is measured on GP XX to
+ * XXVIII (`pnpm corpus:anliegen -- --gp …`): XXII–XXVIII on 15.11.2026
+ * (1,100 Petitionen and Bürgerinitiativen, one stage unread in XXII and one
+ * in XXV, 20 items of XXII–XXIV read by hand against the record), XX and
+ * XXI on 12.12.2026 (85 and 132 items; one stage unread in XX, a Zuweisung
+ * to a third committee no other stage explains, 4/PET XX). An older
+ * period's list would say states nobody checked. A page of an older item
+ * still answers (its address is Parliament's).
+ *
+ * Not XIX: its 29 records carry no status, their committee sittings lack
+ * the sitting's number („auf Tagesordnung in der " and nothing after it),
+ * and they stop after the committee, while in XX–XXII every one of the 20
+ * items with an „Abstandnahme von der weiteren Verhandlung" goes on to the
+ * Sammelbericht and the plenary's „Antrag, den Ausschussbericht zur
+ * Kenntnis zu nehmen". XIX's records end early; a list of it would call
+ * items open or ended without a step that the record does not hold.
+ * XVIII and XVII hold no Petition or Bürgerinitiative in list 101 at all.
+ *
+ * Since 12.12.2026 it is older than `VOLKSBEGEHREN_FIRST_GP` (above,
+ * XXII): that one is where a
+ * Volksbegehren's record starts to carry its course, this one where the
+ * reader was checked over the Petitionen and Bürgerinitiativen. Two
+ * constants, each set by its own measurement.
+ */
+export const ANLIEGEN_FIRST_LIST_GP = 'XX'
 
 /** The periods the list offers, newest first: the running one down to `ANLIEGEN_FIRST_LIST_GP`. */
 export function anliegenListGps(currentGp: string): string[] {
@@ -251,7 +273,8 @@ export function anliegenRootOfHref(href: string | null | undefined): AnliegenRoo
  * period; forwarded to a subject committee (with its report, where one
  * stands — what the plenary did with it is not read); taken note of in the
  * committee; to be passed to the Volksanwaltschaft (agreed by the plenary,
- * or the committee's motion alone); a Volksbegehren taken note of by the Nationalrat; the plenary
+ * or the committee's motion alone); the committee's Abstandnahme where no
+ * plenary step follows it; a Volksbegehren taken note of by the Nationalrat; the plenary
  * took note of a report with no disposal read; open in a period that has
  * ended (`periodEnded`, never without it); otherwise in deliberation.
  *
@@ -292,6 +315,11 @@ export function anliegenStateOf(
       }
       case 'zuweisung':
         // Without a subject committee (never so far): the plenary's step below, else open.
+        break
+      case 'abstandnahme':
+        // The plenary's step on the Sammelbericht decides (every record of
+        // GP XX–XXII has one); without it, the committee's decision alone.
+        if (!course.plenary) return { kind: 'abstandnahme', date: disposal.date }
         break
     }
   }

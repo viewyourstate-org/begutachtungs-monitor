@@ -370,6 +370,46 @@ describe('anliegenParticipation — the door', () => {
   })
 })
 
+describe('an Abstandnahme von der weiteren Verhandlung (GP XIX–XXII, 12.12.2026)', () => {
+  const PB_OLD = 'Ausschuß für Petitionen und Bürgerinitiativen'
+  const stages = (extra: [string, string][]): AnliegenContent => ({
+    phase: [{ name: 'Ausschussberatungen NR', stages: [
+      ['28.01.1999', `Zuweisung an den ${PB_OLD}`],
+      ['19.03.1999', `${PB_OLD}: Abstandnahme von der weiteren Verhandlung<br>Dafür: SPÖ, ÖVP, L, GRÜNE, dagegen: F`],
+      ...extra,
+    ].map(([date, text]) => ({ date, text })) }],
+  })
+  const page = (content: AnliegenContent, periodEnded: boolean): AnliegenDetail =>
+    ({ ...assembleAnliegenDetail({ gp: 'XX', kind: 'petition', inr: 33 }, content, { statements: 0, support: null }), periodEnded })
+
+  // The committee's decision with its vote, in Parliament's words; the plenary decides the state.
+  it('shows the committee’s decision with its vote, and the plenary’s step as the state', () => {
+    const d = page(stages([
+      ['19.03.1999', `${PB_OLD}: <a href="/gegenstand/XX/I/1700">Sammelbericht des Ausschusses für Petitionen und Bürgerinitiativen (1700 d.B.)</a>`],
+      ['16.04.1999', '166. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE'],
+    ]), true)
+    expect(anliegenRail(d).map(line)).toEqual([
+      'Eingebracht [done] — ',
+      'Ausschuss für Petitionen und Bürgerinitiativen [done] — Von der weiteren Verhandlung Abstand genommen am 19.03.1999',
+      'Nationalrat* [done] — Sammelbericht 1700 d.B. am 16.04.1999 zur Kenntnis genommen',
+    ])
+    expect(section(anliegenSections(d).find((s) => s.id === 'ausschuss')!)).toContain(
+      'Beschluss: Von der weiteren Verhandlung Abstand genommen am 19.03.1999 · dafür: SPÖ, ÖVP, L, GRÜNE · dagegen: F',
+    )
+    expect(anliegenHeadline(d).text).toBe('Bericht des Ausschusses vom Nationalrat zur Kenntnis genommen')
+    expect(anliegenView(d).sections.find((s) => s.id === 'ausschuss')!.gaps.map(gapText)).toContain(
+      'Nicht im Monitor: warum der Ausschuss von der weiteren Verhandlung Abstand genommen hat. Der Verlauf nennt den Beschluss und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
+    )
+  })
+
+  // Nothing after it (only GP XIX's records): the decision itself, never „Ohne Erledigung".
+  it('says the committee’s decision alone where nothing follows it', () => {
+    const d = page(stages([]), true)
+    expect(d.course.end).toBe('abstandnahme')
+    expect(anliegenHeadline(d).text).toBe('Im Ausschuss: Von der weiteren Verhandlung Abstand genommen')
+  })
+})
+
 describe('anliegenCounts and the gaps', () => {
   // An unread count is „nicht lesbar", never 0; a Volksbegehren has no Unterstützungen line.
   it('says „nicht lesbar" for a count that was not read', () => {

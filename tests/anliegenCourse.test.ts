@@ -8,8 +8,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AnliegenRoot } from '../shared/types'
+import { VOLKSBEGEHREN_FIRST_GP } from '../shared/utils/anliegen'
 import {
-  VOLKSBEGEHREN_FIRST_GP,
   anliegenIsFollowed,
   assembleAnliegenDetail,
   assertAnliegenContent,
@@ -260,6 +260,102 @@ describe('readAnliegenCourse — the traps of step 0', () => {
   it('counts a Volksbegehren line on a Petition as unread', () => {
     const c = readAnliegenCourse(record([['11.07.2025', '39. Sitzung des Nationalrates: Erste Lesung']]), 'petition')
     expect(c.firstReading).toBeNull()
+    expect(c.unreadStages).toBe(1)
+  })
+})
+
+describe('readAnliegenCourse — the forms of GP XX and XXI (12.12.2026)', () => {
+  const PB_OLD = 'Ausschuß für Petitionen und Bürgerinitiativen'
+  const SAMMEL_444 = `<a href="/ausschuss/XXI/A-PB/1/00145">${PB}</a>: <a href="/gegenstand/XXI/I/444">SAMMELBERICHT des Ausschusses für Petitionen und Bürgerinitiativen (444 d.B.)</a>`
+
+  // GP XXI writes the report in capitals, and with „ : " where the committee's name is no link.
+  it('reads the Sammelbericht in capitals as the report of the disposal and of the plenary', () => {
+    for (const stage of [SAMMEL_444, `${PB} : <a href="/gegenstand/XXI/I/444">SAMMELBERICHT des Ausschusses für Petitionen und Bürgerinitiativen (444 d.B.)</a>`]) {
+      const c = readAnliegenCourse(record([
+        ['27.02.2001', `${PB}: Antrag, die Petition durch Kenntnisnahme im Ausschuss zu erledigen`],
+        ['27.02.2001', stage],
+        ['28.03.2001', '60. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: SPÖ, F, ÖVP, dagegen: GRÜNE'],
+      ]), 'petition')
+      const ref = { citation: '444 d.B.', url: 'https://www.parlament.gv.at/gegenstand/XXI/I/444' }
+      expect(c.unreadStages).toBe(0)
+      expect(c.disposal?.report).toEqual(ref)
+      expect(c.plenary?.report).toEqual(ref)
+    }
+  })
+
+  // The committee's decision to stop deliberating, in every shape its tail takes.
+  it('reads „Abstandnahme von der weiteren Verhandlung“ as the committee’s decision with its vote', () => {
+    const read = (tail: string) => readAnliegenCourse(record([['19.03.1999', `${PB_OLD}: Abstandnahme von der weiteren Verhandlung${tail}`]]), 'petition').disposal
+    expect(read('<br>Dafür: SPÖ, ÖVP, L, GRÜNE, dagegen: F')).toMatchObject({ kind: 'abstandnahme', date: '1999-03-19', to: null, vote: { for: ['SPÖ', 'ÖVP', 'L', 'GRÜNE'], against: ['F'] }, majorityOnly: false })
+    // „(im Sinne des) § 100b Abs. 1 GOG" after the vote cites the rule; it is no remark on the vote.
+    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (im Sinne des § 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'F', 'L', 'GRÜNE'], against: [] }, majorityOnly: false })
+    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (§ 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'F', 'L', 'GRÜNE'], against: [] } })
+    expect(read('<br>mehrstimmig (im Sinne des § 100b Abs. 1 GOG)')).toMatchObject({ kind: 'abstandnahme', vote: null, majorityOnly: true })
+    expect(read('')).toMatchObject({ kind: 'abstandnahme', vote: null, majorityOnly: false })
+  })
+
+  // In XX–XXII every Abstandnahme goes on to the Sammelbericht and the
+  // plenary: the plenary's step is the item's end, as after a Zuweisung.
+  it('ends an item with an Abstandnahme at the plenary that follows it', async () => {
+    const { anliegenStateOf } = await import('../shared/utils/anliegen')
+    const c = readAnliegenCourse(record([
+      ['19.03.1999', `${PB_OLD}: Abstandnahme von der weiteren Verhandlung<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: -`],
+      ['19.03.1999', `${PB_OLD}: <a href="/gegenstand/XX/I/1700">Sammelbericht des Ausschusses für Petitionen und Bürgerinitiativen (1700 d.B.)</a>`],
+      ['16.04.1999', '166. Sitzung des Nationalrates: Antrag, den Ausschussbericht zur Kenntnis zu nehmen, <b>angenommen</b><br>Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE'],
+    ]), 'petition')
+    expect(c.unreadStages).toBe(0)
+    expect(c.disposal).toMatchObject({ kind: 'abstandnahme', report: { citation: '1700 d.B.' } })
+    expect(c.end).toBe('plenum')
+    expect(anliegenStateOf({ gp: 'XX', kind: 'petition', inr: 32 }, c, true)).toEqual({ kind: 'bericht-zur-kenntnis', date: '1999-04-16' })
+  })
+
+  // Only GP XIX's records stop after it: the committee's decision and no more —
+  // neither „offen" (in deliberation, or ended undecided) nor the plenary's step.
+  it('says no more than the committee’s decision where the record stops after an Abstandnahme', async () => {
+    const { anliegenStateOf } = await import('../shared/utils/anliegen')
+    const c = readAnliegenCourse(record([['01.06.1995', `${PB_OLD}: Abstandnahme von der weiteren Verhandlung`]]), 'buergerinitiative')
+    expect(c.end).toBe('abstandnahme')
+    expect(endedWithPeriod(c, 'XIX', 'XXVIII')).toBe(false)
+    expect(anliegenStateOf({ gp: 'XIX', kind: 'buergerinitiative', inr: 3 }, c, false)).toEqual({ kind: 'abstandnahme', date: '1995-06-01' })
+  })
+
+  // „Unterausschuß" with „ß" (GP XX) is the subject committee's subcommittee as „Unterausschuss" is.
+  it('reads a subcommittee spelt with „ß“ as the subject committee’s', () => {
+    const c = readAnliegenCourse(record([
+      ['01.02.1999', `Zuweisung an den <a href="/a">${PB_OLD}</a>`],
+      ['09.03.1999', `${PB_OLD}: Ersuchen an den Präsidenten um Zuweisung an den <a href="/a">Familienausschuß</a><br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: -`],
+      ['10.03.1999', 'Zuweisung an den Familienausschuß'],
+      ['11.05.1999', '<a href="/a">Unterausschuß des Familienausschusses</a>: Vorbehandlung in der <a href="/s">1. Sitzung des Ausschusses</a>'],
+      ['08.06.1999', 'Unterausschuß des Familienausschusses: Vorbehandlung in der <a href="/s">2. Sitzung des Ausschusses</a><br>In der Sitzung vom 08.06.99 vertagt!'],
+      ['09.06.1999', 'Unterausschuß des Familienausschusses: Vorbehandlung abgeschlossen'],
+    ]), 'petition')
+    expect(c.unreadStages).toBe(0)
+    expect(c.subjectCommittee).toMatchObject({ name: 'Familienausschuß', assignedAt: '1999-03-10', lastSitting: '1999-06-08', adjourned: true, noEntry: false })
+  })
+
+  // A members' amendment in the plenary, without its sitting (8/BI XX): their
+  // step, not the item's, as their motions in a sitting; and no name is kept.
+  it('knows a members’ Abänderungsantrag in the plenary and keeps none of their names', () => {
+    const raw = record([['16.06.1998', 'Abänderungsantrag der Abgeordneten <a href="/person/1" target="_blank">Erste Abgeordnete</a>, <a href="/person/2" target="_blank">Zweiter Abgeordneter</a> und Genossen (<a href="/gegenstand/XX/AA/333">AA-333</a>)<br><b>angenommen</b><br>Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE']])
+    expect(readAnliegenCourse(raw, 'buergerinitiative').unreadStages).toBe(0)
+    const reduced = reduceAnliegenContent(raw)!
+    const text = reduced.phase![0]!.stages![0]!.text!
+    expect(text).toBe('Abänderungsantrag der Abgeordneten (gekürzt) (AA-333)<br><b>angenommen</b>')
+    expect(JSON.stringify(reduced)).not.toMatch(/Erste Abgeordnete|Zweiter Abgeordneter|\/person\//)
+    expect(readAnliegenCourse(reduced, 'buergerinitiative').unreadStages).toBe(0)
+  })
+
+  // 4/PET XX: a Zuweisung to a third committee on the day the plenary took
+  // note of the subject committee's report, which no other stage explains.
+  // Not the reader's to guess: it stays unread and the page says so.
+  it('leaves a Zuweisung to a committee neither the first nor the subject committee unread', () => {
+    const c = readAnliegenCourse(record([
+      ['06.03.1996', `Zuweisung an den <a href="/a">${PB_OLD}</a>`],
+      ['17.10.1996', `${PB_OLD}: Ersuchen an den Präsidenten um Zuweisung an den <a href="/a">Wirtschaftsausschuß</a>`],
+      ['24.10.1996', 'Zuweisung an den Wirtschaftsausschuß'],
+      ['07.07.1998', 'Zuweisung an den <a href="/a">Ausschuß für Arbeit und Soziales</a>'],
+    ]), 'petition')
+    expect(c.subjectCommittee?.name).toBe('Wirtschaftsausschuß')
     expect(c.unreadStages).toBe(1)
   })
 })

@@ -19,8 +19,8 @@ import { findPrecedingDraft } from './precedingDraft'
 import { routePathsWithin } from './routePathsService'
 import { assembleVorlageDetail, draftOfPreconst, pageKindOf, relatedItemsOf, relatedWithPages, type VorlageContent } from './vorlageDetailAssembly'
 import { EBR_DOKTYP, findBundesratObjection, lawOfEbr, type EbrContent } from './detailJson'
-import { anliegenPath } from '#shared/utils/anliegen'
-import { VOLKSBEGEHREN_FIRST_GP, volksbegehrenOfVorlage } from './anliegen'
+import { VOLKSBEGEHREN_FIRST_GP, anliegenPath } from '#shared/utils/anliegen'
+import { volksbegehrenOfVorlage } from './anliegen'
 
 export type VorlageRoot = ProcedureRoot & { ityp: 'I' | 'A' }
 

@@ -160,11 +160,12 @@ describe('known lines that carry no fact', () => {
     expect(anliegenHeadline(d)).toMatchObject({ kind: 'uebernommen', text: 'In die XXV. Gesetzgebungsperiode übernommen' })
   })
 
-  // Still unknown: „Abstandnahme von der weiteren Verhandlung" (once, XXII) is counted, not guessed.
-  it('counts „Abstandnahme von der weiteren Verhandlung“ as unread', () => {
+  // „Abstandnahme von der weiteren Verhandlung" (once in XXII, 9/BI) was counted unread until
+  // GP XX and XXI were read (12.12.2026): the committee's decision with its vote, no end of its own.
+  it('reads „Abstandnahme von der weiteren Verhandlung“ as the committee’s decision', () => {
     const c = readAnliegenCourse(record([['04.11.2003', `${PB}: Abstandnahme von der weiteren Verhandlung<br>Dafür: ÖVP, SPÖ, F, GRÜNE, dagegen: -`]]), 'buergerinitiative')
-    expect(c.disposal).toBeNull()
-    expect(c.unreadStages).toBe(1)
+    expect(c.disposal).toMatchObject({ kind: 'abstandnahme', date: '2003-11-04', vote: { for: ['ÖVP', 'SPÖ', 'F', 'GRÜNE'], against: [] } })
+    expect(c.unreadStages).toBe(0)
   })
 })
 

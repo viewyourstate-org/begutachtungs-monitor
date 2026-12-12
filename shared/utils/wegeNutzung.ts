@@ -21,7 +21,7 @@
  * its own scale, so the rows are not compared by height: 895 Initiativanträge
  * beside 43 Volksbegehren would read as a ranking of the ways.
  */
-import { ANLIEGEN_FIRST_LIST_GP, ANLIEGEN_SECTION_DE } from './anliegen'
+import { ANLIEGEN_SECTION_DE } from './anliegen'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
 import { gpSpanLabelDe, periodAgainstSource } from './gp'
@@ -44,11 +44,15 @@ export const WEGE_NUTZUNG_KINDS = [
 export type WegeNutzungKind = (typeof WEGE_NUTZUNG_KINDS)[number]
 
 /**
- * The first period counted: where the Anliegen list starts
- * (`ANLIEGEN_FIRST_LIST_GP`), so the section counts what that list shows,
- * Volksbegehren included. Moved with it, never on its own.
+ * The first period counted: where the Anliegen list started when the
+ * record was written (07.12.2026), so the section counted what that list
+ * showed, Volksbegehren included. Since 12.12.2026 the list reaches back to
+ * `ANLIEGEN_FIRST_LIST_GP` (XX) for Petitionen and Bürgerinitiativen; this
+ * stays at XXII until a new run of `pnpm corpus:wege-nutzung` counts XX and
+ * XXI for every kind, and the maintainer decides to show them (the
+ * Volksbegehren still start at XXII, `VOLKSBEGEHREN_FIRST_GP`).
  */
-export const WEGE_NUTZUNG_FIRST_GP = ANLIEGEN_FIRST_LIST_GP
+export const WEGE_NUTZUNG_FIRST_GP = 'XXII'
 
 export interface WegeNutzungPeriod {
   gp: string

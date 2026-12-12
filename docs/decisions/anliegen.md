@@ -75,7 +75,20 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   ways: Kenntnisnahme im Ausschuss, Zuweisung an einen Fachausschuss, and,
   once in 1,100 items (144/PET XXIV), Übermittlung an die Volksanwaltschaft,
   which the plenary agrees to. Forwarding to the Bundesregierung occurs
-  nowhere and has no step.
+  nowhere and has no step. In GP XIX–XXII the committee also decided
+  „Abstandnahme von der weiteren Verhandlung" (12.12.2026; 20 items in
+  XX–XXII, unread until then): its decision with the vote, shown in
+  Parliament's words („Von der weiteren Verhandlung Abstand genommen am …",
+  row „Beschluss"), and no end of its own: every one goes on to the
+  Sammelbericht and the plenary taking note of it, which gives the item's
+  end and state, as after a Zuweisung. Where a record stops after it (GP
+  XIX only, not listed) the state is the committee's decision and no more,
+  never „In Behandlung" (which it contradicts) or „Ohne Erledigung" (an
+  absence a record that ends early cannot prove). The „(im Sinne des) §
+  100b Abs. 1 GOG" after its vote cites the rule and is no remark on the
+  vote. A members' Abänderungsantrag in the plenary (8/BI XX, without its
+  sitting) is their step, not the item's, like their motions in a sitting,
+  and the reduced record keeps it without their names.
 - **Framing.** The step is named in Parliament's words („zur Kenntnis
   genommen") and no sentence weighs it. No tally of outcomes anywhere, the
   list sorts by the last step and never by outcome, every closed state has
@@ -153,9 +166,10 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   one list counts the same petitions one way, as `/laender/alle` files a Land's
   draft by the Bund's period. An empty tab says the period holds none and
   points to the period of the newest one (the running period has none; the
-  newest arrived on 05.04.2024). One arrived before the list's first
-  period (15/PET-BR, 10.04.1997); where the list reaches back to that
-  first day it is named with its link („Nicht im Monitor"). In the running
+  newest arrived on 05.04.2024). One whose day lies before the list's
+  first period is named with its link where the list reaches back to that
+  first day („Nicht im Monitor"); 15/PET-BR (10.04.1997) was the one until
+  the list reached back to GP XX (12.12.2026), and now stands in XX. In the running
   period an older one that is still open stands too, under both tabs and
   in the count of `/bund`'s heading (the homepage's door's until
   10.12.2026), and the count line says how many came from an
@@ -196,12 +210,30 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   since 10.12.2026 (`BUND_ANLIEGEN_PATH`; `/anliegen` until then, which now
   answers 301), and an Anliegen's page keeps `/anliegen/<gp>/<kind>/<nr>`
   (`ANLIEGEN_PATH`, the base of single pages only).
-- **The list offers GP XXII to the running period** (15.11.2026), the
-  periods the reader is measured on; there the Sammelbericht is a stage of
-  its own in five spellings („Sammelbericht über die Petitionen Nr. … (N
-  d.B.)"). In an ended period „Nur offene" is
-  unavailable and says why, and the records take the long TTL of settled
-  periods.
+- **The list offers GP XX to the running period** (12.12.2026; XXII from
+  15.11.2026), the periods the reader is measured on; there the
+  Sammelbericht is a stage of its own in six spellings („Sammelbericht über
+  die Petitionen Nr. … (N d.B.)", GP XXI's „SAMMELBERICHT des Ausschusses …
+  (N d.B.)"). XX and XXI read with one stage unread in 217 items (4/PET XX:
+  a Zuweisung to a third committee on the day the plenary took note of the
+  subject committee's report, which no other stage explains; the page says
+  a step could not be read). **Not XIX:** its 29 records carry no status,
+  their committee sittings lack the sitting's number, and they stop after
+  the committee, while in XX–XXII every item with an Abstandnahme goes on
+  to the Sammelbericht and the plenary; its records end early, and a list
+  of it would call items open or ended on steps the record does not hold.
+  XVIII and XVII hold no Petition or Bürgerinitiative in list 101. The
+  Volksbegehren keep their own first period (XXII, `VOLKSBEGEHREN_FIRST_GP`;
+  equal to the list's until 12.12.2026), and `/datenlage` names each
+  row's. A view of XX or XXI under „Alle" says so in the box's head, and
+  the Volksbegehren's tab there says it in place of „kein Volksbegehren"
+  („Nicht im Monitor: Volksbegehren vor der XXII. Gesetzgebungsperiode; …",
+  `anliegenVolksbegehrenBeforeDe`). `/zahlen`'s count of the ways keeps
+  XXII as its first period (`WEGE_NUTZUNG_FIRST_GP`, moved with the list
+  until then): its record counts XXII on, and XX and XXI wait for a new
+  run and the maintainer's decision. In an ended period „Nur offene" is unavailable and says why, and
+  the records take the long TTL of settled periods (`-settled-v6` since
+  12.12.2026: the reducer cuts the names of a members' Abänderungsantrag).
 - **Members of the Nationalrat are cut from the record where no page
   names them,** not only private persons: their names stand in their
   motions („Antrag der Abgeordneten …", a group's act) and in two titles
@@ -403,6 +435,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
 | When the window closes | closed on exactly the 21 whose Kenntnisnahme the plenary has taken note of; open on all 8 forwarded | 65 items, GP XXVIII · 15.11.2026 |
 | Requests of the committee for a statement | 1,796, addressee free text, 222 with a person behind „;" | 616 items · 15.11.2026 |
 | Stages the reader does not recognise | 2 of 1,100 Petitionen and Bürgerinitiativen of GP XXII–XXVIII („Abstandnahme von der weiteren Verhandlung", „Änderung der Vorlage"), 4 of 85 Volksbegehren | whole corpus · 15.11.2026 |
+| The same, GP XX and XXI, before and after the forms of 12.12.2026 were read | before: XX 67 of 85 items fully read, XXI 113 of 132; after: XX 84 of 85 (one Zuweisung to a third committee, 4/PET XX), XXI 132 of 132; XXII 124 of 124 (its Abstandnahme read) | `pnpm corpus:anliegen -- --gp XX`, `XXI`, `XXII` · 12.12.2026 |
+| An Abstandnahme von der weiteren Verhandlung and what follows | 20 items in XX–XXII (14, 5, 1), every one with the Sammelbericht and the plenary taking note; 7 in XIX, none with anything after it | records in `.cache/anliegen` · 12.12.2026 |
 | Names in anything assembled or cached, all periods and kinds | 0 of 1,427 named and 20,179 linked persons | 1,227 records · 15.11.2026 |
 | Speakers in the reduced record and the detail | every speech whose cell links `/person/<n>` named (all of them in the cache); a cell without that link names nobody; the reduced record reads to the same debates and articles as Parliament's on 1,181 of 1,181 | 1,181 records with a Verlauf · 08.12.2026 |
 | Erstunterzeichner names in anything assembled or cached | 0 of 300 | 701 records · 15.11.2026 |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { VOLKSBEGEHREN_FIRST_GP, volksbegehrenOfVorlage } from '../server/utils/parliament/anliegen'
+import { volksbegehrenOfVorlage } from '../server/utils/parliament/anliegen'
 import { pageKindOf } from '../server/utils/parliament/vorlageDetailAssembly'
-import { anliegenPath } from '../shared/utils/anliegen'
+import { VOLKSBEGEHREN_FIRST_GP, anliegenPath } from '../shared/utils/anliegen'
 import { BUND_ANLIEGEN_PATH } from '../shared/utils/levelPaths'
 import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe } from '../app/utils/notFollowed'
 

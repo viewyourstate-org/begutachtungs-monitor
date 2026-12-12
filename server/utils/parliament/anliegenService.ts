@@ -24,6 +24,7 @@
  */
 import type { AnliegenCounts, AnliegenDetail, AnliegenHearings, AnliegenKind, AnliegenListResponse, AnliegenRoot, AnliegenRow, NotFollowedData } from '#shared/types'
 import {
+  VOLKSBEGEHREN_FIRST_GP,
   ANLIEGEN_NR_KINDS,
   BUNDESRAT_SEGMENT,
   anliegenArrivedInGp,
@@ -47,7 +48,6 @@ import {
 } from '../upstream/parliament'
 import {
   ANLIEGEN_FILTERS,
-  VOLKSBEGEHREN_FIRST_GP,
   anliegenIsFollowed,
   assembleAnliegenDetail,
   anliegenListEntryOf,
@@ -290,7 +290,11 @@ const getAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
  */
 const getSettledAnliegenRecord = defineCachedFunction(readAnliegenRecord, {
   // v2 since 15.11.2026, v3 to v5 since 08.12.2026: see `anliegen-gegenstand-v6`.
-  name: 'anliegen-gegenstand-settled-v5',
+  // v6 since 12.12.2026: a members' „Abänderungsantrag der Abgeordneten …"
+  // (8/BI XX) is kept without their names (`NR_AMENDMENT_STAGE`); entries
+  // before kept them whole. Only ended periods carry the form, so the
+  // running period's leaf keeps its name.
+  name: 'anliegen-gegenstand-settled-v6',
   base: DERIVED_CACHE,
   getKey: (gp: string, ityp: string, inr: number) => `${gp}-${ityp}-${inr}`,
   ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S),
