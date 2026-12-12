@@ -251,8 +251,8 @@ describe('the Übermittlung an die Volksanwaltschaft — the committee’s third
     ])
     // Where the Übermittlung stands, the Nationalrat's section, the gap of what followed it.
     expect(view.sections.find((s) => s.id === 'nationalrat')!.gaps.map(gapText)).toEqual([
-      'Nicht veröffentlicht: was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
-      'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
+      'Nicht veröffentlicht: was sie mit dem Anliegen getan hat; der Verlauf des Parlaments endet mit der Übermittlung.',
+      'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
     ])
     // A Kenntnisnahme's gap is not this item's.
     expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('zur Kenntnis genommen hat')
@@ -340,10 +340,10 @@ describe('a count Parliament did not record in the period (12.12.2026)', () => {
     const view = anliegenView(d)
     const eingebracht = view.sections.find((s) => s.id === 'eingebracht')!
     expect(eingebracht.rows.map((r) => r.key)).not.toContain('support')
-    expect(eingebracht.gaps.map(gapText)).toContain('Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.')
+    expect(eingebracht.gaps.map(gapText)).toContain('Nicht veröffentlicht: das Parlament verzeichnet elektronische Unterstützungen erst ab der XXIV. Gesetzgebungsperiode.')
     // XXII records Stellungnahmen: its 0 is a count and stands.
     expect(view.sections.flatMap((s) => s.rows).find((r) => r.key === 'statements')?.facts).toEqual([{ text: '0' }])
-    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('Stellungnahmen verzeichnet')
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('verzeichnet sie erst')
   })
 
   it('keeps a count above 0 from such a period', () => {
@@ -356,7 +356,7 @@ describe('the sentence on Stellungnahmen not recorded stands where they are coun
   it('in the committee\'s section of an item of GP XXI', () => {
     const d = { ...assembleAnliegenDetail({ gp: 'XXI', kind: 'petition', inr: 47 }, content('XXII-PET-47'), { statements: 0, support: 0 }), periodEnded: true }
     const view = anliegenView(d)
-    const at = view.sections.find((s) => s.gaps.map(gapText).some((t) => t.includes('Stellungnahmen verzeichnet')))
+    const at = view.sections.find((s) => s.gaps.map(gapText).some((t) => t.includes('verzeichnet sie erst')))
     expect(at?.id).toBe(view.statementsAt)
     expect(view.sections.flatMap((s) => s.rows).some((r) => r.key === 'statements')).toBe(false)
   })

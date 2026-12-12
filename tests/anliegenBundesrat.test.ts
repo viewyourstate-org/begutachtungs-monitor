@@ -148,8 +148,8 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
     ])
     // Where the Übermittlung stands, the committee's section closes the course: what followed it.
     expect(anliegenSections(detail(56)).map((s) => s.gaps.map(gapText))).toEqual([[], [
-      'Nicht veröffentlicht: was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
-      'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
+      'Nicht veröffentlicht: was sie mit der Petition getan hat; der Verlauf des Parlaments endet mit der Übermittlung.',
+      'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
     ]])
   })
 
@@ -170,9 +170,9 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
     ])
     // The report's reason in the committee's section, what came after in the Bundesrat's.
     expect(anliegenSections(detail(28)).map((s) => [s.id, s.gaps.map(gapText)])).toEqual([
-      ['eingebracht', []],
-      ['ausschuss', ['Nicht im Monitor: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.']],
-      ['bundesrat', ['Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.']],
+      ['eingebracht', ['Nicht veröffentlicht: das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.']],
+      ['ausschuss', ['Nicht im Monitor: der Verlauf nennt nur den Bericht und die Abstimmung über ihn; den Bericht liest der Monitor nicht aus.']],
+      ['bundesrat', ['Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.']],
     ])
   })
 
@@ -216,7 +216,7 @@ describe('the page of a Petition an den Bundesrat', () => {
     expect(v.identity).toEqual({ kind: 'Petition an den Bundesrat', rest: '56/PET-BR/2024' })
     expect(v.railLabel).toBe('Die Petition im Bundesrat')
     expect(v.statementsHeading).toBe('Stellungnahmen an den Bundesrat')
-    expect(v.documentsNote).toBeNull()
+    expect(v.sections.flatMap((s) => s.gaps).some((g) => g.title === 'Dokumente')).toBe(false)
     expect(anliegenView(detail(28)).headline.text).toBe('Bericht des Ausschusses vom Bundesrat zur Kenntnis genommen')
   })
 
@@ -240,11 +240,12 @@ describe('the page of a Petition an den Bundesrat', () => {
     expect(statement.expectation).toBeNull()
   })
 
-  // „Keine Veröffentlichung der Dokumente": the page says so and lists none.
+  // „Keine Veröffentlichung der Dokumente": a row of the Einbringung's frame says so, and none are listed.
   it('says the documents are not published, and lists none', () => {
     const d = detail(28)
     expect(d.documents).toEqual([])
-    expect(anliegenView(d).documentsNote).toBe('Nicht veröffentlicht: die Dokumente dieser Petition.')
+    const gap = anliegenView(d).sections.find((s) => s.id === 'eingebracht')!.gaps.find((g) => g.title === 'Dokumente')
+    expect(gap && gapText(gap)).toBe('Nicht veröffentlicht: das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.')
   })
 
   // An addressee outside the strict shape is never passed through.
@@ -360,8 +361,8 @@ describe('a count Parliament did not record (12.12.2026)', () => {
     const view = anliegenView(d)
     const rows = view.sections.flatMap((s) => s.rows.map((r) => r.key))
     expect(rows).not.toContain('support')
-    expect(view.sections.flatMap((s) => s.gaps.map(gapText))).toContain('Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.')
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText))).toContain('Nicht veröffentlicht: das Parlament verzeichnet elektronische Unterstützungen erst ab der XXIV. Gesetzgebungsperiode.')
     // XXIII records Stellungnahmen: the 0 is a count.
-    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('Stellungnahmen verzeichnet')
+    expect(view.sections.flatMap((s) => s.gaps.map(gapText)).join(' ')).not.toContain('verzeichnet sie erst')
   })
 })

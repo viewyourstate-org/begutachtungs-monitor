@@ -35,13 +35,13 @@ function allGaps(v: AnliegenView): string[] {
   return [...v.sections.flatMap((s) => s.gaps.map(gapText)), ...(v.unreadStages ? [gapText(v.unreadStages)] : [])]
 }
 
-const AFTER_NR = 'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'
-const AFTER_BR = 'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.'
-const WHY_NOTE = 'Nicht im Monitor: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.'
-const WHY_REPORT = 'Nicht im Monitor: warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.'
-const WHOM = 'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.'
-const VA = 'Nicht veröffentlicht: was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'
-const ADMIN = 'Nicht veröffentlicht: was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.'
+const AFTER_NR = 'Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'
+const AFTER_BR = 'Nicht veröffentlicht: was aus der Petition nach dem Bundesrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.'
+const WHY_NOTE = 'Nicht im Monitor: der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.'
+const WHY_REPORT = 'Nicht im Monitor: der Verlauf nennt nur den Bericht und die Abstimmung über ihn; den Bericht liest der Monitor nicht aus.'
+const WHOM = 'Nicht im Monitor: das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.'
+const VA = 'Nicht veröffentlicht: was sie mit dem Anliegen getan hat; der Verlauf des Parlaments endet mit der Übermittlung.'
+const ADMIN = 'Nicht veröffentlicht: was sie mit der Petition getan hat; der Verlauf des Parlaments endet mit der Übermittlung.'
 /** Since 08.12.2026 a station of its own with a row saying where it stands, no longer a gap sentence (`registrationStep`). */
 const VB_SUPPORT_ROW = 'ROW:ergebnis'
 
@@ -74,7 +74,7 @@ describe('each gap stands in the section of its step', () => {
     const d = detail('XXVIII-I-2')
     const url = 'https://www.parlament.gv.at/dokument/XXVIII/I/2/fnameorig_1658103.html'
     const gaps = gapsBySection(anliegenView({ ...d, wortlautUnreadable: { reason: 'no-boundary', url } }))
-    expect(gaps.eingebracht).toEqual(['Nicht lesbar: der Wortlaut dieses Volksbegehrens; er steht in der Beilage.'])
+    expect(gaps.eingebracht).toEqual(['Nicht lesbar: er steht in der Beilage.'])
     expect(gapsBySection(anliegenView(d)).eingebracht).toBeUndefined()
   })
 
@@ -97,9 +97,16 @@ describe('each gap stands in the section of its step', () => {
   it('Petition an den Bundesrat: the Übermittlung’s and the report’s gaps in the committee’s section', () => {
     // 56/PET-BR/2024 and 22/PET-BR/2008: übermittelt — the committee's section closes the course.
     expect(gapsBySection(anliegenView(detail('BR-PET-BR-56')))).toEqual({ ausschuss: [ADMIN, AFTER_BR] })
-    expect(gapsBySection(anliegenView(detail('BR-PET-BR-22')))).toEqual({ ausschuss: [ADMIN, AFTER_BR] })
+    expect(gapsBySection(anliegenView(detail('BR-PET-BR-22')))).toEqual({
+      eingebracht: ['Nicht veröffentlicht: das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.'],
+      ausschuss: [ADMIN, AFTER_BR],
+    })
     // 28/PET-BR/2011: a report, taken note of by the Bundesrat.
-    expect(gapsBySection(anliegenView(detail('BR-PET-BR-28')))).toEqual({ ausschuss: [WHY_REPORT], bundesrat: [AFTER_BR] })
+    expect(gapsBySection(anliegenView(detail('BR-PET-BR-28')))).toEqual({
+      eingebracht: ['Nicht veröffentlicht: das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.'],
+      ausschuss: [WHY_REPORT],
+      bundesrat: [AFTER_BR],
+    })
   })
 
   // Each gap only where the item has what it is about.

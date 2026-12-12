@@ -130,12 +130,24 @@ export interface AnliegenRailRow {
  * /rechtslage on 04.12.2026, because it stood far from the facts it
  * qualified).
  */
-export interface AnliegenGap extends AnliegenFact {
+/** A gap sentence: its lead word's kind and its text after it. */
+export interface AnliegenGapNote extends AnliegenFact {
   kind: GapKind
 }
 
+/** A gap of a section, which stands as a row of its frame. */
+export interface AnliegenGap extends AnliegenGapNote {
+  /**
+   * The row it stands as in the section's frame (12.12.2026, maintainer):
+   * named after what is missing, its value the gap sentence with its lead
+   * word, so it stands at the facts it qualifies instead of under the
+   * credit line.
+   */
+  title: string
+}
+
 /** A gap sentence as plain text, lead word first — what a screen reader and a test read. */
-export function gapText(g: AnliegenGap): string {
+export function gapText(g: AnliegenGapNote): string {
   return gapDe(g.kind, factText(g))
 }
 
@@ -171,14 +183,16 @@ export interface AnliegenStationSection {
   /**
    * A sentence that explains the step rather than reports it (what the
    * plenary votes on, the rule behind an Übermittlung, a committee without
-   * an entry): its own line under the rows. Null where the step has none.
+   * an entry). Null where the step has none.
    */
   note: string | null
+  /** The row the note explains, under which it stands; null: its own line under the rows. */
+  noteAfter: string | null
   /**
-   * What this step leaves unshown, each with its reason: under the step's
-   * facts and credit line, before its documents and Stellungnahmen
-   * (`anliegenSectionGaps`). The last of the course's sections carries
-   * what became of the item after it.
+   * What this step leaves unshown, each with its reason, as rows of the
+   * step's frame after its facts (`anliegenSectionGaps`, `AnliegenGap.title`).
+   * The last of the course's sections carries what became of the item
+   * after it.
    */
   gaps: AnliegenGap[]
   /**
@@ -269,8 +283,6 @@ export interface AnliegenView {
   railLabel: string
   /** The statements section's heading: „an den Nationalrat", for a Petition an den Bundesrat „an den Bundesrat". */
   statementsHeading: string
-  /** „Keine Veröffentlichung der Dokumente": the documents section says so and lists none; null otherwise. */
-  documentsNote: string | null
   rail: AnliegenRailRow[]
   /** One per step reached that has more to say than its rail row, in the rail's order. */
   sections: AnliegenStationSection[]
@@ -288,7 +300,7 @@ export interface AnliegenView {
    * it closes the state card under the rail (`ProcedureCard` `#footer`), as
    * the EU Citizens' Initiative's unknown steps do. Null where none.
    */
-  unreadStages: AnliegenGap | null
+  unreadStages: AnliegenGapNote | null
   seo: { title: string; description: string; ogTitle: string }
 }
 
@@ -313,7 +325,6 @@ export const ANLIEGEN_PAGE_DE = {
   wortlautHeading: 'Wortlaut',
   /** The credit line's item: the document the Wortlaut was read from. */
   wortlautSource: 'Beilage',
-  documentsWithheld: gapDe('notPublished', 'die Dokumente dieser Petition.'),
   statementsHeading: 'Stellungnahmen an den Nationalrat',
   statementsHeadingBundesrat: 'Stellungnahmen an den Bundesrat',
   statementsFailed: 'die Stellungnahmen. Sie stehen',
@@ -466,6 +477,8 @@ interface Step {
   rows: AnliegenSectionRow[]
   /** `AnliegenStationSection.note`. */
   note?: string
+  /** `AnliegenStationSection.noteAfter`. */
+  noteAfter?: string
   section: boolean
 }
 
@@ -677,6 +690,7 @@ function petitionSteps(d: AnliegenDetail): Step[] {
       ...resolutionRow(course.resolutions.filter((r) => !withSubject(r)), true),
     ],
     note: pl && pl.kind !== 'uebermittlung-zugestimmt' ? PLENARY_REPORT_NOTE : undefined,
+    noteAfter: 'beschluss',
     section: true,
   }
 
@@ -801,6 +815,7 @@ function bundesratSteps(d: AnliegenDetail): Step[] {
     summary: ending ? [plain(ending)] : assignedFact(c?.assignedAt ?? null, c?.reassignedFrom != null),
     rows: [...row('beratung', 'Beratung', deliberation), ...row('erledigung', 'Erledigung', ending ? [ending] : [])],
     note: course.transmission ? BR_TRANSMISSION_NOTE : undefined,
+    noteAfter: 'erledigung',
     section: true,
   }
 
@@ -935,6 +950,7 @@ export function anliegenSections(d: AnliegenDetail, placed: PlacedCourse = place
     heading: s.name,
     rows: s.rows,
     note: s.note ?? null,
+    noteAfter: s.noteAfter ?? null,
     gaps: [] as AnliegenGap[],
     credit: sectionCredit(d, s.id),
     record: s.record,
@@ -1134,9 +1150,10 @@ function rowCountState(r: AnliegenRow, which: AnliegenCountKey): AnliegenCountSt
 
 /**
  * The sentence for a count Parliament did not record yet in a period
- * (`ANLIEGEN_COUNT_FIRST_GP`), on the item's page and once in the list's
- * head: „Nicht veröffentlicht", since the record holds a 0 for something
- * it never counted.
+ * (`ANLIEGEN_COUNT_FIRST_GP`), once in the list's head: „Nicht
+ * veröffentlicht", since the record holds a 0 for something it never
+ * counted. The item's page says it as the count's row
+ * (`COUNT_UNRECORDED_ROW_DE`).
  */
 const COUNT_UNRECORDED_DE: Readonly<Record<AnliegenCountKey, string>> = {
   support: `elektronische Unterstützungen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`,
@@ -1159,20 +1176,30 @@ function statementsCountRow(d: AnliegenDetail): AnliegenSectionRow[] {
 
 /** The page's gap sentences after their lead word (`anliegenSectionGaps`), as copy a second language can replace. */
 const GAPS_DE = {
-  administration: 'was die Verwaltung mit der Petition getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
-  whyReport: 'warum der Ausschuss so berichtet hat. Der Verlauf nennt den Bericht und die Abstimmung über ihn, keinen Grund; den Bericht liest der Monitor nicht aus.',
-  afterBundesrat: 'was aus der Petition nach dem Bundesrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.',
-  wortlautUnreadable: (href: string): AnliegenFact => ({
-    text: 'der Wortlaut dieses Volksbegehrens; er steht in der ',
+  administration: { title: 'Bei der Verwaltung', text: 'was sie mit der Petition getan hat; der Verlauf des Parlaments endet mit der Übermittlung.' },
+  whyReport: { title: 'Grund', text: 'der Verlauf nennt nur den Bericht und die Abstimmung über ihn; den Bericht liest der Monitor nicht aus.' },
+  afterBundesrat: { title: 'Danach', text: 'was aus der Petition nach dem Bundesrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition an den Bundesrat.' },
+  wortlautUnreadable: (href: string): AnliegenFact & { title: string } => ({
+    title: 'Wortlaut',
+    text: 'er steht in der ',
     link: { href, label: 'Beilage', external: true },
     after: '.',
   }),
-  addressees: 'von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-  whyNote: 'warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
-  whyAbstandnahme: 'warum der Ausschuss von der weiteren Verhandlung Abstand genommen hat. Der Verlauf nennt den Beschluss und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
-  volksanwaltschaft: 'was die Volksanwaltschaft mit dem Anliegen getan hat. Der Verlauf des Parlaments endet mit der Übermittlung.',
-  afterNationalrat: 'was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.',
+  addressees: { title: 'Angefragte Stellen', text: 'das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.' },
+  whyNote: { title: 'Grund', text: 'der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.' },
+  whyAbstandnahme: { title: 'Grund', text: 'der Verlauf nennt nur den Beschluss und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.' },
+  volksanwaltschaft: { title: 'Bei der Volksanwaltschaft', text: 'was sie mit dem Anliegen getan hat; der Verlauf des Parlaments endet mit der Übermittlung.' },
+  afterNationalrat: { title: 'Danach', text: 'was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.' },
+  // Parliament's own mark on 14 Petitionen an den Bundesrat.
+  documentsWithheld: { title: 'Dokumente', text: 'das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.' },
+  hearing: 'Auskunftspersonen',
 } as const
+
+/** A count's row on the item's page where Parliament did not record it in the item's period. */
+const COUNT_UNRECORDED_ROW_DE: Readonly<Record<AnliegenCountKey, { title: string; text: string }>> = {
+  support: { title: 'Unterstützungen', text: `das Parlament verzeichnet elektronische Unterstützungen erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.` },
+  statements: { title: 'Stellungnahmen', text: `das Parlament verzeichnet sie erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.statements)}.` },
+}
 
 /**
  * Each gap with its reason (CLAUDE.md, „Say what cannot be shown, and
@@ -1204,16 +1231,17 @@ type AnliegenGapAt = AnliegenStepId | 'last' | 'statements'
 
 export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenGapAt; gap: AnliegenGap }[] {
   const out: { at: AnliegenGapAt; gap: AnliegenGap }[] = []
-  const add = (at: AnliegenGapAt, kind: GapKind, text: string) => out.push({ at, gap: { kind, text } })
+  const add = (at: AnliegenGapAt, kind: GapKind, { title, text }: { title: string; text: string }) => out.push({ at, gap: { kind, title, text } })
   const { course } = d
 
   // A count Parliament did not record in the item's period, where its row
   // would stand: the Unterstützungen in „Eingebracht", the Stellungnahmen
   // where the page counts them (`anliegenStatementsAt`).
   if (d.root.kind !== 'volksbegehren' && detailCountState(d, 'support').kind === 'unrecorded') {
-    add('eingebracht', 'notPublished', COUNT_UNRECORDED_DE.support)
+    add('eingebracht', 'notPublished', COUNT_UNRECORDED_ROW_DE.support)
   }
-  if (detailCountState(d, 'statements').kind === 'unrecorded') add('statements', 'notPublished', COUNT_UNRECORDED_DE.statements)
+  if (d.course.documentsWithheld) add('eingebracht', 'notPublished', GAPS_DE.documentsWithheld)
+  if (detailCountState(d, 'statements').kind === 'unrecorded') add('statements', 'notPublished', COUNT_UNRECORDED_ROW_DE.statements)
 
   if (anliegenIsBundesrat(d.root.kind)) {
     if (course.transmission) add('ausschuss', 'notPublished', GAPS_DE.administration)
@@ -1238,9 +1266,9 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenGapAt; gap
   }
   // A report not read for a hearing (08.12.2026): at the committee whose report it is.
   const committeeGap = committeeHearingGap(d.hearings?.committee)
-  if (committeeGap) add('ausschuss', committeeGap.kind, committeeGap.text)
+  if (committeeGap) add('ausschuss', committeeGap.kind, { title: GAPS_DE.hearing, text: committeeGap.text })
   const subjectGap = committeeHearingGap(d.hearings?.subjectCommittee)
-  if (subjectGap) add('fachausschuss', subjectGap.kind, subjectGap.text)
+  if (subjectGap) add('fachausschuss', subjectGap.kind, { title: GAPS_DE.hearing, text: subjectGap.text })
   if (course.disposal?.kind === 'kenntnisnahme') {
     add('ausschuss', 'outOfScope', GAPS_DE.whyNote)
   }
@@ -1265,7 +1293,7 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenGapAt; gap
  * Initiative says of a step its register names and the monitor does not
  * know (`euBuergerinitiative.ts`, `unknownSteps`).
  */
-export function anliegenUnreadStages(d: AnliegenDetail): AnliegenGap | null {
+export function anliegenUnreadStages(d: AnliegenDetail): AnliegenGapNote | null {
   const n = d.course.unreadStages
   if (n <= 0) return null
   return {
@@ -1423,7 +1451,6 @@ export function anliegenView(d: AnliegenDetail): AnliegenView {
     headline,
     railLabel: br ? ANLIEGEN_PAGE_DE.railLabelBundesrat : vb ? ANLIEGEN_PAGE_DE.railLabelVolksbegehren : ANLIEGEN_PAGE_DE.railLabel,
     statementsHeading: br ? ANLIEGEN_PAGE_DE.statementsHeadingBundesrat : ANLIEGEN_PAGE_DE.statementsHeading,
-    documentsNote: d.course.documentsWithheld ? ANLIEGEN_PAGE_DE.documentsWithheld : null,
     rail: anliegenRail(d, headline, placed),
     sections,
     statementsAt,
@@ -1905,17 +1932,51 @@ export function anliegenVolksbegehrenBeforeDe(view: { art: AnliegenArt; gp: stri
 }
 
 /**
- * The lines in the box's head for the counts Parliament did not record in
- * the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`): one per count, said once
- * for the rows' „nicht verzeichnet", and only while such a row is in view.
+ * The line in the box's head for the counts Parliament did not record in
+ * the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`), only while such a row is in
+ * view. Both counts are one gap of one source, so they are one sentence
+ * (12.12.2026, maintainer: five lines stood above the rows).
  */
-export function anliegenCountsUnrecordedDe(views: readonly Pick<EntryView, 'secondCount' | 'participation'>[]): string[] {
-  const support = views.some((v) => v.secondCount?.value.kind === 'unrecorded')
-  const statements = views.some((v) => v.participation.kind === 'unrecorded')
-  return [
-    support ? gapDe('notPublished', COUNT_UNRECORDED_DE.support) : '',
-    statements ? gapDe('notPublished', COUNT_UNRECORDED_DE.statements) : '',
-  ].filter(Boolean)
+export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[]): string[] {
+  const unrecorded = (which: AnliegenCountKey) => rows.some((r) => r.root.kind !== 'volksbegehren' && rowCountState(r, which).kind === 'unrecorded')
+  const support = unrecorded('support')
+  const statements = unrecorded('statements')
+  if (support && statements) {
+    return [gapDe('notPublished', `Unterstützungen und Stellungnahmen; das Parlament verzeichnet Stellungnahmen erst ab der ${ANLIEGEN_COUNT_FIRST_GP.statements}., elektronische Unterstützungen erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`)]
+  }
+  if (support) return [gapDe('notPublished', COUNT_UNRECORDED_DE.support)]
+  if (statements) return [gapDe('notPublished', COUNT_UNRECORDED_DE.statements)]
+  return []
+}
+
+/** Which count columns the list draws (`anliegenCountColumns`). */
+export interface AnliegenCountColumns {
+  support: boolean
+  statements: boolean
+}
+
+/**
+ * A count column is drawn unless no row in view has a value for it and
+ * some row's count was not recorded (12.12.2026, maintainer; the Länder's
+ * „Stellungnahmen" column went the same way, `docs/decisions/lists.md`):
+ * a column of „nicht verzeichnet" in every row says one fact a hundred
+ * times, and the head says it once (`anliegenCountsUnrecordedDe`). A count
+ * not read keeps its column; a Volksbegehren's Unterstützungen, which the
+ * Nationalrat takes none of, decide nothing either way.
+ */
+export function anliegenCountColumns(rows: readonly AnliegenRow[]): AnliegenCountColumns {
+  const drawn = (which: AnliegenCountKey) => {
+    const states = rows.filter((r) => which === 'statements' || r.root.kind !== 'volksbegehren').map((r) => rowCountState(r, which).kind)
+    return !states.includes('unrecorded') || states.some((k) => k !== 'unrecorded')
+  }
+  return { support: drawn('support'), statements: drawn('statements') }
+}
+
+/** The order the list can show: one by a column it does not draw falls back to the last step, as a filter that does not apply is dropped. */
+export function anliegenSortIn(sort: AnliegenSort, columns: AnliegenCountColumns): AnliegenSort {
+  if (sort === 'unterstuetzungen' && !columns.support) return 'stand'
+  if (sort === 'stellungnahmen' && !columns.statements) return 'stand'
+  return sort
 }
 
 /**

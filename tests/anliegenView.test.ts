@@ -398,7 +398,7 @@ describe('an Abstandnahme von der weiteren Verhandlung (GP XIX–XXII, 12.12.202
     )
     expect(anliegenHeadline(d).text).toBe('Bericht des Ausschusses vom Nationalrat zur Kenntnis genommen')
     expect(anliegenView(d).sections.find((s) => s.id === 'ausschuss')!.gaps.map(gapText)).toContain(
-      'Nicht im Monitor: warum der Ausschuss von der weiteren Verhandlung Abstand genommen hat. Der Verlauf nennt den Beschluss und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
+      'Nicht im Monitor: der Verlauf nennt nur den Beschluss und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.',
     )
   })
 
@@ -426,10 +426,10 @@ describe('anliegenCounts and the gaps', () => {
     const v = anliegenView(detail('XXVIII-BI-5'))
     const gaps = (id: string) => v.sections.find((s) => s.id === id)!.gaps.map(gapText)
     expect(gaps('ausschuss')).toEqual([
-      'Nicht im Monitor: von wem der Ausschuss Stellungnahmen angefordert hat. Das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
-      'Nicht im Monitor: warum der Ausschuss zur Kenntnis genommen hat. Der Verlauf nennt den Antrag und die Abstimmung, keinen Grund; nach einem Grund im Sammelbericht des Ausschusses sucht der Monitor nicht.',
+      'Nicht im Monitor: das Parlament nennt dabei auch einzelne Personen; der Monitor zeigt deshalb nur die Zahl.',
+      'Nicht im Monitor: der Verlauf nennt nur den Antrag und die Abstimmung; im Sammelbericht des Ausschusses sucht der Monitor nicht danach.',
     ])
-    expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde. Keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
+    expect(gaps('nationalrat')).toEqual(['Nicht veröffentlicht: was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.'])
     expect(v.unreadStages).toBeNull()
   })
 })

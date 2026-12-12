@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest'
 import type { AnliegenKind, AnliegenRow } from '../shared/types'
 import { anliegenCountState } from '../shared/utils/anliegen'
 import {
+  anliegenCountColumns,
   anliegenCountsUnrecordedDe,
+  anliegenSortIn,
   anliegenRowView,
   anliegenSortNotesDe,
   anliegenSupportCount,
@@ -85,14 +87,29 @@ describe('the list', () => {
     ])
   })
 
-  it('says why once in the head, only while such a row is in view', () => {
+  it('says why once in the head, in one sentence for both counts, only while such a row is in view', () => {
     const xx = [row('XX', 'petition', 1, { statements: 0, support: 0 }), row('XX', 'petition', 2, { statements: 0, support: 0 })]
-    expect(anliegenCountsUnrecordedDe(xx.map(anliegenRowView))).toEqual([
-      'Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.',
-      'Nicht veröffentlicht: Stellungnahmen verzeichnet das Parlament erst ab der XXII. Gesetzgebungsperiode.',
+    expect(anliegenCountsUnrecordedDe(xx)).toEqual([
+      'Nicht veröffentlicht: Unterstützungen und Stellungnahmen; das Parlament verzeichnet Stellungnahmen erst ab der XXII., elektronische Unterstützungen erst ab der XXIV. Gesetzgebungsperiode.',
     ])
-    expect(anliegenCountsUnrecordedDe([anliegenRowView(row('XXIII', 'petition', 1, { statements: 0, support: 0 }))])).toHaveLength(1)
-    expect(anliegenCountsUnrecordedDe([anliegenRowView(row('XXIV', 'petition', 1, { statements: 0, support: 0 }))])).toEqual([])
+    expect(anliegenCountsUnrecordedDe([row('XXIII', 'petition', 1, { statements: 0, support: 0 })])).toEqual([
+      'Nicht veröffentlicht: elektronische Unterstützungen verzeichnet das Parlament erst ab der XXIV. Gesetzgebungsperiode.',
+    ])
+    expect(anliegenCountsUnrecordedDe([row('XXIV', 'petition', 1, { statements: 0, support: 0 })])).toEqual([])
     expect(anliegenCountsUnrecordedDe([])).toEqual([])
+  })
+
+  it('draws no column where no row in view has a value for it, and orders by Stand then', () => {
+    const xx = [row('XX', 'petition', 1, { statements: 0, support: 0 })]
+    expect(anliegenCountColumns(xx)).toEqual({ support: false, statements: false })
+    expect(anliegenSortIn('unterstuetzungen', anliegenCountColumns(xx))).toBe('stand')
+    // XXIII records Stellungnahmen, not Unterstützungen; a Volksbegehren decides neither.
+    const xxiii = [row('XXIII', 'petition', 1, { statements: 0, support: 0 }), row('XXIII', 'volksbegehren', 2, { statements: 0, support: null })]
+    expect(anliegenCountColumns(xxiii)).toEqual({ support: false, statements: true })
+    expect(anliegenSortIn('stellungnahmen', anliegenCountColumns(xxiii))).toBe('stellungnahmen')
+    // A count above 0, or one not read, keeps the column, and the rows without one say „nicht verzeichnet".
+    expect(anliegenCountColumns([...xx, row('XX', 'petition', 3, { statements: 0, support: 4 })]).support).toBe(true)
+    expect(anliegenCountColumns([...xx, row('XX', 'petition', 3, { statements: null, support: null })])).toEqual({ support: true, statements: true })
+    expect(anliegenCountColumns([])).toEqual({ support: true, statements: true })
   })
 })

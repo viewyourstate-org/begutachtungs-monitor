@@ -115,10 +115,21 @@ function partsOf(section: AnliegenStationSection) {
     articles: [...section.record.articles, ...(unplaced?.articles ?? [])],
   }
   const recorded = shown.debates.length > 0 || shown.articles.length > 0
+  /* What the step cannot show stands as rows of its frame after its facts
+   * (12.12.2026, maintainer: under the credit line the sentences floated
+   * apart from what they qualify), each named after what is missing. */
+  const gapRows = section.gaps.map((gap, i) => ({ key: `gap-${i}`, gap }))
+  /* A note under the row it explains; without that row, its own line under the frame. */
+  const noteRow = section.note && section.noteAfter && section.rows.some((r) => r.key === section.noteAfter) ? section.noteAfter : null
   return {
     section,
-    facts: section.rows.map((r) => ({ key: r.key, title: r.title })),
+    facts: [
+      ...section.rows.map((r) => ({ key: r.key, title: r.title })),
+      ...section.gaps.map((g, i) => ({ key: `gap-${i}`, title: g.title })),
+    ],
     factRows: section.rows.filter((r) => r.facts.length > 0),
+    gapRows,
+    noteRow,
     hearingRows: section.rows.filter(hasHearing),
     record: section.record,
     unplaced,
@@ -240,7 +251,7 @@ useSeoMeta({
          table of contents, the rows here what its summary leaves out. -->
     <template #default="{ data: { item, view } }">
       <DetailSection
-        v-for="{ section, facts, factRows, hearingRows, record, unplaced, recorded, credits } in sectionParts"
+        v-for="{ section, facts, factRows, gapRows, noteRow, hearingRows, record, unplaced, recorded, credits } in sectionParts"
         :id="section.anchor"
         :key="section.id"
         :heading="section.heading"
@@ -254,6 +265,23 @@ useSeoMeta({
                  row that names its report or its deliberation. -->
             <template v-for="r in hearingRows" :key="`hearing-${r.key}`" #[`after-${r.key}`]>
               <CommitteeHearingNote :hearing="r.hearing.value" :sammelbericht="r.hearing.sammelbericht" />
+            </template>
+            <!-- An explanation of the row above it, quieter than its fact. -->
+            <template v-if="noteRow" #[`after-${noteRow}`]>
+              <p class="mt-1 text-sm text-ink-secondary">{{ section.note }}</p>
+            </template>
+            <!-- What the step cannot show, as rows of its facts: named after
+                 what is missing, the gap sentence with its lead word as the
+                 value. The course's last section keeps the old chapter's
+                 anchor (`#nicht-gezeigt`, until 06.12.2026) on its first. -->
+            <template v-for="(r, i) in gapRows" :key="r.key" #[`value-${r.key}`]>
+              <GapNote
+                :id="i === 0 && section === view.sections.at(-1) ? 'nicht-gezeigt' : undefined"
+                :kind="r.gap.kind"
+                class="scroll-mt-6 leading-snug"
+              >
+                <AnliegenFactText :fact="r.gap" />
+              </GapNote>
             </template>
           </FactList>
           <!-- A step's debates and the Parlamentskorrespondenz's articles
@@ -275,7 +303,7 @@ useSeoMeta({
             </PageSubsection>
           </div>
           <!-- An explanation, not a fact: under the facts, quieter. -->
-          <p v-if="section.note" class="text-sm text-ink-secondary" :class="facts.length || recorded ? 'mt-3' : ''">{{ section.note }}</p>
+          <p v-if="section.note && !noteRow" class="text-sm text-ink-secondary" :class="facts.length || recorded ? 'mt-3' : ''">{{ section.note }}</p>
           <!-- Each section's credit as the view decides it (`sectionCredit`), with
                the record's sources and the „Methode" where the step shows
                debates, articles or a hearing (08.12.2026). -->
@@ -293,23 +321,6 @@ useSeoMeta({
               />
             </template>
           </SectionCredits>
-        </div>
-
-        <!-- What the step cannot show, under its facts and their credit
-             line, before its documents and Stellungnahmen: a gap qualifies
-             the facts, and it keeps its place while the Stellungnahmen
-             load in the browser. The course's last section keeps the
-             old chapter's anchor (`#nicht-gezeigt`, until 06.12.2026): it
-             holds what became of the item after the course, the old
-             chapter's first line, so a saved link still lands among the gaps. -->
-        <div
-          v-if="section.gaps.length"
-          :id="section === view.sections.at(-1) ? 'nicht-gezeigt' : undefined"
-          class="scroll-mt-6 space-y-3"
-        >
-          <GapNote v-for="(gap, i) in section.gaps" :key="i" :kind="gap.kind" class="text-sm text-ink-secondary">
-            <AnliegenFactText :fact="gap" />
-          </GapNote>
         </div>
 
         <!-- A Volksbegehren's demand, whole (08.12.2026), where the lead's
@@ -330,14 +341,13 @@ useSeoMeta({
 
         <!-- The item's own documents, with the step that brought it in.
              „Keine Veröffentlichung der Dokumente" (14 Petitionen an den
-             Bundesrat): the sub-section says so and lists none. -->
+             Bundesrat) is a row of the frame (`GAPS_DE.documentsWithheld`). -->
         <PageSubsection
-          v-if="section.id === 'eingebracht' && (item.documents.length || view.documentsNote)"
+          v-if="section.id === 'eingebracht' && item.documents.length"
           id="dokumente"
           :heading="ANLIEGEN_PAGE_DE.documentsHeading"
         >
-          <GapNote v-if="view.documentsNote" :text="view.documentsNote" class="text-ink-secondary" />
-          <DocumentList v-else :documents="item.documents" />
+          <DocumentList :documents="item.documents" />
         </PageSubsection>
 
         <!-- The Stellungnahmen as on a Regierungsvorlage: the same panel,

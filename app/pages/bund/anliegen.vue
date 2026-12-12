@@ -17,7 +17,9 @@ import {
   anliegenSortOf,
   anliegenSortNotesDe,
   ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE,
+  anliegenCountColumns,
   anliegenCountsUnrecordedDe,
+  anliegenSortIn,
   anliegenVolksbegehrenBeforeDe,
   anliegenTopicChips,
   anliegenTopicUnknown,
@@ -119,7 +121,9 @@ const periodEnded = computed(() => (data.value ? gpHasEnded(data.value.gp, data.
 const onlyOpen = computed(() => !periodEnded.value && route.query.alle !== '1')
 
 /* The order (`SortHeader`): the default writes nothing to the address. */
-const sortKey = computed<AnliegenSort>(() => anliegenSortOf(route.query.sort))
+/* The order asked for, and the one shown: an order by a column the rows do not draw falls back to the last step (`anliegenSortIn`). */
+const askedSort = computed<AnliegenSort>(() => anliegenSortOf(route.query.sort))
+const sortKey = computed<AnliegenSort>(() => anliegenSortIn(askedSort.value, columns.value))
 const reversed = computed(() => firstQueryValue(route.query.reverse) === '1')
 
 /* The topics (08.12.2026, `TopicChips`, as on /entwuerfe): Parliament's,
@@ -169,10 +173,16 @@ function chooseSort(key: string) {
   chooseColumn(anliegenSortOf(key))
 }
 /* One option per order and direction, in the values /entwuerfe uses („stand", „stand:umgekehrt"). */
-const sortOptions = ANLIEGEN_SORTS.flatMap((k) => [
+const sortOptions = computed(() => ANLIEGEN_SORTS.filter((k) => anliegenSortIn(k, columns.value) === k).flatMap((k) => [
   { value: k, label: ANLIEGEN_SORT_DE.options[k] },
   { value: reversedOption(k), label: ANLIEGEN_SORT_DE.options[`${k}Reversed`] },
-])
+]))
+/* The column headers that order the list, without a column the rows do not draw. */
+const sortable = computed(() => ({
+  ...(columns.value.support ? { second: ANLIEGEN_SORT_DE.columns.second } : {}),
+  ...(columns.value.statements ? { count: ANLIEGEN_SORT_DE.columns.count } : {}),
+  state: ANLIEGEN_SORT_DE.columns.state,
+}))
 const artModel = computed<AnliegenArt>({ get: () => art.value, set: (v) => setQuery({ art: v }) })
 /* Choosing „Eigener Zeitraum" opens on the running calendar week, from
  * Monday; choosing a period drops the dates. */
@@ -207,9 +217,10 @@ watch(custom, (c) => {
 const inPeriod = computed(() => (data.value ? anliegenRowsInView(data.value, art.value) : []))
 const inSpan = computed(() => (custom.value ? anliegenRowsInSpan(inPeriod.value, custom.value, art.value) : null))
 const inView = computed(() => inSpan.value?.rows ?? inPeriod.value)
-const sorted = computed(() => sortAnliegenRows(inView.value, sortKey.value, reversed.value))
-const kindAndState = computed(() => filterAnliegenRows(sorted.value, art.value, onlyOpen.value))
-const filtered = computed(() => filterAnliegenByTopic(kindAndState.value, thema.value).map(anliegenRowView))
+/* Filtered first and ordered last: which count columns the list draws
+ * depends on the rows in view, and the order on the columns. */
+const kindAndState = computed(() => filterAnliegenRows(inView.value, art.value, onlyOpen.value))
+const filtered = computed(() => filterAnliegenByTopic(kindAndState.value, thema.value))
 const topicChips = computed(() => anliegenTopicChips(inView.value, thema.value))
 const topicUnknownLines = computed(() => anliegenTopicUnknownDe(anliegenTopicUnknown(kindAndState.value, thema.value)))
 /* The search (16.11.2026; the list had none, the draft list and the EU's do):
@@ -218,7 +229,12 @@ const topicUnknownLines = computed(() => anliegenTopicUnknownDe(anliegenTopicUnk
  * offene"; the count line goes on counting that set, and the matches are
  * said beside it. In the URL like the other controls (`?q=`), written with
  * the next control and a moment after typing stops — never per keystroke. */
-const views = computed(() => filtered.value.filter((v) => !searchTerm.value || matchesQuery(anliegenHaystack(v), searchTerm.value)))
+const matched = computed(() => filtered.value.filter((r) => !searchTerm.value || matchesQuery(anliegenHaystack(anliegenRowView(r)), searchTerm.value)))
+const columns = computed(() => anliegenCountColumns(matched.value))
+const views = computed(() => sortAnliegenRows(matched.value, sortKey.value, reversed.value).map((r) => {
+  const v = anliegenRowView(r)
+  return columns.value.support ? v : { ...v, secondCount: undefined }
+}))
 
 /* Why rows a count cannot rank stand last (`anliegenSortNotesDe`), over the rows the list shows. */
 const sortNotes = computed(() => anliegenSortNotesDe(views.value, sortKey.value))
@@ -251,7 +267,7 @@ const volksbegehrenBefore = computed(() => (empty.value?.title === ANLIEGEN_VOLK
   ? null
   : anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null })))
 /* The counts Parliament did not record in the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`), said once while such a row is in view. */
-const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(views.value))
+const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(matched.value))
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -276,8 +292,9 @@ useSeoMeta({
     <EntryList
       :entries="shown"
       :lead="ANLIEGEN_LIST_DE.columns.lead"
-      :second-column="ANLIEGEN_LIST_DE.columns.support"
-      :sortable="ANLIEGEN_SORT_DE.columns"
+      :second-column="columns.support ? ANLIEGEN_LIST_DE.columns.support : undefined"
+      :count-column="columns.statements ? undefined : null"
+      :sortable="sortable"
       :sort="sortKey"
       :reversed="reversed"
       :state="listState"

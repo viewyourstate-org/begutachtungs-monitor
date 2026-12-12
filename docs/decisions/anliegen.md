@@ -102,6 +102,18 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   (`docs/decisions/lists.md`). A vote is „alle Klubs dafür", never „einstimmig": the record
   gives clubs, not members. The plenary's vote is on the committee's
   Sammelbericht, never on the item, and the page says so.
+- **A gap is a row of its step's frame** (12.12.2026, maintainer: the
+  sentences under the credit line „are just floating around"). Each gap of
+  a section stands after the step's facts, named after what is missing
+  („Unterstützungen", „Grund", „Bei der Verwaltung", „Danach", „Dokumente",
+  „Auskunftspersonen", `AnliegenGap.title`), its value the gap sentence
+  with its lead word (`GapNote` in the row). A note that explains a fact
+  stands under its row (`noteAfter`: what the plenary votes on under
+  „Beschluss", § 25 Abs. 3 GO-BR under „Erledigung"). „Keine
+  Veröffentlichung der Dokumente" is the row „Dokumente", no longer a
+  heading over one sentence. The next entry's placing still holds, as
+  rows. The other detail pages keep their gap lines until they get the
+  same treatment.
 - **What the page says it cannot show, each at the step it qualifies**
   (06.12.2026, maintainer): a gap sentence with its lead word in the
   section of its step, under the facts and their credit line, before the
@@ -243,11 +255,18 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   supported or wrote. A Petition an den Bundesrat is read by the period it
   arrived in: the eight before XXIV all hold 0 Unterstützungen, the first
   above 0 arrived on 17.06.2009 (26/PET-BR, XXIV); 15/PET-BR (1997) also
-  falls before XXII. A row says „nicht verzeichnet" in the column; while
-  such a row is in view the box's head says why, once per count and after
-  what failed just now („Nicht veröffentlicht: elektronische
-  Unterstützungen verzeichnet das Parlament erst ab der XXIV.
-  Gesetzgebungsperiode.", `anliegenCountsUnrecordedDe`). Under an order by
+  falls before XXII. Where no row in view has a value for a count, the
+  list draws no column for it and offers no order by it
+  (`anliegenCountColumns`, `anliegenSortIn`; an old link's order falls back
+  to the last step), as the Länder's list draws no „Stellungnahmen"
+  (`lists.md`); where some do, a row without one says „nicht verzeichnet".
+  While such a row is in view the box's head says why, in one sentence
+  for both counts (12.12.2026, maintainer: five lines stood above the
+  rows; one source, one cause, one lead word) and after what failed just
+  now („Nicht veröffentlicht: Unterstützungen und Stellungnahmen; das
+  Parlament verzeichnet Stellungnahmen erst ab der XXII., elektronische
+  Unterstützungen erst ab der XXIV. Gesetzgebungsperiode.",
+  `anliegenCountsUnrecordedDe`). Under an order by
   that count such rows stand last, like a count not read, and one line
   says so („3 Anliegen ohne verzeichnete Unterstützungen folgen nach dem
   Stand.", `anliegenSortNotesDe`). The item's page has no count row but
