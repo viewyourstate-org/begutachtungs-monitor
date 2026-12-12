@@ -236,6 +236,22 @@ describe('lawBlocksFromPdfPages — a Land draft from its PDF', () => {
     expect(inside.map((b) => b.text).join(' ')).toContain('REG.SITZG.')
   })
 
+  // Tirol 2026-278 (12.12.2026): „zuletzt geändert durch" cites an earlier act; it does not
+  // say what the paragraph does, so the quoted list's „4." stays an item of instruction 3.
+  it('keeps a quoted list of laws, each cited with its last amendment, inside its instruction', () => {
+    const pages = [page('Gesetz vom …, mit dem das Tiroler X-Gesetz geändert wird', 'Der Landtag hat beschlossen:', 'Artikel 1',
+      'Das Tiroler X-Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:',
+      '1. § 2 lautet:', '„§ 2', 'Text.“',
+      '2. § 3 lautet:', '„§ 3', 'Text.“',
+      '3. § 126a Abs. 2 hat zu lauten:', '„(2) Verweisungen beziehen sich auf die im Folgenden angeführte Fassung:',
+      '1. Schulorganisationsgesetz, BGBl. Nr. 242/1962, zuletzt geändert durch das Gesetz BGBl. I', 'Nr. 2/2026,',
+      '4. Schulpflichtgesetz 1985, BGBl. Nr. 76/1985, zuletzt geändert durch das Gesetz BGBl. I', 'Nr. 117/2025,',
+      '5. Schulzeitgesetz 1985, BGBl. Nr. 77/1985, geändert durch das Gesetz BGBl. I Nr. 96/2022.“',
+      '4. § 127 entfällt.')]
+    expect(ids(pages)).toEqual(['Artikel 1 Z1', 'Artikel 1 Z2', 'Artikel 1 Z3', 'Artikel 1 Z4'])
+    expect(landDraftUnits(pages)![2]!.text).toMatch(/5\. Schulzeitgesetz 1985.*96\/2022\.“$/)
+  })
+
   it('says null where no enacting clause marks a legal text', () => {
     expect(lawBlocksFromPdfPages([page('Erläuterungen', 'Allgemeiner Teil')])).toBeNull()
   })

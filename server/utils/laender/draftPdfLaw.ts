@@ -140,6 +140,22 @@ const SUB_NUMBERED_RE = new RegExp(`^${SUB_INSTRUCTION}`)
 const UNDOTTED_RE = /^(\d+)\s+(?=(?:Im|Dem|Nach|Vor|Der|Die|Das|In|§)\s)/
 /** What an instruction says it does — the second signal beside the number. */
 const INSTRUCTION_VERB_RE = /\b(?:lautet|lauten|entfällt|entfallen|eingefügt|angefügt|ersetzt|erhält|erhalten|eingeführt|aufgehoben|vorgenommen|geändert)\b/
+/**
+ * A law cited with its last amendment, „…, zuletzt geändert durch das
+ * Gesetz BGBl. I Nr. 117/2025," (12.12.2026): „geändert" there names an
+ * earlier act, not what this paragraph does. Tirol 2026-274 and 2026-278
+ * quote a new Absatz that lists the Bundesgesetze it refers to, one
+ * numbered line each; inside the open quote, item „4." was the next number
+ * after instruction 3 and, by this „geändert", said what it does, so the
+ * list's last items each opened an instruction (seven „entfallen" against
+ * the Landesgesetzblatt, which keeps the list in one instruction).
+ */
+const CITED_AMENDMENT_RE = /\bgeändert\s+durch\b/g
+
+/** Whether a paragraph says what an instruction does, its citations of earlier amendments aside. */
+function saysInstruction(para: string): boolean {
+  return INSTRUCTION_VERB_RE.test(para.replace(CITED_AMENDMENT_RE, ''))
+}
 
 /** How many quotes a text opens minus how many it closes. */
 function quoteDepth(text: string): number {
@@ -348,7 +364,7 @@ export function lawBlocksFromPdfPages(pages: readonly string[]): TextBlock[] | n
       const undotted = Number(UNDOTTED_RE.exec(para)?.[1] ?? 0)
       const n = SUB_NUMBERED_RE.test(para)
         ? 0
-        : Number(NUMBERED_RE.exec(para)?.[1] ?? (undotted === lastNumber + 1 && INSTRUCTION_VERB_RE.test(para) ? undotted : 0))
+        : Number(NUMBERED_RE.exec(para)?.[1] ?? (undotted === lastNumber + 1 && saysInstruction(para) ? undotted : 0))
       /* Outside the quotes — or, where a quote was never closed, the next
          number of the sequence saying what it does. A draft is a draft:
          16120 opens „§ 4 „Auswahlverfahren" with one quote too many, and
@@ -356,14 +372,14 @@ export function lawBlocksFromPdfPages(pages: readonly string[]): TextBlock[] | n
       // A law amended in one respect: its instruction carries no number and
       // stands directly under the clause (16039, 16017).
       const single = amending && n === 0 && lastNumber === 0 && depth === 0 &&
-        blocks.at(-1)?.kind === 'ziff' && AMENDING_RE.test(blocks.at(-1)!.text) && INSTRUCTION_VERB_RE.test(para)
+        blocks.at(-1)?.kind === 'ziff' && AMENDING_RE.test(blocks.at(-1)!.text) && saysInstruction(para)
       // The number must go on from the last one — the next, one skipped, or
       // the same with a letter („2a.") — or a numbered row of a table in the
       // payload, unquoted in the PDF, opens instruction 46 after 7 (Salzburg
       // Zulagenverordnung 2024).
       const lettered = /^\d+[a-z]\./.test(para)
       const inSequence = n === lastNumber + 1 || n === lastNumber + 2 || (lettered && n === lastNumber)
-      const instruction = single || (amending && n > 0 && inSequence && (depth === 0 || (n === lastNumber + 1 && INSTRUCTION_VERB_RE.test(para))))
+      const instruction = single || (amending && n > 0 && inSequence && (depth === 0 || (n === lastNumber + 1 && saysInstruction(para))))
       if (instruction) {
         depth = 0
         // A draft that counts its instructions from „0." (Salzburg 35591): its „1." is the next.
