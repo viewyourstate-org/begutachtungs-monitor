@@ -146,6 +146,8 @@ describe('the course of a Petition an den Bundesrat — recorded items', () => {
         '¶ Berichtet der Ausschuss nicht binnen sechs Monaten nach der Zuweisung, leitet die Präsidentin oder der Präsident des Bundesrates die Petition an das zuständige Mitglied der Bundesregierung weiter (§ 25 Abs. 3 GO-BR).',
       ],
     ])
+    // § 25 Abs. 3 GO-BR stands under „Erledigung", the row it explains.
+    expect(anliegenSections(detail(56)).map((s) => s.noteAfter)).toEqual([null, 'erledigung'])
     // Where the Übermittlung stands, the committee's section closes the course: what followed it.
     expect(anliegenSections(detail(56)).map((s) => s.gaps.map(gapText))).toEqual([[], [
       'Nicht veröffentlicht: was sie mit der Petition getan hat; der Verlauf des Parlaments endet mit der Übermittlung.',

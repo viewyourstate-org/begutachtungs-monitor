@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AnliegenDetail, RvStatementsResponse } from '#shared/types'
 import { anliegenApiBase, anliegenKindOfSegment, anliegenRootOf } from '#shared/utils/anliegen'
-import { ANLIEGEN_BACK_DE, ANLIEGEN_LIST_DE, ANLIEGEN_PAGE_DE, anliegenLoadingLabelDe, anliegenView, type AnliegenSectionRow, type AnliegenStationSection } from '~/utils/anliegenView'
+import { ANLIEGEN_BACK_DE, ANLIEGEN_LIST_DE, ANLIEGEN_PAGE_DE, anliegenLoadingLabelDe, anliegenView, type AnliegenStationSection } from '~/utils/anliegenView'
 import { NOT_FOLLOWED_DE, notFollowedOf, type NotFollowed } from '~/utils/notFollowed'
 import type { PageDoor } from '~/utils/pageDoors'
 import type { SourceEntry } from '#shared/utils/provenance'
@@ -96,10 +96,6 @@ const doors = computed<PageDoor[]>(() => {
 /** The Wortlaut's credit: Parliament's Beilage, for which no licence is claimed (`/quellen`, Volksbegehren). */
 const WORTLAUT_SOURCES: SourceEntry[] = [{ what: 'Wortlaut', publisher: 'parlament', terms: 'keine-lizenz' }]
 
-/* A row the committee's hearing stands under (`CommitteeHearingNote`). */
-type HearingRow = AnliegenSectionRow & { hearing: NonNullable<AnliegenSectionRow['hearing']> }
-const hasHearing = (r: AnliegenSectionRow): r is HearingRow => r.hearing !== undefined
-
 /* Everything a section draws beside its documents and Stellungnahmen, read
  * once per section: the frame's facts (`FactList`; the value is the fact
  * line in the slot), the rows a hearing stands under, the step's debates
@@ -119,8 +115,12 @@ function partsOf(section: AnliegenStationSection) {
    * (12.12.2026, maintainer: under the credit line the sentences floated
    * apart from what they qualify), each named after what is missing. */
   const gapRows = section.gaps.map((gap, i) => ({ key: `gap-${i}`, gap }))
-  /* A note under the row it explains; without that row, its own line under the frame. */
-  const noteRow = section.note && section.noteAfter && section.rows.some((r) => r.key === section.noteAfter) ? section.noteAfter : null
+  /* Under a row: the committee's hearing, or why it is not known (`withHearing`), and a note that
+   * explains the row (`noteAfter`) — one slot per row, so neither can replace the other. */
+  const afterRows = section.rows.flatMap((r) => {
+    const note = section.noteAfter === r.key ? section.note : null
+    return r.hearing || note ? [{ key: r.key, hearing: r.hearing ?? null, note }] : []
+  })
   return {
     section,
     facts: [
@@ -129,8 +129,7 @@ function partsOf(section: AnliegenStationSection) {
     ],
     factRows: section.rows.filter((r) => r.facts.length > 0),
     gapRows,
-    noteRow,
-    hearingRows: section.rows.filter(hasHearing),
+    afterRows,
     record: section.record,
     unplaced,
     recorded,
@@ -251,35 +250,37 @@ useSeoMeta({
          table of contents, the rows here what its summary leaves out. -->
     <template #default="{ data: { item, view } }">
       <DetailSection
-        v-for="{ section, facts, factRows, gapRows, noteRow, hearingRows, record, unplaced, recorded, credits } in sectionParts"
+        v-for="{ section, facts, factRows, gapRows, afterRows, record, unplaced, recorded, credits } in sectionParts"
         :id="section.anchor"
         :key="section.id"
         :heading="section.heading"
       >
         <div v-if="facts.length || section.note || recorded">
-          <FactList v-if="facts.length" :facts="facts">
+          <!-- The course's last section keeps the old chapter's anchor
+               (`#nicht-gezeigt`, until 06.12.2026) on its frame, which holds
+               its gap rows. -->
+          <FactList
+            v-if="facts.length"
+            :id="section === view.sections.at(-1) && gapRows.length ? 'nicht-gezeigt' : undefined"
+            :facts="facts"
+            class="scroll-mt-6"
+          >
             <template v-for="r in factRows" :key="r.key" #[`value-${r.key}`]>
               <p class="leading-snug"><AnliegenFactLine :facts="r.facts" /></p>
             </template>
-            <!-- The committee heard Auskunftspersonen (08.12.2026), under the
-                 row that names its report or its deliberation. -->
-            <template v-for="r in hearingRows" :key="`hearing-${r.key}`" #[`after-${r.key}`]>
-              <CommitteeHearingNote :hearing="r.hearing.value" :sammelbericht="r.hearing.sammelbericht" />
-            </template>
-            <!-- An explanation of the row above it, quieter than its fact. -->
-            <template v-if="noteRow" #[`after-${noteRow}`]>
-              <p class="mt-1 text-sm text-ink-secondary">{{ section.note }}</p>
+            <!-- Under the row that names the committee's report or its
+                 deliberation, whether it heard Auskunftspersonen (08.12.2026)
+                 or why that is not known; under the row it explains, a note,
+                 quieter than its fact. -->
+            <template v-for="r in afterRows" :key="`after-${r.key}`" #[`after-${r.key}`]>
+              <CommitteeHearingNote v-if="r.hearing" :hearing="r.hearing.value" :sammelbericht="r.hearing.sammelbericht" gap />
+              <p v-if="r.note" class="mt-1 text-sm text-ink-secondary">{{ r.note }}</p>
             </template>
             <!-- What the step cannot show, as rows of its facts: named after
                  what is missing, the gap sentence with its lead word as the
-                 value. The course's last section keeps the old chapter's
-                 anchor (`#nicht-gezeigt`, until 06.12.2026) on its first. -->
-            <template v-for="(r, i) in gapRows" :key="r.key" #[`value-${r.key}`]>
-              <GapNote
-                :id="i === 0 && section === view.sections.at(-1) ? 'nicht-gezeigt' : undefined"
-                :kind="r.gap.kind"
-                class="scroll-mt-6 leading-snug"
-              >
+                 value. -->
+            <template v-for="r in gapRows" :key="r.key" #[`value-${r.key}`]>
+              <GapNote :kind="r.gap.kind" class="leading-snug">
                 <AnliegenFactText :fact="r.gap" />
               </GapNote>
             </template>
@@ -303,7 +304,7 @@ useSeoMeta({
             </PageSubsection>
           </div>
           <!-- An explanation, not a fact: under the facts, quieter. -->
-          <p v-if="section.note && !noteRow" class="text-sm text-ink-secondary" :class="facts.length || recorded ? 'mt-3' : ''">{{ section.note }}</p>
+          <p v-if="section.note && !section.noteAfter" class="text-sm text-ink-secondary" :class="facts.length || recorded ? 'mt-3' : ''">{{ section.note }}</p>
           <!-- Each section's credit as the view decides it (`sectionCredit`), with
                the record's sources and the „Methode" where the step shows
                debates, articles or a hearing (08.12.2026). -->

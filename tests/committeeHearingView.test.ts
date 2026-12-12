@@ -80,10 +80,14 @@ describe('an Anliegen\'s committee step', () => {
     expect(s.gaps.map(gapText).join(' ')).not.toContain('Auskunftspersonen')
   })
 
-  it('not read: the gap in the committee\'s section', () => {
+  it('not read: the gap under the row the hearing would stand under, no row of its own', () => {
+    // ui.md rejects a row of its own: the report is the source and stands in that row (`CommitteeHearingNote` with `gap`).
     const s = section(detail('XXVIII-BI-1', 'buergerinitiative', { committee: heard(null, 'unavailable'), subjectCommittee: null }), 'ausschuss')
-    expect(s.rows.some((r) => r.hearing)).toBe(false)
-    expect(s.gaps.map(gapText)).toContain('Gerade nicht abrufbar: ob der Ausschuss Auskunftspersonen angehört hat. Der Monitor liest das aus dem Bericht des Ausschusses.')
+    const row = s.rows.find((r) => r.hearing)!
+    expect(row.key).toBe('beratung')
+    expect(row.hearing!.value.heard).toBeNull()
+    expect(s.gaps.map((g) => g.title)).not.toContain('Auskunftspersonen')
+    expect(s.gaps.map(gapText).join(' ')).not.toContain('Auskunftspersonen')
     expect(s.hearing).toBe('sammelbericht')
   })
 

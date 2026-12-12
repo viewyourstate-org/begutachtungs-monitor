@@ -99,6 +99,8 @@ describe('anliegenRail — recorded items', () => {
       ],
       ['## Nationalrat', 'Beschluss: Sammelbericht 159 d.B. am 24.09.2025 zur Kenntnis genommen', NR_NOTE],
     ])
+    // The note on what the plenary votes on stands under „Beschluss"; the committee's section has none.
+    expect(sections.map((s) => s.noteAfter)).toEqual([null, null, 'beschluss'])
     expect(sections[0]!.rows[0]!.facts[0]!.link).toEqual({ href: '/anliegen/XXVII/buergerinitiative/53', label: '53/BI', external: false })
     expect(sections[2]!.rows[0]!.facts[0]!.link).toEqual({ href: 'https://www.parlament.gv.at/gegenstand/XXVIII/I/159', label: '159 d.B.', external: true })
     expect(anliegenHeadline(d).text).toBe('Im Ausschuss zur Kenntnis genommen')

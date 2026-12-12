@@ -68,7 +68,7 @@ import { matchesQuery } from '#shared/utils/textMatch'
 import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
 import type { RowRecord } from './parliamentRecord'
-import { committeeHearingGap, committeeHearingShown } from './committeeHearing'
+import { committeeHearingShown } from './committeeHearing'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
 import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
@@ -146,7 +146,7 @@ export interface AnliegenGap extends AnliegenGapNote {
   title: string
 }
 
-/** A gap sentence as plain text, lead word first — what a screen reader and a test read. */
+/** A gap sentence as plain text, lead word first, as a test reads it; on the page it stands under its row's title (`AnliegenGap.title`). */
 export function gapText(g: AnliegenGapNote): string {
   return gapDe(g.kind, factText(g))
 }
@@ -186,7 +186,7 @@ export interface AnliegenStationSection {
    * an entry). Null where the step has none.
    */
   note: string | null
-  /** The row the note explains, under which it stands; null: its own line under the rows. */
+  /** The row the note explains, under which it stands; null where the step has no note or no such row: the note's own line under the rows. */
   noteAfter: string | null
   /**
    * What this step leaves unshown, each with its reason, as rows of the
@@ -374,9 +374,14 @@ export function factText(f: AnliegenFact): string {
   return `${f.text}${f.link?.label ?? ''}${f.after ?? ''}`
 }
 
+/** „XXVIII." — a period by its number alone, where the next words name the period. */
+function ordinalDe(gp: string): string {
+  return `${gp}.`
+}
+
 /** „XXVIII. Gesetzgebungsperiode". */
 function periodDe(gp: string): string {
-  return `${gp}. Gesetzgebungsperiode`
+  return `${ordinalDe(gp)} Gesetzgebungsperiode`
 }
 
 /** A report's citation as a link to Parliament where its address is known. */
@@ -488,9 +493,12 @@ function row(key: string, title: string, facts: AnliegenFact[]): AnliegenSection
 }
 
 /**
- * The hearing, where the report says the committee heard Auskunftspersonen,
- * under the first of `keys` among the rows; nothing where it does not say so
- * or was not read (the gap stands with the step's others, `anliegenSectionGaps`).
+ * The hearing under the first of `keys` among the rows, else under the
+ * last row: the sentence where the report says the committee heard
+ * Auskunftspersonen, the gap where the report was not read (12.12.2026: a
+ * gap row „Auskunftspersonen" of its own was undone — ui.md rejects a row
+ * of its own, the report is the source and stands in that row). Nothing
+ * where the report does not say so: no absence is claimed.
  */
 function withHearing(
   rows: AnliegenSectionRow[],
@@ -498,8 +506,8 @@ function withHearing(
   hearing: CommitteeHearing | null | undefined,
   sammelbericht: AnliegenReportRef | null = null,
 ): AnliegenSectionRow[] {
-  if (hearing?.heard !== true) return rows
-  const key = keys.find((k) => rows.some((r) => r.key === k))
+  if (!hearing || hearing.heard === false) return rows
+  const key = keys.find((k) => rows.some((r) => r.key === k)) ?? rows.at(-1)?.key
   const source = sammelbericht?.url ? { href: sammelbericht.url, label: sammelbericht.citation, external: true } : null
   return rows.map((r) => (r.key === key ? { ...r, hearing: { value: hearing, sammelbericht: source } } : r))
 }
@@ -950,7 +958,8 @@ export function anliegenSections(d: AnliegenDetail, placed: PlacedCourse = place
     heading: s.name,
     rows: s.rows,
     note: s.note ?? null,
-    noteAfter: s.noteAfter ?? null,
+    // Under its row only where both the note and that row are there; else its own line under the rows.
+    noteAfter: s.note && s.noteAfter && s.rows.some((r) => r.key === s.noteAfter) ? s.noteAfter : null,
     gaps: [] as AnliegenGap[],
     credit: sectionCredit(d, s.id),
     record: s.record,
@@ -1155,9 +1164,11 @@ function rowCountState(r: AnliegenRow, which: AnliegenCountKey): AnliegenCountSt
  * counted. The item's page says it as the count's row
  * (`COUNT_UNRECORDED_ROW_DE`).
  */
-const COUNT_UNRECORDED_DE: Readonly<Record<AnliegenCountKey, string>> = {
+const COUNT_UNRECORDED_DE: Readonly<Record<AnliegenCountKey | 'both', string>> = {
   support: `elektronische Unterstützungen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`,
   statements: `Stellungnahmen verzeichnet das Parlament erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.statements)}.`,
+  // Both, one sentence (12.12.2026, maintainer): the earlier period by its number alone, the later one in full.
+  both: `Unterstützungen und Stellungnahmen; das Parlament verzeichnet Stellungnahmen erst ab der ${ordinalDe(ANLIEGEN_COUNT_FIRST_GP.statements)}, elektronische Unterstützungen erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`,
 }
 
 /**
@@ -1192,7 +1203,6 @@ const GAPS_DE = {
   afterNationalrat: { title: 'Danach', text: 'was aus dem Anliegen nach dem Nationalrat wurde; keine Quelle verknüpft ein späteres Gesetz mit einer Petition, einer Bürgerinitiative oder einem Volksbegehren.' },
   // Parliament's own mark on 14 Petitionen an den Bundesrat.
   documentsWithheld: { title: 'Dokumente', text: 'das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.' },
-  hearing: 'Auskunftspersonen',
 } as const
 
 /** A count's row on the item's page where Parliament did not record it in the item's period. */
@@ -1264,11 +1274,8 @@ export function anliegenSectionGaps(d: AnliegenDetail): { at: AnliegenGapAt; gap
   if (course.committee?.statementRequests.some((r) => r.adopted)) {
     add('ausschuss', 'outOfScope', GAPS_DE.addressees)
   }
-  // A report not read for a hearing (08.12.2026): at the committee whose report it is.
-  const committeeGap = committeeHearingGap(d.hearings?.committee)
-  if (committeeGap) add('ausschuss', committeeGap.kind, { title: GAPS_DE.hearing, text: committeeGap.text })
-  const subjectGap = committeeHearingGap(d.hearings?.subjectCommittee)
-  if (subjectGap) add('fachausschuss', subjectGap.kind, { title: GAPS_DE.hearing, text: subjectGap.text })
+  // A report not read for a hearing (08.12.2026) is no gap row: it stands under the committee's row, where the
+  // report does (`withHearing`).
   if (course.disposal?.kind === 'kenntnisnahme') {
     add('ausschuss', 'outOfScope', GAPS_DE.whyNote)
   }
@@ -1941,9 +1948,7 @@ export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[]): string
   const unrecorded = (which: AnliegenCountKey) => rows.some((r) => r.root.kind !== 'volksbegehren' && rowCountState(r, which).kind === 'unrecorded')
   const support = unrecorded('support')
   const statements = unrecorded('statements')
-  if (support && statements) {
-    return [gapDe('notPublished', `Unterstützungen und Stellungnahmen; das Parlament verzeichnet Stellungnahmen erst ab der ${ANLIEGEN_COUNT_FIRST_GP.statements}., elektronische Unterstützungen erst ab der ${periodDe(ANLIEGEN_COUNT_FIRST_GP.support)}.`)]
-  }
+  if (support && statements) return [gapDe('notPublished', COUNT_UNRECORDED_DE.both)]
   if (support) return [gapDe('notPublished', COUNT_UNRECORDED_DE.support)]
   if (statements) return [gapDe('notPublished', COUNT_UNRECORDED_DE.statements)]
   return []

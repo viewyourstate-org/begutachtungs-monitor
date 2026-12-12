@@ -106,17 +106,23 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   sentences under the credit line „are just floating around"). Each gap of
   a section stands after the step's facts, named after what is missing
   („Unterstützungen", „Grund", „Bei der Verwaltung", „Danach", „Dokumente",
-  „Auskunftspersonen", `AnliegenGap.title`), its value the gap sentence
+  `AnliegenGap.title`), its value the gap sentence
   with its lead word (`GapNote` in the row). A note that explains a fact
   stands under its row (`noteAfter`: what the plenary votes on under
-  „Beschluss", § 25 Abs. 3 GO-BR under „Erledigung"). „Keine
+  „Beschluss", § 25 Abs. 3 GO-BR under „Erledigung"; decided in the view,
+  null where the row is missing). An unread report's hearing is no row of
+  its own: ui.md rejects one (the report is the source and stands in its
+  row), so the gap stands under „Beratung" or „Bericht", where the
+  sentence would (`withHearing`). „Keine
   Veröffentlichung der Dokumente" is the row „Dokumente", no longer a
   heading over one sentence. The next entry's placing still holds, as
   rows. The other detail pages keep their gap lines until they get the
   same treatment.
 - **What the page says it cannot show, each at the step it qualifies**
   (06.12.2026, maintainer): a gap sentence with its lead word in the
-  section of its step, under the facts and their credit line, before the
+  section of its step, as rows of its frame after the facts (since
+  12.12.2026, the entry above; under the facts and their credit line
+  until then), before the
   documents and Stellungnahmen (`AnliegenStationSection.gaps`,
   `anliegenSectionGaps`). In the committee's section: whom it asked for a
   statement („Nicht im Monitor": the addressees name persons, so only the
@@ -269,8 +275,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   `anliegenCountsUnrecordedDe`). Under an order by
   that count such rows stand last, like a count not read, and one line
   says so („3 Anliegen ohne verzeichnete Unterstützungen folgen nach dem
-  Stand.", `anliegenSortNotesDe`). The item's page has no count row but
-  that sentence where the row stood: the Unterstützungen in
+  Stand.", `anliegenSortNotesDe`). On the item's page the count's row
+  carries that sentence in place of the count: the Unterstützungen in
   „Eingebracht", the Stellungnahmen in the section that counts them
   (`anliegenStatementsAt`). A count above 0 always stands; inside the
   first period an item older than the first record keeps its 0, as does a
@@ -456,7 +462,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   differ once (1632 d.B. „Nr. 28", the three after it „Nr. 27"); the page
   follows the item's own report. Where it says heard: under „Beratung" with
   the Sammelbericht as its source, or under „Bericht" of a Volksbegehren's
-  or subject committee's step. A report not read is a gap of that step.
+  or subject committee's step. A report not read is a gap of that step,
+  under the same row.
   A Petition an den Bundesrat's reports are the Bundesrat's and are not
   read. The page's Stellungnahmen (`stellungnahmen.get.ts`) check the item
   by its record alone (`requireAnliegenRecord`, 08.12.2026, review), not

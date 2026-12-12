@@ -150,7 +150,9 @@ function queryWith(next: QueryChange): Record<string, string | string[]> {
     if (span.bis) query[BIS_PARAM] = span.bis
   } else if (gp && gp !== currentGp.value) query.gp = gp
   if (!open) query.alle = '1'
-  const sort = next.sort ?? sortKey.value
+  // The order asked for, not the one shown: where the rows in view hide its column the list orders by Stand
+  // (`anliegenSortIn`), and the address keeps the reader's choice for the next view that has it.
+  const sort = next.sort ?? askedSort.value
   if (sort !== 'stand') query.sort = sort
   if (next.reversed ?? reversed.value) query.reverse = '1'
   if (searchTerm.value) query.q = searchTerm.value
@@ -229,12 +231,20 @@ const topicUnknownLines = computed(() => anliegenTopicUnknownDe(anliegenTopicUnk
  * offene"; the count line goes on counting that set, and the matches are
  * said beside it. In the URL like the other controls (`?q=`), written with
  * the next control and a moment after typing stops — never per keystroke. */
-const matched = computed(() => filtered.value.filter((r) => !searchTerm.value || matchesQuery(anliegenHaystack(anliegenRowView(r)), searchTerm.value)))
-const columns = computed(() => anliegenCountColumns(matched.value))
-const views = computed(() => sortAnliegenRows(matched.value, sortKey.value, reversed.value).map((r) => {
-  const v = anliegenRowView(r)
-  return columns.value.support ? v : { ...v, secondCount: undefined }
-}))
+/* Which count columns the list draws, by the rows before the search: a
+   search narrows the rows, never the table's shape while someone types. */
+const columns = computed(() => anliegenCountColumns(filtered.value))
+/* Each row's view once, for the search and for the list. */
+const withViews = computed(() => filtered.value.map((row) => ({ row, view: anliegenRowView(row) })))
+const matchedWithViews = computed(() => (searchTerm.value ? withViews.value.filter((x) => matchesQuery(anliegenHaystack(x.view), searchTerm.value)) : withViews.value))
+const matched = computed(() => matchedWithViews.value.map((x) => x.row))
+const views = computed(() => {
+  const viewOf = new Map(matchedWithViews.value.map((x) => [x.row, x.view]))
+  return sortAnliegenRows(matched.value, sortKey.value, reversed.value).map((r) => {
+    const v = viewOf.get(r)!
+    return columns.value.support ? v : { ...v, secondCount: undefined }
+  })
+})
 
 /* Why rows a count cannot rank stand last (`anliegenSortNotesDe`), over the rows the list shows. */
 const sortNotes = computed(() => anliegenSortNotesDe(views.value, sortKey.value))

@@ -149,8 +149,9 @@ the reasoning in full stands in that component's header comment.
   Ausschuss Auskunftspersonen angehört hat. …" — „Gerade nicht abrufbar"
   for a request that failed or ran out of time, „Nicht im Monitor" for a
   report published as a PDF only, „Nicht lesbar" for an HTML without
-  text; in that row in „Im Parlament", with the step's other gaps on an
-  Anliegen. The step's „Methode" (`MethodParlamentsbericht`) explains the
+  text; in that row in „Im Parlament", and on an Anliegen under the row
+  the sentence would stand under („Beratung" or „Bericht"; with the step's
+  other gaps until 12.12.2026). The step's „Methode" (`MethodParlamentsbericht`) explains the
   reading where the sentence or the gap stands, on an Anliegen with the
   Sammelbericht's rule. Rejected: the guest list or its organisations,
   a count of persons heard, „keine Anhörung", a row of its own (the
@@ -1475,7 +1476,12 @@ the reasoning in full stands in that component's header comment.
   list leaves out by design goes into one „Methode" at the list's foot
   (`SectionCredits` `#method`, `MethodEntwurfsliste`). No „nicht" is
   weakened, a claim about absence keeps its proof, and two different gaps are
-  never one sentence.
+  never one sentence. One exception (12.12.2026, maintainer: five lines
+  stood above /bund/anliegen's rows): counts one source did not record
+  before a period are one sentence, the periods named apart — „Nicht
+  veröffentlicht: Unterstützungen und Stellungnahmen; das Parlament
+  verzeichnet Stellungnahmen erst ab der XXII., elektronische
+  Unterstützungen erst ab der XXIV. Gesetzgebungsperiode." (`anliegen.md`).
 - **A gap sentence opens with one of four lead words that say whose gap it
   is** (15.11.2026, `shared/utils/gaps.ts`, `GapNote`): „Nicht
   veröffentlicht" (the source does not publish it; the word of
