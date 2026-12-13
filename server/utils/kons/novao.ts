@@ -59,7 +59,7 @@ function spellDesignators(t: string): string {
     .join('"')
 }
 
-/** A line as the grammar reads it: `normalizeText`, and one spelling of the designators. */
+/** A line as the grammar reads it: `normalizeText`, one spelling of the designators (`spellDesignators`), and a mark with a word as one operand (`joinMarkAndWord`). */
 function readText(raw: string): string {
   return joinMarkAndWord(spellDesignators(normalizeText(raw)))
 }
@@ -2511,8 +2511,10 @@ const PARA_ABSATZ_DROPPED_RE = new RegExp(String.raw`^(?:In\s+)?(?:Art(?:\.|ikel
 const MARK_SET_RE = /\b(?:ein|einen)\s+(Beistrich|Strichpunkt|Punkt|Doppelpunkt)\s+gesetzt\b/gi
 
 /**
- * One clause, read — and refused where it sets a mark that no operation
- * carries (13.12.2026).
+ * One clause, read (`readClause`), and refused where the reading passed part
+ * of it by (13.12.2026): a mark it sets that no operation carries (below), a
+ * § of its address no operation carries (`unreadParagraphs`), a quoted
+ * operand no operation uses (`unusedOperands`).
  *
  * „gesetzt" is the one insertion verb whose object is never quoted, so a
  * reading built on the quotations passes it by: „ein Beistrich gesetzt und
