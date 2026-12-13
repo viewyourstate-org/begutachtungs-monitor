@@ -10,7 +10,15 @@
 -->
 <template>
   <dl>
-    <div>
+    <!-- Kärnten's right column prints only the instructions, and the new
+         wording is the monitor's (`landTguKaerntenWording.ts`): there only
+         the old text is the Land's (13.12.2026). Elsewhere the Land prints
+         both, and „Der alte Text" would say the new one is not its. -->
+    <div v-if="land === 'ktn'">
+      <dt>Der alte Text ist vom Land</dt>
+      <dd>„Was ändert der Entwurf?“ liest die Textgegenüberstellung des Landes; in Kärnten setzt der Monitor den neuen Wortlaut aus ihren Anweisungen zusammen (siehe unten).</dd>
+    </div>
+    <div v-else>
       <dt>Der Text ist vom Land</dt>
       <dd>„Was ändert der Entwurf?“ liest die Textgegenüberstellung des Landes.</dd>
     </div>
@@ -67,5 +75,8 @@
 </template>
 
 <script setup lang="ts">
+import type { LandCode } from '#shared/types'
 import { datenlageStepHref } from '#shared/utils/datenlageAddress'
+
+defineProps<{ land: LandCode }>()
 </script>

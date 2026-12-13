@@ -629,7 +629,7 @@ const hasUnits = computed(() => units.value.length > 0)
         </span>
         <span>{{ ofDraft ? 'Lesart und Abgleich' : 'Vergleich' }}: Begutachtungs-Monitor</span>
         <template v-if="ofDraft" #method>
-          <MethodLandGegenueberstellung />
+          <MethodLandGegenueberstellung :land="land" />
         </template>
         <template v-else-if="from === 'rv' && to === 'lgbl'" #method>
           <MethodLandVergleich :land="land" against="lgbl" />
