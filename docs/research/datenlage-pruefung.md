@@ -711,3 +711,71 @@ Vier, je eine, über `scripts/lib/http.ts`: die `robots.txt` von
 `e-government.bgld.gv.at/impressum` (200), `www.noe.gv.at/noe/Impressum.html`
 (200) und `www.tirol.gv.at/landtag/` (200, für die Anschrift der
 Landtagsdirektion).
+
+## Nachprüfung 13.12.2026: Steiermarks „Plattform Landesrecht" als Quelle
+
+Die Frage: Kann der Monitor die Gesetzesentwürfe der Steiermark vor Juni
+2015 und ihre Verordnungsentwürfe von der „Plattform Landesrecht" des Landes
+lesen, damit die beiden Zellen Archiv und Verordnungsentwürfe nicht mehr
+„liest der Monitor nicht" sagen? **Nein, nicht ohne Zustimmung des Landes.**
+Nichts gebaut.
+
+**Der Host.** Die Plattform liegt im CMS des Landes,
+`www.verwaltung.steiermark.at/cms/…` (die Verordnungsentwürfe unter
+`/cms/ziel/74835225/DE/`, die Liste unter `/cms/list/74835225/DE/`), nicht
+in PALLAST und nicht unter `stmk.gv.at`. Der Monitor hat den Host nie
+gelesen; eine Sperre ist weder im Code noch in den Unterlagen verzeichnet.
+
+**`robots.txt`** (gelesen 13.12.2026): sperrt sieben benannte Crawler ganz;
+für `User-agent: *` nur einzelne Pfade (`/cms/auth.php`, `/app/feedback/`,
+`/app/gaestebuch/`, `/app/verschicken/`, `/app/webcam/`,
+`/cms/*?facebook=J`, `/cms/bilder/popup/*`, `/luft2/`,
+`/cms/ziel/3464002/DE/`, `/cms/list/5166747/`). Die Seiten der Plattform
+sperrt sie nicht.
+
+**Nutzungsbedingungen** (Impressum, `www.verwaltung.steiermark.at/cms/ziel/5198747/DE/`,
+gelesen 13.12.2026; Medieninhaber und Betreiber: Land Steiermark,
+Landesamtsdirektion), Abschnitt „Copyright, Marken- und Schutzrechte":
+„Alle Inhalte auf dieser Webseite sind urheberrechtlich geschützt. Texte,
+Bilder, Grafiken, Sound, Animationen und Videos unterliegen dem Schutz des
+Urheberrechts und anderer Schutzgesetze. Der Inhalt darf nicht zu
+kommerziellen Zwecken kopiert, verbreitet, verändert oder Dritten
+zugänglich gemacht werden. Jede Nutzung, insbesondere die Speicherung in
+Datenbanken, Vervielfältigung, Verbreitung, Bearbeitung und jede Form von
+gewerblicher Nutzung sowie die Weitergabe an Dritte - auch in Teilen oder
+in überarbeiteter Form - ohne Zustimmung des oder der Betreiber*in bzw.
+Urheber*in ist untersagt." Eine offene Lizenz nennt die Seite nicht. Das
+Impressum nennt „Open Government Data" als Teil des Angebots.
+
+**Offene Daten.** Eine Suche im Katalog von `data.gv.at` (13.12.2026, je
+eine Abfrage nach „Begutachtung Steiermark" und „Verordnungsentwurf
+Steiermark", die ersten 50 Treffer) fand keinen Datensatz des Landes
+Steiermark mit Begutachtungs- oder Verordnungsentwürfen; der Katalog des
+Landes (`harvest-stmk`) zeigt dort Geodaten. Der einzige Treffer
+„Aktuelle Begutachtungsentwürfe" ist Vorarlbergs (Herausgeber „Land
+Vorarlberg (IFG)", Kontakt die Abteilung Gesetzgebung); für die Zellen
+Vorarlbergs ist er nicht weiter gelesen.
+
+**Was daraus folgt.** Ein Archivleser speichert die Liste und hält sie
+vor, also genau die „Speicherung in Datenbanken", die die Bedingungen ohne
+Zustimmung untersagen. Anders als bei PALLAST, für das dasselbe Impressum
+verlinkt ist, hat hier kein Betreiber einen Weg genannt. Dass die Entwürfe
+selbst wahrscheinlich freie Werke sind (§ 7 Abs. 1 UrhG,
+`amtliche-werke-landesdokumente.md`), trägt die Liste als Sammlung nicht:
+ob das Datenbankrecht (§ 76c ff. UrhG) entgegensteht, ist offen
+(`docs/decisions/legal.md`, „Open questions"). Der Weg ist eine Anfrage beim
+Land um Zustimmung oder um die Liste als offene Daten. Die Zellen bleiben,
+wie sie sind: Sie sagen richtig, dass der Monitor die Plattform nicht
+liest.
+
+**Nicht geprüft:** die Liste selbst (Zahl der Einträge vor Juni 2015 und
+der Verordnungsentwürfe, Felder je Eintrag); sie wird erst nach einer
+Zustimmung abgerufen. Ob PALLAST Begutachtungen vor der XVII. GP in einem
+weiteren Archiv führt; danach wäre der Landtag zu fragen, nicht zu suchen.
+
+### Anfragen (13.12.2026)
+
+Vier, je eine, über `scripts/lib/http.ts`, Kennung des Monitors, zehn
+Sekunden Abstand am Host des Landes: die `robots.txt` von
+`www.verwaltung.steiermark.at` (200) und sein Impressum (200); zwei
+Suchen im Katalog von `www.data.gv.at` (200).
