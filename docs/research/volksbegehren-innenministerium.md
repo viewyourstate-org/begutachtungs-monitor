@@ -103,9 +103,10 @@ Was daraus folgt, nach unserer Lesart, nicht der eines Juristen:
   („Österreich zuerst", 1993), 17 nichts: alle vor 1996 und „Polizei –
   kritischer Personalmangel" (2026). Jede Einzelseite liegt unter
   `volksbegehren_der_xx_gesetzgebungsperiode/<slug>/start.html`, die fünf
-  von 2026 unter `start-2.html`. Das berichtigt `volksbegehren.md` § 5.5
-  („Pfade je Periode verschieden"): Der Pfad ist für alle gleich gebaut,
-  der Slug ist nicht vorhersagbar.
+  von 2026 unter `start-2.html`. Das berichtigt `volksbegehren-eintragung.md`
+  § 6, Offener Punkt 2 C („Pfade je Periode verschieden"): Der Pfad ist für
+  alle gleich gebaut, wie ihn `volksbegehren.md` § 5.5 schon nennt; der
+  Slug ist nicht vorhersagbar.
 - **Der Zeitraum steht ohne Jahr am Beginn** und in 16 Schreibweisen
   („11.3.- 18.3.2024", „4.11. -11.11.1985", „29.11- 6.12.2000",
   „27.7. - 3.8. 2009", geschützte Leerzeichen seit 2018). Alle 114 lassen
@@ -182,7 +183,7 @@ mit anderem Aufbau, aber denselben Feldern):
   und Tage) und kann einmal von Hand bestätigt werden; ein bloßer
   Titelvergleich zur Laufzeit wäre eine Vermutung.
 - Ein festerer Schlüssel ist denkbar, aber nicht belegt: die Zahl der
-  Bundeswahlbehörde in der Beilage (`volksbegehren.md` § 5.5) oder die
+  Bundeswahlbehörde (laut `volksbegehren.md` § 5.5 im Ausschussbericht) oder die
   Registrierungsnummer (§ 4 Abs. 2). Ob das Ministerium eine davon auf der
   Einzelseite nennt, ist nicht geprüft.
 
