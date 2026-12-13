@@ -396,7 +396,7 @@ describe('an Abstandnahme von der weiteren Verhandlung (GP XIX–XXII, 12.12.202
       'Nationalrat* [done] — Sammelbericht 1700 d.B. am 16.04.1999 zur Kenntnis genommen',
     ])
     expect(section(anliegenSections(d).find((s) => s.id === 'ausschuss')!)).toContain(
-      'Beschluss: Von der weiteren Verhandlung Abstand genommen am 19.03.1999 · dafür: SPÖ, ÖVP, L, GRÜNE · dagegen: F',
+      'Beschluss: Von der weiteren Verhandlung Abstand genommen am 19.03.1999 · dafür: SPÖ, ÖVP, Liberales Forum, GRÜNE · dagegen: FPÖ',
     )
     expect(anliegenHeadline(d).text).toBe('Bericht des Ausschusses vom Nationalrat zur Kenntnis genommen')
     expect(anliegenView(d).sections.find((s) => s.id === 'ausschuss')!.gaps.map(gapText)).toContain(

@@ -19,7 +19,9 @@
  *
  * One table for every reader of a club code — an Antrag's movers
  * (`moverClubsOf`), an adopted Abänderungsantrag's (`amendmentMoverClubsOf`,
- * 05.12.2026) and the members who hand in a Petition (`anliegenView`).
+ * 05.12.2026), the members who hand in a Petition (`anliegenView`) and the
+ * vote lines of an Anliegen's steps and the Bundesrat's decisions
+ * (`readClubVote`, 13.12.2026), where a name written out stays as it stands.
  * A code the table does not know is left out by its readers rather than
  * shown as a bare letter.
  *
@@ -38,9 +40,10 @@ export const CLUB_NAMES: Readonly<Record<string, string>> = {
   P: 'PILZ',
   J: 'JETZT',
   // Liberales Forum (08.12.2026): in the speakers' tables of its time,
-  // „(L)" (15 speeches in the caches, first readings and plenary). No vote
-  // record in the caches carries the code, so the name is the Klub's own,
-  // written out, not an abbreviation of ours.
+  // „(L)" (15 speeches in the caches, first readings and plenary), and in
+  // the vote lines of the Anliegen of GP XX and XXI („dagegen: F, L, GRÜNE",
+  // 13.12.2026). No law's vote record in the caches carries the code, so the
+  // name is the Klub's own, written out, not an abbreviation of ours.
   L: 'Liberales Forum',
 }
 

@@ -39,7 +39,9 @@ export interface AnliegenRoot {
 
 /**
  * A vote by clubs, as Parliament records it in the shape „Dafür: ÖVP, SPÖ,
- * NEOS, dagegen: FPÖ, GRÜNE" („dagegen: -" is no club against). The older
+ * NEOS, dagegen: FPÖ, GRÜNE" („dagegen: -" is no club against). A club the
+ * line writes by its code („F", „L" in GP XX and XXI) is named as
+ * `CLUB_NAMES` names it; a name written out stays as it stands. The older
  * shape „mehrstimmig ( dafür S, V; dagegen F, G, N; … )" of GP XXV is not
  * read into clubs; the step then says `majorityOnly`.
  */

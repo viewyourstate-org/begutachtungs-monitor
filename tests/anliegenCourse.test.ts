@@ -441,6 +441,8 @@ describe('readClubVote', () => {
   it('names the older periods\' club codes as the club table does, never as a bare letter', () => {
     expect(readClubVote('Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE')).toEqual({ vote: { for: ['SPÖ', 'ÖVP'], against: ['FPÖ', 'Liberales Forum', 'GRÜNE'] }, majorityOnly: false })
     expect(readClubVote('Dafür: ÖVP, F-BZÖ, dagegen: SPÖ, GRÜNE')).toEqual({ vote: { for: ['ÖVP', 'F-BZÖ'], against: ['SPÖ', 'GRÜNE'] }, majorityOnly: false })
+    // Only the table's own keys: a word that names an Object member stays a word.
+    expect(readClubVote('Dafür: ÖVP, constructor, dagegen: toString')).toEqual({ vote: { for: ['ÖVP', 'constructor'], against: ['toString'] }, majorityOnly: false })
   })
 })
 

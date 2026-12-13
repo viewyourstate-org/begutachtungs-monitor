@@ -164,7 +164,7 @@ describe('known lines that carry no fact', () => {
   // GP XX and XXI were read (12.12.2026): the committee's decision with its vote, no end of its own.
   it('reads „Abstandnahme von der weiteren Verhandlung“ as the committee’s decision', () => {
     const c = readAnliegenCourse(record([['04.11.2003', `${PB}: Abstandnahme von der weiteren Verhandlung<br>Dafür: ÖVP, SPÖ, F, GRÜNE, dagegen: -`]]), 'buergerinitiative')
-    expect(c.disposal).toMatchObject({ kind: 'abstandnahme', date: '2003-11-04', vote: { for: ['ÖVP', 'SPÖ', 'F', 'GRÜNE'], against: [] } })
+    expect(c.disposal).toMatchObject({ kind: 'abstandnahme', date: '2003-11-04', vote: { for: ['ÖVP', 'SPÖ', 'FPÖ', 'GRÜNE'], against: [] } })
     expect(c.unreadStages).toBe(0)
   })
 })

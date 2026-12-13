@@ -13,12 +13,14 @@ import { CLUB_NAMES } from '../../../shared/utils/clubs'
 /**
  * A club as the vote line writes it, by the name the table gives its code:
  * the lines of GP XX and XXI write the Freiheitlichen „F" and the Liberales
- * Forum „L" (817 and 201 of the 1,513 cached Anliegen records' club names,
- * 13.12.2026; every other name there is written out, „F-BZÖ" included).
- * A written-out name is no key of the table and stays as it stands.
+ * Forum „L" (818 „F" and 203 „L" in the vote lines of the 1,513 cached
+ * Anliegen records, 13.12.2026; every other name there is written out,
+ * „F-BZÖ" included). A written-out name is no key of the table and stays
+ * as it stands; only the table's own keys count, never an inherited one
+ * such as „constructor".
  */
 function clubName(token: string): string {
-  return CLUB_NAMES[token] ?? token
+  return Object.hasOwn(CLUB_NAMES, token) ? CLUB_NAMES[token]! : token
 }
 
 /** A club code as the vote lines spell them: letters, a hyphen, a space — never a digit. */
