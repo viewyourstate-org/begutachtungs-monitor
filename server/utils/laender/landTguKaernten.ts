@@ -73,8 +73,12 @@ export const APPLY_WORDING = true
 /** How far past the right column's edge a line of new text may end before it counts as cut off by the page (pt). */
 const PAST_EDGE = 20
 
-/** What became of each § the engine was asked to compose: for the harness, never read by the product. */
-export type WordingTrace = (law: string | null, number: string, result: WordingResult, heads: string[]) => void
+/**
+ * What became of each § the engine was asked to compose, with every
+ * instruction on it as printed (its head, and its payload's lines): for the
+ * harness (`scripts/harness/ktnWording.ts`), never read by the product.
+ */
+export type WordingTrace = (law: string | null, number: string, result: WordingResult, instructions: { head: string; payload: string[] }[]) => void
 
 /** One visual line of one column. */
 export interface KtnLine {
@@ -1286,6 +1290,7 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
    * before, with its cause.
    */
   const composed = new Map<string, TguParagraph>()
+  const traced = (k: number) => ({ head: heads[k]!, payload: amendment.instructions[k]!.payload.map((l) => l.text) })
   const touchesOf = (r: InstructionReading, n: string) => r.touches.includes(n) || inRange(n, r.ranges) || opNumbers(r.op).includes(n)
   if (APPLY_WORDING) {
     for (const n of new Set(read.flatMap((r) => r.touches))) {
@@ -1303,7 +1308,7 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
       // (befristeten) Invaliditätspension, Berufsunfähigkeitspension oder vorze" is all 2038/2020 prints
       // of § 93 Abs. 1 lit. j K-GMG, ending 90 pt right of the column, and it stood in the law (13.12.2026).
       if (on.some((k) => amendment.instructions[k]!.payload.some((l) => l.x1 > rf.edge + PAST_EDGE))) {
-        trace?.(law, n, { refused: 'neuer Text über den Spaltenrand hinaus' }, on.map((k) => heads[k]!))
+        trace?.(law, n, { refused: 'neuer Text über den Spaltenrand hinaus' }, on.map(traced))
         continue
       }
       const instructions = on.map((k) => {
@@ -1312,7 +1317,7 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
         return { ...amendment.instructions[k]!, ...(kind && op && 'labels' in op ? { absatz: { kind, labels: op.labels } } : {}) }
       })
       const result = composeWording(n, old.heading, old.body, instructions, (l) => absatzStart(l, lf), lf.margin)
-      trace?.(law, n, result, on.map((k) => heads[k]!))
+      trace?.(law, n, result, on.map(traced))
       if ('neu' in result) composed.set(n, { law, number: n, old: textOf(old.heading, old.body), neu: result.neu, changed: true })
     }
   }

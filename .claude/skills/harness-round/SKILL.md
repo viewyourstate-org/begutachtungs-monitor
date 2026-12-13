@@ -83,6 +83,7 @@ from there, so the script stays the single source.
    | Comparison engine, consolidated reading | `harness:kons -- --seit=2024-10-24 --cache --oracle --entwurf`; it covers Bundesgesetze only, so a Verordnung or a Land law is proven over the cached RIS documents instead |
    | Stations and their badges | `station.ts` against `stationBaseline.json` |
    | Länder | `harness:land-guard`, `landStations.ts --cached-only` |
+   | Kärnten's §§ composed from the instructions | `ktnWording.ts --oracle` (cached only; `--ris` asks RIS for what the cache lacks, paced) |
    | What the page shows per § | `accounting.ts`, which needs a running server |
 
 3. **For each fix:**
