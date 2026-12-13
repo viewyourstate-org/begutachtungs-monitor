@@ -169,7 +169,8 @@ const DE = {
     openNoEnd: 'Unterstützung möglich',
     noLink: gapDe('notPublished', 'Das Register nennt für diese Initiative keinen Link, über den sie unterstützt werden kann.'),
   },
-  unread: 'Die Initiative konnte nicht gelesen werden: Das Register der Europäischen Bürgerinitiative hat nicht rechtzeitig oder nicht lesbar geantwortet.',
+  // After the lead word the page sets (`GapNote kind="unavailable"`), with the link to the register.
+  unread: 'die Initiative; das Register der Europäischen Bürgerinitiative hat nicht rechtzeitig oder nicht lesbar geantwortet.',
   unreadLink: 'Die Initiative im Register ansehen',
   unknown: (reference: string) => `Im Register der Europäischen Bürgerinitiative gibt es keine Initiative ${reference}.`,
   unknownDescription: 'Das Register hat auf die Frage nach dieser Nummer geantwortet, dass es sie nicht kennt.',

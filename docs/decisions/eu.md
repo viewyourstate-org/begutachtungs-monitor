@@ -199,7 +199,17 @@ The code names the EU rules D1 to D7; this is where they are defined
     (Art. 288 AEUV).
   - **A gap names its reason:** the Cellar did not answer; the Cellar links
     the act to no procedure; the procedure names no proposal; the procedure
-    records no decision of Parliament or Council the monitor reads.
+    records no decision of Parliament or Council the monitor reads. Since
+    13.12.2026 each opens with its lead word (`docs/decisions/ui.md`, „A
+    gap sentence opens with one of four lead words"; `EU_RAIL_DE.gap`,
+    `.portal`): „Gerade nicht abrufbar" where the Cellar or the portal did
+    not answer, „Nicht veröffentlicht" for a tie or a date the record does
+    not hold and a proposal the portal does not list, „Nicht lesbar" for
+    the Amtsblatt's reference, „Nicht im Monitor" for a decision among
+    steps the monitor does not read and for hits past those it opens. A
+    proposal's sentences about the record („EUR-Lex verzeichnet … bisher
+    keinen Beschluss") stay without one: they say where a procedure
+    stands, which is no gap.
   - **Every station has a section of the page under the station's own
     name,** as on a draft's page, and the rail links only to them; what
     leaves the site (EUR-Lex, the Legislative Observatory) stands in the

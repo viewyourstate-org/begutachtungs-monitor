@@ -259,12 +259,12 @@ describe('euRailView', () => {
         expect(frame(v, 'konsultation')).toEqual([`Vorhaben der Kommission: ${station(v, 'konsultation')!.gap}`])
         return station(v, 'konsultation')!.gap
       }
-      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2022)177', exhaustive: true })).toBe('Im Portal „Ihre Meinung zählt“ der Kommission wurde zu COM(2022)177 kein Vorhaben gefunden.')
+      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2022)177', exhaustive: true })).toBe('Nicht veröffentlicht: ein Vorhaben zu COM(2022)177 im Portal „Ihre Meinung zählt“ der Kommission; die Suche dort fand keines.')
       // More hits than the monitor opens: nothing is claimed about the rest.
-      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2025)106', exhaustive: false })).toBe('Die Suche im Portal „Ihre Meinung zählt“ der Kommission nach COM(2025)106 ergab mehr Treffer, als der Monitor öffnet; unter den ersten trägt kein Vorhaben diese Nummer.')
-      expect(gap({ state: 'vor-portal', reference: 'COM(2016)593' })).toBe('Das Portal „Ihre Meinung zählt“ der Kommission führt Vorschläge erst ab 2017; COM(2016)593 ist älter.')
-      expect(gap({ state: 'kein-vorschlag' })).toBe('Der Cellar nennt keine Nummer des Vorschlags, nach der im Portal der Kommission gesucht werden könnte.')
-      expect(gap({ state: 'ungelesen', reference: null })).toMatch(/^Die Konsultation konnte nicht gelesen werden/)
+      expect(gap({ state: 'nicht-gefunden', reference: 'COM(2025)106', exhaustive: false })).toBe('Nicht im Monitor: ein Vorhaben zu COM(2025)106; die Suche im Portal „Ihre Meinung zählt“ der Kommission ergab mehr Treffer, als der Monitor öffnet, und unter den ersten trägt keines diese Nummer.')
+      expect(gap({ state: 'vor-portal', reference: 'COM(2016)593' })).toBe('Nicht veröffentlicht: ein Vorhaben im Portal „Ihre Meinung zählt“ der Kommission; es führt Vorschläge erst ab 2017, COM(2016)593 ist älter.')
+      expect(gap({ state: 'kein-vorschlag' })).toBe('Nicht veröffentlicht: die Nummer des Vorschlags, nach der im Portal der Kommission gesucht werden könnte; der Cellar nennt keine.')
+      expect(gap({ state: 'ungelesen', reference: null })).toMatch(/^Gerade nicht abrufbar: die Konsultation;/)
       for (const c of [{ state: 'nicht-gefunden', reference: 'x', exhaustive: true }, { state: 'ungelesen', reference: null }] as EuConsultation[]) {
         expect(allStrings(euRailView(response({ consultation: c }), TODAY)).join(' ')).not.toMatch(/keine Konsultation/i)
       }
@@ -294,7 +294,7 @@ describe('euRailView', () => {
   it('puts a gap row where the missing thing would stand, and a note under the row it qualifies', () => {
     // A directive without its deadline: the gap opens the frame, where the deadline stands otherwise.
     const noDeadline = euRailView(response({ act: { ...DIRECTIVE, transposition: null } }), TODAY)
-    expect(section(noDeadline, 'wirkung').facts[0]).toMatchObject({ title: 'Umsetzungsfrist', gap: 'Der Cellar nennt für diese Richtlinie keine Umsetzungsfrist.' })
+    expect(section(noDeadline, 'wirkung').facts[0]).toMatchObject({ title: 'Umsetzungsfrist', gap: 'Nicht veröffentlicht: eine Umsetzungsfrist; der Cellar nennt für diese Richtlinie keine.' })
     // A partial start of application without a „Gilt" row of its own (it applies from its entry into force): under „In Kraft".
     const same = euRailView(response({ act: REGULATION, rail: rail({ inForce: '2024-08-01', applies: '2024-08-01', partialApplication: ['2025-02-02'] }) }), TODAY)
     expect(section(same, 'wirkung').facts.find((f) => f.key === 'in-kraft')!.notes).toEqual(['Für einzelne Bestimmungen nennt der Cellar einen eigenen Geltungsbeginn: 02.02.2025.'])
@@ -345,7 +345,7 @@ describe('euRailView', () => {
 
     it('names a missing day of entry into force', () => {
       const v = euRailView({ ...reg, rail: rail({ inForce: null }) }, TODAY)
-      expect(station(v, 'wirkung')!.gap).toBe('Der Cellar nennt kein Datum des Inkrafttretens.')
+      expect(station(v, 'wirkung')!.gap).toBe('Nicht veröffentlicht: der Tag des Inkrafttretens; der Cellar nennt keinen.')
     })
 
     it('enters into force from a day in the future, and since it once it has come', () => {
@@ -372,7 +372,7 @@ describe('euRailView', () => {
 
     it('prefers the entry into force where both are typed, and names the gap only where neither is', () => {
       expect(station(euRailView(decision({ inForce: '2017-01-20', effective: '2017-01-25' }), TODAY), 'wirkung')!.facts).toEqual(['in Kraft seit 20.01.2017'])
-      expect(station(euRailView(decision({ effective: null }), TODAY), 'wirkung')).toMatchObject({ facts: [], gap: 'Der Cellar nennt kein Datum des Inkrafttretens.' })
+      expect(station(euRailView(decision({ effective: null }), TODAY), 'wirkung')).toMatchObject({ facts: [], gap: 'Nicht veröffentlicht: der Tag des Inkrafttretens; der Cellar nennt keinen.' })
     })
   })
 
@@ -435,12 +435,12 @@ describe('euRailView', () => {
   it('says every gap where the Cellar did not answer', () => {
     const v = euRailView(response({ rail: null, oj: null, act: { ...DIRECTIVE, transposition: null } }), TODAY)
     expect(v.stations.map((s) => s.name)).toEqual(['Vorschlag', 'Verfahren', 'Amtsblatt', 'Umsetzung'])
-    const unread = 'Das Verfahren konnte nicht gelesen werden: Der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.'
+    const unread = 'Gerade nicht abrufbar: das Verfahren; der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.'
     expect(station(v, 'vorschlag')).toMatchObject({ facts: [], gap: unread, anchor: expect.any(String) })
     expect(station(v, 'beschluss')).toMatchObject({ facts: [], gap: unread, anchor: expect.any(String) })
-    expect(station(v, 'amtsblatt')!.gap).toBe('Die Fundstelle im Amtsblatt konnte nicht gelesen werden.')
+    expect(station(v, 'amtsblatt')!.gap).toBe('Nicht lesbar: die Fundstelle im Amtsblatt.')
     // Without the Cellar's answer no absence is claimed.
-    expect(station(v, 'wirkung')!.gap).toBe('Die Umsetzungsfrist konnte nicht gelesen werden.')
+    expect(station(v, 'wirkung')!.gap).toBe('Gerade nicht abrufbar: die Umsetzungsfrist.')
     // No section opens empty: where nothing was read, the reason is the frame's row, under the name of what is missing.
     expect(v.sections.map((s) => [s.record, s.facts[0]!.title, !!s.facts[0]!.gap])).toEqual([
       [null, 'Vorschlag der Kommission', true],
@@ -451,23 +451,23 @@ describe('euRailView', () => {
     expect(v.note).toBeNull()
 
     const reg = euRailView(response({ act: REGULATION, rail: null }), TODAY)
-    expect(station(reg, 'wirkung')).toMatchObject({ facts: ['gilt unmittelbar in jedem Mitgliedstaat'], gap: 'Das Inkrafttreten konnte nicht gelesen werden.' })
+    expect(station(reg, 'wirkung')).toMatchObject({ facts: ['gilt unmittelbar in jedem Mitgliedstaat'], gap: 'Gerade nicht abrufbar: das Inkrafttreten.' })
   })
 
   it('names a missing deadline where the Cellar answered', () => {
-    expect(station(euRailView(response({ act: { ...DIRECTIVE, transposition: null } }), TODAY), 'wirkung')!.gap).toBe('Der Cellar nennt für diese Richtlinie keine Umsetzungsfrist.')
+    expect(station(euRailView(response({ act: { ...DIRECTIVE, transposition: null } }), TODAY), 'wirkung')!.gap).toBe('Nicht veröffentlicht: eine Umsetzungsfrist; der Cellar nennt für diese Richtlinie keine.')
     expect(station(euRailView(response({ act: { ...DIRECTIVE, kind: 'rahmenbeschluss', transposition: null } }), TODAY), 'wirkung')).toMatchObject({
       name: 'Umsetzung',
-      gap: 'Der Cellar nennt für diesen Rahmenbeschluss keine Umsetzungsfrist.',
+      gap: 'Nicht veröffentlicht: eine Umsetzungsfrist; der Cellar nennt für diesen Rahmenbeschluss keine.',
     })
   })
 
   it('says where an act of Parliament and Council hangs on no procedure', () => {
     const v = euRailView(response({ rail: rail({ procedure: null }) }), TODAY)
-    expect(station(v, 'vorschlag')).toMatchObject({ gap: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.', anchor: '#eu-vorschlag' })
-    expect(station(v, 'beschluss')).toMatchObject({ name: 'Parlament und Rat', gap: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.', anchor: '#eu-beschluss' })
-    expect(frame(v, 'vorschlag')).toEqual(['Vorschlag der Kommission: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.'])
-    expect(frame(v, 'beschluss')).toEqual(['Verfahren: Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.'])
+    expect(station(v, 'vorschlag')).toMatchObject({ gap: 'Nicht veröffentlicht: der Vorschlag zu diesem Rechtsakt; der Cellar verknüpft ihn mit keinem Verfahren.', anchor: '#eu-vorschlag' })
+    expect(station(v, 'beschluss')).toMatchObject({ name: 'Parlament und Rat', gap: 'Nicht veröffentlicht: die Schritte des Verfahrens; der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren.', anchor: '#eu-beschluss' })
+    expect(frame(v, 'vorschlag')).toEqual(['Vorschlag der Kommission: Nicht veröffentlicht: der Vorschlag zu diesem Rechtsakt; der Cellar verknüpft ihn mit keinem Verfahren.'])
+    expect(frame(v, 'beschluss')).toEqual(['Verfahren: Nicht veröffentlicht: die Schritte des Verfahrens; der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren.'])
     expect(section(v, 'beschluss').record).toBeNull()
   })
 
@@ -533,10 +533,10 @@ describe('euRailView', () => {
     const v = euRailView(response({
       rail: rail({ procedure: procedure({ proposals: [], events: [{ code: 'OPI_byEESC', date: '2022-10-26' }] }) }),
     }), TODAY)
-    expect(station(v, 'vorschlag')!.gap).toBe('Der Cellar nennt zu diesem Verfahren keinen Vorschlag der Kommission.')
+    expect(station(v, 'vorschlag')!.gap).toBe('Nicht veröffentlicht: der Vorschlag der Kommission; der Cellar nennt zu diesem Verfahren keinen.')
     expect(station(v, 'beschluss')).toMatchObject({
       facts: ['2022/0117(COD)'],
-      gap: 'Der Cellar nennt zu diesem Verfahren keinen Beschluss von Parlament oder Rat, den der Monitor liest.',
+      gap: 'Nicht im Monitor: der Beschluss von Parlament oder Rat; unter den Schritten, die der Monitor aus dem Cellar liest, steht keiner.',
       anchor: '#eu-beschluss',
     })
     // A proposal step without a proposal record still dates the station.

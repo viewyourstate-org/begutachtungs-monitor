@@ -36,6 +36,7 @@ import { EU_MEMBER_STATE_NAME_DE } from '#shared/utils/eu'
 import { EU_EVENTS, EU_PROCEDURE_TYPES, type EuEventRole } from '#shared/utils/euEvents'
 import { EU_PORTAL_STAGE_DE } from '#shared/utils/euPortal'
 import { formatDateDe } from '#shared/utils/format'
+import { gapDe } from '#shared/utils/gaps'
 
 /**
  * `ruecknahme`: the station a withdrawn proposal ends on, in place of
@@ -231,18 +232,26 @@ const DE = {
     geltung: 'Geltung',
   },
   note: 'Rechtsakt der Kommission. Der Cellar verzeichnet dazu kein Verfahren zwischen den Organen.',
+  /**
+   * An act's gaps, each with the lead word of whose gap it is (13.12.2026;
+   * plain sentences until then): the Cellar not answering is „Gerade nicht
+   * abrufbar", a tie or a date it does not record „Nicht veröffentlicht", a
+   * decision among steps the monitor does not read „Nicht im Monitor". A
+   * proposal's page keeps its sentences about the record without one: they
+   * state where a procedure stands, which is no gap (`euVorschlag.ts`).
+   */
   gap: {
-    unread: 'Das Verfahren konnte nicht gelesen werden: Der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.',
-    unlinkedProposal: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; der Vorschlag kann hier nicht gezeigt werden.',
-    unlinkedSteps: 'Der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren; die Schritte können hier nicht gezeigt werden.',
-    noProposal: 'Der Cellar nennt zu diesem Verfahren keinen Vorschlag der Kommission.',
-    proposalBare: 'Der Cellar nennt zum Vorschlag der Kommission weder Nummer noch Datum.',
-    noDecision: 'Der Cellar nennt zu diesem Verfahren keinen Beschluss von Parlament oder Rat, den der Monitor liest.',
-    noOj: 'Die Fundstelle im Amtsblatt konnte nicht gelesen werden.',
-    noDeadline: (kind: 'richtlinie' | 'rahmenbeschluss') => `Der Cellar nennt für ${kind === 'richtlinie' ? 'diese Richtlinie' : 'diesen Rahmenbeschluss'} keine Umsetzungsfrist.`,
-    deadlineUnread: 'Die Umsetzungsfrist konnte nicht gelesen werden.',
-    inForceUnread: 'Das Inkrafttreten konnte nicht gelesen werden.',
-    noInForce: 'Der Cellar nennt kein Datum des Inkrafttretens.',
+    unread: gapDe('unavailable', 'das Verfahren; der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.'),
+    unlinkedProposal: gapDe('notPublished', 'der Vorschlag zu diesem Rechtsakt; der Cellar verknüpft ihn mit keinem Verfahren.'),
+    unlinkedSteps: gapDe('notPublished', 'die Schritte des Verfahrens; der Cellar verknüpft diesen Rechtsakt mit keinem Verfahren.'),
+    noProposal: gapDe('notPublished', 'der Vorschlag der Kommission; der Cellar nennt zu diesem Verfahren keinen.'),
+    proposalBare: gapDe('notPublished', 'Nummer und Datum des Vorschlags der Kommission; der Cellar nennt keines von beiden.'),
+    noDecision: gapDe('outOfScope', 'der Beschluss von Parlament oder Rat; unter den Schritten, die der Monitor aus dem Cellar liest, steht keiner.'),
+    noOj: gapDe('unreadable', 'die Fundstelle im Amtsblatt.'),
+    noDeadline: (kind: 'richtlinie' | 'rahmenbeschluss') => gapDe('notPublished', `eine Umsetzungsfrist; der Cellar nennt für ${kind === 'richtlinie' ? 'diese Richtlinie' : 'diesen Rahmenbeschluss'} keine.`),
+    deadlineUnread: gapDe('unavailable', 'die Umsetzungsfrist.'),
+    inForceUnread: gapDe('unavailable', 'das Inkrafttreten.'),
+    noInForce: gapDe('notPublished', 'der Tag des Inkrafttretens; der Cellar nennt keinen.'),
   },
   proposal: (reference: string, date: string | null) => (date ? `${reference} vom ${date}` : reference),
   proposalRow: (reference: string | null) => (reference ? `Vorschlag der Kommission ${reference}` : 'Vorschlag der Kommission'),
@@ -290,11 +299,12 @@ const DE = {
     /** A door's name where two stand and a proposal names its COM number (maintainer, 06.12.2026): „Rückmeldungen zu COM(2026)1100". */
     proposalFeedbackOn: (reference: string) => `Rückmeldungen zu ${reference}`,
     noPeriod: 'Das Portal verzeichnet zu diesem Vorhaben vor dem Vorschlag keine Frist für Rückmeldungen.',
-    notFound: (ref: string) => `Im Portal „Ihre Meinung zählt“ der Kommission wurde zu ${ref} kein Vorhaben gefunden.`,
-    notFoundAmongFirst: (ref: string) => `Die Suche im Portal „Ihre Meinung zählt“ der Kommission nach ${ref} ergab mehr Treffer, als der Monitor öffnet; unter den ersten trägt kein Vorhaben diese Nummer.`,
-    beforePortal: (ref: string) => `Das Portal „Ihre Meinung zählt“ der Kommission führt Vorschläge erst ab 2017; ${ref} ist älter.`,
-    noProposal: 'Der Cellar nennt keine Nummer des Vorschlags, nach der im Portal der Kommission gesucht werden könnte.',
-    unread: 'Die Konsultation konnte nicht gelesen werden: Das Portal „Ihre Meinung zählt“ der Kommission hat nicht rechtzeitig oder nicht lesbar geantwortet.',
+    // The four sentences of `eu.md` („not found", „older than the portal", „no number", „not read"), each with its lead word (13.12.2026).
+    notFound: (ref: string) => gapDe('notPublished', `ein Vorhaben zu ${ref} im Portal „Ihre Meinung zählt“ der Kommission; die Suche dort fand keines.`),
+    notFoundAmongFirst: (ref: string) => gapDe('outOfScope', `ein Vorhaben zu ${ref}; die Suche im Portal „Ihre Meinung zählt“ der Kommission ergab mehr Treffer, als der Monitor öffnet, und unter den ersten trägt keines diese Nummer.`),
+    beforePortal: (ref: string) => gapDe('notPublished', `ein Vorhaben im Portal „Ihre Meinung zählt“ der Kommission; es führt Vorschläge erst ab 2017, ${ref} ist älter.`),
+    noProposal: gapDe('notPublished', 'die Nummer des Vorschlags, nach der im Portal der Kommission gesucht werden könnte; der Cellar nennt keine.'),
+    unread: gapDe('unavailable', 'die Konsultation; das Portal „Ihre Meinung zählt“ der Kommission hat nicht rechtzeitig oder nicht lesbar geantwortet.'),
     credit: 'Europäische Kommission, Portal „Ihre Meinung zählt“',
   },
   fact: {
