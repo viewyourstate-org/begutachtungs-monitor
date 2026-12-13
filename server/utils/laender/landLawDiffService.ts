@@ -40,6 +40,7 @@ import { compareTgu, tguDocument } from './landTguService'
 import { draftsSharingKundmachung } from './sources'
 import { NOT_A_DRAFT, textlessPages, type ReadText, type TextSource } from './texts/read'
 import { cachedPdfPages } from './texts/pdfPagesService'
+import { cachedTguBytes } from './texts/tguBytesService'
 import { textSources } from './texts/stations'
 
 /** Every pair a Land's page can ask for; which a draft has, `comparisonsOf` says. */
@@ -81,7 +82,10 @@ export async function compareLandTexts(
   }
   // The PDFs through the cached read: the Erläuterungen and the
   // Begründungsvergleich read the same documents (`pdfPagesService.ts`).
-  if (from === 'geltend') return compareTgu(land, detail, cachedPdfPages)
+  // The Textgegenüberstellung's bytes are held for a day apart, so that a
+  // comparison not kept for want of RIS does not fetch it again on every
+  // view (`tguBytesService.ts`).
+  if (from === 'geltend') return compareTgu(land, detail, cachedPdfPages, cachedTguBytes)
   const sources = textSources(land, detail, cachedPdfPages)
   const a = sources[from]
   const b = sources[to]

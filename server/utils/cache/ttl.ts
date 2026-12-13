@@ -131,6 +131,15 @@ export const DAY_SCALE_TTL_S = 60 * 60 * 6
 export const DERIVED_ANALYSIS_TTL_S = 60 * 60 * 24
 
 /**
+ * A Land's Textgegenüberstellung as the Land served it
+ * (`laender/texts/tguBytesService.ts`, 13.12.2026): a day, as long as the
+ * comparison read from it is kept when complete (`DERIVED_ANALYSIS_TTL_S`).
+ * Its point is the comparison that is not kept — one whose RIS check
+ * failed —, which without it fetched the document from the Land on every view.
+ */
+export const LAND_TGU_BYTES_TTL_S = 60 * 60 * 24
+
+/**
  * What does not move once read, held as our reading of it — a closed year
  * or period, a decided Kundmachung, what a published Landtag document or a
  * law's text says: a week, the value six caches had each chosen on their own

@@ -82,7 +82,7 @@ export async function tguDraftBlocks(land: LandCode, detail: LandDraftRecord, dr
   return read.notDraft ? null : lawBlocksFromPdfPages(read.pages ?? [read.text])
 }
 
-/** How the Textgegenüberstellung's bytes are read: `landPdfBytes`, or a harness's cached copy. */
+/** How the Textgegenüberstellung's bytes are read: `landPdfBytes`, the server's read held for a day (`texts/tguBytesService.ts`), or a harness's cached copy. */
 export type BytesReader = (url: string) => Promise<Uint8Array>
 
 const TGU_TITLE_RE = /gegenüber|\bTGÜ(?!\p{L})/iu

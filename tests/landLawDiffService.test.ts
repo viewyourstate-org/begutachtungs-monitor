@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandDraftDetail, LandLawDiffResponse } from '../shared/types'
 import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/nitroCache'
 import { MUTATION_KINDS, isMiss, mutationOutcome, mutations, type MutationKind } from '../scripts/lib/stationMutations'
@@ -16,10 +16,12 @@ vi.stubGlobal('DERIVED_CACHE', 'derived')
 vi.mock('../server/utils/laender/landTguService', async (actual) => ({ compareTgu: vi.fn(), tguDocument: (await actual<typeof import('../server/utils/laender/landTguService')>()).tguDocument }))
 vi.mock('../server/utils/laender/sources', () => ({ draftsSharingKundmachung: vi.fn() }))
 vi.mock('../server/utils/laender/texts/stations', () => ({ textSources: vi.fn() }))
+vi.mock('../server/utils/laender/texts/read', async (actual) => ({ ...(await actual<typeof import('../server/utils/laender/texts/read')>()), landPdfBytes: vi.fn() }))
 
 const { compareTgu } = vi.mocked(await import('../server/utils/laender/landTguService'))
 const { textSources } = vi.mocked(await import('../server/utils/laender/texts/stations'))
 const { draftsSharingKundmachung } = vi.mocked(await import('../server/utils/laender/sources'))
+const { landPdfBytes } = vi.mocked(await import('../server/utils/laender/texts/read'))
 const { cachedLandComparison, compareLandTexts, compareReadTexts } = await import('../server/utils/laender/landLawDiffService')
 
 const detail = { draft: { id: 'ktn-1-2025-1', documents: [] }, comparisons: [['geltend', 'entwurf']] } as unknown as LandDraftDetail
@@ -265,6 +267,76 @@ describe('the comparison with the text in force (landComparisonKey)', async () =
     const replaced = landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/2/kunsttext.pdf'))
     expect(replaced).not.toBe(old)
     expect(landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/1/kunsttext.pdf'))).toBe(old)
+  })
+})
+
+/**
+ * A RIS outage must not send every view to the Land (13.12.2026): the
+ * comparison is not kept while a § is unchecked for want of RIS, and until
+ * then each view fetched the Textgegenüberstellung from the Land again —
+ * Vorarlberg's at the Crawl-delay the Land asks for. Its bytes are held a
+ * day under their URL (`texts/tguBytesService.ts`).
+ */
+describe('the Textgegenüberstellung\'s bytes, held a day (tguBytesService)', async () => {
+  const { KEEP_MAX_BYTES, keptIfSmall } = await import('../server/utils/laender/texts/tguBytesService')
+  const vbg = (tgu: string) => ({
+    draft: { id: 'vbg-34853902', stage: null, documents: [{ title: 'Textgegenüberstellung (Kunsttext)', url: tgu }] },
+    comparisons: [['geltend', 'entwurf']],
+  }) as unknown as LandDraftDetail
+  const first = 'https://vorarlberg.at/documents/1/kunsttext.pdf'
+  const pdf = new Uint8Array([37, 80, 68, 70, 45, 0, 255, 128])
+  /** A comparison that reads the document and is not kept: a § unchecked for want of RIS. */
+  const readsAndFailsRis = () =>
+    compareTgu.mockImplementation(async (_land, detail, _pages, bytesOf) => {
+      const bytes = await bytesOf!(detail.draft.documents[0]!.url)
+      return { value: { ...answer([{ law: 'V', id: '§5', reason: 'unchecked' }]), stats: { ...answer([]).stats, total: bytes.length } }, complete: false }
+    })
+
+  beforeEach(() => {
+    landPdfBytes.mockReset()
+    landPdfBytes.mockResolvedValue(pdf)
+    readsAndFailsRis()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('reads the bytes from the cache on the second view within the day, and fetches nothing', async () => {
+    expect((await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))).stats.total).toBe(pdf.length)
+    expect((await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))).stats.total).toBe(pdf.length)
+    // Compared twice, since the answer is not kept; fetched once.
+    expect(compareTgu).toHaveBeenCalledTimes(2)
+    expect(landPdfBytes).toHaveBeenCalledTimes(1)
+    // And the bytes come back as they arrived.
+    const bytesOf = compareTgu.mock.calls[1]![3]!
+    expect(await bytesOf(first)).toEqual(pdf)
+    expect(landPdfBytes).toHaveBeenCalledTimes(1)
+  })
+
+  it('fetches a new URL, and the old one again after the day', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-13T10:00:00Z'), toFake: ['Date'] })
+    await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))
+    await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/2/kunsttext.pdf'))
+    expect(landPdfBytes.mock.calls.map(([url]) => url)).toEqual([first, 'https://vorarlberg.at/documents/2/kunsttext.pdf'])
+    vi.setSystemTime(new Date('2026-12-14T10:00:01Z'))
+    await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))
+    expect(landPdfBytes).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps no failed fetch: the next view asks the Land again', async () => {
+    landPdfBytes.mockRejectedValueOnce(new Error('timeout'))
+    await expect(cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))).rejects.toThrow('timeout')
+    expect(nitroCacheKeys()).toEqual([])
+    await cachedLandComparison('vbg', '34853902', 'geltend', 'entwurf', vbg(first))
+    expect(landPdfBytes).toHaveBeenCalledTimes(2)
+    expect(nitroCacheKeys().filter((k) => k.startsWith('land-tgu-pdf:'))).toHaveLength(1)
+  })
+
+  it('keeps no document past its bound, and every one up to it', () => {
+    const base64Of = (n: number) => Buffer.alloc(n).toString('base64')
+    expect(keptIfSmall({ value: base64Of(KEEP_MAX_BYTES) })).toBe(true)
+    expect(keptIfSmall({ value: base64Of(KEEP_MAX_BYTES + 1) })).toBe(false)
+    expect(keptIfSmall({ value: undefined })).toBe(false)
   })
 })
 

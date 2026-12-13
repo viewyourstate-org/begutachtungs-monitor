@@ -234,6 +234,22 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   draft's changes) withholds the § as `foreign`. The Steiermark's form reads
   the same way in tests; its reader stays off (`READ_TGU`) until its
   documents are measured through PALLAST's interface as Vorarlberg's were.
+- **A Textgegenüberstellung's bytes are held a day under their URL**
+  (13.12.2026, `texts/tguBytesService.ts`, `LAND_TGU_BYTES_TTL_S`), for
+  every Land whose form is read. A comparison with a § unchecked for want
+  of RIS is not kept (`onlyComplete`), and until then each view of it
+  fetched the document from the Land again: during a RIS outage one request
+  to Vorarlberg, Oberösterreich, Kärnten or Tirol per view. Now it is one
+  per document and day; the pages are parsed fresh, so a reader's fix shows
+  at once. The bytes, not the pages, because each Land loads its pages its
+  own way. In the fetched layer, memory in production inside its LRU; a
+  document over 4 MB is read and not kept (measured: 2,2 MB the largest of
+  124). A failed fetch is not kept. The URL carries the version, and it is
+  taken from the list as last read, never from the cache, so Vorarlberg's
+  condition holds (`foundations.md`): an old version's bytes are not read
+  once the Land no longer links them. Not chosen: keeping the incomplete
+  comparison for minutes (`keepIncompleteFor`), which would show „nicht
+  geprüft" for those minutes after RIS is back.
 - **Oberösterreich's marks are read where the page puts each letter**
   (20.11.2026, `landTguPdf.ts` `textState`, `landTgu.ts` `placedCentres`).
   A run's width shared out over its glyphs put a letter after a space up

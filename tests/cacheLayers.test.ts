@@ -57,6 +57,9 @@ const FETCHED: Record<string, string> = {
   'parliament-me-config': "the ME list's page configuration, as served",
   'land-list-page': "a Land's list of drafts in Begutachtung, or a draft's page that names no Stellungnahmen, as its site served it; parsed and gated fresh on every call",
   'land-statements-page': "a page a Land's Stellungnahmen are read from — their own page, or the draft's page that lists them — as its site served it; parsed fresh on every call",
+  'land-tgu-pdf':
+    "a Land's Textgegenüberstellung, byte for byte as base64, as the Land served it — held a day so that a comparison " +
+    'not kept for want of RIS does not fetch it from the Land on every view; each Land reads its pages from it fresh on every call',
   'land-register-page': "a Land's whole register of drafts as its site served it (Salzburg since 2004); parsed once per version of the page, known by its hash (`registerDrafts`)",
   'land-record-page': "one draft's Landtag page as its site served it, read by the list for the station (Oberösterreich); parsed fresh on every call",
   'land-bgld-pages': "Burgenland's running list or this year's archive view, every page of it as the Land served it (the further ones by postback); parsed fresh on every call",
