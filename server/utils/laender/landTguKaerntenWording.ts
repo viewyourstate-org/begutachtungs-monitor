@@ -47,6 +47,7 @@ import { applyNovelle, instructionsFromUnits, resolveTarget, type StandingLaw } 
 import { guardParagraph } from '../kons/applyGuard'
 import { opAddress, type NovaoOp } from '../kons/novao'
 import { bareParaId } from '../text/designation'
+import { normalizeText } from '../lawtext/normalize'
 
 /** One printed line, as `landTguKaernten.ts` reads it: its text and where it starts. */
 export interface WordingLine {
@@ -92,6 +93,34 @@ function engineText(t: string): string {
  */
 function printedQuotes(t: string): string {
   return t.replace(/"/g, (_, at: number) => (at === 0 || /[\s([/–-]/.test(t[at - 1]!) ? '„' : '“'))
+}
+
+/**
+ * The draft's „–" in text it installs, held past the engine. The Bund's
+ * `normalizeText` (`lawtext/normalize.ts`) folds every dash into „-" when
+ * the engine reads an instruction, and „Verwaltungsverfahrensgesetz – AVG"
+ * stood in the new text as „- AVG" (13.12.2026). That rule is the Bund's,
+ * which compares by its words, and stays; on Kärnten's path a dash the
+ * engine only inserts — a payload, the new Wortfolge of an instruction — is
+ * handed over as this private-use mark, which nothing folds, and printed
+ * back as „–" (`printedDashes`). A phrase the engine looks for keeps its
+ * dash, so `tolerantPattern` still finds it however the § prints it.
+ */
+const DASH_MARK = '\uE000'
+const markedDashes = (t: string) => t.replace(/–/g, DASH_MARK)
+const printedDashes = (t: string) => t.replace(/\uE000/g, '–')
+
+/**
+ * An operand the engine inserts, with the „–" of the quotation it was read
+ * from: the quotation whose text it is (as `normalizeText` reads it), its
+ * dashes one for one, every „-" of the operand one of them.
+ */
+function withQuotedDashes(operand: string, line: string): string {
+  const quote = quotedIn(line).find((q) => normalizeText(q) === operand)
+  if (!quote) return operand
+  const dashes = [...quote].filter((c) => /[-‑–‒]/.test(c))
+  let k = 0
+  return operand.replace(/-/g, () => (dashes[k++] === '–' ? DASH_MARK : '-'))
 }
 
 const ABS_RE = /^\((\d+[a-z]*)\)\s*/
@@ -487,15 +516,30 @@ export function composeWording(number: string, heading: readonly string[], body:
   }
   const standing: StandingLaw = { paragraphs: [tree] }
   for (const i of ops) if (endsUnsure(standing, unsure, i.op)) return { refused: 'Ende der Aufzählung nicht abgrenzbar' }
-  const { law: after, results, unresolved } = applyNovelle(standing, ops)
+  // What an instruction puts in keeps the draft's „–" (`DASH_MARK`): its payload read once more with the mark,
+  // the Wortfolge it inserts given its quotation's dashes; what it looks for is left as read. Every check above
+  // and the guard below read the instructions without the mark, as before.
+  const markedRead = instructionsFromUnits(units.map((u) => ({ ...u, blocks: u.blocks.map((b, k) => (k ? { ...b, text: markedDashes(b.text) } : b)) }))).instructions.filter((i) => i.op.kind !== 'toc')
+  const sameReading = markedRead.length === ops.length && markedRead.every((i, k) => i.line === ops[k]!.line && i.op.kind === ops[k]!.op.kind && i.payload.length === ops[k]!.payload.length)
+  const dashed = ops.map((i, k) => {
+    const op = i.op
+    const payload = sameReading ? markedRead[k]!.payload : i.payload
+    if (op.kind === 'replacePhrase') return { ...i, payload, op: { ...op, to: withQuotedDashes(op.to, i.line) } }
+    if (op.kind === 'insertPhrase') return { ...i, payload, op: { ...op, text: withQuotedDashes(op.text, i.line) } }
+    return { ...i, payload }
+  })
+  const { law: after, results, unresolved } = applyNovelle(standing, dashed)
   // Condition 3: every operation carried out.
   const failed = results.find((r) => !r.applied)
   if (failed || unresolved.size) return { refused: `Anweisung nicht ausführbar: ${failed?.reason ?? 'verweigert'}` }
   const node = after.paragraphs.length === 1 && after.paragraphs[0]!.id === number ? after.paragraphs[0]! : null
   if (!node) return { refused: 'Ergebnis ist nicht ein Paragraph' }
   // Condition 4: the engine's plausibility guard.
-  const guard = guardParagraph(number, standing, tree, node, ops.map((instruction, k) => ({ instruction, result: results[k]! })))
+  // The guard reads the instructions as the engine does, every dash „-": it is asked of the result as it was
+  // before `DASH_MARK`, the mark folded back, so that what it passes and refuses does not move with the dash.
+  const folded = JSON.parse(JSON.stringify(node).replace(/\uE000/g, '-')) as LawNode
+  const guard = guardParagraph(number, standing, tree, folded, ops.map((instruction, k) => ({ instruction, result: results[k]! })))
   if (!guard.plausible) return { refused: `Ergebnis unplausibel: ${guard.flags.join(', ')}` }
-  const lines = bodyText(node).split('\n').map(printedQuotes)
-  return { neu: [...(node.heading ? [printedQuotes(node.heading)] : []), ...lines], body: lines }
+  const lines = bodyText(node).split('\n').map((l) => printedDashes(printedQuotes(l)))
+  return { neu: [...(node.heading ? [printedDashes(printedQuotes(node.heading))] : []), ...lines], body: lines }
 }

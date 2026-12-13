@@ -175,6 +175,17 @@ describe('composeWording', () => {
     expect(compose(block, [['§ 5 Abs. 1 Z 1 lautet:', ['„1. Betriebe des Landes;“']]])).toHaveProperty('neu')
   })
 
+  it('keeps the dash the draft prints in the new text: „–" stays „–", a hyphen a hyphen (13.12.2026)', () => {
+    const body = [line(20, '(1) Nach dem Allgemeinen Verwaltungsverfahrensgesetz 1991 – AVG gilt das.'), line(20, '(2) Zwei.')]
+    // A Wortfolge put in: the engine's text normalisation made „– AVG" „- AVG" (`normalizeText`).
+    expect(compose(body, ['In § 5 Abs. 2 wird das Wort „Zwei“ durch die Wortfolge „Zwei – AVG und K-AGO“ ersetzt.'])).toMatchObject({ body: [body[0]!.text, '(2) Zwei – AVG und K-AGO.'] })
+    expect(compose(body, ['In § 5 Abs. 2 wird nach dem Wort „Zwei“ die Wortfolge „– AVG“ eingefügt.'])).toMatchObject({ body: [body[0]!.text, '(2) Zwei – AVG.'] })
+    // A new Absatz.
+    expect(compose(body, [['§ 5 Abs. 2 lautet:', ['(2) Gesetz – AVG und Z 1 – 3.']]])).toMatchObject({ body: [body[0]!.text, '(2) Gesetz – AVG und Z 1 – 3.'] })
+    // A phrase looked for still finds its dash whichever the § prints, and what stays keeps its own.
+    expect(compose(body, ['In § 5 Abs. 1 wird die Wortfolge „1991 - AVG“ durch die Wortfolge „1991 – AVG, BGBl. Nr. 51/1991,“ ersetzt.'])).toMatchObject({ body: ['(1) Nach dem Allgemeinen Verwaltungsverfahrensgesetz 1991 – AVG, BGBl. Nr. 51/1991, gilt das.', '(2) Zwei.'] })
+  })
+
   it('takes a new heading without the § designation printed over it (1248/2020, § 18)', () => {
     const r = compose(HANGING, [['Die Überschrift des § 5 lautet:', ['§ 5', 'Geltungsbereich']]])
     expect(r).toHaveProperty('neu')
