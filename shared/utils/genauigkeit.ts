@@ -781,8 +781,9 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
           { art: 'nichtGeprueft', label: '„nicht geprüft“', meaning: 'Neuer oder gestrichener Text ließ sich nicht Wort für Wort bestätigen.', count: landMarked },
           { art: 'nichtGezeigt', label: 'nicht gezeigt', meaning: 'Eine Prüfung oder eine unsichere Lesung hat ihn zurückgehalten.', count: tgu.withheldAll },
         ]),
-        // Why Kärnten has none (24.11.2026, `landTguKaernten.ts`): its right column prints the Novelle, so the new text is the draft's own words with nothing second to hold them against.
-        after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor zeigt nur, was eine Anweisung als ganzen Paragraphen oder Absatz neu fasst, und kann diesen Text an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
+        // Why Kärnten has none (24.11.2026, `landTguKaernten.ts`): its right column prints the Novelle, so the new text is the draft's own
+        // words, or since 13.12.2026 the monitor's own composition of them (`landTguKaerntenWording.ts`), with nothing second to hold it against.
+        after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor führt sie am alten Text aus und kann das Ergebnis an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
       },
       gap: gapDe('outOfScope', `Die Textgegenüberstellungen von ${landList(landsNotRead(r))} liest der Monitor noch nicht.`),
       faultsHeading: 'Eingebaute Fehler in der Gegenüberstellung eines Landes',

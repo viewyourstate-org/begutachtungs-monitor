@@ -74,6 +74,25 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   stored. Kärnten is not asked: its right column is the Novelle's
   instructions. Extraction noise is answered in the reader, never by
   loosening thresholds.
+- **Kärnten's instructions below a whole Absatz are carried out by the
+  Bund's engine** (13.12.2026, `landTguKaerntenWording.ts`). A § such an
+  instruction touches goes with every instruction on it to `kons/novao.ts`
+  and `kons/lawApply.ts`, on the left column's § read into its Absätze,
+  Ziffern and Literae. It is shown only where the tree gives back the
+  printed words in order, every line is read, every verb outside the quotes
+  has its operation and every „Abs.", „Z" and „lit." an address, the engine
+  refuses nothing and its plausibility guard passes. Refused besides: new
+  text that carries an instruction of its own, and replacing, repealing or
+  adding behind the last unit of a list whose lines come back to the margin,
+  where the column does not tell the unit from the Schlussteil. Anything
+  else stays out as `wording`, never guessed. No second text holds the
+  result at draft time, unlike the Bund's Lesefassung
+  (`docs/decisions/lesefassung.md`); every such § carries „nicht geprüft",
+  as every changed Kärnten § does. Held once against RIS's later versions
+  of each § (Measured figures); each of the eight kinds of error that check
+  found is closed, by the tree's reading or a refusal above. The reader's
+  own heads still decide the
+  whole-§ and whole-Absatz kinds: the rejected alternative below stands.
 - **The right column is held word for word where the draft quotes the
   wording** (20.11.2026, `landTguStrict.ts`). The bag rule cannot see a
   wrong word, a changed number or a lost sentence. So a § is first aligned,
@@ -518,6 +537,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
+| Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 846 shown (before: none, 1,197 withheld as `wording`), 411 still withheld as `wording`; of the 846 held against every RIS version of the § after the one the left column prints: 461 equal to one word for word, 56 with every change of ours in one, 153 differing where the Landtag or a later law changed the wording (all 135 that overlap a change of ours read, none ours), 89 with no later version, 87 not measurable (§ or law not found) | 121 cached Textgegenüberstellungen, 2011–2026 · 13.12.2026 |
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
 | Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 
@@ -544,7 +564,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   10 (10.11.2026).
 - **Kärnten's instruction heads read through the Bund's `novao` grammar.**
   It would show one § wrong and withhold two correct ones, for about 40
-  lines saved (12.11.2026).
+  lines saved (12.11.2026). Since 13.12.2026 the grammar reads only what
+  the reader's own heads do not perform, behind the gate of
+  `landTguKaerntenWording.ts`.
 - **A weekly drift alarm for the Länder.** It would fetch nine sites from a
   runner every week: an obligation to operate, and a Land's site does not
   reliably answer a runner. In its place the Land guard with its baseline,

@@ -48,10 +48,10 @@ describe('a Land Textgegenüberstellung, real documents: the draft rules', () =>
 })
 
 describe('a Land Textgegenüberstellung, real documents: Kärnten', () => {
-  it('ktn-15860-2024-12: the reader composes four §§ and names three it does not compose', () => {
+  it('ktn-15860-2024-12: the reader composes four §§, and the engine the three whose words change (13.12.2026)', () => {
     const f = fixture('ktn-15860-2024-12') as { pages: AnnexPage[]; laws: string[]; reading: TguReading }
     const reading = ktnTguReading(f.pages, f.laws)
     expect(reading).toEqual(f.reading)
-    expect(reading.paragraphs.map((p) => `${p.number}${p.unread ? ` ${p.because}` : ''}`)).toEqual(['15a', '15b', '15c', '7', '5 wording', '6 wording', '8 wording'])
+    expect(reading.paragraphs.map((p) => `${p.number}${p.unread ? ` ${p.because}` : ''}`)).toEqual(['5', '6', '8', '15a', '15b', '15c', '7'])
   })
 })

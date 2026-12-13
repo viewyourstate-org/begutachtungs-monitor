@@ -489,7 +489,8 @@ export interface LandLawDiffResponse {
  *  - `unread`: the reader does not compose its new text from the Novelle's
  *    instructions (Kärnten, 24.10.2026);
  *  - `wording`: the same, where an instruction changes words, sentences or
- *    Ziffern below a whole Absatz;
+ *    Ziffern below a whole Absatz and the engine did not carry it out
+ *    (`landTguKaerntenWording.ts`, 13.12.2026);
  *  - `unsure`: its text, or the marks in it, the reader could not read with
  *    certainty — Tirol's unsure lines, a § printed without text;
  *  - `inserted`: printed as new, and RIS did not confirm that the law has

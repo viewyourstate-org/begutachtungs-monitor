@@ -267,7 +267,8 @@ export interface TguParagraph {
   unread?: true
   /**
    * Why, where the reader knows more (25.10.2026): `wording`, Kärnten's
-   * instructions below a whole Absatz; `unsure`, a § whose text or marks the
+   * instructions below a whole Absatz the engine did not carry out
+   * (`landTguKaerntenWording.ts`, 13.12.2026); `unsure`, a § whose text or marks the
    * reader could not read with certainty (Tirol); `division`, a § of a
    * division the Novelle replaces, inserts or repeals as a whole; `gap`, a
    * law whose instructions the reader did not all find; `annex`, an Anlage

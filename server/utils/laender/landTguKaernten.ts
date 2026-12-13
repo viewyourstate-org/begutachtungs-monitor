@@ -36,25 +36,41 @@
  *    the § is the left column's, Absatz by Absatz: the new text is the old
  *    one with whole Absätze exchanged, nothing composed below an Absatz.
  *
- * A § ANY OTHER INSTRUCTION TOUCHES IS LEFT OUT — a word, a sentence, a
- * Ziffer, a citation: performing those is the consolidation engine's work
- * (`kons/lawApply.ts`), with the gate it needs, not a reader's. So is every
- * § of an Artikel whose numbering skips a number (an instruction the reader
- * did not see may touch any §), and every § of a law the Novelle amends
- * „im ganzen Gesetz" or by an instruction that names no §. A withheld § is
- * a gap the page names; a § with a missing change would be shown wrong.
- * The text in force is checked against RIS downstream (`landTguService`), so
- * a misread left column is withheld there; the new text has no such check,
- * which is why it is only ever the document's own words.
+ * A § ANY OTHER INSTRUCTION TOUCHES — a word, a sentence, a Ziffer, a
+ * citation — goes to the consolidation engine (`kons/lawApply.ts`) with every
+ * instruction on it, through `landTguKaerntenWording.ts` (13.12.2026): the
+ * engine performs them on the left column's § or refuses, and the module's
+ * gate refuses more. Until then such a § was left out. A § it refuses stays
+ * out with its cause (`because: 'wording'`). Left out as before: every § of
+ * an Artikel whose numbering skips a number (an instruction the reader did
+ * not see may touch any §), every § of a law the Novelle amends „im ganzen
+ * Gesetz" or by an instruction that names no §, and a § an instruction
+ * names together with another. A withheld § is a gap the page names; a §
+ * with a missing change would be shown wrong. The text in force is checked
+ * against RIS downstream (`landTguService`), so a misread left column is
+ * withheld there; the new text has no such check. Where the document prints
+ * it, it is the document's own words; below a whole Absatz it is the
+ * engine's, held against RIS's later versions once (see the module).
  */
 import type { AnnexItem, AnnexPage } from '../annex/annexPdf'
 import { joinLines, lawName, type TguParagraph, type TguReading } from './landTgu'
+import { composeWording, type WordingResult } from './landTguKaerntenWording'
 
 /**
  * Whether whole-Absatz instructions are performed on the left column's §
  * (see the head comment). Off, only §§ the document prints whole are read.
  */
 export const APPLY_ABSATZ = true
+
+/**
+ * Whether the instructions below a whole Absatz are carried out by the Bund's
+ * engine on the left column's § (`landTguKaerntenWording.ts`, 13.12.2026).
+ * Off, a § any of them touches is withheld as `because: 'wording'`.
+ */
+export const APPLY_WORDING = true
+
+/** What became of each § the engine was asked to compose: for the harness, never read by the product. */
+export type WordingTrace = (law: string | null, number: string, result: WordingResult, heads: string[]) => void
 
 /** One visual line of one column. */
 export interface KtnLine {
@@ -1042,7 +1058,7 @@ export function rangeNumbers([a, b]: readonly [string, string]): string[] {
  * reaches named with why, and the instructions that reach §§ they do not
  * name (`reaches`, said per law).
  */
-function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendment: Amendment, lf: Frame, rf: Frame): { paragraphs: TguParagraph[]; reaches: string[] } {
+function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendment: Amendment, lf: Frame, rf: Frame, trace?: WordingTrace): { paragraphs: TguParagraph[]; reaches: string[] } {
   const read = amendment.instructions.map(readInstruction)
   const heads = amendment.instructions.map((ins) => ins.head.replace(/\s+/g, ' ').trim())
   /**
@@ -1226,6 +1242,9 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
 
   for (const n of unprinted) if (!out.get(n)) extra.set(n, extra.get(n) ?? 'division')
 
+  /** The §§ a whole § or a division gave its new text: no instruction below it is composed on them. */
+  const whole = new Set(out.keys())
+
   // Whole Absätze, on the left column's §.
   const absOps = new Map<string, Op[]>()
   for (const r of read) if (r.op && r.op.kind.startsWith('abs')) absOps.set((r.op as { para: string }).para, [...(absOps.get((r.op as { para: string }).para) ?? []), r.op])
@@ -1236,7 +1255,42 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
     put(n, neu ? { law, number: n, old: textOf(old.heading, old.body), neu: textOf(old.heading, neu), changed: true } : null)
   }
 
-  const shown = [...out].flatMap(([n, p]) => {
+  /*
+   * Below a whole Absatz (13.12.2026): a § an instruction touches that this
+   * reader does not perform — a word, a sentence, a Ziffer — goes with every
+   * instruction on it to the Bund's engine (`composeWording`). Only a § in
+   * force the left column prints once, that no whole §, division, Anlage,
+   * title or renumbering touches, and whose every instruction names it alone
+   * or is one of the whole-Absatz kinds above; every other stays out, as
+   * before, with its cause.
+   */
+  const composed = new Map<string, TguParagraph>()
+  const touchesOf = (r: InstructionReading, n: string) => {
+    const op = r.op
+    const own = !op ? [] : 'para' in op ? [op.para] : 'numbers' in op && op.numbers ? op.numbers : []
+    return r.touches.includes(n) || inRange(n, r.ranges) || own.includes(n)
+  }
+  if (APPLY_WORDING) {
+    for (const n of new Set(read.flatMap((r) => r.touches))) {
+      const old = inForce.get(n)
+      if (!tainted(n) || !old || whole.has(n) || extra.has(n) || movedNumber(n) || vacated.has(n) || renumbers.some((m) => m.to === n)) continue
+      const on = read.flatMap((r, k) => (touchesOf(r, n) ? [k] : []))
+      const fits = on.every((k) => {
+        const r = read[k]!
+        const ins = amendment.instructions[k]!
+        if (r.op) return r.op.kind.startsWith('abs') && (r.op as { para: string }).para === n
+        return r.touches.length === 1 && !r.ranges.length && !r.all && !ins.swallowed.length && !r.annex?.length && !r.heading && !r.title && !r.renumber
+      })
+      if (!fits) continue
+      const result = composeWording(n, old.heading, old.body, on.map((k) => amendment.instructions[k]!), (l) => absatzStart(l as KtnLine, lf), lf.margin)
+      trace?.(law, n, result, on.map((k) => heads[k]!))
+      if ('neu' in result) composed.set(n, { law, number: n, old: textOf(old.heading, old.body), neu: result.neu, changed: true })
+    }
+  }
+
+  const shown = [...composed.values(), ...[...out].filter(([n]) => !composed.has(n))].flatMap((entry) => {
+    if (!Array.isArray(entry)) return [entry]
+    const [n, p] = entry
     if (!p) return []
     // A moved § only where nothing but its renumbering touches it, under either number.
     if (p.from) return !edited(p.from) && !edited(p.number) && !extra.has(p.from) && !extra.has(p.number) ? [p] : []
@@ -1316,7 +1370,7 @@ export function ktnTguParagraphs(pages: readonly AnnexPage[], laws: readonly str
 }
 
 /** `ktnTguParagraphs`, with the instructions that reach §§ they do not name, per law (26.10.2026). */
-export function ktnTguReading(pages: readonly AnnexPage[], laws: readonly string[]): TguReading {
+export function ktnTguReading(pages: readonly AnnexPage[], laws: readonly string[], trace?: WordingTrace): TguReading {
   // Portrait pages are not this template — once the „TGÜ" link led to the Erläuterungen (57687/2026).
   if (!pages.length || pages[0]!.width < 700) return { paragraphs: [] }
   const lines = ktnLines(pages)
@@ -1391,7 +1445,7 @@ export function ktnTguReading(pages: readonly AnnexPage[], laws: readonly string
     }
     // Where neither the draft's title nor the left column says, the Artikel's own name (61525/2024).
     const law = named ?? nameOf(left.title) ?? (laws.length === 1 ? laws[0]! : titleOfLeft(left.title)) ?? (a.named ? lawName(a.named) : a.title ? nominative(a.title) : null)
-    const r = lawParagraphs(law, left.paragraphs, a, lf, rf)
+    const r = lawParagraphs(law, left.paragraphs, a, lf, rf, trace)
     out.push(...r.paragraphs)
     reaches.push(...r.reaches.map((instruction) => ({ law, instruction })))
   })

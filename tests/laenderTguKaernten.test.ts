@@ -162,15 +162,31 @@ describe('ktnTguParagraphs', () => {
   const shownOf = (ps: ReturnType<typeof ktnTguParagraphs>) => ps.filter((p) => !p.unread).map((p) => p.number)
   const unreadOf = (ps: ReturnType<typeof ktnTguParagraphs>) => ps.filter((p) => p.unread).map((p) => p.number).sort()
 
-  it('leaves out a § any finer instruction also touches, and names it', () => {
+  it('carries out a finer instruction with the whole-Absatz ones on the § through the Bund\'s engine (13.12.2026)', () => {
     const right = [
       body(R, '1. § 6 Abs. 2 lautet:', 450),
       absatz(R, '(2) Die neue Fassung des zweiten Absatzes.', 438),
       body(R, '2. In § 6 Abs. 3 wird das Wort „bleibt“ durch das Wort „geht“ ersetzt.', 400),
     ]
     const ps = ktnTguParagraphs([page([...leftLaw(), ...right])], laws)
-    expect(shownOf(ps)).toEqual([])
-    expect(unreadOf(ps)).toEqual(['6'])
+    expect(unreadOf(ps)).toEqual([])
+    expect(ps).toEqual([{
+      law: 'Kärntner Beispielgesetz',
+      number: '6',
+      old: ['Pflichten', '(1) Jede Person hat die Pflichten nach diesem Gesetz zu', 'erfüllen, soweit sie ihr obliegen.', '(2) Die alte Fassung des zweiten Absatzes steht hier.', '(3) Der dritte Absatz bleibt, wie er ist, unverändert.'],
+      neu: ['Pflichten', '(1) Jede Person hat die Pflichten nach diesem Gesetz zu erfüllen, soweit sie ihr obliegen.', '(2) Die neue Fassung des zweiten Absatzes.', '(3) Der dritte Absatz geht, wie er ist, unverändert.'],
+      changed: true,
+    }])
+  })
+
+  it('leaves out a § where one of its instructions cannot be carried out exactly, and names it (13.12.2026)', () => {
+    // The word stands nowhere in Abs. 3; „Absatz" stands in Abs. 2 and 3, so „in § 6" alone is ambiguous; the head is cut short before its verb.
+    for (const line of ['2. In § 6 Abs. 3 wird das Wort „fehlt“ durch das Wort „geht“ ersetzt.', '2. In § 6 wird die Wortfolge „Absatz“ durch die Wortfolge „Teil“ ersetzt.', '2. In § 6 Abs. 3 wird das Wort „bleibt“ durch das Wort „geht“ und']) {
+      const right = [body(R, '1. § 6 Abs. 2 lautet:', 450), absatz(R, '(2) Die neue Fassung des zweiten Absatzes.', 438), body(R, line, 400)]
+      const ps = ktnTguParagraphs([page([...leftLaw(), ...right])], laws)
+      expect(shownOf(ps)).toEqual([])
+      expect(ps.map((p) => [p.number, p.because ?? null])).toEqual([['6', 'wording']])
+    }
   })
 
   it('appends a range of whole Absätze, and leaves a § the contents name alone (25.10.2026)', () => {
@@ -203,8 +219,8 @@ describe('ktnTguParagraphs', () => {
 
   it('says „wording" only of a § an instruction below a whole Absatz touches (25.10.2026)', () => {
     const because = (right: AnnexItem[]) => ktnTguParagraphs([page([...leftLaw(), ...right])], laws).filter((p) => p.unread).map((p) => [p.number, p.because ?? null])
-    // A word changed: „einzelne Wörter, Sätze oder Ziffern" is true.
-    expect(because([body(R, '1. In § 6 Abs. 3 wird das Wort „bleibt“ durch das Wort „geht“ ersetzt.', 450)])).toEqual([['6', 'wording']])
+    // A word changed that the engine does not find: „einzelne Wörter, Sätze oder Ziffern" is true.
+    expect(because([body(R, '1. In § 6 Abs. 3 wird das Wort „fehlt“ durch das Wort „geht“ ersetzt.', 450)])).toEqual([['6', 'wording']])
     // A whole Absatz the left column does not print: not a word changed.
     expect(because([body(R, '1. § 7 Abs. 2 lautet:', 450), absatz(R, '(2) Gibt es nicht.', 438)])).toEqual([['7', null]])
     // The numbering skips an instruction: whatever it changes, nobody read it — and the page says so (26.10.2026).
@@ -495,7 +511,9 @@ describe('ktnTguParagraphs — a head without its colon (26.10.2026)', () => {
 
   it('keeps a head that runs on over lines, where no centred § follows', () => {
     const right = [body(R, '1. In § 6 Abs. 3 wird das Wort „bleibt“ durch das Wort', 450), body(R, '„geht“ ersetzt.', 438)]
-    expect(ktnTguParagraphs([page([...leftLaw(), ...right])], laws).map((p) => [p.number, p.because ?? null])).toEqual([['6', 'wording']])
+    const ps = ktnTguParagraphs([page([...leftLaw(), ...right])], laws)
+    expect(ps.map((p) => [p.number, p.unread ?? false])).toEqual([['6', false]])
+    expect(ps[0]!.neu.at(-1)).toBe('(3) Der dritte Absatz geht, wie er ist, unverändert.')
   })
 })
 
