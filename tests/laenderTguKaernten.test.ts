@@ -167,7 +167,8 @@ describe('ktnTguParagraphs', () => {
       body(R, '3. § 7 entfällt.', 300),
     ]
     const out = ktnTguParagraphs([page([...leftLaw(), ...right])], laws)
-    expect(out.map((p) => [p.number, p.old.length > 0, p.neu.length > 0])).toEqual([['5a', false, true], ['7', true, false], ['6', true, true]])
+    // In the left column's order, the inserted § 5a behind § 5 (13.12.2026; until then in the instructions' order).
+    expect(out.map((p) => [p.number, p.old.length > 0, p.neu.length > 0])).toEqual([['5a', false, true], ['6', true, true], ['7', true, false]])
     expect(out.find((p) => p.number === '6')!.neu).toEqual([
       'Pflichten',
       '(1) Jede Person hat die Pflichten nach diesem Gesetz zu',

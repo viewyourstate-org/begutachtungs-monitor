@@ -1324,7 +1324,17 @@ function lawParagraphs(law: string | null, left: readonly PrintedPara[], amendme
     if (p.from) return !edited(p.from) && !edited(p.number) && !extra.has(p.from) && !extra.has(p.number) ? [p] : []
     return !tainted(n) && !extra.has(n) ? [p] : []
   })
-  const shown = [...composed.values(), ...own]
+  // In the order the left column prints them (13.12.2026; composed ones stood first): a moved § at its
+  // old number, a § the left column does not print — one inserted — behind the last printed § numbered below it.
+  const printedAt = new Map<string, number>()
+  left.forEach((p, k) => { if (!printedAt.has(p.number)) printedAt.set(p.number, k) })
+  const place = (p: TguParagraph) => {
+    const n = p.from ?? p.number
+    const at = printedAt.get(n)
+    if (at !== undefined) return at
+    return left.reduce((last, q, k) => (compareLabel(q.number, n) < 0 ? k : last), -1) + 0.5
+  }
+  const shown = [...composed.values(), ...own].sort((a, b) => place(a) - place(b))
   const shownNumbers = new Set(shown.flatMap((p) => (p.from ? [] : [p.number])))
   const shownMoves = new Set(shown.flatMap((p) => (p.from ? [`${p.from}>${p.number}`] : [])))
   return {

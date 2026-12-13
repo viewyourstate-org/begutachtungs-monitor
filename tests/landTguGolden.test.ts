@@ -52,7 +52,8 @@ describe('a Land Textgegenüberstellung, real documents: Kärnten', () => {
     const f = fixture('ktn-15860-2024-12') as { pages: AnnexPage[]; laws: string[]; reading: TguReading }
     const reading = ktnTguReading(f.pages, f.laws)
     expect(reading).toEqual(f.reading)
-    expect(reading.paragraphs.map((p) => `${p.number}${p.unread ? ` ${p.because}` : ''}`)).toEqual(['5', '6', '8', '15a', '15b', '15c', '7'])
+    // In the order the left column prints them, the three §§ inserted behind the last § before them (13.12.2026).
+    expect(reading.paragraphs.map((p) => `${p.number}${p.unread ? ` ${p.because}` : ''}`)).toEqual(['5', '6', '7', '8', '15a', '15b', '15c'])
     // The session stamp over every page is no law word, in either column (13.12.2026).
     expect(reading.paragraphs.flatMap((p) => [...p.old, ...p.neu]).filter((l) => /SITZG/.test(l))).toEqual([])
   })
