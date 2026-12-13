@@ -269,6 +269,23 @@ an entry holds, and the other areas: `docs/decisions.md`.
   left out of every figure: counting starts inside that day, so it is always
   cut short (a rule, not a date, so a copy drops its own). A referring host
   is shown only from five visits, summed over the whole history.
+- **Feed and calendar fetches are counted per subscription too**
+  (13.12.2026, maintainer; `server/utils/zaehlung/abos.ts`). The key is
+  built from the address's own options, source, ministry and Parliament's
+  half, which the routes check, never from free text; the per-draft
+  deadline files are not split, since the key would name the draft. A
+  ministry is named on `/zugriffe` only when `/abonnieren` offers its
+  code, so a code made up in an address stays under „andere Ministerien".
+  The days before hold the two totals alone and are not split after the
+  fact: nothing per request was kept to split them from. Fetches count
+  apps, not people, so beside them stands the one subscriber figure there
+  is: what a listed feed service (Feedly, Inoreader, …) states in its user
+  agent, kept per service, subscription and day as the day's largest
+  number (`abonnentenLautDienst`). A service fetches once for all its
+  users and counts as a program, so its subscribers are otherwise
+  invisible. Rejected: reading a subscriber count from the fetches
+  themselves (distinct addresses or apps), which needs exactly the
+  per-request identity the count refuses.
 - **Feedback to the monitor is read once and published only as a rewrite**
   (30.11.2026, maintainer; `shared/utils/siteFeedback.ts`,
   `server/utils/siteFeedback/`, `scripts/feedback/`). An entry carries the

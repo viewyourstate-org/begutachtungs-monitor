@@ -1,7 +1,8 @@
 /**
  * Counts page views per UTC day, without anything personal:
  * no address, no user agent, no cookie, no
- * log line — one number per kind of page grows, and the referring host's.
+ * log line — one number per kind of page grows, and the referring host's;
+ * for the feed and the calendar also the subscription's.
  * The rules are in `server/utils/zaehlung/`; this file only wires them to
  * the response and to the clock.
  *
@@ -15,7 +16,8 @@
  * `NUXT_ZAEHLUNG_FLUSH_S` shortens the write interval for a test run.
  */
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
-import { istBot } from '../utils/zaehlung/bots'
+import { aboSchluessel, istAboKlasse } from '../utils/zaehlung/abos'
+import { abonnentenLautDienst, istBot } from '../utils/zaehlung/bots'
 import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
 import { createZaehlung, zaehlVerzeichnis } from '../utils/zaehlung/speicher'
@@ -47,8 +49,18 @@ export default defineNitroPlugin((nitroApp) => {
     const treffer = klassifiziere(normalisedPath(event.path), typeof contentType === 'string' ? contentType : null)
     if (!treffer) return
 
-    const bot = istBot(getRequestHeader(event, 'user-agent'))
-    zaehlung.erfasse({ ...treffer, bot, herkunft: bot ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts) })
+    const userAgent = getRequestHeader(event, 'user-agent')
+    const bot = istBot(userAgent)
+    // A feed's or calendar's fetch counts once more under its subscription,
+    // with the subscribers a feed service states (`abos.ts`, `bots.ts`).
+    const abo = istAboKlasse(treffer.klasse) ? aboSchluessel(treffer.klasse, getQuery(event)) : null
+    zaehlung.erfasse({
+      ...treffer,
+      bot,
+      herkunft: bot ? null : herkunftHost(getRequestHeader(event, 'referer'), ownHosts),
+      abo,
+      abonnenten: abo ? abonnentenLautDienst(userAgent) : null,
+    })
   })
 
   const flushS = Number(process.env.NUXT_ZAEHLUNG_FLUSH_S) || DEFAULT_FLUSH_S

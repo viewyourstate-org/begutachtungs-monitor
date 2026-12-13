@@ -21,8 +21,10 @@
  * `HERKUNFT_MINDESTENS` visits, now summed over the longer window; kept
  * at five on purpose, to be raised once a private page shows up.
  */
-import type { ZugriffePayload } from '#shared/types'
+import type { ZugriffeAbo, ZugriffePayload } from '#shared/types'
 import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
+import { gapDe } from '#shared/utils/gaps'
+import { LAND_NAME } from '#shared/utils/laender'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
@@ -52,6 +54,27 @@ const tage = usePagedList(() => data.value?.tage ?? [], TAGE_STEP, [])
 const SEITEN_STEP = 10
 const nachSeite = usePagedList(() => data.value?.nachSeite ?? [], SEITEN_STEP, [])
 const nachAbo = usePagedList(() => data.value?.nachAbo ?? [], SEITEN_STEP, [])
+const nachQuelle = usePagedList(() => data.value?.nachQuelle.zeilen ?? [], SEITEN_STEP, [])
+
+/**
+ * A subscription's name in „Welche Abonnements abgerufen werden"
+ * (13.12.2026): what is subscribed, then whose. The server names a
+ * ministry only when `/abonnieren` offers it (`aboZeile`).
+ */
+const ABO_ART_NAME: Record<ZugriffeAbo['art'], string> = { feed: 'RSS-Feed', kalender: 'Kalender' }
+const PARLAMENT_TEIL_NAME: Record<string, string> = { regierungsvorlagen: 'Regierungsvorlagen', antraege: 'Anträge' }
+
+function aboName(row: ZugriffeAbo): string {
+  const wessen = (() => {
+    if (row.quelle === 'bund') return row.teil ?? 'Bund, alle Ministerien'
+    if (row.quelle === 'parlament') return row.teil ? `Parlament, ${PARLAMENT_TEIL_NAME[row.teil] ?? row.teil}` : 'Parlament'
+    if (row.quelle === 'andere') return 'andere Ministerien'
+    return LAND_NAME[row.quelle as keyof typeof LAND_NAME] ?? row.quelle
+  })()
+  return `${ABO_ART_NAME[row.art]}: ${wessen}`
+}
+
+const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds stehen bis dahin unter „andere Ministerien“.')
 
 /**
  * Names for the page classes of `server/utils/zaehlung/klassen.ts`. A class
@@ -260,6 +283,63 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
               @all="tabelle.liste.all()"
             />
           </TableFrame>
+        </ProseSection>
+
+        <ProseSection v-if="stats.seit" id="abonnements" heading="Welche Abonnements abgerufen werden">
+          <p v-if="!stats.nachQuelle.seit">
+            Feed und Kalender werden seit Kurzem auch je Quelle gezählt. Die
+            Zahlen erscheinen hier ab dem ersten vollen Tag; bis dahin stehen
+            sie nur als Summe oben.
+          </p>
+          <template v-else>
+            <p>
+              Gezählt seit {{ formatDateDe(stats.nachQuelle.seit) }}, je Quelle,
+              die ein Feed oder Kalender verfolgt. Davor wurden die Abrufe nur
+              als Summe gezählt. Ein Abonnement, das hier fehlt, wurde seither
+              nicht abgerufen.
+            </p>
+            <p>
+              Dienste wie Feedly oder Inoreader rufen einen Feed einmal für alle
+              ihre Nutzer ab und zählen deshalb als Programme, nicht als Abruf.
+              Manche nennen dabei, wie viele den Feed bei ihnen abonniert haben;
+              diese Zahl steht in der letzten Spalte.
+            </p>
+            <GapNote v-if="!stats.nachQuelle.ministerienLesbar" :text="MINISTERIEN_GAP" class="mt-2 text-sm" />
+            <p v-if="!stats.nachQuelle.zeilen.length">
+              Seither wurde kein Abonnement abgerufen.
+            </p>
+            <TableFrame v-else class="mt-6">
+              <table :class="TABLE">
+                <caption class="sr-only">
+                  Abrufe von Feed und Kalender je Quelle seit {{ formatDateDe(stats.nachQuelle.seit) }}
+                </caption>
+                <thead :class="TABLE_HEAD" class="text-left">
+                  <tr>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Abonnement</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Abrufe</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Laut Feeddienst</th>
+                  </tr>
+                </thead>
+                <tbody :class="TABLE_BODY" class="text-ink">
+                  <tr v-for="row in nachQuelle.shown.value" :key="`${row.art}|${row.quelle}|${row.teil}`">
+                    <th scope="row" :class="TD" class="text-left font-normal">{{ aboName(row) }}</th>
+                    <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
+                    <td :class="TD" class="text-right text-ink-muted">
+                      <template v-if="row.abonnenten !== null">{{ formatNumberDe(row.abonnenten) }}</template>
+                      <template v-else><span aria-hidden="true">–</span><span class="sr-only">keine Angabe</span></template>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <ListMore
+                :visible="nachQuelle.visible.value"
+                :total="stats.nachQuelle.zeilen.length"
+                :step="SEITEN_STEP"
+                @more="nachQuelle.more()"
+                @all="nachQuelle.all()"
+              />
+            </TableFrame>
+          </template>
         </ProseSection>
 
         <ProseSection v-if="stats.seit" id="herkunft" heading="Woher Besuche kommen">

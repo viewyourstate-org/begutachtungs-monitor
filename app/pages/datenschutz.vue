@@ -27,7 +27,10 @@
  *     no analytics service;
  *   - page views counted as daily sums and nothing else (30.10.2026):
  *     server/plugins/zaehlung.ts and server/utils/zaehlung/ — the class of
- *     the page, a bot flag from the user agent, the referrer's host; no
+ *     the page, a bot flag from the user agent, the referrer's host; for the
+ *     feed and the calendar the subscription (server/utils/zaehlung/abos.ts)
+ *     and the subscribers a listed feed service states in its user agent
+ *     (`abonnentenLautDienst`, server/utils/zaehlung/bots.ts); no
  *     address, no user agent, no cookie is stored. Files under the
  *     StateDirectory, deploy/infrastructure.md; published whole on
  *     /zugriffe;
@@ -134,7 +137,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         „Entwürfe des Bundes“, nicht den einzelnen Entwurf –, und er zählt, von
         welcher Domain ein Besuch kam – die Adresse der verweisenden Seite
         ohne Pfad, also etwa <code>www.parlament.gv.at</code>, nicht die
-        Unterseite. Gespeichert werden dabei keine IP-Adresse, kein Cookie,
+        Unterseite. Abrufe des RSS-Feeds und des Fristen-Kalenders zählt er
+        zusätzlich je Quelle, die das Abonnement verfolgt – etwa den Bund, ein
+        Ministerium oder ein Land. Gespeichert werden dabei keine IP-Adresse, kein Cookie,
         keine Gerätemerkmale und keine Kennung, und zu keinem Aufruf ein
         Zeitpunkt genauer als der Tag. Zu jedem Tag steht nur, wann seine
         Zahlen zuletzt geschrieben wurden. Einzelne Besuche lassen sich aus
@@ -145,7 +150,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         Prüfdienste – werden getrennt gezählt. Ob ein Zugriff von einem
         Programm kommt, erkennt der Server an der Browserangabe
         (User-Agent), die jede Anfrage mitschickt; sie wird dafür gelesen,
-        aber nicht gespeichert.
+        aber nicht gespeichert. Manche Feeddienste wie Feedly nennen in dieser
+        Angabe, wie viele bei ihnen den Feed abonniert haben; diese Zahl wird je
+        Dienst und Tag gespeichert, die Angabe selbst nicht.
       </p>
       <p>
         Die Zahlen sind öffentlich unter

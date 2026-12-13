@@ -2,7 +2,7 @@
  * The public summary of the day files (`/api/zugriffe`),
  * pure so a test can hold it to its sums.
  */
-import type { ZugriffePayload, ZugriffeSeite, ZugriffeTag } from '#shared/types'
+import type { ZugriffeAbo, ZugriffeNachQuelle, ZugriffePayload, ZugriffeSeite, ZugriffeTag } from '#shared/types'
 import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
 import { ANDERE, utcTag, type Tagesstand } from './tag'
 
@@ -39,6 +39,76 @@ function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>)
     .map(({ klasse, aufrufe }) => ({ klasse, aufrufe }))
 }
 
+/** How far back a feed service's stated figure still counts: it states it on every fetch, several times a day. */
+export const ABONNENTEN_TAGE = 7
+
+const DAY_MS = 86_400_000
+
+/**
+ * A subscription key read back as a row's identity. A ministry's feed is
+ * named only when `/abonnieren` offers its code (`ministerien`), so no code
+ * made up in an address reaches the page; any other stands under `andere`.
+ */
+function aboZeile(key: string, ministerien: ReadonlyMap<string, string>): Pick<ZugriffeAbo, 'art' | 'quelle' | 'teil'> | null {
+  const m = /^(feed|kalender):([a-z]+)(?:\/(.+))?$/.exec(key)
+  if (!m) return null
+  const art = m[1] as ZugriffeAbo['art']
+  const [quelle, teil] = [m[2]!, m[3] ?? null]
+  if (quelle === 'bund' && teil !== null) {
+    const name = ministerien.get(teil)
+    return name ? { art, quelle, teil: name } : { art, quelle: ANDERE, teil: null }
+  }
+  return { art, quelle, teil }
+}
+
+/**
+ * The feed and calendar requests by subscription. Only days whose file
+ * holds the split count, and the first of them is left out when counting
+ * ran before it, for the reason the oldest day file is (`fasseZusammen`):
+ * the split began inside that day. The days before are not zero, they
+ * were counted as totals alone.
+ */
+function nachQuelle(
+  days: readonly Tagesstand[],
+  /** The oldest day file, already left out: when it held the split, the split began with counting. */
+  oldest: Tagesstand | undefined,
+  today: Date,
+  ministerien: ReadonlyMap<string, string> | null,
+): ZugriffeNachQuelle {
+  const split = days.filter((d) => d.abos !== null).sort((a, b) => a.tag.localeCompare(b.tag))
+  if (oldest?.abos === null) split.shift()
+  const names = ministerien ?? new Map<string, string>()
+  const rows = new Map<string, ZugriffeAbo>()
+  const row = (key: string): ZugriffeAbo | null => {
+    const id = aboZeile(key, names)
+    if (!id) return null
+    const k = `${id.art}|${id.quelle}|${id.teil ?? ''}`
+    let r = rows.get(k)
+    if (!r) rows.set(k, (r = { ...id, aufrufe: 0, abonnenten: null }))
+    return r
+  }
+  for (const d of split) for (const [key, z] of Object.entries(d.abos!)) {
+    const r = row(key)
+    if (r) r.aufrufe += z.aufrufe
+  }
+  // Each service's newest figure per subscription within the window, then summed per row.
+  const from = utcTag(new Date(today.getTime() - (ABONNENTEN_TAGE - 1) * DAY_MS))
+  const newest = new Map<string, number>()
+  for (const d of split) {
+    if (d.tag < from) continue
+    for (const [k, n] of Object.entries(d.abonnenten)) newest.set(k, n)
+  }
+  for (const [k, n] of newest) {
+    const at = k.lastIndexOf('@')
+    const r = at > 0 ? row(k.slice(0, at)) : null
+    if (r) r.abonnenten = (r.abonnenten ?? 0) + n
+  }
+  const zeilen = [...rows.values()]
+    .filter((r) => r.aufrufe > 0 || r.abonnenten !== null)
+    .sort((a, b) => b.aufrufe - a.aufrufe || (b.abonnenten ?? 0) - (a.abonnenten ?? 0))
+  return { seit: split[0]?.tag ?? null, zeilen, ministerienLesbar: ministerien !== null }
+}
+
 /**
  * `days` in any order; `today` is the last day of the window, the first
  * counted day its first. Every day since counting began (14.11.2026): until
@@ -52,9 +122,16 @@ function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>)
  * elsewhere drops its own first day; `seit` is the first full day, and the
  * page says the starting day is not in the figures.
  */
-export function fasseZusammen(days: readonly Tagesstand[], today: Date): ZugriffePayload {
+export function fasseZusammen(
+  days: readonly Tagesstand[],
+  today: Date,
+  /** Code to name of the ministries `/abonnieren` offers; null when they could not be read. */
+  ministerien: ReadonlyMap<string, string> | null = new Map(),
+): ZugriffePayload {
   const byTag = new Map(days.map((d) => [d.tag, d]))
-  byTag.delete([...byTag.keys()].sort()[0]!)
+  const oldestTag = [...byTag.keys()].sort()[0]
+  const oldest = oldestTag === undefined ? undefined : byTag.get(oldestTag)
+  if (oldestTag !== undefined) byTag.delete(oldestTag)
   const sorted = [...byTag.keys()].sort()
 
   const gesamt = { seiten: 0, feedKalender: 0, bots: 0 }
@@ -70,7 +147,7 @@ export function fasseZusammen(days: readonly Tagesstand[], today: Date): Zugriff
   const klassen = new Map<string, number>(KLASSEN.map((k) => [k, 0]))
   const seit = sorted[0] ?? null
   for (let i = 0; seit !== null; i++) {
-    const tag = utcTag(new Date(today.getTime() - i * 86_400_000))
+    const tag = utcTag(new Date(today.getTime() - i * DAY_MS))
     // Days before counting began are not zero, they are unknown.
     if (tag < seit) break
     const d = byTag.get(tag)
@@ -95,5 +172,5 @@ export function fasseZusammen(days: readonly Tagesstand[], today: Date): Zugriff
     .map(([host, aufrufe]) => ({ host, aufrufe }))
 
   const stand = [...byTag.values()].map((d) => d.stand).filter((s): s is string => s !== null).sort().at(-1) ?? null
-  return { seit, gesamt, tage, nachSeite, nachAbo, herkunft, stand }
+  return { seit, gesamt, tage, nachSeite, nachAbo, nachQuelle: nachQuelle([...byTag.values()], oldest, today, ministerien), herkunft, stand }
 }
