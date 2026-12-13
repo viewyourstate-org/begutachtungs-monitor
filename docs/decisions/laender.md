@@ -95,11 +95,19 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   as every changed Kärnten § does. Held once against RIS's later versions
   of each § (Measured figures); each of the eight kinds of error that check
   found is closed, by the tree's reading or a refusal above. The branch's
-  review read 39 of the §§ that differ from RIS by hand and found five more
-  shown wrong, of four kinds (a range of sentences read as its last
-  sentence, the run-on Absatz, the cut-off text, a comma named and left
-  standing); each is closed by a refusal above, so further kinds in the
-  §§ not read are likely. The reader's own heads still decide the
+  review read every § that differs from RIS by hand (13.12.2026: 39, then
+  the remaining 116) and found eight shown wrong, of four kinds (a range of
+  sentences read as its last sentence, the run-on Absatz, the cut-off
+  text, a comma named and left standing); each is closed by a refusal
+  above. Three of them had slipped past the first two refusals: „zweiter
+  bis vierter Satz … durch folgende Sätze ersetzt" (a replacement „durch
+  folgende" spans a range only where it replaces units), and a Beistrich
+  placed by a quoted word („nach dem Wort „Wild“ der Beistrich und die
+  Wortfolge „…,““), where the Wortfolge's own comma had passed for it.
+  Not counted as errors, because the page compares each side of a § as
+  one running text: a payload's Litera after a lead-in without a colon, or
+  its Schlussteil, filed in the unit before (four §§). The harness is
+  `scripts/harness/ktnWording.ts`. The reader's own heads still decide the
   whole-§ and whole-Absatz kinds: the rejected alternative below stands.
   Where the engine carries out a whole-Absatz instruction on a § it
   composes, its reading must name the Absätze the reader's head reads, the
@@ -561,7 +569,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
-| Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 841 shown (before: none, 1,197 withheld as `wording`), 416 still withheld as `wording`; of the 841 held against every RIS version of the § after the one the left column prints: 467 equal to one word for word, 57 with every change of ours in one, 151 differing, 90 with no later version, 76 not measurable (§ or law not found). Of the differing, 39 read by hand: five were ours and are now refused (above), the others differ where the Landtag or a later law changed the wording, or where RIS keeps a repealed unit as „(entfällt)" | 121 cached Textgegenüberstellungen, 2011–2026; RIS titles matched with a bracketed abbreviation („(K-LSG 2002)") too · 13.12.2026 |
+| Kärnten Textgegenüberstellung, §§ an instruction below a whole Absatz touches, composed by the engine | 838 shown (before: none, 1,197 withheld as `wording`), 419 still withheld as `wording`; of the 838 held against every RIS version of the § after the one the left column prints: 467 equal to one word for word, 57 with every change of ours in one, 148 differing, 90 with no later version, 76 not measurable (§ or law not found). Every differing § read by hand (155, among them five since refused): eight were ours and are now refused (above); the others differ where the Landtag or a later law changed the wording, where the draft prints a typo or placeholder that RIS does not carry, or where RIS keeps a repealed unit as „(entfällt)"; `scripts/harness/ktnWording.ts --oracle`, cached only | 121 cached Textgegenüberstellungen, 2011–2026; RIS titles matched with a bracketed abbreviation („(K-LSG 2002)") too · 13.12.2026 |
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
 | Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 

@@ -341,16 +341,37 @@ function placesOf(op: NovaoOp): string[] {
 /** A punctuation mark named in words, as an instruction names the one it acts on. */
 const MARK_NAMED_RE = /(?<![\p{L}])(?:Beistrich|Strichpunkt|Semikolon|Doppelpunkt|Punkt|Satzzeichen|Gedankenstrich|Bindestrich)(?![\p{L}])/u
 
-/** Whether an operation's operands hold a punctuation mark, or it acts on the mark that ends a unit. */
-function actsOnMark(op: NovaoOp): boolean {
+/** A punctuation mark placed by the quoted word or words before or after it: „nach dem Wort „Wild“ der Beistrich". */
+const ANCHORED_MARK_RE = /(?<![\p{L}])(?:nach|vor)\s+(?:dem|der|den)\s+\p{L}+\s+[„"][^“”"]*[“”"]\s+(?:der|das|den|ein|einen|eine)\s+(?:Beistrich|Strichpunkt|Semikolon|Doppelpunkt|Punkt|Satzzeichen|Gedankenstrich|Bindestrich)(?![\p{L}])/u
+
+/** What a line quotes, each quotation's text as printed between its marks. */
+const quotedIn = (line: string) => [...line.matchAll(/[„"]([^“”"]*)[“”"]/g)].map((m) => m[1]!.trim())
+
+/**
+ * Whether an operation's operands hold a punctuation mark, or it acts on the
+ * mark that ends a unit. `quoted`: the line's quotations, where the mark it
+ * names stands outside them (`ANCHORED_MARK_RE`) — an operand that is one of
+ * them holds only the quotation's own mark. „entfallen nach dem Wort „Wild“ der Beistrich und die
+ * Wortfolge „ausgenommen ganzjährig geschonte Wildarten,““ was read as the
+ * Wortfolge alone, its own comma taken for the Beistrich, and „vom Wild, an
+ * Grund" stood (38532/2024, § 74 K-JG, 13.12.2026).
+ */
+function actsOnMark(op: NovaoOp, quoted: readonly string[]): boolean {
   const operands = [('from' in op ? op.from : null), ('to' in op ? op.to : null), ('text' in op ? op.text : null), ('anchor' in op && typeof op.anchor === 'string' ? op.anchor : null)]
-  return operands.some((t) => typeof t === 'string' && /[.,;:–—-]/.test(t)) || ('endMark' in op && !!op.endMark)
+  return operands.some((t) => typeof t === 'string' && /[.,;:–—-]/.test(t) && !quoted.includes(t.trim())) || ('endMark' in op && !!op.endMark)
 }
 
-/** Whether an operation spans more than one unit or sentence: siblings, a sentence count, several new units, a run replaced or renumbered. */
+/**
+ * Whether an operation spans more than one unit or sentence: siblings, a
+ * sentence count, several new units, a run of units replaced or renumbered.
+ * A replacement „durch folgende …" (`run`) spans only where it replaces
+ * units: of sentences the grammar reads „zweiter bis vierter Satz … durch
+ * folgende Sätze ersetzt" as the fourth alone, and the second and third stood
+ * beside the new ones (1739/2019, §§ 28 and 45 K-AGO, 13.12.2026).
+ */
 function spansRange(op: NovaoOp): boolean {
   const address = opAddress(op)
-  return (!!address && (address.siblings.length > 0 || address.satzCount > 1)) || ('childIds' in op && op.childIds.length > 1) || (op.kind === 'replace' && op.run) || (op.kind === 'renumber' && op.toLast !== null)
+  return (!!address && (address.siblings.length > 0 || address.satzCount > 1)) || ('childIds' in op && op.childIds.length > 1) || (op.kind === 'replace' && op.run && op.target.level !== 'satz') || (op.kind === 'renumber' && op.toLast !== null)
 }
 
 /** Whether an operation acts on exactly the whole Absätze the reader read, the same way. */
@@ -448,7 +469,12 @@ export function composeWording(number: string, heading: readonly string[], body:
     // A punctuation mark the line names outside its quotes: some operation acts on one. „entfallen nach
     // dem Wort „Raumordnung“ der Beistrich und die Wortfolge „…“" was read as the words alone, the comma
     // left standing (11834/2023, § 37 K-BO 1996, 13.12.2026).
-    if (MARK_NAMED_RE.test(unquotedPart(line)) && !mine.some((i) => actsOnMark(i.op))) return { refused: `Satzzeichen der Anweisung nicht gelesen: ${line}` }
+    // Where the line places the mark by a word beside it („nach dem Wort „Wild“ der Beistrich"), a quotation's own
+    // mark is not the one named; where it names the mark with the quotation („das Satzzeichen und das Wort „, Bezirks-“")
+    // or quotes the mark alone („das Satzzeichen „,“"), it is.
+    const quotes = quotedIn(line)
+    const quoted = ANCHORED_MARK_RE.test(line) && !quotes.some((q) => /^[.,;:–—-]+$/.test(q)) ? quotes : []
+    if (MARK_NAMED_RE.test(unquotedPart(line)) && !mine.some((i) => actsOnMark(i.op, quoted))) return { refused: `Satzzeichen der Anweisung nicht gelesen: ${line}` }
     // „dritter bis fünfter Satz entfallen" was read as the fifth alone (1739/2019, § 28 Klagenfurter
     // Stadtrecht, 13.12.2026): a range outside the quotes needs an operation that spans one.
     if (/(?<![\p{L}])bis(?![\p{L}])/u.test(unquotedPart(line)) && mine.length === 1 && !spansRange(mine[0]!.op)) return { refused: `Bereich der Anweisung nicht gelesen: ${line}` }

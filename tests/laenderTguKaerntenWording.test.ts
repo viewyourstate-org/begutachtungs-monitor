@@ -130,11 +130,25 @@ describe('composeWording', () => {
     expect(compose(body, ['§ 5 Abs. 1 dritter bis fünfter Satz entfallen.'])).toEqual({ refused: expect.stringMatching(/^Bereich der Anweisung nicht gelesen/) })
   })
 
+  it('refuses a range of sentences replaced „durch folgende Sätze", which the grammar reads as the last one (1739/2019, §§ 28 and 45 K-AGO)', () => {
+    const body = [line(20, '(1) Erster Satz. Zweiter Satz. Dritter Satz. Vierter Satz. Fünfter Satz.')]
+    // Read as „vierter Satz", the second and third stood beside the new ones.
+    expect(compose(body, [['§ 5 Abs. 1 zweiter bis vierter Satz wird durch folgende Sätze ersetzt:', ['Neuer Satz. Noch ein neuer Satz.']]])).toEqual({ refused: expect.stringMatching(/^Bereich der Anweisung nicht gelesen/) })
+    // „durch folgende Abs. 2 bis 4" names the new units, not the place: a run of Absätze still passes.
+    const three = [line(20, '(1) Eins.'), line(20, '(2) Zwei.')]
+    expect(compose(three, [['§ 5 Abs. 2 wird durch folgende Abs. 2 bis 4 ersetzt:', ['(2) Zwei neu.', '(3) Drei neu.', '(4) Vier neu.']]])).toHaveProperty('neu')
+  })
+
   it('refuses a punctuation mark the line names and no operation acts on (11834/2023, § 37 K-BO 1996)', () => {
     const body = [line(20, '(1) Soweit dies der Raumordnung, der Erhaltung des Landschaftsbildes oder des Ortsbildes dient.')]
     expect(compose(body, ['In § 5 Abs. 1 entfallen nach dem Wort „Raumordnung“ der Beistrich und die Wortfolge „der Erhaltung des Landschaftsbildes“.'])).toEqual({ refused: expect.stringMatching(/^Satzzeichen der Anweisung nicht gelesen/) })
-    // A mark the operation does hold passes.
+    // The Wortfolge's own comma is not the Beistrich the line names before it: „vom Wild, an Grund" stood (38532/2024, § 74 K-JG).
+    expect(compose([line(20, '(1) Schaden vom Wild, ausgenommen ganzjährig geschonte Wildarten, an Grund und Boden.')], ['In § 5 Abs. 1 entfallen nach dem Wort „Wild“ der Beistrich und die Wortfolge „ausgenommen ganzjährig geschonte Wildarten,“.'])).toEqual({ refused: expect.stringMatching(/^Satzzeichen der Anweisung nicht gelesen/) })
+    // A mark the operation does hold passes, named or quoted.
     expect(compose([line(20, '(1) Es gilt dies; und das.')], ['In § 5 Abs. 1 wird der Strichpunkt durch einen Punkt ersetzt.'])).toHaveProperty('neu')
+    expect(compose([line(20, '(1) Es gilt dies; und das.')], ['In § 5 Abs. 1 wird das Satzzeichen „;“ durch das Satzzeichen „.“ ersetzt.'])).toHaveProperty('neu')
+    // The mark named with the quotation that holds it (1530/2021, §§ 6 and 64 K-StrG 2017).
+    expect(compose([line(20, '(1) Landesstraße, Bezirksstraße und Gemeindestraße.')], ['Im § 5 Abs. 1 entfallen das Satzzeichen und das Wort „, Bezirksstraße“.'])).toHaveProperty('neu')
   })
 
   it('refuses where the engine reads a whole Absatz otherwise than the reader\'s own head did', () => {
