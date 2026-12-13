@@ -1838,7 +1838,7 @@ export function anliegenCountLineDe(
   const open = ofKind.filter((r) => r.open === true).length
   const unknown = ofKind.filter((r) => r.open === null).length
   const total = formatNumberDe(ofKind.length)
-  const noun = art === 'alle' ? '' : ` ${ofKind.length === 1 ? ANLIEGEN_KIND_LABEL[art].one : ANLIEGEN_KIND_LABEL[art].many}`
+  const noun = ` ${art === 'alle' ? 'Anliegen' : ofKind.length === 1 ? ANLIEGEN_KIND_LABEL[art].one : ANLIEGEN_KIND_LABEL[art].many}`
   const unknownPart = unknown ? `; bei ${formatNumberDe(unknown)} ist die Beteiligung nicht lesbar` : ''
   /* A row without a day of arrival falls in no span and, for a Petition an
    * den Bundesrat, in no period: said, never dropped in silence. */
@@ -1875,19 +1875,21 @@ export function anliegenCountLineDe(
   const brDe = br ? `davon ${formatNumberDe(br)} ${br === 1 ? 'Petition' : 'Petitionen'} an den Bundesrat${span ? '' : `, nach dem Tag des Einlangens${carried ? `; ${carriedDe}` : ''}`}` : ''
   const bracket = [brDe, fromPrevious].filter(Boolean).join('; ')
   const brPart = bracket ? ` (${bracket})` : ''
-  /* Under a span of the reader's own every row is placed by the day it
-   * arrived, and the line says so — the day the span counts by. The
-   * Bundesrat's tab names that day too, as „Alle" does in its parenthesis,
+  /* The period stands in the select „Zeitraum" right above, so the line
+   * does not name it again (13.12.2026, maintainer). Under a span of the
+   * reader's own every row is placed by the day it arrived, and the line
+   * says so — the day the span counts by. The Bundesrat's tab says it
+   * placed its rows by that day too, as „Alle" does in its parenthesis,
    * unless some of its rows were carried over. */
-  const tabDay = art === 'petition-bundesrat' ? (carried ? '' : 'eingelangt ') : ''
+  const tabDay = art === 'petition-bundesrat' && !carried ? ', in diesem Zeitraum eingelangt' : ''
   const tabCarried = art === 'petition-bundesrat' && carried ? ` (davon ${carriedDe})` : ''
-  const period = `${span ? `eingelangt ${windowDatesDe(span.window)}` : `${tabDay}in der ${periodDe(gp)}${tabCarried}`}${brPart}${undatedPart}`
+  const where = `${span ? ` eingelangt ${windowDatesDe(span.window)}` : `${tabDay}${tabCarried}`}${brPart}${undatedPart}`
   // An ended period: how many are open is no news there (`onlyOpenEnded`), so
   // the line counts the items and says nothing of an open window.
-  if (periodEnded) return `${total}${noun} ${period}`
+  if (periodEnded) return `${total}${noun}${where}`
   const line = onlyOpen
-    ? `${formatNumberDe(open)} offen von ${total}${noun} ${period}`
-    : `${total}${noun} ${period}, ${formatNumberDe(open)} davon offen`
+    ? `${formatNumberDe(open)} offen von ${total}${noun}${where}`
+    : `${total}${noun}${where}, ${formatNumberDe(open)} davon offen`
   return `${line}${unknownPart}`
 }
 

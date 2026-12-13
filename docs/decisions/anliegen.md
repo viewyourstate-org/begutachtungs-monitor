@@ -172,6 +172,14 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   a predecessor whose link does not read, the line says „bei N nicht lesbar, ob übernommen" and counts it neither
   way. The Petitionen an den Bundesrat's own carrying over
   (`bundesratCarriedOver`) is another thing and keeps its words.
+- **The count line names no period** (13.12.2026, maintainer): „43
+  Volksbegehren", „65 Anliegen", not „… in der XXVII.
+  Gesetzgebungsperiode", since the select „Zeitraum" right above says it.
+  The line stays: it is a live region, and a screen reader hears from it
+  what a filter or the search left. A span of the reader's own keeps
+  „eingelangt" with its days (the day the span counts by), and the
+  Bundesrat's tab says „in diesem Zeitraum eingelangt" (its rows stand in
+  the period they arrived in).
 - **Volksbegehren from GP XXII on.** Older records are too thin for a true
   page (15 carry a single stage); the address answers with Parliament's
   link.

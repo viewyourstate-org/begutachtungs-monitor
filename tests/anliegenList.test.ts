@@ -293,26 +293,26 @@ describe('sort, filter and the count line', () => {
 
   // An ended period counts its items and says nothing of an open window.
   it('says nothing of open items in an ended period', () => {
-    expect(anliegenCountLineDe('XXVII', [row('petition', 1), row('petition', 2)], 'alle', false, true)).toBe('2 in der XXVII. Gesetzgebungsperiode')
-    expect(anliegenCountLineDe('XXVII', [row('petition', 1)], 'petition', false, true)).toBe('1 Petition in der XXVII. Gesetzgebungsperiode')
+    expect(anliegenCountLineDe('XXVII', [row('petition', 1), row('petition', 2)], 'alle', false, true)).toBe('2 Anliegen')
+    expect(anliegenCountLineDe('XXVII', [row('petition', 1)], 'petition', false, true)).toBe('1 Petition')
   })
 
   // „44 offen von 65 …" and „65 …, 44 davon offen".
   it('words the count line in both toggle positions', () => {
     const rows = [...Array.from({ length: 44 }, (_, i) => row('petition', i + 1, { open: true })), ...Array.from({ length: 21 }, (_, i) => row('buergerinitiative', i + 1))]
-    expect(anliegenCountLineDe('XXVIII', rows, 'alle', true)).toBe('44 offen von 65 in der XXVIII. Gesetzgebungsperiode')
-    expect(anliegenCountLineDe('XXVIII', rows, 'alle', false)).toBe('65 in der XXVIII. Gesetzgebungsperiode, 44 davon offen')
-    expect(anliegenCountLineDe('XXVIII', rows, 'buergerinitiative', true)).toBe('0 offen von 21 Bürgerinitiativen in der XXVIII. Gesetzgebungsperiode')
+    expect(anliegenCountLineDe('XXVIII', rows, 'alle', true)).toBe('44 offen von 65 Anliegen')
+    expect(anliegenCountLineDe('XXVIII', rows, 'alle', false)).toBe('65 Anliegen, 44 davon offen')
+    expect(anliegenCountLineDe('XXVIII', rows, 'buergerinitiative', true)).toBe('0 offen von 21 Bürgerinitiativen')
   })
 
   // A failed kind is named and not counted; an unread participation is said.
   it('names a failed kind and never counts it as 0', () => {
     const rows = [row('petition', 1, { open: true }), row('volksbegehren', 2)]
-    expect(anliegenCountLineDe('XXVIII', rows, 'alle', true)).toBe('1 offen von 2 in der XXVIII. Gesetzgebungsperiode')
+    expect(anliegenCountLineDe('XXVIII', rows, 'alle', true)).toBe('1 offen von 2 Anliegen')
     expect(anliegenUnreadDe(['buergerinitiative'], 'alle')).toEqual(['Gerade nicht abrufbar: die Bürgerinitiativen.'])
     expect(anliegenUnreadDe(['buergerinitiative'], 'petition')).toEqual([])
     expect(anliegenCountLineDe('XXVIII', [row('petition', 1, { open: null })], 'alle', true))
-      .toBe('0 offen von 1 in der XXVIII. Gesetzgebungsperiode; bei 1 ist die Beteiligung nicht lesbar')
+      .toBe('0 offen von 1 Anliegen; bei 1 ist die Beteiligung nicht lesbar')
   })
 
   // Empty states say what was read; an unread participation claims no emptiness.
@@ -364,7 +364,7 @@ describe('sort, filter and the count line', () => {
     const facts = bundesratFactsOf([row('petition-bundesrat', 1, { arrivedAt: '2024-04-05' }), row('petition-bundesrat', 2, { arrivedAt: null })])
     expect(facts.undated).toBe(1)
     expect(anliegenCountLineDe('XXVIII', [], 'petition-bundesrat', false, false, null, facts.undated))
-      .toBe('0 Petitionen an den Bundesrat eingelangt in der XXVIII. Gesetzgebungsperiode (1 Anliegen ohne Tag des Einlangens steht in keinem Zeitraum), 0 davon offen')
+      .toBe('0 Petitionen an den Bundesrat, in diesem Zeitraum eingelangt (1 Anliegen ohne Tag des Einlangens steht in keinem Zeitraum), 0 davon offen')
     expect(anliegenEmptyDe([], 'XXVIII', 'petition-bundesrat', false, null, facts).note)
       .toBe('Die letzte ist am 05.04.2024 eingelangt, in der XXVII. Gesetzgebungsperiode. Nicht lesbar: der Tag des Einlangens bei 1 Petition an den Bundesrat; sie steht in keinem Zeitraum.')
   })
@@ -447,7 +447,7 @@ describe('a span of the reader\'s own on /anliegen (?von=&bis=, 18.11.2026)', ()
     expect(cut.rows.map((r) => r.root.inr)).toEqual([2, 3])
     expect(cut.undated).toBe(1)
     expect(anliegenCountLineDe('XXVIII', cut.rows, 'alle', false, false, cut))
-      .toBe('2 eingelangt seit 09.11.2026 (1 Anliegen ohne Tag des Einlangens steht in keinem Zeitraum), 1 davon offen')
+      .toBe('2 Anliegen eingelangt seit 09.11.2026 (1 Anliegen ohne Tag des Einlangens steht in keinem Zeitraum), 1 davon offen')
     expect(anliegenRowsInSpan(rows, span, 'buergerinitiative').undated).toBe(0)
   })
 
@@ -494,11 +494,11 @@ describe('a Bürgerinitiative or Volksbegehren carried from the previous period 
       ...Array.from({ length: 18 }, (_, i) => row('buergerinitiative', i + 19, { open: i < 5 })),
     ]
     expect(anliegenCountLineDe('XXVIII', rows, 'buergerinitiative', false))
-      .toBe(`36 Bürgerinitiativen in der XXVIII. Gesetzgebungsperiode (18 aus der ${GP} übernommen), 5 davon offen`)
+      .toBe(`36 Bürgerinitiativen (18 aus der ${GP} übernommen), 5 davon offen`)
     expect(anliegenCountLineDe('XXVIII', rows, 'buergerinitiative', true))
-      .toBe(`5 offen von 36 Bürgerinitiativen in der XXVIII. Gesetzgebungsperiode (18 aus der ${GP} übernommen)`)
+      .toBe(`5 offen von 36 Bürgerinitiativen (18 aus der ${GP} übernommen)`)
     // A Petition's tab has none to name.
-    expect(anliegenCountLineDe('XXVIII', [row('petition', 1)], 'petition', false)).toBe('1 Petition in der XXVIII. Gesetzgebungsperiode, 0 davon offen')
+    expect(anliegenCountLineDe('XXVIII', [row('petition', 1)], 'petition', false)).toBe('1 Petition, 0 davon offen')
   })
 
   // „Alle": each kind that has any, with its noun, singular where one.
@@ -509,34 +509,34 @@ describe('a Bürgerinitiative or Volksbegehren carried from the previous period 
       ...Array.from({ length: 4 }, (_, i) => carried('volksbegehren', i + 1)),
     ]
     expect(anliegenCountLineDe('XXVIII', rows, 'alle', false))
-      .toBe(`23 in der XXVIII. Gesetzgebungsperiode (18 Bürgerinitiativen und 4 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
+      .toBe(`23 Anliegen (18 Bürgerinitiativen und 4 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
     expect(anliegenCountLineDe('XXVIII', [carried('buergerinitiative', 1), carried('volksbegehren', 2)], 'alle', false))
-      .toBe(`2 in der XXVIII. Gesetzgebungsperiode (1 Bürgerinitiative und 1 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
+      .toBe(`2 Anliegen (1 Bürgerinitiative und 1 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
     expect(anliegenCountLineDe('XXVIII', [row('petition', 1), carried('volksbegehren', 2)], 'alle', false))
-      .toBe(`2 in der XXVIII. Gesetzgebungsperiode (1 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
+      .toBe(`2 Anliegen (1 Volksbegehren aus der ${GP} übernommen), 0 davon offen`)
   })
 
   // A row whose record did not say is named in the same bracket, never counted either way.
   it('says where it is not known whether a row was carried', () => {
     const rows = [carried('buergerinitiative', 1), row('buergerinitiative', 2, { carriedFrom: 'unread' }), row('buergerinitiative', 3, { carriedFrom: 'unread' })]
     expect(anliegenCountLineDe('XXVIII', rows, 'buergerinitiative', false))
-      .toBe(`3 Bürgerinitiativen in der XXVIII. Gesetzgebungsperiode (1 aus der ${GP} übernommen; bei 2 nicht lesbar, ob übernommen), 0 davon offen`)
+      .toBe(`3 Bürgerinitiativen (1 aus der ${GP} übernommen; bei 2 nicht lesbar, ob übernommen), 0 davon offen`)
     expect(anliegenCountLineDe('XXVIII', [row('buergerinitiative', 2, { carriedFrom: 'unread' })], 'buergerinitiative', false))
-      .toBe('1 Bürgerinitiative in der XXVIII. Gesetzgebungsperiode (bei 1 nicht lesbar, ob übernommen), 0 davon offen')
+      .toBe('1 Bürgerinitiative (bei 1 nicht lesbar, ob übernommen), 0 davon offen')
   })
 
   // An ended period names its own predecessor.
   it('names the period before in an ended period', () => {
     const rows = [row('buergerinitiative', 1, { carriedFrom: { gp: 'XXVI', inr: 9 } }), row('buergerinitiative', 2)]
     expect(anliegenCountLineDe('XXVII', rows, 'buergerinitiative', false, true))
-      .toBe('2 Bürgerinitiativen in der XXVII. Gesetzgebungsperiode (1 aus der XXVI.\u00a0GP übernommen)')
+      .toBe('2 Bürgerinitiativen (1 aus der XXVI.\u00a0GP übernommen)')
   })
 
   // „Alle" with Petitionen an den Bundesrat too: one bracket, the carried part first.
   it('shares one bracket with the Bundesrat’s part', () => {
     const rows = [carried('buergerinitiative', 1), row('petition-bundesrat', 2, { root: { gp: 'BR', kind: 'petition-bundesrat', inr: 2 }, arrivedAt: '2025-03-01' })]
     expect(anliegenCountLineDe('XXVIII', rows, 'alle', false))
-      .toBe(`2 in der XXVIII. Gesetzgebungsperiode (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens; 1 Bürgerinitiative aus der ${GP} übernommen), 0 davon offen`)
+      .toBe(`2 Anliegen (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens; 1 Bürgerinitiative aus der ${GP} übernommen), 0 davon offen`)
   })
 
   // A span counts only what arrived in it: a carried row was taken up, not filed, and is named instead.
@@ -558,7 +558,7 @@ describe('a Bürgerinitiative or Volksbegehren carried from the previous period 
       .toBe(`4 Bürgerinitiativen eingelangt 24.10.2024 – 30.11.2024 (18 aus der ${GP} übernommen, nicht in diesem Zeitraum eingelangt; bei 1 nicht lesbar, ob übernommen), 1 davon offen`)
     const all = anliegenRowsInSpan(rows, span, 'alle')
     expect(anliegenCountLineDe('XXVIII', all.rows, 'alle', false, false, all))
-      .toBe(`4 eingelangt 24.10.2024 – 30.11.2024 (18 Bürgerinitiativen und 1 Volksbegehren aus der ${GP} übernommen, nicht in diesem Zeitraum eingelangt; bei 1 nicht lesbar, ob übernommen), 1 davon offen`)
+      .toBe(`4 Anliegen eingelangt 24.10.2024 – 30.11.2024 (18 Bürgerinitiativen und 1 Volksbegehren aus der ${GP} übernommen, nicht in diesem Zeitraum eingelangt; bei 1 nicht lesbar, ob übernommen), 1 davon offen`)
     // A span after the day they were taken up has none to name.
     const later = anliegenRowsInSpan(rows, anliegenCustomSpanOf('2025-01-01', '2025-03-01')!, 'buergerinitiative')
     expect(anliegenCountLineDe('XXVIII', later.rows, 'buergerinitiative', false, false, later))

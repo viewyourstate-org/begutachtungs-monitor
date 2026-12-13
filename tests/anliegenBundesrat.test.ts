@@ -316,9 +316,9 @@ describe('the list’s Petitionen an den Bundesrat', () => {
     expect(anliegenOpenCount(data).open).toBe(2)
     const inView = anliegenRowsInView(data, 'petition-bundesrat')
     expect(anliegenCountLineDe('XXVIII', inView, 'petition-bundesrat', false))
-      .toBe('2 Petitionen an den Bundesrat in der XXVIII. Gesetzgebungsperiode (davon 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
+      .toBe('2 Petitionen an den Bundesrat (davon 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
     expect(anliegenCountLineDe('XXVIII', inView, 'alle', false))
-      .toBe('2 in der XXVIII. Gesetzgebungsperiode (davon 2 Petitionen an den Bundesrat, nach dem Tag des Einlangens; 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
+      .toBe('2 Anliegen (davon 2 Petitionen an den Bundesrat, nach dem Tag des Einlangens; 1 aus einer früheren Periode, weil noch offen), 2 davon offen')
   })
 
   // One whose participation was not read may be open: it is carried over too,
@@ -331,18 +331,18 @@ describe('the list’s Petitionen an den Bundesrat', () => {
     expect(anliegenEmptyDe(inView, 'XXVIII', 'petition-bundesrat', true).title).toBe('Nicht lesbar: ob Unterstützung und Stellungnahme möglich sind.')
     expect(anliegenOpenCount(data).unknown).toBe(2)
     expect(anliegenCountLineDe('XXVIII', inView, 'petition-bundesrat', false))
-      .toBe('2 Petitionen an den Bundesrat in der XXVIII. Gesetzgebungsperiode (davon 2 aus einer früheren Periode, bei denen nicht lesbar ist, ob sie noch offen sind), 0 davon offen; bei 2 ist die Beteiligung nicht lesbar')
+      .toBe('2 Petitionen an den Bundesrat (davon 2 aus einer früheren Periode, bei denen nicht lesbar ist, ob sie noch offen sind), 0 davon offen; bei 2 ist die Beteiligung nicht lesbar')
   })
 
   // The tab's count line names the period and the day it counts by, as „Alle" does.
   it('says how many arrived in the period', () => {
     const br = [row(55, { arrivedAt: '2024-02-15' }), row(56, { arrivedAt: '2024-04-05' })]
     expect(anliegenCountLineDe('XXVII', br, 'petition-bundesrat', false))
-      .toBe('2 Petitionen an den Bundesrat eingelangt in der XXVII. Gesetzgebungsperiode, 0 davon offen')
+      .toBe('2 Petitionen an den Bundesrat, in diesem Zeitraum eingelangt, 0 davon offen')
     expect(anliegenCountLineDe('XXVII', br, 'petition-bundesrat', false, true))
-      .toBe('2 Petitionen an den Bundesrat eingelangt in der XXVII. Gesetzgebungsperiode')
+      .toBe('2 Petitionen an den Bundesrat, in diesem Zeitraum eingelangt')
     expect(anliegenCountLineDe('XXVII', [row(55, { arrivedAt: '2024-02-15' })], 'alle', false, true))
-      .toBe('1 in der XXVII. Gesetzgebungsperiode (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens)')
+      .toBe('1 Anliegen (davon 1 Petition an den Bundesrat, nach dem Tag des Einlangens)')
     expect(anliegenEmptyDe(br, 'XXVIII', 'petition-bundesrat', true))
       .toEqual({ title: 'Derzeit ist keine Petition an den Bundesrat offen.', note: 'Alle 2 zeigt die Liste ohne „Nur offene".', to: null })
   })
