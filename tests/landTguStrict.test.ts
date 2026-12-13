@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LawDiffSegment, LawDiffUnit } from '../shared/types'
 import { lawBlocksFromPdfPages } from '../server/utils/laender/draftPdfLaw'
 import { guardTguUnits, undrafted } from '../server/utils/laender/landTguGuard'
-import { draftWording, numberingOf, quoteRoles, renumberedWording, strictCheck, strictTokens, unitRenumberingsOf } from '../server/utils/laender/landTguStrict'
+import { draftWording, namedAsOf, quoteRoles, renumberedWording, strictCheck, strictTokens, unitRenumberingsOf } from '../server/utils/laender/landTguStrict'
 
 const unit = (over: Partial<LawDiffUnit>): LawDiffUnit => ({
   article: null, articleKey: null, fromArticleKey: null, id: '§5', fromId: '§5', heading: null, quotedHeading: null,
@@ -494,23 +494,32 @@ describe('Vorarlberg’s phrasings (03.12.2026)', () => {
     expect(quoteRoles('Nach der Unterabschnittsbezeichnung „4. Unterabschnitt“ im 2. Abschnitt wird folgender § 7k eingefügt:').map((q) => q.role)).toEqual(['anchor'])
   })
 
-  it('reads the numbering a line names a § by, from the § it writes only', () => {
-    expect(numberingOf('Der nunmehrige § 3 lautet:', '§ 3')).toBe('new')
-    expect(numberingOf('Nach § 5 wird folgender § 5a (neu) eingefügt:', '§ 5a')).toBe('new')
-    expect(numberingOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 4')).toBe('old')
+  it('reads the number a line names a § by, from the § it writes only', () => {
+    expect(namedAsOf('Der nunmehrige § 3 lautet:', '§ 3')).toBe('new')
+    expect(namedAsOf('Nach § 5 wird folgender § 5a (neu) eingefügt:', '§ 5a')).toBe('new')
+    expect(namedAsOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 4')).toBe('old')
     // Both numberings, or none: the line says nothing of which § it means.
-    expect(numberingOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 3')).toBeNull()
-    expect(numberingOf('Im § 3 Abs. 2 wird das Wort „X“ durch das Wort „Y“ ersetzt.', '§ 3')).toBeNull()
+    expect(namedAsOf('Die bisherigen §§ 3 und 4 werden als §§ 2 und 3 bezeichnet.', '§ 3')).toBeNull()
+    expect(namedAsOf('Im § 3 Abs. 2 wird das Wort „X“ durch das Wort „Y“ ersetzt.', '§ 3')).toBeNull()
     // „bisherigen" is the Absätze', and a § inside a quotation is wording.
-    expect(numberingOf('Im nunmehrigen § 6c werden die bisherigen Abs. 2 und 3 durch folgende Abs. 2 bis 6 ersetzt:', '§ 6c')).toBe('new')
-    expect(numberingOf('Im nunmehrigen § 6c Abs. 7 wird der Ausdruck „§ 6b“ durch „§ 6c“ ersetzt.', '§ 6b')).toBeNull()
+    expect(namedAsOf('Im nunmehrigen § 6c werden die bisherigen Abs. 2 und 3 durch folgende Abs. 2 bis 6 ersetzt:', '§ 6c')).toBe('new')
+    expect(namedAsOf('Im nunmehrigen § 6c Abs. 7 wird der Ausdruck „§ 6b“ durch „§ 6c“ ersetzt.', '§ 6b')).toBeNull()
+    // „(neu)" behind an Absatz is the Absatz's, behind the § the §'s.
+    expect(namedAsOf('In § 5 Abs. 3 (neu) wird das Wort „X“ durch das Wort „Y“ ersetzt.', '§ 5')).toBeNull()
+    expect(namedAsOf('§ 5 (neu) lautet:', '§ 5')).toBe('new')
   })
 
   it('holds a § that moves under each number for what the draft says of it there', () => {
-    const w = { wordings: [{ tokens: ['a'], optional: [false], repeats: false }, { tokens: ['b'], optional: [false], repeats: false, numbering: 'old' as const }, { tokens: ['c'], optional: [false], repeats: false, numbering: 'new' as const }], text: [['x'], ['y']], written: [['x'], ['y']], numbering: [null, 'new' as const], unread: null }
+    const w = { wordings: [{ tokens: ['a'], optional: [false], repeats: false }, { tokens: ['b'], optional: [false], repeats: false, namedAs: 'old' as const }, { tokens: ['c'], optional: [false], repeats: false, namedAs: 'new' as const }], text: [['x'], ['y']], written: [['x'], ['y']], namedAs: [null, 'new' as const], unread: null }
     expect(renumberedWording(w, 'new')!.wordings.map((x) => x.tokens[0])).toEqual(['a', 'c'])
     expect(renumberedWording(w, 'old')!.wordings.map((x) => x.tokens[0])).toEqual(['a', 'b'])
     expect(renumberedWording(w, 'old')!.text).toEqual([['x']])
+  })
+
+  it('names nothing under a number where all the draft says there is of the other §', () => {
+    const w = { wordings: [{ tokens: ['b'], optional: [false], repeats: false, namedAs: 'old' as const }], text: [['y']], written: [['y']], namedAs: ['old' as const], unread: null }
+    expect(renumberedWording(w, 'new')).toBeUndefined()
+    expect(renumberedWording({ ...w, unread: 'x' }, 'new')!.unread).toBe('x')
   })
 })
 

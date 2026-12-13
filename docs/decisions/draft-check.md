@@ -34,7 +34,7 @@ holds, and the other areas: `docs/decisions.md`.
   letter, no digit, no order, no threshold; a single word is a finding.
   Details: the header of `laender/landTguStrict.ts`, `respace`.
 - **A § that moves is held under each number only for what the draft says
-  of it there** (03.12.2026, `numberingOf`, `renumberedWording`): under the
+  of it there** (03.12.2026, `namedAsOf`, `renumberedWording`): under the
   new number without the lines that call it „bisherig", under the old one
   without those that call it „nunmehrig" or „(neu)" and without a § the
   draft inserts under that number. A line that says neither counts for

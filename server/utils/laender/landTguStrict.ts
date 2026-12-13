@@ -301,12 +301,12 @@ export interface Wording {
    */
   designation?: boolean
   /**
-   * The numbering its line names the § by, where it says (`numberingOf`, 03.12.2026): „der bisherige § 3" (`old`), „der
+   * The number its line names the § by, where it says (`namedAsOf`, 03.12.2026): „der bisherige § 3" (`old`), „der
    * nunmehrige § 3", „§ 3 (neu)" or a § inserted under its own heading (`new`). A § that moves is held under both its numbers
    * (`renumberedWording`), and each number names two §§: under its old one, Vorarlberg's Vergabenachprüfungsgesetz § 2 (until
    * now § 3) was asked for the wording of the nunmehrige § 3.
    */
-  numbering?: 'old' | 'new'
+  namedAs?: 'old' | 'new'
 }
 
 /** What the draft writes for one §, or why that cannot be said. */
@@ -325,8 +325,8 @@ export interface DraftWording {
    * line it is an address („Z 8", „Abs. 10"), not wording.
    */
   written: string[][]
-  /** For each of `text` and `written`, the numbering its instruction names the § by (`Wording.numbering`), where it says. */
-  numbering?: ('old' | 'new' | null)[]
+  /** For each of `text` and `written`, the number its instruction names the § by (`Wording.namedAs`), where it says. */
+  namedAs?: ('old' | 'new' | null)[]
   /** Set where an instruction naming the § could not be read as wording; the § is then not held strictly. */
   unread: string | null
   /** What the instructions naming the § strike (`Struck`); none where they strike nothing. */
@@ -1406,15 +1406,15 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
       }
       return
     }
-    // The numbering each line names a key by: one per unit, where all its lines that say agree.
-    const numberingOfUnit = (key: string): 'old' | 'new' | null => {
-      const said = new Set(runs.flatMap((r) => (r.line === null ? [] : [numberingOf(r.line, key)])).filter((n) => n !== null))
+    // The number each line names a key by: one per unit, where all its lines that say agree.
+    const namedAsInUnit = (key: string): 'old' | 'new' | null => {
+      const said = new Set(runs.flatMap((r) => (r.line === null ? [] : [namedAsOf(r.line, key)])).filter((n) => n !== null))
       return said.size === 1 ? [...said][0]! : null
     }
     for (const key of keys) {
       at(draft.law, key).text.push(standing)
       at(draft.law, key).written.push(written)
-      ;(at(draft.law, key).numbering ??= []).push(numberingOfUnit(key))
+      ;(at(draft.law, key).namedAs ??= []).push(namedAsInUnit(key))
     }
     for (const run of runs) {
       const roles = run.line === null ? [] : quoteRoles(run.line)
@@ -1447,8 +1447,8 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
         const tokens = strictTokens(quote.text)
         if (!tokens.length) continue
         for (const key of keys) {
-          const numbering = numberingOf(run.line!, key)
-          at(draft.law, key).wordings.push({ tokens, optional: tokens.map(() => false), repeats: true, once: keys.length === 1, ...(quote.designation ? { designation: true } : {}), ...(quote.rewrites && !roles.some((q) => q.role === 'old') ? { bridges: true as const } : {}), ...(quote.heading ? { heading: true as const } : {}), ...(numbering ? { numbering } : {}) })
+          const namedAs = namedAsOf(run.line!, key)
+          at(draft.law, key).wordings.push({ tokens, optional: tokens.map(() => false), repeats: true, once: keys.length === 1, ...(quote.designation ? { designation: true } : {}), ...(quote.rewrites && !roles.some((q) => q.role === 'old') ? { bridges: true as const } : {}), ...(quote.heading ? { heading: true as const } : {}), ...(namedAs ? { namedAs } : {}) })
         }
       }
       if (!run.payload.length || removesPayload(run.line ?? '')) continue
@@ -1461,19 +1461,19 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
         if (piece.key !== null) {
           const into = at(draft.law, piece.key)
           // A § the line inserts under its own heading is that number's new §.
-          const numbering = 'adds' in adds ? 'new' : run.line !== null ? numberingOf(run.line, piece.key) : null
-          into.wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(numbering ? { numbering } : {}) })
+          const namedAs = 'adds' in adds ? 'new' : run.line !== null ? namedAsOf(run.line, piece.key) : null
+          into.wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(namedAs ? { namedAs } : {}) })
           if (!keys.includes(piece.key)) {
             into.text.push(standing)
             into.written.push(written)
-            ;(into.numbering ??= []).push(numbering)
+            ;(into.namedAs ??= []).push(namedAs)
           }
         } else if (keyed) {
           // Text before the first § of a payload that prints §§: a division heading, or what the reader did not cut. Whose it is, is not read.
           for (const key of keys) at(draft.law, key).unread ??= STRICT_UNCHECKED.beforeFirst
         } else if (keys.length === 1) {
-          const numbering = run.line !== null ? numberingOf(run.line, keys[0]!) : null
-          at(draft.law, keys[0]!).wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(numbering ? { numbering } : {}) })
+          const namedAs = run.line !== null ? namedAsOf(run.line, keys[0]!) : null
+          at(draft.law, keys[0]!).wordings.push({ tokens: piece.tokens, optional: piece.optional, repeats: false, ...adds, ...(run.line !== null ? { line: run.line } : {}), ...(namedAs ? { namedAs } : {}) })
         } else {
           for (const key of keys) at(draft.law, key).unread ??= STRICT_UNCHECKED.severalUnnamed
         }
@@ -1484,11 +1484,11 @@ export function draftWording(blocks: readonly TextBlock[], installed: (unit: Dra
 }
 
 /**
- * The numbering a line names the § `key` („§ 3") by (03.12.2026): `old` where every place it names it says „bisherig", `new`
+ * The number a line names the § `key` („§ 3") by (03.12.2026): `old` where every place it names it says „bisherig", `new`
  * where every one says „nunmehrig" or „(neu)"; null where the line says neither, or both. Inside a quotation a § is wording,
- * not an address.
+ * not an address, and a „(neu)" behind „§ 5 Abs. 3" is the Absatz's.
  */
-export function numberingOf(line: string, key: string): 'old' | 'new' | null {
+export function namedAsOf(line: string, key: string): 'old' | 'new' | null {
   const bare = withoutResidue(line).replace(QUOTE_RE, (m) => ' '.repeat(m.length))
   const id = key.replace(/^§\s*/u, '').toLowerCase()
   const said = new Set<'old' | 'new' | null>()
@@ -1499,28 +1499,28 @@ export function numberingOf(line: string, key: string): 'old' | 'new' | null {
     if (!/§/u.test(m[0]) || !units.some((u) => (u.level === 0 && u.ids.includes(id)) || u.path.some((x) => x.level === 0 && x.ids.includes(id)))) continue
     const before = bare.slice(Math.max(0, m.index - 30), m.index)
     const after = bare.slice(m.index + m[0].length)
-    said.add(/(?<![\p{L}])bisherigen?\s*$/u.test(before) ? 'old' : /(?<![\p{L}])nunmehrigen?\s*$/u.test(before) || /^\s*\(neu\)/u.test(after) ? 'new' : null)
+    const endsAtParagraph = units.at(-1)?.level === 0
+    said.add(/(?<![\p{L}])bisherigen?\s*$/u.test(before) ? 'old' : /(?<![\p{L}])nunmehrigen?\s*$/u.test(before) || (endsAtParagraph && /^\s*\(neu\)/u.test(after)) ? 'new' : null)
   }
   return said.size === 1 ? [...said][0]! : null
 }
 
 /**
- * The draft's wording for a § that moves, under one of its two numbers (`numberingOf`): under its new number without what a line
+ * The draft's wording for a § that moves, under one of its two numbers (`namedAsOf`): under its new number without what a line
  * says of the § that had it before („der bisherige § 3"), under its old one without what a line says of the § that takes it („der
- * nunmehrige § 3", a § inserted under it). What says neither stays under both, as before.
+ * nunmehrige § 3", a § inserted under it). What says neither stays under both, as before. Where nothing is left, the draft does
+ * not name the § under that number: undefined, as for a number no line names (`strictCheck`: „unnamed"), not an empty wording
+ * every word of the § would be missing from.
  */
 export function renumberedWording(w: DraftWording | undefined, as: 'new' | 'old'): DraftWording | undefined {
   if (!w) return w
   const other = as === 'new' ? 'old' : 'new'
   const keep = (n: 'old' | 'new' | null | undefined) => n !== other
-  const numbering = w.numbering ?? []
-  return {
-    ...w,
-    wordings: w.wordings.filter((x) => keep(x.numbering)),
-    text: w.text.filter((_, i) => keep(numbering[i])),
-    written: w.written.filter((_, i) => keep(numbering[i])),
-    numbering: numbering.filter((n) => keep(n)),
-  }
+  const namedAs = w.namedAs ?? []
+  const wordings = w.wordings.filter((x) => keep(x.namedAs))
+  const text = w.text.filter((_, i) => keep(namedAs[i]))
+  if (!wordings.length && !text.length && !w.unread) return undefined
+  return { ...w, wordings, text, written: w.written.filter((_, i) => keep(namedAs[i])), namedAs: namedAs.filter((n) => keep(n)) }
 }
 
 /**
