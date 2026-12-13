@@ -400,7 +400,7 @@ export function readingOfWindows(windows: LawWindow[], dropped: string[] = []): 
  * Förderung"; a deadline counts only beside a Richtlinie.
  */
 const ERL_UMSETZUNG = /dient\s+(?:der|zur)\s+Umsetzung|(?:der|zur)\s+Umsetzung\s+(?:der|von|einer|dieser|des)\s+(?:[^.]{0,60}?\s)?(?:Richtlinie|RL\b|unionsrechtlich|Unionsrecht|EU-Richtlinie|Vorgaben\s+der\s+Richtlinie)|\b(?:Richtlinien?|RL)\b[\s\S]{0,300}?\b(?:umgesetzt|umzusetzen|Umsetzungsfrist)\b|in\s+(?:nationales|innerstaatliches|österreichisches)\s+Recht\s+(?:umgesetzt|umzusetzen|zu\s+übernehmen)/
-const ERL_DURCHFUEHRUNG = /begleitende[n]?\s+(?:Regelungen|Bestimmungen|Maßnahmen)\s+zu[rm]?\s+(?:unmittelbar\s+anwendbaren\s+)?(?:Verordnung|Durchführungsverordnung|Delegierten\s+Verordnung|EU-Verordnung)|Durchführung\s+(?:der|von|zur)\s+[\s\S]{0,40}?(?:Verordnung|Durchführungsverordnung)\s*\((?:EU|EG)|unmittelbar\s+anwendbare[nr]?\s+(?:Verordnung|Unionsrecht|EU-Verordnung)|flankierende[n]?\s+(?:Regelungen|Bestimmungen|Maßnahmen)/
+export const ERL_DURCHFUEHRUNG = /begleitende[n]?\s+(?:Regelungen|Bestimmungen|Maßnahmen)\s+zu[rm]?\s+(?:unmittelbar\s+anwendbaren\s+)?(?:Verordnung|Durchführungsverordnung|Delegierten\s+Verordnung|EU-Verordnung)|Durchführung\s+(?:der|von|zur)\s+[\s\S]{0,40}?(?:Verordnung|Durchführungsverordnung)\s*\((?:EU|EG)|unmittelbar\s+anwendbare[nr]?\s+(?:Verordnung|Unionsrecht|EU-Verordnung)|flankierende[n]?\s+(?:Regelungen|Bestimmungen|Maßnahmen)/
 /**
  * A negated signal, from the negation to the end of its sentence:
  * Steiermark's house sentence „Der Entwurf dient nicht der Durchführung oder
@@ -476,6 +476,8 @@ export interface ExplanationsEuReading {
  * Never which act: over seven hand-read cases the Erläuterungen named the
  * right act four times — past implementation, existing coverage and the base
  * directive instead of the amending one were the other three (04.11.2026).
+ * A Land's draft may name one from a single sentence that says so of the
+ * draft itself (`proseActSentences` in `landErlaeuterungen.ts`, 13.12.2026).
  */
 export function readExplanationsEuSignal(passages: readonly ExplanationsPassageText[]): ExplanationsEuReading {
   const paragraphs: string[] = []

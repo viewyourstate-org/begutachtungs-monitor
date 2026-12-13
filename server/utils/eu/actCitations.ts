@@ -460,9 +460,11 @@ export function uniqueActs(lists: readonly (readonly EuAct[])[]): EuAct[] {
  * Richtlinie (EU) 2018/2001 …, in der Fassung der Richtlinie (EU) 2024/1711"
  * is a 2026 draft for the 2024 amendment, and 2018/2001's deadline of 2021
  * is not its deadline. The same class misled the Erläuterungen reading of
- * the NLAV (04.11.2026).
+ * the NLAV (04.11.2026). Its abbreviation too, „idF", „i.d.F." (13.12.2026):
+ * „Richtlinie (EU) 2018/2001 idF der Richtlinie (EU) 2023/2413" in Kärnten's
+ * prose (ktn-35244-2025-21) and in the Bund's Erläuterungen.
  */
-const AMENDED_BY = /(?:in\s+der\s+(?:jeweils\s+)?(?:geänderten\s+)?Fassung|(?:zuletzt\s+)?geändert\s+durch)\s+(?:der|des|die|den)?\s*$/
+const AMENDED_BY = /(?:in\s+der\s+(?:jeweils\s+)?(?:geänderten\s+)?Fassung|\bi\.?\s?d\.?\s?F\.?|(?:zuletzt\s+)?geändert\s+durch)\s+(?:der|des|die|den)?\s*$/
 
 /** The CELEX numbers `text` names as the base of an amending act it names next (`AMENDED_BY`). */
 export function baseActCelexes(text: string): Set<string> {

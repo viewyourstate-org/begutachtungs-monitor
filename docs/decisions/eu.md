@@ -35,7 +35,15 @@ The code names the EU rules D1 to D7; this is where they are defined
   amendment carries no deadline.
 - **D5. The Erläuterungen decide whether a draft transposes EU law only
   where there is no Vorblatt, and never which act.** Sentences about other
-  texts are no signal.
+  texts are no signal. **For a Land's draft** (13.12.2026) the prose may
+  name the act from one sentence that says, of the draft itself, that it
+  implements an act it cites by number („Durch den vorliegenden
+  Gesetzesentwurf sollen … die Richtlinie (EU) 2023/1791 umgesetzt
+  werden"); a short name, the law in force, a past tense or another draft
+  names nothing (`proseActSentences`). Kärnten and Tirol write their EU
+  sentence into running text, and the Bund's reason for „never" was a
+  paragraph's acts, three wrong of seven. The Bund keeps D5 whole: its
+  Vorblatt and law text name the act.
 - **D6. Two dates side by side, no verdict:** no „late", no day count, no
   colour, no countdown, no lateness rate. The monitor cannot see whether a
   directive was transposed elsewhere, and „overdue" without a possible „on
@@ -471,3 +479,5 @@ The code names the EU rules D1 to D7; this is where they are defined
 | Länder drafts that carry out something federal | about 7 % | 489 drafts · 06.11.2026 (§12.66) |
 | Deadline stated in the Land draft | 2 of about 35 | same |
 | EU acts of the map by who adopted them | Parliament and Council 167, Council 27, Commission 41 | 235 acts · 15.11.2026 |
+| Land drafts' prose sentences that name an implemented act (D5 for the Länder) | 19 sentences in 15 drafts, all read right; 3 wrong ones before the rule was narrowed (a later Novelle, „war", „Vorgaben" of a test not needed). On the prose road: Kärnten 2 of 3 facts gain their act, the third names a short name only; Tirol has no fact on that road | 489 Land drafts, GP XXVIII, cache of 04.11.2026 · 13.12.2026 |
+| Land facts that name an act | 50 of 61 (48 before; Kärnten 5 of 6, Tirol 3 of 3) | same |

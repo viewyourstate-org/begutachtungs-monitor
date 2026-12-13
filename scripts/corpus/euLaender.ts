@@ -644,6 +644,7 @@ if (show) {
     for (const w of p.law.windows) console.log(`      Fenster ${w.signal} [${w.acts.map((a) => a.celex).join(' ') || '—'}]: ${q(w.text, 100_000)}`)
     for (const h of p.law.quoted) console.log(`      zitierte Ziffer [${h.acts.map((a) => a.celex).join(' ')}]: ${q(h.text, 100_000)}`)
     for (const h of p.hinweise) console.log(`      OÖ-Hinweis [${h.acts.map((a) => a.celex).join(' ')}]: ${q(h.text, 100_000)}`)
+    for (const h of p.prose) console.log(`      Prosa [${h.acts.map((a) => a.celex).join(' ')}]: ${q(h.text, 100_000)}`)
     console.log(`    Akte der Seite: ${p.named.map((a) => `${a.label} (${a.celex})`).join(' · ') || '—'}`)
   }
   process.exit(0)
@@ -914,7 +915,7 @@ for (const r of [...disErlOnly, ...disLawOnly].slice(0, 15)) {
   if (!r.law.windows.length) console.log(`    Gesetz: — (${lPart(r)}${r.law.plainSignal ? `, Klartext ${r.law.plainSignal}: ${q(r.law.plainWindows[0] ?? '', 300)}` : ''})`)
 }
 
-console.log(`\n### The page's own decision (landEuReading.ts: the Land's EU statement, else the prose per D5), per Land`)
+console.log(`\n### The page's own decision (landEuReading.ts: the Land's EU statement, else the prose per D5; its acts from the sentence that says so), per Land`)
 const roadOf = (p: PageRead) => (p.reading.decision.source === 'erlaeuterungen' && !p.reading.found ? 'prosa' : p.reading.found?.statement.road === 'vorblatt' ? 'wfa' : p.reading.decision.source === 'erlaeuterungen' ? 'eu-abschnitt' : (p.reading.decision.source ?? '—'))
 console.log(`  Land  Fakten  (WFA / EU-Abschnitt / Prosa)  kein Fakt  nicht gelesen   Akt genannt   aus (c) zitierter Ziffer   aus (b) OÖ-Hinweis   Akt aus Prosa   Gesetzestext nennt Akt (mit/ohne Fakt)`)
 for (const land of LANDS) {
@@ -931,6 +932,11 @@ for (const land of LANDS) {
 }
 const pageFacts = rows.map((r) => ({ r, p: pageOf(r) })).filter((x): x is { r: Row; p: PageRead } => !!x.p?.reading.decision.marker)
 console.log(`  all   ${pad(pageFacts.length, 6)} facts · ${pageFacts.filter((x) => x.p.reading.named.length).length} name an act · law text names an act in ${rows.filter((r) => pageOf(r)?.reading.law.acts.length).length} drafts · not read ${rows.filter((r) => !pageOf(r)).length}`)
+// Every act named from the prose, with its sentence, to be read by hand (13.12.2026).
+console.log(`\n  Acts named from the prose (proseActSentences), each with its sentence:`)
+for (const { r, p } of pageFacts) {
+  for (const h of p.reading.prose) console.log(`    ${r.item.id}  [${h.acts.map((a) => a.celex).join(' ')}]  ${q(h.text, 100_000)}`)
+}
 console.log(`\n  Law-text acts the page names whose citation is not in the law text's part (must be none):`)
 let outsideLaw = 0
 for (const { r, p } of pageFacts) {

@@ -12,13 +12,15 @@
  * draft implements —, then the law text's (its blocks and quoted hint
  * Ziffern, `landGesetzestext.ts`), which restate every act the law ever
  * took in, then Oberösterreich's „Umsetzungshinweis:" per provision
- * (`entryHinweise`). None on the prose road (D5). Where the law text's
- * hint decided (no statement, 05.11.2026), the statement's acts are not
- * read: a statement the classifier could not read said nothing.
+ * (`entryHinweise`). On the prose road only the acts of a sentence in
+ * which the draft says it implements them (`proseActSentences`,
+ * 13.12.2026; until then none, D5). Where the law text's hint decided (no
+ * statement, 05.11.2026), the statement's acts are not read: a statement
+ * the classifier could not read said nothing.
  */
 import type { EuRechtResponse, LandCode, TraceLink } from '../../../shared/types'
 import { baseActsOf, uniqueActs, type EuAct } from './actCitations'
-import { decideLandEuMarker, entryHinweise, readLandEuStatement, statementActs, type EntryHinweis, type LandEuStatement, type LandMarkerDecision } from './landErlaeuterungen'
+import { decideLandEuMarker, entryHinweise, proseActSentences, readLandEuStatement, statementActs, type EntryHinweis, type LandEuStatement, type LandMarkerDecision, type ProseActSentence } from './landErlaeuterungen'
 import { readLandLaw, type LandLawReading } from './landGesetzestext'
 import { newLawHint } from './euMarker'
 import { quotedHintSignal, type ExplanationsPassageText, type LawSignal } from './umsetzungshinweis'
@@ -52,6 +54,8 @@ export interface LandEuReading {
   decision: LandMarkerDecision
   law: LandLawReading
   hinweise: EntryHinweis[]
+  /** On the prose road: the sentences that name the acts the draft implements. */
+  prose: ProseActSentence[]
   /** The acts the fact names, in the order it names them. */
   named: EuAct[]
   actsSource: EuRechtResponse['actsSource']
@@ -111,9 +115,13 @@ export function readLandEu(input: LandEuInput, isNew?: (celex: string) => boolea
   // Without `isNew` (the corpus run) nothing is known restated, and none is named.
   const restated = decision.marker !== null && !decision.actsAllowed && isNew ? law.acts.filter((a) => isNew(a.celex) === false) : []
   const fromLaw = allowed ? law.acts : restated
+  // The prose road (D5 for the Länder, 13.12.2026): the acts of the sentences that say so.
+  const proseRoad = decision.marker !== null && !decision.actsAllowed && decision.source === 'erlaeuterungen'
+  const prose = proseRoad ? proseActSentences(general) : []
+  const fromProse = uniqueActs(prose.map((p) => p.acts))
   const hinweise = allowed && input.explanations.available ? entryHinweise(input.explanations.particular) : []
   const fromEntries = uniqueActs(hinweise.map((h) => h.acts))
-  const named = uniqueActs([fromStatement, fromLaw, fromEntries])
+  const named = uniqueActs([fromStatement, fromProse, fromLaw, fromEntries])
   if (fromLaw.length) cite('Entwurf', input.draft.url)
   const known = new Set([...fromStatement, ...fromLaw].map((a) => a.celex))
   if (fromEntries.some((a) => !known.has(a.celex))) cite('Erläuterungen', input.explanations.url)
@@ -121,10 +129,10 @@ export function readLandEu(input: LandEuInput, isNew?: (celex: string) => boolea
     ? null
     : fromStatement.length
       ? (found!.label === 'Vorblatt' ? 'vorblatt' : 'erlaeuterungen')
-      : fromLaw.length ? 'gesetzestext' : 'erlaeuterungen'
+      : fromProse.length ? 'erlaeuterungen' : fromLaw.length ? 'gesetzestext' : 'erlaeuterungen'
 
-  const base = baseActsOf([found?.statement.sentence ?? '', ...law.windows.map((w) => w.text), ...law.quoted.map((q) => q.text), ...hinweise.map((h) => h.text)], named)
-  return { found, decision, law, hinweise, named, actsSource, base, sources }
+  const base = baseActsOf([found?.statement.sentence ?? '', ...prose.map((p) => p.text), ...law.windows.map((w) => w.text), ...law.quoted.map((q) => q.text), ...hinweise.map((h) => h.text)], named)
+  return { found, decision, law, hinweise, prose, named, actsSource, base, sources }
 }
 
 /**

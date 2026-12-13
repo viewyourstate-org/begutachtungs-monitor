@@ -155,13 +155,14 @@ describe('a restated hint on the prose road (readLandEu)', () => {
     expect([plain.decision.marker, plain.decision.source]).toEqual(['umsetzung', 'gesetzestext'])
     const read = readLandEu(input, () => false)
     expect([read.decision.marker, read.decision.source]).toEqual(['umsetzung', 'erlaeuterungen'])
-    expect(read.named.map((a) => a.celex)).toEqual(['32018L2001'])
-    expect(read.actsSource).toBe('gesetzestext')
+    // The prose's own sentence names the act it implements first (13.12.2026), the restated one after it.
+    expect(read.named.map((a) => a.celex)).toEqual(['32023L2413', '32018L2001'])
+    expect(read.actsSource).toBe('erlaeuterungen')
   })
 
-  it('names nothing on the prose road where nothing is known restated', () => {
+  it('names no restated act on the prose road where nothing is known restated, only the prose\'s own', () => {
     const read = readLandEu(input, () => null)
     expect(read.decision.source).toBe('gesetzestext')
-    expect(readLandEu({ ...input, draft: { url: draftUrl, pages: null } }, () => false).named).toEqual([])
+    expect(readLandEu({ ...input, draft: { url: draftUrl, pages: null } }, () => false).named.map((a) => a.celex)).toEqual(['32023L2413'])
   })
 })

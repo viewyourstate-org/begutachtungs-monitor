@@ -201,7 +201,8 @@ export async function assembleLandEu(land: LandCode, detail: LandDraftRecord): P
 export const readLandEuRecht = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<EuRechtResponse>> => assembleLandEu(land, detail),
   {
-    name: 'land-eu-recht-2',
+    // -3 (13.12.2026): acts from the prose's own sentence (`proseActSentences`) and Niederösterreich's law text.
+    name: 'land-eu-recht-3',
     base: DERIVED_CACHE,
     getKey: landDraftCacheKey,
     maxAge: DERIVED_ANALYSIS_TTL_S,

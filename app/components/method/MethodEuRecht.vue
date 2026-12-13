@@ -83,9 +83,11 @@
       <dt>Bei einem Landesentwurf lesen wir die Dokumente des Landes</dt>
       <dd>
         Ein Werkzeug mit festen Sätzen haben die Länder nicht, aber die
-        meisten sagen es an eigener Stelle, und die Akte lesen wir sonst aus
-        dem Gesetzestext. Wo welches Land es sagt und was der Monitor davon
-        lesen kann, steht unter
+        meisten sagen es an eigener Stelle. Die Akte lesen wir sonst aus dem
+        Gesetzestext oder aus dem Satz der Erläuterungen, in dem steht,
+        welchen Rechtsakt der Entwurf umsetzt, wenn er ihn mit seiner Nummer
+        nennt. Wo welches Land es sagt und was der Monitor davon lesen kann,
+        steht unter
         <NuxtLink :to="datenlageStepHref('eu')" class="link-inline">Datenlage</NuxtLink>.
       </dd>
     </div>

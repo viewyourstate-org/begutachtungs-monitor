@@ -334,7 +334,7 @@ const R = {
   // the draft adds in one colour and what it deletes in another (a survey of eight of
   // their documents, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`).
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
-  proseOnly: 'meist im Fließtext; welcher Akt, liest der Monitor dort nicht',
+  prose: 'meist im Fließtext',
   lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
   vbgProject: 'auf der Seite des Gesetzesvorhabens',
   notCounted: 'nicht gezählt',
@@ -527,12 +527,21 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
  */
 const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>> = {
   bgld: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
-  ktn: { statementCount: ['none', R.notCounted], eu: ['publishedPart', R.proseOnly] },
-  noe: { statementCount: ['none', R.notCounted], eu: ['publishedPart', `${R.ownHeading}; den Gesetzestext liest der Monitor nicht`] },
+  // Kärnten and Tirol: the act from the prose's own sentence (`proseActSentences`) and from
+  // the law text. `pnpm corpus:eu-laender -- --cached-only`, 13.12.2026 (cache of 04.11.2026):
+  // Kärnten 5 of its 6 facts name the act (3 before), the sixth only a short name
+  // („Whistleblowing-Richtlinie"), which the monitor resolves for no Land; Tirol 3 of 3, all
+  // from the law text, no fact on the prose road.
+  ktn: { statementCount: ['none', R.notCounted], eu: ['published', R.prose] },
+  // Niederösterreich: the law text since 13.12.2026 (`ENACTING_RE`, its dated clause and its
+  // Verordnungen's „…, verordnet:"): 9 of its 10 cached drafts read, 0 before; the tenth wraps
+  // the clause (docs/decisions/laender.md, measured figures). One law text names an act (the
+  // Wolf directive, 2025/1237, in a Verordnung whose „EU-Konformität" reads as a no).
+  noe: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   ooe: { statementCount: ['none', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
   sbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   stmk: { statementCount: ['none', R.notCounted], eu: ['published', 'in der Folgenabschätzung'] },
-  t: { statementCount: ['none', R.notCounted], eu: ['publishedPart', R.proseOnly] },
+  t: { statementCount: ['none', R.notCounted], eu: ['published', R.prose] },
   vbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   w: { statementCount: ['none', R.notCounted], eu: ['published', R.vorblatt] },
 }

@@ -150,6 +150,9 @@ describe('baseActCelexes — base directive vs amending directive', () => {
   it('reads „geändert durch die" the same way, across title references it dropped', () => {
     expect([...baseActCelexes('Richtlinie 2006/43/EG über Abschlussprüfungen, zur Änderung der Richtlinien 78/660/EWG und 83/349/EWG, ABl. Nr. L 157 vom 09.06.2006 S. 87, in der Fassung der Richtlinie (EU) 2023/2864')]).toEqual(['32006L0043'])
     expect([...baseActCelexes('Richtlinie 2010/75/EU, zuletzt geändert durch die Richtlinie (EU) 2024/1785')]).toEqual(['32010L0075'])
+    // „idF", „i.d.F." (13.12.2026: ktn-35244-2025-21's prose; the Bund's Erläuterungen write it too)
+    expect([...baseActCelexes('die Bestimmungen der Richtlinie (EU) 2018/2001 idF der Richtlinie (EU) 2023/2413 und der Richtlinie (EU) 2023/1791')]).toEqual(['32018L2001'])
+    expect([...baseActCelexes('Art. 30 der Richtlinie 2010/13/EU i.d.F. der Richtlinie (EU) 2018/1808')]).toEqual(['32010L0013'])
   })
 
   it('marks no base where two acts merely stand side by side', () => {

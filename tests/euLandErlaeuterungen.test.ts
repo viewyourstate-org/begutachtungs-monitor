@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseEuActCitations } from '../server/utils/eu/actCitations'
-import { decideLandEuMarker, entryHinweise, isLandEuHeading, normaliseLandHeading, readLandEuStatement, statementActs } from '../server/utils/eu/landErlaeuterungen'
+import { decideLandEuMarker, entryHinweise, isLandEuHeading, normaliseLandHeading, proseActSentences, readLandEuStatement, statementActs } from '../server/utils/eu/landErlaeuterungen'
+import { readLandEu } from '../server/utils/eu/landEuReading'
 
 /*
  * Fixtures cut from the Länder corpus of GP XXVIII (`.cache/eu-laender/`,
@@ -182,5 +183,77 @@ describe('entryHinweise', () => {
       ['32024L1499', '32024L1500'],
       ['32024L1499', '32024L1500'],
     ])
+  })
+})
+
+/*
+ * The prose road names an act only from the sentence in which the draft
+ * says it implements it (13.12.2026): the sentences of the Länder corpus,
+ * the right ones and those that named a wrong act before the rule was
+ * narrowed.
+ */
+describe('proseActSentences — which act, from the prose', () => {
+  const celexes = (text: string) => proseActSentences([{ heading: 'Allgemeiner Teil', text: [text] }]).map((s) => s.acts.map((a) => a.celex))
+
+  it('names the acts of a sentence in which the draft says it implements them', () => {
+    // ktn-35244-2025-21
+    expect(celexes('Durch den vorliegenden Gesetzesentwurf sollen zur Erreichung dieser Ziele die aus unionsrechtlichen Gründen zwingenden Bestimmungen der Richtlinie (EU) 2018/2001 idF der Richtlinie (EU) 2023/2413 und der Richtlinie (EU) 2023/1791 umgesetzt werden.'))
+      .toEqual([['32018L2001', '32023L2413', '32023L1791']])
+    // ktn-37870-2025-7: the next sentence names the recast only as already fulfilled.
+    expect(celexes('Der vorgeschlagene Art. I (betreffend § 50e Abs. 1 letzter Satz K-BV) sowie Art. II des Entwurfs dienen der Umsetzung von Art. 8 Abs. 3 der Richtlinie (EU) 2018/844 über die Gesamtenergieeffizienz von Gebäuden. Der Inhalt der Bestimmungen erfüllt im Sinne der Rechtssicherheit und Rechtsbeständigkeit bereits die Anforderungen des neuen Art. 14 Abs. 2 lit. a der Richtlinie (EU) 2024/1275 über die Gesamtenergieeffizienz von Gebäuden, die bis spätestens zum 29. Mai 2026 verpflichtend umzusetzen sind.'))
+      .toEqual([['32018L0844']])
+    // vbg-34773103: a Verordnung „durchgeführt" beside a directive.
+    expect(celexes('Die vorgeschlagenen Regelungen dienen der Umsetzung der Richtlinie (EU) 2024/1785 bzw. der Durchführung der Verordnung (EU) 2024/1244 und sind daher dauerhaft in der Landesrechtsordnung zu verankern.'))
+      .toEqual([['32024L1785', '32024R1244']])
+  })
+
+  it('leaves out an act in another act\'s title', () => {
+    // vbg-34773103
+    expect(celexes('Der vorliegende Gesetzesentwurf dient der Umsetzung der Richtlinie (EU) 2024/1785 zur Änderung der Richtlinie 2010/75/EU über Industrieemissionen im Landesrecht.')).toEqual([['32024L1785']])
+  })
+
+  it('names nothing where the act has only a short name, or the sentence speaks of the law in force', () => {
+    // ktn-37305-2025-1
+    expect(celexes('In Umsetzung von Art. 19 der Hinweisgeberschutzrichtlinie besteht in § 17 K-HSchG ein Verbot von Benachteiligungen bzw. Vergeltungsmaßnahmen für Hinweisgeber.')).toEqual([])
+    expect(celexes('Die einschränkenden Bestimmungen des Art. 15 der Whistleblowing-Richtlinie sollen ausdrücklich in das Gesetz aufgenommen werden.')).toEqual([])
+    expect(celexes('In Umsetzung von Art. 19 der Richtlinie (EU) 2019/1937 besteht in § 17 K-HSchG ein Verbot von Benachteiligungen.')).toEqual([])
+  })
+
+  it('names nothing from another draft, a past implementation or a test the draft did not need', () => {
+    // bgld-7652ffc5…: the next Novelle will implement the directive, not this one.
+    expect(celexes('Stattdessen soll die aktuelle OIB- Richtlinie 6 mit Stand September 2025 nicht in dieser sondern aus thematischen Gründen gemeinsam mit der nachfolgenden Novelle zur Bgld. Bauverordnung mit der die Richtlinie (EU) 2024/1275 des Europäischen Parlaments und des Rates vom 24. April 2024 über die Gesamtenergieeffizienz von Gebäuden (Neufassung) in wesentlichen Bereichen, in nationales Recht umgesetzt werden soll, verbindlich erklärt werden.')).toEqual([])
+    // bgld-d6036fa0…
+    expect(celexes('Inhalt dieses Gesetzes war die Umsetzung der Richtlinie 2005/36/EG für den Bereich des landesgesetzlich geregelten Berufsrechts.')).toEqual([])
+    // t-2026-728
+    expect(celexes('Mit dem Ersten Tiroler Erneuerbaren Ausbaugesetz wurden die Maßnahmen zur Umsetzung der Richtlinie (EU) 2023/2413 umgesetzt.')).toEqual([])
+    // bgld-c372f0ea…
+    expect(celexes('Die Durchführung einer Verhältnismäßigkeitsprüfung gemäß den Vorgaben des Burgenländischen EU-Berufsangelegenheitengesetzes bzw. der Richtlinie 2018/958/EU über eine Verhältnismäßigkeitsprüfung vor Erlass neuer Berufsreglementierungen, ABl. Nr. L 173 vom 09.07.2018 S. 25, war nicht erforderlich, da die vorgeschlagene Regelung weder die Aufnahme noch die Ausübung eines reglementierten Berufs betrifft.')).toEqual([])
+  })
+})
+
+describe('the prose road names the sentence\'s acts (readLandEu)', () => {
+  const erlUrl = 'https://example.at/erlaeuterungen.pdf'
+  const input = (text: string) => ({
+    land: 'ktn' as const,
+    documents: [{ title: 'Erläuterungen', url: erlUrl }],
+    pages: new Map<string, readonly string[]>(),
+    explanations: { available: true, general: [{ heading: 'Allgemeiner Teil', text: [text] }], particular: [], url: erlUrl },
+    draft: { url: null, pages: null },
+  })
+
+  it('names them from the Erläuterungen, a base act cited „idF" kept without its deadline (D4a)', () => {
+    const read = readLandEu(input('Durch den vorliegenden Gesetzesentwurf sollen die zwingenden Bestimmungen der Richtlinie (EU) 2018/2001 idF der Richtlinie (EU) 2023/2413 und der Richtlinie (EU) 2023/1791 umgesetzt werden.'))
+    expect([read.decision.marker, read.decision.source, read.found]).toEqual(['umsetzung', 'erlaeuterungen', null])
+    expect(read.named.map((a) => a.celex)).toEqual(['32018L2001', '32023L2413', '32023L1791'])
+    expect(read.actsSource).toBe('erlaeuterungen')
+    expect(read.sources).toEqual([{ label: 'Erläuterungen', url: erlUrl }])
+    expect([...read.base]).toEqual(['32018L2001'])
+  })
+
+  it('keeps the fact and names no act where the sentence gives only a short name', () => {
+    const read = readLandEu(input('Der vorliegende Entwurf dient der Umsetzung der Whistleblowing-Richtlinie der Europäischen Union.'))
+    expect(read.decision.marker).toBe('umsetzung')
+    expect(read.named).toEqual([])
+    expect(read.actsSource).toBeNull()
   })
 })

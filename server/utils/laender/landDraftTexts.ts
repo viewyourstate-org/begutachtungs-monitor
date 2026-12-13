@@ -15,7 +15,7 @@
  * SMALL ON PURPOSE. The pages of a draft are tens to hundreds of kB; the
  * memo holds a handful of drafts and drops them after minutes. It is not a
  * cache of the Länder's documents — the facts' own caches are
- * (`land-eu-recht-2`, `land-bundesrecht-2`).
+ * (`land-eu-recht-3`, `land-bundesrecht-2`).
  */
 import type { LandCode, LandExplanationsResponse } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
