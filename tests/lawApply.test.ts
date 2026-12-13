@@ -804,6 +804,16 @@ describe('sentence operations (2026-09-09)', () => {
     expect(out.paragraphs[0]!.children[0]!.text).toBe('Der Halter nach § 5 Abs. 2 haftet. Der Halter meldet.')
   })
 
+  it('deletes a range of sentences, every one it names', () => {
+    // Kärnten 1739/2019, Stadtrecht § 28 Abs. 1: read as the last ordinal
+    // alone, the range deleted one sentence (13.12.2026).
+    const { law: out, results } = run(l(), instr('§ 9 Abs. 1 zweiter bis vierter Satz entfallen.'))
+    expect(results[0]!.reason).toBeNull()
+    expect(out.paragraphs[0]!.children[0]!.text).toBe('Der Halter nach § 5 Abs. 2 haftet.')
+    const last = run(l(), instr('In § 9 Abs. 1 entfallen der drittletzte bis letzte Satz.'))
+    expect(last.law.paragraphs[0]!.children[0]!.text).toBe('Der Halter nach § 5 Abs. 2 haftet.')
+  })
+
   it('replaces two sentences by the whole payload', () => {
     const { law: out } = run(l(), instr('§ 9 Abs. 1 erster und zweiter Satz lautet:', ['Neu eins. Neu zwei.']))
     expect(out.paragraphs[0]!.children[0]!.text).toBe('Neu eins. Neu zwei. Der Halter zahlt. Der Halter schweigt.')

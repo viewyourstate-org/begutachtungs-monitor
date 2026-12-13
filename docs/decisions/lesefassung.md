@@ -144,6 +144,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   durch ‚B'") is not cut off (`splitPlaces` cuts only places without a §),
   and every replacement of the line goes to every place: at most 33 lines
   of the cache (32 before), open.
+- **A range of sentences is the run it names, or the clause is refused**
+  (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
+  Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis
+  fünfter Satz entfallen" deleted one sentence of three (Klagenfurter and
+  Villacher Stadtrecht, Kärnten 1739/2019), „§ 25 Abs. 3 erster bis
+  vierter Satz lauten:" replaced the fourth with four. A range from an
+  ordinal or a number is read from its first sentence, as many as it
+  counts; „drittletzter bis letzter" is the last three, as „die letzten
+  drei Sätze" is. A range to „letzter" from the front, and a sentence „bis
+  zum Doppelpunkt", are refused. Over the 97,093 lines of the harness
+  cache, 25 ranges are read whole that ran on one sentence, and 4 are
+  refused that did.
 - **The Artikel a line creates are counted and withheld under their own
   number, and new text that opens an Artikel as a unit is refused**
   (20.11.2026, `ARTICLE_IN_PAYLOAD` in `kons/lawApply.ts`). Carrying such

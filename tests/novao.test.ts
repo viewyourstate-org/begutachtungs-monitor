@@ -1708,3 +1708,28 @@ describe('an address list read only in part is refused (13.12.2026)', () => {
     expect(op('Nach § 5 wird folgender § 5a samt Überschrift eingefügt:')).toMatchObject({ kind: 'insertAfter' })
   })
 })
+
+describe('a range of sentences (13.12.2026)', () => {
+  // Klagenfurter and Villacher Stadtrecht, Kärnten 1739/2019: read as the
+  // fifth sentence alone, and the third and fourth stayed.
+  it('reads „dritter bis fünfter Satz" as the run it names', () => {
+    expect(op('§ 28 Abs. 1 dritter bis fünfter Satz entfallen.')).toMatchObject({ kind: 'delete', target: { para: '§ 28', abs: '1', satz: 'dritter', satzCount: 3 } })
+    expect(op('12. § 25 Abs. 3 erster bis vierter Satz lauten:')).toMatchObject({ kind: 'replace', target: { satz: 'erster', satzCount: 4 } })
+    expect(op('93. In § 63 Abs. 7 lauten der dritte bis fünfte Satz:')).toMatchObject({ kind: 'replace', target: { satz: 'dritter', satzCount: 3 } })
+    expect(op('In § 20 Abs. 2 entfallen der 3. bis 5. Satz.')).toMatchObject({ kind: 'delete', target: { satz: 'dritter', satzCount: 3 } })
+  })
+
+  it('reads the noun behind the first ordinal and a range of the last sentences', () => {
+    expect(op('In § 7 Abs. 2 wird der zweite Satz bis vierte Satz durch folgende Sätze ersetzt:')).toMatchObject({ kind: 'replace', target: { satz: 'zweiter', satzCount: 3 } })
+    // As „die letzten drei Sätze" (`GROUP_SATZ`).
+    expect(op('1. In § 6 Abs. 2c entfallen der drittletzte bis letzte Satz.')).toMatchObject({ kind: 'delete', target: { satz: 'letzter', satzCount: 3 } })
+  })
+
+  // „zweiter bis letzter": how many sentences that is, the words do not say.
+  it('refuses a range that runs to the last sentence, never reads the last alone', () => {
+    expect(parseInstruction('3. In § 53 Abs. 3c entfallen der vierte bis letzte Satz.').ops).toEqual([])
+    expect(parseInstruction('14. § 41a Abs. 5 zweiter bis letzter Satz lauten:').ops).toEqual([])
+    // Part of a sentence: read as the first two, the third's part dropped.
+    expect(parseInstruction('19. In § 24 Abs. 1 werden die ersten beiden Sätze und der dritte Satz bis zum Doppelpunkt durch folgende sieben Sätze ersetzt:').ops).toEqual([])
+  })
+})

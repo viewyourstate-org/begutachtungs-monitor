@@ -264,7 +264,45 @@ function parseSatz(text: string): { satz: string | null; satzCount: number; halb
  */
 const SENTENCE_PAIR_RE = new RegExp(`\\b(${ORDINAL_WORD}[rnsm]?)\\s+und\\s+((?:im|in\\s+dem|de[mnrs])\\s+)?(${ORDINAL_WORD}[rnsm]?)\\s+(Satz(?:es)?)\\b`, 'gi')
 
+/**
+ * **A range of sentences is the run it names** (13.12.2026): „dritter bis
+ * fünfter Satz", „der dritte bis fünfte Satz", „der 3. bis 5. Satz" — from
+ * the first, as many as the range counts (`satzCount`). `ORDINAL_SATZ` read
+ * the last ordinal alone, so „§ 28 Abs. 1 dritter bis fünfter Satz
+ * entfallen" deleted the fifth sentence and kept the third and fourth
+ * (Klagenfurter and Villacher Stadtrecht, Kärnten 1739/2019), and „§ 25
+ * Abs. 3 erster bis vierter Satz lauten:" replaced the fourth with four.
+ * „drittletzter bis letzter" is the last three, as „die letzten drei Sätze"
+ * is (`GROUP_SATZ`). Any other range to „letzter" names no count the words
+ * can give, and is refused; so is a „bis" between sentence words that no
+ * reading here takes („die Sätze vier bis sechs" is read as a run by
+ * `sentenceRunPlaces`, which the refusal hands it to).
+ */
+const ORDINAL_RANGE_SATZ = new RegExp(`\\b(${ORDINAL_WORD})[rnsm]?(?:\\s+Satz(?:es)?)?\\s+bis\\s+(?:(?:zum|einschließlich)\\s+)?(?:de[mnr]\\s+)?(${ORDINAL_WORD})[rnsm]?\\s+(?:Satz(?:es)?|Sätze)\\b`, 'i')
+const NUMERIC_RANGE_SATZ = /\b(\d{1,2})\.\s*(?:Satz(?:es)?\s+)?bis\s*(?:(?:zum|einschließlich)\s+)?(\d{1,2})\.\s*(?:Satz(?:es)?|Sätze)\b/i
+const LAST_RANGE_SATZ = /\b(vor|dritt|viert)letzte[rnsm]?(?:\s+Satz(?:es)?)?\s+bis\s+(?:(?:zum|einschließlich)\s+)?(?:de[mnr]\s+)?letzte[rnsm]?\s+(?:Satz(?:es)?|Sätze)\b/i
+const LAST_RANGE_COUNT: Record<string, number> = { vor: 2, dritt: 3, viert: 4 }
+// „der dritte Satz bis zum Doppelpunkt" names part of a sentence, which
+// this model has no place for: read as the first two sentences, the line
+// dropped it.
+const SATZ_BESIDE_BIS = /\bbis\s+(?:(?:zum|einschließlich)\s+)?(?:de[mnr]\s+)?\S+\s+(?:Satz(?:es)?|Sätze)\b|\bSätze\s+\S+\s+bis\b|\bSatz(?:es)?\s+bis\s+(?:zum|zur)\b/i
+
+function sentenceRange(tail: string): { satz: string | null; satzCount: number } | null {
+  const last = LAST_RANGE_SATZ.exec(tail)
+  if (last) return { satz: 'letzter', satzCount: LAST_RANGE_COUNT[last[1]!.toLowerCase()]! }
+  const ordinal = ORDINAL_RANGE_SATZ.exec(tail)
+  const numeric = ordinal ? null : NUMERIC_RANGE_SATZ.exec(tail)
+  if (!ordinal && !numeric) return SATZ_BESIDE_BIS.test(tail) ? { satz: null, satzCount: 0 } : null
+  const a = ordinal ? ORDINAL_INDEX[ordinal[1]!.toLowerCase()] : Number(numeric![1]) - 1
+  const b = ordinal ? ORDINAL_INDEX[ordinal[2]!.toLowerCase()] : Number(numeric![2]) - 1
+  const first = a === undefined ? undefined : ORDINAL_BY_INDEX[a]
+  if (a === undefined || b === undefined || first === undefined || b <= a) return { satz: null, satzCount: 0 }
+  return { satz: first, satzCount: b - a + 1 }
+}
+
 function parseSentence(tail: string): { satz: string | null; satzCount: number } | null {
+  const range = sentenceRange(tail)
+  if (range) return range
   const part = PART_SATZ.exec(tail)
   if (part) return { satz: /^Einleitung|^einleitend/i.test(part[1]!) ? 'einleitung' : 'schluss', satzCount: 1 }
   const group = GROUP_SATZ.exec(tail)
