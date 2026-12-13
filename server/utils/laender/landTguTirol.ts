@@ -58,12 +58,12 @@
  * Since 03.12.2026 the lines come from `landTguColourLines.ts` and the §
  * flow from `landTguColourFlow.ts`, which Vorarlberg and the Steiermark
  * share (`landTguColour.ts`); what stays here is Tirol's own: the page's
- * two columns (`pageLines`), how Tirol's colour and rule are read
- * (`tirolMark`), and the law an Artikel's title names (`lawOfArticle`).
+ * two columns (`pageLines`) and how Tirol's colour and rule are read
+ * (`tirolMark`).
  */
 import type { AnnexPage } from '../annex/annexPdf'
 import { isColourPage, type ColourRun, type ColourTguPage } from './landTguColourPages'
-import { inkLines, markedLine, type ColourLine, type InkChar } from './landTguColourLines'
+import { DEL, INS, PLAIN, UNSURE, blackUnsure, inkLines, markedLine, ruleOf, type ColourLine, type InkChar, type Mark } from './landTguColourLines'
 import { colourFlow, PARA_RE } from './landTguColourFlow'
 import type { TguParagraph, TguReading } from './landTgu'
 
@@ -83,14 +83,12 @@ export type TirolLine = ColourLine
  * it; with none, or a tie, it is unsure. A black one under a rule is unsure
  * only where the rule covers most of it — at its edge, that is the estimate.
  */
-function tirolMark({ span, hue, under, strike }: InkChar): { ins: boolean; del: boolean; unsure: boolean } {
+function tirolMark(ch: InkChar): Mark {
   // A run whose colour is not known: every character of it is unsure.
-  if (hue === undefined) return { ins: false, del: false, unsure: true }
-  const w = Math.max(span[1] - span[0], 0.5)
-  if (hue === null) return { ins: false, del: false, unsure: Math.max(under, strike) > 0.7 * w }
-  if (under > strike && under > 0.2 * w) return { ins: true, del: false, unsure: false }
-  if (strike > under && strike > 0.2 * w) return { ins: false, del: true, unsure: false }
-  return { ins: false, del: false, unsure: true }
+  if (ch.hue === undefined) return UNSURE
+  if (ch.hue === null) return { ...PLAIN, unsure: blackUnsure(ch) }
+  const rule = ruleOf(ch)
+  return rule === 'under' ? INS : rule === 'strike' ? DEL : UNSURE
 }
 
 /** One column's lines, top to bottom. */
@@ -137,24 +135,6 @@ export function pageLines(page: ColourTguPage, n: number): { left: TirolLine[]; 
  * ------------------------------------------------------------------ */
 
 /**
- * The law an Artikel's title names: „Änderung des Tiroler
- * Raumordnungsgesetzes 2022" → „Tiroler Raumordnungsgesetz 2022". One of
- * the laws the draft's title lists where it is one of them; else the name
- * itself — a draft „über weitere Anpassungen der Tiroler
- * Landesrechtsordnung" (728/2026) lists none. A name RIS does not know
- * costs nothing: `compareTgu` then finds the § by its words.
- */
-export function lawOfArticle(title: string, laws: readonly string[]): string | null {
-  const m = /^Änderung (?:des|der) (.+)$/.exec(title.replace(/\s+/g, ' ').trim())
-  if (!m) return null
-  // The genitive back to the name: „-gesetzes" → „-gesetz"; a title that
-  // already prints the nominative (723/2026, Art. III) stays as it is.
-  const name = m[1]!.replace(/(gesetz|Gesetz|statut|Statut)es\b/g, '$1')
-  const fold = (x: string) => x.replace(/\s+/g, ' ').toLowerCase()
-  return laws.find((l) => fold(l) === fold(name)) ?? laws.find((l) => fold(name).startsWith(fold(l))) ?? name
-}
-
-/**
  * The §§ of the flow. Each § from its centred heading to the next heading,
  * elision note, division or Artikel; filed under the one law the draft
  * amends, or in a package under the law its Artikel names (null where it
@@ -172,7 +152,7 @@ function tirolReading(pages: readonly ColourTguPage[], laws: readonly string[]):
     // headings are runs of their own, „§ 4", wherever they stand.
     if (!cols) return { columns: null, headings: page.runs.filter((r) => PARA_RE.test(r.s.trim())).sort((a, b) => b.y - a.y || a.x - b.x).map((r) => r.s.trim()) }
     return { columns: [{ lines: cols.left }, { lines: cols.right }] }
-  }), laws, { lawOfArticle })
+  }), laws)
 }
 
 /**

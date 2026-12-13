@@ -65,9 +65,8 @@
  */
 import type { AnnexPage } from '../annex/annexPdf'
 import { isColourPage, type ColourRun, type ColourTguPage, type Hue } from './landTguColourPages'
-import { inkLines, inkText, markedLine, type ColourLine, type InkChar, type InkLine, type Mark, type Marker } from './landTguColourLines'
-import { CENTRED_INDENT, colourFlow, type FlowPage } from './landTguColourFlow'
-import { lawOfArticle } from './landTguTirol'
+import { DEL, INS, PLAIN, UNSURE, blackUnsure, inkLines, inkText, markedLine, ruleOf, type ColourLine, type InkLine, type Marker } from './landTguColourLines'
+import { FLOW_ARTICLE_RE, CENTRED_INDENT, DIVISION_SOURCE, colourFlow, type FlowPage } from './landTguColourFlow'
 import type { TguReading } from './landTgu'
 
 /* ------------------------------------------------------------------ *
@@ -92,14 +91,6 @@ export interface DocumentForm {
  */
 const COLOUR_ONLY_SHARE = 0.05
 const UNKNOWN: DocumentForm = { kind: 'unknown', ins: null, del: null }
-
-/** The rule a character stands under: the kind that covers more of it, and at least a fifth (Tirol's `tirolMark`). */
-function ruleOf({ span, under, strike }: InkChar): 'under' | 'strike' | null {
-  const w = Math.max(span[1] - span[0], 0.5)
-  if (under > strike && under > 0.2 * w) return 'under'
-  if (strike > under && strike > 0.2 * w) return 'strike'
-  return null
-}
 
 /** The most frequent hue of a tally that `may` take; null where none. */
 function mostOf(tally: ReadonlyMap<Hue, number>, may: (hue: Hue) => boolean = () => true): Hue | null {
@@ -148,18 +139,13 @@ export function documentForm(lines: readonly InkLine[]): DocumentForm {
   return UNKNOWN
 }
 
-const PLAIN: Mark = { ins: false, del: false, unsure: false }
-const UNSURE: Mark = { ins: false, del: false, unsure: true }
-const INS: Mark = { ins: true, del: false, unsure: false }
-const DEL: Mark = { ins: false, del: true, unsure: false }
-
 /** How a character is read in a document of this form. */
 export function formMarker(form: DocumentForm): Marker {
   return (ch) => {
     // A run whose colour is not known: unsure, as in Tirol.
     if (ch.hue === undefined) return UNSURE
-    // Black under a rule: unsure only where the rule covers most of it — at its edge, that is the estimate of its width (`tirolMark`).
-    if (ch.hue === null) return { ...PLAIN, unsure: Math.max(ch.under, ch.strike) > 0.7 * Math.max(ch.span[1] - ch.span[0], 0.5) }
+    // Black under a rule: unsure only where the rule covers most of it (`blackUnsure`).
+    if (ch.hue === null) return { ...PLAIN, unsure: blackUnsure(ch) }
     if (form.kind === 'unknown') return UNSURE
     if (ch.hue !== form.ins && ch.hue !== form.del) return { ...PLAIN, foreign: true }
     // Two hues: the hue is exact and says the side; the rule of that side
@@ -236,7 +222,9 @@ function footnoteSeparator(lines: readonly InkLine[], rules: ColourTguPage['rule
 function withoutFurniture(lines: readonly InkLine[], rules: ColourTguPage['rules'], body: number): InkLine[] {
   const full = (l: InkLine) => l.size >= 0.95 * body
   const separator = footnoteSeparator(lines, rules)
-  const bottom = separator ?? Math.min(...lines.filter(full).map((l) => l.y))
+  // A page with no line in the text's size has no last line to stand below: it keeps every line.
+  const fullAt = lines.filter(full).map((l) => l.y)
+  const bottom = separator ?? (fullAt.length ? Math.min(...fullAt) : -Infinity)
   const out: InkLine[] = []
   let note = false
   for (const line of lines) {
@@ -257,9 +245,8 @@ function withoutFurniture(lines: readonly InkLine[], rules: ColourTguPage['rules
 
 /** „LGBl.Nr. 52/2001, 23/2003, …" at the left edge: the list under a law's name — „LGBl.Nr. LGBl.Nr. 3/1998" too (Dienstrecht, 34986492). */
 const LGBL_LIST_RE = /^(?:LGBl\.?\s*Nr\.?\s*)+\d+\/\d{4}\b/
-const ARTICLE_RE = /^Artikel\s+(?:[IVXL]+|\d+)$/
 /** What opens a law's text: a § heading, a division, an elision note. After it no line is a law's name. */
-const TEXT_OPENS_RE = /^(?:§|\[?§§|(?:\d+[a-z]?|[IVXL]+)\.\s+(?:Hauptstück|Abschnitt|Teil|Unterabschnitt)\b)/i
+const TEXT_OPENS_RE = new RegExp(String.raw`^(?:§|\[?§§|${DIVISION_SOURCE}\b)`, 'i')
 /** A name runs over a few lines: „Gesetz / über die Bezüge der Mitglieder … und der / Bürgermeister / (Bezügegesetz 1998)". */
 const NAME_LINES = 6
 
@@ -279,7 +266,7 @@ export function lawNamed(lines: readonly ColourLine[], left: number): ColourLine
   let since: number | null = 0
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!
-    if (ARTICLE_RE.test(line.raw)) {
+    if (FLOW_ARTICLE_RE.test(line.raw)) {
       out.push(line)
       since = out.length
       continue
@@ -348,7 +335,7 @@ export function colourTguReading(pages: readonly (AnnexPage | ColourTguPage)[], 
   const read = colourTguLines(pages)
   const left = textLeft(read.pages.flat())
   const flow: FlowPage[] = read.pages.map((lines) => ({ columns: [{ lines, left }] }))
-  return colourFlow(flow, laws, { lawOfArticle })
+  return colourFlow(flow, laws)
 }
 
 /** Vorarlberg's „Entwurf – Stand: 6.11.2026" over the text: the version's day, where the draft's record keeps none. */

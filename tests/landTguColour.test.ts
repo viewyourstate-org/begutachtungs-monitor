@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { colourTguDated, colourTguLines, colourTguReading, documentForm, formMarker, lawNamed } from '../server/utils/laender/landTguColour'
 import type { ColourRun, ColourTguPage, Hue } from '../server/utils/laender/landTguColourPages'
 import type { ColourLine, InkChar, InkLine } from '../server/utils/laender/landTguColourLines'
-import type { TguParagraph } from '../server/utils/laender/landTgu'
+import { tguUnits, withDocumentMarks, withHeadings, type TguParagraph } from '../server/utils/laender/landTgu'
+import { diffLawUnits } from '../server/utils/diff/lawDiff'
 
 /*
  * Synthetic pages in the geometry of Vorarlberg's Kunsttext (03.12.2026):
@@ -171,6 +172,27 @@ describe('colourTguReading: Vorarlberg’s Kunsttext', () => {
     expect(byNumber(reading.paragraphs, '3')[0]!.unread).toBeUndefined()
   })
 
+  it('withholds a § under a division heading the draft changes where another draft’s colour stands in that heading', () => {
+    const p = page(
+      line(276, 700, 'Baugesetz'),
+      line(LEFT, 685, 'LGBl.Nr. 52/2001'),
+      line(250, 655, '3. ', del('Abschnitt'), ins('Unterabschnitt')),
+      line(230, 643, 'Pflichten der ', { s: 'Betreiber', hue: 'green' }),
+      line(CENTRE, 620, '§ 7'),
+      line(105, 605, '(1) Die Behörde ', ins('hat'), del('kann'), ' zu prüfen.'),
+      ...body(593, 8),
+    )
+    expect(byNumber(colourTguReading([p], []).paragraphs, '7')).toEqual([expect.objectContaining({ unread: true, because: 'foreign' })])
+  })
+
+  it('keeps the lines of a page set wholly below the text’s size: no last line of text for them to stand under as footnotes', () => {
+    const small = (l: { runs: ColourRun[]; rules: ColourTguPage['rules'] }) => ({ ...l, runs: l.runs.map((r) => ({ ...r, h: 9 })) })
+    const one = page(line(276, 700, 'Baugesetz'), line(LEFT, 685, 'LGBl.Nr. 52/2001'), line(CENTRE, 640, '§ 3'), line(105, 625, '(1) Die Frist beträgt ', del('zehn'), ins('vierzehn'), ' Tage.'), ...body(613, 8))
+    const two = page(small(line(105, 700, '(2) Die Gebühr beträgt nach der Tabelle zwölf Euro.')), small(line(105, 688, '(3) Die Gebühr ist binnen eines Monats zu entrichten.')))
+    const [three] = colourTguReading([one, two], []).paragraphs
+    expect(three!.old.join(' ')).toContain('binnen eines Monats')
+  })
+
   it('names each law of a package under its Artikel, by the short title in brackets and without its abbreviation', () => {
     const lines = [
       ['Artikel I', 277], ['Gesetz', 282], ['über die Bezüge der Mitglieder des Landtages und der', 109], ['Bürgermeister', 263], ['(Bezügegesetz 1998)', 251],
@@ -215,6 +237,35 @@ describe('colourTguReading: Vorarlberg’s Kunsttext', () => {
   })
 })
 
+describe('the document’s own marks, from the page to the compared unit', () => {
+  it('shows a § as the document marks it, where the word diff would align it otherwise, with the changed division heading it opens with', () => {
+    // As Landesbedienstetengesetz § 57: the document moves words the word diff would keep.
+    const p = page(
+      line(276, 700, 'Baugesetz'),
+      line(LEFT, 685, 'LGBl.Nr. 52/2001'),
+      line(250, 655, '3. ', del('Abschnitt'), ins('Unterabschnitt')),
+      line(CENTRE, 620, '§ 57'),
+      line(105, 605, '(1) Die Meldung ist ', del('einer Woche'), ' binnen ', ins('einer Woche'), ' zu erstatten.'),
+      ...body(593, 8),
+    )
+    const paragraphs = colourTguReading([p], []).paragraphs
+    const { from, to } = tguUnits(paragraphs)
+    const diffed = diffLawUnits(from, to)
+    const [unit] = withHeadings(withDocumentMarks(diffed, paragraphs), paragraphs)
+    // The two changes and the words between them, from where the § text opens.
+    const around = (segments: readonly { type: string; text: string }[] | null | undefined) => (segments ?? []).slice(3, 7)
+    expect(around(unit!.segments)).toEqual([
+      { type: 'equal', text: '(1) Die Meldung ist' },
+      { type: 'removed', text: 'einer Woche' },
+      { type: 'equal', text: 'binnen' },
+      { type: 'inserted', text: 'einer Woche' },
+    ])
+    // The word diff alone keeps „einer Woche" and moves „binnen": the test tells the two apart.
+    expect(around(diffed[0]!.segments)).not.toEqual(around(unit!.segments))
+    expect(unit!.leadingDivision).toBe('3. Unterabschnitt')
+  })
+})
+
 describe('colourTguReading: the Steiermark’s form (not switched on)', () => {
   it('skips the table of contents, whose entries already carry the draft’s marks', () => {
     const p = page(
@@ -231,6 +282,21 @@ describe('colourTguReading: the Steiermark’s form (not switched on)', () => {
     expect(reading.paragraphs.map((q) => q.number)).toEqual(['1'])
     expect(reading.paragraphs[0]).toMatchObject({ law: 'Steiermärkisches Baugesetz', changed: true })
     expect(reading.paragraphs[0]!.neu.join(' ')).toContain('Die Gemeinde hat zu entscheiden.')
+  })
+
+  it('ends the contents at the next Artikel of a package, so that its §§ are filed under that Artikel’s law', () => {
+    const p = page(
+      line(277, 720, 'Artikel I'),
+      line(200, 708, 'Änderung des Baugesetzes'),
+      line(259, 690, 'Inhaltsverzeichnis'),
+      line(119, 678, bare('§ 2a'), ' ', bare('Gemeindekooperationen')),
+      line(277, 650, 'Artikel II'),
+      line(200, 638, 'Änderung des Raumordnungsgesetzes'),
+      line(CENTRE, 620, '§ 4'),
+      line(105, 605, '(1) Die Gemeinde ', bare('hat'), del('kann'), ' zu entscheiden.'),
+      ...body(593, 6),
+    )
+    expect(colourTguReading([p], ['Baugesetz', 'Raumordnungsgesetz']).paragraphs.map((q) => [q.law, q.number])).toEqual([['Raumordnungsgesetz', '4']])
   })
 
   it('reads „[§§ 6 bis 13 unverändert]" and „§§ 29 bis 30 unverändert" as left out: they close the § above and are no §', () => {

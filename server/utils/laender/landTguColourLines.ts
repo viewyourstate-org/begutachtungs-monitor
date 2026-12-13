@@ -57,6 +57,38 @@ export interface Mark {
 }
 export type Marker = (ch: InkChar) => Mark
 
+export const PLAIN: Mark = { ins: false, del: false, unsure: false }
+export const UNSURE: Mark = { ins: false, del: false, unsure: true }
+export const INS: Mark = { ins: true, del: false, unsure: false }
+export const DEL: Mark = { ins: false, del: true, unsure: false }
+
+/**
+ * The width a character is weighed by: its span, at least half a point —
+ * the estimate of a glyph's width (`inkLines`) can leave it next to none.
+ */
+const weighed = (span: InkChar['span']) => Math.max(span[1] - span[0], 0.5)
+
+/**
+ * The rule a coloured character stands under, for every marker (Tirol's,
+ * the one-column reader's): the kind that covers more of it, and more than
+ * a fifth of it — calibrated on Tirol's corpus (23.10.2026); null where none.
+ */
+export function ruleOf({ span, under, strike }: InkChar): 'under' | 'strike' | null {
+  const w = weighed(span)
+  if (under > strike && under > 0.2 * w) return 'under'
+  if (strike > under && strike > 0.2 * w) return 'strike'
+  return null
+}
+
+/**
+ * A black character under a rule: unsure only where the rule covers most
+ * of it, more than seven tenths — at its edge, that is the estimate of its
+ * width, not a mark (Tirol, 23.10.2026).
+ */
+export function blackUnsure({ span, under, strike }: InkChar): boolean {
+  return Math.max(under, strike) > 0.7 * weighed(span)
+}
+
 export interface ColourLine {
   raw: string
   /** The text in force: without the inserted characters */

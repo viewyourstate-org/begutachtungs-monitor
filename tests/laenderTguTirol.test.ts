@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { lawOfArticle, pageLines, tirolTguParagraphs, tirolTguReading } from '../server/utils/laender/landTguTirol'
+import { pageLines, tirolTguParagraphs, tirolTguReading } from '../server/utils/laender/landTguTirol'
+import { lawOfArticle } from '../server/utils/laender/landTguColourFlow'
 import type { ColourRun, ColourTguPage } from '../server/utils/laender/landTguColourPages'
 
 /*

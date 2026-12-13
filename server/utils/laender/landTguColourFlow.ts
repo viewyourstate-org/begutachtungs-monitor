@@ -43,9 +43,12 @@ import type { LawDiffSegment } from '../../../shared/types'
 export const PARA_RE = /^§\s*(\d+[a-z]*)\.?(?:\s*\*\))?$/
 /** „§§ 1 bis 3 unverändert.", „§ 6 unverändert.", „Art. II unverändert.", „[§§ 6 bis 13 unverändert]" — what the document leaves out. */
 const ELIDED_RE = /^\[?(?:§§?|Art(?:ikel|\.)?)\s[^.\]]{0,60}?\bunverändert\.?\]?$/
-/** „4. Abschnitt", „II. Teil", „I. HAUPTSTÜCK": a division's heading, which closes the § above it. */
-const DIVISION_RE = /^(?:\d+[a-z]?|[IVXL]+)\.\s+(?:Hauptstück|Abschnitt|Teil|Unterabschnitt)$/i
-const ARTICLE_RE = /^Artikel\s+(?:[IVXL]+|\d+)$/
+/** „4. Abschnitt", „II. Teil", „I. HAUPTSTÜCK": a division's designation, without anchors (`landTguColour.ts` reads what opens a law's text by it too). */
+export const DIVISION_SOURCE = String.raw`(?:\d+[a-z]?|[IVXL]+)\.\s+(?:Hauptstück|Abschnitt|Teil|Unterabschnitt)`
+/** A division's heading, which closes the § above it. */
+const DIVISION_RE = new RegExp(`^${DIVISION_SOURCE}$`, 'i')
+/** „Artikel II": an Artikel's heading in a package, alone on its line. */
+export const FLOW_ARTICLE_RE = /^Artikel\s+(?:[IVXL]+|\d+)$/
 /** „Anlage 1 (§§ 39 Abs. 1 und 41)": an annex after the last §, which it would otherwise run on into (Tirol 730/2026). */
 const ANNEX_RE = /^Anlage(?:\s+\d+[a-z]?)?(?:\s+\(.*\))?$/
 const CONTENTS_RE = /^Inhaltsverzeichnis$/i
@@ -65,9 +68,22 @@ export interface FlowColumn {
  */
 export type FlowPage = { columns: readonly FlowColumn[] } | { columns: null; headings: readonly string[] }
 
-export interface FlowOptions {
-  /** The law an Artikel's title names, from the title's lines (Tirol's `lawOfArticle`) */
-  lawOfArticle: (title: string, laws: readonly string[]) => string | null
+/**
+ * The law an Artikel's title names: „Änderung des Tiroler
+ * Raumordnungsgesetzes 2022" → „Tiroler Raumordnungsgesetz 2022". One of
+ * the laws the draft's title lists where it is one of them; else the name
+ * itself — a draft „über weitere Anpassungen der Tiroler
+ * Landesrechtsordnung" (Tirol 728/2026) lists none. A name RIS does not know
+ * costs nothing: `compareTgu` then finds the § by its words.
+ */
+export function lawOfArticle(title: string, laws: readonly string[]): string | null {
+  const m = /^Änderung (?:des|der) (.+)$/.exec(title.replace(/\s+/g, ' ').trim())
+  if (!m) return null
+  // The genitive back to the name: „-gesetzes" → „-gesetz"; a title that
+  // already prints the nominative (Tirol 723/2026, Art. III) stays as it is.
+  const name = m[1]!.replace(/(gesetz|Gesetz|statut|Statut)es\b/g, '$1')
+  const fold = (x: string) => x.replace(/\s+/g, ' ').toLowerCase()
+  return laws.find((l) => fold(l) === fold(name)) ?? laws.find((l) => fold(name).startsWith(fold(l))) ?? name
 }
 
 interface Open {
@@ -99,7 +115,7 @@ interface Open {
  * under the law its Artikel names (null where it names none we know — RIS
  * decides then, `compareTgu`).
  */
-export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], options: FlowOptions): TguReading {
+export function colourFlow(pages: readonly FlowPage[], laws: readonly string[]): TguReading {
   const done: Open[] = []
   /** The Anlagen the draft changes, each once (`because: 'annex'`) */
   const annexes: TguParagraph[] = []
@@ -117,7 +133,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
    * Abschnitt, and neither stood on the page.
    */
   // Declared, not narrowed from `null`: inside the loop TypeScript would take it for null throughout.
-  let division = null as { old: string[]; neu: string[]; marked: boolean; marks: LawDiffSegment[][] | null } | null
+  let division = null as { old: string[]; neu: string[]; marked: boolean; foreign: boolean; marks: LawDiffSegment[][] | null } | null
   const close = () => {
     if (open) done.push(open)
     open = null
@@ -157,6 +173,9 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
           close()
           division = null
           contents = true
+          // The table of contents ends an Artikel's title: its entries are no title lines.
+          if (articleTitle) law = lawOfArticle(articleTitle.join(' '), laws)
+          articleTitle = null
           continue
         }
         // An Artikel's title: its lines up to the first §, division or
@@ -167,14 +186,15 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
           continue
         }
         if (articleTitle) {
-          law = options.lawOfArticle(articleTitle.join(' '), laws)
+          law = lawOfArticle(articleTitle.join(' '), laws)
           articleTitle = null
         }
         // A renumbered heading reads „§ 72 74" whole — 72 struck, 74
         // underlined (Tirol 723/2026) — so the two readings are asked as well.
         const para = centred ? PARA_RE.exec(raw) ?? (line.marked ? PARA_RE.exec(line.old) ?? PARA_RE.exec(line.neu) : null) : null
-        // The contents end at the law's first § heading: „§ 1" alone on its line, centred.
-        if (contents && !para) continue
+        // The contents end at the law's first § heading, „§ 1" alone on its line, centred — or at the next Artikel
+        // of a package, where the law whose contents these were has no § of its own: its §§ are another law's.
+        if (contents && !para && !(centred && FLOW_ARTICLE_RE.test(raw))) continue
         contents = false
         if (para) {
           close()
@@ -202,8 +222,12 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
             }
           }
           const opened: Open = { law, number, from, side, old: [], neu: [], marked: line.marked, bad, foreign: line.foreign, titled: { old: 0, neu: 0, done: false }, marks: [] }
-          // The division's lines open the §'s marks where they go over it on both sides (`TguParagraph.marks`).
-          if (division?.marked) opened.marks = side === 'both' && division.marks ? [...division.marks] : null
+          // The division's lines open the §'s marks where they go over it on both sides (`TguParagraph.marks`);
+          // another draft's colour in them is in the § (`foreign`), as in its own lines.
+          if (division?.marked) {
+            opened.marks = side === 'both' && division.marks ? [...division.marks] : null
+            opened.foreign ||= division.foreign
+          }
           if (division) {
             for (const s of ['old', 'neu'] as const) {
               if ((side !== 'both' && side !== s) || !division[s].length) continue
@@ -218,7 +242,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
         const sideDivision = line.marked && (DIVISION_RE.test(line.old.trim()) || DIVISION_RE.test(line.neu.trim()))
         if (centred && (DIVISION_RE.test(raw) || sideDivision)) {
           close()
-          division = { old: [...(division?.old ?? []), ...(line.old ? [line.old] : [])], neu: [...(division?.neu ?? []), ...(line.neu ? [line.neu] : [])], marked: !!division?.marked || line.marked, marks: withLine(division ? division.marks : [], line) }
+          division = { old: [...(division?.old ?? []), ...(line.old ? [line.old] : [])], neu: [...(division?.neu ?? []), ...(line.neu ? [line.neu] : [])], marked: !!division?.marked || line.marked, foreign: !!division?.foreign || line.foreign, marks: withLine(division ? division.marks : [], line) }
           continue
         }
         if (ELIDED_RE.test(raw) || (centred && ANNEX_RE.test(raw))) {
@@ -232,7 +256,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
           if (label && !annexes.some((a) => a.law === law && a.number === label)) annexes.push({ law, number: label, old: [], neu: [], changed: true, unread: true, because: 'annex' })
           continue
         }
-        if (centred && ARTICLE_RE.test(raw)) {
+        if (centred && FLOW_ARTICLE_RE.test(raw)) {
           close()
           division = null
           law = null
@@ -242,7 +266,7 @@ export function colourFlow(pages: readonly FlowPage[], laws: readonly string[], 
         if (!open) {
           // A division's name, under its designation — wider than the centre's indent where it is long (Tirol 728/2026).
           if (division && division.old.length + division.neu.length < 12) {
-            division = { old: [...division.old, ...(line.old ? [line.old] : [])], neu: [...division.neu, ...(line.neu ? [line.neu] : [])], marked: division.marked || line.marked, marks: withLine(division.marks, line) }
+            division = { old: [...division.old, ...(line.old ? [line.old] : [])], neu: [...division.neu, ...(line.neu ? [line.neu] : [])], marked: division.marked || line.marked, foreign: division.foreign || line.foreign, marks: withLine(division.marks, line) }
           } else division = null
           continue
         }
