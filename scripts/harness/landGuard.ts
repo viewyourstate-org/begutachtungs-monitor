@@ -211,8 +211,9 @@ if (runningFrom) {
     const at = keptItems.findIndex((k) => k.id === item.id)
     if (at >= 0) keptItems[at] = item
     else keptItems.push(item)
+    // After each detail: a request that fails later in the loop leaves the ones kept so far listed.
+    writeFileSync(keptItemsFile, JSON.stringify(keptItems))
   }
-  writeFileSync(keptItemsFile, JSON.stringify(keptItems))
   console.log(`Laufende Entwürfe von ${site}: ${running.length} (${running.map((i) => i.id).join(', ')}); behalten: ${keptItems.length}`)
 }
 installFetchCache('.harness-cache/land-guard')
