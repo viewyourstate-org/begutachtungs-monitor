@@ -64,7 +64,7 @@ import {
   type AnliegenContent,
   type AnliegenListEntry,
 } from './anliegen'
-import { mapDocuments } from './detailJson'
+import { mapDocuments, statementsPredateSecondRound } from './detailJson'
 import { stripHtmlToText } from './htmlText'
 import { HEARING_BUDGET_MS, committeeHearingOf } from './committeeHearingService'
 import { mapVorlageRow } from './list101'
@@ -396,7 +396,7 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
   // List 143 failed or not in time: the counts stay unread, never 0.
   const [participation, beilage, read] = await Promise.all([countsRead, beilageRead, hearings])
   const assembled = assembleAnliegenDetail(root, content, countsOf(participation ? participationRowOf(participation, root) : null), course)
-  const detail = read ? { ...assembled, hearings: read } : assembled
+  const detail = { ...(read ? { ...assembled, hearings: read } : assembled), ...predatesFilingOf(root, content) }
   if (!beilage) return detail
   const { reading, url } = beilage
   return {
@@ -405,6 +405,15 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
     ...(reading.refused ? { wortlautUnreadable: { reason: reading.refused, url } } : {}),
     ...(reading.result ? { registration: { valid: reading.result.valid, share: reading.result.share, url } } : {}),
   }
+}
+
+/**
+ * `AnliegenRow.predatesFiling`: a Volksbegehren only, by the Vorlagen' rule
+ * (`statementsPredateSecondRound`): its period ended before 01.08.2021, or
+ * its record's flag says so. Without a record the period alone decides.
+ */
+function predatesFilingOf(root: AnliegenRoot, content: AnliegenContent | null): { predatesFiling?: true } {
+  return root.kind === 'volksbegehren' && statementsPredateSecondRound(root.gp, content) ? { predatesFiling: true } : {}
 }
 
 /**
@@ -563,7 +572,7 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
   const inPeriod = bundesrat.entries.filter((e) => anliegenArrivedInGp(e.arrivedAt, gp))
   const outside = bundesrat.entries.filter((e) => !anliegenArrivedInGp(e.arrivedAt, gp))
   const periodEnded = gpHasEnded(gp, currentGp)
-  const read = new Map<string, Pick<AnliegenRow, 'lastStepAt' | 'state' | 'carriedFrom' | 'topics'>>()
+  const read = new Map<string, Pick<AnliegenRow, 'lastStepAt' | 'state' | 'carriedFrom' | 'topics' | 'predatesFiling'>>()
   const keyOf = (root: AnliegenRoot) => `${root.kind}-${root.inr}`
   await withinBudget(
     mapWithConcurrency([...entries, ...inPeriod, ...outside], READ_CONCURRENCY, async (entry) => {
@@ -578,6 +587,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
             carriedFrom: rowCarriedFromOf(content.reference, entry.root.kind),
             // Parliament's topics, for the list's „Themen" (08.12.2026); unknown stays absent.
             ...topicsField(content),
+            // A Volksbegehren's Stellungnahmen before 01.08.2021, from the same record's flag.
+            ...predatesFilingOf(entry.root, content),
           })
         }
       } catch {
@@ -604,6 +615,8 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
       carriedFrom: r ? r.carriedFrom : mayBeCarried(entry, gp) ? 'unread' : null,
       // Absent where the record did not arrive or its topics could not be read: unknown, never „none".
       ...(r?.topics ? { topics: r.topics } : {}),
+      // A record not in: the period alone decides, which it does before XXVII.
+      ...(r ? (r.predatesFiling ? { predatesFiling: true as const } : {}) : predatesFilingOf(entry.root, null)),
     }
   }
   return {

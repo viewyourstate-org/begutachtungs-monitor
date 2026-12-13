@@ -18,13 +18,16 @@
  * is null: the page shows the committee's requests in its course already
  * (`AnliegenCommittee.statementRequests`), and reading them here would take
  * the whole record through the shared Gegenstand leaf, which the Anliegen
- * avoid because it names the Erstunterzeichner. `predatesFiling` is false:
- * § 23b GOG-NR is the Vorlagen' rule, not the Anliegen's.
+ * avoid because it names the Erstunterzeichner. `predatesFiling` follows
+ * the Vorlagen' rule on a Volksbegehren, which § 23b Abs. 1 GOG-NR names
+ * beside them (13.12.2026, `statementsPredateSecondRound`), and is false on
+ * a Petition or Bürgerinitiative (Abs. 2, the committee's own window).
  */
 import type { RvStatementsResponse } from '#shared/types'
 import { anliegenCitation, anliegenIsBundesrat, anliegenItemType, anliegenParliamentUrl } from '#shared/utils/anliegen'
 import { requirePlausibleGp, validateAnliegenParams } from '../../../../../utils/http/params'
 import { requireAnliegenRecord } from '../../../../../utils/parliament/anliegenService'
+import { statementsPredateSecondRound } from '../../../../../utils/parliament/detailJson'
 
 export default defineEventHandler(async (event): Promise<RvStatementsResponse> => {
   const root = validateAnliegenParams(event)
@@ -32,7 +35,7 @@ export default defineEventHandler(async (event): Promise<RvStatementsResponse> =
   // The Bundesrat has no period to check („BR").
   if (!anliegenIsBundesrat(root.kind)) requirePlausibleGp(root.gp, currentGp)
   // The item check only: neither list 143, the reports nor a Volksbegehren's Beilage are the list's.
-  await requireAnliegenRecord(root, currentGp)
+  const record = await requireAnliegenRecord(root, currentGp)
   const { total, items, unlisted } = await getStatementsForItem(root.gp, anliegenItemType(root.kind), root.inr)
   return {
     rvCitation: anliegenCitation(root),
@@ -43,6 +46,6 @@ export default defineEventHandler(async (event): Promise<RvStatementsResponse> =
     unlisted,
     cap: STATEMENTS_CAP,
     committeeConsultation: null,
-    predatesFiling: false,
+    predatesFiling: root.kind === 'volksbegehren' && statementsPredateSecondRound(root.gp, record),
   }
 })

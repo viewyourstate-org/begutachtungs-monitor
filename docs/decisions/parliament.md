@@ -375,7 +375,8 @@ areas: `docs/decisions.md`.
   Nationalrat waren erst ab 01.08.2021 möglich." in place of „Keine
   eingebracht" — on every item of a period that ended before that day (GP
   XXVI and earlier, whose flag reads „0"), and on a GP-XXVII item only where
-  its flag says „9 Begutachtung erst ab 1.8.2021".
+  its flag says „9 Begutachtung erst ab 1.8.2021". A Volksbegehren follows
+  the same rule since 13.12.2026, for a count of 0 only (`anliegen.md`).
 - **A treaty's Kundmachung: RIS's key first, Parliament's link as
   fallback** (14.11.2026, `resolveTreatyBgbl` in
   `server/utils/parliament/staatsvertraege.ts`, one function for the page,

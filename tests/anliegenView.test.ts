@@ -422,6 +422,15 @@ describe('anliegenCounts and the gaps', () => {
     expect(text(detail('XXVIII-BI-5', {}, { statements: 0, support: 12582 }))).toEqual(['Unterstützungen: 12.582', 'Stellungnahmen: 0'])
   })
 
+  // A Volksbegehren before 01.08.2021 (`predatesFiling`, set by the service): its 0 was no choice anybody made.
+  it('says „erst ab 01.08.2021 möglich" for a Volksbegehren on which no Stellungnahme was possible', () => {
+    const text = (d: AnliegenDetail) => anliegenCounts(d).map((c) => `${c.title}: ${c.text}`)
+    const zero = { statements: 0, support: 0 }
+    expect(text(detail('XXVIII-I-98', { predatesFiling: true }, zero))).toEqual(['Stellungnahmen: erst ab 01.08.2021 möglich'])
+    expect(text(detail('XXVIII-I-98', { predatesFiling: true }, { statements: 109, support: 0 }))).toEqual(['Stellungnahmen: 109'])
+    expect(text(detail('XXVIII-I-98', {}, zero))).toEqual(['Stellungnahmen: 0'])
+  })
+
   // Each gap at its step; the full table per kind and the check that none
   // of the old chapter's entries is lost: tests/anliegenGaps.test.ts.
   it('says what the page cannot show in the section it qualifies', () => {

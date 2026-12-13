@@ -281,7 +281,28 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   (`anliegenStatementsAt`). A count above 0 always stands; inside the
   first period an item older than the first record keeps its 0, as does a
   Bundesrat petition without a day of arrival. Volksbegehren are not
-  touched. `/datenlage` names both periods in the cells' words.
+  touched by this rule but by the next. `/datenlage` names both periods in
+  the cells' words.
+- **A Volksbegehren's 0 Stellungnahmen before 01.08.2021 is „nicht
+  möglich"** (13.12.2026, maintainer; `AnliegenRow.predatesFiling`). § 23b
+  Abs. 1 GOG-NR names Volksbegehren beside the Vorlagen, so the Vorlagen'
+  rule applies (`parliament.md`, „Before 01.08.2021 no Stellungnahme was
+  possible"): a period that ended before that day, or the record's flag
+  „9 Begutachtung erst ab 1.8.2021". Measured on 12.12.2026: every
+  Volksbegehren of XXII–XXVI holds 0 (10 of 10); in XXVII the five that
+  hold 0 and arrived before 2022 all carry the flag (345–348 and 772 d.B.),
+  and so do 771 and 773 d.B., which hold 1 and 109: the flag dates the
+  item's arrival, not the end of its time in the house. So only a 0 reads
+  as not possible; a count above 0 stands. In the list the cell is an en
+  dash („nicht möglich" in words, as a Volksbegehren's Unterstützungen),
+  the box's head says the Vorlage's sentence once while such a row is in
+  view („Stellungnahmen an den Nationalrat waren erst ab 01.08.2021
+  möglich.", `anliegenStatementsImpossibleDe`), an order by Stellungnahmen
+  sets such rows last and says so, and a column of nothing but such rows
+  is not drawn. On the item's page the row reads „Stellungnahmen: erst ab
+  01.08.2021 möglich", and the Stellungnahmen's panel says the sentence in
+  place of „Keine eingebracht" (`stellungnahmen.get.ts`). No lead word:
+  nothing is missing, the procedure did not allow it.
 - **Members of the Nationalrat are cut from the record where no page
   names them,** not only private persons: their names stand in their
   motions („Antrag der Abgeordneten …", a group's act) and in two titles

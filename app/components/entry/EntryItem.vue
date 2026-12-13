@@ -422,6 +422,12 @@ const externalHost = computed(() => {
         <p v-else-if="entry.participation.kind === 'unrecorded'" class="text-sm leading-tight text-ink-secondary">
           <span class="md:sr-only">Stellungnahmen </span>nicht verzeichnet
         </p>
+        <!-- Not possible on this item (`impossible`): as the second count's,
+             an en dash under the heading, the words on the card and for a
+             screen reader; the box's head says why, once. -->
+        <p v-else-if="entry.participation.kind === 'impossible'" class="text-sm leading-tight text-ink-secondary">
+          <span class="md:sr-only">Stellungnahmen nicht möglich</span><span class="hidden md:inline" aria-hidden="true">–</span>
+        </p>
       </div>
 
     </div>

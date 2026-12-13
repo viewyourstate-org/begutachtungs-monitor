@@ -126,17 +126,20 @@ export type AnliegenCountKey = keyof typeof ANLIEGEN_COUNT_FIRST_GP
 
 /**
  * A count of an Anliegen as the page may show it: a number, not read
- * (null), or not recorded (a 0 before `ANLIEGEN_COUNT_FIRST_GP`). A
- * Volksbegehren keeps its counts as they are.
+ * (null), not recorded (a 0 before `ANLIEGEN_COUNT_FIRST_GP`), or not
+ * possible (a Volksbegehren's 0 Stellungnahmen before 01.08.2021,
+ * `predatesFiling`). A Volksbegehren keeps its counts otherwise.
  */
-export type AnliegenCountState = { kind: 'count'; count: number } | { kind: 'unavailable' } | { kind: 'unrecorded' }
+export type AnliegenCountState = { kind: 'count'; count: number } | { kind: 'unavailable' } | { kind: 'unrecorded' } | { kind: 'impossible' }
 
 export function anliegenCountState(
   which: AnliegenCountKey,
-  item: { root: Pick<AnliegenRoot, 'kind' | 'gp'>; arrivedAt: string | null },
+  item: { root: Pick<AnliegenRoot, 'kind' | 'gp'>; arrivedAt: string | null; predatesFiling?: boolean },
   n: number | null,
 ): AnliegenCountState {
   if (n === null) return { kind: 'unavailable' }
+  // A Volksbegehren's 0 where no Stellungnahme was possible yet (`AnliegenRow.predatesFiling`); a count above 0 stands.
+  if (which === 'statements' && n === 0 && item.predatesFiling) return { kind: 'impossible' }
   if (n > 0 || item.root.kind === 'volksbegehren') return { kind: 'count', count: n }
   // A Petition an den Bundesrat has no period of its own („BR"): the one it arrived in.
   const gp = anliegenIsBundesrat(item.root.kind) ? (item.arrivedAt ? gpOfDay(item.arrivedAt) : null) : item.root.gp

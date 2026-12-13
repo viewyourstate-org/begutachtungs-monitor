@@ -69,6 +69,7 @@ import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
 import type { RowRecord } from './parliamentRecord'
 import { committeeHearingShown } from './committeeHearing'
+import { PREDATES_FILING_DE } from './spine'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
 import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
@@ -1139,7 +1140,8 @@ export function anliegenCounts(d: AnliegenDetail): AnliegenCountFact[] {
   // the section's gap sentence says why (`anliegenSectionGaps`).
   const fact = (key: AnliegenCountKey, title: string): AnliegenCountFact[] => {
     const c = detailCountState(d, key)
-    return c.kind === 'unrecorded' ? [] : [{ key, title, text: c.kind === 'count' ? formatNumberDe(c.count) : 'nicht lesbar' }]
+    if (c.kind === 'unrecorded') return []
+    return [{ key, title, text: c.kind === 'count' ? formatNumberDe(c.count) : c.kind === 'impossible' ? COUNT_IMPOSSIBLE_ROW_DE : 'nicht lesbar' }]
   }
   return [
     ...(d.root.kind !== 'volksbegehren' ? fact('support', 'Unterstützungen') : []),
@@ -1148,8 +1150,8 @@ export function anliegenCounts(d: AnliegenDetail): AnliegenCountFact[] {
 }
 
 /** A count of the item's page as the page may show it (`anliegenCountState`). */
-function detailCountState(d: Pick<AnliegenDetail, 'root' | 'counts' | 'course'>, which: AnliegenCountKey): AnliegenCountState {
-  return anliegenCountState(which, { root: d.root, arrivedAt: d.course.arrivedAt }, d.counts[which])
+function detailCountState(d: Pick<AnliegenDetail, 'root' | 'counts' | 'course' | 'predatesFiling'>, which: AnliegenCountKey): AnliegenCountState {
+  return anliegenCountState(which, { root: d.root, arrivedAt: d.course.arrivedAt, predatesFiling: d.predatesFiling }, d.counts[which])
 }
 
 /** A count of a list row as the row may show it (`anliegenCountState`). */
@@ -1204,6 +1206,14 @@ const GAPS_DE = {
   // Parliament's own mark on 14 Petitionen an den Bundesrat.
   documentsWithheld: { title: 'Dokumente', text: 'das Parlament vermerkt „Keine Veröffentlichung der Dokumente“.' },
 } as const
+
+/**
+ * The Stellungnahmen's row of a Volksbegehren on which none was possible
+ * yet (`AnliegenDetail.predatesFiling`): „Stellungnahmen: erst ab
+ * 01.08.2021 möglich", the Vorlage's sentence (`PREDATES_FILING_DE`) in the
+ * row's few words. A fact of the procedure, so no lead word.
+ */
+const COUNT_IMPOSSIBLE_ROW_DE = 'erst ab 01.08.2021 möglich'
 
 /** A count's row on the item's page where Parliament did not record it in the item's period. */
 const COUNT_UNRECORDED_ROW_DE: Readonly<Record<AnliegenCountKey, { title: string; text: string }>> = {
@@ -1698,9 +1708,11 @@ export function anliegenSortNotesDe(views: readonly Pick<EntryView, 'secondCount
   if (sort === 'stellungnahmen') {
     const missing = views.filter((v) => v.participation.kind === 'unavailable').length
     const notRecorded = views.filter((v) => v.participation.kind === 'unrecorded').length
+    const impossible = views.filter((v) => v.participation.kind === 'impossible').length
     return [
       missing ? unread(missing, 'die Stellungnahmen') : '',
       notRecorded ? unrecorded(notRecorded, 'Stellungnahmen') : '',
+      impossible ? `${formatNumberDe(impossible)} ${impossible === 1 ? 'Volksbegehren, zu dem keine Stellungnahme möglich war, folgt' : 'Volksbegehren, zu denen keine Stellungnahme möglich war, folgen'} nach dem Stand.` : '',
     ].filter(Boolean)
   }
   return []
@@ -1954,6 +1966,16 @@ export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[]): string
   return []
 }
 
+/**
+ * The line in the box's head while a Volksbegehren on which no
+ * Stellungnahme was possible is in view (`predatesFiling`, 13.12.2026):
+ * the Vorlage's sentence, once. No lead word: nothing is missing, the
+ * procedure did not allow it.
+ */
+export function anliegenStatementsImpossibleDe(rows: readonly AnliegenRow[]): string[] {
+  return rows.some((r) => rowCountState(r, 'statements').kind === 'impossible') ? [PREDATES_FILING_DE] : []
+}
+
 /** Which count columns the list draws (`anliegenCountColumns`). */
 export interface AnliegenCountColumns {
   support: boolean
@@ -1965,14 +1987,17 @@ export interface AnliegenCountColumns {
  * some row's count was not recorded (12.12.2026, maintainer; the Länder's
  * „Stellungnahmen" column went the same way, `docs/decisions/lists.md`):
  * a column of „nicht verzeichnet" in every row says one fact a hundred
- * times, and the head says it once (`anliegenCountsUnrecordedDe`). A count
- * not read keeps its column; a Volksbegehren's Unterstützungen, which the
+ * times, and the head says it once (`anliegenCountsUnrecordedDe`); so does
+ * a column of Volksbegehren on which none was possible
+ * (`anliegenStatementsImpossibleDe`). A count not read keeps its column; a Volksbegehren's Unterstützungen, which the
  * Nationalrat takes none of, decide nothing either way.
  */
 export function anliegenCountColumns(rows: readonly AnliegenRow[]): AnliegenCountColumns {
+  // No value: not recorded, or not possible (a Volksbegehren's Stellungnahmen before 01.08.2021).
+  const valueless = (k: AnliegenCountState['kind']) => k === 'unrecorded' || k === 'impossible'
   const drawn = (which: AnliegenCountKey) => {
     const states = rows.filter((r) => which === 'statements' || r.root.kind !== 'volksbegehren').map((r) => rowCountState(r, which).kind)
-    return !states.includes('unrecorded') || states.some((k) => k !== 'unrecorded')
+    return states.length === 0 || states.some((k) => !valueless(k))
   }
   return { support: drawn('support'), statements: drawn('statements') }
 }

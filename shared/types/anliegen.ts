@@ -299,6 +299,8 @@ export interface AnliegenDetail {
   presenters: AnliegenPresenter[]
   documents: AnliegenDocument[]
   counts: AnliegenCounts
+  /** As `AnliegenRow.predatesFiling`. */
+  predatesFiling?: true
   /** The debates in plenary, in the record's order (`readDebates`, 08.12.2026); empty while none was held. */
   debates: ParliamentDebate[]
   /** The Parlamentskorrespondenz's articles, each with its step (`assignArticles`, 08.12.2026). */
@@ -402,6 +404,16 @@ export interface AnliegenRow {
   /** List 143's `AKTIV`; null where that list did not answer. */
   open: boolean | null
   counts: AnliegenCounts
+  /**
+   * A Volksbegehren on which no Stellungnahme to the Nationalrat was
+   * possible yet (§ 23b GOG-NR, from 01.08.2021; `statementsPredateSecondRound`,
+   * the Vorlagen' rule, 13.12.2026): its period ended before that day, or
+   * its record's flag says „9 Begutachtung erst ab 1.8.2021". A 0 then
+   * reads „nicht möglich", never as a count (`anliegenCountState`); a count
+   * above 0 stands (773 d.B. XXVII carries the flag and 109). Absent on the
+   * other kinds and where neither holds.
+   */
+  predatesFiling?: true
   /**
    * Whether the item was assigned again from the previous period
    * („Neuverteilung gem. § 21 Abs. 1a GOG-NR", `carriedFromOf`): Parliament

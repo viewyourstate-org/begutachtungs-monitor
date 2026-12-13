@@ -105,6 +105,13 @@ export type Participation =
    * the period lacks it) nor `unavailable` (nothing failed).
    */
   | { kind: 'unrecorded' }
+  /**
+   * No Stellungnahme was possible (13.12.2026; a Volksbegehren before
+   * 01.08.2021, `AnliegenRow.predatesFiling`): a fact of the procedure, not
+   * a gap, drawn as `SecondCount`'s `impossible` is, an en dash under the
+   * column and „nicht möglich" in words.
+   */
+  | { kind: 'impossible' }
 
 /**
  * A second count column, before the Stellungnahmen — the one the Anliegen

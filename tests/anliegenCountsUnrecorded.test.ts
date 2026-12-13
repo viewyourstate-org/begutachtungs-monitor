@@ -15,12 +15,14 @@ import {
   anliegenSortIn,
   anliegenRowView,
   anliegenSortNotesDe,
+  anliegenStatementsImpossibleDe,
   anliegenSupportCount,
   sortAnliegenRows,
 } from '../app/utils/anliegenView'
 
-function row(gp: string, kind: AnliegenKind, inr: number, counts: AnliegenRow['counts'], arrivedAt = '2001-01-01'): AnliegenRow {
+function row(gp: string, kind: AnliegenKind, inr: number, counts: AnliegenRow['counts'], arrivedAt = '2001-01-01', predatesFiling = false): AnliegenRow {
   return {
+    ...(predatesFiling ? { predatesFiling: true as const } : {}),
     root: { gp, kind, inr },
     title: `Titel ${inr}`,
     arrivedAt,
@@ -111,5 +113,42 @@ describe('the list', () => {
     expect(anliegenCountColumns([...xx, row('XX', 'petition', 3, { statements: 0, support: 4 })]).support).toBe(true)
     expect(anliegenCountColumns([...xx, row('XX', 'petition', 3, { statements: null, support: null })])).toEqual({ support: true, statements: true })
     expect(anliegenCountColumns([])).toEqual({ support: true, statements: true })
+  })
+})
+
+describe('a Volksbegehren before Stellungnahmen were possible (§ 23b GOG-NR, 01.08.2021)', () => {
+  // 433 d.B. XXVI (Frauenvolksbegehren) and 348 d.B. XXVII (Klimavolksbegehren) hold 0 with the flag; 773 d.B. XXVII holds 109.
+  const frauen = row('XXVI', 'volksbegehren', 433, { statements: 0, support: 0 }, '2018-11-30', true)
+  const klima = row('XXVII', 'volksbegehren', 348, { statements: 0, support: 0 }, '2020-09-01', true)
+  const impf = row('XXVII', 'volksbegehren', 773, { statements: 109, support: 0 }, '2021-03-29', true)
+  const wohnen = row('XXVII', 'volksbegehren', 1797, { statements: 0, support: 0 }, '2022-11-22')
+
+  it('reads a 0 as not possible, a count above 0 as a count, and a 0 without the mark as 0', () => {
+    expect(anliegenCountState('statements', { ...item('volksbegehren', 'XXVI'), predatesFiling: true }, 0)).toEqual({ kind: 'impossible' })
+    expect(anliegenCountState('statements', { ...item('volksbegehren', 'XXVII'), predatesFiling: true }, 109)).toEqual({ kind: 'count', count: 109 })
+    expect(anliegenCountState('statements', item('volksbegehren', 'XXVII'), 0)).toEqual({ kind: 'count', count: 0 })
+    expect(anliegenCountState('statements', { ...item('volksbegehren', 'XXVI'), predatesFiling: true }, null)).toEqual({ kind: 'unavailable' })
+  })
+
+  it('draws „nicht möglich" in the row and says why once in the head', () => {
+    expect(anliegenRowView(frauen).participation).toEqual({ kind: 'impossible' })
+    expect(anliegenRowView(impf).participation).toEqual({ kind: 'count', count: 109 })
+    expect(anliegenRowView(wohnen).participation).toEqual({ kind: 'count', count: 0 })
+    expect(anliegenStatementsImpossibleDe([frauen, wohnen])).toEqual(['Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich.'])
+    expect(anliegenStatementsImpossibleDe([impf, wohnen])).toEqual([])
+  })
+
+  it('orders them last by Stellungnahmen and says so', () => {
+    const rows = [klima, wohnen, impf]
+    expect(sortAnliegenRows(rows, 'stellungnahmen').map((r) => r.root.inr)).toEqual([773, 1797, 348])
+    expect(sortAnliegenRows(rows, 'stellungnahmen', true).map((r) => r.root.inr)).toEqual([1797, 773, 348])
+    expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'stellungnahmen')).toEqual([
+      '1 Volksbegehren, zu dem keine Stellungnahme möglich war, folgt nach dem Stand.',
+    ])
+  })
+
+  it('draws no Stellungnahmen column where no row in view has a value', () => {
+    expect(anliegenCountColumns([frauen, klima]).statements).toBe(false)
+    expect(anliegenCountColumns([frauen, wohnen]).statements).toBe(true)
   })
 })

@@ -19,6 +19,7 @@ import {
   ANLIEGEN_VOLKSBEGEHREN_BEFORE_DE,
   anliegenCountColumns,
   anliegenCountsUnrecordedDe,
+  anliegenStatementsImpossibleDe,
   anliegenSortIn,
   anliegenVolksbegehrenBeforeDe,
   anliegenTopicChips,
@@ -278,6 +279,8 @@ const volksbegehrenBefore = computed(() => (empty.value?.title === ANLIEGEN_VOLK
   : anliegenVolksbegehrenBeforeDe({ art: art.value, gp: chosenGp.value, spanFrom: custom.value?.von ?? null })))
 /* The counts Parliament did not record in the rows' periods (`ANLIEGEN_COUNT_FIRST_GP`), said once while such a row is in view. */
 const countsUnrecorded = computed(() => anliegenCountsUnrecordedDe(matched.value))
+/* A Volksbegehren on which no Stellungnahme was possible yet: the Vorlage's sentence, once. */
+const statementsImpossible = computed(() => anliegenStatementsImpossibleDe(matched.value))
 
 useSeoMeta({
   title: ANLIEGEN_LIST_DE.title,
@@ -372,6 +375,7 @@ useSeoMeta({
         <GapNote v-for="line in topicUnknownLines" :key="line" :text="line" class="text-sm text-ink-muted" />
         <!-- What the source never holds, after what failed just now. -->
         <GapNote v-for="line in countsUnrecorded" :key="line" :text="line" class="text-sm text-ink-muted" />
+        <GapNote v-for="line in statementsImpossible" :key="line" :text="line" class="text-sm text-ink-muted" />
         <GapNote v-if="volksbegehrenBefore" :text="volksbegehrenBefore" class="text-sm text-ink-muted" />
         <GapNote v-if="beforeList" kind="outOfScope" class="text-sm text-ink-muted">
           {{ beforeList.lead }}
