@@ -91,9 +91,11 @@ function pageLines(page: string): string[] {
    des § 8 Abs. 2 des NÖ Bestattungsgesetzes 2007, LGBl. 9480 in der
    Fassung LGBl. Nr. 104/2025, verordnet:", „… LGBl. Nr. 81/2022
    verordnet:"): until 13.12.2026 none of its ten cached drafts had a law
-   text, nine have one now (`corpus:eu-laender`; every other Land's
-   reading unchanged). */
-export const ENACTING_RE = /(?:Landtag(?: von (?:Kärnten|Niederösterreich)| Steiermark)? hat (?:am [^:]{1,60} )?beschlossen|wird verordnet):?$|[,\d] verordnet:$/
+   text, all ten have one now, the tenth through `enactingLineOf`
+   (`corpus:eu-laender`; every other Land's reading unchanged). The dated
+   form only with its colon: „Der Landtag hat am 5. Mai 2024 beschlossen"
+   at a line's end in prose is no clause (no cached line moves). */
+const ENACTING_RE = /(?:Landtag(?: von (?:Kärnten|Niederösterreich)| Steiermark)? hat (?:beschlossen:?|am [^:]{1,60} beschlossen:)|wird verordnet:?)$|[,\d] verordnet:$/
 
 /**
  * The line of the enacting clause, or -1. A clause the PDF wraps before its

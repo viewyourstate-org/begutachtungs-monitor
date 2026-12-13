@@ -348,6 +348,8 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     }
     // A clause's word inside the text is none: the line must end in it.
     expect(lawBlocksFromPdfPages([page('Die Behörde hat verordnet: das Folgende', '1. § 1 entfällt.')])).toBeNull()
+    // A dated decision in prose, wrapped at its verb, is none: the dated clause ends in its colon.
+    expect(lawBlocksFromPdfPages([page('Der Landtag hat am 5. Mai 2024 beschlossen', 'die Landesregierung aufzufordern, das Folgende zu prüfen.', '1. § 1 entfällt.')])).toBeNull()
   })
 
   // NÖ's tenth (13.12.2026, the Totenbeschau-Vergütungsverordnung): the PDF

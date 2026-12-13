@@ -229,6 +229,15 @@ describe('proseActSentences — which act, from the prose', () => {
     // bgld-c372f0ea…
     expect(celexes('Die Durchführung einer Verhältnismäßigkeitsprüfung gemäß den Vorgaben des Burgenländischen EU-Berufsangelegenheitengesetzes bzw. der Richtlinie 2018/958/EU über eine Verhältnismäßigkeitsprüfung vor Erlass neuer Berufsreglementierungen, ABl. Nr. L 173 vom 09.07.2018 S. 25, war nicht erforderlich, da die vorgeschlagene Regelung weder die Aufnahme noch die Ausübung eines reglementierten Berufs betrifft.')).toEqual([])
   })
+
+  it('names nothing from the law in force or from an EU act that speaks of itself (review, 13.12.2026)', () => {
+    expect(celexes('Der Entwurf passt Begriffe an, da die Richtlinie (EU) 2018/2001 im K-EG bereits umgesetzt ist.')).toEqual([])
+    expect(celexes('Die unmittelbar anwendbare Verordnung (EU) 2023/1115 verpflichtet die Mitgliedstaaten; gemäß Art. 5 dieser Verordnung (EU) 2023/1115 sind Kontrollen vorzusehen.')).toEqual([])
+    expect(celexes('Die Kommission hat den Entwurf einer Richtlinie vorgelegt; die Richtlinie (EU) 2024/1275 ist bis 2026 umzusetzen.')).toEqual([])
+    // The draft's own Verordnung and „Entwurf eines Gesetzes" still speak of the draft.
+    expect(celexes('Mit dieser Verordnung wird die Richtlinie (EU) 2024/1275 umgesetzt.')).toEqual([['32024L1275']])
+    expect(celexes('Der Entwurf eines Gesetzes dient der Umsetzung der Richtlinie (EU) 2024/1275.')).toEqual([['32024L1275']])
+  })
 })
 
 describe('the prose road names the sentence\'s acts (readLandEu)', () => {
@@ -248,6 +257,16 @@ describe('the prose road names the sentence\'s acts (readLandEu)', () => {
     expect(read.actsSource).toBe('erlaeuterungen')
     expect(read.sources).toEqual([{ label: 'Erläuterungen', url: erlUrl }])
     expect([...read.base]).toEqual(['32018L2001'])
+  })
+
+  it('credits the Erläuterungen for acts from the prose, also beside a Vorblatt statement that decided nothing', () => {
+    const vorblattUrl = 'https://example.at/vorblatt.pdf'
+    const base = input('Durch den vorliegenden Entwurf wird die Richtlinie (EU) 2024/1233 umgesetzt.')
+    const pages = new Map([[vorblattUrl, ['Vorblatt\nVerhältnis zu den Rechtsvorschriften der Europäischen Union:\nSiehe die Ausführungen in den Erläuterungen.']]])
+    const read = readLandEu({ ...base, land: 'bgld', documents: [...base.documents, { title: 'Vorblatt', url: vorblattUrl }], pages })
+    expect([read.decision.source, read.found?.label, read.found?.statement.cls]).toEqual(['erlaeuterungen', 'Vorblatt', 'freitext'])
+    expect(read.named.map((a) => a.celex)).toEqual(['32024L1233'])
+    expect(read.sources).toEqual([{ label: 'Vorblatt', url: vorblattUrl }, { label: 'Erläuterungen', url: erlUrl }])
   })
 
   it('keeps the fact and names no act where the sentence gives only a short name', () => {

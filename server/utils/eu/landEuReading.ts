@@ -122,6 +122,9 @@ export function readLandEu(input: LandEuInput, isNew?: (celex: string) => boolea
   const hinweise = allowed && input.explanations.available ? entryHinweise(input.explanations.particular) : []
   const fromEntries = uniqueActs(hinweise.map((h) => h.acts))
   const named = uniqueActs([fromStatement, fromProse, fromLaw, fromEntries])
+  // Acts from the prose credit the Erläuterungen even where a statement in words of its own,
+  // which decided nothing, was cited first (a Vorblatt's „freitext").
+  if (fromProse.length) cite('Erläuterungen', input.explanations.url)
   if (fromLaw.length) cite('Entwurf', input.draft.url)
   const known = new Set([...fromStatement, ...fromLaw].map((a) => a.celex))
   if (fromEntries.some((a) => !known.has(a.celex))) cite('Erläuterungen', input.explanations.url)

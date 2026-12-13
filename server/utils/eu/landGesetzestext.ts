@@ -34,7 +34,7 @@
  * Wien with a Vorblatt between, whose EU section reads „Es werden folgende
  * Rechtsakte … umgesetzt" — and prose must never become a law-text act. The
  * part runs from the promulgation clause („Der Oö. Landtag hat
- * beschlossen:", „… wird verordnet:"; `ENACTING_RE`, or the title „Gesetz
+ * beschlossen:", „… wird verordnet:"; `enactingLineOf`, or the title „Gesetz
  * vom …" where a draft leaves the clause out, as the block reader takes
  * it) to the first line that opens what follows a law: the Erläuterungen'
  * title (`TITLE_RE`, `AFTER_LAW_RE`), a Textgegenüberstellung or a Vorblatt

@@ -174,7 +174,7 @@ export function statementActs(statement: LandEuStatement | null): EuAct[] {
   return uniqueActs(enumerations.map((e) => parseEuActCitations(e, { implemented: true })))
 }
 
-/** The fact for a Land's draft, and whether its acts may be named. */
+/** The fact for a Land's draft, and whether the statement's and the law text's acts may be named. */
 export interface LandMarkerDecision extends MarkerDecision {
   /** False on the prose road (D5): there the statement's and the law text's acts are not named; the prose's own sentence may name one (`proseActSentences`). */
   actsAllowed: boolean
@@ -198,7 +198,8 @@ export interface LandMarkerDecision extends MarkerDecision {
  * lost a fact the general part's prose had given them. So an unknown
  * statement is read with the prose reader (`readExplanationsEuSignal`):
  * first itself — then it still speaks as the headed statement and may name
- * acts —, then the whole general part, by rule D5, naming none. A
+ * acts —, then the whole general part (D5), whose acts the page names only from
+ * the sentence that says the draft implements them (`proseActSentences`). A
  * statement the classifier reads as a no (`frei-nein`, `nicht-eu`) stays
  * one, whatever the prose around it says.
  */
@@ -274,7 +275,11 @@ export function entryHinweise(particular: readonly { heading: string; text: read
  * „wird … entsprochen", „Rechnung tragen", „erfüllen die Vorgaben des",
  * „resultiert aus".
  */
-const IMPLEMENTING = /umgesetzt|umzusetzen|\bUmsetzung\s+(?:der|des|von|einer)\b|\bsetz(?:t|en)\b[^;]{0,160}?\bum\b|entsprochen|Rechnung\s+(?:zu\s+)?tragen|\bVorgaben\s+(?:des|der|gemäß)(?![\wäöüß])|resultiert\s+aus/
+const IMPLEMENTING_VERBS = [
+  String.raw`umgesetzt|umzusetzen|\bUmsetzung\s+(?:der|des|von|einer)\b|\bsetz(?:t|en)\b[^;]{0,160}?\bum\b`,
+  String.raw`entsprochen|Rechnung\s+(?:zu\s+)?tragen|resultiert\s+aus`,
+]
+const IMPLEMENTING = new RegExp([...IMPLEMENTING_VERBS, String.raw`\bVorgaben\s+(?:des|der|gemäß)(?![\wäöüß])`].join('|'))
 
 // ---------------------------------------------------------------------------
 // The prose road: which act, from the sentence in which the draft says it
@@ -286,12 +291,14 @@ const IMPLEMENTING = /umgesetzt|umzusetzen|\bUmsetzung\s+(?:der|des|von|einer)\b
  * Regelungen", „Mit der nunmehr vorliegenden Novelle". A bare „Novelle" is
  * none: „gemeinsam mit der nachfolgenden Novelle zur Bgld. Bauverordnung,
  * mit der die Richtlinie (EU) 2024/1275 … umgesetzt werden soll" is another
- * draft (bgld-7652ffc5…, 13.12.2026).
+ * draft (bgld-7652ffc5…, 13.12.2026). Nor is an EU act: „gemäß Art. 5
+ * dieser Verordnung (EU) 2023/1115", „der Entwurf einer Richtlinie".
  */
+const NO_EU_ACT = String.raw`(?!\s*\((?:EU|EG|EWG)\))`
 const DRAFT_SELF = new RegExp([
-  String.raw`\b(?:vorliegende|vorgeschlagene|gegenständliche)[nrsm]?\s+(?:[\wäöüß-]+\s+)?(?:Landes)?(?:[Gg]esetz|[Vv]erordnung|[\wäöüß-]*[Nn]ovelle|[Ee]ntwurf|Regelung|Bestimmung|Änderung|[\wäöüß-]*[Vv]orhaben)`,
-  String.raw`\bdiese[mrsn]?\s+(?:Landes)?(?:[Gg]esetz|[Vv]erordnung|[Nn]ovelle|[Ee]ntwurf)`,
-  String.raw`\b(?:Gesetz(?:es)?|Verordnungs)?[Ee]ntwurf(?:e?s)?\b`,
+  String.raw`\b(?:vorliegende|vorgeschlagene|gegenständliche)[nrsm]?\s+(?:[\wäöüß-]+\s+)?(?:Landes)?(?:[Gg]esetz|[Vv]erordnung|[\wäöüß-]*[Nn]ovelle|[Ee]ntwurf|Regelung|Bestimmung|Änderung|[\wäöüß-]*[Vv]orhaben)${NO_EU_ACT}`,
+  String.raw`\bdiese[mrsn]?\s+(?:Landes)?(?:[Gg]esetz|[Vv]erordnung|[Nn]ovelle|[Ee]ntwurf)${NO_EU_ACT}`,
+  String.raw`\b(?:Gesetz(?:es)?|Verordnungs)?[Ee]ntwurf(?:e?s)?\b(?!\s+(?:einer|eines)\s+(?:Richtlinie|Beschlusses|Verordnung\s*\((?:EU|EG)\)|[Dd]elegierten|Durchführungs))`,
 ].join('|'))
 
 /**
@@ -301,9 +308,15 @@ const DRAFT_SELF = new RegExp([
  * 2018/958/EU … war nicht erforderlich, da die vorgeschlagene Regelung …"
  * (bgld-c372…) is no implementation —, and a Verordnung's „Durchführung".
  */
-const PROSE_IMPLEMENTING = /umgesetzt|umzusetzen|\bUmsetzung\s+(?:der|des|von|einer)\b|\bsetz(?:t|en)\b[^;]{0,160}?\bum\b|entsprochen|Rechnung\s+(?:zu\s+)?tragen|resultiert\s+aus/
+const PROSE_IMPLEMENTING = new RegExp(IMPLEMENTING_VERBS.join('|'))
 /** The past: „Inhalt dieses Gesetzes war die Umsetzung der Richtlinie 2005/36/EG" (bgld-d6036…) — what an earlier law did. */
 const PAST = /\b(?:war|waren)\b/
+/**
+ * The law in force: „… da die Richtlinie (EU) 2018/2001 im K-EG bereits
+ * umgesetzt ist" — coverage that already exists, one of D5's three wrong
+ * classes. „bereits … umgesetzt" and the state passive „umgesetzt ist/sind".
+ */
+const IN_FORCE = /\bbereits\b[^.;]{0,160}?\b(?:umgesetzt|entsprochen)\b|\b(?:umgesetzt|entsprochen)\s+(?:ist|sind)\b/
 
 /** One sentence of the general part that names, for the draft itself, the act it implements. */
 export interface ProseActSentence {
@@ -330,9 +343,10 @@ export interface ProseActSentence {
  * `ERL_DURCHFUEHRUNG`), it speaks of the draft itself (`DRAFT_SELF`), and
  * it cites the act by its number. Past tense and sentences about other
  * laws are blanked first (`withoutForeignSignals`), a sentence in „war"
- * is skipped (`PAST`),
- * an act in another act's title is left out (`implemented`), and a base act
- * cited „idF" keeps no deadline (D4a, `baseActsOf` over these sentences).
+ * (`PAST`) or about the law in force (`IN_FORCE`) is skipped, an EU act is
+ * never the draft speaking of itself, an act in another act's title is
+ * left out (`implemented`), and a base act cited „idF" keeps no deadline
+ * (D4a, `baseActsOf` over these sentences).
  * A short name („Whistleblowing-Richtlinie", ktn-37305-2025-1) or a
  * sentence about the law in force („In Umsetzung von Art. 19 … besteht in
  * § 17 K-HSchG …") names nothing: the act stays unnamed, never guessed.
@@ -343,7 +357,7 @@ export function proseActSentences(general: readonly ExplanationsPassageText[]): 
     for (const paragraph of [...(passage.heading ? [passage.heading] : []), ...passage.text]) {
       for (const sentence of sentencesOf(withoutForeignSignals(paragraph).replace(/\s+/g, ' ').trim())) {
         if (!PROSE_IMPLEMENTING.test(sentence) && !ERL_DURCHFUEHRUNG.test(sentence)) continue
-        if (!DRAFT_SELF.test(sentence) || PAST.test(sentence)) continue
+        if (!DRAFT_SELF.test(sentence) || PAST.test(sentence) || IN_FORCE.test(sentence)) continue
         const acts = parseEuActCitations(sentence, { implemented: true })
         if (acts.length) out.push({ text: sentence, acts })
       }

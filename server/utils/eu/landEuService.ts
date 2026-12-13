@@ -12,8 +12,9 @@
  *  - WHICH: the statement's own acts where it names them (Oberösterreich's
  *    section V, Burgenland's Vorblatt), the law text — its blocks and its
  *    quoted hint Ziffern (`landGesetzestext.ts`) — and Oberösterreich's
- *    „Umsetzungshinweis:" per provision (`entryHinweise`). Never from the
- *    prose road.
+ *    „Umsetzungshinweis:" per provision (`entryHinweise`). On the
+ *    prose road only from the sentence that says the draft implements the
+ *    act (`proseActSentences`, 13.12.2026).
  *  - UNTIL WHEN: the Cellar, through the Bund's cached door
  *    (`cellarService.ts`) — one entry per CELEX for both.
  *  - WHETHER AN ACT IS NEW (D4): the Land's consolidated law in force on
