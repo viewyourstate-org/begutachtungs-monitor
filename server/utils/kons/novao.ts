@@ -3719,7 +3719,7 @@ function splitMoved(part: string): string[] {
  * designators below the § with their own number, the joins between them, and
  * the vocabulary of a place inside a unit. Any other word ends the address.
  */
-const MENTION_TOKEN_RE = new RegExp(String.raw`(?<sign>§§?)|(?<comp>(?<![\p{L}])(?:Abs(?:\.|atz)|Z(?:iff(?:er)?)?)\s*\d+[a-z]*(?![\p{L}\p{N}])|(?<![\p{L}])lit(?:\.|era)\s*[a-z]{1,2}(?![\p{L}\p{N}]))|(?<num>${PARAGRAPH_NUMBER}(?![\p{N}]))|(?<join>,|(?<![\p{L}])(?:und|sowie|oder|bis)(?![\p{L}]))|(?<word>\p{L}[\p{L}-]*\.?)`, 'gu')
+const MENTION_TOKEN_RE = new RegExp(String.raw`(?<sign>§§?)|(?<comp>(?<![\p{L}])(?:Abs(?:\.|atz)|Z(?:iff(?:er)?)?)\s*\d+[a-z]*(?![\p{L}\p{N}])|(?<![\p{L}])lit(?:\.|era)\s*(?:[a-z]{1,2}|\d+[a-z]?)(?![\p{L}\p{N}]))|(?<num>${PARAGRAPH_NUMBER}(?![\p{N}]))|(?<join>,|(?<![\p{L}])(?:und|sowie|oder|bis)(?![\p{L}]))|(?<word>\p{L}[\p{L}-]*\.?)`, 'gu')
 /** The words that may stand inside an address without ending it: „§§ 46 Abs. 3 zweiter Satz und 213", „§§ 21 samt Überschrift und 22". */
 const ADDRESS_WORD_RE = new RegExp(`^(?:${ORDINAL_WORD}[rnsm]?|S[äa]tze?s?|Halbsatz(?:es)?|Einleitungs(?:satz|teil)|Schluss(?:satz|teil)|samt|Überschrift(?:en)?|jeweils|der|des|die|den|dem|im|in|zu|zum)$`, 'iu')
 /**
@@ -3826,6 +3826,7 @@ function signedParagraphs(masked: string, once = false): string[] {
   /** The number of the last § read, and whether the component behind it was an Absatz. */
   let lastPara: number | null = null
   let underAbsatz = false
+  let underNumberedLitera = false
   const add = (id: string): void => {
     const run = rangeFrom === null ? null : (expandRange(rangeFrom, id) ?? letteredRun(rangeFrom, id))
     for (const between of run ?? [id]) out.push(`§ ${between}`)
@@ -3856,7 +3857,11 @@ function signedParagraphs(masked: string, once = false): string[] {
       // Only behind an Absatz — the Ziffern of a definitions § run far above
       // its number („§§ 2 Z 5, 12 und 19").
       const ascending = plural && state === 'comp' && underAbsatz && lastPara !== null && Number.parseInt(g.num, 10) > lastPara
-      if (state === 'start' || state === 'para' || (plural && state === 'word') || ownComponent || ascending) {
+      // „§§ 25 lit. 1, 26 und 27": behind a Litera numbered with a figure a
+      // figure may be a Litera or a §. Counted as a §, a line the grammar
+      // reads as Literae is refused for the § it did not carry.
+      const behindNumberedLitera = plural && state === 'comp' && underNumberedLitera
+      if (state === 'start' || state === 'para' || (plural && state === 'word') || ownComponent || ascending || behindNumberedLitera) {
         add(g.num)
         state = 'para'
       } else {
@@ -3868,6 +3873,7 @@ function signedParagraphs(masked: string, once = false): string[] {
     if (g.comp) {
       state = 'comp'
       underAbsatz = /^Abs/.test(g.comp)
+      underNumberedLitera = /^lit\S*\s*\d/.test(g.comp)
       rangeFrom = null
       continue
     }

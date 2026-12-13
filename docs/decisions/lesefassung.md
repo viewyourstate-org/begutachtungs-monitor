@@ -120,10 +120,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   „ein Punkt gesetzt. Das nachfolgende Wort ‚oder' entfällt." inserted
   „oder". Over the 97,093 distinct instruction lines of the harness cache,
   55 now carry the comma and 12 are refused that ran without it.
-- **An address keeps every level it names** (13.12.2026): „lit. 7" is the
-  Litera 7, not the Absatz above it („§ 18 Abs. 2 lit. 7 lautet:" had
-  replaced the whole Absatz, Kärntner Bauproduktegesetz). A Litera the law
-  does not have is refused.
+- **An address keeps every level it names** (13.12.2026, `LIT_RE` and
+  `siblingsAfter` in `kons/novao.ts`): „lit. 7" is the Litera 7, not the
+  Absatz above it („§ 18 Abs. 2 lit. 7 lautet:" had replaced the whole
+  Absatz, Kärntner Bauproduktegesetz). A Litera the law does not have is
+  refused. In a list of §§ a figure behind such a Litera may be a Litera
+  or a §: „§§ 25 lit. 1, 26 und 27" is read as Literae, and the count of
+  §§ (next entry) takes 26 and 27 as §§ and refuses the line.
 - **Every § an address names is carried by an operation, or the clause is
   refused** (13.12.2026, `unreadParagraphs` in `kons/novao.ts`). The §§ are
   counted a second time off the words, by the reader the gate uses, and a §

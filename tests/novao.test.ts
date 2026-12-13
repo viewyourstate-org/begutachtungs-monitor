@@ -1679,6 +1679,13 @@ describe('an address list read only in part is refused (13.12.2026)', () => {
     expect(parsed.reason).toMatch(/Adresse nur zum Teil gelesen/)
   })
 
+  it('counts a bare number behind a Litera numbered with a figure as a §, and refuses a list read as Literae', () => {
+    const parsed = parseInstruction('In den §§ 25 lit. 1, 26 und 27 wird jeweils das Wort "A" durch das Wort "B" ersetzt.')
+    expect(parsed).toMatchObject({ ops: [], reason: 'Adresse nur zum Teil gelesen: § 26, § 27 ohne Operation' })
+    // Behind a single §, the figures are the Literae they read as.
+    expect(parseInstruction('In § 18 Abs. 2 lit. 7 und 8 wird jeweils das Wort "A" durch das Wort "B" ersetzt.').ops.map((o) => [opAddress(o)!.lit, opAddress(o)!.siblings])).toEqual([['7', ['8']]])
+  })
+
   // Bund lines of the harness cache that ran on part of what they name.
   it('refuses the shapes the address readers passed over', () => {
     const refused = (line: string) => expect(parseInstruction(line).reason).toMatch(/Adresse nur zum Teil gelesen/)
