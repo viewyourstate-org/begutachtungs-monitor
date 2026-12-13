@@ -332,7 +332,8 @@ const R = {
   byTitle: 'Suche über den Titel',
   // Steiermark and Vorarlberg print Word's tracked changes: one text in one column, what
   // the draft adds in one colour and what it deletes in another (a survey of eight of
-  // their documents, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`).
+  // their documents, 24.11.2026; Vorarlberg's also in the head of `vorarlberg.ts`). The
+  // monitor reads Vorarlberg's since 13.12.2026, the Steiermark's not yet.
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
   prose: 'meist im Fließtext',
   lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
@@ -504,7 +505,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     frist: ['partial', R.noStart],
     way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
     kundmachung: ['publishedNone', `das Gesetzblatt steht ${R.vbgProject}`],
-    tgu: ['publishedNone', R.oneTextColoured],
+    // Read since 13.12.2026, by its colours and rules (`landTguColour.ts`, `READ_TGU`); a § in
+    // which a third colour marks another draft's changes is withheld and named on the page.
+    tgu: ['published', R.oneTextColoured],
     texts: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
     statements: ['publishedNone', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
   },

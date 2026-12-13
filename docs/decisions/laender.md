@@ -232,7 +232,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   but something is struck. A hue's side is the rule it keeps to; its rule
   must touch the character. A third colour (Vorarlberg's green: another
   draft's changes) withholds the § as `foreign`. The Steiermark's form reads
-  the same way in tests and stays off while PALLAST blocks the monitor.
+  the same way in tests; its reader stays off (`READ_TGU`) until its
+  documents are measured through PALLAST's interface as Vorarlberg's were.
 - **Oberösterreich's marks are read where the page puts each letter**
   (20.11.2026, `landTguPdf.ts` `textState`, `landTgu.ts` `placedCentres`).
   A run's width shared out over its glyphs put a letter after a space up

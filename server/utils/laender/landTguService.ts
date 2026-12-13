@@ -503,6 +503,8 @@ export function hasTgu(land: LandCode, documents: readonly LandDocument[]): bool
   return land === 'w' || documents.some((d) => isDraftTgu(d.title))
 }
 const READ_TGU: Partial<Record<LandCode, (detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf?: BytesReader) => Promise<TguRead | string>>> = { ktn: readKaernten, ooe: readOoe, sbg: readSalzburg, t: readTirol, vbg: readVorarlberg, w: readWien }
+/** The Länder whose Textgegenüberstellung the monitor reads; `/datenlage` may not call theirs unread (`tests/datenlageTguReaders.test.ts`). */
+export const TGU_READ_LANDS = Object.keys(READ_TGU) as readonly LandCode[]
 const LAW_LABEL: Record<LandCode, string> = { bgld: 'Burgenländisches Landesrecht', ktn: 'Kärntner Landesrecht', noe: 'NÖ Landesrecht', ooe: 'Oö. Landesrecht', sbg: 'Salzburger Landesrecht', stmk: 'Steiermärkisches Landesrecht', t: 'Tiroler Landesrecht', vbg: 'Vorarlberger Landesrecht', w: 'Wiener Landesrecht' }
 
 const whole = (value: LandLawDiffResponse): Gathered<LandLawDiffResponse> => ({ value, complete: true })

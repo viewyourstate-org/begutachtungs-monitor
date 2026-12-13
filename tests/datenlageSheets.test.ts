@@ -199,7 +199,8 @@ describe('the legend and the fold of each sheet', () => {
     // Tirol's texts read whole since the Landtag's decided text is (12.12.2026): one „publishedPart" became „published".
     // The EU relation read whole in Kärnten, Tirol and Niederösterreich (13.12.2026): the act from
     // the prose's own sentence and Niederösterreich's law text, three „publishedPart" became „published".
-    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 41, partial: 21, none: 15, publishedNone: 14, derived: 6, publishedPart: 2, partialNone: 9, closed: 2 })
+    // Vorarlberg's Textgegenüberstellung read since 13.12.2026: one „publishedNone" became „published".
+    expect(counts(DATENLAGE_DRAFT_SHEET)).toEqual({ published: 42, partial: 21, none: 15, publishedNone: 13, derived: 6, publishedPart: 2, partialNone: 9, closed: 2 })
     // 11.12.2026: a limit by the monitor's own rule reads whole, a gap of the source moves to
     // the fill; „liest einen Teil“ and „liest es nicht“ name only work not done yet.
     expect(counts(DATENLAGE_EU_SHEET)).toEqual({ published: 3, partial: 3, publishedPart: 1, publishedNone: 1 })
