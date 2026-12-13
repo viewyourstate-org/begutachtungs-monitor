@@ -1,55 +1,56 @@
 /**
  * Which subscription a fetch of `/feed.xml` or `/kalender.ics` was for
- * (13.12.2026): the same counter as the page views, split by the address's
- * own options, so the count says which sources are followed — the Bund,
- * one ministry, Parliament's open items or one Land — and nothing about
- * who follows them.
+ * (13.12.2026): the same counter as the page views, split by subscription,
+ * so the count says which sources are followed — the Bund, one ministry,
+ * Parliament's open items or one Land — and nothing about who follows them.
  *
- * The key is built from the options the routes accept and nothing else:
- * `<klasse>:<quelle>` and, where the route takes one, `/<detail>` — the
- * ministry's code for the Bund (`?ressort=`), the half for Parliament
- * (`?art=`). Only answered requests are counted (`server/plugins/zaehlung.ts`),
- * and the routes answer an unknown source, ministry or half with a 404, so
- * a key names a subscription that exists. The one open vocabulary is the
- * ministry's code: any well-formed code answers, an empty calendar for a
- * quiet ministry. The day's cap (`ABOS_HOECHSTENS` in `tag.ts`) bounds it.
+ * THE ROUTE NAMES THE SUBSCRIPTION, not the counter. Each route sets the key
+ * (`merkeAbo`) from what it has already checked and resolved, and the
+ * plugin (`server/plugins/zaehlung.ts`) reads it from the event. A second
+ * reading of the address in the counter would have to follow every option
+ * a route learns, and a ministry's code cannot be checked from the address
+ * at all: any well-formed code answers, an empty feed for a quiet ministry.
+ * Only the route knows whether the code named a ministry of the period
+ * (`scopeToRessort` found its name); a code that did not is written as
+ * `bund/andere`, so no word from an address reaches the day file, and the
+ * keys stay a closed set: about thirty, bounded by the period's ministries.
  *
+ * The key is `<klasse>:<quelle>` and, where the route takes one,
+ * `/<detail>`: the ministry's code for the Bund, the half for Parliament.
  * The per-draft deadline files (`frist-kalender`) are not split: the key
  * would name the draft, and the count never says which draft someone
  * follows (`klassen.ts`).
  */
-import { LAND_CODES } from '#shared/utils/laender'
-import { firstQueryValue } from '#shared/utils/queryParams'
-import { VORLAGEN_FEED_PARTS } from '../feeds'
-import { RESSORT_RE } from '../ressortScope'
-import type { Klasse } from './klassen'
+import type { H3Event } from 'h3'
+import type { LandCode } from '#shared/types'
+import type { VorlagenFeedPart } from '../feeds'
 
-export type AboKlasse = Extract<Klasse, 'feed' | 'kalender'>
+export type AboArt = 'feed' | 'kalender'
 
-export function istAboKlasse(klasse: Klasse): klasse is AboKlasse {
-  return klasse === 'feed' || klasse === 'kalender'
+/** A ministry's code the route did not find in the period's drafts. */
+export const ANDERES_MINISTERIUM = 'andere'
+
+export type AboQuelle =
+  | { quelle: 'bund'; ressort?: { code: string; bekannt: boolean } }
+  | { quelle: 'parlament'; art?: VorlagenFeedPart }
+  | { quelle: LandCode }
+
+export function aboSchluessel(art: AboArt, abo: AboQuelle): string {
+  if (abo.quelle === 'bund') {
+    if (!abo.ressort) return `${art}:bund`
+    return `${art}:bund/${abo.ressort.bekannt ? abo.ressort.code.toUpperCase() : ANDERES_MINISTERIUM}`
+  }
+  if (abo.quelle === 'parlament') return abo.art ? `${art}:parlament/${abo.art}` : `${art}:parlament`
+  return `${art}:${abo.quelle}`
 }
 
-/**
- * The subscription key of an answered fetch, read as the routes read the
- * address (`feedSourceOf`, `feed.xml.get.ts`, `kalender.ics.get.ts`): an
- * option a route ignores is ignored here too (`?art=` outside Parliament).
- * Null for options no route answers, which only a request the routes
- * refused can carry; such a request is not counted at all.
- */
-export function aboSchluessel(klasse: AboKlasse, query: Record<string, unknown>): string | null {
-  const quelle = firstQueryValue(query.quelle) ?? 'bund'
-  const ressort = firstQueryValue(query.ressort)
-  if (quelle === 'bund') {
-    if (ressort === undefined) return `${klasse}:bund`
-    return RESSORT_RE.test(ressort) ? `${klasse}:bund/${ressort.toUpperCase()}` : null
-  }
-  if (ressort !== undefined) return null
-  if (quelle === 'parlament') {
-    if (klasse !== 'feed') return null
-    const art = firstQueryValue(query.art)
-    if (art === undefined) return 'feed:parlament'
-    return (VORLAGEN_FEED_PARTS as readonly string[]).includes(art) ? `feed:parlament/${art}` : null
-  }
-  return (LAND_CODES as readonly string[]).includes(quelle) ? `${klasse}:${quelle}` : null
+/** Called by the route once it has checked the address, before it answers. */
+export function merkeAbo(event: H3Event, art: AboArt, abo: AboQuelle): void {
+  event.context.zaehlAbo = aboSchluessel(art, abo)
+}
+
+/** The key the route set, or null for any other request. */
+export function gemerktesAbo(event: H3Event): string | null {
+  const key: unknown = event.context.zaehlAbo
+  return typeof key === 'string' ? key : null
 }

@@ -270,21 +270,27 @@ an entry holds, and the other areas: `docs/decisions.md`.
   cut short (a rule, not a date, so a copy drops its own). A referring host
   is shown only from five visits, summed over the whole history.
 - **Feed and calendar fetches are counted per subscription too**
-  (13.12.2026, maintainer; `server/utils/zaehlung/abos.ts`). The key is
-  built from the address's own options, source, ministry and Parliament's
-  half, which the routes check, never from free text; the per-draft
-  deadline files are not split, since the key would name the draft. A
-  ministry is named on `/zugriffe` only when `/abonnieren` offers its
-  code, so a code made up in an address stays under „andere Ministerien".
-  The days before hold the two totals alone and are not split after the
-  fact: nothing per request was kept to split them from. Fetches count
-  apps, not people, so beside them stands the one subscriber figure there
-  is: what a listed feed service (Feedly, Inoreader, …) states in its user
-  agent, kept per service, subscription and day as the day's largest
-  number (`abonnentenLautDienst`). A service fetches once for all its
-  users and counts as a program, so its subscribers are otherwise
-  invisible. Rejected: reading a subscriber count from the fetches
-  themselves (distinct addresses or apps), which needs exactly the
+  (13.12.2026, maintainer; `server/utils/zaehlung/abos.ts`). The route
+  names the subscription once it has checked the address: source,
+  ministry, Parliament's half. A ministry's code is kept only when the
+  route found the ministry in the period's drafts; any other well-formed
+  code, which the routes answer with an empty feed, is written as
+  `bund/andere`, so no word from an address reaches the day file and the
+  keys stay a closed set. The per-draft deadline files are not split,
+  since the key would name the draft. The days before hold the two totals
+  alone and are not split after the fact: nothing per request was kept
+  to split them from. Fetches count apps, not people, so beside them
+  stands the one subscriber figure there is: what a listed feed service
+  (Feedly, Inoreader, …) states in its user agent. Such a service counts
+  as a program, whatever its user agent says. Its statements are kept per
+  service, subscription and day, and the day's figure is their median:
+  anyone can claim a figure in a user agent, and a few forged statements
+  do not move the median where the largest figure would take the one
+  forged; the page says the figure cannot be checked. Known limit: a
+  service that fetches two addresses of one subscription (`/feed.xml`
+  and `/feed.xml?quelle=bund`) states two figures under one key, and the
+  median takes one of them. Rejected: reading a subscriber count from the
+  fetches themselves (distinct addresses or apps), which needs exactly the
   per-request identity the count refuses.
 - **Feedback to the monitor is read once and published only as a rewrite**
   (30.11.2026, maintainer; `shared/utils/siteFeedback.ts`,

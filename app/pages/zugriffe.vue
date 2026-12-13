@@ -29,6 +29,7 @@ import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import { formatDateDe, formatDateTimeDe, formatDateWeekdayDe, formatNumberDe } from '#shared/utils/format'
 import { BUND_PATH, EU_PATH, EU_VORHABEN_PATH, LAENDER_PATH, WEGE_PATH } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
+import { SUBSCRIBE_DE } from '~/utils/subscribe'
 import { TABLE, TABLE_BODY, TABLE_HEAD, TABLE_HEAD_CELL, TD, TH } from '~/utils/table'
 
 usePageSeo({
@@ -58,23 +59,30 @@ const nachQuelle = usePagedList(() => data.value?.nachQuelle.zeilen ?? [], SEITE
 
 /**
  * A subscription's name in „Welche Abonnements abgerufen werden"
- * (13.12.2026): what is subscribed, then whose. The server names a
- * ministry only when `/abonnieren` offers it (`aboZeile`).
+ * (13.12.2026): what is subscribed, in the words of the rows above
+ * (`KLASSE_NAME`), then whose, in the words of `/abonnieren`
+ * (`SUBSCRIBE_DE`). A ministry the route did not know stands as
+ * „unbekanntes Ministerium"; one `/abonnieren` has no name for, by its code.
  */
-const ABO_ART_NAME: Record<ZugriffeAbo['art'], string> = { feed: 'RSS-Feed', kalender: 'Kalender' }
-const PARLAMENT_TEIL_NAME: Record<string, string> = { regierungsvorlagen: 'Regierungsvorlagen', antraege: 'Anträge' }
+const ABO_ART_NAME: Record<ZugriffeAbo['art'], string> = { feed: 'RSS-Feed', kalender: 'Fristen-Kalender' }
 
 function aboName(row: ZugriffeAbo): string {
   const wessen = (() => {
-    if (row.quelle === 'bund') return row.teil ?? 'Bund, alle Ministerien'
-    if (row.quelle === 'parlament') return row.teil ? `Parlament, ${PARLAMENT_TEIL_NAME[row.teil] ?? row.teil}` : 'Parlament'
-    if (row.quelle === 'andere') return 'andere Ministerien'
+    if (row.quelle === 'bund') {
+      if (row.teil === null) return 'Bund, alle Ministerien'
+      if (row.teil === 'andere') return 'unbekanntes Ministerium'
+      return row.ministerium ?? row.teil
+    }
+    if (row.quelle === 'parlament') {
+      if (row.teil === 'regierungsvorlagen' || row.teil === 'antraege') return `Parlament, ${SUBSCRIBE_DE[row.teil]}`
+      return 'Parlament'
+    }
     return LAND_NAME[row.quelle as keyof typeof LAND_NAME] ?? row.quelle
   })()
   return `${ABO_ART_NAME[row.art]}: ${wessen}`
 }
 
-const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds stehen bis dahin unter „andere Ministerien“.')
+const MINISTERIEN_GAP = gapDe('unavailable', 'die Namen der Ministerien. Ihre Feeds und Kalender stehen deshalb mit der Abkürzung des Ministeriums da.')
 
 /**
  * Names for the page classes of `server/utils/zaehlung/klassen.ts`. A class
@@ -300,9 +308,11 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
             </p>
             <p>
               Dienste wie Feedly oder Inoreader rufen einen Feed einmal für alle
-              ihre Nutzer ab und zählen deshalb als Programme, nicht als Abruf.
-              Manche nennen dabei, wie viele den Feed bei ihnen abonniert haben;
-              diese Zahl steht in der letzten Spalte.
+              ihre Nutzer ab und zählen deshalb als Programme. Manche nennen
+              dabei, wie viele den Feed bei ihnen abonniert haben. Die letzte
+              Spalte zeigt diese Zahl: die jüngste Angabe jedes Dienstes aus den
+              letzten sieben Tagen, über die Dienste zusammengezählt. Die Dienste
+              geben die Zahl selbst an; prüfen lässt sie sich nicht.
             </p>
             <GapNote v-if="!stats.nachQuelle.ministerienLesbar" :text="MINISTERIEN_GAP" class="mt-2 text-sm" />
             <p v-if="!stats.nachQuelle.zeilen.length">
@@ -317,14 +327,17 @@ const KLASSE_ENTFALLEN = new Set(['so-funktionierts', 'eu-wege'])
                   <tr>
                     <th scope="col" :class="[TH, TABLE_HEAD_CELL]">Abonnement</th>
                     <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Abrufe</th>
-                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Laut Feeddienst</th>
+                    <!-- Soft hyphens: four columns fit a phone only when the long heads may break. -->
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Pro&shy;gramme</th>
+                    <th scope="col" :class="[TH, TABLE_HEAD_CELL]" class="text-right">Abon&shy;nenten laut Feed&shy;dienst</th>
                   </tr>
                 </thead>
                 <tbody :class="TABLE_BODY" class="text-ink">
                   <tr v-for="row in nachQuelle.shown.value" :key="`${row.art}|${row.quelle}|${row.teil}`">
                     <th scope="row" :class="TD" class="text-left font-normal">{{ aboName(row) }}</th>
                     <td :class="TD" class="text-right">{{ formatNumberDe(row.aufrufe) }}</td>
-                    <td :class="TD" class="text-right text-ink-muted">
+                    <td :class="TD" class="text-right text-ink-muted">{{ formatNumberDe(row.bots) }}</td>
+                    <td :class="TD" class="text-right">
                       <template v-if="row.abonnenten !== null">{{ formatNumberDe(row.abonnenten) }}</template>
                       <template v-else><span aria-hidden="true">–</span><span class="sr-only">keine Angabe</span></template>
                     </td>

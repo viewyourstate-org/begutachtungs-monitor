@@ -30,7 +30,10 @@ const BOT_UA = new RegExp(
 export function istBot(userAgent: string | null | undefined): boolean {
   const ua = userAgent?.trim() ?? ''
   if (!ua) return true
-  return BOT_UA.test(ua)
+  // A feed service fetches once for all its users: a program, whether or not
+  // its user agent carries one of the words above (Inoreader's, Feedbin's
+  // and The Old Reader's do not).
+  return BOT_UA.test(ua) || aboDienst(ua) !== null
 }
 
 /**
@@ -59,10 +62,14 @@ export interface AbonnentenLautDienst {
   anzahl: number
 }
 
+function aboDienst(ua: string): string | null {
+  return ABO_DIENSTE.find(([, muster]) => muster.test(ua))?.[0] ?? null
+}
+
 /** The service and the subscribers it states, or null for any other user agent. */
 export function abonnentenLautDienst(userAgent: string | null | undefined): AbonnentenLautDienst | null {
   const ua = userAgent ?? ''
-  const dienst = ABO_DIENSTE.find(([, muster]) => muster.test(ua))?.[0]
+  const dienst = aboDienst(ua)
   if (!dienst) return null
   const m = ABONNENTEN_RE.exec(ua)
   return m ? { dienst, anzahl: Number(m[1]) } : null

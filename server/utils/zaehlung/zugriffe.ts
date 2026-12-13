@@ -4,7 +4,8 @@
  */
 import type { ZugriffeAbo, ZugriffeNachQuelle, ZugriffePayload, ZugriffeSeite, ZugriffeTag } from '#shared/types'
 import { KLASSEN, KLASSE_VORHER, type Klasse } from './klassen'
-import { ANDERE, utcTag, type Tagesstand } from './tag'
+import { ANDERES_MINISTERIUM } from './abos'
+import { ANDERE, angabeDesTages, utcTag, type Tagesstand } from './tag'
 
 export const ZUGRIFFE_HERKUNFT = 20
 /**
@@ -39,26 +40,24 @@ function rangiere(order: readonly Klasse[], counts: ReadonlyMap<string, number>)
     .map(({ klasse, aufrufe }) => ({ klasse, aufrufe }))
 }
 
-/** How far back a feed service's stated figure still counts: it states it on every fetch, several times a day. */
+/** How far back a feed service's figure still counts: it states it on every fetch, several times a day. */
 export const ABONNENTEN_TAGE = 7
 
 const DAY_MS = 86_400_000
 
 /**
- * A subscription key read back as a row's identity. A ministry's feed is
- * named only when `/abonnieren` offers its code (`ministerien`), so no code
- * made up in an address reaches the page; any other stands under `andere`.
+ * A subscription key (`aboSchluessel`) read back as a row's identity. The
+ * route wrote a ministry's code only after it found the ministry, so the
+ * code is shown where `/abonnieren` has no name for it (a ministry with no
+ * draft for twelve months), never a word from an address.
  */
-function aboZeile(key: string, ministerien: ReadonlyMap<string, string>): Pick<ZugriffeAbo, 'art' | 'quelle' | 'teil'> | null {
+function aboZeile(key: string, ministerien: ReadonlyMap<string, string>): Pick<ZugriffeAbo, 'art' | 'quelle' | 'teil' | 'ministerium'> | null {
   const m = /^(feed|kalender):([a-z]+)(?:\/(.+))?$/.exec(key)
   if (!m) return null
   const art = m[1] as ZugriffeAbo['art']
   const [quelle, teil] = [m[2]!, m[3] ?? null]
-  if (quelle === 'bund' && teil !== null) {
-    const name = ministerien.get(teil)
-    return name ? { art, quelle, teil: name } : { art, quelle: ANDERE, teil: null }
-  }
-  return { art, quelle, teil }
+  const ministerium = quelle === 'bund' && teil !== null && teil !== ANDERES_MINISTERIUM ? (ministerien.get(teil) ?? null) : null
+  return { art, quelle, teil, ministerium }
 }
 
 /**
@@ -82,21 +81,26 @@ function nachQuelle(
   const row = (key: string): ZugriffeAbo | null => {
     const id = aboZeile(key, names)
     if (!id) return null
-    const k = `${id.art}|${id.quelle}|${id.teil ?? ''}`
-    let r = rows.get(k)
-    if (!r) rows.set(k, (r = { ...id, aufrufe: 0, abonnenten: null }))
+    let r = rows.get(key)
+    if (!r) rows.set(key, (r = { ...id, aufrufe: 0, bots: 0, abonnenten: null }))
     return r
   }
   for (const d of split) for (const [key, z] of Object.entries(d.abos!)) {
     const r = row(key)
-    if (r) r.aufrufe += z.aufrufe
+    if (r) {
+      r.aufrufe += z.aufrufe
+      r.bots += z.bots
+    }
   }
-  // Each service's newest figure per subscription within the window, then summed per row.
+  // Each service's figure of its newest day within the window, then summed per row.
   const from = utcTag(new Date(today.getTime() - (ABONNENTEN_TAGE - 1) * DAY_MS))
   const newest = new Map<string, number>()
   for (const d of split) {
     if (d.tag < from) continue
-    for (const [k, n] of Object.entries(d.abonnenten)) newest.set(k, n)
+    for (const [k, angaben] of Object.entries(d.abonnenten)) {
+      const n = angabeDesTages(angaben)
+      if (n !== null) newest.set(k, n)
+    }
   }
   for (const [k, n] of newest) {
     const at = k.lastIndexOf('@')
@@ -104,8 +108,8 @@ function nachQuelle(
     if (r) r.abonnenten = (r.abonnenten ?? 0) + n
   }
   const zeilen = [...rows.values()]
-    .filter((r) => r.aufrufe > 0 || r.abonnenten !== null)
-    .sort((a, b) => b.aufrufe - a.aufrufe || (b.abonnenten ?? 0) - (a.abonnenten ?? 0))
+    .filter((r) => r.aufrufe + r.bots > 0 || r.abonnenten !== null)
+    .sort((a, b) => b.aufrufe - a.aufrufe || b.bots - a.bots || (b.abonnenten ?? 0) - (a.abonnenten ?? 0))
   return { seit: split[0]?.tag ?? null, zeilen, ministerienLesbar: ministerien !== null }
 }
 
@@ -126,7 +130,7 @@ export function fasseZusammen(
   days: readonly Tagesstand[],
   today: Date,
   /** Code to name of the ministries `/abonnieren` offers; null when they could not be read. */
-  ministerien: ReadonlyMap<string, string> | null = new Map(),
+  ministerien: ReadonlyMap<string, string> | null,
 ): ZugriffePayload {
   const byTag = new Map(days.map((d) => [d.tag, d]))
   const oldestTag = [...byTag.keys()].sort()[0]

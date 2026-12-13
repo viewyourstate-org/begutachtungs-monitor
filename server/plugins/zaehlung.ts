@@ -16,7 +16,7 @@
  * `NUXT_ZAEHLUNG_FLUSH_S` shortens the write interval for a test run.
  */
 import { clientKeyFromForwardedFor, isInProcessRequest, normalisedPath } from '../utils/http/rateLimit'
-import { aboSchluessel, istAboKlasse } from '../utils/zaehlung/abos'
+import { gemerktesAbo } from '../utils/zaehlung/abos'
 import { abonnentenLautDienst, istBot } from '../utils/zaehlung/bots'
 import { herkunftHost, siteHosts } from '../utils/zaehlung/herkunft'
 import { klassifiziere } from '../utils/zaehlung/klassen'
@@ -51,9 +51,10 @@ export default defineNitroPlugin((nitroApp) => {
 
     const userAgent = getRequestHeader(event, 'user-agent')
     const bot = istBot(userAgent)
-    // A feed's or calendar's fetch counts once more under its subscription,
-    // with the subscribers a feed service states (`abos.ts`, `bots.ts`).
-    const abo = istAboKlasse(treffer.klasse) ? aboSchluessel(treffer.klasse, getQuery(event)) : null
+    // A feed's or calendar's fetch counts once more under the subscription
+    // its route named, with the subscribers a feed service states
+    // (`abos.ts`, `bots.ts`).
+    const abo = gemerktesAbo(event)
     zaehlung.erfasse({
       ...treffer,
       bot,

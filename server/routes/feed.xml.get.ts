@@ -22,6 +22,7 @@ import { dedupeDraftList } from '../utils/parliament/draftList'
 import { VORLAGEN_FEED_PARTS, type VorlagenFeedPart } from '../utils/feeds'
 import { feedSourceOf, landRssItems } from '../utils/laender/feedSource'
 import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
+import { merkeAbo } from '../utils/zaehlung/abos'
 
 export default defineEventHandler(async (event) => {
   const siteUrl = useRuntimeConfig(event).public.siteUrl
@@ -41,10 +42,12 @@ export default defineEventHandler(async (event) => {
     if (art !== undefined && !(VORLAGEN_FEED_PARTS as readonly string[]).includes(art)) {
       throw createError({ statusCode: 404, statusMessage: 'Unbekannte Art' })
     }
+    merkeAbo(event, 'feed', { quelle: 'parlament', art: art as VorlagenFeedPart | undefined })
     const { gp, items } = await getOpenVorlagen(await getCurrentGp())
     return respondWithEtag(event, buildVorlagenRssFeed(siteUrl, gp, items, art as VorlagenFeedPart | undefined), 'application/rss+xml; charset=utf-8')
   }
   if (source !== 'bund') {
+    merkeAbo(event, 'feed', { quelle: source })
     const { items, gap } = await landRssItems(source, await getCurrentGp())
     return respondWithEtag(event, buildRssFeed(siteUrl, [], undefined, [], { code: source, items, gap }), 'application/rss+xml; charset=utf-8')
   }
@@ -79,6 +82,7 @@ export default defineEventHandler(async (event) => {
   // feed prints it as the filing note.
   const risItems = [...withRisActiveOn(risOnly.items), ...risCarryOver]
   const scope = code ? scopeToRessort(code, all, risItems) : null
+  merkeAbo(event, 'feed', { quelle: 'bund', ressort: code ? { code, bekannt: scope?.name != null } : undefined })
   const body = buildRssFeed(
     siteUrl,
     scope ? scope.me : all,

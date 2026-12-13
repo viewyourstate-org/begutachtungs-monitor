@@ -29,10 +29,14 @@ export interface Tagesstand {
   abos: Record<string, Zaehler> | null
   /**
    * Subscribers a feed service stated that day (`abonnentenLautDienst`), by
-   * `<subscription key>@<service>`, the largest figure of the day: a service
-   * fetches many times a day and states its whole number each time.
+   * `<subscription key>@<service>`: every statement of the day, up to
+   * `ANGABEN_HOECHSTENS`, so the summary can take their median
+   * (`angabeDesTages`). A service polls a feed some 20 to 50 times a day and
+   * states its whole number each time; anyone can send a user agent that
+   * claims a figure, and the median does not move for a few of them, where
+   * the largest figure would take the one forged (13.12.2026, maintainer).
    */
-  abonnenten: Record<string, number>
+  abonnenten: Record<string, number[]>
   /** Readers' visits by referring host; bots carry none. */
   herkunft: Record<string, number>
   /** When the day was last written, ISO; null while it has never been. */
@@ -42,12 +46,8 @@ export interface Tagesstand {
 /** Distinct referring hosts kept per day; the rest add up under `ANDERE`. */
 export const HERKUNFT_HOECHSTENS = 300
 export const ANDERE = 'andere'
-/**
- * Distinct subscription keys kept per day; the rest add up under
- * `<klasse>:andere`. Today some 30 keys exist; the cap bounds the one open
- * vocabulary, the ministry's code (`abos.ts`).
- */
-export const ABOS_HOECHSTENS = 60
+/** Statements kept per subscription, service and day: twice a poll every 15 minutes. */
+export const ANGABEN_HOECHSTENS = 200
 
 const TAG_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -96,16 +96,16 @@ function addHerkunft(map: Record<string, number>, host: string, n: number): void
   map[host] = (own(map, host) ?? 0) + n
 }
 
-/** The key itself, or `<klasse>:andere` once the day holds its cap of keys. */
-function aboKey(map: Record<string, unknown>, key: string): string {
-  if (own(map, key) !== undefined) return key
-  const andere = `${key.split(':')[0]}:${ANDERE}`
-  const distinct = Object.keys(map).filter((k) => !k.endsWith(`:${ANDERE}`)).length
-  return distinct >= ABOS_HOECHSTENS ? andere : key
+function addAbonnenten(map: Record<string, number[]>, key: string, ns: readonly number[]): void {
+  const cur = own(map, key) ?? []
+  map[key] = [...cur, ...ns.slice(0, Math.max(0, ANGABEN_HOECHSTENS - cur.length))]
 }
 
-function addAbonnenten(map: Record<string, number>, key: string, n: number): void {
-  map[key] = Math.max(own(map, key) ?? 0, n)
+/** The day's figure: the median of its statements, the lower of the two middle ones. */
+export function angabeDesTages(angaben: readonly number[]): number | null {
+  if (!angaben.length) return null
+  const sorted = [...angaben].sort((a, b) => a - b)
+  return sorted[Math.floor((sorted.length - 1) / 2)]!
 }
 
 /** Counts one request into `stand`, in place. */
@@ -113,11 +113,11 @@ export function erfasse(stand: Tagesstand, e: Erfassung): void {
   const z = e.bot ? { aufrufe: 0, bots: 1 } : { aufrufe: 1, bots: 0 }
   add(stand.seiten, e.klasse, z)
   if (e.land) add(stand.laender, e.land, z)
+  // No cap as for the hosts: the routes name the keys from a closed set (`abos.ts`).
   if (e.abo) {
     stand.abos ??= {}
-    const key = aboKey(stand.abos, e.abo)
-    add(stand.abos, key, z)
-    if (e.abonnenten) addAbonnenten(stand.abonnenten, `${key}@${e.abonnenten.dienst}`, e.abonnenten.anzahl)
+    add(stand.abos, e.abo, z)
+    if (e.abonnenten) addAbonnenten(stand.abonnenten, `${e.abo}@${e.abonnenten.dienst}`, [e.abonnenten.anzahl])
   }
   if (!e.bot && e.herkunft) addHerkunft(stand.herkunft, e.herkunft, 1)
 }
@@ -132,13 +132,13 @@ export function verbinde(a: Tagesstand, b: Tagesstand): Tagesstand {
   for (const src of [a, b]) {
     for (const [k, z] of Object.entries(src.seiten)) add(out.seiten, k, z)
     for (const [k, z] of Object.entries(src.laender)) add(out.laender, k, z)
-    for (const [k, n] of Object.entries(src.abonnenten)) addAbonnenten(out.abonnenten, k, n)
+    for (const [k, ns] of Object.entries(src.abonnenten)) addAbonnenten(out.abonnenten, k, ns)
   }
   // A day stays „not split" only while neither half was counted by subscription.
   if (a.abos === null && b.abos === null) out.abos = null
   else {
     const abos: Record<string, Zaehler> = {}
-    for (const src of [a.abos, b.abos]) for (const [k, z] of Object.entries(src ?? {})) add(abos, aboKey(abos, k), z)
+    for (const src of [a.abos, b.abos]) for (const [k, z] of Object.entries(src ?? {})) add(abos, k, z)
     out.abos = abos
   }
   // Largest first, so the cap keeps the hosts that matter and folds the tail.
@@ -184,6 +184,20 @@ function zahlMap(v: unknown): Record<string, number> | null {
   return out
 }
 
+/** The subscriber statements; absent reads as empty. */
+function angabenMap(v: unknown): Record<string, number[]> | null {
+  if (v === undefined) return {}
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const out: Record<string, number[]> = {}
+  for (const [k, ns] of Object.entries(v)) {
+    if (!Array.isArray(ns)) return null
+    const counts = ns.map(count)
+    if (counts.some((c) => c === null)) return null
+    out[k] = counts as number[]
+  }
+  return out
+}
+
 /** A day read back from its file, or null when the file is not one — a corrupt file is skipped, not half-read. */
 export function lies(text: string): Tagesstand | null {
   let raw: unknown
@@ -197,9 +211,11 @@ export function lies(text: string): Tagesstand | null {
   if (typeof r.tag !== 'string' || !istTag(r.tag)) return null
   const seiten = zaehlerMap(r.seiten)
   const laender = zaehlerMap(r.laender ?? {})
-  const abos = r.abos === undefined ? null : zaehlerMap(r.abos)
-  if (!seiten || !laender || (r.abos !== undefined && !abos)) return null
-  const abonnenten = zahlMap(r.abonnenten)
+  // Absent in a file from before the split, null when such a day was written back.
+  const nichtAufgeteilt = r.abos === undefined || r.abos === null
+  const abos = nichtAufgeteilt ? null : zaehlerMap(r.abos)
+  if (!seiten || !laender || (!nichtAufgeteilt && !abos)) return null
+  const abonnenten = angabenMap(r.abonnenten)
   if (!abonnenten) return null
   const herkunft = zahlMap(r.herkunft)
   if (!herkunft) return null

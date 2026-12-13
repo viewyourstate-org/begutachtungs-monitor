@@ -17,6 +17,7 @@ import { LAND_NAME } from '#shared/utils/laender'
 import { dedupeDraftList } from '../utils/parliament/draftList'
 import { feedSourceOf, landFeedItems } from '../utils/laender/feedSource'
 import { RESSORT_RE, scopeToRessort } from '../utils/ressortScope'
+import { merkeAbo } from '../utils/zaehlung/abos'
 
 export default defineEventHandler(async (event) => {
   const siteUrl = useRuntimeConfig(event).public.siteUrl
@@ -30,6 +31,7 @@ export default defineEventHandler(async (event) => {
   const code = ressortParam?.toUpperCase()
   const gp = await getCurrentGp()
   if (source !== 'bund') {
+    merkeAbo(event, 'kalender', { quelle: source })
     const body = buildIcsCalendar(siteUrl, [], [], await landFeedItems(source, gp), `Begutachtungsfristen – Land ${LAND_NAME[source]}`)
     return respondWithEtag(event, body, 'text/calendar; charset=utf-8')
   }
@@ -57,6 +59,7 @@ export default defineEventHandler(async (event) => {
   const me = dedupeDraftList([...items.map(reconcileActive), ...carryOver])
   const ris = [...withRisActiveOn(risOnly.items), ...risCarryOver]
   const scope = code ? scopeToRessort(code, me, ris) : null
+  merkeAbo(event, 'kalender', { quelle: 'bund', ressort: code ? { code, bekannt: scope?.name != null } : undefined })
   const body = scope
     ? buildIcsCalendar(siteUrl, scope.me, scope.ris, [], `Begutachtungsfristen – ${scope.name ?? code}`)
     : buildIcsCalendar(siteUrl, me, ris)

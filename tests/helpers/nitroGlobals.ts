@@ -111,6 +111,8 @@ declare global {
 export interface FakeEvent {
   __query?: Record<string, string | string[] | undefined>
   __params?: Record<string, string | undefined>
+  /** h3's per-request context, which a real event always carries. */
+  context?: Record<string, unknown>
 }
 
 /** What `createError` returns and a handler throws — h3's shape, as far as it is read. */

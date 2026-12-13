@@ -152,7 +152,7 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         (User-Agent), die jede Anfrage mitschickt; sie wird dafür gelesen,
         aber nicht gespeichert. Manche Feeddienste wie Feedly nennen in dieser
         Angabe, wie viele bei ihnen den Feed abonniert haben; diese Zahl wird je
-        Dienst und Tag gespeichert, die Angabe selbst nicht.
+        Dienst, Abonnement und Tag gespeichert, die Angabe selbst nicht.
       </p>
       <p>
         Die Zahlen sind öffentlich unter
@@ -199,8 +199,9 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         eine normale Seite. Es gibt keine Abonnentenliste und keine E-Mail-
         Adressen. Die Abrufe fließen in die
         <a href="#zaehlung" class="link-inline">Zählung</a> ein; wie viele
-        Personen abonniert haben, lässt sich daraus nicht ablesen und wird
-        nirgends gespeichert.
+        Personen abonniert haben, lässt sich daraus nicht ablesen. Gespeichert
+        wird nur, was manche Feeddienste selbst über die Zahl ihrer Abonnements
+        angeben (siehe Zählung).
       </p>
     </ProseSection>
 

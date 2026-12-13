@@ -36,20 +36,24 @@ export interface ZugriffeHerkunft {
  */
 export interface ZugriffeAbo {
   art: 'feed' | 'kalender'
-  /**
-   * `bund`, `parlament`, a Land's code, or `andere`: a ministry's
-   * subscription whose code `/abonnieren` does not offer, or one past the
-   * day's cap of keys.
-   */
+  /** `bund`, `parlament` or a Land's code. */
   quelle: string
-  /** For `bund`, the ministry's name (null: the whole Bund); for `parlament`, the half (`regierungsvorlagen`, `antraege`; null: both). */
+  /**
+   * For `bund`, the ministry's code, or `andere` for a code the route found
+   * no ministry for; for `parlament`, the half (`regierungsvorlagen`,
+   * `antraege`). Null: the whole source.
+   */
   teil: string | null
+  /** The ministry's name, where `/abonnieren` offers its code; else null. */
+  ministerium: string | null
   /** Reader requests, as in `ZugriffeTag.feedKalender`. */
   aufrufe: number
+  /** Requests attributed to programs, feed services among them. */
+  bots: number
   /**
-   * Subscribers feed services stated in their user agent: each service's
-   * newest figure within the last seven days, summed over the services.
-   * Null when no service stated one.
+   * Subscribers feed services stated in their user agent: for each service
+   * the median of its statements on its newest day within the last seven,
+   * summed over the services. Null when no service stated one.
    */
   abonnenten: number | null
 }
@@ -57,7 +61,7 @@ export interface ZugriffeAbo {
 export interface ZugriffeNachQuelle {
   /** The first full day counted by subscription, or null before there is one. */
   seit: string | null
-  /** Most requests first. Only subscriptions with a request or a stated figure. */
+  /** Most reader requests first. Every subscription with a request or a stated figure. */
   zeilen: ZugriffeAbo[]
   /** False when the ministries' names could not be read: their feeds then stand under `andere`. */
   ministerienLesbar: boolean

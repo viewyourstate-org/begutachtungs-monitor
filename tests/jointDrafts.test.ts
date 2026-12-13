@@ -57,7 +57,7 @@ async function handlerOf(...segments: string[]): Promise<Handler> {
   return ((await import(/* @vite-ignore */ path)) as { default: Handler }).default
 }
 
-const event = (over: FakeEvent = {}): FakeEvent => ({ __query: {}, __params: {}, ...over })
+const event = (over: FakeEvent = {}): FakeEvent => ({ __query: {}, __params: {}, context: {}, ...over })
 
 beforeEach(() => {
   // h3 and Nitro: the handler itself, the site URL, the body as the route hands it out.
@@ -224,5 +224,31 @@ describe('a jointly issued draft', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]!.ministryCode).toBe('BMFFIM')
     expect(rows[0]!.coMinistries.map((m) => m.code)).toEqual(['BMJ'])
+  })
+})
+
+/**
+ * Not about joint drafts: the subscription a feed or calendar route names
+ * for the count (`merkeAbo`, 13.12.2026), checked here because this file
+ * executes the routes. A ministry's code is named only when the route found
+ * the ministry; a made-up one never reaches the count.
+ */
+describe('the subscription a route names for the count', () => {
+  it('is the source, and the ministry only where the route found it', async () => {
+    const feed = await handlerOf('routes', 'feed.xml.get.ts')
+    const calendar = await handlerOf('routes', 'kalender.ics.get.ts')
+    const cases: [Handler, FakeEvent['__query'], string][] = [
+      [feed, {}, 'feed:bund'],
+      [feed, { ressort: 'bmj' }, 'feed:bund/BMJ'],
+      [feed, { ressort: 'Mustermann' }, 'feed:bund/andere'],
+      [calendar, { quelle: 'bund' }, 'kalender:bund'],
+      [calendar, { ressort: 'BMFFIM' }, 'kalender:bund/BMFFIM'],
+      [calendar, { ressort: 'Mustermann' }, 'kalender:bund/andere'],
+    ]
+    for (const [handler, query, key] of cases) {
+      const e = event({ __query: query })
+      await handler(e)
+      expect(e.context?.zaehlAbo, JSON.stringify(query)).toBe(key)
+    }
   })
 })

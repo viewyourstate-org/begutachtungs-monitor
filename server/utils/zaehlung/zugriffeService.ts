@@ -14,7 +14,9 @@ import { fasseZusammen } from './zugriffe'
 async function ministerien(): Promise<Map<string, string> | null> {
   try {
     return new Map((await loadSubscribeMinistries()).map((m) => [m.code.toUpperCase(), m.name]))
-  } catch {
+  } catch (err) {
+    // The page shows the gap; the journal says why.
+    console.warn('[zaehlung] the ministries for /zugriffe could not be read:', err)
     return null
   }
 }

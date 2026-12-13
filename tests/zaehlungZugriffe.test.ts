@@ -29,7 +29,7 @@ describe('fasseZusammen', () => {
     d1.herkunft['a.example'] = HERKUNFT_MINDESTENS - 1
     d1.herkunft['b.example'] = HERKUNFT_MINDESTENS - 2
     d2.stand = '2026-10-30T12:00:00.000Z'
-    const s = fasseZusammen([d2, start('2026-10-27'), d1], new Date('2026-10-30T15:00:00Z'))
+    const s = fasseZusammen([d2, start('2026-10-27'), d1], new Date('2026-10-30T15:00:00Z'), new Map())
     expect(s.seit).toBe('2026-10-28')
     expect(s.gesamt).toEqual({ seiten: 2, feedKalender: 2, bots: 1 })
     expect(s.tage).toEqual([
@@ -57,14 +57,14 @@ describe('fasseZusammen', () => {
     before.seiten.statistik = { aufrufe: 3, bots: 0 }
     const after = tag('2026-11-30')
     erfasse(after, { klasse: 'zugriffe', bot: false, herkunft: null })
-    const s = fasseZusammen([start('2026-11-28'), before, after], new Date('2026-11-30T15:00:00Z'))
+    const s = fasseZusammen([start('2026-11-28'), before, after], new Date('2026-11-30T15:00:00Z'), new Map())
     expect(s.nachSeite.find((r) => r.klasse === 'zugriffe')).toEqual({ klasse: 'zugriffe', aufrufe: 4 })
     // An old key is never a class again: its views would join the renamed page's.
     expect(Object.keys(KLASSE_VORHER).filter((k) => (KLASSEN as readonly string[]).includes(k))).toEqual([])
   })
 
   it('answers an empty directory with nothing counted', () => {
-    const s = fasseZusammen([], new Date('2026-10-30T15:00:00Z'))
+    const s = fasseZusammen([], new Date('2026-10-30T15:00:00Z'), new Map())
     expect(s).toMatchObject({
       seit: null, gesamt: { seiten: 0, feedKalender: 0, bots: 0 }, tage: [], herkunft: [], stand: null,
     })
@@ -73,13 +73,13 @@ describe('fasseZusammen', () => {
 
   it('leaves the day counting began out of every figure', () => {
     const erst = start('2026-10-29')
-    const s = fasseZusammen([erst], new Date('2026-10-29T15:00:00Z'))
+    const s = fasseZusammen([erst], new Date('2026-10-29T15:00:00Z'), new Map())
     expect(s).toMatchObject({
       seit: null, gesamt: { seiten: 0, feedKalender: 0, bots: 0 }, tage: [], herkunft: [], stand: null,
     })
     const d = tag('2026-10-30')
     erfasse(d, { klasse: 'start', bot: false, herkunft: null })
-    const t = fasseZusammen([d, erst], new Date('2026-10-30T15:00:00Z'))
+    const t = fasseZusammen([d, erst], new Date('2026-10-30T15:00:00Z'), new Map())
     expect(t.seit).toBe('2026-10-30')
     expect(t.gesamt.seiten).toBe(1)
     expect(t.tage).toHaveLength(1)
@@ -91,7 +91,7 @@ describe('fasseZusammen', () => {
     const d = tag('2026-10-30')
     for (let i = 0; i < 3; i++) erfasse(d, { klasse: 'sonstige', bot: false, herkunft: null })
     erfasse(d, { klasse: 'ueber', bot: false, herkunft: null })
-    const s = fasseZusammen([start('2026-10-29'), d], new Date('2026-10-30T15:00:00Z'))
+    const s = fasseZusammen([start('2026-10-29'), d], new Date('2026-10-30T15:00:00Z'), new Map())
     expect(s.nachSeite[0]).toEqual({ klasse: 'ueber', aufrufe: 1 })
     expect(s.nachSeite.at(-1)).toEqual({ klasse: 'sonstige', aufrufe: 3 })
   })
@@ -101,7 +101,7 @@ describe('fasseZusammen', () => {
     erfasse(alt, { klasse: 'ueber', bot: false, herkunft: null })
     const neu = tag('2026-10-30')
     erfasse(neu, { klasse: 'ueber', bot: false, herkunft: null })
-    const s = fasseZusammen([start('2026-08-31'), alt, neu], new Date('2026-10-30T15:00:00Z'))
+    const s = fasseZusammen([start('2026-08-31'), alt, neu], new Date('2026-10-30T15:00:00Z'), new Map())
     expect(s.gesamt.seiten).toBe(2)
     expect(s.nachSeite.find((r) => r.klasse === 'ueber')).toEqual({ klasse: 'ueber', aufrufe: 2 })
     expect(s.tage).toHaveLength(60)
