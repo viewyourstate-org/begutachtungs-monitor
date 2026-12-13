@@ -36,7 +36,7 @@ import { summarizeDiff } from '../diff/lawDiff'
 import type { LawUnit } from '../lawtext/lawUnits'
 import { announcedKey, announcedReading, announcedVerdict } from './announcedText'
 import { comparedText, diffLandDraft, packageChanges } from './landLawDiff'
-import { compareTgu } from './landTguService'
+import { compareTgu, tguDocument } from './landTguService'
 import { draftsSharingKundmachung } from './sources'
 import { NOT_A_DRAFT, textlessPages, type ReadText, type TextSource } from './texts/read'
 import { cachedPdfPages } from './texts/pdfPagesService'
@@ -202,7 +202,8 @@ function settleAnnounced(all: LawDiffUnit[], x: readonly LawUnit[], y: readonly 
  * complete answer is held (`onlyComplete`).
  *
  * Keyed by the pair AND what names its two documents (21.11.2026): the
- * Kundmachung (`stage.detail`) and the addresses the texts are read from.
+ * Kundmachung (`stage.detail`) and the addresses the texts are read from,
+ * for the text in force the Textgegenüberstellung's (13.12.2026).
  * Keyed by land, number and pair alone, a Vorlage whose PDF the Land
  * replaced, or a Kundmachung decided anew, was answered for a day from the
  * comparison of the old one. Encoded (`cache/key.ts`): URLs and free text.
@@ -235,7 +236,10 @@ export function landComparisonKey(land: LandCode, number: string, from: LandText
   const kundmachung = stage && stage !== 'unknown' ? stage.detail ?? '' : ''
   const annexesOf = (s: TextSource | undefined) => (s?.annexes ?? []).map((a) => a.url).join(' ')
   const annexes = sources[from]?.annexes?.length || sources[to]?.annexes?.length ? `|${annexesOf(sources[from])}|${annexesOf(sources[to])}` : ''
-  return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${sources[from]?.document.url ?? ''}|${sources[to]?.document.url ?? ''}${annexes}`)
+  // The text in force is read from the Land's Textgegenüberstellung, which no
+  // station names: its address, so a replaced one is a new answer (13.12.2026).
+  const fromUrl = from === 'geltend' ? tguDocument(detail)?.url : sources[from]?.document.url
+  return storageKeyOf(`${land}-${number}-${from}-${to}|${kundmachung}|${fromUrl ?? ''}|${sources[to]?.document.url ?? ''}${annexes}`)
 }
 
 /** The comparison of one pair, for every caller: the route and the Begründungsvergleich. */

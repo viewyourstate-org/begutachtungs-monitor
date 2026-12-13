@@ -13,7 +13,7 @@ import { MUTATION_KINDS, isMiss, mutationOutcome, mutations, type MutationKind }
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
 vi.stubGlobal('DERIVED_CACHE', 'derived')
 
-vi.mock('../server/utils/laender/landTguService', () => ({ compareTgu: vi.fn() }))
+vi.mock('../server/utils/laender/landTguService', async (actual) => ({ compareTgu: vi.fn(), tguDocument: (await actual<typeof import('../server/utils/laender/landTguService')>()).tguDocument }))
 vi.mock('../server/utils/laender/sources', () => ({ draftsSharingKundmachung: vi.fn() }))
 vi.mock('../server/utils/laender/texts/stations', () => ({ textSources: vi.fn() }))
 
@@ -22,7 +22,7 @@ const { textSources } = vi.mocked(await import('../server/utils/laender/texts/st
 const { draftsSharingKundmachung } = vi.mocked(await import('../server/utils/laender/sources'))
 const { cachedLandComparison, compareLandTexts, compareReadTexts } = await import('../server/utils/laender/landLawDiffService')
 
-const detail = { draft: { id: 'ktn-1-2025-1' }, comparisons: [['geltend', 'entwurf']] } as unknown as LandDraftDetail
+const detail = { draft: { id: 'ktn-1-2025-1', documents: [] }, comparisons: [['geltend', 'entwurf']] } as unknown as LandDraftDetail
 const answer = (withheld: LandLawDiffResponse['withheld']): LandLawDiffResponse => ({
   from: 'geltend', to: 'entwurf', available: true, unavailableReason: null, units: [], stats: { total: 0, unchanged: 0, changed: 0, editorial: 0, inserted: 0, removed: 0 },
   fromDocument: null, toDocument: null, addedLaws: [], droppedLaws: [], sharedWith: [], withheld,
@@ -243,6 +243,28 @@ describe('Anlagen filed apart (withAnnexesUnread, landComparisonKey)', async () 
     expect(withTo).not.toBe(without)
     expect(withTo).not.toBe(withFrom)
     expect(key({ ...doc('https://a'), annexes: [ref(1)] }, doc('https://b'))).toBe(withFrom)
+  })
+})
+
+/**
+ * Vorarlberg's condition (docs/decisions/foundations.md, 11.12.2026): a
+ * document is fetched only from the page just loaded, and a replaced one is
+ * a new URL. The comparison with the text in force reads and links the
+ * Textgegenüberstellung, which no station names; kept under the draft's
+ * address alone it linked a replaced one's old URL for a day.
+ */
+describe('the comparison with the text in force (landComparisonKey)', async () => {
+  const { landComparisonKey } = await import('../server/utils/laender/landLawDiffService')
+  const vbg = (tgu: string) => ({
+    draft: { id: 'vbg-34853902', stage: null, documents: [{ title: 'Entwurf', url: 'https://vorarlberg.at/documents/1/entwurf.pdf' }, { title: 'Textgegenüberstellung (Kunsttext)', url: tgu }] },
+  }) as unknown as LandDraftDetail
+
+  it('is keyed by the Textgegenüberstellung\'s address', () => {
+    textSources.mockReturnValue({ entwurf: { document: { label: 'Entwurf', url: 'https://vorarlberg.at/documents/1/entwurf.pdf', publisher: 'Land Vorarlberg' }, read: vi.fn() } } as never)
+    const old = landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/1/kunsttext.pdf'))
+    const replaced = landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/2/kunsttext.pdf'))
+    expect(replaced).not.toBe(old)
+    expect(landComparisonKey('vbg', '34853902', 'geltend', 'entwurf', vbg('https://vorarlberg.at/documents/1/kunsttext.pdf'))).toBe(old)
   })
 })
 
