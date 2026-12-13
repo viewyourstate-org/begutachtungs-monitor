@@ -770,7 +770,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
       pageName: 'Was ändert der Entwurf?',
       against: `Geprüft am geltenden Recht im RIS und am Entwurf des Bundeslandes, bei ${landNames}.`,
       result: [
-        `Aus den Textgegenüberstellungen von ${landNames} zeigt der Monitor ${n(tgu.shown)} geänderte oder neue Paragraphen. ${n(tgu.withheldAll)} Paragraphen zeigt er nicht, weil eine Prüfung sie nicht bestätigt; bei ${n(tgu.strict.differs)} davon weicht der neue Text vom Entwurf ab.`,
+        `Aus den Textgegenüberstellungen von ${landNames} zeigt der Monitor ${n(tgu.shown)} geänderte oder neue Paragraphen. ${n(tgu.withheldAll)} Paragraphen zeigt er nicht, weil eine Prüfung sie nicht bestätigt oder er sie nicht sicher liest; bei ${n(tgu.strict.differs)} davon weicht der neue Text vom Entwurf ab.`,
         `${n(landClean)} der gezeigten stehen ohne Vermerk: Ihr neuer Text stimmt Wort für Wort mit dem Entwurf überein, und was sie streichen, ordnet der Entwurf an. ${n(landMarked)} tragen den Vermerk „nicht geprüft“, weil sich ihr neuer oder ihr gestrichener Text nicht Wort für Wort bestätigen lässt.`,
         `In Kärnten gibt es diese Prüfung nicht. Dort tragen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“.`,
       ],
@@ -779,7 +779,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         parts: hundertTeile([
           { art: 'ohne', label: 'ohne Vermerk', meaning: 'Der neue Text stimmt Wort für Wort mit dem Entwurf, und was er streicht, ordnet der Entwurf an.', count: landClean },
           { art: 'nichtGeprueft', label: '„nicht geprüft“', meaning: 'Neuer oder gestrichener Text ließ sich nicht Wort für Wort bestätigen.', count: landMarked },
-          { art: 'nichtGezeigt', label: 'nicht gezeigt', meaning: 'Eine Prüfung hat ihn zurückgehalten.', count: tgu.withheldAll },
+          { art: 'nichtGezeigt', label: 'nicht gezeigt', meaning: 'Eine Prüfung oder eine unsichere Lesung hat ihn zurückgehalten.', count: tgu.withheldAll },
         ]),
         // Why Kärnten has none (24.11.2026, `landTguKaernten.ts`): its right column prints the Novelle, so the new text is the draft's own words with nothing second to hold them against.
         after: 'In Kärnten gibt es diese Prüfung nicht. Dort steht neben dem alten Text nicht der neue, sondern die Anweisungen des Entwurfs. Der Monitor zeigt nur, was eine Anweisung als ganzen Paragraphen oder Absatz neu fasst, und kann diesen Text an keinem zweiten Dokument prüfen. Deshalb trägt dort jeder geänderte oder neue Paragraph den Vermerk „nicht geprüft“.',
