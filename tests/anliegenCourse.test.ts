@@ -286,10 +286,10 @@ describe('readAnliegenCourse — the forms of GP XX and XXI (12.12.2026)', () =>
   // The committee's decision to stop deliberating, in every shape its tail takes.
   it('reads „Abstandnahme von der weiteren Verhandlung“ as the committee’s decision with its vote', () => {
     const read = (tail: string) => readAnliegenCourse(record([['19.03.1999', `${PB_OLD}: Abstandnahme von der weiteren Verhandlung${tail}`]]), 'petition').disposal
-    expect(read('<br>Dafür: SPÖ, ÖVP, L, GRÜNE, dagegen: F')).toMatchObject({ kind: 'abstandnahme', date: '1999-03-19', to: null, vote: { for: ['SPÖ', 'ÖVP', 'L', 'GRÜNE'], against: ['F'] }, majorityOnly: false })
+    expect(read('<br>Dafür: SPÖ, ÖVP, L, GRÜNE, dagegen: F')).toMatchObject({ kind: 'abstandnahme', date: '1999-03-19', to: null, vote: { for: ['SPÖ', 'ÖVP', 'Liberales Forum', 'GRÜNE'], against: ['FPÖ'] }, majorityOnly: false })
     // „(im Sinne des) § 100b Abs. 1 GOG" after the vote cites the rule; it is no remark on the vote.
-    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (im Sinne des § 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'F', 'L', 'GRÜNE'], against: [] }, majorityOnly: false })
-    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (§ 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'F', 'L', 'GRÜNE'], against: [] } })
+    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (im Sinne des § 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'FPÖ', 'Liberales Forum', 'GRÜNE'], against: [] }, majorityOnly: false })
+    expect(read('<br>Dafür: SPÖ, ÖVP, F, L, GRÜNE, dagegen: - (§ 100b Abs. 1 GOG)')).toMatchObject({ vote: { for: ['SPÖ', 'ÖVP', 'FPÖ', 'Liberales Forum', 'GRÜNE'], against: [] } })
     expect(read('<br>mehrstimmig (im Sinne des § 100b Abs. 1 GOG)')).toMatchObject({ kind: 'abstandnahme', vote: null, majorityOnly: true })
     expect(read('')).toMatchObject({ kind: 'abstandnahme', vote: null, majorityOnly: false })
   })
@@ -436,6 +436,11 @@ describe('readClubVote', () => {
     expect(readClubVote('Dafür: SPÖ, ÖVP, dagegen: FPÖ, GRÜNE, NEOS (dafür teilweise STRONACH)')).toEqual({ vote: null, majorityOnly: true })
     expect(readClubVote('mehrstimmig ( dafür S, V; dagegen F, G, N; nicht anwesend T )')).toEqual({ vote: null, majorityOnly: true })
     expect(readClubVote('Einstimmig')).toEqual({ vote: null, majorityOnly: false })
+  })
+
+  it('names the older periods\' club codes as the club table does, never as a bare letter', () => {
+    expect(readClubVote('Dafür: SPÖ, ÖVP, dagegen: F, L, GRÜNE')).toEqual({ vote: { for: ['SPÖ', 'ÖVP'], against: ['FPÖ', 'Liberales Forum', 'GRÜNE'] }, majorityOnly: false })
+    expect(readClubVote('Dafür: ÖVP, F-BZÖ, dagegen: SPÖ, GRÜNE')).toEqual({ vote: { for: ['ÖVP', 'F-BZÖ'], against: ['SPÖ', 'GRÜNE'] }, majorityOnly: false })
   })
 })
 

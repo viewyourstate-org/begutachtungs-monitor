@@ -8,6 +8,18 @@
  * the scripts can execute it directly.
  */
 import type { AnliegenClubVote } from '../../../shared/types'
+import { CLUB_NAMES } from '../../../shared/utils/clubs'
+
+/**
+ * A club as the vote line writes it, by the name the table gives its code:
+ * the lines of GP XX and XXI write the Freiheitlichen „F" and the Liberales
+ * Forum „L" (817 and 201 of the 1,513 cached Anliegen records' club names,
+ * 13.12.2026; every other name there is written out, „F-BZÖ" included).
+ * A written-out name is no key of the table and stays as it stands.
+ */
+function clubName(token: string): string {
+  return CLUB_NAMES[token] ?? token
+}
 
 /** A club code as the vote lines spell them: letters, a hyphen, a space — never a digit. */
 const CLUB_TOKEN = /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}$/
@@ -31,7 +43,7 @@ export function readClubVote(text: string): { vote: AnliegenClubVote | null; maj
     const forClubs = forRaw.split(',').map((c) => c.trim())
     const againstClubs = againstRaw === '-' ? [] : againstRaw.split(',').map((c) => c.trim())
     if (!remark && [...forClubs, ...againstClubs].every((c) => CLUB_TOKEN.test(c))) {
-      return { vote: { for: forClubs, against: againstClubs }, majorityOnly: false }
+      return { vote: { for: forClubs.map(clubName), against: againstClubs.map(clubName) }, majorityOnly: false }
     }
     return { vote: null, majorityOnly: true }
   }
