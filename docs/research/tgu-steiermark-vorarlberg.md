@@ -7,6 +7,15 @@ ausgezählt, und eine Nachprüfung am 03.12.2026 über die API des Monitors.
 Burgenland und Niederösterreich stehen hier nur, soweit sie die Entscheidung
 berühren.
 
+**Nachtrag 13.12.2026:** Was unten zu PALLAST als gesperrt, angekündigt
+oder offen steht, hat sich am 07.12.2026 erledigt: Der Monitor liest PALLAST
+seither über die ReST-Schnittstelle (`docs/decisions/laender.md`,
+„Steiermark is read through PALLAST's REST interface"), und deren
+Beschreibung nennt weder Lizenz noch Nutzungsbedingungen
+(`docs/api-exploration.md`). Offen bleibt, ob sie die Beilagen auch im
+Originalformat liefert. Wo der Bau steht:
+`umsetzungsplan-tgu-steiermark-vorarlberg.md`, „Stand des Baus".
+
 ## 1. Frage
 
 Soll der Monitor die Textgegenüberstellungen der Steiermark und Vorarlbergs

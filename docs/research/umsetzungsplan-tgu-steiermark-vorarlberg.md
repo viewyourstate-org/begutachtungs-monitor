@@ -95,10 +95,10 @@ laufen über `compareTgu`.
 
 ## 4. Steiermark (nach der Schnittstelle)
 
-1. Den Steiermark-Leser von der Weboberfläche auf die ReST-Schnittstelle
-   umstellen (Skill `repair-source`): Liste, Entwurfsseite, Beilagen. Die
-   Bedingungen der Schnittstelle prüfen; wenn sich die Quelle ändert,
-   `/quellen` anpassen und die alte und neue Fassung dem Maintainer nennen.
+1. Erledigt am 07.12.2026 (`5b08375e`): Der Steiermark-Leser holt Liste,
+   Entwurfsseite und Beilagen über die ReST-Schnittstelle statt über die
+   Weboberfläche. Die Schnittstelle nennt keine Bedingungen, `/quellen`
+   blieb richtig (`docs/api-exploration.md`).
 2. Liefert die Schnittstelle die Beilagen im Originalformat (Word mit
    Änderungsverfolgung), liest die Steiermark das Original statt der
    Farben. Eigene Entscheidung, wenn die Antwort da ist.
