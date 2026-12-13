@@ -148,7 +148,10 @@ const shown = computed(() => (query.value ? rows.value : rows.value.slice(0, vis
           @retry="refresh()"
         >
           <template #empty>
-            <ListBoxNotice v-if="!ready && data" role="status" :title="DE.unread" />
+            <!-- The Cellar could not be read: said in the rows' place, never an empty list. -->
+            <ListBoxNotice v-if="!ready && data" role="status">
+              <GapNote kind="unavailable" class="text-ink-secondary">{{ DE.unread }}</GapNote>
+            </ListBoxNotice>
             <ListBoxNotice
               v-else-if="!rows.length && query"
               :title="`Unter „${DE.tab[tab]}“ passt keine Richtlinie zu „${query}“.`"

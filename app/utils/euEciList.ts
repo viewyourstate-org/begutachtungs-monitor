@@ -75,7 +75,8 @@ const DE = {
   },
   pending: gapDe('unavailable', 'Bis wann gesammelt wird, liest der Monitor gerade aus dem Register; beim nächsten Aufruf steht es da.'),
   unreadDay: gapDe('unavailable', 'Bis wann gesammelt wird, konnte nicht aus dem Register gelesen werden.'),
-  unread: 'Die Initiativen konnten nicht gelesen werden: Das Register der Europäischen Bürgerinitiative hat nicht oder nicht lesbar geantwortet. Was dort gesammelt wird, zeigt das Register selbst:',
+  /** After „Gerade nicht abrufbar“ (`GapNote` in `EuEciList`), so a fragment. */
+  unread: 'die Initiativen in der Sammlung; das Register der Europäischen Bürgerinitiative hat nicht oder nicht lesbar geantwortet. Was dort gesammelt wird, zeigt das Register selbst:',
   registerLink: 'Register der Europäischen Bürgerinitiative',
   none: 'Das Register führt derzeit keine Initiative in der Sammlung.',
   /** The list's search (16.11.2026), in the words of the windows' list beside it (`EU_FENSTER_DE`). */

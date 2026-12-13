@@ -98,7 +98,8 @@ const DE = {
   state: { label: 'Umsetzungsfrist', detail: (d: string) => `bis ${d}` },
   /** While the list is read: in the rows' place (`ListBoxState`). */
   loading: 'Richtlinien werden geladen …',
-  unread: 'Die Liste der Richtlinien konnte nicht gelesen werden: Der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.',
+  /** After „Gerade nicht abrufbar“ (`GapNote` in `EuUmsetzungList`), so a fragment. */
+  unread: 'die Liste der Richtlinien; der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.',
   empty: (tab: EuUmsetzungTab) => `Keine Richtlinie unter „${DE.tab[tab]}“.`,
   count: (n: number) => (n === 1 ? '1 Richtlinie' : `${n} Richtlinien`),
   /**

@@ -89,7 +89,8 @@ const DE = {
     open: 'Rückmeldung möglich',
     noEnd: 'Enddatum im Portal nicht angegeben',
   },
-  unread: 'Die offenen Fristen konnten nicht gelesen werden: Das Portal „Ihre Meinung zählt“ der Kommission hat nicht oder nicht lesbar geantwortet. Was dort offen ist, zeigt das Portal selbst:',
+  /** After „Gerade nicht abrufbar“ (`GapNote` in `EuFensterList`), so a fragment. */
+  unread: 'die offenen Fristen; das Portal „Ihre Meinung zählt“ der Kommission hat nicht oder nicht lesbar geantwortet. Was dort offen ist, zeigt das Portal selbst:',
   portalLink: 'Portal „Ihre Meinung zählt“',
   none: 'Das Portal „Ihre Meinung zählt“ der Kommission listet heute kein Vorhaben, zu dem Rückmeldungen möglich sind.',
   cut: (read: number, total: number) => `Das Portal zählt ${total} Vorhaben mit offener Frist; der Monitor liest davon die ersten ${read}.`,
