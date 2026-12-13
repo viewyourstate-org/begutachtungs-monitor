@@ -205,7 +205,9 @@ The code names the EU rules D1 to D7; this is where they are defined
     `.portal`): „Gerade nicht abrufbar" where the Cellar or the portal did
     not answer, „Nicht veröffentlicht" for a tie or a date the record does
     not hold and a proposal the portal does not list, „Nicht lesbar" for
-    the Amtsblatt's reference, „Nicht im Monitor" for a decision among
+    an Amtsblatt reference the Cellar's answer does not carry readably
+    („Gerade nicht abrufbar" where it did not answer, `ojUnread`, by the
+    maintainer's decision), „Nicht im Monitor" for a decision among
     steps the monitor does not read and for hits past those it opens. A
     proposal's sentences about the record („EUR-Lex verzeichnet … bisher
     keinen Beschluss") stay without one: they say where a procedure

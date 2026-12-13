@@ -311,7 +311,8 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   view („Stellungnahmen an den Nationalrat waren erst ab 01.08.2021
   möglich.", `anliegenStatementsImpossibleDe`), an order by Stellungnahmen
   sets such rows last and adds that to the same line („…; 5 Volksbegehren
-  ohne Stellungnahmen stehen am Ende."), and a column of nothing but such rows
+  stehen deshalb am Ende.", maintainer, 13.12.2026: „ohne Stellungnahmen"
+  read as nobody having filed), and a column of nothing but such rows
   is not drawn. On the item's page the row reads „Stellungnahmen: erst ab
   01.08.2021 möglich"; the Stellungnahmen's panel is not drawn for a closed
   item without any, so the row says it alone. The Stellungnahmen route

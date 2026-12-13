@@ -338,6 +338,12 @@ export interface EuActResponse {
    * kept in the map: only this page cites (`ojReferenceOf`).
    */
   oj: EuOjReference | null
+  /**
+   * The Cellar did not answer the reference's query (13.12.2026): the page
+   * says „Gerade nicht abrufbar", where an answer without a readable
+   * reference says „Nicht lesbar". Absent where it answered.
+   */
+  ojUnread?: true
   eli: string | null
   /**
    * The act's procedure and dates for the rail. Null where the Cellar did

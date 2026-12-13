@@ -248,6 +248,7 @@ const DE = {
     proposalBare: gapDe('notPublished', 'Nummer und Datum des Vorschlags der Kommission; der Cellar nennt keines von beiden.'),
     noDecision: gapDe('outOfScope', 'der Beschluss von Parlament oder Rat; unter den Schritten, die der Monitor aus dem Cellar liest, steht keiner.'),
     noOj: gapDe('unreadable', 'die Fundstelle im Amtsblatt.'),
+    ojUnread: gapDe('unavailable', 'die Fundstelle im Amtsblatt.'),
     noDeadline: (kind: 'richtlinie' | 'rahmenbeschluss') => gapDe('notPublished', `eine Umsetzungsfrist; der Cellar nennt für ${kind === 'richtlinie' ? 'diese Richtlinie' : 'diesen Rahmenbeschluss'} keine.`),
     deadlineUnread: gapDe('unavailable', 'die Umsetzungsfrist.'),
     inForceUnread: gapDe('unavailable', 'das Inkrafttreten.'),
@@ -562,7 +563,8 @@ function journalStation(r: EuActResponse): EuRailStation {
     name: DE.name.amtsblatt,
     current: false,
     facts: r.oj ? [euOjCiteDe(r.oj)] : [],
-    gap: r.oj ? null : DE.gap.noOj,
+    // The Cellar not answering is no unreadable reference (`ojUnread`).
+    gap: r.oj ? null : r.ojUnread ? DE.gap.ojUnread : DE.gap.noOj,
     anchor: anchorOf('amtsblatt'),
   }
 }

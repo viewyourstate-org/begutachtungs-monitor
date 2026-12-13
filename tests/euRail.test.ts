@@ -433,12 +433,14 @@ describe('euRailView', () => {
   })
 
   it('says every gap where the Cellar did not answer', () => {
-    const v = euRailView(response({ rail: null, oj: null, act: { ...DIRECTIVE, transposition: null } }), TODAY)
+    const v = euRailView(response({ rail: null, oj: null, ojUnread: true, act: { ...DIRECTIVE, transposition: null } }), TODAY)
     expect(v.stations.map((s) => s.name)).toEqual(['Vorschlag', 'Verfahren', 'Amtsblatt', 'Umsetzung'])
     const unread = 'Gerade nicht abrufbar: das Verfahren; der Cellar des Amts für Veröffentlichungen hat nicht geantwortet.'
     expect(station(v, 'vorschlag')).toMatchObject({ facts: [], gap: unread, anchor: expect.any(String) })
     expect(station(v, 'beschluss')).toMatchObject({ facts: [], gap: unread, anchor: expect.any(String) })
-    expect(station(v, 'amtsblatt')!.gap).toBe('Nicht lesbar: die Fundstelle im Amtsblatt.')
+    expect(station(v, 'amtsblatt')!.gap).toBe('Gerade nicht abrufbar: die Fundstelle im Amtsblatt.')
+    // An answer without a readable reference is our reading's gap, not an outage.
+    expect(station(euRailView(response({ oj: null }), TODAY), 'amtsblatt')!.gap).toBe('Nicht lesbar: die Fundstelle im Amtsblatt.')
     // Without the Cellar's answer no absence is claimed.
     expect(station(v, 'wirkung')!.gap).toBe('Gerade nicht abrufbar: die Umsetzungsfrist.')
     // No section opens empty: where nothing was read, the reason is the frame's row, under the name of what is missing.

@@ -71,6 +71,8 @@ export default defineEventHandler(async (event): Promise<EuActResponse> => {
     restating: page.restating.map(activeToday),
     incomplete: map.incomplete,
     oj: published?.oj ?? null,
+    // Not answered is not „no reference“ (`EuActResponse.ojUnread`).
+    ...(published === null ? { ojUnread: true as const } : {}),
     eli: published?.eli ?? null,
     rail,
     consultation: await consultationFor(rail),

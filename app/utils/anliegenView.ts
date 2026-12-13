@@ -1966,8 +1966,8 @@ export function anliegenCountsUnrecordedDe(rows: readonly AnliegenRow[], sort: A
 }
 
 /** „3 Anliegen ohne … stehen am Ende." — where the rows a count order cannot rank stand. */
-function atTheEndDe(n: number, what: string): string {
-  return `${formatNumberDe(n)} ${what} ${n === 1 ? 'steht' : 'stehen'} am Ende.`
+function atTheEndDe(n: number, what: string, why = ''): string {
+  return `${formatNumberDe(n)} ${what} ${n === 1 ? 'steht' : 'stehen'} ${why}am Ende.`
 }
 
 /**
@@ -1981,7 +1981,8 @@ export function anliegenStatementsImpossibleDe(rows: readonly AnliegenRow[], sor
   if (!n) return []
   // Under the order by Stellungnahmen, where these rows stand, in the same line (13.12.2026, maintainer).
   return [sort === 'stellungnahmen'
-    ? `${PREDATES_FILING_DE.replace(/\.$/, '')}; ${atTheEndDe(n, n === 1 ? 'Volksbegehren ohne Stellungnahme' : 'Volksbegehren ohne Stellungnahmen')}`
+    // „deshalb“: the first half says why; „ohne Stellungnahmen“ read as nobody having filed (13.12.2026, maintainer).
+    ? `${PREDATES_FILING_DE.replace(/\.$/, '')}; ${atTheEndDe(n, 'Volksbegehren', 'deshalb ')}`
     : PREDATES_FILING_DE]
 }
 

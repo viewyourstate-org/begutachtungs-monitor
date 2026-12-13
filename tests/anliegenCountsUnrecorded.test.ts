@@ -149,10 +149,10 @@ describe('a Volksbegehren before Stellungnahmen were possible (§ 23b GOG-NR, 01
     expect(sortAnliegenRows(rows, 'stellungnahmen', true).map((r) => r.root.inr)).toEqual([1797, 773, 348])
     expect(anliegenSortNotesDe(rows.map(anliegenRowView), 'stellungnahmen')).toEqual([])
     expect(anliegenStatementsImpossibleDe(rows, 'stellungnahmen')).toEqual([
-      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 1 Volksbegehren ohne Stellungnahme steht am Ende.',
+      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 1 Volksbegehren steht deshalb am Ende.',
     ])
     expect(anliegenStatementsImpossibleDe([frauen, klima], 'stellungnahmen')).toEqual([
-      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 2 Volksbegehren ohne Stellungnahmen stehen am Ende.',
+      'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich; 2 Volksbegehren stehen deshalb am Ende.',
     ])
   })
 
