@@ -242,12 +242,15 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   to Vorarlberg, Oberösterreich, Kärnten or Tirol per view. Now it is one
   per document and day; the pages are parsed fresh, so a reader's fix shows
   at once. The bytes, not the pages, because each Land loads its pages its
-  own way. In the fetched layer, memory in production inside its LRU; a
-  document over 4 MB is read and not kept (measured: 2,2 MB the largest of
-  124). A failed fetch is not kept. The URL carries the version, and it is
-  taken from the list as last read, never from the cache, so Vorarlberg's
-  condition holds (`foundations.md`): an old version's bytes are not read
-  once the Land no longer links them. Not chosen: keeping the incomplete
+  own way. In the fetched layer, in a memory mount of its own (8 MB,
+  `nuxt.config.ts`), so that a run of opened comparisons cannot push the
+  RIS corpus out of `cache`; a document over 4 MB is read and not kept
+  (measured: 2,2 MB the largest of 124). A failed fetch is not kept. The
+  URL is taken from the list as last read, never from the cache, so
+  Vorarlberg's condition holds (`foundations.md`): an old version's bytes
+  are not read once the Land no longer links them. Where the address names
+  a document by its label (Tirol's), a replacement under the same label is
+  seen after the day, as the complete comparison is. Not chosen: keeping the incomplete
   comparison for minutes (`keepIncompleteFor`), which would show „nicht
   geprüft" for those minutes after RIS is back.
 - **Oberösterreich's marks are read where the page puts each letter**

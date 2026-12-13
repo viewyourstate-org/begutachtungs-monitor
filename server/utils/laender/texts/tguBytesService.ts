@@ -15,19 +15,28 @@
  *
  * THE BYTES, NOT THE PAGES: each Land's reader loads its pages its own way
  * (text, geometry, colour and rule), and only the bytes are one thing for
- * all six. Fetched, not derived (`cache/base.ts`): the default `cache`
- * mount, memory in production within its 64 MB LRU, base64 because a
- * cached value goes through JSON (`annex/annexPdfService.ts`).
+ * all six. Fetched, not derived (`cache/base.ts`), base64 because a cached
+ * value goes through JSON (`annex/annexPdfService.ts`). For Wien they are
+ * the draft's whole PDF, whose text the draft check holds as pages beside
+ * them (`pdfPagesService.ts`): one document twice, for a day.
  *
- * KEYED BY THE URL (`storageKeyOf`), which carries the version: a Land that
- * replaces the document publishes it under a new address, and the
- * comparison is keyed by that address too (`landComparisonKey`). The URL
- * comes from the draft's documents as the list was last read, never from
- * this cache, so a version the Land stopped linking is not read from here
- * either (Vorarlberg's condition, `docs/decisions/foundations.md`).
+ * KEYED BY THE URL (`storageKeyOf`), as the comparison is
+ * (`landComparisonKey`). Where a replaced document gets a new address —
+ * Vorarlberg's carries an id and a timestamp — it is a new key. Where the
+ * address names the document by its label, as Tirol's on the Landtag's
+ * page does (`tirol.ts`), a replacement under the same label is read after
+ * the day, as the complete comparison above it is. The URL comes from the draft's documents as the
+ * list was last read, never from this cache, so a version the Land stopped
+ * linking is not read from here either (Vorarlberg's condition,
+ * `docs/decisions/foundations.md`).
  *
- * BOUNDED: a document past `KEEP_MAX_BYTES` is read and not kept, so one
- * large file cannot push the RIS corpus out of the LRU. The 124
+ * BOUNDED in a memory mount of its own, apart from `cache`
+ * (`nuxt.config.ts`, `cache:nitro:functions:land-tgu-pdf`, 8 MB): a run of
+ * opened comparisons evicts Textgegenüberstellungen, never the RIS corpus.
+ * Each one is kept for every view, complete or not — which comparison will
+ * fail is known only after the read —, and a complete one's bytes are not
+ * asked again that day; the mount's budget is what that costs. A document
+ * past `KEEP_MAX_BYTES` is read and not kept. The 124
  * Textgegenüberstellungen the land guard holds measured 250 kB at the
  * median and 2,2 MB at the largest (13.12.2026); the fetch itself stops at
  * 30 MB (`texts/read.ts`).

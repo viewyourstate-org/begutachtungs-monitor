@@ -114,15 +114,28 @@ export default defineNuxtConfig({
   // other way, and it fails silently: an icon added in dev stays blank
   // until a restart, because the bundle is scanned once at startup, and a
   // name assembled at runtime would be missing in production alone.
+  //
+  // `cache:nitro:functions:land-tgu-pdf` holds a Land's Textgegenüberstellung
+  // as the Land served it, a day (`server/utils/laender/texts/tguBytesService.ts`,
+  // 13.12.2026), so that a comparison not kept for want of RIS does not fetch
+  // it again on every view. Apart from `cache` for the icons' reason: whole
+  // PDFs, 250 kB at the median, which a run of opened comparisons would let
+  // push out the RIS corpus. 8 MB holds some thirty, enough for the drafts
+  // opened during an outage; a full mount costs a second fetch, never an answer.
+  // Dev mounts plain memory there: Nitro's builder imports every mount
+  // `devStorage` leaves to `storage`, and a `#server/…` driver does not
+  // resolve in it (`documents` above).
   nitro: {
     storage: {
       cache: { driver: '#server/utils/cache/memoryDriver', maxSize: 64 * 1024 * 1024, max: 20_000 },
       derived: { driver: '#server/utils/cache/memoryDriver', maxSize: 48 * 1024 * 1024, max: 20_000 },
       documents: { driver: '#server/utils/cache/documentDriver' },
       'cache:nuxt:icon': { driver: 'lru-cache', maxSize: 1024 * 1024, max: 100 },
+      'cache:nitro:functions:land-tgu-pdf': { driver: '#server/utils/cache/memoryDriver', maxSize: 8 * 1024 * 1024, max: 200 },
     },
     devStorage: {
       derived: { driver: 'memory' },
+      'cache:nitro:functions:land-tgu-pdf': { driver: 'memory' },
       documents: { driver: 'fs-lite', base: '.data/documents' },
     },
   },
