@@ -84,8 +84,19 @@ function pageLines(page: string): string[] {
    Kärnten and Steiermark name their Landtag inside the clause („Der Landtag
    von Kärnten hat beschlossen:", 71 lines in the 849 cached Land PDFs; „Der
    Landtag Steiermark hat beschlossen:", 35), and until 21.11.2026 the reader
-   started at the title fallback below and left their single laws unnamed. */
-export const ENACTING_RE = /(?:Landtag(?: von Kärnten| Steiermark)? hat beschlossen|wird verordnet):?$/
+   started at the title fallback below and left their single laws unnamed.
+   Niederösterreich dates its clause and leaves the day blank („Der Landtag
+   von Niederösterreich hat am …………… beschlossen:"), and its Verordnungen
+   end the clause without „wird" („Die NÖ Landesregierung hat am … aufgrund
+   des § 8 Abs. 2 des NÖ Bestattungsgesetzes 2007, LGBl. 9480 in der
+   Fassung LGBl. Nr. 104/2025, verordnet:", „… LGBl. Nr. 81/2022
+   verordnet:"): until 13.12.2026 none of its ten cached drafts had a law
+   text, nine have one now (`corpus:eu-laender`; every other Land's
+   reading unchanged). Not „verordnet:" alone on a wrapped clause's last
+   line, NÖ's tenth: it would open four Burgenland and four Salzburg
+   Verordnungen as well, which their own readers have not been measured
+   for. */
+export const ENACTING_RE = /(?:Landtag(?: von (?:Kärnten|Niederösterreich)| Steiermark)? hat (?:am [^:]{1,60} )?beschlossen|wird verordnet):?$|[,\d] verordnet:$/
 /** Where it ends, if the PDF goes on: the explanations or the comparison after it. */
 /* And at a Vorblatt (15.11.2026). Burgenland and Wien print one between the
    law and its Erläuterungen, and the reader went on into it — its

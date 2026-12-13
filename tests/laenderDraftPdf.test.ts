@@ -334,6 +334,22 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     }
   })
 
+  // Niederösterreich (13.12.2026): the clause carries a blank date, and a
+  // Verordnung's ends in „…, verordnet:" without „wird" — none of its ten
+  // cached drafts had a law text.
+  it('starts at Niederösterreich\'s dated clause and at its Verordnungen\' „…, verordnet:"', () => {
+    for (const clause of ['Der Landtag von Niederösterreich hat am ……………………………… beschlossen:', 'Der Landtag von Niederösterreich hat am ...................................... beschlossen:']) {
+      const blocks = lawBlocksFromPdfPages([page('Stand: Begutachtung', clause, 'Änderung des NÖ X-Gesetzes', 'Das NÖ X-Gesetz, LGBl. 6401, wird wie folgt geändert:', '1. § 1 entfällt.')])
+      expect(blocks).not.toBeNull()
+    }
+    for (const last of ['BGBl. I Nr. 181/2023, verordnet:', 'Abs. 3 NÖ Landschaftsabgabegesetzes 2007, LGBl. 3630 in der Fassung LGBl. Nr. 81/2022 verordnet:']) {
+      const units = landDraftUnits([page('Die Landeshauptfrau von Niederösterreich hat am …………… aufgrund der', last, 'Änderung der NÖ X-Verordnung', 'Die NÖ X-Verordnung, LGBl. Nr. 75/2016, wird wie folgt geändert:', '1. § 1 entfällt.')])!
+      expect(units.map((u) => u.id)).toEqual(['Z1'])
+    }
+    // A clause's word inside the text is none: the line must end in it.
+    expect(lawBlocksFromPdfPages([page('Die Behörde hat verordnet: das Folgende', '1. § 1 entfällt.')])).toBeNull()
+  })
+
   // Salzburg 33358 (19.11.2026): no „Artikel I" in the draft, and its new
   // texts differ from the Kundmachung in what the Kundmachung fills in. By
   // whole text they matched none, and stood as removed and inserted.
