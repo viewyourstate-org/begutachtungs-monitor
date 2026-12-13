@@ -9,11 +9,11 @@ einer eigenen Sitzung; Commit, Merge und Deploy je mit Freigabe (Skill
 
 | Paket | Stand |
 |---|---|
-| 0. Takt für PALLAST | offen |
-| 1. Seiten mit Farbe | offen |
-| 2. Leser für Vorarlberg | offen |
-| 3. Messen und zeigen: Vorarlberg | offen |
-| 4. Steiermark | wartet auf die Dokumentation der ReST-Schnittstelle |
+| 0. Takt für PALLAST | erledigt (03.12.2026, `db59bb93`) |
+| 1. Seiten mit Farbe | gebaut, Zweig `tgu-vorarlberg-reader` (13.12.2026: auf `main` gesetzt, Review offen) |
+| 2. Leser für Vorarlberg | gebaut, derselbe Zweig |
+| 3. Messen und zeigen: Vorarlberg | gemessen 13.12.2026, derselbe Zweig |
+| 4. Steiermark | offen; der Monitor liest PALLAST seit 07.12.2026 über die ReST-Schnittstelle (`5b08375e`) |
 
 ## 0. Takt für PALLAST (unabhängig, zuerst)
 
