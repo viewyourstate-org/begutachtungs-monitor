@@ -253,6 +253,9 @@ const contact = useContact()
           bestätigt oder bei denen der Gesetzestext des Entwurfs in zwei
           Fassungen (XML und PDF) dasselbe sagt wie unser Ergebnis; dort
           steht beim Paragraphen, worin die Textgegenüberstellung abweicht.
+          In Kärnten druckt die Textgegenüberstellung nur die Anweisungen;
+          dort setzt der Monitor den neuen Wortlaut selbst zusammen, und
+          jeder solche Paragraph trägt „nicht geprüft“.
           Im Zweifel gilt das verlinkte Original. Welche Fehler
           seine Prüfungen fangen und welche nicht, steht unter
           <NuxtLink to="/genauigkeit" class="link-inline">Genauigkeit</NuxtLink>.
