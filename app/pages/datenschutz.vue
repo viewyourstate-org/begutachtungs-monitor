@@ -284,7 +284,8 @@ const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
         zuletzt erfolgreich abgerufenen Stand. Veröffentlichte Gesetzes-
         und Entwurfstexte aus dem Parlament und dem RIS werden zusätzlich
         bis zu 30 Tage auf dem Server zwischengespeichert; Stellungnahmen
-        sind nicht darunter. Von den abgeschlossenen Perioden des Landtags
+        sind nicht darunter. Dokumente der Länder, die der Monitor liest,
+        hält der Server bis zu einem Tag im Arbeitsspeicher. Von den abgeschlossenen Perioden des Landtags
         Steiermark bleiben Titel, Daten und Dokumentnamen der Entwürfe als
         Datei auf dem Server, ebenfalls ohne Stellungnahmen. Einmal am Tag
         legt der Server außerdem zwei Kopien ab, aus denen keine Seite des
