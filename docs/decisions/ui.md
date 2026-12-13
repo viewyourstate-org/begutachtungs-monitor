@@ -1579,7 +1579,8 @@ the reasoning in full stands in that component's header comment.
   „Rechtsakt" (a withdrawn proposal led to none). The steps the register
   records and the monitor does not know stay in the state card's footer.
   Carried to the Länder pages, the Bund's drafts and the EU pages on
-  12.12.2026.
+  12.12.2026; the Anliegen follow it too (`docs/decisions/anliegen.md`,
+  „A gap is a row of its step's frame").
 - **A request that failed as a whole is one gap sentence** (06.12.2026,
   `LaenderFailedNote`). The Länder come in one answer that carries each
   Land's state; when that answer does not come at all (the browser's
