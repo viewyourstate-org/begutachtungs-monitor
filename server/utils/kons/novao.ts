@@ -3327,11 +3327,11 @@ export function splitPlaces(line: string): string[] {
  * that closes the line where it has none.
  *
  * Only where every piece is whole by itself: a replacement carries its
- * „durch", an insertion its two operands. Where one is not („wird das Wort
- * ‚A' und in § 6 Abs. 4 die Wortfolge ‚B' jeweils durch ‚C' ersetzt" shares
- * one „durch" between two places), the line is refused (null): which
- * operation goes where is then not the grammar's to guess, and every
- * operation everywhere is the one answer that is certainly wrong.
+ * „durch" and its two operands, an insertion its two operands. Where one is
+ * not („wird das Wort ‚A' und in § 6 Abs. 4 die Wortfolge ‚B' jeweils durch
+ * ‚C' ersetzt" shares one „durch" between two places), the line is refused
+ * (null): which operation goes where is then not the grammar's to guess,
+ * and every operation everywhere is the one answer that is certainly wrong.
  */
 const OWN_PARAGRAPH_CLAUSE_RE = /(?:,|\s(?:und|sowie))\s+(?=(?:im|in)\s+(?:den\s+)?§)/gu
 const CLAUSE_PARTICIPLE_RE = /(?<![\p{L}])(ersetzt|eingefügt|angefügt|gestrichen|vorangestellt)(?![\p{L}])/u
@@ -3371,7 +3371,8 @@ function splitParagraphClauses(line: string): string[] | null {
     }
     const kind = participle ?? (needs ? closing : null)
     const operands = (m.match(OPERAND_ALL_RE) ?? []).length
-    if (kind === 'ersetzt' && !/(?<![\p{L}])durch(?![\p{L}])/u.test(m)) return null
+    // „in § 6 durch das Wort ‚C'" has its „durch" but shares the old text with the piece in front.
+    if (kind === 'ersetzt' && (operands < 2 || !/(?<![\p{L}])durch(?![\p{L}])/u.test(m))) return null
     if ((kind === 'eingefügt' || kind === 'angefügt' || kind === 'vorangestellt') && operands < 2) return null
     if (operands === 0) return null
     out.push(text)

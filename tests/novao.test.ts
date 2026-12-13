@@ -1777,6 +1777,12 @@ describe('a clause behind the verb with a § of its own (13.12.2026)', () => {
     const parsed = parseInstruction('1. In § 6 Abs. 2 wird das Wort "Finanzamt" und in § 6 Abs. 4 dritter Satz wird die Wortfolge "Finanzamt für Gebühren" jeweils durch die Wortfolge "Finanzamt Österreich" ersetzt.')
     expect(parsed.ops).toEqual([])
   })
+
+  it('refuses a line whose later piece carries only the new text', () => {
+    // „im § 29 Abs. 5 … jeweils durch den Ausdruck ‚Dachverband'" replaces the Ausdruck named in front of § 21.
+    const parsed = parseInstruction('6. Der Ausdruck "Hauptverband der österreichischen Sozialversicherungsträger" wird im § 21 Abs. 1 durch den Ausdruck "Dachverband der Sozialversicherungsträger (Dachverband)" sowie im § 29 Abs. 5, im § 32 Abs. 5 und im § 69 Abs. 1 zweiter Satz jeweils durch den Ausdruck "Dachverband" ersetzt.')
+    expect(parsed).toMatchObject({ ops: [], reason: expect.stringMatching(/^Klausel mit eigenem §/) })
+  })
 })
 
 describe('a mark and a word as one replacement (13.12.2026)', () => {

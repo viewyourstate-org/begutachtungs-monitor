@@ -149,10 +149,13 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   places without a § („in Z 1"). The line is cut behind its verb at every
   „, / und / sowie in § …" that follows an operand; a piece without a verb
   takes the one in front and the participle that closes the line. Only
-  where every piece is whole: a replacement with its „durch", an insertion
-  with two operands. Where pieces share one („wird das Wort ‚A' und in § 6
-  Abs. 4 die Wortfolge ‚B' jeweils durch ‚C' ersetzt"), the line is
-  refused. Over the 97,093 lines of the harness cache, 56 moved: 40 lines
+  where every piece is whole: a replacement with its „durch" and two
+  operands, an insertion with two operands. Where pieces share one („wird
+  das Wort ‚A' und in § 6 Abs. 4 die Wortfolge ‚B' jeweils durch ‚C'
+  ersetzt"), the line is refused, and so is one whose later piece carries
+  only the new text („… im § 21 Abs. 1 durch ‚B' sowie im § 29 Abs. 5 …
+  jeweils durch ‚C' ersetzt"), which was read in its first piece alone.
+  Over the 97,093 lines of the harness cache, 56 moved: 40 lines
   that applied every replacement everywhere now give each its own places
   (33 such lines before, none now), 3 are read that were refused, 4 are
   still refused for another reason in one piece, and 9 refused lines
