@@ -8,7 +8,9 @@
  * Usage:   pnpm corpus:antrag-wording -- [cacheDir] XXVI XXVII XXVIII
  *          (reads the Gesetzestexte `corpus/meAntragJoin.ts` left in
  *           `<cacheDir>/<GP>/text/`; the default cacheDir is
- *           `.cache/begutachtung-skipped`. Reads nothing upstream.)
+ *           `.cache/begutachtung-skipped`. Reads nothing upstream.
+ *           A period not named keeps its entry in the file; a period
+ *           without texts stops the run before anything is written.)
  *
  * WHAT READS IT: the list of laws without a Begutachtung
  * (`server/utils/ris/skippedLaws.ts`, `wordingClears`). For an
@@ -30,24 +32,23 @@
  * of an amendment cut, the merged formulae of `law-text-formulae.json`).
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { MIN_JUDGED_SHINGLES, SHARED_PASSAGE, SHINGLE, lawTextShingles, longestSharedPassage, sharedShingles, type LawTextShingles } from '../../server/utils/lawtext/textMatch'
-import type { AntragWording } from '../../server/utils/ris/skippedLaws'
+import { MIN_JUDGED_SHINGLES, SHARED_PASSAGE, lawTextShingles, longestSharedPassage, type LawTextShingles } from '../../server/utils/lawtext/textMatch'
+import type { AntragWording } from '../../shared/utils/antragWording'
 import formulaeList from '../../shared/data/law-text-formulae.json'
+import { romanToInt } from '../../shared/utils/gp'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const cacheDir = args[0] && !/^[IVXLC]+$/.test(args[0]) ? args.shift()! : join('.cache', 'begutachtung-skipped')
 const gps = args.length ? args : ['XXVI', 'XXVII', 'XXVIII']
 const OUT = join('shared', 'data', 'antrag-wording.json')
 const FORMULAE: ReadonlySet<number> = new Set(formulaeList as number[])
-/* A passage of SHARED_PASSAGE words is this many shingles in a row; a pair
- * that shares fewer shingles at all cannot hold one. */
-const MIN_RUN_SHINGLES = SHARED_PASSAGE - SHINGLE + 1
 
 /** The texts of one kind the join kept, by number; an empty or near-empty file is a text not read (`docOf` in the join). */
 async function textsOf(dir: string, prefix: 'A' | 'ME'): Promise<Map<number, LawTextShingles>> {
   const out = new Map<number, LawTextShingles>()
-  const names = await readdir(dir).catch(() => [] as string[])
+  const names = await readdir(dir)
   for (const name of names) {
     const m = new RegExp(`^${prefix}-(\\d+)\\.txt$`).exec(name)
     if (!m) continue
@@ -57,9 +58,15 @@ async function textsOf(dir: string, prefix: 'A' | 'ME'): Promise<Map<number, Law
   return out
 }
 
-const out: Record<string, AntragWording> = {}
+// The periods not run keep what the last run wrote: a refresh of the running
+// period must not drop the closed ones, which the list then could not clear.
+const out: Record<string, AntragWording> = existsSync(OUT) ? JSON.parse(await readFile(OUT, 'utf8')) : {}
 for (const gp of gps) {
   const dir = join(cacheDir, gp, 'text')
+  if (!existsSync(dir)) {
+    console.error(`${gp}: keine Texte in ${dir}; zuerst corpus/meAntragJoin.ts. Nichts geschrieben.`)
+    process.exit(1)
+  }
   const judged = (texts: Map<number, LawTextShingles>) => new Map([...texts].filter(([, t]) => t.shingles.length >= MIN_JUDGED_SHINGLES))
   const motions = judged(await textsOf(dir, 'A'))
   const drafts = judged(await textsOf(dir, 'ME'))
@@ -67,7 +74,6 @@ for (const gp of gps) {
   let pairs = 0
   for (const [a, motion] of motions) {
     for (const [d, draft] of drafts) {
-      if (sharedShingles(motion.shinglesWithFormulae, draft.shinglesWithFormulae) < MIN_RUN_SHINGLES) continue
       if (longestSharedPassage(motion.sequence, draft.shinglesWithFormulae) < SHARED_PASSAGE) continue
       ;(sharedPassage[a] ??= []).push(d)
       pairs++
@@ -82,8 +88,8 @@ for (const gp of gps) {
   console.error(`${gp}: ${motions.size} Anträge und ${drafts.size} Entwürfe gelesen, ${pairs} Paare mit ${SHARED_PASSAGE} Wörtern am Stück`)
 }
 
-// One line per list, so a re-run's diff shows what moved.
-const periods = Object.entries(out).map(([gp, w]) => [
+// One line per list, so a re-run's diff shows what moved; periods in order.
+const periods = Object.entries(out).sort(([a], [b]) => (romanToInt(a) ?? 0) - (romanToInt(b) ?? 0)).map(([gp, w]) => [
   `  ${JSON.stringify(gp)}: {`,
   `    "motions": ${JSON.stringify(w.motions)},`,
   `    "drafts": ${JSON.stringify(w.drafts)},`,
