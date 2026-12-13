@@ -139,11 +139,24 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   cache, 73 moved: 32 are read whole that ran on part of their places or
   on a wrong one, 8 are read that were refused, 29 are refused, whole or
   in part, that ran on part of their §§ or on a wrong place, and 4 changed
-  only their reason. One of the 8 meets an older defect: a clause behind
-  the verb with a § of its own („…, im § 41 Abs 2 Z 2 lit d die Worte ‚A'
-  durch ‚B'") is not cut off (`splitPlaces` cuts only places without a §),
-  and every replacement of the line goes to every place: at most 33 lines
-  of the cache (32 before), open.
+  only their reason.
+- **A clause behind the verb with a § of its own is a clause of its own**
+  (13.12.2026, `splitParagraphClauses` in `kons/novao.ts`). „In § 39
+  Abs. 1, § 55a Abs. 1 und § 68a Abs. 1 wird jeweils das Wort ‚A' durch
+  ‚B' und in § 39 Abs. 1 die Wendung ‚C' durch ‚D' ersetzt" was one
+  clause: the address took every § of the line, and every replacement
+  went to every place, ‚C' into §§ 55a and 68a. `splitPlaces` cut only
+  places without a § („in Z 1"). The line is cut behind its verb at every
+  „, / und / sowie in § …" that follows an operand; a piece without a verb
+  takes the one in front and the participle that closes the line. Only
+  where every piece is whole: a replacement with its „durch", an insertion
+  with two operands. Where pieces share one („wird das Wort ‚A' und in § 6
+  Abs. 4 die Wortfolge ‚B' jeweils durch ‚C' ersetzt"), the line is
+  refused. Over the 97,093 lines of the harness cache, 56 moved: 40 lines
+  that applied every replacement everywhere now give each its own places
+  (33 such lines before, none now), 3 are read that were refused, 4 are
+  still refused for another reason in one piece, and 9 refused lines
+  changed only their reason.
 - **A range of sentences is the run it names, or the clause is refused**
   (13.12.2026, `sentenceRange` in `kons/novao.ts`). „dritter bis fünfter
   Satz" was read as the fifth sentence alone: „§ 28 Abs. 1 dritter bis

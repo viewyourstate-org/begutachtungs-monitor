@@ -1733,3 +1733,48 @@ describe('a range of sentences (13.12.2026)', () => {
     expect(parseInstruction('19. In § 24 Abs. 1 werden die ersten beiden Sätze und der dritte Satz bis zum Doppelpunkt durch folgende sieben Sätze ersetzt:').ops).toEqual([])
   })
 })
+
+describe('a clause behind the verb with a § of its own (13.12.2026)', () => {
+  /** Each operation as „place: from → to". */
+  const pairs = (line: string): string[] => {
+    const parsed = parseInstruction(line)
+    expect(parsed.reason, `refused: ${parsed.reason}`).toBeNull()
+    return parsed.ops.map((o) => `${addressKey(opAddress(o)!)}${opAddress(o)!.siblings.length ? ` +${opAddress(o)!.siblings.join(',')}` : ''}: ${o.kind === 'replacePhrase' ? `${o.from} → ${o.to}` : o.kind === 'deletePhrase' ? `− ${o.text}` : o.kind}`)
+  }
+
+  // Every replacement went to every place: „Informations- und
+  // Kommunikationstechnologie" into §§ 55a and 68a as well.
+  it('gives each replacement only its own places', () => {
+    expect(pairs('16. In § 39 Abs. 1, § 55a Abs. 1 und § 68a Abs. 1 wird jeweils das Wort "Geographie " durch das Wort "Geografie " und in § 39 Abs. 1 die Wendung "Informations- und Kommunikationstechnologie " durch die Wendung "Medien und Informatik " ersetzt.')).toEqual([
+      '§ 39 Abs. 1: Geographie → Geografie',
+      '§ 55a Abs. 1: Geographie → Geografie',
+      '§ 68a Abs. 1: Geographie → Geografie',
+      '§ 39 Abs. 1: Informations- und Kommunikationstechnologie → Medien und Informatik',
+    ])
+  })
+
+  // Salzburg, Sbg. LGBl.: four clauses, three of them behind a comma.
+  it('cuts every clause of a longer line', () => {
+    expect(pairs('11. Im § 41 Abs 1 und Abs 4 werden jeweils die Worte "einer anderen Dienststelle" durch die Worte "einer anderen Abteilung" , im § 41 Abs 2 Z 2 lit d die Worte "in der Dienststelle" durch die Worte "in der Abteilung" , im § 41 Abs 2 Z 4 das Wort "Dienststelle" durch das Wort "Abteilung" und im § 42 Abs 1 die Worte "dieser anderen Dienststelle" durch die Worte "dieser anderen Abteilung" ersetzt.')).toEqual([
+      '§ 41 Abs. 1 +4: einer anderen Dienststelle → einer anderen Abteilung',
+      '§ 41 Abs. 2 Z 2 lit. d: in der Dienststelle → in der Abteilung',
+      '§ 41 Abs. 2 Z 4: Dienststelle → Abteilung',
+      '§ 42 Abs. 1: dieser anderen Dienststelle → dieser anderen Abteilung',
+    ])
+  })
+
+  it('reads a clause with a verb of its own the same way', () => {
+    expect(pairs('2. In den §§ 9 Abs. 4, 16 Abs. 4 wird das Wort "Homepage" durch das Wort "Webseite" und in § 51 Abs. 3 wird das Wort "Homepages" durch "Webseiten" ersetzt.')).toEqual([
+      '§ 9 Abs. 4: Homepage → Webseite',
+      '§ 16 Abs. 4: Homepage → Webseite',
+      '§ 51 Abs. 3: Homepages → Webseiten',
+    ])
+    expect(pairs('In § 18 Abs. 1 entfällt der Begriff "Rigorosen," , in § 19 Abs. 6 entfällt die Wendung "oder das Rigorosum" .')).toEqual(['§ 18 Abs. 1: − Rigorosen,', '§ 19 Abs. 6: − oder das Rigorosum'])
+  })
+
+  // One „durch" for two places: which goes where is not in the words.
+  it('refuses a line whose pieces share an operand', () => {
+    const parsed = parseInstruction('1. In § 6 Abs. 2 wird das Wort "Finanzamt" und in § 6 Abs. 4 dritter Satz wird die Wortfolge "Finanzamt für Gebühren" jeweils durch die Wortfolge "Finanzamt Österreich" ersetzt.')
+    expect(parsed.ops).toEqual([])
+  })
+})

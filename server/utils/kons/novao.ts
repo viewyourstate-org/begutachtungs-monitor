@@ -3240,6 +3240,75 @@ export function splitPlaces(line: string): string[] {
 }
 
 /**
+ * **A clause behind the verb that names a § of its own is a clause of its
+ * own** (13.12.2026). „In § 39 Abs. 1, § 55a Abs. 1 und § 68a Abs. 1 wird
+ * jeweils das Wort ‚A' durch das Wort ‚B' und in § 39 Abs. 1 die Wendung ‚C'
+ * durch die Wendung ‚D' ersetzt" was read as one clause: the address list
+ * took every § of the line, and both replacements went to every place, the
+ * second into §§ 55a and 68a, which the line does not name for it. The same
+ * with a verb of its own („… ersetzt und in § 54 Abs. 4 wird das Zitat ‚C'
+ * durch ‚D' ersetzt"): 33 lines of the harness cache, Bund and Länder.
+ * `splitPlaces` cut only places without a § („in Z 1", „im Schlussteil").
+ *
+ * Cut behind the first verb at every „, / und / sowie in § …" that follows an
+ * operand: each piece is a clause, read with its own address. A piece
+ * without a verb of its own takes the verb in front of it, and the participle
+ * that closes the line where it has none.
+ *
+ * Only where every piece is whole by itself: a replacement carries its
+ * „durch", an insertion its two operands. Where one is not („wird das Wort
+ * ‚A' und in § 6 Abs. 4 die Wortfolge ‚B' jeweils durch ‚C' ersetzt" shares
+ * one „durch" between two places), the line is refused (null): which
+ * operation goes where is then not the grammar's to guess, and every
+ * operation everywhere is the one answer that is certainly wrong.
+ */
+const OWN_PARAGRAPH_CLAUSE_RE = /(?:,|\s(?:und|sowie))\s+(?=(?:im|in)\s+(?:den\s+)?§)/gu
+const CLAUSE_PARTICIPLE_RE = /(?<![\p{L}])(ersetzt|eingefügt|angefügt|gestrichen|vorangestellt)(?![\p{L}])/u
+const OPERAND_ALL_RE = /\uE000+|(?<![\p{L}])(?:Punkt|Strichpunkt|Beistrich|Doppelpunkt|Gedankenstrich)(?![\p{L}])/gu
+const OWN_PARAGRAPH_CLAUSE_UNCLEAR = 'Klausel mit eigenem § hinter dem Verb — Zuordnung der Operanden unklar'
+
+function splitParagraphClauses(line: string): string[] | null {
+  const masked = line.replace(/"[^"]*"/g, (m) => '\uE000'.repeat(m.length))
+  const verb = GAPPED_VERB_RE.exec(masked)
+  if (!verb) return [line]
+  const afterVerb = verb.index + verb[0].length
+  const cuts: { at: number; next: number }[] = []
+  let from = afterVerb
+  for (const m of masked.slice(afterVerb).matchAll(OWN_PARAGRAPH_CLAUSE_RE)) {
+    const at = afterVerb + m.index!
+    // Only behind an operand: „in § 5" in front of the first one is the address.
+    if (!OPERAND_RE.test(masked.slice(from, at))) continue
+    cuts.push({ at, next: at + m[0].length })
+    from = at + m[0].length
+  }
+  if (cuts.length === 0) return [line]
+  const pieces = cuts.map((c, i) => ({ start: i === 0 ? 0 : cuts[i - 1]!.next, end: c.at }))
+  pieces.push({ start: cuts.at(-1)!.next, end: line.length })
+  const closing = CLAUSE_PARTICIPLE_RE.exec(masked.slice(pieces.at(-1)!.start))?.[1] ?? null
+  const out: string[] = []
+  for (const [i, p] of pieces.entries()) {
+    const m = masked.slice(p.start, p.end)
+    let text = line.slice(p.start, p.end).trim().replace(/[\s;]+$/, '')
+    const ownVerb = i === 0 || GAPPED_VERB_RE.test(m)
+    const participle = CLAUSE_PARTICIPLE_RE.exec(m)?.[1] ?? null
+    if (!ownVerb) text = `${verb[0]} ${text}`
+    // A finite verb that needs a participle („wird") gets the line's.
+    const needs = /^(?:wird|werden)$/i.test(ownVerb && i > 0 ? (GAPPED_VERB_RE.exec(m)?.[0] ?? '') : verb[0])
+    if (needs && !participle) {
+      if (!closing) return null
+      text = `${text.replace(/[.\s]+$/, '')} ${closing}`
+    }
+    const kind = participle ?? (needs ? closing : null)
+    const operands = (m.match(OPERAND_ALL_RE) ?? []).length
+    if (kind === 'ersetzt' && !/(?<![\p{L}])durch(?![\p{L}])/u.test(m)) return null
+    if ((kind === 'eingefügt' || kind === 'angefügt' || kind === 'vorangestellt') && operands < 2) return null
+    if (operands === 0) return null
+    out.push(text)
+  }
+  return out
+}
+
+/**
  * One Novellierungsanordnung line → its operations, or a reason why not.
  *
  * `inherited` carries the address of an enclosing container instruction, so
@@ -3252,7 +3321,9 @@ export function parseInstruction(raw: string, inherited?: NovaoAddress | null): 
   // off it was read as a phrase replacement. The whole line is the table of
   // contents, which follows from the headings (BFA-VG, 28.09.2026).
   if (TOC_RE.test(line)) return { ops: [{ kind: 'toc' }], reason: null, line }
-  const parts = splitCompound(line).flatMap(splitPlaces)
+  const clauses = splitCompound(line).map(splitParagraphClauses)
+  if (clauses.some((c) => c === null)) return { ops: [], reason: OWN_PARAGRAPH_CLAUSE_UNCLEAR, line }
+  const parts = clauses.flatMap((c) => c!).flatMap(splitPlaces)
   if (parts.length === 1) return parseOne(parts[0]!, inherited, line)
   const toc = tocClauses(parts)
 
