@@ -74,7 +74,7 @@ const DE = {
     unread: 'Ende nicht gelesen',
   },
   pending: gapDe('unavailable', 'Bis wann gesammelt wird, liest der Monitor gerade aus dem Register; beim nächsten Aufruf steht es da.'),
-  unreadDay: gapDe('unavailable', 'Bis wann gesammelt wird, konnte nicht aus dem Register gelesen werden.'),
+  unreadDay: gapDe('unavailable', 'bis wann gesammelt wird; das Register hat nicht oder nicht lesbar geantwortet.'),
   /** After „Gerade nicht abrufbar“ (`GapNote` in `EuEciList`), so a fragment. */
   unread: 'die Initiativen in der Sammlung; das Register der Europäischen Bürgerinitiative hat nicht oder nicht lesbar geantwortet. Was dort gesammelt wird, zeigt das Register selbst:',
   registerLink: 'Register der Europäischen Bürgerinitiative',

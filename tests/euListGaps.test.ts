@@ -16,4 +16,8 @@ describe('the EU lists\' outage sentences', () => {
     expect(text).toMatch(/^[a-zäöü]/)
     expect(text).not.toMatch(/gelesen werden|abrufbar/)
   })
+
+  it('the deadline of one initiative in the list: the fragment after the lead word, once', () => {
+    expect(EU_ECI_LIST_DE.unreadDay).toBe('Gerade nicht abrufbar: bis wann gesammelt wird; das Register hat nicht oder nicht lesbar geantwortet.')
+  })
 })
