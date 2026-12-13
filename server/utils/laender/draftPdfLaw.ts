@@ -68,8 +68,9 @@ const RUNNING_HEAD_RE = /^(?:[A-Z]:\\|\\\\)\S|\.docx?\s*\\\s*\d{2}\.\d{2}\.\d{4}
  * „REG.SITZG." 161, „REG.SITZG" 7, „REG-SITZG." 2 — and every one the
  * page's first line once its page number („1 von 20") is dropped. So only
  * there: a page's own furniture by its place, as the bare number is.
+ * Kärnten's Textgegenüberstellung carries it too (`ktnLines`, 13.12.2026).
  */
-const SESSION_STAMP_RE = /^REG[.-]SITZG\.?$/
+export const SESSION_STAMP_RE = /^REG[.-]SITZG\.?$/
 
 /** A page's lines of law text: without its running head and footer, a session stamp at its head, and a bare number at its edge (`BARE_NUMBER_RE`). */
 function pageLines(page: string): string[] {

@@ -354,7 +354,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   every page of a Vorlage for the Regierungssitzung; joined to the line
   before it, it read as text the Landesregierung inserted and the Landtag
   removed. Dropped only as a page's first line, where all measured lines
-  stand.
+  stand. Kärnten's Textgegenüberstellung drops it by the same rule
+  (13.12.2026, `ktnLines`), on either side of the gutter: of the 121 cached
+  ones only 15860/2024 prints it, over every page, across the gutter, and
+  read into the left column it stood in §§ 5, 7 and 8 of the
+  Landessymbolegesetz as law, in force and in the new text („zu widerrufen,
+  REG.SITZG. wenn"). Without it § 8 equals RIS's later version word for word.
 - **A line under „§ N" that closes with a full stop, colon or semicolon, or
   that fills the measure with no numbered Absatz under it, is the §'s
   first line of text and not its title** (20.11.2026, `isFirstTextLine` in

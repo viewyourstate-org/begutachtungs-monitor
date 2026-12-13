@@ -55,6 +55,20 @@ describe('ktnLines', () => {
     const lines = ktnLines([page([{ x: 705, y: 554, width: 52, text: 'Seite2von4' }, body(L, 'links oben', 500), body(R, 'rechts', 497), body(L, 'links unten', 488)])])
     expect(lines.map((l) => `${l.side[0]} ${l.text}`)).toEqual(['l links oben', 'r rechts', 'l links unten'])
   })
+
+  it('drops the session stamp „REG.SITZG." at a page\'s head, on either side of the gutter (15860/2024)', () => {
+    // As 15860/2024 prints it: across the gutter, above everything else on every page.
+    const stamp = (x: number): AnnexItem => ({ x, y: 554, width: 53, text: 'REG.SITZG.' })
+    for (const x of [394, 430]) {
+      const lines = ktnLines([page([stamp(x), body(L, 'zu widerrufen,', 540), body(R, 'rechts', 540)]), page([stamp(x), body(L, 'wenn', 540), body(R, 'weiter', 540)])])
+      expect(lines.map((l) => l.text)).toEqual(['zu widerrufen,', 'rechts', 'wenn', 'weiter'])
+    }
+  })
+
+  it('keeps „REG.SITZG." below a page\'s first line: only there is it the page\'s own', () => {
+    const lines = ktnLines([page([body(L, 'oben', 554), { x: 394, y: 540, width: 53, text: 'REG.SITZG.' }])])
+    expect(lines.map((l) => l.text)).toEqual(['oben', 'REG.SITZG.'])
+  })
 })
 
 describe('readInstruction', () => {

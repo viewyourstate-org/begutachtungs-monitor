@@ -53,6 +53,7 @@
  * engine's, held against RIS's later versions once (see the module).
  */
 import type { AnnexItem, AnnexPage } from '../annex/annexPdf'
+import { SESSION_STAMP_RE } from './draftPdfLaw'
 import { joinLines, lawName, type TguParagraph, type TguReading } from './landTgu'
 import { absatzOffIndent, composeWording, type WordingResult } from './landTguKaerntenWording'
 
@@ -132,14 +133,23 @@ function lineOf(items: readonly AnnexItem[]): { text: string; x0: number; x1: nu
 /**
  * Every line of both columns in reading order: page by page, top to bottom,
  * on one height the left column first. The running head („Seite 2 von 75")
- * is left out.
+ * is left out, and so is the session stamp „REG.SITZG." where it is the
+ * page's first line (`SESSION_STAMP_RE`, 13.12.2026). 15860/2024 prints it
+ * over every page, across the gutter: read into the left column, it stood
+ * in §§ 5, 7 and 8 of the Landessymbolegesetz as law, in force and in the
+ * new text („zu widerrufen, REG.SITZG. wenn").
  */
 export function ktnLines(pages: readonly AnnexPage[]): KtnLine[] {
   const gutter = gutterOf(pages)
   const out: KtnLine[] = []
   pages.forEach((p, page) => {
+    const items = p.items.filter((it) => it.text.trim())
+    const top = Math.max(...items.map((it) => it.y))
+    // The stamp's runs, where they are the page's first line (within the 2 pt of a baseline).
+    const stamp = new Set(items.filter((it) => top - it.y < 2))
+    if (!SESSION_STAMP_RE.test(lineOf([...stamp]).text)) stamp.clear()
     for (const side of ['left', 'right'] as const) {
-      const items = p.items.filter((it) => it.text.trim() && (side === 'left' ? it.x < gutter : it.x >= gutter))
+      const items = p.items.filter((it) => it.text.trim() && !stamp.has(it) && (side === 'left' ? it.x < gutter : it.x >= gutter))
       // One baseline: within 2 pt. The two columns set their lines independently.
       const rows: AnnexItem[][] = []
       for (const it of [...items].sort((a, b) => b.y - a.y)) {
