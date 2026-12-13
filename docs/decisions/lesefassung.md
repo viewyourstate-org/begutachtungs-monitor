@@ -165,13 +165,18 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Punkt am Ende durch einen Strichpunkt ersetzt" kept the old Wortfolge.
   Now a quotation of the head that no operation carries refuses the
   clause; an anchor („nach dem Wort ‚…'") and the payload of a unit
-  operation are not counted. And a mark with a word is one operand
-  (`joinMarkAndWord`): „der Punkt durch einen Beistrich und das Wort
-  ‚oder'" is „, oder", „durch einen Beistrich und das Wort ‚Gemeindecode'"
-  keeps its comma. Over the 97,093 lines of the harness cache, 41 moved:
-  6 are read with mark and word, 33 are refused, whole or in a clause,
-  that had dropped a quoted operand, and 2 changed inside a line refused
-  already.
+  operation are not counted. Each quotation is held against the texts the
+  operations carry (`operandTexts`), never against the operation whole:
+  its address and its field names hold „5", „Abs" and an „und", and „das
+  Wort ‚und' am Ende der Z 3 und der Punkt am Ende der Z 4 … durch einen
+  Strichpunkt ersetzt", read as the Punkt of Z 3 alone, had passed (13
+  lines of the harness cache, „§ 96 Z 1" ending in „." for „und"). And a
+  mark with a word is one operand (`joinMarkAndWord`): „der Punkt durch
+  einen Beistrich und das Wort ‚oder'" is „, oder", „durch einen Beistrich
+  und das Wort ‚Gemeindecode'" keeps its comma. Over the 97,093 lines of
+  the harness cache, 41 moved: 6 are read with mark and word, 33 are
+  refused, whole or in a clause, that had dropped a quoted operand, and 2
+  changed inside a line refused already.
 - **A verb glued to a number is two words, „Art 5" is „Art. 5", and a
   division or a Punkt the model has no level for refuses its address**
   (13.12.2026, `spellDesignators`, `DIVISION_IN_UNIT_RE` and `SUBUNIT_WORD`

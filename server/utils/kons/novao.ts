@@ -2544,20 +2544,29 @@ function parseOne(raw: string, inherited: NovaoAddress | null | undefined, whole
  * **Every quoted operand of a clause is used by an operation** (13.12.2026),
  * or the clause is refused. A reading that passes a quotation by carries the
  * line out without it — „der Punkt durch einen Beistrich und das Wort
- * ‚oder'" became „," (`joinMarkAndWord`). The quotations of the head are
- * held against everything the operations carry, spacing, quotation marks,
- * brackets, full stops and § signs aside, so „(3)" counts as used by a
- * renumbering to „(3)" and „§ 15." by one to „§ 15". Phrase operations
- * only, and an anchor („nach dem Wort ‚…'") is no operand that must travel.
+ * ‚oder'" became „," (`joinMarkAndWord`). Each quotation of the head is
+ * held against the texts the operations carry (`operandTexts`), spacing,
+ * quotation marks, brackets, full stops and § signs aside, so „§ 15." counts
+ * as used by a text „§ 15". Each text on its own, never the operation as a
+ * whole: its address and its field names hold „5", „Abs" and the „und" of
+ * `wordBound`, and a dropped „und" passed as used. Phrase operations only,
+ * and an anchor („nach dem Wort ‚…'") is no operand that must travel.
  */
 const OPERAND_KEY_RE = /[\s"\\.()§„“”‚‘’']/g
 const PHRASE_KINDS: ReadonlySet<NovaoOp['kind']> = new Set(['replacePhrase', 'deletePhrase', 'insertPhrase'])
+/** The texts a phrase operation carries: what it replaces, deletes or inserts, and beside what. */
+function operandTexts(op: NovaoOp): string[] {
+  if (op.kind === 'replacePhrase') return [op.from, op.to, ...(op.beside ? [op.beside.text] : [])]
+  if (op.kind === 'deletePhrase') return [op.text]
+  if (op.kind === 'insertPhrase') return [op.anchor, op.text]
+  return []
+}
 function unusedOperands(parsed: ParsedInstruction): string[] {
   // A unit operation takes its quoted text from the line (`lautet: „…"`,
   // „der Satz ‚…' eingefügt"), not from the operation.
   if (!parsed.ops.every((op) => PHRASE_KINDS.has(op.kind))) return []
   const head = instructionHead(parsed.line)
-  const used = JSON.stringify(parsed.ops).replace(OPERAND_KEY_RE, '')
+  const used = parsed.ops.flatMap(operandTexts).map((t) => t.replace(OPERAND_KEY_RE, ''))
   const unused: string[] = []
   for (const m of head.matchAll(QUOTED)) {
     // An anchor says where the text stands and need not travel with a
@@ -2565,7 +2574,7 @@ function unusedOperands(parsed: ParsedInstruction): string[] {
     // engine refuses where the text it deletes is not unique.
     if (ANCHOR_BEFORE_QUOTE_RE.test(head.slice(0, m.index))) continue
     const key = stripQuotes(m[1]!).replace(OPERAND_KEY_RE, '')
-    if (key !== '' && !used.includes(key)) unused.push(stripQuotes(m[1]!))
+    if (key !== '' && !used.some((u) => u.includes(key))) unused.push(stripQuotes(m[1]!))
   }
   return unused
 }

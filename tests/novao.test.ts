@@ -1797,6 +1797,13 @@ describe('a mark and a word as one replacement (13.12.2026)', () => {
     expect(parsed.ops).toEqual([])
     expect(parsed.reason).toMatch(/Operand/)
   })
+
+  it('holds an operand against the texts the operations carry, not against their addresses and field names', () => {
+    // The „und" was found in `wordBound`; read as one replacement of the Punkt at the end of Z 3, the line reported success.
+    const parsed = parseInstruction('9. In § 4e Abs. 1 werden das Wort "und" am Ende der Z 3 und der Punkt am Ende der Z 4 jeweils durch einen Strichpunkt ersetzt; folgende Z 5 bis 7 werden angefügt:')
+    expect(parsed).toMatchObject({ ops: [], reason: 'Operand ohne Operation: „und"' })
+    expect(parseInstruction('22. Am Ende des § 96 Z 1 wird der Beistrich durch ein "und" und am Ende des § 96 Z 2 wird der Beistrich durch einen Punkt ersetzt.').ops).toEqual([])
+  })
 })
 
 describe('a word glued to a number, „Art" without its dot (13.12.2026)', () => {
