@@ -28,7 +28,10 @@
  * site's API reads it, at its own pace. PDFs come from `.cache/eu-laender/docs`,
  * `.harness-cache/tirol-tgu/docs` and this harness's own
  * `.harness-cache/land-guard-docs`; a PDF in none of them is fetched through
- * `landPdfBytes` at one request per second and kept. RIS answers go through
+ * `landPdfBytes` at one request per second and kept — for vorarlberg.at
+ * only where a detail fetched by `--laufende` in the same run links it,
+ * never through a kept detail of an earlier run (the Land's condition,
+ * `docs/decisions/foundations.md`, 11.12.2026). RIS answers go through
  * the harness fetch cache (`.harness-cache/land-guard`).
  *
  * Output: `<dir>/units.jsonl` (one line per § shown as changed or new, both
@@ -182,6 +185,18 @@ const keptItemsFile = `${KEPT}/items.json`
 const keptItems = (existsSync(keptItemsFile) ? JSON.parse(readFileSync(keptItemsFile, 'utf8')) : []) as LaenderResponse['items']
 const detailPath = (item: { land: LandCode; id: string }) => `/api/laender/${item.land}/${encodeURIComponent(item.id.slice(item.id.indexOf('-') + 1))}`
 
+/**
+ * Hosts whose documents are fetched only while the Land links them, as in
+ * `corpus:eu-laender`: Vorarlberg allows `/documents/` on that condition
+ * (`docs/decisions/foundations.md`, 11.12.2026). A kept detail of an earlier
+ * run may link a version the Land has since replaced.
+ */
+const LINKED_NOW_ONLY = new Set(['vorarlberg.at', 'www.vorarlberg.at'])
+/** The document URLs of the details `--laufende` fetched in this run. */
+const linkedNow = new Set<string>()
+/** URLs not fetched because no detail of this run links them, for the summary. */
+const notLinkedNow = new Set<string>()
+
 // Asked before the fetch cache is installed: served from it, the open list would freeze on its first day.
 if (runningFrom) {
   const site = runningFrom.replace(/\/$/, '')
@@ -190,7 +205,9 @@ if (runningFrom) {
   const running = open.items.filter((i) => TGU_LANDS.includes(i.land) && (!onlyLand || i.land === onlyLand))
   for (const item of running) {
     const path = detailPath(item)
-    writeFileSync(`${KEPT}/${sha1(path)}.json`, JSON.stringify(await getJson(`${site}${path}`, opts)))
+    const detail = await getJson<LandDraftDetail>(`${site}${path}`, opts)
+    for (const d of detail.draft.documents) linkedNow.add(d.url)
+    writeFileSync(`${KEPT}/${sha1(path)}.json`, JSON.stringify(detail))
     const at = keptItems.findIndex((k) => k.id === item.id)
     if (at >= 0) keptItems[at] = item
     else keptItems.push(item)
@@ -214,6 +231,11 @@ async function bytesOf(url: string): Promise<Uint8Array> {
   if (cachedOnly) {
     missing.push(url)
     throw new Error(`nicht im Cache: ${url}`)
+  }
+  if (LINKED_NOW_ONLY.has(new URL(url).hostname) && !linkedNow.has(url)) {
+    missing.push(url)
+    notLinkedNow.add(url)
+    throw new Error(`nicht abgerufen: kein Entwurf dieses Laufs verlinkt die Adresse: ${url}`)
   }
   const wait = lastFetch + 1_000 - Date.now()
   if (wait > 0) await new Promise((r) => setTimeout(r, wait))
@@ -847,7 +869,7 @@ const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)} %` : '
 const lines: string[] = []
 lines.push(`# Land-Guard: rechte Spalte gegen den Entwurf — ${new Date().toISOString().slice(0, 16)}`)
 lines.push('')
-lines.push(`Population: ${items.length} Entwürfe (GP XXVIII, ${LANDS.join(', ')}); PDFs geholt: ${fetched.length}, fehlend: ${missing.length}`)
+lines.push(`Population: ${items.length} Entwürfe (GP XXVIII, ${LANDS.join(', ')}); PDFs geholt: ${fetched.length}, fehlend: ${missing.length}${notLinkedNow.size ? `, davon nicht abgerufen, weil kein Entwurf dieses Laufs sie verlinkt (Vorarlberg): ${notLinkedNow.size}` : ''}`)
 lines.push('')
 lines.push('## Entwürfe')
 lines.push('')
