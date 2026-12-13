@@ -470,7 +470,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Land laws with ≥ 1 law at its geltende Fassung in RIS | 98.0 % of amending laws (2,720 of 2,776), 97.5 % of all | all nine Länder since 2016 · 10.11.2026 |
 | First text → Kundmachung comparison shown | Salzburg Initiativantrag 87 of 103, Oberösterreich Beilage 181 of 201 | since 2016 · 10.11.2026 |
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
-| Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 9 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own, which would open 4 Burgenland and 4 Salzburg Verordnungen too and is left; every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
+| Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 
 ## Rejected alternatives
 

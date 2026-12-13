@@ -350,6 +350,17 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     expect(lawBlocksFromPdfPages([page('Die Behörde hat verordnet: das Folgende', '1. § 1 entfällt.')])).toBeNull()
   })
 
+  // NÖ's tenth (13.12.2026, the Totenbeschau-Vergütungsverordnung): the PDF
+  // wraps the clause before its last word. Read across the break by the same
+  // rule, after a comma or a digit only — the Burgenland and Salzburg
+  // Verordnungen that wrap „… wird" / „verordnet:" stay unread as before.
+  it('reads „verordnet:" wrapped onto its own line after a comma or a digit, and not after „wird"', () => {
+    const wrapped = (before: string) => lawBlocksFromPdfPages([page('Die NÖ Landesregierung hat am ............ aufgrund des § 8 Abs. 2 des', before, 'verordnet:', 'NÖ X-Verordnung', '§ 1', 'Die Vergütung beträgt 158 Euro.')])
+    expect(wrapped('NÖ Bestattungsgesetzes 2007, LGBl. 9480 in der Fassung LGBl. Nr. 104/2025,')).not.toBeNull()
+    expect(wrapped('NÖ Bestattungsgesetzes 2007, LGBl. 9480 in der Fassung LGBl. Nr. 104/2025')).not.toBeNull()
+    expect(wrapped('Auf Grund des § 2 Abs 3 des Landes-Sonderpensionengesetzes, LGBl Nr 63/2016, wird')).toBeNull()
+  })
+
   // Salzburg 33358 (19.11.2026): no „Artikel I" in the draft, and its new
   // texts differ from the Kundmachung in what the Kundmachung fills in. By
   // whole text they matched none, and stood as removed and inserted.

@@ -46,7 +46,7 @@
  */
 import { uniqueActs, type EuAct } from './actCitations'
 import { quotedHintSignal, quotedZiffern, readUmsetzungshinweis, strongestSignal, type LawSignal, type LawWindow, type QuotedHint } from './umsetzungshinweis'
-import { AFTER_LAW_RE, ENACTING_RE, lawBlocksFromPdfPages, NOISE_RE } from '../laender/draftPdfLaw'
+import { AFTER_LAW_RE, enactingLineOf, lawBlocksFromPdfPages, NOISE_RE } from '../laender/draftPdfLaw'
 import { END_RE, TITLE_RE } from '../laender/landExplanations'
 
 /** The title a draft carries where it leaves the promulgation clause out (`lawBlocksFromPdfPages`). */
@@ -64,7 +64,7 @@ function endsLaw(line: string): boolean {
  */
 export function landLawPart(pages: readonly string[]): string[] | null {
   const lines = pages.flatMap((p) => p.split('\n')).map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l && !NOISE_RE.test(l))
-  const enacting = lines.findIndex((l) => ENACTING_RE.test(l))
+  const enacting = enactingLineOf(lines)
   const start = enacting >= 0 ? enacting : lines.findIndex((l) => LAW_TITLE_RE.test(l))
   if (start < 0) return null
   const end = lines.findIndex((l, i) => i > start && endsLaw(l))

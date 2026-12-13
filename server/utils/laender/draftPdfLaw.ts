@@ -92,11 +92,21 @@ function pageLines(page: string): string[] {
    Fassung LGBl. Nr. 104/2025, verordnet:", „… LGBl. Nr. 81/2022
    verordnet:"): until 13.12.2026 none of its ten cached drafts had a law
    text, nine have one now (`corpus:eu-laender`; every other Land's
-   reading unchanged). Not „verordnet:" alone on a wrapped clause's last
-   line, NÖ's tenth: it would open four Burgenland and four Salzburg
-   Verordnungen as well, which their own readers have not been measured
-   for. */
+   reading unchanged). */
 export const ENACTING_RE = /(?:Landtag(?: von (?:Kärnten|Niederösterreich)| Steiermark)? hat (?:am [^:]{1,60} )?beschlossen|wird verordnet):?$|[,\d] verordnet:$/
+
+/**
+ * The line of the enacting clause, or -1. A clause the PDF wraps before its
+ * last word is read across that one break by the same rule: „…, LGBl.
+ * Nr. 104/2025," and then „verordnet:" alone (NÖ's tenth cached draft, the
+ * Totenbeschau-Vergütungsverordnung). Only after a comma or a digit, as on
+ * one line: the four Burgenland and four Salzburg Verordnungen that wrap
+ * „… wird" / „verordnet:" stay as they were (13.12.2026, every cached Land
+ * PDF read before and after, only that one draft moved).
+ */
+export function enactingLineOf(lines: readonly string[]): number {
+  return lines.findIndex((l, i) => ENACTING_RE.test(l) || (l.trim() === 'verordnet:' && /[,\d]$/.test(lines[i - 1]?.trim() ?? '')))
+}
 /** Where it ends, if the PDF goes on: the explanations or the comparison after it. */
 /* And at a Vorblatt (15.11.2026). Burgenland and Wien print one between the
    law and its Erläuterungen, and the reader went on into it — its
@@ -333,7 +343,7 @@ export function lawBlocksFromPdfPages(pages: readonly string[]): TextBlock[] | n
   const lines = restoreLostSigns(pages.flatMap(pageLines))
   // Where a draft leaves out the enacting clause (Salzburg's S.WFG 2025),
   // its title „Gesetz vom …… über/, mit dem …" marks the start instead.
-  const enacting = lines.findIndex((l) => ENACTING_RE.test(l))
+  const enacting = enactingLineOf(lines)
   const start = enacting >= 0 ? enacting : lines.findIndex((l) => /^(?:Landes)?(?:[Gg]esetz|Verordnung)\s+vom\b/.test(l))
   if (start < 0) return null
 

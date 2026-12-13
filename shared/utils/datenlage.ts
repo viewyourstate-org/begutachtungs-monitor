@@ -533,9 +533,9 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   // („Whistleblowing-Richtlinie"), which the monitor resolves for no Land; Tirol 3 of 3, all
   // from the law text, no fact on the prose road.
   ktn: { statementCount: ['none', R.notCounted], eu: ['published', R.prose] },
-  // Niederösterreich: the law text since 13.12.2026 (`ENACTING_RE`, its dated clause and its
-  // Verordnungen's „…, verordnet:"): 9 of its 10 cached drafts read, 0 before; the tenth wraps
-  // the clause (docs/decisions/laender.md, measured figures). One law text names an act (the
+  // Niederösterreich: the law text since 13.12.2026 (`enactingLineOf`, its dated clause and its
+  // Verordnungen's „…, verordnet:", also wrapped onto a line of its own): all 10 cached drafts
+  // read, 0 before (docs/decisions/laender.md, measured figures). One law text names an act (the
   // Wolf directive, 2025/1237, in a Verordnung whose „EU-Konformität" reads as a no).
   noe: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   ooe: { statementCount: ['none', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
