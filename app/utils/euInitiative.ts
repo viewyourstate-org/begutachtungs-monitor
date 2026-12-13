@@ -118,7 +118,8 @@ const DE = {
   },
   // Said on the proposal's page, at „Parlament und Rat", while the procedure runs.
   noChannel: 'Bei Parlament und Rat sieht das Verfahren keinen Weg vor, auf dem sich Einzelne zu einem Vorschlag äußern können.',
-  unread: 'Das Vorhaben konnte nicht gelesen werden: Das Portal „Ihre Meinung zählt“ der Kommission hat nicht rechtzeitig oder nicht lesbar geantwortet.',
+  // After the lead word the page sets (`GapNote kind="unavailable"`), with the link to the portal.
+  unread: 'das Vorhaben; das Portal „Ihre Meinung zählt“ der Kommission hat nicht rechtzeitig oder nicht lesbar geantwortet.',
   unreadLink: 'Das Vorhaben im Portal ansehen',
   unknown: (id: number) => `Im Portal „Ihre Meinung zählt“ gibt es kein Vorhaben mit der Nummer ${id}.`,
   unknownDescription: 'Das Portal hat auf die Frage nach dieser Nummer geantwortet, dass es sie nicht kennt.',

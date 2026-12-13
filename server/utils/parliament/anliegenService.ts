@@ -64,7 +64,8 @@ import {
   type AnliegenContent,
   type AnliegenListEntry,
 } from './anliegen'
-import { mapDocuments, statementsPredateSecondRound } from './detailJson'
+import { SECOND_ROUND_FROM } from '../../../shared/utils/secondRound'
+import { mapDocuments, periodPredatesSecondRound, statementsPredateSecondRound } from './detailJson'
 import { stripHtmlToText } from './htmlText'
 import { HEARING_BUDGET_MS, committeeHearingOf } from './committeeHearingService'
 import { mapVorlageRow } from './list101'
@@ -412,8 +413,21 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
  * (`statementsPredateSecondRound`): its period ended before 01.08.2021, or
  * its record's flag says so. Without a record the period alone decides.
  */
-function predatesFilingOf(root: AnliegenRoot, content: AnliegenContent | null): { predatesFiling?: true } {
+export function predatesFilingOf(root: AnliegenRoot, content: AnliegenContent | null): { predatesFiling?: true } {
   return root.kind === 'volksbegehren' && statementsPredateSecondRound(root.gp, content) ? { predatesFiling: true } : {}
+}
+
+/**
+ * A list row's counts where its record did not arrive. A Volksbegehren of a
+ * period that ran across 01.08.2021 (GP XXVII) has only the record's flag
+ * to tell a 0 from „not possible", so without it a 0 Stellungnahmen is no
+ * count: „nicht abrufbar", as a count not read, never a 0 its page would
+ * contradict.
+ */
+export function countsWithoutRecord(root: AnliegenRoot, counts: AnliegenCounts): AnliegenCounts {
+  if (root.kind !== 'volksbegehren' || counts.statements !== 0 || periodPredatesSecondRound(root.gp)) return counts
+  const from = gpWindow(root.gp)?.from
+  return from && from < SECOND_ROUND_FROM ? { ...counts, statements: null } : counts
 }
 
 /**
@@ -610,7 +624,7 @@ export async function getAnliegenRows(gp: string, currentGp: string): Promise<An
       state: r?.state ?? null,
       // No row for the item in an answer that came is no answer either.
       open: row ? row.active : null,
-      counts: countsOf(row),
+      counts: r ? countsOf(row) : countsWithoutRecord(entry.root, countsOf(row)),
       // A record not in: whether it was carried is not known for the kinds that can be (`mayBeCarried`).
       carriedFrom: r ? r.carriedFrom : mayBeCarried(entry, gp) ? 'unread' : null,
       // Absent where the record did not arrive or its topics could not be read: unknown, never „none".

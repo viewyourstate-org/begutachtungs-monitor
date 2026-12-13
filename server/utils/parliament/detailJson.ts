@@ -26,6 +26,7 @@ import { KLUB_NAMES, WITHOUT_KLUB_CODE } from '../../../shared/utils/clubs'
 import { gpEndedOn, gpHasEnded, romanToInt } from '../../../shared/utils/gp'
 import { lawStationOf } from '../../../shared/utils/lawStations'
 import { parliamentPathname, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
+import { SECOND_ROUND_FROM } from '../../../shared/utils/secondRound'
 import { readClubVote } from './clubVote'
 import { parseGermanDate, parseIsoDate } from './dates'
 import { absolutizeUrl, extractLinks, stripHtmlToText } from './htmlText'
@@ -71,9 +72,6 @@ export function filingPredatesSecondRound(content: { statementsstate?: unknown }
   const state = content?.statementsstate
   return typeof state === 'string' && /^9\b/.test(state.trim()) && /\b1\.8\.2021\b/.test(state)
 }
-
-/** The day § 23b GOG-NR opened Stellungnahmen to the Nationalrat. */
-export const SECOND_ROUND_FROM = '2021-08-01'
 
 /**
  * Whether an item's Gesetzgebungsperiode ended before 01.08.2021, so no

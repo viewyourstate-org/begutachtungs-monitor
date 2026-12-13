@@ -52,7 +52,7 @@ import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLEN
 import type { SourceEntry } from '#shared/utils/provenance'
 import { LAND_NAME, landtagPairOf } from '#shared/utils/laender'
 import { WEGE_PATH } from '#shared/utils/levelPaths'
-import { SECOND_ROUND_CLAUSE } from '#shared/utils/secondRound'
+import { SECOND_ROUND_CLAUSE, SECOND_ROUND_FROM } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
 import { fristLevelDe, fristPlainDe, fristRangeDe } from './deadlines'
 import type { ParliamentStepKey } from './parliamentRecord'
@@ -413,9 +413,10 @@ export const SECOND_ROUND_WINDOW =
  * (`RvStatementsResponse.predatesFiling`, 14.11.2026): § 23b GOG-NR admits
  * them from 01.08.2021, and Parliament's record of an earlier item says so.
  * What is missing and why, nothing else — so a fixed lead word can stand
- * before it.
+ * before it. The day is `SECOND_ROUND_FROM`, the one the server reads.
  */
-export const PREDATES_FILING_DE = 'Stellungnahmen an den Nationalrat waren erst ab 01.08.2021 möglich.'
+export const SECOND_ROUND_FROM_DE = formatDateDe(SECOND_ROUND_FROM)
+export const PREDATES_FILING_DE = `Stellungnahmen an den Nationalrat waren erst ab ${SECOND_ROUND_FROM_DE} möglich.`
 
 /** Upstream's own wording, from the one place that maps it to a station. */
 const AUSSCHUSS = UPSTREAM_AUSSCHUSS_TITLE

@@ -329,7 +329,8 @@ const DE = {
   record: (n: number) => `Alle gelesenen Schritte des Verfahrens (${n})`,
   notified: {
     fact: 'Der Kommission gemeldet',
-    unknown: 'Die Meldungen an die Kommission konnten nicht gelesen werden.',
+    // The Cellar did not answer (`actMeasuresOf` null): a gap row, its lead word set apart.
+    unknown: gapDe('unavailable', 'die Meldungen an die Kommission; der Cellar hat nicht geantwortet.'),
     none: `${EU_MEMBER_STATE_NAME_DE} hat der Kommission bisher keine Maßnahme gemeldet.`,
     some: (n: number) => (n === 1 ? '1 Maßnahme' : `${n} Maßnahmen`),
     record: (n: number) => `Gemeldete Maßnahmen (${n}), nach dem Tag der Meldung`,
@@ -817,7 +818,7 @@ function sectionOf(st: EuRailStation, r: EuActResponse, rows: ReturnType<typeof 
 function notifiedOf(r: EuActResponse): { facts: EuSectionFact[]; record: EuSectionRecord | null } {
   if (!r.memberState) return { facts: [], record: null }
   const m = r.measures
-  if (m === null) return { facts: [fact('gemeldet', DE.notified.fact, [DE.notified.unknown])], record: null }
+  if (m === null) return { facts: [gapFact(DE.notified.fact, DE.notified.unknown, 'gemeldet')], record: null }
   if (!m.length) return { facts: [fact('gemeldet', DE.notified.fact, [DE.notified.none])], record: null }
   return {
     facts: [fact('gemeldet', DE.notified.fact, [DE.notified.some(m.length)])],

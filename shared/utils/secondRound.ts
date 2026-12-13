@@ -13,6 +13,14 @@ import type { OpenVorlage } from '../types'
  */
 export const SECOND_ROUND_CLAUSE = 'bis zum Beschluss im Bundesrat'
 
+/**
+ * The day § 23b GOG-NR opened Stellungnahmen to the Nationalrat
+ * (BGBl. I Nr. 63/2021). Before it none was possible: the server reads it
+ * against a period's end (`periodPredatesSecondRound`), the page's
+ * sentences print it (`PREDATES_FILING_DE`), one day for both.
+ */
+export const SECOND_ROUND_FROM = '2021-08-01'
+
 /** Period and number of a Vorlage, read off its Parliament address. */
 export function vorlageOfParliamentUrl(url: string): { gp: string; inr: number } | null {
   const m = /\/gegenstand\/([IVXLC]+)\/I\/(\d+)(?:\/|$)/.exec(url)

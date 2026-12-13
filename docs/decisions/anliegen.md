@@ -313,8 +313,13 @@ memo `docs/research/wege-ausserhalb-der-stationen.md`.
   sets such rows last and adds that to the same line („…; 5 Volksbegehren
   ohne Stellungnahmen stehen am Ende."), and a column of nothing but such rows
   is not drawn. On the item's page the row reads „Stellungnahmen: erst ab
-  01.08.2021 möglich", and the Stellungnahmen's panel says the sentence in
-  place of „Keine eingebracht" (`stellungnahmen.get.ts`). No lead word:
+  01.08.2021 möglich"; the Stellungnahmen's panel is not drawn for a closed
+  item without any, so the row says it alone. The Stellungnahmen route
+  answers `predatesFiling` for a Volksbegehren too (`stellungnahmen.get.ts`),
+  for whoever reads the API. A row whose record did not arrive in a period
+  that straddles the day (GP XXVII) cannot tell a 0 from „not possible",
+  and says „nicht abrufbar" rather than 0. The day itself stands once,
+  `SECOND_ROUND_FROM` (`shared/utils/secondRound.ts`). No lead word:
   nothing is missing, the procedure did not allow it.
 - **Members of the Nationalrat are cut from the record where no page
   names them,** not only private persons: their names stand in their

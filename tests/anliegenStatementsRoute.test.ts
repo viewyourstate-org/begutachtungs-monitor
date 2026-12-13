@@ -67,6 +67,22 @@ describe('the Stellungnahmen of an Anliegen', () => {
     }
   })
 
+  // § 23b GOG-NR names Volksbegehren beside the Vorlagen (13.12.2026): the Vorlagen' rule, from the record the check already read.
+  it('says no Stellungnahme was possible on a Volksbegehren before 01.08.2021, and on nothing else', async () => {
+    const run = await handler()
+    const flagged = { statementsstate: '9 Begutachtung erst ab 1.8.2021 bei dem Doktyp "VOLKBG" möglich' }
+    const cases = [
+      ['XXVI', 'volksbegehren', {}, true],
+      ['XXVII', 'volksbegehren', flagged, true],
+      ['XXVII', 'volksbegehren', { statementsstate: '0' }, false],
+      ['XXVI', 'petition', {}, false],
+    ] as const
+    for (const [gp, kind, record, expected] of cases) {
+      requireAnliegenRecord.mockResolvedValueOnce(record as never)
+      expect(await run(request(gp, kind, '433'))).toMatchObject({ predatesFiling: expected })
+    }
+  })
+
   it('reads nothing for an item the monitor does not follow', async () => {
     const refusal: FakeError = { statusCode: 404, statusMessage: 'Kein Gegenstand, den der Monitor verfolgt' }
     requireAnliegenRecord.mockRejectedValue(refusal)

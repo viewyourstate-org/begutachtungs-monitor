@@ -156,7 +156,9 @@ const { data: statements, error: statementsError } = await useFetch<RvStatements
 })
 /* Shown where it says something the section's rows do not: rows, or an
  * open window with none yet. A closed item with none has the row
- * „Stellungnahmen: 0" instead (`statementsCountRow`), and whether one was
+ * „Stellungnahmen: 0" instead (`statementsCountRow`), or, on a Volksbegehren
+ * before 01.08.2021, „Stellungnahmen: erst ab 01.08.2021 möglich"
+ * (`AnliegenDetail.predatesFiling`); for the other kinds whether one was
  * ever possible is not read (`CLOSED_BOTH`). */
 const statementsShown = computed(() => {
   if (statementsError.value) return true

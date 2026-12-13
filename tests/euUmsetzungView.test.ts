@@ -139,7 +139,8 @@ describe('the measures on a directive\'s page', () => {
     ...over,
   })
   const section = (r: EuActResponse) => euRailView(r, TODAY).sections.find((s) => s.id === 'wirkung')!
-  const said = (r: EuActResponse) => section(r).facts.map((f) => `${f.title}: ${f.parts.join(', ')}`)
+  // A gap row says its gap sentence where the parts would stand (`gapFact`).
+  const said = (r: EuActResponse) => section(r).facts.map((f) => `${f.title}: ${f.gap ?? f.parts.join(', ')}`)
 
   it('states the count as a fact and lists the measures as the folded record', () => {
     const s = section(act({}))
@@ -160,7 +161,7 @@ describe('the measures on a directive\'s page', () => {
   it('tells nothing notified from notifications that could not be read', () => {
     expect(said(act({ measures: [] }))[1]).toBe('Der Kommission gemeldet: Österreich hat der Kommission bisher keine Maßnahme gemeldet.')
     expect(section(act({ measures: [] })).record).toBeNull()
-    expect(said(act({ measures: null }))[1]).toBe('Der Kommission gemeldet: Die Meldungen an die Kommission konnten nicht gelesen werden.')
+    expect(said(act({ measures: null }))[1]).toBe('Der Kommission gemeldet: Gerade nicht abrufbar: die Meldungen an die Kommission; der Cellar hat nicht geantwortet.')
   })
 
   it('says nothing about notifications for an act that is no directive', () => {

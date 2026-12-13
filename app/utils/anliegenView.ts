@@ -69,7 +69,7 @@ import type { EntryState, EntryView, SecondCount } from './entryView'
 import type { DoorAction, PageDoor } from './pageDoors'
 import type { RowRecord } from './parliamentRecord'
 import { committeeHearingShown } from './committeeHearing'
-import { PREDATES_FILING_DE } from './spine'
+import { PREDATES_FILING_DE, SECOND_ROUND_FROM_DE } from './spine'
 import { STATEMENT_QUOTE_PARLAMENT, STATEMENT_QUOTE_SOURCE } from './statementQuote'
 import { leadLinkNameDe, summaryLead, type SummaryLead } from './summaryLead'
 import { type TopicChip, topicChipsFor, topicLabelDe, topicLeadDe, topicQuery } from './topics'
@@ -1213,7 +1213,7 @@ const GAPS_DE = {
  * 01.08.2021 möglich", the Vorlage's sentence (`PREDATES_FILING_DE`) in the
  * row's few words. A fact of the procedure, so no lead word.
  */
-const COUNT_IMPOSSIBLE_ROW_DE = 'erst ab 01.08.2021 möglich'
+const COUNT_IMPOSSIBLE_ROW_DE = `erst ab ${SECOND_ROUND_FROM_DE} möglich`
 
 /** A count's row on the item's page where Parliament did not record it in the item's period. */
 const COUNT_UNRECORDED_ROW_DE: Readonly<Record<AnliegenCountKey, { title: string; text: string }>> = {
